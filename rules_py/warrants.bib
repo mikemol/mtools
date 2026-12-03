@@ -347,3 +347,40 @@
   claim  = {`shard cpu=S children=1 idle_wall=W`, so a py_test gets a CPU series of its own.},
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_pytest_main.py -k test_the_cpu_line_has_the_shape_the_gates_per_target_emit_reads},
 }
+
+@misc{root-venv-check-slow-cheap-entry-passes,
+  section = {venv_check},
+  title  = {Slow on the clock and cheap in CPU passes: the forced form of a loaded host},
+  claim  = {Slow on the clock and cheap in CPU passes: the forced form of a loaded host. The old
+            wall bound is lowered under the sleep, so a check that still consults it
+            fails here.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_venv_check.py -k test_a_slow_cheap_entry_passes},
+}
+
+@misc{root-venv-check-no-child-is-given-a-wall-timeout,
+  section = {venv_check},
+  title  = {No child gets a wall timeout, whatever name or literal would carry it},
+  claim  = {No child gets a wall timeout, whatever name or literal would carry it.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_venv_check.py -k test_no_child_is_given_a_wall_timeout},
+}
+
+@misc{root-venv-check-kill-short-of-the-bound-is-not-called-cpu,
+  section = {venv_check},
+  title  = {A SIGKILL from elsewhere, as an OOM killer sends, is named as a kill, not as the bound},
+  claim  = {A SIGKILL from elsewhere, as an OOM killer sends, is named as a kill, not as the bound.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_venv_check.py -k test_a_kill_short_of_the_bound_is_not_called_cpu},
+}
+
+@misc{root-venv-check-cpu-burnt-by-grandchildren-is-summed,
+  section = {venv_check},
+  title  = {Two waited children, each under the budget and together past it, fail an exit-0 entry},
+  claim  = {Two waited children, each under the budget and together past it, fail an exit-0 entry.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_venv_check.py -k test_cpu_burnt_by_grandchildren_is_summed},
+}
+
+@misc{root-venv-check-entry-over-its-cpu-bound-is-killed,
+  section = {venv_check},
+  title  = {An entry that burns past the CPU bound is killed, and the finding names CPU},
+  claim  = {An entry that burns past the CPU bound is killed, and the finding names CPU.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_venv_check.py -k test_an_entry_over_its_cpu_bound_is_killed},
+}

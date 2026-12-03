@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import venv_check
@@ -18,6 +19,8 @@ import venv_check
 _DIST = "fakedist"
 _USAGE_EXIT = 2
 _REPO = "fake_toolchain"
+# Every form of keyword venv_check hands to subprocess.run.
+_Passed = bool | Path | str | dict[str, str] | None
 
 
 @pytest.fixture()
@@ -98,6 +101,91 @@ def test_shell_run_entry_is_named(venv: Path) -> None:
     entry.chmod(0o755)
     [finding] = venv_check.check_entries(venv, _DIST)
     assert "mikemol-fake" in finding
+
+
+def _entry(venv: Path, body: str) -> None:
+    """Write an executable console script run by this interpreter."""
+    entry = venv / "bin" / "mikemol-fake"
+    entry.write_text(f"#!{sys.executable}\n{body}", encoding="utf-8")
+    entry.chmod(0o755)
+
+
+def test_a_slow_cheap_entry_passes(
+    venv: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Slow on the clock and cheap in CPU passes: the forced form of a loaded host.
+
+    The old wall bound is lowered under the sleep, so a check that still consults it fails here.
+    """
+    monkeypatch.setattr(venv_check, "_TIMEOUT_S", 0.2, raising=False)
+    site = str(tmp_path / "site")
+    _entry(
+        venv,
+        f"import sys, time\nsys.path.insert(0, {site!r})\nimport mikemol.{_DIST}\ntime.sleep(1)\n",
+    )
+    assert venv_check.check_entries(venv, _DIST) == []
+
+
+def test_no_child_is_given_a_wall_timeout(venv: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """No child gets a wall timeout, whatever name or literal would carry it."""
+    seen: dict[str, _Passed] = {}
+
+    def spy(argv: list[str], **kwargs: _Passed) -> SimpleNamespace:
+        seen.update(kwargs)
+        return SimpleNamespace(args=argv, returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr("subprocess.run", spy)
+    _entry(venv, "")
+    venv_check.check_entries(venv, _DIST)
+    assert "check" in seen
+    assert "timeout" not in seen
+
+
+# A burner nothing bounds exits 0 after 5 CPU s, so a lost bound fails a test and never hangs it,
+# and only an inherited limit can kill it.
+_BUSY = "import time\nwhile time.process_time() < 5:\n    pass\n"
+
+
+def test_an_entry_over_its_cpu_bound_is_killed(venv: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An entry that burns past the CPU bound is killed, and the finding names CPU."""
+    monkeypatch.setattr(venv_check, "_CPU_S", 1, raising=False)
+    _entry(venv, _BUSY)
+    [finding] = venv_check.check_entries(venv, _DIST)
+    assert "mikemol-fake" in finding
+    assert "CPU bound 1 s" in finding
+    assert "(rc=-" in finding
+
+
+def test_a_kill_short_of_the_bound_is_not_called_cpu(venv: Path) -> None:
+    """A SIGKILL from elsewhere, as an OOM killer sends, is named as a kill, not as the bound."""
+    _entry(venv, "import os, signal\nos.kill(os.getpid(), signal.SIGKILL)\n")
+    [finding] = venv_check.check_entries(venv, _DIST)
+    assert "killed by signal 9" in finding
+    assert "CPU bound" not in finding
+
+
+# Each burner stops by its own CPU clock at 2 s; `sys` burns almost all of it inside the kernel.
+_BURNERS = {
+    "user": "import time\nwhile time.process_time() < 2:\n    pass\n",
+    "sys": (
+        "import time\n"
+        "with open('/dev/zero', 'rb', buffering=0) as zero:\n"
+        "    while time.process_time() < 2:\n"
+        "        zero.read(1 << 24)\n"
+    ),
+}
+
+
+@pytest.mark.parametrize("kind", sorted(_BURNERS))
+def test_cpu_burnt_by_grandchildren_is_summed(
+    venv: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    """Two waited children, each under the budget and together past it, fail an exit-0 entry."""
+    monkeypatch.setattr(venv_check, "_CPU_S", 3, raising=False)
+    child = f"subprocess.run([sys.executable, '-c', {_BURNERS[kind]!r}])"
+    _entry(venv, f"import subprocess, sys\n{child}\n{child}\n")
+    [finding] = venv_check.check_entries(venv, _DIST)
+    assert "CPU bound 3 s" in finding
 
 
 def test_collection_failure_names_its_cause(

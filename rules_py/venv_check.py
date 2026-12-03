@@ -15,18 +15,37 @@ claims, because venv.bzl's first draft built a well-formed link to nothing and t
 from __future__ import annotations
 
 import os
+import resource
+import signal
 import subprocess
 import sys
 from pathlib import Path
 
-# A direct run that reached the shell or the wrong interpreter must fail, not hang.
-_TIMEOUT_S = 60
+# ⚑ CPU SECONDS DECIDE, NEVER A WALL CLOCK (W3374). A 60 s wall timeout refused a six-commit
+# stack under gate load: `mikemol-audio` imports torch and transformers before argparse can refuse,
+# and costs 11.4 CPU s (user 8.46, sys 2.95; 13.2 s wall) on the host. Collecting that suite costs
+# 12.8, so the bound is about nine times the larger, because CPU time inflates under contention.
+# A child that hangs without spending CPU is not judged here: bazel's own test timeout reports it,
+# as TIMEOUT rather than as a finding, and under heavy contention a runaway child can read so too.
+_CPU_S = 120
+# A kill counts as the bound's own only when the CPU read is at least this share of the bound: soft
+# and hard limits are equal, so the bound kills with the same SIGKILL an OOM killer sends.
+_NEAR = 0.9
 _USAGE = "usage: venv_check.py VENV DIST [SUITE_DIR]"
 _MIN_ARGS = 2
 _MAX_ARGS = 3
 # W350: a collection failure carries this many lines of pytest's own output, so the finding names
 # its cause (an ImportError, a syntax error) instead of only `rc=2`.
 _TAIL_LINES = 8
+
+
+class _StoppedError(Exception):
+    """A child reached the CPU bound, alone or with its children, or was killed short of it."""
+
+
+def _children_cpu_s() -> float:
+    used = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return used.ru_utime + used.ru_stime
 
 
 def _run(
@@ -36,16 +55,39 @@ def _run(
     stdin: str | None = None,
     env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        argv,
+    """Run one child under the CPU bound, waiting on its exit and its pipes.
+
+    `ulimit -t` sets RLIMIT_CPU, which every descendant inherits and the kernel enforces per
+    process. The sum over the descendants that were waited for is read afterwards, so CPU spent
+    below a child that then exits 0 is counted too.
+
+    Returns:
+        the finished process.
+
+    Raises:
+        _StoppedError: when the sum reached the bound, or the child was killed.
+
+    """
+    before = _children_cpu_s()
+    proc = subprocess.run(
+        ["/bin/sh", "-c", 'ulimit -t "$0" && exec "$@"', str(_CPU_S), *argv],
         capture_output=True,
         text=True,
         check=False,
-        timeout=_TIMEOUT_S,
         cwd=cwd,
         input=stdin,
         env=env,
     )
+    spent = _children_cpu_s() - before
+    killed = proc.returncode in {-signal.SIGXCPU, -signal.SIGKILL}
+    if spent >= _CPU_S or (killed and spent >= _NEAR * _CPU_S):
+        msg = f"spent {spent:.1f} CPU s against the CPU bound {_CPU_S} s (rc={proc.returncode})"
+        raise _StoppedError(msg)
+    if killed:
+        number = -proc.returncode
+        msg = f"killed by signal {number} after {spent:.1f} CPU s, short of its {_CPU_S} s budget"
+        raise _StoppedError(msg)
+    return proc
 
 
 def check_link(venv: Path) -> list[str]:
@@ -122,7 +164,11 @@ def check_entries(venv: Path, dist: str) -> list[str]:
     for script in sorted((venv / "bin").glob("*")):
         if script.name == "python3" or script.is_symlink():
             continue
-        proc = _run(["/bin/sh", "-c", 'exec "$0"', str(script)], stdin="{}", env=env)
+        try:
+            proc = _run(["/bin/sh", "-c", 'exec "$0"', str(script)], stdin="{}", env=env)
+        except _StoppedError as stopped:
+            findings.append(f"{script}: {stopped}")
+            continue
         if "command not found" in proc.stderr or "import time:" not in proc.stderr:
             findings.append(f"{script}: no Python interpreter ran it: {proc.stderr.strip()[:200]}")
         elif f"mikemol.{dist}" not in proc.stderr:
@@ -163,12 +209,15 @@ def check(venv: Path, dist: str, suite: Path | None = None) -> list[str]:
     findings = check_link(venv)
     if findings:
         return findings
-    findings = check_runs(venv, dist)
-    if findings:
-        return findings
-    findings = check_entries(venv, dist)
-    if suite is not None:
-        findings += check_suite(venv, suite)
+    try:
+        findings = check_runs(venv, dist)
+        if findings:
+            return findings
+        findings = check_entries(venv, dist)
+        if suite is not None:
+            findings += check_suite(venv, suite)
+    except _StoppedError as stopped:
+        return [*findings, f"{venv}: {stopped}"]
     return findings
 
 
