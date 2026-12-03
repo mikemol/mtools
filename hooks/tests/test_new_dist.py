@@ -156,6 +156,12 @@ def test_module_edit_refuses_a_present_name_or_a_missing_anchor() -> None:
         new_dist.module_edit("nothing here\n", "htmlstruct")
 
 
+def test_module_edit_refuses_an_anchor_that_occurs_twice() -> None:
+    """A repeated anchor is as ambiguous as an absent one: two places a block could go."""
+    with pytest.raises(ValueError, match=r"found 2$"):
+        new_dist.module_edit(_MODULE + _MODULE, "htmlstruct")
+
+
 def test_install_edit_inserts_alphabetically_and_bumps_the_count() -> None:
     """The new entry sorts between fence and pathwalk, after the multi-line fence entry."""
     out = new_dist.install_edit(_INSTALL, "htmlstruct", "HTML read as structure.")
