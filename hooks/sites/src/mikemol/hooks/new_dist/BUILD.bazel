@@ -15,9 +15,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -32,9 +30,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -49,9 +45,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -66,9 +60,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -83,9 +75,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -100,9 +90,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -117,9 +105,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -134,9 +120,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -151,9 +135,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -168,9 +150,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -185,9 +165,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -202,9 +180,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -219,9 +195,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -236,9 +210,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -253,9 +225,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -271,9 +241,7 @@ mutant_site(
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -289,9 +257,7 @@ mutant_site(
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -307,9 +273,7 @@ mutant_site(
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -325,9 +289,7 @@ mutant_site(
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -343,9 +305,7 @@ mutant_site(
         "//hooks:tests/test_new_dist.py",
         "//hooks:tests/test_new_dist_cli.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/new_dist/mutants-baseline.txt",
 )
 
 test_suite(

@@ -31,6 +31,7 @@ from typing import cast
 
 from mikemol.hooks import runproc
 from mikemol.hooks.payload import as_record, text_of
+from mikemol.hooks.ticklock import queue_doc
 
 # The project's queue, relative to CLAUDE_PROJECT_DIR.
 QUEUE = Path(".claude") / "paths-forward.json"
@@ -98,26 +99,6 @@ def staged_paths(cwd: Path) -> list[str] | None:
         return None
     root = top.strip()
     return sorted(f"{root}/{name}" for name in names.split("\0") if name)
-
-
-def queue_doc(state: Path) -> dict[str, object] | None:
-    """Return a queue file's top-level record, or None when it cannot be read as JSON.
-
-    Public so host_facts reads the queue the same way (a read-only parse: the one-writer rule is
-    about writes).
-
-    Returns:
-        the record; None for a missing or malformed file.
-
-    """
-    try:
-        with state.open(encoding="utf-8") as handle:
-            raw: object = json.load(handle)
-    except Exception as caught:
-        if not isinstance(caught, (OSError, ValueError)):
-            raise
-        return None
-    return as_record(raw)
 
 
 def held_symbols(

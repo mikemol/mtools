@@ -29,19 +29,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TextIO
 
-from mikemol.hooks.host_facts import HostLock, host_lock
 from mikemol.hooks.idle_stop import TurnReader, idle_reason, read_turn
 from mikemol.hooks.payload import as_record, text_of
 from mikemol.hooks.round_wire import round_reason
-from mikemol.hooks.stamps import parse_time
 from mikemol.hooks.subagent_guard import running as running_subagents
+from mikemol.hooks.ticklock import HostLock, fresh, host_lock
 
 # The host's queue, relative to the payload's cwd (the session's directory, not the project the
 # hooks were installed from: the host session runs from ~/github with mtools' hooks).
 QUEUE = Path(".claude") / "paths-forward.json"
-
-# A lock older than this is a dead holder's: `tick begin` takes it over (the loop's own bound).
-LOCK_STALE_S = 30 * 60
 
 REASON = (
     "the host tick lock is still held: run `katas.py tick end` (heartbeat, ledger line, flush, "
@@ -60,20 +56,6 @@ OWN_REASON = (
     "check), then release it with `mikemol-paths-forward --state {queue} --unlock {holder}` before "
     "ending the turn, so the next tick does not wait out a lock nobody will release"
 )
-
-
-def fresh(lock: HostLock | None, now: datetime) -> bool:
-    """Say whether a lock is held by a holder that can still be running.
-
-    Returns:
-        True when the lock is held, its stamp reads, and it is younger than LOCK_STALE_S; False
-        for an absent reading, an unheld lock, an unreadable stamp, or a dead holder's old lock.
-
-    """
-    if lock is None or not lock.held() or lock.taken_at is None:
-        return False
-    taken = parse_time(lock.taken_at)
-    return taken is not None and (now - taken).total_seconds() < LOCK_STALE_S
 
 
 def block_reason(lock: HostLock | None, now: datetime) -> str | None:

@@ -34,9 +34,10 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import NamedTuple, TextIO
 
-from mikemol.hooks.host_facts import GIB, REFUSE_FRACTION, Headroom, HostLock, zram_headroom
+from mikemol.hooks.host_facts import GIB, REFUSE_FRACTION, Headroom, zram_headroom
 from mikemol.hooks.payload import as_record, text_of
-from mikemol.hooks.tick_stop import fresh, payload_lock
+from mikemol.hooks.tick_stop import payload_lock
+from mikemol.hooks.ticklock import HostLock, fresh
 
 # The loop prompt begins with this; a user mentioning a tick mid-sentence is not one.
 TICK_PREFIX = "paths-forward tick"

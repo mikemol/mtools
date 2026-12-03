@@ -95,6 +95,12 @@ src/mikemol/hooks/pycheck_census.py|a-hung-git-raises-past-the-tracked-census|  
 src/mikemol/hooks/pycheck_census.py|a-hung-git-raises-past-the-unmeasured-census|    except \(OSError, runproc\.TimeoutExpired\):|    except OSError:|def=unmeasured
 src/mikemol/hooks/pycheck_census.py|a-hung-git-raises-past-the-changed-census|    except \(OSError, runproc\.TimeoutExpired\):|    except OSError:|def=changed_python
 src/mikemol/hooks/commit_kata.py|the-stack-door-lets-a-bad-trailer-through|    if bad_trailer is not None:|    if False:|def=run_stack_mode
+src/mikemol/hooks/commit_kata.py|the-tick-note-prints-only-under-a-held-lock|    if reading\.state is not _TickState\.HELD:|    if reading.state is _TickState.HELD:|def=run_stack_mode
+src/mikemol/hooks/commit_kata.py|the-tick-note-always-prints|    if reading\.state is not _TickState\.HELD:|    if True:|def=run_stack_mode
+src/mikemol/hooks/commit_kata.py|the-tick-note-never-prints|    if reading\.state is not _TickState\.HELD:|    if False:|def=run_stack_mode
+src/mikemol/hooks/commit_kata.py|the-tick-note-reads-another-file|    reading = _tick_reading\(root / _QUEUE\)|    reading = _tick_reading(root / "elsewhere.json")|def=run_stack_mode
+src/mikemol/hooks/commit_kata.py|the-tick-note-is-written-twice|_tick_line\(reading, root\.name\) \+ "\\n"\)|_tick_line(reading, root.name) + "\\n" + _tick_line(reading, root.name) + "\\n")|def=run_stack_mode
+src/mikemol/hooks/ticklock.py|a-holder-with-no-stamp-reads-as-free|    if lock\.holder is None:|    if lock.holder is None or lock.taken_at is None:|def=tick_reading
 src/mikemol/hooks/commit_body.py|a-trailer-may-be-an-admission|    if trailer\.strip\(\)\.lower\(\)\.startswith\(_ADMISSION\):|    if False:|def=trailer_refusal
 src/mikemol/hooks/commit_body.py|an-assembled-admission-line-passes|        if line\.strip\(\)\.lower\(\)\.startswith\(_ADMISSION\):|        if False:|def=message_refusal
 src/mikemol/hooks/commit_kata.py|the-assembled-message-is-not-checked|        raise ValueError\(reason\)|        pass|def=message_of
@@ -559,6 +565,8 @@ src/mikemol/hooks/watchdog.py|exit-forgets-the-action|    remember_hint\(git_dir
 src/mikemol/hooks/nemik_check.py|first-stderr-lines-not-last|detail = " / "\.join\(lines\[-STDERR_LINES:\]\)|detail = " / ".join(lines[:STDERR_LINES])|def=run_reader
 src/mikemol/hooks/no_chaining.py|write-findings-dropped|    found\.extend\(FILE_WRITES\(toks, root, cwd or Path\.cwd\(\)\)\)|    pass|def=analyze
 src/mikemol/hooks/no_chaining.py|project-root-ignored|    found = analyze\(cmd, root, cwd\)|    found = analyze(cmd)|def=main
+src/mikemol/hooks/no_chaining.py|find-the-tool-pointer-dropped|    lines\.extend\(\(_WHY_TURN, _WHY_RC, _WHAT_TO_DO, _SEE_SKILL\)\)|    lines.extend((_WHY_TURN, _WHY_RC, _WHAT_TO_DO))|def=refusal
+src/mikemol/hooks/no_chaining.py|find-the-tool-steps-swapped|    "     \(list the pinned bin, ask summit for the capability, read the tool's source\\n"|    "     (ask summit for the capability, list the pinned bin, read the tool's source\\n"|
 src/mikemol/hooks/pycheck_census.py|tracked-stub-left-unnamed|    return sorted\(names - tracked\)|    return sorted(names)|def=unmeasured
 src/mikemol/hooks/pycheck_cli.py|omission-never-said|    if skipped:|    if False:|def=measure
 src/mikemol/hooks/stacktree.py|pin-ref-loses-the-stack-key|    ref = f"\{REF_ROOT\}/\{key\}/\{place\}"|    ref = f"{REF_ROOT}/{place}"|def=pin
@@ -578,6 +586,8 @@ src/mikemol/hooks/checkers.py|flags-after-the-subject|    return \[\*argv\[:at\]
 src/mikemol/hooks/pycheck.py|flags-given-to-every-checker|    command = checkers\.with_flags\(argv, mypy_flags\) if name == "mypy" else argv|    command = checkers.with_flags(argv, mypy_flags)|def=analyze
 src/mikemol/hooks/pycheck_cli.py|house-flag-on-any-command|    house = args\[:1\] == \[CENSUS_FLAG\] and args\[2:\] == \[HOUSE_FLAG\]|    house = args[2:] == [HOUSE_FLAG]|def=_flag_here
 src/mikemol/hooks/pycheck_cli.py|house-never-used|    if not house:|    if house:|def=analyzer
+src/mikemol/hooks/structural_query.py|find-the-tool-order-cut-short|        "     for its modes; if none answers, card the missing mode\)"|        "     for its modes; if none answers)"|def=refusal
+src/mikemol/hooks/structural_query.py|find-the-tool-steps-swapped|        "     \(list the pinned bin, ask summit for the capability, read the tool's source\\n"|        "     (ask summit for the capability, list the pinned bin, read the tool's source\\n"|def=refusal
 src/mikemol/hooks/subagent_guard.py|ended-agent-counted-as-running|        if fresh and not ended:|        if fresh:|def=running
 src/mikemol/hooks/subagent_guard.py|dead-agent-counted-as-running|            fresh = now - path\.stat\(\)\.st_mtime <= LIVE_S|            fresh = True|def=running
 src/mikemol/hooks/subagent_guard.py|operator-words-never-authorise|    if not others or operator_dispatches\(transcript\):|    if not others:|def=decide

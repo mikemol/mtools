@@ -9,7 +9,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mikemol.hooks.host_facts import GIB, HostLock, host_lock, zram_headroom
+from mikemol.hooks.host_facts import GIB, zram_headroom
+from mikemol.hooks.ticklock import HostLock, host_lock
 
 if TYPE_CHECKING:
     from pathlib import Path

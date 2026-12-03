@@ -175,6 +175,7 @@ GRAPH = {
         "src/mikemol/hooks/stacktypes.py",
         "src/mikemol/hooks/strayworktree.py",
         "src/mikemol/hooks/testgate.py",
+        "src/mikemol/hooks/ticklock.py",
         "src/mikemol/hooks/tool_path.py",
         "src/mikemol/hooks/trainjoin.py",
         "src/mikemol/hooks/trainlead.py",
@@ -457,10 +458,7 @@ GRAPH = {
       "typing_only": []
     },
     "src/mikemol/hooks/host_facts.py": {
-      "imports": [
-        "src/mikemol/hooks/payload.py",
-        "src/mikemol/hooks/standing_facts.py"
-      ],
+      "imports": [],
       "reads": [],
       "typing_only": []
     },
@@ -1164,7 +1162,8 @@ GRAPH = {
       "imports": [
         "src/mikemol/hooks/hold_lift.py",
         "src/mikemol/hooks/payload.py",
-        "src/mikemol/hooks/runproc.py"
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
       "typing_only": []
@@ -1214,7 +1213,8 @@ GRAPH = {
       "imports": [
         "src/mikemol/hooks/host_facts.py",
         "src/mikemol/hooks/payload.py",
-        "src/mikemol/hooks/tick_stop.py"
+        "src/mikemol/hooks/tick_stop.py",
+        "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
       "typing_only": []
@@ -1223,19 +1223,27 @@ GRAPH = {
       "imports": [
         "src/mikemol/hooks/payload.py",
         "src/mikemol/hooks/runproc.py",
-        "src/mikemol/hooks/tick_stop.py"
+        "src/mikemol/hooks/tick_stop.py",
+        "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
       "typing_only": []
     },
     "src/mikemol/hooks/tick_stop.py": {
       "imports": [
-        "src/mikemol/hooks/host_facts.py",
         "src/mikemol/hooks/idle_stop.py",
         "src/mikemol/hooks/payload.py",
         "src/mikemol/hooks/round_wire.py",
-        "src/mikemol/hooks/stamps.py",
-        "src/mikemol/hooks/subagent_guard.py"
+        "src/mikemol/hooks/subagent_guard.py",
+        "src/mikemol/hooks/ticklock.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "src/mikemol/hooks/ticklock.py": {
+      "imports": [
+        "src/mikemol/hooks/payload.py",
+        "src/mikemol/hooks/stamps.py"
       ],
       "reads": [],
       "typing_only": []
@@ -1608,7 +1616,8 @@ GRAPH = {
         "src/mikemol/hooks/entry.py",
         "src/mikemol/hooks/hook_argv.py",
         "src/mikemol/hooks/host_facts.py",
-        "src/mikemol/hooks/tick_gate.py"
+        "src/mikemol/hooks/tick_gate.py",
+        "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
       "typing_only": []
@@ -2117,6 +2126,14 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "tests/test_find_the_tool_pointer.py": {
+      "imports": [
+        "src/mikemol/hooks/no_chaining.py",
+        "src/mikemol/hooks/structural_query.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "tests/test_flag_contract.py": {
       "imports": [
         "src/mikemol/hooks/flag_contract.py",
@@ -2401,7 +2418,8 @@ GRAPH = {
     },
     "tests/test_host_facts.py": {
       "imports": [
-        "src/mikemol/hooks/host_facts.py"
+        "src/mikemol/hooks/host_facts.py",
+        "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
       "typing_only": []
@@ -3446,7 +3464,15 @@ GRAPH = {
         "src/mikemol/hooks/entry.py",
         "src/mikemol/hooks/hook_argv.py",
         "src/mikemol/hooks/host_facts.py",
-        "src/mikemol/hooks/tick_gate.py"
+        "src/mikemol/hooks/tick_gate.py",
+        "src/mikemol/hooks/ticklock.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_tick_note.py": {
+      "imports": [
+        "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
       "typing_only": []
@@ -3464,16 +3490,16 @@ GRAPH = {
       "imports": [
         "src/mikemol/hooks/entry.py",
         "src/mikemol/hooks/hook_argv.py",
-        "src/mikemol/hooks/host_facts.py",
         "src/mikemol/hooks/stamps.py",
-        "src/mikemol/hooks/tick_stop.py"
+        "src/mikemol/hooks/tick_stop.py",
+        "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
       "typing_only": []
     },
     "tests/test_tick_stop_fixture.py": {
       "imports": [
-        "src/mikemol/hooks/host_facts.py"
+        "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
       "typing_only": []

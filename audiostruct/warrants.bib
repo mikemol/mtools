@@ -389,3 +389,19 @@
   claim  = {A results list shorter than the sources does not silently drop the last source.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stages.py -k test_fewer_results_than_sources_is_refused_not_truncated},
 }
+
+@misc{audiostruct-whisperx-site-probe-prelude-stops-a-child-that-spends-its-cpu-limit,
+  section = {whisperx_site},
+  title  = {W3331: the prelude the probe carries really bounds CPU, so the bound is not decoration},
+  claim  = {W3331: the prelude the probe carries really bounds CPU, so the bound is not decoration.
+            A child given the probe's own prelude with a one-second limit and a busy
+            loop is killed at the limit; a child that never spins is not touched by it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_whisperx_site.py -k test_the_probe_prelude_stops_a_child_that_spends_its_cpu_limit},
+}
+
+@misc{audiostruct-records-zero-length-segment-is-placed-not-refused,
+  section = {records},
+  title  = {A segment ending where it starts is placed: only an end BEFORE the start is refused},
+  claim  = {A segment ending where it starts is placed: only an end BEFORE the start is refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_zero_length_segment_is_placed_not_refused},
+}

@@ -15,10 +15,18 @@ import shutil
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+import pytest
+
 from mikemol.hooks import standing_facts
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+
+# ⚑ THE FIXTURE IS READ, SO THE TEST SAYS SO (W2850, W3304): its tests open the file, and a site
+# cell that staged only the module's source and tests failed its control for want of it. It
+# surfaced when `ticklock` became the leaf the queue reader moved into, which put this module in
+# every ticklock cell.
+pytestmark = pytest.mark.stages("//hooks:tests/fixtures/queue/alpha/paths-forward.json")
 
 FIXTURE = Path(__file__).parent / "fixtures" / "queue" / "alpha" / "paths-forward.json"
 

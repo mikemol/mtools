@@ -117,6 +117,9 @@ from mikemol.hooks.stacksnap import QUEUE_FILES
 from mikemol.hooks.stacktypes import real_types as _real_types
 from mikemol.hooks.strayworktree import repair as _repair_worktree
 from mikemol.hooks.testgate import refusal as _test_refusal
+from mikemol.hooks.ticklock import TickState as _TickState
+from mikemol.hooks.ticklock import tick_line as _tick_line
+from mikemol.hooks.ticklock import tick_reading as _tick_reading
 from mikemol.hooks.tool_path import find as _find_tool
 from mikemol.hooks.trainjoin import Follower as _Follower
 from mikemol.hooks.trainlead import lead as _train_lead
@@ -1003,6 +1006,9 @@ def run_stack_mode(
     items = with_files(items, root, env, run_git_in)
     for line in _drift_report(items, root / _QUEUE):
         sys.stdout.write(line + "\n")
+    reading = _tick_reading(root / _QUEUE)
+    if reading.state is not _TickState.HELD:
+        sys.stdout.write(_tick_line(reading, root.name) + "\n")
     trailer = env.get(TRAILER_ENV) or DEFAULT_TRAILER
     bad_trailer = trailer_refusal(trailer)
     if bad_trailer is not None:

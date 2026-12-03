@@ -140,3 +140,50 @@ def test_a_trailer_from_the_environment_that_breaks_lines_is_a_usage_error_not_a
     assert ck.main([str(root), "--stack", str(stack)]) == ck.EXIT_USAGE
     assert "the trailer is one line" in capsys.readouterr().err
     assert _git(root, "rev-parse", "HEAD").strip() == start
+
+
+def _queue_with(root: Path, lock: dict[str, str] | None) -> None:
+    """Plant the queue file the commit tool reads, holding only a lock record."""
+    (root / ".claude").mkdir()
+    doc: dict[str, object] = {"waypoints": [], "lock": lock}
+    (root / ".claude" / "paths-forward.json").write_text(json.dumps(doc), encoding="utf-8")
+
+
+def test_a_free_tick_lock_gives_the_stack_landing_a_no_open_tick_note(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W2850: a queue that records no holder gets the note, once, and the stack still lands."""
+    root, stack = _repo(tmp_path, monkeypatch, "1")
+    _queue_with(root, None)
+    assert ck.main([str(root), "--stack", str(stack)]) == 0
+    out = capsys.readouterr().out
+    assert out.count("mikemol-commit: this landing has no open tick on repo") == 1
+    assert "the tick lock is free" in out
+    lines = out.splitlines()
+    manifest = next(i for i, line in enumerate(lines) if line.startswith("NO-MANIFEST"))
+    note = next(i for i, line in enumerate(lines) if "has no open tick" in line)
+    assert note > manifest
+
+
+def test_a_held_tick_lock_gives_the_stack_landing_no_tick_note(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W2850: a recorded holder is a tick open, whatever its stamp's age: no note of either kind."""
+    root, stack = _repo(tmp_path, monkeypatch, "1")
+    _queue_with(root, {"holder": "github-b3", "taken_at": "2020-01-01T00:00:00Z"})
+    assert ck.main([str(root), "--stack", str(stack)]) == 0
+    out = capsys.readouterr().out
+    assert "no open tick" not in out
+    assert "not checked" not in out
+    assert "tick is held" not in out
+
+
+def test_a_missing_queue_gives_the_stack_landing_a_not_checked_note(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W2850: an unreadable queue is said as not checked and never as no tick."""
+    root, stack = _repo(tmp_path, monkeypatch, "1")
+    assert ck.main([str(root), "--stack", str(stack)]) == 0
+    out = capsys.readouterr().out
+    assert out.count("mikemol-commit: the tick lock of repo could not be read: not checked") == 1
+    assert "no open tick" not in out

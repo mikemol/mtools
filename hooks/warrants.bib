@@ -19311,3 +19311,93 @@
   claim  = {Two removed (34 and 10) and one added at 20 could raise the 10: refused, saying so.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_shardgate.py -k test_a_new_target_carries_the_smallest_removed_value_not_the_largest},
 }
+
+@misc{hooks-new-dist-module-edit-refuses-an-anchor-that-occurs-twice,
+  section = {new_dist},
+  title  = {A repeated anchor is as ambiguous as an absent one: two places a block could go},
+  claim  = {A repeated anchor is as ambiguous as an absent one: two places a block could go.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_dist.py -k test_module_edit_refuses_an_anchor_that_occurs_twice},
+}
+
+@misc{hooks-no-chaining-refusal-names-find-the-tool-and-its-search-order,
+  section = {no_chaining},
+  title  = {The tail points at the skill that says how to look for the tool before writing one},
+  claim  = {The tail points at the skill that says how to look for the tool before writing one.
+            skills:W83 ask 1: a session refused for a composition went on to write a
+            script because nothing told it to look for the tool first. The order is the
+            skill's: list the pinned bin, ask summit, read the tool's source, then card
+            the missing mode.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_no_chaining.py -k test_the_refusal_names_find_the_tool_and_its_search_order},
+}
+
+@misc{hooks-structural-query-refusal-names-find-the-tool-and-its-search-order,
+  section = {structural-query},
+  title  = {The tail points at the skill that says how to look for the tool (skills:W83 ask 1)},
+  claim  = {The tail points at the skill that says how to look for the tool (skills:W83 ask 1).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_structural_query.py -k test_the_refusal_names_find_the_tool_and_its_search_order},
+}
+
+@misc{hooks-find-the-tool-pointer-two-refusals-carry-the-same-find-the-tool-sentence,
+  section = {no_chaining},
+  title  = {A change to one copy of the pointer that misses the other fails here},
+  claim  = {A change to one copy of the pointer that misses the other fails here.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_find_the_tool_pointer.py -k test_the_two_refusals_carry_the_same_find_the_tool_sentence},
+}
+
+@misc{hooks-tick-note-recorded-holder-reads-as-held-whatever-the-age-of-its-stamp,
+  section = {host-facts},
+  title  = {The note has no clock: a young, an old and a stampless lock are all HELD by their holder},
+  claim  = {The note has no clock: a young, an old and a stampless lock are all HELD by their
+            holder.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_tick_note.py -k test_a_recorded_holder_reads_as_held_whatever_the_age_of_its_stamp},
+}
+
+@misc{hooks-tick-note-lock-with-no-holder-reads-as-free,
+  section = {host-facts},
+  title  = {No holder is a readable fact: FREE, no name, and the line says the lock is free},
+  claim  = {No holder is a readable fact: FREE, no name, and the line says the lock is free.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_tick_note.py -k test_a_lock_with_no_holder_reads_as_free},
+}
+
+@misc{hooks-tick-note-unreadable-queue-is-its-own-state-and-never-no-tick,
+  section = {host-facts},
+  title  = {A missing queue is an absent reading: UNREAD, said as "not checked", never "no tick"},
+  claim  = {A missing queue is an absent reading: UNREAD, said as "not checked", never "no tick".},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_tick_note.py -k test_an_unreadable_queue_is_its_own_state_and_never_no_tick},
+}
+
+@misc{hooks-tick-note-every-state-has-its-own-line,
+  section = {host-facts},
+  title  = {The three states are a closed set: each spells a line, and the lines differ},
+  claim  = {The three states are a closed set: each spells a line, and the lines differ.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_tick_note.py -k test_every_state_has_its_own_line},
+}
+
+@misc{hooks-tick-note-bound-is-exclusive-at-exactly-the-stale-age,
+  section = {host-facts},
+  title  = {`fresh`, moved here unchanged: one second under the bound is fresh, the bound is not},
+  claim  = {`fresh`, moved here unchanged: one second under the bound is fresh, the bound is not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_tick_note.py -k test_the_bound_is_exclusive_at_exactly_the_stale_age},
+}
+
+@misc{hooks-commit-stack-free-tick-lock-gives-the-stack-landing-a-no-open-tick-note,
+  section = {commit-kata},
+  title  = {W2850: a queue that records no holder gets the note, once, and the stack still lands},
+  claim  = {W2850: a queue that records no holder gets the note, once, and the stack still lands.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_stack.py -k test_a_free_tick_lock_gives_the_stack_landing_a_no_open_tick_note},
+}
+
+@misc{hooks-commit-stack-held-tick-lock-gives-the-stack-landing-no-tick-note,
+  section = {commit-kata},
+  title  = {W2850: a recorded holder is a tick open, whatever its stamp's age: no note of either kind},
+  claim  = {W2850: a recorded holder is a tick open, whatever its stamp's age: no note of either
+            kind.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_stack.py -k test_a_held_tick_lock_gives_the_stack_landing_no_tick_note},
+}
+
+@misc{hooks-commit-stack-missing-queue-gives-the-stack-landing-a-not-checked-note,
+  section = {commit-kata},
+  title  = {W2850: an unreadable queue is said as not checked and never as no tick},
+  claim  = {W2850: an unreadable queue is said as not checked and never as no tick.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_stack.py -k test_a_missing_queue_gives_the_stack_landing_a_not_checked_note},
+}

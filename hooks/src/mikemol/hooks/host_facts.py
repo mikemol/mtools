@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Mike Mol
-"""W810: facts about the HOST the hooks guard: the zram device behind /tmp, and the tick lock.
+"""W810: facts about the HOST the hooks guard: the zram device behind /tmp.
 
 Hooks that gate a tick (a prompt that cannot run, a turn that ends holding the lock) need two
 readings the standing facts do not carry. They are gathered here, in the facts-gatherer's own
@@ -18,16 +18,12 @@ CONSUMED BY: the host's tick hooks, none written yet (mtools:W811 the Stop guard
 UserPromptSubmit tick gate, W813 the compaction pair, W815 the SessionEnd unlock), and the host
 katas (`tick begin` reads the same zram ceiling until W796 moves them into a package).
 
-⚑ THE LOCK IS READ, NEVER WRITTEN. The queue has one writer, mikemol-paths-forward; reading its JSON
-directly is what standing_facts already does (held_symbols, embargoes). W819 swaps the read for
-`mikemol.pathsforward.lock.current` when hooks gains that dependency.
+⚑ THE TICK LOCK MOVED OUT (W2850): its reading, its freshness bound and what a landing learns from
+it live in `ticklock`, a leaf, so a consumer of the lock no longer pays for this module's closure.
 """
 
 from dataclasses import dataclass
 from pathlib import Path
-
-from mikemol.hooks.payload import as_record, text_of
-from mikemol.hooks.standing_facts import queue_doc
 
 # The device behind /tmp, /var/tmp and luthen's scratch; mm_stat's first four fields are
 # orig_data_size, compr_data_size, mem_used_total and mem_limit.
@@ -71,23 +67,6 @@ class Headroom:
         return (self.limit - self.used) * self.ratio / GIB
 
 
-@dataclass(frozen=True, slots=True)
-class HostLock:
-    """The queue's tick lock, or the reading that nobody holds it."""
-
-    holder: str | None
-    taken_at: str | None
-
-    def held(self) -> bool:
-        """Report whether anyone holds the lock.
-
-        Returns:
-            True when the queue names a holder.
-
-        """
-        return self.holder is not None
-
-
 def zram_headroom(stat: Path = ZRAM_MM_STAT) -> Headroom | None:
     """Read the zram device's use and ceiling.
 
@@ -108,21 +87,3 @@ def zram_headroom(stat: Path = ZRAM_MM_STAT) -> Headroom | None:
     if limit <= 0:
         return None
     return Headroom(used=used, limit=limit, ratio=orig / compressed if compressed else 0.0)
-
-
-def host_lock(state: Path) -> HostLock | None:
-    """Read the tick lock out of a queue file.
-
-    Returns:
-        the lock (holder and taken_at None when the queue records none); None when the queue
-        cannot be read, which is not the same fact as "nobody holds it".
-
-    """
-    doc = queue_doc(state)
-    if doc is None:
-        return None
-    record = as_record(doc.get("lock"))
-    holder = text_of(record.get("holder"))
-    if not holder:
-        return HostLock(holder=None, taken_at=None)
-    return HostLock(holder=holder, taken_at=text_of(record.get("taken_at")) or None)

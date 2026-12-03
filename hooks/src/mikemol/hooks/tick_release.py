@@ -35,7 +35,8 @@ from typing import TextIO
 
 from mikemol.hooks import runproc
 from mikemol.hooks.payload import as_record
-from mikemol.hooks.tick_stop import QUEUE, fresh, payload_dir, payload_lock
+from mikemol.hooks.tick_stop import QUEUE, payload_dir, payload_lock
+from mikemol.hooks.ticklock import fresh
 
 # The environment variable that names the writer, first in the search order.
 WRITER_ENV = "PATHS_FORWARD_BIN"

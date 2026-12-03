@@ -11,7 +11,8 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from mikemol.hooks import entry, hook_argv, tick_gate
-from mikemol.hooks.host_facts import GIB, REFUSE_FRACTION, Headroom, HostLock
+from mikemol.hooks.host_facts import GIB, REFUSE_FRACTION, Headroom
+from mikemol.hooks.ticklock import HostLock
 
 if TYPE_CHECKING:
     from pathlib import Path
