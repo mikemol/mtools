@@ -162,6 +162,24 @@ py_test(
     ],
     data = ["pyproject.toml"],
     size = "medium",
+    # ⚑ THE CPU LIMIT DECIDES THE CPU CASE; THE WALL CLOCK IS A BACKSTOP FOR THE IDLE CASE (operator,
+    # host transcript L177026: a limit "just needs to be based on a resource other than the
+    # wall-clock"). The CPU limit is the one the test sets on its child before the heavy import
+    # (tests/test_whisperx_site.py CPU_LIMIT_S = 60, set over the child's measured 12 s of CPU), so
+    # a loaded host that starves the child can no longer fail it by time up to this wall (W3331: it
+    # waited 349 s against a 300 s wall and refused a stack that touched no audiostruct file).
+    # `long` is 900 s of wall, 2.6 times the wall that failed.
+    # LIMITS, stated and not hidden, and carried by mtools:W3332: a child that is IDLE (asleep or
+    # blocked on a pipe) spends no CPU, so only this wall ends it; a starved-but-healthy child that
+    # needs more than 900 s of wall for its 12 CPU-s would still be failed by it. An
+    # absence-of-progress witness that does not misread threads, grandchildren and disk waits as
+    # idleness is not built.
+    # THE TEST PROCESS ITSELF: pytest_main arms RLIMIT_CPU on it at twice TEST_TIMEOUT unless
+    # MIKEMOL_TEST_CPU_S is declared (W1782, as hooks/BUILD.bazel's _CPU_BUDGET_S does); 120 CPU-s
+    # is ten times the child's measured 12, an estimate for the pytest process, which imports
+    # whisperx at module load and waits on the child, and not a measurement of it.
+    timeout = "long",
+    env = {"MIKEMOL_TEST_CPU_S": "120"},
     tags = ["exclusive"],  # W518: GPU set; serial to fit /dev/shm quota
     deps = [
         ":audiostruct",

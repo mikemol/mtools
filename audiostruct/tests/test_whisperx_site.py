@@ -146,7 +146,18 @@ def test_importing_the_site_makes_cublas12_resolvable_by_soname() -> None:
 
 # A fresh interpreter imports the site (this process has it cached), then raises an unrelated
 # UserWarning, so both halves of the claim are observed on stderr.
+# ⚑ THE CHILD'S STOP IS CPU TIME, NOT THE WALL CLOCK (operator, host transcript L177026:
+# "it just needs to be based on a resource other than the wall-clock"). Its honest cost is one real
+# import of torch and whisperx, measured at about 12 s of CPU (W3331); a host so loaded that the
+# child got more than 300 s of wall made bazel's timeout decide the verdict. The limit is set IN the
+# child before the import, with core dumps off, and sits well over the measured cost; a child that
+# spends it is killed and fails the test, and a loaded host cannot fail it by time up to the
+# target's 900 s of wall (the idle child and a starved child past it are the limits W3332 carries).
+CPU_LIMIT_S = 60
 _PROBE = (
+    "import resource\n"
+    f"resource.setrlimit(resource.RLIMIT_CPU, ({CPU_LIMIT_S}, {CPU_LIMIT_S}))\n"
+    "resource.setrlimit(resource.RLIMIT_CORE, (0, 0))\n"
     "import warnings\n"
     "import mikemol.audiostruct.whisperx_site\n"
     "warnings.warn('w298-probe-still-prints', UserWarning, stacklevel=1)\n"
@@ -160,13 +171,62 @@ def test_importing_the_site_prints_no_torchcodec_warning_and_silences_nothing_el
     times a run, for a decode path audiostruct never takes. The filter is scoped to the import by
     `catch_warnings`, so the probe after it must still reach stderr.
     """
-    proc = subprocess.run(
-        [sys.executable, "-c", _PROBE],
+    code, stderr = _run_child(_PROBE)
+    assert code == 0, stderr
+    assert "torchcodec" not in stderr
+    assert "w298-probe-still-prints" in stderr
+
+
+# Linux: the probe sets the soft and the hard limit equal, so the kernel kills the child with
+# SIGKILL at the limit; a soft limit below the hard one sends SIGXCPU first, which a child that
+# handles it turns into a code of its own (see _SPIN_BACKSTOP).
+_SIGKILL = 9
+_PRELUDE = _PROBE.split("import warnings", maxsplit=1)[0]
+_ONE_SECOND = _PRELUDE.replace(f"({CPU_LIMIT_S}, {CPU_LIMIT_S})", "(1, 1)")
+# The backstop spinner's SIGXCPU would by default dump core, and this host pipes dumps to
+# systemd-coredump even under RLIMIT_CORE 0, so the spinner catches SIGXCPU and leaves with a code
+# of its own: no dump, no limit raised (a limit can only be lowered under an inherited hard limit),
+# and a code that names the soft limit apart from the prelude's SIGKILL.
+_BACKSTOP_EXIT = 97
+_SPIN_BACKSTOP = (
+    "import os, resource, signal\n"
+    f"signal.signal(signal.SIGXCPU, lambda *_: os._exit({_BACKSTOP_EXIT}))\n"
+    "resource.setrlimit(resource.RLIMIT_CPU, (1, 3))\n"
+)
+
+
+def _run_child(source: str) -> tuple[int, str]:
+    """Run a child interpreter to its end, with the probe's environment.
+
+    Returns:
+        the child's return code and its standard error.
+
+    """
+    done = subprocess.run(
+        [sys.executable, "-c", source],
         capture_output=True,
         text=True,
         check=False,
         env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
     )
-    assert proc.returncode == 0, proc.stderr
-    assert "torchcodec" not in proc.stderr
-    assert "w298-probe-still-prints" in proc.stderr
+    return done.returncode, done.stderr
+
+
+def test_the_probe_prelude_stops_a_child_that_spends_its_cpu_limit() -> None:
+    """W3331: the prelude the probe carries really bounds CPU, so the bound is not decoration.
+
+    A child given the probe's own prelude with a one-second limit and a busy loop is killed at the
+    limit (SIGKILL); a spinner with only its own backstop, a soft limit below the hard one, ends by
+    SIGXCPU, so the two bounds are told apart; the limits stand BEFORE the import in the probe, and
+    a child that never spins reports the CPU and core limits the prelude set.
+    """
+    assert _PROBE.index("RLIMIT_CPU") < _PROBE.index("import mikemol")
+    assert _PROBE.index("RLIMIT_CORE") < _PROBE.index("import mikemol")
+    assert _run_child(_ONE_SECOND + "while True:\n    pass\n")[0] == -_SIGKILL
+    assert _run_child(_SPIN_BACKSTOP + "while True:\n    pass\n")[0] == _BACKSTOP_EXIT
+    report = _ONE_SECOND + (
+        "import sys\n"
+        "sys.stderr.write(repr((resource.getrlimit(resource.RLIMIT_CPU),"
+        " resource.getrlimit(resource.RLIMIT_CORE))))\n"
+    )
+    assert _run_child(report) == (0, "((1, 1), (0, 0))")
