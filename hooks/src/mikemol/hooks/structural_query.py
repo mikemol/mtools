@@ -526,7 +526,11 @@ def refusal(reasons: list[Reason], cmd: str = "") -> str:
             "     `Write`/`Edit` are the fallback when the tool is unavailable\n"
             "     here, the same way `Read` is on the query side."
         )
-    lines.append(f"  see {routing_table.SKILL_RELPATH}")
+    lines.append(
+        f"  see {routing_table.SKILL_RELPATH}, and the find-the-tool skill\n"
+        "     (list the pinned bin, ask summit for the capability, read the tool's source\n"
+        "     for its modes; if none answers, card the missing mode)"
+    )
     return "\n".join(lines)
 
 

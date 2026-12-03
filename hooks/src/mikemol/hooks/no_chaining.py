@@ -139,7 +139,11 @@ _WHAT_TO_DO = (
     "  run ONE tool call. If no mode answers your question, that is WORK (add the\n"
     "     mode), not grounds for a shell composition — the toolkit expands."
 )
-_SEE_SKILL = "  see .claude/skills/struct-tools/SKILL.md"
+_SEE_SKILL = (
+    "  see .claude/skills/struct-tools/SKILL.md, and the find-the-tool skill\n"
+    "     (list the pinned bin, ask summit for the capability, read the tool's source\n"
+    "     for its modes; if none answers, card the missing mode)"
+)
 
 # A finding: the token that composed, and why that is judgement-in-the-turn.
 Finding = tuple[str, str]

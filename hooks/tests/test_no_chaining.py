@@ -255,6 +255,24 @@ def test_the_refusal_says_a_missing_mode_is_the_work() -> None:
     assert "add the" in no_chaining.refusal(no_chaining.analyze("make | tail -5"))
 
 
+def test_the_refusal_names_find_the_tool_and_its_search_order() -> None:
+    """The tail points at the skill that says how to look for the tool before writing one.
+
+    ⚑ skills:W83 ask 1: a session refused for a composition went on to write a script because
+    nothing told it to look for the tool first. The order is the skill's: list the pinned bin, ask
+    summit, read the tool's source, then card the missing mode.
+    """
+    text = no_chaining.refusal(no_chaining.analyze("make | tail -5"))
+    start = "and the find-the-tool skill"
+    pointer = (
+        "and the find-the-tool skill\n"
+        "     (list the pinned bin, ask summit for the capability, read the tool's source\n"
+        "     for its modes; if none answers, card the missing mode)"
+    )
+    assert text[text.index(start) :] == pointer
+    assert text[: text.index(start)].endswith(".claude/skills/struct-tools/SKILL.md, ")
+
+
 def test_the_refusal_names_the_discarded_exit_status() -> None:
     """The message names the rc-swallowing mechanism, not only the judgement one.
 

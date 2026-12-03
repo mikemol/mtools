@@ -205,6 +205,19 @@ def test_the_write_branch_routes_the_writer_to_the_owning_tool() -> None:
     assert "missing mode" in msg
 
 
+def test_the_refusal_names_find_the_tool_and_its_search_order() -> None:
+    """The tail points at the skill that says how to look for the tool (skills:W83 ask 1)."""
+    msg = _read_message()
+    start = "and the find-the-tool skill"
+    pointer = (
+        "and the find-the-tool skill\n"
+        "     (list the pinned bin, ask summit for the capability, read the tool's source\n"
+        "     for its modes; if none answers, card the missing mode)"
+    )
+    assert msg[msg.index(start) :] == pointer
+    assert msg[: msg.index(start)].endswith(".claude/skills/struct-tools/SKILL.md, ")
+
+
 def test_a_plain_read_does_not_get_the_write_advice() -> None:
     """⚑ THE POSITIVE CONTROL FOR THE WRITE BRANCH.
 
