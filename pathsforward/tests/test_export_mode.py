@@ -18,6 +18,8 @@ from mikemol.pathsforward import cli
 if TYPE_CHECKING:
     from pathlib import Path
 
+    import pytest
+
 Rec = dict[str, object]
 _OK = cli.EXIT_OK
 _MARKER = "a literal that must not leave"
@@ -124,6 +126,17 @@ def test_a_repo_that_never_exported_gets_no_export_file_from_a_write(tmp_path: P
     path = _file(tmp_path)
     assert cli.main(["--state", str(path), "--update", "W1", "--next", "later"]) == _OK
     assert not path.with_suffix(cli.EXPORT_SUFFIX).exists()
+
+
+def test_the_export_line_names_the_file_it_wrote(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The printed path is the export beside the state file, never the state file itself."""
+    path = _file(tmp_path)
+    target = _export(path)
+    line = capsys.readouterr().out
+    assert f"exported {target}: 2 card(s), 2 withheld" in line
+    assert target != path
 
 
 def test_the_mode_leaves_the_state_file_untouched(tmp_path: Path) -> None:
