@@ -99,6 +99,13 @@ def test_undiarized_segment_has_no_speaker() -> None:
     assert (record.speaker, record.words, record.start) == (None, (), 0.0)
 
 
+def test_a_zero_length_segment_is_placed_not_refused() -> None:
+    """A segment ending where it starts is placed: only an end BEFORE the start is refused."""
+    (record,) = normalize(_SOURCE, [{"start": 1.0, "end": 1.0, "text": "x"}])
+    assert isinstance(record, Segment)
+    assert (record.start, record.end) == (1.0, 1.0)
+
+
 @pytest.mark.parametrize(
     ("segment", "reason"),
     [
