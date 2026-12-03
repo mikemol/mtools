@@ -1633,3 +1633,13 @@
   claim  = {The projection rests on the OTHER tests that share the name, never on the test itself.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_cost.py -k test_a_test_is_never_its_own_neighbour},
 }
+
+@misc{importdag-costcli-query-returns-the-programs-answer-only-when-it-succeeds,
+  section = {costcli},
+  title  = {The query runs `<program> query-metrics PROMQL`: its output on exit 0, nothing otherwise},
+  claim  = {The query runs `<program> query-metrics PROMQL`: its output on exit 0, nothing
+            otherwise. A failing exit and a program that cannot be run both answer
+            empty, so the report names the tests unmeasured instead of pricing from a
+            broken store.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_costcli.py -k test_a_query_returns_the_programs_answer_only_when_it_succeeds},
+}

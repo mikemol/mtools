@@ -9,6 +9,7 @@ instead of inventing, and an unreadable graph is exit 2.
 
 import io
 import json
+import sys
 from itertools import starmap
 from pathlib import Path
 
@@ -78,3 +79,22 @@ def test_an_unreadable_graph_is_a_usage_failure_that_prints_nothing(tmp_path: Pa
     argv = ["--dist", "d", "--repo", "r", "--root", str(tmp_path), "d/src/x.py"]
     assert costcli.main(argv, out, _silent) == _USAGE
     assert not out.getvalue()
+
+
+def _program(path: Path, body: str) -> str:
+    path.write_text(f"#!{sys.executable}\nimport sys\n{body}", encoding="utf-8")
+    path.chmod(0o755)
+    return str(path)
+
+
+def test_a_query_returns_the_programs_answer_only_when_it_succeeds(tmp_path: Path) -> None:
+    """The query runs `<program> query-metrics PROMQL`: its output on exit 0, nothing otherwise.
+
+    A failing exit and a program that cannot be run both answer empty, so the report names the
+    tests unmeasured instead of pricing from a broken store.
+    """
+    answers = _program(tmp_path / "answers", "print(' '.join(sys.argv[1:]))\n")
+    assert costcli.run_query(answers)("up") == "query-metrics up\n"
+    fails = _program(tmp_path / "fails", "print('partial')\nsys.exit(3)\n")
+    assert not costcli.run_query(fails)("up")
+    assert not costcli.run_query(str(tmp_path / "absent"))("up")
