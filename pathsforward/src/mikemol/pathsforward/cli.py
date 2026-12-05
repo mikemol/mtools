@@ -64,6 +64,7 @@ from mikemol.pathsforward import (
     session,
     standing,
     store,
+    strands,
     tickhooks,
     triage,
     vtodo,
@@ -303,7 +304,7 @@ def _freeze(ctx: "Ctx") -> int:
             bulkblock.apply(state, found, ask)
         return EXIT_OK
 
-    return _mutate(ctx, edit)
+    return _mutate(ctx, edit, judged=False)
 
 
 def _warrant(ctx: "Ctx") -> int:
@@ -1637,10 +1638,33 @@ def _lapsed_lines(ctx: Ctx, state: State) -> None:
         )
 
 
+def _repo_of(ctx: Ctx) -> str:
+    """Name the queue's repository: the directory holding its `.claude`.
+
+    Returns:
+        that directory's name.
+
+    """
+    return ctx.path.absolute().parent.parent.name
+
+
+def _refuse_strands(ctx: Ctx, edges: frozenset[tuple[str, str]], after: State) -> None:
+    """Refuse a queue that adds a blocked pair onto a rankable card (W3358).
+
+    Raises:
+        RefusedError: naming the pairs.
+
+    """
+    if said := strands.refusal(edges, after, _repo_of(ctx)):
+        raise RefusedError(said)
+
+
 def _mutate(
     ctx: Ctx,
     edit: Callable[[State], int],
     after: Callable[[State], None] | None = None,
+    *,
+    judged: bool = True,
 ) -> int:
     """Run one read-modify-write under the flock, saving only when the edit succeeded.
 
@@ -1650,13 +1674,20 @@ def _mutate(
     Returns:
         the edit's exit code.
 
+    A queue that would add a blocked pair onto a rankable card is refused, and nothing is
+    saved (W3358). `judged=False` asks nothing of that: a write that records a red gate or a
+    freeze must always land (github:R915).
+
     """
     with store.exclusive(ctx.path):
         state = store.load(ctx.path)
         before = STATUS_SNAPSHOT(state)
         fields = FIELD_SNAPSHOT(state)
+        edges = strands.blocked_edges(state, _repo_of(ctx))
         code = edit(state)
         if code == EXIT_OK:
+            if judged:
+                _refuse_strands(ctx, edges, state)
             store.save(ctx.path, state)
             # ⚑ EVERY STATUS A CARD CHANGES IS LEDGERED HERE, whichever verb changed it (W1372); a
             # ledger that cannot be written never fails an edit that is already saved.
@@ -2440,7 +2471,11 @@ def _update_many(ctx: Ctx) -> int:
         return _mutate(ctx, edit)
     # ⚑ A DRY RUN APPLIES THE UPDATES TO A THROWAWAY LOAD, then records only the advice: the queue
     # it saves is a second load that has had no update applied to it.
-    planned = plan(store.load(ctx.path))
+    copy = store.load(ctx.path)
+    edges = strands.blocked_edges(copy, _repo_of(ctx))
+    planned = plan(copy)
+    # R912: the dry run refuses where `--write` would.
+    _refuse_strands(ctx, edges, copy)
 
     def record(state: State) -> int:
         _advise(ctx, state, spec, planned, skipped)
@@ -2682,6 +2717,13 @@ def _drop(ctx: Ctx) -> int:
             ]
             _advise(ctx, state, ("drop-onto", f"{sym}->{survivor}"), planned)
             if not write:
+                # R912: applied to a throwaway load, so the dry run refuses where `--write`
+                # would.
+                copy = store.load(ctx.path)
+                edges = strands.blocked_edges(copy, _repo_of(ctx))
+                dropto.apply(copy, found, sym, survivor)
+                ops.drop(copy, sym, reason, ctx.stamp(), account)
+                _refuse_strands(ctx, edges, copy)
                 _say(f"WOULD DROP {sym} onto {survivor}; nothing is dropped without --write")
                 return EXIT_OK
             dropto.apply(state, found, sym, survivor)
@@ -2748,7 +2790,7 @@ def _gate_red(ctx: Ctx) -> int:
         _say(f"{out.card} gate card; {out.blocked} waypoint(s) newly blocked on it")
         return EXIT_OK
 
-    return _mutate(ctx, edit)
+    return _mutate(ctx, edit, judged=False)
 
 
 def _gate_green(ctx: Ctx) -> int:

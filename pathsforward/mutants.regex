@@ -465,3 +465,19 @@ src/mikemol/pathsforward/retros.py|blame-is-not-asked-of-a-retro|refused = _shap
 src/mikemol/pathsforward/openblock.py|landed-entry-counted-open|and entry in known and entry not in landed|and entry in known|def=open_entries
 src/mikemol/pathsforward/openblock.py|working-card-not-refused|text\(w, "status"\) in _WORKABLE and open_entries\(state, sym\):|text(w, "status") == "ready" and open_entries(state, sym):|def=refuse_open
 src/mikemol/pathsforward/cli.py|open-entry-never-asked-of-an-update|        if upd\.status is not None or _named_blockers\(upd\):|        if False:|def=_update
+src/mikemol/pathsforward/strands.py|a-qualified-edge-is-another-card|edge\.removeprefix\(f.\{repo\}:.\) for|edge for|def=_edges
+src/mikemol/pathsforward/strands.py|a-done-card-counts-as-open-work|if text\(w, .status.\) != .done.\]|if w]|def=held
+src/mikemol/pathsforward/strands.py|a-blocked-on-feeder-is-not-seen|    fed .= \{|    fed &= {|def=held
+src/mikemol/pathsforward/strands.py|a-worked-card-is-not-held|== .working.\n|== ""\n|def=held
+src/mikemol/pathsforward/strands.py|a-blocked-child-is-held|text\(w, .status.\) in _RANKABLE|True|def=held
+src/mikemol/pathsforward/strands.py|any-fed-card-is-held|and names\.intersection\(_edges\(w, .enables., repo\)\)\n|\n|def=held
+src/mikemol/pathsforward/strands.py|a-ready-source-is-judged-too|if text\(w, .status.\) == .blocked.|if w|def=blocked_edges
+src/mikemol/pathsforward/strands.py|an-old-pair-is-refused-again|blocked_edges\(after, repo\) - before|blocked_edges(after, repo)|def=refusal
+src/mikemol/pathsforward/strands.py|pairs-are-judged-by-their-source|blocked_edges\(after, repo\) - before|{(s, t) for s, t in blocked_edges(after, repo) if s not in dict(before)}|def=refusal
+src/mikemol/pathsforward/strands.py|an-unheld-target-is-refused|if target in kept and |if |def=refusal
+src/mikemol/pathsforward/strands.py|a-source-waiting-on-its-target-is-refused| and target not in waits\[source\]||def=refusal
+src/mikemol/pathsforward/cli.py|the-strand-refusal-is-not-raised|        raise RefusedError\(said\)|        pass|def=_refuse_strands
+src/mikemol/pathsforward/cli.py|the-update-many-dry-run-admits|would\.\n    _refuse_strands\(ctx, edges, copy\)\n|would.\n|def=_update_many
+src/mikemol/pathsforward/cli.py|the-drop-dry-run-admits|                _refuse_strands\(ctx, edges, copy\)\n                _say|                _say|def=_drop
+src/mikemol/pathsforward/strands.py|a-qualified-feeder-is-not-seen|fed = \{edge for w in open_cards for edge in _edges\(w, .enables., repo\)\}|fed = {edge for w in open_cards for edge in strlist(w, "enables")}|def=held
+src/mikemol/pathsforward/cli.py|the-gate-red-write-is-judged|return _mutate\(ctx, edit, judged=False\)|return _mutate(ctx, edit)|def=_gate_red

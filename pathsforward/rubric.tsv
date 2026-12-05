@@ -124,3 +124,4 @@ retroscaffold	A retro scaffold pre-fills G0 and G1 from a verdict row and leaves
 mirror	The Mirror Check: a Backlog Baseline Lists Exactly the Open Cards Blocked on Its Card, a Card Missing or a Line Stale Is Named, and a Baseline Without the Header Is Never Judged
 openblock	A ready card may not wait on an open card of its own
 rruleaudit	The RRULE Audit: a Queue's Stored Rules Compared with a Reference Parser
+strands	Strands (W3358): a block that would take a worked card out of the round is refused

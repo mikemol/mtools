@@ -8529,3 +8529,66 @@
   claim  = {The printed path is the export beside the state file, never the state file itself.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_export_mode.py -k test_the_export_line_names_the_file_it_wrote},
 }
+
+@misc{pathsforward-strands-blocking-a-choice-card-that-enables-three-worked-cards-is-refused-and-unsaved,
+  section = {strands},
+  title  = {The witness case: the block is refused naming each pair, and the file is unchanged},
+  claim  = {The witness case: the block is refused naming each pair, and the file is unchanged.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_strands.py -k test_blocking_a_choice_card_that_enables_three_worked_cards_is_refused_and_unsaved},
+}
+
+@misc{pathsforward-strands-block-with-no-edge-onto-a-held-card-is-written,
+  section = {strands},
+  title  = {The control: a blocked card enabling a ready leaf is saved},
+  claim  = {The control: a blocked card enabling a ready leaf is saved.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_strands.py -k test_a_block_with_no_edge_onto_a_held_card_is_written},
+}
+
+@misc{pathsforward-strands-held-cards-are-the-worked-ones-and-ready-non-leaf-umbrella-children,
+  section = {strands},
+  title  = {Working; or ready, fed by open work and feeding an open card. Blocked and done are not},
+  claim  = {Working; or ready, fed by open work and feeding an open card. Blocked and done are not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_strands.py -k test_held_cards_are_the_worked_ones_and_ready_non_leaf_umbrella_children},
+}
+
+@misc{pathsforward-strands-only-a-new-pair-is-refused-and-it-is-judged-by-pair-not-by-card,
+  section = {strands},
+  title  = {An old pair stays editable; a second edge from the same blocked card is refused},
+  claim  = {An old pair stays editable; a second edge from the same blocked card is refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_strands.py -k test_only_a_new_pair_is_refused_and_it_is_judged_by_pair_not_by_card},
+}
+
+@misc{pathsforward-strands-write-that-holds-the-target-or-waits-on-it-is-not-refused,
+  section = {strands},
+  title  = {A red gate blocks the worked card too; a freeze holds the source behind its ask},
+  claim  = {A red gate blocks the worked card too; a freeze holds the source behind its ask.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_strands.py -k test_a_write_that_holds_the_target_or_waits_on_it_is_not_refused},
+}
+
+@misc{pathsforward-strands-qualified-edge-added-to-a-blocked-card-is-refused,
+  section = {strands},
+  title  = {`--add-enables mtools:W1` in mtools is the card W1},
+  claim  = {`--add-enables mtools:W1` in mtools is the card W1.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_strands.py -k test_a_qualified_edge_added_to_a_blocked_card_is_refused},
+}
+
+@misc{pathsforward-strands-dry-runs-refuse-where-the-write-would,
+  section = {strands},
+  title  = {`--update-many` and `--drop --on` without `--write` give the refusal `--write` gives},
+  claim  = {`--update-many` and `--drop --on` without `--write` give the refusal `--write` gives.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_strands.py -k test_the_dry_runs_refuse_where_the_write_would},
+}
+
+@misc{pathsforward-strands-gate-red-and-freeze-are-saved-when-they-block-a-feeder-of-a-card-kept-working,
+  section = {strands},
+  title  = {R915, through the door: the edge was there, and only its source's status changes},
+  claim  = {R915, through the door: the edge was there, and only its source's status changes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_strands.py -k test_gate_red_and_freeze_are_saved_when_they_block_a_feeder_of_a_card_kept_working},
+}
+
+@misc{pathsforward-strands-qualified-edge-makes-a-ready-card-a-held-umbrella-child,
+  section = {strands},
+  title  = {R915: the feeder of a ready child counts when its edge is written `mtools:W2`},
+  claim  = {R915: the feeder of a ready child counts when its edge is written `mtools:W2`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_strands.py -k test_a_qualified_edge_makes_a_ready_card_a_held_umbrella_child},
+}
