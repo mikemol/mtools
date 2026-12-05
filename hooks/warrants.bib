@@ -15183,13 +15183,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_commitments_emit.py -k test_main_ships_under_the_commitments_namespace_and_an_unreadable_ledger_sends_nothing},
 }
 
-@misc{hooks-submit-problem-round-card-skipped-for-an-outside-card-is-the-stacks-problem-when-nothing-else-is,
-  section = {shardgate},
-  title  = {W1948: the round is asked last; an earlier finding still wins},
-  claim  = {W1948: the round is asked last; an earlier finding still wins.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit_problem.py -k test_a_round_card_skipped_for_an_outside_card_is_the_stacks_problem_when_nothing_else_is},
-}
-
 @misc{hooks-idle-progress-best-ranked-ready-card-of-the-round-is-named-before-the-queue-order,
   section = {idle_progress},
   title  = {W1950: a round card wins over an earlier non-round ready card; none ready falls back},
@@ -15653,13 +15646,6 @@
   title  = {Queue-state commits are admitted; a missing or torn stack file cannot be judged},
   claim  = {Queue-state commits are admitted; a missing or torn stack file cannot be judged.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_wired.py -k test_queue_only_and_an_unreadable_stack_file_refuse_nothing},
-}
-
-@misc{hooks-submit-problem-paydown-pace-is-asked-after-the-round-and-before-the-test-run,
-  section = {shardgate},
-  title  = {W1920: a behind repository's stack that lowers nothing is refused before bazel runs},
-  claim  = {W1920: a behind repository's stack that lowers nothing is refused before bazel runs.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit_problem.py -k test_the_paydown_pace_is_asked_after_the_round_and_before_the_test_run},
 }
 
 @misc{hooks-stackbuildfiles-path-from-a-directory-between-the-build-file-and-the-root-is-a-base,
@@ -18319,13 +18305,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_a_done_cards_leftover_tree_exempts_nothing},
 }
 
-@misc{hooks-submit-problem-round-check-is-handed-the-waypoints-the-stack-carries,
-  section = {shardgate},
-  title  = {W2322: the submit judges the stack's own cards; an unreadable file names none},
-  claim  = {W2322: the submit judges the stack's own cards; an unreadable file names none.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit_problem.py -k test_the_round_check_is_handed_the_waypoints_the_stack_carries},
-}
-
 @misc{hooks-repin-admission-repin-of-the-text-files-and-the-wheels-is-admitted,
   section = {repin-admission},
   title  = {The control: four text files change their sha, hash and prose only; a wheel is renamed},
@@ -19400,4 +19379,165 @@
   title  = {W2850: an unreadable queue is said as not checked and never as no tick},
   claim  = {W2850: an unreadable queue is said as not checked and never as no tick.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_stack.py -k test_a_missing_queue_gives_the_stack_landing_a_not_checked_note},
+}
+
+@misc{hooks-round-retro-off-round-stack-files-a-card-with-causes-and-the-cards-passed-over,
+  section = {round_retro},
+  title  = {The retro names the blocked enabler that keeps W7 unranked, and W1 as passed over},
+  claim  = {The retro names the blocked enabler that keeps W7 unranked, and W1 as passed over.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_an_off_round_stack_files_a_card_with_causes_and_the_cards_passed_over},
+}
+
+@misc{hooks-round-retro-on-round-stack-files-nothing-and-says-nothing,
+  section = {round_retro},
+  title  = {The control: a stack inside the round leaves no card and no note},
+  claim  = {The control: a stack inside the round leaves no card and no note.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_an_on_round_stack_files_nothing_and_says_nothing},
+}
+
+@misc{hooks-round-retro-admit-writes-the-note-on-stderr,
+  section = {round_retro},
+  title  = {The submit shows the note, prefixed with the tool's name},
+  claim  = {The submit shows the note, prefixed with the tool's name.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_admit_writes_the_note_on_stderr},
+}
+
+@misc{hooks-round-retro-open-retro-card-is-not-minted-again-and-a-done-one-is,
+  section = {round_retro},
+  title  = {A resubmitted stack files once; the same departure after its retro closed files again},
+  claim  = {A resubmitted stack files once; the same departure after its retro closed files again.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_an_open_retro_card_is_not_minted_again_and_a_done_one_is},
+}
+
+@misc{hooks-round-retro-co-lander-is-not-called-outside,
+  section = {round_retro},
+  title  = {W2219 riding beside another card is not an outside card of the retro},
+  claim  = {W2219 riding beside another card is not an outside card of the retro.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_the_co_lander_is_not_called_outside},
+}
+
+@misc{hooks-round-retro-writer-that-fails-or-is-missing-is-said-and-nothing-raises,
+  section = {round_retro},
+  title  = {The note says the card was not filed, with the writer's exit and words},
+  claim  = {The note says the card was not filed, with the writer's exit and words.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_a_writer_that_fails_or_is_missing_is_said_and_nothing_raises},
+}
+
+@misc{hooks-round-retro-inputs-gone-after-the-judgement-are-said,
+  section = {round_retro},
+  title  = {A round file that cannot be read again leaves a note carrying the judgement},
+  claim  = {A round file that cannot be read again leaves a note carrying the judgement.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_inputs_gone_after_the_judgement_are_said},
+}
+
+@misc{hooks-round-retro-each-cause-is-read-from-the-queue,
+  section = {round_retro},
+  title  = {Absent, unranked status, a card waited for, a done feeder, and a card nothing explains},
+  claim  = {Absent, unranked status, a card waited for, a done feeder, and a card nothing explains.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_each_cause_is_read_from_the_queue},
+}
+
+@misc{hooks-round-wake-worked-card-leaving-the-round-wakes-once-naming-it,
+  section = {round_wake},
+  title  = {Plant (a): the first publication is remembered; the next names the card that left},
+  claim  = {Plant (a): the first publication is remembered; the next names the card that left.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_a_worked_card_leaving_the_round_wakes_once_naming_it},
+}
+
+@misc{hooks-round-wake-outranked-head-wakes-naming-both-and-a-reorder-below-it-does-not,
+  section = {round_wake},
+  title  = {Plants (b) and the non-wake: only the head of the ready list counts},
+  claim  = {Plants (b) and the non-wake: only the head of the ready list counts.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_an_outranked_head_wakes_naming_both_and_a_reorder_below_it_does_not},
+}
+
+@misc{hooks-round-wake-both-changes-in-one-publication-make-one-line,
+  section = {round_wake},
+  title  = {Coalesced: a card leaving and a displaced head are one wake},
+  claim  = {Coalesced: a card leaving and a displaced head are one wake.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_both_changes_in_one_publication_make_one_line},
+}
+
+@misc{hooks-round-wake-sessions-own-acts-do-not-wake-it,
+  section = {round_wake},
+  title  = {Taking the head, and the taken card entering, are silent; a head from none wakes},
+  claim  = {Taking the head, and the taken card entering, are silent; a head from none wakes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_the_sessions_own_acts_do_not_wake_it},
+}
+
+@misc{hooks-round-wake-unreadable-or-stale-input-changes-nothing,
+  section = {round_wake},
+  title  = {No file, a stale round and an unstamped one are no reading},
+  claim  = {No file, a stale round and an unstamped one are no reading.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_an_unreadable_or_stale_input_changes_nothing},
+}
+
+@misc{hooks-round-wake-watch-exits-with-the-change-before-any-silence-has-passed,
+  section = {round_wake},
+  title  = {The watchdog takes the line as its wake, with the usual exit code},
+  claim  = {The watchdog takes the line as its wake, with the usual exit code.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_the_watch_exits_with_the_change_before_any_silence_has_passed},
+}
+
+@misc{hooks-round-wake-queue-change-under-the-same-publication-is-not-compared,
+  section = {round_wake},
+  title  = {Only a new publication wakes: the queue moving between polls is the session's own},
+  claim  = {Only a new publication wakes: the queue moving between polls is the session's own.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_a_queue_change_under_the_same_publication_is_not_compared},
+}
+
+@misc{hooks-submit-problem-off-round-stack-is-never-refused-and-its-retro-is-filed-only-once-it-may-wait,
+  section = {shardgate},
+  title  = {W3314: the round files its retro for a stack nothing else refuses, and refuses none},
+  claim  = {W3314: the round files its retro for a stack nothing else refuses, and refuses none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit_problem.py -k test_an_off_round_stack_is_never_refused_and_its_retro_is_filed_only_once_it_may_wait},
+}
+
+@misc{hooks-submit-problem-paydown-pace-is-asked-after-the-grid-and-before-the-test-run,
+  section = {shardgate},
+  title  = {W1920: a behind repository's stack that lowers nothing is refused before bazel runs},
+  claim  = {W1920: a behind repository's stack that lowers nothing is refused before bazel runs.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit_problem.py -k test_the_paydown_pace_is_asked_after_the_grid_and_before_the_test_run},
+}
+
+@misc{hooks-submit-problem-round-retro-is-handed-the-waypoints-the-stack-carries,
+  section = {shardgate},
+  title  = {W2322: the submit judges the stack's own cards; an unreadable file names none},
+  claim  = {W2322: the submit judges the stack's own cards; an unreadable file names none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit_problem.py -k test_the_round_retro_is_handed_the_waypoints_the_stack_carries},
+}
+
+@misc{hooks-round-retro-writer-that-cannot-be-executed-or-speaks-no-utf8-does-not-raise,
+  section = {round_retro},
+  title  = {R912: neither ends the submit; each is said},
+  claim  = {R912: neither ends the submit; each is said.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_a_writer_that_cannot_be_executed_or_speaks_no_utf8_does_not_raise},
+}
+
+@misc{hooks-round-retro-round-republished-to-hold-the-stack-between-the-reads-files-nothing,
+  section = {round_retro},
+  title  = {R912, the interleaving forced: judged off-round, then read as holding every card},
+  claim  = {R912, the interleaving forced: judged off-round, then read as holding every card.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_a_round_republished_to_hold_the_stack_between_the_reads_files_nothing},
+}
+
+@misc{hooks-round-wake-exit-for-a-changed-round-is-not-remembered-as-a-quiet-one,
+  section = {round_wake},
+  title  = {R912: the kept explanation names the change; a silent one keeps the quiet words},
+  claim  = {R912: the kept explanation names the change; a silent one keeps the quiet words.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_an_exit_for_a_changed_round_is_not_remembered_as_a_quiet_one},
+}
+
+@misc{hooks-round-retro-ready-parent-over-a-blocked-leaf-alone-is-named-on-the-retro-card,
+  section = {round_retro},
+  title  = {The edge the writer admits: W7 enables nothing and its only open child is blocked},
+  claim  = {The edge the writer admits: W7 enables nothing and its only open child is blocked.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_a_ready_parent_over_a_blocked_leaf_alone_is_named_on_the_retro_card},
+}
+
+@misc{hooks-round-retro-stack-the-round-has-nothing-against-reads-no-inputs,
+  section = {round_retro},
+  title  = {With nothing against the stack there is no note, even where no queue or round file is},
+  claim  = {With nothing against the stack there is no note, even where no queue or round file is.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_a_stack_the_round_has_nothing_against_reads_no_inputs},
 }

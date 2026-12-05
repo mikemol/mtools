@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Mike Mol
-"""A submitted stack meets the import, build-file, slow-grid and round refusals in order."""
+"""A submitted stack meets the import, build-file and grid refusals, then the round retro."""
 
 import json
 from pathlib import Path
@@ -27,12 +27,11 @@ def _set(
     imports: str | None,
     build: str | None,
     grid: str | None,
-    skipped: str | None = None,
 ) -> None:
     monkeypatch.setattr(commit_kata, "_stack_refusal", _says(imports))
     monkeypatch.setattr(commit_kata, "stack_build_refusal", _says(build))
     monkeypatch.setattr(commit_kata, "_shard_refusal", _says(grid))
-    monkeypatch.setattr(commit_kata, "_round_refusal", _says(skipped))
+    monkeypatch.setattr(commit_kata, "_round_retro", _says(None))
 
 
 def test_a_stack_nothing_refuses_may_wait(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -68,18 +67,25 @@ def test_an_entry_that_changes_nothing_is_the_stacks_problem_after_the_imports(
     assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "imports"
 
 
-def test_a_round_card_skipped_for_an_outside_card_is_the_stacks_problem_when_nothing_else_is(
+def test_an_off_round_stack_is_never_refused_and_its_retro_is_filed_only_once_it_may_wait(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """W1948: the round is asked last; an earlier finding still wins."""
-    _set(monkeypatch, None, None, None, "W1 is in this repository's round")
-    problem = commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)
-    assert problem == "W1 is in this repository's round"
-    _set(monkeypatch, None, None, "grid", "W1 is in this repository's round")
+    """W3314: the round files its retro for a stack nothing else refuses, and refuses none."""
+    asked: list[tuple[Path, frozenset[str]]] = []
+
+    def retro(root: Path, cards: frozenset[str]) -> None:
+        asked.append((root, cards))
+
+    _set(monkeypatch, None, None, "grid")
+    monkeypatch.setattr(commit_kata, "_round_retro", retro)
     assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "grid"
+    assert not asked
+    monkeypatch.setattr(commit_kata, "_shard_refusal", _says(None))
+    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) is None
+    assert asked == [(_ROOT, frozenset())]
 
 
-def test_the_paydown_pace_is_asked_after_the_round_and_before_the_test_run(
+def test_the_paydown_pace_is_asked_after_the_grid_and_before_the_test_run(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """W1920: a behind repository's stack that lowers nothing is refused before bazel runs."""
@@ -87,8 +93,8 @@ def test_the_paydown_pace_is_asked_after_the_round_and_before_the_test_run(
     monkeypatch.setattr(commit_kata, "_pace_refusal", _says("behind its ratchet paydown"))
     monkeypatch.setattr(commit_kata, "_test_refusal", _says("tests fail"))
     assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "behind its ratchet paydown"
-    _set(monkeypatch, None, None, None, "round")
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "round"
+    _set(monkeypatch, None, None, "grid")
+    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "grid"
 
 
 def test_a_stacks_own_failing_test_is_asked_after_the_cheap_refusals(
@@ -98,8 +104,8 @@ def test_a_stacks_own_failing_test_is_asked_after_the_cheap_refusals(
     _set(monkeypatch, None, None, None)
     monkeypatch.setattr(commit_kata, "_test_refusal", _says("//hooks:test_x fails"))
     assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "//hooks:test_x fails"
-    _set(monkeypatch, None, None, None, "round")
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "round"
+    _set(monkeypatch, None, None, "grid")
+    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "grid"
 
 
 def test_the_stacks_own_tests_run_over_the_freeze_tree_not_the_live_checkout(
@@ -172,7 +178,7 @@ def test_a_stack_sharing_nothing_with_a_stack_ahead_goes_on_to_the_grid(
     assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "grid"
 
 
-def test_the_round_check_is_handed_the_waypoints_the_stack_carries(
+def test_the_round_retro_is_handed_the_waypoints_the_stack_carries(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """W2322: the submit judges the stack's own cards; an unreadable file names none."""
@@ -187,12 +193,11 @@ def test_the_round_check_is_handed_the_waypoints_the_stack_carries(
     assert commit_kata.stack_cards(stack) == frozenset()
     asked: list[frozenset[str]] = []
 
-    def round_check(_root: Path, cards: frozenset[str]) -> str | None:
+    def retro(_root: Path, cards: frozenset[str]) -> None:
         asked.append(cards)
-        return None
 
     _set(monkeypatch, None, None, None)
-    monkeypatch.setattr(commit_kata, "_round_refusal", round_check)
+    monkeypatch.setattr(commit_kata, "_round_retro", retro)
     stack.write_text(json.dumps(entries), encoding="utf-8")
     assert commit_kata.submit_problem(_ROOT, stack, _ENV, _ROOT) is None
     assert asked == [frozenset({"W1", "W2"})]

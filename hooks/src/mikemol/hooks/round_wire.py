@@ -38,7 +38,8 @@ record exempts nothing, so the refusal stands; an unreadable commit queue is als
 the refusal, so a mark refused only because the stack could not be seen is not mistaken for an
 empty one.
 
-CONSUMED BY: the tick-stop hook and the stack submit (`now_reason`, W1948).
+CONSUMED BY: the tick-stop hook, and `round_retro`, through which a stack submit asks
+(`now_reason`, W1948) and is never refused (W3314).
 """
 
 import json
@@ -338,7 +339,7 @@ def now_reason(directory: Path, stack: frozenset[str]) -> str | None:
         of its own.
 
     """
-    # ⚑ AT SUBMIT THE STACK IS THE WORKING SET (W2322): it refuses a stack whose card is outside
-    # the round while a ready round card is passed over, however honest the work, and no mark or
-    # scratch tree changes that. Only the Stop hook, which judges marks, admits a tree.
+    # ⚑ AT SUBMIT THE STACK IS THE WORKING SET (W2322): a stack whose card is outside the round
+    # while a ready round card is passed over is off-round, however honest the work, and no mark
+    # or scratch tree changes that. Only the Stop hook, which judges marks, admits a tree.
     return round_reason(directory, datetime.now(UTC), None, stack=stack)

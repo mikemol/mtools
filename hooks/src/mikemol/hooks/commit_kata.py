@@ -87,7 +87,7 @@ from mikemol.hooks.ratchet_pace import refusal as _pace_refusal
 from mikemol.hooks.rootdrop import drop as _drop
 from mikemol.hooks.rootdrop import invoker_home as _invoker_home
 from mikemol.hooks.rootdrop import owner_of as _owner_of
-from mikemol.hooks.round_wire import now_reason as _round_refusal
+from mikemol.hooks.round_retro import admit as _round_retro
 from mikemol.hooks.runproc import Result
 from mikemol.hooks.shardgate import refusal as _shard_refusal
 from mikemol.hooks.snapshot import DEFAULT_NAMESPACE, NAMESPACE_ENV
@@ -1228,26 +1228,30 @@ def submit_problem(
     file naming a source no entry carries (W1604), an entry that changes nothing (W2346),
     a file shared with a stack ahead
     without its bytes (W2078), a mutants grid already past half of its CPU
-    budget (W1602), a ready card of the published round skipped for one outside it (W1948), a
-    test file of the stack that fails as its bazel target in the sandbox (W2055; last, because
-    it runs bazel and the others cost nothing).
+    budget (W1602), a test file of the stack that fails as its bazel target in the sandbox
+    (W2055; last, because it runs bazel and the others cost nothing).
+
+    ⚑ THE ROUND REFUSES NOTHING (W3314, the operator on github:W371): a stack nothing else
+    refuses is shown its off-round note and files its retro card, then waits like any other.
 
     Returns:
         the findings, or None when the stack may wait.
 
     """
     snap = env[SNAP_ENV]
-    return (
+    problem = (
         _stack_refusal(root, stack_file, snap, run_git_in)
         or _empty_refusal(root, stack_file, snap, run_git_in)
         or stack_build_refusal(root, stack_file, snap, run_git_in)
         or _ahead_refusal(_unbuilt_on(snap))
         or _shard_refusal(root, stack_file, env)
-        or _round_refusal(root, stack_cards(stack_file))
         or _flake_refusal(root)
         or _pace_refusal(root, stack_file, env)
         or _test_refusal(tested, stack_file, env)
     )
+    if problem is None:
+        _round_retro(root, stack_cards(stack_file))
+    return problem
 
 
 def unreadable_stack(stacked: tuple[Path, Path] | None, args: Sequence[str] = ()) -> int | None:

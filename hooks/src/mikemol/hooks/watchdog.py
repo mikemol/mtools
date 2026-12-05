@@ -56,12 +56,14 @@ import shutil
 import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import cast
+from typing import NamedTuple, cast
 
 from mikemol.hooks import heartbeat, runproc
 from mikemol.hooks.commit_span import binary, store_named
 from mikemol.hooks.heartbeat import Beat
+from mikemol.hooks.round_wake import RoundWake
 from mikemol.hooks.vlogdetach import spawn_detached
 
 EXIT_IDLE = 8
@@ -90,6 +92,22 @@ Seams = tuple[
     Callable[[], bool],
 ]
 """(read the beat, count ready cards, now in ns, sleep, is the parent still alive)."""
+
+
+def _no_hint() -> str:
+    return ""
+
+
+class Exits(NamedTuple):
+    """What an exit adds and what else can cause one."""
+
+    # The line printed after the wake line: the next action (W1591).
+    hint: Callable[[], str] = _no_hint
+    # A reason to wake now, whatever the silence: a changed round (W3359); empty is none.
+    wake: Callable[[], str] = _no_hint
+
+
+_QUIET = Exits()
 
 
 def read_band(low: object, high: object, environ: Mapping[str, str]) -> tuple[float, float]:
@@ -267,10 +285,6 @@ def armed_publisher(
     return publish
 
 
-def _no_hint() -> str:
-    return ""
-
-
 def _say(line: str) -> None:
     # One line to stdout, nothing for an empty one.
     if line:
@@ -282,7 +296,7 @@ def watch(
     limit: float | Callable[[Beat], float],
     poll_s: float,
     armed: Callable[[], None] = _nothing,
-    hint: Callable[[], str] = _no_hint,
+    exits: Exits = _QUIET,
 ) -> int:
     """Watch until the silence passes the limit with work waiting, or the parent goes away.
 
@@ -317,8 +331,11 @@ def watch(
     ⚑ THE ALARM CARRIES ITS OWN NEXT ACTION (W1591): after the idle line, `hint` supplies one line
     naming a stackable card and a leaf to atomize, when it has any.
 
+    ⚑ A CHANGED ROUND WAKES AT ONCE (W3359): `exits.wake` is asked every poll, and a line from
+    it ends the watch with the same code, naming what changed.
+
     Returns:
-        EXIT_IDLE after printing the idle line; 0 when the parent is gone.
+        EXIT_IDLE after printing the idle or change line; 0 when the parent is gone.
 
     """
     read, ready, now_ns, sleep, alive = seams
@@ -330,6 +347,10 @@ def watch(
         if polls % ARMED_EVERY_POLLS == 0:
             armed()
         polls += 1
+        if changed := exits.wake():
+            sys.stdout.write(f"mikemol-watchdog: {changed}\n")
+            _say(exits.hint())
+            return EXIT_IDLE
         last = read()
         if last is None:
             last = started
@@ -347,7 +368,7 @@ def watch(
         waiting = ready() if silent_s >= bound_s else None
         if waiting is not None:
             sys.stdout.write(idle_line(waiting, last, now_ns(), bound_s) + "\n")
-            _say(hint())
+            _say(exits.hint())
             return EXIT_IDLE
         sleep(poll_s)
     return 0
@@ -520,7 +541,9 @@ def exit_meaning(code: int, restart: str, evidence: str = "") -> str:
     )
 
 
-def remember_exit(git_dir: Path, code: int, restart: str, started_ns: int | None = None) -> None:
+def remember_exit(
+    git_dir: Path, code: int, restart: str, started_ns: int | None = None, changed: str = ""
+) -> None:
     """Keep the meaning of an exit 7 or 8 where the next hook of this session can read it.
 
     A file system that refuses is no error: the exit code is the contract and this is the
@@ -530,7 +553,15 @@ def remember_exit(git_dir: Path, code: int, restart: str, started_ns: int | None
         return
     now = time.time_ns()
     seen = evidence_of(git_dir, started_ns, now) if code == EXIT_IDLE else ""
-    body = {"code": code, "text": exit_meaning(code, restart, seen), "at_ns": now}
+    # R912: an exit for a changed round is not a quiet session, and says what changed.
+    said = (
+        "watchdog exited 8: a new round publication changes the work in hand: "
+        f"{changed}. This is the WAKE, not a failure: re-read what to work, then restart the "
+        f"watchdog with: {restart}"
+        if changed
+        else exit_meaning(code, restart, seen)
+    )
+    body = {"code": code, "text": said, "at_ns": now}
     try:
         target = git_dir / "mtools" / LAST_NAME
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -617,17 +648,20 @@ def main(
     announce = armed_publisher(os.environ, repo, spawn)
     gone = armed_publisher(os.environ, repo, spawn, ARMED_DOWN)
     claim(git_dir, os.getpid())
+    rounds = RoundWake(git_dir.parent, lambda: datetime.now(UTC))
     began = time.time_ns()
     try:
-        poll = float(str(opts["poll_s"]))
         code = watch(
             seams,
             lambda last: silence_limit_s(last, float(str(opts["phi_fire"])), band),
-            poll,
+            float(str(opts["poll_s"])),
             announce,
-            lambda: exit_notes(git_dir, repo, os.environ),
+            Exits(
+                lambda: exit_notes(git_dir, repo, os.environ),
+                rounds,
+            ),
         )
-        remember_exit(git_dir, code, restart, began)
+        remember_exit(git_dir, code, restart, began, rounds.said)
         return code
     finally:
         release(git_dir, os.getpid())

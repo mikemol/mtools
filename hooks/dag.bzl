@@ -158,7 +158,7 @@ GRAPH = {
         "src/mikemol/hooks/loadwait.py",
         "src/mikemol/hooks/ratchet_pace.py",
         "src/mikemol/hooks/rootdrop.py",
-        "src/mikemol/hooks/round_wire.py",
+        "src/mikemol/hooks/round_retro.py",
         "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/shardgate.py",
         "src/mikemol/hooks/snapshot.py",
@@ -893,6 +893,26 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "src/mikemol/hooks/round_retro.py": {
+      "imports": [
+        "src/mikemol/hooks/payload.py",
+        "src/mikemol/hooks/round_check.py",
+        "src/mikemol/hooks/round_wire.py",
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/tick_release.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "src/mikemol/hooks/round_wake.py": {
+      "imports": [
+        "src/mikemol/hooks/payload.py",
+        "src/mikemol/hooks/round_check.py",
+        "src/mikemol/hooks/round_wire.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "src/mikemol/hooks/round_wire.py": {
       "imports": [
         "src/mikemol/hooks/commit_counts.py",
@@ -1454,6 +1474,7 @@ GRAPH = {
       "imports": [
         "src/mikemol/hooks/commit_span.py",
         "src/mikemol/hooks/heartbeat.py",
+        "src/mikemol/hooks/round_wake.py",
         "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/vlogdetach.py"
       ],
@@ -3058,6 +3079,27 @@ GRAPH = {
       ],
       "reads": [],
       "typing_only": []
+    },
+    "tests/test_round_retro.py": {
+      "imports": [
+        "src/mikemol/hooks/round_retro.py",
+        "src/mikemol/hooks/round_wire.py",
+        "src/mikemol/hooks/tick_release.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_round_wake.py": {
+      "imports": [
+        "src/mikemol/hooks/heartbeat.py",
+        "src/mikemol/hooks/round_wake.py",
+        "src/mikemol/hooks/round_wire.py",
+        "src/mikemol/hooks/watchdog.py"
+      ],
+      "reads": [],
+      "typing_only": [
+        "src/mikemol/hooks/heartbeat.py"
+      ]
     },
     "tests/test_round_wire.py": {
       "imports": [

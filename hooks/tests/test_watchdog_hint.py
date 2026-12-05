@@ -62,7 +62,7 @@ def test_the_alarm_prints_the_hint_after_the_idle_line(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """The reminder carries its own content: the idle line, then the next action."""
-    code = watchdog.watch(_seams(), 1.0, _POLL, hint=lambda: "next: stack W9")
+    code = watchdog.watch(_seams(), 1.0, _POLL, exits=watchdog.Exits(hint=lambda: "next: stack W9"))
     assert code == watchdog.EXIT_IDLE
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].startswith("idle with 3 ready cards")

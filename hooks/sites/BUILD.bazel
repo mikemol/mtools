@@ -121,6 +121,8 @@ test_suite(
         "//hooks/sites/src/mikemol/hooks/rootdrop:suite",
         "//hooks/sites/src/mikemol/hooks/round_check:suite",
         "//hooks/sites/src/mikemol/hooks/round_order:suite",
+        "//hooks/sites/src/mikemol/hooks/round_retro:suite",
+        "//hooks/sites/src/mikemol/hooks/round_wake:suite",
         "//hooks/sites/src/mikemol/hooks/round_wire:suite",
         "//hooks/sites/src/mikemol/hooks/routing_table:suite",
         "//hooks/sites/src/mikemol/hooks/runproc:suite",

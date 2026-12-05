@@ -848,7 +848,7 @@ src/mikemol/hooks/tick_stop.py|round-checked-on-a-repeat-stop|    if idle is Non
 src/mikemol/hooks/tick_stop.py|round-never-consulted|        idle = round_reason\(payload_dir\(payload\), now\)|        idle = None|def=idle_block
 src/mikemol/hooks/tick_stop.py|running-reviewer-ignored|    if reviewer_running\(payload, now\):|    if False:|def=idle_block
 src/mikemol/hooks/tick_stop.py|reviewer-folder-read-from-the-wrong-place|    folder = transcript\.with_suffix\(""\) / "subagents"|    folder = transcript.parent / "subagents"|def=reviewer_running
-src/mikemol/hooks/commit_kata.py|round-not-asked-at-submit|        or _round_refusal\(root, stack_cards\(stack_file\)\)|        or None|def=submit_problem
+src/mikemol/hooks/commit_kata.py|round-not-asked-at-submit|        _round_retro\(root, stack_cards\(stack_file\)\)|        pass|def=submit_problem
 src/mikemol/hooks/round_wire.py|wall-clock-judgement-never-refuses|    return round_reason\(directory, datetime\.now\(UTC\), None, stack=stack\)|    return None|def=now_reason
 src/mikemol/hooks/commitments_emit.py|open-count-always-zero|            value = held\[repo\]\[layer\]|            value = 0|def=rows_of
 src/mikemol/hooks/commitments_emit.py|uncounted-layer-counted|        if layer in layers:|        if True:|def=rows_of
@@ -883,7 +883,7 @@ src/mikemol/hooks/round_wire.py|repository-name-not-the-directory|text, director
 src/mikemol/hooks/round_wire.py|a-card-the-stack-names-is-not-the-working-set|    if symbol in working:|    if False:|def=_submitted_status
 src/mikemol/hooks/round_wire.py|a-stray-working-mark-still-counts-at-submit|return "ready" if card|return "working" if card|def=_submitted_status
 src/mikemol/hooks/round_wire.py|the-submit-judges-marks-not-the-stack|held_trees\(directory\)\) if stack is None else|held_trees(directory)) if True else|def=round_reason
-src/mikemol/hooks/commit_kata.py|the-round-check-is-handed-no-stack|or _round_refusal\(root, stack_cards\(stack_file\)\)|or _round_refusal(root, frozenset())|def=submit_problem
+src/mikemol/hooks/commit_kata.py|the-round-check-is-handed-no-stack|_round_retro\(root, stack_cards\(stack_file\)\)|_round_retro(root, frozenset())|def=submit_problem
 src/mikemol/hooks/pycheck_closure.py|a-hung-planner-raises-past-the-advice|isinstance\(caught, \(OSError, runproc\.TimeoutExpired\)\)|isinstance(caught, (OSError,))|def=run_planner
 src/mikemol/hooks/commit_kata.py|an-unreadable-stack-names-a-card|frozenset\(\) if isinstance\(items, str\)|frozenset({"W1"}) if isinstance(items, str)|def=stack_cards
 src/mikemol/hooks/round_wire.py|same-stamp-logged-again|    if kept and kept\[-1\] == line:|    if False:|def=note_stamp
@@ -1196,3 +1196,28 @@ src/mikemol/hooks/shardgate.py|a-module-is-named-by-its-whole-cell-id|        mo
 src/mikemol/hooks/shardgate.py|a-nested-build-file-is-skipped|        if path\.rpartition\("/"\)\[2\] != "BUILD\.bazel" or path not in blobs:|        if path.count("/") != 1 or path not in blobs:|def=_raises
 src/mikemol/hooks/gatetargets.py|every-kind-gets-cell-rows|    if kind == MUTANTS and text:|    if text:|def=_rows_of_result
 src/mikemol/hooks/gatetargets.py|a-cell-id-carries-the-run-time|            _row\(CELL_CPU, cpu, result\.finished_ns, \{\*\*fields, "cell": cell\}\)|            _row(CELL_CPU, cpu, result.finished_ns, {**fields, "cell": f"{cell}{result.finished_ns}"})|def=_rows_of_result
+src/mikemol/hooks/round_retro.py|the-cards-of-a-queue-are-unread|    return \[as_record\(card\) for card in raw\] if|    return [] if|def=_cards
+src/mikemol/hooks/round_retro.py|an-edge-list-is-read-as-empty|    return \[text_of\(item\) for item in raw\] if|    return [] if|def=_listed
+src/mikemol/hooks/round_retro.py|a-done-feeder-still-makes-an-umbrella|if other\.get\(.status.\) != .done.\n|if other is not None\n|def=cause
+src/mikemol/hooks/round_retro.py|an-unranked-status-is-not-named|    if status not in _RANKED:|    if status in ():|def=cause
+src/mikemol/hooks/round_retro.py|a-done-retro-card-blocks-the-next|card\.get\(\"status\"\) != \"done\" for card|card.get("status") for card|def=_minted
+src/mikemol/hooks/round_retro.py|a-writer-that-failed-reads-as-filed|    if done\.returncode != 0:|    if done.returncode < 0:|def=_mint
+src/mikemol/hooks/round_retro.py|an-on-round-stack-files-a-retro|    if found is None:|    if found == 0:|def=retro
+src/mikemol/hooks/round_retro.py|the-retro-never-reaches-stderr|    if note is not None:|    if note is None:|def=admit
+src/mikemol/hooks/commit_kata.py|a-refused-stack-files-a-retro-too|    if problem is None:\n        _round_retro|    if True:\n        _round_retro|def=submit_problem
+src/mikemol/hooks/round_wake.py|a-stale-round-is-read|or now - stamp > STALE:|or now > stamp and False:|def=reading
+src/mikemol/hooks/round_wake.py|a-ready-card-counts-as-worked|if v == .working.\}|if v}|def=reading
+src/mikemol/hooks/round_wake.py|any-ranked-card-is-the-head|for s in held if s in ready\)|for s in held)|def=reading
+src/mikemol/hooks/round_wake.py|an-unchanged-card-is-reported|before\.working\.get\(card, inside\) != inside|inside is not None|def=changes
+src/mikemol/hooks/round_wake.py|a-newly-worked-card-wakes|before\.working\.get\(card, inside\)|before.working.get(card)|def=changes
+src/mikemol/hooks/round_wake.py|one-publication-is-compared-with-itself|seen\.stamp == self\._last\.stamp|False|def=RoundWake.__call__
+src/mikemol/hooks/round_wake.py|the-first-reading-is-not-kept|        self\._last = seen\n|        pass\n|def=RoundWake.__call__
+src/mikemol/hooks/watchdog.py|a-changed-round-does-not-end-the-watch|if changed := exits\.wake\(\):|if (changed := exits.wake()) == 0:|def=watch
+src/mikemol/hooks/round_wake.py|a-taken-head-wakes| and before\.head in after\.ready||def=changes
+src/mikemol/hooks/round_wake.py|an-unmoved-head-wakes|after\.head != before\.head and ||def=changes
+src/mikemol/hooks/round_retro.py|a-republished-round-still-files|    if not outside:|    if outside is None:|def=retro
+src/mikemol/hooks/round_retro.py|a-writer-that-cannot-start-raises|except \(OSError, UnicodeDecodeError\)|except UnicodeDecodeError|def=_mint
+src/mikemol/hooks/round_retro.py|a-writer-speaking-no-utf8-raises|except \(OSError, UnicodeDecodeError\)|except OSError|def=_mint
+src/mikemol/hooks/watchdog.py|a-round-wake-reads-as-a-quiet-session|        if changed\n|        if False\n|def=remember_exit
+src/mikemol/hooks/round_retro.py|a-qualified-blocker-is-another-card|waits = \{edge\.removeprefix\(mine\) for edge|waits = {edge for edge|def=cause
+src/mikemol/hooks/round_retro.py|a-qualified-enabler-is-unseen|symbol in \{edge\.removeprefix\(mine\) for|symbol in {edge for|def=cause
