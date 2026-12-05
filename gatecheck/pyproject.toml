@@ -112,7 +112,7 @@ known-third-party = ["mikemol.procrun"]
 # ⚑ THE TWO MODULES WHOSE ONE RESPONSIBILITY IS A SUBPROCESS: hook_index runs `git status`,
 # rungate runs the sweep budget and the gate. The subprocess import, the untrusted-input check
 # and the partial-path check are all about argv the caller composed from its own constants.
-"src/mikemol/gatecheck/hook_index.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true", "start-process-with-partial-path"]
+"src/mikemol/gatecheck/hook_index.py" = ["suspicious-subprocess-import", "start-process-with-partial-path"]
 "src/mikemol/gatecheck/rungate.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 # witness_reach starts one child interpreter per witness, argv composed from its own constants.
 "src/mikemol/gatecheck/witness_reach.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]

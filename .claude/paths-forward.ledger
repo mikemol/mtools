@@ -10625,3 +10625,91 @@
 2026-12-03T22:54:49Z  interrupt W3378 minted    -         "Split the venv check into entry checks and suite collection as two sh_tests: it ran 816 s against a 900 s wall timeout"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-03T22:55:32Z  interrupt W3379 minted    -         "Pay down pathsforward/mutants-baseline.txt by the export-line cell so the stack touches an owed key"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-03T22:55:39Z  status W3379 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T00:07:14Z  interrupt W3380 minted    -         "Cut the 34000 files //audiostruct:venv stages: sandbox staging and verify cost 1234 of its 2052 s"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3378
+2026-12-04T00:07:25Z  status W3378 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T00:16:03Z  interrupt W3381 minted    -         "Correct .bazelrc's output-root comment: the installed home bazelrc is read last and decides root and sandbox_base"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3490
+2026-12-04T01:28:00Z  interrupt W3382 minted    -         "Shrink what each audiostruct mutants shard stages: 34 shards each stage the whole venv and run all tests"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3380
+2026-12-04T01:30:53Z  interrupt W3383 minted    -         "Cut guard: refuse a third cut of a twice-REVISEd line whose message has no CELL-TABLE section"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T01:30:55Z  interrupt W3384 minted    -         "Warn on an uncited universal claim (never, always, exactly one, can tell) in a touched doc, count only falling"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T02:01:39Z  interrupt W3385 minted    -         "Audiostruct's shards run concurrently: replace the exclusive tag with a declared resource capacity"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W402
+2026-12-04T02:01:39Z  interrupt W3386 minted    -         "Audit audiostruct on the reduce ladder: code with no caller or need, and the cells each module owns"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W402
+2026-12-04T02:24:45Z  interrupt W3387 minted    -         "Answer github: is there one git-environment harness with named intents, and if not, card building it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T02:33:04Z  interrupt W3388 minted    -         "Track mutation cells in each privileged entry point's import cone as a ratcheted series"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T04:51:28Z  status W3312 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T04:51:30Z  status W3338 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T04:51:31Z  status W3354 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T04:51:32Z  status W3379 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T04:51:34Z  status W2852 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T04:51:34Z  status W3122 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T04:51:35Z  status W3374 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T04:51:36Z  status W3331 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T04:51:37Z  status W2850 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T04:52:07Z  status W3380 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T04:54:44Z  status W3314 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T04:54:46Z  status W3357 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T05:04:46Z  interrupt W3389 minted    -         "A test or gate that counts a population it lists by glob or rglob requires a known member, so an empty listing fails by name"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T05:09:46Z  status W3358 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T05:16:15Z  status W3359 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T05:35:57Z  status W3381 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T05:56:39Z  status W3389 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T06:11:12Z  interrupt W3390 minted    -         "Split the venv check so //audiostruct:venv is not one 900 s action: entry scripts and suite collection run as separate targets and say their CPU"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3380
+2026-12-04T06:11:18Z  status W3380 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T06:13:22Z  status W3390 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T07:04:11Z  interrupt W3391 minted    -         "Name why //audiostruct:venv's children take about 10x their CPU time in wall time"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3390
+2026-12-04T07:04:22Z  status W3391 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T07:24:18Z  interrupt W3392 minted    -         "R914 residue on the split venv check: name each script's child, say which half each result line judged, and test the half pairing in dist.bzl and venv_check.sh"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3390
+2026-12-04T08:10:12Z  interrupt W3393 minted    -         "mikemol.waldo's plaintext plan JSON copy: create it owner-only before any byte and remove it on every exit path"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W404
+2026-12-04T08:14:57Z  status W3393 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T08:21:52Z  interrupt W3394 minted    -         "waldo's 0644 verdict record stores deny messages that can quote plan values, such as a container's shell argv"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3393
+2026-12-04T08:23:07Z  interrupt W3395 minted    -         "waldo judges a plan with no plaintext file: tofu show -json into memory, opa eval over --stdin-input, no eval.json"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3393
+2026-12-04T08:32:23Z  status W3395 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T08:32:24Z  interrupt W3396 minted    -         "waldo R918 residue: plaintext plan copies written before W3395 are never cleaned up"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3393
+2026-12-04T08:32:26Z  interrupt W3397 minted    -         "waldo R918 residue: an interrupted judging SIGKILLs its running tofu child (subprocess.run), so tofu cannot release its state lock"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3393
+2026-12-04T08:42:50Z  interrupt W3398 minted    -         "waldo plan failure text: opa parse errors can quote plan input, and a plan without format_version is refused with a poor message"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3393
+2026-12-04T08:42:58Z  interrupt W3399 minted    -         "waldo canary spy is blind to a child's writes, argv and env, a held fd, and write-then-delete of an allowed path"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3393
+2026-12-04T08:43:00Z  interrupt W3400 minted    -         "waldo has no test that kills a mutant printing the plan or opa's stdout"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3393
+2026-12-04T09:08:34Z  status W3107 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T09:08:36Z  interrupt W3401 minted    -         "Add race-claim watchwords (race, trials, N of N, barrier, stress) to the load-as-explanation warn hook (github:W373)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=inbox/2026-11-30-github-watchwords-race-trials.md
+2026-12-04T09:08:38Z  interrupt W3402 minted    -         "Answer summit: which ruff a consumer's bazel stage runs, mikemol_check_ruff's pin against the dist locks"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=inbox/2026-12-03-summit-asks-check-ruff-version-and-summit-lint-stage.md
+2026-12-04T09:08:39Z  interrupt W3403 minted    -         "atomicwrite gets a no-fsync write mode, and hand-rolled tmp-and-rename sites get a falling count (github:W396 item 1)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=inbox/2026-12-03-github-ladder-audit-items-for-mtools.md
+2026-12-04T09:08:40Z  interrupt W3404 minted    -         "Delete the committed stray .claude/.paths-forward.json.3dgfz_io.tmp (github:W396 item 5)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=inbox/2026-12-03-github-ladder-audit-items-for-mtools.md
+2026-12-04T09:28:05Z  interrupt W3405 minted    -         "katas flush skips a repo whose heartbeat file shows an armed watchdog: a held reason in liveness.held"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2164
+2026-12-04T09:28:05Z  interrupt W3406 minted    -         "katas cli._commit runs each repo's own pinned mikemol-commit, not policy.commit_tool"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2164
+2026-12-04T09:28:05Z  interrupt W3407 minted    -         "katas gets the close verb of W2164 part (a)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2164
+2026-12-04T09:52:17Z  interrupt W3408 minted    -         "hooks: land the idlewakes leaf (next_count, alert) from scratch mtools-W1899 with its registries"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1899
+2026-12-04T09:52:17Z  interrupt W3409 minted    -         "watchdog emits the idle-wake count and idle-with-ready gauges on each idle exit, reset when a card moves"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1899
+2026-12-04T10:15:32Z  interrupt W3410 minted    -         "katas: land stack_entry from scratch mtools-W1428 with warrants and declared mutants"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1428
+2026-12-04T10:15:32Z  interrupt W3411 minted    -         "katas: open a scratch worktree per stackable card and submit each to mikemol-commit --stack as it goes green"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1428
+2026-12-04T12:21:56Z  interrupt W3412 minted    -         "Pay down three stale ruff exemptions in gatecheck and pkgbuild pyproject.toml, so the queued stack lowers an owed ratchet"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T12:23:27Z  interrupt W3413 minted    -         "A check refuses a ruff per-file ignore that suppresses nothing, so the stale-exemption pool cannot refill"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3412
+2026-12-04T12:23:29Z  interrupt W3414 minted    -         "The pace guard was met by sweeping stale exemptions, not by paying debt: watch for it recurring and separate the two"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3412
+2026-12-04T12:26:33Z  status W3412 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T13:13:11Z  interrupt W3415 minted    -         "bazel_admit R928 R1: a heavy bazel run under an outer 8192 MB membudget lease never returns"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T13:13:13Z  interrupt W3416 minted    -         "bazel_admit R928 R2: SIGTERM to the wrapper leaves bazel running, and a group SIGINT frees the lease before bazel ends"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T13:13:15Z  interrupt W3417 minted    -         "bazel_admit R928 R3: an admission refusal can exit 3, which luthen's gate reads as a failed test"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T13:13:17Z  interrupt W3418 minted    -         "bazel_admit R928 R4: an unreadable zram stat or a worktree with no venv runs bazel unadmitted and silently"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T13:13:19Z  interrupt W3419 minted    -         "bazel_admit R928 R5: a broken venv fails every verb, version and shutdown included, and BAZEL_ADMIT=0 does not rescue it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T13:13:21Z  interrupt W3420 minted    -         "bazel_admit R928 R7: bazel inherits SIGPIPE and SIGXFSZ ignored, and gains LC_CTYPE under a C locale"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T13:13:22Z  interrupt W3421 minted    -         "bazel_admit R928 R8: the admission wait is invisible when a gate captures output"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W207
+2026-12-04T14:32:08Z  interrupt W3422 minted    -         "Gate check refuses .match or .search validation with a pattern ending $ where fullmatch is meant, ratcheted (github:W407)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W407
+2026-12-04T15:28:21Z  interrupt W3423 minted    -         "Tick Stop hook names the top of the ranked list and says why, not an arbitrary ready card; read how it picks first (github:W408)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W408
+2026-12-04T16:22:51Z  interrupt W3424 minted    -         "A review worktree's bazel output base is left behind: 101 idle ones help fill the shared mount's inodes, and nothing refuses or removes them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T17:29:04Z  interrupt W3425 minted    -         "The hooks mutant shards were the slow part of a 2026-12-04 gate: their shard count and lease size are set from no recorded run"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T21:41:10Z  interrupt W3426 minted    -         "Every bazel run of this repo uses one output base: the tools/bazel wrapper sets it from the git common dir"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T21:41:10Z  interrupt W3427 minted    -         "A blocking lease on the repo's one output base: waiters block and nothing fails, ordered by priority if the lease can"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T21:41:11Z  interrupt W3428 minted    -         "Ratchet the one-base wrapper's three bypasses: no wrapper, a direct call of the real binary, an old checkout's old wrapper"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T21:41:11Z  interrupt W3429 minted    -         "Count output bases per repo as a series with an alert above one, so a bypass of the one-base rule is seen"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T21:41:17Z  status W3424 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T21:43:50Z  status W3429 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T23:53:14Z  interrupt W3430 minted    -         "The gate runs the mutation cells of the modules a stack changed before the rest, so a surviving one refuses in minutes, not hours"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T23:53:15Z  interrupt W3431 minted    -         "A cut refuses a ref whose changed modules have unrun mutation cells"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-04T23:57:07Z  interrupt W3432 minted    -         "Decide whether warrants' check commands should name the bazel target instead of running .venv pytest directly"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-05T02:11:26Z  interrupt W3433 minted    -         "Read what tripped the kine-latency guard on the venv gate: where the gate and the parallel run were writing at the trip"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-05T02:11:30Z  interrupt W3434 minted    -         "Say whether the kine-latency guard could pause or hold new actions instead of interrupting a gate, and whose setting it is"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-05T02:14:45Z  interrupt W3435 minted    -         "Fence freeze stops what writes: the guarded workspace's daemonized bazel server, or no new actions are scheduled"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-05T02:14:45Z  interrupt W3436 minted    -         "A guard writes each event when it happens, with true event times and the freeze duration, and a series while frozen"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-05T02:14:46Z  interrupt W3437 minted    -         "A frozen gate releases its membudget hold and commit claim, or declares that it holds them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-05T02:14:47Z  status W3433 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-05T02:14:54Z  status W3434 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-05T03:26:01Z  status W2347 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-05T05:28:43Z  interrupt W3438 minted    -         "mikemol-commit's gate, its bazel server included, runs in its own transient cgroup scope, so gate time is separable from host load"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W1457
