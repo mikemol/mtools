@@ -25,8 +25,13 @@ is then refused for those roots like any other user.
 so the gate that passed `-target` is the only witness, and an empty list means UNTARGETED, which the
 policy treats as withholding every unmeasured check.
 
-⚑ opa's OUTPUT IS KEPT BESIDE THE PLAN (`<plan>.eval.json`) whether or not it parsed, so a verdict
-can be re-read, and `reported_of` reads it back, empty when anything about it is off.
+⚑ opa's OUTPUT IS NOT KEPT (W3395): the query is the whole policy package, which holds every
+planned resource's values. The sealed verdict record carries deny, withheld and reported.
+`reported_of` reads a document a caller saved itself.
+
+⚑ A PLAN HELD IN MEMORY IS FED ON STDIN, AND THE QUERY PROVES IT ARRIVED: `opa eval -I` with no
+input exits 0, so a `Tools` that dropped it would be judged clean. Asking for
+`input.format_version` beside the package leaves no result at all then, which is refused.
 """
 
 import json
@@ -43,12 +48,17 @@ TOFU = "tofu"
 
 @dataclass(frozen=True, slots=True)
 class Evidence:
-    """What a policy evaluation reads: the plan's JSON, its -target set and any extra data."""
+    """What a policy evaluation reads: the plan's JSON, its -target set and any extra data.
+
+    With `plan_text` the JSON is fed on stdin and `plan_json` is only the name the scope file is
+    written beside; without it opa reads the file at `plan_json`.
+    """
 
     plan_json: Path
     targets: tuple[str, ...] = ()
     extra_data: tuple[Path, ...] = ()
     excludes: tuple[str, ...] = ()
+    plan_text: str | None = None
 
 
 def refuse_unless(
@@ -105,7 +115,7 @@ def _value_of(text: str) -> dict[str, object] | None:
 
 
 def reported_of(plan_json: Path) -> list[str]:
-    """Read the `reported` set of the last evaluation (checks outside the -target closure).
+    """Read the `reported` set from an evaluation document a caller saved; waldo writes none.
 
     Returns:
         the messages, or an empty list when the evaluation file is missing or in another shape.
@@ -119,6 +129,34 @@ def reported_of(plan_json: Path) -> list[str]:
     return [] if value is None else [str(m) for m in as_list(value.get("reported", []))]
 
 
+def judged_sets(
+    tools: Tools, config: PlanConfig, opa: Path, evidence: Evidence
+) -> tuple[list[str], list[str], list[str]] | str:
+    """Evaluate the policy over a plan, writing nothing the plan holds.
+
+    Returns:
+        (deny, withheld, reported) from the policy, or the reason it could not be evaluated.
+
+    """
+    plan_json = evidence.plan_json
+    scope = scope_file(plan_json, evidence.targets, evidence.excludes)
+    held = evidence.plan_text
+    source = ["-i", str(plan_json)] if held is None else ["-I"]
+    args = ["eval", "-f", "json", *source, "-d", str(config.policy), "-d", str(scope)]
+    for directory in evidence.extra_data:
+        args += ["-d", str(directory)]
+    proof = "" if held is None else "; input.format_version"
+    proc = tools.run(opa, *args, config.plan_query() + proof, stdin_text=held)
+    if proc.returncode != 0:
+        return "opa eval failed: " + (proc.stderr.strip().splitlines() or ["(no output)"])[-1]
+    value = _value_of(proc.stdout)
+    if value is None:
+        return "opa output not in the expected shape"
+    deny = [str(m) for m in as_list(value.get("deny", []))]
+    withheld = [str(m) for m in as_list(value.get("withheld", []))]
+    return deny, withheld, [str(m) for m in as_list(value.get("reported", []))]
+
+
 def evaluate(
     tools: Tools, config: PlanConfig, opa: Path, evidence: Evidence
 ) -> tuple[list[str], list[str]] | str:
@@ -128,18 +166,5 @@ def evaluate(
         (deny, withheld) from the policy, or the reason it could not be evaluated.
 
     """
-    plan_json = evidence.plan_json
-    scope = scope_file(plan_json, evidence.targets, evidence.excludes)
-    args = ["eval", "-f", "json", "-i", str(plan_json), "-d", str(config.policy), "-d", str(scope)]
-    for directory in evidence.extra_data:
-        args += ["-d", str(directory)]
-    proc = tools.run(opa, *args, config.plan_query())
-    plan_json.with_suffix(".eval.json").write_text(proc.stdout or proc.stderr, encoding="utf-8")
-    if proc.returncode != 0:
-        return "opa eval failed: " + (proc.stderr.strip().splitlines() or ["(no output)"])[-1]
-    value = _value_of(proc.stdout)
-    if value is None:
-        return "opa output not in the expected shape"
-    deny = [str(m) for m in as_list(value.get("deny", []))]
-    withheld = [str(m) for m in as_list(value.get("withheld", []))]
-    return deny, withheld
+    sets = judged_sets(tools, config, opa, evidence)
+    return sets if isinstance(sets, str) else (sets[0], sets[1])

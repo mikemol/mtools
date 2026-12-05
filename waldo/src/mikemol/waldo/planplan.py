@@ -8,6 +8,10 @@ Ported from luthen's `checks/opa_plan.py` (lines 363-448), behind `PlanConfig` a
 `tofu show -json <planfile>`, and the verdict is keyed by the planfile's hash (planverdict). A plan
 that produced no planfile is a reason, not a verdict, and a failed `show` is too.
 
+⚑ THE PLAN'S JSON IS NEVER WRITTEN (W3395): a plan and its state are encrypted and `show -json` of
+them is not, and providers put Secret data into it. It is held in memory and handed to opa on
+stdin, so there is no file to own, to restrict or to remove.
+
 ⚑ `-lock=false` ONLY WHEN THE STATE IS READ-ONLY TO THIS USER: a root-applied root's state file is
 root-owned, the local backend locks by opening it for WRITE, and an unprivileged plan then fails.
 Skipping the lock cannot admit a stale change: the apply takes the lock and refuses a saved plan
@@ -25,6 +29,7 @@ import json
 import os
 import re
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 
 from mikemol.waldo.planconfig import PlanConfig
@@ -194,19 +199,26 @@ def unheld_excludes(plan: Json, excludes: tuple[str, ...]) -> list[str]:
     return [f"{a}: {why}" for a in excludes if (why := _unheld(plan, a)) is not None]
 
 
+@dataclass(frozen=True, slots=True)
+class Shown:
+    """A saved plan's JSON, held in memory."""
+
+    text: str
+
+
 def plan_and_show(
     tools: Tools,
     tofu: Path,
     planfile: Path,
     root: Path,
     flags: tuple[str, ...] = (),
-) -> Path | str:
-    """Save a plan and its JSON.
+) -> Shown | str:
+    """Save a plan, and read its JSON without writing it.
 
     `flags` are the `-replace=` and `-target=` arguments the caller built, passed through as given.
 
     Returns:
-        the plan JSON's path, or why there is none.
+        the plan's JSON, or why there is none.
 
     """
     plan = tools.run(
@@ -226,9 +238,9 @@ def plan_and_show(
     show = tools.run(tofu, f"-chdir={root}", "show", "-json", str(planfile))
     if show.returncode != 0:
         return f"tofu show -json failed: {show.stderr.strip()[-SHOW_ERROR_CHARS:]}"
-    plan_json = planfile.with_suffix(".json")
-    plan_json.write_text(show.stdout, encoding="utf-8")
-    return plan_json
+    if not show.stdout.strip():
+        return "tofu show -json printed nothing"
+    return Shown(show.stdout)
 
 
 def plan_changes(plan: Json) -> list[str]:

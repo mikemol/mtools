@@ -152,13 +152,14 @@ def test_the_state_lock_is_skipped_only_for_state_this_user_cannot_write(tmp_pat
     assert planplan.lock_args(tmp_path) == ["-lock=false"]
 
 
-def test_a_saved_plan_and_its_json_come_back_with_the_callers_flags(tmp_path: Path) -> None:
-    """The control: plan -out, then show -json, written beside the planfile as .json."""
+def test_a_saved_plans_json_comes_back_in_memory_with_the_callers_flags(tmp_path: Path) -> None:
+    """The control: plan -out, then show -json, which comes back in memory and is not written."""
     tofu = _Tofu()
     plan = tmp_path / "p.tfplan"
     got = planplan.plan_and_show(tofu, _TOFU, plan, tmp_path / "root", ("-target=a",))
-    assert got == tmp_path / "p.json"
-    assert planjson.parse_object(got.read_text(encoding="utf-8")) == {"format_version": "1"}
+    assert isinstance(got, planplan.Shown)
+    assert planjson.parse_object(got.text) == {"format_version": "1"}
+    assert not (tmp_path / "p.json").exists()
     first, second = tofu.calls
     assert first[3:] == (
         f"-chdir={tmp_path / 'root'}",

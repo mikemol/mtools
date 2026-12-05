@@ -11,6 +11,7 @@ apply happened.
 
 import json
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -74,6 +75,7 @@ class _Host:
     applied: int = 0
     readings: list[str] = field(default_factory=list)
     calls: list[tuple[str, tuple[str, ...]]] = field(default_factory=list)
+    fed: list[tuple[tuple[str, ...], str | None]] = field(default_factory=list)
 
     def find(self, name: str) -> Path | None:
         self.calls.append(("find", (name,)))
@@ -103,6 +105,7 @@ class _Host:
     ) -> _Done:
         self.calls.append((tool.name, (*args, str(cwd), str(stdin_text))[: len(args)]))
         if tool.name == "opa":
+            self.fed.append((args, stdin_text))
             return self._opa(args)
         if tool.name == "git":
             return _Done(0, "abc123\n")
@@ -570,3 +573,97 @@ def test_say_writes_and_flushes_and_survives_a_gone_terminal(
     assert capsys.readouterr().out == "hello\n"
     monkeypatch.setattr("sys.stdout", _Dead())
     planflow.say("lost\n")
+
+
+_CANARY = "CANARY-PLAN-VALUE"
+
+
+@dataclass
+class _Spy:
+    # Every path opened for writing while `paths` is a list. An audit hook cannot be removed, so
+    # it is added once and stays silent while the list is None.
+    paths: list[Path] | None = None
+
+    def hear(self, event: str, args: tuple[object, ...]) -> None:
+        if self.paths is None or event != "open":
+            return
+        path, mode, flags = args
+        writing = isinstance(mode, str) and bool(set("wax+") & set(mode))
+        writing = writing or (isinstance(flags, int) and bool(flags & (os.O_WRONLY | os.O_RDWR)))
+        if writing and isinstance(path, str | bytes):
+            self.paths.append(Path(os.fsdecode(path)))
+
+
+_SPY = _Spy()
+sys.addaudithook(_SPY.hear)
+
+
+def _canary_plan() -> str:
+    after: dict[str, object] = {"result": _CANARY}
+    change: dict[str, object] = {"actions": ["create"], "after": after}
+    row: dict[str, object] = {"address": "a.x", "change": change}
+    document: dict[str, object] = {"format_version": "1.2", "resource_changes": [row]}
+    return json.dumps(document)
+
+
+def _interrupted(_args: tuple[str, ...]) -> _Done:
+    raise KeyboardInterrupt
+
+
+def _opa_fails(_args: tuple[str, ...]) -> _Done:
+    return _Done(2, _CANARY, "boom " + "x")
+
+
+@pytest.mark.parametrize("path", ["admitted", "denied", "opa-failed", "unheld", "interrupted"])
+def test_no_file_the_judging_writes_holds_anything_of_the_plan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, path: str
+) -> None:
+    """W3395: every open for writing under `judge` is spied, on every way out of it."""
+    host = _Host(plan_json=_canary_plan(), deny=["no"] if path == "denied" else [])
+    world = _world(tmp_path, host)
+    if path == "opa-failed":
+        monkeypatch.setattr(world.host, "_opa", _opa_fails)
+    if path == "interrupted":
+        monkeypatch.setattr(world.host, "_opa", _interrupted)
+    excludes = ("module.nope",) if path == "unheld" else ()
+    _SPY.paths = []
+    try:
+        if path == "interrupted":
+            with pytest.raises(KeyboardInterrupt):
+                world.judge(excludes)
+        else:
+            world.judge(excludes)
+    finally:
+        written, _SPY.paths = set(_SPY.paths), None
+    # The fake tofu writes the planfile, so the spy is known to hear a write.
+    assert world.plan in written
+    allowed = {world.plan, world.plan.with_suffix(".scope.json")}
+    others = {p for p in written - allowed if not p.is_relative_to(world.config.user_state)}
+    assert not others
+    # Every file left under the test tree is read too: a write renamed into place is not
+    # opened under its final name.
+    left = written | set(tmp_path.rglob("*"))
+    held = [p for p in left if p.is_file() and _CANARY.encode() in p.read_bytes()]
+    assert held == []
+
+
+def test_opa_is_fed_the_plan_on_stdin_and_names_no_input_file(tmp_path: Path) -> None:
+    """W3395: the evaluation reads the text held in memory, not a path nothing was written to."""
+    world = _world(tmp_path, _Host(plan_json=_canary_plan()))
+    world.judge()
+    [(args, stdin_text)] = [(a, s) for a, s in world.host.fed if a[0] == "eval"]
+    assert "-I" in args
+    assert "-i" not in args
+    assert stdin_text == _canary_plan()
+
+
+@pytest.mark.parametrize("said", ["", " \n"])
+def test_a_show_that_prints_nothing_is_refused_before_any_evaluation(
+    tmp_path: Path, said: str
+) -> None:
+    """W3395: an empty `show -json` is a stop, with no verdict recorded and opa not asked."""
+    world = _world(tmp_path, _Host(plan_json=said))
+    assert world.judge() == planflow.LUTHEN.stopped
+    assert not any(args[0] == "eval" for args, _fed in world.host.fed)
+    assert not list(world.config.user_state.rglob("*.json"))
+    assert any("tofu show -json printed nothing" in line for line in world.out)

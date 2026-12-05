@@ -173,24 +173,42 @@ def test_the_evaluation_returns_deny_and_withheld_and_runs_the_consumers_query(
     )
 
 
-def test_the_output_is_kept_beside_the_plan_and_reported_reads_it_back(tmp_path: Path) -> None:
-    """The eval file holds opa's stdout, and `reported` comes from it."""
+def test_no_evaluation_document_is_written_and_a_saved_one_is_still_read(tmp_path: Path) -> None:
+    """W3395: opa's output holds plan values; `reported_of` reads only what a caller saved."""
     tools = _Tools()
     tools.reply = _Done(0, _opa_says({"deny": [], "withheld": [], "reported": ["R"]}))
     plan = tmp_path / "p.json"
-    planeval.evaluate(tools, _config(tmp_path), _OPA, planeval.Evidence(plan))
-    assert (tmp_path / "p.eval.json").read_text(encoding="utf-8") == tools.reply.stdout
+    got = planeval.judged_sets(tools, _config(tmp_path), _OPA, planeval.Evidence(plan))
+    assert got == ([], [], ["R"])
+    assert not (tmp_path / "p.eval.json").exists()
+    (tmp_path / "p.eval.json").write_text(tools.reply.stdout, encoding="utf-8")
     assert planeval.reported_of(plan) == ["R"]
 
 
-def test_a_failed_evaluation_is_a_reason_with_opas_last_line(tmp_path: Path) -> None:
-    """A non-zero opa gives its last stderr line, and its stderr is what is kept."""
+def test_a_failed_evaluation_gives_opas_last_line_and_keeps_nothing(tmp_path: Path) -> None:
+    """A non-zero opa gives its last stderr line, and nothing of it is kept."""
     tools = _Tools()
     tools.reply = _Done(2, "", "first\nrego_parse_error: boom\n")
     plan = tmp_path / "p.json"
     got = planeval.evaluate(tools, _config(tmp_path), _OPA, planeval.Evidence(plan))
     assert got == "opa eval failed: rego_parse_error: boom"
-    assert "first" in (tmp_path / "p.eval.json").read_text(encoding="utf-8")
+    assert not (tmp_path / "p.eval.json").exists()
+
+
+def test_a_plan_held_in_memory_is_fed_on_stdin_and_the_query_asks_that_it_arrived(
+    tmp_path: Path,
+) -> None:
+    """W3395: no -i, the text on stdin, and a query that is undefined without input."""
+    tools = _Tools()
+    tools.reply = _Done(0, _opa_says({"deny": ["d"], "withheld": []}))
+    evidence = planeval.Evidence(tmp_path / "p.json", plan_text="PLAN")
+    assert planeval.evaluate(tools, _config(tmp_path), _OPA, evidence) == (["d"], [])
+    [(_tool, args, _cwd, stdin_text)] = tools.calls
+    assert "-I" in args
+    assert "-i" not in args
+    assert args[-1] == "data.luthen.plan; input.format_version"
+    assert stdin_text == "PLAN"
+    assert not (tmp_path / "p.json").exists()
 
 
 def test_output_in_another_shape_is_a_reason_and_reported_is_empty(tmp_path: Path) -> None:
@@ -208,3 +226,19 @@ def test_output_in_another_shape_is_a_reason_and_reported_is_empty(tmp_path: Pat
 def test_reported_of_a_missing_evaluation_is_empty(tmp_path: Path) -> None:
     """No eval file reads as no reports."""
     assert planeval.reported_of(tmp_path / "never.json") == []
+
+
+def test_an_empty_held_plan_is_still_fed_on_stdin_and_still_asks_that_it_arrived(
+    tmp_path: Path,
+) -> None:
+    """W3395: empty text is held text: no -i path, and the proof stays on the query."""
+    tools = _Tools()
+    tools.reply = _Done(0, "{}")
+    evidence = planeval.Evidence(tmp_path / "p.json", plan_text="")
+    got = planeval.evaluate(tools, _config(tmp_path), _OPA, evidence)
+    assert got == "opa output not in the expected shape"
+    [(_tool, args, _cwd, stdin_text)] = tools.calls
+    assert "-I" in args
+    assert args[-1] == "data.luthen.plan; input.format_version"
+    assert stdin_text is not None
+    assert not stdin_text

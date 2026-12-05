@@ -34,7 +34,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from mikemol.waldo.planconfig import PlanConfig
-from mikemol.waldo.planeval import Evidence, evaluate, refuse_unless, reported_of
+from mikemol.waldo.planeval import Evidence, judged_sets, refuse_unless
 from mikemol.waldo.planjson import Json, as_object, list_at, parse_object
 from mikemol.waldo.planledger import append_ledger, current_applier, repo_commit
 from mikemol.waldo.planplan import (
@@ -76,14 +76,13 @@ def exclude_stopped(seams: "Seams", tofu: Path, excludes: tuple[str, ...]) -> in
     return seams.exits.stopped
 
 
-def unheld_stopped(seams: "Seams", shown_json: Path, excludes: tuple[str, ...]) -> int | None:
+def unheld_stopped(seams: "Seams", plan: Json, excludes: tuple[str, ...]) -> int | None:
     """Stop a plan whose excluded addresses name nothing it holds, one line each (W2872).
 
     Returns:
         the STOPPED exit code with every unheld address said, or None when all are held.
 
     """
-    plan = as_object(parse_object(shown_json.read_text(encoding="utf-8")))
     problems = unheld_excludes(plan, excludes)
     if not problems:
         return None
@@ -189,25 +188,25 @@ def judge(
     config, out = seams.config, seams.out
     if (stopped := exclude_stopped(seams, binaries[0], excludes)) is not None:
         return stopped
-    shown_json = plan_and_show(seams.tools, binaries[0], planfile, root, plan_flags(*flags))
-    if isinstance(shown_json, str):
-        out(f"opa_plan A: {shown_json}\n")
+    shown = plan_and_show(seams.tools, binaries[0], planfile, root, plan_flags(*flags))
+    if isinstance(shown, str):
+        out(f"opa_plan A: {shown}\n")
         return seams.exits.stopped
-    if (unheld := unheld_stopped(seams, shown_json, excludes)) is not None:
+    plan = as_object(parse_object(shown.text))
+    if (unheld := unheld_stopped(seams, plan, excludes)) is not None:
         return unheld
     with seams.data() as data:
-        verdict = evaluate(
-            seams.tools, config, binaries[1], Evidence(shown_json, targets, tuple(data), excludes)
-        )
+        # W3395: the path only names the scope file beside it; nothing is written there.
+        named = planfile.with_suffix(".json")
+        evidence = Evidence(named, targets, tuple(data), excludes, shown.text)
+        verdict = judged_sets(seams.tools, config, binaries[1], evidence)
     if isinstance(verdict, str):
         out(f"opa_plan A: {verdict}\n")
         return seams.exits.stopped
-    deny, withheld = verdict
-    shown = as_object(parse_object(shown_json.read_text(encoding="utf-8")))
-    changes = plan_changes(shown)
+    deny, withheld, reported = verdict
+    changes = plan_changes(plan)
     withheld = [*withheld, *unmet_preconditions(seams.tools, config, root.name, changes)]
     out("".join(f"  DENY  {m}\n" for m in deny) + "".join(f"  HELD  {m}\n" for m in withheld))
-    reported = reported_of(shown_json)
     out("".join(f"  NOTE  {m}\n" for m in reported))
     code = seams.exits.deny if deny else (seams.exits.withheld if withheld else EXIT_OK)
     extra: Json = {

@@ -118,8 +118,8 @@ src/mikemol/waldo/planeval.py|missing-policy-runs|    if not config\.policy\.is_
 src/mikemol/waldo/planeval.py|host-root-planned-as-a-user|    if config\.root_custody and root\.name in config\.root_planned and euid != config\.trusted_uid:|    if False:|def=refuse_unless
 src/mikemol/waldo/planeval.py|targets-never-written|    scope: dict\[str, object\] = \{"targets": list\(targets\), "excludes": list\(excludes\)\}|    scope: dict[str, object] = {"targets": [], "excludes": list(excludes)}|def=scope_file
 src/mikemol/waldo/planeval.py|excludes-never-written|    scope: dict\[str, object\] = \{"targets": list\(targets\), "excludes": list\(excludes\)\}|    scope: dict[str, object] = {"targets": list(targets), "excludes": []}|def=scope_file
-src/mikemol/waldo/planeval.py|failed-opa-read-as-a-shape|    if proc\.returncode != 0:|    if False:|def=evaluate
-src/mikemol/waldo/planeval.py|extra-data-never-passed|    for directory in evidence\.extra_data:|    for directory in ():|def=evaluate
+src/mikemol/waldo/planeval.py|failed-opa-read-as-a-shape|    if proc\.returncode != 0:|    if False:|def=judged_sets
+src/mikemol/waldo/planeval.py|extra-data-never-passed|    for directory in evidence\.extra_data:|    for directory in ():|def=judged_sets
 src/mikemol/waldo/planledger.py|every-ledger-in-the-user-directory|    return config\.state_dir\(root_name\) / LEDGER_NAME|    return config.user_state / LEDGER_NAME|def=ledger_path
 src/mikemol/waldo/planledger.py|unknown-uid-has-no-name|        user = f"uid\{uid\}"|        user = ""|def=applier
 src/mikemol/waldo/planledger.py|unknown-git-state-reads-clean|        "dirty": bool\(status\.stdout\.strip\(\)\) if ok else None,|        "dirty": bool(status.stdout.strip()) if ok else False,|def=repo_commit
@@ -208,3 +208,12 @@ src/mikemol/waldo/planplan.py|plan-failure-reports-only-the-last-line|    lines 
 src/mikemol/waldo/planplan.py|plan-failure-warnings-kept|    start = next\(\(i for i, line in enumerate\(lines\) if line\.startswith\("Error"\)\), 0\)|    start = 0|def=plan_failure
 src/mikemol/waldo/planplan.py|plan-failure-empty-stderr-reads-blank|    text = " / "\.join\(lines\[start:\]\) or "\(no output\)"|    text = " / ".join(lines[start:])|def=plan_failure
 src/mikemol/waldo/planplan.py|plan-failure-never-cut|    return text if len\(text\) <= PLAN_ERROR_CHARS else f"\{text\[:PLAN_ERROR_CHARS\]\}\.\.\."|    return text|def=plan_failure
+src/mikemol/waldo/planeval.py|the-stdin-query-proves-nothing|else .; input\.format_version.|else ''|def=judged_sets
+src/mikemol/waldo/planeval.py|the-plan-text-is-not-fed|stdin_text=held|stdin_text=None|def=judged_sets
+src/mikemol/waldo/planeval.py|a-held-plan-still-names-a-file|else \[.-I.\]|else ['-i', str(plan_json)]|def=judged_sets
+src/mikemol/waldo/planeval.py|the-eval-output-is-written|    if proc\.returncode != 0:|    plan_json.with_suffix('.eval.json').write_text(proc.stdout)\n    if proc.returncode != 0:|def=judged_sets
+src/mikemol/waldo/planplan.py|the-plan-json-is-written|return Shown\(show\.stdout\)|planfile.with_suffix('.json').write_text(show.stdout); return Shown(show.stdout)|def=plan_and_show
+src/mikemol/waldo/planflow.py|the-plan-is-judged-from-a-file|excludes, shown\.text\)|excludes)|def=judge
+src/mikemol/waldo/planeval.py|an-empty-held-plan-is-not-proved|proof = .. if held is None|proof = '' if not held|def=judged_sets
+src/mikemol/waldo/planeval.py|an-empty-held-plan-names-a-file|if held is None else \[.-I.\]|if not held else ['-I']|def=judged_sets
+src/mikemol/waldo/planplan.py|an-empty-show-is-judged|    if not show\.stdout\.strip\(\):|    if False:|def=plan_and_show
