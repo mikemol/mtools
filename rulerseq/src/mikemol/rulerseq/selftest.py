@@ -8,7 +8,7 @@ reading is wrong on stderr and returns 1. The checks are the paperkit file's, on
 
 import sys
 
-from mikemol.rulerseq.ruler import (
+from .ruler import (
     column_encoding,
     css_defs,
     css_stops,

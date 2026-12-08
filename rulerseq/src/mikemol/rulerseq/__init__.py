@@ -9,7 +9,7 @@ paperkit's render/checks/rulerseq.py (W1048, paperkit:W338); the public names ar
 `python -m mikemol.rulerseq`.
 """
 
-from mikemol.rulerseq.ruler import (
+from .ruler import (
     column_encoding,
     css_defs,
     css_stops,
@@ -21,7 +21,7 @@ from mikemol.rulerseq.ruler import (
     rule,
     rule_name,
 )
-from mikemol.rulerseq.selftest import main
+from .selftest import main
 
 __all__ = [
     "column_encoding",
