@@ -102,6 +102,14 @@ build --sandbox_add_mount_pair=/lib
 build --sandbox_add_mount_pair=/lib64
 build --sandbox_add_mount_pair=/etc
 
+# ⚑⚑⚑ ON THIS HOST THE `--output_user_root` BELOW DOES NOT TAKE EFFECT, AND NEITHER DOES ANY
+# SANDBOX BASE SET HERE (W3381, read 2026-12-04). The installed `~/.bazelrc` is read after this file
+# and sets both: `--output_user_root=/var/lib/luthen/ephemeral/bazel` and
+# `--sandbox_base=/var/lib/luthen/ephemeral/bazel/sandbox`, on md127, a raid0. Its reason is kine
+# relief (luthen W2444 step 4), and the operator has ruled the placement intentional (2026-12-03:
+# "Bazel on the raid0 is intentional."). What follows records why this file's line was written; the
+# disk cache line below is not overridden by those two flags.
+#
 # ⚑⚑⚑ THE OUTPUT ROOT AND THE DISK CACHE LIVE ON THE ZRAM AT /var/tmp, NOT ON md0 — operator
 # ruling 2026-09-26, standing for every Bazel repo, relayed by luthen-observability and confirmed by
 # the operator in this session. MEASURED BY LUTHEN before the change: this repository's two
