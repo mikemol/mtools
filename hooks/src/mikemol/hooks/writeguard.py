@@ -18,8 +18,20 @@ they are refused wherever they appear in command position.
 ⚑ NO LINK IS FOLLOWED: the destination is normalised as text (`..` collapsed), never resolved, so a
 link cannot turn an inside path into an outside one in this check.
 
-⚑ IT FAILS OPEN: with no project root named only the location-free rules apply, and a destination it
-cannot read is not a finding.
+⚑ WHAT IT READS: the redirects `>`, `>>`, `>|`, `&>`, `&>>` and `>&` (a `>&` followed by a
+descriptor number or `-` moves or closes a descriptor and is not a write), and `cp`, `mv` and
+`install` with the destination last or named by `-t`, `-at`-style clusters, `--target-directory DIR`
+or `--target-directory=DIR`. With no project root named only the location-free rules apply.
+
+⚑ NOT COVERED (W3471, a tokenizer card; each form below is ACCEPTED today and pinned as accepted in
+the tests, so the hole is a recorded fact and a fix has to move those tests): the guard judges raw
+shlex token text, not shell words. A destination or a redirect it cannot read as plain text is not
+a finding, so these get through:
+- a redirect fused to the token before it: `(echo a)>/repo/x.py`, `echo a;>/repo/x.py`,
+  `(echo a)&>/repo/x.py`;
+- a quoted, variable, tilde or glob destination: `echo a &> "/repo/x.py"`, `cp -t "/repo" /tmp/x`
+  from a directory outside the root. From inside the root the quoted spelling is refused, but for
+  the wrong reason: the quotes are read as part of a relative name.
 
 CONSUMED BY: `no_chaining.analyze` (W1560).
 """
@@ -33,9 +45,12 @@ Finding = tuple[str, str]
 
 _SEGMENT_END = frozenset({"|", "||", "&&", ";", "&", "|&"})
 _WRAPPERS = frozenset({"env", "timeout", "nice", "command", "exec", "sudo", "xargs"})
-_REDIRECTS = frozenset({">", ">>", ">|"})
+_DUPLICATE = ">&"
+_REDIRECTS = frozenset({">", ">>", ">|", "&>", "&>>", _DUPLICATE})
 _COPIERS = frozenset({"cp", "mv", "install"})
 _ASSIGN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
+_DESCRIPTOR = re.compile(r"\d+-?$|-$")
+_TARGET = re.compile(r"^(?:-[a-su-zA-Z]*t|--target-directory=?)(.*)$")
 _SED_IN_PLACE = re.compile(r"^-[A-Za-z]*i|^--in-place")
 _NULL = "/dev/null"
 _MIN_PATHS = 2
@@ -125,6 +140,12 @@ def _edits_in_place(name: str, args: Sequence[str]) -> bool:
 def _copies_in(args: Sequence[str], root: Path | None, cwd: Path) -> bool:
     # A cp/mv/install whose destination is inside the project while a source is outside it.
     names = [a for a in args if not a.startswith("-")]
+    for index, arg in enumerate(args):
+        if flag := _TARGET.match(arg):
+            # `-t DIR` names the destination, so it goes last. A detached DIR also stays among the
+            # sources, where it is inside the project exactly when the destination is.
+            names.append(flag[1] or next(iter(args[index + 1 :]), ""))
+            break
     if len(names) < _MIN_PATHS:
         return False
     *sources, dest = names
@@ -153,5 +174,7 @@ def findings(tokens: Sequence[str], root: Path | None, cwd: Path) -> list[Findin
         (token, _REASONS["redirect"])
         for index, token in enumerate(tokens[:-1])
         if token in _REDIRECTS and _inside(tokens[index + 1], root, cwd)
+        # `>&2` and `>&-` move or close a descriptor; `>& name` writes the file.
+        if not (token == _DUPLICATE and _DESCRIPTOR.match(tokens[index + 1]))
     )
     return found

@@ -528,6 +528,10 @@ src/mikemol/hooks/writeguard.py|env-assignment-hides-the-command|        if _ASS
 src/mikemol/hooks/writeguard.py|pipe-does-not-split-commands|        if token not in _SEGMENT_END:|        if True:|def=_commands
 src/mikemol/hooks/writeguard.py|any-redirect-refused|        if token in _REDIRECTS and _inside\(tokens\[index \+ 1\], root, cwd\)|        if token in _REDIRECTS|def=findings
 src/mikemol/hooks/writeguard.py|redirect-into-the-project-allowed|        if token in _REDIRECTS and _inside\(tokens\[index \+ 1\], root, cwd\)|        if False|def=findings
+src/mikemol/hooks/writeguard.py|descriptor-move-refused|        if not \(token == _DUPLICATE and _DESCRIPTOR\.match\(tokens\[index \+ 1\]\)\)|        if True|def=findings
+src/mikemol/hooks/writeguard.py|ampersand-file-redirect-allowed|        if not \(token == _DUPLICATE and _DESCRIPTOR\.match\(tokens\[index \+ 1\]\)\)|        if token != _DUPLICATE|def=findings
+src/mikemol/hooks/writeguard.py|target-directory-flag-ignored|        if flag := _TARGET\.match\(arg\):|        if flag := None:|def=_copies_in
+src/mikemol/hooks/writeguard.py|attached-target-ignored|            names\.append\(flag\[1\] or next\(iter\(args\[index \+ 1 :\]\), ""\)\)|            names.append(next(iter(args[index + 1 :]), ""))|def=_copies_in
 src/mikemol/hooks/watchdog.py|zero-not-sent-on-exit|        gone\(\)|        pass|def=main
 src/mikemol/hooks/watchdog.py|exit-sample-sent-as-armed|    gone = armed_publisher\(os\.environ, repo, spawn, ARMED_DOWN\)|    gone = armed_publisher(os.environ, repo, spawn)|def=main
 src/mikemol/hooks/beat.py|non-hook-edit-checked|    return str\(relative\) if relative\.parts\[:2\] in HOOK_DIRS else None|    return str(relative)|def=edited_hook

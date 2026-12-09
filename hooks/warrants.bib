@@ -19541,3 +19541,22 @@
   claim  = {With nothing against the stack there is no note, even where no queue or round file is.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_a_stack_the_round_has_nothing_against_reads_no_inputs},
 }
+
+@misc{hooks-writeguard-not-covered-a-redirect-fused-to-the-token-before-it-is-accepted,
+  section = {writeguard},
+  title  = {NOT COVERED (W3471): shlex fuses the punctuation, so no redirect token is ever seen},
+  claim  = {NOT COVERED (W3471): shlex fuses the punctuation, so no redirect token is ever seen.
+            This pins today's hole as a fact. A tokenizer that reads shell words has to
+            turn it into a refusal and move this test to the refused list.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writeguard.py -k test_not_covered_a_redirect_fused_to_the_token_before_it_is_accepted},
+}
+
+@misc{hooks-writeguard-not-covered-a-quoted-destination-is-read-as-literal-text,
+  section = {writeguard},
+  title  = {NOT COVERED (W3471): the quotes stay in the token, so from outside the root it is no path},
+  claim  = {NOT COVERED (W3471): the quotes stay in the token, so from outside the root it is no
+            path. Run from inside the root the same spelling is refused, with a relative
+            name that is not the one the shell would open. The reason for that refusal
+            is wrong.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writeguard.py -k test_not_covered_a_quoted_destination_is_read_as_literal_text},
+}

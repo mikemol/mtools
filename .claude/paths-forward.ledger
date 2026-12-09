@@ -10800,3 +10800,10 @@
 2026-12-08T15:25:34Z  status W3452 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-08T15:44:35Z  interrupt W3479 minted    -         "Answer github:W419: --prune-landed keeps a blocker with status landed and should say why, or prune it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W419
 2026-12-08T15:44:36Z  interrupt W3480 minted    -         "The Stop hook counts a block as an advance only when this turn's evidence names a W<n> that is in blocked_on"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3130
+2026-12-08T16:28:34Z  interrupt W3481 minted    -         "fence.git_env gains one function that takes a named git intent first and builds the env over clean_env"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3690
+2026-12-08T16:37:56Z  status W1984 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-08T16:37:56Z  status W3079 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-08T16:37:58Z  status W3452 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-08T16:57:42Z  interrupt W3482 minted    -         "The paydown guard admits a stack only when an owed ratchet's count falls, not when the stack merely touches its file"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github-20
+2026-12-08T23:44:37Z  interrupt W3483 minted    -         "mikemol-commit takes the host-declared heavy-job claim and waits for its declared start condition before a gate"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github-67
+2026-12-08T23:54:44Z  interrupt W3484 minted    -         "fence tests drop an inherited MEMBUDGET_PARENT, so a gate run under an outer mikemol-membudget hold passes them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3483
