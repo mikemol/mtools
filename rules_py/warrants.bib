@@ -384,3 +384,10 @@
   claim  = {An entry that burns past the CPU bound is killed, and the finding names CPU.},
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_venv_check.py -k test_an_entry_over_its_cpu_bound_is_killed},
 }
+
+@misc{root-suite-check-distribution-listing-no-test-module-is-named,
+  section = {suite_check},
+  title  = {W3389: an empty listing is a finding, not a pass over nothing},
+  claim  = {W3389: an empty listing is a finding, not a pass over nothing.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_suite_check.py -k test_a_distribution_listing_no_test_module_is_named},
+}

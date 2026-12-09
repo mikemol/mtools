@@ -39,6 +39,10 @@ def check_main(dist: Path) -> list[str]:
         return [f"{build}: missing; no py_test can be checked"]
     text = build.read_text(encoding="utf-8")
     findings = []
+    # W3389: the two checks over test modules pass over an empty listing, and a listing a
+    # sandbox refused reads as empty, so the listing needs a floor of its own.
+    if not any(dist.glob("tests/test_*.py")):
+        findings.append(f"{dist}/tests: no test_*.py listed; the module checks saw nothing")
     if _PYTEST_MAIN not in text:
         findings.append(f"{build}: no py_test names {_PYTEST_MAIN}")
     if "main = src," in text:

@@ -45,6 +45,14 @@ def test_missing_build_is_named(tmp_path: Path) -> None:
     assert "missing" in finding
 
 
+def test_a_distribution_listing_no_test_module_is_named(tmp_path: Path) -> None:
+    """W3389: an empty listing is a finding, not a pass over nothing."""
+    dist = _dist(tmp_path, _GOOD_BUILD, _GOOD_TEST)
+    (dist / "tests" / "test_a.py").unlink()
+    [finding] = suite_check.check(dist)
+    assert "no test_*.py listed" in finding
+
+
 def test_resolving_file_is_named_with_its_line(tmp_path: Path) -> None:
     """A test calling resolve() on a __file__ path is named, with its module and line."""
     [finding] = suite_check.check(_dist(tmp_path, _GOOD_BUILD, _RESOLVING_TEST))
