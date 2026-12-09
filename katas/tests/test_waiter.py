@@ -83,9 +83,12 @@ def test_a_command_that_outlasts_its_timeout_is_recorded_as_timed_out(tmp_path: 
     anything, so the log began with the timeout line and the pid parse failed (a flake that refused
     a gate, 2026-10-20). Whatever the timing, the property is that no process carrying the token
     is left alive.
+
+    ⚑ THE TOKEN NAMES THIS PROCESS (W2632): `tmp_path.name` is the same text in every concurrent
+    run of this test, and /proc is shared, so a second run's live child read as this run's leak.
     """
     log = tmp_path / "fx.log"
-    token = f"waiter-probe-{tmp_path.name}"
+    token = f"waiter-probe-{(_PROC / 'self').readlink()}-{tmp_path.name}"
     command = [sys.executable, "-c", "import time; time.sleep(600)", token]
     status = waiter.run(log, command, timeout=_SHORT)
     assert status == waiter.TIMED_OUT

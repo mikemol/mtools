@@ -118,14 +118,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter.py -k test_a_removal_that_is_already_gone_is_not_an_error},
 }
 
-@misc{katas-waiter-command-that-outlasts-its-timeout-is-recorded-as-timed-out,
-  section = {waiter},
-  title  = {The child is abandoned, the log says so, and the status is the one `mikemol-commit` uses},
-  claim  = {The child is abandoned, the log says so, and the status is the one `mikemol-commit`
-            uses.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter.py -k test_a_command_that_outlasts_its_timeout_is_recorded_as_timed_out},
-}
-
 @misc{katas-waiter-leading-rm-pairs-are-peeled-off-the-command,
   section = {waiter},
   title  = {`--rm PATH` pairs come first; the rest is the command, flags and all},
@@ -821,13 +813,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_stream.py -k test_a_command_that_cannot_be_started_is_recorded_not_raised},
 }
 
-@misc{katas-waiter-stream-timeout-ends-the-childs-whole-tree-not-just-the-child,
-  section = {waiter_stream},
-  title  = {The grandchild a timed-out child started is gone afterwards: its group was ended},
-  claim  = {The grandchild a timed-out child started is gone afterwards: its group was ended.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_stream.py -k test_a_timeout_ends_the_childs_whole_tree_not_just_the_child},
-}
-
 @misc{katas-hangwatch-child-that-advances-its-cpu-every-poll-is-never-hung,
   section = {hangwatch},
   title  = {The control: one hundred polls, each with a little more CPU, and still not hung},
@@ -871,32 +856,11 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_hangwatch.py -k test_the_default_patience_is_many_polls_not_a_few},
 }
 
-@misc{katas-waiter-hang-silent-child-is-ended-as-hung-and-the-log-says-why,
-  section = {waiter_hang},
-  title  = {No log growth and no tree CPU for the patience: rc 125, the reason logged},
-  claim  = {No log growth and no tree CPU for the patience: rc 125, the reason logged.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_silent_child_is_ended_as_hung_and_the_log_says_why},
-}
-
 @misc{katas-waiter-hang-slow-child-whose-cpu-advances-is-never-ended,
   section = {waiter_hang},
   title  = {The control: it outlasts the patience many times over, its CPU moves, it exits 0 itself},
   claim  = {The control: it outlasts the patience many times over, its CPU moves, it exits 0 itself.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_slow_child_whose_cpu_advances_is_never_ended},
-}
-
-@misc{katas-waiter-hang-child-whose-log-keeps-growing-is-never-ended-though-its-cpu-is-frozen,
-  section = {waiter_hang},
-  title  = {Output alone is progress: twenty lines over a second against a patience of four polls},
-  claim  = {Output alone is progress: twenty lines over a second against a patience of four polls.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_child_whose_log_keeps_growing_is_never_ended_though_its_cpu_is_frozen},
-}
-
-@misc{katas-waiter-hang-backstop-still-ends-a-child-that-always-looks-busy,
-  section = {waiter_hang},
-  title  = {A runaway that always looks busy is bounded by the one wall-clock backstop, rc 124},
-  claim  = {A runaway that always looks busy is bounded by the one wall-clock backstop, rc 124.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_the_backstop_still_ends_a_child_that_always_looks_busy},
 }
 
 @misc{katas-hosttick-gate-asks-the-queue-with-only-the-flags-it-was-given,
@@ -1040,4 +1004,329 @@
   title  = {A card whose files are all unchanged has nothing to submit; one changed file is enough},
   claim  = {A card whose files are all unchanged has nothing to submit; one changed file is enough.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackable.py -k test_only_rows_with_an_edited_manifest_file_are_kept},
+}
+
+@misc{katas-end-tree-by-assertion-ending-a-child-asks-for-its-whole-group-to-be-killed-then-waits,
+  section = {waiter_stream},
+  title  = {`end_tree` signals the child's process group with SIGKILL, then waits once for its end},
+  claim  = {`end_tree` signals the child's process group with SIGKILL, then waits once for its end.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_end_tree_by_assertion.py -k test_ending_a_child_asks_for_its_whole_group_to_be_killed_then_waits},
+}
+
+@misc{katas-end-tree-by-assertion-child-leads-its-own-process-group-apart-from-the-waiters,
+  section = {waiter_stream},
+  title  = {The child prints its group and its own pid: they are equal, and not the waiter's group},
+  claim  = {The child prints its group and its own pid: they are equal, and not the waiter's group.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_end_tree_by_assertion.py -k test_the_child_leads_its_own_process_group_apart_from_the_waiters},
+}
+
+@misc{katas-waiter-hang-child-that-blocks-stops-or-holds-a-zombie-is-ended-as-hung,
+  section = {waiter_hang},
+  title  = {W2632 (R495 H1, H2, H3): three ways to be still, each ended by the verdict and by no clock},
+  claim  = {W2632 (R495 H1, H2, H3): three ways to be still, each ended by the verdict and by no
+            clock. H1 a process blocked for ever on a pipe read (the silent test's
+            shape), H2 a STOPPED process (it stops itself after it has said it is
+            parked), H3 a sleeping parent holding a ZOMBIE child (the child exits before
+            the park acknowledgement, nobody reaps it). Each acknowledges that it is
+            parked, its counters are frozen from then on, and the default readers end it
+            within the patience plus the allowance counted FROM that acknowledgement; a
+            waiter that never judges is ended by that count, not by a timer. The
+            backstop is off.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_child_that_blocks_stops_or_holds_a_zombie_is_ended_as_hung},
+}
+
+@misc{katas-waiter-hang-worker-thread-that-only-computes-keeps-a-sleeping-main-thread-alive,
+  section = {waiter_hang},
+  title  = {W2632 (R495 L-cpu): only the CPU ticks move for three patiences, then the child is let go},
+  claim  = {W2632 (R495 L-cpu): only the CPU ticks move for three patiences, then the child is let
+            go. THE WITNESS IS ORDERED TO MOVE (R495 finding 1: LOAD is "never ended
+            over at least 3 x patience polls in which its witness moved"): each CPU
+            reading waits until the child's ticks, read by this test itself, have passed
+            what the last poll saw, so a starved spinner delays a poll and cannot make
+            one still. A child that moves no witness at all is the B-RUN_DELAY member,
+            which reads HUNG and is not claimed here (github-82, on R511 warm-02). The
+            main thread sleeps in `join`, a second thread waits on the FIFO and a worker
+            spins: the log is silent and no byte moves, and the progress counters are
+            FROZEN by the test (the spinner's run delay moves too, and the ticks are one
+            counter read twice), so the waiter's own CPU reading (thread-group totals)
+            is the only witness that moves. Both readers count their calls from the park
+            acknowledgement and, at three patiences of polls, RELEASE the child by an
+            event (a byte on its FIFO): it then exits 0 on its own. A tree read as hung
+            over those polls would be ended with HUNG, so a frozen CPU reading fails
+            here by the assertion. THE END IS AN EVENT TOO (R511 warm-03): after the
+            release the run ends when the waiter sees the child exit, with no allowance
+            of polls, so a starved host cannot turn the exit into a failure. MEASURED
+            ALONE: a `cpu_seconds` that returns 0.0 is killed; a CPU reading never taken
+            (None) reads as a gone tree and is killed by the H members, which expect
+            HUNG.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_worker_thread_that_only_computes_keeps_a_sleeping_main_thread_alive},
+}
+
+@misc{katas-waiter-hang-each-progress-counter-alone-keeps-a-tree-the-waiter-watches,
+  section = {waiter_hang},
+  title  = {W2632 (R495 L-io-fault, L-run_delay, L-blkio, at the layer a real child cannot isolate)},
+  claim  = {W2632 (R495 L-io-fault, L-run_delay, L-blkio, at the layer a real child cannot isolate).
+            WHICH LAYER, STATED: a real child cannot move the read-bytes, run-delay or
+            blocked-io counter ALONE on a host whose filesystem, scheduler and delay
+            accounting this test does not own (an io sum carries its own acknowledgement
+            writes, a run delay moves with every spin, blkio reads 0 unless
+            task_delayacct=1), so the member reads the REAL waiter on a parked child
+            with the CPU frozen and ONE of the four progress counters moving by a poll
+            count, the other three frozen. The child is released by an event after three
+            patiences and exits 0. A waiter whose step compares fewer than the four
+            counters, or reads a counter into the wrong slot, ends the child as HUNG
+            over those polls (a status the test asserts against); after the release the
+            run ends when the waiter sees the child exit, with no allowance of polls
+            (R511 warm-03). The crediting rule of each kernel counter is pinned in
+            `proctree`'s fixture tests. No real-process test isolates the io call
+            counters: the default-reader test moves run delay and ticks too.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_each_progress_counter_alone_keeps_a_tree_the_waiter_watches},
+}
+
+@misc{katas-waiter-hang-child-far-slower-than-the-patience-is-still-not-ended-by-a-log-that-grows,
+  section = {waiter_hang},
+  title  = {W2632 forced interleaving: lines half a second apart, 2.5 times the patience window},
+  claim  = {W2632 forced interleaving: lines half a second apart, 2.5 times the patience window. The
+            patience is four polls of 0.05 s (0.2 s). A host so loaded that every line
+            arrives later than that would have read as a hang under the old cadence;
+            here the gap is 2.5 times the whole window on purpose, and the verdict must
+            not move: the poll waits for the growth event. The backstop is off, so no
+            wall-clock bound can decide this either way.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_child_far_slower_than_the_patience_is_still_not_ended_by_a_log_that_grows},
+}
+
+@misc{katas-waiter-hang-child-the-host-starves-is-not-ended-while-its-run-delay-advances,
+  section = {waiter_hang},
+  title  = {W2632 (R411, R457 cold-21): a frozen CPU, no output and a run delay that keeps rising},
+  claim  = {W2632 (R411, R457 cold-21): a frozen CPU, no output and a run delay that keeps rising.
+            LOAD IS ANY COUNTER MOVING, WHATEVER THE STATE (github-82, 2026-11-25,
+            widened 2026-11-27): the injected progress reader raises the run delay on
+            each of ten times the patience in polls and then freezes. The child is
+            PARKED, so it never ends by itself and its lifetime is no part of the result
+            (a 20 s sleeping child decided the first draft: a reader held at poll 11
+            until the child exited gave status 0, not 125). It is ended only after the
+            counter stops, at the patience, and the reader counts its own polls, so no
+            clock decides it. The backstop is off.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_child_the_host_starves_is_not_ended_while_its_run_delay_advances},
+}
+
+@misc{katas-waiter-hang-waiters-default-progress-reader-keeps-a-poked-child-while-it-is-poked,
+  section = {waiter_hang},
+  title  = {W2632 (R457 cold-17): the DEFAULT reader of `Watch`, on a real child, at the waiter},
+  claim  = {W2632 (R457 cold-17): the DEFAULT reader of `Watch`, on a real child, at the waiter.
+            PINNED AT THE LAYER THAT CONSUMES IT: `Watch.progress` defaults to
+            `proctree.progress`, and a test that injects every reader, or that pins
+            `proctree`'s own default, leaves the waiter's wiring free to be disconnected
+            (`lambda _pid: (0, 0, 0, 0)` survived every waiter test). Here `Watch` is
+            built with its default reader, the CPU reader is frozen and the log never
+            grows, and the child is poked by the CPU reader, once per poll, for a
+            counted number of polls: each poke makes it write to /dev/null and
+            acknowledge BEFORE the poll's progress reading, so the poll sees a counter
+            move whatever the scheduler does. A poke moves the child's io counters, its
+            run delay and its ticks together: this test does not isolate any one of
+            them. The child is ended only after the pokes stop. A disconnected reader
+            ends it at the patience, with most pokes unsent.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_the_waiters_default_progress_reader_keeps_a_poked_child_while_it_is_poked},
+}
+
+@misc{katas-waiter-hang-watch-defaults-are-the-real-readers-and-the-declared-poll,
+  section = {waiter_hang},
+  title  = {W2632 (R495, R490 -16): each witness is pinned at the layer that consumes it, by identity},
+  claim  = {W2632 (R495, R490 -16): each witness is pinned at the layer that consumes it, by
+            identity. A FROZEN DEFAULT SURVIVED EVERY WAITER TEST: `Watch.cpu` returning
+            a constant changed no verdict, because every test injected its own reader.
+            `Watch` read off the class IS its default, so the readers are the real
+            `proctree` ones (the CPU ticks and the progress counters), the poll is the
+            module's declared constant and the patience is `hangwatch`'s declared one. A
+            default replaced by a frozen function, or a patience of one, fails here and
+            not by a runner's stillness verdict.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_the_watch_defaults_are_the_real_readers_and_the_declared_poll},
+}
+
+@misc{katas-hangwatch-starved-tree-whose-only-movement-is-its-run-delay-is-never-hung,
+  section = {hangwatch},
+  title  = {W2632: log and CPU frozen, a thread waiting to run longer every poll: load, not a hang},
+  claim  = {W2632: log and CPU frozen, a thread waiting to run longer every poll: load, not a hang.
+            A STARVED RUNNABLE THREAD MOVES ITS RUN DELAY AND NOT ITS CPU (github-82,
+            2026-11-25, widened 2026-11-27, R411): ten times the patience of polls, each
+            with more nanoseconds spent waiting to run than the last, never counts as
+            stalled; no state letter is read at all.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hangwatch.py -k test_a_starved_tree_whose_only_movement_is_its_run_delay_is_never_hung},
+}
+
+@misc{katas-hangwatch-each-counter-alone-restarts-the-count-and-a-tuple-that-stands-still-is-hung,
+  section = {hangwatch},
+  title  = {W2632: the control is the same polls with every counter frozen, which ARE hung},
+  claim  = {W2632: the control is the same polls with every counter frozen, which ARE hung. One
+            reading at a time has one counter (ticks, io, run delay, blocked io) one
+            higher, so each is shown to reset the count by itself, and nothing but the
+            numbers differs from the hung case.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hangwatch.py -k test_each_counter_alone_restarts_the_count_and_a_tuple_that_stands_still_is_hung},
+}
+
+@misc{katas-hangwatch-wait-crediting-no-counter-for-the-patience-is-hung-until-its-credit-arrives,
+  section = {hangwatch},
+  title  = {W2632 (R495 B-run_delay, B-blkio, B-dark): the bound, stated as the code reads it},
+  claim  = {W2632 (R495 B-run_delay, B-blkio, B-dark): the bound, stated as the code reads it. HUNG
+            BY THE CREDITING RULES, NOT BY A CLOCK: each counter is credited at an
+            EVENT, so a wait that credits none of them for the patience times the poll
+            reads HUNG, and that is what these three members say, at the layer that
+            decides (a Reading sequence fed to `step`, no process). B-run_delay: a
+            runnable thread that neither arrives on a CPU nor is dequeued (a cgroup
+            throttle, SCHED_IDLE behind saturating work) leaves the run delay where it
+            was. B-blkio: a single D wait, or any wait outside io_schedule, leaves the
+            blocked-io ticks where they were until it ends. B-dark: with
+            kernel.task_delayacct=0 the blocked-io ticks read 0 for ever (W3066). Each
+            case is the same frozen tree, then the event that credits its counter, which
+            restarts the count: the verdict is about the absence of an event, so one
+            arriving reads as progress.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hangwatch.py -k test_a_wait_crediting_no_counter_for_the_patience_is_hung_until_its_credit_arrives},
+}
+
+@misc{katas-hangwatch-fall-in-a-counter-is-progress-because-a-descendant-ended,
+  section = {hangwatch},
+  title  = {W2632: the sums fall when a process leaves the tree; that is a change, never stillness},
+  claim  = {W2632: the sums fall when a process leaves the tree; that is a change, never stillness.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hangwatch.py -k test_a_fall_in_a_counter_is_progress_because_a_descendant_ended},
+}
+
+@misc{katas-proctree-progress-sums-the-four-counters-over-the-tree-and-not-the-stranger,
+  section = {proctree},
+  title  = {W2632: ticks, io (rchar + wchar + read_bytes + write_bytes), run delay and blocked-io ticks},
+  claim  = {W2632: ticks, io (rchar + wchar + read_bytes + write_bytes), run delay and blocked-io
+            ticks. THE STRANGER IS THE CONTROL: a process outside the tree with the
+            largest of every counter.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_proctree.py -k test_progress_sums_the_four_counters_over_the_tree_and_not_the_stranger},
+}
+
+@misc{katas-proctree-worker-thread-that-the-main-thread-does-not-show-is-read,
+  section = {proctree},
+  title  = {W2632 (R411 cold-08): the main thread sleeps in join while a worker spins or waits to run},
+  claim  = {W2632 (R411 cold-08): the main thread sleeps in join while a worker spins or waits to
+            run. The CPU ticks of `/proc/<pid>/stat` are THREAD-GROUP totals
+            (fs/proc/array.c), so a worker's CPU shows there; the run delay (schedstat)
+            and the blocked-io ticks (delay accounting) are PER THREAD, so a worker's
+            live only under `task/<tid>`: the main thread here has none and the worker
+            has 500 ns and 7 ticks of them.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_proctree.py -k test_a_worker_thread_that_the_main_thread_does_not_show_is_read},
+}
+
+@misc{katas-proctree-state-letter-alone-never-decides-and-a-moving-counter-always-does,
+  section = {proctree},
+  title  = {W2632 (R411 cold-11, cold-22): R, S, D, T and Z with the same counters read the same},
+  claim  = {W2632 (R411 cold-11, cold-22): R, S, D, T and Z with the same counters read the same. A
+            zombie (Z) and a stopped (T) tree with frozen counters read exactly as a
+            runnable (R) one with the same counters, and one nanosecond more of run
+            delay is what changes a reading.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_proctree.py -k test_a_state_letter_alone_never_decides_and_a_moving_counter_always_does},
+}
+
+@misc{katas-proctree-gone-root-has-no-progress,
+  section = {proctree},
+  title  = {W2632: a root that is not a live process is None, not a tuple of zeros},
+  claim  = {W2632: a root that is not a live process is None, not a tuple of zeros.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_proctree.py -k test_a_gone_root_has_no_progress},
+}
+
+@misc{katas-proctree-counter-that-cannot-be-read-counts-as-zero-and-the-others-still-count,
+  section = {proctree},
+  title  = {W2632: no `io` file, no `task` listing: the CPU ticks alone are still read},
+  claim  = {W2632: no `io` file, no `task` listing: the CPU ticks alone are still read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_proctree.py -k test_a_counter_that_cannot_be_read_counts_as_zero_and_the_others_still_count},
+}
+
+@misc{katas-proctree-default-reader-sees-this-running-process-move,
+  section = {proctree},
+  title  = {W2632 (R411 cold-22): the real `/proc` and the DEFAULT reader, on a process that is running},
+  claim  = {W2632 (R411 cold-22): the real `/proc` and the DEFAULT reader, on a process that is
+            running. This process is the runnable one: each reading costs it CPU (a
+            tick) or, on a loaded host, time waiting to run, so the tuple moves between
+            reads. The loop is bounded by a count of reads and no clock, and a reader
+            that never moves fails the assertion and never hangs the test.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_proctree.py -k test_the_default_reader_sees_this_running_process_move},
+}
+
+@misc{katas-waiter-hang-tick-wait-asks-its-reader-only-once-the-ticks-have-moved,
+  section = {waiter_hang},
+  title  = {W2632 forced interleaving: a starved child is a scripted tick count that stays put},
+  claim  = {W2632 forced interleaving: a starved child is a scripted tick count that stays put. The
+            tick source answers 5,5,5,5,6,6 with no process, thread or clock. The first
+            call reads at once; the second finds the ticks unmoved twice and asks its
+            reader only after the 6, so the reader runs when 1 and then 5 ticks have
+            been taken. A wait that is removed, or that lets an equal count pass, asks
+            at 3. This does not show that the computing-thread test still wraps its CPU
+            reader, nor that a real child's ticks advance.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_the_tick_wait_asks_its_reader_only_once_the_ticks_have_moved},
+}
+
+@misc{katas-waiter-command-that-outlasts-its-timeout-is-recorded-as-timed-out,
+  section = {waiter},
+  title  = {The child is abandoned, the log says so, and the status is the one `mikemol-commit` uses},
+  claim  = {The child is abandoned, the log says so, and the status is the one `mikemol-commit`
+            uses. THE CHILD IS FOUND BY A TOKEN ON ITS COMMAND LINE, NOT BY THE PID IT
+            PRINTS: the backstop here is a wall clock, and on a loaded host it fired
+            before the child's interpreter had printed anything, so the log began with
+            the timeout line and the pid parse failed (a flake that refused a gate,
+            2026-10-20). Whatever the timing, the property is that no process carrying
+            the token is left alive. THE TOKEN NAMES THIS PROCESS (W2632):
+            `tmp_path.name` is the same text in every concurrent run of this test, and
+            /proc is shared, so a second run's live child read as this run's leak.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter.py -k test_a_command_that_outlasts_its_timeout_is_recorded_as_timed_out},
+}
+
+@misc{katas-waiter-stream-timeout-ends-the-childs-whole-tree-not-just-the-child,
+  section = {waiter_stream},
+  title  = {The grandchild a timed-out child started is gone afterwards: its group was ended},
+  claim  = {The grandchild a timed-out child started is gone afterwards: its group was ended. THE
+            TIMEOUT FOLLOWS THE PIDFILE BY AN EVENT (W2632): the backstop is already
+            past when the waiter starts, and its first poll's CPU reading returns only
+            once the grandchild's pid is written (or the child has ended), so no start-
+            up time decides the verdict.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_stream.py -k test_a_timeout_ends_the_childs_whole_tree_not_just_the_child},
+}
+
+@misc{katas-waiter-hang-silent-child-is-ended-as-hung-and-the-log-says-why,
+  section = {waiter_hang},
+  title  = {No log growth and no tree counter moving for the patience: rc 125, the reason logged},
+  claim  = {No log growth and no tree counter moving for the patience: rc 125, the reason logged.
+            THE CHILD IS PARKED, NOT SLEEPING (R457 cold-22): a 20 s sleep bounded this
+            verdict by a clock. The child blocks on a FIFO for ever and the real
+            `proctree` reads it, so only its own counters, frozen once it has started,
+            decide, and the backstop is off.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_silent_child_is_ended_as_hung_and_the_log_says_why},
+}
+
+@misc{katas-waiter-hang-child-whose-log-keeps-growing-is-never-ended-though-its-cpu-is-frozen,
+  section = {waiter_hang},
+  title  = {Output alone is progress: every poll sees the log grown, however slowly the child runs},
+  claim  = {Output alone is progress: every poll sees the log grown, however slowly the child runs.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_child_whose_log_keeps_growing_is_never_ended_though_its_cpu_is_frozen},
+}
+
+@misc{katas-waiter-hang-backstop-still-ends-a-child-that-always-looks-busy,
+  section = {waiter_hang},
+  title  = {A runaway that always looks busy is bounded by the one wall-clock backstop, rc 124},
+  claim  = {A runaway that always looks busy is bounded by the one wall-clock backstop, rc 124. AND
+            THE BACKSTOP ENDS THE TREE (R490, `timeout-leaves-the-tree`): the child
+            carries a marker in its command line and, once the waiter has returned, no
+            live process may carry it. A waiter that records TIMED_OUT and walks away
+            leaves the sleeper running; the probe ends it so the suite leaves nothing
+            behind, and the assertion names it. The marker names this process, because
+            the probe kills what it finds and `tmp_path.name` is the same in every
+            concurrent run.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_the_backstop_still_ends_a_child_that_always_looks_busy},
+}
+
+@misc{katas-waiter-hang-zombie-mode-acknowledges-only-after-its-child-has-exited,
+  section = {waiter_hang},
+  title  = {W2632 forced interleaving: the grandchild is held short of its exit by a gate FIFO},
+  claim  = {W2632 forced interleaving: the grandchild is held short of its exit by a gate FIFO. The
+            parked child is started directly, without the waiter. While the gate is shut
+            the parent must be waiting in the kernel (`wchan` reads do_wait) with
+            nothing acknowledged; once the gate is written the acknowledgement arrives
+            and the grandchild is already a zombie. A parent that does not wait for the
+            exit acknowledges with the gate still shut and fails the first assertion.
+            The loop ends on a state it observes, never on a time; on a host whose
+            `wchan` cannot be read the test fails at once and says so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_the_zombie_mode_acknowledges_only_after_its_child_has_exited},
 }

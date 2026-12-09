@@ -132,7 +132,7 @@ src/mikemol/katas/proctree.py|comm-parsed-from-the-first-paren|text\.rindex\("\)
 src/mikemol/katas/waiter.py|stderr-dropped|stderr=subprocess\.STDOUT|stderr=subprocess.DEVNULL|def=_stream
 src/mikemol/katas/waiter.py|child-shares-the-waiters-group|start_new_session=True|start_new_session=False|def=_stream
 src/mikemol/katas/waiter.py|unstartable-child-reads-ok|return NOT_STARTED|return 0|def=_stream
-src/mikemol/katas/waiter.py|timeout-leaves-the-tree|os\.killpg\(child\.pid, signal\.SIGKILL\)|pass|def=_end
+src/mikemol/katas/waiter.py|timeout-leaves-the-tree|os\.killpg\(child\.pid, signal\.SIGKILL\)|pass|def=end_tree
 
 # W1126: a child is hung only after K polls with neither log nor tree CPU changing; any change, a fall included, resets.
 src/mikemol/katas/hangwatch.py|gone-tree-counts-as-still|seen\.cpu is None or |False or |def=step
@@ -160,3 +160,11 @@ src/mikemol/katas/stackable.py|stackable-waiting-rows-not-read|        if line\.
 src/mikemol/katas/stackable.py|stackable-no-card-reads-as-landed|    return frozenset\(cast\("list\[str\]", _TRAILER\.findall\(log\)\)\)|    return frozenset()|def=landed_in
 src/mikemol/katas/stackable.py|stackable-empty-manifest-row-dropped|    return \[row for row in rows if not row\.files or changed\.intersection\(row\.files\)\]|    return [row for row in rows if changed.intersection(row.files)]|def=with_edits
 src/mikemol/katas/stackable.py|stackable-every-file-must-be-edited|    return \[row for row in rows if not row\.files or changed\.intersection\(row\.files\)\]|    return [row for row in rows if not row.files or changed.issuperset(row.files)]|def=with_edits
+src/mikemol/katas/hangwatch.py|a-counter-change-is-not-progress|seen != state\.last:|(seen.log_size, seen.cpu) != (state.last.log_size, state.last.cpu):|def=step
+src/mikemol/katas/waiter.py|the-tree-progress-is-not-read|            watch\.progress\(child\.pid\) or \(\),|            (),|def=_watch
+src/mikemol/katas/proctree.py|a-worker-thread-is-not-read|        for thread in _threads\(base\):|        for thread in _threads(base)[:1]:|def=progress
+src/mikemol/katas/proctree.py|the-run-delay-is-not-summed|            delay \+= _word\(thread / "schedstat", _RUN_DELAY\)|            delay += 0|def=progress
+src/mikemol/katas/proctree.py|the-blocked-io-is-not-summed|            blocked \+= _stat_field\(thread / "stat", _BLKIO\)|            blocked += 0|def=progress
+src/mikemol/katas/proctree.py|the-io-is-not-summed|        io \+= _io_bytes\(base / "io"\)|        io += 0|def=progress
+src/mikemol/katas/proctree.py|only-the-characters-read-count-as-io|if key in _IO_KEYS|if key == "rchar"|def=_io_bytes
+src/mikemol/katas/proctree.py|a-gone-root-reads-as-a-tree|    if pids is None:|    if False:|def=progress

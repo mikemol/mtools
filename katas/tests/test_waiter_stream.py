@@ -24,7 +24,6 @@ if TYPE_CHECKING:
 
 _DEADLINE_S = 30.0
 _POLL_S = 0.05
-_SHORT = 0.3
 _FIRST = "first line"
 _WAIT = (
     "import sys, time, pathlib\n"
@@ -37,7 +36,9 @@ _WAIT = (
 _TREE = (
     "import os, subprocess, sys, time, pathlib\n"
     "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
-    "pathlib.Path(sys.argv[1]).write_text(str(child.pid), encoding='utf-8')\n"
+    "part = pathlib.Path(sys.argv[1] + '.part')\n"
+    "part.write_text(str(child.pid), encoding='utf-8')\n"
+    "part.replace(sys.argv[1])\n"
     "time.sleep(60)\n"
 )
 
@@ -73,10 +74,23 @@ def test_a_command_that_cannot_be_started_is_recorded_not_raised(tmp_path: Path)
 
 
 def test_a_timeout_ends_the_childs_whole_tree_not_just_the_child(tmp_path: Path) -> None:
-    """The grandchild a timed-out child started is gone afterwards: its group was ended."""
+    """The grandchild a timed-out child started is gone afterwards: its group was ended.
+
+    ⚑ THE TIMEOUT FOLLOWS THE PIDFILE BY AN EVENT (W2632): the backstop is already past when the
+    waiter starts, and its first poll's CPU reading returns only once the grandchild's pid is
+    written (or the child has ended), so no start-up time decides the verdict.
+    """
     log, pidfile = tmp_path / "fx.log", tmp_path / "grandchild.pid"
     command = [sys.executable, "-c", _TREE, str(pidfile)]
-    status = waiter.run(log, command, timeout=_SHORT * 4)
+
+    def written(pid: int) -> float:
+        ended = os.WEXITED | os.WNOWAIT | os.WNOHANG
+        while not pidfile.exists() and os.waitid(os.P_PID, pid, ended) is None:
+            time.sleep(_POLL_S)
+        return 0.0
+
+    watch = waiter.Watch(_POLL_S, cpu=written)
+    status = waiter.run(log, command, timeout=0.0, watch=watch)
     assert status == waiter.TIMED_OUT
     grandchild = int(pidfile.read_text(encoding="utf-8"))
     _until(lambda: not _alive(grandchild), "the grandchild outlived its group")
