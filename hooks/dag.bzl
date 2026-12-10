@@ -619,6 +619,7 @@ GRAPH = {
         "src/mikemol/hooks/mypy_mirror.py",
         "src/mikemol/hooks/payload.py",
         "src/mikemol/hooks/project_root.py",
+        "src/mikemol/hooks/pycheck_config.py",
         "src/mikemol/hooks/pycheck_message.py",
         "src/mikemol/hooks/shellcheck.py",
         "src/mikemol/hooks/suppressions.py",
@@ -648,6 +649,7 @@ GRAPH = {
     "src/mikemol/hooks/pycheck_clear.py": {
       "imports": [
         "src/mikemol/hooks/project_root.py",
+        "src/mikemol/hooks/pycheck_config.py",
         "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/worktree_venv.py"
       ],
@@ -681,9 +683,18 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "src/mikemol/hooks/pycheck_config.py": {
+      "imports": [
+        "src/mikemol/hooks/payload.py",
+        "src/mikemol/hooks/project_root.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "src/mikemol/hooks/pycheck_format.py": {
       "imports": [
         "src/mikemol/hooks/project_root.py",
+        "src/mikemol/hooks/pycheck_config.py",
         "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/worktree_venv.py"
       ],
@@ -2757,6 +2768,14 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "tests/test_pycheck_config.py": {
+      "imports": [
+        "src/mikemol/hooks/project_root.py",
+        "src/mikemol/hooks/pycheck_config.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "tests/test_pycheck_config_report.py": {
       "imports": [
         "src/mikemol/hooks/pycheck.py"
@@ -2889,6 +2908,13 @@ GRAPH = {
       "typing_only": []
     },
     "tests/test_ratchet_pace.py": {
+      "imports": [
+        "src/mikemol/hooks/ratchet_pace.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_ratchet_pace_foreign.py": {
       "imports": [
         "src/mikemol/hooks/ratchet_pace.py"
       ],
@@ -3963,6 +3989,7 @@ GRAPH = {
     "tests/test_worktreereap_remove.py": {
       "imports": [
         "src/mikemol/hooks/commit_kata.py",
+        "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/worktreereap.py"
       ],
       "reads": [],

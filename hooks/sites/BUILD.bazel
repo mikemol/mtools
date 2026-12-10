@@ -92,6 +92,7 @@ test_suite(
         "//hooks/sites/src/mikemol/hooks/pycheck_clear:suite",
         "//hooks/sites/src/mikemol/hooks/pycheck_cli:suite",
         "//hooks/sites/src/mikemol/hooks/pycheck_closure:suite",
+        "//hooks/sites/src/mikemol/hooks/pycheck_config:suite",
         "//hooks/sites/src/mikemol/hooks/pycheck_format:suite",
         "//hooks/sites/src/mikemol/hooks/pycheck_house:suite",
         "//hooks/sites/src/mikemol/hooks/pycheck_install:suite",

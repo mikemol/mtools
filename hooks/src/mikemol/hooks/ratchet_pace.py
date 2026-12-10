@@ -13,6 +13,10 @@ required fall exceeds the entries its own file holds cannot be paid (panflute: r
 entry), and a refusal on it would punish a debt nobody can pay. The entries are counted from the
 file; a file whose entries cannot be counted (a JSON document) is never judged unsatisfiable,
 because an unknown stays unknown and the requirement stands.
+⚑ A FLAT JSON LIST OF `<repo>:<id>` STRINGS COUNTS ONLY THE REPO'S OWN IDS (W2937, nemik:W2546,
+design approved by github-82 2026-11-26): the fall owed is the required fall capped at that own
+share, and none when the share is 0, so a repo is never charged for ids only their owners can
+supersede.
 ⚑ A ROW THAT DOES NOT PARSE IS SKIPPED AND COUNTED, NEVER READ AS OK: `read_rows` returns how many
 lines it could not read, so a caller can say the file was partly unread.
 """
@@ -107,15 +111,42 @@ def read_rows(text: str) -> tuple[list[Row], int]:
     return rows, unread
 
 
-def entries_in(root: Path, ratchet: str) -> int | None:
-    """Count the entries of a ratchet file: its non-blank lines that are not comments.
+def _ids_of(root: Path, ratchet: str) -> list[str] | None:
+    # The strings of a ratchet file that is a flat JSON list of strings; None for anything else.
+    try:
+        doc: object = json.loads((root / ratchet).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(doc, list):
+        return None
+    items = cast("list[object]", doc)
+    strings = [i for i in items if isinstance(i, str)]
+    return strings if len(strings) == len(items) else None
+
+
+def _owner(ident: str) -> str:
+    # The repo an id names: the text before its first colon; an id with none is the caller's own.
+    return ident.partition(":")[0] if ":" in ident else ""
+
+
+def entries_in(root: Path, ratchet: str, repo: str = "") -> int | None:
+    """Count the entries of a ratchet file THIS repository can lower.
+
+    ⚑ A FLAT JSON LIST OF `<repo>:<id>` STRINGS COUNTS ONLY THE IDS THAT NAME `repo` (W2937,
+    nemik:W2546): nemik's retro baselines hold other repos' ids, which nemik cannot supersede, so
+    charging nemik a fall for them asked for what only their owners can pay. An id with no prefix
+    is the repo's own. Without a `repo`, or for any other JSON, the entries stay unknown.
 
     Returns:
-        the count for a `.txt` or `.tsv` file, or None when it is another kind or cannot be read
-        (the entries are then unknown).
+        the non-blank lines that are not comments of a `.txt` or `.tsv` file; the own ids of a
+        flat JSON list of strings; None when it is another kind or cannot be read (the entries are
+        then unknown).
 
     """
     path = root / ratchet
+    if path.suffix == ".json":
+        ids = _ids_of(root, ratchet) if repo else None
+        return None if ids is None else sum(1 for i in ids if _owner(i) in {"", repo})
     if path.suffix not in _COUNTED:
         return None
     try:
@@ -123,6 +154,17 @@ def entries_in(root: Path, ratchet: str) -> int | None:
     except (OSError, UnicodeDecodeError):
         return None
     return sum(1 for line in body.splitlines() if line.strip() and not line.startswith("#"))
+
+
+def foreign_owners(root: Path, ratchet: str, repo: str) -> list[str]:
+    """Name the other repos whose ids a JSON ratchet holds, for a note on a skipped ratchet.
+
+    Returns:
+        the sorted repo names before the colon of each id that is not `repo`'s, or none.
+
+    """
+    ids = _ids_of(root, ratchet) or []
+    return sorted({_owner(i) for i in ids if _owner(i) not in {"", repo}})
 
 
 def unmatchable(ratchet: str) -> bool:
@@ -152,10 +194,17 @@ def owed(rows: Iterable[Row], repo: str, root: Path) -> list[Owed]:
     for row in rows:
         if row.repo != repo or row.state != BEHIND or unmatchable(row.ratchet):
             continue
-        held = entries_in(root, row.ratchet)
-        if held is not None and row.required > held:
+        held = entries_in(root, row.ratchet, repo)
+        required = row.required
+        if held is not None and row.ratchet.endswith(".json"):
+            # ⚑ A MIXED LIST IS CAPPED, NOT SKIPPED (github-82, 2026-11-26): the repo owes the fall
+            # its own ids can pay, and nothing when it holds none.
+            if held == 0:
+                continue
+            required = min(required, held)
+        elif held is not None and required > held:
             continue
-        out.append(Owed(row.ratchet, row.required, row.observed, held))
+        out.append(Owed(row.ratchet, required, row.observed, held))
     return out
 
 
@@ -259,6 +308,22 @@ def operator_held(queue: object, ratchet: str) -> bool:
     )
 
 
+def _foreign_note(rows: Iterable[Row], directory: Path) -> str:
+    # ⚑ A BASELINE WHOSE IDS ARE ALL ANOTHER REPO'S IS SAID, NEVER SILENT (W2937): the repos named.
+    held_by_others = [
+        f"{r.ratchet} ({', '.join(foreign_owners(directory, r.ratchet, directory.name))})"
+        for r in rows
+        if r.repo == directory.name
+        and r.state == BEHIND
+        and not unmatchable(r.ratchet)
+        and r.ratchet.endswith(".json")
+        and entries_in(directory, r.ratchet, directory.name) == 0
+    ]
+    if not held_by_others:
+        return ""
+    return f" (NOT OWED, every id is another repo's: {'; '.join(held_by_others)})"
+
+
 def stack_reason(
     directory: Path,
     stack_paths: Iterable[str],
@@ -317,6 +382,7 @@ def stack_reason(
         }
     )
     note = f" (UNMATCHABLE, not owed: {', '.join(skipped)})" if skipped else ""
+    note += _foreign_note(rows, directory)
     return (
         f"{directory.name} is behind its ratchet paydown and this stack lowers none of the "
         f"ratchets it owes ({'; '.join(lines)}): land a stack that touches one{note}"

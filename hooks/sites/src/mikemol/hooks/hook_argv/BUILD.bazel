@@ -36,6 +36,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/pycheck.py",
         "//hooks:src/mikemol/hooks/pycheck_advise.py",
         "//hooks:src/mikemol/hooks/pycheck_closure.py",
+        "//hooks:src/mikemol/hooks/pycheck_config.py",
         "//hooks:src/mikemol/hooks/pycheck_message.py",
         "//hooks:src/mikemol/hooks/read_guard.py",
         "//hooks:src/mikemol/hooks/round_check.py",

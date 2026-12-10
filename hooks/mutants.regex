@@ -817,7 +817,7 @@ src/mikemol/hooks/ratchet_emit.py|unknown-guessed-sent-as-false|        if guess
 src/mikemol/hooks/ratchet_emit.py|guessed-flag-read-inverted|None if flag is None else str\(flag\) == "1"|None if flag is None else str(flag) == "0"|def=parse_census
 src/mikemol/hooks/ratchet_emit.py|sum-sent-for-every-baseline|        if total is not None:|        if True:|def=rows_of
 src/mikemol/hooks/stacksnap.py|queue-file-frozen-at-submit|            if path in seen or path in QUEUE_FILES:|            if path in seen:|def=freeze
-src/mikemol/hooks/ratchet_pace.py|unpayable-requirement-owed|        if held is not None and row\.required > held:|        if False:|def=owed
+src/mikemol/hooks/ratchet_pace.py|unpayable-requirement-owed|        elif held is not None and required > held:|        elif False:|def=owed
 src/mikemol/hooks/ratchet_pace.py|another-repos-row-owed|        if row\.repo != repo or row\.state != BEHIND or unmatchable\(row\.ratchet\):|        if row.state != BEHIND or unmatchable(row.ratchet):|def=owed
 src/mikemol/hooks/ratchet_pace.py|glob-key-owed|        if row\.repo != repo or row\.state != BEHIND or unmatchable\(row\.ratchet\):|        if row.repo != repo or row.state != BEHIND:|def=owed
 src/mikemol/hooks/ratchet_pace.py|glob-key-detected-by-star-only|    return any\(char in ratchet for char in _GLOB\)|    return "*" in ratchet|def=unmatchable
@@ -1225,3 +1225,6 @@ src/mikemol/hooks/round_retro.py|a-writer-speaking-no-utf8-raises|except \(OSErr
 src/mikemol/hooks/watchdog.py|a-round-wake-reads-as-a-quiet-session|        if changed\n|        if False\n|def=remember_exit
 src/mikemol/hooks/round_retro.py|a-qualified-blocker-is-another-card|waits = \{edge\.removeprefix\(mine\) for edge|waits = {edge for edge|def=cause
 src/mikemol/hooks/round_retro.py|a-qualified-enabler-is-unseen|symbol in \{edge\.removeprefix\(mine\) for|symbol in {edge for|def=cause
+src/mikemol/hooks/ratchet_pace.py|a-mixed-list-is-skipped-instead-of-capped|            required = min\(required, held\)|            continue|def=owed
+src/mikemol/hooks/ratchet_pace.py|foreign-ids-are-counted-as-own|sum\(1 for i in ids if _owner\(i\) in \{"", repo\}\)|len(ids)|def=entries_in
+src/mikemol/hooks/ratchet_pace.py|an-unprefixed-id-is-not-the-repos-own|if _owner\(i\) in \{"", repo\}\)|if _owner(i) == repo)|def=entries_in
