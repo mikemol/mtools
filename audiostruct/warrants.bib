@@ -405,3 +405,13 @@
   claim  = {A segment ending where it starts is placed: only an end BEFORE the start is refused.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_zero_length_segment_is_placed_not_refused},
 }
+
+@misc{audiostruct-render-transcript-ends-with-one-newline-and-an-empty-one-is-just-its-heading,
+  section = {render},
+  title  = {W2447: the text ends in a newline, so it concatenates and diffs as text},
+  claim  = {W2447: the text ends in a newline, so it concatenates and diffs as text. The baseline's
+            `transcript-unterminated` cell dropped the closing newline and no test
+            noticed: every other check splits the text into lines, which hides the
+            missing terminator.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_render.py -k test_a_transcript_ends_with_one_newline_and_an_empty_one_is_just_its_heading},
+}

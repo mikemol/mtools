@@ -49,6 +49,19 @@ def test_unplaced_segment_is_marked_and_has_no_time() -> None:
     assert "0:00" not in rendered
 
 
+def test_a_transcript_ends_with_one_newline_and_an_empty_one_is_just_its_heading() -> None:
+    """W2447: the text ends in a newline, so it concatenates and diffs as text.
+
+    ⚑ The baseline's `transcript-unterminated` cell dropped the closing newline and no test
+    noticed: every other check splits the text into lines, which hides the missing terminator.
+    """
+    records = normalize(_SOURCE, [{"start": 0, "end": 1, "text": "a"}])
+    rendered = markdown("T", records)
+    assert rendered.endswith("a  \n")
+    assert not rendered.endswith("\n\n")
+    assert markdown("T", []) == "# Transcript: T\n\n"
+
+
 def test_transcript_has_one_line_per_record_in_order() -> None:
     """The body under the heading is exactly one line per record, so it counts the input."""
     records = normalize(
