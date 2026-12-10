@@ -22,13 +22,12 @@ invented.
 
 import argparse
 import json
-import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TextIO, cast
 
-from mikemol.importdag import cost, series
+from mikemol.importdag import childproc, cost, series
 
 MEDIAN = 'gate:luthen_gate_target_cpu_seconds:median7d{{repo="{repo}"}}'
 P90 = 'gate:luthen_gate_target_cpu_seconds:p90_7d{{repo="{repo}"}}'
@@ -65,9 +64,7 @@ def run_query(otlp: str) -> Query:
 
     def ask(promql: str) -> str:
         try:
-            done = subprocess.run(
-                [otlp, "query-metrics", promql], capture_output=True, text=True, check=False
-            )
+            done = childproc.capture([otlp, "query-metrics", promql])
         except OSError:
             return ""
         return done.stdout if done.returncode == 0 else ""

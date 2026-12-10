@@ -26,12 +26,11 @@ and the defaults are the paperkit layout with the module as the closure tool.
 
 import ast
 import os
-import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from mikemol.importdag import dagderive, dagnames
+from mikemol.importdag import childproc, dagderive, dagnames
 
 DISPATCH = ("CLAIMS", "CONCEPTS", "WITNESSES")
 FIELDS = 2
@@ -129,12 +128,9 @@ def declared(check: str, mods: list[str], tree: Tree) -> dict[str, set[str]]:
         rather than an import are skipped.
 
     """
-    r = subprocess.run(
+    r = childproc.capture(
         [*closure_command(tree), "--check", check, *mods],
         cwd=tree.root,
-        capture_output=True,
-        text=True,
-        check=False,
         env=closure_env(tree),
     )
     out: dict[str, set[str]] = {}

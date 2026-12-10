@@ -1643,3 +1643,46 @@
             broken store.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_costcli.py -k test_a_query_returns_the_programs_answer_only_when_it_succeeds},
 }
+
+@misc{importdag-childproc-capture-returns-the-childs-status-and-both-streams-and-never-raises-on-failure,
+  section = {childproc},
+  title  = {A child that exits 4 gives its status, its stdout and its stderr, and no exception},
+  claim  = {A child that exits 4 gives its status, its stdout and its stderr, and no exception.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_childproc.py -k test_capture_returns_the_childs_status_and_both_streams_and_never_raises_on_failure},
+}
+
+@misc{importdag-childproc-capture-hands-the-argv-cwd-env-and-timeout-to-the-child-as-given,
+  section = {childproc},
+  title  = {The adapter passes a list argv, the cwd, the env and the timeout through, and no shell},
+  claim  = {The adapter passes a list argv, the cwd, the env and the timeout through, and no shell.
+            NO MORE POWER THAN THE FOUR CALLERS HAD: the spy sees every keyword the
+            adapter hands to the standard library, so a `shell=True`, a changed `check`
+            or a dropped `timeout` would fail here.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_childproc.py -k test_capture_hands_the_argv_cwd_env_and_timeout_to_the_child_as_given},
+}
+
+@misc{importdag-childproc-capture-with-no-cwd-env-or-timeout-leaves-each-to-the-standard-library,
+  section = {childproc},
+  title  = {With none given, the adapter passes None for each, which is the library's own default},
+  claim  = {With none given, the adapter passes None for each, which is the library's own default.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_childproc.py -k test_capture_with_no_cwd_env_or_timeout_leaves_each_to_the_standard_library},
+}
+
+@misc{importdag-childproc-timeout-error-callers-catch-is-the-standard-librarys,
+  section = {childproc},
+  title  = {`childproc.TimedOut` is the library's timeout error, so a caller needs no import of it},
+  claim  = {`childproc.TimedOut` is the library's timeout error, so a caller needs no import of it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_childproc.py -k test_the_timeout_error_callers_catch_is_the_standard_librarys},
+}
+
+@misc{importdag-childproc-no-module-of-the-package-but-the-adapter-holds-subprocess,
+  section = {childproc},
+  title  = {Only `childproc` imports `subprocess`: a caller that starts a child itself fails here},
+  claim  = {Only `childproc` imports `subprocess`: a caller that starts a child itself fails here.
+            THE CHECK THAT KEEPS THE EXEMPTIONS HONEST (W3493): the two lint exemptions
+            live on the adapter alone, so a module that imported `subprocess` again
+            would either need a new one or break the ratchet. Each module is imported
+            and its namespace read, for the module itself and for any name that came
+            from it (`from subprocess import run`).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_childproc.py -k test_no_module_of_the_package_but_the_adapter_holds_subprocess},
+}

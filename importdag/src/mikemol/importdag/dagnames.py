@@ -27,10 +27,11 @@ child through its `PYTHONPATH` environment variable.
 
 import ast
 import os
-import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from mikemol.importdag import childproc
 
 PAIR = 2
 """An option and its value."""
@@ -193,15 +194,7 @@ def unresolvable(names: list[str], eng: Path, root: Path | None = None) -> list[
     out: list[tuple[str, str]] = []
     for n in names:
         code = CHILD_PRELUDE + f"importlib.import_module({n!r})"
-        r = subprocess.run(
-            [exe, "-c", code],
-            cwd=cwd,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=CHILD_TIMEOUT,
-            check=False,
-        )
+        r = childproc.capture([exe, "-c", code], cwd=cwd, env=env, timeout=CHILD_TIMEOUT)
         if r.returncode:
             tail = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.strip()]
             out.append((n, tail[-1][:96] if tail else ""))

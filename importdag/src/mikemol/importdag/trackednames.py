@@ -15,8 +15,9 @@ CONSUMED BY: `graph.main` (`--files`).
 """
 
 import shutil
-import subprocess
 from pathlib import Path
+
+from mikemol.importdag import childproc
 
 _GIT_TIMEOUT_S = 60
 
@@ -33,15 +34,11 @@ def of(dist: Path) -> list[str] | None:
     if git is None:
         return None
     try:
-        done = subprocess.run(
-            [git, "-C", str(dist), "ls-files", "-z", "--", "."],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=_GIT_TIMEOUT_S,
+        done = childproc.capture(
+            [git, "-C", str(dist), "ls-files", "-z", "--", "."], timeout=_GIT_TIMEOUT_S
         )
     except Exception as caught:
-        if not isinstance(caught, (OSError, subprocess.TimeoutExpired)):
+        if not isinstance(caught, (OSError, childproc.TimedOut)):
             raise
         return None
     if done.returncode != 0:

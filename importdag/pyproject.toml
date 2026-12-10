@@ -114,26 +114,12 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 "tests/*" = ["assert"]
 # ⚑ THE TESTS THAT RUN A CHILD (git in a decoy repository, a module as a script) DO IT THROUGH
 # `procrun.capture` (W2216), so no test carries a subprocess entry.
-# ⚑ THE ONE PLACE `graph --files` asks git which files a distribution tracks (W2011).
-"src/mikemol/importdag/trackednames.py" = [
-    "subprocess-without-shell-equals-true",
-    "suspicious-subprocess-import",
-]
-# ⚑ THE ONE PLACE `mikemol-landing-cost` asks the store: `mikemol-otlp query-metrics` as a child.
-"src/mikemol/importdag/costcli.py" = [
-    "subprocess-without-shell-equals-true",
-    "suspicious-subprocess-import",
-]
-# ⚑ THE NAME CHECK'S ONE RESPONSIBILITY IS TO RUN A CHILD INTERPRETER: a module imported into the
-# checking process would poison the answer for the next name. The argv is `sys.executable`, `-c`
-# and a literal, never a shell.
-"src/mikemol/importdag/dagnames.py" = [
-    "subprocess-without-shell-equals-true",
-    "suspicious-subprocess-import",
-]
-# ⚑ THE CENSUS ASKS the closure tool (this distribution's `closure` module, or a script standing in
-# for it) what roots a claim gets, as a child process. Same argv shape: `sys.executable` and paths.
-"src/mikemol/importdag/closure_census.py" = [
+# ⚑ THE ONE ADAPTER (W3493): `graph --files` (git), `mikemol-landing-cost` (the metrics store), the
+# name check (a child interpreter) and the closure census (the closure tool) all start their child
+# here, and no other module imports `subprocess` (tests/test_childproc.py fails if one does). The
+# argv is a list, never a shell. The end state is `mikemol.procrun` as a runtime dependency, which
+# deletes these two entries; it needs paperkit's repin of importdag first (W3495).
+"src/mikemol/importdag/childproc.py" = [
     "subprocess-without-shell-equals-true",
     "suspicious-subprocess-import",
 ]
