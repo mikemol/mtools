@@ -139,6 +139,23 @@ def open_line(state: State) -> str:
     return f"ready {len(ready)}; take them: {top} (* velocity)"
 
 
+def last_close(ledger: Path | None) -> str:
+    """Name when the previous tick closed: the stamp of the ledger's last `tick` line.
+
+    Returns:
+        a UTC stamp, or "" when the ledger is missing, unreadable as a file, or has no such line.
+
+    """
+    stamps = [
+        found.stamp
+        for found in (read(ledger) if ledger is not None and ledger.is_file() else [])
+        if isinstance(found, Parsed)
+        and found.entry.kind == "tick"
+        and found.entry.outcome != "minted"
+    ]
+    return stamps[-1] if stamps else ""
+
+
 def tick_start(state: State, ledger: Path | None) -> str:
     """Name when this tick began: the previous tick's close, else the lock's own time.
 
@@ -151,15 +168,9 @@ def tick_start(state: State, ledger: Path | None) -> str:
         a UTC stamp, or "" when neither a tick line nor a lock time exists.
 
     """
-    stamps = [
-        found.stamp
-        for found in (read(ledger) if ledger is not None and ledger.is_file() else [])
-        if isinstance(found, Parsed)
-        and found.entry.kind == "tick"
-        and found.entry.outcome != "minted"
-    ]
-    if stamps:
-        return stamps[-1]
+    closed = last_close(ledger)
+    if closed:
+        return closed
     held = lock.current(state)
     return held[1] if held else ""
 

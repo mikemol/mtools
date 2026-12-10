@@ -153,8 +153,8 @@ src/mikemol/pathsforward/dropto.py|a-closed-survivor-is-accepted|live\[survivor\
 src/mikemol/pathsforward/dropto.py|the-survivor-loses-its-own-entry-never|removed=card == survivor|removed=False|def=plan
 src/mikemol/pathsforward/dropto.py|a-survivor-absent-from-the-queue-is-accepted|survivor not in live or|False or|def=check
 src/mikemol/pathsforward/dropto.py|a-repeated-survivor-is-listed-twice|if target not in kept:|if True:|def=apply
-src/mikemol/pathsforward/closegate.py|a-minted-line-resets-the-tick-start|and found\.entry\.outcome != "minted"|and True|def=tick_start
-src/mikemol/pathsforward/closegate.py|tick-starts-at-the-first-tick-line|return stamps\[-1\]|return stamps[0]|def=tick_start
+src/mikemol/pathsforward/closegate.py|a-minted-line-resets-the-tick-start|and found\.entry\.outcome != "minted"|and True|def=last_close
+src/mikemol/pathsforward/closegate.py|tick-starts-at-the-first-tick-line|return stamps\[-1\]|return stamps[0]|def=last_close
 
 src/mikemol/pathsforward/payload.py|reconcile-line-names-an-exit-number|a `divergence` line in its output means|exit 4 means|def=header
 

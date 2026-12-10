@@ -98,6 +98,7 @@ from mikemol.pathsforward.closeumbrellas import apply as close_apply
 from mikemol.pathsforward.closeumbrellas import plan as close_plan
 from mikemol.pathsforward.commitmsg import draft
 from mikemol.pathsforward.digest import Outcome, v2, verify
+from mikemol.pathsforward.g0gate import refusal as _g0_refusal
 from mikemol.pathsforward.landed import committed_text as _committed_text
 from mikemol.pathsforward.landed import landing_tips as _landing_tips
 from mikemol.pathsforward.landedblock import refuse_landed
@@ -2058,6 +2059,24 @@ def _tick_open_json(ctx: Ctx) -> int:
     return code
 
 
+def _open_lock(held: Ctx) -> int:
+    """Take the open's lock unless no card carries a G0 since the last close (W3486).
+
+    ⚑ THE G0 GATE RUNS BEFORE THE LOCK IS TAKEN, so a refused open holds nothing and the next try
+    needs no unlock. A refusal returns through the open's own failure branch, so the watchdog line
+    still prints; the later steps (bump, inbound, check) do not run.
+
+    Returns:
+        EXIT_REFUSED when the gate refuses, else the lock's own status.
+
+    """
+    said_g0 = _g0_refusal(store.load(held.path), store.sibling(held.path, store.LEDGER))
+    if said_g0 is None:
+        return _lock(held)
+    _say(said_g0)
+    return EXIT_REFUSED
+
+
 def _tick_open(ctx: Ctx) -> int:
     """Open a tick as HOLDER in one verb: take the lock, bump blocked, inbound, check (W1078).
 
@@ -2075,7 +2094,7 @@ def _tick_open(ctx: Ctx) -> int:
         return _tick_open_json(ctx)
     holder = ctx.get("tick_open") or ""
     held = replace(ctx, opts={**ctx.opts, "lock": holder, "count_tick": True})
-    code = _lock(held)
+    code = _open_lock(held)
     if code != EXIT_OK:
         _watchdog_line(ctx)
         return code
