@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import sys
 from typing import TYPE_CHECKING
 
 from mikemol.corpus import codoncensus
@@ -20,6 +21,7 @@ _ANSI_FUTURE = (
 )
 _OK = 0
 _FAILED = 1
+_EXIT_THREE = 3
 
 
 def _fake(source_seen: list[str]) -> codoncensus.Runner:
@@ -38,6 +40,21 @@ def _fake(source_seen: list[str]) -> codoncensus.Runner:
         return _OK, ""
 
     return run
+
+
+def test_run_process_returns_the_exit_status_and_both_streams_from_the_given_directory(
+    tmp_path: Path,
+) -> None:
+    """The real runner reports the child's status, its stdout then stderr, and runs in `cwd`."""
+    script = (
+        "import os, sys\n"
+        "sys.stdout.write('out:' + os.path.basename(os.getcwd()))\n"
+        "sys.stderr.write(':err')\n"
+        "sys.exit(3)\n"
+    )
+    code, text = codoncensus.run_process([sys.executable, "-c", script], tmp_path)
+    assert code == _EXIT_THREE
+    assert text == f"out:{tmp_path.name}:err"
 
 
 def test_a_message_is_classified_by_its_shape() -> None:

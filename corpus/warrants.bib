@@ -624,3 +624,10 @@
   claim  = {A module under `src` is left out when a skipped name is on its path.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_codoncensus.py -k test_pick_skips_a_tests_or_stubs_directory_that_sits_inside_src},
 }
+
+@misc{corpus-codoncensus-run-process-returns-the-exit-status-and-both-streams-from-the-given-directory,
+  section = {exitcensus},
+  title  = {The real runner reports the child's status, its stdout then stderr, and runs in `cwd`},
+  claim  = {The real runner reports the child's status, its stdout then stderr, and runs in `cwd`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_codoncensus.py -k test_run_process_returns_the_exit_status_and_both_streams_from_the_given_directory},
+}
