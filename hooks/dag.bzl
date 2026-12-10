@@ -3995,6 +3995,28 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "tests/test_worktreereap_remove_findings.py": {
+      "imports": [],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_worktreereap_remove_plants.py": {
+      "imports": [],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_worktreereap_remove_run.py": {
+      "imports": [],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_worktreereap_remove_shard.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "tests/test_worktreereap_save.py": {
       "imports": [
         "src/mikemol/hooks/commit_kata.py",

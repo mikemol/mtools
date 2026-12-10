@@ -10860,3 +10860,4 @@
 2026-12-10T07:44:59Z  status W3498 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-10T07:46:24Z  interrupt W3502 minted    -         "W2724 device control records the git version and the realpath of the git it ran, not the major alone (R493 V5, R510 F1c)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3498
 2026-12-10T07:46:24Z  interrupt W3503 minted    -         "W2724 device: a test that an exited bystander child of the test is still its owner's to reap after a forced copy (R510 C-bystanders, probe Z)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3498
+2026-12-10T21:53:46Z  interrupt W3504 minted    -         "Publish each built wheel's sha256 per source sha as a git object mtools carries, so a repin can compare against an origin"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2524

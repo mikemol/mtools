@@ -20034,3 +20034,403 @@
             this copy fails on `/proc/<pid>/stat`.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_daemon_reaped_before_the_release_loop_is_released_and_not_failed},
 }
+
+@misc{hooks-worktreereap-remove-plants-blob-id-is-the-one-git-gives,
+  section = {worktreereap_remove},
+  title  = {W3499: `blob_id` agrees with `git hash-object` on the empty file and on one line},
+  claim  = {W3499: `blob_id` agrees with `git hash-object` on the empty file and on one line.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_the_blob_id_is_the_one_git_gives},
+}
+
+@misc{hooks-worktreereap-remove-plants-table-is-pinned-to-the-device-test-it-was-built-against,
+  section = {worktreereap_remove},
+  title  = {W3499: the committed bytes of the device's test are the pinned blob},
+  claim  = {W3499: the committed bytes of the device's test are the pinned blob.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_the_table_is_pinned_to_the_device_test_it_was_built_against},
+}
+
+@misc{hooks-worktreereap-remove-plants-one-byte-change-to-the-device-test-breaks-the-pin,
+  section = {worktreereap_remove},
+  title  = {W3499: one byte differing, however it differs, is a refusal and not a plant},
+  claim  = {W3499: one byte differing, however it differs, is a refusal and not a plant.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_a_one_byte_change_to_the_device_test_breaks_the_pin},
+}
+
+@misc{hooks-worktreereap-remove-plants-table-matches-the-device-test-in-both-directions,
+  section = {worktreereap_remove},
+  title  = {W3499: every pattern means one place in the file and every cited label has a home},
+  claim  = {W3499: every pattern means one place in the file and every cited label has a home.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_the_table_matches_the_device_test_in_both_directions},
+}
+
+@misc{hooks-worktreereap-remove-plants-pattern-removed-from-the-file-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3499: the file side. The text a row replaces gone, the table says which row},
+  claim  = {W3499: the file side. The text a row replaces gone, the table says which row.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_a_pattern_removed_from_the_file_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-plants-pattern-that-has-become-two-places-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3499: a replacement that would plant in the wrong place is refused as ambiguous},
+  claim  = {W3499: a replacement that would plant in the wrong place is refused as ambiguous.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_a_pattern_that_has_become_two_places_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-plants-label-the-file-stops-citing-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3499: the file side of the labels. A row claims a citation the module no longer makes},
+  claim  = {W3499: the file side of the labels. A row claims a citation the module no longer makes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_a_label_the_file_stops_citing_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-plants-internal-plant-the-file-stops-citing-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3499: the file side, for the plants the module makes inside itself},
+  claim  = {W3499: the file side, for the plants the module makes inside itself.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_an_internal_plant_the_file_stops_citing_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-plants-label-the-file-begins-citing-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3499: the table side. A plant added to the module with no row for it},
+  claim  = {W3499: the table side. A plant added to the module with no row for it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_a_label_the_file_begins_citing_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-plants-row-removed-from-the-table-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3499: the table side, in the table. A cited plant with its row gone},
+  claim  = {W3499: the table side, in the table. A cited plant with its row gone.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_a_row_removed_from_the_table_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-plants-every-row-has-a-known-verdict-and-a-unique-name-and-a-change,
+  section = {worktreereap_remove},
+  title  = {W3499: a row is a change, a named transform or the control, with a verdict to match},
+  claim  = {W3499: a row is a change, a named transform or the control, with a verdict to match.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_every_row_has_a_known_verdict_and_a_unique_name_and_a_change},
+}
+
+@misc{hooks-worktreereap-remove-plants-every-row-is-in-exactly-one-shard-and-the-shards-are-four-or-five-rows,
+  section = {worktreereap_remove},
+  title  = {W3499: the sharding of the real table is whole},
+  claim  = {W3499: the sharding of the real table is whole.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_every_row_is_in_exactly_one_shard_and_the_shards_are_four_or_five_rows},
+}
+
+@misc{hooks-worktreereap-remove-plants-row-in-no-shard-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3499: a shard that dropped a row would run a grid that silently lacks it},
+  claim  = {W3499: a shard that dropped a row would run a grid that silently lacks it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_a_row_in_no_shard_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-plants-row-in-two-shards-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3499: a row run twice is a verdict counted twice},
+  claim  = {W3499: a row run twice is a verdict counted twice.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_a_row_in_two_shards_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-plants-shard-naming-no-row-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3499: a renamed row leaves its old name in a shard, and the shard is refused},
+  claim  = {W3499: a renamed row leaves its old name in a shard, and the shard is refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_plants.py -k test_a_shard_naming_no_row_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-run-replacement-changes-the-text-in-the-one-place-the-row-names,
+  section = {worktreereap_remove},
+  title  = {W3500: a row's defect is its edit applied once, and nothing else in the bytes moves},
+  claim  = {W3500: a row's defect is its edit applied once, and nothing else in the bytes moves.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_a_replacement_changes_the_text_in_the_one_place_the_row_names},
+}
+
+@misc{hooks-worktreereap-remove-run-control-row-is-planted-as-the-bytes-it-was-given,
+  section = {worktreereap_remove},
+  title  = {W3500: the control is the unmutated module, so a suite that fails on it is not measuring},
+  claim  = {W3500: the control is the unmutated module, so a suite that fails on it is not
+            measuring.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_the_control_row_is_planted_as_the_bytes_it_was_given},
+}
+
+@misc{hooks-worktreereap-remove-run-every-row-plants-into-python-that-still-compiles,
+  section = {worktreereap_remove},
+  title  = {W3500: a plant that is not valid Python would read as a kill and measure nothing},
+  claim  = {W3500: a plant that is not valid Python would read as a kill and measure nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_every_row_plants_into_python_that_still_compiles},
+}
+
+@misc{hooks-worktreereap-remove-run-mark-transform-leaves-one-decorator-per-test-and-none-on-the-argv-test,
+  section = {worktreereap_remove},
+  title  = {W3500: P2 is the module mark moved onto every test but the one that reads the argv},
+  claim  = {W3500: P2 is the module mark moved onto every test but the one that reads the argv.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_the_mark_transform_leaves_one_decorator_per_test_and_none_on_the_argv_test},
+}
+
+@misc{hooks-worktreereap-remove-run-pattern-that-is-not-there-is-refused-and-not-planted,
+  section = {worktreereap_remove},
+  title  = {W3500: a plant that matches nothing would run the control and call it a verdict},
+  claim  = {W3500: a plant that matches nothing would run the control and call it a verdict.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_a_pattern_that_is_not_there_is_refused_and_not_planted},
+}
+
+@misc{hooks-worktreereap-remove-run-pattern-in-two-places-is-refused-and-not-planted,
+  section = {worktreereap_remove},
+  title  = {W3500: a plant that could go either way is refused rather than put in the first},
+  claim  = {W3500: a plant that could go either way is refused rather than put in the first.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_a_pattern_in_two_places_is_refused_and_not_planted},
+}
+
+@misc{hooks-worktreereap-remove-run-transform-the-runner-does-not-know-is-refused,
+  section = {worktreereap_remove},
+  title  = {W3500: a row naming a transform that has no implementation is a refusal},
+  claim  = {W3500: a row naming a transform that has no implementation is a refusal.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_a_transform_the_runner_does_not_know_is_refused},
+}
+
+@misc{hooks-worktreereap-remove-run-verdict-is-the-tables-word-for-what-the-summary-says,
+  section = {worktreereap_remove},
+  title  = {W3500: a hang is HUNG, a pass SURVIVED, a failure KILLED, and a collection error ERRORED},
+  claim  = {W3500: a hang is HUNG, a pass SURVIVED, a failure KILLED, and a collection error
+            ERRORED.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_the_verdict_is_the_tables_word_for_what_the_summary_says},
+}
+
+@misc{hooks-worktreereap-remove-run-row-is-run-on-the-planted-copy-beside-the-committed-conftest,
+  section = {worktreereap_remove},
+  title  = {W3500: the suite is given the planted module and the conftest bytes it was handed},
+  claim  = {W3500: the suite is given the planted module and the conftest bytes it was handed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_a_row_is_run_on_the_planted_copy_beside_the_committed_conftest},
+}
+
+@misc{hooks-worktreereap-remove-run-shard-runs-its-rows-in-order-and-only-them,
+  section = {worktreereap_remove},
+  title  = {W3500: shard 2 is four plants; its results are those rows, in the shard's order},
+  claim  = {W3500: shard 2 is four plants; its results are those rows, in the shard's order.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_a_shard_runs_its_rows_in_order_and_only_them},
+}
+
+@misc{hooks-worktreereap-remove-run-pin-is-checked-before-any-suite-runs,
+  section = {worktreereap_remove},
+  title  = {W3500: other bytes are refused with nothing launched and nothing written},
+  claim  = {W3500: other bytes are refused with nothing launched and nothing written.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_the_pin_is_checked_before_any_suite_runs},
+}
+
+@misc{hooks-worktreereap-remove-run-shard-naming-a-row-the-table-lacks-is-refused,
+  section = {worktreereap_remove},
+  title  = {W3500: a renamed row leaves a name no row answers to},
+  claim  = {W3500: a renamed row leaves a name no row answers to.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_a_shard_naming_a_row_the_table_lacks_is_refused},
+}
+
+@misc{hooks-worktreereap-remove-run-row-that-did-not-do-as-the-table-says-is-a-mismatch-and-the-rest-are-not,
+  section = {worktreereap_remove},
+  title  = {W3500: the report names the disagreeing rows with what each was and what it did},
+  claim  = {W3500: the report names the disagreeing rows with what each was and what it did.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_a_row_that_did_not_do_as_the_table_says_is_a_mismatch_and_the_rest_are_not},
+}
+
+@misc{hooks-worktreereap-remove-shard-suite-the-absence-witness-ended-is-no-result-and-anything-else-is-passed-on,
+  section = {worktreereap_remove},
+  title  = {W3501: TimeoutExpired is the witness's word; a result and any other error pass through},
+  claim  = {W3501: TimeoutExpired is the witness's word; a result and any other error pass through.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_shard.py -k test_a_suite_the_absence_witness_ended_is_no_result_and_anything_else_is_passed_on},
+}
+
+@misc{hooks-worktreereap-remove-shard-suite-gets-a-small-environment-carrying-the-import-path,
+  section = {worktreereap_remove},
+  title  = {W3501: the tools by system path, the runfiles by the import path, and no bytecode written},
+  claim  = {W3501: the tools by system path, the runfiles by the import path, and no bytecode
+            written.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_shard.py -k test_the_suite_gets_a_small_environment_carrying_the_import_path},
+}
+
+@misc{hooks-worktreereap-remove-shard-pytest-argv-names-the-module-the-config-and-a-root-of-the-case,
+  section = {worktreereap_remove},
+  title  = {W3501: the root and the base temporary directory are the case's, and the module ends it},
+  claim  = {W3501: the root and the base temporary directory are the case's, and the module ends it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_shard.py -k test_the_pytest_argv_names_the_module_the_config_and_a_root_of_the_case},
+}
+
+@misc{hooks-worktreereap-remove-shard-shard-count-the-table-does-not-have-is-refused-before-anything-runs,
+  section = {worktreereap_remove},
+  title  = {W3501: the BUILD file declaring four shards of a table of five fails, whatever else holds},
+  claim  = {W3501: the BUILD file declaring four shards of a table of five fails, whatever else
+            holds.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_shard.py -k test_a_shard_count_the_table_does_not_have_is_refused_before_anything_runs},
+}
+
+@misc{hooks-worktreereap-remove-shard-bytes-that-are-not-the-pinned-file-are-refused-and-no-suite-runs,
+  section = {worktreereap_remove},
+  title  = {W3501: one byte over the pinned file is a refusal with a report of the pin, not a run},
+  claim  = {W3501: one byte over the pinned file is a refusal with a report of the pin, not a run.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_shard.py -k test_bytes_that_are_not_the_pinned_file_are_refused_and_no_suite_runs},
+}
+
+@misc{hooks-worktreereap-remove-shard-shard-whose-rows-all-did-as-the-table-says-exits-zero,
+  section = {worktreereap_remove},
+  title  = {W3501: shard 2 is four rows expected KILLED, and a suite that fails on each is a pass},
+  claim  = {W3501: shard 2 is four rows expected KILLED, and a suite that fails on each is a pass.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_shard.py -k test_a_shard_whose_rows_all_did_as_the_table_says_exits_zero},
+}
+
+@misc{hooks-worktreereap-remove-shard-shard-with-a-row-that-did-not-do-as-the-table-says-exits-one-and-names-it,
+  section = {worktreereap_remove},
+  title  = {W3501: a suite that passes on every plant disagrees with the rows that expect a kill},
+  claim  = {W3501: a suite that passes on every plant disagrees with the rows that expect a kill.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_shard.py -k test_a_shard_with_a_row_that_did_not_do_as_the_table_says_exits_one_and_names_it},
+}
+
+@misc{hooks-worktreereap-remove-run-detail-of-a-result-carries-the-last-line-of-each-stream,
+  section = {worktreereap_remove},
+  title  = {W3500: a suite that fails before it prints says why on stderr, and the report shows it},
+  claim  = {W3500: a suite that fails before it prints says why on stderr, and the report shows it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_the_detail_of_a_result_carries_the_last_line_of_each_stream},
+}
+
+@misc{hooks-worktreereap-remove-shard-relative-config-reaches-the-suite-as-an-absolute-path,
+  section = {worktreereap_remove},
+  title  = {W3501: bazel gives paths from the runfiles root and the suite runs elsewhere (measured)},
+  claim  = {W3501: bazel gives paths from the runfiles root and the suite runs elsewhere (measured).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_shard.py -k test_a_relative_config_reaches_the_suite_as_an_absolute_path},
+}
+
+@misc{hooks-worktreereap-remove-run-every-shard-runs-the-unplanted-control-first-and-before-any-row,
+  section = {worktreereap_remove},
+  title  = {W3500: the control launch is the first and its module is the device's bytes, unchanged},
+  claim  = {W3500: the control launch is the first and its module is the device's bytes, unchanged.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_every_shard_runs_the_unplanted_control_first_and_before_any_row},
+}
+
+@misc{hooks-worktreereap-remove-run-control-that-does-not-survive-refuses-the-shard-and-no-row-runs,
+  section = {worktreereap_remove},
+  title  = {W3500: a suite that fails on the unplanted device would kill every plant, so none counts},
+  claim  = {W3500: a suite that fails on the unplanted device would kill every plant, so none
+            counts.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_a_control_that_does_not_survive_refuses_the_shard_and_no_row_runs},
+}
+
+@misc{hooks-worktreereap-remove-run-control-the-shard-lists-is-run-once-and-is-the-first-result,
+  section = {worktreereap_remove},
+  title  = {W3500: shard 0 holds the control; it is not run a second time under its own row},
+  claim  = {W3500: shard 0 holds the control; it is not run a second time under its own row.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_run.py -k test_a_control_the_shard_lists_is_run_once_and_is_the_first_result},
+}
+
+@misc{hooks-worktreereap-remove-shard-control-that-does-not-survive-refuses-the-target-and-launches-nothing-else,
+  section = {worktreereap_remove},
+  title  = {W3501: a suite that fails on the unplanted device is a void run, not a pass of kills},
+  claim  = {W3501: a suite that fails on the unplanted device is a void run, not a pass of kills.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_shard.py -k test_a_control_that_does_not_survive_refuses_the_target_and_launches_nothing_else},
+}
+
+@misc{hooks-worktreereap-remove-findings-table-answers-every-finding-against-the-device-as-it-stands,
+  section = {worktreereap_remove},
+  title  = {W3498: no finding names a test, row, phrase or card that is not there},
+  claim  = {W3498: no finding names a test, row, phrase or card that is not there.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_the_table_answers_every_finding_against_the_device_as_it_stands},
+}
+
+@misc{hooks-worktreereap-remove-findings-each-warm-check-lists-the-rows-its-verdict-file-had,
+  section = {worktreereap_remove},
+  title  = {W3498: 12 of R481, 18 of R493 and 12 of R510 are listed},
+  claim  = {W3498: 12 of R481, 18 of R493 and 12 of R510 are listed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_each_warm_check_lists_the_rows_its_verdict_file_had},
+}
+
+@misc{hooks-worktreereap-remove-findings-findings-that-name-nothing-are-the-ones-about-an-instrument-that-is-gone,
+  section = {worktreereap_remove},
+  title  = {W3498: a finding with no test, row, phrase or card is a known one, and says why},
+  claim  = {W3498: a finding with no test, row, phrase or card is a known one, and says why.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_the_findings_that_name_nothing_are_the_ones_about_an_instrument_that_is_gone},
+}
+
+@misc{hooks-worktreereap-remove-findings-finding-listed-twice-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3498: a duplicate is a defect of the table},
+  claim  = {W3498: a duplicate is a defect of the table.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_a_finding_listed_twice_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-findings-wrong-count-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3498: a finding left out is a defect of the table},
+  claim  = {W3498: a finding left out is a defect of the table.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_a_wrong_count_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-findings-unknown-verdict-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3498: a verdict that is not one of the three is a defect},
+  claim  = {W3498: a verdict that is not one of the three is a defect.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_an_unknown_verdict_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-findings-test-that-is-no-def-of-the-device-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3498: a named test the module does not define is a defect},
+  claim  = {W3498: a named test the module does not define is a defect.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_a_test_that_is_no_def_of_the_device_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-findings-row-that-is-no-label-of-the-table-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3498: a named row the plant table does not have is a defect},
+  claim  = {W3498: a named row the plant table does not have is a defect.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_a_row_that_is_no_label_of_the_table_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-findings-phrase-the-module-still-contains-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3498: an absent phrase that is back in the module is a defect},
+  claim  = {W3498: an absent phrase that is back in the module is a defect.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_a_phrase_the_module_still_contains_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-findings-slice-2-name-that-has-landed-in-the-module-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3498: a slice-2 name the module now defines belongs in `tests`},
+  claim  = {W3498: a slice-2 name the module now defines belongs in `tests`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_a_slice_2_name_that_has_landed_in_the_module_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-findings-card-that-is-not-a-symbol-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3498: a card is `W` and digits, and nothing else},
+  claim  = {W3498: a card is `W` and digits, and nothing else.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_a_card_that_is_not_a_symbol_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-findings-finding-with-nothing-to-answer-it-and-no-reason-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3498: nothing named and a one-word note is a defect},
+  claim  = {W3498: nothing named and a one-word note is a defect.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_a_finding_with_nothing_to_answer_it_and_no_reason_is_reported},
+}
+
+@misc{hooks-worktreereap-remove-findings-finding-with-nothing-to-answer-it-and-a-reason-is-not-reported,
+  section = {worktreereap_remove},
+  title  = {W3498: nothing named and a stated reason is allowed},
+  claim  = {W3498: nothing named and a stated reason is allowed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_a_finding_with_nothing_to_answer_it_and_a_reason_is_not_reported},
+}
+
+@misc{hooks-worktreereap-remove-findings-no-finding-rests-on-a-slice-2-name-alone,
+  section = {worktreereap_remove},
+  title  = {W3498: a slice-2 name is checked against nothing, so none is an answer by itself},
+  claim  = {W3498: a slice-2 name is checked against nothing, so none is an answer by itself. No
+            input here holds the unlanded slice's bytes. The names are only checked to
+            be absent from the device's module; a finding that has nothing else
+            answering it is not answered.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_no_finding_rests_on_a_slice_2_name_alone},
+}
+
+@misc{hooks-worktreereap-remove-findings-finding-resting-on-a-slice-2-name-alone-with-no-reason-is-reported,
+  section = {worktreereap_remove},
+  title  = {W3498: a slice-2 name does not count as an answer, so a bare note is a defect},
+  claim  = {W3498: a slice-2 name does not count as an answer, so a bare note is a defect.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_a_finding_resting_on_a_slice_2_name_alone_with_no_reason_is_reported},
+}

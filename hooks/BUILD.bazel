@@ -134,6 +134,23 @@ _WHOLE_DIST_TESTS = [
 # would rerun all of them when it changed): the domain witness script its concurrency test starts.
 _TEST_DATA = {
     "tests/test_domain_witness_concurrency.py": ["//:domain_witness.sh", "//:git_env.sh"],
+    # W3499: the plant table this test checks is a module beside the tests, not one of the
+    # distribution's, so the graph does not carry it and the test names it.
+    "tests/test_worktreereap_remove_plants.py": ["tests/instruments/worktreereap_remove_plants.py"],
+    # W3498: the findings table names rows of the plant table and tests of the device's module.
+    "tests/test_worktreereap_remove_findings.py": [
+        "tests/instruments/worktreereap_remove_findings.py",
+        "tests/instruments/worktreereap_remove_plants.py",
+    ],
+    "tests/test_worktreereap_remove_run.py": [
+        "tests/instruments/worktreereap_remove_plants.py",
+        "tests/instruments/worktreereap_remove_run.py",
+    ],
+    "tests/test_worktreereap_remove_shard.py": [
+        "tests/instruments/worktreereap_remove_plants.py",
+        "tests/instruments/worktreereap_remove_run.py",
+        "tests/instruments/worktreereap_remove_shard.py",
+    ],
 }
 
 _TEST_ENV = {
@@ -386,6 +403,66 @@ _SUITE_DATA = [
     )
     for src in GRAPH["tests"]
 ]
+
+# W3501: THE PLANTS OF THE W2724 FORCED-COPY DEVICE, ONE TARGET PER SHARD OF ROWS. Each target plants
+# its rows (hooks/tests/instruments/worktreereap_remove_plants.py) in a copy of the COMMITTED bytes of
+# `tests/test_worktreereap_remove.py`, named below as an input and nothing globbed, and runs the suite
+# under `mutate_runner.launch`: a suite that makes no output and no CPU progress is ended by the
+# absence witness (MUTATE_PATIENCE polls of MUTATE_POLL_S), never by a wall timer, and its CPU is
+# bounded by MUTATE_CPU_S (the runner's default). `timeout = "long"` is the bazel BACKSTOP beside
+# those, as for `:mypy`. Four to five rows a target is the size the operator's rule for a slow gate
+# target asks for (split it, no exclusive tag, no longer timeout).
+# ⚑ THE COUNT IS ONE NUMBER, PASSED TO EVERY TARGET AS `--of`: the entry refuses when it is not the
+# number of shards of the table, so a table that grew a shard fails every target here until this
+# says so, and no target can be deleted without the suite's names showing it.
+_PLANT_SHARDS = 5
+_PLANT_INPUTS = [
+    "tests/instruments/worktreereap_remove_plants.py",
+    "tests/instruments/worktreereap_remove_run.py",
+    "tests/test_worktreereap_remove.py",
+    "tests/conftest.py",
+    "pyproject.toml",
+    "@mikemol_check_mutants//:mutate_runner.py",
+]
+_PLANT_TARGETS = ["worktreereap_remove_plants_shard_%d" % shard for shard in range(_PLANT_SHARDS)]
+
+[
+    py_test(
+        name = name,
+        srcs = ["tests/instruments/worktreereap_remove_shard.py"],
+        main = "tests/instruments/worktreereap_remove_shard.py",
+        args = [
+            "--shard=%d" % shard,
+            "--of=%d" % _PLANT_SHARDS,
+            "--table=$(location tests/instruments/worktreereap_remove_plants.py)",
+            "--run=$(location tests/instruments/worktreereap_remove_run.py)",
+            "--runner=$(location @mikemol_check_mutants//:mutate_runner.py)",
+            "--device=$(location tests/test_worktreereap_remove.py)",
+            "--conftest=$(location tests/conftest.py)",
+            "--config=$(location pyproject.toml)",
+        ],
+        data = _PLANT_INPUTS,
+        env = {"MUTATE_POLL_S": "1", "MUTATE_PATIENCE": "10"},
+        deps = list({label: None for label in (
+            test_deps(GRAPH, GRAPH["tests"]["tests/test_worktreereap_remove.py"]) +
+            test_deps(GRAPH, GRAPH["tests"]["tests/test_worktreereap_remove_shard.py"]) +
+            [dev_requirement("pytest"), "//fence:fence", "//mutation:mutation"]
+        )}),
+        imports = ["src"],
+        # ⚑ NO IMPLICIT `__init__.py`: `mikemol` is a namespace shared by this distribution, fence and
+        # mutation (mutate_runner imports `mikemol.fence`), and a created `mikemol/__init__.py` makes
+        # it a regular package that hides the other two. Measured: ModuleNotFoundError `mikemol.fence`.
+        legacy_create_init = 0,
+        size = "medium",
+        timeout = "long",
+    )
+    for shard, name in enumerate(_PLANT_TARGETS)
+]
+
+test_suite(
+    name = "worktreereap_remove_plants",
+    tests = [":" + name for name in _PLANT_TARGETS],
+)
 
 # W1503: THE COMMITTED IMPORT GRAPH CANNOT GO STALE. `graph.json` and `dag.bzl` list every module and
 # test of this distribution and the imports between them (the cone a change reruns, the operator's

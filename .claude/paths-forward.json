@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3503,
+  "counter": 3504,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -78190,6 +78190,25 @@
       "minted_during": "interrupt",
       "caused_by": "W3498",
       "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3504",
+      "title": "Publish each built wheel's sha256 per source sha as a git object mtools carries, so a repin can compare against an origin",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "wheel",
+        "repin"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read hooks wheel and repin code and docs/repinning.md: say where built wheel hashes are known at a source sha, whether the build is reproducible, and propose the record (a file written at landing, or a tag).",
+      "evidence": "2026-12-10T21:53:52Z: 2026-12-10 nemik:W2524 asked (nemik-b2): at da4c84bd6 mtools holds no record of a built wheel sha256 per source sha (git ls-tree at that sha: only docs/repinning.md and the wheel/repin site BUILD files; no tag). A repin can compare only against its own landed SHA256SUMS. Needed: the record as a git object, a file in mtools tree at each sha or a tag; read mikemol-wheel and docs/repinning.md first to see where the wheels are built and whether the build is reproducible. | 2026-12-10T22:11:01Z: 2026-12-10 first read: docs/repinning.md covers git-URL pins and says a vendored wheel under vendor/wheels/ is named for the commit it was built from (status VENDORED); the SHA256SUMS a vendoring repo lands is written by hooks revendor_apply.py (read next, with repin_admission.py). No mtools-side record of a wheel hash at a source sha was found by name in docs or src.",
+      "issued_at": "2026-12-10T21:53:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2524",
+      "last_worked": "2026-12-10T22:11:01Z",
       "ticks_blocked": 0
     }
   ],
