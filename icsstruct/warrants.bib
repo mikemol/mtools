@@ -298,3 +298,10 @@
   claim  = {A continuation may begin with a tab: its one leading blank goes and the rest joins on.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_lexical.py -k test_a_tab_led_continuation_unfolds_as_a_space_led_one_does},
 }
+
+@misc{icsstruct-source-empty-calname-is-skipped-and-the-next-one-labels-the-calendar,
+  section = {source},
+  title  = {An empty X-WR-CALNAME names nothing: the calendar's own next one is the label},
+  claim  = {An empty X-WR-CALNAME names nothing: the calendar's own next one is the label.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_source.py -k test_an_empty_calname_is_skipped_and_the_next_one_labels_the_calendar},
+}

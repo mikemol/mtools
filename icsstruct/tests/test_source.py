@@ -91,6 +91,14 @@ def test_a_calname_inside_a_component_is_not_the_calendars_label() -> None:
     assert source.label == url_label(url)
 
 
+def test_an_empty_calname_is_skipped_and_the_next_one_labels_the_calendar() -> None:
+    """An empty X-WR-CALNAME names nothing: the calendar's own next one is the label."""
+    url = "https://calendar.invalid" + _PRIVATE
+    empty_first = b"BEGIN:VCALENDAR\r\nX-WR-CALNAME:\r\nX-WR-CALNAME:Second\r\nEND:VCALENDAR\r\n"
+    source = read(url, lambda _: empty_first)
+    assert source.label == "Second"
+
+
 def test_http_status_error_names_the_label_not_the_url(origin: str) -> None:
     """A 404 from the server is a `SourceError` carrying the label and the status only."""
     url = origin + _PRIVATE.replace("basic", "missing")

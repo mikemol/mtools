@@ -10807,3 +10807,29 @@
 2026-12-08T16:57:42Z  interrupt W3482 minted    -         "The paydown guard admits a stack only when an owed ratchet's count falls, not when the stack merely touches its file"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github-20
 2026-12-08T23:44:37Z  interrupt W3483 minted    -         "mikemol-commit takes the host-declared heavy-job claim and waits for its declared start condition before a gate"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github-67
 2026-12-08T23:54:44Z  interrupt W3484 minted    -         "fence tests drop an inherited MEMBUDGET_PARENT, so a gate run under an outer mikemol-membudget hold passes them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3483
+2026-12-09T01:20:31Z  status W3349 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T01:20:32Z  status W3381 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T01:20:33Z  status W2632 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T01:20:33Z  status W3389 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T01:43:14Z  status W3484 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T01:51:10Z  interrupt W3485 minted    -         "--freeze-from refuses by name a stack path it would otherwise drop, such as a deletion already at the source HEAD"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2813
+2026-12-09T02:19:42Z  interrupt W3486 minted    -         "--tick-open refuses when no card carries a G0 note stamped after the last tick close"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2814
+2026-12-09T03:29:35Z  status W3484 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T03:30:46Z  status W3484 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T03:31:18Z  interrupt W3487 minted    -         "Split hooks test_bar_fires so its repository-audit tests live in a module that no mutant site cell selects"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3267
+2026-12-09T03:31:24Z  status W3267 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T03:32:55Z  status W3485 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T05:29:35Z  status W3486 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T06:18:33Z  interrupt W3488 minted    -         "pycheck judges a file under a repo-declared ruff and mypy config pair, so the edit hook can use the house files"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2524
+2026-12-09T07:33:17Z  status W3488 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T09:27:28Z  status W2937 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T22:25:18Z  status W2632 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T22:27:25Z  status W3251 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T23:33:20Z  status W3281 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-09T23:58:55Z  interrupt W3489 minted    -         "test_vlogsink fake ingest binds localhost but the client may resolve it to ::1 and meet another listener's HTTP/2"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3251
+2026-12-09T23:59:39Z  status W3489 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T01:19:36Z  interrupt W3490 minted    -         "PAYDOWN corpus/mutants-baseline.txt: kill the surviving run_process mutant with a test, fall 1 of 1 owed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T01:22:12Z  status W3490 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T01:22:21Z  status W3490 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T01:23:25Z  interrupt W3491 minted    -         "The pace guard reads a published pace sample and not main's true ratchet values, so one stack passes and its twin is refused"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3482
+2026-12-10T02:27:23Z  interrupt W3492 minted    -         "PAYDOWN icsstruct/mutants-baseline.txt: kill the empty-calname-used survivor with a test, fall 1 of 1 owed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
