@@ -6,7 +6,8 @@ W1167. ⚑ THE FAKE ENDPOINT IS A REAL HTTP SERVER on a loopback port chosen by 
 request line, query and body are read as the server received them, not as the client meant them.
 ⚑ THE REFUSING AND THE DEAD ENDPOINTS ARE THE CONTROLS: a 503 and a connection nobody answers must
 each report not-taken with a reason, or "taken" has stopped meaning anything.
-⚑ NO ADDRESS IS LITERAL IN THE TEST EITHER: hosts are `localhost` and the port is read back.
+⚑ NO ADDRESS IS LITERAL IN THE TEST EITHER: the server binds `localhost` and the client is given
+the address and port the server reports back, so no name is resolved a second time (W3489).
 """
 
 from __future__ import annotations
@@ -73,7 +74,11 @@ def _serving(status: int) -> Iterator[_Server]:
 
 
 def _url(server: _Server) -> str:
-    return f"http://localhost:{server.server_address[1]}"
+    # ⚑ THE URL NAMES THE ADDRESS THE SERVER BOUND, NOT `localhost` (W3489): the server is IPv4, and
+    # a client that resolves `localhost` may try ::1 first, where another listener on the same port
+    # number answered a POST with an HTTP/2 preface (BadStatusLine, status 0) in the gate. The bound
+    # address is read back from the server, so no address is literal in the test.
+    return f"http://{server.server_address[0]!s}:{server.server_address[1]}"
 
 
 def test_ingest_url_names_the_message_time_and_stream_fields() -> None:
