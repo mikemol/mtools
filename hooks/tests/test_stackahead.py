@@ -45,6 +45,21 @@ def test_a_live_stack_with_a_smaller_key_is_ahead_and_a_later_one_is_not(tmp_pat
     assert stackahead.paths(mine) == {"hooks/src/a.py", "hooks/tests/test_a.py"}
 
 
+def test_a_snapshot_whose_name_is_not_a_number_is_skipped_and_never_read_as_a_key(
+    tmp_path: Path,
+) -> None:
+    """⚑ A stray `stack-latest.snap` beside real ones is no stack: it neither raises nor is ahead.
+
+    Read as a key it would reach `int("latest")` while the snapshots are sorted (W3469, the cell
+    `non-numeric-name-read-as-a-key`); the control is the real earlier stack, still named.
+    """
+    _snap(tmp_path, _EARLIER, "hooks/src/a.py")
+    stacksnap.dump(tmp_path / "stack-latest.snap", [[Frozen("hooks/src/stray.py", _MODE, "b1")]])
+    mine = _snap(tmp_path, _MINE, "hooks/src/mine.py")
+    assert stackahead.paths(mine) == {"hooks/src/a.py"}
+    assert stackahead.paths(str(tmp_path / "stack-latest.snap")) == frozenset()
+
+
 def test_a_stack_no_longer_live_a_deletion_or_a_torn_snapshot_names_nothing(
     tmp_path: Path,
 ) -> None:
