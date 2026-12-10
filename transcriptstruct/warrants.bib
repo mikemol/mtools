@@ -1608,3 +1608,24 @@
   claim  = {The trailers come from the repository's log; `--git-log`, when given, is read instead.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_gitlog.py -k test_git_repo_feeds_the_intents_mode_and_a_log_file_wins_over_it},
 }
+
+@misc{transcriptstruct-provenance-answered-question-is-the-operator-speaking-and-only-the-answers-are-its-text,
+  section = {provenance},
+  title  = {W3281: a tool_result whose `toolUseResult` has questions AND answers is `human`},
+  claim  = {W3281: a tool_result whose `toolUseResult` has questions AND answers is `human`. THE
+            CONTROL IS THE SAME LINE WITHOUT THE ENVELOPE FIELD: the content is
+            identical, and it stays `tool_result`, so the kind is decided by the
+            envelope's own record of an answered question and not by the words "have
+            been answered" in the text. THE QUESTION IS THE MODEL'S WORDING, NOT THE
+            OPERATOR'S: the text is the answers alone, so a term that appears only in
+            the question matches no operator speech, and a multi-select answer
+            contributes each of its choices.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_provenance.py -k test_an_answered_question_is_the_operator_speaking_and_only_the_answers_are_its_text},
+}
+
+@misc{transcriptstruct-provenance-tool-use-result-with-no-answered-question-or-no-answer-stays-tool-result,
+  section = {provenance},
+  title  = {W3281: half a pair, a non-object, or answers with no answer in them is tool output},
+  claim  = {W3281: half a pair, a non-object, or answers with no answer in them is tool output.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_provenance.py -k test_a_tool_use_result_with_no_answered_question_or_no_answer_stays_tool_result},
+}

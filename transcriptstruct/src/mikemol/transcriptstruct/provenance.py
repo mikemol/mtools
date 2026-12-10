@@ -27,6 +27,7 @@ said" should search, and nothing else.
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import cast
 
 from mikemol.transcriptstruct.blocks import blocks
 from mikemol.transcriptstruct.records import AssistantRecord, AttachmentRecord, Record, UserRecord
@@ -79,6 +80,35 @@ def _prose(record: Record) -> str:
     return "\n".join(block.text for block in blocks(record) if block.kind == "text")
 
 
+def _answers(record: UserRecord) -> list[str]:
+    """Read the operator's answers out of an answered question dialog (W3281).
+
+    ⚑ THE ENVELOPE SAYS IT, NOT THE WORDS: an answered AskUserQuestion is a tool_result whose
+    top-level `toolUseResult` is an object holding both `questions` and `answers`. The text
+    "Your questions have been answered" is not read, so tool output that quotes it stays tool
+    output. Of that record only the ANSWERS are the operator's act (host transcript 695f3e0a line
+    76393): the question is the model's own wording, so it is not part of the text, and a term
+    found only in a question is not operator speech. An answers object with no non-empty answer
+    (empty, or a decline) is not a ruling and gives [].
+
+    Returns:
+        the non-empty answer strings (a multi-select answer is a list of them), in order; [] when
+        the envelope is not an answered question.
+
+    """
+    result = record.raw.get("toolUseResult")
+    if not isinstance(result, dict) or "questions" not in result:
+        return []
+    answers = cast("dict[str, object]", result).get("answers")
+    if not isinstance(answers, dict):
+        return []
+    found: list[str] = []
+    for value in cast("dict[str, object]", answers).values():
+        parts = cast("list[object]", value) if isinstance(value, list) else [value]
+        found.extend(part.strip() for part in parts if isinstance(part, str) and part.strip())
+    return found
+
+
 def _by_flags(record: UserRecord) -> Provenance | None:
     """Classify a user record from its envelope flags and block kinds alone.
 
@@ -92,6 +122,9 @@ def _by_flags(record: UserRecord) -> Provenance | None:
         return Provenance("harness", _prose(record))
     decoded = blocks(record)
     if decoded and all(block.kind.startswith("tool_result") for block in decoded):
+        answers = _answers(record)
+        if answers:
+            return Provenance("human", "\n".join(answers))
         return Provenance("tool_result", "")
     return None
 
