@@ -19560,3 +19560,477 @@
             is wrong.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_writeguard.py -k test_not_covered_a_quoted_destination_is_read_as_literal_text},
 }
+
+@misc{hooks-ratchet-pace-foreign-mixed-list-is-capped-at-the-repos-own-share,
+  section = {ratchet_pace},
+  title  = {2 own ids and 7 foreign, required 3: the repo owes 2, not 3 and not nothing},
+  claim  = {2 own ids and 7 foreign, required 3: the repo owes 2, not 3 and not nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_foreign.py -k test_a_mixed_list_is_capped_at_the_repos_own_share},
+}
+
+@misc{hooks-ratchet-pace-foreign-all-own-ids-count-whole-and-an-unprefixed-id-is-own,
+  section = {ratchet_pace},
+  title  = {The control: a list of the repo's own ids owes the full requirement; `R7` has no prefix},
+  claim  = {The control: a list of the repo's own ids owes the full requirement; `R7` has no prefix.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_foreign.py -k test_all_own_ids_count_whole_and_an_unprefixed_id_is_own},
+}
+
+@misc{hooks-ratchet-pace-foreign-list-every-id-of-which-is-foreign-is-not-owed-and-the-refusal-names-the-owners,
+  section = {ratchet_pace},
+  title  = {Nothing owed on it; with another ratchet owed, the refusal says who holds the ids},
+  claim  = {Nothing owed on it; with another ratchet owed, the refusal says who holds the ids.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_foreign.py -k test_a_list_every_id_of_which_is_foreign_is_not_owed_and_the_refusal_names_the_owners},
+}
+
+@misc{hooks-ratchet-pace-foreign-document-that-is-not-a-flat-list-of-strings-stays-unknown,
+  section = {ratchet_pace},
+  title  = {A dict, a list holding a number and a non-JSON file are None: the requirement stands},
+  claim  = {A dict, a list holding a number and a non-JSON file are None: the requirement stands.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_foreign.py -k test_a_document_that_is_not_a_flat_list_of_strings_stays_unknown},
+}
+
+@misc{hooks-pycheck-config-declared-pair-is-the-config-and-the-refusal-names-its-width,
+  section = {pycheck-format},
+  title  = {The house files win over the pyproject, and the width in the note is the house one},
+  claim  = {The house files win over the pyproject, and the width in the note is the house one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_config.py -k test_a_declared_pair_is_the_config_and_the_refusal_names_its_width},
+}
+
+@misc{hooks-pycheck-config-without-a-declaration-the-projects-own-choice-stands,
+  section = {pycheck-format},
+  title  = {The control: the table is absent, so nothing is refused and the pyproject is the config},
+  claim  = {The control: the table is absent, so nothing is refused and the pyproject is the config.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_config.py -k test_without_a_declaration_the_projects_own_choice_stands},
+}
+
+@misc{hooks-pycheck-config-project-with-no-pyproject-declares-nothing,
+  section = {pycheck-format},
+  title  = {A missing pyproject is no declaration, so no refusal; the project's own choice is asked},
+  claim  = {A missing pyproject is no declaration, so no refusal; the project's own choice is asked.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_config.py -k test_a_project_with_no_pyproject_declares_nothing},
+}
+
+@misc{hooks-pycheck-config-declaration-that-does-not-resolve-is-refused-by-name,
+  section = {pycheck-format},
+  title  = {⚑⚑ Each broken shape is a refusal naming the key, and the choosers fall back to no file},
+  claim  = { Each broken shape is a refusal naming the key, and the choosers fall back to no file of
+            the declaration's, so a caller that skipped the refusal would still be told
+            by it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_config.py -k test_a_declaration_that_does_not_resolve_is_refused_by_name},
+}
+
+@misc{hooks-pycheck-config-pyproject-that-is-a-directory-cannot-be-read-and-is-refused,
+  section = {pycheck-format},
+  title  = {An OSError other than 'no such file' is a refusal too, not a quiet default},
+  claim  = {An OSError other than 'no such file' is a refusal too, not a quiet default.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_config.py -k test_a_pyproject_that_is_a_directory_cannot_be_read_and_is_refused},
+}
+
+@misc{hooks-pycheck-config-pyproject-that-is-not-utf8-is-refused-and-does-not-raise,
+  section = {pycheck-format},
+  title  = {⚑ A UnicodeDecodeError escaping would crash the hook (exit non-2), which lets the edit by},
+  claim  = { A UnicodeDecodeError escaping would crash the hook (exit non-2), which lets the edit
+            by.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_config.py -k test_a_pyproject_that_is_not_utf8_is_refused_and_does_not_raise},
+}
+
+@misc{hooks-pycheck-config-error-that-is-not-a-read-or-parse-failure-is-not-swallowed,
+  section = {pycheck-format},
+  title  = {Only the two expected failures are answered; anything else is a bug and propagates},
+  claim  = {Only the two expected failures are answered; anything else is a bug and propagates.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_config.py -k test_an_error_that_is_not_a_read_or_parse_failure_is_not_swallowed},
+}
+
+@misc{hooks-pycheck-format-formatter-is-given-the-declared-ruff-config,
+  section = {pycheck-format},
+  title  = {⚑ Wiring: with the pair declared, `--config` names the house file, not the pyproject},
+  claim  = { Wiring: with the pair declared, `--config` names the house file, not the pyproject.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_format.py -k test_the_formatter_is_given_the_declared_ruff_config},
+}
+
+@misc{hooks-pycheck-format-broken-declaration-is-refused-before-the-formatter-runs,
+  section = {pycheck-format},
+  title  = {⚑ The refusal names the key and the interpreter never runs, so no default is applied},
+  claim  = { The refusal names the key and the interpreter never runs, so no default is applied.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_format.py -k test_a_broken_declaration_is_refused_before_the_formatter_runs},
+}
+
+@misc{hooks-pycheck-clear-safe-fixer-is-given-the-declared-ruff-config,
+  section = {pycheck_clear},
+  title  = {⚑ Wiring: with the pair declared, `--config` names the house file, not the pyproject},
+  claim  = { Wiring: with the pair declared, `--config` names the house file, not the pyproject.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_clear.py -k test_the_safe_fixer_is_given_the_declared_ruff_config},
+}
+
+@misc{hooks-pycheck-clear-broken-declaration-is-refused-before-the-fixer-runs,
+  section = {pycheck_clear},
+  title  = {⚑ The refusal names the key and the interpreter never runs, so no default is applied},
+  claim  = { The refusal names the key and the interpreter never runs, so no default is applied.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_clear.py -k test_a_broken_declaration_is_refused_before_the_fixer_runs},
+}
+
+@misc{hooks-pycheck-mypy-override-analyze-gives-ruff-and-mypy-the-declared-pair,
+  section = {pycheck_mypy_override},
+  title  = {⚑ Wiring (W3488): ruff's `--config` and mypy's `--config-file` name the house files},
+  claim  = { Wiring (W3488): ruff's `--config` and mypy's `--config-file` name the house files.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_mypy_override.py -k test_analyze_gives_ruff_and_mypy_the_declared_pair},
+}
+
+@misc{hooks-pycheck-mypy-override-analyze-refuses-a-broken-declaration-by-name-and-runs-no-checker,
+  section = {pycheck_mypy_override},
+  title  = {⚑ Wiring (W3488): the verdict is a refusal naming the key, and nothing is judged},
+  claim  = { Wiring (W3488): the verdict is a refusal naming the key, and nothing is judged.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_mypy_override.py -k test_analyze_refuses_a_broken_declaration_by_name_and_runs_no_checker},
+}
+
+@misc{hooks-stackahead-snapshot-whose-name-is-not-a-number-is-skipped-and-never-read-as-a-key,
+  section = {stackland},
+  title  = {⚑ A stray `stack-latest.snap` beside real ones is no stack: it neither raises nor is ahead},
+  claim  = { A stray `stack-latest.snap` beside real ones is no stack: it neither raises nor is
+            ahead. Read as a key it would reach `int("latest")` while the snapshots are
+            sorted (W3469, the cell `non-numeric-name-read-as-a-key`); the control is
+            the real earlier stack, still named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackahead.py -k test_a_snapshot_whose_name_is_not_a_number_is_skipped_and_never_read_as_a_key},
+}
+
+@misc{hooks-stackfreeze-deletion-already-at-the-freeze-roots-head-is-refused-by-name,
+  section = {stackfreeze},
+  title  = {W3485: the file is gone and HEAD lacks it too, so the entry would silently drop it},
+  claim  = {W3485: the file is gone and HEAD lacks it too, so the entry would silently drop it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze.py -k test_a_deletion_already_at_the_freeze_roots_head_is_refused_by_name},
+}
+
+@misc{hooks-stackfreeze-path-that-freezes-to-a-file-a-deletion-or-a-queue-read-is-not-refused,
+  section = {stackfreeze},
+  title  = {The controls: a present file, a tracked file now gone, a queue file and a bad stack file},
+  claim  = {The controls: a present file, a tracked file now gone, a queue file and a bad stack
+            file.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze.py -k test_a_path_that_freezes_to_a_file_a_deletion_or_a_queue_read_is_not_refused},
+}
+
+@misc{hooks-stackfreeze-misspelt-path-is-refused-by-name-and-only-it,
+  section = {stackfreeze},
+  title  = {W3485: a path nothing tracks and nothing holds freezes to nothing; its neighbour is fine},
+  claim  = {W3485: a path nothing tracks and nothing holds freezes to nothing; its neighbour is
+            fine.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze.py -k test_a_misspelt_path_is_refused_by_name_and_only_it},
+}
+
+@misc{hooks-stackfreeze-directory-with-files-is-not-refused-and-a-wholly-removed-one-is,
+  section = {stackfreeze},
+  title  = {The control and the case: `src` holding a file freezes to it; `src` removed entirely does not},
+  claim  = {The control and the case: `src` holding a file freezes to it; `src` removed entirely
+            does not. A directory that is gone expands to its own name, which is no file
+            and not itself tracked, so the tracked files under it would have been left
+            in the landed tree: it is named too.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze.py -k test_a_directory_with_files_is_not_refused_and_a_wholly_removed_one_is},
+}
+
+@misc{hooks-submit-problem-path-the-freeze-would-drop-is-asked-first-and-over-the-freeze-tree,
+  section = {shardgate},
+  title  = {W3485: the dropped path is judged where files are frozen from, before the other refusals},
+  claim  = {W3485: the dropped path is judged where files are frozen from, before the other
+            refusals.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit_problem.py -k test_a_path_the_freeze_would_drop_is_asked_first_and_over_the_freeze_tree},
+}
+
+@misc{hooks-worktreereap-remove-every-test-of-this-module-starts-in-the-constructed-environment,
+  section = {worktreereap_remove},
+  title  = {W2724 (R481): with no call of its own, a test sees the pinned PATH and the pinned names},
+  claim  = {W2724 (R481): with no call of its own, a test sees the pinned PATH and the pinned names.
+            THE MARK IS WHAT MAKES THE ARGV TEST HERMETIC TOO: a test that never called
+            `_hermetic` ran git under the caller's whole environment. Removing the
+            module's `pytestmark` fails this at once.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_every_test_of_this_module_starts_in_the_constructed_environment},
+}
+
+@misc{hooks-worktreereap-remove-every-test-of-this-module-names-the-environment-fixture-and-the-template-was-built-in-it,
+  section = {worktreereap_remove},
+  title  = {W2724 (R493 whole-module and fixture witness): no test and no fixture escapes the pins},
+  claim  = {W2724 (R493 whole-module and fixture witness): no test and no fixture escapes the pins.
+            THE RUN'S OWN COLLECTION IS READ, NOT THIS TEST'S ENVIRONMENT: each
+            collected test of this file carries the `usefixtures` mark naming
+            `_environment`, so one that lost the module's mark is named here. The
+            module-scoped `template` cannot see the per-test mark, so its own proof is
+            what an empty `GIT_TEMPLATE_DIR` leaves: git init copies no `hooks/`
+            directory (a default template carries sample hooks), which the pinned
+            environment alone explains.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_every_test_of_this_module_names_the_environment_fixture_and_the_template_was_built_in_it},
+}
+
+@misc{hooks-worktreereap-remove-git-these-tests-ran-on-is-the-major-version-they-were-measured-on,
+  section = {worktreereap_remove},
+  title  = {W2724 (R493 V5, R515 finding 2(2)): a VERSION WITNESS that records WHICH git, in full},
+  claim  = {W2724 (R493 V5, R515 finding 2(2)): a VERSION WITNESS that records WHICH git, in full.
+            EVERY CLAIM HERE WAS MEASURED ON git 2.55.0: that a commit spawns
+            `maintenance`, that either switch alone stops it, which hooks run for auto
+            maintenance and in what order. The fleet leaves the version unpinned
+            (operator, W1450), so a different major version is not a silent pass: the
+            version is read at the run and the test fails when the major changes, naming
+            what it found. The report records the FULL `git --version` line and the REAL
+            PATH of the git the pinned PATH resolves (a link or a wrapper shows up
+            there), as properties of the run, and the test asserts the real path is a
+            file git's own `--version` answered from, never a wrapper script.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_the_git_these_tests_ran_on_is_the_major_version_they_were_measured_on},
+}
+
+@misc{hooks-worktreereap-remove-ceiling-hides-every-repository-at-or-above-it-and-none-below,
+  section = {worktreereap_remove},
+  title  = {W2724 (R493): the ceiling is not looked into, so it sits ABOVE the cases, not beside them},
+  claim  = {W2724 (R493): the ceiling is not looked into, so it sits ABOVE the cases, not beside
+            them. THE SEMANTICS THE MODULE PINS, MEASURED ON THE REAL GIT: a repository
+            at `outer` and a plain directory `outer/mid/deep`. With the ceiling at
+            `mid`, discovery from `deep` never reaches `outer`, so git finds no
+            repository (128); with it at `beside`, a sibling, it still finds `outer`,
+            which is what a ceiling next to the repositories did. The module's pinned
+            ceiling is the parent of the case's directory, so a repository above
+            pytest's base directory is out of reach as well.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_the_ceiling_hides_every_repository_at_or_above_it_and_none_below},
+}
+
+@misc{hooks-worktreereap-remove-environment-the-controls-run-under-is-built-from-an-allowlist,
+  section = {worktreereap_remove},
+  title  = {W2724 (R433): after `_hermetic` the environment is the pinned PATH plus the names it sets},
+  claim  = {W2724 (R433): after `_hermetic` the environment is the pinned PATH plus the names it
+            sets. A DENY-LIST WAS BEATEN THREE TIMES: the plants are names each earlier
+            recipe let through, SHELLOPTS (which turns the barrier hook into a no-op), a
+            sentinel no list could have named, and the git variables that redirect a
+            repository, a template, a config, an exec path or a detach, and a PATH with
+            a wrapper first. Each is planted before the call and none may be there after
+            it; PATH is the pinned system one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_the_environment_the_controls_run_under_is_built_from_an_allowlist},
+}
+
+@misc{hooks-worktreereap-remove-default-commit-spawns-the-background-maintenance-that-holds-the-lock,
+  section = {worktreereap_remove},
+  title  = {W2724, the control: with identity alone git starts `maintenance` after the commit},
+  claim  = {W2724, the control: with identity alone git starts `maintenance` after the commit. THE
+            ACTOR, NAMED. A commit's auto maintenance detaches and holds
+            `objects/maintenance.lock` for as long as it runs, so a `copytree` of the
+            template made after the fixture's commit can meet that lock vanishing (the
+            card's flake). Read from git's own trace, not from a run that happened to
+            fail: this control is what makes the treatment below mean something. It is
+            hermetic (no inherited name reaches git but the pinned ones), so it is red
+            only if a future git stops spawning maintenance on commit.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_default_commit_spawns_the_background_maintenance_that_holds_the_lock},
+}
+
+@misc{hooks-worktreereap-remove-fixtures-own-git-calls-spawn-no-background-maintenance,
+  section = {worktreereap_remove},
+  title  = {W2724, the treatment: the fixture's own `_git`, run as the fixture runs it, starts none},
+  claim  = {W2724, the treatment: the fixture's own `_git`, run as the fixture runs it, starts none.
+            There is then no process that holds or removes the lock while `_copied`
+            copies the template, so the race has no second actor. It reads the same
+            trace as the control but runs `_git` itself, so what it checks is the argv
+            `_git` builds and not the constant `_IDENT` (R399 C4).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_the_fixtures_own_git_calls_spawn_no_background_maintenance},
+}
+
+@misc{hooks-worktreereap-remove-every-git-call-the-fixture-makes-carries-both-switches,
+  section = {worktreereap_remove},
+  title  = {W2724 (R399 C4): the argv `_git` hands git names `maintenance.auto=false` and `gc.auto=0`},
+  claim  = {W2724 (R399 C4): the argv `_git` hands git names `maintenance.auto=false` and
+            `gc.auto=0`. EITHER SWITCH ALONE STOPS THE DAEMON ON GIT 2.55, SO NO TRACE
+            CAN SHOW THAT BOTH ARE THERE: dropping one leaves the trace clean. The argv
+            is read at the call, so a `_git` that passed `_IDENTITY`, or only one
+            switch, fails here while `_IDENT` itself stays intact. It runs under the
+            module's constructed environment like every other test (R481).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_every_git_call_the_fixture_makes_carries_both_switches},
+}
+
+@misc{hooks-worktreereap-remove-template-copied-while-its-lock-is-listed-then-removed-fails-with-identity-alone,
+  section = {worktreereap_remove},
+  title  = {W2724, the cause WITNESSED: with identity alone the copy raises on the vanished lock},
+  claim  = {W2724, the cause WITNESSED: with identity alone the copy raises on the vanished lock.
+            The daemon is held while it owns `objects/maintenance.lock`, `copytree`
+            lists the lock, the daemon is released and unlinks it, and the copy then
+            raises ENOENT on `maintenance.lock`: the symptom of b91 and b95, reproduced
+            with no clock. Red here means the premise moved (a git that no longer starts
+            the daemon), and the next two tests are meaningless then. No process the
+            device started is alive when it returns.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_template_copied_while_its_lock_is_listed_then_removed_fails_with_identity_alone},
+}
+
+@misc{hooks-worktreereap-remove-same-device-breaks-nothing-when-the-daemon-is-released-before-the-copy,
+  section = {worktreereap_remove},
+  title  = {W2724, the device's own control: release the daemon first and the copy succeeds},
+  claim  = {W2724, the device's own control: release the daemon first and the copy succeeds.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_the_same_device_breaks_nothing_when_the_daemon_is_released_before_the_copy},
+}
+
+@misc{hooks-worktreereap-remove-fixtures-flags-leave-no-lock-to-vanish-in-the-same-device,
+  section = {worktreereap_remove},
+  title  = {W2724, the treatment: with the fixture's own `_git` no daemon starts and the copy succeeds},
+  claim  = {W2724, the treatment: with the fixture's own `_git` no daemon starts and the copy
+            succeeds. The same barrier is installed and the same order is forced, but
+            there is no daemon to hold and no lock to list, so the copy has no second
+            actor. This is the witness the trace tests only point at: it is red with the
+            old flags and green with these.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_the_fixtures_flags_leave_no_lock_to_vanish_in_the_same_device},
+}
+
+@misc{hooks-worktreereap-remove-process-the-hook-double-forks-is-found-by-descent-and-ended,
+  section = {worktreereap_remove},
+  title  = {W2724 (R481 V12): a straggler that outlives the hook and the daemon is reported and killed},
+  claim  = {W2724 (R481 V12): a straggler that outlives the hook and the daemon is reported and
+            killed. The hook starts `sleep 3001` in a subshell that exits, so the
+            sleeper's parent is gone and its working directory is the repository's; the
+            scan by working directory of r4 passed 7 of 7 with two of them left running.
+            Here the sleeper is a child of the test by the subreaper flag, so it is in
+            `left` and is dead and reaped by the time the device returns.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_process_the_hook_double_forks_is_found_by_descent_and_ended},
+}
+
+@misc{hooks-worktreereap-remove-straggler-with-a-child-of-its-own-is-ended-with-it-by-a-second-sweep,
+  section = {worktreereap_remove},
+  title  = {W2724 (R493 P4c, V10): ending the straggler hands its child to the test, ended too},
+  claim  = {W2724 (R493 P4c, V10): ending the straggler hands its child to the test, ended too. The
+            hook leaves a sleeper that has a child of its own. While the sleeper lives,
+            its child is a grandchild of the test; killing the sleeper reparents it (the
+            subreaper flag), so a single pass over the test's children misses it and
+            `sleep 3002` outlived pytest. The sweep scans again until a pass finds
+            nothing new, so both are in `left` and neither is running.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_straggler_with_a_child_of_its_own_is_ended_with_it_by_a_second_sweep},
+}
+
+@misc{hooks-worktreereap-remove-child-the-test-already-had-is-not-the-devices-and-is-left-alone,
+  section = {worktreereap_remove},
+  title  = {W2724 (R493 P5, V10): the sweep ends what the device started and nothing else},
+  claim  = {W2724 (R493 P5, V10): the sweep ends what the device started and nothing else. A process
+            the test spawned BEFORE the device is a bystander: the sweep took every
+            child of the test and killed it, so a fixture's own helper would have died
+            with the straggler. Here the bystander is alive, and not in `left`, after a
+            forced copy that ends a real straggler.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_child_the_test_already_had_is_not_the_devices_and_is_left_alone},
+}
+
+@misc{hooks-worktreereap-remove-pidfd-wait-is-one-blocking-poll-and-no-sched-yield-spin-is-made,
+  section = {worktreereap_remove},
+  title  = {W2724 (R493 P3, P3b): the waits are blocking calls, so no CPU is spent waiting for an event},
+  claim  = {W2724 (R493 P3, P3b): the waits are blocking calls, so no CPU is spent waiting for an
+            event. AN EVENT WAIT IS ONE BLOCKING CALL, READ AT THE CALL: a `poll(0)`
+            loop or a `sched_yield` spin in place of the pidfd wait, or of `waitpid`,
+            passed 23 of 23 because the daemon is ready almost at once, so no result
+            differs. The spy records every `poll` call's arguments (the device's one
+            wait is `poll()` with no timeout) and `sched_yield` is made to fail the test
+            that calls it. A `poll(0)` spin in the pidfd wait, or a `sched_yield` spin,
+            is then killed by an assertion, with no clock and no CPU cap. A
+            `waitpid(WNOHANG)` spin is not seen by this spy; the WAIT arm's observer
+            kills it (`test_an_exit_wait_that_polls_wait_in_a_loop...`).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_the_pidfd_wait_is_one_blocking_poll_and_no_sched_yield_spin_is_made},
+}
+
+@misc{hooks-worktreereap-remove-each-wait-of-the-device-is-seen-blocked-in-the-kernel,
+  section = {worktreereap_remove},
+  title  = {W3251 (R493 P3, P3b, P3c, P3d): the hold wait is a blocking poll and the exit wait a wait4},
+  claim  = {W3251 (R493 P3, P3b, P3c, P3d): the hold wait is a blocking poll and the exit wait a
+            wait4. THE CONTROL OF THE OBSERVER: the device as it is gives a record for
+            both waits, so the plants below, which give none, differ from it by the wait
+            alone.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_each_wait_of_the_device_is_seen_blocked_in_the_kernel},
+}
+
+@misc{hooks-worktreereap-remove-hold-wait-that-polls-with-no-timeout-in-a-loop-is-never-seen-blocked,
+  section = {worktreereap_remove},
+  title  = {W3251 (R493 P3, P3d): a `poll(0)` loop, with or without a `sleep(0)`, leaves no record},
+  claim  = {W3251 (R493 P3, P3d): a `poll(0)` loop, with or without a `sleep(0)`, leaves no record.
+            KILLED BY ASSERTION, NO CLOCK: the plant's results are those of the device
+            (the daemon is held and released), so only the observer tells it from a
+            wait. The plant counts its own calls and tells the observer when it has made
+            `_SPINS` of them.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_hold_wait_that_polls_with_no_timeout_in_a_loop_is_never_seen_blocked},
+}
+
+@misc{hooks-worktreereap-remove-exit-wait-that-polls-wait-in-a-loop-is-never-seen-blocked,
+  section = {worktreereap_remove},
+  title  = {W3251 (R493 P3c): `waitpid` with WNOHANG in a loop leaves no record of a blocking wait},
+  claim  = {W3251 (R493 P3c): `waitpid` with WNOHANG in a loop leaves no record of a blocking wait.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_an_exit_wait_that_polls_wait_in_a_loop_is_never_seen_blocked},
+}
+
+@misc{hooks-worktreereap-remove-hold-that-leaves-before-its-seam-ends-in-the-no-daemon-held-assertion,
+  section = {worktreereap_remove},
+  title  = {W3251 (R5): a failed `pidfd_open` leaves `_held` before the seam, and the run still ends},
+  claim  = {W3251 (R5): a failed `pidfd_open` leaves `_held` before the seam, and the run still
+            ends. THE PATH THAT LEAVES BEFORE THE SEAM: the hold observer is the only
+            writer of the hook's first fifo, so a device that returns before its seam
+            would leave the daemon stuck there and the release would never end. The let-
+            go seam frees the hold arm, so the daemon goes on and the run fails on the
+            assertion that no daemon was held. Without `_signalled` (the wait for the
+            hook to open the gate) this plant is a hang in `waitpid` whenever the daemon
+            has not yet run `exec 3< gate`, so that wait is what makes the failure
+            bounded. `_signalled` with no pidfd waits on the daemon's signal alone, so a
+            daemon that dies before signalling would still hang.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_hold_that_leaves_before_its_seam_ends_in_the_no_daemon_held_assertion},
+}
+
+@misc{hooks-worktreereap-remove-failed-precondition-builds-no-observer-and-leaves-no-thread,
+  section = {worktreereap_remove},
+  title  = {W3251 (R1 of r3): a precondition that fails ends the run before any observer thread exists},
+  claim  = {W3251 (R1 of r3): a precondition that fails ends the run before any observer thread
+            exists. AN OBSERVER IS A THREAD THAT BLOCKS UNTIL ITS SEAM: built before the
+            precondition, one would keep the test process from exiting after a skip or a
+            failure. The precondition's own failure is forced by an unreadable syscall
+            file, and no observer was built.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_failed_precondition_builds_no_observer_and_leaves_no_thread},
+}
+
+@misc{hooks-worktreereap-remove-observer-that-runs-out-of-samples-is-reported-and-the-control-is-red,
+  section = {worktreereap_remove},
+  title  = {W3251 (R1): a test thread held past the observer's samples is `exhausted`, never a kill},
+  claim  = {W3251 (R1): a test thread held past the observer's samples is `exhausted`, never a kill.
+            THE CAP-EXHAUSTION OUTCOME, FORCED: the seam holds the test thread, which is
+            not yet in `poll`, until the observer has used its (here 50) samples. The
+            record is then empty AND marked exhausted, and the control's check refuses
+            it by name, so a slow host cannot pass as a device that does not wait, nor
+            fail as one that does.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_an_observer_that_runs_out_of_samples_is_reported_and_the_control_is_red},
+}
+
+@misc{hooks-worktreereap-remove-writer-set-is-what-separates-a-closed-gate-from-one-with-a-leaked-end,
+  section = {worktreereap_remove},
+  title  = {W2724 (R515 finding 1(1), gate_probe.py cases B and C as arms): EOF is the writer set},
+  claim  = {W2724 (R515 finding 1(1), gate_probe.py cases B and C as arms): EOF is the writer set.
+            THE FSTAT NEIGHBOUR, PLANTED: the original write end is closed, so
+            `os.fstat` on its number raises EBADF in BOTH cases, yet only when no
+            duplicate is left does the reader see EOF. The writer set (`_writers`) is 0
+            in the control and 1 with the duplicate, and the reader's read says the same
+            (EOF, or nothing to read yet), so it is the state the hook's EOF depends on
+            and `fstat` on the test's own number is not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_the_writer_set_is_what_separates_a_closed_gate_from_one_with_a_leaked_end},
+}
+
+@misc{hooks-worktreereap-remove-leaked-copy-of-the-gate-fails-the-release-by-assertion-and-never-hangs,
+  section = {worktreereap_remove},
+  title  = {W2724 (R515 finding 1(1), the leaked-write-end plant): the device's release is asserted},
+  claim  = {W2724 (R515 finding 1(1), the leaked-write-end plant): the device's release is asserted.
+            A duplicate of the device's write end is kept, then the device releases: it
+            closes its own end and finds the duplicate in the writer set, so the
+            assertion fails BEFORE any wait. Without the assertion the release would
+            leave the hook blocked on a read that never gets EOF.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_leaked_copy_of_the_gate_fails_the_release_by_assertion_and_never_hangs},
+}
+
+@misc{hooks-worktreereap-remove-failure-inside-the-forced-copy-still-ends-every-process,
+  section = {worktreereap_remove},
+  title  = {W2724 (R481 V14): an exception after the daemon is held leaves no process in the repository},
+  claim  = {W2724 (R481 V14): an exception after the daemon is held leaves no process in the
+            repository. THE DEVICE'S OWN CLEANUP IS WHAT IS TESTED, FROM OUTSIDE: `git`
+            runs the real commit that starts the daemon and then raises. Without the
+            `finally` in `_forced_copy` (mutant M3) the daemon stays blocked in its hook
+            with the lock held, which a second route (every process whose working
+            directory is the repository) sees and the device cannot hide.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_failure_inside_the_forced_copy_still_ends_every_process},
+}
+
+@misc{hooks-worktreereap-remove-daemon-reaped-before-the-release-loop-is-released-and-not-failed,
+  section = {worktreereap_remove},
+  title  = {W3251 (bazel gate): a daemon that left and was reaped between the close and the loop passes},
+  claim  = {W3251 (bazel gate): a daemon that left and was reaped between the close and the loop
+            passes. THE REAPED DAEMON, FORCED BY ITS OWN EXIT: the seam at "closed" (the
+            gate is shut, the hook reads EOF and the daemon exits) waits for that exit
+            and reaps the daemon itself, so the loop reads a process whose stat file is
+            gone, whoever reaped it. Without the `FileNotFoundError` arm in `_let_go`
+            this copy fails on `/proc/<pid>/stat`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_daemon_reaped_before_the_release_loop_is_released_and_not_failed},
+}

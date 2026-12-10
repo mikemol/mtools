@@ -6,16 +6,104 @@
 listed with its directory intact after a `--remove` run, or the removal would be a sweep.
 """
 
+import contextlib
+import ctypes
+import itertools
+import os
+import platform
+import select
 import shutil
+import signal
+import sys
+import threading
+import time
+from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol, cast
 
 import pytest
 
 from mikemol.hooks import worktreereap as reap
 from mikemol.hooks.commit_kata import run_git_in
+from mikemol.hooks.runproc import Result
 
-_IDENT = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+# maintenance.auto and gc.auto are off so no detached git process holds objects/maintenance.lock
+# while _copied() copies the template's .git (W2724: the daemon unlinks the lock mid-copytree).
+_IDENTITY = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+_IDENT = [*_IDENTITY, "-c", "maintenance.auto=false", "-c", "gc.auto=0"]
 _REMOVED = 2  # the gone and the clean worktree
+_ARGV_CALLS = 2  # the argv test's own count: one init and one commit (R408, not _REMOVED's value)
+_PATH = "/usr/bin:/bin"
+_HERMETIC_NAMES = frozenset(
+    {
+        "GIT_ATTR_NOSYSTEM",
+        "GIT_CONFIG_GLOBAL",
+        "GIT_CONFIG_SYSTEM",
+        "GIT_CONFIG_NOSYSTEM",
+        "GIT_TEMPLATE_DIR",
+        "GIT_CEILING_DIRECTORIES",
+        "HOME",
+        "XDG_CONFIG_HOME",
+    }
+)
+
+
+def _hermetic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # ⚑ THE ENVIRONMENT IS CONSTRUCTED, NOT FILTERED (github-82's R433 and R481, after R399, R408,
+    # R418): every recipe that stripped a deny-list of names (GIT_CONFIG_COUNT, then
+    # GIT_CONFIG_PARAMETERS, then a GIT_ prefix) was beaten by the next name it had not listed:
+    # SHELLOPTS=noexec makes /bin/sh run the barrier hook as a no-op, GIT_TEMPLATE_DIR copies a
+    # config that turns the daemon off, GIT_CONFIG redirects the barrier's writes outside tmp_path,
+    # GIT_DIR redirects init and commit into another repository, GIT_TEST_MAINT_AUTO_DETACH makes
+    # the device deadlock. No list closes the class, so what git and the hook shell inherit is
+    # exactly the names above, each pointed under tmp_path or at /dev/null, and a PATH of the
+    # system directories only: git is the one in /usr/bin, never a wrapper earlier on the caller's
+    # PATH (a logging wrapper wrote 33 lines outside tmp_path under R481 and every test stayed
+    # green). The runner's quiet_git config and a `--test_env` in .bazelrc ride names not kept.
+    # ⚑ THE CEILING BOUNDS EVERY CASE FROM ABOVE (R493): git does not look in a ceiling directory
+    # or above it, so it sits at the PARENT of the directory the case lives under, which is pytest's
+    # base temporary directory for every caller here. At `tmp_path/env`, a sibling of each
+    # repository, it bounded nothing, and a basetemp inside a repository let discovery find it.
+    # ⚑ ONE NAME IS PYTEST'S, NOT OURS: PYTEST_CURRENT_TEST is set by pytest before each phase and
+    # reaches git and its hooks. Git reads no PYTEST_ name (git's own binary names none), and the
+    # fixtures cannot remove it for the call phase, which pytest re-sets after they run.
+    # ⚑ MEASURED ONLY FOR bash AS /bin/sh AND git 2.55.0: whether dash, the other /bin/sh, runs the
+    # barrier hook the same way is unmeasured and stays residue; the hook is `#!/bin/sh`.
+    for name in list(os.environ):
+        monkeypatch.delenv(name)
+    home = tmp_path / "home"
+    template_dir = tmp_path / "git-template"
+    home.mkdir(parents=True, exist_ok=True)
+    template_dir.mkdir(parents=True, exist_ok=True)
+    pinned = {
+        "GIT_ATTR_NOSYSTEM": "1",
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_SYSTEM": os.devnull,
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_TEMPLATE_DIR": str(template_dir),
+        "GIT_CEILING_DIRECTORIES": str(tmp_path.parent),
+        "HOME": str(home),
+        "XDG_CONFIG_HOME": str(home / ".config"),
+    }
+    assert pinned.keys() == _HERMETIC_NAMES
+    for name, value in {"PATH": _PATH, **pinned}.items():
+        monkeypatch.setenv(name, value)
+
+
+@pytest.fixture()
+def _environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run a test under the constructed environment (R481).
+
+    ⚑ EVERY GIT-RUNNING TEST, NOT ONLY THE FORCED ONES: the module's `pytestmark` applies it to all
+    of them. The argv test never called `_hermetic`, and a `GIT_DIR` in the caller's environment
+    alone turned it red and made `git init` write outside tmp_path.
+    """
+    _hermetic(tmp_path, monkeypatch)
+
+
+pytestmark = pytest.mark.usefixtures("_environment")
 
 
 def _git(root: Path, *argv: str) -> str:
@@ -32,7 +120,8 @@ def template(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Build one repository with one commit, once per module, for every case to copy (W2355).
 
     Init, add and commit are three git processes a case no longer starts. It holds no worktree,
-    so its .git carries no absolute path that a copy would leave pointing at the template.
+    so its .git carries no absolute path that a copy would leave pointing at the template. It is
+    built under the same constructed environment as the cases (R481).
 
     Args:
         tmp_path_factory: pytest's factory for a directory that outlives one case.
@@ -42,16 +131,25 @@ def template(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
     """
     root = tmp_path_factory.mktemp("template")
-    _git(root, "init", "-b", "main")
-    (root / "f.txt").write_text("one\n", encoding="utf-8")
-    _git(root, "add", "f.txt")
-    _git(root, "commit", "-m", "one")
+    with pytest.MonkeyPatch.context() as patch:
+        _hermetic(tmp_path_factory.mktemp("templateenv"), patch)
+        _git(root, "init", "-b", "main")
+        (root / "f.txt").write_text("one\n", encoding="utf-8")
+        _git(root, "add", "f.txt")
+        _git(root, "commit", "-m", "one")
     return root
 
 
-def _copied(source: Path, tmp_path: Path) -> Path:
+class _Ignore(Protocol):
+    def __call__(self, directory: str, names: list[str], /) -> set[str]:
+        """Name the entries of a listed directory that a copy leaves out."""
+
+
+def _copied(source: Path, tmp_path: Path, ignore: _Ignore | None = None) -> Path:
+    # `ignore` is `shutil.copytree`'s own callback, which runs after a directory is listed and
+    # before its entries are copied: the forced interleaving below uses that gap (W2724, R399).
     root = tmp_path / "repo"
-    shutil.copytree(source, root)
+    shutil.copytree(source, root, ignore=ignore)
     return root
 
 
@@ -177,3 +275,1304 @@ def test_the_command_takes_remove_in_any_position(
     assert reap.main(["--remove", str(root)]) == reap.EXIT_OK
     out = capsys.readouterr().out.splitlines()
     assert len([line for line in out if line.endswith("\tremoved")]) == _REMOVED
+
+
+class _Git(Protocol):
+    def __call__(self, root: Path, *argv: str) -> str:
+        """Run one git command in a repository and answer its stdout."""
+
+
+def _plain(root: Path, *argv: str) -> str:
+    # git with identity alone: the flags the fixture carried before W2724, which the controls use.
+    done = run_git_in([*_IDENTITY, "-C", str(root), *argv], {}, None)
+    assert done.returncode == 0, done.stderr
+    return done.stdout.strip()
+
+
+def test_every_test_of_this_module_starts_in_the_constructed_environment(tmp_path: Path) -> None:
+    """W2724 (R481): with no call of its own, a test sees the pinned PATH and the pinned names.
+
+    ⚑ THE MARK IS WHAT MAKES THE ARGV TEST HERMETIC TOO: a test that never called `_hermetic` ran
+    git under the caller's whole environment. Removing the module's `pytestmark` fails this at once.
+    """
+    # pytest itself sets PYTEST_CURRENT_TEST for the test that is running: the one name it adds.
+    assert set(os.environ) - {"PYTEST_CURRENT_TEST"} == {"PATH", *_HERMETIC_NAMES}
+    assert os.environ["PATH"] == _PATH
+    assert os.environ["GIT_CEILING_DIRECTORIES"] == str(tmp_path.parent)
+
+
+def test_every_test_of_this_module_names_the_environment_fixture_and_the_template_was_built_in_it(
+    request: pytest.FixtureRequest, template: Path
+) -> None:
+    """W2724 (R493 whole-module and fixture witness): no test and no fixture escapes the pins.
+
+    ⚑ THE RUN'S OWN COLLECTION IS READ, NOT THIS TEST'S ENVIRONMENT: each collected test of this
+    file carries the `usefixtures` mark naming `_environment`, so one that lost the module's mark
+    is named here. The module-scoped `template` cannot see the per-test mark, so its own proof is
+    what an empty `GIT_TEMPLATE_DIR` leaves: git init copies no `hooks/` directory (a default
+    template carries sample hooks), which the pinned environment alone explains.
+    """
+    here = Path(__file__)
+    items = [item for item in request.session.items if item.path == here]
+    assert items
+    unmarked = [
+        item.name
+        for item in items
+        if not any(
+            "_environment" in cast("tuple[str, ...]", mark.args)
+            for mark in item.iter_markers("usefixtures")
+        )
+    ]
+    assert unmarked == []
+    assert not (template / ".git" / "hooks").exists()
+
+
+_NOT_A_REPOSITORY = 128
+_GIT_MAJOR = 2  # the major version every claim of this module was measured on (2.55.0)
+
+
+def test_the_git_these_tests_ran_on_is_the_major_version_they_were_measured_on(
+    record_property: Callable[[str, object], None],
+) -> None:
+    """W2724 (R493 V5, R515 finding 2(2)): a VERSION WITNESS that records WHICH git, in full.
+
+    ⚑ EVERY CLAIM HERE WAS MEASURED ON git 2.55.0: that a commit spawns `maintenance`, that either
+    switch alone stops it, which hooks run for auto maintenance and in what order. The fleet leaves
+    the version unpinned (operator, W1450), so a different major version is not a silent pass: the
+    version is read at the run and the test fails when the major changes, naming what it found.
+    The report records the FULL `git --version` line and the REAL PATH of the git the pinned PATH
+    resolves (a link or a wrapper shows up there), as properties of the run, and the test asserts
+    the real path is a file git's own `--version` answered from, never a wrapper script.
+    """
+    done = run_git_in(["--version"], {}, None)
+    words = done.stdout.split()
+    assert words[:2] == ["git", "version"], done.stdout
+    assert int(words[2].split(".")[0]) == _GIT_MAJOR, done.stdout
+    found = shutil.which("git", path=_PATH)
+    assert found is not None, f"no git on the pinned PATH {_PATH}"
+    real = Path(found).resolve()
+    record_property("git_version", done.stdout.strip())
+    record_property("git_realpath", str(real))
+    assert real.read_bytes()[:4] == b"\x7fELF", f"{real} is not a compiled git (a wrapper?)"
+
+
+def test_the_ceiling_hides_every_repository_at_or_above_it_and_none_below(tmp_path: Path) -> None:
+    """W2724 (R493): the ceiling is not looked into, so it sits ABOVE the cases, not beside them.
+
+    ⚑ THE SEMANTICS THE MODULE PINS, MEASURED ON THE REAL GIT: a repository at `outer` and a plain
+    directory `outer/mid/deep`. With the ceiling at `mid`, discovery from `deep` never reaches
+    `outer`, so git finds no repository (128); with it at `beside`, a sibling, it still finds
+    `outer`, which is what a ceiling next to the repositories did. The module's pinned ceiling is
+    the parent of the case's directory, so a repository above pytest's base directory is out of
+    reach as well.
+    """
+    outer = tmp_path / "outer"
+    deep = outer / "mid" / "deep"
+    deep.mkdir(parents=True)
+    _git(outer, "init", "-q", "-b", "main")
+    (tmp_path / "beside").mkdir()
+    argv = ["-C", str(deep), "rev-parse", "--git-dir"]
+    bounded = run_git_in(argv, {"GIT_CEILING_DIRECTORIES": str(outer / "mid")}, None)
+    beside = run_git_in(argv, {"GIT_CEILING_DIRECTORIES": str(tmp_path / "beside")}, None)
+    assert int(bounded.returncode) == _NOT_A_REPOSITORY
+    assert int(beside.returncode) == 0
+
+
+def test_the_environment_the_controls_run_under_is_built_from_an_allowlist(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W2724 (R433): after `_hermetic` the environment is the pinned PATH plus the names it sets.
+
+    ⚑ A DENY-LIST WAS BEATEN THREE TIMES: the plants are names each earlier recipe let through,
+    SHELLOPTS (which turns the barrier hook into a no-op), a sentinel no list could have named, and
+    the git variables that redirect a repository, a template, a config, an exec path or a detach,
+    and a PATH with a wrapper first. Each is planted before the call and none may be there after
+    it; PATH is the pinned system one.
+    """
+    plants = {
+        "SHELLOPTS": "noexec",
+        "MIKEMOL_W2724_SENTINEL": "planted",
+        "GIT_DIR": str(tmp_path / "elsewhere"),
+        "GIT_CONFIG": str(tmp_path / "elsewhere.cfg"),
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_PARAMETERS": "'gc.auto=1'",
+        "GIT_EXEC_PATH": str(tmp_path / "exec"),
+        "GIT_TEST_MAINT_AUTO_DETACH": "0",
+        "BASH_ENV": str(tmp_path / "elsewhere.sh"),
+        "PATH": f"{tmp_path}/wrapper:{_PATH}",
+    }
+    for name, value in plants.items():
+        monkeypatch.setenv(name, value)
+    _hermetic(tmp_path / "again", monkeypatch)
+    assert set(os.environ) == {"PATH", *_HERMETIC_NAMES}
+    assert os.environ["PATH"] == _PATH
+    assert not (set(plants) - {"PATH"}) & set(os.environ)
+
+
+def _maintenance_traced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git: _Git) -> bool:
+    """Init and commit once with `git` and read git's own trace for a `maintenance` child.
+
+    Returns:
+        whether the trace of init and commit names a maintenance process.
+
+    """
+    trace = tmp_path / "trace.json"
+    monkeypatch.setenv("GIT_TRACE2_EVENT", str(trace))
+    root = tmp_path / "r"
+    root.mkdir()
+    git(root, "init", "-q", "-b", "main")
+    git(root, "commit", "-q", "--allow-empty", "-m", "x")
+    return '"maintenance"' in trace.read_text(encoding="utf-8")
+
+
+def test_a_default_commit_spawns_the_background_maintenance_that_holds_the_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W2724, the control: with identity alone git starts `maintenance` after the commit.
+
+    ⚑ THE ACTOR, NAMED. A commit's auto maintenance detaches and holds `objects/maintenance.lock`
+    for as long as it runs, so a `copytree` of the template made after the fixture's commit can meet
+    that lock vanishing (the card's flake). Read from git's own trace, not from a run that happened
+    to fail: this control is what makes the treatment below mean something. It is hermetic (no
+    inherited name reaches git but the pinned ones), so it is red only if a future git stops
+    spawning maintenance on commit.
+    """
+    assert _maintenance_traced(tmp_path, monkeypatch, _plain)
+
+
+def test_the_fixtures_own_git_calls_spawn_no_background_maintenance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W2724, the treatment: the fixture's own `_git`, run as the fixture runs it, starts none.
+
+    There is then no process that holds or removes the lock while `_copied` copies the template, so
+    the race has no second actor. It reads the same trace as the control but runs `_git` itself, so
+    what it checks is the argv `_git` builds and not the constant `_IDENT` (R399 C4).
+    """
+    assert not _maintenance_traced(tmp_path, monkeypatch, _git)
+
+
+def test_every_git_call_the_fixture_makes_carries_both_switches(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W2724 (R399 C4): the argv `_git` hands git names `maintenance.auto=false` and `gc.auto=0`.
+
+    ⚑ EITHER SWITCH ALONE STOPS THE DAEMON ON GIT 2.55, SO NO TRACE CAN SHOW THAT BOTH ARE THERE:
+    dropping one leaves the trace clean. The argv is read at the call, so a `_git` that passed
+    `_IDENTITY`, or only one switch, fails here while `_IDENT` itself stays intact. It runs under
+    the module's constructed environment like every other test (R481).
+    """
+    seen: list[list[str]] = []
+    real = run_git_in
+
+    def recording(argv: Sequence[str], extra: Mapping[str, str], cwd: Path | None) -> Result:
+        seen.append(list(argv))
+        return real(argv, extra, cwd)
+
+    monkeypatch.setattr(sys.modules[__name__], "run_git_in", recording)
+    root = tmp_path / "r"
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    _git(root, "commit", "-q", "--allow-empty", "-m", "x")
+    assert len(seen) == _ARGV_CALLS
+    for argv in seen:
+        pairs = list(itertools.pairwise(argv))
+        assert ("-c", "maintenance.auto=false") in pairs
+        assert ("-c", "gc.auto=0") in pairs
+
+
+_SETUP = [*_IDENTITY, "-c", "maintenance.auto=false"]
+_EXECUTABLE = 0o755
+# git runs need_to_gc() twice on a commit: once in the foreground, before it daemonizes, and once in
+# the detached daemon while it owns objects/maintenance.lock. The hook lets the first call return
+# and holds the second at a fifo, so the daemon waits inside its own hook with the lock held. The
+# straggler line, present only for the planted double-forker, leaves a process that outlives both.
+# ⚑ THE HOOK OPENS THE GATE FOR READING BEFORE IT SIGNALS READY (R515 finding 1(1)): the release is
+# then the test closing its write end, and the hook's read returns EOF the moment no process holds
+# the gate open for writing, so the release depends on no byte the test wrote.
+_HOOK = (
+    "#!/bin/sh\n"
+    'if [ ! -e "{mark}" ]; then : > "{mark}"; exit 1; fi\n'
+    "{extra}"
+    'exec 3< "{gate}"\n'
+    'echo "$PPID" > "{ready}"\n'
+    "read x <&3\n"
+    "{after}"
+    "exit 1\n"
+)
+_STRAGGLER = "(sleep 3001 < /dev/null > /dev/null 2>&1 &)\n"
+_PR_SET_CHILD_SUBREAPER = 36
+_SYS_PIDFD_OPEN = 434
+_AFTER_COMM = 2
+_PARENT = 1
+_Prctl = Callable[[int, int, int, int, int], int]
+_Syscall = Callable[[int, int, int], int]
+_LIBC = ctypes.CDLL(None, use_errno=True)
+_PRCTL = cast("_Prctl", _LIBC.prctl)
+_SYSCALL = cast("_Syscall", _LIBC.syscall)
+
+
+def _setup_git(root: Path, *argv: str) -> None:
+    done = run_git_in([*_SETUP, "-C", str(root), *argv], {}, None)
+    assert done.returncode == 0, done.stderr
+
+
+def _barrier(root: Path, tmp_path: Path, extra: str, after: str = "") -> tuple[int, int]:
+    """Make the next commit's detached maintenance wait inside its own pre-auto-gc hook.
+
+    Two packs and `gc.autoPackLimit=1` make the gc task due, so the daemon runs the hook while it
+    holds the lock; the hook exits 1, so gc itself does nothing and the daemon's only remaining act
+    is to unlink the lock and exit. No clock: every wait is a fifo or an event. The hooks directory
+    is made here because the pinned empty template creates none (R433).
+
+    ⚑ THE GATE FIFO IS HELD OPEN BOTH WAYS BY THE TEST FROM THE START: the hook's open of it never
+    blocks, and the release is one write that stays in the fifo until the hook reads it, whenever
+    that is, so no release can find the hook not yet there (the ENXIO of a non-blocking open).
+
+    Returns:
+        the gate fifo's descriptor (read and write) and the ready fifo's non-blocking read end.
+
+    """
+    for name in ("p1", "p2"):
+        _setup_git(root, "commit", "-q", "--allow-empty", "-m", name)
+        _setup_git(root, "repack", "-q", "-d")
+    _setup_git(root, "config", "gc.autoPackLimit", "1")
+    _setup_git(root, "config", "maintenance.strategy", "gc")
+    ready, gate, mark = tmp_path / "ready.fifo", tmp_path / "gate.fifo", tmp_path / "first.mark"
+    os.mkfifo(ready)
+    os.mkfifo(gate)
+    hook = root / ".git" / "hooks" / "pre-auto-gc"
+    hook.parent.mkdir(exist_ok=True)
+    text = _HOOK.format(mark=mark, ready=ready, gate=gate, extra=extra, after=after)
+    hook.write_text(text, encoding="utf-8")
+    hook.chmod(_EXECUTABLE)
+    return os.open(gate, os.O_RDWR), os.open(ready, os.O_RDONLY | os.O_NONBLOCK)
+
+
+def _set_subreaper(flag: int) -> None:
+    """Make this process the reaper of every orphan its tree leaves, or stop being one.
+
+    ⚑ DESCENT, NOT A WORKING DIRECTORY (R481 V12): a hook that double-forks leaves a process whose
+    parent is gone and whose cwd is its own choice. With the subreaper flag such a process becomes
+    a CHILD of the test, whatever it did to hide, so what the device started is exactly the test's
+    children. `PR_SET_CHILD_SUBREAPER` is Linux's own for this and needs no interpreter support.
+    """
+    assert _PRCTL(_PR_SET_CHILD_SUBREAPER, flag, 0, 0, 0) == 0
+
+
+def _children() -> list[int]:
+    # every process whose parent is this one, a zombie included, and NEVER reaping one: a zombie
+    # child of the test may be a bystander's, whose owner still has to wait for it (R510).
+    # With the subreaper flag set, every descendant of the device that outlived its parent is here.
+    found: list[int] = []
+    me = os.getpid()
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            text = (entry / "stat").read_text(encoding="utf-8")
+        except OSError:
+            continue
+        fields = text[text.rindex(")") + _AFTER_COMM :].split()
+        if int(fields[_PARENT]) == me:
+            found.append(int(entry.name))
+    return found
+
+
+def _parent_of(pid: int) -> int:
+    # the parent of a live process, read from its stat file.
+    text = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+    return int(text[text.rindex(")") + _AFTER_COMM :].split()[_PARENT])
+
+
+_WRITE_MODES = {os.O_WRONLY, os.O_RDWR}
+
+
+def _flags_of(info: str) -> int:
+    # the open flags of a /proc/<pid>/fdinfo/<fd> text, which prints them in octal.
+    line = next(ln for ln in info.splitlines() if ln.startswith("flags:"))
+    return int(line.split()[1], 8)
+
+
+def _writers(gate: Path) -> list[tuple[int, int]]:
+    """List every descriptor on the host that has the gate fifo's inode open for writing.
+
+    ⚑ THE STATE THE HOOK'S EOF DEPENDS ON, READ FROM THE KERNEL (R515 finding 1(1), the witness of
+    its gate_probe.py, a candidate there run on probe shapes and here run inside the module): a read
+    end sees EOF exactly when no descriptor of any process is open on the fifo for writing. Not
+    `os.fstat` on the test's own number, which raises EBADF after a close even while a duplicate
+    keeps a write end open (case C), and not FIONREAD, which reads 0 after a correct release.
+    A process of another user is unreadable and skipped: the device's processes are the test's own.
+
+    Returns:
+        (pid, fd) of each writer; empty when the hook will read EOF.
+
+    """
+    wanted = gate.stat()
+    found: list[tuple[int, int]] = []
+    for proc in Path("/proc").iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            descriptors = list((proc / "fd").iterdir())
+        except OSError:
+            continue
+        for fd in descriptors:
+            try:
+                seen = fd.stat()
+                info = (proc / "fdinfo" / fd.name).read_text(encoding="utf-8")
+            except OSError:
+                continue
+            if (seen.st_dev, seen.st_ino) != (wanted.st_dev, wanted.st_ino):
+                continue
+            if _flags_of(info) & os.O_ACCMODE in _WRITE_MODES:
+                found.append((int(proc.name), int(fd.name)))
+    return found
+
+
+def _daemons(root: Path) -> list[int]:
+    # the pids of git's detached maintenance daemon for this repository: a process whose command
+    # line names `maintenance` and whose working directory is the repository.
+    found: list[int] = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            argv = (entry / "cmdline").read_bytes().split(b"\0")
+            cwd = (entry / "cwd").readlink()
+        except OSError:
+            continue
+        if b"maintenance" in argv and cwd == root:
+            found.append(int(entry.name))
+    return found
+
+
+def _alive_in(root: Path) -> list[int]:
+    # every process whose working directory is the repository: what a failed forced copy must not
+    # leave, read by a second route than the device's own so the device cannot vouch for itself.
+    found: list[int] = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            cwd = (entry / "cwd").readlink()
+        except OSError:
+            continue
+        if cwd == root:
+            found.append(int(entry.name))
+    return found
+
+
+def _running(pid: int) -> bool:
+    # a process is running while its working directory is readable: a zombie's is not.
+    try:
+        Path(f"/proc/{pid}/cwd").readlink()
+    except OSError:
+        return False
+    return True
+
+
+def _no_seam(_arm: str) -> None:
+    """Do nothing: the seam as it is outside the WAIT arm's tests."""
+
+
+# ⚑ THE SEAM (W3251 R1): the device calls it with "hold" immediately before its `poll` and with
+# "release" immediately before its `waitpid`, so an observer started there starts at the wait's own
+# edge and not before the scans that precede it.
+_SEAM: Callable[[str], None] = _no_seam
+
+
+def _held(root: Path, ready_fd: int) -> bool:
+    # wait until the daemon is inside the hook with the lock held; False when no daemon started or
+    # it ended without reaching the hook. ⚑ AN EVENT WAIT, NO SPIN AND NO TIMER (R481 V20): the
+    # daemon is a child of the test (the subreaper flag), so a pidfd of it is readable when it
+    # exits, and the wait is one blocking `poll` on that and on the hook's signal.
+    # `os.pidfd_open` does not exist in bazel's interpreter at any version, so the syscall is
+    # called directly.
+    daemons = _daemons(root)
+    if not daemons:
+        return False
+    fd = _SYSCALL(_SYS_PIDFD_OPEN, daemons[0], 0)
+    if fd < 0:
+        return False
+    try:
+        poller = select.poll()
+        poller.register(ready_fd, select.POLLIN)
+        poller.register(fd, select.POLLIN)
+        _SEAM("hold")
+        signalled = {fileno for fileno, _event in poller.poll()}
+    finally:
+        os.close(fd)
+    return ready_fd in signalled
+
+
+def _signalled(ready_fd: int, pid: int) -> bool:
+    # wait until the daemon has opened the gate and signalled, or has exited (its pidfd, when the
+    # kernel gives one): ONE BLOCKING `poll`, as `_held`'s, with no seam.
+    fd = _SYSCALL(_SYS_PIDFD_OPEN, pid, 0)
+    poller = select.poll()
+    poller.register(ready_fd, select.POLLIN)
+    if fd >= 0:
+        poller.register(fd, select.POLLIN)
+    try:
+        signalled = {fileno for fileno, _event in poller.poll()}
+    finally:
+        if fd >= 0:
+            os.close(fd)
+    return ready_fd in signalled
+
+
+class _Device:
+    """The held daemon of one forced copy, and the one way every process it started is ended.
+
+    ⚑ NO PROCESS THE DEVICE STARTED OUTLIVES IT (R433, R481): `close` runs in a `finally`, releases
+    the hook whether or not the test got far enough to need it, waits for the daemon by its exit
+    (an event, `waitpid` on a child), and then ends every child born AFTER the bystander snapshot:
+    killed and reaped, to a fixpoint. A hook that double-forks is found by descent, not by where
+    it stands.
+
+    ⚑ THE RELEASE IS THE GATE'S STATE, NOT THE DEVICE'S RECORD OF A WRITE (R515 finding 1(1), after
+    R493 2(d) and R510): the hook holds the gate open for reading and the release is CLOSING the
+    test's write end, so its read returns EOF when no descriptor on the host is open on the gate
+    for writing. Before any wait the device asserts exactly that, from /proc (`_writers`). A device
+    that never releases (A-M6), one that records a release it did not make (A-M6b), and one that
+    leaks a duplicate of the write end (the neighbour of the fstat witness) each fail that
+    assertion and are KILLED, never left to block in `waitpid`.
+    """
+
+    def __init__(self, root: Path, tmp_path: Path, extra: str, after: str = "") -> None:
+        _set_subreaper(1)
+        self.root = root
+        # ⚑ THE DEVICE'S OWN CHILDREN ARE THE ONES BORN AFTER THIS LINE (R493 V10, P5): a child the
+        # test already had is a bystander and is never ended by `close`.
+        self.bystanders = frozenset(_children())
+        self.gate_path = tmp_path / "gate.fifo"
+        self.gate, self.ready = _barrier(root, tmp_path, extra, after)
+        self.pending = False
+        self.opened = False  # the hook has been seen to open the gate (the hold returned True)
+
+    def hold(self) -> bool:
+        """Wait until the daemon holds the lock inside its hook.
+
+        Returns:
+            whether a daemon was started and reached the hook.
+
+        """
+        self.pending = _held(self.root, self.ready)
+        self.opened = self.pending
+        return self.pending
+
+    def _let_go(self) -> None:
+        # ⚑ THE RELEASE IS ASSERTED FROM THE GATE'S STATE BEFORE ANY WAIT (R515 finding 1(1)): the
+        # test's write end is closed, and then no descriptor on the host may be open on the gate
+        # for writing, or the hook would not read EOF and `waitpid` would block for ever. A release
+        # that was never made, one only recorded, and one leaked through a duplicate all fail here.
+        # The daemon must also be ours: a daemon that is not a child would make `waitpid` raise.
+        daemons = _daemons(self.root)
+        _SEAM("let-go")
+        # ⚑ THE GATE STAYS OPEN UNTIL THE HOOK HAS OPENED IT (W3251 R5): a daemon that was never
+        # held (the hold left early, or the test failed before it) may not yet have run `exec 3<
+        # gate`, and that open blocks for ever once the test's end is closed and no writer is left.
+        # The daemon signals after the open, so this waits for that one event (or its exit).
+        if daemons and not self.opened and self.gate >= 0:
+            _signalled(self.ready, daemons[0])
+        if self.gate >= 0:
+            os.close(self.gate)
+            self.gate = -1
+        holders = _writers(self.gate_path)
+        assert not holders, f"the gate still has writers {holders}: the hook would not see EOF"
+        _SEAM("closed")
+        for pid in daemons:
+            # ⚑ A DAEMON THAT HAS ALREADY EXITED AND BEEN REAPED IS RELEASED, NOT FAILED (bazel
+            # gate, W3251): the gate's close is what lets it exit, and its stat file was gone
+            # before this read it. Who reaped it there (a host that ignores SIGCHLD is a reading,
+            # not shown) is not established. A daemon still there must be the test's own child.
+            try:
+                parent = _parent_of(pid)
+            except FileNotFoundError:
+                continue
+            assert parent == os.getpid(), f"daemon {pid} is not a child of the test"
+            _SEAM("release")
+            with contextlib.suppress(ChildProcessError):
+                os.waitpid(pid, 0)
+
+    def release(self) -> None:
+        """Let the hook go and wait for the daemon to unlink the lock and exit."""
+        if self.pending:
+            self.pending = False
+            self._let_go()
+
+    def close(self) -> list[int]:
+        """Free the hook, wait out the daemon, end every straggler and close both fifos.
+
+        Returns:
+            the pids that were still children of the test after the daemon had exited, which this
+            has killed and reaped (none, when the device is clean).
+
+        """
+        self._let_go()
+        left: list[int] = []
+        # ⚑ A FIXPOINT, SCOPED TO THE DEVICE (R493 V10, V11, P4c, P5): ending a straggler hands its
+        # own children to the test (the subreaper flag), so one pass misses them; the sweep scans
+        # again until a pass finds no child the test did not already have before the device began.
+        while True:
+            fresh = [pid for pid in _children() if pid not in self.bystanders and pid not in left]
+            if not fresh:
+                break
+            for pid in fresh:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+                with contextlib.suppress(ChildProcessError):
+                    os.waitpid(pid, 0)
+                left.append(pid)
+        os.close(self.ready)
+        _set_subreaper(0)
+        return left
+
+
+_FAMILY = '(sh -c "sleep 3002 < /dev/null > /dev/null 2>&1 & exec sleep 3001" &) > /dev/null 2>&1\n'
+
+
+def _forced_copy(
+    tmp_path: Path,
+    git: _Git,
+    *,
+    release_first: bool,
+    hook_line: str = "",
+    after_line: str = "",
+) -> tuple[bool, str, list[int]]:
+    """Copy the template with git's daemon holding its lock, the lock listed and then removed.
+
+    ⚑ THE FAILING INTERLEAVING, FORCED THROUGH THE FIXTURE'S OWN CALLS (github-82's R399, A2 and
+    A5): `git` runs the fixture's init, add and commit, the module's own `_copied` copies, and its
+    `ignore` callback, which runs after a directory is listed and before its entries are copied,
+    releases the daemon when it sees `maintenance.lock` listed, so the daemon unlinks the lock
+    between the listing and the copy. `release_first` releases it before the copy instead, which is
+    the control that the device alone breaks nothing. `hook_line` is a line of the hook's own
+    shell (`_STRAGGLER`: a double-forked sleeper that outlives the daemon, the plant for the
+    descent check; `_FAMILY`: a sleeper that has a child of its own). `after_line` is a line the
+    hook runs after its gate read (W3251: the WAIT arm holds the daemon there).
+
+    Returns:
+        whether a daemon was started and held, the copy's error text ("" when it succeeded), and
+        the pids of any process the device left alive (none unless the device is broken).
+
+    """
+    root = tmp_path / "template"
+    root.mkdir()
+    git(root, "init", "-b", "main")
+    device = _Device(root, tmp_path, hook_line, after_line)
+    held = False
+    error = ""
+    try:
+        (root / "f.txt").write_text("one\n", encoding="utf-8")
+        git(root, "add", "f.txt")
+        git(root, "commit", "-m", "one")
+        held = device.hold()
+
+        def ignore(_directory: str, names: list[str], /) -> set[str]:
+            if "maintenance.lock" in names:
+                device.release()
+            return set()
+
+        if release_first:
+            device.release()
+        (tmp_path / "case").mkdir()
+        try:
+            _copied(root, tmp_path / "case", ignore)
+        except shutil.Error as caught:
+            error = str(caught)
+    finally:
+        left = device.close()
+    return held, error, left
+
+
+def test_a_template_copied_while_its_lock_is_listed_then_removed_fails_with_identity_alone(
+    tmp_path: Path,
+) -> None:
+    """W2724, the cause WITNESSED: with identity alone the copy raises on the vanished lock.
+
+    The daemon is held while it owns `objects/maintenance.lock`, `copytree` lists the lock, the
+    daemon is released and unlinks it, and the copy then raises ENOENT on `maintenance.lock`: the
+    symptom of b91 and b95, reproduced with no clock. Red here means the premise moved (a git that
+    no longer starts the daemon), and the next two tests are meaningless then. No process the
+    device started is alive when it returns.
+    """
+    started, error, left = _forced_copy(tmp_path, _plain, release_first=False)
+    assert not left
+    assert started, "git started no maintenance daemon: the premise of this witness moved"
+    assert "maintenance.lock" in error
+    assert "No such file" in error
+
+
+def test_the_same_device_breaks_nothing_when_the_daemon_is_released_before_the_copy(
+    tmp_path: Path,
+) -> None:
+    """W2724, the device's own control: release the daemon first and the copy succeeds."""
+    started, error, left = _forced_copy(tmp_path, _plain, release_first=True)
+    assert not left
+    assert started
+    assert not error
+
+
+def test_the_fixtures_flags_leave_no_lock_to_vanish_in_the_same_device(tmp_path: Path) -> None:
+    """W2724, the treatment: with the fixture's own `_git` no daemon starts and the copy succeeds.
+
+    The same barrier is installed and the same order is forced, but there is no daemon to hold and
+    no lock to list, so the copy has no second actor. This is the witness the trace tests only
+    point at: it is red with the old flags and green with these.
+    """
+    started, error, left = _forced_copy(tmp_path, _git, release_first=False)
+    assert not left
+    assert not started
+    assert not error
+
+
+def test_a_process_the_hook_double_forks_is_found_by_descent_and_ended(tmp_path: Path) -> None:
+    """W2724 (R481 V12): a straggler that outlives the hook and the daemon is reported and killed.
+
+    The hook starts `sleep 3001` in a subshell that exits, so the sleeper's parent is gone and its
+    working directory is the repository's; the scan by working directory of r4 passed 7 of 7 with
+    two of them left running. Here the sleeper is a child of the test by the subreaper flag, so it
+    is in `left` and is dead and reaped by the time the device returns.
+    """
+    started, error, left = _forced_copy(tmp_path, _plain, release_first=True, hook_line=_STRAGGLER)
+    assert started
+    assert not error
+    assert len(left) == 1
+    assert not _running(left[0])
+
+
+_FAMILY_SIZE = 2  # the sleeper and the child it started
+
+
+def test_a_straggler_with_a_child_of_its_own_is_ended_with_it_by_a_second_sweep(
+    tmp_path: Path,
+) -> None:
+    """W2724 (R493 P4c, V10): ending the straggler hands its child to the test, ended too.
+
+    The hook leaves a sleeper that has a child of its own. While the sleeper lives, its child is a
+    grandchild of the test; killing the sleeper reparents it (the subreaper flag), so a single
+    pass over the test's children misses it and `sleep 3002` outlived pytest. The sweep scans
+    again until a pass finds nothing new, so both are in `left` and neither is running.
+    """
+    started, error, left = _forced_copy(tmp_path, _plain, release_first=True, hook_line=_FAMILY)
+    assert started
+    assert not error
+    assert len(left) == _FAMILY_SIZE
+    assert not [pid for pid in left if _running(pid)]
+
+
+def test_a_child_the_test_already_had_is_not_the_devices_and_is_left_alone(tmp_path: Path) -> None:
+    """W2724 (R493 P5, V10): the sweep ends what the device started and nothing else.
+
+    A process the test spawned BEFORE the device is a bystander: the sweep took every child of the
+    test and killed it, so a fixture's own helper would have died with the straggler. Here the
+    bystander is alive, and not in `left`, after a forced copy that ends a real straggler.
+    """
+    bystander = os.posix_spawn("/usr/bin/sleep", ["sleep", "3003"], dict(os.environ))
+    try:
+        started, error, left = _forced_copy(
+            tmp_path, _plain, release_first=True, hook_line=_STRAGGLER
+        )
+        assert started
+        assert not error
+        assert len(left) == 1
+        assert bystander not in left
+        assert _running(bystander)
+    finally:
+        os.kill(bystander, signal.SIGKILL)
+        os.waitpid(bystander, 0)
+
+
+_REAL_POLL = select.poll
+
+
+class _SpyPoll:
+    """The real `select.poll`, recording the arguments of every `poll` call."""
+
+    def __init__(self, seen: list[tuple[float, ...]]) -> None:
+        self._poller = _REAL_POLL()
+        self._seen = seen
+
+    def register(self, fd: int, eventmask: int) -> None:
+        """Register a descriptor with the real poller."""
+        self._poller.register(fd, eventmask)
+
+    def poll(self, *timeout: float) -> list[tuple[int, int]]:
+        """Record the timeout arguments and wait on the real poller.
+
+        Returns:
+            the real poller's ready list.
+
+        """
+        self._seen.append(timeout)
+        return self._poller.poll(*timeout)
+
+
+def test_the_pidfd_wait_is_one_blocking_poll_and_no_sched_yield_spin_is_made(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W2724 (R493 P3, P3b): the waits are blocking calls, so no CPU is spent waiting for an event.
+
+    ⚑ AN EVENT WAIT IS ONE BLOCKING CALL, READ AT THE CALL: a `poll(0)` loop or a `sched_yield`
+    spin in place of the pidfd wait, or of `waitpid`, passed 23 of 23 because the daemon is ready
+    almost at once, so no result differs. The spy records every `poll` call's arguments (the
+    device's one wait is `poll()` with no timeout) and `sched_yield` is made to fail the test that
+    calls it. A `poll(0)` spin in the pidfd wait, or a `sched_yield` spin, is then killed by an
+    assertion, with no clock and no CPU cap. A `waitpid(WNOHANG)` spin is not seen by this spy; the
+    WAIT arm's observer kills it (`test_an_exit_wait_that_polls_wait_in_a_loop...`).
+    """
+    seen: list[tuple[float, ...]] = []
+
+    def spy() -> _SpyPoll:
+        return _SpyPoll(seen)
+
+    def no_spin(*_pid: int) -> None:
+        pytest.fail("the device spun (sched_yield or a /proc re-read) instead of waiting")
+
+    monkeypatch.setattr(select, "poll", spy)
+    monkeypatch.setattr(os, "sched_yield", no_spin)
+    monkeypatch.setattr(sys.modules[__name__], "_running", no_spin)
+    started, error, left = _forced_copy(tmp_path, _plain, release_first=False)
+    assert started
+    assert "maintenance.lock" in error
+    assert not left
+    assert seen == [()]
+
+
+_SYS_POLL = 7
+_SYS_PPOLL = 271
+_SYS_WAIT4 = 61
+_NO_TIMEOUT = 0xFFFFFFFF
+_THIRD_ARGUMENT = 3  # index in /proc's syscall line: the number, then the arguments from 1
+_SYS_READ = 0
+# ⚑ THE SAMPLE BOUND IS A BACKSTOP, NOT A HOST-SPEED BOUND (W3251 R1): the observer starts at the
+# seam, at the wait's own edge, and stops at the first blocking call, so a device that waits ends
+# it at once. The bound only ends a device that never blocks and never says it is done spinning, and
+# it is reported as exhausted, apart from a record of nothing.
+_SAMPLES = 10_000_000
+_PROBE_SAMPLES = 10_000_000  # the precondition's own backstop, apart from `_SAMPLES` the tests move
+_SPINS = 5000  # the calls a plant counts for itself before it tells the observer it has spun enough
+_X86_64_ONLY = "the syscall numbers here (poll 7, ppoll 271, wait4 61) are x86_64's"
+
+
+def _syscall_of(tid: int) -> list[int]:
+    """Read one thread of this test's `/proc/PID/task/TID/syscall` line.
+
+    Returns:
+        the syscall number and its six arguments while the thread is inside a syscall, else [].
+
+    """
+    try:
+        words = Path(f"/proc/{os.getpid()}/task/{tid}/syscall").read_text(encoding="utf-8").split()
+    except OSError:
+        return []
+    if words[:1] == ["running"]:
+        return []
+    return [int(word, 0) for word in words]
+
+
+def _blocked_in_poll(sample: list[int]) -> bool:
+    """Judge a syscall sample.
+
+    Returns:
+        whether it is `poll` with no timeout, or `ppoll` with no timespec: a wait.
+
+    """
+    if len(sample) <= _THIRD_ARGUMENT:
+        return False
+    if sample[0] == _SYS_POLL:
+        return sample[_THIRD_ARGUMENT] & _NO_TIMEOUT == _NO_TIMEOUT
+    return sample[0] == _SYS_PPOLL and sample[_THIRD_ARGUMENT] == 0
+
+
+def _blocked_in_wait(sample: list[int]) -> bool:
+    """Judge a syscall sample.
+
+    Returns:
+        whether it is `wait4` with no WNOHANG: a wait for the child's exit.
+
+    """
+    if len(sample) <= _THIRD_ARGUMENT:
+        return False
+    return sample[0] == _SYS_WAIT4 and sample[_THIRD_ARGUMENT] == 0
+
+
+@dataclass
+class _Seen:
+    """What one observer recorded: the blocking call it saw, or why it saw none."""
+
+    sample: list[int]
+    exhausted: bool
+
+
+class _Observer:
+    """Reads one test thread's own wait from the kernel, then frees the hook that holds the daemon.
+
+    ⚑ THE WAIT IS OBSERVED, NOT ASSUMED (W3251, the WAIT arm): the hook is made to wait for this
+    observer before it signals, so the test thread's wait cannot end until the observer has looked.
+    The observer exists from the start, so the line it owes the hook can always be written, but it
+    samples only after the seam sets `go`, at the wait's own edge. It reads
+    `/proc/PID/task/TID/syscall` until it names a blocking call, or until the plant says it has
+    spun enough (`enough`, set by the plant after it counted its own calls), or until the backstop
+    of `_SAMPLES` reads, which is reported as `exhausted`. The line to the hook is written in a
+    `finally`, so a failure here frees the hook, and `finish` re-raises the failure. A path that
+    leaves the device before its seam (R5) is ended by the let-go seam, which sets this arm's
+    `go` and `enough`: one sample, then the line.
+
+    ⚑ WHAT COUNTS AS A WAIT: `poll` with no timeout, `ppoll` with a NULL timespec, and `wait4`
+    with no WNOHANG. A raw `read`, `epoll_wait` or `futex` is not matched, so a device that waits
+    in one of those is reported as not blocked, not as waiting.
+
+    The observer's descriptor on the hook's fifo stays open until `finish`, so the one line it
+    writes cannot be lost before the hook reads it.
+    """
+
+    def __init__(
+        self,
+        tid: int,
+        matches: Callable[[list[int]], bool],
+        fifo: Path,
+        go: threading.Event,
+        enough: threading.Event,
+    ) -> None:
+        self.done = threading.Event()
+        self._tid = tid
+        self._matches = matches
+        self._go = go
+        self._enough = enough
+        self._fd = os.open(fifo, os.O_RDWR)
+        self._pool = ThreadPoolExecutor(max_workers=1)
+        self._future = self._pool.submit(self._run)
+
+    def _run(self) -> _Seen:
+        seen = _Seen([], exhausted=False)
+        try:
+            self._go.wait()
+            for _ in range(_SAMPLES):
+                sample = _syscall_of(self._tid)
+                if self._matches(sample):
+                    seen.sample = sample
+                    return seen
+                if self._enough.is_set():
+                    return seen
+            seen.exhausted = True
+            return seen
+        finally:
+            try:
+                os.write(self._fd, b"\n")  # a shell's `read` returns at the newline
+            finally:
+                self.done.set()
+
+    def finish(self) -> _Seen:
+        """Join the thread and close the fifo.
+
+        Returns:
+            what the observer recorded; raises what it failed with.
+
+        """
+        try:
+            return self._future.result()
+        finally:
+            self._pool.shutdown()
+            os.close(self._fd)
+
+
+def _readable(tid: int) -> bool:
+    """Judge the kernel's syscall file of one thread of this test.
+
+    Returns:
+        whether it can be opened and read at all (an unreadable one fails the precondition now).
+
+    """
+    try:
+        Path(f"/proc/{os.getpid()}/task/{tid}/syscall").read_text(encoding="utf-8")
+    except OSError:
+        return False
+    return True
+
+
+def _require_syscall_file() -> None:
+    """Skip off x86_64, and fail naming the condition when /proc will not show a blocked thread.
+
+    ⚑ THE PRECONDITION OF EVERY EMPTY RECORD (W3251 R3): `_syscall_of` answers [] for an unreadable
+    file, for a running thread and for a thread not in a syscall, so a plant's empty record proves
+    nothing where the file cannot be read. A thread blocked in `read(2)` on a pipe must show
+    syscall 0 here before any plant's record is taken as a kill.
+    """
+    if platform.machine() != "x86_64":
+        pytest.skip(_X86_64_ONLY)
+    reader, writer = os.pipe()
+    ident: list[int] = []
+    started = threading.Event()
+
+    def block() -> None:
+        ident.append(threading.get_native_id())
+        started.set()
+        os.read(reader, 1)
+
+    sample: list[int] = []
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(block)
+        try:
+            started.wait()
+            readable = _readable(ident[0])
+            for _ in range(_PROBE_SAMPLES if readable else 0):
+                sample = _syscall_of(ident[0])
+                if sample[:1] == [_SYS_READ]:
+                    break
+        finally:
+            os.write(writer, b"\n")
+        future.result()
+    os.close(reader)
+    os.close(writer)
+    assert sample[:1] == [_SYS_READ], (
+        "/proc/PID/task/TID/syscall does not show a thread blocked in read(2) here, so an empty "
+        "record of the device's waits would prove nothing"
+    )
+
+
+_MATCHES = {"hold": _blocked_in_poll, "release": _blocked_in_wait}
+
+
+class _Watching:
+    """Both waits of the test thread, observed from the seam, around one forced copy."""
+
+    def __init__(self, tmp_path: Path) -> None:
+        self.tmp_path = tmp_path
+        self.main = threading.get_native_id()
+        self.fifos = {arm: tmp_path / f"{arm}.seen" for arm in _MATCHES}
+        for fifo in self.fifos.values():
+            os.mkfifo(fifo)
+        self.go = {arm: threading.Event() for arm in _MATCHES}
+        self.enough = {arm: threading.Event() for arm in _MATCHES}
+        # ⚑ NO THREAD EXISTS UNTIL `run` HAS PASSED THE PRECONDITION (R1 of r3): each observer is a
+        # thread that blocks on `go`, so one built before a skip or a failed precondition would
+        # keep the process from exiting. `run` builds them inside the `try` that frees them.
+        self.observers: dict[str, _Observer] = {}
+
+    def seam(self, arm: str) -> None:
+        """Let the arm's observer sample, at the wait's edge.
+
+        "let-go" is the device's first act of releasing, and it frees the hold arm: a path that
+        left `_held` before its own seam (no daemon, a failed `pidfd_open`) would otherwise leave
+        the daemon on the hold fifo with no writer, and the release would never end (R5).
+        """
+        if arm == "let-go":
+            self.enough["hold"].set()
+            self.go["hold"].set()
+        elif arm in self.go:
+            self.go[arm].set()
+
+    def _collect(self, arm: str, seen: dict[str, _Seen]) -> None:
+        seen[arm] = self.observers[arm].finish()
+
+    def run(self) -> tuple[_Seen, _Seen]:
+        """Run the forced copy with the daemon held at both waits until the observers have looked.
+
+        Returns:
+            what each observer recorded, for the hold wait and for the exit wait.
+
+        """
+        _require_syscall_file()
+        try:
+            for arm, matches in _MATCHES.items():
+                self.observers[arm] = _Observer(
+                    self.main, matches, self.fifos[arm], self.go[arm], self.enough[arm]
+                )
+            started, _error, left = _forced_copy(
+                self.tmp_path,
+                _plain,
+                release_first=True,
+                hook_line=f'read z < "{self.fifos["hold"]}"\n',
+                after_line=f'read z < "{self.fifos["release"]}"\n',
+            )
+        finally:
+            # ⚑ EVERY OBSERVER IS FREED AND JOINED, WHATEVER FAILED (N1, N3): each is told it has
+            # looked enough and let go, so none waits out its samples, and one `finish` that raises
+            # does not leave the next observer's descriptor open (the stack runs every callback).
+            for arm in _MATCHES:
+                self.enough[arm].set()
+                self.go[arm].set()
+            seen: dict[str, _Seen] = {}
+            with contextlib.ExitStack() as stack:
+                for arm in self.observers:
+                    stack.callback(self._collect, arm, seen)
+        assert started, "no daemon was held"
+        assert not left
+        return seen["hold"], seen["release"]
+
+
+def _watching(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Watching:
+    watching = _Watching(tmp_path)
+    monkeypatch.setattr(sys.modules[__name__], "_SEAM", watching.seam)
+    return watching
+
+
+def _blocked(seen: _Seen, matches: Callable[[list[int]], bool]) -> None:
+    assert not seen.exhausted, "the observer used its samples before the test thread blocked"
+    assert matches(seen.sample), f"the observer saw no blocking call: {seen.sample}"
+
+
+def _never_blocked(seen: _Seen, calls: list[int]) -> None:
+    assert calls[0] >= _SPINS, f"the plant made only {calls[0]} calls"
+    assert not seen.exhausted
+    assert seen.sample == []
+
+
+def test_each_wait_of_the_device_is_seen_blocked_in_the_kernel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3251 (R493 P3, P3b, P3c, P3d): the hold wait is a blocking poll and the exit wait a wait4.
+
+    ⚑ THE CONTROL OF THE OBSERVER: the device as it is gives a record for both waits, so the
+    plants below, which give none, differ from it by the wait alone.
+    """
+    hold, release = _watching(tmp_path, monkeypatch).run()
+    _blocked(hold, _blocked_in_poll)
+    _blocked(release, _blocked_in_wait)
+
+
+@pytest.mark.parametrize("sleeping", [False, True])
+def test_a_hold_wait_that_polls_with_no_timeout_in_a_loop_is_never_seen_blocked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, sleeping: bool
+) -> None:
+    """W3251 (R493 P3, P3d): a `poll(0)` loop, with or without a `sleep(0)`, leaves no record.
+
+    ⚑ KILLED BY ASSERTION, NO CLOCK: the plant's results are those of the device (the daemon is
+    held and released), so only the observer tells it from a wait. The plant counts its own calls
+    and tells the observer when it has made `_SPINS` of them.
+    """
+    watching = _watching(tmp_path, monkeypatch)
+    calls = [0]
+
+    def spinning(root: Path, ready_fd: int) -> bool:
+        if not _daemons(root):
+            return False
+        poller = select.poll()
+        poller.register(ready_fd, select.POLLIN)
+        _SEAM("hold")
+        while not poller.poll(0):
+            calls[0] += 1
+            if calls[0] == _SPINS:
+                watching.enough["hold"].set()
+            if sleeping:
+                time.sleep(0)
+        return True
+
+    monkeypatch.setattr(sys.modules[__name__], "_held", spinning)
+    hold, release = watching.run()
+    _never_blocked(hold, calls)
+    _blocked(release, _blocked_in_wait)
+
+
+def test_an_exit_wait_that_polls_wait_in_a_loop_is_never_seen_blocked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3251 (R493 P3c): `waitpid` with WNOHANG in a loop leaves no record of a blocking wait."""
+    watching = _watching(tmp_path, monkeypatch)
+    real = os.waitpid
+    calls = [0]
+
+    def spinning(pid: int, _options: int, /) -> tuple[int, int]:
+        while True:
+            done = real(pid, os.WNOHANG)
+            calls[0] += 1
+            if calls[0] == _SPINS:
+                watching.enough["release"].set()
+            if done[0]:
+                return done
+
+    monkeypatch.setattr(os, "waitpid", spinning)
+    hold, release = watching.run()
+    _blocked(hold, _blocked_in_poll)
+    _never_blocked(release, calls)
+
+
+def test_a_hold_that_leaves_before_its_seam_ends_in_the_no_daemon_held_assertion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3251 (R5): a failed `pidfd_open` leaves `_held` before the seam, and the run still ends.
+
+    ⚑ THE PATH THAT LEAVES BEFORE THE SEAM: the hold observer is the only writer of the hook's
+    first fifo, so a device that returns before its seam would leave the daemon stuck there and
+    the release would never end. The let-go seam frees the hold arm, so the daemon goes on and the
+    run fails on the assertion that no daemon was held. Without `_signalled` (the wait for the
+    hook to open the gate) this plant is a hang in `waitpid` whenever the daemon has not yet run
+    `exec 3< gate`, so that wait is what makes the failure bounded. `_signalled` with no pidfd
+    waits on the daemon's signal alone, so a daemon that dies before signalling would still hang.
+    """
+    watching = _watching(tmp_path, monkeypatch)
+
+    def refused(_number: int, _pid: int, _flags: int) -> int:
+        return -1
+
+    monkeypatch.setattr(sys.modules[__name__], "_SYSCALL", refused)
+    with pytest.raises(AssertionError, match="no daemon was held"):
+        watching.run()
+    assert watching.observers["hold"].done.is_set()
+
+
+def test_a_failed_precondition_builds_no_observer_and_leaves_no_thread(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3251 (R1 of r3): a precondition that fails ends the run before any observer thread exists.
+
+    ⚑ AN OBSERVER IS A THREAD THAT BLOCKS UNTIL ITS SEAM: built before the precondition, one
+    would keep the test process from exiting after a skip or a failure. The precondition's own
+    failure is forced by an unreadable syscall file, and no observer was built.
+    """
+    watching = _watching(tmp_path, monkeypatch)
+    before = threading.active_count()
+
+    def unreadable(_tid: int) -> bool:
+        return False
+
+    monkeypatch.setattr(sys.modules[__name__], "_readable", unreadable)
+    with pytest.raises(AssertionError, match="does not show a thread blocked"):
+        watching.run()
+    assert watching.observers == {}
+    assert threading.active_count() == before
+
+
+def test_an_observer_that_runs_out_of_samples_is_reported_and_the_control_is_red(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3251 (R1): a test thread held past the observer's samples is `exhausted`, never a kill.
+
+    ⚑ THE CAP-EXHAUSTION OUTCOME, FORCED: the seam holds the test thread, which is not yet in
+    `poll`, until the observer has used its (here 50) samples. The record is then empty AND marked
+    exhausted, and the control's check refuses it by name, so a slow host cannot pass as a device
+    that does not wait, nor fail as one that does.
+    """
+    watching = _watching(tmp_path, monkeypatch)
+    monkeypatch.setattr(sys.modules[__name__], "_SAMPLES", 50)
+
+    def holding(arm: str) -> None:
+        watching.seam(arm)
+        if arm == "hold":
+            watching.observers["hold"].done.wait()
+
+    monkeypatch.setattr(sys.modules[__name__], "_SEAM", holding)
+    hold, _release = watching.run()
+    assert hold.exhausted
+    assert hold.sample == []
+    with pytest.raises(AssertionError, match="used its samples"):
+        _blocked(hold, _blocked_in_poll)
+
+
+def test_a_daemon_reaped_before_the_release_loop_is_released_and_not_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3251 (bazel gate): a daemon that left and was reaped between the close and the loop passes.
+
+    ⚑ THE REAPED DAEMON, FORCED BY ITS OWN EXIT: the seam at "closed" (the gate is shut, the hook
+    reads EOF and the daemon exits) waits for that exit and reaps the daemon itself, so the loop
+    reads a process whose stat file is gone, whoever reaped it. The `waitpid` there blocks until the
+    daemon exits, so a hook that never exits would hang this test and not fail it.
+    Without the `FileNotFoundError` arm in `_let_go` this copy fails on `/proc/<pid>/stat`.
+    """
+    seen: list[int] = []
+
+    def reaping(arm: str) -> None:
+        if arm == "let-go":
+            seen.extend(_daemons(tmp_path / "template"))
+        if arm == "closed":
+            for pid in seen:
+                with contextlib.suppress(ChildProcessError):
+                    os.waitpid(pid, 0)
+
+    monkeypatch.setattr(sys.modules[__name__], "_SEAM", reaping)
+    held, error, left = _forced_copy(tmp_path, _plain, release_first=True)
+    assert seen
+    assert held
+    assert not error
+    assert not left
+
+
+def test_the_writer_set_is_what_separates_a_closed_gate_from_one_with_a_leaked_end(
+    tmp_path: Path,
+) -> None:
+    """W2724 (R515 finding 1(1), gate_probe.py cases B and C as arms): EOF is the writer set.
+
+    ⚑ THE FSTAT NEIGHBOUR, PLANTED: the original write end is closed, so `os.fstat` on its number
+    raises EBADF in BOTH cases, yet only when no duplicate is left does the reader see EOF. The
+    writer set (`_writers`) is 0 in the control and 1 with the duplicate, and the reader's read
+    says the same (EOF, or nothing to read yet), so it is the state the hook's EOF depends on and
+    `fstat` on the test's own number is not.
+    """
+    gate = tmp_path / "gate"
+    os.mkfifo(gate)
+    reader = os.open(gate, os.O_RDONLY | os.O_NONBLOCK)
+    writer = os.open(gate, os.O_WRONLY)
+    assert [fd for _pid, fd in _writers(gate)] == [writer]
+    os.close(writer)
+    with pytest.raises(OSError, match="Bad file descriptor"):
+        os.fstat(writer)
+    assert _writers(gate) == []
+    assert os.read(reader, 1) == b""
+    writer = os.open(gate, os.O_WRONLY)
+    leak = os.dup(writer)
+    os.close(writer)
+    with pytest.raises(OSError, match="Bad file descriptor"):
+        os.fstat(writer)
+    assert [fd for _pid, fd in _writers(gate)] == [leak]
+    with pytest.raises(BlockingIOError):
+        os.read(reader, 1)
+    os.close(leak)
+    os.close(reader)
+
+
+def test_a_leaked_copy_of_the_gate_fails_the_release_by_assertion_and_never_hangs(
+    tmp_path: Path,
+) -> None:
+    """W2724 (R515 finding 1(1), the leaked-write-end plant): the device's release is asserted.
+
+    A duplicate of the device's write end is kept, then the device releases: it closes its own end
+    and finds the duplicate in the writer set, so the assertion fails BEFORE any wait. Without
+    the assertion the release would leave the hook blocked on a read that never gets EOF.
+    """
+    root = tmp_path / "template"
+    root.mkdir()
+    _git(root, "init", "-b", "main")
+    device = _Device(root, tmp_path, "")
+    leak = os.dup(device.gate)
+    device.pending = True
+    try:
+        with pytest.raises(AssertionError, match="still has writers"):
+            device.release()
+    finally:
+        os.close(leak)
+        device.close()
+
+
+class _BoomError(Exception):
+    """The failure the forced copy is made to suffer halfway."""
+
+
+def test_a_failure_inside_the_forced_copy_still_ends_every_process(tmp_path: Path) -> None:
+    """W2724 (R481 V14): an exception after the daemon is held leaves no process in the repository.
+
+    ⚑ THE DEVICE'S OWN CLEANUP IS WHAT IS TESTED, FROM OUTSIDE: `git` runs the real commit that
+    starts the daemon and then raises. Without the `finally` in `_forced_copy` (mutant M3) the
+    daemon stays blocked in its hook with the lock held, which a second route (every process whose
+    working directory is the repository) sees and the device cannot hide.
+    """
+
+    def exploding(root: Path, *argv: str) -> str:
+        out = _plain(root, *argv)
+        if argv[:1] == ("commit",) and argv[-1] == "one":
+            if not _daemons(root):
+                msg = "the commit started no daemon: the premise of this witness moved"
+                raise AssertionError(msg)
+            raise _BoomError
+        return out
+
+    # ⚑ SCOPED TO WHAT THE TEST HAD BEFORE THE DEVICE (R515 finding 1(3)): a bystander child is not
+    # a leak, so the witness is "no child outside the snapshot", and P5 (a bystander) SURVIVES.
+    before = set(_children())
+    with pytest.raises(_BoomError):
+        _forced_copy(tmp_path, exploding, release_first=False)
+    assert not _alive_in(tmp_path / "template")
+    assert set(_children()) <= before
