@@ -28,10 +28,29 @@ def _set(
     build: str | None,
     grid: str | None,
 ) -> None:
+    monkeypatch.setattr(commit_kata, "dropped_refusal", _says(None))
     monkeypatch.setattr(commit_kata, "_stack_refusal", _says(imports))
     monkeypatch.setattr(commit_kata, "stack_build_refusal", _says(build))
     monkeypatch.setattr(commit_kata, "_shard_refusal", _says(grid))
     monkeypatch.setattr(commit_kata, "_round_retro", _says(None))
+
+
+def test_a_path_the_freeze_would_drop_is_asked_first_and_over_the_freeze_tree(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """W3485: the dropped path is judged where files are frozen from, before the other refusals."""
+    seen: list[Path] = []
+
+    def dropped(tree: Path, *_rest: object) -> str | None:
+        seen.append(tree)
+        return "W1: a would be left out"
+
+    _set(monkeypatch, "imports", "build", "grid")
+    monkeypatch.setattr(commit_kata, "dropped_refusal", dropped)
+    frozen = Path("/scratch/tree")
+    said = commit_kata.submit_problem(_ROOT, _STACK, _ENV, frozen)
+    assert said == "W1: a would be left out"
+    assert seen == [frozen]
 
 
 def test_a_stack_nothing_refuses_may_wait(monkeypatch: pytest.MonkeyPatch) -> None:

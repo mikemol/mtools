@@ -56,6 +56,32 @@ def at_submit(root: Path, stack_file: Path, ledger: Path | None, key: str, run: 
     return str(path)
 
 
+def dropped_refusal(root: Path, stack_file: Path, run: EnvRunner) -> str | None:
+    """Refuse a stack naming a path that would freeze to nothing in the freeze root (W3485).
+
+    ⚑ SUCH A PATH USED TO LEAVE THE COMMIT WITH NO WORD SAID. A worktree already sitting on the
+    commit that removed a file holds neither the file nor a HEAD entry for it, so the deletion was
+    left out and the landed tree still held the file (nemik:W2813). A link and a misspelt path
+    freeze to nothing the same way. Queue files are read at land time and are not judged here.
+
+    Returns:
+        the findings, one line per path, or None when every named path freezes to something.
+
+    """
+    items = items_of(stack_file)
+    if isinstance(items, str):
+        return None
+    found = [
+        f"{item.waypoint}: {path} would be left out of the commit: under {root} it freezes to"
+        " nothing (no regular file to take, no tracked file at HEAD to delete, or a link,"
+        " which is never taken)\n"
+        for item in items
+        for path in item.paths
+        if path not in stacksnap.QUEUE_FILES and not stacksnap.freeze(root, [path], run)
+    ]
+    return "".join(found) or None
+
+
 def at_submit_paths(
     root: Path, paths: Sequence[str], ledger: Path | None, key: str, run: EnvRunner
 ) -> str:

@@ -100,6 +100,7 @@ from mikemol.hooks.stackfreeze import (
     SNAP_ENV,
     at_submit,
     at_submit_paths,
+    dropped_refusal,
     forget,
     plain_plan,
     with_files,
@@ -1224,7 +1225,8 @@ def submit_problem(
     stack that adds a test file and its `dag.bzl` carries them in the freeze tree only, so a
     snapshot of the live tree declared no such target and refused b102 (BES f64273b0).
 
-    The first that has something to say wins: an import only a later entry adds (W1527), a build
+    The first that has something to say wins: a path the freeze would leave out (W3485), an
+    import only a later entry adds (W1527), a build
     file naming a source no entry carries (W1604), an entry that changes nothing (W2346),
     a file shared with a stack ahead
     without its bytes (W2078), a mutants grid already past half of its CPU
@@ -1240,7 +1242,8 @@ def submit_problem(
     """
     snap = env[SNAP_ENV]
     problem = (
-        _stack_refusal(root, stack_file, snap, run_git_in)
+        dropped_refusal(tested, stack_file, run_git_in)
+        or _stack_refusal(root, stack_file, snap, run_git_in)
         or _empty_refusal(root, stack_file, snap, run_git_in)
         or stack_build_refusal(root, stack_file, snap, run_git_in)
         or _ahead_refusal(_unbuilt_on(snap))

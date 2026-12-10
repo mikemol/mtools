@@ -86,6 +86,76 @@ def test_a_stack_file_or_ledger_that_cannot_be_used_gives_no_snapshot(tmp_path: 
     assert not stackfreeze.at_submit(root, stack, None, "k1", RUN)
 
 
+def test_a_deletion_already_at_the_freeze_roots_head_is_refused_by_name(tmp_path: Path) -> None:
+    """W3485: the file is gone and HEAD lacks it too, so the entry would silently drop it."""
+    root, _, stack = _repo(tmp_path)
+    _git(root, "rm", "-q", "a.txt")
+    _git(root, *IDENTITY, "commit", "-q", "-m", "remove a")
+    said = stackfreeze.dropped_refusal(root, stack, RUN)
+    assert said is not None
+    assert said.startswith("W1: a.txt would be left out of the commit")
+
+
+def test_a_path_that_freezes_to_a_file_a_deletion_or_a_queue_read_is_not_refused(
+    tmp_path: Path,
+) -> None:
+    """The controls: a present file, a tracked file now gone, a queue file and a bad stack file."""
+    root, _, stack = _repo(tmp_path)
+    assert stackfreeze.dropped_refusal(root, stack, RUN) is None
+    (root / "a.txt").unlink()
+    assert stackfreeze.dropped_refusal(root, stack, RUN) is None
+    queue: dict[str, object] = {
+        "waypoint": "W1",
+        "subject": "s",
+        "paths": [".claude/paths-forward.json"],
+    }
+    doc: list[dict[str, object]] = [queue]
+    stack.write_text(json.dumps(doc), encoding="utf-8")
+    assert stackfreeze.dropped_refusal(root, stack, RUN) is None
+    stack.write_text("{not a stack", encoding="utf-8")
+    assert stackfreeze.dropped_refusal(root, stack, RUN) is None
+
+
+def _naming(tmp_path: Path, *paths: str) -> Path:
+    # A stack file whose one entry, of W1, names `paths`.
+    entry: dict[str, object] = {"waypoint": "W1", "subject": "s", "paths": list(paths)}
+    doc: list[dict[str, object]] = [entry]
+    stack = tmp_path / "named.json"
+    stack.write_text(json.dumps(doc), encoding="utf-8")
+    return stack
+
+
+def test_a_misspelt_path_is_refused_by_name_and_only_it(tmp_path: Path) -> None:
+    """W3485: a path nothing tracks and nothing holds freezes to nothing; its neighbour is fine."""
+    root, _, _ = _repo(tmp_path)
+    said = stackfreeze.dropped_refusal(root, _naming(tmp_path, "a.txt", "a.tx"), RUN)
+    assert said is not None
+    assert said.startswith("W1: a.tx would be left out of the commit")
+    assert said.count("would be left out") == 1
+
+
+def test_a_directory_with_files_is_not_refused_and_a_wholly_removed_one_is(
+    tmp_path: Path,
+) -> None:
+    """The control and the case: `src` with a file freezes to it; `src` removed entirely does not.
+
+    A directory that is gone expands to its own name, which is no file and not itself tracked, so
+    the tracked files under it would have been left in the landed tree: it is named too.
+    """
+    root, _, _ = _repo(tmp_path)
+    (root / "src").mkdir()
+    (root / "src" / "kept.py").write_text("kept\n", encoding="utf-8")
+    _git(root, "add", "src")
+    _git(root, *IDENTITY, "commit", "-q", "-m", "src")
+    stack = _naming(tmp_path, "src")
+    assert stackfreeze.dropped_refusal(root, stack, RUN) is None
+    (root / "src" / "kept.py").unlink()
+    (root / "src").rmdir()
+    said = stackfreeze.dropped_refusal(root, stack, RUN)
+    assert said is not None
+    assert said.startswith("W1: src would be left out of the commit")
+
+
 def test_forget_removes_the_named_snapshot_and_nothing_else(tmp_path: Path) -> None:
     """The file it was given goes; an unset variable or an already-gone file is not an error."""
     root, ledger, stack = _repo(tmp_path)
