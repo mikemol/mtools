@@ -10833,3 +10833,30 @@
 2026-12-10T01:22:21Z  status W3490 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-10T01:23:25Z  interrupt W3491 minted    -         "The pace guard reads a published pace sample and not main's true ratchet values, so one stack passes and its twin is refused"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3482
 2026-12-10T02:27:23Z  interrupt W3492 minted    -         "PAYDOWN icsstruct/mutants-baseline.txt: kill the empty-calname-used survivor with a test, fall 1 of 1 owed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T04:00:49Z  status W3485 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T04:00:49Z  status W3488 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T04:00:50Z  status W2937 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T04:00:51Z  status W3469 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T04:00:51Z  status W3486 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T04:00:52Z  status W3281 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T04:00:53Z  status W3489 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T04:00:53Z  status W3490 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T04:00:54Z  status W3492 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T04:18:55Z  interrupt W3493 minted    -         "importdag: one child-starting seam module replaces the subprocess exemptions of four modules, fall 6 of the 9 owed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3462
+2026-12-10T04:18:55Z  interrupt W3494 minted    -         "importdag: read which three of the nine owed per-file exemptions remain after the seam, and card each"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3462
+2026-12-10T04:18:59Z  status W3462 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T04:19:54Z  interrupt W3495 minted    -         "importdag starts its children through mikemol.procrun as a runtime dependency, which deletes the adapter's two exemptions"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3493
+2026-12-10T06:09:38Z  interrupt W3496 minted    -         "W2724 instrument: each row of the instrument names the verdict it expects"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3252
+2026-12-10T06:09:39Z  interrupt W3497 minted    -         "W2724 instrument: a row whose observed verdict differs from its expected one blocks through mutate_runner.launch"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3252
+2026-12-10T06:09:39Z  interrupt W3498 minted    -         "W2724 cross-review re-run: each earlier reviewer finding is replayed against the landed device and answered"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3252
+2026-12-10T06:09:40Z  status W3252 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T07:09:24Z  interrupt W3499 minted    -         "W2724 instrument row table: each plant names its patterns and expected verdict, the table pins the test file's blob id, and shards hold each row once"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3496
+2026-12-10T07:09:25Z  interrupt W3500 minted    -         "W2724 instrument runner: each row runs the pinned test bytes under mutate_runner.launch and reports its verdict, with no working-tree read"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3496
+2026-12-10T07:09:26Z  interrupt W3501 minted    -         "W2724 instrument targets: one bazel target per shard of rows, named by shard, with the test file as a named input"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3496
+2026-12-10T07:20:59Z  status W3499 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T07:22:30Z  status W3500 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T07:27:51Z  status W3501 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T07:37:51Z  status W3497 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T07:44:59Z  status W3498 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-10T07:46:24Z  interrupt W3502 minted    -         "W2724 device control records the git version and the realpath of the git it ran, not the major alone (R493 V5, R510 F1c)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3498
+2026-12-10T07:46:24Z  interrupt W3503 minted    -         "W2724 device: a test that an exited bystander child of the test is still its owner's to reap after a forced copy (R510 C-bystanders, probe Z)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3498
