@@ -58,6 +58,7 @@ from mikemol.hooks import (
     mypy_mirror,
     payload,
     project_root,
+    pycheck_config,
     shellcheck,
     suppressions,
     worktree_venv,
@@ -198,6 +199,9 @@ def analyze(content: str, path: str, *, mypy_flags: Sequence[str] = ()) -> Verdi
     root = project_root.project_for(path)
     if root is None:
         return True, ""
+    declared = pycheck_config.refusal(root)
+    if declared is not None:
+        return False, declared  # a broken declaration is never judged under the default config
     # ⚑ W553: a linked worktree has no untracked `.venv`; the main tree's, for the SAME
     # distribution, supplies the tools only. Staging, config and cwd stay the worktree's.
     venv_py = project_root.venv_python_for(path) or worktree_venv.main_tree_venv_python(root)
@@ -215,19 +219,22 @@ def analyze(content: str, path: str, *, mypy_flags: Sequence[str] = ()) -> Verdi
         outcomes: list[tuple[str, Verdict]] = []
         # ⚑ RUFF AND MYPY EACH GET THEIR OWN CONFIG (W1093): ruff's by its own precedence,
         # mypy's the nearest mypy.ini or else the project's pyproject, never a ruff-only file.
-        cfg = project_root.ruff_config_for(root)
-        mypy_cfg = project_root.mypy_config_for(path) or root / project_root.MARKER
+        cfg = pycheck_config.ruff_config(root)
+        mypy_cfg = pycheck_config.mypy_config(path, root) or root / project_root.MARKER
         roster = checkers.checker_argv(tmp, path, venv_py, cfg, mypy_cfg)
         for name, argv, reads_stdin in roster:
             command = checkers.with_flags(argv, mypy_flags) if name == "mypy" else argv
             # ⚑ W482: mypy under an atom's `mypy.ini` runs FROM the atom, as the gate's target
             # does, so its sibling imports resolve; ruff keeps the project root.
-            cwd = mypy_cfg.parent if name == "mypy" and mypy_cfg is not None else root
             # ⚑ W1628: a file NEW on disk under a config with mypy overrides is judged through a
             # mirror at its real relative path, so the override for its module applies.
             with (
                 mypy_mirror.judged(
-                    command, cwd, path, content, mypy_cfg if name == "mypy" else None
+                    command,
+                    mypy_cfg.parent if name == "mypy" and mypy_cfg is not None else root,
+                    path,
+                    content,
+                    mypy_cfg if name == "mypy" else None,
                 ) as (run, where, shown),
                 checker_context.in_project(where),
             ):

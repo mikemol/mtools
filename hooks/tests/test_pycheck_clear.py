@@ -100,6 +100,40 @@ def test_an_unreadable_file_is_not_cleared(tmp_path: Path) -> None:
     assert not world.checked
 
 
+_PAIR = '[tool.mikemol-hooks.pycheck]\nruff_config = "house.toml"\nmypy_config = "house.ini"\n'
+
+
+def _logging_project(tmp_path: Path, *, mypy: bool) -> tuple[Path, Path]:
+    # A project whose interpreter logs the argv it is given, then passes stdin through.
+    (tmp_path / "pyproject.toml").write_text("[tool.ruff]\n" + _PAIR, encoding="utf-8")
+    (tmp_path / "house.toml").write_text("line-length = 100\n", encoding="utf-8")
+    if mypy:
+        (tmp_path / "house.ini").write_text("[mypy]\n", encoding="utf-8")
+    log = tmp_path / "argv.log"
+    interpreter = tmp_path / ".venv" / "bin" / "python3"
+    interpreter.parent.mkdir(parents=True)
+    interpreter.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{log}"\ncat\n', encoding="utf-8")
+    interpreter.chmod(0o755)
+    return tmp_path, log
+
+
+def test_the_safe_fixer_is_given_the_declared_ruff_config(tmp_path: Path) -> None:
+    """⚑ Wiring: with the pair declared, `--config` names the house file, not the pyproject."""
+    root, log = _logging_project(tmp_path, mypy=True)
+    fixed = pycheck_clear.fix_text(root / "m.py", _DIRTY, io.StringIO())
+    assert fixed == _DIRTY
+    assert f"--config {root / 'house.toml'} " in log.read_text(encoding="utf-8")
+
+
+def test_a_broken_declaration_is_refused_before_the_fixer_runs(tmp_path: Path) -> None:
+    """⚑ The refusal names the key and the interpreter never runs, so no default is applied."""
+    root, log = _logging_project(tmp_path, mypy=False)
+    err = io.StringIO()
+    assert pycheck_clear.fix_text(root / "m.py", _DIRTY, err) is None
+    assert "mypy_config = 'house.ini' is not a file" in err.getvalue()
+    assert not log.exists()
+
+
 def test_the_safe_rules_do_not_include_the_import_deleting_fix() -> None:
     """F401 deletes an import a module re-exports on purpose, so it is never in the safe list."""
     assert "F401" not in pycheck_clear.SAFE_RULES.split(",")

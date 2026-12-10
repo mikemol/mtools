@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
-from mikemol.hooks import project_root, runproc, worktree_venv
+from mikemol.hooks import project_root, pycheck_config, runproc, worktree_venv
 
 SAFE_RULES = "I,W,COM812"
 """The ruff rules whose autofix is applied: import order, whitespace, a trailing comma."""
@@ -56,7 +56,11 @@ def fix_text(path: Path, text: str, err: TextIO) -> str | None:
     if root is None or venv_py is None:
         err.write(f"mikemol-pycheck: {path}: no governing project or interpreter; not fixed\n")
         return None
-    cfg = project_root.ruff_config_for(root)
+    declared = pycheck_config.refusal(root)
+    if declared is not None:
+        err.write(f"mikemol-pycheck: {path}: {declared}; not fixed\n")
+        return None
+    cfg = pycheck_config.ruff_config(root)
     argv = [str(venv_py), "-m", "ruff", "check", "--fix", "--select", SAFE_RULES]
     argv += ["--config", str(cfg), "--no-cache", "--exit-zero", "--force-exclude"]
     argv += ["--stdin-filename", str(path), "-"]

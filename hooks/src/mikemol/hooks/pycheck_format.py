@@ -20,7 +20,7 @@ could run; the remaining findings are the verdict's to report, not this command'
 from pathlib import Path
 from typing import TextIO
 
-from mikemol.hooks import project_root, runproc, worktree_venv
+from mikemol.hooks import project_root, pycheck_config, runproc, worktree_venv
 
 EXIT_FORMATTED = 0
 EXIT_NOT_RUN = 7
@@ -44,7 +44,11 @@ def format_text(path: Path, text: str, err: TextIO) -> str | None:
     if root is None or venv_py is None:
         err.write(f"mikemol-pycheck: {path}: no governing project or interpreter; not formatted\n")
         return None
-    cfg = project_root.ruff_config_for(root)
+    declared = pycheck_config.refusal(root)
+    if declared is not None:
+        err.write(f"mikemol-pycheck: {path}: {declared}; not formatted\n")
+        return None
+    cfg = pycheck_config.ruff_config(root)
     argv = [str(venv_py), "-m", "ruff", "format", "--config", str(cfg), "--no-cache"]
     argv += ["--force-exclude", "--stdin-filename", str(path), "-"]
     done = runproc.run(argv, cwd=root, stdin_text=text)
