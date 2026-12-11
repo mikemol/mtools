@@ -161,9 +161,16 @@ def test_the_policy_is_read_from_the_environment_when_it_is_named(
     assert rows[0]["rule"] == "env-file"
 
 
-def test_no_artifacts_or_no_judge_is_a_usage_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    """No arguments and no `OPA_BIN` each exit 2."""
+def test_no_artifacts_or_no_judge_is_a_usage_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """No arguments and no `OPA_BIN` each exit 2 with the usage line.
+
+    A judge that cannot run also exits 2, so the usage line is what tells the two apart.
+    """
     monkeypatch.setenv("OPA_BIN", "opa")
     assert privacy_shipped.run([]) == _USAGE
+    assert capsys.readouterr().err.startswith("usage:")
     monkeypatch.delenv("OPA_BIN", raising=False)
     assert privacy_shipped.run(["x.whl"]) == _USAGE
+    assert capsys.readouterr().err.startswith("usage:")

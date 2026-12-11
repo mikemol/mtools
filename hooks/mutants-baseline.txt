@@ -17,11 +17,9 @@ survived src/mikemol/hooks/no_verify.py::_command_from_stdin
 survived src/mikemol/hooks/no_verify.py::main
 survived src/mikemol/hooks/presubmit.py::_find
 survived src/mikemol/hooks/presubmit.py::_run
-survived src/mikemol/hooks/privacy_audit.py::audit-needs-no-judge
 survived src/mikemol/hooks/privacy_audit.py::main
 survived src/mikemol/hooks/privacy_shipped.py::main
 survived src/mikemol/hooks/privacy_shipped.py::shipped-decodes-a-binary
-survived src/mikemol/hooks/privacy_shipped.py::shipped-needs-no-judge
 survived src/mikemol/hooks/pycheck_ratchet_run.py::mypy_json
 survived src/mikemol/hooks/pycheck_ratchet_run.py::ruff_json
 survived src/mikemol/hooks/pycheck_ratchet_write.py::one-missing-baseline-lowers-the-other

@@ -198,9 +198,16 @@ def test_a_failing_judge_is_an_error_and_never_a_clean_tree() -> None:
         privacy_audit.judge("false", privacy_audit.POLICY, [])
 
 
-def test_the_wrong_arguments_or_no_judge_is_a_usage_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    """No `OPA_BIN` and a missing DIST each exit 2, and nothing is read."""
+def test_the_wrong_arguments_or_no_judge_is_a_usage_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """No `OPA_BIN` and a missing DIST each exit 2 with the usage line, and nothing is read.
+
+    A judge that cannot run also exits 2, so the usage line is what tells the two apart.
+    """
     monkeypatch.delenv("OPA_BIN", raising=False)
     assert privacy_audit.run(["repo", "demo"]) == _TWO
+    assert capsys.readouterr().err.startswith("usage:")
     monkeypatch.setenv("OPA_BIN", "opa")
     assert privacy_audit.run(["repo"]) == _TWO
+    assert capsys.readouterr().err.startswith("usage:")
