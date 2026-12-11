@@ -137,6 +137,9 @@ _TEST_DATA = {
     # W3499: the plant table this test checks is a module beside the tests, not one of the
     # distribution's, so the graph does not carry it and the test names it.
     "tests/test_worktreereap_remove_plants.py": ["tests/instruments/worktreereap_remove_plants.py"],
+    # W3505: the census of test_bar_fires is a module beside the tests, not one of the
+    # distribution's, so the test names it.
+    "tests/test_barfires_census.py": ["tests/instruments/barfires_census.py"],
     # W3498: the findings table names rows of the plant table and tests of the device's module.
     "tests/test_worktreereap_remove_findings.py": [
         "tests/instruments/worktreereap_remove_findings.py",

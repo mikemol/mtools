@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3504,
+  "counter": 3515,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -56077,11 +56077,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Cause UNREAD. Read one failing shard log's first failing test, stage what it needs, regenerate.",
-      "evidence": "2026-11-16T05:52:55Z: 2026-11-16 W2447's cause is being read by the W2445 audit run (audiostruct is one of its four dists, bazel test //audiostruct:mutants in scratch/W2445 with the corrected control parse): if the 8 errored cells are the same parse defect the baseline falls to zero; if not, the first failing control in its test.logs names the cause. Result recorded when the run ends. | 2026-12-10T11:58:11Z: 2026-12-10 EXCEPTION on record: the audiostruct render.transcript-unterminated baseline line was removed by hand after the bazel kill reading (shard 27, 0 rises 0 stale), not through mutate_runner --write-baseline over all 34 logs, because I stopped the other shards to free the gate. Same single deleted line; the gate judges it. github-67 read the delta after the fact: PASS, nothing REQUIRED. Next paydown: use the generator over the complete log set, or say why not.",
+      "evidence": "2026-11-16T05:52:55Z: 2026-11-16 W2447's cause is being read by the W2445 audit run (audiostruct is one of its four dists, bazel test //audiostruct:mutants in scratch/W2445 with the corrected control parse): if the 8 errored cells are the same parse defect the baseline falls to zero; if not, the first failing control in its test.logs names the cause. Result recorded when the run ends. | 2026-12-10T11:58:11Z: 2026-12-10 EXCEPTION on record: the audiostruct render.transcript-unterminated baseline line was removed by hand after the bazel kill reading (shard 27, 0 rises 0 stale), not through mutate_runner --write-baseline over all 34 logs, because I stopped the other shards to free the gate. Same single deleted line; the gate judges it. github-67 read the delta after the fact: PASS, nothing REQUIRED. Next paydown: use the generator over the complete log set, or say why not. | 2026-12-11T03:41:05Z: 2026-12-10 landed b06d2cc87: render.transcript-unterminated killed and its baseline line removed (hand-removal exception recorded above). Card stays: audiostruct baseline still holds main.py::_run and stages.py::short-results-truncated.",
       "issued_at": "2026-11-14T03:58:43Z",
       "minted_during": "interrupt",
       "caused_by": "W2340",
-      "last_worked": "2026-12-10T11:58:11Z",
+      "last_worked": "2026-12-11T03:41:05Z",
       "ticks_blocked": 0,
       "weight": 19,
       "completed": null,
@@ -73456,19 +73456,22 @@
     {
       "symbol": "W3252",
       "title": "W2724 instrument and the cross-review re-run, landed as its own ref after the WAIT arm",
-      "status": "working",
+      "status": "blocked",
       "enables": [
         "W2724"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3502",
+        "W3503"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Atomized 2026-12-10 into three cards (expected verdict per row, MISMATCH blocking, the cross-review replay); this card closes when all three land; work them in that order, each stopping at a review ref.",
-      "evidence": "2026-12-10T06:09:40Z: 2026-12-10: started; atomized (github-67 ruling: take the round in rank order, W3493 waits in its branch).",
+      "evidence": "2026-12-10T06:09:40Z: 2026-12-10: started; atomized (github-67 ruling: take the round in rank order, W3493 waits in its branch). | 2026-12-11T03:41:05Z: 2026-12-10 the instrument (W3499 2025b6c70, W3500 7b59b8306, W3501 76d4e6677) and the cross-review replay (W3498 eab878db0) are landed. Open under it: W3502 (git realpath/version), W3503 (exited bystander test), W3251 slices 2-6.",
       "issued_at": "2026-11-29T11:13:01Z",
       "minted_during": "interrupt",
       "caused_by": "W2724",
-      "last_worked": "2026-12-10T06:09:40Z",
+      "last_worked": "2026-12-11T03:41:05Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -77373,16 +77376,14 @@
     {
       "symbol": "W3462",
       "title": "importdag pays down per-file lint exemptions: the owed fall is 9",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [
         "paydown",
         "file:importdag/pyproject.toml!w"
       ],
-      "blocked_on": [
-        "W3493"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Choose a route that adds no runtime edge (a small child-starting seam importdag already owns, so four modules share one exemption pair and the fall is 6 of the 9), or agree the procrun edge with paperkit first",
       "evidence": "2026-12-06T02:08:10Z: 2026-12-05: read main's importdag/pyproject.toml: four src modules carry the two subprocess rules each (trackednames, costcli, dagnames, closure_census), none stale (each still calls subprocess.run). Paying them through mikemol.procrun needs procrun as a RUNTIME dependency of importdag (today only atomicwrite at runtime, procrun in the dev group); a find to depth 4 under the sibling repos saw no vendored importdag wheel, which does not rule out a git-subdirectory consumer. no commit: reading only. | 2026-12-06T02:08:23Z: 2026-12-05: paperkit pins mikemol-importdag by git subdirectory (paperkit/pyproject.toml:374, sha 754dcf97, with its atomicwrite pin beside it at :367), so a new runtime procrun edge would need paperkit to pin procrun at its next repin. no commit: reading only. | 2026-12-10T04:18:59Z: 2026-12-10: atomized into W3493 (the seam, fall 6) and W3494 (read the remaining 3); this card closes when both land.",
       "issued_at": "2026-12-06T01:49:37Z",
@@ -77854,7 +77855,7 @@
     {
       "symbol": "W3487",
       "title": "Split hooks test_bar_fires so its repository-audit tests live in a module that no mutant site cell selects",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W3267"
       ],
@@ -77862,15 +77863,21 @@
         "bazel",
         "hermeticity"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3505",
+        "W3506",
+        "W3507",
+        "W3508"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Move the audit tests to a new module that runs scripts through mikemol-procrun, added to hooks as a dev-only dependency, so its import cone holds no hooks source; regenerate graph.json and warrants (--prune) and rerun the runproc site suite.",
-      "evidence": "2026-12-09T03:31:23Z: Counted 2026-12-08 at f497d6f8e (AST over hooks/tests/test_bar_fires.py, 147 tests, 6388 lines): 123 reach a path outside the distribution, 14 stay inside it, 10 use no distribution path constant. The count follows module-level names only. | 2026-12-09T03:31:43Z: Read 2026-12-08: mutate_runner.selected_tests picks a test when the mutated module is in its import cone or declared reads; test_bar_fires imports only runproc.py, which imports nothing, so only runproc cells select it. A moved module importing runproc would still be selected.",
+      "evidence": "2026-12-09T03:31:23Z: Counted 2026-12-08 at f497d6f8e (AST over hooks/tests/test_bar_fires.py, 147 tests, 6388 lines): 123 reach a path outside the distribution, 14 stay inside it, 10 use no distribution path constant. The count follows module-level names only. | 2026-12-09T03:31:43Z: Read 2026-12-08: mutate_runner.selected_tests picks a test when the mutated module is in its import cone or declared reads; test_bar_fires imports only runproc.py, which imports nothing, so only runproc cells select it. A moved module importing runproc would still be selected. | 2026-12-11T03:42:23Z: 2026-12-10 atomized W3487 into W3505 (census), W3506 (procrun dev dependency and parity), W3507 (codemod move), W3508 (regenerate and run the site suite).",
       "issued_at": "2026-12-09T03:31:18Z",
       "minted_during": "interrupt",
       "caused_by": "W3267",
-      "last_worked": "2026-12-09T03:31:43Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-11T03:42:23Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3488",
@@ -77971,7 +77978,7 @@
     {
       "symbol": "W3493",
       "title": "importdag: one child-starting seam module replaces the subprocess exemptions of four modules, fall 6 of the 9 owed",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3462"
       ],
@@ -77981,13 +77988,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read the four modules' subprocess calls (trackednames, costcli, dagnames, closure_census) and write one importdag-owned seam that starts a child; point the four at it; delete their two per-file rules; run the importdag site suite.",
-      "evidence": "2026-12-10T06:03:17Z: 2026-12-10: review/w3493 50e243169: childproc.capture is the one child starter; trackednames, costcli, dagnames and closure_census no longer import subprocess; their 8 per-file rule entries are now 2, on importdag/src/mikemol/importdag/childproc.py in importdag/pyproject.toml (counted). test_childproc fails if another module holds subprocess (planted: fails). bazel test //importdag/... passes 30 of 30. Fall claimed 6 of 9; the two remaining go with W3495 (procrun, needs paperkit's repin). Awaiting github-67's read.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-10T06:03:17Z: 2026-12-10: review/w3493 50e243169: childproc.capture is the one child starter; trackednames, costcli, dagnames and closure_census no longer import subprocess; their 8 per-file rule entries are now 2, on importdag/src/mikemol/importdag/childproc.py in importdag/pyproject.toml (counted). test_childproc fails if another module holds subprocess (planted: fails). bazel test //importdag/... passes 30 of 30. Fall claimed 6 of 9; the two remaining go with W3495 (procrun, needs paperkit's repin). Awaiting github-67's read. | 2026-12-11T03:41:04Z: 2026-12-10 landed e407aee2b (github-67 PASS-SUBMIT review/w3493 50e243169); importdag/pyproject.toml falls 6 of 9, the rest with W3495.",
       "issued_at": "2026-12-10T04:18:55Z",
       "minted_during": "interrupt",
       "caused_by": "W3462",
-      "last_worked": "2026-12-10T06:03:17Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-11T03:41:04Z",
+      "ticks_blocked": 0,
+      "completed": "20261211T034104Z"
     },
     {
       "symbol": "W3494",
@@ -78030,7 +78038,7 @@
     {
       "symbol": "W3496",
       "title": "W2724 instrument: each row of the instrument names the verdict it expects",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3252"
       ],
@@ -78039,18 +78047,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Work in order: W3499 (row table, blob pin, shard tests), W3500 (runner), W3501 (targets); each stops at a review ref.",
-      "evidence": "2026-12-10T06:10:57Z: 2026-12-10: the r6 instrument (mutants_r6.py, pt.py, run_one.py, adapted from github-82's R493 instrument) is recovered from this session's transcript into the scratchpad (w2724_instr_recovered); it was never tracked and its patterns are for the r6 text, not main's 47c593027+. Open: where it lives tracked (it is evidence-producing, so tracked and under the bar from the first write), and what its expected-verdict table holds per row. | 2026-12-10T06:11:55Z: 2026-12-10 github-67 placement ruling: hooks/tests/instruments/worktreereap_remove_plants.py with its row table beside it is acceptable; conditions at review: (1) tracked and under the bar from its first commit; (2) runs only as a bazel target with named inputs, nothing globbed; (3) the test that the table names each plant of the device's test file fails with a plant removed from either side; (4) reads the commit under test from git objects, not a working tree; the card says which r6 patterns were replaced for main's text. | 2026-12-10T06:12:09Z: 2026-12-10: counted the recovered r6 patterns against main 9374c7d0c (each old text must occur exactly once): 15 of 20 still match once or are callables; STALE and to be replaced for main's text: A-M6 and A-M6b (the release line, 0 matches), P3 (_held's poll, 2 matches), P3b (the waitpid after _parent_of, 0 matches: _let_go now has the FileNotFoundError arm and a suppressed waitpid), R6b (the one-pass sweep, 0 matches). The card names each replaced pattern once rebuilt. | 2026-12-10T06:33:37Z: 2026-12-10 github-67 design ruling on (2)/(4): the bazel target's named inputs hold the committed bytes of hooks/tests/test_worktreereap_remove.py and the instrument opens no working-tree path of its own; a sha argument is for the local run only; no git or repo in the sandbox. Conditions: (a) the row table pins the blob id of the file it was built against, and a test fails if the input's git blob hash differs from that pin; (b) that pin check fails when the input bytes change by one byte; (c) sharding at 4 to 5 rows per target is right (no longer timeout); every row lands in exactly one shard, a test fails if a row is in none or in two, and the target names carry the shard so the count cannot silently drop a row. | 2026-12-10T06:51:04Z: 2026-12-10: the expected verdicts recorded for the r6 text (from the r6 message): KILLED M1, A-M3, A-M6, A-mark removed, A-stragglers never read, A-subreaper never set, P1, P2, P2b, P3, P3b, P4b, P4c, P5, R6a, R6b, R6c, R6d; HUNG (ended by the absence witness) A-M6b; SURVIVED by design P4 (a setsid straggler is found by a subreaper) and the unmutated control. These are the seed of the row table and are re-measured on main's text, not copied: the P5 row in particular reads 'survives' in the current test docstring.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-10T06:10:57Z: 2026-12-10: the r6 instrument (mutants_r6.py, pt.py, run_one.py, adapted from github-82's R493 instrument) is recovered from this session's transcript into the scratchpad (w2724_instr_recovered); it was never tracked and its patterns are for the r6 text, not main's 47c593027+. Open: where it lives tracked (it is evidence-producing, so tracked and under the bar from the first write), and what its expected-verdict table holds per row. | 2026-12-10T06:11:55Z: 2026-12-10 github-67 placement ruling: hooks/tests/instruments/worktreereap_remove_plants.py with its row table beside it is acceptable; conditions at review: (1) tracked and under the bar from its first commit; (2) runs only as a bazel target with named inputs, nothing globbed; (3) the test that the table names each plant of the device's test file fails with a plant removed from either side; (4) reads the commit under test from git objects, not a working tree; the card says which r6 patterns were replaced for main's text. | 2026-12-10T06:12:09Z: 2026-12-10: counted the recovered r6 patterns against main 9374c7d0c (each old text must occur exactly once): 15 of 20 still match once or are callables; STALE and to be replaced for main's text: A-M6 and A-M6b (the release line, 0 matches), P3 (_held's poll, 2 matches), P3b (the waitpid after _parent_of, 0 matches: _let_go now has the FileNotFoundError arm and a suppressed waitpid), R6b (the one-pass sweep, 0 matches). The card names each replaced pattern once rebuilt. | 2026-12-10T06:33:37Z: 2026-12-10 github-67 design ruling on (2)/(4): the bazel target's named inputs hold the committed bytes of hooks/tests/test_worktreereap_remove.py and the instrument opens no working-tree path of its own; a sha argument is for the local run only; no git or repo in the sandbox. Conditions: (a) the row table pins the blob id of the file it was built against, and a test fails if the input's git blob hash differs from that pin; (b) that pin check fails when the input bytes change by one byte; (c) sharding at 4 to 5 rows per target is right (no longer timeout); every row lands in exactly one shard, a test fails if a row is in none or in two, and the target names carry the shard so the count cannot silently drop a row. | 2026-12-10T06:51:04Z: 2026-12-10: the expected verdicts recorded for the r6 text (from the r6 message): KILLED M1, A-M3, A-M6, A-mark removed, A-stragglers never read, A-subreaper never set, P1, P2, P2b, P3, P3b, P4b, P4c, P5, R6a, R6b, R6c, R6d; HUNG (ended by the absence witness) A-M6b; SURVIVED by design P4 (a setsid straggler is found by a subreaper) and the unmutated control. These are the seed of the row table and are re-measured on main's text, not copied: the P5 row in particular reads 'survives' in the current test docstring. | 2026-12-11T03:41:02Z: 2026-12-10 landed 2025b6c70: each row of the plant table names the verdict it expects, pinned to the device test blob.",
       "issued_at": "2026-12-10T06:09:38Z",
       "minted_during": "interrupt",
       "caused_by": "W3252",
-      "last_worked": "2026-12-10T07:09:38Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-11T03:41:02Z",
+      "ticks_blocked": 0,
+      "completed": "20261211T034102Z"
     },
     {
       "symbol": "W3497",
       "title": "W2724 instrument: a row whose observed verdict differs from its expected one blocks through mutate_runner.launch",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W3252"
       ],
@@ -78059,19 +78068,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Close with W3501's sha when the stack lands.",
-      "evidence": "2026-12-10T07:37:51Z: 2026-12-10: delivered by review/w3501-r4 1dc9bb60 (no separate ref): worktreereap_remove_shard.main returns 1 and prints MISMATCH lines when any row's measured verdict differs from the table's, so its bazel target fails; the suite of targets is :worktreereap_remove_plants. Tested by test_a_shard_with_a_row_that_did_not_do_as_the_table_says_exits_one_and_names_it and test_a_shard_whose_rows_all_did_as_the_table_says_exits_zero; the run through the real mutate_runner.launch is the five bazel targets, all passing on main's text. Waits on github-67's review word on that ref; the card closes when W3501 lands.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-10T07:37:51Z: 2026-12-10: delivered by review/w3501-r4 1dc9bb60 (no separate ref): worktreereap_remove_shard.main returns 1 and prints MISMATCH lines when any row's measured verdict differs from the table's, so its bazel target fails; the suite of targets is :worktreereap_remove_plants. Tested by test_a_shard_with_a_row_that_did_not_do_as_the_table_says_exits_one_and_names_it and test_a_shard_whose_rows_all_did_as_the_table_says_exits_zero; the run through the real mutate_runner.launch is the five bazel targets, all passing on main's text. Waits on github-67's review word on that ref; the card closes when W3501 lands. | 2026-12-11T03:41:01Z: 2026-12-10 landed with W3500/W3501 (7b59b8306, 76d4e6677): the shard entry reports each row observed against expected and exits non-zero on a disagreement.",
       "issued_at": "2026-12-10T06:09:39Z",
       "minted_during": "interrupt",
       "caused_by": "W3252",
-      "last_worked": "2026-12-10T07:37:51Z",
+      "last_worked": "2026-12-11T03:41:01Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261211T034101Z"
     },
     {
       "symbol": "W3498",
       "title": "W2724 cross-review re-run: each earlier reviewer finding is replayed against the landed device and answered",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W3252"
       ],
@@ -78080,19 +78089,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "wait for the gate verdict on the stack; on landing close W3499-W3501, W3497, W3498, W3496, W2447 line with the sha, then W3252; send github-67 the audiostruct delta",
-      "evidence": "2026-12-10T07:55:09Z: 2026-12-10 BUILT, review ref review/w3498 df72c60b6c79dbd032a4151b52249d4987f7f1ca (holds W3499+W3500+W3501+W3498; scratch tree, not landed): hooks/tests/instruments/worktreereap_remove_findings.py answers all 42 non-CONSISTENT rows (R481 12, R493 18, R510 12) by tests of the device module, plant-row labels, absent phrases, slice-2 names or cards W3251/W3502/W3503; 7 findings name nothing (instrument or evidence gone) and a test pins that exact set. problems() checks defs, labels, phrases, slice-2 moves, cards, counts. 18 tests; bazel //hooks:test_worktreereap_remove_findings, _plants and graph_fresh pass (BES 345bc65e). Not exercised: HUNG path; slice-2 names join tests when slice 2 lands and the table is re-pinned. | 2026-12-10T07:56:56Z: 2026-12-10 github-67 REVISE on review/w3498 df72c60b (slice-2 check could not fail); took option (b): slice2_defined removed, gap stated in module docstring, slice-2 names never answer alone, test pins no finding rests on one. Recut review/w3498-r2 f342f91f7a872355ddbbc676d2d15bb85dc174a6; bazel findings test and graph_fresh pass (BES 0aa563b9). Sent for re-review. | 2026-12-10T07:57:47Z: 2026-12-10 github-67 PASS-SUBMIT on review/w3498-r2 f342f91f7a872355ddbbc676d2d15bb85dc174a6, nothing REQUIRED. Nonblocking carried: test_the_findings_that_name_nothing filter still counts slice2 as an answer; align it when the file is next touched. Submit is mine and the round bind governs; lands in the stack with W3499-W3501. | 2026-12-10T08:17:24Z: 2026-12-10 SUBMIT REFUSED before waiting (stack_w3498: W3499+W3500+W3501+W3498): mtools is behind its ratchet paydown and the stack lowers none of the owed ratchets (many pyproject.toml keys with no paydown card named; audiostruct/mutants-baseline.txt owes 1, card W2447; gatecheck owes 4, card W3464). Not worked around. The stack needs a paydown item that lowers an owed key, so it rides with one. | 2026-12-10T11:57:09Z: 2026-12-10 STACK SUBMITTED (off-round admitted, W2447 paydown item at its head): W2447 audiostruct render.transcript-unterminated test (bazel //audiostruct:mutants_27 reads it killed by the new test, 0 rises 0 stale), then W3499, W3500, W3501, W3498 (review/w3498-r2 PASS-SUBMIT). Baseline line removed by hand after the bazel kill reading; the gate judges it. Output in the scratchpad submit log. | 2026-12-10T13:33:00Z: 2026-12-10 gate 2 of the stack: pre-commit checks (incl. graph and sites follow the graph after the runproc sites BUILD regen) passed to the hermetic suite; the suite never ran a test (Executed 0 of 2136, build interrupted) because the kine-latency guard TRIPPED (over 4 for 6 samples) and signalled the build at 2794 s. Not a verdict on the stack. Resubmitting unchanged. | 2026-12-10T13:35:39Z: 2026-12-10 github-67: the audiostruct key read paid in the pace sample (sample poisoning, W3470/nemik:W2792), so the audiostruct paydown no longer counts. Resubmitted with W3493 at the head (PASS-SUBMIT review/w3493 50e243169; importdag/pyproject.toml owes 9, fall claimed 6), W2447 kept (its test is sound; no pace fall claimed). Admitted off-round; waiting on the gate. | 2026-12-10T18:42:34Z: 2026-12-10 13:42 EST: the resubmitted stack (W3493 head, W2447, W3499, W3500, W3501, W3498) has been in the gate 5.1 h (began 1796909727); submit log is block-buffered until the pre-commit hook ends; bazel is running under it at host load ~60. Not a stall by a named cause, so no card yet. Waiting for the verdict. | 2026-12-10T19:29:52Z: 2026-12-10 gate 3 REFUSED after 5.1 h: 997 of 2137 tests ran (2098 pass), then the kine-latency guard TRIPPED and interrupted bazel (BES 1cb13152); the domain witness then read //ratchet:mypy red before its probe. No test of the stack failed. Cause named, carried on W3434; resubmitting unchanged.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-10T07:55:09Z: 2026-12-10 BUILT, review ref review/w3498 df72c60b6c79dbd032a4151b52249d4987f7f1ca (holds W3499+W3500+W3501+W3498; scratch tree, not landed): hooks/tests/instruments/worktreereap_remove_findings.py answers all 42 non-CONSISTENT rows (R481 12, R493 18, R510 12) by tests of the device module, plant-row labels, absent phrases, slice-2 names or cards W3251/W3502/W3503; 7 findings name nothing (instrument or evidence gone) and a test pins that exact set. problems() checks defs, labels, phrases, slice-2 moves, cards, counts. 18 tests; bazel //hooks:test_worktreereap_remove_findings, _plants and graph_fresh pass (BES 345bc65e). Not exercised: HUNG path; slice-2 names join tests when slice 2 lands and the table is re-pinned. | 2026-12-10T07:56:56Z: 2026-12-10 github-67 REVISE on review/w3498 df72c60b (slice-2 check could not fail); took option (b): slice2_defined removed, gap stated in module docstring, slice-2 names never answer alone, test pins no finding rests on one. Recut review/w3498-r2 f342f91f7a872355ddbbc676d2d15bb85dc174a6; bazel findings test and graph_fresh pass (BES 0aa563b9). Sent for re-review. | 2026-12-10T07:57:47Z: 2026-12-10 github-67 PASS-SUBMIT on review/w3498-r2 f342f91f7a872355ddbbc676d2d15bb85dc174a6, nothing REQUIRED. Nonblocking carried: test_the_findings_that_name_nothing filter still counts slice2 as an answer; align it when the file is next touched. Submit is mine and the round bind governs; lands in the stack with W3499-W3501. | 2026-12-10T08:17:24Z: 2026-12-10 SUBMIT REFUSED before waiting (stack_w3498: W3499+W3500+W3501+W3498): mtools is behind its ratchet paydown and the stack lowers none of the owed ratchets (many pyproject.toml keys with no paydown card named; audiostruct/mutants-baseline.txt owes 1, card W2447; gatecheck owes 4, card W3464). Not worked around. The stack needs a paydown item that lowers an owed key, so it rides with one. | 2026-12-10T11:57:09Z: 2026-12-10 STACK SUBMITTED (off-round admitted, W2447 paydown item at its head): W2447 audiostruct render.transcript-unterminated test (bazel //audiostruct:mutants_27 reads it killed by the new test, 0 rises 0 stale), then W3499, W3500, W3501, W3498 (review/w3498-r2 PASS-SUBMIT). Baseline line removed by hand after the bazel kill reading; the gate judges it. Output in the scratchpad submit log. | 2026-12-10T13:33:00Z: 2026-12-10 gate 2 of the stack: pre-commit checks (incl. graph and sites follow the graph after the runproc sites BUILD regen) passed to the hermetic suite; the suite never ran a test (Executed 0 of 2136, build interrupted) because the kine-latency guard TRIPPED (over 4 for 6 samples) and signalled the build at 2794 s. Not a verdict on the stack. Resubmitting unchanged. | 2026-12-10T13:35:39Z: 2026-12-10 github-67: the audiostruct key read paid in the pace sample (sample poisoning, W3470/nemik:W2792), so the audiostruct paydown no longer counts. Resubmitted with W3493 at the head (PASS-SUBMIT review/w3493 50e243169; importdag/pyproject.toml owes 9, fall claimed 6), W2447 kept (its test is sound; no pace fall claimed). Admitted off-round; waiting on the gate. | 2026-12-10T18:42:34Z: 2026-12-10 13:42 EST: the resubmitted stack (W3493 head, W2447, W3499, W3500, W3501, W3498) has been in the gate 5.1 h (began 1796909727); submit log is block-buffered until the pre-commit hook ends; bazel is running under it at host load ~60. Not a stall by a named cause, so no card yet. Waiting for the verdict. | 2026-12-10T19:29:52Z: 2026-12-10 gate 3 REFUSED after 5.1 h: 997 of 2137 tests ran (2098 pass), then the kine-latency guard TRIPPED and interrupted bazel (BES 1cb13152); the domain witness then read //ratchet:mypy red before its probe. No test of the stack failed. Cause named, carried on W3434; resubmitting unchanged. | 2026-12-10T23:19:09Z: 2026-12-10 18:20 EST: queue-only commit e8b8c035c landed (gated about 5 h); pace now reads audiostruct/mutants-baseline.txt owes 1, 3 left, and importdag/pyproject.toml owes 9, 9 left. Resubmitted the six-item stack unchanged (W3493, W2447, W3499, W3500, W3501, W3498), admitted off-round; gating. Log: submit_w3498g.out in the scratchpad. | 2026-12-11T03:41:03Z: 2026-12-10 landed eab878db0 (github-67 PASS-SUBMIT review/w3498-r2). Follow-ups: W3502, W3503, W3251 slices.",
       "issued_at": "2026-12-10T06:09:39Z",
       "minted_during": "interrupt",
       "caused_by": "W3252",
-      "last_worked": "2026-12-10T19:29:52Z",
+      "last_worked": "2026-12-11T03:41:03Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261211T034103Z"
     },
     {
       "symbol": "W3499",
       "title": "W2724 instrument row table: each plant names its patterns and expected verdict, the table pins the test file's blob id, and shards hold each row once",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W3496"
       ],
@@ -78101,19 +78110,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Hold review/w3499-r2 for the stack; build W3500 on top of it.",
-      "evidence": "2026-12-10T07:20:59Z: 2026-12-10: built in scratch tree at main 9374c7d0c; review ref review/w3499-r2 0315122c65f6575cd5f0187cdafc2bf1919c36f9 (hooks: instruments/worktreereap_remove_plants.py, test_worktreereap_remove_plants.py, BUILD _TEST_DATA entry, graph/dag regenerated, 15 warrants). 22 rows, pinned to blob df14b2a84; 17 tests cover the pin (one-byte flip, append, truncate each break it), pattern-occurs-once, labels both directions (A-M6, A-M6b, M3, P3, P3b, P4c, P5 cited with rows; P3c, P3d declared internal plants), and shards (each row in exactly one, 4 to 5 rows). Replaced for main's text: A-M6, A-M6b, P3 (anchored on the hold seam), P3b, R6b; new row A-M6c (leaked duplicate of the write end). Expected verdicts kept from r6 except A-M6b (HUNG -> KILLED, main asserts writers from /proc) and P5 (KILLED -> SURVIVED per the device test's own docstring); both are re-measured by W3500. Bazel on the ref: test_worktreereap_remove_plants, graph_fresh, ruff, mypy, ratchet pass. The test loads the table by path because neither bazel's runner nor mypy has tests on its path. | 2026-12-10T07:22:29Z: 2026-12-10 github-67 review word on review/w3499-r2 0315122c: PASS-SUBMIT, nothing REQUIRED (reviewed: pin by blob id, flip/append/truncate, pattern 0 and 2 cases, labels both ways, shards 5/5/4/4/4; bazel runs not reviewed). Nonblocking: (1) A-M6b KILLED and P5 SURVIVED are claims until W3500 measures them, and W3500's evidence says so; (2) a row with cited=False whose label the device later cites reports 'cited and has no row', which fails closed but names the wrong cause. Submit waits on the round bind (W3252, W3487, W3274 to W3276 first). | 2026-12-10T07:44:58Z: 2026-12-10: W3501's ref review/w3501-r5 6cba6f2b holds this card's content with github-67's PASS-SUBMIT; the three land as one stack when the round allows.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-10T07:20:59Z: 2026-12-10: built in scratch tree at main 9374c7d0c; review ref review/w3499-r2 0315122c65f6575cd5f0187cdafc2bf1919c36f9 (hooks: instruments/worktreereap_remove_plants.py, test_worktreereap_remove_plants.py, BUILD _TEST_DATA entry, graph/dag regenerated, 15 warrants). 22 rows, pinned to blob df14b2a84; 17 tests cover the pin (one-byte flip, append, truncate each break it), pattern-occurs-once, labels both directions (A-M6, A-M6b, M3, P3, P3b, P4c, P5 cited with rows; P3c, P3d declared internal plants), and shards (each row in exactly one, 4 to 5 rows). Replaced for main's text: A-M6, A-M6b, P3 (anchored on the hold seam), P3b, R6b; new row A-M6c (leaked duplicate of the write end). Expected verdicts kept from r6 except A-M6b (HUNG -> KILLED, main asserts writers from /proc) and P5 (KILLED -> SURVIVED per the device test's own docstring); both are re-measured by W3500. Bazel on the ref: test_worktreereap_remove_plants, graph_fresh, ruff, mypy, ratchet pass. The test loads the table by path because neither bazel's runner nor mypy has tests on its path. | 2026-12-10T07:22:29Z: 2026-12-10 github-67 review word on review/w3499-r2 0315122c: PASS-SUBMIT, nothing REQUIRED (reviewed: pin by blob id, flip/append/truncate, pattern 0 and 2 cases, labels both ways, shards 5/5/4/4/4; bazel runs not reviewed). Nonblocking: (1) A-M6b KILLED and P5 SURVIVED are claims until W3500 measures them, and W3500's evidence says so; (2) a row with cited=False whose label the device later cites reports 'cited and has no row', which fails closed but names the wrong cause. Submit waits on the round bind (W3252, W3487, W3274 to W3276 first). | 2026-12-10T07:44:58Z: 2026-12-10: W3501's ref review/w3501-r5 6cba6f2b holds this card's content with github-67's PASS-SUBMIT; the three land as one stack when the round allows. | 2026-12-11T03:40:59Z: 2026-12-10 landed 2025b6c70 (stack gated once, six items; github-67 PASS-SUBMIT review/w3499-r2).",
       "issued_at": "2026-12-10T07:09:24Z",
       "minted_during": "interrupt",
       "caused_by": "W3496",
-      "last_worked": "2026-12-10T07:44:58Z",
+      "last_worked": "2026-12-11T03:40:59Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261211T034059Z"
     },
     {
       "symbol": "W3500",
       "title": "W2724 instrument runner: each row runs the pinned test bytes under mutate_runner.launch and reports its verdict, with no working-tree read",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W3496"
       ],
@@ -78122,19 +78131,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Build W3501: one py_test per shard in hooks/BUILD.bazel, the device test and conftest as named inputs, mutate_runner.py as data, a test that the target count equals len(SHARDS).",
-      "evidence": "2026-12-10T07:22:30Z: 2026-12-10: W3499 passed review (see its card). W3500 must record that the expected verdicts of A-M6b (KILLED) and P5 (SURVIVED) are claims that this runner measures first. | 2026-12-10T07:26:40Z: 2026-12-10: review ref review/w3500 ea5867f34b2a65a658589431fa622a5be4846290 (holds W3499's r2 content plus the runner: hooks/tests/instruments/worktreereap_remove_run.py, test_worktreereap_remove_run.py with 16 tests, BUILD _TEST_DATA entry, graph/dag, 13 warrants). planted() refuses a pattern in 0 or 2 places and an unknown transform; every row plants into Python that compiles; classify maps None to HUNG, and the summary through the caller's verdict to KILLED, SURVIVED or ERRORED; run_shard refuses unpinned bytes before launching anything or writing a case; disagreements() and report() give MISMATCH lines. launch is the caller's (mutate_runner.launch in the gate), so the module imports no subprocess and reads no clock. Bazel on the ref: test_worktreereap_remove_run, test_worktreereap_remove_plants, graph_fresh, ruff, mypy, ratchet pass. NOT YET MEASURED: no suite has been run through it, so A-M6b (KILLED) and P5 (SURVIVED) remain claims; W3501's targets are where the first shard run measures them. | 2026-12-10T07:27:51Z: 2026-12-10 github-67 review word on review/w3500 ea5867f3: PASS-SUBMIT, nothing REQUIRED (W3499 content keeps its word). Nonblocking, carried to W3501: (1) the real mutate_runner.verdict is not exercised (a fake maps summaries), so W3501 is the first measurement of killed, survived and errored, and says so; (2) the P2 transform relies on the pin for the argv test occurring once: a comment says it (added with W3501's ref); (3) A-M6b KILLED and P5 SURVIVED stay claims until W3501 measures them; (4) W3499's nonblocking 2 carried. Submit waits on the round bind. | 2026-12-10T07:44:58Z: 2026-12-10: W3501's ref review/w3501-r5 6cba6f2b holds this card's content with github-67's PASS-SUBMIT; the three land as one stack when the round allows.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-10T07:22:30Z: 2026-12-10: W3499 passed review (see its card). W3500 must record that the expected verdicts of A-M6b (KILLED) and P5 (SURVIVED) are claims that this runner measures first. | 2026-12-10T07:26:40Z: 2026-12-10: review ref review/w3500 ea5867f34b2a65a658589431fa622a5be4846290 (holds W3499's r2 content plus the runner: hooks/tests/instruments/worktreereap_remove_run.py, test_worktreereap_remove_run.py with 16 tests, BUILD _TEST_DATA entry, graph/dag, 13 warrants). planted() refuses a pattern in 0 or 2 places and an unknown transform; every row plants into Python that compiles; classify maps None to HUNG, and the summary through the caller's verdict to KILLED, SURVIVED or ERRORED; run_shard refuses unpinned bytes before launching anything or writing a case; disagreements() and report() give MISMATCH lines. launch is the caller's (mutate_runner.launch in the gate), so the module imports no subprocess and reads no clock. Bazel on the ref: test_worktreereap_remove_run, test_worktreereap_remove_plants, graph_fresh, ruff, mypy, ratchet pass. NOT YET MEASURED: no suite has been run through it, so A-M6b (KILLED) and P5 (SURVIVED) remain claims; W3501's targets are where the first shard run measures them. | 2026-12-10T07:27:51Z: 2026-12-10 github-67 review word on review/w3500 ea5867f3: PASS-SUBMIT, nothing REQUIRED (W3499 content keeps its word). Nonblocking, carried to W3501: (1) the real mutate_runner.verdict is not exercised (a fake maps summaries), so W3501 is the first measurement of killed, survived and errored, and says so; (2) the P2 transform relies on the pin for the argv test occurring once: a comment says it (added with W3501's ref); (3) A-M6b KILLED and P5 SURVIVED stay claims until W3501 measures them; (4) W3499's nonblocking 2 carried. Submit waits on the round bind. | 2026-12-10T07:44:58Z: 2026-12-10: W3501's ref review/w3501-r5 6cba6f2b holds this card's content with github-67's PASS-SUBMIT; the three land as one stack when the round allows. | 2026-12-11T03:41:00Z: 2026-12-10 landed 7b59b8306 (github-67 PASS-SUBMIT review/w3500).",
       "issued_at": "2026-12-10T07:09:25Z",
       "minted_during": "interrupt",
       "caused_by": "W3496",
-      "last_worked": "2026-12-10T07:44:58Z",
+      "last_worked": "2026-12-11T03:41:00Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261211T034100Z"
     },
     {
       "symbol": "W3501",
       "title": "W2724 instrument targets: one bazel target per shard of rows, named by shard, with the test file as a named input",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W3496"
       ],
@@ -78143,14 +78152,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Hold review/w3501-r5 for the stack; W3498 next (replay of R481, R493, R510 rows).",
-      "evidence": "2026-12-10T07:31:44Z: 2026-12-10: review ref review/w3501 b9465281efe011e1e02d6366192c1b0ca673855e (holds W3499, W3500 and W3501): hooks/BUILD.bazel declares worktreereap_remove_plants_shard_0..4 and a test_suite worktreereap_remove_plants; entry hooks/tests/instruments/worktreereap_remove_shard.py (typed args, TimeoutExpired via runproc read as HUNG, --of must equal len(SHARDS), exit 1 on MISMATCH, 2 on a refusal); test_worktreereap_remove_shard.py (7 tests). Named inputs: table, run module, device test, conftest, pyproject, mutate_runner.py; nothing globbed. Bazel on the ref: the three instrument tests, graph_fresh, ruff, mypy, ratchet pass (7 of 7). The five shard targets are running now: their first run is the first measurement of the real mutate_runner.verdict and launch on these rows, and of A-M6b KILLED and P5 SURVIVED. The W3500 note on the P2 transform's reliance on the pin is in this ref. | 2026-12-10T07:37:40Z: 2026-12-10: review ref review/w3501-r4 1dc9bb60254311a6589d62969ed1815c900297e9 (holds W3499, W3500, W3501). MEASURED on main's text, 5 shard targets, bazel: all 22 rows gave their expected verdict with the real mutate_runner.launch and verdict: the unmutated control SURVIVED; P4 and P5 SURVIVED; the other 19 KILLED, including A-M6b (r6 recorded HUNG) and the 5 rebuilt rows A-M6, A-M6b, P3, P3b, R6b plus new A-M6c. So the table's two claims, A-M6b KILLED and P5 SURVIVED, hold. Two failed first runs, both fixed: (r1) ModuleNotFoundError mikemol.fence, cured by legacy_create_init = 0 on the targets; (r3) every row KILLED in 0.4 s including the control, with the cause shown only after the runner's detail carried stderr: a relative pyproject path given from the runfiles root to a suite running in the case dir; made absolute (the control row is what showed the first measurement was not one). Other checks on r4: the three instrument tests, graph_fresh, ruff, mypy, ratchet pass (7 of 7). Next: github-67 review, then W3497 (a MISMATCH blocks through mutate_runner.launch) and W3498 (cross-review replay). | 2026-12-10T07:44:25Z: 2026-12-10 github-67 review word on review/w3501-r4 1dc9bb60: REVISE, one REQUIRED: the control row ran in shard 0 only, so shards 1, 2 and 4 (rows all expected KILLED) could PASS with no measurement if the suite failed whatever it was given; fix: every target runs the unplanted control first and refuses (exit 2, no row counted) unless it SURVIVES, with tests that fail when the control launch is dropped and when its non-survival is not refused; a control a shard lists runs once; shard sizes stay 4 or 5. Rest read clean. Nonblocking: the HUNG path has not run through the real launch (no row hung on main); the 22/22 on main is peer-reported (my own report, read by the reviewer from the output, not run by them). | 2026-12-10: r5 review/w3501-r5 6cba6f2bdc83d93f7e8429e01221ce04d4994152, a delta over r4: run_shard runs control_row (the table's one row that plants nothing) first in workdir/control and raises ControlError unless it SURVIVES (the entry prints REFUSED and exits 2); a control in the shard's list is reused, not rerun, and heads its results. Plant checks done by hand and reverted: dropping the control launch fails 6 tests (9 failed, 22 passed with the control launch replaced by a canned SURVIVED result); dropping the raise fails 4. Bazel on r5: the five shards pass again with the same 22 verdicts (control SURVIVED, P4 and P5 SURVIVED, 19 KILLED; the HUNG path did not run on main), the three instrument tests, graph_fresh, ruff, mypy, ratchet pass 7 of 7. | 2026-12-10T07:44:57Z: 2026-12-10 github-67 review word on review/w3501-r5 6cba6f2b: PASS-SUBMIT, nothing REQUIRED. REQUIRED of r4 met (control runs first in every shard; HUNG, ERRORED and KILLED control all refuse; a control heading shard 0 reused by identity; REFUSED and exit 2 for PinError and ControlError). Reviewer did not run the bazel runs or the 22 of 22 (my own run); the HUNG path has not gone through the real launch. Submit waits on the round bind.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-10T07:31:44Z: 2026-12-10: review ref review/w3501 b9465281efe011e1e02d6366192c1b0ca673855e (holds W3499, W3500 and W3501): hooks/BUILD.bazel declares worktreereap_remove_plants_shard_0..4 and a test_suite worktreereap_remove_plants; entry hooks/tests/instruments/worktreereap_remove_shard.py (typed args, TimeoutExpired via runproc read as HUNG, --of must equal len(SHARDS), exit 1 on MISMATCH, 2 on a refusal); test_worktreereap_remove_shard.py (7 tests). Named inputs: table, run module, device test, conftest, pyproject, mutate_runner.py; nothing globbed. Bazel on the ref: the three instrument tests, graph_fresh, ruff, mypy, ratchet pass (7 of 7). The five shard targets are running now: their first run is the first measurement of the real mutate_runner.verdict and launch on these rows, and of A-M6b KILLED and P5 SURVIVED. The W3500 note on the P2 transform's reliance on the pin is in this ref. | 2026-12-10T07:37:40Z: 2026-12-10: review ref review/w3501-r4 1dc9bb60254311a6589d62969ed1815c900297e9 (holds W3499, W3500, W3501). MEASURED on main's text, 5 shard targets, bazel: all 22 rows gave their expected verdict with the real mutate_runner.launch and verdict: the unmutated control SURVIVED; P4 and P5 SURVIVED; the other 19 KILLED, including A-M6b (r6 recorded HUNG) and the 5 rebuilt rows A-M6, A-M6b, P3, P3b, R6b plus new A-M6c. So the table's two claims, A-M6b KILLED and P5 SURVIVED, hold. Two failed first runs, both fixed: (r1) ModuleNotFoundError mikemol.fence, cured by legacy_create_init = 0 on the targets; (r3) every row KILLED in 0.4 s including the control, with the cause shown only after the runner's detail carried stderr: a relative pyproject path given from the runfiles root to a suite running in the case dir; made absolute (the control row is what showed the first measurement was not one). Other checks on r4: the three instrument tests, graph_fresh, ruff, mypy, ratchet pass (7 of 7). Next: github-67 review, then W3497 (a MISMATCH blocks through mutate_runner.launch) and W3498 (cross-review replay). | 2026-12-10T07:44:25Z: 2026-12-10 github-67 review word on review/w3501-r4 1dc9bb60: REVISE, one REQUIRED: the control row ran in shard 0 only, so shards 1, 2 and 4 (rows all expected KILLED) could PASS with no measurement if the suite failed whatever it was given; fix: every target runs the unplanted control first and refuses (exit 2, no row counted) unless it SURVIVES, with tests that fail when the control launch is dropped and when its non-survival is not refused; a control a shard lists runs once; shard sizes stay 4 or 5. Rest read clean. Nonblocking: the HUNG path has not run through the real launch (no row hung on main); the 22/22 on main is peer-reported (my own report, read by the reviewer from the output, not run by them). | 2026-12-10: r5 review/w3501-r5 6cba6f2bdc83d93f7e8429e01221ce04d4994152, a delta over r4: run_shard runs control_row (the table's one row that plants nothing) first in workdir/control and raises ControlError unless it SURVIVES (the entry prints REFUSED and exits 2); a control in the shard's list is reused, not rerun, and heads its results. Plant checks done by hand and reverted: dropping the control launch fails 6 tests (9 failed, 22 passed with the control launch replaced by a canned SURVIVED result); dropping the raise fails 4. Bazel on r5: the five shards pass again with the same 22 verdicts (control SURVIVED, P4 and P5 SURVIVED, 19 KILLED; the HUNG path did not run on main), the three instrument tests, graph_fresh, ruff, mypy, ratchet pass 7 of 7. | 2026-12-10T07:44:57Z: 2026-12-10 github-67 review word on review/w3501-r5 6cba6f2b: PASS-SUBMIT, nothing REQUIRED. REQUIRED of r4 met (control runs first in every shard; HUNG, ERRORED and KILLED control all refuse; a control heading shard 0 reused by identity; REFUSED and exit 2 for PinError and ControlError). Reviewer did not run the bazel runs or the 22 of 22 (my own run); the HUNG path has not gone through the real launch. Submit waits on the round bind. | 2026-12-11T03:41:01Z: 2026-12-10 landed 76d4e6677 (github-67 PASS-SUBMIT review/w3501-r5); five shard targets and the test_suite run the 22 rows, each shard proving its control first.",
       "issued_at": "2026-12-10T07:09:26Z",
       "minted_during": "interrupt",
       "caused_by": "W3496",
-      "last_worked": "2026-12-10T07:44:57Z",
+      "last_worked": "2026-12-11T03:41:01Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261211T034101Z"
     },
     {
       "symbol": "W3502",
@@ -78164,12 +78173,12 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": "After W3505 lands: add the git identity to run_shard/report in a scratch tree built on main, test, answer V21/R6d/F1c in the findings table, re-pin the table",
+      "evidence": "2026-12-11T04:39:58Z: 2026-12-11 read: the device's test already records git_version and git_realpath as record_property (test_worktreereap_remove.py:341), so the gap is in the instrument: run_shard (worktreereap_remove_run.py:247) runs the unplanted control but its report() carries no git identity, and findings rows V21 and R6d (worktreereap_remove_findings.py:190,230,416) say 'not recorded'. Design: run_shard records the full 'git --version' line and the realpath of git on suite.env PATH from the control's launch (Suite.launch is the seam; the module imports no subprocess), report() prints them first, a test asserts the line is present and a wrapper script fails; then the three findings notes are answered by that test. Not started: hooks registries are shared with the W3505 stack in the gate, so it builds on that stack's bytes with --freeze-from after it lands.",
       "issued_at": "2026-12-10T07:46:24Z",
       "minted_during": "interrupt",
       "caused_by": "W3498",
-      "last_worked": null,
+      "last_worked": "2026-12-11T04:39:58Z",
       "ticks_blocked": 0
     },
     {
@@ -78195,7 +78204,7 @@
     {
       "symbol": "W3504",
       "title": "Publish each built wheel's sha256 per source sha as a git object mtools carries, so a repin can compare against an origin",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "wheel",
@@ -78203,12 +78212,233 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read hooks wheel and repin code and docs/repinning.md: say where built wheel hashes are known at a source sha, whether the build is reproducible, and propose the record (a file written at landing, or a tag).",
-      "evidence": "2026-12-10T21:53:52Z: 2026-12-10 nemik:W2524 asked (nemik-b2): at da4c84bd6 mtools holds no record of a built wheel sha256 per source sha (git ls-tree at that sha: only docs/repinning.md and the wheel/repin site BUILD files; no tag). A repin can compare only against its own landed SHA256SUMS. Needed: the record as a git object, a file in mtools tree at each sha or a tag; read mikemol-wheel and docs/repinning.md first to see where the wheels are built and whether the build is reproducible. | 2026-12-10T22:11:01Z: 2026-12-10 first read: docs/repinning.md covers git-URL pins and says a vendored wheel under vendor/wheels/ is named for the commit it was built from (status VENDORED); the SHA256SUMS a vendoring repo lands is written by hooks revendor_apply.py (read next, with repin_admission.py). No mtools-side record of a wheel hash at a source sha was found by name in docs or src.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-10T21:53:52Z: 2026-12-10 nemik:W2524 asked (nemik-b2): at da4c84bd6 mtools holds no record of a built wheel sha256 per source sha (git ls-tree at that sha: only docs/repinning.md and the wheel/repin site BUILD files; no tag). A repin can compare only against its own landed SHA256SUMS. Needed: the record as a git object, a file in mtools tree at each sha or a tag; read mikemol-wheel and docs/repinning.md first to see where the wheels are built and whether the build is reproducible. | 2026-12-10T22:11:01Z: 2026-12-10 first read: docs/repinning.md covers git-URL pins and says a vendored wheel under vendor/wheels/ is named for the commit it was built from (status VENDORED); the SHA256SUMS a vendoring repo lands is written by hooks revendor_apply.py (read next, with repin_admission.py). No mtools-side record of a wheel hash at a source sha was found by name in docs or src. | 2026-12-11T04:58:40Z: no commit: a proposal. FINDINGS (read 2026-12-11): (1) Known hashes: none are recorded anywhere; mikemol-wheel (docs/repinning.md:95) computes one per wheel on demand, and a repin prints SHA256 lines for a hand-written vendor/wheels/README.md. (2) repin_admission.py:32 states the gap itself: a NEW wheel's bytes are not read, so a wheel built from other source passes if its name carries the new sha. (3) Reproducibility MEASURED: two real builds of dist atomicwrite at eab878db0 by mikemol-wheel gave the same sha256 48aa6600f0b1cf29151bef49a1e5e5c658db063f5af025ec860a4bb36404d79b on this host; not measured across hosts or uv versions, and test_wheel.py has no in-tree test of two real builds. PROPOSAL: do not publish a record. A record written at landing cannot name its own commit's hash (the sha is the object being written) so it would need a second commit or a git note or tag, new state that can drift. Because the build is a function of the sha, admission recomputes: for each new wheel a stack adds, run mikemol-wheel at the sha the name carries and compare sha256 with the wheel's bytes; a mismatch refuses. Cost: one wheel build per added wheel at submit, no new state. If a cross-host mismatch is ever measured, only then add a record (a refs/notes/wheels note keyed by the source sha). Follow-up card minted for the recompute.",
       "issued_at": "2026-12-10T21:53:46Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2524",
-      "last_worked": "2026-12-10T22:11:01Z",
+      "last_worked": "2026-12-11T04:58:40Z",
+      "ticks_blocked": 0,
+      "completed": "20261211T045840Z"
+    },
+    {
+      "symbol": "W3505",
+      "title": "hooks test_bar_fires: a census tool lists each of its 147 tests as moves-out (reads a repo path outside the dist) or stays, with the reason per test",
+      "status": "working",
+      "enables": [
+        "W3487"
+      ],
+      "touches": [
+        "bazel"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "pair W3505 with a hooks named-site cell (privacy_audit/privacy_shipped/wheel/subagent_guard), then resubmit",
+      "evidence": "2026-12-11T03:43:30Z: 2026-12-10 census run at eab878db0 (AST over hooks/tests/test_bar_fires.py, 147 tests): 123 reach a path outside the distribution through a module name (_DIST.parent, transitively through helpers and constants), 24 stay inside (the ruff and pytest-marker config tests, the warrant and sweep self-checks, the hook arming tests and others). The census script is not yet tracked code; it lands inside the W3507 codemod as its analysis stage so the list is reproducible. | 2026-12-11T04:04:24Z: 2026-12-10 BUILT, review/w3505 05f016a6d908b7bb0e35a7e445a33a996f848841 (scratch tree, not landed): hooks/tests/instruments/barfires_census.py census(source) reads each top-level test as reaching _DIST.parent through module names (with the chain) or staying; 6 tests over a synthetic module (direct, constant, helper chain, inside, none, helper not read) and the real module (both sides non-empty, count not pinned since the move changes it). ruff, mypy strict clean; bazel //hooks:test_barfires_census and graph_fresh pass (BES b25e2349); mutants_gen --check clean. Measured on the real module at eab878db0: 123 outside, 24 stay. | 2026-12-11T04:08:14Z: 2026-12-10 github-67 REVISE on review/w3505 05f016a6 (one required: the cached walk read a name inside a cycle as not reaching for good, so a reaching test read as staying when _a came first). Fixed by a fixpoint (_reaches); a test runs the cycle with the tests in both orders; the two blind spots are stated in the docstring. review/w3505-r2 47262f236348d06820a4184210284f9e7c54074d, 7 tests, bazel pass (BES 135c01e4); the real module still reads 123 outside, 24 stay. Sent for re-review. | 2026-12-11T04:15:11Z: 2026-12-11: stack with audiostruct paydown (W2447 short-results-truncated) refused at submit: //audiostruct:mutants_23 at 159 of 300 CPU s, past half; touching audiostruct needs per-module site targets (W3509). Audiostruct delta kept in the W3505 scratch tree, not submitted. mdstruct verify.py::selftest is ERRORED (suite did not run) on the grid, cpu 8s; cause not yet read. | 2026-12-11T04:19:23Z: 2026-12-11: audiostruct pairing dropped (W3509); resubmitted with a pathsforward paydown (W2447: equivalent mutant given-human-kind-ignored removed with kind_of's redundant operand). Cause of mdstruct selftest ERRORED read: test_verify is needs_pandoc and the per-site target stages no pandoc. | 2026-12-11T04:21:25Z: 2026-12-11: github-67 PASS-SUBMIT on review/w3505-paydown c7f60cde4 (3-file delta vs r2, +2 -4; equivalence read from source, hand-edited baseline the only route since merged_baseline keeps a cell no log ran). Gaps stated: 36-case and planted-fails runs are transcripts; the 36-shard grid and baseline check are the gate's. | 2026-12-11T17:22:24Z: gate 2026-12-11: stack of W2447 plus W3505 refused, kine-latency guard TRIPPED and killed the run (no baseline verdict). Resubmit refused at submit: pathsforward/mutants-baseline now reads ok, so the paydown pairs no key. Needs a hooks, pycodemod or mdstruct mutants-baseline cell as partner.",
+      "issued_at": "2026-12-11T03:42:15Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3487",
+      "last_worked": "2026-12-11T17:22:24Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W3506",
+      "title": "hooks adds mikemol-procrun as a dev-only dependency and a one-line adapter shows runproc.run and procrun.run_process give the same Result on the audit calls",
+      "status": "ready",
+      "enables": [
+        "W3487"
+      ],
+      "touches": [
+        "bazel"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Grep how importdag and another dist name a sibling dev dependency in pyproject, requirements and BUILD; copy that shape for hooks; write the 127-parity adapter test; do not add a runtime edge.",
+      "evidence": "2026-12-11T03:43:45Z: 2026-12-10 read at eab878db0: hooks/pyproject.toml has [dependency-groups] dev = [\"pytest\", \"ruff==0.16.6\"] and no sibling dist; procrun/src/mikemol/procrun/proc.py has capture(argv, cwd, env, timeout, input_text) returning CompletedProcess[str] and raising on a missing program, where hooks runproc.run returns Result(returncode, stdout, stderr) and Result(127,\"\",note) on a missing program. The parity adapter is therefore: catch FileNotFoundError to the same 127 Result, map CompletedProcess fields. Open: how a hooks dev group names a sibling dist under bazel (a pip hub entry and uv.lock move) and the vendoring check (grep ~/github for a repo that vendors the hooks wheel; dev-only keeps the wheel metadata clean).",
+      "issued_at": "2026-12-11T03:42:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3487",
+      "last_worked": "2026-12-11T03:43:45Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3507",
+      "title": "hooks: a pycodemod edit set moves the census's moves-out tests of test_bar_fires into test_bar_audit.py with their helpers and constants, calling procrun",
+      "status": "ready",
+      "enables": [
+        "W3487"
+      ],
+      "touches": [
+        "bazel"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-11T03:42:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3487",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3508",
+      "title": "hooks: graph.json, dag.bzl and warrants are regenerated for test_bar_audit and the runproc site suite runs without selecting test_bar_fires",
+      "status": "ready",
+      "enables": [
+        "W3487"
+      ],
+      "touches": [
+        "bazel"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-11T03:42:17Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3487",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3509",
+      "title": "audiostruct mutants_23 shard is over half its CPU budget: give whisperx_site, main, stages and render each its own per-site target",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "audiostruct"
+      ],
+      "blocked_on": [
+        "W3513"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "audiostruct/gated-sites.txt names the heavy cells (whisperx_site 64 s, main.py::_run 50 s, stages 32 s) so each runs as its own per-site target and the shard drops them; mutants_gen --dist audiostruct --write emits both halves; then the audiostruct paydown (patch in scratchpad audiostruct_w2447.patch) pairs in the same stack",
+      "evidence": "2026-12-11T05:56:09Z: 2026-12-11 read: per-site targets exist only for hooks (hooks/sites, gated-sites.txt, gated_sites.bzl, .venv_deps). Moving audiostruct is a dist migration, atomized: W3511 (.venv_deps), W3512 (gated-sites + exclude_in), W3513 (generated sites, --check clean). Scratch worktree mtools-W3509 at eab878db0. The audiostruct paydown patch (W2447 short-results-truncated) is kept in the session scratchpad as audiostruct_w2447.patch.",
+      "issued_at": "2026-12-11T04:11:58Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3505",
+      "last_worked": "2026-12-11T05:56:09Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W3510",
+      "title": "repin_admission rebuilds a stack's new wheel at its named sha with mikemol-wheel and compares the sha256",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "repin"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-11T04:58:40Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3504",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3511",
+      "title": "audiostruct gains a .venv_deps target visible to audiostruct/sites, as hooks has (W1989)",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "audiostruct"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "W3512: audiostruct/gated-sites.txt and exclude_in",
+      "evidence": "2026-12-11T07:04:21Z: 2026-12-11 built in scratch tree mtools-W3509 (not landed): audiostruct/BUILD.bazel gains //audiostruct:.venv_deps (dev plus gpu hubs, visibility //audiostruct/sites:__subpackages__), as hooks has. bazel build //audiostruct:.venv_deps succeeded (BES bca9a0e3). Not yet a landed unit: it lowers no owed key, so it rides with W3512 and W3513 and the audiostruct paydown in one stack.",
+      "issued_at": "2026-12-11T05:55:59Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3509",
+      "last_worked": "2026-12-11T07:04:21Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W3512",
+      "title": "audiostruct lists its three heaviest cells in gated-sites.txt and its mutants_sharded takes exclude_in from gated_sites.bzl",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "audiostruct"
+      ],
+      "blocked_on": [
+        "W3511"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "",
+      "evidence": "2026-12-11T18:38:52Z: 2026-12-11: nemik-rank --pace now reads audiostruct/mutants-baseline ok (2 left), so the audiostruct paydown this chain was to pair is not owed; the chain is no longer on the critical path. W3511 .venv_deps edit now lives on branch w3511-audiostruct-sites in the main workspace (the W3509 scratch tree is removed, patch kept in the scratchpad). Hooks cells are the owed pairing.",
+      "issued_at": "2026-12-11T05:55:59Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3509",
+      "last_worked": "2026-12-11T18:38:52Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W3513",
+      "title": "mutants_gen --dist audiostruct --write emits audiostruct/sites for every module and --check is clean",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "audiostruct"
+      ],
+      "blocked_on": [
+        "W3512"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "",
+      "evidence": "2026-12-11T18:38:53Z: 2026-12-11: nemik-rank --pace now reads audiostruct/mutants-baseline ok (2 left), so the audiostruct paydown this chain was to pair is not owed; the chain is no longer on the critical path. W3511 .venv_deps edit now lives on branch w3511-audiostruct-sites in the main workspace (the W3509 scratch tree is removed, patch kept in the scratchpad). Hooks cells are the owed pairing.",
+      "issued_at": "2026-12-11T05:56:00Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3509",
+      "last_worked": "2026-12-11T18:38:53Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W3514",
+      "title": "pathsforward --drop of a card that holds file leases releases them, as --update --status does",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Pair with a pathsforward mutants-baseline paydown, review ref, submit after W3505's gate lands",
+      "evidence": "2026-12-11T06:02:05Z: 2026-12-11 built in scratch tree mtools-W3509 (not landed): cli._drop calls lease.release after ops.drop and says how many it released; test_dropto adds test_a_drop_releases_the_leases_the_card_held_and_no_other_cards (fails on main's code, passes with the fix; W2 lease is the control); pathsforward suite 1515 pass under PYTHONPATH=src; ruff clean; warrant appended (dropto section). The installed writer pin (85cf5096) gets the fix only at a repin after landing. Not yet submitted: needs a pace paydown partner outside the stack in the gate.",
+      "issued_at": "2026-12-11T05:59:51Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2847",
+      "last_worked": "2026-12-11T06:02:05Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W3515",
+      "title": "nemik pace reads a pyproject key held by the counted tests/* assert exemption as behind with no fall possible",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pace",
+        "ratchet"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-11T17:22:24Z",
+      "minted_during": "interrupt",
+      "caused_by": null,
+      "last_worked": null,
       "ticks_blocked": 0
     }
   ],

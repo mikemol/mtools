@@ -1668,6 +1668,11 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "tests/test_barfires_census.py": {
+      "imports": [],
+      "reads": [],
+      "typing_only": []
+    },
     "tests/test_baselinedir.py": {
       "imports": [
         "src/mikemol/hooks/baselinedir.py"

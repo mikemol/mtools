@@ -20434,3 +20434,58 @@
   claim  = {W3498: a slice-2 name does not count as an answer, so a bare note is a defect.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_findings.py -k test_a_finding_resting_on_a_slice_2_name_alone_with_no_reason_is_reported},
 }
+
+@misc{hooks-barfires-census-test-naming-the-root-directly-reaches-outside,
+  section = {barfires_census},
+  title  = {W3505: `_DIST.parent` in the test's own body is a reach with no names between},
+  claim  = {W3505: `_DIST.parent` in the test's own body is a reach with no names between.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_barfires_census.py -k test_a_test_naming_the_root_directly_reaches_outside},
+}
+
+@misc{hooks-barfires-census-test-reaches-outside-through-a-constant,
+  section = {barfires_census},
+  title  = {W3505: a module constant built from `_DIST.parent` carries the reach to its readers},
+  claim  = {W3505: a module constant built from `_DIST.parent` carries the reach to its readers.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_barfires_census.py -k test_a_test_reaches_outside_through_a_constant},
+}
+
+@misc{hooks-barfires-census-test-reaches-outside-through-a-chain-of-helpers,
+  section = {barfires_census},
+  title  = {W3505: a helper that reads such a constant carries the reach through two names},
+  claim  = {W3505: a helper that reads such a constant carries the reach through two names.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_barfires_census.py -k test_a_test_reaches_outside_through_a_chain_of_helpers},
+}
+
+@misc{hooks-barfires-census-test-that-reads-only-inside-the-distribution-stays,
+  section = {barfires_census},
+  title  = {W3505: `_DIST / "src"` is inside, so a test reading only it is not a move},
+  claim  = {W3505: `_DIST / "src"` is inside, so a test reading only it is not a move.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_barfires_census.py -k test_a_test_that_reads_only_inside_the_distribution_stays},
+}
+
+@misc{hooks-barfires-census-only-test-functions-are-read-and-in-module-order,
+  section = {barfires_census},
+  title  = {W3505: a helper that reaches outside is no reading, and the order is the module's},
+  claim  = {W3505: a helper that reaches outside is no reading, and the order is the module's.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_barfires_census.py -k test_only_test_functions_are_read_and_in_module_order},
+}
+
+@misc{hooks-barfires-census-real-module-has-tests-on-both-sides-of-the-split,
+  section = {barfires_census},
+  title  = {W3505: test_bar_fires has audit tests that reach outside and tests that stay},
+  claim  = {W3505: test_bar_fires has audit tests that reach outside and tests that stay. The count
+            is not pinned here: the move W3507 makes changes it, and the census is what
+            the move reads, not a thing the module's size is held to.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_barfires_census.py -k test_the_real_module_has_tests_on_both_sides_of_the_split},
+}
+
+@misc{hooks-barfires-census-cycle-of-helpers-settles-on-what-its-members-reach-between-them,
+  section = {barfires_census},
+  title  = {W3505: `_a` and `_b` call each other and `_a` reaches the root through `_c`; both reach},
+  claim  = {W3505: `_a` and `_b` call each other and `_a` reaches the root through `_c`; both reach.
+            The walk-order bug this pins: with a cached depth-first walk, `_a` read
+            first left `_b` cached as not reaching, so a test of `_b` read as staying
+            although `_b` reaches through `_a`. The reading is the same whichever test
+            comes first.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_barfires_census.py -k test_a_cycle_of_helpers_settles_on_what_its_members_reach_between_them},
+}

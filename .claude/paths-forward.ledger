@@ -10861,3 +10861,32 @@
 2026-12-10T07:46:24Z  interrupt W3502 minted    -         "W2724 device control records the git version and the realpath of the git it ran, not the major alone (R493 V5, R510 F1c)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3498
 2026-12-10T07:46:24Z  interrupt W3503 minted    -         "W2724 device: a test that an exited bystander child of the test is still its owner's to reap after a forced copy (R510 C-bystanders, probe Z)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3498
 2026-12-10T21:53:46Z  interrupt W3504 minted    -         "Publish each built wheel's sha256 per source sha as a git object mtools carries, so a repin can compare against an origin"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2524
+2026-12-11T03:40:59Z  status W3499 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T03:41:00Z  status W3500 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T03:41:01Z  status W3501 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T03:41:01Z  status W3497 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T03:41:02Z  status W3496 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T03:41:03Z  status W3498 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T03:41:04Z  status W3462 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T03:41:04Z  status W3493 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T03:41:05Z  status W3252 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T03:42:15Z  interrupt W3505 minted    -         "hooks test_bar_fires: a census tool lists each of its 147 tests as moves-out (reads a repo path outside the dist) or stays, with the reason per test"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3487
+2026-12-11T03:42:16Z  interrupt W3506 minted    -         "hooks adds mikemol-procrun as a dev-only dependency and a one-line adapter shows runproc.run and procrun.run_process give the same Result on the audit calls"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3487
+2026-12-11T03:42:16Z  interrupt W3507 minted    -         "hooks: a pycodemod edit set moves the census's moves-out tests of test_bar_fires into test_bar_audit.py with their helpers and constants, calling procrun"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3487
+2026-12-11T03:42:17Z  interrupt W3508 minted    -         "hooks: graph.json, dag.bzl and warrants are regenerated for test_bar_audit and the runproc site suite runs without selecting test_bar_fires"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3487
+2026-12-11T03:42:23Z  status W3487 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T03:43:30Z  status W3505 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T04:11:58Z  interrupt W3509 minted    -         "audiostruct mutants_23 shard is over half its CPU budget: give whisperx_site, main, stages and render each its own per-site target"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3505
+2026-12-11T04:58:40Z  interrupt W3510 minted    -         "repin_admission rebuilds a stack's new wheel at its named sha with mikemol-wheel and compares the sha256"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3504
+2026-12-11T04:58:40Z  status W3504 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T05:55:46Z  status W3509 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T05:55:59Z  interrupt W3511 minted    -         "audiostruct gains a .venv_deps target visible to audiostruct/sites, as hooks has (W1989)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3509
+2026-12-11T05:55:59Z  interrupt W3512 minted    -         "audiostruct lists its three heaviest cells in gated-sites.txt and its mutants_sharded takes exclude_in from gated_sites.bzl"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3509
+2026-12-11T05:56:00Z  interrupt W3513 minted    -         "mutants_gen --dist audiostruct --write emits audiostruct/sites for every module and --check is clean"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3509
+2026-12-11T05:56:04Z  status W3512 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T05:56:05Z  status W3513 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T05:56:09Z  status W3509 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T05:59:51Z  interrupt W3514 minted    -         "pathsforward --drop of a card that holds file leases releases them, as --update --status does"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2847
+2026-12-11T06:02:05Z  status W3514 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T07:04:21Z  status W3511 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-11T17:22:24Z  interrupt W3515 minted    -         "nemik pace reads a pyproject key held by the counted tests/* assert exemption as behind with no fall possible"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

@@ -240,3 +240,4 @@ train_stale_head	A train judges an admission-needing group on the landed HEAD
 stackempty	An entry that changes nothing is refused at submit
 round_retro	Round retro (W3314): an off-round stack commits, and files a retro card naming why each card is outside the round
 round_wake	Round wake (W3359): a new publication that changes the work in hand ends the watch
+barfires_census	The census of test_bar_fires' tests that reach outside the distribution
