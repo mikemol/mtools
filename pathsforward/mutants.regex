@@ -417,8 +417,7 @@ src/mikemol/pathsforward/addblocker.py|closed-card-held|    if status not in HOL
 src/mikemol/pathsforward/addblocker.py|blank-blocker-accepted|    if not blocker\.strip\(\):|    if False:|def=fields
 src/mikemol/pathsforward/model.py|freed-card-returns-ready-not-as-it-was|    rec\["status"\] = prior if prior in \{"ready", "working"\} else "ready"|    rec["status"] = "ready"|def=relieve
 src/mikemol/pathsforward/ops.py|add-blocker-never-applied|    if upd\.add_blocker is not None:|    if False:|def=_held
-src/mikemol/pathsforward/addblocker.py|human-ask-relabelled-by-an-agent-blocker|    if "human" in \{held, given\}:|    if "human" in {given}:|def=kind_of
-src/mikemol/pathsforward/addblocker.py|given-human-kind-ignored|    if "human" in \{held, given\}:|    if "human" in {held}:|def=kind_of
+src/mikemol/pathsforward/addblocker.py|human-ask-relabelled-by-an-agent-blocker|    if held == "human":|    if given == "human":|def=kind_of
 src/mikemol/pathsforward/cli.py|all-flag-ignored-by-blocked-on-list|    limit = None if ctx\.opts\.get\("all"\) is True else blockedlist\.LIMIT|    limit = blockedlist.LIMIT|def=_blocked_on_list
 # A card whose stack is queued or in the gate draws no ATOMIZE advice (W2096).
 src/mikemol/pathsforward/inflight.py|withdrawn-stack-counted-as-live|        if fields\.get\("state"\) in LIVE and isinstance\(names, list\):|        if isinstance(names, list):|def=cards_of

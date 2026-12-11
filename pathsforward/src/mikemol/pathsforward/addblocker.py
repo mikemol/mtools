@@ -33,7 +33,7 @@ def kind_of(w: Json, given: str | None) -> str:
 
     """
     held = text(w, "blocked_kind") if text(w, "status") == "blocked" else ""
-    if "human" in {held, given}:
+    if held == "human":
         return "human"
     return given or held or "agent"
 
