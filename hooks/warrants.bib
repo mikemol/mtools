@@ -20489,3 +20489,19 @@
             comes first.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_barfires_census.py -k test_a_cycle_of_helpers_settles_on_what_its_members_reach_between_them},
 }
+
+@misc{hooks-wheel-build-that-exits-zero-and-leaves-no-wheel-is-a-failure-not-a-pass,
+  section = {wheel},
+  title  = {Exit 1, the missing wheel named, and no record printed for a dist that has none},
+  claim  = {Exit 1, the missing wheel named, and no record printed for a dist that has none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_wheel.py -k test_a_build_that_exits_zero_and_leaves_no_wheel_is_a_failure_not_a_pass},
+}
+
+@misc{hooks-subagent-guard-wrapped-notice-that-says-swarm-authorises-nothing-after-plain-words,
+  section = {subagent_guard},
+  title  = {The operator's newest typed words are plain ones; a notice naming the phrase is not typed},
+  claim  = {The operator's newest typed words are plain ones; a notice naming the phrase is not
+            typed. Here no earlier typed message authorises, so reading the notice as
+            typed would be the only way this dispatch could pass.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_subagent_guard.py -k test_a_wrapped_notice_that_says_swarm_authorises_nothing_after_plain_words},
+}

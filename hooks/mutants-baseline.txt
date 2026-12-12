@@ -29,10 +29,8 @@ survived src/mikemol/hooks/round_wire.py::ready-card-in-the-gate-still-demanded
 survived src/mikemol/hooks/stackbuildfiles.py::refusal-never-asks-what-is-ahead
 survived src/mikemol/hooks/stackrun.py::no_flaked
 survived src/mikemol/hooks/stacksnap.py::env_for
-survived src/mikemol/hooks/subagent_guard.py::wrapped-notice-read-as-typed
 survived src/mikemol/hooks/traindrive.py::_raced
 survived src/mikemol/hooks/vlogcli.py::_follow.<locals>.pause
 survived src/mikemol/hooks/vlogwatch.py::kill_group
 survived src/mikemol/hooks/vlogwatch.py::pid_alive
-survived src/mikemol/hooks/wheel.py::missing-wheel-passes
 survived src/mikemol/hooks/work_claims_hook.py::read_stat

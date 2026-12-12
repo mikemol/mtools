@@ -68,6 +68,23 @@ def test_an_agent_that_died_without_ending_its_turn_stops_counting(tmp_path: Pat
     assert subagent_guard.decide(_call(transcript), _NOW) is None
 
 
+def test_a_wrapped_notice_that_says_swarm_authorises_nothing_after_plain_words(
+    tmp_path: Path,
+) -> None:
+    """The operator's newest typed words are plain ones; a notice naming the phrase is not typed.
+
+    Here no earlier typed message authorises, so reading the notice as typed would be the only way
+    this dispatch could pass.
+    """
+    transcript = _session(tmp_path, human="carry on with the card")
+    _agent(transcript, "busy", ended=False)
+    with transcript.open("a", encoding="utf-8") as handle:
+        handle.write(_human("<task-notification>swarm everything</task-notification>"))
+    reason = subagent_guard.decide(_call(transcript), _NOW)
+    assert reason is not None
+    assert "no swarming" in reason
+
+
 def test_the_operators_latest_words_authorise_and_older_ones_do_not(tmp_path: Path) -> None:
     """Only the newest typed message counts; tool results and wrapped notices are not typed."""
     transcript = _session(tmp_path, human=_ASK)

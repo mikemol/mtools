@@ -35,10 +35,11 @@ EXIT_BUILD = 3
 class _Tools:
     """A fake git and uv: archive writes a tar, build writes a wheel and records what it saw."""
 
-    def __init__(self, *, fail_build: bool = False) -> None:
+    def __init__(self, *, fail_build: bool = False, no_wheel: bool = False) -> None:
         self.calls: list[list[str]] = []
         self.mtimes: list[float] = []
         self.fail_build = fail_build
+        self.no_wheel = no_wheel
 
     def __call__(self, argv: Sequence[str], cwd: Path) -> tuple[int, str]:
         self.calls.append(list(argv))
@@ -55,6 +56,8 @@ class _Tools:
     def _build(self, argv: Sequence[str], cwd: Path) -> tuple[int, str]:
         if self.fail_build:
             return EXIT_BUILD, "uv exploded"
+        if self.no_wheel:
+            return 0, ""
         self.mtimes.append((cwd / "pyproject.toml").stat().st_mtime)
         text = (cwd / "pyproject.toml").read_text(encoding="utf-8")
         version = text.split('version = "')[1].split('"')[0]
@@ -132,6 +135,17 @@ def test_a_failed_build_is_exit_one_with_the_dist_named(
     captured = capsys.readouterr()
     assert code == 1
     assert "uv build atomicwrite failed (exit 3)" in captured.err
+    assert not captured.out
+
+
+def test_a_build_that_exits_zero_and_leaves_no_wheel_is_a_failure_not_a_pass(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Exit 1, the missing wheel named, and no record printed for a dist that has none."""
+    code = wheel.main(_args(tmp_path / "out", "--mtools", str(tmp_path)), _Tools(no_wheel=True))
+    captured = capsys.readouterr()
+    assert code == 1
+    assert "a built wheel is missing from the output directory" in captured.err
     assert not captured.out
 
 
