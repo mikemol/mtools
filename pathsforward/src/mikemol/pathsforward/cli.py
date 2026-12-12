@@ -2747,6 +2747,11 @@ def _drop(ctx: Ctx) -> int:
                 return EXIT_OK
             dropto.apply(state, found, sym, survivor)
         ops.drop(state, sym, reason, ctx.stamp(), account)
+        # ⚑ A RESIDUE CARD CANNOT TAKE `--update`, SO THE LEASES IT HELD HAD NO OTHER WAY OUT
+        # (nemik:W2847): the dropped W924 kept four, and every tick-open printed them as MOVED.
+        dropped_leases = lease.release(state, sym)
+        if dropped_leases:
+            _say(f"{sym} released {dropped_leases} lease(s)")
         released = dropto.release(state, sym) if survivor is None else []
         if released:
             _say(f"{sym} removed from the blocked_on of {', '.join(released)}")

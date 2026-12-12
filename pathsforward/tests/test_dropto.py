@@ -126,6 +126,38 @@ def test_a_plain_drop_takes_the_card_out_of_blocked_on_and_readies_what_it_alone
     assert "W1 removed from the blocked_on of W3, W4" in capsys.readouterr().out
 
 
+def _lease(waypoint: str, tag: str) -> Rec:
+    return {
+        "tag": tag,
+        "holder": "tick-a",
+        "waypoint": waypoint,
+        "base_sha": "abc",
+        "taken_at": "2026-10-16T08:00:00Z",
+        "renewed_at": "2026-10-16T08:00:00Z",
+        "expires_at": "2099-01-01T00:00:00Z",
+    }
+
+
+def _held(path: Path) -> list[str]:
+    doc = cast("Rec", json.loads(path.read_text(encoding="utf-8")))
+    return [str(x["waypoint"]) for x in cast("list[Rec]", doc.get("leases", []))]
+
+
+def test_a_drop_releases_the_leases_the_card_held_and_no_other_cards(tmp_path: Path) -> None:
+    """nemik:W2847: a residue card cannot take --update; a neighbour's lease is the control."""
+    path = _file(tmp_path, _card("W1", status="working"), _card("W2", status="working"))
+    doc = cast("Rec", json.loads(path.read_text(encoding="utf-8")))
+    doc["leases"] = [
+        _lease("W1", "file:a.py!w"),
+        _lease("W1", "file:b.py!w"),
+        _lease("W2", "file:c.py!w"),
+    ]
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    assert _held(path) == ["W1", "W1", "W2"]
+    assert cli.main(["--state", str(path), _DROP, "W1", "gone"]) == 0
+    assert _held(path) == ["W2"]
+
+
 def test_a_plain_drop_leaves_the_enables_edges_alone(tmp_path: Path) -> None:
     """Only blocked_on is released: a card the dropped one enabled keeps its own edge list."""
     path = _file(tmp_path, _card("W1"), _card("W2", enables=["W1"]))

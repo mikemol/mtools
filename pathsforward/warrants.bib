@@ -8645,3 +8645,10 @@
             refusal.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_g0gate.py -k test_a_lock_after_a_recorded_close_still_refuses_without_a_g0},
 }
+
+@misc{pathsforward-dropto-drop-releases-the-leases-the-card-held-and-no-other-cards,
+  section = {dropto},
+  title  = {nemik:W2847: a residue card cannot take --update; a neighbour's lease is the control},
+  claim  = {nemik:W2847: a residue card cannot take --update; a neighbour's lease is the control.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_dropto.py -k test_a_drop_releases_the_leases_the_card_held_and_no_other_cards},
+}
