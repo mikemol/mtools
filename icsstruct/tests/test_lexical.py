@@ -135,6 +135,25 @@ def test_a_colon_inside_a_quoted_parameter_is_not_the_split() -> None:
     )
 
 
+def test_a_lower_case_property_name_is_upper_cased() -> None:
+    """RFC 5545 §3.1 names are case-insensitive, so the split carries the upper-case form."""
+    split = split_content_line("summary:Lunch")
+    assert not isinstance(split, str)
+    assert split.name == "SUMMARY"
+
+
+def test_an_empty_property_name_is_malformed_with_its_reason() -> None:
+    """A line that starts at its colon names nothing, so it is a reason and not a split."""
+    assert split_content_line(":value") == "empty property name"
+    assert split_content_line(";CN=x:value") == "empty property name"
+
+
+def test_a_parameter_without_a_key_or_without_an_equals_is_malformed() -> None:
+    """Each half of NAME=VALUE is needed on its own: no `=`, and no name before the `=`."""
+    assert split_content_line("X;FOO:v") == "parameter 'FOO' is not NAME=VALUE"
+    assert split_content_line("X;=v:v") == "parameter '=v' is not NAME=VALUE"
+
+
 def test_sibling_components_are_told_apart_by_ordinal() -> None:
     """Two VEVENTs in one calendar give their properties distinct paths."""
     uids = [

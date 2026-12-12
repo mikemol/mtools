@@ -305,3 +305,24 @@
   claim  = {An empty X-WR-CALNAME names nothing: the calendar's own next one is the label.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_source.py -k test_an_empty_calname_is_skipped_and_the_next_one_labels_the_calendar},
 }
+
+@misc{icsstruct-lexical-lower-case-property-name-is-upper-cased,
+  section = {lexical},
+  title  = {RFC 5545 §3.1 names are case-insensitive, so the split carries the upper-case form},
+  claim  = {RFC 5545 §3.1 names are case-insensitive, so the split carries the upper-case form.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lexical.py -k test_a_lower_case_property_name_is_upper_cased},
+}
+
+@misc{icsstruct-lexical-empty-property-name-is-malformed-with-its-reason,
+  section = {lexical},
+  title  = {A line that starts at its colon names nothing, so it is a reason and not a split},
+  claim  = {A line that starts at its colon names nothing, so it is a reason and not a split.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lexical.py -k test_an_empty_property_name_is_malformed_with_its_reason},
+}
+
+@misc{icsstruct-lexical-parameter-without-a-key-or-without-an-equals-is-malformed,
+  section = {lexical},
+  title  = {Each half of NAME=VALUE is needed on its own: no `=`, and no name before the `=`},
+  claim  = {Each half of NAME=VALUE is needed on its own: no `=`, and no name before the `=`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lexical.py -k test_a_parameter_without_a_key_or_without_an_equals_is_malformed},
+}
