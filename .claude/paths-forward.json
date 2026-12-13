@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3515,
+  "counter": 3516,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -40559,11 +40559,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Corrected by the operator (2026-10-22, real user turn): thousands of targets are fine when the build files are properly hierarchical, so go EXHAUSTIVE, not grouped: one target per mutation site, generated into one BUILD file per module package (a root file loads a macro, each module's file holds only its own sites), declared inputs the mutated module's source, the tests that reach it (importdag) and the runner, so editing a module reruns that module's sites and every other site hits the cache. No shard count, no hash, no balancing table: balance is each site's own cost. Risks to measure first, not assume: bazel analysis and per-target startup at thousands of targets, and the gate's per-target metric series (mikemol.gate.target.* carries a target label, so thousands of targets may exceed luthen's family ceiling: ask luthen-observability before the first run). Atomize: (1) measure per-site CPU and startup in the current runner, (2) importdag gives each module's reaching tests, (3) a generator writes the hierarchical BUILD files from the mutants.regex and the site finder (W1761 is its single site finder), (4) shardgate and the gate metrics are told sites are targets. Do not extend the flat 131.",
-      "evidence": "2026-10-23: 2026-10-22: operator (a real user turn in session 0709aae6, after the 102 to 131 reshard of W1831's stack): 'This is a flat sharding model, and that's not great.' Not yet verified by transcript as a ruling; it is a critique of the model, carded as W1833. | 2026-10-23: 2026-10-22: operator, real user turn: 'Plus, flat sharding kills caching. You want either exhaustive sharding or targeted sharding.' Both turns recorded as critiques, not yet verified by transcript as a ruling. | 2026-10-23: 2026-10-22: operator, real user turn: 'Why not one target per site: exhaustive sharding would make thousands of targets. that's not a bad thing, if the build files are properly hierarchical.' Recorded as a critique, not yet verified by transcript as a ruling. | 2026-10-23: 2026-10-22: operator, real user turn: 'Scale: bazel analysis and per-target startup at thousands of targets. yay, analysis cache!' Taken as: analysis cost at thousands of targets is paid once by skyframe's analysis cache and is not a risk to design around. What stays to measure is per-action cost (sandbox setup per site) and the gate-metrics cardinality, not analysis. | 2026-10-23: 2026-10-22: operator, real user turn: per-action sandbox setup per site 'is good and proper': the sandbox is set up when inputs change, and with results cached that is a one-off cost for that action with those inputs. Dropped as a risk. The one open measurement is the gate-metrics cardinality (mikemol.gate.target.* carries a target label), to ask luthen-observability before the first run. | 2026-10-23: 2026-10-22: step (2) of W1833 already exists in the runner: check_mutants/mutate_runner.py selected_tests(dist, rel) (W1519) picks the test files that can see a module from the dist's graph.json (importdag, W1503) by import cone plus the files a test declares it reads, and returns an empty list (run everything) when there is no graph or it does not name the module. The generator should reuse it for each target's declared test inputs and keep its unknown-means-everything rule. Remaining atomization: (1) per-site CPU, (3) the hierarchical BUILD generator, (4) shardgate and metrics.",
+      "evidence": "2026-10-23: 2026-10-22: operator (a real user turn in session 0709aae6, after the 102 to 131 reshard of W1831's stack): 'This is a flat sharding model, and that's not great.' Not yet verified by transcript as a ruling; it is a critique of the model, carded as W1833. | 2026-10-23: 2026-10-22: operator, real user turn: 'Plus, flat sharding kills caching. You want either exhaustive sharding or targeted sharding.' Both turns recorded as critiques, not yet verified by transcript as a ruling. | 2026-10-23: 2026-10-22: operator, real user turn: 'Why not one target per site: exhaustive sharding would make thousands of targets. that's not a bad thing, if the build files are properly hierarchical.' Recorded as a critique, not yet verified by transcript as a ruling. | 2026-10-23: 2026-10-22: operator, real user turn: 'Scale: bazel analysis and per-target startup at thousands of targets. yay, analysis cache!' Taken as: analysis cost at thousands of targets is paid once by skyframe's analysis cache and is not a risk to design around. What stays to measure is per-action cost (sandbox setup per site) and the gate-metrics cardinality, not analysis. | 2026-10-23: 2026-10-22: operator, real user turn: per-action sandbox setup per site 'is good and proper': the sandbox is set up when inputs change, and with results cached that is a one-off cost for that action with those inputs. Dropped as a risk. The one open measurement is the gate-metrics cardinality (mikemol.gate.target.* carries a target label), to ask luthen-observability before the first run. | 2026-10-23: 2026-10-22: step (2) of W1833 already exists in the runner: check_mutants/mutate_runner.py selected_tests(dist, rel) (W1519) picks the test files that can see a module from the dist's graph.json (importdag, W1503) by import cone plus the files a test declares it reads, and returns an empty list (run everything) when there is no graph or it does not name the module. The generator should reuse it for each target's declared test inputs and keep its unknown-means-everything rule. Remaining atomization: (1) per-site CPU, (3) the hierarchical BUILD generator, (4) shardgate and metrics. | 2026-12-12T23:29:28Z: 2026-12-12 luthen-observability:W1568 landed a3154701: each mikemol.gate.target.* family (cpu.seconds, wall.seconds, children, failed) has a series ceiling of 9000, labels target, kind, repo. Per-site labels fit. Nothing alerts on the ceiling yet (luthen-observability:W3129); tell them if a family would pass 9000.",
       "issued_at": "2026-10-23T00:15:10Z",
       "minted_during": "interrupt",
       "caused_by": "operator",
-      "last_worked": "2026-10-24T00:38:06Z",
+      "last_worked": "2026-12-12T23:29:28Z",
       "ticks_blocked": 250,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:Y",
@@ -56065,23 +56065,21 @@
     {
       "symbol": "W2447",
       "title": "Pay down audiostruct/mutants-baseline.txt (8 errored cells in 8 of 24 shards)",
-      "status": "blocked",
+      "status": "ready",
       "enables": [
         "W2340"
       ],
       "touches": [
         "file:audiostruct/mutants-baseline.txt"
       ],
-      "blocked_on": [
-        "W2887"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Cause UNREAD. Read one failing shard log's first failing test, stage what it needs, regenerate.",
-      "evidence": "2026-11-16T05:52:55Z: 2026-11-16 W2447's cause is being read by the W2445 audit run (audiostruct is one of its four dists, bazel test //audiostruct:mutants in scratch/W2445 with the corrected control parse): if the 8 errored cells are the same parse defect the baseline falls to zero; if not, the first failing control in its test.logs names the cause. Result recorded when the run ends. | 2026-12-10T11:58:11Z: 2026-12-10 EXCEPTION on record: the audiostruct render.transcript-unterminated baseline line was removed by hand after the bazel kill reading (shard 27, 0 rises 0 stale), not through mutate_runner --write-baseline over all 34 logs, because I stopped the other shards to free the gate. Same single deleted line; the gate judges it. github-67 read the delta after the fact: PASS, nothing REQUIRED. Next paydown: use the generator over the complete log set, or say why not. | 2026-12-11T03:41:05Z: 2026-12-10 landed b06d2cc87: render.transcript-unterminated killed and its baseline line removed (hand-removal exception recorded above). Card stays: audiostruct baseline still holds main.py::_run and stages.py::short-results-truncated. | 2026-12-12T01:32:23Z: paydowns landed 2026-12-11: 2c346a750 hooks privacy_audit/privacy_shipped no-judge cells; 3fcbfea30 pathsforward given-human-kind-ignored (equivalent mutant)",
+      "evidence": "2026-11-16T05:52:55Z: 2026-11-16 W2447's cause is being read by the W2445 audit run (audiostruct is one of its four dists, bazel test //audiostruct:mutants in scratch/W2445 with the corrected control parse): if the 8 errored cells are the same parse defect the baseline falls to zero; if not, the first failing control in its test.logs names the cause. Result recorded when the run ends. | 2026-12-10T11:58:11Z: 2026-12-10 EXCEPTION on record: the audiostruct render.transcript-unterminated baseline line was removed by hand after the bazel kill reading (shard 27, 0 rises 0 stale), not through mutate_runner --write-baseline over all 34 logs, because I stopped the other shards to free the gate. Same single deleted line; the gate judges it. github-67 read the delta after the fact: PASS, nothing REQUIRED. Next paydown: use the generator over the complete log set, or say why not. | 2026-12-11T03:41:05Z: 2026-12-10 landed b06d2cc87: render.transcript-unterminated killed and its baseline line removed (hand-removal exception recorded above). Card stays: audiostruct baseline still holds main.py::_run and stages.py::short-results-truncated. | 2026-12-12T01:32:23Z: paydowns landed 2026-12-11: 2c346a750 hooks privacy_audit/privacy_shipped no-judge cells; 3fcbfea30 pathsforward given-human-kind-ignored (equivalent mutant) | 2026-12-12T22:31:19Z: landed 5673b9e59 (icsstruct empty-name, name-case, two parameter cells) and 6691d236b (hooks wheel missing-wheel-passes, subagent_guard wrapped-notice-read-as-typed); hooks/warrants.bib gained 2 warrants | 2026-12-13T00:49:32Z: 2026-12-12: stack_w2447c (icsstruct last 5 lexical cells + pycodemod narrowing position-name-read-as-a-key; review/w2447-ics2 2537c8d85 and review/w2447-pyc 96a3105d8, both PASS-SUBMIT) refused twice by kine-latency trips (W3434); resubmit waits on a luthen kine-latency reading via github-67. audiostruct short-results-truncated parked: //audiostruct:mutants_23 is past half the CPU budget until W3511 per-site targets.",
       "issued_at": "2026-11-14T03:58:43Z",
       "minted_during": "interrupt",
       "caused_by": "W2340",
-      "last_worked": "2026-12-12T01:32:23Z",
+      "last_worked": "2026-12-13T00:53:39Z",
       "ticks_blocked": 0,
       "weight": 19,
       "completed": null,
@@ -76880,11 +76878,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Make a freeze reach the bazel server of the guarded workspace, write the freeze event when it happens, record the duration, with a test for each; only then ask luthen-observability to change the row",
-      "evidence": "2026-12-05T02:12:04Z: Read 2026-12-05: yes, it can pause. fence/policy.py already accepts action = freeze (W2356) with resume_samples, max_frozen_samples and on_cap. The host row in ~/.config/mikemol/guards.toml declares no action, so a trip is a one-shot SIGINT to bazel. The row's limits are the operator's ruling of 2026-10-07, written in that file's header. No tracked copy of the file was found in mtools. Nothing changed. | 2026-12-05T02:13:28Z: github-20's reading (the host's, operator being told): switching SIGINT to freeze is a row change for luthen-observability, limits untouched, under conditions a-d. Read from source 2026-12-05: freeze stops descendants of the commit process; bazel servers are daemonized (parent is the user systemd), so the server keeps building: DO NOT switch the row yet. (a) resumes after resume_hold readable samples at or under the limit, capped by max_frozen_samples (test_freeze.py). (b) not met: events are written only after the command exits. (c) not met: no duration, and 'at' is the command's end time. (d) a frozen client keeps its membudget hold and the commit claim. | 2026-12-05T02:14:54Z: github-20 withdrew its reading: the host row stays SIGINT. The pause is fence work first (W3435 reach the writer, W3436 events and series while frozen, W3437 budget and claim), then propose the row. luthen-observability holds the opt-in under its W3176 and W3177 and owns guards.toml (user/guards.toml, installed by its user apply). | 2026-12-10T19:29:51Z: 2026-12-10 second incident for mtools gates: the 6-commit stack W3493+W2447+W3499+W3500+W3501+W3498 ran 997 of 2137 tests (2098 pass, 39 skipped), then guard kine-latency TRIPPED over 4 for 6 samples and signalled the bazel build (bazel pids 1239226 2524367 2700852): \"ERROR: build interrupted\" (BES 1cb13152-179d-4c68-8cd9-ee96b141a714). The domain witness that followed read \"//ratchet:mypy is red BEFORE the probe\", a consequence of the interrupted build, not a verdict on the stack. First incident: the same stack at 2794 s earlier today. Five hours of gate lost each time; github-67 has nemik hit by it too (host card W420). | 2026-12-12T01:31:59Z: github-67 2026-12-11 (a reading, not mine): luthen-observability read BuildBuddy for a nemik gate (595 targets, 2026-12-10, 6297 s wall); 4484 s passed before the first test ran, 592 SymlinkTree actions on btrfs over the busy RAID6; the 655 test actions took 1812 s. Cite github:W418 and luthen-observability:W3700. Not yet measured on an mtools gate: read one mtools gate's BES for SymlinkTree time before concluding it has the same shape.",
+      "evidence": "2026-12-05T02:12:04Z: Read 2026-12-05: yes, it can pause. fence/policy.py already accepts action = freeze (W2356) with resume_samples, max_frozen_samples and on_cap. The host row in ~/.config/mikemol/guards.toml declares no action, so a trip is a one-shot SIGINT to bazel. The row's limits are the operator's ruling of 2026-10-07, written in that file's header. No tracked copy of the file was found in mtools. Nothing changed. | 2026-12-05T02:13:28Z: github-20's reading (the host's, operator being told): switching SIGINT to freeze is a row change for luthen-observability, limits untouched, under conditions a-d. Read from source 2026-12-05: freeze stops descendants of the commit process; bazel servers are daemonized (parent is the user systemd), so the server keeps building: DO NOT switch the row yet. (a) resumes after resume_hold readable samples at or under the limit, capped by max_frozen_samples (test_freeze.py). (b) not met: events are written only after the command exits. (c) not met: no duration, and 'at' is the command's end time. (d) a frozen client keeps its membudget hold and the commit claim. | 2026-12-05T02:14:54Z: github-20 withdrew its reading: the host row stays SIGINT. The pause is fence work first (W3435 reach the writer, W3436 events and series while frozen, W3437 budget and claim), then propose the row. luthen-observability holds the opt-in under its W3176 and W3177 and owns guards.toml (user/guards.toml, installed by its user apply). | 2026-12-10T19:29:51Z: 2026-12-10 second incident for mtools gates: the 6-commit stack W3493+W2447+W3499+W3500+W3501+W3498 ran 997 of 2137 tests (2098 pass, 39 skipped), then guard kine-latency TRIPPED over 4 for 6 samples and signalled the bazel build (bazel pids 1239226 2524367 2700852): \"ERROR: build interrupted\" (BES 1cb13152-179d-4c68-8cd9-ee96b141a714). The domain witness that followed read \"//ratchet:mypy is red BEFORE the probe\", a consequence of the interrupted build, not a verdict on the stack. First incident: the same stack at 2794 s earlier today. Five hours of gate lost each time; github-67 has nemik hit by it too (host card W420). | 2026-12-12T01:31:59Z: github-67 2026-12-11 (a reading, not mine): luthen-observability read BuildBuddy for a nemik gate (595 targets, 2026-12-10, 6297 s wall); 4484 s passed before the first test ran, 592 SymlinkTree actions on btrfs over the busy RAID6; the 655 test actions took 1812 s. Cite github:W418 and luthen-observability:W3700. Not yet measured on an mtools gate: read one mtools gate's BES for SymlinkTree time before concluding it has the same shape. | 2026-12-13T00:48:21Z: 2026-12-12: two more kine-latency trips killed mtools gates of the icsstruct+pycodemod W2447 stack (bazel invocations be7aeeb2-8c71-4e90-a1dd-67896e0c5f47 and 867ac369-ebd7-494c-9b39-1941cc798fed), each refused as 'the hermetic suite: no target named', culprit unattributed, over 4 for 6 samples",
       "issued_at": "2026-12-05T02:11:30Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-12T01:31:59Z",
+      "last_worked": "2026-12-13T00:48:21Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -78405,21 +78403,21 @@
     {
       "symbol": "W3514",
       "title": "pathsforward --drop of a card that holds file leases releases them, as --update --status does",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "pathsforward"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "wait for the W2447/W3505 gate (submit_w3505f.out), then rebuild stack 2 over its sha and submit",
-      "evidence": "2026-12-11T06:02:05Z: 2026-12-11 built in scratch tree mtools-W3509 (not landed): cli._drop calls lease.release after ops.drop and says how many it released; test_dropto adds test_a_drop_releases_the_leases_the_card_held_and_no_other_cards (fails on main's code, passes with the fix; W2 lease is the control); pathsforward suite 1515 pass under PYTHONPATH=src; ruff clean; warrant appended (dropto section). The installed writer pin (85cf5096) gets the fix only at a repin after landing. Not yet submitted: needs a pace paydown partner outside the stack in the gate. | 2026-12-11T19:35:21Z: review/w3514-hooks 79cfb49c8 PASS-SUBMIT (github-67). Local: pathsforward suite 1515 pass, ruff and mypy clean. Stack 2 still needs: hooks/sites BUILD.bazel for wheel and subagent_guard regenerated and their two now-empty per-site mutants-baseline.txt deleted (mutants_gen --check clean in the main workspace, uncommitted on branch w3511-audiostruct-sites); rebuild over the first stack's landing sha; cut_tree.py has no deletion support yet.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-11T06:02:05Z: 2026-12-11 built in scratch tree mtools-W3509 (not landed): cli._drop calls lease.release after ops.drop and says how many it released; test_dropto adds test_a_drop_releases_the_leases_the_card_held_and_no_other_cards (fails on main's code, passes with the fix; W2 lease is the control); pathsforward suite 1515 pass under PYTHONPATH=src; ruff clean; warrant appended (dropto section). The installed writer pin (85cf5096) gets the fix only at a repin after landing. Not yet submitted: needs a pace paydown partner outside the stack in the gate. | 2026-12-11T19:35:21Z: review/w3514-hooks 79cfb49c8 PASS-SUBMIT (github-67). Local: pathsforward suite 1515 pass, ruff and mypy clean. Stack 2 still needs: hooks/sites BUILD.bazel for wheel and subagent_guard regenerated and their two now-empty per-site mutants-baseline.txt deleted (mutants_gen --check clean in the main workspace, uncommitted on branch w3511-audiostruct-sites); rebuild over the first stack's landing sha; cut_tree.py has no deletion support yet. | 2026-12-12T22:31:18Z: landed 3e840eee3: a --drop releases the leases the card held, with a test; gate green",
       "issued_at": "2026-12-11T05:59:51Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2847",
-      "last_worked": "2026-12-11T19:35:21Z",
+      "last_worked": "2026-12-12T22:31:18Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261212T223118Z"
     },
     {
       "symbol": "W3515",
@@ -78439,6 +78437,31 @@
       "caused_by": null,
       "last_worked": null,
       "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3516",
+      "title": "The kine p99 over the last 10 minutes is below 0.1 s, so the W2447 icsstruct and pycodemod stack may be resubmitted",
+      "status": "blocked",
+      "enables": [
+        "W2447"
+      ],
+      "touches": [
+        "kine-latency"
+      ],
+      "blocked_on": [
+        "nemik-witnesses"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "",
+      "evidence": "2026-12-13T00:53:21Z: 2026-12-12: luthen-observability:W3729 reading: kine p99 above 4 s at 00:22:30-00:25:30Z and 00:42:30-00:47:00Z, clean since about 00:49Z, cause not established; the end-of-gate cleanup hypothesis is not supported there. Working rule from github-67/luthen: do not start the gate while luthen's land gate and another repo's gate both run. If the guard trips a third time, record the trip time and every gate running then.",
+      "issued_at": "2026-12-13T00:53:17Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3434",
+      "last_worked": "2026-12-13T00:53:21Z",
+      "ticks_blocked": 0,
+      "witness": "max_over_time((histogram_quantile(0.99, sum by (le) (rate(kine_sql_time_seconds_bucket[5m]))))[10m:30s]) < 0.1",
+      "witness_lang": "promql",
+      "completed": null
     }
   ],
   "residue": [

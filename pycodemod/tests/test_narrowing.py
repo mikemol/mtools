@@ -54,6 +54,10 @@ def by_position(items, i):
     return items[i] + items[-1] + items[len(items) - 1]
 
 
+def by_position_name_alone(items, i):
+    return items[i]
+
+
 def sliced_and_keyed(rows, name):
     return rows[1:] + rows[name]
 
@@ -151,6 +155,11 @@ def test_dict_methods_alone_are_a_mapping_and_a_bare_operand_is_unconstrained() 
     """An operand alone shows nothing, so the traced type is kept; items() shows a mapping."""
     assert _kind("mapping_only", "table").kind == "mapping"
     assert _kind("operand", "n") == narrowing.Narrowed("unconstrained")
+
+
+def test_a_value_indexed_only_by_a_position_named_variable_is_a_sequence() -> None:
+    """W2447: `items[i]` alone is a position, since no literal or len() index says so as well."""
+    assert _kind("by_position_name_alone", "items").kind == "sequence"
 
 
 def test_a_value_subscripted_by_a_variable_key_is_a_mapping_and_by_a_position_a_sequence() -> None:

@@ -12,4 +12,3 @@ survived src/mikemol/pycodemod/cli_observe.py::run_pytest
 survived src/mikemol/pycodemod/cli_typealias.py::measure
 survived src/mikemol/pycodemod/cli_typedargs.py::run_tool
 survived src/mikemol/pycodemod/narrowing.py::_Walker.visit_For
-survived src/mikemol/pycodemod/narrowing.py::position-name-read-as-a-key

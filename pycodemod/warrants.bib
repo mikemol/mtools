@@ -7075,3 +7075,10 @@
   claim  = {`NDArray[...]`, `"Sink"` and `np.ndarray` each name their outer class.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_benchgrade.py -k test_head_reads_subscripts_strings_and_attributes},
 }
+
+@misc{pycodemod-narrowing-value-indexed-only-by-a-position-named-variable-is-a-sequence,
+  section = {narrowing},
+  title  = {W2447: `items[i]` alone is a position, since no literal or len() index says so as well},
+  claim  = {W2447: `items[i]` alone is a position, since no literal or len() index says so as well.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_narrowing.py -k test_a_value_indexed_only_by_a_position_named_variable_is_a_sequence},
+}
