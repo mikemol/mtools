@@ -167,6 +167,36 @@ def test_sibling_components_are_told_apart_by_ordinal() -> None:
     ]
 
 
+def test_a_lower_case_begin_and_end_name_the_same_component_as_upper_case() -> None:
+    """Component names are case-insensitive: a lower-case BEGIN opens VCALENDAR, END closes it."""
+    records = lex("begin:vcalendar\nX-A:1\nend:vcalendar\n")
+    assert [r.path for r in records if isinstance(r, ContentLine) and r.name == "X-A"] == [
+        (("VCALENDAR", 1),)
+    ]
+    assert not _malformed("begin:vcalendar\nend:vcalendar\n")
+    assert not _malformed("BEGIN:VCALENDAR\nEND:vcalendar\n")
+
+
+def test_an_end_closes_the_innermost_of_two_same_named_components() -> None:
+    """With BEGIN:X twice and one END:X, the outer one is the one left open."""
+    assert _malformed("BEGIN:X\nBEGIN:X\nEND:X\n") == [(1, "BEGIN:X is never closed")]
+
+
+def test_a_component_still_open_at_the_end_of_the_text_is_malformed() -> None:
+    """An unclosed BEGIN at end of input is reported, not silently accepted."""
+    assert _malformed("BEGIN:VCALENDAR\n") == [(1, "BEGIN:VCALENDAR is never closed")]
+
+
+def test_ordinals_restart_under_each_parent() -> None:
+    """The second VEVENT's only VALARM is VALARM 1 of that VEVENT, not VALARM 2 of the file."""
+    text = (
+        "BEGIN:VCALENDAR\nBEGIN:VEVENT\nBEGIN:VALARM\nEND:VALARM\nEND:VEVENT\n"
+        "BEGIN:VEVENT\nBEGIN:VALARM\nX-A:1\nEND:VALARM\nEND:VEVENT\nEND:VCALENDAR\n"
+    )
+    paths = [r.path for r in lex(text) if isinstance(r, ContentLine) and r.name == "X-A"]
+    assert paths == [(("VCALENDAR", 1), ("VEVENT", 2), ("VALARM", 1))]
+
+
 def test_an_orphan_continuation_and_an_empty_line_are_records() -> None:
     """An orphan continuation and an empty line cannot be content lines, and neither is dropped."""
     assert _malformed(" orphan\r\n\r\nX-OK:1\r\n") == [

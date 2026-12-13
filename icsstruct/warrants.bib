@@ -326,3 +326,31 @@
   claim  = {Each half of NAME=VALUE is needed on its own: no `=`, and no name before the `=`.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_lexical.py -k test_a_parameter_without_a_key_or_without_an_equals_is_malformed},
 }
+
+@misc{icsstruct-lexical-lower-case-begin-and-end-name-the-same-component-as-upper-case,
+  section = {lexical},
+  title  = {Component names are case-insensitive: a lower-case BEGIN opens VCALENDAR, END closes it},
+  claim  = {Component names are case-insensitive: a lower-case BEGIN opens VCALENDAR, END closes it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lexical.py -k test_a_lower_case_begin_and_end_name_the_same_component_as_upper_case},
+}
+
+@misc{icsstruct-lexical-end-closes-the-innermost-of-two-same-named-components,
+  section = {lexical},
+  title  = {With BEGIN:X twice and one END:X, the outer one is the one left open},
+  claim  = {With BEGIN:X twice and one END:X, the outer one is the one left open.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lexical.py -k test_an_end_closes_the_innermost_of_two_same_named_components},
+}
+
+@misc{icsstruct-lexical-component-still-open-at-the-end-of-the-text-is-malformed,
+  section = {lexical},
+  title  = {An unclosed BEGIN at end of input is reported, not silently accepted},
+  claim  = {An unclosed BEGIN at end of input is reported, not silently accepted.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lexical.py -k test_a_component_still_open_at_the_end_of_the_text_is_malformed},
+}
+
+@misc{icsstruct-lexical-ordinals-restart-under-each-parent,
+  section = {lexical},
+  title  = {The second VEVENT's only VALARM is VALARM 1 of that VEVENT, not VALARM 2 of the file},
+  claim  = {The second VEVENT's only VALARM is VALARM 1 of that VEVENT, not VALARM 2 of the file.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lexical.py -k test_ordinals_restart_under_each_parent},
+}
