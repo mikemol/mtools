@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3516,
+  "counter": 3521,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -34192,11 +34192,13 @@
       "issued_at": "2026-10-18T17:30:25Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-10-19T06:00:06Z",
-      "ticks_blocked": 255,
+      "last_worked": "2026-12-13T16:03:51Z",
+      "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:H/A:L/X:N/S:C/F:K/W:N",
-      "vector_source": "agent"
+      "vector_source": "agent",
+      "manifest": null,
+      "size_class": null
     },
     {
       "symbol": "W1584",
@@ -35998,25 +36000,30 @@
     {
       "symbol": "W1652",
       "title": "mikemol-otlp query LOGSQL prints VictoriaLogs records as JSON lines, resolving its endpoint as the write side does, and exits 3 when it is unknown",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [
         "otlp"
       ],
-      "blocked_on": [
-        "W1667"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Parked behind W1667, whose step is to give each released card a manifest (the files it touches) in rank order and return it to ready; the work is then: mikemol-otlp query LOGSQL prints VictoriaLogs records as JSON lines, resolving its endpoint as the write side does, and exits 3 when it is unknown",
       "evidence": "",
       "issued_at": "2026-10-18T23:55:13Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-11-17T22:09:26Z",
-      "ticks_blocked": 255,
+      "last_worked": "2026-12-13T16:03:15Z",
+      "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:L/E:N/C:N/I:N/A:N/X:N/S:U/F:U/W:N",
-      "vector_source": "agent"
+      "vector_source": "agent",
+      "manifest": [
+        "otlp/src/mikemol/otlp/cli.py",
+        "otlp/src/mikemol/otlp/logquery.py",
+        "otlp/tests/test_logquery.py",
+        "otlp/warrants.bib"
+      ],
+      "size_class": "small"
     },
     {
       "symbol": "W1653",
@@ -56075,11 +56082,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Cause UNREAD. Read one failing shard log's first failing test, stage what it needs, regenerate.",
-      "evidence": "2026-11-16T05:52:55Z: 2026-11-16 W2447's cause is being read by the W2445 audit run (audiostruct is one of its four dists, bazel test //audiostruct:mutants in scratch/W2445 with the corrected control parse): if the 8 errored cells are the same parse defect the baseline falls to zero; if not, the first failing control in its test.logs names the cause. Result recorded when the run ends. | 2026-12-10T11:58:11Z: 2026-12-10 EXCEPTION on record: the audiostruct render.transcript-unterminated baseline line was removed by hand after the bazel kill reading (shard 27, 0 rises 0 stale), not through mutate_runner --write-baseline over all 34 logs, because I stopped the other shards to free the gate. Same single deleted line; the gate judges it. github-67 read the delta after the fact: PASS, nothing REQUIRED. Next paydown: use the generator over the complete log set, or say why not. | 2026-12-11T03:41:05Z: 2026-12-10 landed b06d2cc87: render.transcript-unterminated killed and its baseline line removed (hand-removal exception recorded above). Card stays: audiostruct baseline still holds main.py::_run and stages.py::short-results-truncated. | 2026-12-12T01:32:23Z: paydowns landed 2026-12-11: 2c346a750 hooks privacy_audit/privacy_shipped no-judge cells; 3fcbfea30 pathsforward given-human-kind-ignored (equivalent mutant) | 2026-12-12T22:31:19Z: landed 5673b9e59 (icsstruct empty-name, name-case, two parameter cells) and 6691d236b (hooks wheel missing-wheel-passes, subagent_guard wrapped-notice-read-as-typed); hooks/warrants.bib gained 2 warrants | 2026-12-13T00:49:32Z: 2026-12-12: stack_w2447c (icsstruct last 5 lexical cells + pycodemod narrowing position-name-read-as-a-key; review/w2447-ics2 2537c8d85 and review/w2447-pyc 96a3105d8, both PASS-SUBMIT) refused twice by kine-latency trips (W3434); resubmit waits on a luthen kine-latency reading via github-67. audiostruct short-results-truncated parked: //audiostruct:mutants_23 is past half the CPU budget until W3511 per-site targets.",
+      "evidence": "2026-11-16T05:52:55Z: 2026-11-16 W2447's cause is being read by the W2445 audit run (audiostruct is one of its four dists, bazel test //audiostruct:mutants in scratch/W2445 with the corrected control parse): if the 8 errored cells are the same parse defect the baseline falls to zero; if not, the first failing control in its test.logs names the cause. Result recorded when the run ends. | 2026-12-10T11:58:11Z: 2026-12-10 EXCEPTION on record: the audiostruct render.transcript-unterminated baseline line was removed by hand after the bazel kill reading (shard 27, 0 rises 0 stale), not through mutate_runner --write-baseline over all 34 logs, because I stopped the other shards to free the gate. Same single deleted line; the gate judges it. github-67 read the delta after the fact: PASS, nothing REQUIRED. Next paydown: use the generator over the complete log set, or say why not. | 2026-12-11T03:41:05Z: 2026-12-10 landed b06d2cc87: render.transcript-unterminated killed and its baseline line removed (hand-removal exception recorded above). Card stays: audiostruct baseline still holds main.py::_run and stages.py::short-results-truncated. | 2026-12-12T01:32:23Z: paydowns landed 2026-12-11: 2c346a750 hooks privacy_audit/privacy_shipped no-judge cells; 3fcbfea30 pathsforward given-human-kind-ignored (equivalent mutant) | 2026-12-12T22:31:19Z: landed 5673b9e59 (icsstruct empty-name, name-case, two parameter cells) and 6691d236b (hooks wheel missing-wheel-passes, subagent_guard wrapped-notice-read-as-typed); hooks/warrants.bib gained 2 warrants | 2026-12-13T00:49:32Z: 2026-12-12: stack_w2447c (icsstruct last 5 lexical cells + pycodemod narrowing position-name-read-as-a-key; review/w2447-ics2 2537c8d85 and review/w2447-pyc 96a3105d8, both PASS-SUBMIT) refused twice by kine-latency trips (W3434); resubmit waits on a luthen kine-latency reading via github-67. audiostruct short-results-truncated parked: //audiostruct:mutants_23 is past half the CPU budget until W3511 per-site targets. | 2026-12-13T02:04:12Z: 2026-12-13: landed 773eb68db (icsstruct last 5 lexical cells; icsstruct baseline now header-only) and b4cfea674 (pycodemod narrowing position-name-read-as-a-key), gate invocation 35bcecba-502f-4e85-b877-59a75e6f976a, after two kine-latency-killed runs (W3434). Owed mutants keys left: audiostruct 2 (short-results-truncated parked until W3511 sites), mdstruct 1, pycodemod 11.",
       "issued_at": "2026-11-14T03:58:43Z",
       "minted_during": "interrupt",
       "caused_by": "W2340",
-      "last_worked": "2026-12-13T00:53:39Z",
+      "last_worked": "2026-12-13T02:04:12Z",
       "ticks_blocked": 0,
       "weight": 19,
       "completed": null,
@@ -78441,27 +78448,115 @@
     {
       "symbol": "W3516",
       "title": "The kine p99 over the last 10 minutes is below 0.1 s, so the W2447 icsstruct and pycodemod stack may be resubmitted",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W2447"
       ],
       "touches": [
         "kine-latency"
       ],
-      "blocked_on": [
-        "nemik-witnesses"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "",
-      "evidence": "2026-12-13T00:53:21Z: 2026-12-12: luthen-observability:W3729 reading: kine p99 above 4 s at 00:22:30-00:25:30Z and 00:42:30-00:47:00Z, clean since about 00:49Z, cause not established; the end-of-gate cleanup hypothesis is not supported there. Working rule from github-67/luthen: do not start the gate while luthen's land gate and another repo's gate both run. If the guard trips a third time, record the trip time and every gate running then.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-13T00:53:21Z: 2026-12-12: luthen-observability:W3729 reading: kine p99 above 4 s at 00:22:30-00:25:30Z and 00:42:30-00:47:00Z, clean since about 00:49Z, cause not established; the end-of-gate cleanup hypothesis is not supported there. Working rule from github-67/luthen: do not start the gate while luthen's land gate and another repo's gate both run. If the guard trips a third time, record the trip time and every gate running then. | 2026-12-13T01:03:38Z: witness held at 2026-12-13T01:03:38.601707+00:00: {\"promql\": {\"max_over_time((histogram_quantile(0.99, sum by (le) (rate(kine_sql_time_seconds_bucket[5m]))))[10m:30s]) < 0.1\": {\"empty\": false, \"values\": [0.0035987500000000117]}}} | 2026-12-13T02:04:14Z: no commit: the witness held at 2026-12-13T00:59:04Z (p99 0.0142 s); the stack was resubmitted and landed b4cfea674",
       "issued_at": "2026-12-13T00:53:17Z",
       "minted_during": "interrupt",
       "caused_by": "W3434",
-      "last_worked": "2026-12-13T00:53:21Z",
+      "last_worked": "2026-12-13T02:04:14Z",
       "ticks_blocked": 0,
       "witness": "max_over_time((histogram_quantile(0.99, sum by (le) (rate(kine_sql_time_seconds_bucket[5m]))))[10m:30s]) < 0.1",
       "witness_lang": "promql",
-      "completed": null
+      "completed": "20261213T010338Z"
+    },
+    {
+      "symbol": "W3517",
+      "title": "otlp: a trace verb sends several spans of one trace in a single request",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "otlp"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-13T13:12:45Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W3756",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3518",
+      "title": "otlp: a decode verb reads an OTLP payload file offline and prints its spans or datapoints",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "otlp"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-13T13:12:45Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W3756",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3519",
+      "title": "endpoints: a mikemol-endpoints command answers one JSON document with the address and as_of for a name on the host side",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "endpoints"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-13T15:22:01Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W2809",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3520",
+      "title": "endpoints: the resolver accepts a grpc address, so the BuildBuddy BES endpoint resolves",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "endpoints"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-13T15:22:01Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W2809",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3521",
+      "title": "pathsforward: --update flags a next step or evidence line that says the card waits on a card its blocked_on does not carry",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-13T15:22:55Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2615",
+      "last_worked": null,
+      "ticks_blocked": 0
     }
   ],
   "residue": [

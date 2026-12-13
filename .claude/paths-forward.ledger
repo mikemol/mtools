@@ -10895,3 +10895,12 @@
 2026-12-13T00:53:17Z  interrupt W3516 minted    -         "The kine p99 over the last 10 minutes is below 0.1 s, so the W2447 icsstruct and pycodemod stack may be resubmitted"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3434
 2026-12-13T00:53:21Z  status W3516 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-13T00:53:39Z  status W2447 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-13T01:03:38Z  status W3516 blocked>done writer    "blocked -> done"
+2026-12-13T13:12:45Z  interrupt W3517 minted    -         "otlp: a trace verb sends several spans of one trace in a single request"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3756
+2026-12-13T13:12:45Z  interrupt W3518 minted    -         "otlp: a decode verb reads an OTLP payload file offline and prints its spans or datapoints"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3756
+2026-12-13T15:22:01Z  interrupt W3519 minted    -         "endpoints: a mikemol-endpoints command answers one JSON document with the address and as_of for a name on the host side"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W2809
+2026-12-13T15:22:01Z  interrupt W3520 minted    -         "endpoints: the resolver accepts a grpc address, so the BuildBuddy BES endpoint resolves"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W2809
+2026-12-13T15:22:55Z  interrupt W3521 minted    -         "pathsforward: --update flags a next step or evidence line that says the card waits on a card its blocked_on does not carry"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2615
+2026-12-13T16:03:15Z  status W1652 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-13T16:03:16Z  status W1583 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-13T16:03:51Z  status W1583 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
