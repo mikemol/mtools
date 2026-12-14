@@ -6,7 +6,6 @@
 # checked to exist), --manifest and --size it, drop its W1667 blocker, and delete its line here in
 # the same change. The writer's `--blocked-on-list W1667` is the live list this file must not
 # outgrow. Order: the cards luthen and nemik wait on first (W1388, W1389, W1415, W1613, W1657).
-W1870
 W1682
 W1681
 W1680
