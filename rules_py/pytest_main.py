@@ -17,7 +17,8 @@ exercise rather than a gate.
 target times out at 60s for the whole module; a test that takes 16.7s alone (pathsforward's budget
 sweep, W934) passed in isolation and timed out inside the full gate, where 700 tests share the
 machine. The ceiling is bazel's `TEST_TIMEOUT` over four (15s for a small target, 75s for a medium
-one).
+one). A target that declares a CPU budget in `MIKEMOL_TEST_CPU_S` (W1782) gets the larger of that
+and the quarter, so its own budget is never undercut (W3524).
 
 ⚑⚑⚑ THE COST IS CPU TIME, NEVER WALL TIME (the operator: "I hate wallclock-sensitive things"). The
 first cut measured the wall clock and refused two healthy tests the first time the full gate ran it:
@@ -99,18 +100,47 @@ class Ceiling:
             self.slow.append(f"{report.nodeid}: {used:.1f}s of CPU")
 
 
-def ceiling_from(environ: Mapping[str, str]) -> float:
-    """Choose the ceiling: a fraction of the target's timeout when bazel names it.
+def declared_budget(environ: Mapping[str, str]) -> int | None:
+    """Read the CPU budget a target declares for itself in `MIKEMOL_TEST_CPU_S`.
 
     Returns:
-        TEST_TIMEOUT over FRACTION seconds; CEILING_S when it is absent or not a positive number.
+        the whole CPU seconds; None when it is absent, not a whole number or not positive.
+
+    """
+    declared = environ.get(CPU_ENV, "")
+    return int(declared) if declared.isdecimal() and int(declared) > 0 else None
+
+
+def ceiling_from(environ: Mapping[str, str]) -> float:
+    """Choose the ceiling: a fraction of the timeout, raised to the target's own CPU budget.
+
+    ⚑ A DECLARED BUDGET RAISES THE CEILING AND NEVER LOWERS IT (W3524, skills:W232): the declared
+    figures are whole-module budgets, so a test may legitimately cost most of one. The ceiling is
+    the larger of TEST_TIMEOUT over FRACTION and the declared budget, so a target whose budget
+    exceeds a quarter of its timeout is no longer failed below its own budget, and no target's old
+    verdict tightens. ⚑ NOT BUDGET OVER FRACTION: MEASURED 2026-12-14 AT A LOAD AVERAGE OF ABOUT 60
+    (the plugin run with ceiling 0, in each dist's venv, user plus system plus waited-for children,
+    the largest of N tests). test_bar_fires: 58.2 s of 146 tests against a budget of 60, so 15 s
+    would turn it red; test_import_cycles 12.7 (of 2), test_whisperx_site 11.0 (of 6),
+    test_trainlead 2.6 (of 7), test_grade 1.3 (of 21), test_worktreereap_save 0.7 (of 7),
+    test_traindrive 0.4 (of 15). ⚑ test_bar_fires' 58.2 s DISAGREES with the 27.8 CPU-s that
+    hooks/BUILD.bazel:107-109 measured for its whole module; CPU time under load is a finding, not
+    noise (mtools:W3540 re-measures at low load, same method). The kernel's RLIMIT_CPU counts this
+    process's own CPU only, so this ceiling, which also counts children, is not redundant with the
+    budget (the children plant in test_pytest_main.py shows it).
+
+    Returns:
+        the larger of TEST_TIMEOUT over FRACTION and the declared budget; CEILING_S stands in when
+        the timeout is absent or not a positive number.
 
     """
     try:
         timeout = float(environ.get(TIMEOUT_ENV, ""))
     except ValueError:
-        return CEILING_S
-    return timeout / FRACTION if timeout > 0 else CEILING_S
+        timeout = 0.0
+    base = timeout / FRACTION if timeout > 0 else CEILING_S
+    own = declared_budget(environ)
+    return base if own is None else max(base, float(own))
 
 
 def budget_from(environ: Mapping[str, str]) -> int | None:
@@ -126,9 +156,9 @@ def budget_from(environ: Mapping[str, str]) -> int | None:
         (nothing is armed then).
 
     """
-    declared = environ.get(CPU_ENV, "")
-    if declared.isdecimal() and int(declared) > 0:
-        return int(declared)
+    own = declared_budget(environ)
+    if own is not None:
+        return own
     try:
         timeout = float(environ.get(TIMEOUT_ENV, ""))
     except ValueError:

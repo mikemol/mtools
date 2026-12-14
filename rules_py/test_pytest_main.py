@@ -120,6 +120,28 @@ def test_the_ceiling_follows_the_targets_timeout_when_bazel_names_it() -> None:
     assert pytest_main.ceiling_from({env: "0"}) == pytest_main.CEILING_S
 
 
+_RAISED_S = 400
+_RAISED_CEILING_S = 400.0
+_BELOW_S = 40
+_BELOW_S_CEILING = 40.0
+_MEDIUM_S = "300"
+
+
+def test_a_declared_budget_raises_the_ceiling_and_never_lowers_it() -> None:
+    """W3524: 400 declared on a 300s timeout is a 400s ceiling; 40 declared leaves the 75s one."""
+    raised = {pytest_main.TIMEOUT_ENV: _MEDIUM_S, pytest_main.CPU_ENV: str(_RAISED_S)}
+    assert pytest_main.ceiling_from(raised) == _RAISED_CEILING_S
+    assert pytest_main.budget_from(raised) == _RAISED_S
+    below = {pytest_main.TIMEOUT_ENV: _MEDIUM_S, pytest_main.CPU_ENV: str(_BELOW_S)}
+    assert pytest_main.ceiling_from(below) == _MEDIUM_CEILING_S
+    assert pytest_main.budget_from(below) == _BELOW_S
+    assert pytest_main.ceiling_from({pytest_main.CPU_ENV: str(_BELOW_S)}) == _BELOW_S_CEILING
+    for declared in ("0", "soon", "1.5", "-3", ""):
+        fallen = {pytest_main.TIMEOUT_ENV: _MEDIUM_S, pytest_main.CPU_ENV: declared}
+        assert pytest_main.ceiling_from(fallen) == _MEDIUM_CEILING_S
+        assert pytest_main.budget_from(fallen) == int(_MEDIUM_S) * pytest_main.BUDGET_FACTOR
+
+
 _SPIN = "def test_spins():\n    while True:\n        pass\n"
 _BUDGET_S = 2
 _CHILD_BROKEN = 70
@@ -158,7 +180,7 @@ def test_a_declared_budget_that_is_not_a_positive_whole_number_is_ignored() -> N
         assert pytest_main.budget_from({**timeout, pytest_main.CPU_ENV: declared}) == expected
 
 
-def _armed_status(tmp_path: Path, body: str) -> int:
+def _armed_status(tmp_path: Path, body: str, ceiling: float | None = None) -> int:
     """Run the entry point over one module in a forked child armed with a `_BUDGET_S` CPU budget.
 
     ⚑ A FORK, SO THE LIMIT IS LOWERED IN THE CHILD AND NEVER IN THIS PROCESS, and the child ends
@@ -173,7 +195,9 @@ def _armed_status(tmp_path: Path, body: str) -> int:
     if pid == 0:
         code = _CHILD_BROKEN
         try:
-            code = pytest_main.main([*_ARGS, _module(tmp_path, body)], budget=_BUDGET_S)
+            code = pytest_main.main(
+                [*_ARGS, _module(tmp_path, body)], ceiling=ceiling, budget=_BUDGET_S
+            )
         finally:
             os._exit(code)
     _, status = os.waitpid(pid, 0)
@@ -188,6 +212,38 @@ def test_a_spinning_test_is_ended_at_the_cpu_budget_and_named(
     err = capfd.readouterr().err
     assert "CPU budget of" in err
     assert "::test_spins" in err
+
+
+_CHILD_CPU_S = 1.3
+_KIDS = (
+    "import subprocess\nimport sys\n\n\ndef test_kids():\n"
+    "    spin = (\n"
+    '        "import time\\nend = time.process_time() + '
+    f'{_CHILD_CPU_S}\\nwhile time.process_time() < end:\\n    pass"\n'
+    "    )\n"
+    "    kids = [subprocess.Popen([sys.executable, '-c', spin]) for _ in range(2)]\n"
+    "    for kid in kids:\n"
+    "        kid.wait()\n"
+)
+
+
+def test_children_cpu_over_the_ceiling_fails_where_the_kernel_limit_stays_quiet(
+    tmp_path: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """W3524: two 1.3s children under a 2s budget: the kernel counts only this process's own CPU.
+
+    ⚑ THE CEILING COUNTS WAITED-FOR CHILDREN, THE KERNEL LIMIT DOES NOT, so the ceiling is not
+    redundant with the budget. The ceiling a target declaring 2s on a 8s timeout gets is 2s: the
+    test is red on it, and the budget's own message never prints. The ceiling of a target that
+    declares nothing on a 60s timeout is 15s: the same module is green there.
+    """
+    declared = {pytest_main.TIMEOUT_ENV: "8", pytest_main.CPU_ENV: str(_BUDGET_S)}
+    assert _armed_status(tmp_path, _KIDS, pytest_main.ceiling_from(declared)) == _FAILED
+    err = capfd.readouterr().err
+    assert "::test_kids" in err
+    assert "CPU budget of" not in err
+    quiet = {pytest_main.TIMEOUT_ENV: str(_SMALL_TIMEOUT_S)}
+    assert _armed_status(tmp_path, _KIDS, pytest_main.ceiling_from(quiet)) == _PASSED
 
 
 def test_the_armed_entry_point_still_passes_a_fast_module(

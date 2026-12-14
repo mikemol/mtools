@@ -391,3 +391,22 @@
   claim  = {W3389: an empty listing is a finding, not a pass over nothing.},
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_suite_check.py -k test_a_distribution_listing_no_test_module_is_named},
 }
+
+@misc{root-pytest-main-declared-budget-raises-the-ceiling-and-never-lowers-it,
+  section = {pytest_main},
+  title  = {W3524: 400 declared on a 300s timeout is a 400s ceiling; 40 declared leaves the 75s one},
+  claim  = {W3524: 400 declared on a 300s timeout is a 400s ceiling; 40 declared leaves the 75s one.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_pytest_main.py -k test_a_declared_budget_raises_the_ceiling_and_never_lowers_it},
+}
+
+@misc{root-pytest-main-children-cpu-over-the-ceiling-fails-where-the-kernel-limit-stays-quiet,
+  section = {pytest_main},
+  title  = {W3524: two 1.3s children under a 2s budget: the kernel counts only this process's own CPU},
+  claim  = {W3524: two 1.3s children under a 2s budget: the kernel counts only this process's own
+            CPU. THE CEILING COUNTS WAITED-FOR CHILDREN, THE KERNEL LIMIT DOES NOT, so
+            the ceiling is not redundant with the budget. The ceiling a target declaring
+            2s on a 8s timeout gets is 2s: the test is red on it, and the budget's own
+            message never prints. The ceiling of a target that declares nothing on a 60s
+            timeout is 15s: the same module is green there.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_pytest_main.py -k test_children_cpu_over_the_ceiling_fails_where_the_kernel_limit_stays_quiet},
+}
