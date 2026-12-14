@@ -20512,3 +20512,17 @@
   claim  = {W3527: the line's presence decides, not the target's kind (luthen's checks are `other`).},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_an_other_target_with_the_shard_line_gets_cpu_rows_and_one_without_gets_none},
 }
+
+@misc{hooks-gatejobs-fractional-busy-reading-is-rounded-to-the-nearest-core,
+  section = {gatejobs},
+  title  = {Under half a core busy rounds the count up to every core; over half rounds it down},
+  claim  = {Under half a core busy rounds the count up to every core; over half rounds it down.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatejobs.py -k test_a_fractional_busy_reading_is_rounded_to_the_nearest_core},
+}
+
+@misc{hooks-gatejobs-jobs-caps-the-count-at-the-cores-itself,
+  section = {gatejobs},
+  title  = {A busy figure below zero from a sampler that does not clamp gets every core, no more},
+  claim  = {A busy figure below zero from a sampler that does not clamp gets every core, no more.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatejobs.py -k test_jobs_caps_the_count_at_the_cores_itself},
+}

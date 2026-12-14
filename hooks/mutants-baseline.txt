@@ -8,7 +8,6 @@ survived src/mikemol/hooks/commit_kata.py::_witness.<locals>.head
 survived src/mikemol/hooks/commit_kata.py::_witness.<locals>.since
 survived src/mikemol/hooks/commit_kata.py::common_dir
 survived src/mikemol/hooks/entry.py::work_claims_main
-survived src/mikemol/hooks/gatejobs.py::jobs-have-no-cap
 survived src/mikemol/hooks/gatetrend_cli.py::fetch_json
 survived src/mikemol/hooks/githook_pre_push.py::_stdin_bytes
 survived src/mikemol/hooks/idle_stop.py::failed-git-names-cards

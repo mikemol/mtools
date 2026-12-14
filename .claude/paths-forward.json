@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3536,
+  "counter": 3544,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -76891,11 +76891,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Make a freeze reach the bazel server of the guarded workspace, write the freeze event when it happens, record the duration, with a test for each; only then ask luthen-observability to change the row",
-      "evidence": "2026-12-05T02:12:04Z: Read 2026-12-05: yes, it can pause. fence/policy.py already accepts action = freeze (W2356) with resume_samples, max_frozen_samples and on_cap. The host row in ~/.config/mikemol/guards.toml declares no action, so a trip is a one-shot SIGINT to bazel. The row's limits are the operator's ruling of 2026-10-07, written in that file's header. No tracked copy of the file was found in mtools. Nothing changed. | 2026-12-05T02:13:28Z: github-20's reading (the host's, operator being told): switching SIGINT to freeze is a row change for luthen-observability, limits untouched, under conditions a-d. Read from source 2026-12-05: freeze stops descendants of the commit process; bazel servers are daemonized (parent is the user systemd), so the server keeps building: DO NOT switch the row yet. (a) resumes after resume_hold readable samples at or under the limit, capped by max_frozen_samples (test_freeze.py). (b) not met: events are written only after the command exits. (c) not met: no duration, and 'at' is the command's end time. (d) a frozen client keeps its membudget hold and the commit claim. | 2026-12-05T02:14:54Z: github-20 withdrew its reading: the host row stays SIGINT. The pause is fence work first (W3435 reach the writer, W3436 events and series while frozen, W3437 budget and claim), then propose the row. luthen-observability holds the opt-in under its W3176 and W3177 and owns guards.toml (user/guards.toml, installed by its user apply). | 2026-12-10T19:29:51Z: 2026-12-10 second incident for mtools gates: the 6-commit stack W3493+W2447+W3499+W3500+W3501+W3498 ran 997 of 2137 tests (2098 pass, 39 skipped), then guard kine-latency TRIPPED over 4 for 6 samples and signalled the bazel build (bazel pids 1239226 2524367 2700852): \"ERROR: build interrupted\" (BES 1cb13152-179d-4c68-8cd9-ee96b141a714). The domain witness that followed read \"//ratchet:mypy is red BEFORE the probe\", a consequence of the interrupted build, not a verdict on the stack. First incident: the same stack at 2794 s earlier today. Five hours of gate lost each time; github-67 has nemik hit by it too (host card W420). | 2026-12-12T01:31:59Z: github-67 2026-12-11 (a reading, not mine): luthen-observability read BuildBuddy for a nemik gate (595 targets, 2026-12-10, 6297 s wall); 4484 s passed before the first test ran, 592 SymlinkTree actions on btrfs over the busy RAID6; the 655 test actions took 1812 s. Cite github:W418 and luthen-observability:W3700. Not yet measured on an mtools gate: read one mtools gate's BES for SymlinkTree time before concluding it has the same shape. | 2026-12-13T00:48:21Z: 2026-12-12: two more kine-latency trips killed mtools gates of the icsstruct+pycodemod W2447 stack (bazel invocations be7aeeb2-8c71-4e90-a1dd-67896e0c5f47 and 867ac369-ebd7-494c-9b39-1941cc798fed), each refused as 'the hermetic suite: no target named', culprit unattributed, over 4 for 6 samples | 2026-12-14T05:25:58Z: 2026-12-14T05:25:37Z third kine-latency trip (over 4 for 6 samples) killed mtools stack W3527+W1667+W2446 (client pid 2718137, up 2h+), refused 'the hermetic suite: no target named', culprit unattributed. Gates running then: mtools's own; luthen-observability had said it was starting its cuts and land alongside it (its gate state not read by me); nemik in-gate empty. | 2026-12-14T05:27:18Z: 2026-12-14 read of kine p99 (histogram_quantile 0.99 over rate 5m of kine_sql_time_seconds_bucket, 30 s step, vmsingle) 04:30-05:30Z: under 0.02 s to 05:10; 1.31 s at 05:14:00; first over 4 s at 05:15:30 (4.11); 4.14 at 05:18; 0.03 at 05:22; 0.02 at 05:26. The submit output file was last written 05:25:37Z, but the series was already back under 0.1 s from about 05:22, so the kill came from the earlier excursion or the 05:25:37 stamp is the refusal's write, not the signal: the guard's own signal time is not read. No mtools gate ended in the ten minutes before 05:15 (the killed stack gate had run since 2026-12-14 about 03:25Z); my last local bazel test, of //pathsforward:test_triage, ended long before.",
+      "evidence": "2026-12-05T02:12:04Z: Read 2026-12-05: yes, it can pause. fence/policy.py already accepts action = freeze (W2356) with resume_samples, max_frozen_samples and on_cap. The host row in ~/.config/mikemol/guards.toml declares no action, so a trip is a one-shot SIGINT to bazel. The row's limits are the operator's ruling of 2026-10-07, written in that file's header. No tracked copy of the file was found in mtools. Nothing changed. | 2026-12-05T02:13:28Z: github-20's reading (the host's, operator being told): switching SIGINT to freeze is a row change for luthen-observability, limits untouched, under conditions a-d. Read from source 2026-12-05: freeze stops descendants of the commit process; bazel servers are daemonized (parent is the user systemd), so the server keeps building: DO NOT switch the row yet. (a) resumes after resume_hold readable samples at or under the limit, capped by max_frozen_samples (test_freeze.py). (b) not met: events are written only after the command exits. (c) not met: no duration, and 'at' is the command's end time. (d) a frozen client keeps its membudget hold and the commit claim. | 2026-12-05T02:14:54Z: github-20 withdrew its reading: the host row stays SIGINT. The pause is fence work first (W3435 reach the writer, W3436 events and series while frozen, W3437 budget and claim), then propose the row. luthen-observability holds the opt-in under its W3176 and W3177 and owns guards.toml (user/guards.toml, installed by its user apply). | 2026-12-10T19:29:51Z: 2026-12-10 second incident for mtools gates: the 6-commit stack W3493+W2447+W3499+W3500+W3501+W3498 ran 997 of 2137 tests (2098 pass, 39 skipped), then guard kine-latency TRIPPED over 4 for 6 samples and signalled the bazel build (bazel pids 1239226 2524367 2700852): \"ERROR: build interrupted\" (BES 1cb13152-179d-4c68-8cd9-ee96b141a714). The domain witness that followed read \"//ratchet:mypy is red BEFORE the probe\", a consequence of the interrupted build, not a verdict on the stack. First incident: the same stack at 2794 s earlier today. Five hours of gate lost each time; github-67 has nemik hit by it too (host card W420). | 2026-12-12T01:31:59Z: github-67 2026-12-11 (a reading, not mine): luthen-observability read BuildBuddy for a nemik gate (595 targets, 2026-12-10, 6297 s wall); 4484 s passed before the first test ran, 592 SymlinkTree actions on btrfs over the busy RAID6; the 655 test actions took 1812 s. Cite github:W418 and luthen-observability:W3700. Not yet measured on an mtools gate: read one mtools gate's BES for SymlinkTree time before concluding it has the same shape. | 2026-12-13T00:48:21Z: 2026-12-12: two more kine-latency trips killed mtools gates of the icsstruct+pycodemod W2447 stack (bazel invocations be7aeeb2-8c71-4e90-a1dd-67896e0c5f47 and 867ac369-ebd7-494c-9b39-1941cc798fed), each refused as 'the hermetic suite: no target named', culprit unattributed, over 4 for 6 samples | 2026-12-14T05:25:58Z: 2026-12-14T05:25:37Z third kine-latency trip (over 4 for 6 samples) killed mtools stack W3527+W1667+W2446 (client pid 2718137, up 2h+), refused 'the hermetic suite: no target named', culprit unattributed. Gates running then: mtools's own; luthen-observability had said it was starting its cuts and land alongside it (its gate state not read by me); nemik in-gate empty. | 2026-12-14T05:27:18Z: 2026-12-14 read of kine p99 (histogram_quantile 0.99 over rate 5m of kine_sql_time_seconds_bucket, 30 s step, vmsingle) 04:30-05:30Z: under 0.02 s to 05:10; 1.31 s at 05:14:00; first over 4 s at 05:15:30 (4.11); 4.14 at 05:18; 0.03 at 05:22; 0.02 at 05:26. The submit output file was last written 05:25:37Z, but the series was already back under 0.1 s from about 05:22, so the kill came from the earlier excursion or the 05:25:37 stamp is the refusal's write, not the signal: the guard's own signal time is not read. No mtools gate ended in the ten minutes before 05:15 (the killed stack gate had run since 2026-12-14 about 03:25Z); my last local bazel test, of //pathsforward:test_triage, ended long before. | 2026-12-14T11:43:06Z: 2026-12-14 data from nemik-b2 (nemik:W2670 chain7 presubmit, interrupted by iowatch's 1 s kine stop line): kine p99 (max_over_time of kine:luthen_sql_time_p99_seconds:histogram_quantile5m over 10m) 0.0152 s at 11:39, 0.519 at 11:40, 1.439 at 11:41:03Z. The rise began inside the presubmit's own bazel stage (625 targets analyzed, no test run); per github-67 no other repo was in-gate. Log: nemik/.claude/iowatch-W2670-presubmit4.log. Witness card nemik:W2974 reruns once when kine is under 0.1 s. So a kine rise can come from one repo's bazel analysis alone, with no gate running. | 2026-12-14T11:44:12Z: 2026-12-14 reading: kine p99 max over 10m is 3.6 s with the in-gate lists of mtools, luthen-observability, nemik and skills all empty, so the load is not from a gate. github-67 is asking luthen what of theirs (cleanup, base deletes) ran, as it did 04:24 to 05:27Z. Slot order: nemik chain7, luthen W3797-1, skills W202-r3, then mtools W3524 + W2446 pair. | 2026-12-14T11:45:29Z: 2026-12-14 correction from nemik-b2 via github-67: the kine rise (0.0152 s at 11:39, 0.519 at 11:40, 1.439 at 11:41:03Z) coincided with nemik's presubmit bazel stage but is not shown to be caused by it, so the earlier line reading it as the cause is withdrawn. Three candidates, none the cause: nemik's presubmit bazel stage (625 targets analyzed, no test run); root timer luthen-tier-send started 11:38:57Z; root timer luthen-btrbk started 11:40:18Z. Both timers were still activating at 11:44Z, and kine max read 3.66 s with no gate running.",
       "issued_at": "2026-12-05T02:11:30Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-14T05:27:18Z",
+      "last_worked": "2026-12-14T11:45:29Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -78657,38 +78657,40 @@
     {
       "symbol": "W3527",
       "title": "gatetargets: read the shard CPU line from every target's test log, not only mutants and pytest kinds",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-14T08:23:37Z: commit 79ecbeb46 (landed in stack 6c91f8616, pushed); gatetargets reads the shard line from every kind",
       "issued_at": "2026-12-14T02:03:57Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W3786",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-14T08:23:37Z",
+      "ticks_blocked": 0,
+      "completed": "20261214T082337Z"
     },
     {
       "symbol": "W3528",
       "title": "gatetargets test: test_main_reads_the_files sends for real when MIKEMOL_ENDPOINTS is set in the shell",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-14T08:23:38Z: commit 79ecbeb46: the main test deletes MIKEMOL_ENDPOINTS",
       "issued_at": "2026-12-14T02:05:56Z",
       "minted_during": "interrupt",
       "caused_by": "W3527",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-14T08:23:38Z",
+      "ticks_blocked": 0,
+      "completed": "20261214T082338Z"
     },
     {
       "symbol": "W3529",
@@ -78833,6 +78835,166 @@
       "caused_by": "luthen-observability:W2797",
       "last_worked": null,
       "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3537",
+      "title": "mikemol-commit prints the retro scaffold for a refused or verdict-row stack, from the writer's --retro-scaffold",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T06:19:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2749",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3538",
+      "title": "the retro scaffold's precommit reads the card as minted when the card was reopened or edited since",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T06:19:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2749",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3539",
+      "title": "--blocked-on-list matches a blocker cited as <this repo>:W<n> as well as the bare W<n>",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T07:33:40Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2953",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3540",
+      "title": "re-measure the largest per-test CPU of test_bar_fires and six hooks and audiostruct targets at low load, with the W3524 method",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "rules_py",
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "When the witness holds (node_load1 under 8 for 10 m), run the plugin with ceiling 0 over test_bar_fires and the six others in their dist venvs and replace the 58.2 s row of pytest_main.ceiling_from's table with the low-load figure",
+      "evidence": "",
+      "issued_at": "2026-12-14T08:46:15Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3524",
+      "last_worked": "2026-12-14T08:53:20Z",
+      "ticks_blocked": 0,
+      "witness": "max_over_time(node_load1[10m]) < 8",
+      "witness_lang": "promql"
+    },
+    {
+      "symbol": "W3541",
+      "title": "pathsforward writer commits each queue write to refs/queue/<repo> by plumbing and update-ref against the old value; the working file mirrors it",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T08:56:36Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2965",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3542",
+      "title": "the Stop hook judges the committed queue read from refs/queue/<repo>, after nemik's check and inbound move",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [
+        "W3541"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T08:56:37Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2965",
+      "last_worked": "2026-12-14T08:56:43Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W3543",
+      "title": "PAYDOWN (W2485): hooks gatejobs jobs-have-no-cap has a test and leaves the baseline",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "file:hooks/mutants-baseline.txt"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-14T12:29:35Z: 2026-12-14: test_a_busy_reading_below_zero_still_gets_no_more_than_every_core added (busy -3.0 gives every core); LOCAL RUN, NOT THE GATE: 13 passed in hooks; the plant (min(cores, ...) dropped from jobs) fails it; ruff and mypy clean. The baseline line and one warrant are in the same change. | 2026-12-14T13:03:36Z: 2026-12-14 review/w3543-gatejobs3 c74d0ecf, tree cac7dd2d: PASS-SUBMIT (github-67, binds sha and tree, no gate). Residue answered: the 0.5 and 1.5 asserts rest on Python 3's round half to even. gatejobs is run as the console script mikemol-gate-jobs (hooks/pyproject.toml:84, hooks/BUILD.bazel:698) by CPython; its only importer in the tree is hooks trainround and its tests, and codon_probe does not import it, so it is not in codon's cone as far as this grep of py, toml, bzl and BUILD files reads; no claim about codon's rounding is made. Order: W3524 then W3543, queue riding the W3543 PAYDOWN; W2446-beat out.",
+      "issued_at": "2026-12-14T12:29:30Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2485",
+      "last_worked": "2026-12-14T13:03:36Z",
+      "ticks_blocked": 0,
+      "completed": null,
+      "manifest": [
+        "hooks/mutants-baseline.txt",
+        "hooks/tests/test_gatejobs.py",
+        "hooks/warrants.bib"
+      ],
+      "size_class": "small"
+    },
+    {
+      "symbol": "W3544",
+      "title": "Read what the commit gate does with the working-tree queue when a stack holds two PAYDOWN commits, from the gate's own source",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read mikemol-commit's source for how the PAYDOWN commit takes .claude/paths-forward.json and .ledger from the working tree, and what it does when two PAYDOWN commits are in one stack; record the file and line, and whether the tool reading its own live queue is covered by the no-working-tree ruling",
+      "evidence": "2026-12-14T12:45:48Z: 2026-12-14: github-67 asked for an owner for this unknown after W2446-beat was moved out of the W3524 stack (W3524 then W3543 now; the queue rides W3543's PAYDOWN as in 6c91f861). No witness: what would settle it is a reading of the gate source or a landed two-PAYDOWN stack, and no query over nemik's observers (file, git_ref, pid, alert, promql) tells either apart. W2446-beat (review/w2446-beat 7a8aeebd, tree e816dbc8, PASS-SUBMIT) lands later on the then-current main as a carrier question.",
+      "issued_at": "2026-12-14T12:45:39Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3543",
+      "last_worked": "2026-12-14T12:45:48Z",
+      "ticks_blocked": 0,
+      "size_class": "small"
     }
   ],
   "residue": [

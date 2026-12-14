@@ -23,6 +23,11 @@ _CORES = 24
 _HALF = 12.0
 _BUSY = 97.0
 _IDLE = 0.0
+_BELOW_ZERO = -3.0
+_UNDER_HALF_CORE = 0.4
+_OVER_HALF_CORE = 0.6
+_TIE_LOW = 0.5
+_TIE_HIGH = 1.5
 _USAGE = 2
 _THIRD = _CORES / 3
 _FAKE_LOAD = "97.33 118.78 114.89 66/7877 172797\n"
@@ -70,6 +75,19 @@ def test_the_count_is_the_idle_cores_and_never_below_the_floor() -> None:
     """Half busy gets about half; a host with every core busy is held to the floor, not zero."""
     assert gatejobs.jobs(_CORES, _HALF) == _CORES - int(_HALF)
     assert gatejobs.jobs(_CORES, _BUSY) == gatejobs.MIN_JOBS
+
+
+def test_jobs_caps_the_count_at_the_cores_itself() -> None:
+    """A busy figure below zero from a sampler that does not clamp gets every core, no more."""
+    assert gatejobs.jobs(_CORES, _BELOW_ZERO) == _CORES
+
+
+def test_a_fractional_busy_reading_is_rounded_to_the_nearest_core() -> None:
+    """Under half a core busy rounds the count up to every core; over half rounds it down."""
+    assert gatejobs.jobs(_CORES, _UNDER_HALF_CORE) == _CORES
+    assert gatejobs.jobs(_CORES, _OVER_HALF_CORE) == _CORES - 1
+    assert gatejobs.jobs(_CORES, _TIE_LOW) == _CORES
+    assert gatejobs.jobs(_CORES, _TIE_HIGH) == _CORES - 2
 
 
 def test_ticks_count_idle_and_iowait_as_no_work(tmp_path: Path) -> None:

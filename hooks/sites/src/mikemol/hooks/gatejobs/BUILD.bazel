@@ -12,9 +12,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -26,9 +24,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -40,9 +36,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -54,9 +48,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -68,9 +60,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -82,9 +72,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -96,9 +84,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -111,9 +97,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -126,9 +110,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -141,9 +123,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -156,9 +136,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -171,9 +149,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -186,9 +162,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -201,9 +175,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -216,9 +188,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
         "//hooks:mutants.regex",
-        ":mutants-baseline.txt",
     ],
-    baseline = "sites/src/mikemol/hooks/gatejobs/mutants-baseline.txt",
 )
 
 test_suite(
