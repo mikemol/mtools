@@ -166,6 +166,16 @@ def test_a_pytest_target_with_the_shard_line_gets_cpu_rows_and_a_log_without_it_
     assert rows[3]["fields"] == {"target": _PYTEST, "kind": gatetargets.PYTEST}
 
 
+def test_an_other_target_with_the_shard_line_gets_cpu_rows_and_one_without_gets_none() -> None:
+    """W3527: the line's presence decides, not the target's kind (luthen's checks are `other`)."""
+    results = gatetargets.results_of([_event(_OTHER)])
+    with_line = gatetargets.rows_of(results, _reader({_OTHER: _LOG}), _NOW_NS)
+    without = gatetargets.rows_of(results, _reader({_OTHER: "no line"}), _NOW_NS)
+    assert _names(with_line)[-2:] == [gatetargets.CPU, gatetargets.CHILDREN]
+    assert with_line[-2]["fields"] == {"target": _OTHER, "kind": gatetargets.OTHER}
+    assert gatetargets.CPU not in _names(without)
+
+
 _CELL_LOG = (
     "cell cpu=34.0s src/a.py::f killed by tests/t.py::t (control: passed on the unmutated module)\n"
     "cell cpu=14.0s src/b.py::g survived\n"
@@ -280,6 +290,7 @@ def test_main_reads_the_files_and_reports_and_a_wrong_call_is_usage(
     bep = tmp_path / "bep.json"
     bep.write_text(_event(_MUTANT) + "\n" + _event(_PYTEST, cached=True) + "\n", encoding="utf-8")
     monkeypatch.delenv(commit_span.BIN_ENV, raising=False)
+    monkeypatch.delenv(commit_span.ENDPOINTS_ENV, raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     assert not gatetargets.main(["mtools", str(bep), str(tmp_path)])
     assert "1 fresh of 2, sent=False" in capsys.readouterr().out

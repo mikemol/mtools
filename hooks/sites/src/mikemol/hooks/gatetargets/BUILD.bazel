@@ -420,9 +420,9 @@ mutant_site(
 )
 
 mutant_site(
-    name = "declared_pytest-log-not-read-for-the-shard-line",
+    name = "declared_other-log-not-read-for-the-shard-line",
     dist = "hooks",
-    site = "src/mikemol/hooks/gatetargets.py::pytest-log-not-read-for-the-shard-line",
+    site = "src/mikemol/hooks/gatetargets.py::other-log-not-read-for-the-shard-line",
     tests = "tests/test_gatetargets.py",
     data = [
         "//hooks:src/mikemol/hooks/__init__.py",
@@ -560,7 +560,7 @@ test_suite(
         ":main",
         ":declared_failed-status-read-as-passing",
         ":declared_statusless-result-given-a-failed-row",
-        ":declared_pytest-log-not-read-for-the-shard-line",
+        ":declared_other-log-not-read-for-the-shard-line",
         ":declared_finish-before-start-kept",
         ":declared_gate-wall-time-left-in-milliseconds",
         ":declared_every-kind-gets-cell-rows",

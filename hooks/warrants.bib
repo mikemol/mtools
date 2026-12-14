@@ -20505,3 +20505,10 @@
             typed would be the only way this dispatch could pass.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_subagent_guard.py -k test_a_wrapped_notice_that_says_swarm_authorises_nothing_after_plain_words},
 }
+
+@misc{hooks-gatetargets-other-target-with-the-shard-line-gets-cpu-rows-and-one-without-gets-none,
+  section = {gatetargets},
+  title  = {W3527: the line's presence decides, not the target's kind (luthen's checks are `other`)},
+  claim  = {W3527: the line's presence decides, not the target's kind (luthen's checks are `other`).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_an_other_target_with_the_shard_line_gets_cpu_rows_and_one_without_gets_none},
+}
