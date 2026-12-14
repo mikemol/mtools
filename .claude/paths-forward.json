@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3521,
+  "counter": 3536,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -36001,7 +36001,9 @@
       "symbol": "W1652",
       "title": "mikemol-otlp query LOGSQL prints VictoriaLogs records as JSON lines, resolving its endpoint as the write side does, and exits 3 when it is unknown",
       "status": "ready",
-      "enables": [],
+      "enables": [
+        "W3522"
+      ],
       "touches": [
         "otlp"
       ],
@@ -36457,11 +36459,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "bundle the pending release (W1388 and W1389 lines already deleted in main's tree) with the next hooks paydown batch; the remaining test entries need a runproc extension first (bytes on stdin, a poll on a live child), so the next companion is a src module or that extension",
-      "evidence": "2026-10-25: 2026-10-25: manifests given (read from the code, paths checked to exist or named as new modules) to W1935, W1936, W1934, W1875; the 19 ready cards without one drop to 15 | 2026-10-25: 2026-10-25: manifests also given to W1692 and W1823 to W1825 (new test files declared as planned; the root BUILD.bazel holds the witness targets, domain_witness.sh the victim of W1692) | 2026-10-25: 2026-10-25: manifests also given to W1803, W1880 and W1736 (W1736 and W1803 wait on accumulated DATA, noted on each); the ready cards without a manifest are now W1857, W1863, W1914, W1915, W1917 | 2026-10-31T23:41:30Z: 2026-10-31 FINDING (nemik warns 14 SLA waits and 83 unmanifested ready cards): 137 cards are parked behind this card (--blocked-on-list W1667) because W1592 hid unmanifested cards by blocking them here; this card is itself blocked on W1914 (a design that names no files yet), so the 137 wait on a design, and real work luthen waits on (W1122 for W1115 and luthen:W972, W1366 for luthen:W1107) was inside the parking lot. Released with manifests this tick: W1122, W1366 (its shared emitter exists in otlp/metrics.py), and W1115 now waits on W1122 only. The rest of the parked cards are to be manifested and released in luthen-waited order (W1388, W1389, W1415, W1613, W1657 next), not by the bulk block. | 2026-11-05T19:11:14Z: 2026-11-05 OPERATOR (this session, utterance 596b66c6-99e0-40d1-921b-495a10fb0c65 line 465723): 'This one needs to be modeled as a ratchet, or it just sits there with nothing touching it.' MODELED: .claude/unmanifested-baseline.txt, one card symbol per line for the 128 cards from --blocked-on-list W1667 --all, read by the census as a baseline of value 128 (checked with mikemol-ratchet census --repo on the scratch tree); a birth at 128 is a rise from 0 so rebaselines.json carries the declared entry. This card now touches file:.claude/unmanifested-baseline.txt!w, so nemik reads it as a paydown card, and it is no longer blocked on W1914 (a different design question). | 2026-11-05T23:43:03Z: 2026-11-05 SWEEP of the 126 parked cards for landing commits whose subject starts with the symbol: 8 hits (W1502 step 1, W1486, W1452, W1371, W1364, W1359, W1146, W822). Read W1371, W1146 and W822 in full: each is PARTIAL (W1371's fold tool landed but the per-repo dry runs remain; W1146's container run is not done; W822's observation is not made), so none is a free fall; W1502 is step 1 of 3. W1505 and W1501 were the two real ones and are released (128 to 126). The remaining paydown is genuine manifest-and-release work, luthen- and nemik-waited cards first (W1388, W1389, W1415, W1613, W1657). The mirror check (W2298) is live in --check from dda6444. | 2026-11-06T00:17:10Z: 2026-11-06 FINDING: a baseline-only release stack (W1388 and W1389 out of the baseline, 126 to 124) was REFUSED at submit: 'mtools is behind its ratchet paydown and this stack lowers none of the ratchets it owes' (40 pyproject rows owed, hooks 72 required / 20 observed). The pace file lists .claude/unmanifested-baseline.txt as state ok (observed 2, required 1, value 126), so it is not an owed row and touching it does not satisfy the guard. So a RELEASE rides a stack that also lowers an owed ratchet (a hooks batch); a release alone cannot land while mtools is behind elsewhere. The two releases are queued in main's tree (baseline lines deleted, manifests set on W1388 and W1389) for the next hooks batch's stack. | 2026-11-06T01:33:40Z: 2026-11-06: release 3 prepared in main's tree: W1415 and W1416 (type-hole pilot steps 2 and 3) gain manifests on the existing pycodemod readers (funccalls, reads, referents, sites), lose their W1667 blocker and their baseline lines (124 to 122 once release 2 lands). They ride the next stack that carries a real fall (rule (c) with W2287, batch 23). W1657 stays parked: its next action is an operator act on the shared bazelrc, not a manifest. | 2026-11-06T01:55:51Z: 2026-11-06: release 4 prepared in main's tree: W1443, W1433 and W1316 (scratch close, commit --closes, the stale new-dist gen-warrants step) gain manifests on files that exist, lose their W1667 blocker and their baseline lines (122 to 119 once release 3 lands). All three are hooks-lane, so they ride the next W2219 batch's stack. Run the mirror check (--check) after release 3 lands to confirm no stale line. | 2026-11-06T02:00:43Z: 2026-11-06: release 4 grown to SEVEN cards in main's tree: W1443, W1433, W1316 (hooks lane) and W1336, W1334, W1304, W1308 (pathsforward and pycheck/preflight); manifests set on files that exist, W1667 blocker dropped, seven baseline lines deleted (122 to 115 once release 3 lands). Rides the next W2219 batch's stack. | 2026-11-06T02:31:13Z: 2026-11-06: release 5 added to main's tree: W1267 (fence admit ledger to jsonl), W1259 (RRULE real-parser check) and W1268 (set-diff helper) gain manifests on files that exist, lose their W1667 blocker and their baseline lines. With releases 3 and 4 the baseline reads 112 once stack 23 and the next stack land (122 now): ten cards in main's tree beyond the landed 124. They ride the next W2219 batch's stack. | 2026-11-08T01:18:40Z: 2026-11-07: set ready on github-14's message: the working mark has had nothing building it since 2026-11-06 (its pending releases ride a hooks batch); false state, not a way past the round check. | 2026-11-08T01:30:39Z: 2026-11-07: begun: release 6, W1494 and W1496 (the gate's per-dist host pytest loop). READ: .githooks/pre-commit:667 still runs run_checked '<dist>: pytest — every case passes' on the staged tree, beside bazel test //... which already runs a py_test per module, so the loop duplicates (W1494's question) unless a case runs only on the host. Giving both a manifest (.githooks/pre-commit, a LIVE hook that needs an empty gate) and releasing them. | 2026-11-08T01:31:07Z: 2026-11-07: release 6 DONE in the tree: W1494 and W1496 gained the manifest .githooks/pre-commit and went ready; their two lines are out of .claude/unmanifested-baseline.txt (--check OK, mirror agrees). Uncommitted: the baseline edit rides the next stack (b60 is already in the gate without it). Why these two: they are the operator's gate-velocity priority, the host pytest loop (.githooks/pre-commit:667) that reruns every dist uncached. | 2026-11-15T13:41:04Z: 2026-11-15: this block was written at a round-check refusal (b67 or b69) and CHECKED TRUE at 13:30Z: the shard guard refuses any hooks-dist stack until W2531 decomposes (github-cb ruling, W2544). | 2026-11-28T17:40:47Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged.",
+      "evidence": "2026-10-25: 2026-10-25: manifests given (read from the code, paths checked to exist or named as new modules) to W1935, W1936, W1934, W1875; the 19 ready cards without one drop to 15 | 2026-10-25: 2026-10-25: manifests also given to W1692 and W1823 to W1825 (new test files declared as planned; the root BUILD.bazel holds the witness targets, domain_witness.sh the victim of W1692) | 2026-10-25: 2026-10-25: manifests also given to W1803, W1880 and W1736 (W1736 and W1803 wait on accumulated DATA, noted on each); the ready cards without a manifest are now W1857, W1863, W1914, W1915, W1917 | 2026-10-31T23:41:30Z: 2026-10-31 FINDING (nemik warns 14 SLA waits and 83 unmanifested ready cards): 137 cards are parked behind this card (--blocked-on-list W1667) because W1592 hid unmanifested cards by blocking them here; this card is itself blocked on W1914 (a design that names no files yet), so the 137 wait on a design, and real work luthen waits on (W1122 for W1115 and luthen:W972, W1366 for luthen:W1107) was inside the parking lot. Released with manifests this tick: W1122, W1366 (its shared emitter exists in otlp/metrics.py), and W1115 now waits on W1122 only. The rest of the parked cards are to be manifested and released in luthen-waited order (W1388, W1389, W1415, W1613, W1657 next), not by the bulk block. | 2026-11-05T19:11:14Z: 2026-11-05 OPERATOR (this session, utterance 596b66c6-99e0-40d1-921b-495a10fb0c65 line 465723): 'This one needs to be modeled as a ratchet, or it just sits there with nothing touching it.' MODELED: .claude/unmanifested-baseline.txt, one card symbol per line for the 128 cards from --blocked-on-list W1667 --all, read by the census as a baseline of value 128 (checked with mikemol-ratchet census --repo on the scratch tree); a birth at 128 is a rise from 0 so rebaselines.json carries the declared entry. This card now touches file:.claude/unmanifested-baseline.txt!w, so nemik reads it as a paydown card, and it is no longer blocked on W1914 (a different design question). | 2026-11-05T23:43:03Z: 2026-11-05 SWEEP of the 126 parked cards for landing commits whose subject starts with the symbol: 8 hits (W1502 step 1, W1486, W1452, W1371, W1364, W1359, W1146, W822). Read W1371, W1146 and W822 in full: each is PARTIAL (W1371's fold tool landed but the per-repo dry runs remain; W1146's container run is not done; W822's observation is not made), so none is a free fall; W1502 is step 1 of 3. W1505 and W1501 were the two real ones and are released (128 to 126). The remaining paydown is genuine manifest-and-release work, luthen- and nemik-waited cards first (W1388, W1389, W1415, W1613, W1657). The mirror check (W2298) is live in --check from dda6444. | 2026-11-06T00:17:10Z: 2026-11-06 FINDING: a baseline-only release stack (W1388 and W1389 out of the baseline, 126 to 124) was REFUSED at submit: 'mtools is behind its ratchet paydown and this stack lowers none of the ratchets it owes' (40 pyproject rows owed, hooks 72 required / 20 observed). The pace file lists .claude/unmanifested-baseline.txt as state ok (observed 2, required 1, value 126), so it is not an owed row and touching it does not satisfy the guard. So a RELEASE rides a stack that also lowers an owed ratchet (a hooks batch); a release alone cannot land while mtools is behind elsewhere. The two releases are queued in main's tree (baseline lines deleted, manifests set on W1388 and W1389) for the next hooks batch's stack. | 2026-11-06T01:33:40Z: 2026-11-06: release 3 prepared in main's tree: W1415 and W1416 (type-hole pilot steps 2 and 3) gain manifests on the existing pycodemod readers (funccalls, reads, referents, sites), lose their W1667 blocker and their baseline lines (124 to 122 once release 2 lands). They ride the next stack that carries a real fall (rule (c) with W2287, batch 23). W1657 stays parked: its next action is an operator act on the shared bazelrc, not a manifest. | 2026-11-06T01:55:51Z: 2026-11-06: release 4 prepared in main's tree: W1443, W1433 and W1316 (scratch close, commit --closes, the stale new-dist gen-warrants step) gain manifests on files that exist, lose their W1667 blocker and their baseline lines (122 to 119 once release 3 lands). All three are hooks-lane, so they ride the next W2219 batch's stack. Run the mirror check (--check) after release 3 lands to confirm no stale line. | 2026-11-06T02:00:43Z: 2026-11-06: release 4 grown to SEVEN cards in main's tree: W1443, W1433, W1316 (hooks lane) and W1336, W1334, W1304, W1308 (pathsforward and pycheck/preflight); manifests set on files that exist, W1667 blocker dropped, seven baseline lines deleted (122 to 115 once release 3 lands). Rides the next W2219 batch's stack. | 2026-11-06T02:31:13Z: 2026-11-06: release 5 added to main's tree: W1267 (fence admit ledger to jsonl), W1259 (RRULE real-parser check) and W1268 (set-diff helper) gain manifests on files that exist, lose their W1667 blocker and their baseline lines. With releases 3 and 4 the baseline reads 112 once stack 23 and the next stack land (122 now): ten cards in main's tree beyond the landed 124. They ride the next W2219 batch's stack. | 2026-11-08T01:18:40Z: 2026-11-07: set ready on github-14's message: the working mark has had nothing building it since 2026-11-06 (its pending releases ride a hooks batch); false state, not a way past the round check. | 2026-11-08T01:30:39Z: 2026-11-07: begun: release 6, W1494 and W1496 (the gate's per-dist host pytest loop). READ: .githooks/pre-commit:667 still runs run_checked '<dist>: pytest — every case passes' on the staged tree, beside bazel test //... which already runs a py_test per module, so the loop duplicates (W1494's question) unless a case runs only on the host. Giving both a manifest (.githooks/pre-commit, a LIVE hook that needs an empty gate) and releasing them. | 2026-11-08T01:31:07Z: 2026-11-07: release 6 DONE in the tree: W1494 and W1496 gained the manifest .githooks/pre-commit and went ready; their two lines are out of .claude/unmanifested-baseline.txt (--check OK, mirror agrees). Uncommitted: the baseline edit rides the next stack (b60 is already in the gate without it). Why these two: they are the operator's gate-velocity priority, the host pytest loop (.githooks/pre-commit:667) that reruns every dist uncached. | 2026-11-15T13:41:04Z: 2026-11-15: this block was written at a round-check refusal (b67 or b69) and CHECKED TRUE at 13:30Z: the shard guard refuses any hooks-dist stack until W2531 decomposes (github-cb ruling, W2544). | 2026-11-28T17:40:47Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged. | 2026-12-13T17:48:04Z: 2026-12-13: landed c86fe343b: W1652 manifested and released, W793's stale line gone; unmanifested baseline falls by 2; gate invocation 5082efef-5f1d-4d29-8181-d9d7a83e941b",
       "issued_at": "2026-10-19T05:58:27Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-11-28T17:40:47Z",
+      "last_worked": "2026-12-13T17:48:04Z",
       "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:Y",
@@ -41348,23 +41350,27 @@
     {
       "symbol": "W1870",
       "title": "cachebytes rows are emitted as a metric by kind with a freshness rule, cross-cited with luthen's fs_consumers",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [],
-      "blocked_on": [
-        "W1667"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Re-filed from W1658, which I dropped as a duplicate of luthen-observability:W1363 and W1448 before luthen ruled the pair different layers (cross-cited only). Original: each run pushes bytes per output base, disk cache, buildkit and images to the shared emitter, and a reader discards a row older than its consumer's growth interval",
       "evidence": "2026-10-23: cross-cite: luthen-observability:W1363 and W1448 publish bytes per output base as luthen_fs_consumer_*; luthen ruled the two different layers (2026-10-23), so neither blocks the other",
       "issued_at": "2026-10-23T19:27:29Z",
       "minted_during": "interrupt",
       "caused_by": "W1658",
-      "last_worked": "2026-10-23T19:27:43Z",
-      "ticks_blocked": 250,
+      "last_worked": "2026-12-14T02:24:37Z",
+      "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:T/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:N",
-      "vector_source": "signal"
+      "vector_source": "signal",
+      "manifest": [
+        "buildtel/src/mikemol/buildtel/cachebytes.py",
+        "buildtel/tests/test_cachebytes.py",
+        "buildtel/warrants.bib"
+      ],
+      "size_class": "medium"
     },
     {
       "symbol": "W1871",
@@ -76885,11 +76891,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Make a freeze reach the bazel server of the guarded workspace, write the freeze event when it happens, record the duration, with a test for each; only then ask luthen-observability to change the row",
-      "evidence": "2026-12-05T02:12:04Z: Read 2026-12-05: yes, it can pause. fence/policy.py already accepts action = freeze (W2356) with resume_samples, max_frozen_samples and on_cap. The host row in ~/.config/mikemol/guards.toml declares no action, so a trip is a one-shot SIGINT to bazel. The row's limits are the operator's ruling of 2026-10-07, written in that file's header. No tracked copy of the file was found in mtools. Nothing changed. | 2026-12-05T02:13:28Z: github-20's reading (the host's, operator being told): switching SIGINT to freeze is a row change for luthen-observability, limits untouched, under conditions a-d. Read from source 2026-12-05: freeze stops descendants of the commit process; bazel servers are daemonized (parent is the user systemd), so the server keeps building: DO NOT switch the row yet. (a) resumes after resume_hold readable samples at or under the limit, capped by max_frozen_samples (test_freeze.py). (b) not met: events are written only after the command exits. (c) not met: no duration, and 'at' is the command's end time. (d) a frozen client keeps its membudget hold and the commit claim. | 2026-12-05T02:14:54Z: github-20 withdrew its reading: the host row stays SIGINT. The pause is fence work first (W3435 reach the writer, W3436 events and series while frozen, W3437 budget and claim), then propose the row. luthen-observability holds the opt-in under its W3176 and W3177 and owns guards.toml (user/guards.toml, installed by its user apply). | 2026-12-10T19:29:51Z: 2026-12-10 second incident for mtools gates: the 6-commit stack W3493+W2447+W3499+W3500+W3501+W3498 ran 997 of 2137 tests (2098 pass, 39 skipped), then guard kine-latency TRIPPED over 4 for 6 samples and signalled the bazel build (bazel pids 1239226 2524367 2700852): \"ERROR: build interrupted\" (BES 1cb13152-179d-4c68-8cd9-ee96b141a714). The domain witness that followed read \"//ratchet:mypy is red BEFORE the probe\", a consequence of the interrupted build, not a verdict on the stack. First incident: the same stack at 2794 s earlier today. Five hours of gate lost each time; github-67 has nemik hit by it too (host card W420). | 2026-12-12T01:31:59Z: github-67 2026-12-11 (a reading, not mine): luthen-observability read BuildBuddy for a nemik gate (595 targets, 2026-12-10, 6297 s wall); 4484 s passed before the first test ran, 592 SymlinkTree actions on btrfs over the busy RAID6; the 655 test actions took 1812 s. Cite github:W418 and luthen-observability:W3700. Not yet measured on an mtools gate: read one mtools gate's BES for SymlinkTree time before concluding it has the same shape. | 2026-12-13T00:48:21Z: 2026-12-12: two more kine-latency trips killed mtools gates of the icsstruct+pycodemod W2447 stack (bazel invocations be7aeeb2-8c71-4e90-a1dd-67896e0c5f47 and 867ac369-ebd7-494c-9b39-1941cc798fed), each refused as 'the hermetic suite: no target named', culprit unattributed, over 4 for 6 samples",
+      "evidence": "2026-12-05T02:12:04Z: Read 2026-12-05: yes, it can pause. fence/policy.py already accepts action = freeze (W2356) with resume_samples, max_frozen_samples and on_cap. The host row in ~/.config/mikemol/guards.toml declares no action, so a trip is a one-shot SIGINT to bazel. The row's limits are the operator's ruling of 2026-10-07, written in that file's header. No tracked copy of the file was found in mtools. Nothing changed. | 2026-12-05T02:13:28Z: github-20's reading (the host's, operator being told): switching SIGINT to freeze is a row change for luthen-observability, limits untouched, under conditions a-d. Read from source 2026-12-05: freeze stops descendants of the commit process; bazel servers are daemonized (parent is the user systemd), so the server keeps building: DO NOT switch the row yet. (a) resumes after resume_hold readable samples at or under the limit, capped by max_frozen_samples (test_freeze.py). (b) not met: events are written only after the command exits. (c) not met: no duration, and 'at' is the command's end time. (d) a frozen client keeps its membudget hold and the commit claim. | 2026-12-05T02:14:54Z: github-20 withdrew its reading: the host row stays SIGINT. The pause is fence work first (W3435 reach the writer, W3436 events and series while frozen, W3437 budget and claim), then propose the row. luthen-observability holds the opt-in under its W3176 and W3177 and owns guards.toml (user/guards.toml, installed by its user apply). | 2026-12-10T19:29:51Z: 2026-12-10 second incident for mtools gates: the 6-commit stack W3493+W2447+W3499+W3500+W3501+W3498 ran 997 of 2137 tests (2098 pass, 39 skipped), then guard kine-latency TRIPPED over 4 for 6 samples and signalled the bazel build (bazel pids 1239226 2524367 2700852): \"ERROR: build interrupted\" (BES 1cb13152-179d-4c68-8cd9-ee96b141a714). The domain witness that followed read \"//ratchet:mypy is red BEFORE the probe\", a consequence of the interrupted build, not a verdict on the stack. First incident: the same stack at 2794 s earlier today. Five hours of gate lost each time; github-67 has nemik hit by it too (host card W420). | 2026-12-12T01:31:59Z: github-67 2026-12-11 (a reading, not mine): luthen-observability read BuildBuddy for a nemik gate (595 targets, 2026-12-10, 6297 s wall); 4484 s passed before the first test ran, 592 SymlinkTree actions on btrfs over the busy RAID6; the 655 test actions took 1812 s. Cite github:W418 and luthen-observability:W3700. Not yet measured on an mtools gate: read one mtools gate's BES for SymlinkTree time before concluding it has the same shape. | 2026-12-13T00:48:21Z: 2026-12-12: two more kine-latency trips killed mtools gates of the icsstruct+pycodemod W2447 stack (bazel invocations be7aeeb2-8c71-4e90-a1dd-67896e0c5f47 and 867ac369-ebd7-494c-9b39-1941cc798fed), each refused as 'the hermetic suite: no target named', culprit unattributed, over 4 for 6 samples | 2026-12-14T05:25:58Z: 2026-12-14T05:25:37Z third kine-latency trip (over 4 for 6 samples) killed mtools stack W3527+W1667+W2446 (client pid 2718137, up 2h+), refused 'the hermetic suite: no target named', culprit unattributed. Gates running then: mtools's own; luthen-observability had said it was starting its cuts and land alongside it (its gate state not read by me); nemik in-gate empty. | 2026-12-14T05:27:18Z: 2026-12-14 read of kine p99 (histogram_quantile 0.99 over rate 5m of kine_sql_time_seconds_bucket, 30 s step, vmsingle) 04:30-05:30Z: under 0.02 s to 05:10; 1.31 s at 05:14:00; first over 4 s at 05:15:30 (4.11); 4.14 at 05:18; 0.03 at 05:22; 0.02 at 05:26. The submit output file was last written 05:25:37Z, but the series was already back under 0.1 s from about 05:22, so the kill came from the earlier excursion or the 05:25:37 stamp is the refusal's write, not the signal: the guard's own signal time is not read. No mtools gate ended in the ten minutes before 05:15 (the killed stack gate had run since 2026-12-14 about 03:25Z); my last local bazel test, of //pathsforward:test_triage, ended long before.",
       "issued_at": "2026-12-05T02:11:30Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-13T00:48:21Z",
+      "last_worked": "2026-12-14T05:27:18Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -78555,6 +78561,276 @@
       "issued_at": "2026-12-13T15:22:55Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2615",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3522",
+      "title": "A verb prints mikemol-commit's landing verdict rows for a repo since a date, one JSON object each with verdict, reason, rc, waypoints and stack_key",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-13T18:30:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2620",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3523",
+      "title": "pathsforward: --update-many releases the leases of each card whose status it moves off working, as --update does",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-13T21:32:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2625",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3524",
+      "title": "rules_py/pytest_main.py: the per-test CPU ceiling follows a declared MIKEMOL_TEST_CPU_S and not TEST_TIMEOUT/4",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "rules_py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-13T23:40:50Z",
+      "minted_during": "interrupt",
+      "caused_by": "skills:W232",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3525",
+      "title": "rules_py/pytest_main.py: a test's CPU budget counts the children it waited for, not the pytest process alone",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "rules_py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-13T23:40:51Z",
+      "minted_during": "interrupt",
+      "caused_by": "skills:W232",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3526",
+      "title": "transcriptstruct: --verify takes several uuid and line pairs and reads the transcript once, reporting each pair",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "transcriptstruct"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T00:23:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "skills:W215",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3527",
+      "title": "gatetargets: read the shard CPU line from every target's test log, not only mutants and pytest kinds",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T02:03:57Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W3786",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3528",
+      "title": "gatetargets test: test_main_reads_the_files sends for real when MIKEMOL_ENDPOINTS is set in the shell",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T02:05:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3527",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3529",
+      "title": "gatetargets test: the main test supplies its own binary so the endpoints delenv is witnessed where a send is possible",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T02:16:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3528",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3530",
+      "title": "gatetargets docs: show in this repo that luthen's checks are kind other and a peer's runner prints the shard line",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T02:16:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3527",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3531",
+      "title": "gatetargets test: assert the CHILDREN value and a None or empty log gives no CPU rows",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T02:16:47Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3527",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3532",
+      "title": "mutation lint: apply_regex rejects only a zero match count, so a pattern matching many times in scope passes",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "mutation"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T02:24:55Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3527",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3533",
+      "title": "mutants_gen: a declaration with lines=1-10 hangs the generator on a 30 s probe",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "mutation"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T02:24:55Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3527",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3534",
+      "title": "triage test: a bare operator entry does not separate startswith from equality or endswith; add operator-foo and reword the docstring",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T02:32:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2446",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3535",
+      "title": "triage warrant: the bare-operator test's claim repeats its docstring and cites no mtools:W2446",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T02:32:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2446",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3536",
+      "title": "pathsforward: a repair card names the tool it repairs and its delivery route, and a route that is the repaired tool needs a second route with a witness",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T03:30:45Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W2797",
       "last_worked": null,
       "ticks_blocked": 0
     }

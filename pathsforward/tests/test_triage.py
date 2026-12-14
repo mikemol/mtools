@@ -49,6 +49,12 @@ def test_a_blocker_that_is_closed_or_absent_is_left_to_the_prune() -> None:
     assert _kinds(state) == []
 
 
+def test_a_bare_operator_entry_with_no_colon_is_a_wait_too() -> None:
+    """`operator` alone names no repo and no ask; only its own prefix test finds it waiting."""
+    state = _state(_card("W1", blocked_on=["operator"]))
+    assert _kinds(state) == [("W1", "ready-with-blocker")]
+
+
 def test_a_foreign_card_or_an_operator_ask_is_a_wait_too() -> None:
     """repo:W<n> and 'operator: ...' are waits the queue cannot see, and both are proposed."""
     state = _state(
