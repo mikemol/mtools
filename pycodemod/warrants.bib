@@ -7082,3 +7082,10 @@
   claim  = {W2447: `items[i]` alone is a position, since no literal or len() index says so as well.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_narrowing.py -k test_a_value_indexed_only_by_a_position_named_variable_is_a_sequence},
 }
+
+@misc{pycodemod-narrowing-loop-body-is-read-for-the-uses-of-other-parameters,
+  section = {narrowing},
+  title  = {A subscript of cfg inside `for x in xs` still makes cfg a typeddict of that key},
+  claim  = {A subscript of cfg inside `for x in xs` still makes cfg a typeddict of that key.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_narrowing.py -k test_a_loop_body_is_read_for_the_uses_of_other_parameters},
+}

@@ -198,6 +198,14 @@ def test_self_is_skipped_methods_are_qualified_and_nested_parameters_are_their_o
     assert narrowing.narrow(uses["Box.outer.inner"]["a"]) == narrowing.Narrowed("typeddict", ("k",))
 
 
+def test_a_loop_body_is_read_for_the_uses_of_other_parameters() -> None:
+    """A subscript of cfg inside `for x in xs` still makes cfg a typeddict of that key."""
+    source = "def f(cfg, xs):\n    for x in xs:\n        cfg['name']\n"
+    uses = narrowing.uses_of(source)["f"]
+    assert narrowing.narrow(uses["cfg"]) == narrowing.Narrowed("typeddict", ("name",))
+    assert narrowing.narrow(uses["xs"]).kind == "iterable"
+
+
 def test_an_async_function_is_read_like_any_other() -> None:
     """Awaiting a method of the handle reads that attribute, so the handle is a protocol."""
     assert _kind("waiting", "handle") == narrowing.Narrowed("protocol", ("done",))

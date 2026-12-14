@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3544,
+  "counter": 3554,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -78603,20 +78603,21 @@
     {
       "symbol": "W3524",
       "title": "rules_py/pytest_main.py: the per-test CPU ceiling follows a declared MIKEMOL_TEST_CPU_S and not TEST_TIMEOUT/4",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "rules_py"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-14T14:52:55Z: 2026-12-14 landed 3ff39adab (tree 1354f14a), pushed to origin/main with the stack's tip 61b15f282. ceiling_from = max(timeout/4, declared); the children plant and the two warrants ran in the gate.",
       "issued_at": "2026-12-13T23:40:50Z",
       "minted_during": "interrupt",
       "caused_by": "skills:W232",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-14T14:52:55Z",
+      "ticks_blocked": 0,
+      "completed": "20261214T145255Z"
     },
     {
       "symbol": "W3525",
@@ -78903,11 +78904,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "When the witness holds (node_load1 under 8 for 10 m), run the plugin with ceiling 0 over test_bar_fires and the six others in their dist venvs and replace the 58.2 s row of pytest_main.ceiling_from's table with the low-load figure",
-      "evidence": "",
+      "evidence": "2026-12-14T14:53:59Z: 2026-12-14: the gate that landed W3524 (3ff39adab, tip 61b15f282) ran //hooks:test_bar_fires, //hooks:test_import_cycles and //audiostruct:test_whisperx_site green under the raised ceiling at kine 0.0017 s; the gate's stdout carries no per-target CPU lines (0 matches for cpu=), so no figure is recorded from this run. The CPU figures need the per-target emit read from the store or the BES log by the W3540 method.",
       "issued_at": "2026-12-14T08:46:15Z",
       "minted_during": "interrupt",
       "caused_by": "W3524",
-      "last_worked": "2026-12-14T08:53:20Z",
+      "last_worked": "2026-12-14T14:53:59Z",
       "ticks_blocked": 0,
       "witness": "max_over_time(node_load1[10m]) < 8",
       "witness_lang": "promql"
@@ -78954,7 +78955,7 @@
     {
       "symbol": "W3543",
       "title": "PAYDOWN (W2485): hooks gatejobs jobs-have-no-cap has a test and leaves the baseline",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks",
@@ -78962,14 +78963,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-14T12:29:35Z: 2026-12-14: test_a_busy_reading_below_zero_still_gets_no_more_than_every_core added (busy -3.0 gives every core); LOCAL RUN, NOT THE GATE: 13 passed in hooks; the plant (min(cores, ...) dropped from jobs) fails it; ruff and mypy clean. The baseline line and one warrant are in the same change. | 2026-12-14T13:03:36Z: 2026-12-14 review/w3543-gatejobs3 c74d0ecf, tree cac7dd2d: PASS-SUBMIT (github-67, binds sha and tree, no gate). Residue answered: the 0.5 and 1.5 asserts rest on Python 3's round half to even. gatejobs is run as the console script mikemol-gate-jobs (hooks/pyproject.toml:84, hooks/BUILD.bazel:698) by CPython; its only importer in the tree is hooks trainround and its tests, and codon_probe does not import it, so it is not in codon's cone as far as this grep of py, toml, bzl and BUILD files reads; no claim about codon's rounding is made. Order: W3524 then W3543, queue riding the W3543 PAYDOWN; W2446-beat out.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-14T12:29:35Z: 2026-12-14: test_a_busy_reading_below_zero_still_gets_no_more_than_every_core added (busy -3.0 gives every core); LOCAL RUN, NOT THE GATE: 13 passed in hooks; the plant (min(cores, ...) dropped from jobs) fails it; ruff and mypy clean. The baseline line and one warrant are in the same change. | 2026-12-14T13:03:36Z: 2026-12-14 review/w3543-gatejobs3 c74d0ecf, tree cac7dd2d: PASS-SUBMIT (github-67, binds sha and tree, no gate). Residue answered: the 0.5 and 1.5 asserts rest on Python 3's round half to even. gatejobs is run as the console script mikemol-gate-jobs (hooks/pyproject.toml:84, hooks/BUILD.bazel:698) by CPython; its only importer in the tree is hooks trainround and its tests, and codon_probe does not import it, so it is not in codon's cone as far as this grep of py, toml, bzl and BUILD files reads; no claim about codon's rounding is made. Order: W3524 then W3543, queue riding the W3543 PAYDOWN; W2446-beat out. | 2026-12-14T14:52:56Z: 2026-12-14 landed 61b15f282 (tree ae20a103), pushed; hooks/mutants-baseline.txt loses jobs-have-no-cap (33 to 32 cells).",
       "issued_at": "2026-12-14T12:29:30Z",
       "minted_during": "interrupt",
       "caused_by": "W2485",
-      "last_worked": "2026-12-14T13:03:36Z",
+      "last_worked": "2026-12-14T14:52:56Z",
       "ticks_blocked": 0,
-      "completed": null,
+      "completed": "20261214T145256Z",
       "manifest": [
         "hooks/mutants-baseline.txt",
         "hooks/tests/test_gatejobs.py",
@@ -78995,6 +78996,205 @@
       "last_worked": "2026-12-14T12:45:48Z",
       "ticks_blocked": 0,
       "size_class": "small"
+    },
+    {
+      "symbol": "W3545",
+      "title": "A stack's warrant pairing runs before the submit, as a bazel target the gate reuses, so a missing warrant is found without a gate round",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "rules_py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Name the pairing check as a bazel target over the staged distributions, built from count_test_functions.py --pairing (the pre-commit's own call at .githooks/pre-commit:743-744), and show it red on a stack that adds a test with no warrant",
+      "evidence": "2026-12-14T13:24:12Z: 2026-12-14: the first W3524 submit was refused at the gate's phase 'every warrant check names a test that exists, and every test is named' for two rules_py tests with no warrant (rules_py has no tests/ dir, so gen-warrants needs --layout atom). The same check is .githooks/pre-commit:743-744 running count_test_functions.py --pairing over each dist that has a warrants.bib; run by hand on the working tree before the submit, it would have printed the same two lines. Today it runs only inside the gate. Per the 2026-12-04 ruling (checks as bazel targets the gate reuses) it should be a target.",
+      "issued_at": "2026-12-14T13:24:07Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3524",
+      "last_worked": "2026-12-14T13:24:12Z",
+      "ticks_blocked": 0,
+      "size_class": "small"
+    },
+    {
+      "symbol": "W3546",
+      "title": "pycheck --check-file reads pyproject [tool.ruff] while the ruff ratchet reads ruff-house.toml, so the edit gate admits files the ratchet rejects",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "pycheck"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read the edit gate's source for where it takes its ruff config and line length (pycheck --check-file) and the ratchet's for ruff-house.toml; list every repo whose two configs differ; then decide with github-67 which governs and whether the edit gate reads ruff-house.toml where a repo has one",
+      "evidence": "2026-12-14T15:10:16Z: 2026-12-14 from nemik-b2 (nemik:W2976, nemik refs/wip/w2976 b2e68675, tree e6700f75): mikemol-pycheck --check-file printed 'admitted (the edit gate judges this file alone)' for tools/iowatch.py and tests/test_iowatch.py; bazel test //:test_ruff_ratchet then failed with 20 findings above baseline 0 (iowatch.py: EM101 1, EM102 5, FBT003 1, N818 1, S404 1, S603 1, TC003 1, TRY003 6; test_iowatch.py: D403 1, TC003 2). Same bytes. The edit gate reads pyproject.toml [tool.ruff] (its refusal text says 'ruff config: pyproject.toml (line-length default)', so 88); the ratchet reads nemik's ruff-house.toml: line-length 100 at its line 5, select ALL. Also: the edit gate refused unquoted annotations on a TYPE_CHECKING import (TC004) while the house config flags the same import as a runtime import (TC003), so a file satisfies both only by a runtime use. github-67's interim rule: the gate that is enforced governs the file; nemik keeps the file at the gate's width until mtools says. Not read by mtools yet: the source of either reader.",
+      "issued_at": "2026-12-14T15:10:10Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2976",
+      "last_worked": "2026-12-14T15:10:16Z",
+      "ticks_blocked": 0,
+      "size_class": "small"
+    },
+    {
+      "symbol": "W3547",
+      "title": "Answer github-67's three W422 questions from the source: where the kine guard is enforced, what dry-runs a submit refusal, what presubmit reads",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "fence"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-14T18:04:40Z: 2026-12-14 ANSWERS, read from source at origin/main 61b15f282 (hooks/src/mikemol/hooks/commit_kata.py, fence/src/mikemol/fence/guard_cli.py, watcher.py, policy.py, hooks/.../presubmit.py, snapshot.py). (1) KINE GUARD: it is NOT a check before a gate starts. claim_of (commit_kata.py:804-865) re-execs the commit as: fence hold 0 claim:path:<git dir>/mtools/commit -- env ... python -m mikemol.fence.guard_cli -- <commit>. The claim is per repository (the git dir of the repo being committed), so the serial queue serializes only within one repo; nothing in the fence or the queue serializes gates ACROSS repos, so 'one fleet gate at a time' is held only by the relay. guard_cli reads the host's guards.toml (default home is the host config dir; absent file: silent no-guard; broken file: loud and runs UNGUARDED, guard_cli.py header), starts the commit as a child, and a Guard watcher samples the promql row every interval_s (30) beside it; after samples (6) consecutive readings above (4.0 s) it sends SIGINT to the descendant named bazel (watcher.py header; the row may instead freeze descendants, W2358). It ends only when the command exits. So a gate STARTED while kine is over 4 s is not refused: it runs and is interrupted about 3 minutes in (6 samples x 30 s), which is the 'REFUSED ... culprit: unattributed' line of nemik's 2026-11-10 letter (inbox/archive/2026-11-12-nemik-kine-latency-guard-refuses-a-land.md, ask nemik:W2154). The guard reads only the metric: it knows nothing of who else is in-gate. So slot words are not carried by the queue plus the fence; they are the only cross-repo ordering. (2) DRY RUN OF A SUBMIT REFUSAL: there is no dry-run flag, and none is needed for most doors: every refusal below fires inside mikemol-commit's main BEFORE the queue turn (_take_turn), takes the submission out of the counts and costs seconds, no slot. Order: unreadable_stack (worktree/freeze refusal; a stack_items error string such as a Co-Authored-By trailer in an entry body, a missing key; exit EXIT_USAGE), then submit_problem (commit_kata.py:1218-1257), first finding wins: dropped_refusal (path the freeze would leave out, W3485), _stack_refusal (import only a later entry adds, W1527), _empty_refusal (entry changing nothing, W2346), stack_build_refusal (build file naming a source no entry carries, W1604), _ahead_refusal (file shared with a stack ahead without its bytes, W2078), _shard_refusal (mutants grid past half its CPU budget, W1602), _flake_refusal, _pace_refusal (the paydown door; ratchet_pace.py:387 text), _test_refusal (W2055: runs bazel on the stack's own test files, LAST because it is the only one that costs minutes). So nemik's W2083 stack was refused by the two cheap doors in seconds, as designed, and presubmit (bazel only) cannot cover them. What is missing is a MODE that stops after judging: today the only way to run the doors is to submit, which also queues, beats the heartbeat and writes a refused-at-submit verdict row (W2128). The missing mode is work: mikemol-commit REPO --stack FILE --judge printing submit_problem's first finding with exit 0 or 4 and touching no ledger; stack validation, the pace door and the ratchet codes are already one function chain (submit_problem plus unreadable_stack), so no new unifying check is needed, only the flag. (3) PRESUBMIT TREE: mikemol-presubmit REPO plans mikemol-snapshot REPO --working -- bazel test (presubmit.py plan(), line 'argv = (snapshot, repo, --working, --, ...)'). snapshot.py documents --working as the tree of the working directory through a temporary index (git add -A filled from the live working tree, honouring .gitignore, then write-tree) and --index as the index; bazel then runs over a materialized copy of that TREE OBJECT under <root>/presubmit, so an edit mid-run does not change its inputs, but the content is whatever the live working tree held at the snapshot moment. It does not take --freeze-from or a pinned stack tree (commit_kata.pin_trees W1615 pins each entry's tree for a presubmit, but plan() does not use them). Whether that fits the operator ruling at host line 299455 I have not read; I report only what the code reads. A peer's worktree route and presubmit both ultimately read a checkout, and the commit gate's own freeze-from DIR reads files from a scratch worktree the same way.",
+      "issued_at": "2026-12-14T18:04:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3434",
+      "last_worked": "2026-12-14T18:04:40Z",
+      "ticks_blocked": 0,
+      "completed": null,
+      "size_class": "small"
+    },
+    {
+      "symbol": "W3548",
+      "title": "mikemol-commit --stack FILE --judge runs the submit-time refusals and prints the first finding, touching no queue, heartbeat or verdict row",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Split submit_problem's judging from main's queue side effects (submit/track/beat/_emit_stack); make the judge run EVERY door and list each finding with its exit code (the default, luthen-observability's ask), with --first to stop at the first; test that a judged stack leaves the ledger, heartbeat and verdict rows unchanged; door 20 (bazel) stays behind --cheap",
+      "evidence": "2026-12-14T18:04:53Z: 2026-12-14: the missing mode named in W3547 answer (2); github-67 asked for it as W422 (land more per gate): a refusal at the cheap doors costs seconds today but also queues, beats the heartbeat and writes a refused-at-submit verdict row; --judge would run the doors with none of those effects. | 2026-12-14T18:06:18Z: 2026-12-14 github-67 asks what --judge returns for each door, and that it reads pinned entry trees. DESIGN: exit codes, one per door, so a script tells a trailer refusal from the paydown door: 0 no finding; 10 stack file unreadable (trailer, missing key; today EXIT_USAGE); 11 worktree or freeze refusal; 12 dropped path; 13 import ahead; 14 empty entry; 15 build file names a source no entry carries; 16 file shared with a stack ahead; 17 mutants shard CPU budget; 18 flake; 19 pace (paydown) door; 20 the stack's own test files as bazel targets. The first finding wins, as in submit_problem, and its text goes to stdout. SOURCE OF THE FILES: judging takes the same frozen snapshot a submit takes (at_submit with --freeze-from DIR: the stack's files frozen from DIR, nothing else read from it); without --freeze-from the files are the main checkout's working tree at that moment, and --judge without --freeze-from should say so on its first line and refuse to count as evidence. Doors 10-19 read only the frozen snapshot and the queue; door 20 runs bazel over the tree the caller names (the freeze tree), which is the one door that costs minutes, so --judge --cheap stops before it. | 2026-12-14T18:12:50Z: 2026-12-14 luthen-observability:W3828 (floor entry luthen-repo-taking-preflight) asks for a preflight that takes a repo and, before a gate slot is taken, runs the arms a change reaches plus the whole-tree unit set over the changed tree and reports EVERY refusal (luthen's half: checks.preflight, refs/wip/W3827-1 3635f8e6, unlanded; on a draft whose real gate was refused it exited 4 naming resolve-root and unit-tests). Claimed here: this card is the commit-side half. DIFFERENCE to settle: --judge stops at the first finding (submit_problem's order); luthen asks for every refusal, so --judge needs an --all mode that runs each door and lists each finding with its exit code. Not read by mtools: luthen's checks.preflight. | 2026-12-14T18:24:24Z: 2026-12-14 luthen-observability confirmed: --all is the part that matters, since a preflight that stops at the first refusal costs one slot per finding; every door's finding and code. So the all-doors report is the default and stopping at the first is the option.",
+      "issued_at": "2026-12-14T18:04:44Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W3828",
+      "last_worked": "2026-12-14T18:24:24Z",
+      "ticks_blocked": 0,
+      "size_class": "medium"
+    },
+    {
+      "symbol": "W3549",
+      "title": "A gate waits to start while the kine guard's own reading is over its limit, a check before the first bazel and not only the 30 s watcher",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "fence"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read the guard row's own reading once before the claim is taken (commit_kata.claim_of or guard_cli), and wait (no deadline, no timer decides; the reading does) while it is over the limit; related: W3434 (pause versus interrupt) and W3106 (guard admission); test with an injected reading",
+      "evidence": "2026-12-14T18:06:15Z: 2026-12-14 github-67 asked whether a card exists for a guard-aware admission: none did. Nearest are W3434 (say whether the guard could pause or hold new actions instead of interrupting; blocked, an answer card) and W3106 (resume priority over spawning, unit 6 of W2356); neither adds a check before the first bazel. Today a gate started over 4 s kine is interrupted about 3 minutes in (W3547 answer 1).",
+      "issued_at": "2026-12-14T18:06:04Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3547",
+      "last_worked": "2026-12-14T18:06:15Z",
+      "ticks_blocked": 0,
+      "size_class": "medium"
+    },
+    {
+      "symbol": "W3550",
+      "title": "mikemol-presubmit runs over the stack's pinned entry trees and --freeze-from, not a git add -A tree of the live working tree",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Give presubmit.plan a tree source: the stack's pinned entry trees (commit_kata.pin_trees, W1615) or --freeze-from DIR, run bazel test over a materialized copy of that tree, and refuse the --working route for any run whose result is cited",
+      "evidence": "2026-12-14T18:06:17Z: 2026-12-14 github-67 ruled: presubmit's live working-tree tree (git add -A, write-tree) is not evidence (operator line 299455 and the pinned-source rulings); it may warm a cache but no review or gate record may cite it. A presubmit over the pinned entry trees would be sanctioned. Supersedes nothing: W1491, W2798 and W2299 are presubmit-set cards that still need a tree source.",
+      "issued_at": "2026-12-14T18:06:05Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3547",
+      "last_worked": "2026-12-14T18:06:17Z",
+      "ticks_blocked": 0,
+      "size_class": "medium"
+    },
+    {
+      "symbol": "W3551",
+      "title": "PAYDOWN (W3551): pycodemod narrowing _Walker.visit_For has a test and leaves the baseline",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pycodemod",
+        "file:pycodemod/mutants-baseline.txt"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-14T19:26:59Z: 2026-12-14: test_a_loop_body_is_read_for_the_uses_of_other_parameters added. LOCAL RUN, NOT THE GATE: bazel test //pycodemod:mutants (24 shards) reports 'BASELINE 11 recorded: 0 rise(s), 1 stale: STALE survived narrowing.py::_Walker.visit_For' (mutants_22 FAILED only for that stale line, which the baseline edit removes); pytest tests/test_narrowing.py 11 passed; plants (generic_visit removed; _iterated removed) each fail the new test; ruff and mypy clean.",
+      "issued_at": "2026-12-14T19:26:51Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2447",
+      "last_worked": "2026-12-14T19:26:59Z",
+      "ticks_blocked": 0,
+      "completed": null,
+      "manifest": [
+        "pycodemod/mutants-baseline.txt",
+        "pycodemod/tests/test_narrowing.py",
+        "pycodemod/warrants.bib"
+      ],
+      "size_class": "small"
+    },
+    {
+      "symbol": "W3552",
+      "title": "pycodemod narrowing: a test that a for loop's else branch is read for parameter uses, so dropping orelse from visit_For fails",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pycodemod"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T20:08:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3551",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3553",
+      "title": "pycodemod narrowing: a test that the iterable's own subtree is read, so for x in cfg['k'] records the key k",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pycodemod"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-14T20:08:42Z: 2026-12-14 residue of the W3551 warm review (host-durable review-mtools-W3551-warm): the iterable's subtree and the for-else (W3552) are unasserted. No nemik witness fits: what settles it is a test that passes on the tree and fails on a plant.",
+      "issued_at": "2026-12-14T20:08:36Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3551",
+      "last_worked": "2026-12-14T20:08:42Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3554",
+      "title": "pycodemod narrowing: the xs iterable assertion gets its own test and generated warrant, so the _iterated plant is warranted",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pycodemod"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-14T20:08:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3551",
+      "last_worked": null,
+      "ticks_blocked": 0
     }
   ],
   "residue": [
