@@ -134,7 +134,7 @@ src/mikemol/hooks/probe.py|a-hung-launcher-raises-past-the-probe|    except \(OS
 # call must not wait on its own parent; the host's budget variables must be restored (not the other
 # way round); the load gate must stay off and an override of the wait must be honoured.
 src/mikemol/hooks/commit_kata.py|nested-call-waits-on-itself|if env\.get\(HELD_ENV\):|if False:|def=claim_of
-src/mikemol/hooks/commit_kata.py|sandbox-tests-run-over-the-live-tree|        or _test_refusal\(tested, stack_file, env\)|        or _test_refusal(root, stack_file, env)|def=submit_problem
+src/mikemol/hooks/commit_kata.py|sandbox-tests-run-over-the-live-tree|        or _directory_tests\(source, stack_file, env\)|        or _directory_tests(root, stack_file, env)|def=submit_problem
 src/mikemol/hooks/commit_kata.py|restore-and-removal-swapped|for name in BUDGET if name not in env for part|for name in BUDGET if name in env for part|def=claim_of
 src/mikemol/hooks/commit_kata.py|load-gate-left-on|held\["MEMBUDGET_MAXLOAD"\] = "0"|held["MEMBUDGET_MAXLOAD"] = "1"|def=claim_of
 src/mikemol/hooks/commit_kata.py|lease-wait-gets-a-deadline|held\.pop\("MEMBUDGET_TIMEOUT", None\)|held["MEMBUDGET_TIMEOUT"] = "3600"|def=claim_of
@@ -827,7 +827,7 @@ src/mikemol/hooks/testgate.py|repeated-test-file-run-twice|        if label and 
 src/mikemol/hooks/testgate.py|passing-run-refused|    if status == 0 or out\.lstrip|    if status == 99 or out.lstrip|def=refusal
 src/mikemol/hooks/testgate.py|snapshot-failure-refuses-the-stack|    if status == 0 or out\.lstrip\(\)\.startswith\(SNAPSHOT_VOICE\):|    if status == 0:|def=refusal
 src/mikemol/hooks/testgate.py|no-snapshot-tool-runs-anyway|    if not targets or snapshot is None:|    if not targets:|def=refusal
-src/mikemol/hooks/commit_kata.py|test-refusal-never-asked|        or _test_refusal\(tested, stack_file, env\)||def=submit_problem
+src/mikemol/hooks/commit_kata.py|test-refusal-never-asked|        or _directory_tests\(source, stack_file, env\)||def=submit_problem
 src/mikemol/hooks/commit_span.py|wait-read-to-the-verdict|    wait = max\(moments\.lease_ns - moments\.submit_ns, 0\) / NS_PER_S|    wait = max(moments.end_ns - moments.submit_ns, 0) / NS_PER_S|def=gate_series
 src/mikemol/hooks/commit_span.py|run-time-not-clamped|    run = max\(moments\.end_ns - moments\.lease_ns, 0\) / NS_PER_S|    run = (moments.end_ns - moments.lease_ns) / NS_PER_S|def=gate_series
 src/mikemol/hooks/ratchet_pace.py|debt-with-no-card-held|    return bool\(open_cards\) and all\(|    return all(|def=operator_held
@@ -992,11 +992,22 @@ src/mikemol/hooks/gatehung.py|stall-reported-as-a-rise|    if current > previous
 src/mikemol/hooks/freezefrom.py|flag-word-not-checked|    if len\(args\) == _FORM_FROM and args\[1\] == "--stack" and args\[3\] == FLAG:|    if len(args) == _FORM_FROM and args[1] == "--stack":|def=parse
 src/mikemol/hooks/freezefrom.py|stray-flag-form-taken-as-a-stack|    if len\(args\) == _FORM_PLAIN:|    if len(args) >= _FORM_PLAIN:|def=form_is_stack
 src/mikemol/hooks/freezefrom.py|another-repository-admitted|    if repo_common\.resolve\(\) != dir_common\.resolve\(\):|    if False:|def=refusal
+# `--freeze-ref REF` takes a stack's bytes from a commit and fails closed (W3619).
+src/mikemol/hooks/freezefrom.py|lost-ref-dropped-to-the-tree|        env\[REF_ENV\] = resolve\(root, ref, run\) or ref|        env[REF_ENV] = resolve(root, ref, run) or ""|def=pin
+src/mikemol/hooks/commit_kata.py|submit-never-asks-about-a-revert|        or stale_refusal\(source, stack_file, run_git_in\)||def=submit_problem
+src/mikemol/hooks/commit_kata.py|run-never-asks-about-a-revert|    if undone is not None:|    if False:|def=run_stack_mode
+src/mikemol/hooks/commit_kata.py|commit-source-runs-directory-tests|    if isinstance\(source, Commit\):|    if False:|def=_directory_tests
+src/mikemol/hooks/stackfreeze.py|mode-change-not-a-change|    return \(found\.mode, found\.blob\)|    return ("", found.blob)|def=_held
+src/mikemol/hooks/stackfreeze.py|commit-source-left-joinable|        if not isinstance\(root, stacksnap\.Commit\):|        if True:|def=at_submit
+src/mikemol/hooks/commit_kata.py|submitted-ref-never-pinned|    _pin_ref\(env, root, args, run_git_in\)|    pass|def=stack_snapshot
+src/mikemol/hooks/stacksnap.py|unreadable-commit-read-as-empty|    if done\.returncode != 0:|    if False:|def=_tree
+src/mikemol/hooks/stacksnap.py|commit-source-read-as-a-directory|    if isinstance\(root, Commit\):|    if False:|def=freeze
+src/mikemol/hooks/stackfreeze.py|revert-of-head-never-judged|            if _held\(head, path\) not in \{_held\(old, path\), _held\(mine, path\)\}|            if False|def=stale_refusal
 src/mikemol/hooks/freezefrom.py|unknown-common-dir-admitted|    if repo_common is None or dir_common is None:|    if repo_common is None and dir_common is None:|def=refusal
 # commit_kata reads `--freeze-from`, freezes from DIR and refuses another repository's DIR (W2103 Part 1).
 src/mikemol/hooks/commit_kata.py|five-word-stack-form-not-read|    if _form_is_stack\(args\):|    if len(args) == 3 and args[1] == "--stack":|def=stack_target
 src/mikemol/hooks/commit_kata.py|freeze-root-always-the-repository|    return _freeze_from\(args\) or root|    return root|def=freeze_root
-src/mikemol/hooks/commit_kata.py|freeze-from-always-admitted|    if given is None:|    if False:|def=freeze_refused
+src/mikemol/hooks/commit_kata.py|freeze-from-always-admitted|    elif given is not None:|    elif False:|def=freeze_refused
 src/mikemol/hooks/commit_kata.py|freeze-refusal-never-reported|    if text is None:|    if False:|def=freeze_refused
 # The bazel shim adds the build-event file to test and build once, and never finds itself (W2109).
 src/mikemol/hooks/bazelshim.py|other-verb-gets-the-flag-too|    if verb is None or words\[verb\] not in VERBS:|    if verb is None:|def=with_bep

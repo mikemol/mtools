@@ -33,7 +33,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, MutableMapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, TextIO
@@ -71,6 +71,9 @@ from mikemol.hooks.flakegate import refusal as _flake_refusal
 from mikemol.hooks.flakemetric import emit as _emit_flakes
 from mikemol.hooks.freezefrom import form_is_stack as _form_is_stack
 from mikemol.hooks.freezefrom import parse as _freeze_from
+from mikemol.hooks.freezefrom import parse_ref as _freeze_ref
+from mikemol.hooks.freezefrom import pin as _pin_ref
+from mikemol.hooks.freezefrom import ref_refusal as _ref_refusal
 from mikemol.hooks.freezefrom import refusal as _freeze_refusal
 from mikemol.hooks.gateenv import child_env
 from mikemol.hooks.gatephase import stage_note as _stage_note
@@ -103,6 +106,7 @@ from mikemol.hooks.stackfreeze import (
     dropped_refusal,
     forget,
     plain_plan,
+    stale_refusal,
     with_files,
 )
 from mikemol.hooks.stackimports import refusal as _stack_refusal
@@ -114,7 +118,7 @@ from mikemol.hooks.stackrun import Item as _Item
 from mikemol.hooks.stackrun import Seams as _Seams
 from mikemol.hooks.stackrun import items_of as _items_of
 from mikemol.hooks.stackrun import run_stack as _run_stack
-from mikemol.hooks.stacksnap import QUEUE_FILES
+from mikemol.hooks.stacksnap import QUEUE_FILES, Commit, Source, source_of
 from mikemol.hooks.stacktypes import real_types as _real_types
 from mikemol.hooks.strayworktree import repair as _repair_worktree
 from mikemol.hooks.testgate import refusal as _test_refusal
@@ -196,6 +200,7 @@ USAGE = (
     "       mikemol-commit REPO --waypoint W --subject S --ship [PATH ...]   (verdicts to vlog)\n"
     "       mikemol-commit REPO --stack FILE\n"
     "       mikemol-commit REPO --stack FILE --freeze-from DIR   (files frozen from DIR)\n"
+    "       mikemol-commit REPO --stack FILE --freeze-ref REF    (files frozen from commit REF)\n"
     "       mikemol-commit REPO --withdraw KEY   (a queued submission leaves the queue)\n"
     "       mikemol-commit REPO --in-gate [--json]   (who is in flight and who is queued: key,\n"
     "  state, waypoints, began_ns; the queue depth is the length of the list)\n"
@@ -204,6 +209,9 @@ USAGE = (
     "  DIR (--freeze-from) is a scratch worktree of the same repository: the stack's files are\n"
     "  frozen from it while the queue, lease and ledger stay REPO's; the stack should not list\n"
     "  queue files (they are read from REPO at land time) and another repository's DIR is refused\n"
+    "  REF (--freeze-ref) is a commit of REPO: the files are its blobs, one it lacks is deleted,\n"
+    "  a REF that would undo a change HEAD made since they parted is refused, and the stack's\n"
+    "  own tests are left to the gate\n"
     "  REPO is a path, or a directory name under the host root; PATH defaults to the queue files\n"
     "  commits go through a private index over a snapshot where the repo's pre-commit reads\n"
     f"  MIKEMOL_REAL_ROOT (mtools:W891); {ISOLATED_ENV}=0 opts out, =1 forces\n"
@@ -1005,6 +1013,11 @@ def run_stack_mode(
         sys.stderr.write(f"mikemol-commit: {items}\n")
         return EXIT_USAGE
     items = with_files(items, root, env, run_git_in)
+    # ⚑ W3619: ASKED AGAIN HERE, UNDER THE LEASE: HEAD may have moved since the submit.
+    undone = stale_refusal(source_of(root, env), stack_file, run_git_in)
+    if undone is not None:
+        sys.stdout.write(f"NOT COMMITTED {root.name}: {undone}")
+        return EXIT_NOT_COMMITTED
     for line in _drift_report(items, root / _QUEUE):
         sys.stdout.write(line + "\n")
     reading = _tick_reading(root / _QUEUE)
@@ -1241,8 +1254,10 @@ def submit_problem(
 
     """
     snap = env[SNAP_ENV]
+    source = source_of(tested, env)
     problem = (
-        dropped_refusal(tested, stack_file, run_git_in)
+        dropped_refusal(source, stack_file, run_git_in)
+        or stale_refusal(source, stack_file, run_git_in)
         or _stack_refusal(root, stack_file, snap, run_git_in)
         or _empty_refusal(root, stack_file, snap, run_git_in)
         or stack_build_refusal(root, stack_file, snap, run_git_in)
@@ -1250,11 +1265,46 @@ def submit_problem(
         or _shard_refusal(root, stack_file, env)
         or _flake_refusal(root)
         or _pace_refusal(root, stack_file, env)
-        or _test_refusal(tested, stack_file, env)
+        or _directory_tests(source, stack_file, env)
     )
     if problem is None:
         _round_retro(root, stack_cards(stack_file))
     return problem
+
+
+def _directory_tests(source: Source, stack_file: Path, env: Mapping[str, str]) -> str | None:
+    """Run the stack's own tests over its freeze directory; a commit source has none to run in.
+
+    Returns:
+        the test check's finding, or None; for a commit, None after saying the check was skipped.
+
+    """
+    if isinstance(source, Commit):
+        sys.stderr.write(
+            "mikemol-commit: the stack's own tests are not run at submit under --freeze-ref; "
+            "the gate runs them\n"
+        )
+        return None
+    return _test_refusal(source, stack_file, env)
+
+
+def stack_snapshot(
+    env: MutableMapping[str, str],
+    args: Sequence[str],
+    stacked: tuple[Path, Path],
+    record: tuple[Path | None, str],
+) -> str:
+    """Freeze a submitted stack from the source its arguments name, pinning a ref first.
+
+    Returns:
+        the snapshot file's path, or the empty string, as `at_submit` gives it.
+
+    """
+    root, stack_file = stacked
+    _pin_ref(env, root, args, run_git_in)
+    source = source_of(freeze_root(args, root), env)
+    ledger, key = record
+    return at_submit(source, stack_file, ledger, key, run_git_in)
 
 
 def unreadable_stack(stacked: tuple[Path, Path] | None, args: Sequence[str] = ()) -> int | None:
@@ -1341,7 +1391,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     submit(ledger, key, env)
     env[SNAP_ENV] = plain_snapshot(root, parsed, ledger, key, env)
     if stacked is not None and not env.get(HELD_ENV):
-        env[SNAP_ENV] = at_submit(freeze_root(bare, root), stacked[1], ledger, key, run_git_in)
+        env[SNAP_ENV] = stack_snapshot(env, bare, stacked, (ledger, key))
         # ⚑ W1604: a build file naming a Python source no entry carries is refused here, before the
         # queue turn, as an unsound import is (W1603's finding, the waiting-for-failure case).
         problem = submit_problem(root, stacked[1], env, freeze_root(bare, root))
@@ -1427,9 +1477,12 @@ def freeze_refused(root: Path, args: Sequence[str]) -> bool:
 
     """
     given = _freeze_from(args)
-    if given is None:
+    if _freeze_ref(args) is not None:
+        text = _ref_refusal(root, args, run_git_in)
+    elif given is not None:
+        text = _freeze_refusal(common_dir(root), common_dir(given), given)
+    else:
         return False
-    text = _freeze_refusal(common_dir(root), common_dir(given), given)
     if text is None:
         return False
     sys.stderr.write(f"mikemol-commit: {text}\n")

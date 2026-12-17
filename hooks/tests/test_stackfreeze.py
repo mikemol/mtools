@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
-from mikemol.hooks import commit_kata, scratch, stackfreeze, stackrun
+from mikemol.hooks import commit_kata, scratch, stackfreeze, stackrun, stacksnap
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -167,3 +167,63 @@ def test_forget_removes_the_named_snapshot_and_nothing_else(tmp_path: Path) -> N
     assert other.exists()
     stackfreeze.forget({stackfreeze.SNAP_ENV: snap})
     stackfreeze.forget({})
+
+
+def _side(root: Path) -> str:
+    # A side commit that changes a.txt, leaving main where it was.
+    _git(root, "checkout", "-q", "-b", "side")
+    (root / "a.txt").write_text("a.txt side\n", encoding="utf-8")
+    _git(root, *IDENTITY, "commit", "-q", "-a", "-m", "side")
+    sha = _git(root, "rev-parse", "HEAD").strip()
+    _git(root, "checkout", "-q", "main")
+    return sha
+
+
+def test_a_commit_that_would_undo_a_change_head_made_is_refused_by_name(tmp_path: Path) -> None:
+    """W3619: a.txt moved on main after the side commit parted, so freezing it would revert."""
+    root, _, stack = _repo(tmp_path)
+    source = stacksnap.Commit(root, _side(root))
+    assert stackfreeze.stale_refusal(source, stack, RUN) is None
+    assert stackfreeze.stale_refusal(root, stack, RUN) is None
+    (root / "a.txt").write_text("a.txt landed on main\n", encoding="utf-8")
+    _git(root, *IDENTITY, "commit", "-q", "-a", "-m", "main moves")
+    said = stackfreeze.stale_refusal(source, stack, RUN)
+    assert said is not None
+    assert said.startswith("W1: a.txt changed on HEAD since")
+
+
+def test_without_a_snapshot_a_recorded_commit_is_frozen_not_the_tree(tmp_path: Path) -> None:
+    """W3619: the fallback at run time reads the commit too, never the working tree."""
+    root, _, stack = _repo(tmp_path)
+    sha = _side(root)
+    (root / "a.txt").write_text("a.txt in the live tree\n", encoding="utf-8")
+    env = {stacksnap.REF_ENV: sha}
+    files = stackfreeze.with_files(_items(stack), root, env, RUN)[0].files
+    assert files is not None
+    assert _git(root, "cat-file", "-p", files[0].blob) == "a.txt side\n"
+
+
+def test_a_mode_head_changed_is_not_undone_by_a_commit_with_the_same_bytes(
+    tmp_path: Path,
+) -> None:
+    """W3619: main makes a.txt executable after the side commit parted; the bytes never moved."""
+    root, _, stack = _repo(tmp_path)
+    _git(root, "checkout", "-q", "-b", "side")
+    _git(root, *IDENTITY, "commit", "-q", "--allow-empty", "-m", "side")
+    source = stacksnap.Commit(root, _git(root, "rev-parse", "HEAD").strip())
+    _git(root, "checkout", "-q", "main")
+    _git(root, "update-index", "--chmod=+x", "a.txt")
+    _git(root, *IDENTITY, "commit", "-q", "-m", "executable")
+    said = stackfreeze.stale_refusal(source, stack, RUN)
+    assert said is not None
+    assert said.startswith("W1: a.txt changed on HEAD since")
+
+
+def test_a_commit_sourced_stack_leaves_nothing_a_leader_could_join(tmp_path: Path) -> None:
+    """W3619: no items copy for a commit source; a directory source still leaves one."""
+    root, ledger, stack = _repo(tmp_path)
+    source = stacksnap.Commit(root, _side(root))
+    assert stackfreeze.at_submit(source, stack, ledger, "k1", RUN)
+    assert not (ledger / "stack-k1.items.json").exists()
+    assert stackfreeze.at_submit(root, stack, ledger, "k2", RUN)
+    assert (ledger / "stack-k2.items.json").exists()

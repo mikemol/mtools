@@ -55,6 +55,69 @@ class Frozen:
     blob: str
 
 
+REF_ENV = "MIKEMOL_STACK_REF"
+
+
+@dataclass(frozen=True, slots=True)
+class Commit:
+    """A commit of `root` to freeze from, in place of a directory (W3619)."""
+
+    root: Path
+    sha: str
+
+
+Source = Path | Commit
+"""Where a stack's bytes come from: a directory's working tree, or a commit."""
+
+
+def source_of(root: Path, env: Mapping[str, str]) -> Source:
+    """Name the freeze source a run was given.
+
+    Returns:
+        the commit the environment records, read in `root`, else the directory `root` itself.
+
+    """
+    sha = env.get(REF_ENV, "")
+    return Commit(root, sha) if sha else root
+
+
+def _tree(root: Path, sha: str, path: str, run: EnvRunner) -> dict[str, tuple[str, str]] | None:
+    # path -> (mode, blob) of every entry `sha` holds at or under `path`; None when git failed.
+    done = run(["ls-tree", "-r", "-z", sha, "--", path], {}, root)
+    if done.returncode != 0:
+        return None
+    found: dict[str, tuple[str, str]] = {}
+    for row in _git_lines(done):
+        meta, _, name = row.partition("\t")
+        mode, _, blob = meta.split(" ")
+        found[name] = (mode, blob)
+    return found
+
+
+def _freeze_commit(source: Commit, paths: Sequence[str], run: EnvRunner) -> list[Frozen]:
+    """Freeze the named paths as `source`'s commit holds them.
+
+    ⚑ A COMMIT THAT CANNOT BE READ FREEZES NOTHING: were it an empty tree, every tracked file
+    named would be frozen as a deletion.
+
+    Returns:
+        one row per regular file of the commit, and a deletion per file HEAD holds that the commit
+        does not; links, submodules and queue files are left out.
+
+    """
+    out: dict[str, Frozen] = {}
+    for named in paths:
+        theirs = _tree(source.root, source.sha, named, run)
+        ours = _tree(source.root, "HEAD", named, run)
+        if theirs is None or ours is None:
+            continue
+        for path in {*theirs, *ours} - QUEUE_FILES:
+            mode, blob = theirs.get(path, (_REGULAR, DELETION))
+            if mode in {_REGULAR, _EXECUTABLE}:
+                out[path] = Frozen(path, mode, blob)
+    return [out[path] for path in sorted(out)]
+
+
 def _git_lines(done: Done) -> list[str]:
     # NUL-separated paths out of a finished `ls-files -z`; a failed command names nothing.
     return [p for p in done.stdout.split("\0") if p] if done.returncode == 0 else []
@@ -124,7 +187,7 @@ def live_paths(paths: Sequence[str]) -> list[str]:
     return [path for path in paths if path in QUEUE_FILES]
 
 
-def freeze(root: Path, paths: Sequence[str], run: EnvRunner) -> list[Frozen]:
+def freeze(root: Source, paths: Sequence[str], run: EnvRunner) -> list[Frozen]:
     """Freeze every file the named paths stand for, now, except the queue files.
 
     Returns:
@@ -132,6 +195,8 @@ def freeze(root: Path, paths: Sequence[str], run: EnvRunner) -> list[Frozen]:
         and a queue file (`live_paths`) is left to be read at land time.
 
     """
+    if isinstance(root, Commit):
+        return _freeze_commit(root, paths, run)
     seen: set[str] = set()
     out: list[Frozen] = []
     for named in paths:

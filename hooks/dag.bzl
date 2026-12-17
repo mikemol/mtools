@@ -326,7 +326,10 @@ GRAPH = {
       "typing_only": []
     },
     "src/mikemol/hooks/freezefrom.py": {
-      "imports": [],
+      "imports": [
+        "src/mikemol/hooks/isolated.py",
+        "src/mikemol/hooks/stacksnap.py"
+      ],
       "reads": [],
       "typing_only": []
     },
@@ -1866,7 +1869,10 @@ GRAPH = {
     },
     "tests/test_commit_freeze_from.py": {
       "imports": [
-        "src/mikemol/hooks/commit_kata.py"
+        "src/mikemol/hooks/commit_kata.py",
+        "src/mikemol/hooks/scratch.py",
+        "src/mikemol/hooks/stackfreeze.py",
+        "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
       "typing_only": []
@@ -2211,7 +2217,8 @@ GRAPH = {
     },
     "tests/test_freezefrom.py": {
       "imports": [
-        "src/mikemol/hooks/freezefrom.py"
+        "src/mikemol/hooks/freezefrom.py",
+        "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
       "typing_only": []
@@ -3330,7 +3337,8 @@ GRAPH = {
         "src/mikemol/hooks/commit_kata.py",
         "src/mikemol/hooks/scratch.py",
         "src/mikemol/hooks/stackfreeze.py",
-        "src/mikemol/hooks/stackrun.py"
+        "src/mikemol/hooks/stackrun.py",
+        "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
       "typing_only": []

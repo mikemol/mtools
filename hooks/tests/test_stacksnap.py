@@ -177,3 +177,47 @@ def test_the_frozen_files_round_trip_through_the_dump(tmp_path: Path) -> None:
     path.write_text('[[["only", "two"]]]', encoding="utf-8")
     assert stacksnap.load(path) is None
     assert stacksnap.load(tmp_path / "absent") is None
+
+
+def _branch(root: Path) -> str:
+    # A commit on a side branch: a.txt changed, b.txt removed, src/new.py added, a link added.
+    _git(root, "checkout", "-q", "-b", "side")
+    (root / "a.txt").write_text("a.txt side\n", encoding="utf-8")
+    (root / "b.txt").unlink()
+    (root / "src").mkdir()
+    (root / "src" / "new.py").write_text("new\n", encoding="utf-8")
+    (root / "src" / "link.py").symlink_to("new.py")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "side")
+    sha = _git(root, "rev-parse", "HEAD").strip()
+    _git(root, "checkout", "-q", "main")
+    return sha
+
+
+def test_a_commit_source_takes_the_commits_bytes_and_never_the_trees(tmp_path: Path) -> None:
+    """W3619: changed, removed and added files come from the commit; the tree's edit does not."""
+    root = _repo(tmp_path)
+    sha = _branch(root)
+    (root / "a.txt").write_text("a.txt in the live tree\n", encoding="utf-8")
+    source = stacksnap.Commit(root, sha)
+    by_path = {f.path: f for f in stacksnap.freeze(source, ["a.txt", "b.txt", "src"], RUN)}
+    assert sorted(by_path) == ["a.txt", "b.txt", "src/new.py"]
+    assert by_path["b.txt"].blob == stacksnap.DELETION
+    assert _git(root, "cat-file", "-p", by_path["a.txt"].blob) == "a.txt side\n"
+    stack = _build(root, list(by_path.values()))
+    assert _git(root, "show", f"{stack.commits[0]}:src/new.py") == "new\n"
+
+
+def test_a_commit_that_cannot_be_read_freezes_nothing_and_deletes_nothing(
+    tmp_path: Path,
+) -> None:
+    """The dangerous case: an unreadable commit is not an empty tree."""
+    root = _repo(tmp_path)
+    assert stacksnap.freeze(stacksnap.Commit(root, "review/gone"), ["a.txt"], RUN) == []
+
+
+def test_the_source_is_the_recorded_commit_or_else_the_directory(tmp_path: Path) -> None:
+    """The environment's record picks the commit; without one the directory is the source."""
+    assert stacksnap.source_of(tmp_path, {}) == tmp_path
+    recorded = stacksnap.source_of(tmp_path, {stacksnap.REF_ENV: "abc"})
+    assert recorded == stacksnap.Commit(tmp_path, "abc")

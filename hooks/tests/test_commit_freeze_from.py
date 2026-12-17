@@ -7,12 +7,13 @@ file as the plain form; a directory of another repository, or one git cannot rea
 before the stack file is even read; and the freeze root is DIR only when the flag is given.
 """
 
+import json
 from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
 
-from mikemol.hooks import commit_kata
+from mikemol.hooks import commit_kata, scratch, stackfreeze, stacksnap
 
 _MAIN = Path("/r/.git")
 _TABLE: dict[str, Path | None] = {"/r": _MAIN, "/same": _MAIN, "/other": Path("/x/.git")}
@@ -77,3 +78,132 @@ def test_a_directory_of_another_repository_or_unreadable_is_refused_before_the_s
     assert "not a directory git can read" in capsys.readouterr().err
     assert commit_kata.freeze_refused(Path("/r"), args_for("/same")) is False
     assert commit_kata.freeze_refused(Path("/r"), ["/r", "--stack", "s.json"]) is False
+
+
+def test_a_ref_that_names_no_commit_is_refused_before_the_stack_is_read(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W3619: the unknown ref gives the usage exit; the usage text names the flag."""
+
+    def refused(_root: Path, _args: object, _run: object) -> str:
+        return "NOT COMMITTED: --freeze-ref gone names no commit"
+
+    monkeypatch.setattr(commit_kata, "_ref_refusal", refused)
+    monkeypatch.setattr(commit_kata, "ledger_of", _no_ledger)
+    args = ["/r", "--stack", "/absent/stack.json", "--freeze-ref", "gone"]
+    stacked = (Path("/r"), Path("/absent/stack.json"))
+    assert commit_kata.unreadable_stack(stacked, args) == commit_kata.EXIT_USAGE
+    assert "--freeze-ref gone" in capsys.readouterr().err
+    assert "mikemol-commit REPO --stack FILE --freeze-ref REF" in commit_kata.USAGE
+
+
+def _git(root: Path, *args: str) -> str:
+    identity = ["-c", "user.email=t@e.invalid", "-c", "user.name=t"]
+    code, out = scratch.git_out(["git", "-C", str(root), *identity, *args])
+    assert code == 0, out
+    return out
+
+
+def test_a_submit_under_freeze_ref_snapshots_the_commit_and_not_the_tree(tmp_path: Path) -> None:
+    """W3619: the ref says `side`, the live file says something else, the snapshot says `side`."""
+    root = tmp_path / "repo"
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    (root / "a.txt").write_text("base\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "base")
+    _git(root, "checkout", "-q", "-b", "side")
+    (root / "a.txt").write_text("side\n", encoding="utf-8")
+    _git(root, "commit", "-q", "-a", "-m", "side")
+    _git(root, "checkout", "-q", "main")
+    (root / "a.txt").write_text("in the live tree\n", encoding="utf-8")
+    stack = tmp_path / "stack.json"
+    entry: dict[str, object] = {"waypoint": "W1", "subject": "s", "paths": ["a.txt"]}
+    doc: list[dict[str, object]] = [entry]
+    stack.write_text(json.dumps(doc), encoding="utf-8")
+    env: dict[str, str] = {}
+    args = [str(root), "--stack", str(stack), "--freeze-ref", "side"]
+    ledger = root / ".git" / "mtools"
+    snap = commit_kata.stack_snapshot(env, args, (root, stack), (ledger, "k1"))
+    assert env[stacksnap.REF_ENV] == _git(root, "rev-parse", "side").strip()
+    loaded = stacksnap.load(Path(snap))
+    assert loaded is not None
+    assert _git(root, "cat-file", "-p", loaded[0][0].blob) == "side\n"
+
+
+def _reverting(tmp_path: Path) -> tuple[Path, Path, str]:
+    # A side commit changes a.txt, then main changes it too: the commit would undo main's change.
+    root = tmp_path / "repo"
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    (root / "a.txt").write_text("base\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "base")
+    _git(root, "checkout", "-q", "-b", "side")
+    (root / "a.txt").write_text("side\n", encoding="utf-8")
+    _git(root, "commit", "-q", "-a", "-m", "side")
+    sha = _git(root, "rev-parse", "HEAD").strip()
+    _git(root, "checkout", "-q", "main")
+    (root / "a.txt").write_text("landed\n", encoding="utf-8")
+    _git(root, "commit", "-q", "-a", "-m", "main moves")
+    entry: dict[str, object] = {"waypoint": "W1", "subject": "s", "paths": ["a.txt"]}
+    doc: list[dict[str, object]] = [entry]
+    stack = tmp_path / "stack.json"
+    stack.write_text(json.dumps(doc), encoding="utf-8")
+    return root, stack, sha
+
+
+def test_a_submit_of_a_commit_that_would_undo_head_is_refused(tmp_path: Path) -> None:
+    """W3619: the submit checks carry the guard, not only the function that holds it."""
+    root, stack, sha = _reverting(tmp_path)
+    env = {stackfreeze.SNAP_ENV: "", stacksnap.REF_ENV: sha}
+    said = commit_kata.submit_problem(root, stack, env, root)
+    assert said is not None
+    assert said.startswith("W1: a.txt changed on HEAD since")
+
+
+def test_the_run_asks_again_and_lands_nothing_when_head_has_moved(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W3619: a submit that passed earlier is judged against the HEAD the run would land on."""
+    root, stack, sha = _reverting(tmp_path)
+    before = _git(root, "rev-parse", "HEAD")
+    env = {stacksnap.REF_ENV: sha}
+    code = commit_kata.run_stack_mode(root, stack, env, (0, 0), isolated=True)
+    assert code == commit_kata.EXIT_NOT_COMMITTED
+    assert "would undo that" in capsys.readouterr().out
+    assert _git(root, "rev-parse", "HEAD") == before
+
+
+def test_a_commit_source_skips_the_stacks_own_tests_and_says_so(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W3619: with no directory to run them in, the test check is not asked."""
+
+    def silent(*_args: object) -> None:
+        return None
+
+    def ran(*_args: object) -> str:
+        return "the tests ran"
+
+    for name in (
+        "dropped_refusal",
+        "stale_refusal",
+        "_stack_refusal",
+        "_empty_refusal",
+        "stack_build_refusal",
+        "_ahead_refusal",
+        "_unbuilt_on",
+        "_shard_refusal",
+        "_flake_refusal",
+        "_pace_refusal",
+        "_round_retro",
+    ):
+        monkeypatch.setattr(commit_kata, name, silent)
+    monkeypatch.setattr(commit_kata, "_test_refusal", ran)
+    env = {stackfreeze.SNAP_ENV: "", stacksnap.REF_ENV: "abc"}
+    root = Path("/repo")
+    assert commit_kata.submit_problem(root, root / "stack.json", env, root) is None
+    assert "not run at submit under --freeze-ref" in capsys.readouterr().err
+    env = {stackfreeze.SNAP_ENV: ""}
+    assert commit_kata.submit_problem(root, root / "stack.json", env, root) == "the tests ran"

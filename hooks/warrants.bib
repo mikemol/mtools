@@ -20526,3 +20526,101 @@
   claim  = {A busy figure below zero from a sampler that does not clamp gets every core, no more.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatejobs.py -k test_jobs_caps_the_count_at_the_cores_itself},
 }
+
+@misc{hooks-freezefrom-ref-form-is-a-stack-and-only-that-arrangement-gives-a-ref,
+  section = {freezefrom},
+  title  = {`REPO --stack FILE --freeze-ref REF`; the directory form gives no ref and the reverse},
+  claim  = {`REPO --stack FILE --freeze-ref REF`; the directory form gives no ref and the reverse.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_freezefrom.py -k test_the_ref_form_is_a_stack_and_only_that_arrangement_gives_a_ref},
+}
+
+@misc{hooks-freezefrom-ref-is-pinned-to-its-commit-and-an-unknown-one-is-refused-and-never-dropped,
+  section = {freezefrom},
+  title  = {The record holds the commit, a stale one is cleared, and a lost ref still names itself},
+  claim  = {The record holds the commit, a stale one is cleared, and a lost ref still names itself.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_freezefrom.py -k test_a_ref_is_pinned_to_its_commit_and_an_unknown_one_is_refused_and_never_dropped},
+}
+
+@misc{hooks-stacksnap-commit-source-takes-the-commits-bytes-and-never-the-trees,
+  section = {stacksnap},
+  title  = {W3619: changed, removed and added files come from the commit; the tree's edit does not},
+  claim  = {W3619: changed, removed and added files come from the commit; the tree's edit does not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacksnap.py -k test_a_commit_source_takes_the_commits_bytes_and_never_the_trees},
+}
+
+@misc{hooks-stacksnap-commit-that-cannot-be-read-freezes-nothing-and-deletes-nothing,
+  section = {stacksnap},
+  title  = {The dangerous case: an unreadable commit is not an empty tree},
+  claim  = {The dangerous case: an unreadable commit is not an empty tree.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacksnap.py -k test_a_commit_that_cannot_be_read_freezes_nothing_and_deletes_nothing},
+}
+
+@misc{hooks-stacksnap-source-is-the-recorded-commit-or-else-the-directory,
+  section = {stacksnap},
+  title  = {The environment's record picks the commit; without one the directory is the source},
+  claim  = {The environment's record picks the commit; without one the directory is the source.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacksnap.py -k test_the_source_is_the_recorded_commit_or_else_the_directory},
+}
+
+@misc{hooks-stackfreeze-commit-that-would-undo-a-change-head-made-is-refused-by-name,
+  section = {stackfreeze},
+  title  = {W3619: a.txt moved on main after the side commit parted, so freezing it would revert},
+  claim  = {W3619: a.txt moved on main after the side commit parted, so freezing it would revert.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze.py -k test_a_commit_that_would_undo_a_change_head_made_is_refused_by_name},
+}
+
+@misc{hooks-stackfreeze-without-a-snapshot-a-recorded-commit-is-frozen-not-the-tree,
+  section = {stackfreeze},
+  title  = {W3619: the fallback at run time reads the commit too, never the working tree},
+  claim  = {W3619: the fallback at run time reads the commit too, never the working tree.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze.py -k test_without_a_snapshot_a_recorded_commit_is_frozen_not_the_tree},
+}
+
+@misc{hooks-commit-freeze-from-ref-that-names-no-commit-is-refused-before-the-stack-is-read,
+  section = {freezefrom},
+  title  = {W3619: the unknown ref gives the usage exit; the usage text names the flag},
+  claim  = {W3619: the unknown ref gives the usage exit; the usage text names the flag.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_freeze_from.py -k test_a_ref_that_names_no_commit_is_refused_before_the_stack_is_read},
+}
+
+@misc{hooks-commit-freeze-from-submit-under-freeze-ref-snapshots-the-commit-and-not-the-tree,
+  section = {freezefrom},
+  title  = {W3619: the ref says `side`, the live file says something else, the snapshot says `side`},
+  claim  = {W3619: the ref says `side`, the live file says something else, the snapshot says `side`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_freeze_from.py -k test_a_submit_under_freeze_ref_snapshots_the_commit_and_not_the_tree},
+}
+
+@misc{hooks-stackfreeze-mode-head-changed-is-not-undone-by-a-commit-with-the-same-bytes,
+  section = {stackfreeze},
+  title  = {W3619: main makes a.txt executable after the side commit parted; the bytes never moved},
+  claim  = {W3619: main makes a.txt executable after the side commit parted; the bytes never moved.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze.py -k test_a_mode_head_changed_is_not_undone_by_a_commit_with_the_same_bytes},
+}
+
+@misc{hooks-stackfreeze-commit-sourced-stack-leaves-nothing-a-leader-could-join,
+  section = {stackfreeze},
+  title  = {W3619: no items copy for a commit source; a directory source still leaves one},
+  claim  = {W3619: no items copy for a commit source; a directory source still leaves one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze.py -k test_a_commit_sourced_stack_leaves_nothing_a_leader_could_join},
+}
+
+@misc{hooks-commit-freeze-from-submit-of-a-commit-that-would-undo-head-is-refused,
+  section = {freezefrom},
+  title  = {W3619: the submit checks carry the guard, not only the function that holds it},
+  claim  = {W3619: the submit checks carry the guard, not only the function that holds it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_freeze_from.py -k test_a_submit_of_a_commit_that_would_undo_head_is_refused},
+}
+
+@misc{hooks-commit-freeze-from-run-asks-again-and-lands-nothing-when-head-has-moved,
+  section = {freezefrom},
+  title  = {W3619: a submit that passed earlier is judged against the HEAD the run would land on},
+  claim  = {W3619: a submit that passed earlier is judged against the HEAD the run would land on.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_freeze_from.py -k test_the_run_asks_again_and_lands_nothing_when_head_has_moved},
+}
+
+@misc{hooks-commit-freeze-from-commit-source-skips-the-stacks-own-tests-and-says-so,
+  section = {freezefrom},
+  title  = {W3619: with no directory to run them in, the test check is not asked},
+  claim  = {W3619: with no directory to run them in, the test check is not asked.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_freeze_from.py -k test_a_commit_source_skips_the_stacks_own_tests_and_says_so},
+}
