@@ -13,13 +13,19 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.audiostruct.cli import LEDGER_ENV
 from mikemol.audiostruct.main import main, parse_sources
 from mikemol.audiostruct.stages import Pipeline
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    import pytest
+
     from mikemol.audiostruct.whisperx_site import Settings
+
+# The exit code the stand-in membudget script ends with when it sees what it should.
+_SCRIPT_EXIT = 7
 
 _SEGMENT: dict[str, object] = {"start": 0.0, "end": 1.0, "text": " hello", "speaker": "SPEAKER_00"}
 # membudget's exit code when admission refuses a lease.
@@ -183,6 +189,29 @@ def test_a_missing_workdir_is_created_before_any_stage(tmp_path: Path) -> None:
     assert not (tmp_path / "work").exists()
     assert main(_argv(tmp_path, "a=a.wav"), run=run, make=_fake) == 0
     assert (tmp_path / "work" / "diarize.json").is_file()
+
+
+def test_the_default_runner_adds_the_ledger_to_the_environment_and_returns_the_exit_code(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The one test that starts a child: a script standing for membudget reads what it was given.
+
+    It exits 7 only when it sees the ledger the parent added and a variable the parent's own
+    environment already held, so a runner that drops either, or the exit code, is seen.
+    """
+    membudget = tmp_path / "membudget"
+    membudget.write_text(
+        "#!/bin/sh\n"
+        f'[ "${LEDGER_ENV}" = "{tmp_path / "gpu.ledger"}" ] || exit 1\n'
+        '[ "$AUDIOSTRUCT_INHERITED" = yes ] || exit 1\n'
+        "exit 7\n",
+        encoding="utf-8",
+    )
+    membudget.chmod(0o700)
+    monkeypatch.setenv("AUDIOSTRUCT_INHERITED", "yes")
+
+    argv = _argv(tmp_path, "a=a.wav", membudget=str(membudget))
+    assert main(argv, make=_fake) == _SCRIPT_EXIT
 
 
 def test_sources_keep_their_order_and_their_labels() -> None:

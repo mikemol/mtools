@@ -10943,3 +10943,194 @@
 2026-12-14T20:08:35Z  interrupt W3552 minted    -         "pycodemod narrowing: a test that a for loop's else branch is read for parameter uses, so dropping orelse from visit_For fails"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3551
 2026-12-14T20:08:36Z  interrupt W3553 minted    -         "pycodemod narrowing: a test that the iterable's own subtree is read, so for x in cfg['k'] records the key k, and a test that names the xs iterable plant"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3551
 2026-12-14T20:08:43Z  interrupt W3554 minted    -         "pycodemod narrowing: the xs iterable assertion gets its own test and generated warrant, so the _iterated plant is warranted"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3551
+2026-12-14T21:00:35Z  status W3551 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-14T21:00:36Z  interrupt W3555 minted    -         "hooks mutants.regex declares a defect class for pycodemod narrowing visit_For, so the cell is a named mutant and not only a grid survivor"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3551
+2026-12-15T09:40:12Z  interrupt W3556 minted    -         "A tool hook refuses an agent Bash read of a tfstate file or a tofu show or state over a state root"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3851
+2026-12-15T21:10:14Z  interrupt W3557 minted    -         "mikemol-commit --judge from a linked worktree refuses without writing the worktree-refusal mark in the main git dir"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3548
+2026-12-15T21:11:54Z  interrupt W3558 minted    -         "A test fails when a hook launcher's venv cannot import its hook module, so a stale venv fails loud and not open"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W424
+2026-12-15T22:18:08Z  interrupt W3559 minted    -         "The writer's --add-retro clears github:W120 from the blocked_on of cards a PASS-SUBMIT retro reviews, and a REVISE clears nothing"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W423
+2026-12-15T23:35:07Z  interrupt W3560 minted    -         "The writer refuses a --witness query that reads an observer field the observer never sets"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3013
+2026-12-15T23:38:53Z  status W3502 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-15T23:39:57Z  status W3503 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T02:33:55Z  interrupt W3561 minted    -         "Answer nemik:W3025: ratchet failure text names the line of each finding above baseline"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3025
+2026-12-16T02:33:56Z  interrupt W3562 minted    -         "Answer luthen-observability:W2205: land reports a failed push for a stack the train leader already pushed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W2205
+2026-12-16T02:33:58Z  interrupt W3563 minted    -         "Answer skills:W249: mikemol-transcriptstruct lacks a mode bounding a read from the end"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=skills:W249
+2026-12-16T02:37:10Z  status W3274 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T02:40:48Z  interrupt W3564 minted    -         "Build the hooks venv from a pinned git state so a working-tree edit cannot reach the live hooks"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3558
+2026-12-16T02:44:59Z  status W3561 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T02:45:47Z  status W3275 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T02:48:54Z  interrupt W3565 minted    -         "The paydown door admits a stack only when the observed fall meets the required fall of an owed ratchet"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2557
+2026-12-16T02:48:59Z  status W3565 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T03:06:54Z  interrupt W3566 minted    -         "The judge and the submit path iterate one table of the nine doors (name, code, call)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3548
+2026-12-16T03:06:55Z  interrupt W3567 minted    -         "The judge hands doors 15 and 16 the live stacks ahead through a read-only stackahead entry"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3548
+2026-12-16T03:06:56Z  interrupt W3568 minted    -         "The judge writes no loose object to the real object store and names the tree it judged"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3548
+2026-12-16T03:06:57Z  interrupt W3569 minted    -         "A test per judge door goes red when that door is dropped from the judge"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3548
+2026-12-16T03:07:09Z  status W3548 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T03:14:13Z  status W3276 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T03:51:54Z  interrupt W3570 minted    -         "A pinned plant tool writes a mutant copy of a git object from a literal old and new text and prints the diff"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W423
+2026-12-16T03:51:55Z  interrupt W3571 minted    -         "Compare the writer warrant check with skills check_rulings and name which transcript reading the writer should use"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W423
+2026-12-16T03:52:53Z  status W3277 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T03:52:55Z  status W3566 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T09:22:58Z  interrupt W3572 minted    -         "Answer luthen-observability:W3884: one shared safe-XML reader (expat events, any DOCTYPE refused, typed refusals)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3884
+2026-12-16T09:24:03Z  status W1008 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T09:26:51Z  interrupt W3573 minted    -         "Answer luthen-observability:W3885: a non-gate holder of the commit lease, listed in --in-gate with a state and label"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3885
+2026-12-16T09:28:05Z  status W1259 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T16:05:12Z  interrupt W3574 minted    -         "Answer github:W427: a refused gate verdict line names the refusing rung and its message in a reason field"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W427
+2026-12-16T16:05:13Z  interrupt W3575 minted    -         "mikemol-commit --stack writes its full output to a log under the repo katas log dir, as a background run does"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W427
+2026-12-16T16:05:21Z  interrupt W3576 minted    -         "Answer luthen-observability:W3895: mikemol-commit --stack with --freeze-from freezes each entry from the named tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3895
+2026-12-16T16:06:13Z  status W1268 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T16:54:33Z  interrupt W3577 minted    -         "Answer skills:W274: a read-only instrument for the stockpile_catalogue read of a peer git ls-tree -r"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=skills:W274
+2026-12-16T16:54:34Z  interrupt W3578 minted    -         "Answer luthen-observability:W3894: the eight mikemol.* families named in their ask"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3894
+2026-12-16T16:56:37Z  status W1328 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T22:54:16Z  interrupt W3579 minted    -         "Answer luthen-observability:W3923: the push step touches ~/.local/state/mtools/pushed after a successful push"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3923
+2026-12-16T23:00:00Z  status W1334 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T23:29:45Z  interrupt W3580 minted    -         "Operator decision: will the operator write the nemik courier config by one root command, or leave it unbuilt"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-16T23:30:20Z  status W3580 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T00:28:35Z  interrupt W3581 minted    -         "Answer nemik:W2835: a plain --drop clears the enables edges that name the dropped card, or refuses and names them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2835
+2026-12-17T00:33:13Z  status W1336 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T01:06:05Z  interrupt W3582 minted    -         "Answer nemik:W2841: a verb or --check repair releases the leases of a card already in residue"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2841
+2026-12-17T01:06:59Z  status W1344 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T01:08:41Z  status W3567 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T01:37:08Z  interrupt W3583 minted    -         "The writer refuses an address literal in --evidence-append, --next or --title and names the endpoints.json route"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3171
+2026-12-17T01:38:36Z  status W1388 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T01:48:54Z  interrupt W3584 minted    -         "Answer nemik:W3060: with no tick open, the ready-work Stop nudge says to stamp a precommit and run --tick-open first"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3060
+2026-12-17T01:49:43Z  status W1389 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T03:46:19Z  interrupt W3585 minted    -         "Answer luthen-observability:W3133: externally timed gate rows go through mikemol-otlp metrics; no new emitter"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3133
+2026-12-17T03:46:26Z  status W3585 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:49:32Z  interrupt W3586 minted    -         "Answer nemik:W3043: a non-bazel per-line reader for the ratchet mypy findings"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3043
+2026-12-17T04:49:32Z  interrupt W3587 minted    -         "Answer skills:W251: should transcriptstruct --warrant keep the first-record rule"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=skills:W251
+2026-12-17T04:49:33Z  interrupt W3588 minted    -         "Answer skills:W263: ruff-format line-length in the edit hook disagrees with ruff-house"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=skills:W263
+2026-12-17T04:49:34Z  interrupt W3589 minted    -         "Answer skills:W275: how stockpile_catalogue.py in skills should find its peers"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=skills:W275
+2026-12-17T04:50:12Z  interrupt W3590 minted    -         "The watchdog round wake must not fire on a working card that flaps in and out of the round across publications"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3359
+2026-12-17T04:51:29Z  status W3568 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:51:38Z  lease W1667 lapsed    --        "lease on file:.claude/unmanifested-baseline.txt!w held by (unlocked) lapsed unrenewed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:51:38Z  lease W2219 lapsed    --        "lease on file:hooks/pyproject.toml!w held by (unlocked) lapsed unrenewed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:51:38Z  lease W1960 lapsed    --        "lease on file:otlp/src/mikemol/otlp/cli.py!w held by (unlocked) lapsed unrenewed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:51:38Z  lease W1963 lapsed    --        "lease on file:ratchet/src/mikemol/ratchet/declaration.py!w held by (unlocked) lapsed unrenewed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:51:38Z  lease W1975 lapsed    --        "lease on file:hooks/src/mikemol/hooks/trainlead.py!w held by (unlocked) lapsed unrenewed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:51:38Z  lease W1978 lapsed    --        "lease on file:mdstruct/BUILD.bazel!w held by (unlocked) lapsed unrenewed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:51:38Z  prune W2752 edge-pruned writer    "nemik:W2609"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:51:38Z  prune W2884 edge-pruned writer    "luthen-observability:W2969"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:51:38Z  status W2752 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:57:19Z  tick  W3568 advanced  unblock   "W3548 revision built and sent for warm review at 0c2efdb6 [blocked by W3548]"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:57:29Z  status W3540 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T04:59:43Z  status W1415 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T05:18:31Z  status W3548 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T05:25:48Z  interrupt W3591 minted    -         "mikemol-snapshot rebuilds when its stamped tree is unreadable instead of failing every later snapshot"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3548
+2026-12-17T05:25:49Z  status W3548 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T05:33:30Z  interrupt W3592 minted    -         "The judge says it writes no loose object, which holds only with --cheap: correct the words or the behaviour"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3548
+2026-12-17T05:33:31Z  interrupt W3593 minted    -         "A test door that cannot take its snapshot must be reported as not run, not read as no refusal"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3548
+2026-12-17T05:33:32Z  interrupt W3594 minted    -         "Test that the judge door 15 credits a source carried by a stack ahead"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3548
+2026-12-17T05:42:18Z  status W1433 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T06:22:41Z  interrupt W3595 minted    -         "The writer refuses a new retro that nemik-check would flag as a violation"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W399
+2026-12-17T06:29:18Z  interrupt W3596 minted    -         "Say which files of a scratch directory equal a git blob and which equal none, deleting nothing"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W425
+2026-12-17T06:29:25Z  status W1443 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T06:35:21Z  status W1652 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T06:37:47Z  status W1652 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T06:43:32Z  status W3595 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T06:48:07Z  status W1652 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T06:49:21Z  interrupt W3597 minted    -         "otlp's sender and sibling query verbs report a failed request without printing its URL"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1652
+2026-12-17T06:49:22Z  interrupt W3598 minted    -         "otlp's standard-endpoint metric test cannot fall back to the host's endpoints file"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1652
+2026-12-17T06:49:28Z  status W1652 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T06:50:56Z  status W3595 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T06:52:10Z  interrupt W3599 minted    -         "A corpus shared with nemik pins which new retro rows the writer and nemik both refuse"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3595
+2026-12-17T06:53:32Z  status W1746 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T06:58:39Z  status W1746 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T07:10:48Z  interrupt W3600 minted    -         "A submit's missing-module check admits an import that an existing directory or an ignored generated module satisfies"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1746
+2026-12-17T07:10:50Z  interrupt W3601 minted    -         "A submit's missing-module check asks git once per distinct module, not once per import"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1746
+2026-12-17T07:53:53Z  status W1861 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T07:56:53Z  status W1861 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T07:59:38Z  interrupt W3602 minted    -         "A reader of the cache byte gauges discards a sample older than its kind's measured growth interval"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1870
+2026-12-17T07:59:39Z  status W1870 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T08:09:51Z  status W1870 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T08:09:55Z  interrupt W3603 minted    -         "Something that runs on an interval calls cachebytes --send, and buildkit and image bytes are measured too or carded to their owner"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1870
+2026-12-17T08:12:17Z  status W3278 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T08:19:50Z  status W3278 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T08:22:01Z  status W3279 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T08:25:10Z  status W3279 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T08:35:11Z  status W1875 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T08:54:00Z  status W2447 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T08:56:24Z  status W1935 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T08:57:41Z  status W2447 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T09:16:06Z  status W1949 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T09:34:40Z  status W1960 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T09:36:48Z  status W1960 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T09:57:17Z  status W1963 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T09:59:03Z  status W1963 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:17:02Z  interrupt W3604 minted    -         "Answer nemik:W3074: a refused writer update still prints 'updated' for the symbol and exits 4"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3074
+2026-12-17T10:21:14Z  status W3604 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:24:29Z  status W3604 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:29:39Z  status W3506 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:31:27Z  status W3506 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:31:29Z  status W3280 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:31:39Z  status W3507 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:31:40Z  status W3508 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:32:05Z  status W3463 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:34:13Z  status W3463 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:38:30Z  interrupt W3605 minted    -         "The checks-as-build-actions design note (W1978) has a cold review before any code"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1978
+2026-12-17T10:38:33Z  interrupt W3606 minted    -         "Pilot step a: mdstruct gets one dist_sources rule returning DistInfo (py, stubs, tests, pyproject, baselines, tools)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1978
+2026-12-17T10:38:34Z  interrupt W3607 minted    -         "Pilot steps b and c: mdstruct's ratchet, ruff and mypy run as build actions over the DistInfo inputs"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1978
+2026-12-17T10:38:43Z  status W1978 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:39:04Z  status W3605 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:39:05Z  status W3606 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:39:05Z  status W3607 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T10:59:32Z  status W2717 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T11:17:34Z  status W3453 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T11:40:00Z  status W1975 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T11:40:53Z  status W1975 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T11:58:54Z  status W3464 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T12:16:41Z  interrupt W3608 minted    -         "Answer nemik:W3077: a card waiting on a peer cannot be blocked while it feeds a worked card, yet the stop hook demands work on it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3077
+2026-12-17T12:16:54Z  status W3608 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T12:37:20Z  status W3465 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T12:55:20Z  status W3466 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T13:13:11Z  status W3467 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T13:35:25Z  status W1984 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T13:53:06Z  status W3468 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T14:04:39Z  interrupt W3609 minted    -         "Answer nemik:W2903: dropping a card releases its file leases, and leases a residue card already holds can be released"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2903
+2026-12-17T14:07:27Z  status W3609 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T14:26:57Z  status W2446 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T14:44:59Z  status W2980 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T15:04:26Z  status W3070 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T15:25:40Z  status W2032 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T15:43:35Z  interrupt W3610 minted    -         "Host rules whether mutate_runner or each test owns the bound on a polling waiter's hang"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T15:43:38Z  interrupt W3611 minted    -         "Apply the ruled hang-bound owner to mutate_runner.suite_hung or to the polling tests"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T15:43:42Z  status W3610 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T15:43:43Z  status W3611 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T15:43:44Z  status W3071 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T16:05:06Z  status W3239 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T16:08:35Z  status W2123 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T16:35:06Z  interrupt W3612 minted    -         "Answer nemik:W3081: mtools writer: gate red blocks landed cards and gate green returns them as ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3081
+2026-12-17T16:36:26Z  status W3612 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T16:41:12Z  status W2259 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T17:00:20Z  status W3313 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T17:19:18Z  status W3389 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T17:37:27Z  interrupt W3613 minted    -         "The write guard judges a redirect fused to a close-paren, a semicolon or a double ampersand"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T17:37:30Z  interrupt W3614 minted    -         "The write guard judges a quoted, variable, tilde or glob redirect destination"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T17:37:31Z  status W3471 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T17:57:22Z  status W3613 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T18:16:22Z  interrupt W3615 minted    -         "Host rules whether the write guard refuses a variable or glob redirect destination it cannot judge"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T18:16:32Z  status W3615 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T18:17:56Z  status W3614 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T18:42:21Z  status W2266 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T18:42:34Z  status W3439 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T19:06:19Z  status W3555 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T19:08:53Z  status W2291 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T19:18:09Z  status W3555 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T19:18:29Z  interrupt W3616 minted    -         "Recut onto origin/main the review refs that conflict there, regenerating their warrants"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T19:35:03Z  interrupt W3617 minted    -         "waldo: split the three ExitCodes fields that each carry two outcomes under the FLEET preset"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1861
+2026-12-17T19:38:31Z  status W3616 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T19:40:59Z  status W3616 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T20:07:33Z  interrupt W3618 minted    -         "Operator ask: how does mtools gate a review ref, with scratch worktrees barred and no run-at tool?"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T20:07:39Z  status W3618 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T20:45:02Z  status W3591 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T20:53:07Z  interrupt W3619 minted    -         "mikemol-commit --freeze-ref REF takes a stack's file bytes from a commit's git objects, with no directory"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T21:03:11Z  status W3619 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T21:12:53Z  interrupt W3620 minted    -         "A --freeze-from stack is refused when it would undo a change HEAD made, at submit and again under the lease"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3619
+2026-12-17T21:44:12Z  status W2306 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:10:14Z  status W2318 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:12:37Z  interrupt W3621 minted    -         "mdstruct gains a dist_sources rule and provider, with no check moved yet (W2347 pilot step a)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2347
+2026-12-17T22:12:39Z  interrupt W3622 minted    -         "mdstruct's pytest runs as a dist_test verdict action plus dist_certify, and its sh_test is deleted (step b)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2347
+2026-12-17T22:12:41Z  interrupt W3623 minted    -         "A PreToolUse Bash filter beside no-chaining refuses direct pytest, mypy and ruff, naming the target (step c)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2347
+2026-12-17T22:12:47Z  status W3622 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:12:48Z  status W3623 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:12:49Z  status W2347 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

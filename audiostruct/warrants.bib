@@ -415,3 +415,13 @@
             missing terminator.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_render.py -k test_a_transcript_ends_with_one_newline_and_an_empty_one_is_just_its_heading},
 }
+
+@misc{audiostruct-main-default-runner-adds-the-ledger-to-the-environment-and-returns-the-exit-code,
+  section = {main},
+  title  = {The one test that starts a child: a script standing for membudget reads what it was given},
+  claim  = {The one test that starts a child: a script standing for membudget reads what it was
+            given. It exits 7 only when it sees the ledger the parent added and a
+            variable the parent's own environment already held, so a runner that drops
+            either, or the exit code, is seen.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_main.py -k test_the_default_runner_adds_the_ledger_to_the_environment_and_returns_the_exit_code},
+}
