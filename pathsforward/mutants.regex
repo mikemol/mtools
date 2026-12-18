@@ -501,3 +501,8 @@ src/mikemol/pathsforward/ledger.py|declared-symbol-column-refused|or declared_sy
 src/mikemol/pathsforward/ops.py|episode-retry-mints-again|if text\(rec, "episode"\) == draft.episode and symbol.startswith\(row.prefix\):|if text(rec, "episode") != draft.episode and symbol.startswith(row.prefix):|def=_minted_for
 src/mikemol/pathsforward/ops.py|episode-key-matched-across-kinds|draft.episode and symbol\.startswith\(row\.prefix\):|draft.episode:|def=_minted_for
 src/mikemol/pathsforward/cli.py|episode-retry-ledgered-again|if len\(state.waypoints\) == before:|if False:|def=_add
+
+# W2492: the state file is a unique temp then a rename; a failure removes the temp, and the
+# flush before the rename is what lets a reader open the new file and read the whole body.
+src/mikemol/pathsforward/store.py|a-failed-write-leaves-its-temp|        temp\.unlink\(missing_ok=True\)|        pass|def=write_atomic
+src/mikemol/pathsforward/store.py|the-temp-is-renamed-unflushed|            fh\.flush\(\)|            pass|def=write_atomic

@@ -2,9 +2,9 @@
 # Copyright (c) 2026 Mike Mol
 """The effectful edge: reading, atomically writing, and exclusively holding a state file.
 
-⚑⚑ EVERY WRITE IS A TEMP FILE THEN A REPLACE. el-openglo truncated the live file and wrote into
-it, so a concurrent reader crashed with `JSONDecodeError: Expecting value: line 1 column 1`
-(measured in the survey's lock race). A reader here sees the old bytes or the new ones.
+⚑⚑ EVERY WRITE IS A TEMP FILE THEN A REPLACE, NEVER AN FSYNC. el-openglo truncated the live file
+and wrote into it, so a concurrent reader crashed with `JSONDecodeError: Expecting value: line 1
+column 1` (measured in the survey's lock race). A reader here sees the old bytes or the new ones.
 
 ⚑⚑ EVERY READ-MODIFY-WRITE HOLDS `flock` ON A SIDECAR. The sidecar and not the state file,
 because the replace swaps the state file's inode and a lock on the old inode protects nothing.
@@ -17,7 +17,6 @@ the live ones. There is no default root: the caller names the file.
 import contextlib
 import fcntl
 import json
-import os
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -68,8 +67,12 @@ def load(path: Path) -> State:
 
 
 def write_atomic(path: Path, body: str) -> None:
-    """Write `body` to a temp file beside `path`, fsync it, and replace `path` with it.
+    """Write `body` to a unique temp file beside `path` and replace `path` with it.
 
+    ⚑ NO FSYNC (operator 2026-11-28, host L266578, uuid 4ddca266: "drop the state file's fsync. If
+    we care about it, let git do the fsync."): what stays is reader atomicity, the old file or the
+    whole new one, which the flush before the rename and the rename itself give.
+    ⚑ A FAILURE AT ANY STEP REMOVES THE TEMP and leaves the old file as it was.
     ⚑ THE REPLACEMENT KEEPS WHAT IT REPLACES (mtools:W955): the existing file's mode, and its owner
     and group when the process may give them (a new file takes its directory's owner and group), so
     a root run changes nothing visible.
@@ -78,11 +81,15 @@ def write_atomic(path: Path, body: str) -> None:
     with tempfile.NamedTemporaryFile(
         "w", encoding="utf-8", dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False
     ) as fh:
-        fh.write(body)
-        fh.flush()
-        os.fsync(fh.fileno())
-    ownership.adopt(Path(fh.name), ref, mode=mode)
-    Path(fh.name).replace(path)
+        temp = Path(fh.name)
+        try:
+            fh.write(body)
+            fh.flush()
+            ownership.adopt(temp, ref, mode=mode)
+            temp.replace(path)
+        except BaseException:
+            temp.unlink(missing_ok=True)
+            raise
 
 
 def write_export(path: Path, state: State) -> dict[str, object]:
