@@ -499,12 +499,22 @@ def stale(root: pathlib.Path, dist: str, files: dict[str, str]) -> list[str]:
 
     """
     changed = [rel for rel, text in files.items() if _read(root / rel) != text]
+    return sorted(changed + orphans(root, dist, files))
+
+
+def orphans(root: pathlib.Path, dist: str, files: dict[str, str]) -> list[str]:
+    """Name every generator-owned file under the sites folder that nothing generates.
+
+    Returns:
+        the repo-relative paths, sorted: what `--check` refuses and `--write` removes.
+
+    """
     folder = root / dist / SITES
     present: set[str] = set()
     if folder.is_dir():
         for name in (BUILD, mutate_runner.BASELINE_FILE):
             present |= {str(p.relative_to(root)) for p in folder.rglob(name)}
-    return sorted(changed + sorted(present - set(files)))
+    return sorted(present - set(files))
 
 
 def _generated(dist_dir: pathlib.Path) -> tuple[dict[str, str], str]:
@@ -551,6 +561,8 @@ def main(argv: list[str]) -> int:
         for rel, text in files.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text, encoding="utf-8")
+        for rel in orphans(root, dist_dir.name, files):
+            (root / rel).unlink()
         sys.stdout.write(f"mutants_gen: wrote {len(files)} file(s) for {dist_dir.name}\n")
         return 0
     differing = stale(root, dist_dir.name, files)

@@ -1596,6 +1596,20 @@ def test_a_slice_that_differs_from_what_the_dist_baseline_generates_is_stale(
     assert _A_SLICE in mutants_gen.stale(tmp_path, "d", mutants_gen.generate(dist))
 
 
+def test_writing_after_a_paydown_removes_the_slice_that_check_would_refuse(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3313: --write and --check agree, so a paid-down module leaves no orphan slice behind."""
+    dist = _baselined_dist(tmp_path, "survived src/p/a.py::f\n")
+    monkeypatch.chdir(tmp_path)
+    assert mutants_gen.main(["--dist", "d", "--write"]) == 0
+    assert (tmp_path / _A_SLICE).is_file()
+    (dist / "mutants-baseline.txt").write_text("", encoding="utf-8")
+    assert mutants_gen.main(["--dist", "d", "--write"]) == 0
+    assert not (tmp_path / _A_SLICE).exists()
+    assert mutants_gen.main(["--dist", "d", "--check"]) == 0
+
+
 def test_a_site_judged_on_its_slice_reads_recorded_debt_with_no_rise(
     tmp_path: pathlib.Path,
     monkeypatch: pytest.MonkeyPatch,

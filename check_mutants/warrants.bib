@@ -1204,3 +1204,10 @@
             long as a poll). The ended drain is never waited on.},
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_each_stalled_iteration_after_the_exit_shares_one_poll_between_the_live_readers},
 }
+
+@misc{root-mutate-runner-writing-after-a-paydown-removes-the-slice-that-check-would-refuse,
+  section = {mutate_runner},
+  title  = {W3313: --write and --check agree, so a paid-down module leaves no orphan slice behind},
+  claim  = {W3313: --write and --check agree, so a paid-down module leaves no orphan slice behind.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_writing_after_a_paydown_removes_the_slice_that_check_would_refuse},
+}
