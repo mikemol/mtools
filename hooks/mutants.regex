@@ -1248,3 +1248,9 @@ src/mikemol/hooks/snaplinks.py|a-failed-git-no-longer-raises|    if done\.return
 src/mikemol/hooks/runproc.py|a-missing-program-is-not-127|return BytesResult\(127, b"", |return BytesResult(1, b"", |def=run_bytes
 src/mikemol/hooks/runproc.py|a-missing-hook-is-not-127|        return MISSING_PROGRAM|        return 0|def=run_through
 src/mikemol/hooks/githook_pre_push.py|a-failed-git-fails-the-hook-open|    if done\.returncode != 0:|    if False:|def=_git
+
+# A detached child gets its own session, so it outlives the caller and never holds its terminal.
+src/mikemol/hooks/runproc.py|a-detached-child-keeps-the-callers-session|        start_new_session=True,|        start_new_session=False,|def=detach
+
+# ...and, unless the caller hands it a descriptor, reads nothing.
+src/mikemol/hooks/runproc.py|a-detached-child-reads-a-pipe-by-default|stdin: int = subprocess\.DEVNULL\) -> None:|stdin: int = subprocess.PIPE) -> None:|def=detach

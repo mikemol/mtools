@@ -256,6 +256,25 @@ def run_through(argv: Sequence[str], stdin: bytes) -> int:
         return MISSING_PROGRAM
 
 
+def detach(argv: Sequence[str], stdin: int = subprocess.DEVNULL) -> None:
+    """Start a command in its own session with no output streams, and do not wait for it.
+
+    ⚑ STARTED AND NOT WAITED FOR: the caller has long since returned when a stalled child is still
+    working, and a child that outlives it must not share its session or hold its terminal. Standard
+    output and error go nowhere here; a caller that wants them heard wraps the argv itself (the
+    journal wrapper in `vlogdetach`). `stdin` is the descriptor the child reads, none by default; a
+    caller that hands one owns closing its own ends. A missing program raises FileNotFoundError, as
+    the standard library does.
+    """
+    subprocess.Popen(
+        list(argv),
+        stdin=stdin,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+
+
 def run_with_stdin(argv: Sequence[str], text: str) -> tuple[int, str]:
     """Run a command to completion with `text` on its standard input.
 

@@ -20740,3 +20740,17 @@
             markers there and let the push through.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_githook_pre_push.py -k test_a_git_that_cannot_answer_raises_and_the_push_is_never_judged_clean},
 }
+
+@misc{hooks-runproc-detach-detached-child-has-no-streams-and-its-own-session,
+  section = {runproc},
+  title  = {Standard input, output and error are all discarded, and the child leads a new session},
+  claim  = {Standard input, output and error are all discarded, and the child leads a new session.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_detach.py -k test_a_detached_child_has_no_streams_and_its_own_session},
+}
+
+@misc{hooks-runproc-detach-descriptor-the-caller-hands-over-is-the-childs-standard-input,
+  section = {runproc},
+  title  = {Only standard input changes; output stays discarded and the session stays its own},
+  claim  = {Only standard input changes; output stays discarded and the session stays its own.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_detach.py -k test_a_descriptor_the_caller_hands_over_is_the_childs_standard_input},
+}

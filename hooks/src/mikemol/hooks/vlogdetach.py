@@ -21,11 +21,10 @@ CONSUMED BY: `vlogcli`, and every module that starts a detached telemetry child.
 
 import os
 import shutil
-import subprocess
 import sys
 from collections.abc import Sequence
 
-from mikemol.hooks import vlogship
+from mikemol.hooks import runproc, vlogship
 
 JOURNAL = "systemd-cat"
 TAG = "mikemol-telemetry"
@@ -64,13 +63,7 @@ def journaled(argv: Sequence[str]) -> list[str]:
 
 def spawn_detached(argv: Sequence[str]) -> None:
     """Start `argv` in its own session, its output to the journal, and do not wait for it."""
-    subprocess.Popen(
-        journaled(argv),
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
+    runproc.detach(journaled(argv))
 
 
 def spawn_with_stdin(argv: Sequence[str], text: str) -> None:
@@ -81,13 +74,7 @@ def spawn_with_stdin(argv: Sequence[str], text: str) -> None:
     """
     read_end, write_end = os.pipe()
     try:
-        subprocess.Popen(
-            journaled(argv),
-            stdin=read_end,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            start_new_session=True,
-        )
+        runproc.detach(journaled(argv), stdin=read_end)
         os.write(write_end, text.encode("utf-8"))
     finally:
         os.close(read_end)
