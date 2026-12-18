@@ -82,7 +82,7 @@ class Emission(NamedTuple):
     why: str = ""
 
 
-def _join(value: object, sort: bool = False) -> str:
+def _join(value: object, *, sort: bool = False) -> str:
     """Render an untrusted sequence-ish value as a space-joined string; junk renders as "".
 
     Returns:

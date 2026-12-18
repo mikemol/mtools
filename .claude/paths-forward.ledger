@@ -11325,3 +11325,15 @@
 2026-12-18T12:29:44Z  interrupt W3673 minted    -         "watchdog mutants: declared rows for the read bound, staging cleanup, RecursionError handlers, O_NONBLOCK and O_NOFOLLOW, and an AST ban that includes json.loads and io.FileIO"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2618
 2026-12-18T12:29:44Z  interrupt W3674 minted    -         "watchdog r5: recut the finished slices onto main with regenerated warrants and sites BUILD, and send for review"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2618
 2026-12-18T12:29:48Z  status W3674 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T12:33:17Z  status W2623 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T12:34:08Z  interrupt W3675 minted    -         "mutantcell: the check runs under a util-linux prlimit argv prefix, and a missing prlimit reads CANNOT_RUN, never the inherited cap"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2640
+2026-12-18T12:34:08Z  interrupt W3676 minted    -         "mutantcell: the harness keeps its own larger CPU cap, and a harness kill reads as could-not-evaluate, never as the check result"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2640
+2026-12-18T12:34:08Z  interrupt W3677 minted    -         "mutantcell tests: a planted pre-spawn spin leaves the record written with exit 0, and a clean spinning check is killed at its cap"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2640
+2026-12-18T12:34:08Z  interrupt W3678 minted    -         "mutantcell: cap_mem gets the same split as its own change with its own planted case"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2640
+2026-12-18T12:58:55Z  status W2693 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T12:59:40Z  interrupt W3679 minted    -         "Recut review/W2713-console-scripts-check-r2 cf83f646 onto main: resolve the append-only hooks mutants.regex, rubric.tsv and warrants.bib, regenerate graph.json, dag.bzl and the two site packages"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2713
+2026-12-18T12:59:40Z  interrupt W3680 minted    -         "Pair the recut console-scripts check with a real hooks per-file rule removal and send it for review"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2713
+2026-12-18T12:59:48Z  status W3680 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T13:31:24Z  interrupt W3681 minted    -         "blockerwatch.states_of tracks a local declared-prefix blocker through model.declared_symbol with the namespace table read once"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3633
+2026-12-18T13:31:24Z  interrupt W3682 minted    -         "test_blockerwatch: a declared-prefix blocker changing state is named in the notice, and an undeclared prefix is not tracked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3633
+2026-12-18T13:46:39Z  status W2492 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
