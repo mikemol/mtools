@@ -1590,3 +1590,24 @@
   claim  = {A samples file that does not exist exits 2 and says which, never a traceback.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_targettimes.py -k test_an_unreadable_cpu_file_is_a_usage_error_naming_the_file},
 }
+
+@misc{buildtel-cachebytes-sample-carries-the-walks-time-and-labels-and-says-unknown-for-no-workspace,
+  section = {cachebytes},
+  title  = {The time is the walk's, not the send's; exclusive bytes are a second series where known},
+  claim  = {The time is the walk's, not the send's; exclusive bytes are a second series where known.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cachebytes.py -k test_a_sample_carries_the_walks_time_and_labels_and_says_unknown_for_no_workspace},
+}
+
+@misc{buildtel-cachebytes-nothing-to-send-starts-no-emitter-and-a-refused-send-exits-three,
+  section = {cachebytes},
+  title  = {An unsent sample is never reported as sent},
+  claim  = {An unsent sample is never reported as sent.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cachebytes.py -k test_nothing_to_send_starts_no_emitter_and_a_refused_send_exits_three},
+}
+
+@misc{buildtel-cachebytes-main-sends-only-when-asked,
+  section = {cachebytes},
+  title  = {A run that only measures writes to no store},
+  claim  = {A run that only measures writes to no store.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cachebytes.py -k test_main_sends_only_when_asked},
+}

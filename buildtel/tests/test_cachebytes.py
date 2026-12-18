@@ -3,14 +3,16 @@
 """The cache measure reads where bazel writes, names each base's workspace, and deletes nothing."""
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
 import pytest
 
-from mikemol.buildtel import cachebytes
+from mikemol.buildtel import cachebytes, targetsend
 
 _NOW = "2026-10-18T00:00:00Z"
+_NOW_NS = 1_792_281_600_000_000_000
 _TEN = 10
 _FILE_BYTES = 5000
 _CEILING = 100_000
@@ -105,3 +107,91 @@ def test_main_prints_a_row_per_consumer_and_the_dead_total(
     assert rows[-1]["bytes"] == _TEN
     assert {r["live"] for r in rows[:-1]} == {True, False}
     assert cachebytes.main(["--x"]) == cachebytes.EXIT_USAGE
+
+
+def _row(*, live: bool | None = None, exclusive: int | None = None) -> cachebytes.Row:
+    return cachebytes.Row("output_base", "/c/aaa", "/w", live, _TEN, _NOW, exclusive)
+
+
+def test_a_sample_carries_the_walks_time_and_labels_and_says_unknown_for_no_workspace() -> None:
+    """The time is the walk's, not the send's; exclusive bytes are a second series where known."""
+    lines = cachebytes.metric_lines([_row(), _row(live=False, exclusive=1)]).splitlines()
+    samples = [cast("dict[str, object]", json.loads(line)) for line in lines]
+    assert [(s["name"], s["value"]) for s in samples] == [
+        ("mikemol.cache.bytes", _TEN),
+        ("mikemol.cache.bytes", _TEN),
+        ("mikemol.cache.exclusive_bytes", 1),
+    ]
+    assert samples[0]["time_ns"] == _NOW_NS
+    assert samples[0]["unit"] == "By"
+    assert samples[0]["owner"] == "mtools"
+    assert samples[0]["fields"] == {
+        "kind": "output_base",
+        "path": "/c/aaa",
+        "workspace": "/w",
+        "live": "unknown",
+    }
+    assert cast("dict[str, str]", samples[1]["fields"])["live"] == "false"
+    assert samples[0]["description"] != samples[2]["description"]
+
+
+def test_nothing_to_send_starts_no_emitter_and_a_refused_send_exits_three(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An unsent sample is never reported as sent."""
+    monkeypatch.setenv(targetsend.BIN_ENV, "/absent/mikemol-otlp")
+    calls: list[Sequence[str]] = []
+
+    def refuse(argv: Sequence[str], _body: str) -> int:
+        calls.append(argv)
+        return 1
+
+    assert cachebytes.push([], "repo", refuse) == 0
+    assert calls == []
+    assert cachebytes.push([_row()], "repo", refuse) == cachebytes.EXIT_NOT_SENT
+    assert calls == [
+        [
+            "/absent/mikemol-otlp",
+            "metrics",
+            "--service",
+            "mikemol-cachebytes",
+            "--namespace",
+            "repo",
+        ]
+    ]
+    assert "exited 1" in capsys.readouterr().err
+
+    def no_emitter(_env: object) -> str | None:
+        return None
+
+    monkeypatch.setattr(targetsend, "emitter", no_emitter)
+    assert cachebytes.push([_row()], "repo", refuse) == cachebytes.EXIT_NOT_SENT
+    assert len(calls) == 1
+    assert "no mikemol-otlp" in capsys.readouterr().err
+
+
+def test_main_sends_only_when_asked(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A run that only measures writes to no store."""
+    monkeypatch.setenv("HOME", str(tmp_path / "nohome"))
+    monkeypatch.setenv(targetsend.BIN_ENV, "/absent/mikemol-otlp")
+    root = tmp_path / "bases"
+    _base(root, "live", str(tmp_path))
+    (tmp_path / ".bazelrc").write_text(f"startup --output_user_root={root}\n", encoding="utf-8")
+    bodies: list[str] = []
+
+    def take(_argv: Sequence[str], body: str) -> int:
+        bodies.append(body)
+        return 0
+
+    def unknown(_path: Path) -> int | None:
+        return None
+
+    assert cachebytes.main([str(tmp_path)], _fixed, unknown, take) == 0
+    assert bodies == []
+    assert cachebytes.main(["--send", str(tmp_path)], _fixed, unknown, take) == 0
+    assert len(bodies) == 1
+    assert str(root / "live") in bodies[0]
+    assert "mikemol.cache.bytes" in bodies[0]
+    assert "mikemol.cache.bytes" not in capsys.readouterr().out

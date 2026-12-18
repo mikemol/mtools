@@ -2,7 +2,13 @@
 # Copyright (c) 2026 Mike Mol
 """Measure the bytes bazel's caches hold, by kind, and say which output bases are dead (W1659).
 
-    python -m mikemol.buildtel.cachebytes [REPO_DIR]
+    python -m mikemol.buildtel.cachebytes [--send] [REPO_DIR]
+
+⚑ `--send` ALSO PUSHES THE ROWS AS GAUGES (W1870), through `mikemol-otlp metrics` as a child, so
+this dist stays dependency-free. Each sample carries the walk's time, not the send's. It is asked
+for, never the default: a run that only measures writes to no store. luthen's `fs_consumers`
+(luthen-observability:W1363, W1448) measure the filesystem's consumers, a different layer: these
+gauges say which bazel cache grew.
 
 ⚑ ONE ROW PER CONSUMER, NOT ONE TOTAL (github-8f, 2026-10-18, imagefs_gc_pressure at 82%): the
 cache a presubmit warms is also the cache that fills the disk, and a total cannot say which
@@ -42,14 +48,19 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
-from mikemol.buildtel import proc
+from mikemol.buildtel import proc, targetsend
 
 NAME_FILE = "DO_NOT_BUILD_HERE"
 BLOCK = 512
 EXIT_USAGE = 2
+EXIT_NOT_SENT = 3
 DU_FIELDS = 4
+SERVICE = "mikemol-cachebytes"
+STAMP = "%Y-%m-%dT%H:%M:%SZ"
+NANOS = 1_000_000_000
 Sizer = Callable[[Path], int]
 Exclusive = Callable[[Path], int | None]
+Feed = Callable[[Sequence[str], str], int]
 
 
 @dataclass(frozen=True)
@@ -192,24 +203,82 @@ def output_rows(root: Path, size: Sizer, now: str, exclusive: Exclusive = _unkno
     return sorted(rows, key=_freed_of, reverse=True)
 
 
+def metric_lines(rows: Sequence[Row]) -> str:
+    """Spell rows as the sample lines `mikemol-otlp metrics` reads.
+
+    Returns:
+        one line for each row's block bytes, and one more for its exclusive bytes where known;
+        "" for no rows.
+
+    """
+    lines: list[str] = []
+    for row in rows:
+        walked = datetime.strptime(row.measured_at, STAMP).replace(tzinfo=UTC)
+        live = "unknown" if row.live is None else str(row.live).lower()
+        measures = [("mikemol.cache.bytes", row.size, "Blocks on disk held by a bazel cache")]
+        if row.exclusive is not None:
+            alone = "Bytes a bazel cache shares with no other file"
+            measures.append(("mikemol.cache.exclusive_bytes", row.exclusive, alone))
+        for name, value, description in measures:
+            sample = {
+                "name": name,
+                "value": value,
+                "fields": {
+                    "kind": row.kind,
+                    "path": row.path,
+                    "workspace": row.workspace,
+                    "live": live,
+                },
+                "time_ns": int(walked.timestamp()) * NANOS,
+                "unit": "By",
+                "description": description,
+                "owner": "mtools",
+            }
+            lines.append(json.dumps(sample) + "\n")
+    return "".join(lines)
+
+
+def push(rows: Sequence[Row], repo: str, feed: Feed) -> int:
+    """Send the rows' gauges in one emitter call, saying on stderr why when they are not sent.
+
+    Returns:
+        0 when sent or there is nothing to send; 3 with no emitter or a refused send.
+
+    """
+    body = metric_lines(rows)
+    if not body:
+        return 0
+    program = targetsend.emitter(os.environ)
+    if program is None:
+        sys.stderr.write("cachebytes: no mikemol-otlp, the rows were not sent\n")
+        return EXIT_NOT_SENT
+    code = feed([program, "metrics", "--service", SERVICE, "--namespace", repo], body)
+    if code != 0:
+        sys.stderr.write(f"cachebytes: mikemol-otlp exited {code}, the rows were not sent\n")
+        return EXIT_NOT_SENT
+    return 0
+
+
 def main(
     argv: Sequence[str] | None = None,
     size: Sizer = disk_bytes,
     exclusive: Exclusive = exclusive_bytes,
+    feed: Feed = proc.feed,
 ) -> int:
     """Print one JSON row per consumer, then a summary row of the dead bytes.
 
     Returns:
-        0; 2 for a usage error.
+        0; 2 for a usage error; 3 when `--send` was asked for and the rows were not sent.
 
     """
-    args = list(sys.argv[1:] if argv is None else argv)
+    given = list(sys.argv[1:] if argv is None else argv)
+    args = [a for a in given if a != "--send"]
     if len(args) > 1 or any(a.startswith("-") for a in args):
-        sys.stderr.write("cachebytes [REPO_DIR]\n")
+        sys.stderr.write("cachebytes [--send] [REPO_DIR]\n")
         return EXIT_USAGE
     repo = Path(args[0]) if args else Path.cwd()
     rcs = [repo / ".bazelrc", Path.home() / ".bazelrc"]
-    now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    now = datetime.now(UTC).strftime(STAMP)
     rows: list[Row] = []
     out_root = option(rcs, "output_user_root")
     if out_root is not None:
@@ -229,7 +298,7 @@ def main(
         "measured_at": now,
     }
     sys.stdout.write(json.dumps(summary) + "\n")
-    return 0
+    return push(rows, repo.resolve().name, feed) if "--send" in given else 0
 
 
 if __name__ == "__main__":

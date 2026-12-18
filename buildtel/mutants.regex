@@ -176,6 +176,9 @@ src/mikemol/buildtel/cachebytes.py|install-dir-counted|        if not \(base / "
 src/mikemol/buildtel/cachebytes.py|shared-column-read-as-exclusive|        return int\(fields\[1\]\)|        return int(fields[0])|def=exclusive_bytes
 src/mikemol/buildtel/cachebytes.py|missing-tool-raises|    except OSError:|    except ValueError:|def=exclusive_bytes
 src/mikemol/buildtel/cachebytes.py|freed-ignores-exclusive|        return self\.size if self\.exclusive is None else self\.exclusive|        return self.size|def=Row.freed
+src/mikemol/buildtel/cachebytes.py|measuring-run-sends|    return push\(rows, repo\.resolve\(\)\.name, feed\) if "--send" in given else 0|    return push(rows, repo.resolve().name, feed)|def=main
+src/mikemol/buildtel/cachebytes.py|refused-send-reads-as-sent|    if code != 0:|    if False:|def=push
+src/mikemol/buildtel/cachebytes.py|sample-stamped-with-the-send|                "time_ns": int\(walked\.timestamp\(\)\) \* NANOS,|                "time_ns": 0,|def=metric_lines
 src/mikemol/buildtel/timeoutdrop.py|grid-over-fraction-dropped|        if slowest <= shardplan\.FRACTION \* limit:|        if True:|def=plan
 src/mikemol/buildtel/timeoutdrop.py|block-without-timeout-dropped|        if block is None or not block\.timeout:|        if block is None:|def=plan
 src/mikemol/buildtel/timeoutdrop.py|moved-timeout-removed|        if line is None or seen != drop\.timeout:|        if line is None:|def=rewrite
