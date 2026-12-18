@@ -212,9 +212,3 @@ known-third-party = ["mikemol.procrun"]
     "suspicious-subprocess-import",
     "subprocess-without-shell-equals-true",
 ]
-
-# ⚑⚑ ONE FILE STARTS A REAL PROCESS AND SIGNALS A CHILD OF IT, AND THAT IS THE SUBJECT. The guard
-# watcher's whole job is to find a descendant by name and interrupt it; `test_watcher.py` proves the
-# loop with injected effects everywhere and then once against a real shell and a real `sleep`, because
-# the `/proc` read and the signal are the parts an injected fake cannot vouch for. The arguments are
-# fixed literals and a temp path. ⚑ SCOPED TO THE ONE FILE: another test shelling out is a finding.
