@@ -221,3 +221,5 @@ src/mikemol/waldo/planflow.py|the-plan-is-judged-from-a-file|excludes, shown\.te
 src/mikemol/waldo/planeval.py|an-empty-held-plan-is-not-proved|proof = .. if held is None|proof = '' if not held|def=judged_sets
 src/mikemol/waldo/planeval.py|an-empty-held-plan-names-a-file|if held is None else \[.-I.\]|if not held else ['-I']|def=judged_sets
 src/mikemol/waldo/planplan.py|an-empty-show-is-judged|    if not show\.stdout\.strip\(\):|    if False:|def=plan_and_show
+src/mikemol/waldo/planflow.py|apply-entry-without-started|        "started": applied\.started,|        "started": "",|def=ledger_entry
+src/mikemol/waldo/planflow.py|started-read-from-a-fresh-clock|    applied = Applied\(apply_rc, witness, prior\.started\)|    applied = Applied(apply_rc, witness, seams.now())|def=after_apply

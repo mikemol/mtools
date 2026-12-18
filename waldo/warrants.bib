@@ -2047,3 +2047,17 @@
   claim  = {The preset is built from the named constants, not from literals beside them.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_fleet_exits.py -k test_the_named_constants_are_the_fields},
 }
+
+@misc{waldo-planflow-entry-records-when-the-apply-began-before-when-it-was-written,
+  section = {planflow},
+  title  = {W2456: `started` is the Prior stamp, the first clock read, and `when` is the last one},
+  claim  = {W2456: `started` is the Prior stamp, the first clock read, and `when` is the last one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_planflow.py -k test_an_entry_records_when_the_apply_began_before_when_it_was_written},
+}
+
+@misc{waldo-planflow-failed-apply-records-when-it-began-too,
+  section = {planflow},
+  title  = {The attempt is in the ledger with its start: a failed apply began, whatever its exit},
+  claim  = {The attempt is in the ledger with its start: a failed apply began, whatever its exit.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_planflow.py -k test_a_failed_apply_records_when_it_began_too},
+}

@@ -402,6 +402,56 @@ def test_a_witness_that_cannot_run_after_a_success_is_exit_four_and_loud(tmp_pat
     assert "THE APPLY HAPPENED but its witness did not pass" in world.text()
 
 
+def _stepping_seams(world: _World) -> tuple[planflow.Seams, list[str]]:
+    # A clock that moves on every read and notes each reading: every call to now() is a later
+    # second than the one before, so a stamp can be told from a fresh read of the clock.
+    stamps: list[str] = []
+    clock = iter(f"2026-10-23T12:00:{second:02d}Z" for second in range(60))
+
+    def now() -> str:
+        stamps.append(next(clock))
+        return stamps[-1]
+
+    seams = planflow.Seams(
+        tools=world.host,
+        config=world.config,
+        now=now,
+        euid=os.getuid(),
+        out=world.out.append,
+    )
+    return seams, stamps
+
+
+def test_an_entry_records_when_the_apply_began_before_when_it_was_written(tmp_path: Path) -> None:
+    """W2456: `started` is the Prior stamp, the first clock read, and `when` is the last one."""
+    world = _world(tmp_path)
+    world.declare_witness()
+    world.judge()
+    seams, stamps = _stepping_seams(world)
+    code = planflow.confirm_and_apply(seams, world.tofu, world.root, world.plan, assume_yes=True)
+    assert code == planflow.EXIT_OK
+    ledger = planledger.ledger_path(world.config, "stage2")
+    entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
+    assert entry["started"] == stamps[0]
+    assert entry["when"] == stamps[-1]
+    assert stamps[0] < stamps[-1]
+
+
+def test_a_failed_apply_records_when_it_began_too(tmp_path: Path) -> None:
+    """The attempt is in the ledger with its start: a failed apply began, whatever its exit."""
+    world = _world(tmp_path, _Host(apply_exit=1))
+    world.declare_witness()
+    world.judge()
+    seams, stamps = _stepping_seams(world)
+    code = planflow.confirm_and_apply(seams, world.tofu, world.root, world.plan, assume_yes=True)
+    assert code == planflow.EXIT_DENY
+    ledger = planledger.ledger_path(world.config, "stage2")
+    entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
+    assert entry["started"] == stamps[0]
+    assert entry["when"] == stamps[-1]
+    assert stamps[0] < stamps[-1]
+
+
 def test_a_failed_apply_is_exit_one_recorded_with_no_witness_run(tmp_path: Path) -> None:
     """The attempt is in the ledger, the witness is not-run, the exit is DENY."""
     world = _world(tmp_path, _Host(apply_exit=1))

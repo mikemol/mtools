@@ -320,14 +320,29 @@ def judged_plan(seams: Seams, tofu: Path, root: Path, planfile: Path, doc: Json)
         raise PlanRefusedError(msg) from exc
 
 
-def ledger_entry(seams: Seams, root: Path, doc: Json, apply_rc: int, witness: Json) -> Json:
+@dataclass(frozen=True, slots=True)
+class Applied:
+    """What one apply produced: its exit, its witness, and the moment it began."""
+
+    rc: int
+    witness: Json
+    started: str
+
+
+def ledger_entry(seams: Seams, root: Path, doc: Json, applied: Applied) -> Json:
     """Assemble the ledger entry for one apply.
 
+    ⚑ `started` IS THE MOMENT THE APPLY BEGAN (W2456), taken from the same clock as `when`, the
+    moment the entry is written: `started` is never later than `when`. `ts`, where the consumer
+    supplies one through `run_fields`, is the consumer's own stamp in its own format, so no
+    ordering of `started` against `ts` is claimed here: the consumer that owns `ts` states it.
+
     Returns:
-        who, when, what, under which policy, witnessed.
+        who, when it began, when it was written, what, under which policy, witnessed.
 
     """
     return {
+        "started": applied.started,
         "when": seams.now(),
         **seams.run_fields(),
         **current_applier(),
@@ -338,8 +353,8 @@ def ledger_entry(seams: Seams, root: Path, doc: Json, apply_rc: int, witness: Js
         "changes": doc.get("changes"),
         "preconditions": fired_names(seams.config, root.name, doc),
         **repo_commit(seams.tools, seams.config),
-        "apply_exit": apply_rc,
-        "witness": {k: witness.get(k) for k in ("status", "exit", "why")},
+        "apply_exit": applied.rc,
+        "witness": {k: applied.witness.get(k) for k in ("status", "exit", "why")},
     }
 
 
@@ -359,8 +374,9 @@ def after_apply(seams: Seams, root: Path, doc: Json, apply_rc: int, prior: Prior
     if apply_rc == 0:
         witness = run_witness(seams.tools, config, root.name, seams.now(), prior)
         store_witness(config, root.name, str(doc["sha256"]), witness)
+    applied = Applied(apply_rc, witness, prior.started)
     try:
-        where = append_ledger(config, root.name, ledger_entry(seams, root, doc, apply_rc, witness))
+        where = append_ledger(config, root.name, ledger_entry(seams, root, doc, applied))
     except OSError as exc:
         out(f"opa_plan ledger: NOT WRITTEN ({exc}) -- THE APPLY HAPPENED\n")
         return seams.exits.deny if apply_rc != 0 else seams.exits.witness
