@@ -4,6 +4,10 @@
 # The defect classes this distribution DECLARES (mtools:W629), planted one at a time by the
 # `:mutants` runner: <module>|<name>|<pattern>|<replacement>|<scope>. A line that stops
 # matching is a STALE declaration and fails the grid as UNAPPLIED.
+src/mikemol/waldo/planflow.py|fleet-deny-spelled-as-luthens|FLEET_DENY = 4|FLEET_DENY = 1|
+src/mikemol/waldo/planflow.py|fleet-stopped-spelled-as-luthens|FLEET_STOPPED = 7|FLEET_STOPPED = 2|
+src/mikemol/waldo/planflow.py|fleet-withheld-spelled-as-luthens|FLEET_WITHHELD = 6|FLEET_WITHHELD = 3|
+src/mikemol/waldo/planflow.py|fleet-witness-not-the-decided-number|FLEET_WITNESS = 4|FLEET_WITNESS = 1|
 src/mikemol/waldo/compare.py|required-ignored|required - planned|set()|def=compare
 src/mikemol/waldo/compare.py|extra-inverted|planned - allowed|allowed - planned|def=compare
 src/mikemol/waldo/compare.py|actions-unsorted|tuple\(sorted\(actions\)\)|tuple(actions)|def=change_of

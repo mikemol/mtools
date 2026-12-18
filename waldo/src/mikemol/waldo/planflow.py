@@ -109,6 +109,24 @@ class ExitCodes:
 
 LUTHEN = ExitCodes()
 
+# ⚑ THE FLEET'S TABLE SPELLING (corpus/exit-table.json, W1861): REFUSE 4, CANNOT 7, WITHHELD 6,
+# and the witness-failed number decided as 4. KNOWN RESIDUE, three fields that each carry two
+# outcomes (the splits are not added by this preset):
+# - `deny` is a rule that measured a defect AND a failed apply, so a failed apply reads 4 here where
+#   the table says FAILED 1.
+# - `stopped` is a run that could not be judged AND a refusal (a refused planfile or root, an empty
+#   --exclude, no terminal, an answer that is not y), so a refusal reads 7 where the table says
+#   REFUSE 4.
+# - `witness` is a witness that failed AND one that could not run, or a ledger that could not be
+#   written, so both of the latter read 4 where the table says CANNOT 7.
+FLEET_DENY = 4
+FLEET_STOPPED = 7
+FLEET_WITHHELD = 6
+FLEET_WITNESS = 4
+FLEET = ExitCodes(
+    deny=FLEET_DENY, stopped=FLEET_STOPPED, withheld=FLEET_WITHHELD, witness=FLEET_WITNESS
+)
+
 
 def say(text: str) -> None:
     """Write and flush `text` to stdout, surviving a gone terminal.

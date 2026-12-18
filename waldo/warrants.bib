@@ -2026,3 +2026,24 @@
   claim  = {W3395: an empty `show -json` is a stop, with no verdict recorded and opa not asked.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_planflow.py -k test_a_show_that_prints_nothing_is_refused_before_any_evaluation},
 }
+
+@misc{waldo-fleet-exits-each-field-of-the-fleet-preset-is-the-tables-number,
+  section = {planflow},
+  title  = {REFUSE 4, CANNOT 7, WITHHELD 6 and the decided witness-failed 4, field by field},
+  claim  = {REFUSE 4, CANNOT 7, WITHHELD 6 and the decided witness-failed 4, field by field.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_fleet_exits.py -k test_each_field_of_the_fleet_preset_is_the_tables_number},
+}
+
+@misc{waldo-fleet-exits-fleet-preset-is-not-luthens-and-luthens-is-unchanged,
+  section = {planflow},
+  title  = {The two spellings are two contracts: luthen's stays exactly as it was},
+  claim  = {The two spellings are two contracts: luthen's stays exactly as it was.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_fleet_exits.py -k test_the_fleet_preset_is_not_luthens_and_luthens_is_unchanged},
+}
+
+@misc{waldo-fleet-exits-named-constants-are-the-fields,
+  section = {planflow},
+  title  = {The preset is built from the named constants, not from literals beside them},
+  claim  = {The preset is built from the named constants, not from literals beside them.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_fleet_exits.py -k test_the_named_constants_are_the_fields},
+}
