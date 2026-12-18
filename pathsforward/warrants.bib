@@ -8659,3 +8659,17 @@
   claim  = {`operator` alone names no repo and no ask; only its own prefix test finds it waiting.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_triage.py -k test_a_bare_operator_entry_with_no_colon_is_a_wait_too},
 }
+
+@misc{pathsforward-gate-red-leaves-a-landed-card-as-it-is-and-green-keeps-it,
+  section = {gate},
+  title  = {A shipped change cannot be stopped by a red gate, so it is never blocked (W3612)},
+  claim  = {A shipped change cannot be stopped by a red gate, so it is never blocked (W3612).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gate.py -k test_red_leaves_a_landed_card_as_it_is_and_green_keeps_it},
+}
+
+@misc{pathsforward-gate-green-returns-a-working-card-to-working,
+  section = {gate},
+  title  = {The card the gate held comes back with the status it had, not as ready (W3612)},
+  claim  = {The card the gate held comes back with the status it had, not as ready (W3612).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gate.py -k test_green_returns_a_working_card_to_working},
+}

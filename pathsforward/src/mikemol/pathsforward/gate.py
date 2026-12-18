@@ -97,6 +97,7 @@ def _block(state: State, w: Json, card: str, now: str) -> bool:
     current = strlist(w, "blocked_on")
     if card in current:
         return False
+    was = text(w, "status")
     ops.update(
         state,
         text(w, "symbol"),
@@ -107,6 +108,9 @@ def _block(state: State, w: Json, card: str, now: str) -> bool:
         ),
         now,
     )
+    if was == "working":
+        # `model.relieve` puts this back when the last blocker goes (W2178, W3612).
+        ops.find(state, text(w, "symbol"))["prior_status"] = was
     return True
 
 
@@ -152,7 +156,10 @@ def red(state: State, repo: str, spec: Red, now: str) -> Outcome:
     for sym in spec.repairs:
         _repair(state, sym, card, now)
     skip = {card, *spec.repairs}
-    others = [w for w in _open(state) if text(w, "symbol") not in skip]
+    # A landed card has shipped: a red gate cannot stop it, and blocking it loses that.
+    others = [
+        w for w in _open(state) if text(w, "symbol") not in skip and text(w, "status") != "landed"
+    ]
     blocked = sum(1 for w in others if _block(state, w, card, now))
     return Outcome(card, blocked)
 

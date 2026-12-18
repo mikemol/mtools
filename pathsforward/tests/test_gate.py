@@ -176,3 +176,30 @@ def test_the_card_is_found_by_repo_so_another_repos_card_is_left_alone() -> None
     gate.red(state, "other", gate.Red("hook fails", _STEP), _NOW)
     assert gate.green(state, _REPO, "fine", _NOW) == ("", ())
     assert text(_by(state, _CARD), "status") == "ready"
+
+
+def test_red_leaves_a_landed_card_as_it_is_and_green_keeps_it() -> None:
+    """A shipped change cannot be stopped by a red gate, so it is never blocked (W3612)."""
+    state = _state()
+    shipped: Rec = {
+        "status": "landed",
+        "landed_at": "2026-10-01T00:00:00Z",
+        "blocked_kind": "agent",
+        "prior_status": "working",
+    }
+    state.waypoints[0].update(shipped)
+    before = dict(_by(state, "W1"))
+    gate.red(state, _REPO, gate.Red("hook fails", _STEP), _NOW)
+    assert _by(state, "W1") == before
+    gate.green(state, _REPO, "commit landed", _NOW)
+    assert _by(state, "W1") == before
+
+
+def test_green_returns_a_working_card_to_working() -> None:
+    """The card the gate held comes back with the status it had, not as ready (W3612)."""
+    state = _state()
+    state.waypoints[0]["status"] = "working"
+    gate.red(state, _REPO, gate.Red("hook fails", _STEP), _NOW)
+    assert text(_by(state, "W1"), "status") == "blocked"
+    gate.green(state, _REPO, "commit landed", _NOW)
+    assert text(_by(state, "W1"), "status") == "working"
