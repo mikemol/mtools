@@ -18,6 +18,11 @@ from pathlib import Path
 # The exception a child that outlasts its `timeout` raises, re-exported so a caller can name it
 # without importing the subprocess module itself.
 TimeoutExpired = subprocess.TimeoutExpired
+# The exception a failed child raises when a caller turns its status into one, re-exported for
+# the same reason.
+CalledProcessError = subprocess.CalledProcessError
+# What every runner here returns for a program that is not there.
+MISSING_PROGRAM = 127
 
 
 def run_process(
@@ -138,6 +143,39 @@ def run_exact(argv: Sequence[str], cwd: Path | None = None) -> Result:
     return Result(
         done.returncode, done.stdout.decode("utf-8"), done.stderr.decode("utf-8", errors="replace")
     )
+
+
+@dataclass(frozen=True)
+class BytesResult:
+    """What a finished command exited with and printed, each stream apart and undecoded."""
+
+    returncode: int
+    stdout: bytes
+    stderr: bytes
+
+
+def run_bytes(argv: Sequence[str], cwd: Path | None = None) -> BytesResult:
+    """Run a command to completion and hand back its streams as the bytes it wrote (W2446).
+
+    ⚑ NO NEWLINE TRANSLATION AND NO DECODING: `run` reads in text mode, so a carriage return and
+    line feed arrive as one line feed, and `run_exact` decodes UTF-8 and raises on any byte that is
+    not. A caller that copies a git blob to disk (a carried launcher) needs every byte exactly, so
+    this keeps them as they were written. The exit code is returned, never raised, and both streams
+    come back apart.
+
+    ⚑ A MISSING PROGRAM IS 127, AS `run` AND `run_exact` SAY IT: the result is 127, empty standard
+    output and a note on standard error, not a raised FileNotFoundError.
+
+    Returns:
+        the exit code, standard output and standard error as bytes; 127, empty output and a note
+        on stderr when the program is missing.
+
+    """
+    try:
+        done = subprocess.run(list(argv), cwd=cwd, capture_output=True, check=False)
+    except FileNotFoundError:
+        return BytesResult(127, b"", f"{argv[0]}: not found".encode())
+    return BytesResult(done.returncode, done.stdout, done.stderr)
 
 
 class Handle:

@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3682,
+  "counter": 3694,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -56110,12 +56110,12 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Ask the host: pace file no longer lists pathsforward/mutants-baseline.txt as owed, so this stack touches no owed row; pair it with a hooks companion or wait for nemik's row (W3655)",
-      "evidence": "2026-11-15T08:29:40Z: 2026-11-15: the dist's grid was run locally in full (36 shards, 12,306.4 CPU-s): the 49 errored cells are ALL STALE (paid by the suite no longer failing in the mutation tree), and the regenerated pathsforward/mutants-baseline.txt holds 8 SURVIVED cells: refusal_record.py::spawn (def-site) and the declared mutants beat.py worktree-guessed-at, triage.py an-operator-ask-is-ignored, addblocker.py given-human-kind-ignored, promptwatch.py ack-claims-without-reading-back, retros.py spec-record-rewritten, cli.py export-overwrites-the-state, reconcile.py oldest-commit-named. Each is a test that does not distinguish the mutant; paying one down removes its line from the baseline (the ratchet then judges it STALE if left listed). | 2026-11-27T11:16:51Z: 2026-11-27 PAYDOWN BUILT for the owed key pathsforward/mutants-baseline.txt (6 cells to 5): given-human-kind-ignored was an EQUIVALENT mutant (a given human returns human on the last line anyway), cleared by simplifying addblocker.kind_of, the declared rows rewritten and the label kept on a meaningful mutant so a log runs it and the entry goes stale, then one line removed by --write-baseline from shard 14's log. Review ref review/W2446-pathsforward-kind-of-equivalent f35a74f323d65e02e5a0192c1b58fb04b6ff59d1 sent to github-82: addblocker tests 7 of 7, the eight addblocker shards run (one stale, rest pass), then shard 14 and ratchet, ruff, mypy pass. The other 28 shards and the gate not run. Tool gap carded: W3026. | 2026-11-27T13:58:21Z: 2026-11-27 github-82 R410 cold on f35a74f3: PASS-LAND (17 CONSISTENT, 0 CONTRADICTS, 3 UNVERIFIED: shard-14 log, nemik's pace verdict after the land, the gate). Behaviour identical (0 of 75 inputs differ), the old mutant was equivalent, the new one meaningful (28 of 75 differ), the baseline is byte-identical to write_baseline's output. CORRECTION for the landing message: under -x the runner names test_adding_a_blocker_to_a_working_card (first in the file), not the human-ask test the review message cited. LAND with the stack when b131's blockers clear; send github-82 the landing sha and, once the gate samples it, the pace row reading (observed >= 1, reads ok). Cards from the review: W3049 (stack_reason direction, due 2026-12-04), W3050 (lint_declared equivalence, due 2026-12-11). | 2026-11-28T22:05:29Z: 2026-11-28 EDGE CLEARED, and the card is THE COMPANION for W3079: blocked_on W2887 (classify the 55 owed ratchet keys) named nothing this card's work uses: its own next step is to stack it as the counted paydown on github-82's verdict, and that verdict is ALREADY in this card's evidence (R410 cold on f35a74f3: PASS-LAND, 2026-11-27). Dry guard reading for the stack W3079 plus W2446 (all_guards.py, snapshot-free guards only): shard ADMITS, flake ADMITS, pace ADMITS (the pace guard counts this baseline fall); round REFUSES only because the PUBLISHED round lacks W3079 and W2446, while nemik's computed round has W3079 at place 15. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged. | 2026-12-17T14:26:57Z: 2026-12-17: the reviewed change is not on main (given-human-kind-ignored is still line 4 of the baseline). It has its PASS-LAND word and needs only a gate slot; no host session is running. | 2026-12-18T08:25:16Z: 2026-12-18: the live checkout's uncommitted pathsforward dirt (not staged anywhere) is a further paydown of this card's file: mutants-baseline.txt loses the rows beat.py::worktree-guessed-at and promptwatch.py::ack-claims-without-reading-back, test_beat.py gains test_a_checkout_with_no_git_entry_at_all_is_skipped_and_gets_none_made, test_promptwatch.py gains test_a_readable_record_that_still_holds_the_old_reading_is_not_an_acknowledgement (read from git diff; whose edit it is is not recorded). Reading commit wip/mtools-dirt-reading 2b439a03 = main 38a5204d6 plus those three files' live bytes; whole pathsforward grids from extracts x144 (main) and x145 (that commit) running, removed after with rm -r; result to the host. The W3632 grid on 959c3ce2 already showed both rows SURVIVED and refusal_record.py::spawn STALE, as W3604's grid on 5c485c05 did. | 2026-12-18T09:29:45Z: 2026-12-18 TWO-GRID COMPARISON (whole pathsforward grid, local, extracts x144 and x145 removed with rm -r). MAIN 38a5204d6: baseline 3 recorded, 0 rises, 1 stale (refusal_record.py::spawn killed here); declared cells beat.py::worktree-guessed-at and promptwatch.py::ack-claims-without-reading-back SURVIVED (both in the baseline); runner exit 1 from the stale row. MAIN PLUS THE LIVE DIRT (wip/mtools-dirt-reading 2b439a03: the three files' live bytes): baseline 1 recorded, 0 rises, 1 stale (the same spawn row), and NO declared cell survived: the two new tests kill both. The grids disagree on exactly the two rows beat.py::worktree-guessed-at and promptwatch.py::ack-claims-without-reading-back: survived on main, killed with the dirt, whose baseline already drops them. WHAT IS LEFT: (a) the dirt is the unfinished apply of the reviewed-change this card carries: land the two tests and the two-row baseline fall as a stack; (b) refusal_record.py::spawn is STALE on both and still listed (killed by test_lock::test_racing_lockers_never_double_acquire locally; whether it is killed in bazel's environment is not read here) so its row is a further fall once a bazel shard log says so; (c) the pace guard counts the baseline fall (3 to 1 rows). | 2026-12-18T09:32:30Z: 2026-12-18 CUT wip/mtools-W2446-s2 a04ed1009242e9e5466a5b4e6998a56f3574814c (tree 998bf6fa) on main 38a5204d6: the live dirt's three files taken from wip/mtools-dirt-reading by blob id (baseline, test_beat.py, test_promptwatch.py) plus pathsforward/warrants.bib regenerated on main's own bytes in extract x151 (2 appended); the live warrants.bib dirt was NOT used, it is a stale-base copy that deletes 21 main warrants (W3612, namespaces). Local ruff, format, mypy, pytest ok; the whole-grid result for these bytes is the x145 reading above (no declared cell survives, 0 rises, 1 stale spawn row). Host: batch review ok, not staged with the dirt. NOT DONE: review, slot, the stale spawn row (needs a bazel shard log). | 2026-12-18T09:40:58Z: 2026-12-18 host review PASS for wip/mtools-W2446-s2 a04ed1009242e9e5466a5b4e6998a56f3574814c (tree 998bf6fa). Slot word held until the W2319+W3646 stack leaves the gate. Real witness is the bazel mutants shards; spawn row stays until a shard log reads it killed. | 2026-12-18T09:42:34Z: 2026-12-18 review PASS; host ruling: held, no nominal companion; the guard refusing it (baseline row unlisted) is a guard defect carded as W3653; propose W3653 then W2446 in one stack. | 2026-12-18T12:24:01Z: 2026-12-18: rebased onto 2e20c4927 by merge-tree, clean: wip/mtools-W2446-s3 678388ced4732a044a34e57561c0b0ac23b89076 (tree e6c987cf), the same four files as the host-reviewed s2 a04ed1009. Reading pace_guard on those four paths: the owed list no longer names pathsforward/mutants-baseline.txt (it did earlier today), hooks/pyproject.toml reads 'required fall 35, observed 2', and the stack touches no owed row, so it is refused. The real 3-to-1 fall pays nothing until the pace file lists the row again.",
+      "next_bounded_step": "After stack12's verdict: runproc.run_bytes plus its test pair, snaplinks._git through it raising CalledProcessError itself, drop snaplinks's per-file line, declared mutant a-failed-git-no-longer-raises, warrants, cut W2446 s3 plus this companion, count by blob, send whole",
+      "evidence": "2026-11-15T08:29:40Z: 2026-11-15: the dist's grid was run locally in full (36 shards, 12,306.4 CPU-s): the 49 errored cells are ALL STALE (paid by the suite no longer failing in the mutation tree), and the regenerated pathsforward/mutants-baseline.txt holds 8 SURVIVED cells: refusal_record.py::spawn (def-site) and the declared mutants beat.py worktree-guessed-at, triage.py an-operator-ask-is-ignored, addblocker.py given-human-kind-ignored, promptwatch.py ack-claims-without-reading-back, retros.py spec-record-rewritten, cli.py export-overwrites-the-state, reconcile.py oldest-commit-named. Each is a test that does not distinguish the mutant; paying one down removes its line from the baseline (the ratchet then judges it STALE if left listed). | 2026-11-27T11:16:51Z: 2026-11-27 PAYDOWN BUILT for the owed key pathsforward/mutants-baseline.txt (6 cells to 5): given-human-kind-ignored was an EQUIVALENT mutant (a given human returns human on the last line anyway), cleared by simplifying addblocker.kind_of, the declared rows rewritten and the label kept on a meaningful mutant so a log runs it and the entry goes stale, then one line removed by --write-baseline from shard 14's log. Review ref review/W2446-pathsforward-kind-of-equivalent f35a74f323d65e02e5a0192c1b58fb04b6ff59d1 sent to github-82: addblocker tests 7 of 7, the eight addblocker shards run (one stale, rest pass), then shard 14 and ratchet, ruff, mypy pass. The other 28 shards and the gate not run. Tool gap carded: W3026. | 2026-11-27T13:58:21Z: 2026-11-27 github-82 R410 cold on f35a74f3: PASS-LAND (17 CONSISTENT, 0 CONTRADICTS, 3 UNVERIFIED: shard-14 log, nemik's pace verdict after the land, the gate). Behaviour identical (0 of 75 inputs differ), the old mutant was equivalent, the new one meaningful (28 of 75 differ), the baseline is byte-identical to write_baseline's output. CORRECTION for the landing message: under -x the runner names test_adding_a_blocker_to_a_working_card (first in the file), not the human-ask test the review message cited. LAND with the stack when b131's blockers clear; send github-82 the landing sha and, once the gate samples it, the pace row reading (observed >= 1, reads ok). Cards from the review: W3049 (stack_reason direction, due 2026-12-04), W3050 (lint_declared equivalence, due 2026-12-11). | 2026-11-28T22:05:29Z: 2026-11-28 EDGE CLEARED, and the card is THE COMPANION for W3079: blocked_on W2887 (classify the 55 owed ratchet keys) named nothing this card's work uses: its own next step is to stack it as the counted paydown on github-82's verdict, and that verdict is ALREADY in this card's evidence (R410 cold on f35a74f3: PASS-LAND, 2026-11-27). Dry guard reading for the stack W3079 plus W2446 (all_guards.py, snapshot-free guards only): shard ADMITS, flake ADMITS, pace ADMITS (the pace guard counts this baseline fall); round REFUSES only because the PUBLISHED round lacks W3079 and W2446, while nemik's computed round has W3079 at place 15. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged. | 2026-12-17T14:26:57Z: 2026-12-17: the reviewed change is not on main (given-human-kind-ignored is still line 4 of the baseline). It has its PASS-LAND word and needs only a gate slot; no host session is running. | 2026-12-18T08:25:16Z: 2026-12-18: the live checkout's uncommitted pathsforward dirt (not staged anywhere) is a further paydown of this card's file: mutants-baseline.txt loses the rows beat.py::worktree-guessed-at and promptwatch.py::ack-claims-without-reading-back, test_beat.py gains test_a_checkout_with_no_git_entry_at_all_is_skipped_and_gets_none_made, test_promptwatch.py gains test_a_readable_record_that_still_holds_the_old_reading_is_not_an_acknowledgement (read from git diff; whose edit it is is not recorded). Reading commit wip/mtools-dirt-reading 2b439a03 = main 38a5204d6 plus those three files' live bytes; whole pathsforward grids from extracts x144 (main) and x145 (that commit) running, removed after with rm -r; result to the host. The W3632 grid on 959c3ce2 already showed both rows SURVIVED and refusal_record.py::spawn STALE, as W3604's grid on 5c485c05 did. | 2026-12-18T09:29:45Z: 2026-12-18 TWO-GRID COMPARISON (whole pathsforward grid, local, extracts x144 and x145 removed with rm -r). MAIN 38a5204d6: baseline 3 recorded, 0 rises, 1 stale (refusal_record.py::spawn killed here); declared cells beat.py::worktree-guessed-at and promptwatch.py::ack-claims-without-reading-back SURVIVED (both in the baseline); runner exit 1 from the stale row. MAIN PLUS THE LIVE DIRT (wip/mtools-dirt-reading 2b439a03: the three files' live bytes): baseline 1 recorded, 0 rises, 1 stale (the same spawn row), and NO declared cell survived: the two new tests kill both. The grids disagree on exactly the two rows beat.py::worktree-guessed-at and promptwatch.py::ack-claims-without-reading-back: survived on main, killed with the dirt, whose baseline already drops them. WHAT IS LEFT: (a) the dirt is the unfinished apply of the reviewed-change this card carries: land the two tests and the two-row baseline fall as a stack; (b) refusal_record.py::spawn is STALE on both and still listed (killed by test_lock::test_racing_lockers_never_double_acquire locally; whether it is killed in bazel's environment is not read here) so its row is a further fall once a bazel shard log says so; (c) the pace guard counts the baseline fall (3 to 1 rows). | 2026-12-18T09:32:30Z: 2026-12-18 CUT wip/mtools-W2446-s2 a04ed1009242e9e5466a5b4e6998a56f3574814c (tree 998bf6fa) on main 38a5204d6: the live dirt's three files taken from wip/mtools-dirt-reading by blob id (baseline, test_beat.py, test_promptwatch.py) plus pathsforward/warrants.bib regenerated on main's own bytes in extract x151 (2 appended); the live warrants.bib dirt was NOT used, it is a stale-base copy that deletes 21 main warrants (W3612, namespaces). Local ruff, format, mypy, pytest ok; the whole-grid result for these bytes is the x145 reading above (no declared cell survives, 0 rises, 1 stale spawn row). Host: batch review ok, not staged with the dirt. NOT DONE: review, slot, the stale spawn row (needs a bazel shard log). | 2026-12-18T09:40:58Z: 2026-12-18 host review PASS for wip/mtools-W2446-s2 a04ed1009242e9e5466a5b4e6998a56f3574814c (tree 998bf6fa). Slot word held until the W2319+W3646 stack leaves the gate. Real witness is the bazel mutants shards; spawn row stays until a shard log reads it killed. | 2026-12-18T09:42:34Z: 2026-12-18 review PASS; host ruling: held, no nominal companion; the guard refusing it (baseline row unlisted) is a guard defect carded as W3653; propose W3653 then W2446 in one stack. | 2026-12-18T12:24:01Z: 2026-12-18: rebased onto 2e20c4927 by merge-tree, clean: wip/mtools-W2446-s3 678388ced4732a044a34e57561c0b0ac23b89076 (tree e6c987cf), the same four files as the host-reviewed s2 a04ed1009. Reading pace_guard on those four paths: the owed list no longer names pathsforward/mutants-baseline.txt (it did earlier today), hooks/pyproject.toml reads 'required fall 35, observed 2', and the stack touches no owed row, so it is refused. The real 3-to-1 fall pays nothing until the pace file lists the row again. | 2026-12-18T14:32:14Z: 2026-12-18: the planned standing_facts.py companion is not a fix: its function-level import of hold_lift is a documented guard (a built hook venv would stop the gate's bazel wrapper from starting on a module-level import of a newer module). Other listed hooks rules all really spawn a process; snaplinks.py:48 (one git run) and presubmit.py:147 (a bare run) are the two candidates to route through runproc. Proposed to the host: snaplinks.py. | 2026-12-18T14:34:08Z: 2026-12-18: HOST AGREED: do not move standing_facts.py's hold_lift import (a deliberate guard); companion is hooks snaplinks.py through runproc, presubmit.py the fallback. Conditions: (1) failing git raises the same exception type and message callers rely on, a succeeding git returns the same text, pinned by a test pair, every caller and test of snaplinks read and cited in the commit message; (2) no swallowed stderr or exit status; (3) counted by blob 32 to 30 after stack12, rule names stated; (4) runproc is an allowed dependency at snaplinks's place in the import graph and the venv-link guard (check hooks importdag); (5) warrant and any mutant for the pair named, no new ignore or noqa. Start after stack12's verdict; send the stack whole (W2446 plus the companion) on the new main. | 2026-12-18T14:34:39Z: 2026-12-18: READ snaplinks.py at c0de20232: its _git returns bytes (cat-file blob goes to write_bytes), runproc.run is text mode and run_exact decodes UTF-8, neither raises CalledProcessError, so a plain swap changes behaviour on binary or CRLF blobs and on failure type; presubmit.py:147 inherits stdio, runproc.run would swallow the child's output. Proposed to the host: add runproc.run_bytes(argv, cwd) with a round-trip test pair, then snaplinks._git calls it and raises CalledProcessError itself; counted 32 to 30 by blob. Callers of snaplinks: snapshot.py 36, 44, 45; tests/test_snaplinks.py 16, 66. | 2026-12-18T14:36:09Z: 2026-12-18 SURVEY (host check 1), read at c0de20232: procrun/src/mikemol/procrun/proc.py has capture_bytes(argv, cwd, env, timeout, input_bytes) returning subprocess.CompletedProcess[bytes], check=False, nothing decoded, so the bytes capture exists in the fleet; a missing program raises FileNotFoundError there (no 127). hooks does NOT depend on procrun (grep over hooks/pyproject.toml, BUILD.bazel and src finds only revendor.py's list of dist names), and hooks ships as a wheel other repos vendor, so a new runtime mikemol-procrun edge would break every vendoring repo (memory: runtime-sibling-edge-needs-a-vendoring-check). Other hooks bytes readers: runproc.run_exact (decodes UTF-8, raises on bad bytes), githook_pre_push.py:71 (text, strip), commit_kata.py:316 (docs only). No other bytes-preserving run exists in hooks. So add runproc.run_bytes in runproc.py, contract in its docstring: no newline translation, no decoding, returncode and both streams returned, a missing program is 127 with a note as run does. | 2026-12-18T14:50:50Z: 2026-12-18: extract x168 (scratchpad, git archive of 5a681ed3 plus the generator root files, removed with plain rm -r after the readback) holds hooks, pathsforward and sibling dists. Code built by plumbing: wip/mtools-W2446-s4-code 5a681ed323cad749882ebe3e43230d26e695fd91 (tree 0428846d, base f634a922a): W2446's delta rebased (7c2cd1ed, warrants.bib unioned: main's text plus the delta's appended entries) plus runproc.run_bytes, snaplinks._git through it raising CalledProcessError, the snaplinks per-file line dropped (hooks/pyproject.toml counted 32 to 30 by blob), tests and two declared mutants. Generated files (warrants, graph, dag, sites) follow from the extract. | 2026-12-18T14:57:30Z: Stack 13 cut: wip/mtools-W2446-s5 c4fc63c1d (base f634a922a): W2446 rebase commit 07cd02692 plus the W2219 companion (runproc.run_bytes, snaplinks drops its per-file ignore, hooks count 32 to 30 by blob). Checks in the scratchpad extract x169 (removed after this line): ruff, format, mypy clean, 23 tests pass, warrants, graph, dag, site BUILDs generated, mutant lint clean, pace guard admits. Stack file stack13/stack.json, sent to the host for review.",
       "issued_at": "2026-11-14T03:58:42Z",
       "minted_during": "interrupt",
       "caused_by": "W2340",
-      "last_worked": "2026-12-18T12:24:01Z",
+      "last_worked": "2026-12-18T14:57:30Z",
       "ticks_blocked": 0,
       "weight": 19,
       "completed": null,
@@ -56311,22 +56311,22 @@
     {
       "symbol": "W2456",
       "title": "waldo planflow apply ledger entry gains a started stamp, written when the apply begins, and ENTRY_KEYS lists it",
-      "status": "working",
+      "status": "done",
       "enables": [
         "luthen-observability:W2633"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Host reviews s5 whole; on PASS and a slot word re-read the four guards and submit stack12 with --freeze-ref 276e2c46",
-      "evidence": "2026-11-16T06:52:30Z: 2026-11-16 READ (no edit): waldo has NO planflow.py entry-writing function named in the card's terms: the apply ledger is waldo/src/mikemol/waldo/planledger.py (append_ledger at line 143, ledger_path, record_after_state), planflow.py exists beside plancli.py (which imports from it); a grep for ENTRY_KEYS finds nothing in waldo's src or tests, so the set luthen's checks/waldo_apply_ledger_test.py pins lives in luthen's repo, not here. Next: read planflow's apply path to find where when/ts are written, and read luthen's waldo_apply_ledger_test.py (via luthen, a cross-repo read, ask first) to see how ENTRY_KEYS is defined, since adding 'started' without that set agreeing breaks luthen's re-vendor. | 2026-11-16T07:18:58Z: BUILT in scratch/W2456, not landed: planflow.after_apply writes started (the pre-apply stamp, Prior.started) first in the ledger entry; test test_an_apply_entry_carries_the_stamp_taken_before_the_apply_beside_its_when; one warrant generated; declared mutant apply-entry-without-started added to waldo/mutants.regex. WITNESS: waldo suite 309 passed with the scratch src first on PYTHONPATH; MUTATE_LINT over waldo silent; def-site planflow.py::after_apply run alone KILLED. luthen-observability named ENTRY_KEYS: checks/waldo_apply_ledger_test.py lines 26-44, 17 keys, exact equality in one test against their vendored wheel; they add started when they re-vendor; started shares seams.now() with when. NOT DONE: stack file and github-cb manifest, landing, telling luthen the commit and wheel version. | 2026-11-26T12:43:10Z: 2026-11-26: queued behind the gate-repair critical path (b119 carrying the W2904 runner fix is in the gate, 857 of 2117 tests at the last read, in the hooks shards; then W2800 re-gates); card not read in this pass. | 2026-11-27T04:10:56Z: 2026-11-27 ASKED luthen-observability for the exact ENTRY_KEYS definition (its reader's set, order and whether an unknown key is refused), by message today, citing W2633: the writer and the reader must agree on the key's spelling before planflow writes it. BLOCKED on luthen-observability:W2633 until they answer. Then: read planflow.py's apply function for the when and ts writers, plant a failing test (an entry carries started <= ts), and build it as a waldo stack with a paydown companion. | 2026-11-27T04:15:46Z: 2026-11-27 ANSWERED by luthen-observability (W2633, repeating its 2026-11-16 answer whole): ENTRY_KEYS is a SET in checks/waldo_apply_ledger_test.py lines 26 to 44, 17 keys: when, ts, run_id, trigger, user, sudo_user, root, planfile_sha256, policy_sha256, destroys_sha256, changes, preconditions, commit, dirty, apply_exit, witness, prev. Order is not enforced. It is pinned by EXACT equality in test_no_secret_shaped_field (set(entry) == ENTRY_KEYS), a names-and-hashes-only guard over one apply through the VENDORED planflow, so an UNKNOWN key fails THAT test (a test refusal, not a runtime one: nothing else in their repo reads the set, and the reader that parses an entry reads when, not a key list). THE KEY IS SPELLED started. It is not in the set today, but their vendored wheel is pinned (mikemol_waldo 0.1.0 plus g3d31f4f), so landing started in planflow changes nothing there until THEY re-vendor, and that re-vendor adds started to ENTRY_KEYS in the same change (their W2633 step 2) and moves seal_witness onto it (step 3: UNREADABLE for an entry without it, a real-pair fixture pasted from an entry the rebuilt wheel wrote). TELL THEM the commit and the wheel version when W2456 lands. ONE THING THEY COULD NOT ASSUME, MINE TO STATE: started comes from the same seams.now() as when, but ts is the run row's own stamp (checks.run_row format), so started <= ts is an invariant over the entry's OWN ts and the two stamps' formats must be compared in one comparable form: the failing test must say how it compares them. Unblocked. | 2026-11-27T04:23:59Z: 2026-11-27 BUILT in scratch mtools-W2456-ledger on main b82fe035 (not submitted): planflow's ledger entry gains started, the moment the apply began, from the same clock as when. A small Applied value (rc, witness, started) replaces the witness and exit arguments, because ledger_entry was at the writer's argument limit of five. Failing tests first: test_an_entry_records_when_the_apply_began_before_when_it_was_written and test_a_failed_apply_records_when_it_began_too both failed with KeyError started, then passed with the change; the whole waldo suite passes (324), pairing 0 findings (284), two warrants generated, and the whole //waldo:mutants grid passes (exit 0, no rise). THE INVARIANT STATED: started is never later than when (one clock, one format). Nothing is claimed against ts: ts is the consumer's own stamp in its own format (checks.run_row), so the consumer that owns it states started <= ts (luthen-observability:W2633 step 3). NOT DONE: a counted paydown (waldo/pyproject.toml is owed, the baselines owed are icsstruct 10 after b130, katas, mdstruct, pathsforward 6, pycodemod 12) as a ref for github-82 first, the review ref of this change, and telling luthen-observability the landed commit and the wheel version. | 2026-11-28T23:48:23Z: 2026-11-28: working mark RELEASED: the writer's --working-stale 1 listed this card among 28 marked working for 1.0 to 3.0 days with none in flight (no process, no live work), and the round check counts a working card against the round's width of 6 (54 working beyond it today; nemik-25's occurrence on W2799 shows the same crowd refusing a submit). The card's own next step stands unchanged; a card waiting on a reviewer's verdict is waiting, not working. No work was lost: each card's scratch tree or ref, where it has one, is untouched. | 2026-11-29T02:07:00Z: 2026-11-29 REVIEW REF CUT from current main: review/W2456-waldo-ledger-started 61eda5c4b0571b10cbd84387731fd0aa09a3f748 (3 files: planflow.py, test_planflow.py, warrants.bib; waldo has not moved on main since the scratch's base b82fe035, git diff --stat empty). Scratch tree mtools-W2456-ledger checked out at it, clean; bazel //waldo/... without the mutants suite is running at that sha. NOT DONE: the //waldo:mutants suite at the sha, the counted paydown companion (waldo/pyproject.toml is owed), github-82's review, telling luthen-observability the commit and the wheel version at land. | 2026-11-29T02:14:30Z: 2026-11-29 BAZEL AT THE CUT SHA 61eda5c4 (scratch tree checked out clean at it): //waldo/... without the mutants suite, Executed 35 of 35, 35 pass, BES b5c0f39d-91c7-4cc7-8143-9baa6da320ee. NOT RUN: //waldo:mutants at the sha (passed in the scratch on the earlier base), the counted paydown companion, github-82's review. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged. | 2026-12-18T06:18:29Z: 2026-12-18 READ: the review ref 61eda5c4 is no longer a clean one-dist delta against main 18e4b51a9: a merge-tree with base b82fe035 conflicts on both queue files and on the corpus, icsstruct and waldo warrants.bib and the corpus and icsstruct mutants baselines (its commit carried more than the 3 files its note names, or main moved under them). Not worked further. Next: cut the planflow.py, test_planflow.py and warrants.bib delta alone onto 18e4b51a9, regenerate waldo's warrants, then run //waldo:mutants at that sha. | 2026-12-18T07:19:21Z: wip/mtools-W2456 b7fc4ba38f2056cac0cde7b2edb7a1737d35694b (tree 15d376db) cut onto 18e4b51a9: the review ref's own 2-file delta plus regenerated waldo warrants; local ruff/format/mypy/pytest ok; waldo mutation grid running in extract x140 (removed after the result); next: send to the host for review | 2026-12-18T07:23:56Z: waldo whole mutation grid on the cut: exit 0, 0 rises, 0 stale; extract x140 and its tar removed with rm -r | 2026-12-18T09:47:27Z: 2026-12-18 recut wip/mtools-W2456-s3 e4ac37266bbb74ec26af7826539c04c428528eb6 (tree 9576ce47) on main 38a5204d6: started pinned to the Prior stamp (first clock read), when to the last; two declared mutants apply-entry-without-started and started-read-from-a-fresh-clock; waldo warrants regenerated (2 appended). Checks in extract x152 (scratchpad; removed after this note): ruff/format/mypy/pytest ok, mutant lint clean, whole waldo grid exit 0, 0 rises, 0 stale, both new mutants killed. NO pace companion: waldo/pyproject.toml's only counted rule is the tests/* assert (non-removable); host ruled no companion is carried, the gap goes to W3653/W3654. Targets: test_planflow.py started/when tests, cells ledger_entry and after_apply. | 2026-12-18T12:22:51Z: 2026-12-18: s3 rebased onto 2e20c4927 by merge-tree, clean, the same four waldo files: wip/mtools-W2456-s4 603262efdefb699fe79f6d0dedb512a18c060e07 (tree 48718d83). Reading pace_guard on those four paths: the pace file still lists every owed row and the stack touches none, so it is refused without a counted fall; the host's earlier 'no companion' reading does not hold, so a real hooks removal rides with it. waldo has no removable rule (tests/* only). | 2026-12-18T13:47:32Z: 2026-12-18: extract x167 (scratchpad, git archive of 276e2c46, removed with plain rm -r after the checks) holds waldo, hooks and sibling dists for the local checks of wip/mtools-W2456-s5 276e2c46d47ece9141fd1b6d5e8cd01ae8825c1e (s4 rebased onto c0de20232 plus the refusal_log companion, counted 34 to 32 by blob). | 2026-12-18T13:49:04Z: 2026-12-18: wip/mtools-W2456-s5 276e2c46d47ece9141fd1b6d5e8cd01ae8825c1e (tree 0d849ed5, base c0de20232): s4 rebased (2c5cf09c) plus a W2219 companion 276e2c46 (refusal_log._join keyword-only, its hooks/pyproject.toml line dropped; counted 34 to 32 by blob). Local checks done in x167 (removed). Sent to the host; stack file stack12/stack.json in the scratchpad. | 2026-12-18T13:53:13Z: 2026-12-18: host PASS on s5 276e2c46; slot word given; guards re-read by me: origin/main = HEAD c0de20232, --in-gate [], no bazel process. Submitted stack12 with --freeze-ref 276e2c46.",
+      "next_bounded_step": null,
+      "evidence": "2026-11-16T06:52:30Z: 2026-11-16 READ (no edit): waldo has NO planflow.py entry-writing function named in the card's terms: the apply ledger is waldo/src/mikemol/waldo/planledger.py (append_ledger at line 143, ledger_path, record_after_state), planflow.py exists beside plancli.py (which imports from it); a grep for ENTRY_KEYS finds nothing in waldo's src or tests, so the set luthen's checks/waldo_apply_ledger_test.py pins lives in luthen's repo, not here. Next: read planflow's apply path to find where when/ts are written, and read luthen's waldo_apply_ledger_test.py (via luthen, a cross-repo read, ask first) to see how ENTRY_KEYS is defined, since adding 'started' without that set agreeing breaks luthen's re-vendor. | 2026-11-16T07:18:58Z: BUILT in scratch/W2456, not landed: planflow.after_apply writes started (the pre-apply stamp, Prior.started) first in the ledger entry; test test_an_apply_entry_carries_the_stamp_taken_before_the_apply_beside_its_when; one warrant generated; declared mutant apply-entry-without-started added to waldo/mutants.regex. WITNESS: waldo suite 309 passed with the scratch src first on PYTHONPATH; MUTATE_LINT over waldo silent; def-site planflow.py::after_apply run alone KILLED. luthen-observability named ENTRY_KEYS: checks/waldo_apply_ledger_test.py lines 26-44, 17 keys, exact equality in one test against their vendored wheel; they add started when they re-vendor; started shares seams.now() with when. NOT DONE: stack file and github-cb manifest, landing, telling luthen the commit and wheel version. | 2026-11-26T12:43:10Z: 2026-11-26: queued behind the gate-repair critical path (b119 carrying the W2904 runner fix is in the gate, 857 of 2117 tests at the last read, in the hooks shards; then W2800 re-gates); card not read in this pass. | 2026-11-27T04:10:56Z: 2026-11-27 ASKED luthen-observability for the exact ENTRY_KEYS definition (its reader's set, order and whether an unknown key is refused), by message today, citing W2633: the writer and the reader must agree on the key's spelling before planflow writes it. BLOCKED on luthen-observability:W2633 until they answer. Then: read planflow.py's apply function for the when and ts writers, plant a failing test (an entry carries started <= ts), and build it as a waldo stack with a paydown companion. | 2026-11-27T04:15:46Z: 2026-11-27 ANSWERED by luthen-observability (W2633, repeating its 2026-11-16 answer whole): ENTRY_KEYS is a SET in checks/waldo_apply_ledger_test.py lines 26 to 44, 17 keys: when, ts, run_id, trigger, user, sudo_user, root, planfile_sha256, policy_sha256, destroys_sha256, changes, preconditions, commit, dirty, apply_exit, witness, prev. Order is not enforced. It is pinned by EXACT equality in test_no_secret_shaped_field (set(entry) == ENTRY_KEYS), a names-and-hashes-only guard over one apply through the VENDORED planflow, so an UNKNOWN key fails THAT test (a test refusal, not a runtime one: nothing else in their repo reads the set, and the reader that parses an entry reads when, not a key list). THE KEY IS SPELLED started. It is not in the set today, but their vendored wheel is pinned (mikemol_waldo 0.1.0 plus g3d31f4f), so landing started in planflow changes nothing there until THEY re-vendor, and that re-vendor adds started to ENTRY_KEYS in the same change (their W2633 step 2) and moves seal_witness onto it (step 3: UNREADABLE for an entry without it, a real-pair fixture pasted from an entry the rebuilt wheel wrote). TELL THEM the commit and the wheel version when W2456 lands. ONE THING THEY COULD NOT ASSUME, MINE TO STATE: started comes from the same seams.now() as when, but ts is the run row's own stamp (checks.run_row format), so started <= ts is an invariant over the entry's OWN ts and the two stamps' formats must be compared in one comparable form: the failing test must say how it compares them. Unblocked. | 2026-11-27T04:23:59Z: 2026-11-27 BUILT in scratch mtools-W2456-ledger on main b82fe035 (not submitted): planflow's ledger entry gains started, the moment the apply began, from the same clock as when. A small Applied value (rc, witness, started) replaces the witness and exit arguments, because ledger_entry was at the writer's argument limit of five. Failing tests first: test_an_entry_records_when_the_apply_began_before_when_it_was_written and test_a_failed_apply_records_when_it_began_too both failed with KeyError started, then passed with the change; the whole waldo suite passes (324), pairing 0 findings (284), two warrants generated, and the whole //waldo:mutants grid passes (exit 0, no rise). THE INVARIANT STATED: started is never later than when (one clock, one format). Nothing is claimed against ts: ts is the consumer's own stamp in its own format (checks.run_row), so the consumer that owns it states started <= ts (luthen-observability:W2633 step 3). NOT DONE: a counted paydown (waldo/pyproject.toml is owed, the baselines owed are icsstruct 10 after b130, katas, mdstruct, pathsforward 6, pycodemod 12) as a ref for github-82 first, the review ref of this change, and telling luthen-observability the landed commit and the wheel version. | 2026-11-28T23:48:23Z: 2026-11-28: working mark RELEASED: the writer's --working-stale 1 listed this card among 28 marked working for 1.0 to 3.0 days with none in flight (no process, no live work), and the round check counts a working card against the round's width of 6 (54 working beyond it today; nemik-25's occurrence on W2799 shows the same crowd refusing a submit). The card's own next step stands unchanged; a card waiting on a reviewer's verdict is waiting, not working. No work was lost: each card's scratch tree or ref, where it has one, is untouched. | 2026-11-29T02:07:00Z: 2026-11-29 REVIEW REF CUT from current main: review/W2456-waldo-ledger-started 61eda5c4b0571b10cbd84387731fd0aa09a3f748 (3 files: planflow.py, test_planflow.py, warrants.bib; waldo has not moved on main since the scratch's base b82fe035, git diff --stat empty). Scratch tree mtools-W2456-ledger checked out at it, clean; bazel //waldo/... without the mutants suite is running at that sha. NOT DONE: the //waldo:mutants suite at the sha, the counted paydown companion (waldo/pyproject.toml is owed), github-82's review, telling luthen-observability the commit and the wheel version at land. | 2026-11-29T02:14:30Z: 2026-11-29 BAZEL AT THE CUT SHA 61eda5c4 (scratch tree checked out clean at it): //waldo/... without the mutants suite, Executed 35 of 35, 35 pass, BES b5c0f39d-91c7-4cc7-8143-9baa6da320ee. NOT RUN: //waldo:mutants at the sha (passed in the scratch on the earlier base), the counted paydown companion, github-82's review. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged. | 2026-12-18T06:18:29Z: 2026-12-18 READ: the review ref 61eda5c4 is no longer a clean one-dist delta against main 18e4b51a9: a merge-tree with base b82fe035 conflicts on both queue files and on the corpus, icsstruct and waldo warrants.bib and the corpus and icsstruct mutants baselines (its commit carried more than the 3 files its note names, or main moved under them). Not worked further. Next: cut the planflow.py, test_planflow.py and warrants.bib delta alone onto 18e4b51a9, regenerate waldo's warrants, then run //waldo:mutants at that sha. | 2026-12-18T07:19:21Z: wip/mtools-W2456 b7fc4ba38f2056cac0cde7b2edb7a1737d35694b (tree 15d376db) cut onto 18e4b51a9: the review ref's own 2-file delta plus regenerated waldo warrants; local ruff/format/mypy/pytest ok; waldo mutation grid running in extract x140 (removed after the result); next: send to the host for review | 2026-12-18T07:23:56Z: waldo whole mutation grid on the cut: exit 0, 0 rises, 0 stale; extract x140 and its tar removed with rm -r | 2026-12-18T09:47:27Z: 2026-12-18 recut wip/mtools-W2456-s3 e4ac37266bbb74ec26af7826539c04c428528eb6 (tree 9576ce47) on main 38a5204d6: started pinned to the Prior stamp (first clock read), when to the last; two declared mutants apply-entry-without-started and started-read-from-a-fresh-clock; waldo warrants regenerated (2 appended). Checks in extract x152 (scratchpad; removed after this note): ruff/format/mypy/pytest ok, mutant lint clean, whole waldo grid exit 0, 0 rises, 0 stale, both new mutants killed. NO pace companion: waldo/pyproject.toml's only counted rule is the tests/* assert (non-removable); host ruled no companion is carried, the gap goes to W3653/W3654. Targets: test_planflow.py started/when tests, cells ledger_entry and after_apply. | 2026-12-18T12:22:51Z: 2026-12-18: s3 rebased onto 2e20c4927 by merge-tree, clean, the same four waldo files: wip/mtools-W2456-s4 603262efdefb699fe79f6d0dedb512a18c060e07 (tree 48718d83). Reading pace_guard on those four paths: the pace file still lists every owed row and the stack touches none, so it is refused without a counted fall; the host's earlier 'no companion' reading does not hold, so a real hooks removal rides with it. waldo has no removable rule (tests/* only). | 2026-12-18T13:47:32Z: 2026-12-18: extract x167 (scratchpad, git archive of 276e2c46, removed with plain rm -r after the checks) holds waldo, hooks and sibling dists for the local checks of wip/mtools-W2456-s5 276e2c46d47ece9141fd1b6d5e8cd01ae8825c1e (s4 rebased onto c0de20232 plus the refusal_log companion, counted 34 to 32 by blob). | 2026-12-18T13:49:04Z: 2026-12-18: wip/mtools-W2456-s5 276e2c46d47ece9141fd1b6d5e8cd01ae8825c1e (tree 0d849ed5, base c0de20232): s4 rebased (2c5cf09c) plus a W2219 companion 276e2c46 (refusal_log._join keyword-only, its hooks/pyproject.toml line dropped; counted 34 to 32 by blob). Local checks done in x167 (removed). Sent to the host; stack file stack12/stack.json in the scratchpad. | 2026-12-18T13:53:13Z: 2026-12-18: host PASS on s5 276e2c46; slot word given; guards re-read by me: origin/main = HEAD c0de20232, --in-gate [], no bazel process. Submitted stack12 with --freeze-ref 276e2c46. | 2026-12-18T14:48:59Z: Landed 79b9f8a9609b0d437d64bbce4543751f9a27ae8b (stack12, gate green); real companion f634a922a645efe8f1da336bb4551617cd44f39f, hooks/pyproject.toml counted 34 to 32 by blob. luthen-observability:W2633 needs the commit and the wheel version when it re-vendors.",
       "issued_at": "2026-11-14T07:20:18Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W2645",
-      "last_worked": "2026-12-18T13:53:13Z",
+      "last_worked": "2026-12-18T14:48:59Z",
       "ticks_blocked": 0,
       "weight": 15,
-      "completed": null,
+      "completed": "20261218T144859Z",
       "vector": "WV:1/R:T/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:Y",
       "vector_source": "signal",
       "prior_status": "ready"
@@ -63252,7 +63252,7 @@
     {
       "symbol": "W2737",
       "title": "Build the stash-reap lister as a worktreereap mode: say whether each ref's bytes are superseded on main",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2730"
       ],
@@ -63260,14 +63260,18 @@
         "hooks",
         "scratch"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3683",
+        "W3684",
+        "W3685"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Write the lease design as a short note (who takes it, what release requires, what the reaper reads), send it to github-82, and only then redesign the lister's per-path cost on object reads alone",
       "evidence": "2026-11-27T12:15:23Z: 2026-11-27: the lister (ref_class, stash_refs, --refs) carved out of the W2730 scratch and built standalone on main 4048d08f: 3 tests, 2 declared mutants killed by the unique control, 3 warrants and a rubric row, 27 of 27 tests, bazel exit 0 over the whole worktreereap site suite. Review ref review/W2737-stash-reap-lister 5f0d237bae7de4202f4bc6b97726441882a45970 (82 paths, 75 generated site BUILDs because the test imports commit_kata), sent to github-82. It defines HISTORY_DEPTH, a line W2730 also defines, so the second to land drops its copy. NOTHING DELETED: the card's last step needs its own listing and ruling. The lister was not run on this repo's real stash-reap refs. | 2026-11-28T23:48:23Z: 2026-11-28: working mark RELEASED: the writer's --working-stale 1 listed this card among 28 marked working for 1.0 to 3.0 days with none in flight (no process, no live work), and the round check counts a working card against the round's width of 6 (54 working beyond it today; nemik-25's occurrence on W2799 shows the same crowd refusing a submit). The card's own next step stands unchanged; a card waiting on a reviewer's verdict is waiting, not working. No work was lost: each card's scratch tree or ref, where it has one, is untouched. | 2026-11-29T15:27:39Z: 2026-11-29 RAN the lister from the review ref's two files (worktreereap.py and test_worktreereap_refs.py, taken from review/W2737-stash-reap-lister into scratch tree mtools-W2737) on this repository with --refs. RESULT: it did NOT finish. It was ended by my own 580 s bound (exit 124) with no line printed, so no ref is yet classified. The cause is in the lister's design, not a hang proven: stash_refs classifies every ref in turn, and each ref costs a merge-base, a diff and then, per changed path, a git log of up to 400 commits plus one rev-parse per commit, so the git calls grow as refs times paths times 400 on a repository with many refs. That is a defect in the reviewed lister, found by running it on the real data, which is what this card's last step asked for. NOT a verdict on any ref: nothing deleted, nothing listed. | 2026-11-29T20:57:57Z: 2026-11-29 INSIDE THE OPERATOR'S WORKING-TREE RULING (host line 299455, read and verified by me: a tool reading a tree's own state is covered; a working tree is either a bottleneck or a place for things to change in an uncoordinated fashion). The reaper's subject IS a working tree, so this is the hard case, and github-82 offers no design and will not invent an exemption. WHAT THE REAPER READS TODAY, two kinds: (a) what a scratch tree or stash ref HOLDS compared with main (which paths differ, whether the bytes are on main): that can come from git OBJECTS alone when the work is committed or stashed, and the ref lister of this card already reads refs, merge bases and blobs; (b) whether a tree is LIVE (uncommitted edits, a process using it): that cannot come from a git object. THE HONEST FORM OF (b), stated here as the question and not built: liveness is a fact about a LEASE the tree's owner holds (the scratch tool's own record, a lock file with its holder, read as a fact about the lock and never about the tree's files), so the reaper never reads a tree's status; a tree with no lease and nothing uncommitted-by-construction (its owner committed or stashed before releasing the lease) is reapable by reading refs only. That needs mikemol-scratch to take and release the lease and to refuse a release with uncommitted work, which is a change to how every scratch tree is used; it goes to the operator as a design question when written up, not assumed. W2724 carries the same question for the reaper's remove path. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged.",
       "issued_at": "2026-11-19T02:03:47Z",
       "minted_during": "interrupt",
       "caused_by": "W2730",
-      "last_worked": "2026-12-03T19:54:23Z",
+      "last_worked": "2026-12-18T13:54:00Z",
       "ticks_blocked": 0,
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:N",
       "vector_source": "agent",
@@ -63302,7 +63306,7 @@
     {
       "symbol": "W2739",
       "title": "A standing rule refuses an agent's Write, Edit, Bash redirection, cp, mv or tee onto the courier config path, with its remedy (ask the operator)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "nemik:W2314"
       ],
@@ -63311,14 +63315,20 @@
         "standing",
         "trust-boundary"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3686",
+        "W3687",
+        "W3688",
+        "W3689",
+        "W3690"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "C19 first: a test per row of shellwrites' program table, then the reader gaps C2, C5, C6, C8 and C12 in shellwrites.py, then card C22 and cut r4",
       "evidence": "2026-11-19T02:32:50Z: 2026-11-19: from nemik-ce (cross-session message), nemik:W2314: every agent runs as the same uid, so a file outside the repo is not a boundary; the courier's send reads courier_send = true from the operator-owned config, so without this refusal an agent could write its own enable. nemik:W2313 (the command) is blocked on this. Hooks dist: lands behind the W2573 cutover. | 2026-11-23T11:57:15Z: held behind W2811 (github-00: one stack at a time; b114 refused on W2881, awaiting ruling) | 2026-11-25T23:03:36Z: 2026-11-25: a hooks-dist stack with new test files: held behind W2800 (the testgate freeze, the dependency W2780 also records) and the one stack in the gate (W2688). Its scratch mtools-W2739 (base 3ab540f) needs a recut onto current HEAD, then the NOT DONE list above. | 2026-11-27T12:52:37Z: ref cut 2026-11-27: review/W2739-operator-zone-rule-17 ae32e049f084196ecfcc0ce588eced14b36ad8b7 (parent 4048d08f), sent to github-82; a rule change, needs a ruling. BES 233e4d9f-229d-4a68-b7a2-7e789c445eb7: 53 pass, 19 runproc site cells fail on the pre-existing W3031. | 2026-11-27T13:04:30Z: RETRACTED 2026-11-27: the W3031 blocker is dropped. I wrote the ref 'cannot land until W3031' without verifying it: the gate runs bazel test //... (.githooks/pre-commit:889) and every per-site cell is tag manual, so //... does not run the runproc site cells (measured: a :all pattern over the isolated site returned 'No test targets were found'). HOST RULING (github-82, 2026-11-27): rule 17's WRITE refusal is approved; a READ from the zone must NOT be refused; narrow to writes, turn the residue into a test arm that admits a read, cite the card that created the zone in the rule text. | 2026-11-27T13:23:44Z: r2 cut 2026-11-27: review/W2739-operator-zone-rule-17-r2 42b3c6578183ebb9980651fb66118a97d82f16f4 (parent 4048d08f, 61 paths, replaces ae32e049): writes refused, reads admitted (shellwrites.written_words), rule text cites nemik:W2319, a venv without the reader judges every word and never raises. BES bc50340d-b9f8-4520-9764-c938b99c0795 (68 of 68). Sent to github-82; judgements flagged: mv's source is a write, the ImportError fallback. Residue: unknown programs (interpreters, tools with their own output flags) are readers. | 2026-11-27T13:32:14Z: r3 cut 2026-11-27: review/W2739-operator-zone-rule-17-r3 0aa7b106d8d6dad542e4f01c22bdb9682c399d43 (replaces r2 42b3c657): github-82 AGREED both judgements (mv source is a write; the ImportError fallback) and asked for the structural layer to be carded to luthen-observability and cited in the rule text: mtools:W3034 = luthen-observability:W3115, cited. BES 5c5cef22-9ef6-4aa3-a3bb-630297ff6d0a (5 of 5); the standing_facts site cells were not re-run for r3. github-82's order: warm check at source on r3 plus a scoped cold on shellwrites; behind it W2724 r2, then W173 r2; W2740 part 1 after. | 2026-11-27T13:49:31Z: 2026-11-27 github-82 R407 cold on r3 0aa7b106: REVISE (12 CONSISTENT, 10 CONTRADICTS, 2 UNWARRANTED; verdicts github/.claude/host-durable/change-W2739r2-cold.json, probes /var/tmp/claude-1000/w2739/probe and runner). r4 TO DO: C4 the Bash deny ANDs the old rego bash_writes regex with zone_hits so eleven writes written_words names are admitted (bash -c incl. with a redirect, sh -c nested twice, \\cp, /bin/cp, (cp ...), $(cp ...), mkdir -p, rmdir, unlink, shred, chgrp): DROP the regex veto except under the ImportError fallback; C2/C5/C6/C8 reader gaps: cp -tDIR, an option after the destination (rsync ... --exclude, cp ... -S .bak), bash -xc, env -i cp, timeout 5 cp, glob/brace/shell variable, cd <zone> && touch f: fix each or name it in the residue and make r3's comment true (D3); C12 a wrongly refused read: grep -c '>' <zone>/f > out (shlex returns the quoted '>' as an operator); C13 NotebookEdit passes because zone_hits reads file_path and NotebookEdit uses notebook_path; C15 the ImportError fallback is not stricter for writes (echo x><zone>/f, dd of=, cp --target-directory= pass without shellwrites); C19 19 planted table-row mutants stay green (rmdir touch mkdir truncate chmod chown chgrp shred unlink mkfifo mknod patch install rsync sh, the --target-directory DIR space form, the env and command prefixes, full-word lookup): a test per table row; D2 reword the deny text 'makes it unwritable' to 'requested (mtools:W3034)'; C22 the standing hook is registered only in ~/github/.claude/settings.json and mtools/.claude/settings.json (0 times in nemik, summit, gabion, luthen-observability, ~/.claude): registering it fleet-wide is luthen's apply (hook settings are tf-driven, L216368), card it to luthen-observability and cite it on W2739; do not hand-edit settings. | 2026-11-28T23:48:23Z: 2026-11-28: working mark RELEASED: the writer's --working-stale 1 listed this card among 28 marked working for 1.0 to 3.0 days with none in flight (no process, no live work), and the round check counts a working card against the round's width of 6 (54 working beyond it today; nemik-25's occurrence on W2799 shows the same crowd refusing a submit). The card's own next step stands unchanged; a card waiting on a reviewer's verdict is waiting, not working. No work was lost: each card's scratch tree or ref, where it has one, is untouched. | 2026-11-29T17:26:56Z: 2026-11-29 r4 STARTED in scratch mtools-W2739-recut (r3's bytes on 4048d08f, uncommitted). DONE of github-82's R407 list: C4: the Bash deny no longer ANDs a pattern over the command text; bash_writes is gone from standing.rego, zone_writers includes Bash, and the fact zone_hits is the whole test (rego tests added for bash -c, mkdir -p, unlink, and the cat control now carries an empty fact, since the gatherer names no written path for a read). C13: zone_hits reads file_path and notebook_path, with a test of a NotebookEdit inside and outside the zone. C15: the venv-without-the-reader fallback judges every piece between blanks and the shell's separators, so echo x>ZONE/f, dd of=ZONE/f, cp --target-directory=ZONE and a subshell are hits there (four tests and a control). D2: the deny text reads 'a host layer that would make it unwritable is requested, not built'. A JUDGEMENT OF MINE TO FLAG: I dropped the veto entirely, not 'except under the fallback', so a hook venv built before the reader existed refuses a READ of the zone too until it is rebuilt (the rule text and the test say so). RUN: opa test of hooks/policy 165 of 165 with the system opa (NOT the pinned one, which is not in the pinned bin); the zone, shellwrites and standing_facts tests pass (27 in the zone file). NOT DONE: C2, C5, C6, C8 (cp -tDIR, an option after the destination, bash -xc, env -i cp, timeout 5 cp, glob, brace and variable words, cd ZONE then touch), C12 (the quoted '>' read wrongly refused), C19 (a test per table row), C22 (card the fleet-wide hook registration to luthen-observability), and the r4 cut. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged.",
       "issued_at": "2026-11-19T02:32:02Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2314",
-      "last_worked": "2026-12-03T19:54:23Z",
+      "last_worked": "2026-12-18T14:34:06Z",
       "ticks_blocked": 0,
       "vector": "WV:1/R:T/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:N",
       "vector_source": "agent",
@@ -63329,7 +63339,7 @@
     {
       "symbol": "W2740",
       "title": "mikemol-commit derives a stack entry's paths from its review ref's diff, or refuses a stack whose paths differ, naming the missing ones, before the gate",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "nemik:W2310"
       ],
@@ -63337,14 +63347,18 @@
         "hooks",
         "commit"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3692",
+        "W3693",
+        "W3694"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Write the git reader of a ref's changed files (merge base with HEAD, raising UnreadableRefError) and call stack_drift from the submit path before the gate, with a planted stack file",
       "evidence": "2026-11-19T02:32:51Z: 2026-11-19: from nemik-ce, nemik:W2310 item 1: a hand-kept path list missed files twice (nemik:W2261's first submit, nemik:W2256's first stack file). It fits github-00's practice that a review request IS a branch sha: the branch is then the one source for the paths. | 2026-11-27T12:49:28Z: part 1 cut 2026-11-27: review/W2740-stackpaths-drift-part1 0347637e9d856da8f7ee1ad6a0041b09e216f20f (parent main 4048d08f), unwired: stackpaths.drift, 4 tests, 4 declared mutants, graph and sites regenerated. bazel 11 of 11, BES b050c8c0-f064-4809-987c-ddb38072f08b. Sent to github-82. | 2026-11-28T23:48:23Z: 2026-11-28: working mark RELEASED: the writer's --working-stale 1 listed this card among 28 marked working for 1.0 to 3.0 days with none in flight (no process, no live work), and the round check counts a working card against the round's width of 6 (54 working beyond it today; nemik-25's occurrence on W2799 shows the same crowd refusing a submit). The card's own next step stands unchanged; a card waiting on a reviewer's verdict is waiting, not working. No work was lost: each card's scratch tree or ref, where it has one, is untouched. | 2026-11-29T17:28:56Z: 2026-11-29 SLICE 2 STARTED in scratch mtools-W2740-part1 (part 1's bytes on 4048d08f, uncommitted; part 1 0347637e has no reviewer verdict yet). stackrun.Item gains ref (default empty) and _item_of reads an optional 'ref' on a stack entry: absent reads as empty, a ref that is not text makes the entry unreadable. stackpaths.stack_drift(entries, changed_of, carried) judges every entry that names a ref: exact names against the ref's changed files, one line naming the waypoint and ref on a difference, a refusal line when the ref cannot be read (UnreadableRefError), entries with no ref not judged, and 'carried' paths (the queue files) left out of the entry's side. New tests/test_stackpaths_stack.py (7 tests); with test_stackpaths and test_stackrun 32 of 32 pass. NOT DONE: the real reader of a ref's files (git diff --name-only against the merge base), the call from the submit before the gate, deriving the paths when only a ref is given, mutants, warrants, graph and sites, the cut. A CHOICE TO FLAG: queue files are excused from the exact comparison through 'carried', because no review ref changes them. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged.",
       "issued_at": "2026-11-19T02:32:03Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2310",
-      "last_worked": "2026-12-03T19:54:23Z",
+      "last_worked": "2026-12-18T14:38:34Z",
       "ticks_blocked": 0,
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:N",
       "vector_source": "agent",
@@ -81781,6 +81795,229 @@
       "issued_at": "2026-12-18T13:31:24Z",
       "minted_during": "interrupt",
       "caused_by": "W3633",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3683",
+      "title": "Write the scratch-tree lease design note: who takes the lease, what release requires, what the reaper reads, and send it to github-82",
+      "status": "ready",
+      "enables": [
+        "W2737"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T13:54:00Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2737",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3684",
+      "title": "Redesign the stash-reap lister's per-path cost to object reads alone, one history walk per ref instead of a 400-commit log per changed path",
+      "status": "ready",
+      "enables": [
+        "W2737"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T13:54:00Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2737",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3685",
+      "title": "Run the redesigned lister on this repository's real stash-reap refs within a CPU bound and record each ref's class",
+      "status": "blocked",
+      "enables": [
+        "W2737"
+      ],
+      "touches": [],
+      "blocked_on": [
+        "W3684"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T13:54:00Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2737",
+      "last_worked": "2026-12-18T13:54:04Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W3686",
+      "title": "shellwrites reader gaps: cp -tDIR, an option after the destination, bash -xc, env -i cp, timeout 5 cp, glob, brace and variable words, cd ZONE then touch",
+      "status": "ready",
+      "enables": [
+        "W2739"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T14:34:06Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2739",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3687",
+      "title": "shellwrites: a quoted greater-than inside a read of the zone is not a redirection, so grep -c is admitted",
+      "status": "ready",
+      "enables": [
+        "W2739"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T14:34:06Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2739",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3688",
+      "title": "shellwrites tests: one test per row of the program table, the planted mutants from R407 C19",
+      "status": "ready",
+      "enables": [
+        "W2739"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T14:34:06Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2739",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3689",
+      "title": "Card the fleet-wide registration of the standing hook to luthen-observability and cite it on W2739",
+      "status": "ready",
+      "enables": [
+        "W2739"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T14:34:06Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2739",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3690",
+      "title": "Recut r4 of the zone rule onto main with the finished slices and send it for review",
+      "status": "blocked",
+      "enables": [
+        "W2739"
+      ],
+      "touches": [],
+      "blocked_on": [
+        "W3686"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T14:34:06Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2739",
+      "last_worked": "2026-12-18T14:34:14Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W3691",
+      "title": "Converge procrun.capture_bytes and hooks runproc.run_bytes: one owner, the other a thin caller or both on a shared stdlib-only core",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "procrun",
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "After run_bytes lands: list every caller of both, pick the owner by dependency direction, state the one missing-program behavior, and card the migration slices",
+      "evidence": "2026-12-18T14:38:25Z: 2026-12-18 (host request, W2446): two bytes runners will exist once W2446's companion lands. procrun/src/mikemol/procrun/proc.py capture_bytes(argv, cwd, env, timeout, input_bytes) returns CompletedProcess[bytes] and raises FileNotFoundError for a missing program; hooks/src/mikemol/hooks/runproc.py run_bytes (to land with W2446) returns a result with bytes streams and 127 plus a note for a missing program. They differ in the missing-program behavior. CONSTRAINT: hooks ships as a wheel other repos vendor, so it cannot take a runtime mikemol-procrun dependency (memory runtime-sibling-edge-needs-a-vendoring-check); a convergence must be one owner with the other a thin caller only where the dependency direction allows, or both on a shared stdlib-only core. Not blocking W2446.",
+      "issued_at": "2026-12-18T14:38:19Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2446",
+      "last_worked": "2026-12-18T14:38:25Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3692",
+      "title": "stackpaths: the real reader of a review ref's changed files against its merge base, raising UnreadableRefError",
+      "status": "ready",
+      "enables": [
+        "W2740"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T14:38:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2740",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3693",
+      "title": "stackrun: a stack entry's ref field read, and stack_drift called from the submit path before the gate with a planted stack file",
+      "status": "ready",
+      "enables": [
+        "W2740"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T14:38:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2740",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3694",
+      "title": "stackpaths: derive an entry's paths from its ref when only a ref is given, then mutants, warrants, graph and sites, and cut",
+      "status": "ready",
+      "enables": [
+        "W2740"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T14:38:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2740",
       "last_worked": null,
       "ticks_blocked": 0
     }

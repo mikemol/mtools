@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import pytest
+
 from mikemol.hooks import runproc, snaplinks, snapshot
 
 if TYPE_CHECKING:
@@ -22,6 +24,8 @@ _LAUNCHER = "#!/bin/sh\necho launcher\n"
 _EXECUTABLE = 0o755
 _CARRIED = ("bin/alias", "bin/second")
 _REFUSED = ("esc", "abs", "dangling", "chain", "dirlink")
+_GIT_FATAL = 128
+_RAW = b"#!/bin/sh\r\n\xff\xfe\n"
 
 
 def _git(root: Path, *args: str, stdin: str | None = None) -> str:
@@ -115,3 +119,24 @@ def test_a_link_added_by_a_later_tree_arrives_through_the_incremental_diff(
         assert not (snap.path / "bin" / "second").exists()
         assert "bin/second" in snap.materialize(root, second)
         assert (snap.path / "bin" / "second").read_text(encoding="utf-8") == _LAUNCHER
+
+
+def test_a_failing_git_raises_a_called_process_error_with_its_status_and_streams(
+    tmp_path: Path,
+) -> None:
+    """Outside a repository git exits 128: the error carries that status and the argv."""
+    with pytest.raises(runproc.CalledProcessError) as caught:
+        snaplinks.entries_of(tmp_path, "HEAD")
+    assert caught.value.returncode == _GIT_FATAL
+    assert "HEAD" in str(caught.value)
+
+
+def test_a_carried_target_that_is_not_text_is_written_byte_for_byte(tmp_path: Path) -> None:
+    """A carriage return and bytes that are not UTF-8 reach the carried copy exactly."""
+    root = _repo(tmp_path)
+    (root / "bin" / "real").write_bytes(_RAW)
+    _git(root, "add", "bin/real")
+    tree = snapshot.tree_of(root, working=False)
+    with snapshot.Snapshot("repo", tmp_path / "space") as snap:
+        snap.materialize(root, tree)
+        assert (snap.path / "bin" / "alias").read_bytes() == _RAW

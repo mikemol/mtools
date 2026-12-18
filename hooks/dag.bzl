@@ -1041,7 +1041,9 @@ GRAPH = {
       "typing_only": []
     },
     "src/mikemol/hooks/snaplinks.py": {
-      "imports": [],
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
       "reads": [],
       "typing_only": []
     },
@@ -3173,6 +3175,13 @@ GRAPH = {
       "typing_only": []
     },
     "tests/test_runproc.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_runproc_bytes.py": {
       "imports": [
         "src/mikemol/hooks/runproc.py"
       ],

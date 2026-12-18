@@ -22,9 +22,10 @@ CONSUMED BY: `snapshot._extract` and `snapshot._lost`.
 
 import posixpath
 import shutil
-import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+
+from mikemol.hooks import runproc
 
 SYMLINK = "120000"
 REGULAR = {"100644": 0o644, "100755": 0o755}
@@ -45,7 +46,10 @@ def _git(root: Path, args: list[str]) -> bytes:
     if git is None:
         msg = "git is not installed"
         raise OSError(msg)
-    done = subprocess.run([git, "-C", str(root), *args], capture_output=True, check=True)
+    argv = [git, "-C", str(root), *args]
+    done = runproc.run_bytes(argv)
+    if done.returncode != 0:
+        raise runproc.CalledProcessError(done.returncode, argv, done.stdout, done.stderr)
     return done.stdout
 
 

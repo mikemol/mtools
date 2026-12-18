@@ -20688,3 +20688,31 @@
   claim  = {W3654 on the landing path: the frozen blob's count against HEAD's decides.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_fall.py -k test_the_landing_refuses_a_touch_that_lowers_nothing_and_admits_a_fall},
 }
+
+@misc{hooks-runproc-bytes-streams-come-back-as-the-exact-bytes-and-the-status-is-kept,
+  section = {runproc},
+  title  = {A carriage return and bytes that are not UTF-8 survive, each stream apart},
+  claim  = {A carriage return and bytes that are not UTF-8 survive, each stream apart.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_bytes.py -k test_the_streams_come_back_as_the_exact_bytes_and_the_status_is_kept},
+}
+
+@misc{hooks-runproc-bytes-missing-program-is-127-with-a-note-and-no-output,
+  section = {runproc},
+  title  = {The result says so, as `run` does, and nothing is raised},
+  claim  = {The result says so, as `run` does, and nothing is raised.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_bytes.py -k test_a_missing_program_is_127_with_a_note_and_no_output},
+}
+
+@misc{hooks-snaplinks-failing-git-raises-a-called-process-error-with-its-status-and-streams,
+  section = {snaplinks},
+  title  = {Outside a repository git exits 128: the error carries that status and the argv},
+  claim  = {Outside a repository git exits 128: the error carries that status and the argv.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_snaplinks.py -k test_a_failing_git_raises_a_called_process_error_with_its_status_and_streams},
+}
+
+@misc{hooks-snaplinks-carried-target-that-is-not-text-is-written-byte-for-byte,
+  section = {snaplinks},
+  title  = {A carriage return and bytes that are not UTF-8 reach the carried copy exactly},
+  claim  = {A carriage return and bytes that are not UTF-8 reach the carried copy exactly.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_snaplinks.py -k test_a_carried_target_that_is_not_text_is_written_byte_for_byte},
+}
