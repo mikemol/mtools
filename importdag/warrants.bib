@@ -1750,3 +1750,32 @@
   claim  = {An empty object, a list and a list of tests are refused, not read as an empty plan.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_a_file_that_is_not_a_graph_is_refused_with_two},
 }
+
+@misc{importdag-atomize-emit-prints-one-self-describing-row-for-the-dist-and-no-plan,
+  section = {atomize},
+  title  = {The row carries the median, the dist as an attribute, a unit and an owner; no card text},
+  claim  = {The row carries the median, the dist as an attribute, a unit and an owner; no card text.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_emit_prints_one_self_describing_row_for_the_dist_and_no_plan},
+}
+
+@misc{importdag-atomize-companion-makes-the-row-event-driven-and-is-refused-without-emit,
+  section = {atomize},
+  title  = {The companion names the vouching series; given alone it is a usage refusal, no output},
+  claim  = {The companion names the vouching series; given alone it is a usage refusal, no output.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_a_companion_makes_the_row_event_driven_and_is_refused_without_emit},
+}
+
+@misc{importdag-atomize-options-that-cannot-be-combined-are-a-usage-refusal-with-no-output,
+  section = {atomize},
+  title  = {An empty value is not an absent option, and a floor beside --emit is not ignored (W3640)},
+  claim  = {An empty value is not an absent option, and a floor beside --emit is not ignored
+            (W3640).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_options_that_cannot_be_combined_are_a_usage_refusal_with_no_output},
+}
+
+@misc{importdag-atomize-without-a-floor-the-default-floor-chooses-the-cards,
+  section = {atomize},
+  title  = {No --floor keeps the half: core and mid are carded, leaf is not},
+  claim  = {No --floor keeps the half: core and mid are carded, leaf is not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_without_a_floor_the_default_floor_chooses_the_cards},
+}

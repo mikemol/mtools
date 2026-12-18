@@ -54,3 +54,9 @@ src/mikemol/importdag/atomize.py|the-reverse-cone-is-not-asked-of-the-gates-own-
 src/mikemol/importdag/atomize.py|a-support-import-reruns-only-its-importers|        everywhere = bool\(cost\.affected\(loaded_by_all, \[name\]\)\)|        everywhere = False|def=rows
 src/mikemol/importdag/atomize.py|an-untested-module-reads-zero|        reruns = total if everywhere or untested else reached|        reruns = total if everywhere else reached|def=rows
 src/mikemol/importdag/atomize.py|any-json-is-a-graph|    if not _is_graph\(doc\):|    if False:|def=main
+src/mikemol/importdag/atomize.py|the-emitted-value-is-not-the-median|        "value": percent,|        "value": 0,|def=metric_row
+src/mikemol/importdag/atomize.py|a-companion-declares-nothing|    if companion:|    if False:|def=metric_row
+src/mikemol/importdag/atomize.py|a-companion-without-emit-is-read-anyway|    if companion is not None and emit is None:|    if False:|def=_refusal
+src/mikemol/importdag/atomize.py|an-empty-option-value-reads-as-absent|    if "" in \{emit, companion\}:|    if False:|def=_refusal
+src/mikemol/importdag/atomize.py|a-floor-beside-emit-is-ignored|    if emit is not None and opts\["floor"\] is not None:|    if False:|def=_refusal
+src/mikemol/importdag/atomize.py|the-default-floor-is-not-applied|DEFAULT_FLOOR if opts\["floor"\] is None else int\(str\(opts\["floor"\]\)\)|0|def=main

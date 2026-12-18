@@ -5,6 +5,7 @@
 import io
 import json
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -132,3 +133,64 @@ def test_a_file_that_is_not_a_graph_is_refused_with_two(tmp_path: Path, body: st
     graph = tmp_path / "graph.json"
     graph.write_text(body, encoding="utf-8")
     assert atomize.main([str(graph)]) == atomize.UNREADABLE
+
+
+def test_emit_prints_one_self_describing_row_for_the_dist_and_no_plan(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The row carries the median, the dist as an attribute, a unit and an owner; no card text."""
+    graph = tmp_path / "graph.json"
+    graph.write_text(json.dumps(DOC), encoding="utf-8")
+    assert atomize.main([str(graph), "--emit", "demo"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 1
+    row = cast("dict[str, object]", json.loads(lines[0]))
+    assert row["name"] == atomize.METRIC
+    assert row["value"] == MEDIAN
+    assert row["fields"] == {"dist": "demo"}
+    assert (row["unit"], row["owner"]) == ("percent", atomize.OWNER)
+    assert row["description"] == atomize.DESCRIBES
+    assert "freshness_class" not in row
+
+
+def test_a_companion_makes_the_row_event_driven_and_is_refused_without_emit(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The companion names the vouching series; given alone it is a usage refusal, no output."""
+    graph = tmp_path / "graph.json"
+    graph.write_text(json.dumps(DOC), encoding="utf-8")
+    assert atomize.main([str(graph), "--emit", "demo", "--companion", "a.b"]) == 0
+    row = cast("dict[str, object]", json.loads(capsys.readouterr().out))
+    assert (row["freshness_class"], row["freshness_companion"]) == ("event_driven", "a.b")
+    assert atomize.main([str(graph), "--companion", "a.b"]) == atomize.USAGE
+    assert not capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["--emit", ""],
+        ["--emit", "demo", "--companion", ""],
+        ["--emit", "demo", "--floor", "50"],
+    ],
+)
+def test_options_that_cannot_be_combined_are_a_usage_refusal_with_no_output(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], args: list[str]
+) -> None:
+    """An empty value is not an absent option, and a floor beside --emit is not ignored (W3640)."""
+    graph = tmp_path / "graph.json"
+    graph.write_text(json.dumps(DOC), encoding="utf-8")
+    assert atomize.main([str(graph), *args]) == atomize.USAGE
+    seen = capsys.readouterr()
+    assert not seen.out
+    assert seen.err.startswith("mikemol-atomize: ")
+
+
+def test_without_a_floor_the_default_floor_chooses_the_cards(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """No --floor keeps the half: core and mid are carded, leaf is not."""
+    graph = tmp_path / "graph.json"
+    graph.write_text(json.dumps(DOC), encoding="utf-8")
+    assert atomize.main([str(graph)]) == 0
+    assert len(capsys.readouterr().out.splitlines()) == 1 + COARSE_MODULES

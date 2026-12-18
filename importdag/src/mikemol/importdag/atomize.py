@@ -34,6 +34,13 @@ from mikemol.importdag import cost
 DEFAULT_FLOOR = 50
 PERCENT = 100
 UNREADABLE = 2
+USAGE = 2
+METRIC = "median_rerun_percent"
+OWNER = "mtools"
+DESCRIBES = (
+    "the median share of a dist's tests that a change to one of its modules reruns; "
+    "computed when the dist's graph is regenerated, so it is idle between regenerations"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,6 +99,30 @@ def median_percent(measured: Sequence[Row]) -> int:
     return int(statistics.median(row.percent for row in measured)) if measured else 0
 
 
+def metric_row(dist: str, percent: int, companion: str = "") -> str:
+    """Write the dist's rerun share as one `mikemol-otlp metrics` line (W2319).
+
+    ⚑ ONE SELF-DESCRIBING INSTRUMENT: the unit and the description ride in the row, the dist is an
+    attribute and not part of the name, and the owner is named. A row is event-driven only when a
+    companion series is given, because the registry refuses an event-driven row without one.
+
+    Returns:
+        the JSON object, sorted by key, without a newline.
+
+    """
+    row: dict[str, object] = {
+        "name": METRIC,
+        "value": percent,
+        "fields": {"dist": dist},
+        "unit": "percent",
+        "owner": OWNER,
+        "description": DESCRIBES,
+    }
+    if companion:
+        row.update(freshness_class="event_driven", freshness_companion=companion)
+    return json.dumps(row, sort_keys=True)
+
+
 def _title(row: Row) -> str:
     if row.untested:
         return f"Test {row.module}: no test reaches it, so a change reruns all {row.total} tests"
@@ -132,17 +163,50 @@ def _is_graph(doc: object) -> bool:
     return all(isinstance(named.get(key), dict) for key in ("modules", "tests"))
 
 
+def _given(opts: dict[str, object], key: str) -> str | None:
+    value = opts[key]
+    return None if value is None else str(value)
+
+
+def _refusal(opts: dict[str, object]) -> str | None:
+    """Say why the options cannot be combined (W3640).
+
+    ⚑ AN EMPTY VALUE IS A VALUE, NOT AN ABSENT OPTION: `--emit ""` once printed the plan, so a
+    typo read as the question not asked. `--floor` shapes the plan and `--emit` prints no plan,
+    so the pair is refused rather than the floor ignored.
+
+    Returns:
+        the reason, or None when the options may be used together.
+
+    """
+    emit, companion = _given(opts, "emit"), _given(opts, "companion")
+    if "" in {emit, companion}:
+        return "--emit and --companion each need a value"
+    if companion is not None and emit is None:
+        return "--companion needs --emit"
+    if emit is not None and opts["floor"] is not None:
+        return "--floor does not apply to --emit"
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     """Print the atomization plan for one dist's graph file; write nothing.
 
     Returns:
-        0 on success; 2 when the file cannot be read as JSON or is not a graph.
+        0 on success; 2 when the options cannot be combined or the file cannot be read as JSON
+        or is not a graph.
 
     """
     parser = argparse.ArgumentParser(prog="mikemol-atomize", description=__doc__)
     parser.add_argument("graph")
-    parser.add_argument("--floor", type=int, default=DEFAULT_FLOOR, help="percent of tests")
+    parser.add_argument("--floor", type=int, help=f"percent of tests (default {DEFAULT_FLOOR})")
+    parser.add_argument("--emit", metavar="DIST", help="print the DIST row for the metrics store")
+    parser.add_argument("--companion", metavar="SERIES", help="--emit: the vouching series")
     opts: dict[str, object] = vars(parser.parse_args(sys.argv[1:] if argv is None else argv))
+    why = _refusal(opts)
+    if why is not None:
+        sys.stderr.write(f"mikemol-atomize: {why}\n")
+        return USAGE
     path = Path(str(opts["graph"]))
     try:
         doc = cast("dict[str, object]", json.loads(path.read_text(encoding="utf-8")))
@@ -152,5 +216,11 @@ def main(argv: list[str] | None = None) -> int:
     if not _is_graph(doc):
         sys.stderr.write(f"mikemol-atomize: {path} is not a graph: no modules and tests maps\n")
         return UNREADABLE
-    report(doc, int(str(opts["floor"])), sys.stdout)
+    emit = _given(opts, "emit")
+    if emit is not None:
+        row = metric_row(emit, median_percent(rows(doc)), _given(opts, "companion") or "")
+        sys.stdout.write(row + "\n")
+        return 0
+    floor = DEFAULT_FLOOR if opts["floor"] is None else int(str(opts["floor"]))
+    report(doc, floor, sys.stdout)
     return 0
