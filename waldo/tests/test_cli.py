@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from mikemol.waldo.cli import invocation, main, matches_shape
-from mikemol.waldo.pipeline import EXIT_CANNOT, EXIT_REFUSED, Seams
+from mikemol.waldo.pipeline import DRY, EXIT_CANNOT, EXIT_REFUSED, Seams
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -62,7 +62,7 @@ def _contracts(tmp_path: Path) -> Path:
 def test_the_standard_invocation_is_built_and_matches_its_shape() -> None:
     """The positive control: the built command is the documented one, with and without --dry."""
     assert invocation(_REPO, _PYTHON, "checks.apply_set", "main") == _GOOD
-    assert invocation(_REPO, _PYTHON, "checks.apply_set", "main", dry=True) == _GOOD + " --dry"
+    assert invocation(_REPO, _PYTHON, "checks.apply_set", "main", mode=DRY) == _GOOD + " --dry"
     assert matches_shape(_GOOD)
     assert matches_shape(_GOOD + " --dry")
 

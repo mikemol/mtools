@@ -34,10 +34,12 @@ from mikemol.waldo.confirm import ConfirmError, check, instructions, issue
 from mikemol.waldo.marker import MarkerError
 from mikemol.waldo.phases import Phase, Recipe, eligibility, lint, read_done
 from mikemol.waldo.pipeline import (
+    APPLY,
     EXIT_CANNOT,
     EXIT_FAILED,
     EXIT_OK,
     EXIT_REFUSED,
+    Mode,
     Seams,
     Stop,
     Verdict,
@@ -132,7 +134,7 @@ def _before(
     return _confirmation(phase, setting)
 
 
-def _act(phase: Phase, setting: Setting, dry: bool) -> tuple[int, Verdict]:
+def _act(phase: Phase, setting: Setting, mode: Mode) -> tuple[int, Verdict]:
     """Run the phase's act, then judge its done witness (W1355).
 
     ⚑ THE ACT IS JUDGED BY THE WORLD, NOT BY ITS EXIT CODE: an act that exited 0 and left the done
@@ -144,7 +146,7 @@ def _act(phase: Phase, setting: Setting, dry: bool) -> tuple[int, Verdict]:
         a dry run runs nothing and says `would-act`.
 
     """
-    if dry:
+    if mode.is_dry():
         return EXIT_OK, {"state": "would-act"}
     code, _out = setting.seams.run(phase.act)
     if code != 0:
@@ -156,7 +158,7 @@ def _act(phase: Phase, setting: Setting, dry: bool) -> tuple[int, Verdict]:
     return EXIT_OK, {"state": "acted"}
 
 
-def _apply(phase: Phase, setting: Setting, dry: bool) -> tuple[int, Verdict]:
+def _apply(phase: Phase, setting: Setting, mode: Mode) -> tuple[int, Verdict]:
     """Do the phase's work: its act, its contract through the pipeline, or only record it.
 
     Returns:
@@ -164,14 +166,14 @@ def _apply(phase: Phase, setting: Setting, dry: bool) -> tuple[int, Verdict]:
 
     """
     if phase.act:
-        return _act(phase, setting, dry)
+        return _act(phase, setting, mode)
     if phase.contract is not None:
-        return execute(phase.contract, setting.seams, dry=dry)
-    return EXIT_OK, {"state": "matches" if dry else "recorded"}
+        return execute(phase.contract, setting.seams, mode=mode)
+    return EXIT_OK, {"state": "matches" if mode.is_dry() else "recorded"}
 
 
 def run_phase(
-    recipe: Recipe, name: str, setting: Setting, dry: bool = False
+    recipe: Recipe, name: str, setting: Setting, mode: Mode = APPLY
 ) -> tuple[int, Verdict]:
     """Run the named phase and say what happened.
 
@@ -191,11 +193,11 @@ def run_phase(
     stopped, confirmed = _before(recipe, phase, setting, state)
     if stopped is not None:
         return stopped.code, {**stopped.verdict, "phase": name}
-    code, verdict = _apply(phase, setting, dry)
+    code, verdict = _apply(phase, setting, mode)
     verdict = {**verdict, "phase": name}
     if confirmed:
         verdict["confirmed"] = confirmed
-    if code != EXIT_OK or dry:
+    if code != EXIT_OK or mode.is_dry():
         return code, verdict
     try:
         marker.write(setting.marker, {**(state or {}), **phase.sets})

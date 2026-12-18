@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 from mikemol.waldo import marker
 from mikemol.waldo.contract import parse
 from mikemol.waldo.phases import Phase, Recipe
-from mikemol.waldo.pipeline import EXIT_CANNOT, EXIT_FAILED, EXIT_OK, EXIT_REFUSED, Seams
+from mikemol.waldo.pipeline import DRY, EXIT_CANNOT, EXIT_FAILED, EXIT_OK, EXIT_REFUSED, Seams
 from mikemol.waldo.runphase import Setting, run_phase
 from mikemol.waldo.witness import Witness
 
@@ -46,7 +46,9 @@ def _apply(_artifact: str, _contract: Contract) -> tuple[int, str]:
 class _World:
     """A scripted world: the done witness reads `state`; the act sets it, fails, or does nothing."""
 
-    def __init__(self, state: str = "pending", act_code: int = 0, act_effect: bool = True) -> None:
+    def __init__(
+        self, state: str = "pending", act_code: int = 0, *, act_effect: bool = True
+    ) -> None:
         self.state = state
         self.act_code = act_code
         self.act_effect = act_effect
@@ -112,7 +114,7 @@ def test_a_dry_run_says_it_would_act_and_runs_nothing(tmp_path: Path) -> None:
     """Dry stops before the act: `would-act`, the act not run, no marker."""
     world = _World()
     setting = _setting(world, tmp_path)
-    code, verdict = run_phase(Recipe((_PHASE,)), "p1", setting, dry=True)
+    code, verdict = run_phase(Recipe((_PHASE,)), "p1", setting, mode=DRY)
     assert (code, verdict["state"]) == (EXIT_OK, "would-act")
     assert world.acted == 0
     assert marker.read(setting.marker) is None

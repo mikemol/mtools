@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, cast
 from mikemol.waldo.contract import parse
 from mikemol.waldo.custody import Secret
 from mikemol.waldo.pipeline import (
+    DRY,
     EXIT_CANNOT,
     EXIT_FAILED,
     EXIT_OK,
@@ -117,7 +118,7 @@ def test_a_planned_change_outside_the_set_applies_nothing_and_prints_the_diff() 
 def test_a_dry_run_stops_at_matches() -> None:
     """Dry plans and compares, applies nothing and runs no after-witness."""
     world = _World()
-    code, verdict = execute(parse(_DOC), world.seams(), dry=True)
+    code, verdict = execute(parse(_DOC), world.seams(), mode=DRY)
     assert (code, verdict["state"]) == (EXIT_OK, "matches")
     assert not world.applied
     assert not world.ran

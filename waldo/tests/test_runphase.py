@@ -18,7 +18,15 @@ from mikemol.waldo.contract import parse
 from mikemol.waldo.custody import fingerprint
 from mikemol.waldo.marker import MarkerError
 from mikemol.waldo.phases import ConfirmSpec, Phase, Recipe
-from mikemol.waldo.pipeline import EXIT_CANNOT, EXIT_FAILED, EXIT_OK, EXIT_REFUSED, Seams
+from mikemol.waldo.pipeline import (
+    APPLY,
+    DRY,
+    EXIT_CANNOT,
+    EXIT_FAILED,
+    EXIT_OK,
+    EXIT_REFUSED,
+    Seams,
+)
 from mikemol.waldo.runphase import Setting, run_phase
 from mikemol.waldo.witness import Witness
 
@@ -133,7 +141,7 @@ def _ready(tmp_path: Path, outputs: dict[str, str] | None = None) -> tuple[_Worl
 def test_a_failed_entry_witness_refuses_and_leaves_the_marker(tmp_path: Path) -> None:
     """The precondition is re-run at entry: not scoped now means no apply and no marker move."""
     world, setting = _ready(tmp_path, {"ent": "ROOT"})
-    code, verdict = run_phase(_RECIPE, "p2", setting, dry=False)
+    code, verdict = run_phase(_RECIPE, "p2", setting, mode=APPLY)
     assert (code, verdict["why"], verdict["failed"]) == (
         EXIT_REFUSED,
         "an entry assertion failed",
@@ -186,7 +194,7 @@ def test_a_dry_run_stops_at_matches_and_never_moves_the_marker(tmp_path: Path) -
     """Dry confirms nothing is written even when everything would pass."""
     world, setting = _ready(tmp_path)
     setting = Setting(setting.marker, setting.seams, {_VAR: _ACCESSOR}, _COMMAND)
-    code, verdict = run_phase(_RECIPE, "p2", setting, dry=True)
+    code, verdict = run_phase(_RECIPE, "p2", setting, mode=DRY)
     assert (code, verdict["state"]) == (EXIT_OK, "matches")
     assert world.applied == 0
     assert marker.read(setting.marker) == _EARLIER

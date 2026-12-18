@@ -28,7 +28,17 @@ from typing import cast
 
 from mikemol.waldo.contract import ContractError, parse
 from mikemol.waldo.custody import Secret
-from mikemol.waldo.pipeline import EXIT_CANNOT, EXIT_OK, Seams, Verdict, execute, verdict_line
+from mikemol.waldo.pipeline import (
+    APPLY,
+    DRY,
+    EXIT_CANNOT,
+    EXIT_OK,
+    Mode,
+    Seams,
+    Verdict,
+    execute,
+    verdict_line,
+)
 
 SHAPE = re.compile(r"env -C (/[\w./-]+) (/[\w./-]+) -m ([A-Za-z_][\w.]*) --set ([\w.-]+)( --dry)?")
 
@@ -43,7 +53,7 @@ def matches_shape(command: str) -> bool:
     return SHAPE.fullmatch(command) is not None
 
 
-def invocation(repo: Path, interpreter: Path, module: str, name: str, dry: bool = False) -> str:
+def invocation(repo: Path, interpreter: Path, module: str, name: str, mode: Mode = APPLY) -> str:
     """Build the standard invocation for a named set.
 
     Returns:
@@ -57,7 +67,9 @@ def invocation(repo: Path, interpreter: Path, module: str, name: str, dry: bool 
     if not repo.is_absolute() or not interpreter.is_absolute():
         msg = "the repo and the interpreter must be absolute paths"
         raise ValueError(msg)
-    command = f"env -C {repo} {interpreter} -m {module} --set {name}" + (" --dry" if dry else "")
+    command = f"env -C {repo} {interpreter} -m {module} --set {name}" + (
+        " --dry" if mode.is_dry() else ""
+    )
     if not matches_shape(command):
         msg = f"not of the standard invocation shape: {command!r}"
         raise ValueError(msg)
@@ -121,12 +133,13 @@ def main(
     ns = ap.parse_args(list(sys.argv[1:] if argv is None else argv))
     name: str = ns.set
     dry: bool = ns.dry
+    mode = DRY if dry else APPLY
     try:
         contract = parse(_load(contracts, name))
     except ContractError as problem:
         _emit({"state": "cannot-run", "why": str(problem)})
         return EXIT_CANNOT
-    code, verdict = execute(contract, seams, dry=dry, secrets=secrets)
+    code, verdict = execute(contract, seams, mode=mode, secrets=secrets)
     if code != EXIT_OK and command is not None:
         verdict = {**verdict, "run": command}
     _emit(verdict)

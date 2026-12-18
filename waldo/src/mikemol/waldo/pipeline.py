@@ -37,6 +37,32 @@ from mikemol.waldo.witness import Result, Run, capture_before, run_all
 Artifact = str
 Verdict = dict[str, object]
 
+
+class Mode:
+    """Whether a run applies what it planned or stops after the compare (W3731).
+
+    ⚑ A NAMED CHOICE, NOT A FLAG: a caller passes `APPLY` or `DRY`, so a call never reads
+    `execute(contract, seams, True)` and no boolean sits at a positional default (Codon refuses the
+    bare star that would make it keyword-only, mtools:W2752).
+    """
+
+    def __init__(self, name: str) -> None:
+        """Name the mode: `apply` or `dry`."""
+        self.name = name
+
+    def is_dry(self) -> bool:
+        """Say whether this mode stops after the compare.
+
+        Returns:
+            True for `DRY`.
+
+        """
+        return self.name == "dry"
+
+
+APPLY = Mode("apply")
+DRY = Mode("dry")
+
 # ⚑ THE FLEET EXIT TABLE (corpus/exit-table.json, W1310): a step that RAN AND BROKE is FAILED 1, a
 # verdict on the subject (a precondition, the declared set, a witness that failed) is REFUSED 4, and
 # anything that could not be evaluated is CANNOT 7, an instrument fault that is never read as
@@ -182,7 +208,7 @@ def _apply(
 def execute(
     contract: Contract,
     seams: Seams,
-    dry: bool = False,
+    mode: Mode = APPLY,
     secrets: Sequence[Secret] = (),
 ) -> tuple[int, Verdict]:
     """Run the contract through the seams and say what happened.
@@ -199,7 +225,7 @@ def execute(
     planned = _plan(contract, seams, secrets)
     if isinstance(planned, Stop):
         return planned.code, planned.verdict
-    if dry:
+    if mode.is_dry():
         return EXIT_OK, {"state": "matches", "planned": planned.rows}
     failed_apply = _apply(contract, seams, planned, secrets)
     if failed_apply is not None:
