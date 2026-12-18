@@ -11250,3 +11250,24 @@
 2026-12-18T06:08:13Z  interrupt W3645 minted    -         "Pay down transcriptstruct's owed ruff ignores in pyproject.toml, one rule per slice"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2435
 2026-12-18T06:08:40Z  status W2435 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-18T06:13:05Z  status W2435 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T06:17:33Z  status W2456 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T06:18:29Z  status W2456 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T06:18:43Z  status W3640 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T06:20:07Z  interrupt W3646 minted    -         "Drop importdag's dead multi-line-summary-second-line ruff ignore from pyproject.toml"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3462
+2026-12-18T06:20:59Z  status W3646 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T06:25:06Z  interrupt W3647 minted    -         "Drop transcriptstruct's dead incorrect-blank-line-before-class ruff ignore"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3645
+2026-12-18T06:25:06Z  interrupt W3648 minted    -         "Fix transcriptstruct's 42 missing trailing commas and drop its ruff ignore"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3645
+2026-12-18T06:25:06Z  interrupt W3649 minted    -         "Fix transcriptstruct's 2 boolean positional arguments and drop its ruff ignore"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3645
+2026-12-18T06:46:41Z  status W3647 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T06:47:12Z  status W3647 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T07:09:24Z  status W3632 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T07:14:49Z  status W2456 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T07:26:15Z  status W2462 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T07:28:43Z  status W2474 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T07:52:59Z  interrupt W3650 minted    -         "Read pycodemod, buildtel and fence per-shard CPU from the per-cell gauge and relate each to the 300 s bound"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2480
+2026-12-18T07:52:59Z  interrupt W3651 minted    -         "Write the decomposition design: which dists split along the cone and whether the unit is a module or a cell, with the figures"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2480
+2026-12-18T07:53:06Z  status W3651 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T08:22:27Z  status W2435 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T08:22:27Z  status W3640 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T08:22:27Z  status W3646 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T08:22:27Z  status W3647 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
