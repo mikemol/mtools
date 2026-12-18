@@ -522,3 +522,82 @@
   claim  = {The variable names where to post, not where to read: no base, so usage and no span.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_tracecmd.py -k test_a_readback_with_only_the_standard_variable_is_refused_before_anything_is_sent},
 }
+
+@misc{otlp-logquery-url-carries-the-query-the-limit-and-only-the-bounds-given,
+  section = {logquery},
+  title  = {LogsQL is URL-encoded; an empty bound is left out},
+  claim  = {LogsQL is URL-encoded; an empty bound is left out.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_the_url_carries_the_query_the_limit_and_only_the_bounds_given},
+}
+
+@misc{otlp-logquery-each-record-is-one-json-line-and-blank-lines-are-skipped,
+  section = {logquery},
+  title  = {The store streams objects, one a line; keys come out sorted},
+  claim  = {The store streams objects, one a line; keys come out sorted.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_each_record_is_one_json_line_and_blank_lines_are_skipped},
+}
+
+@misc{otlp-logquery-no-records-is-an-answer,
+  section = {logquery},
+  title  = {Nothing matched is exit 0 and no lines},
+  claim  = {Nothing matched is exit 0 and no lines.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_no_records_is_an_answer},
+}
+
+@misc{otlp-logquery-store-that-did-not-answer-is-exit-three-never-empty,
+  section = {logquery},
+  title  = {A refused connection, an error page and a torn line are all exit 3},
+  claim  = {A refused connection, an error page and a torn line are all exit 3.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_a_store_that_did_not_answer_is_exit_three_never_empty},
+}
+
+@misc{otlp-logquery-query-the-store-rejects-is-exit-four-with-its-reason,
+  section = {logquery},
+  title  = {A LogsQL typo reads differently from a dead store},
+  claim  = {A LogsQL typo reads differently from a dead store.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_a_query_the_store_rejects_is_exit_four_with_its_reason},
+}
+
+@misc{otlp-logquery-verb-exits-three-when-no-endpoint-is-named,
+  section = {logquery},
+  title  = {No --url and a missing endpoints file is unknown: said on stderr, nothing on stdout},
+  claim  = {No --url and a missing endpoints file is unknown: said on stderr, nothing on stdout. The
+            variable is SET, not unset: unset falls back to the host's own file and asks
+            its store.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_the_verb_exits_three_when_no_endpoint_is_named},
+}
+
+@misc{otlp-logquery-status-other-than-ok-is-never-read-as-an-empty-answer,
+  section = {logquery},
+  title  = {A 503 with nothing, or with an object, parses cleanly and is still exit 3},
+  claim  = {A 503 with nothing, or with an object, parses cleanly and is still exit 3.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_a_status_other_than_ok_is_never_read_as_an_empty_answer},
+}
+
+@misc{otlp-logquery-unreachable-store-names-the-cause-and-never-the-url,
+  section = {logquery},
+  title  = {The URL holds the host and the whole query, so neither reaches stderr},
+  claim  = {The URL holds the host and the whole query, so neither reaches stderr.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_an_unreachable_store_names_the_cause_and_never_the_url},
+}
+
+@misc{otlp-logquery-record-holding-a-line-separator-stays-one-record,
+  section = {logquery},
+  title  = {U+2028 is legal raw inside a JSON string and does not end a line of the reply},
+  claim  = {U+2028 is legal raw inside a JSON string and does not end a line of the reply.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_a_record_holding_a_line_separator_stays_one_record},
+}
+
+@misc{otlp-logquery-verb-prints-the-records-and-says-when-the-limit-cut-them,
+  section = {logquery},
+  title  = {--url, --limit and the window reach the URL; a full page is said on stderr},
+  claim  = {--url, --limit and the window reach the URL; a full page is said on stderr.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_the_verb_prints_the_records_and_says_when_the_limit_cut_them},
+}
+
+@misc{otlp-logquery-limit-below-one-is-a-usage-refusal,
+  section = {logquery},
+  title  = {Zero may mean no bound at the store, so it is not sent},
+  claim  = {Zero may mean no bound at the store, so it is not sent.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_a_limit_below_one_is_a_usage_refusal},
+}

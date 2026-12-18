@@ -4,6 +4,9 @@
 # The defect classes this distribution DECLARES (mtools:W629), planted one at a time by the
 # `:mutants` runner: <module>|<name>|<pattern>|<replacement>|<scope>. A line that stops
 # matching is a STALE declaration and fails the grid as UNAPPLIED.
+src/mikemol/otlp/logquery.py|non-ok-status-read-as-an-answer|    if status != HTTP_OK or len\(found\) != len\(records\):|    if len(found) != len(records):|def=run
+src/mikemol/otlp/logquery.py|outage-read-as-an-empty-answer|        return EXIT_UNREACHABLE, \[\], f"the store did not answer \(\{kind\}\)"|        return EXIT_OK, [], ""|def=run
+src/mikemol/otlp/logquery.py|line-separators-split-a-record|text\.split\("\\n"\)|text.splitlines()|def=run
 src/mikemol/otlp/staleness.py|identical-copy-reported|    if installed\.read_bytes\(\) == source\.read_bytes\(\):|    if False:|def=stale
 src/mikemol/otlp/staleness.py|missing-install-compared|    if source is None or not installed\.is_file\(\):|    if source is None:|def=stale
 src/mikemol/otlp/query_metrics.py|outage-read-as-an-empty-answer|        return EXIT_UNREACHABLE, \[\], f"the store did not answer: \{unreachable\}"|        return EXIT_OK, [], ""|def=run

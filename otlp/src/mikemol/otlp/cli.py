@@ -19,7 +19,11 @@ the protobuf wheel is imported, and it is imported only when a record is sent.
 ⚑ THE URL IS THE CALLER'S, resolved by name through luthen's `checks.endpoints_query`; no address is
 held here, and `--url` may instead be the environment variable `MIKEMOL_OTLP_LOGS_URL`. A per-run
 nonce is attached to every record as the attribute `otlp_log_nonce` and printed, so the caller (or
-luthen) can read the records back with `checks.vlogs_query`; this CLI does not query the store.
+luthen) reads the records back with `query`.
+
+`query LOGSQL [--url BASE] [--limit N] [--start T] [--end T]` prints the log records the store holds
+for a LogsQL query, one JSON object a line, and exits 3 when the store is unknown or silent and 4
+when it rejects the query; see `logquery` (W1652).
 
 Exit codes: 0 every line sent; 1 a send failed (the reason on stderr, records after it unsent); 2 a
 usage refusal.
@@ -35,6 +39,7 @@ from typing import TextIO, cast
 
 from mikemol.otlp import (
     endpoints,
+    logquery,
     logs,
     metriccmd,
     metrics,
@@ -66,6 +71,16 @@ def _add_query_traces(verbs: "argparse._SubParsersAction[argparse.ArgumentParser
     traces.add_argument("--start-us", dest="start_us", type=int, default=0, help="epoch us")
     traces.add_argument("--end-us", dest="end_us", type=int, default=0, help="epoch us")
     traces.add_argument("--limit", type=int, default=100, help="most traces to return")
+
+
+def _add_query_logs(verbs: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
+    # The `query` verb's options, apart from `_parser` to keep it under the statement limit.
+    records = verbs.add_parser("query", help="run a LogsQL query, print log records as JSON lines")
+    records.add_argument("logsql", help="the LogsQL expression")
+    records.add_argument("--url", help=f"the logs base URL (default: ${endpoints.ENV} name)")
+    records.add_argument("--limit", type=int, default=100, help="most records to return")
+    records.add_argument("--start", default="", help="the window's start (RFC 3339 or epoch)")
+    records.add_argument("--end", default="", help="the window's end")
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -115,6 +130,7 @@ def _parser() -> argparse.ArgumentParser:
     query.add_argument("--end", help="a range query: its end")
     query.add_argument("--step", help="a range query: its step, such as 30s")
     _add_query_traces(verbs)
+    _add_query_logs(verbs)
     return parser
 
 
@@ -284,7 +300,31 @@ def _query_traces(opts: dict[str, object], environ: Mapping[str, str]) -> int:
     return code
 
 
+def _query_logs(opts: dict[str, object], environ: Mapping[str, str]) -> int:
+    # The `query` verb: log records matching a LogsQL expression (W1652).
+    base = logquery.base_for(_text(opts, "url"), environ)
+    if base is None:
+        sys.stderr.write(
+            f"mikemol-otlp: need --url or ${endpoints.ENV} naming {logquery.ENDPOINT}\n"
+        )
+        return logquery.EXIT_UNREACHABLE
+    limit = int(_text(opts, "limit"))
+    if limit < 1:
+        sys.stderr.write("mikemol-otlp: --limit must be at least 1\n")
+        return EXIT_USAGE
+    window = (_text(opts, "start"), _text(opts, "end"))
+    url = logquery.query_url(base, _text(opts, "logsql"), limit, window)
+    code, lines, said = logquery.run(url)
+    if said:
+        sys.stderr.write(f"mikemol-otlp: {said}\n")
+    sys.stdout.writelines(f"{line}\n" for line in lines)
+    if len(lines) >= limit:
+        sys.stderr.write(f"mikemol-otlp: stopped at --limit {limit}; more may match\n")
+    return code
+
+
 _VERBS: dict[str, Callable[[dict[str, object], Mapping[str, str]], int]] = {
+    "query": _query_logs,
     "trace": _trace,
     "metric": _metric,
     "metrics": _metrics,
