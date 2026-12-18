@@ -63,7 +63,7 @@ def _repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     _git(root, "init", "--quiet", "-b", "main")
     (root / _QUEUE).write_text('{"waypoints": []}', encoding="utf-8")
     (root / _TOML).write_text(_PY, encoding="utf-8")
-    (root / _RATCHET).write_text("original\n", encoding="utf-8")
+    (root / _RATCHET).write_text("original\nsecond\n", encoding="utf-8")
     _git(root, "add", ".")
     _git(root, "commit", "--quiet", "-m", "first")
     _git(root, "remote", "add", "origin", str(remote))
@@ -145,8 +145,9 @@ def _birth(root: Path) -> tuple[admission.Row, stackrun.Item]:
 
 
 def _paydown(root: Path, other: tuple[str, str]) -> Follower:
-    # Group 1: pays the owed ratchet down and also writes the other file it is given.
-    files = (_freeze(root, _RATCHET, "paid\n"), _freeze(root, other[0], other[1]))
+    # Group 1: pays the owed ratchet down (W3654: two entries to one, still payable) and also
+    # writes the other file it is given.
+    files = (_freeze(root, _RATCHET, "second\n"), _freeze(root, other[0], other[1]))
     return Follower("1", (stackrun.Item("W1", "paydown", "", (_RATCHET, other[0]), files),))
 
 

@@ -2926,6 +2926,16 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "tests/test_ratchet_pace_fall.py": {
+      "imports": [
+        "src/mikemol/hooks/ratchet_pace.py",
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/stackrun.py",
+        "src/mikemol/hooks/stacksnap.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "tests/test_ratchet_pace_foreign.py": {
       "imports": [
         "src/mikemol/hooks/ratchet_pace.py"

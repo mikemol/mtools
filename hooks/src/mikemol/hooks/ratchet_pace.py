@@ -23,9 +23,11 @@ lines it could not read, so a caller can say the file was partly unread.
 
 import json
 import os
+import tomllib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from typing import cast
 
@@ -154,6 +156,74 @@ def entries_in(root: Path, ratchet: str, repo: str = "") -> int | None:
     except (OSError, UnicodeDecodeError):
         return None
     return sum(1 for line in body.splitlines() if line.strip() and not line.startswith("#"))
+
+
+def _per_file_rules(text: str) -> int | None:
+    # The (file, rule) pairs of [tool.ruff.lint.per-file-ignores]: ratchet's exemptions.count
+    # without a tracked-file list. A glob key counts once here and once per file there, so a
+    # rule dropped from a key moves both the same way, which is all a before/after test reads.
+    try:
+        node: object = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return None
+    for key in ("tool", "ruff", "lint", "per-file-ignores"):
+        if not isinstance(node, dict):
+            return None
+        fields = cast("dict[str, object]", node)
+        if key not in fields:
+            return 0
+        node = fields[key]
+    if not isinstance(node, dict):
+        return None
+    table = cast("dict[str, object]", node)
+    if not all(isinstance(rules, list) for rules in table.values()):
+        return None
+    return sum(len(cast("list[object]", rules)) for rules in table.values())
+
+
+def counted(ratchet: str, text: str) -> int | None:
+    """Count what a ratchet file's text holds, the number the census holds it to.
+
+    Returns:
+        the per-file-ignores rules of a `.toml`; the non-blank, non-comment lines of a `.txt` or
+        `.tsv`; None for any other kind or a text that does not parse (the count is then unknown).
+
+    """
+    suffix = Path(ratchet).suffix
+    if suffix == ".toml":
+        return _per_file_rules(text)
+    if suffix in _COUNTED:
+        return sum(1 for line in text.splitlines() if line.strip() and not line.startswith("#"))
+    return None
+
+
+def falls(root: Path, files: Sequence[stacksnap.Frozen], ratchet: str) -> bool:
+    """Say whether a stack's frozen file lowers a ratchet's counted value below HEAD's (W3654).
+
+    ⚑ A TOUCH IS NOT A PAYDOWN: a stack that rewrites a ratchet file and lowers its count by
+    nothing (a global ignore dropped from a pyproject that counts per-file rules only: atomicwrite
+    1 to 1, importdag 3 to 3) paid nothing, and the guard read it as the paydown. The count of the
+    LAST frozen blob (the one that lands) is read against HEAD's.
+    ⚑ FAILS CLOSED: a blob or a HEAD text git cannot read is no fall, and so is a ratchet new at
+    HEAD (a birth row judges that). A ratchet the stack does not freeze (touched as a directory or
+    a per-module part), and one of a kind nobody counts, keep the touch they had.
+
+    Returns:
+        True when the ratchet's count falls, or when no count can be compared by kind.
+
+    """
+    last = {file.path: file.blob for file in files}
+    if ratchet not in last:
+        return True
+    blob = last[ratchet]
+    head = _git_text(root, ["show", f"HEAD:{ratchet}"])
+    new = _git_text(root, ["cat-file", "blob", blob]) if blob else ""
+    if head is None or new is None:
+        return False
+    before, after = counted(ratchet, head), counted(ratchet, new)
+    if before is None and after is None:
+        return True
+    return before is not None and after is not None and after < before
 
 
 def foreign_owners(root: Path, ratchet: str, repo: str) -> list[str]:
@@ -324,12 +394,20 @@ def _foreign_note(rows: Iterable[Row], directory: Path) -> str:
     return f" (NOT OWED, every id is another repo's: {'; '.join(held_by_others)})"
 
 
+@dataclass(frozen=True, slots=True)
+class Clearance:
+    """What can clear a stack beyond its paths: the row check and the count compare (W3654)."""
+
+    admitted: Callable[[], bool] | None = None
+    falling: Callable[[str], bool] | None = None
+
+
 def stack_reason(
     directory: Path,
     stack_paths: Iterable[str],
     now: datetime,
     pace_file: Path | None = None,
-    admitted: Callable[[], bool] | None = None,
+    clearance: Clearance | None = None,
 ) -> str | None:
     """Judge a submitted stack against the repository's paydown pace.
 
@@ -338,7 +416,9 @@ def stack_reason(
     or only rows nobody can pay. A guard that refuses on a missing input traps a turn on something
     the session cannot fix.
     ⚑ A STACK OF QUEUE FILES ALONE IS ADMITTED (a queue-state commit), and so is any stack that
-    touches a ratchet this repository owes: it is the paydown.
+    touches a ratchet this repository owes AND whose `falling` answers that its counted value
+    falls (W3654): a touch that lowers nothing is no paydown. Without `falling` (a caller that
+    holds paths only) the touch stands as it was.
     ⚑ A PINNED ROW IS ASKED LAST (W2301), only for a stack that would otherwise be refused, so an
     honest paydown never spends one: `admitted` answers whether a row in `admission.ROWS` is
     exactly this change. It forgives no debt; the row is spent by its trailer at landing.
@@ -348,6 +428,8 @@ def stack_reason(
         paydown cards to take; None when the stack may wait.
 
     """
+    admitted = clearance.admitted if clearance is not None else None
+    falling = clearance.falling if clearance is not None else None
     try:
         text = (pace_file or pace_path()).read_text(encoding="utf-8")
         queue: object = json.loads((directory / _QUEUE).read_text(encoding="utf-8"))
@@ -363,7 +445,10 @@ def stack_reason(
     paths = list(stack_paths)
     if not behind or (paths and all(p in _QUEUE_FILES for p in paths)):
         return None
-    if any(_touches(paths, o.ratchet) for o in behind):
+    paid = [
+        o for o in behind if _touches(paths, o.ratchet) and (falling is None or falling(o.ratchet))
+    ]
+    if paid:
         return None
     if admitted is not None and admitted():
         return None
@@ -536,9 +621,11 @@ def admitted_ident(
     named = env.get(ENV)
     paths = [path for item in items for path in item.paths]
     pace = Path(named) if named else None
-    if stack_reason(root, paths, now or datetime.now(UTC), pace) is None:
-        return None
     frozen = [file for item in items for file in item.files or ()]
+    falling = partial(falls, root, frozen)
+    clearance = Clearance(falling=falling)
+    if stack_reason(root, paths, now or datetime.now(UTC), pace, clearance) is None:
+        return None
     row = admission.admitting(rows, root.name, [item.waypoint for item in items], frozen)
     if row is None:
         # CLAUSE R LEAVES ITS MARK (the f1710762 review): a repin that cleared the pace with no
@@ -569,10 +656,11 @@ def landing_refusal(
     named = env.get(ENV)
     paths = [path for item in items for path in item.paths]
     pace = Path(named) if named else None
-    reason = stack_reason(root, paths, now or datetime.now(UTC), pace)
+    frozen = [file for item in items for file in item.files or ()]
+    falling = partial(falls, root, frozen)
+    reason = stack_reason(root, paths, now or datetime.now(UTC), pace, Clearance(falling=falling))
     if reason is None:
         return None
-    frozen = [file for item in items for file in item.files or ()]
     row = admission.admitting(rows, root.name, [item.waypoint for item in items], frozen)
     if row is not None:
         problem = _birth_problem(row, root, frozen)
@@ -603,7 +691,10 @@ def needs_admission(
     named = env.get(ENV)
     paths = [path for item in items for path in item.paths]
     pace = Path(named) if named else None
-    return stack_reason(root, paths, now or datetime.now(UTC), pace) is not None
+    frozen = [file for item in items for file in item.files or ()]
+    falling = partial(falls, root, frozen)
+    clearance = Clearance(falling=falling)
+    return stack_reason(root, paths, now or datetime.now(UTC), pace, clearance) is not None
 
 
 def refusal(
@@ -626,4 +717,13 @@ def refusal(
     named = env.get(ENV)
     paths = [path for item in items for path in item.paths]
     admitted = _admitted_by(root, [item.waypoint for item in items], env, rows)
-    return stack_reason(root, paths, datetime.now(UTC), Path(named) if named else None, admitted)
+    held = env.get(SNAP_ENV, "")
+    snap = stacksnap.load(Path(held)) if held else None
+    frozen = [file for entry in snap or () for file in entry]
+    return stack_reason(
+        root,
+        paths,
+        datetime.now(UTC),
+        Path(named) if named else None,
+        Clearance(admitted, partial(falls, root, frozen)),
+    )

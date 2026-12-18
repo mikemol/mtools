@@ -132,11 +132,12 @@ def test_the_rows_are_asked_only_for_a_stack_that_would_be_refused(tmp_path: Pat
         return False
 
     now = datetime.now(UTC)
-    assert ratchet_pace.stack_reason(root, [_RATCHET], now, pace, spy) is None
+    clear = ratchet_pace.Clearance(spy)
+    assert ratchet_pace.stack_reason(root, [_RATCHET], now, pace, clear) is None
     queue = [".claude/paths-forward.json"]
-    assert ratchet_pace.stack_reason(root, queue, now, pace, spy) is None
+    assert ratchet_pace.stack_reason(root, queue, now, pace, clear) is None
     assert not asked
-    assert ratchet_pace.stack_reason(root, ["hooks/x.py"], now, pace, spy) is not None
+    assert ratchet_pace.stack_reason(root, ["hooks/x.py"], now, pace, clear) is not None
     assert asked == [True]
 
 
@@ -170,8 +171,18 @@ def test_a_stack_the_pace_would_admit_anyway_never_spends_a_row(tmp_path: Path) 
     """A paydown and a queue-state stack answer None even when a row matches them exactly."""
     root, env = _repo(tmp_path)
     now = datetime.now(UTC)
-    paying = admission.Row(repo="r", card="W1", blobs={_RATCHET: _BLOB}, review="r")
-    assert ratchet_pace.admitted_ident(root, _landing(_RATCHET, _BLOB), env, [paying], now) is None
+    _git(root, "init", "-q")
+    _git(root, "add", ".")
+    _git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "head")
+    fall = _git(root, "hash-object", "-w", "--stdin", text="a 1\n")
+    same = _git(root, "hash-object", "-w", "--stdin", text="a 1\nb 3\n")
+    paying = admission.Row(repo="r", card="W1", blobs={_RATCHET: fall}, review="r")
+    touching = admission.Row(repo="r", card="W1", blobs={_RATCHET: same}, review="r")
+    assert ratchet_pace.admitted_ident(root, _landing(_RATCHET, fall), env, [paying], now) is None
+    # W3654: a touch that lowers nothing is no paydown, so a row that matches it IS spent.
+    assert (
+        ratchet_pace.admitted_ident(root, _landing(_RATCHET, same), env, [touching], now) == "r/W1"
+    )
     queue = admission.Row(
         repo="r", card="W1", blobs={".claude/paths-forward.json": _BLOB}, review="r"
     )

@@ -20624,3 +20624,67 @@
   claim  = {W3619: with no directory to run them in, the test check is not asked.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_freeze_from.py -k test_a_commit_source_skips_the_stacks_own_tests_and_says_so},
 }
+
+@misc{hooks-ratchet-pace-fall-text-baseline-falls-only-when-its-lines-do,
+  section = {ratchet_pace},
+  title  = {3 lines to 2 falls; 3 to 3 and 3 to 4 do not; a comment line is not an entry},
+  claim  = {3 lines to 2 falls; 3 to 3 and 3 to 4 do not; a comment line is not an entry.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_fall.py -k test_a_text_baseline_falls_only_when_its_lines_do},
+}
+
+@misc{hooks-ratchet-pace-fall-deleted-baseline-falls-to-zero,
+  section = {ratchet_pace},
+  title  = {A frozen deletion has no blob: its count is 0, below HEAD's 3},
+  claim  = {A frozen deletion has no blob: its count is 0, below HEAD's 3.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_fall.py -k test_a_deleted_baseline_falls_to_zero},
+}
+
+@misc{hooks-ratchet-pace-fall-pyproject-falls-only-by-its-per-file-rules,
+  section = {ratchet_pace},
+  title  = {Dropping a global ignore leaves the count at 3 (no fall); dropping a per-file rule falls},
+  claim  = {Dropping a global ignore leaves the count at 3 (no fall); dropping a per-file rule
+            falls.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_fall.py -k test_a_pyproject_falls_only_by_its_per_file_rules},
+}
+
+@misc{hooks-ratchet-pace-fall-pyproject-that-does-not-parse-is-no-fall,
+  section = {ratchet_pace},
+  title  = {An unreadable after-text cannot be counted, so it cannot be a fall},
+  claim  = {An unreadable after-text cannot be counted, so it cannot be a fall.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_fall.py -k test_a_pyproject_that_does_not_parse_is_no_fall},
+}
+
+@misc{hooks-ratchet-pace-fall-last-frozen-blob-of-a-path-is-the-one-counted,
+  section = {ratchet_pace},
+  title  = {The landing keeps the LAST file for a path: an earlier fall hidden by a later 3 is none},
+  claim  = {The landing keeps the LAST file for a path: an earlier fall hidden by a later 3 is none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_fall.py -k test_the_last_frozen_blob_of_a_path_is_the_one_counted},
+}
+
+@misc{hooks-ratchet-pace-fall-ratchet-the-head-cannot-read-or-that-is-new-is-never-a-fall,
+  section = {ratchet_pace},
+  title  = {A birth is judged by its row; a HEAD git cannot read is no evidence of a fall},
+  claim  = {A birth is judged by its row; a HEAD git cannot read is no evidence of a fall.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_fall.py -k test_a_ratchet_the_head_cannot_read_or_that_is_new_is_never_a_fall},
+}
+
+@misc{hooks-ratchet-pace-fall-ratchet-the-stack-does-not-freeze-or-nobody-counts-keeps-its-touch,
+  section = {ratchet_pace},
+  title  = {A directory touch has no blob to count; a kind with no count keeps the touch it had},
+  claim  = {A directory touch has no blob to count; a kind with no count keeps the touch it had.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_fall.py -k test_a_ratchet_the_stack_does_not_freeze_or_nobody_counts_keeps_its_touch},
+}
+
+@misc{hooks-ratchet-pace-fall-stack-reason-admits-a-touch-only-when-the-count-falls,
+  section = {ratchet_pace},
+  title  = {A touching stack whose `falling` says no is refused; yes admits; none keeps the touch},
+  claim  = {A touching stack whose `falling` says no is refused; yes admits; none keeps the touch.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_fall.py -k test_stack_reason_admits_a_touch_only_when_the_count_falls},
+}
+
+@misc{hooks-ratchet-pace-fall-landing-refuses-a-touch-that-lowers-nothing-and-admits-a-fall,
+  section = {ratchet_pace},
+  title  = {W3654 on the landing path: the frozen blob's count against HEAD's decides},
+  claim  = {W3654 on the landing path: the frozen blob's count against HEAD's decides.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_fall.py -k test_the_landing_refuses_a_touch_that_lowers_nothing_and_admits_a_fall},
+}
