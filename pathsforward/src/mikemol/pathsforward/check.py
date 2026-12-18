@@ -21,13 +21,14 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from mikemol.pathsforward import attach, mirror, openblock, outcomes, vector
+from mikemol.pathsforward import attach, mirror, namespaces, openblock, outcomes, vector
 from mikemol.pathsforward.model import (
     BLOCKED_KINDS,
     STATUSES,
     Json,
     RefusedError,
     State,
+    declared_symbol,
     strlist,
     symbol_number,
     text,
@@ -68,6 +69,52 @@ def _claimed(state: State) -> list[str]:
     return [text(rec, "symbol") for rec in (*state.waypoints, *state.residue)]
 
 
+def _rows() -> dict[str, namespaces.Namespace]:
+    """Read the declared namespaces by prefix (W2410).
+
+    Returns:
+        the rows, keyed by their one-letter prefix.
+
+    """
+    return {row.prefix: row for row in namespaces.load()}
+
+
+def _row_of(
+    sym: str, rows: dict[str, namespaces.Namespace]
+) -> tuple[namespaces.Namespace, int] | None:
+    """Place a symbol in a declared namespace.
+
+    Returns:
+        the row and the number, or None when the symbol is not a declared prefix and a count.
+
+    """
+    placed = declared_symbol(sym, set(rows))
+    return None if placed is None else (rows[placed[0]], placed[1])
+
+
+def _issued(doc: Json, row: namespaces.Namespace) -> int:
+    """Count what a namespace has issued; a counter nobody can read issues none here.
+
+    Returns:
+        the count, or 0 when the counter is absent or malformed (`above_counter` names that).
+
+    """
+    try:
+        return namespaces.held(doc, row)
+    except namespaces.NamespaceError:
+        return 0
+
+
+def _local(sym: str, rows: dict[str, namespaces.Namespace]) -> bool:
+    """Say whether a symbol names a card of this queue: a work symbol or a declared prefix.
+
+    Returns:
+        True for `W<n>` and for a declared prefix with a count.
+
+    """
+    return symbol_number(sym) is not None or _row_of(sym, rows) is not None
+
+
 def coverage(state: State) -> list[str]:
     """Charter gate *coverable*: W1..W<counter> each resolve to a live or residue record.
 
@@ -76,11 +123,20 @@ def coverage(state: State) -> list[str]:
 
     """
     claimed = set(_claimed(state))
-    return [
+    found = [
         f"W{n}: issued (counter={state.counter}) but in neither waypoints nor residue"
         for n in range(1, state.counter + 1)
         if f"W{n}" not in claimed
     ]
+    for row in _rows().values():
+        if row.prefix == "W":
+            continue
+        found += [
+            f"{row.prefix}{n}: issued ({row.counter}) but in neither waypoints nor residue"
+            for n in range(1, _issued(state.doc, row) + 1)
+            if f"{row.prefix}{n}" not in claimed
+        ]
+    return found
 
 
 def duplicates(state: State) -> list[str]:
@@ -119,7 +175,12 @@ def malformed(state: State) -> list[str]:
     """
     live = [text(w, "symbol") for w in state.waypoints]
     dead = [text(r, "symbol") for r in state.residue if not historical(r)]
-    return [f"{sym!r}: not a W<n> symbol" for sym in (*live, *dead) if symbol_number(sym) is None]
+    rows = _rows()
+    return [
+        f"{sym!r}: not a W<n> symbol"
+        for sym in (*live, *dead)
+        if symbol_number(sym) is None and _row_of(sym, rows) is None
+    ]
 
 
 def above_counter(state: State) -> list[str]:
@@ -129,11 +190,23 @@ def above_counter(state: State) -> list[str]:
         one finding per such symbol.
 
     """
-    return [
-        f"{sym}: above counter={state.counter}"
-        for sym in _claimed(state)
-        if (symbol_number(sym) or 0) > state.counter
-    ]
+    rows = _rows()
+    found: list[str] = []
+    for sym in _claimed(state):
+        placed = _row_of(sym, rows)
+        if placed is None or placed[0].prefix == "W":
+            if (symbol_number(sym) or 0) > state.counter:
+                found.append(f"{sym}: above counter={state.counter}")
+            continue
+        row, number = placed
+        try:
+            top = namespaces.held(state.doc, row)
+        except namespaces.NamespaceError as exc:
+            found.append(f"{sym}: {exc}")
+            continue
+        if number > top:
+            found.append(f"{sym}: above counter={top}")
+    return found
 
 
 def reasons(state: State) -> list[str]:
@@ -158,11 +231,12 @@ def edges(state: State) -> list[str]:
 
     """
     claimed = set(_claimed(state))
+    rows = _rows()
     return [
         f"{text(w, 'symbol')} -> {target}: dangling edge"
         for w in state.waypoints
         for target in (*strlist(w, "enables"), *strlist(w, "blocked_on"))
-        if symbol_number(target) is not None and target not in claimed
+        if _local(target, rows) and target not in claimed
     ]
 
 
@@ -351,10 +425,11 @@ def causes(state: State) -> list[str]:
 
     """
     claimed = set(_claimed(state))
+    rows = _rows()
     return [
         f"{text(w, 'symbol')}: caused_by {cause} resolves to neither a waypoint nor residue"
         for w in state.waypoints
-        if symbol_number(cause := text(w, "caused_by").strip()) is not None and cause not in claimed
+        if _local(cause := text(w, "caused_by").strip(), rows) and cause not in claimed
     ]
 
 

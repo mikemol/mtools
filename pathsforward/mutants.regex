@@ -482,3 +482,22 @@ src/mikemol/pathsforward/cli.py|the-update-many-dry-run-admits|would\.\n    _ref
 src/mikemol/pathsforward/cli.py|the-drop-dry-run-admits|                _refuse_strands\(ctx, edges, copy\)\n                _say|                _say|def=_drop
 src/mikemol/pathsforward/strands.py|a-qualified-feeder-is-not-seen|fed = \{edge for w in open_cards for edge in _edges\(w, .enables., repo\)\}|fed = {edge for w in open_cards for edge in strlist(w, "enables")}|def=held
 src/mikemol/pathsforward/cli.py|the-gate-red-write-is-judged|return _mutate\(ctx, edit, judged=False\)|return _mutate(ctx, edit)|def=_gate_red
+src/mikemol/pathsforward/namespaces.py|namespace-version-never-checked|    if not isinstance\(doc, dict\) or cast\("dict\[str, object\]", doc\)\.get\("version"\) != VERSION:|    if not isinstance(doc, dict):|def=load
+src/mikemol/pathsforward/namespaces.py|namespace-prefix-twice-allowed|    if len\(set\(prefixes\)\) != len\(prefixes\):|    if False:|def=load
+src/mikemol/pathsforward/namespaces.py|namespace-prefix-not-capital|and prefix\.isascii\(\) and prefix\.isupper\(\)\):|and prefix.isascii()):|def=_row
+src/mikemol/pathsforward/namespaces.py|namespace-ranked-not-boolean|    if not isinstance\(ranked, bool\):|    if False:|def=_row
+src/mikemol/pathsforward/namespaces.py|namespace-row-fields-unchecked|raw\)\) != _FIELDS:|raw)) == set():|def=_row
+src/mikemol/pathsforward/namespaces.py|namespace-counter-not-advanced|    holder\[leaf\] = held \+ 1|    holder[leaf] = held|def=allocate
+src/mikemol/pathsforward/namespaces.py|namespace-counter-boolean-counted|isinstance\(held, bool\) or held < 0:|held < 0:|def=allocate
+src/mikemol/pathsforward/ops.py|occurrence-minted-from-the-work-counter|    if row\.prefix == "W":|    if True:|def=_next_symbol
+src/mikemol/pathsforward/check.py|occurrence-symbol-called-malformed|and _row_of\(sym, rows\) is None|and True|def=malformed
+src/mikemol/pathsforward/check.py|occurrence-never-above-its-counter|        if number > top:|        if False:|def=above_counter
+src/mikemol/pathsforward/check.py|occurrence-gap-never-covered|_issued\(state\.doc, row\) \+ 1|1|def=coverage
+src/mikemol/pathsforward/check.py|occurrence-edge-never-dangles|if _local\(target, rows\) and|if symbol_number(target) is not None and|def=edges
+src/mikemol/pathsforward/check.py|occurrence-cause-never-unresolved|if _local\(cause := text\(w, "caused_by"\)\.strip\(\), rows\)|if symbol_number(cause := text(w, "caused_by").strip()) is not None|def=causes
+src/mikemol/pathsforward/model.py|undeclared-prefix-parsed|or match.group\(1\) not in prefixes|or False|def=declared_symbol
+src/mikemol/pathsforward/cli.py|namespace-flag-ignored|ctx.get\("namespace"\) or "work"|"work"|def=_add
+src/mikemol/pathsforward/ledger.py|declared-symbol-column-refused|or declared_symbol\(sym, set\(_prefixes\(\)\)\) is not None|or False|def=is_symbol
+src/mikemol/pathsforward/ops.py|episode-retry-mints-again|if text\(rec, "episode"\) == draft.episode and symbol.startswith\(row.prefix\):|if text(rec, "episode") != draft.episode and symbol.startswith(row.prefix):|def=_minted_for
+src/mikemol/pathsforward/ops.py|episode-key-matched-across-kinds|draft.episode and symbol\.startswith\(row\.prefix\):|draft.episode:|def=_minted_for
+src/mikemol/pathsforward/cli.py|episode-retry-ledgered-again|if len\(state.waypoints\) == before:|if False:|def=_add

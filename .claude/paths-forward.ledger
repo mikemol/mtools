@@ -11168,3 +11168,72 @@
 2026-12-18T01:41:35Z  status W3604 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-18T01:42:02Z  status W3604 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-18T01:43:11Z  status W3604 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T01:44:16Z  status W2433 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T01:45:28Z  status W2433 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T01:45:57Z  status W2433 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T02:04:43Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T02:06:52Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T02:10:59Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T02:11:41Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T02:15:11Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T02:20:56Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T02:25:35Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T02:47:59Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T02:48:06Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T02:48:29Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T02:48:35Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:09:30Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:11:27Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:11:51Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:14:27Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:20:42Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:20:50Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:21:20Z  interrupt W3631 minted    -         "Host names the cli flag or verb that mints an A card"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2410
+2026-12-18T03:21:24Z  status W3631 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:21:27Z  status W2410 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:22:03Z  status W2410 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:22:03Z  status W3631 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:22:09Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:24:11Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:25:33Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:29:19Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:30:13Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:32:12Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:32:59Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:35:01Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:41:07Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T03:41:28Z  status W2410 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:01:21Z  status W2306 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:01:25Z  status W1861 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:01:29Z  status W1652 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:01:34Z  status W3612 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:01:38Z  status W2410 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:01:38Z  status W3604 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:01:42Z  status W1870 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:01:46Z  status W3555 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:01:50Z  status W3313 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:01:54Z  status W2266 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:02:01Z  status W2318 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:02:01Z  status W2319 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:02:05Z  status W3463 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:33:05Z  status W2319 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:34:22Z  status W2319 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:34:46Z  status W2319 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:38:28Z  status W2319 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:38:30Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:44:04Z  interrupt W3632 minted    -         "Widen foreign.split to read a declared-prefix symbol in a repo:A<n> blocker"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2410
+2026-12-18T04:44:05Z  interrupt W3633 minted    -         "Widen blockerwatch, landedblock and openblock to read a declared-prefix blocker"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2410
+2026-12-18T04:44:13Z  interrupt W3634 minted    -         "Widen landedblock to read a declared-prefix blocker"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2410
+2026-12-18T04:44:17Z  interrupt W3635 minted    -         "Widen openblock to read a declared-prefix blocker"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2410
+2026-12-18T04:44:20Z  interrupt W3636 minted    -         "Widen delivered to count a declared-prefix card as delivered"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2410
+2026-12-18T04:44:23Z  interrupt W3637 minted    -         "Stop ops.external_blockers counting a local declared-prefix card as an external party"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2410
+2026-12-18T04:44:27Z  interrupt W3638 minted    -         "Make ordered, render, payload and atomize read the namespace table's ranked flag so an unranked card is not ranked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2410
+2026-12-18T04:44:31Z  interrupt W3639 minted    -         "Widen the W-only Waypoint trailer patterns in landed, ghosts, the rego _symbol rule, realizable and suppliers"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2410
+2026-12-18T04:44:42Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:48:35Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:49:36Z  status W2319 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T04:51:11Z  interrupt W3640 minted    -         "importdag atomize --emit refuses an empty DIST or companion value with exit 2 and refuses --floor beside --emit"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2319
+2026-12-18T04:51:12Z  interrupt W3641 minted    -         "Send the median_rerun_percent row to the metrics store once luthen names the companion series"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2319
+2026-12-18T05:19:27Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T05:19:38Z  status W2410 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T05:21:26Z  status W2410 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

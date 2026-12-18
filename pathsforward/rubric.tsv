@@ -125,3 +125,4 @@ mirror	The Mirror Check: a Backlog Baseline Lists Exactly the Open Cards Blocked
 openblock	A ready card may not wait on an open card of its own
 rruleaudit	The RRULE Audit: a Queue's Stored Rules Compared with a Reference Parser
 strands	Strands (W3358): a block that would take a worked card out of the round is refused
+namespaces	Declared Card Namespaces: One Prefix Per Card Type, a Reader That Refuses an Unknown Table

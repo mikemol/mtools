@@ -28,6 +28,7 @@ from mikemol.pathsforward import (
     addblocker,
     attach,
     lock,
+    namespaces,
     realizable,
     recurrence,
     suppliers,
@@ -75,6 +76,11 @@ def _attached(new: Json, upd: "Update") -> Json:
 
 def _bad_edges(edges: Iterable[str]) -> list[str]:
     """Name the edges that are neither a local `W<n>` nor another repo's `repo:W<n>`.
+
+    ⚑ AN EDGE TO A DECLARED PREFIX IS REFUSED UNTIL ITS READERS ARE WIDENED (W2410 review): the
+    blocker readers (foreign.split, blockerwatch, landedblock, openblock, delivered and
+    external_blockers) parse W only, so an `A5` edge would sit unread, a landed A card would never
+    free the card waiting on it, and `--bump-blocked` would nudge a party named A5.
 
     Returns:
         each malformed edge, in order.
@@ -227,6 +233,8 @@ class Draft:
     caused_by: str = ""
     witness: str = ""
     witness_lang: str = ""
+    kind: str = "work"
+    episode: str = ""
 
 
 def minted_during(state: State, now: str) -> str:
@@ -982,11 +990,66 @@ def repair_counter(state: State) -> tuple[int, int]:
     return old, top
 
 
+def _next_symbol(state: State, kind: str) -> str:
+    """Take the next symbol of the namespace declared for `kind` (W2410).
+
+    ⚑ THE WORK COUNTER STAYS `State.counter`, the one `add` always read; any other namespace takes
+    its number from its own counter in the document, so an occurrence never moves the work count.
+
+    Returns:
+        the symbol, prefix and number.
+
+    Raises:
+        RefusedError: when no namespace is declared for `kind` or its counter cannot be read;
+            nothing is taken.
+
+    """
+    rows = {row.kind: row for row in namespaces.load()}
+    row = rows.get(kind)
+    if row is None:
+        msg = f"add refused, nothing minted: no namespace is declared for kind {kind!r}"
+        raise RefusedError(msg)
+    if row.prefix == "W":
+        counter = state.counter + 1
+        state.doc["counter"] = counter
+        return f"W{counter}"
+    try:
+        return namespaces.allocate(state.doc, row)
+    except namespaces.NamespaceError as exc:
+        msg = f"add refused, nothing minted: {exc}"
+        raise RefusedError(msg) from exc
+
+
+def _minted_for(state: State, draft: Draft) -> str:
+    """Find the card an episode key already minted in the draft's own namespace (W2410).
+
+    ⚑ THE KEY IS SCOPED BY KIND: one key under `--namespace occurrence` and under the work default
+    is two cards, so a retry never returns the other namespace's symbol. A kind nobody declared has
+    no namespace to search; `_next_symbol` refuses it by name.
+
+    Returns:
+        the symbol, or "" when no card of that namespace carries the key.
+
+    """
+    row = next((r for r in namespaces.load() if r.kind == draft.kind), None)
+    if row is None:
+        return ""
+    for rec in (*state.waypoints, *state.residue):
+        symbol = text(rec, "symbol")
+        if text(rec, "episode") == draft.episode and symbol.startswith(row.prefix):
+            return symbol
+    return ""
+
+
 def add(state: State, draft: Draft, now: str) -> str:
     """Mint the next symbol as a ready waypoint, validating first.
 
+    ⚑ A DRAFT WITH AN EPISODE KEY MINTS ONCE (W2410): a retried mint of the same episode, live or
+    in residue, returns that card's symbol and changes nothing, so a retry after a crash cannot
+    issue a second A card for one occurrence.
+
     Returns:
-        the minted symbol.
+        the minted symbol, or the existing card's symbol on a retried episode.
 
     Raises:
         RefusedError: on an empty title or a malformed edge; the counter is untouched.
@@ -1020,9 +1083,9 @@ def add(state: State, draft: Draft, now: str) -> str:
         raise RefusedError(msg)
     _refuse_witness(draft.witness or None)
     refuse_witness_lang(draft.witness or None, draft.witness_lang or None)
-    counter = state.counter + 1
-    sym = f"W{counter}"
-    state.doc["counter"] = counter
+    if draft.episode and (known := _minted_for(state, draft)):
+        return known
+    sym = _next_symbol(state, draft.kind)
     state.waypoints.append(
         {
             "symbol": sym,
@@ -1041,6 +1104,7 @@ def add(state: State, draft: Draft, now: str) -> str:
             "ticks_blocked": 0,
             **({"witness": draft.witness} if draft.witness else {}),
             **({"witness_lang": draft.witness_lang} if draft.witness_lang else {}),
+            **({"episode": draft.episode} if draft.episode else {}),
         }
     )
     return sym

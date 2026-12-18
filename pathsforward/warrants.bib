@@ -8673,3 +8673,166 @@
   claim  = {The card the gate held comes back with the status it had, not as ready (W3612).},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_gate.py -k test_green_returns_a_working_card_to_working},
 }
+
+@misc{pathsforward-namespaces-shipped-table-declares-work-and-occurrence-and-only-work-is-ranked,
+  section = {namespaces},
+  title  = {W is the work counter and ranked; A is an occurrence with its own counter, never ranked},
+  claim  = {W is the work counter and ranked; A is an occurrence with its own counter, never ranked.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_the_shipped_table_declares_work_and_occurrence_and_only_work_is_ranked},
+}
+
+@misc{pathsforward-namespaces-table-of-another-version-or-shape-is-refused-not-read,
+  section = {namespaces},
+  title  = {A reader that does not know the version never guesses at the rows},
+  claim  = {A reader that does not know the version never guesses at the rows.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_table_of_another_version_or_shape_is_refused_not_read},
+}
+
+@misc{pathsforward-namespaces-malformed-row-is-refused,
+  section = {namespaces},
+  title  = {Every field is checked: a lower-case or long prefix, an empty name, a non-boolean, a gap},
+  claim  = {Every field is checked: a lower-case or long prefix, an empty name, a non-boolean, a
+            gap.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_malformed_row_is_refused},
+}
+
+@misc{pathsforward-namespaces-prefix-declared-twice-is-refused,
+  section = {namespaces},
+  title  = {Two rows for one letter would give one prefix two counters},
+  claim  = {Two rows for one letter would give one prefix two counters.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_prefix_declared_twice_is_refused},
+}
+
+@misc{pathsforward-namespaces-allocating-advances-only-the-rows-own-counter,
+  section = {namespaces},
+  title  = {An occurrence takes its own number: the work counter does not move, and neither is reused},
+  claim  = {An occurrence takes its own number: the work counter does not move, and neither is
+            reused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_allocating_advances_only_the_rows_own_counter},
+}
+
+@misc{pathsforward-namespaces-counter-that-is-not-a-count-is-refused,
+  section = {namespaces},
+  title  = {Nothing is minted from a counter that cannot be read},
+  claim  = {Nothing is minted from a counter that cannot be read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_counter_that_is_not_a_count_is_refused},
+}
+
+@misc{pathsforward-namespaces-work-card-is-still-minted-from-the-work-counter,
+  section = {namespaces},
+  title  = {The default kind is work: W takes the next number and no other counter appears},
+  claim  = {The default kind is work: W takes the next number and no other counter appears.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_work_card_is_still_minted_from_the_work_counter},
+}
+
+@misc{pathsforward-namespaces-occurrence-is-minted-from-its-own-counter-and-leaves-the-work-counter,
+  section = {namespaces},
+  title  = {An A card takes A1 and the work counter does not move},
+  claim  = {An A card takes A1 and the work counter does not move.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_an_occurrence_is_minted_from_its_own_counter_and_leaves_the_work_counter},
+}
+
+@misc{pathsforward-namespaces-kind-nobody-declared-is-refused-and-mints-nothing,
+  section = {namespaces},
+  title  = {The refusal names the kind, and neither counter nor queue changes},
+  claim  = {The refusal names the kind, and neither counter nor queue changes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_kind_nobody_declared_is_refused_and_mints_nothing},
+}
+
+@misc{pathsforward-namespaces-declared-occurrence-symbol-is-not-malformed-and-an-undeclared-one-is,
+  section = {namespaces},
+  title  = {A1 is an occurrence the table declares; B1 is a prefix nobody declared},
+  claim  = {A1 is an occurrence the table declares; B1 is a prefix nobody declared.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_declared_occurrence_symbol_is_not_malformed_and_an_undeclared_one_is},
+}
+
+@misc{pathsforward-namespaces-occurrence-above-its-own-counter-is-reported-and-one-at-it-is-not,
+  section = {namespaces},
+  title  = {The A counter, not the work counter, bounds an A symbol},
+  claim  = {The A counter, not the work counter, bounds an A symbol.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_an_occurrence_above_its_own_counter_is_reported_and_one_at_it_is_not},
+}
+
+@misc{pathsforward-namespaces-occurrence-issued-and-stored-nowhere-is-a-gap,
+  section = {namespaces},
+  title  = {The coverable gate reads each declared counter, not only the work one},
+  claim  = {The coverable gate reads each declared counter, not only the work one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_an_occurrence_issued_and_stored_nowhere_is_a_gap},
+}
+
+@misc{pathsforward-namespaces-counter-nobody-can-read-is-named-by-the-counter-check,
+  section = {namespaces},
+  title  = {A boolean is no count: the symbol is reported with why, and nothing crashes},
+  claim  = {A boolean is no count: the symbol is reported with why, and nothing crashes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_counter_nobody_can_read_is_named_by_the_counter_check},
+}
+
+@misc{pathsforward-namespaces-edge-to-an-occurrence-that-exists-resolves-and-one-that-does-not-dangles,
+  section = {namespaces},
+  title  = {An edge into A1 is judged like an edge into a W symbol: found, or named dangling},
+  claim  = {An edge into A1 is judged like an edge into a W symbol: found, or named dangling.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_an_edge_to_an_occurrence_that_exists_resolves_and_one_that_does_not_dangles},
+}
+
+@misc{pathsforward-namespaces-caused-by-an-occurrence-that-does-not-exist-is-named,
+  section = {namespaces},
+  title  = {caused_by an A symbol is judged here, as a W symbol is},
+  claim  = {caused_by an A symbol is judged here, as a W symbol is.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_caused_by_an_occurrence_that_does_not_exist_is_named},
+}
+
+@misc{pathsforward-namespaces-declared-symbol-parses-to-prefix-and-number-and-nothing-else-does,
+  section = {namespaces},
+  title  = {A12 is (A, 12) when A is declared; an undeclared prefix, A0 and a bare A are None},
+  claim  = {A12 is (A, 12) when A is declared; an undeclared prefix, A0 and a bare A are None.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_declared_symbol_parses_to_prefix_and_number_and_nothing_else_does},
+}
+
+@misc{pathsforward-namespaces-add-with-a-namespace-mints-that-prefix-and-leaves-the-work-counter,
+  section = {namespaces},
+  title  = {`--namespace occurrence` mints A1 from counters.A; without it a card is still W4},
+  claim  = {`--namespace occurrence` mints A1 from counters.A; without it a card is still W4.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_add_with_a_namespace_mints_that_prefix_and_leaves_the_work_counter},
+}
+
+@misc{pathsforward-namespaces-namespace-nobody-declared-or-on-another-mode-is-refused-and-changes-nothing,
+  section = {namespaces},
+  title  = {An unknown name is refused by name, and `--update` refuses the flag it does not read},
+  claim  = {An unknown name is refused by name, and `--update` refuses the flag it does not read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_namespace_nobody_declared_or_on_another_mode_is_refused_and_changes_nothing},
+}
+
+@misc{pathsforward-namespaces-ledger-writes-and-reads-a-declared-symbol-and-refuses-an-undeclared-one,
+  section = {namespaces},
+  title  = {A1 is a legal symbol column and parses back; B1 is neither written nor read},
+  claim  = {A1 is a legal symbol column and parses back; B1 is neither written nor read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_the_ledger_writes_and_reads_a_declared_symbol_and_refuses_an_undeclared_one},
+}
+
+@misc{pathsforward-namespaces-episode-key-mints-once-and-a-retry-returns-the-same-card,
+  section = {namespaces},
+  title  = {The same key twice is one card and one counter step; another key is the next card},
+  claim  = {The same key twice is one card and one counter step; another key is the next card.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_an_episode_key_mints_once_and_a_retry_returns_the_same_card},
+}
+
+@misc{pathsforward-namespaces-retried-episode-through-the-cli-saves-and-ledgers-nothing-twice,
+  section = {namespaces},
+  title  = {The same --episode twice is one A card and one minted line; --update refuses the flag},
+  claim  = {The same --episode twice is one A card and one minted line; --update refuses the flag.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_a_retried_episode_through_the_cli_saves_and_ledgers_nothing_twice},
+}
+
+@misc{pathsforward-namespaces-add-refuses-an-edge-to-a-declared-prefix-until-its-readers-are-widened,
+  section = {namespaces},
+  title  = {A5 and luthen:A5 are refused as B5 is: the blocker readers parse W only},
+  claim  = {A5 and luthen:A5 are refused as B5 is: the blocker readers parse W only.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_add_refuses_an_edge_to_a_declared_prefix_until_its_readers_are_widened},
+}
+
+@misc{pathsforward-namespaces-one-episode-key-under-two-kinds-is-two-cards,
+  section = {namespaces},
+  title  = {The key is scoped by kind: a retry in either namespace returns its own card},
+  claim  = {The key is scoped by kind: a retry in either namespace returns its own card.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_one_episode_key_under_two_kinds_is_two_cards},
+}

@@ -646,6 +646,8 @@ _FIELDS = (
     "weight",
     "witness",
     "witness_lang",
+    "namespace",
+    "episode",
     "jwk",
     "vector",
     "vector_source",
@@ -744,7 +746,18 @@ _APPLIES: dict[str, frozenset[str]] = {
         }
     ),
     "add": frozenset(
-        {"next", "enables", "touches", "caused_by", "witness", "witness_lang", "admit", "root"}
+        {
+            "next",
+            "enables",
+            "touches",
+            "caused_by",
+            "witness",
+            "witness_lang",
+            "namespace",
+            "episode",
+            "admit",
+            "root",
+        }
     ),
     "drop": frozenset({"admit", "gate", "reference_arm", "root", "on", "write"}),
     "bump_blocked": frozenset({"exclude", "verbose", "root", "count_tick"}),
@@ -992,6 +1005,22 @@ def _add_run_fields(ap: argparse.ArgumentParser) -> None:
     )
     _add_realizable_fields(ap)
     _add_signoff_fields(ap)
+    _add_namespace_field(ap)
+
+
+def _add_namespace_field(ap: argparse.ArgumentParser) -> None:
+    """Add the flag that picks which declared namespace `--add` mints from (W2410)."""
+    ap.add_argument(
+        "--namespace",
+        metavar="NAME",
+        help="--add: mint from this declared namespace, e.g. occurrence for an A card "
+        "(default: work, a W card)",
+    )
+    ap.add_argument(
+        "--episode",
+        metavar="KEY",
+        help="--add: mint once per KEY; a retry returns the card already minted for it",
+    )
 
 
 def _add_signoff_fields(ap: argparse.ArgumentParser) -> None:
@@ -2650,6 +2679,8 @@ def _add(ctx: Ctx) -> int:
         ctx.get("caused_by") or "",
         ctx.get("witness") or "",
         ctx.get("witness_lang") or "",
+        ctx.get("namespace") or "work",
+        ctx.get("episode") or "",
     )
 
     # ⚑ ORDER (W534): the line is FORMATTED before anything is saved, so a malformed one (a
@@ -2658,7 +2689,11 @@ def _add(ctx: Ctx) -> int:
     with store.exclusive(ctx.path):
         state = store.load(ctx.path)
         now = ctx.stamp()
+        before = len(state.waypoints)
         sym = ops.add(state, draft, now)
+        if len(state.waypoints) == before:
+            _say(f"{sym} was already minted for this episode; nothing changed")
+            return EXIT_OK
         mint = state.waypoints[-1]
         minted = own_line(
             Entry(text(mint, "minted_during"), sym, "minted", "-", draft.title, draft.caused_by),

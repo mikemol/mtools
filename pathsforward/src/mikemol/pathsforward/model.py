@@ -22,6 +22,7 @@ BLOCKED_KINDS: tuple[str, ...] = ("agent", "human")
 NO_SYMBOL = "--"
 
 _SYMBOL = re.compile(r"W([1-9][0-9]*)")
+_DECLARED = re.compile(r"([A-Z])([1-9][0-9]*)")
 # ⚑ A WORKSTREAM'S NAME IS ONE SEGMENT OR SEVERAL, joined by `/` (mtools:W882, nemik:W224): a queue
 # nested under another is cited by its path. Each segment is shaped like today's repo name and so
 # starts with a letter or digit: `..`, `.hidden`, an empty segment and a leading `/` are not names.
@@ -93,6 +94,25 @@ def is_reference(sym: object) -> bool:
 
     """
     return symbol_number(sym) is not None or foreign_symbol(sym) is not None
+
+
+def declared_symbol(sym: object, prefixes: set[str]) -> tuple[str, int] | None:
+    """Parse `<prefix><n>` to its prefix and `n` when the table declares that prefix (W2410).
+
+    ⚑ PURE: the caller reads the table (`namespaces.load`) and passes the declared prefixes, so
+    this module keeps no file read, and `symbol_number` stays W-only for its twenty-two callers.
+
+    Returns:
+        (prefix, n), or None for anything else, including a well-formed symbol of an
+        undeclared prefix.
+
+    """
+    if not isinstance(sym, str):
+        return None
+    match = _DECLARED.fullmatch(sym)
+    if match is None or match.group(1) not in prefixes:
+        return None
+    return (match.group(1), int(match.group(2)))
 
 
 def _records(doc: Json, key: str) -> list[Json]:

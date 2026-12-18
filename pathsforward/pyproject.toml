@@ -47,7 +47,7 @@ where = ["src"]
 include = ["mikemol.*"]
 
 [tool.setuptools.package-data]
-"mikemol.pathsforward" = ["py.typed", "policy/*.rego"]
+"mikemol.pathsforward" = ["py.typed", "policy/*.rego", "data/*.json"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux'"]

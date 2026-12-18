@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "rows": [
+    {"prefix": "W", "kind": "work", "counter": "counter", "ranked": true},
+    {"prefix": "A", "kind": "occurrence", "counter": "counters.A", "ranked": false}
+  ]
+}

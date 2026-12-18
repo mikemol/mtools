@@ -193,6 +193,9 @@ venv_from_hub(
         "//importdag:importdag",
         "//pathsforward:pathsforward",
         "//pathwalk:pathwalk",
+        # W2410: the writer reads its namespace table at its own path, and a venv built by srcs
+        # carries sources only, so the table is named here.
+        "//pathsforward:src/mikemol/pathsforward/data/namespaces.json",
     ],
 )
 

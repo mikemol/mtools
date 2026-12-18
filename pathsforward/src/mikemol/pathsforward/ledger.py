@@ -20,25 +20,48 @@ from dataclasses import dataclass, replace
 from datetime import UTC
 from pathlib import Path
 
-from mikemol.pathsforward import lock, ownership
-from mikemol.pathsforward.model import NO_SYMBOL, is_reference
+from mikemol.pathsforward import lock, namespaces, ownership
+from mikemol.pathsforward.model import NO_SYMBOL, declared_symbol, is_reference
 
 
 class MalformedEntryError(ValueError):
     """A ledger entry that would not parse back into its columns."""
 
 
+_HELD: dict[str, frozenset[str]] = {}
+
+
+def _prefixes() -> frozenset[str]:
+    """Read the declared namespace prefixes once per process (W2410).
+
+    ⚑ ONCE, NOT PER LINE: `read` checks every line of a ledger, and the table is a file.
+
+    Returns:
+        the one-letter prefixes the shipped table declares.
+
+    """
+    if "prefixes" not in _HELD:
+        _HELD["prefixes"] = frozenset(row.prefix for row in namespaces.load())
+    return _HELD["prefixes"]
+
+
 def is_symbol(sym: str) -> bool:
-    """Say whether a symbol column is legal: `--`, a local `W<n>`, or another repo's `repo:W<n>`.
+    """Say whether a symbol column is legal: `--`, `W<n>`, `repo:W<n>` or a declared `A<n>`.
 
     ⚑ A CROSS-REPO SYMBOL IS A LEGAL COLUMN (nemik, 2026-09-25): ledgers already write
     `luthen-observability:W55`, and nemik resolves it into a cross-repo edge.
 
+    ⚑ A DECLARED PREFIX IS A LEGAL COLUMN (W2410, host ruling 2026-12-17): the line for a card
+    minted in another namespace names that card, not `--`, so the line says which card it made.
+    nemik reads through this parser, so a writer older than this one files such a line unparsed.
+
     Returns:
-        True for any of the three forms.
+        True for any of the four forms.
 
     """
-    return sym == NO_SYMBOL or is_reference(sym)
+    return (
+        sym == NO_SYMBOL or is_reference(sym) or declared_symbol(sym, set(_prefixes())) is not None
+    )
 
 
 def is_stamp(stamp: str) -> bool:
