@@ -71,6 +71,14 @@ def test_a_checkout_without_a_git_directory_is_skipped(tmp_path: Path) -> None:
     assert not beat.try_beat(state, _FIRST)
 
 
+def test_a_checkout_with_no_git_entry_at_all_is_skipped_and_gets_none_made(tmp_path: Path) -> None:
+    """The control for the worktree case: nothing is a repository, so no `.git` is created."""
+    state = tmp_path / "plain" / ".claude" / "paths-forward.json"
+    state.parent.mkdir(parents=True)
+    assert not beat.try_beat(state, _FIRST)
+    assert not (tmp_path / "plain" / ".git").exists()
+
+
 def test_a_git_directory_that_will_not_take_the_file_raises_nothing(tmp_path: Path) -> None:
     """A beat that cannot be written is a missed sample."""
     state = _repo(tmp_path)

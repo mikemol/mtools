@@ -8864,3 +8864,17 @@
   claim  = {A lone surrogate cannot be written as UTF-8: the error surfaces and the temp is removed.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_store_atomic.py -k test_an_unencodable_body_keeps_the_old_file_and_leaves_no_temp},
 }
+
+@misc{pathsforward-beat-checkout-with-no-git-entry-at-all-is-skipped-and-gets-none-made,
+  section = {beat},
+  title  = {The control for the worktree case: nothing is a repository, so no `.git` is created},
+  claim  = {The control for the worktree case: nothing is a repository, so no `.git` is created.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_beat.py -k test_a_checkout_with_no_git_entry_at_all_is_skipped_and_gets_none_made},
+}
+
+@misc{pathsforward-promptwatch-readable-record-that-still-holds-the-old-reading-is-not-an-acknowledgement,
+  section = {promptwatch},
+  title  = {A write that failed leaves a record that reads back, but not as this prompt},
+  claim  = {A write that failed leaves a record that reads back, but not as this prompt.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_promptwatch.py -k test_a_readable_record_that_still_holds_the_old_reading_is_not_an_acknowledgement},
+}

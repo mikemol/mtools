@@ -3,6 +3,7 @@
 """--tick-open says when the canonical loop prompt changed since the last tick (W1524)."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -107,6 +108,19 @@ def test_an_acknowledgement_of_no_prompt_or_of_a_record_that_did_not_take_is_non
     blocker = tmp_path / "blocker"
     blocker.write_text("a file where the directory should be", encoding="utf-8")
     assert promptwatch.acknowledge(prompt, blocker / "loop-prompt.seen") is None
+
+
+def test_a_readable_record_that_still_holds_the_old_reading_is_not_an_acknowledgement(
+    tmp_path: Path,
+) -> None:
+    """A write that failed leaves a record that reads back, but not as this prompt."""
+    prompt, seen = _files(tmp_path)
+    prompt.write_text("a\nb\n", encoding="utf-8")
+    seen.parent.mkdir(parents=True)
+    seen.write_text("an older reading\n", encoding="utf-8")
+    seen.with_name(f"{seen.name}.{os.getpid()}.tmp").mkdir()
+    assert promptwatch.acknowledge(prompt, seen) is None
+    assert seen.read_text(encoding="utf-8") == "an older reading\n"
 
 
 def test_the_prompt_ack_flag_records_the_reading_beside_the_git_directory(
