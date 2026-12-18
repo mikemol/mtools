@@ -11296,3 +11296,32 @@
 2026-12-18T10:15:59Z  interrupt W3658 minted    -         "ratchet_pace.refusal with no or unreadable snapshot is pinned by a test naming that the touch stands, or refuses"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3654
 2026-12-18T10:16:41Z  interrupt W3659 minted    -         "hooks mutants shard 473 spans nine modules at 164 CPU s of 300: give each module its own per-site target"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3654
 2026-12-18T10:21:51Z  status W3659 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T10:27:25Z  status W1888 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T10:27:25Z  status W3656 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T10:27:29Z  interrupt W3660 minted    -         "importdag.atomize has no __main__ guard, so python -m mikemol.importdag.atomize prints nothing and exits 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3656
+2026-12-18T10:32:46Z  interrupt W3661 minted    -         "Atomize transcriptstruct until its rerun share falls from 61 percent"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1888
+2026-12-18T10:32:46Z  interrupt W3662 minted    -         "Atomize pathsforward until its rerun share falls from 60 percent"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1888
+2026-12-18T10:32:46Z  interrupt W3663 minted    -         "Atomize witness until its rerun share falls from 40 percent"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1888
+2026-12-18T10:32:46Z  interrupt W3664 minted    -         "Atomize fence until its rerun share falls from 20 percent"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1888
+2026-12-18T10:51:02Z  status W3655 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T11:13:11Z  status W3647 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T11:36:38Z  status W2497 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T11:36:54Z  interrupt W3665 minted    -         "unlinked.py: one is_linked predicate over live outbound and inbound edges, caused_by included, own-repo prefix resolved locally"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2497
+2026-12-18T11:36:54Z  interrupt W3666 minted    -         "ops.refuse_unlinked: cli --add refuses a card the one predicate reads unlinked, exit 4, naming --enables and --caused-by"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2497
+2026-12-18T11:36:54Z  interrupt W3667 minted    -         "Give the existing bare --add test callers a peer cause so the refusal does not make them vacuous"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2497
+2026-12-18T11:36:57Z  status W3666 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T12:02:22Z  status W2499 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T12:14:33Z  status W3659 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T12:14:34Z  status W3653 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T12:14:34Z  status W3654 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T12:14:39Z  status W2446 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T12:14:39Z  status W3653 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T12:23:37Z  status W2446 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T12:24:35Z  interrupt W3668 minted    -         "Decide by drop-one whether each of the six drifted data labels (icsstruct, corpus, mdstruct, ratchet, hooks) is real drift or not needed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2568
+2026-12-18T12:24:35Z  interrupt W3669 minted    -         "Add the failing fixture: a toy BUILD whose py_test stages a file its mutants target lacks, refused naming both labels"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2568
+2026-12-18T12:24:35Z  interrupt W3670 minted    -         "Add the presubmit stage in hooks presubmit.py that lists py_test data labels missing from a dist's mutants target"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2568
+2026-12-18T12:29:44Z  interrupt W3671 minted    -         "totalread: a sealed Absent, Unreadable, Malformed, Text result, one JSON parse in the reader, and --status naming which file state it read"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2618
+2026-12-18T12:29:44Z  interrupt W3672 minted    -         "totalread tests: the full file-kind and body population table with CAP and CAP+1, a deep body under the cap, and a forced race interleaving"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2618
+2026-12-18T12:29:44Z  interrupt W3673 minted    -         "watchdog mutants: declared rows for the read bound, staging cleanup, RecursionError handlers, O_NONBLOCK and O_NOFOLLOW, and an AST ban that includes json.loads and io.FileIO"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2618
+2026-12-18T12:29:44Z  interrupt W3674 minted    -         "watchdog r5: recut the finished slices onto main with regenerated warrants and sites BUILD, and send for review"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2618
+2026-12-18T12:29:48Z  status W3674 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

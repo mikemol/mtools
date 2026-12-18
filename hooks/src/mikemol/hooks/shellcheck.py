@@ -487,7 +487,7 @@ def verdict(
     return "", []
 
 
-def emit(msg: str, armed: bool) -> int:
+def emit(msg: str, *, armed: bool) -> int:
     """Deliver a refusal — a deny payload when armed, an advisory on stderr otherwise.
 
     Returns:
