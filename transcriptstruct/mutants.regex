@@ -113,3 +113,14 @@ src/mikemol/transcriptstruct/gitlog.py|child-runs-in-another-zone|    return \{"
 src/mikemol/transcriptstruct/gitlog.py|refused-git-read-as-a-log|    return done\.stdout if done\.returncode == 0 else None|    return done.stdout|def=read
 src/mikemol/transcriptstruct/cli.py|git-repo-never-read|    repo_log = read_git_log\(Path\(repo_path\)\) if repo_path and not log else None|    repo_log = None|def=_intents
 src/mikemol/transcriptstruct/cli.py|repo-log-beats-the-log-file|    repo_log = read_git_log\(Path\(repo_path\)\) if repo_path and not log else None|    repo_log = read_git_log(Path(repo_path)) if repo_path else None|def=_intents
+src/mikemol/transcriptstruct/peerturns.py|idle-turn-needs-no-reply|return self\.replied and |return |def=_Turn.idle
+src/mikemol/transcriptstruct/peerturns.py|idle-turn-needs-no-ready-cards|and self\.ready and |and |def=_Turn.idle
+src/mikemol/transcriptstruct/peerturns.py|idle-turn-ignores-work-after-reply| and not self\.worked_after_reply$||def=_Turn.idle
+src/mikemol/transcriptstruct/peerturns.py|a-human-woken-turn-is-judged|if waker\(record\) == PEER else None|if True else None|def=idle_turns
+src/mikemol/transcriptstruct/peerturns.py|work-before-the-reply-counts|            if turn\.replied and _is_work\(name, command\):|            if _is_work(name, command):|def=_fold
+src/mikemol/transcriptstruct/peerturns.py|a-subagents-work-is-the-turns|    elif isinstance\(record, AssistantRecord\) and not record\.is_sidechain:|    elif isinstance(record, AssistantRecord):|def=_fold
+src/mikemol/transcriptstruct/peerturns.py|an-unlisted-writer-flag-is-read-only|arg\.startswith\("--"\) and arg\.split\("="\)\[0\] not in READ_ONLY_FLAGS|False|def=_is_work
+src/mikemol/transcriptstruct/peerturns.py|a-read-only-writer-flag-is-work|arg\.startswith\("--"\) and arg\.split\("="\)\[0\] not in READ_ONLY_FLAGS|arg.startswith("--")|def=_is_work
+src/mikemol/transcriptstruct/peerturns.py|a-mention-of-the-writer-is-a-call|    if program == WRITER_COMMAND:|    if True:|def=_is_work
+src/mikemol/transcriptstruct/peerturns.py|an-env-prefix-hides-the-program|elif words\[0\] == "env" or "=" in words\[0\]:|elif False:|def=_program
+src/mikemol/transcriptstruct/peerturns.py|an-option-argument-is-the-program|if words\[0\] in \{"-u", "-C"\}:|if False:|def=_program

@@ -1629,3 +1629,81 @@
   claim  = {W3281: half a pair, a non-object, or answers with no answer in them is tool output.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_provenance.py -k test_a_tool_use_result_with_no_answered_question_or_no_answer_stays_tool_result},
 }
+
+@misc{transcriptstruct-peerturns-peer-turn-that-replies-then-stops-with-ready-cards-is-counted,
+  section = {peerturns},
+  title  = {The red arm: peer message at line 1, reply, Stop block, and the turn's last record is 3},
+  claim  = {The red arm: peer message at line 1, reply, Stop block, and the turn's last record is 3.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_a_peer_turn_that_replies_then_stops_with_ready_cards_is_counted},
+}
+
+@misc{transcriptstruct-peerturns-work-after-the-reply-makes-the-turn-green,
+  section = {peerturns},
+  title  = {A queue write, a commit and a file write each discharge the turn},
+  claim  = {A queue write, a commit and a file write each discharge the turn.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_work_after_the_reply_makes_the_turn_green},
+}
+
+@misc{transcriptstruct-peerturns-work-before-the-reply-does-not-discharge-the-turn,
+  section = {peerturns},
+  title  = {The question is what the turn did once it had answered},
+  claim  = {The question is what the turn did once it had answered.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_work_before_the_reply_does_not_discharge_the_turn},
+}
+
+@misc{transcriptstruct-peerturns-turn-the-stop-hook-never-blocked-is-not-counted,
+  section = {peerturns},
+  title  = {Nothing in the transcript says cards were ready, so a reply alone is not an idle end},
+  claim  = {Nothing in the transcript says cards were ready, so a reply alone is not an idle end.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_a_turn_the_stop_hook_never_blocked_is_not_counted},
+}
+
+@misc{transcriptstruct-peerturns-peer-turn-with-no-reply-is-not-counted,
+  section = {peerturns},
+  title  = {The habit is answering and stopping: a turn that never replied is some other failure},
+  claim  = {The habit is answering and stopping: a turn that never replied is some other failure.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_a_peer_turn_with_no_reply_is_not_counted},
+}
+
+@misc{transcriptstruct-peerturns-turn-woken-by-a-human-is-not-judged,
+  section = {peerturns},
+  title  = {Only a peer wake is the habit this counts},
+  claim  = {Only a peer wake is the habit this counts.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_a_turn_woken_by_a_human_is_not_judged},
+}
+
+@misc{transcriptstruct-peerturns-subagents-work-is-not-the-turns,
+  section = {peerturns},
+  title  = {A sidechain write after the reply leaves the main turn idle},
+  claim  = {A sidechain write after the reply leaves the main turn idle.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_a_subagents_work_is_not_the_turns},
+}
+
+@misc{transcriptstruct-peerturns-each-peer-turn-is-judged-alone-in-transcript-order,
+  section = {peerturns},
+  title  = {An idle turn followed by a worked one counts once, at its own lines},
+  claim  = {An idle turn followed by a worked one counts once, at its own lines.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_each_peer_turn_is_judged_alone_in_transcript_order},
+}
+
+@misc{transcriptstruct-peerturns-idle-peer-turns-mode-prints-one-line-per-turn-and-the-count,
+  section = {peerturns},
+  title  = {`--idle-peer-turns` lists each idle turn's two lines, then how many there were},
+  claim  = {`--idle-peer-turns` lists each idle turn's two lines, then how many there were.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_the_idle_peer_turns_mode_prints_one_line_per_turn_and_the_count},
+}
+
+@misc{transcriptstruct-peerturns-read-only-call-or-a-mere-mention-is-not-work,
+  section = {peerturns},
+  title  = {Showing a card changes nothing, and a command that only names a tool is not a call of it},
+  claim  = {Showing a card changes nothing, and a command that only names a tool is not a call of
+            it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_a_read_only_call_or_a_mere_mention_is_not_work},
+}
+
+@misc{transcriptstruct-peerturns-idle-peer-turns-mode-with-none-prints-only-the-count,
+  section = {peerturns},
+  title  = {A transcript with no idle turn prints the zero count and no rows},
+  claim  = {A transcript with no idle turn prints the zero count and no rows.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_the_idle_peer_turns_mode_with_none_prints_only_the_count},
+}

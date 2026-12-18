@@ -28,6 +28,7 @@ from mikemol.transcriptstruct import (
     commitexport,
     commitledger,
     commitrows,
+    peerturns,
     sample,
     turnlayer,
 )
@@ -153,6 +154,12 @@ def _parser() -> argparse.ArgumentParser:
         help="W1903: where the latest turn began (a prompt, a wake, a notification or a peer "
         "message; not a tool result or a Stop block) and how many Stop blocks it has had, as "
         "one JSON line",
+    )
+    mode.add_argument(
+        "--idle-peer-turns",
+        action="store_true",
+        help="W2435: one JSON line per turn a peer message woke that replied, saw ready "
+        "cards and did no work after the reply (peer_line, end_line), then the count",
     )
     mode.add_argument(
         "--harvest",
@@ -522,6 +529,13 @@ def _turn_start(path: Path, out: TextIO) -> None:
     out.write(json.dumps(body) + "\n")
 
 
+def _idle_peer_turns(path: Path, out: TextIO) -> None:
+    """Write each peer-woken turn that ended idle as one JSON line, then how many there were."""
+    found = peerturns.idle_turns(read_path(path))
+    out.writelines(_line({"peer_line": t.peer_line, "end_line": t.end_line}) for t in found)
+    out.write(f"# {len(found)} idle peer turn(s)\n")
+
+
 def _harvest(path: Path, scheduled: Sequence[str], out: TextIO) -> None:
     """Write each operator utterance of one transcript as a JSON-LD line, then the counts."""
     found = harvest(read_path(path), path, scheduled)
@@ -658,6 +672,9 @@ def _special(
             f"# read {done.read} file(s), spared {done.spared}, added {done.added} line(s), "
             f"{done.uncitable} human utterance(s) uncitable\n"
         )
+        return 0
+    if opts.get("idle_peer_turns") is True:
+        _idle_peer_turns(path, out)
         return 0
     if opts.get("resolve") is True:
         return _resolve(path, _text(opts, "queue"), _text(opts, "repo"), out, _text(opts, "turns"))

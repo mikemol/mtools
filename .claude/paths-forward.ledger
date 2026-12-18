@@ -11237,3 +11237,16 @@
 2026-12-18T05:19:27Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-18T05:19:38Z  status W2410 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-18T05:21:26Z  status W2410 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T05:22:16Z  status W2435 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T05:24:38Z  status W2435 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T05:24:45Z  status W2435 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T05:34:14Z  interrupt W3642 minted    -         "transcriptstruct peerturns counts a writer call after a shell operator or inside bash -c as work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2435
+2026-12-18T05:57:46Z  interrupt W3643 minted    -         "Remove the private access in tests/test_cli.py and its exemption"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3463
+2026-12-18T05:57:46Z  interrupt W3644 minted    -         "Remove funcnames' private import and its exemption"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3463
+2026-12-18T06:04:02Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T06:05:50Z  status W2435 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T06:06:54Z  status W2410 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T06:06:55Z  status W3640 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T06:08:13Z  interrupt W3645 minted    -         "Pay down transcriptstruct's owed ruff ignores in pyproject.toml, one rule per slice"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2435
+2026-12-18T06:08:40Z  status W2435 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T06:13:05Z  status W2435 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
