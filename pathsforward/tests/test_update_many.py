@@ -103,10 +103,11 @@ def test_an_unknown_operand_refuses_the_whole_call_and_changes_nothing(
 ) -> None:
     """W1 is valid but comes before the unknown W99: neither is changed, and nothing is reported.
 
-    ⚑ The empty output is what tells a refusal made BEFORE the plan from one made partway: a
-    selector that let W99 through would still fail, in `ops.update`, but only after printing the
-    EXCLUDED line for W5. (Update lines now print once the whole plan holds, so the exclusion is
-    what separates the two.)
+    ⚑ The refusal's own words tell a refusal made BEFORE the plan from one made partway: a
+    selector that let W99 through would still fail, in `ops.update`, but with that function's
+    words and not the selector's. The output used to carry the difference (the EXCLUDED line
+    for W5 printed first); an edit that fails now says nothing on stdout of what it held
+    (W3604), so the stderr text is what is read.
     """
     path = _state(tmp_path)
     before = path.read_bytes()
@@ -114,7 +115,9 @@ def test_an_unknown_operand_refuses_the_whole_call_and_changes_nothing(
     argv += ["--except", "W5=later"]
     assert _run(path, *argv) == cli.EXIT_REFUSED
     assert path.read_bytes() == before
-    assert not capsys.readouterr().out
+    said = capsys.readouterr()
+    assert not said.out
+    assert "W99 is neither a waypoint of this queue nor a selector" in said.err
 
 
 def test_a_flag_the_mode_does_not_read_is_refused(tmp_path: Path) -> None:

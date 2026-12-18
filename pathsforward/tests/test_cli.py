@@ -267,10 +267,12 @@ def test_evidence_is_read_only_when_asked(tmp_path: Path) -> None:
     assert (_run(path, "--check"), _run(path, "--check-evidence")) == (_OK, _REFUSED)
 
 
-def test_lock_is_taken_and_then_held(tmp_path: Path) -> None:
+def test_lock_is_taken_and_then_held(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """A lock is taken, then held against another holder with exit 3."""
     path = _file(tmp_path)
     assert (_run(path, "--lock", "A"), _run(path, "--lock", "B")) == (_OK, _LOCKED)
+    # W3604: an edit that did not succeed still says why on stdout.
+    assert "skip this tick" in capsys.readouterr().out
 
 
 def test_a_takeover_is_ledgered(tmp_path: Path) -> None:

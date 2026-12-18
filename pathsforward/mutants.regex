@@ -247,6 +247,8 @@ src/mikemol/pathsforward/transitions.py|outcome-loses-its-direction|Entry\(KIND,
 src/mikemol/pathsforward/ledger.py|operator-never-named|    return OPERATOR if opts\.get\("lift"\) else ""|    return ""|def=actor_of
 src/mikemol/pathsforward/ledger.py|actor-never-written|    if entry\.actor:|    if False:|def=line
 src/mikemol/pathsforward/cli.py|transitions-never-ledgered|            for said in TRANSITION_LINES\(before, state, ctx\.stamp\(\), actor_of\(ctx\.opts\)\):|            for said in []:|def=_mutate
+src/mikemol/pathsforward/cli.py|success-said-before-the-save|        with contextlib\.redirect_stdout\(claims\):|        with contextlib.nullcontext():|def=_mutate
+src/mikemol/pathsforward/cli.py|a-refused-edit-says-nothing|        else:\n            sys\.stdout\.write\(claims\.getvalue\(\)\)|        else:\n            pass|def=_mutate
 src/mikemol/pathsforward/homepath.py|rootless-home-refuses-everything|    return bool\(parent\) and f"\{parent\}/" in text|    return f"{parent}/" in text|def=names_home
 src/mikemol/pathsforward/homepath.py|bare-prefix-is-a-path|f"\{parent\}/" in text|parent in text|def=names_home
 src/mikemol/pathsforward/landed.py|agreeable-tool-read-as-refusing|    if done\.returncode == 0:|    if False:|def=read_tool

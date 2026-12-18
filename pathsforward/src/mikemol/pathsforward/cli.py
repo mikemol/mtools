@@ -15,6 +15,8 @@ edit, bad arguments) · 3 lock held by another · 4 hash divergence (the FILE wi
 """
 
 import argparse
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -1685,11 +1687,17 @@ def _mutate(
         before = STATUS_SNAPSHOT(state)
         fields = FIELD_SNAPSHOT(state)
         edges = strands.blocked_edges(state, _repo_of(ctx))
-        code = edit(state)
+        # ⚑ WHAT THE EDIT SAYS IS HELD UNTIL IT IS TRUE (W3604, nemik:W3074): `W7 updated` was
+        # printed inside the edit, then the strands refusal saved nothing, and the caller read both.
+        # A refusal or a failed save raises past the write below, so its success lines are dropped.
+        claims = io.StringIO()
+        with contextlib.redirect_stdout(claims):
+            code = edit(state)
         if code == EXIT_OK:
             if judged:
                 _refuse_strands(ctx, edges, state)
             store.save(ctx.path, state)
+            sys.stdout.write(claims.getvalue())
             # ⚑ EVERY STATUS A CARD CHANGES IS LEDGERED HERE, whichever verb changed it (W1372); a
             # ledger that cannot be written never fails an edit that is already saved.
             ledger_path = store.sibling(ctx.path, store.LEDGER)
@@ -1703,6 +1711,8 @@ def _mutate(
             SHIP_MUTATION(ctx.path, fields, state, (mode_of(ctx.opts), ctx.now))
             if after is not None:
                 after(state)
+        else:
+            sys.stdout.write(claims.getvalue())
     return code
 
 

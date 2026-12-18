@@ -55,20 +55,25 @@ def test_blocking_a_choice_card_that_enables_three_worked_cards_is_refused_and_u
     before = path.read_text(encoding="utf-8")
     args = ["--state", str(path), "--update", "W4", "--status", "blocked"]
     code = cli.main([*args, "--blocked-on", "operator: decide", "--blocked-kind", "human"])
-    said = capsys.readouterr().err
+    said = capsys.readouterr()
     assert code != 0
-    assert "W4 -> W1, W4 -> W2, W4 -> W3" in said
-    assert "leaves the round" in said
+    assert "W4 -> W1, W4 -> W2, W4 -> W3" in said.err
+    assert "leaves the round" in said.err
+    # W3604: a write that saved nothing claims nothing.
+    assert "W4 updated" not in said.out
     assert path.read_text(encoding="utf-8") == before
 
 
-def test_a_block_with_no_edge_onto_a_held_card_is_written(tmp_path: Path) -> None:
+def test_a_block_with_no_edge_onto_a_held_card_is_written(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """The control: a blocked card enabling a ready leaf is saved."""
     cards = [_card("W1", "ready"), _card("W4", "ready", enables=("W1",))]
     path = tmp_path / "paths-forward.json"
     path.write_text(json.dumps(_doc(*cards)), encoding="utf-8")
     args = ["--state", str(path), "--update", "W4", "--status", "blocked"]
     assert cli.main([*args, "--blocked-on", "operator: decide", "--blocked-kind", "human"]) == 0
+    assert "W4 updated" in capsys.readouterr().out
 
 
 def test_held_cards_are_the_worked_ones_and_ready_non_leaf_umbrella_children() -> None:
