@@ -101,12 +101,12 @@ def _remap_main(argv: list[str]) -> int:
 
 
 def _entry_lines(rows: list[Row], where: Path, single: bool) -> list[str]:
-    """Spell each name-classified row's entries as JSON lines (W2306).
+    """Spell each listable row's entries as JSON lines (W2306).
 
-    ⚑ ONLY THE ROWS WHOSE COUNT THIS READS THE SAME WAY: a declared row counts by its own
-    expression, and a pyproject or suppression row counts something that is not a file of lines, so
-    a list from `entries_of` would disagree with the census value. Those rows are left out, and the
-    caller says how many.
+    ⚑ ONLY THE ROWS WHOSE COUNT THIS READS THE SAME WAY: a name-classified row (`entries_of`), a
+    pyproject exemption row (`exemption_entries`) and a declared row (`declared_entries`, by its
+    own expression), each listed as the census counts it. A suppression row counts comments in
+    sources, so no list here would agree with its value; it is left out.
 
     Returns:
         one JSON line per entry, in row order; an unreadable file lists nothing.
@@ -114,9 +114,15 @@ def _entry_lines(rows: list[Row], where: Path, single: bool) -> list[str]:
     """
     lines: list[str] = []
     for row in rows:
-        if not row.guessed or row.kind not in kinds.KIND_NAMES:
+        path = (where if single else where / row.repo) / row.ratchet
+        if row.kind == entries.EXEMPTION_KIND:
+            found = entries.exemption_entries(path)
+        elif row.declared is not None:
+            found = entries.declared_entries(path, row.declared.expression, row.declared.columns)
+        elif row.guessed and row.kind in kinds.KIND_NAMES:
+            found = entries.entries_of(path)
+        else:
             continue
-        found = entries.entries_of((where if single else where / row.repo) / row.ratchet)
         lines.extend(entries.as_json(row.ratchet, row.kind, entry) for entry in found or [])
     return lines
 
@@ -143,7 +149,7 @@ def _census_main(argv: list[str]) -> int:
     parser.add_argument(
         "--entries",
         action="store_true",
-        help="print one JSON line per entry of each name-classified ratchet file (W2306)",
+        help="print one JSON line per entry of each listed ratchet file (W2306)",
     )
     opts: dict[str, object] = vars(parser.parse_args(argv))
     where = Path(str(opts["root"]))

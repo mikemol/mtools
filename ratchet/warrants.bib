@@ -1396,13 +1396,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_entries.py -k test_an_unreadable_file_has_no_list_never_an_empty_one},
 }
 
-@misc{ratchet-entries-census-entries-prints-one-json-line-per-entry-and-only-for-named-kinds,
-  section = {entries},
-  title  = {A pyproject exemption row is not a file of lines, so it is left out, not mis-listed},
-  claim  = {A pyproject exemption row is not a file of lines, so it is left out, not mis-listed.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_entries.py -k test_census_entries_prints_one_json_line_per_entry_and_only_for_named_kinds},
-}
-
 @misc{ratchet-exemptions-collapsing-entries-into-a-glob-does-not-change-the-count,
   section = {exemptions},
   title  = {W2387: three files with two rules each is six, and so is one glob matching those three},
@@ -1429,4 +1422,60 @@
   title  = {W2306 slice 2: the list is as long as the count, a glob names each file it matches},
   claim  = {W2306 slice 2: the list is as long as the count, a glob names each file it matches.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_exemptions.py -k test_the_exemption_entries_are_exactly_the_pairs_the_count_counts},
+}
+
+@misc{ratchet-entries-pyproject-exemption-lists-one-entry-per-file-and-rule-pair,
+  section = {entries},
+  title  = {Each (file, rule) pair is one entry keyed file and rule, a glob key staying itself},
+  claim  = {Each (file, rule) pair is one entry keyed file and rule, a glob key staying itself.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_entries.py -k test_a_pyproject_exemption_lists_one_entry_per_file_and_rule_pair},
+}
+
+@misc{ratchet-entries-unparsed-or-missing-pyproject-has-no-list-and-no-table-has-an-empty-one,
+  section = {entries},
+  title  = {None is the census's UNREAD, never an empty list; an absent table is a real zero},
+  claim  = {None is the census's UNREAD, never an empty list; an absent table is a real zero.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_entries.py -k test_an_unparsed_or_missing_pyproject_has_no_list_and_no_table_has_an_empty_one},
+}
+
+@misc{ratchet-entries-census-entries-lists-the-exemption-row-and-its-count-is-the-census-value,
+  section = {entries},
+  title  = {The three exemption entries printed are the three the census row's value reports},
+  claim  = {The three exemption entries printed are the three the census row's value reports.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_entries.py -k test_census_entries_lists_the_exemption_row_and_its_count_is_the_census_value},
+}
+
+@misc{ratchet-entries-census-entries-prints-one-json-line-per-entry-of-a-named-kind-and-none-for-an-empty-table,
+  section = {entries},
+  title  = {A pyproject with no exemption table lists nothing, and a suppression row is left out},
+  claim  = {A pyproject with no exemption table lists nothing, and a suppression row is left out.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_entries.py -k test_census_entries_prints_one_json_line_per_entry_of_a_named_kind_and_none_for_an_empty_table},
+}
+
+@misc{ratchet-entries-declared-row-is-listed-once-per-unit-of-its-expressions-value,
+  section = {entries},
+  title  = {Every expression's list is as long as the number the census computes for it},
+  claim  = {Every expression's list is as long as the number the census computes for it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_entries.py -k test_a_declared_row_is_listed_once_per_unit_of_its_expressions_value},
+}
+
+@misc{ratchet-entries-declared-row-that-cannot-be-read-has-no-list,
+  section = {entries},
+  title  = {A missing table and a misshapen count baseline are UNREAD, never an empty list},
+  claim  = {A missing table and a misshapen count baseline are UNREAD, never an empty list.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_entries.py -k test_a_declared_row_that_cannot_be_read_has_no_list},
+}
+
+@misc{ratchet-entries-census-entries-lists-a-declared-row-by-its-declared-expression,
+  section = {entries},
+  title  = {A declared table lists the row that owes, keyed by its line, and not the paid one},
+  claim  = {A declared table lists the row that owes, keyed by its line, and not the paid one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_entries.py -k test_census_entries_lists_a_declared_row_by_its_declared_expression},
+}
+
+@misc{ratchet-entries-linked-pyproject-is-unread-by-the-census-and-lists-nothing,
+  section = {entries},
+  title  = {The census never counts through a link, so it and the list agree},
+  claim  = {The census never counts through a link, so it and the list agree.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_entries.py -k test_a_linked_pyproject_is_unread_by_the_census_and_lists_nothing},
 }

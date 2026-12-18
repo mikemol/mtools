@@ -31,7 +31,7 @@ would show fewer ratchets after a baseline broke.
 import os
 import re
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from mikemol.ratchet import declaration, exemptions, expression, kinds
@@ -57,6 +57,7 @@ class Row:
     floor: int
     total: int | None = None
     guessed: bool | None = None
+    declared: declaration.Declared | None = field(default=None, compare=False)
 
     def line(self) -> str:
         """Spell the row as one census line.
@@ -163,7 +164,8 @@ def exemption_rows(repo: Path) -> list[Row]:
     ⚑ AN EXEMPTION IS DEBT MOVED, NOT DEBT PAID (operator 2026-10-25): a counted allowlist entry
     removed and the same debt put in a `per-file-ignores` row makes one count fall and this one
     rise, so their sum reads unchanged and never as paydown. The row's value is
-    `exemptions.count` of the file; an unreadable pyproject is `UNREAD`, not zero.
+    `exemptions.count` of the file; an unreadable pyproject is `UNREAD`, not zero, and so is a
+    linked one, which is never read through (W2306).
 
     Returns:
         the rows in path order; empty when the repository has no pyproject.
@@ -171,9 +173,12 @@ def exemption_rows(repo: Path) -> list[Row]:
     """
     rows: list[Row] = []
     for path in _walk(repo):
-        text = _read(path) if path.name == "pyproject.toml" else None
-        if text is not None:
-            value = exemptions.count(text)
+        if path.name != "pyproject.toml":
+            continue
+        linked = path.is_symlink()
+        text = None if linked else _read(path)
+        if linked or text is not None:
+            value = None if text is None else exemptions.count(text)
             relative = path.relative_to(repo).as_posix()
             rows.append(Row(repo.name, relative, "exemption", value, kinds.FLOOR))
     return [*rows, *suppression_rows(repo)]
@@ -182,8 +187,9 @@ def exemption_rows(repo: Path) -> list[Row]:
 def _declared_row(repo: Path, item: declaration.Declared) -> Row:
     path = repo / item.path
     value = expression.evaluate(path, item.expression, item.columns)
+    total = kinds.sum_of(path)
     return Row(
-        repo.name, item.path, item.kind, value, kinds.FLOOR, kinds.sum_of(path), guessed=False
+        repo.name, item.path, item.kind, value, kinds.FLOOR, total, guessed=False, declared=item
     )
 
 

@@ -69,6 +69,27 @@ def _picked(header: list[str], columns: Sequence[str]) -> list[int]:
     return [header.index(name) for name in columns]
 
 
+def tallies(path: Path, columns: Sequence[str]) -> list[tuple[str, int]] | None:
+    """Read a table's data lines, each with the sum of its named cells.
+
+    The one reading of a column expression: `evaluate` adds these up and `entries` lists them, so
+    the number and the list cannot disagree (W2306).
+
+    Returns:
+        (line, sum) per data row; None when the file is a link or cannot be read.
+
+    """
+    if path.is_symlink():
+        return None
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    header, body = _table(text)
+    where = _picked(header, columns)
+    return [("\t".join(row), sum(_cell(row, index) for index in where)) for row in body]
+
+
 def evaluate(path: Path, name: str, columns: Sequence[str] = ()) -> int | None:
     """Compute a declared ratchet's value under its expression.
 
@@ -83,15 +104,9 @@ def evaluate(path: Path, name: str, columns: Sequence[str] = ()) -> int | None:
         return kinds.value_of(path)
     if name == FILE_RULE_COUNT:
         return kinds.sum_of(path)
-    if path.is_symlink():
+    counted = tallies(path, columns)
+    if counted is None:
         return None
-    try:
-        text = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        return None
-    header, body = _table(text)
-    where = _picked(header, columns)
-    cells = [[_cell(row, index) for index in where] for row in body]
     if name == SUM_OF_COLUMNS:
-        return sum(sum(row) for row in cells)
-    return sum(1 for row in cells if any(row))
+        return sum(count for _line, count in counted)
+    return sum(1 for _line, count in counted if count)
