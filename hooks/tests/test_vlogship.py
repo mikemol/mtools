@@ -49,7 +49,7 @@ class _Ingest(http.server.BaseHTTPRequestHandler):
         self.send_response(server.status)
         self.end_headers()
 
-    def log_message(self, format: str, *args: object) -> None:
+    def log_message(self, fmt: str, *args: object) -> None:
         """Say nothing: the server's record is `seen`."""
 
 
