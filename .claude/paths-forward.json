@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3749,
+  "counter": 3775,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -63656,25 +63656,23 @@
     {
       "symbol": "W2752",
       "title": "Retire the boolean-positional ruff exemption in each Codon-prepped dist once Codon accepts a bare star; waldo's six sites first",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W1319"
       ],
       "touches": [
         "websubset"
       ],
-      "blocked_on": [
-        "W3709"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "blocked on nemik:W2609 for the star; the options-object route is open now: ask whether the fleet wants the exemption retired by options objects (a design change per dist) or kept until the star compiles, and if retired, mint one card per dist in census order",
-      "evidence": "2026-11-27T17:10:43Z: 2026-11-27 NEXT (1) DONE: the census went to luthen-observability on W2002 (message id 24230bc0), 100 findings per dist, waldo's six equal their six sites. NEXT (2) ASKED: nemik-25 was asked whether any Codon release since 0.20.3 changed bare-star acceptance (message id 59e51cb8); the only named holder of the Codon umbrella is nemik:W561 (cited in W1319's evidence), so the card is blocked on it, kind agent, until nemik answers with the version and reading or names the waypoint that holds it. (3) stands: mint nothing per dist until then. | 2026-11-27T17:17:17Z: 2026-11-27 nemik-25 ANSWERED: Codon 0.20.3 (nemik's pin, MODULE.bazel line 181), measured today with that binary: a bare * in a signature is still a syntax error (def f(a: int, *, flag: bool = False): syntax error, unexpected ',' at 1:16, exit 1); a plain boolean positional with a default compiles and runs; fixing WITHOUT a star compiles (an options object, nemik's RankOptions pattern, and an int mode parameter ran correctly). Not known: whether any release NEWER than 0.20.3 changed it (only the pinned binary was run). Held at nemik:W2609 (minted, caused by mtools:W2752; re-runs the two probes on every pin bump and says if the star ever compiles); nemik also counts the wall in tools/codon_walls.py BARE_STAR and docs/codon-walls.md line 40 (W2077, measured 2026-11-05). Probes in git: refs/ask/mtools-w2752-codon-kwonly = f97df2f3a54dff58baa532781ce3208f9bfd2f68 (kwonly.py, fbt_options.py). CONSEQUENCE: adding * to the 100 sites re-adds the keyword-only enforcement Codon forbids; an options object does not. The census (100 sites) stands; per-dist retirement by options objects is a separate design choice for the owners of each dist.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-11-27T17:10:43Z: 2026-11-27 NEXT (1) DONE: the census went to luthen-observability on W2002 (message id 24230bc0), 100 findings per dist, waldo's six equal their six sites. NEXT (2) ASKED: nemik-25 was asked whether any Codon release since 0.20.3 changed bare-star acceptance (message id 59e51cb8); the only named holder of the Codon umbrella is nemik:W561 (cited in W1319's evidence), so the card is blocked on it, kind agent, until nemik answers with the version and reading or names the waypoint that holds it. (3) stands: mint nothing per dist until then. | 2026-11-27T17:17:17Z: 2026-11-27 nemik-25 ANSWERED: Codon 0.20.3 (nemik's pin, MODULE.bazel line 181), measured today with that binary: a bare * in a signature is still a syntax error (def f(a: int, *, flag: bool = False): syntax error, unexpected ',' at 1:16, exit 1); a plain boolean positional with a default compiles and runs; fixing WITHOUT a star compiles (an options object, nemik's RankOptions pattern, and an int mode parameter ran correctly). Not known: whether any release NEWER than 0.20.3 changed it (only the pinned binary was run). Held at nemik:W2609 (minted, caused by mtools:W2752; re-runs the two probes on every pin bump and says if the star ever compiles); nemik also counts the wall in tools/codon_walls.py BARE_STAR and docs/codon-walls.md line 40 (W2077, measured 2026-11-05). Probes in git: refs/ask/mtools-w2752-codon-kwonly = f97df2f3a54dff58baa532781ce3208f9bfd2f68 (kwonly.py, fbt_options.py). CONSEQUENCE: adding * to the 100 sites re-adds the keyword-only enforcement Codon forbids; an options object does not. The census (100 sites) stands; per-dist retirement by options objects is a separate design choice for the owners of each dist. | 2026-12-18T22:50:26Z: Landed 59db9067f and 984a0b913 on origin/main (stack14); Codon probe readings recorded on W3734.",
       "issued_at": "2026-11-19T04:29:59Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W2002",
-      "last_worked": "2026-12-18T17:57:25Z",
+      "last_worked": "2026-12-18T22:50:26Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261218T225026Z"
     },
     {
       "symbol": "W2753",
@@ -64479,39 +64477,51 @@
     {
       "symbol": "W2791",
       "title": "regen_baseline: take the bazel invocation id and read exactly that run's shard logs from BuildBuddy, so one run is proved by construction",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "check_mutants"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3750",
+        "W3751",
+        "W3752",
+        "W3753",
+        "W3754",
+        "W3755",
+        "W3756"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Recut the design note against the seven required rows: R1 name a git state (read the BUILD file and the old baseline with git show at a sha) and tie the invocation to it through build metadata or state the pairing as a limit (first measurement: buildMetadata and workspaceStatus in one GetInvocation reply); R2 check label SET equality, refuse a duplicate label, check each log's i/N against its label (the six shards=1 dists declare //DIST:mutants); R3 require exactly one testResult event per label or refuse naming it (a fail-then-pass shard is a flake, a blocker); R4 check downloaded bytes against the uri's length and sha256; R5 retire the id-less regen paths or have them write invocation: none; R6 resolve the endpoint with mikemol.endpoints.resolve.base_url (W1419), turning its None into the refusal; R7 fix the facts the sources contradict (hooks has 597 shards at both shas, not 433; the download route was measured 2026-11-20, 200 and 2,827 bytes; the runner reads no BUILD file and takes an explicit TESTLOGS). Then the 6 LIMITS rows.",
       "evidence": "2026-11-20T00:09:50Z: FROM github-00 2026-11-19 (W2777 review): the one-run proof for --regen-baseline exists elsewhere in our tooling: buildtel's bb_log reads a run's logs BY INVOCATION ID from BuildBuddy, and the bes-logs skill documents the GetInvocation RPC. A regen that takes the invocation id and reads exactly that run's shard logs proves one run by construction instead of inferring it from the local testlogs directory (where neither test.log nor test.xml carries the id: read 2026-11-19). It is the follow-up to W2777's stated limit (same-layout logs of an older run can still mix). Blocked on W2777 landing: this extends the verb that entry adds. ESTIMATE as_of 2026-11-19, basis guess, low confidence, not a CPU effect: cost ~2 attempts and ~1500 CPU-s (a check_mutants change over the same file as W2777, tests planted with a fake BES reply); EFFECT on escapes: a baseline regenerated from a mix of runs is a silently wrong debt record; frequency unknown (it needs two runs of one layout with bytes that differ in the cells), 0 to 1 per quarter, guess. Not read: bb_log and the BES RPC shape beyond the skill text. | 2026-11-20T06:17:59Z: 2026-11-20 READ: buildtel's mikemol-buildlog (bb_log.py) reads an invocation's BUILD LOG TEXT via GetEventLogChunk anonymously (in-cluster host buildbuddy-web.buildbuddy.svc.cluster.local:8080, the port bb_records uses; 127.0.0.1:31080 refused from this shell). That text carries test output only for FAILING tests (--test_output=errors), so it cannot give a PASSING mutation shard's cell lines. GetInvocation on invocation 32e98977 (a //pathsforward:all run) answered 200, 1,050,900 bytes, with keys including event, targetGroups, hasChunkedEventLogs=true, lastChunkId; the 'event' list held only 16 events (buildMetadata, buildMetrics, configuration, expanded, finished, optionsParsed, started, workspaceStatus and the like) and NO testResult events: the test events live in chunked event logs, not inline. So the by-invocation reader must go through targetGroups or the chunked BEP, then fetch each shard's test.log by its bytestream URI. NOT YET READ: the targetGroups shape and the download route for a cache file. The existing bb_log reader is for the text log and does not do this; the card's premise (reuse bb_log) is half true: same host, port and anonymous access, a different RPC. W2726's comparer needs the same reader. | 2026-11-20T06:18:37Z: 2026-11-20: gate repair first (velocity-first rule): held until b102's W2774 lands; ordering, not a code dependency (github-00's ruling 2026-11-20, option a). I keep building it in a scratch tree meanwhile. It goes ready the moment W2774 lands. | 2026-11-20T06:44:28Z: 2026-11-20 MEASURED (probe, anonymous, in-cluster host buildbuddy-web.buildbuddy.svc.cluster.local:8080): POST /rpc/BuildBuddyService/GetTarget {requestContext:{}, invocationId, targetLabel, status:0} answers 200 for //pathsforward:mutants_24 of invocation 32e98977-bf6e-49f3-a1cb-a8ff4046ac62 with targetGroups[].targets[] carrying files, testResultEvents (id.testResult.label/run/shard/attempt, testResult.status, testActionOutput [test.log, test.xml] each with a bytestream URI) and testSummary; GET /file/download?bytestream_url=<that uri>&invocation_id=<id> answered 200 with the shard's test.log, 2,827 bytes, the 'pathsforward shard 24/36: ATTEMPTED 26 def-site(s)' report W2777's verb parses. So a regen that names an invocation id reads exactly that run's logs by construction, and the same reader serves W2726's BES-pair comparer. NOT YET READ: how GetInvocation's targetGroups lists every label of a dist's mutants shards (a page limit?); what GetTarget answers for a target with more than one attempt or run. The probe files are in the session scratchpad, untracked. | 2026-11-20T07:45:31Z: 2026-11-20: gate repair first (velocity-first rule): held until W2800 lands (bootstrap step ii); ordering, not a code dependency (github-00's ruling 2026-11-20, option a). I keep building it in a scratch tree. | 2026-11-28T14:36:51Z: 2026-11-28 DESIGN STEP DONE, read-only, no bazel: .claude/design/W2791-regen-baseline-invocation.md (untracked, notes). MEASURED on one real fence invocation (11 targets, 8 mutants shards) over two read-only BuildBuddy RPCs, endpoint taken from the endpoints directory (the loopback NodePort in the bes-logs skill is retired and answers nothing, so that skill's example address is stale; reported here, the skill is not mine to edit): GetInvocation answers targetGroups, 3 groups, with metadata.label per target and testSummary on the PASSED group; GetTarget answers targetGroups with testResultEvents (run, shard, attempt) and a test.log testActionOutput whose uri is a bytestream address. The design: --regen-baseline DIST --invocation ID, the shard count must equal the BUILD file's, the last attempt per (run, shard), refuse on any gap, the id recorded in the baseline header, five plants named. NOT MEASURED, stated in the note: whether GetInvocation pages targets (433-shard hooks dist unread), the download route's response, multi-run targets. DISCLOSURE: I overwrote an earlier untracked scratchpad probe named bes_shape.py with a new read-only shape printer, so the earlier probe is lost (the card's evidence already said those probe files were untracked in the scratchpad). Next: send the design to github-82 after the pause lifts, build in a scratch tree behind W3108 (a runner edit needs a cut and the runner's gate). | 2026-11-28T14:38:34Z: 2026-11-28: github-82 asked for the note in git. Committed by plumbing: wip/mtools-W2791 at e63760dda245cb74353a301dc6e16ee86f15cefa (tree d89e1863a8b62bc8ba7c81bd5deb0ab59081ed15, parent main 4048d08f), one file added. Sent. Local only, not pushed. github-82 reads it from git objects in rank order after the critical-path reviews. The pause: the operator is reviewing W3108's shape, github-82 proposed holding resources not work and unpausing W3143, W3091, W3093 and W3071; nothing changes until the operator answers, so this card stays on W3108. | 2026-11-28T17:30:57Z: 2026-11-28 W3147 (github-82's layers audit of the composed top 20): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: it makes a baseline regeneration provable by construction (an invocation id), a hardening of a tool no refused stack waits on today. | 2026-11-29T18:25:06Z: 2026-11-29 SLICE 1 BUILT in a fresh scratch mtools-W2791 (on 4048d08f, uncommitted): check_mutants/invocation_logs.py, the PURE half of the design, no request and no file read: shard_labels(reply, dist, shards) reads a GetInvocation reply into the labels //DIST:mutants_N, each once, in shard order, and refuses a reply with no target groups, a group that lists fewer targets than its totalCount (a paged answer it does not follow), and a shard count other than the BUILD file's; log_uri(reply, label) reads a GetTarget reply into the test.log uri of the highest (run, attempt), and refuses an event that names another label, a reply with no event, and a last attempt with no test.log (an earlier attempt's log is never taken in its place). check_mutants/test_invocation_logs.py: 13 pass (9 test functions, one over five malformed replies), every reply planted as data in the shape the card measured. The root pyproject.toml gains the per-file entry every root test file has (test_invocation_logs.py may assert). NOT DONE: the transport (the endpoint from the directory, the two RPCs, the download route, still unmeasured), the plant that a log of another invocation id is not read (it belongs to the transport: every request carries the id), the --invocation flag in mutate_runner.py, the id in the baseline header, BUILD wiring for the new test, warrants, bazel. STILL UNMEASURED from the design note: whether GetInvocation pages on a 433-shard run, the download route's response, a retried or multi-run target's real reply. The design itself (wip/mtools-W2791 e63760dd) has no reviewer verdict yet. | 2026-11-30T06:49:34Z: 2026-11-30 REVISE from github-82 (github:W306): 42 numbered claims, 7 required rows, 6 LIMITS rows; verdict host-durable change-mtools-W2791-design-review.json, retro github:R721; the threat population was a baseline silently regenerated from a mixed or incomplete run by mistake. The bes-logs skill's stale address is github-82's to route (github:W305). | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged.",
       "issued_at": "2026-11-20T00:08:58Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-03T19:54:23Z",
+      "last_worked": "2026-12-18T21:16:33Z",
       "ticks_blocked": 0,
       "completed": null
     },
     {
       "symbol": "W2792",
       "title": "ratchet-residue: read_baseline returns (value, problem) pairs where a typed error would carry the problem",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "check_mutants",
         "soundness"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3766",
+        "W3767",
+        "W3768"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "On github-82's verdict: run //:test_mutate_runner, //:ruff and //:mypy_check_mutants on this ref, then submit",
       "evidence": "2026-11-20T00:09:50Z: RESIDUE of the W2777 review (github-00 2026-11-19): the module's older (value, problem) convention in read_baseline (and any other pair-returning reader in check_mutants) is pre-existing and not widened into the W2777 entry, which makes its own new functions raise one typed BaselineMergeError. This card converts the older readers. Blocked on W2777 because it shares mutate_runner.py. ESTIMATE as_of 2026-11-19, basis guess, not a CPU effect: cost ~1 attempt and ~1000 CPU-s; effect on escapes: removes a discard-the-problem class (the R1 defect of this review) from the older readers; interval 0 to 1 per half-year, guess. | 2026-11-20T08:34:17Z: 2026-11-20 CENSUS (read-only, by grep over the repo, as of main 66a28a85): in check_mutants/mutate_runner.py the (value, problem) pair readers are read_baseline (line 1958, -> tuple[dict[str, str], str], empty string meaning clean) with THREE callers (known_baseline about 2014, write_baseline about 2135, main about 2302, which takes [1] only) and FOUR test calls (check_mutants/test_mutate_runner.py 2165 to 2171 asserting ({}, '') and the problem text); portable_python (1453, -> tuple[str, str]) is a pair of (python, note), a different shape, to read before deciding; _row (404) is a (int, int, str) record, not a problem pair. ratchet's read_baseline (ratchet/core.py 107) returns (BaselineState, keys), a state enum, not a problem string: out of scope. The empty-string sentinel for 'no problem' is the maybe-result. NOT DONE: the conversion; planted cases first. | 2026-11-28T09:20:05Z: 2026-11-28: already a single landable unit (one typed error, three callers, four test calls), so not atomized further. It edits check_mutants/mutate_runner.py, which needs a cut and the runner's gate, so it is held on W3108 (update-chain pause, operator L266799) and lifts with it. | 2026-11-29T14:43:04Z: 2026-11-29 BUILT in scratch tree mtools-W2792 (uncommitted, on main): read_baseline now returns the cell map and raises BaselineReadError (new, the base class) for a missing named slice, a line that is not verdict-and-cell, an unknown verdict, or a repeated or out-of-order cell. BaselineMergeError became its subclass (the merge refusals keep their type), known_baseline was deleted as a wrapper with no remaining reason, and the FOUR production callers were converted: baseline_gate, merged_baseline (via the reader), regen_baseline, and the cli --check-baseline. The card's census listed three callers and missed a FOURTH in another file, mutants_gen.slices_of, which now turns BaselineReadError into SiteDataError with the same text. Tests: the existing read-sorted test now asserts the typed raise for the disorder and the bad-verdict cases, and a new test (a malformed dist baseline is a site data problem naming the bad line) plants the generator path that had no test. RUN: check_mutants/test_mutate_runner.py 160 of 160 pass under the hooks venv with PYTHONPATH of check_mutants, fence, mutation, mutantcell and procrun src. One warrant appended by mikemol-gen-warrants --layout atom --write --prune check_mutants mutate_runner=mutate_runner (1 appended, 0 stale). The edit gate refused my first parallel attempt because each edit was judged against an unconverted file, so I went in sequential steps that each pass (a raising load_baseline beside the old reader, the callers, the deletion, then a rename). NOT DONE: portable_python (a different shape, still to decide), the commit, the review ref to github-00, bazel (//:test_mutate_runner, //:ruff, //:mypy_check_mutants) and the grid for mypy over the converted modules. | 2026-11-29T16:33:57Z: 2026-11-29 REVIEW REF CUT: review/W2792-baseline-read-error b574de102f5fa40b6fedc25a1825626d6a4ffa87 (one commit over 4048d08f9, by plumbing from scratch mtools-W2792). Sent to github-82 for cold review. BaselineReadError raised by read_baseline, known_baseline deleted, four production callers converted (the fourth, mutants_gen.slices_of, was not in this card's census). Local: test_mutate_runner 160 of 160. NOT RUN under bazel yet. portable_python left out as a different shape. | 2026-11-29T16:36:49Z: 2026-11-29 CALLER CENSUS FROM THE CODE (github-82's ask, github:W120). Search: grep for read_baseline and known_baseline over the whole scratch tree (py, bzl, sh, bazel) and over every sibling repo's py. In the tree, mutate_runner.read_baseline has FIVE call sites and no other: baseline_gate (2268), merged_baseline (2391, uncaught there, caught by both of its callers write_baseline 2417 and regen_baseline 2508), regen_baseline's own read (2506), the --check-baseline arm of cli (2543), and mutants_gen.slices_of (229). known_baseline has zero hits. NO SIXTH: the other hits are ratchet.core.read_baseline, a different function, and in sibling repos the files that hit (gabion, linux-sources, substrate, luthen checks) are disjoint from the three files outside mtools that mention mutate_runner at all (skills scripts/commit_pin.py and its gate worktree copy, luthen luthen_series_export_test.py), so no sibling calls this reader. WHAT EACH CALLER'S CALLER READS on a malformed file: baseline_gate returns 1 with a mutate: line, so the shard FAILS (before: also a failure, by a None check); write_baseline, regen_baseline and --check-baseline return 1 with the same line and write nothing; slices_of raises SiteDataError, which the generator's main catches at its one except (line 520) with its other site-data problems. NO VERDICT CHANGES for 'no baseline': an absent file still reads as the empty dict (test line 2898), only a malformed file or a missing named slice raises. Not yet shown by a test: the mutants_gen exit status on that path, beyond the new test that names the bad line. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged.",
       "issued_at": "2026-11-20T00:09:04Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-03T19:54:23Z",
+      "last_worked": "2026-12-18T22:37:28Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -64584,36 +64594,44 @@
     {
       "symbol": "W2796",
       "title": "Submit refusal remedy text must be computed from the queue's actual state, not a fixed 'take X first --status working'",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3769",
+        "W3770",
+        "W3771"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Gate the recut (the four round tests, test_round_order, hooks graph_fresh, ruff, the round_check and round_wire site suites), then submit it as a stack once W3272 says whether the queue files ride with it",
       "evidence": "2026-11-20T00:27:10Z: FROM github-00 2026-11-20 and my own b101 resubmit: the gate's submit refusal said 'W2780, W2726 are in this repository's round and ready, but the working set includes W2788, W2793, which is not: take W2780 first with --update W2780 --status working; then W2726', while both were ALREADY working in the queue (they were stale-working: designed, approved, not in hand). The text does not match the queue, and following it was impossible. The remedy must be computed from the queue's actual state: if the named cards are already working, say that a working card holds the round slot and that an honest not-in-hand card should be set ready or the higher-band card named, rather than telling the agent to set working. ESTIMATE as_of 2026-11-20, basis analogue (tonight's 3 submit refusals of this shape, b101 twice and b102 twice), low confidence, not a CPU effect: cost ~2 attempts and ~1500 CPU-s (a hooks round-check message and a test); EFFECT on attempts per landing: removes the guesswork that cost me a wrong order of two attempts and a round trip with github-00 per occurrence; interval 0 to 2 refused submits avoided per week, guess. Round check not read yet. | 2026-11-20T00:31:54Z: READ 2026-11-20: hooks/src/mikemol/hooks/round_check.py composition(round_cards, ready, working) (line 75). 'working' is the STACK's own working set (the waypoints the stack names), not queue status; skipped = [s for s in round_cards if s in ready and s not in doing]; the refusal fires when the stack names a card outside the round while ready round cards are skipped, and its remedy is always 'take FIRST first with --update FIRST --status working; then the rest' (lines 100 to 104). The message never looks at the queue status of the skipped cards, so when a skipped card is ALREADY status working (a stale-working card: designed, not in hand, no live stack names it) the command is a no-op and the refusal cannot be satisfied by following it, which is exactly what happened to b101 and b102 tonight. PLANTS: composition with a skipped round card that is already working must say so and name the way out (set it ready if not in hand, or name it in this stack, or block it on its real blocker), not repeat the set-working command; composition with a genuinely ready skipped card keeps today's message. Where the ready set is built (round_wire) not read yet: whether it includes working cards, which decides whether the fix is in composition's inputs or its text. | 2026-11-20T01:05:43Z: READ 2026-11-20, THE MECHANISM: hooks/src/mikemol/hooks/round_wire.py reads the queue as a stack submit sees it (lines 244 to 266): the stack's own cards are the working set, and EVERY OTHER card whose queue status is working reads as READY (_submitted_status, line 240: ready if card status == working), so that a stray mark neither refuses a stack inside the round nor counts as work in hand. Consequence: at submit, a round card that is working in the queue but not named by the stack is read as ready and is SKIPPED, and the remedy 'take X first with --update X --status working' can NEVER satisfy the check for it, because the check re-reads that working mark as ready. The only honest exits are: name the card in the stack, set it blocked on its real blocker, or have it not ready (done, blocked). Tonight's resolution of W2780 (blocked on W2793 by ordering) and W2726 (ready then working again) was by luck of the stack changing. FIX: composition's text must be computed from this: for a skipped round card say 'a card the stack does not name reads as ready here whatever its mark: name it in the stack, or block it on what it waits for'; never recommend --status working for a card the stack does not name. PLANT: round_wire with a queue where a round card is working and a stack that does not name it: the refusal must NOT contain '--status working' for that card. Estimate as on the card. | 2026-11-20T02:02:24Z: APPROVED 2026-11-20 by github-00 with two WORDING FIXES (remedy text is what a session acts on). (1) 'name it in the stack' is legitimate only when this stack CARRIES THAT CARD'S WORK; naming a round card in a stack that does not do its work puts a false card on the landing (the trailer mismatch gcalculus had to repair, gcalculus:W447): write 'name it in the stack only if this stack carries its work'. (2) 'set it ready only if it is genuinely in hand' is BACKWARDS: a card goes READY when nothing is building it: write 'or set it ready if nothing is building it now'. The three exits: carries its work, so name it; waiting on something, so block it on that; not being built, so ready. PLANT THE WORDING of each exit so a later edit cannot invert one again. Design otherwise as sent: text only, semantics intact, the line-351 test kept, plants: working-not-named card (no --status working printed, three exits named), ready card (today's text), a mix. | 2026-11-20T02:10:38Z: BUILT 2026-11-20: review/W2796-round-remedy-text 8e9afb4a (base 9ea59144, 8 hooks paths) sent to github-00. composition gets an optional marked parameter, round_wire records the cards a submit re-read from working to ready (as_submitted via _swapped, _marked_symbols), the three exits are constants pinned word for word (CARRIES_EXIT, WAITING_EXIT, IDLE_EXIT, github-00's wording), plants through composition and through the real submit path, one existing test adapted at line 365 as agreed. RUN AT THE SHA in a fresh detached worktree: bazel test of the four round tests, test_round_order, //hooks:graph_fresh and //:ruff all PASS. No stack yet: a hooks stack needs W2774 landed first (the shard guard). | 2026-11-20T02:11:57Z: github-00 PASS-SUBMIT at 8e9afb4a (review/W2796-round-remedy-text), 2026-11-20: round_check.py read in full, the exit constants carry the ruled wording, a marked card gets the exits and never the set-working command, a ready card keeps today's text, a mix splits correctly; marked defaults to an empty tuple, callers untouched; green at the sha for all seven targets in a fresh detached tree. QUEUED behind b102: a hooks stack is refused by the shard guard until W2774's 433 shards (hooks/BUILD.bazel) have landed, so this card is blocked on W2774 by that guard, a real dependency, not an ordering preference. Stack it right after b102 and send the landed sha. | 2026-11-20T07:45:33Z: 2026-11-20: HELD UNTIL W2800 LANDS, A REAL DEPENDENCY: its stack adds test_round_check_marked.py and test_round_wire_marked.py, which the sandbox tests refuse until W2800 lands (b102, BES f64273b0). | 2026-11-28T17:42:17Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged. | 2026-11-29T18:48:02Z: 2026-11-29 RECUT ONTO MAIN in worktree mtools-W2796-recut (detached at 4048d08f, uncommitted). The reviewed ref 8e9afb4a (github-00 PASS-SUBMIT 2026-11-20, base 9ea59144) does not merge clean: git merge-tree reports ONE conflict, in the generated hooks/warrants.bib. Main changed NONE of the five hand-written paths since that base (diff --stat empty), so they were taken byte for byte from 8e9afb4a (git checkout of the five paths) and the generated files redone by their tools over main: graph (2 files), warrants (7 appended, 0 stale), site packages (235 files written). LOCAL: the four round test files and test_round_order 42 of 42. DECLARED MUTANTS: round_check.py first read 6 cells, 1 not killed: the row later-skipped-cards-dropped-from-the-refusal named a line the reviewed change rewrote (skipped[0] became owed[0], indented one level), a stale pattern main gained after the review's base; repointed, and the rerun reads 6 cells, 0 not killed. round_wire.py: 13 of the first 14 rows killed; the one not killed, ready-card-in-the-gate-still-demanded, is a RECORDED SURVIVOR on main (hooks/mutants-baseline.txt line 31), not caused by this change; the rest of that grid is still running. So the recut differs from the reviewed ref by one mutants.regex row and the regenerated files, which the reviewer has not seen. NOT DONE: wait for the round_wire grid, regenerate sites after the regex edit, cut the ref, bazel, tell github-82 what differs from 8e9afb4a, then the stack. | 2026-11-29T18:51:14Z: 2026-11-29 RECUT CUT: review/W2796-round-remedy-text-recut 94f762b974f8b55b09c3a1b89f8fa06ef0dafd0c (one commit over main 4048d08f, 14 paths). The five hand-written paths equal the approved 8e9afb4a (git diff --stat against it is empty, checked after the mutant runs ended, since the runner edits source in place). What the reviewer has NOT seen: one mutants.regex row repointed, and the regenerated graph, warrants and five site BUILD files (commit_counts, payload, round_check, round_wire, stamps). round_wire's declared grid finished: 28 cells, 1 not killed, the recorded survivor ready-card-in-the-gate-still-demanded (hooks/mutants-baseline.txt line 31 on main); round_check 6 cells, 0 not killed. NOT RUN under bazel at this sha. Sent to github-82 as a delta on an approved ref. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged.",
       "issued_at": "2026-11-20T00:27:03Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-03T19:54:23Z",
+      "last_worked": "2026-12-18T23:20:02Z",
       "ticks_blocked": 0,
       "completed": null
     },
     {
       "symbol": "W2797",
       "title": "pathsforward: pin store.py's queue companion suffixes (.json .md .ledger .flock .export.json) to a literal test, the writer half of landing_verify's QUEUE_SUFFIXES copy",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3773",
+        "W3774",
+        "W3775"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Gate the ref (pathsforward ruff and test_store_companions), send github-82, and land it with or after W2778 so the two halves of the pin meet",
       "evidence": "2026-11-20T04:50:43Z: 2026-11-20: minted by W2778's build: the verifier cannot import the writer, so the writer's half of the pin is its own card. ESTIMATE as_of 2026-11-20, basis guess: own cost ~1 attempt, ~600 CPU-s (a pathsforward grid run); effect on landings: 0 CPU-s per landing, escapes: a writer change to a companion suffix fails a named test instead of making the verifier refuse a legitimate queue file. | 2026-11-20T04:55:43Z: 2026-11-20: BUILT pathsforward/tests/test_store_companions.py (2 tests; a planted MIRROR='.markdown' fails it naming landing_verify.QUEUE_SUFFIXES, reverted) and the warrants; review branch review/W2797-store-companion-pin 1584b0719025695c46d523c093b9dfeb3601c0bd sent to github-00; bazel //pathsforward:all running at that sha. | 2026-11-26T22:29:28Z: 2026-11-26 EDGE REPAIRED (github-82, W2979): this follow-up only REFINES its parent, whose built, reviewed fix waits to land, so its enables edge to the parent is cleared (the parent no longer waits on its sequel; nemik-rank had hidden the parent as an umbrella). The child keeps its own blockers and its caused_by. | 2026-11-29T18:53:36Z: 2026-11-29 r2 BUILT AND CUT on main: review/W2797-store-companion-pin-r2 85b0e73cee8fcb5bbd026a6cb067b34038faa03d (one commit over 4048d08f, supersedes 1584b071 which was on 9ea59144). WHY r2: the first cut pinned FOUR companions read from store.py alone; github-82's review of W2778 (rows 23 and 24) found the writer names a FIFTH, .marks.jsonl, in marks.py (MARKS), and W2778's verifier now allows six suffixes. The test reads store.MIRROR, LEDGER, FLOCK, EXPORT and marks.MARKS, pins the five companions and the verifier's six in order, and checks sibling for each. LOCAL: 3 of 3 pass; warrants 3 appended, 0 stale. Test-only. A MISTAKE CAUGHT AGAIN: the graph generator wrote pathsforward/dag.bzl and graph.json, which pathsforward does not have on main; removed (the same as waldo under W3282). NOT RUN under bazel. The title of this card still lists five suffixes with .json; the pin is the state suffix plus five companions. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged.",
       "issued_at": "2026-11-20T04:50:29Z",
       "minted_during": "interrupt",
       "caused_by": "W2778",
-      "last_worked": "2026-12-03T19:54:23Z",
+      "last_worked": "2026-12-18T23:27:09Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -80990,38 +81008,51 @@
     {
       "symbol": "W3638",
       "title": "Make ordered, render, payload and atomize read the namespace table's ranked flag so an unranked card is not ranked",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "file:pathsforward/src/mikemol/pathsforward/model.py"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3757",
+        "W3758",
+        "W3759",
+        "W3760"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "",
       "issued_at": "2026-12-18T04:44:27Z",
       "minted_during": "interrupt",
       "caused_by": "W2410",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-18T21:34:31Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3639",
       "title": "Widen the W-only Waypoint trailer patterns in landed, ghosts, the rego _symbol rule, realizable and suppliers",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "file:pathsforward/src/mikemol/pathsforward/landed.py"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3761",
+        "W3762",
+        "W3763",
+        "W3764",
+        "W3765"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "",
       "issued_at": "2026-12-18T04:44:31Z",
       "minted_during": "interrupt",
       "caused_by": "W2410",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-18T21:57:54Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3640",
@@ -81705,11 +81736,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-18T22:35:58Z: 2026-12-18 BUILT as wip ref wip/mtools-W3675-s2 ae41815cf (base main 2827a83f2): mutantcell eval.run takes the cap and spawns under prlimit --cpu=N; missing prlimit raises CannotRunError, main returns CANNOT_RUN with no record; 2 new tests, 2 declared mutants (prlimit-cap-dropped, missing-prlimit-runs-bare), 2 warrants generated. Checked in extract x184 under the session scratchpad: ruff, format, mypy, pytest, mutant lint clean, mutants_gen changes nothing else. Not submitted: needs a hooks companion for the pace guard and whole review. Extract x184 and its tar and temp index removed after this note. | 2026-12-18T23:19:12Z: 2026-12-18 stack15 cut on main 722463fdb: wip/mtools-W3769-s2 f386795a2 (hooks companion: vlogdetach through runproc.detach, hooks pyproject count 28 to 26) then wip/mtools-W3675-s3 41561e25f (this card). Extracts x186 (hooks) and x184 (mutantcell) under the session scratchpad: ruff, format, mypy, tests, warrants, graph, sites and mutant lint clean; shard dry run None. Extract x186 and its tar and temp index removed after this note. Sent whole for review, no slot word asked. | 2026-12-18T23:26:13Z: 2026-12-18 host REVISE F1/F2 fixed in wip/mtools-W3675-s3 9e14fe89e: prlimit_path returns str and raises CannotRunError itself, run has no branch; the missing-prlimit test plants shutil.which; mutant missing-prlimit-is-not-refused (raise to return sys.executable) is killed by the CANNOT_RUN assertion. F5 read: kubectl exec on the buildbuddy executor pod (read-only ls) shows /usr/bin/prlimit present in the executor image; local host /usr/bin/prlimit. Checks in extract x188 (removed with its tar): ruff, format, mypy, pytest, mutant lint clean, warrants no drift. Card for F3 (cap_note reads the harness cap) goes under W3676.",
       "issued_at": "2026-12-18T12:34:08Z",
       "minted_during": "interrupt",
       "caused_by": "W2640",
-      "last_worked": null,
+      "last_worked": "2026-12-18T23:26:13Z",
       "ticks_blocked": 0
     },
     {
@@ -82320,24 +82351,21 @@
     {
       "symbol": "W3709",
       "title": "waldo's six boolean-positional parameters become options objects and its boolean-positional per-file ruff lines go",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W2752"
       ],
       "touches": [],
-      "blocked_on": [
-        "W3733",
-        "W3734"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "",
-      "evidence": "",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-18T22:50:22Z: Children W3731 to W3734 done; landed 984a0b913, 59db9067f, 722463fdb on origin/main (stack14).",
       "issued_at": "2026-12-18T17:57:25Z",
       "minted_during": "interrupt",
       "caused_by": "W2752",
-      "last_worked": "2026-12-18T18:29:25Z",
+      "last_worked": "2026-12-18T22:50:22Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261218T225022Z"
     },
     {
       "symbol": "W3710",
@@ -82799,40 +82827,40 @@
     {
       "symbol": "W3733",
       "title": "waldo: custody.require_identity takes a named Chosen record in place of the as_current_user boolean",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3709"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "wip/mtools-W3733-code on main, extract check, then batch with the other waldo site cards",
-      "evidence": "2026-12-18T18:53:57Z: wip/mtools-W3733-code bfcf0deda (base 2827a83f2): require_identity(identity) with custody.CURRENT_USER as the explicit spelling; no caller outside waldo's test; mutant current-user-by-default replaced by blank-identity-accepted. Scratchpad extract x172 (removed after this line): waldo ruff, format, mypy, pytest clean, MUTATE_LINT clean, warrants no drift. The mutant grid is not run locally. Not submitted: it lowers no count until W3734, so it rides with W3731, W3732 and W3734 in one stack with the host's whole review.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-18T18:53:57Z: wip/mtools-W3733-code bfcf0deda (base 2827a83f2): require_identity(identity) with custody.CURRENT_USER as the explicit spelling; no caller outside waldo's test; mutant current-user-by-default replaced by blank-identity-accepted. Scratchpad extract x172 (removed after this line): waldo ruff, format, mypy, pytest clean, MUTATE_LINT clean, warrants no drift. The mutant grid is not run locally. Not submitted: it lowers no count until W3734, so it rides with W3731, W3732 and W3734 in one stack with the host's whole review. | 2026-12-18T22:50:17Z: Landed 984a0b913 on origin/main (stack14).",
       "issued_at": "2026-12-18T18:29:25Z",
       "minted_during": "interrupt",
       "caused_by": "W3709",
-      "last_worked": "2026-12-18T18:53:57Z",
+      "last_worked": "2026-12-18T22:50:17Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261218T225017Z"
     },
     {
       "symbol": "W3734",
       "title": "waldo: its two boolean-positional ruff rules come off the pyproject and the count falls, after the three site cards land",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3709"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-18T20:32:28Z: Host guard 1 check: Mode is a named value the caller chooses, with no boolean in it. | 2026-12-18T20:58:32Z: Stack 14 cut: wip/mtools-W3741-s2 c361b56c4 on base 2827a83f2: W3733 bfcf0deda, the Mode commit 60611e01f (W3731, W3732, W3734) and the W2219 companion (githook_pre_push through runproc.run and the new runproc.run_through, hooks counted 30 to 28 by blob). Scratchpad extract x177 (removed after this line): hooks ruff, format (before), mypy, 24 tests, warrants, graph, dag, runproc site BUILD generated; pace guard and shard dry run print None. Stack file stack14/stack.json, sent to the host for whole review. | 2026-12-18T21:11:31Z: 2026-12-18 recut chain on main 2827a83f2: wip/mtools-W3733-s2 f1e5b117c, wip/mtools-W3731-code f1109de27, wip/mtools-W3741-s2 7fbe347c2 (hooks companion, count 30 to 28). Codon 0.20.3 probe: pipeline.py and runphase.py fail identically at base and at the Mode commit (internal assertion expr.cpp:238), custody.py identically (no module hashlib); the Mode idiom alone compiles and runs. Checks in extracts x181 (hooks) and x182 (waldo) under the session scratchpad: ruff, format, mypy, pytest, warrants, graph, sites, mutant lint all clean; extracts and tars removed after this note.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-18T20:32:28Z: Host guard 1 check: Mode is a named value the caller chooses, with no boolean in it. | 2026-12-18T20:58:32Z: Stack 14 cut: wip/mtools-W3741-s2 c361b56c4 on base 2827a83f2: W3733 bfcf0deda, the Mode commit 60611e01f (W3731, W3732, W3734) and the W2219 companion (githook_pre_push through runproc.run and the new runproc.run_through, hooks counted 30 to 28 by blob). Scratchpad extract x177 (removed after this line): hooks ruff, format (before), mypy, 24 tests, warrants, graph, dag, runproc site BUILD generated; pace guard and shard dry run print None. Stack file stack14/stack.json, sent to the host for whole review. | 2026-12-18T21:11:31Z: 2026-12-18 recut chain on main 2827a83f2: wip/mtools-W3733-s2 f1e5b117c, wip/mtools-W3731-code f1109de27, wip/mtools-W3741-s2 7fbe347c2 (hooks companion, count 30 to 28). Codon 0.20.3 probe: pipeline.py and runphase.py fail identically at base and at the Mode commit (internal assertion expr.cpp:238), custody.py identically (no module hashlib); the Mode idiom alone compiles and runs. Checks in extracts x181 (hooks) and x182 (waldo) under the session scratchpad: ruff, format, mypy, pytest, warrants, graph, sites, mutant lint all clean; extracts and tars removed after this note. | 2026-12-18T22:50:18Z: Landed 59db9067f (Mode; waldo's two boolean-positional rules off its pyproject) on origin/main (stack14).",
       "issued_at": "2026-12-18T18:29:25Z",
       "minted_during": "interrupt",
       "caused_by": "W3709",
-      "last_worked": "2026-12-18T21:11:31Z",
+      "last_worked": "2026-12-18T22:50:18Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261218T225018Z"
     },
     {
       "symbol": "W3735",
@@ -83103,6 +83131,476 @@
       "issued_at": "2026-12-18T21:12:35Z",
       "minted_during": "interrupt",
       "caused_by": "W2788",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3750",
+      "title": "regen_baseline design R1: tie the invocation id to a git state, or state the pairing as a limit",
+      "status": "ready",
+      "enables": [
+        "W2791"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:16:33Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2791",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3751",
+      "title": "regen_baseline design R2: check label set equality, refuse a duplicate label, check each log's i/N",
+      "status": "ready",
+      "enables": [
+        "W2791"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:16:33Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2791",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3752",
+      "title": "regen_baseline design R3: require exactly one testResult event per label or refuse naming it",
+      "status": "ready",
+      "enables": [
+        "W2791"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:16:33Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2791",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3753",
+      "title": "regen_baseline design R4: check downloaded bytes against the uri's length and sha256",
+      "status": "ready",
+      "enables": [
+        "W2791"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:16:33Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2791",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3754",
+      "title": "regen_baseline design R5: retire the id-less regen paths or write invocation: none",
+      "status": "ready",
+      "enables": [
+        "W2791"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:16:33Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2791",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3755",
+      "title": "regen_baseline design R6: resolve the endpoint with endpoints.resolve.base_url and refuse on None",
+      "status": "ready",
+      "enables": [
+        "W2791"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:16:33Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2791",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3756",
+      "title": "regen_baseline design R7: fix the facts the sources contradict, then add the six LIMITS rows",
+      "status": "ready",
+      "enables": [
+        "W2791"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:16:33Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2791",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3757",
+      "title": "pathsforward ordered: skip a card whose declared namespace prefix is unranked",
+      "status": "ready",
+      "enables": [
+        "W3638"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:34:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3638",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3758",
+      "title": "pathsforward render: do not number an unranked card in the ranked listing",
+      "status": "ready",
+      "enables": [
+        "W3638"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:34:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3638",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3759",
+      "title": "pathsforward payload: leave an unranked card out of the ranked section",
+      "status": "ready",
+      "enables": [
+        "W3638"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:34:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3638",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3760",
+      "title": "pathsforward atomize: children of an unranked card take no rank",
+      "status": "ready",
+      "enables": [
+        "W3638"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:34:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3638",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3761",
+      "title": "pathsforward landed: widen the Waypoint trailer pattern to a declared namespace prefix",
+      "status": "ready",
+      "enables": [
+        "W3639"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:57:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3639",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3762",
+      "title": "pathsforward ghosts: widen the Waypoint trailer pattern to a declared namespace prefix",
+      "status": "ready",
+      "enables": [
+        "W3639"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:57:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3639",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3763",
+      "title": "pathsforward rego _symbol rule: widen to a declared namespace prefix",
+      "status": "ready",
+      "enables": [
+        "W3639"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:57:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3639",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3764",
+      "title": "pathsforward realizable: widen the Waypoint trailer pattern to a declared namespace prefix",
+      "status": "ready",
+      "enables": [
+        "W3639"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:57:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3639",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3765",
+      "title": "pathsforward suppliers: widen the Waypoint trailer pattern to a declared namespace prefix",
+      "status": "ready",
+      "enables": [
+        "W3639"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T21:57:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3639",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3766",
+      "title": "check_mutants: recut review/W2792-baseline-read-error onto current main by merge-tree and regenerate its warrant",
+      "status": "ready",
+      "enables": [
+        "W2792"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T22:37:28Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2792",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3767",
+      "title": "check_mutants: send the recut BaselineReadError ref whole for review with its caller census",
+      "status": "ready",
+      "enables": [
+        "W2792"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T22:37:28Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2792",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3768",
+      "title": "check_mutants: decide whether portable_python's (python, note) pair needs a typed error, reading its callers first",
+      "status": "ready",
+      "enables": [
+        "W2792"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T22:37:28Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2792",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3769",
+      "title": "hooks: recut review/W2796-round-remedy-text-recut onto current main by merge-tree and regenerate its generated files",
+      "status": "ready",
+      "enables": [
+        "W2796"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:20:02Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2796",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3770",
+      "title": "hooks: run the round tests, test_round_order, graph_fresh and the round site suites on the recut as bazel targets",
+      "status": "ready",
+      "enables": [
+        "W2796"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:20:02Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2796",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3771",
+      "title": "hooks: send the W2796 recut whole for review naming what differs from the approved 8e9afb4a",
+      "status": "ready",
+      "enables": [
+        "W2796"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:20:02Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2796",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3772",
+      "title": "mutantcell cap_note: read the check's cap from the knob the check was given, not the harness's own getrlimit",
+      "status": "ready",
+      "enables": [
+        "W3676"
+      ],
+      "touches": [
+        "mutantcell"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:26:14Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3675",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3773",
+      "title": "pathsforward: recut review/W2797-store-companion-pin-r2 onto current main by merge-tree and regenerate its warrants",
+      "status": "ready",
+      "enables": [
+        "W2797"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:27:09Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2797",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3774",
+      "title": "pathsforward: run test_store_companions and pathsforward ruff on the recut as bazel targets",
+      "status": "ready",
+      "enables": [
+        "W2797"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:27:09Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2797",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3775",
+      "title": "pathsforward: send the W2797 recut whole for review, to land with or after the W2778 recut",
+      "status": "ready",
+      "enables": [
+        "W2797"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:27:09Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2797",
       "last_worked": null,
       "ticks_blocked": 0
     }

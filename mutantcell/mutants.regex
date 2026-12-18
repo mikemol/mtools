@@ -55,3 +55,9 @@ src/mikemol/mutantcell/cellstage.py|empty-module-not-guarded|elif site\.module:|
 
 # Both content kinds reach the content toggle.
 src/mikemol/mutantcell/cellstage.py|content-plus-falls-through-to-a-swap|elif op in \{"content-", "content\+"\}:|elif op in {"content-"}:|def=deliver
+
+# The check gets its own CPU cap from util-linux prlimit, set before its first instruction.
+src/mikemol/mutantcell/eval.py|prlimit-cap-dropped|            \[tool, f"--cpu=\{cpu\}", "--", sys\.executable, check, claim\],|            [sys.executable, check, claim],|def=run
+
+# A host without prlimit cannot cap the check: it is refused, and no argv is ever built.
+src/mikemol/mutantcell/eval.py|missing-prlimit-is-not-refused|        raise CannotRunError\(msg\)|        return sys.executable|def=prlimit_path

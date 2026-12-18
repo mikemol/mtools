@@ -30,6 +30,7 @@ import json
 import os
 import pathlib
 import resource
+import shutil
 import signal
 import subprocess
 import sys
@@ -75,6 +76,35 @@ TREE_POLL_S = 0.2
 # rest. Count every DESCENDANT by walking ppid, and register this process as a CHILD SUBREAPER so
 # an orphaned descendant reparents to US (not the pod's init), stays countable and killable.
 _PR_SET_CHILD_SUBREAPER = 36
+
+# THE CHECK'S OWN CPU CAP, SET BY AN EXEC WRAPPER (W3675). util-linux `prlimit --cpu=N -- cmd`
+# sets soft == hard before `cmd`'s first instruction, so there is no window under another limit and
+# no `preexec_fn` (refused above for a threaded parent). The wrapper execs, so the check keeps the
+# pid this process waits on and a cap kill still reads as -SIGKILL.
+PRLIMIT = "prlimit"
+
+
+class CannotRunError(Exception):
+    """The cell cannot run its check at all: its tool is absent; no verdict on the mutant."""
+
+
+def prlimit_path() -> str:
+    """Find util-linux `prlimit` on PATH.
+
+    Returns:
+        Its path.
+
+    Raises:
+        CannotRunError: when it is not installed. The check is never run without its own cap: it
+            would inherit whatever cap this process holds, and a verdict from that is not the
+            cell's.
+
+    """
+    found = shutil.which(PRLIMIT)
+    if found is None:
+        msg = "util-linux prlimit is not on PATH, so the check cannot be given its own CPU cap"
+        raise CannotRunError(msg)
+    return found
 
 
 def cap_cpu(cpu: int) -> None:
@@ -290,7 +320,7 @@ def cap_note(rc: int) -> str:
     return ""
 
 
-def run(check: str, claim: str, wall: int) -> tuple[bool, str]:
+def run(check: str, claim: str, wall: int, cpu: int) -> tuple[bool, str]:
     """Run one check; decide whether it flipped.
 
     EVERY CELL KEEPS ITS LAST LINE. "It went red" is not evidence; "it went red HERE, saying
@@ -308,11 +338,14 @@ def run(check: str, claim: str, wall: int) -> tuple[bool, str]:
         `(flipped, why)`: whether the check went red (or hung, forked away, or spun), and the
         last output line or the reason it was stopped.
 
+    A HOST WITHOUT `prlimit` RAISES `CannotRunError` (from `prlimit_path`) and the check is not run.
+
     """
+    tool = prlimit_path()
     become_subreaper()  # orphaned descendants must stay countable and killable
     try:
         p = subprocess.Popen(
-            [sys.executable, check, claim],
+            [tool, f"--cpu={cpu}", "--", sys.executable, check, claim],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             process_group=0,
@@ -356,7 +389,8 @@ def main(
 
     Returns:
         0 after writing the `{claim, site, flipped, why}` record to `--out`; `CANNOT_RUN` when the
-        flip coincided with an OOM in `cgroup` (the peak is still written).
+        flip coincided with an OOM in `cgroup` (the peak is still written), or when `prlimit`
+        is absent (no record; the peak is still written).
 
     """
     a = cellargs.parse(sys.argv[1:] if argv is None else argv)
@@ -376,7 +410,17 @@ def main(
 
     caps()
     before = cellcgroup.oom_counts(cgroup)
-    flipped, why = run(a.check, a.claim, env_int("PAPERKIT_CHECK_TIMEOUT", DEFAULT_WALL_S))
+    try:
+        flipped, why = run(
+            a.check,
+            a.claim,
+            env_int("PAPERKIT_CHECK_TIMEOUT", DEFAULT_WALL_S),
+            env_int("PAPERKIT_CHECK_CPU", DEFAULT_CPU_S),
+        )
+    except CannotRunError as e:
+        sys.stderr.write(f"eval: {e} \N{EM DASH} deferring, no record written\n")
+        cellcgroup.write_peak(a.peak, cgroup)
+        return CANNOT_RUN
 
     if a.site == BASELINE and flipped:
         # the empty-set cell is the canary: sens FAILS LOUD on it rather than emitting a

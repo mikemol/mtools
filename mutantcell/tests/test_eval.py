@@ -251,7 +251,7 @@ def test_kill_tree_kills_and_reaps_every_descendant() -> None:
 def test_run_reports_a_passing_check_as_not_flipped_with_its_last_line(tmp_path: Path) -> None:
     """Exit 0: not flipped; `why` is the last line, and the claim reaches the check as argv[1]."""
     check = _check(tmp_path, "import sys", "print('noise')", "print(sys.argv[1])")
-    assert cell_eval.run(check, "the-claim", _LONG_WALL_S) == (False, "the-claim")
+    assert cell_eval.run(check, "the-claim", _LONG_WALL_S, _CAP_CPU) == (False, "the-claim")
 
 
 def test_run_reports_a_failing_check_as_flipped_and_merges_stderr(tmp_path: Path) -> None:
@@ -263,19 +263,19 @@ def test_run_reports_a_failing_check_as_flipped_and_merges_stderr(tmp_path: Path
         "sys.stderr.write('red here\\n')",
         "sys.exit(1)",
     )
-    assert cell_eval.run(check, "c", _LONG_WALL_S) == (True, "red here")
+    assert cell_eval.run(check, "c", _LONG_WALL_S, _CAP_CPU) == (True, "red here")
 
 
 def test_run_folds_a_kill_without_a_cpu_cap_into_a_flip_with_no_reason(tmp_path: Path) -> None:
     """A SIGKILLed check (an OOM kill looks the same) is flipped; the cap note stays silent."""
     check = _check(tmp_path, "import os", "os.kill(os.getpid(), 9)")
-    assert cell_eval.run(check, "c", _LONG_WALL_S) == (True, "")
+    assert cell_eval.run(check, "c", _LONG_WALL_S, _CAP_CPU) == (True, "")
 
 
 def test_run_stops_a_check_that_outlives_the_wall_clock(tmp_path: Path) -> None:
     """A mutant that never answers HAS flipped the check: killed, with the reason recorded."""
     check = _check(tmp_path, _SLEEP_FOREVER)
-    flipped, why = cell_eval.run(check, "c", _WALL_S)
+    flipped, why = cell_eval.run(check, "c", _WALL_S, _CAP_CPU)
     assert flipped
     assert why.startswith(f"did not terminate within {_WALL_S}s (killed)")
 
@@ -290,7 +290,7 @@ def test_run_stops_a_check_whose_process_tree_outgrows_its_bound(
         "import subprocess, sys",
         f"subprocess.run([sys.executable, '-c', {_SLEEP_FOREVER!r}], check=False)",
     )
-    flipped, why = cell_eval.run(check, "c", _LONG_WALL_S)
+    flipped, why = cell_eval.run(check, "c", _LONG_WALL_S, _CAP_CPU)
     assert flipped
     assert why.startswith("process tree reached ")
     assert "> 1 (killed)" in why
@@ -301,8 +301,8 @@ def test_run_reads_a_check_that_cannot_be_spawned_as_a_flip(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """When the fork or exec itself fails, the harness says so instead of dying."""
-    monkeypatch.setattr(sys, "executable", str(tmp_path / "no-such-python"))
-    flipped, why = cell_eval.run("check.py", "c", _WALL_S)
+    monkeypatch.setattr(cell_eval, "prlimit_path", lambda: str(tmp_path / "no-such-prlimit"))
+    flipped, why = cell_eval.run("check.py", "c", _WALL_S, _CAP_CPU)
     assert flipped
     assert why.startswith("could not spawn the check (FileNotFoundError")
     assert "process budget" in why
@@ -505,3 +505,26 @@ def test_a_check_that_spins_is_killed_at_the_cpu_cap_and_the_note_says_so(tmp_pa
     assert why.startswith(f"exceeded its {_SPIN_CAP_S}s CPU cap (")
     assert "killed by SIGKILL" in why
     assert why.endswith("the mutation made it spin, which is a flip")
+
+
+def test_run_gives_the_check_its_own_cpu_cap_by_prlimit(tmp_path: Path) -> None:
+    """W3675: the check holds the cap the caller named, whatever this runner's own limit is."""
+    check = _check(tmp_path, "import resource", "print(resource.getrlimit(resource.RLIMIT_CPU))")
+    assert cell_eval.run(check, "c", _LONG_WALL_S, _CAP_CPU) == (False, f"({_CAP_CPU}, {_CAP_CPU})")
+
+
+def test_a_missing_prlimit_is_cannot_run_and_the_check_never_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W3675: no prlimit, no bare run: CANNOT_RUN with no record, naming the tool."""
+
+    def nothing_on_path(_name: str) -> None:
+        return None
+
+    monkeypatch.setattr("shutil.which", nothing_on_path)
+    ran = tmp_path / "check-ran"
+    check = _check(tmp_path, "import pathlib", f"pathlib.Path({str(ran)!r}).write_text('x')")
+    assert _cell(tmp_path, check) == cell_eval.CANNOT_RUN
+    assert not ran.exists()
+    assert not (tmp_path / "out.json").exists()
+    assert "prlimit is not on PATH" in capsys.readouterr().err

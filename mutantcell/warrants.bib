@@ -708,3 +708,17 @@
   claim  = {Unlink first: a hardlinked source keeps its content when the staged module is swapped.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_cellstage.py -k test_a_module_swap_replaces_the_hardlink_and_never_writes_the_source_inode},
 }
+
+@misc{mutantcell-eval-run-gives-the-check-its-own-cpu-cap-by-prlimit,
+  section = {eval},
+  title  = {W3675: the check holds the cap the caller named, whatever this runner's own limit is},
+  claim  = {W3675: the check holds the cap the caller named, whatever this runner's own limit is.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_eval.py -k test_run_gives_the_check_its_own_cpu_cap_by_prlimit},
+}
+
+@misc{mutantcell-eval-missing-prlimit-is-cannot-run-and-the-check-never-runs,
+  section = {eval},
+  title  = {W3675: no prlimit, no bare run: CANNOT_RUN with no record, naming the tool},
+  claim  = {W3675: no prlimit, no bare run: CANNOT_RUN with no record, naming the tool.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_eval.py -k test_a_missing_prlimit_is_cannot_run_and_the_check_never_runs},
+}

@@ -11419,3 +11419,35 @@
 2026-12-18T21:12:35Z  interrupt W3747 minted    -         "ratchet rebaseline.py: read the bool NEW claim at source and plant a test red at main"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2788
 2026-12-18T21:12:35Z  interrupt W3748 minted    -         "ratchet kinds.py: read the line 38 regex claim at source and plant a test red at main"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2788
 2026-12-18T21:12:35Z  interrupt W3749 minted    -         "ratchet external study: read the ten listed claims one at a time and card each confirmed one"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2788
+2026-12-18T21:16:33Z  interrupt W3750 minted    -         "regen_baseline design R1: tie the invocation id to a git state, or state the pairing as a limit"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2791
+2026-12-18T21:16:33Z  interrupt W3751 minted    -         "regen_baseline design R2: check label set equality, refuse a duplicate label, check each log's i/N"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2791
+2026-12-18T21:16:33Z  interrupt W3752 minted    -         "regen_baseline design R3: require exactly one testResult event per label or refuse naming it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2791
+2026-12-18T21:16:33Z  interrupt W3753 minted    -         "regen_baseline design R4: check downloaded bytes against the uri's length and sha256"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2791
+2026-12-18T21:16:33Z  interrupt W3754 minted    -         "regen_baseline design R5: retire the id-less regen paths or write invocation: none"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2791
+2026-12-18T21:16:33Z  interrupt W3755 minted    -         "regen_baseline design R6: resolve the endpoint with endpoints.resolve.base_url and refuse on None"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2791
+2026-12-18T21:16:33Z  interrupt W3756 minted    -         "regen_baseline design R7: fix the facts the sources contradict, then add the six LIMITS rows"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2791
+2026-12-18T21:34:31Z  interrupt W3757 minted    -         "pathsforward ordered: skip a card whose declared namespace prefix is unranked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3638
+2026-12-18T21:34:31Z  interrupt W3758 minted    -         "pathsforward render: do not number an unranked card in the ranked listing"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3638
+2026-12-18T21:34:31Z  interrupt W3759 minted    -         "pathsforward payload: leave an unranked card out of the ranked section"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3638
+2026-12-18T21:34:31Z  interrupt W3760 minted    -         "pathsforward atomize: children of an unranked card take no rank"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3638
+2026-12-18T21:57:54Z  interrupt W3761 minted    -         "pathsforward landed: widen the Waypoint trailer pattern to a declared namespace prefix"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3639
+2026-12-18T21:57:54Z  interrupt W3762 minted    -         "pathsforward ghosts: widen the Waypoint trailer pattern to a declared namespace prefix"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3639
+2026-12-18T21:57:54Z  interrupt W3763 minted    -         "pathsforward rego _symbol rule: widen to a declared namespace prefix"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3639
+2026-12-18T21:57:54Z  interrupt W3764 minted    -         "pathsforward realizable: widen the Waypoint trailer pattern to a declared namespace prefix"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3639
+2026-12-18T21:57:54Z  interrupt W3765 minted    -         "pathsforward suppliers: widen the Waypoint trailer pattern to a declared namespace prefix"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3639
+2026-12-18T22:37:28Z  interrupt W3766 minted    -         "check_mutants: recut review/W2792-baseline-read-error onto current main by merge-tree and regenerate its warrant"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2792
+2026-12-18T22:37:28Z  interrupt W3767 minted    -         "check_mutants: send the recut BaselineReadError ref whole for review with its caller census"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2792
+2026-12-18T22:37:28Z  interrupt W3768 minted    -         "check_mutants: decide whether portable_python's (python, note) pair needs a typed error, reading its callers first"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2792
+2026-12-18T22:50:17Z  status W3733 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T22:50:18Z  status W3709 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T22:50:18Z  status W3734 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T22:50:22Z  status W2752 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T22:50:22Z  status W3709 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T22:50:26Z  status W2752 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T23:20:02Z  interrupt W3769 minted    -         "hooks: recut review/W2796-round-remedy-text-recut onto current main by merge-tree and regenerate its generated files"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2796
+2026-12-18T23:20:02Z  interrupt W3770 minted    -         "hooks: run the round tests, test_round_order, graph_fresh and the round site suites on the recut as bazel targets"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2796
+2026-12-18T23:20:02Z  interrupt W3771 minted    -         "hooks: send the W2796 recut whole for review naming what differs from the approved 8e9afb4a"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2796
+2026-12-18T23:26:14Z  interrupt W3772 minted    -         "mutantcell cap_note: read the check's cap from the knob the check was given, not the harness's own getrlimit"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3675
+2026-12-18T23:27:09Z  interrupt W3773 minted    -         "pathsforward: recut review/W2797-store-companion-pin-r2 onto current main by merge-tree and regenerate its warrants"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2797
+2026-12-18T23:27:09Z  interrupt W3774 minted    -         "pathsforward: run test_store_companions and pathsforward ruff on the recut as bazel targets"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2797
+2026-12-18T23:27:09Z  interrupt W3775 minted    -         "pathsforward: send the W2797 recut whole for review, to land with or after the W2778 recut"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2797
