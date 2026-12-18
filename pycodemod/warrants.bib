@@ -7089,3 +7089,10 @@
   claim  = {A subscript of cfg inside `for x in xs` still makes cfg a typeddict of that key.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_narrowing.py -k test_a_loop_body_is_read_for_the_uses_of_other_parameters},
 }
+
+@misc{pycodemod-owes-git-that-cannot-be-started-is-a-refusal,
+  section = {owes},
+  title  = {A root that does not exist stops git starting: the refusal says so, not an empty change},
+  claim  = {A root that does not exist stops git starting: the refusal says so, not an empty change.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_owes.py -k test_git_that_cannot_be_started_is_a_refusal},
+}

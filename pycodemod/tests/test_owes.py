@@ -150,6 +150,12 @@ def test_git_show_refuses_a_bad_revision_up_front(decoy: Path) -> None:
         owes.git_show("no-such-rev", str(decoy))
 
 
+def test_git_that_cannot_be_started_is_a_refusal(decoy: Path) -> None:
+    """A root that does not exist stops git starting: the refusal says so, not an empty change."""
+    with pytest.raises(owes.GitRefusedError, match="git could not be run"):
+        owes.changed_files(owes.WORKING, str(decoy / "absent"))
+
+
 def test_git_show_refuses_a_revision_shaped_like_an_option(decoy: Path) -> None:
     """A dash-leading revision never reaches git."""
     with pytest.raises(owes.GitRefusedError, match="as an option"):

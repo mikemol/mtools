@@ -34,10 +34,11 @@ call. ⚑ The def is not a row.
 """
 
 import shutil
-import subprocess
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from mikemol.procrun.proc import Completed, TimeoutExpired, capture
 
 from mikemol.pycodemod.core import Skip
 from mikemol.pycodemod.hints import AliasHint, alias_hint
@@ -101,19 +102,10 @@ def _git_for(rev: str) -> str:
     return git
 
 
-def _run(git: str, args: Sequence[str], root: str) -> subprocess.CompletedProcess[str]:
+def _run(git: str, args: Sequence[str], root: str) -> Completed:
     try:
-        return subprocess.run(
-            [git, *args],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=_TIMEOUT,
-            check=False,
-        )
-    except Exception as exc:
-        if not isinstance(exc, (OSError, subprocess.SubprocessError)):
-            raise
+        return capture([git, *args], cwd=Path(root), timeout=_TIMEOUT)
+    except (OSError, TimeoutExpired) as exc:
         msg = f"git could not be run: {exc}"
         raise GitRefusedError(msg) from exc
 
