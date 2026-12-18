@@ -7269,6 +7269,7 @@ mutant_site(
         ":mutants-baseline.txt",
     ],
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
+    tags = [],
 )
 
 mutant_site(

@@ -591,6 +591,8 @@ mutants_sharded(
     # W2809: the sites that run as their own per-site targets (hooks/gated-sites.txt, the one list
     # check_mutants/mutants_gen.py reads) are NOT run here: it emits this table and the sites'
     # `tags = []` from that list, so no site runs twice. This is a decomposition, not a count change.
+    # W3659: the four heaviest cells of //hooks:mutants_473 (163.5 CPU s of its 300, so past the
+    # half the submit refuses on) are in that list too; the shard keeps its other five.
     exclude_in = GATED_EXCLUDE_IN,
     cpu_budget = 300,
     cpus = 8,

@@ -2552,6 +2552,7 @@ mutant_site(
         ":mutants-baseline.txt",
     ],
     baseline = "sites/src/mikemol/hooks/stackbuildfiles/mutants-baseline.txt",
+    tags = [],
 )
 
 test_suite(

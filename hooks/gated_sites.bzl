@@ -9,6 +9,12 @@ GATED_EXCLUDE_IN = {
     290: [
         "src/mikemol/hooks/commitprogress.py::watch-never-gives-up",
     ],
+    473: [
+        "src/mikemol/hooks/vlogspool.py::spool-no-line-ceiling",
+        "src/mikemol/hooks/commit_kata.py::_witness.<locals>.head",
+        "src/mikemol/hooks/stackbuildfiles.py::refusal-never-asks-what-is-ahead",
+        "src/mikemol/hooks/trainround.py::metric_argv",
+    ],
     579: [
         "src/mikemol/hooks/vlogfollow.py::quiet-file-passed-on-every-pause",
     ],
