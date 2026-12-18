@@ -45,8 +45,8 @@ src/mikemol/waldo/runphase.py|entry-assertion-ignored|if failed:|if False:|def=_
 src/mikemol/waldo/runphase.py|no-confirmation-needed|if spec is None:|if True:|def=_confirmation
 src/mikemol/waldo/runphase.py|ineligible-phase-runs|if reasons:|if False:|def=_before
 src/mikemol/waldo/runphase.py|entry-witness-skipped|if stopped is not None:|if False:|def=_before
-src/mikemol/waldo/runphase.py|dry-run-writes-the-marker|if code != EXIT_OK or dry:|if code != EXIT_OK:|def=run_phase
-src/mikemol/waldo/runphase.py|failed-phase-moves-the-marker|if code != EXIT_OK or dry:|if dry:|def=run_phase
+src/mikemol/waldo/runphase.py|dry-run-writes-the-marker|if code != EXIT_OK or mode\.is_dry\(\):|if code != EXIT_OK:|def=run_phase
+src/mikemol/waldo/runphase.py|failed-phase-moves-the-marker|if code != EXIT_OK or mode\.is_dry\(\):|if mode.is_dry():|def=run_phase
 src/mikemol/waldo/runphase.py|marker-forgets-earlier-flags|\{\*\*\(state or \{\}\), \*\*phase\.sets\}|dict(phase.sets)|def=run_phase
 src/mikemol/waldo/runphase.py|confirmation-never-reported|if confirmed:|if False:|def=run_phase
 src/mikemol/waldo/runphase.py|unknown-phase-runs|if phase is None or findings:|if False:|def=run_phase
@@ -70,7 +70,7 @@ src/mikemol/waldo/custody.py|fingerprint-too-long|\[:FINGERPRINT_HEX\]|[:FINGERP
 src/mikemol/waldo/custody.py|repr-leaks-the-value|return f"Secret\(\{self\.fingerprint\(\)\}\)"|return f"Secret({self._value})"|def=Secret.__repr__
 src/mikemol/waldo/custody.py|str-leaks-the-value|return repr\(self\)|return self._value|def=Secret.__str__
 src/mikemol/waldo/custody.py|scrub-an-empty-secret|if value:|if True:|def=scrub
-src/mikemol/waldo/custody.py|current-user-by-default|if as_current_user:|if True:|def=require_identity
+src/mikemol/waldo/custody.py|blank-identity-accepted|    if identity:|    if True:|def=require_identity
 src/mikemol/waldo/custody.py|open-directory-accepted|st_mode & OPEN_BITS|st_mode & 0|def=write_secret
 src/mikemol/waldo/custody.py|link-accepted|if path\.is_symlink\(\):|if False:|def=_refuse_link
 src/mikemol/waldo/custody.py|blank-file-is-a-secret|Secret\(text\) if text else None|Secret(text)|def=read_secret
@@ -81,7 +81,7 @@ src/mikemol/waldo/pipeline.py|unadmitted-plan-proceeds|if artifact is None:|if F
 src/mikemol/waldo/pipeline.py|outside-set-applied|if not diff\.clean\(\):|if False:|def=_plan
 src/mikemol/waldo/pipeline.py|empty-plan-applied|if not planned\.changes:|if False:|def=_apply
 src/mikemol/waldo/pipeline.py|apply-failure-ignored|if code == 0:|if True:|def=_apply
-src/mikemol/waldo/pipeline.py|dry-run-applies|if dry:|if False:|def=execute
+src/mikemol/waldo/pipeline.py|dry-run-applies|if mode\.is_dry\(\):|if False:|def=execute
 src/mikemol/waldo/pipeline.py|converged-reads-applied|"applied" if planned\.changes else "converged"|"applied"|def=execute
 src/mikemol/waldo/pipeline.py|failed-witness-exits-ok|EXIT_REFUSED if failed else \(EXIT_CANNOT if blind else EXIT_OK\)|EXIT_OK|def=execute
 src/mikemol/waldo/pipeline.py|unevaluated-witness-exits-ok|\(EXIT_CANNOT if blind else EXIT_OK\)|EXIT_OK|def=execute

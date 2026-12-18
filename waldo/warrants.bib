@@ -343,13 +343,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_custody.py -k test_reading_nothing_or_blank_text_is_none},
 }
 
-@misc{waldo-custody-no-identity-is-refused-unless-one-is-named-or-the-caller-opts-in,
-  section = {custody},
-  title  = {The control is the two ways in: a named identity and an explicit as_current_user},
-  claim  = {The control is the two ways in: a named identity and an explicit as_current_user.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_custody.py -k test_no_identity_is_refused_unless_one_is_named_or_the_caller_opts_in},
-}
-
 @misc{waldo-custody-describe-shows-the-fingerprint-and-the-expiry-never-the-value,
   section = {custody},
   title  = {What the queue may see: fingerprint, and the expiry in UTC when known},
@@ -2060,4 +2053,11 @@
   title  = {The attempt is in the ledger with its start: a failed apply began, whatever its exit},
   claim  = {The attempt is in the ledger with its start: a failed apply began, whatever its exit.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_planflow.py -k test_a_failed_apply_records_when_it_began_too},
+}
+
+@misc{waldo-custody-no-identity-is-refused-unless-one-is-named-or-current-user-is-passed,
+  section = {custody},
+  title  = {The control is the two ways in: a named identity and the explicit CURRENT_USER spelling},
+  claim  = {The control is the two ways in: a named identity and the explicit CURRENT_USER spelling.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_custody.py -k test_no_identity_is_refused_unless_one_is_named_or_current_user_is_passed},
 }

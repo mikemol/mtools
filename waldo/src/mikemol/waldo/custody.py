@@ -17,7 +17,7 @@ not tightened behind the owner's back, and a link is refused as data (no-symlink
 file and its directory alike.
 
 ⚑ THE IDENTITY THAT ACTS IS AN EXPLICIT CHOICE. `require_identity` refuses unless a machine
-identity is named or the caller says `as_current_user`; a waldo never quietly becomes the operator.
+identity is named or the caller passes `CURRENT_USER`; a waldo never quietly becomes the operator.
 
 ⚑ `scrub` REMOVES A SECRET FROM TEXT before it is printed or logged, so an error that echoes a
 command's output cannot carry it out.
@@ -117,21 +117,27 @@ def scrub(text: str, *secrets: Secret) -> str:
     return text
 
 
-def require_identity(identity: str | None, as_current_user: bool) -> str:
-    """Refuse to act unless the caller chose who acts.
+# The identity a caller passes to act as the person running it, on purpose.
+CURRENT_USER = "current user"
+
+
+def require_identity(identity: str | None) -> str:
+    """Refuse to act unless the caller named who acts.
+
+    ⚑ ACTING AS THE OPERATOR IS ITS OWN SPELLING, NOT A FLAG: a caller that means the current user
+    passes `CURRENT_USER` as the identity, so no call carries a boolean that could be left at a
+    default or flipped by position.
 
     Returns:
-        a label for the chosen identity: the named one, or `current user`.
+        the identity named, which is `CURRENT_USER` when the caller chose to act as themselves.
 
     Raises:
-        CustodyError: when no identity is named and the caller did not opt in to their own.
+        CustodyError: when no identity is named.
 
     """
     if identity:
         return identity
-    if as_current_user:
-        return "current user"
-    msg = "no identity chosen: name a machine identity, or pass as_current_user explicitly"
+    msg = f"no identity chosen: name a machine identity, or pass {CURRENT_USER!r} explicitly"
     raise CustodyError(msg)
 
 

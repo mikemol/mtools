@@ -125,14 +125,14 @@ def test_reading_nothing_or_blank_text_is_none(tmp_path: Path) -> None:
     assert custody.read_secret(path) is None
 
 
-def test_no_identity_is_refused_unless_one_is_named_or_the_caller_opts_in() -> None:
-    """The control is the two ways in: a named identity and an explicit as_current_user."""
-    assert custody.require_identity("machine-id", as_current_user=False) == "machine-id"
-    assert custody.require_identity(None, as_current_user=True) == "current user"
+def test_no_identity_is_refused_unless_one_is_named_or_current_user_is_passed() -> None:
+    """The control is the two ways in: a named identity and the explicit CURRENT_USER spelling."""
+    assert custody.require_identity("machine-id") == "machine-id"
+    assert custody.require_identity(custody.CURRENT_USER) == "current user"
     with pytest.raises(CustodyError, match="no identity chosen"):
-        custody.require_identity(None, as_current_user=False)
+        custody.require_identity(None)
     with pytest.raises(CustodyError, match="no identity chosen"):
-        custody.require_identity("", as_current_user=False)
+        custody.require_identity("")
 
 
 def test_describe_shows_the_fingerprint_and_the_expiry_never_the_value() -> None:
