@@ -1686,3 +1686,67 @@
             from it (`from subprocess import run`).},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_childproc.py -k test_no_module_of_the_package_but_the_adapter_holds_subprocess},
 }
+
+@misc{importdag-atomize-rows-count-each-modules-reverse-cone-coarsest-first,
+  section = {atomize},
+  title  = {Core is reached by a, b and d through mid; leaf by c alone},
+  claim  = {Core is reached by a, b and d through mid; leaf by c alone.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_rows_count_each_modules_reverse_cone_coarsest_first},
+}
+
+@misc{importdag-atomize-cards-name-only-modules-at-or-above-the-floor,
+  section = {atomize},
+  title  = {The default floor of one half keeps core and mid, and leaves leaf},
+  claim  = {The default floor of one half keeps core and mid, and leaves leaf.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_cards_name_only_modules_at_or_above_the_floor},
+}
+
+@misc{importdag-atomize-median-percent-and-an-empty-graph,
+  section = {atomize},
+  title  = {The median of 75, 50 and 25 percent is 50; no modules reads 0},
+  claim  = {The median of 75, 50 and 25 percent is 50; no modules reads 0.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_the_median_percent_and_an_empty_graph},
+}
+
+@misc{importdag-atomize-report-prints-the-share-and-cards-and-writes-no-file,
+  section = {atomize},
+  title  = {Through the command line: the plan is on stdout and the graph is untouched},
+  claim  = {Through the command line: the plan is on stdout and the graph is untouched.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_report_prints_the_share_and_cards_and_writes_no_file},
+}
+
+@misc{importdag-atomize-dist-with-no-tests-reads-zero-percent-and-never-divides-by-zero,
+  section = {atomize},
+  title  = {An empty test set is zero percent for every module, not a ZeroDivisionError},
+  claim  = {An empty test set is zero percent for every module, not a ZeroDivisionError.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_a_dist_with_no_tests_reads_zero_percent_and_never_divides_by_zero},
+}
+
+@misc{importdag-atomize-unreadable-graph-is-refused-with-two,
+  section = {atomize},
+  title  = {A missing file gives exit 2, not a traceback},
+  claim  = {A missing file gives exit 2, not a traceback.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_an_unreadable_graph_is_refused_with_two},
+}
+
+@misc{importdag-atomize-module-every-test-loads-or-none-reaches-reruns-the-whole-dist,
+  section = {atomize},
+  title  = {A support file's import reaches every test; an unreached module runs the whole directory},
+  claim  = {A support file's import reaches every test; an unreached module runs the whole
+            directory.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_a_module_every_test_loads_or_none_reaches_reruns_the_whole_dist},
+}
+
+@misc{importdag-atomize-command-prints-the-plan-for-the-floor-it-is-given,
+  section = {atomize},
+  title  = {A floor of 75 leaves one card on stdout},
+  claim  = {A floor of 75 leaves one card on stdout.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_the_command_prints_the_plan_for_the_floor_it_is_given},
+}
+
+@misc{importdag-atomize-file-that-is-not-a-graph-is-refused-with-two,
+  section = {atomize},
+  title  = {An empty object, a list and a list of tests are refused, not read as an empty plan},
+  claim  = {An empty object, a list and a list of tests are refused, not read as an empty plan.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_a_file_that_is_not_a_graph_is_refused_with_two},
+}

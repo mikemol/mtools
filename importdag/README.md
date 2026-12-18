@@ -17,6 +17,7 @@ DAG file (mechanism A+B, mtools:W562).
 | `mikemol.importdag.dagbzl` | owns the path-valued `dag.bzl`: `render`, and `--write` / `--check` through the sibling's `write_atomic`; console script `mikemol-dagbzl` |
 | `mikemol.importdag.imports` | the LEGACY stem-valued writer of the same file, plus the edge listing; console script `mikemol-imports` |
 | `mikemol.importdag.resolve` | `derive(root, paths)` resolves a file set's imports against each other for any layout (`src/` roots, several packages, flat scripts): each file is indexed by every dotted suffix of its path; an absolute name resolves at its longest dotted prefix, preferring the sibling and otherwise reporting the ambiguous prefix with its candidates as `Unsettled` in `Resolution.ambiguous` (never guessed; a `declared` name-to-path map settles it, honoured only when the path is a candidate); a relative import is looked up exactly from its level (a package before a module). A library: no script |
+| `mikemol.importdag.atomize` | a DRY-RUN atomization plan (mtools:W2318): for each module, the percent of the distribution's tests that rerun when it changes (`cost.affected`), the median over modules, and one proposed card per module at or over a floor. Integer percents; it writes nothing; console script `mikemol-atomize` |
 
 ## The two import readers, and the two writers
 

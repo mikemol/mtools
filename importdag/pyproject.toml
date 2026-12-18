@@ -34,6 +34,7 @@ mikemol-imports = "mikemol.importdag.imports:main"
 mikemol-dagbzl = "mikemol.importdag.dagbzl:main"
 mikemol-graph = "mikemol.importdag.graph:main"
 mikemol-landing-cost = "mikemol.importdag.costcli:main"
+mikemol-atomize = "mikemol.importdag.atomize:main"
 
 [project.urls]
 Homepage = "https://github.com/mikemol/mtools"

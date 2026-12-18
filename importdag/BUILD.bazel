@@ -227,6 +227,7 @@ venv_from_hub(
         "mikemol-imports": "mikemol.importdag.imports:main",
         "mikemol-dagbzl": "mikemol.importdag.dagbzl:main",
         "mikemol-graph": "mikemol.importdag.graph:main",
+        "mikemol-atomize": "mikemol.importdag.atomize:main",
     },
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",

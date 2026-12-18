@@ -48,3 +48,9 @@ src/mikemol/importdag/graph.py|nested-test-listed|        and "/" not in n\[len\
 src/mikemol/importdag/costcli.py|dist-prefix-left-on|    manifest = \[m\.removeprefix\(f"\{dist\}/"\) for m in named if m\.startswith\(f"\{dist\}/"\)\]|    manifest = list(named)|def=main
 src/mikemol/importdag/graph.py|input-mutant-skips-the-reads|, \*entry\.get\("reads", \[\]\)\}|}|def=input_mutants
 src/mikemol/importdag/graph.py|input-mutants-unsorted|    return sorted\(|    return list(|def=input_mutants
+src/mikemol/importdag/atomize.py|a-card-at-exactly-the-floor-is-dropped|if row\.percent >= floor|if row.percent > floor|def=cards
+src/mikemol/importdag/atomize.py|an-empty-dist-divides-by-zero|self\.reruns \* PERCENT // self\.total if self\.total else 0|self.reruns * PERCENT // self.total|def=Row.percent
+src/mikemol/importdag/atomize.py|the-reverse-cone-is-not-asked-of-the-gates-own-query|        reached = len\(cost\.affected\(doc, \[name\]\)\)|        reached = 1|def=rows
+src/mikemol/importdag/atomize.py|a-support-import-reruns-only-its-importers|        everywhere = bool\(cost\.affected\(loaded_by_all, \[name\]\)\)|        everywhere = False|def=rows
+src/mikemol/importdag/atomize.py|an-untested-module-reads-zero|        reruns = total if everywhere or untested else reached|        reruns = total if everywhere else reached|def=rows
+src/mikemol/importdag/atomize.py|any-json-is-a-graph|    if not _is_graph\(doc\):|    if False:|def=main

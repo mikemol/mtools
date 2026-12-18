@@ -11134,3 +11134,37 @@
 2026-12-17T22:12:47Z  status W3622 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-17T22:12:48Z  status W3623 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-17T22:12:49Z  status W2347 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:22:25Z  status W2410 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:44:14Z  interrupt W3624 minted    -         "A card can wait on a named resource whose holder is read from its lease, with no dependency edge"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=operator
+2026-12-17T22:44:15Z  status W2410 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:44:17Z  status W2306 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:44:19Z  status W2318 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:45:55Z  status W2306 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:49:39Z  status W2306 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:55:09Z  interrupt W3625 minted    -         "census --entries lines carry no repo field, so two repos' pyproject rows merge for the atomizer"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2306
+2026-12-17T22:58:34Z  status W2306 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T22:58:36Z  interrupt W3626 minted    -         "The census suppression row reads linked .py files; refuse a link as unread, as the exemption row now does"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2306
+2026-12-17T22:59:53Z  status W2306 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T23:00:32Z  status W2306 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T23:31:22Z  status W2318 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T23:32:18Z  status W2318 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T23:38:23Z  interrupt W3627 minted    -         "importdag's venv lacks mikemol-landing-cost: it is missing from console_scripts in importdag/BUILD.bazel"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2318
+2026-12-17T23:41:15Z  status W3462 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T23:48:59Z  status W2306 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T23:49:00Z  status W2318 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-17T23:54:44Z  status W2306 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T00:00:59Z  status W2318 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T00:03:43Z  interrupt W3628 minted    -         "mtools: the before-gate mypy check reads the checkout venv, not the stack's tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1704
+2026-12-18T00:04:32Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T00:05:15Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T00:29:16Z  interrupt W3629 minted    -         "mtools: the before-gate refusal line names the lint that failed, not mutants for a type error"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3628
+2026-12-18T00:29:16Z  interrupt W3630 minted    -         "mtools: the before-gate mypy check refuses a venv whose path dependencies differ from the tip"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3628
+2026-12-18T00:56:29Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T00:57:14Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T00:57:49Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T00:59:14Z  status W2410 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T01:39:17Z  status W3604 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T01:40:32Z  status W2410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T01:41:35Z  status W3604 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T01:42:02Z  status W3604 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-18T01:43:11Z  status W3604 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
