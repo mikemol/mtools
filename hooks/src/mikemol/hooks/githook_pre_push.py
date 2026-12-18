@@ -32,11 +32,12 @@ be wired in settings.json. This one is wired by git, through a repo's `.githooks
 
 import os
 import shutil
-import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 from typing import BinaryIO
+
+from mikemol.hooks import runproc
 
 _IN_FLIGHT = (
     "index.lock",
@@ -62,13 +63,17 @@ def _git(*args: str) -> str:
 
     Raises:
         GitUnavailableError: when no git is on PATH.
+        CalledProcessError: when git exits nonzero, with its status and both streams.
 
     """
     git = shutil.which("git")
     if git is None:
         msg = "pre-push: no git on PATH — cannot run the checks, push refused"
         raise GitUnavailableError(msg)
-    return subprocess.run([git, *args], capture_output=True, text=True, check=True).stdout.strip()
+    done = runproc.run([git, *args])
+    if done.returncode != 0:
+        raise runproc.CalledProcessError(done.returncode, [git, *args], done.stdout, done.stderr)
+    return done.stdout.strip()
 
 
 def _stdin_bytes() -> bytes:
@@ -110,7 +115,7 @@ def main(argv: Sequence[str] | None = None, refs: BinaryIO | None = None) -> int
         return 1
     local = Path(_git("rev-parse", "--show-toplevel")) / _LOCAL
     if local.is_file() and os.access(local, os.X_OK):
-        status = subprocess.run([str(local), *args], input=ref_list, check=False).returncode
+        status = runproc.run_through([str(local), *args], ref_list)
         if status != 0:
             sys.stderr.write(f"pre-push: refused by {local} (exit {status})\n")
             return 1

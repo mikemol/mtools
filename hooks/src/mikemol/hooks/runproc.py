@@ -239,6 +239,23 @@ def start(
     return Handle(process)
 
 
+def run_through(argv: Sequence[str], stdin: bytes) -> int:
+    """Run a command with `stdin` as its whole standard input and its output left to the terminal.
+
+    ⚑ THE CHILD'S STREAMS ARE NOT CAPTURED: a hook that git runs (the shared pre-push, handing the
+    repo's own pre-push.local the refs git sent) must show its own output to the person pushing, so
+    nothing here reads or holds it; the exit code is the whole answer.
+
+    Returns:
+        the exit code; 127 when the program is missing, as every runner here says it.
+
+    """
+    try:
+        return subprocess.run(list(argv), input=stdin, check=False).returncode
+    except FileNotFoundError:
+        return MISSING_PROGRAM
+
+
 def run_with_stdin(argv: Sequence[str], text: str) -> tuple[int, str]:
     """Run a command to completion with `text` on its standard input.
 

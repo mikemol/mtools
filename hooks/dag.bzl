@@ -416,7 +416,9 @@ GRAPH = {
       "typing_only": []
     },
     "src/mikemol/hooks/githook_pre_push.py": {
-      "imports": [],
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
       "reads": [],
       "typing_only": []
     },
@@ -3182,6 +3184,13 @@ GRAPH = {
       "typing_only": []
     },
     "tests/test_runproc_bytes.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_runproc_through.py": {
       "imports": [
         "src/mikemol/hooks/runproc.py"
       ],

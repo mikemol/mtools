@@ -67,6 +67,23 @@ mutant_site(
     baseline = "sites/src/mikemol/hooks/githook_pre_push/mutants-baseline.txt",
 )
 
+mutant_site(
+    name = "declared_a-failed-git-fails-the-hook-open",
+    dist = "hooks",
+    site = "src/mikemol/hooks/githook_pre_push.py::a-failed-git-fails-the-hook-open",
+    tests = "tests/test_githook_pre_push.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/githook_pre_push.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:tests/test_githook_pre_push.py",
+        "//hooks:mutants.regex",
+        ":mutants-baseline.txt",
+        "//:.githooks/pre-push",
+    ],
+    baseline = "sites/src/mikemol/hooks/githook_pre_push/mutants-baseline.txt",
+)
+
 test_suite(
     name = "suite",
     tests = [
@@ -74,6 +91,7 @@ test_suite(
         ":_stdin_bytes",
         ":in_flight",
         ":main",
+        ":declared_a-failed-git-fails-the-hook-open",
     ],
     tags = ["manual"],
     visibility = ["//hooks/sites:__pkg__"],

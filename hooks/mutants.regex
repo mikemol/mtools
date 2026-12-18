@@ -1246,3 +1246,5 @@ src/mikemol/hooks/ratchet_pace.py|an-uncountable-ratchet-is-never-admitted|    i
 src/mikemol/hooks/ratchet_pace.py|a-rule-list-counts-as-one|    return sum\(len\(cast\("list\[object\]", rules\)\) for rules in table\.values\(\)\)|    return len(table)|def=_per_file_rules
 src/mikemol/hooks/snaplinks.py|a-failed-git-no-longer-raises|    if done\.returncode != 0:|    if False:|def=_git
 src/mikemol/hooks/runproc.py|a-missing-program-is-not-127|return BytesResult\(127, b"", |return BytesResult(1, b"", |def=run_bytes
+src/mikemol/hooks/runproc.py|a-missing-hook-is-not-127|        return MISSING_PROGRAM|        return 0|def=run_through
+src/mikemol/hooks/githook_pre_push.py|a-failed-git-fails-the-hook-open|    if done\.returncode != 0:|    if False:|def=_git

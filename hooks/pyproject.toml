@@ -372,12 +372,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # the resolved writer, a fixed flag, and the queue path the caller named; nothing runs through a
 # shell, and the count has one definition because the writer is the only thing that answers it.
 
-# ⚑ THE SHARED GIT PRE-PUSH: asking git, and running a repo's own pre-push.local, ARE its
-# responsibility. MEASURED: git is resolved by `shutil.which` (absent → refuse); the local hook is
-# a path this module builds as `<git toplevel>/.githooks/pre-push.local` and runs only when
-# executable; the arguments are git's own pre-push argv. Never through a shell.
-"src/mikemol/hooks/githook_pre_push.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
-
 # ⚑ THE CENSUS NAMES ITS FILES FROM GIT'S INDEX (W794; operator: inputs named, never globbed), so
 # running `git ls-files` IS the module's responsibility: the argv is git's own resolved path, a
 # fixed subcommand and the root, never a shell.

@@ -90,6 +90,21 @@ def test_a_failing_local_hook_refuses_the_push(
     assert main(_ARGS, refs=io.BytesIO(_REFS)) == 1
 
 
+def test_a_git_that_cannot_answer_raises_and_the_push_is_never_judged_clean(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Outside any repository git exits 128 and the hook raises, never reading an empty answer.
+
+    ⚑ AN EMPTY ANSWER WOULD BE A PATH: `Path("")` is the current directory, so a hook that took a
+    failed `rev-parse` for a git directory would look for markers there and let the push through.
+    """
+    for name in [name for name in os.environ if name.startswith("GIT_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(runproc.CalledProcessError):
+        main(_ARGS, refs=io.BytesIO(_REFS))
+
+
 def test_a_non_executable_local_hook_is_ignored(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
