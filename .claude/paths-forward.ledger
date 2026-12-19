@@ -11657,3 +11657,13 @@
 2026-12-19T16:57:56Z  interrupt W3951 minted    -         "Read W2717 for the per-module libraries and the normalized copy's layout"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2916
 2026-12-19T16:57:56Z  interrupt W3952 minted    -         "Point each per-module library at the normalized dependency copy"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2916
 2026-12-19T16:57:56Z  interrupt W3953 minted    -         "Re-measure memres and the shard wall time with both in place"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2916
+2026-12-19T16:59:54Z  interrupt W3954 minted    -         "Ask luthen for pinned live installs of mikemol-pycodemod, mdstruct and mikemol-buildlog through its repin"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2917
+2026-12-19T16:59:54Z  interrupt W3955 minted    -         "Decide whether the bib reader is a bibparse console script or a sibling reader dist and card it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2917
+2026-12-19T16:59:54Z  interrupt W3956 minted    -         "Tell resumes-04 the exact pinned paths structural-query may name once the installs exist"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2917
+2026-12-19T17:17:53Z  status W3950 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T17:19:13Z  interrupt W3957 minted    -         "hooks pays down one entry of its mutants baseline by a test that kills a surviving mutant"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3950
+2026-12-19T17:19:44Z  interrupt W3958 minted    -         "pycodemod's console test runs the cli module as a script and drops the test_cli per-file ignore"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3463
+2026-12-19T17:22:00Z  interrupt W3959 minted    -         "Read ratchet's cli and the pace guard's refusal wording for the birth sentence"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2918
+2026-12-19T17:22:00Z  interrupt W3960 minted    -         "Plant a test that --init-absent output names how many keys were born and the next-landing requirement"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2918
+2026-12-19T17:22:00Z  interrupt W3961 minted    -         "Plant a test that a repo that births zero keys prints no such line"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2918
+2026-12-19T17:22:00Z  interrupt W3962 minted    -         "Add the birth line to --init-absent and the ratchet-hook dry run"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2918

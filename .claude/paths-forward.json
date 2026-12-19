@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3953,
+  "counter": 3962,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -67307,7 +67307,7 @@
     {
       "symbol": "W2917",
       "title": "Answer resumes:W30: pinned live installs for the structural readers (mikemol-pycodemod, mdstruct) and a bib reader",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "resumes:W30"
       ],
@@ -67316,33 +67316,44 @@
         "mdstruct",
         "bibparse"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3954",
+        "W3955",
+        "W3956"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Facts read 2026-11-26: ~/.local/share/luthen-tools/live holds drum, mikemol-katas, mikemol-otlp, mikemol-scan, nemik, nemik-pace; nemik's bin has hooks and gate tools but NO mikemol-pycodemod or mdstruct; pycodemod ships the console script mikemol-pycodemod and mdstruct ships one in pyproject [project.scripts]; bibparse has NO console script at all (it is a library; the reader resumes names is bibstruct.py in substrate scratch). Decide with github-82: (a) luthen adds pinned live installs for pycodemod and mdstruct through its repin (a software update), (b) the bib reader is a NEW mode: a bibparse console script or an mdstruct-sibling reader dist, carded here, then pinned. Then tell resumes-04 the exact pinned paths structural-query may name.",
       "evidence": "2026-11-26T03:53:44Z: 2026-11-26 from resumes-04: add mikemol-buildlog (buildtel dist) to the pinned installs taken to luthen beside pycodemod and mdstruct: it has no path under ~/.local/share/luthen-tools/live, the pinned nemik bin carries mikemol-build-failure but not mikemol-buildlog, and build-failure's reporter finds it through BUILDLOG_BIN; resumes' pre-commit hook still names .venv/bin for it (the one remaining checkout tool name, resumes:W34 landed cb1dfbd). Tell resumes-04 the path when it exists. Check buildtel's pyproject for the console script first. | 2026-11-26T03:53:51Z: 2026-11-26 READ buildtel/pyproject.toml [project.scripts]: mikemol-buildlog = mikemol.buildtel.bb_log:main (W827) is declared, beside mikemol-coord-sample, mikemol-logs-push and mikemol-image-digest. So like pycodemod and mdstruct it needs only a pinned install through luthen's repin, no source work.",
       "issued_at": "2026-11-26T03:34:17Z",
       "minted_during": "interrupt",
       "caused_by": "resumes:W30",
-      "last_worked": "2026-11-26T03:53:51Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T16:59:54Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2918",
       "title": "mikemol-ratchet --init-absent says at birth that the next non-queue landing must lower a key",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "ratchet"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3959",
+        "W3960",
+        "W3961",
+        "W3962"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Instance from resumes (W22, 2026-11-26): --init-absent recorded 9 keys and the repo was behind its paydown at once, so the next hook-fix stack was refused at submit ('required fall 1, observed 0') with no warning at birth time; correct under loop-prompt line 36 but a surprise. Plants first: the --init-absent output (and the ratchet-hook dry run) names how many keys were born and says the next non-queue landing must lower one, naming the file and key class; a repo that births zero keys prints no such line. Read ratchet's cli and the pace guard's own wording first so the sentence matches the refusal.",
       "evidence": "",
       "issued_at": "2026-11-26T03:45:24Z",
       "minted_during": "interrupt",
       "caused_by": "resumes-04",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T17:22:00Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2919",
@@ -86959,7 +86970,7 @@
     {
       "symbol": "W3950",
       "title": "pkgbuild test index handler names log_message's parameter fmt and drops the test_names per-file ignore",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown",
@@ -86967,13 +86978,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-19T16:57:03Z: 2026-12-19 COST TABLE from the guard's live owed rows (published 2026-12-19T16:53Z; hooks/pyproject.toml is no longer owed, hooks/mutants-baseline.txt owes 1). Named paydown cards: atomicwrite pyproject 1 (W3652): the one counted rule is tests/* assert, a glob over every test, so no small fix; nominal ruling stands. pkgbuild 3 (W3468): 5 src modules plus test_relcheck hold the subprocess pair (needs a runtime or dev procrun edge, gate-proved lock edits) but tests/test_names.py builtin-argument-shadowing is a one-parameter rename: CHEAPEST REAL FIX, test-only, no live path. importdag 3 (W3462): childproc.py pair waits on paperkit repin W3495. mutantcell 3 (W3466): eval.py pair is a redesign (prlimit, tree kill). pathwalk 3 (W3467): walk.py pair, the one git child, needs runproc as a runtime edge. pycodemod 3 (W3463): test_cli.py private-member-access (cli._console, needs a public entry) and funcnames import-private-name (deliberate). gatecheck 4 (W3464): four src modules own a subprocess. pathsforward 4 (W3465). transcriptstruct 1 (W3645, W3647): gitlog.py pair. Baselines: unmanifested 1 (W1667, W3453), audiostruct 1 (W2447), mdstruct 1 (W2450), pycodemod 10 entries (W2448). Unnamed 1 to 2 keys across about 25 small dists have no card yet.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T16:57:03Z: 2026-12-19 COST TABLE from the guard's live owed rows (published 2026-12-19T16:53Z; hooks/pyproject.toml is no longer owed, hooks/mutants-baseline.txt owes 1). Named paydown cards: atomicwrite pyproject 1 (W3652): the one counted rule is tests/* assert, a glob over every test, so no small fix; nominal ruling stands. pkgbuild 3 (W3468): 5 src modules plus test_relcheck hold the subprocess pair (needs a runtime or dev procrun edge, gate-proved lock edits) but tests/test_names.py builtin-argument-shadowing is a one-parameter rename: CHEAPEST REAL FIX, test-only, no live path. importdag 3 (W3462): childproc.py pair waits on paperkit repin W3495. mutantcell 3 (W3466): eval.py pair is a redesign (prlimit, tree kill). pathwalk 3 (W3467): walk.py pair, the one git child, needs runproc as a runtime edge. pycodemod 3 (W3463): test_cli.py private-member-access (cli._console, needs a public entry) and funcnames import-private-name (deliberate). gatecheck 4 (W3464): four src modules own a subprocess. pathsforward 4 (W3465). transcriptstruct 1 (W3645, W3647): gitlog.py pair. Baselines: unmanifested 1 (W1667, W3453), audiostruct 1 (W2447), mdstruct 1 (W2450), pycodemod 10 entries (W2448). Unnamed 1 to 2 keys across about 25 small dists have no card yet. | 2026-12-19T17:17:53Z: landed d8070e003 (reviewed tip 213f4a69e): pkgbuild per-file pairs 15 to 14; test-only",
       "issued_at": "2026-12-19T16:55:47Z",
       "minted_during": "interrupt",
       "caused_by": "W3468",
-      "last_worked": "2026-12-19T16:57:03Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T17:17:53Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T171753Z"
     },
     {
       "symbol": "W3951",
@@ -87026,6 +87038,170 @@
       "issued_at": "2026-12-19T16:57:56Z",
       "minted_during": "interrupt",
       "caused_by": "W2916",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3954",
+      "title": "Ask luthen for pinned live installs of mikemol-pycodemod, mdstruct and mikemol-buildlog through its repin",
+      "status": "ready",
+      "enables": [
+        "W2917"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:59:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2917",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3955",
+      "title": "Decide whether the bib reader is a bibparse console script or a sibling reader dist and card it",
+      "status": "ready",
+      "enables": [
+        "W2917"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:59:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2917",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3956",
+      "title": "Tell resumes-04 the exact pinned paths structural-query may name once the installs exist",
+      "status": "ready",
+      "enables": [
+        "W2917"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:59:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2917",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3957",
+      "title": "hooks pays down one entry of its mutants baseline by a test that kills a surviving mutant",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown",
+        "file:hooks/mutants-baseline.txt"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T17:21:00Z: 2026-12-19: not a small fix. hooks/mutants-baseline.txt is GENERATED by mutate_runner --write-baseline from grid logs and never hand-written, so a fall needs a test that kills one of its 32 survived cells (e.g. commit_kata common_dir, vlogwatch pid_alive) AND a grid run whose log regenerates the baseline; the grid runs as bazel targets. Left for a slot with that run; pycodemod's one-fall via a test-only change (W3958) was cheaper.",
+      "issued_at": "2026-12-19T17:19:13Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3950",
+      "last_worked": "2026-12-19T17:21:00Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3958",
+      "title": "pycodemod's console test runs the cli module as a script and drops the test_cli per-file ignore",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown",
+        "file:pycodemod/pyproject.toml"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T17:19:44Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3463",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3959",
+      "title": "Read ratchet's cli and the pace guard's refusal wording for the birth sentence",
+      "status": "ready",
+      "enables": [
+        "W2918"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T17:22:00Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2918",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3960",
+      "title": "Plant a test that --init-absent output names how many keys were born and the next-landing requirement",
+      "status": "ready",
+      "enables": [
+        "W2918"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T17:22:00Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2918",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3961",
+      "title": "Plant a test that a repo that births zero keys prints no such line",
+      "status": "ready",
+      "enables": [
+        "W2918"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T17:22:00Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2918",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3962",
+      "title": "Add the birth line to --init-absent and the ratchet-hook dry run",
+      "status": "ready",
+      "enables": [
+        "W2918"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T17:22:00Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2918",
       "last_worked": null,
       "ticks_blocked": 0
     }

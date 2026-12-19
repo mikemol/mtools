@@ -8,6 +8,7 @@ DECOY-repo discipline for `owes` already lives in `test_owes.py`, and this suite
 
 from __future__ import annotations
 
+import runpy
 import sys
 from typing import TYPE_CHECKING
 
@@ -1064,12 +1065,18 @@ def test_a_do_not_port_spelling_refuses_naming_where_it_lives(name: str) -> None
 
 
 def test_console_runs_main_over_sys_argv(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """`_console` drives `main` over the real `sys.argv`, as the console-script entry point."""
+    """Run as a script, the module drives `main` over the real `sys.argv` and exits with its code.
+
+    That is the console-script entry point's path: `__main__` reaches `_console` through
+    `sys.exit`, so the test names no private member.
+    """
     target = tmp_path / "m.py"
     target.write_text("def f():\n    pass\n", encoding="utf-8")
     monkeypatch.setattr(sys, "argv", ["mikemol-pycodemod", "dead", str(target)])
-    code = cli._console()
-    assert code == 0
+    monkeypatch.delitem(sys.modules, "mikemol.pycodemod.cli")
+    with pytest.raises(SystemExit) as raised:
+        runpy.run_module("mikemol.pycodemod.cli", run_name="__main__")
+    assert raised.value.code == 0
 
 
 _CENSUS_FLAGS = ["--readers", "execute", "--receivers", "con"]
