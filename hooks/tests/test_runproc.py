@@ -7,6 +7,7 @@ its stdout alone, because callers parse it (the writer's `--hash`, git's porcela
 failure appends stderr, so `uv lock` failing is no longer a blank reason (nemik:W1510).
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -110,6 +111,27 @@ def test_a_wait_past_its_bound_raises_and_leaves_the_child_running_until_killed(
     child.kill()
     assert child.wait(_LONG_S).returncode != 0
     child.kill()
+
+
+def test_running_reads_a_live_child_as_running_and_a_killed_one_as_not() -> None:
+    """A sleeping child is running; once killed it is not, and wait still reports it."""
+    child = runproc.start([sys.executable, "-c", "import time; time.sleep(30)"])
+    assert child.running()
+    child.kill()
+    assert child.wait(_LONG_S).returncode != 0
+    assert not child.running()
+
+
+def test_running_reads_an_exited_child_as_not_running_though_its_streams_are_unread() -> None:
+    """A child that exited with output nobody read is not running, and wait still has the output.
+
+    ⚑ THE CASE `wait(timeout=0)` GETS WRONG: it raises `TimeoutExpired` for this child too, so a
+    caller that took that for liveness waited on a corpse (W3893).
+    """
+    child = runproc.start([sys.executable, "-c", "print('x')"])
+    os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOWAIT)
+    assert not child.running()
+    assert child.wait(_LONG_S) == runproc.Result(0, "x\n", "")
 
 
 def test_run_exact_keeps_a_carriage_return_that_run_folds(tmp_path: Path) -> None:

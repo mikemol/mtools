@@ -191,6 +191,21 @@ class Handle:
         """The child's process id."""
         return self._process.pid
 
+    def running(self) -> bool:
+        """Say whether the child has not exited yet.
+
+        ⚑ A LOOK AT THE PROCESS, NOT AT ITS PIPES: `wait(timeout=0)` raises `TimeoutExpired` even
+        for a child that has already exited (MEASURED on CPython 3.13.13: the communicate call
+        finds no time left before it reads a stream or reaps), so a caller that wants to know
+        whether the child is still there asks here. It reaps an exited child's status and leaves
+        its streams unread, so `wait` still returns everything it wrote.
+
+        Returns:
+            True while the child lives, False once it has exited.
+
+        """
+        return self._process.poll() is None
+
     def wait(self, timeout: float | None = None) -> Result:
         """Wait for the child and return what it exited with and printed.
 

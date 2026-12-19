@@ -11573,3 +11573,26 @@
 2026-12-19T09:44:44Z  interrupt W3879 minted    -         "Materialize the frozen tree's gate script with git show TREE:path into a run-owned file"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2883
 2026-12-19T09:44:44Z  interrupt W3880 minted    -         "Send github-00 the gate-script design and relate it to W2780 and W2372"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2883
 2026-12-19T09:45:34Z  interrupt W3881 minted    -         "A multi-entry stack lands tip-blob slices no gate sees: add a submit-time check that each entry's files equal a reviewed commit's"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3680
+2026-12-19T09:47:56Z  interrupt W3882 minted    -         "Read the hooks literal-path hits (vlogconfig, siblingcensus, repin_cli, structural_query, commit_span, tick_stop, shellcheck) and card each live working-tree read"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2889
+2026-12-19T09:47:56Z  interrupt W3883 minted    -         "Read the pathsforward literal-path hits (attach, check, promptwatch, foreign, cli, watchdogcmd) and card each live working-tree read"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2889
+2026-12-19T09:47:56Z  interrupt W3884 minted    -         "Sweep hooks for cwd-relative open and read_text of a path under an argument repo root and card each live site"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2889
+2026-12-19T10:11:24Z  interrupt W3885 minted    -         "Land the INSTALL.md revendor-failure section through review as one entry in a stack"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2892
+2026-12-19T10:11:24Z  interrupt W3886 minted    -         "Read the W2200 learned-required-fall design, W2810 measured list and paths-forward.export.json from the untracked branch and give each a verdict"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2892
+2026-12-19T10:11:24Z  interrupt W3887 minted    -         "Close the stale pieces that map to W2640, W2688 and W2632 by pointing each card at its wip file"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2892
+2026-12-19T10:35:41Z  interrupt W3888 minted    -         "Ask luthen-observability to repin the pinned mikemol-pathsforward to 24340f84 through luthen's user apply"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2893
+2026-12-19T10:35:41Z  interrupt W3889 minted    -         "Confirm the pinned writer lists supersedes in its retro fields after the repin and tell nemik-25 the pin moved"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2893
+2026-12-19T11:00:54Z  status W2897 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T11:31:29Z  status W2713 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T11:31:29Z  status W3680 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T11:31:36Z  status W2713 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T11:33:43Z  status W2898 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T11:33:47Z  interrupt W3890 minted    -         "Tell nemik that W2503 is answered by mtools a87b14638, the pace guard's counted-fall rule"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2898
+2026-12-19T11:56:12Z  status W3890 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T12:29:33Z  status W3815 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T12:33:36Z  interrupt W3891 minted    -         "shard_dry's pace check admitted stack22 where the real submit refused it: make the dry run call ratchet_pace's own stack_reason"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3815
+2026-12-19T12:39:59Z  status W2899 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T12:50:30Z  interrupt W3892 minted    -         "Finding against stack21: test_domain_witness_concurrency's _finished read an exited child as live (wait(timeout=0) raises TimeoutExpired), fixed by Handle.running in stack24"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3815
+2026-12-19T12:51:26Z  interrupt W3893 minted    -         "Read the lease-wait code in hooks (flock, holder pid, wait on pid) and list its callers and the review-ref dist's needs on the card"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2900
+2026-12-19T12:51:26Z  interrupt W3894 minted    -         "Send github-00 the design for a tiny pinned lease dist and the repin cost per dependent"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2900
+2026-12-19T12:51:26Z  interrupt W3895 minted    -         "Create the lease dist with the primitive and its tests once the design is accepted"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2900
+2026-12-19T12:54:47Z  interrupt W3896 minted    -         "Kill both lease-wait test children before waiting either, and bound the waits after release"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3815

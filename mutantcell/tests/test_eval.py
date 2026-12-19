@@ -267,8 +267,8 @@ def test_run_reports_a_failing_check_as_flipped_and_merges_stderr(tmp_path: Path
     assert cell_eval.run(check, "c", _LONG_WALL_S, _CAP_CPU) == (True, "red here")
 
 
-def test_run_folds_a_kill_without_a_cpu_cap_into_a_flip_with_no_reason(tmp_path: Path) -> None:
-    """A SIGKILLed check (an OOM kill looks the same) is flipped; the cap note stays silent."""
+def test_run_folds_a_sigkill_under_a_cpu_cap_into_a_flip_with_no_reason(tmp_path: Path) -> None:
+    """A SIGKILLed check under a CPU cap (an OOM kill looks the same) is flipped, no reason."""
     check = _check(tmp_path, "import os", "os.kill(os.getpid(), 9)")
     assert cell_eval.run(check, "c", _LONG_WALL_S, _CAP_CPU) == (True, "")
 

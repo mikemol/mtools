@@ -20867,3 +20867,20 @@
   claim  = {Nothing is read when the arguments are wrong; the usage line is printed, exit 2.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts_cli.py -k test_arguments_that_name_no_complete_check_are_a_usage_error},
 }
+
+@misc{hooks-runproc-running-reads-a-live-child-as-running-and-a-killed-one-as-not,
+  section = {runproc},
+  title  = {A sleeping child is running; once killed it is not, and wait still reports it},
+  claim  = {A sleeping child is running; once killed it is not, and wait still reports it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc.py -k test_running_reads_a_live_child_as_running_and_a_killed_one_as_not},
+}
+
+@misc{hooks-runproc-running-reads-an-exited-child-as-not-running-though-its-streams-are-unread,
+  section = {runproc},
+  title  = {A child that exited with output nobody read is not running, and wait still has the output},
+  claim  = {A child that exited with output nobody read is not running, and wait still has the
+            output. THE CASE `wait(timeout=0)` GETS WRONG: it raises `TimeoutExpired`
+            for this child too, so a caller that took that for liveness waited on a
+            corpse (W3893).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc.py -k test_running_reads_an_exited_child_as_not_running_though_its_streams_are_unread},
+}

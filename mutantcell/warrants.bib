@@ -433,13 +433,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_eval.py -k test_run_reports_a_failing_check_as_flipped_and_merges_stderr},
 }
 
-@misc{mutantcell-eval-run-folds-a-kill-without-a-cpu-cap-into-a-flip-with-no-reason,
-  section = {eval},
-  title  = {A SIGKILLed check (an OOM kill looks the same) is flipped; the cap note stays silent},
-  claim  = {A SIGKILLed check (an OOM kill looks the same) is flipped; the cap note stays silent.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_eval.py -k test_run_folds_a_kill_without_a_cpu_cap_into_a_flip_with_no_reason},
-}
-
 @misc{mutantcell-eval-run-stops-a-check-that-outlives-the-wall-clock,
   section = {eval},
   title  = {A mutant that never answers HAS flipped the check: killed, with the reason recorded},
@@ -728,4 +721,11 @@
   title  = {W3772: this runner holds no CPU cap, and the check's own cap still reads in the reason},
   claim  = {W3772: this runner holds no CPU cap, and the check's own cap still reads in the reason.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_eval.py -k test_a_cap_kill_is_named_by_the_cap_the_check_was_given_not_the_runners},
+}
+
+@misc{mutantcell-eval-run-folds-a-sigkill-under-a-cpu-cap-into-a-flip-with-no-reason,
+  section = {eval},
+  title  = {A SIGKILLed check under a CPU cap (an OOM kill looks the same) is flipped, no reason},
+  claim  = {A SIGKILLed check under a CPU cap (an OOM kill looks the same) is flipped, no reason.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_eval.py -k test_run_folds_a_sigkill_under_a_cpu_cap_into_a_flip_with_no_reason},
 }

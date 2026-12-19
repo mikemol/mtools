@@ -6,28 +6,30 @@
 fence's own proof is that a `hold 0 claim:` waits for the holder (fence/tests/test_admit_holder.py);
 this is the other half: that the commit path asks for that blocking claim and WAITS on it, instead
 of refusing with "no commit lock" or committing unlocked. Two REAL processes, no clock: the second
-is known to be waiting because it SAYS so (a line the stand-in writes only after its non-blocking
-try failed), and it is known to proceed because it exits 0 after the holder is released.
+is known to be waiting because it SAYS so (a marker file the stand-in creates only after its
+non-blocking try failed), and it is known to proceed because it exits 0 once the holder is let go.
 
 ⚑ THE FENCE IS A STAND-IN WITH THE SAME CONTRACT, NOT THE REAL ONE: the real `mikemol-membudget`
 is a console script of another distribution and is not in this one's sandbox. The stand-in takes the
 argv shape `hold 0 <claim> -- <command>`, holds an exclusive file lock for the life of the command,
-and writes `WAITING` first when the lock was taken. What it proves is the commit's side of the
+and creates a marker first when the lock was taken. What it proves is the commit's side of the
 contract: the argv it builds is one a blocking holder can serve, and the commit blocks on it.
 
-⚑ THE PIPES ARE OS PIPES THE TEST OWNS, so every stream it reads is a plain text file object.
+⚑ THE CHILDREN ARE STARTED THROUGH `runproc`, which keeps their streams until they end, so the test
+reads no pipe while they run. The holder says it holds by creating a marker file and is released by
+closing the write end of a named pipe it reads to its end; the second says it waits by its own
+marker file. Each wait on a marker is a look at the file and at the child, never a timer.
 """
 
 import os
 import shutil
-import subprocess
 import sys
 import textwrap
-from collections.abc import Sequence
 from pathlib import Path
-from typing import TextIO
 
 import pytest
+
+from mikemol.hooks import runproc
 
 _STAND_IN = textwrap.dedent(
     """\
@@ -42,13 +44,18 @@ _STAND_IN = textwrap.dedent(
     except BlockingIOError:
         sys.stderr.write("WAITING on " + claim + "\\n")
         sys.stderr.flush()
+        open(os.environ["STAND_IN_WAITING"], "w").close()
         fcntl.flock(fd, fcntl.LOCK_EX)
     os.set_inheritable(fd, True)
     os.execvp(command[0], command)
     """
 )
 _RUNNER = "from mikemol.hooks import commit_kata\nraise SystemExit(commit_kata.main())\n"
-_HOLDER = "import sys\nprint('HELD', flush=True)\nsys.stdin.read()\n"
+_HOLDER = (
+    "import os\n"
+    "open(os.environ['HELD_MARK'], 'w').close()\n"
+    "open(os.environ['RELEASE_FIFO']).read()\n"
+)
 _GIT_IDENTITY = {
     "GIT_AUTHOR_NAME": "t",
     "GIT_AUTHOR_EMAIL": "t@example.invalid",
@@ -65,9 +72,8 @@ def _git(repo: Path, env: dict[str, str], *args: str) -> str:
     git = shutil.which("git")
     if git is None:
         pytest.skip("git is not installed")
-    done = subprocess.run(
-        [git, "-C", str(repo), *args], check=True, capture_output=True, text=True, env=env
-    )
+    done = runproc.run([git, "-C", str(repo), *args], env=env)
+    assert done.returncode == 0, done.stderr
     return done.stdout
 
 
@@ -88,6 +94,9 @@ def _environment(tmp_path: Path) -> dict[str, str]:
         "MIKEMOL_FENCE_BIN": str(launcher),
         "MIKEMOL_COMMIT_ISOLATED": "0",
         "STAND_IN_LOCK": str(tmp_path / "claim.lock"),
+        "STAND_IN_WAITING": str(tmp_path / "waiting.mark"),
+        "HELD_MARK": str(tmp_path / "held.mark"),
+        "RELEASE_FIFO": str(tmp_path / "release.fifo"),
     }
 
 
@@ -102,22 +111,10 @@ def _repo(tmp_path: Path, env: dict[str, str]) -> Path:
     return repo
 
 
-def _pipe() -> tuple[TextIO, int]:
-    # A reader the test keeps and the write end a child is given.
-    read_end, write_end = os.pipe()
-    return os.fdopen(read_end, "r", encoding="utf-8"), write_end
-
-
-def _spawn(
-    argv: Sequence[str], env: dict[str, str], cwd: Path, fds: tuple[int, int, int]
-) -> subprocess.Popen[bytes]:
-    child = subprocess.Popen(
-        list(argv), stdin=fds[0], stdout=fds[1], stderr=fds[2], env=env, cwd=cwd
-    )
-    for each in fds:
-        if each > 0:
-            os.close(each)
-    return child
+def _until_marked(mark: Path, child: runproc.Handle) -> None:
+    # Look at the marker and at its child until the marker is there; a child gone first is a fault.
+    while not mark.exists():
+        assert child.running()
 
 
 def test_a_second_commit_waits_on_the_held_claim_and_lands_once_it_is_released(
@@ -128,26 +125,36 @@ def test_a_second_commit_waits_on_the_held_claim_and_lands_once_it_is_released(
     repo = _repo(tmp_path, env)
     runner = tmp_path / "run_commit.py"
     runner.write_text(_RUNNER, encoding="utf-8")
-    fence = [sys.executable, str(tmp_path / "stand-in-fence.py")]
-    hold = [*fence, "hold", "0", "claim:test", "--", sys.executable, "-c", _HOLDER]
-    held_in, release = os.pipe()
-    held_out, held_out_fd = _pipe()
-    holder = _spawn(hold, env, repo, (held_in, held_out_fd, subprocess.DEVNULL))
-    assert held_out.readline().strip() == "HELD"
-    out, out_fd = _pipe()
-    err, err_fd = _pipe()
-    second = _spawn(
-        [sys.executable, str(runner), str(repo), *_WHO],
-        env,
-        repo,
-        (subprocess.DEVNULL, out_fd, err_fd),
-    )
-    assert err.readline().startswith("WAITING")
-    assert second.poll() is None
-    assert _git(repo, env, "rev-list", "--count", "HEAD").strip() == "1"
-    os.close(release)
-    holder.wait()
-    assert second.wait() == 0
-    assert "COMMITTED" in out.read()
-    assert "no commit lock" not in err.read()
-    assert _git(repo, env, "rev-list", "--count", "HEAD").strip() == _TWO
+    os.mkfifo(env["RELEASE_FIFO"])
+    # ⚑ THE TEST HOLDS THE PIPE'S WRITE END FROM THE START (read-write, which never blocks), so the
+    # holder's read open returns at once and its read ends only when this descriptor closes; a test
+    # killed early closes it too, and the holder then ends instead of holding the claim orphaned.
+    release = os.open(env["RELEASE_FIFO"], os.O_RDWR)
+    children: list[runproc.Handle] = []
+    try:
+        fence = [sys.executable, str(tmp_path / "stand-in-fence.py")]
+        hold = [*fence, "hold", "0", "claim:test", "--", sys.executable, "-c", _HOLDER]
+        holder = runproc.start(hold, cwd=repo, env=env)
+        children.append(holder)
+        _until_marked(Path(env["HELD_MARK"]), holder)
+        second = runproc.start([sys.executable, str(runner), str(repo), *_WHO], cwd=repo, env=env)
+        children.append(second)
+        _until_marked(Path(env["STAND_IN_WAITING"]), second)
+        assert second.running()
+        assert _git(repo, env, "rev-list", "--count", "HEAD").strip() == "1"
+        os.close(release)
+        release = -1
+        assert holder.wait().returncode == 0
+        done = second.wait()
+        assert done.returncode == 0
+        assert "WAITING" in done.stderr
+        assert "COMMITTED" in done.stdout
+        assert "no commit lock" not in done.stderr
+        assert _git(repo, env, "rev-list", "--count", "HEAD").strip() == _TWO
+    finally:
+        if release >= 0:
+            os.close(release)
+        for child in children:
+            if child.running():
+                child.kill()
+                child.wait()

@@ -1996,7 +1996,9 @@ GRAPH = {
       "typing_only": []
     },
     "tests/test_commit_lease_wait.py": {
-      "imports": [],
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
       "reads": [],
       "typing_only": []
     },

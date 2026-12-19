@@ -43,14 +43,6 @@ def _git(repo: Path, *args: str, text: str | None = None) -> str:
     return done.stdout.strip()
 
 
-def _finished(child: runproc.Handle) -> runproc.Result | None:
-    # The child's result when it has already exited, else None: a zero wait is a look, not a limit.
-    try:
-        return child.wait(timeout=0)
-    except runproc.TimeoutExpired:
-        return None
-
-
 def _blocked_on(inode: int) -> bool:
     # Whether /proc/locks lists a waiter (a line with `->`) on this inode.
     for line in Path("/proc/locks").read_text(encoding="utf-8").splitlines():
@@ -98,10 +90,9 @@ def test_a_second_witness_waits_on_the_first_and_then_runs(tmp_path: Path) -> No
     with lock.open("w", encoding="utf-8") as held:
         fcntl.flock(held, fcntl.LOCK_EX)
         run = runproc.start(["bash", _SCRIPT.name, "dist", "//dist:t", _VICTIM], cwd=tmp_path)
-        early = _finished(run)
-        while early is None and not _blocked_on(lock.stat().st_ino):
-            early = _finished(run)
-        assert early is None, early
+        while run.running() and not _blocked_on(lock.stat().st_ino):
+            pass
+        assert run.running(), run.wait().stderr
         fcntl.flock(held, fcntl.LOCK_UN)
     done = run.wait()
     assert done.returncode == _REFUSED

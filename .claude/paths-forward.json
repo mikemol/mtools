@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3881,
+  "counter": 3896,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -62603,7 +62603,7 @@
     {
       "symbol": "W2713",
       "title": "A repo whose venv rule lists console_scripts fails its own build check when the list lacks a script the gate requires (nemik:W2155)",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "nemik:W2155"
       ],
@@ -62611,23 +62611,20 @@
         "hooks",
         "adoption"
       ],
-      "blocked_on": [
-        "W3680"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Gate the ref (hooks ruff, the two test targets, the two site suites), then ask nemik whether its gate should call it with the standing launchers as --extra",
-      "evidence": "2026-11-18T01:03:55Z: 2026-11-17: MINTED from W2706 (nemik letter 2026-11-12, nemik:W2155). Queue grep for nemik:W2155 found no card; mikemol-bazel-admit cards W2379 (bazel_admit runs ungated when membudget is missing) and W2148 (repin) are different asks. | 2026-11-18T13:49:11Z: 2026-11-18 STEP (1) DONE, read not built. nemik's BUILD.bazel console_scripts block (line 203 on) now lists all three of nemik's named scripts: mikemol-commit (line 234, mikemol.hooks.commit_kata:main), mikemol-membudget (244, mikemol.fence.membudget_cli:main) and mikemol-bazel-admit (247, mikemol.hooks.bazel_admit:main), so the one-line fix nemik:W2155 describes landed. WHERE EACH LIVES in mtools: mikemol-commit and mikemol-bazel-admit are hooks wheel scripts (hooks/pyproject.toml lines 121 and 143); mikemol-membudget is the FENCE dist's script (fence/pyproject.toml line 38), reached from a venv rule only by naming mikemol.fence.membudget_cli, so a repo that depends on mikemol-hooks alone does NOT get it: the requirement is per dist, as the letter reply said. REQUIRED SET for the gate (nemik: 'at least'): mikemol-bazel-admit, mikemol-commit, mikemol-membudget. NOTE the degrade W2379 names ('bazel-admit: mikemol-membudget not found; running without admission') is the same missing-script class: bazel_admit tolerates an absent membudget, which this check would make a red build at edit time. NEXT: step (2), the declaration: a REQUIRED_SCRIPTS constant in hooks (name to entry point), and a verb that takes a BUILD.bazel text, finds its venv_from_hub console_scripts dict, and names each required script it lacks, exit 1 naming the script; fixture test: delete the admit line and the check names it, the full set passes. | 2026-11-27T11:45:52Z: 2026-11-27 STEP (1) READ, from sources. (a) nemik's BUILD.bazel venv_from_hub console_scripts (line 297 on) is a closed dict of about 35 entries, name to entry point, and ALREADY holds mikemol-commit, mikemol-membudget, mikemol-bazel-admit and also mikemol-shellcheck, mikemol-gate-targets and mikemol-githook-pre-push, each with a nemik:W2155 comment saying the gate script or the pre-push hook refuses without it. So the card's 'at least three' is a FLOOR nemik outgrew by 3, and a hand-written REQUIRED_SCRIPTS of three would already be wrong. (b) The scripts and their dists: mikemol-commit hooks/pyproject.toml line 121, mikemol-bazel-admit line 143, mikemol-membudget fence/pyproject.toml line 38 (the fence dist, not hooks). (c) MEASURED over mtools' own .githooks: the scripts they invoke by name are 12 distinct: githook-post-commit, githook-pre-push, ratchet, ratchet-emit, pycheck, commit, build-failure, buildlog, paths-forward, gate-jobs, gate-targets, core-limit, none of which includes bazel-admit or membudget (those are reached through the bazel shim and the admitter). So what a repo's gate needs is a function of WHICH gate it runs, not a constant. | 2026-11-28T18:00:44Z: 2026-11-28 github-82's working-set triage (luthen's, by git): returned to ready because git shows no live work for this card: no branch or review ref and no scratch worktree names it. A working card is pinned into every published round, so a card with no live work filled the round and crowded the round check. It goes back to work with a new ref or tree. | 2026-11-29T14:44:11Z: 2026-11-29 FIRST READ DONE (the card's own 'first read'). nemik bazel/venv.bzl: venv_from_hub passes console_scripts straight to the venv rule, whose loop at line 163 writes ONE launcher per entry of that dict and nothing else (the dict doc says it mirrors [project.scripts]). The deps are the hub's extracted wheel files, so a wheel's own console scripts are NOT generated from its metadata. THEREFORE the card's census claim that a repo depending on mikemol-hooks gets every hooks script by itself is WRONG for a venv_from_hub repo: a script exists in that venv only if the repo's BUILD lists it, which is the very gap nemik:W2155 hit and why nemik's dict carries a W2155 comment per script. The derived-set design stands and is now justified: required = mikemol-NAME tokens in the repo's .githooks and gate scripts, intersected with the scripts the dists DECLARE in [project.scripts], plus the admitter's two named once. NOTHING BUILT. The verb is a new hooks module with a test, warrants, graph, mutants rows and a hooks stack, so it is a build tick of its own, not started. | 2026-11-29T14:46:31Z: 2026-11-29 SLICE 1 BUILT in scratch tree mtools-W2713 (uncommitted, on main): hooks/src/mikemol/hooks/consolescripts.py, the pure core. declared(pyprojects) reads every [project.scripts] table with tomllib, tokens(gate_texts) finds the mikemol-NAME words, required(wanted, known, extra) = (wanted and known) or extra, listed(build_text) reads the BUILD TEXT AS SYNTAX with ast (Starlark call syntax is Python's) and returns the literal keys of every venv_from_hub console_scripts dict (a comment naming a script does not count), missing(build_text, must) names each absent script, and a BUILD with no literal dict raises NoVenvRuleError rather than being judged to lack everything. Tests, hooks/tests/test_consolescripts.py, 6 of 6 pass: deleting one launcher line from a fixture venv rule names exactly that script and the full set passes (nemik's witness), a gate word no dist declares is not demanded, the caller's indirect names are required, declared unions dists and skips one with none, a comment-only name is not listed, a BUILD with no literal dict is refused. Generated: hooks graph.json and dag.bzl (2 files), 6 warrants plus 1 rubric row (section consolescripts). NOT DONE: the command-line verb and its console script, the mutants rows and site cells, the real-data run against nemik's BUILD, the cut and the gate. Consumed by nothing yet, as the module docstring says. | 2026-11-29T16:43:45Z: 2026-11-29 SLICE 2 BUILT, REVIEW REF CUT: review/W2713-console-scripts-check 50d4b72a2b6e56ae7edec2750f2fe6c589b3ce77 (one commit over 4048d08f9). Added consolescripts_cli (mikemol-console-scripts --build BUILD --gate FILE... --pyproject FILE... [--extra NAME...], exit 0 listed, 1 with MISSING lines, 2 could not judge), the console script in hooks/pyproject.toml, tests/test_consolescripts_cli.py, six declared mutants, regenerated graph, warrants and the two site packages (mutants_gen wrote 237 files, the diff is the two new packages and the sites root). LOCAL: 16 of 16 tests pass, declared mutants 4 of 4 and 2 of 2 killed. REAL DATA: nemik BUILD.bazel with its four githooks and every mtools pyproject reads '4 required, 0 missing', exit 0. POSITIVE CONTROL: adding mikemol-hook-standing, mikemol-hook-standing-stop and a made-up name as --extra reads three MISSING lines, exit 1. So nemik's venv lists what its gate scripts name today, and does not list the two standing launchers. NOT RUN under bazel. No repo's gate calls the command yet. | 2026-11-29T18:13:41Z: 2026-11-29 r1 50d4b72a WAS DEFECTIVE, FOUND BY THE TOOL ITSELF: it declared mikemol-console-scripts in hooks/pyproject.toml and left it out of console_scripts in hooks/BUILD.bazel, the very defect the tool names (and the one github:R586 R1 found on W2778). Run on its own dist: '55 required, 1 missing: MISSING mikemol-console-scripts', exit 1. FIXED in r2: review/W2713-console-scripts-check-r2 cf83f646280a6254b24df688f8a2726556ae3f34 supersedes 50d4b72a; the same run reads '55 required, 0 missing'. FIRST REAL USE ON ANOTHER TREE: the W2778 recut after its R1 fix reads 55 required, 0 missing. A USE THIS SUGGESTS: the hooks dist's own gate could run it over its own pyproject and BUILD (the gate argument given the pyproject, so every declared script is demanded), which is what //hooks:test_bar_fires checks today by another route (not read by me). NOT RUN under bazel. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-11-18T01:03:55Z: 2026-11-17: MINTED from W2706 (nemik letter 2026-11-12, nemik:W2155). Queue grep for nemik:W2155 found no card; mikemol-bazel-admit cards W2379 (bazel_admit runs ungated when membudget is missing) and W2148 (repin) are different asks. | 2026-11-18T13:49:11Z: 2026-11-18 STEP (1) DONE, read not built. nemik's BUILD.bazel console_scripts block (line 203 on) now lists all three of nemik's named scripts: mikemol-commit (line 234, mikemol.hooks.commit_kata:main), mikemol-membudget (244, mikemol.fence.membudget_cli:main) and mikemol-bazel-admit (247, mikemol.hooks.bazel_admit:main), so the one-line fix nemik:W2155 describes landed. WHERE EACH LIVES in mtools: mikemol-commit and mikemol-bazel-admit are hooks wheel scripts (hooks/pyproject.toml lines 121 and 143); mikemol-membudget is the FENCE dist's script (fence/pyproject.toml line 38), reached from a venv rule only by naming mikemol.fence.membudget_cli, so a repo that depends on mikemol-hooks alone does NOT get it: the requirement is per dist, as the letter reply said. REQUIRED SET for the gate (nemik: 'at least'): mikemol-bazel-admit, mikemol-commit, mikemol-membudget. NOTE the degrade W2379 names ('bazel-admit: mikemol-membudget not found; running without admission') is the same missing-script class: bazel_admit tolerates an absent membudget, which this check would make a red build at edit time. NEXT: step (2), the declaration: a REQUIRED_SCRIPTS constant in hooks (name to entry point), and a verb that takes a BUILD.bazel text, finds its venv_from_hub console_scripts dict, and names each required script it lacks, exit 1 naming the script; fixture test: delete the admit line and the check names it, the full set passes. | 2026-11-27T11:45:52Z: 2026-11-27 STEP (1) READ, from sources. (a) nemik's BUILD.bazel venv_from_hub console_scripts (line 297 on) is a closed dict of about 35 entries, name to entry point, and ALREADY holds mikemol-commit, mikemol-membudget, mikemol-bazel-admit and also mikemol-shellcheck, mikemol-gate-targets and mikemol-githook-pre-push, each with a nemik:W2155 comment saying the gate script or the pre-push hook refuses without it. So the card's 'at least three' is a FLOOR nemik outgrew by 3, and a hand-written REQUIRED_SCRIPTS of three would already be wrong. (b) The scripts and their dists: mikemol-commit hooks/pyproject.toml line 121, mikemol-bazel-admit line 143, mikemol-membudget fence/pyproject.toml line 38 (the fence dist, not hooks). (c) MEASURED over mtools' own .githooks: the scripts they invoke by name are 12 distinct: githook-post-commit, githook-pre-push, ratchet, ratchet-emit, pycheck, commit, build-failure, buildlog, paths-forward, gate-jobs, gate-targets, core-limit, none of which includes bazel-admit or membudget (those are reached through the bazel shim and the admitter). So what a repo's gate needs is a function of WHICH gate it runs, not a constant. | 2026-11-28T18:00:44Z: 2026-11-28 github-82's working-set triage (luthen's, by git): returned to ready because git shows no live work for this card: no branch or review ref and no scratch worktree names it. A working card is pinned into every published round, so a card with no live work filled the round and crowded the round check. It goes back to work with a new ref or tree. | 2026-11-29T14:44:11Z: 2026-11-29 FIRST READ DONE (the card's own 'first read'). nemik bazel/venv.bzl: venv_from_hub passes console_scripts straight to the venv rule, whose loop at line 163 writes ONE launcher per entry of that dict and nothing else (the dict doc says it mirrors [project.scripts]). The deps are the hub's extracted wheel files, so a wheel's own console scripts are NOT generated from its metadata. THEREFORE the card's census claim that a repo depending on mikemol-hooks gets every hooks script by itself is WRONG for a venv_from_hub repo: a script exists in that venv only if the repo's BUILD lists it, which is the very gap nemik:W2155 hit and why nemik's dict carries a W2155 comment per script. The derived-set design stands and is now justified: required = mikemol-NAME tokens in the repo's .githooks and gate scripts, intersected with the scripts the dists DECLARE in [project.scripts], plus the admitter's two named once. NOTHING BUILT. The verb is a new hooks module with a test, warrants, graph, mutants rows and a hooks stack, so it is a build tick of its own, not started. | 2026-11-29T14:46:31Z: 2026-11-29 SLICE 1 BUILT in scratch tree mtools-W2713 (uncommitted, on main): hooks/src/mikemol/hooks/consolescripts.py, the pure core. declared(pyprojects) reads every [project.scripts] table with tomllib, tokens(gate_texts) finds the mikemol-NAME words, required(wanted, known, extra) = (wanted and known) or extra, listed(build_text) reads the BUILD TEXT AS SYNTAX with ast (Starlark call syntax is Python's) and returns the literal keys of every venv_from_hub console_scripts dict (a comment naming a script does not count), missing(build_text, must) names each absent script, and a BUILD with no literal dict raises NoVenvRuleError rather than being judged to lack everything. Tests, hooks/tests/test_consolescripts.py, 6 of 6 pass: deleting one launcher line from a fixture venv rule names exactly that script and the full set passes (nemik's witness), a gate word no dist declares is not demanded, the caller's indirect names are required, declared unions dists and skips one with none, a comment-only name is not listed, a BUILD with no literal dict is refused. Generated: hooks graph.json and dag.bzl (2 files), 6 warrants plus 1 rubric row (section consolescripts). NOT DONE: the command-line verb and its console script, the mutants rows and site cells, the real-data run against nemik's BUILD, the cut and the gate. Consumed by nothing yet, as the module docstring says. | 2026-11-29T16:43:45Z: 2026-11-29 SLICE 2 BUILT, REVIEW REF CUT: review/W2713-console-scripts-check 50d4b72a2b6e56ae7edec2750f2fe6c589b3ce77 (one commit over 4048d08f9). Added consolescripts_cli (mikemol-console-scripts --build BUILD --gate FILE... --pyproject FILE... [--extra NAME...], exit 0 listed, 1 with MISSING lines, 2 could not judge), the console script in hooks/pyproject.toml, tests/test_consolescripts_cli.py, six declared mutants, regenerated graph, warrants and the two site packages (mutants_gen wrote 237 files, the diff is the two new packages and the sites root). LOCAL: 16 of 16 tests pass, declared mutants 4 of 4 and 2 of 2 killed. REAL DATA: nemik BUILD.bazel with its four githooks and every mtools pyproject reads '4 required, 0 missing', exit 0. POSITIVE CONTROL: adding mikemol-hook-standing, mikemol-hook-standing-stop and a made-up name as --extra reads three MISSING lines, exit 1. So nemik's venv lists what its gate scripts name today, and does not list the two standing launchers. NOT RUN under bazel. No repo's gate calls the command yet. | 2026-11-29T18:13:41Z: 2026-11-29 r1 50d4b72a WAS DEFECTIVE, FOUND BY THE TOOL ITSELF: it declared mikemol-console-scripts in hooks/pyproject.toml and left it out of console_scripts in hooks/BUILD.bazel, the very defect the tool names (and the one github:R586 R1 found on W2778). Run on its own dist: '55 required, 1 missing: MISSING mikemol-console-scripts', exit 1. FIXED in r2: review/W2713-console-scripts-check-r2 cf83f646280a6254b24df688f8a2726556ae3f34 supersedes 50d4b72a; the same run reads '55 required, 0 missing'. FIRST REAL USE ON ANOTHER TREE: the W2778 recut after its R1 fix reads 55 required, 0 missing. A USE THIS SUGGESTS: the hooks dist's own gate could run it over its own pyproject and BUILD (the gate argument given the pyproject, so every declared script is demanded), which is what //hooks:test_bar_fires checks today by another route (not read by me). NOT RUN under bazel. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged. | 2026-12-19T11:31:36Z: Landed as 0f26e566d on origin/main, with the W2219 domain-witness companion in the same commit.",
       "issued_at": "2026-11-18T01:03:46Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2155",
-      "last_worked": "2026-12-18T12:59:40Z",
+      "last_worked": "2026-12-19T11:31:36Z",
       "ticks_blocked": 0,
       "vector": "WV:1/R:L/E:N/C:N/I:L/A:N/X:N/S:U/F:K/W:N",
       "vector_source": "agent",
       "size_class": "small",
       "weight": 3,
-      "completed": null,
-      "prior_status": "ready"
+      "completed": "20261219T113136Z"
     },
     {
       "symbol": "W2714",
@@ -66660,21 +66657,26 @@
     {
       "symbol": "W2889",
       "title": "Sweep hooks, katas and the writer for tools that read a working tree instead of git objects, card each site",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks",
         "pathsforward"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3882",
+        "W3883",
+        "W3884"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "First pass (literal-path hits only, not yet read): hooks vlogconfig 2, siblingcensus 4, repin_cli 1, structural_query 1, commit_span 1, tick_stop 1, shellcheck 1; pathsforward attach 2, check 1, promptwatch 2, foreign 3, cli 3, watchdogcmd 1; katas none. Read each hit (path in a comment or a live read?), then sweep the broader class (open() or read_text() of a path under a repo root given as an argument, cwd-relative reads in hooks), card each live site with the git-object replacement; the three named sites: the hooks run from the checkout (W2877), the commit gate's live gate script (W2883, W2780), and the writer's own reads",
       "evidence": "2026-11-23T14:47:07Z: 2026-11-23 OPERATOR RULING relayed by github-00 (host L216159, uuid e28ace7c-8fe4-41c8-bb09-3df589186e6c, 14:45:02Z): 'There ain't _jack_ that should be reading a working tree.' held behind W2811 (one stack at a time); the sweep list was sent to github-00 as a first pass.",
       "issued_at": "2026-11-23T14:47:00Z",
       "minted_during": "interrupt",
       "caused_by": "github-00:W2780",
-      "last_worked": "2026-11-24T00:42:15Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T09:47:56Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2890",
@@ -66722,7 +66724,7 @@
     {
       "symbol": "W2892",
       "title": "Triage branch wip/stale-tree-2026-11-23: each unowned stale piece lands through review or goes to residue with a reason",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "katas",
@@ -66730,31 +66732,38 @@
         "pathsforward",
         "fence"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3885",
+        "W3886",
+        "W3887"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Per piece, one at a time: W2688 first (smallest, pathsforward only): copy its three files into a scratch tree, regen warrants, declared mutants, run //pathsforward targets, review ref to github-82",
       "evidence": "2026-11-23T21:10:51Z: 2026-11-23 found uncommitted in the main checkout at session start, written by no session I know (github-82: not theirs, no session owns it). Committed AS THEY WERE to the branch wip/stale-tree-2026-11-23 at 43e9e9d273c9fd1d337dbf4bbf1c8f7067c4c319 (parent main b9c9d7c8, tree 593a8486), a snapshot with no gate claim, not main. Verified: git diff of the 17 paths between that branch and the working tree was empty before I restored the working copy of those paths to HEAD, so nothing was discarded and the tree is clean of them. Held behind W2884 for the one-stack order. | 2026-11-25T20:46:53Z: 2026-11-25 UNPARKED (github-82 relaying the operator, 'unpark mtools'). Resume order: (0) triage first: wip/stale-tree-2026-11-23 43e9e9d2, wip/untracked-predating-2026-11-23 2d809e3f and the stray hooks/tmp_81h3qdb.py, each lands through review or goes to residue with a reason; (1) the merge queue parts W2896 (shared cutter) and W2780 (run-at-SHA by tree and parent tree), design for review first, reading luthen's checks/land_ref.py as the reference; (2) W2895; (3) W2884 when nemik:W2443 and W2483 land (luthen's W2969 has landed); (4) W2987 shared safe-XML reader; (5) the addblocker equivalent mutant as a paydown. Every new check is a bazel target. | 2026-11-25T20:47:12Z: 2026-11-25 TRIAGE, first four pieces. (1) hooks/tmp_81h3qdb.py: GONE from disk (a test's temp leftover that vanished); residue, nothing to land. (2) INSTALL.md +14 (the section 'A revendor fails when a dist gained a sibling that is not vendored yet'): CLAIM CHECKED against the landing it cites: mtools 7b5b16c6 (W2250 + W2251 + W2249) says exactly that a failed uv names its cause (run_process returns stderr on a non-zero exit); the nemik:W1510/W1511 story is nemik's, unverified by me. VERDICT: accurate, lands through review, docs only, as one entry in the next stack. (3) fence/pyproject.toml -6 lines (the comment on the guard watcher's one subprocess file): it is the SAME change as review/W2266-W2693-b94 63f5ed9b ('the orphaned fence/pyproject.toml comment is deleted'), which was never merged (git log --grep W2266 finds no landing). VERDICT: RESIDUE as a duplicate of that review branch; W2266 carries it. (4) wip/untracked-predating-2026-11-23: archived inbox letters (handled, already archived) and three queue-adjacent files: the archive letters are history, residue of this repo's checkout; .claude/design/W2200-learned-required-fall.md and W2810-measured-list.jsonl and .claude/paths-forward.export.json need a reading before a verdict. NOT YET DONE: katas hangwatch/proctree/waiter (+tests, warrants, mutants.regex), mutantcell eval (+test), pathsforward closegate (+2 tests); the three design/export files. | 2026-11-25T20:49:08Z: 2026-11-25 TRIAGE COMPLETE FOR THE CODE PIECES, each mapped to its own card (the wip files are those cards' own 'BUILT in the main working tree' states, never landed): (a) mutantcell eval.py (+test, mutants.regex, warrants) is W2640's fix: cap_child_cpu(pid, cpu) sets RLIMIT_CPU on the CHILD with prlimit from outside, not on the harness, and cap_note takes the cap it was given; W2640's own next step names this option ('split the harness's CPU from the check's'). (b) pathsforward closegate.py (+test_rank_from, test_tick_close_gate) is W2688's built state (its card says BUILT 2026-11-19 in the main tree, move to a scratch tree before landing; NOT DONE per the card: warrants, declared mutants, bazel //pathsforward, a branch). (c) katas hangwatch/proctree/waiter (+tests) is a DIFFERENT fix from W2632's stated one (see W2632): a poll in which the tree was runnable is never stall evidence. Landing order is each card's own review: scratch tree, run its tests and its grid, review ref, github-82. (d) THE DIFF I READ also showed pathsforward cli.py and retros.py differing: that is only because the branch was cut before W2888 landed; those two files are NOT part of the stale pieces. ALSO FOUND AND FIXED: about 70 cards were still held behind W2884, which is blocked on OUTSIDE waits, so they could not be worked: those were my own one-stack holds; none had another blocker (checked), and all are released to ready (W2892 stays working).",
       "issued_at": "2026-11-23T21:10:45Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-11-25T21:16:48Z",
+      "last_worked": "2026-12-19T10:11:24Z",
       "ticks_blocked": 0,
       "completed": null
     },
     {
       "symbol": "W2893",
       "title": "The pinned mikemol-pathsforward moves to 87857abb so the pinned writer carries supersedes and --migrate-retros",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3888",
+        "W3889"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Ask luthen-observability to repin through luthen's user apply (software update, operator L126887: just do it); on their sha confirm the pinned writer lists supersedes in its retro fields, then tell nemik-25 the pin moved",
       "evidence": "2026-11-26T20:20:12Z: 2026-11-26 OPERATOR RULING, host L234190 uuid 060b0054-c259-410b-9fbb-e02951630584 2026-11-26T20:16:24.939Z, VERIFIED by me with the pinned mikemol-transcriptstruct --verify --claim operator --line 234190 (ok, kind human) and by reading the record: the operator's plain sentence outside the backtick span (a quoted peer line precedes it) is: I'm opening the swarm exception for the retro paydowns for you and for the other repos. SCOPE (github-82's relay): retro paydown work ONLY, concurrent subagents allowed for it, mtools' own thin or handoff-failing retros included. It raises the value of THIS repin (the pinned writer carrying 87857abb, luthen-observability:W2977), which unlocks supersession for every repo on the pinned writer: today the pinned writer's --migrate-retros answers MIGRATED none (the old rename behaviour), so mtools' own retro paydown cannot be listed until the pin moves. Nothing in the gate order changes. | 2026-11-26T20:31:05Z: 2026-11-26 github-82: the blocked_on W2892 edge is STALE (W2892 is the stale-branch triage and this card's own next step needs nothing from it), one of the about 70 holds released from W2884 that got missed: DROPPED. The host also rules that the repin is luthen's W963-1 at 24340f84, the superset of 87857abb, with luthen-observability:W2977 superseded, so the target sha is 24340f84, not 87857abb. W2965 and W2966 then need a second repin after they land.",
       "issued_at": "2026-11-23T23:53:20Z",
       "minted_during": "interrupt",
       "caused_by": "github-82:W2888",
-      "last_worked": "2026-11-26T20:31:05Z",
+      "last_worked": "2026-12-19T10:35:41Z",
       "ticks_blocked": 0,
       "prior_status": "ready",
       "completed": null
@@ -66828,74 +66837,85 @@
     {
       "symbol": "W2897",
       "title": "The merge queue itself: disjoint batches checked by blob id, one gate on the tip, a mechanical bisect, classes kept apart, queue state in refs/queue/*",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "velocity"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W2896",
+        "W2780"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "After W2896's cutter and W2780's run-at-SHA exist: build per luthen's docs/merge-queue-design.md at a43994fa with github-82's rulings: batches of disjoint path sets checked by blob id, one gate on refs/queue/tip keyed by tree and parent tree, bisect by halves on a red gate, classes derived from the gate's own rungs, reviewed held by the writer as (ref, tree id, reviewer); first slice: a two-card disjoint batch with a hand rank, then the bisect; home: the same new dist as the cutter; design to github-82 first",
       "evidence": "",
       "issued_at": "2026-11-25T20:54:33Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W2983",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T11:00:54Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2898",
       "title": "Answer nemik:W2503: hooks/ratchet_pace.py stack_reason admits only a stack whose diff LOWERS an owed key's value, not one that merely touches it",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "nemik:W2503"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T11:33:43Z: Answered by a87b14638 (W3654): stack_reason admits only a stack whose frozen ratchet file lowers its counted value below HEAD's (ratchet_pace.falls, Clearance.falling); a touch alone no longer clears an owed key. No commit of this card: no new code. Reply to nemik:W2503 still to send.",
       "issued_at": "2026-11-25T22:40:22Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2503",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T11:33:43Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T113343Z"
     },
     {
       "symbol": "W2899",
       "title": "Answer nemik:W2504: hooks/admission.py repin_admission (clause R, a repin-only stack admitted), promised by the docstring and not built",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "nemik:W2504"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T12:39:59Z: Answered by 3f44ba695 (W2339), ebfd1f6e0 (W2342) and a977c226b (W2344): hooks/src/mikemol/hooks/repin_admission.py exists and ratchet_pace calls repin_admission.new_sha. No new commit of this card. The answer went as a letter in nemik's inbox (2026-12-19-mtools-W2504-answered-by-repin-admission.md); no nemik session was live.",
       "issued_at": "2026-11-25T22:40:23Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2504",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T12:39:59Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T123959Z"
     },
     {
       "symbol": "W2900",
       "title": "Extract the lease-wait primitive (flock, holder pid, wait on pid) into its own tiny pinned dist that hooks and the review-ref dist depend on as a sha-pinned wheel",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2896"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3893",
+        "W3894",
+        "W3895"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "",
       "issued_at": "2026-11-26T00:17:49Z",
       "minted_during": "interrupt",
       "caused_by": "W2896",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T12:51:26Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2901",
@@ -81944,21 +81964,21 @@
     {
       "symbol": "W3680",
       "title": "Pair the recut console-scripts check with a real hooks per-file rule removal and send it for review",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W2713"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-19T09:27:55Z: Stack21 built: tip a8ab60124 on wip/mtools-W3680-stack, companion 3cf3a82a8 drops the domain-witness concurrency test's 3-rule per-file ignore (hooks count 18 to 15). Local checks clean; pace dry run admitted; extracts x206-x208 and their tars and indexes removed. Sent to the host for whole review; no slot word yet.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T09:27:55Z: Stack21 built: tip a8ab60124 on wip/mtools-W3680-stack, companion 3cf3a82a8 drops the domain-witness concurrency test's 3-rule per-file ignore (hooks count 18 to 15). Local checks clean; pace dry run admitted; extracts x206-x208 and their tars and indexes removed. Sent to the host for whole review; no slot word yet. | 2026-12-19T10:10:41Z: Stack21 reviewed PASS at tip 75bb4c0ab (tree 8c4c98a9a), shaped as ONE entry per the host's ruling A (a stack takes one blob per path from the single freeze-ref); submitted in task b5hbtx3e1 with the host's slot word; the gap in multi-entry stacks is W3881. Close on landing. | 2026-12-19T11:31:29Z: Landed: 0f26e566d on origin/main (one entry, W2713 recut with the W2219 domain-witness companion; hooks per-file-ignore count 18 to 15). Its tree differs from reviewed tip 75bb4c0ab only in the two queue files. Extracts x206-x210 removed.",
       "issued_at": "2026-12-18T12:59:40Z",
       "minted_during": "interrupt",
       "caused_by": "W2713",
-      "last_worked": "2026-12-19T09:27:55Z",
+      "last_worked": "2026-12-19T11:31:29Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261219T113129Z"
     },
     {
       "symbol": "W3681",
@@ -84437,18 +84457,19 @@
     {
       "symbol": "W3815",
       "title": "Rename test_run_folds_a_kill_without_a_cpu_cap and fix its docstring: it passes a cap now (host nit, stack17)",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-19T12:30:48Z: Built a4b3735f5 on wip/mtools-W3815-s2 (test renamed, docstring fixed, warrant regenerated with --prune); mutantcell local checks ok; pace dry run admitted; sent to the host for review. Extract x211 and its tar removed. | 2026-12-19T12:39:10Z: Stack23 built: tip a0600a4e8 (wip/mtools-W3892-stack): this rename plus a hooks companion (test_commit_lease_wait.py through runproc, hooks per-file count 15 to 13; it also drops W3862's orphan comments). The prior stack22 was refused by the pace guard (nothing owed was lowered). Sent to the host; extracts x211-x214 removed. | 2026-12-19T12:50:36Z: Stack23 got REVISE (host): wait(timeout=0) is no liveness look (measured on CPython 3.13.13: it raises TimeoutExpired for an exited child, poll() 0). Stack24 at tip e57d07ecf (wip/mtools-W3893-stack) adds runproc.Handle.running, fixes both tests, tests two lease-path mutants (both fail by assertion, fast). Sent for review; finding card W3892.",
       "issued_at": "2026-12-19T03:18:30Z",
       "minted_during": "interrupt",
       "caused_by": "W3800",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T12:50:36Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3816",
@@ -85630,6 +85651,275 @@
       "issued_at": "2026-12-19T09:45:34Z",
       "minted_during": "interrupt",
       "caused_by": "W3680",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3882",
+      "title": "Read the hooks literal-path hits (vlogconfig, siblingcensus, repin_cli, structural_query, commit_span, tick_stop, shellcheck) and card each live working-tree read",
+      "status": "ready",
+      "enables": [
+        "W2889"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:47:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2889",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3883",
+      "title": "Read the pathsforward literal-path hits (attach, check, promptwatch, foreign, cli, watchdogcmd) and card each live working-tree read",
+      "status": "ready",
+      "enables": [
+        "W2889"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:47:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2889",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3884",
+      "title": "Sweep hooks for cwd-relative open and read_text of a path under an argument repo root and card each live site",
+      "status": "ready",
+      "enables": [
+        "W2889"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:47:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2889",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3885",
+      "title": "Land the INSTALL.md revendor-failure section through review as one entry in a stack",
+      "status": "ready",
+      "enables": [
+        "W2892"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T10:11:24Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2892",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3886",
+      "title": "Read the W2200 learned-required-fall design, W2810 measured list and paths-forward.export.json from the untracked branch and give each a verdict",
+      "status": "ready",
+      "enables": [
+        "W2892"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T10:11:24Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2892",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3887",
+      "title": "Close the stale pieces that map to W2640, W2688 and W2632 by pointing each card at its wip file",
+      "status": "ready",
+      "enables": [
+        "W2892"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T10:11:24Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2892",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3888",
+      "title": "Ask luthen-observability to repin the pinned mikemol-pathsforward to 24340f84 through luthen's user apply",
+      "status": "ready",
+      "enables": [
+        "W2893"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T10:35:41Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2893",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3889",
+      "title": "Confirm the pinned writer lists supersedes in its retro fields after the repin and tell nemik-25 the pin moved",
+      "status": "ready",
+      "enables": [
+        "W2893"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T10:35:41Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2893",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3890",
+      "title": "Tell nemik that W2503 is answered by mtools a87b14638, the pace guard's counted-fall rule",
+      "status": "done",
+      "enables": [],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T11:56:12Z: no commit: the answer went as a letter in nemik's inbox (2026-12-19-mtools-W2503-answered-by-a87b14638.md); no nemik session was live in ListAgents.",
+      "issued_at": "2026-12-19T11:33:47Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2898",
+      "last_worked": "2026-12-19T11:56:12Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T115612Z"
+    },
+    {
+      "symbol": "W3891",
+      "title": "shard_dry's pace check admitted stack22 where the real submit refused it: make the dry run call ratchet_pace's own stack_reason",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T12:33:36Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3815",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3892",
+      "title": "Finding against stack21: test_domain_witness_concurrency's _finished read an exited child as live (wait(timeout=0) raises TimeoutExpired), fixed by Handle.running in stack24",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T12:50:30Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3815",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3893",
+      "title": "Read the lease-wait code in hooks (flock, holder pid, wait on pid) and list its callers and the review-ref dist's needs on the card",
+      "status": "ready",
+      "enables": [
+        "W2900"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T12:51:26Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2900",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3894",
+      "title": "Send github-00 the design for a tiny pinned lease dist and the repin cost per dependent",
+      "status": "ready",
+      "enables": [
+        "W2900"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T12:51:26Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2900",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3895",
+      "title": "Create the lease dist with the primitive and its tests once the design is accepted",
+      "status": "ready",
+      "enables": [
+        "W2900"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T12:51:26Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2900",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3896",
+      "title": "Kill both lease-wait test children before waiting either, and bound the waits after release",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T12:54:47Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3815",
       "last_worked": null,
       "ticks_blocked": 0
     }

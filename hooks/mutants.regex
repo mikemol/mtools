@@ -1267,3 +1267,5 @@ src/mikemol/hooks/consolescripts.py|no-venv-rule-reads-as-nothing-missing|    if
 src/mikemol/hooks/consolescripts.py|every-required-script-reads-as-missing|sorted\(must - listed\(build_text\)\)|sorted(must)|def=missing
 src/mikemol/hooks/consolescripts_cli.py|a-missing-script-exits-zero|return EXIT_MISSING if absent else 0|return 0|def=main
 src/mikemol/hooks/consolescripts_cli.py|two-build-files-are-accepted|len\(groups\["--build"\]\) != 1|not groups["--build"]|def=grouped
+src/mikemol/hooks/runproc.py|a-live-child-reads-as-gone|        return self\._process\.poll\(\) is None|        return False|def=Handle.running
+src/mikemol/hooks/runproc.py|an-exited-child-reads-as-running|        return self\._process\.poll\(\) is None|        return True|def=Handle.running
