@@ -10,12 +10,16 @@ child or an absent URL or binary leaves the exit code and the printed line exact
 
 from __future__ import annotations
 
+import importlib.util
 import json
-from typing import TYPE_CHECKING
+import os
+import sys
+from typing import TYPE_CHECKING, cast
 
 from mikemol.pathsforward import cli, refusal_record
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
     from pathlib import Path
 
     import pytest
@@ -207,3 +211,39 @@ def test_a_successful_invocation_ships_one_accepted_record(
     monkeypatch.setattr(refusal_record, "spawn", spawned)
     assert cli.main(["--state", str(_state(tmp_path)), "--hash"]) == 0
     assert lines == ["accepted --hash"]
+
+
+def _unpatched_spawn(monkeypatch: pytest.MonkeyPatch) -> Callable[[Sequence[str], str], None]:
+    """Load a second copy of the module, because conftest replaced the first copy's `spawn`.
+
+    Returns:
+        the real `spawn` of that copy, which is the file under test (or its planted mutant).
+
+    """
+    name = "refusal_record_unpatched"
+    spec = importlib.util.spec_from_file_location(name, refusal_record.__file__)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    # ⚑ A dataclass in the module looks its own module up by name while it is built.
+    monkeypatch.setitem(sys.modules, name, module)
+    spec.loader.exec_module(module)
+    return cast("Callable[[Sequence[str], str], None]", module.spawn)
+
+
+def test_the_real_spawn_hands_the_detached_child_the_line_on_its_stdin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The control every patched `spawn` leaves open: the real one starts the child and feeds it.
+
+    ⚑ THE CHILD REPORTS THROUGH A FIFO, NOT A CLOCK. `spawn` does not wait for its child, so the
+    test reads what the child wrote from a named pipe: opening it for reading returns only once
+    the child has opened it for writing, and the read ends when the child closes it. Nothing is
+    slept on and nothing is polled; a child that never starts leaves the read to the test run's
+    own bound.
+    """
+    report = tmp_path / "report"
+    os.mkfifo(report)
+    code = "import sys; open(sys.argv[1], 'w').write(sys.stdin.read())"
+    _unpatched_spawn(monkeypatch)([sys.executable, "-c", code, str(report)], "shipped")
+    assert report.read_text(encoding="utf-8") == "shipped\n"

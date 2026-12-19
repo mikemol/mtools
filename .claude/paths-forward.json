@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4016,
+  "counter": 4022,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -67910,20 +67910,21 @@
     {
       "symbol": "W2942",
       "title": "Confirm no macro default serialises the grid: read the exclusive and resources tags in hooks, rewake, rules_py dist.bzl and check_mutants defs.bzl",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "gate"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read 2026-11-26 by grep (not yet by behaviour): hooks/BUILD.bazel:541 mentions exclusive only in a comment (a 390-defect target 'was tagged exclusive to run it alone', now sharded); check_mutants/defs.bzl:5 states the rule 'a target that times out under load is split, not given more time or an exclusive tag'; hooks/sites/.../rewake/BUILD.bazel names a site 'declared_boundary-is-exclusive' (a defect name, not a tag); rules_py/dist.bzl:24 takes venv_tags and audiostruct passes ['exclusive'] for its :venv check. So the live exclusive users are audiostruct's mutants shards (W2935) and its venv check; verify by bazel query 'attr(tags, exclusive, //...)' (one light query) that nothing else carries it and no macro default does.",
-      "evidence": "2026-11-28T17:42:35Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged.",
+      "next_bounded_step": null,
+      "evidence": "2026-11-28T17:42:35Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged. | 2026-12-19T22:27:15Z: 2026-12-19: the one light bazel query (attr(tags, exclusive, //...)) shares the live checkout's bazel server with the gate run in flight for W3995; a query now would queue behind or contend with that gate, so it waits for the landing. | 2026-12-19T22:35:16Z: no commit: a reading. 2026-12-19 bazel query 'attr(tags, exclusive, //...)' over the live checkout (which carries uncommitted audiostruct/BUILD.bazel dirt) returned 39 targets, ALL in //audiostruct: mutants_0 to mutants_33 (34 shards), test_gpu_set, test_main, test_stub_authority, test_whisperx_site and venv. No other package and no macro default (hooks, rewake, rules_py dist.bzl, check_mutants defs.bzl) carries the tag, so exclusive serialisation of the grid is audiostruct's alone and belongs to W2935. Limit: the query reads the live tree, not a git state; it was run after the W3995 gate landed so it did not contend with it.",
       "issued_at": "2026-11-26T16:19:55Z",
       "minted_during": "interrupt",
       "caused_by": "W2940",
-      "last_worked": "2026-11-28T17:42:35Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T22:35:16Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T223516Z"
     },
     {
       "symbol": "W2943",
@@ -68002,39 +68003,45 @@
     {
       "symbol": "W2946",
       "title": "audiostruct's mutants and test targets name the 8 committed stub files in one list, not a widened glob with allow_empty",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "audiostruct"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3511"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Follow-up to the landed 78085034 (github-82 post-land review): audiostruct/BUILD.bazel lines 258 and 283 extend a glob with 'stubs/**' and allow_empty = True. (1) Bazel inputs are NAMED, never globbed (operator ruling): widening an existing glob adds debt; (2) allow_empty turns a MISSING stubs directory into a silent pass, the exact ERRORED-hiding class the paydown was meant to fix. FIX: name the 8 committed files (git ls-tree -r --name-only HEAD -- audiostruct/stubs: allowlist.txt, torch/__init__.pyi, torch/cuda/__init__.pyi, whisperx/{__init__,alignment,asr,audio,diarize}.pyi) in ONE named list used by BOTH mutants targets and the test target's data at :112; drop allow_empty. The landed verdict stands (the files exist, the grid read honestly); this is input hygiene. Cut it on a review ref and send it to github-82 BEFORE the submit. Same defect class as W2568 (a mutants target staging less than its tests): it should migrate to that card's constant when that lands.",
-      "evidence": "2026-11-28T17:33:22Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: it replaces a widened glob in audiostruct's BUILD with a named list (a post-land review follow-up); no gate is red for it.",
+      "evidence": "2026-11-28T17:33:22Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: it replaces a widened glob in audiostruct's BUILD with a named list (a post-land review follow-up); no gate is red for it. | 2026-12-19T23:08:03Z: 2026-12-19: blocked on W3511. It is an audiostruct BUILD stack, and any audiostruct stack is refused at submit while //audiostruct:mutants_23 is at 61% of its CPU budget (W4017 refusal); the per-site targets of W3511 to W3513 split that shard.",
       "issued_at": "2026-11-26T17:59:36Z",
       "minted_during": "interrupt",
       "caused_by": "W2447",
-      "last_worked": "2026-11-28T17:33:22Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T23:08:03Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2947",
       "title": "The test environment cannot reach the production store: endpoint scrubbed and mikemol-otlp unresolvable in it (BIN_ENV to a planted sink)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks",
         "gate"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W2772"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "READ 2026-11-26 (emitter and raw store, light): hooks commit_span.gate_series computes wait = max(lease_ns - submit_ns, 0) / NS_PER_S: the CONVERSION IS RIGHT. RAW SAMPLES (mikemol-otlp query-metrics max_over_time 7 d per repo): real repos are plausible (mtools 4948 s, luthen-observability 1269 s, skills 293 s, the rest under 12 s) EXCEPT repo='repo' (service.namespace 'repo', 5 samples): max 1795192793.576, an EPOCH SECOND count (the lease moment over 1e9 with submit_ns = 0); 5 such samples among about 405 in the window put the 7 d mean near 22 million, the figure luthen read (27.6 M). TWO DEFECTS: (1) a path where Moments.submit_ns is 0 (unset) reaches gate_series and the wait is written as the lease's epoch: a wait from an unset moment must be NOT EMITTED or refused by name, never max(lease - 0); moments must be positive and ordered submit <= lease <= end; (2) a repo literally named 'repo' (a test fixture directory, likely a hooks test running the real commit tool in a tmp dir named repo with the store endpoint live) writes into the PRODUCTION store: tests must not emit (an injected no-op sender or an empty endpoint set in the test environment). Fix at the emitter plus a test (an unset submit moment emits no wait row); find the fixture that emits (the tests that call commit_kata with a store named). The 5 existing 'repo' samples are bad data: tell luthen to exclude repo='repo' until retention drops them. Raw sample: admission_wait_seconds{repo=repo} max_over_time[7d] = 1795192793.576; count_over_time = 5. Hooks dist: behind the gate.",
-      "evidence": "2026-11-26T18:25:26Z: github-82 ruling 2026-11-26 (relayed, not operator approval): defect (2) is fixed STRUCTURALLY, not by a check in code: the test environment must not be ABLE to reach the store (endpoint unset and scrubbed in the test env, as bazel test scrubs git's env); a test that wants an emitter gets a planted local sink; a repo != 'repo' guard is not the fix (a barrier only in code is an incident class). TOMBSTONE: the card that removes the 5 bad samples records them (series admission_wait_seconds, labels repo=repo and service.namespace=repo, time range of the 5 samples) so the gap in the store is explained. github-82 passes the repo='repo' exclusion to luthen. Time range of the 5 samples still to be read from the store. | 2026-11-26T20:53:37Z: 2026-11-26 SECOND INSTANCE OF DEFECT (2), found while running hooks/tests/test_gatetargets.py by hand in a shell that carries MIKEMOL_ENDPOINTS: test_main_reads_the_files_and_reports_and_a_wrong_call_is_usage printed sent=True, so it SPAWNED the real mikemol-otlp and sent the fixture rows (repo mtools, target hooks mutants_17, wall 12.5 s, cpu 63.5 s, stamped 2026-10-20) to the production store. It deletes the BIN env and sets HOME to tmp_path but leaves MIKEMOL_ENDPOINTS and the binary on PATH reachable. The gate's bazel sandbox scrubs the env so the gate never sees it, but any developer or agent run does. This is the structural case github-82 ruled on: the test environment must not be ABLE to reach the store (the endpoint scrubbed in the test env itself, for example a conftest fixture that deletes MIKEMOL_ENDPOINTS and points PATH and HOME away for every test), and a test that wants an emitter gets a planted sink. One sample of tomorrow's cleanup: the 2026-11-26 sample of target //hooks:mutants_17 repo mtools. | 2026-11-26T23:54:10Z: 2026-11-26 PROMOTED TO THE CLASS CARD (github-82), W2773 FOLDED IN. Three instances today of a unit test reaching the production store: the repo='repo' fixture rows (this card), your shell's MIKEMOL_ENDPOINTS, and W2773's cause, gatetargets.main called with its DEFAULT spawn finding mikemol-otlp on PATH (sent=True outside the sandbox, 5 of 5 hooks targets pass inside it, BES 2af2951d-c3c4-4024-8df2-a3784d324447). Injecting a recording spawn fixes the instance, not the class. THE CLASS FIX: the test environment itself cannot reach the store: (a) the endpoint variables are scrubbed AND (b) mikemol-otlp is unresolvable in it, BIN_ENV pointing to a planted sink and never a PATH lookup, so a test that wants an emitter gets the sink and every present and future test is covered without touching each one. W2773's own test (test_gatetargets::test_main_reads_the_files_and_reports_and_a_wrong_call_is_usage) takes the recording spawn as its assertion, citing this card. STATE OF HALF (a): mtools:W2772 built the conftest scrub of the endpoint and logs-URL variables with a planted child asserting them absent, review/W2772-tests-never-reach-the-real-verdict-store 546c0d94 (github-00 PASS-SUBMIT, stack b102), and it NEVER LANDED (git log main has no W2772 subject; W2772 is still ready, rank 23 in the recut order, hooks batch): so half (a) is on a ref and not on main; half (b), the unresolvable binary, is new. ORDER: recut W2772 with the hooks batch, then (b) here as its follow-up in the same conftest. | 2026-11-27T06:33:48Z: 2026-11-27 LINKED (W2499, ruled predicate): caused_by W2772, whose built conftest scrub (review/W2772-recut-r2) is half (a) of this class card; the peer-session cause github-82 stays in the evidence.",
+      "evidence": "2026-11-26T18:25:26Z: github-82 ruling 2026-11-26 (relayed, not operator approval): defect (2) is fixed STRUCTURALLY, not by a check in code: the test environment must not be ABLE to reach the store (endpoint unset and scrubbed in the test env, as bazel test scrubs git's env); a test that wants an emitter gets a planted local sink; a repo != 'repo' guard is not the fix (a barrier only in code is an incident class). TOMBSTONE: the card that removes the 5 bad samples records them (series admission_wait_seconds, labels repo=repo and service.namespace=repo, time range of the 5 samples) so the gap in the store is explained. github-82 passes the repo='repo' exclusion to luthen. Time range of the 5 samples still to be read from the store. | 2026-11-26T20:53:37Z: 2026-11-26 SECOND INSTANCE OF DEFECT (2), found while running hooks/tests/test_gatetargets.py by hand in a shell that carries MIKEMOL_ENDPOINTS: test_main_reads_the_files_and_reports_and_a_wrong_call_is_usage printed sent=True, so it SPAWNED the real mikemol-otlp and sent the fixture rows (repo mtools, target hooks mutants_17, wall 12.5 s, cpu 63.5 s, stamped 2026-10-20) to the production store. It deletes the BIN env and sets HOME to tmp_path but leaves MIKEMOL_ENDPOINTS and the binary on PATH reachable. The gate's bazel sandbox scrubs the env so the gate never sees it, but any developer or agent run does. This is the structural case github-82 ruled on: the test environment must not be ABLE to reach the store (the endpoint scrubbed in the test env itself, for example a conftest fixture that deletes MIKEMOL_ENDPOINTS and points PATH and HOME away for every test), and a test that wants an emitter gets a planted sink. One sample of tomorrow's cleanup: the 2026-11-26 sample of target //hooks:mutants_17 repo mtools. | 2026-11-26T23:54:10Z: 2026-11-26 PROMOTED TO THE CLASS CARD (github-82), W2773 FOLDED IN. Three instances today of a unit test reaching the production store: the repo='repo' fixture rows (this card), your shell's MIKEMOL_ENDPOINTS, and W2773's cause, gatetargets.main called with its DEFAULT spawn finding mikemol-otlp on PATH (sent=True outside the sandbox, 5 of 5 hooks targets pass inside it, BES 2af2951d-c3c4-4024-8df2-a3784d324447). Injecting a recording spawn fixes the instance, not the class. THE CLASS FIX: the test environment itself cannot reach the store: (a) the endpoint variables are scrubbed AND (b) mikemol-otlp is unresolvable in it, BIN_ENV pointing to a planted sink and never a PATH lookup, so a test that wants an emitter gets the sink and every present and future test is covered without touching each one. W2773's own test (test_gatetargets::test_main_reads_the_files_and_reports_and_a_wrong_call_is_usage) takes the recording spawn as its assertion, citing this card. STATE OF HALF (a): mtools:W2772 built the conftest scrub of the endpoint and logs-URL variables with a planted child asserting them absent, review/W2772-tests-never-reach-the-real-verdict-store 546c0d94 (github-00 PASS-SUBMIT, stack b102), and it NEVER LANDED (git log main has no W2772 subject; W2772 is still ready, rank 23 in the recut order, hooks batch): so half (a) is on a ref and not on main; half (b), the unresolvable binary, is new. ORDER: recut W2772 with the hooks batch, then (b) here as its follow-up in the same conftest. | 2026-11-27T06:33:48Z: 2026-11-27 LINKED (W2499, ruled predicate): caused_by W2772, whose built conftest scrub (review/W2772-recut-r2) is half (a) of this class card; the peer-session cause github-82 stays in the evidence. | 2026-12-19T23:22:30Z: 2026-12-19: blocked on W2772: half (b) here is a follow-up in the same hooks conftest as W2772's scrub (half a), and W2772 is still blocked on github-82 for its round slot; hooks sources go through a wip ref under W3564, and the gate slot is held for W4017.",
       "issued_at": "2026-11-26T18:21:48Z",
       "minted_during": "interrupt",
       "caused_by": "W2772",
-      "last_worked": "2026-11-27T06:33:48Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T23:22:30Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2948",
@@ -77948,15 +77955,17 @@
         "file:mutantcell/pyproject.toml!w"
       ],
       "blocked_on": [
-        "W3465"
+        "W4017",
+        "W4018",
+        "W4019"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "2026-12-17T12:55:20Z: 2026-12-17: the only non-test exemptions are the subprocess pair on eval.py, so the same question as W3465 applies (a runtime procrun edge; dev-only today). The owed fall of 3 is more than that pair; where the third comes from is not established. | 2026-12-19T17:51:57Z: 2026-12-19 WEIGHING (host ask). mutantcell eval.py's one Popen needs a CPU-limit setup (prlimit on the child) and a process-tree kill, neither of which procrun offers, and mutantcell cannot import hooks' runproc. Route: add a separate, tested procrun entry point carrying those two options (the start_to_files precedent), then give mutantcell a runtime procrun edge. That is a new dist-to-dist dependency (operator-visible) AND a procrun extension, so at least two stacks; not bounded enough for a free slot alone. Dists that depend on mikemol-mutantcell were not re-measured here; grep before building.",
+      "evidence": "2026-12-17T12:55:20Z: 2026-12-17: the only non-test exemptions are the subprocess pair on eval.py, so the same question as W3465 applies (a runtime procrun edge; dev-only today). The owed fall of 3 is more than that pair; where the third comes from is not established. | 2026-12-19T17:51:57Z: 2026-12-19 WEIGHING (host ask). mutantcell eval.py's one Popen needs a CPU-limit setup (prlimit on the child) and a process-tree kill, neither of which procrun offers, and mutantcell cannot import hooks' runproc. Route: add a separate, tested procrun entry point carrying those two options (the start_to_files precedent), then give mutantcell a runtime procrun edge. That is a new dist-to-dist dependency (operator-visible) AND a procrun extension, so at least two stacks; not bounded enough for a free slot alone. Dists that depend on mikemol-mutantcell were not re-measured here; grep before building. | 2026-12-19T22:36:28Z: 2026-12-19 host ruling (item 5 of the weighing rulings, reaffirmed in the W3995 landing message): procrun entry point first, then the mutantcell edge, two stacks, W3465 last, so W3466 no longer waits on W3465. READ of eval.py (lines 207-366): the one Popen is [prlimit --cpu=N -- python check claim] with stdout PIPE, stderr merged into it and process_group=0; prlimit is just an argv wrapper, and kill_tree and descendants are mutantcell's own /proc walk, so the procrun gap is narrower than the weighing said: a spawn with merged stderr, a communicate that can be re-called in timeout slices, and a new process group. Children W4017 (procrun), W4018 (mutantcell edge), W4019 (venv readings).",
       "issued_at": "2026-12-06T01:49:49Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-19T17:51:57Z",
+      "last_worked": "2026-12-19T22:36:34Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -78867,11 +78876,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "W3512: audiostruct/gated-sites.txt and exclude_in",
-      "evidence": "2026-12-11T07:04:21Z: 2026-12-11 built in scratch tree mtools-W3509 (not landed): audiostruct/BUILD.bazel gains //audiostruct:.venv_deps (dev plus gpu hubs, visibility //audiostruct/sites:__subpackages__), as hooks has. bazel build //audiostruct:.venv_deps succeeded (BES bca9a0e3). Not yet a landed unit: it lowers no owed key, so it rides with W3512 and W3513 and the audiostruct paydown in one stack.",
+      "evidence": "2026-12-11T07:04:21Z: 2026-12-11 built in scratch tree mtools-W3509 (not landed): audiostruct/BUILD.bazel gains //audiostruct:.venv_deps (dev plus gpu hubs, visibility //audiostruct/sites:__subpackages__), as hooks has. bazel build //audiostruct:.venv_deps succeeded (BES bca9a0e3). Not yet a landed unit: it lowers no owed key, so it rides with W3512 and W3513 and the audiostruct paydown in one stack. | 2026-12-19T23:07:57Z: 2026-12-19: KNOWN BLOCKER FOR ANY AUDIOSTRUCT STACK. The W4017 submit (wip tip 5566af84e, companion edit to audiostruct/tests/test_stages.py) was refused at submit: //audiostruct:mutants_23 used 183 CPU s of 300 (61%), past half; shards = 34 is not to be raised; the guard says give each module its own per-site target. Any stack touching audiostruct tests or src lands in a shard over budget until W3511 to W3513 give per-site targets. Do not try another audiostruct companion before they land.",
       "issued_at": "2026-12-11T05:55:59Z",
       "minted_during": "interrupt",
       "caused_by": "W3509",
-      "last_worked": "2026-12-11T07:04:21Z",
+      "last_worked": "2026-12-19T23:07:57Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -81473,11 +81482,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "2026-12-18T06:11:15Z: MEASURED (2026-12-18, transcriptstruct, ruff of the dist venv): ruff check --no-cache --extend-select multi-line-summary-second-line over src and tests prints 'warning: multi-line-summary-first-line (D212) and multi-line-summary-second-line (D213) are incompatible. Ignoring multi-line-summary-second-line.' then 'All checks passed!'. So the entry in [tool.ruff.lint] ignore is dead in effect: ruff already drops D213 beside D212, and removing the entry loosens no rule. Not dead entries: missing-trailing-comma (42 hits), boolean-type-hint-positional-argument (2 hits). Readers of ruff's output read at the source: check_ruff/ruff_check.sh judges only the exit codes of ruff check and ruff format --check; ratchet census.py run_ruff keeps stdout and stderr apart (capture), accepts exit 0 or 1 and parses only stdout lines matching path:line:col: rule; the ratchet CLI run over the s5 tree (RUFF_BIN the dist's ruff) prints 'baseline EMPTY: 0 key(s), unchanged'. The submit guard (hooks ratchet_pace.stack_reason) read on the stack paths: refuses without transcriptstruct/pyproject.toml, returns None with it. The fall figure itself (observed 1) is nemik's pace file, read after landing. | 2026-12-18T06:13:15Z: Host accepted the reading (2026-12-18). The cost of the removal is one stderr line per ruff run in this dist (ruff's 'D212 and D213 are incompatible, ignoring D213' warning); nothing parses it. | 2026-12-19T17:51:53Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: gitlog.py's one git child (git log) needs mikemol-procrun at runtime; transcriptstruct has dependencies=[]. Dists that depend on mikemol-transcriptstruct: substrate, luthen-observability, nemik, life, estate (all git-pinned, outside mtools; the pinned live reader is installed from it), so this is the widest fan-out of the keys weighed. No vendored runproc copy exists or would be needed (procrun is its own dist). FAILURE MODE if the importing edit lands before reinstall: a stale wheel keeps working (no new import); a consumer that repins without pinning mikemol-procrun fails at uv lock, loudly, at its repin, and the live pinned install cannot be rebuilt until procrun is added to its pins. (2) ALTERNATIVE: none honest. git log has no stdlib reader short of reimplementing object and pack parsing. (3) OPERATOR-VISIBLE: a new runtime dist-to-dist dependency imposed on five outside repos plus luthen's pinned install. Weigh after pathwalk's ruling, not before.",
+      "evidence": "2026-12-18T06:11:15Z: MEASURED (2026-12-18, transcriptstruct, ruff of the dist venv): ruff check --no-cache --extend-select multi-line-summary-second-line over src and tests prints 'warning: multi-line-summary-first-line (D212) and multi-line-summary-second-line (D213) are incompatible. Ignoring multi-line-summary-second-line.' then 'All checks passed!'. So the entry in [tool.ruff.lint] ignore is dead in effect: ruff already drops D213 beside D212, and removing the entry loosens no rule. Not dead entries: missing-trailing-comma (42 hits), boolean-type-hint-positional-argument (2 hits). Readers of ruff's output read at the source: check_ruff/ruff_check.sh judges only the exit codes of ruff check and ruff format --check; ratchet census.py run_ruff keeps stdout and stderr apart (capture), accepts exit 0 or 1 and parses only stdout lines matching path:line:col: rule; the ratchet CLI run over the s5 tree (RUFF_BIN the dist's ruff) prints 'baseline EMPTY: 0 key(s), unchanged'. The submit guard (hooks ratchet_pace.stack_reason) read on the stack paths: refuses without transcriptstruct/pyproject.toml, returns None with it. The fall figure itself (observed 1) is nemik's pace file, read after landing. | 2026-12-18T06:13:15Z: Host accepted the reading (2026-12-18). The cost of the removal is one stderr line per ruff run in this dist (ruff's 'D212 and D213 are incompatible, ignoring D213' warning); nothing parses it. | 2026-12-19T17:51:53Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: gitlog.py's one git child (git log) needs mikemol-procrun at runtime; transcriptstruct has dependencies=[]. Dists that depend on mikemol-transcriptstruct: substrate, luthen-observability, nemik, life, estate (all git-pinned, outside mtools; the pinned live reader is installed from it), so this is the widest fan-out of the keys weighed. No vendored runproc copy exists or would be needed (procrun is its own dist). FAILURE MODE if the importing edit lands before reinstall: a stale wheel keeps working (no new import); a consumer that repins without pinning mikemol-procrun fails at uv lock, loudly, at its repin, and the live pinned install cannot be rebuilt until procrun is added to its pins. (2) ALTERNATIVE: none honest. git log has no stdlib reader short of reimplementing object and pack parsing. (3) OPERATOR-VISIBLE: a new runtime dist-to-dist dependency imposed on five outside repos plus luthen's pinned install. Weigh after pathwalk's ruling, not before. | 2026-12-19T22:34:49Z: transcriptstruct's gitlog now asks git through procrun.capture: landed 331134436 (W3995); the dist's gitlog per-file row is gone. Luthen's apply ask is W3996.",
       "issued_at": "2026-12-18T06:08:13Z",
       "minted_during": "interrupt",
       "caused_by": "W2435",
-      "last_worked": "2026-12-19T17:51:53Z",
+      "last_worked": "2026-12-19T22:34:49Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -87869,7 +87878,7 @@
     {
       "symbol": "W3995",
       "title": "transcriptstruct's gitlog asks git through procrun.capture and drops the module's per-file ignore",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown",
@@ -87877,34 +87886,33 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-19T20:33:50Z: built wip/mtools-W3645-s2 d7a73350c (tree 7a9fc7e4), one entry, 6 paths, base b3082a9b3; extract checks ruff, format, mypy, pytest ok, mutants lint clean, uv lock adds mikemol-procrun v0.1.0, warrant row gitlog=intents; extract removed. VENV READINGS (live, before any submit): transcriptstruct/.venv python3.14 holds NO mikemol.procrun (only its own dist-info), so the W1704 preflight mypy over the tip would fail import-not-found until procrun is installed in that venv; the live uv.lock lacks procrun, so uv sync --reinstall-package cannot add it and a plain uv sync would move the lock: needs the host's ruling. Other venvs read earlier: pathwalk refreshed ok, pycodemod ok, mdstruct ok, debtplan has none (transcriptstruct is not their dependency). hooks stages //transcriptstruct as data only; standing_stop never imports gitlog. | 2026-12-19T22:11:30Z: gate REFUSED tip 90fae627e (nothing landed, HEAD b3082a9b3): //transcriptstruct:test_gitlog, test_intents and test_provenance failed with ModuleNotFoundError: No module named 'mikemol.transcriptstruct' under bazel; cause: the new procrun root beside transcriptstruct's makes legacy implicit __init__.py creation shadow the mikemol namespace (W566), and the dist's py_test loop and cli binary lacked legacy_create_init = 0, which pathwalk, debtplan and gmailstruct set. Recut tip 990b31b73 (wip/mtools-W3645-s4, tree 002b89c3) adds it to the py_test loop and the cli py_binary; one file differs from the reviewed tip. Local extract runs cannot see this (PYTHONPATH stands in for runfiles); the gate is the only witness.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T20:33:50Z: built wip/mtools-W3645-s2 d7a73350c (tree 7a9fc7e4), one entry, 6 paths, base b3082a9b3; extract checks ruff, format, mypy, pytest ok, mutants lint clean, uv lock adds mikemol-procrun v0.1.0, warrant row gitlog=intents; extract removed. VENV READINGS (live, before any submit): transcriptstruct/.venv python3.14 holds NO mikemol.procrun (only its own dist-info), so the W1704 preflight mypy over the tip would fail import-not-found until procrun is installed in that venv; the live uv.lock lacks procrun, so uv sync --reinstall-package cannot add it and a plain uv sync would move the lock: needs the host's ruling. Other venvs read earlier: pathwalk refreshed ok, pycodemod ok, mdstruct ok, debtplan has none (transcriptstruct is not their dependency). hooks stages //transcriptstruct as data only; standing_stop never imports gitlog. | 2026-12-19T22:11:30Z: gate REFUSED tip 90fae627e (nothing landed, HEAD b3082a9b3): //transcriptstruct:test_gitlog, test_intents and test_provenance failed with ModuleNotFoundError: No module named 'mikemol.transcriptstruct' under bazel; cause: the new procrun root beside transcriptstruct's makes legacy implicit __init__.py creation shadow the mikemol namespace (W566), and the dist's py_test loop and cli binary lacked legacy_create_init = 0, which pathwalk, debtplan and gmailstruct set. Recut tip 990b31b73 (wip/mtools-W3645-s4, tree 002b89c3) adds it to the py_test loop and the cli py_binary; one file differs from the reviewed tip. Local extract runs cannot see this (PYTHONPATH stands in for runfiles); the gate is the only witness. | 2026-12-19T22:34:48Z: landed 331134436 (reviewed tip 990b31b73): the six reviewed paths plus the two queue files; transcriptstruct tree identical to the reviewed tip; transcriptstruct per-file pairs 3 to 1; gate passed with legacy_create_init = 0",
       "issued_at": "2026-12-19T20:33:11Z",
       "minted_during": "interrupt",
       "caused_by": "W3645",
-      "last_worked": "2026-12-19T22:11:30Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T22:34:48Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T223448Z"
     },
     {
       "symbol": "W3996",
       "title": "Ask luthen to apply the transcriptstruct revision that carries the procrun edge to its pinned live reader",
-      "status": "blocked",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown"
       ],
-      "blocked_on": [
-        "W3995"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "",
-      "evidence": "",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T22:36:08Z: no commit: a letter. Written to luthen-observability's inbox (2026-12-19-mtools-transcriptstruct-needs-procrun-at-your-next-apply.md) naming landed 331134436, the procrun pin to carry beside transcriptstruct, and the legacy_create_init lesson; no pinned install touched.",
       "issued_at": "2026-12-19T20:33:31Z",
       "minted_during": "interrupt",
       "caused_by": "W3995",
-      "last_worked": "2026-12-19T20:33:37Z",
+      "last_worked": "2026-12-19T22:36:08Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261219T223608Z"
     },
     {
       "symbol": "W3997",
@@ -88264,6 +88272,115 @@
       "minted_during": "interrupt",
       "caused_by": "W3995",
       "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4017",
+      "title": "procrun gains a spawn that merges stderr into a piped stdout, drains with timeout slices and starts a new process group, with tests and mutants",
+      "status": "ready",
+      "enables": [
+        "W3466"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T22:43:29Z: review tip wip/mtools-W4017 = 1aeac8957 on base 331134436, paths: procrun/src/mikemol/procrun/proc.py, tests/test_proc.py, mutants.regex, warrants.bib. Adds spawn_merged(argv) and Child.communicate(timeout) -> bytes; no existing function changes. Local: ruff, format, mypy, pytest (29 tests) clean in a git-archive extract; mutation lint clean; four declared mutants each planted by script and each killed (communicate-ignores-its-timeout takes 30 s, the sleeping child, like capture-drops-the-timeout). Extracts x232 and x233 under the session scratchpad removed with their tars. mutants-baseline.txt stays empty. Narrowed gap: mutantcell eval.run needs merged stderr, a re-callable communicate and a new process group; prlimit stays an argv prefix and kill_tree stays mutantcell's. | 2026-12-19T22:56:26Z: recut tip wip/mtools-W4017 = 5566af84e (tree bb16ad0ac) on base 331134436; first tip 1aeac8957 kept as wip/mtools-W4017-r1. Review fixes: timeout test slices until a marker the child touches after printing (no kill before the print); communicate refuses a child with no merged pipe (ValueError, test, mutant communicate-takes-any-child); Child.__exit__ closes the merged pipe (fd-count test, mutant exit-leaves-the-merged-pipe-open). Six procrun mutants each planted in an extract and killed. Companion paydown in the same entry: audiostruct survived stages.py::short-results-truncated, killed by test_more_results_than_sources_is_refused_not_truncated (records with 3 results for 2 sources; the existing fewer-results test also tripped records' own strict zip, so the mutant survived), baseline regenerated by mutate_runner --write-baseline from the cell report (1 row off), warrant row from gen_warrants. Live audiostruct/BUILD.bazel dirt is W3511's .venv_deps (sites targets, not at main) and does not touch stages.py or its cell. Extracts x232-x239 under the session scratchpad removed with their tars. | 2026-12-19T23:08:04Z: 2026-12-19: submit of 5566af84e refused pre-gate by the audiostruct shard-budget guard (mutants_23 at 61%). Host ruling: the pathsforward/mutants-baseline.txt cell refusal_record.py::spawn replaces the audiostruct paths; test and baseline only, no src change, deterministic witness, shard headroom read before sending. | 2026-12-19T23:12:53Z: recut 2026-12-19: wip/mtools-W4017 = f1788060b (tree 96eae51e0) on base 331134436; the reviewed 5566af84e is wip/mtools-W4017-r2. The audiostruct companion is replaced by pathsforward refusal_record.py::spawn per the host ruling: test_the_real_spawn_hands_the_detached_child_the_line_on_its_stdin loads a second copy of the module (conftest patches the first copy's spawn), runs the real spawn with a child that copies stdin to a FIFO, and reads the FIFO (open returns when the child opens it, so no sleep or poll). The cell reads KILLED by that test with its control passing in an extract run with MIKEMOL_*/CLAUDE* env removed and HOME empty (with this session's MIKEMOL_ENDPOINTS the cell was first killed by test_lock::test_racing_lockers_never_double_acquire, a host-env artifact, not the witness). Baseline regenerated by mutate_runner --write-baseline, exactly one row off; warrant row by gen_warrants refusal_record=refusal_record. No pathsforward src change. Dry runs: shardgate.refusal over stack32 is None; ratchet_pace.stack_reason over the 7 paths is None. Extracts x240 and x241 removed. NOTE: live pathsforward/warrants.bib is dirty (219 lines of rows deleted, not mine); the stack edits that file.",
+      "issued_at": "2026-12-19T22:36:23Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3466",
+      "last_worked": "2026-12-19T23:12:53Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4018",
+      "title": "mutantcell's eval.run starts its check through the new procrun entry point and drops eval.py's two subprocess ignores",
+      "status": "ready",
+      "enables": [
+        "W3466"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T22:36:23Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3466",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4019",
+      "title": "Read every consumer venv's installed procrun and record the readings on the W3466 stack entries",
+      "status": "ready",
+      "enables": [
+        "W3466"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T22:43:30Z: reading 2026-12-19: mutantcell/.venv/lib/python3.14 installed procrun/proc.py defines capture, capture_bytes, capture_stdout, Child, spawn and one TimeoutExpired line; no spawn_piped, no spawn_merged, so it is stale and will need uv sync --reinstall-package mikemol-procrun after the procrun entry lands and before the mutantcell stack is submitted. In mtools only mutantcell/BUILD.bazel and MODULE.bazel name //mutantcell; no other dist depends on mikemol-mutantcell. Consumers outside mtools (repos pinning the mutantcell wheel) are not readable from here: W3465 carries that fleet repin.",
+      "issued_at": "2026-12-19T22:36:23Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3466",
+      "last_worked": "2026-12-19T22:43:30Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4020",
+      "title": "The mypy repoint to 2.4.0 drops the redundant cast of Popen.stdout in procrun's Child.communicate and __exit__",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "procrun"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T23:05:21Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4017",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4021",
+      "title": "Design residue: spawn_merged returns a MergedChild holding a non-None IO[bytes] that alone carries communicate, and spawn_piped a PipedChild",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "procrun"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T23:05:22Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4017",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4022",
+      "title": "gen_warrants refuses a --root that is the live checkout, or the beat warns on tracked dirt older than a day",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "gate"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T23:22:18Z: 2026-12-19: a live-tree gen_warrants --write (root = the live checkout, 2026-12-14T18:57:37Z, transcript line 800721) left pathsforward/warrants.bib stale and tracked-dirty for five days: 0 added and 219 removed lines against main, rows main gained after that date. Host ruling 2026-12-19: restore that one path (done, status clean), card the class; the measure belongs on the tool: gen_warrants refuses --root at the live checkout, or the beat warns on tracked dirt older than a day. Patch kept in the session scratchpad until W4017 lands. Correction: an earlier message said 188 removed lines; git apply --numstat reads 219.",
+      "issued_at": "2026-12-19T23:22:14Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4017",
+      "last_worked": "2026-12-19T23:22:18Z",
       "ticks_blocked": 0
     }
   ],

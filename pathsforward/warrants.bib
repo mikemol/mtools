@@ -8892,3 +8892,16 @@
   claim  = {The cache holds the table's one-letter prefixes, and a second call is the same object.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_prefixes_are_the_shipped_tables_prefixes_read_once},
 }
+
+@misc{pathsforward-refusal-record-real-spawn-hands-the-detached-child-the-line-on-its-stdin,
+  section = {refusal_record},
+  title  = {The control every patched `spawn` leaves open: the real one starts the child and feeds it},
+  claim  = {The control every patched `spawn` leaves open: the real one starts the child and feeds
+            it. THE CHILD REPORTS THROUGH A FIFO, NOT A CLOCK. `spawn` does not wait for
+            its child, so the test reads what the child wrote from a named pipe: opening
+            it for reading returns only once the child has opened it for writing, and
+            the read ends when the child closes it. Nothing is slept on and nothing is
+            polled; a child that never starts leaves the read to the test run's own
+            bound.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_refusal_record.py -k test_the_real_spawn_hands_the_detached_child_the_line_on_its_stdin},
+}

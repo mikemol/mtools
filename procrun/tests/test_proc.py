@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 
@@ -15,11 +15,9 @@ from mikemol.procrun.proc import (
     capture_bytes,
     capture_stdout,
     spawn,
+    spawn_merged,
     spawn_piped,
 )
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 _SLEEP = "import time; time.sleep(30)"
 _SHORT = 0.2
@@ -270,3 +268,62 @@ def test_discarded_stderr_reaches_nobody_and_inherited_stderr_reaches_the_caller
     with spawn_piped([sys.executable, "-c", code]) as kept:
         kept.wait(_LONG)
     assert capfd.readouterr().err == "noise"
+
+
+def test_spawn_merged_carries_stderr_into_the_same_output_as_stdout() -> None:
+    """A child's two streams come back as one, in the order it wrote them."""
+    code = "import sys; print('out', flush=True); print('err', file=sys.stderr, flush=True)"
+    with spawn_merged([sys.executable, "-c", code]) as child:
+        assert child.communicate(_LONG) == b"out\nerr\n"
+
+
+# ⚑ A CHILD THAT HAS SAID SOMETHING AND THEN GONE QUIET (W4017). The slice must raise while the
+# child is still running, and the output read before the raise must still be there afterwards,
+# or a caller that polls a budget in slices would lose what the check said. THE CHILD TOUCHES A
+# MARKER AFTER IT HAS PRINTED, and the test slices until the marker exists, so a slow interpreter
+# start decides nothing: the kill never lands before the child has spoken (the same timing flip as
+# W2725's `first_line` case).
+_SAYS_THEN_SLEEPS = (
+    "import pathlib, sys, time; print('early', flush=True); "
+    "pathlib.Path(sys.argv[1]).touch(); time.sleep(30)"
+)
+
+
+def test_communicate_gives_up_on_a_child_that_outlasts_its_timeout_and_can_be_asked_again(
+    tmp_path: Path,
+) -> None:
+    """A slice that ends first raises; killing the child and asking again returns what it said."""
+    marker = tmp_path / "said"
+    with spawn_merged([sys.executable, "-c", _SAYS_THEN_SLEEPS, str(marker)]) as child:
+        while not marker.exists():
+            assert child.poll() is None
+            with pytest.raises(TimeoutExpired):
+                child.communicate(_SHORT)
+        with pytest.raises(TimeoutExpired):
+            child.communicate(_SHORT)
+        child.kill()
+        assert child.communicate(_LONG) == b"early\n"
+
+
+def test_communicate_needs_a_child_started_by_spawn_merged() -> None:
+    """A child with no merged output pipe has nothing to read, and says so."""
+    quiet = spawn([sys.executable, "-c", "pass"])
+    with quiet, pytest.raises(ValueError, match="spawn_merged"):
+        quiet.communicate(_SHORT)
+
+
+def test_leaving_the_block_closes_the_output_pipe_of_a_merged_child_nobody_drained() -> None:
+    """A merged child abandoned mid-run gives its pipe back on exit, not when it is collected."""
+    before = len(list(Path("/proc/self/fd").iterdir()))
+    child = spawn_merged([sys.executable, "-c", _SLEEP])
+    with child:
+        pass
+    assert len(list(Path("/proc/self/fd").iterdir())) == before
+    assert child.poll() is not None
+
+
+def test_spawn_merged_starts_the_child_as_the_leader_of_its_own_process_group() -> None:
+    """The child's process id is its group id, so a signal to the group never reaches the caller."""
+    code = "import os; print(os.getpid(), os.getpgrp())"
+    with spawn_merged([sys.executable, "-c", code]) as child:
+        assert child.communicate(_LONG).split() == [str(child.pid).encode()] * 2

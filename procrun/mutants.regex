@@ -51,3 +51,15 @@ src/mikemol/procrun/proc.py|piped-stderr-file-ignored|        errors = stderr|  
 src/mikemol/procrun/proc.py|first-line-reads-past-the-newline|if not byte or byte == b"\\n":|if not byte:|def=Child.first_line
 src/mikemol/procrun/proc.py|first-line-bound-in-seconds-not-ms|poller\.poll\(idle \* _MS\)|poller.poll(idle)|def=Child.first_line
 src/mikemol/procrun/proc.py|first-line-drops-the-text|return written\.decode\("utf-8", errors="replace"\)|return ""|def=Child.first_line
+
+# W4017: the merged spawn really merges stderr into stdout and leads its own process group, and
+# `communicate` honours its timeout and returns what the child wrote.
+src/mikemol/procrun/proc.py|merged-leaves-stderr-apart|            stderr=subprocess\.STDOUT,|            stderr=None,|def=spawn_merged
+src/mikemol/procrun/proc.py|merged-shares-the-callers-process-group|            process_group=0,|            process_group=None,|def=spawn_merged
+src/mikemol/procrun/proc.py|communicate-ignores-its-timeout|communicate\(timeout=timeout\)|communicate()|def=Child.communicate
+src/mikemol/procrun/proc.py|communicate-drops-the-output|        return self\._popen\.communicate\(timeout=timeout\)\[0\]|        return b""|def=Child.communicate
+
+# W4017: `communicate` refuses a child with no merged output pipe (it would return None), and leaving
+# the block closes that pipe.
+src/mikemol/procrun/proc.py|communicate-takes-any-child|        if output is None:|        if False:|def=Child.communicate
+src/mikemol/procrun/proc.py|exit-leaves-the-merged-pipe-open|        if output is not None:|        if False:|def=Child.__exit__

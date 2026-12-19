@@ -17,7 +17,7 @@ import subprocess
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from types import TracebackType
-from typing import BinaryIO, Literal, Self
+from typing import IO, BinaryIO, Literal, Self, cast
 
 # The exception `capture` raises for a child that outlasts its timeout, re-exported so a
 # caller can name it without importing the subprocess module itself.
@@ -190,6 +190,29 @@ class Child:
         """Send the child the signal numbered `sig`."""
         self._popen.send_signal(sig)
 
+    def communicate(self, timeout: float) -> bytes:
+        """Read the child's merged output to its end, waiting at most `timeout` seconds (W4017).
+
+        ⚑ RE-CALLABLE AFTER A TIMEOUT: a child that outlasts the slice raises `TimeoutExpired`
+        and nothing it wrote is lost, so a caller that checks a budget between slices calls this
+        again, or kills the child and calls it once more to collect the rest.
+
+        Args:
+            timeout: Seconds to wait for the output to end.
+
+        Returns:
+            Everything the child wrote, once it has finished.
+
+        Raises:
+            ValueError: when the child was not started by `spawn_merged`.
+
+        """
+        output = cast("IO[bytes] | None", self._popen.stdout)
+        if output is None:
+            message = "communicate needs a child started by spawn_merged"
+            raise ValueError(message)
+        return self._popen.communicate(timeout=timeout)[0]
+
     def __enter__(self) -> Self:
         """Enter the context: the child is already running.
 
@@ -242,6 +265,10 @@ class Child:
         if self._popen.poll() is None:
             self._popen.kill()
         self._popen.wait()
+        # A merged child abandoned after a timed-out slice still holds the read end of its pipe.
+        output = cast("IO[bytes] | None", self._popen.stdout)
+        if output is not None:
+            output.close()
         if self._reader is not None:
             os.close(self._reader)
 
@@ -322,3 +349,28 @@ def spawn_piped(
     finally:
         os.close(writer)
     return Child(popen, reader)
+
+
+def spawn_merged(argv: Sequence[str]) -> Child:
+    """Start `argv` leading its own process group, its stderr merged into its stdout (W4017).
+
+    ⚑ WHY A CALLER WANTS ALL THREE AT ONCE: a harness that runs an untrusted check records the
+    LAST LINE it said, and a check may report its diagnosis on either stream, so both come back as
+    one stream (`Child.communicate`). The child leads its own group so a caller that must stop the
+    whole tree can signal the group without signalling itself.
+
+    Args:
+        argv: The program and its arguments; never interpreted by a shell.
+
+    Returns:
+        The running child; its merged output is read with `Child.communicate`.
+
+    """
+    return Child(
+        subprocess.Popen(
+            list(argv),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            process_group=0,
+        )
+    )

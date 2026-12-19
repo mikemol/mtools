@@ -11727,3 +11727,17 @@
 2026-12-19T22:12:39Z  interrupt W4014 minted    -         "Read drum's admission rule in luthen-observability host/drum and vendor/drum and record the rule with file and line on W2941"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2941
 2026-12-19T22:12:39Z  interrupt W4015 minted    -         "Write the admission-rule table and say whether either admits fewer runs than the cores allow"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2941
 2026-12-19T22:13:25Z  interrupt W4016 minted    -         "A check that a py_test or py_binary reaching a second mikemol source root sets legacy_create_init = 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3995
+2026-12-19T22:27:15Z  status W2942 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T22:34:48Z  status W2942 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T22:34:48Z  status W3995 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T22:34:48Z  status W3996 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T22:35:16Z  status W2942 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T22:36:08Z  status W3996 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T22:36:23Z  interrupt W4017 minted    -         "procrun gains a spawn that merges stderr into a piped stdout, drains with timeout slices and starts a new process group, with tests and mutants"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3466
+2026-12-19T22:36:23Z  interrupt W4018 minted    -         "mutantcell's eval.run starts its check through the new procrun entry point and drops eval.py's two subprocess ignores"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3466
+2026-12-19T22:36:23Z  interrupt W4019 minted    -         "Read every consumer venv's installed procrun and record the readings on the W3466 stack entries"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3466
+2026-12-19T23:05:21Z  interrupt W4020 minted    -         "The mypy repoint to 2.4.0 drops the redundant cast of Popen.stdout in procrun's Child.communicate and __exit__"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4017
+2026-12-19T23:05:22Z  interrupt W4021 minted    -         "Design residue: spawn_merged returns a MergedChild holding a non-None IO[bytes] that alone carries communicate, and spawn_piped a PipedChild"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4017
+2026-12-19T23:08:03Z  status W2946 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T23:22:14Z  interrupt W4022 minted    -         "gen_warrants refuses a --root that is the live checkout, or the beat warns on tracked dirt older than a day"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4017
+2026-12-19T23:22:30Z  status W2947 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
