@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3862,
+  "counter": 3881,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -54679,19 +54679,23 @@
     {
       "symbol": "W2387",
       "title": "Exemption count: a glob in per-file-ignores counts by its expansion over git ls-files, and a new glob key is refused (linux-sources W534)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "ratchet"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3863",
+        "W3864",
+        "W3865"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Decide with github-cb whether the expansion count ships behind a new ratchet name (so the old number stays) or as a rebaseline; then wire fleetcensus.exemption_rows to pass git ls-files and the rebaseline check to call new_globs on HEAD versus working; land in the ratchet stack after W2356.",
       "evidence": "2026-11-09T19:45:00Z: 2026-11-08 (github-14, from linux-sources W534): the exemption row counts (file, rule) pairs, so replacing N per-file entries with one glob (tests/*.py = [S101, INP001]) 'pays down' hundreds of pairs while WIDENING the exemption to every future file: a gaming hole. Fix: count a glob by its expansion over git ls-files, so a collapse is neutral, and refuse a NEW glob key outright. WITNESS: collapsing entries into a glob does not change the count. This is in the ratchet dist (fleetcensus.exemption_rows over exemptions.py), not the hooks lane, so it can ride the ratchet stack; not read yet. Interacts with the existing tests/* assert entries, which are globs already (the house config): the 'new glob key is refused' rule must be judged against HEAD's keys so those stay. | 2026-11-13T15:30:18Z: 2026-11-13: BUILT, uncommitted, ratchet. exemptions.count(text, tracked=None): a glob key counts one pair per tracked file it matches (at least one, so a glob matching nothing is not free), a plain key one; omitted, the old count. exemptions.new_globs(head_text, work_text) names glob keys the working pyproject has and HEAD's did not (None when either is unread), so the house tests/* globs HEAD already has stay. The count's table read moved to _table, so 4 existing mutants were re-pointed (absent-table, one-per-file, unparsed-text, non-list) and 3 added. WITNESSES: 3 new tests (collapse is neutral: 6 and 6; a glob matching nothing counts 1; new_globs names only the new key); ratchet exemption and fleetcensus tests 19 passed; pycheck clean; mutants lint-applied, the _weight and new_globs def-sites each run alone KILLED; 3 warrants appended. NOT DONE, AND A HAZARD: nothing CALLS the new parameter yet. fleetcensus.exemption_rows (fleetcensus.py:160-176) still counts without the tracked files, and wiring git ls-files in RAISES the published count for any repo whose pyproject already holds a glob (the house tests/* assert entries), which needs a rebaselines entry per such repo, and refusing a new glob key needs a rebaseline check reading HEAD's pyproject. | 2026-11-14T13:11:19Z: 2026-11-14: asked github-cb (message of this date) whether the expansion count ships behind a NEW ratchet name or as a per-repo rebaseline; I lean to a new name. Related: my W2306 slice 2 function exemptions.entries uses the same glob weighting as exemptions.count, so entries and count stay equal whichever way this lands. The wiring waits for the answer and for the ratchet stack b67 after b66 (W2378). | 2026-11-14T13:12:37Z: 2026-11-14 RULED by github-cb: (a), old name RETIRED not kept alongside. Publish the expanded count under a NEW ratchet name; in the same change put the old name on ratchets.json's retired list (W1963's tombstone) with the reason 'undercounted glob keys; superseded by <new name>, W2387'. No rebaselines entry in any repo. WITNESS: the census shows exactly one live exemption-count row per repo, tests/* repos show their expanded value, and rebaseline.vanished accepts the old name because it is retired, not because the check was skipped. The new-glob-key refusal is judged against HEAD's keys. Lands in b67 after b66.",
       "issued_at": "2026-11-09T19:44:46Z",
       "minted_during": "interrupt",
       "caused_by": "github-14",
-      "last_worked": "2026-11-14T13:12:37Z",
+      "last_worked": "2026-12-19T08:18:37Z",
       "ticks_blocked": 0,
       "completed": null,
       "weight": 1,
@@ -62052,7 +62056,7 @@
     {
       "symbol": "W2693",
       "title": "A writer atomic-write temp file was committed (.claude/.paths-forward.json.3dgfz_io.tmp): delete it and ignore the pattern so it cannot be committed again",
-      "status": "working",
+      "status": "done",
       "enables": [
         "github:W396"
       ],
@@ -62061,19 +62065,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Pair the one-path deletion (wip/mtools-W2693 e9afaf3ad) with a real counted fall in its own slot (the pace guard refuses a stack that touches no owed row), send for review",
-      "evidence": "2026-11-19T01:57:48Z: 2026-11-18: BUILT in scratch tree mtools-W2693 (d2dbb2de): git rm of .claude/.paths-forward.json.3dgfz_io.tmp (added by 36b8621f on 2026-10-07, 'Close 117 typing waypoints...') and .gitignore gains '/.claude/.paths-forward.json.*.tmp' under a W2693 comment; blob .gitignore aca36134c2b7c98494f5e7c98cf765256f4abb7e. Witness: git check-ignore -v of the leftover's name prints .gitignore:46 with the new pattern. Only that .gitignore holds the .claude rules (lines 41 and 46 are the only .claude entries), and the tracked list under .claude has no other tmp file. Added to stack file b94.json as its SECOND entry beside W2266 (both tiny, no dist, one gate), with the main tree to be given the .gitignore bytes and the tmp file removed at submit time because the freeze reads the working tree. W2685 interplay: a deleted path can come back untracked after a stack commit; here it would be ignored. NOT BUILT: a standing check that no tracked path matches the pattern (card it only if the pattern is not enough). BLOCKED on W2733: the review ask for b94 now covers this entry too (its letter needs the second entry added). | 2026-11-28T19:59:30Z: 2026-11-28 github-82 SUBMIT of review/W2266-W2693-b94 63f5ed9b (github:W117), read at source, nine days late: (1) fence/pyproject.toml: the six deleted lines describe a per-file exemption for test_watcher.py the file does not have (its per-file-ignores at 63f5ed9b are tests/*, tests/test_cli.py and src/mikemol/fence/guard_cli.py), so the comment is orphaned and still on main at :216-217; (2) the committed temp file .claude/.paths-forward.json.3dgfz_io.tmp (17,570 lines) is deleted and is still tracked on main; (3) the .gitignore pattern is anchored and carries its reason. NOT run by github-82: the gate. The base is d2dbb2de: RECUT on current main and land when the queue allows; if the recut is these three paths with the same content, send the path-restricted diff and it needs no second review. Two causes the change does not fix are carded: the writer's atomic-write temp file left behind when interrupted, and whether a path-less git add is still allowed by the committer. | 2026-12-03T20:58:23Z: 2026-12-03: github W396 audit item 5 names this file again. Recut review/W2266-W2693-b94 on the main that follows the six-entry stack and land it; same three paths with the same content need no second review. | 2026-12-03T20:58:27Z: 2026-12-03: the review it waited on (W2733) was answered 2026-11-28 by github-82 SUBMIT on review/W2266-W2693-b94 63f5ed9b. Read now: main has not touched .gitignore or fence/pyproject.toml since the branch base d2dbb2de (empty diff to 1bc856a7), so the recut is the same three paths; land it after the six-entry stack. | 2026-12-04T10:37:18Z: 2026-12-04: added as the fifth entry of the next stack; git diff d2dbb2de..main over the three paths is empty at 345b56da4. | 2026-12-04T12:18:15Z: 2026-12-04: refused at submit by the round check (working set includes W2693, outside the round); removed from the queued stack. | 2026-12-18T12:58:55Z: 2026-12-18: READ at 2e20c4927: the .gitignore pattern and fence/pyproject.toml are already byte-identical to review ref 63f5ed9b (git diff empty over both), so only the deletion of the 17,570-line tracked temp .claude/.paths-forward.json.3dgfz_io.tmp remains. CUT wip/mtools-W2693 e9afaf3ada2362d03a6cdcd536cff74e6b766f3c (tree d49d43b1, parent 2e20c4927), one path. It touches no owed ratchet row, so it rides a companion like W2456. | 2026-12-19T08:07:30Z: 2026-12-19: stack20 built on main 95fcb0c82 and sent to the host for whole review. Entry 1 (W2219 companion, wip/mtools-W2693-companion 8a4c551a): test_commit_kata.py runs git through runproc.run, its per-file ignore row leaves hooks/pyproject.toml (counted 20 to 18 by blob), dag.bzl and graph.json regenerated; ruff, format, mypy and 24 tests ok in an extract. Entry 2 (wip/mtools-W2693-s2 1eac5a84, tree e2803918): the one-path deletion of the tracked temp file. Pace dry run None. Extracts x202, x203, x204 and tars removed with rm -r. No slot word held.",
+      "next_bounded_step": null,
+      "evidence": "2026-11-19T01:57:48Z: 2026-11-18: BUILT in scratch tree mtools-W2693 (d2dbb2de): git rm of .claude/.paths-forward.json.3dgfz_io.tmp (added by 36b8621f on 2026-10-07, 'Close 117 typing waypoints...') and .gitignore gains '/.claude/.paths-forward.json.*.tmp' under a W2693 comment; blob .gitignore aca36134c2b7c98494f5e7c98cf765256f4abb7e. Witness: git check-ignore -v of the leftover's name prints .gitignore:46 with the new pattern. Only that .gitignore holds the .claude rules (lines 41 and 46 are the only .claude entries), and the tracked list under .claude has no other tmp file. Added to stack file b94.json as its SECOND entry beside W2266 (both tiny, no dist, one gate), with the main tree to be given the .gitignore bytes and the tmp file removed at submit time because the freeze reads the working tree. W2685 interplay: a deleted path can come back untracked after a stack commit; here it would be ignored. NOT BUILT: a standing check that no tracked path matches the pattern (card it only if the pattern is not enough). BLOCKED on W2733: the review ask for b94 now covers this entry too (its letter needs the second entry added). | 2026-11-28T19:59:30Z: 2026-11-28 github-82 SUBMIT of review/W2266-W2693-b94 63f5ed9b (github:W117), read at source, nine days late: (1) fence/pyproject.toml: the six deleted lines describe a per-file exemption for test_watcher.py the file does not have (its per-file-ignores at 63f5ed9b are tests/*, tests/test_cli.py and src/mikemol/fence/guard_cli.py), so the comment is orphaned and still on main at :216-217; (2) the committed temp file .claude/.paths-forward.json.3dgfz_io.tmp (17,570 lines) is deleted and is still tracked on main; (3) the .gitignore pattern is anchored and carries its reason. NOT run by github-82: the gate. The base is d2dbb2de: RECUT on current main and land when the queue allows; if the recut is these three paths with the same content, send the path-restricted diff and it needs no second review. Two causes the change does not fix are carded: the writer's atomic-write temp file left behind when interrupted, and whether a path-less git add is still allowed by the committer. | 2026-12-03T20:58:23Z: 2026-12-03: github W396 audit item 5 names this file again. Recut review/W2266-W2693-b94 on the main that follows the six-entry stack and land it; same three paths with the same content need no second review. | 2026-12-03T20:58:27Z: 2026-12-03: the review it waited on (W2733) was answered 2026-11-28 by github-82 SUBMIT on review/W2266-W2693-b94 63f5ed9b. Read now: main has not touched .gitignore or fence/pyproject.toml since the branch base d2dbb2de (empty diff to 1bc856a7), so the recut is the same three paths; land it after the six-entry stack. | 2026-12-04T10:37:18Z: 2026-12-04: added as the fifth entry of the next stack; git diff d2dbb2de..main over the three paths is empty at 345b56da4. | 2026-12-04T12:18:15Z: 2026-12-04: refused at submit by the round check (working set includes W2693, outside the round); removed from the queued stack. | 2026-12-18T12:58:55Z: 2026-12-18: READ at 2e20c4927: the .gitignore pattern and fence/pyproject.toml are already byte-identical to review ref 63f5ed9b (git diff empty over both), so only the deletion of the 17,570-line tracked temp .claude/.paths-forward.json.3dgfz_io.tmp remains. CUT wip/mtools-W2693 e9afaf3ada2362d03a6cdcd536cff74e6b766f3c (tree d49d43b1, parent 2e20c4927), one path. It touches no owed ratchet row, so it rides a companion like W2456. | 2026-12-19T08:07:30Z: 2026-12-19: stack20 built on main 95fcb0c82 and sent to the host for whole review. Entry 1 (W2219 companion, wip/mtools-W2693-companion 8a4c551a): test_commit_kata.py runs git through runproc.run, its per-file ignore row leaves hooks/pyproject.toml (counted 20 to 18 by blob), dag.bzl and graph.json regenerated; ruff, format, mypy and 24 tests ok in an extract. Entry 2 (wip/mtools-W2693-s2 1eac5a84, tree e2803918): the one-path deletion of the tracked temp file. Pace dry run None. Extracts x202, x203, x204 and tars removed with rm -r. No slot word held. | 2026-12-19T09:16:34Z: 2026-12-19: landed f8b04756f (stack20): the tracked temp file .claude/.paths-forward.json.3dgfz_io.tmp is deleted; the .gitignore pattern was already on main. Companion 69a6ae860 (test_commit_kata through runproc, hooks 20 to 18). Orphaned-comment note is W3862.",
       "issued_at": "2026-11-17T20:38:59Z",
       "minted_during": "interrupt",
       "caused_by": "W2623",
-      "last_worked": "2026-12-19T08:07:30Z",
+      "last_worked": "2026-12-19T09:16:34Z",
       "ticks_blocked": 0,
       "manifest": [
         ".claude/.paths-forward.json.3dgfz_io.tmp",
         ".gitignore"
       ],
       "size_class": "small",
-      "completed": null,
+      "completed": "20261219T091634Z",
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:N",
       "vector_source": "signal",
       "weight": 1
@@ -62608,7 +62612,6 @@
         "adoption"
       ],
       "blocked_on": [
-        "W3679",
         "W3680"
       ],
       "blocked_kind": "agent",
@@ -66373,20 +66376,25 @@
     {
       "symbol": "W2876",
       "title": "Answer nemik:W1325: configuration-mechanism census, fleet half: align mtools' per-surface rows",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "nemik:W1325"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3866",
+        "W3867",
+        "W3868"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "",
       "issued_at": "2026-11-23T07:01:12Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W1325",
-      "last_worked": "2026-11-24T00:48:48Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T08:38:40Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2877",
@@ -66433,40 +66441,46 @@
     {
       "symbol": "W2879",
       "title": "Pick the Codon wall that unblocks nemik's cheapest codon-baseline fall",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "nemik:W2466"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Closed by the fractions stand-in card and nemik's reader change; nothing further here",
-      "evidence": "2026-11-23T10:40:43Z: 2026-11-23 READ nemik/src/nemik/flow.py and alarm.py top-level imports. flow: __future__, heapq, collections.OrderedDict, fractions.Fraction, typing.TYPE_CHECKING (collections.abc, if used, is behind TYPE_CHECKING or inside; unread). alarm: __future__, re, datetime.UTC (W1358), typing.NamedTuple (rejected by Codon per nemik:W567 probes), dateutil.rrule (third party), mikemol.pathsforward.timevalue (W1341 family). So alarm has four walls, flow about one stdlib wall (fractions) plus whatever collections.abc is. Neither is W1341 or W1344 as a whole; flow's wall is a single stdlib gap. | 2026-11-23T10:41:41Z: 2026-11-23 nemik-e3 reply: rank by the first MODULE that fully compiles (the ratchet counts modules). By that rule flow (one stdlib wall, fractions, plus collections.abc if used at runtime) beats alarm (W1358 and W1341 and NamedTuple and dateutil). The fractions stand-in is carded separately. W2465: nemik reads ratchetseries.py as counting any stage other than landed as gate-time, so nemik changes the reader and its scripts; mtools keeps 'staged' as mikemol-ratchet-emit's third-argument label, nothing else asked.",
+      "next_bounded_step": null,
+      "evidence": "2026-11-23T10:40:43Z: 2026-11-23 READ nemik/src/nemik/flow.py and alarm.py top-level imports. flow: __future__, heapq, collections.OrderedDict, fractions.Fraction, typing.TYPE_CHECKING (collections.abc, if used, is behind TYPE_CHECKING or inside; unread). alarm: __future__, re, datetime.UTC (W1358), typing.NamedTuple (rejected by Codon per nemik:W567 probes), dateutil.rrule (third party), mikemol.pathsforward.timevalue (W1341 family). So alarm has four walls, flow about one stdlib wall (fractions) plus whatever collections.abc is. Neither is W1341 or W1344 as a whole; flow's wall is a single stdlib gap. | 2026-11-23T10:41:41Z: 2026-11-23 nemik-e3 reply: rank by the first MODULE that fully compiles (the ratchet counts modules). By that rule flow (one stdlib wall, fractions, plus collections.abc if used at runtime) beats alarm (W1358 and W1341 and NamedTuple and dateutil). The fractions stand-in is carded separately. W2465: nemik reads ratchetseries.py as counting any stage other than landed as gate-time, so nemik changes the reader and its scripts; mtools keeps 'staged' as mikemol-ratchet-emit's third-argument label, nothing else asked. | 2026-12-19T08:58:42Z: 2026-12-19: no commit: the card's own next step reads 'Closed by the fractions stand-in card and nemik's reader change; nothing further here'. The pick (flow, one stdlib wall, fractions) was made 2026-11-23 on nemik-e3's rule (rank by the first module that fully compiles), and the work it enabled lives on the stand-in card and nemik:W2466.",
       "issued_at": "2026-11-23T10:39:56Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2466",
-      "last_worked": "2026-11-24T00:48:48Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T08:58:42Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T085842Z"
     },
     {
       "symbol": "W2880",
       "title": "Codon stand-in for fractions.Fraction so nemik flow.py compiles",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "nemik:W2466"
       ],
       "touches": [
         "websubset"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3871",
+        "W3872",
+        "W3873"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Plant tests for exactly that surface against the real fractions.Fraction (the oracle), then write the stand-in as a plain annotated class (Codon-safe form A); ask nemik-e3 for the pinned Codon path and the other importers' operations (blocks, cachestore) before widening",
       "evidence": "2026-11-23T10:42:15Z: 2026-11-23 nemik-e3 confirmed: mint alone. flow's collections.abc sits behind TYPE_CHECKING (nemik._typing, a plain False constant; nemik:W2464), so after W2464 flow's one wall is fractions.Fraction. Also serves nemik's blocks, cachestore and others importing Fraction. Stand-in surface: construction from int and from numerator/denominator, + - * /, comparison, hash, equality, zero. nemik-e3 will list flow's exact Fraction operations on nemik:W2466 as the test surface. | 2026-11-23T11:17:04Z: 2026-11-23 READ nemik/src/nemik/flow.py: Fraction is imported once (line 32), CONSTRUCTED only as Fraction(0) and Fraction(1) (lines 38-39), and otherwise used as a type in dict/tuple annotations (about 35 sites); no numerator, denominator, limit_denominator or float() call in the file. So flow needs exact rational arithmetic on values built from those constants and from callers' inputs (the arithmetic happens in the module body, unread by me beyond the annotations): a stand-in needs at least + - * /, comparison, equality, hash, and construction from int; nemik-e3 lists the exact operation set on nemik:W2466. Codon is not installed on this host, so a probe of what the pinned Codon accepts waits on nemik's pinned binary. | 2026-11-23T11:36:09Z: 2026-11-23 READ the arithmetic sites of nemik/src/nemik/flow.py (lines 144-396): operators applied to Fraction values are + (dict.get(...,ZERO)+w, sum(..., ZERO) with a Fraction start, so __add__ only), - (volts difference, line 388), * (w * potential, g_i * g_j, line 194/239/388), / (g_i * g_j / pivot, line 194), != (sum(...) != amount, line 381), equality and hash (Flow.__eq__ at line 80 and __hash__ at line 96 compare and hash dict values), and str via f-string (line 384: '{amount} in, ... out', so __str__ as 'n/d'). Construction: Fraction(0) and Fraction(1) only here; callers build inputs elsewhere (unread). No numerator/denominator, ordering (<, >) or float conversion in flow.py. Stand-in test surface (flow.py only): exact add, sub, mul, truediv, eq/ne, hash consistent with eq, str 'n/d' (or 'n' for denominator 1, as Fraction), normalization to lowest terms with positive denominator, construction from int.",
       "issued_at": "2026-11-23T10:41:40Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2466",
-      "last_worked": "2026-11-24T00:48:48Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T09:36:46Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2881",
@@ -66490,40 +66504,51 @@
     {
       "symbol": "W2882",
       "title": "Learn the missing CPU budget from the gate's per-target CPU series, not a typed list",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3874",
+        "W3875",
+        "W3876"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "A test or gate step reads each hooks test target's recent CPU from the per-target CPU series and refuses any target over half the default timeout with no _CPU_BUDGET_S entry; design to github-00 first (recurring class, G9: a mechanism, not vigilance)",
       "evidence": "2026-11-29T03:08:19Z: 2026-11-29 FOLDED IN from mtools:W3218 (dropped as a duplicate of this card by github-82's review row B4 of W2902 r4): the loop retro mtools:R2 finding 2 asked for a bar over hooks tests that spawn real checkers needing a CPU budget; this card is that mechanism. Witness it must carry: a positive control on the two edit-set tests (tests/test_pycheck_edit_set.py and tests/test_editjudge.py: each measured 11.9 to 13.8 CPU s user plus sys, each a real mypy per Write, each ran at 60 s small wall and timed out at r3 of W2902 under 16 actions), due 2026-12-06.",
       "issued_at": "2026-11-23T12:00:25Z",
       "minted_during": "interrupt",
       "caused_by": "W2881",
-      "last_worked": "2026-11-29T03:08:19Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T09:42:28Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2883",
       "title": "The stack gate runs the frozen tree's own gate script from that tree object, not the live checkout's",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "nemik:W2472"
       ],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3877",
+        "W3878",
+        "W3879",
+        "W3880"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Read how mikemol-commit's stack gate and .githooks/pre-commit pick tools/gate_staged.sh (live path today, per nemik-e3); design: materialize the script with git show TREE:path into a run-owned file, as nemik's presubmit does; plants first: live script edited mid-run gives the frozen tree's verdict; send github-00 the design; relate to W2780 (run at SHA) and the W2372 live-versus-tree refusal",
       "evidence": "",
       "issued_at": "2026-11-23T12:59:54Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2472",
-      "last_worked": "2026-11-24T01:01:43Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T09:44:44Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2884",
@@ -81900,6 +81925,25 @@
     {
       "symbol": "W3679",
       "title": "Recut review/W2713-console-scripts-check-r2 cf83f646 onto main: resolve the append-only hooks mutants.regex, rubric.tsv and warrants.bib, regenerate graph.json, dag.bzl and the two site packages",
+      "status": "done",
+      "enables": [
+        "W2713"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-18T12:59:46Z: 2026-12-18: merge-tree of cf83f646 (base 4048d08f9) onto 2e20c4927: clean except three append-only files, hooks/mutants.regex, hooks/rubric.tsv and hooks/warrants.bib (graph.json, dag.bzl, BUILD.bazel, pyproject.toml and sites/BUILD.bazel auto-merge). Warrants regenerate with gen_warrants --prune (never by hand); graph.json and dag.bzl and the sites regenerate with importdag and mutants_gen. | 2026-12-19T09:20:39Z: 2026-12-19: recut built as wip/mtools-W3679-s2 df7ec1b3 (tree 210d790b) on main f8b04756f: merge-tree of cf83f646 clean except the three append-only files; mutants.regex and rubric.tsv take main's text plus the ref's appended rows, warrants regenerated in an extract (12 appended, 0 dropped), graph.json, dag.bzl and sites already fresh (only warrants.bib differed). Local in extract x205 (removed with rm -r): ruff, format, mypy, 16 tests, mutant lint clean, and mikemol-console-scripts on the hooks dist reads 55 required, 0 missing. No commit yet: it lands in a stack with a W3680 companion. Message file written with this session's attribution.",
+      "issued_at": "2026-12-18T12:59:40Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2713",
+      "last_worked": "2026-12-19T09:20:39Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T092039Z"
+    },
+    {
+      "symbol": "W3680",
+      "title": "Pair the recut console-scripts check with a real hooks per-file rule removal and send it for review",
       "status": "ready",
       "enables": [
         "W2713"
@@ -81907,32 +81951,12 @@
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Cut the recut by plumbing: take main's three append files, append the ref's rows, regenerate warrants, graph, dag and sites in an extract, read back only the generated outputs",
-      "evidence": "2026-12-18T12:59:46Z: 2026-12-18: merge-tree of cf83f646 (base 4048d08f9) onto 2e20c4927: clean except three append-only files, hooks/mutants.regex, hooks/rubric.tsv and hooks/warrants.bib (graph.json, dag.bzl, BUILD.bazel, pyproject.toml and sites/BUILD.bazel auto-merge). Warrants regenerate with gen_warrants --prune (never by hand); graph.json and dag.bzl and the sites regenerate with importdag and mutants_gen.",
-      "issued_at": "2026-12-18T12:59:40Z",
-      "minted_during": "interrupt",
-      "caused_by": "W2713",
-      "last_worked": "2026-12-18T12:59:46Z",
-      "ticks_blocked": 0
-    },
-    {
-      "symbol": "W3680",
-      "title": "Pair the recut console-scripts check with a real hooks per-file rule removal and send it for review",
-      "status": "blocked",
-      "enables": [
-        "W2713"
-      ],
-      "touches": [],
-      "blocked_on": [
-        "W3679"
-      ],
-      "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-19T09:27:55Z: Stack21 built: tip a8ab60124 on wip/mtools-W3680-stack, companion 3cf3a82a8 drops the domain-witness concurrency test's 3-rule per-file ignore (hooks count 18 to 15). Local checks clean; pace dry run admitted; extracts x206-x208 and their tars and indexes removed. Sent to the host for whole review; no slot word yet.",
       "issued_at": "2026-12-18T12:59:40Z",
       "minted_during": "interrupt",
       "caused_by": "W2713",
-      "last_worked": "2026-12-18T12:59:48Z",
+      "last_worked": "2026-12-19T09:27:55Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -85268,6 +85292,344 @@
       "issued_at": "2026-12-19T08:17:43Z",
       "minted_during": "interrupt",
       "caused_by": "W2219",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3863",
+      "title": "W2387a: read how W2481 left the exemption row beside exemption-expanded and what ratchets.json's retired list needs",
+      "status": "ready",
+      "enables": [
+        "W2387"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T08:18:37Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2387",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3864",
+      "title": "W2387b: retire the old exemption name in ratchets.json with the reason, so one live row per repo remains",
+      "status": "ready",
+      "enables": [
+        "W2387"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T08:18:37Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2387",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3865",
+      "title": "W2387c: plant the witness: one live exemption row per repo and rebaseline.vanished accepting the retired name",
+      "status": "ready",
+      "enables": [
+        "W2387"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T08:18:37Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2387",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3866",
+      "title": "W2876a: read nemik:W1325 and list the configuration surfaces mtools' dists read (env, files, flags)",
+      "status": "ready",
+      "enables": [
+        "W2876"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T08:38:40Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2876",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3867",
+      "title": "W2876b: write mtools' per-surface rows in the census shape nemik:W1325 names",
+      "status": "ready",
+      "enables": [
+        "W2876"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T08:38:40Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2876",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3868",
+      "title": "W2876c: answer nemik:W1325 with the rows",
+      "status": "ready",
+      "enables": [
+        "W2876"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T08:38:40Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2876",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3869",
+      "title": "Gate the console-scripts check over hooks' own pyproject and BUILD, and test a malformed TOML and a BUILD SyntaxError",
+      "status": "ready",
+      "enables": [],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:35:50Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2713",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3870",
+      "title": "Replace the domain-witness test's _finished maybe-result helper with a poll that returns no optional",
+      "status": "ready",
+      "enables": [],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:35:51Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3680",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3871",
+      "title": "Plant oracle tests for the Fraction stand-in surface against the real fractions.Fraction",
+      "status": "ready",
+      "enables": [
+        "W2880"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:36:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2880",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3872",
+      "title": "Write the Fraction stand-in as a plain annotated class that passes the oracle tests",
+      "status": "ready",
+      "enables": [
+        "W2880"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:36:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2880",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3873",
+      "title": "Ask nemik-e3 for the pinned Codon path and probe the stand-in under it",
+      "status": "ready",
+      "enables": [
+        "W2880"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:36:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2880",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3874",
+      "title": "Send github-00 the design for a per-target CPU bar that refuses a hooks test over half the default timeout with no _CPU_BUDGET_S entry",
+      "status": "ready",
+      "enables": [
+        "W2882"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:42:28Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2882",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3875",
+      "title": "Write the bar that reads each hooks test target's recent CPU from the per-target series",
+      "status": "ready",
+      "enables": [
+        "W2882"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:42:28Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2882",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3876",
+      "title": "Add the positive control on test_pycheck_edit_set.py and test_editjudge.py to the CPU bar",
+      "status": "ready",
+      "enables": [
+        "W2882"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:42:28Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2882",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3877",
+      "title": "Read how the stack gate and pre-commit pick tools/gate_staged.sh and record the live-path sites on the card",
+      "status": "ready",
+      "enables": [
+        "W2883"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:44:44Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2883",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3878",
+      "title": "Plant a test that a live gate script edited mid-run still gives the frozen tree's verdict",
+      "status": "ready",
+      "enables": [
+        "W2883"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:44:44Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2883",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3879",
+      "title": "Materialize the frozen tree's gate script with git show TREE:path into a run-owned file",
+      "status": "ready",
+      "enables": [
+        "W2883"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:44:44Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2883",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3880",
+      "title": "Send github-00 the gate-script design and relate it to W2780 and W2372",
+      "status": "ready",
+      "enables": [
+        "W2883"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:44:44Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2883",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3881",
+      "title": "A multi-entry stack lands tip-blob slices no gate sees: add a submit-time check that each entry's files equal a reviewed commit's",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T09:45:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3680",
       "last_worked": null,
       "ticks_blocked": 0
     }

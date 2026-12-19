@@ -696,6 +696,9 @@ venv_from_hub(
         # W829: the PostToolUseFailure build-failure report.
         "mikemol-hook-build-failure": "mikemol.hooks.entry:build_failure_main",
         "mikemol-build-failure": "mikemol.hooks.build_failure:report_main",
+        # W2713: names each console script a venv rule must list and does not. Its own first cut
+        # declared it in pyproject.toml and left it out here; the tool run on this file named it.
+        "mikemol-console-scripts": "mikemol.hooks.consolescripts_cli:main",
         # W1100: the commit gate's bazel job count from the host's free cores.
         "mikemol-gate-jobs": "mikemol.hooks.gatejobs:main",
         "mikemol-vlog": "mikemol.hooks.vlogcli:main",

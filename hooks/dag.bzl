@@ -240,6 +240,18 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "src/mikemol/hooks/consolescripts.py": {
+      "imports": [],
+      "reads": [],
+      "typing_only": []
+    },
+    "src/mikemol/hooks/consolescripts_cli.py": {
+      "imports": [
+        "src/mikemol/hooks/consolescripts.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "src/mikemol/hooks/corelimit.py": {
       "imports": [],
       "reads": [],
@@ -2136,6 +2148,20 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "tests/test_consolescripts.py": {
+      "imports": [
+        "src/mikemol/hooks/consolescripts.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_consolescripts_cli.py": {
+      "imports": [
+        "src/mikemol/hooks/consolescripts_cli.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "tests/test_corelimit.py": {
       "imports": [
         "src/mikemol/hooks/corelimit.py"
@@ -2169,7 +2195,9 @@ GRAPH = {
       "typing_only": []
     },
     "tests/test_domain_witness_concurrency.py": {
-      "imports": [],
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
       "reads": [],
       "typing_only": []
     },

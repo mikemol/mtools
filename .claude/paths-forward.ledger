@@ -11550,3 +11550,26 @@
 2026-12-19T08:08:24Z  status W2387 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-19T08:08:24Z  status W2484 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-19T08:17:43Z  interrupt W3862 minted    -         "Delete the orphaned hooks/pyproject.toml comment about a decoy repository built with git init under tmp_path, which no per-file row owns (host note N1, stack20)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2219
+2026-12-19T08:18:37Z  interrupt W3863 minted    -         "W2387a: read how W2481 left the exemption row beside exemption-expanded and what ratchets.json's retired list needs"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2387
+2026-12-19T08:18:37Z  interrupt W3864 minted    -         "W2387b: retire the old exemption name in ratchets.json with the reason, so one live row per repo remains"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2387
+2026-12-19T08:18:37Z  interrupt W3865 minted    -         "W2387c: plant the witness: one live exemption row per repo and rebaseline.vanished accepting the retired name"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2387
+2026-12-19T08:38:40Z  interrupt W3866 minted    -         "W2876a: read nemik:W1325 and list the configuration surfaces mtools' dists read (env, files, flags)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2876
+2026-12-19T08:38:40Z  interrupt W3867 minted    -         "W2876b: write mtools' per-surface rows in the census shape nemik:W1325 names"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2876
+2026-12-19T08:38:40Z  interrupt W3868 minted    -         "W2876c: answer nemik:W1325 with the rows"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2876
+2026-12-19T08:58:42Z  status W2879 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T09:16:34Z  status W2693 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T09:20:39Z  status W3679 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T09:20:39Z  status W3680 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T09:35:50Z  interrupt W3869 minted    -         "Gate the console-scripts check over hooks' own pyproject and BUILD, and test a malformed TOML and a BUILD SyntaxError"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2713
+2026-12-19T09:35:51Z  interrupt W3870 minted    -         "Replace the domain-witness test's _finished maybe-result helper with a poll that returns no optional"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3680
+2026-12-19T09:36:46Z  interrupt W3871 minted    -         "Plant oracle tests for the Fraction stand-in surface against the real fractions.Fraction"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2880
+2026-12-19T09:36:46Z  interrupt W3872 minted    -         "Write the Fraction stand-in as a plain annotated class that passes the oracle tests"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2880
+2026-12-19T09:36:46Z  interrupt W3873 minted    -         "Ask nemik-e3 for the pinned Codon path and probe the stand-in under it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2880
+2026-12-19T09:42:28Z  interrupt W3874 minted    -         "Send github-00 the design for a per-target CPU bar that refuses a hooks test over half the default timeout with no _CPU_BUDGET_S entry"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2882
+2026-12-19T09:42:28Z  interrupt W3875 minted    -         "Write the bar that reads each hooks test target's recent CPU from the per-target series"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2882
+2026-12-19T09:42:28Z  interrupt W3876 minted    -         "Add the positive control on test_pycheck_edit_set.py and test_editjudge.py to the CPU bar"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2882
+2026-12-19T09:44:44Z  interrupt W3877 minted    -         "Read how the stack gate and pre-commit pick tools/gate_staged.sh and record the live-path sites on the card"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2883
+2026-12-19T09:44:44Z  interrupt W3878 minted    -         "Plant a test that a live gate script edited mid-run still gives the frozen tree's verdict"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2883
+2026-12-19T09:44:44Z  interrupt W3879 minted    -         "Materialize the frozen tree's gate script with git show TREE:path into a run-owned file"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2883
+2026-12-19T09:44:44Z  interrupt W3880 minted    -         "Send github-00 the gate-script design and relate it to W2780 and W2372"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2883
+2026-12-19T09:45:34Z  interrupt W3881 minted    -         "A multi-entry stack lands tip-blob slices no gate sees: add a submit-time check that each entry's files equal a reviewed commit's"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3680

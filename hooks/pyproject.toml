@@ -82,6 +82,8 @@ mikemol-hook-build-failure = "mikemol.hooks.entry:build_failure_main"
 # `mikemol-hook-…`: the precommits call it on each bazel line, the harness does not wire it.
 mikemol-build-failure = "mikemol.hooks.build_failure:report_main"
 mikemol-gate-jobs = "mikemol.hooks.gatejobs:main"
+# W2713: names each console script a repo's venv rule must list for its own gate and does not.
+mikemol-console-scripts = "mikemol.hooks.consolescripts_cli:main"
 mikemol-vlog = "mikemol.hooks.vlogcli:main"
 mikemol-privacy-audit = "mikemol.hooks.privacy_audit:main"
 mikemol-privacy-shipped = "mikemol.hooks.privacy_shipped:main"
@@ -416,10 +418,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # ⚑ W899: `test_probe.py` fires stub launchers and the real `hooks/bin` ones through the probe, which
 # is the code that spawns; the test itself only asserts.
 
-# ⚑ W886/W910/W924: these run the tracked `mikemol-commit` launcher, or its Python, in a throwaway git
-# checkout with stub executables: fixed argv, never a shell, no untrusted input. `git` is resolved
-# from PATH on purpose, as the code under test resolves it.
-"tests/test_domain_witness_concurrency.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true", "start-process-with-partial-path"]
 
 
 # ⚑⚑ THE EIGHTH, AND ITS SUBJECT IS EXECUTION ITSELF. `test_reader_guard.py` exists because a

@@ -1261,3 +1261,9 @@ src/mikemol/hooks/runproc.py|a-streamed-status-is-lost|        return self\._pro
 # The environment the caller built is the one the child gets.
 src/mikemol/hooks/runproc.py|an-attached-child-loses-its-environment|        return subprocess\.run\(list\(argv\), env=env, check=False\)\.returncode|        return subprocess.run(list(argv), env=None, check=False).returncode|def=run_attached
 src/mikemol/hooks/runproc.py|a-missing-attached-program-reads-as-success|        return MISSING_PROGRAM|        return 0|def=run_attached
+src/mikemol/hooks/consolescripts.py|an-undeclared-word-is-demanded|wanted & known|wanted|def=required
+src/mikemol/hooks/consolescripts.py|the-indirect-scripts-are-dropped|set\(extra\)|set()|def=required
+src/mikemol/hooks/consolescripts.py|no-venv-rule-reads-as-nothing-missing|    if not found:|    if False:|def=listed
+src/mikemol/hooks/consolescripts.py|every-required-script-reads-as-missing|sorted\(must - listed\(build_text\)\)|sorted(must)|def=missing
+src/mikemol/hooks/consolescripts_cli.py|a-missing-script-exits-zero|return EXIT_MISSING if absent else 0|return 0|def=main
+src/mikemol/hooks/consolescripts_cli.py|two-build-files-are-accepted|len\(groups\["--build"\]\) != 1|not groups["--build"]|def=grouped

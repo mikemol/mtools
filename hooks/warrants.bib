@@ -20782,3 +20782,88 @@
   claim  = {Every runner here says a missing program the same way.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_attached.py -k test_a_program_that_is_not_there_is_127_and_does_not_raise},
 }
+
+@misc{hooks-consolescripts-deleting-one-launcher-from-the-venv-rule-names-exactly-that-script,
+  section = {consolescripts},
+  title  = {W2713: the full required set passes, and the same set minus one line names the one},
+  claim  = {W2713: the full required set passes, and the same set minus one line names the one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts.py -k test_deleting_one_launcher_from_the_venv_rule_names_exactly_that_script},
+}
+
+@misc{hooks-consolescripts-word-in-a-gate-script-that-no-dist-declares-is-not-demanded,
+  section = {consolescripts},
+  title  = {W2713: prose or another repo's tool in a gate script is narrowed away by the declarations},
+  claim  = {W2713: prose or another repo's tool in a gate script is narrowed away by the
+            declarations.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts.py -k test_a_word_in_a_gate_script_that_no_dist_declares_is_not_demanded},
+}
+
+@misc{hooks-consolescripts-indirect-names-the-caller-adds-are-required-without-a-gate-word,
+  section = {consolescripts},
+  title  = {W2713: the admitter's two are reached through the shim, so the caller names them once},
+  claim  = {W2713: the admitter's two are reached through the shim, so the caller names them once.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts.py -k test_the_indirect_names_the_caller_adds_are_required_without_a_gate_word},
+}
+
+@misc{hooks-consolescripts-declared-reads-scripts-across-dists-and-skips-one-that-declares-none,
+  section = {consolescripts},
+  title  = {W2713: the union of every `[project.scripts]` table; a pyproject with none adds nothing},
+  claim  = {W2713: the union of every `[project.scripts]` table; a pyproject with none adds nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts.py -k test_declared_reads_scripts_across_dists_and_skips_one_that_declares_none},
+}
+
+@misc{hooks-consolescripts-script-named-only-in-a-comment-is-not-listed-by-the-venv-rule,
+  section = {consolescripts},
+  title  = {W2713: the BUILD text is read as syntax, so a comment cannot satisfy a requirement},
+  claim  = {W2713: the BUILD text is read as syntax, so a comment cannot satisfy a requirement.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts.py -k test_a_script_named_only_in_a_comment_is_not_listed_by_the_venv_rule},
+}
+
+@misc{hooks-consolescripts-build-with-no-literal-venv-dict-is-refused-not-judged,
+  section = {consolescripts},
+  title  = {W2713: no venv_from_hub call with a literal dict means nothing can be judged: it raises},
+  claim  = {W2713: no venv_from_hub call with a literal dict means nothing can be judged: it raises.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts.py -k test_a_build_with_no_literal_venv_dict_is_refused_not_judged},
+}
+
+@misc{hooks-consolescripts-cli-venv-that-lists-every-gate-script-exits-zero,
+  section = {consolescripts},
+  title  = {Both declared scripts the gate names are listed; the prose word is not demanded},
+  claim  = {Both declared scripts the gate names are listed; the prose word is not demanded.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts_cli.py -k test_a_venv_that_lists_every_gate_script_exits_zero},
+}
+
+@misc{hooks-consolescripts-cli-script-the-venv-does-not-list-is-named-and-exits-one,
+  section = {consolescripts},
+  title  = {The gate calls mikemol-two and the venv rule lists only mikemol-one},
+  claim  = {The gate calls mikemol-two and the venv rule lists only mikemol-one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts_cli.py -k test_a_script_the_venv_does_not_list_is_named_and_exits_one},
+}
+
+@misc{hooks-consolescripts-cli-extra-name-is-required-though-no-gate-script-names-it,
+  section = {consolescripts},
+  title  = {A script reached indirectly is demanded when the caller adds it},
+  claim  = {A script reached indirectly is demanded when the caller adds it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts_cli.py -k test_an_extra_name_is_required_though_no_gate_script_names_it},
+}
+
+@misc{hooks-consolescripts-cli-build-file-with-no-venv-rule-cannot-be-judged,
+  section = {consolescripts},
+  title  = {No venv_from_hub call is exit 2, never a pass with nothing missing},
+  claim  = {No venv_from_hub call is exit 2, never a pass with nothing missing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts_cli.py -k test_a_build_file_with_no_venv_rule_cannot_be_judged},
+}
+
+@misc{hooks-consolescripts-cli-file-that-is-not-there-cannot-be-judged,
+  section = {consolescripts},
+  title  = {An unreadable input is exit 2 with the reason on stderr},
+  claim  = {An unreadable input is exit 2 with the reason on stderr.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts_cli.py -k test_a_file_that_is_not_there_cannot_be_judged},
+}
+
+@misc{hooks-consolescripts-cli-arguments-that-name-no-complete-check-are-a-usage-error,
+  section = {consolescripts},
+  title  = {Nothing is read when the arguments are wrong; the usage line is printed, exit 2},
+  claim  = {Nothing is read when the arguments are wrong; the usage line is printed, exit 2.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_consolescripts_cli.py -k test_arguments_that_name_no_complete_check_are_a_usage_error},
+}

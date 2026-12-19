@@ -19,9 +19,13 @@ refusal. Without the lock the run would have exited at once and never been seen 
 import fcntl
 import os
 import shutil
-import subprocess
 from pathlib import Path
 
+import pytest
+
+from mikemol.hooks import runproc
+
+pytestmark = pytest.mark.stages("//:domain_witness.sh", "//:git_env.sh")
 _SCRIPT = Path(__file__).absolute().parents[2] / "domain_witness.sh"
 _VICTIM = "victim.py"
 _RESIDUE = "x = 1\n# transient domain probe 1\n"
@@ -34,10 +38,17 @@ exit 1
 
 
 def _git(repo: Path, *args: str, text: str | None = None) -> str:
-    done = subprocess.run(
-        ["git", *args], cwd=repo, input=text, capture_output=True, text=True, check=True
-    )
+    done = runproc.run(["git", *args], cwd=repo, stdin_text=text)
+    assert done.returncode == 0, done.stderr
     return done.stdout.strip()
+
+
+def _finished(child: runproc.Handle) -> runproc.Result | None:
+    # The child's result when it has already exited, else None: a zero wait is a look, not a limit.
+    try:
+        return child.wait(timeout=0)
+    except runproc.TimeoutExpired:
+        return None
 
 
 def _blocked_on(inode: int) -> bool:
@@ -66,14 +77,7 @@ def test_the_bazel_the_witness_starts_does_not_inherit_the_lock(tmp_path: Path) 
     fake.chmod(0o755)
     report = tmp_path / "fds.txt"
     env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "FD_REPORT": str(report)}
-    subprocess.run(
-        ["bash", _SCRIPT.name, "dist", "//dist:t", _VICTIM],
-        cwd=tmp_path,
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    runproc.run(["bash", _SCRIPT.name, "dist", "//dist:t", _VICTIM], cwd=tmp_path, env=env)
     listing = report.read_text(encoding="utf-8")
     # ⚑ A POSITIVE CONTROL (github-cb, n1): the fixture bazel really listed its open files, so an
     # absent lock name is a finding about the lock and not a blank or an unreadable listing.
@@ -93,18 +97,12 @@ def test_a_second_witness_waits_on_the_first_and_then_runs(tmp_path: Path) -> No
     lock.parent.mkdir(parents=True, exist_ok=True)
     with lock.open("w", encoding="utf-8") as held:
         fcntl.flock(held, fcntl.LOCK_EX)
-        run = subprocess.Popen(
-            ["bash", _SCRIPT.name, "dist", "//dist:t", _VICTIM],
-            cwd=tmp_path,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
-        while run.poll() is None and not _blocked_on(lock.stat().st_ino):
-            pass
-        assert run.poll() is None, run.communicate()[1]
+        run = runproc.start(["bash", _SCRIPT.name, "dist", "//dist:t", _VICTIM], cwd=tmp_path)
+        early = _finished(run)
+        while early is None and not _blocked_on(lock.stat().st_ino):
+            early = _finished(run)
+        assert early is None, early
         fcntl.flock(held, fcntl.LOCK_UN)
-    _out, err = run.communicate()
-    code = run.wait()
-    assert code == _REFUSED
-    assert "already carries probe residue" in err
+    done = run.wait()
+    assert done.returncode == _REFUSED
+    assert "already carries probe residue" in done.stderr
