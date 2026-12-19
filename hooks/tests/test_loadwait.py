@@ -10,14 +10,18 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import pytest
+
 from mikemol.hooks import loadwait
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from pathlib import Path
 
 LIMIT = "40"
 _HIGH = 120.0
 _LOW = 10.0
+_ONE_MINUTE = 12.5
 
 
 class _Host:
@@ -70,3 +74,47 @@ def test_the_wait_is_bounded_and_the_commit_goes_ahead_saying_so() -> None:
     assert len(host.slept) == 60 // loadwait.POLL_S
     assert line is not None
     assert "going ahead anyway" in line
+
+
+def test_the_load_is_the_first_field_of_the_hosts_load_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The reader returns the one-minute figure, the first field the host's load file names."""
+    loadavg = tmp_path / "loadavg"
+    loadavg.write_text("12.50 3.00 1.00 2/300 4242\n", encoding="utf-8")
+    monkeypatch.setattr(loadwait, "_LOADAVG", loadavg)
+    assert loadwait.read_load() == _ONE_MINUTE
+
+
+@pytest.mark.parametrize("text", ["", "\n", "busy 1 2\n"])
+def test_a_load_file_that_says_nothing_readable_reads_as_idle(
+    text: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An empty, blank or non-numeric load file reads as 0.0, so nothing waits on it."""
+    loadavg = tmp_path / "loadavg"
+    loadavg.write_text(text, encoding="utf-8")
+    monkeypatch.setattr(loadwait, "_LOADAVG", loadavg)
+    assert not loadwait.read_load()
+
+
+def test_a_missing_load_file_reads_as_idle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A host with no load file reads as 0.0."""
+    monkeypatch.setattr(loadwait, "_LOADAVG", tmp_path / "absent")
+    assert not loadwait.read_load()
+
+
+class _Broken:
+    """A load file whose read fails in a way the reader does not own."""
+
+    @staticmethod
+    def read_text(encoding: str) -> str:
+        raise RuntimeError(encoding)
+
+
+def test_a_failure_that_is_not_a_read_problem_is_not_swallowed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Only an unreadable or unparseable file reads as idle; any other failure surfaces."""
+    monkeypatch.setattr(loadwait, "_LOADAVG", _Broken())
+    with pytest.raises(RuntimeError):
+        loadwait.read_load()

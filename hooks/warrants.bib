@@ -20934,3 +20934,31 @@
   claim  = {The look is at the process: a live child is running, a reaped one is not.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_files.py -k test_running_reads_a_live_child_as_running_and_an_exited_one_as_not},
 }
+
+@misc{hooks-loadwait-load-is-the-first-field-of-the-hosts-load-file,
+  section = {loadwait},
+  title  = {The reader returns the one-minute figure, the first field the host's load file names},
+  claim  = {The reader returns the one-minute figure, the first field the host's load file names.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_loadwait.py -k test_the_load_is_the_first_field_of_the_hosts_load_file},
+}
+
+@misc{hooks-loadwait-load-file-that-says-nothing-readable-reads-as-idle,
+  section = {loadwait},
+  title  = {An empty, blank or non-numeric load file reads as 0.0, so nothing waits on it},
+  claim  = {An empty, blank or non-numeric load file reads as 0.0, so nothing waits on it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_loadwait.py -k test_a_load_file_that_says_nothing_readable_reads_as_idle},
+}
+
+@misc{hooks-loadwait-missing-load-file-reads-as-idle,
+  section = {loadwait},
+  title  = {A host with no load file reads as 0.0},
+  claim  = {A host with no load file reads as 0.0.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_loadwait.py -k test_a_missing_load_file_reads_as_idle},
+}
+
+@misc{hooks-loadwait-failure-that-is-not-a-read-problem-is-not-swallowed,
+  section = {loadwait},
+  title  = {Only an unreadable or unparseable file reads as idle; any other failure surfaces},
+  claim  = {Only an unreadable or unparseable file reads as idle; any other failure surfaces.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_loadwait.py -k test_a_failure_that_is_not_a_read_problem_is_not_swallowed},
+}

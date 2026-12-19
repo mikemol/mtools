@@ -11667,3 +11667,9 @@
 2026-12-19T17:22:00Z  interrupt W3960 minted    -         "Plant a test that --init-absent output names how many keys were born and the next-landing requirement"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2918
 2026-12-19T17:22:00Z  interrupt W3961 minted    -         "Plant a test that a repo that births zero keys prints no such line"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2918
 2026-12-19T17:22:00Z  interrupt W3962 minted    -         "Add the birth line to --init-absent and the ratchet-hook dry run"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2918
+2026-12-19T17:23:56Z  interrupt W3963 minted    -         "Plant tests for the behind reading of a git pin equal to, ahead of, behind and unrelated to par"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2919
+2026-12-19T17:23:56Z  interrupt W3964 minted    -         "Plant a test that an unreadable pin or par reads as None and never 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2919
+2026-12-19T17:23:56Z  interrupt W3965 minted    -         "Make repin_metrics read a git pin by merge-base ancestry through the runner seam"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2919
+2026-12-19T17:23:56Z  interrupt W3966 minted    -         "Tell luthen-observability that the repin census seam is ready for checks/repin_census.py"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2919
+2026-12-19T17:49:17Z  status W3958 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T17:58:24Z  interrupt W3967 minted    -         "pathwalk's worktree walk runs git through procrun.capture and drops its per-file ignore"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3467

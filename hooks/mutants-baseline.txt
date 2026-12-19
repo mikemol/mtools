@@ -11,7 +11,6 @@ survived src/mikemol/hooks/entry.py::work_claims_main
 survived src/mikemol/hooks/gatetrend_cli.py::fetch_json
 survived src/mikemol/hooks/githook_pre_push.py::_stdin_bytes
 survived src/mikemol/hooks/idle_stop.py::failed-git-names-cards
-survived src/mikemol/hooks/loadwait.py::read_load
 survived src/mikemol/hooks/no_verify.py::_command_from_stdin
 survived src/mikemol/hooks/no_verify.py::main
 survived src/mikemol/hooks/presubmit.py::_find

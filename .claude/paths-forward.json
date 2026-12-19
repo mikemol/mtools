@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3962,
+  "counter": 3967,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -67358,7 +67358,7 @@
     {
       "symbol": "W2919",
       "title": "Answer luthen-observability:W3033: repin census measures a git pin by ancestry, behind iff par is not an ancestor-or-equal of the pin",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "luthen-observability:W3033"
       ],
@@ -67366,15 +67366,21 @@
         "hooks",
         "repin"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3963",
+        "W3964",
+        "W3965",
+        "W3966"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Read confirmed 2026-11-26: hooks/src/mikemol/hooks/repin_metrics.py _behind() returns 0/1 from row.missing for a measured wheel, None for vendored or unknown, and int(row.status == DIFFERS) for a git pin, i.e. by sha, so a pin AHEAD of par reads behind_par=1 (resumes pins mtools 714755268c7c, par 8d08bec9687d is its ancestor). Plants first: pin equal to par is 0; pin that is a descendant of par is 0 (ahead is current); pin that is an ancestor of par is 1; a pin unrelated to par (no ancestry either way) is 1 and says so; an unreadable pin or par is None, never 0. Ancestry is git merge-base --is-ancestor over THIS repo's object database (every git pin names an mtools sha), read through the existing runner seam, never a sibling working tree. Then luthen adapts checks/repin_census.py to the seam if needed (luthen-observability:W3033). Hooks dist: lands behind the gate repair.",
       "evidence": "",
       "issued_at": "2026-11-26T03:51:39Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W3033",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T17:23:56Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2920",
@@ -77827,11 +77833,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "With a host gate slot: make procrun a runtime dependency of gatecheck and move rungate and witness_reach onto it, which removes the owed 4 exemptions.",
-      "evidence": "2026-12-17T10:39:10Z: 2026-12-17: census: 8 subprocess exemptions over 4 modules, 4 owed. procrun is dev-only in gatecheck today. paperkit takes gatecheck from git at 754dcf978 (pyproject.toml line 366), so a runtime procrun edge changes what paperkit installs. | 2026-12-17T11:58:54Z: 2026-12-17 vendoring check: paperkit takes gatecheck and atomicwrite from git at 754dcf978 and no wheel; gatecheck's path source for a sibling is in the same git tree, so I expect uv to resolve procrun at the same sha (not tried). One slice is enough for the owed fall, so no further split. Blocked because the lock and BUILD edits are only proved by the gate.",
+      "evidence": "2026-12-17T10:39:10Z: 2026-12-17: census: 8 subprocess exemptions over 4 modules, 4 owed. procrun is dev-only in gatecheck today. paperkit takes gatecheck from git at 754dcf978 (pyproject.toml line 366), so a runtime procrun edge changes what paperkit installs. | 2026-12-17T11:58:54Z: 2026-12-17 vendoring check: paperkit takes gatecheck and atomicwrite from git at 754dcf978 and no wheel; gatecheck's path source for a sibling is in the same git tree, so I expect uv to resolve procrun at the same sha (not tried). One slice is enough for the owed fall, so no further split. Blocked because the lock and BUILD edits are only proved by the gate. | 2026-12-19T17:51:55Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: four modules hold the subprocess pair (hook_index runs git status, rungate runs the sweep budget and the gate, witness_reach one child interpreter per witness, siblingpin git in a sibling checkout), 4 counted pairs; gatecheck already has one runtime edge (mikemol-importdag, path source) and procrun only in dev. Dists that depend on mikemol-gatecheck: paperkit (git-pinned) and mtools. A procrun runtime edge follows importdag's pattern; the cost is paperkit's repin (the same W3495 the importdag card waits on). FAILURE MODE: a stale wheel keeps working; paperkit repinning without procrun fails at uv lock, loudly. rungate is on the gate's own path, so that module is a live path and needs the behaviour-preservation argument the commit_kata move needed (process options, timeouts). (2) ALTERNATIVE: none without a spawn; each module needs a child. (3) Cost is four modules, so more than one stack; ask rides with W3462's paperkit repin.",
       "issued_at": "2026-12-06T01:49:47Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-17T11:58:54Z",
+      "last_worked": "2026-12-19T17:51:55Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -77849,11 +77855,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Ask the host: pathsforward either takes procrun at runtime, with consumers re-vendoring, or the owed 4 are paid from exemptions that are not subprocess ones.",
-      "evidence": "2026-12-17T12:37:20Z: 2026-12-17 vendoring check: the exemptions are subprocess pairs, and moving them means a runtime procrun edge on pathsforward, which many repos' pyproject.toml files name (nemik, paperkit, skills, substrate, summit, life and others). A runtime sibling edge broke nemik's repin once before. procrun is dev-only here today. | 2026-12-18T09:37:56Z: 2026-12-18 GUARD GAP carded as W3653: ratchet_pace.stack_reason checks that a stack TOUCHES an owed file, not that the counted value (ratchet exemptions.count, the per-file-ignores rules) falls. Measured over git blobs: atomicwrite/pyproject.toml 1 before and 1 after dropping two global ignores (38a5204d6 vs 53c857f7); importdag 3 and 3 (38a5204d6 vs f5931780). Host ruling (relayed): a path-touching companion that lowers nothing is not a paydown; REVISE by review until W3653 makes it mechanical.",
+      "evidence": "2026-12-17T12:37:20Z: 2026-12-17 vendoring check: the exemptions are subprocess pairs, and moving them means a runtime procrun edge on pathsforward, which many repos' pyproject.toml files name (nemik, paperkit, skills, substrate, summit, life and others). A runtime sibling edge broke nemik's repin once before. procrun is dev-only here today. | 2026-12-18T09:37:56Z: 2026-12-18 GUARD GAP carded as W3653: ratchet_pace.stack_reason checks that a stack TOUCHES an owed file, not that the counted value (ratchet exemptions.count, the per-file-ignores rules) falls. Measured over git blobs: atomicwrite/pyproject.toml 1 before and 1 after dropping two global ignores (38a5204d6 vs 53c857f7); importdag 3 and 3 (38a5204d6 vs f5931780). Host ruling (relayed): a path-touching companion that lowers nothing is not a paydown; REVISE by review until W3653 makes it mechanical. | 2026-12-19T17:51:56Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: pathsforward is the pinned writer, vendored by every repo that keeps a queue (mikemol-paths-forward is installed from its wheel fleet-wide); its two spawning modules (opa_eval runs opa, the transcript-reader module runs the reader) hold 4 counted pairs and dependencies=[]. A runtime procrun edge lands in every repo's repin at once. FAILURE MODE: this is the standing hazard in memory (a runtime mikemol-* sibling edge broke every repo that vendors the dist's wheel; ratchet/procrun broke nemik's repin), so a repo that repins the writer without procrun cannot lock, and the writer is what every session uses to work its queue. (2) ALTERNATIVE: none without a spawn. (3) OPERATOR-VISIBLE and LAST in order: needs a fleet-wide repin plan before any edit. Not weighed as buildable.",
       "issued_at": "2026-12-06T01:49:48Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-18T09:37:56Z",
+      "last_worked": "2026-12-19T17:51:56Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -77871,11 +77877,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "2026-12-17T12:55:20Z: 2026-12-17: the only non-test exemptions are the subprocess pair on eval.py, so the same question as W3465 applies (a runtime procrun edge; dev-only today). The owed fall of 3 is more than that pair; where the third comes from is not established.",
+      "evidence": "2026-12-17T12:55:20Z: 2026-12-17: the only non-test exemptions are the subprocess pair on eval.py, so the same question as W3465 applies (a runtime procrun edge; dev-only today). The owed fall of 3 is more than that pair; where the third comes from is not established. | 2026-12-19T17:51:57Z: 2026-12-19 WEIGHING (host ask). mutantcell eval.py's one Popen needs a CPU-limit setup (prlimit on the child) and a process-tree kill, neither of which procrun offers, and mutantcell cannot import hooks' runproc. Route: add a separate, tested procrun entry point carrying those two options (the start_to_files precedent), then give mutantcell a runtime procrun edge. That is a new dist-to-dist dependency (operator-visible) AND a procrun extension, so at least two stacks; not bounded enough for a free slot alone. Dists that depend on mikemol-mutantcell were not re-measured here; grep before building.",
       "issued_at": "2026-12-06T01:49:49Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-17T12:55:20Z",
+      "last_worked": "2026-12-19T17:51:57Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -77893,11 +77899,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "2026-12-17T13:13:11Z: 2026-12-17: the only non-test exemptions are the subprocess pair on walk.py, so the same question as W3465 applies (a runtime procrun edge; dev-only in pathwalk today, and pycodemod depends on pathwalk). The owed fall of 3 is more than that pair; where the third comes from is not established.",
+      "evidence": "2026-12-17T13:13:11Z: 2026-12-17: the only non-test exemptions are the subprocess pair on walk.py, so the same question as W3465 applies (a runtime procrun edge; dev-only in pathwalk today, and pycodemod depends on pathwalk). The owed fall of 3 is more than that pair; where the third comes from is not established. | 2026-12-19T17:51:52Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: walk.py's one git child needs mikemol-procrun (a standalone dist, no runtime deps), not hooks' runproc, so no vendored copy of runproc is carried or needed; pathwalk has dependencies=[] today and procrun only as a dev edge with a path source. Dists that depend on mikemol-pathwalk: mdstruct, pycodemod, debtplan (all in mtools, path sources) plus summit and amr-skills (git-pinned, outside mtools). FAILURE MODE if the importing edit lands before a consumer reinstalls: nothing at import, since a stale installed wheel has no procrun import; the failure is LOUD AND EARLY at the consumer's next repin, where uv lock cannot resolve mikemol-procrun unless the consumer pins it too (summit, amr-skills). A consumer that repins without adding procrun gets a resolution error, not a runtime break. (2) ALTERNATIVE without an edge: read the worktree list from the git common dir's worktrees directory (each entry's gitdir file) instead of asking git: removes the subprocess and both rules honestly, but reimplements git's prunable and locked handling and a bare-repo case, so it needs decoy-repo tests and changes semantics; weigh before building. (3) OPERATOR-VISIBLE: a new dist-to-dist runtime dependency. Exact ask: approve pathwalk gaining a runtime dependency on mikemol-procrun with summit and amr-skills adding it at their repin, OR approve the git-internals reader. | 2026-12-19T18:00:15Z: 2026-12-19 REHEARSAL (host condition i; extract x226 removed, uv cache and env inside it): with pathwalk gaining dependencies=[mikemol-procrun] (wip/mtools-W3967-s1 3ffd156d6), uv lock --check FAILS and uv lock SUCCEEDS in all four path-source dists: pathwalk (14 packages, 6 lock lines change), mdstruct (19 packages, 5 lines), pycodemod (19 packages, 5 lines), debtplan (18 packages, 20 lines: it adds mikemol-procrun v0.1.0 as a new package; it resolved without its own source line, via pathwalk's path source). So each of the four uv.lock files must be regenerated in the stack (done in wip/mtools-W3967-s2 21ba0aec7). Nothing else resolved differently. The bazel staging of procrun for the consumers' venvs and mutant sites was NOT rehearsed (bazel needs a live tree); the gate is the proof for that.",
       "issued_at": "2026-12-06T01:49:50Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-17T13:13:11Z",
+      "last_worked": "2026-12-19T18:00:15Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -81392,11 +81398,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "2026-12-18T06:11:15Z: MEASURED (2026-12-18, transcriptstruct, ruff of the dist venv): ruff check --no-cache --extend-select multi-line-summary-second-line over src and tests prints 'warning: multi-line-summary-first-line (D212) and multi-line-summary-second-line (D213) are incompatible. Ignoring multi-line-summary-second-line.' then 'All checks passed!'. So the entry in [tool.ruff.lint] ignore is dead in effect: ruff already drops D213 beside D212, and removing the entry loosens no rule. Not dead entries: missing-trailing-comma (42 hits), boolean-type-hint-positional-argument (2 hits). Readers of ruff's output read at the source: check_ruff/ruff_check.sh judges only the exit codes of ruff check and ruff format --check; ratchet census.py run_ruff keeps stdout and stderr apart (capture), accepts exit 0 or 1 and parses only stdout lines matching path:line:col: rule; the ratchet CLI run over the s5 tree (RUFF_BIN the dist's ruff) prints 'baseline EMPTY: 0 key(s), unchanged'. The submit guard (hooks ratchet_pace.stack_reason) read on the stack paths: refuses without transcriptstruct/pyproject.toml, returns None with it. The fall figure itself (observed 1) is nemik's pace file, read after landing. | 2026-12-18T06:13:15Z: Host accepted the reading (2026-12-18). The cost of the removal is one stderr line per ruff run in this dist (ruff's 'D212 and D213 are incompatible, ignoring D213' warning); nothing parses it.",
+      "evidence": "2026-12-18T06:11:15Z: MEASURED (2026-12-18, transcriptstruct, ruff of the dist venv): ruff check --no-cache --extend-select multi-line-summary-second-line over src and tests prints 'warning: multi-line-summary-first-line (D212) and multi-line-summary-second-line (D213) are incompatible. Ignoring multi-line-summary-second-line.' then 'All checks passed!'. So the entry in [tool.ruff.lint] ignore is dead in effect: ruff already drops D213 beside D212, and removing the entry loosens no rule. Not dead entries: missing-trailing-comma (42 hits), boolean-type-hint-positional-argument (2 hits). Readers of ruff's output read at the source: check_ruff/ruff_check.sh judges only the exit codes of ruff check and ruff format --check; ratchet census.py run_ruff keeps stdout and stderr apart (capture), accepts exit 0 or 1 and parses only stdout lines matching path:line:col: rule; the ratchet CLI run over the s5 tree (RUFF_BIN the dist's ruff) prints 'baseline EMPTY: 0 key(s), unchanged'. The submit guard (hooks ratchet_pace.stack_reason) read on the stack paths: refuses without transcriptstruct/pyproject.toml, returns None with it. The fall figure itself (observed 1) is nemik's pace file, read after landing. | 2026-12-18T06:13:15Z: Host accepted the reading (2026-12-18). The cost of the removal is one stderr line per ruff run in this dist (ruff's 'D212 and D213 are incompatible, ignoring D213' warning); nothing parses it. | 2026-12-19T17:51:53Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: gitlog.py's one git child (git log) needs mikemol-procrun at runtime; transcriptstruct has dependencies=[]. Dists that depend on mikemol-transcriptstruct: substrate, luthen-observability, nemik, life, estate (all git-pinned, outside mtools; the pinned live reader is installed from it), so this is the widest fan-out of the keys weighed. No vendored runproc copy exists or would be needed (procrun is its own dist). FAILURE MODE if the importing edit lands before reinstall: a stale wheel keeps working (no new import); a consumer that repins without pinning mikemol-procrun fails at uv lock, loudly, at its repin, and the live pinned install cannot be rebuilt until procrun is added to its pins. (2) ALTERNATIVE: none honest. git log has no stdlib reader short of reimplementing object and pack parsing. (3) OPERATOR-VISIBLE: a new runtime dist-to-dist dependency imposed on five outside repos plus luthen's pinned install. Weigh after pathwalk's ruling, not before.",
       "issued_at": "2026-12-18T06:08:13Z",
       "minted_during": "interrupt",
       "caused_by": "W2435",
-      "last_worked": "2026-12-18T06:25:06Z",
+      "last_worked": "2026-12-19T17:51:53Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -87107,17 +87113,17 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "2026-12-19T17:21:00Z: 2026-12-19: not a small fix. hooks/mutants-baseline.txt is GENERATED by mutate_runner --write-baseline from grid logs and never hand-written, so a fall needs a test that kills one of its 32 survived cells (e.g. commit_kata common_dir, vlogwatch pid_alive) AND a grid run whose log regenerates the baseline; the grid runs as bazel targets. Left for a slot with that run; pycodemod's one-fall via a test-only change (W3958) was cheaper.",
+      "evidence": "2026-12-19T17:21:00Z: 2026-12-19: not a small fix. hooks/mutants-baseline.txt is GENERATED by mutate_runner --write-baseline from grid logs and never hand-written, so a fall needs a test that kills one of its 32 survived cells (e.g. commit_kata common_dir, vlogwatch pid_alive) AND a grid run whose log regenerates the baseline; the grid runs as bazel targets. Left for a slot with that run; pycodemod's one-fall via a test-only change (W3958) was cheaper. | 2026-12-19T17:51:59Z: 2026-12-19 WEIGHING (host ask). BOUNDED, NO OPERATOR NEEDED: one fall is one surviving cell killed. Plan: pick a cell whose function is small and pure-ish (candidates read from the baseline: loadwait.py::read_load, vlogwatch.py::pid_alive, commit_kata.py::common_dir), write a test that kills its mutants by assertion, run that module's mutants site targets through bazel in a free slot, then regenerate the baseline with mutate_runner --write-baseline from that run's log (never by hand), and land test plus baseline as one stack. Cost: one site's grid plus a regenerated file; schedulable behind the gate's free slots. Needs a slot with bazel free, so it cannot be built or verified in an extract. | 2026-12-19T17:57:47Z: 2026-12-19 BUILT stack29 tip b0c1b117c739 (wip/mtools-W3957-s2, parent main b1db5abf6, one entry): four witnesses for loadwait.read_load in tests/test_loadwait.py, the aggregate hooks/mutants-baseline.txt regenerated by mutate_runner --write-baseline from the cell's grid log (32 to 31 cells), the loadwait site BUILD and its deleted baseline slice from mutants_gen, 4 warrants. The cell was run in an extract by the runner itself (not bazel, which cannot run a git state without a worktree; W2896/W2780): killed by test_the_load_is_the_first_field_of_the_hosts_load_file, then STALE until the baseline was regenerated. Local ruff, format, mypy, 10 loadwait tests, mutant lint ok. Extract removed. Waits for review and a slot word.",
       "issued_at": "2026-12-19T17:19:13Z",
       "minted_during": "interrupt",
       "caused_by": "W3950",
-      "last_worked": "2026-12-19T17:21:00Z",
+      "last_worked": "2026-12-19T17:57:47Z",
       "ticks_blocked": 0
     },
     {
       "symbol": "W3958",
       "title": "pycodemod's console test runs the cli module as a script and drops the test_cli per-file ignore",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown",
@@ -87125,13 +87131,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T17:49:17Z: landed b1db5abf6 (reviewed tip 2b49a54cd): pycodemod per-file pairs 3 to 2; test-only",
       "issued_at": "2026-12-19T17:19:44Z",
       "minted_during": "interrupt",
       "caused_by": "W3463",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T17:49:17Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T174917Z"
     },
     {
       "symbol": "W3959",
@@ -87202,6 +87209,97 @@
       "issued_at": "2026-12-19T17:22:00Z",
       "minted_during": "interrupt",
       "caused_by": "W2918",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3963",
+      "title": "Plant tests for the behind reading of a git pin equal to, ahead of, behind and unrelated to par",
+      "status": "ready",
+      "enables": [
+        "W2919"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T17:23:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2919",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3964",
+      "title": "Plant a test that an unreadable pin or par reads as None and never 0",
+      "status": "ready",
+      "enables": [
+        "W2919"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T17:23:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2919",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3965",
+      "title": "Make repin_metrics read a git pin by merge-base ancestry through the runner seam",
+      "status": "ready",
+      "enables": [
+        "W2919"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T17:23:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2919",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3966",
+      "title": "Tell luthen-observability that the repin census seam is ready for checks/repin_census.py",
+      "status": "ready",
+      "enables": [
+        "W2919"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T17:23:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2919",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3967",
+      "title": "pathwalk's worktree walk runs git through procrun.capture and drops its per-file ignore",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown",
+        "file:pathwalk/pyproject.toml"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T17:58:24Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3467",
       "last_worked": null,
       "ticks_blocked": 0
     }
