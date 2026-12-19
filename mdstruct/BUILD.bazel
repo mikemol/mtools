@@ -217,7 +217,7 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    # ⚑ pathwalk has no sibling of its own (a transitive sibling must be listed too: W571).
+    # ⚑ pathwalk's own sibling, procrun, is listed too (a transitive sibling must be listed: W571).
     srcs = glob(["src/mikemol/mdstruct/**"]) + ["//pathwalk:pathwalk", "//procrun:procrun"],
 )
 

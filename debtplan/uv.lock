@@ -186,6 +186,7 @@ requires-dist = [{ name = "mikemol-atomicwrite", directory = "../atomicwrite" }]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mikemol-procrun", directory = "../procrun" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },
@@ -200,6 +201,7 @@ source = { directory = "../pathsforward" }
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mikemol-procrun", directory = "../procrun" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },
@@ -209,6 +211,24 @@ dev = [
 name = "mikemol-pathwalk"
 version = "0.1.0"
 source = { directory = "../pathwalk" }
+dependencies = [
+    { name = "mikemol-procrun" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "mikemol-procrun", directory = "../procrun" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff", specifier = "==0.16.6" },
+]
+
+[[package]]
+name = "mikemol-procrun"
+version = "0.1.0"
+source = { directory = "../procrun" }
 
 [package.metadata]
 

@@ -17,10 +17,12 @@ exports_files([
     "uv.lock",
 ])
 
-# ⚑ NO `deps`: the shipping hub is empty on purpose; the module is standard library only.
+# ⚑ ONE `deps` ENTRY, procrun (W3467): the shipping hub is empty on purpose, and procrun is the
+# standard-library-only sibling `walk` starts git through.
 py_library(
     name = "pathwalk",
     srcs = glob(["src/mikemol/pathwalk/**/*.py"]),
+    deps = ["//procrun:procrun"],
     data = glob(["src/mikemol/pathwalk/py.typed"], allow_empty = True),
     imports = ["src"],
     visibility = ["//visibility:public"],

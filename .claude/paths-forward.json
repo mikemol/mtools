@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3967,
+  "counter": 3986,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -67385,119 +67385,146 @@
     {
       "symbol": "W2920",
       "title": "pycheck judges an edit by the same ruff and mypy configs the gate's ratchets judge, one source, so edit-time clean means gate-time clean",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2907"
       ],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3970",
+        "W3971",
+        "W3972"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Design to github-82: pycheck at edit time reads the repo's declared gate bar (ruff and mypy config paths plus the baseline json) and judges the edited file's per-rule count against the baseline's count for that file via the existing pycheck_ratchet_run machinery; the format target stays separate; a repo with no declared bar keeps today's discovery and says so. Read pycheck_ratchet_run.real() and the baseline readers first, and read how mtools' own gate (not nemik's) names its bar.",
       "evidence": "2026-11-26T03:57:27Z: 2026-11-26 nemik-25's EXACT FACTS (from nemik's tree and the pinned 24f609cf source): THE GATE'S BAR is tests/test_ruff_ratchet.py calling pycheck_cli.main(['--ratchet', <root>]); pycheck_ratchet_run.real() runs ruff as 'python -m ruff check --config <root>/ruff-house.toml' (RUFF_CONFIG, :24,66-67) and mypy as 'python -m mypy --config-file <root>/mypy-house.ini --output json' (MYPY_CONFIG, :25,78-79), judged per file and per rule against <root>/ruff-baseline.json and mypy-baseline.json, which may only fall; NO rule is selected on the command line (ruff-house.toml carries select ALL, preview, line-length 100, target py314, three ignores, typing-modules, per-file-ignores; mypy-house.ini is strict plus disallow_any_explicit, disallow_any_expr, warn_unreachable, redundant-expr, truthy-bool and so on). ruff FORMAT is judged by the edit hook only, against pyproject [tool.ruff] (target py313: the W2362 Codon guard against PEP 758 except tuples; line-length 88 default). THE EDIT HOOK judges pyproject [tool.ruff] and [tool.mypy] by discovery. WHY TWO CONFIGS (ruff-house.toml header nemik:W522, mypy-house.ini W542): the house files apply only in the ratchet because selecting every rule at edit time would refuse any edit to a file that already carries baselined findings. DESIGN CONSEQUENCE (nemik-25): one declared source is not enough; edit time must carry the RATCHET SEMANTICS, judging an edited file's per-rule count against the baseline's count for that file (at or below passes, above refuses), with the house files as the rule set; judging the whole file against zero with the house config would refuse almost every edit. Also keep format target py313 (hook) distinct from py314 (house) unless the Codon guard moves. The same semantics already exists in pycheck_ratchet_run.real(), so the edit gate can call it for the edited file rather than reimplement it.",
       "issued_at": "2026-11-26T03:55:18Z",
       "minted_during": "interrupt",
       "caused_by": "inbox/2026-11-22-nemik-edit-hook-must-judge-by-the-gates-lint-configs.md",
-      "last_worked": "2026-11-26T03:57:27Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T18:06:01Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2921",
       "title": "Answer resumes:W37: mikemol-worktree-reap --help prints the same usage a bare run prints",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "resumes:W37"
       ],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3973",
+        "W3974"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "resumes-04 corrected their ask: a bare run exits 2 and prints 'usage: mikemol-worktree-reap REPO [--save] [--remove]' with the two flag meanings; only --help is silent (exit 0, empty). Plant first: --help prints that usage on stdout and exits 0; a bare run still exits 2 with the same text on stderr. Read hooks worktreereap.py main to see how it parses argv. Hooks dist: behind the gate repair.",
-      "evidence": "",
+      "evidence": "2026-12-19T18:10:40Z: read worktreereap.main: only --save and --remove are stripped from argv, so --help is taken as REPO and report() on a nonexistent path prints nothing and exits 0; a bare run reaches the len(args) != 1 arm, writes USAGE to stderr and exits 2. Fix shape: a --help/-h arm before that check writing USAGE to stdout and returning EXIT_OK.",
       "issued_at": "2026-11-26T04:55:02Z",
       "minted_during": "interrupt",
       "caused_by": "resumes:W37",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T18:10:42Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2922",
       "title": "Answer github:W153: a host tick-close arm commits the host's durable records whenever they differ from HEAD, and never blocks the stop",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "github:W153"
       ],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3975",
+        "W3976",
+        "W3977"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Ask from github-82: ~/github/.claude has 4 commits, all by hand; 76 change files and retro JSON sat untracked 2026-11-21 to 11-26 until ebf6d3e. Build: the host tick-close hook (or a Stop arm) commits host-durable/, paths-forward.json, paths-forward.ledger and settings.json under ~/github/.claude whenever they differ from HEAD, with a fixed message read from a file and the Co-Authored-By trailer; never blocks the stop; a failed commit is a named line, never silence. Plants first: a new file under host-durable/ is in HEAD after one tick-close run; an unchanged tree makes NO commit; a commit that fails prints one named line and the stop still goes through. Design first for whether it runs the host repo's own gate or a plain commit (the host repo is not mtools, so no mikemol-commit gate); read the tick-close hook (hooks tick_stop) and what repo ~/github/.claude is. No urgency over W2800 or W2822.",
       "evidence": "",
       "issued_at": "2026-11-26T05:06:34Z",
       "minted_during": "interrupt",
       "caused_by": "github:W153",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T18:15:23Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2923",
       "title": "Writer: --update --witness '' clears a stored witness (and --witness-lang with it), as --caused-by '' clears",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "resumes:W50"
       ],
       "touches": [
         "pathsforward"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3978",
+        "W3979",
+        "W3980"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Instance (resumes-04, 2026-11-26, pinned 24f609cf): --update W42 --witness '' prints 'REFUSED: witness is empty' and --help lists no clearing mode; a witness stored on a card that is then worked trips the tick-open check ('witnessed but ready/working; a witness, not a tick, marks it done'), and the only edit is replacing it with another query. Plants first: --witness '' removes the field and its --witness-lang and the tick-open check stops flagging; an update that sets a witness still validates it (empty is the ONLY clearing spelling); clearing on a card with no witness is a quiet no-op or a named line, decide with the other clearing flags. Read how --caused-by '' clears in cli.py and ops, then the refusal text. Also relevant: resumes-04 sent github-82 a separate disagreement between loop-prompt line 15 and the tick-open witness check.",
       "evidence": "2026-11-26T05:57:50Z: 2026-11-26: claims resumes:W50 (the same ask as resumes-04's message: --witness '' clears, no tombstone).",
       "issued_at": "2026-11-26T05:32:25Z",
       "minted_during": "interrupt",
       "caused_by": "resumes-04",
-      "last_worked": "2026-11-26T05:57:50Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T18:18:39Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2924",
       "title": "after_compaction VALIDATOR_LINE names the warm and cold prompt files and the output id, with the prompt directory a setting",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "github:W72"
       ],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3981",
+        "W3982",
+        "W3983"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Ask from github-82 (low urgency): the line 'run the compaction-summary validator over {frozen}' names no runnable procedure; the validator is a reviewed warm and cold prompt pair in the host .claude repo (cfd6027). The line becomes: run the compaction-summary validator over {frozen}: warm <dir>/w72-validator-warm-prompt.md, then cold <dir>/w72-validator-cold-prompt.md, id {session[:8]}-{n}, with <dir> a SETTING (not a constant) so another project can point at its own pair. Plants first: the hook's test feeds a fake record and sees both prompt paths and the id in the line; a project with no setting keeps today's line and says so; a setting naming a missing file is a named line, not silence. Read hooks after_compaction.py VALIDATOR_LINE and how the hook reads settings first. Hooks dist: behind the gate repair.",
       "evidence": "",
       "issued_at": "2026-11-26T05:58:33Z",
       "minted_during": "interrupt",
       "caused_by": "github:W72",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T18:56:50Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2925",
       "title": "reconcile and the writer agree about status landed: propose the combined --status landed --witness --witness-lang update for a --deploys card, or stop saying the writer cannot take it",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "pathsforward"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3985",
+        "W3986"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Run the pathsforward gate targets at b7dea7c9, then file the repin ask",
       "evidence": "2026-11-27T06:40:38Z: 2026-11-27 LINKED (W2499, host ruling, host card read by github-82 with --scan-literal): caused_by github:W159. | 2026-11-28T09:41:49Z: 2026-11-28: one landable unit in pathsforward reconcilecmd.py (propose or apply the combined landed update for a deploys card, or fix the 'cannot yet take' text). It needs a pathsforward cut and gate, and a change to the writer's package is a repin ask for every vendoring repo, so it is held on W3108 (update-chain pause, operator L266799) and lifts with it. | 2026-11-29T15:16:05Z: 2026-11-29 BUILT in scratch tree mtools-W2925 (uncommitted, on main), option (a) and (b) together. reconcilecmd.plan_line no longer says the writer cannot yet take landed: a deploys card's proposal line now reads 'proposes landed (not applied): one call, --update SYMBOL --status landed --witness QUERY --witness-lang LANG', naming the combined update the writer takes (it refuses a landed card with no witness). The QUERY and LANG are the card's own and are not invented, and apply still never sets landed. The module docstring says the same. Tests: the landed test was renamed test_a_landed_proposal_names_the_one_update_and_is_never_applied (so mikemol-gen-warrants --prune drops the stale warrant text, 2 appended, 1 stale dropped) and asserts the update, the witness-lang flag and the absence of the word cannot, and a new test shows a non-deploys card is still proposed done with no witness text. RUN: pathsforward suite 1498 of 1498 pass, and the declared mutants of reconcilecmd 6 cells, 0 not killed, including a new row landed-update-not-named (def=plan_line) killed by the renamed test. NOT DONE: the commit, review ref, bazel gate, and the repin ask to vendoring repos (the writer's package changes). | 2026-11-29T16:33:53Z: 2026-11-29 REVIEW REF CUT: review/W2925-reconcile-landed-update b25e67eda5fc2254516096aaa6619b738e26348e (one commit over 4048d08f9, by plumbing from scratch mtools-W2925). Sent to github-82 for cold review. Local: pathsforward pytest 1498 of 1498, reconcilecmd declared mutants 6 cells 0 not killed. NOT RUN under bazel yet. | 2026-11-29T16:37:02Z: 2026-11-29 github-82 (github:W120) will not dispatch this ref before it has a gate record at its sha, and asks for two controls in that record: (1) a landed proposal prints exactly the update line and the PINNED writer accepts that call on a scratch state with a real query and language, and a not-landed card prints none; (2) the printed flags are ones the pinned install takes. READ SO FAR, source only: cli.py declares --witness QUERY (line 1465) and --witness-lang (line 996), and ops.py refuses a witness with no language (lines 356 to 359), so the line's two placeholders are both required. The acceptance run against the pinned writer is NOT done. | 2026-11-29T16:45:42Z: 2026-11-29 ACCEPTANCE CONTROL ON THE PINNED WRITER (scratch queue, two deploys cards). NEGATIVE: --update W1 --status landed with no witness is ACCEPTED by the update, and --check then refuses the queue: 'W1: landed with no witness'. So my first docstring ('the writer refuses a landed card with no witness') was WRONG about where the refusal is. POSITIVE: --update W2 --status landed --witness input.git_ref.present --witness-lang rego is accepted and --check lists only W1. CORRECTED in r2: review/W2925-reconcile-landed-update-r2 b7dea7c91d09acc1468d5afd93ae1eb7f05317fe supersedes b25e67ed (docstring only: the one call is the form that never leaves a red queue between two steps). test_reconcilecmd 7 of 7. The not-landed control is the existing test (a card that does not deploy prints no --witness). NOT RUN under bazel. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged.",
       "issued_at": "2026-11-26T06:20:23Z",
       "minted_during": "interrupt",
       "caused_by": "github:W159",
-      "last_worked": "2026-12-03T19:54:23Z",
+      "last_worked": "2026-12-19T19:08:52Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -87104,7 +87131,7 @@
     {
       "symbol": "W3957",
       "title": "hooks pays down one entry of its mutants baseline by a test that kills a surviving mutant",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown",
@@ -87112,13 +87139,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-19T17:21:00Z: 2026-12-19: not a small fix. hooks/mutants-baseline.txt is GENERATED by mutate_runner --write-baseline from grid logs and never hand-written, so a fall needs a test that kills one of its 32 survived cells (e.g. commit_kata common_dir, vlogwatch pid_alive) AND a grid run whose log regenerates the baseline; the grid runs as bazel targets. Left for a slot with that run; pycodemod's one-fall via a test-only change (W3958) was cheaper. | 2026-12-19T17:51:59Z: 2026-12-19 WEIGHING (host ask). BOUNDED, NO OPERATOR NEEDED: one fall is one surviving cell killed. Plan: pick a cell whose function is small and pure-ish (candidates read from the baseline: loadwait.py::read_load, vlogwatch.py::pid_alive, commit_kata.py::common_dir), write a test that kills its mutants by assertion, run that module's mutants site targets through bazel in a free slot, then regenerate the baseline with mutate_runner --write-baseline from that run's log (never by hand), and land test plus baseline as one stack. Cost: one site's grid plus a regenerated file; schedulable behind the gate's free slots. Needs a slot with bazel free, so it cannot be built or verified in an extract. | 2026-12-19T17:57:47Z: 2026-12-19 BUILT stack29 tip b0c1b117c739 (wip/mtools-W3957-s2, parent main b1db5abf6, one entry): four witnesses for loadwait.read_load in tests/test_loadwait.py, the aggregate hooks/mutants-baseline.txt regenerated by mutate_runner --write-baseline from the cell's grid log (32 to 31 cells), the loadwait site BUILD and its deleted baseline slice from mutants_gen, 4 warrants. The cell was run in an extract by the runner itself (not bazel, which cannot run a git state without a worktree; W2896/W2780): killed by test_the_load_is_the_first_field_of_the_hosts_load_file, then STALE until the baseline was regenerated. Local ruff, format, mypy, 10 loadwait tests, mutant lint ok. Extract removed. Waits for review and a slot word.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T17:21:00Z: 2026-12-19: not a small fix. hooks/mutants-baseline.txt is GENERATED by mutate_runner --write-baseline from grid logs and never hand-written, so a fall needs a test that kills one of its 32 survived cells (e.g. commit_kata common_dir, vlogwatch pid_alive) AND a grid run whose log regenerates the baseline; the grid runs as bazel targets. Left for a slot with that run; pycodemod's one-fall via a test-only change (W3958) was cheaper. | 2026-12-19T17:51:59Z: 2026-12-19 WEIGHING (host ask). BOUNDED, NO OPERATOR NEEDED: one fall is one surviving cell killed. Plan: pick a cell whose function is small and pure-ish (candidates read from the baseline: loadwait.py::read_load, vlogwatch.py::pid_alive, commit_kata.py::common_dir), write a test that kills its mutants by assertion, run that module's mutants site targets through bazel in a free slot, then regenerate the baseline with mutate_runner --write-baseline from that run's log (never by hand), and land test plus baseline as one stack. Cost: one site's grid plus a regenerated file; schedulable behind the gate's free slots. Needs a slot with bazel free, so it cannot be built or verified in an extract. | 2026-12-19T17:57:47Z: 2026-12-19 BUILT stack29 tip b0c1b117c739 (wip/mtools-W3957-s2, parent main b1db5abf6, one entry): four witnesses for loadwait.read_load in tests/test_loadwait.py, the aggregate hooks/mutants-baseline.txt regenerated by mutate_runner --write-baseline from the cell's grid log (32 to 31 cells), the loadwait site BUILD and its deleted baseline slice from mutants_gen, 4 warrants. The cell was run in an extract by the runner itself (not bazel, which cannot run a git state without a worktree; W2896/W2780): killed by test_the_load_is_the_first_field_of_the_hosts_load_file, then STALE until the baseline was regenerated. Local ruff, format, mypy, 10 loadwait tests, mutant lint ok. Extract removed. Waits for review and a slot word. | 2026-12-19T18:03:49Z: submitted stack29 tip b0c1b117c (reviewed PASS by host) to the gate; slot word spent | 2026-12-19T19:03:31Z: landed e7c5e04c8 (reviewed tip b0c1b117c): diff is only the two queue files; hooks baseline 32 to 31 cells",
       "issued_at": "2026-12-19T17:19:13Z",
       "minted_during": "interrupt",
       "caused_by": "W3950",
-      "last_worked": "2026-12-19T17:57:47Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T19:03:31Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T190331Z"
     },
     {
       "symbol": "W3958",
@@ -87296,10 +87324,352 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-19T18:09:34Z: recut after host REVISE: tip 1bb85ef28 (wip/mtools-W3967-s3) adds debtplan venv srcs //procrun:procrun, rewords the mdstruct comment, merges the two except arms and adds a parametrized witness for both; planted narrowed except in a throwaway extract was killed by the timeout case; extract removed | 2026-12-19T19:06:38Z: submit of tip 08d6e7b2d REFUSED before the gate (rc=1, W1704 mutants preflight, nothing landed, HEAD e7c5e04): mypy over the snapshot reads pathwalk's live .venv, whose installed mikemol-procrun (site-packages, python3.14) is a stale snapshot with no TimeoutExpired, so walk.py:45 and tests/test_walk.py:17 fail attr-defined plus Any cascades. Local extract run passed because PYTHONPATH carried the tip's procrun. Slot word spent; the venv refresh is not mine to do unasked. | 2026-12-19T19:08:42Z: venv readings: BEFORE pathwalk stale (installed procrun proc.py has 0 TimeoutExpired), pycodemod ok (3), mdstruct ok (assignment present, line 20), debtplan has no installed procrun; refreshed only pathwalk by uv sync --reinstall-package mikemol-procrun (uv also rebuilt mikemol-pathwalk, the dist itself); AFTER pathwalk 3; no tracked file changed (status shows only the earlier live dirt). Preflight gap carded W3984.",
       "issued_at": "2026-12-19T17:58:24Z",
       "minted_during": "interrupt",
       "caused_by": "W3467",
+      "last_worked": "2026-12-19T19:08:42Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3968",
+      "title": "Letter to summit: add the procrun pin line its pathwalk pin now needs at its next repin",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:03:24Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3967",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3969",
+      "title": "Letter to amr-skills: vendor a procrun wheel and name it beside pathwalk at its next repin",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:03:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3967",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3970",
+      "title": "Read pycheck_ratchet_run.real() and the baseline readers and record what edit time can reuse on the card",
+      "status": "ready",
+      "enables": [
+        "W2920"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:06:01Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2920",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3971",
+      "title": "Read how mtools' own gate names its ruff and mypy bar and record it on W2920",
+      "status": "ready",
+      "enables": [
+        "W2920"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:06:01Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2920",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3972",
+      "title": "Write the pycheck edit-time design note for review once both readings are on W2920",
+      "status": "ready",
+      "enables": [
+        "W2920"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:06:01Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2920",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3973",
+      "title": "Plant a failing test that worktreereap.main --help prints USAGE on stdout and exits 0",
+      "status": "ready",
+      "enables": [
+        "W2921"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:10:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2921",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3974",
+      "title": "Add the --help arm to worktreereap.main and answer resumes:W37 with the landed sha",
+      "status": "ready",
+      "enables": [
+        "W2921"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:10:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2921",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3975",
+      "title": "Read hooks tick_stop and the repo ~/github/.claude is, and record on W2922 whether the arm runs a gate or a plain commit",
+      "status": "ready",
+      "enables": [
+        "W2922"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:15:23Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2922",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3976",
+      "title": "Plant the three tick-close arm tests: new durable file committed, unchanged tree no commit, failed commit named and stop passes",
+      "status": "ready",
+      "enables": [
+        "W2922"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:15:23Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2922",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3977",
+      "title": "Build the host tick-close commit arm and answer github:W153 with the landed sha",
+      "status": "ready",
+      "enables": [
+        "W2922"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:15:23Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2922",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3978",
+      "title": "Read how --caused-by '' clears in pathsforward cli and ops and the witness refusal text, and record both on W2923",
+      "status": "ready",
+      "enables": [
+        "W2923"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:18:39Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2923",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3979",
+      "title": "Plant tests that --witness '' clears the witness and its witness-lang and a set witness still validates",
+      "status": "ready",
+      "enables": [
+        "W2923"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:18:39Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2923",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3980",
+      "title": "Make --update --witness '' clear the stored witness and answer resumes:W50 with the landed sha",
+      "status": "ready",
+      "enables": [
+        "W2923"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:18:39Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2923",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3981",
+      "title": "Read after_compaction VALIDATOR_LINE and how the hook reads settings, and record both on W2924",
+      "status": "ready",
+      "enables": [
+        "W2924"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:56:50Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2924",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3982",
+      "title": "Plant the three after_compaction tests: both prompt paths and the id in the line, no setting keeps today's line, a missing file is a named line",
+      "status": "ready",
+      "enables": [
+        "W2924"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:56:50Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2924",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3983",
+      "title": "Make VALIDATOR_LINE name the warm and cold prompt files from a prompt-directory setting and answer github:W72 with the landed sha",
+      "status": "ready",
+      "enables": [
+        "W2924"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T18:56:50Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2924",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3984",
+      "title": "The W1704 mutants preflight stages the tip's own sibling sources, or refuses naming a stale installed sibling, instead of reading the live venv",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T19:08:41Z: cause: at submit the preflight runs mypy over the tip snapshot with the dist's LIVE .venv, whose installed sibling (mikemol-procrun in pathwalk's venv) was a stale non-editable snapshot with no TimeoutExpired, so a correct tip (W3967, 08d6e7b2d) was refused and a stale venv could equally pass an incorrect one. Nothing reads a working tree: the preflight reads one. Fix: stage the tip's own sibling source (the tip's procrun src on the path) or compare the venv's installed sibling against the tip's source and refuse with a named cause. Refused submit 2026-12-19, nothing landed.",
+      "issued_at": "2026-12-19T19:08:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3967",
+      "last_worked": "2026-12-19T19:08:41Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3985",
+      "title": "Run the pathsforward gate targets at review ref b7dea7c91 and record the verdicts on W2925",
+      "status": "ready",
+      "enables": [
+        "W2925"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T19:08:52Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2925",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3986",
+      "title": "File the repin ask to the vendoring repos once the W2925 gate record exists",
+      "status": "ready",
+      "enables": [
+        "W2925"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T19:08:52Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2925",
       "last_worked": null,
       "ticks_blocked": 0
     }

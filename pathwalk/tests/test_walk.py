@@ -11,20 +11,23 @@ from __future__ import annotations
 
 import os
 import shutil
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NoReturn
 
 import pytest
-from mikemol.procrun.proc import capture
+from mikemol.procrun.proc import TimeoutExpired, capture
 
+from mikemol.pathwalk import walk
 from mikemol.pathwalk.walk import WorktreeRefusedError, expand, other_worktrees, registered
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from pathlib import Path
 
 _IMPORTER = "import target_mod\n"
 _MAIN = "main_importer.py"
 _WT_ONLY = "wt_only_importer.py"
 _TWO_LINKS = 2
+_SECONDS = 60
 
 
 def _git(root: Path, *args: str) -> None:
@@ -112,6 +115,24 @@ def test_an_absent_git_refuses_by_name(
     monkeypatch.setenv("PATH", str(empty))
     with pytest.raises(WorktreeRefusedError, match="refused: git is not on PATH"):
         expand([str(repo)], include_worktrees=False)
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [OSError("no exec"), TimeoutExpired(["git"], _SECONDS)],
+    ids=["os-error", "timeout"],
+)
+def test_a_git_that_cannot_run_refuses_by_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: Exception
+) -> None:
+    """A git that cannot be started or outlasts its limit refuses, never reading as no worktrees."""
+
+    def broken(_argv: Sequence[str], **_kwargs: float) -> NoReturn:
+        raise failure
+
+    monkeypatch.setattr(walk, "capture", broken)
+    with pytest.raises(WorktreeRefusedError, match="refused: git could not be run"):
+        registered(tmp_path)
 
 
 def test_a_failing_git_refuses_by_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

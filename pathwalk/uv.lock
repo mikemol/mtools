@@ -132,20 +132,22 @@ wheels = [
 name = "mikemol-pathwalk"
 version = "0.1.0"
 source = { editable = "." }
+dependencies = [
+    { name = "mikemol-procrun" },
+]
 
 [package.dev-dependencies]
 dev = [
-    { name = "mikemol-procrun" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
 ]
 
 [package.metadata]
+requires-dist = [{ name = "mikemol-procrun", directory = "../procrun" }]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "mikemol-procrun", directory = "../procrun" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },

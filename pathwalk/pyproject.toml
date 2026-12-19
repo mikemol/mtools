@@ -19,17 +19,18 @@ classifiers = [
     "Typing :: Typed",
 ]
 
-# ⚑ NO RUNTIME DEPENDENCY: standard library only.
-dependencies = []
+# ⚑ ONE RUNTIME DEPENDENCY, `mikemol-procrun` (W3467): walk asks git which paths are registered
+# worktrees through its one child-process seam, which is itself standard library only, so this
+# distribution still brings in no third-party package. Named like the siblings' edges: a bare
+# name, with the path source below.
+dependencies = ["mikemol-procrun"]
 
 [project.urls]
 Homepage = "https://github.com/mikemol/mtools"
 
 [dependency-groups]
-# ⚑ `mikemol-procrun` (W2222) IS DEV-ONLY: the witnesses that run `git` in a decoy repository reach
-# it through the one stdlib-only seam instead of each spelling the subprocess rules in a per-file
-# exemption. The runtime list above stays empty.
-dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-procrun"]
+# ⚑ `mikemol-procrun` is a runtime dependency (W3467) and so comes with every dev install.
+dev = ["pytest", "mypy", "ruff==0.16.6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -98,9 +99,7 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 known-third-party = ["mikemol.procrun"]
 
 # ⚑⚑ `assert` IS THE TEST IDIOM, so it is granted to `tests/*` once. The tests that run `git` in a
-# decoy repository do it through `procrun.capture` (W2222), so no test carries a subprocess entry.
+# decoy repository do it through `procrun.capture` (W2222), and so does `walk`, so no module and
+# no test carries a subprocess entry.
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["assert"]
-# ⚑ ONE FILE, ONE RESPONSIBILITY: walk exists to ASK GIT which paths are registered worktrees.
-# The argv is fixed, the root is a path operand after `-C`, and git is resolved on PATH once.
-"src/mikemol/pathwalk/walk.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]

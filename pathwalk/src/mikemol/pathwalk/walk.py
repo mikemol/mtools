@@ -38,10 +38,11 @@ root or an ancestor of it, so a query run from inside a linked worktree still re
 import fnmatch
 import os
 import shutil
-import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from mikemol.procrun.proc import TimeoutExpired, capture
 
 _TIMEOUT = 60
 _PREFIX = "worktree "
@@ -82,17 +83,8 @@ def registered(root: Path) -> list[Path]:
         msg = "refused: git is not on PATH, so registered worktrees cannot be told apart"
         raise WorktreeRefusedError(msg)
     try:
-        proc = subprocess.run(
-            [git, "-C", str(root), "worktree", "list", "--porcelain"],
-            capture_output=True,
-            text=True,
-            timeout=_TIMEOUT,
-            check=False,
-        )
-    except OSError as exc:
-        msg = f"refused: git could not be run: {exc}"
-        raise WorktreeRefusedError(msg) from exc
-    except subprocess.SubprocessError as exc:
+        proc = capture([git, "-C", str(root), "worktree", "list", "--porcelain"], timeout=_TIMEOUT)
+    except (OSError, TimeoutExpired) as exc:
         msg = f"refused: git could not be run: {exc}"
         raise WorktreeRefusedError(msg) from exc
     if proc.returncode != 0:

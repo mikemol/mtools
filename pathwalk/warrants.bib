@@ -197,3 +197,11 @@
   claim  = {An empty string entry raises ValueError.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_exclude.py -k test_an_empty_exclude_entry_is_refused},
 }
+
+@misc{pathwalk-walk-git-that-cannot-run-refuses-by-name,
+  section = {walk},
+  title  = {A git that cannot be started or outlasts its limit refuses, never reading as no worktrees},
+  claim  = {A git that cannot be started or outlasts its limit refuses, never reading as no
+            worktrees.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_walk.py -k test_a_git_that_cannot_run_refuses_by_name},
+}

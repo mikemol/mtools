@@ -174,12 +174,15 @@ dev = [
 name = "mikemol-pathwalk"
 version = "0.1.0"
 source = { directory = "../pathwalk" }
+dependencies = [
+    { name = "mikemol-procrun" },
+]
 
 [package.metadata]
+requires-dist = [{ name = "mikemol-procrun", directory = "../procrun" }]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "mikemol-procrun", directory = "../procrun" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },
