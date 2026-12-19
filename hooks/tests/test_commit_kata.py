@@ -7,12 +7,11 @@ from __future__ import annotations
 import io
 import os
 import shutil
-import subprocess
 import threading
 from pathlib import Path
 from typing import TYPE_CHECKING, TextIO
 
-from mikemol.hooks import commit_kata
+from mikemol.hooks import commit_kata, runproc
 
 if TYPE_CHECKING:
     import pytest
@@ -32,12 +31,8 @@ def _git(root: Path, *args: str) -> str:
         its stdout.
 
     """
-    done = subprocess.run(
-        [GIT, "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
+    done = runproc.run([GIT, "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args])
+    assert done.returncode == 0, done.stderr
     return done.stdout
 
 
@@ -139,7 +134,7 @@ class _TooSlow:
             self.killed.wait()
         if self.killed.is_set():
             return -1
-        raise subprocess.TimeoutExpired(cmd="git", timeout=timeout or 0)
+        raise runproc.TimeoutExpired(cmd="git", timeout=timeout or 0)
 
     def kill(self) -> None:
         self.killed.set()
@@ -186,7 +181,7 @@ def test_a_gate_that_makes_no_progress_is_a_verdict_not_a_traceback(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """mtools:W844, W1804: a stalled git reads NOT COMMITTED and names the phase, never raises."""
-    monkeypatch.setattr(subprocess, "Popen", _TooSlow)
+    monkeypatch.setattr("subprocess.Popen", _TooSlow)
     monkeypatch.setattr(commit_kata, "sized", _CountedLooks(_MOST_LOOKS))
     monkeypatch.setenv("MIKEMOL_COMMIT_STALL_LOOKS", str(_STALL_LOOKS))
     monkeypatch.setenv("MIKEMOL_COMMIT_LOOK_S", "0.01")
@@ -205,7 +200,7 @@ def test_a_stalled_git_is_given_up_on_in_exactly_the_looks_the_correct_watch_nee
     The bound cannot sit below what the real watch uses and fail the good path under load.
     """
     counted = _CountedLooks(_STALL_LOOKS)
-    monkeypatch.setattr(subprocess, "Popen", _TooSlow)
+    monkeypatch.setattr("subprocess.Popen", _TooSlow)
     monkeypatch.setattr(commit_kata, "sized", counted)
     monkeypatch.setenv("MIKEMOL_COMMIT_STALL_LOOKS", str(_STALL_LOOKS))
     monkeypatch.setenv("MIKEMOL_COMMIT_LOOK_S", "0.01")

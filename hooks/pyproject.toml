@@ -400,8 +400,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
     "subprocess-without-shell-equals-true",
 ]
 # Its witness builds a decoy repository with `git init` under tmp_path (the changed-files reader).
-# Its witnesses commit in throwaway repositories made with `git init` under tmp_path.
-"tests/test_commit_kata.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 # Its witnesses format files in a throwaway project whose "ruff" is a stand-in script under tmp_path.
 "tests/test_commit_lease_wait.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 # The snapshot is git plus a command the caller names, and its fixed namespaced path under /var/tmp is
