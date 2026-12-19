@@ -20754,3 +20754,17 @@
   claim  = {Only standard input changes; output stays discarded and the session stays its own.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_detach.py -k test_a_descriptor_the_caller_hands_over_is_the_childs_standard_input},
 }
+
+@misc{hooks-runproc-stream-lines-arrive-in-order-and-the-childs-own-status-comes-back,
+  section = {runproc},
+  title  = {Two lines and exit 5: both arrive with their newline, then 5, not 0},
+  claim  = {Two lines and exit 5: both arrive with their newline, then 5, not 0.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_stream.py -k test_the_lines_arrive_in_order_and_the_childs_own_status_comes_back},
+}
+
+@misc{hooks-runproc-stream-program-that-is-not-there-raises-instead-of-answering,
+  section = {runproc},
+  title  = {The caller says it could not start; a runner here never invents a status for that},
+  claim  = {The caller says it could not start; a runner here never invents a status for that.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_stream.py -k test_a_program_that_is_not_there_raises_instead_of_answering},
+}

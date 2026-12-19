@@ -1446,7 +1446,9 @@ GRAPH = {
       "typing_only": []
     },
     "src/mikemol/hooks/vlogforms.py": {
-      "imports": [],
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
       "reads": [],
       "typing_only": []
     },
@@ -3192,6 +3194,13 @@ GRAPH = {
       "typing_only": []
     },
     "tests/test_runproc_detach.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_runproc_stream.py": {
       "imports": [
         "src/mikemol/hooks/runproc.py"
       ],

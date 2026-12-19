@@ -11,9 +11,10 @@ it. A module this one imports nothing of the package, so no module can reach it 
 """
 
 import subprocess
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TextIO, cast
 
 # The exception a child that outlasts its `timeout` raises, re-exported so a caller can name it
 # without importing the subprocess module itself.
@@ -273,6 +274,49 @@ def detach(argv: Sequence[str], stdin: int = subprocess.DEVNULL) -> None:
         stderr=subprocess.DEVNULL,
         start_new_session=True,
     )
+
+
+class LineStream:
+    """A running child read a line at a time, its status after (W2219)."""
+
+    def __init__(self, process: subprocess.Popen[str]) -> None:
+        """Hold the running child."""
+        self._process = process
+
+    def __iter__(self) -> Iterator[str]:
+        """Read the child's standard output.
+
+        Yields:
+            each line as it arrives, newline kept.
+
+        """
+        stream = cast("TextIO | None", self._process.stdout)
+        if stream is not None:
+            yield from stream
+
+    def wait(self) -> int:
+        """Wait for the child to exit.
+
+        Returns:
+            its exit status.
+
+        """
+        return self._process.wait()
+
+
+def stream_lines(argv: Sequence[str]) -> LineStream:
+    """Start a command and hand back its standard output as lines, leaving standard error alone.
+
+    ⚑ THE PRODUCER'S STATUS IS KEPT: `wait` returns it, which a pipe into another program cannot
+    (the vlog wrapper's whole reason). Standard error is not touched, so it still reaches the
+    terminal in order with the child's own writes. A missing program raises OSError, as the
+    standard library does, so a caller can say it could not start.
+
+    Returns:
+        the stream; iterate it, then `wait` for the status.
+
+    """
+    return LineStream(subprocess.Popen(list(argv), stdout=subprocess.PIPE, text=True))
 
 
 def run_with_stdin(argv: Sequence[str], text: str) -> tuple[int, str]:

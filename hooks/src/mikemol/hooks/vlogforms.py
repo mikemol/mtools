@@ -18,12 +18,13 @@ CONSUMED BY: the `mikemol-vlog` command (W1179).
 """
 
 import json
-import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TextIO, cast
+from typing import cast
+
+from mikemol.hooks import runproc
 
 EXIT_NOT_STARTED = 127
 
@@ -48,14 +49,12 @@ def run_wrapped(argv: Sequence[str], on_line: Callable[[str], None]) -> int:
 
     """
     try:
-        child = subprocess.Popen(list(argv), stdout=subprocess.PIPE, text=True)
+        child = runproc.stream_lines(argv)
     except OSError as exc:
         sys.stderr.write(f"mikemol-vlog: cannot run {argv[0]}: {exc}\n")
         return EXIT_NOT_STARTED
-    stream = cast("TextIO | None", child.stdout)
-    if stream is not None:
-        for line in stream:
-            on_line(line)
+    for line in child:
+        on_line(line)
     return child.wait()
 
 
