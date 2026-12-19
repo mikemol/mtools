@@ -136,6 +136,10 @@ class _TooSlow:
             return -1
         raise runproc.TimeoutExpired(cmd="git", timeout=timeout or 0)
 
+    def poll(self) -> int | None:
+        # What the file handle looks at before it kills: a child not yet killed has no status.
+        return -1 if self.killed.is_set() else None
+
     def kill(self) -> None:
         self.killed.set()
 

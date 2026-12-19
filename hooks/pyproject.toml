@@ -392,11 +392,7 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # ⚑ W910: the commit re-execs itself under the repository's fence claim (`os.execve`, as bazel_admit
 # execs its client): the argv is fence's path, the verb, a claim label built from the git directory,
 # and this process's own argv; never a shell.
-"src/mikemol/hooks/commit_kata.py" = [
-    "start-process-with-no-shell",
-    "suspicious-subprocess-import",
-    "subprocess-without-shell-equals-true",
-]
+"src/mikemol/hooks/commit_kata.py" = ["start-process-with-no-shell"]
 # The snapshot is git plus a command the caller names, and its fixed namespaced path under /var/tmp is
 # the operator's ruling (2026-10-06), not an accident: a hardcoded temp path is the point.
 "src/mikemol/hooks/runproc.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]

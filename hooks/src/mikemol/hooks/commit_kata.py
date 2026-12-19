@@ -28,7 +28,6 @@ CONSUMED BY: the `mikemol-commit` console script.
 import io
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 import threading
@@ -91,7 +90,7 @@ from mikemol.hooks.rootdrop import drop as _drop
 from mikemol.hooks.rootdrop import invoker_home as _invoker_home
 from mikemol.hooks.rootdrop import owner_of as _owner_of
 from mikemol.hooks.round_retro import admit as _round_retro
-from mikemol.hooks.runproc import Result
+from mikemol.hooks.runproc import Result, start_to_files
 from mikemol.hooks.shardgate import refusal as _shard_refusal
 from mikemol.hooks.snapshot import DEFAULT_NAMESPACE, NAMESPACE_ENV
 from mikemol.hooks.stackahead import unbuilt_on as _unbuilt_on
@@ -256,9 +255,9 @@ def isolated_commit(root: Path, request: Request, paths: Sequence[str]) -> Done:
 
 
 class Waitable(Protocol):
-    """The part of a `Popen` the waiter uses: its blocking wait."""
+    """The part of a child the waiter uses: its blocking wait."""
 
-    def wait(self, timeout: float | None = None) -> int:
+    def wait(self) -> int:
         """Block until the child exits and return its exit code."""
         ...
 
@@ -331,14 +330,7 @@ def run_git_in(argv: Sequence[str], extra: Mapping[str, str], cwd: Path | None) 
         tempfile.TemporaryFile("w+", encoding="utf-8") as out,
         tempfile.TemporaryFile("w+", encoding="utf-8") as err,
     ):
-        child = subprocess.Popen(
-            [git, *argv],
-            stdin=subprocess.DEVNULL,
-            stdout=out,
-            stderr=err,
-            cwd=cwd,
-            env=child_env(argv, extra),
-        )
+        child = start_to_files([git, *argv], out, err, cwd=cwd, env=child_env(argv, extra))
         merged = {**os.environ, **extra}
         pace = (_looks_from(merged), _period_from(merged))
         roots = _gate_roots(Path(merged.get("MIKEMOL_REAL_ROOT", "")).name, merged)

@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3903,
+  "counter": 3932,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -67030,7 +67030,7 @@
     {
       "symbol": "W2906",
       "title": "Attempts ledger: record every refused attempt to advance a card as a typed event and warn LOUDLY on the third",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2905",
         "nemik:W2508"
@@ -67039,20 +67039,26 @@
         "hooks",
         "standing"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3904",
+        "W3905",
+        "W3906",
+        "W3907"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Design with W2905 (they share the warning channel) for github-82's review: the committer, cutter and lander each write a typed row (card, stage, kind: cut-refused, presubmit-refused, submit-refused, land-refused, recut; reason) into the writer's ledger through the pinned writer; on the 3rd attempt for one card the tool and the Stop or prompt hook print: W<n> needed 3+ attempts: a process or methodology problem, run the retrospective on the CAUSE CLASS before attempt 4, naming the prior refusals' reasons. Warns, never blocks. nemik reads the rows fleet-wide (a nemik-check finding and a trend metric). Fixtures: luthen W2998 S0 (refused for the generator, then recut), the luthen land refused for message format three times, mtools b118 (paydown, ruff, then the control timeout), nemik's lowering stack (credited early, then refused). Read the writer's ledger row grammar first.",
       "evidence": "2026-11-26T01:46:32Z: 2026-11-26: claims nemik:W2508 (nemik's half: nemik-check flags a card with 3 or more attempt rows, and a trend metric); originated in the operator ask relayed by github-82, first seen on W2904/b118 (caused-by was W2904). Send nemik-25 the row format once designed.",
       "issued_at": "2026-11-26T01:45:25Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2508",
-      "last_worked": "2026-11-26T01:46:32Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T14:11:34Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2907",
       "title": "A PreToolUse hook that runs the repo's gate precheck as cached bazel targets before any advance attempt, refusing with every failing target named",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2906"
       ],
@@ -67060,92 +67066,121 @@
         "hooks",
         "gate"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3908",
+        "W3909",
+        "W3910",
+        "W3911"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Build mikemol-precheck: changed targets first, then the gate's own whole bazel invocation (never a subset) on the stack's exact bytes; record the verdict by blob ids and base; then the hook refusing a mikemol-commit --stack without it; send github the review ref",
       "evidence": "2026-11-26T10:14:07Z: 2026-11-26 CLASS INSTANCE from nemik (via github-82): nemik submitted without the whole suite or the registry claims; the gate refused twice, on claims.py's architecture registry and the generated ARCHITECTURE.md, so two submits were spent on checks that take seconds. Same fix: the PreToolUse arm runs the gate's cheap prechecks (the generators' fixed points and registries included) before a submit is accepted. Counts toward W2906's attempts rows (three refused attempts for one cause class). | 2026-11-28T17:42:24Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged. | 2026-12-04T23:56:08Z: 2026-12-04: the operator, relayed by github-20, after a refusal at 22,916 s: 'this is why we don't do anything outside of bazel build targets. That wouldn't have been a tenth as expensive if it had been allowed to come from cache.' github-20 orders it next after the critical path, with W3430. My own pre-submit cell check that day was direct python, not bazel. | 2026-12-05T13:54:08Z: 2026-12-05: design note .claude/design/W2907-bazel-precheck-hook.md, review/W2907-design 92c6e77cad8048550a8eff6efff238b2b8d52956: a mikemol-precheck command plus a hook that only asks for its verdict; departs from the card's wording (the hook does not run bazel). Sent with three questions. | 2026-12-05T14:00:31Z: 2026-12-05: github-20 read review/W2907-design 92c6e77c. Departure accepted. (1) The verdict must be of the gate's own invocation, never a subset (operator 2026-11-24 as quoted by github-20); the cache-warming arm stays, carded behind W3427 (operator 2026-11-26). (2) --stack only first if commit, cut, land and push are carded. (3) The settings entry lands after recorded review, preferably as rows luthen-observability's user apply declares; a classifier refusal is brought back, not worked around.",
       "issued_at": "2026-11-26T01:51:14Z",
       "minted_during": "interrupt",
       "caused_by": "W2904",
-      "last_worked": "2026-12-05T14:00:31Z",
+      "last_worked": "2026-12-19T14:37:46Z",
       "ticks_blocked": 0,
       "completed": null
     },
     {
       "symbol": "W2908",
       "title": "Answer nemik:W2509: the ledger writer attaches the card a commitment concerns, or flags a row that names none",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "nemik:W2509"
       ],
       "touches": [
         "pathsforward"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3912",
+        "W3913",
+        "W3914",
+        "W3915"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Read nemik:W2509 and nemik:W1008 (nemik's card: 722 open ledger rows on 2026-11-22, only 40 carry names), then read the writer's ledger row grammar (pathsforward ledger.py and the --ledger and --tick-close modes) and mikemol-transcriptstruct's --commitments and --intents. Decide whether the defect is the writer (rows with no card slot) or the phrasing of commitments; design for github-82; rank behind the W2905 to W2907 channel work.",
       "evidence": "",
       "issued_at": "2026-11-26T01:57:52Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2509",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T15:05:56Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2909",
       "title": "transcriptstruct --deferrals: audit conditional self-promises (I'll X once Y) fleet-wide and classify each row",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2907"
       ],
       "touches": [
         "transcriptstruct"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3916",
+        "W3917",
+        "W3918",
+        "W3919"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Design for github-82's review beside --commitments: find sentences of the form I'll X once, when, after or as soon as Y in agent turns; classify each as (a) mechanized already, (b) should be a hook (feeds W2907's precheck list), (c) should be a card with a witness (Y is an outside event; via nemik-witnesses), (d) a judgement step that must still be carded; report counts per session and class with the needle (line, uuid) per row, read-only, harvest-tree style over every project transcript. Samples from the host: I'll review it when it's cut, I'll install that version when it lands (class c). First read transcriptstruct's --commitments source and its pinned fixtures; plant hits and non-hits before any extraction code.",
       "evidence": "",
       "issued_at": "2026-11-26T02:05:07Z",
       "minted_during": "interrupt",
       "caused_by": "W2905",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T15:10:42Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2910",
       "title": "A writer mode that changes the queue must default to a dry run in every version, with a test over the mode table",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "pathsforward"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3921",
+        "W3922",
+        "W3923"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Pinned 24f609cf cli.py read against main on 2026-11-26: only --migrate-retros differs in its write default (pinned writes unless --dry-run, main lists unless --write). Build a test over the writer's mode and modifier table: every mode that mutates the state file either takes --write and writes only with it, or is a named, reviewed direct-write mode, so no mode can ship that writes by default. Decide whether a destructive mode should also refuse when the installed version is older than its docs. The repin (luthen-observability:W2977, mtools:W2893) closes the pinned copy fleet-wide. Incident 2026-11-26: the pinned --migrate-retros rewrote 191 host retros (cause to root, trigger unsplit); the pre-image is the queue file in git history.",
       "evidence": "",
       "issued_at": "2026-11-26T02:56:36Z",
       "minted_during": "interrupt",
       "caused_by": "github-82",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T15:18:47Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2911",
       "title": "Answer resumes:W25: paperkit_gate takes an imports option that engine_env exports on the engine's PYTHONPATH so the pinned engine finds its mikemol.* runtime deps",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "rules_py"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3928",
+        "W3929",
+        "W3930",
+        "W3931",
+        "W3932"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Design for resumes-04 and github-82: paperkit_gate(imports = [runfiles-relative src dirs]) passes them as args to paperkit_gate_main, and engine_env appends them to PYTHONPATH AFTER the engine checkout (the engine package dir stays off the path); the dirs come from pinned(name, prefix) as gate_stages already does for gcalculus (W897). Plants: a toy engine whose module imports mikemol.bibparse fails today with ModuleNotFoundError and passes with imports; mikemol.* namespace packages merge across entries (no __init__ in mikemol/); the engine package dir is still not on PYTHONPATH; an imports entry that is not a declared input is refused. Check whether the engine's three runtime deps (atomicwrite, grade, bibparse) need their own transitive deps on the path.",
       "evidence": "2026-11-26T03:13:08Z: 2026-11-26 from resumes-04 (their reading, unverified by me): paperkit 5500271's runtime deps are mikemol-atomicwrite and mikemol-grade (dependencies) plus the dev group's bibparse, mutantcell, importdag and others; gate.py failed first on import paperkit.bib which imports mikemol.bibparse.bibparse, so bibparse is the first miss, not the only one. INSTALL.md at 71475526 says gradekit depends on grade, bibparse and atomicwrite, and importdag on atomicwrite: the src-dir set needs a TRANSITIVE CLOSURE, not three names. Design must derive the closure (from each dist's pyproject or the importdag graph) and refuse a missing dep, not list names by hand. Nudge resumes-04 when it lands (they are staying at 60a576b; resumes:W24 is blocked on this).",
       "issued_at": "2026-11-26T03:11:17Z",
       "minted_during": "interrupt",
       "caused_by": "resumes:W25",
-      "last_worked": "2026-11-26T03:13:08Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T15:25:42Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2912",
@@ -86059,6 +86094,528 @@
       "issued_at": "2026-12-19T14:08:31Z",
       "minted_during": "interrupt",
       "caused_by": "W2219",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3904",
+      "title": "Read the writer's ledger row grammar and write the typed attempt-row design note",
+      "status": "ready",
+      "enables": [
+        "W2906"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:11:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2906",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3905",
+      "title": "Add a typed attempt row (card, stage, kind, reason) to the writer ledger via the pinned writer",
+      "status": "ready",
+      "enables": [
+        "W2906"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:11:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2906",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3906",
+      "title": "Make the committer, cutter and lander write an attempt row on each refusal",
+      "status": "ready",
+      "enables": [
+        "W2906"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:11:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2906",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3907",
+      "title": "Print the third-attempt warning from the tool and the Stop hook, naming prior reasons",
+      "status": "ready",
+      "enables": [
+        "W2906"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:11:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2906",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3908",
+      "title": "Build mikemol-precheck running the gate's own whole bazel invocation on a stack's exact bytes",
+      "status": "ready",
+      "enables": [
+        "W2907"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:37:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2907",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3909",
+      "title": "Record the precheck verdict keyed by blob ids and base",
+      "status": "ready",
+      "enables": [
+        "W2907"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:37:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2907",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3910",
+      "title": "Add the hook refusing mikemol-commit --stack without a matching precheck verdict",
+      "status": "ready",
+      "enables": [
+        "W2907"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:37:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2907",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3911",
+      "title": "Send github the review ref for the precheck command and hook",
+      "status": "ready",
+      "enables": [
+        "W2907"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:37:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2907",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3912",
+      "title": "Read nemik:W2509 and nemik:W1008 for the ledger rows that name no card",
+      "status": "ready",
+      "enables": [
+        "W2908"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:05:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2908",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3913",
+      "title": "Read the writer's ledger row grammar and the --ledger and --tick-close modes",
+      "status": "ready",
+      "enables": [
+        "W2908"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:05:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2908",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3914",
+      "title": "Decide whether the defect is the writer's missing card slot or the commitment phrasing",
+      "status": "ready",
+      "enables": [
+        "W2908"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:05:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2908",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3915",
+      "title": "Write the design note for github-82 on attaching the concerned card to a ledger row",
+      "status": "ready",
+      "enables": [
+        "W2908"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:05:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2908",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3916",
+      "title": "Read transcriptstruct --commitments source and its pinned fixtures",
+      "status": "ready",
+      "enables": [
+        "W2909"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:10:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2909",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3917",
+      "title": "Plant hits and non-hits for conditional self-promises before any extraction code",
+      "status": "ready",
+      "enables": [
+        "W2909"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:10:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2909",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3918",
+      "title": "Add transcriptstruct --deferrals classifying each promise into classes a to d with line and uuid",
+      "status": "ready",
+      "enables": [
+        "W2909"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:10:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2909",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3919",
+      "title": "Send github-82 the --deferrals design and counts per session and class",
+      "status": "ready",
+      "enables": [
+        "W2909"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:10:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2909",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3920",
+      "title": "Extend runproc with a start that sends output to caller files and returns the exit code, for commit_kata's Popen",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T15:11:02Z: 2026-12-19: runproc.start cannot express commit_kata.run_git_in's Popen: start() fixes stdout and stderr to PIPE (text mode) and Handle.wait is communicate(), which reads pipes to EOF. run_git_in deliberately writes to temp FILES (W928) so an orphan holding a pipe write end cannot wedge the wait; its Popen also has cwd and env (both in start) but needs an untimed child.wait() on a reaper thread, child.pid for the watch, kill then wait. Not weakened to fit: needs a tested runproc option (outputs to caller files, Handle wait returning the code only). Other options read: no start_new_session, process_group, preexec or pass_fds in the old call. | 2026-12-19T15:17:51Z: 2026-12-19: stack26 tip 65e8bc79ab98 (wip/mtools-W3920-s2, parent main 945da2406, one entry under W2219, 10 paths). runproc.start_to_files and FileHandle (pid, running, kill, code-only wait); commit_kata moves only its Popen; hooks per-file pairs 11 to 9 by blob; runproc row unchanged. Checked in extract x220 (scratchpad, removed after this note): ruff, format, mypy 531 files, 51 tests passed, mutant lint clean, 9 files- mutants each killed by assertion, generators folded. Not run: bazel, site targets. Waits for host review and a slot word.",
+      "issued_at": "2026-12-19T15:10:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2219",
+      "last_worked": "2026-12-19T15:17:51Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3921",
+      "title": "Read the writer's mode and modifier table and list each mode that mutates the state file",
+      "status": "ready",
+      "enables": [
+        "W2910"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:18:47Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2910",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3922",
+      "title": "Add a test that every mutating writer mode writes only with --write or is a named reviewed direct-write mode",
+      "status": "ready",
+      "enables": [
+        "W2910"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:18:47Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2910",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3923",
+      "title": "Decide whether a destructive mode refuses when the installed version is older than its docs",
+      "status": "ready",
+      "enables": [
+        "W2910"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:18:47Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2910",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3924",
+      "title": "Plant a test aimed at the orphan and no-deadlock properties of runproc.FileHandle that a mutant can fail",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:24:47Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3920",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3925",
+      "title": "Make the commit_kata kill-to-poll mutant faithful to FileHandle.running without hanging its test",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:24:48Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3920",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3926",
+      "title": "Make the runproc file-handle kill and running tests not leave a sleep that outlives them",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:24:49Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3920",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3927",
+      "title": "Fix the pyproject comment that still says commit_kata is bounded by a 3000 s timeout",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:24:49Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3920",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3928",
+      "title": "Plant a toy engine whose module imports mikemol.bibparse and fails today with ModuleNotFoundError",
+      "status": "ready",
+      "enables": [
+        "W2911"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:25:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2911",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3929",
+      "title": "Add paperkit_gate imports passed to paperkit_gate_main and appended to PYTHONPATH after the engine checkout",
+      "status": "ready",
+      "enables": [
+        "W2911"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:25:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2911",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3930",
+      "title": "Derive the transitive closure of the engine's runtime dist src dirs and refuse a missing dep",
+      "status": "ready",
+      "enables": [
+        "W2911"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:25:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2911",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3931",
+      "title": "Refuse an imports entry that is not a declared input",
+      "status": "ready",
+      "enables": [
+        "W2911"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:25:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2911",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3932",
+      "title": "Nudge resumes-04 that paperkit_gate takes imports (resumes:W24)",
+      "status": "ready",
+      "enables": [
+        "W2911"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:25:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2911",
       "last_worked": null,
       "ticks_blocked": 0
     }

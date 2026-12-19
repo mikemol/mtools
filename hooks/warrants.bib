@@ -20884,3 +20884,53 @@
             corpse (W3893).},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc.py -k test_running_reads_an_exited_child_as_not_running_though_its_streams_are_unread},
 }
+
+@misc{hooks-runproc-files-orphan-that-keeps-the-output-files-does-not-block-the-wait,
+  section = {runproc},
+  title  = {W928: the wait returns the code when the child exits, though a descendant outlives it},
+  claim  = {W928: the wait returns the code when the child exits, though a descendant outlives it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_files.py -k test_an_orphan_that_keeps_the_output_files_does_not_block_the_wait},
+}
+
+@misc{hooks-runproc-files-killed-child-is-reaped-with-a-signal-status,
+  section = {runproc},
+  title  = {Kill then wait ends the child and reads its status as the negative signal number},
+  claim  = {Kill then wait ends the child and reads its status as the negative signal number.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_files.py -k test_a_killed_child_is_reaped_with_a_signal_status},
+}
+
+@misc{hooks-runproc-files-output-lands-in-the-callers-files-and-standard-input-is-the-null-device,
+  section = {runproc},
+  title  = {Each stream goes to its own file, and the child's standard input is /dev/null},
+  claim  = {Each stream goes to its own file, and the child's standard input is /dev/null.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_files.py -k test_output_lands_in_the_callers_files_and_standard_input_is_the_null_device},
+}
+
+@misc{hooks-runproc-files-missing-program-raises-as-popen-does,
+  section = {runproc},
+  title  = {The answer is an OSError, not a 127: the caller that wants 127 looks the program up first},
+  claim  = {The answer is an OSError, not a 127: the caller that wants 127 looks the program up
+            first.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_files.py -k test_a_missing_program_raises_as_popen_does},
+}
+
+@misc{hooks-runproc-files-megabyte-of-output-cannot-deadlock-because-there-is-no-pipe,
+  section = {runproc},
+  title  = {The child writes to a file, so a full pipe has nothing to fill},
+  claim  = {The child writes to a file, so a full pipe has nothing to fill.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_files.py -k test_a_megabyte_of_output_cannot_deadlock_because_there_is_no_pipe},
+}
+
+@misc{hooks-runproc-files-directory-and-environment-given-reach-the-child,
+  section = {runproc},
+  title  = {A directory and an environment passed in are the child's, not the caller's},
+  claim  = {A directory and an environment passed in are the child's, not the caller's.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_files.py -k test_the_directory_and_environment_given_reach_the_child},
+}
+
+@misc{hooks-runproc-files-running-reads-a-live-child-as-running-and-an-exited-one-as-not,
+  section = {runproc},
+  title  = {The look is at the process: a live child is running, a reaped one is not},
+  claim  = {The look is at the process: a live child is running, a reaped one is not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_files.py -k test_running_reads_a_live_child_as_running_and_an_exited_one_as_not},
+}

@@ -255,6 +255,77 @@ def start(
     return Handle(process)
 
 
+class FileHandle:
+    """A child whose output goes to the caller's files: pid, a look, a kill and a wait (W928)."""
+
+    def __init__(self, process: subprocess.Popen[bytes]) -> None:
+        """Hold the running child."""
+        self._process = process
+
+    @property
+    def pid(self) -> int:
+        """The child's process id."""
+        return self._process.pid
+
+    def running(self) -> bool:
+        """Say whether the child has not exited yet.
+
+        Returns:
+            True while the child lives, False once it has exited.
+
+        """
+        return self._process.poll() is None
+
+    def wait(self) -> int:
+        """Block until the child exits and return its exit status.
+
+        ⚑ THIS READS NO STREAM. The child's output is in the caller's files, so there is no pipe
+        a descendant that outlives the child could hold open: the wait returns at the child's own
+        exit, whatever its orphans still do, and a negative status is the signal that ended it.
+
+        Returns:
+            the exit code, or minus the signal number when a signal ended the child.
+
+        """
+        return self._process.wait()
+
+    def kill(self) -> None:
+        """End the child at once; a child already gone is left alone."""
+        if self._process.poll() is None:
+            self._process.kill()
+
+
+def start_to_files(
+    argv: Sequence[str],
+    stdout: TextIO,
+    stderr: TextIO,
+    cwd: Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> FileHandle:
+    """Start a command with its output going to files the caller owns (W928).
+
+    ⚑ A PIPE LETS AN ORPHAN WEDGE THE WAIT; A FILE HAS NO WRITE END TO HOLD OPEN. `start` reads
+    pipes to EOF, so a gate's descendant that outlives a killed git (a bazel client, a background
+    census) kept the commit from returning. This is the separate entry point for a caller that
+    reads the files itself once the child is gone, so `start` keeps one shape. Standard input is
+    the null device. A missing program raises FileNotFoundError, as the standard library does, and
+    leaves any 127 to a caller that looks the program up first.
+
+    Returns:
+        a handle whose `wait` returns the exit status and reads nothing.
+
+    """
+    process = subprocess.Popen(
+        list(argv),
+        cwd=cwd,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=stdout,
+        stderr=stderr,
+    )
+    return FileHandle(process)
+
+
 def run_through(argv: Sequence[str], stdin: bytes) -> int:
     """Run a command with `stdin` as its whole standard input and its output left to the terminal.
 

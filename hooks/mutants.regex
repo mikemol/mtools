@@ -1269,3 +1269,13 @@ src/mikemol/hooks/consolescripts_cli.py|a-missing-script-exits-zero|return EXIT_
 src/mikemol/hooks/consolescripts_cli.py|two-build-files-are-accepted|len\(groups\["--build"\]\) != 1|not groups["--build"]|def=grouped
 src/mikemol/hooks/runproc.py|a-live-child-reads-as-gone|        return self\._process\.poll\(\) is None|        return False|def=Handle.running
 src/mikemol/hooks/runproc.py|an-exited-child-reads-as-running|        return self\._process\.poll\(\) is None|        return True|def=Handle.running
+src/mikemol/hooks/runproc.py|files-start-ignores-the-output-file|        stdout=stdout,|        stdout=subprocess.DEVNULL,|def=start_to_files
+src/mikemol/hooks/runproc.py|files-start-ignores-the-error-file|        stderr=stderr,|        stderr=subprocess.STDOUT,|def=start_to_files
+src/mikemol/hooks/runproc.py|files-start-leaves-the-standard-input-open|        stdin=subprocess\.DEVNULL,|        stdin=subprocess.PIPE,|def=start_to_files
+src/mikemol/hooks/runproc.py|files-start-ignores-the-directory|        cwd=cwd,|        cwd=None,|def=start_to_files
+src/mikemol/hooks/runproc.py|files-start-ignores-the-environment|        env=env,|        env=None,|def=start_to_files
+src/mikemol/hooks/runproc.py|files-wait-loses-the-status|        return self\._process\.wait\(\)|        return 0|def=FileHandle.wait
+src/mikemol/hooks/runproc.py|files-kill-leaves-the-child|            self\._process\.kill\(\)|            pass|def=FileHandle.kill
+src/mikemol/hooks/runproc.py|files-a-live-child-reads-as-gone|        return self\._process\.poll\(\) is None|        return False|def=FileHandle.running
+src/mikemol/hooks/runproc.py|files-an-exited-child-reads-as-running|        return self\._process\.poll\(\) is None|        return True|def=FileHandle.running
+src/mikemol/hooks/runproc.py|files-start-swallows-a-missing-program|        list\(argv\),|        ["true"],|def=start_to_files
