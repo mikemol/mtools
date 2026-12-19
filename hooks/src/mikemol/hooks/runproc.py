@@ -257,6 +257,23 @@ def run_through(argv: Sequence[str], stdin: bytes) -> int:
         return MISSING_PROGRAM
 
 
+def run_attached(argv: Sequence[str], env: Mapping[str, str]) -> int:
+    """Run a command in the environment given, its output left to the terminal (W2219).
+
+    ⚑ THE CHILD'S STREAMS ARE NOT CAPTURED, AND NOTHING IS INHERITED BY ACCIDENT: the presubmit's
+    bazel run is watched by the person who started it, so its output is theirs; `env` is the whole
+    environment the child gets, so a caller that wants the parent's too passes it merged.
+
+    Returns:
+        the exit code; 127 when the program is missing, as every runner here says it.
+
+    """
+    try:
+        return subprocess.run(list(argv), env=env, check=False).returncode
+    except FileNotFoundError:
+        return MISSING_PROGRAM
+
+
 def detach(argv: Sequence[str], stdin: int = subprocess.DEVNULL) -> None:
     """Start a command in its own session with no output streams, and do not wait for it.
 

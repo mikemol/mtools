@@ -20768,3 +20768,17 @@
   claim  = {The caller says it could not start; a runner here never invents a status for that.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_stream.py -k test_a_program_that_is_not_there_raises_instead_of_answering},
 }
+
+@misc{hooks-runproc-attached-child-gets-the-environment-given-and-its-exit-status-comes-back,
+  section = {runproc},
+  title  = {The child exits with the number the environment named: 5, not 0 and not a crash},
+  claim  = {The child exits with the number the environment named: 5, not 0 and not a crash.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_attached.py -k test_the_child_gets_the_environment_given_and_its_exit_status_comes_back},
+}
+
+@misc{hooks-runproc-attached-program-that-is-not-there-is-127-and-does-not-raise,
+  section = {runproc},
+  title  = {Every runner here says a missing program the same way},
+  claim  = {Every runner here says a missing program the same way.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_attached.py -k test_a_program_that_is_not_there_is_127_and_does_not_raise},
+}

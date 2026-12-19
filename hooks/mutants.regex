@@ -1257,3 +1257,7 @@ src/mikemol/hooks/runproc.py|a-detached-child-reads-a-pipe-by-default|stdin: int
 
 # The producer's own status comes back, so a failed tool never reads as a passed one.
 src/mikemol/hooks/runproc.py|a-streamed-status-is-lost|        return self\._process\.wait\(\)|        return 0|def=LineStream.wait
+
+# The environment the caller built is the one the child gets.
+src/mikemol/hooks/runproc.py|an-attached-child-loses-its-environment|        return subprocess\.run\(list\(argv\), env=env, check=False\)\.returncode|        return subprocess.run(list(argv), env=None, check=False).returncode|def=run_attached
+src/mikemol/hooks/runproc.py|a-missing-attached-program-reads-as-success|        return MISSING_PROGRAM|        return 0|def=run_attached

@@ -585,6 +585,7 @@ GRAPH = {
     },
     "src/mikemol/hooks/presubmit.py": {
       "imports": [
+        "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/tool_path.py"
       ],
       "reads": [],
@@ -3180,6 +3181,13 @@ GRAPH = {
       "typing_only": []
     },
     "tests/test_runproc.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_runproc_attached.py": {
       "imports": [
         "src/mikemol/hooks/runproc.py"
       ],

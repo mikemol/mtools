@@ -21,12 +21,12 @@ output base it keeps warm is its own.
 
 import json
 import os
-import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from mikemol.hooks import runproc
 from mikemol.hooks.tool_path import find as find_tool
 
 NAMESPACE_ENV = "MIKEMOL_SNAPSHOT_ROOT"
@@ -144,7 +144,7 @@ def _find(repo: str) -> Path | None:
 
 
 def _run(argv: Sequence[str], env: Mapping[str, str]) -> int:
-    return subprocess.run(list(argv), env={**os.environ, **env}, check=False).returncode
+    return runproc.run_attached(argv, {**os.environ, **env})
 
 
 def main(
