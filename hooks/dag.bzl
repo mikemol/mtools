@@ -2542,7 +2542,9 @@ GRAPH = {
       "typing_only": []
     },
     "tests/test_isolated_commit.py": {
-      "imports": [],
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
       "reads": [],
       "typing_only": []
     },

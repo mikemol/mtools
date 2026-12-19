@@ -17,9 +17,10 @@ from __future__ import annotations
 import os
 import shutil
 import stat
-import subprocess
 from pathlib import Path
 from typing import NamedTuple
+
+from mikemol.hooks import runproc
 
 _PRE_COMMIT = """#!/bin/sh
 git update-index -q --refresh
@@ -76,7 +77,7 @@ def _run(
     cwd: Path,
     args: list[str],
     extra: dict[str, str] | None = None,
-) -> subprocess.CompletedProcess[bytes]:
+) -> runproc.Result:
     """Run a tool resolved by `shutil.which` (never by partial path) and return the result.
 
     Returns:
@@ -85,13 +86,7 @@ def _run(
     """
     path = shutil.which(tool)
     assert path is not None
-    return subprocess.run(
-        [path, *args],
-        cwd=cwd,
-        env=_env(tmp_path, extra or {}),
-        check=False,
-        capture_output=True,
-    )
+    return runproc.run([path, *args], cwd=cwd, env=_env(tmp_path, extra or {}))
 
 
 def _git(tmp_path: Path, cwd: Path, *args: str, extra: dict[str, str] | None = None) -> str:
@@ -103,7 +98,7 @@ def _git(tmp_path: Path, cwd: Path, *args: str, extra: dict[str, str] | None = N
     """
     done = _run(tmp_path, "git", cwd, list(args), extra)
     assert done.returncode == 0, done.stderr
-    return done.stdout.decode()
+    return done.stdout
 
 
 def _hook(real: Path, name: str, body: str) -> None:
@@ -122,11 +117,14 @@ def _snapshot(tmp_path: Path, real: Path, tree: str) -> Path:
     """
     snap = tmp_path / "snap"
     snap.mkdir()
-    archive = _run(tmp_path, "git", real, ["archive", tree], {"GIT_DIR": str(real / ".git")})
+    tarball = tmp_path / "snap.tar"
+    scope = {"GIT_DIR": str(real / ".git")}
+    archive = _run(tmp_path, "git", real, ["archive", "-o", str(tarball), tree], scope)
     assert archive.returncode == 0, archive.stderr
     tar = shutil.which("tar")
     assert tar is not None
-    subprocess.run([tar, "-x", "-C", str(snap)], input=archive.stdout, check=True)
+    unpacked = runproc.run([tar, "-x", "-C", str(snap), "-f", str(tarball)])
+    assert unpacked.returncode == 0, unpacked.stderr
     return snap
 
 
@@ -159,9 +157,7 @@ def _commit_isolated(tmp_path: Path) -> Scene:
     probe = tmp_path / "probe"
     work = {**scope, "GIT_WORK_TREE": str(snap), "PROBE": str(probe)}
     done = _run(tmp_path, "git", snap, ["commit", "-m", "isolated"], work)
-    return Scene(
-        real, snap, probe, index_before, head_before, done.returncode, done.stderr.decode()
-    )
+    return Scene(real, snap, probe, index_before, head_before, done.returncode, done.stderr)
 
 
 def test_the_commit_runs_and_head_moves_to_a_tree_without_the_peers_edit(tmp_path: Path) -> None:

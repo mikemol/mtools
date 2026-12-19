@@ -409,10 +409,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 "src/mikemol/hooks/runproc.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 "src/mikemol/hooks/snapshot.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true", "hardcoded-temp-file"]
 
-# W901: its witnesses build decoy repositories, a private index and a snapshot under tmp_path and
-# run real git (resolved by shutil.which, as above) with GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE set.
-"tests/test_isolated_commit.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
-
 # The standing policy's facts (W238) ask git through `runproc`; what stays is a deferred import.
 "src/mikemol/hooks/standing_facts.py" = ["import-outside-top-level"]
 
