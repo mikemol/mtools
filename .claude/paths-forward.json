@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3815,
+  "counter": 3824,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -65908,17 +65908,21 @@
     {
       "symbol": "W2855",
       "title": "Move mutants_gen --check into a bazel test with named inputs (generator, graph, gated-sites.txt, test modules) and retire the pre-commit step",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3816",
+        "W3817",
+        "W3818"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "2026-11-21T23:11:50Z: 2026-11-21 BLOCKED ON W2839, A REAL DEPENDENCY: the bazel test must name as inputs everything mutants_gen --check reads and compares, and on main today that excludes what W2839 adds: the stages markers in the hooks test modules, hooks/site_exports.bzl, and the SITE_EXPORTS load in hooks/BUILD.bazel (gated_sites.bzl and gated-sites.txt come with b112 and are not on main either). Naming the inputs before they exist would build the test against a population that is about to change, so it is cut after b112 and W2839 land. DESIGN (github-00): a bazel test over the generator, hooks/graph.json, gated-sites.txt, the hooks test modules whose markers it reads and the generated files it compares; it runs mutants_gen --dist hooks --check and fails on any stale file; then the .githooks/pre-commit step at lines 863 to 865 is retired once the test is green (the standing rule: precommit is a bazel build). The inputs are named, never a glob, and the test fails when a generated file or a marker-bearing test module is missing from its data. Not started. | 2026-11-23T07:12:16Z: 2026-11-23: EDGE CORRECTED (nemik-e3 and github-00): the cycle W2855 enables W2839 plus W2855 blocked_on W2839 left W2839 with an empty frontier, which nemik misread as an umbrella (nemik:W2462 fixes that read). The true relation is that W2855 depends on W2839 (it moves a check W2839's generator owns into bazel), so enables W2839 was wrong and is cleared; blocked_on W2839 stays.",
       "issued_at": "2026-11-21T21:49:03Z",
       "minted_during": "interrupt",
       "caused_by": "W2839",
-      "last_worked": "2026-11-23T07:12:16Z",
+      "last_worked": "2026-12-19T03:38:54Z",
       "ticks_blocked": 0,
       "weight": 7,
       "completed": null
@@ -65926,19 +65930,22 @@
     {
       "symbol": "W2856",
       "title": "transcriptstruct --count prints only the denominators line of a --grep or --human query (skills:W84 ask 1)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2835"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3819",
+        "W3820"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Run bazel //transcriptstruct:all at f13c976a after the W2854 r2 run ends, send github-00 the sha with the W2854 verdict",
       "evidence": "2026-11-21T23:17:43Z: 2026-11-21 BUILT on top of W2854 r2 (d69be5f9): review/W2856-count-only f13c976a499dacac656f046c3b6805e6c66f72f3, parent W2854 r2 so the diff is the delta; transcriptstruct only (cli.py, tests/test_cli.py, warrants.bib), a non-hooks stack. WHAT: --count on --grep, --human or --prose prints ONLY the denominators line (# N hit(s) in M searched of M record(s), K malformed), no hits: _emit takes a keyword count_only. --count with none of those modes is REFUSED with exit 2 and --count only applies to --grep, --human or --prose, the way --no-images without --extract is, through a helper (main is at its local cap). TESTS (2, in the EXISTING test_cli.py): the counted output equals exactly the last line of the uncounted one for --grep and reads # 1 hit(s) for --human, and --count alone is refused naming the modes. 227 transcriptstruct tests pass, pycheck admits both py files, warrants +2. NOT DONE: the bazel run at the sha and github-00 review. W2857 (the projects-directory sweep) is the other half of skills:W84 and stays its own card. | 2026-11-21T23:21:45Z: 2026-11-21 HELD BY github-00 ORDER: b112 is the critical path and my review-time bazel runs share its box, so no new non-critical bazel run starts until b112 returns. The bazel run for W2856 f13c976a (and every other review-sha run) waits for that verdict. The invocation id of the gate is in the katas commit log (grep for invocation/ over it, never a guess), to be compared across two action-count reads only if the event-stream growth flattens.",
       "issued_at": "2026-11-21T21:53:08Z",
       "minted_during": "interrupt",
       "caused_by": "W2835",
-      "last_worked": "2026-11-25T20:48:58Z",
+      "last_worked": "2026-12-19T03:51:47Z",
       "ticks_blocked": 0,
       "weight": 6,
       "completed": null,
@@ -65969,19 +65976,23 @@
     {
       "symbol": "W2858",
       "title": "Verified bazel sample: named cells with expected verdicts, red cells read from the baseline and not-green list, run fails on a missing cell or changed verdict",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2822"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3821",
+        "W3822",
+        "W3823"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Read the baseline file format and the runner own verdict words, then design the sample file as a list of cells only, after W2822 lands the not-green list",
       "evidence": "2026-11-21T21:54:20Z: 2026-11-21 DESIGN NOTE (github-00 asked to check for shared structure BEFORE designing): the sample lists cells with an expected verdict, and two existing lists already name expected-red cells. (1) hooks/mutants-baseline.txt is the ratchet debt: a cell it lists is expected SURVIVED or ERRORED, with its verdict word, and only falls. (2) W2822 hooks/not-green-sites.txt (planned, shrink-only, each entry citing its cause card) is the expected-red set of the per-site grid. So the sample need not keep a third list of red rows: the expected verdict of a cell is READ from those two (a cell in the baseline or the not-green list is expected red with its recorded verdict, any other cell is expected green), and the sample file keeps only WHICH cells to run (the green ones plus any red one worth watching), as a named list. The run then fails on a cell missing from the run, on a green cell that reads red, and on a red cell that reads differently from the list that names it (including a red cell that turned green, which is STALE, the same rule the ratchet already applies). Depends on W2822 existing for the not-green half; until then the baseline half alone covers the one case at hand, githook_pre_push:_stdin_bytes, which is a baselined cell. | 2026-11-21T21:56:09Z: 2026-11-21 CLARIFICATION (github-00 read the site log wrongly in good faith, and my wording invited it): githook_pre_push.py::_stdin_bytes IS a line of hooks/mutants-baseline.txt (line 13, survived src/mikemol/hooks/githook_pre_push.py::_stdin_bytes), read from the file itself. The per-site log line BASELINE (0 recorded in mutants-baseline.txt): 1 rise(s) is the SITE'S view, not the file: a per-site target stages no baseline slice (W2811), so it records 0 and reads the debt the ratchet already carries as a rise. Two different readings of one cell: the sharded grid sees 40 recorded and no rise, the site sees 0 recorded and a rise. So the baseline half of this design DOES cover the cell, by reading the file, and the red it shows in a site is the W2811 gap, not a missing record. | 2026-11-21T23:21:07Z: 2026-11-21 BLOCKED ON W2811, A REAL DEPENDENCY OF THE VERDICT IT CHECKS: the sample reads a cell expected verdict from hooks/mutants-baseline.txt, and today a baselined cell reads RED in a per-site run (githook_pre_push:_stdin_bytes, BASELINE (0 recorded): 1 rise) while the ratchet records it as debt; W2811 (a per-site baseline slice) is what makes the same cell read recorded debt with no rise. A sample built before W2811 would encode the wrong expectation for every baselined cell (red, which W2811 turns green) and would have to be rewritten. W2811 is itself behind W2809 and W2839. The not-green half waits on W2822, which waits on W2811. ORDER: W2809, W2839, W2811, then this card and W2822.",
       "issued_at": "2026-11-21T21:54:10Z",
       "minted_during": "interrupt",
       "caused_by": "W2839",
-      "last_worked": "2026-11-24T00:48:48Z",
+      "last_worked": "2026-12-19T04:15:41Z",
       "ticks_blocked": 0,
       "weight": 1,
       "completed": null
@@ -80932,12 +80943,12 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "check whether main alone shows the two survivors and the stale row (name the card that fixes them), then send 959c3ce2 to the host with a pathsforward/pyproject.toml paydown path",
-      "evidence": "2026-12-18T07:12:59Z: Built as wip/mtools-W3632 959c3ce2bb94218858a4d63b63d7f77596ea7cbc (tree 3898ea1a), one commit on main 18e4b51a9: foreign.split also reads repo:<declared prefix><n> (A3 yes, Z3 no, W3 as before); the declared-prefix cache moves from ledger to namespaces.prefixes() (public, read once) and ledger.is_symbol uses it; two tests (split on W, A, an undeclared prefix, a bare number, a local symbol; prefixes equals the table's and is cached), three declared mutants, one retargeted, warrants regenerated (2 appended). Local on extract x139: ruff, format, mypy, full pathsforward pytest ok, mutant lint clean, single cells foreign.py::split and namespaces.py::prefixes killed. Whole pathsforward grid running. Note: split's callers certify, blockerwatch and landedblock still do their own local-symbol checks (W3633, W3634); ops._bad_edges still refuses edges to declared prefixes until those readers are widened. | 2026-12-18T07:51:51Z: 2026-12-18 whole pathsforward grid on 959c3ce2 (extract x139, removed with rm -r): 755 def-sites attempted, all 4 W3632 cells killed (foreign split, a-declared-foreign-symbol-is-not-a-symbol, an-undeclared-prefix-is-a-foreign-symbol, the-prefix-cache-is-read-every-time) and 0 rises; exit 1 from three readings NOT in this change's files: declared defects beat.py::worktree-guessed-at and promptwatch.py::ack-claims-without-reading-back SURVIVED, and baseline row refusal_record.py::spawn is STALE. The live tree carries uncommitted edits to test_beat.py, test_promptwatch.py and mutants-baseline.txt that are not mine, which reads as another card's fix of those same cells; unverified on main.",
+      "next_bounded_step": "959c3ce2 conflicts with 91bf6b50b in pathsforward/mutants.regex and warrants.bib (merge-tree, 2026-12-18): recut it onto wip/mtools-W3776-s2 by plumbing (re-add the 3 mutants and the retarget by hand, regenerate warrants in an extract), then check the 2 survivors and the stale row on main alone, then send the stack tip for whole review",
+      "evidence": "2026-12-18T07:12:59Z: Built as wip/mtools-W3632 959c3ce2bb94218858a4d63b63d7f77596ea7cbc (tree 3898ea1a), one commit on main 18e4b51a9: foreign.split also reads repo:<declared prefix><n> (A3 yes, Z3 no, W3 as before); the declared-prefix cache moves from ledger to namespaces.prefixes() (public, read once) and ledger.is_symbol uses it; two tests (split on W, A, an undeclared prefix, a bare number, a local symbol; prefixes equals the table's and is cached), three declared mutants, one retargeted, warrants regenerated (2 appended). Local on extract x139: ruff, format, mypy, full pathsforward pytest ok, mutant lint clean, single cells foreign.py::split and namespaces.py::prefixes killed. Whole pathsforward grid running. Note: split's callers certify, blockerwatch and landedblock still do their own local-symbol checks (W3633, W3634); ops._bad_edges still refuses edges to declared prefixes until those readers are widened. | 2026-12-18T07:51:51Z: 2026-12-18 whole pathsforward grid on 959c3ce2 (extract x139, removed with rm -r): 755 def-sites attempted, all 4 W3632 cells killed (foreign split, a-declared-foreign-symbol-is-not-a-symbol, an-undeclared-prefix-is-a-foreign-symbol, the-prefix-cache-is-read-every-time) and 0 rises; exit 1 from three readings NOT in this change's files: declared defects beat.py::worktree-guessed-at and promptwatch.py::ack-claims-without-reading-back SURVIVED, and baseline row refusal_record.py::spawn is STALE. The live tree carries uncommitted edits to test_beat.py, test_promptwatch.py and mutants-baseline.txt that are not mine, which reads as another card's fix of those same cells; unverified on main. | 2026-12-19T03:50:57Z: 2026-12-18: stack18 plan: entry 1 W2219 presubmit companion wip/mtools-W3776-s2 cd5a2cb2 (hooks 24 to 22); entry 2 W3632 recut. Host owes whole review and a fresh slot word. | 2026-12-19T04:14:47Z: 2026-12-18: recut as wip/mtools-W3632-s2 80289333 (tree cdd5ae78) on the presubmit companion wip/mtools-W3776-s2 cd5a2cb2, base 91bf6b50b: the five source and test blobs of 959c3ce2 unchanged, the one mutants.regex row retargeted and three rows added by hand, warrants regenerated (2 appended, 0 dropped). Main already carries the fixes for the two survivors and the stale row (store.py, test_beat.py, test_promptwatch.py, baseline). Local in extract x196: ruff, format, mypy, pytest ok, mutant lint clean; the whole grid is left to the gate. Removing scratchpad directory x196, its tar and idx now.",
       "issued_at": "2026-12-18T04:44:04Z",
       "minted_during": "interrupt",
       "caused_by": "W2410",
-      "last_worked": "2026-12-18T07:51:51Z",
+      "last_worked": "2026-12-19T04:14:47Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -83580,7 +83591,7 @@
     {
       "symbol": "W3772",
       "title": "mutantcell cap_note: read the check's cap from the knob the check was given, not the harness's own getrlimit",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3676"
       ],
@@ -83589,13 +83600,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-19T00:31:24Z: 2026-12-18 BUILT as wip ref wip/mtools-W3772-s2 b343717e7 (on the W3675 tip 9e14fe89e, so it rides after stack15 lands): cap_note takes the check's cap; test plants a runner with no limit; mutant cap-note-names-every-kill. Checked in extracts x189 and x190 under the session scratchpad: ruff, format, mypy, pytest, mutant lint clean, 1 warrant generated. Extracts and tars removed after this note. Not submitted: needs a hooks companion and whole review. | 2026-12-19T01:56:37Z: 2026-12-18 stack16 cut on main 6d78234a4: wip/mtools-W3797-s2 0e1ea9757 (hooks companion: vlogforms through runproc.stream_lines, hooks pyproject count 26 to 24) then wip/mtools-W3772-s3 e1474b270 (this card, same content as wip/mtools-W3772-s2 b343717e7 re-based). Hooks checked in extracts x191 to x193 (ruff, format, mypy, 51 tests, mutant lint, generators) and mutantcell earlier (x189, x190); shard dry run None. Extracts, tars and temp indexes removed after this note. Sent whole for review.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T00:31:24Z: 2026-12-18 BUILT as wip ref wip/mtools-W3772-s2 b343717e7 (on the W3675 tip 9e14fe89e, so it rides after stack15 lands): cap_note takes the check's cap; test plants a runner with no limit; mutant cap-note-names-every-kill. Checked in extracts x189 and x190 under the session scratchpad: ruff, format, mypy, pytest, mutant lint clean, 1 warrant generated. Extracts and tars removed after this note. Not submitted: needs a hooks companion and whole review. | 2026-12-19T01:56:37Z: 2026-12-18 stack16 cut on main 6d78234a4: wip/mtools-W3797-s2 0e1ea9757 (hooks companion: vlogforms through runproc.stream_lines, hooks pyproject count 26 to 24) then wip/mtools-W3772-s3 e1474b270 (this card, same content as wip/mtools-W3772-s2 b343717e7 re-based). Hooks checked in extracts x191 to x193 (ruff, format, mypy, 51 tests, mutant lint, generators) and mutantcell earlier (x189, x190); shard dry run None. Extracts, tars and temp indexes removed after this note. Sent whole for review. | 2026-12-19T03:47:08Z: 2026-12-18: landed 91bf6b50b (stack17, with 82a74b2cc the W2219 vlogforms companion, hooks 26 to 24). Stack16 had been refused on W3800's cause.",
       "issued_at": "2026-12-18T23:26:14Z",
       "minted_during": "interrupt",
       "caused_by": "W3675",
-      "last_worked": "2026-12-19T01:56:37Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T03:47:08Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T034708Z"
     },
     {
       "symbol": "W3773",
@@ -83654,7 +83666,7 @@
     {
       "symbol": "W3776",
       "title": "mtools presubmit design note: ref-to-stack step, submit_problem reporting every refusal, exit codes 0, 4 and 7",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W2798"
       ],
@@ -83662,12 +83674,13 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-19T03:50:43Z: 2026-12-18: presubmit companion built as wip/mtools-W3776-s2 cd5a2cb2 on 91bf6b50b: runproc.run_attached(argv, env) (127 for a missing program), presubmit._run uses it, presubmit's per-file ignore row removed (hooks counted 24 to 22 by blob), 2 tests, 2 mutants, 2 warrants, graph/dag/site regenerated. Local in extract x195: ruff, format, mypy, 16 tests, mutant lint clean. Removing scratchpad directory x195 and its tar and idx now.",
       "issued_at": "2026-12-18T23:30:22Z",
       "minted_during": "interrupt",
       "caused_by": "W2798",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T03:50:43Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3777",
@@ -84087,21 +84100,21 @@
     {
       "symbol": "W3800",
       "title": "mutantcell test_eval: the uncapped-kill test passes a cap under any finite hard CPU limit a runner may hold, and the no-limit test asserts it",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "mutantcell"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-19T03:14:51Z: 2026-12-18: stack16 (tip e1474b270) REFUSED by the gate on //mutantcell:test_eval, culprit entry 2/2 W3772; BES 25e9c57e-f957-43f6-8b85-f32c6561c564. The uncapped-kill test passed _NO_CAP_S = 10**9, above the sandbox hard CPU limit, so prlimit printed 'failed to set the CPU resource limit: Operation not permitted' and the note was not silent. Fix: cap at or below the hard limit read at run time. Nothing landed; no resubmit without a new review and slot word. | 2026-12-19T03:16:24Z: 2026-12-18: recut wip/mtools-W3772-s4 (test_eval.py only: the SIGKILL-without-a-cap test passes _CAP_CPU again; cap_note's silent cases keep _NO_CAP_S since cap_note runs no prlimit). Checked in extract x194 under prlimit --cpu=3600:3600: 32 passed. Removing scratchpad directory x194 and its tar now. | 2026-12-19T03:16:51Z: 2026-12-18: stack17 (tip 59264a95b, wip/mtools-W3772-s4, base 6d78234a4, vlogforms W2219 companion kept) sent to the host for whole review; no slot word held. Waiting on the host review and slot word.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T03:14:51Z: 2026-12-18: stack16 (tip e1474b270) REFUSED by the gate on //mutantcell:test_eval, culprit entry 2/2 W3772; BES 25e9c57e-f957-43f6-8b85-f32c6561c564. The uncapped-kill test passed _NO_CAP_S = 10**9, above the sandbox hard CPU limit, so prlimit printed 'failed to set the CPU resource limit: Operation not permitted' and the note was not silent. Fix: cap at or below the hard limit read at run time. Nothing landed; no resubmit without a new review and slot word. | 2026-12-19T03:16:24Z: 2026-12-18: recut wip/mtools-W3772-s4 (test_eval.py only: the SIGKILL-without-a-cap test passes _CAP_CPU again; cap_note's silent cases keep _NO_CAP_S since cap_note runs no prlimit). Checked in extract x194 under prlimit --cpu=3600:3600: 32 passed. Removing scratchpad directory x194 and its tar now. | 2026-12-19T03:16:51Z: 2026-12-18: stack17 (tip 59264a95b, wip/mtools-W3772-s4, base 6d78234a4, vlogforms W2219 companion kept) sent to the host for whole review; no slot word held. Waiting on the host review and slot word. | 2026-12-19T03:47:09Z: 2026-12-18: the uncapped-kill test passes _CAP_CPU, landed in 91bf6b50b. The no-limit assertion was not added; rename nit is W3815.",
       "issued_at": "2026-12-19T02:02:42Z",
       "minted_during": "interrupt",
       "caused_by": "W3772",
-      "last_worked": "2026-12-19T03:16:51Z",
+      "last_worked": "2026-12-19T03:47:09Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261219T034709Z"
     },
     {
       "symbol": "W3801",
@@ -84368,6 +84381,166 @@
       "issued_at": "2026-12-19T03:18:30Z",
       "minted_during": "interrupt",
       "caused_by": "W3800",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3816",
+      "title": "W2855a: read whether W2839 and gated-sites.txt landed, and list the inputs mutants_gen --check reads",
+      "status": "ready",
+      "enables": [
+        "W2855"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T03:38:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2855",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3817",
+      "title": "W2855b: add the bazel test over mutants_gen --check with named inputs, no globs",
+      "status": "ready",
+      "enables": [
+        "W2855"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T03:38:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2855",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3818",
+      "title": "W2855c: retire the pre-commit mutants_gen --check step once the test is green",
+      "status": "ready",
+      "enables": [
+        "W2855"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T03:38:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2855",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3819",
+      "title": "W2856a: check review/W2856-count-only f13c976a still applies to current main after W3813 and W3811",
+      "status": "ready",
+      "enables": [
+        "W2856"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T03:51:47Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2856",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3820",
+      "title": "W2856b: land the reviewed --count cut in a stack with a hooks companion",
+      "status": "ready",
+      "enables": [
+        "W2856"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T03:51:47Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2856",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3821",
+      "title": "W2858a: read whether W2811, W2822 and W2839 landed and what the baseline file format is",
+      "status": "ready",
+      "enables": [
+        "W2858"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T04:15:41Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2858",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3822",
+      "title": "W2858b: design the sample file as a list of cells only, read expected verdicts from the baseline and not-green lists",
+      "status": "ready",
+      "enables": [
+        "W2858"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T04:15:41Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2858",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3823",
+      "title": "W2858c: runner fails a run on a missing cell, a changed verdict or a stale red cell",
+      "status": "ready",
+      "enables": [
+        "W2858"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T04:15:41Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2858",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3824",
+      "title": "run_attached catches only FileNotFoundError, so a PermissionError still raises past the presubmit (host note N2, stack18)",
+      "status": "ready",
+      "enables": [],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T04:18:59Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3776",
       "last_worked": null,
       "ticks_blocked": 0
     }

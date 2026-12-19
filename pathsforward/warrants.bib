@@ -8878,3 +8878,17 @@
   claim  = {A write that failed leaves a record that reads back, but not as this prompt.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_promptwatch.py -k test_a_readable_record_that_still_holds_the_old_reading_is_not_an_acknowledgement},
 }
+
+@misc{pathsforward-foreign-split-reads-a-declared-prefix-symbol-and-nothing-undeclared,
+  section = {foreign},
+  title  = {`repo:A3` is a foreign symbol (A is declared); `repo:Z3` is not, and `repo:W3` still is},
+  claim  = {`repo:A3` is a foreign symbol (A is declared); `repo:Z3` is not, and `repo:W3` still is.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_foreign.py -k test_split_reads_a_declared_prefix_symbol_and_nothing_undeclared},
+}
+
+@misc{pathsforward-namespaces-prefixes-are-the-shipped-tables-prefixes-read-once,
+  section = {namespaces},
+  title  = {The cache holds the table's one-letter prefixes, and a second call is the same object},
+  claim  = {The cache holds the table's one-letter prefixes, and a second call is the same object.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_namespaces.py -k test_prefixes_are_the_shipped_tables_prefixes_read_once},
+}

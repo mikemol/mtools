@@ -195,3 +195,12 @@ def test_root_is_refused_by_a_mode_that_does_not_read_it(tmp_path: Path) -> None
     """`--root` on another mode is a stray flag, refused rather than accepted in silence."""
     one = _queue(tmp_path, "one", [_wp("W1")])
     assert cli.main(["--state", str(one), "--hash", "--root", str(tmp_path)]) == cli.EXIT_REFUSED
+
+
+def test_split_reads_a_declared_prefix_symbol_and_nothing_undeclared() -> None:
+    """`repo:A3` is a foreign symbol (A is declared); `repo:Z3` is not, and `repo:W3` still is."""
+    assert foreign.split("repo:W3") == ("repo", "W3")
+    assert foreign.split("repo:A3") == ("repo", "A3")
+    assert foreign.split("repo:Z3") is None
+    assert foreign.split("repo:3") is None
+    assert foreign.split("A3") is None

@@ -350,3 +350,9 @@ def test_one_episode_key_under_two_kinds_is_two_cards() -> None:
     assert ops.add(fresh(), occurrence, now) == "A1"
     assert ops.add(fresh(), work, now) == "W6"
     assert [w["symbol"] for w in state.waypoints] == ["W6", "A1"]
+
+
+def test_prefixes_are_the_shipped_tables_prefixes_read_once() -> None:
+    """The cache holds the table's one-letter prefixes, and a second call is the same object."""
+    assert namespaces.prefixes() == {row.prefix for row in namespaces.load()}
+    assert namespaces.prefixes() is namespaces.prefixes()

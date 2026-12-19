@@ -497,10 +497,13 @@ src/mikemol/pathsforward/check.py|occurrence-edge-never-dangles|if _local\(targe
 src/mikemol/pathsforward/check.py|occurrence-cause-never-unresolved|if _local\(cause := text\(w, "caused_by"\)\.strip\(\), rows\)|if symbol_number(cause := text(w, "caused_by").strip()) is not None|def=causes
 src/mikemol/pathsforward/model.py|undeclared-prefix-parsed|or match.group\(1\) not in prefixes|or False|def=declared_symbol
 src/mikemol/pathsforward/cli.py|namespace-flag-ignored|ctx.get\("namespace"\) or "work"|"work"|def=_add
-src/mikemol/pathsforward/ledger.py|declared-symbol-column-refused|or declared_symbol\(sym, set\(_prefixes\(\)\)\) is not None|or False|def=is_symbol
+src/mikemol/pathsforward/ledger.py|declared-symbol-column-refused|or declared_symbol\(sym, set\(namespaces\.prefixes\(\)\)\) is not None|or False|def=is_symbol
 src/mikemol/pathsforward/ops.py|episode-retry-mints-again|if text\(rec, "episode"\) == draft.episode and symbol.startswith\(row.prefix\):|if text(rec, "episode") != draft.episode and symbol.startswith(row.prefix):|def=_minted_for
 src/mikemol/pathsforward/ops.py|episode-key-matched-across-kinds|draft.episode and symbol\.startswith\(row\.prefix\):|draft.episode:|def=_minted_for
 src/mikemol/pathsforward/cli.py|episode-retry-ledgered-again|if len\(state.waypoints\) == before:|if False:|def=_add
+src/mikemol/pathsforward/foreign.py|a-declared-foreign-symbol-is-not-a-symbol|    if symbol_number\(sym\) is None and declared_symbol\(sym, set\(namespaces\.prefixes\(\)\)\) is None:|    if symbol_number(sym) is None:|def=split
+src/mikemol/pathsforward/foreign.py|an-undeclared-prefix-is-a-foreign-symbol|    if symbol_number\(sym\) is None and declared_symbol\(sym, set\(namespaces\.prefixes\(\)\)\) is None:|    if symbol_number(sym) is None and declared_symbol(sym, set("WAZ")) is None:|def=split
+src/mikemol/pathsforward/namespaces.py|the-prefix-cache-is-read-every-time|    if "prefixes" not in _HELD:|    if True:|def=prefixes
 
 # W2492: the state file is a unique temp then a rename; a failure removes the temp, and the
 # flush before the rename is what lets a reader open the new file and read the whole body.

@@ -19,8 +19,15 @@ stays, one line each, so the caller prints it.
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from mikemol.pathsforward import store
-from mikemol.pathsforward.model import State, relieve, strlist, symbol_number, text
+from mikemol.pathsforward import namespaces, store
+from mikemol.pathsforward.model import (
+    State,
+    declared_symbol,
+    relieve,
+    strlist,
+    symbol_number,
+    text,
+)
 
 QUEUE = (".claude", "paths-forward.json")
 _SEP = ":"
@@ -47,14 +54,20 @@ def default_root() -> Path:
 
 
 def split(ref: str) -> tuple[str, str] | None:
-    """Split `repo:W<n>` into its two halves.
+    """Split `repo:W<n>`, or `repo:<declared prefix><n>`, into its two halves (W3632).
+
+    ⚑ A DECLARED PREFIX IS A FOREIGN SYMBOL TOO: a card in another namespace is cited as
+    `repo:A<n>`, and a reader that knew only `W` would call it not a symbol and keep the
+    blocker for ever. The prefixes come from the shipped table (`namespaces.prefixes`).
 
     Returns:
         (repo, symbol), or None when `ref` is not shaped like a foreign symbol.
 
     """
     repo, sep, sym = ref.partition(_SEP)
-    if not sep or not repo or symbol_number(sym) is None:
+    if not sep or not repo:
+        return None
+    if symbol_number(sym) is None and declared_symbol(sym, set(namespaces.prefixes())) is None:
         return None
     return repo, sym
 

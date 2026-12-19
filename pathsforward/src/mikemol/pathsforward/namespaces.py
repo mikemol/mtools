@@ -83,6 +83,21 @@ def load(path: Path = TABLE) -> list[Namespace]:
     return rows
 
 
+_HELD: dict[str, frozenset[str]] = {}
+
+
+def prefixes() -> frozenset[str]:
+    """Read the declared prefixes once per process, so a reader of many symbols reads one file.
+
+    Returns:
+        the one-letter prefixes the shipped table declares.
+
+    """
+    if "prefixes" not in _HELD:
+        _HELD["prefixes"] = frozenset(row.prefix for row in load())
+    return _HELD["prefixes"]
+
+
 def allocate(doc: dict[str, object], row: Namespace) -> str:
     """Take the next symbol of one namespace, advancing only that namespace's counter.
 

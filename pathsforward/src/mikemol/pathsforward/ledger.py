@@ -28,23 +28,6 @@ class MalformedEntryError(ValueError):
     """A ledger entry that would not parse back into its columns."""
 
 
-_HELD: dict[str, frozenset[str]] = {}
-
-
-def _prefixes() -> frozenset[str]:
-    """Read the declared namespace prefixes once per process (W2410).
-
-    ⚑ ONCE, NOT PER LINE: `read` checks every line of a ledger, and the table is a file.
-
-    Returns:
-        the one-letter prefixes the shipped table declares.
-
-    """
-    if "prefixes" not in _HELD:
-        _HELD["prefixes"] = frozenset(row.prefix for row in namespaces.load())
-    return _HELD["prefixes"]
-
-
 def is_symbol(sym: str) -> bool:
     """Say whether a symbol column is legal: `--`, `W<n>`, `repo:W<n>` or a declared `A<n>`.
 
@@ -60,7 +43,9 @@ def is_symbol(sym: str) -> bool:
 
     """
     return (
-        sym == NO_SYMBOL or is_reference(sym) or declared_symbol(sym, set(_prefixes())) is not None
+        sym == NO_SYMBOL
+        or is_reference(sym)
+        or declared_symbol(sym, set(namespaces.prefixes())) is not None
     )
 
 

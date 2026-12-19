@@ -11494,3 +11494,15 @@
 2026-12-19T03:17:41Z  interrupt W3813 minted    -         "W2854a: check review/W2854-extract-no-images-r2 d69be5f9 still applies to current main"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2854
 2026-12-19T03:17:41Z  interrupt W3814 minted    -         "W2854b: land the reviewed --no-images cut after W3811, in a stack with a hooks companion"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2854
 2026-12-19T03:18:30Z  interrupt W3815 minted    -         "Rename test_run_folds_a_kill_without_a_cpu_cap and fix its docstring: it passes a cap now (host nit, stack17)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3800
+2026-12-19T03:38:54Z  interrupt W3816 minted    -         "W2855a: read whether W2839 and gated-sites.txt landed, and list the inputs mutants_gen --check reads"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2855
+2026-12-19T03:38:54Z  interrupt W3817 minted    -         "W2855b: add the bazel test over mutants_gen --check with named inputs, no globs"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2855
+2026-12-19T03:38:54Z  interrupt W3818 minted    -         "W2855c: retire the pre-commit mutants_gen --check step once the test is green"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2855
+2026-12-19T03:47:08Z  status W3772 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T03:47:09Z  status W3800 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T03:50:43Z  status W3776 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T03:51:47Z  interrupt W3819 minted    -         "W2856a: check review/W2856-count-only f13c976a still applies to current main after W3813 and W3811"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2856
+2026-12-19T03:51:47Z  interrupt W3820 minted    -         "W2856b: land the reviewed --count cut in a stack with a hooks companion"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2856
+2026-12-19T04:15:41Z  interrupt W3821 minted    -         "W2858a: read whether W2811, W2822 and W2839 landed and what the baseline file format is"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2858
+2026-12-19T04:15:41Z  interrupt W3822 minted    -         "W2858b: design the sample file as a list of cells only, read expected verdicts from the baseline and not-green lists"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2858
+2026-12-19T04:15:41Z  interrupt W3823 minted    -         "W2858c: runner fails a run on a missing cell, a changed verdict or a stale red cell"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2858
+2026-12-19T04:18:59Z  interrupt W3824 minted    -         "run_attached catches only FileNotFoundError, so a PermissionError still raises past the presubmit (host note N2, stack18)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3776
