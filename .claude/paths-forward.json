@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3775,
+  "counter": 3815,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -60673,7 +60673,6 @@
         "flake"
       ],
       "blocked_on": [
-        "W3675",
         "W3676",
         "W3677",
         "W3678"
@@ -64638,19 +64637,24 @@
     {
       "symbol": "W2798",
       "title": "mtools presubmit: run the submit's own refusals (MUTATE_LINT over each touched dist, the round check, the shard guard) over a review ref's tree before the ref is sent, reusing the shape of nemik's tools/presubmit.sh",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3776",
+        "W3777",
+        "W3778",
+        "W3779"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Write the design note (the ref-to-stack step, calling submit_problem with every refusal reported, the three extra checks, exit codes 0, 4 and 7) and send it to github-82 before building",
       "evidence": "2026-11-20T06:16:27Z: 2026-11-20: ASKED BY github-00 (b102 was refused at submit by the mutation lint after review passed, because nothing ran the lint before the ref was cut; nemik hit the same, nemik:W2365, and built tools/presubmit.sh). ESTIMATE as_of 2026-11-20, basis a count from this session, low confidence: own cost ~2 attempts and ~2000 CPU-s (a hooks module over existing checks, plants first). EFFECT on attempts per landing: pre-gate submit refusals this session were b101 (round, shard guard, then a stale baseline at the gate), b102 (shard guard, round x2, mutation lint), b103 (round): about 7 refused submits across 4 stacks; the deterministic ones a presubmit would catch before a ref is cut are the mutation lint (1) and the shard guard (2), 3 of 7, about 0.75 attempts saved per stack; the round check changes with time so it is advisory there. EFFECT on CPU-s per landing: about 0 (these refuse before the gate waits); the saving is turns and review rounds, which it does not count. Not read: nemik's tools/presubmit.sh, which I have not opened. | 2026-11-20T06:19:43Z: 2026-11-20: HELD UNTIL b102's W2774 LANDS, A REAL DEPENDENCY: this card's code is a hooks module, and the shard guard (W1602) refuses any hooks stack until hooks/BUILD.bazel carries W2774's 433 shards. Also gate repair first (velocity-first rule). b102's sixth submit was refused at the round because this card, minted that hour, entered it. | 2026-11-20T07:45:30Z: 2026-11-20: HELD UNTIL W2800 LANDS, A REAL DEPENDENCY: this card adds a hooks module with its own test file, which the submit's sandbox tests refuse until W2800 lands (b102, BES f64273b0). Also gate repair first (bootstrap order, github-00 2026-11-20). | 2026-11-26T22:29:28Z: 2026-11-26 EDGE REPAIRED (github-82, W2979): this follow-up only REFINES its parent, whose built, reviewed fix waits to land, so its enables edge to the parent is cleared (the parent no longer waits on its sequel; nemik-rank had hidden the parent as an umbrella). The child keeps its own blockers and its caused_by. | 2026-11-28T17:33:19Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: a presubmit tool is prevention; no stack is refused for its absence today. | 2026-11-28T17:42:18Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged. | 2026-11-29T18:54:29Z: 2026-11-29 READ, the card's first step. (1) nemik's tools/presubmit.sh: 'the pre-submit IS the commit gate, run over a review worktree's index': it takes a WORKTREE, refuses one that is not a worktree of the repository or holds anything unstaged or untracked, writes the tree from that worktree's index, prints 'tree SHA rc STATUS' for the review message to cite, and exits 7 (cannot run) when the tree's own gate script differs from the live one, distinct from 1 (refused). Its stated limit: the venv tools are the live venv's. (2) mikemol-commit's refusals before a stack waits are ONE function already, commit_kata.submit_problem(root, stack_file, env, tested), lines 1211 to 1244 at main 4048d08f, the first that speaks wins: stack imports, an entry that changes nothing, build files naming a source no entry carries, a file shared with a stack ahead, the shard guard, the round, the flake gate, the pace, and last the stack's own tests in the sandbox (it runs bazel; the others cost nothing). It needs the snapshot named by the SNAP variable, which the submit makes. THE DESIGN THIS POINTS AT, not built and not sent: a presubmit that builds the stack file from a review ref (W2740's ref-derived paths), freezes it as the submit does, and calls submit_problem itself, so there is no second list of checks to drift; it reports EVERY refusal and not only the first (a presubmit's reader wants the whole list), and marks the round as advisory since it changes with time. MEASURED TODAY, things a ref of mine carried that NO submit refusal names and that reviewers or my own tools caught instead: a console script declared in pyproject.toml and absent from the BUILD's venv rule (W2778 R1 and my own W2713 r1), a declared mutant row whose pattern no longer applies after a source edit (W3266, W2796 recut), a launcher absent from the suite's data (W2778 R2). The mutation lint the card names covers the second; the first is W2713's tool; the third has no check. | 2026-11-30T01:01:39Z: 2026-11-30 WORKING MARK RELEASED: no ref in this repository names this card (git for-each-ref over review, wip, scratch, stash-reap and branch names, scratchpad working_refs.py, 28 of 82 working cards had none), so by the operators rule that working means a ref on a merge path (relayed by github-82) nothing is building it; the mark filled a round row (W3309, nemik:W2786). It stays ready, not dropped, and its next step is unchanged.",
       "issued_at": "2026-11-20T06:16:17Z",
       "minted_during": "interrupt",
       "caused_by": "W2772",
-      "last_worked": "2026-11-30T01:01:39Z",
+      "last_worked": "2026-12-18T23:30:22Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -64756,20 +64760,27 @@
     {
       "symbol": "W2803",
       "title": "submit_problem and the refusals it asks return str | None, a maybe-result: give them a Refusal | Clear result type",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks",
         "soundness"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3784",
+        "W3785",
+        "W3786",
+        "W3787",
+        "W3788",
+        "W3789"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Write the design note (the three-valued result, which checks treat unjudged as a stop and why, how submit_problem reports all of them) and send it to github-82 with W2798's, before building",
       "evidence": "2026-11-20T07:50:26Z: 2026-11-20: RESIDUE of the W2800 review (github-00): submit_problem returns str | None, a maybe-result (memory: no-maybe-results); it predates W2800 and was not widened into it. HELD UNTIL W2800 LANDS, A REAL DEPENDENCY: it edits commit_kata.py and its callees in the same hooks files W2800 changes, and adds tests, which the unfixed testgate refuses. ESTIMATE as_of 2026-11-20, basis guess: own cost ~2 attempts and ~1500 CPU-s (eight refusal functions and their tests); effect: 0 CPU-s per landing; escapes: removes the None-means-clear sentinel from the submit path, interval 0 to 1 per half-year. | 2026-11-29T19:58:56Z: 2026-11-29 CENSUS, the card's first step, read at main 4048d08f. submit_problem (commit_kata.py 1211 to 1244) asks NINE refusals, each returning str or None: stackimports.refusal (116), stackempty.refusal (58), stackbuildfiles.refusal (150), aheadrefusal.refusal (33), shardgate.refusal (361), round_wire.now_reason (333, over round_reason 290), flakegate.refusal (128), ratchet_pace.refusal (543), testgate.refusal (69); a tenth of the same shape, ratchet_pace.landing_refusal (485), is asked at the landing. ONE production caller of submit_problem (commit_kata.py 1334) and 20 call sites in tests/test_submit_problem.py, which compare the answer with a string or None. THE FINDING THAT CHANGES THE DESIGN: in at least four of them None means TWO different things, by their own docstrings: stackimports, stackempty and stackbuildfiles say 'None when the stack is sound OR CANNOT BE JUDGED (no snapshot, an unreadable stack file, a snapshot that no longer matches)', and flakegate says 'None when every recorded flake is owned OR NOTHING NEEDED COULD BE READ'. So a check that could not look reads as clear at the submit, the fail-open the fleet has been removing all week (W3242's row 1, W2788). The card's title asks for Refusal or Clear; the census says the type needs THREE values: Clear, Refused(text), and Unjudged(why), with the submit deciding per check whether unjudged stops the stack (ratchet_pace documents its own 'no pace means no refusal' on purpose, so not every unjudged is a stop). It also serves W2798: a presubmit wants every check's result, not the first string. NOT DONE: the design note, the planted cases, any code. | 2026-11-30T01:01:39Z: 2026-11-30 WORKING MARK RELEASED: no ref in this repository names this card (git for-each-ref over review, wip, scratch, stash-reap and branch names, scratchpad working_refs.py, 28 of 82 working cards had none), so by the operators rule that working means a ref on a merge path (relayed by github-82) nothing is building it; the mark filled a round row (W3309, nemik:W2786). It stays ready, not dropped, and its next step is unchanged.",
       "issued_at": "2026-11-20T07:50:21Z",
       "minted_during": "interrupt",
       "caused_by": "W2800",
-      "last_worked": "2026-11-30T01:01:39Z",
+      "last_worked": "2026-12-19T00:32:31Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -64841,20 +64852,25 @@
     {
       "symbol": "W2808",
       "title": "ratchet: a shrink-only census of every shards = value in every BUILD file, so a count can only fall (github-00 ruling 2026-11-20)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "ratchet",
         "mutation"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3793",
+        "W3794",
+        "W3795",
+        "W3796"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Read host line 297947 myself; add the born-unsharded rule to raises_in with its plants (a new target with shards above 1 refused, with shards 1 or none admitted); then the fleet read of shards and shard_count values and each repository's pinned hooks sha",
       "evidence": "2026-11-20T12:03:27Z: 2026-11-20: OPERATOR via github-00 (host L198296, uuid 24c618ff: 'I am not happy we just bumped the flat shard counts again'): b104 (215 to 433) and b106 (433 to 597) were flat bumps passed on a wrong ruling. RULING (4): a RATCHET at the strongest layer: a gate rung that refuses any INCREASE of a shards = value in any BUILD file, fleet-wide via mtools; counts may only fall as decomposition replaces them; 597 stays as counted debt on W2775 (not reverted to 433, which is flat too). It lives in the ratchet dist (a census of shards = values per BUILD file with a shrink-only baseline), NOT in hooks, so the hooks shard guard does not meet it. HELD BEHIND W2805 BY ORDER, not code (gate repair first, velocity-first rule). ESTIMATE as_of 2026-11-20, basis a count: own cost ~2 attempts and ~1500 CPU-s; effect: the three index doublings of this stretch (215, 433, 597, plus ratchet 2 to 5) each cost at least one refused submit and one review round; a ratchet makes the next such bump impossible without a decomposition, about 1 attempt saved per prevented bump. | 2026-11-20T14:23:42Z: 2026-11-20: W2805 landed; held behind W2809 by order (gate repair first, velocity-first rule), not by code. | 2026-11-23T07:14:40Z: 2026-11-23: held behind W2839 (github-00: one stack at a time; W2839 first once the published round lists it). | 2026-11-23T10:00:53Z: held behind W2811 (github-00: one stack at a time; W2811 is the working card, awaiting design reply) | 2026-11-23T17:25:00Z: held behind W2884 (github-00 order: W2884 first, one stack at a time) | 2026-11-28T17:30:54Z: 2026-11-28 W3147 (github-82's layers audit of the composed top 20): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: it is prevention (a census so a shards count can only fall), not a repair of a red gate; no stack is refused for it today. It stays ready in its own band. | 2026-11-29T20:06:03Z: 2026-11-29 MEASURED AGAINST WHAT HAS LANDED SINCE (probe scratchpad w2808_plant.py, shardgate.raises_in at main 4048d08f, landed by W2804 b82fe0350): this card's three plants, run on the existing check. (1) A RISE IS REFUSED, naming the file and both values: 'ratchet/BUILD.bazel raises shards of mutants from 597 to 598: a shards value is never raised, decompose the over-half unit along its cone (per-site targets)'. (2) A FALL is admitted. (3) A NEW TARGET beside an old one, and a NEW BUILD FILE, are both ADMITTED at whatever count they start with: there is no baseline entry for a first count, which this card's third plant asked for. So the operator's ruling (4), 'a gate rung that refuses any increase of a shards value in any BUILD file', is met for increases by W2804, in the hooks shard guard at mtools' SUBMIT, and NOT in the ratchet dist as this card planned. WHAT IS LEFT of this card, two things: (a) a first count has no ceiling (a new target or file can be born at any shards value), (b) the refusal lives in mikemol-commit's submit, so a repository that does not land through it, or a commit made another way, is not covered, where a ratchet census in the gate would be. Whether (a) and (b) are still wanted as a ratchet-dist census, or the card closes on W2804 with (a) as a small addition to raises_in, is a design question I have not put to the reviewer yet. NOT BUILT: anything. | 2026-11-29T20:07:50Z: 2026-11-29 github-82's READING, labelled the host's, mine to decide. (a) FIRST COUNT: yes, in raises_in, one check in one place; and the rule is not a ceiling number: a new target or a new BUILD file is BORN UNSHARDED, and a new shards value above 1 is refused with the message a rise gets (name the unit, split along its cone). It cites loop-prompt line 25 as landed today ('one target per real unit with that unit's cone as its inputs, never N slices of a flat list') and an operator line I have NOT yet read myself (host transcript line 297947, uuid 4a03465a: fine grain, or a bucketing layer between domains hides architectural deficiencies). If a new target must be born sharded, that case is stated on the card with its reason. (b) GATE-RUNG CENSUS: no second mechanism; a repository that carries a shards value and lands another way is itself the defect. What is missing is the FACT: which repositories under the fleet root hold any shard_count or shards value in a BUILD file, and whether each lands through mikemol-commit at a pin that carries W2804's guard; that read is the card's last step, and any uncovered repository is a card on that repository cited from here. A tie to W3284: the guard has no CPU reading for sharded pytest targets, and a target born unsharded never enters that blind spot. I TAKE BOTH. | 2026-11-30T01:01:39Z: 2026-11-30 WORKING MARK RELEASED: no ref in this repository names this card (git for-each-ref over review, wip, scratch, stash-reap and branch names, scratchpad working_refs.py, 28 of 82 working cards had none), so by the operators rule that working means a ref on a merge path (relayed by github-82) nothing is building it; the mark filled a round row (W3309, nemik:W2786). It stays ready, not dropped, and its next step is unchanged.",
       "issued_at": "2026-11-20T12:03:17Z",
       "minted_during": "interrupt",
       "caused_by": "W2802",
-      "last_worked": "2026-11-30T01:01:39Z",
+      "last_worked": "2026-12-19T01:30:34Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -64932,19 +64948,23 @@
     {
       "symbol": "W2812",
       "title": "mutation runner: print the effective MUTATE_* settings in the shard log header, so an override that did not take is visible",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "check_mutants"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
-      "next_bounded_step": "Read gatetargets' and pytest_main's log parsers for how they treat an unknown line, then gate the ref (//:test_mutate_runner, //:ruff, //:mypy_check_mutants)",
-      "evidence": "2026-11-20T12:33:56Z: 2026-11-20: FROM github-00 (note 2): THE INERT KNOB IS ITS OWN SMALL DEFECT: bazel's --test_env silently lost to the target's own env attribute (defs.bzl line 110 sets env = {MUTATE_SITE, MUTATE_TESTS, MUTATE_VENV}), and nothing said so; my bogus MUTATE_TESTS control was needed to find it. The runner prints its EFFECTIVE MUTATE_TESTS and any other MUTATE_* override it reads in the shard log header, so an override that did not take is visible in the log. HELD ON W2805 BY ORDER (the same runner file and test module), not a code dependency. ESTIMATE as_of 2026-11-20, basis a guess: own cost ~1 attempt and ~500 CPU-s (a header line and its test); effect on CPU-s per landing: 0 (a log line); effect on escapes: removes the class where a knob is set and does nothing without a trace; this session lost one measurement run (blank MUTATE_TESTS) to it. | 2026-11-20T14:23:45Z: 2026-11-20: W2805 landed; held behind W2809 by order (gate repair first, velocity-first rule), not by code. | 2026-11-29T20:09:32Z: 2026-11-29 BUILT AND CUT: review/W2812-runner-settings-header f5ef83d647573eae988921806aa9ba82105ec395 (one commit over 4048d08f, three check_mutants paths). mutate_runner.settings_lines(environ) prints one 'setting NAME=VALUE' line for each of ten settings (MUTATE_SITE, SHARD, TESTS, VENV, JOBS, POLL_S, PATIENCE, CPU_S, SHARD_CPU_S, BASELINE): the value the process holds, or 'unset', with the default the runner then uses for poll (5.0), patience (24) and CPU (120.0); an empty value reads as unset, which is how the runner itself reads it. main prints them after the exclusion line (that line already cited this card: an earlier slice). TESTS: three new, check_mutants/test_mutate_runner.py 162 of 162 under pytest; 3 warrants appended. A FIRST VERSION OF MY THROUGH-MAIN TEST FAILED for a reason of its own (the fixture's declared cell survives unless excluded, so main exited 1); the header was printed correctly in that run and the test now excludes the cell as its neighbour does. NOT RUN under bazel. A READER TO CHECK before landing: gatetargets parses the shard log for 'shard cpu=' and cell lines; lines beginning 'setting ' are new in that log and I have not read whether any parser there treats an unknown line as an error. ALSO touches the same file as W2792's cut (b574de10), in other functions; the second to land is rebased. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged.",
+      "blocked_on": [
+        "W3797",
+        "W3798",
+        "W3799"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "Recut review/W2812-runner-settings-header onto current main, then run //:test_mutate_runner, //:ruff and //:mypy_check_mutants on it as bazel targets and send whole.",
+      "evidence": "2026-11-20T12:33:56Z: 2026-11-20: FROM github-00 (note 2): THE INERT KNOB IS ITS OWN SMALL DEFECT: bazel's --test_env silently lost to the target's own env attribute (defs.bzl line 110 sets env = {MUTATE_SITE, MUTATE_TESTS, MUTATE_VENV}), and nothing said so; my bogus MUTATE_TESTS control was needed to find it. The runner prints its EFFECTIVE MUTATE_TESTS and any other MUTATE_* override it reads in the shard log header, so an override that did not take is visible in the log. HELD ON W2805 BY ORDER (the same runner file and test module), not a code dependency. ESTIMATE as_of 2026-11-20, basis a guess: own cost ~1 attempt and ~500 CPU-s (a header line and its test); effect on CPU-s per landing: 0 (a log line); effect on escapes: removes the class where a knob is set and does nothing without a trace; this session lost one measurement run (blank MUTATE_TESTS) to it. | 2026-11-20T14:23:45Z: 2026-11-20: W2805 landed; held behind W2809 by order (gate repair first, velocity-first rule), not by code. | 2026-11-29T20:09:32Z: 2026-11-29 BUILT AND CUT: review/W2812-runner-settings-header f5ef83d647573eae988921806aa9ba82105ec395 (one commit over 4048d08f, three check_mutants paths). mutate_runner.settings_lines(environ) prints one 'setting NAME=VALUE' line for each of ten settings (MUTATE_SITE, SHARD, TESTS, VENV, JOBS, POLL_S, PATIENCE, CPU_S, SHARD_CPU_S, BASELINE): the value the process holds, or 'unset', with the default the runner then uses for poll (5.0), patience (24) and CPU (120.0); an empty value reads as unset, which is how the runner itself reads it. main prints them after the exclusion line (that line already cited this card: an earlier slice). TESTS: three new, check_mutants/test_mutate_runner.py 162 of 162 under pytest; 3 warrants appended. A FIRST VERSION OF MY THROUGH-MAIN TEST FAILED for a reason of its own (the fixture's declared cell survives unless excluded, so main exited 1); the header was printed correctly in that run and the test now excludes the cell as its neighbour does. NOT RUN under bazel. A READER TO CHECK before landing: gatetargets parses the shard log for 'shard cpu=' and cell lines; lines beginning 'setting ' are new in that log and I have not read whether any parser there treats an unknown line as an error. ALSO touches the same file as W2792's cut (b574de10), in other functions; the second to land is rebased. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged. | 2026-12-19T01:57:40Z: 2026-12-18 READ (main 6d78234a4, no change made): the shard-log parser is hooks gatetargets.py, which searches the text with regexes (_SHARD 'shard cpu=Ns children=K idle_wall=Ns' via .search, _CELL anchored '^cell cpu=Ns NAME'), so a line beginning 'setting ' matches neither and is ignored; 'setting SHARD_CPU_S=' differs from 'shard cpu=' in case and punctuation. rules_py/pytest_main.py reads pytest output, not a mutation shard log. So the new header lines are not an error to any parser read. Not read: any consumer in another repository.",
       "issued_at": "2026-11-20T12:33:36Z",
       "minted_during": "interrupt",
       "caused_by": "W2205",
-      "last_worked": "2026-12-03T19:54:23Z",
+      "last_worked": "2026-12-19T01:57:41Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -65105,20 +65125,25 @@
     {
       "symbol": "W2821",
       "title": "mutation runner: a kill by a test outside the mutated module's import cone is a flaky neighbour, an ERRORED cell, never a kill",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "check_mutants",
         "mutation"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3802",
+        "W3803",
+        "W3804",
+        "W3805"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Read how check_mutants reads the dist's graph (selected_tests, staged_files, _cone: the reverse cone the sites generator already uses) and the per-test 'reads' edges in graph.json; plant first: a kill by a test whose closure contains the mutated module stays a kill; a kill by a test whose closure cannot import it is ERRORED and says 'killed by a test outside the module's cone: flaky neighbour, refused'; a test reaching the module only by SUBPROCESS or a declared read (a console script, a launcher, a file read) is the false-positive case to decide before building: either the graph carries it as a read edge or the cell is ERRORED and named so a human adds the edge; send github-00 the design",
       "evidence": "2026-11-20T16:53:14Z: 2026-11-20: CORRECTION OF github-00's condition 2 on W2818, from the real //procrun:mutants log: 38 of 40 killed cells print '(control: passed on the unmutated module)', because 'failed under the mutant, passed in the control' is the DEFINITION of every real kill, so the note cannot tell a flaky neighbour from a true killer (their wording, not my build). THE DISTINGUISHING FACT IS STRUCTURAL: does the killing test's IMPORT CONE (dag.bzl GRAPH, hooks/graph.json) contain the mutated module? A test whose closure cannot import entry.py cannot be killing an entry.py mutant; if it 'kills', it is a flaky neighbour BY STRUCTURE, with no rerun. FOLLOW-UP TO W2818: on a kill, check the named test's cone against the mutated module and print 'killed by a test outside the module's cone: flaky neighbour, refused' (an ERRORED cell, never a kill); plant both cases. It turns W2819's hypothesis into a mechanical verdict the next time it happens. MY CAVEAT, NOT YET ANSWERED: a test can kill a module it never imports in process by running it out of process (a console script, a hook launcher, a subprocess of the module, a file the module writes): the graph carries such reads only when declared (importdag's 'reads'), so the check would refuse a TRUE kill of that kind as a flake; it fails closed (an ERRORED cell, visible) but needs the edge added; and the work_claims_main cell, which no in-process test reaches, is exactly the case that would show whether such a path exists. HELD ON W2818 (the same runner path, which b109 is landing). ESTIMATE as_of 2026-11-20, basis a guess: own cost ~3 attempts and ~2500 CPU-s (a cone read in the runner, two plants plus the out-of-process case, regenerated warrants); effect: a flaky neighbour's false kill is refused instead of surfacing as a STALE baseline cell after a gate run (b108's flip cost one gate run and about 20 tool calls of attribution). | 2026-11-20T16:54:59Z: 2026-11-20 RULED (github-00) on my caveat: FAIL CLOSED IS THE RIGHT DESIGN AND NOT ONLY A SAFETY DEFAULT: a test that kills a module it reaches only OUT OF PROCESS (a console script, a launcher, a subprocess) without a declared edge is ITSELF A DEFECT: the graph does not know the test depends on the module, so a change to the module does not invalidate the test's cache, and the cone is wrong (memory input-belongs-iff-build-fails-without-it, work-with-the-cache). So an ERRORED 'killed by a test outside the cone' means EITHER a flaky neighbour OR a missing declared edge; both are real findings, both fixed IN THE GRAPH, never by accepting the kill. THE MESSAGE SAYS BOTH: 'killed by a test outside the module's cone: a flaky neighbour, or an undeclared edge (declare it as an importdag read)'. entry.py::work_claims_main is the test case: if a real out-of-process killer exists it shows up there first. | 2026-11-28T18:09:22Z: 2026-11-28 W3148 (github-82's test, third wave): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f), and this card's own evidence names no refused stack. Edges unchanged: a card that truly waits on this one already holds the edge. Kept by the same test, as working cards with a recorded failure or recurrence: W2636 (cold-start death measured 2026-11-27), W2632, W2640, W2724.",
       "issued_at": "2026-11-20T16:53:05Z",
       "minted_during": "interrupt",
       "caused_by": "W2818",
-      "last_worked": "2026-11-28T18:09:22Z",
+      "last_worked": "2026-12-19T02:03:35Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -65371,19 +65396,24 @@
     {
       "symbol": "W2830",
       "title": "Answer luthen-observability:W1715: exit census misses bare literal exits (emit(..., 2), return 2, sys.exit)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "luthen-observability:W1715"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3806",
+        "W3807",
+        "W3808",
+        "W3809"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "In scratch mtools-W2830 (uncommitted): exitliterals.py (new), exitcensus.py (--literals, census_bare, render_bare, _sources), tests/test_exitcensus_literals.py (23 pass with the existing exitcensus tests), warrants +9, mutants.regex: 3 stale scopes re-pointed (census to _sources, path_of to exitliterals.dist_path) and 7 new declared mutants, MUTATE_LINT clean. RUNNING: bazel test //corpus/... (the whole corpus grid; my local runner run errored every cell for want of the suite's venv, a harness fault not a finding). THEN: read survivors, regenerate corpus/mutants-baseline.txt only if the runner says so, cut a review ref with cut_ref.py, send github-82 with the design answers.",
       "evidence": "2026-11-23T08:08:06Z: 2026-11-23: held behind W2839 (github-00: one stack at a time; b113 is in the gate). | 2026-11-23T10:42:54Z: held behind W2811 (github-00: one stack at a time) | 2026-11-25T21:17:22Z: 2026-11-25: read luthen-observability:W1715. The ask names corpus.exitcensus (reads only EXIT_<NAME> = <int>), NOT pycodemod/exit.py (that is the sys.exit and SystemExit census, which already reads sys.exit and raise SystemExit but not literals returned from *main). Next is a design note, then the mode with a baseline that may only fall. | 2026-11-28T18:00:44Z: 2026-11-28 github-82's working-set triage (luthen's, by git): returned to ready because git shows no live work for this card: no branch or review ref and no scratch worktree names it. A working card is pinned into every published round, so a card with no live work filled the round and crowded the round check. It goes back to work with a new ref or tree. | 2026-11-28T18:11:39Z: 2026-11-28 design v1 in git objects: wip/mtools-W2830 c913aa71be5e7dce8a38a9531f6fc1ecd9d4bb90 (parent main 4048d08f). W2830's salience is 436.9 and downstream 1936 by the real edge enables luthen-observability:W1715 (read from luthen's ref e4a23db2, review-scripts/bare_exit_scan.py): no tag places it. | 2026-11-28T18:20:26Z: 2026-11-28 BUILD in scratch mtools-W2830 (opened by mikemol-scratch --dist corpus): new corpus/src/mikemol/corpus/exitliterals.py (BareExit, bare_exits, bare_detail, dist_path, bare_key: luthen's three rules adopted, a site counted once under its innermost function, a raised call not counted twice), exitcensus.py gains --literals (census_bare, render_bare, a baseline that also carries bare keys, plain census exit status unchanged) with the walk factored into _sources and path_of delegating to exitliterals.dist_path. The pycheck gate refused the first write for the import and its use in two edits (the grain, W2902's exact case) so exitcensus.py went in ONE Write. Plants first was not possible to enforce: pycheck's mypy refuses a test that names a function not yet written, so the implementation was admitted first and the plants second. | 2026-12-03T19:54:23Z: 2026-12-03 released from working: no ref, commit or live scratch work since 2026-12-01 (criterion on W3355, github-20 option 1). Ready, not dropped, next step unchanged.",
       "issued_at": "2026-11-21T19:32:01Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W1715",
-      "last_worked": "2026-12-03T19:54:23Z",
+      "last_worked": "2026-12-19T02:31:55Z",
       "ticks_blocked": 0,
       "weight": 6,
       "completed": null,
@@ -65831,19 +65861,23 @@
     {
       "symbol": "W2853",
       "title": "transcriptstruct --kinds refuses an unknown block kind and points at --human or --prose --speakers (skills:W83 observation)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2834"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3810",
+        "W3811",
+        "W3812"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "On the bazel run send github-00 the sha and verdict; then the zero-hit note (print the block kinds present when a grep finds nothing), also in the existing module",
       "evidence": "2026-11-21T21:48:28Z: 2026-11-21 READ: transcriptstruct/src/mikemol/transcriptstruct/cli.py main passes --kinds straight to grep_blocks as block_kinds (query.py line 201 filters block.kind in block_kinds), so an unknown kind matches nothing and prints a count of zero hits. DESIGN: block kinds are an OPEN set (the decoder keeps whatever type the record carries, blocks.py lines 79 and 114, with \"?\" for a non-string), so a closed whitelist would refuse a legitimate new kind (image, redacted_thinking). The refusal is therefore on the SPEAKER names, which the tool documents (cli.py _DEFAULT_SPEAKERS is human, peer, assistant; --prose --speakers and --human take them): refuse any --kinds value that is a speaker kind, exit 2 with a message that names --human and --prose --speakers, as argparse already refuses an unknown flag. A kind that is neither a speaker nor in this transcript is still a quiet zero, so ALSO print on a zero-hit --grep the block kinds the transcript does carry (the stats mode already counts them). Both are planted in the existing transcriptstruct tests (a speaker kind refused naming the right flags, a real block kind unchanged, a zero-hit grep names the kinds present). A transcriptstruct-only change, not a hooks stack, so the shard guard does not apply; the round check will. | 2026-11-21T23:03:21Z: 2026-11-21 BUILT on main 6b54fed2: review/W2853-kinds-refuses-speakers 300b89f8ec63131f78442eb27805bb2f10f32468 (transcriptstruct only: cli.py, tests/test_cli.py, warrants.bib; a non-hooks stack, no shard guard). WHAT: _refuse_speakers(kinds) in cli.py, called in the --grep branch, refuses any --kinds value that is a speaker name (human, peer, assistant, the documented _DEFAULT_SPEAKERS) with exit 2 through the parser own error: --kinds takes block kinds (text, thinking, tool_use, tool_result), not speaker kinds (human); use --human TEXT or --prose --speakers human. A real block kind is NOT refused, since block kinds are an open set (a whitelist would refuse a new legitimate kind). The helper holds it because main was at the local-variable cap. TESTS (2, in the EXISTING test_cli.py): the speaker kind is refused naming --human TEXT and --prose --speakers human; the control, --kinds text, still runs and prints its denominators line. 223 transcriptstruct tests pass in the tree, pycheck admits both py files, warrants +2. NOT DONE HERE: the second half of the original ask, a zero-hit --grep naming the block kinds the transcript does carry (stays on this card); the bazel run at the sha is running. | 2026-11-22T00:24:21Z: 2026-11-21 PARKED. github-00 PASS-SUBMIT of W2853 review/W2853-kinds-refuses-speakers 300b89f8ec63131f78442eb27805bb2f10f32468 (main 6b54fed2). CONDITION: submits AFTER b112. Bazel green at the sha (42 of 42, BES 374b13b4-292d-402e-9f24-bc6ba16402d1). The second half (a zero-hit grep naming the block kinds the transcript carries) is still on this card. | 2026-11-30T00:05:43Z: 2026-11-29: the first half is not on main (no _refuse_speakers in transcriptstruct at 1bc856a7). The reviewed cut review/W2853-kinds-refuses-speakers 300b89f8 (github-00 PASS-SUBMIT, conditioned on after b112, which landed) applies unchanged: transcriptstruct is byte-identical between its base 6b54fed2 and main (git diff empty), merge-tree is clean, and the three files of the scratch tree match the reviewed commit. SUBMITTED as a one-commit stack frozen from that scratch tree. The second half (a zero-hit grep naming the block kinds present) stays on this card. | 2026-11-30T00:06:28Z: SUBMIT REFUSED 2026-11-29 by the round check before the gate: about 69 ready round cards (W2632 first, W3267 among them) are named and W2853 is not in the round, the same refusal as W3298. Not routed around. The cut stays reviewed (github-00 PASS-SUBMIT) and byte-applicable, stack file in the scratchpad. The working cards I have been on this session (W2850, W2852, W2853, W3298) sit outside the published round, so the check asks for the round cards first: next work goes to W3267 (in the round, with a design on its card).",
       "issued_at": "2026-11-21T21:48:03Z",
       "minted_during": "interrupt",
       "caused_by": "W2834",
-      "last_worked": "2026-11-30T00:06:28Z",
+      "last_worked": "2026-12-19T02:57:25Z",
       "ticks_blocked": 0,
       "weight": 4,
       "completed": null
@@ -65851,19 +65885,22 @@
     {
       "symbol": "W2854",
       "title": "transcriptstruct --extract replaces an attached image with a placeholder or takes --no-images (skills:W83 observation)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2834"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3813",
+        "W3814"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Run bazel //transcriptstruct:all at 04da9266 after the W2853 run ends, send github-00 both shas (W2853 first, W2854 on it)",
       "evidence": "2026-11-21T23:06:07Z: 2026-11-21 BUILT on top of W2853 (300b89f8): review/W2854-extract-no-images 04da9266f8a95c67070d8666c2f2ee0bbd83ddef, parent W2853 so the diff is the delta; transcriptstruct only (cli.py, tests/test_cli.py, warrants.bib), a non-hooks stack. CHOICE: a --no-images flag on --extract, NOT a default placeholder. The decoder principle (blocks.py, test_an_unknown_block_is_kept_whole_and_marked_undecoded) is that an undecoded block is kept whole and never truncated, so a default elision would drop bytes unasked; the flag leaves every default read unchanged and lets --extract be used on a record carrying a screenshot. WHAT: --no-images replaces every base64 data string in an UNDECODED block with <N chars of base64 omitted>, keeping the other keys (the media type stays). Only an undecoded block is parsed and re-written (its text is the record own JSON); a decoded block text is prose and is never parsed, so a message that looks like JSON is left exactly as it is. Helpers _without_image_data, _elided; _extract takes a keyword elide. TEST (1, in the EXISTING test_cli.py): a record with a text block and a 5000 character image prints the base64 whole by default, and with --no-images prints <5000 chars of base64 omitted>, the text block and the media type intact. 224 transcriptstruct tests pass, pycheck admits both py files, warrants +1. NOT DONE: the bazel run at the sha (the W2853 run is still using the box), github-00 review. | 2026-11-22T00:24:22Z: 2026-11-21 PARKED. github-00 PASS-SUBMIT of W2854 r2 review/W2854-extract-no-images-r2 d69be5f9feed3505bd95c9eb0796fd5a9b9e4107 (parent r1 04da9266, W2853 300b89f8). CONDITION: bazel green at the sha (met: 42 of 42, BES 1072f93f-3d8f-4610-9856-bc9279074249), submits AFTER b112 and after W2853.",
       "issued_at": "2026-11-21T21:48:03Z",
       "minted_during": "interrupt",
       "caused_by": "W2834",
-      "last_worked": "2026-11-24T01:01:43Z",
+      "last_worked": "2026-12-19T03:17:41Z",
       "ticks_blocked": 0,
       "weight": 4,
       "completed": null
@@ -70731,20 +70768,23 @@
     {
       "symbol": "W3106",
       "title": "W2356 unit 6: resume takes priority over spawning has no code: drum sees no SIGCONT, so decide where the rule lives (guard admission or drum) and ask the operator whether a guard-query resume satisfies 'when drum says it is OK'",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "velocity"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3790"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "2026-11-28T05:50:19Z: 2026-11-28 luthen-observability's proposed resume window, symmetric with the 2026-11-05 trip (kine p99 over 4 for 6 samples): resume when the guard's own query is back under 4 for 6 CONSECUTIVE samples, samples counted never elapsed time, loadavg under drum's ceiling an optional second gate. It is the policy row's resume_hold (a sample count) in fence; the value 6 and the second gate are not set anywhere, and the operator's wording (2026-11-05, host line 384529: 'resume when drum says it is OK') is not yet answered for a guard-query resume. Nothing blocks W2360's rehearsal on this. | 2026-11-28T17:31:04Z: 2026-11-28 W3147 (github-82's layers audit of the composed top 20): TWO CHANGES. (1) The gate-repair tag is dropped: landing this card repairs no gate that is red or blocked now (no open gate-red card, stacks land); it decides where a resume rule lives. (2) The enables edge to W2360 is cleared: this card's own 2026-11-28 evidence says 'Nothing blocks W2360's rehearsal on this', so the edge was not a prerequisite.",
       "issued_at": "2026-11-28T05:49:43Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W2028",
-      "last_worked": "2026-11-28T17:31:04Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T00:56:35Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3107",
@@ -73241,7 +73281,7 @@
     {
       "symbol": "W3234",
       "title": "A gate record names the sha and tree it judged and its own target count: the gate runs from a git snapshot, never a working tree with a reused target file (W2902 row U1)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W3217"
       ],
@@ -73249,16 +73289,22 @@
         "bazel",
         "gate-repair"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3780",
+        "W3781",
+        "W3782",
+        "W3783"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Read where stackgate builds the tree it gates and where the run's target count is available; then add tree id and target count to the landing and refusal rows in commit_span, test first, on a wip ref based on the in-flight hooks ref so the two do not collide.",
       "evidence": "2026-11-29T05:34:32Z: 2026-11-29 RECONCILED (mtools:R6): this card is the gate record own form; W3217 (the cut tool refuses a ref without a green gate and a REACH section) consumes it, so W3234 now enables W3217 and is DUE BEFORE the next gate record is cited (2026-12-02), earlier than the W3226 design note. | 2026-12-17T23:30:28Z: 2026-12-17 READ (main c811ffa): no gate record names what it judged. gate_ledger.py rows are time, gate, status, seconds, start, end, host. commit_span.py landing rows carry the commit sha but no tree id and no target count; refusal rows (the ones a red gate leaves) carry neither sha nor tree. stackpin.py records the pinned entry trees at submit and release deletes them when the run ends, so they do not survive as a record. The card is past its due date of 2026-12-02.",
       "issued_at": "2026-11-29T05:17:17Z",
       "minted_during": "interrupt",
       "caused_by": "W2902",
-      "last_worked": "2026-12-17T23:30:28Z",
+      "last_worked": "2026-12-18T23:54:34Z",
       "ticks_blocked": 0,
-      "due": "20261202"
+      "due": "20261202",
+      "completed": null
     },
     {
       "symbol": "W3236",
@@ -81728,20 +81774,21 @@
     {
       "symbol": "W3675",
       "title": "mutantcell: the check runs under a util-linux prlimit argv prefix, and a missing prlimit reads CANNOT_RUN, never the inherited cap",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W2640"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-18T22:35:58Z: 2026-12-18 BUILT as wip ref wip/mtools-W3675-s2 ae41815cf (base main 2827a83f2): mutantcell eval.run takes the cap and spawns under prlimit --cpu=N; missing prlimit raises CannotRunError, main returns CANNOT_RUN with no record; 2 new tests, 2 declared mutants (prlimit-cap-dropped, missing-prlimit-runs-bare), 2 warrants generated. Checked in extract x184 under the session scratchpad: ruff, format, mypy, pytest, mutant lint clean, mutants_gen changes nothing else. Not submitted: needs a hooks companion for the pace guard and whole review. Extract x184 and its tar and temp index removed after this note. | 2026-12-18T23:19:12Z: 2026-12-18 stack15 cut on main 722463fdb: wip/mtools-W3769-s2 f386795a2 (hooks companion: vlogdetach through runproc.detach, hooks pyproject count 28 to 26) then wip/mtools-W3675-s3 41561e25f (this card). Extracts x186 (hooks) and x184 (mutantcell) under the session scratchpad: ruff, format, mypy, tests, warrants, graph, sites and mutant lint clean; shard dry run None. Extract x186 and its tar and temp index removed after this note. Sent whole for review, no slot word asked. | 2026-12-18T23:26:13Z: 2026-12-18 host REVISE F1/F2 fixed in wip/mtools-W3675-s3 9e14fe89e: prlimit_path returns str and raises CannotRunError itself, run has no branch; the missing-prlimit test plants shutil.which; mutant missing-prlimit-is-not-refused (raise to return sys.executable) is killed by the CANNOT_RUN assertion. F5 read: kubectl exec on the buildbuddy executor pod (read-only ls) shows /usr/bin/prlimit present in the executor image; local host /usr/bin/prlimit. Checks in extract x188 (removed with its tar): ruff, format, mypy, pytest, mutant lint clean, warrants no drift. Card for F3 (cap_note reads the harness cap) goes under W3676.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-18T22:35:58Z: 2026-12-18 BUILT as wip ref wip/mtools-W3675-s2 ae41815cf (base main 2827a83f2): mutantcell eval.run takes the cap and spawns under prlimit --cpu=N; missing prlimit raises CannotRunError, main returns CANNOT_RUN with no record; 2 new tests, 2 declared mutants (prlimit-cap-dropped, missing-prlimit-runs-bare), 2 warrants generated. Checked in extract x184 under the session scratchpad: ruff, format, mypy, pytest, mutant lint clean, mutants_gen changes nothing else. Not submitted: needs a hooks companion for the pace guard and whole review. Extract x184 and its tar and temp index removed after this note. | 2026-12-18T23:19:12Z: 2026-12-18 stack15 cut on main 722463fdb: wip/mtools-W3769-s2 f386795a2 (hooks companion: vlogdetach through runproc.detach, hooks pyproject count 28 to 26) then wip/mtools-W3675-s3 41561e25f (this card). Extracts x186 (hooks) and x184 (mutantcell) under the session scratchpad: ruff, format, mypy, tests, warrants, graph, sites and mutant lint clean; shard dry run None. Extract x186 and its tar and temp index removed after this note. Sent whole for review, no slot word asked. | 2026-12-18T23:26:13Z: 2026-12-18 host REVISE F1/F2 fixed in wip/mtools-W3675-s3 9e14fe89e: prlimit_path returns str and raises CannotRunError itself, run has no branch; the missing-prlimit test plants shutil.which; mutant missing-prlimit-is-not-refused (raise to return sys.executable) is killed by the CANNOT_RUN assertion. F5 read: kubectl exec on the buildbuddy executor pod (read-only ls) shows /usr/bin/prlimit present in the executor image; local host /usr/bin/prlimit. Checks in extract x188 (removed with its tar): ruff, format, mypy, pytest, mutant lint clean, warrants no drift. Card for F3 (cap_note reads the harness cap) goes under W3676. | 2026-12-19T00:58:19Z: Landed 6d78234a4 on origin/main with companion 0d5eb18ca (stack15).",
       "issued_at": "2026-12-18T12:34:08Z",
       "minted_during": "interrupt",
       "caused_by": "W2640",
-      "last_worked": "2026-12-18T23:26:13Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T00:58:19Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T005819Z"
     },
     {
       "symbol": "W3676",
@@ -83543,11 +83590,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-19T00:31:24Z: 2026-12-18 BUILT as wip ref wip/mtools-W3772-s2 b343717e7 (on the W3675 tip 9e14fe89e, so it rides after stack15 lands): cap_note takes the check's cap; test plants a runner with no limit; mutant cap-note-names-every-kill. Checked in extracts x189 and x190 under the session scratchpad: ruff, format, mypy, pytest, mutant lint clean, 1 warrant generated. Extracts and tars removed after this note. Not submitted: needs a hooks companion and whole review. | 2026-12-19T01:56:37Z: 2026-12-18 stack16 cut on main 6d78234a4: wip/mtools-W3797-s2 0e1ea9757 (hooks companion: vlogforms through runproc.stream_lines, hooks pyproject count 26 to 24) then wip/mtools-W3772-s3 e1474b270 (this card, same content as wip/mtools-W3772-s2 b343717e7 re-based). Hooks checked in extracts x191 to x193 (ruff, format, mypy, 51 tests, mutant lint, generators) and mutantcell earlier (x189, x190); shard dry run None. Extracts, tars and temp indexes removed after this note. Sent whole for review.",
       "issued_at": "2026-12-18T23:26:14Z",
       "minted_during": "interrupt",
       "caused_by": "W3675",
-      "last_worked": null,
+      "last_worked": "2026-12-19T01:56:37Z",
       "ticks_blocked": 0
     },
     {
@@ -83601,6 +83648,726 @@
       "issued_at": "2026-12-18T23:27:09Z",
       "minted_during": "interrupt",
       "caused_by": "W2797",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3776",
+      "title": "mtools presubmit design note: ref-to-stack step, submit_problem reporting every refusal, exit codes 0, 4 and 7",
+      "status": "ready",
+      "enables": [
+        "W2798"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:30:22Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2798",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3777",
+      "title": "mtools presubmit: the extra check for a console script declared in pyproject and absent from the BUILD venv rule",
+      "status": "ready",
+      "enables": [
+        "W2798"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:30:22Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2798",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3778",
+      "title": "mtools presubmit: the extra check for a declared mutant row whose pattern no longer applies after a source edit",
+      "status": "ready",
+      "enables": [
+        "W2798"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:30:22Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2798",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3779",
+      "title": "mtools presubmit: the extra check for a launcher absent from a suite's data",
+      "status": "ready",
+      "enables": [
+        "W2798"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:30:22Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2798",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3780",
+      "title": "commit_span landing rows carry the tree id the gate judged, test first",
+      "status": "ready",
+      "enables": [
+        "W3234"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:54:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3234",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3781",
+      "title": "commit_span landing rows carry the gate run's target count, test first",
+      "status": "ready",
+      "enables": [
+        "W3234"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:54:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3234",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3782",
+      "title": "commit_span refusal rows carry the sha and tree id of the stack the gate refused",
+      "status": "ready",
+      "enables": [
+        "W3234"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:54:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3234",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3783",
+      "title": "commit_span refusal rows carry the target count the refused run reached",
+      "status": "ready",
+      "enables": [
+        "W3234"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-18T23:54:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3234",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3784",
+      "title": "submit refusals design note: the Clear, Refused and Unjudged result type and which unjudged checks stop a stack",
+      "status": "ready",
+      "enables": [
+        "W2803"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T00:32:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2803",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3785",
+      "title": "submit refusals: the result type itself, with a test per value",
+      "status": "ready",
+      "enables": [
+        "W2803"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T00:32:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2803",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3786",
+      "title": "submit refusals: stackimports, stackempty and stackbuildfiles return the result type and report Unjudged where they cannot look",
+      "status": "ready",
+      "enables": [
+        "W2803"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T00:32:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2803",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3787",
+      "title": "submit refusals: flakegate returns the result type and reports Unjudged where nothing could be read",
+      "status": "ready",
+      "enables": [
+        "W2803"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T00:32:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2803",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3788",
+      "title": "submit refusals: shardgate, aheadrefusal, round_wire, ratchet_pace and testgate return the result type",
+      "status": "ready",
+      "enables": [
+        "W2803"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T00:32:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2803",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3789",
+      "title": "submit_problem: collect every check's result and decide per check whether Unjudged stops the stack",
+      "status": "ready",
+      "enables": [
+        "W2803"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T00:32:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2803",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3790",
+      "title": "velocity resume rule: decide whether it lives in guard admission or in drum, from what each can observe",
+      "status": "ready",
+      "enables": [
+        "W3106"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Ask luthen-observability for a would-admit answer from drum (a no-op query whose exit status is the admission), then the resume rule reads it in guard admission.",
+      "evidence": "2026-12-19T01:29:33Z: 2026-12-18 READ (luthen-observability checks/drum_pacing.py docstring, no change made): drum's only input is the text of /proc/loadavg (read_load in main.rs), compared to an integer multiple of nproc (DRUM_MAXLOAD); it holds each execve while load is over the ceiling and reports 'held N of them' when it releases. No query that answers 'would drum admit now' is exposed: the only observable is a held exec. So per the host ruling the resume rule has no drum state to read yet, and exposing one is the blocker.",
+      "issued_at": "2026-12-19T00:56:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3106",
+      "last_worked": "2026-12-19T01:29:33Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3791",
+      "title": "velocity resume rule: ask the host whether a guard-query resume satisfies 'when drum says it is OK'",
+      "status": "done",
+      "enables": [
+        "W3106"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T00:58:56Z: 2026-12-18 host ruling (no operator needed): a guard query alone does not satisfy 'when drum says it is OK'. Resume when the guard's query is under 4 for 6 consecutive samples AND drum itself reports it would admit (drum's own admission state is a required second gate, read not recomputed; the operator said drum needs both 1m and 15m load under one threshold, host L171544, and that drum-held commands do not show in loadavg, L171564). The rule lives in guard admission. Caveat from the host: it found no hit for the operator's 2026-11-05 wording in its transcript; the original line and uuid must be cited on the card, and if that text says more than quoted it wins. If drum exposes no readable admit state, that is the blocker for the resume rule. No commit: ruling only.",
+      "issued_at": "2026-12-19T00:56:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3106",
+      "last_worked": "2026-12-19T00:58:56Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T005856Z"
+    },
+    {
+      "symbol": "W3792",
+      "title": "Ask luthen-observability for a drum would-admit query whose answer is its own admission state, so the resume rule cites it",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "velocity"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read luthen-observability's reply in this repo's inbox; if it names a luthen-observability waypoint, block this card on it by citation.",
+      "evidence": "2026-12-19T01:29:48Z: 2026-12-18 letter written to luthen-observability inbox/2026-12-18-mtools-drum-would-admit-query.md (no live session of that repo was listed). Waits on its answer.",
+      "issued_at": "2026-12-19T01:29:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3790",
+      "last_worked": "2026-12-19T01:29:48Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3793",
+      "title": "shardgate raises_in: a new target or BUILD file born with shards above 1 is refused, test first",
+      "status": "ready",
+      "enables": [
+        "W2808"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T01:30:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2808",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3794",
+      "title": "read the operator line the born-unsharded rule cites (host transcript line 297947) and record it on the card",
+      "status": "ready",
+      "enables": [
+        "W2808"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T01:30:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2808",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3795",
+      "title": "fleet read: which repositories hold a shards or shard_count value in a BUILD file",
+      "status": "ready",
+      "enables": [
+        "W2808"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T01:30:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2808",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3796",
+      "title": "fleet read: for each such repository, whether it lands through mikemol-commit at a pin carrying the shard guard",
+      "status": "ready",
+      "enables": [
+        "W2808"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T01:30:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2808",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3797",
+      "title": "check_mutants: recut review/W2812-runner-settings-header onto current main by merge-tree and regenerate its warrants",
+      "status": "ready",
+      "enables": [
+        "W2812"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T01:57:41Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2812",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3798",
+      "title": "check_mutants: run test_mutate_runner, ruff and mypy_check_mutants on the W2812 recut as bazel targets",
+      "status": "ready",
+      "enables": [
+        "W2812"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T01:57:41Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2812",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3799",
+      "title": "check_mutants: send the W2812 recut whole for review with the gatetargets parser reading",
+      "status": "ready",
+      "enables": [
+        "W2812"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T01:57:41Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2812",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3800",
+      "title": "mutantcell test_eval: the uncapped-kill test passes a cap under any finite hard CPU limit a runner may hold, and the no-limit test asserts it",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "mutantcell"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T03:14:51Z: 2026-12-18: stack16 (tip e1474b270) REFUSED by the gate on //mutantcell:test_eval, culprit entry 2/2 W3772; BES 25e9c57e-f957-43f6-8b85-f32c6561c564. The uncapped-kill test passed _NO_CAP_S = 10**9, above the sandbox hard CPU limit, so prlimit printed 'failed to set the CPU resource limit: Operation not permitted' and the note was not silent. Fix: cap at or below the hard limit read at run time. Nothing landed; no resubmit without a new review and slot word. | 2026-12-19T03:16:24Z: 2026-12-18: recut wip/mtools-W3772-s4 (test_eval.py only: the SIGKILL-without-a-cap test passes _CAP_CPU again; cap_note's silent cases keep _NO_CAP_S since cap_note runs no prlimit). Checked in extract x194 under prlimit --cpu=3600:3600: 32 passed. Removing scratchpad directory x194 and its tar now. | 2026-12-19T03:16:51Z: 2026-12-18: stack17 (tip 59264a95b, wip/mtools-W3772-s4, base 6d78234a4, vlogforms W2219 companion kept) sent to the host for whole review; no slot word held. Waiting on the host review and slot word.",
+      "issued_at": "2026-12-19T02:02:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3772",
+      "last_worked": "2026-12-19T03:16:51Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W3801",
+      "title": "hooks vlogforms.run_wrapped: close the pipe and wait the child when on_line raises or iteration stops early",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:02:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2219",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3802",
+      "title": "check_mutants: read how the runner reads the dist graph (selected_tests, staged_files, _cone) and the per-test reads edges, and record it on the card",
+      "status": "ready",
+      "enables": [
+        "W2821"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:03:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2821",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3803",
+      "title": "check_mutants: plant a kill by a test whose closure contains the mutated module and keep it a kill",
+      "status": "ready",
+      "enables": [
+        "W2821"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:03:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2821",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3804",
+      "title": "check_mutants: plant a kill by a test outside the module's cone and read it as an ERRORED cell with both causes named",
+      "status": "ready",
+      "enables": [
+        "W2821"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:03:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2821",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3805",
+      "title": "check_mutants: decide how a test that reaches a module only by subprocess or a declared read is treated, and send github-00 the design",
+      "status": "ready",
+      "enables": [
+        "W2821"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:03:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2821",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3806",
+      "title": "W2830a: recut exitliterals.py (bare exit scan) onto main as git objects on a wip ref",
+      "status": "ready",
+      "enables": [
+        "W2830"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:31:55Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2830",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3807",
+      "title": "W2830b: recut exitcensus --literals mode and its baseline onto main as git objects",
+      "status": "ready",
+      "enables": [
+        "W2830"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:31:55Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2830",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3808",
+      "title": "W2830c: recut the exitcensus literals tests, warrants and mutants.regex rows, then run the local check recipe",
+      "status": "ready",
+      "enables": [
+        "W2830"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:31:55Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2830",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3809",
+      "title": "W2830d: review ref and send the design answers to luthen-observability:W1715 reviewer",
+      "status": "ready",
+      "enables": [
+        "W2830"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:31:55Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2830",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3810",
+      "title": "W2853a: check review/W2853 cut 300b89f8 still applies to current main (transcriptstruct diff, merge-tree)",
+      "status": "ready",
+      "enables": [
+        "W2853"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:57:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2853",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3811",
+      "title": "W2853b: land the reviewed _refuse_speakers cut in a stack with a hooks companion",
+      "status": "ready",
+      "enables": [
+        "W2853"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:57:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2853",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3812",
+      "title": "W2853c: zero-hit --grep prints the block kinds the transcript carries, with test and warrant",
+      "status": "ready",
+      "enables": [
+        "W2853"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T02:57:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2853",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3813",
+      "title": "W2854a: check review/W2854-extract-no-images-r2 d69be5f9 still applies to current main",
+      "status": "ready",
+      "enables": [
+        "W2854"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T03:17:41Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2854",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3814",
+      "title": "W2854b: land the reviewed --no-images cut after W3811, in a stack with a hooks companion",
+      "status": "ready",
+      "enables": [
+        "W2854"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T03:17:41Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2854",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3815",
+      "title": "Rename test_run_folds_a_kill_without_a_cpu_cap and fix its docstring: it passes a cap now (host nit, stack17)",
+      "status": "ready",
+      "enables": [],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T03:18:30Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3800",
       "last_worked": null,
       "ticks_blocked": 0
     }

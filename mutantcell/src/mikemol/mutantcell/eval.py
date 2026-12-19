@@ -296,8 +296,8 @@ def wait_for_check(p: subprocess.Popen[bytes], wall: int) -> tuple[bytes | None,
             )
 
 
-def cap_note(rc: int) -> str:
-    """Say so when a child was killed at the CPU cap.
+def cap_note(rc: int, cap: int) -> str:
+    """Say so when a child was killed at the CPU cap it was given (`cap` seconds, W3772).
 
     A child killed at the CPU cap (SIGKILL now that soft == hard; SIGXCPU before) left only its
     last output line, which says nothing about why it died. The verdict is unchanged (any nonzero
@@ -309,10 +309,9 @@ def cap_note(rc: int) -> str:
     """
     if rc not in {-signal.SIGKILL, -signal.SIGXCPU}:
         return ""
-    cap = resource.getrlimit(resource.RLIMIT_CPU)[1]
     used = resource.getrusage(resource.RUSAGE_CHILDREN)
     cpu_s = used.ru_utime + used.ru_stime
-    if cap != resource.RLIM_INFINITY and cpu_s >= _CAP_FRACTION * cap:
+    if cpu_s >= _CAP_FRACTION * cap:
         return (
             f"exceeded its {cap}s CPU cap ({cpu_s:.1f}s used; killed by "
             f"{signal.Signals(-rc).name}) \N{EM DASH} the mutation made it spin, which is a flip"
@@ -361,7 +360,7 @@ def run(check: str, claim: str, wall: int, cpu: int) -> tuple[bool, str]:
     # `Popen.returncode` is `int | Any` in typeshed (None before the child exits): narrowed at the
     # read. After communicate() it is always an int.
     rc = cast("int", p.returncode)
-    note = cap_note(rc)
+    note = cap_note(rc, cpu)
     if note:
         return True, note
     return rc != 0, last_line(out)

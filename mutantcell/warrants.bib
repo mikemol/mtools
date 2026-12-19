@@ -722,3 +722,10 @@
   claim  = {W3675: no prlimit, no bare run: CANNOT_RUN with no record, naming the tool.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_eval.py -k test_a_missing_prlimit_is_cannot_run_and_the_check_never_runs},
 }
+
+@misc{mutantcell-eval-cap-kill-is-named-by-the-cap-the-check-was-given-not-the-runners,
+  section = {eval},
+  title  = {W3772: this runner holds no CPU cap, and the check's own cap still reads in the reason},
+  claim  = {W3772: this runner holds no CPU cap, and the check's own cap still reads in the reason.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_eval.py -k test_a_cap_kill_is_named_by_the_cap_the_check_was_given_not_the_runners},
+}

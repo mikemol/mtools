@@ -61,3 +61,6 @@ src/mikemol/mutantcell/eval.py|prlimit-cap-dropped|            \[tool, f"--cpu=\
 
 # A host without prlimit cannot cap the check: it is refused, and no argv is ever built.
 src/mikemol/mutantcell/eval.py|missing-prlimit-is-not-refused|        raise CannotRunError\(msg\)|        return sys.executable|def=prlimit_path
+
+# Only a kill that burned at least 90% of the check's own cap is named a cap kill.
+src/mikemol/mutantcell/eval.py|cap-note-names-every-kill|    if cpu_s >= _CAP_FRACTION \* cap:|    if cpu_s >= 0 * cap:|def=cap_note

@@ -25,6 +25,7 @@ _PEAK = 4096
 _SRC_ROOT = Path(cell_eval.__file__).parents[2]
 _MIB = 1024 * 1024
 _SPIN_CAP_S = 1
+_NO_CAP_S = 10**9
 _MEM_CAP_MB = 300
 _ALLOC_MB = 600
 _RUN_TIMEOUT_S = 120
@@ -310,9 +311,9 @@ def test_run_reads_a_check_that_cannot_be_spawned_as_a_flip(
 
 def test_cap_note_is_silent_for_an_exit_that_was_not_a_cap_kill() -> None:
     """Exit 0, an ordinary failure and an uncapped SIGKILL carry no cap note."""
-    assert not cell_eval.cap_note(0)
-    assert not cell_eval.cap_note(1)
-    assert not cell_eval.cap_note(-signal.SIGKILL)
+    assert not cell_eval.cap_note(0, _NO_CAP_S)
+    assert not cell_eval.cap_note(1, _NO_CAP_S)
+    assert not cell_eval.cap_note(-signal.SIGKILL, _NO_CAP_S)
 
 
 # --- main, in process: the staging, the record, the baseline canary, the OOM deferral -----------
@@ -528,3 +529,11 @@ def test_a_missing_prlimit_is_cannot_run_and_the_check_never_runs(
     assert not ran.exists()
     assert not (tmp_path / "out.json").exists()
     assert "prlimit is not on PATH" in capsys.readouterr().err
+
+
+def test_a_cap_kill_is_named_by_the_cap_the_check_was_given_not_the_runners(tmp_path: Path) -> None:
+    """W3772: this runner holds no CPU cap, and the check's own cap still reads in the reason."""
+    check = _check(tmp_path, "while True:", "    pass")
+    flipped, why = cell_eval.run(check, "c", _LONG_WALL_S, _SPIN_CAP_S)
+    assert flipped
+    assert why.startswith(f"exceeded its {_SPIN_CAP_S}s CPU cap (")
