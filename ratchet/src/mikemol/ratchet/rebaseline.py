@@ -47,11 +47,44 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-from mikemol.ratchet import declaration, expression, fleetcensus
+from mikemol.ratchet import declaration, exemptions, expression, fleetcensus
 from mikemol.ratchet.declaration import DeclarationError
 
 NAME = "rebaselines.json"
 _WARRANT = re.compile(r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}:[0-9]+$")
+_NO_KEYS = "[tool.ruff.lint.per-file-ignores]\n"
+
+
+def new_glob_refusals(repo: Path, before: Path) -> list[str]:
+    """Name every pyproject that gained a glob key its tree before did not have (W2484, W2387).
+
+    ⚑ A GLOB KEY HIDES HOW MANY ENTRIES IT HOLDS: collapsing a file's keys into `tests/*.py` lowers
+    the plain exemption count while the files it covers stay the same or grow, so it reads as
+    paydown. It is judged against the keys the tree before already had (`exemptions.new_globs`), so
+    the house globs that exist stay. A pyproject the tree before did not have is judged against no
+    keys, so each glob in it is new.
+
+    Returns:
+        one line per new glob key, in path order; a pyproject that cannot be read is left to
+        `unjudged`.
+
+    """
+    found: list[str] = []
+    for row in fleetcensus.census_repo(repo):
+        if row.kind != "exemption":
+            continue
+        was = before / row.ratchet
+        try:
+            now_text = (repo / row.ratchet).read_text(encoding="utf-8")
+            head_text = was.read_text(encoding="utf-8") if was.is_file() else _NO_KEYS
+        except (OSError, UnicodeDecodeError):
+            continue
+        found.extend(
+            f"{row.ratchet}: a new glob key {key} stands for files whose entries it hides; "
+            "list each file instead"
+            for key in exemptions.new_globs(head_text, now_text) or []
+        )
+    return found
 
 
 class RebaselineError(ValueError):
@@ -123,11 +156,24 @@ def read(repo: Path) -> list[Rebaseline]:
 def values(repo: Path) -> dict[str, int | None]:
     """Read every ratchet value of a repository, by the path of its file.
 
+    ⚑ THE EXPANDED EXEMPTION ROW HAS ITS OWN KEY (W2481, github-cb): it shares its pyproject's path
+    with the plain `exemption` row, and a dict keyed by path kept only the later of the two, so a
+    rise in the plain count could never be seen. It is keyed `<path>#exemption-expanded`, which is
+    also the `ratchet` a rebaselines entry names to excuse a rise in it. BOTH counts only fall.
+
     Returns:
-        path to value, None where the file could not be read.
+        path to value (the expanded row under `<path>#exemption-expanded`), None where the file
+        could not be read.
 
     """
-    return {row.ratchet: row.value for row in fleetcensus.census_repo(repo)}
+    return {_key_of(row): row.value for row in fleetcensus.census_repo(repo)}
+
+
+def _key_of(row: fleetcensus.Row) -> str:
+    # The key a row is judged under: its path, and the expanded exemption row's path with its kind.
+    if row.kind == fleetcensus.EXPANDED:
+        return f"{row.ratchet}#{row.kind}"
+    return row.ratchet
 
 
 def refusals(
@@ -213,6 +259,7 @@ def check(repo: Path, before: Path) -> list[str]:
         *refusals(was, now, now_entries),
         *vanished(was, now, retired),
         *lost(read(before), now_entries),
+        *new_glob_refusals(repo, before),
     ]
 
 

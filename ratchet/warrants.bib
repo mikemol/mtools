@@ -1479,3 +1479,91 @@
   claim  = {The census never counts through a link, so it and the list agree.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_entries.py -k test_a_linked_pyproject_is_unread_by_the_census_and_lists_nothing},
 }
+
+@misc{ratchet-expanded-exemptions-glob-counts-once-in-the-exemption-row-and-per-tracked-file-in-the-expanded-row,
+  section = {exemptions},
+  title  = {Two rules on one glob are 2 plain; the glob matching three tracked files is 6 expanded},
+  claim  = {Two rules on one glob are 2 plain; the glob matching three tracked files is 6 expanded.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_a_glob_counts_once_in_the_exemption_row_and_per_tracked_file_in_the_expanded_row},
+}
+
+@misc{ratchet-expanded-exemptions-without-the-tracked-files-there-is-no-expanded-row-and-never-a-zero-one,
+  section = {exemptions},
+  title  = {Git could not list the repository: the plain row stays, the expanded one is left out},
+  claim  = {Git could not list the repository: the plain row stays, the expanded one is left out.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_without_the_tracked_files_there_is_no_expanded_row_and_never_a_zero_one},
+}
+
+@misc{ratchet-expanded-exemptions-pyproject-in-a-subdirectory-matches-the-tracked-files-under-its-own-directory,
+  section = {exemptions},
+  title  = {`sub/pyproject.toml`'s `tests/*.py` matches `sub/tests/*.py` only, not `other/tests/x.py`},
+  claim  = {`sub/pyproject.toml`'s `tests/*.py` matches `sub/tests/*.py` only, not
+            `other/tests/x.py`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_a_pyproject_in_a_subdirectory_matches_the_tracked_files_under_its_own_directory},
+}
+
+@misc{ratchet-expanded-exemptions-tracked-files-are-what-git-lists-and-a-non-checkout-gives-none,
+  section = {exemptions},
+  title  = {A real repository lists its staged files, relative; a plain directory is None},
+  claim  = {A real repository lists its staged files, relative; a plain directory is None.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_the_tracked_files_are_what_git_lists_and_a_non_checkout_gives_none},
+}
+
+@misc{ratchet-expanded-exemptions-unreadable-pyproject-is-unread-in-the-expanded-row-too,
+  section = {exemptions},
+  title  = {A pyproject read as linked has no text: both rows are UNREAD, never a zero expanded count},
+  claim  = {A pyproject read as linked has no text: both rows are UNREAD, never a zero expanded
+            count.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_an_unreadable_pyproject_is_unread_in_the_expanded_row_too},
+}
+
+@misc{ratchet-exemption-pair-two-exemption-rows-are-two-keys-and-neither-hides-the-other,
+  section = {exemptions},
+  title  = {The plain count and the expanded count of one pyproject are measured side by side},
+  claim  = {The plain count and the expanded count of one pyproject are measured side by side.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_exemption_pair.py -k test_the_two_exemption_rows_are_two_keys_and_neither_hides_the_other},
+}
+
+@misc{ratchet-exemption-pair-collapsing-keys-into-a-glob-lowers-the-plain-count-and-the-expanded-rise-is-refused,
+  section = {exemptions},
+  title  = {github-cb's rule: plain falls 6 to 2, expanded rises 6 to 10 (the glob matches five files)},
+  claim  = {github-cb's rule: plain falls 6 to 2, expanded rises 6 to 10 (the glob matches five
+            files). That is debt moved, not paid, so the rise of the expanded count is
+            refused although the plain count fell, and only the expanded count is named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_exemption_pair.py -k test_collapsing_keys_into_a_glob_lowers_the_plain_count_and_the_expanded_rise_is_refused},
+}
+
+@misc{ratchet-exemption-pair-fall-in-both-counts-needs-nothing,
+  section = {exemptions},
+  title  = {The control: dropping a key lowers both rows and the gate says nothing},
+  claim  = {The control: dropping a key lowers both rows and the gate says nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_exemption_pair.py -k test_a_fall_in_both_counts_needs_nothing},
+}
+
+@misc{ratchet-new-glob-refusal-collapsing-keys-into-a-new-glob-is-refused-and-the-key-is-named,
+  section = {exemptions},
+  title  = {The change that turns two file keys into `tests/*.py` adds a glob HEAD did not have},
+  claim  = {The change that turns two file keys into `tests/*.py` adds a glob HEAD did not have.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_collapsing_keys_into_a_new_glob_is_refused_and_the_key_is_named},
+}
+
+@misc{ratchet-new-glob-refusal-glob-key-head-already-had-is-not-new,
+  section = {exemptions},
+  title  = {The house `tests/*.py` stays: adding an ordinary key beside it is not a new glob},
+  claim  = {The house `tests/*.py` stays: adding an ordinary key beside it is not a new glob.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_glob_key_head_already_had_is_not_new},
+}
+
+@misc{ratchet-new-glob-refusal-pyproject-the-tree-before-did-not-have-is-judged-against-no-keys,
+  section = {exemptions},
+  title  = {A born pyproject holding a glob adds that glob; one holding only plain keys adds none},
+  claim  = {A born pyproject holding a glob adds that glob; one holding only plain keys adds none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_pyproject_the_tree_before_did_not_have_is_judged_against_no_keys},
+}
+
+@misc{ratchet-new-glob-refusal-change-that-adds-no-glob-says-nothing,
+  section = {exemptions},
+  title  = {The control: the same file before and after has no new key of any kind},
+  claim  = {The control: the same file before and after has no new key of any kind.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_change_that_adds_no_glob_says_nothing},
+}

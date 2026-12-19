@@ -34,6 +34,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from mikemol.procrun.proc import capture
+
 from mikemol.ratchet import declaration, exemptions, expression, kinds
 
 MAX_DEPTH = 4
@@ -44,6 +46,27 @@ _STAGING = frozenset({"scratch", "tmp"})
 _PRUNED = frozenset(
     {".git", ".venv", "node_modules", "__pycache__", "_build", ".kube", "worktrees"}
 )
+EXPANDED = "exemption-expanded"
+
+
+def tracked_files(repo: Path) -> list[str] | None:
+    """List the files git tracks in a repository, relative to it (W2481).
+
+    ⚑ THE EXPANDED EXEMPTION COUNT NEEDS THE TRACKED FILES (W2387): a glob key stands for each file
+    it matches, and only git says which files are the repository's. A repository git cannot list
+    (no `git`, not a checkout) gives None, so the expanded row is left out and never read as zero.
+
+    Returns:
+        the tracked paths, or None when git could not list them.
+
+    """
+    try:
+        done = capture(["git", "-C", str(repo), "ls-files", "-z"], cwd=repo)
+    except OSError:
+        return None
+    if done.returncode != 0:
+        return None
+    return [path for path in done.stdout.split("\0") if path]
 
 
 @dataclass(frozen=True)
@@ -158,7 +181,7 @@ def suppression_rows(repo: Path) -> list[Row]:
     return [Row(repo.name, "*.py", "suppression", total, kinds.FLOOR)] if seen else []
 
 
-def exemption_rows(repo: Path) -> list[Row]:
+def exemption_rows(repo: Path, tracked: list[str] | None = None) -> list[Row]:
     """List one `exemption` row per pyproject the repository carries (W2139).
 
     ⚑ AN EXEMPTION IS DEBT MOVED, NOT DEBT PAID (operator 2026-10-25): a counted allowlist entry
@@ -166,6 +189,16 @@ def exemption_rows(repo: Path) -> list[Row]:
     rise, so their sum reads unchanged and never as paydown. The row's value is
     `exemptions.count` of the file; an unreadable pyproject is `UNREAD`, not zero, and so is a
     linked one, which is never read through (W2306).
+
+    ⚑ THE EXPANDED COUNT IS A SECOND ROW UNDER A NEW NAME (W2481, W2387): given the tracked files
+    (`tracked_files`), each pyproject also gets an `exemption-expanded` row whose value is
+    `exemptions.count` with a glob key counted once per tracked file it matches, those files read
+    relative to the pyproject's directory. The `exemption` row keeps its value, so no recorded
+    baseline moves; a repository that holds a glob only differs between the two rows.
+
+    ⚑ BOTH COUNTS ONLY FALL (github-cb, W2482): collapsing a glob's keys can LOWER the plain count
+    while the expanded one RISES, which is debt moved and must not read as paydown. So the gate
+    refuses a rise in either row (`rebaseline.values` keys them apart).
 
     Returns:
         the rows in path order; empty when the repository has no pyproject.
@@ -181,6 +214,12 @@ def exemption_rows(repo: Path) -> list[Row]:
             value = None if text is None else exemptions.count(text)
             relative = path.relative_to(repo).as_posix()
             rows.append(Row(repo.name, relative, "exemption", value, kinds.FLOOR))
+            if tracked is not None:
+                here = path.parent.relative_to(repo).as_posix()
+                prefix = "" if here == "." else f"{here}/"
+                local = [t.removeprefix(prefix) for t in tracked if t.startswith(prefix)]
+                expanded = None if text is None else exemptions.count(text, local)
+                rows.append(Row(repo.name, relative, EXPANDED, expanded, kinds.FLOOR))
     return [*rows, *suppression_rows(repo)]
 
 
@@ -212,8 +251,9 @@ def census_repo(repo: Path) -> list[Row]:
 
     """
     declared = declaration.read(repo)
+    tracked = tracked_files(repo)
     if declared is not None:
-        return [*(_declared_row(repo, item) for item in declared), *exemption_rows(repo)]
+        return [*(_declared_row(repo, item) for item in declared), *exemption_rows(repo, tracked)]
     rows: list[Row] = []
     for path in _files(repo):
         kind = kinds.kind_of(path.name)
@@ -221,7 +261,7 @@ def census_repo(repo: Path) -> list[Row]:
             relative = path.relative_to(repo).as_posix()
             value, total = kinds.value_of(path), kinds.sum_of(path)
             rows.append(Row(repo.name, relative, kind, value, kinds.FLOOR, total, guessed=True))
-    return [*rows, *exemption_rows(repo)]
+    return [*rows, *exemption_rows(repo, tracked)]
 
 
 def tombstone_line(repo: str, item: declaration.Retired) -> str:

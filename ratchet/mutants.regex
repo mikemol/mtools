@@ -102,7 +102,7 @@ src/mikemol/ratchet/exemptions.py|non-list-rules-accepted|    if table is None o
 src/mikemol/ratchet/exemptions.py|a-glob-counts-once|    if tracked is None or not _GLOB\.search\(key\):|    if True:|def=_weight
 src/mikemol/ratchet/exemptions.py|a-glob-matching-nothing-is-free|    return max\(1, sum\(|    return max(0, sum(|def=_weight
 src/mikemol/ratchet/exemptions.py|every-glob-key-called-new|    return \[key for key in work if _GLOB\.search\(key\) and key not in head\]|    return [key for key in work if _GLOB.search(key)]|def=new_globs
-src/mikemol/ratchet/fleetcensus.py|exemptions-left-out-of-the-census|    return \[\*rows, \*exemption_rows\(repo\)\]|    return rows|def=census_repo
+src/mikemol/ratchet/fleetcensus.py|exemptions-left-out-of-the-census|    return \[\*rows, \*exemption_rows\(repo, tracked\)\]|    return rows|def=census_repo
 src/mikemol/ratchet/fleetcensus.py|every-file-read-as-a-pyproject|        if path\.name != "pyproject\.toml":|        if False:|def=exemption_rows
 src/mikemol/ratchet/exemptions.py|string-naming-a-suppression-counted|        1 for tok in tokens if tok\.type == tokenize\.COMMENT and _SUPPRESSION\.match\(tok\.string\)|        1 for tok in tokens if _SUPPRESSION.search(tok.string)|def=suppressions
 src/mikemol/ratchet/exemptions.py|untokenizable-source-not-caught|    except \(tokenize\.TokenError, SyntaxError\):|    except ZeroDivisionError:|def=suppressions
@@ -136,3 +136,9 @@ src/mikemol/ratchet/cli.py|declared-row-never-listed|        elif row\.declared 
 src/mikemol/ratchet/entries.py|a-finding-count-listed-once|        for entry in \[Entry\(f"\{file\}\{_SEP\}\{rule\}", file, rule\)\] \* count|        for entry in [Entry(f"{file}{_SEP}{rule}", file, rule)]|def=_per_unit
 src/mikemol/ratchet/entries.py|a-summed-row-listed-once|\(count if summed else min\(count, 1\)\)|min(count, 1)|def=declared_entries
 src/mikemol/ratchet/fleetcensus.py|linked-pyproject-counted-through|        linked = path\.is_symlink\(\)|        linked = False|def=exemption_rows
+src/mikemol/ratchet/fleetcensus.py|expanded-count-ignores-the-tracked-files|                expanded = None if text is None else exemptions\.count\(text, local\)|                expanded = None if text is None else exemptions.count(text)|def=exemption_rows
+src/mikemol/ratchet/fleetcensus.py|expanded-count-reads-other-directories-files|                local = \[t\.removeprefix\(prefix\) for t in tracked if t\.startswith\(prefix\)\]|                local = [t.removeprefix(prefix) for t in tracked]|def=exemption_rows
+src/mikemol/ratchet/fleetcensus.py|expanded-row-written-with-no-tracked-files|            if tracked is not None:|            if True:|def=exemption_rows
+src/mikemol/ratchet/rebaseline.py|expanded-exemption-shares-the-plain-key|    if row\.kind == fleetcensus\.EXPANDED:|    if False:|def=_key_of
+src/mikemol/ratchet/rebaseline.py|check-never-asks-about-new-globs|        \*new_glob_refusals\(repo, before\),|        *[],|def=check
+src/mikemol/ratchet/rebaseline.py|born-pyproject-judged-against-its-own-keys|            head_text = was\.read_text\(encoding="utf-8"\) if was\.is_file\(\) else _NO_KEYS|            head_text = now_text|def=new_glob_refusals
