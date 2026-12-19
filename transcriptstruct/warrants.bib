@@ -1707,3 +1707,10 @@
   claim  = {A transcript with no idle turn prints the zero count and no rows.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_peerturns.py -k test_the_idle_peer_turns_mode_with_none_prints_only_the_count},
 }
+
+@misc{transcriptstruct-gitlog-git-that-cannot-run-or-outlasts-its-limit-reads-as-no-log,
+  section = {intents},
+  title  = {A git that cannot be started or outlasts its limit gives None, never a partial log},
+  claim  = {A git that cannot be started or outlasts its limit gives None, never a partial log.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gitlog.py -k test_a_git_that_cannot_run_or_outlasts_its_limit_reads_as_no_log},
+}

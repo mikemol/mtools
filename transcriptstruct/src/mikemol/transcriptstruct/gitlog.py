@@ -13,8 +13,9 @@ value a test reads; only `read` runs a child.
 """
 
 import shutil
-import subprocess
 from pathlib import Path
+
+from mikemol.procrun.proc import TimeoutExpired, capture
 
 _GIT_TIMEOUT_S = 60
 _COMMITS = 2000
@@ -60,16 +61,9 @@ def read(repo: Path) -> str | None:
     if git is None:
         return None
     try:
-        done = subprocess.run(
-            command(git, repo),
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=_GIT_TIMEOUT_S,
-            env=child_env(),
-        )
+        done = capture(command(git, repo), env=child_env(), timeout=_GIT_TIMEOUT_S)
     except Exception as caught:
-        if not isinstance(caught, (OSError, subprocess.TimeoutExpired)):
+        if not isinstance(caught, (OSError, TimeoutExpired)):
             raise
         return None
     return done.stdout if done.returncode == 0 else None

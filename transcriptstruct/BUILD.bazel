@@ -18,9 +18,12 @@ exports_files([
     "uv.lock",
 ])
 
+# ⚑ ONE `deps` ENTRY, procrun (W3645): the shipping hub is empty on purpose, and procrun is the
+# standard-library-only sibling `gitlog` starts git through.
 py_library(
     name = "transcriptstruct",
     srcs = glob(["src/mikemol/transcriptstruct/**/*.py"]),
+    deps = ["//procrun:procrun"],
     data = glob(["src/mikemol/transcriptstruct/py.typed"], allow_empty = True),
     imports = ["src"],
     visibility = ["//visibility:public"],
@@ -49,6 +52,10 @@ py_library(
             dev_requirement("pytest"),
         ],
         imports = ["src"],
+        # ⚑ Two source roots on sys.path (this dist and procrun): legacy implicit `__init__.py`
+        # creation would make `mikemol` a regular package from the first root and shadow the
+        # namespace, so every test failed with `No module named 'mikemol.transcriptstruct'` (W566).
+        legacy_create_init = 0,
     )
     for src in glob(["tests/test_*.py"])
 ]
@@ -115,9 +122,12 @@ mutants_sharded(
 py_binary(
     name = "transcriptstruct_cli",
     srcs = glob(["src/mikemol/transcriptstruct/**/*.py"]),
+    deps = ["//procrun:procrun"],
     main = "src/mikemol/transcriptstruct/cli.py",
     imports = ["src"],
     visibility = ["//visibility:public"],
+    # ⚑ The same two-root shadowing as the tests above (W566).
+    legacy_create_init = 0,
 )
 
 py_binary(
@@ -125,6 +135,7 @@ py_binary(
     srcs = ["@mikemol_check_mypy//:mypy_runner.py"],
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
+        "//procrun:procrun",  # W3645: gitlog imports it, so mypy must resolve it
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -159,7 +170,8 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    srcs = glob(["src/mikemol/transcriptstruct/**"]),
+    # The dev venv also carries procrun (W3645), which gitlog imports, so the mutation gate does too.
+    srcs = glob(["src/mikemol/transcriptstruct/**"]) + ["//procrun:procrun"],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

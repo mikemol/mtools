@@ -8,15 +8,20 @@ failing one, a path that is no repository, which must give None and not a partia
 
 import io
 import json
+import shutil
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import cast
+from typing import NoReturn, cast
 
 import pytest
+from mikemol.procrun.proc import TimeoutExpired
 
 from mikemol.transcriptstruct import cli, gitlog, intents
 
 _US = "\x1f"
 _RS = "\x1e"
+_SECONDS = 60
+_ONE_CALL = 1
 Doc = dict[str, object]
 
 
@@ -34,6 +39,30 @@ def test_the_question_names_the_repo_utc_iso_stamps_and_the_trailer_records(
 def test_a_path_that_is_no_repository_reads_as_no_log(tmp_path: Path) -> None:
     """Asking git about a path that is no repository gives None, never a partial log."""
     assert gitlog.read(tmp_path / "absent") is None
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [OSError("no exec"), TimeoutExpired(["git"], _SECONDS)],
+    ids=["os-error", "timeout"],
+)
+def test_a_git_that_cannot_run_or_outlasts_its_limit_reads_as_no_log(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: Exception
+) -> None:
+    """A git that cannot be started or outlasts its limit gives None, never a partial log."""
+    calls: list[Sequence[str]] = []
+
+    def found(_name: str) -> str:
+        return "/usr/bin/git"
+
+    def broken(argv: Sequence[str], **_kwargs: Mapping[str, str] | float) -> NoReturn:
+        calls.append(argv)
+        raise failure
+
+    monkeypatch.setattr(shutil, "which", found)
+    monkeypatch.setattr(gitlog, "capture", broken)
+    assert gitlog.read(tmp_path) is None
+    assert len(calls) == _ONE_CALL
 
 
 def _state_of(text: str) -> object:

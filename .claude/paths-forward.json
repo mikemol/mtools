@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3986,
+  "counter": 4016,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -67531,7 +67531,7 @@
     {
       "symbol": "W2926",
       "title": "A check that the fleet loop prompt names only flags, commands, shapes and VALUES the pinned writer and nemik accept",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "github:W159"
       ],
@@ -67539,15 +67539,19 @@
         "hooks",
         "pathsforward"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3987",
+        "W3988"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "DESIGN FIRST to github-82. Ask: the loop prompt (~/github/.claude/loop-prompt.md) drifted from the pinned tools five times, each caught only by review: line 13 (github:W113), line 40 (CHANGE REVIEW 8), line 15's --witness on a ready child (the writer's witnessed_live refuses it), line 15's 'its manifest' meaning a next step not the --manifest field, and a draft offering --size large (nemik's OversizeShape refuses it for a ready card). A check like nemik's test_skill: (1) COVERAGE: parse the prompt for the writer and nemik flags it names (--manifest, --size, --witness-lang, --deploys, --stack and so on), the commands (nemik-witnesses, nemik-rank and so on) and the check or shape names, and assert each exists in the PINNED writer's cli and in nemik; (2) VALUES: assert each value the prompt offers for a flag is one the tools accept in that context (the R258 finding: small|medium|large for a ready child is refused). Reads the prompt from the host repo's committed HEAD, never the working tree, and the PINNED install's sources. WHERE IT RUNS (for the design to decide): mtools' hooks gate as a bazel target, or the host tick-close arm (W2922); the host repo has no gate yet. Read first: nemik's test_skill for the shape, the pinned writer's argparse tables (the mode and modifier tables, the choices lists), and what a bazel target may read of ~/github/.claude (a sibling repo: hermeticity-in-bazel applies, so the prompt is an input by committed blob id, not a path).",
       "evidence": "",
       "issued_at": "2026-11-26T06:23:28Z",
       "minted_during": "interrupt",
       "caused_by": "github:W159",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T19:11:10Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2927",
@@ -67574,26 +67578,31 @@
     {
       "symbol": "W2928",
       "title": "Writer: every read mode takes a git state, --state <repo-dir>@<rev>, read-only, naming the rev and its sha",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "pathsforward"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3989",
+        "W3990",
+        "W3991"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Ask (github-82, resumes:R18, operator L216159: nothing should read a working tree): peers' cards are read today with --state ~/github/<peer>/.claude/paths-forward.json --show W<n>, a working-tree read; the only git-state path is two steps (git show <rev>:.claude/paths-forward.json to a scratch file, then --state <file> --show). Build: --state <repo-dir>@<rev> (default rev origin/main, else HEAD) for EVERY read mode (--show, --retros, --check, --blocked-on-list, the other reading modes), loaded through git cat-file of that rev's blob, every write mode REFUSES it, and the output names the rev and its resolved sha on a first line so it cannot be mistaken for live. Plants first: --show on <dir>@HEAD returns the committed card while the working tree holds an uncommitted edit to it; --update on a rev state is refused naming the mode; an unknown rev is a named refusal; a state with no queue file at that rev says so. Read how store.load and the mode tables classify read-only modes (cli.py _READINGS) first; the pinned writer needs the repin before the fleet has it. Pathsforward dist.",
       "evidence": "2026-11-27T06:40:43Z: 2026-11-27 LINKED (W2499, host ruling, host card read by github-82 with --scan-literal): caused_by github:W161. | 2026-11-29T20:54:52Z: 2026-11-29 OPERATOR RULING, read and verified by me (host transcript 695f3e0a line 299455, uuid 783b2271, 2026-11-29T20:49:39Z, human). Asked whether 'nothing reads a working tree' covers a tool reading its own tree's state or its own live queue: 'yes; a working tree is a synchronization nightmare--either a bottleneck or a place for things to change in an uncoordinated fashion. As a consequence...yes.' This OVERTURNS the host's provisional default of 2026-11-26 (maintenance reads of a tree's own state, and a writer on its own live queue, were outside the rule). So this card (every read mode takes a state named as a directory at a revision; write modes refuse it) is no longer an option but the REQUIRED read path; weight raised to 8. ALSO INSIDE THE RULE NOW, each needing a design that reads a git state or is itself the serialized mutation: mikemol-worktree-reap reading scratch worktrees' status (W2737, W2724), any probe that reads a main tree's diff, and what the hooks I built today read: W2786's landing_state reads the WORKING queue file when the commit lands it (github-82's own host ruling of this morning, now to be re-read against this), W2741's marker and stacklanded read the live queue through the writer, the claims checker reads a committed blob (inside the rule already). github-82's reading, the host's: what a WRITE reads of its own queue to mutate it under the lock is the mutation, and how that satisfies the ruling is mine to design. | 2026-11-30T00:53:46Z: 2026-11-30 NAMED MEMBER from the W2850 r4 review (N5, github-82 ruling left to the host): the stack doors note reads the live queue file (root .claude/paths-forward.json) for the tick lock. Read literally, the nothing-reads-a-working-tree rule covers it; the same door reads that file on main (stackdrift for the drift report) and the lock has no git-object form, so it is not a row of W2850. It belongs here as a member: the stack door reads the live queue in two places (the drift report, the tick note), both candidates for a read through the committed queue or the writers own mode.",
       "issued_at": "2026-11-26T07:01:04Z",
       "minted_during": "interrupt",
       "caused_by": "github:W161",
-      "last_worked": "2026-11-30T00:53:46Z",
+      "last_worked": "2026-12-19T19:34:34Z",
       "ticks_blocked": 0,
-      "weight": 8
+      "weight": 8,
+      "completed": null
     },
     {
       "symbol": "W2929",
       "title": "Writer: every successful write also records the queue and ledger as a commit on a side ref refs/paths-forward/live, so peers have a current git state to read",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "github:W161",
         "W2938"
@@ -67601,40 +67610,49 @@
       "touches": [
         "pathsforward"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3992",
+        "W3993",
+        "W3994"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "DESIGN FIRST to github-82. Ask: W2928 gives readers a git state but nothing current exists; six of seven peer cards resumes-04 cites (mtools W2911, W2917, W2919) are only in live queues because queue changes land only inside stacks (loop-prompt line 13), so a card minted between landings is uncommitted for hours and under operator L216159 no cross-repo citation of it resolves. MECHANISM: on every successful write the writer also records .claude/paths-forward.json and the ledger as a git commit on refs/paths-forward/live parented on the ref's previous commit (hash-object, mktree, commit-tree, update-ref) under the writer's flock: no gate, no change to main or the index, no working-tree change. Readers use W2928's <dir>@refs/paths-forward/live. DESIGN MUST SAY: (1) a failed ref write: the queue write STANDS, the failure is a named line, the next write catches up (the ref holds the latest state, not a log of every write, or a commit per write: decide); (2) how the ref relates to the stack's own queue commit on main (the ref never feeds main; a landing makes main equal or behind the ref; a reader prefers the newer by commit time only through an explicit flag?); (3) whether the commit carries only the two queue files or a tree with the rest of .claude; (4) the flock: the ref write happens inside the existing writer lock so two writers cannot fork the ref; (5) fleet-wide: refs/paths-forward/* is local to the clone, so a peer reads it from the peer's clone on this host, never fetched. Witness: after --add, git show refs/paths-forward/live:.claude/paths-forward.json holds the new card while HEAD does not. Depends on W2928 for the reading side. Read first: the writer's save path (store.save and the flock), and whether hash-object and commit-tree runs go through the pinned procrun seam (pathsforward declares no procrun dependency: a child start through the same single seam landed.read_tool uses).",
       "evidence": "2026-11-26T07:06:55Z: 2026-11-26 github-82 on question (1): take a COMMIT PER WRITE, parented on the ref's previous commit, so history comes free and a reader can name the exact write it saw. SIXTH QUESTION (their trace): --tick-open's KEPT lines read each peer's live queue FILE through foreign.py prune_foreign/peer; carded as the reading-side card so the design here states the contract it relies on.",
       "issued_at": "2026-11-26T07:04:35Z",
       "minted_during": "interrupt",
       "caused_by": "github:W161",
-      "last_worked": "2026-11-26T07:06:55Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T20:00:40Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2930",
       "title": "Writer: foreign.peer reads a peer's queue from <peer>@refs/paths-forward/live (or the peer's HEAD until the ref exists) and says which it read",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "nemik:W2532"
       ],
       "touches": [
         "pathsforward"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W2928",
+        "W2929"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Traced in the pinned install by github-82: --tick-open's KEPT lines come from foreign.py prune_foreign, which calls peer(root, repo) (foreign.py:121) and reads each peer's LIVE queue FILE to decide whether a foreign blocker has landed, so the writer itself does a cross-repo working-tree read every tick in every repo. After W2928 (git-state reads) and W2929 (the live side ref), foreign.peer reads <peer>@refs/paths-forward/live, falling back to the peer's HEAD until the ref exists, and the KEPT line says which it read and its sha. Plants first: a peer whose live queue file differs from its ref is judged by the ref; no ref falls back to HEAD and says so; neither readable is a named line, never 'landed'. Depends on W2928 and W2929. nemik-25's nemik:W2532 (nemik-inbound) cites this symbol for KEPT.",
       "evidence": "",
       "issued_at": "2026-11-26T07:06:53Z",
       "minted_during": "interrupt",
       "caused_by": "github:W161",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T20:36:41Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2931",
       "title": "Managed hooks at user scope do nothing unless the session's project is a loop repo: one roster read, one list in one place",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "luthen-observability:W2936"
       ],
@@ -67642,89 +67660,114 @@
         "hooks",
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3998",
+        "W3999",
+        "W4000"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "DESIGN FIRST to github-82. Context: managed hook commands will be rendered at USER scope (~/.claude/settings.json) to the pinned bin for every loop repo at once (operator 2026-11-23, applied by github-82), so a hook fires in every directory, including life (exempted from the loop, an exemption is a context cone) and anything outside ~/github. Each managed hook (inbound-asks, nemik-check, structural-query, no-chaining, no-verify, shellcheck, pycheck, beat; tick-stop stays per-repo) or one SHARED prefix check must do NOTHING unless the session's project dir is a loop repo. Declared roster = workstreams with a queue (.claude/paths-forward.json) minus declared exemptions (life): one list in one place, read by the hooks. Gate-parity gaps this closes (operator 2026-11-13: a gate missing from a repo is a gap to card): skills lacks no-chaining, shellcheck, pycheck; linux-sources lacks no-verify. A repo joins with a MEASURED baseline: blocking hooks refuse NEW findings, never a hard break on existing files. OPEN, luthen asks: how pycheck's baseline works for a repo with no pyproject ruff or mypy config yet. Read first: how each hook finds its project (project_root.project_for, payload cwd), where a roster file could live without a sibling-repo read, and pycheck's no-config branch (project_for returns None and analyze returns True).",
       "evidence": "",
       "issued_at": "2026-11-26T07:40:04Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W2936",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T20:42:07Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2932",
       "title": "mikemol-hook-beat is idempotent per tool call, keyed by the payload's tool_use id",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "luthen-observability:W2936"
       ],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W4001",
+        "W4002",
+        "W4003"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "During the transition to user-scope managed hooks both the user-level hook and the repo's own .venv copy fire, so mikemol-hook-beat runs twice per tool call; github-82 prefers idempotence to measuring what a double beat does to the heartbeat series. Plants first: two beats with the same tool_use id write ONE heartbeat sample and one gap entry (the second is a no-op); a different id beats; a payload with no tool_use id beats as today and says so. Read hooks beat and heartbeat.py (the file is replaced whole per beat: {tool, at_ns, gaps_ns}) first and where the last id can be kept (in the same file, so one atomic replace). Hooks dist: behind the gate repair.",
       "evidence": "",
       "issued_at": "2026-11-26T07:40:09Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W2936",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T20:45:02Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2933",
       "title": "mikemol-commit --freeze-from takes a stack's deletions from the diff of its tree against the base, not from ls-tree HEAD in the frozen directory",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W4004",
+        "W4005",
+        "W4006"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Instance (nemik, 835373f land, via github-82): --freeze-from <dir> records a DELETION by running ls-tree HEAD in the frozen-from directory; a detached worktree at the stack's tip has ALREADY lost the file, so the deletion is recorded as nothing and the pre-commit refused nemik's stack (tests/test_forecast_status.py); nemik's workaround was a worktree at main's HEAD holding the stack's files as working changes. FIX: take the deletion set from the diff of the stack's TREE against the base (main's HEAD, or the declared parent), never from ls-tree in the frozen directory. Plants first: a frozen tree that deletes a file lands the deletion; a frozen tree that adds and edits only is unchanged; a base that is not an ancestor is a named refusal. Read where freeze-from computes paths (hooks freezefrom.py, stackfreeze.py) and how stacktree builds its private-index trees first. NOTE: this card's own freeze path is W2800's neighbour (the testgate over the frozen tree); coordinate so the two do not both edit the freeze reading. Hooks dist: behind the gate repair.",
       "evidence": "2026-11-27T06:40:46Z: 2026-11-27 LINKED (W2499, host ruling, host card read by github-82 with --scan-literal): caused_by github:W167, which is BLOCKED on this card (an inbound edge, so a link in both directions under the extended predicate).",
       "issued_at": "2026-11-26T10:14:05Z",
       "minted_during": "interrupt",
       "caused_by": "github:W167",
-      "last_worked": "2026-11-27T06:40:46Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T21:08:53Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2934",
       "title": "mikemol-commit names the gate's progress file and prints its counter line, so a submitter watching the commit log sees progress",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W4007",
+        "W4008",
+        "W4009"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Found 2026-11-26 reading b119's liveness: the commit log (the submitter's output) showed only the claim line for two hours, while bazel's own progress stream was readable at /var/tmp/mtools-staged/.suite.log (the gate script tees it) with '[actions / total] N / M tests; <last action>' lines: 79 of 2117 at one reading and 403 of 2117 five minutes later. The watcher had to trace the process tree (leader, git hook run pre-commit, mtools-gate-<pid>.sh, tee) to find it. Build: mikemol-commit prints the progress file's path once at gate start and a counter line (the last progress counters and the last action) on a progress event, never a clock, for example every N additional tests; the progress path is also recorded in commit.counts for the live entry so a watcher reads it from the map. Plants first: a stub gate that appends counter lines makes the submitter's log carry them, an absent progress file prints a named line once; no wall-clock bound anywhere. Hooks dist: behind the gate repair.",
       "evidence": "2026-11-28T17:42:26Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged.",
       "issued_at": "2026-11-26T10:22:33Z",
       "minted_during": "interrupt",
       "caused_by": "github-82",
-      "last_worked": "2026-11-28T17:42:26Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T21:34:29Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2935",
       "title": "audiostruct's mutants shards are tagged exclusive, serialising 34 shards ahead of the whole gate",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "gate"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W4010",
+        "W4011",
+        "W4012"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Measured 2026-11-26 in b119's gate: audiostruct/BUILD.bazel mutants_sharded has tags = ['exclusive'] (W518: GPU set, serial to fit /dev/shm quota), so its 34 shards each ran alone with nothing else alongside and each created its runfiles tree first; 79 of 2117 tests in the first 1h40m, then ~1 test/s once the exclusive phase ended. Find what the GPU-set or /dev/shm reason still is (the shards import no GPU library under test; gpu.py is mutated with stubs), measure the exclusive phase's wall share in a gate, and replace the tag with a bounded resource (the CPU budget and the shard count, not exclusivity) or prove it is still needed. Read W518 first.",
       "evidence": "2026-11-26T10:24:11Z: 2026-11-26 github-82's candidate mechanism: tags=['exclusive'] stops EVERY other test while each audiostruct shard runs, which is how a GPU constraint became about 100 serial minutes for the whole fleet's grid. Bazel can serialise only what shares the GPU: declare a resource (--local_extra_resources=gpu=1 in the gate's bazelrc) and tag those targets resources:gpu:1, so the GPU shards queue on each other while CPU-only mutants run beside them; MAKE SURE the gate's remote config or BuildBuddy honours the resource the same way. DATA (the gate's own progress stream, .suite.log, b119): the counters sat at 79 of 2117 tests across about 50 progress lines while actions climbed 116,420 to 117,842 (the exclusive phase), then moved 82 to 403 tests in the next ~340 s once it ended. First step is W518's reason, then the resource declaration, then measure the same gate without the exclusive phase. | 2026-11-28T17:42:28Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged.",
       "issued_at": "2026-11-26T10:22:34Z",
       "minted_during": "interrupt",
       "caused_by": "W2904",
-      "last_worked": "2026-11-28T17:42:28Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T22:00:25Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2936",
@@ -67844,20 +67887,25 @@
     {
       "symbol": "W2941",
       "title": "Read how drum and the membudget lease admit runs against the cores the gate has, and whether they admit fewer than the cores allow",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "gate"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W4013",
+        "W4014",
+        "W4015"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Named but NOT read in the b119 under-parallel investigation (item 3): drum (the execve gate, a 0.07-core daemon at /usr/local/lib/luthen/bin/drum --daemon) and the membudget lease ('membudget: hold 0MB ... ACCOUNTING ONLY. Nothing enforces this number' in every commit log line). Read: what drum admits per unit of time and by what rule, what the membudget lease bounds and whether it bounds anything for a bazel test run, and whether either was admitting fewer runs than 2 jobs required. Evidence so far suggests neither throttled the b119 run (the job count was 2 by flag), but that is not a reading. Output: a short table of the admission rules with source file and line.",
-      "evidence": "2026-11-28T17:42:33Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged.",
+      "evidence": "2026-11-28T17:42:33Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged. | 2026-12-19T22:12:38Z: 2026-12-19 membudget half READ (fence/src/mikemol/fence/admit.py docstring, lines 1-35): admit leases mb from a machine-global TOTAL_MB ledger shared with substrate's bash membudget; a lease starts only when the ledger snapshot admits it, otherwise waits or is refused; leases are disjoint draws on the global pool; a label prefixed claim: is exclusive by name. The commit log's 'hold 0MB [claim:path:...] ACCOUNTING ONLY' is therefore a zero-MB exclusive-by-name claim on the commit path: it bounds nobody's memory and cannot throttle a bazel test run's parallelism. Still to read: the wait loop and load-based admission in admit.py, bazel test's own use of membudget (if any), and drum, whose source is luthen-observability/host/drum and vendor/drum (a binary at /usr/local/lib/luthen/bin/drum; reading another repo's source is a reading, no edit).",
       "issued_at": "2026-11-26T16:19:54Z",
       "minted_during": "interrupt",
       "caused_by": "W2940",
-      "last_worked": "2026-11-28T17:42:33Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T22:12:39Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2942",
@@ -77926,11 +77974,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "2026-12-17T13:13:11Z: 2026-12-17: the only non-test exemptions are the subprocess pair on walk.py, so the same question as W3465 applies (a runtime procrun edge; dev-only in pathwalk today, and pycodemod depends on pathwalk). The owed fall of 3 is more than that pair; where the third comes from is not established. | 2026-12-19T17:51:52Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: walk.py's one git child needs mikemol-procrun (a standalone dist, no runtime deps), not hooks' runproc, so no vendored copy of runproc is carried or needed; pathwalk has dependencies=[] today and procrun only as a dev edge with a path source. Dists that depend on mikemol-pathwalk: mdstruct, pycodemod, debtplan (all in mtools, path sources) plus summit and amr-skills (git-pinned, outside mtools). FAILURE MODE if the importing edit lands before a consumer reinstalls: nothing at import, since a stale installed wheel has no procrun import; the failure is LOUD AND EARLY at the consumer's next repin, where uv lock cannot resolve mikemol-procrun unless the consumer pins it too (summit, amr-skills). A consumer that repins without adding procrun gets a resolution error, not a runtime break. (2) ALTERNATIVE without an edge: read the worktree list from the git common dir's worktrees directory (each entry's gitdir file) instead of asking git: removes the subprocess and both rules honestly, but reimplements git's prunable and locked handling and a bare-repo case, so it needs decoy-repo tests and changes semantics; weigh before building. (3) OPERATOR-VISIBLE: a new dist-to-dist runtime dependency. Exact ask: approve pathwalk gaining a runtime dependency on mikemol-procrun with summit and amr-skills adding it at their repin, OR approve the git-internals reader. | 2026-12-19T18:00:15Z: 2026-12-19 REHEARSAL (host condition i; extract x226 removed, uv cache and env inside it): with pathwalk gaining dependencies=[mikemol-procrun] (wip/mtools-W3967-s1 3ffd156d6), uv lock --check FAILS and uv lock SUCCEEDS in all four path-source dists: pathwalk (14 packages, 6 lock lines change), mdstruct (19 packages, 5 lines), pycodemod (19 packages, 5 lines), debtplan (18 packages, 20 lines: it adds mikemol-procrun v0.1.0 as a new package; it resolved without its own source line, via pathwalk's path source). So each of the four uv.lock files must be regenerated in the stack (done in wip/mtools-W3967-s2 21ba0aec7). Nothing else resolved differently. The bazel staging of procrun for the consumers' venvs and mutant sites was NOT rehearsed (bazel needs a live tree); the gate is the proof for that.",
+      "evidence": "2026-12-17T13:13:11Z: 2026-12-17: the only non-test exemptions are the subprocess pair on walk.py, so the same question as W3465 applies (a runtime procrun edge; dev-only in pathwalk today, and pycodemod depends on pathwalk). The owed fall of 3 is more than that pair; where the third comes from is not established. | 2026-12-19T17:51:52Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: walk.py's one git child needs mikemol-procrun (a standalone dist, no runtime deps), not hooks' runproc, so no vendored copy of runproc is carried or needed; pathwalk has dependencies=[] today and procrun only as a dev edge with a path source. Dists that depend on mikemol-pathwalk: mdstruct, pycodemod, debtplan (all in mtools, path sources) plus summit and amr-skills (git-pinned, outside mtools). FAILURE MODE if the importing edit lands before a consumer reinstalls: nothing at import, since a stale installed wheel has no procrun import; the failure is LOUD AND EARLY at the consumer's next repin, where uv lock cannot resolve mikemol-procrun unless the consumer pins it too (summit, amr-skills). A consumer that repins without adding procrun gets a resolution error, not a runtime break. (2) ALTERNATIVE without an edge: read the worktree list from the git common dir's worktrees directory (each entry's gitdir file) instead of asking git: removes the subprocess and both rules honestly, but reimplements git's prunable and locked handling and a bare-repo case, so it needs decoy-repo tests and changes semantics; weigh before building. (3) OPERATOR-VISIBLE: a new dist-to-dist runtime dependency. Exact ask: approve pathwalk gaining a runtime dependency on mikemol-procrun with summit and amr-skills adding it at their repin, OR approve the git-internals reader. | 2026-12-19T18:00:15Z: 2026-12-19 REHEARSAL (host condition i; extract x226 removed, uv cache and env inside it): with pathwalk gaining dependencies=[mikemol-procrun] (wip/mtools-W3967-s1 3ffd156d6), uv lock --check FAILS and uv lock SUCCEEDS in all four path-source dists: pathwalk (14 packages, 6 lock lines change), mdstruct (19 packages, 5 lines), pycodemod (19 packages, 5 lines), debtplan (18 packages, 20 lines: it adds mikemol-procrun v0.1.0 as a new package; it resolved without its own source line, via pathwalk's path source). So each of the four uv.lock files must be regenerated in the stack (done in wip/mtools-W3967-s2 21ba0aec7). Nothing else resolved differently. The bazel staging of procrun for the consumers' venvs and mutant sites was NOT rehearsed (bazel needs a live tree); the gate is the proof for that. | 2026-12-19T20:29:14Z: pathwalk's runtime edge to procrun landed as b3082a9b3 (W3967); pathwalk per-file pairs 3 to 1; summit and amr-skills letters carded W3968 and W3969",
       "issued_at": "2026-12-06T01:49:50Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-19T18:00:15Z",
+      "last_worked": "2026-12-19T20:29:14Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -87315,7 +87363,7 @@
     {
       "symbol": "W3967",
       "title": "pathwalk's worktree walk runs git through procrun.capture and drops its per-file ignore",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown",
@@ -87323,13 +87371,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-19T18:09:34Z: recut after host REVISE: tip 1bb85ef28 (wip/mtools-W3967-s3) adds debtplan venv srcs //procrun:procrun, rewords the mdstruct comment, merges the two except arms and adds a parametrized witness for both; planted narrowed except in a throwaway extract was killed by the timeout case; extract removed | 2026-12-19T19:06:38Z: submit of tip 08d6e7b2d REFUSED before the gate (rc=1, W1704 mutants preflight, nothing landed, HEAD e7c5e04): mypy over the snapshot reads pathwalk's live .venv, whose installed mikemol-procrun (site-packages, python3.14) is a stale snapshot with no TimeoutExpired, so walk.py:45 and tests/test_walk.py:17 fail attr-defined plus Any cascades. Local extract run passed because PYTHONPATH carried the tip's procrun. Slot word spent; the venv refresh is not mine to do unasked. | 2026-12-19T19:08:42Z: venv readings: BEFORE pathwalk stale (installed procrun proc.py has 0 TimeoutExpired), pycodemod ok (3), mdstruct ok (assignment present, line 20), debtplan has no installed procrun; refreshed only pathwalk by uv sync --reinstall-package mikemol-procrun (uv also rebuilt mikemol-pathwalk, the dist itself); AFTER pathwalk 3; no tracked file changed (status shows only the earlier live dirt). Preflight gap carded W3984.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T18:09:34Z: recut after host REVISE: tip 1bb85ef28 (wip/mtools-W3967-s3) adds debtplan venv srcs //procrun:procrun, rewords the mdstruct comment, merges the two except arms and adds a parametrized witness for both; planted narrowed except in a throwaway extract was killed by the timeout case; extract removed | 2026-12-19T19:06:38Z: submit of tip 08d6e7b2d REFUSED before the gate (rc=1, W1704 mutants preflight, nothing landed, HEAD e7c5e04): mypy over the snapshot reads pathwalk's live .venv, whose installed mikemol-procrun (site-packages, python3.14) is a stale snapshot with no TimeoutExpired, so walk.py:45 and tests/test_walk.py:17 fail attr-defined plus Any cascades. Local extract run passed because PYTHONPATH carried the tip's procrun. Slot word spent; the venv refresh is not mine to do unasked. | 2026-12-19T19:08:42Z: venv readings: BEFORE pathwalk stale (installed procrun proc.py has 0 TimeoutExpired), pycodemod ok (3), mdstruct ok (assignment present, line 20), debtplan has no installed procrun; refreshed only pathwalk by uv sync --reinstall-package mikemol-procrun (uv also rebuilt mikemol-pathwalk, the dist itself); AFTER pathwalk 3; no tracked file changed (status shows only the earlier live dirt). Preflight gap carded W3984. | 2026-12-19T20:29:13Z: landed b3082a9b3 (reviewed tip 08d6e7b2d): diff over parent e7c5e04c8 is the 11 reviewed paths plus the two queue files; the preflight passed with the refreshed pathwalk venv, debtplan's venv did not refuse",
       "issued_at": "2026-12-19T17:58:24Z",
       "minted_during": "interrupt",
       "caused_by": "W3467",
-      "last_worked": "2026-12-19T19:08:42Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T20:29:13Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T202913Z"
     },
     {
       "symbol": "W3968",
@@ -87670,6 +87719,550 @@
       "issued_at": "2026-12-19T19:08:52Z",
       "minted_during": "interrupt",
       "caused_by": "W2925",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3987",
+      "title": "Read nemik's test_skill and the pinned writer's argparse mode and choices tables and record the checkable shapes on W2926",
+      "status": "ready",
+      "enables": [
+        "W2926"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T19:11:10Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2926",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3988",
+      "title": "Write the loop-prompt flag-and-value check design for review, deciding where it runs and how the prompt enters as a committed blob id",
+      "status": "ready",
+      "enables": [
+        "W2926"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T19:11:10Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2926",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3989",
+      "title": "Read store.load and the cli _READINGS mode table in pathsforward and record which read modes a rev state can serve on W2928",
+      "status": "ready",
+      "enables": [
+        "W2928"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T19:34:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2928",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3990",
+      "title": "Plant the four rev-state tests: committed card beats the dirty tree, a write mode refuses the state naming the mode, an unknown rev refuses, a missing queue file says so",
+      "status": "ready",
+      "enables": [
+        "W2928"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T19:34:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2928",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3991",
+      "title": "Build --state DIR@REV for every read mode with the rev and sha on a first line, then ask for the fleet repin",
+      "status": "ready",
+      "enables": [
+        "W2928"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T19:34:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2928",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3992",
+      "title": "Read pathsforward store.save and its flock and record where a side-ref commit can sit inside the lock on W2929",
+      "status": "ready",
+      "enables": [
+        "W2929"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T20:00:40Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2929",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3993",
+      "title": "Write the side-ref design for review answering the five questions, with a commit per write as ruled",
+      "status": "ready",
+      "enables": [
+        "W2929"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T20:00:40Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2929",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3994",
+      "title": "Plant the witness that after --add the side ref holds the new card while HEAD does not",
+      "status": "ready",
+      "enables": [
+        "W2929"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T20:00:40Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2929",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3995",
+      "title": "transcriptstruct's gitlog asks git through procrun.capture and drops the module's per-file ignore",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown",
+        "file:transcriptstruct/pyproject.toml"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T20:33:50Z: built wip/mtools-W3645-s2 d7a73350c (tree 7a9fc7e4), one entry, 6 paths, base b3082a9b3; extract checks ruff, format, mypy, pytest ok, mutants lint clean, uv lock adds mikemol-procrun v0.1.0, warrant row gitlog=intents; extract removed. VENV READINGS (live, before any submit): transcriptstruct/.venv python3.14 holds NO mikemol.procrun (only its own dist-info), so the W1704 preflight mypy over the tip would fail import-not-found until procrun is installed in that venv; the live uv.lock lacks procrun, so uv sync --reinstall-package cannot add it and a plain uv sync would move the lock: needs the host's ruling. Other venvs read earlier: pathwalk refreshed ok, pycodemod ok, mdstruct ok, debtplan has none (transcriptstruct is not their dependency). hooks stages //transcriptstruct as data only; standing_stop never imports gitlog. | 2026-12-19T22:11:30Z: gate REFUSED tip 90fae627e (nothing landed, HEAD b3082a9b3): //transcriptstruct:test_gitlog, test_intents and test_provenance failed with ModuleNotFoundError: No module named 'mikemol.transcriptstruct' under bazel; cause: the new procrun root beside transcriptstruct's makes legacy implicit __init__.py creation shadow the mikemol namespace (W566), and the dist's py_test loop and cli binary lacked legacy_create_init = 0, which pathwalk, debtplan and gmailstruct set. Recut tip 990b31b73 (wip/mtools-W3645-s4, tree 002b89c3) adds it to the py_test loop and the cli py_binary; one file differs from the reviewed tip. Local extract runs cannot see this (PYTHONPATH stands in for runfiles); the gate is the only witness.",
+      "issued_at": "2026-12-19T20:33:11Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3645",
+      "last_worked": "2026-12-19T22:11:30Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3996",
+      "title": "Ask luthen to apply the transcriptstruct revision that carries the procrun edge to its pinned live reader",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [
+        "W3995"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T20:33:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3995",
+      "last_worked": "2026-12-19T20:33:37Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W3997",
+      "title": "pathwalk's landed cannot-run witness reaches capture only when git is on PATH, so it pins which and asserts the stub ran",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "file:pathwalk/tests/test_walk.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T20:41:14Z: host review of W3995: pathwalk/tests/test_walk.py test_a_git_that_cannot_run_refuses_by_name calls registered(tmp_path) with shutil.which unpatched, so on a host with no git on PATH registered returns at the which guard and capture is never reached; read from the source, not run. Fix shape as W3995's recut: monkeypatch shutil.which to a git path, record the stub's call, assert it ran; keep the test name so the warrant row stands.",
+      "issued_at": "2026-12-19T20:41:07Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3995",
+      "last_worked": "2026-12-19T20:41:14Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3998",
+      "title": "Read project_root.project_for and how each managed hook finds its project, and record where a roster file can live without a sibling-repo read",
+      "status": "ready",
+      "enables": [
+        "W2931"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T20:42:07Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2931",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3999",
+      "title": "Read pycheck's no-config branch and record how its baseline works for a repo with no ruff or mypy config",
+      "status": "ready",
+      "enables": [
+        "W2931"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T20:42:07Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2931",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4000",
+      "title": "Write the one-roster design for review answering both readings",
+      "status": "ready",
+      "enables": [
+        "W2931"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T20:42:07Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2931",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4001",
+      "title": "Read hooks beat and heartbeat.py and record where the last tool_use id can be kept in the same atomic file replace",
+      "status": "ready",
+      "enables": [
+        "W2932"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T20:45:02Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2932",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4002",
+      "title": "Plant the three beat tests: same id one sample, different id beats, no id beats as today and says so",
+      "status": "ready",
+      "enables": [
+        "W2932"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T20:45:02Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2932",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4003",
+      "title": "Make mikemol-hook-beat idempotent per tool_use id and answer luthen-observability:W2936 with the landed sha",
+      "status": "ready",
+      "enables": [
+        "W2932"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T20:45:02Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2932",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4004",
+      "title": "Read freezefrom.py, stackfreeze.py and stacktree and record where --freeze-from takes deletions from ls-tree, and whether --freeze-ref already supersedes it",
+      "status": "ready",
+      "enables": [
+        "W2933"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T21:08:53Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2933",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4005",
+      "title": "Plant the three freeze deletion tests: a tree that deletes lands the deletion, add and edit only is unchanged, a non-ancestor base is a named refusal",
+      "status": "ready",
+      "enables": [
+        "W2933"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T21:08:53Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2933",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4006",
+      "title": "Take the deletion set from the tree-against-base diff and answer github:W167 with the landed sha",
+      "status": "ready",
+      "enables": [
+        "W2933"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T21:08:53Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2933",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4007",
+      "title": "Read where the gate script tees bazel's progress and where mikemol-commit records commit.counts, and record both on W2934",
+      "status": "ready",
+      "enables": [
+        "W2934"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T21:34:29Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2934",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4008",
+      "title": "Plant the stub-gate tests: counter lines reach the submitter's log, an absent progress file prints one named line, no clock anywhere",
+      "status": "ready",
+      "enables": [
+        "W2934"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T21:34:29Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2934",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4009",
+      "title": "Make mikemol-commit print the progress path once and a counter line per N further tests, recorded in commit.counts",
+      "status": "ready",
+      "enables": [
+        "W2934"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T21:34:29Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2934",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4010",
+      "title": "Read W518 and audiostruct's gpu.py and record what the exclusive tag still protects on W2935",
+      "status": "ready",
+      "enables": [
+        "W2935"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T22:00:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2935",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4011",
+      "title": "Declare a gate resource for the GPU shards in place of the exclusive tag and check the remote config honours it",
+      "status": "ready",
+      "enables": [
+        "W2935"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T22:00:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2935",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4012",
+      "title": "Measure the same gate without the exclusive phase and record the wall share on W2935",
+      "status": "ready",
+      "enables": [
+        "W2935"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T22:00:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2935",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4013",
+      "title": "Read admit.py's wait loop and load-based admission and bazel test's use of membudget, and record the rule with file and line on W2941",
+      "status": "ready",
+      "enables": [
+        "W2941"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T22:12:39Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2941",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4014",
+      "title": "Read drum's admission rule in luthen-observability host/drum and vendor/drum and record the rule with file and line on W2941",
+      "status": "ready",
+      "enables": [
+        "W2941"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T22:12:39Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2941",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4015",
+      "title": "Write the admission-rule table and say whether either admits fewer runs than the cores allow",
+      "status": "ready",
+      "enables": [
+        "W2941"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T22:12:39Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2941",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4016",
+      "title": "A check that a py_test or py_binary reaching a second mikemol source root sets legacy_create_init = 0",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T22:13:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3995",
       "last_worked": null,
       "ticks_blocked": 0
     }
