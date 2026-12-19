@@ -11635,3 +11635,25 @@
 2026-12-19T15:25:42Z  interrupt W3930 minted    -         "Derive the transitive closure of the engine's runtime dist src dirs and refuse a missing dep"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2911
 2026-12-19T15:25:42Z  interrupt W3931 minted    -         "Refuse an imports entry that is not a declared input"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2911
 2026-12-19T15:25:42Z  interrupt W3932 minted    -         "Nudge resumes-04 that paperkit_gate takes imports (resumes:W24)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2911
+2026-12-19T15:27:31Z  interrupt W3933 minted    -         "Read warrant.read and its callers for the stamp on the uuid alone"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2912
+2026-12-19T15:27:31Z  interrupt W3934 minted    -         "Plant refusals for a warrant without --claim, without --line, and with a verdict that does not match"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2912
+2026-12-19T15:27:31Z  interrupt W3935 minted    -         "Make --warrant require --claim and --line and record in the stamp that both were checked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2912
+2026-12-19T15:27:31Z  interrupt W3936 minted    -         "Read existing stamps lacking the flags as UNCHECKED and never upgrade them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2912
+2026-12-19T15:27:31Z  interrupt W3937 minted    -         "Send nemik-25 the stamped field name once designed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2912
+2026-12-19T15:49:43Z  interrupt W3938 minted    -         "Read W2262 for the normalized dependency copy and how a shard and the venv name their dependencies"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2913
+2026-12-19T15:49:43Z  interrupt W3939 minted    -         "Point the 12 mutation shards at the normalized dependency copy"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2913
+2026-12-19T15:49:43Z  interrupt W3940 minted    -         "Point the venv at the normalized dependency copy"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2913
+2026-12-19T15:49:43Z  interrupt W3941 minted    -         "Re-measure memres after the shards and the venv use the copy"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2913
+2026-12-19T16:08:21Z  interrupt W3942 minted    -         "Read W2262 for what the interface digest must let mypy skip"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2914
+2026-12-19T16:08:21Z  interrupt W3943 minted    -         "Write a generator that emits a signatures-only .pyi from a module's parse tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2914
+2026-12-19T16:08:21Z  interrupt W3944 minted    -         "Plant a module whose body changes without its signatures and check the digest is unchanged"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2914
+2026-12-19T16:08:21Z  interrupt W3945 minted    -         "Point mypy at the signatures-only artifact for a dependency and measure the result"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2914
+2026-12-19T16:37:13Z  interrupt W3946 minted    -         "Read W2262 for the diamond rule and the edges a per-edge switch must name"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2915
+2026-12-19T16:37:13Z  interrupt W3947 minted    -         "Write the rule as a dist macro taking the dependency edges it applies to"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2915
+2026-12-19T16:37:13Z  interrupt W3948 minted    -         "Add a per-edge switch that turns the rule off for one dependency edge"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2915
+2026-12-19T16:37:13Z  interrupt W3949 minted    -         "Plant a dist with one switched-off edge and check only that edge keeps its full dependency"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2915
+2026-12-19T16:53:17Z  status W3920 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T16:55:47Z  interrupt W3950 minted    -         "pkgbuild test index handler names log_message's parameter fmt and drops the test_names per-file ignore"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3468
+2026-12-19T16:57:56Z  interrupt W3951 minted    -         "Read W2717 for the per-module libraries and the normalized copy's layout"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2916
+2026-12-19T16:57:56Z  interrupt W3952 minted    -         "Point each per-module library at the normalized dependency copy"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2916
+2026-12-19T16:57:56Z  interrupt W3953 minted    -         "Re-measure memres and the shard wall time with both in place"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2916

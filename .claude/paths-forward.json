@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3932,
+  "counter": 3953,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -67185,94 +67185,124 @@
     {
       "symbol": "W2912",
       "title": "Answer nemik:W2520: --warrant requires --claim and --line and refuses a stamp on the uuid alone, and the stamp records that both were checked",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "nemik:W2520"
       ],
       "touches": [
         "pathsforward"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3933",
+        "W3934",
+        "W3935",
+        "W3936",
+        "W3937"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Read warrant.read (87857abb lines 99-130, confirmed 2026-11-26: argv gets --claim and --line only when cited.claim or cited.line is not None, so a warrant stamps on the uuid alone) and its callers. Plants first: a warrant without --claim is refused, without --line is refused, with both and a verdict that does not match is refused, with both and ok is stamped; the stored reader argv (mtools:reader) carries both flags, plus a stamped boolean or field a consumer reads instead of parsing argv. Decide the compatibility: existing stamps lacking the flags stay as they are and read as UNCHECKED, never upgraded. Send nemik-25 the field name once designed.",
       "evidence": "",
       "issued_at": "2026-11-26T03:13:47Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2520",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T15:27:31Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2913",
       "title": "Diamond step 1: point the 12 mutation shards and the venv at the normalized dependency copy and re-measure memres",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2262"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3938",
+        "W3939",
+        "W3940",
+        "W3941"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "",
       "issued_at": "2026-11-26T03:29:46Z",
       "minted_during": "interrupt",
       "caused_by": "W2262",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T15:49:43Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2914",
       "title": "Diamond step 2: a signatures-only artifact (a .pyi from the parse tree) for mypy, the interface digest",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2262"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3942",
+        "W3943",
+        "W3944",
+        "W3945"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "",
       "issued_at": "2026-11-26T03:29:46Z",
       "minted_during": "interrupt",
       "caused_by": "W2262",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T16:08:21Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2915",
       "title": "Diamond step 3: the rule as a dist macro with a per-edge switch",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2262"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3946",
+        "W3947",
+        "W3948",
+        "W3949"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "",
       "issued_at": "2026-11-26T03:29:46Z",
       "minted_during": "interrupt",
       "caused_by": "W2262",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T16:37:13Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2916",
       "title": "Diamond step 4: combine the normalized copy with W2717's per-module libraries",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2262"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3951",
+        "W3952",
+        "W3953"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "",
       "issued_at": "2026-11-26T03:29:46Z",
       "minted_during": "interrupt",
       "caused_by": "W2262",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T16:57:56Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2917",
@@ -86388,20 +86418,21 @@
     {
       "symbol": "W3920",
       "title": "Extend runproc with a start that sends output to caller files and returns the exit code, for commit_kata's Popen",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-19T15:11:02Z: 2026-12-19: runproc.start cannot express commit_kata.run_git_in's Popen: start() fixes stdout and stderr to PIPE (text mode) and Handle.wait is communicate(), which reads pipes to EOF. run_git_in deliberately writes to temp FILES (W928) so an orphan holding a pipe write end cannot wedge the wait; its Popen also has cwd and env (both in start) but needs an untimed child.wait() on a reaper thread, child.pid for the watch, kill then wait. Not weakened to fit: needs a tested runproc option (outputs to caller files, Handle wait returning the code only). Other options read: no start_new_session, process_group, preexec or pass_fds in the old call. | 2026-12-19T15:17:51Z: 2026-12-19: stack26 tip 65e8bc79ab98 (wip/mtools-W3920-s2, parent main 945da2406, one entry under W2219, 10 paths). runproc.start_to_files and FileHandle (pid, running, kill, code-only wait); commit_kata moves only its Popen; hooks per-file pairs 11 to 9 by blob; runproc row unchanged. Checked in extract x220 (scratchpad, removed after this note): ruff, format, mypy 531 files, 51 tests passed, mutant lint clean, 9 files- mutants each killed by assertion, generators folded. Not run: bazel, site targets. Waits for host review and a slot word.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T15:11:02Z: 2026-12-19: runproc.start cannot express commit_kata.run_git_in's Popen: start() fixes stdout and stderr to PIPE (text mode) and Handle.wait is communicate(), which reads pipes to EOF. run_git_in deliberately writes to temp FILES (W928) so an orphan holding a pipe write end cannot wedge the wait; its Popen also has cwd and env (both in start) but needs an untimed child.wait() on a reaper thread, child.pid for the watch, kill then wait. Not weakened to fit: needs a tested runproc option (outputs to caller files, Handle wait returning the code only). Other options read: no start_new_session, process_group, preexec or pass_fds in the old call. | 2026-12-19T15:17:51Z: 2026-12-19: stack26 tip 65e8bc79ab98 (wip/mtools-W3920-s2, parent main 945da2406, one entry under W2219, 10 paths). runproc.start_to_files and FileHandle (pid, running, kill, code-only wait); commit_kata moves only its Popen; hooks per-file pairs 11 to 9 by blob; runproc row unchanged. Checked in extract x220 (scratchpad, removed after this note): ruff, format, mypy 531 files, 51 tests passed, mutant lint clean, 9 files- mutants each killed by assertion, generators folded. Not run: bazel, site targets. Waits for host review and a slot word. | 2026-12-19T16:53:17Z: landed 9635129f4 (reviewed tip 16ec012cb): runproc.start_to_files and FileHandle; commit_kata moves only its Popen; hooks per-file pairs 11 to 9; runproc row unchanged",
       "issued_at": "2026-12-19T15:10:54Z",
       "minted_during": "interrupt",
       "caused_by": "W2219",
-      "last_worked": "2026-12-19T15:17:51Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T16:53:17Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T165317Z"
     },
     {
       "symbol": "W3921",
@@ -86616,6 +86647,385 @@
       "issued_at": "2026-12-19T15:25:42Z",
       "minted_during": "interrupt",
       "caused_by": "W2911",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3933",
+      "title": "Read warrant.read and its callers for the stamp on the uuid alone",
+      "status": "ready",
+      "enables": [
+        "W2912"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:27:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2912",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3934",
+      "title": "Plant refusals for a warrant without --claim, without --line, and with a verdict that does not match",
+      "status": "ready",
+      "enables": [
+        "W2912"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:27:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2912",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3935",
+      "title": "Make --warrant require --claim and --line and record in the stamp that both were checked",
+      "status": "ready",
+      "enables": [
+        "W2912"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:27:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2912",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3936",
+      "title": "Read existing stamps lacking the flags as UNCHECKED and never upgrade them",
+      "status": "ready",
+      "enables": [
+        "W2912"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:27:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2912",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3937",
+      "title": "Send nemik-25 the stamped field name once designed",
+      "status": "ready",
+      "enables": [
+        "W2912"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:27:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2912",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3938",
+      "title": "Read W2262 for the normalized dependency copy and how a shard and the venv name their dependencies",
+      "status": "ready",
+      "enables": [
+        "W2913"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:49:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2913",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3939",
+      "title": "Point the 12 mutation shards at the normalized dependency copy",
+      "status": "ready",
+      "enables": [
+        "W2913"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:49:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2913",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3940",
+      "title": "Point the venv at the normalized dependency copy",
+      "status": "ready",
+      "enables": [
+        "W2913"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:49:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2913",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3941",
+      "title": "Re-measure memres after the shards and the venv use the copy",
+      "status": "ready",
+      "enables": [
+        "W2913"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T15:49:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2913",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3942",
+      "title": "Read W2262 for what the interface digest must let mypy skip",
+      "status": "ready",
+      "enables": [
+        "W2914"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:08:21Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2914",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3943",
+      "title": "Write a generator that emits a signatures-only .pyi from a module's parse tree",
+      "status": "ready",
+      "enables": [
+        "W2914"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:08:21Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2914",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3944",
+      "title": "Plant a module whose body changes without its signatures and check the digest is unchanged",
+      "status": "ready",
+      "enables": [
+        "W2914"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:08:21Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2914",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3945",
+      "title": "Point mypy at the signatures-only artifact for a dependency and measure the result",
+      "status": "ready",
+      "enables": [
+        "W2914"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:08:21Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2914",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3946",
+      "title": "Read W2262 for the diamond rule and the edges a per-edge switch must name",
+      "status": "ready",
+      "enables": [
+        "W2915"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:37:13Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2915",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3947",
+      "title": "Write the rule as a dist macro taking the dependency edges it applies to",
+      "status": "ready",
+      "enables": [
+        "W2915"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:37:13Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2915",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3948",
+      "title": "Add a per-edge switch that turns the rule off for one dependency edge",
+      "status": "ready",
+      "enables": [
+        "W2915"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:37:13Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2915",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3949",
+      "title": "Plant a dist with one switched-off edge and check only that edge keeps its full dependency",
+      "status": "ready",
+      "enables": [
+        "W2915"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:37:13Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2915",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3950",
+      "title": "pkgbuild test index handler names log_message's parameter fmt and drops the test_names per-file ignore",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown",
+        "file:pkgbuild/pyproject.toml"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T16:57:03Z: 2026-12-19 COST TABLE from the guard's live owed rows (published 2026-12-19T16:53Z; hooks/pyproject.toml is no longer owed, hooks/mutants-baseline.txt owes 1). Named paydown cards: atomicwrite pyproject 1 (W3652): the one counted rule is tests/* assert, a glob over every test, so no small fix; nominal ruling stands. pkgbuild 3 (W3468): 5 src modules plus test_relcheck hold the subprocess pair (needs a runtime or dev procrun edge, gate-proved lock edits) but tests/test_names.py builtin-argument-shadowing is a one-parameter rename: CHEAPEST REAL FIX, test-only, no live path. importdag 3 (W3462): childproc.py pair waits on paperkit repin W3495. mutantcell 3 (W3466): eval.py pair is a redesign (prlimit, tree kill). pathwalk 3 (W3467): walk.py pair, the one git child, needs runproc as a runtime edge. pycodemod 3 (W3463): test_cli.py private-member-access (cli._console, needs a public entry) and funcnames import-private-name (deliberate). gatecheck 4 (W3464): four src modules own a subprocess. pathsforward 4 (W3465). transcriptstruct 1 (W3645, W3647): gitlog.py pair. Baselines: unmanifested 1 (W1667, W3453), audiostruct 1 (W2447), mdstruct 1 (W2450), pycodemod 10 entries (W2448). Unnamed 1 to 2 keys across about 25 small dists have no card yet.",
+      "issued_at": "2026-12-19T16:55:47Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3468",
+      "last_worked": "2026-12-19T16:57:03Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3951",
+      "title": "Read W2717 for the per-module libraries and the normalized copy's layout",
+      "status": "ready",
+      "enables": [
+        "W2916"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:57:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2916",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3952",
+      "title": "Point each per-module library at the normalized dependency copy",
+      "status": "ready",
+      "enables": [
+        "W2916"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:57:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2916",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3953",
+      "title": "Re-measure memres and the shard wall time with both in place",
+      "status": "ready",
+      "enables": [
+        "W2916"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T16:57:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2916",
       "last_worked": null,
       "ticks_blocked": 0
     }

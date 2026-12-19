@@ -35,7 +35,7 @@ class _Index(http.server.BaseHTTPRequestHandler):
         self.send_response(_SERVED.get(self.path, _OTHER))
         self.end_headers()
 
-    def log_message(self, format: str, *args: object) -> None:
+    def log_message(self, fmt: str, *args: object) -> None:
         """Say nothing."""
 
 
