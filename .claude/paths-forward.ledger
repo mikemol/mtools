@@ -11539,3 +11539,14 @@
 2026-12-19T07:20:46Z  interrupt W3853 minted    -         "W2874a: read luthen-observability:W2882 and the Stop hook's card pick against the round check's, name where they differ"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2874
 2026-12-19T07:20:46Z  interrupt W3854 minted    -         "W2874b: make the Stop hook read the same round the commit round check reads, with a planted arm and its control"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2874
 2026-12-19T07:20:46Z  interrupt W3855 minted    -         "W2874c: answer luthen-observability:W2882 with the shas"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2874
+2026-12-19T07:30:01Z  interrupt W3856 minted    -         "W2875a: read luthen-observability:W2912 and the structural-query refusal hook's shape"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2875
+2026-12-19T07:30:01Z  interrupt W3857 minted    -         "W2875b: write the hook W2912 asks for in the structural-query refusal shape, with a planted arm and its control"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2875
+2026-12-19T07:30:01Z  interrupt W3858 minted    -         "W2875c: answer luthen-observability:W2912 with the shas"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2875
+2026-12-19T07:54:40Z  interrupt W3859 minted    -         "W3852a: read BES 5cbf923b for test and action concurrency at the kine trip"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3852
+2026-12-19T07:54:40Z  interrupt W3860 minted    -         "W3852b: read whether drum or the gate's flags bound local test jobs, and what the guard's 4 s trip measured"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3852
+2026-12-19T07:54:40Z  interrupt W3861 minted    -         "W3852c: write the finding and the bound (jobs or admit) as a card with an owner"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3852
+2026-12-19T08:03:07Z  status W2481 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T08:03:07Z  status W2484 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T08:08:24Z  status W2387 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T08:08:24Z  status W2484 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T08:17:43Z  interrupt W3862 minted    -         "Delete the orphaned hooks/pyproject.toml comment about a decoy repository built with git init under tmp_path, which no per-file row owns (host note N1, stack20)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2219
