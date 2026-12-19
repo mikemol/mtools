@@ -388,11 +388,7 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # wrapper process sits above a build and holds its signals, IS the module's responsibility. MEASURED:
 # the argv is the real client's path (BAZEL_REAL, from bazel itself) and its own arguments, or
 # `mikemol-membudget run MB -- <real> <args>`; never a shell.
-"src/mikemol/hooks/bazel_admit.py" = [
-    "start-process-with-no-shell",
-    "suspicious-subprocess-import",
-    "subprocess-without-shell-equals-true",
-]
+"src/mikemol/hooks/bazel_admit.py" = ["start-process-with-no-shell"]
 # ⚑ W910: the commit re-execs itself under the repository's fence claim (`os.execve`, as bazel_admit
 # execs its client): the argv is fence's path, the verb, a claim label built from the git directory,
 # and this process's own argv; never a shell.

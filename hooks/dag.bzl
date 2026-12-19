@@ -39,6 +39,7 @@ GRAPH = {
     "src/mikemol/hooks/bazel_admit.py": {
       "imports": [
         "src/mikemol/hooks/host_facts.py",
+        "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/tool_path.py"
       ],
       "reads": [],

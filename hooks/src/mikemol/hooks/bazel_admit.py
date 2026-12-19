@@ -42,13 +42,12 @@ import os
 import re
 import shutil
 import socket
-import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import TextIO
 
-from mikemol.hooks import host_facts, tool_path
+from mikemol.hooks import host_facts, runproc, tool_path
 
 # W2124: the remote services a build uses when the workspace's .bazelrc names them. The endpoint is
 # READ from the .bazelrc, never written here, so a moved service needs no change in this module.
@@ -199,16 +198,8 @@ def run_probe(argv: Sequence[str]) -> str | None:
 
     """
     try:
-        done = subprocess.run(
-            list(argv),
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=PROBE_TIMEOUT_S,
-        )
-    except Exception as caught:
-        if not isinstance(caught, (OSError, subprocess.TimeoutExpired)):
-            raise
+        done = runproc.run(argv, timeout=PROBE_TIMEOUT_S)
+    except (OSError, runproc.TimeoutExpired):
         return None
     return done.stdout if done.returncode == 0 else None
 

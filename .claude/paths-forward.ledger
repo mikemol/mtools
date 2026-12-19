@@ -11596,3 +11596,13 @@
 2026-12-19T12:51:26Z  interrupt W3894 minted    -         "Send github-00 the design for a tiny pinned lease dist and the repin cost per dependent"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2900
 2026-12-19T12:51:26Z  interrupt W3895 minted    -         "Create the lease dist with the primitive and its tests once the design is accepted"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2900
 2026-12-19T12:54:47Z  interrupt W3896 minted    -         "Kill both lease-wait test children before waiting either, and bound the waits after release"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3815
+2026-12-19T12:55:35Z  interrupt W3897 minted    -         "Cut the W2780 and W2896 design doc from the live untracked file into a git object on a wip ref and send it for review"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2901
+2026-12-19T12:55:35Z  interrupt W3898 minted    -         "Pair the design-doc stack with a real counted ratchet fall and land it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2901
+2026-12-19T13:31:47Z  status W2903 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T13:57:50Z  status W3815 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T13:57:51Z  status W3892 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-19T14:01:54Z  interrupt W3899 minted    -         "Plant a test that bazel_admit.run_probe reads a probe that outlasts PROBE_TIMEOUT_S as None"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2219
+2026-12-19T14:02:53Z  interrupt W3900 minted    -         "Read a captured hook payload for each event that carries agent text and record the fields on the card"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2905
+2026-12-19T14:02:53Z  interrupt W3901 minted    -         "Write the load-as-explanation phrase list as reviewed data with tests pinning hits and non-hits"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2905
+2026-12-19T14:02:53Z  interrupt W3902 minted    -         "Send github-82 the warn-only hook design and land it in the hosts rendered settings through the host"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2905
+2026-12-19T14:08:31Z  interrupt W3903 minted    -         "Plant a test that bazel_admit.run_probe reads a non-executable probe as None, driving the PermissionError arm"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2219

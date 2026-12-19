@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 3896,
+  "counter": 3903,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -66920,18 +66920,22 @@
     {
       "symbol": "W2901",
       "title": "Land the W2780 and W2896 design doc (.claude/design/W2780-W2896-run-at-sha-and-review-ref.md) in a reviewed docs-only stack",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3897",
+        "W3898"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "",
       "issued_at": "2026-11-26T00:17:51Z",
       "minted_during": "interrupt",
       "caused_by": "W2896",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T12:55:35Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2902",
@@ -66959,20 +66963,23 @@
     {
       "symbol": "W2903",
       "title": "mikemol-review-ref cut --map: many cards per run over a mapping file, after the v1 single-card cut is proven",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2815"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W2896"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "All-or-nothing dry run, one line per piece; nemik's 114 held patches. github-82 declined it from v1 on 2026-11-25.",
       "evidence": "",
       "issued_at": "2026-11-26T00:17:55Z",
       "minted_during": "interrupt",
       "caused_by": "W2896",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T13:31:47Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2904",
@@ -66997,7 +67004,7 @@
     {
       "symbol": "W2905",
       "title": "A warn-only hook that flags load-as-explanation phrases in agent output and cites the rule: load is not a cause, a flake blocks, prove a race by forced interleaving",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "github:W320"
       ],
@@ -67005,15 +67012,20 @@
         "hooks",
         "standing"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3900",
+        "W3901",
+        "W3902"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Design for github-82's review: scan tool-call text (SendMessage bodies, writer evidence, commit messages) and assistant text where the harness exposes it for phrases such as 'CPU load', 'under load', 'the host was loaded', 'load spike', 'rerun under load', 'passes alone'; inject a LOUD warning citing the flakes-and-races rule; WARN, never block; phrase list as reviewed DATA; tests pinning hits and non-hits. Read the hook inputs (a real captured payload) before choosing the events.",
       "evidence": "2026-11-29T22:12:43Z: 2026-11-29: W3296 folds into this card (github-82: one piece of work, and github:W320 has waited on it since 2026-11-28). Operator lines: host 695f3e0a line 300368 uuid c0e76d65-6514-44db-9d4e-a3672c97a90a, verified human, 'Run X times to check for flakiness is bs. More watchwords to add to the this is sus check.' and line 177869 and the 2026-11-28 line on github:W319 (those two relayed by github-82, NOT yet read by me). PHRASE DATA to cover: load as evidence (under load, host was loaded, probably load). A run count as evidence (run it N times, N runs, consecutive passes, repeated control, check for flakiness, passed when run alone, passes on rerun, rerun to see). A deferred check for an automatable class (noted to check later, something to check when). An unshown equivalence (equivalent mutant with no reason beside it). Also should be fine. FIELDS: SendMessage bodies, writer evidence, commit text, the Agent tools prompt and a sessions own summary line, where the last two instances were written. Warn-only first. DONE for github:W320 when the hook is in the hosts rendered settings and a planted brief with under load or run it 25 times draws the warning.",
       "issued_at": "2026-11-26T01:43:47Z",
       "minted_during": "interrupt",
       "caused_by": "W2904",
-      "last_worked": "2026-11-29T22:12:43Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T14:02:53Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2906",
@@ -84457,19 +84469,19 @@
     {
       "symbol": "W3815",
       "title": "Rename test_run_folds_a_kill_without_a_cpu_cap and fix its docstring: it passes a cap now (host nit, stack17)",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-19T12:30:48Z: Built a4b3735f5 on wip/mtools-W3815-s2 (test renamed, docstring fixed, warrant regenerated with --prune); mutantcell local checks ok; pace dry run admitted; sent to the host for review. Extract x211 and its tar removed. | 2026-12-19T12:39:10Z: Stack23 built: tip a0600a4e8 (wip/mtools-W3892-stack): this rename plus a hooks companion (test_commit_lease_wait.py through runproc, hooks per-file count 15 to 13; it also drops W3862's orphan comments). The prior stack22 was refused by the pace guard (nothing owed was lowered). Sent to the host; extracts x211-x214 removed. | 2026-12-19T12:50:36Z: Stack23 got REVISE (host): wait(timeout=0) is no liveness look (measured on CPython 3.13.13: it raises TimeoutExpired for an exited child, poll() 0). Stack24 at tip e57d07ecf (wip/mtools-W3893-stack) adds runproc.Handle.running, fixes both tests, tests two lease-path mutants (both fail by assertion, fast). Sent for review; finding card W3892.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T12:30:48Z: Built a4b3735f5 on wip/mtools-W3815-s2 (test renamed, docstring fixed, warrant regenerated with --prune); mutantcell local checks ok; pace dry run admitted; sent to the host for review. Extract x211 and its tar removed. | 2026-12-19T12:39:10Z: Stack23 built: tip a0600a4e8 (wip/mtools-W3892-stack): this rename plus a hooks companion (test_commit_lease_wait.py through runproc, hooks per-file count 15 to 13; it also drops W3862's orphan comments). The prior stack22 was refused by the pace guard (nothing owed was lowered). Sent to the host; extracts x211-x214 removed. | 2026-12-19T12:50:36Z: Stack23 got REVISE (host): wait(timeout=0) is no liveness look (measured on CPython 3.13.13: it raises TimeoutExpired for an exited child, poll() 0). Stack24 at tip e57d07ecf (wip/mtools-W3893-stack) adds runproc.Handle.running, fixes both tests, tests two lease-path mutants (both fail by assertion, fast). Sent for review; finding card W3892. | 2026-12-19T13:57:50Z: Landed: c0e9968ee on origin/main (one entry with the W2219 lease-wait companion; hooks per-file count 15 to 13; runproc.Handle.running added). Differs from reviewed tip e57d07ecf only in the two queue files. Extracts x211-x217 removed.",
       "issued_at": "2026-12-19T03:18:30Z",
       "minted_during": "interrupt",
       "caused_by": "W3800",
-      "last_worked": "2026-12-19T12:50:36Z",
+      "last_worked": "2026-12-19T13:57:50Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261219T135750Z"
     },
     {
       "symbol": "W3816",
@@ -85836,20 +85848,21 @@
     {
       "symbol": "W3892",
       "title": "Finding against stack21: test_domain_witness_concurrency's _finished read an exited child as live (wait(timeout=0) raises TimeoutExpired), fixed by Handle.running in stack24",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T13:57:51Z: Fixed by c0e9968ee: runproc.Handle.running replaces the wait(timeout=0) look in test_domain_witness_concurrency and the lease-wait test.",
       "issued_at": "2026-12-19T12:50:30Z",
       "minted_during": "interrupt",
       "caused_by": "W3815",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T13:57:51Z",
+      "ticks_blocked": 0,
+      "completed": "20261219T135751Z"
     },
     {
       "symbol": "W3893",
@@ -85920,6 +85933,132 @@
       "issued_at": "2026-12-19T12:54:47Z",
       "minted_during": "interrupt",
       "caused_by": "W3815",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3897",
+      "title": "Cut the W2780 and W2896 design doc from the live untracked file into a git object on a wip ref and send it for review",
+      "status": "ready",
+      "enables": [
+        "W2901"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T12:55:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2901",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3898",
+      "title": "Pair the design-doc stack with a real counted ratchet fall and land it",
+      "status": "ready",
+      "enables": [
+        "W2901"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T12:55:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2901",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3899",
+      "title": "Plant a test that bazel_admit.run_probe reads a probe that outlasts PROBE_TIMEOUT_S as None",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:01:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2219",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3900",
+      "title": "Read a captured hook payload for each event that carries agent text and record the fields on the card",
+      "status": "ready",
+      "enables": [
+        "W2905"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:02:53Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2905",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3901",
+      "title": "Write the load-as-explanation phrase list as reviewed data with tests pinning hits and non-hits",
+      "status": "ready",
+      "enables": [
+        "W2905"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:02:53Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2905",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3902",
+      "title": "Send github-82 the warn-only hook design and land it in the hosts rendered settings through the host",
+      "status": "ready",
+      "enables": [
+        "W2905"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:02:53Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2905",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W3903",
+      "title": "Plant a test that bazel_admit.run_probe reads a non-executable probe as None, driving the PermissionError arm",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-19T14:08:31Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2219",
       "last_worked": null,
       "ticks_blocked": 0
     }
