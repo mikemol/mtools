@@ -11841,3 +11841,23 @@
 2026-12-20T06:58:23Z  interrupt W4056 minted    -         "mutants_gen names an unparseable source or malformed mutants.regex as a SiteDataError, not a traceback"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3984
 2026-12-20T07:03:16Z  status W3003 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-20T07:03:58Z  status W3004 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T07:07:57Z  status W3005 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T07:08:25Z  status W3005 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T07:18:43Z  status W3006 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T07:41:45Z  status W3007 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T07:42:39Z  status W3009 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T07:53:32Z  status W3010 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T07:54:41Z  status W3011 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:07:12Z  status W3012 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:08:16Z  status W3013 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:12:27Z  status W4053 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:16:02Z  status W3984 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:18:07Z  status W1454 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:27:59Z  interrupt W4057 minted    -         "render_full prints each finding key outside FINDING_FIELDS under its own name, so stored plans in 495 live retros can be read"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3004
+2026-12-20T08:38:50Z  status W1454 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:43:06Z  status W3014 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:43:49Z  status W3015 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:49:25Z  status W1457 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:52:28Z  status W1457 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:53:41Z  status W3016 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:54:15Z  status W3016 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

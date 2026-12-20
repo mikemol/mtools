@@ -31,21 +31,42 @@ def _filled(rec: Json, key: str) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+FINDING_FIELDS: tuple[str, ...] = (
+    "finding_card",
+    "finding_owner",
+    "due",
+    "finding_witness",
+    "certify_change",
+)
+
+
 def finding_refusals(finding: Json) -> list[str]:
     """Say what is wrong with one finding.
 
+    ⚑ A KEY OUTSIDE `FINDING_FIELDS` IS REFUSED, NOT STORED (W3004, cold github:R325, R333): the
+    printer shows only those fields, so a finding's plan filed under `finding` was accepted and then
+    never seen by a reader of `--retros`. It is refused at the door, as an unknown top-level key
+    of a retro already is. `scaffolds` runs the same refusals over a STORED row, so the
+    supersede-scaffold mode now refuses such a row too and leaves it out of its `--write` set.
+
     Returns:
         the refusals, empty when the finding is a card-finding with its owner, due date and
-        witness, or a `certify_change` alone.
+        witness, or a `certify_change` alone, and carries no key the printer would drop.
 
     """
+    refused = [
+        f"a finding carries the unknown key {key!r}, which --retros never prints"
+        for key in sorted(finding)
+        if key not in FINDING_FIELDS
+    ]
     if _filled(finding, "certify_change") and not _filled(finding, "finding_card"):
-        return []
+        return refused
     if not _filled(finding, "finding_card"):
-        return ["a finding names neither a finding_card nor a certify_change"]
-    return [
+        return [*refused, "a finding names neither a finding_card nor a certify_change"]
+    missing = [
         f"a card-finding has no {key}" for key in CARD_FINDING_FIELDS if not _filled(finding, key)
     ]
+    return refused + missing
 
 
 def _finding_lines(findings: list[object]) -> list[str]:
@@ -217,13 +238,6 @@ RETRO_FIELDS: tuple[str, ...] = (
     "one_off",
     "handoff",
     "supersedes",
-)
-FINDING_FIELDS: tuple[str, ...] = (
-    "finding_card",
-    "finding_owner",
-    "due",
-    "finding_witness",
-    "certify_change",
 )
 
 

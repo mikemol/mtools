@@ -71,6 +71,21 @@ def test_a_certify_change_alone_stands_and_a_finding_with_neither_is_refused() -
     assert retros.finding_refusals({"finding_owner": "x"}) != []
 
 
+def test_a_finding_key_the_printer_never_shows_is_refused_by_name_and_stores_nothing() -> None:
+    """W3004: a plan filed under `finding` was stored and never printed; it is refused up front."""
+    plan: Json = {**_CARD, "finding": "do the thing"}
+    said = "a finding carries the unknown key {!r}, which --retros never prints"
+    assert retros.finding_refusals(plan) == [said.format("finding")]
+    assert retros.finding_refusals({"certify_change": "ok", "note": "x"}) == [said.format("note")]
+    # the control: every key the printer shows is accepted, and each is one the printer prints
+    assert retros.finding_refusals(_CARD) == []
+    assert retros.finding_refusals({"certify_change": "ok"}) == []
+    doc: Json = {"waypoints": []}
+    with pytest.raises(ValueError, match="unknown key 'finding'"):
+        retros.add_retro(doc, "mtools", {"trigger": "t", "findings": [plan]})
+    assert "retros" not in doc
+
+
 def test_the_layer_and_the_handoff_operator_are_held_to_their_vocabularies() -> None:
     """The layers run memory to gate; the handoff operator is self or other."""
     cause: Json = {"trigger": "a gate stalled", "root": "a leaked descriptor", "findings": []}
@@ -278,6 +293,21 @@ def test_the_superseding_row_is_the_older_row_with_only_id_supersedes_and_handof
     }
     assert row["supersedes"] == "r:R2"
     assert row["handoff"] == _HANDOFF
+
+
+def test_a_stored_row_with_an_unprinted_finding_key_is_scaffolded_with_a_refusal() -> None:
+    """W3004: the scaffold mode runs the finding refusals over a stored row, so it is listed.
+
+    The control is the same row without the key: its scaffold has no refusal and `--write` adds it.
+    """
+    clean = _flat("r:R2")
+    planned = {**_flat("r:R3"), "findings": [{**_CARD, "finding": "do the thing"}]}
+    doc: Json = {"retros": [clean, planned]}
+    found = {old: refused for old, _row, refused in retros.scaffolds(doc, "r")}
+    assert found["r:R2"] == []
+    assert found["r:R3"] == [
+        "finding 1: a finding carries the unknown key 'finding', which --retros never prints"
+    ]
 
 
 def test_an_older_row_with_no_findings_list_is_not_given_an_empty_one() -> None:
