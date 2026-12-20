@@ -44,6 +44,11 @@ _GONE = ["ls-files", "--deleted", "-z", "--"]
 # it, so a directory named in a stack dropped every staged deletion under it (luthen, twice on
 # 2026-10-26: the old wheels, then the -r4 ebuild, left in HEAD beside the new ones).
 _HELD = ["ls-tree", "-r", "--name-only", "-z", "HEAD", "--"]
+# ⚑ W3014: A NAME AFTER `--` IS STILL A PATHSPEC, AND `:!d` IS THE MAGIC THAT MATCHES EVERYTHING BUT
+# `d`. A stack that named a file or directory so spelled froze the whole tree beside it, or dropped
+# the deletion of the file itself, because git read the committed name as a pattern. Every listing
+# below reads its names literally.
+_LITERAL = {"GIT_LITERAL_PATHSPECS": "1"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,7 +88,7 @@ def source_of(root: Path, env: Mapping[str, str]) -> Source:
 
 def _tree(root: Path, sha: str, path: str, run: EnvRunner) -> dict[str, tuple[str, str]] | None:
     # path -> (mode, blob) of every entry `sha` holds at or under `path`; None when git failed.
-    done = run(["ls-tree", "-r", "-z", sha, "--", path], {}, root)
+    done = run(["ls-tree", "-r", "-z", sha, "--", path], _LITERAL, root)
     if done.returncode != 0:
         return None
     found: dict[str, tuple[str, str]] = {}
@@ -138,9 +143,9 @@ def _expand(root: Path, path: str, run: EnvRunner) -> list[str]:
     if target.is_file():
         return [path]
     if target.is_dir():
-        live = run([*_LIVE, path], {}, root)
-        gone = run([*_GONE, path], {}, root)
-        held = run([*_HELD, path], {}, root)
+        live = run([*_LIVE, path], _LITERAL, root)
+        gone = run([*_GONE, path], _LITERAL, root)
+        held = run([*_HELD, path], _LITERAL, root)
         return sorted({*_git_lines(live), *_git_lines(gone), *_git_lines(held)})
     return [path]
 
@@ -161,7 +166,7 @@ def _freeze_one(root: Path, path: str, run: EnvRunner) -> Frozen | None:
             return None
         mode = _EXECUTABLE if os.access(target, os.X_OK) else _REGULAR
         return Frozen(path, mode, done.stdout.strip())
-    tracked = run(["ls-tree", "-r", "--name-only", "-z", "HEAD", "--", path], {}, root)
+    tracked = run(["ls-tree", "-r", "--name-only", "-z", "HEAD", "--", path], _LITERAL, root)
     return Frozen(path, _REGULAR, DELETION) if _git_lines(tracked) == [path] else None
 
 

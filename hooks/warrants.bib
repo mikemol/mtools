@@ -21156,3 +21156,30 @@
   claim  = {github:R1357: NOT COMMITTED and RACED exit with the codes every other committer uses.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackrun.py -k test_the_stack_runs_exit_codes_are_the_ones_commit_kata_names},
 }
+
+@misc{hooks-stacksnap-deleted-file-named-like-pathspec-magic-is-frozen-as-a-deletion,
+  section = {stacksnap},
+  title  = {W3014: a name that begins with a colon and a bang is a file, not an exclude pathspec},
+  claim  = {W3014: a name that begins with a colon and a bang is a file, not an exclude pathspec.
+            GIT READS THE NAME AFTER `--` AS A PATHSPEC UNLESS TOLD OTHERWISE: `:!q.txt`
+            is the magic that EXCLUDES `q.txt`, so asking HEAD whether it holds the file
+            found nothing and the deletion was dropped, leaving the file in the commit
+            the stack was meant to remove it from.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacksnap.py -k test_a_deleted_file_named_like_pathspec_magic_is_frozen_as_a_deletion},
+}
+
+@misc{hooks-stacksnap-directory-named-like-pathspec-magic-expands-to-itself-and-not-to-the-rest,
+  section = {stacksnap},
+  title  = {W3014: a directory named `:!d` is that directory, and not every file but `d`},
+  claim  = {W3014: a directory named `:!d` is that directory, and not every file but `d`. AN
+            EXCLUDE-ONLY PATHSPEC MATCHES EVERYTHING ELSE, so a stack that named such a
+            directory froze the whole tree beside it, which the stack then committed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacksnap.py -k test_a_directory_named_like_pathspec_magic_expands_to_itself_and_not_to_the_rest},
+}
+
+@misc{hooks-stacksnap-commit-source-reads-a-magic-named-file-literally,
+  section = {stacksnap},
+  title  = {W3014: the commit holds `:!q.txt`, and naming it freezes only it},
+  claim  = {W3014: the commit holds `:!q.txt`, and naming it freezes only it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacksnap.py -k test_a_commit_source_reads_a_magic_named_file_literally},
+}

@@ -869,7 +869,7 @@ src/mikemol/hooks/commit_kata.py|pace-refusal-never-asked|        or _pace_refus
 src/mikemol/hooks/ratchet_pace.py|named-pace-file-ignored|Path\(named\) if named else None|None|def=refusal
 src/mikemol/hooks/ratchet_pace.py|per-module-file-not-the-paydown|        p == ratchet or ratchet\.startswith\(p\.rstrip\("/"\) \+ "/"\) or p\.startswith\(parts\)|        p == ratchet or ratchet.startswith(p.rstrip("/") + "/")|def=_touches
 src/mikemol/hooks/ratchet_pace.py|split-dir-drops-the-directory-part|    return f"\{head\}/\{stem\}\.d/" if head else f"\{stem\}\.d/"|    return f"{stem}.d/"|def=split_dir
-src/mikemol/hooks/stacksnap.py|heads-files-not-listed-under-a-directory|        held = run\(\[\*_HELD, path\], \{\}, root\)|        held = run([*_GONE, path], {}, root)|def=_expand
+src/mikemol/hooks/stacksnap.py|heads-files-not-listed-under-a-directory|        held = run\(\[\*_HELD, path\], _LITERAL, root\)|        held = run([*_GONE, path], _LITERAL, root)|def=_expand
 src/mikemol/hooks/stackland.py|queue-file-not-read-at-build|        steps \+= \[\(argv, tracked_tree\) for argv in add_argv_list\(root, live_paths\(entry\.paths\)\)\]|        pass|def=_place
 src/mikemol/hooks/ratchet_hook.py|block-inserted-twice|    if MARK in text:|    if False:|def=insert
 src/mikemol/hooks/ratchet_hook.py|block-before-the-anchor|    merged = \[\*lines\[: at \+ 1\], \*block\(spec\), \*lines\[at \+ 1 :\]\]|    merged = [*lines[:at], *block(spec), *lines[at:]]|def=insert
@@ -1311,3 +1311,8 @@ src/mikemol/hooks/runproc.py|files-kill-leaves-the-child|            self\._proc
 src/mikemol/hooks/runproc.py|files-a-live-child-reads-as-gone|        return self\._process\.poll\(\) is None|        return False|def=FileHandle.running
 src/mikemol/hooks/runproc.py|files-an-exited-child-reads-as-running|        return self\._process\.poll\(\) is None|        return True|def=FileHandle.running
 src/mikemol/hooks/runproc.py|files-start-swallows-a-missing-program|        list\(argv\),|        ["true"],|def=start_to_files
+src/mikemol/hooks/stacksnap.py|the-live-listing-reads-names-as-pathspecs|        live = run\(\[\*_LIVE, path\], _LITERAL, root\)|        live = run([*_LIVE, path], {}, root)|def=_expand
+src/mikemol/hooks/stacksnap.py|the-deleted-listing-reads-names-as-pathspecs|        gone = run\(\[\*_GONE, path\], _LITERAL, root\)|        gone = run([*_GONE, path], {}, root)|def=_expand
+src/mikemol/hooks/stacksnap.py|the-staged-removal-listing-reads-names-as-pathspecs|        held = run\(\[\*_HELD, path\], _LITERAL, root\)|        held = run([*_HELD, path], {}, root)|def=_expand
+src/mikemol/hooks/stacksnap.py|the-head-lookup-reads-a-name-as-a-pathspec|    tracked = run\(\["ls-tree", "-r", "--name-only", "-z", "HEAD", "--", path\], _LITERAL, root\)|    tracked = run(["ls-tree", "-r", "--name-only", "-z", "HEAD", "--", path], {}, root)|def=_freeze_one
+src/mikemol/hooks/stacksnap.py|the-commit-lookup-reads-a-name-as-a-pathspec|    done = run\(\["ls-tree", "-r", "-z", sha, "--", path\], _LITERAL, root\)|    done = run(["ls-tree", "-r", "-z", sha, "--", path], {}, root)|def=_tree

@@ -221,3 +221,65 @@ def test_the_source_is_the_recorded_commit_or_else_the_directory(tmp_path: Path)
     assert stacksnap.source_of(tmp_path, {}) == tmp_path
     recorded = stacksnap.source_of(tmp_path, {stacksnap.REF_ENV: "abc"})
     assert recorded == stacksnap.Commit(tmp_path, "abc")
+
+
+def _commit_all(root: Path, message: str) -> None:
+    _git(root, "add", "-A")
+    _git(root, *IDENTITY, "commit", "-q", "-m", message)
+
+
+def test_a_deleted_file_named_like_pathspec_magic_is_frozen_as_a_deletion(tmp_path: Path) -> None:
+    """W3014: a name that begins with a colon and a bang is a file, not an exclude pathspec.
+
+    ⚑ GIT READS THE NAME AFTER `--` AS A PATHSPEC UNLESS TOLD OTHERWISE: `:!q.txt` is the magic that
+    EXCLUDES `q.txt`, so asking HEAD whether it holds the file found nothing and the deletion was
+    dropped, leaving the file in the commit the stack was meant to remove it from.
+    """
+    root = _repo(tmp_path)
+    (root / ":!q.txt").write_text("q\n", encoding="utf-8")
+    _commit_all(root, "q")
+    (root / ":!q.txt").unlink()
+    frozen = stacksnap.freeze(root, [":!q.txt"], RUN)
+    assert frozen == [stacksnap.Frozen(":!q.txt", "100644", stacksnap.DELETION)]
+    stack = _build(root, frozen)
+    assert stack.failed is None
+    assert ":!q.txt" not in _git(root, "ls-tree", "-r", "--name-only", stack.commits[0])
+
+
+def test_a_directory_named_like_pathspec_magic_expands_to_itself_and_not_to_the_rest(
+    tmp_path: Path,
+) -> None:
+    """W3014: a directory named `:!d` is that directory, and not every file but `d`.
+
+    ⚑ AN EXCLUDE-ONLY PATHSPEC MATCHES EVERYTHING ELSE, so a stack that named such a directory froze
+    the whole tree beside it, which the stack then committed.
+    """
+    root = _repo(tmp_path)
+    (root / ":!d").mkdir()
+    for name in ("x.py", "gone.py", "old.py"):
+        (root / ":!d" / name).write_text(f"{name}\n", encoding="utf-8")
+    _commit_all(root, "dir")
+    (root / ":!d" / "new.py").write_text("new\n", encoding="utf-8")
+    (root / ":!d" / "gone.py").unlink()
+    _git(root, "--literal-pathspecs", "rm", "-q", ":!d/old.py")
+    (root / "b.txt").unlink()
+    frozen = stacksnap.freeze(root, [":!d"], RUN)
+    assert {f.path: f.blob == stacksnap.DELETION for f in frozen} == {
+        ":!d/gone.py": True,
+        ":!d/new.py": False,
+        ":!d/old.py": True,
+        ":!d/x.py": False,
+    }
+
+
+def test_a_commit_source_reads_a_magic_named_file_literally(tmp_path: Path) -> None:
+    """W3014: the commit holds `:!q.txt`, and naming it freezes only it."""
+    root = _repo(tmp_path)
+    _git(root, "checkout", "-q", "-b", "side")
+    (root / ":!q.txt").write_text("q\n", encoding="utf-8")
+    (root / "a.txt").write_text("a.txt side\n", encoding="utf-8")
+    _commit_all(root, "magic")
+    sha = _git(root, "rev-parse", "HEAD").strip()
+    _git(root, "checkout", "-q", "main")
+    frozen = stacksnap.freeze(stacksnap.Commit(root, sha), [":!q.txt"], RUN)
+    assert [f.path for f in frozen] == [":!q.txt"]
