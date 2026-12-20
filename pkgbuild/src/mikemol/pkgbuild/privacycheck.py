@@ -15,13 +15,18 @@ judge.
 output names the rule, file and line and never the matched text) and `unavailable` (no tool named,
 it cannot start, or it exited 2: no judge). `unavailable` is NOT a pass.
 
+⚑ THE CHILD STARTS THROUGH `procrun` (W4068), the one seam that starts a child, as `twinecheck`
+(W4067) and `relcheck.checkout` (W4062) do: this module spells no subprocess rules and holds no
+per-file ruff exemption.
+
 CONSUMED BY: `relcheck.row_of` (the `privacy` field of each dist's row).
 """
 
 import os
-import subprocess
 from collections.abc import Sequence
 from pathlib import Path
+
+from mikemol.procrun import proc
 
 TOOL_ENV = "MIKEMOL_PRIVACY_SHIPPED"
 FOUND = 1
@@ -39,7 +44,7 @@ def check(paths: Sequence[Path], tool: str | None = None) -> tuple[str, str]:
         return "unavailable", f"{TOOL_ENV} names no tool"
     command = [named, *map(str, paths)]
     try:
-        done = subprocess.run(command, capture_output=True, text=True, check=False)
+        done = proc.capture(command)
     except OSError as exc:
         return "unavailable", f"{type(exc).__name__}: {exc}"
     text = (done.stdout + done.stderr).strip()

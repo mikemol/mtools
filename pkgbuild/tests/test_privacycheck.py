@@ -12,9 +12,12 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.procrun import proc
+
 from mikemol.pkgbuild import privacycheck
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from pathlib import Path
 
     import pytest
@@ -79,3 +82,25 @@ def test_the_tool_is_read_from_the_environment_when_not_passed(
     """`MIKEMOL_PRIVACY_SHIPPED` is the tool when no parameter is given."""
     monkeypatch.setenv(privacycheck.TOOL_ENV, _stub(tmp_path, "print('seen')"))
     assert privacycheck.check([tmp_path / "a.whl"]) == ("ok", "seen")
+
+
+def test_the_child_is_started_through_the_procrun_seam(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4068: `check` hands its command to `procrun.proc.capture` and reads that result back.
+
+    The seam is the one place a child is started, so the module needs no subprocess import and no
+    per-file ruff exemption: the command it builds and the verdict it reads from the result are
+    what is pinned here, with no child at all.
+    """
+    asked: list[list[str]] = []
+
+    def capture(argv: Sequence[str]) -> proc.Completed:
+        asked.append(list(argv))
+        return proc.Completed(list(argv), 1, "finding\n", "rule env-file\n")
+
+    monkeypatch.setattr(proc, "capture", capture)
+    state, text = privacycheck.check([tmp_path / "a.whl"], tool="the-judge")
+    assert asked == [["the-judge", str(tmp_path / "a.whl")]]
+    assert state == "failed"
+    assert text == "finding\nrule env-file"
