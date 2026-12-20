@@ -4,11 +4,12 @@
 
 from __future__ import annotations
 
+import sys
 from typing import TYPE_CHECKING
 
 import pytest
 
-from mikemol.pycodemod.cli_typedargs import PROBE_PREFIX, TypedArgsFlags, print_typedargs
+from mikemol.pycodemod.cli_typedargs import PROBE_PREFIX, TypedArgsFlags, print_typedargs, run_tool
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -27,6 +28,7 @@ SOURCE = (
 NO_PARSER = "def main() -> int:\n    return 1\n"
 UNPARSEABLE = "def (:\n"
 TWO = 2
+THREE = 3
 NAME = "tool.py"
 STARTED = "judge started"
 
@@ -60,6 +62,15 @@ def _flags(root: Path, *, write: bool) -> TypedArgsFlags:
 
 def _leftovers(tmp_path: Path) -> list[Path]:
     return sorted(tmp_path.glob(f"{PROBE_PREFIX}*"))
+
+
+def test_the_default_runner_returns_the_childs_code_and_both_streams_from_the_given_directory(
+    tmp_path: Path,
+) -> None:
+    """⚑ `run_tool` is procrun's one seam: (exit code, stdout, stderr), run in the asked cwd."""
+    child = "import os, sys; sys.stdout.write(os.getcwd()); sys.stderr.write('err'); sys.exit(3)"
+    code, out, err = run_tool([sys.executable, "-c", child], tmp_path)
+    assert (code, out, err) == (THREE, str(tmp_path.resolve()), "err")
 
 
 def test_a_dry_run_says_what_it_would_write_and_writes_nothing(

@@ -7138,3 +7138,46 @@
   claim  = {The handler reads the observations, then refuses a file outside the project: exit 2.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_modes_reach.py -k test_annotate_reaches_its_handler_and_refuses_a_file_outside_the_project},
 }
+
+@misc{pycodemod-cli-observe-default-runner-hands-its-arguments-to-pytest-and-returns-its-code,
+  section = {cli_observe},
+  title  = {⚑ `run_pytest` is where pytest starts: arguments go through as a list, the code as an int},
+  claim  = { `run_pytest` is where pytest starts: arguments go through as a list, the code as an
+            int.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_observe.py -k test_the_default_runner_hands_its_arguments_to_pytest_and_returns_its_code},
+}
+
+@misc{pycodemod-cli-typedargs-default-runner-returns-the-childs-code-and-both-streams-from-the-given-directory,
+  section = {cli_typedargs},
+  title  = {⚑ `run_tool` is procrun's one seam: (exit code, stdout, stderr), run in the asked cwd},
+  claim  = { `run_tool` is procrun's one seam: (exit code, stdout, stderr), run in the asked cwd.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_typedargs.py -k test_the_default_runner_returns_the_childs_code_and_both_streams_from_the_given_directory},
+}
+
+@misc{pycodemod-cli-typealias-each-type-statement-is-one-finding,
+  section = {cli_typealias},
+  title  = {⚑ Two aliases and a plain assignment: the count is the statements, nothing else},
+  claim  = { Two aliases and a plain assignment: the count is the statements, nothing else.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_typealias.py -k test_each_type_statement_is_one_finding},
+}
+
+@misc{pycodemod-cli-typealias-file-without-a-type-statement-has-no-findings,
+  section = {cli_typealias},
+  title  = {⚑ A clean file is an empty multiset, which is what makes a fall to zero acceptable},
+  claim  = { A clean file is an empty multiset, which is what makes a fall to zero acceptable.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_typealias.py -k test_a_file_without_a_type_statement_has_no_findings},
+}
+
+@misc{pycodemod-cli-typealias-file-that-does-not-parse-is-a-reason-not-a-count,
+  section = {cli_typealias},
+  title  = {⚑ A tool that could not read the file is not a clean bill: the judge sees a string},
+  claim  = { A tool that could not read the file is not a clean bill: the judge sees a string.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_typealias.py -k test_a_file_that_does_not_parse_is_a_reason_not_a_count},
+}
+
+@misc{pycodemod-cli-typealias-file-that-cannot-be-read-is-a-reason-not-a-count,
+  section = {cli_typealias},
+  title  = {⚑ A missing file is the same answer as an unparseable one: no count, a reason},
+  claim  = { A missing file is the same answer as an unparseable one: no count, a reason.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_typealias.py -k test_a_file_that_cannot_be_read_is_a_reason_not_a_count},
+}

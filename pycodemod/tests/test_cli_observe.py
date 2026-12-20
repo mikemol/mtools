@@ -8,6 +8,8 @@ import importlib.util
 import json
 from typing import TYPE_CHECKING, cast
 
+import pytest
+
 from mikemol.pycodemod import cli_observe
 from mikemol.pycodemod.observed import Signature
 
@@ -65,6 +67,23 @@ def test_a_file_outside_the_root_is_left_out(tmp_path: Path) -> None:
     root.mkdir()
     document = cli_observe.seen_document({f"{tmp_path}/other.py::f": Signature({}, {"int"})}, root)
     assert document == {}
+
+
+def test_the_default_runner_hands_its_arguments_to_pytest_and_returns_its_code(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """⚑ `run_pytest` is where pytest starts: arguments go through as a list, the code as an int."""
+    given: list[list[str]] = []
+
+    def fake(args: list[str]) -> pytest.ExitCode:
+        given.append(args)
+        return pytest.ExitCode.TESTS_FAILED
+
+    monkeypatch.setattr(pytest, "main", fake)
+    code = cli_observe.run_pytest(("tests/", "-q"))
+    assert given == [["tests/", "-q"]]
+    assert code == _RED
+    assert type(code) is int
 
 
 def test_the_command_line_splits_options_from_the_runner_arguments(tmp_path: Path) -> None:
