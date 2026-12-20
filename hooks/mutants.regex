@@ -1311,6 +1311,22 @@ src/mikemol/hooks/runproc.py|files-kill-leaves-the-child|            self\._proc
 src/mikemol/hooks/runproc.py|files-a-live-child-reads-as-gone|        return self\._process\.poll\(\) is None|        return False|def=FileHandle.running
 src/mikemol/hooks/runproc.py|files-an-exited-child-reads-as-running|        return self\._process\.poll\(\) is None|        return True|def=FileHandle.running
 src/mikemol/hooks/runproc.py|files-start-swallows-a-missing-program|        list\(argv\),|        ["true"],|def=start_to_files
+src/mikemol/hooks/stackgraph.py|a-dist-without-a-graph-is-asked-anyway|    return \[dist for dist in dists if \(snapshot / dist / GRAPH_FILE\)\.is_file\(\)\]|    return list(dists)|def=graph_dists
+src/mikemol/hooks/stackgraph.py|a-dist-with-two-packages-passes|    if len\(found\) != 1:|    if len(found) < 1:|def=package_of
+src/mikemol/hooks/stackgraph.py|a-dist-with-no-package-crashes|    if len\(found\) != 1:|    if len(found) > 1:|def=package_of
+src/mikemol/hooks/stackgraph.py|a-missing-generator-is-run-anyway|        if not own\.is_dir\(\):|        if False:|def=real_graph
+src/mikemol/hooks/stackgraph.py|a-generator-change-checks-only-its-own-dist|        wanted = committing\(snapshot\) if changed else graph_dists\(snapshot, dists\)|        wanted = graph_dists(snapshot, dists)|def=real_graph
+src/mikemol/hooks/stackgraph.py|a-changed-sibling-of-the-generator-is-ignored|        changed = \{GENERATOR_DIST, \*\(source\.parent\.name for source in siblings\)\} & set\(dists\)|        changed = {GENERATOR_DIST} & set(dists)|def=real_graph
+src/mikemol/hooks/stackgraph.py|a-dist-without-a-graph-is-judged-on-a-generator-change|        if entry\.is_dir\(\) and \(entry / GRAPH_FILE\)\.is_file\(\)|        if entry.is_dir()|def=committing
+src/mikemol/hooks/stackgraph.py|the-child-inherits-the-callers-path|    staged = os\.pathsep\.join\(map\(str, sources\)\)|    staged = os.pathsep.join([*map(str, sources), os.environ.get(_PYTHONPATH, "")])|def=_environment
+src/mikemol/hooks/stackgraph.py|the-child-does-not-skip-the-site|                    "-S",|                    "-u",|def=real_graph
+src/mikemol/hooks/stackgraph.py|a-silent-generator-death-passes|            if code != 0 and not lines:|            if False:|def=real_graph
+src/mikemol/hooks/stackgraph.py|a-clean-run-reports-its-output|            problems\.extend\(f"\{dist\}: \{line\}" for line in lines if code != 0\)|            problems.extend(f"{dist}: {line}" for line in lines)|def=real_graph
+src/mikemol/hooks/stackgraph.py|a-refusal-does-not-name-its-dist|            problems\.extend\(f"\{dist\}: \{line\}" for line in lines if code != 0\)|            problems.extend(line for line in lines if code != 0)|def=real_graph
+src/mikemol/hooks/stackgraph.py|the-generator-runs-in-the-callers-directory|                snapshot,|                Path.cwd(),|def=real_graph
+src/mikemol/hooks/stackgraph.py|the-dist-judged-is-the-whole-snapshot|                    str\(snapshot / dist\),|                    str(snapshot),|def=real_graph
+src/mikemol/hooks/commit_kata.py|the-commit-never-checks-a-graph|, _real_graph\(\)\),|),|def=stack_seams
+src/mikemol/hooks/round_wake.py|a-round-without-the-repository-is-a-reading|    if not held:|    if False:|def=reading
 src/mikemol/hooks/stacksnap.py|the-live-listing-reads-names-as-pathspecs|        live = run\(\[\*_LIVE, path\], _LITERAL, root\)|        live = run([*_LIVE, path], {}, root)|def=_expand
 src/mikemol/hooks/stacksnap.py|the-deleted-listing-reads-names-as-pathspecs|        gone = run\(\[\*_GONE, path\], _LITERAL, root\)|        gone = run([*_GONE, path], {}, root)|def=_expand
 src/mikemol/hooks/stacksnap.py|the-staged-removal-listing-reads-names-as-pathspecs|        held = run\(\[\*_HELD, path\], _LITERAL, root\)|        held = run([*_HELD, path], {}, root)|def=_expand

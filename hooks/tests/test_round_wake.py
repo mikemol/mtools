@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from mikemol.hooks import round_wake, round_wire, watchdog
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from pathlib import Path
 
     import pytest
@@ -27,6 +28,14 @@ def _publish(tmp_path: Path, minute: int, *symbols: str) -> None:
     )
     head = f'{{"as_of": "2026-12-04T11:{minute:02d}:00Z"}}\n'
     (tmp_path / "round.json").write_text(head + rows, encoding="utf-8")
+
+
+def _publish_others(tmp_path: Path, minute: int) -> None:
+    # A round that names another repository and not this one: nemik leaves out a repository with
+    # no ready card, so this is what a publication looks like while this one has none.
+    row = '{"repo": "nemik", "symbol": "W9", "rank": "1", "salience": "1"}\n'
+    head = f'{{"as_of": "2026-12-04T11:{minute:02d}:00Z"}}\n'
+    (tmp_path / "round.json").write_text(head + row, encoding="utf-8")
 
 
 def _queue(tmp_path: Path, **status: str) -> None:
@@ -133,6 +142,97 @@ def test_an_unreadable_or_stale_input_changes_nothing(
     assert round_wake.reading(root, _NOW) is None
     (tmp_path / "round.json").unlink()
     assert round_wake.reading(root, _NOW) is None
+
+
+def test_a_round_that_does_not_name_the_repository_is_no_reading(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4061: the same worked cards published again around a round without the repository.
+
+    nemik leaves out a repository with no ready card, so its worked cards are not "out of the
+    round" in that publication: they are unlisted. The membership before and after is the same,
+    and a card that really left still wakes.
+    """
+    wake = _wake(tmp_path, monkeypatch)
+    _queue(tmp_path, W1="working", W2="working", W3="working")
+    _publish(tmp_path, 1, "W1", "W2", "W3")
+    assert not wake()
+    _publish_others(tmp_path, 9)
+    assert not wake()
+    _publish(tmp_path, 17, "W1", "W2", "W3")
+    assert not wake()
+    assert not wake.said
+    _publish(tmp_path, 25, "W1", "W2")
+    assert wake().endswith("W3 left the round")
+
+
+def test_a_watch_started_on_a_round_without_the_repository_baselines_the_first_that_names_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4061: the first publication that lists the repository is the baseline, not an entering."""
+    wake = _wake(tmp_path, monkeypatch)
+    _queue(tmp_path, W1="working", W2="working", W3="working")
+    _publish_others(tmp_path, 1)
+    assert not wake()
+    _publish(tmp_path, 9, "W1", "W2", "W3")
+    assert not wake()
+    _publish(tmp_path, 17, "W1", "W2", "W3")
+    assert not wake()
+    _publish(tmp_path, 25, "W1", "W2", "W3", "W4")
+    assert not wake()
+    _publish(tmp_path, 33, "W1", "W3")
+    assert wake().endswith("W2 left the round")
+
+
+def _watch_over(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, later: Sequence[tuple[int, tuple[str, ...]]]
+) -> int:
+    """Run the watch, publishing each of `later` as the watch sleeps, after the first round.
+
+    Returns:
+        the exit code: EXIT_IDLE for a wake, 0 once the parent is gone.
+
+    """
+    wake = _wake(tmp_path, monkeypatch)
+    pending = iter(later)
+
+    def no_beat() -> Beat | None:
+        return None
+
+    def publish_next(_seconds: float) -> None:
+        step = next(pending, None)
+        if step is not None:
+            _publish(tmp_path, step[0], *step[1])
+
+    lives = iter([True] * (len(later) + 2))
+    seams: watchdog.Seams = (
+        no_beat,
+        lambda: 0,
+        lambda: 0,
+        publish_next,
+        lambda: next(lives, False),
+    )
+    return watchdog.watch(seams, lambda _beat: 1e9, 1.0, exits=watchdog.Exits(wake=wake))
+
+
+def test_the_watch_restarted_on_a_round_that_is_published_again_does_not_exit_8(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4061: three worked cards, the round re-published with a new stamp and again without them.
+
+    The watch stays up through every publication that keeps the membership, and exits 8 for the
+    one that changes it.
+    """
+    _queue(tmp_path, W1="working", W2="working", W3="working")
+    _publish(tmp_path, 1, "W1", "W2", "W3")
+    same = [(9, ("W1", "W2", "W3")), (17, ("W1", "W2", "W3")), (25, ("W1", "W2", "W3"))]
+    assert _watch_over(tmp_path, monkeypatch, same) == 0
+    _publish(tmp_path, 1, "W1", "W2", "W3")
+    around = [(9, ()), (17, ("W1", "W2", "W3")), (25, ("W1", "W2", "W3"))]
+    assert _watch_over(tmp_path, monkeypatch, around) == 0
+    _publish(tmp_path, 1, "W1", "W2", "W3")
+    moved = [(9, ("W1", "W2", "W3")), (17, ("W1", "W2"))]
+    assert _watch_over(tmp_path, monkeypatch, moved) == watchdog.EXIT_IDLE
 
 
 def test_an_exit_for_a_changed_round_is_not_remembered_as_a_quiet_one(tmp_path: Path) -> None:

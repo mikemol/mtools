@@ -21183,3 +21183,140 @@
   claim  = {W3014: the commit holds `:!q.txt`, and naming it freezes only it.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacksnap.py -k test_a_commit_source_reads_a_magic_named_file_literally},
 }
+
+@misc{hooks-stackgraph-dist-that-commits-no-graph-is-not-asked-for-the-generator,
+  section = {stackgraph},
+  title  = {Estate's layout: no `graph.json`, so nothing is refused for lacking the generator},
+  claim  = {Estate's layout: no `graph.json`, so nothing is refused for lacking the generator.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_a_dist_that_commits_no_graph_is_not_asked_for_the_generator},
+}
+
+@misc{hooks-stackgraph-dist-with-a-graph-and-no-generator-in-the-snapshot-refuses-naming-it,
+  section = {stackgraph},
+  title  = {A tip that commits a graph and holds no generator cannot be judged, and says so},
+  claim  = {A tip that commits a graph and holds no generator cannot be judged, and says so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_a_dist_with_a_graph_and_no_generator_in_the_snapshot_refuses_naming_it},
+}
+
+@misc{hooks-stackgraph-stale-graph-is-named-by-its-dist-and-a-fresh-one-is-silent,
+  section = {stackgraph},
+  title  = {The generator's own lines come back prefixed by their dist; exit 0 contributes nothing},
+  claim  = {The generator's own lines come back prefixed by their dist; exit 0 contributes nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_a_stale_graph_is_named_by_its_dist_and_a_fresh_one_is_silent},
+}
+
+@misc{hooks-stackgraph-generator-that-dies-without-a-word-still-refuses,
+  section = {stackgraph},
+  title  = {A non-zero exit with no output is a refusal that names the code, not a pass},
+  claim  = {A non-zero exit with no output is a refusal that names the code, not a pass.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_a_generator_that_dies_without_a_word_still_refuses},
+}
+
+@misc{hooks-stackgraph-generator-runs-on-the-snapshot-dist-with-the-package-its-source-names,
+  section = {stackgraph},
+  title  = {The dist directory is the tip's, in the snapshot, and the package is read from `src`},
+  claim  = {The dist directory is the tip's, in the snapshot, and the package is read from `src`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_the_generator_runs_on_the_snapshot_dist_with_the_package_its_source_names},
+}
+
+@misc{hooks-stackgraph-dist-whose-package-cannot-be-named-refuses-by-name,
+  section = {stackgraph},
+  title  = {Two package directories, or none, under `src/mikemol` leave no package to check},
+  claim  = {Two package directories, or none, under `src/mikemol` leave no package to check.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_a_dist_whose_package_cannot_be_named_refuses_by_name},
+}
+
+@misc{hooks-stackgraph-each-dist-is-judged-alone-and-a-clean-one-does-not-hide-a-stale-one,
+  section = {stackgraph},
+  title  = {Two dists with graphs: only the stale one is named},
+  claim  = {Two dists with graphs: only the stale one is named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_each_dist_is_judged_alone_and_a_clean_one_does_not_hide_a_stale_one},
+}
+
+@misc{hooks-stackgraph-snapshots-generator-wins-over-one-the-checkout-has-on-the-path,
+  section = {stackgraph},
+  title  = {R1358: the checkout's generator says fresh and the tip's says stale; the tip's is heard},
+  claim  = {R1358: the checkout's generator says fresh and the tip's says stale; the tip's is heard.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_the_snapshots_generator_wins_over_one_the_checkout_has_on_the_path},
+}
+
+@misc{hooks-stackgraph-regular-mikemol-package-on-the-callers-path-does-not-hide-the-snapshots-generator,
+  section = {stackgraph},
+  title  = {N1: a path with `mikemol/__init__.py` would end the namespace search, so it is not passed},
+  claim  = {N1: a path with `mikemol/__init__.py` would end the namespace search, so it is not
+            passed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_a_regular_mikemol_package_on_the_callers_path_does_not_hide_the_snapshots_generator},
+}
+
+@misc{hooks-stackgraph-regular-mikemol-in-the-child-interpreters-own-site-does-not-hide-the-generator,
+  section = {stackgraph},
+  title  = {Stack55: bazel's test venv holds a regular `mikemol`, found after the staged sources},
+  claim  = {Stack55: bazel's test venv holds a regular `mikemol`, found after the staged sources.
+            PEP 420 lets a regular package found anywhere on `sys.path` beat the
+            namespace portions found before it, so without `-S` the child cannot find
+            the snapshot's `mikemol.importdag`. The first assertion shows the decoy
+            reaches a child that reads its site (the bare interpreter, given the staged
+            path, fails exactly so); the second, that the lint's child, which reads
+            none, still hears the snapshot's generator.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_a_regular_mikemol_in_the_child_interpreters_own_site_does_not_hide_the_generator},
+}
+
+@misc{hooks-stackgraph-stack-that-changes-the-generator-has-every-committed-graph-judged,
+  section = {stackgraph},
+  title  = {The gate re-judges every graph with the new generator, so touching importdag asks for all},
+  claim  = {The gate re-judges every graph with the new generator, so touching importdag asks for
+            all.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_a_stack_that_changes_the_generator_has_every_committed_graph_judged},
+}
+
+@misc{hooks-stackgraph-stack-that-changes-a-dist-the-generator-names-has-every-graph-judged,
+  section = {stackgraph},
+  title  = {A path source of importdag, closed over, is the generator's: touching it asks for all},
+  claim  = {A path source of importdag, closed over, is the generator's: touching it asks for all.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_a_stack_that_changes_a_dist_the_generator_names_has_every_graph_judged},
+}
+
+@misc{hooks-stackgraph-stack-that-leaves-the-generator-alone-judges-only-the-dists-it-touches,
+  section = {stackgraph},
+  title  = {Touching `fence` alone does not ask about `hooks`, whose stale graph is not this stack's},
+  claim  = {Touching `fence` alone does not ask about `hooks`, whose stale graph is not this
+            stack's.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgraph.py -k test_a_stack_that_leaves_the_generator_alone_judges_only_the_dists_it_touches},
+}
+
+@misc{hooks-commit-stack-stack-seams-the-commit-builds-refuse-a-stale-graph-before-any-gate,
+  section = {commit-kata},
+  title  = {W4054: a stack whose tip adds an import and not its graph is refused by the lint seam},
+  claim  = {W4054: a stack whose tip adds an import and not its graph is refused by the lint seam.
+            The stand-in generator refuses as the real one does on a stale tree, and the
+            lint that `stack_seams` hands the stack run returns that refusal: no bazel
+            is anywhere in the call.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_stack.py -k test_the_stack_seams_the_commit_builds_refuse_a_stale_graph_before_any_gate},
+}
+
+@misc{hooks-round-wake-round-that-does-not-name-the-repository-is-no-reading,
+  section = {round_wake},
+  title  = {W4061: the same worked cards published again around a round without the repository},
+  claim  = {W4061: the same worked cards published again around a round without the repository.
+            nemik leaves out a repository with no ready card, so its worked cards are
+            not "out of the round" in that publication: they are unlisted. The
+            membership before and after is the same, and a card that really left still
+            wakes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_a_round_that_does_not_name_the_repository_is_no_reading},
+}
+
+@misc{hooks-round-wake-watch-started-on-a-round-without-the-repository-baselines-the-first-that-names-it,
+  section = {round_wake},
+  title  = {W4061: the first publication that lists the repository is the baseline, not an entering},
+  claim  = {W4061: the first publication that lists the repository is the baseline, not an entering.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_a_watch_started_on_a_round_without_the_repository_baselines_the_first_that_names_it},
+}
+
+@misc{hooks-round-wake-watch-restarted-on-a-round-that-is-published-again-does-not-exit-8,
+  section = {round_wake},
+  title  = {W4061: three worked cards, the round re-published with a new stamp and again without them},
+  claim  = {W4061: three worked cards, the round re-published with a new stamp and again without
+            them. The watch stays up through every publication that keeps the
+            membership, and exits 8 for the one that changes it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_the_watch_restarted_on_a_round_that_is_published_again_does_not_exit_8},
+}

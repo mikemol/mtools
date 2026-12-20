@@ -21,6 +21,15 @@ The limit that comes with this: a head a PEER's write on this queue took out of
 ⚑ AN INPUT THAT CANNOT BE READ CHANGES NOTHING: no file, a torn queue or a stale round is no wake,
 and the last good reading is kept.
 
+⚑ A ROUND THAT DOES NOT NAME THE REPOSITORY IS NO READING (W4061, github:W120): nemik writes the
+round for every repository that has ready cards, so a publication made while this one has none lists
+no row for it, and its worked cards are unlisted, not out of the round. Read as a membership, it
+made every worked card "leave" and then "enter" with each publication, and a watch restarted on
+such a round took the next listing for an entering: seven exits 8 in 73 minutes with the
+membership unchanged. The baseline is the first publication that names the repository. The limit
+that comes with this: the last round card going away looks like such a publication and wakes
+nothing.
+
 CONSUMED BY: `watchdog.main`.
 """
 
@@ -50,7 +59,8 @@ def reading(root: Path, now: datetime) -> Seen | None:
     """Read the round and the queue of the repository at `root`.
 
     Returns:
-        the publication; None when it is absent, unreadable, unstamped or stale.
+        the publication; None when it is absent, unreadable, unstamped, stale or names no card
+        of this repository.
 
     """
     try:
@@ -65,6 +75,8 @@ def reading(root: Path, now: datetime) -> Seen | None:
     cards = [as_record(card) for card in raw] if isinstance(raw, list) else []
     status = {text_of(card.get("symbol")): text_of(card.get("status")) for card in cards}
     held = round_symbols(text, root.name)
+    if not held:
+        return None
     ready = frozenset(s for s, v in status.items() if v == "ready")
     working = {s: s in held for s, v in status.items() if v == "working"}
     return Seen(stamp, working, ready, next((s for s in held if s in ready), ""))
