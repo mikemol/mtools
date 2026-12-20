@@ -503,3 +503,26 @@ def test_a_queue_only_entry_with_no_change_still_lands(
     stack = stackland.build(root, entries, ck.run_git_in, head)
     assert stack.failed is None
     assert len(stack.commits) == 1
+
+
+def test_an_unfrozen_entry_named_with_glob_characters_takes_only_that_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3013: a path is a name, never a pattern, so `a[1].txt` does not also take `a1.txt`.
+
+    The control is the same stack with a plain name: it takes its one file, as it always did.
+    """
+    root = _repo(tmp_path, monkeypatch)
+    (root / ".git" / "hooks" / "pre-commit").unlink()  # this claim is about names, not the hook
+    for name in ("a[1].txt", "a1.txt"):
+        (root / name).write_text("original\n", encoding="utf-8")
+    _git(root, "add", "a[1].txt", "a1.txt")
+    _git(root, "commit", "--quiet", "-m", "two look-alike names")
+    head = _git(root, "rev-parse", "HEAD").strip()
+    for name in ("a[1].txt", "a1.txt"):
+        (root / name).write_text("edited\n", encoding="utf-8")
+    stack = stackland.build(root, [stackland.Entry("one\n", ("a[1].txt",))], ck.run_git_in, head)
+    assert stack.failed is None
+    assert _git(root, "show", "--name-only", "--format=", stack.commits[0]).split() == ["a[1].txt"]
+    plain = stackland.build(root, [stackland.Entry("two\n", ("a.txt",))], ck.run_git_in, head)
+    assert _git(root, "show", "--name-only", "--format=", plain.commits[0]).split() == ["a.txt"]

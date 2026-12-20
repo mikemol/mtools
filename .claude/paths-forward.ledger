@@ -11861,3 +11861,16 @@
 2026-12-20T08:52:28Z  status W1457 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-20T08:53:41Z  status W3016 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-20T08:54:15Z  status W3016 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T08:57:12Z  status W3017 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T09:00:31Z  status W3019 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T09:08:54Z  status W3020 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T09:09:33Z  status W3023 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T09:17:00Z  status W3024 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T09:17:47Z  status W3025 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T09:27:51Z  status W3026 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T09:28:14Z  status W3026 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T09:44:16Z  status W3027 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T09:46:34Z  status W3029 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T10:00:29Z  status W3030 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T10:03:39Z  interrupt W4058 minted    -         "mdstruct: //mdstruct:mutants stages the panflute stub and its allowlist, so the verify.py selftest cell stops erroring"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2450
+2026-12-20T10:03:44Z  status W4058 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

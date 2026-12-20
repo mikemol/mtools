@@ -21013,3 +21013,53 @@
   claim  = {STALE (W3967): the venv's copy lacks a name the tip uses; the staged copy leads it.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_stale_installed_sibling_loses_to_the_staged_copy_ahead_of_it},
 }
+
+@misc{hooks-stacklanding-directory-path-does-not-unstage-a-peers-file-staged-under-it-after-the-build,
+  section = {stackland},
+  title  = {W3013: the landing refreshes the files the stack committed, not the paths it was asked for},
+  claim  = {W3013: the landing refreshes the files the stack committed, not the paths it was asked
+            for. The stack names the directory `d`; a peer stages `d/peer.txt` after the
+            build. Resetting `d` would unstage it, which the stack never committed. The
+            control: the committed `d/f.txt` is refreshed (no staged change left) and
+            the peer's file is the only one still staged.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_a_directory_path_does_not_unstage_a_peers_file_staged_under_it_after_the_build},
+}
+
+@misc{hooks-stacklanding-glob-named-file-is-refreshed-alone-and-its-neighbour-stays-staged,
+  section = {stackland},
+  title  = {W3013: `a[1].txt` is read literally, so a peer's staged `a1.txt` is not unstaged with it},
+  claim  = {W3013: `a[1].txt` is read literally, so a peer's staged `a1.txt` is not unstaged with
+            it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_a_glob_named_file_is_refreshed_alone_and_its_neighbour_stays_staged},
+}
+
+@misc{hooks-stacklanding-commit-list-git-cannot-read-leaves-the-index-alone-and-gives-the-command,
+  section = {stackland},
+  title  = {W3013: with no list of committed files the landing resets nothing and names the command},
+  claim  = {W3013: with no list of committed files the landing resets nothing and names the command.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_a_commit_list_git_cannot_read_leaves_the_index_alone_and_gives_the_command},
+}
+
+@misc{hooks-stacklanding-stack-that-changed-nothing-resets-nothing,
+  section = {stackland},
+  title  = {W3013: an empty file list is never handed to `reset`, which would reset the whole index},
+  claim  = {W3013: an empty file list is never handed to `reset`, which would reset the whole index.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_a_stack_that_changed_nothing_resets_nothing},
+}
+
+@misc{hooks-stackland-unfrozen-entry-named-with-glob-characters-takes-only-that-file,
+  section = {stackland},
+  title  = {W3013: a path is a name, never a pattern, so `a[1].txt` does not also take `a1.txt`},
+  claim  = {W3013: a path is a name, never a pattern, so `a[1].txt` does not also take `a1.txt`. The
+            control is the same stack with a plain name: it takes its one file, as it
+            always did.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackland.py -k test_an_unfrozen_entry_named_with_glob_characters_takes_only_that_file},
+}
+
+@misc{hooks-stacklanding-committed-name-that-is-not-utf8-is-reported-and-the-landing-does-not-crash,
+  section = {stackland},
+  title  = {W3013: git prints the raw bytes of the name; reading them used to raise after HEAD moved},
+  claim  = {W3013: git prints the raw bytes of the name; reading them used to raise after HEAD
+            moved.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_a_committed_name_that_is_not_utf8_is_reported_and_the_landing_does_not_crash},
+}

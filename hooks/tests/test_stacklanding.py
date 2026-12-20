@@ -11,6 +11,7 @@ leave that commit at HEAD and the remote untouched.
 from __future__ import annotations
 
 import os
+import shlex
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -230,3 +231,112 @@ def test_a_head_that_moved_during_the_gate_is_a_race_and_nothing_changes(
     assert landing.reason
     assert _git(root, "rev-parse", "HEAD").strip() == peer
     assert _git(remote, "rev-parse", "main").strip() == peer
+
+
+def test_a_directory_path_does_not_unstage_a_peers_file_staged_under_it_after_the_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3013: the landing refreshes the files the stack committed, not the paths it was asked for.
+
+    The stack names the directory `d`; a peer stages `d/peer.txt` after the build. Resetting `d`
+    would unstage it, which the stack never committed. The control: the committed `d/f.txt` is
+    refreshed (no staged change left) and the peer's file is the only one still staged.
+    """
+    root, _remote = _repo(tmp_path, monkeypatch)
+    (root / "d").mkdir()
+    (root / "d" / "f.txt").write_text("original\n", encoding="utf-8")
+    _git(root, "add", "d")
+    _git(root, "commit", "--quiet", "-m", "a directory")
+    (root / "d" / "f.txt").write_text("edited\n", encoding="utf-8")
+    head = _git(root, "rev-parse", "HEAD").strip()
+    stack = stackland.build(root, [stackland.Entry("dir\n", ("d",))], ck.run_git_in, head)
+    assert stack.failed is None
+    (root / "d" / "peer.txt").write_text("a peer's new file\n", encoding="utf-8")
+    _git(root, "add", "d/peer.txt")
+    landing = stacklanding.land(root, stack.commits, head, ["d"], ck.run_git_in)
+    assert landing.moved
+    assert _git(root, "diff", "--cached", "--name-only").split() == ["d/peer.txt"]
+    assert _git(root, "show", "--name-only", "--format=", "HEAD").split() == ["d/f.txt"]
+
+
+def test_a_glob_named_file_is_refreshed_alone_and_its_neighbour_stays_staged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3013: `a[1].txt` is read literally, so a peer's staged `a1.txt` is not unstaged with it."""
+    root, _remote = _repo(tmp_path, monkeypatch)
+    for name in ("a[1].txt", "a1.txt"):
+        (root / name).write_text("original\n", encoding="utf-8")
+    _git(root, "add", "--", "a[1].txt", "a1.txt")
+    _git(root, "commit", "--quiet", "-m", "two files")
+    (root / "a[1].txt").write_text("edited\n", encoding="utf-8")
+    head = _git(root, "rev-parse", "HEAD").strip()
+    entries = [stackland.Entry("glob\n", ("a[1].txt",))]
+    stack = stackland.build(root, entries, ck.run_git_in, head)
+    assert stack.failed is None
+    (root / "a1.txt").write_text("a peer's edit\n", encoding="utf-8")
+    _git(root, "add", "--", "a1.txt")
+    landing = stacklanding.land(root, stack.commits, head, ["a[1].txt"], ck.run_git_in)
+    assert landing.moved
+    assert _git(root, "diff", "--cached", "--name-only").split() == ["a1.txt"]
+    assert "for 1 committed path(s)" in " ".join(landing.notes)
+
+
+def test_a_commit_list_git_cannot_read_leaves_the_index_alone_and_gives_the_command(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3013: with no list of committed files the landing resets nothing and names the command."""
+    root, _remote = _repo(tmp_path, monkeypatch)
+    head, commits = _built(root)
+    seen: list[str] = []
+
+    def run(argv: Sequence[str], env: Mapping[str, str], cwd: Path) -> isolated.Done:
+        seen.append(argv[0])
+        if argv[0] == "diff-tree":
+            return _Failed()
+        return ck.run_git_in(argv, env, cwd)
+
+    landing = stacklanding.land(root, commits, head, ["a.txt", "b.txt"], run)
+    assert landing.moved
+    assert "reset" not in seen
+    note = landing.notes[0]
+    assert "real index NOT refreshed and working copies NOT checked" in note
+    assert "Unable to create" in note
+    where = shlex.quote(str(root))
+    assert f"git -C {where} diff-tree -r -z --name-only --no-renames {head} {commits[-1]}" in note
+    # ⚑ -r: GNU xargs runs its command once on EMPTY input, and a pathless reset is the whole index.
+    assert f"GIT_LITERAL_PATHSPECS=1 xargs -0 -r git -C {where} reset -q --" in note
+    assert "a.txt" not in note
+    assert "b.txt" not in note
+
+
+def test_a_committed_name_that_is_not_utf8_is_reported_and_the_landing_does_not_crash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3013: git prints the raw bytes of the name; reading them used to raise after HEAD moved."""
+    root, _remote = _repo(tmp_path, monkeypatch)
+    (root / "d").mkdir()
+    (root / "d" / "f.txt").write_text("original\n", encoding="utf-8")
+    _git(root, "add", "d")
+    _git(root, "commit", "--quiet", "-m", "a directory")
+    head = _git(root, "rev-parse", "HEAD").strip()
+    (root / os.fsdecode(b"d/\xff.txt")).write_bytes(b"odd\n")
+    stack = stackland.build(root, [stackland.Entry("dir\n", ("d",))], ck.run_git_in, head)
+    assert stack.failed is None
+    landing = stacklanding.land(root, stack.commits, head, ["d"], ck.run_git_in)
+    assert landing.moved
+    assert _git(root, "rev-parse", "HEAD").strip() == stack.commits[-1]
+    assert "a committed file name is not valid UTF-8" in landing.notes[0]
+    assert "xargs -0 -r git -C" in landing.notes[0]
+
+
+def test_a_stack_that_changed_nothing_resets_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3013: an empty file list is never handed to `reset`, which would reset the whole index."""
+    root, _remote = _repo(tmp_path, monkeypatch)
+    head = _git(root, "rev-parse", "HEAD").strip()
+    _git(root, "add", "--", "b.txt")
+    landing = stacklanding.land(root, [head], head, ["a.txt"], ck.run_git_in)
+    assert landing.moved
+    assert landing.notes[0] == "no committed file to refresh (the stack named a.txt)"
+    assert _git(root, "diff", "--cached", "--name-only").split() == ["b.txt"]

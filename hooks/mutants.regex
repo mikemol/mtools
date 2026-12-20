@@ -420,9 +420,20 @@ src/mikemol/hooks/vlogrecord.py|non-object-read-as-object|if not isinstance\(par
 src/mikemol/hooks/stackrun.py|stack-gate-verdict-ignored|if gate\.returncode != 0:|if False:|def=run_stack
 src/mikemol/hooks/stackrun.py|stack-file-any-shape|if not isinstance\(raw, list\) or not raw:|if False:|def=items_of
 src/mikemol/hooks/stacklanding.py|land-without-the-old-value|"HEAD", tip, start\]|"HEAD", tip]|def=land
-src/mikemol/hooks/stacklanding.py|land-never-pushes|"--ignore-missing", "post-commit"|"--ignore-missing", "post-merge"|def=land
-src/mikemol/hooks/stacklanding.py|working-copies-never-refreshed|    tree = refresh_tree\(root, paths, start, run\)|    tree = None|def=land
-src/mikemol/hooks/stacklanding.py|late-written-back-copy-not-checked|    late = stale_tree\(root, paths, start, run\)|    late = None|def=land
+src/mikemol/hooks/stacklanding.py|land-never-pushes|"--ignore-missing", "post-commit"|"--ignore-missing", "post-merge"|def=_hook
+src/mikemol/hooks/stacklanding.py|working-copies-never-refreshed|    tree = refresh_tree\(root, files, start, literal\)|    tree = None|def=land
+src/mikemol/hooks/stacklanding.py|late-written-back-copy-not-checked|    late = stale_tree\(root, files, start, literal\)|    late = None|def=land
+src/mikemol/hooks/stacklanding.py|land-resets-the-asked-paths-not-the-committed-files|refresh_index\(root, files, literal\)|refresh_index(root, paths, literal)|def=land
+src/mikemol/hooks/stacklanding.py|land-resets-an-empty-list|\) if files else nothing|) if True else nothing|def=land
+src/mikemol/hooks/stacklanding.py|land-resets-when-the-list-failed|    if why_not:|    if False:|def=land
+src/mikemol/hooks/stacklanding.py|a-non-utf8-name-crashes-the-landing|    except UnicodeDecodeError:|    except ZeroDivisionError:|def=committed_files
+src/mikemol/hooks/stacklanding.py|a-failed-listing-note-reads-globs|GIT_LITERAL_PATHSPECS=1 xargs|xargs|def=_unlisted
+src/mikemol/hooks/stacklanding.py|a-failed-listing-note-resets-on-empty-input|xargs -0 -r git|xargs -0 git|def=_unlisted
+src/mikemol/hooks/stacklanding.py|a-failed-listing-note-resets-the-wrong-repository|xargs -0 -r git -C \{where\} reset|xargs -0 -r git reset|def=_unlisted
+src/mikemol/hooks/stacklanding.py|a-failed-listing-note-lists-the-wrong-repository|git -C \{where\} diff-tree|git diff-tree|def=_unlisted
+src/mikemol/hooks/stacklanding.py|a-failed-file-list-reads-as-empty|    if done\.returncode != 0:|    if False:|def=committed_files
+src/mikemol/hooks/stacklanding.py|a-landing-reads-pathspecs-as-globs|_LITERAL = \{"GIT_LITERAL_PATHSPECS": "1"\}|_LITERAL: dict[str, str] = {}|
+src/mikemol/hooks/stackland.py|an-unfrozen-glob-name-takes-its-lookalike|, "GIT_LITERAL_PATHSPECS": "1"\}|}|def=_start
 src/mikemol/hooks/isolated.py|written-back-copy-not-detected|        and run\(\["diff", "--quiet", start, "--", path\], \{\}, root\)\.returncode == 0|        and False|def=stale_tree
 src/mikemol/hooks/isolated.py|written-back-copy-not-restored|    fixed = _restore\(root, back, run\)|    fixed = run(["status"], {}, root)|def=stale_tree
 src/mikemol/hooks/isolated.py|failed-restore-not-retried|    for _attempt in range\(REFRESH_ATTEMPTS - 1\):|    for _attempt in range(0):|def=_restore

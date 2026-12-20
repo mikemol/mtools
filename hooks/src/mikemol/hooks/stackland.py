@@ -193,7 +193,9 @@ def _start(root: Path, entries: Sequence[Entry], run: EnvRunner, head: str) -> _
     if _stopped(parent_tree):
         return parent_tree
     tip = tip_name(entries[-1].message) if entries else NO_TIP
-    tracked = {**scope, "GIT_WORK_TREE": str(root)}
+    # ⚑ W3013: A NAME WITH A GLOB CHARACTER IS READ LITERALLY: `a[1].txt` would otherwise also take
+    # `a1.txt`, so a stack entry committed a file nobody named. A directory still matches by prefix.
+    tracked = {**scope, "GIT_WORK_TREE": str(root), "GIT_LITERAL_PATHSPECS": "1"}
     return _Chain(
         root, run, scope, tracked, head, head, parent_tree.stdout.strip(), tip, len(entries) - 1
     )
