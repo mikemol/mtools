@@ -14,9 +14,10 @@ read green over a stub nothing checked (design note D5).
 from __future__ import annotations
 
 import os
-import subprocess
 import sys
 from pathlib import Path
+
+from mikemol.procrun import proc
 
 # ⚑ ABSOLUTE WITHOUT RESOLVING, as in //icsstruct:test_stub_authority: `resolve()` would follow
 # bazel's runfiles symlinks out of the sandbox into the live working tree.
@@ -39,7 +40,7 @@ def test_the_stubs_match_whisperx(tmp_path: Path) -> None:
     ⚑ cwd is a writable temporary directory because stubtest writes its cache relative to cwd and
     a sandbox stages the distribution read-only (measured in mdstruct).
     """
-    proc = subprocess.run(
+    done = proc.capture(
         [
             sys.executable,
             "-m",
@@ -50,13 +51,10 @@ def test_the_stubs_match_whisperx(tmp_path: Path) -> None:
             str(_ALLOWLIST),
             "--concise",
         ],
-        capture_output=True,
-        text=True,
-        check=False,
         cwd=tmp_path,
         env={**os.environ, "MYPYPATH": str(_DIST / "stubs")},
     )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert done.returncode == 0, done.stdout + done.stderr
 
 
 def test_every_allowlist_entry_is_a_constructor() -> None:

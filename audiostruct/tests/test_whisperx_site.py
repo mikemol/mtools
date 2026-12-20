@@ -11,10 +11,11 @@ from __future__ import annotations
 
 import ctypes
 import os
-import subprocess
 import sys
 import warnings
 from typing import TYPE_CHECKING
+
+from mikemol.procrun import proc
 
 from mikemol.audiostruct import whisperx_site
 from mikemol.audiostruct.whisperx_site import Settings, pipeline
@@ -202,11 +203,8 @@ def _run_child(source: str) -> tuple[int, str]:
         the child's return code and its standard error.
 
     """
-    done = subprocess.run(
+    done = proc.capture(
         [sys.executable, "-c", source],
-        capture_output=True,
-        text=True,
-        check=False,
         env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
     )
     return done.returncode, done.stderr
