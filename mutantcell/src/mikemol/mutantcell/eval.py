@@ -32,10 +32,11 @@ import pathlib
 import resource
 import shutil
 import signal
-import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from typing import Protocol, cast
+
+from mikemol.procrun.proc import Child, TimeoutExpired, spawn_merged
 
 from mikemol.mutantcell import cellargs, cellcgroup, cellstage
 
@@ -262,7 +263,7 @@ def env_int(name: str, default: int) -> int:
         return default
 
 
-def wait_for_check(p: subprocess.Popen[bytes], wall: int) -> tuple[bytes | None, str]:
+def wait_for_check(p: Child, wall: int) -> tuple[bytes | None, str]:
     """Wait for the check, counting its process tree between short communicate() slices.
 
     communicate(), NEVER wait(): a PIPE nothing drains DEADLOCKS the child the moment it writes
@@ -278,8 +279,8 @@ def wait_for_check(p: subprocess.Popen[bytes], wall: int) -> tuple[bytes | None,
     waited = 0.0
     while True:
         try:
-            return cast("bytes | None", p.communicate(timeout=TREE_POLL_S)[0]), ""
-        except subprocess.TimeoutExpired:
+            return p.communicate(TREE_POLL_S), ""
+        except TimeoutExpired:
             waited += TREE_POLL_S
         size = len(descendants(os.getpid()))
         if size > tree_max:
@@ -343,11 +344,8 @@ def run(check: str, claim: str, wall: int, cpu: int) -> tuple[bool, str]:
     tool = prlimit_path()
     become_subreaper()  # orphaned descendants must stay countable and killable
     try:
-        p = subprocess.Popen(
+        p = spawn_merged(
             [tool, f"--cpu={cpu}", "--", sys.executable, check, claim],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            process_group=0,
         )
     except OSError as e:
         return True, (
@@ -357,9 +355,8 @@ def run(check: str, claim: str, wall: int, cpu: int) -> tuple[bool, str]:
     out, reason = wait_for_check(p, wall)
     if reason:
         return True, reason
-    # `Popen.returncode` is `int | Any` in typeshed (None before the child exits): narrowed at the
-    # read. After communicate() it is always an int.
-    rc = cast("int", p.returncode)
+    # After communicate() the child has exited, so this returns its status at once.
+    rc = p.wait()
     note = cap_note(rc, cpu)
     if note:
         return True, note

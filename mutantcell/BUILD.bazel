@@ -21,7 +21,8 @@ exports_files([
 # ⚑ THE SIBLING EDGES (mtools:W562, ruled A+B 2026-10-04): the shipping hub stays empty, because a pip
 # hub cannot resolve a path source. The dependencies on `mikemol-mutation` and `mikemol-importdag` are
 # declared in pyproject.toml for uv and carried here as Bazel dependencies on the siblings'
-# py_library targets. The two must be kept in step by hand.
+# py_library targets, and so is `mikemol-procrun` (W4018, `eval` starts its check through it). The
+# three must be kept in step by hand.
 py_library(
     name = "mutantcell",
     srcs = glob(["src/mikemol/mutantcell/**/*.py"]),
@@ -31,6 +32,7 @@ py_library(
     deps = [
         "//importdag:importdag",
         "//mutation:mutation",
+        "//procrun:procrun",
     ],
 )
 

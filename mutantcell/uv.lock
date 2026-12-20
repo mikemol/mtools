@@ -168,11 +168,11 @@ source = { editable = "." }
 dependencies = [
     { name = "mikemol-importdag" },
     { name = "mikemol-mutation" },
+    { name = "mikemol-procrun" },
 ]
 
 [package.dev-dependencies]
 dev = [
-    { name = "mikemol-procrun" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
@@ -182,11 +182,11 @@ dev = [
 requires-dist = [
     { name = "mikemol-importdag", directory = "../importdag" },
     { name = "mikemol-mutation", directory = "../mutation" },
+    { name = "mikemol-procrun", directory = "../procrun" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "mikemol-procrun", directory = "../procrun" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },

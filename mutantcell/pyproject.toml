@@ -24,8 +24,9 @@ classifiers = [
 
 # ⚑ THE SIBLING EDGES (mtools:W562, ruled A+B): `sites` reads mikemol-mutation for the site
 # enumerators and mikemol-importdag for the flat-import reader (which brings mikemol-atomicwrite
-# transitively through its own source entry). BUILD.bazel carries the same edges.
-dependencies = ["mikemol-mutation", "mikemol-importdag"]
+# transitively through its own source entry). `eval` starts its check through mikemol-procrun
+# (W4018). BUILD.bazel carries the same edges.
+dependencies = ["mikemol-mutation", "mikemol-importdag", "mikemol-procrun"]
 
 [project.scripts]
 mikemol-eval = "mikemol.mutantcell.eval:main"
@@ -42,9 +43,8 @@ mikemol-procrun = { path = "../procrun" }
 
 [dependency-groups]
 # ⚑ THE SAME THREE AS THE SIBLINGS (see ratchet/pyproject.toml).
-# ⚑ AND `mikemol-procrun` (W2223) IN THE DEV GROUP ONLY: test_sites starts its children through
-# the one stdlib-only seam instead of a per-file exemption.
-dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-procrun"]
+# ⚑ `mikemol-procrun` is a runtime dependency now (W4018), so the dev group no longer names it.
+dev = ["pytest", "mypy", "ruff==0.16.6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -105,5 +105,3 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # nobody chose for it; each line below is one module that needs it.
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["assert"]
-# ⚑ eval's one responsibility is to spawn the check it measures: its import and its call are that.
-"src/mikemol/mutantcell/eval.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]

@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4022,
+  "counter": 4036,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -67988,17 +67988,18 @@
         "hooks"
       ],
       "blocked_on": [
-        "W2956"
+        "W4025",
+        "W4026"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "CARD ONLY, build after the park (github-82, github:W165; the operator asked whether 'the symbolic claude:transcript: form does not resolve in this reader' can be fixed: it can). Today pathsforward/warrant.py stores a warrant's record as urn:claude:transcript:<project dir>/<session>#<uuid> and its reader command with the transcript spelled claude:transcript:<project dir>/<session> (portable_reader, SYMBOLIC_PREFIX); per W1630 a tracked queue holds no home path and the docstring says the file is found again at read time under the reader's own ~/.claude/projects; but mikemol-transcriptstruct's positional takes only a filesystem path (verified 2026-11-26: FileNotFoundError on the symbolic form, ok on the .jsonl path), so a stored warrant cannot be re-verified by its own recorded command. FIX: the transcript argument also accepts claude:transcript:<project>/<session> and the urn: form (ignoring any #uuid), resolving to ~/.claude/projects/<project>/<session>.jsonl of the READER'S OWN home, through ONE shared resolver that pathsforward warrant.py and hooks/hold_lift.py (which also parses the urn form) use too (three parsers of one form today: census-kit B4, record the duplicates, converge). A name resolving to no file is a NAMED refusal, never an empty result. Plants first: --verify on the symbolic form reads the same record as on the path form; a warrant's stored reader command, run verbatim, verifies; a misspelled project is refused by name. Dists: transcriptstruct, pathsforward, hooks (three dists: where the shared resolver lives is the design question: transcriptstruct owns the form, so pathsforward and hooks import nothing from it at runtime? read the sibling-edge rule first).",
-      "evidence": "2026-11-26T16:32:40Z: 2026-11-26 github-82 RULED the design question: ONE source, not duplication (three copies kept in agreement by a test are still three spellings; the test reports drift after it happens): put the resolver in the lowest dist the three ALREADY depend on, else one tiny sha-pinned dist (the name form and its resolution, no I/O beyond one path join and an exists check) pinned by all three, per reuse-and-drain; a pinned wheel is not a sibling path. READ (pyprojects, 2026-11-26): transcriptstruct dependencies = [], pathsforward dependencies = [], hooks dependencies = [ruff, mypy]: NO shared dist exists, so the choice is ONE TINY sha-pinned dist (working name transcriptref). SIBLING-EDGE CHECK before it ships (memory runtime-sibling-edge-needs-a-vendoring-check): pathsforward is VENDORED into other repos with dependencies = [] and every repo that vendors its wheel would then need the new dist too; grep ~/github for vendors of pathsforward and transcriptstruct first; prefer a build-time stamp or an optional import with a named refusal if a vendor cannot take the edge. | 2026-11-26T16:33:52Z: 2026-11-26 github-82 CORRECTION on method: census the vendors from COMMITTED OBJECTS, not working trees (operator L216159; a working tree can hold an unlanded pin): per repo git -C <repo> grep <pattern> HEAD -- pyproject.toml uv.lock, or nemik-pins, which already reads each repo's pins of a peer. FALLBACK RULE: an import that refuses by name is acceptable only as a TRANSITION with its own card naming the vendor that cannot take the edge, never as the steady state. I had not yet grepped; none was run on a working tree. | 2026-11-26T18:52:48Z: 2026-11-26 github-82 (relayed): W2945 is the SAME edge as W2954 (a tiny dist pathsforward takes as a runtime dependency) and hits the same three questions; they are ONE witness card, W2956, that both block on. Whichever lands first proves the path, the second reuses it unchanged.",
+      "evidence": "2026-11-26T16:32:40Z: 2026-11-26 github-82 RULED the design question: ONE source, not duplication (three copies kept in agreement by a test are still three spellings; the test reports drift after it happens): put the resolver in the lowest dist the three ALREADY depend on, else one tiny sha-pinned dist (the name form and its resolution, no I/O beyond one path join and an exists check) pinned by all three, per reuse-and-drain; a pinned wheel is not a sibling path. READ (pyprojects, 2026-11-26): transcriptstruct dependencies = [], pathsforward dependencies = [], hooks dependencies = [ruff, mypy]: NO shared dist exists, so the choice is ONE TINY sha-pinned dist (working name transcriptref). SIBLING-EDGE CHECK before it ships (memory runtime-sibling-edge-needs-a-vendoring-check): pathsforward is VENDORED into other repos with dependencies = [] and every repo that vendors its wheel would then need the new dist too; grep ~/github for vendors of pathsforward and transcriptstruct first; prefer a build-time stamp or an optional import with a named refusal if a vendor cannot take the edge. | 2026-11-26T16:33:52Z: 2026-11-26 github-82 CORRECTION on method: census the vendors from COMMITTED OBJECTS, not working trees (operator L216159; a working tree can hold an unlanded pin): per repo git -C <repo> grep <pattern> HEAD -- pyproject.toml uv.lock, or nemik-pins, which already reads each repo's pins of a peer. FALLBACK RULE: an import that refuses by name is acceptable only as a TRANSITION with its own card naming the vendor that cannot take the edge, never as the steady state. I had not yet grepped; none was run on a working tree. | 2026-11-26T18:52:48Z: 2026-11-26 github-82 (relayed): W2945 is the SAME edge as W2954 (a tiny dist pathsforward takes as a runtime dependency) and hits the same three questions; they are ONE witness card, W2956, that both block on. Whichever lands first proves the path, the second reuses it unchanged. | 2026-12-20T00:37:07Z: 2026-12-19 DESIGN PROPOSAL (host asked which shape the repin takes; reading from the W2956 run): (a) one sha-move step rewriting in-dist pins and vendor pins together CANNOT CONVERGE: an in-dist pin lives inside the dist's own commit, so rewriting it to the sibling's new sha makes a new dist commit, whose in-dist pin then names a different sha than the one the vendor pins; the vendor's direct pin of the sibling and the in-dist pin are equal only if the dist commit pins a sha it does not contain yet. So a vendor that pins the sibling directly always splits it and uv refuses with conflicting URLs. (b) vendors name the sibling ONLY through the dist: the sibling's sha is then whatever the dist's commit pins, one copy of each dist per vendor, so the INSTALL.md one-copy-of-the-namespace concern holds; the sibling moves only when the dist is re-released with a newer in-dist pin (it lags the dist by one commit by construction). RECOMMEND (b), with a check by name: mikemol-repin refuses or warns on a vendor pyproject that names both a dist and a sibling the dist pins in-dist (read from the dist's pyproject at the target sha), and its survey prints the in-dist pins a target sha would bring. (c) a vendor-side override (uv override-dependencies naming the sibling at the vendor's sha) is the escape hatch for a vendor that needs the sibling directly: repin's PEP 508 pattern would see it, but it silences the dist's own pin, so the dist could run against a sibling sha it was never tested with; it is UNTESTED in the W2956 run and needs its own witness before anyone relies on it. WITNESSES: (b) W4025 extended with a vendor that names only the dist across two dist commits (the sibling moves with the in-dist pin) and a plant for the both-named refusal; (c) the b2 fixture with an override, expecting rc 0. Trade-off for the owner of W3465's fleet plan: (b) costs vendors the ability to pin a sibling independently of the dists that need it; (c) keeps that ability and costs the guarantee that a dist runs on the sibling it was tested with. | 2026-12-20T00:38:46Z: 2026-12-19 HOST RULING (b), root cause as the host stated it: one mtools commit cannot contain its own sha, so a dist at commit X always pins its sibling at some commit before X; a repin that moves every mtools pin to one sha X therefore always splits a sibling the vendor also names directly. That is why (b) is structural, not a preference: vendors name a sibling only through the dist. The one-commit lag is accepted and goes into INSTALL.md. | 2026-12-20T01:00:15Z: 2026-12-19: blocked on W4025 and W4026. The shared resolver ships as a tiny sha-pinned dist (transcriptref) that pathsforward takes as a runtime edge. Under the host ruling (b) a vendor names it only through pathsforward, so the hermetic witness (W4025) and mikemol-repin's refusal of a vendor naming both (W4026) must land before any vendor repins a pathsforward that carries the edge; the card was already marked build-after-the-park.",
       "issued_at": "2026-11-26T16:31:02Z",
       "minted_during": "interrupt",
       "caused_by": "github:W165",
-      "last_worked": "2026-11-26T18:52:48Z",
-      "ticks_blocked": 1,
-      "prior_status": "ready"
+      "last_worked": "2026-12-20T01:00:15Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2946",
@@ -68046,7 +68047,7 @@
     {
       "symbol": "W2948",
       "title": "the commit gate's inputs are a materialized git state, so a queue write during a run cannot reach them (amr-skills' gate was refused 'modified during execution' by a write to .claude/paths-forward.json)",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "hooks",
@@ -68055,49 +68056,55 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "READ first, nothing built (scope widened 2026-11-26): which tree each gate stage reads. KNOWN: W2800's WHY says the submit's sandbox tests (testgate) run over the LIVE tree until it lands, then over the --freeze-from tree; commit_kata.freeze_from reads a stack's files from DIR or the repo; since 57b9f2ac stackland.build adds the queue files from the WORKING TREE at build; ratchet_pace.stack_reason (lines 286-288) reads the queue and pace file at submit; the round check reads the published round at submit. NOT YET READ: the gate's bazel invocations (cwd, the queue as a test input, whether a stack's tree is staged to a materialized dir), and whether a Stop-hook card move mid-gate can touch an input. Then: ONE materialized git state taken once per stack, from which the paydown guard, the round check and the gate all read; a gate takes a git state, never the working tree; design to github-82 before any build; W2780 (run at SHA) is the same shape, so fold into it if the read says so.",
-      "evidence": "2026-11-26T19:19:33Z: 2026-11-26 github-82 (relayed): FOLD INTO THIS CARD'S SCOPE the two submit-time LIVE-tree reads (operator L216159, nothing should read a working tree): ratchet_pace.stack_reason (hooks/src/mikemol/hooks/ratchet_pace.py:286-288, reads directory/.claude/paths-forward.json and the pace file at submit) and the round check (the published round at submit, round_wire/round_order). They are the SUBMIT-VERSUS-BUILD SKEW: since 57b9f2ac stackland.build reads the queue files from the working tree at BUILD, so the guard, the round check and the gate can each see a different queue. TARGET: each reads the same bytes the build will place, from ONE materialized state taken once per stack, so the guard, the round check and the gate all judge one queue. READ-FIRST ORDER STANDS; the design comes to github-82.",
+      "evidence": "2026-11-26T19:19:33Z: 2026-11-26 github-82 (relayed): FOLD INTO THIS CARD'S SCOPE the two submit-time LIVE-tree reads (operator L216159, nothing should read a working tree): ratchet_pace.stack_reason (hooks/src/mikemol/hooks/ratchet_pace.py:286-288, reads directory/.claude/paths-forward.json and the pace file at submit) and the round check (the published round at submit, round_wire/round_order). They are the SUBMIT-VERSUS-BUILD SKEW: since 57b9f2ac stackland.build reads the queue files from the working tree at BUILD, so the guard, the round check and the gate can each see a different queue. TARGET: each reads the same bytes the build will place, from ONE materialized state taken once per stack, so the guard, the round check and the gate all judge one queue. READ-FIRST ORDER STANDS; the design comes to github-82. | 2026-12-19T23:26:27Z: 2026-12-19 READ (read-only, during the W4017 gate): hooks commit_kata.freeze_root (line 1437) names the directory a stack's files are frozen from as the --freeze-from DIR, else the repo root; with --freeze-ref the submit reads a ref's objects (freeze_refused routes to _ref_refusal), so a freeze-ref stack's files do not come from the working tree. Still unread: the queue files, which stackland.build adds from the working tree at build, ratchet_pace.stack_reason at submit, the round check, and the gate's bazel cwd. Nothing built. | 2026-12-19T23:27:05Z: 2026-12-19 READ 2 (read-only): hooks stackland._place (lines 104-124) puts a frozen entry's files into the private index by cache info (apply_argv) but adds stacksnap.live_paths(entry.paths), the queue files, with add_argv_list from the working tree at build (W1464); an entry never frozen reads every path from the tree. ratchet_pace.stack_reason (line 405) reads the pace file (line 434) and (directory / .claude/paths-forward.json) (line 435) at submit. So the skew is confirmed in source: the submit guard and the build read the queue at different moments from the live tree, and a queue write between them (a card move) changes what lands. Still unread: the round check and the gate's bazel cwd. Next: read those two, then the design to github-82. | 2026-12-19T23:27:14Z: 2026-12-19 READ 3 (read-only): hooks testgate.py header (lines 1-19) says the submit-time bazel test of a stack's own test targets runs over a snapshot of the working tree (mikemol-snapshot, via presubmit.plan and the ROOT_ENV and SNAPSHOT_ENV the module imports), with the cache the gate will read; runproc.run takes a cwd (line 54-61). So the submit-time test stage reads a snapshot of the live tree, taken at submit, not the frozen ref. Reads done: freeze_root, stackland._place, ratchet_pace.stack_reason, testgate. Unread: the round check (round_wire, round_order) and the gate stage after queueing. The map so far: submit guards and testgate read the live tree at submit; stackland.build reads queue files from the live tree at build; frozen bytes come from the ref. Next: the round check read, then the design note to github-82. | 2026-12-19T23:33:21Z: 2026-12-19 READ 4 (read-only; the 23:28Z round publication put W2948 in the round): hooks round_wire.round_reason reads the published round file (line 309, round_file or round_path()) and the queue as (directory / .claude/paths-forward.json) (line 310) at submit, and as_submitted (line 244) and without_built (line 194) rewrite the queue's view of a stack's own cards in memory. So every submit-time guard (ratchet_pace line 435, round_wire line 310, testgate's tree snapshot) reads the live queue file at its own moment, and stackland._place (line 119) reads the queue files again at build. The skew is four live reads of one file at four moments, plus one live-tree test snapshot. Reads done for the card: freeze_root, stackland._place, ratchet_pace.stack_reason, testgate, round_wire.round_reason. Unread: the gate stage after queueing (its bazel cwd). Next: the design to github-82: one materialized git state per stack (the frozen refs plus ONE read of the queue bytes), handed to the guard, the round check, testgate and build. | 2026-12-20T00:00:52Z: 2026-12-19 CORRECTION to READ 3: W2800 (done, landed ff446757 on 2026-11-26) made testgate run a stack's own tests over the --freeze-from tree; the testgate.py module header I read (lines 5-10, 'over a snapshot of the working tree') predates it and may be stale. To confirm from testgate.refusal's body before the design: which root it snapshots under --freeze-ref.",
       "issued_at": "2026-11-26T18:29:34Z",
       "minted_during": "interrupt",
       "caused_by": "amr-skills:W429",
-      "last_worked": "2026-11-26T19:19:33Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T00:00:52Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2949",
       "title": "audiostruct's mutation grid is per-site (mutants_gen --dist audiostruct), its flat shards = deleted, the two-survivor fall (review/W2447-audiostruct-two-survivors 95b166c3, PASS-SUBMIT) riding with it",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "audiostruct",
         "mutation"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3511"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "READ then design to github-82: mutants_gen.py --dist audiostruct --check (read-only, run 2026-11-26) says the generator ALREADY renders it: 7 module packages under audiostruct/sites (cli, gpu, main, records, render, stages, whisperx_site) each with its own mutants-baseline.txt slice (W2811), so the gap is wiring not generation. Open: (1) the GPU set's exclusive tag (W518) per site; (2) stubs/** as NAMED data of the sites that read it (W2946, W2839) not a glob; (3) //audiostruct:mutants (the flat target) retired or kept as the exports aggregate; (4) the over-half unit: audiostruct mutants_23 of 34 holds 6 cells over 4 modules (main._run, whisperx_site._read_token and ._load_transcriber, render.unplaced-gets-a-timestamp, stages.os-error-file-not-named and .file-name-unquoted) at 187 CPU s of 300, single cells measured 13 to 36 s, so no one site alone is over half and a per-module unit is under it. A module still over half splits its SOURCE, never the targets. No shards value is raised (github-82 REVISE of review/W2447-audiostruct-two-survivors-r2 7f9f192b, the operator's ruling L198296 uuid 24c618ff, L198664 uuid cfde5753, L201494 uuid d74e4874).",
-      "evidence": "2026-11-27T06:33:50Z: 2026-11-27 LINKED (W2499, ruled predicate): caused_by W2447, the audiostruct baseline paydown whose two-survivor fall (review/W2447-audiostruct-two-survivors) rides with this per-site grid (stated in this card's own title); the peer-session cause github-82 stays in the evidence. | 2026-11-28T17:33:23Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: it wires audiostruct's per-site grid, which already renders; the flat grid it replaces is not red.",
+      "evidence": "2026-11-27T06:33:50Z: 2026-11-27 LINKED (W2499, ruled predicate): caused_by W2447, the audiostruct baseline paydown whose two-survivor fall (review/W2447-audiostruct-two-survivors) rides with this per-site grid (stated in this card's own title); the peer-session cause github-82 stays in the evidence. | 2026-11-28T17:33:23Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: it wires audiostruct's per-site grid, which already renders; the flat grid it replaces is not red. | 2026-12-19T23:34:09Z: 2026-12-19: blocked on W3511, which carries the per-site wiring this card names (its .venv_deps target for //audiostruct/sites is the uncommitted audiostruct/BUILD.bazel edit on branch w3511-audiostruct-sites; W3512 and W3513 are the per-site targets). Any audiostruct stack is refused at submit while //audiostruct:mutants_23 sits at 61 percent of its CPU budget (seen on the W4017 submit that was refused 2026-12-19), so this card's two-survivor fall cannot land before the per-site grid does. The generator already renders the 7 site packages; the gap is wiring.",
       "issued_at": "2026-11-26T18:34:06Z",
       "minted_during": "interrupt",
       "caused_by": "W2447",
-      "last_worked": "2026-11-28T17:33:23Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-19T23:34:09Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W2950",
       "title": "mikemol-endpoints resolve.base_url answers a typed result (the URL, or a named refusal saying which failure), not None for every failure, and its CLI exits distinctly per refusal (luthen-observability:W3046, answering amr-skills:W426)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "endpoints",
         "fleet-reader"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "github-82"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "DESIGN to github-82 before any build (read 2026-11-26, resolve.py): base_url(name, environ) -> str | None folds SEVEN failures into None: no file named (no MIKEMOL_ENDPOINTS and no HOME), file unreadable (OSError), not JSON (ValueError), JSON not an object, name absent, value not a string, scheme not http(s) (and an unparseable URL). The module docstring states it as the W1419 contract ('every failure is no answer ... a caller decides'), so the change is a FLEET contract change, not a fix: census FIRST (census-kit B2, no solipsist negatives): in mtools the importers are otlp (src endpoints.py, staleness.py), hooks (gatetrend_cli.py, commit_span.py), pathsforward (refusal_record.py), fence's PARITY-TESTED COPY (endpoints/tests/test_parity.py: the copy must move with the source or the parity test fails), and amr-skills' postgres is about to be one (outside this repo; ask via the inbox census). Shape: a frozen result type with the URL or a Refusal enum naming the failure (no-file-named, unreadable, not-json, not-an-object, name-absent, value-not-text, scheme-refused), base_url kept as a thin wrapper returning the url or None so every existing caller is unchanged until it opts in (a typed function beside the old one, one implementation: the old calls the new); the CLI, if any, gets one exit code per refusal. Plants first: one per refusal; the wrapper equals the typed answer's url or None. NOTE: github-82 cited this as 'W2809's reader'; mtools:W2809 is the hooks mutation grid card (done, landed 1288862a), so this is a new card; the nearest history is W1419 (consolidated the two resolvers, done) and W1528 (the HOME fallback). Hooks-free dist (endpoints), so no hooks guard; it still needs a gate slot and a paydown companion.",
-      "evidence": "2026-11-26T18:48:14Z: 2026-11-26 github-82 (relayed) CHANGE TO THE SHAPE: the base_url url-or-None wrapper may exist ONLY AS A TRANSITION, never the steady state (a wrapper beside an integration is not convergence). So: (1) the count of callers of base_url is a RATCHET that only falls, starting at the census (otlp endpoints.py and staleness.py, hooks gatetrend_cli.py and commit_span.py, pathsforward refusal_record.py, fence's parity copy); (2) each caller's migration to the typed answer is its own card, so each decides at its own call site what each refusal means; (3) the wrapper is DELETED when the count reaches 0. The W1419 docstring contract ('a caller decides what a blind answer means') is a SESSION design (not an operator ruling; read 2026-11-26: it cites no operator line), and the typed answer is how a caller decides with sight, so retiring it needs no operator word. fence's parity test (endpoints/tests/test_parity.py) moves with the source. Queue behind W2800; design to github-82 (sent).",
+      "evidence": "2026-11-26T18:48:14Z: 2026-11-26 github-82 (relayed) CHANGE TO THE SHAPE: the base_url url-or-None wrapper may exist ONLY AS A TRANSITION, never the steady state (a wrapper beside an integration is not convergence). So: (1) the count of callers of base_url is a RATCHET that only falls, starting at the census (otlp endpoints.py and staleness.py, hooks gatetrend_cli.py and commit_span.py, pathsforward refusal_record.py, fence's parity copy); (2) each caller's migration to the typed answer is its own card, so each decides at its own call site what each refusal means; (3) the wrapper is DELETED when the count reaches 0. The W1419 docstring contract ('a caller decides what a blind answer means') is a SESSION design (not an operator ruling; read 2026-11-26: it cites no operator line), and the typed answer is how a caller decides with sight, so retiring it needs no operator word. fence's parity test (endpoints/tests/test_parity.py) moves with the source. Queue behind W2800; design to github-82 (sent). | 2026-12-20T00:00:51Z: 2026-12-19: blocked on github-82's answer to the design sent 2026-11-26 (no reply recorded on this card in 23 days). W2800, the card it queued behind, is done (landed ff446757), so nothing else holds it. It is a fleet contract change (importers: otlp, hooks, pathsforward, fence's parity copy, amr-skills outside this repo), so no build before the design is ruled. Nudge to github-82 follows through the host session.",
       "issued_at": "2026-11-26T18:46:42Z",
       "minted_during": "interrupt",
       "caused_by": "github-82",
-      "last_worked": "2026-11-26T18:48:58Z",
+      "last_worked": "2026-12-20T00:00:51Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -68177,17 +68184,16 @@
         "pathsforward"
       ],
       "blocked_on": [
-        "W2950",
-        "W2956"
+        "W2950"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "pathsforward/src/mikemol/pathsforward/refusal_record.py (HOME_FILE line 37, resolution about line 163) re-derives the endpoints.json path and fallback, so it is not a caller of base_url. pathsforward has ZERO runtime dependencies (W1484, memory runtime-sibling-edge-needs-a-vendoring-check): either keep a parity-tested copy as fence does, moved to the typed answer's shape, or take the dependency after the grep of ~/github for vendoring repos. Decide after W2950 lands; design to github-82.",
-      "evidence": "2026-11-26T18:50:57Z: 2026-11-26 github-82 (relayed): TAKE THE DEPENDENCY, not a parity-tested copy (a parity copy is a second implementation kept equal by a test, a wrapper not convergence; fence's copy is debt to retire, not the model). Same shape as W2945 (transcriptref): a tiny sha-pinned dist taken by pathsforward. Census the vendors of pathsforward from COMMITTED objects first. If one cannot take the edge, that vendor gets its own transition card, and the copy is counted in W2955's ratchet until it goes. Fold fence's copy (W2952) into that rule: count it, retire it onto the dependency. VENDOR CENSUS 2026-11-26 (git grep -l mikemol-pathsforward HEAD over the committed objects of every ~/github repo, scratchpad/vendors_of.py; the .x-wt dirs are worktrees of nemik, skills and linux-sources, not vendors): repos whose committed pyproject.toml or uv.lock names it: aeternum, amr-skills, el-openglo, estate, gcalculus, life, linux-sources, luthen-observability, paperkit, resumes, rosettapkg, substrate, summit (13), plus mtools and nemik themselves; five more (MAT-260-15492-M01, angular-1, chattest, ctheory, cvm4, meowntology, my-angular-app, rimo, sdr, ts) have no HEAD so no committed object to read. The edge is NOT free: pathsforward declares dependencies = [] and otlp's edge is 'mikemol-endpoints = { path = \"../endpoints\" }' in tool.uv.sources, which uv does not carry into a vendor's lock built from git+...#subdirectory=pathsforward (memory runtime-sibling-edge: ratchet and procrun broke nemik's repin). | 2026-11-26T18:51:04Z: CORRECTION to the census line above: TEN repos have no HEAD (MAT-260-15492-M01, angular-1, chattest, ctheory, cvm4, meowntology, my-angular-app, rimo, sdr, ts), not five; they have no committed object, so their vendoring of mikemol-pathsforward is UNAVAILABLE, not absent. | 2026-11-26T18:52:43Z: 2026-11-26 github-82 APPROVED the design; open questions (a) to (c) are ONE witness card, W2956, that both W2945 and W2954 block on; whichever lands first proves the path and the second reuses it unchanged; a vendor that cannot take the edge gets one transition card covering both dists.",
+      "evidence": "2026-11-26T18:50:57Z: 2026-11-26 github-82 (relayed): TAKE THE DEPENDENCY, not a parity-tested copy (a parity copy is a second implementation kept equal by a test, a wrapper not convergence; fence's copy is debt to retire, not the model). Same shape as W2945 (transcriptref): a tiny sha-pinned dist taken by pathsforward. Census the vendors of pathsforward from COMMITTED objects first. If one cannot take the edge, that vendor gets its own transition card, and the copy is counted in W2955's ratchet until it goes. Fold fence's copy (W2952) into that rule: count it, retire it onto the dependency. VENDOR CENSUS 2026-11-26 (git grep -l mikemol-pathsforward HEAD over the committed objects of every ~/github repo, scratchpad/vendors_of.py; the .x-wt dirs are worktrees of nemik, skills and linux-sources, not vendors): repos whose committed pyproject.toml or uv.lock names it: aeternum, amr-skills, el-openglo, estate, gcalculus, life, linux-sources, luthen-observability, paperkit, resumes, rosettapkg, substrate, summit (13), plus mtools and nemik themselves; five more (MAT-260-15492-M01, angular-1, chattest, ctheory, cvm4, meowntology, my-angular-app, rimo, sdr, ts) have no HEAD so no committed object to read. The edge is NOT free: pathsforward declares dependencies = [] and otlp's edge is 'mikemol-endpoints = { path = \"../endpoints\" }' in tool.uv.sources, which uv does not carry into a vendor's lock built from git+...#subdirectory=pathsforward (memory runtime-sibling-edge: ratchet and procrun broke nemik's repin). | 2026-11-26T18:51:04Z: CORRECTION to the census line above: TEN repos have no HEAD (MAT-260-15492-M01, angular-1, chattest, ctheory, cvm4, meowntology, my-angular-app, rimo, sdr, ts), not five; they have no committed object, so their vendoring of mikemol-pathsforward is UNAVAILABLE, not absent. | 2026-11-26T18:52:43Z: 2026-11-26 github-82 APPROVED the design; open questions (a) to (c) are ONE witness card, W2956, that both W2945 and W2954 block on; whichever lands first proves the path and the second reuses it unchanged; a vendor that cannot take the edge gets one transition card covering both dists. | 2026-12-20T00:37:08Z: 2026-12-19: the repin-shape proposal for both W2945 and W2954 is on W2945's evidence (2026-12-19 DESIGN PROPOSAL): (a) rewriting in-dist and vendor pins together cannot converge, (b) vendors name the sibling only through the dist is recommended, (c) a vendor override is an untested escape hatch. Applies here unchanged: pathsforward taking the endpoints dist as an in-dist pin means a vendor of pathsforward must not also pin the endpoints dist directly.",
       "issued_at": "2026-11-26T18:48:44Z",
       "minted_during": "interrupt",
       "caused_by": "W2950",
-      "last_worked": "2026-11-26T18:52:43Z",
-      "ticks_blocked": 1,
+      "last_worked": "2026-12-20T00:37:08Z",
+      "ticks_blocked": 0,
       "completed": null
     },
     {
@@ -68215,7 +68221,7 @@
     {
       "symbol": "W2956",
       "title": "ONE witness that a sha-pinned direct reference is a runtime edge a vendor can take: backend accepts it, a vendor-shaped clean project resolves it transitively, mikemol-repin on a non-nemik vendor",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "pathsforward",
@@ -68223,18 +68229,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Witness before ANY build, once, for W2945 (transcriptref) and W2954 (endpoints) alike: (a) the build backend of a tiny pathsforward-shaped dist accepts a direct reference in project.dependencies (hatch needs allow-direct-references); (b) a clean uv project that adds that dist by git+file://...#subdirectory= resolves and INSTALLS the pinned sibling transitively (a vendor-shaped temp project against a local clone, nothing pushed); (c) mikemol-repin on a vendor that is not nemik (read its source first: what it checks, what refuses). A vendor that cannot take the edge gets ONE transition card covering both dists. Whichever of W2945 and W2954 lands first proves the path; the second reuses it unchanged. Plants are real runs with their output in evidence, not claims.",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-20T00:32:06Z: 2026-12-19 READ (c), read-only: hooks repin_cli (mikemol-repin) refuses --write without --sha, a --sha that is not a full 40-hex commit (repin.check_sha), and a --write whose root is a directory of repos unless --fleet; it skips a repo whose pyproject.toml or uv.lock has uncommitted changes, and names a vendored wheel without rewriting it (lines 3-17, 214-274). It reads the fleet by default for a survey, never commits. Not yet read: how repin treats a git+file direct reference in project.dependencies (repin.py). BLOCKED on a ruling for step (b): a vendor-shaped clean uv project that installs a sha-pinned git+file reference needs a git repository with one commit holding the dist. A git init plus one commit inside a NEW EMPTY extract directory (nothing outside it written; uv cache and environment inside it) is not a clone or worktree of mtools, but the standing allowance names only git archive extracts, so I asked the host session whether it is inside the allowance. | 2026-12-20T00:35:08Z: 2026-12-19 ONE RUN (not a standing proof; host ruling 2026-12-19 allowed a git init fixture, conditions kept): fixture = git archive of 331134436 procrun only, git init, commits 1b5eaa0adb4082bb1a6eeb9851279cddd1303fca and (empty, same tree) ad461502fc464ed99c9014a99f07de4e1e4a8949; env scrubbed (no GIT_* or MIKEMOL_*, HOME, TMPDIR and UV_CACHE_DIR inside, config off); directory removed with plain rm -r after the fixture shas read back. (a) uv build of a hand-written probe dist (setuptools backend) whose dependencies hold a sha-pinned git+file direct reference: rc 0, the wheel's Requires-Dist carries the reference verbatim. (b) a clean project that names only the probe: uv lock rc 0, resolved 3 packages, the lock names mikemol-procrun and the pinned sha; uv pip install --target installed edgeprobe and mikemol-procrun transitively, and import of mikemol.procrun.proc worked from the install. (b2) the vendor also pins procrun at the OTHER fixture commit: uv lock rc 1, 'Requirements contain conflicting URLs for package mikemol-procrun'. (b3) the vendor pins the SAME commit: rc 0. (c) mikemol-repin dry-run survey over a root with a non-nemik repo whose pyproject holds the github.com/mikemol/mtools pin form: rc 0 and one row, procrun pep508 at the pinned sha; a second repo whose pin is the file:// form is NOT listed (repin.py _GIT is github.com only), and a pin written inside a dist's own pyproject is never in a vendor's survey (it reads each repo's pyproject, line 74 find over its own text). READING: the direct-reference edge works for a vendor on this uv (0.12.19) and backend, but a vendor that pins a sibling and takes a dist that also pins it must keep the two shas equal, and repin moves only the vendor's own pins, so an edge written inside a dist can leave a vendor with conflicting URLs after a repin of the vendor alone: W2945 and W2954 need ONE sha-move step that rewrites the in-dist pins too, or the vendor must name the sibling only through the dist. Side note: uv's cache made three links inside the fixture's own cache directory; I did not read through them and the whole directory is removed. | 2026-12-20T00:35:14Z: no commit: a witness run whose output is in this card's evidence; the standing form of the claim is W4025 (a hermetic bazel test), and the sha-move question for W2945 and W2954 is stated in the READING above.",
       "issued_at": "2026-11-26T18:52:37Z",
       "minted_during": "interrupt",
       "caused_by": "github-82",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T00:35:14Z",
+      "ticks_blocked": 0,
+      "completed": "20261220T003514Z"
     },
     {
       "symbol": "W2957",
       "title": "pre-push (or reference-transaction) refuses any commit between origin's tip and the pushed sha that carries no gate record, so cherry-pick, merge, rebase and am cannot smuggle an ungated ancestor (amr-skills:W432)",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "hooks",
@@ -68244,11 +68251,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "DESIGN to github-82 before any build, read 2026-11-26. FACT: git runs NO pre-commit on cherry-pick, merge, rebase or am in their usual forms, so an ungated commit lands on main and a LATER gated commit on top passes on its own tree and pushes HEAD with the ungated one as an ancestor. READ: hooks/src/mikemol/hooks/githook_pre_push.py (the shared pre-push: blocks in-flight ops, reads the ref list from stdin ONCE as bytes, replays it to .githooks/pre-push.local) has NO ancestry check. THE RECORD: a single commit's tip carries Gated-Tree: <its tree> (isolated.py:327); a stack's tip carries Gated-Tree and every earlier commit carries Gated-by: <the tip> (stackland.py:19-20, 100), so the check is per commit: Gated-Tree equal to the commit's OWN tree, or Gated-by naming a commit IN THE RANGE whose Gated-Tree equals ITS tree. OPTIONS: (1) pre-push, in the shared githook, over each stdin line (local ref, local sha, remote ref, remote sha): for every commit in remote_sha..local_sha (a new branch: the merge-base with origin's tips), require the record; refuse naming each ungated sha. Minimal, at the outward boundary, one place. (2) reference-transaction (state 'prepared') refuses the local ref move itself: earlier, but it fires on every ref update, so the gate's own landing and plumbing update-refs must pass it, a larger surface. Recommend (1) first, (2) as a later card only if a local-only harm is shown. RESIDUES TO NAME: the trailer is TEXT, so a hand-typed 'Gated-Tree: <tree of HEAD>' forges it (a cherry-pick -x keeps the old trailer but the new base's tree differs, which the tree-equality test catches; a typed one does not): the stronger record is the gate's own landing ledger, which the push could read; merge commits (no tree of their own to gate): decide; commits older than the first gated one on a branch the repo adopted late. Plants first: a cherry-picked commit with its old Gated-Tree refused; a commit with no trailer refused; a stack tip plus Gated-by commits accepted; a Gated-by naming a sha outside the range refused; each repo's existing pre-push.local still runs with the same stdin. amr-skills commits nothing on main until the operator rules on amr-skills:W430.",
-      "evidence": "2026-11-26T19:00:44Z: 2026-11-26 github-82 APPROVED option (1): the shared pre-push checks the range at the outward boundary. DECISIONS: (a) trailer-and-tree-equality version FIRST (the hole it closes is accidental: git paths that skip the hook; tree equality catches the cherry-pick case including -x); (b) the forgery residue is its OWN card (W2958), not a residue to live with; (c) MERGES: no exemption, a merge commit is gated when its OWN tree carries Gated-Tree, the same test; an ungated merge is refused like any ungated commit, so a merge passes through the gate; (d) OLD HISTORY: the range check covers it, nothing already on origin is in remote_sha..local_sha and a new branch's range starts at its merge-base with origin's tips, so NO floor sha; (e) PLANTS: the listed ones (cherry-picked commit with its old Gated-Tree refused; no trailer refused; stack tip plus Gated-by commits accepted; Gated-by naming a sha outside the range refused; pre-push.local runs with the same stdin bytes) PLUS a merge case (an ungated merge refused, a merge whose own tree carries Gated-Tree accepted) AND a new-branch case (a new branch from an OLD UNGATED origin commit, adding one gated commit, is accepted). Order: behind W2804. TRAILER ADDITION to make a typed trailer cheaper to detect: the gate already collects the bazel invocation ids from its output at landing (trainround.py:56 _INVOCATION regex over 'Invocation ID:', commit_span.py:265 collects ids and gated trees), so the landing stamp (isolated.py:327, stackland.py:100) can add the id(s) in a trailer (Gated-Bes) that a later audit checks against BuildBuddy (bes-logs skill: GetInvocation by id); a stack gate has several invocations, so decide first-or-all at the build.",
+      "evidence": "2026-11-26T19:00:44Z: 2026-11-26 github-82 APPROVED option (1): the shared pre-push checks the range at the outward boundary. DECISIONS: (a) trailer-and-tree-equality version FIRST (the hole it closes is accidental: git paths that skip the hook; tree equality catches the cherry-pick case including -x); (b) the forgery residue is its OWN card (W2958), not a residue to live with; (c) MERGES: no exemption, a merge commit is gated when its OWN tree carries Gated-Tree, the same test; an ungated merge is refused like any ungated commit, so a merge passes through the gate; (d) OLD HISTORY: the range check covers it, nothing already on origin is in remote_sha..local_sha and a new branch's range starts at its merge-base with origin's tips, so NO floor sha; (e) PLANTS: the listed ones (cherry-picked commit with its old Gated-Tree refused; no trailer refused; stack tip plus Gated-by commits accepted; Gated-by naming a sha outside the range refused; pre-push.local runs with the same stdin bytes) PLUS a merge case (an ungated merge refused, a merge whose own tree carries Gated-Tree accepted) AND a new-branch case (a new branch from an OLD UNGATED origin commit, adding one gated commit, is accepted). Order: behind W2804. TRAILER ADDITION to make a typed trailer cheaper to detect: the gate already collects the bazel invocation ids from its output at landing (trainround.py:56 _INVOCATION regex over 'Invocation ID:', commit_span.py:265 collects ids and gated trees), so the landing stamp (isolated.py:327, stackland.py:100) can add the id(s) in a trailer (Gated-Bes) that a later audit checks against BuildBuddy (bes-logs skill: GetInvocation by id); a stack gate has several invocations, so decide first-or-all at the build. | 2026-12-20T01:31:27Z: 2026-12-19 READ (read-only, W2804 is done so the card is no longer held behind it): CORRECTION to the card's record shape. stackland.stamped (lines 93-101) writes Gated-by: <the tip's WAYPOINT> (tip_name, e.g. W4017), not a commit sha; the tip carries Gated-Tree: <its tree> plus its Waypoint: line (landed 3888e92a9 reads Waypoint: W4017 then Gated-Tree: 96b64f44cc9cbca9859e6801e4bf5ec615125f69, which is the tree the gate judged WITH the queue files, not the 96eae51e reviewed tree). So the per-commit test is: Gated-Tree equal to the commit's OWN tree, or Gated-by: W<n> where a commit IN THE RANGE has Waypoint: W<n> and a Gated-Tree equal to ITS tree. 'Gated-by naming a sha outside the range' in the plants list becomes 'Gated-by naming a waypoint no commit in the range tips'. Read: githook_pre_push.main (lines 100-122) reads the ref list once as bytes, blocks in-flight ops, then runs pre-push.local with the same bytes; the new check goes between them and takes the already-read ref_list (parse lines local_ref local_sha remote_ref remote_sha; skip a delete, local sha all zeros; a new branch's range is local_sha --not --remotes). BUILD PLAN: a pure module (parse, range, per-commit decision) with a git seam so the plants run against a decoy repository under tmp_path, the wiring in main, then plants first. Not started: any file.",
       "issued_at": "2026-11-26T18:58:39Z",
       "minted_during": "interrupt",
       "caused_by": "amr-skills:W432",
-      "last_worked": "2026-11-26T19:00:44Z",
+      "last_worked": "2026-12-20T01:31:27Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -68320,21 +68327,27 @@
     {
       "symbol": "W2961",
       "title": "mikemol-transcriptstruct --verify --claim operator --quote TEXT passes only if the text stands in the record outside any quoted span, and names the span it found",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "transcriptstruct",
         "provenance",
         "warrant"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W4031",
+        "W4032",
+        "W4033",
+        "W4034",
+        "W4035"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "DESIGN to github-82 before any build (read 2026-11-26). DEFECT: transcriptstruct/warrant.py verify(records, uuid, claim, line, scheduled) judges the RECORD's speaker class (classify(found).kind == human) and never the quoted span, so host text the operator quoted back inside a human record passes as the operator's words (L225627 uuid b8699232 against the host's option 1 from L225600; loop-prompt line 42 against L168287). MODE: --verify UUID --claim operator --quote TEXT; the verdict gains the span it found. A quote passes ONLY if its whitespace-normalised text appears in the record's text OUTSIDE (a) an inline or fenced backtick span, (b) a block-quote line (a leading >), (c) a quotation-mark span, and is NOT a verbatim repeat of text in an EARLIER ASSISTANT record (the dedupe: the record repeating the assistant's sentence without marks). A refusal names WHERE it found the text (backtick, block-quote, quotation, repeat of the assistant record at line N) and the offsets, and a quote found nowhere is a distinct refusal. --quote without --verify and --claim operator exits 2, named. CENSUS (census-kit): an existing quoted-span idea lives in commitments.py:42 (_MENTION: 'a phrase inside quotation marks or backticks is a MENTION'), which only tests three phrases at a quote's start; the new scanner is the one general span function and commitments should be able to use it (a second implementation otherwise); memfind.py:109 normalises backticks away (the opposite need: match through formatting). THE CONSUMERS: pathsforward/src/mikemol/pathsforward/warrant.py has its OWN Citation type (claim attached by the writer's --warrant, which shells to the pinned mikemol-transcriptstruct binary: pathsforward carries no runtime dependency on it), so 'Citation.claim then uses it' is a pathsforward change to pass --quote and record the span, and skills' check_rulings (skills:W117 carries its half) calls the same mode. RESIDUES TO NAME: a paraphrase of the assistant's sentence typed unmarked passes (only a verbatim repeat is caught); an operator who legitimately writes in backticks is refused with a named span and must cite another record; a pasted block (pasted_content) that is the operator's own earlier words. PLANTS FIRST: a human record whose backticked sentence repeats the assistant's option 1 is refused naming the backtick span (the L225627 shape); the same sentence typed plain by the human, not repeated from an assistant record, passes; a block-quoted one refused; a quotation-mark one refused; a verbatim repeat of an earlier assistant record's sentence typed unmarked refused naming that record's line; a quote found nowhere refused distinctly; --quote with a non-operator claim exits 2. Hooks-free dists (transcriptstruct, pathsforward): a gate slot and a paydown companion, behind W2800.",
       "evidence": "2026-11-26T19:56:31Z: 2026-11-26 github-82 APPROVED with THREE CHANGES. (1) Refuse a quote only when it lies WHOLLY inside a span. One that CONTAINS a span is the speaker's own sentence. PLANT L231123 (uuid 4a979e4b): 'Gate-sizing is bullshit. The idea that a single gate size is appropriate for the entire run of a gate is the same flat sharding instead of impact cone, except on the temporal dimension.' with the inner phrase in quotation marks: the full sentence PASSES and its inner quotation-mark span is named as a note. (2) Quotation marks are WEAKER evidence than backticks or a leading block-quote marker, because the operator uses them for their own terms and emphasis. Backtick and block-quote spans are refused outright (the observed quote-back forms). A quotation-mark span is refused ONLY when its text repeats an earlier record, otherwise it passes with the span named in the verdict. (3) The repeat check covers EVERY earlier NON-HUMAN record (assistant, harness-wrapped peer message, tool result), not only assistant records. PLANTS ADDED: an operator phrase in quotation marks that repeats nothing passes, and one that repeats a peer's harness-wrapped message is refused, naming that record's line. CENSUS: the span scanner is the ONE function and commitments.py:42's three-phrase MENTION check moves onto it, in the same stack or as a child card. memfind's opposite need (match through formatting, memfind.py:109) stays separate, reason stated. Order behind W2800 stands. | 2026-11-26T20:02:00Z: 2026-11-26 github-82 (the operator stress-tested W2961 with NESTED quotations): ADD A PLANT. Case: a human record holding a FENCED block (three backticks) that quotes the host's whole earlier message, inside which the host's text quotes the operator's L231123 phrase flat sharding instead of impact cone in quotation marks. The operator's own words in that record are only the ONE line after the fence: Not me here stress-testing the notion of nested quotations. REQUIRED: (a) the OUTERMOST span decides: anything inside the fence is refused for this record whatever spans nest inside it, inner quotation marks do not reopen own words. (b) the trailing line outside the fence PASSES as the operator's. (c) the fenced text is also a verbatim repeat of an earlier assistant record, so it is refused on TWO counts: the verdict names the fence AND the repeated record's line. (d) TRACE TO ORIGIN: when the refused text, or a quote inside it, traces through the repeat chain to an earlier HUMAN record where it stands OUTSIDE any span (here L231123), the refusal names that record as the citation to use instead: a quote is the operator's at its ORIGIN, never at a later record that quotes it back. PLANTS: this record quoting the phrase is refused with origin L231123, L231123 itself passes, the trailing line passes. DESIGN NOTES (mine): (1) the rule stays one rule: a quote passes only if it lies outside every OUTERMOST span, a quote that CONTAINS a span still passes (github-82's change 1), and nested spans are never reopened. (2) the origin search is over earlier human records only and needs a chosen answer when the phrase stands outside spans in more than one: report the EARLIEST human record and name the others as a count, never silently pick. (3) cost: one pass over the transcript's records for the repeat and origin scans, no index kept between calls. | 2026-11-26T23:35:35Z: 2026-11-26 PLANT LIST for --verify UUID --claim operator --quote. github-82: transcriptstruct becomes the fleet's ONE quote verifier. skills retires its own checker after three revisions (skills:W137, cold records R292 and R293) and calls the mode once per cited quote, so the exit code and the ONE-LINE verdict are the contract and stay stable. This adds no card. skills:W128 tracks their side. From skills-9b, each an input a character-substring check lets through as a true operator quote, with the expected verdicts the reviewer's, for this card to rule on. (1) QUOTE STYLES: the sentence 'The operator said [QUOTE]flakes are fine to retry[END] (L7794).' with the span in straight and curly double quotes (U+201C and U+201D), guillemets, primes (U+2033), single quotes, backticks, asterisks, bold and html quote entities: decide which styles the mode reads and which it refuses. (2) SHORT SPANS: one-word and hyphen-joined spans, for example flakes are [fine] (L7794) and flakes [retry-until-green], and a space-split word count calls [fine-to-retry-twice] one word. A one-word quote carrying a reference is still a claim about the operator's words. (3) PAIRING AFTER A STRAY QUOTE MARK: He typed [x]flakes are fine to retry[end] (L7794) pairs by parity, so the one-word span x swallows the opening mark and the false quote is never read. A stray quote mark inside inline code shifts every pair after it. (4) CHARACTER MATCH, NOT WORD MATCH: the span [shit. That's what] matches inside L216105's 'Bullshit. That's what supercession is for.' and [sizing is bullshit] matches across L231123's words. A span must start and end on word edges of the record's words. (5) A DROPPED NEGATOR: race conditions are [going to be solvable by trying under harder load] is a substring of L100099's 'Race conditions are not going to be solvable by trying under harder load.', the exact inversion. Same shape: [perfectly concurrent] against L134732 'should be staggered, not perfectly concurrent', and [is fine for now] against L225627 'this is fine for now. But there needs to be a concerted effort ...'. The reviewer's candidate: refuse a span whose record words immediately before it end in a negator (not, no, never, n't) unless the caller marks it. Whether it belongs in the mode is this card's call. (6) A SPAN INSIDE THE RECORD'S OWN QUOTATION: at L198664 the operator QUOTES mtools' runner message (shard CPU BUDGET EXCEEDED ... shard it finer, from L198626, relayed at L198630 and L198641), so [shard it finer] is in the record but is not the operator's phrasing. Contrast L231123's 'flat sharding instead of impact cone', the operator's own, with no earlier occurrence in the transcript. Origin tracing is the natural place. (7) A QUOTED-BACK SPAN HAS NO CHECKED FORM: L178352 is an after_quote record whose operator words are the rebuke, and the host's quoted-back report ('a starved Chromium on a loaded host') is another speaker's text that --claim operator cannot cite. Decide whether the mode offers a verify against the record's non-operator spans that names their speaker. Records are host-transcript lines (695f3e0a) or luthen:L36990. ALSO from github-82, classes the design must cover: word-level matching (a quote that drops a not is refused), curly and single quotation marks, hyphen-joined and one-word spans, blockquotes, and notes or precedent text in a record that is not the operator's own words (L224646's shape). | 2026-11-27T06:40:25Z: 2026-11-27 LINKED (W2499, host ruling, host card read by github-82 with --scan-literal): caused_by github:W166, the quote verifier's host card.",
       "issued_at": "2026-11-26T19:54:55Z",
       "minted_during": "interrupt",
       "caused_by": "github:W166",
-      "last_worked": "2026-11-27T06:40:25Z",
+      "last_worked": "2026-12-20T01:32:12Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -77933,15 +77946,19 @@
         "file:pathsforward/pyproject.toml!w"
       ],
       "blocked_on": [
-        "github"
+        "github",
+        "W4025",
+        "W4026",
+        "W4027",
+        "W4028"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Ask the host: pathsforward either takes procrun at runtime, with consumers re-vendoring, or the owed 4 are paid from exemptions that are not subprocess ones.",
-      "evidence": "2026-12-17T12:37:20Z: 2026-12-17 vendoring check: the exemptions are subprocess pairs, and moving them means a runtime procrun edge on pathsforward, which many repos' pyproject.toml files name (nemik, paperkit, skills, substrate, summit, life and others). A runtime sibling edge broke nemik's repin once before. procrun is dev-only here today. | 2026-12-18T09:37:56Z: 2026-12-18 GUARD GAP carded as W3653: ratchet_pace.stack_reason checks that a stack TOUCHES an owed file, not that the counted value (ratchet exemptions.count, the per-file-ignores rules) falls. Measured over git blobs: atomicwrite/pyproject.toml 1 before and 1 after dropping two global ignores (38a5204d6 vs 53c857f7); importdag 3 and 3 (38a5204d6 vs f5931780). Host ruling (relayed): a path-touching companion that lowers nothing is not a paydown; REVISE by review until W3653 makes it mechanical. | 2026-12-19T17:51:56Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: pathsforward is the pinned writer, vendored by every repo that keeps a queue (mikemol-paths-forward is installed from its wheel fleet-wide); its two spawning modules (opa_eval runs opa, the transcript-reader module runs the reader) hold 4 counted pairs and dependencies=[]. A runtime procrun edge lands in every repo's repin at once. FAILURE MODE: this is the standing hazard in memory (a runtime mikemol-* sibling edge broke every repo that vendors the dist's wheel; ratchet/procrun broke nemik's repin), so a repo that repins the writer without procrun cannot lock, and the writer is what every session uses to work its queue. (2) ALTERNATIVE: none without a spawn. (3) OPERATOR-VISIBLE and LAST in order: needs a fleet-wide repin plan before any edit. Not weighed as buildable.",
+      "evidence": "2026-12-17T12:37:20Z: 2026-12-17 vendoring check: the exemptions are subprocess pairs, and moving them means a runtime procrun edge on pathsforward, which many repos' pyproject.toml files name (nemik, paperkit, skills, substrate, summit, life and others). A runtime sibling edge broke nemik's repin once before. procrun is dev-only here today. | 2026-12-18T09:37:56Z: 2026-12-18 GUARD GAP carded as W3653: ratchet_pace.stack_reason checks that a stack TOUCHES an owed file, not that the counted value (ratchet exemptions.count, the per-file-ignores rules) falls. Measured over git blobs: atomicwrite/pyproject.toml 1 before and 1 after dropping two global ignores (38a5204d6 vs 53c857f7); importdag 3 and 3 (38a5204d6 vs f5931780). Host ruling (relayed): a path-touching companion that lowers nothing is not a paydown; REVISE by review until W3653 makes it mechanical. | 2026-12-19T17:51:56Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: pathsforward is the pinned writer, vendored by every repo that keeps a queue (mikemol-paths-forward is installed from its wheel fleet-wide); its two spawning modules (opa_eval runs opa, the transcript-reader module runs the reader) hold 4 counted pairs and dependencies=[]. A runtime procrun edge lands in every repo's repin at once. FAILURE MODE: this is the standing hazard in memory (a runtime mikemol-* sibling edge broke every repo that vendors the dist's wheel; ratchet/procrun broke nemik's repin), so a repo that repins the writer without procrun cannot lock, and the writer is what every session uses to work its queue. (2) ALTERNATIVE: none without a spawn. (3) OPERATOR-VISIBLE and LAST in order: needs a fleet-wide repin plan before any edit. Not weighed as buildable. | 2026-12-20T00:39:08Z: 2026-12-19 host ruling (b) for the fleet repin plan: vendors name a sibling only through the dist. Prerequisites, then this card stays LAST: W4025 (the hermetic witness), W4026 (repin refuses a vendor naming both), W4027 (survey prints in-dist pins), W4028 (INSTALL.md notes the one-commit lag). Cause: one commit cannot contain its own sha, so a dist always pins its sibling before itself (W2945 evidence).",
       "issued_at": "2026-12-06T01:49:48Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-19T17:51:56Z",
+      "last_worked": "2026-12-20T00:39:08Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -77955,17 +77972,16 @@
         "file:mutantcell/pyproject.toml!w"
       ],
       "blocked_on": [
-        "W4017",
         "W4018",
-        "W4019"
+        "W4030"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "2026-12-17T12:55:20Z: 2026-12-17: the only non-test exemptions are the subprocess pair on eval.py, so the same question as W3465 applies (a runtime procrun edge; dev-only today). The owed fall of 3 is more than that pair; where the third comes from is not established. | 2026-12-19T17:51:57Z: 2026-12-19 WEIGHING (host ask). mutantcell eval.py's one Popen needs a CPU-limit setup (prlimit on the child) and a process-tree kill, neither of which procrun offers, and mutantcell cannot import hooks' runproc. Route: add a separate, tested procrun entry point carrying those two options (the start_to_files precedent), then give mutantcell a runtime procrun edge. That is a new dist-to-dist dependency (operator-visible) AND a procrun extension, so at least two stacks; not bounded enough for a free slot alone. Dists that depend on mikemol-mutantcell were not re-measured here; grep before building. | 2026-12-19T22:36:28Z: 2026-12-19 host ruling (item 5 of the weighing rulings, reaffirmed in the W3995 landing message): procrun entry point first, then the mutantcell edge, two stacks, W3465 last, so W3466 no longer waits on W3465. READ of eval.py (lines 207-366): the one Popen is [prlimit --cpu=N -- python check claim] with stdout PIPE, stderr merged into it and process_group=0; prlimit is just an argv wrapper, and kill_tree and descendants are mutantcell's own /proc walk, so the procrun gap is narrower than the weighing said: a spawn with merged stderr, a communicate that can be re-called in timeout slices, and a new process group. Children W4017 (procrun), W4018 (mutantcell edge), W4019 (venv readings).",
+      "evidence": "2026-12-17T12:55:20Z: 2026-12-17: the only non-test exemptions are the subprocess pair on eval.py, so the same question as W3465 applies (a runtime procrun edge; dev-only today). The owed fall of 3 is more than that pair; where the third comes from is not established. | 2026-12-19T17:51:57Z: 2026-12-19 WEIGHING (host ask). mutantcell eval.py's one Popen needs a CPU-limit setup (prlimit on the child) and a process-tree kill, neither of which procrun offers, and mutantcell cannot import hooks' runproc. Route: add a separate, tested procrun entry point carrying those two options (the start_to_files precedent), then give mutantcell a runtime procrun edge. That is a new dist-to-dist dependency (operator-visible) AND a procrun extension, so at least two stacks; not bounded enough for a free slot alone. Dists that depend on mikemol-mutantcell were not re-measured here; grep before building. | 2026-12-19T22:36:28Z: 2026-12-19 host ruling (item 5 of the weighing rulings, reaffirmed in the W3995 landing message): procrun entry point first, then the mutantcell edge, two stacks, W3465 last, so W3466 no longer waits on W3465. READ of eval.py (lines 207-366): the one Popen is [prlimit --cpu=N -- python check claim] with stdout PIPE, stderr merged into it and process_group=0; prlimit is just an argv wrapper, and kill_tree and descendants are mutantcell's own /proc walk, so the procrun gap is narrower than the weighing said: a spawn with merged stderr, a communicate that can be re-called in timeout slices, and a new process group. Children W4017 (procrun), W4018 (mutantcell edge), W4019 (venv readings). | 2026-12-20T01:37:25Z: 2026-12-19 host review of W4018 (batch 133 PASS): W4018 pays 2 of the owed 3 (mutantcell/pyproject.toml 3 to 1); the third unit is W4030 (the tests/* assert rule), carded with touches file:mutantcell/pyproject.toml!w so the pace guard's paydown_cards can name it. W3466 therefore stays blocked on W4018 and W4030 and does not unblock at W4018's landing.",
       "issued_at": "2026-12-06T01:49:49Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-19T22:36:34Z",
+      "last_worked": "2026-12-20T01:37:25Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -78897,11 +78913,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "2026-12-11T18:38:52Z: 2026-12-11: nemik-rank --pace now reads audiostruct/mutants-baseline ok (2 left), so the audiostruct paydown this chain was to pair is not owed; the chain is no longer on the critical path. W3511 .venv_deps edit now lives on branch w3511-audiostruct-sites in the main workspace (the W3509 scratch tree is removed, patch kept in the scratchpad). Hooks cells are the owed pairing.",
+      "evidence": "2026-12-11T18:38:52Z: 2026-12-11: nemik-rank --pace now reads audiostruct/mutants-baseline ok (2 left), so the audiostruct paydown this chain was to pair is not owed; the chain is no longer on the critical path. W3511 .venv_deps edit now lives on branch w3511-audiostruct-sites in the main workspace (the W3509 scratch tree is removed, patch kept in the scratchpad). Hooks cells are the owed pairing. | 2026-12-20T01:25:43Z: 2026-12-19 host ruling: the live tree is back on main (3888e92a9); the w3511-audiostruct-sites ref stays as a pointer at 331134436. W3511's .venv_deps edit (the uncommitted audiostruct/BUILD.bazel dirt) reaches main as a --freeze-ref stack from a wip ref like every other change, not by living on the checkout's branch.",
       "issued_at": "2026-12-11T05:55:59Z",
       "minted_during": "interrupt",
       "caused_by": "W3509",
-      "last_worked": "2026-12-11T18:38:52Z",
+      "last_worked": "2026-12-20T01:25:43Z",
       "ticks_blocked": 1,
       "completed": null
     },
@@ -87688,11 +87704,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "2026-12-19T19:08:41Z: cause: at submit the preflight runs mypy over the tip snapshot with the dist's LIVE .venv, whose installed sibling (mikemol-procrun in pathwalk's venv) was a stale non-editable snapshot with no TimeoutExpired, so a correct tip (W3967, 08d6e7b2d) was refused and a stale venv could equally pass an incorrect one. Nothing reads a working tree: the preflight reads one. Fix: stage the tip's own sibling source (the tip's procrun src on the path) or compare the venv's installed sibling against the tip's source and refuse with a named cause. Refused submit 2026-12-19, nothing landed.",
+      "evidence": "2026-12-19T19:08:41Z: cause: at submit the preflight runs mypy over the tip snapshot with the dist's LIVE .venv, whose installed sibling (mikemol-procrun in pathwalk's venv) was a stale non-editable snapshot with no TimeoutExpired, so a correct tip (W3967, 08d6e7b2d) was refused and a stale venv could equally pass an incorrect one. Nothing reads a working tree: the preflight reads one. Fix: stage the tip's own sibling source (the tip's procrun src on the path) or compare the venv's installed sibling against the tip's source and refuse with a named cause. Refused submit 2026-12-19, nothing landed. | 2026-12-20T01:30:13Z: 2026-12-19 host note on the W4019 refresh: env -C mutantcell uv sync --reinstall-package mikemol-procrun also rebuilt mikemol-importdag and mikemol-mutantcell in mutantcell/.venv, from their live working-tree sources (uv output: Building and Installed 3 packages: importdag, mutantcell, procrun, each from file:///<repo>/<dist>). No lock or tracked file moved (git status --short --untracked-files=no unchanged). Another case of a venv's content following the live tree: the preflight's mypy reads whatever those live sources hold at sync time, not a ref.",
       "issued_at": "2026-12-19T19:08:35Z",
       "minted_during": "interrupt",
       "caused_by": "W3967",
-      "last_worked": "2026-12-19T19:08:41Z",
+      "last_worked": "2026-12-20T01:30:13Z",
       "ticks_blocked": 0
     },
     {
@@ -87925,11 +87941,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "2026-12-19T20:41:14Z: host review of W3995: pathwalk/tests/test_walk.py test_a_git_that_cannot_run_refuses_by_name calls registered(tmp_path) with shutil.which unpatched, so on a host with no git on PATH registered returns at the which guard and capture is never reached; read from the source, not run. Fix shape as W3995's recut: monkeypatch shutil.which to a git path, record the stub's call, assert it ran; keep the test name so the warrant row stands.",
+      "evidence": "2026-12-19T20:41:14Z: host review of W3995: pathwalk/tests/test_walk.py test_a_git_that_cannot_run_refuses_by_name calls registered(tmp_path) with shutil.which unpatched, so on a host with no git on PATH registered returns at the which guard and capture is never reached; read from the source, not run. Fix shape as W3995's recut: monkeypatch shutil.which to a git path, record the stub's call, assert it ran; keep the test name so the warrant row stands. | 2026-12-19T23:59:44Z: 2026-12-19 BUILT: refs/heads/wip/mtools-W3997 b36669ca5edcf62f92691635da449c4692cbde79 (tree 8e62703eac0dc21328a8a45ca0eed75c90eb12f2, base 331134436, one path pathwalk/tests/test_walk.py). test_a_git_that_cannot_run_refuses_by_name now patches shutil.which to a stub git path, records the argv capture receives, and asserts the one recorded call started the stub path; name and docstring unchanged so the warrant row stands. Checked in extracts x242 to x244 (removed with their tars): ruff, format, mypy and pytest for pathwalk pass; the cannot_run cases also pass with PATH naming an empty directory inside the extract (2 passed), so the test no longer depends on the host having git. Not run: the bazel target and the mutation grid. It lowers no owed key, so the pace guard refuses it alone: it rides in the next stack that touches a behind ratchet and falls.",
       "issued_at": "2026-12-19T20:41:07Z",
       "minted_during": "interrupt",
       "caused_by": "W3995",
-      "last_worked": "2026-12-19T20:41:14Z",
+      "last_worked": "2026-12-19T23:59:44Z",
       "ticks_blocked": 0
     },
     {
@@ -88277,20 +88293,21 @@
     {
       "symbol": "W4017",
       "title": "procrun gains a spawn that merges stderr into a piped stdout, drains with timeout slices and starts a new process group, with tests and mutants",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3466"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-19T22:43:29Z: review tip wip/mtools-W4017 = 1aeac8957 on base 331134436, paths: procrun/src/mikemol/procrun/proc.py, tests/test_proc.py, mutants.regex, warrants.bib. Adds spawn_merged(argv) and Child.communicate(timeout) -> bytes; no existing function changes. Local: ruff, format, mypy, pytest (29 tests) clean in a git-archive extract; mutation lint clean; four declared mutants each planted by script and each killed (communicate-ignores-its-timeout takes 30 s, the sleeping child, like capture-drops-the-timeout). Extracts x232 and x233 under the session scratchpad removed with their tars. mutants-baseline.txt stays empty. Narrowed gap: mutantcell eval.run needs merged stderr, a re-callable communicate and a new process group; prlimit stays an argv prefix and kill_tree stays mutantcell's. | 2026-12-19T22:56:26Z: recut tip wip/mtools-W4017 = 5566af84e (tree bb16ad0ac) on base 331134436; first tip 1aeac8957 kept as wip/mtools-W4017-r1. Review fixes: timeout test slices until a marker the child touches after printing (no kill before the print); communicate refuses a child with no merged pipe (ValueError, test, mutant communicate-takes-any-child); Child.__exit__ closes the merged pipe (fd-count test, mutant exit-leaves-the-merged-pipe-open). Six procrun mutants each planted in an extract and killed. Companion paydown in the same entry: audiostruct survived stages.py::short-results-truncated, killed by test_more_results_than_sources_is_refused_not_truncated (records with 3 results for 2 sources; the existing fewer-results test also tripped records' own strict zip, so the mutant survived), baseline regenerated by mutate_runner --write-baseline from the cell report (1 row off), warrant row from gen_warrants. Live audiostruct/BUILD.bazel dirt is W3511's .venv_deps (sites targets, not at main) and does not touch stages.py or its cell. Extracts x232-x239 under the session scratchpad removed with their tars. | 2026-12-19T23:08:04Z: 2026-12-19: submit of 5566af84e refused pre-gate by the audiostruct shard-budget guard (mutants_23 at 61%). Host ruling: the pathsforward/mutants-baseline.txt cell refusal_record.py::spawn replaces the audiostruct paths; test and baseline only, no src change, deterministic witness, shard headroom read before sending. | 2026-12-19T23:12:53Z: recut 2026-12-19: wip/mtools-W4017 = f1788060b (tree 96eae51e0) on base 331134436; the reviewed 5566af84e is wip/mtools-W4017-r2. The audiostruct companion is replaced by pathsforward refusal_record.py::spawn per the host ruling: test_the_real_spawn_hands_the_detached_child_the_line_on_its_stdin loads a second copy of the module (conftest patches the first copy's spawn), runs the real spawn with a child that copies stdin to a FIFO, and reads the FIFO (open returns when the child opens it, so no sleep or poll). The cell reads KILLED by that test with its control passing in an extract run with MIKEMOL_*/CLAUDE* env removed and HOME empty (with this session's MIKEMOL_ENDPOINTS the cell was first killed by test_lock::test_racing_lockers_never_double_acquire, a host-env artifact, not the witness). Baseline regenerated by mutate_runner --write-baseline, exactly one row off; warrant row by gen_warrants refusal_record=refusal_record. No pathsforward src change. Dry runs: shardgate.refusal over stack32 is None; ratchet_pace.stack_reason over the 7 paths is None. Extracts x240 and x241 removed. NOTE: live pathsforward/warrants.bib is dirty (219 lines of rows deleted, not mine); the stack edits that file.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T22:43:29Z: review tip wip/mtools-W4017 = 1aeac8957 on base 331134436, paths: procrun/src/mikemol/procrun/proc.py, tests/test_proc.py, mutants.regex, warrants.bib. Adds spawn_merged(argv) and Child.communicate(timeout) -> bytes; no existing function changes. Local: ruff, format, mypy, pytest (29 tests) clean in a git-archive extract; mutation lint clean; four declared mutants each planted by script and each killed (communicate-ignores-its-timeout takes 30 s, the sleeping child, like capture-drops-the-timeout). Extracts x232 and x233 under the session scratchpad removed with their tars. mutants-baseline.txt stays empty. Narrowed gap: mutantcell eval.run needs merged stderr, a re-callable communicate and a new process group; prlimit stays an argv prefix and kill_tree stays mutantcell's. | 2026-12-19T22:56:26Z: recut tip wip/mtools-W4017 = 5566af84e (tree bb16ad0ac) on base 331134436; first tip 1aeac8957 kept as wip/mtools-W4017-r1. Review fixes: timeout test slices until a marker the child touches after printing (no kill before the print); communicate refuses a child with no merged pipe (ValueError, test, mutant communicate-takes-any-child); Child.__exit__ closes the merged pipe (fd-count test, mutant exit-leaves-the-merged-pipe-open). Six procrun mutants each planted in an extract and killed. Companion paydown in the same entry: audiostruct survived stages.py::short-results-truncated, killed by test_more_results_than_sources_is_refused_not_truncated (records with 3 results for 2 sources; the existing fewer-results test also tripped records' own strict zip, so the mutant survived), baseline regenerated by mutate_runner --write-baseline from the cell report (1 row off), warrant row from gen_warrants. Live audiostruct/BUILD.bazel dirt is W3511's .venv_deps (sites targets, not at main) and does not touch stages.py or its cell. Extracts x232-x239 under the session scratchpad removed with their tars. | 2026-12-19T23:08:04Z: 2026-12-19: submit of 5566af84e refused pre-gate by the audiostruct shard-budget guard (mutants_23 at 61%). Host ruling: the pathsforward/mutants-baseline.txt cell refusal_record.py::spawn replaces the audiostruct paths; test and baseline only, no src change, deterministic witness, shard headroom read before sending. | 2026-12-19T23:12:53Z: recut 2026-12-19: wip/mtools-W4017 = f1788060b (tree 96eae51e0) on base 331134436; the reviewed 5566af84e is wip/mtools-W4017-r2. The audiostruct companion is replaced by pathsforward refusal_record.py::spawn per the host ruling: test_the_real_spawn_hands_the_detached_child_the_line_on_its_stdin loads a second copy of the module (conftest patches the first copy's spawn), runs the real spawn with a child that copies stdin to a FIFO, and reads the FIFO (open returns when the child opens it, so no sleep or poll). The cell reads KILLED by that test with its control passing in an extract run with MIKEMOL_*/CLAUDE* env removed and HOME empty (with this session's MIKEMOL_ENDPOINTS the cell was first killed by test_lock::test_racing_lockers_never_double_acquire, a host-env artifact, not the witness). Baseline regenerated by mutate_runner --write-baseline, exactly one row off; warrant row by gen_warrants refusal_record=refusal_record. No pathsforward src change. Dry runs: shardgate.refusal over stack32 is None; ratchet_pace.stack_reason over the 7 paths is None. Extracts x240 and x241 removed. NOTE: live pathsforward/warrants.bib is dirty (219 lines of rows deleted, not mine); the stack edits that file. | 2026-12-20T01:25:42Z: landed 3888e92a9 (reviewed tip f1788060b, batch 132 PASS): procrun spawn_merged and Child.communicate with the merged pipe closed on exit, six declared mutants, five warrant rows, plus the pathsforward refusal_record spawn test and its baseline row. Verified: git diff --name-only 331134436 3888e92a9 = the 7 reviewed paths plus .claude/paths-forward.json and .claude/paths-forward.ledger; origin/main = HEAD = 3888e92a9. The gate ran off-round (the queue did not say why W4017 was outside the round). Live tree put back on main by branch -f main plus switch main, tracked dirt unchanged.",
       "issued_at": "2026-12-19T22:36:23Z",
       "minted_during": "interrupt",
       "caused_by": "W3466",
-      "last_worked": "2026-12-19T23:12:53Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T01:25:42Z",
+      "ticks_blocked": 0,
+      "completed": "20261220T012542Z"
     },
     {
       "symbol": "W4018",
@@ -88303,30 +88320,31 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-20T01:28:43Z: 2026-12-19 BUILT on 3888e92a9: refs/heads/wip/mtools-W4018 c1f57f3d2e482134a2b37b2b055024ed2a182fa7 (tree 5863a5cbe203093945892adddc5f81a187ec12c7), 4 paths: mutantcell/BUILD.bazel, mutantcell/pyproject.toml, mutantcell/src/mikemol/mutantcell/eval.py, mutantcell/uv.lock. Checked in extract x246 (removed with its tar): ruff, format, mypy, pytest pass for mutantcell; mutation lint empty (the declared prlimit-cap-dropped mutant still matches). Dry runs: shardgate.refusal None; ratchet_pace.stack_reason None. PACE: owed key mutantcell/pyproject.toml required 3, value 3; this pays 2 (3 to 1); the third unit is the tests/* assert rule, carded W4030. Host review items: rc read with p.wait() after a communicate that reached end of output (not poll()); kill_tree untouched (own /proc walk); legacy_create_init = 0 already set on mutantcell's py_test, eval and sites targets, and procrun is in their deps (W2223). Venv readings: mutantcell/.venv installed proc.py matched spawn_merged or def communicate 0 times before and 4 after uv sync --reinstall-package mikemol-procrun; tracked status unchanged (W4019 closed). Not run: bazel targets, the mutation grid. Stack file stack33 holds one entry under W4018. W3997 not in it (a pathwalk test, not coherent with this change).",
       "issued_at": "2026-12-19T22:36:23Z",
       "minted_during": "interrupt",
       "caused_by": "W3466",
-      "last_worked": null,
+      "last_worked": "2026-12-20T01:28:43Z",
       "ticks_blocked": 0
     },
     {
       "symbol": "W4019",
       "title": "Read every consumer venv's installed procrun and record the readings on the W3466 stack entries",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3466"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-19T22:43:30Z: reading 2026-12-19: mutantcell/.venv/lib/python3.14 installed procrun/proc.py defines capture, capture_bytes, capture_stdout, Child, spawn and one TimeoutExpired line; no spawn_piped, no spawn_merged, so it is stale and will need uv sync --reinstall-package mikemol-procrun after the procrun entry lands and before the mutantcell stack is submitted. In mtools only mutantcell/BUILD.bazel and MODULE.bazel name //mutantcell; no other dist depends on mikemol-mutantcell. Consumers outside mtools (repos pinning the mutantcell wheel) are not readable from here: W3465 carries that fleet repin.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-19T22:43:30Z: reading 2026-12-19: mutantcell/.venv/lib/python3.14 installed procrun/proc.py defines capture, capture_bytes, capture_stdout, Child, spawn and one TimeoutExpired line; no spawn_piped, no spawn_merged, so it is stale and will need uv sync --reinstall-package mikemol-procrun after the procrun entry lands and before the mutantcell stack is submitted. In mtools only mutantcell/BUILD.bazel and MODULE.bazel name //mutantcell; no other dist depends on mikemol-mutantcell. Consumers outside mtools (repos pinning the mutantcell wheel) are not readable from here: W3465 carries that fleet repin. | 2026-12-20T01:26:10Z: no commit: an untracked venv refresh. 2026-12-19 after W4017 landed (3888e92a9): installed mikemol/procrun/proc.py in mutantcell's venv matched spawn_merged or def communicate 0 times before and 4 after env -C mutantcell uv sync --reinstall-package mikemol-procrun (rebuilt procrun, importdag and mutantcell from their live sources; 17 packages resolved). git status --short --untracked-files=no: the same three tracked paths before and after (.claude/paths-forward.json, .claude/paths-forward.ledger, audiostruct/BUILD.bazel).",
       "issued_at": "2026-12-19T22:36:23Z",
       "minted_during": "interrupt",
       "caused_by": "W3466",
-      "last_worked": "2026-12-19T22:43:30Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T01:26:10Z",
+      "ticks_blocked": 0,
+      "completed": "20261220T012610Z"
     },
     {
       "symbol": "W4020",
@@ -88381,6 +88399,275 @@
       "minted_during": "interrupt",
       "caused_by": "W4017",
       "last_worked": "2026-12-19T23:22:18Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4023",
+      "title": "Pathsforward's lock and store process tests run their children with one shared env helper that drops the store endpoints",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward",
+        "telemetry"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T23:24:52Z: 2026-12-19 host review of W4017 batch 132: outside the sandbox, pathsforward tests/test_lock.py::test_racing_lockers_never_double_acquire and tests/test_store.py::test_the_flock_excludes_another_process start a real mikemol-otlp and ship ACCEPTED records into the live store, which breaks the conftest W1742 rule. Fix: one shared child-env helper that drops MIKEMOL_OTLP_* and MIKEMOL_ENDPOINTS, sets MIKEMOL_PF_NO_EMIT=1 and points HOME at tmp_path, plus a witness that a child resolves no store. Seen first when my W4017 grid cell was killed by test_lock.py in a shell that carried MIKEMOL_ENDPOINTS.",
+      "issued_at": "2026-12-19T23:24:45Z",
+      "minted_during": "interrupt",
+      "caused_by": "W1742",
+      "last_worked": "2026-12-19T23:24:52Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4024",
+      "title": "The landing refuses unless HEAD names main, or it says which ref it moved",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "gate"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-19T23:24:53Z: 2026-12-19 host review of W4017 batch 132, read from .git/HEAD: HEAD names refs/heads/w3511-audiostruct-sites (at 331134436, equal to origin/main) while local main sits at eab878db0 behind it. The landing's update-ref HEAD advances the w3511 branch and the post-commit hook pushes HEAD:main; no hook checks which branch HEAD names. The checkout was mine: transcript line 789367, 2026-12-11T18:38:34Z, git checkout -b w3511-audiostruct-sites in the live tree to carry W3511's .venv_deps edit (the W3509 scratch tree had been removed), recorded on W3512 and W3513. Guard either way: the landing refuses unless HEAD names main, or it says which ref it moved. Not switching branches while audiostruct/BUILD.bazel is dirty there.",
+      "issued_at": "2026-12-19T23:24:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4017",
+      "last_worked": "2026-12-19T23:24:53Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4025",
+      "title": "A hermetic bazel test builds the vendor-shaped direct-reference fixture under tmp_path and asserts the transitive install and the conflicting-URL refusal",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward",
+        "packaging"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-20T00:39:07Z: 2026-12-19 host ruling (b), scope widened: the hermetic test also covers (1) a vendor that names ONLY the dist, across two dist commits, where the sibling moves with the dist's in-dist pin (lock resolves each, rc 0), and (2) the both-named refusal planted (the vendor that names the dist and the sibling at another commit is refused by name by mikemol-repin, W4026, in addition to uv's conflicting-URLs refusal). Built under tmp_path from a git archive of a pinned sha, as the hermeticity-in-bazel skill says. This is W3465's prerequisite.",
+      "issued_at": "2026-12-20T00:35:09Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2956",
+      "last_worked": "2026-12-20T00:39:07Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4026",
+      "title": "mikemol-repin refuses a vendor pyproject that names both a dist and a sibling the dist pins, read at the target sha",
+      "status": "ready",
+      "enables": [
+        "W3465"
+      ],
+      "touches": [
+        "hooks",
+        "packaging"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-20T00:38:53Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2945",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4027",
+      "title": "mikemol-repin's survey prints the in-dist pins each target sha brings",
+      "status": "ready",
+      "enables": [
+        "W3465"
+      ],
+      "touches": [
+        "hooks",
+        "packaging"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-20T00:38:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2945",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4028",
+      "title": "INSTALL.md says a sibling pinned inside a dist lags the dist by one commit and vendors name it only through the dist",
+      "status": "ready",
+      "enables": [
+        "W3465"
+      ],
+      "touches": [
+        "packaging"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-20T00:38:55Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2945",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4029",
+      "title": "Residue: a vendor-side override-dependencies for a sibling a dist pins, with its witness, before anyone relies on it",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "packaging"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-20T00:39:05Z: 2026-12-19 host ruling: (c) is residue until its witness is in; nobody relies on it. WITNESS: the W2956 conflicting-URL fixture (a vendor pinning the sibling at a second commit while the dist pins it at the first) plus override-dependencies naming the sibling in the vendor's pyproject, expecting uv lock rc 0, AND a check that the dist's own tests still pass against the overridden sibling. The W2956 run proved only the conflict (rc 1, conflicting URLs); the override itself is untested.",
+      "issued_at": "2026-12-20T00:38:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2945",
+      "last_worked": "2026-12-20T00:39:05Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4030",
+      "title": "mutantcell's tests drop the tests/* assert per-file ignore, the last counted rule in its pyproject.toml",
+      "status": "ready",
+      "enables": [
+        "W3466"
+      ],
+      "touches": [
+        "mutantcell",
+        "paydown",
+        "file:mutantcell/pyproject.toml!w"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-20T01:28:23Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4018",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4031",
+      "title": "transcriptstruct has one outermost-span scanner over a record's text: fence, backtick, block-quote and quotation marks",
+      "status": "working",
+      "enables": [
+        "W2961"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-20T01:32:20Z: 2026-12-19 ATOMIZED from W2961 (design approved by github-82 2026-11-26, rulings on W2961's evidence). THIS UNIT: a pure function in a new transcriptstruct module (working name spans.py): spans(text) -> tuple of Span(kind, start, end, text) for the OUTERMOST spans only, kinds fence (three backticks, to the closing fence or end of text), backtick (inline, paired on one line), blockquote (a line whose first non-space char is >), quotation (paired straight, curly, guillemet quotes). Nested spans are never reopened (outermost decides). No I/O, no regex over the whole record that backtracks. Read so far: warrant.verify (warrant.py lines 57-86) judges only the record's speaker class via provenance.classify and returns Verdict(ok, reason, line, timestamp, kind); the span scanner feeds W4032 (--quote) and W4033, W4034; commitments.py:42's _MENTION moves onto it (W4035). PLANTS FIRST for this unit: a fenced block holding inner quotation marks gives ONE fence span; an unpaired quote mark inside inline code does not shift later pairs (the stray-mark case from skills-9b); a line starting with > is a blockquote span to the line end; one-word and hyphen-joined quoted spans are spans; text outside every span is returned by a complement function (gaps) so W4032 can test where a quote stands. Not started: any file.",
+      "issued_at": "2026-12-20T01:32:12Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2961",
+      "last_worked": "2026-12-20T01:32:20Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4032",
+      "title": "transcriptstruct --verify takes --quote and refuses a quote wholly inside a backtick, fence or block-quote span, naming the span",
+      "status": "ready",
+      "enables": [
+        "W2961"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-20T01:32:12Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2961",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4033",
+      "title": "A quotation-mark span is refused only when its text repeats an earlier non-human record, else it passes with the span named",
+      "status": "ready",
+      "enables": [
+        "W2961"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-20T01:32:12Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2961",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4034",
+      "title": "A refused quote's verdict names the earliest human record where the text stands outside every span, with a count of the others",
+      "status": "ready",
+      "enables": [
+        "W2961"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-20T01:32:12Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2961",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4035",
+      "title": "commitments.py's three-phrase mention check moves onto the span scanner",
+      "status": "ready",
+      "enables": [
+        "W2961"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-20T01:32:12Z",
+      "minted_during": "interrupt",
+      "caused_by": "W2961",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4036",
+      "title": "A merged Child on eval's kill paths gets a bounded close of its output pipe, with an fd-count test",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "mutantcell",
+        "procrun"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-20T01:37:31Z: 2026-12-19 host review of W4018 (batch 133), non-blocking item 1: eval's kill paths do not close the merged pipe explicitly (it closes at collection, as before the change). A with p: block is NOT the fix, because Child.__exit__ waits unbounded while kill_tree bounds its reap at 5 s, so a D-state child would hang the cell. The fix is a bounded close of the merged pipe on a merged Child used on eval's kill paths (the pipe closed after the bounded reap, with no wait), with an fd-count test as W4017's block-exit test is. Advisories to ride a later stack (host item 3): no test writes more than 64 KiB across slices (true at base); the mypy_runner BUILD comment gives half its reason; the PER FILE, NEVER A GLOB comment sits over the one glob left; INSTALL.md's sibling list omits procrun; outside adopters of mutantcell must pin procrun at the same sha, which is W3465's repin under ruling (b).",
+      "issued_at": "2026-12-20T01:37:27Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4018",
+      "last_worked": "2026-12-20T01:37:31Z",
       "ticks_blocked": 0
     }
   ],
