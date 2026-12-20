@@ -205,6 +205,12 @@ mutants_sharded(
         "//mutation:mutation",
         "@mikemol_check_mutants//:mutate_runner.py",
         "@pandoc//:bin",
+        # W2450: the stub-authority witness reads the stub and its allowlist, so the mutation copy
+        # must stage both. Without them the control fails on the UNMUTATED module and the
+        # verify.py::selftest cell reads ERRORED (the W2340 class: the mutants target stages less
+        # than its py_test targets). Named, not globbed (W2566, W2594).
+        "stubs/panflute-allowlist.txt",
+        "stubs/panflute/__init__.pyi",
     ] + glob(["src/**/*.py", "tests/**/*.py"]),
     env = {"PANDOC_BIN": "$(location @pandoc//:bin)"},
     size = "medium",
