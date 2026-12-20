@@ -17,6 +17,8 @@ import tarfile
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+from mikemol.procrun import proc
+
 from mikemol.pkgbuild import sdisttests
 
 if TYPE_CHECKING:
@@ -203,6 +205,26 @@ def test_the_real_runner_returns_status_and_output_and_a_status_when_it_cannot_s
     status, said = sdisttests.run_command([str(tmp_path / "absent")], tmp_path)
     assert status == sdisttests.NOT_FOUND
     assert "Error" in said
+
+
+def test_the_child_is_started_through_the_procrun_seam(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4069: `run_command` hands argv and cwd to `procrun.proc.capture` and reads the result back.
+
+    The seam is the one place a child is started, so the module needs no subprocess import and no
+    per-file ruff exemption: the command, the directory and the combined output are pinned here,
+    with no child at all.
+    """
+    asked: list[tuple[list[str], Path | None]] = []
+
+    def capture(argv: Sequence[str], cwd: Path | None = None) -> proc.Completed:
+        asked.append((list(argv), cwd))
+        return proc.Completed(list(argv), _THREE, "out\n", "err\n")
+
+    monkeypatch.setattr(proc, "capture", capture)
+    assert sdisttests.run_command(["the-tool", "x"], tmp_path) == (_THREE, "out\nerr\n")
+    assert asked == [(["the-tool", "x"], tmp_path)]
 
 
 def test_a_missing_directory_or_no_such_dist_is_a_usage_error(tmp_path: Path) -> None:

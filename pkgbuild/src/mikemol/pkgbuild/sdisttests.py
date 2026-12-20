@@ -20,13 +20,16 @@ a package the dist does not declare fails here and is reported with its tail, no
 ⚑ NO WALL-CLOCK TIMEOUT (operator, standing): a hang is seen as a hang. pytest's own
 `faulthandler_timeout` dumps stacks and kills nothing.
 
+⚑ EVERY CHILD STARTS THROUGH `procrun` (W4069), the one seam that starts a child, as `twinecheck`
+(W4067) and `relcheck.checkout` (W4062) do: this module spells no subprocess rules and holds no
+per-file ruff exemption.
+
 CONSUMED BY: `mikemol-wheel sdist-tests`, the off-host test preflight (W1147).
 """
 
 import json
 import re
 import shutil
-import subprocess
 import sys
 import tarfile
 import tempfile
@@ -34,6 +37,8 @@ import tomllib
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import cast
+
+from mikemol.procrun import proc
 
 USAGE = 2
 NOT_FOUND = 127
@@ -83,7 +88,7 @@ def run_command(argv: Sequence[str], cwd: Path) -> tuple[int, str]:
 
     """
     try:
-        done = subprocess.run(list(argv), cwd=cwd, capture_output=True, text=True, check=False)
+        done = proc.capture(argv, cwd=cwd)
     except OSError as exc:
         return NOT_FOUND, f"{type(exc).__name__}: {exc}"
     return done.returncode, done.stdout + done.stderr
