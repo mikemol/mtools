@@ -7117,3 +7117,24 @@
   claim  = {Through `main`: a file with no site is left alone and the mode exits 0.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_orempty.py -k test_the_driver_routes_the_mode_to_the_or_empty_planner},
 }
+
+@misc{pycodemod-cli-modes-reach-by-path-runs-reaches-its-handler-and-reports-an-unread-file-as-a-broken-query,
+  section = {cli_modes_reach},
+  title  = {The handler runs the scan; a file it cannot read is exit 1 and a banner, not no runs},
+  claim  = {The handler runs the scan; a file it cannot read is exit 1 and a banner, not no runs.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_modes_reach.py -k test_by_path_runs_reaches_its_handler_and_reports_an_unread_file_as_a_broken_query},
+}
+
+@misc{pycodemod-cli-modes-reach-atomize-imports-reaches-its-handler-and-reports-an-unread-file-as-a-broken-query,
+  section = {cli_modes_reach},
+  title  = {The handler plans over the directory; a file it cannot read is exit 1 and a banner},
+  claim  = {The handler plans over the directory; a file it cannot read is exit 1 and a banner.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_modes_reach.py -k test_atomize_imports_reaches_its_handler_and_reports_an_unread_file_as_a_broken_query},
+}
+
+@misc{pycodemod-cli-modes-reach-annotate-reaches-its-handler-and-refuses-a-file-outside-the-project,
+  section = {cli_modes_reach},
+  title  = {The handler reads the observations, then refuses a file outside the project: exit 2},
+  claim  = {The handler reads the observations, then refuses a file outside the project: exit 2.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_modes_reach.py -k test_annotate_reaches_its_handler_and_refuses_a_file_outside_the_project},
+}
