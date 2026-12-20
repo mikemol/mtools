@@ -1713,6 +1713,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
     ],
+    tags = [],
 )
 
 mutant_site(

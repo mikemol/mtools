@@ -9,6 +9,9 @@
 # W3659: the four after them are the heaviest cells of //hooks:mutants_473, which read 163.5 CPU s
 # of its 300 (past half, so every hooks stack was refused at submit): 31.4, 31.1, 30.4 and 28.1
 # CPU s, 121 of the 163.5; the shard keeps the other five.
+# W4053: the three after them are the heaviest cells of //hooks:mutants_415, which read 151 CPU s of
+# its 300 (past half, so every hooks stack was refused at submit): 30, 30 and 29 CPU s, 89 of the
+# 151; the shard keeps the other five.
 src/mikemol/hooks/commit_withdraw.py::leader-with-followers-withdrawn
 src/mikemol/hooks/commitprogress.py::watch-never-gives-up
 src/mikemol/hooks/vlogfollow.py::quiet-file-passed-on-every-pause
@@ -16,3 +19,6 @@ src/mikemol/hooks/vlogspool.py::spool-no-line-ceiling
 src/mikemol/hooks/commit_kata.py::_witness.<locals>.head
 src/mikemol/hooks/stackbuildfiles.py::refusal-never-asks-what-is-ahead
 src/mikemol/hooks/trainround.py::metric_argv
+src/mikemol/hooks/vlogconfig.py::config-accepts-a-bare-stream
+src/mikemol/hooks/vlogwatch.py::watch-ignores-batches
+src/mikemol/hooks/vlogship.py::drain_all.<locals>.take
