@@ -11802,3 +11802,25 @@
 2026-12-20T03:17:15Z  interrupt W4049 minted    -         "hooks: the two snapshot.py subprocess rows leave hooks/pyproject.toml once snapshot spells no subprocess"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4045
 2026-12-20T03:22:29Z  interrupt W4050 minted    -         "pkgbuild: sdisttests takes the first entry of an src directory silently and an empty one raises StopIteration out of the check"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3468
 2026-12-20T03:25:52Z  status W2976 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T03:28:09Z  status W2977 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T03:48:28Z  status W2978 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T03:48:59Z  status W2979 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T03:56:36Z  status W2981 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T04:31:53Z  status W2982 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T04:32:38Z  status W2983 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T04:45:34Z  status W2984 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T04:46:20Z  status W2986 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:00:07Z  status W2987 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:01:11Z  status W2988 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:12:46Z  status W2989 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:13:39Z  status W2990 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:21:44Z  status W4031 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:21:45Z  status W4043 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:21:46Z  status W3468 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:22:44Z  status W3468 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:37:05Z  interrupt W4051 minted    -         "A gate cell runs pkgbuild sdist-tests so the dist-form resolution of dev edges is proved end to end"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3468
+2026-12-20T05:37:06Z  interrupt W4052 minted    -         "A dist_checks check refuses a uv.lock whose root requirements disagree with pyproject.toml, with a test that plants a mismatch"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3468
+2026-12-20T05:40:15Z  status W2991 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:40:26Z  status W2991 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:42:09Z  status W3984 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:43:45Z  status W2992 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

@@ -28,6 +28,7 @@ _MAIN = "main_importer.py"
 _WT_ONLY = "wt_only_importer.py"
 _TWO_LINKS = 2
 _SECONDS = 60
+_STUB_GIT = "/stub/bin/git"
 
 
 def _git(root: Path, *args: str) -> None:
@@ -126,13 +127,20 @@ def test_a_git_that_cannot_run_refuses_by_name(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: Exception
 ) -> None:
     """A git that cannot be started or outlasts its limit refuses, never reading as no worktrees."""
+    calls: list[Sequence[str]] = []
 
-    def broken(_argv: Sequence[str], **_kwargs: float) -> NoReturn:
+    def stub_which(_name: str) -> str:
+        return _STUB_GIT
+
+    def broken(argv: Sequence[str], **_kwargs: float) -> NoReturn:
+        calls.append(argv)
         raise failure
 
+    monkeypatch.setattr(shutil, "which", stub_which)
     monkeypatch.setattr(walk, "capture", broken)
     with pytest.raises(WorktreeRefusedError, match="refused: git could not be run"):
         registered(tmp_path)
+    assert [argv[0] for argv in calls] == [_STUB_GIT]
 
 
 def test_a_failing_git_refuses_by_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
