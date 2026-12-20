@@ -1579,6 +1579,99 @@ def test_a_ratchet_cell_no_module_has_is_refused_by_name(tmp_path: pathlib.Path)
     assert problem == "src/p/zzz.py::h"
 
 
+def _drop(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> tuple[int, str]:
+    # Run `--drop-vanished` over the dist `d` under tmp_path; the exit status and all it said.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("MUTATE_BASELINE", raising=False)
+    capsys.readouterr()
+    code = mutants_gen.main(["--dist", "d", "--drop-vanished"])
+    said = capsys.readouterr()
+    return code, said.out + said.err
+
+
+def test_a_vanished_cell_is_dropped_by_name_and_the_live_survivor_stays_byte_for_byte(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W3984: only the cell whose site is gone leaves; the surviving def's cell is untouched."""
+    start = mutate_runner.render_baseline(
+        {"src/p/a.py::f": "survived", "src/p/zzz.py::h": "survived"}
+    )
+    dist = _baselined_dist(tmp_path, start)
+    code, said = _drop(tmp_path, monkeypatch, capsys)
+    assert code == 0
+    assert "dropped src/p/zzz.py::h" in said
+    assert "dropped src/p/a.py::f" not in said
+    assert (dist / "mutants-baseline.txt").read_text(encoding="utf-8") == (
+        mutate_runner.render_baseline({"src/p/a.py::f": "survived"})
+    )
+    assert mutants_gen.main(["--dist", "d", "--write"]) == 0
+
+
+def test_with_no_vanished_cell_the_baseline_is_not_rewritten(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W3984: a header of its own would be normalised by any rewrite, so it proves none happened."""
+    text = "# a header of its own\nsurvived src/p/a.py::f\nerrored src/p/b.py::g\n"
+    dist = _baselined_dist(tmp_path, text)
+    code, said = _drop(tmp_path, monkeypatch, capsys)
+    assert code == 0
+    assert "dropped src" not in said
+    assert "0 vanished" in said
+    assert (dist / "mutants-baseline.txt").read_text(encoding="utf-8") == text
+
+
+def test_a_declared_defect_whose_def_remains_is_kept_and_one_whose_row_is_gone_is_dropped(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W3984: a regex row's cell is a cell while the row stands, survivor or not."""
+    dist = _gen_dist(tmp_path, "src/p/a.py|f-two|return 1|return 2|def=f\n")
+    (dist / "mutants-baseline.txt").write_text(
+        mutate_runner.render_baseline(
+            {
+                "src/p/a.py::f-two": "survived",
+                "src/p/a.py::g": "errored",
+                "src/p/a.py::gone-row": "survived",
+            }
+        ),
+        encoding="utf-8",
+    )
+    code, said = _drop(tmp_path, monkeypatch, capsys)
+    assert code == 0
+    assert "dropped src/p/a.py::gone-row" in said
+    kept = (dist / "mutants-baseline.txt").read_text(encoding="utf-8")
+    assert "survived src/p/a.py::f-two\n" in kept
+    assert "errored src/p/a.py::g\n" in kept
+    assert "gone-row" not in kept
+
+
+def test_a_malformed_baseline_is_refused_and_left_as_it_was(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W3984: out of order is a hand edit; the mode names it and writes nothing."""
+    text = "survived src/p/b.py::g\nsurvived src/p/a.py::f\n"
+    dist = _baselined_dist(tmp_path, text)
+    code, said = _drop(tmp_path, monkeypatch, capsys)
+    assert code == mutants_gen.EXIT_USAGE
+    assert "out of order" in said
+    assert (dist / "mutants-baseline.txt").read_text(encoding="utf-8") == text
+
+
+def test_a_named_baseline_slice_is_refused_because_the_mode_rewrites_the_dist_file(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W3984: reading one file and writing another is how a ratchet is lowered by accident."""
+    dist = _baselined_dist(tmp_path, "survived src/p/zzz.py::h\n")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("MUTATE_BASELINE", "other.txt")
+    assert mutants_gen.main(["--dist", "d", "--drop-vanished"]) == mutants_gen.EXIT_USAGE
+    assert "MUTATE_BASELINE" in capsys.readouterr().err
+    assert (dist / "mutants-baseline.txt").read_text(encoding="utf-8") == (
+        "survived src/p/zzz.py::h\n"
+    )
+
+
 def test_a_slice_that_differs_from_what_the_dist_baseline_generates_is_stale(
     tmp_path: pathlib.Path,
 ) -> None:

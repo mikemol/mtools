@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Mike Mol
 """Generate a distribution's mutation grid as one Bazel target per site (W1883, W1833).
 
-    python3 mutants_gen.py --dist witness [--write | --check]
+    python3 mutants_gen.py --dist witness [--write | --check | --drop-vanished]
 
 ⚑ THE OPERATOR'S DIRECTION (2026-10-22, real user turns): "flat sharding kills caching", "you want
 either exhaustive sharding or targeted sharding", and thousands of targets are fine when the build
@@ -30,11 +30,21 @@ renamed target leaves dead metric series for one retention window (luthen-observ
 
 ⚑ GENERATED FILES ARE CHECKED, NOT TRUSTED: `--check` exits 1 naming every file that differs from
 what would be written, including a package whose module is gone.
+
+⚑ A DELETED SITE LEAVES ITS BASELINE CELL BEHIND, AND NO WRITER SHED IT (W3984): `--write-baseline`
+and `--regen-baseline` keep every cell the shard logs did not RUN, and a deleted def is run by no
+shard, so the generator then refused the dist (`baseline names no such cell`) and a paydown by
+deletion had no tool. `--drop-vanished` is that tool, and its contract is narrow because it LOWERS
+A RATCHET: it drops a cell ONLY when the cell is no cell of the distribution (its def, or its
+declared defect's line, is gone from what the generator derives from the source), never one whose
+site still exists, survivor or not. It names each cell it drops, writes nothing when none vanished,
+and rewrites the file through the one baseline renderer, so every kept line stays byte for byte.
 """
 
 import argparse
 import ast
 import dataclasses
+import os
 import pathlib
 import re
 import sys
@@ -517,6 +527,31 @@ def orphans(root: pathlib.Path, dist: str, files: dict[str, str]) -> list[str]:
     return sorted(present - set(files))
 
 
+def drop_vanished(dist_dir: pathlib.Path) -> list[str]:
+    """Remove the baseline cells that are no cell of the distribution, and name them (W3984).
+
+    Returns:
+        the dropped cells, sorted; empty when none vanished, in which case nothing is written.
+
+    Raises:
+        SiteDataError: when the baseline file is malformed.
+
+    """
+    if os.environ.get("MUTATE_BASELINE"):
+        msg = "--drop-vanished rewrites the distribution's baseline, not a MUTATE_BASELINE slice"
+        raise SiteDataError(msg)
+    known, problem = mutate_runner.read_baseline(dist_dir)
+    if problem:
+        raise SiteDataError(problem)
+    live = {cell.key for cell in cells_of(dist_dir)}
+    gone = sorted(set(known) - live)
+    if gone:
+        kept = {cell: verdict for cell, verdict in known.items() if cell in live}
+        text = mutate_runner.render_baseline(kept)
+        (dist_dir / mutate_runner.BASELINE_FILE).write_text(text, encoding="utf-8")
+    return gone
+
+
 def _generated(dist_dir: pathlib.Path) -> tuple[dict[str, str], str]:
     # The files a distribution generates, or the refusal that stops generation.
     try:
@@ -546,6 +581,7 @@ def main(argv: list[str]) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
+    mode.add_argument("--drop-vanished", action="store_true")
     args = parser.parse_args(argv)
     root = pathlib.Path.cwd()
     dist_dir = root / cast("str", args.dist)
@@ -553,6 +589,15 @@ def main(argv: list[str]) -> int:
     if not (dist_dir / "src").is_dir():
         sys.stderr.write(f"mutants_gen: {dist_dir}/src is not a directory\n")
         return EXIT_USAGE
+    if cast("bool", args.drop_vanished):
+        try:
+            dropped = drop_vanished(dist_dir)
+        except SiteDataError as bad:
+            sys.stderr.write("".join(f"mutants_gen: {problem}\n" for problem in bad.problems))
+            return EXIT_USAGE
+        sys.stdout.write("".join(f"mutants_gen: dropped {cell}\n" for cell in dropped))
+        sys.stdout.write(f"mutants_gen: {len(dropped)} vanished cell(s) dropped\n")
+        return 0
     files, refusal = _generated(dist_dir)
     if refusal:
         sys.stderr.write(refusal)

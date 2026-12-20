@@ -1211,3 +1211,39 @@
   claim  = {W3313: --write and --check agree, so a paid-down module leaves no orphan slice behind.},
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_writing_after_a_paydown_removes_the_slice_that_check_would_refuse},
 }
+
+@misc{root-mutate-runner-vanished-cell-is-dropped-by-name-and-the-live-survivor-stays-byte-for-byte,
+  section = {mutate_runner},
+  title  = {W3984: only the cell whose site is gone leaves; the surviving def's cell is untouched},
+  claim  = {W3984: only the cell whose site is gone leaves; the surviving def's cell is untouched.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_vanished_cell_is_dropped_by_name_and_the_live_survivor_stays_byte_for_byte},
+}
+
+@misc{root-mutate-runner-with-no-vanished-cell-the-baseline-is-not-rewritten,
+  section = {mutate_runner},
+  title  = {W3984: a header of its own would be normalised by any rewrite, so it proves none happened},
+  claim  = {W3984: a header of its own would be normalised by any rewrite, so it proves none
+            happened.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_with_no_vanished_cell_the_baseline_is_not_rewritten},
+}
+
+@misc{root-mutate-runner-declared-defect-whose-def-remains-is-kept-and-one-whose-row-is-gone-is-dropped,
+  section = {mutate_runner},
+  title  = {W3984: a regex row's cell is a cell while the row stands, survivor or not},
+  claim  = {W3984: a regex row's cell is a cell while the row stands, survivor or not.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_declared_defect_whose_def_remains_is_kept_and_one_whose_row_is_gone_is_dropped},
+}
+
+@misc{root-mutate-runner-malformed-baseline-is-refused-and-left-as-it-was,
+  section = {mutate_runner},
+  title  = {W3984: out of order is a hand edit; the mode names it and writes nothing},
+  claim  = {W3984: out of order is a hand edit; the mode names it and writes nothing.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_malformed_baseline_is_refused_and_left_as_it_was},
+}
+
+@misc{root-mutate-runner-named-baseline-slice-is-refused-because-the-mode-rewrites-the-dist-file,
+  section = {mutate_runner},
+  title  = {W3984: reading one file and writing another is how a ratchet is lowered by accident},
+  claim  = {W3984: reading one file and writing another is how a ratchet is lowered by accident.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_named_baseline_slice_is_refused_because_the_mode_rewrites_the_dist_file},
+}
