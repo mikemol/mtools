@@ -49,6 +49,7 @@ py_library(
         size = "small",
         deps = [
             ":pkgbuild",
+            "//procrun:procrun",  # W3468: the tests start their children through procrun.capture
             dev_requirement("pytest"),
             dev_requirement("mypy"),
             dev_requirement("setuptools"),
@@ -57,6 +58,9 @@ py_library(
             dev_requirement("twine"),
         ],
         imports = ["src"],
+        # Two source roots on sys.path (this dist and procrun): legacy implicit `__init__.py` files
+        # would make `mikemol` a regular package from the first root and shadow the namespace.
+        legacy_create_init = 0,
     )
     for src in glob(["tests/test_*.py"])
 ]
@@ -155,6 +159,7 @@ py_binary(
     srcs = ["@mikemol_check_mypy//:mypy_runner.py"],
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
+        "//procrun:procrun",  # W3468: the tests import it, so mypy must resolve it
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -188,7 +193,8 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    srcs = glob(["src/mikemol/pkgbuild/**"]),
+    # The dev venv also carries procrun (W3468), which the tests import, so the mutation gate does too.
+    srcs = glob(["src/mikemol/pkgbuild/**"]) + ["//procrun:procrun"],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

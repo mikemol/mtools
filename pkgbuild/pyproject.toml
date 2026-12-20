@@ -37,7 +37,10 @@ Homepage = "https://github.com/mikemol/mtools"
 [dependency-groups]
 # ⚑ THE SAME THREE AS THE SIBLINGS (see ratchet/pyproject.toml), plus setuptools: the wheel
 # tests drive the real backend.
-dev = ["pytest", "mypy", "ruff==0.16.6", "setuptools>=77", "twine"]
+# ⚑ AND `mikemol-procrun` (W3468) IN THE DEV GROUP ONLY: the release-check tests that start git or
+# a real child reach it through the one stdlib-only seam instead of a per-file exemption. The
+# runtime list above is unchanged.
+dev = ["pytest", "mypy", "ruff==0.16.6", "setuptools>=77", "twine", "mikemol-procrun"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -49,6 +52,9 @@ include = ["mikemol.*"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux'"]
+
+[tool.uv.sources]
+mikemol-procrun = { path = "../procrun" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -90,6 +96,11 @@ ignore = [
     "boolean-type-hint-positional-argument",
 ]
 
+# ⚑ THE SIBLING IS ANOTHER DISTRIBUTION, SO IT SORTS AS THIRD PARTY IN EVERY ENVIRONMENT (see
+# pycodemod/pyproject.toml): a host checkout and the bazel sandbox otherwise disagree.
+[tool.ruff.lint.isort]
+known-third-party = ["mikemol.procrun"]
+
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
 
@@ -105,6 +116,5 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 "src/mikemol/pkgbuild/sdisttests.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 "src/mikemol/pkgbuild/environments.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 "src/mikemol/pkgbuild/privacycheck.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
-"tests/test_relcheck.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 "src/mikemol/pkgbuild/twinecheck.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 "src/mikemol/pkgbuild/relcheck.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]

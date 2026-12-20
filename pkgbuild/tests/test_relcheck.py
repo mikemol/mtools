@@ -15,11 +15,11 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import subprocess
 import sys
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.procrun import proc
 
 from mikemol.pkgbuild import privacycheck, relcheck, wheel
 
@@ -69,7 +69,8 @@ def _git(root: Path, *args: str) -> str:
     git = shutil.which("git")
     if git is None:
         pytest.skip("git is not installed")
-    done = subprocess.run([git, "-C", str(root), *args], check=True, capture_output=True, text=True)
+    done = proc.capture([git, "-C", str(root), *args])
+    assert done.returncode == 0, done.stderr
     return done.stdout.strip()
 
 
@@ -195,9 +196,7 @@ def test_the_commands_stdout_is_json_only_and_the_build_noise_goes_to_stderr(
     sha = _git(root, "rev-parse", "HEAD")
     env = {**os.environ, "PYTHONPATH": PATHS}
     command = [PYTHON, "-m", "mikemol.pkgbuild.wheel", "release-check", str(root), sha]
-    done = subprocess.run(
-        [*command, str(tmp_path / "out")], capture_output=True, text=True, env=env, check=False
-    )
+    done = proc.capture([*command, str(tmp_path / "out")], env=env)
     assert done.returncode == 0, done.stderr
     rows = [cast("dict[str, object]", json.loads(line)) for line in done.stdout.splitlines()]
     assert [r["dist"] for r in rows] == ["demo-a"]
