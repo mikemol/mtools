@@ -14,16 +14,19 @@ output) and `unavailable` (twine could not be imported by this interpreter). `un
 pass: a preflight that says "twine check passed" because twine was absent would be the false
 negative this card exists to end, so the caller treats it as a failure with that reason.
 
-⚑ A SUBPROCESS, NOT AN IMPORT: `python -m twine` needs no stubs, keeps twine's own logging and
+⚑ A CHILD, NOT AN IMPORT: `python -m twine` needs no stubs, keeps twine's own logging and
 exit status, and makes the interpreter a parameter, so a test can substitute one that lacks twine.
+It starts through `procrun` (W4067), the one seam that starts a child, as `relcheck.checkout`
+does (W4062): this module spells no subprocess rules and holds no per-file ruff exemption.
 
 CONSUMED BY: `relcheck.row_of` (the `twine` field of each dist's row).
 """
 
-import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+
+from mikemol.procrun import proc
 
 NOT_INSTALLED = "No module named twine"
 
@@ -37,7 +40,7 @@ def check(paths: Sequence[Path], python: str = sys.executable) -> tuple[str, str
     """
     command = [python, "-m", "twine", "check", "--strict", *map(str, paths)]
     try:
-        done = subprocess.run(command, capture_output=True, text=True, check=False)
+        done = proc.capture(command)
     except OSError as exc:
         return "unavailable", f"{type(exc).__name__}: {exc}"
     text = (done.stdout + done.stderr).strip()

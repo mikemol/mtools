@@ -835,3 +835,14 @@
   claim  = {W4062: a sha that is not in the repository raises OSError and extracts nothing.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_relcheck.py -k test_a_sha_git_cannot_archive_is_refused_naming_the_sha_and_what_git_said},
 }
+
+@misc{pkgbuild-twinecheck-child-is-started-through-the-procrun-seam,
+  section = {twinecheck},
+  title  = {W4067: `check` hands its command to `procrun.proc.capture` and reads that result back},
+  claim  = {W4067: `check` hands its command to `procrun.proc.capture` and reads that result back.
+            The seam is the one place a child is started, so the module needs no
+            subprocess import and no per-file ruff exemption: the command it builds and
+            the verdict it reads from the result are what is pinned here, with no child
+            at all.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_twinecheck.py -k test_the_child_is_started_through_the_procrun_seam},
+}

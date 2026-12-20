@@ -13,10 +13,15 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.procrun import proc
+
 from mikemol.pkgbuild import twinecheck
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from pathlib import Path
+
+    import pytest
 
 _OWNER_ONLY = 0o700
 
@@ -59,6 +64,28 @@ def test_an_interpreter_without_twine_is_unavailable_not_failed_and_not_ok(tmp_p
     state, text = twinecheck.check([tmp_path / "a.whl"], python=stub)
     assert state == "unavailable"
     assert twinecheck.NOT_INSTALLED in text
+
+
+def test_the_child_is_started_through_the_procrun_seam(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4067: `check` hands its command to `procrun.proc.capture` and reads that result back.
+
+    The seam is the one place a child is started, so the module needs no subprocess import and no
+    per-file ruff exemption: the command it builds and the verdict it reads from the result are
+    what is pinned here, with no child at all.
+    """
+    asked: list[list[str]] = []
+
+    def capture(argv: Sequence[str]) -> proc.Completed:
+        asked.append(list(argv))
+        return proc.Completed(list(argv), 1, "out line\n", "bad markup\n")
+
+    monkeypatch.setattr(proc, "capture", capture)
+    state, text = twinecheck.check([tmp_path / "a.whl"], python="the-python")
+    assert asked == [["the-python", "-m", "twine", "check", "--strict", str(tmp_path / "a.whl")]]
+    assert state == "failed"
+    assert text == "out line\nbad markup"
 
 
 def test_a_missing_interpreter_is_unavailable(tmp_path: Path) -> None:

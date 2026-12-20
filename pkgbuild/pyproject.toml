@@ -21,8 +21,8 @@ classifiers = [
 ]
 
 # ⚑ ONE RUNTIME DEPENDENCY, AND IT IS STANDARD LIBRARY ONLY (W4062): `mikemol-procrun`, the one seam
-# that starts a child, which `release-check` uses to run `git archive` instead of spelling the
-# subprocess rules in a per-file exemption. `wheel build` calls the DECLARED PEP 517 backend
+# that starts a child, which `release-check` uses to run `git archive` and `twine check` instead of
+# spelling the subprocess rules in a per-file exemption (W4062, W4067). `wheel build` calls the DECLARED PEP 517 backend
 # (setuptools), which the Bazel action stages itself; it is imported lazily and only by `build`.
 # `install`, `pyc` and `pyinfo` are standard library. setuptools is therefore a dev dependency (the
 # tests build a wheel), not a shipping one.
@@ -117,5 +117,5 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 "src/mikemol/pkgbuild/sdisttests.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 "src/mikemol/pkgbuild/environments.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 "src/mikemol/pkgbuild/privacycheck.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
-"src/mikemol/pkgbuild/twinecheck.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
-# ⚑ relcheck.py HAS NO ENTRY (W4062): `git archive` starts through `procrun.capture_bytes`.
+# ⚑ relcheck.py AND twinecheck.py HAVE NO ENTRY (W4062, W4067): `git archive` and `twine check` start
+# through `procrun.capture_bytes` and `procrun.capture`.
