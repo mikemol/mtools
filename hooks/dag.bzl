@@ -3508,6 +3508,7 @@ GRAPH = {
     "tests/test_stackrun.py": {
       "imports": [
         "src/mikemol/hooks/commit_kata.py",
+        "src/mikemol/hooks/commit_verdict.py",
         "src/mikemol/hooks/scratch.py",
         "src/mikemol/hooks/stackrun.py"
       ],
@@ -3736,6 +3737,7 @@ GRAPH = {
     "tests/test_traindrive.py": {
       "imports": [
         "src/mikemol/hooks/commit_kata.py",
+        "src/mikemol/hooks/commit_verdict.py",
         "src/mikemol/hooks/stackrun.py",
         "src/mikemol/hooks/traindrive.py",
         "src/mikemol/hooks/trainjoin.py",

@@ -9,7 +9,8 @@ value and lets the repo push. The verdict grammar is `mikemol-commit`'s own:
     COMMITTED <repo> <sha7> <subject> [PUSHED]      one per commit, oldest first
     REFUSED <repo> (rc=N) ...                       the tip's gate refused; NOTHING landed
     RACED <repo>: HEAD moved ...                    a peer moved HEAD; NOTHING landed (exit 5)
-    NOT COMMITTED <repo>: ...                       a commit could not be built; NOTHING landed
+    NOT COMMITTED <repo>: ...                       a commit could not be built, or the landing was
+                                                    refused (no git directory); NOTHING landed
 
 ⚑ ALL OR NOTHING, STATED: a refusal names that nothing landed, because landing the prefix before
 the culprit would need a second gate run on that prefix (see `.claude/design/stack-land.md`).
@@ -36,7 +37,7 @@ from mikemol.hooks.isolated import EnvRunner
 from mikemol.hooks.queuecarry import carry
 from mikemol.hooks.stackgate import gate_tip
 from mikemol.hooks.stackland import Entry, build
-from mikemol.hooks.stacklanding import land
+from mikemol.hooks.stacklanding import Landing, land
 from mikemol.hooks.stackmutants import Lint, no_lint, refusals
 from mikemol.hooks.stacksnap import QUEUE_FILES, Frozen
 
@@ -44,6 +45,7 @@ BODY_CHECK = body_refusal
 SUBJECT_CHECK = subject_refusal
 WAYPOINT_CHECK = waypoint_refusal
 EXIT_RACED = 5
+EXIT_NOT_COMMITTED = 1
 SHORT = 7
 KINDS_SHOWN = 3
 KIND_CUT = 60
@@ -311,12 +313,37 @@ def _judged(root: Path, tree: str, shown: str, code: int, seams: Seams) -> str:
     )
 
 
+def _unmoved(landing: Landing, out: TextIO, who: tuple[str, str], count: int) -> int:
+    """Say what a landing that did not move HEAD means for the stack, and the exit for it.
+
+    ⚑ A REFUSAL IS NOT A RACE (github:R1356): HEAD did not move and the cause stays, so a caller
+    told RACED would gate again and meet it again; it is told NOT COMMITTED with the reason.
+
+    Returns:
+        EXIT_NOT_COMMITTED for a refused landing, EXIT_RACED for a race.
+
+    """
+    name, before = who
+    if landing.refused:
+        out.write(
+            f"NOT COMMITTED {name}: {landing.reason}; nothing landed, HEAD is still "
+            f"{before[:SHORT]}\n"
+        )
+        return EXIT_NOT_COMMITTED
+    out.write(
+        f"RACED {name}: HEAD moved while the stack was gated ({landing.reason}); none of its "
+        f"{count} commits landed (HEAD was {before[:SHORT]})\n"
+    )
+    return EXIT_RACED
+
+
 def run_stack(root: Path, items: Sequence[Item], out: TextIO, seams: Seams) -> int:
     """Build, gate once, land, and report.
 
     Returns:
-        0 when every commit landed; EXIT_RACED when HEAD moved; otherwise the gate's or the failed
-        step's status (never 0 for a stack that did not land).
+        0 when every commit landed; EXIT_RACED when HEAD moved; EXIT_NOT_COMMITTED when the
+        landing was refused; otherwise the gate's or the failed step's status (never 0 for a stack
+        that did not land).
 
     """
     name, run = root.name, seams.run
@@ -369,11 +396,7 @@ def run_stack(root: Path, items: Sequence[Item], out: TextIO, seams: Seams) -> i
     landing = land(root, stack.commits, before, paths, run)
     out.writelines(f"{note}\n" for note in landing.notes)
     if not landing.moved:
-        out.write(
-            f"RACED {name}: HEAD moved while the stack was gated ({landing.reason}); none of its "
-            f"{len(items)} commits landed (HEAD was {before[:SHORT]})\n"
-        )
-        return EXIT_RACED
+        return _unmoved(landing, out, (name, before), len(items))
     out.writelines(
         f"COMMITTED {name} {sha[:SHORT]} {item.subject} [{seams.published(sha)}]\n"
         for sha, item in zip(stack.commits, items, strict=True)

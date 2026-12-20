@@ -15,7 +15,7 @@ import os
 from typing import TYPE_CHECKING
 
 from mikemol.hooks import commit_kata as ck
-from mikemol.hooks import scratch, stackrun
+from mikemol.hooks import commit_verdict, scratch, stackrun
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -28,6 +28,12 @@ _EXECUTABLE = 0o755
 _PASSING = '#!/bin/sh\necho run >> "$MIKEMOL_REAL_ROOT/runs"\n'
 _REFUSING = '#!/bin/sh\necho run >> "$MIKEMOL_REAL_ROOT/runs"\necho "gate says no" >&2\nexit 1\n'
 _PUSH = "#!/bin/sh\ngit push origin HEAD:main\n"
+# A gate that passes, then moves the git directory away and leaves a `.git` file naming nothing.
+_BREAKS_GIT_DIR = (
+    '#!/bin/sh\necho run >> "$MIKEMOL_REAL_ROOT/runs"\n'
+    'mv "$MIKEMOL_REAL_ROOT/.git" "$MIKEMOL_REAL_ROOT/../kept.git"\n'
+    'echo "not a pointer" > "$MIKEMOL_REAL_ROOT/.git"\n'
+)
 
 
 def _git(root: Path, *args: str) -> str:
@@ -469,6 +475,36 @@ def test_a_stack_the_landing_refuses_never_becomes_a_commit(
     assert stackrun.run_stack(root, _items(), out, seams) == 1
     assert "refused at the landing: behind its ratchet paydown" in out.getvalue()
     assert _git(root, "rev-parse", "HEAD").strip() == before
+
+
+def test_a_landing_refused_for_want_of_a_git_directory_is_not_committed_and_never_raced(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """github:R1356: the gate leaves an unparseable `.git`; HEAD did not move and nothing raced.
+
+    A RACED line tells a session to gate again, and the next gate meets the same refusal. The
+    line is NOT COMMITTED with the cause, the exit is the one NOT COMMITTED uses everywhere, and
+    the verdict log reads it as not committed.
+    """
+    root, remote = _repo(tmp_path, monkeypatch, _BREAKS_GIT_DIR)
+    start = _git(root, "rev-parse", "HEAD").strip()
+    code, lines = _run(root, tmp_path)
+    kept = tmp_path / "kept.git"
+    assert code == ck.EXIT_NOT_COMMITTED
+    named = [line for line in lines if line.startswith("NOT COMMITTED repo:")]
+    assert len(named) == 1
+    assert "cannot be found" in named[0]
+    assert f"nothing landed, HEAD is still {start[:7]}" in named[0]
+    assert not [line for line in lines if line.startswith(("RACED", "COMMITTED"))]
+    assert commit_verdict.kind_of(named[0], code) == "NOT_COMMITTED"
+    assert _git(kept, "rev-parse", "HEAD").strip() == start
+    assert _git(remote, "rev-parse", "main").strip() == start
+
+
+def test_the_stack_runs_exit_codes_are_the_ones_commit_kata_names() -> None:
+    """github:R1357: NOT COMMITTED and RACED exit with the codes every other committer uses."""
+    assert stackrun.EXIT_NOT_COMMITTED == ck.EXIT_NOT_COMMITTED
+    assert stackrun.EXIT_RACED == ck.EXIT_RACED
 
 
 def test_entries_for_builds_what_it_is_given_and_leaves_the_pace_to_its_callers(

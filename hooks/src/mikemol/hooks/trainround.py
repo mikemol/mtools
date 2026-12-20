@@ -6,8 +6,8 @@
 round, did it refuse, why so slow' (github-8f, 2026-10-19, operator: engineer the information source
 to contain the information the question needs). `traintel` records the whole train once at its end;
 this records each round as it ends: the round's number, how many stacks it carried, its verdict
-(`green`, `red`, `unbuilt` or `raced`), the checks the gate's own summary lists as failed (W1728),
-the gates it ran, and what the admission step told the gate.
+(`green`, `red`, `unbuilt`, `raced` or `unlandable`), the checks the gate's own summary lists as
+failed (W1728), the gates it ran, and what the admission step told the gate.
 
 ⚑ THE ADMISSION THROTTLE IS IN THE RECORD, READ FROM THE GATE'S OWN OUTPUT: the hook prints
 `gate jobs=N cores=C load1=L floor=F` before its bazel run (`gatejobs.explain`), so `jobs` and
@@ -48,6 +48,7 @@ GREEN = "green"
 RED = "red"
 UNBUILT = "unbuilt"
 RACED = "raced"
+UNLANDABLE = "unlandable"
 WITHDRAWN = "withdrawn"
 Spawn = Callable[[Sequence[str]], None]
 

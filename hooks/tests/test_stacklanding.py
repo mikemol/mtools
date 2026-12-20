@@ -10,10 +10,14 @@ leave that commit at HEAD and the remote untouched.
 
 from __future__ import annotations
 
+import inspect
 import os
 import shlex
+import shutil
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
+
+import pytest
 
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import isolated, scratch, stackland, stacklanding
@@ -21,8 +25,6 @@ from mikemol.hooks import isolated, scratch, stackland, stacklanding
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
     from pathlib import Path
-
-    import pytest
 
 
 _EXECUTABLE = 0o755
@@ -228,6 +230,8 @@ def test_a_head_that_moved_during_the_gate_is_a_race_and_nothing_changes(
     peer = _git(root, "rev-parse", "HEAD").strip()
     landing = stacklanding.land(root, commits, head, ["a.txt", "b.txt"], ck.run_git_in)
     assert not landing.moved
+    assert landing.outcome is stacklanding.Outcome.RACED
+    assert not landing.refused
     assert landing.reason
     assert _git(root, "rev-parse", "HEAD").strip() == peer
     assert _git(remote, "rev-parse", "main").strip() == peer
@@ -340,3 +344,173 @@ def test_a_stack_that_changed_nothing_resets_nothing(
     assert landing.moved
     assert landing.notes[0] == "no committed file to refresh (the stack named a.txt)"
     assert _git(root, "diff", "--cached", "--name-only").split() == ["b.txt"]
+
+
+def test_an_exported_git_index_file_does_not_redirect_the_refresh_and_is_named(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3015: the reset acts on the repository's own index, never on the one the caller exported.
+
+    The exported index is a decoy holding the start commit and a peer's staged file. The landing
+    must leave its bytes alone, refresh the REAL index (no staged change left against the new
+    HEAD), and say that the exported value was overridden.
+    """
+    root, _remote = _repo(tmp_path, monkeypatch)
+    head, commits = _built(root)
+    decoy = tmp_path / "decoy.index"
+    scope = {"GIT_INDEX_FILE": str(decoy)}
+    assert ck.run_git_in(["read-tree", "HEAD"], scope, root).returncode == 0
+    (root / "peer.txt").write_text("a peer's file\n", encoding="utf-8")
+    assert ck.run_git_in(["add", "--", "peer.txt"], scope, root).returncode == 0
+    before = decoy.read_bytes()
+    monkeypatch.setenv("GIT_INDEX_FILE", str(decoy))
+    landing = stacklanding.land(root, commits, head, ["a.txt", "b.txt"], ck.run_git_in)
+    assert landing.moved
+    assert decoy.read_bytes() == before
+    monkeypatch.delenv("GIT_INDEX_FILE")
+    assert not _git(root, "diff", "--cached", "--name-only", "--", "a.txt", "b.txt").split()
+    said = " ".join(landing.notes)
+    assert f"GIT_INDEX_FILE={decoy}" in said
+    assert "overridden" in said
+
+
+def test_an_exported_git_dir_does_not_move_another_repositorys_head(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3015: with `GIT_DIR` at another repository the landing still moves THIS one's HEAD only."""
+    root, _remote = _repo(tmp_path, monkeypatch)
+    head, commits = _built(root)
+    other = tmp_path / "other"
+    other.mkdir()
+    _git(other, "init", "--quiet", "-b", "main")
+    (other / "o.txt").write_text("other\n", encoding="utf-8")
+    _git(other, "add", ".")
+    _git(other, "commit", "--quiet", "-m", "other")
+    other_head = _git(other, "rev-parse", "HEAD").strip()
+    monkeypatch.setenv("GIT_DIR", str(other / ".git"))
+    landing = stacklanding.land(root, commits, head, ["a.txt", "b.txt"], ck.run_git_in)
+    monkeypatch.delenv("GIT_DIR")
+    assert landing.moved
+    assert _git(root, "rev-parse", "HEAD").strip() == commits[-1]
+    assert _git(other, "rev-parse", "HEAD").strip() == other_head
+    assert f"GIT_DIR={other / '.git'}" in " ".join(landing.notes)
+
+
+def test_an_exported_git_work_tree_does_not_receive_the_restored_copies(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3015: with `GIT_WORK_TREE` at another directory the stale copy is restored in THIS tree."""
+    root, _remote = _repo(tmp_path, monkeypatch)
+    head, commits = _built(root)
+    (root / "a.txt").write_text("original\n", encoding="utf-8")
+    elsewhere = tmp_path / "else where"
+    elsewhere.mkdir()
+    monkeypatch.setenv("GIT_WORK_TREE", str(elsewhere))
+    landing = stacklanding.land(root, commits, head, ["a.txt", "b.txt"], ck.run_git_in)
+    monkeypatch.delenv("GIT_WORK_TREE")
+    assert landing.moved
+    assert (root / "a.txt").read_text(encoding="utf-8") == "edited a\n"
+    assert not list(elsewhere.iterdir())
+    assert f"GIT_WORK_TREE={shlex.quote(str(elsewhere))}" in " ".join(landing.notes)
+
+
+def test_a_working_tree_whose_git_directory_is_named_by_a_dot_git_file_lands(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3015: `.git` may be a file (`gitdir: <path>`); the pin follows it, so the index is found."""
+    root, remote = _repo(tmp_path, monkeypatch)
+    moved = tmp_path / "separate.git"
+    shutil.move(str(root / ".git"), str(moved))
+    (root / ".git").write_text(f"gitdir: {moved}\n", encoding="utf-8")
+    head, commits = _built(root)
+    landing = stacklanding.land(root, commits, head, ["a.txt", "b.txt"], ck.run_git_in)
+    assert landing.moved
+    assert _git(remote, "rev-parse", "main").strip() == commits[-1]
+    assert not _git(root, "diff", "--cached", "--name-only").split()
+    assert not any("overridden" in note for note in landing.notes)
+
+
+def test_a_dot_git_file_naming_a_relative_directory_is_read_from_the_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3015: the submodule layout names the git directory relative to the working tree."""
+    root, remote = _repo(tmp_path, monkeypatch)
+    modules = root / "modules"
+    modules.mkdir()
+    shutil.move(str(root / ".git"), str(modules / "inner.git"))
+    (root / ".git").write_text("gitdir: modules/../modules/inner.git\n", encoding="utf-8")
+    head, commits = _built(root)
+    landing = stacklanding.land(root, commits, head, ["a.txt", "b.txt"], ck.run_git_in)
+    assert landing.moved
+    assert _git(remote, "rev-parse", "main").strip() == commits[-1]
+
+
+@pytest.mark.parametrize(
+    ("plant", "cause"),
+    [
+        (b"nothing that names a repository\n", "does not start with gitdir:"),
+        (b"\xff\xfe\n", "cannot be read as a gitdir file"),
+        (b"gitdir: nowhere.git\n", "which is not a directory"),
+    ],
+)
+def test_a_working_tree_whose_git_directory_cannot_be_found_is_refused_and_nothing_moves(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, plant: bytes, cause: str
+) -> None:
+    """W3015: with no git directory to pin, landing under the caller's variables is the hazard.
+
+    The caller exports `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`; were the landing to run
+    unpinned they would carry it, and HEAD of the repository they name would move. It is refused
+    before `update-ref`: HEAD stays, the exported index keeps its bytes, and the reason names the
+    root and the cause.
+    """
+    root, _remote = _repo(tmp_path, monkeypatch)
+    head, commits = _built(root)
+    decoy = tmp_path / "decoy.index"
+    scope = {"GIT_INDEX_FILE": str(decoy)}
+    assert ck.run_git_in(["read-tree", "HEAD"], scope, root).returncode == 0
+    before = decoy.read_bytes()
+    kept = tmp_path / "kept.git"
+    shutil.move(str(root / ".git"), str(kept))
+    (root / ".git").write_bytes(plant)
+    for name, value in {
+        "GIT_DIR": str(kept),
+        "GIT_WORK_TREE": str(root),
+        "GIT_INDEX_FILE": str(decoy),
+    }.items():
+        monkeypatch.setenv(name, value)
+    landing = stacklanding.land(root, commits, head, ["a.txt", "b.txt"], ck.run_git_in)
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
+        monkeypatch.delenv(name)
+    assert not landing.moved
+    assert landing.outcome is stacklanding.Outcome.REFUSED
+    assert landing.refused
+    assert str(root) in landing.reason
+    assert cause in landing.reason
+    assert not landing.notes
+    now = ck.run_git_in(["--git-dir", str(kept), "rev-parse", "HEAD"], {}, tmp_path)
+    assert now.stdout.strip() == head
+    assert decoy.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    ("outcome", "moved", "refused"),
+    [
+        (stacklanding.Outcome.MOVED, True, False),
+        (stacklanding.Outcome.RACED, False, False),
+        (stacklanding.Outcome.REFUSED, False, True),
+    ],
+)
+def test_each_outcome_reads_as_exactly_one_of_moved_raced_or_refused(
+    outcome: stacklanding.Outcome, *, moved: bool, refused: bool
+) -> None:
+    """github:R1357: a landing is one outcome, and `moved` and `refused` never hold together."""
+    landing = stacklanding.Landing(outcome, reason="", notes=())
+    assert landing.moved is moved
+    assert landing.refused is refused
+
+
+def test_a_landing_has_one_outcome_field_with_no_default_and_no_pair_of_bools() -> None:
+    """github:R1357: every constructor must name its outcome, and no bool pair can disagree."""
+    signature = inspect.signature(stacklanding.Landing)
+    assert list(signature.parameters) == ["outcome", "reason", "notes"]
+    assert "=" not in str(signature)

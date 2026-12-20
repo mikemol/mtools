@@ -15,7 +15,7 @@ import os
 from typing import TYPE_CHECKING
 
 from mikemol.hooks import commit_kata as ck
-from mikemol.hooks import stackrun, traindrive, trainround
+from mikemol.hooks import commit_verdict, stackrun, traindrive, trainround
 from mikemol.hooks.trainjoin import Follower
 from mikemol.hooks.traintel import Stats
 
@@ -37,6 +37,12 @@ _WITHDRAW_LATE = (
     '#!/bin/sh\necho run >> "$MIKEMOL_REAL_ROOT/runs"\n'
     'if grep -rq bad --exclude-dir=.git .; then echo "found bad" >&2; exit 1; fi\n'
     "if grep -rq withdraw --exclude-dir=.git .; then exit 75; fi\n"
+)
+# A gate that passes, then moves the git directory away and leaves a `.git` file naming nothing.
+_BREAKS_GIT_DIR = (
+    '#!/bin/sh\necho run >> "$MIKEMOL_REAL_ROOT/runs"\n'
+    'mv "$MIKEMOL_REAL_ROOT/.git" "$MIKEMOL_REAL_ROOT/../kept.git"\n'
+    'echo "not a pointer" > "$MIKEMOL_REAL_ROOT/.git"\n'
 )
 _WITHDRAW_CODE = 75
 _NAMES = ("a.txt", "b.txt", "c.txt")
@@ -257,6 +263,24 @@ def test_a_withdrawn_tip_is_one_gate_no_bisection_and_the_followers_get_no_verdi
     assert "run again on their own turn" in got["1"].text
     assert _subjects(root) == ["first"]
     assert [r.verdict for r in rounds] == [trainround.WITHDRAWN]
+
+
+def test_a_landing_refused_for_want_of_a_git_directory_is_not_committed_for_every_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """github:R1356: the gate leaves an unparseable `.git`; no group is told RACED, none landed."""
+    root = _repo(tmp_path, monkeypatch, gate=_BREAKS_GIT_DIR)
+    rounds: list[trainround.RoundRecord] = []
+    got = _drive(root, tmp_path, rounds=rounds)
+    assert sorted(got) == ["1", "2", "3"]
+    assert {v.code for v in got.values()} == {ck.EXIT_NOT_COMMITTED}
+    for verdict in got.values():
+        assert verdict.text.startswith("NOT COMMITTED repo:")
+        assert "cannot be found" in verdict.text
+        assert "RACED" not in verdict.text
+        assert commit_verdict.kind_of(verdict.text, verdict.code) == "NOT_COMMITTED"
+    assert _subjects(tmp_path / "kept.git") == ["first"]
+    assert [r.verdict for r in rounds] == [trainround.UNLANDABLE]
 
 
 def test_a_red_tip_that_is_not_a_withdraw_is_still_bisected(

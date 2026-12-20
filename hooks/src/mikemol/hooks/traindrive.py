@@ -47,8 +47,9 @@ from mikemol.hooks.gatephase import failed_checks
 from mikemol.hooks.isolated import Done
 from mikemol.hooks.stackgate import gate_tip
 from mikemol.hooks.stackland import Entry, Stack, build
-from mikemol.hooks.stacklanding import land
+from mikemol.hooks.stacklanding import Landing, land
 from mikemol.hooks.stackrun import (
+    EXIT_NOT_COMMITTED,
     EXIT_RACED,
     SHORT,
     History,
@@ -234,8 +235,9 @@ def _stopped(
 
 def _land_prefix(
     root: Path, groups: Sequence[Group], rnd: _Round, before: str
-) -> list[Verdict] | None:
-    # Land the commits of `groups` (a green prefix) and say COMMITTED for each, or None on a race.
+) -> list[Verdict] | Landing:
+    # Land the commits of `groups` (a green prefix) and say COMMITTED for each, or give back the
+    # landing that did not move HEAD (a race, or a refusal) for the caller to name.
     if not groups:
         return []
     ends = rnd.ends[: len(groups)]
@@ -253,7 +255,7 @@ def _land_prefix(
             chain = again.commits
     landing = land(root, chain, before, paths, rnd.seams.run)
     if not landing.moved:
-        return None
+        return landing
     out, start = [], 0
     for group, end in zip(groups, ends, strict=True):
         out.append(_committed(group, chain[start:end], root.name, rnd.seams))
@@ -288,6 +290,25 @@ def _raced(groups: Sequence[Group], name: str) -> list[Verdict]:
     """
     said = f"RACED {name}: HEAD moved while the train was gated; none of it landed\n"
     return [Verdict(group.key, EXIT_RACED, said) for group in groups]
+
+
+def _unlanded(landing: Landing, groups: Sequence[Group], who: tuple[str, str]) -> list[Verdict]:
+    """Tell each group what a landing that did not move HEAD means for it.
+
+    ⚑ A REFUSAL IS NOT A RACE (github:R1356): HEAD did not move and the cause stays, so a group told
+    RACED would gate again and meet it again; it is told NOT COMMITTED with the reason.
+
+    Returns:
+        one verdict per group: RACED for a race, NOT COMMITTED with the reason for a refusal.
+
+    """
+    name, before = who
+    if not landing.refused:
+        return _raced(groups, name)
+    said = (
+        f"NOT COMMITTED {name}: {landing.reason}; nothing landed, HEAD is still {before[:SHORT]}\n"
+    )
+    return [Verdict(group.key, EXIT_NOT_COMMITTED, said) for group in groups]
 
 
 def drive(
@@ -341,9 +362,9 @@ def drive(
             return [*verdicts, *ended]
         bad = rnd.first_bad()
         landed = _land_prefix(root, batch[: len(batch) if bad is None else bad], rnd, before)
-        if landed is None:
-            tell(trainround.RACED, rnd, bad)
-            return [*verdicts, *_raced([*batch, *later], root.name)]
+        if isinstance(landed, Landing):
+            tell(trainround.UNLANDABLE if landed.refused else trainround.RACED, rnd, bad)
+            return [*verdicts, *_unlanded(landed, [*batch, *later], (root.name, before))]
         tell(trainround.GREEN if bad is None else trainround.RED, rnd, bad)
         verdicts.extend(landed)
         count.landed += len(landed)

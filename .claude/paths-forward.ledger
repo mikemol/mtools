@@ -11874,3 +11874,34 @@
 2026-12-20T10:00:29Z  status W3030 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-20T10:03:39Z  interrupt W4058 minted    -         "mdstruct: //mdstruct:mutants stages the panflute stub and its allowlist, so the verify.py selftest cell stops erroring"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2450
 2026-12-20T10:03:44Z  status W4058 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T10:07:52Z  status W3031 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T10:08:23Z  status W3032 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T10:34:47Z  status W3780 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T10:36:04Z  status W3033 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T11:00:09Z  status W3035 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T11:00:50Z  status W3037 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T11:11:24Z  status W3013 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T11:11:26Z  status W4058 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T11:11:57Z  status W3038 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T11:34:44Z  interrupt W4059 minted    -         "pycodemod: tests kill the three survivors run_pytest, measure and run_tool, and its mutants baseline falls to zero"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2448
+2026-12-20T11:43:24Z  status W4059 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T11:47:58Z  interrupt W4060 minted    -         "check_mutants: a mode prints the shard a mutants key lands in, so a reviewer reads it without hashing"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3015
+2026-12-20T11:49:11Z  status W3039 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T11:56:52Z  status W3040 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T11:57:52Z  status W4060 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T11:58:30Z  status W3041 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T12:13:47Z  status W3042 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T12:14:23Z  status W3043 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T12:21:24Z  interrupt W4061 minted    -         "The watchdog exits 8 on a round re-published with the same members; only a membership change should wake it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T12:22:37Z  status W3044 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T12:25:16Z  status W3045 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T12:25:56Z  status W3047 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T12:33:38Z  status W3048 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T12:35:33Z  status W3049 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T12:39:59Z  status W3050 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T12:41:44Z  status W3052 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T13:01:12Z  status W3053 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T13:33:37Z  status W3054 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T13:53:07Z  status W3056 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T14:32:28Z  status W3057 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T14:36:52Z  status W3059 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

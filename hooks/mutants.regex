@@ -419,13 +419,13 @@ src/mikemol/hooks/vlogrecord.py|unreadable-time-unflagged|if not understood:|if 
 src/mikemol/hooks/vlogrecord.py|non-object-read-as-object|if not isinstance\(parsed, dict\):|if False:|def=record_of
 src/mikemol/hooks/stackrun.py|stack-gate-verdict-ignored|if gate\.returncode != 0:|if False:|def=run_stack
 src/mikemol/hooks/stackrun.py|stack-file-any-shape|if not isinstance\(raw, list\) or not raw:|if False:|def=items_of
-src/mikemol/hooks/stacklanding.py|land-without-the-old-value|"HEAD", tip, start\]|"HEAD", tip]|def=land
+src/mikemol/hooks/stacklanding.py|land-without-the-old-value|"HEAD", tip, start\]|"HEAD", tip]|def=_land
 src/mikemol/hooks/stacklanding.py|land-never-pushes|"--ignore-missing", "post-commit"|"--ignore-missing", "post-merge"|def=_hook
-src/mikemol/hooks/stacklanding.py|working-copies-never-refreshed|    tree = refresh_tree\(root, files, start, literal\)|    tree = None|def=land
-src/mikemol/hooks/stacklanding.py|late-written-back-copy-not-checked|    late = stale_tree\(root, files, start, literal\)|    late = None|def=land
-src/mikemol/hooks/stacklanding.py|land-resets-the-asked-paths-not-the-committed-files|refresh_index\(root, files, literal\)|refresh_index(root, paths, literal)|def=land
-src/mikemol/hooks/stacklanding.py|land-resets-an-empty-list|\) if files else nothing|) if True else nothing|def=land
-src/mikemol/hooks/stacklanding.py|land-resets-when-the-list-failed|    if why_not:|    if False:|def=land
+src/mikemol/hooks/stacklanding.py|working-copies-never-refreshed|    tree = refresh_tree\(root, files, start, literal\)|    tree = None|def=_land
+src/mikemol/hooks/stacklanding.py|late-written-back-copy-not-checked|    late = stale_tree\(root, files, start, literal\)|    late = None|def=_land
+src/mikemol/hooks/stacklanding.py|land-resets-the-asked-paths-not-the-committed-files|refresh_index\(root, files, literal\)|refresh_index(root, paths, literal)|def=_land
+src/mikemol/hooks/stacklanding.py|land-resets-an-empty-list|\) if files else nothing|) if True else nothing|def=_land
+src/mikemol/hooks/stacklanding.py|land-resets-when-the-list-failed|    if why_not:|    if False:|def=_land
 src/mikemol/hooks/stacklanding.py|a-non-utf8-name-crashes-the-landing|    except UnicodeDecodeError:|    except ZeroDivisionError:|def=committed_files
 src/mikemol/hooks/stacklanding.py|a-failed-listing-note-reads-globs|GIT_LITERAL_PATHSPECS=1 xargs|xargs|def=_unlisted
 src/mikemol/hooks/stacklanding.py|a-failed-listing-note-resets-on-empty-input|xargs -0 -r git|xargs -0 git|def=_unlisted
@@ -433,6 +433,27 @@ src/mikemol/hooks/stacklanding.py|a-failed-listing-note-resets-the-wrong-reposit
 src/mikemol/hooks/stacklanding.py|a-failed-listing-note-lists-the-wrong-repository|git -C \{where\} diff-tree|git diff-tree|def=_unlisted
 src/mikemol/hooks/stacklanding.py|a-failed-file-list-reads-as-empty|    if done\.returncode != 0:|    if False:|def=committed_files
 src/mikemol/hooks/stacklanding.py|a-landing-reads-pathspecs-as-globs|_LITERAL = \{"GIT_LITERAL_PATHSPECS": "1"\}|_LITERAL: dict[str, str] = {}|
+src/mikemol/hooks/stacklanding.py|land-runs-under-the-callers-git-variables|    landing = _land\(root, commits, start, paths, _pinned\(run, pin\)\)|    landing = _land(root, commits, start, paths, run)|def=land
+src/mikemol/hooks/stacklanding.py|a-landing-keeps-silent-about-an-override|    return replace\(landing, notes=\(\*_overridden\(pin, os\.environ\), \*landing\.notes\)\)|    return landing|def=land
+src/mikemol/hooks/stacklanding.py|a-landing-resets-the-callers-index-file|"GIT_INDEX_FILE": str|"GIT_INDEX": str|def=_pin
+src/mikemol/hooks/stacklanding.py|a-landing-acts-on-the-callers-git-dir|"GIT_DIR": str|"GIT_DIRECTORY": str|def=_pin
+src/mikemol/hooks/stacklanding.py|a-landing-acts-on-the-callers-work-tree|"GIT_WORK_TREE": str|"GIT_WORK_TREES": str|def=_pin
+src/mikemol/hooks/stacklanding.py|a-dot-git-file-is-not-followed|    if dot\.is_dir\(\):|    if True:|def=_git_dir
+src/mikemol/hooks/stacklanding.py|an-equal-exported-value-is-named-as-overridden|environ\[name\] != value|environ[name] == value|def=_overridden
+src/mikemol/hooks/stacklanding.py|a-landing-without-a-git-directory-lands-anyway|    if unfound:|    if False:|def=land
+src/mikemol/hooks/stacklanding.py|a-gitdir-file-with-no-prefix-is-followed|    if not lines or not lines\[0\]\.startswith\(_GITFILE\):|    if not lines:|def=_git_dir
+src/mikemol/hooks/stacklanding.py|a-gitdir-file-naming-no-directory-is-followed|    if not named\.is_dir\(\):|    if False:|def=_git_dir
+src/mikemol/hooks/stacklanding.py|an-unreadable-gitdir-file-crashes-the-landing|    except \(OSError, UnicodeDecodeError\) as caught:|    except OSError as caught:|def=_git_dir
+src/mikemol/hooks/stacklanding.py|a-relative-gitdir-is-read-from-the-working-directory|normpath\(root / |normpath(|def=_git_dir
+src/mikemol/hooks/stacklanding.py|a-note-value-with-a-space-is-left-unquoted|shlex\.quote\(environ\[name\]\)|environ[name]|def=_overridden
+src/mikemol/hooks/stacklanding.py|a-refusal-is-not-marked-refused|Outcome\.REFUSED, reason=why|Outcome.RACED, reason=why|def=land
+src/mikemol/hooks/stacklanding.py|a-lost-race-is-called-landed|Outcome\.RACED, reason=why|Outcome.MOVED, reason=why|def=_land
+src/mikemol/hooks/stacklanding.py|a-landing-with-unlisted-files-is-called-raced|Outcome\.MOVED, reason="", notes=\(note,|Outcome.RACED, reason="", notes=(note,|def=_land
+src/mikemol/hooks/stacklanding.py|a-refreshed-landing-is-called-raced|Outcome\.MOVED, reason="", notes=\(refreshed,|Outcome.RACED, reason="", notes=(refreshed,|def=_land
+src/mikemol/hooks/stackrun.py|a-refused-landing-is-told-as-a-race|    if landing\.refused:|    if False:|def=_unmoved
+src/mikemol/hooks/stackrun.py|a-refused-landing-exits-with-the-race-code|        return EXIT_NOT_COMMITTED|        return EXIT_RACED|def=_unmoved
+src/mikemol/hooks/traindrive.py|a-refused-train-is-told-as-a-race|    if not landing\.refused:|    if True:|def=_unlanded
+src/mikemol/hooks/traindrive.py|a-refused-train-round-is-recorded-as-a-race|tell\(trainround\.UNLANDABLE if landed\.refused else trainround\.RACED, rnd, bad\)|tell(trainround.RACED, rnd, bad)|def=drive
 src/mikemol/hooks/stackland.py|an-unfrozen-glob-name-takes-its-lookalike|, "GIT_LITERAL_PATHSPECS": "1"\}|}|def=_start
 src/mikemol/hooks/isolated.py|written-back-copy-not-detected|        and run\(\["diff", "--quiet", start, "--", path\], \{\}, root\)\.returncode == 0|        and False|def=stale_tree
 src/mikemol/hooks/isolated.py|written-back-copy-not-restored|    fixed = _restore\(root, back, run\)|    fixed = run(["status"], {}, root)|def=stale_tree

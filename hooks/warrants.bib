@@ -21063,3 +21063,96 @@
             moved.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_a_committed_name_that_is_not_utf8_is_reported_and_the_landing_does_not_crash},
 }
+
+@misc{hooks-stacklanding-exported-git-index-file-does-not-redirect-the-refresh-and-is-named,
+  section = {stackland},
+  title  = {W3015: the reset acts on the repository's own index, never on the one the caller exported},
+  claim  = {W3015: the reset acts on the repository's own index, never on the one the caller
+            exported. The exported index is a decoy holding the start commit and a
+            peer's staged file. The landing must leave its bytes alone, refresh the REAL
+            index (no staged change left against the new HEAD), and say that the
+            exported value was overridden.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_an_exported_git_index_file_does_not_redirect_the_refresh_and_is_named},
+}
+
+@misc{hooks-stacklanding-exported-git-dir-does-not-move-another-repositorys-head,
+  section = {stackland},
+  title  = {W3015: with `GIT_DIR` at another repository the landing still moves THIS one's HEAD only},
+  claim  = {W3015: with `GIT_DIR` at another repository the landing still moves THIS one's HEAD
+            only.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_an_exported_git_dir_does_not_move_another_repositorys_head},
+}
+
+@misc{hooks-stacklanding-exported-git-work-tree-does-not-receive-the-restored-copies,
+  section = {stackland},
+  title  = {W3015: with `GIT_WORK_TREE` at another directory the stale copy is restored in THIS tree},
+  claim  = {W3015: with `GIT_WORK_TREE` at another directory the stale copy is restored in THIS
+            tree.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_an_exported_git_work_tree_does_not_receive_the_restored_copies},
+}
+
+@misc{hooks-stacklanding-working-tree-whose-git-directory-is-named-by-a-dot-git-file-lands,
+  section = {stackland},
+  title  = {W3015: `.git` may be a file (`gitdir: <path>`); the pin follows it, so the index is found},
+  claim  = {W3015: `.git` may be a file (`gitdir: <path>`); the pin follows it, so the index is
+            found.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_a_working_tree_whose_git_directory_is_named_by_a_dot_git_file_lands},
+}
+
+@misc{hooks-stacklanding-dot-git-file-naming-a-relative-directory-is-read-from-the-root,
+  section = {stackland},
+  title  = {W3015: the submodule layout names the git directory relative to the working tree},
+  claim  = {W3015: the submodule layout names the git directory relative to the working tree.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_a_dot_git_file_naming_a_relative_directory_is_read_from_the_root},
+}
+
+@misc{hooks-stacklanding-working-tree-whose-git-directory-cannot-be-found-is-refused-and-nothing-moves,
+  section = {stackland},
+  title  = {W3015: with no git directory to pin, landing under the caller's variables is the hazard},
+  claim  = {W3015: with no git directory to pin, landing under the caller's variables is the hazard.
+            The caller exports `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`; were the
+            landing to run unpinned they would carry it, and HEAD of the repository they
+            name would move. It is refused before `update-ref`: HEAD stays, the exported
+            index keeps its bytes, and the reason names the root and the cause.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_a_working_tree_whose_git_directory_cannot_be_found_is_refused_and_nothing_moves},
+}
+
+@misc{hooks-stackrun-landing-refused-for-want-of-a-git-directory-is-not-committed-and-never-raced,
+  section = {stackland},
+  title  = {github:R1356: the gate leaves an unparseable `.git`; HEAD did not move and nothing raced},
+  claim  = {github:R1356: the gate leaves an unparseable `.git`; HEAD did not move and nothing
+            raced. A RACED line tells a session to gate again, and the next gate meets
+            the same refusal. The line is NOT COMMITTED with the cause, the exit is the
+            one NOT COMMITTED uses everywhere, and the verdict log reads it as not
+            committed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackrun.py -k test_a_landing_refused_for_want_of_a_git_directory_is_not_committed_and_never_raced},
+}
+
+@misc{hooks-traindrive-landing-refused-for-want-of-a-git-directory-is-not-committed-for-every-group,
+  section = {traindrive},
+  title  = {github:R1356: the gate leaves an unparseable `.git`; no group is told RACED, none landed},
+  claim  = {github:R1356: the gate leaves an unparseable `.git`; no group is told RACED, none
+            landed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_traindrive.py -k test_a_landing_refused_for_want_of_a_git_directory_is_not_committed_for_every_group},
+}
+
+@misc{hooks-stacklanding-each-outcome-reads-as-exactly-one-of-moved-raced-or-refused,
+  section = {stackland},
+  title  = {github:R1357: a landing is one outcome, and `moved` and `refused` never hold together},
+  claim  = {github:R1357: a landing is one outcome, and `moved` and `refused` never hold together.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_each_outcome_reads_as_exactly_one_of_moved_raced_or_refused},
+}
+
+@misc{hooks-stacklanding-landing-has-one-outcome-field-with-no-default-and-no-pair-of-bools,
+  section = {stackland},
+  title  = {github:R1357: every constructor must name its outcome, and no bool pair can disagree},
+  claim  = {github:R1357: every constructor must name its outcome, and no bool pair can disagree.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacklanding.py -k test_a_landing_has_one_outcome_field_with_no_default_and_no_pair_of_bools},
+}
+
+@misc{hooks-stackrun-stack-runs-exit-codes-are-the-ones-commit-kata-names,
+  section = {stackland},
+  title  = {github:R1357: NOT COMMITTED and RACED exit with the codes every other committer uses},
+  claim  = {github:R1357: NOT COMMITTED and RACED exit with the codes every other committer uses.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackrun.py -k test_the_stack_runs_exit_codes_are_the_ones_commit_kata_names},
+}
