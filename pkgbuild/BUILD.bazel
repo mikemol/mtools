@@ -18,14 +18,16 @@ exports_files([
     "uv.lock",
 ])
 
-# ⚑ NO `deps`: the shipping hub is empty on purpose. `wheel build` imports setuptools lazily,
-# and in a paperkit action the DECLARED backend is staged by the action, not by this library.
+# ⚑ THE ONE DEPENDENCY IS THE SIBLING `//procrun` (W4062), standard library only, declared in
+# pyproject.toml for uv and carried here as a py_library edge. `wheel build` imports setuptools
+# lazily, and in a paperkit action the DECLARED backend is staged by the action, not by this library.
 py_library(
     name = "pkgbuild",
     srcs = glob(["src/mikemol/pkgbuild/**/*.py"]),
     data = glob(["src/mikemol/pkgbuild/py.typed"], allow_empty = True),
     imports = ["src"],
     visibility = ["//visibility:public"],
+    deps = ["//procrun:procrun"],
 )
 
 # ⚑⚑⚑ ONE TARGET PER TEST MODULE, AND EACH IS A WITNESS. DIFFERS FROM THE SIBLINGS: test_wheel
@@ -132,6 +134,9 @@ py_binary(
     srcs = ["src/mikemol/pkgbuild/wheel.py"],
     main = "src/mikemol/pkgbuild/wheel.py",
     imports = ["src"],
+    # ⚑ Two source roots on sys.path (this dist and procrun): legacy implicit `__init__.py` creation
+    # would shadow the `mikemol` namespace (W566), as for the test loop above.
+    legacy_create_init = 0,
     visibility = ["//visibility:public"],
     deps = [":pkgbuild"],
 )
@@ -141,6 +146,7 @@ py_binary(
     srcs = ["src/mikemol/pkgbuild/pyc.py"],
     main = "src/mikemol/pkgbuild/pyc.py",
     imports = ["src"],
+    legacy_create_init = 0,  # as for wheel above
     visibility = ["//visibility:public"],
     deps = [":pkgbuild"],
 )
@@ -150,6 +156,7 @@ py_binary(
     srcs = ["src/mikemol/pkgbuild/pyinfo.py"],
     main = "src/mikemol/pkgbuild/pyinfo.py",
     imports = ["src"],
+    legacy_create_init = 0,  # as for wheel above
     visibility = ["//visibility:public"],
     deps = [":pkgbuild"],
 )

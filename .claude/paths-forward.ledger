@@ -11905,3 +11905,39 @@
 2026-12-20T13:53:07Z  status W3056 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-20T14:32:28Z  status W3057 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-20T14:36:52Z  status W3059 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T14:38:39Z  status W3060 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T14:47:02Z  status W3063 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T14:47:39Z  status W3064 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T14:54:52Z  status W3065 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T14:55:25Z  status W3066 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T15:06:05Z  status W3068 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T15:38:00Z  status W3069 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T15:38:36Z  status W3072 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T15:47:18Z  status W4059 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T15:47:20Z  status W3015 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T15:47:37Z  status W4054 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T16:23:57Z  interrupt W4062 minted    -         "pkgbuild gains mikemol-procrun at runtime and relcheck starts git through it, dropping relcheck's two exemptions (companion fall 2)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3468
+2026-12-20T16:23:58Z  interrupt W4063 minted    -         "The chained submit lint runs on each stack's own tip before train_lead, and a single commit runs it too"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4054
+2026-12-20T16:33:57Z  status W4054 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T16:51:25Z  interrupt W4064 minted    -         "A stack's builder gives each entry its own version of a shared generated file, or names a stack whose entries share one"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T16:58:03Z  status W4063 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T17:10:51Z  interrupt W4065 minted    -         "A check reads publish.yml's PYTHONPATH against pkgbuild's runtime dependencies, so a new edge cannot break release-check unseen"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:13:25Z  interrupt W4066 minted    -         "A single commit runs the chained lint before its gate, as a stack and a train now do"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4063
+2026-12-20T17:37:17Z  status W3073 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T17:47:56Z  interrupt W4067 minted    -         "pkgbuild twinecheck starts its child through procrun, and its two per-file ruff entries go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:47:56Z  interrupt W4068 minted    -         "pkgbuild privacycheck starts its child through procrun, and its two per-file ruff entries go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:47:56Z  interrupt W4069 minted    -         "pkgbuild sdisttests starts its child through procrun, and its two per-file ruff entries go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:47:57Z  interrupt W4070 minted    -         "pkgbuild environments starts its child through procrun, and its two per-file ruff entries go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:47:57Z  interrupt W4071 minted    -         "The gate runs graph freshness, mypy, ruff and the lock checks before the mutants shards, so a cheap red costs seconds"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:47:58Z  interrupt W4072 minted    -         "The preflight refuses a maybe-result return (X | None) and object or Any annotations in changed code, so review need not"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:47:58Z  interrupt W4073 minted    -         "A query lists every reader of a dataclass field or return value whose meaning a change alters, and the author runs it before cutting"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:47:59Z  interrupt W4074 minted    -         "A child process the tool starts with a PYTHONPATH gets a decoy-package test as standard, checked before the cut"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:47:59Z  interrupt W4075 minted    -         "Make the tests-assert exemption unnecessary by redesign; design note first (no waiver, retired list or relabel)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:48:00Z  interrupt W4076 minted    -         "Make pathsforward digest.py and payload.py hold the rule under Codon's constraints with no exemption; design note first"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:48:00Z  interrupt W4077 minted    -         "Make hooks standing_facts need no deferred import so the rule holds with no exemption; design note first"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:48:01Z  interrupt W4078 minted    -         "Make pycodemod funcnames need no import of SQLAlchemy's private _registry, so no exemption; design note first"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:48:01Z  interrupt W4079 minted    -         "Make gmailstruct's planted test tokens need no exemption so the rule holds; design note first"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T17:49:48Z  status W3074 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T17:51:58Z  status W3076 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T18:00:42Z  status W3077 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T18:01:57Z  status W3078 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

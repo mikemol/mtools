@@ -422,6 +422,9 @@ wheels = [
 name = "mikemol-pkgbuild"
 version = "0.1.0"
 source = { editable = "." }
+dependencies = [
+    { name = "mikemol-procrun" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -434,6 +437,7 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "mikemol-procrun", directory = "../procrun" }]
 
 [package.metadata.requires-dev]
 dev = [

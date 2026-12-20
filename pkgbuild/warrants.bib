@@ -828,3 +828,10 @@
   claim  = {`install` takes exactly one site-packages: none and two are SystemExit, never index 0.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_wheel.py -k test_install_refuses_a_venv_with_zero_or_many_site_packages_naming_its_cardinality},
 }
+
+@misc{pkgbuild-relcheck-sha-git-cannot-archive-is-refused-naming-the-sha-and-what-git-said,
+  section = {relcheck},
+  title  = {W4062: a sha that is not in the repository raises OSError and extracts nothing},
+  claim  = {W4062: a sha that is not in the repository raises OSError and extracts nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_relcheck.py -k test_a_sha_git_cannot_archive_is_refused_naming_the_sha_and_what_git_said},
+}

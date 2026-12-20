@@ -32,7 +32,6 @@ import io
 import json
 import os
 import shutil
-import subprocess
 import sys
 import tarfile
 import tempfile
@@ -40,6 +39,8 @@ import tomllib
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import cast
+
+from mikemol.procrun import proc
 
 from mikemol.pkgbuild import (
     installguide,
@@ -68,17 +69,23 @@ version_valid = versionstamp.valid
 def checkout(root: Path, sha: str, dest: Path) -> None:
     """Write the tree of `sha` under `dest`, from git's own object, not the working tree.
 
+    ⚑ GIT IS STARTED THROUGH `procrun` (W4062), WHICH DOES NOT RAISE FOR A NON-ZERO STATUS, so the
+    refusal is spelled here: an OSError that names the sha and carries what git said, never an
+    empty archive read as a tree.
+
     Raises:
-        OSError: when git is not installed.
+        OSError: when git is not installed, or cannot archive `sha`.
 
     """
     git = shutil.which("git")
     if git is None:
         msg = "git is not installed"
         raise OSError(msg)
-    done = subprocess.run(
-        [git, "-C", str(root), "archive", "--format=tar", sha], capture_output=True, check=True
-    )
+    done = proc.capture_bytes([git, "-C", str(root), "archive", "--format=tar", sha])
+    if done.returncode != 0:
+        said = done.stderr.decode("utf-8", errors="replace").strip()
+        msg = f"git archive {sha} failed: {said}"
+        raise OSError(msg)
     with tarfile.open(fileobj=io.BytesIO(done.stdout)) as archive:
         archive.extractall(dest, filter="data")
 

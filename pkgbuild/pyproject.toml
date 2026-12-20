@@ -20,11 +20,13 @@ classifiers = [
     "Typing :: Typed",
 ]
 
-# ⚑ NO RUNTIME DEPENDENCY. `wheel build` calls the DECLARED PEP 517 backend (setuptools), which
-# the Bazel action stages itself; it is imported lazily and only by `build`. `install`, `pyc`
-# and `pyinfo` are standard library. setuptools is therefore a dev dependency (the tests build
-# a wheel), not a shipping one.
-dependencies = []
+# ⚑ ONE RUNTIME DEPENDENCY, AND IT IS STANDARD LIBRARY ONLY (W4062): `mikemol-procrun`, the one seam
+# that starts a child, which `release-check` uses to run `git archive` instead of spelling the
+# subprocess rules in a per-file exemption. `wheel build` calls the DECLARED PEP 517 backend
+# (setuptools), which the Bazel action stages itself; it is imported lazily and only by `build`.
+# `install`, `pyc` and `pyinfo` are standard library. setuptools is therefore a dev dependency (the
+# tests build a wheel), not a shipping one.
+dependencies = ["mikemol-procrun"]
 
 [project.scripts]
 mikemol-wheel = "mikemol.pkgbuild.wheel:main"
@@ -37,9 +39,8 @@ Homepage = "https://github.com/mikemol/mtools"
 [dependency-groups]
 # ⚑ THE SAME THREE AS THE SIBLINGS (see ratchet/pyproject.toml), plus setuptools: the wheel
 # tests drive the real backend.
-# ⚑ AND `mikemol-procrun` (W3468) IN THE DEV GROUP ONLY: the release-check tests that start git or
-# a real child reach it through the one stdlib-only seam instead of a per-file exemption. The
-# runtime list above is unchanged.
+# ⚑ `mikemol-procrun` (W3468) IS IN THE DEV GROUP TOO, though W4062 made it a runtime dependency: the
+# release-check tests that start git or a real child reach it through the same stdlib-only seam.
 dev = ["pytest", "mypy", "ruff==0.16.6", "setuptools>=77", "twine", "mikemol-procrun"]
 
 [tool.setuptools.packages.find]
@@ -117,4 +118,4 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 "src/mikemol/pkgbuild/environments.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 "src/mikemol/pkgbuild/privacycheck.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 "src/mikemol/pkgbuild/twinecheck.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
-"src/mikemol/pkgbuild/relcheck.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
+# ⚑ relcheck.py HAS NO ENTRY (W4062): `git archive` starts through `procrun.capture_bytes`.

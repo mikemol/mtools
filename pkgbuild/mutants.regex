@@ -28,6 +28,9 @@ src/mikemol/pkgbuild/relcheck.py|exit-always-clean|return 0 if rows and all\(r\[
 src/mikemol/pkgbuild/relcheck.py|arguments-unchecked|if len\(words\) != ARGC or \(version is not None and not version_valid\(version\)\):|if False:|def=run
 src/mikemol/pkgbuild/relcheck.py|version-not-validated|if len\(words\) != ARGC or \(version is not None and not version_valid\(version\)\):|if len(words) != ARGC:|def=run
 src/mikemol/pkgbuild/relcheck.py|built-from-the-working-tree|checkout\(root, sha, tree\)|shutil.copytree(root, tree, dirs_exist_ok=True)|def=release_check
+src/mikemol/pkgbuild/relcheck.py|an-archive-failure-is-handed-to-tar|    if done\.returncode != 0:|    if False:|def=checkout
+src/mikemol/pkgbuild/relcheck.py|the-archive-refusal-does-not-name-the-sha|        msg = f"git archive \{sha\} failed: \{said\}"|        msg = f"git archive failed: {said}"|def=checkout
+src/mikemol/pkgbuild/relcheck.py|the-archive-refusal-drops-what-git-said|        msg = f"git archive \{sha\} failed: \{said\}"|        msg = f"git archive {sha} failed"|def=checkout
 src/mikemol/pkgbuild/metacheck.py|local-version-passes|if "\+" in version:|if False:|def=_identity
 src/mikemol/pkgbuild/metacheck.py|any-content-type-passes|elif kind not in CONTENT_TYPES:|elif False:|def=_description
 src/mikemol/pkgbuild/metacheck.py|old-metadata-passes|< MIN_METADATA|> MIN_METADATA|def=_metadata_version

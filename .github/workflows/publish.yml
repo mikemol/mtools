@@ -66,7 +66,9 @@ jobs:
           chmod +x "$RUNNER_TEMP/privacy-shipped"
       - name: Build every dist at this commit and check each
         env:
-          PYTHONPATH: pkgbuild/src:hooks/src
+          # pkgbuild's runtime dependency on procrun (relcheck runs git through it) is a source path here,
+          # the way hooks is: the install step above takes --no-deps, so nothing else would supply it.
+          PYTHONPATH: pkgbuild/src:procrun/src:hooks/src
           OPA_BIN: ${{ runner.temp }}/opa
           MIKEMOL_PRIVACY_SHIPPED: ${{ runner.temp }}/privacy-shipped
           MIKEMOL_PRIVACY_POLICY: hooks/policy/publish_privacy.rego

@@ -141,6 +141,22 @@ def test_every_dist_at_the_sha_is_built_and_both_artifacts_pass(
     assert any(p.suffix == ".whl" for p in (tmp_path / "out" / "demo-a").iterdir())
 
 
+def test_a_sha_git_cannot_archive_is_refused_naming_the_sha_and_what_git_said(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4062: a sha that is not in the repository raises OSError and extracts nothing."""
+    root = _repo(tmp_path, monkeypatch, {"demo-a": "0.0.1"})
+    gone = "feedface" * 5
+    dest = tmp_path / "tree"
+    dest.mkdir()
+    with pytest.raises(OSError, match=gone) as refused:
+        relcheck.checkout(root, gone, dest)
+    # git's own message names the sha too, so the refusal's own words are what is pinned.
+    assert str(refused.value).startswith(f"git archive {gone} failed: ")
+    assert "fatal" in str(refused.value)
+    assert list(dest.iterdir()) == []
+
+
 def test_an_uncommitted_edit_does_not_change_what_the_sha_builds(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

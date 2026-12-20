@@ -9,7 +9,7 @@ are console scripts and `python -m` modules instead of paths.
 
 | module | script | does |
 |---|---|---|
-| `mikemol.pkgbuild.wheel` | `mikemol-wheel` | `build <out.whl> <pyproject.toml>` builds a wheel through the declared setuptools backend; `install <venv> <wheel> [dep ...]` installs it into a private venv by extraction (stdlib only) |
+| `mikemol.pkgbuild.wheel` | `mikemol-wheel` | `build <out.whl> <pyproject.toml>` builds a wheel through the declared setuptools backend; `install <venv> <wheel> [dep ...]` installs it into a private venv by extraction (the install itself is stdlib only; the module also imports `mikemol.procrun` at load, through `release-check`) |
 | `mikemol.pkgbuild.pyc` | `mikemol-pyc` | `<src.py> <out.pyc>` compiles with PEP 552 UNCHECKED_HASH invalidation |
 | `mikemol.pkgbuild.pyinfo` | `mikemol-pyinfo` | prints `sys.executable` and the version |
 

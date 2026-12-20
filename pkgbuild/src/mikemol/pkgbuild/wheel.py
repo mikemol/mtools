@@ -9,10 +9,12 @@ top-level `venv` import), and the entry point is a `main()` so it is a console s
 The wheel is built ONCE, here, through the DECLARED PEP 517 backend (setuptools, staged by
 Bazel), and installed many times: a wheel is a zip, so for a stdlib-only project extracting it
 IS a complete install. `install` copies real files into a private venv and claims the shared
-name atomically; it needs nothing but the standard library.
+name atomically; its own code needs nothing but the standard library. Importing this module is not
+stdlib-only, though: `release-check` is reached through `relcheck`, which runs git through
+`mikemol.procrun`, so that package must be importable wherever this module is.
 
 Usage:  mikemol-wheel build <out.whl> <pyproject.toml>   (needs the DECLARED setuptools backend)
-        mikemol-wheel install <venv-dir> <wheel> [dep-path ...]   (cell side; stdlib only)
+        mikemol-wheel install <venv-dir> <wheel> [dep-path ...]   (cell side; install: stdlib only)
         mikemol-wheel check <wheel-or-sdist> ...   (a JSON line each; exit 1 on a refusal)
         mikemol-wheel release-check <root> <sha> <out>   (build every dist at the sha, check each)
         mikemol-wheel licenses <root> [--write]   (list, and fix, dists that ship no license text)

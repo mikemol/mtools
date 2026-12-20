@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4061,
+  "counter": 4079,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -69346,30 +69346,35 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Due 2026-12-04: run stacksnap's ls-tree and ls-files literally and add a test that a deleted :!q.txt freezes as a force-remove (fails today, returns None). Then the other sites already on this card (restore, refresh_tree, stale_tree, plain mode's git commit with pathspecs), one verdict for both modes on a deliberate glob.",
-      "evidence": "2026-11-27T10:29:58Z: 2026-11-27 github-82 warm R383: the real index is SAFE (restore --worktree only, 12 planted cases through stacklanding.land changed no peer byte, staged entry or blob), so the defect is the REPORT, not a loss. The guard-to-restore race over the widened set is unwitnessed and stays here. | 2026-11-27T10:33:07Z: 2026-11-27 also unwitnessed and carded here: plain mode reads committed names as pathspecs too (commit_kata.py add_argv_list at line 471 and the git commit with pathspecs at line 476). The incident path is the isolated one, which W2585 r3 covers, so plain mode was not changed there. | 2026-11-27T10:50:09Z: 2026-11-27 github-82 warm R386 carry, a behaviour change W2585 r3 did not name: with LITERAL on the private-index adds, a deliberate glob such as dir slash star dot txt on the no-submit-snapshot route now FAILS CLOSED (rc 128), while plain mode still globs. This card owns ONE verdict for both modes: decide whether a committed path may be a glob at all, then make isolated and plain agree, with a test per mode. | 2026-11-27T11:37:25Z: 2026-11-27 github-82 loop retro R391, finding 3: A FIFTH SITE. stacksnap._freeze_one returns None for a deleted file named :!q.txt, because stacksnap's own ls-tree and ls-files read the name as a pathspec. Under GIT_LITERAL_PATHSPECS it freezes as a force-remove. The class stays open at W3013, W3014, W3015 and stacksnap; W3015 sits outside I1 and I2 and inside I3. | 2026-12-20T08:43:22Z: 2026-12-20 read at origin/main 65445378c: no GIT_LITERAL_PATHSPECS anywhere in stacksnap.py, isolated.py or commit_kata.py. Pathspec sites in stacksnap: _LIVE (line 41), _GONE (42), _HELD (46), and the ls-tree calls at lines 86 and 164, all passed a committed name after the double dash. My W3013 fix in progress (not committed) covers one slice: stacklanding.land wraps its runner so reset, restore, refresh_tree and stale_tree read names literally, and stackland._start reads private-index adds literally. It leaves open here: stacksnap's five sites, isolated.commit_planned's own refresh_index call, and plain mode (commit_kata.add_argv_list and the git commit with pathspecs). The one-verdict question (may a committed path be a glob at all) is not decided by W3013 and stays on this card.",
+      "evidence": "2026-11-27T10:29:58Z: 2026-11-27 github-82 warm R383: the real index is SAFE (restore --worktree only, 12 planted cases through stacklanding.land changed no peer byte, staged entry or blob), so the defect is the REPORT, not a loss. The guard-to-restore race over the widened set is unwitnessed and stays here. | 2026-11-27T10:33:07Z: 2026-11-27 also unwitnessed and carded here: plain mode reads committed names as pathspecs too (commit_kata.py add_argv_list at line 471 and the git commit with pathspecs at line 476). The incident path is the isolated one, which W2585 r3 covers, so plain mode was not changed there. | 2026-11-27T10:50:09Z: 2026-11-27 github-82 warm R386 carry, a behaviour change W2585 r3 did not name: with LITERAL on the private-index adds, a deliberate glob such as dir slash star dot txt on the no-submit-snapshot route now FAILS CLOSED (rc 128), while plain mode still globs. This card owns ONE verdict for both modes: decide whether a committed path may be a glob at all, then make isolated and plain agree, with a test per mode. | 2026-11-27T11:37:25Z: 2026-11-27 github-82 loop retro R391, finding 3: A FIFTH SITE. stacksnap._freeze_one returns None for a deleted file named :!q.txt, because stacksnap's own ls-tree and ls-files read the name as a pathspec. Under GIT_LITERAL_PATHSPECS it freezes as a force-remove. The class stays open at W3013, W3014, W3015 and stacksnap; W3015 sits outside I1 and I2 and inside I3. | 2026-12-20T08:43:22Z: 2026-12-20 read at origin/main 65445378c: no GIT_LITERAL_PATHSPECS anywhere in stacksnap.py, isolated.py or commit_kata.py. Pathspec sites in stacksnap: _LIVE (line 41), _GONE (42), _HELD (46), and the ls-tree calls at lines 86 and 164, all passed a committed name after the double dash. My W3013 fix in progress (not committed) covers one slice: stacklanding.land wraps its runner so reset, restore, refresh_tree and stale_tree read names literally, and stackland._start reads private-index adds literally. It leaves open here: stacksnap's five sites, isolated.commit_planned's own refresh_index call, and plain mode (commit_kata.add_argv_list and the git commit with pathspecs). The one-verdict question (may a committed path be a glob at all) is not decided by W3013 and stays on this card. | 2026-12-20T16:32:14Z: 2026-12-20 slice 1 (stacksnap, five sites) BUILT as wip/W3014-stacksnap-literal-names ac0744ace tree 46515d384 on base 6f6248103 (5 files): every ls-files and ls-tree stacksnap asks carries GIT_LITERAL_PATHSPECS=1. Red on the old code: a deleted :!q.txt froze as nothing; a directory :!d froze every file beside it; a commit source read :!q.txt as exclude magic. Glob and bracket names already behaved, so no test pins them. Five rows plant the unliteral call per site, all KILLED with control passing; the three changed sites re-ran killed; baseline stays 30; shard_dry None; graph fresh unchanged; 14 stacksnap tests pass, ruff and mypy strict clean. Pace guard will refuse py-only hooks paths: rides a companion fall. Open here: isolated.py sites and plain mode (W3013 slice), and the one-verdict question. Extract x276 removed after landing. no commit: built, not landed. | 2026-12-20T16:49:53Z: slice 1 rides the two-entry stack cut at wip/W4054-stack-graph-fresh-r2 (entry 1, source and tests only; its rows, warrants and site package ride W4054's entry because both edit those files); _LITERAL lift to one shared place waits for the next slice",
       "issued_at": "2026-11-27T10:03:42Z",
       "minted_during": "interrupt",
       "caused_by": "W2585",
-      "last_worked": "2026-12-20T08:43:22Z",
+      "last_worked": "2026-12-20T16:49:53Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": null,
+      "manifest": [
+        "hooks/src/mikemol/hooks/stacksnap.py",
+        "hooks/tests/test_stacksnap.py",
+        "hooks/mutants.regex"
+      ]
     },
     {
       "symbol": "W3015",
       "title": "refresh_index resets whatever index an exported GIT_INDEX_FILE or GIT_DIR names, and still prints refreshed to HEAD",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "INCIDENT PRIORITY (github-82 warm R383): first ready hooks work after b131 lands. Run the refresh against the repository's own index (git rev-parse --git-path index in a clean environment), say so when the exported value differs, and witness it with probe_c6.py as a test.",
-      "evidence": "2026-11-27T10:30:01Z: 2026-11-27 github-82 warm R383: INCIDENT PRIORITY, not a dated card: an exported GIT_INDEX_FILE redirects the reset and the note misreports it, the same class that lost substrate's 7035 entries. | 2026-12-20T08:44:39Z: 2026-12-20 measured in a throwaway bare repo: git rev-parse --git-path index prints the exported GIT_INDEX_FILE when one is set, so the card's step 'ask git for the index path' only works from a clean environment. The runner used by landing (commit_kata.run_git_in) merges the caller's environment with the extra variables and cannot unset one, so the fix must PIN the variables: pass GIT_INDEX_FILE as the absolute git dir plus index (from rev-parse --absolute-git-dir under a pinned GIT_DIR), and say so in the note when the exported value differed. Same function as the W3013 slice in progress (stacklanding.land wrapping its runner), so the pin belongs in that wrapper; planned test: export GIT_INDEX_FILE to a second index holding a staged peer file, land, assert the second index is untouched and the real index is refreshed. Not built; W3013 goes first, one stack at a time. | 2026-12-20T11:34:43Z: 2026-12-20: CUT wip/mtools-W3015-s1 f2258c43c tree 685e5306d on origin/main 5ea7f73fc, sent to the host for review. land wraps _land on a runner pinned to GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE of the repository at root (git dir read from the working tree's own .git, since rev-parse answers from the environment); overridden variables named in the first note. Three tests fail on the old code (decoy index bytes change, another repository's update-ref, restore into another directory) and a fourth pins the gitdir file layout; seven declared rows added and the six old land rows moved to _land, all killed in a local grid in a throwaway extract; one row survived until the work-tree test was written. The pace guard refuses a hooks py-only stack, so a companion fall is needed: pycodemod/mutants-baseline.txt (three survivors) is being built as its own card. Not submitted; no slot word. | 2026-12-20T11:48:08Z: REVISE batch 142 (github:R1355), answered in s2. R1: _git_dir now returns (directory, reason) with no None-union, _pin returns (pin, reason), and land refuses before update-ref when the git directory cannot be found: moved False, reason names the root and the cause (unreadable or non-UTF-8 .git, first line without gitdir:, named directory missing). Tests: three plants (no gitdir line, non-UTF-8 bytes, gitdir naming a missing directory) with GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE exported at the moved repository and a decoy; all four new tests were run RED against the s1 module (HEAD moved, or git's own reason instead of the named cause) before the module was replaced. Declared row a-landing-without-a-git-directory-lands-anyway removes the refusal. N1: gitdir path joined to root and normalised as text (no link followed), relative-gitdir test added. N2: override values are shlex-quoted, test names a path with a space. N4 left as the reviewer said. H1 from source: every git call the post-commit hook and its children make targets the landing root. Read: .githooks/post-commit (git push origin, rev-parse in cwd), .githooks/pre-push and githook_pre_push.py (rev-parse --git-dir and --show-toplevel in cwd, no pre-push.local ships in this tree), ratchet_emit.py (runs mikemol-ratchet census --repo of the toplevel, then mikemol-otlp, no git), ratchet fleetcensus.py (git -C repo ls-files for that one repo) and remap.py (git -C root, not on the emit path), pycheck_census.py (git -C root ls-files and status for the toplevel). No git call outside root; so the hook keeps the pin. _repair_worktree is not needed after the hook: it removes a core.worktree that differs from the repository's own root, and the pinned GIT_WORK_TREE is the root and no hook child runs git init or a clone. Repos that ship their own pre-push.local are unaudited here. The shard-print mode the reviewer asked for is W4060. | 2026-12-20T11:57:33Z: Cut s2: wip/mtools-W3015-s2 8f3338ed0 tree 99286fad2 on origin/main 5ea7f73fc, same five files, built by plumbing from the extract named x271 in the scratchpad (and its tar x271.tar; removed by plain rm after landing). In a local grid all 25 cells read KILLED with the control passing: six def-sites (land, _land, _git_dir, _pin, _overridden, _pinned) and 19 declared rows (6 moved, 7 earlier, 6 new: a-landing-without-a-git-directory-lands-anyway, a-gitdir-file-with-no-prefix-is-followed, a-gitdir-file-naming-no-directory-is-followed, an-unreadable-gitdir-file-crashes-the-landing, a-relative-gitdir-is-read-from-the-working-directory, a-note-value-with-a-space-is-left-unquoted). 81 tests over test_stacklanding, test_stackland, test_stackrun, test_commit_stack, test_index_refresh pass; ruff, format, mypy strict clean; MUTATE_LINT silent; mutants_gen and gen_warrants regenerated (2 warrants appended). shard_dry None; pace_guard None over the W3015 and W4059 paths together. Not submitted: waits on host review and a slot word. | 2026-12-20T12:21:29Z: R1+R2 recut as wip/mtools-W3015-s3 e73addf8e (tree ef9051b9e), twelve files; refusal is Landing.refused, so run_stack and the train print NOT COMMITTED and exit 1, and the train round is recorded unlandable. Local grid: 26 R1 cells and 12 R2 cells all KILLED with control passing, baseline unchanged. Combined two-entry tip wip/mtools-stack45-tip 50ab0da1d (tree fbaaa638e), W4059 first; shard_dry and pace_guard both None. Extracts x271, x272 and tars in the session scratchpad are removed with rm -r after landing. | 2026-12-20T12:32:42Z: Batch 144 (github:R1357) REVISE on s3: R1 Landing built from two bools can be moved and refused at once, and a default makes an omitted keyword a race; R2 the steering record was not in the commit body. s4 in progress in the scratch extract: one Outcome enum field with no default, moved and refused as properties; tests for each outcome, the signature, and stackrun exit constants equal to commit_kata's; three new declared rows for the outcome constructors; STEERING paragraph with old and new shard and the old shard's seconds in the commit body. Correction to the s3 counts: 21 rows are added and six re-scoped to _land, not 18 and 12 new sites. | 2026-12-20T12:39:04Z: s4 cut for R1357: wip/mtools-W3015-s4 65d841c36 (tree c920bf35a) on W4059 s2 807e72ef1 (tree 408b544eb). One Outcome field, no default, moved and refused as properties; STEERING paragraph in the commit body; stackrun exit constants pinned to commit_kata's. Local grid: 8 cells (Landing.moved, Landing.refused, land, _land and four rows) and 10 consumer cells all KILLED with control passing, baseline unchanged at 30; 90 tests, ruff and mypy strict clean; shard_dry None. Extracts x271 and x272 and their tars in the session scratchpad are removed with rm -r after landing. | 2026-12-20T14:35:47Z: 2026-12-20 GATE REFUSED the two-entry stack (freeze-ref 65d841c36, W4059 then W3015 s4): one failure, //hooks:graph_fresh, graph --check says hooks/graph.json and hooks/dag.bzl are STALE; HEAD is still 5ea7f73fc and nothing landed. Cause (mine): the R2 tests test_stackrun and test_traindrive import commit_verdict and I did not regenerate the committed import graph. Reproduced in the extract (graph --check stale), and graph --write there changes exactly two lines in each file (the edges from those two tests to commit_verdict). Cut as s5, wip/mtools-W3015-s5 2a29bbd09 (tree acc3e1263), s4 plus those two files, not submitted. The host's rule applies: no resubmit until it has read the failure and sent a fresh slot word.",
+      "next_bounded_step": null,
+      "evidence": "2026-11-27T10:30:01Z: 2026-11-27 github-82 warm R383: INCIDENT PRIORITY, not a dated card: an exported GIT_INDEX_FILE redirects the reset and the note misreports it, the same class that lost substrate's 7035 entries. | 2026-12-20T08:44:39Z: 2026-12-20 measured in a throwaway bare repo: git rev-parse --git-path index prints the exported GIT_INDEX_FILE when one is set, so the card's step 'ask git for the index path' only works from a clean environment. The runner used by landing (commit_kata.run_git_in) merges the caller's environment with the extra variables and cannot unset one, so the fix must PIN the variables: pass GIT_INDEX_FILE as the absolute git dir plus index (from rev-parse --absolute-git-dir under a pinned GIT_DIR), and say so in the note when the exported value differed. Same function as the W3013 slice in progress (stacklanding.land wrapping its runner), so the pin belongs in that wrapper; planned test: export GIT_INDEX_FILE to a second index holding a staged peer file, land, assert the second index is untouched and the real index is refreshed. Not built; W3013 goes first, one stack at a time. | 2026-12-20T11:34:43Z: 2026-12-20: CUT wip/mtools-W3015-s1 f2258c43c tree 685e5306d on origin/main 5ea7f73fc, sent to the host for review. land wraps _land on a runner pinned to GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE of the repository at root (git dir read from the working tree's own .git, since rev-parse answers from the environment); overridden variables named in the first note. Three tests fail on the old code (decoy index bytes change, another repository's update-ref, restore into another directory) and a fourth pins the gitdir file layout; seven declared rows added and the six old land rows moved to _land, all killed in a local grid in a throwaway extract; one row survived until the work-tree test was written. The pace guard refuses a hooks py-only stack, so a companion fall is needed: pycodemod/mutants-baseline.txt (three survivors) is being built as its own card. Not submitted; no slot word. | 2026-12-20T11:48:08Z: REVISE batch 142 (github:R1355), answered in s2. R1: _git_dir now returns (directory, reason) with no None-union, _pin returns (pin, reason), and land refuses before update-ref when the git directory cannot be found: moved False, reason names the root and the cause (unreadable or non-UTF-8 .git, first line without gitdir:, named directory missing). Tests: three plants (no gitdir line, non-UTF-8 bytes, gitdir naming a missing directory) with GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE exported at the moved repository and a decoy; all four new tests were run RED against the s1 module (HEAD moved, or git's own reason instead of the named cause) before the module was replaced. Declared row a-landing-without-a-git-directory-lands-anyway removes the refusal. N1: gitdir path joined to root and normalised as text (no link followed), relative-gitdir test added. N2: override values are shlex-quoted, test names a path with a space. N4 left as the reviewer said. H1 from source: every git call the post-commit hook and its children make targets the landing root. Read: .githooks/post-commit (git push origin, rev-parse in cwd), .githooks/pre-push and githook_pre_push.py (rev-parse --git-dir and --show-toplevel in cwd, no pre-push.local ships in this tree), ratchet_emit.py (runs mikemol-ratchet census --repo of the toplevel, then mikemol-otlp, no git), ratchet fleetcensus.py (git -C repo ls-files for that one repo) and remap.py (git -C root, not on the emit path), pycheck_census.py (git -C root ls-files and status for the toplevel). No git call outside root; so the hook keeps the pin. _repair_worktree is not needed after the hook: it removes a core.worktree that differs from the repository's own root, and the pinned GIT_WORK_TREE is the root and no hook child runs git init or a clone. Repos that ship their own pre-push.local are unaudited here. The shard-print mode the reviewer asked for is W4060. | 2026-12-20T11:57:33Z: Cut s2: wip/mtools-W3015-s2 8f3338ed0 tree 99286fad2 on origin/main 5ea7f73fc, same five files, built by plumbing from the extract named x271 in the scratchpad (and its tar x271.tar; removed by plain rm after landing). In a local grid all 25 cells read KILLED with the control passing: six def-sites (land, _land, _git_dir, _pin, _overridden, _pinned) and 19 declared rows (6 moved, 7 earlier, 6 new: a-landing-without-a-git-directory-lands-anyway, a-gitdir-file-with-no-prefix-is-followed, a-gitdir-file-naming-no-directory-is-followed, an-unreadable-gitdir-file-crashes-the-landing, a-relative-gitdir-is-read-from-the-working-directory, a-note-value-with-a-space-is-left-unquoted). 81 tests over test_stacklanding, test_stackland, test_stackrun, test_commit_stack, test_index_refresh pass; ruff, format, mypy strict clean; MUTATE_LINT silent; mutants_gen and gen_warrants regenerated (2 warrants appended). shard_dry None; pace_guard None over the W3015 and W4059 paths together. Not submitted: waits on host review and a slot word. | 2026-12-20T12:21:29Z: R1+R2 recut as wip/mtools-W3015-s3 e73addf8e (tree ef9051b9e), twelve files; refusal is Landing.refused, so run_stack and the train print NOT COMMITTED and exit 1, and the train round is recorded unlandable. Local grid: 26 R1 cells and 12 R2 cells all KILLED with control passing, baseline unchanged. Combined two-entry tip wip/mtools-stack45-tip 50ab0da1d (tree fbaaa638e), W4059 first; shard_dry and pace_guard both None. Extracts x271, x272 and tars in the session scratchpad are removed with rm -r after landing. | 2026-12-20T12:32:42Z: Batch 144 (github:R1357) REVISE on s3: R1 Landing built from two bools can be moved and refused at once, and a default makes an omitted keyword a race; R2 the steering record was not in the commit body. s4 in progress in the scratch extract: one Outcome enum field with no default, moved and refused as properties; tests for each outcome, the signature, and stackrun exit constants equal to commit_kata's; three new declared rows for the outcome constructors; STEERING paragraph with old and new shard and the old shard's seconds in the commit body. Correction to the s3 counts: 21 rows are added and six re-scoped to _land, not 18 and 12 new sites. | 2026-12-20T12:39:04Z: s4 cut for R1357: wip/mtools-W3015-s4 65d841c36 (tree c920bf35a) on W4059 s2 807e72ef1 (tree 408b544eb). One Outcome field, no default, moved and refused as properties; STEERING paragraph in the commit body; stackrun exit constants pinned to commit_kata's. Local grid: 8 cells (Landing.moved, Landing.refused, land, _land and four rows) and 10 consumer cells all KILLED with control passing, baseline unchanged at 30; 90 tests, ruff and mypy strict clean; shard_dry None. Extracts x271 and x272 and their tars in the session scratchpad are removed with rm -r after landing. | 2026-12-20T14:35:47Z: 2026-12-20 GATE REFUSED the two-entry stack (freeze-ref 65d841c36, W4059 then W3015 s4): one failure, //hooks:graph_fresh, graph --check says hooks/graph.json and hooks/dag.bzl are STALE; HEAD is still 5ea7f73fc and nothing landed. Cause (mine): the R2 tests test_stackrun and test_traindrive import commit_verdict and I did not regenerate the committed import graph. Reproduced in the extract (graph --check stale), and graph --write there changes exactly two lines in each file (the edges from those two tests to commit_verdict). Cut as s5, wip/mtools-W3015-s5 2a29bbd09 (tree acc3e1263), s4 plus those two files, not submitted. The host's rule applies: no resubmit until it has read the failure and sent a fresh slot word. | 2026-12-20T15:47:20Z: Landed 2026-12-20 as 6f6248103360acf15d59b2154c96e2d22601d113 (tree 1d8448c38 with the queue files), pushed to origin/main in stack47 after W4059 (e2a8077). The first gate of this content (stack46, s4) refused at //hooks:graph_fresh for want of the regenerated graph; s5 added hooks/dag.bzl and hooks/graph.json and passed. Scratch extract x271 and its tar in the session scratchpad are removed with rm -r after this entry.",
       "issued_at": "2026-11-27T10:03:45Z",
       "minted_during": "interrupt",
       "caused_by": "W2585",
-      "last_worked": "2026-12-20T14:35:47Z",
+      "last_worked": "2026-12-20T15:47:20Z",
       "ticks_blocked": 0,
-      "completed": null,
+      "completed": "20261220T154720Z",
       "manifest": [
         "hooks/src/mikemol/hooks/stacklanding.py",
         "hooks/tests/test_stacklanding.py",
@@ -70304,7 +70309,7 @@
     {
       "symbol": "W3060",
       "title": "pace guard decides from ONE reading frozen with the stack at submit, shared by refusal, needs_admission and landing_refusal",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "ratchet_pace"
@@ -70312,13 +70317,19 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "ONE reading per submit: the guard reads the pace file once, freezes it with the stack, decides from it alone, and names its as_of in the refusal; a resubmit compares against the same reading unless a new landing moved it and then says so. Witness: two submits with no landing in between give the same verdict.",
-      "evidence": "2026-11-27T14:51:47Z: 2026-11-27 github-82 fix shape for W3022: decide from ONE reading taken at submit, name its as_of and (when nemik:W2597 publishes it) its head landing sha, resubmit compares against the same reading unless a landing moved it, and say so. nemik-25: freezing one reading per submit is right because the window is not stable across a submit that waits. | 2026-11-27T15:07:38Z: 2026-11-27 github-82 R438 cold findings carried to this card: (C10/C11) needs_admission and admitted_ident read the pace file AGAIN and name nothing, so an admission names no reading on any path and b131's accept-then-refuse would still be invisible (C12): only refuse-then-refuse is named today; ONE reading object shared by every path, named on admissions too, in the Admission trailer. (C3) digest the BYTES before decoding: the decoded-text digest differs from sha256sum on CRLF files. (C6) no pace means a silent admission: documented policy and not a regression, but the question for this card is whether 'no reading' should be named on the admission. | 2026-11-28T17:33:25Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: it makes the pace guard decide from one reading, a hardening from W3022's review; no stack is refused for its absence today.",
+      "evidence": "2026-11-27T14:51:47Z: 2026-11-27 github-82 fix shape for W3022: decide from ONE reading taken at submit, name its as_of and (when nemik:W2597 publishes it) its head landing sha, resubmit compares against the same reading unless a landing moved it, and say so. nemik-25: freezing one reading per submit is right because the window is not stable across a submit that waits. | 2026-11-27T15:07:38Z: 2026-11-27 github-82 R438 cold findings carried to this card: (C10/C11) needs_admission and admitted_ident read the pace file AGAIN and name nothing, so an admission names no reading on any path and b131's accept-then-refuse would still be invisible (C12): only refuse-then-refuse is named today; ONE reading object shared by every path, named on admissions too, in the Admission trailer. (C3) digest the BYTES before decoding: the decoded-text digest differs from sha256sum on CRLF files. (C6) no pace means a silent admission: documented policy and not a regression, but the question for this card is whether 'no reading' should be named on the admission. | 2026-11-28T17:33:25Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: it makes the pace guard decide from one reading, a hardening from W3022's review; no stack is refused for its absence today. | 2026-12-20T14:38:39Z: 2026-12-20 reading of ratchet_pace.py at 5ea7f73fc: stack_reason reads the pace file itself (line 434, pace_file or pace_path()) every call, and the three paths that decide (refusal, needs_admission, landing_refusal) each go through stack_reason, so each call re-reads the file and nothing names the reading (as_of) or digests its bytes; the Admission trailer names none. Plan: read the pace file once into a frozen reading object (bytes, sha256 over the BYTES, as_of), pass it to every decision path, name its as_of in refusals and admissions, and have a resubmit compare against the same reading unless a landing moved it. Test first with two submits and no landing between them giving one verdict, via a wip ref. Nothing built this turn: stack47 is in the gate.",
       "issued_at": "2026-11-27T14:46:42Z",
       "minted_during": "interrupt",
       "caused_by": "W3022",
-      "last_worked": "2026-11-28T17:33:25Z",
+      "last_worked": "2026-12-20T14:38:39Z",
       "ticks_blocked": 0,
-      "due": "20261211"
+      "due": "20261211",
+      "completed": null,
+      "manifest": [
+        "hooks/src/mikemol/hooks/ratchet_pace.py",
+        "hooks/tests/test_ratchet_pace_reason.py"
+      ],
+      "size_class": "medium"
     },
     {
       "symbol": "W3061",
@@ -70366,7 +70377,7 @@
     {
       "symbol": "W3063",
       "title": "A conftest fixture for the hooks and check_mutants suites kills and fails any descendant a test leaves, naming its pid and cmdline",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "check_mutants"
@@ -70374,18 +70385,24 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "One shared fixture (fence is the natural home if reused): record the test's descendants, at teardown pass or fail kill any survivor and FAIL the test naming pid and cmdline. Witness: a planted test that leaves a child fails at teardown and leaves nothing behind. It is R433's process-lifetime check made general and would have caught W2724's daemons, W3018's stand-ins and W2694's stubborn.py children. Also fix the two W2694 end_holders tests' own finalizer.",
-      "evidence": "2026-11-27T15:00:30Z: 2026-11-27 found by a process census (pgrep -af pytest-of-mikemol): three stubborn.py children from test_end_holders_returns_only_after_a_stubborn_holder_has_exited and test_end_holders_waits_on_the_holder_after_signalling_it (W2694 tests), started 2026-11-18 08:23:01 (pids 2846091 and 2846093, pytest-19862) and 2026-11-19 07:00:29 (pid 1976226, pytest-24601), parent 1348, state futex_do_wait for 8 to 9 days. Pids, start times and command lines re-read, then ended with SIGKILL 2026-11-27; none remain. Same class as the W2724 device's leaked maintenance daemons and W3018's blocked stand-in shippers (both cleaned 2026-11-27). | 2026-11-27T15:03:00Z: 2026-11-27 github-82: three leak sources in one day share one shape (a test spawned descendants and nothing checked they were gone when it ended, pass or fail), so the measure belongs in one place. Due 2026-12-04. | 2026-11-28T17:33:17Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f); this card hardens the mutation framework against a class a review found. Real work in its own band; its edges are unchanged.",
+      "evidence": "2026-11-27T15:00:30Z: 2026-11-27 found by a process census (pgrep -af pytest-of-mikemol): three stubborn.py children from test_end_holders_returns_only_after_a_stubborn_holder_has_exited and test_end_holders_waits_on_the_holder_after_signalling_it (W2694 tests), started 2026-11-18 08:23:01 (pids 2846091 and 2846093, pytest-19862) and 2026-11-19 07:00:29 (pid 1976226, pytest-24601), parent 1348, state futex_do_wait for 8 to 9 days. Pids, start times and command lines re-read, then ended with SIGKILL 2026-11-27; none remain. Same class as the W2724 device's leaked maintenance daemons and W3018's blocked stand-in shippers (both cleaned 2026-11-27). | 2026-11-27T15:03:00Z: 2026-11-27 github-82: three leak sources in one day share one shape (a test spawned descendants and nothing checked they were gone when it ended, pass or fail), so the measure belongs in one place. Due 2026-12-04. | 2026-11-28T17:33:17Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f); this card hardens the mutation framework against a class a review found. Real work in its own band; its edges are unchanged. | 2026-12-20T14:47:02Z: 2026-12-20 reading at 5ea7f73fc: fence/src/mikemol/fence/watcher.py already has descendants_all(root, proc) (line 82), which lists every descendant of a pid from /proc, so the fixture does not need a new walker; hooks/tests/conftest.py exists and check_mutants has none (its tests sit beside mutate_runner.py), so the home is a shared fixture in hooks/tests/conftest.py plus one for check_mutants. Plan: an autouse fixture that records descendants_all(os.getpid()) before the test and, at teardown pass or fail, kills each new survivor and fails the test naming its pid and cmdline; planted test that leaves a child proves it. The hooks dist importing fence is a new edge, so check it is dev-only before wiring (memory: runtime-sibling-edge-needs-a-vendoring-check). Test first via a wip ref; nothing built this turn while stack47 is in the gate.",
       "issued_at": "2026-11-27T15:00:23Z",
       "minted_during": "interrupt",
       "caused_by": "W2724",
-      "last_worked": "2026-11-28T17:33:17Z",
+      "last_worked": "2026-12-20T14:47:02Z",
       "ticks_blocked": 0,
-      "due": "20261204"
+      "due": "20261204",
+      "completed": null,
+      "manifest": [
+        "hooks/tests/conftest.py",
+        "check_mutants/conftest.py"
+      ],
+      "size_class": "medium"
     },
     {
       "symbol": "W3064",
       "title": "mutants.regex rows gain a killer= field the runner runs first and an opt-in sole row, so a row's claim is checked at its own scope",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "check_mutants"
@@ -70393,18 +70410,24 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "github-82 mints the requirement; then build: a killer=<test> field on a mutants.regex row that the runner runs FIRST (so the row names the test its claim depends on), and an opt-in sole row (the only test that may kill it). W3045 (gen-warrants compares the whole claim) rides with it.",
-      "evidence": "2026-11-27T15:38:19Z: 2026-11-27 github-82 R443 (W2631's loop retro, stands): ROOT nothing between writing and submitting ties each claim (message, comments, docstrings, warrants, mutants.regex rows) to a check run at that claim's scope, so every item was a claim wider than its check. Gate findings carded here, host-minted requirement, due 2026-12-11. | 2026-11-28T17:33:17Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f); this card hardens the mutation framework against a class a review found. Real work in its own band; its edges are unchanged.",
+      "evidence": "2026-11-27T15:38:19Z: 2026-11-27 github-82 R443 (W2631's loop retro, stands): ROOT nothing between writing and submitting ties each claim (message, comments, docstrings, warrants, mutants.regex rows) to a check run at that claim's scope, so every item was a claim wider than its check. Gate findings carded here, host-minted requirement, due 2026-12-11. | 2026-11-28T17:33:17Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f); this card hardens the mutation framework against a class a review found. Real work in its own band; its edges are unchanged. | 2026-12-20T14:47:39Z: 2026-12-20 reading at 5ea7f73fc: check_mutants/mutate_runner.py read_declared (line 250) hands the file's text to read_declarations, and run_declared (line 270) plants a row with plant() then runs the whole suite through _run_text, so a row names no test and any test may kill it; the five-field row format (module, name, pattern, replacement, scope) has no place for killer= or sole=. The card's evidence says the requirement is host-minted (R443), so the build is open. Plan: extend the row grammar (fields after scope as key=value, killer=<test> run first, sole as an opt-in), carry them on Declared, run the killer first in run_declared and report a row killed by a different test when killer is named; test first through a wip ref; the grammar is shared by every dist that declares rows, so it goes through the host's review. Nothing built this turn while stack47 is in the gate. | 2026-12-20T14:47:46Z: Manifest corrected: the row parser read_declarations is in mutation/src/mikemol/mutation/declarations.py (line 89), not declared.py as the previous entry named.",
       "issued_at": "2026-11-27T15:38:14Z",
       "minted_during": "interrupt",
       "caused_by": "W2631",
-      "last_worked": "2026-11-28T17:33:17Z",
+      "last_worked": "2026-12-20T14:47:46Z",
       "ticks_blocked": 0,
-      "due": "20261211"
+      "due": "20261211",
+      "completed": null,
+      "manifest": [
+        "check_mutants/mutate_runner.py",
+        "mutation/src/mikemol/mutation/declarations.py"
+      ],
+      "size_class": "large"
     },
     {
       "symbol": "W3065",
       "title": "Answer nemik:W2131: After W2125 lands, file the TYPE_CHECKING seeding codemod at mtools under github",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "nemik:W2131"
       ],
@@ -70412,18 +70435,25 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read the codemod with git show refs/ask/w2131:.claude/held-W2125-seed-guard.py.txt in the nemik repo (a3480a45, blob 38c8d565); build it in mtools' pycodemod dist: a package-name parameter in place of the hard-coded nemik, an AST insert before the FIRST top-level import, a test over a docstring that begins a line with 'from' (the AST version is the fixture, the text-line version fails it), a place in the dist so any repo raising its floor can run it; must be followed by ruff's type-checking fixer and the import sorter; no ratchet change",
-      "evidence": "2026-11-27T15:56:46Z: 2026-11-27 nemik-25 ask under github:W100 filed from nemik:W2131 (corrected: the codemod is at ref refs/ask/w2131 of the nemik repo = a3480a4584ccf353372d5660fe08b3ad2745d610, parent 86eb7e7c, path .claude/held-W2125-seed-guard.py.txt, blob 38c8d565861079f1dbc225ba7d6bdcdc6d0b4c5f, 56 lines): inserts 'from <pkg>._typing import TYPE_CHECKING' before the first top-level import found by the AST (a text-line first version wrote the import inside a docstring line that began with 'from'), built during nemik's Python 3.14 floor raise (nemik:W2125, landed). Needs from mtools: (1) a package-name parameter, (2) a test over a docstring that begins a line with 'from', (3) a place in mtools' dist. Not asked: any ratchet change.",
+      "evidence": "2026-11-27T15:56:46Z: 2026-11-27 nemik-25 ask under github:W100 filed from nemik:W2131 (corrected: the codemod is at ref refs/ask/w2131 of the nemik repo = a3480a4584ccf353372d5660fe08b3ad2745d610, parent 86eb7e7c, path .claude/held-W2125-seed-guard.py.txt, blob 38c8d565861079f1dbc225ba7d6bdcdc6d0b4c5f, 56 lines): inserts 'from <pkg>._typing import TYPE_CHECKING' before the first top-level import found by the AST (a text-line first version wrote the import inside a docstring line that began with 'from'), built during nemik's Python 3.14 floor raise (nemik:W2125, landed). Needs from mtools: (1) a package-name parameter, (2) a test over a docstring that begins a line with 'from', (3) a place in mtools' dist. Not asked: any ratchet change. | 2026-12-20T14:54:52Z: 2026-12-20 reading: the codemod at nemik refs/ask/w2131 (held-W2125-seed-guard.py.txt, 56 lines) hard-codes the nemik package in LINE, finds the first top-level Import or ImportFrom (not __future__) by the AST, inserts the line before it, and leaves a file that already has it; it prints one word per file. pycodemod already has the closest analogue, futureimport.py with cli_futureimport.py (the first-import placement for a __future__ line), so the new module follows that pair. Plan: typingseed.seed(text, package) returning the new text or None, a --package parameter, a CLI mode registered beside futureimport, and a test over a docstring whose line begins with from (the text-line version writes the import inside the docstring; the AST version must not). New modules need warrants, the graph and sites regenerated, and the pycodemod mutation cells. Nothing built this turn: stack47 is in the gate.",
       "issued_at": "2026-11-27T15:56:38Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2131",
-      "last_worked": "2026-11-27T15:56:46Z",
+      "last_worked": "2026-12-20T14:54:52Z",
       "ticks_blocked": 0,
-      "due": "20261211"
+      "due": "20261211",
+      "completed": null,
+      "manifest": [
+        "pycodemod/src/mikemol/pycodemod/typingseed.py",
+        "pycodemod/src/mikemol/pycodemod/cli_typingseed.py",
+        "pycodemod/tests/test_typingseed.py"
+      ],
+      "size_class": "small"
     },
     {
       "symbol": "W3066",
       "title": "katas proctree.progress: the blocked-io counter reads 0 forever without kernel.task_delayacct=1, and nothing says the signal is dark",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "katas"
@@ -70431,12 +70461,18 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "2026-11-28T17:33:27Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: it says a katas signal is dark without a kernel setting; no gate is red for it.",
+      "evidence": "2026-11-28T17:33:27Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: it says a katas signal is dark without a kernel setting; no gate is red for it. | 2026-12-20T14:55:25Z: 2026-12-20 reading of katas proctree.progress at 5ea7f73fc (lines 179 to 228): the blocked-io sum reads field 42 of each thread's stat (_BLKIO) and a counter that cannot be read counts as 0, so with kernel.task_delayacct at 0 the fourth value is 0 forever and the docstring (lines 204 to 206) says nothing checks it, citing this card. hangwatch.py line 21 names the same kernel setting. Plan: a reader of the kernel setting (proc/sys/kernel/task_delayacct, 1 or 0 or unreadable) exposed as a small function beside progress, and hangwatch says the blocked-io signal is dark in its verdict when the setting is not 1; tests plant a proc tree with the file at 0, 1 and absent. Test first via a wip ref; nothing built this turn.",
       "issued_at": "2026-11-27T16:07:03Z",
       "minted_during": "interrupt",
       "caused_by": "W2632",
-      "last_worked": "2026-11-28T17:33:27Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T14:55:25Z",
+      "ticks_blocked": 0,
+      "completed": null,
+      "manifest": [
+        "katas/src/mikemol/katas/proctree.py",
+        "katas/tests/test_proctree.py"
+      ],
+      "size_class": "small"
     },
     {
       "symbol": "W3067",
@@ -70463,26 +70499,29 @@
     {
       "symbol": "W3068",
       "title": "W3059 residue: 'changed' snapshot files are unmeasured, and isolated.commit_isolated cannot refuse after the commit",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "snapshot"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3059"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Measure first: which tracked files a legitimate hook rewrites under the snapshot (so a content compare would not refuse a pass); then add 'changed' to missing(). Separately: isolated.commit_isolated runs the pre-commit INSIDE git commit, so a refusal after the hook is after the commit: decide a fail-closed shape (check before the commit, or a gate-only run) and card it",
-      "evidence": "2026-11-27T16:22:19Z: From github-82 R462 V14: the Not-done residue of W3059 r1 and r2 had no card. | 2026-11-28T17:33:15Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f); this card hardens a guard or answers a review finding. Real work in its own band; its edges are unchanged.",
+      "evidence": "2026-11-27T16:22:19Z: From github-82 R462 V14: the Not-done residue of W3059 r1 and r2 had no card. | 2026-11-28T17:33:15Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f); this card hardens a guard or answers a review finding. Real work in its own band; its edges are unchanged. | 2026-12-20T15:06:05Z: 2026-12-20 reading at 5ea7f73fc: hooks/src/mikemol/hooks/snapshot.py has neither missing() nor lock_lost(); both come from W3059's r1 to r4 (r4 ref 3f8559b45 carries them), and W3059 is working on r5 and unlanded. This card adds 'changed' to missing() and decides the commit_isolated shape, so it follows W3059.",
       "issued_at": "2026-11-27T16:22:10Z",
       "minted_during": "interrupt",
       "caused_by": "W3059",
-      "last_worked": "2026-11-28T17:33:15Z",
+      "last_worked": "2026-12-20T15:06:05Z",
       "ticks_blocked": 0,
-      "due": "20261211"
+      "due": "20261211",
+      "completed": null
     },
     {
       "symbol": "W3069",
       "title": "mutation runner: refuse a kill that an uncaught exception of a type the test did not assert caused",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "check_mutants"
@@ -70490,13 +70529,19 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "In check_mutants/mutate_runner.py classify a cell whose killing test failed by an UNCAUGHT exception whose type the test did not assert (an AttributeError through pytest.raises(ValueError)) as 'crashed', not 'killed', so a row that dies by crashing is surfaced and not credited (witness: W3022 r2's an-unstamped-text-names-a-reading row planted if False and died only because pytest.raises(ValueError) let an AttributeError through)",
-      "evidence": "2026-11-27T16:22:46Z: From github-82 R464 (finding 2, the mutation framework's): the reviewer's own wording, not mine. | 2026-11-28T17:33:17Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f); this card hardens the mutation framework against a class a review found. Real work in its own band; its edges are unchanged.",
+      "evidence": "2026-11-27T16:22:46Z: From github-82 R464 (finding 2, the mutation framework's): the reviewer's own wording, not mine. | 2026-11-28T17:33:17Z: 2026-11-28 W3147 (github-82's layers audit, second wave after the top 20 was re-read): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f); this card hardens the mutation framework against a class a review found. Real work in its own band; its edges are unchanged. | 2026-12-20T15:38:00Z: 2026-12-20 reading at 5ea7f73fc: the runner learns which test killed a cell from a node report a pytest plugin of its own writes (failing_nodes, check_mutants/mutate_runner.py line 1317, one JSON node id per line), and line 2031 prints killed by <first node>; nothing records HOW the test failed, so a row killed by an AttributeError that escaped a pytest.raises(ValueError) reads the same as one killed by an assertion. Design question to settle before building: 'an exception type the test did not assert' needs a rule. The plugin can record the failing call's exception type from its report hook, and the minimum honest rule is: failure by AssertionError or pytest's Failed counts as killed; a failure by any other exception type is reported killed-by-crash with the type named, since a mutant that makes code raise a new type is a different claim than one that changes a value. Whether that rule may also call a legitimate expected-exception test a crash goes to the host. Plan: extend the plugin's node report to a node id plus exception type, classify in the cell report, test first through a wip ref with the W3022 r2 plant (pytest.raises(ValueError) letting an AttributeError through); the report format is shared by every dist, so it goes through review. Nothing built this turn.",
       "issued_at": "2026-11-27T16:22:40Z",
       "minted_during": "interrupt",
       "caused_by": "W3022",
-      "last_worked": "2026-11-28T17:33:17Z",
+      "last_worked": "2026-12-20T15:38:00Z",
       "ticks_blocked": 0,
-      "due": "20261211"
+      "due": "20261211",
+      "completed": null,
+      "manifest": [
+        "check_mutants/mutate_runner.py",
+        "check_mutants/test_mutate_runner.py"
+      ],
+      "size_class": "medium"
     },
     {
       "symbol": "W3070",
@@ -70546,44 +70591,50 @@
     {
       "symbol": "W3072",
       "title": "W3059: an undamaged train refusal still names its culprit (flipping traindrive._refused damaged=False to True survives the whole suite)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3059"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "R483 V07, due before landing: add a traindrive test where a bad stack is refused by an undamaged gate and the verdict text names its entry (entry n/m) and not DAMAGED_NOTE; run the flip mutant (damaged=True in _refused) and show it killed",
-      "evidence": "",
+      "evidence": "2026-12-20T15:38:36Z: 2026-12-20 reading at 5ea7f73fc: traindrive._refused has no damaged parameter at HEAD, so the mutant this card kills does not exist there; the damaged parameter and the undamaged-control test come from W3059's r3 and r4 (W3059's evidence lists the W3072 control as built into r4 ref 3f8559b45). The card says before landing, so it rides with W3059's r5 and follows it.",
       "issued_at": "2026-11-27T17:48:27Z",
       "minted_during": "interrupt",
       "caused_by": "W3059",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T15:38:36Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3073",
       "title": "A damaged train round's record carries no gate facts for the damaged gate (the damaged gate is not kept among the round's gates, so jobs, cores, load and the invocation id are absent from the damaged round)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks",
         "telemetry"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3059"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "R483 V18: carry the damaged gate's output facts into the damaged round's record (a separate field, never a verdict): trainround facts_of over the damaged outcome's done text; the damaged gate is not cached as a verdict (r3 raises _DamagedError), so keep its outcome on the exception and read facts from it; witness: a damaged tip round records jobs and invocation id when the gate printed them",
-      "evidence": "",
+      "evidence": "2026-12-20T17:37:17Z: read: the damaged-gate outcome and its _DamagedError live in W3059's r-series, which has not landed (r5 is next in the host's order after the three-entry stack); this card keeps the damaged outcome on that exception, so it cannot start before W3059 lands",
       "issued_at": "2026-11-27T17:48:28Z",
       "minted_during": "interrupt",
       "caused_by": "W3059",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T17:37:17Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3074",
       "title": "snapshot.materialize repairs a tracked file that was replaced by a directory: today every later gate raises IsADirectoryError at snapshot._extract and the snapshot is wedged",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "hooks"
@@ -70591,18 +70642,19 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "R483 V23, present on r2 as well, outside R462's population: reproduce (replace a tracked file of the snapshot by a directory, run the next gate: IsADirectoryError at snapshot.py _extract), make materialize remove what stands where a file belongs before writing it, witness by forced interleaving (the hook replaces c.txt by a directory, the next gate on the same snapshot succeeds)",
-      "evidence": "",
+      "evidence": "2026-12-20T17:49:48Z: starting: reproduce in a base extract (x280) and prototype test-first; final cut on the post-landing base since snapshot.py may be touched by the landing | 2026-12-20T17:51:15Z: prototype in a base extract: two new tests in test_snapshot (a directory where a tracked file belongs; a file where a parent directory belongs) fail on base with IsADirectoryError and FileExistsError at snapshot._extract, and pass with a new _clear(dest, rel) called for each written path before the extract (11 snapshot tests pass); ruff and mypy strict clean. Three declared mutants rows drafted in a scratch file. Remaining: grid the rows, regenerate graph/sites/warrants, final cut on the post-landing base, review. | 2026-12-20T17:59:41Z: grid in a fresh base extract (x283, mutants.regex plus three rows, graph and baseline from base): a-directory-where-a-file-belongs-is-kept, a-file-where-a-parent-belongs-is-kept and a-path-is-extracted-without-being-cleared KILLED by the two new test_snapshot tests, control passing, baseline 30 with 0 rises; the _clear site KILLED by test_commit_isolated. Cell cpu about 36 s per row, so shard packing at the cut matters (150 s line). Remaining: cut on the post-landing base, regenerate graph and warrants, host review. Extracts x282 and x283 and their tars to be removed after landing.",
       "issued_at": "2026-11-27T17:48:36Z",
       "minted_during": "interrupt",
       "caused_by": "W3059",
-      "last_worked": null,
+      "last_worked": "2026-12-20T17:59:41Z",
       "ticks_blocked": 0,
-      "due": "20261211"
+      "due": "20261211",
+      "completed": null
     },
     {
       "symbol": "W3076",
       "title": "Writer: --update and --add flag or refuse a next step or evidence line that says the card waits on a W<n> or <repo>:W<n> missing from its blocked_on",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "pathsforward"
@@ -70610,17 +70662,18 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "nemik-25 relays github:R485 (luthen-observability:W3088): a stated wait in prose never enters the graph. REQUIREMENT: at --update and --add flag, or refuse, a next-step or evidence line saying the card waits on or is blocked on a <repo>:W<n> or W<n> (bare W<n> is the card's own repo) that is not in that card's blocked_on. WITNESS: a planted card whose next step reads 'waits on W3088' with an empty blocked_on is flagged. Decide flag versus refuse (a refusal arm needs the escape for evidence that quotes a peer's words), build in pathsforward test-first; when it refuses at write time tell nemik-25 so nemik retires its nemik-check refusal arm and keeps the census; no hurry (behind nemik's W2592 and W2613)",
-      "evidence": "",
+      "evidence": "2026-12-20T17:51:58Z: read nemik W2592 (blocked on luthen-observability:W3125 and others, v5 in progress) and W2613 (withdrawn): the card's no-hurry ordering is soft, not a blocker; starting the pathsforward side test-first in a base extract | 2026-12-20T17:55:05Z: prototype in a base extract of pathsforward: new module waitprose (unrecorded(prose, blocked_on) names the cards a present-tense waits on or blocked on phrase cites that blocked_on lacks; past tense, not, no longer and a bare citation are not waits) and ops._refuse_unrecorded_wait called from update (on the next step and the evidence line this write sets, against the block the card will hold, so the same call that records the block may carry the sentence) and from add (next step, blocked_on empty). DECISION: refuse, not flag, with the escape being to reword the reference or record the block; the refusal names the cards and the flags. Six new tests in test_waitprose (matcher, list, negations, update next step, update evidence, add) fail on base for the CLI three and pass after; whole pathsforward suite 1567 passed 1 skipped; ruff and mypy strict clean. Remaining: declared mutants rows and grid, BUILD and graph and warrant regeneration on the post-landing base, review; when it refuses at write time tell nemik-25 so nemik retires its nemik-check refusal arm. Extract x282 and x282.tar to be removed after landing.",
       "issued_at": "2026-11-27T17:56:41Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2615",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T17:55:05Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3077",
       "title": "Audit the cards W1592 bulk-blocked on W1667: release each whose next step does not need what W1667 and W2531 provide",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "pathsforward"
@@ -70628,31 +70681,35 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "github-82 2026-11-27: W1328's block was parking, not a dependency, and that holds for all of the cards parked behind W1667 (--blocked-on-list W1667 --all). For each: read its next_bounded_step, ask whether it needs anything W1667 (via W2531) provides; where not, give it a manifest and release it as W1328 was (blocked_on cleared, status ready, its line out of .claude/unmanifested-baseline.txt riding the next stack). LIST FIRST the ones on luthen's world-update chain or carrying an operator ruling (warrants), the costliest to leave parked; do it mechanically if the writer allows (--blocked-on-list, --update-many). Ranks after luthen's chain.",
-      "evidence": "",
+      "evidence": "2026-12-20T18:00:42Z: starting: list the cards parked on W1667 (bounded, newest first), read each next step for whether it needs what W1667 or W2531 provide; the releases (manifest, blocker cleared, baseline line deleted) ride a stack that also carries a real fall, so this tick is the reading only | 2026-12-20T18:01:07Z: reading, first batch (103 cards are open on W1667 per --blocked-on-list, newest first, 50 shown): W1466 (commit marks the card working at submit): next step reads commit_kata and calls the writer, needs nothing W1667 or W2531 provide, a parking block; W1535 (transcript warrants for W1008, W1113, W1153): next step is a warrants triage that waits on W1499 (itself parked on W1667) and on the operator for AskUserQuestion answers, not on W1667; both qualify for release with a manifest. Release mechanics, from W1667's own history: manifest set, blocked_on cleared, status ready, the card's line out of .claude/unmanifested-baseline.txt, and the baseline edit rides a stack that also carries a real fall (a release alone is refused by the pace guard); so releases batch into the next pack with a companion. Remaining to read: the other 101, luthen-chain and warrant-carrying first (W1473 and W1475 heartbeat and watchdog, W1465 and W1467 working marks, W1499 transcript answers).",
       "issued_at": "2026-11-27T18:12:47Z",
       "minted_during": "interrupt",
       "caused_by": "W1328",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T18:01:07Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3078",
       "title": "Stack-path readers keyed on the verdict word or exit code see a damaged W3059 run as a plain refusal: give each the damaged kind",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks",
         "telemetry"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3059"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "R484 clause 2 residue, named in the W3059 r4 message: a damaged run reports the one exit code (stackgate.DAMAGED_CODE = 1) and DAMAGED_NOTE on its verdict lines, but these readers see only the word REFUSED or the code and count it as a refusal: verdictlog and commit_span.emit_stack (the REFUSED word, spans and log records), trainround.emit (span status and verdict label: the round record already says damaged), traintel.emit (Stats, including a damaged gate counted in Stats.gates), trainverdict.write and trainlead.lead (the leader's code 1). For each: read the code, decide whether it needs its own kind (an exit code distinct from 1 needs the exit table) or reads the note, test first with a damaged train and a damaged stack, and close this card when each is either typed as damaged or declared a non-reader with its reason",
-      "evidence": "",
+      "evidence": "2026-12-20T18:01:57Z: read 2026-12-20: stackgate.DAMAGED_CODE and DAMAGED_NOTE are absent at base (git grep over hooks/src at 6f6248103 finds neither), because none of W3059 r1 to r4 has landed; the readers this card types name constants W3059 introduces, so it cannot start until r5 lands",
       "issued_at": "2026-11-27T18:13:40Z",
       "minted_during": "interrupt",
       "caused_by": "W3059",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T18:01:57Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3079",
@@ -78170,12 +78227,12 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "With a gate slot: add procrun to pkgbuild's dev group only and move tests/test_relcheck.py onto it, which removes 2 of the owed 3.",
-      "evidence": "2026-12-17T13:53:06Z: 2026-12-17 census: pkgbuild has no runtime dependencies, and five src modules plus tests/test_relcheck.py hold the subprocess pair. The test's pair can go on a dev-only edge; a module's needs a runtime edge. The lock and BUILD edits are only proved by the gate, and no host session is running. | 2026-12-20T03:11:10Z: 2026-12-19: slice proposed to the host as stack36 third entry: wheel._only becomes public wheel.only, test_wheel.py calls it, removing the private-member-access row for tests/test_wheel.py (value 14 to 13); awaiting the host verdict before building. | 2026-12-20T03:15:07Z: 2026-12-19 slice built for stack37 third entry: wip/mtools-W3468 b3b450573 (tree 4cf73fb99, parent W4043-r4 a4724b0f4): wheel._only is the public wheel.only with a contract docstring, test renamed to test_only_refuses_a_glob_with_zero_or_many_matches_naming_its_cardinality, mutants.regex def=only twice, the tests/test_wheel.py private-member-access row gone (14 to 13), warrant regenerated with prune (1 appended, 1 dropped). Extract x257 (removed): ruff, format, mypy, pytest ok; mutant lint empty; cells only, many-matches-accepted, no-matches-accepted killed. Shard dry and pace guard over all fourteen stack paths: None. The only _only left in the tree is pycodemod test_observed own helper. | 2026-12-20T03:24:58Z: 2026-12-19 host review of stack37 entry 3: REVISE (the _only to only rename is a linter relabel: no caller outside tests, SystemExit not a public refusal, premise false because install reaches it through a replaced venv.EnvBuilder.create). Recut as wip/mtools-W3468-r2 25c323310 (parent a4724b0f4): wheel.py and mutants.regex untouched, _only private; test now parametrized over 0 and 2 site-packages through install with the whole message compared (F2), the pyproject row stays removed. Extract x258 (removed): ruff, format, mypy (disallow_any_expr accepts the replacement), pytest ok; lint empty; cells _only, many-matches-accepted, no-matches-accepted killed. Dry runs None. N1 carded as W4050. | 2026-12-20T05:21:46Z: landed 6d071c976 (reviewed tip 25c323310, stack37 entry 3, gate pass, pushed): slice 2 of the owed 3, pkgbuild test_wheel.py reaches the one-site-packages refusal through install and the private-member-access row left pkgbuild/pyproject.toml (14 to 13). Landed diff against the reviewed tip is the two queue files only. Remains: tests/test_relcheck.py on procrun (dev-only edge) and the five src subprocess modules (runtime edge, vendoring check first). | 2026-12-20T05:28:21Z: slice 3 built as wip/mtools-W3468-s3 b39eb1115 on 6d071c976: pkgbuild/pyproject.toml 12+/2- (dev dep, uv source, isort third-party, drops the test_relcheck row, 13 to 11), BUILD.bazel 7+/1-, uv.lock 17+/1- (adds mikemol-procrun only), tests/test_relcheck.py 4+/5-. Extract x259 under my scratchpad (ruff, format, mypy, pytest ok, gen_warrants no change) removed with plain rm -r of the directory and its tar. Not yet reviewed or submitted. | 2026-12-20T05:37:30Z: stack38 (W3468 slice 3 b39eb1115, then W3997 r2 558059739) passed host review (github R1350) and was submitted with --freeze-ref 558059739 after fresh guards (origin/main 6d071c976, in-gate empty, no bazel). Holes carded: W4051 (no gate cell runs sdist-tests) and W4052 (no gate compares uv.lock with pyproject). Gate running in the background; the gate must show all 18 pkgbuild test targets still collect with legacy_create_init = 0. | 2026-12-20T05:40:03Z: 2026-12-20: submit of stack38 (freeze-ref 558059739) REFUSED before the gate (rc=1, W1704 preflight, nothing landed, HEAD 6d071c976): stacktypes.real_types runs pkgbuild live .venv mypy over the tip snapshot, and that venv has no mikemol-procrun installed (site-packages lists the editable pkgbuild only), so tests/test_relcheck.py:22 fails import-not-found plus eight Any cascades. Same cause class as W3984 (preflight reads the live venv, not the tip), but the sibling is ABSENT here, not stale. My extract run passed because the extract carried procrun. Slot word spent by the refused submit. The venv refresh is a live-checkout change and not mine to do unasked: asked the host. | 2026-12-20T05:41:59Z: 2026-12-20 venv stopgap per host ruling (W3984 second instance): BEFORE HEAD 6d071c976 and git status --porcelain --untracked-files=no -- procrun pkgbuild empty. Ran env -C pkgbuild uv pip install --python .venv/bin/python ../procrun (non-editable): Installed mikemol-procrun==0.1.0 from the live procrun tree. AFTER status empty, HEAD 6d071c976; installed site-packages mikemol/procrun/proc.py hash-object 421a21787a9a708498c82ed3e3c9d9359fc720b9 equals 6d071c976:procrun/src/mikemol/procrun/proc.py. Slot word not yet given; resubmit waits on it. | 2026-12-20T06:03:47Z: 2026-12-20 slice 3 landed ff589a305 (stack38 entry A, reviewed tip b39eb1115, landed tip da22e87a2): diff of the landed tip over reviewed 558059739 is the two queue files only. pkgbuild/pyproject.toml 13 to 11; tests/test_relcheck.py through procrun.capture. Remaining on W3468: five pkgbuild src subprocess modules (environments, privacycheck, relcheck, sdisttests, twinecheck), each needing a runtime edge and a vendoring check. Holes carded W4051, W4052; venv stopgap carded on W3984.",
+      "next_bounded_step": "Host ask pending (W4054 companion): approve pkgbuild gaining a runtime dependency on mikemol-procrun (precedent W3967), then slice 4 moves one module (relcheck) through procrun.capture and drops its exemption pair: fall 2",
+      "evidence": "2026-12-17T13:53:06Z: 2026-12-17 census: pkgbuild has no runtime dependencies, and five src modules plus tests/test_relcheck.py hold the subprocess pair. The test's pair can go on a dev-only edge; a module's needs a runtime edge. The lock and BUILD edits are only proved by the gate, and no host session is running. | 2026-12-20T03:11:10Z: 2026-12-19: slice proposed to the host as stack36 third entry: wheel._only becomes public wheel.only, test_wheel.py calls it, removing the private-member-access row for tests/test_wheel.py (value 14 to 13); awaiting the host verdict before building. | 2026-12-20T03:15:07Z: 2026-12-19 slice built for stack37 third entry: wip/mtools-W3468 b3b450573 (tree 4cf73fb99, parent W4043-r4 a4724b0f4): wheel._only is the public wheel.only with a contract docstring, test renamed to test_only_refuses_a_glob_with_zero_or_many_matches_naming_its_cardinality, mutants.regex def=only twice, the tests/test_wheel.py private-member-access row gone (14 to 13), warrant regenerated with prune (1 appended, 1 dropped). Extract x257 (removed): ruff, format, mypy, pytest ok; mutant lint empty; cells only, many-matches-accepted, no-matches-accepted killed. Shard dry and pace guard over all fourteen stack paths: None. The only _only left in the tree is pycodemod test_observed own helper. | 2026-12-20T03:24:58Z: 2026-12-19 host review of stack37 entry 3: REVISE (the _only to only rename is a linter relabel: no caller outside tests, SystemExit not a public refusal, premise false because install reaches it through a replaced venv.EnvBuilder.create). Recut as wip/mtools-W3468-r2 25c323310 (parent a4724b0f4): wheel.py and mutants.regex untouched, _only private; test now parametrized over 0 and 2 site-packages through install with the whole message compared (F2), the pyproject row stays removed. Extract x258 (removed): ruff, format, mypy (disallow_any_expr accepts the replacement), pytest ok; lint empty; cells _only, many-matches-accepted, no-matches-accepted killed. Dry runs None. N1 carded as W4050. | 2026-12-20T05:21:46Z: landed 6d071c976 (reviewed tip 25c323310, stack37 entry 3, gate pass, pushed): slice 2 of the owed 3, pkgbuild test_wheel.py reaches the one-site-packages refusal through install and the private-member-access row left pkgbuild/pyproject.toml (14 to 13). Landed diff against the reviewed tip is the two queue files only. Remains: tests/test_relcheck.py on procrun (dev-only edge) and the five src subprocess modules (runtime edge, vendoring check first). | 2026-12-20T05:28:21Z: slice 3 built as wip/mtools-W3468-s3 b39eb1115 on 6d071c976: pkgbuild/pyproject.toml 12+/2- (dev dep, uv source, isort third-party, drops the test_relcheck row, 13 to 11), BUILD.bazel 7+/1-, uv.lock 17+/1- (adds mikemol-procrun only), tests/test_relcheck.py 4+/5-. Extract x259 under my scratchpad (ruff, format, mypy, pytest ok, gen_warrants no change) removed with plain rm -r of the directory and its tar. Not yet reviewed or submitted. | 2026-12-20T05:37:30Z: stack38 (W3468 slice 3 b39eb1115, then W3997 r2 558059739) passed host review (github R1350) and was submitted with --freeze-ref 558059739 after fresh guards (origin/main 6d071c976, in-gate empty, no bazel). Holes carded: W4051 (no gate cell runs sdist-tests) and W4052 (no gate compares uv.lock with pyproject). Gate running in the background; the gate must show all 18 pkgbuild test targets still collect with legacy_create_init = 0. | 2026-12-20T05:40:03Z: 2026-12-20: submit of stack38 (freeze-ref 558059739) REFUSED before the gate (rc=1, W1704 preflight, nothing landed, HEAD 6d071c976): stacktypes.real_types runs pkgbuild live .venv mypy over the tip snapshot, and that venv has no mikemol-procrun installed (site-packages lists the editable pkgbuild only), so tests/test_relcheck.py:22 fails import-not-found plus eight Any cascades. Same cause class as W3984 (preflight reads the live venv, not the tip), but the sibling is ABSENT here, not stale. My extract run passed because the extract carried procrun. Slot word spent by the refused submit. The venv refresh is a live-checkout change and not mine to do unasked: asked the host. | 2026-12-20T05:41:59Z: 2026-12-20 venv stopgap per host ruling (W3984 second instance): BEFORE HEAD 6d071c976 and git status --porcelain --untracked-files=no -- procrun pkgbuild empty. Ran env -C pkgbuild uv pip install --python .venv/bin/python ../procrun (non-editable): Installed mikemol-procrun==0.1.0 from the live procrun tree. AFTER status empty, HEAD 6d071c976; installed site-packages mikemol/procrun/proc.py hash-object 421a21787a9a708498c82ed3e3c9d9359fc720b9 equals 6d071c976:procrun/src/mikemol/procrun/proc.py. Slot word not yet given; resubmit waits on it. | 2026-12-20T06:03:47Z: 2026-12-20 slice 3 landed ff589a305 (stack38 entry A, reviewed tip b39eb1115, landed tip da22e87a2): diff of the landed tip over reviewed 558059739 is the two queue files only. pkgbuild/pyproject.toml 13 to 11; tests/test_relcheck.py through procrun.capture. Remaining on W3468: five pkgbuild src subprocess modules (environments, privacycheck, relcheck, sdisttests, twinecheck), each needing a runtime edge and a vendoring check. Holes carded W4051, W4052; venv stopgap carded on W3984. | 2026-12-20T16:20:37Z: 2026-12-20 companion survey for W4054 (read at main 6f6248103): importdag W3462 is blocked on W3495 (paperkit repin); pycodemod's one real entry is funcnames' private SQLAlchemy registry import, the module's own job, so removing it would only relabel; pathwalk, mutantcell, transcriptstruct, atomicwrite hold only tests assert, which cannot honestly fall; pathsforward digest and payload are Codon-constrained; gmailstruct's four test entries are planted tokens; hooks standing_facts keeps a deliberate deferred import. Remaining real falls need a runtime procrun edge: pkgbuild has five modules, each one subprocess import and one call, outside consumer paperkit pins pkgbuild at 754dcf978. no commit: reading only.",
       "issued_at": "2026-12-06T01:49:51Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-20T06:03:47Z",
+      "last_worked": "2026-12-20T16:20:37Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -78704,12 +78761,12 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-10T06:03:17Z: 2026-12-10: follow-up to W3493: the adapter's two entries leave when importdag depends on mikemol.procrun at runtime; paperkit pins importdag by git subdirectory (paperkit/pyproject.toml:374), so its repin comes first.",
+      "next_bounded_step": "Standing companion under the operator ruling relayed by the host (github:W120): importdag's childproc moves to procrun, its two rules go; paperkit's repin consequence is the one the W4062 letter in paperkit's inbox already covers, so extend that letter rather than writing a new one; its own stack entry, cut on its turn.",
+      "evidence": "2026-12-10T06:03:17Z: 2026-12-10: follow-up to W3493: the adapter's two entries leave when importdag depends on mikemol.procrun at runtime; paperkit pins importdag by git subdirectory (paperkit/pyproject.toml:374), so its repin comes first. | 2026-12-20T17:48:05Z: 2026-12-20 host grant: carve as a standing companion so no stack waits on a companion survey again; first read childproc's two call sites and whether importdag's wheel is vendored anywhere (grep the fleet first).",
       "issued_at": "2026-12-10T04:19:54Z",
       "minted_during": "interrupt",
       "caused_by": "W3493",
-      "last_worked": "2026-12-10T06:03:17Z",
+      "last_worked": "2026-12-20T17:48:05Z",
       "ticks_blocked": 0
     },
     {
@@ -89166,20 +89223,31 @@
     {
       "symbol": "W4054",
       "title": "The submit preflight refuses a stack whose import graph differs from its sources, by dist, before it takes a gate slot",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-20T06:54:21Z: 2026-12-20 host batch 138, retro github:R1351, due 2026-12-31, does not block the W3984 recut. Cause: W3984's hooks entry added imports (stacktypes imports payload, its test imports runproc) without regenerating hooks/dag.bzl and graph.json; every local check ran in an extract venv that imports all of src, so only //hooks:graph_fresh inside the gate would have caught it. Fix: a check beside real_types in the preflight that runs the importdag freshness check for each dist the stack touches over the tip snapshot. Plants: a snapshot whose src adds an import with no regenerated graph is refused naming the dist; a regenerated one passes.",
+      "blocked_on": [
+        "W4063"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "Next after stack47 lands, ahead of W3014: test first via a wip ref: a stack whose src adds an import without a regenerated graph is refused before any bazel invocation, naming the dist; a regenerated one passes. Then the check beside real_types in the preflight, importdag graph --check per touched dist over the tip snapshot.",
+      "evidence": "2026-12-20T06:54:21Z: 2026-12-20 host batch 138, retro github:R1351, due 2026-12-31, does not block the W3984 recut. Cause: W3984's hooks entry added imports (stacktypes imports payload, its test imports runproc) without regenerating hooks/dag.bzl and graph.json; every local check ran in an extract venv that imports all of src, so only //hooks:graph_fresh inside the gate would have caught it. Fix: a check beside real_types in the preflight that runs the importdag freshness check for each dist the stack touches over the tip snapshot. Plants: a snapshot whose src adds an import with no regenerated graph is refused naming the dist; a regenerated one passes. | 2026-12-20T14:38:03Z: 2026-12-20 host (github:R1357 round, after the stack46 gate refused at //hooks:graph_fresh after about 100 minutes of gate): this is the second stale-import-graph miss (stack39 R1 caught in review, stack46 in the gate), and a card note is the weakest layer. Raised to run next after stack47 lands, ahead of W3014. Nothing else I hold outranks it: the open work is W4060, W3014, W3017, W4057, W3059 r5 and the bazel_admit recut, all behind the stack. | 2026-12-20T15:47:37Z: 2026-12-20 begun after stack47 landed (6f6248103): first reading is where real_types sits in the submit preflight, so the graph check goes beside it. | 2026-12-20T16:17:03Z: wip ref wip/W4054-stack-graph-fresh a21387774 tree efd5acd6e on base 6f6248103 (99 files). Red run: tests/test_stackgraph.py fails at collection, ImportError cannot import name stackgraph, before the module existed. Real generator, no bazel: unchanged hooks tree returns nothing; one import planted in a test with graph.json and dag.bzl left as they were returns hooks: graph --check: hooks/graph.json is STALE: run --write, and the same for dag.bzl. Covered dists: those committing graph.json at base, hooks and fence (git ls-files). 14 cells KILLED with control passing, baseline stays 30; shard_dry None; pace guard refuses: hooks py-only paths need a companion fall. | 2026-12-20T16:23:24Z: 2026-12-20 host review of a21387774 (batch 145, github:R1358): REVISE. R1 the lint runs the checkout importdag venv, not the gate's generator built from the tip: it must run the snapshot's own importdag and sibling sources first on the path (W3984 staging precedent), check every graph-committing dist when the stack touches importdag or a dist it imports, add a test where snapshot and checkout generators disagree, and replace the row pinning the checkout choice. R2 the lint sits in stackrun.run_stack only, while commit_kata hands seams to train_lead first and traindrive lints nothing, and single commits have no lint: run the chained lint on each stack's tip before train_lead with a test that a refused stack never reaches train_lead, and cover single commits or card them as a blocker. Non-blocking: name the three renamed labels in the body, rename no-package-is-taken-as-fresh (IndexError crash) and a-missing-generator-passes (exit 127 refusal) to say what the mutant does, report that test_stackgraph joins four other cells test lists. Companion ruling: procrun runtime edge approved for pkgbuild slice 4 (W3468, relcheck, fall 2) or importdag (W3495); paperkit inbox letter citing mtools:W3467 and the pin form before it lands; own card and cut disjoint from W4054. no commit: review recorded. | 2026-12-20T16:33:57Z: 2026-12-20 host condition: W4063 (the train and single-commit lint paths) sits in blocked_on so W4054 cannot close while the preflight covers only the stack-alone path; its witness is a test that a refused stack never reaches train_lead. W3014 s1 passed review; it and W4054 r2 ride one stack, W4062 is its own entry. no commit: ruling recorded. | 2026-12-20T16:41:22Z: r2 in scratch: snapshot-own generator (python -m mikemol.importdag.graph with snapshot importdag/src and closed sibling sources first on PYTHONPATH), all committed graphs judged when importdag or a named sibling is touched; 19 tests in test_stackgraph and test_commit_stack pass, ruff and mypy strict clean, MUTATE_LINT silent, graph/sites/warrants regenerated; 14 grid cells running | 2026-12-20T16:49:53Z: r2 cut sent to the host: wip ref wip/W4054-stack-graph-fresh-r2 tip 1b56d22f1, tree 6256d3c0c, two-entry stack with W3014 s1 first; 114 tests pass, 19 cells killed, shard_dry None, pace guard refuses as a py-only stack and awaits W4062; extracts x274 x275 x276 x277 x278 and tars under the session scratchpad are removed after landing | 2026-12-20T17:03:13Z: r2 passed batch 146; r3 cut sent: wip ref wip/W4054-stack-graph-fresh-r3 tip 806559f7a, tree 5f1c3f3c8 (N1: the child's PYTHONPATH is the staged sources alone, decoy test red against r2 with ModuleNotFoundError; N3: two warrants match their docstrings; row for path order replaced by the-child-inherits-the-callers-path); W3014 blobs unchanged; R2 stays with W4063 | 2026-12-20T18:19:48Z: 2026-12-20 stack55 REFUSED by the gate (rc=1, nothing landed, HEAD 6f62481, culprit entry 2/3 W4054): //hooks:test_stackgraph red under bazel in 1.8 s, 9 of 12 tests fail with the generator child failing to start: Error while finding module specification for mikemol.importdag.graph (ModuleNotFoundError: No module named mikemol.importdag), the child being the test venv python (_test_stackgraph.venv/bin/python3) with PYTHONPATH the snapshot's staged sources only. The three pure tests pass; the 9 are the ones that run the real child over a snapshot-held stand-in generator. Same tests pass in a base-hooks extract under the live hooks venv (20 tests). The target prints the implicit __init__.py creation warning, as all 656 hooks test targets do; reading, not yet confirmed: bazel's created mikemol/__init__.py makes mikemol a regular package in the test venv, so the snapshot's namespace portion on PYTHONPATH is ignored (the decoy class W4054 r3 tested only for the CALLER's PYTHONPATH, not for the child interpreter's own site). Not adjusted, not resubmitted: brought to the host.",
       "issued_at": "2026-12-20T06:54:15Z",
       "minted_during": "interrupt",
       "caused_by": "W3984",
-      "last_worked": "2026-12-20T06:54:21Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T18:19:48Z",
+      "ticks_blocked": 0,
+      "completed": null,
+      "manifest": [
+        "hooks/src/mikemol/hooks/stackgraph.py",
+        "hooks/src/mikemol/hooks/commit_kata.py",
+        "hooks/tests/test_stackgraph.py",
+        "hooks/tests/test_commit_stack.py",
+        "hooks/mutants.regex"
+      ],
+      "size_class": "medium"
     },
     {
       "symbol": "W4055",
@@ -89263,7 +89331,7 @@
     {
       "symbol": "W4059",
       "title": "pycodemod: tests kill the three survivors run_pytest, measure and run_tool, and its mutants baseline falls to zero",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "file:pycodemod/mutants-baseline.txt",
@@ -89271,14 +89339,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Write direct tests for cli_observe.run_pytest, cli_typealias.measure and cli_typedargs.run_tool; run each site and read it KILLED; write the baseline with the runner's --write-baseline from the cell reports; stack it as the companion fall for W3015.",
-      "evidence": "2026-12-20T11:43:24Z: Cut wip/mtools-W4059-s1 61427bfe0 tree 850b59433 on origin/main 5ea7f73fc, six files by plumbing from a throwaway extract named x272 in the scratchpad (and its tar x272.tar), removed by plain rm after landing. Each of the three cells reads KILLED with its control passing on the unmutated module: cli_observe.py::run_pytest by test_the_default_runner_hands_its_arguments_to_pytest_and_returns_its_code, cli_typealias.py::measure by test_each_type_statement_is_one_finding, cli_typedargs.py::run_tool by test_the_default_runner_returns_the_childs_code_and_both_streams_from_the_given_directory. Baseline written by mutate_runner --write-baseline (0 cells). ruff, format, mypy strict clean on the three test files; gen_warrants appended 6. shard_dry None and pace_guard None. Not submitted: waits on host review and a slot word. | 2026-12-20T12:21:31Z: R1 recut as wip/mtools-W4059-s2 807e72ef1 (tree 408b544eb): given is list[list[str]] and fake takes args: list[str]. 19 tests pass, ruff and mypy strict clean, the three cells KILLED with control passing, baseline 0. Part of combined tip wip/mtools-stack45-tip 50ab0da1d, W4059 first. Extract x272 is removed with rm -r after landing.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-20T11:43:24Z: Cut wip/mtools-W4059-s1 61427bfe0 tree 850b59433 on origin/main 5ea7f73fc, six files by plumbing from a throwaway extract named x272 in the scratchpad (and its tar x272.tar), removed by plain rm after landing. Each of the three cells reads KILLED with its control passing on the unmutated module: cli_observe.py::run_pytest by test_the_default_runner_hands_its_arguments_to_pytest_and_returns_its_code, cli_typealias.py::measure by test_each_type_statement_is_one_finding, cli_typedargs.py::run_tool by test_the_default_runner_returns_the_childs_code_and_both_streams_from_the_given_directory. Baseline written by mutate_runner --write-baseline (0 cells). ruff, format, mypy strict clean on the three test files; gen_warrants appended 6. shard_dry None and pace_guard None. Not submitted: waits on host review and a slot word. | 2026-12-20T12:21:31Z: R1 recut as wip/mtools-W4059-s2 807e72ef1 (tree 408b544eb): given is list[list[str]] and fake takes args: list[str]. 19 tests pass, ruff and mypy strict clean, the three cells KILLED with control passing, baseline 0. Part of combined tip wip/mtools-stack45-tip 50ab0da1d, W4059 first. Extract x272 is removed with rm -r after landing. | 2026-12-20T15:47:18Z: Landed 2026-12-20 as e2a8077027b493325a36505d8640f2e1d1ef2ab1 (tree 408b544eb), pushed to origin/main in stack47 with W3015. Gate passed. pycodemod/mutants-baseline.txt is header-only (0 cells). Scratch extract x272 and its tar in the session scratchpad are removed with rm -r after this entry.",
       "issued_at": "2026-12-20T11:34:44Z",
       "minted_during": "interrupt",
       "caused_by": "W2448",
-      "last_worked": "2026-12-20T12:21:31Z",
+      "last_worked": "2026-12-20T15:47:18Z",
       "ticks_blocked": 0,
-      "completed": null,
+      "completed": "20261220T154718Z",
       "manifest": [
         "pycodemod/mutants-baseline.txt",
         "pycodemod/rubric.tsv",
@@ -89321,6 +89389,336 @@
       "next_bounded_step": "Test first: restart on round {W120,W207,W422}, re-publish with the same members and a new timestamp, assert no exit 8; a changed membership still exits 8; then fix the baseline read in mikemol.hooks.watchdog.",
       "evidence": "",
       "issued_at": "2026-12-20T12:21:24Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4062",
+      "title": "pkgbuild gains mikemol-procrun at runtime and relcheck starts git through it, dropping relcheck's two exemptions (companion fall 2)",
+      "status": "ready",
+      "enables": [
+        "W4054"
+      ],
+      "touches": [
+        "paydown",
+        "file:pkgbuild/pyproject.toml!w"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Letter to paperkit inbox first (cite mtools:W3468 and mtools:W3467, give the git-subdirectory pin form), then test-first in a scratch extract: git archive failure through procrun.capture_bytes keeps a refusal, then pyproject runtime dependency, uv.lock, BUILD, relcheck.py, mutants rows; cut disjoint from W4054.",
+      "evidence": "2026-12-20T16:41:18Z: paperkit inbox letter written (inbox/2026-12-20-mtools-pkgbuild-will-need-procrun-at-runtime.md in paperkit; notice only, no paperkit file touched), before the companion is built or landed, per the host ruling | 2026-12-20T16:57:57Z: cut sent to the host: wip ref wip/W4062-pkgbuild-procrun-runtime tip a9d8dafdd, tree d67f764c1 (seven pkgbuild files); relcheck.checkout through procrun.capture_bytes, runtime dependency and legacy_create_init on the tool binaries, pyproject rule count 11 to 9; 123 pkgbuild tests pass; shard_dry and pace guard admit over W4062 alone and over the three-entry tip 1b36eba50; uv.lock written from the scan template, not regenerated by uv; extracts x279 and tars removed after landing | 2026-12-20T17:03:14Z: s2 cut: uv.lock regenerated by uv lock online with the cache inside the extract, from the base lock: 40 packages, bytes identical (blob 0fd9a2ca8) to the lock written by hand from the scan template; wip ref wip/W4062-pkgbuild-procrun-runtime-s2 tip 453732e0b, same tree d67f764c1 as s1 | 2026-12-20T17:10:56Z: s3 cut (host review R1360 REVISE): wip/W4062-pkgbuild-procrun-runtime-s3 = adb5f1529 tree ee1ea2189, 10 files; publish.yml build-job PYTHONPATH gains procrun/src (R1); wheel.py docstring and README row no longer say install-only stdlib (N1, docs corrected, import kept eager); row renamed an-archive-failure-is-handed-to-tar (N3), KILLED in the grid with control passing; 123 pkgbuild tests, ruff, mypy clean; three-entry tip wip/W4062-three-entry-tip-s3 = abdedfc6f tree ae7017c7b, delta from the earlier tip is exactly those 4 files; shard_dry and pace_guard None for the three-entry stack and for W4062 alone. publish-workflow check carded as W4065. Extract dirs x281 and pub.tar to be removed after landing. | 2026-12-20T17:13:09Z: submitted with the host's slot word: three-entry stack W3014, W4054 r3, W4062 s3, freeze-ref abdedfc6f, background task bi0sg5u5d; guards read fresh before it: origin/main 6f6248103, in-gate [], no bazel, wip tip equals reviewed tip | 2026-12-20T18:20:01Z: 2026-12-20 the three-entry submit was REFUSED by the gate on //hooks:test_stackgraph (entry 2, W4054 r3); nothing landed, HEAD 6f62481; this entry was not at fault. Brought to the host with the failure text; W4062 s3 stays as reviewed (adb5f1529) and rides the recut chain unchanged.",
+      "issued_at": "2026-12-20T16:23:57Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3468",
+      "last_worked": "2026-12-20T18:20:01Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4063",
+      "title": "The chained submit lint runs on each stack's own tip before train_lead, and a single commit runs it too",
+      "status": "working",
+      "enables": [
+        "W4054"
+      ],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Test first: a stack the lint refuses never reaches train_lead (commit_kata.py:1030 hands seams to train_lead before stackrun's lint); then cover single commits or card them as a blocker on W4054.",
+      "evidence": "2026-12-20T16:58:03Z: reading stackrun.run_stack lint and trainlead.train_lead to place the chained lint on each stack's own tip before the lead takes the stack | 2026-12-20T17:13:26Z: prototype in a base extract: new test in test_traindrive fails on base (codes 0,0,0, no lint in the train) and passes with the lint folded into the round's gate (17 tests pass); the lint refusal is a gate result (code 1, the lint's lines) so bisection attributes it; ruff and mypy strict clean. Final cut waits for the three-entry landing, since it adds an import edge traindrive to stackmutants and runproc and so touches generated graph, sites and warrants. Remaining: declared mutants rows, regenerate checklist, cut on the post-landing base. | 2026-12-20T17:36:27Z: drafted three declared mutants rows for the lint in the round's gate (the lint skipped, the prefix judged without its last group, a refusal read as a green gate); kept as a scratch rows file until the post-landing cut, since the grid needs the regenerated graph on that base | 2026-12-20T17:48:20Z: 2026-12-20 host ruling: this card is part of the fail-fast gate push carded as W4071; order after the stack55 landing check is this card, then a pack of W4061 plus a standing companion.",
+      "issued_at": "2026-12-20T16:23:58Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4054",
+      "last_worked": "2026-12-20T17:48:20Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4064",
+      "title": "A stack's builder gives each entry its own version of a shared generated file, or names a stack whose entries share one",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "file:hooks/src/mikemol/hooks/stackland.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read stackland.build and stacksnap.freeze, then decide per-entry blobs or a refusal that names the shared generated file; test first",
+      "evidence": "",
+      "issued_at": "2026-12-20T16:51:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4065",
+      "title": "A check reads publish.yml's PYTHONPATH against pkgbuild's runtime dependencies, so a new edge cannot break release-check unseen",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pkgbuild"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write a test that parses the build job's PYTHONPATH and requires every path-source runtime dependency of pkgbuild to appear on it; supply the workflow file as bazel data.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:10:51Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4066",
+      "title": "A single commit runs the chained lint before its gate, as a stack and a train now do",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "stackgraph"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Find where commit() gates one commit and put the lint chain before it, test-first with a stale-graph stand-in.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:13:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4063",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4067",
+      "title": "pkgbuild twinecheck starts its child through procrun, and its two per-file ruff entries go",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read the module's one subprocess import and call, test first move the call to procrun.capture, drop its two per-file ruff entries from pkgbuild/pyproject.toml (fall 2); its own stack entry, cut on its turn, W4062 shape.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:47:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4068",
+      "title": "pkgbuild privacycheck starts its child through procrun, and its two per-file ruff entries go",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read the module's one subprocess import and call, test first move the call to procrun.capture, drop its two per-file ruff entries from pkgbuild/pyproject.toml (fall 2); its own stack entry, cut on its turn, W4062 shape.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:47:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4069",
+      "title": "pkgbuild sdisttests starts its child through procrun, and its two per-file ruff entries go",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read the module's one subprocess import and call, test first move the call to procrun.capture, drop its two per-file ruff entries from pkgbuild/pyproject.toml (fall 2); its own stack entry, cut on its turn, W4062 shape.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:47:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4070",
+      "title": "pkgbuild environments starts its child through procrun, and its two per-file ruff entries go",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read the module's one subprocess import and call, test first move the call to procrun.capture, drop its two per-file ruff entries from pkgbuild/pyproject.toml (fall 2); its own stack entry, cut on its turn, W4062 shape.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:47:57Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4071",
+      "title": "The gate runs graph freshness, mypy, ruff and the lock checks before the mutants shards, so a cheap red costs seconds",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "gate-order"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read the gate's check order, then card the reorder per check with its measured cost; W4063 is the same push (the lint before the train's gate).",
+      "evidence": "2026-12-20T17:48:19Z: 2026-12-20 host ruling: W4063 (the chained lint before the train's gate, prototyped, final cut after the three-entry landing) is part of the same fail-fast push; W4066 is its single-commit half.",
+      "issued_at": "2026-12-20T17:47:57Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": "2026-12-20T17:48:19Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4072",
+      "title": "The preflight refuses a maybe-result return (X | None) and object or Any annotations in changed code, so review need not",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "preflight"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Find where the preflight reads changed code, test first with a changed function returning X | None and one annotated object; list the existing uses as a baseline.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:47:58Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4073",
+      "title": "A query lists every reader of a dataclass field or return value whose meaning a change alters, and the author runs it before cutting",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "preflight"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Build the reader query over the import graph and the AST (field access, unpacking, positional use); witness: it finds W3015's moved=False readers.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:47:58Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4074",
+      "title": "A child process the tool starts with a PYTHONPATH gets a decoy-package test as standard, checked before the cut",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "preflight"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write the standard decoy test in two shapes: a regular mikemol/__init__.py on the caller's PYTHONPATH, and one where the child interpreter's OWN site would find it (a .pth in a site directory it would process, shown to reach the child without -S); make the preflight name a PYTHONPATH child that lacks either.",
+      "evidence": "2026-12-20T18:22:48Z: 2026-12-20 host ruling after the stack55 refusal: a decoy on the caller's path is not enough, because under bazel the test venv holds a regular mikemol and PEP 420 lets a regular package found anywhere on sys.path beat a namespace portion found earlier. The standard test must also place the decoy where the child's own site finds it, red without the -S flag W4054 r4 adds.",
+      "issued_at": "2026-12-20T17:47:59Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": "2026-12-20T18:22:48Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4075",
+      "title": "Make the tests-assert exemption unnecessary by redesign; design note first (no waiver, retired list or relabel)",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write a design note under .claude/design: what change to the code, the tool or the rule's configuration lets the rule hold with no exemption; bring it to the host for review before any code.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:47:59Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4076",
+      "title": "Make pathsforward digest.py and payload.py hold the rule under Codon's constraints with no exemption; design note first",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write a design note under .claude/design: what change to the code, the tool or the rule's configuration lets the rule hold with no exemption; bring it to the host for review before any code.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:48:00Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4077",
+      "title": "Make hooks standing_facts need no deferred import so the rule holds with no exemption; design note first",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write a design note under .claude/design: what change to the code, the tool or the rule's configuration lets the rule hold with no exemption; bring it to the host for review before any code.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:48:00Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4078",
+      "title": "Make pycodemod funcnames need no import of SQLAlchemy's private _registry, so no exemption; design note first",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write a design note under .claude/design: what change to the code, the tool or the rule's configuration lets the rule hold with no exemption; bring it to the host for review before any code.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:48:01Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4079",
+      "title": "Make gmailstruct's planted test tokens need no exemption so the rule holds; design note first",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write a design note under .claude/design: what change to the code, the tool or the rule's configuration lets the rule hold with no exemption; bring it to the host for review before any code.",
+      "evidence": "",
+      "issued_at": "2026-12-20T17:48:01Z",
       "minted_during": "interrupt",
       "caused_by": "github:W120",
       "last_worked": null,
