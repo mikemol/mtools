@@ -168,6 +168,7 @@ GRAPH = {
         "src/mikemol/hooks/stackdrift.py",
         "src/mikemol/hooks/stackempty.py",
         "src/mikemol/hooks/stackfreeze.py",
+        "src/mikemol/hooks/stackgraph.py",
         "src/mikemol/hooks/stackimports.py",
         "src/mikemol/hooks/stackmutants.py",
         "src/mikemol/hooks/stackpin.py",
@@ -1118,6 +1119,15 @@ GRAPH = {
         "src/mikemol/hooks/isolated.py",
         "src/mikemol/hooks/snapshot.py",
         "src/mikemol/hooks/strayworktree.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "src/mikemol/hooks/stackgraph.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/stackmutants.py",
+        "src/mikemol/hooks/stacktypes.py"
       ],
       "reads": [],
       "typing_only": []
@@ -3450,6 +3460,14 @@ GRAPH = {
       "typing_only": [
         "src/mikemol/hooks/isolated.py"
       ]
+    },
+    "tests/test_stackgraph.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/stackgraph.py"
+      ],
+      "reads": [],
+      "typing_only": []
     },
     "tests/test_stackimports.py": {
       "imports": [

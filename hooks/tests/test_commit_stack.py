@@ -187,3 +187,28 @@ def test_a_missing_queue_gives_the_stack_landing_a_not_checked_note(
     out = capsys.readouterr().out
     assert out.count("mikemol-commit: the tick lock of repo could not be read: not checked") == 1
     assert "no open tick" not in out
+
+
+def test_the_stack_seams_the_commit_builds_refuse_a_stale_graph_before_any_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4054: a stack whose tip adds an import and not its graph is refused by the lint seam.
+
+    The stand-in generator refuses as the real one does on a stale tree, and the lint that
+    `stack_seams` hands the stack run returns that refusal: no bazel is anywhere in the call.
+    """
+    snapshot = tmp_path / "tree"
+    (snapshot / "hooks" / "src" / "mikemol" / "hooks").mkdir(parents=True)
+    (snapshot / "hooks" / "graph.json").write_text("{}\n", encoding="utf-8")
+    package = snapshot / "importdag" / "src" / "mikemol" / "importdag"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    stale = "graph --check: hooks/graph.json is STALE: run --write"
+    script = f"import sys\nsys.stderr.write({stale!r} + '\\n')\nsys.exit(1)\n"
+    (package / "graph.py").write_text(script, encoding="utf-8")
+    (snapshot / "importdag" / "pyproject.toml").write_text(
+        '[project]\nname = "mikemol-importdag"\n', encoding="utf-8"
+    )
+    monkeypatch.delenv(NAMESPACE_ENV, raising=False)
+    seams = ck.stack_seams(tmp_path / "real", {}, "")
+    assert seams.lint(snapshot, ["hooks"]) == [f"hooks: {stale}"]

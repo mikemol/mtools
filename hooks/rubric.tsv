@@ -242,3 +242,4 @@ round_retro	Round retro (W3314): an off-round stack commits, and files a retro c
 round_wake	Round wake (W3359): a new publication that changes the work in hand ends the watch
 barfires_census	The census of test_bar_fires' tests that reach outside the distribution
 consolescripts	A venv rule's launcher list is judged against what the gate calls
+stackgraph	The Submit-Time Graph Check Asks Only A Dist That Commits A Graph, Refuses A Missing Generator, A Stale Graph And A Silently Dead Generator, And Runs The Generator Over The Tip's Own Snapshot

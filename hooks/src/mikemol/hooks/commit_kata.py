@@ -108,6 +108,7 @@ from mikemol.hooks.stackfreeze import (
     stale_refusal,
     with_files,
 )
+from mikemol.hooks.stackgraph import real_graph as _real_graph
 from mikemol.hooks.stackimports import refusal as _stack_refusal
 from mikemol.hooks.stackmutants import chain as _chain_lints
 from mikemol.hooks.stackmutants import real_lint as _real_lint
@@ -964,7 +965,7 @@ def stack_seams(root: Path, env: Mapping[str, str], trailer: str) -> StackSeams:
         ),
         published=lambda sha: published(root, sha),
         history=lambda repo: _fetch_history(repo, env),
-        lint=_chain_lints(_real_lint(root), _real_types(root)),
+        lint=_chain_lints(_real_lint(root), _real_types(root), _real_graph()),
         flaked=lambda git_dir: _emit_flakes(git_dir, root.name, env),
         admission=lambda planned: _admitted_ident(root, planned, env),
         landing_refusal=lambda planned: _landing_refusal(root, planned, env),
