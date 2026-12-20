@@ -268,13 +268,3 @@ def load(path: Path) -> list[list[Frozen]] | None:
         return None
     rows = [_row_of(entry) for entry in cast("list[object]", doc)]
     return None if any(row is None for row in rows) else [row for row in rows if row is not None]
-
-
-def env_for(index: Path, git_dir: Path) -> Mapping[str, str]:
-    """Name the environment that points git at a private index.
-
-    Returns:
-        GIT_DIR and GIT_INDEX_FILE, so `update-index` touches only that index.
-
-    """
-    return {"GIT_DIR": str(git_dir), "GIT_INDEX_FILE": str(index)}

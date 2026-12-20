@@ -11824,3 +11824,20 @@
 2026-12-20T05:40:26Z  status W2991 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-20T05:42:09Z  status W3984 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-20T05:43:45Z  status W2992 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:44:39Z  status W2993 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:52:41Z  status W2994 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T05:53:22Z  status W2997 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T06:00:57Z  status W2998 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T06:01:49Z  status W2999 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T06:03:46Z  status W3997 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T06:07:05Z  status W3000 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T06:18:23Z  status W3001 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T06:35:44Z  interrupt W4053 minted    -         "hooks gates the three heaviest declared cells of mutants shard 415 as their own per-site targets"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3984
+2026-12-20T06:35:49Z  status W4053 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T06:40:11Z  status W3002 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T06:43:43Z  status W3002 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T06:54:15Z  interrupt W4054 minted    -         "The submit preflight refuses a stack whose import graph differs from its sources, by dist, before it takes a gate slot"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3984
+2026-12-20T06:58:21Z  interrupt W4055 minted    -         "mutants_gen --drop-vanished refuses a dist that derives no cells while its baseline holds some"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3984
+2026-12-20T06:58:23Z  interrupt W4056 minted    -         "mutants_gen names an unparseable source or malformed mutants.regex as a SiteDataError, not a traceback"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3984
+2026-12-20T07:03:16Z  status W3003 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T07:03:58Z  status W3004 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

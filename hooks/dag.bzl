@@ -1199,6 +1199,7 @@ GRAPH = {
     },
     "src/mikemol/hooks/stacktypes.py": {
       "imports": [
+        "src/mikemol/hooks/payload.py",
         "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/stackmutants.py"
       ],
@@ -3535,6 +3536,7 @@ GRAPH = {
     },
     "tests/test_stacktypes.py": {
       "imports": [
+        "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/stackmutants.py",
         "src/mikemol/hooks/stacktypes.py"
       ],

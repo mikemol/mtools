@@ -20962,3 +20962,54 @@
   claim  = {Only an unreadable or unparseable file reads as idle; any other failure surfaces.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_loadwait.py -k test_a_failure_that_is_not_a_read_problem_is_not_swallowed},
 }
+
+@misc{hooks-stacktypes-sibling-the-venv-lacks-is-typed-from-the-tips-own-source,
+  section = {stacktypes},
+  title  = {ABSENT (W3468): the venv has no sibling, the snapshot does, and real mypy passes the tip},
+  claim  = {ABSENT (W3468): the venv has no sibling, the snapshot does, and real mypy passes the
+            tip.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_sibling_the_venv_lacks_is_typed_from_the_tips_own_source},
+}
+
+@misc{hooks-stacktypes-name-the-tips-sibling-lacks-is-refused-naming-it,
+  section = {stacktypes},
+  title  = {The tip's sibling source is the judge: a name it does not define fails the dist's file},
+  claim  = {The tip's sibling source is the judge: a name it does not define fails the dist's file.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_name_the_tips_sibling_lacks_is_refused_naming_it},
+}
+
+@misc{hooks-stacktypes-sibling-of-a-sibling-is-on-the-path-too,
+  section = {stacktypes},
+  title  = {The set is closed over a sibling's own path sources, so a transitive import resolves},
+  claim  = {The set is closed over a sibling's own path sources, so a transitive import resolves.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_sibling_of_a_sibling_is_on_the_path_too},
+}
+
+@misc{hooks-stacktypes-two-siblings-that-name-each-other-end-the-walk,
+  section = {stacktypes},
+  title  = {A cycle between siblings is walked once, never forever},
+  claim  = {A cycle between siblings is walked once, never forever.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_two_siblings_that_name_each_other_end_the_walk},
+}
+
+@misc{hooks-stacktypes-sibling-that-cannot-be-read-refuses-by-name,
+  section = {stacktypes},
+  title  = {A sibling absent, outside the snapshot or unreadable is named, never import-not-found},
+  claim  = {A sibling absent, outside the snapshot or unreadable is named, never import-not-found.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_sibling_that_cannot_be_read_refuses_by_name},
+}
+
+@misc{hooks-stacktypes-error-in-a-sibling-is-not-the-dists-verdict-but-the-dists-own-is,
+  section = {stacktypes},
+  title  = {The sibling's own strictness and third-party imports are its gate's; the dist's are ours},
+  claim  = {The sibling's own strictness and third-party imports are its gate's; the dist's are
+            ours.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_an_error_in_a_sibling_is_not_the_dists_verdict_but_the_dists_own_is},
+}
+
+@misc{hooks-stacktypes-stale-installed-sibling-loses-to-the-staged-copy-ahead-of-it,
+  section = {stacktypes},
+  title  = {STALE (W3967): the venv's copy lacks a name the tip uses; the staged copy leads it},
+  claim  = {STALE (W3967): the venv's copy lacks a name the tip uses; the staged copy leads it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_stale_installed_sibling_loses_to_the_staged_copy_ahead_of_it},
+}
