@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.pycodemod import cli
 from mikemol.pycodemod.cli_docshape import SELECT, print_docshape
 from mikemol.pycodemod.cli_typedargs import TypedArgsFlags
 
@@ -127,3 +128,10 @@ def test_a_file_with_nothing_to_split_is_left_alone(tmp_path: Path) -> None:
     assert print_docshape([str(path)], _flags(tmp_path, write=True), tools) == 0
     assert path.read_text(encoding="utf-8") == SPLIT
     assert not tools.measured()
+
+
+def test_the_driver_routes_the_mode_to_the_docshape_planner(tmp_path: Path) -> None:
+    """Through `main`: a file already shaped is left alone and the mode exits 0."""
+    path = _file(tmp_path, SPLIT)
+    assert cli.main(["docshape", "--root", str(tmp_path), str(path)]) == 0
+    assert path.read_text(encoding="utf-8") == SPLIT

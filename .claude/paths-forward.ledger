@@ -11767,3 +11767,13 @@
 2026-12-20T01:32:12Z  interrupt W4035 minted    -         "commitments.py's three-phrase mention check moves onto the span scanner"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2961
 2026-12-20T01:32:20Z  status W4031 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-20T01:37:27Z  interrupt W4036 minted    -         "A merged Child on eval's kill paths gets a bounded close of its output pipe, with an fd-count test"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4018
+2026-12-20T01:55:19Z  status W4018 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T02:04:19Z  interrupt W4037 minted    -         "pycodemod's three judged-mode handlers have a driver test that kills their survivor cells and drops three baseline rows"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4031
+2026-12-20T02:07:35Z  status W4037 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T02:08:32Z  status W2963 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T02:14:56Z  interrupt W4038 minted    -         "Decide how a mutantcell test states an expectation without an assert statement and keep pytest's failure message"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4030
+2026-12-20T02:14:56Z  interrupt W4039 minted    -         "Convert mutantcell's nine test files to that idiom, one file per commit, each keeping its mutants killed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4030
+2026-12-20T02:14:56Z  interrupt W4040 minted    -         "Drop the tests/* assert per-file ignore from mutantcell's pyproject.toml once no test carries an assert statement"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4030
+2026-12-20T02:15:09Z  status W4040 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T02:15:15Z  status W4039 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T02:17:12Z  interrupt W4041 minted    -         "pycodemod's docshape driver test asserts the does-not-parse row and exit 1 on a non-parsing file"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4037

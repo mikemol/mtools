@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.pycodemod import cli
 from mikemol.pycodemod.cli_orempty import OrEmptyFlags, print_orempty
 
 if TYPE_CHECKING:
@@ -66,3 +67,12 @@ def test_a_file_with_no_site_is_not_judged(tmp_path: Path) -> None:
     target = tmp_path / NAME
     target.write_text(NO_SITE, encoding="utf-8")
     assert print_orempty([str(target)], _flags(tmp_path, write=True), _exploding) == 0
+
+
+def test_the_driver_routes_the_mode_to_the_or_empty_planner(tmp_path: Path) -> None:
+    """Through `main`: a file with no site is left alone and the mode exits 0."""
+    target = tmp_path / NAME
+    target.write_text(NO_SITE, encoding="utf-8")
+    argv = ["or-empty", "--root", str(tmp_path), "--module", "checks.jsonio", str(target)]
+    assert cli.main(argv) == 0
+    assert target.read_text(encoding="utf-8") == NO_SITE

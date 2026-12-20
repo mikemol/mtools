@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4036,
+  "counter": 4041,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -68376,7 +68376,7 @@
     {
       "symbol": "W2963",
       "title": "The shell hooks judge a command by its structure, not its surface text: one tagged tree across the shell and every language embedded in it",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "hooks",
@@ -68386,11 +68386,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "DESIGN FIRST, LOW PRIORITY, a SURVEY before any build (reuse rule). OPERATOR host L233987 uuid 265a7b1d-1cc0-48f1-bdfa-a177ce96df58 2026-11-26T20:08:05Z, quoting a session whose backslash-pipe inside a quoted regex tripped the no-chaining hook: 'the hook really needs to become semantically much, much smarter. It likely needs to be able to fully parse multiple languages, nested. Not urgent, but to be carded. I dunno if anything does poly grammar nested parsing into a unified tagged AST yet' (relayed by github-82, verify with the pinned reader before citing as operator words). DEFECT CLASS: no-chaining, structural-query and shellcheck judge by surface text, so a backslash-pipe inside a quoted grep regex reads as a pipe. FIX SHAPE: parse the shell, then parse each embedded language in place (a regex argument, a jq or SQL program, a Python -c body, a heredoc) into ONE tagged tree in which a pipe is a pipe only at the shell layer. SURVEY: in-fleet, substrate's SPPF machinery (jea_pyalg, sppf_db: shared packed parse forests, ambiguous and nested parses natively) and gabion's structure work; outside, tree-sitter language injections (per-range sub-trees, not one unified tree), Spoofax/SDF3 and Rascal (grammar composition), shell parsers (mvdan/sh, bashlex), semgrep's generic AST. QUESTIONS THE DESIGN ANSWERS: does any of these produce one tagged tree ACROSS injection boundaries or is the unifying layer ours, and which grammars does a command really need (measure from the transcript corpus: which embedded languages and how often, before choosing). Read first: the three hooks' current parsing (no_chaining.py, structural_query.py, shellcheck.py) to say what each already parses. Hooks dist, behind the gate repair, low priority.",
-      "evidence": "",
+      "evidence": "2026-12-20T02:09:37Z: READ 2026-12-19 (hooks sources at origin/main 4e07053e4, read-only probe with the hooks venv): no_chaining and structural_query share ONE tokenizer, cmdparse.tokenize (shlex punctuation_chars=True, non-posix mode, so a backslash is not an escape); shellcheck.py instead hands the command to the real shellcheck binary after a regex heredoc-body neutralizer (_HEREDOC_TAG). Probe of no_chaining.analyze: quoted pipes stay data (single or double quotes, an ERE alternation in single quotes, a trailing comment) but these READ AS OPERATORS: an unquoted backslash-pipe in a grep pattern gives the pipe; echo a backslash-semicolon b gives the semicolon; find with -exec and a backslash-semicolon terminator gives the semicolon (the standard find terminator is refused); a double-quoted string holding a backslash-escaped quote followed by a pipe gives the pipe; arithmetic expansion with a pipe inside double parens gives the pipe; command-substitution bodies are scanned as the outer command (no layer boundary). LIVE WITNESS: my first attempt at this very evidence text was refused by no_chaining, because it was a double-quoted string with backslash-escaped quotes and backslash-pipes, which the hook read as a pipe, a semicolon and a redirect. Root cause in one line: the tokenizer is non-posix shlex, so escapes are unmodelled; no embedded-language layer exists (a regex, jq, SQL or -c body is just a word). Scratch probe: w2963_probe.py in the session scratchpad. Next: measure which embedded languages occur in the Bash corpus (transcriptstruct), then survey tree-sitter injections, mvdan/sh, bashlex.",
       "issued_at": "2026-11-26T20:10:25Z",
       "minted_during": "interrupt",
       "caused_by": "github-82",
-      "last_worked": "2026-11-26T20:10:30Z",
+      "last_worked": "2026-12-20T02:09:37Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -77972,7 +77972,6 @@
         "file:mutantcell/pyproject.toml!w"
       ],
       "blocked_on": [
-        "W4018",
         "W4030"
       ],
       "blocked_kind": "agent",
@@ -88312,20 +88311,21 @@
     {
       "symbol": "W4018",
       "title": "mutantcell's eval.run starts its check through the new procrun entry point and drops eval.py's two subprocess ignores",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3466"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-20T01:28:43Z: 2026-12-19 BUILT on 3888e92a9: refs/heads/wip/mtools-W4018 c1f57f3d2e482134a2b37b2b055024ed2a182fa7 (tree 5863a5cbe203093945892adddc5f81a187ec12c7), 4 paths: mutantcell/BUILD.bazel, mutantcell/pyproject.toml, mutantcell/src/mikemol/mutantcell/eval.py, mutantcell/uv.lock. Checked in extract x246 (removed with its tar): ruff, format, mypy, pytest pass for mutantcell; mutation lint empty (the declared prlimit-cap-dropped mutant still matches). Dry runs: shardgate.refusal None; ratchet_pace.stack_reason None. PACE: owed key mutantcell/pyproject.toml required 3, value 3; this pays 2 (3 to 1); the third unit is the tests/* assert rule, carded W4030. Host review items: rc read with p.wait() after a communicate that reached end of output (not poll()); kill_tree untouched (own /proc walk); legacy_create_init = 0 already set on mutantcell's py_test, eval and sites targets, and procrun is in their deps (W2223). Venv readings: mutantcell/.venv installed proc.py matched spawn_merged or def communicate 0 times before and 4 after uv sync --reinstall-package mikemol-procrun; tracked status unchanged (W4019 closed). Not run: bazel targets, the mutation grid. Stack file stack33 holds one entry under W4018. W3997 not in it (a pathwalk test, not coherent with this change).",
+      "next_bounded_step": null,
+      "evidence": "2026-12-20T01:28:43Z: 2026-12-19 BUILT on 3888e92a9: refs/heads/wip/mtools-W4018 c1f57f3d2e482134a2b37b2b055024ed2a182fa7 (tree 5863a5cbe203093945892adddc5f81a187ec12c7), 4 paths: mutantcell/BUILD.bazel, mutantcell/pyproject.toml, mutantcell/src/mikemol/mutantcell/eval.py, mutantcell/uv.lock. Checked in extract x246 (removed with its tar): ruff, format, mypy, pytest pass for mutantcell; mutation lint empty (the declared prlimit-cap-dropped mutant still matches). Dry runs: shardgate.refusal None; ratchet_pace.stack_reason None. PACE: owed key mutantcell/pyproject.toml required 3, value 3; this pays 2 (3 to 1); the third unit is the tests/* assert rule, carded W4030. Host review items: rc read with p.wait() after a communicate that reached end of output (not poll()); kill_tree untouched (own /proc walk); legacy_create_init = 0 already set on mutantcell's py_test, eval and sites targets, and procrun is in their deps (W2223). Venv readings: mutantcell/.venv installed proc.py matched spawn_merged or def communicate 0 times before and 4 after uv sync --reinstall-package mikemol-procrun; tracked status unchanged (W4019 closed). Not run: bazel targets, the mutation grid. Stack file stack33 holds one entry under W4018. W3997 not in it (a pathwalk test, not coherent with this change). | 2026-12-20T01:55:19Z: landed 4e07053e4 (reviewed tip c1f57f3d2, batch 133 PASS): mutantcell's eval starts its check through procrun.spawn_merged and reads it with Child.communicate; mikemol-procrun a runtime dependency; the eval.py per-file-ignores row removed (mutantcell/pyproject.toml counted rules 3 to 1); uv.lock regenerated. Verified: git diff --name-only 3888e92a9 4e07053e4 = the 4 reviewed paths plus .claude/paths-forward.json and .claude/paths-forward.ledger; origin/main = 4e07053e4; HEAD names refs/heads/main.",
       "issued_at": "2026-12-19T22:36:23Z",
       "minted_during": "interrupt",
       "caused_by": "W3466",
-      "last_worked": "2026-12-20T01:28:43Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T01:55:19Z",
+      "ticks_blocked": 0,
+      "completed": "20261220T015519Z"
     },
     {
       "symbol": "W4019",
@@ -88541,7 +88541,7 @@
     {
       "symbol": "W4030",
       "title": "mutantcell's tests drop the tests/* assert per-file ignore, the last counted rule in its pyproject.toml",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W3466"
       ],
@@ -88550,15 +88550,20 @@
         "paydown",
         "file:mutantcell/pyproject.toml!w"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W4038",
+        "W4039",
+        "W4040"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
       "evidence": "",
       "issued_at": "2026-12-20T01:28:23Z",
       "minted_during": "interrupt",
       "caused_by": "W4018",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T02:14:56Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4031",
@@ -88571,11 +88576,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "2026-12-20T01:32:20Z: 2026-12-19 ATOMIZED from W2961 (design approved by github-82 2026-11-26, rulings on W2961's evidence). THIS UNIT: a pure function in a new transcriptstruct module (working name spans.py): spans(text) -> tuple of Span(kind, start, end, text) for the OUTERMOST spans only, kinds fence (three backticks, to the closing fence or end of text), backtick (inline, paired on one line), blockquote (a line whose first non-space char is >), quotation (paired straight, curly, guillemet quotes). Nested spans are never reopened (outermost decides). No I/O, no regex over the whole record that backtracks. Read so far: warrant.verify (warrant.py lines 57-86) judges only the record's speaker class via provenance.classify and returns Verdict(ok, reason, line, timestamp, kind); the span scanner feeds W4032 (--quote) and W4033, W4034; commitments.py:42's _MENTION moves onto it (W4035). PLANTS FIRST for this unit: a fenced block holding inner quotation marks gives ONE fence span; an unpaired quote mark inside inline code does not shift later pairs (the stray-mark case from skills-9b); a line starting with > is a blockquote span to the line end; one-word and hyphen-joined quoted spans are spans; text outside every span is returned by a complement function (gaps) so W4032 can test where a quote stands. Not started: any file.",
+      "evidence": "2026-12-20T01:32:20Z: 2026-12-19 ATOMIZED from W2961 (design approved by github-82 2026-11-26, rulings on W2961's evidence). THIS UNIT: a pure function in a new transcriptstruct module (working name spans.py): spans(text) -> tuple of Span(kind, start, end, text) for the OUTERMOST spans only, kinds fence (three backticks, to the closing fence or end of text), backtick (inline, paired on one line), blockquote (a line whose first non-space char is >), quotation (paired straight, curly, guillemet quotes). Nested spans are never reopened (outermost decides). No I/O, no regex over the whole record that backtracks. Read so far: warrant.verify (warrant.py lines 57-86) judges only the record's speaker class via provenance.classify and returns Verdict(ok, reason, line, timestamp, kind); the span scanner feeds W4032 (--quote) and W4033, W4034; commitments.py:42's _MENTION moves onto it (W4035). PLANTS FIRST for this unit: a fenced block holding inner quotation marks gives ONE fence span; an unpaired quote mark inside inline code does not shift later pairs (the stray-mark case from skills-9b); a line starting with > is a blockquote span to the line end; one-word and hyphen-joined quoted spans are spans; text outside every span is returned by a complement function (gaps) so W4032 can test where a quote stands. Not started: any file. | 2026-12-20T02:07:36Z: built ref wip/mtools-W4031 tip 4f9160442 (base 4e07053e4): spans.py, test_spans.py, rubric row, warrants.bib +10; 7 spans.py cells all killed, 0 baseline rises; extract x249 (scratchpad) removed with its tar. Lowers no owed key, so it rides stack34 with companion W4037 (pycodemod baseline 10->7). Awaiting host review.",
       "issued_at": "2026-12-20T01:32:12Z",
       "minted_during": "interrupt",
       "caused_by": "W2961",
-      "last_worked": "2026-12-20T01:32:20Z",
+      "last_worked": "2026-12-20T02:07:36Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -88668,6 +88673,105 @@
       "minted_during": "interrupt",
       "caused_by": "W4018",
       "last_worked": "2026-12-20T01:37:31Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4037",
+      "title": "pycodemod's three judged-mode handlers have a driver test that kills their survivor cells and drops three baseline rows",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "pycodemod",
+        "paydown",
+        "file:pycodemod/mutants-baseline.txt"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-20T02:07:35Z: built ref wip/mtools-W4037 tip 9791dfe51 on wip/mtools-W4031 tip 4f9160442 (base 4e07053e4); 5 paths: three cli tests, mutants-baseline.txt 10->7, warrants.bib +3. Extract x250 (scratchpad, removed with its tar after readback): ruff/format/mypy/pytest ok; cells _handle_nonereturns, _handle_docshape, _handle_orempty each STALE (killed), 0 rises; mutation lint empty; gen_warrants 3 appended 0 dropped. Pace row pycodemod/mutants-baseline.txt required 1 value 10, pays 3. Shard and pace dry runs None. | 2026-12-20T02:17:11Z: 2026-12-19 host review batch 134: PASS at 9791dfe51 (tree 568878dbb), land alone. Rebased as wip/mtools-W4037-r1 ed09b98d9 on 4e07053e4, five blobs identical to the reviewed tip, stack35 one entry, shard and pace dry runs None. G1 (docshape non-parsing file asserts exit 1 and the does-not-parse row) not taken, carded separately.",
+      "issued_at": "2026-12-20T02:04:19Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4031",
+      "last_worked": "2026-12-20T02:17:11Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4038",
+      "title": "Decide how a mutantcell test states an expectation without an assert statement and keep pytest's failure message",
+      "status": "ready",
+      "enables": [
+        "W4039"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-20T02:15:02Z: READ 2026-12-19: every dist pyproject in mtools that I probed (pycodemod, mutation, fence, atomicwrite, pathwalk, mdstruct, transcriptstruct, procrun, mutantcell) carries a tests assert grant, so no dist shows a precedent idiom; mutantcell has 9 test files and 84 assert statements in test_eval.py alone. Dropping the grant means a replacement that keeps pytest's failure message (assertion rewriting applies only to assert statements). The idiom choice is a repo-wide practice decision: route to the github session, not the operator.",
+      "issued_at": "2026-12-20T02:14:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4030",
+      "last_worked": "2026-12-20T02:15:02Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4039",
+      "title": "Convert mutantcell's nine test files to that idiom, one file per commit, each keeping its mutants killed",
+      "status": "blocked",
+      "enables": [
+        "W3466"
+      ],
+      "touches": [],
+      "blocked_on": [
+        "W4038"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-20T02:14:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4030",
+      "last_worked": "2026-12-20T02:15:15Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4040",
+      "title": "Drop the tests/* assert per-file ignore from mutantcell's pyproject.toml once no test carries an assert statement",
+      "status": "blocked",
+      "enables": [
+        "W4030"
+      ],
+      "touches": [],
+      "blocked_on": [
+        "W4039"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-20T02:14:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4030",
+      "last_worked": "2026-12-20T02:15:09Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4041",
+      "title": "pycodemod's docshape driver test asserts the does-not-parse row and exit 1 on a non-parsing file",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pycodemod"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-20T02:17:12Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4037",
+      "last_worked": null,
       "ticks_blocked": 0
     }
   ],

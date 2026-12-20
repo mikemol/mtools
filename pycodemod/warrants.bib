@@ -7096,3 +7096,24 @@
   claim  = {A root that does not exist stops git starting: the refusal says so, not an empty change.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_owes.py -k test_git_that_cannot_be_started_is_a_refusal},
 }
+
+@misc{pycodemod-cli-nonereturns-driver-routes-the-mode-to-the-judged-planner,
+  section = {cli_nonereturns},
+  title  = {Through `main`: a def that returns a value is a worklist row and exit 1, no judge run},
+  claim  = {Through `main`: a def that returns a value is a worklist row and exit 1, no judge run.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_nonereturns.py -k test_the_driver_routes_the_mode_to_the_judged_planner},
+}
+
+@misc{pycodemod-cli-docshape-driver-routes-the-mode-to-the-docshape-planner,
+  section = {cli_docshape},
+  title  = {Through `main`: a file already shaped is left alone and the mode exits 0},
+  claim  = {Through `main`: a file already shaped is left alone and the mode exits 0.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_docshape.py -k test_the_driver_routes_the_mode_to_the_docshape_planner},
+}
+
+@misc{pycodemod-cli-orempty-driver-routes-the-mode-to-the-or-empty-planner,
+  section = {cli_orempty},
+  title  = {Through `main`: a file with no site is left alone and the mode exits 0},
+  claim  = {Through `main`: a file with no site is left alone and the mode exits 0.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_orempty.py -k test_the_driver_routes_the_mode_to_the_or_empty_planner},
+}

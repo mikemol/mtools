@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.pycodemod import cli
 from mikemol.pycodemod.cli_nonereturns import print_none_returns
 from mikemol.pycodemod.cli_typedargs import TypedArgsFlags
 
@@ -85,3 +86,13 @@ def test_a_def_left_alone_is_a_worklist_row_with_its_line_and_reason(
     assert code == 1
     assert f"none-returns refused {target}:1 g: returns a value" in out
     assert "def f(x) -> None:" in target.read_text(encoding="utf-8")
+
+
+def test_the_driver_routes_the_mode_to_the_judged_planner(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Through `main`: a def that returns a value is a worklist row and exit 1, no judge run."""
+    target = tmp_path / NAME
+    target.write_text("def g():\n    return 1\n", encoding="utf-8")
+    assert cli.main(["none-returns", "--root", str(tmp_path), str(target)]) == 1
+    assert f"none-returns refused {target}:1 g: returns a value" in capsys.readouterr().out
