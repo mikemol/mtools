@@ -1714,3 +1714,130 @@
   claim  = {A git that cannot be started or outlasts its limit gives None, never a partial log.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_gitlog.py -k test_a_git_that_cannot_run_or_outlasts_its_limit_reads_as_no_log},
 }
+
+@misc{transcriptstruct-spans-fence-that-holds-quotation-marks-is-one-span-whose-marks-reopen-nothing,
+  section = {spans},
+  title  = {The nested case: the outermost span, the fence, decides; its inner quotation is not one},
+  claim  = {The nested case: the outermost span, the fence, decides; its inner quotation is not one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_fence_that_holds_quotation_marks_is_one_span_whose_marks_reopen_nothing},
+}
+
+@misc{transcriptstruct-spans-fence-with-no-closing-line-runs-to-the-end-of-the-text,
+  section = {spans},
+  title  = {An open fence holds everything after it, so none of it reads as the speaker's own},
+  claim  = {An open fence holds everything after it, so none of it reads as the speaker's own.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_fence_with_no_closing_line_runs_to_the_end_of_the_text},
+}
+
+@misc{transcriptstruct-spans-longer-fence-holds-a-shorter-one-and-closes-only-on-its-own-width,
+  section = {spans},
+  title  = {The opening run's width decides: a three-tick fence inside a four-tick one closes nothing},
+  claim  = {The opening run's width decides: a three-tick fence inside a four-tick one closes
+            nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_longer_fence_holds_a_shorter_one_and_closes_only_on_its_own_width},
+}
+
+@misc{transcriptstruct-spans-fence-opener-may-carry-an-info-string-but-no-backtick-after-its-run,
+  section = {spans},
+  title  = {A tick after the run makes the line inline code, not a fence that eats the text},
+  claim  = {A tick after the run makes the line inline code, not a fence that eats the text.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_fence_opener_may_carry_an_info_string_but_no_backtick_after_its_run},
+}
+
+@misc{transcriptstruct-spans-backtick-span-pairs-its-own-run-and-an-unpaired-tick-is-text,
+  section = {spans},
+  title  = {A run closes on a run of the same width; a lone tick opens nothing},
+  claim  = {A run closes on a run of the same width; a lone tick opens nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_backtick_span_pairs_its_own_run_and_an_unpaired_tick_is_text},
+}
+
+@misc{transcriptstruct-spans-longer-backtick-run-inside-a-shorter-span-does-not-close-it,
+  section = {spans},
+  title  = {Only a run of exactly the opening width closes; a wider run is part of the code},
+  claim  = {Only a run of exactly the opening width closes; a wider run is part of the code.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_longer_backtick_run_inside_a_shorter_span_does_not_close_it},
+}
+
+@misc{transcriptstruct-spans-stray-quote-mark-inside-inline-code-cannot-shift-later-pairs,
+  section = {spans},
+  title  = {The mark inside the code span is consumed by it, so the quotation after it still pairs},
+  claim  = {The mark inside the code span is consumed by it, so the quotation after it still pairs.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_stray_quote_mark_inside_inline_code_cannot_shift_later_pairs},
+}
+
+@misc{transcriptstruct-spans-quote-mark-inside-a-code-span-inside-a-quotation-does-not-close-it,
+  section = {spans},
+  title  = {The outermost quotation holds the code span whole, marks and all},
+  claim  = {The outermost quotation holds the code span whole, marks and all.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_quote_mark_inside_a_code_span_inside_a_quotation_does_not_close_it},
+}
+
+@misc{transcriptstruct-spans-straight-quote-opens-only-at-a-word-edge-so-a-glued-mark-names-nothing,
+  section = {spans},
+  title  = {A mark glued to the word before it is not an opener; one preceded by a space is},
+  claim  = {A mark glued to the word before it is not an opener; one preceded by a space is.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_straight_quote_opens_only_at_a_word_edge_so_a_glued_mark_names_nothing},
+}
+
+@misc{transcriptstruct-spans-mark-followed-by-a-space-opens-nothing-so-the-gap-between-quotations-is-text,
+  section = {spans},
+  title  = {The one shape rule: `" and then "words"` is one quotation, `"words"`, not a long one},
+  claim  = {The one shape rule: `" and then "words"` is one quotation, `"words"`, not a long one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_mark_followed_by_a_space_opens_nothing_so_the_gap_between_quotations_is_text},
+}
+
+@misc{transcriptstruct-spans-quote-that-never-closes-names-nothing-even-after-a-space,
+  section = {spans},
+  title  = {An opener with no closer on the line is text, and so is a closer glued to a word},
+  claim  = {An opener with no closer on the line is text, and so is a closer glued to a word.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_quote_that_never_closes_names_nothing_even_after_a_space},
+}
+
+@misc{transcriptstruct-spans-shape-rule-is-one-pair-of-predicates,
+  section = {spans},
+  title  = {A mark opens after a non-word and before a non-space; it closes the other way round},
+  claim  = {A mark opens after a non-word and before a non-space; it closes the other way round.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_the_shape_rule_is_one_pair_of_predicates},
+}
+
+@misc{transcriptstruct-spans-one-word-and-a-hyphen-joined-quotation-are-spans,
+  section = {spans},
+  title  = {A single quoted word is still a mention of the word},
+  claim  = {A single quoted word is still a mention of the word.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_one_word_and_a_hyphen_joined_quotation_are_spans},
+}
+
+@misc{transcriptstruct-spans-curly-and-angle-quotation-marks-pair-with-their-own-closer,
+  section = {spans},
+  title  = {These marks are unambiguous: the opener finds its own closer, never a straight mark},
+  claim  = {These marks are unambiguous: the opener finds its own closer, never a straight mark.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_curly_and_angle_quotation_marks_pair_with_their_own_closer},
+}
+
+@misc{transcriptstruct-spans-block-quote-lines-that-follow-one-another-are-one-span,
+  section = {spans},
+  title  = {A quote across two `>` lines is one mention; a plain line ends it},
+  claim  = {A quote across two `>` lines is one mention; a plain line ends it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_block_quote_lines_that_follow_one_another_are_one_span},
+}
+
+@misc{transcriptstruct-spans-quotation-that-holds-a-backtick-span-is-one-span,
+  section = {spans},
+  title  = {The outermost decides in the other direction too: the quotation holds the code span},
+  claim  = {The outermost decides in the other direction too: the quotation holds the code span.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_quotation_that_holds_a_backtick_span_is_one_span},
+}
+
+@misc{transcriptstruct-spans-gaps-are-the-ranges-outside-every-span,
+  section = {spans},
+  title  = {The complement: the speaker's own words, in order, none empty},
+  claim  = {The complement: the speaker's own words, in order, none empty.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_the_gaps_are_the_ranges_outside_every_span},
+}
+
+@misc{transcriptstruct-spans-range-is-mentioned-only-when-no-gap-overlaps-it,
+  section = {spans},
+  title  = {A quote that CONTAINS a span is the speaker's own sentence: it overlaps a gap},
+  claim  = {A quote that CONTAINS a span is the speaker's own sentence: it overlaps a gap.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_range_is_mentioned_only_when_no_gap_overlaps_it},
+}

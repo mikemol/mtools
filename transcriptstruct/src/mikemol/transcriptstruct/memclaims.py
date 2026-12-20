@@ -30,6 +30,8 @@ CONSUMED BY: the memory audit (`memaudit`).
 import re
 from dataclasses import dataclass
 
+from mikemol.transcriptstruct.spans import closes, opens
+
 _OPERATOR = re.compile(r"\boperator\b", re.IGNORECASE)
 _DATE = re.compile(r"\b20[0-9]{2}-[0-9]{2}-[0-9]{2}\b")
 _STRAIGHT = str.maketrans({chr(0x201C): '"', chr(0x201D): '"', chr(0x2018): "'", chr(0x2019): "'"})
@@ -40,7 +42,6 @@ _RULING_KIND = "ruling"
 _DESCRIPTION = "description:"
 _FENCE = "---"
 _MIN_QUOTE = 20
-_BLANK = " "
 
 
 @dataclass(frozen=True)
@@ -85,12 +86,10 @@ def quote_spans(text: str, mark: str = '"') -> list[tuple[int, int]]:
     for at, char in enumerate(text):
         if char != mark:
             continue
-        before = text[at - 1] if at else _BLANK
-        after = text[at + 1] if at + 1 < len(text) else _BLANK
         if opened is None:
-            if not before.isalnum() and not after.isspace():
+            if opens(text, at):
                 opened = at
-        elif not before.isspace() and not after.isalnum():
+        elif closes(text, at):
             spans.append((opened, at))
             opened = None
     return spans

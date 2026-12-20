@@ -25,7 +25,7 @@ src/mikemol/transcriptstruct/memclaims.py|frontmatter-lines-claim|        if not
 src/mikemol/transcriptstruct/memclaims.py|relay-read-as-the-operator|        kind = _RELAYED_KIND if _RELAYED\.search\(line\) else _QUOTE_KIND|        kind = _QUOTE_KIND|def=_claim
 src/mikemol/transcriptstruct/memaudit.py|older-linked-note-reported|        if other is None or _modified\(other\) <= mine:|        if other is None:|def=linked_newer
 src/mikemol/transcriptstruct/memgrants.py|noun-uses-granted|            bare = _NOUN\.sub\(" ", clause\)|            bare = clause|def=_granted
-src/mikemol/transcriptstruct/memclaims.py|any-mark-opens-a-quote|            if not before\.isalnum\(\) and not after\.isspace\(\):|            if True:|def=quote_spans
+src/mikemol/transcriptstruct/memclaims.py|any-mark-opens-a-quote|            if opens\(text, at\):|            if True:|def=quote_spans
 src/mikemol/transcriptstruct/memfind.py|curly-marks-not-folded|    return _SPACE\.sub\(" ", text\.lower\(\)\.translate\(_FOLD\)\)\.strip\(\)|    return _SPACE.sub(" ", text.lower()).strip()|def=normal
 src/mikemol/transcriptstruct/memfind.py|edge-punctuation-kept|    wanted = normal\(claim\.text\)\.strip\(_EDGE\)|    wanted = normal(claim.text)|def=warrant_for
 src/mikemol/transcriptstruct/memaudit.py|other-projects-never-searched|    pending = \[i for i, row in enumerate\(out\) if row\.claim\]|    pending: list[int] = []|def=elsewhere
@@ -124,3 +124,13 @@ src/mikemol/transcriptstruct/peerturns.py|a-read-only-writer-flag-is-work|arg\.s
 src/mikemol/transcriptstruct/peerturns.py|a-mention-of-the-writer-is-a-call|    if program == WRITER_COMMAND:|    if True:|def=_is_work
 src/mikemol/transcriptstruct/peerturns.py|an-env-prefix-hides-the-program|elif words\[0\] == "env" or "=" in words\[0\]:|elif False:|def=_program
 src/mikemol/transcriptstruct/peerturns.py|an-option-argument-is-the-program|if words\[0\] in \{"-u", "-C"\}:|if False:|def=_program
+# W4031: the span scanner's shape rule, fence width, code-span skip and block-quote merge.
+src/mikemol/transcriptstruct/spans.py|opener-allows-a-space-after|    return not before\.isalnum\(\) and not after\.isspace\(\)|    return not before.isalnum()|def=opens
+src/mikemol/transcriptstruct/spans.py|opener-allows-a-word-before|    return not before\.isalnum\(\) and not after\.isspace\(\)|    return not after.isspace()|def=opens
+src/mikemol/transcriptstruct/spans.py|closer-allows-a-word-after|    return not before\.isspace\(\) and not after\.isalnum\(\)|    return not before.isspace()|def=closes
+src/mikemol/transcriptstruct/spans.py|closer-allows-a-space-before|    return not before\.isspace\(\) and not after\.isalnum\(\)|    return not after.isalnum()|def=closes
+src/mikemol/transcriptstruct/spans.py|fence-closes-on-any-width|    return len\(body\) >= width and body == _TICK \* len\(body\)|    return body == _TICK * len(body)|def=_fence_closes
+src/mikemol/transcriptstruct/spans.py|fence-opener-takes-ticks-after-its-run|    return width if width >= _FENCE_MIN and _TICK not in body\[width:\] else 0|    return width if width >= _FENCE_MIN else 0|def=_fence_width
+src/mikemol/transcriptstruct/spans.py|code-span-closes-a-quotation|            scan = max\(_backtick_end\(line, scan\), scan \+ _run\(line, scan\)\)|            scan += 1|def=_quote_end
+src/mikemol/transcriptstruct/spans.py|wider-run-closes-a-code-span|        if here == width:|        if here >= width:|def=_backtick_end
+src/mikemol/transcriptstruct/spans.py|block-quote-lines-not-merged|            start = found\.pop\(\)\.start if quoting else offset \+ lead|            start = offset + lead|def=spans
