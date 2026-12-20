@@ -97,13 +97,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pyinfo.py -k test_pyinfo_prints_sys_executable_and_the_version_number},
 }
 
-@misc{pkgbuild-wheel-glob-with-zero-or-many-matches-is-refused-naming-its-cardinality,
-  section = {wheel},
-  title  = {`_only` takes exactly one: no match and two matches are both SystemExit, never index 0},
-  claim  = {`_only` takes exactly one: no match and two matches are both SystemExit, never index 0.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_wheel.py -k test_a_glob_with_zero_or_many_matches_is_refused_naming_its_cardinality},
-}
-
 @misc{pkgbuild-wheel-install-links-the-interpreter-and-writes-no-pth-without-dependencies,
   section = {wheel},
   title  = {`--copies` loses libpython, so the venv's python is a link; no deps means no .pth},
@@ -827,4 +820,11 @@
   title  = {The controls: nothing reaches standard output},
   claim  = {The controls: nothing reaches standard output.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_publishplan.py -k test_a_bad_sha_index_state_or_card_flag_is_a_usage_error},
+}
+
+@misc{pkgbuild-wheel-install-refuses-a-venv-with-zero-or-many-site-packages-naming-its-cardinality,
+  section = {wheel},
+  title  = {`install` takes exactly one site-packages: none and two are SystemExit, never index 0},
+  claim  = {`install` takes exactly one site-packages: none and two are SystemExit, never index 0.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_wheel.py -k test_install_refuses_a_venv_with_zero_or_many_site_packages_naming_its_cardinality},
 }

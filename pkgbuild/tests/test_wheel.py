@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import os
+import venv
 import zipfile
 from pathlib import Path
 
@@ -147,15 +149,25 @@ def test_main_install_prints_the_python_path(
     assert capsys.readouterr().out == f"{venv_dir.resolve() / 'bin' / 'python'}\n"
 
 
-def test_a_glob_with_zero_or_many_matches_is_refused_naming_its_cardinality(tmp_path: Path) -> None:
-    """`_only` takes exactly one: no match and two matches are both SystemExit, never index 0."""
-    one = tmp_path / "a"
-    two = tmp_path / "b"
-    assert wheel._only([one], "thing") == one
-    for matches in ([], [one, two]):
-        with pytest.raises(SystemExit) as refused:
-            wheel._only(matches, "thing")
-        assert f"expected exactly one thing, found {len(matches)}" in str(refused.value)
+@pytest.mark.parametrize("count", [0, 2])
+def test_install_refuses_a_venv_with_zero_or_many_site_packages_naming_its_cardinality(
+    count: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`install` takes exactly one site-packages: none and two are SystemExit, never index 0."""
+
+    def create(_builder: venv.EnvBuilder, env_dir: Path) -> None:
+        for minor in range(count):
+            (env_dir / "lib" / f"python3.{minor}" / "site-packages").mkdir(parents=True)
+
+    monkeypatch.setattr(venv.EnvBuilder, "create", create)
+    venv_dir = tmp_path.resolve() / "cellvenv"
+    with pytest.raises(SystemExit) as refused:
+        wheel.install(str(venv_dir), str(tmp_path / "absent.whl"))
+    planted = venv_dir.with_name(f"cellvenv.{os.getpid()}.tmp")
+    found = sorted(planted.glob("lib/python*/site-packages"))
+    assert str(refused.value) == f"expected exactly one site-packages dir, found {count}: {found}"
 
 
 def test_install_links_the_interpreter_and_writes_no_pth_without_dependencies(
