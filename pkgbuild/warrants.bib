@@ -846,3 +846,34 @@
             at all.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_twinecheck.py -k test_the_child_is_started_through_the_procrun_seam},
 }
+
+@misc{pkgbuild-privacycheck-child-is-started-through-the-procrun-seam,
+  section = {privacycheck},
+  title  = {W4068: `check` hands its command to `procrun.proc.capture` and reads that result back},
+  claim  = {W4068: `check` hands its command to `procrun.proc.capture` and reads that result back.
+            The seam is the one place a child is started, so the module needs no
+            subprocess import and no per-file ruff exemption: the command it builds and
+            the verdict it reads from the result are what is pinned here, with no child
+            at all.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_privacycheck.py -k test_the_child_is_started_through_the_procrun_seam},
+}
+
+@misc{pkgbuild-sdisttests-child-is-started-through-the-procrun-seam,
+  section = {sdisttests},
+  title  = {W4069: `run_command` hands argv and cwd to `procrun.proc.capture` and reads the result back},
+  claim  = {W4069: `run_command` hands argv and cwd to `procrun.proc.capture` and reads the result
+            back. The seam is the one place a child is started, so the module needs no
+            subprocess import and no per-file ruff exemption: the command, the directory
+            and the combined output are pinned here, with no child at all.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_sdisttests.py -k test_the_child_is_started_through_the_procrun_seam},
+}
+
+@misc{pkgbuild-environments-gh-child-is-started-through-the-procrun-seam,
+  section = {environments},
+  title  = {W4070: `gh` hands `which gh` and its arguments to `procrun.proc.capture`, reads the result},
+  claim  = {W4070: `gh` hands `which gh` and its arguments to `procrun.proc.capture`, reads the
+            result. The seam is the one place a child is started, so the module needs no
+            subprocess import and no per-file ruff exemption: the command and the
+            combined, stripped output are pinned here, with no child at all.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_environments.py -k test_the_gh_child_is_started_through_the_procrun_seam},
+}

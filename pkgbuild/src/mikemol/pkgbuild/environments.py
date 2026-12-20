@@ -14,18 +14,21 @@ so this is one command instead of a settings page.
 nothing. With `--write` it asks `gh api user` who is signed in, makes both PUTs, and prints each
 answer. Running it again changes nothing (a PUT of an existing environment sets the same rules).
 
-⚑ `gh` IS A SEAM: the runner is a parameter, so the tests never reach GitHub.
+⚑ `gh` IS A SEAM: the runner is a parameter, so the tests never reach GitHub. Its own child starts
+through `procrun` (W4070), the one seam that starts a child, as `twinecheck` (W4067) does: this
+module spells no subprocess rules and holds no per-file ruff exemption.
 
 CONSUMED BY: `mikemol-wheel environments`, the operator's first step (W1153).
 """
 
 import json
 import shutil
-import subprocess
 import sys
 import tempfile
 from collections.abc import Callable, Sequence
 from pathlib import Path
+
+from mikemol.procrun import proc
 
 from mikemol.pkgbuild import repos
 
@@ -72,7 +75,7 @@ def gh(argv: Sequence[str]) -> tuple[int, str]:
     tool = shutil.which("gh")
     if tool is None:
         return NOT_FOUND, "gh is not installed"
-    done = subprocess.run([tool, *argv], capture_output=True, text=True, check=False)
+    done = proc.capture([tool, *argv])
     return done.returncode, (done.stdout + done.stderr).strip()
 
 

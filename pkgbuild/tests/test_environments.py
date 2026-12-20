@@ -10,8 +10,11 @@ PUT is exit 1 and says FAILED, and an absent `gh` is a status and a message, not
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
+
+from mikemol.procrun import proc
 
 from mikemol.pkgbuild import environments
 
@@ -152,3 +155,27 @@ def test_an_absent_gh_is_a_status_and_a_message(
     status, why = environments.gh(["api", "user"])
     assert status == environments.NOT_FOUND
     assert "not installed" in why
+
+
+def test_the_gh_child_is_started_through_the_procrun_seam(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """W4070: `gh` hands `which gh` and its arguments to `procrun.proc.capture`, reads the result.
+
+    The seam is the one place a child is started, so the module needs no subprocess import and no
+    per-file ruff exemption: the command and the combined, stripped output are pinned here, with
+    no child at all.
+    """
+    asked: list[list[str]] = []
+
+    def capture(argv: Sequence[str]) -> proc.Completed:
+        asked.append(list(argv))
+        return proc.Completed(list(argv), 1, "out\n", "err\n")
+
+    def which(_name: str) -> str:
+        return "the-gh"
+
+    monkeypatch.setattr(shutil, "which", which)
+    monkeypatch.setattr(proc, "capture", capture)
+    assert environments.gh(["api", "user"]) == (1, "out\nerr")
+    assert asked == [["the-gh", "api", "user"]]

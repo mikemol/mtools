@@ -20,6 +20,7 @@ src/mikemol/pkgbuild/relcheck.py|privacy-detail-dropped|if privacy != "ok":|if F
 src/mikemol/pkgbuild/privacycheck.py|privacy-no-tool-passes|if not named:|if False:|def=check
 src/mikemol/pkgbuild/privacycheck.py|privacy-exit-two-is-failed|"failed" if done\.returncode == FOUND else "unavailable"|"failed"|def=check
 src/mikemol/pkgbuild/privacycheck.py|privacy-missing-tool-escapes|except OSError as exc:|except ZeroDivisionError as exc:|def=check
+src/mikemol/pkgbuild/privacycheck.py|privacy-judge-started-outside-procrun|proc\.capture\(command\)|subprocess.run(command, capture_output=True, text=True, check=False)|def=check
 src/mikemol/pkgbuild/twinecheck.py|twine-absent-passes|if NOT_INSTALLED in text:|if False:|def=check
 src/mikemol/pkgbuild/twinecheck.py|twine-refusal-passes|\("ok" if done\.returncode == 0 else "failed"\)|"ok"|def=check
 src/mikemol/pkgbuild/twinecheck.py|twine-not-strict|"check", "--strict", |"check", |def=check
@@ -82,12 +83,14 @@ src/mikemol/pkgbuild/publishers.py|worksheet-never-written|if "--html" in option
 src/mikemol/pkgbuild/publishers.py|value-not-escaped|safe = html\.escape\(value, quote=True\)|safe = value|def=_cell
 src/mikemol/pkgbuild/publishers.py|dangling-flag-read|if place \+ 1 >= len\(words\):|if False:|def=_options
 src/mikemol/pkgbuild/environments.py|absent-gh-is-success|return NOT_FOUND, "gh is not installed"|return 0, "gh is not installed"|def=gh
+src/mikemol/pkgbuild/environments.py|gh-started-outside-procrun|proc\.capture\(\[tool, \*argv\]\)|subprocess.run([tool, *argv], capture_output=True, text=True, check=False)|def=gh
 src/mikemol/pkgbuild/environments.py|reviewer-id-not-a-number|int\(reviewer\) if reviewer\.isdecimal\(\) else reviewer|reviewer|def=requests_of
 src/mikemol/pkgbuild/environments.py|failed-sign-in-goes-on|if status != 0 or not who\.isdecimal\(\):|if False:|def=run
 src/mikemol/pkgbuild/environments.py|dry-run-writes|if not write:|if False:|def=run
 src/mikemol/pkgbuild/environments.py|failed-put-is-success|failed \+= int\(status != 0\)|failed += 0|def=run
 src/mikemol/pkgbuild/environments.py|repository-shape-unchecked|if target\.count\("/"\) == 1:|if True:|def=slugs_of
 src/mikemol/pkgbuild/sdisttests.py|counts-keep-only-the-last-word|found\[str\(match\.group\(2\)\)\] = int\(match\.group\(1\)\)|found["passed"] = int(match.group(1))|def=counts_of
+src/mikemol/pkgbuild/sdisttests.py|sdist-child-started-outside-procrun|proc\.capture\(argv, cwd=cwd\)|subprocess.run(list(argv), cwd=cwd, capture_output=True, text=True, check=False)|def=run_command
 src/mikemol/pkgbuild/sdisttests.py|symlinked-folder-is-a-dist|folders = sorted\(p for p in out\.iterdir\(\) if p\.is_dir\(\) and not p\.is_symlink\(\)\)|folders = sorted(p for p in out.iterdir() if p.is_dir())|def=dists_in
 src/mikemol/pkgbuild/sdisttests.py|install-failure-goes-on|if status != 0:|if False:|def=install
 src/mikemol/pkgbuild/sdisttests.py|no-tests-dir-fails|return \{"dist": folder\.name, "ok": True, "detail": "no tests directory"\}|return {"dist": folder.name, "ok": False, "detail": "no tests directory"}|def=check_dist
