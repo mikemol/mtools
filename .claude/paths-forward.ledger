@@ -12046,3 +12046,58 @@
 2026-12-21T04:05:05Z  status W4047 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-21T04:16:21Z  status W4048 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-21T04:26:40Z  interrupt W4101 minted    -         "A gate runs the live checkout's hooks, so a hooks change first runs as the gate's own tool at the next gate"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-21T04:29:54Z  status W4075 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T04:34:24Z  interrupt W4102 minted    -         "Add the assertion-helper dist and migrate converge's tests off the assert statement, one stack"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-21T04:34:28Z  interrupt W4103 minted    -         "Migrate the second dist's tests off the assert statement (after the pilot lands)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-21T04:34:32Z  status W4103 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T04:36:18Z  status W4075 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T05:02:19Z  status W2219 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T05:31:14Z  status W4085 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:00:29Z  status W4047 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:00:30Z  status W4048 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:00:32Z  status W4045 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:00:32Z  status W4049 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:00:36Z  status W2219 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:00:36Z  status W2973 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:00:36Z  status W3464 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:00:36Z  status W4045 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:01:14Z  status W4102 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:02:16Z  interrupt W4104 minted    -         "mikemol-commit lands each stack commit with its own reviewed bytes for a path that several commits name"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-21T06:05:43Z  interrupt W4105 minted    -         "Migrate converge's tests onto mikemol.expect and drop its tests/* assert entry"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4102
+2026-12-21T06:09:24Z  status W4105 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:11:07Z  status W2219 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:17:36Z  interrupt W4106 minted    -         "A pycodemod rule maps assert statements to mikemol.expect calls, and its run over converge reproduces W4105's tests byte for byte"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4102
+2026-12-21T06:20:07Z  status W2973 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:21:15Z  interrupt W4107 minted    -         "mikemol-gen-warrants --prune takes its pairing checker from a pinned or committed source, not the root's working-tree count_test_functions.py"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4102
+2026-12-21T06:22:55Z  status W3127 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:23:42Z  interrupt W4108 minted    -         "pathsforward refuses --dry-run on a write-mode, and --write on a dry-run mode, naming the mode's real convention and the exact command"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3127
+2026-12-21T06:23:43Z  interrupt W4109 minted    -         "A per-mode census of mutating CLI modes with class and preview flag, read by a test that fails a mode declaring neither"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3127
+2026-12-21T06:27:16Z  interrupt W4110 minted    -         "Stack pre-gate types and mutants checks judge a new dist from the stack's own tree, not the live checkout's dist venv"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-21T06:27:34Z  status W4102 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:29:43Z  status W4110 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:29:44Z  interrupt W4111 minted    -         "stackrun's pre-gate refusal line names the check that refused, types or mutants, from the lint's own prefix and not a fixed mutants sentence"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-21T06:48:35Z  interrupt W4112 minted    -         "hooks stackrun no_flaked has a test and leaves the mutants baseline, the pace carrier of the types-check stack"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4110
+2026-12-21T06:56:07Z  interrupt W4113 minted    -         "hooks gates the heaviest cell of mutants shard 305 as its own per-site target"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4110
+2026-12-21T06:58:24Z  status W4113 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:59:28Z  interrupt W4114 minted    -         "Host review and slot word for stack65 (W4111, W4110, W4112, W4113), tip eeb148c23"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4110
+2026-12-21T06:59:38Z  status W4110 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T06:59:42Z  status W4114 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T07:03:09Z  interrupt W4115 minted    -         "stackmutants real_lint judges from the tip, not the live checkout's mutation venv"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-21T07:07:28Z  status W4110 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T07:07:28Z  status W4114 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T07:16:24Z  interrupt W4116 minted    -         "Host read of stack65 r2 (tip 6f6d09620) and a fresh slot word"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4112
+2026-12-21T07:16:29Z  status W4116 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T07:16:30Z  status W4110 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T07:18:20Z  interrupt W4117 minted    -         "Pre-gate lint chain refuses a stale generated file: mutants_gen --check, importdag graph --check, gen_warrants no-write"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-21T07:18:25Z  status W4110 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T07:18:25Z  status W4116 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T07:41:46Z  status W3128 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T07:43:51Z  interrupt W4118 minted    -         "transcriptstruct --hook-blocks: Stop-hook feedback records matching a reason prefix, counted per hour with a turn denominator"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3128
+2026-12-21T07:43:56Z  status W3128 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T08:04:15Z  interrupt W4119 minted    -         "Host ruling on the stream_lines per-site refusal of stack65 r2, then a re-cut and a fresh slot word"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4113
+2026-12-21T08:04:20Z  status W4119 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T08:04:21Z  status W4110 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T08:09:37Z  interrupt W4120 minted    -         "mutate_runner prints pytest's exit code and the last lines of its output when a cell is ERRORED, so a suite that did not run says why"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4113
+2026-12-21T08:09:38Z  interrupt W4121 minted    -         "mutants_gen per-site targets for runproc cells list test_bar_fires but not the dist-wide files it reads, so the site is red unmutated"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4113
+2026-12-21T08:15:35Z  status W4110 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T08:15:35Z  status W4119 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

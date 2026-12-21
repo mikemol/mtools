@@ -9,6 +9,10 @@ GATED_EXCLUDE_IN = {
     290: [
         "src/mikemol/hooks/commitprogress.py::watch-never-gives-up",
     ],
+    305: [
+        "src/mikemol/hooks/loadwait.py::gave-up-unsaid",
+        "src/mikemol/hooks/commit_withdraw.py::withdraw_settled",
+    ],
     415: [
         "src/mikemol/hooks/vlogconfig.py::config-accepts-a-bare-stream",
         "src/mikemol/hooks/vlogwatch.py::watch-ignores-batches",

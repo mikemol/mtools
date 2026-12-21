@@ -594,6 +594,8 @@ mutants_sharded(
     # W3659: the four heaviest cells of //hooks:mutants_473 (163.5 CPU s of its 300, so past the
     # half the submit refuses on) are in that list too; the shard keeps its other five.
     # W4053: so are the three heaviest cells of //hooks:mutants_415 (151 CPU s of its 300).
+    # W4113: so are two cells of //hooks:mutants_305 (164 CPU s of its 300): loadwait and
+    # commit_withdraw. Its runproc cells stay, as their sites lack the data test_bar_fires reads.
     exclude_in = GATED_EXCLUDE_IN,
     cpu_budget = 300,
     cpus = 8,

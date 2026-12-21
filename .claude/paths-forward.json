@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4101,
+  "counter": 4121,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -50953,7 +50953,7 @@
     {
       "symbol": "W2219",
       "title": "Hooks tests that build a real git repo share one tests helper instead of 50 per-file subprocess exemptions",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks",
@@ -50961,14 +50961,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "No W2219 batch is cut. The remaining hooks falls are W4045's, behind W4046 to W4049; close this card when W4045 lands or fold its remaining rows into a card that names them.",
-      "evidence": "2026-11-01: 2026-11-01: design settled on W2207 (a 'git' fixture in hooks/tests/conftest.py under one per-file entry; nine tests share an identical _git helper and migrate in batches). W2207 builds the fixture and the first batch; the rest of this card is the later batches. | 2026-11-01: 2026-11-01 CORRECTION to the pace reading: the submit refusal lists only OTHER dists' pyprojects as owed; hooks/pyproject.toml is NOT in the owed set, so removing hooks exemptions (W2219 to W2221, stack-hooks-bd) does not satisfy the pace. They are still worth doing (fewer exemptions) but the keyed falls are the owed dists: fence (W2213), ratchet (W2214), gatecheck (W2212), mdstruct (W2215), importdag (W2216), pathsforward (W2217), the singletons (W2218). For nine hooks tests the cheap route is the _git wrapper over scratch.git_out (no new dependency). | 2026-11-02: 2026-11-02: batch 2 (test_commit_remote, test_commit_remote_pushed, test_commit_unpushed, test_commit_dir_deletion) moved to the scratch.git_out wrapper; four entries (8 rules) gone; 9 passed under pytest, bazel 6 of 6; graph, dag.bzl and the scratch site BUILD regenerated; submitted in one stack with W2242 (gmailstruct and procrun.capture_stdout), result pending. Peer github-94 asked about the pace rows: answered that the per-dist rows are real debt (touching an owed file admits a stack, ratchet_pace.py:175-187) and the *.py row is a glob key the guard cannot match (lines 108-123, 139-141). | 2026-11-03: 2026-11-02: batch 2 LANDED 45ffeb78; hooks/pyproject.toml is on the owed list again. | 2026-11-03T04:02:07Z: 2026-11-03: batch 3 LANDED cd6c19b3 (test_in_gate, test_census_unmeasured). | 2026-11-03T05:19:53Z: 2026-11-03: batch 4 LANDED 526d33c7 (test_verdictlog). | 2026-11-03T13:17:27Z: 2026-11-03: batch 5 LANDED 39486700 (test_stacklanding, test_stackgate, test_stackland). | 2026-11-03T16:28:54Z: 2026-11-03: batch 6 LANDED 459a112d (test_commit_isolated_new, _ignored, _staged). | 2026-11-03T17:36:32Z: 2026-11-03: batch 7 LANDED 6f4cda95 (test_commit_stack). | 2026-11-03T19:15:20Z: 2026-11-03: batch 8 SUBMITTED (stack batch8-census) with W1956: runproc.run_process(argv, cwd=None, env=None) and test_import_cycles and test_mypy_mirror through it, 4 rules fewer in hooks/pyproject.toml. Chose hooks' own leaf seam over a procrun dev dependency because hooks' per-site mutation targets run a module's tests under mutation with the third-party venv only, so a test importing a sibling dist would fail to import there and kill every mutant for the wrong reason. 13 tests pass (fresh-interpreter sweep and real mypy included), one mutant, two warrants. Not verified under bazel. test_reader_guard needs a timeout the seam lacks. | 2026-11-03T20:09:14Z: 2026-11-03: batch 8 LANDED 3b692b7c (runproc.run_process takes an environment; test_import_cycles and test_mypy_mirror through it). | 2026-11-03T20:29:31Z: 2026-11-03: batch 9 SUBMITTED with W1950 part 2 (stack idle-advance-batch9): run_process takes a timeout and re-exports TimeoutExpired; test_reader_guard through it, one entry and one line-level ruff directive fewer; 22 tests pass. Not verified under bazel. | 2026-11-03T23:35:17Z: 2026-11-03 batch 9 969eb51e, batch 10 e08e66cc (stackrun, commit_isolated_routing, commit_isolated). Left: snaplinks (stdin), lease_wait (Popen), index_refresh, commit_raced, isolated_commit. | 2026-11-04T02:03:48Z: 2026-11-04 batch 11 landed with W2035 in b7f212b2 (test_commit_plain_frozen, test_pycheck_changed take scratch.git_out; 4 rules fewer). Left: snaplinks (stdin), lease_wait (Popen), index_refresh, commit_raced, isolated_commit. | 2026-11-04T07:43:08Z: 2026-11-04 batch 12 (test_commit_isolated_hooks) landed with the guard in 5578ac14. Left: snaplinks (stdin), lease_wait (Popen), index_refresh, commit_raced, isolated_commit, worktree_venv (needs GIT_CONFIG_GLOBAL kept), githook_prepare_commit_msg (needs GIT_CEILING_DIRECTORIES kept). | 2026-11-05T01:33:50Z: 2026-11-05: READ test_index_refresh and test_commit_raced for the next batch: neither is a runproc.run swap. Their fakes return subprocess.CompletedProcess because commit_kata's injected runner is typed that way (production contract), so converting them means changing the runner type in commit_kata and its callers, a src change with its own mutants and warrants, not a test-only move. The test-only entries are exhausted after W2220 (batches 1 to 9 and the bar_fires stack); what remains in hooks/pyproject.toml per-file subprocess entries is src modules plus tests whose fakes carry CompletedProcess | 2026-11-05T02:55:24Z: 2026-11-05 CORRECTION of my own 2026-11-05 entry above: 'the test-only entries are exhausted' was WRONG. I read two tests with CompletedProcess fakes (index_refresh, commit_raced) and generalized. test_gate_phase_marks, test_gate_withdraw_phase and test_githook_post_commit are plain bash/git helpers: BUILT in scratch mtools-W22191 (runproc.run swaps, 27 tests pass, pinned ruff check clean with the three entries gone, 6 rules fewer, nothing in src). NOT YET SUBMITTED: waits for the bar_fires stack (key 1793839172192658184) to land, because both regenerate hooks/graph.json, dag.bzl and the runproc site BUILD. Still hard: test_index_refresh, test_commit_raced, test_isolated_commit (tar bytes) and the src modules, which need the commit_kata runner type to move to runproc.Result | 2026-11-05T06:41:43Z: 2026-11-05: batch 13 (test_gate_phase_marks, test_gate_withdraw_phase, test_githook_post_commit onto runproc.run, 6 rules fewer) landed as fe3419f5 with the hooks/BUILD.bazel shard count 166 to 215. Remaining: test_index_refresh, test_commit_raced, test_isolated_commit (bytes) and the src modules, behind the commit_kata runner-type change | 2026-11-05T08:41:02Z: 2026-11-05: the commit_kata runner type moved to runproc.Result (Result made a mutable dataclass, because isolated.commit_planned assigns done.stdout) and test_index_refresh and test_commit_raced dropped their entries (4 rules): landed as d2354dae. Remaining: test_isolated_commit (tar bytes) and the src modules with their own run_git (githook_prepare_commit_msg, githook_post_commit) | 2026-11-05T09:57:01Z: 2026-11-05: batch 14 (githook_post_commit run_git and the post-commit.local call onto runproc.run, entry and its comment dropped, 2 rules) landed as 14c12ed3. Remaining: test_isolated_commit (tar bytes), githook_prepare_commit_msg's own run_git | 2026-11-05T11:26:01Z: 2026-11-05: batch 15 (githook_prepare_commit_msg and its test onto runproc.run, 2 entries, 4 rules) landed as 0b88c776. Remaining: test_isolated_commit (tar bytes) | 2026-11-05T14:54:17Z: 2026-11-05 batch 16 LANDED as b3479556 (pairing-sections and warrant-crosscheck tests onto runproc.run, two hooks entries deleted, gate about 1 h 0 min from 13:52Z, landed emit sent=87). Next batches: remaining per-file subprocess entries (about 45), src modules needing a timeout or live handle are not plain swaps. | 2026-11-05T15:09:31Z: 2026-11-05: batch 17 submitted (preflight, worktree-venv, commit-published tests onto runproc.run, three hooks entries, seven rules); keeps the gate fed. | 2026-11-06T22:56:48Z: 2026-11-06: returned to ready: no stack names it now (batch 38 landed at 566fb5cc) and no scratch tree is cut for it, so the new round check (b81db2bb) correctly reads the mark as empty. It is marked again when the next batch is submitted; a live stack that names it then exempts it by itself. | 2026-11-08T11:34:41Z: 2026-11-08: github-14's cold review of ed818b68 (batch 57): PASS, with this recorded debt. Batch 57 traded one ruff exemption for one Codon wall in no_chaining.py: the bare *, at :203 is refused by Codon ('syntax error, unexpected ,'), a named wall class in nemik's wall table. The file already failed Codon before ('no module named shlex' at :36), so github-14 ruled: do not revert (it would restore an exemption to dodge a wall in a file that cannot compile), count it as debt. mtools has NO Codon count: only the per-file pyproject comments 'CODON REJECTS A BARE *,' on the remaining entries; the gap is carded as W2369. Every remaining W2219 entry carries the same trade, so each future batch adds a Codon wall. | 2026-11-08T11:57:51Z: 2026-11-08 RULE (github-14, cross-session message; reading of the fleet's Codon wall table, not an operator ruling): a W2219 batch must NOT pay a ruff boolean-positional rule by adding a bare *, because that is a named Codon wall: it trades one debt for another. Pay it in a shape Codon accepts: an enum or literal-typed parameter, or two named functions, chosen per call site by what the callers need. Probe every touched file with mikemol-codon-probe BEFORE and AFTER the change and put both readings in the stack message. REVISIT when next touched: batch 57's *, at no_chaining.py:203 (file already fails Codon for 'no module named shlex' at :36) and batch 58's *, in shellcheck.py emit (b63, in flight; not probed). Remaining entries (refusal_log, repin_cli, vlogspool) follow the rule. Counted-debt card: W2369. | 2026-11-08T11:58:22Z: 2026-11-08: CODON PROBE for batch 58 (shellcheck.py), taken after the fact because b63 was already frozen. BEFORE (the bare star-comma reverted in a scratchpad copy) refused: no module named shutil, at line 37. AFTER (the HEAD working copy) refused: syntax error, unexpected comma, at line 490. Same shape as batch 57: the file already fails Codon, and the bare star-comma adds a refusal of its own kind that the import error masks. The rule recorded above applies from the next batch. | 2026-11-08T13:31:56Z: 2026-11-08: batch 59 BUILT, uncommitted (b64 with W2356): vlogspool.py loses both boolean-positional rules WITHOUT a bare star-comma, following the Codon rule: _held(lock, wait) is split into _held and _held_nowait over one _flocked(lock, flags) taking an int. Codon probe before and after: the same refusal, class decorator got unexpected argument at line 34, so no wall added. 22 vlogspool and vlogship tests pass, pycheck clean. | 2026-11-08T14:24:50Z: 2026-11-08: batch 58 (shellcheck.py bare star-comma, b63) DROPPED before landing, per github-14's Codon rule: shellcheck.py reverted to HEAD and its pyproject entry restored. It was also the cause of b64's third refusal: hooks/pyproject.toml freezes whole, so my working copy (batch 58's entry removed) beside HEAD's shellcheck.py (bool still positional) made //hooks:ruff red and the ratchet read one new key, src/mikemol/hooks/shellcheck.py:boolean-type-hint-positional-argument. Lesson: a registry that freezes whole carries every uncommitted edit to it, so a stack must be cut from a tree where the file differs from HEAD only by that stack's change. shellcheck.py's entry still owes a Codon-acceptable shape (emit's armed parameter). b64 resubmitted. | 2026-11-09T08:42:24Z: 2026-11-08 (ratchet batch, built uncommitted): ratchet/src/mikemol/ratchet/census.py starts ruff through mikemol.procrun.proc.capture (same one-place child start W2214 used) instead of subprocess.run; its per-file entries subprocess-without-shell-equals-true and suspicious-subprocess-import are gone from ratchet/pyproject.toml. The census reads ratchet/pyproject.toml exemption value 6 to 4 (checked by mikemol-ratchet census). WITNESSES: test_census.py and test_rebaseline.py 30 pass; ruff clean over ratchet; pycheck clean on census.py. No keyword-only star involved, so no Codon wall. This is the W2219 companion for the ratchet stack (W2373 B1, W2374 B2). NOT DONE: ratchet's whole suite, the stack, the gate. About 4 ratchet entries remain (remap.py 3, and one more). | 2026-11-09T08:43:32Z: 2026-11-08 (ratchet batch, second half, built uncommitted): ratchet/src/mikemol/ratchet/remap.py asks git through mikemol.procrun.proc.capture (3 call sites) instead of subprocess.run; its three per-file entries (subprocess-without-shell-equals-true, suspicious-subprocess-import, start-process-with-partial-path) are gone from ratchet/pyproject.toml. mikemol-ratchet census: ratchet/pyproject.toml exemption value 6 to 1 over both halves (the one left is tests/* assert). WITNESSES: the whole ratchet suite 211 passed, 2 skipped; ruff check clean over the dist; pycheck clean on census.py and remap.py. The ratchet dist's per-file responsibility entries are all retired. NOT DONE: mypy over ratchet beyond the per-edit gate, the stack, the gate, and the BUILD check that every py_test target using these modules carries //procrun:procrun (W2214's lesson: test_mypy_domain needed it on its own target). | 2026-11-16T00:45:35Z: 2026-11-15 batch 61 BUILT AND SHELVED (hooks, the last hooks per-file entry): refusal_log.py _join(value, sort: bool = False) becomes _parts (narrow to words), _join_sorted and _join, with no bare star-comma (the Codon rule), and the per-file entry src/mikemol/hooks/refusal_log.py (both boolean positional rules) leaves hooks/pyproject.toml with its comment. WITNESSES: test_refusal_log and test_refusal_stage 14 passed; mikemol-pycheck over refusal_log.py admitted. WHY SHELVED, not stacked: the change makes hooks/sites/src/mikemol/hooks/refusal_log/BUILD.bazel stale (mutants_gen --check names it; two new def-sites _parts and _join_sorted), and that file is one of b71's 411 reviewed blobs, so regenerating it now would move a reviewed blob; hooks/pyproject.toml freezes whole. The diff is saved in the session scratchpad as w2219-batch61.patch and the two files are back at HEAD. | 2026-11-17T20:05:26Z: 2026-11-17 BLOCKER STATED TRUE (groom): this card's next step says co-land in the hooks batch after b71. b71 (the per-site hooks targets, mtools-stacks b71.json with b71-manifest.txt) was staged and NEVER LANDED: git log has no b71 landing, and the shard guard refuses any stack that touches the hooks dist (b88 refusal 2026-11-17: hooks mutants_124 at 247 CPU s, set shards = 443) until W2573 part 2 retires the hooks grid. So the real blocker is W2573, which was a stale working mark here with nothing building it. Preserved work for these cards is on the save/mtools-W<n> branches where a scratch tree held it (see W2623). | 2026-11-17T20:05:35Z: 2026-11-17 NOTE: W2219 was round rank 2 (round.json as_of 19:49:32Z) when it was blocked on W2573 in the groom above. The block is the true state (every hooks stack is refused by the shard guard), found by reading b71's status, not made to pass the round check; it will leave the working set of the next round and another card may enter it, which is the real queue. | 2026-12-21T03:48:17Z: 2026-12-20 RE-READ of the 2026-11-17 block (every hooks stack is refused by the shard guard): STALE. shard_dry (shardgate.refusal over a stack file, read only) over a probe stack touching hooks/pyproject.toml, hooks/src/mikemol/hooks/privacy_audit.py, hooks/tests/test_privacy_audit.py, hooks/mutants.regex and hooks/warrants.bib returned None (admits), and the pace guard's stack_reason over the same file returned None (admits), both at origin/main 89a7f552f. Earlier hooks stacks (W4054, W4061, W3015's) were admitted too. The block on W2573 is lifted. Batch 61 (refusal_log _parts, _join_sorted, no bare star-comma) is the first payment, to be re-cut on 89a7f552f with hooks/sites regenerated by mutants_gen --write and Codon probe readings before and after. | 2026-12-21T03:48:57Z: 2026-12-20 SECOND READING, correcting the entry above: batch 61 is not a payment to make. git grep of hooks/pyproject.toml at 89a7f552f finds no refusal_log entry, and refusal_log.py line 85 reads def _join(value, *, sort=False), the bare star-comma form, so the entry left through a different trade than the shelved patch. The counted per-file entries still in hooks/pyproject.toml are bazel_admit.py and commit_kata.py (one rule each, an os.exec replacing the process: no procrun seam can stand in for an exec), runproc.py (two rules, it is the leaf seam), snapshot.py (three rules, W4045) and standing_facts.py (import-outside-top-level, a deliberate deferred import that keeps a built hook venv startable, so not a fall to take). The only honest fall left in this card's lane is W4045's snapshot.py rows, and W4045 waits on W4046 to W4049, all ready, none started.",
+      "next_bounded_step": null,
+      "evidence": "2026-11-01: 2026-11-01: design settled on W2207 (a 'git' fixture in hooks/tests/conftest.py under one per-file entry; nine tests share an identical _git helper and migrate in batches). W2207 builds the fixture and the first batch; the rest of this card is the later batches. | 2026-11-01: 2026-11-01 CORRECTION to the pace reading: the submit refusal lists only OTHER dists' pyprojects as owed; hooks/pyproject.toml is NOT in the owed set, so removing hooks exemptions (W2219 to W2221, stack-hooks-bd) does not satisfy the pace. They are still worth doing (fewer exemptions) but the keyed falls are the owed dists: fence (W2213), ratchet (W2214), gatecheck (W2212), mdstruct (W2215), importdag (W2216), pathsforward (W2217), the singletons (W2218). For nine hooks tests the cheap route is the _git wrapper over scratch.git_out (no new dependency). | 2026-11-02: 2026-11-02: batch 2 (test_commit_remote, test_commit_remote_pushed, test_commit_unpushed, test_commit_dir_deletion) moved to the scratch.git_out wrapper; four entries (8 rules) gone; 9 passed under pytest, bazel 6 of 6; graph, dag.bzl and the scratch site BUILD regenerated; submitted in one stack with W2242 (gmailstruct and procrun.capture_stdout), result pending. Peer github-94 asked about the pace rows: answered that the per-dist rows are real debt (touching an owed file admits a stack, ratchet_pace.py:175-187) and the *.py row is a glob key the guard cannot match (lines 108-123, 139-141). | 2026-11-03: 2026-11-02: batch 2 LANDED 45ffeb78; hooks/pyproject.toml is on the owed list again. | 2026-11-03T04:02:07Z: 2026-11-03: batch 3 LANDED cd6c19b3 (test_in_gate, test_census_unmeasured). | 2026-11-03T05:19:53Z: 2026-11-03: batch 4 LANDED 526d33c7 (test_verdictlog). | 2026-11-03T13:17:27Z: 2026-11-03: batch 5 LANDED 39486700 (test_stacklanding, test_stackgate, test_stackland). | 2026-11-03T16:28:54Z: 2026-11-03: batch 6 LANDED 459a112d (test_commit_isolated_new, _ignored, _staged). | 2026-11-03T17:36:32Z: 2026-11-03: batch 7 LANDED 6f4cda95 (test_commit_stack). | 2026-11-03T19:15:20Z: 2026-11-03: batch 8 SUBMITTED (stack batch8-census) with W1956: runproc.run_process(argv, cwd=None, env=None) and test_import_cycles and test_mypy_mirror through it, 4 rules fewer in hooks/pyproject.toml. Chose hooks' own leaf seam over a procrun dev dependency because hooks' per-site mutation targets run a module's tests under mutation with the third-party venv only, so a test importing a sibling dist would fail to import there and kill every mutant for the wrong reason. 13 tests pass (fresh-interpreter sweep and real mypy included), one mutant, two warrants. Not verified under bazel. test_reader_guard needs a timeout the seam lacks. | 2026-11-03T20:09:14Z: 2026-11-03: batch 8 LANDED 3b692b7c (runproc.run_process takes an environment; test_import_cycles and test_mypy_mirror through it). | 2026-11-03T20:29:31Z: 2026-11-03: batch 9 SUBMITTED with W1950 part 2 (stack idle-advance-batch9): run_process takes a timeout and re-exports TimeoutExpired; test_reader_guard through it, one entry and one line-level ruff directive fewer; 22 tests pass. Not verified under bazel. | 2026-11-03T23:35:17Z: 2026-11-03 batch 9 969eb51e, batch 10 e08e66cc (stackrun, commit_isolated_routing, commit_isolated). Left: snaplinks (stdin), lease_wait (Popen), index_refresh, commit_raced, isolated_commit. | 2026-11-04T02:03:48Z: 2026-11-04 batch 11 landed with W2035 in b7f212b2 (test_commit_plain_frozen, test_pycheck_changed take scratch.git_out; 4 rules fewer). Left: snaplinks (stdin), lease_wait (Popen), index_refresh, commit_raced, isolated_commit. | 2026-11-04T07:43:08Z: 2026-11-04 batch 12 (test_commit_isolated_hooks) landed with the guard in 5578ac14. Left: snaplinks (stdin), lease_wait (Popen), index_refresh, commit_raced, isolated_commit, worktree_venv (needs GIT_CONFIG_GLOBAL kept), githook_prepare_commit_msg (needs GIT_CEILING_DIRECTORIES kept). | 2026-11-05T01:33:50Z: 2026-11-05: READ test_index_refresh and test_commit_raced for the next batch: neither is a runproc.run swap. Their fakes return subprocess.CompletedProcess because commit_kata's injected runner is typed that way (production contract), so converting them means changing the runner type in commit_kata and its callers, a src change with its own mutants and warrants, not a test-only move. The test-only entries are exhausted after W2220 (batches 1 to 9 and the bar_fires stack); what remains in hooks/pyproject.toml per-file subprocess entries is src modules plus tests whose fakes carry CompletedProcess | 2026-11-05T02:55:24Z: 2026-11-05 CORRECTION of my own 2026-11-05 entry above: 'the test-only entries are exhausted' was WRONG. I read two tests with CompletedProcess fakes (index_refresh, commit_raced) and generalized. test_gate_phase_marks, test_gate_withdraw_phase and test_githook_post_commit are plain bash/git helpers: BUILT in scratch mtools-W22191 (runproc.run swaps, 27 tests pass, pinned ruff check clean with the three entries gone, 6 rules fewer, nothing in src). NOT YET SUBMITTED: waits for the bar_fires stack (key 1793839172192658184) to land, because both regenerate hooks/graph.json, dag.bzl and the runproc site BUILD. Still hard: test_index_refresh, test_commit_raced, test_isolated_commit (tar bytes) and the src modules, which need the commit_kata runner type to move to runproc.Result | 2026-11-05T06:41:43Z: 2026-11-05: batch 13 (test_gate_phase_marks, test_gate_withdraw_phase, test_githook_post_commit onto runproc.run, 6 rules fewer) landed as fe3419f5 with the hooks/BUILD.bazel shard count 166 to 215. Remaining: test_index_refresh, test_commit_raced, test_isolated_commit (bytes) and the src modules, behind the commit_kata runner-type change | 2026-11-05T08:41:02Z: 2026-11-05: the commit_kata runner type moved to runproc.Result (Result made a mutable dataclass, because isolated.commit_planned assigns done.stdout) and test_index_refresh and test_commit_raced dropped their entries (4 rules): landed as d2354dae. Remaining: test_isolated_commit (tar bytes) and the src modules with their own run_git (githook_prepare_commit_msg, githook_post_commit) | 2026-11-05T09:57:01Z: 2026-11-05: batch 14 (githook_post_commit run_git and the post-commit.local call onto runproc.run, entry and its comment dropped, 2 rules) landed as 14c12ed3. Remaining: test_isolated_commit (tar bytes), githook_prepare_commit_msg's own run_git | 2026-11-05T11:26:01Z: 2026-11-05: batch 15 (githook_prepare_commit_msg and its test onto runproc.run, 2 entries, 4 rules) landed as 0b88c776. Remaining: test_isolated_commit (tar bytes) | 2026-11-05T14:54:17Z: 2026-11-05 batch 16 LANDED as b3479556 (pairing-sections and warrant-crosscheck tests onto runproc.run, two hooks entries deleted, gate about 1 h 0 min from 13:52Z, landed emit sent=87). Next batches: remaining per-file subprocess entries (about 45), src modules needing a timeout or live handle are not plain swaps. | 2026-11-05T15:09:31Z: 2026-11-05: batch 17 submitted (preflight, worktree-venv, commit-published tests onto runproc.run, three hooks entries, seven rules); keeps the gate fed. | 2026-11-06T22:56:48Z: 2026-11-06: returned to ready: no stack names it now (batch 38 landed at 566fb5cc) and no scratch tree is cut for it, so the new round check (b81db2bb) correctly reads the mark as empty. It is marked again when the next batch is submitted; a live stack that names it then exempts it by itself. | 2026-11-08T11:34:41Z: 2026-11-08: github-14's cold review of ed818b68 (batch 57): PASS, with this recorded debt. Batch 57 traded one ruff exemption for one Codon wall in no_chaining.py: the bare *, at :203 is refused by Codon ('syntax error, unexpected ,'), a named wall class in nemik's wall table. The file already failed Codon before ('no module named shlex' at :36), so github-14 ruled: do not revert (it would restore an exemption to dodge a wall in a file that cannot compile), count it as debt. mtools has NO Codon count: only the per-file pyproject comments 'CODON REJECTS A BARE *,' on the remaining entries; the gap is carded as W2369. Every remaining W2219 entry carries the same trade, so each future batch adds a Codon wall. | 2026-11-08T11:57:51Z: 2026-11-08 RULE (github-14, cross-session message; reading of the fleet's Codon wall table, not an operator ruling): a W2219 batch must NOT pay a ruff boolean-positional rule by adding a bare *, because that is a named Codon wall: it trades one debt for another. Pay it in a shape Codon accepts: an enum or literal-typed parameter, or two named functions, chosen per call site by what the callers need. Probe every touched file with mikemol-codon-probe BEFORE and AFTER the change and put both readings in the stack message. REVISIT when next touched: batch 57's *, at no_chaining.py:203 (file already fails Codon for 'no module named shlex' at :36) and batch 58's *, in shellcheck.py emit (b63, in flight; not probed). Remaining entries (refusal_log, repin_cli, vlogspool) follow the rule. Counted-debt card: W2369. | 2026-11-08T11:58:22Z: 2026-11-08: CODON PROBE for batch 58 (shellcheck.py), taken after the fact because b63 was already frozen. BEFORE (the bare star-comma reverted in a scratchpad copy) refused: no module named shutil, at line 37. AFTER (the HEAD working copy) refused: syntax error, unexpected comma, at line 490. Same shape as batch 57: the file already fails Codon, and the bare star-comma adds a refusal of its own kind that the import error masks. The rule recorded above applies from the next batch. | 2026-11-08T13:31:56Z: 2026-11-08: batch 59 BUILT, uncommitted (b64 with W2356): vlogspool.py loses both boolean-positional rules WITHOUT a bare star-comma, following the Codon rule: _held(lock, wait) is split into _held and _held_nowait over one _flocked(lock, flags) taking an int. Codon probe before and after: the same refusal, class decorator got unexpected argument at line 34, so no wall added. 22 vlogspool and vlogship tests pass, pycheck clean. | 2026-11-08T14:24:50Z: 2026-11-08: batch 58 (shellcheck.py bare star-comma, b63) DROPPED before landing, per github-14's Codon rule: shellcheck.py reverted to HEAD and its pyproject entry restored. It was also the cause of b64's third refusal: hooks/pyproject.toml freezes whole, so my working copy (batch 58's entry removed) beside HEAD's shellcheck.py (bool still positional) made //hooks:ruff red and the ratchet read one new key, src/mikemol/hooks/shellcheck.py:boolean-type-hint-positional-argument. Lesson: a registry that freezes whole carries every uncommitted edit to it, so a stack must be cut from a tree where the file differs from HEAD only by that stack's change. shellcheck.py's entry still owes a Codon-acceptable shape (emit's armed parameter). b64 resubmitted. | 2026-11-09T08:42:24Z: 2026-11-08 (ratchet batch, built uncommitted): ratchet/src/mikemol/ratchet/census.py starts ruff through mikemol.procrun.proc.capture (same one-place child start W2214 used) instead of subprocess.run; its per-file entries subprocess-without-shell-equals-true and suspicious-subprocess-import are gone from ratchet/pyproject.toml. The census reads ratchet/pyproject.toml exemption value 6 to 4 (checked by mikemol-ratchet census). WITNESSES: test_census.py and test_rebaseline.py 30 pass; ruff clean over ratchet; pycheck clean on census.py. No keyword-only star involved, so no Codon wall. This is the W2219 companion for the ratchet stack (W2373 B1, W2374 B2). NOT DONE: ratchet's whole suite, the stack, the gate. About 4 ratchet entries remain (remap.py 3, and one more). | 2026-11-09T08:43:32Z: 2026-11-08 (ratchet batch, second half, built uncommitted): ratchet/src/mikemol/ratchet/remap.py asks git through mikemol.procrun.proc.capture (3 call sites) instead of subprocess.run; its three per-file entries (subprocess-without-shell-equals-true, suspicious-subprocess-import, start-process-with-partial-path) are gone from ratchet/pyproject.toml. mikemol-ratchet census: ratchet/pyproject.toml exemption value 6 to 1 over both halves (the one left is tests/* assert). WITNESSES: the whole ratchet suite 211 passed, 2 skipped; ruff check clean over the dist; pycheck clean on census.py and remap.py. The ratchet dist's per-file responsibility entries are all retired. NOT DONE: mypy over ratchet beyond the per-edit gate, the stack, the gate, and the BUILD check that every py_test target using these modules carries //procrun:procrun (W2214's lesson: test_mypy_domain needed it on its own target). | 2026-11-16T00:45:35Z: 2026-11-15 batch 61 BUILT AND SHELVED (hooks, the last hooks per-file entry): refusal_log.py _join(value, sort: bool = False) becomes _parts (narrow to words), _join_sorted and _join, with no bare star-comma (the Codon rule), and the per-file entry src/mikemol/hooks/refusal_log.py (both boolean positional rules) leaves hooks/pyproject.toml with its comment. WITNESSES: test_refusal_log and test_refusal_stage 14 passed; mikemol-pycheck over refusal_log.py admitted. WHY SHELVED, not stacked: the change makes hooks/sites/src/mikemol/hooks/refusal_log/BUILD.bazel stale (mutants_gen --check names it; two new def-sites _parts and _join_sorted), and that file is one of b71's 411 reviewed blobs, so regenerating it now would move a reviewed blob; hooks/pyproject.toml freezes whole. The diff is saved in the session scratchpad as w2219-batch61.patch and the two files are back at HEAD. | 2026-11-17T20:05:26Z: 2026-11-17 BLOCKER STATED TRUE (groom): this card's next step says co-land in the hooks batch after b71. b71 (the per-site hooks targets, mtools-stacks b71.json with b71-manifest.txt) was staged and NEVER LANDED: git log has no b71 landing, and the shard guard refuses any stack that touches the hooks dist (b88 refusal 2026-11-17: hooks mutants_124 at 247 CPU s, set shards = 443) until W2573 part 2 retires the hooks grid. So the real blocker is W2573, which was a stale working mark here with nothing building it. Preserved work for these cards is on the save/mtools-W<n> branches where a scratch tree held it (see W2623). | 2026-11-17T20:05:35Z: 2026-11-17 NOTE: W2219 was round rank 2 (round.json as_of 19:49:32Z) when it was blocked on W2573 in the groom above. The block is the true state (every hooks stack is refused by the shard guard), found by reading b71's status, not made to pass the round check; it will leave the working set of the next round and another card may enter it, which is the real queue. | 2026-12-21T03:48:17Z: 2026-12-20 RE-READ of the 2026-11-17 block (every hooks stack is refused by the shard guard): STALE. shard_dry (shardgate.refusal over a stack file, read only) over a probe stack touching hooks/pyproject.toml, hooks/src/mikemol/hooks/privacy_audit.py, hooks/tests/test_privacy_audit.py, hooks/mutants.regex and hooks/warrants.bib returned None (admits), and the pace guard's stack_reason over the same file returned None (admits), both at origin/main 89a7f552f. Earlier hooks stacks (W4054, W4061, W3015's) were admitted too. The block on W2573 is lifted. Batch 61 (refusal_log _parts, _join_sorted, no bare star-comma) is the first payment, to be re-cut on 89a7f552f with hooks/sites regenerated by mutants_gen --write and Codon probe readings before and after. | 2026-12-21T03:48:57Z: 2026-12-20 SECOND READING, correcting the entry above: batch 61 is not a payment to make. git grep of hooks/pyproject.toml at 89a7f552f finds no refusal_log entry, and refusal_log.py line 85 reads def _join(value, *, sort=False), the bare star-comma form, so the entry left through a different trade than the shelved patch. The counted per-file entries still in hooks/pyproject.toml are bazel_admit.py and commit_kata.py (one rule each, an os.exec replacing the process: no procrun seam can stand in for an exec), runproc.py (two rules, it is the leaf seam), snapshot.py (three rules, W4045) and standing_facts.py (import-outside-top-level, a deliberate deferred import that keeps a built hook venv startable, so not a fall to take). The only honest fall left in this card's lane is W4045's snapshot.py rows, and W4045 waits on W4046 to W4049, all ready, none started. | 2026-12-21T06:11:07Z: 2026-12-21 CLOSED: W4045 landed (90b777bea, d856b66bd, fd05b0dda), the last honest subprocess fall in this lane; hooks/pyproject.toml census 9 to 7. Rows left, none a fall to take here: bazel_admit.py and commit_kata.py (an os.exec replaces the process, no procrun seam stands in), runproc.py (the leaf seam itself), standing_facts.py (a deliberate deferred import) and the tests/* assert glob, which the W4075 helper fan-out (W4102 pilot, then W4103) pays dist by dist. No commit of its own: no commit: closing a rolling card whose batches landed under their own cards.",
       "issued_at": "2026-11-01T22:49:23Z",
       "minted_during": "interrupt",
       "caused_by": "W2200",
-      "last_worked": "2026-12-21T03:48:57Z",
+      "last_worked": "2026-12-21T06:11:07Z",
       "ticks_blocked": 0,
-      "completed": null,
+      "completed": "20261221T061107Z",
       "vector": "WV:1/R:H/E:N/C:N/I:L/A:N/X:N/S:U/F:K/W:Y",
       "vector_source": "signal"
     },
@@ -68605,15 +68605,15 @@
         "githooks"
       ],
       "blocked_on": [
-        "W4045"
+        "W4106"
       ],
       "blocked_kind": "agent",
-      "next_bounded_step": "DESIGN to github-82 (nothing built). CAUSE (W2972, confirmed): .githooks/pre-commit:508-510 rm -rf, mkdir and checkout-index of /var/tmp/mtools-staged per gate: a new inode every gate, so the bazel client kills the previous server and the next gate analyses cold. CENSUS (committed objects, git grep over HEAD of .githooks and the gate scripts, scratchpad hook_census.py, 2026-11-26; seven repos have no HEAD and are UNAVAILABLE): the pattern is in mtools .githooks/pre-commit:509-510 and el-openglo gate/staged.sh:73-75 (materialise: rm -rf STAGED, mkdir, checkout-index, then its own git init and symlinks for host state; its header says 'a STABLE PATH, NOT mktemp ... keeps its output base' yet the rm -rf of the directory still gives a new inode); nemik's tools/gate_staged.sh and .githooks have neither pattern; skills' census (skills:W131) found scripts read from the working copy. So 2 repos have the rebuild, not N copies; the shared helper still serves both plus run-index-blob. THE HELPER (hooks dist, console script mikemol-stage-index): stage DIR INDEX-FILE [--keep PATTERN...]: (1) read the index with git ls-files -s -z (mode, blob, path) via the index file named absolutely, never a working tree; (2) a MANIFEST in DIR (.mikemol-stage.json: path to blob, mode, size, mtime_ns as WE wrote it) says what the last run left; an entry whose blob equals the index's AND whose file stat still equals the manifest is SKIPPED (keeps its inode, size and mtime, so bazel's stat-based invalidation sees nothing); a differing blob, a changed mode or a missing file is rewritten (blob bytes from git cat-file --batch, written beside it and renamed over); (3) STRAY STATE: every file under DIR that the index lacks and the --keep patterns do not name (bazel-* links, the BEP file, logs, caller-declared host links) is REMOVED, and empty directories pruned, so the gate never judges a tree that is not the index (a working-tree read by accident); a file whose stat differs from the manifest (edited in the staged tree) is rewritten from the index; (4) the DIRECTORY itself is never removed or recreated: same inode across gates. FIRST RUN and a missing or unreadable manifest: full write (the manifest is rebuilt), never a skip. PLANTS FIRST (a temp repo and a temp DIR): two stagings of an unchanged index keep the DIR's inode and every file's inode and mtime and rewrite ZERO files; one blob changed rewrites exactly that file; a file removed from the index disappears; a stray file in DIR is removed and a --keep file stays; a mode flip applies; an edited staged file is restored; a corrupt manifest means a full write; and the WITNESS for the server: run twice a trivial bazel workspace under it and assert the server pid is the same (marked as an integration check, run once, evidence in the card). Declared mutants: stale-file-kept, changed-blob-skipped, manifest-trusted-without-stat, directory-recreated. LIVE HOOK ORDER (memory live-hook-dependencies-first): the module and console script land in a gated stack FIRST, then the pre-commit line replaces rm/mkdir/checkout-index by one call, in a second stack, then el-openglo's gate/staged.sh (github-82 carries its card, no live session). OPEN: where the bazel server's idle limit (max_idle_secs 10800) leaves a server after a quiet 3 hours: a cold start then is legitimate and is not this card. Hooks dist, a gated stack behind W2804.",
+      "next_bounded_step": "The stager needs a stack that lowers an owed key. hooks/pyproject.toml has no honest fall left (W2219 closed 2026-12-21), so ride a W4075 per-dist assert fall as its entry's carrier once the codemod W4106 makes those cheap; then cut W2973 as the first entry or second entry of that stack, design unchanged.",
       "evidence": "2026-11-26T21:22:10Z: 2026-11-26 github-82 APPROVED the design (one stager, the better form as the target, the directory never recreated, stray state removed, a full write on a first run or a corrupt manifest, deps first and the live hook last, run-index-blob built on the same step) with TWO GUARDS, each a plant: (1) RACY STAT: skipping on blob equal AND stat equal can miss an edit within the filesystem's mtime granularity at the same size (git's racy-git problem). Compare INODE and CTIME_NS as well as size and mtime_ns, and apply git's rule: any file whose mtime is at or after the MANIFEST'S OWN WRITE TIME is RE-HASHED, never skipped. PLANT: an edit of the same size within the same mtime tick is caught. (2) SYMLINKS IN STRAY REMOVAL: bazel-* links and caller-declared host links point outside DIR, so removal must unlink a stray symlink and NEVER follow one, and pruning must never descend through a link. PLANT: a stray symlink to a directory outside DIR is removed while its target is untouched. Also: a cold start after the server's max_idle_secs (3 h quiet) is legitimate. el-openglo's card is github-82's (github:W171), re-cited on W2973. | 2026-11-26T21:29:25Z: 2026-11-26 github-82: the witness must MEASURE the model: the SAME SERVER PID across two gates AND the second gate's EXECUTION PHASE on an unchanged tree (BuildMetrics timingMetrics executionPhaseTimeInMs and actionsExecutionStartInMs). If a warm server with stable file stats does not cut the lookup phase, W2973 is HYGIENE, not speed: RECORD WHICH on this card. The dominant lever is the width (W2943, W2944). | 2026-11-28T17:42:40Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged. | 2026-12-20T03:11:14Z: 2026-12-19: W2973 is a hooks-dist stack, and the pace guard refuses any stack that lowers no owed key; hooks/pyproject.toml owes a fall of 9 and its next row candidate is W4045 (snapshot.py onto runproc, own reviewed stack), so the stager lands after a hooks fall exists.",
       "issued_at": "2026-11-26T21:20:38Z",
       "minted_during": "interrupt",
       "caused_by": "W2972",
-      "last_worked": "2026-12-20T03:11:14Z",
+      "last_worked": "2026-12-21T06:20:07Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -71687,38 +71687,42 @@
     {
       "symbol": "W3127",
       "title": "Answer github:W132: mutating CLIs answer the wrong preview flag with guidance, --write versus --dry-run, both directions",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "github:W132"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
+      "next_bounded_step": "Census the writer's mutating modes (pathsforward/cli.py allowed-flag sets) by class, write the design note .claude/design/W3127-preview-flag-guidance.md, send it to the host before building (the letter asks for design first).",
       "evidence": "",
       "issued_at": "2026-11-28T14:00:47Z",
       "minted_during": "interrupt",
       "caused_by": "inbox/2026-11-21-github-00-write-vs-dry-run-guidance.md",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T06:22:55Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3128",
       "title": "Answer github:W135: the Stop-hook block producer half of the CLAUDE.md refit's behavioural-effect read",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "github:W135"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "blocked_on": [
+        "W4118"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "Find where the Stop hook 'no card moved' block is emitted and what it records; design the per-repo-per-hour block count producer; note it on the card before any code",
+      "evidence": "2026-12-21T07:43:56Z: Read this turn: the block producer is hooks idle_stop.py (REASON text beginning ready work and no card moved this turn; CAP 2 per turn, counted by transcriptstruct --turn-start blocks). Each block is a harness record in the session transcript with an at timestamp, and transcriptstruct --grep finds them (read on this session transcript), but no mode counts per hour or gives a turn denominator, and other Stop reasons share the channel. The missing mode is W4118; W3128 answers github:W135 with it.",
       "issued_at": "2026-11-28T14:00:49Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T07:43:56Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3129",
@@ -78160,16 +78164,14 @@
     {
       "symbol": "W3464",
       "title": "gatecheck pays down per-file lint exemptions: the owed fall is 4",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [
         "paydown",
         "file:gatecheck/pyproject.toml!w"
       ],
-      "blocked_on": [
-        "W4045"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Read the grid, gen_warrants for the 3 tests, measure the fall with ratchet_pace.counted at base vs the edited pyproject, then cut W4093 and this as one two-entry stack and quote pace_guard_stack and shard_dry on the exact stack file.",
       "evidence": "2026-12-17T10:39:10Z: 2026-12-17: census: 8 subprocess exemptions over 4 modules, 4 owed. procrun is dev-only in gatecheck today. paperkit takes gatecheck from git at 754dcf978 (pyproject.toml line 366), so a runtime procrun edge changes what paperkit installs. | 2026-12-17T11:58:54Z: 2026-12-17 vendoring check: paperkit takes gatecheck and atomicwrite from git at 754dcf978 and no wheel; gatecheck's path source for a sibling is in the same git tree, so I expect uv to resolve procrun at the same sha (not tried). One slice is enough for the owed fall, so no further split. Blocked because the lock and BUILD edits are only proved by the gate. | 2026-12-19T17:51:55Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: four modules hold the subprocess pair (hook_index runs git status, rungate runs the sweep budget and the gate, witness_reach one child interpreter per witness, siblingpin git in a sibling checkout), 4 counted pairs; gatecheck already has one runtime edge (mikemol-importdag, path source) and procrun only in dev. Dists that depend on mikemol-gatecheck: paperkit (git-pinned) and mtools. A procrun runtime edge follows importdag's pattern; the cost is paperkit's repin (the same W3495 the importdag card waits on). FAILURE MODE: a stale wheel keeps working; paperkit repinning without procrun fails at uv lock, loudly. rungate is on the gate's own path, so that module is a live path and needs the behaviour-preservation argument the commit_kata move needed (process options, timeouts). (2) ALTERNATIVE: none without a spawn; each module needs a child. (3) Cost is four modules, so more than one stack; ask rides with W3462's paperkit repin. | 2026-12-21T03:56:35Z: 2026-12-20: W4094 landed (89a7f552f) with procrun a runtime dependency of gatecheck and hook_index, siblingpin, witness_reach moved; rungate is the one module left naming subprocess (two run calls at lines 86 and 97) and its per-file entry (two rules) is the slice this card has left. Beginning it in a new extract x306 at 89a7f552f. It is the named fall for W4093's ratchet stack, which has none of its own. | 2026-12-21T04:00:10Z: x306 (git archive of 89a7f552f: gatecheck, importdag, atomicwrite, procrun, fence, mutation, check_mutants): rungate.py now starts both children through procrun, capture_output through proc.capture(cmd, cwd=cwd) and run_passthrough through with proc.spawn(cmd, cwd=cwd) as child: return Outcome(child.wait()); import subprocess is gone; budget's local variable proc is renamed answer so it does not shadow the module. gatecheck/pyproject.toml loses the rungate per-file entry (two rules) and its comment, the vendoring comment now names rungate beside the three. Tests: 3 added (cwd of the passthrough, OSError from both runners for a missing program, both runners through procrun with argv and cwd recorded); the procrun one is red at main (rungate has no proc), the other two are green at main and witness preserved behaviour; whole gatecheck suite 118 passed; ruff check and format clean, mypy strict clean over rungate.py and test_rungate.py. MYPY NOTE: the gatecheck venv's installed copy of mikemol-procrun has no spawn (site-packages proc.py, 0 matches), so mypy in that venv says Module has no attribute spawn; I ran mypy with the audiostruct venv, whose procrun has it, and MYPYPATH naming src and the importdag, atomicwrite and procrun src trees; the gate builds procrun from source. Declared rows: capture-returns-bytes, capture-raises-on-failure and passthrough-captures-output moved onto the new code, three added (capture-runs-in-the-wrong-directory, passthrough-runs-in-the-wrong-directory, passthrough-reads-no-status), budget-failure-ignored and budget-not-stripped renamed to answer; MUTATE_LINT silent. Grid over ten rungate rows running in the background. Not run: any bazel target (no BUILD edit; the library already depends on //procrun:procrun). | 2026-12-21T04:03:19Z: 2026-12-20: rungate slice BUILT and graded (stack62 entry 2, wip/w3464 7b226c5cc): gatecheck suite 118 passed, grid 10 killed, warrants 3, ratchet_pace.counted gatecheck/pyproject.toml 3 to 1. But the pace guard no longer lists gatecheck/pyproject.toml as owed (W4094's landing satisfied it), so this fall earns no pace credit on its own, and it cannot carry W4093 past the guard. It is a sound cleanup held as cut; it needs a counted owed fall beside it to land, and W4045 (hooks, three snapshot rules) is the one in progress.",
       "issued_at": "2026-12-06T01:49:47Z",
@@ -89083,27 +89085,23 @@
     {
       "symbol": "W4045",
       "title": "hooks: snapshot.py starts git and its command through runproc and drops two per-file ignores from hooks/pyproject.toml",
-      "status": "blocked",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown",
         "file:hooks/pyproject.toml!w",
         "hooks"
       ],
-      "blocked_on": [
-        "W4047",
-        "W4048",
-        "W4049"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "",
-      "evidence": "2026-12-20T03:10:57Z: 2026-12-19 host ruling on the stack36 fall proposal: NOT as a companion. Own stack, reviewed on its own, acceptance terms: (1) snapshot is the gate tree taker, so settle which snapshot.py the gate runs on its own tip in a dedicated review; (2) no behaviour change: a missing CMD must keep exit 3 (was OSError), nothing reading snapshot exit code may change; (3) no cwd Path-or-None on run_attached: a separate entry point taking cwd as a required Path (W3920 precedent: start_to_files).",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-20T03:10:57Z: 2026-12-19 host ruling on the stack36 fall proposal: NOT as a companion. Own stack, reviewed on its own, acceptance terms: (1) snapshot is the gate tree taker, so settle which snapshot.py the gate runs on its own tip in a dedicated review; (2) no behaviour change: a missing CMD must keep exit 3 (was OSError), nothing reading snapshot exit code may change; (3) no cwd Path-or-None on run_attached: a separate entry point taking cwd as a required Path (W3920 precedent: start_to_files). | 2026-12-21T06:00:36Z: landed as 90b777bea (W4047), d856b66bd (W4048), fd05b0dda (W4049); hooks/pyproject.toml counted 9 to 7 (falls_check)",
       "issued_at": "2026-12-20T03:08:29Z",
       "minted_during": "interrupt",
       "caused_by": "W4043",
-      "last_worked": "2026-12-20T03:17:15Z",
+      "last_worked": "2026-12-21T06:00:36Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T060036Z"
     },
     {
       "symbol": "W4046",
@@ -89127,58 +89125,59 @@
     {
       "symbol": "W4047",
       "title": "hooks: runproc gets run_in, an entry point taking cwd as a required Path, for a command run attached",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4045"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-21T04:05:05Z: 2026-12-20 begun in extract x307 (git archive of 89a7f552f: hooks src, tests, policy, pyproject, warrants, rubric, mutants.regex, check_mutants, fence, mutation, procrun). Host order 2026-12-20: W4046 to W4049 first, then W4045 as its own reviewed stack, W4100 packed behind it if shard_dry admits the pair, W4093 and W3464 held as cut. | 2026-12-21T04:14:04Z: Built in the scratch extract x307 under the scratchpad (git archive of 89a7f552f): runproc.run_in(argv, cwd: Path) -> int, cwd required, environment the caller's, output left to the terminal, a missing program raises FileNotFoundError and is not 127. Six tests in hooks/tests/test_runproc_in.py, all red at main (no attribute run_in), green after; ruff check/format and mypy strict clean. Five declared rows appended to hooks/mutants.regex (end of file, so no row line shifts): MUTATE_LINT silent, grid 5 of 5 killed. gen_warrants appended 6. Still to do: regenerate graph.json, dag.bzl and the runproc sites BUILD for the new test module. | 2026-12-21T04:15:42Z: Generated files regenerated in extract x308 (full hooks tree plus importdag, atomicwrite, check_mutants, procrun, fence, mutation sources and the root files the stages markers name): importdag graph --write rewrote graph.json and dag.bzl; mutants_gen --dist hooks --write wrote the sites; a diff against a pristine copy shows exactly dag.bzl, graph.json, sites/src/mikemol/hooks/runproc/BUILD.bazel, mutants.regex, runproc.py, warrants.bib and the new test differ. Scratch files for the cut: w4054/rp_runproc.py, rp_test_runproc_in.py in the scratchpad; the cut itself waits for W4048 and W4049 so it is one stack W4045.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T04:05:05Z: 2026-12-20 begun in extract x307 (git archive of 89a7f552f: hooks src, tests, policy, pyproject, warrants, rubric, mutants.regex, check_mutants, fence, mutation, procrun). Host order 2026-12-20: W4046 to W4049 first, then W4045 as its own reviewed stack, W4100 packed behind it if shard_dry admits the pair, W4093 and W3464 held as cut. | 2026-12-21T04:14:04Z: Built in the scratch extract x307 under the scratchpad (git archive of 89a7f552f): runproc.run_in(argv, cwd: Path) -> int, cwd required, environment the caller's, output left to the terminal, a missing program raises FileNotFoundError and is not 127. Six tests in hooks/tests/test_runproc_in.py, all red at main (no attribute run_in), green after; ruff check/format and mypy strict clean. Five declared rows appended to hooks/mutants.regex (end of file, so no row line shifts): MUTATE_LINT silent, grid 5 of 5 killed. gen_warrants appended 6. Still to do: regenerate graph.json, dag.bzl and the runproc sites BUILD for the new test module. | 2026-12-21T04:15:42Z: Generated files regenerated in extract x308 (full hooks tree plus importdag, atomicwrite, check_mutants, procrun, fence, mutation sources and the root files the stages markers name): importdag graph --write rewrote graph.json and dag.bzl; mutants_gen --dist hooks --write wrote the sites; a diff against a pristine copy shows exactly dag.bzl, graph.json, sites/src/mikemol/hooks/runproc/BUILD.bazel, mutants.regex, runproc.py, warrants.bib and the new test differ. Scratch files for the cut: w4054/rp_runproc.py, rp_test_runproc_in.py in the scratchpad; the cut itself waits for W4048 and W4049 so it is one stack W4045. | 2026-12-21T06:00:29Z: landed as 90b777bea (origin/main fd05b0dda, gate green); hooks.runproc.run_in; tree 9a52ef5be differs from the reviewed a353eecab by four generated files (see W4048 evidence)",
       "issued_at": "2026-12-20T03:17:15Z",
       "minted_during": "interrupt",
       "caused_by": "W4045",
-      "last_worked": "2026-12-21T04:15:42Z",
+      "last_worked": "2026-12-21T06:00:29Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T060029Z"
     },
     {
       "symbol": "W4048",
       "title": "hooks: snapshot.py asks git through runproc and keeps a missing command at exit 3",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4045"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-21T04:16:21Z: Begun in extract x308 (hooks tree at 89a7f552f plus W4047's run_in). Design: snapshot._git asks through runproc.run and raises runproc.CalledProcessError on a non-zero status, so a git failure keeps its exit 3 and message form; _extract reads git archive through runproc.run_bytes; main runs CMD through runproc.run_in, whose FileNotFoundError is an OSError and so keeps exit 3 for a missing CMD, apart from a CMD that ran and exited 127. Tests append to tests/test_snapshot.py (section snapshot): two preservation tests (green at main) and one spy test that every child starts through runproc (red at main). | 2026-12-21T04:24:22Z: Built and cut with W4047 and W4049 as stack63 on 89a7f552f: refs/wip/w4047 7e67424a5, refs/wip/w4048 68005d46d, refs/wip/w4049 36e462260 (tip tree c195145734dd). Preservation tests (missing CMD exit 3, CMD saying 127 is 127, git failure and git missing exit 3) pass at main and after; archive-failure and runproc-seam spy tests red at main, green after. 6 declared rows, grid 6 of 6 killed; 4 warrants. Pace guard and shard_dry both print None on the stack file. Sent to the host for review, no slot word asked. Extracts in the scratchpad: x307, x308, x309, x310 plus tars x307.tar x308.tar x308r.tar x307g.tar; to be removed with plain rm -r after the stack lands or is dropped. | 2026-12-21T04:26:47Z: Host review PASS on trees 2026-12-21 asked one body sentence: a missing git binary used to raise FileNotFoundError and now arrives as CalledProcessError(127) with a different message, still exit 3. Added to W4048's body; chain rebuilt, trees identical (a353eecab, 07e330f4f, c19514573), new tip 989703619 (reviewed tip kept at refs/wip/w4049-reviewed = 36e462260). Fresh slot word asked on the new tip.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T04:16:21Z: Begun in extract x308 (hooks tree at 89a7f552f plus W4047's run_in). Design: snapshot._git asks through runproc.run and raises runproc.CalledProcessError on a non-zero status, so a git failure keeps its exit 3 and message form; _extract reads git archive through runproc.run_bytes; main runs CMD through runproc.run_in, whose FileNotFoundError is an OSError and so keeps exit 3 for a missing CMD, apart from a CMD that ran and exited 127. Tests append to tests/test_snapshot.py (section snapshot): two preservation tests (green at main) and one spy test that every child starts through runproc (red at main). | 2026-12-21T04:24:22Z: Built and cut with W4047 and W4049 as stack63 on 89a7f552f: refs/wip/w4047 7e67424a5, refs/wip/w4048 68005d46d, refs/wip/w4049 36e462260 (tip tree c195145734dd). Preservation tests (missing CMD exit 3, CMD saying 127 is 127, git failure and git missing exit 3) pass at main and after; archive-failure and runproc-seam spy tests red at main, green after. 6 declared rows, grid 6 of 6 killed; 4 warrants. Pace guard and shard_dry both print None on the stack file. Sent to the host for review, no slot word asked. Extracts in the scratchpad: x307, x308, x309, x310 plus tars x307.tar x308.tar x308r.tar x307g.tar; to be removed with plain rm -r after the stack lands or is dropped. | 2026-12-21T04:26:47Z: Host review PASS on trees 2026-12-21 asked one body sentence: a missing git binary used to raise FileNotFoundError and now arrives as CalledProcessError(127) with a different message, still exit 3. Added to W4048's body; chain rebuilt, trees identical (a353eecab, 07e330f4f, c19514573), new tip 989703619 (reviewed tip kept at refs/wip/w4049-reviewed = 36e462260). Fresh slot word asked on the new tip. | 2026-12-21T06:00:30Z: landed as d856b66bd (tree 07e330f4f equals the reviewed tree). The landed commit 1 (90b777bea) carries hooks/dag.bzl, graph.json, mutants.regex (6 lines) and warrants.bib (34 lines) at their FINAL bytes, so commit 1 holds this stage's generated rows before snapshot.py changes; the tip tree equals the reviewed tip tree except the two queue files. Reported to the host, not adjusted.",
       "issued_at": "2026-12-20T03:17:15Z",
       "minted_during": "interrupt",
       "caused_by": "W4045",
-      "last_worked": "2026-12-21T04:26:47Z",
+      "last_worked": "2026-12-21T06:00:30Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T060030Z"
     },
     {
       "symbol": "W4049",
       "title": "hooks: the two snapshot.py subprocess rows leave hooks/pyproject.toml once snapshot spells no subprocess",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W4045"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-21T04:24:22Z: Cut as the third entry of stack63: hooks/pyproject.toml snapshot.py entry three rules to one (hardcoded-temp-file stays); falls_check hooks/pyproject.toml 9 -> 7; ruff check over the whole hooks src and tests clean with the entries gone. Tip refs/wip/w4049 36e462260. Awaiting host review.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T04:24:22Z: Cut as the third entry of stack63: hooks/pyproject.toml snapshot.py entry three rules to one (hardcoded-temp-file stays); falls_check hooks/pyproject.toml 9 -> 7; ruff check over the whole hooks src and tests clean with the entries gone. Tip refs/wip/w4049 36e462260. Awaiting host review. | 2026-12-21T06:00:32Z: landed as fd05b0dda: hooks/pyproject.toml 9 counted to 7 (snapshot.py keeps hardcoded-temp-file); gate green; extracts x307 x308 x309 x310 to be removed",
       "issued_at": "2026-12-20T03:17:15Z",
       "minted_during": "interrupt",
       "caused_by": "W4045",
-      "last_worked": "2026-12-21T04:24:22Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T06:00:32Z",
+      "ticks_blocked": 0,
+      "completed": "20261221T060032Z"
     },
     {
       "symbol": "W4050",
@@ -89677,20 +89676,21 @@
     {
       "symbol": "W4075",
       "title": "Make the tests-assert exemption unnecessary by redesign; design note first (no waiver, retired list or relabel)",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Write a design note under .claude/design: what change to the code, the tool or the rule's configuration lets the rule hold with no exemption; bring it to the host for review before any code.",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T04:29:54Z: Design note r1 written, untracked, at .claude/design/W4075-tests-assert-exemption.md during the W4045 gate wait. Measured: 19830 assert statements in 974 test files of 38 dists; shape table in the note. Probe with the hooks ruff config minus the glob: PT009 refuses unittest-style methods on any receiver (closed), an explicit-raise helper passes. Recommends explicit-raise helpers migrated per dist by codemod with a mutation-grid check, pilot converge; rejects the policy table and global ignore as relabel and waiver. Sent to the host for review before any code. | 2026-12-21T04:34:08Z: Design note r2 at .claude/design/W4075-tests-assert-exemption.md after host rulings (E is the redesign; one dev-only helper dist packed with the converge pilot; W4086 ahead of the second dist). Corrected r1: python -O -m pytest over a test file with a deliberately false assert FAILS, because pytest rewrites test modules, so the -O vacuous-pass argument is withdrawn; ground for E is the operator ruling of 2026-12-20 and the pace need. Added narrowing: 579 of 19830 asserts (522 name target, 57 member target) may need a value-returning form; typed helper API without object or Any; default why read from the caller's source at failure; helper dist self-tests with pytest.raises. Sent to the host. | 2026-12-21T04:36:18Z: no commit: design note, untracked at .claude/design/W4075-tests-assert-exemption.md. Host passed r2 on 2026-12-21: E stands without the -O argument, needed approved, pilot approved as written, second dist chosen to prove narrowing (scan by the census). The work continues as W4102 (pilot) and W4103 (second dist).",
       "issued_at": "2026-12-20T17:47:59Z",
       "minted_during": "interrupt",
       "caused_by": "github:W120",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T04:36:18Z",
+      "ticks_blocked": 0,
+      "completed": "20261221T043618Z"
     },
     {
       "symbol": "W4076",
@@ -89873,7 +89873,7 @@
     {
       "symbol": "W4085",
       "title": "audiostruct main.py starts each stage child through a procrun spawn and its two subprocess exemptions go",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown",
@@ -89881,14 +89881,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "main.py line 143 runs the stage child with inherited streams (subprocess.run(argv, env=...).returncode); procrun.proc.spawn(argv, env=...) with Child.wait() carries that; needs a runtime procrun edge on audiostruct (no repo outside mtools names it) and test_main's runner fakes read first",
-      "evidence": "2026-12-20T23:44:12Z: 2026-12-20 ATOMIZED into W4088 (runtime procrun edge: pyproject, uv.lock, library deps) and W4089 (main._run through procrun.spawn, test_main pins the seam, two exemptions go). Read main.py:136-143 and test_main: _run is one subprocess.run with inherited streams and an environment merge, and test_main line 194 exercises the default runner for real.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-20T23:44:12Z: 2026-12-20 ATOMIZED into W4088 (runtime procrun edge: pyproject, uv.lock, library deps) and W4089 (main._run through procrun.spawn, test_main pins the seam, two exemptions go). Read main.py:136-143 and test_main: _run is one subprocess.run with inherited streams and an environment merge, and test_main line 194 exercises the default runner for real. | 2026-12-21T05:31:14Z: landed as W4088 (04396bec7) and W4089 (fd13a8c53): audiostruct declares procrun and main._run starts each stage through procrun.spawn; its two subprocess exemptions are gone",
       "issued_at": "2026-12-20T23:02:52Z",
       "minted_during": "interrupt",
       "caused_by": "W4084",
-      "last_worked": "2026-12-20T23:44:12Z",
+      "last_worked": "2026-12-21T05:31:14Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T053114Z"
     },
     {
       "symbol": "W4086",
@@ -90188,6 +90188,389 @@
       "minted_during": "interrupt",
       "caused_by": "github:W120",
       "last_worked": "2026-12-21T04:26:46Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4102",
+      "title": "Add the assertion-helper dist and migrate converge's tests off the assert statement, one stack",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [
+        "W4110"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "After the host passes W4075 r2: build the helper dist and the converge codemod in extracts, with the four checks, the full site-packages listing first, then cut one stack for review.",
+      "evidence": "2026-12-21T04:36:50Z: Host approved W4075 r2 on 2026-12-21: pilot as written, cut when W4045 has landed and its fall reading is taken. Plan: new dev-only dist named expect (free at 89a7f552f; mikemol-new-dist scaffolds from the pathwalk template, uv.lock generated and read back) with check forms equal, unequal, contains, lacks, same, differs, holds and value forms present, instance, needed; docstring states linecache's multi-line limit; own tests use pytest.raises with match and bare calls. converge: 16 asserts in 2 files, converted by a codemod, four checks, entry dropped, owed 1 to 0. Narrow install into converge's venv after a full site-packages listing to a scratch file. | 2026-12-21T04:42:48Z: helper dist built in a scratch extract: checks.py raises through one NoReturn _fail (no per-helper Raises, no raw string in a raise), ruff check, ruff format and mypy strict clean with NO per-file-ignores, 12 tests pass with no assert statement; still to do after W4045 lands: BUILD, requirements, uv.lock, rows, warrants, converge migration | 2026-12-21T05:01:26Z: helper dist BUILD now differs from converge's BUILD only in the dist name and a comment (no procrun deps, one source root); requirements, uv.lock, rows, warrants still to generate in the scratch extract after W4045 lands | 2026-12-21T06:01:14Z: W4045 landed (fd05b0dda), pilot cut begun. Helper dist in scratch extract: 12 warrants generated, 13 mutants.regex rows (MUTATE_LINT silent), runner grid over the extract: 13 def-sites killed and 13 declared rows killed, 0 survived. Remaining: uv.lock, converge migration, converge dev dependency, then the cut for host review. | 2026-12-21T06:04:25Z: converge migrated in the scratch extract: 16 asserts (15 in test_converge, 1 in test_smoke) to equal/contains/holds/lacks/present; tests 7 pass with the expect source on the path (absolute PYTHONPATH: the runner's temp copy breaks a relative entry); ruff check clean with converge's tests/* assert entry removed; format clean; mypy strict clean, no cast or ignore added; converge grid 3 of 3 killed. Left: converge BUILD/requirements/uv.lock/MODULE.bazel edges for the dev dependency, count census, FULL site-packages listing before any narrow install, the cut. | 2026-12-21T06:09:23Z: 2026-12-21 CUT (stack64, base fd05b0dda): refs/wip/w4102 71c084537 (tree ea0d7f967), refs/wip/w4105 0700ffa55 (tree f32c998f2, the tip). Pace guard None and shard dry check None on the stack file. Census of converge/pyproject.toml 1 to 0; expect/pyproject.toml 0. Extracts in the session scratchpad: x311 (pilot, kept until landing), x312 (origin/main root files plus converge, kept), x313 (sweep subtree, kept); W4045 extracts x307 to x310 and their tars REMOVED with plain rm. Sent to the host for review; no slot word. | 2026-12-21T06:18:51Z: 2026-12-21 RE-CUT after host REVISE (R1 to R5): the helper API is now a receiver (That(x).equals(y), Having(c).contains(x)) so strict_equality still refuses a non-overlapping comparison; a static test runs mypy over one snippet and six declared rows widen the operand to object and are killed by it; real unreadable-source test; one _calling_statement() -> str; _fail hides its frame. Pytest 14 passed, ruff and mypy strict clean with no exemption, grid 14 def-sites and 19 declared rows killed. New chain: refs/wip/w4102 ac4344649 (tree fa840c0c1), refs/wip/w4105 f151aee63 (tree 26ebfa582). First cut kept at refs/wip/w4102-r1 and w4105-r1. Pace guard None, shard dry None. Design note section 12 records the revision. | 2026-12-21T06:21:11Z: 2026-12-21 host review PASS and SLOT WORD for stack64; SUBMITTED to the gate on base fd05b0dda with --freeze-ref f151aee63 (trees fa840c0c1 and 26ebfa582 to land plus queue files); slot word spent. Gate-first risks the host accepted: the static test's MYPYPATH under bazel runfiles, the two new hubs, //expect:expect as a dev dependency, the venv_from_hub srcs label; a red gate is a finding on those. | 2026-12-21T06:22:46Z: 2026-12-21 stack64 REFUSED before the gate (W1704): expect/.venv/bin/mypy missing in the live tree, so a tip that declares mutants for a new dist cannot be planted; rc=1, nothing landed, HEAD fd05b0dda; slot word spent. Brought to the host unadjusted with options (a) empty mutants.regex at birth and rows in a follow-up, (b) build the venv first, (c) W1704 reads a new dist's venv from the stack's tree. No resubmit, no workaround. | 2026-12-21T06:27:34Z: First submit refused by the types pre-gate check (new dist declaring [tool.mypy] has no live venv), not by declared mutants; ruling (a) would not clear it; host asked to choose between landing W4110 first and a no-[tool.mypy] re-cut. Stack held as cut: refs/wip/w4102 and refs/wip/w4105.",
+      "issued_at": "2026-12-21T04:34:24Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4075",
+      "last_worked": "2026-12-21T06:27:34Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4103",
+      "title": "Migrate the second dist's tests off the assert statement (after the pilot lands)",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [
+        "W4086",
+        "W4102"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "Pick the next-smallest dist with owed 1 (frontier 22 asserts), once W4086 and the pilot stack W4102 have landed.",
+      "evidence": "2026-12-21T04:34:32Z: Host ruling 2026-12-21: fanning out beyond the pilot waits on W4086 (each adopting dist gains a dev edge the host venv lacks), so W4086 is ahead of the second dist. | 2026-12-21T04:36:19Z: Host condition 2026-12-21: the second dist proves narrowing: the smallest dist with a narrowing shape on a plain name that has a later use, after W4086. By the census: scan (43 asserts, 5 files, one is-not-none on a name used later), tied on size with webpage (two such sites, 7 files). List each member-expression site handled by hand in that stack's body.",
+      "issued_at": "2026-12-21T04:34:28Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4075",
+      "last_worked": "2026-12-21T04:36:19Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4104",
+      "title": "mikemol-commit lands each stack commit with its own reviewed bytes for a path that several commits name",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read how the stack lander writes a path named in more than one commit; add a stack test with a shared file changing in commits 1 and 2 whose landed commit 1 tree equals the cut commit 1 tree; then make the lander take each commit's own bytes. W4047 and W4048 stack (landed fd05b0dda) is the witness: 90b777bea carries dag.bzl, graph.json, mutants.regex and warrants.bib at commit 2's bytes.",
+      "evidence": "2026-12-21T06:02:23Z: 2026-12-21 host ruling (github:W120): an intermediate commit's tree is one nobody reviewed; fixed means each commit lands with the tree reviewed for its position. Witness: a stack test with a shared file changing in commits 1 and 2. Until fixed, stacks that split shared generated files across commits get per-commit tree checks with this caveat named in the cut.",
+      "issued_at": "2026-12-21T06:02:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": "2026-12-21T06:02:23Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4105",
+      "title": "Migrate converge's tests onto mikemol.expect and drop its tests/* assert entry",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "paydown",
+        "file:converge/pyproject.toml!w"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Cut with W4102 as one stack: converge tests, pyproject, BUILD, uv.lock; converge/pyproject.toml counted 1 to 0.",
+      "evidence": "2026-12-21T06:09:24Z: cut as the second entry of stack64 with W4102: refs/wip/w4105 0700ffa55, tree f32c998f2; converge/pyproject.toml census 1 to 0; sixteen asserts migrated; ruff, mypy strict and the grid clean in the scratch extract | 2026-12-21T06:18:52Z: 2026-12-21 re-cut: sixteen sites re-mapped to the receiver form (That/Having/holds/present); 7 pass, ruff, format and mypy strict clean with strict_equality, grid 3 of 3 killed; tip refs/wip/w4105 f151aee63 tree 26ebfa582",
+      "issued_at": "2026-12-21T06:05:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4102",
+      "last_worked": "2026-12-21T06:18:52Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4106",
+      "title": "A pycodemod rule maps assert statements to mikemol.expect calls, and its run over converge reproduces W4105's tests byte for byte",
+      "status": "ready",
+      "enables": [
+        "W4103"
+      ],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write the rule from the mapping in the W4075 design note section 12; run it over converge at fd05b0dda and diff against the W4105 test files; byte-identical is the witness. Required before W4103.",
+      "evidence": "",
+      "issued_at": "2026-12-21T06:17:36Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4102",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4107",
+      "title": "mikemol-gen-warrants --prune takes its pairing checker from a pinned or committed source, not the root's working-tree count_test_functions.py",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read how gen_warrants finds count_test_functions.py (root-relative); give --prune a committed source (git object at a named ref, or the installed copy) so a run in an extract needs no copy from the live checkout. Host note 2026-12-21: a run reading a working tree.",
+      "evidence": "",
+      "issued_at": "2026-12-21T06:21:15Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4102",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4108",
+      "title": "pathsforward refuses --dry-run on a write-mode, and --write on a dry-run mode, naming the mode's real convention and the exact command",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read the convention from _APPLIES in cli.py; add the guidance sentence to main's stray-flag refusal; plant both directions over every mode _APPLIES lists. Needs a pace carrier (W3465 or a W4075 fall). Design: .claude/design/W3127-preview-flag-guidance.md section 4 step 1.",
+      "evidence": "",
+      "issued_at": "2026-12-21T06:23:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3127",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4109",
+      "title": "A per-mode census of mutating CLI modes with class and preview flag, read by a test that fails a mode declaring neither",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Design the shared registry home (hooks dist beside flag_contract.py, or a leaf) after the host rules on the open question in the W3127 note section 6; per-mode counts, not the definition counts of section 3.",
+      "evidence": "",
+      "issued_at": "2026-12-21T06:23:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3127",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4110",
+      "title": "Stack pre-gate types and mutants checks judge a new dist from the stack's own tree, not the live checkout's dist venv",
+      "status": "ready",
+      "enables": [
+        "W4102"
+      ],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read stacktypes tests and the snapshot module; write the three witnesses as tests first; build the venv from the tip uv.lock via runproc; find the paired hooks fall with owed_keys and falls_check",
+      "evidence": "2026-12-21T06:27:21Z: stack64 first submit refused before the gate by the TYPES check (stacktypes.real_types, line 174-177), not by declared mutants: the line was 'expect: <checkout>/expect/.venv/bin/mypy is missing: build it (the dist declares [tool.mypy])'. The check reads the live checkout dist venv, so a new dist that declares [tool.mypy] is refused on its first landing whatever mutants.regex holds. The refused-stack summary line says 'declares mutants that cannot be planted' for every pre-gate refusal, which misled the diagnosis. The mutation lint (stackmutants.real_lint) uses the mutation venv, which exists, and raised nothing. | 2026-12-21T06:29:43Z: Host ruling on github:W120: land W4110 first, then resubmit stack64 unchanged (ac4344649 / f151aee63) on a fresh slot word; the 19 rows go back into stack64 as cut. Fix shape: the types check stops reading the live checkout dist venv for every dist; it builds the mypy env beside the snapshot from the tip's own uv.lock, offline and frozen (uv sync --offline --frozen into a venv under the snapshot parent), with W3984 sibling staging kept ahead of it. A wheel missing from the offline cache refuses by name. Witnesses: (i) a stack creating a new dist that declares [tool.mypy] passes the pre-gate check; (ii) a dist whose live venv is stale against its own lock is judged by the lock; (iii) a missing cached wheel refuses naming the package. Skipping the check for a new dist is refused. Pace carrier: pair with a real owed-key fall in the hooks lane, quote pace_guard_stack and shard_dry on the exact stack file; do not invent a fall. | 2026-12-21T06:58:25Z: stack65 cut on base fd05b0dda: w4111 9512572cc27d2ef89a13de842c53fdebf4cd7abb (tree bb69c21e), w4110 e0d56d99ca889a2bdc5659215b2244c385393142 (tree 61a445ed), w4112 3d33f05fe12ab84dd6f6565fbe519653b156617f (tree 29677a6c), w4113 eeb148c23c322199c784f3a94c4497587bc03bf8 (tree c608eb32); tip is the w4113 sha. Witness: real_types over all 40 mypy-declaring dists ok (1.0 to 12.6 CPU s each); over the stack64 tip expect ok 2.9 CPU s and converge ok 1.7. Awaiting host review; no slot word. | 2026-12-21T06:59:38Z: Cut as stack65; the wait for host review and a slot word is W4114. | 2026-12-21T07:05:34Z: Host review F1 fixed: real_types resolves uv once with shutil.which and refuses each declaring dist with uv is not installed when it resolves to nothing; tests (bare name and absolute path, two dists) and rows a-missing-uv-is-run-anyway, uv-is-handed-over-unresolved, all killed. Re-cut stack65 on fd05b0dda: w4111 2d28d1fbd5bb18246e91b30ccbe712c126997288 (tree bb69c21e), w4110 252be6720461ddec649eb400734f69f317109499 (tree 09b64ced), w4112 6d90468add3fbb93f9140f96ed9e173edc91b5ea (tree 1747a1b5), w4113 7d39e50084f212285888707651e4b62aad6c5e2f (tree 69230cac). Sibling real_lint card: W4115. | 2026-12-21T07:16:30Z: First submit of stack65 refused pre-suite (stale stacktypes sites BUILD); r2 cut waits on W4116. | 2026-12-21T08:04:21Z: stack65 r2 refused by the hermetic suite on the stream_lines per-site target (W4113); ruling wait is W4119.",
+      "issued_at": "2026-12-21T06:27:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": "2026-12-21T08:04:21Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4111",
+      "title": "stackrun's pre-gate refusal line names the check that refused, types or mutants, from the lint's own prefix and not a fixed mutants sentence",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read stackrun refusal line at the pre-gate site and the lint problem prefixes; write a test per check first",
+      "evidence": "2026-12-21T06:59:48Z: Cut: refs/wip/w4111 9512572cc27d2ef89a13de842c53fdebf4cd7abb, tree bb69c21e4f209162920ceeee2bd607801265c3ab, entry 1 of stack65 (tip eeb148c23); wait is W4114.",
+      "issued_at": "2026-12-21T06:29:44Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": "2026-12-21T06:59:48Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4112",
+      "title": "hooks stackrun no_flaked has a test and leaves the mutants baseline, the pace carrier of the types-check stack",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Land with the W4111 and W4110 stack: test_stackrun_flaked.py kills no_flaked, the baseline falls 30 to 29 by --write-baseline",
+      "evidence": "2026-12-21T06:59:50Z: Cut: refs/wip/w4112 3d33f05fe12ab84dd6f6565fbe519653b156617f, tree 29677a6c96c8cdd347eb63532d1d0ed44561841b, entry 3 of stack65 (tip eeb148c23); carries every generated file once; baseline 30 to 29; wait is W4114. | 2026-12-21T07:15:53Z: stack65 first submit (tip 7d39e5008) REFUSED before the suite, nothing landed, HEAD fd05b0dda: hooks sites follow the graph (mutants_gen --check) reported stacktypes sites BUILD.bazel stale. Cause (mine): the two F1 declared rows were added to mutants.regex and mutants_gen was not re-run after them; gen_warrants and the diff list were. Fix: regenerated, one file differs, hooks sites stacktypes BUILD.bazel, named in entry 3 already. r2 chain: w4111-r2 c8eb707f, w4110-r2 e02aac1b, w4112-r2 605c4d1b (tree 8d4d699d), w4113-r2 6f6d0962 (tree a5428471). Brought to host unadjusted; no resubmit without ruling and fresh slot word.",
+      "issued_at": "2026-12-21T06:48:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4110",
+      "last_worked": "2026-12-21T07:15:53Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4113",
+      "title": "hooks gates the heaviest cell of mutants shard 305 as its own per-site target",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Add runproc stream_lines to hooks/gated-sites.txt, regenerate gated_sites.bzl and the per-site BUILD, carry hooks/BUILD.bazel with a comment; stack65 entry 4",
+      "evidence": "2026-12-21T06:58:24Z: Cut in stack65 as entry 4 of W4111, W4110, W4112, W4113 on base fd05b0dda: refs/wip/w4113 = eeb148c23c322199c784f3a94c4497587bc03bf8 (tree c608eb32943d751723bb3b2dc25f84df7b7d4b83); names hooks/BUILD.bazel, gated-sites.txt, gated_sites.bzl; the runproc site file with tags = [] rides in entry 3 (one path, one entry). Guards on the exact stack file: pace_guard_stack None, shard_dry None (before this entry shard_dry refused: mutants_305 164 CPU s of 300, stream_lines 72 s). | 2026-12-21T08:04:14Z: stack65 r2 (tip 6f6d09620) REFUSED by the hermetic suite, nothing landed, HEAD fd05b0dda: the per-site target for runproc stream_lines came out ERRORED (no control line; suite did not run) and rose against the empty site baseline. In shard 305 the cell reads 71.5 CPU s and is killed, not baselined. Per-cell readings of shard 305: stream_lines 71.5, an-in-child-gets-an-empty-environment 66.0, loadwait gave-up-unsaid 11.6, commit_withdraw withdraw_settled 11.3, beat run 1.6, requeue restart 1.3, consolescripts 0.6. Local reproduction in a full extract was inconclusive (a control failed for want of other dists). Brought to the host with options A to D; recommendation A (gate the 66 s declared row instead); no resubmit without ruling and a fresh slot word. | 2026-12-21T08:13:20Z: Re-cut r3 per host ruling 2: gates loadwait gave-up-unsaid and commit_withdraw withdraw_settled; refs w4111-r3 34dcf612 (tree bb69c21e), w4110-r3 79cec02e (tree 09b64ced), w4112-r3 01e10075 (tree 0a2c487f), w4113-r3 ab97240b4c4901fb752a7adcea66ac196a5d0c7f (tree 3a4b682e). shard_dry None, pace_guard_stack None on the exact stack file; mutants_gen --check, importdag graph --check, gen_warrants dry clean as last steps.",
+      "issued_at": "2026-12-21T06:56:07Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4110",
+      "last_worked": "2026-12-21T08:13:20Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4114",
+      "title": "Host review and slot word for stack65 (W4111, W4110, W4112, W4113), tip eeb148c23",
+      "status": "done",
+      "enables": [
+        "W4110"
+      ],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T06:59:42Z: Cut sent to the host by SendMessage with shas, trees, guard verdicts (pace None, shard_dry None) and witnesses; no slot word held. | 2026-12-21T07:05:35Z: Review REVISE on F1 only (uv not installed); re-cut sent. Tip is now 7d39e5008. | 2026-12-21T07:07:28Z: no commit: host PASS and slot word received; stack65 submitted (background task bcx7hato7) with freeze-ref 7d39e50084f212285888707651e4b62aad6c5e2f after fresh guard reads (origin/main fd05b0dda, in-gate empty, no bazel, wip tip equal).",
+      "issued_at": "2026-12-21T06:59:28Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4110",
+      "last_worked": "2026-12-21T07:07:28Z",
+      "ticks_blocked": 0,
+      "completed": "20261221T070728Z"
+    },
+    {
+      "symbol": "W4115",
+      "title": "stackmutants real_lint judges from the tip, not the live checkout's mutation venv",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read how real_lint finds mutation/.venv; build the lint environment beside the snapshot from the tip's mutation/uv.lock as W4110 did for mypy; witnesses as W4110's",
+      "evidence": "",
+      "issued_at": "2026-12-21T07:03:09Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4116",
+      "title": "Host read of stack65 r2 (tip 6f6d09620) and a fresh slot word",
+      "status": "done",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T07:16:29Z: r2 cut and the refusal report sent to the host (refs w4111-r2 to w4113-r2); no slot word held. | 2026-12-21T07:18:25Z: no commit: host PASS and slot word for r2 received; submitted (task boj8y0w3z) with freeze-ref 6f6d09620814d8165b9de27c73f5d50ce8c812f0 after fresh reads: origin/main fd05b0dda, in-gate [], no bazel, wip tip equal, pace_guard_stack None, shard_dry None on the exact stack file.",
+      "issued_at": "2026-12-21T07:16:24Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4112",
+      "last_worked": "2026-12-21T07:18:25Z",
+      "ticks_blocked": 0,
+      "completed": "20261221T071825Z"
+    },
+    {
+      "symbol": "W4117",
+      "title": "Pre-gate lint chain refuses a stale generated file: mutants_gen --check, importdag graph --check, gen_warrants no-write",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Add the three freshness checks to the stackrun pre-gate chain next to types, mutants, graph, each named by W4111's prefix; witness: a stack with a row added and mutants_gen not re-run is refused before the gate with the stale file named",
+      "evidence": "",
+      "issued_at": "2026-12-21T07:18:20Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4118",
+      "title": "transcriptstruct --hook-blocks: Stop-hook feedback records matching a reason prefix, counted per hour with a turn denominator",
+      "status": "ready",
+      "enables": [
+        "W3128"
+      ],
+      "touches": [
+        "transcriptstruct"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read how --turn-start counts blocks and how harness text records carry at; add the mode with a test against a planted transcript holding blocks, turns and a non-matching Stop reason",
+      "evidence": "",
+      "issued_at": "2026-12-21T07:43:51Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3128",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4119",
+      "title": "Host ruling on the stream_lines per-site refusal of stack65 r2, then a re-cut and a fresh slot word",
+      "status": "done",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T08:04:20Z: Refusal report and options A to D sent to the host; no slot word held. | 2026-12-21T08:09:59Z: Host ruled (C): name the cause before another slot. Reads done and sent: BES has no pytest exit code or output beyond the 20 lines; tests and data match (229/229); the runproc sites lack the dist-wide data (//fence, //mdstruct, //ratchet pyproject and BUILD, //:BUILD.bazel) that test_bar_fires needs and the shard stages (hooks BUILD lines 335-351); precedent sites do not list test_bar_fires. Local run: that test fails on the unmutated module. Missing: why the sandbox log has no control line. Options 1 to 3 to the host; recommended 2 (gate loadwait gave-up-unsaid and commit_withdraw withdraw_settled, shard 305 164 to 141 s). Cards W4120, W4121. | 2026-12-21T08:13:39Z: Ruling (2) received. r3 cut sent to the host: tip w4113-r3 ab97240b4c4901fb752a7adcea66ac196a5d0c7f, trees bb69c21e, 09b64ced, 0a2c487f, 3a4b682e; shard_dry None and pace_guard_stack None. Waiting for the host's read and a slot word; no slot held. | 2026-12-21T08:15:35Z: no commit: host PASS and slot word for r3 received; submitted (task bjdjmxk0w) with freeze-ref ab97240b4c4901fb752a7adcea66ac196a5d0c7f after fresh reads: origin/main fd05b0dda, in-gate [], no bazel, wip tip equal, pace_guard_stack None, shard_dry None, mutants_gen --check clean.",
+      "issued_at": "2026-12-21T08:04:15Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4113",
+      "last_worked": "2026-12-21T08:15:35Z",
+      "ticks_blocked": 0,
+      "completed": "20261221T081535Z"
+    },
+    {
+      "symbol": "W4120",
+      "title": "mutate_runner prints pytest's exit code and the last lines of its output when a cell is ERRORED, so a suite that did not run says why",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "check_mutants"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Make the ERRORED path in the runner write the suite's returncode and its last 15 output lines into the cell's note; test with a planted suite that dies at collection",
+      "evidence": "2026-12-21T08:13:19Z: Host ruling: the landing of W4113 option 2 does not close this card; the unexplained part (the failing site log showed no control line) stays open. W4120 ranks ahead of any per-site gating of a cell whose cone includes test_bar_fires.",
+      "issued_at": "2026-12-21T08:09:37Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4113",
+      "last_worked": "2026-12-21T08:13:19Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4121",
+      "title": "mutants_gen per-site targets for runproc cells list test_bar_fires but not the dist-wide files it reads, so the site is red unmutated",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "check_mutants"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Decide with the host: stage the shared dist-wide test data in per-site targets whose cone includes a test that reads outside its graph reads, or keep such cells out of the gated list",
+      "evidence": "2026-12-21T08:13:18Z: Shard 305 runs thin until the runproc cells can leave it: after W4113 gates loadwait and commit_withdraw it reads 164 - 22.9 = 141.1 s of 300 by the store's figures (8.9 s under half). Host design shape: either a test module declares its reads (importdag reads field, empty for test_bar_fires) and a site data closes over them, the structural one, or the dist-wide staging block becomes data of every site whose cone includes such a test. Witness: the runproc stream_lines site, gated, KILLS as the shard does. Own stack; W4120 ranks ahead of gating any cell whose cone includes test_bar_fires.",
+      "issued_at": "2026-12-21T08:09:38Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4113",
+      "last_worked": "2026-12-21T08:13:18Z",
       "ticks_blocked": 0
     }
   ],
@@ -90919,6 +91302,15 @@
       "taken_at": "2026-12-20T05:22:44Z",
       "renewed_at": "2026-12-20T05:22:44Z",
       "expires_at": "2026-12-20T05:52:44Z"
+    },
+    {
+      "tag": "file:converge/pyproject.toml!w",
+      "holder": "(unlocked)",
+      "waypoint": "W4105",
+      "base_sha": "fd05b0dda03d933c7b65e434423de02e754f4752",
+      "taken_at": "2026-12-21T06:09:24Z",
+      "renewed_at": "2026-12-21T06:09:24Z",
+      "expires_at": "2026-12-21T06:39:24Z"
     }
   ],
   "advice": [

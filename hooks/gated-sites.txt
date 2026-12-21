@@ -12,6 +12,11 @@
 # W4053: the three after them are the heaviest cells of //hooks:mutants_415, which read 151 CPU s of
 # its 300 (past half, so every hooks stack was refused at submit): 30, 30 and 29 CPU s, 89 of the
 # 151; the shard keeps the other five.
+# W4113: the two after them are cells of //hooks:mutants_305, which read 164 CPU s of its 300 (past
+# half, so every hooks stack was refused at submit): loadwait gave-up-unsaid 11.6 s and commit_withdraw
+# withdraw_settled 11.3 s, 22.9 of the 164; the shard keeps the other five at about 141 s. The two
+# runproc cells (71.5 and 66.0 s) stay in the shard on purpose: every runproc site lists
+# tests/test_bar_fires.py without the dist-wide files it reads (W4121), so as a site they run red.
 src/mikemol/hooks/commit_withdraw.py::leader-with-followers-withdrawn
 src/mikemol/hooks/commitprogress.py::watch-never-gives-up
 src/mikemol/hooks/vlogfollow.py::quiet-file-passed-on-every-pause
@@ -22,3 +27,5 @@ src/mikemol/hooks/trainround.py::metric_argv
 src/mikemol/hooks/vlogconfig.py::config-accepts-a-bare-stream
 src/mikemol/hooks/vlogwatch.py::watch-ignores-batches
 src/mikemol/hooks/vlogship.py::drain_all.<locals>.take
+src/mikemol/hooks/loadwait.py::gave-up-unsaid
+src/mikemol/hooks/commit_withdraw.py::withdraw_settled
