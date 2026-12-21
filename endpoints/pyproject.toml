@@ -26,7 +26,8 @@ Homepage = "https://github.com/mikemol/mtools"
 [dependency-groups]
 # ⚑ mikemol-fence IS TEST-ONLY HERE (W1419): the parity test runs fence's own copy of the resolver beside
 # this one. It is a dev dependency, never a runtime one, and Bazel carries it as a test dep.
-dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-fence"]
+# ⚑ `mikemol-expect` (W4102) is the tests' assertion vocabulary, dev-only for the same reason.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-fence", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -40,6 +41,7 @@ include = ["mikemol.*"]
 environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
+mikemol-expect = { path = "../expect" }
 mikemol-fence = { path = "../fence" }
 
 [tool.pytest.ini_options]
@@ -84,7 +86,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.fence"]
+known-third-party = ["mikemol.expect", "mikemol.fence"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
@@ -94,7 +96,5 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
-# nobody chose for it; each line below is one module that needs it.
-[tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
+# ⚑⚑ NO PER-FILE IGNORES: the tests state their checks through `mikemol.expect` (W4102), which
+# raises `AssertionError` itself, so no module needs the `assert` exemption.

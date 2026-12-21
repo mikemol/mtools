@@ -47,6 +47,7 @@ py_library(
             ":endpoints",
             # TEST-ONLY: the parity test runs fence's copy beside this one (W1419).
             "//fence:fence",
+            "//expect:expect",  # W4102: the tests state their checks through mikemol.expect
             dev_requirement("pytest"),
             dev_requirement("mypy"),
         ],
@@ -116,6 +117,7 @@ py_binary(
     srcs = ["@mikemol_check_mypy//:mypy_runner.py"],
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
+        "//expect:expect",  # W4102: the tests import it, so mypy must resolve it
         "//fence:fence",
         dev_requirement("mypy"),
         dev_requirement("pytest"),
@@ -146,7 +148,8 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    srcs = glob(["src/mikemol/endpoints/**"]) + ["//fence:fence"],
+    # The dev venv also carries expect (W4102), which the tests import, so the mutation gate does too.
+    srcs = glob(["src/mikemol/endpoints/**"]) + ["//expect:expect", "//fence:fence"],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

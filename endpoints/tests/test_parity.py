@@ -14,6 +14,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 from mikemol.fence import reading
 
 from mikemol.endpoints import resolve
@@ -33,7 +34,7 @@ NAMES = ["a", "b", "c", "zzz"]
 
 def test_both_copies_read_the_same_variable() -> None:
     """The variable name is part of the contract, so the two constants are one string."""
-    assert reading.ENV == resolve.ENV
+    That(reading.ENV).equals(resolve.ENV)
 
 
 @pytest.mark.parametrize("text", FILES)
@@ -43,11 +44,11 @@ def test_both_copies_answer_every_case_alike(tmp_path: Path, text: str, name: st
     path = tmp_path / "endpoints.json"
     path.write_text(text, encoding="utf-8")
     env = {resolve.ENV: str(path)}
-    assert reading.endpoint_url(name, env) == resolve.base_url(name, env)
+    That(reading.endpoint_url(name, env)).equals(resolve.base_url(name, env))
 
 
 def test_both_copies_answer_alike_when_there_is_nothing_to_read(tmp_path: Path) -> None:
     """An unset variable, an empty one and a missing file are no answer from both."""
     for env in ({}, {resolve.ENV: ""}, {resolve.ENV: str(tmp_path / "absent.json")}):
-        assert reading.endpoint_url("a", env) == resolve.base_url("a", env)
-        assert resolve.base_url("a", env) is None
+        That(reading.endpoint_url("a", env)).equals(resolve.base_url("a", env))
+        That(resolve.base_url("a", env)).is_same(None)
