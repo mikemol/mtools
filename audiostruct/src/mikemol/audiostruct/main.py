@@ -25,11 +25,12 @@ runs under fakes in the witnesses. The real ones are the defaults.
 import argparse
 import json
 import os
-import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import cast
+
+from mikemol.procrun import proc
 
 from mikemol.audiostruct.cli import Plan, orchestrate
 from mikemol.audiostruct.render import markdown
@@ -136,11 +137,17 @@ def _child(
 def _run(argv: list[str], env: Mapping[str, str]) -> int:
     """Run one stage's command with the ledger variables added to this process's environment.
 
+    ⚑ THE CHILD INHERITS THIS PROCESS'S STREAMS (W4089): a stage prints its progress and its
+    failures, and is the only account of why one failed, so its output is neither captured nor
+    discarded. That is `procrun.proc.spawn`'s default, which the one seam where a child starts
+    offers; `capture` would hold the output until the stage ended.
+
     Returns:
         the command's exit code.
 
     """
-    return subprocess.run(argv, env={**os.environ, **env}, check=False).returncode
+    with proc.spawn(argv, env={**os.environ, **env}) as child:
+        return child.wait()
 
 
 def main(

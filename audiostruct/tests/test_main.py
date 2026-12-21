@@ -214,6 +214,30 @@ def test_the_default_runner_adds_the_ledger_to_the_environment_and_returns_the_e
     assert main(argv, make=_fake) == _SCRIPT_EXIT
 
 
+def test_the_default_runner_leaves_the_childs_streams_where_the_parent_has_them(
+    tmp_path: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """A stage's own output, and its error text, reach the operator's terminal and are not held.
+
+    The stage child is long-running and prints its progress and its failures; a runner that
+    captured them would show nothing until it ended, and one that discarded them would lose the
+    only account of why a stage failed. The script writes one line to each stream and exits with
+    the marker code, so the exit code is read at the same time.
+    """
+    membudget = tmp_path / "membudget"
+    membudget.write_text(
+        "#!/bin/sh\necho from-the-child-out\necho from-the-child-err >&2\nexit 7\n",
+        encoding="utf-8",
+    )
+    membudget.chmod(0o700)
+
+    argv = _argv(tmp_path, "a=a.wav", membudget=str(membudget))
+    assert main(argv, make=_fake) == _SCRIPT_EXIT
+    seen = capfd.readouterr()
+    assert "from-the-child-out" in seen.out
+    assert "from-the-child-err" in seen.err
+
+
 def test_sources_keep_their_order_and_their_labels() -> None:
     """LABEL=PATH pairs come back in order, a path's own '=' kept."""
     assert parse_sources(["b=2.wav", "a=x=y.wav"]) == [("b", "2.wav"), ("a", "x=y.wav")]

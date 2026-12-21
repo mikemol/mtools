@@ -425,3 +425,15 @@
             either, or the exit code, is seen.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_main.py -k test_the_default_runner_adds_the_ledger_to_the_environment_and_returns_the_exit_code},
 }
+
+@misc{audiostruct-main-default-runner-leaves-the-childs-streams-where-the-parent-has-them,
+  section = {main},
+  title  = {A stage's own output, and its error text, reach the operator's terminal and are not held},
+  claim  = {A stage's own output, and its error text, reach the operator's terminal and are not
+            held. The stage child is long-running and prints its progress and its
+            failures; a runner that captured them would show nothing until it ended, and
+            one that discarded them would lose the only account of why a stage failed.
+            The script writes one line to each stream and exits with the marker code, so
+            the exit code is read at the same time.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_main.py -k test_the_default_runner_leaves_the_childs_streams_where_the_parent_has_them},
+}

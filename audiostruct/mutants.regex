@@ -70,3 +70,9 @@ src/mikemol/audiostruct/stages.py|token-not-given-to-the-diarizer|return pipelin
 
 # stages.py `run`: each stage is handed the stage before's results.
 src/mikemol/audiostruct/stages.py|previous-results-dropped|run_stage\(stage, pipeline, sources, results\)|run_stage(stage, pipeline, sources, [])|def=run
+
+# main.py `_run` (W4089): a stage child inherits this process's streams and its environment plus the
+# ledger variables, and the stage's exit code is the runner's result.
+src/mikemol/audiostruct/main.py|runner-discards-child-output|    with proc\.spawn\(argv, env=\{\*\*os\.environ, \*\*env\}\) as child:|    with proc.spawn(argv, env={**os.environ, **env}, output="discard") as child:|def=_run
+src/mikemol/audiostruct/main.py|runner-drops-the-inherited-environment|    with proc\.spawn\(argv, env=\{\*\*os\.environ, \*\*env\}\) as child:|    with proc.spawn(argv, env=dict(env)) as child:|def=_run
+src/mikemol/audiostruct/main.py|runner-returns-no-exit-code|        return child\.wait\(\)|        return 0|def=_run

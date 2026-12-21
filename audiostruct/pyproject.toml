@@ -22,8 +22,12 @@ classifiers = [
     "Typing :: Typed",
 ]
 
-# ⚑ EMPTY ON PURPOSE: the record layer is plain parsed JSON and the standard library.
-dependencies = []
+# ⚑ THE RECORD LAYER IS PLAIN PARSED JSON AND THE STANDARD LIBRARY, and the one dependency is
+# `mikemol-procrun` (W4088), which `main.py` starts each stage through (W4089): the one stdlib-only
+# seam where a child starts, so this dist needs no subprocess exemption of its own. No repository
+# outside mtools names this distribution (every pyproject.toml, uv.lock and requirements file under
+# the github directory read, 2026-12-21), so no repin can break on the edge.
+dependencies = ["mikemol-procrun"]
 
 # ⚑⚑ NO `[gpu]` EXTRA, ON PURPOSE (W275, operator 2026-09-28). The stage runner's real models are
 # locked ONLY in requirements-gpu.txt, staged as the `audiostruct_gpu` bazel hub (W267). An extra
@@ -50,11 +54,10 @@ Homepage = "https://github.com/mikemol/mtools"
 [dependency-groups]
 # ⚑ THE SAME THREE AS THE SIBLINGS, for the same reasons (see ratchet/pyproject.toml): mypy and
 # pytest are staged by the bazel mypy action, and `.githooks/pre-commit` refuses without ruff.
-# ⚑ AND `mikemol-procrun` (W4084) IN THE DEV GROUP ONLY, as corpus (W2228): the two test modules
-# that start a child interpreter reach it through the one stdlib-only seam instead of a per-file
-# exemption. NO RUNTIME EDGE: `dependencies` above stays empty, and no repository outside mtools
-# names this distribution (measured, W4084), so no repin can break on it.
-dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-procrun"]
+# ⚑ `mikemol-procrun` IS NO LONGER HERE (W4088): it is a runtime dependency above, so the dev
+# environment gets it from the project, and the two test modules that start a child interpreter
+# (W4084) still reach it through the seam.
+dev = ["pytest", "mypy", "ruff==0.16.6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -120,11 +123,10 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # nobody chose for it; each line below is one module that needs it.
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["assert"]
-# ⚑ tests/test_whisperx_site.py AND tests/test_stub_authority.py HAVE NO ENTRY (W4084): each starts its
-# child interpreter through `procrun.proc.capture`.
-# ⚑ main.py's RESPONSIBILITY is starting each stage as a process (design note D3/O1); its argv is
-# built by cli.child_argv from parsed arguments, never a shell string.
-"src/mikemol/audiostruct/main.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
+# ⚑ NO MODULE OF THIS DIST HAS A SUBPROCESS ENTRY (W4084, W4089): the two test modules that start a
+# child interpreter do it through `procrun.proc.capture`, and main.py, whose RESPONSIBILITY is
+# starting each stage as a process (design note D3/O1), does it through `procrun.proc.spawn`; its
+# argv is built by cli.child_argv from parsed arguments, never a shell string.
 # ⚑ stages.py's RESPONSIBILITY is catching every library error: any one it let through could print
 # the Hugging Face token, so each is rewritten as StageError `from None` (design note D4).
 "src/mikemol/audiostruct/stages.py" = ["blind-except"]
