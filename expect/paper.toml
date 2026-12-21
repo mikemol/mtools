@@ -1,0 +1,11 @@
+[paper]
+title = "mikemol.expect: Explicit-raise assertion helpers for tests, typed and narrowing (W4102)"
+subtitle = "The witnesses behind mikemol.expect."
+warrants = ["warrants.bib"]
+rubric = "rubric.tsv"
+out = "EXPECT.md"
+numbered = false
+references = false
+
+[checks.cmd]
+cmd = "{target}"

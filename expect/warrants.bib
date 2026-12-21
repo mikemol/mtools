@@ -1,0 +1,101 @@
+
+@misc{expect-checks-contains-and-lacks-are-each-others-opposite,
+  section = {expect},
+  title  = {A part in the whole passes `contains` and fails `lacks`, and the other way round},
+  claim  = {A part in the whole passes `contains` and fails `lacks`, and the other way round.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_contains_and_lacks_are_each_others_opposite},
+}
+
+@misc{expect-checks-holds-passes-for-true-and-fails-for-false,
+  section = {expect},
+  title  = {The general form: a false condition fails and names the statement},
+  claim  = {The general form: a false condition fails and names the statement.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_holds_passes_for_true_and_fails_for_false},
+}
+
+@misc{expect-checks-given-reason-replaces-the-statement-text,
+  section = {expect},
+  title  = {With a `why` the message says it, and does not print the statement},
+  claim  = {With a `why` the message says it, and does not print the statement.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_a_given_reason_replaces_the_statement_text},
+}
+
+@misc{expect-checks-statement-over-several-lines-is-printed-whole,
+  section = {expect},
+  title  = {The frame's position spans the call, so the message names every line of it},
+  claim  = {The frame's position spans the call, so the message names every line of it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_a_statement_over_several_lines_is_printed_whole},
+}
+
+@misc{expect-checks-present-returns-a-value-and-refuses-none,
+  section = {expect},
+  title  = {`present` hands back what it was given, and None fails},
+  claim  = {`present` hands back what it was given, and None fails.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_present_returns_a_value_and_refuses_none},
+}
+
+@misc{expect-checks-instance-returns-a-value-of-the-kind-and-refuses-another,
+  section = {expect},
+  title  = {`instance` narrows to the kind; a value of another kind fails and names its type},
+  claim  = {`instance` narrows to the kind; a value of another kind fails and names its type.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_instance_returns_a_value_of_the_kind_and_refuses_another},
+}
+
+@misc{expect-checks-needed-refuses-every-falsy-value-not-only-none,
+  section = {expect},
+  title  = {`needed` is `assert x`: an empty string fails as None does},
+  claim  = {`needed` is `assert x`: an empty string fails as None does.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_needed_refuses_every_falsy_value_not_only_none},
+}
+
+@misc{expect-smoke-package-imports-and-carries-its-docstring,
+  section = {expect},
+  title  = {The scaffold compiles, imports and documents itself},
+  claim  = {The scaffold compiles, imports and documents itself.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_smoke.py -k test_the_package_imports_and_carries_its_docstring},
+}
+
+@misc{expect-checks-equals-passes-for-equal-values-and-names-both-when-they-differ,
+  section = {expect},
+  title  = {A difference names the check as written and both operands},
+  claim  = {A difference names the check as written and both operands.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_equals_passes_for_equal_values_and_names_both_when_they_differ},
+}
+
+@misc{expect-checks-not-equals-passes-for-different-values-and-names-the-value-when-equal,
+  section = {expect},
+  title  = {Equal values fail and the value is shown once},
+  claim  = {Equal values fail and the value is shown once.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_not_equals_passes_for_different_values_and_names_the_value_when_equal},
+}
+
+@misc{expect-checks-is-same-and-not-same-compare-identity-not-equality,
+  section = {expect},
+  title  = {Two equal lists are not the same object},
+  claim  = {Two equal lists are not the same object.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_is_same_and_not_same_compare_identity_not_equality},
+}
+
+@misc{expect-checks-statement-whose-source-is-gone-says-so,
+  section = {expect},
+  title  = {A module whose file is deleted before its check fails prints the note, as in production},
+  claim  = {A module whose file is deleted before its check fails prints the note, as in production.
+            The module removes its own file and clears `linecache` before it calls the
+            check, so the source cannot be read when the failure message is built, and
+            the check still fails.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_a_statement_whose_source_is_gone_says_so},
+}
+
+@misc{expect-checks-failure-traceback-ends-on-the-test-line,
+  section = {expect},
+  title  = {The helpers hide their own frames, so the reading is the test's line, not a helper's},
+  claim  = {The helpers hide their own frames, so the reading is the test's line, not a helper's.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checks.py -k test_a_failure_traceback_ends_on_the_test_line},
+}
+
+@misc{expect-static-checks-non-overlapping-comparison-is-refused-and-an-overlapping-one-is-not,
+  section = {expect},
+  title  = {Exactly the marked snippet lines are type errors, in strict mode with strict equality},
+  claim  = {Exactly the marked snippet lines are type errors, in strict mode with strict equality.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_static_checks.py -k test_a_non_overlapping_comparison_is_refused_and_an_overlapping_one_is_not},
+}

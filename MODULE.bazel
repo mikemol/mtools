@@ -275,6 +275,14 @@ pip.parse(
     requirements_lock = "//pathwalk:requirements.txt",
 )
 
+# ⚑ `mikemol-expect` — scaffolded by mikemol-new-dist (W943). Empty shipping hub until
+# it declares a dependency.
+pip.parse(
+    hub_name = "expect_deps",
+    python_version = "3.13",
+    requirements_lock = "//expect:requirements.txt",
+)
+
 # ⚑ `mikemol-converge` — scaffolded by mikemol-new-dist (W943). Empty shipping hub until
 # it declares a dependency.
 pip.parse(
@@ -552,6 +560,11 @@ pip.parse(
     uv_lock = "//pathwalk:uv.lock",
 )
 pip.parse(
+    hub_name = "expect_dev",
+    python_version = "3.13",
+    uv_lock = "//expect:uv.lock",
+)
+pip.parse(
     hub_name = "converge_dev",
     python_version = "3.13",
     uv_lock = "//converge:uv.lock",
@@ -668,6 +681,7 @@ use_repo(
     "gradekit_deps",
     "gradekit_dev",
     "pathwalk_deps",
+    "expect_deps",
     "converge_deps",
     "webpage_deps",
     "endpoints_deps",
@@ -679,6 +693,7 @@ use_repo(
     "rulerseq_deps",
     "htmlstruct_deps",
     "pathwalk_dev",
+    "expect_dev",
     "converge_dev",
     "webpage_dev",
     "endpoints_dev",

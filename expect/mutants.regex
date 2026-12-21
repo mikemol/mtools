@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Mike Mol
+#
+# The defect classes this distribution DECLARES (mtools:W629), planted one at a time by the
+# `:mutants` runner: <module>|<name>|<pattern>|<replacement>|<scope>. A line that stops
+# matching is a STALE declaration and fails the grid as UNAPPLIED.
+
+# W4102: each check's one condition, switched off, passes what it exists to refuse; the failure
+# path of every check is a `pytest.raises` witness, so each of these is killed by its own test.
+src/mikemol/expect/checks.py|equals-passes-what-differs|if self\._actual != expected:|if False:|def=That.equals
+src/mikemol/expect/checks.py|not-equals-passes-what-is-equal|if self\._actual == expected:|if False:|def=That.not_equals
+src/mikemol/expect/checks.py|is-same-passes-two-objects|if self\._actual is not expected:|if False:|def=That.is_same
+src/mikemol/expect/checks.py|not-same-passes-one-object|if self\._actual is expected:|if False:|def=That.not_same
+src/mikemol/expect/checks.py|contains-passes-a-missing-part|if part not in self\._whole:|if False:|def=Having.contains
+src/mikemol/expect/checks.py|lacks-passes-a-present-part|if part in self\._whole:|if False:|def=Having.lacks
+src/mikemol/expect/checks.py|holds-passes-a-false-condition|if not condition:|if False:|def=holds
+src/mikemol/expect/checks.py|present-passes-none|if value is None:|if False:|def=present
+src/mikemol/expect/checks.py|instance-passes-another-type|if not isinstance\(value, kind\):|if False:|def=instance
+src/mikemol/expect/checks.py|needed-passes-a-falsy-value|if not value:|if False:|def=needed
+
+# W4102: a given reason replaces the statement text; an unreadable source prints the note; a call
+# over several lines prints every line, not the first.
+src/mikemol/expect/checks.py|a-given-reason-is-ignored|said = why or _calling_statement\(\)|said = _calling_statement()|def=_fail
+src/mikemol/expect/checks.py|unreadable-source-is-not-noted|if not lines:|if False:|def=_calling_statement
+src/mikemol/expect/checks.py|a-multiline-call-prints-its-first-line|stop = positions\.end_lineno if positions\.end_lineno is not None else positions\.lineno|stop = positions.lineno|def=_calling_statement
+
+# W4102 review R1: the comparison takes the ACTUAL value's type, so a non-overlapping one is a type
+# error as `assert x == "a"` was under strict_equality. Widening the expected operand to `object`
+# restores the join and loses that check; tests/test_static_checks.py runs mypy and kills each.
+src/mikemol/expect/checks.py|equals-takes-any-expected|def equals\(self, expected: T,|def equals(self, expected: object,|def=That.equals
+src/mikemol/expect/checks.py|not-equals-takes-any-expected|def not_equals\(self, expected: T,|def not_equals(self, expected: object,|def=That.not_equals
+src/mikemol/expect/checks.py|is-same-takes-any-expected|def is_same\(self, expected: T,|def is_same(self, expected: object,|def=That.is_same
+src/mikemol/expect/checks.py|not-same-takes-any-expected|def not_same\(self, expected: T,|def not_same(self, expected: object,|def=That.not_same
+src/mikemol/expect/checks.py|contains-takes-any-part|def contains\(self, part: T,|def contains(self, part: object,|def=Having.contains
+src/mikemol/expect/checks.py|lacks-takes-any-part|def lacks\(self, part: T,|def lacks(self, part: object,|def=Having.lacks
