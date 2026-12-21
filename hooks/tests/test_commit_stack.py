@@ -211,4 +211,29 @@ def test_the_stack_seams_the_commit_builds_refuse_a_stale_graph_before_any_gate(
     )
     monkeypatch.delenv(NAMESPACE_ENV, raising=False)
     seams = ck.stack_seams(tmp_path / "real", {}, "")
-    assert seams.lint(snapshot, ["hooks"]) == [f"hooks: {stale}"]
+    assert seams.lint(snapshot, ["hooks"]) == [f"graph: hooks: {stale}"]
+
+
+def test_the_stack_seams_name_the_check_on_each_pre_gate_problem(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4110, W4111: each pre-gate problem begins with the check that found it.
+
+    A dist declaring mutants and a mypy table, in an empty checkout and a tip with no lock, is
+    refused by the mutants check (no mutation venv) and by the types check (no lock to build from).
+    No venv of the dist is read: the types check judges the tip.
+    """
+    snapshot = tmp_path / "tree"
+    (snapshot / "typed").mkdir(parents=True)
+    (snapshot / "typed" / "mutants.regex").write_text("", encoding="utf-8")
+    (snapshot / "typed" / "pyproject.toml").write_text("[tool.mypy]\n", encoding="utf-8")
+    monkeypatch.delenv(NAMESPACE_ENV, raising=False)
+    real = tmp_path / "real"
+    seams = ck.stack_seams(real, {}, "")
+    missing = (
+        f"{real}/mutation/.venv/bin/python3 is missing: build it (bazel build //mutation:.venv)"
+    )
+    assert seams.lint(snapshot, ["typed"]) == [
+        f"mutants: {missing}",
+        "types: typed: the tip has no uv.lock to build its mypy environment from",
+    ]
