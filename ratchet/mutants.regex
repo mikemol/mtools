@@ -116,7 +116,37 @@ src/mikemol/ratchet/cli.py|declare-never-writes|        target = starting\.write
 src/mikemol/ratchet/cli.py|retired-loss-passes|    return 1 if lost else 0|    return 0|def=_retired_main
 src/mikemol/ratchet/cli.py|retired-unreadable-is-a-refusal|        return CANNOT_CENSUS|        return 1|def=_retired_main
 src/mikemol/ratchet/cli.py|retired-head-read-as-empty|        before = \[\] if held is None else declaration\.retired_in\(held\)|        before = []|def=_retired_main
-src/mikemol/ratchet/declaration.py|retired-text-json-error-trusted|        raise DeclarationError\(msg\) from fault|        return []|def=retired_in
+src/mikemol/ratchet/declaration.py|retired-text-json-error-trusted|        raise DeclarationError\(msg\) from fault|        return []|def=_loaded
+src/mikemol/ratchet/declaration.py|declaration-text-not-an-object-accepted|    if not isinstance\(doc, dict\):|    if False:|def=_loaded
+src/mikemol/ratchet/declaration.py|trees-root-accepted-as-a-tree|    if not PurePosixPath\(given\)\.parts:|    if False:|def=_tree
+src/mikemol/ratchet/declaration.py|absent-pycheck-block-refused-as-malformed|    if block is None:|    if False:|def=_trees_list
+src/mikemol/ratchet/declaration.py|pycheck-block-not-an-object-accepted|    if not isinstance\(block, dict\):|    if False:|def=_trees_list
+src/mikemol/ratchet/declaration.py|absent-trees-key-refused-as-malformed|    if listed is None:|    if False:|def=_trees_list
+src/mikemol/ratchet/declaration.py|trees-value-not-a-list-accepted|    if not isinstance\(listed, list\):|    if False:|def=_trees_list
+src/mikemol/ratchet/declaration.py|empty-trees-list-accepted|    if not items:|    if False:|def=_trees_list
+src/mikemol/ratchet/declaration.py|tree-checked-against-itself|        for other in range\(at\):|        for other in range(at + 1):|def=_trees_list
+src/mikemol/ratchet/declaration.py|nested-tree-not-overlap|            shorter = min\(len\(parts\[at\]\), len\(parts\[other\]\)\)|            shorter = max(len(parts[at]), len(parts[other]))|def=_trees_list
+src/mikemol/ratchet/declaration.py|shared-name-prefix-read-as-overlap|            if parts\[at\]\[:shorter\] == parts\[other\]\[:shorter\]:|            if tree.startswith(trees[other]):|def=_trees_list
+src/mikemol/ratchet/declaration.py|overlap-never-refused|            if parts\[at\]\[:shorter\] == parts\[other\]\[:shorter\]:|            if False:|def=_trees_list
+src/mikemol/ratchet/declaration.py|duplicate-reported-as-nesting|                what = "twice" if parts\[at\] == parts\[other\] else|                what = "twice" if False else|def=_trees_list
+src/mikemol/ratchet/declaration.py|no-declaration-staged-judges-no-trees|    return DEFAULTED if doc is None else _trees_list\(doc\)|    return Trees((), declared=False) if doc is None else _trees_list(doc)|def=read_trees
+src/mikemol/ratchet/treesguard.py|a-tree-head-never-held-is-lost|        if tree in at_head|        if True|def=lost_trees
+src/mikemol/ratchet/treesguard.py|a-tree-gone-with-its-directory-is-lost|        and tree in now|        and True|def=lost_trees
+src/mikemol/ratchet/treesguard.py|a-listed-parent-does-not-hold-its-child|        and not any\(PurePosixPath\(tree\)\.parts\[: len\(parts\)\] == parts for parts in kept\)|        and not any(PurePosixPath(tree).parts == parts for parts in kept)|def=lost_trees
+src/mikemol/ratchet/treesguard.py|a-name-prefix-holds-the-tree|        and not any\(PurePosixPath\(tree\)\.parts\[: len\(parts\)\] == parts for parts in kept\)|        and not any(tree.startswith("/".join(parts)) for parts in kept)|def=lost_trees
+src/mikemol/ratchet/cli.py|dropped-tree-passes|    return 1 if lost else 0|    return 0|def=_trees_main
+src/mikemol/ratchet/cli.py|trees-unreadable-is-a-refusal|        return CANNOT_CENSUS|        return 1|def=_trees_main
+src/mikemol/ratchet/cli.py|git-failure-is-not-a-refusal|    except \(DeclarationError, AskError\) as fault:|    except DeclarationError as fault:|def=_trees_main
+src/mikemol/ratchet/cli.py|no-declaration-at-head-holds-no-trees|    before = declaration\.trees_in\(held\.body\) if held\.held else declaration\.DEFAULTED|    before = declaration.trees_in(held.body) if held.held else declaration.Trees((), declared=False)|def=_trees_lost
+src/mikemol/ratchet/cli.py|every-head-tree-read-as-a-directory|    at_head = \{tree for tree in before\.listed if held_kind\(commit, tree\) is Held\.TREE\}|    at_head = set(before.listed)|def=_trees_lost
+src/mikemol/ratchet/cli.py|every-staged-tree-read-as-a-directory|    now = \{tree for tree in before\.listed if _is_real_dir\(where / tree\)\}|    now = set(before.listed)|def=_trees_lost
+src/mikemol/ratchet/cli.py|a-missing-directory-read-as-present|        return stat\.S_ISDIR\(path\.lstat\(\)\.st_mode\)|        return True|def=_is_real_dir
+src/mikemol/ratchet/cli.py|a-missing-directory-is-an-error|    except OSError:|    except ZeroDivisionError:|def=_is_real_dir
+src/mikemol/ratchet/remap.py|unresolved-revision-read-as-absent|    if done\.returncode != 0 or not sha:|    if False:|def=resolve
+src/mikemol/ratchet/remap.py|absent-path-read-as-a-blob|        return Held\.ABSENT|        return Held.BLOB|def=held_kind
+src/mikemol/ratchet/remap.py|a-path-of-another-kind-read-as-a-file|    if kind not in _KINDS:|    if False:|def=held_kind
+src/mikemol/ratchet/remap.py|a-directory-read-as-a-file|    if kind is not Held\.BLOB or result\.returncode != 0:|    if result.returncode != 0:|def=held_text
+src/mikemol/ratchet/remap.py|an-absent-file-read-as-held|        return Text\(held=False, body=""\)|        return Text(held=True, body="")|def=held_text
 src/mikemol/ratchet/rebaseline.py|unread-staged-value-is-not-reported|        if value is None|        if False|def=unjudged
 src/mikemol/ratchet/rebaseline.py|unread-staged-value-exits-as-a-plain-refusal|    if unread:|    if False:|def=main
 src/mikemol/ratchet/rebaseline.py|unread-is-not-asked-of-the-changed-tree|        unread = unjudged\(Path\(str\(opts\["repo"\]\)\)\)|        unread = []|def=main

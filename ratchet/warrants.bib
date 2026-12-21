@@ -1567,3 +1567,318 @@
   claim  = {The control: the same file before and after has no new key of any kind.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_change_that_adds_no_glob_says_nothing},
 }
+
+@misc{ratchet-trees-default-trees-are-the-four-pycheck-always-judged,
+  section = {declaration},
+  title  = {The fallback a repository without a declaration holds, in the order pycheck names them},
+  claim  = {The fallback a repository without a declaration holds, in the order pycheck names them.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_the_default_trees_are_the_four_pycheck_always_judged},
+}
+
+@misc{ratchet-trees-declared-list-is-read-in-the-order-it-is-written,
+  section = {declaration},
+  title  = {The file and the text readers return the same list, not a sorted one},
+  claim  = {The file and the text readers return the same list, not a sorted one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_a_declared_list_is_read_in_the_order_it_is_written},
+}
+
+@misc{ratchet-trees-trees-that-only-share-a-name-prefix-do-not-overlap,
+  section = {declaration},
+  title  = {`src` and `src2` and `srcs/x` are three different trees; overlap is by path part},
+  claim  = {`src` and `src2` and `srcs/x` are three different trees; overlap is by path part.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_trees_that_only_share_a_name_prefix_do_not_overlap},
+}
+
+@misc{ratchet-trees-pycheck-block-that-is-not-an-object-is-a-refusal,
+  section = {declaration},
+  title  = {A list, a string or a number where the block belongs is not read as none declared},
+  claim  = {A list, a string or a number where the block belongs is not read as none declared.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_a_pycheck_block_that_is_not_an_object_is_a_refusal},
+}
+
+@misc{ratchet-trees-trees-value-that-is-not-a-list-is-a-refusal,
+  section = {declaration},
+  title  = {A bare string would read as its characters, so it is refused, not iterated},
+  claim  = {A bare string would read as its characters, so it is refused, not iterated.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_a_trees_value_that_is_not_a_list_is_a_refusal},
+}
+
+@misc{ratchet-trees-empty-list-is-a-refusal-because-it-would-judge-nothing,
+  section = {declaration},
+  title  = {An empty list is not a way to say none; it is the way a ratchet goes quiet},
+  claim  = {An empty list is not a way to say none; it is the way a ratchet goes quiet.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_an_empty_list_is_a_refusal_because_it_would_judge_nothing},
+}
+
+@misc{ratchet-trees-tree-that-is-not-a-relative-path-is-a-refusal,
+  section = {declaration},
+  title  = {A number, an empty string, an absolute path, a climb and the root itself are refused},
+  claim  = {A number, an empty string, an absolute path, a climb and the root itself are refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_a_tree_that_is_not_a_relative_path_is_a_refusal},
+}
+
+@misc{ratchet-trees-tree-named-twice-is-a-refusal-however-it-is-spelled,
+  section = {declaration},
+  title  = {The same path spelled two ways is still one tree, and the second spelling is named},
+  claim  = {The same path spelled two ways is still one tree, and the second spelling is named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_a_tree_named_twice_is_a_refusal_however_it_is_spelled},
+}
+
+@misc{ratchet-trees-tree-inside-another-is-a-refusal-in-either-order,
+  section = {declaration},
+  title  = {Judging a tree and its child counts the child's findings twice, whichever comes first},
+  claim  = {Judging a tree and its child counts the child's findings twice, whichever comes first.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_a_tree_inside_another_is_a_refusal_in_either_order},
+}
+
+@misc{ratchet-trees-refusal-names-the-tree-that-clashed,
+  section = {declaration},
+  title  = {A reader told only that something overlaps cannot find it among eleven trees},
+  claim  = {A reader told only that something overlaps cannot find it among eleven trees.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_the_refusal_names_the_tree_that_clashed},
+}
+
+@misc{ratchet-trees-text-that-is-not-a-declaration-is-a-refusal-not-none,
+  section = {declaration},
+  title  = {HEAD's text that is not JSON, or not an object, is never read as no trees},
+  claim  = {HEAD's text that is not JSON, or not an object, is never read as no trees.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_text_that_is_not_a_declaration_is_a_refusal_not_none},
+}
+
+@misc{ratchet-trees-file-that-is-not-a-declaration-is-a-refusal-not-none,
+  section = {declaration},
+  title  = {The file reader refuses what the census refuses, so the two cannot disagree},
+  claim  = {The file reader refuses what the census refuses, so the two cannot disagree.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_a_file_that_is_not_a_declaration_is_a_refusal_not_none},
+}
+
+@misc{ratchet-trees-trees-do-not-change-what-the-census-reads-as-ratchets,
+  section = {declaration},
+  title  = {The ratchet list is read as before with the block beside it, valid or not},
+  claim  = {The ratchet list is read as before with the block beside it, valid or not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_the_trees_do_not_change_what_the_census_reads_as_ratchets},
+}
+
+@misc{ratchet-trees-guard-kept-or-grown-list-is-clean,
+  section = {declaration},
+  title  = {The positive control: the same list, a reordering and the list plus one all pass},
+  claim  = {The positive control: the same list, a reordering and the list plus one all pass.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_kept_or_grown_list_is_clean},
+}
+
+@misc{ratchet-trees-guard-unreadable-working-file-is-not-a-clean-pass,
+  section = {declaration},
+  title  = {A staged declaration that is not JSON is CANNOT-READ, never the default four},
+  claim  = {A staged declaration that is not JSON is CANNOT-READ, never the default four.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_an_unreadable_working_file_is_not_a_clean_pass},
+}
+
+@misc{ratchet-trees-guard-malformed-staged-list-is-not-a-clean-pass,
+  section = {declaration},
+  title  = {An empty staged list is the reader's refusal, not a loss and not a pass},
+  claim  = {An empty staged list is the reader's refusal, not a loss and not a pass.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_malformed_staged_list_is_not_a_clean_pass},
+}
+
+@misc{ratchet-trees-guard-head-declaration-that-is-not-json-is-not-read-as-the-default-four,
+  section = {declaration},
+  title  = {HEAD's own copy broken is CANNOT-READ too: the defaults would let a narrowing pass},
+  claim  = {HEAD's own copy broken is CANNOT-READ too: the defaults would let a narrowing pass.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_head_declaration_that_is_not_json_is_not_read_as_the_default_four},
+}
+
+@misc{ratchet-trees-guard-revision-is-the-one-named,
+  section = {declaration},
+  title  = {`--rev` compares against that revision, not HEAD},
+  claim  = {`--rev` compares against that revision, not HEAD.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_the_revision_is_the_one_named},
+}
+
+@misc{ratchet-trees-guard-lost-tree-is-named-in-the-order-head-listed-them,
+  section = {declaration},
+  title  = {One line per dropped tree, the order HEAD held, each naming the path},
+  claim  = {One line per dropped tree, the order HEAD held, each naming the path.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_lost_tree_is_named_in_the_order_head_listed_them},
+}
+
+@misc{ratchet-trees-guard-listed-parent-still-holds-the-tree-it-replaced,
+  section = {declaration},
+  title  = {`src` in place of `src/a` judges more, so nothing is lost; the reverse loses the wider},
+  claim  = {`src` in place of `src/a` judges more, so nothing is lost; the reverse loses the wider.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_listed_parent_still_holds_the_tree_it_replaced},
+}
+
+@misc{ratchet-trees-guard-tree-sharing-only-a-name-prefix-does-not-hold-it,
+  section = {declaration},
+  title  = {`src2` does not hold `src`: containment is by path part, not by string prefix},
+  claim  = {`src2` does not hold `src`: containment is by path part, not by string prefix.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_tree_sharing_only_a_name_prefix_does_not_hold_it},
+}
+
+@misc{ratchet-trees-nothing-declared-is-the-default-four-marked-as-defaulted,
+  section = {declaration},
+  title  = {No file, no `pycheck` key and a block without `trees` all read as the four, not declared},
+  claim  = {No file, no `pycheck` key and a block without `trees` all read as the four, not
+            declared. The flag is what lets a consumer tell a listed tree that must
+            exist from a default that is kept only where it does.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_nothing_declared_is_the_default_four_marked_as_defaulted},
+}
+
+@misc{ratchet-trees-declared-list-equal-to-the-default-four-is-still-declared,
+  section = {declaration},
+  title  = {Listing the four is a declaration: each must then exist, which defaulting never asks},
+  claim  = {Listing the four is a declaration: each must then exist, which defaulting never asks.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees.py -k test_a_declared_list_equal_to_the_default_four_is_still_declared},
+}
+
+@misc{ratchet-trees-guard-dropped-tree-that-still-exists-is-refused-and-named,
+  section = {declaration},
+  title  = {Dropping one of HEAD's trees, directory kept, refuses; the line names it, not a kept one},
+  claim  = {Dropping one of HEAD's trees, directory kept, refuses; the line names it, not a kept
+            one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_dropped_tree_that_still_exists_is_refused_and_named},
+}
+
+@misc{ratchet-trees-guard-repository-without-checks-or-tools-may-declare-exactly-what-it-has,
+  section = {declaration},
+  title  = {The deadlock the first cut had: the default four are held only where they exist at HEAD},
+  claim  = {The deadlock the first cut had: the default four are held only where they exist at HEAD.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_repository_without_checks_or_tools_may_declare_exactly_what_it_has},
+}
+
+@misc{ratchet-trees-guard-default-tree-that-exists-is-still-held-when-nothing-was-declared,
+  section = {declaration},
+  title  = {The control for the case above: with `tools` present, leaving it out is a loss},
+  claim  = {The control for the case above: with `tools` present, leaving it out is a loss.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_default_tree_that_exists_is_still_held_when_nothing_was_declared},
+}
+
+@misc{ratchet-trees-guard-revision-with-no-declaration-file-held-the-default-four-that-existed,
+  section = {declaration},
+  title  = {Adding the first declaration may not narrow what the file-less revision was judged on},
+  claim  = {Adding the first declaration may not narrow what the file-less revision was judged on.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_revision_with_no_declaration_file_held_the_default_four_that_existed},
+}
+
+@misc{ratchet-trees-guard-declared-tree-whose-directory-goes-in-the-same-stage-may-leave-the-list,
+  section = {declaration},
+  title  = {The code went with it, so there is no hidden debt; with the directory kept it refuses},
+  claim  = {The code went with it, so there is no hidden debt; with the directory kept it refuses.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_declared_tree_whose_directory_goes_in_the_same_stage_may_leave_the_list},
+}
+
+@misc{ratchet-trees-guard-tree-that-was-not-at-head-was-not-judged,
+  section = {declaration},
+  title  = {A directory created in the stage, listed at HEAD and dropped, never had findings counted},
+  claim  = {A directory created in the stage, listed at HEAD and dropped, never had findings
+            counted.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_tree_that_was_not_at_head_was_not_judged},
+}
+
+@misc{ratchet-trees-guard-removed-declaration-falls-back-to-the-default-four-that-exist,
+  section = {declaration},
+  title  = {Deleting the file drops a custom tree HEAD held, and the defaults it held stay covered},
+  claim  = {Deleting the file drops a custom tree HEAD held, and the defaults it held stay covered.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_removed_declaration_falls_back_to_the_default_four_that_exist},
+}
+
+@misc{ratchet-trees-guard-revision-that-does-not-exist-is-not-read-as-the-default-four,
+  section = {declaration},
+  title  = {A bad `--rev` once read as 'HEAD held nothing' and was judged against the defaults},
+  claim  = {A bad `--rev` once read as 'HEAD held nothing' and was judged against the defaults.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_revision_that_does_not_exist_is_not_read_as_the_default_four},
+}
+
+@misc{ratchet-trees-guard-path-that-is-no-work-tree-is-not-read-as-the-default-four,
+  section = {declaration},
+  title  = {Git cannot be asked about a directory that is no repository: CANNOT-CENSUS, never clean},
+  claim  = {Git cannot be asked about a directory that is no repository: CANNOT-CENSUS, never clean.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_path_that_is_no_work_tree_is_not_read_as_the_default_four},
+}
+
+@misc{ratchet-trees-guard-nothing-lost-when-the-lists-are-equal,
+  section = {declaration},
+  title  = {The unit control: the same list over the same trees loses nothing},
+  claim  = {The unit control: the same list over the same trees loses nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_nothing_lost_when_the_lists_are_equal},
+}
+
+@misc{ratchet-trees-guard-default-four-not-all-present-do-not-bind-the-staged-list,
+  section = {declaration},
+  title  = {HEAD's four, cut to the two that exist, are covered by a list of those two},
+  claim  = {HEAD's four, cut to the two that exist, are covered by a list of those two.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_default_four_not_all_present_do_not_bind_the_staged_list},
+}
+
+@misc{ratchet-trees-guard-tree-gone-from-the-stage-or-new-in-it-is-not-lost,
+  section = {declaration},
+  title  = {Both halves of 'judged and still held' are needed: either one missing means no loss},
+  claim  = {Both halves of 'judged and still held' are needed: either one missing means no loss.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_trees_guard.py -k test_a_tree_gone_from_the_stage_or_new_in_it_is_not_lost},
+}
+
+@misc{ratchet-remap-asked-directory-is-not-read-as-a-file,
+  section = {remap},
+  title  = {Asked for the text of a path that is a tree there, git's listing is not returned as text},
+  claim  = {Asked for the text of a path that is a tree there, git's listing is not returned as
+            text.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_remap_asked.py -k test_a_directory_is_not_read_as_a_file},
+}
+
+@misc{ratchet-remap-asked-revision-shaped-like-an-option-is-refused-not-obeyed,
+  section = {remap},
+  title  = {`--output=...` is a revision git cannot resolve, so it raises instead of being an option},
+  claim  = {`--output=...` is a revision git cannot resolve, so it raises instead of being an
+            option.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_remap_asked.py -k test_a_revision_shaped_like_an_option_is_refused_not_obeyed},
+}
+
+@misc{ratchet-remap-asked-file-the-commit-holds-is-read-and-one-it-lacks-says-so,
+  section = {remap},
+  title  = {The two answers that are not errors: the text, and a clean absence that carries no text},
+  claim  = {The two answers that are not errors: the text, and a clean absence that carries no text.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_remap_asked.py -k test_a_file_the_commit_holds_is_read_and_one_it_lacks_says_so},
+}
+
+@misc{ratchet-remap-asked-empty-file-is-held-and-a-missing-one-is-not,
+  section = {remap},
+  title  = {The text alone cannot tell them apart; `held` does},
+  claim  = {The text alone cannot tell them apart; `held` does.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_remap_asked.py -k test_an_empty_file_is_held_and_a_missing_one_is_not},
+}
+
+@misc{ratchet-remap-asked-revision-that-does-not-exist-cannot-be-resolved,
+  section = {remap},
+  title  = {The case `text_at` read as absent: it names the revision and raises},
+  claim  = {The case `text_at` read as absent: it names the revision and raises.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_remap_asked.py -k test_a_revision_that_does_not_exist_cannot_be_resolved},
+}
+
+@misc{ratchet-remap-asked-directory-that-is-no-work-tree-cannot-be-resolved,
+  section = {remap},
+  title  = {No repository at all is not 'HEAD held nothing'},
+  claim  = {No repository at all is not 'HEAD held nothing'.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_remap_asked.py -k test_a_directory_that_is_no_work_tree_cannot_be_resolved},
+}
+
+@misc{ratchet-remap-asked-kind-of-a-path-is-tree-blob-or-absent,
+  section = {remap},
+  title  = {A directory reads as a tree, a file as a blob, and a path the commit lacks as ABSENT},
+  claim  = {A directory reads as a tree, a file as a blob, and a path the commit lacks as ABSENT.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_remap_asked.py -k test_the_kind_of_a_path_is_tree_blob_or_absent},
+}
+
+@misc{ratchet-remap-asked-path-that-is-neither-file-nor-directory-cannot-be-asked,
+  section = {remap},
+  title  = {A gitlink at the path reads as a commit object; it is refused rather than called a file},
+  claim  = {A gitlink at the path reads as a commit object; it is refused rather than called a file.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_remap_asked.py -k test_a_path_that_is_neither_file_nor_directory_cannot_be_asked},
+}
+
+@misc{ratchet-remap-asked-commit-stays-the-commit-it-was-resolved-to-when-head-moves,
+  section = {remap},
+  title  = {Both questions of one `Commit` come from one commit, though HEAD moved after it was made},
+  claim  = {Both questions of one `Commit` come from one commit, though HEAD moved after it was
+            made.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_remap_asked.py -k test_a_commit_stays_the_commit_it_was_resolved_to_when_head_moves},
+}

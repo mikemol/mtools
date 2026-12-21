@@ -234,6 +234,123 @@ def text_at(root: Path, rev: str, rel: str) -> str | None:
     return result.stdout if result.returncode == 0 else None
 
 
+class AskError(RuntimeError):
+    """Git could not be asked: the directory is no work tree, or the revision does not resolve."""
+
+
+@dataclass(frozen=True, slots=True)
+class Commit:
+    """A revision resolved ONCE to the commit it named, in the work tree that named it.
+
+    ⚑ EVERY QUESTION ABOUT A REVISION IS ASKED OF THIS (W4091). A name such as `HEAD` can move
+    between two questions, so a text read under one resolution and a directory read under another
+    could come from different commits. A `Commit` holds the sha, which cannot move.
+    """
+
+    root: Path
+    sha: str
+
+
+class Held(Enum):
+    """What a commit holds at a path: closed, so no caller reads an absence as a missing value."""
+
+    TREE = "tree"
+    BLOB = "blob"
+    ABSENT = "absent"
+
+
+@dataclass(frozen=True, slots=True)
+class Text:
+    """A file read at a commit: `held` says whether the commit has it, `body` is its text."""
+
+    held: bool
+    body: str
+
+
+_KINDS = {"tree": Held.TREE, "blob": Held.BLOB}
+
+
+def resolve(root: Path, rev: str) -> Commit:
+    """Resolve a revision to the commit it names, once.
+
+    ⚑ `--end-of-options`, and the revision must resolve to a commit: a name that is no revision
+    (`--output=x` among them) is an AskError, never an option and never "it held nothing".
+
+    Returns:
+        the commit, with its full sha.
+
+    Raises:
+        AskError: when the revision does not resolve or the directory is no work tree.
+
+    """
+    done = capture(
+        [
+            "git",
+            "-C",
+            str(root),
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "--end-of-options",
+            f"{rev}^{{commit}}",
+        ]
+    )
+    sha = done.stdout.strip()
+    if done.returncode != 0 or not sha:
+        why = done.stderr.strip() or "no such revision"
+        msg = f"git cannot resolve revision {rev!r} in {root}: {why}"
+        raise AskError(msg)
+    return Commit(root, sha)
+
+
+def held_kind(commit: Commit, rel: str) -> Held:
+    """Say what a commit holds at a path.
+
+    ⚑ `text_at` READS A BAD REVISION AND AN ABSENT FILE ALIKE (W4091): a revision git could not
+    resolve looked like one that held nothing, and a guard built on it was judged against its
+    defaults. The revision is resolved before this is asked, so ABSENT means only that the commit
+    does not hold the path.
+
+    Returns:
+        TREE for a directory, BLOB for a file, ABSENT when the commit does not hold the path.
+
+    Raises:
+        AskError: when the path is an object of another kind (git's own word is in the message).
+
+    """
+    done = capture(["git", "-C", str(commit.root), "cat-file", "-t", f"{commit.sha}:{rel}"])
+    if done.returncode != 0:
+        return Held.ABSENT
+    kind = done.stdout.strip()
+    if kind not in _KINDS:
+        msg = f"{rel} at {commit.sha} is a {kind!r}, neither a file nor a directory"
+        raise AskError(msg)
+    return _KINDS[kind]
+
+
+def held_text(commit: Commit, rel: str) -> Text:
+    """Read a file as it stood at a commit, telling an absence from a read that failed.
+
+    Returns:
+        the file's text with `held` true, or `held` false when the commit does not hold the path.
+
+    Raises:
+        AskError: when the path is no file at the commit, or git fails to read it.
+
+    """
+    kind = held_kind(commit, rel)
+    if kind is Held.ABSENT:
+        return Text(held=False, body="")
+    result = capture(["git", "-C", str(commit.root), "show", f"{commit.sha}:{rel}"])
+    if kind is not Held.BLOB or result.returncode != 0:
+        msg = (
+            f"git cannot read {rel} at {commit.sha} in {commit.root}: "
+            f"{result.stderr.strip() or kind.name.lower()}"
+        )
+        raise AskError(msg)
+    return Text(held=True, body=result.stdout)
+
+
 def revisions_of(root: Path, rel: str, count: int) -> list[str]:
     """List the last `count` commits that touched a file, oldest first (W1908).
 

@@ -14,12 +14,13 @@ and nobody chose that set. ABSENT must be converted to a recorded set by someone
 """
 
 import argparse
+import stat
 import sys
 import tempfile
 from pathlib import Path
 from typing import cast
 
-from mikemol.ratchet import declaration, entries, kinds, starting, trend
+from mikemol.ratchet import declaration, entries, kinds, starting, treesguard, trend
 from mikemol.ratchet.census import CensusUnavailableError, run_ruff
 from mikemol.ratchet.core import ratchet, read_baseline, write_baseline
 from mikemol.ratchet.declaration import DeclarationError
@@ -33,8 +34,17 @@ from mikemol.ratchet.fleetcensus import (
 )
 from mikemol.ratchet.keys import RUFF, SCHEMA_NAMES, MalformedKeyError, parse_all, schema_named
 from mikemol.ratchet.rebaseline import main as rebaselines_main
+from mikemol.ratchet.remap import (
+    AskError,
+    Held,
+    held_kind,
+    held_text,
+    remap_guard,
+    resolve,
+    revisions_of,
+    text_at,
+)
 from mikemol.ratchet.remap import __doc__ as remap_doc
-from mikemol.ratchet.remap import remap_guard, revisions_of, text_at
 from mikemol.ratchet.state import BaselineState
 
 _BASELINE = Path("ratchet-preview.txt")
@@ -67,6 +77,7 @@ _CENSUS = "census"
 _REBASELINES = "rebaselines"
 _DECLARE = "declare"
 _RETIRED = "retired"
+_TREES = "trees"
 
 
 def _remap_main(argv: list[str]) -> int:
@@ -232,12 +243,70 @@ def _retired_main(argv: list[str]) -> int:
     return 1 if lost else 0
 
 
+def _is_real_dir(path: Path) -> bool:
+    # A directory, read by lstat so a link to one is not one (never read through a link).
+    try:
+        return stat.S_ISDIR(path.lstat().st_mode)
+    except OSError:
+        return False
+
+
+def _trees_lost(where: Path, rev: str) -> list[str]:
+    """List the pycheck trees `rev` judged that the working declaration no longer does.
+
+    ⚑ ONE RESOLUTION FOR EVERY QUESTION (W4091): the revision is resolved once and each read below
+    asks the sha, so HEAD's declaration and HEAD's directories are one commit's, though HEAD moves.
+    A declaration or git that cannot be read is refused by `DeclarationError` or `AskError`.
+
+    Returns:
+        one line per dropped tree.
+
+    """
+    commit = resolve(where, rev)
+    held = held_text(commit, declaration.NAME)
+    before = declaration.trees_in(held.body) if held.held else declaration.DEFAULTED
+    at_head = {tree for tree in before.listed if held_kind(commit, tree) is Held.TREE}
+    now = {tree for tree in before.listed if _is_real_dir(where / tree)}
+    return treesguard.lost_trees(before, declaration.read_trees(where), at_head, now)
+
+
+def _trees_main(argv: list[str]) -> int:
+    """Run `mikemol-ratchet trees REPO [--rev REV]`: the pycheck trees only grow (W3103, W4091).
+
+    ⚑ A TREE THE REVISION JUDGED AND THE WORKING TREE STILL HOLDS MAY NOT BE LEFT OUT of the working
+    declaration. A revision with no declaration, or none naming `pycheck.trees`, judged the default
+    four that its own tree held, so a repository that never declared may not narrow those either,
+    and one without `checks/` or `tools/` may declare exactly what it has.
+
+    Returns:
+        0 when every tree is still judged, 1 after one line per dropped one, and CANNOT_CENSUS
+        when either declaration cannot be read or git cannot be asked (a revision that does not
+        resolve, a directory that is no work tree).
+
+    """
+    parser = argparse.ArgumentParser(prog=f"mikemol-ratchet {_TREES}")
+    parser.add_argument("repo", type=Path, help="a git work tree holding ratchets.json")
+    parser.add_argument("--rev", default="HEAD", help="the revision to compare against")
+    opts: dict[str, object] = vars(parser.parse_args(argv))
+    where = Path(str(opts["repo"]))
+    rev = str(opts["rev"])
+    try:
+        lost = _trees_lost(where, rev)
+    except (DeclarationError, AskError) as fault:
+        sys.stderr.write(f"mikemol-ratchet {_TREES}: {fault}\n")
+        return CANNOT_CENSUS
+    for line in lost:
+        sys.stdout.write(f"{line}\n")
+    return 1 if lost else 0
+
+
 _SUBCOMMANDS = {
     _REMAP: _remap_main,
     _CENSUS: _census_main,
     _REBASELINES: rebaselines_main,
     _DECLARE: _declare_main,
     _RETIRED: _retired_main,
+    _TREES: _trees_main,
 }
 
 
