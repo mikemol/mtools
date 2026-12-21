@@ -10,12 +10,15 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mikemol.hooks import scratch, snapshot
+from mikemol.hooks import runproc, scratch, snapshot
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
     from pathlib import Path
 
 _SHA = 40
+_RAN_AND_SAID_127 = 127
+_GIT_FAILED = 128
 
 
 def _git(root: Path, *args: str) -> str:
@@ -168,3 +171,84 @@ def test_a_tracked_symlink_is_refused_and_named_not_followed_or_crashed_on(
     assert "tracked symlink not carried (a link is refused, never followed): link\n" in (
         capsys.readouterr().err
     )
+
+
+def test_a_command_that_cannot_start_is_exit_three_and_a_command_that_says_127_is_127(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """⚑ W4048: the runner that starts CMD must not fold "no such program" into a status.
+
+    A CMD that could not start is the snapshot's own failure (exit 3, named on stderr); a CMD that
+    ran and exited 127 is the CMD's answer and comes back as it said it.
+    """
+    root = _repo(tmp_path)
+    monkeypatch.setenv(snapshot.NAMESPACE_ENV, str(tmp_path / "space"))
+    assert snapshot.main([str(root), "--", "no-such-program-w4048"]) == snapshot.EXIT_NOT_TAKEN
+    assert "mikemol-snapshot: " in capsys.readouterr().err
+    assert snapshot.main([str(root), "--", "sh", "-c", "exit 127"]) == _RAN_AND_SAID_127
+
+
+def test_a_git_that_fails_or_is_missing_is_exit_three_and_named(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """⚑ W4048: a tree git cannot name is exit 3 with the reason, whether git failed or is gone."""
+    root = _repo(tmp_path)
+    monkeypatch.setenv(snapshot.NAMESPACE_ENV, str(tmp_path / "space"))
+    assert snapshot.main([str(tmp_path / "nowhere"), "--index"]) == snapshot.EXIT_NOT_TAKEN
+    assert "returned non-zero exit status" in capsys.readouterr().err
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert snapshot.main([str(root)]) == snapshot.EXIT_NOT_TAKEN
+    assert "git is not installed" in capsys.readouterr().err
+
+
+def test_an_archive_git_cannot_make_is_exit_three_and_not_an_empty_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """⚑ W4048: a failed `git archive` raises as it did under `check=True`, and the run says so."""
+    root = _repo(tmp_path)
+    monkeypatch.setenv(snapshot.NAMESPACE_ENV, str(tmp_path / "space"))
+    real_bytes = runproc.run_bytes
+
+    def run_bytes(argv: Sequence[str], cwd: Path | None = None) -> runproc.BytesResult:
+        if "archive" in argv:
+            return runproc.BytesResult(_GIT_FAILED, b"", b"fatal: not a tree")
+        return real_bytes(argv, cwd)
+
+    monkeypatch.setattr(runproc, "run_bytes", run_bytes)
+    assert snapshot.main([str(root)]) == snapshot.EXIT_NOT_TAKEN
+    assert f"returned non-zero exit status {_GIT_FAILED}" in capsys.readouterr().err
+    assert not (tmp_path / "space" / "repo" / "tree" / "keep.txt").exists()
+
+
+def test_every_child_is_started_through_runproc(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """⚑ W4048: git's questions, its archive and CMD all start through the runproc seam.
+
+    The module spells no subprocess of its own, so its per-file lint entries can go (W4049); this
+    holds the claim at the other end: each of the three kinds of child is seen at the seam.
+    """
+    root = _repo(tmp_path)
+    monkeypatch.setenv(snapshot.NAMESPACE_ENV, str(tmp_path / "space"))
+    started: list[str] = []
+    real_run, real_bytes, real_in = runproc.run, runproc.run_bytes, runproc.run_in
+
+    def run(
+        argv: Sequence[str], cwd: Path | None = None, env: Mapping[str, str] | None = None
+    ) -> runproc.Result:
+        started.append("run")
+        return real_run(argv, cwd, env)
+
+    def run_bytes(argv: Sequence[str], cwd: Path | None = None) -> runproc.BytesResult:
+        started.append("archive" if "archive" in argv else "run_bytes")
+        return real_bytes(argv, cwd)
+
+    def run_in(argv: Sequence[str], cwd: Path) -> int:
+        started.append("run_in")
+        return real_in(argv, cwd)
+
+    monkeypatch.setattr(runproc, "run", run)
+    monkeypatch.setattr(runproc, "run_bytes", run_bytes)
+    monkeypatch.setattr(runproc, "run_in", run_in)
+    assert snapshot.main([str(root), "--", "test", "-f", "keep.txt"]) == 0
+    assert {"run", "archive", "run_in"} <= set(started)

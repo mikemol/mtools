@@ -24,7 +24,6 @@ it need not.
 import fcntl
 import os
 import shutil
-import subprocess
 import sys
 import tarfile
 import tempfile
@@ -33,7 +32,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import Self
 
-from mikemol.hooks import snaplinks
+from mikemol.hooks import runproc, snaplinks
 
 NAMESPACE_ENV = "MIKEMOL_SNAPSHOT_ROOT"
 DEFAULT_NAMESPACE = "/var/tmp/mikemol/gate"
@@ -54,13 +53,10 @@ def _git_bin() -> str:
 
 
 def _git(root: Path, args: Sequence[str], env: Mapping[str, str] | None = None) -> str:
-    done = subprocess.run(
-        [_git_bin(), "-C", str(root), *args],
-        capture_output=True,
-        text=True,
-        check=True,
-        env=None if env is None else {**os.environ, **env},
-    )
+    argv = [_git_bin(), "-C", str(root), *args]
+    done = runproc.run(argv, env=None if env is None else {**os.environ, **env})
+    if done.returncode != 0:
+        raise runproc.CalledProcessError(done.returncode, argv, done.stdout, done.stderr)
     return done.stdout
 
 
@@ -199,13 +195,16 @@ def _extract(root: Path, tree: str, names: Sequence[str], dest: Path) -> None:
     target's bytes and mode, read from the git object (see `snaplinks`). Refusing every link meant
     a fresh gate tree never held the four launchers `hooks/bin` tracks as links, and the commit
     gate refused every commit. Any other link is still refused and named.
+
+    Raises:
+        CalledProcessError: when git cannot archive the names, as `_git` does for its questions.
+
     """
     carried, _unused = link_files(root, tree)
-    done = subprocess.run(
-        [_git_bin(), "-C", str(root), "archive", "--format=tar", tree, "--", *names],
-        capture_output=True,
-        check=True,
-    )
+    argv = [_git_bin(), "-C", str(root), "archive", "--format=tar", tree, "--", *names]
+    done = runproc.run_bytes(argv)
+    if done.returncode != 0:
+        raise runproc.CalledProcessError(done.returncode, argv, done.stdout, done.stderr)
     refused: list[str] = []
     with tempfile.SpooledTemporaryFile() as spool:
         spool.write(done.stdout)
@@ -257,9 +256,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             if not command:
                 sys.stdout.write(f"{snap.path}\n")
                 return 0
-            return subprocess.run(command, cwd=snap.path, check=False).returncode
+            return runproc.run_in(command, snap.path)
     except Exception as problem:
-        if not isinstance(problem, (subprocess.CalledProcessError, OSError)):
+        if not isinstance(problem, (runproc.CalledProcessError, OSError)):
             raise
         sys.stderr.write(f"mikemol-snapshot: {root}: {problem}\n")
         return EXIT_NOT_TAKEN
