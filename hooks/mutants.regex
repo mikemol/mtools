@@ -955,7 +955,7 @@ src/mikemol/hooks/stackmutants.py|missing-venv-runs-anyway|        if not python
 src/mikemol/hooks/stackmutants.py|silent-failure-passes|            if code != 0 and not lines:|            if False:|def=real_lint
 src/mikemol/hooks/stackmutants.py|undeclared-dist-needs-the-venv|        if not declaring:|        if False:|def=real_lint
 src/mikemol/hooks/stacktypes.py|plain-dist-typechecked|        if pyproject\.is_file\(\) and TABLE in pyproject\.read_text\(encoding="utf-8"\)\.splitlines\(\):|        if pyproject.is_file():|def=typed_dists
-src/mikemol/hooks/stacktypes.py|missing-mypy-runs-anyway|            if not mypy\.is_file\(\):|            if False:|def=real_types
+src/mikemol/hooks/stacktypes.py|environment-without-mypy-passes|    if not mypy\.is_file\(\):|    if False:|def=build_environment
 src/mikemol/hooks/stacktypes.py|silent-mypy-death-passes|            if code != 0 and not lines:|            if False:|def=real_types
 src/mikemol/hooks/stacktypes.py|cache-inside-the-snapshot|            cache = snapshot\.parent / "mypy-cache" / dist|            cache = snapshot / "mypy-cache" / dist|def=real_types
 src/mikemol/hooks/stackmutants.py|only-the-first-lint-runs|        return \[problem for lint in lints for problem in lint\(snapshot, dists\)\]|        return [problem for lint in lints[:1] for problem in lint(snapshot, dists)]|def=chain
@@ -1343,3 +1343,21 @@ src/mikemol/hooks/snapshot.py|a-git-question-loses-its-index-file|env=None if en
 src/mikemol/hooks/snapshot.py|the-command-runs-outside-the-snapshot|            return runproc\.run_in\(command, snap\.path\)|            return runproc.run_in(command, Path.cwd())|def=main
 src/mikemol/hooks/snapshot.py|a-command-that-cannot-start-escapes-as-a-crash|        if not isinstance\(problem, \(runproc\.CalledProcessError, OSError\)\):|        if not isinstance(problem, (runproc.CalledProcessError,)):|def=main
 src/mikemol/hooks/snapshot.py|a-failed-git-escapes-as-a-crash|        if not isinstance\(problem, \(runproc\.CalledProcessError, OSError\)\):|        if not isinstance(problem, (OSError,)):|def=main
+src/mikemol/hooks/stacktypes.py|a-tip-with-no-lock-builds-anyway|    if not \(snapshot / dist / _LOCK\)\.is_file\(\):|    if False:|def=build_environment
+src/mikemol/hooks/stacktypes.py|a-failed-sync-passes|    if code != 0:|    if False:|def=build_environment
+src/mikemol/hooks/stacktypes.py|the-sync-may-resolve-or-fetch|"--offline", "--frozen", "--no-install-project"|"--no-install-project"|def=build_environment
+src/mikemol/hooks/stacktypes.py|the-dist-itself-is-installed|"--frozen", "--no-install-project", \*skipped|"--frozen", *skipped|def=build_environment
+src/mikemol/hooks/stacktypes.py|siblings-are-installed-from-the-lock|    skipped = \[flag for name in siblings for flag in \("--no-install-package", name\)\]|    skipped = []|def=build_environment
+src/mikemol/hooks/stacktypes.py|an-earlier-environment-is-reused|    shutil\.rmtree\(environment, ignore_errors=True\)|    pass|def=build_environment
+src/mikemol/hooks/stacktypes.py|the-environment-is-built-inside-the-snapshot|    environment = snapshot\.parent / "mypy-venv" / dist|    environment = snapshot / "mypy-venv" / dist|def=build_environment
+src/mikemol/hooks/stacktypes.py|a-nameless-sibling-is-left-out-by-nothing|        if name:|        if True:|def=sibling_names
+src/mikemol/hooks/stackmutants.py|the-check-name-is-dropped|        return \[f"\{check\}: \{problem\}" for problem in lint\(snapshot, dists\)\]|        return [problem for problem in lint(snapshot, dists)]|def=named
+src/mikemol/hooks/stackmutants.py|an-unknown-prefix-names-a-check|        if separator and head in CHECKS and head not in found:|        if separator and head not in found:|def=refused_by
+src/mikemol/hooks/stackmutants.py|a-check-is-named-twice|        if separator and head in CHECKS and head not in found:|        if separator and head in CHECKS:|def=refused_by
+src/mikemol/hooks/stackmutants.py|a-colon-with-no-space-names-a-check|        head, separator, _rest = problem\.partition\(": "\)|        head, separator, _rest = problem.partition(":")|def=refused_by
+src/mikemol/hooks/stackrun.py|an-unnamed-refusal-says-nothing|    return ", "\.join\(refused_by\(problems\)\) or "a check that names no kind"|    return ", ".join(refused_by(problems)) or ""|def=_checks
+src/mikemol/hooks/commit_kata.py|the-mutants-check-goes-unnamed|            _named_lint\("mutants", _real_lint\(root\)\),|            _real_lint(root),|def=stack_seams
+src/mikemol/hooks/commit_kata.py|the-types-check-goes-unnamed|            _named_lint\("types", _real_types\(\)\),|            _real_types(),|def=stack_seams
+src/mikemol/hooks/commit_kata.py|the-graph-check-goes-unnamed|            _named_lint\("graph", _real_graph\(\)\),|            _real_graph(),|def=stack_seams
+src/mikemol/hooks/stacktypes.py|a-missing-uv-is-run-anyway|        if resolved is None:|        if False:|def=real_types
+src/mikemol/hooks/stacktypes.py|uv-is-handed-over-unresolved|        resolved = shutil\.which\(uv\)|        resolved = uv|def=real_types

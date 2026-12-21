@@ -14827,20 +14827,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_only_a_dist_with_a_mypy_table_is_checked},
 }
 
-@misc{hooks-stacktypes-repo-with-no-typed-dist-needs-no-mypy,
-  section = {stacktypes},
-  title  = {Estate's layout: nothing declares the table, so nothing is refused for a missing venv},
-  claim  = {Estate's layout: nothing declares the table, so nothing is refused for a missing venv.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_repo_with_no_typed_dist_needs_no_mypy},
-}
-
-@misc{hooks-stacktypes-declaring-dist-with-no-mypy-refuses-and-says-how-to-build-it,
-  section = {stacktypes},
-  title  = {A check that cannot run is not a pass},
-  claim  = {A check that cannot run is not a pass.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_declaring_dist_with_no_mypy_refuses_and_says_how_to_build_it},
-}
-
 @misc{hooks-stacktypes-mypy-lines-are-named-per-dist-and-a-clean-run-is-silent,
   section = {stacktypes},
   title  = {The errors come back prefixed by their dist; exit 0 contributes nothing},
@@ -20963,14 +20949,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_loadwait.py -k test_a_failure_that_is_not_a_read_problem_is_not_swallowed},
 }
 
-@misc{hooks-stacktypes-sibling-the-venv-lacks-is-typed-from-the-tips-own-source,
-  section = {stacktypes},
-  title  = {ABSENT (W3468): the venv has no sibling, the snapshot does, and real mypy passes the tip},
-  claim  = {ABSENT (W3468): the venv has no sibling, the snapshot does, and real mypy passes the
-            tip.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_sibling_the_venv_lacks_is_typed_from_the_tips_own_source},
-}
-
 @misc{hooks-stacktypes-name-the-tips-sibling-lacks-is-refused-naming-it,
   section = {stacktypes},
   title  = {The tip's sibling source is the judge: a name it does not define fails the dist's file},
@@ -21395,4 +21373,124 @@
             (W4049); this holds the claim at the other end: each of the three kinds of
             child is seen at the seam.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_snapshot.py -k test_every_child_is_started_through_runproc},
+}
+
+@misc{hooks-stacktypes-repo-with-no-typed-dist-needs-no-environment,
+  section = {stacktypes},
+  title  = {Estate's layout: nothing declares the table, so no environment is built and uv never runs},
+  claim  = {Estate's layout: nothing declares the table, so no environment is built and uv never
+            runs.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_repo_with_no_typed_dist_needs_no_environment},
+}
+
+@misc{hooks-stacktypes-new-dist-with-no-checkout-venv-is-judged-from-its-own-lock,
+  section = {stacktypes},
+  title  = {W4110, witness (i): no venv exists anywhere, and the dist is still typed, from its lock},
+  claim  = {W4110, witness (i): no venv exists anywhere, and the dist is still typed, from its lock.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_new_dist_with_no_checkout_venv_is_judged_from_its_own_lock},
+}
+
+@misc{hooks-stacktypes-environment-an-earlier-run-left-is-rebuilt-from-the-tips-lock,
+  section = {stacktypes},
+  title  = {W4110, witness (ii): the STALE case. A leftover environment is replaced, never read},
+  claim  = {W4110, witness (ii): the STALE case. A leftover environment is replaced, never read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_an_environment_an_earlier_run_left_is_rebuilt_from_the_tips_lock},
+}
+
+@misc{hooks-stacktypes-wheel-the-offline-cache-lacks-refuses-naming-the-package,
+  section = {stacktypes},
+  title  = {W4110, witness (iii): uv's own line, with the package in it, is the refusal. Not a pass},
+  claim  = {W4110, witness (iii): uv's own line, with the package in it, is the refusal. Not a pass.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_wheel_the_offline_cache_lacks_refuses_naming_the_package},
+}
+
+@misc{hooks-stacktypes-dist-with-no-lock-in-the-tip-refuses-and-runs-no-uv,
+  section = {stacktypes},
+  title  = {Nothing to build from: refused by name, and uv is never asked},
+  claim  = {Nothing to build from: refused by name, and uv is never asked.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_dist_with_no_lock_in_the_tip_refuses_and_runs_no_uv},
+}
+
+@misc{hooks-stacktypes-lock-that-builds-an-environment-without-mypy-refuses,
+  section = {stacktypes},
+  title  = {A dist whose dev group lacks mypy is told so, not passed and not left to a missing file},
+  claim  = {A dist whose dev group lacks mypy is told so, not passed and not left to a missing file.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_lock_that_builds_an_environment_without_mypy_refuses},
+}
+
+@misc{hooks-stacktypes-sibling-is-left-out-of-the-sync-by-the-name-its-own-pyproject-gives,
+  section = {stacktypes},
+  title  = {The lock may name a sibling's wheel, stale or unbuildable offline: typed from source},
+  claim  = {The lock may name a sibling's wheel, stale or unbuildable offline: typed from source.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_sibling_is_left_out_of_the_sync_by_the_name_its_own_pyproject_gives},
+}
+
+@misc{hooks-stacktypes-sibling-whose-table-names-no-project-adds-nothing-to-leave-out,
+  section = {stacktypes},
+  title  = {There is no name to pass `--no-install-package`, so the sibling contributes none},
+  claim  = {There is no name to pass `--no-install-package`, so the sibling contributes none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_sibling_whose_table_names_no_project_adds_nothing_to_leave_out},
+}
+
+@misc{hooks-stacktypes-sibling-the-lock-lacks-is-typed-from-the-tips-own-source,
+  section = {stacktypes},
+  title  = {ABSENT (W3468): the environment has no sibling, the snapshot does, and real mypy passes},
+  claim  = {ABSENT (W3468): the environment has no sibling, the snapshot does, and real mypy passes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_sibling_the_lock_lacks_is_typed_from_the_tips_own_source},
+}
+
+@misc{hooks-stackmutants-named-lint-prefixes-each-problem-with-its-check-in-order,
+  section = {stackmutants},
+  title  = {W4111: the check's name leads every line it found and an empty lint stays empty},
+  claim  = {W4111: the check's name leads every line it found and an empty lint stays empty.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackmutants.py -k test_a_named_lint_prefixes_each_problem_with_its_check_in_order},
+}
+
+@misc{hooks-stackmutants-checks-that-refused-are-named-once-each-in-first-seen-order,
+  section = {stackmutants},
+  title  = {W4111: only a known check's prefix names a check; anything else names none},
+  claim  = {W4111: only a known check's prefix names a check; anything else names none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackmutants.py -k test_the_checks_that_refused_are_named_once_each_in_first_seen_order},
+}
+
+@misc{hooks-stackrun-refusal-names-the-check-that-refused-not-a-fixed-kind,
+  section = {stackland},
+  title  = {W4111: a types refusal is not told as a mutants one, which misled stack64's reading},
+  claim  = {W4111: a types refusal is not told as a mutants one, which misled stack64's reading.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackrun.py -k test_the_refusal_names_the_check_that_refused_not_a_fixed_kind},
+}
+
+@misc{hooks-stackrun-flaked-default-flake-seam-sends-nothing-and-says-so,
+  section = {stackland},
+  title  = {Called with a git directory it answers False: no flake was told to any metric},
+  claim  = {Called with a git directory it answers False: no flake was told to any metric.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackrun_flaked.py -k test_the_default_flake_seam_sends_nothing_and_says_so},
+}
+
+@misc{hooks-commit-stack-stack-seams-name-the-check-on-each-pre-gate-problem,
+  section = {commit-kata},
+  title  = {W4110, W4111: each pre-gate problem begins with the check that found it},
+  claim  = {W4110, W4111: each pre-gate problem begins with the check that found it. A dist
+            declaring mutants and a mypy table, in an empty checkout and a tip with no
+            lock, is refused by the mutants check (no mutation venv) and by the types
+            check (no lock to build from). No venv of the dist is read: the types check
+            judges the tip.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_stack.py -k test_the_stack_seams_name_the_check_on_each_pre_gate_problem},
+}
+
+@misc{hooks-stacktypes-uv-that-dies-silently-still-refuses,
+  section = {stacktypes},
+  title  = {A silent failure says nothing about why, so the refusal says what it can: the exit code},
+  claim  = {A silent failure says nothing about why, so the refusal says what it can: the exit code.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_uv_that_dies_silently_still_refuses},
+}
+
+@misc{hooks-stacktypes-uv-that-resolves-to-nothing-is-refused-as-not-installed-for-each-dist,
+  section = {stacktypes},
+  title  = {W4110 review F1: a bare name that resolves to nothing used to read as 127 with no output},
+  claim  = {W4110 review F1: a bare name that resolves to nothing used to read as 127 with no
+            output. The name is resolved once, before any dist is judged, so the line
+            says uv is missing and names every declaring dist, and no environment is
+            attempted for any of them.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_uv_that_resolves_to_nothing_is_refused_as_not_installed_for_each_dist},
 }

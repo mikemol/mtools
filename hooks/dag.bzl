@@ -3542,6 +3542,13 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "tests/test_stackrun_flaked.py": {
+      "imports": [
+        "src/mikemol/hooks/stackrun.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "tests/test_stacksnap.py": {
       "imports": [
         "src/mikemol/hooks/commit_kata.py",
@@ -3564,6 +3571,7 @@ GRAPH = {
     },
     "tests/test_stacktypes.py": {
       "imports": [
+        "src/mikemol/hooks/payload.py",
         "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/stackmutants.py",
         "src/mikemol/hooks/stacktypes.py"
