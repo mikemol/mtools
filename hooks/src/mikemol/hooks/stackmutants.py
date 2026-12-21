@@ -31,6 +31,7 @@ from mikemol.hooks.snapshot import Snapshot
 
 LINT_MODULE = "mikemol.mutation.lint"
 DECLARATION_FILE = "mutants.regex"
+CHECKS = ("mutants", "types", "graph")
 Lint = Callable[[Path, Sequence[str]], list[str]]
 
 
@@ -56,6 +57,40 @@ def chain(*lints: Lint) -> Lint:
         return [problem for lint in lints for problem in lint(snapshot, dists)]
 
     return joined
+
+
+def named(check: str, lint: Lint) -> Lint:
+    """Wrap a lint so each of its problems begins with the name of the check that found it (W4111).
+
+    ⚑ THE REFUSAL SAYS WHICH CHECK REFUSED: every pre-gate lint prefixes a problem with its dist,
+    so a refusal line could not tell a stack whose mutants did not plant from one whose dist
+    could not be type-checked, and the one summary sentence it printed claimed mutants for both
+    (a types refusal of stack64 was read as a mutants one, W4110).
+
+    Returns:
+        a lint whose problems are `<check>: <problem>`, in the order the wrapped lint gave them.
+
+    """
+
+    def prefixed(snapshot: Path, dists: Sequence[str]) -> list[str]:
+        return [f"{check}: {problem}" for problem in lint(snapshot, dists)]
+
+    return prefixed
+
+
+def refused_by(problems: Iterable[str]) -> list[str]:
+    """Name the checks whose `named` prefix the problems carry, once each, in first-seen order.
+
+    Returns:
+        the check names; a problem with no known prefix names none.
+
+    """
+    found: list[str] = []
+    for problem in problems:
+        head, separator, _rest = problem.partition(": ")
+        if separator and head in CHECKS and head not in found:
+            found.append(head)
+    return found
 
 
 def dists_of(paths: Iterable[str]) -> list[str]:

@@ -14,14 +14,14 @@ import json
 import os
 from typing import TYPE_CHECKING
 
+import pytest
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import commit_verdict, scratch, stackrun
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
     from pathlib import Path
-
-    import pytest
 
 
 _EXECUTABLE = 0o755
@@ -247,6 +247,44 @@ def test_a_tip_whose_declared_mutants_do_not_plant_is_refused_before_the_gate(
     assert not (root / "runs").exists()
     assert _git(root, "rev-parse", "HEAD").strip() == start
     assert _git(remote, "rev-parse", "main").strip() == start
+
+
+def _refused_line(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, problems: list[str]) -> str:
+    # The REFUSED line of a one-entry stack whose pre-gate lint says `problems`.
+    root, _remote = _repo(tmp_path, monkeypatch, _PASSING)
+    out = io.StringIO()
+    seams = stackrun.Seams(
+        run=ck.run_git_in,
+        namespace=tmp_path / "gate",
+        message_of=lambda item: f"{item.subject}\n\nWaypoint: {item.waypoint}\n",
+        published=lambda _sha: "PUSHED",
+        lint=lambda _snapshot, _dists: problems,
+    )
+    (root / "pkg").mkdir()
+    (root / "pkg" / "a.txt").write_text("a\n", encoding="utf-8")
+    items = [stackrun.Item("W1", "card", "", ("pkg/a.txt",))]
+    assert stackrun.run_stack(root, items, out, seams) == 1
+    (line,) = (ln for ln in out.getvalue().splitlines() if ln.startswith("REFUSED"))
+    return line
+
+
+@pytest.mark.parametrize(
+    ("problems", "by"),
+    [
+        (["types: expect: /checkout/expect/.venv/bin/mypy is missing"], "by types;"),
+        (["mutants: pkg: M1: the pattern matches nothing"], "by mutants;"),
+        (["mutants: p: M1", "types: p: bad", "mutants: p: M2"], "by mutants, types;"),
+        (["pkg: a line no check named"], "by a check that names no kind;"),
+    ],
+    ids=["types", "mutants", "both-once-each", "unnamed"],
+)
+def test_the_refusal_names_the_check_that_refused_not_a_fixed_kind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, problems: list[str], by: str
+) -> None:
+    """W4111: a types refusal is not told as a mutants one, which misled stack64's reading."""
+    line = _refused_line(tmp_path, monkeypatch, problems)
+    assert "was refused before the gate (W1704) " + by in line
+    assert "declares mutants" not in line
 
 
 def test_a_stack_file_is_read_and_a_malformed_one_is_named(tmp_path: Path) -> None:

@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 from mikemol.hooks import stackmutants
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from pathlib import Path
 
 
@@ -76,6 +77,33 @@ def test_a_failing_lint_is_named_per_dist_and_a_passing_one_is_silent(tmp_path: 
     ]
     _venv(tmp_path, "import sys\nsys.stderr.write('noise\\n')\nsys.exit(0)")
     assert lint(tmp_path, ["waldo"]) == []
+
+
+def test_a_named_lint_prefixes_each_problem_with_its_check_in_order(tmp_path: Path) -> None:
+    """W4111: the check's name leads every line it found and an empty lint stays empty."""
+
+    def lint(_snapshot: Path, dists: Sequence[str]) -> list[str]:
+        return [f"{dist}: bad" for dist in dists]
+
+    named = stackmutants.named("types", lint)
+    assert named(tmp_path, ["a", "b"]) == ["types: a: bad", "types: b: bad"]
+    assert named(tmp_path, []) == []
+
+
+def test_the_checks_that_refused_are_named_once_each_in_first_seen_order() -> None:
+    """W4111: only a known check's prefix names a check; anything else names none."""
+    problems = [
+        "types: expect: no mypy",
+        "mutants: waldo: M1",
+        "types: hooks: bad",
+        "graph: hooks: stale",
+        "waldo: no check prefix",
+        "no separator at all",
+        "other: not a known check",
+    ]
+    assert stackmutants.refused_by(problems) == ["types", "mutants", "graph"]
+    assert stackmutants.refused_by(["waldo: x", "types:no space after the colon"]) == []
+    assert stackmutants.refused_by([]) == []
 
 
 def test_a_failing_lint_with_no_output_still_refuses(tmp_path: Path) -> None:

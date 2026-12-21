@@ -38,7 +38,7 @@ from mikemol.hooks.queuecarry import carry
 from mikemol.hooks.stackgate import gate_tip
 from mikemol.hooks.stackland import Entry, build
 from mikemol.hooks.stacklanding import Landing, land
-from mikemol.hooks.stackmutants import Lint, no_lint, refusals
+from mikemol.hooks.stackmutants import Lint, no_lint, refusals, refused_by
 from mikemol.hooks.stacksnap import QUEUE_FILES, Frozen
 
 BODY_CHECK = body_refusal
@@ -84,6 +84,11 @@ def no_flaked(_git_dir: Path) -> bool:
 
     """
     return False
+
+
+def _checks(problems: Sequence[str]) -> str:
+    # The pre-gate checks whose names the problems carry, as the REFUSED line says them (W4111).
+    return ", ".join(refused_by(problems)) or "a check that names no kind"
 
 
 def no_admission(_items: Sequence[Item]) -> str | None:
@@ -374,8 +379,8 @@ def run_stack(root: Path, items: Sequence[Item], out: TextIO, seams: Seams) -> i
     if broken:
         out.writelines(f"{line}\n" for line in broken)
         out.write(
-            f"REFUSED {name} (rc=1): the tip of a {len(items)}-commit stack declares mutants "
-            f"that cannot be planted (before the gate, W1704); nothing landed, HEAD is still "
+            f"REFUSED {name} (rc=1): the tip of a {len(items)}-commit stack was refused before "
+            f"the gate (W1704) by {_checks(broken)}; nothing landed, HEAD is still "
             f"{before[:SHORT]}\n"
         )
         return 1
