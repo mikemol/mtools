@@ -25,6 +25,11 @@ py_library(
     data = glob(["src/mikemol/audiostruct/py.typed"], allow_empty = True),
     imports = ["src"],
     visibility = ["//visibility:public"],
+    # W4088: the runtime dependency pyproject.toml declares. Every target that depends on this
+    # library now has two source roots (this dist and procrun), so each such py_test sets
+    # `legacy_create_init = 0` below, as //pkgbuild's do (a legacy implicit `__init__.py` would
+    # shadow the `mikemol` namespace, W566).
+    deps = ["//procrun:procrun"],
 )
 
 # ⚑⚑⚑ ONE TARGET PER TEST MODULE, AND EACH IS A WITNESS.
@@ -52,6 +57,7 @@ py_library(
             dev_requirement("pytest"),
         ],
         imports = ["src"],
+        legacy_create_init = 0,  # W4088: two source roots, as test_whisperx_site below
     )
     for src in glob(
         ["tests/test_*.py"],
@@ -144,6 +150,7 @@ py_test(
         dev_requirement("pytest"),
     ],
     imports = ["src"],
+    legacy_create_init = 0,  # W4088: two source roots, as test_whisperx_site below
 )
 
 # ⚑ The one import site's witness (W284) imports whisperx and torch, so it too takes the gpu hub.
