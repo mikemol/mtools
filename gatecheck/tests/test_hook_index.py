@@ -61,6 +61,46 @@ def test_git_status_reads_the_live_porcelain_of_the_cwd(decoy: Path) -> None:
     assert proc.stdout == "?? new.py\0"
 
 
+def test_git_status_reports_a_failure_of_git_itself(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Outside any repository git's refusal is the exit status and its words, not a clean tree."""
+    for key in [k for k in os.environ if k.startswith("GIT_")]:
+        monkeypatch.delenv(key)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    monkeypatch.chdir(tmp_path)
+    proc = hook_index.git_status()
+    assert proc.returncode != 0
+    assert proc.stderr.strip()
+    assert not proc.stdout
+
+
+def test_no_git_on_the_path_is_a_failure_the_hook_refuses_on(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """With no git to find, the seam answers 127 and says so, and main refuses, not passes."""
+    monkeypatch.setenv("PATH", "")
+    assert hook_index.git_status() == outcome.Outcome(127, "", "git is not installed")
+    assert hook_index.main() == 1
+    assert "git status failed — git is not installed" in capsys.readouterr().err
+
+
+def test_the_path_git_was_resolved_to_is_the_one_started(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The program run is the resolved path, not the bare name looked up again by the start."""
+    stub = tmp_path / "resolved-git"
+    stub.write_text('#!/bin/sh\necho "$@"\n', encoding="utf-8")
+    stub.chmod(0o755)
+
+    def which(_name: str) -> str:
+        return str(stub)
+
+    monkeypatch.setattr("shutil.which", which)
+    monkeypatch.setenv("PATH", "")
+    assert hook_index.git_status() == outcome.Outcome(0, "status --porcelain=v1 -z\n", "")
+
+
 def test_a_clean_tree_is_equivalent_and_passes(
     decoy: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

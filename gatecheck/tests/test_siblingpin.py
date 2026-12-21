@@ -64,6 +64,18 @@ def test_the_three_git_variables_are_removed_and_the_rest_kept() -> None:
     assert siblingpin.clean_env(base) == {"GIT_AUTHOR_NAME": "n", "PATH": "/bin"}
 
 
+def test_git_answers_with_its_output_on_success_and_its_complaint_on_failure(
+    tmp_path: Path,
+) -> None:
+    """The real git: a success is its trimmed stdout, a failure its stderr and a nonzero status."""
+    sibling = tmp_path / "sibling"
+    sha = _repo(sibling)
+    assert siblingpin.run_git(["rev-parse", "HEAD"], sibling) == (0, sha)
+    status, complaint = siblingpin.run_git(["rev-parse", "HEAD"], tmp_path / "no")
+    assert status != 0
+    assert complaint
+
+
 def test_a_sibling_at_the_sha_and_clean_is_ok(tmp_path: Path) -> None:
     """The real git agrees: HEAD matches (full and abbreviated) and nothing is modified."""
     sibling = tmp_path / "sibling"

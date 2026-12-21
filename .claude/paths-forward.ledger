@@ -11983,3 +11983,29 @@
 2026-12-20T23:02:52Z  interrupt W4085 minted    -         "audiostruct main.py starts each stage child through a procrun spawn and its two subprocess exemptions go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4084
 2026-12-20T23:04:04Z  status W3104 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-20T23:15:48Z  status W3107 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T23:20:38Z  interrupt W4086 minted    -         "A pre-commit leg whose dist host venv lacks a package the staged uv.lock names is refused by name, attributed to that uv.lock"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T23:20:39Z  interrupt W4087 minted    -         "The cut-message lint fires when a local witness names PYTHONPATH or MYPYPATH and the body does not say what the gate supplies instead"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-20T23:21:47Z  status W3109 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T23:44:03Z  interrupt W4088 minted    -         "audiostruct declares mikemol-procrun as a runtime dependency: pyproject, uv.lock and the :audiostruct library's deps"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4085
+2026-12-20T23:44:04Z  interrupt W4089 minted    -         "audiostruct main._run starts the stage child through procrun.spawn and test_main pins the seam, so main.py's two exemptions go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4085
+2026-12-20T23:44:10Z  status W4088 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T23:44:11Z  status W4089 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-20T23:44:12Z  status W4085 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:19:17Z  status W4068 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:19:18Z  status W4069 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:19:20Z  status W4070 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:19:21Z  status W4084 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:19:21Z  status W4088 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:21:17Z  status W3104 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:22:14Z  status W3104 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:23:23Z  interrupt W4090 minted    -         "ratchet declaration reads pycheck.trees from ratchets.json and refuses a non-list, an empty list, a duplicate and an overlapping tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3104
+2026-12-21T00:23:24Z  interrupt W4091 minted    -         "mikemol-ratchet trees refuses a tree HEAD declared that the working declaration drops, the implicit default four counting as declared"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3104
+2026-12-21T00:23:25Z  interrupt W4092 minted    -         "pycheck_ratchet_run.trees judges exactly the declared trees, refuses a listed missing tree, and a real ruff run over a root carrying the key exits 0 or 1"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3104
+2026-12-21T00:23:33Z  status W4091 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:23:34Z  status W4092 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:23:35Z  status W4090 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:39:51Z  status W4088 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T00:42:25Z  interrupt W4093 minted    -         "mikemol-ratchet retired reads a git failure as no tombstones at HEAD and exits 0 on a bad revision"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-21T01:07:03Z  interrupt W4094 minted    -         "gatecheck's hook_index, siblingpin and witness_reach start children through procrun and their three ruff exemptions go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3464
+2026-12-21T01:09:40Z  status W4094 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T01:21:10Z  status W3110 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

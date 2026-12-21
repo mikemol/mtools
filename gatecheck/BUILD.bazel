@@ -28,7 +28,10 @@ py_library(
     data = glob(["src/mikemol/gatecheck/py.typed"], allow_empty = True),
     imports = ["src"],
     visibility = ["//visibility:public"],
-    deps = ["//importdag:importdag"],
+    deps = [
+        "//importdag:importdag",
+        "//procrun:procrun",  # W4094: hook_index, siblingpin and witness_reach start children through it
+    ],
 )
 
 # ⚑⚑⚑ ONE TARGET PER TEST MODULE, AND EACH IS A WITNESS. DIFFERS FROM //pkgbuild: no test needs
@@ -125,11 +128,14 @@ mutants_sharded(
 # ⚑ ONE py_binary PER SCRIPT ROLE, so a paperkit action or hook runs each as a DECLARED tool by
 # label (rules_python resolves by layout, with no sys.path and no script directory beside the
 # module). `rungate` is `-m` only and `indexdiverge` is library-only, so neither has one.
+# ⚑ `legacy_create_init = 0` (W4094): `:gatecheck` now carries procrun, so this binary sees several
+# source roots, and an implicit `__init__.py` in one would shadow the `mikemol` namespace (W566).
 py_binary(
     name = "hook_index",
     srcs = ["src/mikemol/gatecheck/hook_index.py"],
     main = "src/mikemol/gatecheck/hook_index.py",
     imports = ["src"],
+    legacy_create_init = 0,
     visibility = ["//visibility:public"],
     deps = [":gatecheck"],
 )

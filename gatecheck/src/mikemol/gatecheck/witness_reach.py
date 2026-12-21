@@ -32,10 +32,11 @@ different question and the gate's to ask.
 
 import argparse
 import os
-import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+
+from mikemol.procrun.proc import capture
 
 from mikemol.importdag import dagnames
 
@@ -100,14 +101,11 @@ def probe(tree: Path, name: str) -> tuple[int, str]:
     """
     stem = name.removesuffix(".py")
     code = dagnames.CHILD_PRELUDE + f"importlib.import_module({stem!r})"
-    r = subprocess.run(
+    r = capture(
         [sys.executable or "python3", "-c", code],
         cwd=tree.parent,
         env=child_environment(tree),
-        capture_output=True,
-        text=True,
         timeout=CHILD_TIMEOUT,
-        check=False,
     )
     tail = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.strip()]
     return r.returncode, (tail[-1][:TAIL_WIDTH] if tail else "")

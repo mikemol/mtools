@@ -27,6 +27,9 @@ _WITNESSES = {
         "import sys\n\n"
         'assert "mikemol.importdag.dagnames" in sys.modules, "child skipped the dagnames bind"\n'
     ),
+    "in_the_project.py": (
+        'import os\n\nassert os.path.basename(os.getcwd()) == "proj", os.getcwd()\n'
+    ),
     "__init__.py": "raise SystemExit(9)\n",
 }
 
@@ -78,6 +81,12 @@ def test_probe_resolves_a_sibling_import_on_the_script_route(tmp_path: Path) -> 
     """A witness importing its neighbour loads, because the checks directory leads the path."""
     tree = _repo(tmp_path) / "proj" / "checks"
     assert witness_reach.probe(tree, "uses_sibling.py") == (0, "")
+
+
+def test_probe_runs_the_child_in_the_project_directory(tmp_path: Path) -> None:
+    """The route the bib spells has the project as cwd, so a witness reading a path finds it."""
+    tree = _repo(tmp_path) / "proj" / "checks"
+    assert witness_reach.probe(tree, "in_the_project.py") == (0, "")
 
 
 def test_probe_reports_the_last_line_of_a_missing_module(tmp_path: Path) -> None:

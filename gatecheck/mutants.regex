@@ -37,6 +37,15 @@ src/mikemol/gatecheck/rungate.py|budget-asked-from-the-wrong-directory|\], root\
 src/mikemol/gatecheck/rungate.py|budget-failure-ignored|proc\.check\(\)|pass|def=budget
 src/mikemol/gatecheck/rungate.py|capture-drops-the-childs-output|    return Outcome\(done\.returncode, done\.stdout, done\.stderr\)|    return Outcome(done.returncode)|def=capture_output
 src/mikemol/gatecheck/hook_index.py|git-status-drops-its-porcelain|    return Outcome\(done\.returncode, done\.stdout, done\.stderr\)|    return Outcome(done.returncode, "", done.stderr)|def=git_status
+src/mikemol/gatecheck/hook_index.py|git-status-drops-its-exit-code|    return Outcome\(done\.returncode, done\.stdout, done\.stderr\)|    return Outcome(0, done.stdout, done.stderr)|def=git_status
+src/mikemol/gatecheck/hook_index.py|git-status-drops-its-complaint|    return Outcome\(done\.returncode, done\.stdout, done\.stderr\)|    return Outcome(done.returncode, done.stdout, "")|def=git_status
+src/mikemol/gatecheck/hook_index.py|git-started-by-its-bare-name|    done = capture\(\[git, "status", "--porcelain=v1", "-z"\]\)|    done = capture(["git", "status", "--porcelain=v1", "-z"])|def=git_status
+src/mikemol/gatecheck/hook_index.py|a-missing-git-is-looked-up-anyway|    if git is None:|    if False:|def=git_status
+src/mikemol/gatecheck/hook_index.py|a-missing-git-reads-as-success|        return Outcome\(_NOT_FOUND, "", "git is not installed"\)|        return Outcome(0, "", "git is not installed")|def=git_status
+src/mikemol/gatecheck/siblingpin.py|git-keeps-the-committing-repositorys-environment|        done = capture\(\[git, "-C", str\(root\), \*argv\], env=clean_env\(os\.environ\)\)|        done = capture([git, "-C", str(root), *argv], env=os.environ)|def=run_git
+src/mikemol/gatecheck/siblingpin.py|a-failed-git-reports-its-stdout|    return done\.returncode, \(done\.stdout if done\.returncode == 0 else done\.stderr\)\.strip\(\)|    return done.returncode, done.stdout.strip()|def=run_git
+src/mikemol/gatecheck/witness_reach.py|probe-child-runs-in-the-callers-directory|        cwd=tree\.parent,|        cwd=None,|def=probe
+src/mikemol/gatecheck/witness_reach.py|probe-child-lacks-the-checks-directory-on-its-path|        env=child_environment\(tree\),|        env=dagnames.child_env(tree.parent),|def=probe
 src/mikemol/gatecheck/outcome.py|failed-outcome-passes-the-check|        if self\.returncode != 0:|        if False:|def=Outcome.check
 
 src/mikemol/gatecheck/rungate.py|budget-not-stripped|proc\.stdout\.strip\(\)|proc.stdout|def=budget

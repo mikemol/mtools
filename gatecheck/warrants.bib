@@ -746,3 +746,39 @@
   claim  = {Any non-zero status raises, carrying the status and what the command said.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_outcome.py -k test_a_failed_outcome_is_refused_with_its_status_and_stderr},
 }
+
+@misc{gatecheck-hook-index-git-status-reports-a-failure-of-git-itself,
+  section = {hook_index},
+  title  = {Outside any repository git's refusal is the exit status and its words, not a clean tree},
+  claim  = {Outside any repository git's refusal is the exit status and its words, not a clean tree.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hook_index.py -k test_git_status_reports_a_failure_of_git_itself},
+}
+
+@misc{gatecheck-siblingpin-git-answers-with-its-output-on-success-and-its-complaint-on-failure,
+  section = {siblingpin},
+  title  = {The real git: a success is its trimmed stdout, a failure its stderr and a nonzero status},
+  claim  = {The real git: a success is its trimmed stdout, a failure its stderr and a nonzero
+            status.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpin.py -k test_git_answers_with_its_output_on_success_and_its_complaint_on_failure},
+}
+
+@misc{gatecheck-witness-reach-probe-runs-the-child-in-the-project-directory,
+  section = {witness_reach},
+  title  = {The route the bib spells has the project as cwd, so a witness reading a path finds it},
+  claim  = {The route the bib spells has the project as cwd, so a witness reading a path finds it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_witness_reach.py -k test_probe_runs_the_child_in_the_project_directory},
+}
+
+@misc{gatecheck-hook-index-no-git-on-the-path-is-a-failure-the-hook-refuses-on,
+  section = {hook_index},
+  title  = {With no git to find, the seam answers 127 and says so, and main refuses, not passes},
+  claim  = {With no git to find, the seam answers 127 and says so, and main refuses, not passes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hook_index.py -k test_no_git_on_the_path_is_a_failure_the_hook_refuses_on},
+}
+
+@misc{gatecheck-hook-index-path-git-was-resolved-to-is-the-one-started,
+  section = {hook_index},
+  title  = {The program run is the resolved path, not the bare name looked up again by the start},
+  claim  = {The program run is the resolved path, not the bare name looked up again by the start.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hook_index.py -k test_the_path_git_was_resolved_to_is_the_one_started},
+}

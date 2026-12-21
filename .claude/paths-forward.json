@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4085,
+  "counter": 4094,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -71241,21 +71241,19 @@
     {
       "symbol": "W3104",
       "title": "Plants first in the hooks dist: a repo with trees scripts and model is judged over exactly those, the four apply by default, a listed missing tree and an empty list are refused",
-      "status": "blocked",
+      "status": "working",
       "enables": [
         "W2964"
       ],
       "touches": [],
-      "blocked_on": [
-        "github"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "2026-11-28T05:35:32Z: 2026-11-27 atomized from W2964: the plants encode the ruled design, so they wait on the design note (W3103). | 2026-12-20T23:04:04Z: 2026-12-20: the plants encode the revised W3103 design (list in ratchets.json key pycheck.trees, not ruff-house.toml). The revised note is sent to the host for its second read; W3104 starts when the host confirms the file choice. Also a hooks-dist stack, so it needs a fall packed and the shard guard's admission. | 2026-12-20T23:07:25Z: 2026-12-20 host CONFIRMED W3103 r2 (ratchets.json key pycheck.trees) and added a rule: a tree in the list at HEAD and absent in the staged list is refused (the implicit default four count as declared when there is no file or key); adding a tree needs a declared rebaseline; plant both. The design note now carries the rule and a reader-census section; the fleet-wide census of ratchets.json readers is owed on this card before it lands (summit or the owning tool).",
+      "evidence": "2026-11-28T05:35:32Z: 2026-11-27 atomized from W2964: the plants encode the ruled design, so they wait on the design note (W3103). | 2026-12-20T23:04:04Z: 2026-12-20: the plants encode the revised W3103 design (list in ratchets.json key pycheck.trees, not ruff-house.toml). The revised note is sent to the host for its second read; W3104 starts when the host confirms the file choice. Also a hooks-dist stack, so it needs a fall packed and the shard guard's admission. | 2026-12-20T23:07:25Z: 2026-12-20 host CONFIRMED W3103 r2 (ratchets.json key pycheck.trees) and added a rule: a tree in the list at HEAD and absent in the staged list is refused (the implicit default four count as declared when there is no file or key); adding a tree needs a declared rebaseline; plant both. The design note now carries the rule and a reader-census section; the fleet-wide census of ratchets.json readers is owed on this card before it lands (summit or the owning tool). | 2026-12-21T00:07:54Z: 2026-12-20 READER CENSUS (part of the host ask): grep for ratchets.json in code of twelve named repos finds luthen-observability checks/known_holes.py (reads only the ratchets key, ignores others), its test, and linux-sources tests/test_ratchets_declaration.py (line reads for a path key); mtools ratchet declaration.py has no unknown-key refusal. Not censused: the other repos under the github directory and older vendored ratchet wheels. Written into the W3103 note (Who reads ratchets.json). The remaining ask: W3104 names the wheel sha that first reads the key. | 2026-12-21T00:21:17Z: 2026-12-20 host: the W3103 census reads as enough for W3104 given the note names what was not censused; go ahead when it reaches the top of the rank. Block lifted. Hooks-dist stack: needs a fall (host accepted one of W4088 or W4089 per pack) and the shard guard. | 2026-12-21T00:22:14Z: 2026-12-20: starting. Reading pycheck_ratchet_run.py, its tests and ratchet's declaration.py to place the trees reader, the refusals and the shrink check; the edit is made in scratch copies from a git archive extract (hooks stack, W3564 rule), nothing in the live tree.",
       "issued_at": "2026-11-28T05:35:28Z",
       "minted_during": "interrupt",
       "caused_by": "W2964",
-      "last_worked": "2026-12-20T23:07:25Z",
+      "last_worked": "2026-12-21T00:22:14Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -71344,25 +71342,28 @@
     {
       "symbol": "W3109",
       "title": "Ask amr-skills to repin its vendored fence wheel 4071075 to one with the JSON ledger reader (mikemol-repin --revendor, W2986)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W3008"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "amr-skills"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-20T23:21:47Z: 2026-12-20: census read again: amr-skills still pins mikemol_fence 4071075 (its pyproject line 59), and git merge-base --is-ancestor fb5899d3 4071075 exits 1, so that wheel lacks the JSON ledger reader. The ask is sent as a letter to amr-skills' inbox (2026-12-20-mtools-repin-fence-wheel-for-the-json-ledger-reader.md, target any mtools commit at or after fb5899d3, e.g. baea2a695), the only form allowed there. Blocked on that repo's reply naming the sha it re-vendored to; amr-skills has no live session in ListAgents.",
       "issued_at": "2026-11-28T06:12:09Z",
       "minted_during": "interrupt",
       "caused_by": "W3008",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-20T23:21:47Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3110",
       "title": "Ask luthen-observability to repin its vendored fence wheel 3d31f4f to one with the JSON ledger reader",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W3008"
       ],
@@ -71374,8 +71375,9 @@
       "issued_at": "2026-11-28T06:12:09Z",
       "minted_during": "interrupt",
       "caused_by": "W3008",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T01:21:10Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3111",
@@ -89531,59 +89533,59 @@
     {
       "symbol": "W4068",
       "title": "pkgbuild privacycheck starts its child through procrun, and its two per-file ruff entries go",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read the module's one subprocess import and call, test first move the call to procrun.capture, drop its two per-file ruff entries from pkgbuild/pyproject.toml (fall 2); its own stack entry, cut on its turn, W4062 shape.",
-      "evidence": "2026-12-20T21:27:28Z: Drafting in scratch on a08f20fc9 while stack57 gates; the pkgbuild pyproject is shared with W4067, so the final cut is made on the post-landing base. | 2026-12-20T21:29:18Z: Draft on a08f20fc9 in a throwaway extract: privacycheck.check starts its child through proc.capture; new seam test fails on the old module (asked == [] ) and the five old tests pass; with the module changed, privacycheck and relcheck tests 21 pass (real judge stubs); ruff check and format clean and mypy clean with the per-file ruff entry removed; new row privacy-judge-started-outside-procrun added. Extract: x291 under the scratchpad, removed after landing. Final cut waits for stack57 to land, since the pkgbuild pyproject and mutants.regex are shared with W4067. | 2026-12-20T21:30:46Z: Local grid over the five privacycheck cells (new row privacy-judge-started-outside-procrun, the three existing rows, and the check def): SURVIVED 0, ERRORED 0 in all five. | 2026-12-20T22:56:43Z: 2026-12-20 CUT on baea2a695 with W4069 and W4070 (review chain wip/w4068 f50a22d6f tree cc0e0dde, wip/w4069 7e7537f05 tree d599e620, wip/w4070 b6693d365 tree eb1eb171). pkgbuild suite 127 passed, ruff, format, mypy strict and MUTATE_LINT clean, grid 0 survived 0 errored. Sent to the host for review. The pace guard REFUSES the stack (lowers no owed ratchet; pkgbuild is no longer owed after W4067), so it needs a fall packed with it; asked the host which. Extracts to remove after landing: x294 x295 x296a x296b under my scratchpad, plus x294-fm.tar.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-20T21:27:28Z: Drafting in scratch on a08f20fc9 while stack57 gates; the pkgbuild pyproject is shared with W4067, so the final cut is made on the post-landing base. | 2026-12-20T21:29:18Z: Draft on a08f20fc9 in a throwaway extract: privacycheck.check starts its child through proc.capture; new seam test fails on the old module (asked == [] ) and the five old tests pass; with the module changed, privacycheck and relcheck tests 21 pass (real judge stubs); ruff check and format clean and mypy clean with the per-file ruff entry removed; new row privacy-judge-started-outside-procrun added. Extract: x291 under the scratchpad, removed after landing. Final cut waits for stack57 to land, since the pkgbuild pyproject and mutants.regex are shared with W4067. | 2026-12-20T21:30:46Z: Local grid over the five privacycheck cells (new row privacy-judge-started-outside-procrun, the three existing rows, and the check def): SURVIVED 0, ERRORED 0 in all five. | 2026-12-20T22:56:43Z: 2026-12-20 CUT on baea2a695 with W4069 and W4070 (review chain wip/w4068 f50a22d6f tree cc0e0dde, wip/w4069 7e7537f05 tree d599e620, wip/w4070 b6693d365 tree eb1eb171). pkgbuild suite 127 passed, ruff, format, mypy strict and MUTATE_LINT clean, grid 0 survived 0 errored. Sent to the host for review. The pace guard REFUSES the stack (lowers no owed ratchet; pkgbuild is no longer owed after W4067), so it needs a fall packed with it; asked the host which. Extracts to remove after landing: x294 x295 x296a x296b under my scratchpad, plus x294-fm.tar. | 2026-12-21T00:19:17Z: LANDED 58fe055 (full 58fe055fa85adcdebd5fed08aec45cbba97728c0, stack58 with W4069, W4070, W4084; gate exit 0, pushed baea2a695..9b6c0256d). Extracts x294 x295 x296a x296b and x294-fm.tar under my scratchpad are removed after the last card closes.",
       "issued_at": "2026-12-20T17:47:56Z",
       "minted_during": "interrupt",
       "caused_by": "github:W120",
-      "last_worked": "2026-12-20T22:56:43Z",
+      "last_worked": "2026-12-21T00:19:17Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T001917Z"
     },
     {
       "symbol": "W4069",
       "title": "pkgbuild sdisttests starts its child through procrun, and its two per-file ruff entries go",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read the module's one subprocess import and call, test first move the call to procrun.capture, drop its two per-file ruff entries from pkgbuild/pyproject.toml (fall 2); its own stack entry, cut on its turn, W4062 shape.",
-      "evidence": "2026-12-20T21:59:43Z: Reading sdisttests and its tests to draft the procrun move in the x291 extract (base a08f20fc9); final cut after stack57 lands, on the shared pkgbuild pyproject. | 2026-12-20T22:01:14Z: Draft in the x291 extract on a08f20fc9: sdisttests.run_command starts its child through proc.capture(argv, cwd=cwd) and the subprocess import goes. New seam test fails on the old module (status 127, the real child tried) and the 11 existing tests pass; with the module changed sdisttests and relcheck tests 27 pass; ruff check over the whole pkgbuild dist is clean with both the privacycheck and sdisttests per-file entries removed; mypy clean; new row sdist-child-started-outside-procrun declared, grid running. Stacks with W4068 in one pkgbuild extract; each still needs its own entry on the post-stack57 base. | 2026-12-20T22:03:12Z: Local grid: new row sdist-child-started-outside-procrun KILLED (cpu 15.1 s, by the real-runner test through NameError) and the run_command def KILLED (17.2 s); SURVIVED 0, ERRORED 0 in both.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-20T21:59:43Z: Reading sdisttests and its tests to draft the procrun move in the x291 extract (base a08f20fc9); final cut after stack57 lands, on the shared pkgbuild pyproject. | 2026-12-20T22:01:14Z: Draft in the x291 extract on a08f20fc9: sdisttests.run_command starts its child through proc.capture(argv, cwd=cwd) and the subprocess import goes. New seam test fails on the old module (status 127, the real child tried) and the 11 existing tests pass; with the module changed sdisttests and relcheck tests 27 pass; ruff check over the whole pkgbuild dist is clean with both the privacycheck and sdisttests per-file entries removed; mypy clean; new row sdist-child-started-outside-procrun declared, grid running. Stacks with W4068 in one pkgbuild extract; each still needs its own entry on the post-stack57 base. | 2026-12-20T22:03:12Z: Local grid: new row sdist-child-started-outside-procrun KILLED (cpu 15.1 s, by the real-runner test through NameError) and the run_command def KILLED (17.2 s); SURVIVED 0, ERRORED 0 in both. | 2026-12-21T00:19:18Z: LANDED d8cceb2 (full d8cceb2b8bf9b53da802fd2f1198d14a9b880bcd), stack58, gate exit 0.",
       "issued_at": "2026-12-20T17:47:56Z",
       "minted_during": "interrupt",
       "caused_by": "github:W120",
-      "last_worked": "2026-12-20T22:03:12Z",
+      "last_worked": "2026-12-21T00:19:18Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T001918Z"
     },
     {
       "symbol": "W4070",
       "title": "pkgbuild environments starts its child through procrun, and its two per-file ruff entries go",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read the module's one subprocess import and call, test first move the call to procrun.capture, drop its two per-file ruff entries from pkgbuild/pyproject.toml (fall 2); its own stack entry, cut on its turn, W4062 shape.",
-      "evidence": "2026-12-20T22:31:54Z: Reading environments.py (one subprocess import, one call) and its test; drafting the procrun move in the x291 extract; final cut after stack57 lands. | 2026-12-20T22:34:06Z: Draft in the x291 extract on a08f20fc9: environments.gh starts its child through proc.capture([tool, *argv]) and the subprocess import goes. New seam test (patches shutil.which and proc.capture) fails on the old module and passes on the new; whole pkgbuild suite 126 passed (before the test's typing fix, environments tests 10 passed after it); ruff check and format clean over the whole dist with the privacycheck, sdisttests and environments per-file entries all removed; mypy clean; new row gh-started-outside-procrun declared, grid rerunning on the final test. | 2026-12-20T22:35:33Z: Grid on the final test: gh-started-outside-procrun KILLED (cpu 1.0 s, by the seam test), absent-gh-is-success KILLED (1.1 s), the gh def KILLED (1.0 s); SURVIVED 0, ERRORED 0 in all three.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-20T22:31:54Z: Reading environments.py (one subprocess import, one call) and its test; drafting the procrun move in the x291 extract; final cut after stack57 lands. | 2026-12-20T22:34:06Z: Draft in the x291 extract on a08f20fc9: environments.gh starts its child through proc.capture([tool, *argv]) and the subprocess import goes. New seam test (patches shutil.which and proc.capture) fails on the old module and passes on the new; whole pkgbuild suite 126 passed (before the test's typing fix, environments tests 10 passed after it); ruff check and format clean over the whole dist with the privacycheck, sdisttests and environments per-file entries all removed; mypy clean; new row gh-started-outside-procrun declared, grid rerunning on the final test. | 2026-12-20T22:35:33Z: Grid on the final test: gh-started-outside-procrun KILLED (cpu 1.0 s, by the seam test), absent-gh-is-success KILLED (1.1 s), the gh def KILLED (1.0 s); SURVIVED 0, ERRORED 0 in all three. | 2026-12-21T00:19:20Z: LANDED d8d6691 (full d8d6691c0082c8d9813acb55598537f82f8a82fb, tree eb1eb171e as reviewed), stack58, gate exit 0. No pkgbuild module holds a per-file subprocess exemption now.",
       "issued_at": "2026-12-20T17:47:57Z",
       "minted_during": "interrupt",
       "caused_by": "github:W120",
-      "last_worked": "2026-12-20T22:35:33Z",
+      "last_worked": "2026-12-21T00:19:20Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T001920Z"
     },
     {
       "symbol": "W4071",
@@ -89834,7 +89836,7 @@
     {
       "symbol": "W4084",
       "title": "audiostruct's two test files start their children through procrun and their two per-file subprocess exemptions go",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4068"
       ],
@@ -89844,33 +89846,214 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "From an extract of baea2a695 move test_whisperx_site._run_child and test_stub_authority onto proc.capture, add mikemol-procrun to the dev group, regenerate uv.lock with uv, cut, send to the host",
-      "evidence": "2026-12-20T22:58:56Z: 2026-12-20 host ruling (stack58 PASS): pack W4068 to W4070 behind this audiostruct fall; procrun dev dependency, uv.lock regenerated by uv only and adding nothing on the gpu side; vendoring check done: no repo outside mtools names mikemol-audiostruct (grep of every pyproject.toml under the github directory), so a dev-group edge breaks no repin. | 2026-12-20T23:03:04Z: 2026-12-20 CUT wip/w4084 90114e3f0 tree 5a26aedd (parent wip/w4070). pace counted audiostruct/pyproject.toml 8 to 4 (required 2). Two tests 8 passed, ruff and mypy strict clean in extract x297; uv lock offline adds 16 lines (procrun only). Sent to the host. Extracts to remove after landing: x297 and tar x297.tar under my scratchpad. | 2026-12-20T23:07:10Z: 2026-12-20 host review PASS of wip/w4084 90114e3f0 and slot word for stack58 (W4068, W4069, W4070, W4084); SUBMITTED in the background with --freeze-ref 90114e3f0 on base baea2a695 after fresh guards (origin/main baea2a695, in-gate empty, no bazel). Host notes: the gate is the first bazel witness of the audiostruct BUILD edits; a shard-guard refusal or an audiostruct red is brought back unadjusted. | 2026-12-20T23:14:53Z: 2026-12-20 SUBMIT of stack58 REFUSED before the suite (nothing landed, HEAD baea2a695): the pre-commit leg audiostruct pytest failed at collection, ModuleNotFoundError No module named mikemol.procrun in test_stub_authority and test_whisperx_site, because audiostruct's host venv has no mikemol-procrun (read: only the editable mikemol_audiostruct). My local run supplied procrun by PYTHONPATH, which the cut message did not say. Brought to the host unadjusted with three options (re-sync that venv, then re-install the GPU set per the pyproject note; or another fall). Resubmit needs a fresh slot word.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-20T22:58:56Z: 2026-12-20 host ruling (stack58 PASS): pack W4068 to W4070 behind this audiostruct fall; procrun dev dependency, uv.lock regenerated by uv only and adding nothing on the gpu side; vendoring check done: no repo outside mtools names mikemol-audiostruct (grep of every pyproject.toml under the github directory), so a dev-group edge breaks no repin. | 2026-12-20T23:03:04Z: 2026-12-20 CUT wip/w4084 90114e3f0 tree 5a26aedd (parent wip/w4070). pace counted audiostruct/pyproject.toml 8 to 4 (required 2). Two tests 8 passed, ruff and mypy strict clean in extract x297; uv lock offline adds 16 lines (procrun only). Sent to the host. Extracts to remove after landing: x297 and tar x297.tar under my scratchpad. | 2026-12-20T23:07:10Z: 2026-12-20 host review PASS of wip/w4084 90114e3f0 and slot word for stack58 (W4068, W4069, W4070, W4084); SUBMITTED in the background with --freeze-ref 90114e3f0 on base baea2a695 after fresh guards (origin/main baea2a695, in-gate empty, no bazel). Host notes: the gate is the first bazel witness of the audiostruct BUILD edits; a shard-guard refusal or an audiostruct red is brought back unadjusted. | 2026-12-20T23:14:53Z: 2026-12-20 SUBMIT of stack58 REFUSED before the suite (nothing landed, HEAD baea2a695): the pre-commit leg audiostruct pytest failed at collection, ModuleNotFoundError No module named mikemol.procrun in test_stub_authority and test_whisperx_site, because audiostruct's host venv has no mikemol-procrun (read: only the editable mikemol_audiostruct). My local run supplied procrun by PYTHONPATH, which the cut message did not say. Brought to the host unadjusted with three options (re-sync that venv, then re-install the GPU set per the pyproject note; or another fall). Resubmit needs a fresh slot word. | 2026-12-20T23:20:45Z: 2026-12-20 host ruling: option (a) narrowest. Pre-state of audiostruct host venv site-packages: only the editable mikemol_audiostruct (dist-info, pth, finder) among mikemol entries; no process on that venv, no bazel, in-gate empty. RAN uv pip install --offline --no-deps of the procrun directory into that venv (one package, mikemol-procrun 0.1.0; undo: uv pip uninstall mikemol-procrun with that python); procrun tree left clean. WITNESSES: the venv python with -I and no PYTHONPATH imports mikemol.procrun, mikemol.audiostruct and whisperx; the two modules collect 8 tests with no PYTHONPATH. Resubmitted wip/w4084 90114e3f0 unchanged with --freeze-ref after fresh guards (origin/main baea2a695, in-gate empty, no bazel). Cards minted from the host ask: W4086 (venv vs staged lock refusal), W4087 (cut-message lint for PYTHONPATH and MYPYPATH). | 2026-12-21T00:19:21Z: LANDED 9b6c025 (full 9b6c0256d7f667502885aa6e492bd1b6d62a16aa, tree 19e232b47 = reviewed 5a26aedd4 plus the queue files), stack58, gate exit 0 on the second submit after the venv repair. audiostruct/pyproject.toml counted 8 to 4. Follow-ups: W4088 (runtime edge), W4089 (main.py spawn), W4086 and W4087 (guard and lint cards). | 2026-12-21T00:19:46Z: 2026-12-20 CLEANUP: removed my scratchpad extract directories x291, x294, x295, x296a, x296b, x297 and tars x291, x294, x294-fm, x297 (plain rm of those names only). Kept x292 (W3095), x293 (W3096, W3101, W3102) until those land.",
       "issued_at": "2026-12-20T22:58:50Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-20T23:14:53Z",
+      "last_worked": "2026-12-21T00:19:46Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T001921Z"
     },
     {
       "symbol": "W4085",
       "title": "audiostruct main.py starts each stage child through a procrun spawn and its two subprocess exemptions go",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "paydown",
         "file:audiostruct/pyproject.toml!w"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W4088",
+        "W4089"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "main.py line 143 runs the stage child with inherited streams (subprocess.run(argv, env=...).returncode); procrun.proc.spawn(argv, env=...) with Child.wait() carries that; needs a runtime procrun edge on audiostruct (no repo outside mtools names it) and test_main's runner fakes read first",
-      "evidence": "",
+      "evidence": "2026-12-20T23:44:12Z: 2026-12-20 ATOMIZED into W4088 (runtime procrun edge: pyproject, uv.lock, library deps) and W4089 (main._run through procrun.spawn, test_main pins the seam, two exemptions go). Read main.py:136-143 and test_main: _run is one subprocess.run with inherited streams and an environment merge, and test_main line 194 exercises the default runner for real.",
       "issued_at": "2026-12-20T23:02:52Z",
       "minted_during": "interrupt",
       "caused_by": "W4084",
+      "last_worked": "2026-12-20T23:44:12Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4086",
+      "title": "A pre-commit leg whose dist host venv lacks a package the staged uv.lock names is refused by name, attributed to that uv.lock",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward",
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read how corpus passed W2228 with the same dev edge (4121338e4); then a named refusal 'audiostruct host venv lacks mikemol-procrun that uv.lock names' with the culprit the stack's uv.lock path; later the leg verifies its venv from the staged lock",
+      "evidence": "",
+      "issued_at": "2026-12-20T23:20:38Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
       "last_worked": null,
       "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4087",
+      "title": "The cut-message lint fires when a local witness names PYTHONPATH or MYPYPATH and the body does not say what the gate supplies instead",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Find the cut-message lint; plant a body that names a local run with PYTHONPATH and no statement of the gate's supply (stack55 caller-path decoy, stack58 procrun); then the check",
+      "evidence": "",
+      "issued_at": "2026-12-20T23:20:39Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4088",
+      "title": "audiostruct declares mikemol-procrun as a runtime dependency: pyproject, uv.lock and the :audiostruct library's deps",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "file:audiostruct/pyproject.toml!w",
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "After W4084 lands: move procrun from the dev group to dependencies, regenerate uv.lock with uv lock --offline, add //procrun:procrun to the :audiostruct py_library deps; vendoring check repeats (no repo outside mtools names mikemol-audiostruct, read 2026-12-20)",
+      "evidence": "2026-12-20T23:44:10Z: 2026-12-20: shares audiostruct/pyproject.toml, uv.lock and BUILD.bazel with W4084 (stack58, resubmitted and gating), so it is cut on the post-landing base. | 2026-12-21T00:58:15Z: review ref wip/w4088 = aff902da7812b4475ee5f48a39ce7e261f11d03d (tree 495854ae9) on base 9b6c0256d: uv.lock and BUILD.bazel only; bazel not run here, gate would be first witness. Extract x301, x301-base (scratchpad, plain rm -r after landing).",
+      "issued_at": "2026-12-20T23:44:03Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4085",
+      "last_worked": "2026-12-21T00:58:15Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4089",
+      "title": "audiostruct main._run starts the stage child through procrun.spawn and test_main pins the seam, so main.py's two exemptions go",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "file:audiostruct/pyproject.toml!w",
+        "paydown"
+      ],
+      "blocked_on": [
+        "W4088"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "main.py line 143 subprocess.run(argv, env={**os.environ, **env}, check=False).returncode becomes proc.spawn(argv, env=...) with Child.wait() inside a with; test_main line 194 runs the default runner for real (read it first); both per-file entries leave pyproject; test first with a fake spawn",
+      "evidence": "2026-12-20T23:44:11Z: 2026-12-20: needs the runtime edge W4088 first (main.py ships in the wheel, so procrun must be a runtime dependency before it imports it). | 2026-12-21T00:58:16Z: review ref wip/w4089 = 56e14a2fd33124e68a1034ba8a6a5b4e145dea9a (tree 338b45951): main._run through proc.spawn, per-file entry gone, falls_check audiostruct/pyproject.toml 4 -> 2, dist suite 72 passed, 3 declared rows killed. Pace guard does NOT owe audiostruct/pyproject.toml now (only audiostruct/mutants-baseline.txt), so this fall does not satisfy it; host asked which owed key to pay in the pack.",
+      "issued_at": "2026-12-20T23:44:04Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4085",
+      "last_worked": "2026-12-21T00:58:16Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4090",
+      "title": "ratchet declaration reads pycheck.trees from ratchets.json and refuses a non-list, an empty list, a duplicate and an overlapping tree",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "ratchet"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "In an extract of origin/main add declaration.trees_in(text) and read_trees(repo) beside read_retired/retired_in; plants first in ratchet/tests/test_declaration.py; rows and warrants",
+      "evidence": "2026-12-21T00:23:35Z: 2026-12-20 ATOMIZED from W3104 with W4091 (shrink refusal) and W4092 (hooks consumer). Starting in an extract of origin/main 9b6c0256d: ratchet dist, plants first. | 2026-12-21T00:29:48Z: 2026-12-21 plants first: ratchet/tests/test_trees.py (14 tests, 32 cases) red against origin/main 9b6c0256d (31 fail, the control that read() ignores the block passes); declaration.py gains DEFAULT_TREES, _loaded, _tree, _trees_list, read_trees, trees_in (retired_in now shares _loaded); whole ratchet suite 276 passed 2 skipped; ruff check and format clean, mypy strict clean on the two files; MUTATE_LINT silent with 12 new rows and the retired-text row moved to def=_loaded; grid running in extract x300 of the session scratch dir (to be removed by plain rm -r after landing) | 2026-12-21T00:39:45Z: 2026-12-21 cut as review chain on 9b6c0256d: ref wip/w4090 = c0a1568c8 (tree f6ea656ce), wip/w4091 = 9455e22a3 (tree 5a70c4b71); sent to the host for review; pace guard refuses the stack alone (lowers nothing), so it is packed with W4088 and W4089 for their audiostruct fall; extracts x300 and x300-w4090r in the session scratch dir are removed by plain rm -r after landing | 2026-12-21T00:58:13Z: revised cut for host R1/R3 on base 9b6c0256d: review ref wip/w4090 = 044f45bdf242964659b397be349dd97e30f17638 (tree 0318ff9e0). Trees(listed, declared) and DEFAULTED replace the maybe-list; ratchet suite 303 passed 2 skipped, ruff and mypy strict clean, MUTATE_LINT silent, grid 29 rows 0 survived. Extracts (scratchpad, plain rm -r after landing): x300, x300-w4090r, tars x300.tar. Stack stack60 awaits a host ruling on the owed fall: pace guard no longer owes audiostruct/pyproject.toml.",
+      "issued_at": "2026-12-21T00:23:23Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3104",
+      "last_worked": "2026-12-21T00:58:13Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4091",
+      "title": "mikemol-ratchet trees refuses a tree HEAD declared that the working declaration drops, the implicit default four counting as declared",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "ratchet"
+      ],
+      "blocked_on": [
+        "W4090"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "After the reader slice: lost_trees(before, after) and a trees subcommand shaped like the retired one (cli.py _retired_main), HEAD with no file or key meaning src, tests, checks, tools; plants for both shrink cases and a growth that is not refused here (the count rise is)",
+      "evidence": "2026-12-21T00:23:33Z: Shares ratchet/declaration.py with W4090 and reads its trees reader. | 2026-12-21T00:34:25Z: 2026-12-21 built beside W4090 in one extract: declaration.lost_trees and the trees subcommand; plants first (13 cases in test_trees_guard.py, red on the W4090 state: 13 failed); suite 289 passed 2 skipped; ruff, format and mypy strict clean; MUTATE_LINT silent with 7 new rows; one deliberate difference from the card text: a listed parent holds a tree under it, so src in place of src/a is not a loss, the reverse is; both planted | 2026-12-21T00:42:26Z: 2026-12-21 host REVISE on wip/w4090 and wip/w4091: R1 a tree is lost only if HEAD judged it (listed or default, AND present in HEAD's tree) and the staged tree still holds it and the staged list no longer covers it; R2 remap.text_at reads could-not-ask as absent, so a bad rev is judged against the defaults: trees refuses it here, retired is carded as W4093; R3 the maybe-result list-or-None becomes a Trees value with a declared flag; fall accepted: pack with W4088 and W4089 (W4089 carries the fall of 2) | 2026-12-21T00:58:14Z: revised cut for host R1/R2/R3: review ref wip/w4091 = ceef92a86cb4216ec642702e1b787d9f22c2f32c (tree 51164965a) on base 9b6c0256d. held_text/held_kind/AskError in remap, trees command exits 2 on AskError, effective-list rule (HEAD list intersected with directories in HEAD tree). 20 guard tests + 6 remap tests, planted red before the change. Retired has the same hole: carded W4093. Awaiting host ruling on the owed fall (pace guard). | 2026-12-21T01:09:41Z: host review N1-N3 fixed: wip/w4091 = 41658bc5b0ec18e2b2911ec834f30ccd9737b956 (tree 90481e5c8). Commit resolved once, Held enum, Text(held, body); ratchet suite 306 passed 2 skipped; 11 changed rows killed; stack now five entries with W4094.",
+      "issued_at": "2026-12-21T00:23:24Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3104",
+      "last_worked": "2026-12-21T01:09:41Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4092",
+      "title": "pycheck_ratchet_run.trees judges exactly the declared trees, refuses a listed missing tree, and a real ruff run over a root carrying the key exits 0 or 1",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [
+        "W4090"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "After the reader slice lands: trees(root) reads declaration.read_trees, raising a ToolFailedError subtype so the CLI exits not-checked; plants from the W3103 note incl. the control that ruff-house.toml carrying the key exits 2; hooks stack, needs the shard guard and a fall",
+      "evidence": "2026-12-21T00:23:34Z: Consumes the reader W4090 adds.",
+      "issued_at": "2026-12-21T00:23:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3104",
+      "last_worked": "2026-12-21T00:23:34Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4093",
+      "title": "mikemol-ratchet retired reads a git failure as no tombstones at HEAD and exits 0 on a bad revision",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "file:ratchet/src/mikemol/ratchet/cli.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "After W4091 lands remap.held_text (raises AskError when git cannot be asked, None when the revision lacks the file): _retired_main uses it and exits CANNOT_CENSUS on AskError; plant a bad --rev and a non-work-tree path, each red on text_at",
+      "evidence": "",
+      "issued_at": "2026-12-21T00:42:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4094",
+      "title": "gatecheck's hook_index, siblingpin and witness_reach start children through procrun and their three ruff exemptions go",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "file:gatecheck/pyproject.toml"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Cut reviewed as the fifth entry of the stack with W4088 to W4091; rungate stays for its own cut under W3464.",
+      "evidence": "2026-12-21T01:09:40Z: cut 6b33e43b7866a8fe838d4161239394c0735d8a53 (tree 1b7b32e179375115a9b89682ada4f46bcc1c335b) as fifth entry on base 9b6c0256d; suite 113 passed, grid 7 killed, counted exemptions of gatecheck/pyproject.toml 9 -> 3, stack_reason on the five-entry stack file admits. Letter left in paperkit inbox. Extracts (scratchpad, plain rm -r after landing): x302, x302-base, x302.tar. | 2026-12-21T01:19:23Z: re-cut for host F1 and F2: wip/w4094 = e74b901f6329d640b69e139bfd48b7df8456805e (tree d44029a58518e88176ba0378919b1dc150ab874d); hook_index resolves git with shutil.which, five new tests, ten rows killed, suite 115 passed; stack_reason on the five-entry file admits.",
+      "issued_at": "2026-12-21T01:07:03Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3464",
+      "last_worked": "2026-12-21T01:19:23Z",
+      "ticks_blocked": 0,
+      "completed": null
     }
   ],
   "residue": [
@@ -90615,11 +90798,11 @@
     {
       "tag": "file:audiostruct/pyproject.toml!w",
       "holder": "(unlocked)",
-      "waypoint": "W4084",
-      "base_sha": "baea2a6955992a8dd0bed33254aa743547983d66",
-      "taken_at": "2026-12-20T22:58:56Z",
-      "renewed_at": "2026-12-20T22:58:56Z",
-      "expires_at": "2026-12-20T23:28:56Z"
+      "waypoint": "W4088",
+      "base_sha": "9b6c0256d7f667502885aa6e492bd1b6d62a16aa",
+      "taken_at": "2026-12-21T00:39:51Z",
+      "renewed_at": "2026-12-21T00:39:51Z",
+      "expires_at": "2026-12-21T01:09:51Z"
     }
   ],
   "advice": [

@@ -24,14 +24,17 @@ Usage:  mikemol-hook-index        # exit 0 = worktree == index (outside the allo
 """
 
 import os
-import subprocess
+import shutil
 import sys
 from collections.abc import Callable, Sequence
+
+from mikemol.procrun.proc import capture
 
 from mikemol.gatecheck.indexdiverge import divergent
 from mikemol.gatecheck.outcome import Outcome
 
 _REFUSED = 2
+_NOT_FOUND = 127
 _ALLOW_DIRTY_ENV = "PK_HOOK_ALLOW_DIRTY"
 _DIRTY_FIXTURE = " M paperkit/gate.py\0?? newfile.py\0"
 _ALLOWED_FIXTURE = " M cotype/ledger.md\0"
@@ -56,12 +59,13 @@ def git_status() -> Outcome:
         the outcome; its status is read by `main`, never raised.
 
     """
-    done = subprocess.run(
-        ["git", "status", "--porcelain=v1", "-z"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    # ⚑ GIT IS RESOLVED HERE, NOT BY THE CHILD START (W4094): the seam would otherwise look the bare
+    # name up on PATH at the moment of the call, which is the partial-path finding this module's
+    # exemption carried. siblingpin resolves it the same way.
+    git = shutil.which("git")
+    if git is None:
+        return Outcome(_NOT_FOUND, "", "git is not installed")
+    done = capture([git, "status", "--porcelain=v1", "-z"])
     return Outcome(done.returncode, done.stdout, done.stderr)
 
 

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 # ⚑ PRE-COMMIT AND GATE HELPERS ported from paperkit's tools/ (mtools:W544, paperkit:W142,
 # umbrella mtools:W531): the worktree-vs-index precondition, the //:hook grid drift check, the
 # gate runner under a resource budget, the unverified-absence audit and the .bzl shell lint.
-# Standard library only.
+# Standard library and the two sibling distributions below.
 name = "mikemol-gatecheck"
 version = "0.1.0"
 description = "Pre-commit and gate helpers: worktree-vs-index, hook grid drift, gate runner, absence audit, .bzl lint."
@@ -27,7 +27,15 @@ classifiers = [
 # its own sibling (mikemol-atomicwrite) transitively. Bazel carries the same edge as a py_library
 # dependency in BUILD.bazel; the pip hubs do not resolve it and requirements.txt is deliberately NOT
 # regenerated (a path source writes a bare relative line that breaks the pip extension for every dist).
-dependencies = ["mikemol-importdag"]
+#
+# ⚑ AND A SECOND, `mikemol-procrun` (W3464, W4094): `hook_index`, `siblingpin` and `witness_reach`
+# start their child through the one stdlib-only seam instead of each naming `subprocess`, so the
+# three per-file exemptions go. VENDORING CENSUS (2026-12-21, every pyproject.toml, uv.lock and
+# requirements file under the github directory read): only this distribution and paperkit name
+# `mikemol-gatecheck`, and paperkit pins it at a revision that predates the edge and lists each
+# mtools distribution it needs as its own git source, so nothing it installs changes until it
+# repins; at that repin it adds `mikemol-procrun` beside `mikemol-importdag`.
+dependencies = ["mikemol-importdag", "mikemol-procrun"]
 
 [project.scripts]
 mikemol-hook-index = "mikemol.gatecheck.hook_index:cli"
@@ -41,11 +49,9 @@ mikemol-sibling-pin = "mikemol.gatecheck.siblingpin:main"
 Homepage = "https://github.com/mikemol/mtools"
 
 [dependency-groups]
-# ⚑ THE SAME THREE AS THE SIBLINGS (see ratchet/pyproject.toml).
-# ⚑ AND `mikemol-procrun` (W2212) IN THE DEV GROUP ONLY: the tests that start a child (git, a
-# module as a script) reach it through the one stdlib-only seam instead of each spelling the
-# subprocess rules in a per-file exemption. The runtime dependency list is unchanged.
-dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-procrun"]
+# ⚑ THE SAME THREE AS THE SIBLINGS (see ratchet/pyproject.toml). `mikemol-procrun` (W2212) is a
+# runtime dependency now (above), so the tests that start a child reach it through that edge.
+dev = ["pytest", "mypy", "ruff==0.16.6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -109,12 +115,8 @@ known-third-party = ["mikemol.procrun"]
 # ⚑⚑ PER FILE, NEVER A GLOB. Each line below is one module that needs it.
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["assert"]
-# ⚑ THE TWO MODULES WHOSE ONE RESPONSIBILITY IS A SUBPROCESS: hook_index runs `git status`,
-# rungate runs the sweep budget and the gate. The subprocess import, the untrusted-input check
-# and the partial-path check are all about argv the caller composed from its own constants.
-"src/mikemol/gatecheck/hook_index.py" = ["suspicious-subprocess-import", "start-process-with-partial-path"]
+# ⚑ THE ONE MODULE THAT STILL NAMES `subprocess` (W3464): rungate runs the sweep budget and the
+# gate, and moves in its own cut. The subprocess import and the untrusted-input check are about
+# argv the caller composed from its own constants. hook_index, siblingpin and witness_reach reach
+# their child through procrun and carry none (W4094).
 "src/mikemol/gatecheck/rungate.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
-# witness_reach starts one child interpreter per witness, argv composed from its own constants.
-"src/mikemol/gatecheck/witness_reach.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
-# siblingpin runs git in a sibling checkout, argv composed from its own constants (W1018).
-"src/mikemol/gatecheck/siblingpin.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]

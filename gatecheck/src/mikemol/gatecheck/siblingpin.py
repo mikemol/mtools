@@ -25,11 +25,12 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+from mikemol.procrun.proc import capture
 
 Runner = Callable[[Sequence[str], Path], tuple[int, str]]
 
@@ -90,13 +91,7 @@ def run_git(argv: Sequence[str], root: Path) -> tuple[int, str]:
     if git is None:
         return NOT_FOUND, "git is not installed"
     try:
-        done = subprocess.run(
-            [git, "-C", str(root), *argv],
-            capture_output=True,
-            text=True,
-            check=False,
-            env=clean_env(os.environ),
-        )
+        done = capture([git, "-C", str(root), *argv], env=clean_env(os.environ))
     except OSError as exc:
         return NOT_FOUND, f"{type(exc).__name__}: {exc}"
     return done.returncode, (done.stdout if done.returncode == 0 else done.stderr).strip()
