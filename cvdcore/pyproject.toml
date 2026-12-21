@@ -25,8 +25,10 @@ dependencies = ["numpy", "colorspacious"]
 [project.urls]
 Homepage = "https://github.com/mikemol/mtools"
 
+# ⚑ `mikemol-expect` (W4102) is the tests' assertion vocabulary and is dev-only: the shipped
+# module's runtime dependencies stay numpy and colorspacious.
 [dependency-groups]
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -38,6 +40,9 @@ include = ["mikemol.*"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux'"]
+
+[tool.uv.sources]
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -83,10 +88,10 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
-# nobody chose for it; each line below is one module that needs it.
+# ⚑⚑ PER FILE, NEVER A GLOB. Each line below is one module that needs it; the tests state their
+# checks through `mikemol.expect` (W4102), which raises `AssertionError` itself, so no test module
+# carries the `assert` exemption.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
 # ⚑ `worst_view_dE` IS THE NAME el-openglo's callers and nemik import (the capital E is the
 # delta-E of colour science), so the public name cannot be snake_case without breaking them.
 "src/mikemol/cvdcore/core.py" = ["invalid-function-name"]

@@ -6,10 +6,12 @@ from __future__ import annotations
 
 import importlib
 
+from mikemol.expect import That
+
 _DEPENDENCIES = ("numpy", "colorspacious")
 
 
 def test_the_runtime_dependencies_import() -> None:
     """Both dependencies import by name, so the hub and the lock agree with the pyproject."""
     for name in _DEPENDENCIES:
-        assert importlib.import_module(name).__name__ == name
+        That(importlib.import_module(name).__name__).equals(name)
