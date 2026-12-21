@@ -24,10 +24,15 @@ CONSUMED BY: the tick-stop hook and the stack submit (W1942, wiring pending).
 """
 
 import json
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Mapping, Sequence
+from types import MappingProxyType
 from typing import cast
 
 _TAKE = "mikemol-paths-forward --state .claude/paths-forward.json --update"
+_CHILDREN_SHOWN = 5
+# The closed default of `composition`'s `umbrellas`: no card is an umbrella. Immutable, so a shared
+# default carries nothing between calls.
+_NO_UMBRELLAS: Mapping[str, Sequence[str]] = MappingProxyType({})
 
 
 def round_symbols(text: str, repo: str) -> list[str]:
@@ -72,10 +77,27 @@ def _rows(text: str) -> list[dict[str, object]]:
     return rows
 
 
+def _umbrella_note(card: str, children: Sequence[str]) -> str:
+    # What nemik asked the refusal to say of a working card with open work under it (nemik:W2462).
+    shown = ", ".join(children[:_CHILDREN_SHOWN])
+    return (
+        f"{card} is an umbrella (open work under it: {shown}): "
+        "mark the leaf you are landing, not the umbrella."
+    )
+
+
 def composition(
-    round_cards: Sequence[str], ready: Collection[str], working: Collection[str]
+    round_cards: Sequence[str],
+    ready: Collection[str],
+    working: Collection[str],
+    umbrellas: Mapping[str, Sequence[str]] = _NO_UMBRELLAS,
 ) -> list[str]:
     """Judge a working set against the round.
+
+    ⚑ AN OUTSIDE UMBRELLA IS SAID TO BE ONE (W3131, nemik:W2462). A working card with open work
+    under it is a mark on the wrong card: the leaf is what lands. `umbrellas` maps a card to its
+    open children, and each outside card it holds gets one sentence naming up to five of them,
+    appended to the single refusal.
 
     ⚑ ONE REFUSAL NAMES EVERY SKIPPED CARD (W2036). Three refusals in a row each named one card
     and repeated the outside list (luthen, 2026-10-25), so a session took one card per refusal.
@@ -102,4 +124,5 @@ def composition(
         f"includes {', '.join(outside)}, which is not: take {first} first with {_TAKE} {first} "
         f"--status working{then}"
     )
-    return [message]
+    notes = [_umbrella_note(card, umbrellas[card]) for card in outside if umbrellas.get(card)]
+    return [" ".join([message, *notes])]

@@ -121,6 +121,55 @@ def _symbols(queue: object, status: str) -> list[str]:
     return [text_of(card.get("symbol")) for card in cards if card.get("status") == status]
 
 
+_CARD = re.compile(r"W\d+")
+_CLOSED = ("done", "dropped")
+
+
+def _listed(value: object) -> list[str]:
+    # The text entries of an edge list; an entry that is not text, or a field that is not a list,
+    # names nothing.
+    items: list[object] = list(value) if isinstance(value, list) else []
+    return [item for item in items if isinstance(item, str)]
+
+
+def _number(symbol: str) -> int:
+    # The card number of a `W<n>` symbol, so children sort W9 before W10.
+    return int(symbol[1:])
+
+
+def umbrella_children(queue: object) -> dict[str, list[str]]:
+    """Map each card to the open cards under it, as nemik's rank reads them (W3131).
+
+    ⚑ A CHILD IS AN OPEN SAME-REPO CARD THAT ENABLES THE UMBRELLA, OR ONE THE UMBRELLA LISTS IN
+    `blocked_on` (nemik:W2462), the two edges nemik's `rank` follows; a done or dropped card is not
+    open work, a cited `<repo>:W<n>` or a prose entry names no card of this queue, and the children
+    come in card-number order.
+
+    Returns:
+        the umbrella to its children, holding only cards that have at least one open child.
+
+    """
+    raw = as_record(queue).get("waypoints")
+    cards = [as_record(card) for card in raw] if isinstance(raw, list) else []
+    opened = [
+        card
+        for card in cards
+        if card.get("status") not in _CLOSED and _CARD.fullmatch(text_of(card.get("symbol")))
+    ]
+    live_symbols = {text_of(card.get("symbol")) for card in opened}
+    found: dict[str, set[str]] = {}
+    for card in opened:
+        symbol = text_of(card.get("symbol"))
+        for parent in _listed(card.get("enables")):
+            found.setdefault(parent, set()).add(symbol)
+        found.setdefault(symbol, set()).update(_listed(card.get("blocked_on")))
+    return {
+        parent: sorted(open_kids, key=_number)
+        for parent, kids in found.items()
+        if parent in live_symbols and (open_kids := (kids & live_symbols) - {parent})
+    }
+
+
 def in_gate(directory: Path) -> frozenset[str]:
     """Name the cards a live submission of `directory` cites.
 
@@ -285,7 +334,9 @@ def refusals(
     # W2005: a READY card a live submission names is in progress too (its status was not updated),
     # so the round does not demand it be taken (nemik-84).
     waiting = [symbol for symbol in _symbols(queue, "ready") if symbol not in cited]
-    return composition(round_symbols(text, repo), waiting, doing)
+    return composition(
+        round_symbols(text, repo), waiting, doing, umbrellas=umbrella_children(queue)
+    )
 
 
 def round_reason(

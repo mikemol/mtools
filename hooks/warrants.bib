@@ -21494,3 +21494,47 @@
             attempted for any of them.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stacktypes.py -k test_a_uv_that_resolves_to_nothing_is_refused_as_not_installed_for_each_dist},
 }
+
+@misc{hooks-round-check-outside-umbrella-is-said-to-be-one-with-up-to-five-of-its-children,
+  section = {round_check},
+  title  = {W3131 (nemik:W2462): the sentence names the leaves and tells the session to mark one},
+  claim  = {W3131 (nemik:W2462): the sentence names the leaves and tells the session to mark one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_check.py -k test_an_outside_umbrella_is_said_to_be_one_with_up_to_five_of_its_children},
+}
+
+@misc{hooks-round-check-only-an-outside-card-that-is-an-umbrella-gets-the-sentence,
+  section = {round_check},
+  title  = {A leaf, an umbrella inside the round, and no map at all add nothing to the refusal},
+  claim  = {A leaf, an umbrella inside the round, and no map at all add nothing to the refusal.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_check.py -k test_only_an_outside_card_that_is_an_umbrella_gets_the_sentence},
+}
+
+@misc{hooks-round-wire-child-is-an-open-card-that-enables-the-umbrella-or-one-it-is-blocked-on,
+  section = {round_wire},
+  title  = {W3131: both edges nemik's rank follows; closed cards, other repos and prose are no child},
+  claim  = {W3131: both edges nemik's rank follows; closed cards, other repos and prose are no
+            child.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_a_child_is_an_open_card_that_enables_the_umbrella_or_one_it_is_blocked_on},
+}
+
+@misc{hooks-round-wire-children-come-in-card-number-order-not-text-order,
+  section = {round_wire},
+  title  = {W9 comes before W10: the sort is by number, so the first five named are the lowest},
+  claim  = {W9 comes before W10: the sort is by number, so the first five named are the lowest.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_the_children_come_in_card_number_order_not_text_order},
+}
+
+@misc{hooks-round-wire-card-that-enables-itself-or-is-blocked-on-itself-is-no-umbrella,
+  section = {round_wire},
+  title  = {The child set drops the card's own symbol},
+  claim  = {The child set drops the card's own symbol.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_a_card_that_enables_itself_or_is_blocked_on_itself_is_no_umbrella},
+}
+
+@misc{hooks-round-wire-refusal-says-an-outside-working-umbrella-is-one-and-names-its-leaves,
+  section = {round_wire},
+  title  = {The refusal of the file reader carries the sentence for W20, built from the queue's edges},
+  claim  = {The refusal of the file reader carries the sentence for W20, built from the queue's
+            edges.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_the_refusal_says_an_outside_working_umbrella_is_one_and_names_its_leaves},
+}

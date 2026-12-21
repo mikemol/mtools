@@ -106,3 +106,26 @@ def test_a_round_card_no_longer_ready_is_not_skipped_and_no_round_refuses_nothin
     """A round card blocked or done since publication does not count; an empty round is silent."""
     assert round_check.composition(_ROUND, ready={"W9"}, working={"W9", "W20"}) == []
     assert round_check.composition([], ready={"W7"}, working={"W20"}) == []
+
+
+def test_an_outside_umbrella_is_said_to_be_one_with_up_to_five_of_its_children() -> None:
+    """W3131 (nemik:W2462): the sentence names the leaves and tells the session to mark one."""
+    kids = ["W21", "W22", "W23", "W24", "W25", "W26"]
+    refused = round_check.composition(
+        _ROUND, ready={"W7", "W9"}, working={"W20"}, umbrellas={"W20": kids}
+    )
+    assert len(refused) == 1
+    assert refused[0].endswith(
+        "W20 is an umbrella (open work under it: W21, W22, W23, W24, W25): "
+        "mark the leaf you are landing, not the umbrella."
+    )
+    assert "W26" not in refused[0]
+
+
+def test_only_an_outside_card_that_is_an_umbrella_gets_the_sentence() -> None:
+    """A leaf, an umbrella inside the round, and no map at all add nothing to the refusal."""
+    plain = round_check.composition(_ROUND, ready={"W7", "W9"}, working={"W20"})
+    assert round_check.composition(_ROUND, {"W7", "W9"}, {"W20"}, umbrellas={}) == plain
+    held = {"W7": ["W30"], "W9": ["W31"], "W20": []}
+    assert round_check.composition(_ROUND, {"W7", "W9"}, {"W20"}, held) == plain
+    assert "umbrella" not in plain[0]

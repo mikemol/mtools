@@ -419,3 +419,62 @@ def test_the_standing_paydown_card_rides_with_round_cards_and_never_alone(
     assert "W1" in str(outside)
     alone = round_wire.now_reason(checkout, frozenset({"W2219"}))
     assert "W1" in str(alone)
+
+
+def _card(symbol: str, status: str, **edges: object) -> dict[str, object]:
+    return {"symbol": symbol, "status": status, **edges}
+
+
+def test_a_child_is_an_open_card_that_enables_the_umbrella_or_one_it_is_blocked_on() -> None:
+    """W3131: both edges nemik's rank follows; closed cards, other repos and prose are no child."""
+    queue = {
+        "waypoints": [
+            _card("W20", "working", blocked_on=["W23", "W22", "W24", "life:W5", {"x": 1}, 7]),
+            _card("W21", "ready", enables=["W20", "life:W9"]),
+            _card("W22", "ready"),
+            _card("W23", "done"),
+            _card("W24", "dropped"),
+            _card("W30", "ready", blocked_on=["W3"]),
+            _card("X1", "ready", enables=["W20"]),
+            _card("W31", "ready", enables="W20", blocked_on="W22"),
+        ]
+    }
+    assert round_wire.umbrella_children(queue) == {"W20": ["W21", "W22"]}
+    assert round_wire.umbrella_children({"waypoints": "none"}) == {}
+    assert round_wire.umbrella_children(None) == {}
+
+
+def test_the_children_come_in_card_number_order_not_text_order() -> None:
+    """W9 comes before W10: the sort is by number, so the first five named are the lowest."""
+    queue = {
+        "waypoints": [
+            _card("W20", "ready", blocked_on=["W10", "W9", "W100"]),
+            _card("W9", "ready"),
+            _card("W10", "ready"),
+            _card("W100", "ready"),
+        ]
+    }
+    assert round_wire.umbrella_children(queue) == {"W20": ["W9", "W10", "W100"]}
+
+
+def test_a_card_that_enables_itself_or_is_blocked_on_itself_is_no_umbrella() -> None:
+    """The child set drops the card's own symbol."""
+    queue = {"waypoints": [_card("W20", "working", enables=["W20"], blocked_on=["W20"])]}
+    assert round_wire.umbrella_children(queue) == {}
+
+
+def test_the_refusal_says_an_outside_working_umbrella_is_one_and_names_its_leaves() -> None:
+    """The refusal of the file reader carries the sentence for W20, built from the queue's edges."""
+    queue = {
+        "waypoints": [
+            _card("W1", "ready"),
+            _card("W20", "working", blocked_on=["W40"]),
+            _card("W40", "ready"),
+        ]
+    }
+    found = round_wire.refusals(queue, _ROUND, "mtools", _NOW)
+    assert len(found) == 1
+    assert found[0].endswith(
+        "W20 is an umbrella (open work under it: W40): "
+        "mark the leaf you are landing, not the umbrella."
+    )

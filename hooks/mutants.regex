@@ -1361,3 +1361,17 @@ src/mikemol/hooks/commit_kata.py|the-types-check-goes-unnamed|            _named
 src/mikemol/hooks/commit_kata.py|the-graph-check-goes-unnamed|            _named_lint\("graph", _real_graph\(\)\),|            _real_graph(),|def=stack_seams
 src/mikemol/hooks/stacktypes.py|a-missing-uv-is-run-anyway|        if resolved is None:|        if False:|def=real_types
 src/mikemol/hooks/stacktypes.py|uv-is-handed-over-unresolved|        resolved = shutil\.which\(uv\)|        resolved = uv|def=real_types
+src/mikemol/hooks/round_check.py|a-sixth-child-is-named|    shown = ", "\.join\(children\[:_CHILDREN_SHOWN\]\)|    shown = ", ".join(children)|def=_umbrella_note
+src/mikemol/hooks/round_check.py|the-umbrella-sentence-is-not-appended|    return \[" "\.join\(\[message, \*notes\]\)\]|    return [message]|def=composition
+src/mikemol/hooks/round_check.py|a-leaf-is-called-an-umbrella| if umbrellas\.get\(card\)\]|]|def=composition
+src/mikemol/hooks/round_wire.py|a-closed-card-is-open-work|if card\.get\("status"\) not in _CLOSED and |if True and |def=umbrella_children
+src/mikemol/hooks/round_wire.py|a-symbol-that-is-no-card-is-a-child| and _CARD\.fullmatch\(text_of\(card\.get\("symbol"\)\)\)| and True|def=umbrella_children
+src/mikemol/hooks/round_wire.py|the-enabling-edge-is-not-read|        for parent in _listed\(card\.get\("enables"\)\):|        for parent in []:|def=umbrella_children
+src/mikemol/hooks/round_wire.py|the-blocked-on-edge-is-not-read|        found\.setdefault\(symbol, set\(\)\)\.update\(_listed\(card\.get\("blocked_on"\)\)\)|        pass|def=umbrella_children
+src/mikemol/hooks/round_wire.py|a-card-is-its-own-child|and \(open_kids := \(kids & live_symbols\) - \{parent\}\)|and (open_kids := kids & live_symbols)|def=umbrella_children
+src/mikemol/hooks/round_wire.py|a-card-of-another-repo-is-an-umbrella|if parent in live_symbols and |if True and |def=umbrella_children
+src/mikemol/hooks/round_wire.py|a-closed-card-is-listed-as-open-work|\(kids & live_symbols\) - |kids - |def=umbrella_children
+src/mikemol/hooks/round_wire.py|children-are-sorted-as-text|sorted\(open_kids, key=_number\)|sorted(open_kids)|def=umbrella_children
+src/mikemol/hooks/round_wire.py|an-entry-that-is-not-text-is-a-name|    return \[item for item in items if isinstance\(item, str\)\]|    return [item for item in items]|def=_listed
+src/mikemol/hooks/round_wire.py|a-field-that-is-no-list-is-one-entry|isinstance\(value, list\) else \[\]|isinstance(value, list) else [value]|def=_listed
+src/mikemol/hooks/round_wire.py|a-card-number-skips-its-first-digit|    return int\(symbol\[1:\]\)|    return int(symbol[2:])|def=_number
