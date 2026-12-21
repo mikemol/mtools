@@ -27,8 +27,10 @@ mikemol-scan = "mikemol.scan.cli:entry"
 [project.urls]
 Homepage = "https://github.com/mikemol/mtools"
 
+# ⚑ `mikemol-expect` (W4102) is the tests' assertion vocabulary and is dev-only: the shipped
+# module's one runtime dependency stays `mikemol-procrun`.
 [dependency-groups]
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -43,9 +45,10 @@ environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.procrun"]
+known-third-party = ["mikemol.expect", "mikemol.procrun"]
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -96,10 +99,8 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
-# nobody chose for it; each line below is one module that needs it.
-[tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
+# ⚑⚑ NO PER-FILE IGNORES: the tests state their checks through `mikemol.expect` (W4102), which
+# raises `AssertionError` itself, so no module needs the `assert` exemption.
 # ⚑ RUNNING scanimage IS ONE RESPONSIBILITY, SO IT IS ONE MODULE (W1423), AND IT RUNS IT THROUGH
 # `procrun.capture` (W2237): the argv is the fixed program name, fixed flags and the caller's
 # device and directory as single words; no shell, and no subprocess exemption here.

@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.scan import pdf
 
@@ -40,11 +41,11 @@ def test_the_pages_reach_img2pdf_in_the_order_given_then_ocrmypdf_reads_the_join
     pages = [Path(f"{name}.tif") for name in ("f1", "b1", "f2", "b2")]
     run, asked = _recorder()
     out = pdf.build(pages, tmp_path / "work", tmp_path / "out.pdf", run)
-    assert out == tmp_path / "out.pdf"
-    assert asked[0][:5] == ["img2pdf", "f1.tif", "b1.tif", "f2.tif", "b2.tif"]
+    That(out).equals(tmp_path / "out.pdf")
+    That(asked[0][:5]).equals(["img2pdf", "f1.tif", "b1.tif", "f2.tif", "b2.tif"])
     joined = str(tmp_path / "work" / pdf.JOINED)
-    assert asked[0][-2:] == ["-o", joined]
-    assert asked[1] == ["ocrmypdf", joined, str(tmp_path / "out.pdf")]
+    That(asked[0][-2:]).equals(["-o", joined])
+    That(asked[1]).equals(["ocrmypdf", joined, str(tmp_path / "out.pdf")])
 
 
 def test_no_pages_is_refused_and_nothing_runs(tmp_path: Path) -> None:
@@ -52,7 +53,7 @@ def test_no_pages_is_refused_and_nothing_runs(tmp_path: Path) -> None:
     run, asked = _recorder()
     with pytest.raises(pdf.PdfError, match="no pages"):
         pdf.build([], tmp_path / "w", tmp_path / "o.pdf", run)
-    assert not asked
+    holds(not asked)
 
 
 def test_a_failed_join_stops_before_ocr_and_names_the_step(tmp_path: Path) -> None:
@@ -60,7 +61,7 @@ def test_a_failed_join_stops_before_ocr_and_names_the_step(tmp_path: Path) -> No
     run, asked = _recorder((_FAILED, 0))
     with pytest.raises(pdf.PdfError, match=r"img2pdf exited 1: tool said this"):
         pdf.build([Path("a.tif")], tmp_path / "w", tmp_path / "o.pdf", run)
-    assert len(asked) == 1
+    That(len(asked)).equals(1)
 
 
 def test_a_failed_ocr_names_ocrmypdf(tmp_path: Path) -> None:
@@ -68,4 +69,4 @@ def test_a_failed_ocr_names_ocrmypdf(tmp_path: Path) -> None:
     run, asked = _recorder((0, _FAILED))
     with pytest.raises(pdf.PdfError, match=r"ocrmypdf exited 1"):
         pdf.build([Path("a.tif")], tmp_path / "w", tmp_path / "o.pdf", run)
-    assert len(asked) == _TWO
+    That(len(asked)).equals(_TWO)

@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, present
 
 from mikemol.scan import adf, cli
 
@@ -61,17 +62,14 @@ def test_fronts_then_the_wait_then_backs_then_the_pdf_in_page_order(tmp_path: Pa
     """f1 b1 f2 b2: the backs reversed, the wait between the passes, then join and OCR."""
     run, asked = _machine((_TWO, _TWO))
     heard: list[str] = []
-    assert cli.main(_argv(tmp_path), run, _wait(heard)) == cli.EXIT_OK
-    assert heard == [cli.FLIP]
-    assert [a[0] for a in asked] == ["scanimage", "scanimage", "img2pdf", "ocrmypdf"]
+    That(cli.main(_argv(tmp_path), run, _wait(heard))).equals(cli.EXIT_OK)
+    That(heard).equals([cli.FLIP])
+    That([a[0] for a in asked]).equals(["scanimage", "scanimage", "img2pdf", "ocrmypdf"])
     joined = [f"{Path(p).parent.name}/{Path(p).name}" for p in asked[2][1:5]]
-    assert joined == [
-        "front/page-001.tif",
-        "back/page-002.tif",
-        "front/page-002.tif",
-        "back/page-001.tif",
-    ]
-    assert asked[3][-1] == str(tmp_path / "doc.pdf")
+    That(joined).equals(
+        ["front/page-001.tif", "back/page-002.tif", "front/page-002.tif", "back/page-001.tif"]
+    )
+    That(asked[3][-1]).equals(str(tmp_path / "doc.pdf"))
 
 
 def test_unequal_passes_are_refused_and_nothing_is_joined(
@@ -79,11 +77,11 @@ def test_unequal_passes_are_refused_and_nothing_is_joined(
 ) -> None:
     """The control: 2 fronts and 1 back exit 1 naming both counts and the kept pages, no PDF."""
     run, asked = _machine((_TWO, 1))
-    assert cli.main(_argv(tmp_path), run, _wait([])) == cli.EXIT_FAILED
+    That(cli.main(_argv(tmp_path), run, _wait([]))).equals(cli.EXIT_FAILED)
     err = capsys.readouterr().err
-    assert "2 front(s) but 1 back(s)" in err
-    assert f"pages kept in {tmp_path / 'w'}" in err
-    assert [a[0] for a in asked] == ["scanimage", "scanimage"]
+    Having(err).contains("2 front(s) but 1 back(s)")
+    Having(err).contains(f"pages kept in {tmp_path / 'w'}")
+    That([a[0] for a in asked]).equals(["scanimage", "scanimage"])
 
 
 def test_a_failed_first_pass_never_asks_the_operator_to_flip(
@@ -92,9 +90,9 @@ def test_a_failed_first_pass_never_asks_the_operator_to_flip(
     """A scanner exit 1 on the fronts gives exit 1 with its words, and the wait is not called."""
     run, _ = _machine((_TWO, _TWO), code=_FAILED)
     heard: list[str] = []
-    assert cli.main(_argv(tmp_path), run, _wait(heard)) == cli.EXIT_FAILED
-    assert not heard
-    assert "scanner said this" in capsys.readouterr().err
+    That(cli.main(_argv(tmp_path), run, _wait(heard))).equals(cli.EXIT_FAILED)
+    holds(not heard)
+    Having(capsys.readouterr().err).contains("scanner said this")
 
 
 def test_bad_arguments_are_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
@@ -107,9 +105,9 @@ def test_bad_arguments_are_a_usage_error(capsys: pytest.CaptureFixture[str]) -> 
         ["a", "b", "--resolution", "x"],
     )
     for bad in bad_lines:
-        assert cli.main(bad, run, _wait([])) == _USAGE
-    assert cli.USAGE in capsys.readouterr().err
-    assert not asked
+        That(cli.main(bad, run, _wait([]))).equals(_USAGE)
+    Having(capsys.readouterr().err).contains(cli.USAGE)
+    holds(not asked)
 
 
 def test_the_operator_wait_prints_the_instruction_and_reads_one_line(
@@ -119,8 +117,8 @@ def test_the_operator_wait_prints_the_instruction_and_reads_one_line(
     stdin = io.StringIO("\nsecond line\n")
     monkeypatch.setattr("sys.stdin", stdin)
     cli.wait_on_operator(cli.FLIP)
-    assert cli.FLIP in capsys.readouterr().err
-    assert stdin.readline() == "second line\n"
+    Having(capsys.readouterr().err).contains(cli.FLIP)
+    That(stdin.readline()).equals("second line\n")
 
 
 def test_the_console_entry_exits_with_the_commands_code(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -128,14 +126,14 @@ def test_the_console_entry_exits_with_the_commands_code(monkeypatch: pytest.Monk
     monkeypatch.setattr("sys.argv", ["mikemol-scan"])
     with pytest.raises(SystemExit) as exited:
         cli.entry()
-    assert exited.value.code == _USAGE
+    That(exited.value.code).equals(_USAGE)
 
 
 def test_options_reach_the_scan_settings(tmp_path: Path) -> None:
     """The positive control for parsing: resolution and mode come through, source keeps ADF."""
     words = ["dev", "o.pdf", "--resolution", str(_DPI), "--mode", "Color", "--work", str(tmp_path)]
     job = cli.parse(words)
-    assert job is not None
-    assert (job.settings.resolution, job.settings.mode) == (_DPI, "Color")
-    assert job.settings.source == "ADF"
-    assert job.work == tmp_path
+    job = present(job)
+    That((job.settings.resolution, job.settings.mode)).equals((_DPI, "Color"))
+    That(job.settings.source).equals("ADF")
+    That(job.work).equals(tmp_path)
