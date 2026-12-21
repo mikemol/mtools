@@ -67,6 +67,7 @@ from mikemol.pycodemod.arguments import forwards as run_forwards
 from mikemol.pycodemod.arguments import guarded as run_guarded
 from mikemol.pycodemod.arguments import values as run_values
 from mikemol.pycodemod.cli_annotate import AnnotateFlags, print_annotate
+from mikemol.pycodemod.cli_assertexpect import print_assert_expect
 from mikemol.pycodemod.cli_codonprep import print_codon_prep_tree
 from mikemol.pycodemod.cli_docshape import print_docshape
 from mikemol.pycodemod.cli_futureimport import print_future_import, print_future_import_tree
@@ -175,6 +176,11 @@ def _handle_annotate(ns: argparse.Namespace) -> int:
 def _handle_futureimport(ns: argparse.Namespace) -> int:
     flags = TypedArgsFlags(root=_str(ns, "root"), write=_flag(ns, "write"))
     return print_future_import(_str_list(ns, "paths"), flags)
+
+
+def _handle_assertexpect(ns: argparse.Namespace) -> int:
+    flags = TypedArgsFlags(root=_str(ns, "root"), write=_flag(ns, "write"))
+    return print_assert_expect(_str_list(ns, "paths"), flags)
 
 
 def _handle_codonprep_tree(ns: argparse.Namespace) -> int:
@@ -1199,6 +1205,7 @@ MODES = {
     "typed-args": _handle_typedargs,
     "or-empty": _handle_orempty,
     "annotate": _handle_annotate,
+    "assert-expect": _handle_assertexpect,
     "future-import": _handle_futureimport,
     "future-import-tree": _handle_futureimport_tree,
     "codon-prep-tree": _handle_codonprep_tree,
@@ -1492,6 +1499,13 @@ def _add_annotate_mode(make: _Make) -> None:
     ann.add_argument("paths", nargs="+", help="the Python files to plan, inside --root")
 
 
+def _add_assertexpect_mode(make: _Make) -> None:
+    expect = make("assert-expect", "rewrite assert statements to mikemol.expect calls, judged")
+    expect.add_argument("--root", required=True, help="the project whose .venv judges each file")
+    expect.add_argument("--write", action="store_true", help="write each file the judge accepts")
+    expect.add_argument("paths", nargs="+", help="the Python files to plan, inside --root")
+
+
 def _add_futureimport_mode(make: _Make) -> None:
     fut = make("future-import", "drop `from __future__ import annotations`, quoting forward refs")
     fut.add_argument("--root", required=True, help="the project whose .venv judges each file")
@@ -1614,6 +1628,7 @@ _FAMILIES: tuple[Callable[[_Make], None], ...] = (
     _add_judgedfix_mode,
     _add_docshape_mode,
     _add_nonereturns_mode,
+    _add_assertexpect_mode,
     _add_futureimport_mode,
     _add_futureimport_tree_mode,
     _add_typingblocks_mode,

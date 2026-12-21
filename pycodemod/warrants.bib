@@ -7181,3 +7181,149 @@
   claim  = { A missing file is the same answer as an unparseable one: no count, a reason.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_typealias.py -k test_a_file_that_cannot_be_read_is_a_reason_not_a_count},
 }
+
+@misc{pycodemod-assertexpect-comparison-keeps-its-operand-order-on-a-receiver,
+  section = {assertexpect},
+  title  = {`a == b` is `That(a).equals(b)`, and the four kin keep the actual value on the left},
+  claim  = {`a == b` is `That(a).equals(b)`, and the four kin keep the actual value on the left.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_a_comparison_keeps_its_operand_order_on_a_receiver},
+}
+
+@misc{pycodemod-assertexpect-membership-puts-the-container-on-the-receiver,
+  section = {assertexpect},
+  title  = {`x in c` is `Having(c).contains(x)` and `x not in c` is `Having(c).lacks(x)`},
+  claim  = {`x in c` is `Having(c).contains(x)` and `x not in c` is `Having(c).lacks(x)`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_membership_puts_the_container_on_the_receiver},
+}
+
+@misc{pycodemod-assertexpect-message-becomes-the-last-argument,
+  section = {assertexpect},
+  title  = {`assert a == b, why` is `That(a).equals(b, why)`; the message is the check's reason},
+  claim  = {`assert a == b, why` is `That(a).equals(b, why)`; the message is the check's reason.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_a_message_becomes_the_last_argument},
+}
+
+@misc{pycodemod-assertexpect-name-read-again-is-rebound-and-one-never-read-again-is-not,
+  section = {assertexpect},
+  title  = {`x is not None` narrows `x`, so `x = present(x)` when `x` is read after; else a bare call},
+  claim  = {`x is not None` narrows `x`, so `x = present(x)` when `x` is read after; else a bare
+            call.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_a_name_read_again_is_rebound_and_one_never_read_again_is_not},
+}
+
+@misc{pycodemod-assertexpect-isinstance-and-a-bare-value-rebind-the-same-way,
+  section = {assertexpect},
+  title  = {`isinstance(x, T)` is `x = instance(x, T)` and a bare `assert x` is `x = needed(x)`},
+  claim  = {`isinstance(x, T)` is `x = instance(x, T)` and a bare `assert x` is `x = needed(x)`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_isinstance_and_a_bare_value_rebind_the_same_way},
+}
+
+@misc{pycodemod-assertexpect-member-expression-read-again-is-never-assigned-and-is-listed,
+  section = {assertexpect},
+  title  = {`a.b = present(a.b)` is an assignment a frozen dataclass refuses: `holds`, and a row},
+  claim  = {`a.b = present(a.b)` is an assignment a frozen dataclass refuses: `holds`, and a row.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_a_member_expression_read_again_is_never_assigned_and_is_listed},
+}
+
+@misc{pycodemod-assertexpect-isinstance-with-a-tuple-of-types-is-holds-and-listed,
+  section = {assertexpect},
+  title  = {A tuple of types gives no single `T`, so it is `holds(...)` and named for the caller},
+  claim  = {A tuple of types gives no single `T`, so it is `holds(...)` and named for the caller.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_isinstance_with_a_tuple_of_types_is_holds_and_listed},
+}
+
+@misc{pycodemod-assertexpect-any-other-shape-is-holds-or-needed-and-nothing-is-skipped,
+  section = {assertexpect},
+  title  = {An ordering, `not x` and a call each become a call; a statement is never left an `assert`},
+  claim  = {An ordering, `not x` and a call each become a call; a statement is never left an
+            `assert`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_any_other_shape_is_holds_or_needed_and_nothing_is_skipped},
+}
+
+@misc{pycodemod-assertexpect-expect-import-is-added-once-and-merged-into-one-already-there,
+  section = {assertexpect},
+  title  = {Only the names used are imported; an existing line gains the missing ones, no second},
+  claim  = {Only the names used are imported; an existing line gains the missing ones, no second.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_the_expect_import_is_added_once_and_merged_into_one_already_there},
+}
+
+@misc{pycodemod-assertexpect-module-with-no-assert-comes-back-byte-for-byte,
+  section = {assertexpect},
+  title  = {Nothing to convert, so no import is added and the text is the input},
+  claim  = {Nothing to convert, so no import is added and the text is the input.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_a_module_with_no_assert_comes_back_byte_for_byte},
+}
+
+@misc{pycodemod-assertexpect-trailing-comma-in-an-operand-goes-so-the-formatter-lays-it-out-afresh,
+  section = {assertexpect},
+  title  = {A list loses its last comma, a tuple of two or more too, and a one-element tuple keeps it},
+  claim  = {A list loses its last comma, a tuple of two or more too, and a one-element tuple keeps
+            it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_a_trailing_comma_in_an_operand_goes_so_the_formatter_lays_it_out_afresh},
+}
+
+@misc{pycodemod-assertexpect-parenthesised-operand-keeps-its-parentheses,
+  section = {assertexpect},
+  title  = {A tuple operand needs them: stripping `(0, 1)` would make two arguments of one},
+  claim  = {A tuple operand needs them: stripping `(0, 1)` would make two arguments of one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_a_parenthesised_operand_keeps_its_parentheses},
+}
+
+@misc{pycodemod-cli-assertexpect-dry-run-names-the-write-and-changes-nothing,
+  section = {cli_assertexpect},
+  title  = {The assert goes and mypy adds nothing, so the judge accepts; the dry run leaves the file},
+  claim  = {The assert goes and mypy adds nothing, so the judge accepts; the dry run leaves the
+            file.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_assertexpect.py -k test_a_dry_run_names_the_write_and_changes_nothing},
+}
+
+@misc{pycodemod-cli-assertexpect-write-lands-the-call-and-its-import,
+  section = {cli_assertexpect},
+  title  = {`--write` puts `That(...).equals(...)` in the assert's place with the import it needs},
+  claim  = {`--write` puts `That(...).equals(...)` in the assert's place with the import it needs.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_assertexpect.py -k test_write_lands_the_call_and_its_import},
+}
+
+@misc{pycodemod-cli-assertexpect-rewrite-that-reads-as-a-new-type-error-is-refused-and-named,
+  section = {cli_assertexpect},
+  title  = {The control: mypy objects to the candidate, so the file is untouched and it is named},
+  claim  = {The control: mypy objects to the candidate, so the file is untouched and it is named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_assertexpect.py -k test_a_rewrite_that_reads_as_a_new_type_error_is_refused_and_named},
+}
+
+@misc{pycodemod-cli-assertexpect-member-expression-read-again-is-written-and-listed,
+  section = {cli_assertexpect},
+  title  = {`holds` replaces the assert and the row is printed: exit 1, though the file was written},
+  claim  = {`holds` replaces the assert and the row is printed: exit 1, though the file was written.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_assertexpect.py -k test_a_member_expression_read_again_is_written_and_listed},
+}
+
+@misc{pycodemod-cli-assertexpect-measure-sums-mypy-messages-and-the-assert-findings,
+  section = {cli_assertexpect},
+  title  = {Both tools are asked and their messages add, the assert by its ruff message},
+  claim  = {Both tools are asked and their messages add, the assert by its ruff message.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_assertexpect.py -k test_the_measure_sums_mypy_messages_and_the_assert_findings},
+}
+
+@misc{pycodemod-cli-assertexpect-tool-that-cannot-run-is-an-error-and-never-a-clean-bill,
+  section = {cli_assertexpect},
+  title  = {Mypy exiting 2 gives exit 2 and a named reason, and the file is not written},
+  claim  = {Mypy exiting 2 gives exit 2 and a named reason, and the file is not written.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli_assertexpect.py -k test_a_tool_that_cannot_run_is_an_error_and_never_a_clean_bill},
+}
+
+@misc{pycodemod-assertexpect-name-the-function-does-not-bind-is-never-rebound-and-is-listed,
+  section = {assertexpect},
+  title  = {`K = present(K)` would make K local and raise: a module constant or closure gets `holds`},
+  claim  = {`K = present(K)` would make K local and raise: a module constant or closure gets
+            `holds`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_a_name_the_function_does_not_bind_is_never_rebound_and_is_listed},
+}
+
+@misc{pycodemod-assertexpect-name-bound-in-the-function-is-rebound-and-one-not-read-again-stands-alone,
+  section = {assertexpect},
+  title  = {The controls: an assigned local rebinds; an unbound name never read again is a bare call},
+  claim  = {The controls: an assigned local rebinds; an unbound name never read again is a bare
+            call.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_assertexpect.py -k test_a_name_bound_in_the_function_is_rebound_and_one_not_read_again_stands_alone},
+}

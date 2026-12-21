@@ -130,3 +130,18 @@ src/mikemol/pycodemod/annotating.py|import-type-written|    if not seen or any\(
 src/mikemol/pycodemod/annotating.py|written-annotation-replaced|            if arg\.annotation is not None or arg\.arg in _SELF or arg\.arg not in signature\.params:|            if arg.arg in _SELF or arg.arg not in signature.params:|def=plan
 src/mikemol/pycodemod/annotating.py|edits-applied-first-to-last|    for offset, extra in sorted\(edits, reverse=True\):|    for offset, extra in sorted(edits):|def=plan
 src/mikemol/pycodemod/cli_annotate.py|worst-exit-forgotten|        code = max\(code, print_judged|        code = min(code, print_judged|def=print_annotate
+
+# W4106: the assert-to-expect planner. A check called as a statement narrows nothing for mypy, so a
+# plain name read again must be rebound; a member expression is never assigned (a frozen dataclass or
+# a property refuses it) and is listed; a name the function does not bind is never rebound, since the
+# assignment would make it local and raise UnboundLocalError; a message is the check's last argument; a membership test puts the container on the receiver; and
+# the statement's own name is rebound only when it is read again.
+src/mikemol/pycodemod/assertexpect.py|name-read-again-not-rebound|if isinstance\(target, cst\.Name\) and not hand:|if False:|def=_Converter._narrow
+src/mikemol/pycodemod/assertexpect.py|member-expression-assigned-not-listed|return _MEMBER_READ|return ""|def=_Converter._cannot_rebind
+src/mikemol/pycodemod/assertexpect.py|unbound-name-rebound-and-made-local|return "" if bound else _UNBOUND|return ""|def=_Converter._cannot_rebind
+src/mikemol/pycodemod/assertexpect.py|message-not-passed-on|_loosened\(part\), \*where\.why\)|_loosened(part))|def=_Converter._compare
+src/mikemol/pycodemod/assertexpect.py|membership-operands-not-swapped|\(right, test\.left\) if kind in _MEMBERSHIP else \(test\.left, right\)|(test.left, right)|def=_Converter._compare
+src/mikemol/pycodemod/assertexpect.py|every-narrowing-read-again|if \(start\.line, start\.column\) > after:|if True:|def=_Converter._read_after
+# W4106: the verb's measure counts the asserts as well as mypy's messages; without them a file with no
+# type error reads as no better and nothing is ever written.
+src/mikemol/pycodemod/cli_assertexpect.py|assert-findings-not-counted|return typed \+ asserts|return typed|def=measure

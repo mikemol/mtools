@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 _TWO = 2
 _FILE_MODES = (
+    ["assert-expect"],
     ["future-import"],
     ["type-checking-imports"],
     ["judged-fix", "--select", "ANN"],

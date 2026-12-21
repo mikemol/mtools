@@ -110,8 +110,13 @@ def _say(line: str) -> None:
     sys.stdout.write(f"{line}\n")
 
 
-def _mypy(root: Path, rel: Path, run: Runner) -> Counter[str] | str:
-    # The multiset of mypy messages for one file, or why mypy could not judge it.
+def mypy_messages(root: Path, rel: Path, run: Runner) -> Counter[str] | str:
+    """Count the project's mypy messages for one file: the judge's default measure.
+
+    Returns:
+        the multiset of messages, or why mypy could not judge the file.
+
+    """
     argv = [str(root / ".venv" / "bin" / "mypy"), "--no-error-summary", "--output", "json"]
     code, out, err = run([*argv, str(rel)], root)
     if code not in JUDGED:
@@ -164,7 +169,7 @@ def judge(
 
     """
     original, candidate = texts
-    count = _mypy if measure is None else measure
+    count = mypy_messages if measure is None else measure
     probe_rel = rel.with_name(PROBE_PREFIX + rel.name)
     probe = root / probe_rel
     try:
