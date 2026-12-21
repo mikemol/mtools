@@ -1066,6 +1066,7 @@ GRAPH = {
     },
     "src/mikemol/hooks/snapshot.py": {
       "imports": [
+        "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/snaplinks.py"
       ],
       "reads": [],
@@ -3260,6 +3261,13 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "tests/test_runproc_in.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "tests/test_runproc_stream.py": {
       "imports": [
         "src/mikemol/hooks/runproc.py"
@@ -3389,6 +3397,7 @@ GRAPH = {
     },
     "tests/test_snapshot.py": {
       "imports": [
+        "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/scratch.py",
         "src/mikemol/hooks/snapshot.py"
       ],

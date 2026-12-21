@@ -360,6 +360,26 @@ def run_attached(argv: Sequence[str], env: Mapping[str, str]) -> int:
         return MISSING_PROGRAM
 
 
+def run_in(argv: Sequence[str], cwd: Path) -> int:
+    """Run a command in a directory, its output left to the terminal (W4047).
+
+    ⚑ THE DIRECTORY IS REQUIRED AND THE ENVIRONMENT IS THE CALLER'S: `snapshot` runs the person's
+    own command inside a snapshot of their tree, so the command sees the same variables it would
+    in their shell and must never run in whatever directory the caller happens to stand in. A
+    default `cwd` would let a caller forget it and run the command in the live tree; there is none.
+    The child's streams are not captured, so the person sees its output as it is written.
+
+    ⚑ A MISSING PROGRAM RAISES, IT IS NOT 127: `snapshot` keeps a command that cannot start at its
+    own exit 3, apart from a command that ran and exited 127, so this does not map the one onto the
+    other as `run_attached` does. The standard library's `FileNotFoundError` reaches the caller.
+
+    Returns:
+        the exit code of the command, which ran to completion.
+
+    """
+    return subprocess.run(list(argv), cwd=cwd, check=False).returncode
+
+
 def detach(argv: Sequence[str], stdin: int = subprocess.DEVNULL) -> None:
     """Start a command in its own session with no output streams, and do not wait for it.
 

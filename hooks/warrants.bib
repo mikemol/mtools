@@ -21320,3 +21320,79 @@
             membership, and exits 8 for the one that changes it.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_the_watch_restarted_on_a_round_that_is_published_again_does_not_exit_8},
 }
+
+@misc{hooks-runproc-in-child-runs-in-the-directory-named,
+  section = {runproc},
+  title  = {The child's working directory is `cwd`, not the caller's, and a clean exit reads 0},
+  claim  = {The child's working directory is `cwd`, not the caller's, and a clean exit reads 0.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_in.py -k test_the_child_runs_in_the_directory_named},
+}
+
+@misc{hooks-runproc-in-childs-exit-status-comes-back,
+  section = {runproc},
+  title  = {A non-zero status is returned, never raised},
+  claim  = {A non-zero status is returned, never raised.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_in.py -k test_the_childs_exit_status_comes_back},
+}
+
+@misc{hooks-runproc-in-child-inherits-the-callers-environment,
+  section = {runproc},
+  title  = {The environment is the caller's own: this runner takes no environment of its own},
+  claim  = {The environment is the caller's own: this runner takes no environment of its own.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_in.py -k test_the_child_inherits_the_callers_environment},
+}
+
+@misc{hooks-runproc-in-childs-output-is-left-to-the-terminal,
+  section = {runproc},
+  title  = {Nothing is captured: the child writes to the descriptors the caller has},
+  claim  = {Nothing is captured: the child writes to the descriptors the caller has.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_in.py -k test_the_childs_output_is_left_to_the_terminal},
+}
+
+@misc{hooks-runproc-in-program-that-is-not-there-raises-and-is-not-127,
+  section = {runproc},
+  title  = {The caller decides what a missing program means (snapshot reads it as exit 3)},
+  claim  = {The caller decides what a missing program means (snapshot reads it as exit 3).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_in.py -k test_a_program_that_is_not_there_raises_and_is_not_127},
+}
+
+@misc{hooks-runproc-in-directory-is-a-required-argument,
+  section = {runproc},
+  title  = {There is no default directory: a caller that wants the current one says so},
+  claim  = {There is no default directory: a caller that wants the current one says so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_in.py -k test_the_directory_is_a_required_argument},
+}
+
+@misc{hooks-snapshot-command-that-cannot-start-is-exit-three-and-a-command-that-says-127-is-127,
+  section = {snapshot},
+  title  = {⚑ W4048: the runner that starts CMD must not fold "no such program" into a status},
+  claim  = { W4048: the runner that starts CMD must not fold "no such program" into a status. A CMD
+            that could not start is the snapshot's own failure (exit 3, named on
+            stderr); a CMD that ran and exited 127 is the CMD's answer and comes back as
+            it said it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_snapshot.py -k test_a_command_that_cannot_start_is_exit_three_and_a_command_that_says_127_is_127},
+}
+
+@misc{hooks-snapshot-git-that-fails-or-is-missing-is-exit-three-and-named,
+  section = {snapshot},
+  title  = {⚑ W4048: a tree git cannot name is exit 3 with the reason, whether git failed or is gone},
+  claim  = { W4048: a tree git cannot name is exit 3 with the reason, whether git failed or is gone.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_snapshot.py -k test_a_git_that_fails_or_is_missing_is_exit_three_and_named},
+}
+
+@misc{hooks-snapshot-archive-git-cannot-make-is-exit-three-and-not-an-empty-tree,
+  section = {snapshot},
+  title  = {⚑ W4048: a failed `git archive` raises as it did under `check=True`, and the run says so},
+  claim  = { W4048: a failed `git archive` raises as it did under `check=True`, and the run says so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_snapshot.py -k test_an_archive_git_cannot_make_is_exit_three_and_not_an_empty_tree},
+}
+
+@misc{hooks-snapshot-every-child-is-started-through-runproc,
+  section = {snapshot},
+  title  = {⚑ W4048: git's questions, its archive and CMD all start through the runproc seam},
+  claim  = { W4048: git's questions, its archive and CMD all start through the runproc seam. The
+            module spells no subprocess of its own, so its per-file lint entries can go
+            (W4049); this holds the claim at the other end: each of the three kinds of
+            child is seen at the seam.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_snapshot.py -k test_every_child_is_started_through_runproc},
+}

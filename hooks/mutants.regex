@@ -1332,3 +1332,14 @@ src/mikemol/hooks/stacksnap.py|the-deleted-listing-reads-names-as-pathspecs|    
 src/mikemol/hooks/stacksnap.py|the-staged-removal-listing-reads-names-as-pathspecs|        held = run\(\[\*_HELD, path\], _LITERAL, root\)|        held = run([*_HELD, path], {}, root)|def=_expand
 src/mikemol/hooks/stacksnap.py|the-head-lookup-reads-a-name-as-a-pathspec|    tracked = run\(\["ls-tree", "-r", "--name-only", "-z", "HEAD", "--", path\], _LITERAL, root\)|    tracked = run(["ls-tree", "-r", "--name-only", "-z", "HEAD", "--", path], {}, root)|def=_freeze_one
 src/mikemol/hooks/stacksnap.py|the-commit-lookup-reads-a-name-as-a-pathspec|    done = run\(\["ls-tree", "-r", "-z", sha, "--", path\], _LITERAL, root\)|    done = run(["ls-tree", "-r", "-z", sha, "--", path], {}, root)|def=_tree
+src/mikemol/hooks/runproc.py|an-in-child-runs-in-the-callers-directory|    return subprocess\.run\(list\(argv\), cwd=cwd, check=False\)\.returncode|    return subprocess.run(list(argv), cwd=None, check=False).returncode|def=run_in
+src/mikemol/hooks/runproc.py|an-in-child-loses-its-status|    return subprocess\.run\(list\(argv\), cwd=cwd, check=False\)\.returncode|    return subprocess.run(list(argv), cwd=cwd, check=False) and 0|def=run_in
+src/mikemol/hooks/runproc.py|an-in-child-has-its-output-captured|    return subprocess\.run\(list\(argv\), cwd=cwd, check=False\)\.returncode|    return subprocess.run(list(argv), cwd=cwd, capture_output=True, check=False).returncode|def=run_in
+src/mikemol/hooks/runproc.py|an-in-child-gets-an-empty-environment|    return subprocess\.run\(list\(argv\), cwd=cwd, check=False\)\.returncode|    return subprocess.run(list(argv), cwd=cwd, env={}, check=False).returncode|def=run_in
+src/mikemol/hooks/runproc.py|an-in-missing-program-is-swallowed|    return subprocess\.run\(list\(argv\), cwd=cwd, check=False\)\.returncode|    return subprocess.run(["true"], cwd=cwd, check=False).returncode|def=run_in
+src/mikemol/hooks/snapshot.py|a-failed-git-question-reads-as-success|    if done\.returncode != 0:|    if False:|def=_git
+src/mikemol/hooks/snapshot.py|a-failed-git-archive-reads-as-an-empty-tree|    if done\.returncode != 0:|    if False:|def=_extract
+src/mikemol/hooks/snapshot.py|a-git-question-loses-its-index-file|env=None if env is None else \{\*\*os\.environ, \*\*env\}\)|env=None)|def=_git
+src/mikemol/hooks/snapshot.py|the-command-runs-outside-the-snapshot|            return runproc\.run_in\(command, snap\.path\)|            return runproc.run_in(command, Path.cwd())|def=main
+src/mikemol/hooks/snapshot.py|a-command-that-cannot-start-escapes-as-a-crash|        if not isinstance\(problem, \(runproc\.CalledProcessError, OSError\)\):|        if not isinstance(problem, (runproc.CalledProcessError,)):|def=main
+src/mikemol/hooks/snapshot.py|a-failed-git-escapes-as-a-crash|        if not isinstance\(problem, \(runproc\.CalledProcessError, OSError\)\):|        if not isinstance(problem, (OSError,)):|def=main
