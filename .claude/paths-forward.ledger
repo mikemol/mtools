@@ -12146,3 +12146,13 @@
 2026-12-21T12:21:39Z  interrupt W4130 minted    -         "assert-expect leaves ruff-fixable parentheses (extraneous-parentheses) where it unwraps a parenthesized string operand"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4129
 2026-12-21T12:25:49Z  status W4129 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-21T12:25:50Z  status W4128 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T12:29:10Z  status W2973 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T12:54:59Z  status W3135 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T13:17:43Z  status W3143 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T13:46:12Z  status W3131 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T13:46:13Z  status W4126 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T13:58:24Z  status W3144 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T14:00:50Z  status W3145 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T14:00:52Z  interrupt W4131 minted    -         "round_wire prints the vacuity line as a notice when the working set fills the round, and never as a refusal"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3145
+2026-12-21T14:00:56Z  status W4131 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T20:25:53Z  status W3146 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

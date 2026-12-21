@@ -129,12 +129,27 @@ wheels = [
 ]
 
 [[package]]
+name = "mikemol-expect"
+version = "0.1.0"
+source = { directory = "../expect" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff", specifier = "==0.16.6" },
+]
+
+[[package]]
 name = "mikemol-rulerseq"
 version = "0.1.0"
 source = { editable = "." }
 
 [package.dev-dependencies]
 dev = [
+    { name = "mikemol-expect" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
@@ -144,6 +159,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mikemol-expect", directory = "../expect" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },
