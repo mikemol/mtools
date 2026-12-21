@@ -12009,3 +12009,40 @@
 2026-12-21T01:07:03Z  interrupt W4094 minted    -         "gatecheck's hook_index, siblingpin and witness_reach start children through procrun and their three ruff exemptions go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3464
 2026-12-21T01:09:40Z  status W4094 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-21T01:21:10Z  status W3110 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T01:21:23Z  status W3110 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T01:45:15Z  status W4093 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T02:08:50Z  status W3111 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T02:37:25Z  status W3114 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T02:42:01Z  status W3115 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:06:24Z  status W3116 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:09:11Z  status W3117 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:11:56Z  status W3122 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:12:09Z  interrupt W4095 minted    -         "no-chaining refuses an until or while loop with text naming nemik-witnesses --wait and the background-task notification"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3122
+2026-12-21T03:12:30Z  status W3122 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:18:34Z  status W3117 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:39:08Z  interrupt W4096 minted    -         "ratchet rebaseline: a declared rise with a bool in the new field is refused, planted test red first"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3126
+2026-12-21T03:39:09Z  interrupt W4097 minted    -         "ratchet census: a ruff finding line parse_concise cannot read is refused, never dropped as a clean tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3126
+2026-12-21T03:39:10Z  interrupt W4098 minted    -         "ratchet kinds: a baseline file named prebaseline.json or corebaseline.json is classed baseline, planted test red first"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3126
+2026-12-21T03:39:16Z  status W3126 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:46:29Z  status W4088 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:46:29Z  status W4089 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:46:30Z  status W4085 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:46:30Z  status W4089 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:46:31Z  status W4090 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:46:31Z  status W4091 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:46:31Z  status W4092 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:46:33Z  status W4091 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:46:33Z  status W4093 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:46:34Z  status W4094 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:46:56Z  status W4093 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:48:17Z  status W2219 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T03:50:51Z  interrupt W4099 minted    -         "hooks refusal_log: _join takes no bare star-comma flag; _join and _join_sorted are two named functions with typed parameters"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-21T03:56:35Z  status W3464 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T04:03:08Z  interrupt W4100 minted    -         "ratchet's mutation grid gets per-module site targets so no shard passes half of its 300 CPU s budget"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4093
+2026-12-21T04:03:18Z  status W4093 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T04:03:19Z  status W3464 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T04:03:32Z  status W4046 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T04:04:04Z  status W4046 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T04:05:05Z  status W4047 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T04:16:21Z  status W4048 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T04:26:40Z  interrupt W4101 minted    -         "A gate runs the live checkout's hooks, so a hooks change first runs as the gate's own tool at the next gate"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
