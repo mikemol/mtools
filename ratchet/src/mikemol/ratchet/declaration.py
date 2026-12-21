@@ -32,6 +32,9 @@ from typing import cast
 from mikemol.ratchet import expression, kinds
 
 NAME = "ratchets.json"
+PYCHECK = "pycheck"
+TREES = "trees"
+DEFAULT_TREES = ("src", "tests", "checks", "tools")
 
 
 class DeclarationError(ValueError):
@@ -60,6 +63,17 @@ class Retired:
     reason: str
     sha: str
     to: str = ""
+
+
+@dataclass(frozen=True)
+class Trees:
+    """The trees the pycheck ratchet judges, and whether the repository declared them (W4090)."""
+
+    listed: tuple[str, ...]
+    declared: bool
+
+
+DEFAULTED = Trees(DEFAULT_TREES, declared=False)
 
 
 def _relative(value: object, what: str) -> str:
@@ -201,12 +215,15 @@ def retired_in(text: str) -> list[Retired]:
     """Read the tombstones of a declaration given as text, such as one HEAD held (W1963).
 
     Returns:
-        the retired entries in file order; empty when the text lists none.
-
-    Raises:
-        DeclarationError: when the text is not a declaration that can be trusted.
+        the retired entries in file order; empty when the text lists none. Text that is not a
+        declaration that can be trusted is refused by the same `DeclarationError` as `read`.
 
     """
+    return _retired_list(_loaded(text))
+
+
+def _loaded(text: str) -> dict[str, object]:
+    # A declaration given as text, refused unless it is a JSON object.
     try:
         doc: object = json.loads(text)
     except ValueError as fault:
@@ -215,7 +232,78 @@ def retired_in(text: str) -> list[Retired]:
     if not isinstance(doc, dict):
         msg = f"{NAME}: no `ratchets` list"
         raise DeclarationError(msg)
-    return _retired_list(doc)
+    return cast("dict[str, object]", doc)
+
+
+def _tree(item: object, where: int) -> str:
+    # One listed tree: a relative path that is not the repository root itself.
+    given = _relative(item, f"{PYCHECK}.{TREES} {where}")
+    if not PurePosixPath(given).parts:
+        msg = f"{NAME}: {PYCHECK}.{TREES} {where} names the repository root"
+        raise DeclarationError(msg)
+    return given
+
+
+def _trees_list(doc: dict[str, object]) -> Trees:
+    # The `pycheck.trees` of a parsed declaration; DEFAULTED when it names none.
+    block = doc.get(PYCHECK)
+    if block is None:
+        return DEFAULTED
+    if not isinstance(block, dict):
+        msg = f"{NAME}: `{PYCHECK}` is not an object"
+        raise DeclarationError(msg)
+    listed = cast("dict[str, object]", block).get(TREES)
+    if listed is None:
+        return DEFAULTED
+    if not isinstance(listed, list):
+        msg = f"{NAME}: `{PYCHECK}.{TREES}` is not a list"
+        raise DeclarationError(msg)
+    items = cast("list[object]", listed)
+    if not items:
+        msg = f"{NAME}: `{PYCHECK}.{TREES}` is empty: it would judge nothing"
+        raise DeclarationError(msg)
+    trees = [_tree(item, where) for where, item in enumerate(items, start=1)]
+    parts = [PurePosixPath(tree).parts for tree in trees]
+    for at, tree in enumerate(trees):
+        for other in range(at):
+            shorter = min(len(parts[at]), len(parts[other]))
+            if parts[at][:shorter] == parts[other][:shorter]:
+                what = "twice" if parts[at] == parts[other] else f"under or over {trees[other]}"
+                msg = f"{NAME}: {PYCHECK}.{TREES} names {tree} {what}"
+                raise DeclarationError(msg)
+    return Trees(tuple(trees), declared=True)
+
+
+def read_trees(repo: Path) -> Trees:
+    """Read the trees a repository declares for the pycheck ratchet to judge (W3103, W4090).
+
+    ⚑ A LIST THAT HAS NO SOURCE IS A REFUSAL, NOT A DEFAULT: an empty list, a duplicate and a tree
+    inside another would each judge less than they name, so they raise rather than shrink.
+
+    ⚑ DECLARED AND DEFAULTED ARE TWO ANSWERS: a listed tree must exist (a consumer refuses one that
+    does not), a defaulted one is kept only where it does, so the result says which it is.
+
+    Returns:
+        the declared trees in file order, or the default four marked not declared when the
+        repository has no file, no `pycheck` block or no `trees` key. A file that exists (and is no
+        link) but whose `pycheck.trees` cannot be trusted is refused by the same `DeclarationError`
+        as `read`.
+
+    """
+    doc = _parsed(repo)
+    return DEFAULTED if doc is None else _trees_list(doc)
+
+
+def trees_in(text: str) -> Trees:
+    """Read the `pycheck.trees` of a declaration given as text, such as one HEAD held.
+
+    Returns:
+        the declared trees in file order, or the default four marked not declared when the text
+        names none. Text that is not a declaration that can be trusted is refused by the same
+        `DeclarationError` as `read`.
+
+    """
+    return _trees_list(_loaded(text))
 
 
 def lost_retired(before: list[Retired], after: list[Retired]) -> list[str]:
