@@ -12129,3 +12129,20 @@
 2026-12-21T10:44:00Z  status W4105 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-21T10:45:27Z  status W4106 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-21T11:16:49Z  status W3131 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T11:24:34Z  status W3134 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T11:54:44Z  status W3464 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T11:58:48Z  status W2973 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T11:58:48Z  status W3131 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T11:58:48Z  status W3464 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T11:58:48Z  status W4106 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T11:58:55Z  status W4103 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T11:59:18Z  status W3131 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T12:06:58Z  interrupt W4126 minted    -         "frontier: tests state their checks through mikemol.expect via assert-expect and the tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-21T12:07:04Z  interrupt W4127 minted    -         "endpoints: tests state their checks through mikemol.expect via assert-expect and the tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-21T12:07:05Z  interrupt W4128 minted    -         "cvdcore: tests state their checks through mikemol.expect via assert-expect and the tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-21T12:07:06Z  interrupt W4129 minted    -         "rulerseq: tests state their checks through mikemol.expect via assert-expect and the tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-21T12:15:16Z  status W4126 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T12:18:25Z  status W4127 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T12:21:39Z  interrupt W4130 minted    -         "assert-expect leaves ruff-fixable parentheses (extraneous-parentheses) where it unwraps a parenthesized string operand"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4129
+2026-12-21T12:25:49Z  status W4129 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T12:25:50Z  status W4128 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

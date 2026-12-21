@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4125,
+  "counter": 4130,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -68597,17 +68597,15 @@
     {
       "symbol": "W2973",
       "title": "A shared hook helper stages the git index into a PERSISTENT directory in place, writing only the blobs that differ and removing stray files, so every repo's gate keeps its bazel server warm (W2972, with run-index-blob W2970)",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [
         "hooks",
         "gate",
         "githooks"
       ],
-      "blocked_on": [
-        "W4106"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "The stager needs a stack that lowers an owed key. hooks/pyproject.toml has no honest fall left (W2219 closed 2026-12-21), so ride a W4075 per-dist assert fall as its entry's carrier once the codemod W4106 makes those cheap; then cut W2973 as the first entry or second entry of that stack, design unchanged.",
       "evidence": "2026-11-26T21:22:10Z: 2026-11-26 github-82 APPROVED the design (one stager, the better form as the target, the directory never recreated, stray state removed, a full write on a first run or a corrupt manifest, deps first and the live hook last, run-index-blob built on the same step) with TWO GUARDS, each a plant: (1) RACY STAT: skipping on blob equal AND stat equal can miss an edit within the filesystem's mtime granularity at the same size (git's racy-git problem). Compare INODE and CTIME_NS as well as size and mtime_ns, and apply git's rule: any file whose mtime is at or after the MANIFEST'S OWN WRITE TIME is RE-HASHED, never skipped. PLANT: an edit of the same size within the same mtime tick is caught. (2) SYMLINKS IN STRAY REMOVAL: bazel-* links and caller-declared host links point outside DIR, so removal must unlink a stray symlink and NEVER follow one, and pruning must never descend through a link. PLANT: a stray symlink to a directory outside DIR is removed while its target is untouched. Also: a cold start after the server's max_idle_secs (3 h quiet) is legitimate. el-openglo's card is github-82's (github:W171), re-cited on W2973. | 2026-11-26T21:29:25Z: 2026-11-26 github-82: the witness must MEASURE the model: the SAME SERVER PID across two gates AND the second gate's EXECUTION PHASE on an unchanged tree (BuildMetrics timingMetrics executionPhaseTimeInMs and actionsExecutionStartInMs). If a warm server with stable file stats does not cut the lookup phase, W2973 is HYGIENE, not speed: RECORD WHICH on this card. The dominant lever is the width (W2943, W2944). | 2026-11-28T17:42:40Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged. | 2026-12-20T03:11:14Z: 2026-12-19: W2973 is a hooks-dist stack, and the pace guard refuses any stack that lowers no owed key; hooks/pyproject.toml owes a fall of 9 and its next row candidate is W4045 (snapshot.py onto runproc, own reviewed stack), so the stager lands after a hooks fall exists.",
       "issued_at": "2026-11-26T21:20:38Z",
@@ -71765,19 +71763,17 @@
     {
       "symbol": "W3131",
       "title": "Answer nemik: the round check's refusal should name a working UMBRELLA, nemik W2462 and W2407",
-      "status": "blocked",
+      "status": "working",
       "enables": [],
       "touches": [],
-      "blocked_on": [
-        "W4106"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Edit round_check.composition on a wip ref: an optional umbrellas map card to open children; a working card outside the round that is an umbrella gets 'is an umbrella (open work under it: up to five children): mark the leaf you are landing' appended; find the caller that reads the queue and give it the edge read; add the test and the mutants row; own stack after stack64 lands",
-      "evidence": "2026-12-21T09:30:47Z: Read round_check.py: the refusal is composition(round_cards, ready, working) at lines 75-105 and names outside cards with no umbrella knowledge. Design: pass an umbrella-to-children map (writer edge read, no round.json change) and append nemik's suggested text per outside umbrella. Not started: hooks/src edits go through a wip ref (W3564) and the gate holds the slot while stack64 runs. | 2026-12-21T09:37:13Z: Blocked on the stack64 landing: the gate holds the slot (task b40bh9r7q) and the edit goes to a wip ref as its own stack after it; design is recorded in the next step. | 2026-12-21T11:02:54Z: 2026-12-21 design settled from the code: nemik rank.children is an open same-repo card that enables the umbrella, or one the umbrella lists in blocked_on; round_wire.refusals already holds the queue, so a new helper there reads those edges (symbols matching W<n> only, open = not done or dropped) into a map umbrella to children sorted by number, and round_check.composition takes it as an optional keyword and appends one sentence per outside umbrella inside the single refusal. No round.json change. Work: two scratch edits cut to a wip ref, tests in test_round_check and test_round_wire, hooks mutants cells and a W2219 co-lander batch for the pace guard; reply letter to nemik citing nemik:W2462 after the landing. | 2026-12-21T11:16:49Z: 2026-12-21 blocked on W4106: the gate takes one stack at a time and W4106 with W4103 is the stack in review now; this hooks stack also needs a W2219 co-lander batch for the pace guard. Design is on the card; unblocks when W4106 lands.",
+      "evidence": "2026-12-21T09:30:47Z: Read round_check.py: the refusal is composition(round_cards, ready, working) at lines 75-105 and names outside cards with no umbrella knowledge. Design: pass an umbrella-to-children map (writer edge read, no round.json change) and append nemik's suggested text per outside umbrella. Not started: hooks/src edits go through a wip ref (W3564) and the gate holds the slot while stack64 runs. | 2026-12-21T09:37:13Z: Blocked on the stack64 landing: the gate holds the slot (task b40bh9r7q) and the edit goes to a wip ref as its own stack after it; design is recorded in the next step. | 2026-12-21T11:02:54Z: 2026-12-21 design settled from the code: nemik rank.children is an open same-repo card that enables the umbrella, or one the umbrella lists in blocked_on; round_wire.refusals already holds the queue, so a new helper there reads those edges (symbols matching W<n> only, open = not done or dropped) into a map umbrella to children sorted by number, and round_check.composition takes it as an optional keyword and appends one sentence per outside umbrella inside the single refusal. No round.json change. Work: two scratch edits cut to a wip ref, tests in test_round_check and test_round_wire, hooks mutants cells and a W2219 co-lander batch for the pace guard; reply letter to nemik citing nemik:W2462 after the landing. | 2026-12-21T11:16:49Z: 2026-12-21 blocked on W4106: the gate takes one stack at a time and W4106 with W4103 is the stack in review now; this hooks stack also needs a W2219 co-lander batch for the pace guard. Design is on the card; unblocks when W4106 lands. | 2026-12-21T11:59:18Z: 2026-12-21: W4106 landed (8c96b03f3, 67eb6cbd6), so the block is gone. Starting the edit: reading round_check.py and round_wire.py to write the umbrella-children helper and composition keyword as scratch files, then the wip-ref cut. | 2026-12-21T12:08:21Z: 2026-12-21 BUILT in extract x330 (git archive of hooks at 67eb6cbd6 plus check_mutants and the root files mutants_gen names): round_check.composition takes keyword umbrellas and appends one sentence per outside umbrella (up to five children); round_wire gains _listed, _number and umbrella_children (open same-repo card that enables the umbrella, or one it lists in blocked_on; done, dropped, non-W symbols, cited other-repo symbols and non-text entries excluded; card-number order) and refusals passes the map. 6 tests added (2 round_check, 4 round_wire); the two files' 39 tests pass; ruff check and format clean, mypy strict clean over the two sources; 15 declared mutants.regex rows added, MUTATE_LINT silent; count_test_functions --pairing hooks 2872 functions 0 findings; mikemol-ratchet over the hooks extract EMPTY unchanged; mutants_gen --write regenerated the two sites BUILD files, 6 warrants appended by gen-warrants. Mutation grid over the six changed def-sites running (composition and _umbrella_note KILLED so far). Still owed: the declared rows' grid, the W2219 co-lander batch for the pace guard, the wip-ref cut, pace_guard_stack and shard_dry on the stack file, the host's review, then a slot word. | 2026-12-21T12:15:15Z: 2026-12-21 CUT as stack67 entry 1: refs/wip/w3131-r1 6e3afce604b23e99856f73387569cfe0902651f7 (tree f58f89ae2f738baa25d1557146e9e9323dc7a7ef, parent 67eb6cbd6), 8 paths under hooks/. CORRECTION of my earlier entry: the declared rows are 14, not 15. Mutation: the six changed def-sites and the 14 declared rows all KILLED, 0 survived, 0 errored. The W2219 co-lander is no longer available (W2219 closed 2026-12-21), so the pace partner is W4126 (frontier, tests/* 1 to 0) in the same stack. Guards on stack67 (2 entries): pace_guard_stack None, shard_dry None, origin/main 67eb6cbd6. Whole hooks suite over a full extract of the tip is running; sent to the host for review before any slot word. | 2026-12-21T12:25:40Z: 2026-12-21 RE-CUT after the host's review (F1 closed default, F2 no bare star-comma): umbrellas is composition's fourth parameter, default a module constant MappingProxyType({}); refs/wip/w3131-r2 9447a55bc2b0b09ba4a01a91514cb680f4e621d4 tree 142be96099a3ad0fa40a57121d4a474bbc774155; stack67r2 with W4126 (refs/wip/w4126-r2 826bd9576aa4971e9b2935a212293a755b890e35, tree 6a3a29343ff865b9b0b2a5be3e451091155a36b2). Guards on that file: pace_guard_stack None, shard_dry None. The 5 changed sites and rows re-ran KILLED; mutants_gen --check hooks fresh over a full extract of the recut tip; 64 round tests pass. Waiting for the host's slot word. | 2026-12-21T12:28:14Z: 2026-12-21 SUBMITTED stack67r2 under the host's slot word: --freeze-ref 826bd9576aa4971e9b2935a212293a755b890e35 on base 67eb6cbd6, background task brn3hg6fd. Fresh reads right before: origin/main 67eb6cbd6, in-gate [], no bazel (pgrep exit 1), wip tip equals the reviewed sha, pace_guard_stack None, shard_dry None. Landing trees the host will verify: commit 1 142be9609, commit 2 6a3a29343 plus queue files.",
       "issued_at": "2026-11-28T14:00:52Z",
       "minted_during": "interrupt",
       "caused_by": "inbox/2026-11-23-nemik-round-check-text-for-a-working-umbrella.md",
-      "last_worked": "2026-12-21T11:16:49Z",
+      "last_worked": "2026-12-21T12:28:14Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -71820,20 +71816,21 @@
     {
       "symbol": "W3134",
       "title": "Answer luthen-observability:W3212: mikemol-commit --withdraw prints WITHDRAW REQUESTED and says what the gate then does",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "luthen-observability:W3212"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-11-28T14:13:02Z: 2026-11-28 claimed at github-82's relay. The ask as luthen's card W3212 carries it (its title is cut at 150 characters): mikemol-commit --withdraw prints WITHDRAW REQUESTED and says the gate stops at the next phase boundary, and the floor ask is named commit-withdraw-says-when-it-cannot-stop, so the request is that the message say when the gate CANNOT stop at a boundary (a phase that runs to its end, a lease already held, a stack past the point of no return). I have not read mikemol-commit's withdraw path, so what the cases are is the first step on lift: read it and list which phases have no boundary to stop at. A hooks-dist text and state change needs a cut and a gate run, so it is held on W3108 (update-chain pause, operator L266799).",
+      "next_bounded_step": "Cut the _ask_to_stop message clause on a wip ref from the landed tip, with its test and mutants cell, then stack it behind stack66.",
+      "evidence": "2026-11-28T14:13:02Z: 2026-11-28 claimed at github-82's relay. The ask as luthen's card W3212 carries it (its title is cut at 150 characters): mikemol-commit --withdraw prints WITHDRAW REQUESTED and says the gate stops at the next phase boundary, and the floor ask is named commit-withdraw-says-when-it-cannot-stop, so the request is that the message say when the gate CANNOT stop at a boundary (a phase that runs to its end, a lease already held, a stack past the point of no return). I have not read mikemol-commit's withdraw path, so what the cases are is the first step on lift: read it and list which phases have no boundary to stop at. A hooks-dist text and state change needs a cut and a gate run, so it is held on W3108 (update-chain pause, operator L266799). | 2026-12-21T11:24:34Z: 2026-12-21: W3108 (the hold this card named) is done since 2026-11-28 (pause lifted by the operator), so the hold is gone. Starting the first step: read mikemol-commit's withdraw path in hooks/src and list which phases have no boundary to stop at. Read-only; the hooks text change is a wip-ref cut after stack66's gate run lands. | 2026-12-21T11:25:03Z: 2026-12-21 READ the withdraw path (commit_withdraw.py _ask_to_stop and withdraw_settled; .githooks/pre-commit phase() at :147 and its calls). The luthen ask (print WITHDRAW REQUESTED) is already met: _ask_to_stop prints WITHDRAW REQUESTED <key>: either the bazel-client-interrupted line or STOPS_AT, and withdraw_settled then waits and prints one final WITHDRAWN or LANDED line. The open half, the cases where the gate CANNOT stop at a boundary, are: (1) the bazel_test phase (pre-commit:879), no boundary inside it, covered only when bazelstop finds a client, otherwise STOPS_AT is printed though the gate runs the whole suite first; (2) any witness_/check_ phase already running (:266, :297), stops only after that child ends; (3) the stretch before phase prebuild (:548), no phase() call yet, so a marker is not read until prebuild; (4) after the last run_checked until exit 0, no phase follows, so the withdraw is too late and the outcome is LANDED. The message today promises STOPS_AT in every no-client case. Build shape: _ask_to_stop appends one clause naming that a running phase ends first and that the final line says LANDED when it landed; test in hooks/tests beside test_gate_withdraw_phase.py; hooks mutants cell for the new def-site. Needs a wip-ref cut and its own stack after stack66's gate run lands (hooks/src edit goes through a wip ref, W3564).",
       "issued_at": "2026-11-28T14:12:48Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W3212",
-      "last_worked": "2026-11-28T14:13:02Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T11:25:03Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3135",
@@ -78181,11 +78178,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read the grid, gen_warrants for the 3 tests, measure the fall with ratchet_pace.counted at base vs the edited pyproject, then cut W4093 and this as one two-entry stack and quote pace_guard_stack and shard_dry on the exact stack file.",
-      "evidence": "2026-12-17T10:39:10Z: 2026-12-17: census: 8 subprocess exemptions over 4 modules, 4 owed. procrun is dev-only in gatecheck today. paperkit takes gatecheck from git at 754dcf978 (pyproject.toml line 366), so a runtime procrun edge changes what paperkit installs. | 2026-12-17T11:58:54Z: 2026-12-17 vendoring check: paperkit takes gatecheck and atomicwrite from git at 754dcf978 and no wheel; gatecheck's path source for a sibling is in the same git tree, so I expect uv to resolve procrun at the same sha (not tried). One slice is enough for the owed fall, so no further split. Blocked because the lock and BUILD edits are only proved by the gate. | 2026-12-19T17:51:55Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: four modules hold the subprocess pair (hook_index runs git status, rungate runs the sweep budget and the gate, witness_reach one child interpreter per witness, siblingpin git in a sibling checkout), 4 counted pairs; gatecheck already has one runtime edge (mikemol-importdag, path source) and procrun only in dev. Dists that depend on mikemol-gatecheck: paperkit (git-pinned) and mtools. A procrun runtime edge follows importdag's pattern; the cost is paperkit's repin (the same W3495 the importdag card waits on). FAILURE MODE: a stale wheel keeps working; paperkit repinning without procrun fails at uv lock, loudly. rungate is on the gate's own path, so that module is a live path and needs the behaviour-preservation argument the commit_kata move needed (process options, timeouts). (2) ALTERNATIVE: none without a spawn; each module needs a child. (3) Cost is four modules, so more than one stack; ask rides with W3462's paperkit repin. | 2026-12-21T03:56:35Z: 2026-12-20: W4094 landed (89a7f552f) with procrun a runtime dependency of gatecheck and hook_index, siblingpin, witness_reach moved; rungate is the one module left naming subprocess (two run calls at lines 86 and 97) and its per-file entry (two rules) is the slice this card has left. Beginning it in a new extract x306 at 89a7f552f. It is the named fall for W4093's ratchet stack, which has none of its own. | 2026-12-21T04:00:10Z: x306 (git archive of 89a7f552f: gatecheck, importdag, atomicwrite, procrun, fence, mutation, check_mutants): rungate.py now starts both children through procrun, capture_output through proc.capture(cmd, cwd=cwd) and run_passthrough through with proc.spawn(cmd, cwd=cwd) as child: return Outcome(child.wait()); import subprocess is gone; budget's local variable proc is renamed answer so it does not shadow the module. gatecheck/pyproject.toml loses the rungate per-file entry (two rules) and its comment, the vendoring comment now names rungate beside the three. Tests: 3 added (cwd of the passthrough, OSError from both runners for a missing program, both runners through procrun with argv and cwd recorded); the procrun one is red at main (rungate has no proc), the other two are green at main and witness preserved behaviour; whole gatecheck suite 118 passed; ruff check and format clean, mypy strict clean over rungate.py and test_rungate.py. MYPY NOTE: the gatecheck venv's installed copy of mikemol-procrun has no spawn (site-packages proc.py, 0 matches), so mypy in that venv says Module has no attribute spawn; I ran mypy with the audiostruct venv, whose procrun has it, and MYPYPATH naming src and the importdag, atomicwrite and procrun src trees; the gate builds procrun from source. Declared rows: capture-returns-bytes, capture-raises-on-failure and passthrough-captures-output moved onto the new code, three added (capture-runs-in-the-wrong-directory, passthrough-runs-in-the-wrong-directory, passthrough-reads-no-status), budget-failure-ignored and budget-not-stripped renamed to answer; MUTATE_LINT silent. Grid over ten rungate rows running in the background. Not run: any bazel target (no BUILD edit; the library already depends on //procrun:procrun). | 2026-12-21T04:03:19Z: 2026-12-20: rungate slice BUILT and graded (stack62 entry 2, wip/w3464 7b226c5cc): gatecheck suite 118 passed, grid 10 killed, warrants 3, ratchet_pace.counted gatecheck/pyproject.toml 3 to 1. But the pace guard no longer lists gatecheck/pyproject.toml as owed (W4094's landing satisfied it), so this fall earns no pace credit on its own, and it cannot carry W4093 past the guard. It is a sound cleanup held as cut; it needs a counted owed fall beside it to land, and W4045 (hooks, three snapshot rules) is the one in progress.",
+      "evidence": "2026-12-17T10:39:10Z: 2026-12-17: census: 8 subprocess exemptions over 4 modules, 4 owed. procrun is dev-only in gatecheck today. paperkit takes gatecheck from git at 754dcf978 (pyproject.toml line 366), so a runtime procrun edge changes what paperkit installs. | 2026-12-17T11:58:54Z: 2026-12-17 vendoring check: paperkit takes gatecheck and atomicwrite from git at 754dcf978 and no wheel; gatecheck's path source for a sibling is in the same git tree, so I expect uv to resolve procrun at the same sha (not tried). One slice is enough for the owed fall, so no further split. Blocked because the lock and BUILD edits are only proved by the gate. | 2026-12-19T17:51:55Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: four modules hold the subprocess pair (hook_index runs git status, rungate runs the sweep budget and the gate, witness_reach one child interpreter per witness, siblingpin git in a sibling checkout), 4 counted pairs; gatecheck already has one runtime edge (mikemol-importdag, path source) and procrun only in dev. Dists that depend on mikemol-gatecheck: paperkit (git-pinned) and mtools. A procrun runtime edge follows importdag's pattern; the cost is paperkit's repin (the same W3495 the importdag card waits on). FAILURE MODE: a stale wheel keeps working; paperkit repinning without procrun fails at uv lock, loudly. rungate is on the gate's own path, so that module is a live path and needs the behaviour-preservation argument the commit_kata move needed (process options, timeouts). (2) ALTERNATIVE: none without a spawn; each module needs a child. (3) Cost is four modules, so more than one stack; ask rides with W3462's paperkit repin. | 2026-12-21T03:56:35Z: 2026-12-20: W4094 landed (89a7f552f) with procrun a runtime dependency of gatecheck and hook_index, siblingpin, witness_reach moved; rungate is the one module left naming subprocess (two run calls at lines 86 and 97) and its per-file entry (two rules) is the slice this card has left. Beginning it in a new extract x306 at 89a7f552f. It is the named fall for W4093's ratchet stack, which has none of its own. | 2026-12-21T04:00:10Z: x306 (git archive of 89a7f552f: gatecheck, importdag, atomicwrite, procrun, fence, mutation, check_mutants): rungate.py now starts both children through procrun, capture_output through proc.capture(cmd, cwd=cwd) and run_passthrough through with proc.spawn(cmd, cwd=cwd) as child: return Outcome(child.wait()); import subprocess is gone; budget's local variable proc is renamed answer so it does not shadow the module. gatecheck/pyproject.toml loses the rungate per-file entry (two rules) and its comment, the vendoring comment now names rungate beside the three. Tests: 3 added (cwd of the passthrough, OSError from both runners for a missing program, both runners through procrun with argv and cwd recorded); the procrun one is red at main (rungate has no proc), the other two are green at main and witness preserved behaviour; whole gatecheck suite 118 passed; ruff check and format clean, mypy strict clean over rungate.py and test_rungate.py. MYPY NOTE: the gatecheck venv's installed copy of mikemol-procrun has no spawn (site-packages proc.py, 0 matches), so mypy in that venv says Module has no attribute spawn; I ran mypy with the audiostruct venv, whose procrun has it, and MYPYPATH naming src and the importdag, atomicwrite and procrun src trees; the gate builds procrun from source. Declared rows: capture-returns-bytes, capture-raises-on-failure and passthrough-captures-output moved onto the new code, three added (capture-runs-in-the-wrong-directory, passthrough-runs-in-the-wrong-directory, passthrough-reads-no-status), budget-failure-ignored and budget-not-stripped renamed to answer; MUTATE_LINT silent. Grid over ten rungate rows running in the background. Not run: any bazel target (no BUILD edit; the library already depends on //procrun:procrun). | 2026-12-21T04:03:19Z: 2026-12-20: rungate slice BUILT and graded (stack62 entry 2, wip/w3464 7b226c5cc): gatecheck suite 118 passed, grid 10 killed, warrants 3, ratchet_pace.counted gatecheck/pyproject.toml 3 to 1. But the pace guard no longer lists gatecheck/pyproject.toml as owed (W4094's landing satisfied it), so this fall earns no pace credit on its own, and it cannot carry W4093 past the guard. It is a sound cleanup held as cut; it needs a counted owed fall beside it to land, and W4045 (hooks, three snapshot rules) is the one in progress. | 2026-12-21T11:54:44Z: 2026-12-21 watchdog wake named this card for atomizing; no split is needed, the rungate slice is already built and held as cut (wip/w3464 7b226c5cc). Its own blocker is the pace guard: gatecheck/pyproject.toml is no longer owed, and the partner it was waiting on, W4045, landed 2026-12-21 (90b777bea, d856b66bd, fd05b0dda). The gate is serial and stack66 (W4106 + W4103) is in flight, so the next step is after it lands: re-read pace_guard_stack for a stack of this entry alone; if it still refuses, pair it with the next owed fall or card the policy. Blocked on W4106 only as the in-flight gate run.",
       "issued_at": "2026-12-06T01:49:47Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-21T04:03:19Z",
+      "last_worked": "2026-12-21T11:54:44Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -90220,23 +90217,21 @@
     {
       "symbol": "W4103",
       "title": "Migrate the second dist's tests off the assert statement (after the pilot lands)",
-      "status": "blocked",
+      "status": "done",
       "enables": [],
       "touches": [
         "paydown"
       ],
-      "blocked_on": [
-        "W4086"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Lands with W4106 as entry 2; after it, a normal uv sync of scan/.venv and the landed sha here.",
-      "evidence": "2026-12-21T04:34:32Z: Host ruling 2026-12-21: fanning out beyond the pilot waits on W4086 (each adopting dist gains a dev edge the host venv lacks), so W4086 is ahead of the second dist. | 2026-12-21T04:36:19Z: Host condition 2026-12-21: the second dist proves narrowing: the smallest dist with a narrowing shape on a plain name that has a later use, after W4086. By the census: scan (43 asserts, 5 files, one is-not-none on a name used later), tied on size with webpage (two such sites, 7 files). List each member-expression site handled by hand in that stack's body. | 2026-12-21T10:45:19Z: Host 2026-12-21: scan is the second dist and the first to exercise narrowing. Before asking for a slot word run the rung rehearsal and the pre-slot checks. It creates no dist but adds the mikemol-expect dev edge, so its live venv needs the sync from the tip lock, as converge's did. | 2026-12-21T11:19:51Z: 2026-12-21 cut as entry 2 of the W4106 stack: refs/wip/w4103-r1 8969bf813. The verb converted all 43 asserts of scan (adf 8, cli 22, pages 5, pdf 7, smoke 1), exit 0, nothing listed, the one narrowing site written as job = present(job); scan pytest 22 passed, ruff and mypy strict clean, ratchet empty, 14 def-sites killed. Live scan/.venv synced from the tip lock for the rung rehearsal (editable scan and procrun installs replaced; re-sync normally after the gate).",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T04:34:32Z: Host ruling 2026-12-21: fanning out beyond the pilot waits on W4086 (each adopting dist gains a dev edge the host venv lacks), so W4086 is ahead of the second dist. | 2026-12-21T04:36:19Z: Host condition 2026-12-21: the second dist proves narrowing: the smallest dist with a narrowing shape on a plain name that has a later use, after W4086. By the census: scan (43 asserts, 5 files, one is-not-none on a name used later), tied on size with webpage (two such sites, 7 files). List each member-expression site handled by hand in that stack's body. | 2026-12-21T10:45:19Z: Host 2026-12-21: scan is the second dist and the first to exercise narrowing. Before asking for a slot word run the rung rehearsal and the pre-slot checks. It creates no dist but adds the mikemol-expect dev edge, so its live venv needs the sync from the tip lock, as converge's did. | 2026-12-21T11:19:51Z: 2026-12-21 cut as entry 2 of the W4106 stack: refs/wip/w4103-r1 8969bf813. The verb converted all 43 asserts of scan (adf 8, cli 22, pages 5, pdf 7, smoke 1), exit 0, nothing listed, the one narrowing site written as job = present(job); scan pytest 22 passed, ruff and mypy strict clean, ratchet empty, 14 def-sites killed. Live scan/.venv synced from the tip lock for the rung rehearsal (editable scan and procrun installs replaced; re-sync normally after the gate). | 2026-12-21T11:58:55Z: LANDED by stack66: 67eb6cbd6 (tree 08e1440e1; reviewed tree f1b1abeaf plus the gate's queue files), gate exit 0. scan's tests carry 43 asserts converted by the assert-expect verb, tests/* assert exemption 1 counted to 0. The W4086 block was superseded by the host's 2026-12-21 ruling that scan proceeds.",
       "issued_at": "2026-12-21T04:34:28Z",
       "minted_during": "interrupt",
       "caused_by": "W4075",
-      "last_worked": "2026-12-21T11:19:51Z",
+      "last_worked": "2026-12-21T11:58:55Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T115855Z"
     },
     {
       "symbol": "W4104",
@@ -90279,7 +90274,7 @@
     {
       "symbol": "W4106",
       "title": "A pycodemod rule maps assert statements to mikemol.expect calls, and its run over converge reproduces W4105's tests byte for byte",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4103"
       ],
@@ -90288,14 +90283,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Wait for the host's review and slot word; then the pre-slot guard reads, one submit of stack66 with --freeze-ref 8969bf813, the landed shas to the host, and a normal uv sync of scan/.venv afterwards.",
-      "evidence": "2026-12-21T10:45:18Z: Host 2026-12-21 after the pilot landed (e5d108026): the codemod's first run over converge tests at fd05b0dda must reproduce converge/tests at e5d108026 byte for byte (test_converge.py and test_smoke.py). The codemod's own checks carry the reveal-control lesson: a migrated dist whose tests run mypy over its own module must read the imported source (W4124). | 2026-12-21T10:45:27Z: Started: reading the W4075 design note section 12 and the pycodemod layout to write the assert-to-expect rule. | 2026-12-21T10:49:19Z: Planner written (assertexpect.py, libcst) and run over converge tests at fd05b0dda through the judge's isort-and-format pass: test_converge.py 15 converted and test_smoke.py 1 converted, both byte-identical to e5d108026. Two decisions the byte match forced: operand parentheses are kept (a tuple operand needs them), and a trailing comma in the last element of a list, set, dict or multi-element tuple operand is dropped so the formatter lays the call out afresh (the pilot's hand edit did the same at one site). Draft committed to wip ref refs/wip/w4106 as 1a4fb25cc, parent e5d108026; no tests, CLI, warrants or mutants rows yet. | 2026-12-21T11:00:36Z: 2026-12-21 in a scratch extract of 1a4fb25cc: planner refactored (ruff, mypy strict and 12 tests clean; converge tests still reproduced byte for byte, 15+1 converted, none listed); cli_assertexpect.py written (measure = mypy messages plus ruff S101 isolated), wired in cli.py, cli_typedargs _mypy made public as mypy_messages; 6 CLI tests, reach test row, 18 warrants and 2 rubric rows via gen-warrants; whole pycodemod suite 1163 passed, ruff and mypy clean over 181 files. Mutation grid per new def-site running; cut and review request to follow. | 2026-12-21T11:02:13Z: 2026-12-21 the REAL verb (assert-expect --write, root = converge from a git archive of e5d108026 with its own venv built from the lock, tests = the pre-pilot originals at fd05b0dda) exits 0 and writes test_converge.py (findings 15->0) and test_smoke.py (1->0), both byte for byte the files landed at e5d108026. This is the host's reproduction condition, shown with the verb and not the scratch pipeline. | 2026-12-21T11:08:22Z: 2026-12-21 cut for review: refs/wip/w4106-r2 a0243ad93 tree 98bbb73d1 on e5d108026, stack file stack65 in my scratchpad. 28 new def-sites and 6 declared defects killed, suite 1163, ruff and mypy clean. Guards: shard_dry None; pace guard REFUSES (stack lowers no owed ratchet key). Asked the host which fall it pairs with (lean: entry 2 of the same stack is the scan migration W4103, the stack64 shape). No submit, no slot word. | 2026-12-21T11:19:50Z: 2026-12-21 host ruled pairing (b); review F1 (a rebind of a name the function does not bind makes it local) fixed with libcst ScopeProvider, F2 (None-union helpers) fixed. Re-cut: refs/wip/w4106-r3 8162d74bd tree a645e3bd (entry 1) and refs/wip/w4103-r1 8969bf813 tree f1b1abea (entry 2, tip), stack file stack66 in my scratchpad. Pace guard None and shard gate None on that file. Planner 22 def-sites and 7 declared defects killed, suite 1165, ruff and mypy clean, converge reproduced byte for byte by the real verb again. Rung rehearsal over a tip extract passed. Sent to the host for review; waiting for a slot word.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T10:45:18Z: Host 2026-12-21 after the pilot landed (e5d108026): the codemod's first run over converge tests at fd05b0dda must reproduce converge/tests at e5d108026 byte for byte (test_converge.py and test_smoke.py). The codemod's own checks carry the reveal-control lesson: a migrated dist whose tests run mypy over its own module must read the imported source (W4124). | 2026-12-21T10:45:27Z: Started: reading the W4075 design note section 12 and the pycodemod layout to write the assert-to-expect rule. | 2026-12-21T10:49:19Z: Planner written (assertexpect.py, libcst) and run over converge tests at fd05b0dda through the judge's isort-and-format pass: test_converge.py 15 converted and test_smoke.py 1 converted, both byte-identical to e5d108026. Two decisions the byte match forced: operand parentheses are kept (a tuple operand needs them), and a trailing comma in the last element of a list, set, dict or multi-element tuple operand is dropped so the formatter lays the call out afresh (the pilot's hand edit did the same at one site). Draft committed to wip ref refs/wip/w4106 as 1a4fb25cc, parent e5d108026; no tests, CLI, warrants or mutants rows yet. | 2026-12-21T11:00:36Z: 2026-12-21 in a scratch extract of 1a4fb25cc: planner refactored (ruff, mypy strict and 12 tests clean; converge tests still reproduced byte for byte, 15+1 converted, none listed); cli_assertexpect.py written (measure = mypy messages plus ruff S101 isolated), wired in cli.py, cli_typedargs _mypy made public as mypy_messages; 6 CLI tests, reach test row, 18 warrants and 2 rubric rows via gen-warrants; whole pycodemod suite 1163 passed, ruff and mypy clean over 181 files. Mutation grid per new def-site running; cut and review request to follow. | 2026-12-21T11:02:13Z: 2026-12-21 the REAL verb (assert-expect --write, root = converge from a git archive of e5d108026 with its own venv built from the lock, tests = the pre-pilot originals at fd05b0dda) exits 0 and writes test_converge.py (findings 15->0) and test_smoke.py (1->0), both byte for byte the files landed at e5d108026. This is the host's reproduction condition, shown with the verb and not the scratch pipeline. | 2026-12-21T11:08:22Z: 2026-12-21 cut for review: refs/wip/w4106-r2 a0243ad93 tree 98bbb73d1 on e5d108026, stack file stack65 in my scratchpad. 28 new def-sites and 6 declared defects killed, suite 1163, ruff and mypy clean. Guards: shard_dry None; pace guard REFUSES (stack lowers no owed ratchet key). Asked the host which fall it pairs with (lean: entry 2 of the same stack is the scan migration W4103, the stack64 shape). No submit, no slot word. | 2026-12-21T11:19:50Z: 2026-12-21 host ruled pairing (b); review F1 (a rebind of a name the function does not bind makes it local) fixed with libcst ScopeProvider, F2 (None-union helpers) fixed. Re-cut: refs/wip/w4106-r3 8162d74bd tree a645e3bd (entry 1) and refs/wip/w4103-r1 8969bf813 tree f1b1abea (entry 2, tip), stack file stack66 in my scratchpad. Pace guard None and shard gate None on that file. Planner 22 def-sites and 7 declared defects killed, suite 1165, ruff and mypy clean, converge reproduced byte for byte by the real verb again. Rung rehearsal over a tip extract passed. Sent to the host for review; waiting for a slot word. | 2026-12-21T11:21:29Z: 2026-12-21 SUBMITTED stack66 (W4106 + W4103) under the host's slot word, freeze-ref 8969bf813, background task b9su6trv9; guards read fresh before: origin/main e5d108026, in-gate empty, no bazel, wip tip 8969bf813, pace guard None, shard gate None. | 2026-12-21T11:58:48Z: LANDED by stack66: 8c96b03f3 (tree a645e3bdb, equals the reviewed tree), gate exit 0, pushed e5d108026..67eb6cbd6. Host sent the landed shas. | 2026-12-21T11:59:13Z: CLEANUP: removed my extracts x321, x322, x323, x324 and the tars x321-expect, x321-orig, x321-target, x322, x322-tools, x323, x324 (all under my scratchpad) with plain rm -r by name. Live scan venv re-synced with a normal uv sync --offline --frozen (mikemol-scan, procrun and expect now from the live tree). Extracts x314, x315 and x306 remain (x306 holds the W3464 rungate slice).",
       "issued_at": "2026-12-21T06:17:36Z",
       "minted_during": "interrupt",
       "caused_by": "W4102",
-      "last_worked": "2026-12-21T11:19:50Z",
+      "last_worked": "2026-12-21T11:59:13Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T115848Z"
     },
     {
       "symbol": "W4107",
@@ -90654,6 +90649,100 @@
       "issued_at": "2026-12-21T09:53:13Z",
       "minted_during": "interrupt",
       "caused_by": "amr-skills:W422",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4126",
+      "title": "frontier: tests state their checks through mikemol.expect via assert-expect and the tests/* assert exemption goes, 1 counted to 0",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Extract frontier at the tip, run assert-expect --write, settle each listed site by hand, mypy and ruff and ratchet, rung rehearsal, then the stack with the next dists.",
+      "evidence": "2026-12-21T12:15:16Z: 2026-12-21 CUT as stack67 entry 2: refs/wip/w4126-r1 007826d2f60c82602cf59311b2a2ffb2e3fe872e (tree 12df39e1ac78fc08eb4c5a8589b327daf5f42622, parent 6e3afce60). Verb exit 0, findings 1 to 0 and 21 to 0 (22 asserts, census 22), nothing listed for a hand, no narrowing site. frontier pytest 12 passed (11 plus 1, same names), ruff check and format clean, mypy strict clean, ratchet EMPTY unchanged, whole frontier grid 4 def-sites and 6 declared defects all KILLED. Rung rehearsal over a full extract of the tip with the live frontier venv (expect narrow-installed from the extract after the full listing was taken: 13 packages, mikemol-frontier editable at the live path): pytest 12 passed, ratchet EMPTY, count_test_functions --pairing 12 functions 0 findings. frontier's own mutants_gen packages are not committed at the tip (NEW at both), so no site file changes; the gate checks only the hooks sites. Extracts: x331 (frontier endpoints cvdcore rulerseq expect procrun) and x332 (full tip), mine, to be removed with plain rm -r after the gate; the live frontier venv gets a normal uv sync after the gate.",
+      "issued_at": "2026-12-21T12:06:58Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4075",
+      "last_worked": "2026-12-21T12:15:16Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4127",
+      "title": "endpoints: tests state their checks through mikemol.expect via assert-expect and the tests/* assert exemption goes, 1 counted to 0",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Same recipe as W4126, rehearsal per dist; batch into one stack with W4126 if the guards admit it.",
+      "evidence": "2026-12-21T12:18:25Z: 2026-12-21 BUILT in extract x331 (not cut yet; the cut waits for stack67 to land so its parent is the landed tip): pyproject (mikemol-expect dev edge beside mikemol-fence, uv source, isort known-third-party), BUILD (//expect:expect on the test targets, mypy runner, .venv srcs), uv.lock (uv lock --offline added only mikemol-expect, with fence at ../fence in the extract). assert-expect verb exit 0: findings 4 to 0 (test_parity), 18 to 0 (test_resolve), 1 to 0 (test_smoke), 23 asserts, nothing listed. pytest 30 passed in the extract venv, ruff check and format clean, mypy strict clean, ratchet EMPTY unchanged, count_test_functions --pairing 11 functions 0 findings, whole grid 2 def-sites and 2 declared defects KILLED, 0 survived, 0 errored. Still owed: live-venv rung rehearsal over a full tip extract, the cut, guards, the host's review.",
+      "issued_at": "2026-12-21T12:07:04Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4075",
+      "last_worked": "2026-12-21T12:18:25Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4128",
+      "title": "cvdcore: tests state their checks through mikemol.expect via assert-expect and the tests/* assert exemption goes, 1 counted to 0",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Same recipe as W4126, rehearsal per dist; batch with the dists before it if the guards admit it.",
+      "evidence": "2026-12-21T12:25:50Z: 2026-12-21 BUILT in extract x331, not cut: pyproject (dev edge, uv source; the per-file tests/test_ruler.py entry out), BUILD, uv.lock (only mikemol-expect). Verb exit 0: findings 26 to 0 = census 26, nothing listed. THE VERB LEFT 10 ruff extraneous-parentheses findings in tests/test_ruler.py (ruff measured S101 and mypy only), cleared by ruff check --fix and ruff format in the extract and read back as tool output (carded as W4130); after that ruff check and format clean, pytest 16 passed, mypy strict clean, ratchet EMPTY, pairing 14 functions 0 findings, whole grid 12 declared defects KILLED, 0 survived.",
+      "issued_at": "2026-12-21T12:07:05Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4075",
+      "last_worked": "2026-12-21T12:25:50Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4129",
+      "title": "rulerseq: tests state their checks through mikemol.expect via assert-expect and the tests/* assert exemption goes, 1 counted to 0",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Same recipe as W4126, rehearsal per dist; batch with the dists before it if the guards admit it.",
+      "evidence": "2026-12-21T12:25:49Z: 2026-12-21 BUILT in extract x331, not cut: pyproject (dev edge, uv source; the tests/* entry out, the two src/stubs entries stay so the table stays), BUILD, uv.lock (only mikemol-expect added), verb exit 0: findings 19 to 0 (test_core), 1 (test_dependencies), 1 (test_smoke), 5 (test_ucs), 26 = census 26, nothing listed. pytest 16 passed, ruff check and format clean, mypy strict clean, ratchet EMPTY unchanged, pairing 16 functions 0 findings. Grid running. | 2026-12-21T12:26:28Z: 2026-12-21 whole cvdcore grid: 9 def-sites KILLED, 5 declared defects, 0 survived, 0 errored. Next: cut endpoints, rulerseq and cvdcore as stack68 after stack67r2 lands; rung rehearsal per dist with the live venvs then.",
+      "issued_at": "2026-12-21T12:07:06Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4075",
+      "last_worked": "2026-12-21T12:26:28Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4130",
+      "title": "assert-expect leaves ruff-fixable parentheses (extraneous-parentheses) where it unwraps a parenthesized string operand",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "paydown"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Reproduce on rulerseq's tests/test_ruler.py at the tip: the verb measures mypy and S101 only, so a ruff finding of another rule it introduces is accepted. Either unparenthesize the operand in the planner or have the judge count all ruff findings; add the witness test and declared mutant.",
+      "evidence": "",
+      "issued_at": "2026-12-21T12:21:39Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4129",
       "last_worked": null,
       "ticks_blocked": 0
     }
