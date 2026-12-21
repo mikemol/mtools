@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4121,
+  "counter": 4125,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -55544,11 +55544,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "After W2421 pins a 3.14.7 or later toolchain: in MODULE.bazel set python.toolchain to that version and re-lock every pip.parse (hooks_deps, hooks_dev and each dist's hub) from 3.13 to 3.14 with uv lock for that Python; one dist first (a leaf), measure what breaks, then the rest. Its own gate, quiet host.",
-      "evidence": "2026-11-14T18:12:20Z: 2026-11-14: depends on W2421 (the toolchain pin, itself behind b66). It re-locks every pip.parse, so it touches every dist's lock and changes every target's cache key; it needs its own gate. | 2026-11-18T13:28:19Z: 2026-11-18 PIN INVENTORY (read, for github-b0's floor ruling, operator rows 69229 uuid 5a2ec944 and 170277 uuid 9b7ad6b1: never pin older): where 3.13 lives. MODULE.bazel line 69 python.toolchain(python_version 3.13, is_default) and 3.13 on about 100 pip.parse hubs (lines 83 to 650); rules_py/venv.bzl documents 3.13.13 and 'lib/python3.13' paths in its comments (lines 73, 94, 174, 242 to 243, 282 to 283), so check it for a hardcoded 3.13 path before the flip; each dist's venv_from_hub python_version (hooks/BUILD.bazel lines 564 and 648 read 3.13.13 / 3.13; memres, procrun one each; check_mutants none); hooks/pyproject.toml requires-python >=3.13 (line 17) and its type-checker python_version 3.13 (line 214); the uv venvs under each dist (hooks venv is 3.13.13). MEASURED consequence: the pinned 3.13.13 has NO os.pidfd_open and NO signal.pidfd_send_signal (3.14.7 on this host has both), which forced a raw-syscall shim in W2694. SIZE: large (every hub, every lock, every cache key), not one toolchain line; W2421 entry 1 (the 3.14.10 override, scratch/W2421) is built, the hub flips are not. UNVERIFIED: whether the pinned fleet bin under the luthen-tools live directory is affected: its listing shows five tools (drum, mikemol-katas, mikemol-scan, nemik, nemik-pace) and no interpreter, and I did not read which python each runs.",
+      "evidence": "2026-11-14T18:12:20Z: 2026-11-14: depends on W2421 (the toolchain pin, itself behind b66). It re-locks every pip.parse, so it touches every dist's lock and changes every target's cache key; it needs its own gate. | 2026-11-18T13:28:19Z: 2026-11-18 PIN INVENTORY (read, for github-b0's floor ruling, operator rows 69229 uuid 5a2ec944 and 170277 uuid 9b7ad6b1: never pin older): where 3.13 lives. MODULE.bazel line 69 python.toolchain(python_version 3.13, is_default) and 3.13 on about 100 pip.parse hubs (lines 83 to 650); rules_py/venv.bzl documents 3.13.13 and 'lib/python3.13' paths in its comments (lines 73, 94, 174, 242 to 243, 282 to 283), so check it for a hardcoded 3.13 path before the flip; each dist's venv_from_hub python_version (hooks/BUILD.bazel lines 564 and 648 read 3.13.13 / 3.13; memres, procrun one each; check_mutants none); hooks/pyproject.toml requires-python >=3.13 (line 17) and its type-checker python_version 3.13 (line 214); the uv venvs under each dist (hooks venv is 3.13.13). MEASURED consequence: the pinned 3.13.13 has NO os.pidfd_open and NO signal.pidfd_send_signal (3.14.7 on this host has both), which forced a raw-syscall shim in W2694. SIZE: large (every hub, every lock, every cache key), not one toolchain line; W2421 entry 1 (the 3.14.10 override, scratch/W2421) is built, the hub flips are not. UNVERIFIED: whether the pinned fleet bin under the luthen-tools live directory is affected: its listing shows five tools (drum, mikemol-katas, mikemol-scan, nemik, nemik-pace) and no interpreter, and I did not read which python each runs. | 2026-12-21T10:22:53Z: Host note 2026-12-21: expect's tests/test_static_checks.py _imported() holds dict[str, object] because typing.get_type_hints returns Any on the 3.13 toolchain; on 3.14 annotationlib.get_annotations(format=Format.STRING) gives dict[str, str] with no object. Swap it when the toolchain rises.",
       "issued_at": "2026-11-13T17:27:41Z",
       "minted_during": "interrupt",
       "caused_by": "W2401",
-      "last_worked": "2026-11-18T13:28:19Z",
+      "last_worked": "2026-12-21T10:22:53Z",
       "ticks_blocked": 1,
       "completed": null,
       "weight": 3,
@@ -71727,52 +71727,59 @@
     {
       "symbol": "W3129",
       "title": "Answer github:W148: pinned tools everywhere, enforced by rendered settings, a refusing hook, a fleet witness and skill text",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "github:W148"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "blocked_on": [
+        "W2877"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "When W2877 unblocks (luthen-observability:W2936 renders the pinned hook commands), answer github:W148 with mtools' part: the reference list on W2877, and find or mint the card for the refusing hook that names a non-pinned tool path",
+      "evidence": "2026-12-21T08:36:00Z: Read: github:W148 waits on four peer cards, one of them mtools. mtools' part today is W2877 (reference list of the pinned hook commands luthen's render must carry, blocked on luthen-observability:W2936). I did not find in the queue a card for the refusing hook itself; that is the open question when this answers.",
       "issued_at": "2026-11-28T14:00:50Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T08:36:00Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3130",
       "title": "Answer skills:W89: the Stop hook counts any card marked working as satisfying it, true or not",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T09:04:42Z: no commit: answered by inbox letter to skills (2026-12-21-mtools-stop-hook-no-longer-counts-a-bare-working-mark.md). Read at source: idle_progress.py counts a card advanced only when stamped this turn and finished, or blocked with a named blocker, or cited by a commit trailer (W1950 part 2); a bare working mark no longer quiets the Stop hook. The reconcile read is not in the Stop path; offered as a card if skills wants it.",
       "issued_at": "2026-11-28T14:00:51Z",
       "minted_during": "interrupt",
       "caused_by": "inbox/2026-11-21-skills-stop-hook-counts-a-stale-working-mark.md",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T09:04:42Z",
+      "ticks_blocked": 0,
+      "completed": "20261221T090442Z"
     },
     {
       "symbol": "W3131",
       "title": "Answer nemik: the round check's refusal should name a working UMBRELLA, nemik W2462 and W2407",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "blocked_on": [
+        "W4122"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "Edit round_check.composition on a wip ref: an optional umbrellas map card to open children; a working card outside the round that is an umbrella gets 'is an umbrella (open work under it: up to five children): mark the leaf you are landing' appended; find the caller that reads the queue and give it the edge read; add the test and the mutants row; own stack after stack64 lands",
+      "evidence": "2026-12-21T09:30:47Z: Read round_check.py: the refusal is composition(round_cards, ready, working) at lines 75-105 and names outside cards with no umbrella knowledge. Design: pass an umbrella-to-children map (writer edge read, no round.json change) and append nemik's suggested text per outside umbrella. Not started: hooks/src edits go through a wip ref (W3564) and the gate holds the slot while stack64 runs. | 2026-12-21T09:37:13Z: Blocked on the stack64 landing: the gate holds the slot (task b40bh9r7q) and the edit goes to a wip ref as its own stack after it; design is recorded in the next step.",
       "issued_at": "2026-11-28T14:00:52Z",
       "minted_during": "interrupt",
       "caused_by": "inbox/2026-11-23-nemik-round-check-text-for-a-working-umbrella.md",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T09:37:13Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3132",
@@ -71794,20 +71801,21 @@
     {
       "symbol": "W3133",
       "title": "Answer amr-skills W422: is there a store-capture runner or is building one this fleet's work",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "amr-skills:W422"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T09:53:23Z: no commit: answered by letter to amr-skills inbox (2026-12-21): no store-capture runner appears in mtools or the pinned bin (one unrelated hit, the codemod capture comparer); mtools takes the generic runner as W4125, amr-skills keeps the selectors.",
       "issued_at": "2026-11-28T14:00:55Z",
       "minted_during": "interrupt",
       "caused_by": "inbox/2026-11-26-amr-skills-is-there-a-store-capture-runner-w422.md",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T09:53:23Z",
+      "ticks_blocked": 0,
+      "completed": "20261221T095323Z"
     },
     {
       "symbol": "W3134",
@@ -90193,15 +90201,13 @@
     {
       "symbol": "W4102",
       "title": "Add the assertion-helper dist and migrate converge's tests off the assert statement, one stack",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [
         "paydown"
       ],
-      "blocked_on": [
-        "W4110"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "After the host passes W4075 r2: build the helper dist and the converge codemod in extracts, with the four checks, the full site-packages listing first, then cut one stack for review.",
       "evidence": "2026-12-21T04:36:50Z: Host approved W4075 r2 on 2026-12-21: pilot as written, cut when W4045 has landed and its fall reading is taken. Plan: new dev-only dist named expect (free at 89a7f552f; mikemol-new-dist scaffolds from the pathwalk template, uv.lock generated and read back) with check forms equal, unequal, contains, lacks, same, differs, holds and value forms present, instance, needed; docstring states linecache's multi-line limit; own tests use pytest.raises with match and bare calls. converge: 16 asserts in 2 files, converted by a codemod, four checks, entry dropped, owed 1 to 0. Narrow install into converge's venv after a full site-packages listing to a scratch file. | 2026-12-21T04:42:48Z: helper dist built in a scratch extract: checks.py raises through one NoReturn _fail (no per-helper Raises, no raw string in a raise), ruff check, ruff format and mypy strict clean with NO per-file-ignores, 12 tests pass with no assert statement; still to do after W4045 lands: BUILD, requirements, uv.lock, rows, warrants, converge migration | 2026-12-21T05:01:26Z: helper dist BUILD now differs from converge's BUILD only in the dist name and a comment (no procrun deps, one source root); requirements, uv.lock, rows, warrants still to generate in the scratch extract after W4045 lands | 2026-12-21T06:01:14Z: W4045 landed (fd05b0dda), pilot cut begun. Helper dist in scratch extract: 12 warrants generated, 13 mutants.regex rows (MUTATE_LINT silent), runner grid over the extract: 13 def-sites killed and 13 declared rows killed, 0 survived. Remaining: uv.lock, converge migration, converge dev dependency, then the cut for host review. | 2026-12-21T06:04:25Z: converge migrated in the scratch extract: 16 asserts (15 in test_converge, 1 in test_smoke) to equal/contains/holds/lacks/present; tests 7 pass with the expect source on the path (absolute PYTHONPATH: the runner's temp copy breaks a relative entry); ruff check clean with converge's tests/* assert entry removed; format clean; mypy strict clean, no cast or ignore added; converge grid 3 of 3 killed. Left: converge BUILD/requirements/uv.lock/MODULE.bazel edges for the dev dependency, count census, FULL site-packages listing before any narrow install, the cut. | 2026-12-21T06:09:23Z: 2026-12-21 CUT (stack64, base fd05b0dda): refs/wip/w4102 71c084537 (tree ea0d7f967), refs/wip/w4105 0700ffa55 (tree f32c998f2, the tip). Pace guard None and shard dry check None on the stack file. Census of converge/pyproject.toml 1 to 0; expect/pyproject.toml 0. Extracts in the session scratchpad: x311 (pilot, kept until landing), x312 (origin/main root files plus converge, kept), x313 (sweep subtree, kept); W4045 extracts x307 to x310 and their tars REMOVED with plain rm. Sent to the host for review; no slot word. | 2026-12-21T06:18:51Z: 2026-12-21 RE-CUT after host REVISE (R1 to R5): the helper API is now a receiver (That(x).equals(y), Having(c).contains(x)) so strict_equality still refuses a non-overlapping comparison; a static test runs mypy over one snippet and six declared rows widen the operand to object and are killed by it; real unreadable-source test; one _calling_statement() -> str; _fail hides its frame. Pytest 14 passed, ruff and mypy strict clean with no exemption, grid 14 def-sites and 19 declared rows killed. New chain: refs/wip/w4102 ac4344649 (tree fa840c0c1), refs/wip/w4105 f151aee63 (tree 26ebfa582). First cut kept at refs/wip/w4102-r1 and w4105-r1. Pace guard None, shard dry None. Design note section 12 records the revision. | 2026-12-21T06:21:11Z: 2026-12-21 host review PASS and SLOT WORD for stack64; SUBMITTED to the gate on base fd05b0dda with --freeze-ref f151aee63 (trees fa840c0c1 and 26ebfa582 to land plus queue files); slot word spent. Gate-first risks the host accepted: the static test's MYPYPATH under bazel runfiles, the two new hubs, //expect:expect as a dev dependency, the venv_from_hub srcs label; a red gate is a finding on those. | 2026-12-21T06:22:46Z: 2026-12-21 stack64 REFUSED before the gate (W1704): expect/.venv/bin/mypy missing in the live tree, so a tip that declares mutants for a new dist cannot be planted; rc=1, nothing landed, HEAD fd05b0dda; slot word spent. Brought to the host unadjusted with options (a) empty mutants.regex at birth and rows in a follow-up, (b) build the venv first, (c) W1704 reads a new dist's venv from the stack's tree. No resubmit, no workaround. | 2026-12-21T06:27:34Z: First submit refused by the types pre-gate check (new dist declaring [tool.mypy] has no live venv), not by declared mutants; ruling (a) would not clear it; host asked to choose between landing W4110 first and a no-[tool.mypy] re-cut. Stack held as cut: refs/wip/w4102 and refs/wip/w4105.",
       "issued_at": "2026-12-21T04:34:24Z",
@@ -90263,11 +90269,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Cut with W4102 as one stack: converge tests, pyproject, BUILD, uv.lock; converge/pyproject.toml counted 1 to 0.",
-      "evidence": "2026-12-21T06:09:24Z: cut as the second entry of stack64 with W4102: refs/wip/w4105 0700ffa55, tree f32c998f2; converge/pyproject.toml census 1 to 0; sixteen asserts migrated; ruff, mypy strict and the grid clean in the scratch extract | 2026-12-21T06:18:52Z: 2026-12-21 re-cut: sixteen sites re-mapped to the receiver form (That/Having/holds/present); 7 pass, ruff, format and mypy strict clean with strict_equality, grid 3 of 3 killed; tip refs/wip/w4105 f151aee63 tree 26ebfa582",
+      "evidence": "2026-12-21T06:09:24Z: cut as the second entry of stack64 with W4102: refs/wip/w4105 0700ffa55, tree f32c998f2; converge/pyproject.toml census 1 to 0; sixteen asserts migrated; ruff, mypy strict and the grid clean in the scratch extract | 2026-12-21T06:18:52Z: 2026-12-21 re-cut: sixteen sites re-mapped to the receiver form (That/Having/holds/present); 7 pass, ruff, format and mypy strict clean with strict_equality, grid 3 of 3 killed; tip refs/wip/w4105 f151aee63 tree 26ebfa582 | 2026-12-21T09:23:40Z: stack65 landed (7c446f0c9). Stack64 rebuilt onto it by git objects only (merge-tree, commit-tree), messages unchanged: refs/wip/w4102-r2 dd0c0361c68153688098a0be48bf56b5ff4fb9cd (tree 334bab77), refs/wip/w4105-r2 fcb6af8f15755bc71db7f8702637c9dfbf1225d8 (tree b4b66b25). Checked: each path of the old patches has the same blob at the new tips (0 differ, 19 and 24 paths), the new patches touch no path outside the old ones, and old tip vs new tip names only the 41 paths of the stack65 base move. pace_guard_stack None, shard_dry None. Submit binary is the hooks venv, editable from the live checkout at 7c446f0c9, whose stacktypes has build_environment; the luthen-tools nemik copy does not but is not what runs. Awaiting host PASS and a slot word.",
       "issued_at": "2026-12-21T06:05:43Z",
       "minted_during": "interrupt",
       "caused_by": "W4102",
-      "last_worked": "2026-12-21T06:18:52Z",
+      "last_worked": "2026-12-21T09:23:40Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -90348,7 +90354,7 @@
     {
       "symbol": "W4110",
       "title": "Stack pre-gate types and mutants checks judge a new dist from the stack's own tree, not the live checkout's dist venv",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W4102"
       ],
@@ -90357,69 +90363,71 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read stacktypes tests and the snapshot module; write the three witnesses as tests first; build the venv from the tip uv.lock via runproc; find the paired hooks fall with owed_keys and falls_check",
-      "evidence": "2026-12-21T06:27:21Z: stack64 first submit refused before the gate by the TYPES check (stacktypes.real_types, line 174-177), not by declared mutants: the line was 'expect: <checkout>/expect/.venv/bin/mypy is missing: build it (the dist declares [tool.mypy])'. The check reads the live checkout dist venv, so a new dist that declares [tool.mypy] is refused on its first landing whatever mutants.regex holds. The refused-stack summary line says 'declares mutants that cannot be planted' for every pre-gate refusal, which misled the diagnosis. The mutation lint (stackmutants.real_lint) uses the mutation venv, which exists, and raised nothing. | 2026-12-21T06:29:43Z: Host ruling on github:W120: land W4110 first, then resubmit stack64 unchanged (ac4344649 / f151aee63) on a fresh slot word; the 19 rows go back into stack64 as cut. Fix shape: the types check stops reading the live checkout dist venv for every dist; it builds the mypy env beside the snapshot from the tip's own uv.lock, offline and frozen (uv sync --offline --frozen into a venv under the snapshot parent), with W3984 sibling staging kept ahead of it. A wheel missing from the offline cache refuses by name. Witnesses: (i) a stack creating a new dist that declares [tool.mypy] passes the pre-gate check; (ii) a dist whose live venv is stale against its own lock is judged by the lock; (iii) a missing cached wheel refuses naming the package. Skipping the check for a new dist is refused. Pace carrier: pair with a real owed-key fall in the hooks lane, quote pace_guard_stack and shard_dry on the exact stack file; do not invent a fall. | 2026-12-21T06:58:25Z: stack65 cut on base fd05b0dda: w4111 9512572cc27d2ef89a13de842c53fdebf4cd7abb (tree bb69c21e), w4110 e0d56d99ca889a2bdc5659215b2244c385393142 (tree 61a445ed), w4112 3d33f05fe12ab84dd6f6565fbe519653b156617f (tree 29677a6c), w4113 eeb148c23c322199c784f3a94c4497587bc03bf8 (tree c608eb32); tip is the w4113 sha. Witness: real_types over all 40 mypy-declaring dists ok (1.0 to 12.6 CPU s each); over the stack64 tip expect ok 2.9 CPU s and converge ok 1.7. Awaiting host review; no slot word. | 2026-12-21T06:59:38Z: Cut as stack65; the wait for host review and a slot word is W4114. | 2026-12-21T07:05:34Z: Host review F1 fixed: real_types resolves uv once with shutil.which and refuses each declaring dist with uv is not installed when it resolves to nothing; tests (bare name and absolute path, two dists) and rows a-missing-uv-is-run-anyway, uv-is-handed-over-unresolved, all killed. Re-cut stack65 on fd05b0dda: w4111 2d28d1fbd5bb18246e91b30ccbe712c126997288 (tree bb69c21e), w4110 252be6720461ddec649eb400734f69f317109499 (tree 09b64ced), w4112 6d90468add3fbb93f9140f96ed9e173edc91b5ea (tree 1747a1b5), w4113 7d39e50084f212285888707651e4b62aad6c5e2f (tree 69230cac). Sibling real_lint card: W4115. | 2026-12-21T07:16:30Z: First submit of stack65 refused pre-suite (stale stacktypes sites BUILD); r2 cut waits on W4116. | 2026-12-21T08:04:21Z: stack65 r2 refused by the hermetic suite on the stream_lines per-site target (W4113); ruling wait is W4119.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T06:27:21Z: stack64 first submit refused before the gate by the TYPES check (stacktypes.real_types, line 174-177), not by declared mutants: the line was 'expect: <checkout>/expect/.venv/bin/mypy is missing: build it (the dist declares [tool.mypy])'. The check reads the live checkout dist venv, so a new dist that declares [tool.mypy] is refused on its first landing whatever mutants.regex holds. The refused-stack summary line says 'declares mutants that cannot be planted' for every pre-gate refusal, which misled the diagnosis. The mutation lint (stackmutants.real_lint) uses the mutation venv, which exists, and raised nothing. | 2026-12-21T06:29:43Z: Host ruling on github:W120: land W4110 first, then resubmit stack64 unchanged (ac4344649 / f151aee63) on a fresh slot word; the 19 rows go back into stack64 as cut. Fix shape: the types check stops reading the live checkout dist venv for every dist; it builds the mypy env beside the snapshot from the tip's own uv.lock, offline and frozen (uv sync --offline --frozen into a venv under the snapshot parent), with W3984 sibling staging kept ahead of it. A wheel missing from the offline cache refuses by name. Witnesses: (i) a stack creating a new dist that declares [tool.mypy] passes the pre-gate check; (ii) a dist whose live venv is stale against its own lock is judged by the lock; (iii) a missing cached wheel refuses naming the package. Skipping the check for a new dist is refused. Pace carrier: pair with a real owed-key fall in the hooks lane, quote pace_guard_stack and shard_dry on the exact stack file; do not invent a fall. | 2026-12-21T06:58:25Z: stack65 cut on base fd05b0dda: w4111 9512572cc27d2ef89a13de842c53fdebf4cd7abb (tree bb69c21e), w4110 e0d56d99ca889a2bdc5659215b2244c385393142 (tree 61a445ed), w4112 3d33f05fe12ab84dd6f6565fbe519653b156617f (tree 29677a6c), w4113 eeb148c23c322199c784f3a94c4497587bc03bf8 (tree c608eb32); tip is the w4113 sha. Witness: real_types over all 40 mypy-declaring dists ok (1.0 to 12.6 CPU s each); over the stack64 tip expect ok 2.9 CPU s and converge ok 1.7. Awaiting host review; no slot word. | 2026-12-21T06:59:38Z: Cut as stack65; the wait for host review and a slot word is W4114. | 2026-12-21T07:05:34Z: Host review F1 fixed: real_types resolves uv once with shutil.which and refuses each declaring dist with uv is not installed when it resolves to nothing; tests (bare name and absolute path, two dists) and rows a-missing-uv-is-run-anyway, uv-is-handed-over-unresolved, all killed. Re-cut stack65 on fd05b0dda: w4111 2d28d1fbd5bb18246e91b30ccbe712c126997288 (tree bb69c21e), w4110 252be6720461ddec649eb400734f69f317109499 (tree 09b64ced), w4112 6d90468add3fbb93f9140f96ed9e173edc91b5ea (tree 1747a1b5), w4113 7d39e50084f212285888707651e4b62aad6c5e2f (tree 69230cac). Sibling real_lint card: W4115. | 2026-12-21T07:16:30Z: First submit of stack65 refused pre-suite (stale stacktypes sites BUILD); r2 cut waits on W4116. | 2026-12-21T08:04:21Z: stack65 r2 refused by the hermetic suite on the stream_lines per-site target (W4113); ruling wait is W4119. | 2026-12-21T09:19:48Z: Landed 2979fb54dc74a19800262e6208487127deacb7ae (tree 09b64ced, as reviewed). Next: stack64 resubmits unchanged (freeze-ref f151aee63) on a fresh slot word, which is its witness (i). The sibling check card is W4115.",
       "issued_at": "2026-12-21T06:27:16Z",
       "minted_during": "interrupt",
       "caused_by": "github:W120",
-      "last_worked": "2026-12-21T08:04:21Z",
+      "last_worked": "2026-12-21T09:19:48Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T091948Z"
     },
     {
       "symbol": "W4111",
       "title": "stackrun's pre-gate refusal line names the check that refused, types or mutants, from the lint's own prefix and not a fixed mutants sentence",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read stackrun refusal line at the pre-gate site and the lint problem prefixes; write a test per check first",
-      "evidence": "2026-12-21T06:59:48Z: Cut: refs/wip/w4111 9512572cc27d2ef89a13de842c53fdebf4cd7abb, tree bb69c21e4f209162920ceeee2bd607801265c3ab, entry 1 of stack65 (tip eeb148c23); wait is W4114.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T06:59:48Z: Cut: refs/wip/w4111 9512572cc27d2ef89a13de842c53fdebf4cd7abb, tree bb69c21e4f209162920ceeee2bd607801265c3ab, entry 1 of stack65 (tip eeb148c23); wait is W4114. | 2026-12-21T09:19:47Z: Landed cef9c59a90bc1ca47c43f4cf383a5710693ed5c3 (tree bb69c21e, as reviewed) in stack65, pushed to origin/main with 7c446f0c9.",
       "issued_at": "2026-12-21T06:29:44Z",
       "minted_during": "interrupt",
       "caused_by": "github:W120",
-      "last_worked": "2026-12-21T06:59:48Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T09:19:47Z",
+      "ticks_blocked": 0,
+      "completed": "20261221T091947Z"
     },
     {
       "symbol": "W4112",
       "title": "hooks stackrun no_flaked has a test and leaves the mutants baseline, the pace carrier of the types-check stack",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Land with the W4111 and W4110 stack: test_stackrun_flaked.py kills no_flaked, the baseline falls 30 to 29 by --write-baseline",
-      "evidence": "2026-12-21T06:59:50Z: Cut: refs/wip/w4112 3d33f05fe12ab84dd6f6565fbe519653b156617f, tree 29677a6c96c8cdd347eb63532d1d0ed44561841b, entry 3 of stack65 (tip eeb148c23); carries every generated file once; baseline 30 to 29; wait is W4114. | 2026-12-21T07:15:53Z: stack65 first submit (tip 7d39e5008) REFUSED before the suite, nothing landed, HEAD fd05b0dda: hooks sites follow the graph (mutants_gen --check) reported stacktypes sites BUILD.bazel stale. Cause (mine): the two F1 declared rows were added to mutants.regex and mutants_gen was not re-run after them; gen_warrants and the diff list were. Fix: regenerated, one file differs, hooks sites stacktypes BUILD.bazel, named in entry 3 already. r2 chain: w4111-r2 c8eb707f, w4110-r2 e02aac1b, w4112-r2 605c4d1b (tree 8d4d699d), w4113-r2 6f6d0962 (tree a5428471). Brought to host unadjusted; no resubmit without ruling and fresh slot word.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T06:59:50Z: Cut: refs/wip/w4112 3d33f05fe12ab84dd6f6565fbe519653b156617f, tree 29677a6c96c8cdd347eb63532d1d0ed44561841b, entry 3 of stack65 (tip eeb148c23); carries every generated file once; baseline 30 to 29; wait is W4114. | 2026-12-21T07:15:53Z: stack65 first submit (tip 7d39e5008) REFUSED before the suite, nothing landed, HEAD fd05b0dda: hooks sites follow the graph (mutants_gen --check) reported stacktypes sites BUILD.bazel stale. Cause (mine): the two F1 declared rows were added to mutants.regex and mutants_gen was not re-run after them; gen_warrants and the diff list were. Fix: regenerated, one file differs, hooks sites stacktypes BUILD.bazel, named in entry 3 already. r2 chain: w4111-r2 c8eb707f, w4110-r2 e02aac1b, w4112-r2 605c4d1b (tree 8d4d699d), w4113-r2 6f6d0962 (tree a5428471). Brought to host unadjusted; no resubmit without ruling and fresh slot word. | 2026-12-21T09:19:50Z: Landed ef61934f9ba5881b48613e909d8fc6ba88e9bfdd (tree 0a2c487f, as reviewed): hooks/mutants-baseline.txt 30 to 29.",
       "issued_at": "2026-12-21T06:48:35Z",
       "minted_during": "interrupt",
       "caused_by": "W4110",
-      "last_worked": "2026-12-21T07:15:53Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T09:19:50Z",
+      "ticks_blocked": 0,
+      "completed": "20261221T091950Z"
     },
     {
       "symbol": "W4113",
       "title": "hooks gates the heaviest cell of mutants shard 305 as its own per-site target",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Add runproc stream_lines to hooks/gated-sites.txt, regenerate gated_sites.bzl and the per-site BUILD, carry hooks/BUILD.bazel with a comment; stack65 entry 4",
-      "evidence": "2026-12-21T06:58:24Z: Cut in stack65 as entry 4 of W4111, W4110, W4112, W4113 on base fd05b0dda: refs/wip/w4113 = eeb148c23c322199c784f3a94c4497587bc03bf8 (tree c608eb32943d751723bb3b2dc25f84df7b7d4b83); names hooks/BUILD.bazel, gated-sites.txt, gated_sites.bzl; the runproc site file with tags = [] rides in entry 3 (one path, one entry). Guards on the exact stack file: pace_guard_stack None, shard_dry None (before this entry shard_dry refused: mutants_305 164 CPU s of 300, stream_lines 72 s). | 2026-12-21T08:04:14Z: stack65 r2 (tip 6f6d09620) REFUSED by the hermetic suite, nothing landed, HEAD fd05b0dda: the per-site target for runproc stream_lines came out ERRORED (no control line; suite did not run) and rose against the empty site baseline. In shard 305 the cell reads 71.5 CPU s and is killed, not baselined. Per-cell readings of shard 305: stream_lines 71.5, an-in-child-gets-an-empty-environment 66.0, loadwait gave-up-unsaid 11.6, commit_withdraw withdraw_settled 11.3, beat run 1.6, requeue restart 1.3, consolescripts 0.6. Local reproduction in a full extract was inconclusive (a control failed for want of other dists). Brought to the host with options A to D; recommendation A (gate the 66 s declared row instead); no resubmit without ruling and a fresh slot word. | 2026-12-21T08:13:20Z: Re-cut r3 per host ruling 2: gates loadwait gave-up-unsaid and commit_withdraw withdraw_settled; refs w4111-r3 34dcf612 (tree bb69c21e), w4110-r3 79cec02e (tree 09b64ced), w4112-r3 01e10075 (tree 0a2c487f), w4113-r3 ab97240b4c4901fb752a7adcea66ac196a5d0c7f (tree 3a4b682e). shard_dry None, pace_guard_stack None on the exact stack file; mutants_gen --check, importdag graph --check, gen_warrants dry clean as last steps.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T06:58:24Z: Cut in stack65 as entry 4 of W4111, W4110, W4112, W4113 on base fd05b0dda: refs/wip/w4113 = eeb148c23c322199c784f3a94c4497587bc03bf8 (tree c608eb32943d751723bb3b2dc25f84df7b7d4b83); names hooks/BUILD.bazel, gated-sites.txt, gated_sites.bzl; the runproc site file with tags = [] rides in entry 3 (one path, one entry). Guards on the exact stack file: pace_guard_stack None, shard_dry None (before this entry shard_dry refused: mutants_305 164 CPU s of 300, stream_lines 72 s). | 2026-12-21T08:04:14Z: stack65 r2 (tip 6f6d09620) REFUSED by the hermetic suite, nothing landed, HEAD fd05b0dda: the per-site target for runproc stream_lines came out ERRORED (no control line; suite did not run) and rose against the empty site baseline. In shard 305 the cell reads 71.5 CPU s and is killed, not baselined. Per-cell readings of shard 305: stream_lines 71.5, an-in-child-gets-an-empty-environment 66.0, loadwait gave-up-unsaid 11.6, commit_withdraw withdraw_settled 11.3, beat run 1.6, requeue restart 1.3, consolescripts 0.6. Local reproduction in a full extract was inconclusive (a control failed for want of other dists). Brought to the host with options A to D; recommendation A (gate the 66 s declared row instead); no resubmit without ruling and a fresh slot word. | 2026-12-21T08:13:20Z: Re-cut r3 per host ruling 2: gates loadwait gave-up-unsaid and commit_withdraw withdraw_settled; refs w4111-r3 34dcf612 (tree bb69c21e), w4110-r3 79cec02e (tree 09b64ced), w4112-r3 01e10075 (tree 0a2c487f), w4113-r3 ab97240b4c4901fb752a7adcea66ac196a5d0c7f (tree 3a4b682e). shard_dry None, pace_guard_stack None on the exact stack file; mutants_gen --check, importdag graph --check, gen_warrants dry clean as last steps. | 2026-12-21T09:19:51Z: Landed 7c446f0c946f35004900fb280dd6fab50592c446 (tree 330cc27e: the reviewed tree 3a4b682e plus the two queue files only, checked by diff). Shard 305 should read about 141 s in the gate's next reading; the runproc cells stay in it until W4121; W4120 stays open.",
       "issued_at": "2026-12-21T06:56:07Z",
       "minted_during": "interrupt",
       "caused_by": "W4110",
-      "last_worked": "2026-12-21T08:13:20Z",
+      "last_worked": "2026-12-21T09:19:51Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261221T091951Z"
     },
     {
       "symbol": "W4114",
@@ -90539,20 +90547,21 @@
     {
       "symbol": "W4120",
       "title": "mutate_runner prints pytest's exit code and the last lines of its output when a cell is ERRORED, so a suite that did not run says why",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "check_mutants"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Make the ERRORED path in the runner write the suite's returncode and its last 15 output lines into the cell's note; test with a planted suite that dies at collection",
-      "evidence": "2026-12-21T08:13:19Z: Host ruling: the landing of W4113 option 2 does not close this card; the unexplained part (the failing site log showed no control line) stays open. W4120 ranks ahead of any per-site gating of a cell whose cone includes test_bar_fires.",
+      "next_bounded_step": "Read the runner's ERRORED path (verdict at 798-823, call site 1264-1271, note/killer_note) and test_mutate_runner.py; write the change in a scratch extract as a pycodemod-free edit; needs a pace carrier in check_mutants",
+      "evidence": "2026-12-21T08:13:19Z: Host ruling: the landing of W4113 option 2 does not close this card; the unexplained part (the failing site log showed no control line) stays open. W4120 ranks ahead of any per-site gating of a cell whose cone includes test_bar_fires. | 2026-12-21T08:34:26Z: Read: a cell's note comes from note() into the cell line (killer_note for a vouched kill, the CPU-limit note for a timeout), but a cell the verdict calls errored (verdict, mutate_runner 798-823, call site 1264-1271) adds no note at all, and the control's lines in _baseline_fails go straight to stdout, not the cell's note. So an errored cell's line says nothing of the suite's exit code or last output. Design: at the call site add note(errored_note(proc)) giving rc and the last 15 non-empty output lines for result errored, and the same for a failed control; test with a planted suite whose summary is an error with no failed. Needs a pace carrier in check_mutants; not started until stack65 lands.",
       "issued_at": "2026-12-21T08:09:37Z",
       "minted_during": "interrupt",
       "caused_by": "W4113",
-      "last_worked": "2026-12-21T08:13:19Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-21T08:34:26Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4121",
@@ -90571,6 +90580,83 @@
       "minted_during": "interrupt",
       "caused_by": "W4113",
       "last_worked": "2026-12-21T08:13:18Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4122",
+      "title": "Host read of stack64 r2 (tip fcb6af8f1) and a fresh slot word",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "expect"
+      ],
+      "blocked_on": [
+        "Host slot word for the stack64 r3 chain (tip 5a44aa2d3) after review"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "On PASS and a slot word: fresh guard reads, submit with freeze-ref fcb6af8f15755bc71db7f8702637c9dfbf1225d8",
+      "evidence": "2026-12-21T09:24:04Z: Rebuild evidence and the install answer sent to the host; no slot word held. | 2026-12-21T09:30:31Z: Host ruled items 1, 2 and the expect half of importdag not applicable and gave GO; submitted stack64 with freeze-ref fcb6af8f1 after fresh guards: origin/main 7c446f0c9, in-gate [], no bazel, wip tip fcb6af8f1, pace guard None, shard gate None. | 2026-12-21T09:31:38Z: Stack64 gate submit refused at pre-commit: expect/.venv/bin/ruff not found (the ratchet loop reads ruff from the live checkout dist venv; expect is new in commit 2 and has none; converge and hooks have one). Nothing landed, HEAD 7c446f0c9, slot word spent, no resubmit. Reported to the host with the full refusal lines. | 2026-12-21T09:34:27Z: Host ruled build expect/.venv as host state from the reviewed lock. Built with uv sync --offline --frozen --no-install-project in scratchpad extract x317 (expect/ at fcb6af8f1), UV_PROJECT_ENVIRONMENT the live expect/.venv: ruff 0.16.6, mypy 2.4.0, python 3.14.7; converge venv tools present; git status of expect empty. Fresh guards: origin/main 7c446f0c9, in-gate empty, no bazel, wip tip fcb6af8f1. Structural fix carded W4124. Asked the host for a fresh slot word; x317 and x317.tar to be removed after landing. | 2026-12-21T09:36:22Z: Host gave the stack64 slot word after the venv; pace_guard_stack None and shard_dry None right before the submit, origin/main 7c446f0c9; submitted with freeze-ref fcb6af8f1, background task b40bh9r7q. | 2026-12-21T09:47:45Z: Second stack64 submit refused by one rung, converge pytest: ModuleNotFoundError No module named mikemol.expect in tests/test_converge.py and tests/test_smoke.py. Commit 2 adds mikemol-expect to converge dev deps as a path source; the live converge venv was built at the old lock. Nothing landed, HEAD 7c446f0c9, slot word spent, no resubmit. My pre-slot check tested tool presence only, not the packages the tip lock names. Reported to the host with a proposed uv sync repair. | 2026-12-21T09:50:22Z: Host approved the converge venv repair. Ran uv sync --offline --frozen --no-install-project in a git-archive extract of fcb6af8f1 (scratchpad directory x318, full tree) with the live converge venv as the environment: installed mikemol-expect 0.1.0 as a NON-editable copy (direct_url dir_info editable false; RECORD paths are inside site-packages), and uninstalled the editable mikemol-converge, since the project is not installed. Import check from a script file prints a site-packages path. Rehearsal over x318 with live venvs: converge pytest 7 passed, expect pytest 14 passed, ratchet per dist baseline EMPTY 0 keys, all exit 0. Recovery if stack64 never lands: re-sync the live converge venv from main's converge uv.lock (uv sync --offline --frozen in converge at main), which drops mikemol-expect and restores the project install. Extract directories to remove after landing: x317, x318, x316 and their tars. | 2026-12-21T09:52:07Z: Host gave the third stack64 slot word after the converge venv sync and rung rehearsal; pace_guard_stack None, shard_dry None, origin/main 7c446f0c9; submitted with freeze-ref fcb6af8f1. | 2026-12-21T10:08:53Z: Third stack64 submit refused by the hermetic suite target //expect:mutants: 14 def-sites killed, 13 of 19 declared regex defects killed, 6 survived (equals, not-equals, is-same, not-same takes-any-expected; contains, lacks takes-any-part), all six RISE against the empty baseline. They rewrite an annotation T to object and only tests/test_static_checks.py (mypy over a snippet via MYPYPATH) can see them; cause not reproduced, resolution-path hypothesis unproven. Nothing landed, HEAD 7c446f0c9, slot word spent. Converge venv re-synced to main after the refusal. Pre-commit rungs and converge and expect pytest and ratchet passed. | 2026-12-21T10:20:56Z: Host ruled (a): fix test_static_checks, rows kept. Read from git objects: the runner copies the tree and writes the mutant into the copy with PYTHONPATH work/src first; the bazel venv symlinks the dist sources into site-packages. Measured with mypy 2.4.0: a pristine installed copy beats a MYPYPATH hit (reveal expected T); PYTHONPATH naming the mutated tree or no-site-packages makes the mutated copy win. Sandbox survival NOT reproduced (old test with an installed copy killed the equals row locally). Fix: no-site-packages plus a reveal_type control comparing mypy's annotation with the imported module's, teeth shown. Re-cut: entry 1 932f0101a tree ee2f2a1fd (only expect/tests/test_static_checks.py differs from dd0c0361c), entry 2 5a44aa2d3 tree 1c48a8b2e; stack file stack64r3. Rehearsal over extract x320 all zero; expect grid under two interpreters 14 killed 19 regex killed 0 survived; pace and shard None. Extract directories to remove after landing: x316 x317 x318 x319 g319 x320 and tars. | 2026-12-21T10:22:52Z: Host passed r3 and gave the slot word; pace_guard_stack None, shard_dry None, origin/main 7c446f0c9, in-gate empty, no bazel, wip tip 5a44aa2d3; submitted stack64r3 with freeze-ref 5a44aa2d3. If the six survive again, bring it to the host first.",
+      "issued_at": "2026-12-21T09:23:58Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4105",
+      "last_worked": "2026-12-21T10:22:52Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4123",
+      "title": "The submit tool is an editable install over the live checkout, correct only while that checkout is clean at the landed HEAD",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Name which imports of hooks/.venv/bin/mikemol-commit resolve to the live checkout, and whether the submit can run from the frozen tip instead",
+      "evidence": "",
+      "issued_at": "2026-12-21T09:28:44Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4124",
+      "title": "The gate's per-dist tools come from an environment built from the tip's own uv.lock, so a dist's first stack needs no host venv",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Fixed means the gate's per-dist environment carries every package the tip's lock names and a sibling path source comes from the snapshot's src (as W3984 did for the types check). Until then the pre-slot check is a rung rehearsal: run each per-dist pre-commit rung (pytest per line 668, ratchet per 1228-1229) over an extract of the tip with the live venvs, not a tool-presence check",
+      "evidence": "2026-12-21T09:47:47Z: Second birth-order refusal of the class: the live converge venv lacked mikemol-expect, the dev dependency the stack's own converge lock adds, so converge pytest failed at collection. The pre-slot check must compare each touched dist venv against its tip lock, not only test that ruff, mypy and python3 exist. | 2026-12-21T09:50:23Z: Host 2026-12-21: the presence check let the converge dev-dependency miss through; the interim check is the rung rehearsal.",
+      "issued_at": "2026-12-21T09:34:09Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": "2026-12-21T09:50:23Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4125",
+      "title": "Design a store-capture runner: a declared row selector in, a sorted capture file out, refusing on a failed or empty read",
+      "status": "ready",
+      "enables": [
+        "amr-skills:W422"
+      ],
+      "touches": [
+        "hermeticity"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write the design note under .claude/design: selector declaration format, canonical sort, refusal cases, where the live step runs outside the cache; then card the dist",
+      "evidence": "",
+      "issued_at": "2026-12-21T09:53:13Z",
+      "minted_during": "interrupt",
+      "caused_by": "amr-skills:W422",
+      "last_worked": null,
       "ticks_blocked": 0
     }
   ],

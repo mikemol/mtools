@@ -12101,3 +12101,25 @@
 2026-12-21T08:09:38Z  interrupt W4121 minted    -         "mutants_gen per-site targets for runproc cells list test_bar_fires but not the dist-wide files it reads, so the site is red unmutated"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4113
 2026-12-21T08:15:35Z  status W4110 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-21T08:15:35Z  status W4119 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T08:34:14Z  status W4120 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T08:36:00Z  status W3129 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:04:42Z  status W3130 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:19:47Z  status W4111 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:19:48Z  status W4102 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:19:48Z  status W4110 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:19:50Z  status W4112 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:19:51Z  status W4113 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:23:58Z  interrupt W4122 minted    -         "Host read of stack64 r2 (tip fcb6af8f1) and a fresh slot word"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4105
+2026-12-21T09:24:04Z  status W4122 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:28:44Z  interrupt W4123 minted    -         "The submit tool is an editable install over the live checkout, correct only while that checkout is clean at the landed HEAD"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-21T09:30:31Z  status W4122 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:31:38Z  status W4122 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:34:09Z  interrupt W4124 minted    -         "The gate's per-dist tools come from an environment built from the tip's own uv.lock, so a dist's first stack needs no host venv"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-21T09:36:22Z  status W4122 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:37:13Z  status W3131 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:47:45Z  status W4122 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:52:07Z  status W4122 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T09:53:13Z  interrupt W4125 minted    -         "Design a store-capture runner: a declared row selector in, a sorted capture file out, refusing on a failed or empty read"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=amr-skills:W422
+2026-12-21T09:53:23Z  status W3133 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T10:08:53Z  status W4122 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T10:22:52Z  status W4122 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
