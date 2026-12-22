@@ -13,6 +13,7 @@ rosters drift apart.
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.ledger import finding_census
 
@@ -48,33 +49,33 @@ _SUBSTRATE_ORDER: tuple[str, ...] = (
 def test_an_absent_declared_kind_gets_a_zero_row() -> None:
     """`refuses` is absent from the input and still reported, at zero: THE LOAD-BEARING ARM."""
     got = dict(finding_census.rows(_PARTIAL))
-    assert got.get("refuses") == 0
-    assert all(kind in got for kind in finding_census.KIND_ORDER)
-    assert got.get("selftest") == len(_SELFTESTS)
+    That(got.get("refuses")).equals(0)
+    needed(all(kind in got for kind in finding_census.KIND_ORDER))
+    That(got.get("selftest")).equals(len(_SELFTESTS))
 
 
 def test_a_surplus_kind_is_reported_after_the_declared_rows() -> None:
     """A kind no declaration names is reported, never dropped; the declared rows lead."""
     table = finding_census.rows(_PARTIAL)
-    assert dict(table).get(_SURPLUS_KIND) == len(_SURPLUS)
+    That(dict(table).get(_SURPLUS_KIND)).equals(len(_SURPLUS))
     kinds = [kind for kind, _ in table]
-    assert kinds[: len(finding_census.KIND_ORDER)] == list(finding_census.KIND_ORDER)
+    That(kinds[: len(finding_census.KIND_ORDER)]).equals(list(finding_census.KIND_ORDER))
 
 
 def test_behavioural_is_the_prefix_before_mode_undocumented() -> None:
     """The behavioural kinds are a PREFIX of the order, cut at `mode_undocumented`."""
     order = finding_census.KIND_ORDER
     kinds = finding_census.BEHAVIOURAL
-    assert order[: len(kinds)] == kinds
-    assert order[len(kinds)] == finding_census.FIRST_UNFALSIFIABLE
-    assert {"selftest", "refuses"} <= set(kinds)
-    assert not {"mode_undocumented", "unwitnessed", "standing"} & set(kinds)
+    That(order[: len(kinds)]).equals(kinds)
+    That(order[len(kinds)]).equals(finding_census.FIRST_UNFALSIFIABLE)
+    holds({"selftest", "refuses"} <= set(kinds))
+    holds(not {"mode_undocumented", "unwitnessed", "standing"} & set(kinds))
 
 
 def test_a_callers_longer_order_keeps_the_derivation() -> None:
     """Substrate's order, with its roster-only kinds, derives its own behavioural prefix."""
-    assert finding_census.behavioural(_SUBSTRATE_ORDER) == _SUBSTRATE_BEHAVIOURAL
-    assert dict(finding_census.rows({}, _SUBSTRATE_ORDER)).get("agda_grep_count") == 0
+    That(finding_census.behavioural(_SUBSTRATE_ORDER)).equals(_SUBSTRATE_BEHAVIOURAL)
+    That(dict(finding_census.rows({}, _SUBSTRATE_ORDER)).get("agda_grep_count")).equals(0)
 
 
 def test_an_order_without_the_cut_point_is_refused() -> None:
@@ -87,19 +88,19 @@ def test_the_two_totals_keep_the_honest_gap_apart() -> None:
     """Behavioural counts flippable witnesses; vacuous counts standing; unwitnessed is neither."""
     behavioural = finding_census.behavioural_total(_PARTIAL)
     vacuous = finding_census.vacuous_total(_PARTIAL)
-    assert behavioural == len(_SELFTESTS)
-    assert vacuous == len(_STANDINGS)
+    That(behavioural).equals(len(_SELFTESTS))
+    That(vacuous).equals(len(_STANDINGS))
     only_unwitnessed = {"unwitnessed": ("x", "y")}
-    assert finding_census.vacuous_total(only_unwitnessed) == 0
-    assert finding_census.behavioural_total(only_unwitnessed) == 0
+    That(finding_census.vacuous_total(only_unwitnessed)).equals(0)
+    That(finding_census.behavioural_total(only_unwitnessed)).equals(0)
     total = sum(len(v) for v in _PARTIAL.values())
-    assert behavioural + vacuous + len(_UNWITNESSED) + len(_SURPLUS) == total
+    That(behavioural + vacuous + len(_UNWITNESSED) + len(_SURPLUS)).equals(total)
 
 
 def test_an_empty_ledger_reports_every_kind_at_zero() -> None:
     """Every declared kind appears at zero, and both totals answer rather than raise."""
     got = dict(finding_census.rows({}))
-    assert len(got) == len(finding_census.KIND_ORDER)
-    assert all(count == 0 for count in got.values())
-    assert finding_census.behavioural_total({}) == 0
-    assert finding_census.vacuous_total({}) == 0
+    That(len(got)).equals(len(finding_census.KIND_ORDER))
+    needed(all(count == 0 for count in got.values()))
+    That(finding_census.behavioural_total({})).equals(0)
+    That(finding_census.vacuous_total({})).equals(0)

@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.ledger import finding_resolve
 
 if TYPE_CHECKING:
@@ -45,33 +47,33 @@ def test_an_exact_key_wins_though_it_prefixes_longer_keys() -> None:
     """`aa-F1` resolves to itself and runs, though it also prefixes aa-F10 and aa-F11."""
     answer = finding_resolve.resolve("aa-F1", _ROSTER)
     key, hit = answer
-    assert key == "aa-F1"
-    assert not finding_resolve.unresolved(answer)
-    assert hit is not None
-    assert hit()[1] == "one"
+    That(key).equals("aa-F1")
+    holds(not finding_resolve.unresolved(answer))
+    hit = present(hit)
+    That(hit()[1]).equals("one")
 
 
 def test_a_unique_prefix_resolves_to_its_full_key() -> None:
     """A unique prefix resolves to the full key and carries that key's witness."""
     key, hit = finding_resolve.resolve("bb-F2", _ROSTER)
-    assert key == "bb-F2-descriptive-tail"
-    assert hit is not None
-    assert hit()[1] == "two"
+    That(key).equals("bb-F2-descriptive-tail")
+    hit = present(hit)
+    That(hit()[1]).equals("two")
 
 
 def test_an_ambiguous_prefix_refuses_naming_every_candidate() -> None:
     """An ambiguous prefix REFUSES rather than picking, names its candidates, and says why."""
     text, hit = finding_resolve.resolve("aa-F", _ROSTER)
-    assert hit is None
-    assert "AMBIGUOUS" in text
-    assert all(key in text for key in ("aa-F1", "aa-F10", "aa-F11"))
-    assert "reads like a right one" in text
+    That(hit).is_same(None)
+    Having(text).contains("AMBIGUOUS")
+    needed(all(key in text for key in ("aa-F1", "aa-F10", "aa-F11")))
+    Having(text).contains("reads like a right one")
 
 
 def test_an_unknown_key_is_its_own_outcome() -> None:
     """An unknown key does not resolve, and is named as a possible roster/record disagreement."""
     answer = finding_resolve.resolve("zz-nothing-like-this", _ROSTER)
     text, _ = answer
-    assert finding_resolve.unresolved(answer)
-    assert "no witness registered" in text
-    assert "roster/record" in text
+    needed(finding_resolve.unresolved(answer))
+    Having(text).contains("no witness registered")
+    Having(text).contains("roster/record")

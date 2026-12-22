@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, needed
+
 from mikemol.ledger import finding_bibkeys
 
 if TYPE_CHECKING:
@@ -41,21 +43,21 @@ def _ledgers(tmp_path: Path) -> Path:
 
 def test_no_bibs_is_empty_not_unreadable(tmp_path: Path) -> None:
     """A directory with no bibs, and an absent one, are EMPTY — nothing ran, so nothing failed."""
-    assert finding_bibkeys.bib_keys(tmp_path) == (set(), [])
-    assert finding_bibkeys.bib_keys(tmp_path / "not-a-directory") == (set(), [])
+    That(finding_bibkeys.bib_keys(tmp_path)).equals((set(), []))
+    That(finding_bibkeys.bib_keys(tmp_path / "not-a-directory")).equals((set(), []))
 
 
 def test_the_listing_is_bib_only_and_sorted(tmp_path: Path) -> None:
     """Only `.bib` files are listed, sorted rather than in filesystem order."""
     names = [p.name for p in finding_bibkeys.ledger_bibs(_ledgers(tmp_path))]
-    assert names == ["alpha.bib", "zeta.bib"]
+    That(names).equals(["alpha.bib", "zeta.bib"])
 
 
 def test_the_keys_are_read_through_raw_bib_and_the_non_key_rows_are_not(tmp_path: Path) -> None:
     """Each entry's key is read; a denominator row and a flag row are never interned as keys."""
     keys, bibs = finding_bibkeys.bib_keys(_ledgers(tmp_path))
-    assert keys == {"gate-G57-a-first-unit", "tmi-F6-ground-truth"}
-    assert [p.name for p in bibs] == ["alpha.bib", "zeta.bib"]
+    That(keys).equals({"gate-G57-a-first-unit", "tmi-F6-ground-truth"})
+    That([p.name for p in bibs]).equals(["alpha.bib", "zeta.bib"])
 
 
 def test_a_directory_named_like_a_bib_is_unreadable_never_empty(tmp_path: Path) -> None:
@@ -63,8 +65,8 @@ def test_a_directory_named_like_a_bib_is_unreadable_never_empty(tmp_path: Path) 
     where = _ledgers(tmp_path)
     (where / "broken.bib").mkdir()
     keys, bibs = finding_bibkeys.bib_keys(where)
-    assert keys is None
-    assert bibs
+    That(keys).is_same(None)
+    needed(bibs)
 
 
 def test_a_bib_that_is_not_utf8_is_unreadable(tmp_path: Path) -> None:
@@ -72,4 +74,4 @@ def test_a_bib_that_is_not_utf8_is_unreadable(tmp_path: Path) -> None:
     where = _ledgers(tmp_path)
     (where / "mangled.bib").write_bytes(b"\xff\xfe\x00@misc{k,")
     keys, _ = finding_bibkeys.bib_keys(where)
-    assert keys is None
+    That(keys).is_same(None)

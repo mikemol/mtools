@@ -35,7 +35,9 @@ Homepage = "https://github.com/mikemol/mtools"
 
 [dependency-groups]
 # ⚑ THE SAME THREE AS THE SIBLINGS, for the same reasons (see ratchet/pyproject.toml).
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ AND `mikemol-expect` (W4102), the tests' assertion vocabulary, dev-only: the shipped module
+# keeps its runtime dependencies as they are.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -52,6 +54,7 @@ environments = ["sys_platform == 'linux'"]
 [tool.uv.sources]
 mikemol-witness = { path = "../witness" }
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -90,7 +93,7 @@ ignore = ["incorrect-blank-line-before-class", "multi-line-summary-second-line",
 # importdag/pyproject.toml, mtools:W547): left to detection, a venv that has it installed and the
 # sandbox that does not would demand opposite import layouts of the same file.
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.witness", "mikemol.procrun"]
+known-third-party = ["mikemol.witness", "mikemol.procrun", "mikemol.expect"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
@@ -98,8 +101,7 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB: each line is one module that needs it.
-[tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
+# ⚑⚑ NO PER-FILE IGNORES: the tests state their checks through `mikemol.expect` (W4102), which
+# raises `AssertionError` itself, so no module needs the `assert` exemption.
 # ⚑ finding_kinds RUNS ITS WITNESS COMMANDS THROUGH `procrun.capture` (W2218), so it needs no
 # subprocess exemption; the argv is the ledger's own declared command, never a shell.

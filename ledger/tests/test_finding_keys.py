@@ -18,6 +18,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Protocol, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.ledger import finding_keys
 
@@ -59,8 +60,8 @@ def ledger(tmp_path: Path) -> Path:
 
 def test_there_is_no_default_ledger() -> None:
     """No module root and no default path: a reader without a ledger is a TypeError."""
-    assert not hasattr(finding_keys, "ROOT")
-    assert not hasattr(finding_keys, "LEDGER")
+    holds(not hasattr(finding_keys, "ROOT"))
+    holds(not hasattr(finding_keys, "LEDGER"))
     with pytest.raises(TypeError, match="ledger"):
         cast("_OrdinalsWithoutLedger", finding_keys.ordinals)()
 
@@ -68,38 +69,38 @@ def test_there_is_no_default_ledger() -> None:
 def test_every_ordinal_is_indexed_by_family(ledger: Path) -> None:
     """Every ordinal is indexed, and a different family is kept apart."""
     labels = {o.label for o in finding_keys.ordinals(ledger)}
-    assert {"gate-F1", "gate-F2", "sql-F1"} <= labels
+    holds({"gate-F1", "gate-F2", "sql-F1"} <= labels)
 
 
 def test_an_unslugged_key_still_holds_its_ordinal(ledger: Path) -> None:
     """A bare `gate-O12` is indexed and reads as taken: THE LOAD-BEARING ARM."""
-    assert "gate-O12" in {o.label for o in finding_keys.ordinals(ledger)}
-    assert finding_keys.taken("gate", "O", ledger) == {12}
+    Having({o.label for o in finding_keys.ordinals(ledger)}).contains("gate-O12")
+    That(finding_keys.taken("gate", "O", ledger)).equals({12})
 
 
 def test_the_taken_set_is_per_series(ledger: Path) -> None:
     """The taken set covers one family-and-letter series and excludes another family's."""
-    assert finding_keys.taken("gate", "F", ledger) == {1, 2}
-    assert finding_keys.taken("sql", "F", ledger) == {1}
+    That(finding_keys.taken("gate", "F", ledger)).equals({1, 2})
+    That(finding_keys.taken("sql", "F", ledger)).equals({1})
 
 
 def test_a_shared_ordinal_is_a_collision_naming_every_slug(ledger: Path) -> None:
     """A shared ordinal is reported with all its slugs; a single occupant is not a collision."""
     collided = finding_keys.collisions(ledger)
-    assert len(collided) == _COLLIDED
+    That(len(collided)).equals(_COLLIDED)
     both = next(o for o in collided if o.label == "gate-F1")
-    assert len(both.slugs) == _SLUGS_ON_COLLIDED
-    assert all(o.label != "gate-F2" for o in collided)
+    That(len(both.slugs)).equals(_SLUGS_ON_COLLIDED)
+    needed(all(o.label != "gate-F2" for o in collided))
 
 
 def test_a_deliberate_supersession_still_reports(ledger: Path) -> None:
     """A `-reframe` pair collides on purpose and is reported, never silently erased."""
-    assert any(o.label == "swarm-F5" for o in finding_keys.collisions(ledger))
+    needed(any(o.label == "swarm-F5" for o in finding_keys.collisions(ledger)))
 
 
 def test_the_render_states_its_own_scope(ledger: Path) -> None:
     """The render reports the count, refuses to suggest a next number, and says nothing broke."""
     text = finding_keys.render(ledger)
-    assert "2 collided ordinal(s)" in text
-    assert "NO NEXT NUMBER IS SUGGESTED" in text
-    assert "nothing was overwritten" in text
+    Having(text).contains("2 collided ordinal(s)")
+    Having(text).contains("NO NEXT NUMBER IS SUGGESTED")
+    Having(text).contains("nothing was overwritten")

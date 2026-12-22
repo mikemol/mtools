@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.ledger import finding_keys_show
 
@@ -40,62 +41,62 @@ def test_the_census_names_the_collided_ordinal(
     ledger: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """With no ordinal, the census prints the collision and exits 0."""
-    assert finding_keys_show.main(["--ledger", str(ledger)]) == 0
+    That(finding_keys_show.main(["--ledger", str(ledger)])).equals(0)
     out = capsys.readouterr().out
-    assert "1 collided ordinal(s)" in out
-    assert "gate-F1" in out
+    Having(out).contains("1 collided ordinal(s)")
+    Having(out).contains("gate-F1")
 
 
 def test_a_free_ordinal_exits_zero(ledger: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """An ordinal nobody holds is FREE, exit 0 — safe to file."""
-    assert finding_keys_show.main(["--ledger", str(ledger), "gate-F3"]) == 0
-    assert capsys.readouterr().out == "gate-F3: FREE\n"
+    That(finding_keys_show.main(["--ledger", str(ledger), "gate-F3"])).equals(0)
+    That(capsys.readouterr().out).equals("gate-F3: FREE\n")
 
 
 def test_a_taken_ordinal_exits_one_naming_its_holders(
     ledger: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """A held ordinal is TAKEN, exit 1, listing every slug filed under it."""
-    assert finding_keys_show.main(["--ledger", str(ledger), "gate-F1"]) == _TAKEN
+    That(finding_keys_show.main(["--ledger", str(ledger), "gate-F1"])).equals(_TAKEN)
     out = capsys.readouterr().out
-    assert "TAKEN by 2 finding(s)" in out
-    assert "first-finding" in out
-    assert "second-finding" in out
+    Having(out).contains("TAKEN by 2 finding(s)")
+    Having(out).contains("first-finding")
+    Having(out).contains("second-finding")
 
 
 def test_an_unslugged_holder_is_still_a_holder(
     ledger: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """`gate-O12`, held by an unslugged key, is TAKEN — never reported FREE."""
-    assert finding_keys_show.main(["--ledger", str(ledger), "gate-O12"]) == _TAKEN
-    assert "(no slug)" in capsys.readouterr().out
+    That(finding_keys_show.main(["--ledger", str(ledger), "gate-O12"])).equals(_TAKEN)
+    Having(capsys.readouterr().out).contains("(no slug)")
 
 
 def test_the_ledger_is_required_and_never_derived(capsys: pytest.CaptureFixture[str]) -> None:
     """No `--ledger`, or a dangling one, refuses with exit 2 and says why."""
-    assert finding_keys_show.main(["gate-F1"]) == _USAGE
-    assert "--ledger PATH is required" in capsys.readouterr().err
-    assert finding_keys_show.main(["--ledger"]) == _USAGE
+    That(finding_keys_show.main(["gate-F1"])).equals(_USAGE)
+    Having(capsys.readouterr().err).contains("--ledger PATH is required")
+    That(finding_keys_show.main(["--ledger"])).equals(_USAGE)
 
 
 def test_a_ledger_that_is_not_a_file_refuses(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """A missing ledger refuses with exit 2 rather than tracing back."""
-    assert finding_keys_show.main(["--ledger", str(tmp_path / "absent.py")]) == _USAGE
-    assert "is not a file" in capsys.readouterr().err
+    That(finding_keys_show.main(["--ledger", str(tmp_path / "absent.py")])).equals(_USAGE)
+    Having(capsys.readouterr().err).contains("is not a file")
 
 
 def test_a_malformed_or_extra_ordinal_refuses(
     ledger: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """A malformed ordinal, and two ordinals at once, each refuse with exit 2."""
-    assert finding_keys_show.main(["--ledger", str(ledger), "gate-f1"]) == _USAGE
-    assert "is not <family>-<letter><n>" in capsys.readouterr().err
-    assert finding_keys_show.main(["--ledger", str(ledger), "gate-F1", "gate-F2"]) == _USAGE
+    That(finding_keys_show.main(["--ledger", str(ledger), "gate-f1"])).equals(_USAGE)
+    Having(capsys.readouterr().err).contains("is not <family>-<letter><n>")
+    That(finding_keys_show.main(["--ledger", str(ledger), "gate-F1", "gate-F2"])).equals(_USAGE)
 
 
 def test_help_prints_usage_and_exits_zero(capsys: pytest.CaptureFixture[str]) -> None:
     """`--help` prints the usage, which says no next number is offered."""
-    assert finding_keys_show.main(["--help"]) == 0
-    assert "NO NEXT NUMBER IS OFFERED" in capsys.readouterr().out
+    That(finding_keys_show.main(["--help"])).equals(0)
+    Having(capsys.readouterr().out).contains("NO NEXT NUMBER IS OFFERED")
