@@ -18,6 +18,7 @@ import concurrent.futures
 import json
 import os
 import pathlib
+import signal
 import subprocess
 import sys
 import threading
@@ -307,6 +308,59 @@ def test_a_mutant_that_turns_the_wait_into_a_busy_loop_is_killed_by_the_cpu_limi
     worker.start()
     worker.join(timeout=60)
     assert got == ["killed"], "the spinning mutant produced no verdict within 60s"
+
+
+def test_a_suite_killed_from_outside_before_its_cpu_limit_is_not_a_limit_kill(
+    tmp_path: pathlib.Path,
+) -> None:
+    """W4203: a -9 that used almost no CPU is the OOM killer's, and it says nothing of the mutant.
+
+    The limit's own signal is also -9, so the runner tells the two by the CPU the suite used: the
+    first comes back as a plain nonzero exit (and the cell reads ERRORED), the second as a kill.
+    """
+    killed_itself = "import os, signal\nos.kill(os.getpid(), signal.SIGKILL)\n"
+    argv = [sys.executable, "-I", "-c", killed_itself]
+    done = mutate_runner.launch(argv, tmp_path, dict(os.environ))
+    assert done.returncode == -signal.SIGKILL
+
+
+@pytest.mark.parametrize(
+    ("used", "cap", "limit_kill"),
+    [
+        (5.0208, 5.0, True),
+        (4.9993, 5.0, True),
+        (4.9999, 5.0, True),
+        (5.0029, 5.5, True),
+        (4.9954, 5.9, True),
+        (4.8, 5.0, False),
+        (0.2, 120.0, False),
+        (4.0, 5.5, False),
+    ],
+)
+def test_the_cpu_a_suite_used_shows_the_limit_when_it_reaches_the_whole_second_less_a_tick(
+    used: float, cap: float, *, limit_kill: bool
+) -> None:
+    """github:W120: the limit is whole seconds and the reaped CPU reads a hair under it.
+
+    The first five rows are live readings under `launch` (MUTATE_CPU_S 5, 5, 5.5, 5.9): a plain
+    `used >= cap` read two of them, and every fractional cap, as an outside kill.
+    """
+    assert mutate_runner.spent_the_limit(used, cap) is limit_kill
+
+
+@pytest.mark.parametrize("cap", ["1", "1.6"])
+def test_a_spinning_suite_under_the_real_launch_is_a_limit_kill_whatever_its_accounting(
+    cap: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """github:W120: the kernel's SIGKILL, with the reaped CPU a hair under the cap, is a timeout.
+
+    A fractional cap kills at its whole seconds, so `used` never reaches it; reading that as an
+    outside kill would turn every CPU-limit kill fleet-wide into a refused shard.
+    """
+    monkeypatch.setenv("MUTATE_CPU_S", cap)
+    argv = [sys.executable, "-I", "-c", "while True:\n    pass\n"]
+    with pytest.raises(subprocess.TimeoutExpired):
+        mutate_runner.launch(argv, tmp_path, dict(os.environ))
 
 
 # ⚑ THE CONTROLS FOR THE WITNESS: a child that is SLOW but progressing (burning CPU, or printing
@@ -1075,7 +1129,10 @@ def _seam(monkeypatch: pytest.MonkeyPatch, declared_rc: int, declared_out: str) 
     ) -> subprocess.CompletedProcess[str]:
         text = (cwd / "src" / "mod.py").read_text(encoding="utf-8")
         seen.append(text)
-        pathlib.Path(env["MUTATE_NODES"]).write_text("", encoding="utf-8")  # the plugin's start
+        # The plugin's report: it starts empty, and a failing run records the item that failed (a
+        # spec item here, so no Python test is put to a control run against the clean module).
+        recorded = '"spec.rego::p"\n' if declared_rc and "AssertionError" not in text else ""
+        pathlib.Path(env["MUTATE_NODES"]).write_text(recorded, encoding="utf-8")
         if "AssertionError" in text:
             return subprocess.CompletedProcess(argv, 1, f"{_FAILED}AssertionError: mutant\n", "")
         return subprocess.CompletedProcess(argv, declared_rc, declared_out, "")
@@ -2078,11 +2135,12 @@ def _controlled(
     ) -> subprocess.CompletedProcess[str]:
         text = (cwd / "src" / "mod.py").read_text(encoding="utf-8")
         runs.append((text, [a for a in argv if not a.startswith("-")][-1]))
-        # The plugin's report: the Python test ids the failure text names, as pytest would write.
+        # The plugin's report: every failed item id the failure text names (a spec item too), as
+        # the runner's plugin writes them.
         failed = [
             ln.removeprefix("FAILED ").split(" - ")[0]
             for ln in named.splitlines()
-            if ln.startswith("FAILED ") and ".py::" in ln
+            if ln.startswith("FAILED ") and "::" in ln
         ]
         if text != _SITE_SOURCE and "MUTATE_NODES" in env:
             report = pathlib.Path(env["MUTATE_NODES"])
@@ -2321,6 +2379,242 @@ def test_a_suite_that_reports_no_failed_python_test_gets_no_control(
     assert [text for text, _ in runs] == ["def f():\n    return 2\n"]
 
 
+def test_a_kill_with_no_failed_item_says_how_the_suite_ended_and_shows_its_tail(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """W4204: no recorded failure and no sign of the mutant stays a kill, and says what happened.
+
+    The mutants_251 cell of 2026-12-22 read KILLED with no killer and nothing to read. A suite
+    whose process died of the mutant (pycodemod's tracer) is a routine kill of this shape, so the
+    verdict stays and the account is what changes: the exit, the CPU against the cap, the tail.
+    """
+    grid = _declared_grid(tmp_path, _DECLARATION)
+    monkeypatch.setenv("MUTATE_CPU_S", "60")
+    crashed = "worker gw0 crashed\nsegmentation fault\n1 failed in 0.01s\n"
+    runs = _controlled(monkeypatch, clean_fails=False, named=crashed)
+    (declared,) = mutate_runner.read_declared(grid.dist)
+    got, notes = _noted(grid, declared)
+    out = capsys.readouterr().out
+    assert got == "killed"
+    assert notes[declared.label] == "killed with no failed item: exit 1; cpu 0.0s of 60s"
+    assert "suite output: segmentation fault" in out
+    assert [text for text, _ in runs] == ["def f():\n    return 2\n"]
+
+
+def test_a_suite_ended_by_a_signal_with_no_failed_item_names_the_signal(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """W4203: a -9 with CPU to spare is an outside kill, and the cell line says SIGKILL."""
+    grid = _declared_grid(tmp_path, _DECLARATION)
+
+    def suite(
+        argv: list[str], cwd: pathlib.Path, env: dict[str, str]
+    ) -> subprocess.CompletedProcess[str]:
+        pathlib.Path(env["MUTATE_NODES"]).write_text("", encoding="utf-8")
+        text = (cwd / "src" / "mod.py").read_text(encoding="utf-8")
+        return subprocess.CompletedProcess(argv, 0 if text == _SITE_SOURCE else -9, "", "")
+
+    monkeypatch.setattr(mutate_runner, "launch", suite)
+    (declared,) = mutate_runner.read_declared(grid.dist)
+    got, notes = _noted(grid, declared)
+    assert got == "errored"
+    assert "killed by signal 9 (SIGKILL)" in notes[declared.label]
+
+
+@pytest.mark.parametrize(
+    ("code", "words"),
+    [
+        (1, "exit 1"),
+        (-9, "killed by signal 9 (SIGKILL)"),
+        (-24, "killed by signal 24 (SIGXCPU)"),
+        (137, "exit 137, which a shell reports for signal 9 (SIGKILL)"),
+        (128, "exit 128"),
+        (-4000, "killed by signal 4000 (4000)"),
+    ],
+)
+def test_how_a_suite_ended_names_the_signal_behind_a_negative_or_shell_style_exit(
+    code: int, words: str
+) -> None:
+    """W4203: a negative code and one above 128 are signals; a plain nonzero is a verdict."""
+    assert mutate_runner.exit_words(code) == words
+
+
+def test_a_log_with_a_nameless_end_is_never_written_into_a_baseline(
+    tmp_path: pathlib.Path,
+) -> None:
+    """W4203: an end nobody can name is not debt to record, so the baseline write refuses it."""
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    log = tmp_path / "test.log"
+    log.write_text(
+        f"cell cpu=1.0s src/m.py::f {mutate_runner.NO_ITEM}: exit 1; cpu 1.0s of 120s\n"
+        + _REGEN_REPORT,
+        encoding="utf-8",
+    )
+    with pytest.raises(mutate_runner.BaselineMergeError, match="no failed item"):
+        mutate_runner.merged_baseline(dist, [log])
+    assert mutate_runner.write_baseline(dist, [log]) == 1
+    assert not (dist / mutate_runner.BASELINE_FILE).exists()
+
+
+def _nameless_seam(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Replace `launch` with a suite whose declared run ends exit 1, recording nothing (W4203).
+
+    A def-site mutant is killed as the real suite would, with the mutant's own exception printed;
+    the planted declared defect ends nonzero with no failed item and no sign of the mutant.
+    """
+
+    def suite(
+        argv: list[str], cwd: pathlib.Path, env: dict[str, str]
+    ) -> subprocess.CompletedProcess[str]:
+        text = (cwd / "src" / "mod.py").read_text(encoding="utf-8")
+        pathlib.Path(env["MUTATE_NODES"]).write_text("", encoding="utf-8")
+        if "AssertionError" in text:
+            return subprocess.CompletedProcess(argv, 1, f"{_FAILED}AssertionError: mutant\n", "")
+        return subprocess.CompletedProcess(argv, 1, "worker gw0 crashed\n", "")
+
+    monkeypatch.setattr(mutate_runner, "launch", suite)
+
+
+def test_a_baselined_survivor_killed_with_no_failed_item_is_unread_and_never_dropped(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """github:W120: a nameless kill detects a mutant, it does not say the survivor is now caught.
+
+    The shard is refused with the account of how the suite ended, it is no STALE entry, and the
+    baseline write over its log is refused, so a regeneration cannot lower the baseline on it.
+    """
+    grid = _declared_grid(tmp_path, _DECLARATION)
+    _baselined(grid, f"survived {_CELL}\n")
+    _nameless_seam(monkeypatch)
+    assert _run_main(grid) == 1
+    out = capsys.readouterr().out
+    assert "0 rise(s), 0 stale, 1 unread" in out
+    assert f"UNREAD survived {_CELL}: killed with no failed item: exit 1" in out
+    assert "STALE" not in out
+    log = tmp_path / "test.log"
+    log.write_text(out, encoding="utf-8")
+    with pytest.raises(mutate_runner.BaselineMergeError, match="UNREAD"):
+        mutate_runner.merged_baseline(grid.dist, [log])
+    assert mutate_runner.write_baseline(grid.dist, [log]) == 1
+    assert (grid.dist / mutate_runner.BASELINE_FILE).read_text(encoding="utf-8") == (
+        f"survived {_CELL}\n"
+    )
+
+
+def test_a_baselined_survivor_killed_by_a_named_item_is_still_a_stale_entry(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """github:W120: only the nameless kill changes; a kill with a failed item is paid-down debt."""
+    grid = _declared_grid(tmp_path, _DECLARATION)
+    _baselined(grid, f"survived {_CELL}\n")
+    _seam(monkeypatch, 1, _FAILED)
+    assert _run_main(grid) == 1
+    out = capsys.readouterr().out
+    assert f"STALE survived {_CELL}" in out
+    assert "0 rise(s), 1 stale, 0 unread" in out
+    assert mutate_runner.UNREAD not in out
+
+
+def test_an_unbaselined_cell_killed_with_no_failed_item_is_a_kill_and_moves_nothing(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """github:W120: a routine nameless kill (40 in one gate) passes and moves no baseline."""
+    grid = _declared_grid(tmp_path, _DECLARATION)
+    _nameless_seam(monkeypatch)
+    assert _run_main(grid) == 0
+    out = capsys.readouterr().out
+    assert "0 rise(s), 0 stale, 0 unread" in out
+    assert f"{_CELL} killed with no failed item: exit 1" in out
+    log = tmp_path / "test.log"
+    log.write_text(out, encoding="utf-8")
+    assert mutate_runner.merged_baseline(grid.dist, [log]) == {}
+
+
+def test_a_nameless_kill_of_a_cell_the_baseline_or_the_run_does_not_hold_is_not_unread(
+    tmp_path: pathlib.Path,
+) -> None:
+    """github:W120: UNREAD needs a baselined cell this run ran, so another shard's entry is safe."""
+    grid = _declared_grid(tmp_path, _DECLARATION)
+    nameless = {_CELL: "killed with no failed item: exit 1; cpu 1.0s of 120s"}
+    assert mutate_runner.baseline_gate(grid.dist, {}, {_CELL}, nameless) == 0
+    _baselined(grid, f"survived {_CELL}\n")
+    assert mutate_runner.baseline_gate(grid.dist, {}, set(), nameless) == 0
+    assert mutate_runner.baseline_gate(grid.dist, {}, {_CELL}, nameless) == 1
+
+
+def test_a_nameless_end_that_printed_nothing_says_so(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """W4204: an empty output is stated, never left as a blank under the cell."""
+    grid = _declared_grid(tmp_path, _DECLARATION)
+    _controlled(monkeypatch, clean_fails=False, named="")
+    (declared,) = mutate_runner.read_declared(grid.dist)
+    assert mutate_runner.run_declared(grid, declared) == "killed"
+    assert "suite output: nothing printed" in capsys.readouterr().out
+
+
+def test_the_output_tail_keeps_the_last_lines_with_stderr_after_stdout() -> None:
+    """W4204: the last TAIL_LINES lines of stdout then stderr, each shown under its prefix."""
+    many = "".join(f"line {n}\n" for n in range(mutate_runner.TAIL_LINES + 5))
+    done = subprocess.CompletedProcess(["x"], 1, many, "boom\n")
+    shown = mutate_runner.output_tail(done).splitlines()
+    assert len(shown) == mutate_runner.TAIL_LINES
+    assert shown[-1] == "      suite output: boom"
+    assert shown[0] == "      suite output: line 6"
+
+
+def test_a_mutant_reached_at_collection_is_still_a_kill_that_says_where(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """W4203: module-level code that ran the mutant at collection killed it with no test to name."""
+    grid = _declared_grid(tmp_path, _DECLARATION)
+    reached = "E   AssertionError: mutant\n1 failed in 0.01s\n"
+    _controlled(monkeypatch, clean_fails=False, named=reached)
+    (declared,) = mutate_runner.read_declared(grid.dist)
+    got, notes = _noted(grid, declared)
+    assert got == "killed"
+    assert notes[declared.label] == "killed by the mutant reached outside any test"
+
+
+def test_a_spec_item_kill_names_the_item_and_says_it_is_not_a_python_test(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """W4203: a kill by a spec item names it, where the note used to say only 'no test'."""
+    grid = _declared_grid(tmp_path, _DECLARATION)
+    spec_only = "FAILED spec.rego::p - AssertionError\n1 failed\n"
+    _controlled(monkeypatch, clean_fails=False, named=spec_only)
+    (declared,) = mutate_runner.read_declared(grid.dist)
+    got, notes = _noted(grid, declared)
+    assert got == "killed"
+    assert notes[declared.label] == "killed by spec.rego::p, not a test in a Python file"
+
+
+def test_failed_items_keeps_every_id_and_failing_nodes_only_the_python_ones(
+    tmp_path: pathlib.Path,
+) -> None:
+    """W4203: the all-items reader is what the nameless cases read; the node reader filters it."""
+    report = tmp_path / "nodes.jsonl"
+    report.write_text('"spec.rego::p"\n"tests/test_a.py::test_x"\n', encoding="utf-8")
+    assert mutate_runner.failed_items(report) == ["spec.rego::p", "tests/test_a.py::test_x"]
+    assert mutate_runner.failing_nodes(report) == ["tests/test_a.py::test_x"]
+    with pytest.raises(mutate_runner.NodeReportMissingError):
+        mutate_runner.failed_items(tmp_path / "absent.jsonl")
+
+
 def test_failing_nodes_keeps_python_test_ids_and_skips_well_formed_spec_ids(
     tmp_path: pathlib.Path,
 ) -> None:
@@ -2424,6 +2718,25 @@ def test_the_node_plugin_creates_an_empty_report_when_no_test_fails(
     _pytest_with_plugin(tmp_path, report)
     assert report.is_file()
     assert mutate_runner.failing_nodes(report) == []
+
+
+def test_the_node_plugin_still_names_a_test_that_clears_the_report_variable_and_fails(
+    tmp_path: pathlib.Path,
+) -> None:
+    """W4203: a test that scrubs the environment must not blind the plugin that records it.
+
+    hooks' worktreereap tests do this: the plugin read MUTATE_NODES at every report, hit a
+    KeyError inside pytest (INTERNALERROR, exit 3) and recorded nothing, so the kill had no name.
+    """
+    (tmp_path / "test_scrub.py").write_text(
+        "def test_scrub(monkeypatch):\n"
+        "    monkeypatch.delenv('MUTATE_NODES')\n"
+        "    raise AssertionError('real')\n",
+        encoding="utf-8",
+    )
+    report = tmp_path / mutate_runner.REPORT_FILE
+    _pytest_with_plugin(tmp_path, report)
+    assert mutate_runner.failing_nodes(report) == ["test_scrub.py::test_scrub"]
 
 
 def test_the_node_plugin_names_the_real_test_when_a_spec_item_fails_ahead_of_it(
@@ -2715,8 +3028,8 @@ def test_the_private_interpreter_is_built_before_the_first_worker_runs(
     monkeypatch.setattr(mutate_runner, "run", worker)
     grid = mutate_runner.Grid(pathlib.Path(sys.executable), tmp_path, tmp_path / "pyproject.toml")
     mutant = mutate_runner.Mutant(pathlib.Path("mod.py"), "", "mod")
-    verdicts, _regex = mutate_runner.run_all(grid, [mutant], [], debug=False)
-    assert verdicts == ["killed"]
+    ran = mutate_runner.run_all(grid, [mutant], [], debug=False)
+    assert ran.verdicts == ["killed"]
     assert order == ["prime", "run"]
 
 
@@ -2985,7 +3298,7 @@ def test_a_baseline_entry_for_a_cell_this_shard_did_not_run_is_not_judged(
     """W2340: only the cells a run ran are judged, so a shard never refuses another shard's debt."""
     grid = _declared_grid(tmp_path, _DECLARATION)
     _baselined(grid, "errored src/other.py::elsewhere\n")
-    assert mutate_runner.baseline_gate(grid.dist, {}, {_CELL}) == 0
+    assert mutate_runner.baseline_gate(grid.dist, {}, {_CELL}, {}) == 0
 
 
 def test_a_baseline_is_read_sorted_and_a_hand_edit_that_breaks_it_is_named(

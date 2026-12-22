@@ -606,6 +606,31 @@ def _text(chunks: list[bytes]) -> str:
     return b"".join(chunks).decode("utf-8", errors="replace")
 
 
+_CPU_TICK_S = 0.1
+"""The accounting slack a suite's reaped CPU may fall short of the limit that killed it.
+
+Measured live (github:W120, MUTATE_CPU_S=5, a spinner under `launch`): the kernel's SIGKILL left
+`ru_utime + ru_stime` at 4.9993 s and 4.9999 s in two of five runs, short of the cap by under a
+millisecond. A tick is at most 10 ms, so a tenth of a second is ten ticks of margin and far
+under any outside kill that lands at the cap by chance.
+"""
+
+
+def spent_the_limit(used: float, cpu_limit: float) -> bool:
+    """Say whether a suite's reaped CPU shows the CPU limit, not an outside kill, ended it.
+
+    ⚑ THE KERNEL'S LIMIT IS WHOLE SECONDS, and the accounting behind `wait4` is a tick off it:
+    `prlimit` is set to `int(cpu_limit)`, so a cap of 5.5 kills at 5 s, and a suite killed at the
+    limit reads a hair under it (`_CPU_TICK_S`). Either misread would turn a CPU-limit kill into an
+    ERRORED shard refusal.
+
+    Returns:
+        True when `used` reaches `int(cpu_limit)` less the tick slack.
+
+    """
+    return used >= int(cpu_limit) - _CPU_TICK_S
+
+
 def launch(
     argv: list[str],
     cwd: pathlib.Path,
@@ -662,7 +687,11 @@ def launch(
         raise subprocess.TimeoutExpired(argv, 0.0)
     os.close(out_r)
     os.close(err_r)
-    if code == -signal.SIGXCPU:
+    # ⚑ THE LIMIT'S SIGNAL IS SIGKILL, NOT SIGXCPU, because soft and hard are one number, so a
+    # spinning suite ends with -9. A -9 is the CPU limit's only when the suite used the limit
+    # (W4203): one that used less was killed from outside (the OOM killer), and says nothing of the
+    # mutant, so it stays a nonzero exit with no failed item and the cell reads ERRORED.
+    if code == -signal.SIGXCPU or (code == -signal.SIGKILL and spent_the_limit(used, cpu_limit)):
         raise subprocess.TimeoutExpired(argv, cpu_limit)
     return subprocess.CompletedProcess(argv, code, _text(out), _text(err))
 
@@ -769,6 +798,16 @@ def mutate(source: str, target: str) -> str:
     raise LookupError(msg)
 
 
+def mutant_reached(stdout: str) -> bool:
+    """Say whether a suite's text shows the planted `raise AssertionError("mutant")` was executed.
+
+    Returns:
+        True when the mutant's own exception is in the output.
+
+    """
+    return "AssertionError: mutant" in stdout or "AssertionError('mutant')" in stdout
+
+
 def verdict(rc: int, stdout: str) -> str:
     """Sort one mutant run into `killed`, `survived` or `errored` — three outcomes, not two.
 
@@ -809,7 +848,7 @@ def verdict(rc: int, stdout: str) -> str:
     # noticed it, and where it noticed is not the measurement. That is a KILL.
     # ⚑ AND THE EXIT CODE WAS rc=2 HERE, a shape the original four-case measurement never
     # produced — a reminder that a predicate is only as wide as the corpus it was measured on.
-    if "AssertionError: mutant" in stdout or "AssertionError('mutant')" in stdout:
+    if mutant_reached(stdout):
         return "killed"
     # ⚑ THE LAST NON-EMPTY LINE IS pytest's SUMMARY under `-q`. Scanning the whole stdout would
     # also match the word `error` inside the traceback of a genuine FAILURE.
@@ -1264,6 +1303,8 @@ def _run_text(grid: Grid, rel: pathlib.Path, text: str, *, debug: bool = False) 
         if debug:
             _report_debug(proc)
         result = verdict(proc.returncode, proc.stdout)
+        if result == "killed" and (nameless := _nameless_end(proc, work / REPORT_FILE)):
+            return nameless
         if result == "killed" and _baseline_fails(grid, (work, rel), env, work / REPORT_FILE):
             return "errored"
         if result == "killed":
@@ -1281,15 +1322,18 @@ NODE_PLUGIN = """\
 import json
 import os
 
+_PATH = []
+
 
 def pytest_sessionstart(session):
+    _PATH.append(os.environ['MUTATE_NODES'])
     if not hasattr(session.config, 'workerinput'):
-        open(os.environ['MUTATE_NODES'], 'w', encoding='utf-8').close()
+        open(_PATH[0], 'w', encoding='utf-8').close()
 
 
 def pytest_runtest_logreport(report):
     if report.failed:
-        with open(os.environ['MUTATE_NODES'], 'a', encoding='utf-8') as out:
+        with open(_PATH[0], 'a', encoding='utf-8') as out:
             out.write(json.dumps(report.nodeid) + chr(10))
 """
 """A pytest plugin that CREATES `$MUTATE_NODES` at session start and appends each failed test's id.
@@ -1314,6 +1358,41 @@ class NodeReportMalformedError(NodeReportError):
     """A line the plugin wrote does not parse as a node id: a broken instrument, not a non-test."""
 
 
+def failed_items(report: pathlib.Path) -> list[str]:
+    """Read every item id the runner's plugin recorded as failed, Python test or not (W4203).
+
+    ⚑ ABSENCE MEANS ONE THING (github-00 R1). The plugin creates the file at session start, so a
+    missing file is a plugin that never loaded and a line that does not parse is a broken
+    instrument: both raise, and neither reads as "no test failed".
+
+    Returns:
+        the failed item ids in the order they failed; empty when the suite ran and the plugin
+        recorded no failure at all.
+
+    Raises:
+        NodeReportMissingError: the report file does not exist.
+        NodeReportMalformedError: a line is not a JSON string.
+
+    """
+    try:
+        lines = report.read_text(encoding="utf-8").splitlines()
+    except OSError as error:
+        msg = f"the node report {report.name} is missing: the plugin did not run in that suite"
+        raise NodeReportMissingError(msg) from error
+    items: list[str] = []
+    for line in lines:
+        try:
+            item: object = json.loads(line)
+        except ValueError as error:
+            msg = f"the node report {report.name} has a line that is not JSON: {line[:80]!r}"
+            raise NodeReportMalformedError(msg) from error
+        if not isinstance(item, str):
+            msg = f"the node report {report.name} has a line that is not a node id: {line[:80]!r}"
+            raise NodeReportMalformedError(msg)
+        items.append(item)
+    return items
+
+
 def failing_nodes(report: pathlib.Path) -> list[str]:
     """Read the pytest node ids that failed, from the report the runner's plugin wrote (W2769).
 
@@ -1328,35 +1407,150 @@ def failing_nodes(report: pathlib.Path) -> list[str]:
 
     ⚑ ABSENCE MEANS ONE THING (github-00 R1). The plugin creates the file at session start, so a
     missing file is a plugin that never loaded and a line that does not parse is a broken
-    instrument: both raise, and neither reads as "no test failed".
+    instrument: `failed_items` raises its typed errors for both, and neither reads as "no test
+    failed".
 
     Returns:
         the failing test ids in the order they failed; empty when the suite ran and no test in a
         Python file failed.
 
-    Raises:
-        NodeReportMissingError: the report file does not exist.
-        NodeReportMalformedError: a line is not a JSON string.
+    """
+    return [item for item in failed_items(report) if item.partition("::")[0].endswith(".py")]
+
+
+TAIL_LINES = 20
+"""How many of the last lines of a suite's own output a nameless end prints (W4204)."""
+
+
+def _recorded_nothing(report: pathlib.Path) -> bool:
+    """Say whether the suite's plugin ran and recorded no failed item at all (W4203).
+
+    A report that is missing or malformed is not this: `_baseline_fails` names a broken instrument.
+
+    Returns:
+        True when the report is readable and empty.
 
     """
     try:
-        lines = report.read_text(encoding="utf-8").splitlines()
-    except OSError as error:
-        msg = f"the node report {report.name} is missing: the plugin did not run in that suite"
-        raise NodeReportMissingError(msg) from error
-    nodes: list[str] = []
-    for line in lines:
-        try:
-            node: object = json.loads(line)
-        except ValueError as error:
-            msg = f"the node report {report.name} has a line that is not JSON: {line[:80]!r}"
-            raise NodeReportMalformedError(msg) from error
-        if not isinstance(node, str):
-            msg = f"the node report {report.name} has a line that is not a node id: {line[:80]!r}"
-            raise NodeReportMalformedError(msg)
-        if node.partition("::")[0].endswith(".py"):
-            nodes.append(node)
-    return nodes
+        return not failed_items(report)
+    except NodeReportError:
+        return False
+
+
+NO_ITEM = "errored: no failed item"
+"""What a cell line says when its suite ended nonzero with nothing recorded: never baselined."""
+
+NAMELESS_KILL = "killed with no failed item"
+"""What a cell line says of a plain nonzero end that names nothing: a kill no baseline moves on."""
+
+UNREAD = "UNREAD"
+"""What the baseline report calls a baselined cell whose kill names nothing: refused, not stale."""
+
+_SHELL_SIGNAL = 128
+"""A shell reports a child ended by signal N as exit 128 + N."""
+
+
+def signal_name(number: int) -> str:
+    """Name a signal number, or give the number back when the platform has no name for it.
+
+    Returns:
+        `SIGKILL` for 9, and so on; the number as text for one that is not a signal.
+
+    """
+    try:
+        return signal.Signals(number).name
+    except ValueError:
+        return str(number)
+
+
+def exit_words(code: int) -> str:
+    """Say how a suite ended: its exit, and the signal behind it when it was ended by one.
+
+    ⚑ THE SIGNAL IS WHAT TELLS AN OUTSIDE KILL FROM A TEST'S VERDICT (W4203): a negative code is
+    Python's report of a signal, and one above 128 is a shell's. SIGKILL is the OOM killer's, or
+    the CPU limit's when the suite used it; a plain 1 is a pytest failure.
+
+    Returns:
+        `exit N`, `killed by signal N (NAME)`, or `exit N, which a shell reports for signal M`.
+
+    """
+    if code < 0:
+        return f"killed by signal {-code} ({signal_name(-code)})"
+    if code > _SHELL_SIGNAL:
+        number = code - _SHELL_SIGNAL
+        return f"exit {code}, which a shell reports for signal {number} ({signal_name(number)})"
+    return f"exit {code}"
+
+
+def cell_cpu() -> float:
+    """Read the CPU seconds charged so far to the cell this worker is running.
+
+    Returns:
+        those seconds; zero when no cell is being timed.
+
+    """
+    box = _CELL_CPU.get(None)
+    return box[0] if box is not None else 0.0
+
+
+def ending_words(proc: subprocess.CompletedProcess[str]) -> str:
+    """Say how a suite ended: its exit or signal, and the CPU it used against the cap.
+
+    Returns:
+        for example `exit 1; cpu 29.7s of 120s`.
+
+    """
+    return f"{exit_words(proc.returncode)}; cpu {cell_cpu():.1f}s of {limits()[2]:.0f}s"
+
+
+def no_item_note(proc: subprocess.CompletedProcess[str]) -> str:
+    """Write the cell line's account of a suite ended by a signal with no failed item (W4203).
+
+    Returns:
+        `NO_ITEM` and how the suite ended.
+
+    """
+    return f"{NO_ITEM}: {ending_words(proc)}"
+
+
+def _nameless_end(proc: subprocess.CompletedProcess[str], report: pathlib.Path) -> str:
+    """Judge a kill whose suite recorded no failed item and never showed the mutant (W4203, W4204).
+
+    ⚑ A SUITE ENDED BY A SIGNAL WITH NO FAILED ITEM IS NO KILL (github:W120): it was ended from
+    outside (the OOM killer's SIGKILL, with the CPU limit not reached), so the cell is ERRORED, it
+    refuses the shard, and no baseline is written from its log.
+    ⚑ ANY OTHER NAMELESS END STAYS A KILL AND SAYS HOW IT ENDED: the exit, the CPU against the cap
+    and the tail of the suite's own output. 40 such cells in one gate's logs are routine (a suite
+    whose process died of the mutant, as pycodemod's tracer does), and it is the tail that tells a
+    mutant's death from a crash.
+
+    Returns:
+        `"errored"` or `"killed"`; empty when a failed item or the mutant's own exception names
+        the kill, and the caller goes on to name it.
+
+    """
+    if mutant_reached(proc.stdout) or not _recorded_nothing(report):
+        return ""
+    sys.stdout.write(output_tail(proc))
+    if proc.returncode < 0:
+        note(no_item_note(proc))
+        return "errored"
+    note(f"{NAMELESS_KILL}: {ending_words(proc)}")
+    return "killed"
+
+
+def output_tail(proc: subprocess.CompletedProcess[str]) -> str:
+    """Show the last lines a suite printed, so a nameless end can be read (W4204).
+
+    Returns:
+        the last `TAIL_LINES` lines of its stdout then its stderr, each indented and ended by a
+        newline; one line saying nothing was printed when both are empty.
+
+    """
+    lines = [*proc.stdout.splitlines(), *proc.stderr.splitlines()][-TAIL_LINES:]
+    if not lines:
+        return "      suite output: nothing printed\n"
+    return "".join(f"      suite output: {line}\n" for line in lines)
 
 
 def _baseline_fails(
@@ -1766,14 +1960,8 @@ def main(argv: list[str]) -> int:
     if os.environ.get("MUTATE_LINT"):
         return lint_declared(grid.dist, declared)
     sys.stdout.write(excluded_line(os.environ.get("MUTATE_EXCLUDE", "")))
-    verdicts, regex = run_all(
-        grid,
-        [m for _site, m in jobs],
-        declared,
-        debug=debug,
-        share=chosen.share,
-    )
-    for (site, _mutant), got in zip(jobs, verdicts, strict=True):
+    ran = run_all(grid, [m for _site, m in jobs], declared, debug=debug, share=chosen.share)
+    for (site, _mutant), got in zip(jobs, ran.verdicts, strict=True):
         if debug:
             sys.stdout.write(f"    {site} -> {got}\n")
         groups[got].append(site)
@@ -1783,8 +1971,10 @@ def main(argv: list[str]) -> int:
     # skip printing the declared-defect section whenever the def-site grid had already failed.
     # ⚑ SURVIVED AND ERRORED CELLS ARE JUDGED AGAINST THE DISTRIBUTION'S BASELINE (W2340, github-cb
     # 2026-11-13): none recorded is the old rule, any such cell fails; a recorded one may only fall.
-    _regex_section(regex)
-    gated = judge_debt(grid.dist, (attempted, unreachable), declared, (groups, regex))
+    _regex_section(ran.regex)
+    gated = judge_debt(
+        grid.dist, (attempted, unreachable), declared, (groups, ran.regex), ran.nameless
+    )
     return 1 if any((code, gated, _budget_section())) else 0
 
 
@@ -2026,7 +2216,13 @@ def killer_note(report: pathlib.Path) -> str:
     except NodeReportError as error:
         return f"killed by an unnamed test ({error})"
     if not nodes:
-        return "killed by no test in a Python file"
+        # ⚑ A KILL NAMES ITS KILLER (W4203): a failed item that is not a Python test (a spec item)
+        # is named; with none recorded, the kill is the mutant's own exception outside any test
+        # (module-level code run at collection), the only other kill the run accepts.
+        items = failed_items(report)
+        if items:
+            return f"killed by {items[0]}, not a test in a Python file"
+        return "killed by the mutant reached outside any test"
     more = f" and {len(nodes) - 1} more" if len(nodes) > 1 else ""
     return f"killed by {nodes[0]}{more} (control: passed on the unmutated module)"
 
@@ -2099,16 +2295,28 @@ def reconcile_line(spent: Mapping[str, float], total: float) -> str:
     return f"cells cpu={cells:.1f}s shard cpu={total:.1f}s unattributed={total - cells:.1f}s\n"
 
 
+@dataclasses.dataclass(frozen=True)
+class Ran:
+    """What one pool run found: the def-site verdicts, the declared outcomes, the nameless kills."""
+
+    verdicts: list[str]
+    regex: list[tuple[str, str]]
+    nameless: dict[str, str]
+
+
 def run_all(
     grid: Grid, mutants: list[Mutant], declared: list[Declared], *, debug: bool, share: int = 1
-) -> tuple[list[str], list[tuple[str, str]]]:
+) -> Ran:
     """Run every def-site mutant and every declared defect in one pool, results in input order.
 
     ⚑⚑ THE DECLARED DEFECTS SHARE THE POOL (W629): a distribution that declares none pays nothing,
     and one that declares some pays one suite run each, concurrently with the def-sites.
+    ⚑ A KILL THAT NAMES NOTHING IS HANDED BACK (W4203): each cell whose suite ended nonzero with no
+    failed item is returned with the cell's own account, so the baseline judgment can tell it from
+    a kill that has a killer.
 
     Returns:
-        the def-site verdicts, and each declared defect's `(label, outcome)`.
+        the def-site verdicts, each declared defect's `(label, outcome)`, and the nameless kills.
 
     """
     # ⚑⚑ THE MUTANTS RUN CONCURRENTLY, BECAUSE SERIAL COST GREW PAST THE TARGET'S CEILING. Measured
@@ -2156,7 +2364,8 @@ def run_all(
     sys.stdout.write(cpu_line(total, workers))
     sys.stdout.write(cell_lines(spent, [*sites, *(d.label for d in declared)], notes))
     sys.stdout.write(reconcile_line(spent, total))
-    return verdicts, regex
+    nameless = {cell: said for cell, said in notes.items() if NAMELESS_KILL in said}
+    return Ran(verdicts, regex, nameless)
 
 
 def _regex_section(results: list[tuple[str, str]]) -> None:
@@ -2239,7 +2448,12 @@ def debt_of(groups: dict[str, list[str]], regex: list[tuple[str, str]]) -> dict[
     return debt
 
 
-def baseline_gate(dist: pathlib.Path, debt: dict[str, str], ran: set[str]) -> int:
+def baseline_gate(
+    dist: pathlib.Path,
+    debt: dict[str, str],
+    ran: set[str],
+    nameless: Mapping[str, str],
+) -> int:
     """Judge this run's debt against the distribution's recorded debt: it may only fall.
 
     ⚑ A RISE AND A STALE ENTRY ARE BOTH REFUSED. A cell ERRORED or SURVIVED that the baseline does
@@ -2247,6 +2461,10 @@ def baseline_gate(dist: pathlib.Path, debt: dict[str, str], ran: set[str]) -> in
     state is stale: the baseline only falls when its file is edited down, so a paid-down cell
     cannot be left listed and later re-broken unseen. Only the cells this run RAN are judged, so a
     shard never refuses another shard's entry.
+    ⚑ A VERDICT AND A BASELINE CHANGE ARE DIFFERENT CLAIMS (github:W120, W4203): a baselined cell
+    whose kill names nothing (`nameless`: no failed item, the mutant never reached) says the
+    mutant was detected, not that the survivor is now caught. It is UNREAD, not STALE: the shard is
+    refused with the account of how the suite ended, and the baseline is not lowered on it.
 
     Returns:
         0 when every debt cell is baselined with its verdict and every baselined cell this run ran
@@ -2257,18 +2475,23 @@ def baseline_gate(dist: pathlib.Path, debt: dict[str, str], ran: set[str]) -> in
     if problem:
         sys.stderr.write(f"mutate: {problem}\n")
         return 1
+    unread = {cell: said for cell, said in nameless.items() if cell in known and cell in ran}
     rises = sorted(cell for cell, verdict in debt.items() if known.get(cell) != verdict)
     stale = sorted(
-        cell for cell, verdict in known.items() if cell in ran and debt.get(cell) != verdict
+        cell
+        for cell, verdict in known.items()
+        if cell in ran and debt.get(cell) != verdict and cell not in unread
     )
     sys.stdout.write(
         f"\nBASELINE ({len(known)} recorded in {BASELINE_FILE}): "
-        f"{len(rises)} rise(s), {len(stale)} stale\n"
+        f"{len(rises)} rise(s), {len(stale)} stale, {len(unread)} unread\n"
     )
     for cell in rises:
         sys.stdout.write(f"    RISE {debt[cell]} {cell}\n")
     for cell in stale:
         sys.stdout.write(f"    STALE {known[cell]} {cell}\n")
+    for cell in sorted(unread):
+        sys.stdout.write(f"    {UNREAD} {known[cell]} {cell}: {unread[cell]}\n")
     if rises:
         sys.stderr.write(
             f"\nmutate: {len(rises)} cell(s) ERRORED or SURVIVED that {BASELINE_FILE} does not "
@@ -2279,7 +2502,13 @@ def baseline_gate(dist: pathlib.Path, debt: dict[str, str], ran: set[str]) -> in
             f"\nmutate: {len(stale)} cell(s) listed in {BASELINE_FILE} are no longer in that "
             f"state: remove them, the baseline only falls\n"
         )
-    return 1 if rises or stale else 0
+    if unread:
+        sys.stderr.write(
+            f"\nmutate: {len(unread)} cell(s) listed in {BASELINE_FILE} ended with no failed item "
+            f"and no sign of the mutant: that names no killer, so the entry stays and the shard is "
+            f"refused until the end is read\n"
+        )
+    return 1 if rises or stale or unread else 0
 
 
 def judge_debt(
@@ -2287,6 +2516,7 @@ def judge_debt(
     cells: tuple[list[str], list[str]],
     declared: list[Declared],
     outcomes: tuple[dict[str, list[str]], list[tuple[str, str]]],
+    nameless: Mapping[str, str],
 ) -> int:
     """Judge one run's ERRORED and SURVIVED cells against the distribution's baseline.
 
@@ -2295,6 +2525,7 @@ def judge_debt(
         cells: this run's attempted def-sites and its unreachable ones.
         declared: the declared defects this run planted.
         outcomes: the def-site groups by verdict and each declared defect's `(label, outcome)`.
+        nameless: each cell killed with no failed item, with its account of how the suite ended.
 
     Returns:
         `baseline_gate`'s verdict over the cells this run ran.
@@ -2303,7 +2534,7 @@ def judge_debt(
     attempted, unreachable = cells
     groups, regex = outcomes
     ran = (set(attempted) - set(unreachable)) | {d.label for d in declared}
-    return baseline_gate(dist, debt_of(groups, regex), ran)
+    return baseline_gate(dist, debt_of(groups, regex), ran, nameless)
 
 
 _LOG_SECTIONS = ("KILLED", "SURVIVED", "ERRORED", "UNREACHABLE", "REGEX")
@@ -2394,7 +2625,15 @@ def merged_baseline(dist: pathlib.Path, logs: list[pathlib.Path]) -> dict[str, s
     ran: set[str] = set()
     debt: dict[str, str] = {}
     for log in logs:
-        seen, owed = cells_from_log(log.read_text(encoding="utf-8"))
+        text = log.read_text(encoding="utf-8")
+        for line in text.splitlines():
+            if (line.startswith("cell ") and NO_ITEM in line) or line.startswith(f"    {UNREAD} "):
+                # ⚑ AN END NOBODY CAN NAME IS NEVER BASELINED (W4203): it is not a debt to record
+                # but an unread failure, and a baselined survivor killed by one is not paid down
+                # (UNREAD), so the baseline is not written from this log.
+                msg = f"{log} holds a cell whose suite ended with no failed item: {line.strip()}"
+                raise BaselineMergeError(msg)
+        seen, owed = cells_from_log(text)
         if not seen:
             msg = f"{log} holds no shard report (a crashed shard?)"
             raise BaselineMergeError(msg)
