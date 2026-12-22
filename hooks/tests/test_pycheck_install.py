@@ -80,7 +80,7 @@ def test_a_clean_draft_is_formatted_judged_as_dest_and_placed(tmp_path: Path) ->
 
 
 def test_a_refused_draft_prints_the_whole_report_and_leaves_dest_untouched(tmp_path: Path) -> None:
-    """Exit 1 and the report; an existing DEST keeps its bytes and no temporary file is left."""
+    """Exit 4 and the report; an existing DEST keeps its bytes and no temporary file is left."""
     dest = tmp_path / "mod.py"
     dest.write_text("original = 1\n", encoding="utf-8")
     code, out, _err = _run(_draft(tmp_path), dest, _World(ok=False))
@@ -99,7 +99,7 @@ def test_a_refused_draft_does_not_create_dest(tmp_path: Path) -> None:
 
 
 def test_no_verdict_is_not_checked_and_writes_nothing(tmp_path: Path) -> None:
-    """The gate could not judge: exit 3, the reason on stderr, DEST absent."""
+    """The gate could not judge: exit 7, the reason on stderr, DEST absent."""
     dest = tmp_path / "mod.py"
     code, _out, err = _run(_draft(tmp_path), dest, _World(ok=None, report="no checker"))
     assert code == EXIT_NOT_CHECKED
@@ -118,7 +118,7 @@ def test_no_formatter_is_not_checked_and_the_gate_is_never_asked(tmp_path: Path)
 
 
 def test_an_unreadable_draft_is_not_checked(tmp_path: Path) -> None:
-    """A missing SRC: exit 3 naming it, nothing written."""
+    """A missing SRC: exit 7 naming it, nothing written."""
     dest = tmp_path / "mod.py"
     code, _out, err = _run(tmp_path / "absent.txt", dest, _World())
     assert code == EXIT_NOT_CHECKED

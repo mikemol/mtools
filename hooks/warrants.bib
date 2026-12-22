@@ -6223,8 +6223,8 @@
 
 @misc{hooks-pycheck-census-cli-census-writes-no-ledger-when-any-file-is-unjudged,
   section = {pycheck-census},
-  title  = {Blindness is not a clean ledger: exit three, nothing on stdout, the names on stderr},
-  claim  = {Blindness is not a clean ledger: exit three, nothing on stdout, the names on stderr.},
+  title  = {Blindness is not a clean ledger: exit seven, nothing on stdout, the names on stderr},
+  claim  = {Blindness is not a clean ledger: exit seven, nothing on stdout, the names on stderr.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_census.py -k test_the_cli_census_writes_no_ledger_when_any_file_is_unjudged},
 }
 
@@ -6335,15 +6335,15 @@
 
 @misc{hooks-pycheck-census-refresh-leaves-the-old-ledger-when-a-file-is-unjudged,
   section = {pycheck-census},
-  title  = {Blindness must not replace a ledger: exit three and the previous one is byte for byte},
-  claim  = {Blindness must not replace a ledger: exit three and the previous one is byte for byte.},
+  title  = {Blindness must not replace a ledger: exit seven and the previous one is byte for byte},
+  claim  = {Blindness must not replace a ledger: exit seven and the previous one is byte for byte.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_census.py -k test_refresh_leaves_the_old_ledger_when_a_file_is_unjudged},
 }
 
 @misc{hooks-pycheck-census-refresh-says-so-when-the-ledger-cannot-be-written,
   section = {pycheck-census},
-  title  = {A target whose parent is a file cannot be staged: exit three, the failure named},
-  claim  = {A target whose parent is a file cannot be staged: exit three, the failure named.},
+  title  = {A target whose parent is a file cannot be staged: exit seven, the failure named},
+  claim  = {A target whose parent is a file cannot be staged: exit seven, the failure named.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_census.py -k test_refresh_says_so_when_the_ledger_cannot_be_written},
 }
 
@@ -6784,8 +6784,8 @@
 
 @misc{hooks-pycheck-format-file-in-no-project-is-not-formatted-and-is-not-clean,
   section = {pycheck-format},
-  title  = {⚑⚑ No governing project is exit 3, never a quiet success: nothing was formatted},
-  claim  = { No governing project is exit 3, never a quiet success: nothing was formatted.},
+  title  = {⚑⚑ No governing project is exit 7, never a quiet success: nothing was formatted},
+  claim  = { No governing project is exit 7, never a quiet success: nothing was formatted.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_format.py -k test_a_file_in_no_project_is_not_formatted_and_is_not_clean},
 }
 
@@ -8417,8 +8417,8 @@
 
 @misc{hooks-pycheck-install-refused-draft-prints-the-whole-report-and-leaves-dest-untouched,
   section = {pycheck-install},
-  title  = {Exit 1 and the report; an existing DEST keeps its bytes and no temporary file is left},
-  claim  = {Exit 1 and the report; an existing DEST keeps its bytes and no temporary file is left.},
+  title  = {Exit 4 and the report; an existing DEST keeps its bytes and no temporary file is left},
+  claim  = {Exit 4 and the report; an existing DEST keeps its bytes and no temporary file is left.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_install.py -k test_a_refused_draft_prints_the_whole_report_and_leaves_dest_untouched},
 }
 
@@ -8431,8 +8431,8 @@
 
 @misc{hooks-pycheck-install-no-verdict-is-not-checked-and-writes-nothing,
   section = {pycheck-install},
-  title  = {The gate could not judge: exit 3, the reason on stderr, DEST absent},
-  claim  = {The gate could not judge: exit 3, the reason on stderr, DEST absent.},
+  title  = {The gate could not judge: exit 7, the reason on stderr, DEST absent},
+  claim  = {The gate could not judge: exit 7, the reason on stderr, DEST absent.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_install.py -k test_no_verdict_is_not_checked_and_writes_nothing},
 }
 
@@ -8445,8 +8445,8 @@
 
 @misc{hooks-pycheck-install-unreadable-draft-is-not-checked,
   section = {pycheck-install},
-  title  = {A missing SRC: exit 3 naming it, nothing written},
-  claim  = {A missing SRC: exit 3 naming it, nothing written.},
+  title  = {A missing SRC: exit 7 naming it, nothing written},
+  claim  = {A missing SRC: exit 7 naming it, nothing written.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_install.py -k test_an_unreadable_draft_is_not_checked},
 }
 
@@ -8692,15 +8692,15 @@
 
 @misc{hooks-pycheck-clear-step-that-cannot-run-leaves-the-file-and-skips-the-verdict,
   section = {pycheck_clear},
-  title  = {No formatter: exit 3, the file untouched, and no verdict claimed over an uncleared file},
-  claim  = {No formatter: exit 3, the file untouched, and no verdict claimed over an uncleared file.},
+  title  = {No formatter: exit 7, the file untouched, and no verdict claimed over an uncleared file},
+  claim  = {No formatter: exit 7, the file untouched, and no verdict claimed over an uncleared file.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_clear.py -k test_a_step_that_cannot_run_leaves_the_file_and_skips_the_verdict},
 }
 
 @misc{hooks-pycheck-clear-unreadable-file-is-not-cleared,
   section = {pycheck_clear},
-  title  = {A missing path is exit 3, nothing checked},
-  claim  = {A missing path is exit 3, nothing checked.},
+  title  = {A missing path is exit 7, nothing checked},
+  claim  = {A missing path is exit 7, nothing checked.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_clear.py -k test_an_unreadable_file_is_not_cleared},
 }
 
@@ -8730,20 +8730,6 @@
   title  = {The strictest answer wins, and the later files are still cleared},
   claim  = {The strictest answer wins, and the later files are still cleared.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_clear_ledger.py -k test_one_refused_file_makes_the_whole_run_refused},
-}
-
-@misc{hooks-pycheck-clear-ledger-not-checked-file-without-a-refusal-is-exit-three-and-a-refusal-outranks-it,
-  section = {pycheck_clear_ledger},
-  title  = {3 alone is 3; 3 beside a 1 is 1},
-  claim  = {3 alone is 3; 3 beside a 1 is 1.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_clear_ledger.py -k test_a_not_checked_file_without_a_refusal_is_exit_three_and_a_refusal_outranks_it},
-}
-
-@misc{hooks-pycheck-clear-ledger-unreadable-ledger-clears-nothing-and-is-exit-three,
-  section = {pycheck_clear_ledger},
-  title  = {No ledger: exit 3, the reason said, no file touched},
-  claim  = {No ledger: exit 3, the reason said, no file touched.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_clear_ledger.py -k test_an_unreadable_ledger_clears_nothing_and_is_exit_three},
 }
 
 @misc{hooks-pycheck-clear-ledger-empty-ledger-is-clean,
@@ -13525,8 +13511,8 @@
 
 @misc{hooks-pycheck-ratchet-missing-baseline-judges-nothing-and-runs-neither-tool,
   section = {pycheck_ratchet},
-  title  = {Absent is not clean: exit 3, a line saying so, and no tool started},
-  claim  = {Absent is not clean: exit 3, a line saying so, and no tool started.},
+  title  = {Absent is not clean: exit 7, a line saying so, and no tool started},
+  claim  = {Absent is not clean: exit 7, a line saying so, and no tool started.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_ratchet.py -k test_a_missing_baseline_judges_nothing_and_runs_neither_tool},
 }
 
@@ -21537,4 +21523,82 @@
   claim  = {The refusal of the file reader carries the sentence for W20, built from the queue's
             edges.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_the_refusal_says_an_outside_working_umbrella_is_one_and_names_its_leaves},
+}
+
+@misc{hooks-gen-warrants-refresh-refresh-without-write-lists-the-old-and-new-claim-and-changes-nothing,
+  section = {gen_warrants_refresh},
+  title  = {Without `--write` the changed claims are listed, key by key, and the bib is not touched},
+  claim  = {Without `--write` the changed claims are listed, key by key, and the bib is not touched.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gen_warrants_refresh.py -k test_a_refresh_without_write_lists_the_old_and_new_claim_and_changes_nothing},
+}
+
+@misc{hooks-gen-warrants-refresh-refresh-with-write-rewrites-the-claim-and-title-and-nothing-else,
+  section = {gen_warrants_refresh},
+  title  = {The key, section and check of the entry keep their bytes; the claim and title are new},
+  claim  = {The key, section and check of the entry keep their bytes; the claim and title are new.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gen_warrants_refresh.py -k test_a_refresh_with_write_rewrites_the_claim_and_title_and_nothing_else},
+}
+
+@misc{hooks-gen-warrants-refresh-refresh-over-an-unchanged-module-is-byte-identical,
+  section = {gen_warrants_refresh},
+  title  = {A second run, with no docstring changed, rewrites nothing and says 0 were refreshed},
+  claim  = {A second run, with no docstring changed, rewrites nothing and says 0 were refreshed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gen_warrants_refresh.py -k test_a_refresh_over_an_unchanged_module_is_byte_identical},
+}
+
+@misc{hooks-gen-warrants-refresh-refresh-rewraps-a-long-claim-the-way-the-generator-writes-it,
+  section = {gen_warrants_refresh},
+  title  = {A claim past 88 columns wraps with the generator's indent, so a later run finds it equal},
+  claim  = {A claim past 88 columns wraps with the generator's indent, so a later run finds it
+            equal.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gen_warrants_refresh.py -k test_a_refresh_rewraps_a_long_claim_the_way_the_generator_writes_it},
+}
+
+@misc{hooks-gen-warrants-refresh-refresh-leaves-an-entry-whose-test-is-gone-for-prune,
+  section = {gen_warrants_refresh},
+  title  = {An entry naming a test that no longer exists is kept as it is: dropping it is `--prune`'s},
+  claim  = {An entry naming a test that no longer exists is kept as it is: dropping it is
+            `--prune`'s.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gen_warrants_refresh.py -k test_a_refresh_leaves_an_entry_whose_test_is_gone_for_prune},
+}
+
+@misc{hooks-gen-warrants-refresh-refresh-names-only-the-modules-it-was-given,
+  section = {gen_warrants_refresh},
+  title  = {An entry of a module that was not named keeps its claim, though its docstring changed},
+  claim  = {An entry of a module that was not named keeps its claim, though its docstring changed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gen_warrants_refresh.py -k test_a_refresh_names_only_the_modules_it_was_given},
+}
+
+@misc{hooks-gen-warrants-refresh-refresh-refuses-a-brace-before-writing-anything,
+  section = {gen_warrants_refresh},
+  title  = {A changed docstring with a brace exits 2 naming the test, and the bib is untouched},
+  claim  = {A changed docstring with a brace exits 2 naming the test, and the bib is untouched.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gen_warrants_refresh.py -k test_a_refresh_refuses_a_brace_before_writing_anything},
+}
+
+@misc{hooks-pycheck-clear-ledger-not-checked-file-without-a-refusal-is-exit-seven-and-a-refusal-outranks-it,
+  section = {pycheck_clear_ledger},
+  title  = {7 alone is 7; 7 beside a 4 is 4},
+  claim  = {7 alone is 7; 7 beside a 4 is 4.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_clear_ledger.py -k test_a_not_checked_file_without_a_refusal_is_exit_seven_and_a_refusal_outranks_it},
+}
+
+@misc{hooks-pycheck-clear-ledger-unreadable-ledger-clears-nothing-and-is-exit-seven,
+  section = {pycheck_clear_ledger},
+  title  = {No ledger: exit 7, the reason said, no file touched},
+  claim  = {No ledger: exit 7, the reason said, no file touched.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pycheck_clear_ledger.py -k test_an_unreadable_ledger_clears_nothing_and_is_exit_seven},
+}
+
+@misc{hooks-worktreereap-save-template-and-its-copy-both-have-git-maintenance-switched-off,
+  section = {worktreereap_save},
+  title  = {W4143: `maintenance.auto` is false and `gc.auto` is 0 in the template and in a copy of it},
+  claim  = {W4143: `maintenance.auto` is false and `gc.auto` is 0 in the template and in a copy of
+            it. A COMMIT'S AUTO MAINTENANCE DETACHES AND HOLDS
+            `objects/maintenance.lock`, so a `copytree` of the template made while it
+            runs can meet that lock vanishing (W2724's flake, the refusal of the W4132
+            stack at //hooks:test_worktreereap_save). The switches live in the
+            repository's own config, written before the first commit, so the copy
+            carries them and no call needs a flag.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_save.py -k test_the_template_and_its_copy_both_have_git_maintenance_switched_off},
 }

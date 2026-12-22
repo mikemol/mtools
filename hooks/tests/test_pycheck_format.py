@@ -51,7 +51,7 @@ def test_a_file_already_formatted_is_left_untouched(tmp_path: Path) -> None:
 
 
 def test_a_file_in_no_project_is_not_formatted_and_is_not_clean(tmp_path: Path) -> None:
-    """⚑⚑ No governing project is exit 3, never a quiet success: nothing was formatted."""
+    """⚑⚑ No governing project is exit 7, never a quiet success: nothing was formatted."""
     target = tmp_path / "m.py"
     target.write_text("x = 1\n", encoding="utf-8")
     out, err = io.StringIO(), io.StringIO()

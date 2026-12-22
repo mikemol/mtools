@@ -3,7 +3,7 @@
 """Witnesses for `mikemol-pycheck --clear-ledger ROOT`: `--clear` over every file the ledger names.
 
 W1110 (gabion:W1051 ran `--clear` over ~700 files from a scratch wrapper). ⚑ THE ALL-ADMITTED RUN
-IS THE POSITIVE CONTROL: with every file admitted the exit is 0, so a 1 or a 3 is a file's doing.
+IS THE POSITIVE CONTROL: with every file admitted the exit is 0, so a 4 or a 7 is a file's doing.
 The ledger reader and the per-file clear are injected; no ruff runs and nothing is written.
 """
 
@@ -52,14 +52,14 @@ def test_one_refused_file_makes_the_whole_run_refused() -> None:
     assert seen == ["a.py", "b.py", "c.py"]
 
 
-def test_a_not_checked_file_without_a_refusal_is_exit_three_and_a_refusal_outranks_it() -> None:
-    """3 alone is 3; 3 beside a 1 is 1."""
+def test_a_not_checked_file_without_a_refusal_is_exit_seven_and_a_refusal_outranks_it() -> None:
+    """7 alone is 7; 7 beside a 4 is 4."""
     assert _run(["a.py", "b.py"], {"a.py": _NOT_RUN})[0] == _NOT_RUN
     assert _run(["a.py", "b.py"], {"a.py": _NOT_RUN, "b.py": _REFUSED})[0] == _REFUSED
 
 
-def test_an_unreadable_ledger_clears_nothing_and_is_exit_three() -> None:
-    """No ledger: exit 3, the reason said, no file touched."""
+def test_an_unreadable_ledger_clears_nothing_and_is_exit_seven() -> None:
+    """No ledger: exit 7, the reason said, no file touched."""
     code, said, seen = _run(None, {})
     assert code == _NOT_RUN
     assert "no readable debt ledger" in said

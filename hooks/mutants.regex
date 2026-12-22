@@ -1375,3 +1375,17 @@ src/mikemol/hooks/round_wire.py|children-are-sorted-as-text|sorted\(open_kids, k
 src/mikemol/hooks/round_wire.py|an-entry-that-is-not-text-is-a-name|    return \[item for item in items if isinstance\(item, str\)\]|    return [item for item in items]|def=_listed
 src/mikemol/hooks/round_wire.py|a-field-that-is-no-list-is-one-entry|isinstance\(value, list\) else \[\]|isinstance(value, list) else [value]|def=_listed
 src/mikemol/hooks/round_wire.py|a-card-number-skips-its-first-digit|    return int\(symbol\[1:\]\)|    return int(symbol[2:])|def=_number
+
+# W4132: `--refresh` rewrites a claim that no longer reads as its test's docstring, and only that
+# claim: an equal claim is not a change, a module that was not named is left alone, a gone test is
+# `--prune`'s, a brace is refused, the rest of the entry keeps its bytes, nothing is written
+# without `--write`, and what was written is counted.
+src/mikemol/hooks/gen_warrants.py|refresh-rewrites-an-equal-claim|        if new == old:|        if False:|def=refresh
+src/mikemol/hooks/gen_warrants.py|refresh-reads-a-module-it-was-not-given|checked\.group\(1\) not in files|False|def=refresh
+src/mikemol/hooks/gen_warrants.py|refresh-skips-the-brace-check|if "\{" in tests\[name\] or "\}" in tests\[name\]:|if False:|def=refresh
+src/mikemol/hooks/gen_warrants.py|refresh-reads-a-test-that-is-gone|if tests is None or name not in tests:|if tests is None:|def=refresh
+src/mikemol/hooks/gen_warrants.py|refresh-leaves-the-title-false|    return text\[: named\.start\(2\)\] \+ title_of\(doc\) \+ text\[named\.end\(2\) :\]|    return text|def=_reworded
+src/mikemol/hooks/gen_warrants.py|refresh-drops-the-rest-of-the-entry|    text = text\[: field\.start\(2\)\] \+ claim_of\(doc\) \+ text\[field\.end\(2\) :\]|    text = text[: field.start(2)] + claim_of(doc)|def=_reworded
+src/mikemol/hooks/gen_warrants.py|refresh-writes-without-write|    if options\.refresh and not options\.write:|    if False:|def=main
+src/mikemol/hooks/gen_warrants.py|refreshed-claims-are-not-stored|    if plan\.changes:|    if False:|def=_write
+src/mikemol/hooks/gen_warrants.py|refreshed-claims-are-not-counted|f", \{len\(plan\.changes\)\} claims refreshed" if options\.refresh else ""|""|def=_write

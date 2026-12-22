@@ -83,7 +83,7 @@ def test_a_clean_file_is_not_rewritten_but_is_still_judged(tmp_path: Path) -> No
 
 
 def test_a_step_that_cannot_run_leaves_the_file_and_skips_the_verdict(tmp_path: Path) -> None:
-    """No formatter: exit 3, the file untouched, and no verdict claimed over an uncleared file."""
+    """No formatter: exit 7, the file untouched, and no verdict claimed over an uncleared file."""
     path = _draft(tmp_path, _DIRTY)
     world = _World(works=False)
     code, _out = _run(path, world)
@@ -93,7 +93,7 @@ def test_a_step_that_cannot_run_leaves_the_file_and_skips_the_verdict(tmp_path: 
 
 
 def test_an_unreadable_file_is_not_cleared(tmp_path: Path) -> None:
-    """A missing path is exit 3, nothing checked."""
+    """A missing path is exit 7, nothing checked."""
     world = _World()
     code, _out = _run(tmp_path / "absent.py", world)
     assert code == _NOT_RUN

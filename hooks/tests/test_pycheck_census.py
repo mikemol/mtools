@@ -139,7 +139,7 @@ def test_the_cli_census_writes_the_flat_ledger(tmp_path: Path) -> None:
 
 
 def test_the_cli_census_writes_no_ledger_when_any_file_is_unjudged(tmp_path: Path) -> None:
-    """Blindness is not a clean ledger: exit three, nothing on stdout, the names on stderr."""
+    """Blindness is not a clean ledger: exit seven, nothing on stdout, the names on stderr."""
     _write(tmp_path, "a.py")
     out, err = io.StringIO(), io.StringIO()
     code = pycheck_cli.census(tmp_path, lambda _root: ["a.py"], _blind, out, err)
@@ -185,7 +185,7 @@ def test_refresh_writes_the_ledger_the_closure_advisory_reads(tmp_path: Path) ->
 
 
 def test_refresh_leaves_the_old_ledger_when_a_file_is_unjudged(tmp_path: Path) -> None:
-    """Blindness must not replace a ledger: exit three and the previous one is byte for byte."""
+    """Blindness must not replace a ledger: exit seven and the previous one is byte for byte."""
     _write(tmp_path, "a.py")
     ledger = tmp_path / ".claude" / "debt-ledger.json"
     pycheck_census.write_ledger(ledger, {"old.py": 7})
@@ -199,7 +199,7 @@ def test_refresh_leaves_the_old_ledger_when_a_file_is_unjudged(tmp_path: Path) -
 
 
 def test_refresh_says_so_when_the_ledger_cannot_be_written(tmp_path: Path) -> None:
-    """A target whose parent is a file cannot be staged: exit three, the failure named."""
+    """A target whose parent is a file cannot be staged: exit seven, the failure named."""
     _write(tmp_path, "a.py")
     (tmp_path / ".claude").write_text("in the way", encoding="utf-8")
     err = io.StringIO()

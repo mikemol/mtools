@@ -6,6 +6,7 @@ Usage: mikemol-gen-warrants [--root DIR] [--layout L] <dist> <module> <section>
            >> <dist>/warrants.bib
    or: mikemol-gen-warrants [--root DIR] [--layout L] <dist> <module>=<section> [...] >> ...
    or: mikemol-gen-warrants --write [--prune] [--title KEY=TITLE ...] <dist> <module>=<section> ...
+   or: mikemol-gen-warrants [--write] --refresh <dist> <module>=<section> ...
 
 where <root>/<dist>/tests/test_<module>.py is the file and <section> is the RUBRIC KEY verbatim. A
 function whose `-k <name>}` check already appears in warrants.bib is skipped, so re-running over a
@@ -32,6 +33,19 @@ equals the ORPHAN WARRANT set `count_test_functions.py --pairing` reports for th
 a separate parse, naming every pair in the symmetric difference; an absent or unrunnable checker is
 also a refusal. `--dry-run` changes nothing and prints each warrant key it would drop with the
 verdict of that comparison (exit 0 when equal, 2 when not); it still takes the usual operands.
+
+⚑⚑ `--refresh` KEEPS A CLAIM TRUE WHEN ITS TEST'S DOCSTRING CHANGES (W4132, host ruling 2026-12-21:
+the bib must not go stale, since a known-false claim in a tracked file is a false record). Every
+function's first run writes its claim from its docstring and no later run touches it, so a fixed
+docstring left the bib saying the old thing, and the only edit was by hand, which standing rule 14
+forbids. For each entry of the named modules whose test still exists, `--refresh` renders the
+docstring's claim again; where it differs, ONLY the `claim` and `title` fields are rewritten (the
+title is the docstring's first line, so it is as false as the claim; key, section, check and every
+other byte stay), and an entry already equal is untouched, so a run over an unchanged module is
+byte-identical. Without `--write` it changes nothing and prints each key with
+the old and the new claim; with `--write` it rewrites the bib, then appends and prunes as usual. A
+brace in a docstring whose claim would change exits 2 before anything is written, as emit does. An
+entry whose test is gone is `--prune`'s, not this.
 
 ⚑⚑ TWO LAYOUTS, BECAUSE THE ROOT IS NOT A DISTRIBUTION (W669). `--layout dist` (the default) is the
 layout above: the file under `tests/`, keys `<dist>-<module>-...`, checks run by the distribution's
@@ -73,6 +87,9 @@ _ENTRY = re.compile(r"\n?@misc\{[^,\n]+,\n.*?\n\}\n", re.DOTALL)
 _CHECKED_TEST = re.compile(r"-m pytest (\S+) -k (\w+)\}")
 _KEY = re.compile(r"@misc\{([^,\n]+),")
 _SECTION = re.compile(r"^\s*section\s*=\s*\{([^}]*)\}", re.MULTILINE)
+# The claim field as the generator writes it: group 2 is its text, up to the `check` field.
+_CLAIM_FIELD = re.compile(r"(\n  claim  = \{)(.*?)(\},\n  check)", re.DOTALL)
+_TITLE_FIELD = re.compile(r"(\n  title  = \{)(.*?)(\},\n  claim)", re.DOTALL)
 
 
 class BraceError(ValueError):
@@ -124,6 +141,15 @@ class Spec:
 
 
 @dataclass(frozen=True)
+class Refresh:
+    """One claim `--refresh` rewrites: the warrant's key, the claim it holds and the one it gets."""
+
+    key: str
+    old: str
+    new: str
+
+
+@dataclass(frozen=True)
 class Options:
     """What one invocation asked for, read from the command line."""
 
@@ -135,6 +161,29 @@ class Options:
     write: bool
     prune: bool
     dry_run: bool = False
+    refresh: bool = False
+
+
+def title_of(doc: str) -> str:
+    """Render a test docstring as the text of a bib `title` field.
+
+    Returns:
+        the docstring's first line, without its closing period.
+
+    """
+    return doc.partition("\n")[0].strip().rstrip(".")
+
+
+def claim_of(doc: str) -> str:
+    """Render a test docstring as the text of a bib `claim` field.
+
+    Returns:
+        the docstring's words, markers dropped, wrapped at 88 columns.
+
+    """
+    first, _, rest = doc.partition("\n")
+    body = " ".join((first + " " + rest).split()).replace("⚑", "").replace("  ", " ")
+    return textwrap.fill(body, width=88, subsequent_indent=" " * 12)
 
 
 def _entry(spec: Spec, node: ast.FunctionDef, bib: str) -> str | None:
@@ -165,10 +214,8 @@ def _entry(spec: Spec, node: ast.FunctionDef, bib: str) -> str | None:
     key = prefix + "-".join(words)
     if f"{{{key}," in bib:
         return None
-    first, _, rest = doc.partition("\n")
-    title = first.strip().rstrip(".")
-    body = " ".join((first + " " + rest).split()).replace("⚑", "").replace("  ", " ")
-    claim = textwrap.fill(body, width=88, subsequent_indent=" " * 12)
+    title = title_of(doc)
+    claim = claim_of(doc)
     check = f"cmd:{spec.layout.runner} -m pytest {spec.test_file} -k {node.name}"
     return (
         f"@misc{{{key},\n"
@@ -223,6 +270,17 @@ def _defined_tests(path: Path) -> set[str] | None:
         the names, or None when the module does not exist or does not parse.
 
     """
+    docs = _test_docs(path)
+    return None if docs is None else set(docs)
+
+
+def _test_docs(path: Path) -> dict[str, str] | None:
+    """Read each test function a module defines with its docstring ("" when it has none).
+
+    Returns:
+        the docstring by function name, or None when the module does not exist or does not parse.
+
+    """
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"))
     except Exception as caught:
@@ -233,7 +291,7 @@ def _defined_tests(path: Path) -> set[str] | None:
     # test_…`) defines its tests as methods, and reading only the top level judged 41 live warrants
     # stale in fence on the first real run. The pairing check walks the tree for the same reason.
     return {
-        node.name
+        node.name: ast.get_docstring(node) or ""
         for node in ast.walk(tree)
         if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
     }
@@ -297,6 +355,66 @@ def would_drop(base: Path, bib: str) -> list[tuple[str, str, str]]:
         if pair is not None and key is not None:
             found.append((key.group(1), *pair))
     return found
+
+
+def _reworded(text: str, field: re.Match[str], doc: str) -> str:
+    """Put a docstring's claim, and the title it also yields, into one entry's text.
+
+    The title is the docstring's first line, so a claim that changes leaves the title false too.
+    The claim field follows the title field, so rewriting it first leaves the title in place.
+
+    Returns:
+        the entry's text with both fields read from `doc`.
+
+    """
+    text = text[: field.start(2)] + claim_of(doc) + text[field.end(2) :]
+    named = _TITLE_FIELD.search(text)
+    if named is None:
+        return text
+    return text[: named.start(2)] + title_of(doc) + text[named.end(2) :]
+
+
+def refresh(base: Path, bib: str, files: set[str]) -> tuple[str, list[Refresh]]:
+    """Rewrite the claim, and the title, of each entry whose test docstring has changed.
+
+    ⚑ ONLY THE CLAIM AND TITLE FIELDS, ONLY FOR A TEST THAT STILL EXISTS, in one of the named test
+    files: the key, section and check of an entry, and every entry whose claim already reads as its
+    docstring does, keep their bytes. An entry with no parseable check or claim is kept, and so is
+    one whose test is gone (that is `--prune`'s).
+
+    A changed docstring that carries a brace raises `BraceError`, which would corrupt the field.
+
+    Returns:
+        the bib text with the claims rewritten, and each change in bib order.
+
+    """
+    docs: dict[str, dict[str, str] | None] = {}
+    changes: list[Refresh] = []
+
+    def swap(found: re.Match[str]) -> str:
+        text = found.group(0)
+        checked = _CHECKED_TEST.search(text)
+        key = _KEY.search(text)
+        field = _CLAIM_FIELD.search(text)
+        if checked is None or key is None or field is None or checked.group(1) not in files:
+            return text
+        module, name = checked.group(1), checked.group(2)
+        if module not in docs:
+            docs[module] = _test_docs(base / module)
+        tests = docs[module]
+        if tests is None or name not in tests:
+            return text
+        new = claim_of(tests[name])
+        old = field.group(2)
+        if new == old:
+            return text
+        if "{" in tests[name] or "}" in tests[name]:
+            msg = f"brace in docstring of {name}"
+            raise BraceError(msg)
+        changes.append(Refresh(key.group(1), old, new))
+        return _reworded(text, field, tests[name])
+
+    return _ENTRY.sub(swap, bib), changes
 
 
 def rubric_file(base: Path) -> Path | None:
@@ -456,6 +574,11 @@ def _options(argv: list[str] | None) -> Options:
         help="list the warrants --prune would drop and check them against the pairing check "
         "(changes nothing)",
     )
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="rewrite each claim whose test docstring changed (with --write), or list them",
+    )
     parser.add_argument("--title", action="append", help="KEY=HEADING, a new section")
     parser.add_argument("dist")
     parser.add_argument("pairs", nargs="+")
@@ -473,6 +596,7 @@ def _options(argv: list[str] | None) -> Options:
         write=bool(opts["write"]),
         prune=bool(opts["prune"]),
         dry_run=bool(opts["dry_run"]),
+        refresh=bool(opts["refresh"]),
     )
 
 
@@ -553,6 +677,87 @@ def _apply(options: Options, entries: list[str], rubric: Path | None, rows: list
     return dropped
 
 
+def _flat(claim: str) -> str:
+    """Put a wrapped claim on one line, for the list `--refresh` prints.
+
+    Returns:
+        the claim's words, single-spaced.
+
+    """
+    return " ".join(claim.split())
+
+
+@dataclass(frozen=True)
+class Plan:
+    """Everything one run will do, built before anything is written.
+
+    `out` is the missing entries; `rubric` and `rows` the rubric's file and its new rows (none
+    without `--write`); `claims` the bib text with the refreshed claims and `changes` each one.
+    """
+
+    out: list[str]
+    rubric: Path | None
+    rows: list[str]
+    claims: str
+    changes: list[Refresh]
+
+
+def _plan(options: Options) -> Plan:
+    """Build the run's whole plan, so that a refusal (a brace, an untitled section) is first.
+
+    Returns:
+        the plan.
+
+    """
+    base = options.root / options.dist
+    out = emit(options.root, options.dist, options.pairs, options.layout)
+    claims = ""
+    changes: list[Refresh] = []
+    if options.refresh:
+        specs = [Spec(options.dist, m, s, options.layout) for m, s in options.pairs]
+        claims, changes = refresh(
+            base, bib_text(base / "warrants.bib"), {spec.test_file for spec in specs}
+        )
+    rubric: Path | None = None
+    rows: list[str] = []
+    if options.write:
+        sections = [section for _, section in options.pairs]
+        rubric, rows = new_rubric_rows(base, sections, options.titles)
+    return Plan(out, rubric, rows, claims, changes)
+
+
+def _list_refresh(changes: list[Refresh]) -> int:
+    """Print each claim `--refresh` would rewrite, with the old and the new text.
+
+    Returns:
+        0.
+
+    """
+    for change in changes:
+        sys.stdout.write(f"REFRESH {change.key}\n")
+        sys.stdout.write(f"  old: {_flat(change.old)}\n  new: {_flat(change.new)}\n")
+    sys.stderr.write(f"{len(changes)} claims would be refreshed\n")
+    return 0
+
+
+def _write(options: Options, plan: Plan) -> int:
+    """Store the refreshed claims, then prune and append, and report the counts on stderr.
+
+    Returns:
+        0.
+
+    """
+    if plan.changes:
+        (options.root / options.dist / "warrants.bib").write_text(plan.claims, encoding="utf-8")
+    dropped = _apply(options, plan.out, plan.rubric, plan.rows)
+    refreshed = f", {len(plan.changes)} claims refreshed" if options.refresh else ""
+    sys.stderr.write(
+        f"{len(plan.out)} warrants appended, {dropped} stale dropped, {len(plan.rows)} rubric rows"
+        f"{refreshed}\n"
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Write or print the missing entries, and report the counts on stderr.
 
@@ -561,13 +766,8 @@ def main(argv: list[str] | None = None) -> int:
 
     """
     options = _options(argv)
-    rubric: Path | None = None
-    rows: list[str] = []
     try:
-        out = emit(options.root, options.dist, options.pairs, options.layout)
-        if options.write:
-            sections = [section for _, section in options.pairs]
-            rubric, rows = new_rubric_rows(options.root / options.dist, sections, options.titles)
+        plan = _plan(options)
     except Exception as err:
         if not isinstance(err, (BraceError, RubricError)):
             raise
@@ -576,15 +776,13 @@ def main(argv: list[str] | None = None) -> int:
     refused = _gate_prune(options)
     if refused is not None:
         return refused
+    if options.refresh and not options.write:
+        return _list_refresh(plan.changes)
     if options.write:
-        dropped = _apply(options, out, rubric, rows)
-        sys.stderr.write(
-            f"{len(out)} warrants appended, {dropped} stale dropped, {len(rows)} rubric rows\n"
-        )
-        return 0
-    if out:
-        sys.stdout.write("\n" + "\n".join(out))
-    sys.stderr.write(f"{len(out)} warrants\n")
+        return _write(options, plan)
+    if plan.out:
+        sys.stdout.write("\n" + "\n".join(plan.out))
+    sys.stderr.write(f"{len(plan.out)} warrants\n")
     return 0
 
 

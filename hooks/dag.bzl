@@ -2414,6 +2414,13 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "tests/test_gen_warrants_refresh.py": {
+      "imports": [
+        "src/mikemol/hooks/gen_warrants.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "tests/test_gen_warrants_rubric.py": {
       "imports": [
         "src/mikemol/hooks/gen_warrants.py"

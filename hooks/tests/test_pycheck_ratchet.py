@@ -58,7 +58,7 @@ def test_a_rise_in_either_tool_exits_four_and_names_it_on_stderr(tmp_path: Path)
 
 
 def test_a_missing_baseline_judges_nothing_and_runs_neither_tool(tmp_path: Path) -> None:
-    """Absent is not clean: exit 3, a line saying so, and no tool started."""
+    """Absent is not clean: exit 7, a line saying so, and no tool started."""
     out, err, ran = io.StringIO(), io.StringIO(), list[str]()
     only_ruff = {pycheck_ratchet.RUFF_BASELINE: _BASE[pycheck_ratchet.RUFF_BASELINE]}
     tools = _tools(tmp_path, only_ruff, (0, 0), ran)

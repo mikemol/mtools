@@ -38,6 +38,12 @@ def template(tmp_path_factory: pytest.TempPathFactory) -> Path:
     Init, add and commit are three git processes a case no longer starts. It holds no worktree,
     so its .git carries no absolute path that a copy would leave pointing at the template.
 
+    ⚑ MAINTENANCE IS SWITCHED OFF IN ITS OWN CONFIG BEFORE THE FIRST COMMIT (W4143, W2724). A
+    commit's auto-maintenance detaches and holds `objects/maintenance.lock`, which can vanish
+    between a case's `copytree` listing of the template's .git and its read. `git init` starts no
+    maintenance, so nothing runs before the two settings apply, and repository config is copied with
+    .git, so every later call in a copy is covered with no per-call flag to forget.
+
     Args:
         tmp_path_factory: pytest's factory for a directory that outlives one case.
 
@@ -47,6 +53,8 @@ def template(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """
     root = tmp_path_factory.mktemp("template")
     _git(root, "init", "-b", "main")
+    _git(root, "config", "maintenance.auto", "false")
+    _git(root, "config", "gc.auto", "0")
     (root / "f.txt").write_text("one\n", encoding="utf-8")
     _git(root, "add", "f.txt")
     _git(root, "commit", "-m", "one")
@@ -170,3 +178,19 @@ def test_the_command_takes_save_and_prints_the_ref_as_a_fourth_field(
     assert reap.ref_name(branch, "f" * _SHA_LEN).endswith("a-b-fffffff")
     detached = reap.Worktree("/x/dir", "", prunable=False)
     assert reap.ref_name(detached, "0" * _SHA_LEN).endswith("detached-dir-0000000")
+
+
+def test_the_template_and_its_copy_both_have_git_maintenance_switched_off(
+    template: Path, tmp_path: Path
+) -> None:
+    """W4143: `maintenance.auto` is false and `gc.auto` is 0 in the template and in a copy of it.
+
+    ⚑ A COMMIT'S AUTO MAINTENANCE DETACHES AND HOLDS `objects/maintenance.lock`, so a `copytree` of
+    the template made while it runs can meet that lock vanishing (W2724's flake, the refusal of the
+    W4132 stack at //hooks:test_worktreereap_save). The switches live in the repository's own
+    config, written before the first commit, so the copy carries them and no call needs a flag.
+    """
+    copy = _copied(template, tmp_path)
+    for repo in (template, copy):
+        assert _git(repo, "config", "--local", "maintenance.auto") == "false"
+        assert _git(repo, "config", "--local", "gc.auto") == "0"
