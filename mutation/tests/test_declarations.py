@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.mutation import declarations, regexop
 
@@ -26,16 +27,16 @@ TWO_MODULES = 2
 def test_a_declaration_file_is_read_in_order_skipping_comments_and_blank_lines() -> None:
     """Two declarations come back in file order; the module and the four spec fields are split."""
     got = declarations.read_declarations(TWO)
-    assert [d.label for d in got] == LABELS
+    That([d.label for d in got]).equals(LABELS)
     first = regexop.RegexSpec("gains-line", "return f", "return 1; f", def_name="key")
-    assert got[0].spec == first
-    assert got[1].spec.pattern == "a|b"
+    That(got[0].spec).equals(first)
+    That(got[1].spec.pattern).equals("a|b")
 
 
 def test_an_empty_or_comment_only_file_declares_nothing() -> None:
     """None by default: no text, or only comments, is no declaration and no error."""
-    assert declarations.read_declarations("") == []
-    assert declarations.read_declarations("# nothing yet\n\n") == []
+    That(declarations.read_declarations("")).equals([])
+    That(declarations.read_declarations("# nothing yet\n\n")).equals([])
 
 
 def test_a_line_without_a_module_field_is_refused_with_its_number() -> None:
@@ -64,20 +65,22 @@ def test_a_name_declared_twice_for_one_module_is_refused() -> None:
     with pytest.raises(ValueError, match=r"line 2: 'n' is declared twice for a\.py"):
         declarations.read_declarations("a.py|n|a|b|\na.py|n|c|d|\n")
     got = declarations.read_declarations("a.py|n|a|b|\nb.py|n|a|b|\n")
-    assert len(got) == TWO_MODULES
+    That(len(got)).equals(TWO_MODULES)
 
 
 def test_plant_rewrites_the_source_where_the_pattern_matches() -> None:
     """A matching spec returns the perturbed source; the unmatched part stays byte-identical."""
     spec = regexop.RegexSpec("gains-line", r'f"\{code\}::\{rel\}"', 'f"{code}::{rel}:{1}"')
-    assert declarations.plant(SRC, spec) == SRC.replace('f"{code}::{rel}"', 'f"{code}::{rel}:{1}"')
+    That(declarations.plant(SRC, spec)).equals(
+        SRC.replace('f"{code}::{rel}"', 'f"{code}::{rel}:{1}"')
+    )
 
 
 def test_plant_answers_none_for_a_stale_spec_never_an_unchanged_source() -> None:
     """A pattern matching nothing, or a def the module lacks, plants nothing: None."""
-    assert declarations.plant(SRC, regexop.RegexSpec("stale", "nothing-here", "x")) is None
+    That(declarations.plant(SRC, regexop.RegexSpec("stale", "nothing-here", "x"))).is_same(None)
     ghost = regexop.RegexSpec("ghost", "return", "pass", def_name="missing")
-    assert declarations.plant(SRC, ghost) is None
+    That(declarations.plant(SRC, ghost)).is_same(None)
 
 
 def test_plant_lets_a_rewrite_that_breaks_the_source_raise() -> None:

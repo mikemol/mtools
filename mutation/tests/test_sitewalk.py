@@ -9,6 +9,8 @@ source.
 
 import ast
 
+from mikemol.expect import That, holds, instance
+
 from mikemol.mutation import sitewalk
 
 _SOURCE = """
@@ -73,28 +75,24 @@ def _paths(source: str, policy: sitewalk.Policy) -> list[str]:
 
 def test_the_definition_policy_skips_one_liners_names_plainly_and_keeps_async_defs() -> None:
     """The declared-spec scope: `outer.inner`, async defs are sites, a one-liner is not."""
-    assert _paths(_SOURCE, sitewalk.DEFINITION) == [
-        "top",
-        "fetch",
-        "fetch.inner",
-        "Box.put",
-        "Box.put.helper",
-        "Box.size",
-        "Box.size",
-    ]
+    That(_paths(_SOURCE, sitewalk.DEFINITION)).equals(
+        ["top", "fetch", "fetch.inner", "Box.put", "Box.put.helper", "Box.size", "Box.size"]
+    )
 
 
 def test_the_grid_policy_keeps_one_liners_marks_locals_and_labels_repeats() -> None:
     """The dist grid: Python's own `<locals>` path, `#2` on a repeat, async defs only walked."""
-    assert _paths(_SOURCE, sitewalk.GRID) == [
-        "top",
-        "one",
-        "fetch.<locals>.inner",
-        "Box.put",
-        "Box.put.<locals>.helper",
-        "Box.size",
-        "Box.size#2",
-    ]
+    That(_paths(_SOURCE, sitewalk.GRID)).equals(
+        [
+            "top",
+            "one",
+            "fetch.<locals>.inner",
+            "Box.put",
+            "Box.put.<locals>.helper",
+            "Box.size",
+            "Box.size#2",
+        ]
+    )
 
 
 def test_a_nested_def_has_no_owner_and_a_method_has_its_class() -> None:
@@ -103,21 +101,21 @@ def test_a_nested_def_has_no_owner_and_a_method_has_its_class() -> None:
         site.path: (site.owner.name if site.owner else None)
         for site in sitewalk.walk(ast.parse(_SOURCE), sitewalk.GRID)
     }
-    assert owners["Box.put"] == "Box"
-    assert owners["Box.put.<locals>.helper"] is None
-    assert owners["top"] is None
+    That(owners["Box.put"]).equals("Box")
+    That(owners["Box.put.<locals>.helper"]).is_same(None)
+    That(owners["top"]).is_same(None)
 
 
 def test_a_protocols_methods_are_never_sites_under_either_policy() -> None:
     """Bare, qualified, extended and subscripted bases are all Protocols; a plain class is not."""
     for policy in (sitewalk.DEFINITION, sitewalk.GRID):
-        assert _paths(_PROTOCOLS, policy) == ["Plain.e"]
+        That(_paths(_PROTOCOLS, policy)).equals(["Plain.e"])
 
 
 def test_a_class_with_no_protocol_base_is_not_one() -> None:
     """The control for the rule above: `is_protocol` is false for a plain class and no bases."""
     plain, other = ast.parse("class A: ...\nclass B(Base): ...").body
-    assert isinstance(plain, ast.ClassDef)
-    assert isinstance(other, ast.ClassDef)
-    assert not sitewalk.is_protocol(plain)
-    assert not sitewalk.is_protocol(other)
+    plain = instance(plain, ast.ClassDef)
+    other = instance(other, ast.ClassDef)
+    holds(not sitewalk.is_protocol(plain))
+    holds(not sitewalk.is_protocol(other))

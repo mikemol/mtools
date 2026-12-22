@@ -5,6 +5,7 @@
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.mutation import lint
 
@@ -23,16 +24,16 @@ def _dist(tmp_path: Path, declarations: str) -> Path:
 
 def test_a_declaration_that_plants_has_no_problem(tmp_path: Path) -> None:
     """The positive control: a sound line, and a dist with no file at all, are both clean."""
-    assert lint.problems(_dist(tmp_path, _SOUND)) == []
-    assert lint.problems(tmp_path / "elsewhere") == []
+    That(lint.problems(_dist(tmp_path, _SOUND))).equals([])
+    That(lint.problems(tmp_path / "elsewhere")).equals([])
 
 
 def test_a_bare_percent_is_named_by_the_parser_not_left_to_the_gate(tmp_path: Path) -> None:
     """The 2026-10-18 failure: a % in a pattern that is not %7C or %25 refuses the whole file."""
     found = lint.problems(_dist(tmp_path, "src/mod.py|bad|x % y|z|def=f\n"))
-    assert len(found) == 1
-    assert "bad escape" in found[0]
-    assert "line 1" in found[0]
+    That(len(found)).equals(1)
+    Having(found[0]).contains("bad escape")
+    Having(found[0]).contains("line 1")
 
 
 def test_a_module_that_is_not_a_file_a_stale_pattern_and_a_broken_rewrite_are_each_named(
@@ -45,10 +46,10 @@ def test_a_module_that_is_not_a_file_a_stale_pattern_and_a_broken_rewrite_are_ea
         "src/mod.py|breaks|return|return (|\n"
     )
     found = lint.problems(_dist(tmp_path, both))
-    assert any("no-module: src/ghost.py is not a file" in line for line in found)
-    assert any("stale: the pattern matches nothing in its scope" in line for line in found)
-    assert any(line.startswith("src/mod.py::breaks:") for line in found)
-    assert len(found) == _THREE
+    needed(any("no-module: src/ghost.py is not a file" in line for line in found))
+    needed(any("stale: the pattern matches nothing in its scope" in line for line in found))
+    needed(any(line.startswith("src/mod.py::breaks:") for line in found))
+    That(len(found)).equals(_THREE)
 
 
 def test_main_exits_zero_clean_one_on_a_problem_and_two_on_misuse(
@@ -56,9 +57,9 @@ def test_main_exits_zero_clean_one_on_a_problem_and_two_on_misuse(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """The exit code is the verdict, the lines go to stderr, and misuse is not a verdict."""
-    assert lint.main([str(_dist(tmp_path, _SOUND))]) == 0
-    assert not capsys.readouterr().err
+    That(lint.main([str(_dist(tmp_path, _SOUND))])).equals(0)
+    holds(not capsys.readouterr().err)
     (tmp_path / "mutants.regex").write_text("src/mod.py|stale|nothing-here|x|\n", encoding="utf-8")
-    assert lint.main([str(tmp_path)]) == 1
-    assert "mutation-lint: src/mod.py::stale" in capsys.readouterr().err
-    assert lint.main([]) == _USAGE
+    That(lint.main([str(tmp_path)])).equals(1)
+    Having(capsys.readouterr().err).contains("mutation-lint: src/mod.py::stale")
+    That(lint.main([])).equals(_USAGE)
