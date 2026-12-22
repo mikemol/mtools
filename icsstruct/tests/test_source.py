@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.icsstruct.source import SourceError, read, url_label
 
@@ -66,18 +67,18 @@ def _printed(err: BaseException) -> str:
 def test_remote_source_is_labelled_by_its_calname_and_holds_no_url(origin: str) -> None:
     """A real GET of the private URL yields the text, labelled `Synthetic Weekly`."""
     source = read(origin + _PRIVATE)
-    assert source.label == "Synthetic Weekly"
-    assert source.text.startswith("BEGIN:VCALENDAR")
-    assert _PLANTED not in repr(source)
+    That(source.label).equals("Synthetic Weekly")
+    needed(source.text.startswith("BEGIN:VCALENDAR"))
+    Having(repr(source)).lacks(_PLANTED)
 
 
 def test_remote_source_without_a_calname_is_labelled_by_hash() -> None:
     """With no X-WR-CALNAME the label is `url:` and 12 hex digits, and not the URL."""
     url = "https://calendar.invalid" + _PRIVATE
     source = read(url, lambda _: _NAMELESS)
-    assert source.label == url_label(url)
-    assert len(source.label.removeprefix("url:")) == _HASH_HEX
-    assert _PLANTED not in repr(source)
+    That(source.label).equals(url_label(url))
+    That(len(source.label.removeprefix("url:"))).equals(_HASH_HEX)
+    Having(repr(source)).lacks(_PLANTED)
 
 
 def test_a_calname_inside_a_component_is_not_the_calendars_label() -> None:
@@ -88,7 +89,7 @@ def test_a_calname_inside_a_component_is_not_the_calendars_label() -> None:
         b"END:VEVENT\r\nEND:VCALENDAR\r\n"
     )
     source = read(url, lambda _: nested)
-    assert source.label == url_label(url)
+    That(source.label).equals(url_label(url))
 
 
 def test_an_empty_calname_is_skipped_and_the_next_one_labels_the_calendar() -> None:
@@ -96,7 +97,7 @@ def test_an_empty_calname_is_skipped_and_the_next_one_labels_the_calendar() -> N
     url = "https://calendar.invalid" + _PRIVATE
     empty_first = b"BEGIN:VCALENDAR\r\nX-WR-CALNAME:\r\nX-WR-CALNAME:Second\r\nEND:VCALENDAR\r\n"
     source = read(url, lambda _: empty_first)
-    assert source.label == "Second"
+    That(source.label).equals("Second")
 
 
 def test_http_status_error_names_the_label_not_the_url(origin: str) -> None:
@@ -104,8 +105,8 @@ def test_http_status_error_names_the_label_not_the_url(origin: str) -> None:
     url = origin + _PRIVATE.replace("basic", "missing")
     with pytest.raises(SourceError) as caught:
         read(url)
-    assert str(caught.value) == f"{url_label(url)}: fetch failed: HTTP 404"
-    assert _PLANTED not in _printed(caught.value)
+    That(str(caught.value)).equals(f"{url_label(url)}: fetch failed: HTTP 404")
+    Having(_printed(caught.value)).lacks(_PLANTED)
 
 
 def test_transport_error_text_is_not_propagated() -> None:
@@ -121,9 +122,9 @@ def test_transport_error_text_is_not_propagated() -> None:
 
     with pytest.raises(SourceError) as caught:
         read(url, refuse)
-    assert str(caught.value) == f"{url_label(url)}: fetch failed: ConnectionRefusedError"
-    assert caught.value.__cause__ is None
-    assert _PLANTED not in _printed(caught.value)
+    That(str(caught.value)).equals(f"{url_label(url)}: fetch failed: ConnectionRefusedError")
+    That(caught.value.__cause__).is_same(None)
+    Having(_printed(caught.value)).lacks(_PLANTED)
 
 
 def test_webcal_is_fetched_as_https_and_labelled_by_what_was_given() -> None:
@@ -136,8 +137,8 @@ def test_webcal_is_fetched_as_https_and_labelled_by_what_was_given() -> None:
         return _NAMELESS
 
     source = read(url, record)
-    assert asked == ["https://calendar.invalid" + _PRIVATE]
-    assert source.label == url_label(url)
+    That(asked).equals(["https://calendar.invalid" + _PRIVATE])
+    That(source.label).equals(url_label(url))
 
 
 def test_non_utf8_source_is_refused_by_label() -> None:
@@ -145,16 +146,16 @@ def test_non_utf8_source_is_refused_by_label() -> None:
     url = "https://calendar.invalid" + _PRIVATE
     with pytest.raises(SourceError) as caught:
         read(url, lambda _: b"\xff\xfe")
-    assert str(caught.value) == f"{url_label(url)}: not UTF-8"
+    That(str(caught.value)).equals(f"{url_label(url)}: not UTF-8")
 
 
 def test_path_source_is_read_and_labelled() -> None:
     """A path is not a credential: it labels itself unless the calendar names itself."""
     path = _FIXTURES / "03-all-day.ics"
     source = read(str(path))
-    assert source.label == "Synthetic All-Day"
-    assert source.text == path.read_bytes().decode("utf-8")
+    That(source.label).equals("Synthetic All-Day")
+    That(source.text).equals(path.read_bytes().decode("utf-8"))
     missing = str(_FIXTURES / "absent.ics")
     with pytest.raises(SourceError) as caught:
         read(missing)
-    assert str(caught.value) == f"{missing}: FileNotFoundError"
+    That(str(caught.value)).equals(f"{missing}: FileNotFoundError")

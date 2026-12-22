@@ -24,6 +24,7 @@ import os
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, needed
 
 from mikemol.icsstruct.expand import components
 from mikemol.icsstruct.lexical import ContentLine, Malformed, lex
@@ -51,33 +52,34 @@ def _records() -> tuple[ContentLine | Malformed, ...]:
     path = _golden()
     if not os.environ.get("PATHSFORWARD_GOLDEN") and not path.is_file():
         pytest.skip("no sibling pathsforward checkout and PATHSFORWARD_GOLDEN is unset")
-    assert path.is_file(), path
+    if not path.is_file():
+        pytest.fail(str(path))
     return lex(path.read_bytes().decode("utf-8"))
 
 
 def test_the_golden_calendar_lexes_with_no_malformed_line() -> None:
     """Every physical line of the writer's output is a well-formed, well-nested content line."""
     records = _records()
-    assert records
-    assert [r for r in records if isinstance(r, Malformed)] == []
+    records = needed(records)
+    That([r for r in records if isinstance(r, Malformed)]).equals([])
 
 
 def test_the_golden_calendar_has_the_components_the_queue_was_built_to_produce() -> None:
     """One calendar, one VTIMEZONE, and a VTODO per waypoint plus the completed override."""
     records = _records()
-    assert len(components(records, "VCALENDAR")) == 1
-    assert len(components(records, "VTIMEZONE")) == _ZONES
-    assert len(components(records, "VTODO")) == _TODOS
+    That(len(components(records, "VCALENDAR"))).equals(1)
+    That(len(components(records, "VTIMEZONE"))).equals(_ZONES)
+    That(len(components(records, "VTODO"))).equals(_TODOS)
 
 
 def test_the_recurring_series_and_its_override_share_one_uid_and_the_alarm_is_nested() -> None:
     """W2's series and its December override carry one UID; the VALARM sits inside a VTODO."""
     lines = [r for r in _records() if isinstance(r, ContentLine)]
     uids = [r.value for r in lines if r.name == "UID"]
-    assert uids.count("life:W2@box") == _SERIES_AND_OVERRIDE
-    assert len(set(uids)) == len(uids) - 1
+    That(uids.count("life:W2@box")).equals(_SERIES_AND_OVERRIDE)
+    That(len(set(uids))).equals(len(uids) - 1)
     alarms = [r for r in lines if r.name == "BEGIN" and r.value == "VALARM"]
-    assert len(alarms) == 1
-    assert [name for name, _ordinal in alarms[0].path] == ["VCALENDAR", "VTODO"]
-    assert any(r.name == "RECURRENCE-ID" for r in lines)
-    assert any(r.name == "RRULE" and r.value == "FREQ=MONTHLY;BYMONTHDAY=1" for r in lines)
+    That(len(alarms)).equals(1)
+    That([name for name, _ordinal in alarms[0].path]).equals(["VCALENDAR", "VTODO"])
+    needed(any(r.name == "RECURRENCE-ID" for r in lines))
+    needed(any(r.name == "RRULE" and r.value == "FREQ=MONTHLY;BYMONTHDAY=1" for r in lines))

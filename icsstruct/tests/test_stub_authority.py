@@ -13,6 +13,7 @@ import os
 import sys
 from pathlib import Path
 
+from mikemol.expect import That
 from mikemol.procrun.proc import capture
 
 # ⚑ ABSOLUTE WITHOUT RESOLVING, as in //mdstruct:test_stub_authority: `resolve()` would follow
@@ -43,7 +44,7 @@ def test_the_stubs_match_the_libraries_they_describe(tmp_path: Path) -> None:
         cwd=tmp_path,
         env={**os.environ, "MYPYPATH": str(_DIST / "stubs")},
     )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
+    That(proc.returncode).equals(0, proc.stdout + proc.stderr)
 
 
 def test_every_allowlist_entry_is_a_constructor() -> None:
@@ -59,4 +60,4 @@ def test_every_allowlist_entry_is_a_constructor() -> None:
         if line.strip() and not line.startswith("#")
     ]
     offenders = [e for e in entries if not e.endswith(("__init__", "__new__"))]
-    assert offenders == [], f"non-constructor entries hide real divergence: {offenders}"
+    That(offenders).equals([], f"non-constructor entries hide real divergence: {offenders}")

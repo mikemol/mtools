@@ -12,6 +12,7 @@ import datetime
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, instance, needed
 
 from mikemol.icsstruct.expand import Expanded, Occurrence, Unexpandable, components, expand
 from mikemol.icsstruct.lexical import lex
@@ -39,7 +40,7 @@ def _occurrences(found: tuple[Expanded, ...]) -> list[Occurrence]:
         the occurrences, in order.
 
     """
-    assert [r for r in found if isinstance(r, Unexpandable)] == []
+    That([r for r in found if isinstance(r, Unexpandable)]).equals([])
     return [r for r in found if isinstance(r, Occurrence)]
 
 
@@ -72,15 +73,17 @@ def test_weekly_series_skips_its_exdate() -> None:
     """
     text = _read("01-weekly-rrule-exdate.ics")
     found = _occurrences(expand(lex(text), _SEPT, _DEC))
-    assert _dates(found) == [
-        datetime.date(2026, 9, 7),
-        datetime.date(2026, 9, 14),
-        datetime.date(2026, 9, 28),
-        datetime.date(2026, 10, 5),
-        datetime.date(2026, 10, 12),
-    ]
-    assert {(o.first, o.last) for o in found} == set(_spans(text))
-    assert all(isinstance(o.start, datetime.datetime) and o.start.tzinfo for o in found)
+    That(_dates(found)).equals(
+        [
+            datetime.date(2026, 9, 7),
+            datetime.date(2026, 9, 14),
+            datetime.date(2026, 9, 28),
+            datetime.date(2026, 10, 5),
+            datetime.date(2026, 10, 12),
+        ]
+    )
+    That({(o.first, o.last) for o in found}).equals(set(_spans(text)))
+    needed(all(isinstance(o.start, datetime.datetime) and o.start.tzinfo for o in found))
 
 
 def test_override_replaces_its_instance_and_points_at_its_own_lines() -> None:
@@ -93,15 +96,17 @@ def test_override_replaces_its_instance_and_points_at_its_own_lines() -> None:
     master, override = _spans(text)
     found = _occurrences(expand(lex(text), _SEPT, _DEC))
     moved = [o for o in found if o.recurrence_id != o.start]
-    assert [(o.start, o.recurrence_id, (o.first, o.last)) for o in moved] == [
-        (
-            datetime.datetime(2026, 9, 17, 16, tzinfo=_UTC),
-            datetime.datetime(2026, 9, 16, 14, tzinfo=_UTC),
-            override,
-        )
-    ]
-    assert moved[0].summary == "Synthetic weekly class (moved to Thursday)"
-    assert [(o.first, o.last) for o in found if o not in moved] == [master] * 3
+    That([(o.start, o.recurrence_id, (o.first, o.last)) for o in moved]).equals(
+        [
+            (
+                datetime.datetime(2026, 9, 17, 16, tzinfo=_UTC),
+                datetime.datetime(2026, 9, 16, 14, tzinfo=_UTC),
+                override,
+            )
+        ]
+    )
+    That(moved[0].summary).equals("Synthetic weekly class (moved to Thursday)")
+    That([(o.first, o.last) for o in found if o not in moved]).equals([master] * 3)
 
 
 def test_all_day_span_that_starts_before_the_window_overlaps_it() -> None:
@@ -113,29 +118,27 @@ def test_all_day_span_that_starts_before_the_window_overlaps_it() -> None:
     records = lex(_read("03-all-day.ics"))
     oct1, oct2 = datetime.date(2026, 10, 1), datetime.date(2026, 10, 2)
     found = _occurrences(expand(records, oct1, oct2))
-    assert [(o.start, o.all_day) for o in found] == [
-        (oct1, True),
-        (datetime.date(2026, 9, 30), True),
-    ]
-    assert expand(records, datetime.date(2026, 10, 3), datetime.date(2026, 10, 4)) == ()
+    That([(o.start, o.all_day) for o in found]).equals(
+        [(oct1, True), (datetime.date(2026, 9, 30), True)]
+    )
+    That(expand(records, datetime.date(2026, 10, 3), datetime.date(2026, 10, 4))).equals(())
 
 
 def test_zoned_series_keeps_its_wall_clock_across_dst() -> None:
     """Fixture 04: both evening classes start at 16:30 local, one in EDT and one in EST."""
     found = _occurrences(expand(lex(_read("04-tzid-vtimezone.ics")), _SEPT, _DEC))
     starts = [o.start for o in found if isinstance(o.start, datetime.datetime)]
-    assert [(s.hour, s.minute) for s in starts] == [(16, 30), (16, 30)]
-    assert [s.utcoffset() for s in starts] == [
-        datetime.timedelta(hours=-4),
-        datetime.timedelta(hours=-5),
-    ]
+    That([(s.hour, s.minute) for s in starts]).equals([(16, 30), (16, 30)])
+    That([s.utcoffset() for s in starts]).equals(
+        [datetime.timedelta(hours=-4), datetime.timedelta(hours=-5)]
+    )
 
 
 def test_floating_time_stays_naive() -> None:
     """Fixture 05: no Z and no TZID is a naive datetime, not a date and not a guessed zone."""
     found = _occurrences(expand(lex(_read("05-floating.ics")), _SEPT, _DEC))
     # ⚑ isoformat carries no offset exactly when the datetime is naive.
-    assert [(o.start.isoformat(), o.all_day) for o in found] == [("2026-10-05T08:00:00", False)]
+    That([(o.start.isoformat(), o.all_day) for o in found]).equals([("2026-10-05T08:00:00", False)])
 
 
 def test_malformed_file_expands_only_its_closed_event() -> None:
@@ -144,9 +147,9 @@ def test_malformed_file_expands_only_its_closed_event() -> None:
     Its BEGIN is `Malformed`, so it is no component here, and expansion adds nothing for it.
     """
     found = expand(lex(_read("06-malformed.ics")), _SEPT, _DEC)
-    assert [r.uid if isinstance(r, Occurrence) else r.reason for r in found] == [
-        "fixture-06-ok@life.invalid"
-    ]
+    That([r.uid if isinstance(r, Occurrence) else r.reason for r in found]).equals(
+        ["fixture-06-ok@life.invalid"]
+    )
 
 
 def test_closed_event_with_a_malformed_line_is_unexpandable() -> None:
@@ -161,10 +164,10 @@ def test_closed_event_with_a_malformed_line_is_unexpandable() -> None:
         "END:VCALENDAR\r\n"
     )
     found = expand(lex(text), _SEPT, _DEC)
-    assert len(found) == 1
-    assert [(r.first, r.last, r.reason) for r in found if isinstance(r, Unexpandable)] == [
-        (2, 6, "1 malformed line(s) inside the VEVENT")
-    ]
+    That(len(found)).equals(1)
+    That([(r.first, r.last, r.reason) for r in found if isinstance(r, Unexpandable)]).equals(
+        [(2, 6, "1 malformed line(s) inside the VEVENT")]
+    )
 
 
 @pytest.mark.parametrize(
@@ -195,11 +198,11 @@ def test_series_the_expander_raises_on_is_carried_and_isolated(damage: str, rais
         "END:VCALENDAR\r\n"
     )
     broken, fine = expand(lex(text), _SEPT, _DEC)
-    assert isinstance(broken, Unexpandable)
-    assert broken.reason.startswith(f"expander raised {raised}: ")
-    assert broken.raw[0] == "BEGIN:VEVENT"
-    assert isinstance(fine, Occurrence)
-    assert fine.uid == "fine@life.invalid"
+    broken = instance(broken, Unexpandable)
+    needed(broken.reason.startswith(f"expander raised {raised}: "))
+    That(broken.raw[0]).equals("BEGIN:VEVENT")
+    fine = instance(fine, Occurrence)
+    That(fine.uid).equals("fine@life.invalid")
 
 
 def test_events_without_a_uid_expand_separately() -> None:
@@ -215,4 +218,4 @@ def test_events_without_a_uid_expand_separately() -> None:
         "END:VCALENDAR\r\n"
     )
     found = _occurrences(expand(lex(text), _SEPT, _DEC))
-    assert [(o.first, o.uid) for o in found] == [(2, None), (5, None)]
+    That([(o.first, o.uid) for o in found]).equals([(2, None), (5, None)])
