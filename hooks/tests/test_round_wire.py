@@ -386,6 +386,28 @@ def test_the_submit_judges_the_stacks_cards_not_the_queues_marks(
     assert round_wire.now_reason(checkout, frozenset()) is None
 
 
+def test_a_submit_refusal_for_a_card_already_marked_working_names_the_stack_not_a_mark(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3176: W1 is marked working, a submit reads it as ready, and marking it is a no-op."""
+    checkout = tmp_path / "mtools"
+    (checkout / ".claude").mkdir(parents=True)
+    queue_file = checkout / ".claude" / "paths-forward.json"
+    queue_file.write_text(json.dumps(_queue(W1="working", W7="ready")), encoding="utf-8")
+    round_file = tmp_path / "round.json"
+    monkeypatch.setenv(round_wire.ENV, str(round_file))
+    stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    row = '{"repo": "mtools", "symbol": "W1", "rank": "1", "salience": "1"}'
+    round_file.write_text(f'{{"as_of": "{stamp}"}}\n{row}\n', encoding="utf-8")
+    submit = str(round_wire.now_reason(checkout, frozenset({"W7"})))
+    assert "take W1 first by putting it in the stack" in submit
+    assert "--status working" not in submit
+    queue_file.write_text(json.dumps(_queue(W1="ready", W7="working")), encoding="utf-8")
+    stop = str(round_wire.round_reason(checkout, datetime.now(UTC), round_file))
+    assert "--update W1 --status working" in stop
+    assert "putting it in the stack" not in stop
+
+
 def test_the_stacks_own_live_entry_and_a_mark_on_a_round_card_excuse_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -122,6 +122,36 @@ def test_an_outside_umbrella_is_said_to_be_one_with_up_to_five_of_its_children()
     assert "W26" not in refused[0]
 
 
+def test_a_submit_names_the_stack_as_the_remedy_and_never_a_mark() -> None:
+    """W3176: a submit judges the stack's cards, so `--status working` would change nothing."""
+    refused = round_check.composition(_ROUND, ready={"W7", "W9"}, working={"W20"}, submit=True)
+    assert len(refused) == 1
+    assert "but the stack includes W20, which is not" in refused[0]
+    assert "take W7 first by putting it in the stack" in refused[0]
+    assert "then W9, each the same way" in refused[0]
+    assert "--update" not in refused[0]
+    assert "--status working" not in refused[0]
+
+
+def test_a_submit_with_one_skipped_card_has_no_then_clause() -> None:
+    """The singular reads as the mark form does: no follow-up for a single skipped card."""
+    refused = round_check.composition(_ROUND, ready={"W9"}, working={"W20"}, submit=True)
+    assert len(refused) == 1
+    assert refused[0].startswith("W9 is in this repository's round and ready")
+    assert "then" not in refused[0]
+
+
+def test_the_marks_remedy_is_the_default_and_a_submit_admits_what_it_admitted() -> None:
+    """The Stop hook still gets `--update ... --status working`; admission does not change."""
+    marks = round_check.composition(_ROUND, ready={"W7", "W9"}, working={"W20"})
+    assert marks == round_check.composition(
+        _ROUND, ready={"W7", "W9"}, working={"W20"}, submit=False
+    )
+    assert "--update W7 --status working" in marks[0]
+    assert round_check.composition(_ROUND, {"W7", "W9"}, {"W7"}, submit=True) == []
+    assert round_check.composition([], ready={"W7"}, working={"W20"}, submit=True) == []
+
+
 def test_only_an_outside_card_that_is_an_umbrella_gets_the_sentence() -> None:
     """A leaf, an umbrella inside the round, and no map at all add nothing to the refusal."""
     plain = round_check.composition(_ROUND, ready={"W7", "W9"}, working={"W20"})

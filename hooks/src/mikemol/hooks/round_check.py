@@ -91,8 +91,17 @@ def composition(
     ready: Collection[str],
     working: Collection[str],
     umbrellas: Mapping[str, Sequence[str]] = _NO_UMBRELLAS,
+    *,
+    submit: bool = False,
 ) -> list[str]:
     """Judge a working set against the round.
+
+    ⚑ A SUBMIT'S REMEDY IS THE STACK, NEVER A MARK (W3176). A stack submit judges the stack's own
+    cards as the working set and reads every other working mark as ready (W2322), so a round card
+    already marked working is listed as skipped and `--update X --status working` would change
+    nothing (github-82's probe of the pinned check, 2026-11-28). With `submit` the refusal names
+    the stack as the working set and tells the session to put the skipped card in it; the Stop
+    hook, which does judge marks, keeps the `--update` command.
 
     ⚑ AN OUTSIDE UMBRELLA IS SAID TO BE ONE (W3131, nemik:W2462). A working card with open work
     under it is a mark on the wrong card: the leaf is what lands. `umbrellas` maps a card to its
@@ -119,10 +128,16 @@ def composition(
     first, rest = skipped[0], skipped[1:]
     verb = "are" if rest else "is"
     then = f"; then {', '.join(rest)}, each the same way" if rest else ""
-    message = (
-        f"{', '.join(skipped)} {verb} in this repository's round and ready, but the working set "
-        f"includes {', '.join(outside)}, which is not: take {first} first with {_TAKE} {first} "
-        f"--status working{then}"
-    )
+    head = f"{', '.join(skipped)} {verb} in this repository's round and ready, but the "
+    if submit:
+        message = (
+            f"{head}stack includes {', '.join(outside)}, which is not: take {first} first by "
+            f"putting it in the stack (a submit judges the stack's cards, not their marks){then}"
+        )
+    else:
+        message = (
+            f"{head}working set includes {', '.join(outside)}, which is not: take {first} first "
+            f"with {_TAKE} {first} --status working{then}"
+        )
     notes = [_umbrella_note(card, umbrellas[card]) for card in outside if umbrellas.get(card)]
     return [" ".join([message, *notes])]

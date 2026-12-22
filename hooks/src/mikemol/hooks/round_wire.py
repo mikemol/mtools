@@ -281,6 +281,11 @@ def without_built(queue: object, built: frozenset[str]) -> object:
 # a class: the fall itself is the pace guard's to verify, not this check's.
 CO_LANDER = "W2219"
 
+# ⚑ THE QUEUE `as_submitted` RETURNS SAYS SO (W3176): a stack submit judges the stack's cards and
+# not marks, so the refusal's remedy is the stack and not `--status working`. The flag rides on the
+# judged copy so `refusals` keeps its signature.
+_SUBMITTED = "submitted"
+
 
 def _submitted_status(
     card: dict[str, object], working: frozenset[str], aside: frozenset[str]
@@ -325,7 +330,7 @@ def as_submitted(queue: object, stack: frozenset[str]) -> object:
     swapped = [{**card, "status": _submitted_status(card, working, aside)} for card in cards]
     named = {text_of(card.get("symbol")) for card in cards}
     absent = [{"symbol": s, "status": "working"} for s in sorted(working - named)]
-    return {**as_record(queue), "waypoints": [*swapped, *absent]}
+    return {**as_record(queue), "waypoints": [*swapped, *absent], _SUBMITTED: True}
 
 
 def refusals(
@@ -334,7 +339,8 @@ def refusals(
     """Judge a queue against a round file's text.
 
     Returns:
-        the refusals of `composition`, a working card named in `cited` not counted as outside;
+        the refusals of `composition`, a working card named in `cited` not counted as outside,
+        with the remedy a stack submit gets when the queue is one `as_submitted` read (W3176);
         empty when the round is stale, unstamped or has no rows for `repo`.
 
     """
@@ -346,7 +352,11 @@ def refusals(
     # so the round does not demand it be taken (nemik-84).
     waiting = [symbol for symbol in _symbols(queue, "ready") if symbol not in cited]
     return composition(
-        round_symbols(text, repo), waiting, doing, umbrellas=umbrella_children(queue)
+        round_symbols(text, repo),
+        waiting,
+        doing,
+        umbrellas=umbrella_children(queue),
+        submit=as_record(queue).get(_SUBMITTED) is True,
     )
 
 

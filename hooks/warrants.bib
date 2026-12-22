@@ -21635,3 +21635,31 @@
             server did, in a gate run) answered in its place and the 503 never arrived.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_vlogship.py -k test_a_listener_on_the_same_port_of_the_other_loopback_family_cannot_answer},
 }
+
+@misc{hooks-round-check-submit-names-the-stack-as-the-remedy-and-never-a-mark,
+  section = {round_check},
+  title  = {W3176: a submit judges the stack's cards, so `--status working` would change nothing},
+  claim  = {W3176: a submit judges the stack's cards, so `--status working` would change nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_check.py -k test_a_submit_names_the_stack_as_the_remedy_and_never_a_mark},
+}
+
+@misc{hooks-round-check-submit-with-one-skipped-card-has-no-then-clause,
+  section = {round_check},
+  title  = {The singular reads as the mark form does: no follow-up for a single skipped card},
+  claim  = {The singular reads as the mark form does: no follow-up for a single skipped card.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_check.py -k test_a_submit_with_one_skipped_card_has_no_then_clause},
+}
+
+@misc{hooks-round-check-marks-remedy-is-the-default-and-a-submit-admits-what-it-admitted,
+  section = {round_check},
+  title  = {The Stop hook still gets `--update ... --status working`; admission does not change},
+  claim  = {The Stop hook still gets `--update ... --status working`; admission does not change.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_check.py -k test_the_marks_remedy_is_the_default_and_a_submit_admits_what_it_admitted},
+}
+
+@misc{hooks-round-wire-submit-refusal-for-a-card-already-marked-working-names-the-stack-not-a-mark,
+  section = {round_wire},
+  title  = {W3176: W1 is marked working, a submit reads it as ready, and marking it is a no-op},
+  claim  = {W3176: W1 is marked working, a submit reads it as ready, and marking it is a no-op.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_a_submit_refusal_for_a_card_already_marked_working_names_the_stack_not_a_mark},
+}
