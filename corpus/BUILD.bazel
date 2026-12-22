@@ -58,7 +58,8 @@ py_library(
 
 # ⚑ THE EXIT-TABLE GATE (W1298) READS THE SIBLING DISTS' SOURCES, so it is not one of the
 # synthetic-fixture targets above: its deps put fence, pathsforward, hooks and katas sources in
-# its runfiles, beside this dist's table and baseline.
+# its runfiles, beside this dist's table and baseline. W4136: mutantcell is one of them, so its two
+# EXIT_ constants are read by the same census as every other dist's.
 py_test(
     name = "test_exit_gate",
     srcs = ["tests/test_exit_gate.py", "@mikemol_rules_py//:pytest_main.py"],
@@ -80,6 +81,7 @@ py_test(
         "//fence",
         "//hooks",
         "//katas",
+        "//mutantcell",
         "//pathsforward",
         "//waldo",
         dev_requirement("pytest"),
@@ -144,6 +146,9 @@ sh_test(
         # verdict here, so they are NOT staged: the census minimum is met by the hooks sources.
         "exit-table.json",
         "//hooks",
+        # W4136: `test_the_census_reads_mutantcells_exit_constants` counts mutantcell's EXIT_
+        # constants, so the control fails on the UNMUTATED module (an empty set) without them.
+        "//mutantcell",
         ":.venv",
         "//fence:fence",
         "//mutation:mutation",

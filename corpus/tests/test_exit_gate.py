@@ -16,7 +16,7 @@ from typing import cast
 from mikemol.corpus import exitcensus
 
 _ROOT = Path(__file__).parents[2]
-_DISTS = ("fence", "pathsforward", "hooks", "katas", "waldo")
+_DISTS = ("fence", "pathsforward", "hooks", "katas", "mutantcell", "waldo")
 _TABLE = _ROOT / "corpus" / "exit-table.json"
 _BASELINE = _ROOT / "corpus" / "exit-baseline.txt"
 _MINIMUM = 40
@@ -31,6 +31,14 @@ def test_the_runfiles_hold_enough_constants_to_make_a_pass_mean_something() -> N
     doc = cast("object", json.loads(_TABLE.read_text(encoding="utf-8")))
     rows = exitcensus.census([_ROOT / dist for dist in _DISTS], exitcensus.table_of(doc))
     assert len(rows) >= _MINIMUM
+
+
+def test_the_census_reads_mutantcells_exit_constants() -> None:
+    """W4136: mutantcell is a censused dist, so its own EXIT_ constants are among the rows."""
+    doc = cast("object", json.loads(_TABLE.read_text(encoding="utf-8")))
+    rows = exitcensus.census([_ROOT / dist for dist in _DISTS], exitcensus.table_of(doc))
+    names = {row.constant.name for row in rows if "/mutantcell/" in row.constant.path}
+    assert {"EXIT_NO_CAP", "EXIT_CANNOT_RUN"} <= names
 
 
 def test_no_new_disagreement_with_the_exit_table_and_no_fixed_one_left_listed() -> None:

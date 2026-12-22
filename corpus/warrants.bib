@@ -631,3 +631,10 @@
   claim  = {The real runner reports the child's status, its stdout then stderr, and runs in `cwd`.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_codoncensus.py -k test_run_process_returns_the_exit_status_and_both_streams_from_the_given_directory},
 }
+
+@misc{corpus-exit-gate-census-reads-mutantcells-exit-constants,
+  section = {exitcensus},
+  title  = {W4136: mutantcell is a censused dist, so its own EXIT_ constants are among the rows},
+  claim  = {W4136: mutantcell is a censused dist, so its own EXIT_ constants are among the rows.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_exit_gate.py -k test_the_census_reads_mutantcells_exit_constants},
+}

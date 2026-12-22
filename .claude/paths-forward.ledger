@@ -12233,3 +12233,28 @@
 2026-12-22T04:52:38Z  interrupt W4155 minted    -         "ratchet_pace.entries_in counts a toml ratchet's per-file rules, so a key owing more than it holds is skipped as unpayable like a txt one"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
 2026-12-22T04:59:50Z  status W1266 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-22T04:59:50Z  status W1308 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T05:21:01Z  status W1266 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T05:21:27Z  status W1266 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T05:43:01Z  status W3172 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T06:09:49Z  status W4154 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T06:09:51Z  status W4144 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T06:10:49Z  interrupt W4156 minted    -         "icsstruct's tests state their checks through mikemol.expect, written by the assert-expect verb, and its tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-22T06:14:54Z  status W4156 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T06:20:36Z  status W3173 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T06:45:04Z  status W3174 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T06:45:04Z  status W3175 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T06:45:06Z  status W3174 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T07:07:00Z  status W3176 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T07:34:16Z  status W3177 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T07:49:55Z  interrupt W4157 minted    -         "mikemol-commit: a directory operand stages every untracked unignored file under it, so name it and list what it would add before staging"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3178
+2026-12-22T07:49:59Z  status W3178 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T07:52:16Z  interrupt W4158 minted    -         "test_vlogship's server and client must dial one address, not localhost twice, so a foreign listener on the other family cannot answer"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T07:57:20Z  status W4158 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T07:58:24Z  interrupt W4159 minted    -         "review_triage: a pure classifier puts one review ref in landed-by-patch, landed-cited, empty, superseded or awaiting from injected git answers"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3181
+2026-12-22T07:58:26Z  interrupt W4160 minted    -         "review_triage: a read-only command lists refs/heads/review with each ref's class and changed lines, reading git through procrun"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3181
+2026-12-22T07:58:30Z  status W3181 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T08:02:09Z  status W3183 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T08:07:31Z  interrupt W4161 minted    -         "mutation's tests state their checks through mikemol.expect, written by the assert-expect verb, and its tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-22T08:10:35Z  status W4161 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T08:10:44Z  interrupt W4162 minted    -         "hook readiness: a read-only check lists each hook command a settings file wires and says whether its program exists, is executable and starts"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3184
+2026-12-22T08:10:48Z  status W3184 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
