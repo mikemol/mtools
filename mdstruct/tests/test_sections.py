@@ -398,6 +398,30 @@ def test_stating_both_intents_refuses_rather_than_choosing(contained: Path, tmp_
     assert contained.read_text(encoding="utf-8") == before, "a refused write mutated the document"
 
 
+def test_a_missing_body_file_refuses_with_a_message_and_no_traceback(
+    contained: Path, tmp_path: Path
+) -> None:
+    """⚑ W3232: a --body-file that does not exist is a one-line refusal naming the path.
+
+    Both write modes read the body through one path, so each is checked: the refusal is exit 2,
+    names the missing file, carries no `Traceback`, and the target is not touched.
+    """
+    missing = tmp_path / "no-such-body.md"
+    before = contained.read_text(encoding="utf-8")
+    for mode in ("append-section", "replace-section"):
+        result = _write_cli(mode, "Residue", str(contained), "--body-file", str(missing), "--exact")
+        assert result.returncode == _WRITE_REFUSED, (
+            f"{mode}: a missing body file was not refused; rc={result.returncode}"
+        )
+        assert str(missing) in result.stderr, (
+            f"{mode}: the refusal must name the missing file; stderr was {result.stderr!r}"
+        )
+        assert "Traceback" not in result.stderr, (
+            f"{mode}: the refusal is a traceback; stderr was {result.stderr!r}"
+        )
+        assert contained.read_text(encoding="utf-8") == before, f"{mode}: a refused write mutated"
+
+
 def test_a_body_on_the_command_line_is_refused(contained: Path) -> None:
     """⚑⚑ THE BODY IS A FILE, NEVER AN ARGUMENT, and that is the whole point of the mode.
 

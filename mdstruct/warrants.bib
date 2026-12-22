@@ -1588,3 +1588,13 @@
             nothing.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stub_authority.py -k test_the_constructor_check_names_a_called_function_and_passes_a_constructor},
 }
+
+@misc{mdstruct-sections-missing-body-file-refuses-with-a-message-and-no-traceback,
+  section = {sections},
+  title  = {⚑ W3232: a --body-file that does not exist is a one-line refusal naming the path},
+  claim  = { W3232: a --body-file that does not exist is a one-line refusal naming the path. Both
+            write modes read the body through one path, so each is checked: the refusal
+            is exit 2, names the missing file, carries no `Traceback`, and the target is
+            not touched.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_sections.py -k test_a_missing_body_file_refuses_with_a_message_and_no_traceback},
+}

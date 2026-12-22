@@ -843,20 +843,24 @@ def _write_section(path: Path, needle: str, argv: list[str], append: bool) -> in
     # `Any`; then `str(...)`, which returns `str` while the argument stays `Any`. mypy named the
     # same line every time and reported `str | Any` — a UNION, so the `str` half was never the
     # problem. The checker was precise and I read past it twice.
-    if body_file == "-":
-        body = cast("str", sys.stdin.read())
-    else:
-        body = Path(body_file).read_text(encoding="utf-8")
     exact = "--exact" in argv
     try:
+        body = (
+            cast("str", sys.stdin.read())
+            if body_file == "-"
+            else Path(body_file).read_text(encoding="utf-8")
+        )
         if append:
             new_text, span = sections.append_to_section(path, needle, body, exact=exact)
         else:
             new_text, span = sections.replace_section(path, needle, body, exact=exact)
-    except LookupError as e:
+    except (LookupError, OSError) as e:
         # ⚑ THE FINDER'S OWN MESSAGE IS THE REFUSAL, verbatim. It already names both candidates on
         # an ambiguous needle and tells the caller to pass `--exact`; restating it here would be a
         # second spelling of one fact, which is the drift this tool has measured in itself twice.
+        # ⚑ AN UNREADABLE FILE IS A REFUSAL TOO, NOT A TRACEBACK (W3232): a typo in `--body-file` is
+        # the commonest way to reach this line, and an OSError's own text names the path and the
+        # cause in one line.
         sys.stderr.write(f"mdstruct: {e}\n")
         return 2
 

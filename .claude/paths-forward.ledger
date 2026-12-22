@@ -12443,3 +12443,34 @@
 2026-12-22T20:27:35Z  interrupt W4244 minted    -         "The edit hook stages its tempfile and mypy mirror in a per-run scratch dir, never in the live tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3236
 2026-12-22T20:27:45Z  status W4241 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-22T20:35:31Z  status W3237 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T20:46:20Z  status W3240 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T21:05:35Z  interrupt W4245 minted    -         "hooks: bazel_admit.py spawns its client without start-process-with-no-shell, and its per-file ignore goes (1 counted to 0)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4186
+2026-12-22T21:05:35Z  interrupt W4246 minted    -         "hooks: commit_kata.py spawns without start-process-with-no-shell, and its per-file ignore goes (1 counted to 0)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4186
+2026-12-22T21:05:35Z  interrupt W4247 minted    -         "hooks: runproc.py needs neither subprocess-import rule in its per-file ignore, 2 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4186
+2026-12-22T21:05:35Z  interrupt W4248 minted    -         "hooks: snapshot.py's fixed temp path needs no hardcoded-temp-file ignore, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4186
+2026-12-22T21:05:35Z  interrupt W4249 minted    -         "hooks: standing_facts.py has no deferred import, and its import-outside-top-level ignore goes (1 counted to 0)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4186
+2026-12-22T21:05:35Z  interrupt W4250 minted    -         "hooks: every test states its checks through mikemol.expect via the assert-expect verb, and the tests/* assert ignore goes (1 counted to 0)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4186
+2026-12-22T21:36:34Z  interrupt W4251 minted    -         "cvdcore adds worst_view_de as the public function and worst_view_dE stays a thin wrapper over it, so callers can move"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4179
+2026-12-22T21:36:34Z  interrupt W4252 minted    -         "Ask el-openglo and nemik to move their worst_view_dE callers to worst_view_de once cvdcore carries it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4179
+2026-12-22T21:36:34Z  interrupt W4253 minted    -         "cvdcore drops worst_view_dE and the core.py invalid-function-name ignore once no caller names it (1 counted to 0)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4179
+2026-12-22T21:36:41Z  status W4252 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T21:36:44Z  status W4253 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T21:51:00Z  interrupt W4254 minted    -         "Record the gate tree's CPU seconds (user+sys) per land on the lander's commit span at land end, for luthen-observability:W4066"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4066
+2026-12-22T21:52:18Z  status W3243 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T21:52:49Z  status W3243 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T21:52:56Z  status W3243 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T21:53:50Z  status W3243 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T22:23:28Z  status W3225 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T22:23:28Z  status W4224 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T22:23:30Z  status W4211 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T22:23:32Z  status W4189 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T22:23:34Z  status W3223 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T22:50:19Z  interrupt W4255 minted    -         "debtplan: 13 test files state their checks through mikemol.expect, written by the assert-expect verb (every file but test_blockers.py)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4180
+2026-12-22T22:50:19Z  interrupt W4256 minted    -         "debtplan: test_blockers.py states its checks through mikemol.expect, its set operands made frozensets where the verb refused (2 findings left)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4180
+2026-12-22T22:50:19Z  interrupt W4257 minted    -         "debtplan: the tests/* assert ignore goes from pyproject once every test file is converted (1 counted to 0)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4180
+2026-12-22T22:50:23Z  status W4257 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T23:10:38Z  interrupt W4258 minted    -         "fence: 19 test files state their checks through mikemol.expect, written by the assert-expect verb"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4181
+2026-12-22T23:10:38Z  interrupt W4259 minted    -         "fence: test_admit_zram.py's pytest.approx checks are stated through mikemol.expect by hand (2 findings the verb rejected)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4181
+2026-12-22T23:10:38Z  interrupt W4260 minted    -         "fence: three test files alias the member expression the verb refused, then convert (test_fence, test_ledger, test_membudget_cli)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4181
+2026-12-22T23:10:38Z  interrupt W4261 minted    -         "fence: the tests/* assert ignore goes from pyproject once every test file is converted, no-self-use stays (1 counted to 0)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4181
+2026-12-22T23:20:23Z  status W3225 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

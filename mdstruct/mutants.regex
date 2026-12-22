@@ -8,3 +8,7 @@
 # W659: the caller's --exclude must reach the sibling walk; an empty tuple handed on instead prunes
 # nothing, and the walk, its count line and every read mode would still run and read as fine.
 src/mikemol/mdstruct/operands.py|exclude-dropped-at-the-walk|exclude=exclude\)|exclude=())|def=resolve
+
+# W3232: an unreadable --body-file must refuse with one line; if the handler stops catching the
+# OSError the caller gets a traceback and exit 1, which every other arm of the write path reads as fine.
+src/mikemol/mdstruct/cli.py|unreadable-body-file-is-a-traceback|except \(LookupError, OSError\) as e:|except LookupError as e:|def=_write_section
