@@ -21625,3 +21625,13 @@
   claim  = {W4144: only a staged round FILE is preferred, an empty staging directory is not.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_a_staging_directory_with_no_round_in_it_falls_back_to_the_served_copy},
 }
+
+@misc{hooks-vlogship-listener-on-the-same-port-of-the-other-loopback-family-cannot-answer,
+  section = {vlogship},
+  title  = {A listener on ::1 at the fake's port never answers: the client dials the bound address},
+  claim  = {A listener on ::1 at the fake's port never answers: the client dials the bound address.
+            W4158: the fake bound IPv4 and the client dialled `localhost`, which tries
+            ::1 first, so whatever else listened on that port number on ::1 (a Go h2c
+            server did, in a gate run) answered in its place and the 503 never arrived.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_vlogship.py -k test_a_listener_on_the_same_port_of_the_other_loopback_family_cannot_answer},
+}

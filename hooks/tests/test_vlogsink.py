@@ -6,8 +6,9 @@ W1167. ⚑ THE FAKE ENDPOINT IS A REAL HTTP SERVER on a loopback port chosen by 
 request line, query and body are read as the server received them, not as the client meant them.
 ⚑ THE REFUSING AND THE DEAD ENDPOINTS ARE THE CONTROLS: a 503 and a connection nobody answers must
 each report not-taken with a reason, or "taken" has stopped meaning anything.
-⚑ NO ADDRESS IS LITERAL IN THE TEST EITHER: the server binds `localhost` and the client is given
-the address and port the server reports back, so no name is resolved a second time (W3489).
+⚑ THE SERVER BINDS AN ADDRESS, NEVER A NAME (W3489, W4158): the client is given the address and
+port the server reports back, so no name is resolved a second time and a listener on the other
+family cannot answer in its place.
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ class _Server(http.server.ThreadingHTTPServer):
     """A fake ingest: records each POST and answers with a fixed status."""
 
     def __init__(self, status: int) -> None:
-        super().__init__(("localhost", 0), _Ingest)
+        super().__init__(("127.0.0.1", 0), _Ingest)
         self.status = status
         self.seen: list[tuple[str, str, bytes]] = []
 

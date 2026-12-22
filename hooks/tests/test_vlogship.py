@@ -12,9 +12,12 @@ from __future__ import annotations
 
 import http.server
 import json
+import socket
 import threading
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, cast
+
+import pytest
 
 from mikemol.hooks import vlogrecord, vlogship
 
@@ -26,6 +29,9 @@ _ACCEPTED = 204
 _REFUSED = 503
 _NOW = "2026-10-14T00:00:00.000000Z"
 _TWO = 2
+# ⚑ THE FAKE BINDS AN ADDRESS, NOT A NAME, and the client is handed the address and port it reports
+# back (W4158): a name is resolved a second time by the client, which may pick the other family.
+_LOOPBACK = "127.0.0.1"
 _STREAMS = {"tool": "commit", "repo": "mtools"}
 Doc = dict[str, object]
 
@@ -34,7 +40,7 @@ class _Server(http.server.ThreadingHTTPServer):
     """A fake ingest: records each POST and answers with a status that can change."""
 
     def __init__(self, status: int) -> None:
-        super().__init__(("localhost", 0), _Ingest)
+        super().__init__((_LOOPBACK, 0), _Ingest)
         self.status = status
         self.seen: list[tuple[str, bytes]] = []
 
@@ -76,14 +82,18 @@ def _doc(line: str) -> Doc:
     return cast("Doc", json.loads(line))
 
 
-def _config(tmp_path: Path, port: int | None = None, max_lines: int = 1000) -> vlogship.Config:
-    """Build a config whose resolver prints the fake's base URL (or nothing, with no port).
+def _config(
+    tmp_path: Path, address: Sequence[object] | None = None, max_lines: int = 1000
+) -> vlogship.Config:
+    """Build a config whose resolver prints the fake's base URL (or nothing, with no address).
+
+    `address` is the server's own `server_address`: its host and port are put in the URL as bound.
 
     Returns:
         the config.
 
     """
-    answer = f"http://localhost:{port}" if port is not None else ""
+    answer = f"http://{address[0]!s}:{address[1]}" if address is not None else ""
     template = ("resolve-fake", "{name}", answer)
     return vlogship.Config(tmp_path / "spool", "logs", template, max_lines, 1 << 20)
 
@@ -122,7 +132,7 @@ def test_a_drain_posts_each_spool_with_its_own_stream_fields_and_empties_it(
 ) -> None:
     """The query carries the keys read back from the file name; nothing is left."""
     with _serving(_ACCEPTED) as server:
-        config = _config(tmp_path, server.server_address[1])
+        config = _config(tmp_path, server.server_address)
         _ship(config, ['{"message": "a"}', '{"message": "b"}'])
         got = vlogship.drain_all(config, resolver=_resolver)
     assert (got.sent, got.left, got.reason) == (_TWO, 0, "")
@@ -136,7 +146,7 @@ def test_a_refusing_ingest_leaves_the_spool_and_a_restart_replays_it_in_order(
 ) -> None:
     """503: nothing is lost and the reason names the status; the next drain sends it all."""
     with _serving(_REFUSED) as server:
-        config = _config(tmp_path, server.server_address[1])
+        config = _config(tmp_path, server.server_address)
         _ship(config, ['{"message": "a"}', '{"message": "b"}'])
         refused = vlogship.drain_all(config, resolver=_resolver)
         assert (refused.sent, refused.left) == (0, _TWO)
@@ -146,6 +156,47 @@ def test_a_refusing_ingest_leaves_the_spool_and_a_restart_replays_it_in_order(
     assert (replayed.sent, replayed.left) == (_TWO, 0)
     last_body = server.seen[-1][1].decode().splitlines()
     assert [_doc(line)["_msg"] for line in last_body] == ["a", "b"]
+
+
+def test_a_listener_on_the_same_port_of_the_other_loopback_family_cannot_answer(
+    tmp_path: Path,
+) -> None:
+    """A listener on ::1 at the fake's port never answers: the client dials the bound address.
+
+    ⚑ W4158: the fake bound IPv4 and the client dialled `localhost`, which tries ::1 first, so
+    whatever else listened on that port number on ::1 (a Go h2c server did, in a gate run) answered
+    in its place and the 503 never arrived.
+    """
+    with _serving(_REFUSED) as server:
+        port = server.server_address[1]
+        foreign = socket.socket(socket.AF_INET6, socket.SOCK_STREAM)
+        try:
+            foreign.bind(("::1", port))
+        except OSError:
+            foreign.close()
+            pytest.skip("no IPv6 loopback listener can take the fake's port")
+        foreign.listen()
+        answering = threading.Thread(target=_garble, args=(foreign,))
+        answering.start()
+        try:
+            config = _config(tmp_path, server.server_address)
+            _ship(config, ['{"message": "a"}'])
+            refused = vlogship.drain_all(config, resolver=_resolver)
+        finally:
+            foreign.shutdown(socket.SHUT_RDWR)
+            foreign.close()
+            answering.join()
+    assert str(_REFUSED) in refused.reason
+
+
+def _garble(listener: socket.socket) -> None:
+    """Answer the first connection with an HTTP/2 SETTINGS frame, as a foreign server would."""
+    try:
+        peer, _ = listener.accept()
+    except OSError:
+        return
+    with peer:
+        peer.sendall(b"\x00\x00\x12\x04\x00\x00\x00\x00\x00")
 
 
 def test_no_service_or_an_unresolved_name_leaves_the_spool_and_says_no_destination(
