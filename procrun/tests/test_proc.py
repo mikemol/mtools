@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, present
 
 from mikemol.procrun.proc import (
     TimeoutExpired,
@@ -31,29 +32,29 @@ def test_capture_returns_text_output_and_a_nonzero_status_without_raising() -> N
     """The return code, stdout and stderr all come back, and failure is a value."""
     code = "import sys; sys.stdout.write('out'); sys.stderr.write('err'); sys.exit(3)"
     done = capture([sys.executable, "-c", code])
-    assert (done.returncode, done.stdout, done.stderr) == (3, "out", "err")
+    That((done.returncode, done.stdout, done.stderr)).equals((3, "out", "err"))
 
 
 def test_capture_runs_in_the_directory_it_is_given(tmp_path: Path) -> None:
     """The child's working directory is the one named, not the caller's."""
     done = capture([sys.executable, "-c", "import os; print(os.getcwd())"], cwd=tmp_path)
-    assert done.stdout.strip() == str(tmp_path.resolve())
+    That(done.stdout.strip()).equals(str(tmp_path.resolve()))
 
 
 def test_capture_gives_the_child_exactly_the_environment_it_is_given() -> None:
     """The whole environment is the one passed, so a hermetic child sees nothing else."""
     code = "import os; print(sorted(k for k in os.environ if k == 'PROBE'))"
     done = capture([sys.executable, "-c", code], env={"PROBE": "1"})
-    assert done.stdout.strip() == "['PROBE']"
+    That(done.stdout.strip()).equals("['PROBE']")
     bare = capture([sys.executable, "-c", code], env={})
-    assert bare.stdout.strip() == "[]"
+    That(bare.stdout.strip()).equals("[]")
 
 
 def test_capture_never_interprets_an_argument_as_shell() -> None:
     """A shell metacharacter in an argument reaches the child literally."""
     code = "import sys; sys.stdout.write(sys.argv[1])"
     done = capture([sys.executable, "-c", code, "$(echo hi); echo no"])
-    assert done.stdout == "$(echo hi); echo no"
+    That(done.stdout).equals("$(echo hi); echo no")
 
 
 def test_capture_gives_up_on_a_child_that_outlasts_its_timeout() -> None:
@@ -65,14 +66,14 @@ def test_capture_gives_up_on_a_child_that_outlasts_its_timeout() -> None:
 def test_capture_with_a_generous_timeout_returns_the_result() -> None:
     """A child that finishes inside its timeout returns as it does with none."""
     done = capture([sys.executable, "-c", "print('ok')"], timeout=_LONG)
-    assert done.stdout.strip() == "ok"
+    That(done.stdout.strip()).equals("ok")
 
 
 def test_capture_writes_the_given_text_to_the_childs_stdin() -> None:
     """W2231: `input_text` reaches the child's standard input, and a child that reads it answers."""
     code = "import sys; sys.stdout.write(sys.stdin.read().upper())"
     done = capture([sys.executable, "-c", code], input_text="queue\n")
-    assert (done.returncode, done.stdout) == (0, "QUEUE\n")
+    That((done.returncode, done.stdout)).equals((0, "QUEUE\n"))
 
 
 def test_capture_bytes_returns_undecoded_bytes_and_carries_bytes_to_stdin() -> None:
@@ -82,13 +83,13 @@ def test_capture_bytes_returns_undecoded_bytes_and_carries_bytes_to_stdin() -> N
         "sys.stderr.buffer.write(b'\\xfe')"
     )
     done = capture_bytes([sys.executable, "-c", code], input_bytes=b"\xff\x00\x01")
-    assert (done.returncode, done.stdout, done.stderr) == (0, b"\x01\x00\xff", b"\xfe")
+    That((done.returncode, done.stdout, done.stderr)).equals((0, b"\x01\x00\xff", b"\xfe"))
 
 
 def test_capture_bytes_does_not_raise_on_a_nonzero_status_and_honours_its_timeout() -> None:
     """W2231: failure is a value here as in `capture`, and a child past its timeout is abandoned."""
     failed = capture_bytes([sys.executable, "-c", "import sys; sys.exit(4)"])
-    assert failed.returncode == _FOUR
+    That(failed.returncode).equals(_FOUR)
     with pytest.raises(TimeoutExpired):
         capture_bytes([sys.executable, "-c", _SLEEP], timeout=_SHORT)
 
@@ -99,8 +100,8 @@ def test_capture_stdout_captures_stdout_bytes_and_lets_stderr_reach_the_terminal
     """W2242: only stdout is the result; the child's stderr prompt goes to the caller's stderr."""
     code = "import sys; sys.stdout.buffer.write(b'\\xff\\x01'); sys.stderr.write('touch your key')"
     done = capture_stdout([sys.executable, "-c", code])
-    assert (done.returncode, done.stdout) == (0, b"\xff\x01")
-    assert "touch your key" in capfd.readouterr().err
+    That((done.returncode, done.stdout)).equals((0, b"\xff\x01"))
+    Having(capfd.readouterr().err).contains("touch your key")
 
 
 def test_capture_stdout_gives_up_on_a_child_that_outlasts_its_timeout() -> None:
@@ -126,42 +127,42 @@ def test_a_discarded_stdin_is_empty_even_when_the_caller_has_input() -> None:
     a child that is not given an empty stdin reads it and exits 9.
     """
     done = capture([sys.executable, "-c", _DISCARD_HARNESS], input_text="caller input\n")
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 def test_spawn_returns_a_live_child_that_polls_waits_and_reports_its_status() -> None:
     """A running child has a pid and no status; once it exits, wait and poll both give its code."""
     with spawn([sys.executable, "-c", "import sys; sys.exit(7)"], output="discard") as child:
-        assert child.pid > 0
-        assert child.wait(timeout=_LONG) == _SEVEN
-        assert child.poll() == _SEVEN
+        holds(child.pid > 0)
+        That(child.wait(timeout=_LONG)).equals(_SEVEN)
+        That(child.poll()).equals(_SEVEN)
 
 
 def test_spawn_wait_times_out_on_a_child_that_runs_and_kill_ends_it() -> None:
     """A sleeper outlasts a short wait, which raises TimeoutExpired; kill then ends it."""
     with spawn([sys.executable, "-c", _SLEEP], stdin="discard", output="discard") as child:
-        assert child.poll() is None
+        That(child.poll()).is_same(None)
         with pytest.raises(TimeoutExpired):
             child.wait(timeout=_SHORT)
         child.kill()
-        assert child.wait(timeout=_LONG) != 0
+        That(child.wait(timeout=_LONG)).not_equals(0)
 
 
 def test_spawn_context_exit_kills_a_child_still_running() -> None:
     """Leaving the block ends the child, so a test cannot leak one."""
     with spawn([sys.executable, "-c", _SLEEP], output="discard") as child:
-        assert child.poll() is None
-    assert child.poll() is not None
+        That(child.poll()).is_same(None)
+    present(child.poll())
 
 
 def test_spawn_terminate_and_send_signal_reach_the_child() -> None:
     """SIGTERM from terminate and an explicit signal number both end a sleeper."""
     with spawn([sys.executable, "-c", _SLEEP], output="discard") as first:
         first.terminate()
-        assert first.wait(timeout=_LONG) == -_TERM
+        That(first.wait(timeout=_LONG)).equals(-_TERM)
     with spawn([sys.executable, "-c", _SLEEP], output="discard") as second:
         second.send_signal(_TERM)
-        assert second.wait(timeout=_LONG) == -_TERM
+        That(second.wait(timeout=_LONG)).equals(-_TERM)
 
 
 def test_spawn_discard_drops_the_childs_output_and_gives_it_an_empty_stdin(
@@ -173,9 +174,9 @@ def test_spawn_discard_drops_the_childs_output_and_gives_it_an_empty_stdin(
         " sys.exit(0 if sys.stdin.read() == '' else 9)"
     )
     with spawn([sys.executable, "-c", code], stdin="discard", output="discard") as child:
-        assert child.wait(timeout=_LONG) == 0
+        That(child.wait(timeout=_LONG)).equals(0)
     seen = capfd.readouterr()
-    assert ("loud" in seen.out, "shout" in seen.err) == (False, False)
+    That(("loud" in seen.out, "shout" in seen.err)).equals((False, False))
 
 
 def test_spawn_inherit_leaves_the_childs_output_with_the_caller(
@@ -184,8 +185,8 @@ def test_spawn_inherit_leaves_the_childs_output_with_the_caller(
     """Under inherit the child writes to the caller's own stdout."""
     code = "import sys; sys.stdout.write('visible')"
     with spawn([sys.executable, "-c", code]) as child:
-        assert child.wait(timeout=_LONG) == 0
-    assert "visible" in capfd.readouterr().out
+        That(child.wait(timeout=_LONG)).equals(0)
+    Having(capfd.readouterr().out).contains("visible")
 
 
 def test_spawn_runs_in_the_given_directory_with_exactly_the_given_environment(
@@ -194,16 +195,16 @@ def test_spawn_runs_in_the_given_directory_with_exactly_the_given_environment(
     """The working directory and the environment reach the child, which writes where told."""
     code = "import os, pathlib; pathlib.Path('out').write_text(os.getcwd() + os.environ['PROBE'])"
     with spawn([sys.executable, "-c", code], cwd=tmp_path, env={"PROBE": "x"}) as child:
-        assert child.wait(timeout=_LONG) == 0
-    assert (tmp_path / "out").read_text(encoding="utf-8") == str(tmp_path.resolve()) + "x"
+        That(child.wait(timeout=_LONG)).equals(0)
+    That((tmp_path / "out").read_text(encoding="utf-8")).equals(str(tmp_path.resolve()) + "x")
 
 
 def test_first_line_returns_the_childs_first_line_and_leaves_it_running() -> None:
     """The line comes back without its newline while the child is still alive and writing."""
     code = "import time; print('ready', flush=True); time.sleep(30)"
     with spawn_piped([sys.executable, "-c", code]) as child:
-        assert child.first_line(_LONG) == "ready"
-        assert child.poll() is None
+        That(child.first_line(_LONG)).equals("ready")
+        That(child.poll()).is_same(None)
 
 
 # ⚑ A CHILD THAT SPEAKS LATE ON PURPOSE (W2725). Every other `first_line` case has a child that
@@ -219,7 +220,7 @@ _SPEAKS_LATE = "import time; time.sleep(1); print('late', flush=True)"
 def test_first_line_waits_for_a_child_that_is_slow_to_speak() -> None:
     """A child silent for a second before its line still answers: the bound is in seconds."""
     with spawn_piped([sys.executable, "-c", _SPEAKS_LATE]) as child:
-        assert child.first_line(_LONG) == "late"
+        That(child.first_line(_LONG)).equals("late")
 
 
 def test_first_line_gives_up_on_a_child_that_has_gone_quiet() -> None:
@@ -233,9 +234,9 @@ def test_first_line_at_the_end_of_output_returns_what_was_written() -> None:
     """A child that ends without a newline gives its partial line; one with no output, nothing."""
     partial = "import sys; sys.stdout.write('partial')"
     with spawn_piped([sys.executable, "-c", partial]) as child:
-        assert child.first_line(_LONG) == "partial"
+        That(child.first_line(_LONG)).equals("partial")
     with spawn_piped([sys.executable, "-c", "pass"]) as silent:
-        assert not silent.first_line(_LONG)
+        holds(not silent.first_line(_LONG))
 
 
 def test_first_line_needs_a_child_started_by_spawn_piped() -> None:
@@ -254,7 +255,7 @@ def test_a_file_given_as_stderr_receives_what_the_child_complains_of(tmp_path: P
         spawn_piped([sys.executable, "-c", code], stderr=handle) as child,
     ):
         child.wait(_LONG)
-    assert log.read_text(encoding="utf-8") == "complaint"
+    That(log.read_text(encoding="utf-8")).equals("complaint")
 
 
 def test_discarded_stderr_reaches_nobody_and_inherited_stderr_reaches_the_caller(
@@ -264,17 +265,17 @@ def test_discarded_stderr_reaches_nobody_and_inherited_stderr_reaches_the_caller
     code = "import sys; sys.stderr.write('noise')"
     with spawn_piped([sys.executable, "-c", code], stderr="discard") as dropped:
         dropped.wait(_LONG)
-    assert not capfd.readouterr().err
+    holds(not capfd.readouterr().err)
     with spawn_piped([sys.executable, "-c", code]) as kept:
         kept.wait(_LONG)
-    assert capfd.readouterr().err == "noise"
+    That(capfd.readouterr().err).equals("noise")
 
 
 def test_spawn_merged_carries_stderr_into_the_same_output_as_stdout() -> None:
     """A child's two streams come back as one, in the order it wrote them."""
     code = "import sys; print('out', flush=True); print('err', file=sys.stderr, flush=True)"
     with spawn_merged([sys.executable, "-c", code]) as child:
-        assert child.communicate(_LONG) == b"out\nerr\n"
+        That(child.communicate(_LONG)).equals(b"out\nerr\n")
 
 
 # ⚑ A CHILD THAT HAS SAID SOMETHING AND THEN GONE QUIET (W4017). The slice must raise while the
@@ -296,13 +297,13 @@ def test_communicate_gives_up_on_a_child_that_outlasts_its_timeout_and_can_be_as
     marker = tmp_path / "said"
     with spawn_merged([sys.executable, "-c", _SAYS_THEN_SLEEPS, str(marker)]) as child:
         while not marker.exists():
-            assert child.poll() is None
+            That(child.poll()).is_same(None)
             with pytest.raises(TimeoutExpired):
                 child.communicate(_SHORT)
         with pytest.raises(TimeoutExpired):
             child.communicate(_SHORT)
         child.kill()
-        assert child.communicate(_LONG) == b"early\n"
+        That(child.communicate(_LONG)).equals(b"early\n")
 
 
 def test_communicate_needs_a_child_started_by_spawn_merged() -> None:
@@ -318,12 +319,12 @@ def test_leaving_the_block_closes_the_output_pipe_of_a_merged_child_nobody_drain
     child = spawn_merged([sys.executable, "-c", _SLEEP])
     with child:
         pass
-    assert len(list(Path("/proc/self/fd").iterdir())) == before
-    assert child.poll() is not None
+    That(len(list(Path("/proc/self/fd").iterdir()))).equals(before)
+    present(child.poll())
 
 
 def test_spawn_merged_starts_the_child_as_the_leader_of_its_own_process_group() -> None:
     """The child's process id is its group id, so a signal to the group never reaches the caller."""
     code = "import os; print(os.getpid(), os.getpgrp())"
     with spawn_merged([sys.executable, "-c", code]) as child:
-        assert child.communicate(_LONG).split() == [str(child.pid).encode()] * 2
+        That(child.communicate(_LONG).split()).equals([str(child.pid).encode()] * 2)

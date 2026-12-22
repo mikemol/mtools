@@ -12287,3 +12287,51 @@
 2026-12-22T10:29:43Z  status W3224 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-22T10:29:44Z  status W3216 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-22T10:29:52Z  status W3229 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T10:36:54Z  status W3194 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T10:38:11Z  status W3195 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T10:43:48Z  interrupt W4170 minted    -         "Census paperkit's atomicwrite callers (cache.py, project.py, tools/dagbzl.py) with each caller's stated durability requirement"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3255
+2026-12-22T10:43:49Z  interrupt W4171 minted    -         "Census the vendoring repos' copies of atomicwrite with each copy's pinned sha and stated durability requirement"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3255
+2026-12-22T10:43:50Z  interrupt W4172 minted    -         "Census mtools' own atomicwrite callers with each caller's stated durability requirement"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3255
+2026-12-22T10:43:55Z  status W3255 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T10:44:08Z  status W4172 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T10:44:19Z  status W4170 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T11:37:05Z  interrupt W4173 minted    -         "Read three host verdict files of different shapes (warm .json, cold .json, merge .json) and list each one's top-level keys"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3320
+2026-12-22T11:37:13Z  status W3320 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T11:37:31Z  status W3320 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T11:37:31Z  status W4173 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T11:37:43Z  status W3320 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T11:44:39Z  status W3176 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T11:44:40Z  status W4161 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T11:50:37Z  interrupt W4174 minted    -         "hooks:mutants_327 reads 150 of 300 CPU s so a stack touching pycheck_message is refused by the shard guard: give runproc and its shard-mates their own site targets"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3185
+2026-12-22T11:51:21Z  status W3185 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T11:53:37Z  status W4174 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T11:57:30Z  interrupt W4175 minted    -         "webpage's tests state their checks through mikemol.expect, written by the assert-expect verb, and its tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-22T11:57:37Z  status W4175 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T12:04:00Z  status W3196 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T12:09:26Z  status W3196 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T12:11:17Z  interrupt W4176 minted    -         "Pay down audiostruct/pyproject.toml's owed fall of 2 counted rules by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:11:23Z  interrupt W4177 minted    -         "Pay down buildtel/pyproject.toml's owed fall of 2 counted rules by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:11:27Z  interrupt W4178 minted    -         "Pay down corpus/pyproject.toml's owed fall of 2 counted rules by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:11:30Z  interrupt W4179 minted    -         "Pay down cvdcore/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:11:33Z  interrupt W4180 minted    -         "Pay down debtplan/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:11:37Z  interrupt W4181 minted    -         "Pay down fence/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:11:41Z  interrupt W4182 minted    -         "Pay down gmailstruct/pyproject.toml's owed fall of 2 counted rules by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:11:45Z  interrupt W4183 minted    -         "Pay down grade/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:11:48Z  interrupt W4184 minted    -         "Pay down gradekit/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:11:52Z  interrupt W4185 minted    -         "Pay down hooks/mutants-baseline.txt's owed fall of 1 entry by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:11:56Z  interrupt W4186 minted    -         "Pay down hooks/pyproject.toml's owed fall of 7 counted rules by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:11:59Z  interrupt W4187 minted    -         "Pay down htmlstruct/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:02Z  interrupt W4188 minted    -         "Pay down katas/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:06Z  interrupt W4189 minted    -         "Pay down ledger/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:09Z  interrupt W4190 minted    -         "Pay down mdstruct/pyproject.toml's owed fall of 2 counted rules by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:12Z  interrupt W4191 minted    -         "Pay down memres/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:16Z  interrupt W4192 minted    -         "Pay down otlp/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:19Z  interrupt W4193 minted    -         "Pay down the root pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:23Z  interrupt W4194 minted    -         "Pay down pytestspec/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:27Z  interrupt W4195 minted    -         "Pay down ratchet/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:31Z  interrupt W4196 minted    -         "Pay down treeio/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:34Z  interrupt W4197 minted    -         "Pay down waldo/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:38Z  interrupt W4198 minted    -         "Pay down witness/pyproject.toml's owed fall of 1 counted rule by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:41Z  interrupt W4199 minted    -         "Pay down the root *.py ratchet's owed fall of 1 by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
+2026-12-22T12:12:57Z  status W3311 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T12:17:28Z  status W3197 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
