@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.buildtel import cachebytes, expunge
 
@@ -58,21 +59,21 @@ def test_only_dead_bases_with_no_running_server_are_removed_largest_first(tmp_pa
     root = _world(tmp_path)
     steps = expunge.plan(_rows(root, {"dead-big": _BIG}))
     removed = [Path(s.row.path).name for s in steps if s.action == "remove"]
-    assert removed == ["dead-big", "dead-small", "dead-stale"]
+    That(removed).equals(["dead-big", "dead-small", "dead-stale"])
     kept = {Path(s.row.path).name: s.reason for s in steps if s.action == "keep"}
-    assert kept["live"] == "its workspace exists"
-    assert kept["nameless"] == "it names no workspace"
-    assert "server" in kept["dead-running"]
-    assert [s.action for s in steps] == ["remove"] * _THREE + ["keep"] * _THREE
+    That(kept["live"]).equals("its workspace exists")
+    That(kept["nameless"]).equals("it names no workspace")
+    Having(kept["dead-running"]).contains("server")
+    That([s.action for s in steps]).equals(["remove"] * _THREE + ["keep"] * _THREE)
 
 
 def test_a_dry_run_names_what_would_go_and_removes_nothing(tmp_path: Path) -> None:
     """WOULD REMOVE lines and a total, every directory still there."""
     root = _world(tmp_path)
     lines = expunge.run(root, expunge.plan(_rows(root)), write=False)
-    assert sum(line.startswith("WOULD REMOVE") for line in lines) == _THREE
-    assert lines[-1].startswith("would remove 3 base(s)")
-    assert all(p.is_dir() for p in root.iterdir())
+    That(sum(line.startswith("WOULD REMOVE") for line in lines)).equals(_THREE)
+    needed(lines[-1].startswith("would remove 3 base(s)"))
+    needed(all(p.is_dir() for p in root.iterdir()))
 
 
 def test_write_removes_read_only_trees_and_leaves_the_live_ones(tmp_path: Path) -> None:
@@ -83,11 +84,11 @@ def test_write_removes_read_only_trees_and_leaves_the_live_ones(tmp_path: Path) 
     (deep / "file").write_text("x", encoding="utf-8")
     deep.chmod(0o500)
     lines = expunge.run(root, expunge.plan(_rows(root)), write=True)
-    assert not (root / "dead-big").exists()
-    assert not (root / "dead-small").exists()
-    assert (root / "live").is_dir()
-    assert (root / "dead-running").is_dir()
-    assert lines[-1].startswith("removed 3 base(s)")
+    holds(not (root / "dead-big").exists())
+    holds(not (root / "dead-small").exists())
+    needed((root / "live").is_dir())
+    needed((root / "dead-running").is_dir())
+    needed(lines[-1].startswith("removed 3 base(s)"))
 
 
 def test_a_failed_removal_is_said_and_the_rest_go_on(tmp_path: Path) -> None:
@@ -102,10 +103,10 @@ def test_a_failed_removal_is_said_and_the_rest_go_on(tmp_path: Path) -> None:
         expunge.remove_tree(path)
 
     lines = expunge.run(root, steps, write=True, remove=remove)
-    assert "FAILED dead-big: busy" in lines
-    assert (root / "dead-big").is_dir()
-    assert not (root / "dead-small").exists()
-    assert lines[-1].startswith("removed 2 base(s)")
+    Having(lines).contains("FAILED dead-big: busy")
+    needed((root / "dead-big").is_dir())
+    holds(not (root / "dead-small").exists())
+    needed(lines[-1].startswith("removed 2 base(s)"))
 
 
 def test_a_row_that_is_not_a_base_under_the_root_is_never_removed(tmp_path: Path) -> None:
@@ -115,8 +116,8 @@ def test_a_row_that_is_not_a_base_under_the_root_is_never_removed(tmp_path: Path
     elsewhere = _base(tmp_path / "other", "dead", str(tmp_path / "gone"))
     stray = _rows(elsewhere.parent)
     lines = expunge.run(root, expunge.plan(stray), write=True)
-    assert elsewhere.is_dir()
-    assert any(line.startswith("KEEP dead: it is not a base directly under") for line in lines)
+    needed(elsewhere.is_dir())
+    needed(any(line.startswith("KEEP dead: it is not a base directly under") for line in lines))
 
 
 def test_main_reads_the_root_from_bazelrc_and_needs_one(
@@ -124,9 +125,9 @@ def test_main_reads_the_root_from_bazelrc_and_needs_one(
 ) -> None:
     """A usage error without a root or with a flag; a dry run prints the plan."""
     monkeypatch.setenv("HOME", str(tmp_path / "nohome"))
-    assert expunge.main([str(tmp_path)]) == expunge.EXIT_USAGE
-    assert expunge.main(["--x"]) == expunge.EXIT_USAGE
+    That(expunge.main([str(tmp_path)])).equals(expunge.EXIT_USAGE)
+    That(expunge.main(["--x"])).equals(expunge.EXIT_USAGE)
     root = _world(tmp_path)
     (tmp_path / ".bazelrc").write_text(f"startup --output_user_root={root}\n", encoding="utf-8")
-    assert expunge.main([str(tmp_path)], lambda _p: _SMALL) == 0
-    assert "would remove 3 base(s)" in capsys.readouterr().out
+    That(expunge.main([str(tmp_path)], lambda _p: _SMALL)).equals(0)
+    Having(capsys.readouterr().out).contains("would remove 3 base(s)")

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.buildtel import bazelprofile
 
@@ -62,8 +63,8 @@ def test_get_asks_for_the_path_and_returns_the_bytes_of_a_200(service: _Service)
     """The request path reaches the service unchanged and the body comes back byte for byte."""
     service.body = b"\x1f\x8bprofile"
     got = bazelprofile.get_file("/file/download?x=1", host="127.0.0.1", port=service.port)
-    assert got == b"\x1f\x8bprofile"
-    assert service.paths == ["/file/download?x=1"]
+    That(got).equals(b"\x1f\x8bprofile")
+    That(service.paths).equals(["/file/download?x=1"])
 
 
 def test_get_refuses_any_status_but_200_naming_it(service: _Service) -> None:

@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.buildtel import bb_records
 
@@ -91,17 +92,17 @@ def test_post_sends_the_invocation_lookup_and_returns_the_parsed_page(service: _
     """The body names the invocation, the path is the RPC, and the answer comes back parsed."""
     service.answer = {"execution": [], "nextPageToken": ""}
     page = bb_records.post("inv-1", "", host="127.0.0.1", port=service.port)
-    assert page == service.answer
-    assert service.seen == [(bb_records.RPC, {"executionLookup": {"invocationId": "inv-1"}})]
-    assert service.types == ["application/json"]
+    That(page).equals(service.answer)
+    That(service.seen).equals([(bb_records.RPC, {"executionLookup": {"invocationId": "inv-1"}})])
+    That(service.types).equals(["application/json"])
 
 
 def test_post_carries_the_page_token_only_when_there_is_one(service: _Service) -> None:
     """A continuation page names its token in the body; a first page has no `pageToken` key."""
     bb_records.post("inv-1", "tok-2", host="127.0.0.1", port=service.port)
-    assert service.seen[0][1]["pageToken"] == "tok-2"
+    That(service.seen[0][1]["pageToken"]).equals("tok-2")
     bb_records.post("inv-1", "", host="127.0.0.1", port=service.port)
-    assert "pageToken" not in service.seen[1][1]
+    Having(service.seen[1][1]).lacks("pageToken")
 
 
 def test_post_refuses_any_status_but_200(service: _Service) -> None:
@@ -113,13 +114,13 @@ def test_post_refuses_any_status_but_200(service: _Service) -> None:
 
 def test_command_is_the_text_inside_sh_dash_c_quotes() -> None:
     """A record's check is what sits between `sh -c '` and the next quote."""
-    assert bb_records.command("env X=1 sh -c 'echo hi' tail") == "echo hi"
+    That(bb_records.command("env X=1 sh -c 'echo hi' tail")).equals("echo hi")
 
 
 def test_command_without_the_wrapper_is_the_head_of_the_snippet() -> None:
     """With no `sh -c '` the first 60 characters stand for the command."""
     long = "x" * (_SNIPPET_HEAD + 10)
-    assert bb_records.command(long) == "x" * _SNIPPET_HEAD
+    That(bb_records.command(long)).equals("x" * _SNIPPET_HEAD)
 
 
 def test_collect_walks_every_page_following_the_token() -> None:
@@ -135,10 +136,10 @@ def test_collect_walks_every_page_following_the_token() -> None:
         return pages[token]
 
     tally = bb_records.collect("inv-9", fetch)
-    assert asked == [("inv-9", ""), ("inv-9", "t2")]
-    assert tally.records == len(pages)
-    assert dict(tally.by_worker) == {"w1": 1, "w2": 1}
-    assert dict(tally.by_command) == {"a": 1, "b": 1}
+    That(asked).equals([("inv-9", ""), ("inv-9", "t2")])
+    That(tally.records).equals(len(pages))
+    That(dict(tally.by_worker)).equals({"w1": 1, "w2": 1})
+    That(dict(tally.by_command)).equals({"a": 1, "b": 1})
 
 
 def test_collect_sums_cpu_and_keeps_the_peak_memory_maximum() -> None:
@@ -150,8 +151,8 @@ def test_collect_sums_cpu_and_keeps_the_peak_memory_maximum() -> None:
         ],
     }
     tally = bb_records.collect("inv", lambda _i, _t: page)
-    assert tally.cpu_nanos == _CPU_ONE + _CPU_TWO
-    assert tally.peak_memory_max == _PEAK_ONE
+    That(tally.cpu_nanos).equals(_CPU_ONE + _CPU_TWO)
+    That(tally.peak_memory_max).equals(_PEAK_ONE)
 
 
 def test_a_record_it_cannot_read_is_counted_not_dropped() -> None:
@@ -165,27 +166,27 @@ def test_a_record_it_cannot_read_is_counted_not_dropped() -> None:
         ],
     }
     tally = bb_records.collect("inv", lambda _i, _t: page)
-    assert (tally.records, tally.unreadable) == (1, _UNREADABLE)
+    That((tally.records, tally.unreadable)).equals((1, _UNREADABLE))
 
 
 def test_a_non_numeric_usage_figure_and_a_missing_worker_read_as_zero_and_unknown() -> None:
     """A usage figure that is not digits is 0; a worker that is not a string is `?`."""
     page: object = {"execution": [_record(None, "sh -c 'a'", cpu="-5", peak="x")]}
     tally = bb_records.collect("inv", lambda _i, _t: page)
-    assert dict(tally.by_worker) == {"?": 1}
-    assert (tally.cpu_nanos, tally.peak_memory_max) == (0, 0)
+    That(dict(tally.by_worker)).equals({"?": 1})
+    That((tally.cpu_nanos, tally.peak_memory_max)).equals((0, 0))
 
 
 def test_a_page_that_is_not_an_object_ends_the_walk_unreadable() -> None:
     """A JSON array where a page should be counts one unreadable and stops."""
     tally = bb_records.collect("inv", lambda _i, _t: [1, 2])
-    assert (tally.records, tally.unreadable) == (0, 1)
+    That((tally.records, tally.unreadable)).equals((0, 1))
 
 
 def test_an_execution_field_that_is_not_an_array_contributes_nothing() -> None:
     """`execution` as a string is no list of records: nothing folds in, nothing is unreadable."""
     tally = bb_records.collect("inv", lambda _i, _t: {"execution": "oops"})
-    assert (tally.records, tally.unreadable) == (0, 0)
+    That((tally.records, tally.unreadable)).equals((0, 0))
 
 
 def test_main_prints_the_tally_as_json(capsys: pytest.CaptureFixture[str]) -> None:
@@ -193,16 +194,18 @@ def test_main_prints_the_tally_as_json(capsys: pytest.CaptureFixture[str]) -> No
     page: object = {
         "execution": [_record("w1", "sh -c 'a'", cpu=str(_CPU_ONE), peak=str(_PEAK_ONE))],
     }
-    assert bb_records.main(["inv"], lambda _i, _t: page) == 0
+    That(bb_records.main(["inv"], lambda _i, _t: page)).equals(0)
     report: object = json.loads(capsys.readouterr().out)
-    assert report == {
-        "records": 1,
-        "unreadable": 0,
-        "cpu_seconds": 1.5,
-        "peak_memory_max_bytes": _PEAK_ONE,
-        "by_worker": {"w1": 1},
-        "by_command": {"a": 1},
-    }
+    That(report).equals(
+        {
+            "records": 1,
+            "unreadable": 0,
+            "cpu_seconds": 1.5,
+            "peak_memory_max_bytes": _PEAK_ONE,
+            "by_worker": {"w1": 1},
+            "by_command": {"a": 1},
+        }
+    )
 
 
 def test_main_lists_only_the_most_common_twenty_commands(
@@ -212,12 +215,12 @@ def test_main_lists_only_the_most_common_twenty_commands(
     rows = [_record("w", f"sh -c 'c{n}'") for n in range(_DISTINCT)]
     rows += [_record("w", "sh -c 'c0'")]
     page: object = {"execution": rows}
-    assert bb_records.main(["inv"], lambda _i, _t: page) == 0
+    That(bb_records.main(["inv"], lambda _i, _t: page)).equals(0)
     said = capsys.readouterr().out
-    assert '"c19": 1' in said
-    assert '"c20"' not in said
-    assert said.index('"c0": 2') < said.index('"c1": 1')
-    assert f'"records": {_DISTINCT + 1}' in said
+    Having(said).contains('"c19": 1')
+    Having(said).lacks('"c20"')
+    holds(said.index('"c0": 2') < said.index('"c1": 1'))
+    Having(said).contains(f'"records": {_DISTINCT + 1}')
 
 
 @pytest.mark.parametrize("argv", [[], ["-h"], ["a", "b"]])
@@ -229,8 +232,8 @@ def test_main_refuses_anything_but_one_invocation_id(
     def fetch(_i: str, _t: str) -> object:
         pytest.fail("a usage error must not reach the service")
 
-    assert bb_records.main(argv, fetch) == _USAGE_EXIT
-    assert capsys.readouterr().err == bb_records.USAGE + "\n"
+    That(bb_records.main(argv, fetch)).equals(_USAGE_EXIT)
+    That(capsys.readouterr().err).equals(bb_records.USAGE + "\n")
 
 
 def test_main_reports_an_unreachable_service_with_exit_3(
@@ -242,5 +245,5 @@ def test_main_reports_an_unreachable_service_with_exit_3(
         msg = "boom"
         raise OSError(msg)
 
-    assert bb_records.main(["inv"], fetch) == _UNREACHABLE_EXIT
-    assert "unreachable: boom" in capsys.readouterr().err
+    That(bb_records.main(["inv"], fetch)).equals(_UNREACHABLE_EXIT)
+    Having(capsys.readouterr().err).contains("unreachable: boom")

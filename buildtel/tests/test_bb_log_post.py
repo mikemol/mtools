@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, needed
 
 from mikemol.buildtel import bb_log
 
@@ -78,10 +79,10 @@ def test_post_asks_for_the_chunk_and_returns_its_text_and_next_id(service: _Serv
     """The body names the invocation and chunk, the path is the RPC, and the answer is decoded."""
     service.answer = _chunk("INFO: built\n", "0002")
     text, following = bb_log.post("inv-1", "0001", host="127.0.0.1", port=service.port)
-    assert (text, following) == ("INFO: built\n", "0002")
+    That((text, following)).equals(("INFO: built\n", "0002"))
     path, body = service.seen[0]
-    assert path == bb_log.RPC
-    assert body == {"invocationId": "inv-1", "chunkId": "0001", "minLines": bb_log.MIN_LINES}
+    That(path).equals(bb_log.RPC)
+    That(body).equals({"invocationId": "inv-1", "chunkId": "0001", "minLines": bb_log.MIN_LINES})
 
 
 def test_post_decodes_undecodable_bytes_by_replacing_them(service: _Service) -> None:
@@ -89,8 +90,8 @@ def test_post_decodes_undecodable_bytes_by_replacing_them(service: _Service) -> 
     broken = base64.b64encode(b"ok \xff end\n").decode()
     service.answer = {"buffer": broken, "nextChunkId": ""}
     text, _following = bb_log.post("inv-1", "", host="127.0.0.1", port=service.port)
-    assert text.startswith("ok ")
-    assert text.endswith(" end\n")
+    needed(text.startswith("ok "))
+    needed(text.endswith(" end\n"))
 
 
 def test_post_refuses_any_status_but_200_naming_it(service: _Service) -> None:

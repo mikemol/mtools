@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.buildtel import proc, targetsend
 
@@ -47,35 +48,35 @@ def test_rows_are_grouped_by_invocation_in_order_and_a_row_without_one_is_left_o
     orphan: targetsend.Row = {"label": "//a:orphan"}
     rows = [_row(_B, "//a:x"), _row(_A, "//a:y"), _row(_B, "//a:z"), orphan]
     groups = targetsend.by_invocation(rows)
-    assert list(groups) == [_B, _A]
-    assert [r["label"] for r in groups[_B]] == ["//a:x", "//a:z"]
+    That(list(groups)).equals([_B, _A])
+    That([r["label"] for r in groups[_B]]).equals(["//a:x", "//a:z"])
 
 
 def test_the_call_names_the_service_the_repo_and_the_invocation() -> None:
     """The fields a panel filters on: the invocation id and the kind."""
     argv = targetsend.argv_for("otlp", "mtools", _A)
-    assert argv[:_TWO] == ["otlp", "log"]
-    assert argv[argv.index("--service") + 1] == targetsend.SERVICE
-    assert argv[argv.index("--namespace") + 1] == "mtools"
-    assert f"invocation={_A}" in argv
-    assert "kind=target-time" in argv
+    That(argv[:_TWO]).equals(["otlp", "log"])
+    That(argv[argv.index("--service") + 1]).equals(targetsend.SERVICE)
+    That(argv[argv.index("--namespace") + 1]).equals("mtools")
+    Having(argv).contains(f"invocation={_A}")
+    Having(argv).contains("kind=target-time")
 
 
 def test_send_gives_each_invocation_its_rows_as_json_lines_on_stdin() -> None:
     """The body is the group's rows, one JSON line each, and the count is the accepted calls."""
     record = _Recorder()
     rows = [_row(_A, "//a:x"), _row(_B, "//a:y"), _row(_A, "//a:z")]
-    assert targetsend.send(rows, "mtools", "otlp", record) == _TWO
+    That(targetsend.send(rows, "mtools", "otlp", record)).equals(_TWO)
     body = record.calls[0][1]
-    assert len(body.splitlines()) == _TWO
-    assert "//a:x" in body
-    assert "//a:z" in body
-    assert "//a:y" not in body
+    That(len(body.splitlines())).equals(_TWO)
+    Having(body).contains("//a:x")
+    Having(body).contains("//a:z")
+    Having(body).lacks("//a:y")
 
 
 def test_a_refused_call_is_not_counted_as_sent() -> None:
     """A non-zero status from the emitter means that invocation was not accepted."""
-    assert targetsend.send([_row(_A, "//a:x")], "mtools", "otlp", _Recorder(status=1)) == 0
+    That(targetsend.send([_row(_A, "//a:x")], "mtools", "otlp", _Recorder(status=1))).equals(0)
 
 
 def test_the_command_reports_sent_and_exits_zero(
@@ -84,8 +85,8 @@ def test_the_command_reports_sent_and_exits_zero(
     """Every invocation accepted: exit 0 and the count on stdout."""
     monkeypatch.setenv(targetsend.BIN_ENV, "otlp")
     path = _rows_file(tmp_path, [_row(_A, "//a:x"), _row(_B, "//a:y")])
-    assert targetsend.main([str(path), "mtools"], _Recorder()) == 0
-    assert "2 of 2 invocation(s) sent" in capsys.readouterr().out
+    That(targetsend.main([str(path), "mtools"], _Recorder())).equals(0)
+    Having(capsys.readouterr().out).contains("2 of 2 invocation(s) sent")
 
 
 def test_an_unaccepted_invocation_is_exit_three(
@@ -94,7 +95,9 @@ def test_an_unaccepted_invocation_is_exit_three(
     """The rows were already printed by targettimes, so a failed send loses nothing."""
     monkeypatch.setenv(targetsend.BIN_ENV, "otlp")
     path = _rows_file(tmp_path, [_row(_A, "//a:x")])
-    assert targetsend.main([str(path), "mtools"], _Recorder(status=1)) == targetsend.EXIT_NOT_SENT
+    That(targetsend.main([str(path), "mtools"], _Recorder(status=1))).equals(
+        targetsend.EXIT_NOT_SENT
+    )
 
 
 def test_no_emitter_anywhere_is_said_and_sends_nothing(
@@ -106,9 +109,9 @@ def test_no_emitter_anywhere_is_said_and_sends_nothing(
     monkeypatch.setattr(shutil, "which", _no_binary)
     path = _rows_file(tmp_path, [_row(_A, "//a:x")])
     record = _Recorder()
-    assert targetsend.main([str(path), "mtools"], record) == targetsend.EXIT_NOT_SENT
-    assert record.calls == []
-    assert "no mikemol-otlp found" in capsys.readouterr().err
+    That(targetsend.main([str(path), "mtools"], record)).equals(targetsend.EXIT_NOT_SENT)
+    That(record.calls).equals([])
+    Having(capsys.readouterr().err).contains("no mikemol-otlp found")
 
 
 def test_a_link_and_a_wrong_argument_count_are_usage_errors(tmp_path: Path) -> None:
@@ -116,12 +119,12 @@ def test_a_link_and_a_wrong_argument_count_are_usage_errors(tmp_path: Path) -> N
     real = _rows_file(tmp_path, [_row(_A, "//a:x")])
     link = tmp_path / "link.jsonl"
     link.symlink_to(real)
-    assert targetsend.main([str(link), "mtools"], _Recorder()) == targetsend.EXIT_USAGE
-    assert targetsend.main([str(real)], _Recorder()) == targetsend.EXIT_USAGE
+    That(targetsend.main([str(link), "mtools"], _Recorder())).equals(targetsend.EXIT_USAGE)
+    That(targetsend.main([str(real)], _Recorder())).equals(targetsend.EXIT_USAGE)
 
 
 def test_feed_puts_the_body_on_a_real_childs_stdin_and_returns_its_status() -> None:
     """The one real child: exit 0 only when stdin held exactly the body."""
     check = "import sys; sys.exit(0 if sys.stdin.read() == 'x' else 3)"
-    assert proc.feed([sys.executable, "-c", check], "x") == 0
-    assert proc.feed([sys.executable, "-c", check], "y") == _THREE
+    That(proc.feed([sys.executable, "-c", check], "x")).equals(0)
+    That(proc.feed([sys.executable, "-c", check], "y")).equals(_THREE)

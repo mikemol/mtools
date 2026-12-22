@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.buildtel import bb_records, bb_targets
 
@@ -104,16 +105,17 @@ def test_post_asks_for_the_invocation_by_id_and_returns_the_parsed_response(
     """The body is a lookup of the invocation id, the path is GetInvocation."""
     service.answer = _page()
     got = bb_targets.post("inv-1", host="127.0.0.1", port=service.port)
-    assert got == service.answer
-    assert service.seen == [(bb_targets.RPC, {"lookup": {"invocationId": "inv-1"}})]
+    That(got).equals(service.answer)
+    looked_up: dict[str, object] = {"lookup": {"invocationId": "inv-1"}}
+    That(service.seen).equals([(bb_targets.RPC, looked_up)])
 
 
 def test_post_page_sends_the_group_status_and_token_to_get_target(service: _Service) -> None:
     """The paging request names the invocation, the group's own status and the token."""
     service.answer = {"targetGroups": []}
     bb_targets.post_page("inv-1", "BUILT", "tok", host="127.0.0.1", port=service.port)
-    expected = {"invocationId": "inv-1", "status": "BUILT", "pageToken": "tok"}
-    assert service.seen == [(bb_targets.RPC_PAGE, expected)]
+    expected: dict[str, object] = {"invocationId": "inv-1", "status": "BUILT", "pageToken": "tok"}
+    That(service.seen).equals([(bb_targets.RPC_PAGE, expected)])
 
 
 def test_post_refuses_any_status_but_200(service: _Service) -> None:
@@ -130,24 +132,23 @@ def test_tests_rank_longest_first_and_a_built_target_is_listed_but_not_ranked() 
         _group([_test("//b:fast", _FAST), _test("//b:slow", _SLOW)], len(("b", "c"))),
     )
     report = bb_targets.parse(page)
-    assert [(t.label, t.millis) for t in report.tests] == [
-        ("//b:slow", _SLOW_MS),
-        ("//b:fast", _FAST_MS),
-    ]
-    assert report.listed == _TEST_TOTAL
+    That([(t.label, t.millis) for t in report.tests]).equals(
+        [("//b:slow", _SLOW_MS), ("//b:fast", _FAST_MS)]
+    )
+    That(report.listed).equals(_TEST_TOTAL)
 
 
 def test_the_report_states_how_many_targets_the_groups_hold_against_how_many_it_listed() -> None:
     """Each group is paged, so `total` sums the groups' counts and `listed` what came back."""
     page = _page(_group([_built("//a:venv")], _BUILT_TOTAL), _group([_test("//b:t", _SLOW)], 1))
     report = bb_targets.parse(page)
-    assert (report.listed, report.total) == (len(("a", "b")), _BUILT_TOTAL + 1)
+    That((report.listed, report.total)).equals((len(("a", "b")), _BUILT_TOTAL + 1))
 
 
 def test_equal_durations_order_by_label() -> None:
     """A tie is broken by label so the ranking is stable between runs."""
     page = _page(_group([_test("//z:t", _SLOW), _test("//a:t", _SLOW)], len(("a", "z"))))
-    assert [t.label for t in bb_targets.parse(page).tests] == ["//a:t", "//z:t"]
+    That([t.label for t in bb_targets.parse(page).tests]).equals(["//a:t", "//z:t"])
 
 
 def test_what_it_cannot_read_is_counted_unreadable_not_dropped() -> None:
@@ -157,21 +158,21 @@ def test_what_it_cannot_read_is_counted_unreadable_not_dropped() -> None:
         "not-a-group",
     )
     report = bb_targets.parse(page)
-    assert report.unreadable == _TEST_TOTAL + 1
-    assert report.tests == []
+    That(report.unreadable).equals(_TEST_TOTAL + 1)
+    That(report.tests).equals([])
 
 
 def test_a_response_with_no_invocation_is_one_unreadable() -> None:
     """Neither an empty list nor a non-object response is a report of zero tests."""
-    assert bb_targets.parse({"invocation": []}).unreadable == 1
-    assert bb_targets.parse([1, 2]).unreadable == 1
+    That(bb_targets.parse({"invocation": []}).unreadable).equals(1)
+    That(bb_targets.parse([1, 2]).unreadable).equals(1)
 
 
 def test_a_duration_that_is_not_digits_reads_as_zero_and_a_missing_status_as_unknown() -> None:
     """A protobuf int64 is a digit string; anything else is 0, and no status is `?`."""
     page = _page(_group([_test("//a:t", "-5", status=None)], 1))
     only = bb_targets.parse(page).tests[0]
-    assert (only.millis, only.status) == (0, "?")
+    That((only.millis, only.status)).equals((0, "?"))
 
 
 def test_main_prints_the_ranking_with_the_coverage_beside_it(
@@ -179,17 +180,19 @@ def test_main_prints_the_ranking_with_the_coverage_beside_it(
 ) -> None:
     """The report carries listed, total, unreadable, the count of tests and the ranked rows."""
     page = _page(_group([_test("//b:slow", _SLOW)], 1))
-    assert bb_targets.main(["inv"], lambda _i: page) == 0
+    That(bb_targets.main(["inv"], lambda _i: page)).equals(0)
     report: object = json.loads(capsys.readouterr().out)
-    assert report == {
-        "status": "COMPLETE",
-        "listed": 1,
-        "total": 1,
-        "unreadable": 0,
-        "groups": [{"status": "PASSED", "listed": 1, "total": 1}],
-        "tests_found": 1,
-        "tests": [{"label": "//b:slow", "status": "PASSED", "millis": _SLOW_MS}],
-    }
+    That(report).equals(
+        {
+            "status": "COMPLETE",
+            "listed": 1,
+            "total": 1,
+            "unreadable": 0,
+            "groups": [{"status": "PASSED", "listed": 1, "total": 1}],
+            "tests_found": 1,
+            "tests": [{"label": "//b:slow", "status": "PASSED", "millis": _SLOW_MS}],
+        }
+    )
 
 
 def test_main_lists_only_the_longest_thirty_and_says_how_many_it_found(
@@ -197,12 +200,12 @@ def test_main_lists_only_the_longest_thirty_and_says_how_many_it_found(
 ) -> None:
     """Thirty-five tests report as thirty, the slowest first, with the full count stated."""
     rows = [_test(f"//t:t{n}", str(n)) for n in range(_MANY)]
-    assert bb_targets.main(["inv"], lambda _i: _page(_group(rows, _MANY))) == 0
+    That(bb_targets.main(["inv"], lambda _i: _page(_group(rows, _MANY)))).equals(0)
     said = capsys.readouterr().out
-    assert f'"tests_found": {_MANY}' in said
-    assert '"label": "//t:t34"' in said
-    assert '"label": "//t:t4"' not in said
-    assert said.index('"//t:t34"') < said.index('"//t:t33"')
+    Having(said).contains(f'"tests_found": {_MANY}')
+    Having(said).contains('"label": "//t:t34"')
+    Having(said).lacks('"label": "//t:t4"')
+    holds(said.index('"//t:t34"') < said.index('"//t:t33"'))
 
 
 @pytest.mark.parametrize("argv", [[], ["-h"], ["a", "b"]])
@@ -214,8 +217,8 @@ def test_main_refuses_anything_but_one_invocation_id(
     def fetch(_i: str) -> object:
         pytest.fail("a usage error must not reach the service")
 
-    assert bb_targets.main(argv, fetch) == _USAGE_EXIT
-    assert capsys.readouterr().err == bb_targets.USAGE + "\n"
+    That(bb_targets.main(argv, fetch)).equals(_USAGE_EXIT)
+    That(capsys.readouterr().err).equals(bb_targets.USAGE + "\n")
 
 
 def test_main_reports_an_unreachable_service_with_exit_3(
@@ -227,5 +230,5 @@ def test_main_reports_an_unreachable_service_with_exit_3(
         msg = "boom"
         raise OSError(msg)
 
-    assert bb_targets.main(["inv"], fetch) == _UNREACHABLE_EXIT
-    assert f"{bb_records.HOST}" in capsys.readouterr().err
+    That(bb_targets.main(["inv"], fetch)).equals(_UNREACHABLE_EXIT)
+    Having(capsys.readouterr().err).contains(f"{bb_records.HOST}")

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.buildtel import cachebytes
 
@@ -45,14 +46,14 @@ def _base(root: Path, name: str, workspace: str) -> None:
 
 def test_the_exclusive_column_is_read_from_the_last_line() -> None:
     """Total, Exclusive, Set shared: the second figure is what no other file shares."""
-    assert cachebytes.exclusive_bytes(Path("x"), _run_du) == _EXCLUSIVE
+    That(cachebytes.exclusive_bytes(Path("x"), _run_du)).equals(_EXCLUSIVE)
 
 
 def test_a_failed_missing_or_empty_answer_is_unknown_not_zero() -> None:
     """A filesystem the tool cannot ask must read as None, never as nothing to free."""
-    assert cachebytes.exclusive_bytes(Path("x"), _run_failed) is None
-    assert cachebytes.exclusive_bytes(Path("x"), _run_missing) is None
-    assert cachebytes.exclusive_bytes(Path("x"), _run_header_only) is None
+    That(cachebytes.exclusive_bytes(Path("x"), _run_failed)).is_same(None)
+    That(cachebytes.exclusive_bytes(Path("x"), _run_missing)).is_same(None)
+    That(cachebytes.exclusive_bytes(Path("x"), _run_header_only)).is_same(None)
 
 
 def test_rows_sort_by_what_deletion_frees_not_by_blocks(tmp_path: Path) -> None:
@@ -67,15 +68,15 @@ def test_rows_sort_by_what_deletion_frees_not_by_blocks(tmp_path: Path) -> None:
         return _SMALL_EXCLUSIVE if path.name == "shared" else _BIG_EXCLUSIVE
 
     names = [Path(r.path).name for r in cachebytes.output_rows(tmp_path, size, _NOW, exclusive)]
-    assert names == ["owned", "shared"]
+    That(names).equals(["owned", "shared"])
 
 
 def test_a_row_without_exclusive_falls_back_to_blocks() -> None:
     """Where btrfs cannot answer, the block count stands in and the field says None."""
     row = cachebytes.Row("output_base", "p", "w", live=False, size=_BLOCKS, measured_at=_NOW)
     parsed = cast("dict[str, object]", json.loads(row.as_json()))
-    assert row.freed() == _BLOCKS
-    assert parsed["exclusive"] is None
+    That(row.freed()).equals(_BLOCKS)
+    That(parsed["exclusive"]).is_same(None)
 
 
 def test_the_dead_summary_sums_what_deletion_frees(
@@ -94,8 +95,8 @@ def test_the_dead_summary_sums_what_deletion_frees(
     def exclusive(_path: Path) -> int | None:
         return _SMALL_EXCLUSIVE
 
-    assert cachebytes.main([str(tmp_path)], size, exclusive) == 0
+    That(cachebytes.main([str(tmp_path)], size, exclusive)).equals(0)
     lines = capsys.readouterr().out.splitlines()
     summary = cast("dict[str, object]", json.loads(lines[-1]))
-    assert summary["bytes"] == _BLOCKS
-    assert summary["freed"] == _SMALL_EXCLUSIVE
+    That(summary["bytes"]).equals(_BLOCKS)
+    That(summary["freed"]).equals(_SMALL_EXCLUSIVE)

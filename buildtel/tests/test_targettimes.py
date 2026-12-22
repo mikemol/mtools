@@ -8,6 +8,7 @@ import json
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.buildtel import bb_targets, targettimes
 
@@ -48,25 +49,24 @@ def test_invocation_ids_are_taken_in_order_once_and_a_near_miss_is_ignored() -> 
         f"again http://h:8080/invocation/{_ONE}\n"
         "http://h/invocation/not-a-uuid\n"
     )
-    assert targettimes.invocation_ids(text) == [_ONE, _TWO]
+    That(targettimes.invocation_ids(text)).equals([_ONE, _TWO])
 
 
 def test_a_row_per_test_target_carries_the_invocation_and_its_coverage() -> None:
     """A complete invocation marks every row complete; a short one marks every row incomplete."""
     whole = targettimes.read(_ONE, lambda _i: _page("//a:t", "//b:t"), _none)
     short = targettimes.read(_TWO, lambda _i: _page("//a:t", total=2), _none)
-    assert [(r.invocation, r.label, r.millis, r.complete) for r in whole] == [
-        (_ONE, "//a:t", _MILLIS, True),
-        (_ONE, "//b:t", _MILLIS, True),
-    ]
-    assert [(r.invocation, r.complete) for r in short] == [(_TWO, False)]
+    That([(r.invocation, r.label, r.millis, r.complete) for r in whole]).equals(
+        [(_ONE, "//a:t", _MILLIS, True), (_ONE, "//b:t", _MILLIS, True)]
+    )
+    That([(r.invocation, r.complete) for r in short]).equals([(_TWO, False)])
 
 
 def test_rows_are_the_whole_listing_not_the_report_cut_to_thirty() -> None:
     """The table keeps every test, where the report prints only the longest thirty."""
     labels = [f"//t:t{n}" for n in range(bb_targets.TOP_TESTS + _EXTRA)]
     rows = targettimes.read(_ONE, lambda _i: _page(*labels), _none)
-    assert len(rows) == bb_targets.TOP_TESTS + _EXTRA
+    That(len(rows)).equals(bb_targets.TOP_TESTS + _EXTRA)
 
 
 def test_main_prints_one_json_line_per_row_for_every_invocation_the_log_names(
@@ -76,13 +76,12 @@ def test_main_prints_one_json_line_per_row_for_every_invocation_the_log_names(
     log = tmp_path / "mtools.log"
     log.write_text(f"/invocation/{_ONE} and /invocation/{_TWO}\n", encoding="utf-8")
     pages = {_ONE: _page("//a:t"), _TWO: _page("//b:t")}
-    assert targettimes.main([str(log)], lambda invocation: pages[invocation], _none) == 0
+    That(targettimes.main([str(log)], lambda invocation: pages[invocation], _none)).equals(0)
     out = capsys.readouterr().out
     lines = [cast("dict[str, object]", json.loads(line)) for line in out.splitlines()]
-    assert [(r["invocation"], r["label"], r["complete"]) for r in lines] == [
-        (_ONE, "//a:t", True),
-        (_TWO, "//b:t", True),
-    ]
+    That([(r["invocation"], r["label"], r["complete"]) for r in lines]).equals(
+        [(_ONE, "//a:t", True), (_TWO, "//b:t", True)]
+    )
 
 
 def test_an_unreachable_invocation_is_named_and_the_others_still_print(
@@ -98,10 +97,10 @@ def test_an_unreachable_invocation_is_named_and_the_others_still_print(
             raise OSError(msg)
         return _page("//b:t")
 
-    assert targettimes.main([str(log)], fetch, _none) == _UNREACHABLE_EXIT
+    That(targettimes.main([str(log)], fetch, _none)).equals(_UNREACHABLE_EXIT)
     seen = capsys.readouterr()
-    assert f"{_ONE} unreachable: boom" in seen.err
-    assert "//b:t" in seen.out
+    Having(seen.err).contains(f"{_ONE} unreachable: boom")
+    Having(seen.out).contains("//b:t")
 
 
 def test_a_log_that_names_no_invocation_prints_nothing_and_says_so(
@@ -110,10 +109,10 @@ def test_a_log_that_names_no_invocation_prints_nothing_and_says_so(
     """Silence would read as an empty table, so the log is named."""
     log = tmp_path / "mtools.log"
     log.write_text("no build here\n", encoding="utf-8")
-    assert targettimes.main([str(log)], lambda _i: {}, _none) == 0
+    That(targettimes.main([str(log)], lambda _i: {}, _none)).equals(0)
     seen = capsys.readouterr()
-    assert not seen.out
-    assert "names no invocation" in seen.err
+    holds(not seen.out)
+    Having(seen.err).contains("names no invocation")
 
 
 def test_a_symlinked_log_is_refused_not_followed(
@@ -124,8 +123,8 @@ def test_a_symlinked_log_is_refused_not_followed(
     real.write_text(f"/invocation/{_ONE}\n", encoding="utf-8")
     link = tmp_path / "link.log"
     link.symlink_to(real)
-    assert targettimes.main([str(link)], lambda _i: _page("//a:t"), _none) == _USAGE_EXIT
-    assert "is a symlink; refused" in capsys.readouterr().err
+    That(targettimes.main([str(link)], lambda _i: _page("//a:t"), _none)).equals(_USAGE_EXIT)
+    Having(capsys.readouterr().err).contains("is a symlink; refused")
 
 
 @pytest.mark.parametrize("argv", [[], ["-h"], ["a", "b"]])
@@ -133,8 +132,8 @@ def test_main_refuses_anything_but_one_log(
     argv: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:
     """No operand, a flag, or two operands is a usage error: exit 2 and the usage line."""
-    assert targettimes.main(argv, lambda _i: {}, _none) == _USAGE_EXIT
-    assert capsys.readouterr().err == targettimes.USAGE + "\n"
+    That(targettimes.main(argv, lambda _i: {}, _none)).equals(_USAGE_EXIT)
+    That(capsys.readouterr().err).equals(targettimes.USAGE + "\n")
 
 
 _CPU = 72.5
@@ -149,7 +148,7 @@ def _sample(target: str | None, value: float) -> str:
 def test_cpu_samples_read_target_and_value_and_skip_a_line_that_is_not_one() -> None:
     """W1895: one JSON sample per line becomes target -> seconds; noise is skipped, not raised."""
     text = f"{_sample('//a:t', _CPU)}\nnot json\n{_sample(None, 1.0)}\n"
-    assert targettimes.cpu_samples(text) == {"//a:t": _CPU}
+    That(targettimes.cpu_samples(text)).equals({"//a:t": _CPU})
 
 
 def test_a_row_with_a_cpu_sample_gains_cpu_s_and_a_row_without_one_does_not(
@@ -161,13 +160,13 @@ def test_a_row_with_a_cpu_sample_gains_cpu_s_and_a_row_without_one_does_not(
     cpu = tmp_path / "cpu.jsonl"
     cpu.write_text(_sample("//a:t", _CPU) + "\n", encoding="utf-8")
     page = _page("//a:t", "//b:t")
-    assert targettimes.main([str(log), "--cpu", str(cpu)], lambda _i: page, _none) == 0
+    That(targettimes.main([str(log), "--cpu", str(cpu)], lambda _i: page, _none)).equals(0)
     lines = capsys.readouterr().out.splitlines()
     rows = {
         str(r["label"]): r for r in (cast("dict[str, object]", json.loads(line)) for line in lines)
     }
-    assert rows["//a:t"]["cpu_s"] == _CPU
-    assert "cpu_s" not in rows["//b:t"]
+    That(rows["//a:t"]["cpu_s"]).equals(_CPU)
+    Having(rows["//b:t"]).lacks("cpu_s")
 
 
 def test_an_unreadable_cpu_file_is_a_usage_error_naming_the_file(
@@ -178,5 +177,5 @@ def test_an_unreadable_cpu_file_is_a_usage_error_naming_the_file(
     log.write_text(f"/invocation/{_ONE}\n", encoding="utf-8")
     missing = tmp_path / "no-such.jsonl"
     argv = [str(log), "--cpu", str(missing)]
-    assert targettimes.main(argv, lambda _i: _page("//a:t"), _none) == _USAGE_EXIT
-    assert f"targettimes: {missing}" in capsys.readouterr().err
+    That(targettimes.main(argv, lambda _i: _page("//a:t"), _none)).equals(_USAGE_EXIT)
+    Having(capsys.readouterr().err).contains(f"targettimes: {missing}")

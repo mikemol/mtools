@@ -3,6 +3,7 @@
 """One target's result and its test counts, read from the service's answer and two blobs (W1750)."""
 
 import pytest
+from mikemol.expect import Having, That, present
 
 from mikemol.buildtel import bb_result
 
@@ -38,26 +39,26 @@ def _blobs(xml: str, log: str) -> bb_result.Blob:
 def test_the_xml_tally_is_pass_fail_and_skip_with_errors_counted_as_failures() -> None:
     """Seven cases, one failure and two skips leave four passes."""
     counts = bb_result.xml_counts(_XML_SEVEN)
-    assert counts is not None
-    assert (counts.passed, counts.failed, counts.skipped) == (_FOUR, 1, 2)
-    assert counts.source == "test.xml"
+    counts = present(counts)
+    That((counts.passed, counts.failed, counts.skipped)).equals((_FOUR, 1, 2))
+    That(counts.source).equals("test.xml")
 
 
 def test_an_xml_without_its_four_attributes_or_a_suite_reads_as_nothing() -> None:
     """A missing attribute is not a zero: it would say the target ran and found nothing."""
-    assert bb_result.xml_counts("<testsuites></testsuites>") is None
-    assert bb_result.xml_counts('<testsuite tests="3" failures="0">') is None
+    That(bb_result.xml_counts("<testsuites></testsuites>")).is_same(None)
+    That(bb_result.xml_counts('<testsuite tests="3" failures="0">')).is_same(None)
 
 
 def test_the_log_summary_line_is_read_whole_or_mixed() -> None:
     """The last `N passed` style line wins, with failures, passes and skips."""
     plain = bb_result.log_counts(_LOG_THREE)
     mixed = bb_result.log_counts(_LOG_MIXED)
-    assert plain is not None
-    assert mixed is not None
-    assert (plain.passed, plain.failed, plain.skipped) == (_THREE, 0, 0)
-    assert (mixed.passed, mixed.failed, mixed.skipped) == (_THREE, 1, 2)
-    assert bb_result.log_counts("no summary here") is None
+    plain = present(plain)
+    mixed = present(mixed)
+    That((plain.passed, plain.failed, plain.skipped)).equals((_THREE, 0, 0))
+    That((mixed.passed, mixed.failed, mixed.skipped)).equals((_THREE, 1, 2))
+    That(bb_result.log_counts("no summary here")).is_same(None)
 
 
 def test_a_suite_of_many_cases_is_taken_at_its_word_and_a_single_case_yields_to_the_log() -> None:
@@ -65,36 +66,38 @@ def test_a_suite_of_many_cases_is_taken_at_its_word_and_a_single_case_yields_to_
     many = bb_result.xml_counts(_XML_SEVEN)
     one = bb_result.xml_counts(_XML_ONE)
     log = bb_result.log_counts(_LOG_THREE)
-    assert bb_result.choose(many, log) == many
-    assert bb_result.choose(one, log) == log
-    assert bb_result.choose(one, None) == one
-    assert bb_result.choose(None, None) is None
+    That(bb_result.choose(many, log)).equals(many)
+    That(bb_result.choose(one, log)).equals(log)
+    That(bb_result.choose(one, None)).equals(one)
+    That(bb_result.choose(None, None)).is_same(None)
 
 
 def test_a_result_carries_status_duration_attempts_and_the_counts_with_their_source() -> None:
     """The one-command answer to 'did these run?'."""
     got = bb_result.result_of(_answer(), "//a:t", (_blobs(_XML_SEVEN, _LOG_THREE), "inv"))
-    assert got == {
-        "label": "//a:t",
-        "status": "PASSED",
-        "duration_ms": 2169,
-        "attempts": 1,
-        "counts": {"passed": _FOUR, "failed": 1, "skipped": 2, "source": "test.xml"},
-    }
+    That(got).equals(
+        {
+            "label": "//a:t",
+            "status": "PASSED",
+            "duration_ms": 2169,
+            "attempts": 1,
+            "counts": {"passed": _FOUR, "failed": 1, "skipped": 2, "source": "test.xml"},
+        }
+    )
 
 
 def test_a_target_with_no_outputs_reports_null_counts_not_zeros() -> None:
     """A built target has no log: its counts are unknown, and the result says so."""
     answer = {"targetGroups": [{"targets": [{"status": "BUILT"}]}]}
     got = bb_result.result_of(answer, "//a:b", (_blobs("", ""), "inv"))
-    assert got is not None
-    assert got["counts"] is None
-    assert got["status"] == "BUILT"
+    got = present(got)
+    That(got["counts"]).is_same(None)
+    That(got["status"]).equals("BUILT")
 
 
 def test_an_answer_with_no_target_is_none() -> None:
     """The service's empty answer is 'no such target', not a crash."""
-    assert bb_result.result_of({}, "//a:t", (_blobs("", ""), "inv")) is None
+    That(bb_result.result_of({}, "//a:t", (_blobs("", ""), "inv"))).is_same(None)
 
 
 def test_main_prints_the_result_as_json(capsys: pytest.CaptureFixture[str]) -> None:
@@ -105,9 +108,9 @@ def test_main_prints_the_result_as_json(capsys: pytest.CaptureFixture[str]) -> N
 
     code = bb_result.main(["inv", "//a:t"], fetch, _blobs(_XML_SEVEN, _LOG_THREE))
     shown = capsys.readouterr().out
-    assert code == 0
-    assert '"label": "//a:t"' in shown
-    assert f'"passed": {_FOUR}' in shown
+    That(code).equals(0)
+    Having(shown).contains('"label": "//a:t"')
+    Having(shown).contains(f'"passed": {_FOUR}')
 
 
 def test_main_refuses_a_bad_command_line_and_names_a_missing_target(
@@ -118,9 +121,9 @@ def test_main_refuses_a_bad_command_line_and_names_a_missing_target(
     def empty(_invocation: str, _label: str) -> object:
         return {}
 
-    assert bb_result.main(["only-one"], empty, _blobs("", "")) == bb_result.EXIT_USAGE
-    assert bb_result.main(["inv", "//a:t"], empty, _blobs("", "")) == bb_result.EXIT_NO_TARGET
-    assert "no target //a:t in invocation inv" in capsys.readouterr().err
+    That(bb_result.main(["only-one"], empty, _blobs("", ""))).equals(bb_result.EXIT_USAGE)
+    That(bb_result.main(["inv", "//a:t"], empty, _blobs("", ""))).equals(bb_result.EXIT_NO_TARGET)
+    Having(capsys.readouterr().err).contains("no target //a:t in invocation inv")
 
 
 def test_main_says_the_service_did_not_answer(capsys: pytest.CaptureFixture[str]) -> None:
@@ -130,5 +133,7 @@ def test_main_says_the_service_did_not_answer(capsys: pytest.CaptureFixture[str]
         message = "HTTP 500"
         raise OSError(message)
 
-    assert bb_result.main(["inv", "//a:t"], refused, _blobs("", "")) == bb_result.EXIT_UNREACHABLE
-    assert "HTTP 500 (an unknown label gets HTTP 500)" in capsys.readouterr().err
+    That(bb_result.main(["inv", "//a:t"], refused, _blobs("", ""))).equals(
+        bb_result.EXIT_UNREACHABLE
+    )
+    Having(capsys.readouterr().err).contains("HTTP 500 (an unknown label gets HTTP 500)")

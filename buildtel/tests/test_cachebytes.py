@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.buildtel import cachebytes, targetsend
 
@@ -37,21 +38,21 @@ def test_a_base_whose_workspace_is_gone_is_dead_and_one_that_exists_is_live(tmp_
     _base(tmp_path, "aaa", str(here))
     _base(tmp_path, "bbb", str(tmp_path / "removed-worktree"))
     rows = {Path(r.path).name: r.live for r in cachebytes.output_rows(tmp_path, _fixed, _NOW)}
-    assert rows == {"aaa": True, "bbb": False}
+    That(rows).equals({"aaa": True, "bbb": False})
 
 
 def test_a_base_that_names_no_workspace_is_unknown_never_dead(tmp_path: Path) -> None:
     """No name is no verdict: only a base that names a missing workspace is called dead."""
     _base(tmp_path, "ccc", None)
     (row,) = cachebytes.output_rows(tmp_path, _fixed, _NOW)
-    assert row.live is None
-    assert not row.workspace
+    That(row.live).is_same(None)
+    holds(not row.workspace)
 
 
 def test_a_directory_without_an_execroot_is_not_a_base(tmp_path: Path) -> None:
     """The install dir bazel keeps beside the bases is not one of them."""
     (tmp_path / "install").mkdir()
-    assert cachebytes.output_rows(tmp_path, _fixed, _NOW) == []
+    That(cachebytes.output_rows(tmp_path, _fixed, _NOW)).equals([])
 
 
 def test_rows_come_largest_first(tmp_path: Path) -> None:
@@ -63,7 +64,7 @@ def test_rows_come_largest_first(tmp_path: Path) -> None:
         return _TEN if path.name == "big" else 1
 
     names = [Path(r.path).name for r in cachebytes.output_rows(tmp_path, size, _NOW)]
-    assert names == ["big", "small"]
+    That(names).equals(["big", "small"])
 
 
 def test_the_bazelrc_option_is_read_with_the_later_file_winning(tmp_path: Path) -> None:
@@ -72,9 +73,11 @@ def test_the_bazelrc_option_is_read_with_the_later_file_winning(tmp_path: Path) 
     user = tmp_path / "user.rc"
     repo.write_text("startup --output_user_root=/repo/root\nbuild --x=1\n", encoding="utf-8")
     user.write_text("startup --output_user_root=/user/root\n", encoding="utf-8")
-    assert cachebytes.option([repo, user], "output_user_root") == Path("/user/root")
-    assert cachebytes.option([repo, tmp_path / "none.rc"], "output_user_root") == Path("/repo/root")
-    assert cachebytes.option([repo], "disk_cache") is None
+    That(cachebytes.option([repo, user], "output_user_root")).equals(Path("/user/root"))
+    That(cachebytes.option([repo, tmp_path / "none.rc"], "output_user_root")).equals(
+        Path("/repo/root")
+    )
+    That(cachebytes.option([repo], "disk_cache")).is_same(None)
 
 
 def test_the_disk_walk_counts_blocks_under_the_root_only(tmp_path: Path) -> None:
@@ -83,8 +86,8 @@ def test_the_disk_walk_counts_blocks_under_the_root_only(tmp_path: Path) -> None
     inside.mkdir(parents=True)
     (inside / "f").write_bytes(b"x" * _FILE_BYTES)
     (tmp_path / "outside").write_bytes(b"y" * _CEILING * 5)
-    assert _FILE_BYTES <= cachebytes.disk_bytes(tmp_path / "tree") < _CEILING
-    assert cachebytes.disk_bytes(tmp_path / "missing") == 0
+    holds(_FILE_BYTES <= cachebytes.disk_bytes(tmp_path / "tree") < _CEILING)
+    That(cachebytes.disk_bytes(tmp_path / "missing")).equals(0)
 
 
 def test_main_prints_a_row_per_consumer_and_the_dead_total(
@@ -100,13 +103,13 @@ def test_main_prints_a_row_per_consumer_and_the_dead_total(
     def unknown(_path: Path) -> int | None:
         return None
 
-    assert cachebytes.main([str(tmp_path)], _fixed, unknown) == 0
+    That(cachebytes.main([str(tmp_path)], _fixed, unknown)).equals(0)
     lines = capsys.readouterr().out.splitlines()
     rows = [cast("dict[str, object]", json.loads(line)) for line in lines]
-    assert rows[-1]["kind"] == "dead_output_bases"
-    assert rows[-1]["bytes"] == _TEN
-    assert {r["live"] for r in rows[:-1]} == {True, False}
-    assert cachebytes.main(["--x"]) == cachebytes.EXIT_USAGE
+    That(rows[-1]["kind"]).equals("dead_output_bases")
+    That(rows[-1]["bytes"]).equals(_TEN)
+    That({r["live"] for r in rows[:-1]}).equals({True, False})
+    That(cachebytes.main(["--x"])).equals(cachebytes.EXIT_USAGE)
 
 
 def _row(*, live: bool | None = None, exclusive: int | None = None) -> cachebytes.Row:
@@ -117,22 +120,21 @@ def test_a_sample_carries_the_walks_time_and_labels_and_says_unknown_for_no_work
     """The time is the walk's, not the send's; exclusive bytes are a second series where known."""
     lines = cachebytes.metric_lines([_row(), _row(live=False, exclusive=1)]).splitlines()
     samples = [cast("dict[str, object]", json.loads(line)) for line in lines]
-    assert [(s["name"], s["value"]) for s in samples] == [
-        ("mikemol.cache.bytes", _TEN),
-        ("mikemol.cache.bytes", _TEN),
-        ("mikemol.cache.exclusive_bytes", 1),
-    ]
-    assert samples[0]["time_ns"] == _NOW_NS
-    assert samples[0]["unit"] == "By"
-    assert samples[0]["owner"] == "mtools"
-    assert samples[0]["fields"] == {
-        "kind": "output_base",
-        "path": "/c/aaa",
-        "workspace": "/w",
-        "live": "unknown",
-    }
-    assert cast("dict[str, str]", samples[1]["fields"])["live"] == "false"
-    assert samples[0]["description"] != samples[2]["description"]
+    That([(s["name"], s["value"]) for s in samples]).equals(
+        [
+            ("mikemol.cache.bytes", _TEN),
+            ("mikemol.cache.bytes", _TEN),
+            ("mikemol.cache.exclusive_bytes", 1),
+        ]
+    )
+    That(samples[0]["time_ns"]).equals(_NOW_NS)
+    That(samples[0]["unit"]).equals("By")
+    That(samples[0]["owner"]).equals("mtools")
+    That(samples[0]["fields"]).equals(
+        {"kind": "output_base", "path": "/c/aaa", "workspace": "/w", "live": "unknown"}
+    )
+    That(cast("dict[str, str]", samples[1]["fields"])["live"]).equals("false")
+    That(samples[0]["description"]).not_equals(samples[2]["description"])
 
 
 def test_nothing_to_send_starts_no_emitter_and_a_refused_send_exits_three(
@@ -146,28 +148,30 @@ def test_nothing_to_send_starts_no_emitter_and_a_refused_send_exits_three(
         calls.append(argv)
         return 1
 
-    assert cachebytes.push([], "repo", refuse) == 0
-    assert calls == []
-    assert cachebytes.push([_row()], "repo", refuse) == cachebytes.EXIT_NOT_SENT
-    assert calls == [
+    That(cachebytes.push([], "repo", refuse)).equals(0)
+    That(calls).equals([])
+    That(cachebytes.push([_row()], "repo", refuse)).equals(cachebytes.EXIT_NOT_SENT)
+    That(calls).equals(
         [
-            "/absent/mikemol-otlp",
-            "metrics",
-            "--service",
-            "mikemol-cachebytes",
-            "--namespace",
-            "repo",
+            [
+                "/absent/mikemol-otlp",
+                "metrics",
+                "--service",
+                "mikemol-cachebytes",
+                "--namespace",
+                "repo",
+            ]
         ]
-    ]
-    assert "exited 1" in capsys.readouterr().err
+    )
+    Having(capsys.readouterr().err).contains("exited 1")
 
     def no_emitter(_env: object) -> str | None:
         return None
 
     monkeypatch.setattr(targetsend, "emitter", no_emitter)
-    assert cachebytes.push([_row()], "repo", refuse) == cachebytes.EXIT_NOT_SENT
-    assert len(calls) == 1
-    assert "no mikemol-otlp" in capsys.readouterr().err
+    That(cachebytes.push([_row()], "repo", refuse)).equals(cachebytes.EXIT_NOT_SENT)
+    That(len(calls)).equals(1)
+    Having(capsys.readouterr().err).contains("no mikemol-otlp")
 
 
 def test_main_sends_only_when_asked(
@@ -188,10 +192,10 @@ def test_main_sends_only_when_asked(
     def unknown(_path: Path) -> int | None:
         return None
 
-    assert cachebytes.main([str(tmp_path)], _fixed, unknown, take) == 0
-    assert bodies == []
-    assert cachebytes.main(["--send", str(tmp_path)], _fixed, unknown, take) == 0
-    assert len(bodies) == 1
-    assert str(root / "live") in bodies[0]
-    assert "mikemol.cache.bytes" in bodies[0]
-    assert "mikemol.cache.bytes" not in capsys.readouterr().out
+    That(cachebytes.main([str(tmp_path)], _fixed, unknown, take)).equals(0)
+    That(bodies).equals([])
+    That(cachebytes.main(["--send", str(tmp_path)], _fixed, unknown, take)).equals(0)
+    That(len(bodies)).equals(1)
+    Having(bodies[0]).contains(str(root / "live"))
+    Having(bodies[0]).contains("mikemol.cache.bytes")
+    Having(capsys.readouterr().out).lacks("mikemol.cache.bytes")

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.buildtel import shardplan, timeoutdrop
 
@@ -45,24 +46,24 @@ def _drop() -> timeoutdrop.Drop:
 def test_a_grid_whose_slowest_shard_fits_the_default_loses_its_timeout() -> None:
     """100 s of a 300 s default is under half: the explicit long can go."""
     got = timeoutdrop.plan(_rows(_FITS_MS, 50_000), _read(_LONG))
-    assert got == [_drop()]
-    assert "REMOVE timeout = 'long'" in got[0].line()
+    That(got).equals([_drop()])
+    Having(got[0].line()).contains("REMOVE timeout = 'long'")
 
 
 def test_a_grid_still_over_the_fraction_keeps_its_timeout_for_shardplan() -> None:
     """200 s is over half of 300 s: resharding comes first, so nothing is dropped here."""
-    assert timeoutdrop.plan(_rows(_OVER_MS), _read(_LONG)) == []
+    That(timeoutdrop.plan(_rows(_OVER_MS), _read(_LONG))).equals([])
 
 
 def test_a_grid_with_no_timeout_or_no_block_is_left_out() -> None:
     """Nothing to remove from a block without one, and no verdict for a missing block."""
-    assert timeoutdrop.plan(_rows(_FITS_MS), _read(_PLAIN)) == []
-    assert timeoutdrop.plan(_rows(_FITS_MS), _read(None)) == []
+    That(timeoutdrop.plan(_rows(_FITS_MS), _read(_PLAIN))).equals([])
+    That(timeoutdrop.plan(_rows(_FITS_MS), _read(None))).equals([])
 
 
 def test_rewrite_removes_only_the_timeout_line() -> None:
     """Everything else in the block, and outside it, is byte for byte kept."""
-    assert timeoutdrop.rewrite(_LONG, _drop()) == _PLAIN
+    That(timeoutdrop.rewrite(_LONG, _drop())).equals(_PLAIN)
 
 
 def test_rewrite_refuses_a_timeout_that_changed_or_a_grid_that_is_gone() -> None:
@@ -86,9 +87,9 @@ def test_apply_is_all_or_none_across_dists(tmp_path: Path) -> None:
     stale = timeoutdrop.Drop("b", "mutants", "long", _SLOWEST_S, _LIMIT_S)
     with pytest.raises(shardplan.StaleDiffError):
         timeoutdrop.apply(tmp_path, [sound, stale])
-    assert (tmp_path / "a" / "BUILD.bazel").read_text(encoding="utf-8") == _LONG
-    assert timeoutdrop.apply(tmp_path, [sound]) == ["a mutants: removed timeout = 'long'"]
-    assert (tmp_path / "a" / "BUILD.bazel").read_text(encoding="utf-8") == _PLAIN
+    That((tmp_path / "a" / "BUILD.bazel").read_text(encoding="utf-8")).equals(_LONG)
+    That(timeoutdrop.apply(tmp_path, [sound])).equals(["a mutants: removed timeout = 'long'"])
+    That((tmp_path / "a" / "BUILD.bazel").read_text(encoding="utf-8")).equals(_PLAIN)
 
 
 def test_main_is_a_dry_run_unless_apply_and_a_stale_plan_exits_three(
@@ -100,10 +101,10 @@ def test_main_is_a_dry_run_unless_apply_and_a_stale_plan_exits_three(
     build.write_text(_LONG, encoding="utf-8")
     rows = tmp_path / "rows.jsonl"
     rows.write_text("\n".join(json.dumps(r) for r in _rows(_FITS_MS)) + "\n", encoding="utf-8")
-    assert timeoutdrop.main([str(rows), str(tmp_path)]) == 0
-    assert build.read_text(encoding="utf-8") == _LONG
-    assert "whose timeout can go" in capsys.readouterr().out
-    assert timeoutdrop.main([str(rows), str(tmp_path), "--apply"]) == 0
-    assert build.read_text(encoding="utf-8") == _PLAIN
-    assert timeoutdrop.main([str(rows), str(tmp_path), "--apply"]) == 0
-    assert timeoutdrop.main([str(rows)]) == timeoutdrop.EXIT_USAGE
+    That(timeoutdrop.main([str(rows), str(tmp_path)])).equals(0)
+    That(build.read_text(encoding="utf-8")).equals(_LONG)
+    Having(capsys.readouterr().out).contains("whose timeout can go")
+    That(timeoutdrop.main([str(rows), str(tmp_path), "--apply"])).equals(0)
+    That(build.read_text(encoding="utf-8")).equals(_PLAIN)
+    That(timeoutdrop.main([str(rows), str(tmp_path), "--apply"])).equals(0)
+    That(timeoutdrop.main([str(rows)])).equals(timeoutdrop.EXIT_USAGE)

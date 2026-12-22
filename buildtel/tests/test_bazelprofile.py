@@ -7,6 +7,7 @@ import json
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.buildtel import bazelprofile
 
@@ -56,22 +57,24 @@ def _never(_path: str) -> bytes:
 
 def test_the_profile_address_is_found_anywhere_in_the_response() -> None:
     """Nested in lists and dicts; a file with another name does not count."""
-    assert bazelprofile.profile_uri(_invocation()) == _URI
-    assert bazelprofile.profile_uri({"invocation": [{"name": "other", "uri": "x"}]}) is None
+    That(bazelprofile.profile_uri(_invocation())).equals(_URI)
+    That(bazelprofile.profile_uri({"invocation": [{"name": "other", "uri": "x"}]})).is_same(None)
 
 
 def test_the_request_path_carries_the_file_name_the_uri_and_the_invocation() -> None:
     """The form the service answered 200 to: the uri keeps its colons and slashes."""
     path = bazelprofile.download_path(_URI, _ID)
-    assert "filename=command.profile.gz&bytestream_url=bytestream://bes.example:1985" in path
-    assert path.endswith(f"&invocation_id={_ID}")
+    Having(path).contains(
+        "filename=command.profile.gz&bytestream_url=bytestream://bes.example:1985"
+    )
+    needed(path.endswith(f"&invocation_id={_ID}"))
 
 
 def test_only_complete_events_with_a_duration_are_summed_by_category() -> None:
     """A metadata row, an instant and an event with no dur add nothing."""
-    assert bazelprofile.totals(_TRACE) == _SPLIT
-    assert bazelprofile.totals("not a trace") == {}
-    assert bazelprofile.totals({"traceEvents": "nope"}) == {}
+    That(bazelprofile.totals(_TRACE)).equals(_SPLIT)
+    That(bazelprofile.totals("not a trace")).equals({})
+    That(bazelprofile.totals({"traceEvents": "nope"})).equals({})
 
 
 def test_the_split_fetches_the_invocation_then_the_gzipped_profile() -> None:
@@ -82,35 +85,35 @@ def test_the_split_fetches_the_invocation_then_the_gzipped_profile() -> None:
         asked.append(path)
         return _profile(path)
 
-    assert bazelprofile.split(_ID, _fetch, get) == _SPLIT
-    assert asked == [bazelprofile.download_path(_URI, _ID)]
+    That(bazelprofile.split(_ID, _fetch, get)).equals(_SPLIT)
+    That(asked).equals([bazelprofile.download_path(_URI, _ID)])
 
 
 def test_an_invocation_with_no_profile_is_none_and_the_command_says_so(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Exit 3 and a sentence, never an empty table."""
-    assert bazelprofile.split(_ID, _bare, _never) is None
-    assert bazelprofile.main([_ID], _bare, _never) == bazelprofile.EXIT_NO_PROFILE
-    assert "names no command.profile.gz" in capsys.readouterr().err
+    That(bazelprofile.split(_ID, _bare, _never)).is_same(None)
+    That(bazelprofile.main([_ID], _bare, _never)).equals(bazelprofile.EXIT_NO_PROFILE)
+    Having(capsys.readouterr().err).contains("names no command.profile.gz")
 
 
 def test_the_command_prints_the_largest_category_first_and_names_the_unit(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """One JSON line per category, thread microseconds, largest first."""
-    assert bazelprofile.main([_ID], _fetch, _profile) == 0
+    That(bazelprofile.main([_ID], _fetch, _profile)).equals(0)
     lines = capsys.readouterr().out.splitlines()
     rows = [cast("dict[str, object]", json.loads(line)) for line in lines]
-    assert [r["category"] for r in rows] == ["action processing", "sandbox setup"]
-    assert rows[0]["thread_micros"] == _THOUSAND
-    assert rows[0]["invocation"] == _ID
+    That([r["category"] for r in rows]).equals(["action processing", "sandbox setup"])
+    That(rows[0]["thread_micros"]).equals(_THOUSAND)
+    That(rows[0]["invocation"]).equals(_ID)
 
 
 def test_an_unreachable_service_and_a_bad_argument_are_not_a_split(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """A transport error is exit 3 with its reason; a flag is a usage error."""
-    assert bazelprofile.main([_ID], _down, _never) == bazelprofile.EXIT_NO_PROFILE
-    assert "HTTP 503" in capsys.readouterr().err
-    assert bazelprofile.main(["--x"]) == bazelprofile.EXIT_USAGE
+    That(bazelprofile.main([_ID], _down, _never)).equals(bazelprofile.EXIT_NO_PROFILE)
+    Having(capsys.readouterr().err).contains("HTTP 503")
+    That(bazelprofile.main(["--x"])).equals(bazelprofile.EXIT_USAGE)

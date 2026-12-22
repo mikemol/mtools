@@ -36,7 +36,9 @@ Homepage = "https://github.com/mikemol/mtools"
 
 [dependency-groups]
 # ⚑ THE SAME THREE AS THE SIBLINGS (see ratchet/pyproject.toml).
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ AND `mikemol-expect` (W4102), the tests' assertion vocabulary, dev-only: the module itself is
+# standard library only and ships no runtime dependency.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -48,6 +50,9 @@ include = ["mikemol.*"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux'"]
+
+[tool.uv.sources]
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -90,9 +95,15 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB. Each line below is one module that needs it.
+# ⚑ `mikemol.expect` is named third-party: ruff classifies a sibling by detection, and the venv and
+# the sandbox detect it differently (W857).
+[tool.ruff.lint.isort]
+known-third-party = ["mikemol.expect"]
+
+# ⚑⚑ PER FILE, NEVER A GLOB. THE TESTS STATE THEIR CHECKS THROUGH `mikemol.expect` (W4102), which
+# raises `AssertionError` itself, so no test module needs the `assert` exemption (W4075); each line
+# below is one module that needs one.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
 # ⚑ RUNNING A CHILD PROCESS IS `proc`'S ONE RESPONSIBILITY, and the exemption is scoped to that
 # file: every other module reaches a subprocess through its two functions, taking them as a
 # parameter a test replaces. Every argv is built by the caller as a list: never a shell.

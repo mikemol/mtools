@@ -8,6 +8,7 @@ import json
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.buildtel import bb_targets
 
@@ -59,9 +60,9 @@ def test_every_page_of_a_group_is_followed_with_the_groups_own_status_and_token(
         return answers[token]
 
     report = bb_targets.parse(_page(_first()), more, "inv")
-    assert asked == [("inv", "PASSED", _NEXT), ("inv", "PASSED", "t3")]
-    assert (report.listed, report.total, report.complete()) == (_TOTAL, _TOTAL, True)
-    assert [t.label for t in report.tests] == ["//a:four", "//a:three", "//a:two", "//a:one"]
+    That(asked).equals([("inv", "PASSED", _NEXT), ("inv", "PASSED", "t3")])
+    That((report.listed, report.total, report.complete())).equals((_TOTAL, _TOTAL, True))
+    That([t.label for t in report.tests]).equals(["//a:four", "//a:three", "//a:two", "//a:one"])
 
 
 def test_a_token_seen_twice_ends_the_walk_as_unreadable_not_forever() -> None:
@@ -74,7 +75,7 @@ def test_a_token_seen_twice_ends_the_walk_as_unreadable_not_forever() -> None:
         return _paged(_NEXT if len(calls) == 1 else "", _test("//a:two", "2"))
 
     report = bb_targets.parse(_page(_first()), again, "inv")
-    assert (report.unreadable, report.complete()) == (1, False)
+    That((report.unreadable, report.complete())).equals((1, False))
 
 
 def test_a_page_that_cannot_be_fetched_or_read_is_unreadable_and_keeps_what_was_listed() -> None:
@@ -86,8 +87,8 @@ def test_a_page_that_cannot_be_fetched_or_read_is_unreadable_and_keeps_what_was_
 
     failed = bb_targets.parse(_page(_first()), broken, "inv")
     empty = bb_targets.parse(_page(_first()), lambda _i, _s, _t: {"targetGroups": []}, "inv")
-    assert (failed.unreadable, [t.label for t in failed.tests]) == (1, ["//a:one"])
-    assert empty.unreadable == 1
+    That((failed.unreadable, [t.label for t in failed.tests])).equals((1, ["//a:one"]))
+    That(empty.unreadable).equals(1)
 
 
 def test_a_group_with_no_status_is_listed_short_and_named_not_followed() -> None:
@@ -107,23 +108,23 @@ def test_a_group_with_no_status_is_listed_short_and_named_not_followed() -> None
         "totalCount": "1",
     }
     report = bb_targets.parse(_page(bare, whole), never, "inv")
-    assert report.complete() is False
-    assert "(no status) 1 of 1324" in report.verdict()
-    assert "PASSED" not in report.verdict()
+    holds(not report.complete())
+    Having(report.verdict()).contains("(no status) 1 of 1324")
+    Having(report.verdict()).lacks("PASSED")
 
 
 def test_without_a_page_reader_a_paged_group_stays_incomplete() -> None:
     """Parsing the first response alone never claims the whole invocation."""
-    assert bb_targets.parse(_page(_first())).verdict().startswith("INCOMPLETE: listed 1 of 4")
+    needed(bb_targets.parse(_page(_first())).verdict().startswith("INCOMPLETE: listed 1 of 4"))
 
 
 def test_an_incomplete_report_names_no_maximum_and_prints_its_rows_as_observed_only(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """github-8f's rule: a partial listing has no `tests` row to read as the slowest."""
-    assert bb_targets.main(["inv"], lambda _i: _page(_first()), lambda _i, _s, _t: {}) == 0
+    That(bb_targets.main(["inv"], lambda _i: _page(_first()), lambda _i, _s, _t: {})).equals(0)
     report = cast("dict[str, object]", json.loads(capsys.readouterr().out))
     rows = cast("list[dict[str, object]]", report["observed_only"])
-    assert str(report["status"]).startswith("INCOMPLETE")
-    assert "tests" not in report
-    assert rows[0]["label"] == "//a:one"
+    needed(str(report["status"]).startswith("INCOMPLETE"))
+    Having(report).lacks("tests")
+    That(rows[0]["label"]).equals("//a:one")

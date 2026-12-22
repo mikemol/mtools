@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.buildtel import shardplan
 
@@ -36,7 +37,7 @@ def _repo(root: Path, *dists: str) -> None:
 def test_rewrite_changes_only_the_shards_line_of_the_named_grid() -> None:
     """Everything else in the file, including the size and tags, is byte-for-byte kept."""
     got = shardplan.rewrite(_AUDIO, _proposal("audiostruct", _THREE, _FIVE))
-    assert got == _AUDIO.replace("shards = 3", "shards = 5")
+    That(got).equals(_AUDIO.replace("shards = 3", "shards = 5"))
 
 
 def test_rewrite_refuses_a_count_that_moved() -> None:
@@ -58,10 +59,10 @@ def test_apply_is_all_or_none_across_dists(tmp_path: Path) -> None:
     mixed = [_proposal("a", _THREE, _FOUR), _proposal("b", _FOUR, _FIVE)]
     with pytest.raises(shardplan.StaleDiffError):
         shardplan.apply(tmp_path, mixed)
-    assert (tmp_path / "a" / "BUILD.bazel").read_text(encoding="utf-8") == _AUDIO
+    That((tmp_path / "a" / "BUILD.bazel").read_text(encoding="utf-8")).equals(_AUDIO)
     said = shardplan.apply(tmp_path, [_proposal("a", _THREE, _FOUR)])
-    assert said == ["a mutants: shards 3 -> 4"]
-    assert "shards = 4" in (tmp_path / "a" / "BUILD.bazel").read_text(encoding="utf-8")
+    That(said).equals(["a mutants: shards 3 -> 4"])
+    Having((tmp_path / "a" / "BUILD.bazel").read_text(encoding="utf-8")).contains("shards = 4")
 
 
 def test_apply_refuses_a_missing_build_file(tmp_path: Path) -> None:
@@ -77,8 +78,8 @@ def test_the_command_writes_only_with_apply(tmp_path: Path) -> None:
     rows = tmp_path / "rows.jsonl"
     rows.write_text(json.dumps(row) + "\n", encoding="utf-8")
     build = tmp_path / "audiostruct" / "BUILD.bazel"
-    assert shardplan.main([str(rows), str(tmp_path)]) == 0
-    assert build.read_text(encoding="utf-8") == _AUDIO
-    assert shardplan.main([str(rows), str(tmp_path), "--bogus"]) == shardplan.EXIT_USAGE
-    assert shardplan.main([str(rows), str(tmp_path), "--apply"]) == 0
-    assert "shards = 3" not in build.read_text(encoding="utf-8")
+    That(shardplan.main([str(rows), str(tmp_path)])).equals(0)
+    That(build.read_text(encoding="utf-8")).equals(_AUDIO)
+    That(shardplan.main([str(rows), str(tmp_path), "--bogus"])).equals(shardplan.EXIT_USAGE)
+    That(shardplan.main([str(rows), str(tmp_path), "--apply"])).equals(0)
+    Having(build.read_text(encoding="utf-8")).lacks("shards = 3")

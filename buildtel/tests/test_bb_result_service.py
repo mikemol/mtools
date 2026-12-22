@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.buildtel import bb_result
 
@@ -78,10 +79,10 @@ def test_post_target_asks_get_target_for_the_invocation_and_the_label(service: _
     """The body names the invocation id and the target label, and the answer is parsed."""
     service.body = b'{"targetGroups": []}'
     got = bb_result.post_target("inv-1", "//a:t", _HOST, service.port)
-    assert got == {"targetGroups": []}
-    assert service.posts == [
-        (bb_result.RPC_TARGET, {"invocationId": "inv-1", "targetLabel": "//a:t"})
-    ]
+    That(got).equals({"targetGroups": []})
+    That(service.posts).equals(
+        [(bb_result.RPC_TARGET, {"invocationId": "inv-1", "targetLabel": "//a:t"})]
+    )
 
 
 def test_download_sends_the_uri_the_invocation_and_the_file_name_and_returns_the_text(
@@ -90,9 +91,9 @@ def test_download_sends_the_uri_the_invocation_and_the_file_name_and_returns_the
     """The three query keys the web UI sends, and the blob's text back."""
     service.body = b"7 passed in 0.1s\n"
     got = bb_result.download("inv-1", _URI, "test.log", _HOST, service.port)
-    assert got == "7 passed in 0.1s\n"
+    That(got).equals("7 passed in 0.1s\n")
     sent = {"bytestream_url": _URI, "invocation_id": "inv-1", "filename": "test.log"}
-    assert service.gets == [(bb_result.DOWNLOAD, sent)]
+    That(service.gets).equals([(bb_result.DOWNLOAD, sent)])
 
 
 def test_a_download_the_service_refuses_raises_so_the_command_reports_it(service: _Service) -> None:
