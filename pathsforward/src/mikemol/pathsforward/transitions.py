@@ -17,11 +17,14 @@ mint is already ledgered), and a card that leaves the queue for residue is not a
 and a missing transition line is a gap in history, not a lost change.
 """
 
-from mikemol.pathsforward.ledger import Entry, own_line
+from collections.abc import Sequence
+
+from mikemol.pathsforward.ledger import Entry, Parsed, Unparsed, own_line
 from mikemol.pathsforward.model import State, text
 
 KIND = "status"
 MECHANISM = "writer"
+ARROW = ">"
 
 
 def snapshot(state: State) -> dict[str, str]:
@@ -55,6 +58,49 @@ def lines(before: dict[str, str], state: State, stamp: str, actor: str = "") -> 
 
     """
     return [
-        own_line(Entry(KIND, sym, f"{old}>{new}", MECHANISM, f"{old} -> {new}", actor=actor), stamp)
+        own_line(
+            Entry(KIND, sym, f"{old}{ARROW}{new}", MECHANISM, f"{old} -> {new}", actor=actor),
+            stamp,
+        )
         for sym, old, new in changes(before, state)
     ]
+
+
+def records(entries: Sequence[Parsed | Unparsed], since: str = "") -> list[dict[str, str]]:
+    """Read the status lines of a ledger back as records.
+
+    ⚑ THE READER IS THE INVERSE OF `lines` (nemik:W2700, W3222): nemik rebuilt this parse by hand
+    from the line's form, so a change to the form broke it without any test of the writer failing.
+    A record is read through `ledger.parse` and the kind, mechanism and `from>to` outcome this
+    module writes, so the writer and its reader move together. A line of another kind, a legacy
+    line, and a status line whose outcome is not `from>to` are not records.
+
+    Returns:
+        one record per status line in file order, with `at`, `card`, `from`, `to`, `writer` and
+        `session`; `session` is empty when the line names none. With `since`, only lines whose stamp
+        is at or after it (both are `YYYY-MM-DDTHH:MM:SSZ`, so the text order is the time order).
+        The default `since` is the empty string, which sorts before every stamp, so no line is
+        skipped and there is no special case for an absent bound.
+
+    """
+    found: list[dict[str, str]] = []
+    for item in entries:
+        if not isinstance(item, Parsed):
+            continue
+        entry = item.entry
+        old, _, new = entry.outcome.partition(ARROW)
+        if entry.kind != KIND or entry.mechanism != MECHANISM or not (old and new):
+            continue
+        if item.stamp < since:
+            continue
+        found.append(
+            {
+                "at": item.stamp,
+                "card": entry.symbol,
+                "from": old,
+                "to": new,
+                "writer": entry.mechanism,
+                "session": entry.session,
+            }
+        )
+    return found

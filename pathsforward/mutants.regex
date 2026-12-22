@@ -243,7 +243,19 @@ src/mikemol/pathsforward/pruned.py|added-edge-read-as-removed|    return sorted\
 src/mikemol/pathsforward/pruned.py|prune-line-loses-the-arrow|    return f"PRUNED \{card\} <- \{blocker\}"|    return f"PRUNED {card} {blocker}"|def=said
 src/mikemol/pathsforward/cli.py|removed-edges-never-reported|    for card, blocker in PRUNE_REMOVED\(before, state\):|    for card, blocker in []:|def=_report_pruned
 src/mikemol/pathsforward/transitions.py|minted-card-counted-as-a-transition|for sym in now if sym in before and before\[sym\] != now\[sym\]|for sym in now if before.get(sym) != now[sym]|def=changes
-src/mikemol/pathsforward/transitions.py|outcome-loses-its-direction|Entry\(KIND, sym, f"\{old\}>\{new\}", MECHANISM|Entry(KIND, sym, f"{old}-{new}", MECHANISM|def=lines
+src/mikemol/pathsforward/transitions.py|outcome-loses-its-direction|Entry\(KIND, sym, f"\{old\}\{ARROW\}\{new\}", MECHANISM|Entry(KIND, sym, f"{old}-{new}", MECHANISM|def=lines
+src/mikemol/pathsforward/transitions.py|status-record-kind-ignored|entry\.kind != KIND or |False or |def=records
+src/mikemol/pathsforward/transitions.py|status-record-mechanism-ignored|entry\.mechanism != MECHANISM or |False or |def=records
+src/mikemol/pathsforward/transitions.py|half-an-outcome-is-a-record|not \(old and new\)|not (old or new)|def=records
+src/mikemol/pathsforward/transitions.py|since-boundary-dropped|item\.stamp < since|item.stamp <= since|def=records
+src/mikemol/pathsforward/transitions.py|since-ignored|    if item\.stamp < since:|    if False:|def=records
+src/mikemol/pathsforward/transitions.py|unparsed-line-read-as-a-record|if not isinstance\(item, Parsed\):|if False:|def=records
+src/mikemol/pathsforward/transitions.py|record-direction-swapped|"from": old,|"from": new,|def=records
+src/mikemol/pathsforward/transitions.py|record-session-dropped|"session": entry\.session,|"session": "",|def=records
+src/mikemol/pathsforward/cli.py|since-not-checked-as-a-stamp|if given is not None and not is_stamp\(given\):|if False:|def=_status_lines
+src/mikemol/pathsforward/cli.py|absent-since-is-a-bound|status_records\(entries, given or ""\)|status_records(entries, given or "9")|def=_status_lines
+src/mikemol/pathsforward/cli.py|missing-ledger-read-anyway|entries = read\(path\) if path\.is_file\(\) else \[\]|entries = read(path)|def=_status_lines
+src/mikemol/pathsforward/cli.py|record-printed-as-a-repr|_say\(json\.dumps\(record\)\)|_say(str(record))|def=_status_lines
 src/mikemol/pathsforward/ledger.py|operator-never-named|    return OPERATOR if opts\.get\("lift"\) else ""|    return ""|def=actor_of
 src/mikemol/pathsforward/ledger.py|actor-never-written|    if entry\.actor:|    if False:|def=line
 src/mikemol/pathsforward/cli.py|transitions-never-ledgered|            for said in TRANSITION_LINES\(before, state, ctx\.stamp\(\), actor_of\(ctx\.opts\)\):|            for said in []:|def=_mutate

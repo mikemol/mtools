@@ -109,6 +109,7 @@ from mikemol.pathsforward.ledger import (
     MalformedEntryError,
     actor_of,
     append,
+    is_stamp,
     own_line,
     read,
 )
@@ -140,6 +141,7 @@ from mikemol.pathsforward.tickjson import capture as capture_open
 from mikemol.pathsforward.tickjson import document as open_document
 from mikemol.pathsforward.tickjson import utc_stamp
 from mikemol.pathsforward.transitions import lines as transition_lines
+from mikemol.pathsforward.transitions import records as status_records
 from mikemol.pathsforward.transitions import snapshot as status_snapshot
 from mikemol.pathsforward.unlinked import report as unlinked_report
 
@@ -554,6 +556,7 @@ _FLAGS = (
     "watchdog_line",
     "prompt_ack",
     "migrate_retros",
+    "status_lines",
 )
 _VALUED = (
     "verify",
@@ -686,6 +689,7 @@ _FIELDS = (
     "line",
     "reader",
     "dry_run",
+    "since",
 )
 # ⚑ A READING IS NOT A SIGN OF LIFE: these modes ask the queue and change nothing, so they leave no
 # heartbeat (a session that only reads must not look alive to the watchdog).
@@ -697,6 +701,7 @@ _READINGS = frozenset(
         "blocked_on_list",
         "ready_older_than",
         "working_stale",
+        "status_lines",
     }
 )
 _APPLIES: dict[str, frozenset[str]] = {
@@ -824,6 +829,7 @@ _APPLIES: dict[str, frozenset[str]] = {
     "lift": frozenset({"jwk"}),
     "payload": frozenset({"root"}),
     "ledger": frozenset({"kind", "evidence"}),
+    "status_lines": frozenset({"since"}),
     "certify": frozenset({"root", "facts"}),
     "mint_residue": frozenset({"root"}),
     "gate_red": frozenset({"next", "blocked_on", "exclude"}),
@@ -972,6 +978,12 @@ def _add_run_fields(ap: argparse.ArgumentParser) -> None:
         action="store_true",
         default=None,
         help="W2137: --standing: the bare rules, one per line, no 'standing N:' prefix",
+    )
+    ap.add_argument(
+        "--since",
+        metavar="STAMP",
+        help="W3222: --status-lines: only the lines stamped at or after STAMP "
+        "(YYYY-MM-DDTHH:MM:SSZ)",
     )
     ap.add_argument("--kind", help="the ledger line's kind column (default: tick)")
     ap.add_argument("--evidence", metavar="TEXT", help="the ledger line's evidence column")
@@ -3355,6 +3367,25 @@ def _ready_count(ctx: Ctx) -> int:
     return EXIT_OK
 
 
+def _status_lines(ctx: Ctx) -> int:
+    """Print the ledger's status lines as JSON records, one per line (W3222, nemik:W2700).
+
+    Returns:
+        EXIT_OK, or EXIT_REFUSED when `--since` is not a whole-second UTC stamp.
+
+    """
+    given = ctx.get("since")
+    if given is not None and not is_stamp(given):
+        _warn(f"REFUSED: --since {given!r} is not YYYY-MM-DDTHH:MM:SSZ")
+        return EXIT_REFUSED
+    path = store.sibling(ctx.path, store.LEDGER)
+    entries = read(path) if path.is_file() else []
+    # An absent --since is the empty bound, which no stamp sorts before.
+    for record in status_records(entries, given or ""):
+        _say(json.dumps(record))
+    return EXIT_OK
+
+
 def _standing(ctx: Ctx) -> int:
     """Print the standing rules alone, one numbered line each (W1470).
 
@@ -3844,6 +3875,7 @@ _HANDLERS: dict[str, Callable[[Ctx], int]] = {
     "atomize": _atomize,
     "ready_count": _ready_count,
     "ghosts": _ghosts,
+    "status_lines": _status_lines,
     "standing_set": _standing_set,
     "tick_hooks_set": _tick_hooks_set,
     "preamble_clear": _preamble_clear,
