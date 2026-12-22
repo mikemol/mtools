@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.atomicwrite import durable
 
@@ -33,14 +34,14 @@ def test_text_is_written_to_a_new_path(tmp_path: Path) -> None:
     """Text data lands as its content."""
     target = tmp_path / "out.txt"
     durable.write_atomic(target, "hello")
-    assert target.read_text(encoding="utf-8") == "hello"
+    That(target.read_text(encoding="utf-8")).equals("hello")
 
 
 def test_bytes_are_written_to_a_new_path(tmp_path: Path) -> None:
     """Bytes data lands byte for byte, including bytes that are not text."""
     target = tmp_path / "out.bin"
     durable.write_atomic(target, b"\x00\xff\x10")
-    assert target.read_bytes() == b"\x00\xff\x10"
+    That(target.read_bytes()).equals(b"\x00\xff\x10")
 
 
 def test_an_existing_file_is_overwritten(tmp_path: Path) -> None:
@@ -48,7 +49,7 @@ def test_an_existing_file_is_overwritten(tmp_path: Path) -> None:
     target = tmp_path / "out.txt"
     target.write_text("a much longer old content", encoding="utf-8")
     durable.write_atomic(target, "new")
-    assert target.read_text(encoding="utf-8") == "new"
+    That(target.read_text(encoding="utf-8")).equals("new")
 
 
 def test_a_hardlinked_twin_keeps_its_old_bytes(tmp_path: Path) -> None:
@@ -58,9 +59,9 @@ def test_a_hardlinked_twin_keeps_its_old_bytes(tmp_path: Path) -> None:
     target.write_text("old", encoding="utf-8")
     os.link(target, twin)
     durable.write_atomic(target, "new")
-    assert target.read_text(encoding="utf-8") == "new"
-    assert twin.read_text(encoding="utf-8") == "old"
-    assert target.stat().st_ino != twin.stat().st_ino
+    That(target.read_text(encoding="utf-8")).equals("new")
+    That(twin.read_text(encoding="utf-8")).equals("old")
+    That(target.stat().st_ino).not_equals(twin.stat().st_ino)
 
 
 def test_an_existing_files_mode_is_preserved(tmp_path: Path) -> None:
@@ -69,7 +70,7 @@ def test_an_existing_files_mode_is_preserved(tmp_path: Path) -> None:
     target.write_text("old", encoding="utf-8")
     target.chmod(_PRESERVED_MODE)
     durable.write_atomic(target, "new")
-    assert _mode(target) == _PRESERVED_MODE
+    That(_mode(target)).equals(_PRESERVED_MODE)
 
 
 def test_a_new_file_gets_the_umask_default_and_the_umask_is_left_as_found(tmp_path: Path) -> None:
@@ -81,8 +82,8 @@ def test_a_new_file_gets_the_umask_default_and_the_umask_is_left_as_found(tmp_pa
         after = os.umask(_UMASK)
     finally:
         os.umask(previous)
-    assert after == _UMASK
-    assert _mode(target) == _EXPECTED_NEW_MODE
+    That(after).equals(_UMASK)
+    That(_mode(target)).equals(_EXPECTED_NEW_MODE)
 
 
 @pytest.mark.parametrize("data", ["new", b"new"])
@@ -101,8 +102,8 @@ def test_the_temp_is_flushed_to_disk_before_it_replaces_the_target(
 
     monkeypatch.setattr(os, "fsync", recording)
     durable.write_atomic(target, data)
-    assert seen == ["old"]
-    assert target.read_text(encoding="utf-8") == "new"
+    That(seen).equals(["old"])
+    That(target.read_text(encoding="utf-8")).equals("new")
 
 
 def test_an_interrupt_mid_write_removes_the_temp_and_keeps_the_original(
@@ -119,8 +120,8 @@ def test_an_interrupt_mid_write_removes_the_temp_and_keeps_the_original(
     monkeypatch.setattr(os, "fsync", interrupted)
     with pytest.raises(KeyboardInterrupt):
         durable.write_atomic(target, "new")
-    assert [p.name for p in tmp_path.iterdir()] == ["out.txt"]
-    assert target.read_text(encoding="utf-8") == "old"
+    That([p.name for p in tmp_path.iterdir()]).equals(["out.txt"])
+    That(target.read_text(encoding="utf-8")).equals("old")
 
 
 def test_staging_leaves_the_target_alone_until_the_commit(tmp_path: Path) -> None:
@@ -128,13 +129,13 @@ def test_staging_leaves_the_target_alone_until_the_commit(tmp_path: Path) -> Non
     target = tmp_path / "out.txt"
     target.write_text("old", encoding="utf-8")
     staged = durable.stage(target, "new")
-    assert staged.target == target
-    assert staged.temp.parent == tmp_path
-    assert staged.temp.read_text(encoding="utf-8") == "new"
-    assert target.read_text(encoding="utf-8") == "old"
+    That(staged.target).equals(target)
+    That(staged.temp.parent).equals(tmp_path)
+    That(staged.temp.read_text(encoding="utf-8")).equals("new")
+    That(target.read_text(encoding="utf-8")).equals("old")
     durable.commit(staged)
-    assert target.read_text(encoding="utf-8") == "new"
-    assert not staged.temp.exists()
+    That(target.read_text(encoding="utf-8")).equals("new")
+    holds(not staged.temp.exists())
 
 
 def test_a_staged_temp_carries_the_targets_mode_before_any_commit(tmp_path: Path) -> None:
@@ -143,7 +144,7 @@ def test_a_staged_temp_carries_the_targets_mode_before_any_commit(tmp_path: Path
     target.write_text("old", encoding="utf-8")
     target.chmod(_PRESERVED_MODE)
     staged = durable.stage(target, b"new")
-    assert _mode(staged.temp) == _PRESERVED_MODE
+    That(_mode(staged.temp)).equals(_PRESERVED_MODE)
 
 
 def test_discarding_removes_the_temp_and_leaves_the_target(tmp_path: Path) -> None:
@@ -153,8 +154,8 @@ def test_discarding_removes_the_temp_and_leaves_the_target(tmp_path: Path) -> No
     staged = durable.stage(target, "new")
     durable.discard(staged)
     durable.discard(staged)
-    assert [p.name for p in tmp_path.iterdir()] == ["out.txt"]
-    assert target.read_text(encoding="utf-8") == "old"
+    That([p.name for p in tmp_path.iterdir()]).equals(["out.txt"])
+    That(target.read_text(encoding="utf-8")).equals("old")
 
 
 def test_an_interrupt_at_the_commit_removes_the_temp_and_keeps_the_original(
@@ -171,8 +172,8 @@ def test_an_interrupt_at_the_commit_removes_the_temp_and_keeps_the_original(
     monkeypatch.setattr(durable, "commit", interrupted)
     with pytest.raises(KeyboardInterrupt):
         durable.write_atomic(target, "new")
-    assert [p.name for p in tmp_path.iterdir()] == ["out.txt"]
-    assert target.read_text(encoding="utf-8") == "old"
+    That([p.name for p in tmp_path.iterdir()]).equals(["out.txt"])
+    That(target.read_text(encoding="utf-8")).equals("old")
 
 
 def test_text_is_opened_as_utf8_whatever_the_process_locale(
@@ -188,8 +189,8 @@ def test_text_is_opened_as_utf8_whatever_the_process_locale(
     monkeypatch.setattr(os, "fdopen", spy)
     target = tmp_path / "out.txt"
     durable.write_atomic(target, "café")
-    assert seen == ["utf-8"]
-    assert target.read_bytes() == "café".encode()
+    That(seen).equals(["utf-8"])
+    That(target.read_bytes()).equals("café".encode())
 
 
 def test_a_failed_write_leaves_no_temp_and_reraises(tmp_path: Path) -> None:
@@ -198,7 +199,7 @@ def test_a_failed_write_leaves_no_temp_and_reraises(tmp_path: Path) -> None:
     target.mkdir()
     with pytest.raises(OSError, match="directory"):
         durable.write_atomic(target, "new")
-    assert [p.name for p in tmp_path.iterdir()] == ["occupied"]
+    That([p.name for p in tmp_path.iterdir()]).equals(["occupied"])
 
 
 def test_the_temp_is_a_sibling_in_the_targets_directory(
@@ -217,5 +218,5 @@ def test_the_temp_is_a_sibling_in_the_targets_directory(
     sub = tmp_path / "sub"
     sub.mkdir()
     durable.write_atomic(sub / "out.txt", "x")
-    assert len(seen) == 1
-    assert Path(seen[0]).parent == sub
+    That(len(seen)).equals(1)
+    That(Path(seen[0]).parent).equals(sub)

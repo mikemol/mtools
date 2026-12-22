@@ -26,8 +26,10 @@ dependencies = []
 [project.urls]
 Homepage = "https://github.com/mikemol/mtools"
 
+# ⚑ `mikemol-expect` (W4102) is the tests' assertion vocabulary and is dev-only: the shipped
+# module keeps no runtime dependency.
 [dependency-groups]
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -39,6 +41,9 @@ include = ["mikemol.*"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux'"]
+
+[tool.uv.sources]
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -81,7 +86,10 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
-# nobody chose for it; each line below is one module that needs it.
-[tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
+# ⚑ `mikemol.expect` is named third-party: ruff classifies a sibling by detection, and the venv and
+# the sandbox detect it differently (W857).
+[tool.ruff.lint.isort]
+known-third-party = ["mikemol.expect"]
+
+# ⚑⚑ NO PER-FILE IGNORES: the tests state their checks through `mikemol.expect` (W4102), which
+# raises `AssertionError` itself, so no module needs the `assert` exemption.
