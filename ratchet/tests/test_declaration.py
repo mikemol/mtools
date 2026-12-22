@@ -40,12 +40,12 @@ def test_a_declaration_wins_over_names_and_a_missing_one_falls_back(tmp_path: Pa
     _put(declared / "gate" / "pace.txt", "a\nb\n")
     _put(declared / "notes" / "emissions-baseline.json", '{"x": 1}')
     _declare(declared, [{"path": "gate/pace.txt", "kind": "baseline"}])
-    assert [r.line() for r in fleetcensus.census_repo(declared)] == [
+    assert [r.line() for r in fleetcensus.census_repo(declared, [])] == [
         "declared gate/pace.txt baseline value=2 floor=0 guessed=0"
     ]
     guessed = tmp_path / "guessed"
     _put(guessed / "notes" / "emissions-baseline.json", '{"x": 1}')
-    assert [r.line() for r in fleetcensus.census_repo(guessed)] == [
+    assert [r.line() for r in fleetcensus.census_repo(guessed, [])] == [
         "guessed notes/emissions-baseline.json baseline value=1 floor=0 guessed=1"
     ]
 
@@ -53,7 +53,7 @@ def test_a_declaration_wins_over_names_and_a_missing_one_falls_back(tmp_path: Pa
 def test_a_declared_file_that_is_missing_stays_listed_as_unread(tmp_path: Path) -> None:
     """The declaration says it should exist, so it is UNREAD and never quietly left out."""
     _declare(tmp_path, [{"path": "gone.txt", "kind": "allowlist"}])
-    rows = fleetcensus.census_repo(tmp_path)
+    rows = fleetcensus.census_repo(tmp_path, [])
     said = f"{tmp_path.name} gone.txt allowlist value=UNREAD floor=0 guessed=0"
     assert [r.line() for r in rows] == [said]
 
@@ -77,7 +77,7 @@ def test_a_declaration_that_cannot_be_trusted_is_refused_not_read_as_empty(
     """Not JSON, not an object with a ratchets list, or a row with a bad path or kind."""
     _put(tmp_path / declaration.NAME, document)
     with pytest.raises(declaration.DeclarationError):
-        fleetcensus.census_repo(tmp_path)
+        fleetcensus.census_repo(tmp_path, [])
 
 
 def test_the_census_command_says_so_and_fails_on_a_bad_declaration(
@@ -85,7 +85,7 @@ def test_the_census_command_says_so_and_fails_on_a_bad_declaration(
 ) -> None:
     """A refusal is exit 1 naming the file, so a caller never mistakes it for a clean census."""
     _put(tmp_path / declaration.NAME, "{nope")
-    assert cli.main(["census", "--repo", str(tmp_path)]) == 1
+    assert cli.census_main(["--repo", str(tmp_path)], lister=lambda _repo: []) == 1
     captured = capsys.readouterr()
     assert declaration.NAME in captured.err
     assert not captured.out

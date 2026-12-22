@@ -45,11 +45,13 @@ src/mikemol/ratchet/trend.py|rising-read-as-flat|    return RISING if read\[-1\]
 src/mikemol/ratchet/trend.py|falling-read-as-rising|    if read\[-1\] < read\[0\]:|    if read[-1] > read[0]:|def=direction
 src/mikemol/ratchet/remap.py|revisions-listed-newest-first|    return list\(reversed\(result\.stdout\.split\(\)\)\)|    return result.stdout.split()|def=revisions_of
 src/mikemol/ratchet/remap.py|failed-show-read-as-text|    return result\.stdout if result\.returncode == 0 else None|    return result.stdout|def=text_at
-src/mikemol/ratchet/cli.py|trend-printed-without-the-flag|        said = f" trend=\{_trend_of\(repo, row\.ratchet, count\)\}" if count else ""|        said = f" trend={_trend_of(repo, row.ratchet, count)}"|def=_census_main
+src/mikemol/ratchet/cli.py|trend-printed-without-the-flag|        said = f" trend=\{_trend_of\(repo, row\.ratchet, count\)\}" if count else ""|        said = f" trend={_trend_of(repo, row.ratchet, count)}"|def=census_main
 src/mikemol/ratchet/kinds.py|comment-lines-counted|    entries = \[line for line in lines if line and not line\.startswith\("#"\)\]|    entries = [line for line in lines if line]|def=value_of
 src/mikemol/ratchet/kinds.py|negative-count-summed|            if type\(count\) is not int or count < 0:|            if type(count) is not int:|def=_counts
 src/mikemol/ratchet/kinds.py|flat-shape-summed|        if not isinstance\(inner, dict\) or not inner:|        if False:|def=_counts
-src/mikemol/ratchet/cli.py|repo-flag-censuses-the-fleet|    rows = census_repo\(where\) if opts\["repo"\] else census\(where\)|    rows = census(where)|def=_census_main
+src/mikemol/ratchet/cli.py|repo-flag-censuses-the-fleet|rows = census_repo\(where, lister\(where\)\) if opts\["repo"\] else census\(where, lister\)|rows = census(where, lister)|def=census_main
+src/mikemol/ratchet/cli.py|census-command-drops-its-lister|rows = census_repo\(where, lister\(where\)\) if opts\["repo"\] else census\(where, lister\)|rows = census_repo(where, []) if opts["repo"] else census(where, lister)|def=census_main
+src/mikemol/ratchet/fleetcensus.py|fleet-census-drops-its-lister|census_repo\(repo, lister\(repo\)\)|census_repo(repo, [])|def=census
 src/mikemol/ratchet/fleetcensus.py|clone-counted|        and not _CLONE\.search\(entry\.name\)|        and True|def=repos_under
 src/mikemol/ratchet/fleetcensus.py|staging-directory-is-a-repository|        and entry\.name not in _STAGING|        and True|def=repos_under
 src/mikemol/ratchet/fleetcensus.py|archive-directory-is-a-repository|        and not _ARCHIVE\.search\(entry\.name\)|        and True|def=repos_under
@@ -69,7 +71,7 @@ src/mikemol/ratchet/declaration.py|unknown-expression-accepted|    if name not i
 src/mikemol/ratchet/declaration.py|columns-and-expression-need-not-fit|    if \(name in expression\.NEEDS_COLUMNS\) != bool\(columns\):|    if False:|def=_expression
 src/mikemol/ratchet/fleetcensus.py|declared-expression-ignored|    value = expression\.evaluate\(path, item\.expression, item\.columns\)|    value = kinds.value_of(path)|def=_declared_row
 src/mikemol/ratchet/fleetcensus.py|declaration-ignored|    if declared is not None:|    if False:|def=census_repo
-src/mikemol/ratchet/cli.py|bad-declaration-exits-clean|        return 1$|        return 0|def=_census_main
+src/mikemol/ratchet/cli.py|bad-declaration-exits-clean|        return 1$|        return 0|def=census_main
 src/mikemol/ratchet/fleetcensus.py|declared-row-called-guessed|total, guessed=False|total, guessed=True|def=_declared_row
 src/mikemol/ratchet/fleetcensus.py|classifier-row-called-declared|kinds\.FLOOR, total, guessed=True\)|kinds.FLOOR, total, guessed=False)|def=census_repo
 src/mikemol/ratchet/declaration.py|declared-and-retired-accepted|    if clash:|    if False:|def=read
@@ -77,7 +79,7 @@ src/mikemol/ratchet/declaration.py|rename-target-not-required|    if \(reason ==
 src/mikemol/ratchet/declaration.py|unknown-reason-accepted|    if reason not in REASONS:|    if False:|def=_retired_row
 src/mikemol/ratchet/declaration.py|empty-sha-accepted|    if not isinstance\(sha, str\) or not sha:|    if False:|def=_retired_row
 src/mikemol/ratchet/fleetcensus.py|rename-target-dropped|    return f"\{line\} to=\{item\.to\}" if item\.to else line|    return line|def=tombstone_line
-src/mikemol/ratchet/cli.py|tombstones-not-printed|    for line in dead:|    for line in []:|def=_census_main
+src/mikemol/ratchet/cli.py|tombstones-not-printed|    for line in dead:|    for line in []:|def=census_main
 src/mikemol/ratchet/rebaseline.py|rise-needs-no-entry|        if \(path, was, now\) not in declared:|        if False:|def=refusals
 src/mikemol/ratchet/rebaseline.py|entry-need-not-be-a-rise|    if new <= old:|    if False:|def=_entry
 src/mikemol/ratchet/rebaseline.py|reason-not-required|    if not isinstance\(reason, str\) or not reason\.strip\(\):|    if False:|def=_entry
@@ -86,7 +88,7 @@ src/mikemol/ratchet/rebaseline.py|refused-rise-exits-zero|    return 1 if lines 
 src/mikemol/ratchet/rebaseline.py|birth-not-judged|        was, now = \(0 if born else before\[path\]\), after\[path\]|        was, now = before.get(path), after[path]|def=refusals
 src/mikemol/ratchet/rebaseline.py|birth-worded-as-a-rise|f"was born at \{now\}" if born else|f"rose {was} to {now}" if born else|def=refusals
 src/mikemol/ratchet/rebaseline.py|vanished-entry-not-named|        if e not in kept|        if False|def=lost
-src/mikemol/ratchet/rebaseline.py|check-never-asks-what-was-lost|        \*lost\(read\(before\), now_entries\),|        *[],|def=check
+src/mikemol/ratchet/rebaseline.py|check-never-asks-what-was-lost|\*lost\(read\(before\.path\), now_entries\),|*[],|def=check
 src/mikemol/ratchet/fleetcensus.py|guessed-flag-not-printed|        return line if self\.guessed is None else f"\{line\} guessed=\{int\(self\.guessed\)\}"|        return line|def=Row.line
 src/mikemol/ratchet/kinds.py|false-leaf-counted|    if node is False or \(isinstance\(node, str\) and not node\):|    if isinstance(node, str) and not node:|def=_weight
 src/mikemol/ratchet/kinds.py|empty-string-leaf-counted|    if node is False or \(isinstance\(node, str\) and not node\):|    if node is False:|def=_weight
@@ -149,7 +151,7 @@ src/mikemol/ratchet/remap.py|a-directory-read-as-a-file|    if kind is not Held\
 src/mikemol/ratchet/remap.py|an-absent-file-read-as-held|        return Text\(held=False, body=""\)|        return Text(held=True, body="")|def=held_text
 src/mikemol/ratchet/rebaseline.py|unread-staged-value-is-not-reported|        if value is None|        if False|def=unjudged
 src/mikemol/ratchet/rebaseline.py|unread-staged-value-exits-as-a-plain-refusal|    if unread:|    if False:|def=main
-src/mikemol/ratchet/rebaseline.py|unread-is-not-asked-of-the-changed-tree|        unread = unjudged\(Path\(str\(opts\["repo"\]\)\)\)|        unread = []|def=main
+src/mikemol/ratchet/rebaseline.py|unread-is-not-asked-of-the-changed-tree|unread = unjudged\(repo\)|unread = []|def=main
 src/mikemol/ratchet/fleetcensus.py|uv-temporary-venv-walked|            and not d\.startswith\("\.venv\."\)|            and True|def=_walk
 src/mikemol/ratchet/fleetcensus.py|vanished-source-fatal|    except FileNotFoundError:|    except ZeroDivisionError:|def=_read
 src/mikemol/ratchet/kinds.py|empty-object-has-no-sum|    if not isinstance\(node, dict\):|    if not isinstance(node, dict) or not node:|def=_counts
@@ -166,9 +168,28 @@ src/mikemol/ratchet/cli.py|declared-row-never-listed|        elif row\.declared 
 src/mikemol/ratchet/entries.py|a-finding-count-listed-once|        for entry in \[Entry\(f"\{file\}\{_SEP\}\{rule\}", file, rule\)\] \* count|        for entry in [Entry(f"{file}{_SEP}{rule}", file, rule)]|def=_per_unit
 src/mikemol/ratchet/entries.py|a-summed-row-listed-once|\(count if summed else min\(count, 1\)\)|min(count, 1)|def=declared_entries
 src/mikemol/ratchet/fleetcensus.py|linked-pyproject-counted-through|        linked = path\.is_symlink\(\)|        linked = False|def=exemption_rows
-src/mikemol/ratchet/fleetcensus.py|expanded-count-ignores-the-tracked-files|                expanded = None if text is None else exemptions\.count\(text, local\)|                expanded = None if text is None else exemptions.count(text)|def=exemption_rows
-src/mikemol/ratchet/fleetcensus.py|expanded-count-reads-other-directories-files|                local = \[t\.removeprefix\(prefix\) for t in tracked if t\.startswith\(prefix\)\]|                local = [t.removeprefix(prefix) for t in tracked]|def=exemption_rows
-src/mikemol/ratchet/fleetcensus.py|expanded-row-written-with-no-tracked-files|            if tracked is not None:|            if True:|def=exemption_rows
+src/mikemol/ratchet/fleetcensus.py|expanded-count-ignores-the-tracked-files|expanded = None if text is None else exemptions\.count\(text, local\)|expanded = None if text is None else exemptions.count(text)|def=exemption_rows
+src/mikemol/ratchet/fleetcensus.py|expanded-count-reads-other-directories-files|local = \[t\.removeprefix\(prefix\) for t in tracked if t\.startswith\(prefix\)\]|local = [t.removeprefix(prefix) for t in tracked]|def=exemption_rows
+src/mikemol/ratchet/fleetcensus.py|expanded-row-never-written|rows\.append\(Row\(repo\.name, relative, EXPANDED, expanded, kinds\.FLOOR\)\)|pass|def=exemption_rows
+src/mikemol/ratchet/fleetcensus.py|listing-ignores-the-revision|return _listing\(repo, \["ls-tree", "-r", "--name-only", "-z", rev\]\)|return _listing(repo, ["ls-files", "-z"])|def=listing_at
+src/mikemol/ratchet/fleetcensus.py|listing-reads-a-failed-git-as-empty|if done\.returncode != 0:|if False:|def=_listing
+src/mikemol/ratchet/fleetcensus.py|index-listing-reads-the-head-tree|return _listing\(repo, \["ls-files", "-z"\]\)|return _listing(repo, ["ls-tree", "-r", "--name-only", "-z", "HEAD"])|def=listing_of_index
+src/mikemol/ratchet/fleetcensus.py|listing-keeps-the-empty-name-after-the-last-nul|if path\]|if True]|def=_split
+src/mikemol/ratchet/fleetcensus.py|read-listing-reads-nothing|return _split\(path\.read_text\(encoding="utf-8"\)\)|return []|def=read_listing
+src/mikemol/ratchet/rebaseline.py|repo-listing-is-optional|"--repo-files", type=Path, required=True|"--repo-files", type=Path, required=False|def=main
+src/mikemol/ratchet/rebaseline.py|before-listing-is-optional|"--before-files", type=Path, required=True|"--before-files", type=Path, required=False|def=main
 src/mikemol/ratchet/rebaseline.py|expanded-exemption-shares-the-plain-key|    if row\.kind == fleetcensus\.EXPANDED:|    if False:|def=_key_of
 src/mikemol/ratchet/rebaseline.py|check-never-asks-about-new-globs|        \*new_glob_refusals\(repo, before\),|        *[],|def=check
 src/mikemol/ratchet/rebaseline.py|born-pyproject-judged-against-its-own-keys|            head_text = was\.read_text\(encoding="utf-8"\) if was\.is_file\(\) else _NO_KEYS|            head_text = now_text|def=new_glob_refusals
+src/mikemol/ratchet/rebaseline.py|swap-admitted-with-the-expanded-row-rising|new_wide > old_wide|False|def=swaps
+src/mikemol/ratchet/rebaseline.py|swap-of-another-directorys-files|if name\.startswith\(prefix\)|if True|def=swaps
+src/mikemol/ratchet/rebaseline.py|swap-never-excused|    judged = \{path: value for path, value in now\.items\(\) if path not in swapped\}|    judged = dict(now)|def=check
+src/mikemol/ratchet/rebaseline.py|swap-never-named|    for line in \[\*notes, \*lines, \*unread\]:|    for line in [*lines, *unread]:|def=main
+src/mikemol/ratchet/exemptions.py|swap-of-nothing-added|    if not added:|    if False:|def=swap
+src/mikemol/ratchet/exemptions.py|swap-admits-a-key-no-glob-matched|        and bool\(matching\)|        and True|def=_swapped_for
+src/mikemol/ratchet/exemptions.py|swap-admits-an-untracked-literal|        and key in tracked|        and True|def=_swapped_for
+src/mikemol/ratchet/exemptions.py|swap-admits-a-glob-key|        not _GLOB\.search\(key\)|        True|def=_swapped_for
+src/mikemol/ratchet/exemptions.py|swap-admits-an-added-rule|        and set\(rules\) <= carried|        and True|def=_swapped_for
+src/mikemol/ratchet/exemptions.py|swap-admits-a-repeated-rule|        and len\(rules\) == len\(set\(rules\)\)|        and True|def=_swapped_for
+src/mikemol/ratchet/exemptions.py|swap-admits-a-key-that-gained-a-rule|    if not all\(_unchanged_or_fewer\(key, head, work\) for key in kept\):|    if False:|def=swap
+src/mikemol/ratchet/exemptions.py|swap-reads-a-table-of-non-lists|    if head is None or work is None or not _lists\(head\) or not _lists\(work\):|    if head is None or work is None:|def=swap

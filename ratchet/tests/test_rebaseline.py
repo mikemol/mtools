@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mikemol.ratchet import cli, rebaseline
+from mikemol.ratchet import cli, fleetcensus, rebaseline
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 _WARRANT = "bde02714-1533-475a-b934-d2ce58024a15:104181"
 _REASON = "upstream-dictated name, operator chose (a)"
 _PATH = "stubs/ratchet-preview.txt"
+_USAGE = 2
 
 
 def _entry(**given: object) -> dict[str, object]:
@@ -36,17 +37,37 @@ def _entry(**given: object) -> dict[str, object]:
     return {**base, **given}
 
 
-def _write(repo: Path, entries: list[dict[str, object]]) -> None:
+def _write(repo: fleetcensus.Tree, entries: list[dict[str, object]]) -> None:
     body: dict[str, object] = {"rebaselines": entries}
-    (repo / rebaseline.NAME).write_text(json.dumps(body), encoding="utf-8")
+    (repo.path / rebaseline.NAME).write_text(json.dumps(body), encoding="utf-8")
 
 
-def _tree(root: Path, lines: int) -> Path:
+def _tree(root: Path, lines: int) -> fleetcensus.Tree:
     root.mkdir(parents=True)
     target = root / "stubs"
     target.mkdir()
     (target / "ratchet-preview.txt").write_text("k\n" * lines, encoding="utf-8")
-    return root
+    return fleetcensus.Tree(root, [_PATH])
+
+
+def _argv(after: fleetcensus.Tree, before: fleetcensus.Tree) -> list[str]:
+    # The command line for two trees, each with its listing written beside it as git would.
+    lists = []
+    for tree in (after, before):
+        listing = tree.path.parent / f"{tree.path.name}.files"
+        listing.write_text("".join(f"{name}\0" for name in tree.files), encoding="utf-8")
+        lists.append(str(listing))
+    return [
+        "rebaselines",
+        "--repo",
+        str(after.path),
+        "--repo-files",
+        lists[0],
+        "--before",
+        str(before.path),
+        "--before-files",
+        lists[1],
+    ]
 
 
 def test_a_rise_with_no_entry_is_refused_and_names_the_entry_it_needs() -> None:
@@ -119,7 +140,8 @@ def test_an_entry_that_is_not_a_warranted_rise_is_refused(
     tmp_path: Path, bad: dict[str, object]
 ) -> None:
     """Not a rise, no reason, a warrant that is not uuid:line, no ratchet, a non-integer."""
-    _write(tmp_path, [bad])
+    body: dict[str, object] = {"rebaselines": [bad]}
+    (tmp_path / rebaseline.NAME).write_text(json.dumps(body), encoding="utf-8")
     with pytest.raises(rebaseline.RebaselineError):
         rebaseline.read(tmp_path)
 
@@ -156,11 +178,33 @@ def test_the_command_exits_one_on_an_unexplained_rise_and_zero_when_declared(
 ) -> None:
     """`mikemol-ratchet rebaselines --repo AFTER --before BEFORE` prints each rise it refuses."""
     before, after = _tree(tmp_path / "before", 0), _tree(tmp_path / "after", 1)
-    argv = ["rebaselines", "--repo", str(after), "--before", str(before)]
+    argv = _argv(after, before)
     assert cli.main(argv) == 1
     assert "rose 0 to 1" in capsys.readouterr().out
     _write(after, [_entry()])
     assert cli.main(argv) == 0
+
+
+def test_the_command_needs_both_listings_and_exits_two_without_one(tmp_path: Path) -> None:
+    """W4229: no listing is no skipped row; the argument is required, so argparse exits 2."""
+    before, after = _tree(tmp_path / "before", 0), _tree(tmp_path / "after", 1)
+    argv = _argv(after, before)
+    for flag in ("--repo-files", "--before-files"):
+        at = argv.index(flag)
+        with pytest.raises(SystemExit) as stop:
+            cli.main([*argv[:at], *argv[at + 2 :]])
+        assert stop.value.code == _USAGE
+
+
+def test_the_command_exits_one_naming_a_listing_it_cannot_read(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A listing file that is not there is an error line and exit 1, never rows left out."""
+    before, after = _tree(tmp_path / "before", 0), _tree(tmp_path / "after", 1)
+    argv = _argv(after, before)
+    argv[4] = str(tmp_path / "absent.files")
+    assert cli.main(argv) == 1
+    assert "cannot read the listing" in capsys.readouterr().err
 
 
 def test_the_command_refuses_an_untrustworthy_file_without_a_traceback(
@@ -168,8 +212,8 @@ def test_the_command_refuses_an_untrustworthy_file_without_a_traceback(
 ) -> None:
     """A malformed rebaselines file is exit 1 and a line on stderr."""
     before, after = _tree(tmp_path / "before", 0), _tree(tmp_path / "after", 1)
-    (after / rebaseline.NAME).write_text("{nope", encoding="utf-8")
-    argv = ["rebaselines", "--repo", str(after), "--before", str(before)]
+    (after.path / rebaseline.NAME).write_text("{nope", encoding="utf-8")
+    argv = _argv(after, before)
     assert cli.main(argv) == 1
     assert "cannot be read as JSON" in capsys.readouterr().err
 
@@ -186,18 +230,19 @@ def test_vanished_names_an_unretired_ratchet_gone_after_the_change() -> None:
 
 def test_check_refuses_a_deleted_baseline_unless_ratchets_json_retires_it(tmp_path: Path) -> None:
     """The file is gone with its debt: refused, then admitted once a tombstone names it."""
-    before, after = _tree(tmp_path / "before", 2), tmp_path / "after"
-    after.mkdir()
+    before = _tree(tmp_path / "before", 2)
+    after = fleetcensus.Tree(tmp_path / "after", [])
+    after.path.mkdir()
     [line] = rebaseline.check(after, before)
     assert line.startswith(f"{_PATH}: was measured before the change and is gone after it")
     tomb = {"path": _PATH, "reason": "paid-to-zero-and-removed", "sha": "abc1234"}
     body: dict[str, object] = {"ratchets": [], "retired": [tomb]}
-    (after / "ratchets.json").write_text(json.dumps(body), encoding="utf-8")
+    (after.path / "ratchets.json").write_text(json.dumps(body), encoding="utf-8")
     assert rebaseline.check(after, before) == []
 
 
-def _corrupt_baseline(root: Path) -> None:
-    (root / "mypy-baseline.json").write_text("{nope", encoding="utf-8")
+def _corrupt_baseline(root: fleetcensus.Tree) -> None:
+    (root.path / "mypy-baseline.json").write_text("{nope", encoding="utf-8")
 
 
 def test_unjudged_names_a_staged_ratchet_that_could_not_be_read(tmp_path: Path) -> None:
@@ -216,13 +261,11 @@ def test_the_command_exits_seven_when_a_staged_ratchet_could_not_be_read(
     """A distinct could-not-judge outcome, printed, and it outranks a plain refusal's exit 1."""
     before, after = _tree(tmp_path / "before", 0), _tree(tmp_path / "after", 0)
     _corrupt_baseline(after)
-    argv = ["rebaselines", "--repo", str(after), "--before", str(before)]
-    assert cli.main(argv) == rebaseline.EXIT_UNJUDGED
+    assert cli.main(_argv(after, before)) == rebaseline.EXIT_UNJUDGED
     assert "mypy-baseline.json: could not be read" in capsys.readouterr().out
     rising = _tree(tmp_path / "rising", 1)
     _corrupt_baseline(rising)
-    argv = ["rebaselines", "--repo", str(rising), "--before", str(before)]
-    assert cli.main(argv) == rebaseline.EXIT_UNJUDGED
+    assert cli.main(_argv(rising, before)) == rebaseline.EXIT_UNJUDGED
     out = capsys.readouterr().out
     assert "rose 0 to 1" in out
     assert "could not be read" in out

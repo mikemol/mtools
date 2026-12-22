@@ -193,6 +193,7 @@ GRAPH = {
     },
     "tests/test_exemption_pair.py": {
       "imports": [
+        "src/mikemol/ratchet/fleetcensus.py",
         "src/mikemol/ratchet/rebaseline.py"
       ],
       "reads": [],
@@ -207,6 +208,7 @@ GRAPH = {
     },
     "tests/test_expanded_exemptions.py": {
       "imports": [
+        "src/mikemol/ratchet/cli.py",
         "src/mikemol/ratchet/fleetcensus.py"
       ],
       "reads": [],
@@ -259,6 +261,8 @@ GRAPH = {
     },
     "tests/test_new_glob_refusal.py": {
       "imports": [
+        "src/mikemol/ratchet/exemptions.py",
+        "src/mikemol/ratchet/fleetcensus.py",
         "src/mikemol/ratchet/rebaseline.py"
       ],
       "reads": [],
@@ -267,6 +271,7 @@ GRAPH = {
     "tests/test_rebaseline.py": {
       "imports": [
         "src/mikemol/ratchet/cli.py",
+        "src/mikemol/ratchet/fleetcensus.py",
         "src/mikemol/ratchet/rebaseline.py"
       ],
       "reads": [],

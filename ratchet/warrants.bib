@@ -1487,26 +1487,12 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_a_glob_counts_once_in_the_exemption_row_and_per_tracked_file_in_the_expanded_row},
 }
 
-@misc{ratchet-expanded-exemptions-without-the-tracked-files-there-is-no-expanded-row-and-never-a-zero-one,
-  section = {exemptions},
-  title  = {Git could not list the repository: the plain row stays, the expanded one is left out},
-  claim  = {Git could not list the repository: the plain row stays, the expanded one is left out.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_without_the_tracked_files_there_is_no_expanded_row_and_never_a_zero_one},
-}
-
 @misc{ratchet-expanded-exemptions-pyproject-in-a-subdirectory-matches-the-tracked-files-under-its-own-directory,
   section = {exemptions},
   title  = {`sub/pyproject.toml`'s `tests/*.py` matches `sub/tests/*.py` only, not `other/tests/x.py`},
   claim  = {`sub/pyproject.toml`'s `tests/*.py` matches `sub/tests/*.py` only, not
             `other/tests/x.py`.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_a_pyproject_in_a_subdirectory_matches_the_tracked_files_under_its_own_directory},
-}
-
-@misc{ratchet-expanded-exemptions-tracked-files-are-what-git-lists-and-a-non-checkout-gives-none,
-  section = {exemptions},
-  title  = {A real repository lists its staged files, relative; a plain directory is None},
-  claim  = {A real repository lists its staged files, relative; a plain directory is None.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_the_tracked_files_are_what_git_lists_and_a_non_checkout_gives_none},
 }
 
 @misc{ratchet-expanded-exemptions-unreadable-pyproject-is-unread-in-the-expanded-row-too,
@@ -1881,4 +1867,291 @@
   claim  = {Both questions of one `Commit` come from one commit, though HEAD moved after it was
             made.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_remap_asked.py -k test_a_commit_stays_the_commit_it_was_resolved_to_when_head_moves},
+}
+
+@misc{ratchet-new-glob-refusal-glob-respelled-as-every-file-it-matched-is-a-swap,
+  section = {exemptions},
+  title  = {The pure swap: the glob is gone and each file it matched is listed with its rule},
+  claim  = {The pure swap: the glob is gone and each file it matched is listed with its rule.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_glob_respelled_as_every_file_it_matched_is_a_swap},
+}
+
+@misc{ratchet-new-glob-refusal-glob-respelled-as-some-of-its-files-is-a-swap,
+  section = {exemptions},
+  title  = {The shard: the files converted since leave the list, so the exemption is narrower},
+  claim  = {The shard: the files converted since leave the list, so the exemption is narrower.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_glob_respelled_as_some_of_its_files_is_a_swap},
+}
+
+@misc{ratchet-new-glob-refusal-swap-is-told-in-one-line-naming-its-globs-and-the-files-it-lists,
+  section = {exemptions},
+  title  = {The note a stdout line carries, spelled from the result and not kept beside it},
+  claim  = {The note a stdout line carries, spelled from the result and not kept beside it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_swap_is_told_in_one_line_naming_its_globs_and_the_files_it_lists},
+}
+
+@misc{ratchet-new-glob-refusal-no-swap-is-a-result-with-nothing-removed-and-nothing-added,
+  section = {exemptions},
+  title  = {The absent case is a value of the same type, not a missing one},
+  claim  = {The absent case is a value of the same type, not a missing one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_no_swap_is_a_result_with_nothing_removed_and_nothing_added},
+}
+
+@misc{ratchet-new-glob-refusal-literal-the-glob-never-matched-is-no-swap,
+  section = {exemptions},
+  title  = {`src/x.py` is tracked but `tests/*` never matched it, so listing it widens the exemption},
+  claim  = {`src/x.py` is tracked but `tests/*` never matched it, so listing it widens the
+            exemption.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_literal_the_glob_never_matched_is_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-file-the-glob-never-matched-listed-with-no-rule-is-no-swap,
+  section = {exemptions},
+  title  = {With no rules to compare, a file no removed glob matched is still not one it re-spelled},
+  claim  = {With no rules to compare, a file no removed glob matched is still not one it re-spelled.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_file_the_glob_never_matched_listed_with_no_rule_is_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-literal-that-is-not-a-tracked-file-is-no-swap,
+  section = {exemptions},
+  title  = {A path the base does not track is not a file the glob matched},
+  claim  = {A path the base does not track is not a file the glob matched.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_literal_that_is_not_a_tracked_file_is_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-added-rule-is-no-swap,
+  section = {exemptions},
+  title  = {A literal carrying a rule the glob did not carry widens the exemption},
+  claim  = {A literal carrying a rule the glob did not carry widens the exemption.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_an_added_rule_is_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-rule-listed-twice-is-no-swap,
+  section = {exemptions},
+  title  = {A duplicated rule would count twice for one the glob carried once},
+  claim  = {A duplicated rule would count twice for one the glob carried once.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_rule_listed_twice_is_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-listing-files-beside-a-glob-that-stays-is-no-swap,
+  section = {exemptions},
+  title  = {No glob key is gone, so nothing was re-spelled},
+  claim  = {No glob key is gone, so nothing was re-spelled.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_listing_files_beside_a_glob_that_stays_is_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-glob-removed-with-nothing-listed-in-its-place-is-no-swap,
+  section = {exemptions},
+  title  = {Dropping the glob lists no file, so there is nothing re-spelled to name},
+  claim  = {Dropping the glob lists no file, so there is nothing re-spelled to name.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_glob_removed_with_nothing_listed_in_its_place_is_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-tracked-file-named-like-a-glob-is-no-literal-key,
+  section = {exemptions},
+  title  = {`tests/[ab].py` is a tracked name here, but as a key ruff reads it as a pattern},
+  claim  = {`tests/[ab].py` is a tracked name here, but as a key ruff reads it as a pattern.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_tracked_file_named_like_a_glob_is_no_literal_key},
+}
+
+@misc{ratchet-new-glob-refusal-new-glob-in-place-of-the-old-one-is-no-swap,
+  section = {exemptions},
+  title  = {A glob added is not a literal: the swap names literal keys only},
+  claim  = {A glob added is not a literal: the swap names literal keys only.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_new_glob_in_place_of_the_old_one_is_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-key-already-there-that-gained-a-rule-is-no-swap,
+  section = {exemptions},
+  title  = {The swap cannot carry a new rule on a key HEAD already had},
+  claim  = {The swap cannot carry a new rule on a key HEAD already had.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_key_already_there_that_gained_a_rule_is_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-swap-may-leave-another-key-as-it-was,
+  section = {exemptions},
+  title  = {The control: an untouched house key beside the swap does not spoil it},
+  claim  = {The control: an untouched house key beside the swap does not spoil it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_swap_may_leave_another_key_as_it_was},
+}
+
+@misc{ratchet-new-glob-refusal-unread-pyproject-is-no-swap,
+  section = {exemptions},
+  title  = {Unread is not a swap, before or after the change},
+  claim  = {Unread is not a swap, before or after the change.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_an_unread_pyproject_is_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-rules-that-are-not-a-list-are-no-swap,
+  section = {exemptions},
+  title  = {A key whose rules are one string, not a list, is not a table the count can read},
+  claim  = {A key whose rules are one string, not a list, is not a table the count can read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_rules_that_are_not_a_list_are_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-string-of-rules-is-not-read-as-a-list-of-its-letters,
+  section = {exemptions},
+  title  = {A glob whose rules are the string "ab" carries no rule "a" or "b" for a literal to repeat},
+  claim  = {A glob whose rules are the string "ab" carries no rule "a" or "b" for a literal to
+            repeat.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_string_of_rules_is_not_read_as_a_list_of_its_letters},
+}
+
+@misc{ratchet-new-glob-refusal-swap-with-no-file-converted-is-admitted-with-the-expanded-row-equal,
+  section = {exemptions},
+  title  = {Plain 1 to 3, expanded 3 to 3: admitted and named},
+  claim  = {Plain 1 to 3, expanded 3 to 3: admitted and named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_swap_with_no_file_converted_is_admitted_with_the_expanded_row_equal},
+}
+
+@misc{ratchet-new-glob-refusal-swap-with-files-converted-is-admitted-with-the-expanded-row-falling,
+  section = {exemptions},
+  title  = {Plain 1 to 2, expanded 3 to 2: the converted file is paydown, the rest is the swap},
+  claim  = {Plain 1 to 2, expanded 3 to 2: the converted file is paydown, the rest is the swap.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_swap_with_files_converted_is_admitted_with_the_expanded_row_falling},
+}
+
+@misc{ratchet-new-glob-refusal-swap-whose-expanded-row-rises-is-not-admitted,
+  section = {exemptions},
+  title  = {The first clause: whatever the keys say, a rising expanded row is refused},
+  claim  = {The first clause: whatever the keys say, a rising expanded row is refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_swap_whose_expanded_row_rises_is_not_admitted},
+}
+
+@misc{ratchet-new-glob-refusal-rise-whose-keys-are-no-swap-is-not-admitted,
+  section = {exemptions},
+  title  = {The third clause: an added literal the glob never matched is refused as any rise},
+  claim  = {The third clause: an added literal the glob never matched is refused as any rise.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_rise_whose_keys_are_no_swap_is_not_admitted},
+}
+
+@misc{ratchet-new-glob-refusal-fall-and-a-row-that-did-not-rise-are-not-swaps,
+  section = {exemptions},
+  title  = {Nothing to admit where the plain row did not rise},
+  claim  = {Nothing to admit where the plain row did not rise.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_fall_and_a_row_that_did_not_rise_are_not_swaps},
+}
+
+@misc{ratchet-new-glob-refusal-row-the-census-could-not-read-is-not-a-swap,
+  section = {exemptions},
+  title  = {UNREAD is not a number, so it is never a swap, nor is a row the census never made},
+  claim  = {UNREAD is not a number, so it is never a swap, nor is a row the census never made.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_row_the_census_could_not_read_is_not_a_swap},
+}
+
+@misc{ratchet-new-glob-refusal-swap-in-a-distributions-pyproject-reads-only-that-directorys-files,
+  section = {exemptions},
+  title  = {`hooks/pyproject.toml` keys are relative to `hooks/`, and a root `tests/c.py` is not one},
+  claim  = {`hooks/pyproject.toml` keys are relative to `hooks/`, and a root `tests/c.py` is not
+            one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_a_swap_in_a_distributions_pyproject_reads_only_that_directorys_files},
+}
+
+@misc{ratchet-new-glob-refusal-check-still-refuses-a-rise-that-is-no-swap,
+  section = {exemptions},
+  title  = {End to end: a literal outside the glob makes the plain rise a refusal again},
+  claim  = {End to end: a literal outside the glob makes the plain rise a refusal again.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_check_still_refuses_a_rise_that_is_no_swap},
+}
+
+@misc{ratchet-new-glob-refusal-check-admits-a-swap-when-the-base-listing-names-the-files-the-glob-matched,
+  section = {exemptions},
+  title  = {The plain row rises 1 to 3, nothing is refused, and `swap_notes` says it is a swap},
+  claim  = {The plain row rises 1 to 3, nothing is refused, and `swap_notes` says it is a swap.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_check_admits_a_swap_when_the_base_listing_names_the_files_the_glob_matched},
+}
+
+@misc{ratchet-new-glob-refusal-check-refuses-the-rise-when-the-base-listing-has-none-of-the-files,
+  section = {exemptions},
+  title  = {An empty base listing matches nothing, so no literal is a file the glob matched},
+  claim  = {An empty base listing matches nothing, so no literal is a file the glob matched. The
+            glob then counts as its rule once in the expanded row too, so that row rises
+            with the plain one and both are refused, plain first.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_check_refuses_the_rise_when_the_base_listing_has_none_of_the_files},
+}
+
+@misc{ratchet-new-glob-refusal-command-admits-a-swap-through-listings-read-from-two-revisions,
+  section = {exemptions},
+  title  = {End to end on archive extracts that have no `.git`: exit 0 and the swap is named},
+  claim  = {End to end on archive extracts that have no `.git`: exit 0 and the swap is named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_the_command_admits_a_swap_through_listings_read_from_two_revisions},
+}
+
+@misc{ratchet-new-glob-refusal-command-still-refuses-a-plain-rise-through-the-same-listings,
+  section = {exemptions},
+  title  = {The control: the same path, with a literal the glob never matched, exits 1},
+  claim  = {The control: the same path, with a literal the glob never matched, exits 1.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_new_glob_refusal.py -k test_the_command_still_refuses_a_plain_rise_through_the_same_listings},
+}
+
+@misc{ratchet-expanded-exemptions-listing-with-no-file-the-glob-matches-still-has-an-expanded-row-at-the-plain-count,
+  section = {exemptions},
+  title  = {The listing is known and empty: the expanded row is there, a glob counting as its rules},
+  claim  = {The listing is known and empty: the expanded row is there, a glob counting as its rules.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_a_listing_with_no_file_the_glob_matches_still_has_an_expanded_row_at_the_plain_count},
+}
+
+@misc{ratchet-expanded-exemptions-tracked-files-are-what-git-lists-and-a-non-checkout-is-an-error,
+  section = {exemptions},
+  title  = {A real repository lists its staged files, relative; a plain directory raises, never None},
+  claim  = {A real repository lists its staged files, relative; a plain directory raises, never
+            None.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_the_tracked_files_are_what_git_lists_and_a_non_checkout_is_an_error},
+}
+
+@misc{ratchet-expanded-exemptions-revision-is-listed-from-its-tree-and-not-from-the-index-or-the-working-tree,
+  section = {exemptions},
+  title  = {`rev` reads git objects: a file added after that commit is not in the revision's listing},
+  claim  = {`rev` reads git objects: a file added after that commit is not in the revision's
+            listing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_a_revision_is_listed_from_its_tree_and_not_from_the_index_or_the_working_tree},
+}
+
+@misc{ratchet-expanded-exemptions-unknown-revision-is-an-error-that-says-what-git-said,
+  section = {exemptions},
+  title  = {A revision git cannot resolve raises, naming the exit, rather than listing nothing},
+  claim  = {A revision git cannot resolve raises, naming the exit, rather than listing nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_an_unknown_revision_is_an_error_that_says_what_git_said},
+}
+
+@misc{ratchet-expanded-exemptions-listing-file-is-read-back-and-a-missing-one-is-an-error,
+  section = {exemptions},
+  title  = {The file a caller writes from `git ls-tree -z` is split on NUL; absent, it raises},
+  claim  = {The file a caller writes from `git ls-tree -z` is split on NUL; absent, it raises.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_a_listing_file_is_read_back_and_a_missing_one_is_an_error},
+}
+
+@misc{ratchet-rebaseline-command-needs-both-listings-and-exits-two-without-one,
+  section = {rebaseline},
+  title  = {W4229: no listing is no skipped row; the argument is required, so argparse exits 2},
+  claim  = {W4229: no listing is no skipped row; the argument is required, so argparse exits 2.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_rebaseline.py -k test_the_command_needs_both_listings_and_exits_two_without_one},
+}
+
+@misc{ratchet-rebaseline-command-exits-one-naming-a-listing-it-cannot-read,
+  section = {rebaseline},
+  title  = {A listing file that is not there is an error line and exit 1, never rows left out},
+  claim  = {A listing file that is not there is an error line and exit 1, never rows left out.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_rebaseline.py -k test_the_command_exits_one_naming_a_listing_it_cannot_read},
+}
+
+@misc{ratchet-expanded-exemptions-census-asks-its-lister-for-each-repositorys-files,
+  section = {exemptions},
+  title  = {The lister is the seam: the files it returns are the ones the expanded row counts},
+  claim  = {The lister is the seam: the files it returns are the ones the expanded row counts.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_a_census_asks_its_lister_for_each_repositorys_files},
+}
+
+@misc{ratchet-expanded-exemptions-census-command-hands-its-lister-the-repository-it-was-given,
+  section = {exemptions},
+  title  = {`--repo` censuses one repository with the files its lister names, not the index's},
+  claim  = {`--repo` censuses one repository with the files its lister names, not the index's.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_the_census_command_hands_its_lister_the_repository_it_was_given},
+}
+
+@misc{ratchet-expanded-exemptions-empty-revision-is-an-error-and-never-the-index,
+  section = {exemptions},
+  title  = {The revision is required: an empty one does not fall back to listing the index},
+  claim  = {The revision is required: an empty one does not fall back to listing the index.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_an_empty_revision_is_an_error_and_never_the_index},
 }

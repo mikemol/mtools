@@ -20,12 +20,13 @@ import tempfile
 from pathlib import Path
 from typing import cast
 
-from mikemol.ratchet import declaration, entries, kinds, starting, treesguard, trend
+from mikemol.ratchet import declaration, entries, fleetcensus, kinds, starting, treesguard, trend
 from mikemol.ratchet.census import CensusUnavailableError, run_ruff
 from mikemol.ratchet.core import ratchet, read_baseline, write_baseline
 from mikemol.ratchet.declaration import DeclarationError
 from mikemol.ratchet.expression import ExpressionError
 from mikemol.ratchet.fleetcensus import (
+    ListingError,
     Row,
     census,
     census_repo,
@@ -138,8 +139,13 @@ def _entry_lines(rows: list[Row], where: Path, single: bool) -> list[str]:
     return lines
 
 
-def _census_main(argv: list[str]) -> int:
+def census_main(argv: list[str], lister: fleetcensus.Lister = fleetcensus.listing_of_index) -> int:
     """Run `mikemol-ratchet census ROOT`: list every ratchet file under the root (W1907).
+
+    Args:
+        argv: the arguments after `census`.
+        lister: asks a repository for its tracked files, git's index by default; a test passes its
+            own, so no census reaches git on its own.
 
     Returns:
         0, after one line per ratchet file and a count.
@@ -166,9 +172,9 @@ def _census_main(argv: list[str]) -> int:
     where = Path(str(opts["root"]))
     count = int(str(opts["trend"]))
     try:
-        rows = census_repo(where) if opts["repo"] else census(where)
+        rows = census_repo(where, lister(where)) if opts["repo"] else census(where, lister)
         dead = tombstones(where) if opts["repo"] else tombstones_under(where)
-    except (DeclarationError, ExpressionError) as fault:
+    except (DeclarationError, ExpressionError, ListingError) as fault:
         sys.stderr.write(f"mikemol-ratchet census: {fault}\n")
         return 1
     if opts["entries"]:
@@ -302,7 +308,7 @@ def _trees_main(argv: list[str]) -> int:
 
 _SUBCOMMANDS = {
     _REMAP: _remap_main,
-    _CENSUS: _census_main,
+    _CENSUS: census_main,
     _REBASELINES: rebaselines_main,
     _DECLARE: _declare_main,
     _RETIRED: _retired_main,

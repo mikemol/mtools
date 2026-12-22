@@ -30,9 +30,10 @@ would show fewer ratchets after a baseline broke.
 
 import os
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 from mikemol.procrun.proc import capture
 
@@ -49,24 +50,81 @@ _PRUNED = frozenset(
 EXPANDED = "exemption-expanded"
 
 
-def tracked_files(repo: Path) -> list[str] | None:
-    """List the files git tracks in a repository, relative to it (W2481).
+class ListingError(Exception):
+    """The files a repository tracks could not be listed from git; the message says why."""
 
-    ⚑ THE EXPANDED EXEMPTION COUNT NEEDS THE TRACKED FILES (W2387): a glob key stands for each file
-    it matches, and only git says which files are the repository's. A repository git cannot list
-    (no `git`, not a checkout) gives None, so the expanded row is left out and never read as zero.
+
+def _split(listing: str) -> list[str]:
+    return [path for path in listing.split("\0") if path]
+
+
+def _listing(repo: Path, argv: list[str]) -> list[str]:
+    try:
+        done = capture(["git", "-C", str(repo), *argv], cwd=repo)
+    except OSError as fault:
+        msg = f"cannot run git in {repo}: {fault}"
+        raise ListingError(msg) from fault
+    if done.returncode != 0:
+        msg = f"git {argv[0]} failed in {repo} (exit {done.returncode}): {done.stderr.strip()}"
+        raise ListingError(msg)
+    return _split(done.stdout)
+
+
+def listing_at(repo: Path, rev: str) -> list[str]:
+    """List the files a revision of a repository tracks, relative to it, from git objects.
+
+    ⚑ THE EXPANDED EXEMPTION COUNT NEEDS THE TRACKED FILES (W2387, W4229): a glob key stands for
+    each file it matches, and only git says which files are the repository's. There is NO "could
+    not list" value: a listing that cannot be read raises, because the one that returned None let
+    the expanded rows go missing in a gate whose trees had no `.git` and the rule that reads them
+    refused nothing (W4226, W2482). This reads `rev`'s tree (`ls-tree`), never a working tree; the
+    index is `listing_of_index`, a second function so that a caller cannot reach one mode by
+    leaving an argument out.
 
     Returns:
-        the tracked paths, or None when git could not list them.
+        the tracked paths; a revision git does not know raises `ListingError`, as does a directory
+        that is no repository.
+
+    """
+    return _listing(repo, ["ls-tree", "-r", "--name-only", "-z", rev])
+
+
+def listing_of_index(repo: Path) -> list[str]:
+    """List the files a repository's index tracks, relative to it, from git objects.
+
+    Returns:
+        the tracked paths; a directory that is no repository raises `ListingError`.
+
+    """
+    return _listing(repo, ["ls-files", "-z"])
+
+
+Lister = Callable[[Path], Sequence[str]]
+"""What a census asks for a repository's tracked files; a test hands in its own."""
+
+
+class Tree(NamedTuple):
+    """A directory and the files its repository tracks there, the two a census reads together."""
+
+    path: Path
+    files: Sequence[str]
+
+
+def read_listing(path: Path) -> list[str]:
+    """Read a listing a caller wrote from `git ls-tree -r --name-only -z`.
+
+    Returns:
+        the paths, in file order.
+
+    Raises:
+        ListingError: when the file is missing or cannot be read as text.
 
     """
     try:
-        done = capture(["git", "-C", str(repo), "ls-files", "-z"], cwd=repo)
-    except OSError:
-        return None
-    if done.returncode != 0:
-        return None
-    return [path for path in done.stdout.split("\0") if path]
+        return _split(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError) as fault:
+        msg = f"cannot read the listing {path}: {fault}"
+        raise ListingError(msg) from fault
 
 
 @dataclass(frozen=True)
@@ -181,7 +239,7 @@ def suppression_rows(repo: Path) -> list[Row]:
     return [Row(repo.name, "*.py", "suppression", total, kinds.FLOOR)] if seen else []
 
 
-def exemption_rows(repo: Path, tracked: list[str] | None = None) -> list[Row]:
+def exemption_rows(repo: Path, tracked: Sequence[str]) -> list[Row]:
     """List one `exemption` row per pyproject the repository carries (W2139).
 
     ⚑ AN EXEMPTION IS DEBT MOVED, NOT DEBT PAID (operator 2026-10-25): a counted allowlist entry
@@ -191,7 +249,8 @@ def exemption_rows(repo: Path, tracked: list[str] | None = None) -> list[Row]:
     linked one, which is never read through (W2306).
 
     ⚑ THE EXPANDED COUNT IS A SECOND ROW UNDER A NEW NAME (W2481, W2387): given the tracked files
-    (`tracked_files`), each pyproject also gets an `exemption-expanded` row whose value is
+    (`listing_of_index` or `listing_at`, required: no caller may leave it out), each pyproject
+    also gets an `exemption-expanded` row whose value is
     `exemptions.count` with a glob key counted once per tracked file it matches, those files read
     relative to the pyproject's directory. The `exemption` row keeps its value, so no recorded
     baseline moves; a repository that holds a glob only differs between the two rows.
@@ -214,12 +273,11 @@ def exemption_rows(repo: Path, tracked: list[str] | None = None) -> list[Row]:
             value = None if text is None else exemptions.count(text)
             relative = path.relative_to(repo).as_posix()
             rows.append(Row(repo.name, relative, "exemption", value, kinds.FLOOR))
-            if tracked is not None:
-                here = path.parent.relative_to(repo).as_posix()
-                prefix = "" if here == "." else f"{here}/"
-                local = [t.removeprefix(prefix) for t in tracked if t.startswith(prefix)]
-                expanded = None if text is None else exemptions.count(text, local)
-                rows.append(Row(repo.name, relative, EXPANDED, expanded, kinds.FLOOR))
+            here = path.parent.relative_to(repo).as_posix()
+            prefix = "" if here == "." else f"{here}/"
+            local = [t.removeprefix(prefix) for t in tracked if t.startswith(prefix)]
+            expanded = None if text is None else exemptions.count(text, local)
+            rows.append(Row(repo.name, relative, EXPANDED, expanded, kinds.FLOOR))
     return [*rows, *suppression_rows(repo)]
 
 
@@ -232,8 +290,13 @@ def _declared_row(repo: Path, item: declaration.Declared) -> Row:
     )
 
 
-def census_repo(repo: Path) -> list[Row]:
+def census_repo(repo: Path, tracked: Sequence[str]) -> list[Row]:
     """List every ratchet file in ONE repository (W1923).
+
+    Args:
+        repo: the repository's directory.
+        tracked: the files it tracks (`listing_of_index`, `listing_at`), which the expanded
+            exemption rows count.
 
     ⚑ A GATE CENSUSES ITS OWN REPOSITORY AND NO OTHER. The operator's ruling (host transcript
     695f3e0a, line 84035): repos must not be aware that sibling checkouts exist. A repository's own
@@ -251,7 +314,6 @@ def census_repo(repo: Path) -> list[Row]:
 
     """
     declared = declaration.read(repo)
-    tracked = tracked_files(repo)
     if declared is not None:
         return [*(_declared_row(repo, item) for item in declared), *exemption_rows(repo, tracked)]
     rows: list[Row] = []
@@ -299,11 +361,16 @@ def tombstones_under(root: Path) -> list[str]:
     return [line for repo in repos_under(root) for line in tombstones(repo)]
 
 
-def census(root: Path) -> list[Row]:
+def census(root: Path, lister: Lister = listing_of_index) -> list[Row]:
     """List every ratchet file in every repository under a root.
+
+    Args:
+        root: the directory whose repositories are read.
+        lister: asks a repository for its tracked files; a test passes its own, and git is the
+            default, so a directory that is no repository raises `ListingError`.
 
     Returns:
         one row per file whose name is a ratchet kind, repository by repository.
 
     """
-    return [row for repo in repos_under(root) for row in census_repo(repo)]
+    return [row for repo in repos_under(root) for row in census_repo(repo, lister(repo))]

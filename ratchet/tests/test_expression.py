@@ -19,6 +19,7 @@ from mikemol.ratchet import cli, declaration, expression, fleetcensus
 if TYPE_CHECKING:
     from pathlib import Path
 
+
 _HEADER = "letter\tmismatch\tjoined\tunjudged\tfreeform\n"
 _COLUMNS = ["mismatch", "joined", "unjudged", "freeform"]
 # `rows` is the entry count with a .tsv's HEADER NOT COUNTED (W1992: a header is not an entry, and
@@ -121,7 +122,7 @@ def test_the_census_uses_the_declared_expression_and_the_command_refuses_a_typo(
         "columns": _COLUMNS,
     }
     _declare(tmp_path, good)
-    assert [r.value for r in fleetcensus.census_repo(tmp_path)] == [1]
+    assert [r.value for r in fleetcensus.census_repo(tmp_path, [])] == [1]
     _declare(tmp_path, {**good, "columns": ["unjudgd"]})
-    assert cli.main(["census", "--repo", str(tmp_path)]) == 1
+    assert cli.census_main(["--repo", str(tmp_path)], lister=lambda _repo: []) == 1
     assert "unjudgd" in capsys.readouterr().err

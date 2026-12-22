@@ -35,7 +35,16 @@ entry with `old` 0 and `new` N; a birth at zero needs nothing (W2024's birth jud
 A declaration that can be deleted or edited afterwards would make the rise it excused a baseline
 someone edited, which is exactly what an entry exists to prevent.
 
-CONSUMED BY: `mikemol-ratchet rebaselines --repo DIR --before DIR`.
+⚑ A GLOB RE-SPELLED AS ITS FILES IS AN ADMITTED RISE, NOT A WAIVER (W4216, operator 2026-12-22): a
+plain `exemption` count rises when a glob key becomes the literal files it matched, though the
+exemption is no wider, and a package can then pay a glob down in shards (convert some files,
+list the rest, land, repeat). `swaps` admits that rise only when the `exemption-expanded` row did
+not rise, a glob key is gone, and every key added is a literal path the glob matched at the base
+carrying no rule it did not carry (`exemptions.swap`); any other plain rise is refused as before.
+The command names each admitted swap on stdout, so the plain row never reads as paydown.
+
+CONSUMED BY: `mikemol-ratchet rebaselines --repo DIR --repo-files FILE --before DIR --before-files
+FILE`, the two listings being `git ls-tree -r --name-only -z` of each tree's revision (W4229).
 """
 
 import argparse
@@ -55,7 +64,7 @@ _WARRANT = re.compile(r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}:[0-9]+$")
 _NO_KEYS = "[tool.ruff.lint.per-file-ignores]\n"
 
 
-def new_glob_refusals(repo: Path, before: Path) -> list[str]:
+def new_glob_refusals(repo: fleetcensus.Tree, before: fleetcensus.Tree) -> list[str]:
     """Name every pyproject that gained a glob key its tree before did not have (W2484, W2387).
 
     ⚑ A GLOB KEY HIDES HOW MANY ENTRIES IT HOLDS: collapsing a file's keys into `tests/*.py` lowers
@@ -70,12 +79,12 @@ def new_glob_refusals(repo: Path, before: Path) -> list[str]:
 
     """
     found: list[str] = []
-    for row in fleetcensus.census_repo(repo):
+    for row in fleetcensus.census_repo(repo.path, repo.files):
         if row.kind != "exemption":
             continue
-        was = before / row.ratchet
+        was = before.path / row.ratchet
         try:
-            now_text = (repo / row.ratchet).read_text(encoding="utf-8")
+            now_text = (repo.path / row.ratchet).read_text(encoding="utf-8")
             head_text = was.read_text(encoding="utf-8") if was.is_file() else _NO_KEYS
         except (OSError, UnicodeDecodeError):
             continue
@@ -85,6 +94,70 @@ def new_glob_refusals(repo: Path, before: Path) -> list[str]:
             for key in exemptions.new_globs(head_text, now_text) or []
         )
     return found
+
+
+def swaps(
+    repo: fleetcensus.Tree,
+    before: fleetcensus.Tree,
+    was: Mapping[str, int | None],
+    now: Mapping[str, int | None],
+) -> dict[str, exemptions.Swap]:
+    """Name each pyproject whose plain exemption rise is a glob re-spelled as its files (W4216).
+
+    ⚑ AN ADMITTED RISE, NEVER A WAIVER (operator 2026-12-22, relayed by the host): a plain
+    `exemption` count rises when a glob key is replaced by the literal files it matched, though the
+    exemption is no wider. It is admitted only when all three hold: the `exemption-expanded` row did
+    not rise, a glob key is gone, and every key added is a literal path the glob matched among the
+    tracked files at the base, carrying no rule the glob did not (`exemptions.swap`). Any other
+    plain rise is judged as before. Nothing is typed into a baseline.
+
+    Args:
+        repo: the tree with the change.
+        before: the same tree before it.
+        was: the ratchet values of `before`.
+        now: the ratchet values of `repo`.
+
+    Returns:
+        pyproject path to its swap; empty when none qualifies. The files a glob matched are
+        `before.files`, read from git objects by the caller.
+
+    """
+    found: dict[str, exemptions.Swap] = {}
+    for row in fleetcensus.census_repo(repo.path, repo.files):
+        path = row.ratchet
+        expanded = f"{path}#{fleetcensus.EXPANDED}"
+        old, new = was.get(path), now.get(path)
+        old_wide, new_wide = was.get(expanded), now.get(expanded)
+        if row.kind != "exemption" or old is None or new is None:
+            continue
+        if old_wide is None or new_wide is None or new <= old or new_wide > old_wide:
+            continue
+        here = Path(path).parent.as_posix()
+        prefix = "" if here == "." else f"{here}/"
+        local = [name.removeprefix(prefix) for name in before.files if name.startswith(prefix)]
+        try:
+            head_text = (before.path / path).read_text(encoding="utf-8")
+            work_text = (repo.path / path).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        respelled = exemptions.swap(head_text, work_text, local)
+        if respelled.gone:
+            found[path] = respelled
+    return found
+
+
+def swap_notes(repo: fleetcensus.Tree, before: fleetcensus.Tree) -> list[str]:
+    """Spell each admitted swap as a line, so a rise in the plain row never reads as paydown.
+
+    Returns:
+        one line per swapped pyproject, in path order.
+
+    """
+    found = swaps(repo, before, values(before), values(repo))
+    return [
+        f"{path}: exemption swap admitted, not paydown: {respelled.note()}"
+        for path, respelled in sorted(found.items())
+    ]
 
 
 class RebaselineError(ValueError):
@@ -153,7 +226,7 @@ def read(repo: Path) -> list[Rebaseline]:
     return [_entry(item, where) for where, item in enumerate(items, start=1)]
 
 
-def values(repo: Path) -> dict[str, int | None]:
+def values(repo: fleetcensus.Tree) -> dict[str, int | None]:
     """Read every ratchet value of a repository, by the path of its file.
 
     ⚑ THE EXPANDED EXEMPTION ROW HAS ITS OWN KEY (W2481, github-cb): it shares its pyproject's path
@@ -166,7 +239,7 @@ def values(repo: Path) -> dict[str, int | None]:
         could not be read.
 
     """
-    return {_key_of(row): row.value for row in fleetcensus.census_repo(repo)}
+    return {_key_of(row): row.value for row in fleetcensus.census_repo(repo.path, repo.files)}
 
 
 def _key_of(row: fleetcensus.Row) -> str:
@@ -242,7 +315,7 @@ def lost(before: Sequence[Rebaseline], after: Sequence[Rebaseline]) -> list[str]
     ]
 
 
-def check(repo: Path, before: Path) -> list[str]:
+def check(repo: fleetcensus.Tree, before: fleetcensus.Tree) -> list[str]:
     """Compare a repository's ratchets with the same repository before the change.
 
     Returns:
@@ -252,13 +325,15 @@ def check(repo: Path, before: Path) -> list[str]:
         cannot be trusted raises as `census_repo` does.
 
     """
-    now_entries = read(repo)
+    now_entries = read(repo.path)
     was, now = values(before), values(repo)
-    retired = {r.path for r in declaration.read_retired(repo)}
+    swapped = swaps(repo, before, was, now)
+    judged = {path: value for path, value in now.items() if path not in swapped}
+    retired = {r.path for r in declaration.read_retired(repo.path)}
     return [
-        *refusals(was, now, now_entries),
+        *refusals(was, judged, now_entries),
         *vanished(was, now, retired),
-        *lost(read(before), now_entries),
+        *lost(read(before.path), now_entries),
         *new_glob_refusals(repo, before),
     ]
 
@@ -267,7 +342,7 @@ EXIT_UNJUDGED = 7
 """The exit for a check that could not judge: a staged value could not be read (nemik:W2088)."""
 
 
-def unjudged(repo: Path) -> list[str]:
+def unjudged(repo: fleetcensus.Tree) -> list[str]:
     """Name every ratchet whose value in the tree with the change could not be read.
 
     ⚑ A VALUE THAT CANNOT BE READ IS NOT A CLEAN ONE (nemik-6f, found in github-14's cold review
@@ -287,25 +362,51 @@ def unjudged(repo: Path) -> list[str]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run `mikemol-ratchet rebaselines --repo DIR --before DIR`.
+    """Run `mikemol-ratchet rebaselines` over two trees and the file listings each came from.
+
+    The flags are `--repo DIR --repo-files FILE --before DIR --before-files FILE`.
+
+    ⚑ THE FILE LISTINGS ARE REQUIRED AND COME FROM GIT OBJECTS (W4229, host ruling on W4226): the
+    expanded exemption rows and the swap rule count the tracked files, and a tree handed over as an
+    archive extract has no `.git` to ask. Each listing is `git ls-tree -r --name-only -z REV` of the
+    revision that tree was made from; a missing or unreadable one is an error, never a row left out.
 
     Returns:
         0 when every rise is declared; 1 with each unexplained rise printed, or when a file
-        cannot be trusted; 7 (`EXIT_UNJUDGED`) when a ratchet in the changed tree could not be
-        read, whether or not a rise was also found.
+        cannot be trusted or a listing cannot be read; 2 when an argument is missing; 7
+        (`EXIT_UNJUDGED`) when a ratchet in the changed tree could not be read, whether or not a
+        rise was also found.
 
     """
     parser = argparse.ArgumentParser(prog="mikemol-ratchet rebaselines")
     parser.add_argument("--repo", type=Path, required=True, help="the tree with the change")
+    parser.add_argument(
+        "--repo-files", type=Path, required=True, help="its tracked files, NUL-separated"
+    )
     parser.add_argument("--before", type=Path, required=True, help="the same tree before it")
+    parser.add_argument(
+        "--before-files", type=Path, required=True, help="its tracked files, NUL-separated"
+    )
     opts: dict[str, object] = vars(parser.parse_args(list(sys.argv[1:] if argv is None else argv)))
     try:
-        lines = check(Path(str(opts["repo"])), Path(str(opts["before"])))
-        unread = unjudged(Path(str(opts["repo"])))
-    except (DeclarationError, expression.ExpressionError, RebaselineError) as fault:
+        repo = fleetcensus.Tree(
+            Path(str(opts["repo"])), fleetcensus.read_listing(Path(str(opts["repo_files"])))
+        )
+        before = fleetcensus.Tree(
+            Path(str(opts["before"])), fleetcensus.read_listing(Path(str(opts["before_files"])))
+        )
+        lines = check(repo, before)
+        unread = unjudged(repo)
+        notes = swap_notes(repo, before)
+    except (
+        DeclarationError,
+        expression.ExpressionError,
+        RebaselineError,
+        fleetcensus.ListingError,
+    ) as fault:
         sys.stderr.write(f"mikemol-ratchet rebaselines: {fault}\n")
         return 1
-    for line in [*lines, *unread]:
+    for line in [*notes, *lines, *unread]:
         sys.stdout.write(f"{line}\n")
     if unread:
         return EXIT_UNJUDGED

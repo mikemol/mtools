@@ -77,9 +77,9 @@ def test_census_entries_prints_one_json_line_per_entry_of_a_named_kind_and_none_
     (repo / "ratchet-preview.txt").write_text("k1\nk2\n", encoding="utf-8")
     (repo / "pyproject.toml").write_text("[tool.ruff]\n", encoding="utf-8")
     (repo / "a.py").write_text("x = 1  # " + "noqa: E501\n", encoding="utf-8")
-    assert cli.main(["census", "--repo", str(repo)]) == 0
+    assert cli.census_main(["--repo", str(repo)], lister=lambda _repo: []) == 0
     assert "alpha *.py suppression value=1 " in capsys.readouterr().out
-    assert cli.main(["census", "--entries", "--repo", str(repo)]) == 0
+    assert cli.census_main(["--entries", "--repo", str(repo)], lister=lambda _repo: []) == 0
     assert capsys.readouterr().out.splitlines() == [
         entries.as_json("ratchet-preview.txt", "preview", entries.Entry("k1", None, None)),
         entries.as_json("ratchet-preview.txt", "preview", entries.Entry("k2", None, None)),
@@ -119,13 +119,13 @@ def test_census_entries_lists_the_exemption_row_and_its_count_is_the_census_valu
     repo = tmp_path / "alpha"
     repo.mkdir()
     (repo / "pyproject.toml").write_text(_PYPROJECT, encoding="utf-8")
-    assert cli.main(["census", "--entries", "--repo", str(repo)]) == 0
+    assert cli.census_main(["--entries", "--repo", str(repo)], lister=lambda _repo: []) == 0
     printed = capsys.readouterr().out.splitlines()
     assert printed[0] == entries.as_json(
         "pyproject.toml", "exemption", entries.Entry("a.py/D1", "a.py", "D1")
     )
     assert len(printed) == len(entries.exemption_entries(repo / "pyproject.toml") or [])
-    assert cli.main(["census", "--repo", str(repo)]) == 0
+    assert cli.census_main(["--repo", str(repo)], lister=lambda _repo: []) == 0
     assert f"alpha pyproject.toml exemption value={len(printed)} " in capsys.readouterr().out
 
 
@@ -156,9 +156,9 @@ def test_a_linked_pyproject_is_unread_by_the_census_and_lists_nothing(
     pyproject = repo / "pyproject.toml"
     pyproject.write_text(_PYPROJECT, encoding="utf-8")
     monkeypatch.setattr(Path, "is_symlink", _named_pyproject)
-    assert cli.main(["census", "--repo", str(repo)]) == 0
+    assert cli.census_main(["--repo", str(repo)], lister=lambda _repo: []) == 0
     assert "alpha pyproject.toml exemption value=UNREAD " in capsys.readouterr().out
-    assert cli.main(["census", "--entries", "--repo", str(repo)]) == 0
+    assert cli.census_main(["--entries", "--repo", str(repo)], lister=lambda _repo: []) == 0
     assert not capsys.readouterr().out
 
 
@@ -201,7 +201,7 @@ def test_census_entries_lists_a_declared_row_by_its_declared_expression(
         ],
     }
     (repo / "ratchets.json").write_text(json.dumps(declared), encoding="utf-8")
-    assert cli.main(["census", "--entries", "--repo", str(repo)]) == 0
+    assert cli.census_main(["--entries", "--repo", str(repo)], lister=lambda _repo: []) == 0
     assert capsys.readouterr().out.splitlines() == [
         entries.as_json("failing.tsv", "debt", entries.Entry("p\t2\t1", None, None))
     ]

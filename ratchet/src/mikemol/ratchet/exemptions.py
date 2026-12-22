@@ -5,6 +5,7 @@
     count(pyproject_text)   # 3 for two files holding three rules between them; None if unread
     count(text, tracked)    # a glob key counts once per tracked file it matches (W2387)
     new_globs(head, work)   # the glob keys the working text has and HEAD's did not
+    swap(head, work, tracked)   # a note when a glob was re-spelled as the literal files it matched
     suppressions(source)    # 1 for a Python source with one `# noqa` or `# type: ignore` comment
 
 ⚑ A PER-FILE EXEMPTION MOVES DEBT OUT OF A COUNTED FILE (operator 2026-10-25): the ratchet counts
@@ -37,7 +38,7 @@ import re
 import tokenize
 import tomllib
 from collections.abc import Sequence
-from typing import cast
+from typing import NamedTuple, cast
 
 _SUPPRESSION = re.compile(r"#\s*(noqa\b|type:\s*ignore\b|ruff:\s*(noqa|ignore)\b)")
 _GLOB = re.compile(r"[*?\[]")
@@ -157,3 +158,102 @@ def new_globs(head_text: str, work_text: str) -> list[str] | None:
     if head is None or work is None:
         return None
     return [key for key in work if _GLOB.search(key) and key not in head]
+
+
+def _lists(table: dict[str, object]) -> bool:
+    return all(isinstance(rules, list) for rules in table.values())
+
+
+def _rules(table: dict[str, object], key: str) -> list[str]:
+    return [str(rule) for rule in cast("list[object]", table[key])]
+
+
+def _swapped_for(
+    key: str,
+    head: dict[str, object],
+    work: dict[str, object],
+    gone: Sequence[str],
+    tracked: Sequence[str],
+) -> bool:
+    """Say whether an added key is a literal one of the removed globs matched, with no new rule.
+
+    Returns:
+        True when the key is no glob, is a tracked path, and some removed glob matches it, and its
+        rules are distinct and all carried by the removed globs that match it.
+
+    """
+    matching = [glob for glob in gone if fnmatch.fnmatchcase(key, glob)]
+    rules = _rules(work, key)
+    carried = {rule for glob in matching for rule in _rules(head, glob)}
+    return (
+        not _GLOB.search(key)
+        and key in tracked
+        and bool(matching)
+        and len(rules) == len(set(rules))
+        and set(rules) <= carried
+    )
+
+
+def _unchanged_or_fewer(key: str, head: dict[str, object], work: dict[str, object]) -> bool:
+    return set(_rules(work, key)) <= set(_rules(head, key)) and len(_rules(work, key)) <= len(
+        _rules(head, key)
+    )
+
+
+class Swap(NamedTuple):
+    """The glob keys a change removed and the literal keys it added in their place.
+
+    No glob removed (`gone` empty) is no swap: it is also what an unread pyproject reads as, so
+    a caller asks `gone`, never for a missing value.
+    """
+
+    gone: tuple[str, ...]
+    added: tuple[str, ...]
+
+    def note(self) -> str:
+        """Say the swap in one line.
+
+        Returns:
+            the removed globs and how many literal keys stand in their place.
+
+        """
+        return f"glob key(s) {', '.join(self.gone)} swapped for {len(self.added)} literal key(s)"
+
+
+NOT_A_SWAP = Swap((), ())
+
+
+def swap(head_text: str, work_text: str, tracked: Sequence[str]) -> Swap:
+    """Name the glob-to-literal swap the working pyproject makes against HEAD's, if it is one.
+
+    ⚑ A SWAP IS DEBT RE-SPELLED, NOT MOVED OR PAID (operator 2026-12-22, relayed by the host): a
+    glob key stands for every file it matches, so spelling those files one by one keeps the
+    exemption exactly as wide as it was, and lets a package pay it down in shards. It is a swap
+    only when a glob key is gone, every key added is a literal path that a removed glob matched
+    among the TRACKED files at the base and carries no rule the glob did not carry, and no key
+    that was already there gained a rule. The caller still requires the expanded count not to
+    rise.
+
+    Args:
+        head_text: the pyproject before the change.
+        work_text: the pyproject after it.
+        tracked: the tracked files at the base, relative to the pyproject.
+
+    Returns:
+        the removed globs and the literal keys added, or `NOT_A_SWAP` when this is not a swap
+        (including when either text is unread).
+
+    """
+    head, work = _table(head_text), _table(work_text)
+    if head is None or work is None or not _lists(head) or not _lists(work):
+        return NOT_A_SWAP
+    gone = [key for key in head if key not in work and _GLOB.search(key)]
+    added = [key for key in work if key not in head]
+    kept = [key for key in work if key in head]
+    if not added:
+        return NOT_A_SWAP
+    if not all(_swapped_for(key, head, work, gone, tracked) for key in added):
+        return NOT_A_SWAP
+    if not all(_unchanged_or_fewer(key, head, work) for key in kept):
+        return NOT_A_SWAP
+    return Swap(tuple(gone), tuple(added))

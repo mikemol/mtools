@@ -44,8 +44,10 @@ def document(repo: Path) -> tuple[str, list[str]]:
             f"{declaration.NAME}: {repo.name} already declares its ratchets; it is not overwritten"
         )
         raise declaration.DeclarationError(msg)
+    # The exemption rows are no declarable kind (`KIND_NAMES` skips them below), so the files they
+    # would count are not needed: an empty listing here is a statement, not a missing one.
     by_path: dict[str, fleetcensus.Row] = {
-        row.ratchet: row for row in fleetcensus.census_repo(repo)
+        row.ratchet: row for row in fleetcensus.census_repo(repo, [])
     }
     offered: list[dict[str, str]] = []
     notes: list[str] = []

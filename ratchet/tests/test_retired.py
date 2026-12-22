@@ -112,7 +112,7 @@ def test_the_census_prints_tombstones_after_the_rows_and_a_retired_file_is_no_ro
     (tmp_path / "live.txt").write_text("a\nb\n", encoding="utf-8")
     (tmp_path / "old.txt").write_text("a\n", encoding="utf-8")
     _declare(tmp_path, [{"path": "live.txt", "kind": "baseline"}], [_entry()])
-    assert cli.main(["census", "--repo", str(tmp_path)]) == 0
+    assert cli.census_main(["--repo", str(tmp_path)], lister=lambda _repo: []) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[0].endswith("live.txt baseline value=2 floor=0 guessed=0")
     assert out[1].endswith("old.txt retired reason=paid-to-zero-and-removed sha=abc1234")

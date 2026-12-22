@@ -59,13 +59,19 @@ def test_the_written_offer_is_read_back_by_the_census_as_declared_and_unchanged(
     """The round trip: the same files, kinds and values, now declared and no longer guessed."""
     repo = _repo(tmp_path)
     guessed = [
-        row for row in fleetcensus.census_repo(repo) if row.kind in {"debt", "baseline", "preview"}
+        row
+        for row in fleetcensus.census_repo(repo, [])
+        if row.kind in {"debt", "baseline", "preview"}
     ]
     text, _notes = starting.document(repo)
     starting.write(repo, text)
-    declared = fleetcensus.census_repo(repo)
+    declared = fleetcensus.census_repo(repo, [])
     assert declared
-    assert all(row.guessed is False for row in declared if row.kind != "exemption")
+    assert all(
+        row.guessed is False
+        for row in declared
+        if row.kind not in {"exemption", fleetcensus.EXPANDED}
+    )
     key = [(row.ratchet, row.kind, row.value) for row in declared if row.guessed is False]
     wanted = [(r.ratchet, r.kind, r.value) for r in guessed if r.value is not None]
     assert sorted(key) == sorted(wanted)
