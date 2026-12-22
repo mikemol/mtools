@@ -300,12 +300,50 @@ def test_the_reason_reads_both_files_and_a_missing_one_gives_none(tmp_path: Path
 
 
 def test_the_path_is_the_environment_override_else_the_nemik_cache(
-    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The environment names the file; without it luthen's export tree holds it."""
+    """The environment names the file; without it luthen's export tree holds it.
+
+    W4144: the home is a temporary one, so a staged round on the host this runs on cannot decide it.
+    """
+    monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv(round_wire.ENV, "/x/round.json")
     assert str(round_wire.round_path()) == "/x/round.json"
     monkeypatch.delenv(round_wire.ENV)
+    assert round_wire.round_path().parts[-3:] == ("luthen", "nemik-export", "round.json")
+
+
+def test_a_staged_round_is_read_before_the_served_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4144: luthen writes the round into `nemik-export.staging` first, the newer copy."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv(round_wire.ENV, raising=False)
+    staged = tmp_path / ".local/share/luthen/nemik-export.staging/round.json"
+    staged.parent.mkdir(parents=True)
+    staged.write_text("{}", encoding="utf-8")
+    assert round_wire.round_path() == staged
+
+
+def test_the_environment_override_still_wins_over_a_staged_round(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4144: MIKEMOL_ROUND_FILE is first even when a staged round exists."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    staged = tmp_path / ".local/share/luthen/nemik-export.staging/round.json"
+    staged.parent.mkdir(parents=True)
+    staged.write_text("{}", encoding="utf-8")
+    monkeypatch.setenv(round_wire.ENV, "/x/round.json")
+    assert str(round_wire.round_path()) == "/x/round.json"
+
+
+def test_a_staging_directory_with_no_round_in_it_falls_back_to_the_served_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4144: only a staged round FILE is preferred, an empty staging directory is not."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv(round_wire.ENV, raising=False)
+    (tmp_path / ".local/share/luthen/nemik-export.staging").mkdir(parents=True)
     assert round_wire.round_path().parts[-3:] == ("luthen", "nemik-export", "round.json")
 
 

@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4145,
+  "counter": 4155,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -26512,22 +26512,20 @@
     {
       "symbol": "W1266",
       "title": "One verdict codomain DONE NOOP DEFER REFUSE WITHHELD RACE and a fleet exit table that resolves the exit-3 collision",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [
         "fence"
       ],
-      "blocked_on": [
-        "W1308"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Umbrella: W1297 (preamble stops depending on exit 4) and W1295 (gate test) before any pathsforward value moves",
       "evidence": "2026-10-15: From github-8f's convergent-patterns audit /home/mikemol/github/.claude/design-convergent-patterns-2026-10-15.md (read in full; bounded pass: summit, substrate, gabion not read, and the luthen/fence line numbers it cites are its own, not verified by me): F6 single-flight locks (W1264, W1265: lock.py:25 LOCK_STALE_S=1800 is a typed wall-clock window, against the avoid-wall-clock-timeouts ruling), F2 verdict codomain with the exit-3 collision DEFERRED in luthen apply_set.py:49 vs REFUSED in fence admit.py:311 (W1266), F5 fence ledger whitespace format admit.py:406 (W1267), F4 judged-set-equals-applied-set in opa_plan (W1268). Real distinctions it says to keep: a kernel flock versus a JSON record lock; RACED versus DEFERRED and the reaper's stuck. | 2026-10-15: 2026-10-15 VERIFIED by github-8f (relayed, read on its side that day): fence admit.py:311 reads EXIT_REFUSED = 3, so the exit-3 collision is real on the fence side; luthen apply_set.py:49 EXIT_DEFERRED = 3 is still the report's claim, not verified. | 2026-10-15: 2026-10-15 RELAYED, NOT VERIFIED: github-8f says the operator answered in its session that fleet-level dominates and their standing direction (consolidate, reuse, pin latest mtools) already orders the exit table, so it is not a pending decision. I have no operator statement here. Effect on my work: none yet; the order already planned (checker landed, W1295 gate test, W1296 prose-reader measurement, then one mover per tool shipping with its callers) is what I would do on either reading. A live value move still waits on the measurement. | 2026-10-15: 2026-10-15 VERIFIED first-hand: the operator pointed me at /home/mikemol/.claude/projects/-home-mikemol-github/memory/feedback-fleet-level-dominates.md (their words recorded there: fleet-level dominates; consolidate, reuse and pin to latest mtools are standing direction). The exit table is therefore authorized as a fleet consolidation; no operator ask is needed. The measurement-first order (W1296 done, W1297, W1295) stands.",
       "issued_at": "2026-10-15T14:29:40Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
       "last_worked": "2026-10-15T20:11:19Z",
-      "ticks_blocked": 1,
+      "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:L/A:N/X:N/S:U/F:K/W:Y",
       "vector_source": "signal"
@@ -27383,25 +27381,23 @@
     {
       "symbol": "W1308",
       "title": "Move the pycheck family's NOT_CHECKED and NOT_RUN names from 3 to 7 with their readers",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W1266"
       ],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [
-        "W3155"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Readers: the pycheck tests name the constants and hooks/bin/mikemol-hooks-preflight exits 3 for 'not checked' itself; update both with the value; regenerate the baseline. Waldo is W1310 and the gate's dists are part of it.",
-      "evidence": "2026-11-06T01:59:22Z: 2026-11-06 released from the W1667 parking lot (a real fall): the next step was already specific (the pycheck tests name the constants and the preflight script exits 3 for not checked itself); the files named exist. | 2026-11-06T03:46:01Z: 2026-11-05: released in ebbdf13 (release 4); taken at the Stop hook's ask; starting W2219 batch 25 (next runproc swap) with the gate empty. | 2026-11-07T11:40:35Z: 2026-11-07: its live hooks/bin/mikemol-hooks-preflight edit needs an empty gate; the W2333 stack (github-14's B1 BLOCK fix, a review block) takes the gate next. Resume when W2333 lands. | 2026-11-07T13:11:05Z: 2026-11-07: its live hooks/bin/mikemol-hooks-preflight edit needs an empty gate. Stack b52 (W2334 plus W2219 batch 50) holds it, in flight, and W2317 (the operator's cache priority) is next. Resume when W2334 lands. | 2026-11-07T14:14:42Z: 2026-11-07: its live hooks/bin/mikemol-hooks-preflight edit needs an empty gate and a paydown companion. I am running bazel test on the gate's shard 132 to settle W2338 (gate trust, github-14's first ask under the operator's cache priority), and the next hooks stack carries W2338's test fix with whole-tree mypy. Resume when W2338 is settled. | 2026-11-07T15:33:34Z: 2026-11-07: its live hooks/bin/mikemol-hooks-preflight edit needs an empty gate. Stack b54 (W2340 plus W2219 batch 52) holds it and re-runs every dist's mutation shards, and the operator's cache priority is ahead of it per github-14. Resume when W2340 lands. | 2026-11-26T04:10:18Z: 2026-11-26: its last stated wait (W2340, the control stack) LANDED in b66 and W2340 closed today; what remains is a hooks stack with a live hooks/bin/mikemol-hooks-preflight edit (deps first, the live file last, never --3way), which goes through the gate behind W2800, the gate repair stack that is stopped on W2904. Still to read before editing: that the NOT_CHECKED and NOT_RUN constants and the preflight's exit 3 are unchanged on main. | 2026-11-26T21:28:39Z: 2026-11-26: blocked behind W2804, the gate's critical path: its pre-flight (58 hooks shards, the two test targets, //:test_mutate_runner, corpus paydown grid) is running now, then the W2959 plus W2804 stack submits. This card needs a gate slot and a paydown companion. Resume when W2804 lands. | 2026-11-27T03:58:03Z: 2026-11-27 BLOCKED behind W2944, the gate's critical path (waiting on the fence stack W2995 then W2996): the remaining work is a hooks change (the pycheck tests that name the constants, hooks/bin/mikemol-hooks-preflight's exit 3 for not checked, a regenerated baseline) that touches hooks/mutants-baseline.txt and hooks/warrants.bib, which W2944's stack edits, and needs its own gate slot and a paydown companion behind it. Waldo is W1310. | 2026-11-28T15:06:05Z: 2026-11-28 EDGE REMOVED: this card named W2944 in blocked_on as a HOLD for a gate slot ('BLOCKED behind W2944, the gate's critical path ... needs its own gate slot', written 2026-11-26 and 2026-11-27 by the WIP-gate habit), and a hold is not an edge (nemik salience note rule 5, github-82's graph finding 2026-11-28; the operator's ruling of L273709 retired the pause the same way). Landing W2944 releases nothing of this card's work: no part of it uses W2944's output, and the shared registries the older notes cite (warrants.bib, mutants-baseline, dag.bzl) are append-and-rebase files, not a dependency. The 44 cards behind W2944 were read one by one from their own evidence; 41 were holds and are returned to ready here, 2 truly depend (W2940, folded into W2944, and W1122, whose own stated condition is the live pre-commit hook the W2944 stack edits) and 1 was the edge reversed (W2974 is a PRECONDITION of W2944's widening). The next step text that says 'resume when W2944 lands' is superseded by this entry. W2531's one real need, the shard CPU of a hooks full run, is in the build event stream of any full hooks gate in the store and does not wait on a landing. | 2026-11-28T18:28:43Z: 2026-11-28 SIZED, not built: grep -l over the tree names 33 files (the 8 pycheck_* hooks modules and their 12 tests, hooks/bin preflight and test_hooks_preflight, watchdog, corelimit and four watchdog and beat tests, mutantcell eval and test, gradekit verdict, waldo planreading and test, corpus/exit-table.json). One stack across hooks, mutantcell, gradekit and waldo is a heavy gate and not one landable unit, so atomized by landing unit: W3155 (pycheck family), W3156 (preflight and the table), W3157 (watchdog and corelimit), W3158 (mutantcell and gradekit; waldo stays W1310). The exit-table must move in the stack that moves the first reader, because corpus/exitcensus judges every reader against it.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-11-06T01:59:22Z: 2026-11-06 released from the W1667 parking lot (a real fall): the next step was already specific (the pycheck tests name the constants and the preflight script exits 3 for not checked itself); the files named exist. | 2026-11-06T03:46:01Z: 2026-11-05: released in ebbdf13 (release 4); taken at the Stop hook's ask; starting W2219 batch 25 (next runproc swap) with the gate empty. | 2026-11-07T11:40:35Z: 2026-11-07: its live hooks/bin/mikemol-hooks-preflight edit needs an empty gate; the W2333 stack (github-14's B1 BLOCK fix, a review block) takes the gate next. Resume when W2333 lands. | 2026-11-07T13:11:05Z: 2026-11-07: its live hooks/bin/mikemol-hooks-preflight edit needs an empty gate. Stack b52 (W2334 plus W2219 batch 50) holds it, in flight, and W2317 (the operator's cache priority) is next. Resume when W2334 lands. | 2026-11-07T14:14:42Z: 2026-11-07: its live hooks/bin/mikemol-hooks-preflight edit needs an empty gate and a paydown companion. I am running bazel test on the gate's shard 132 to settle W2338 (gate trust, github-14's first ask under the operator's cache priority), and the next hooks stack carries W2338's test fix with whole-tree mypy. Resume when W2338 is settled. | 2026-11-07T15:33:34Z: 2026-11-07: its live hooks/bin/mikemol-hooks-preflight edit needs an empty gate. Stack b54 (W2340 plus W2219 batch 52) holds it and re-runs every dist's mutation shards, and the operator's cache priority is ahead of it per github-14. Resume when W2340 lands. | 2026-11-26T04:10:18Z: 2026-11-26: its last stated wait (W2340, the control stack) LANDED in b66 and W2340 closed today; what remains is a hooks stack with a live hooks/bin/mikemol-hooks-preflight edit (deps first, the live file last, never --3way), which goes through the gate behind W2800, the gate repair stack that is stopped on W2904. Still to read before editing: that the NOT_CHECKED and NOT_RUN constants and the preflight's exit 3 are unchanged on main. | 2026-11-26T21:28:39Z: 2026-11-26: blocked behind W2804, the gate's critical path: its pre-flight (58 hooks shards, the two test targets, //:test_mutate_runner, corpus paydown grid) is running now, then the W2959 plus W2804 stack submits. This card needs a gate slot and a paydown companion. Resume when W2804 lands. | 2026-11-27T03:58:03Z: 2026-11-27 BLOCKED behind W2944, the gate's critical path (waiting on the fence stack W2995 then W2996): the remaining work is a hooks change (the pycheck tests that name the constants, hooks/bin/mikemol-hooks-preflight's exit 3 for not checked, a regenerated baseline) that touches hooks/mutants-baseline.txt and hooks/warrants.bib, which W2944's stack edits, and needs its own gate slot and a paydown companion behind it. Waldo is W1310. | 2026-11-28T15:06:05Z: 2026-11-28 EDGE REMOVED: this card named W2944 in blocked_on as a HOLD for a gate slot ('BLOCKED behind W2944, the gate's critical path ... needs its own gate slot', written 2026-11-26 and 2026-11-27 by the WIP-gate habit), and a hold is not an edge (nemik salience note rule 5, github-82's graph finding 2026-11-28; the operator's ruling of L273709 retired the pause the same way). Landing W2944 releases nothing of this card's work: no part of it uses W2944's output, and the shared registries the older notes cite (warrants.bib, mutants-baseline, dag.bzl) are append-and-rebase files, not a dependency. The 44 cards behind W2944 were read one by one from their own evidence; 41 were holds and are returned to ready here, 2 truly depend (W2940, folded into W2944, and W1122, whose own stated condition is the live pre-commit hook the W2944 stack edits) and 1 was the edge reversed (W2974 is a PRECONDITION of W2944's widening). The next step text that says 'resume when W2944 lands' is superseded by this entry. W2531's one real need, the shard CPU of a hooks full run, is in the build event stream of any full hooks gate in the store and does not wait on a landing. | 2026-11-28T18:28:43Z: 2026-11-28 SIZED, not built: grep -l over the tree names 33 files (the 8 pycheck_* hooks modules and their 12 tests, hooks/bin preflight and test_hooks_preflight, watchdog, corelimit and four watchdog and beat tests, mutantcell eval and test, gradekit verdict, waldo planreading and test, corpus/exit-table.json). One stack across hooks, mutantcell, gradekit and waldo is a heavy gate and not one landable unit, so atomized by landing unit: W3155 (pycheck family), W3156 (preflight and the table), W3157 (watchdog and corelimit), W3158 (mutantcell and gradekit; waldo stays W1310). The exit-table must move in the stack that moves the first reader, because corpus/exitcensus judges every reader against it. | 2026-12-22T04:59:50Z: 2026-12-22: umbrella closed. Its four landing units are all done: W3155 (pycheck family, landed in 701f615443e730e0833d78bc6888f48e5c638113), W3156 (preflight exits 7, landed in 3bbd5b282), W3157 (watchdog and corelimit were already 7 from their first commits, no commit), W3158 (mutantcell by W4133 in 3b7729c5d; gradekit has no not-checked exit of its own). Nothing of the card's own is left. Commit 701f615443e730e0833d78bc6888f48e5c638113.",
       "issued_at": "2026-10-15T21:36:42Z",
       "minted_during": "interrupt",
       "caused_by": "W1307",
-      "last_worked": "2026-11-28T18:28:43Z",
+      "last_worked": "2026-12-22T04:59:50Z",
       "ticks_blocked": 0,
-      "completed": null,
+      "completed": "20261222T045950Z",
       "manifest": [
         "hooks/src/mikemol/hooks/pycheck_cli.py",
         "hooks/bin/mikemol-hooks-preflight",
@@ -27410,8 +27406,7 @@
       ],
       "size_class": "small",
       "vector": "WV:1/R:H/E:N/C:N/I:L/A:N/X:N/S:U/F:K/W:Y",
-      "vector_source": "signal",
-      "prior_status": "ready"
+      "vector_source": "signal"
     },
     {
       "symbol": "W1309",
@@ -72196,23 +72191,21 @@
     {
       "symbol": "W3155",
       "title": "W1308 part: hooks pycheck family constants NOT_CHECKED and NOT_RUN from 3 to 7 (8 pycheck_* modules and their tests)",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W1308"
       ],
       "touches": [],
-      "blocked_on": [
-        "W4132"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Regenerate warrants for the six changed docstrings in a full extract with gen-warrants --prune, run the four test files, then stack beside a W4075 fall.",
-      "evidence": "2026-12-21T21:03:27Z: 2026-12-21 READ BEFORE BUILDING (the stalled-card rule): the card's work mostly LANDED already. 3bbd5b282 (W2042) set pycheck_cli.EXIT_NOT_CHECKED, pycheck_clear.EXIT_NOT_RUN, pycheck_format.EXIT_NOT_RUN and pycheck_install.EXIT_NOT_CHECKED to 7 (pycheck_ratchet already said 7), moved the preflight's two exit 3 to exit 7 and the tests to the module constants, and shrank exit-baseline by four; I read the constants on main just now and git grep finds no exit 3 in the five pycheck sources. THE RESIDUE W2042 itself named as NOT DONE: six test docstrings in four files still say exit 3 (test_pycheck_clear.py lines 86 and 96, test_pycheck_format.py 54, test_pycheck_install.py 102 and 121, test_pycheck_ratchet.py 61), and their warrants quote them. The draft sets them to exit 7 and is kept on refs/wip/w3155-draft 9e7f556ee (tree 616884b33, parent 2e2caf398). NOT YET: hooks/warrants.bib regenerated by gen-warrants from an extract (never by hand), the five test files run, a gate. The card's other parts (preflight, watchdog and corelimit, mutantcell and gradekit) are W3156, W3157, W3158 and were not read here. | 2026-12-21T21:49:57Z: Draft refs/wip/w3155-draft (b4... see ref) changes six test docstrings from exit 3 to exit 7 in four pycheck test files. The seven matching claim and title lines in hooks/warrants.bib (pycheck_clear, pycheck_format, pycheck_install, pycheck_ratchet sections) keep the old text, because gen-warrants appends new tests and keeps existing entries byte for byte, prune drops only orphans, and no gate check compares a claim with its docstring (grepped hooks/src). A hand edit of the bib is forbidden, so the claims stay stale until W4132 lands a refresh mode; the stack for W3155 can go without the bib. | 2026-12-21T21:50:01Z: Correction: the draft's sha is 9e7f556ee1f72d34d79f6538648bd3e99f366de8 (refs/wip/w3155-draft); the b4 fragment in the line above is a slip, not a sha. | 2026-12-22T00:34:53Z: 2026-12-21: unblocked by the W4132 build and BUILT as the second entry of stack72: refs/wip/w3155-r1 a129c4247 tree 61726a1ecedffe810932d164590b7d3c887ae5c0 on w4132-r1. SEVEN docstrings in five test files (the earlier draft's six plus test_pycheck_clear_ledger's), warrants.bib refreshed by the new --refresh (7 claims, 14 lines). Shares the stack with W4132 and W4137. | 2026-12-22T00:44:50Z: 2026-12-21: W4139 carded for the host's nit on --refresh (unmatched entries kept silently). | 2026-12-22T01:13:56Z: 2026-12-21: r2 102ec8e55 (tree 1c67d4d01) is host-reviewed PASS inside stack75 with W4132 r2 and W4137 r2; nothing left to build. It waits for the gate slot, which W4133 r2 holds (task bskd1k90h); the trio's slot word follows W4133's verified landing. The other 11 disagreeing tests are W4138; the tracked sweep check is W4140. | 2026-12-22T01:36:56Z: 2026-12-21: r4 722194d5ab87d9d05a2c7d5f3ed4a7b843cc2f91 (tree 93b7f0a69) sits on W4132 r4 66dc2f24b in stack77; the r3 submit was refused before the gate by hooks graph --check, and the regenerated graph.json and dag.bzl ride in W4132's entry. It lands with W4132 in one stack, so it waits on W4132 being reviewed and given a slot word by the host; nothing else is left to build in this entry.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T21:03:27Z: 2026-12-21 READ BEFORE BUILDING (the stalled-card rule): the card's work mostly LANDED already. 3bbd5b282 (W2042) set pycheck_cli.EXIT_NOT_CHECKED, pycheck_clear.EXIT_NOT_RUN, pycheck_format.EXIT_NOT_RUN and pycheck_install.EXIT_NOT_CHECKED to 7 (pycheck_ratchet already said 7), moved the preflight's two exit 3 to exit 7 and the tests to the module constants, and shrank exit-baseline by four; I read the constants on main just now and git grep finds no exit 3 in the five pycheck sources. THE RESIDUE W2042 itself named as NOT DONE: six test docstrings in four files still say exit 3 (test_pycheck_clear.py lines 86 and 96, test_pycheck_format.py 54, test_pycheck_install.py 102 and 121, test_pycheck_ratchet.py 61), and their warrants quote them. The draft sets them to exit 7 and is kept on refs/wip/w3155-draft 9e7f556ee (tree 616884b33, parent 2e2caf398). NOT YET: hooks/warrants.bib regenerated by gen-warrants from an extract (never by hand), the five test files run, a gate. The card's other parts (preflight, watchdog and corelimit, mutantcell and gradekit) are W3156, W3157, W3158 and were not read here. | 2026-12-21T21:49:57Z: Draft refs/wip/w3155-draft (b4... see ref) changes six test docstrings from exit 3 to exit 7 in four pycheck test files. The seven matching claim and title lines in hooks/warrants.bib (pycheck_clear, pycheck_format, pycheck_install, pycheck_ratchet sections) keep the old text, because gen-warrants appends new tests and keeps existing entries byte for byte, prune drops only orphans, and no gate check compares a claim with its docstring (grepped hooks/src). A hand edit of the bib is forbidden, so the claims stay stale until W4132 lands a refresh mode; the stack for W3155 can go without the bib. | 2026-12-21T21:50:01Z: Correction: the draft's sha is 9e7f556ee1f72d34d79f6538648bd3e99f366de8 (refs/wip/w3155-draft); the b4 fragment in the line above is a slip, not a sha. | 2026-12-22T00:34:53Z: 2026-12-21: unblocked by the W4132 build and BUILT as the second entry of stack72: refs/wip/w3155-r1 a129c4247 tree 61726a1ecedffe810932d164590b7d3c887ae5c0 on w4132-r1. SEVEN docstrings in five test files (the earlier draft's six plus test_pycheck_clear_ledger's), warrants.bib refreshed by the new --refresh (7 claims, 14 lines). Shares the stack with W4132 and W4137. | 2026-12-22T00:44:50Z: 2026-12-21: W4139 carded for the host's nit on --refresh (unmatched entries kept silently). | 2026-12-22T01:13:56Z: 2026-12-21: r2 102ec8e55 (tree 1c67d4d01) is host-reviewed PASS inside stack75 with W4132 r2 and W4137 r2; nothing left to build. It waits for the gate slot, which W4133 r2 holds (task bskd1k90h); the trio's slot word follows W4133's verified landing. The other 11 disagreeing tests are W4138; the tracked sweep check is W4140. | 2026-12-22T01:36:56Z: 2026-12-21: r4 722194d5ab87d9d05a2c7d5f3ed4a7b843cc2f91 (tree 93b7f0a69) sits on W4132 r4 66dc2f24b in stack77; the r3 submit was refused before the gate by hooks graph --check, and the regenerated graph.json and dag.bzl ride in W4132's entry. It lands with W4132 in one stack, so it waits on W4132 being reviewed and given a slot word by the host; nothing else is left to build in this entry. | 2026-12-22T04:43:57Z: Landed 2026-12-21 in stack80 entry A, commit 701f615443e730e0833d78bc6888f48e5c638113, tree 6a8dc188c equal to the reviewed tree.",
       "issued_at": "2026-11-28T18:28:38Z",
       "minted_during": "interrupt",
       "caused_by": "W1308",
-      "last_worked": "2026-12-22T01:36:56Z",
+      "last_worked": "2026-12-22T04:43:57Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261222T044357Z"
     },
     {
       "symbol": "W3156",
@@ -72497,38 +72490,49 @@
     {
       "symbol": "W3170",
       "title": "worktreereap holders: open files not only cwd, an unreadable proc cwd is unknown not no-holder, a path match not a string prefix, a symlinked tree refused",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W4146",
+        "W4147",
+        "W4148",
+        "W4149"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-22T04:07:35Z: 2026-12-21: atomized after reading main (worktreereap holders, lines 115 to 132): holders() lists only a process whose cwd link is inside the path (path.rstrip plus a slash, compared with the cwd plus a slash, so it is a component prefix and not a bare string prefix), a None read counts as no holder, and neither the path nor the cwd is resolved. Four cards: W4146 open files (fd links), W4147 an unreadable cwd is unknown and holds the tree, W4148 resolved path comparison, W4149 a symlinked tree is refused. No code yet.",
       "issued_at": "2026-11-28T19:52:07Z",
       "minted_during": "interrupt",
       "caused_by": "W2730",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-22T04:07:35Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3171",
       "title": "worktreereap save-and-remove: a dry-run set taken and compared, a named scope root, a gone tree no crash, root refused, no maybe-result",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "hooks"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W4150",
+        "W4151",
+        "W4152"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-22T04:32:07Z: 2026-12-21: atomized after reading worktreereap on main at 3b7729c5d. Rows 9 (scope: report() takes every worktree after the first) and 8 (no dry-run set the real run takes as input) apply to main and are W4150 and W4151; rows 7, 14 and 16 are in the forced-removal code that exists only in the unlanded W2730 cut, so they are W4152, blocked on W2730. No code yet.",
       "issued_at": "2026-11-28T19:52:09Z",
       "minted_during": "interrupt",
       "caused_by": "W2730",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-22T04:32:07Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3172",
@@ -84317,12 +84321,12 @@
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": "Rebase refs/wip/w3781-r1 on main after stack80 lands, rerun the generators over it, add the mutants.regex row for targets_of with the dist's grid, then send the cut to the host for review",
+      "evidence": "2026-12-22T03:37:32Z: 2026-12-21: draft cut refs/wip/w3781-r1 a613d725b tree bf3aed06c on 3b7729c5d: commit_span.targets_of (total from the last Executed N out of M tests line, else the last M tests pass, else empty) and a targets field on every landing record; six tests written first (all six red on the old source, 35 landing and span tests green on the edit), ruff, format, mypy strict, graph, mutants_gen (commit_span sites regenerated) and warrant pairing clean in extract x461. Not done: a mutants.regex row for targets_of; rebase on the land of stack80 and send to the host for review before any slot word.",
       "issued_at": "2026-12-18T23:54:34Z",
       "minted_during": "interrupt",
       "caused_by": "W3234",
-      "last_worked": "2026-12-22T03:32:04Z",
+      "last_worked": "2026-12-22T03:37:32Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -90791,7 +90795,7 @@
     {
       "symbol": "W4132",
       "title": "gen-warrants gets a refresh mode that rewrites a bib claim whose test docstring changed, so a docstring fix needs no hand edit",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "warrants",
@@ -90799,13 +90803,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Add --refresh to gen_warrants: for each warrant whose check names an existing test, replace claim and title with the docstring's current first sentence, and --dry-run lists the changes.",
-      "evidence": "2026-12-21T23:13:43Z: RULING (host, 2026-12-21): build --refresh; the bib must not go stale (a known-false claim in a tracked file is a false record). Shape: rewrites only the claim field of entries whose test still exists, every other byte kept (the existing emit and prune guarantee); refuses on a brace before writing anything, as emit does; changes files only with --write, and without --write lists each key with the old and new claim; a test where the docstring is unchanged gives a byte-identical result. Pairing: the standing tool-then-first-consumer stack, --refresh then W3155 refreshing exactly the seven claims. A follow-on card is the gate check that compares each claim with its test's rendered docstring (a ratchet count if the fleet already has drift, not a waiver). | 2026-12-22T00:34:52Z: 2026-12-21: BUILT, cut to refs/wip/w4132-r1 9f124758a tree b93138f6497a62acefa9614fd0f4c97ef5a13570 on 2e2caf398, first of the three-entry stack stack72 (W4132, W3155 a129c4247, W4137 14751ded1): pace None, shard None. --refresh rewrites claim AND title (a departure from the claim-only ruling, flagged for review: the title is the same sentence). 7 new tests, 9 declared mutant rows each failing the new test module when planted, gen_warrants tests 41 passed, ruff, mypy strict, ratchet, pairing 2879/0 clean. The hooks pace guard owes 7 and the pair lowers none, so W4137 (atomicwrite fall) rides the stack. | 2026-12-22T01:07:31Z: 2026-12-21: host PASS on r1 (9f124758a), claim+title departure accepted. Re-cut r2 refs/wip/w4132-r2 68cee7427 tree 81b200458 on c0dbf9e66, hooks subtree identical to r1; stack75 (W4132, W3155 r2 102ec8e55, W4137 r2 44cce32c8), pace None, shard None. Nit carded as W4139.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-21T23:13:43Z: RULING (host, 2026-12-21): build --refresh; the bib must not go stale (a known-false claim in a tracked file is a false record). Shape: rewrites only the claim field of entries whose test still exists, every other byte kept (the existing emit and prune guarantee); refuses on a brace before writing anything, as emit does; changes files only with --write, and without --write lists each key with the old and new claim; a test where the docstring is unchanged gives a byte-identical result. Pairing: the standing tool-then-first-consumer stack, --refresh then W3155 refreshing exactly the seven claims. A follow-on card is the gate check that compares each claim with its test's rendered docstring (a ratchet count if the fleet already has drift, not a waiver). | 2026-12-22T00:34:52Z: 2026-12-21: BUILT, cut to refs/wip/w4132-r1 9f124758a tree b93138f6497a62acefa9614fd0f4c97ef5a13570 on 2e2caf398, first of the three-entry stack stack72 (W4132, W3155 a129c4247, W4137 14751ded1): pace None, shard None. --refresh rewrites claim AND title (a departure from the claim-only ruling, flagged for review: the title is the same sentence). 7 new tests, 9 declared mutant rows each failing the new test module when planted, gen_warrants tests 41 passed, ruff, mypy strict, ratchet, pairing 2879/0 clean. The hooks pace guard owes 7 and the pair lowers none, so W4137 (atomicwrite fall) rides the stack. | 2026-12-22T01:07:31Z: 2026-12-21: host PASS on r1 (9f124758a), claim+title departure accepted. Re-cut r2 refs/wip/w4132-r2 68cee7427 tree 81b200458 on c0dbf9e66, hooks subtree identical to r1; stack75 (W4132, W3155 r2 102ec8e55, W4137 r2 44cce32c8), pace None, shard None. Nit carded as W4139. | 2026-12-22T04:43:56Z: Landed 2026-12-21 in stack80 entry A, commit 701f615443e730e0833d78bc6888f48e5c638113, tree 6a8dc188c equal to the reviewed tree.",
       "issued_at": "2026-12-21T21:49:53Z",
       "minted_during": "interrupt",
       "caused_by": "W3155",
-      "last_worked": "2026-12-22T01:07:31Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-22T04:43:56Z",
+      "ticks_blocked": 0,
+      "completed": "20261222T044356Z"
     },
     {
       "symbol": "W4133",
@@ -90874,18 +90879,18 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Add mutantcell to _DISTS in corpus/tests/test_exit_gate.py with its library dep in corpus/BUILD.bazel. ACCEPTANCE: a finding the census raises is never baselined as an exemption (no waivers, 2026-12-20); each is fixed in the same entry, or entered as a counted owed key that pays down with one card per key saying how it falls; one that cannot honestly fall gets a design card, not a baseline line.",
-      "evidence": "2026-12-22T00:24:18Z: 2026-12-21: host ruling on acceptance, recorded in next step: no baseline line as exemption; fix in the same entry, or a counted owed key with a paydown card per key, or a design card. Verified on origin/main that test_exit_gate.py _DISTS is exactly fence, pathsforward, hooks, katas, waldo.",
+      "next_bounded_step": "Rebase on main after stack80 lands, send the cut to the host for review before any slot word",
+      "evidence": "2026-12-22T00:24:18Z: 2026-12-21: host ruling on acceptance, recorded in next step: no baseline line as exemption; fix in the same entry, or a counted owed key with a paydown card per key, or a design card. Verified on origin/main that test_exit_gate.py _DISTS is exactly fence, pathsforward, hooks, katas, waldo. | 2026-12-22T04:05:58Z: 2026-12-21: draft cut refs/wip/w4136-r1 742cb46e6 tree cdb853fac on 3b7729c5d: mutantcell added to the exit gate census list and to the test target deps, plus a positive control test and its warrant. The census raises no finding on mutantcell (both constants OK against the table), so no baseline line and no owed key. Extract x471: exit gate 3 passed, corpus suite 81 passed, the control fails with mutantcell dropped, ruff, format, mypy strict and pairing clean; the hermetic target is the gate's. Extracts to remove: x440 x451 x452 x453 x461 x471, namespaces ns470 to ns473, tars x440 x461 x471.",
       "issued_at": "2026-12-22T00:22:21Z",
       "minted_during": "interrupt",
       "caused_by": "W4133",
-      "last_worked": "2026-12-22T00:24:18Z",
+      "last_worked": "2026-12-22T04:05:58Z",
       "ticks_blocked": 0
     },
     {
       "symbol": "W4137",
       "title": "atomicwrite: tests state their checks through mikemol.expect via assert-expect and the tests/* assert exemption goes, 1 counted to 0",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "atomicwrite",
@@ -90893,14 +90898,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Build in a scratch extract: dev dep and BUILD edges, run the assert-expect verb, settle the listed files by hand, gen-warrants, grid, cut; it carries the W4132 and W3155 hooks stack past the pace guard.",
-      "evidence": "2026-12-22T00:32:52Z: 2026-12-21: building in x401/atomicwrite; the W4132 (--refresh) and W3155 hooks stack has no fall of its own and the pace guard refuses it (hooks owes 7, the stack lowers none), so this fall rides in the same stack as the tool-then-first-consumer pair. | 2026-12-22T00:34:54Z: 2026-12-21: BUILT, refs/wip/w4137-r1 14751ded1 tree 3c5bf35b30a1816965b86c1675b99662c0a5fbba, third entry of stack72. 42 asserts over 3 files, verb accepted all three, no hand edit. pytest 23 passed, ruff and format clean, mypy strict 6 files clean, ratchet EMPTY unchanged, pairing 22/0, grid 9 def-sites and 18 declared all killed. uv.lock +16. Live atomicwrite venv needs the narrow mikemol-expect install through the gate, restored by uv sync after. | 2026-12-22T01:07:32Z: 2026-12-21: host PASS on r1 content. Re-cut r2 refs/wip/w4137-r2 44cce32c8 tree 3218021e6 on w3155-r2; atomicwrite subtree differs from r1 only by the isort known-third-party entry the host asked for. | 2026-12-22T01:31:18Z: 2026-12-21: stack76 (W4132 r3 b78f3cfd8, W3155 r3 66fb67206, W4137 r3 760689f6c) submitted on the host's slot word with --freeze-ref 760689f6c18cbfbb02ca0ba753d467affcadd0a7 (task blnlzdwir); guards read just before: origin/main 3b7729c5d, in-gate [], pgrep exit 1, pace None, shard None. mikemol-expect narrow-installed in the live atomicwrite venv only; a normal uv sync follows the landing.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-22T00:32:52Z: 2026-12-21: building in x401/atomicwrite; the W4132 (--refresh) and W3155 hooks stack has no fall of its own and the pace guard refuses it (hooks owes 7, the stack lowers none), so this fall rides in the same stack as the tool-then-first-consumer pair. | 2026-12-22T00:34:54Z: 2026-12-21: BUILT, refs/wip/w4137-r1 14751ded1 tree 3c5bf35b30a1816965b86c1675b99662c0a5fbba, third entry of stack72. 42 asserts over 3 files, verb accepted all three, no hand edit. pytest 23 passed, ruff and format clean, mypy strict 6 files clean, ratchet EMPTY unchanged, pairing 22/0, grid 9 def-sites and 18 declared all killed. uv.lock +16. Live atomicwrite venv needs the narrow mikemol-expect install through the gate, restored by uv sync after. | 2026-12-22T01:07:32Z: 2026-12-21: host PASS on r1 content. Re-cut r2 refs/wip/w4137-r2 44cce32c8 tree 3218021e6 on w3155-r2; atomicwrite subtree differs from r1 only by the isort known-third-party entry the host asked for. | 2026-12-22T01:31:18Z: 2026-12-21: stack76 (W4132 r3 b78f3cfd8, W3155 r3 66fb67206, W4137 r3 760689f6c) submitted on the host's slot word with --freeze-ref 760689f6c18cbfbb02ca0ba753d467affcadd0a7 (task blnlzdwir); guards read just before: origin/main 3b7729c5d, in-gate [], pgrep exit 1, pace None, shard None. mikemol-expect narrow-installed in the live atomicwrite venv only; a normal uv sync follows the landing. | 2026-12-22T04:43:58Z: Landed 2026-12-21 in stack80 entry B, commit a9a0103c6cb34444e75f4f5fad9170ca9b20defb, tree 25148f650 equal to the reviewed tree 1b7cc46c7 apart from the queue files. Live atomicwrite venv restored by uv sync --offline --frozen; --check reports Would make no changes.",
       "issued_at": "2026-12-22T00:32:46Z",
       "minted_during": "interrupt",
       "caused_by": "W4075",
-      "last_worked": "2026-12-22T01:31:18Z",
+      "last_worked": "2026-12-22T04:43:58Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261222T044358Z"
     },
     {
       "symbol": "W4138",
@@ -90998,7 +91003,7 @@
     {
       "symbol": "W4143",
       "title": "test_worktreereap_save's git calls carry maintenance.auto=false and gc.auto=0, so its template copy cannot meet a detached maintenance lock",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks",
@@ -91006,13 +91011,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Mirror test_worktreereap_remove.py's two switches into test_worktreereap_save.py's _IDENT, add the argv test that every git call carries both, and cut it as its own entry (stack79's refusal at //hooks:test_worktreereap_save is the witness).",
-      "evidence": "2026-12-22T03:18:56Z: 2026-12-21: local form cut as refs/wip/w4143-r2 333bdeb01 tree cdcf243a5 on 3b7729c5d (save test template config lines plus a config test, warrants.bib one warrant; no conftest, no edit of test_worktreereap_remove.py which is blob-pinned by its plants table). Extract x440: three worktreereap modules 51 passed, ruff, format, mypy strict clean, both hand plants (each config line removed) turn the new test red, graph, mutants_gen, pairing clean. Trio rebased as w4132-r6 6b84d8569, w3155-r6 da9df3f36, w4137-r6 55a1eca58; land shape two entries (host ruling): A 2b60cb8cd tree 6a8dc188c = W4143+W4132+W3155, B 82c785e00 tree 1b7cc46c7 = W4137, stack file stack80, pace None, shard None. Extracts to remove: x440, x451, x452, x453 and namespaces ns470 to ns473 under the scratchpad.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-22T03:18:56Z: 2026-12-21: local form cut as refs/wip/w4143-r2 333bdeb01 tree cdcf243a5 on 3b7729c5d (save test template config lines plus a config test, warrants.bib one warrant; no conftest, no edit of test_worktreereap_remove.py which is blob-pinned by its plants table). Extract x440: three worktreereap modules 51 passed, ruff, format, mypy strict clean, both hand plants (each config line removed) turn the new test red, graph, mutants_gen, pairing clean. Trio rebased as w4132-r6 6b84d8569, w3155-r6 da9df3f36, w4137-r6 55a1eca58; land shape two entries (host ruling): A 2b60cb8cd tree 6a8dc188c = W4143+W4132+W3155, B 82c785e00 tree 1b7cc46c7 = W4137, stack file stack80, pace None, shard None. Extracts to remove: x440, x451, x452, x453 and namespaces ns470 to ns473 under the scratchpad. | 2026-12-22T04:43:54Z: Landed 2026-12-21 in stack80 entry A, commit 701f615443e730e0833d78bc6888f48e5c638113, tree 6a8dc188c equal to the reviewed tree. The save test's template switches maintenance off in its own config. Extracts to remove: x440 x451 x452 x453 x461 x471 x481 and tars x440 x461 x471 x481 and namespaces ns470 to ns473, under the scratchpad.",
       "issued_at": "2026-12-22T02:52:18Z",
       "minted_during": "interrupt",
       "caused_by": "W2724",
-      "last_worked": "2026-12-22T03:18:56Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-22T04:43:54Z",
+      "ticks_blocked": 0,
+      "completed": "20261222T044354Z"
     },
     {
       "symbol": "W4144",
@@ -91025,12 +91031,12 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Edit round_path() to try MIKEMOL_ROUND_FILE, then ~/.local/share/luthen/nemik-export.staging/round.json if it exists, then ~/.local/share/luthen/nemik-export/round.json; add one test per branch (env set, staged present, staged absent so served); cut it as its own entry after the W4143 entry of stack79.",
-      "evidence": "",
+      "next_bounded_step": "Rebase refs/wip/w4144-r1 on main after stack80 lands, rerun the generators over the rebased tree, send the cut to the host",
+      "evidence": "2026-12-22T04:30:27Z: 2026-12-21: draft cut refs/wip/w4144-r1 5595adbd1 tree b12fd5da9 on 3b7729c5d: round_path() prefers a staged round.json file, then the served copy, with the environment variable first; three tests (staged present red on the old source, override first, empty staging directory falls back) and the existing path test sets HOME to a temporary directory; round tests 57 passed, ruff, format, mypy strict, graph, sites and pairing clean in extract x481; three warrants. Rebase on main after stack80 lands and send to the host for review before any slot word.",
       "issued_at": "2026-12-22T02:53:40Z",
       "minted_during": "interrupt",
       "caused_by": "github:W437",
-      "last_worked": null,
+      "last_worked": "2026-12-22T04:30:27Z",
       "ticks_blocked": 0
     },
     {
@@ -91047,6 +91053,194 @@
       "next_bounded_step": "Read stackfreeze.at_submit (freeze per item from one root) and design a per-entry freeze ref in the stack file; until it lands, refuse at submit when two entries share a path",
       "evidence": "",
       "issued_at": "2026-12-22T03:08:48Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4146",
+      "title": "worktreereap holders counts a process holding an open file inside the tree, read from its fd links, not only a process whose cwd is inside",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Test first in hooks/tests/test_worktreereap.py: a fake proc tree whose pid has cwd elsewhere and an fd link inside the tree is a holder; then holders() reads each pid's fd directory through the same injected read",
+      "evidence": "",
+      "issued_at": "2026-12-22T04:07:23Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3170",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4147",
+      "title": "worktreereap holders reports a process whose cwd link cannot be read as unknown, and an unknown holder keeps the tree HELD",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Test first: a fake proc where one pid's cwd read returns None for a live pid; holders returns the unknown pids separately and classify treats any unknown as HELD; today None counts as no holder",
+      "evidence": "",
+      "issued_at": "2026-12-22T04:07:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3170",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4148",
+      "title": "worktreereap compares a holder's directory with the worktree path by resolved path components, so a symlinked or dotted path is not missed",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Test first: a worktree path given through a symlink or with a dot-dot segment is held by a process whose cwd is the resolved directory; then holders() resolves both sides before comparing",
+      "evidence": "",
+      "issued_at": "2026-12-22T04:07:27Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3170",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4149",
+      "title": "worktreereap refuses a worktree whose path is a symlink: its target is never removed and the report names the refusal",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Test first: a worktree entry whose path is a symlink to a directory is listed as refused and remove() leaves the target untouched; belongs with the forced path of W2730 where the target would be emptied",
+      "evidence": "",
+      "issued_at": "2026-12-22T04:07:29Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3170",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4150",
+      "title": "worktreereap takes a named scope root and lists only worktrees under it as candidates, not every worktree but the first",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Test first in hooks/tests/test_worktreereap.py: a worktree outside the named scope root is not classified or removed by --remove; then thread a scope argument through report() and main(); today report() takes every worktree after the first",
+      "evidence": "",
+      "issued_at": "2026-12-22T04:31:55Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3171",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4151",
+      "title": "worktreereap removal takes the set a dry run printed as its input and removes only worktrees in that set",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Test first: a worktree that appears between the dry run and the real run is not removed; design the set as a path list the real run is given, and a real run with no set refuses",
+      "evidence": "",
+      "issued_at": "2026-12-22T04:31:57Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3171",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4152",
+      "title": "worktreereap save-and-remove: a gone and unmerged tree does not raise mid-list, a root-owned tree is refused, no path reads as a maybe-result",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [
+        "W2730"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "These rows (7, 14, 16 of the 2026-11-28 review) are in the forced-removal code that exists only in the unlanded W2730 scratch cut; build them with that cut when it is re-cut and landed",
+      "evidence": "",
+      "issued_at": "2026-12-22T04:31:59Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3171",
+      "last_worked": "2026-12-22T04:32:05Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4153",
+      "title": "gatetargets and commit_span pass a description with each mikemol.gate.* gauge push, as trainround.DESCRIPTIONS does",
+      "status": "ready",
+      "enables": [
+        "luthen-observability:W3995"
+      ],
+      "touches": [
+        "hooks",
+        "otlp"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read gatetargets.py and commit_span.py for the seven families (cell.cpu.seconds, run.emitted, run.seconds, target.children, target.cpu.seconds, target.failed, target.wall.seconds) and trainround.DESCRIPTIONS for the shape; test first that each push argv carries --description for its family",
+      "evidence": "",
+      "issued_at": "2026-12-22T04:32:44Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W3995",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4154",
+      "title": "bibparse's tests state their checks through mikemol.expect, written by the assert-expect verb, and its tests/* assert exemption goes, 1 counted to 0",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "paydown",
+        "file:bibparse/pyproject.toml"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Extract of main, run mikemol-pycodemod assert-expect --root bibparse --write over its 5 test files (73 asserts), add mikemol-expect to the dev group with the path source and BUILD deps as W4137 did, uv lock --offline, then the cut for the host's review",
+      "evidence": "",
+      "issued_at": "2026-12-22T04:50:52Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4075",
+      "last_worked": "2026-12-22T04:51:08Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4155",
+      "title": "ratchet_pace.entries_in counts a toml ratchet's per-file rules, so a key owing more than it holds is skipped as unpayable like a txt one",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Test first in hooks/tests/test_ratchet_pace.py: owed() skips a .toml row whose required fall exceeds its per-file rule count and keeps one that does not; then entries_in returns counted() for a .toml; today it is None for .toml so such a row is always owed",
+      "evidence": "",
+      "issued_at": "2026-12-22T04:52:38Z",
       "minted_during": "interrupt",
       "caused_by": "github:W120",
       "last_worked": null,

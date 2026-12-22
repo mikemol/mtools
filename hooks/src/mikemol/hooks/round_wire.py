@@ -55,6 +55,8 @@ from mikemol.hooks.stamps import parse_time
 
 STALE = timedelta(hours=3)
 ENV = "MIKEMOL_ROUND_FILE"
+_SERVED = ".local/share/luthen/nemik-export/round.json"
+_STAGED = ".local/share/luthen/nemik-export.staging/round.json"
 _COUNTS = ".git/mtools/commit.counts"
 _QUEUE = ".claude/paths-forward.json"
 _STAMPS = ".git/mtools/round-stamps"
@@ -64,13 +66,22 @@ _AS_OF = re.compile(r'"as_of"\s*:\s*"([^"]+)"')
 def round_path() -> Path:
     """Find the round file.
 
+    ⚑ THE STAGED COPY IS THE NEWER ONE (W4144, github:W437): luthen writes a round into
+    `nemik-export.staging` before it is served from `nemik-export`, so a staged `round.json` is
+    read first. A staging directory with no file in it, or no directory at all, falls back to the
+    served copy; the environment variable is first of all.
+
     Returns:
-        the path named by MIKEMOL_ROUND_FILE, else `round.json` in luthen's nemik-export tree
-        (luthen-observability:W1612 writes it there hourly).
+        the path named by MIKEMOL_ROUND_FILE, else the staged `round.json` when that file exists,
+        else `round.json` in luthen's nemik-export tree (luthen-observability:W1612 writes it
+        there hourly).
 
     """
     named = os.environ.get(ENV)
-    return Path(named) if named else Path.home() / ".local/share/luthen/nemik-export/round.json"
+    if named:
+        return Path(named)
+    staged = Path.home() / _STAGED
+    return staged if staged.is_file() else Path.home() / _SERVED
 
 
 def published_at(text: str) -> datetime | None:

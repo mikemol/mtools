@@ -12210,3 +12210,26 @@
 2026-12-22T03:29:15Z  status W3169 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-22T03:29:28Z  status W3169 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-22T03:32:04Z  status W3781 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:07:09Z  status W3170 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:07:23Z  interrupt W4146 minted    -         "worktreereap holders counts a process holding an open file inside the tree, read from its fd links, not only a process whose cwd is inside"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3170
+2026-12-22T04:07:25Z  interrupt W4147 minted    -         "worktreereap holders reports a process whose cwd link cannot be read as unknown, and an unknown holder keeps the tree HELD"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3170
+2026-12-22T04:07:27Z  interrupt W4148 minted    -         "worktreereap compares a holder's directory with the worktree path by resolved path components, so a symlinked or dotted path is not missed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3170
+2026-12-22T04:07:29Z  interrupt W4149 minted    -         "worktreereap refuses a worktree whose path is a symlink: its target is never removed and the report names the refusal"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3170
+2026-12-22T04:07:35Z  status W3170 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:31:55Z  interrupt W4150 minted    -         "worktreereap takes a named scope root and lists only worktrees under it as candidates, not every worktree but the first"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3171
+2026-12-22T04:31:57Z  interrupt W4151 minted    -         "worktreereap removal takes the set a dry run printed as its input and removes only worktrees in that set"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3171
+2026-12-22T04:31:59Z  interrupt W4152 minted    -         "worktreereap save-and-remove: a gone and unmerged tree does not raise mid-list, a root-owned tree is refused, no path reads as a maybe-result"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3171
+2026-12-22T04:32:05Z  status W4152 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:32:07Z  status W3171 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:32:44Z  interrupt W4153 minted    -         "gatetargets and commit_span pass a description with each mikemol.gate.* gauge push, as trainround.DESCRIPTIONS does"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3995
+2026-12-22T04:43:54Z  status W4143 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:43:56Z  status W3155 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:43:56Z  status W4132 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:43:57Z  status W1308 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:43:57Z  status W3155 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:43:58Z  status W4137 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:50:52Z  interrupt W4154 minted    -         "bibparse's tests state their checks through mikemol.expect, written by the assert-expect verb, and its tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-22T04:51:08Z  status W4154 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:52:38Z  interrupt W4155 minted    -         "ratchet_pace.entries_in counts a toml ratchet's per-file rules, so a key owing more than it holds is skipped as unpayable like a txt one"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-22T04:59:50Z  status W1266 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T04:59:50Z  status W1308 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

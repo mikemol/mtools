@@ -15101,8 +15101,10 @@
 
 @misc{hooks-round-wire-path-is-the-environment-override-else-the-nemik-cache,
   section = {round_wire},
-  title  = {The environment names the file; without it the cache directory's round file},
-  claim  = {The environment names the file; without it the cache directory's round file.},
+  title  = {The environment names the file; without it luthen's export tree holds it},
+  claim  = {The environment names the file; without it luthen's export tree holds it. W4144: the
+            home is a temporary one, so a staged round on the host this runs on cannot
+            decide it.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_the_path_is_the_environment_override_else_the_nemik_cache},
 }
 
@@ -21601,4 +21603,25 @@
             repository's own config, written before the first commit, so the copy
             carries them and no call needs a flag.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_save.py -k test_the_template_and_its_copy_both_have_git_maintenance_switched_off},
+}
+
+@misc{hooks-round-wire-staged-round-is-read-before-the-served-copy,
+  section = {round_wire},
+  title  = {W4144: luthen writes the round into `nemik-export.staging` first, the newer copy},
+  claim  = {W4144: luthen writes the round into `nemik-export.staging` first, the newer copy.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_a_staged_round_is_read_before_the_served_copy},
+}
+
+@misc{hooks-round-wire-environment-override-still-wins-over-a-staged-round,
+  section = {round_wire},
+  title  = {W4144: MIKEMOL_ROUND_FILE is first even when a staged round exists},
+  claim  = {W4144: MIKEMOL_ROUND_FILE is first even when a staged round exists.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_the_environment_override_still_wins_over_a_staged_round},
+}
+
+@misc{hooks-round-wire-staging-directory-with-no-round-in-it-falls-back-to-the-served-copy,
+  section = {round_wire},
+  title  = {W4144: only a staged round FILE is preferred, an empty staging directory is not},
+  claim  = {W4144: only a staged round FILE is preferred, an empty staging directory is not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_a_staging_directory_with_no_round_in_it_falls_back_to_the_served_copy},
 }
