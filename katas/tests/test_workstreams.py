@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.katas import workstreams
 
 if TYPE_CHECKING:
@@ -22,7 +24,7 @@ def _queue(root: Path, name: str) -> None:
 def test_a_directory_with_a_queue_is_a_workstream(tmp_path: Path) -> None:
     """The name is the directory's, two levels above the queue file."""
     _queue(tmp_path, "alpha")
-    assert workstreams.repos(tmp_path) == ["alpha"]
+    That(workstreams.repos(tmp_path)).equals(["alpha"])
 
 
 def test_a_directory_without_a_queue_is_not(tmp_path: Path) -> None:
@@ -30,18 +32,18 @@ def test_a_directory_without_a_queue_is_not(tmp_path: Path) -> None:
     _queue(tmp_path, "alpha")
     (tmp_path / "beta" / ".claude").mkdir(parents=True)
     (tmp_path / "gamma").mkdir()
-    assert workstreams.repos(tmp_path) == ["alpha"]
+    That(workstreams.repos(tmp_path)).equals(["alpha"])
 
 
 def test_the_names_are_sorted(tmp_path: Path) -> None:
     """The order is the names', whatever order the filesystem lists them in."""
     for name in ("zulu", "alpha", "mike"):
         _queue(tmp_path, name)
-    assert workstreams.repos(tmp_path) == ["alpha", "mike", "zulu"]
+    That(workstreams.repos(tmp_path)).equals(["alpha", "mike", "zulu"])
 
 
 def test_a_dot_named_directory_is_never_a_workstream(tmp_path: Path) -> None:
     """A hidden tool tree or a scratch checkout carrying a queue is not one."""
     _queue(tmp_path, "alpha")
     _queue(tmp_path, ".claude-scratch")
-    assert workstreams.repos(tmp_path) == ["alpha"]
+    That(workstreams.repos(tmp_path)).equals(["alpha"])

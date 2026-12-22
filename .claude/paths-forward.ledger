@@ -12156,3 +12156,27 @@
 2026-12-21T14:00:52Z  interrupt W4131 minted    -         "round_wire prints the vacuity line as a notice when the working set fills the round, and never as a refusal"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3145
 2026-12-21T14:00:56Z  status W4131 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-21T20:25:53Z  status W3146 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T20:30:53Z  status W3150 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T21:03:27Z  status W3155 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T21:49:53Z  interrupt W4132 minted    -         "gen-warrants gets a refresh mode that rewrites a bib claim whose test docstring changed, so a docstring fix needs no hand edit"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3155
+2026-12-21T21:51:05Z  status W3156 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T22:16:22Z  status W3157 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T22:44:37Z  interrupt W4133 minted    -         "Ruling: mutantcell eval's retry-me exit 3, named CANNOT_RUN, stays 3 as DEFER or becomes 7 CANNOT_RUN"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3158
+2026-12-21T22:44:50Z  status W3158 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T23:13:48Z  interrupt W4134 minted    -         "Gate check that compares each warrant claim with its test's rendered docstring, a ratchet count where the fleet already drifts"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4132
+2026-12-21T23:13:50Z  status W3155 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T23:13:58Z  status W3159 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T23:31:13Z  status W3160 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T23:41:38Z  status W3161 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T23:48:01Z  status W3162 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-21T23:48:37Z  interrupt W4135 minted    -         "katas flush: a blocking per-repo lease around reading a log's state and starting its commit, so two concurrent flushers start one commit"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3159
+2026-12-21T23:48:53Z  status W3163 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T00:11:20Z  status W4133 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T00:22:21Z  interrupt W4136 minted    -         "corpus exit gate's dist list omits mutantcell, so its EXIT_ constants are checked against the exit table only by one local test"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4133
+2026-12-22T00:32:46Z  interrupt W4137 minted    -         "atomicwrite: tests state their checks through mikemol.expect via assert-expect and the tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-22T00:32:52Z  status W4137 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T00:34:53Z  status W3155 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T00:39:45Z  status W2973 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T00:39:45Z  status W4127 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T00:39:47Z  status W4128 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T00:39:48Z  status W4129 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

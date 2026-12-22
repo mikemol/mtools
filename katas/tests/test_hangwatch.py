@@ -10,6 +10,8 @@ of readings goes in and a verdict comes out.
 
 from __future__ import annotations
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.katas import hangwatch
 from mikemol.katas.hangwatch import Reading, State
 
@@ -27,13 +29,13 @@ def _fold(readings: list[Reading]) -> State:
 def test_a_child_that_advances_its_cpu_every_poll_is_never_hung() -> None:
     """The control: one hundred polls, each with a little more CPU, and still not hung."""
     state = _fold([Reading(100, 2.0 + 0.01 * tick) for tick in range(100)])
-    assert not hangwatch.hung(state, _PATIENCE)
+    holds(not hangwatch.hung(state, _PATIENCE))
 
 
 def test_a_child_with_nothing_new_for_the_patience_is_hung_and_one_poll_earlier_is_not() -> None:
     """The first reading is remembered; K further identical polls make it hung, K-1 do not."""
-    assert not hangwatch.hung(_fold([_STILL] * _PATIENCE), _PATIENCE)
-    assert hangwatch.hung(_fold([_STILL] * (_PATIENCE + 1)), _PATIENCE)
+    holds(not hangwatch.hung(_fold([_STILL] * _PATIENCE), _PATIENCE))
+    needed(hangwatch.hung(_fold([_STILL] * (_PATIENCE + 1)), _PATIENCE))
 
 
 def test_any_progress_resets_the_count() -> None:
@@ -42,21 +44,21 @@ def test_any_progress_resets_the_count() -> None:
     cooler = Reading(log_size=100, cpu=2.5)
     for moved in (grown, cooler):
         state = _fold([_STILL] * _PATIENCE + [moved])
-        assert state.still == 0
-        assert not hangwatch.hung(state, _PATIENCE)
+        That(state.still).equals(0)
+        holds(not hangwatch.hung(state, _PATIENCE))
 
 
 def test_a_fall_in_the_trees_cpu_is_progress_because_a_descendant_ended() -> None:
     """The sum falls when a process ends; that is activity, not stillness."""
     state = _fold([Reading(100, 5.0)] * _PATIENCE + [Reading(100, 4.0)])
-    assert state.still == 0
+    That(state.still).equals(0)
 
 
 def test_a_gone_tree_is_never_hung() -> None:
     """Cpu None means the child ended; the waiter's own poll says so, this does not call it hung."""
     gone = Reading(log_size=100, cpu=None)
     state = _fold([gone] * (_PATIENCE * 3))
-    assert not hangwatch.hung(state, _PATIENCE)
+    holds(not hangwatch.hung(state, _PATIENCE))
 
 
 _COUNTERS = (7, 8, 500, 0)  # ticks, io bytes, run delay (ns waiting to run), blocked-io ticks
@@ -71,8 +73,8 @@ def test_a_starved_tree_whose_only_movement_is_its_run_delay_is_never_hung() -> 
     """
     waiting = [Reading(100, 2.0, (7, 8, 500 + tick, 0)) for tick in range(_PATIENCE * 10)]
     state = _fold(waiting)
-    assert state.still == 0
-    assert not hangwatch.hung(state, _PATIENCE)
+    That(state.still).equals(0)
+    holds(not hangwatch.hung(state, _PATIENCE))
 
 
 def test_each_counter_alone_restarts_the_count_and_a_tuple_that_stands_still_is_hung() -> None:
@@ -82,13 +84,13 @@ def test_each_counter_alone_restarts_the_count_and_a_tuple_that_stands_still_is_
     shown to reset the count by itself, and nothing but the numbers differs from the hung case.
     """
     frozen = Reading(100, 2.0, _COUNTERS)
-    assert hangwatch.hung(_fold([frozen] * (_PATIENCE + 1)), _PATIENCE)
+    needed(hangwatch.hung(_fold([frozen] * (_PATIENCE + 1)), _PATIENCE))
     for index in range(len(_COUNTERS)):
         moved = list(_COUNTERS)
         moved[index] += 1
         state = _fold([frozen] * _PATIENCE + [Reading(100, 2.0, tuple(moved))])
-        assert state.still == 0
-        assert not hangwatch.hung(state, _PATIENCE)
+        That(state.still).equals(0)
+        holds(not hangwatch.hung(state, _PATIENCE))
 
 
 def test_a_wait_crediting_no_counter_for_the_patience_is_hung_until_its_credit_arrives() -> None:
@@ -109,19 +111,19 @@ def test_a_wait_crediting_no_counter_for_the_patience_is_hung_until_its_credit_a
     for slot in (2, 3):
         credited = list(_COUNTERS)
         credited[slot] += 1
-        assert hangwatch.hung(_fold([frozen] * (_PATIENCE + 1)), _PATIENCE), slot
+        needed(hangwatch.hung(_fold([frozen] * (_PATIENCE + 1)), _PATIENCE), str(slot))
         arrived = _fold([frozen] * (_PATIENCE + 1) + [Reading(100, 2.0, tuple(credited))])
-        assert arrived.still == 0, slot
-        assert not hangwatch.hung(arrived, _PATIENCE), slot
-    assert frozen.progress[3] == 0
+        That(arrived.still).equals(0, str(slot))
+        holds(not hangwatch.hung(arrived, _PATIENCE), str(slot))
+    That(frozen.progress[3]).equals(0)
 
 
 def test_a_fall_in_a_counter_is_progress_because_a_descendant_ended() -> None:
     """W2632: the sums fall when a process leaves the tree; that is a change, never stillness."""
     state = _fold([Reading(100, 2.0, _COUNTERS)] * _PATIENCE + [Reading(100, 2.0, (7, 8, 100, 0))])
-    assert state.still == 0
+    That(state.still).equals(0)
 
 
 def test_the_default_patience_is_many_polls_not_a_few() -> None:
     """A guard on the constant: a handful of silent polls is a pause, not a hang."""
-    assert hangwatch.PATIENCE >= _PATIENCE * 10
+    holds(hangwatch.PATIENCE >= _PATIENCE * 10)

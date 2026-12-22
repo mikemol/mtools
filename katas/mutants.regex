@@ -15,13 +15,27 @@ src/mikemol/katas/workstreams.py|names-not-sorted|return sorted\(name for|return
 src/mikemol/katas/commits.py|empty-body-passed|if request\.body:|if True:|def=commit_argv
 
 # A log with no `rc=` line is RUNNING: reading it as done would call an in-flight commit finished.
-src/mikemol/katas/commits.py|running-read-as-done|return RUNNING|return DONE|def=commit_state
+src/mikemol/katas/commits.py|running-read-as-done|return RUNNING|return DONE|def=_state
 
 # A non-zero rc is a failure naming the status: reading every rc as done hides a refused commit.
-src/mikemol/katas/commits.py|failure-read-as-done|int\(match\[1\]\) == 0|int(match[1]) >= 0|def=commit_state
+src/mikemol/katas/commits.py|failure-read-as-done|int\(match\[1\]\) == 0|int(match[1]) >= 0|def=_ended
+
+# W3159: RUNNING needs the recorded pair alive at BOTH readings; an rc-less log with no live waiter is ABANDONED.
+src/mikemol/katas/commits.py|abandoned-read-as-running|else ABANDONED|else RUNNING|def=_state
+src/mikemol/katas/commits.py|first-reading-ignored|first == start and ||def=_state
+src/mikemol/katas/commits.py|second-reading-ignored| and second == start||def=_state
+src/mikemol/katas/commits.py|no-record-reads-as-running|RUNNING if start and |RUNNING if |def=_state
+src/mikemol/katas/commits.py|malformed-pid-accepted|\(int\(pid\), start\) if pid\.isdigit\(\) else \(0, ""\)|(int(pid), start)|def=recorded
+src/mikemol/katas/commits.py|record-names-the-wrong-start|\{liveness\.start_of\(liveness\.PROC, pid\)\}|0|def=write_record
+src/mikemol/katas/commits.py|record-names-the-wrong-pid|f"\{pid\} \{liveness|f"1 {liveness|def=write_record
+src/mikemol/katas/commits.py|record-written-in-place|    staged\.replace\(target\)|    target.write_text(staged.read_text(encoding="utf-8"), encoding="utf-8")|def=write_record
+src/mikemol/katas/detach.py|starter-not-recorded-first|    commits\.write_record\(log, os\.getpid\(\)\)|    pass|def=start
+src/mikemol/katas/detach.py|waiter-record-not-written|    commits\.write_record\(log, waiter\.pid\)|    pass|def=start
+src/mikemol/katas/liveness.py|zombie-reads-as-live|fields\[:1\] == \[_ZOMBIE\] or ||def=start_of
+src/mikemol/katas/liveness.py|empty-start-is-an-in-flight-commit|and started and started ==|and started ==|def=_inflight_commit
 
 # A missing log is no commit at all: dropping the guard raises on a repo that never committed.
-src/mikemol/katas/commits.py|missing-log-not-guarded|if not log\.exists\(\):|if False:|def=commit_state
+src/mikemol/katas/commits.py|missing-log-not-guarded|    except FileNotFoundError:|    except ZeroDivisionError:|def=commit_state
 
 # W874: the detached commit's body. A timeout is recorded with 124, the status mikemol-commit uses.
 src/mikemol/katas/waiter.py|timeout-not-recorded-as-124|return TIMED_OUT|return 1|def=_watch

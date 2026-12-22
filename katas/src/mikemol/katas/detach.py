@@ -21,6 +21,8 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from mikemol.katas import commits
+
 
 def waiter_argv(
     log: Path, argv: Sequence[str], removals: Sequence[Path] = (), timeout: float | None = None
@@ -47,11 +49,24 @@ def start(
 
     The caller returns at once; poll `commits.commit_state(log)` for the outcome. A `timeout` is the
     wall-clock limit the waiter holds the child to, in seconds.
+
+    ⚑ THE WAITER'S PID AND START TIME ARE RECORDED BESIDE THE LOG BEFORE THIS RETURNS (W3159): a
+    log with no `rc=` line reads RUNNING only while that process is alive, so a waiter that was
+    killed, or a reboot, leaves an ABANDONED log and not a RUNNING one for good.
+
+    ⚑ THE STARTER IS RECORDED FIRST, FOR THE WINDOW BEFORE THE WAITER EXISTS: the log is emptied and
+    the waiter spawned after it, and in between a reader would see this run's empty log against the
+    previous run's dead record, read ABANDONED, and start a second commit on the log being written.
+    So the starting process, alive until this returns, is recorded before the log is emptied, and
+    the waiter's record replaces it, each by an atomic rename (`commits.write_record`). A starter
+    killed inside the window leaves ABANDONED, which is true. A waiter already gone leaves a record
+    with no start time, which `commits.recorded` reads as none.
     """
     log.parent.mkdir(parents=True, exist_ok=True)
+    commits.write_record(log, os.getpid())
     log.write_text("", encoding="utf-8")
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(entry for entry in sys.path if entry)}
-    subprocess.Popen(
+    waiter = subprocess.Popen(
         waiter_argv(log, argv, removals, timeout),
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
@@ -59,3 +74,4 @@ def start(
         start_new_session=True,
         env=env,
     )
+    commits.write_record(log, waiter.pid)

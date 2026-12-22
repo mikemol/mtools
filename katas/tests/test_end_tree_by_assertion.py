@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.katas import waiter
 
@@ -57,8 +58,8 @@ def test_ending_a_child_asks_for_its_whole_group_to_be_killed_then_waits(
     monkeypatch.setattr(os, "killpg", record)
     child = _GoneChild()
     waiter.end_tree(child)
-    assert asked == [(_FAKE_PID, signal.SIGKILL)]
-    assert child.waits == 1
+    That(asked).equals([(_FAKE_PID, signal.SIGKILL)])
+    That(child.waits).equals(1)
 
 
 def test_the_child_leads_its_own_process_group_apart_from_the_waiters(tmp_path: Path) -> None:
@@ -66,7 +67,7 @@ def test_the_child_leads_its_own_process_group_apart_from_the_waiters(tmp_path: 
     log = tmp_path / "group.log"
     code = "import os; print(os.getpgid(0), os.getpid())"
     status = waiter.run(log, [sys.executable, "-c", code])
-    assert status == 0
+    That(status).equals(0)
     group, own = log.read_text(encoding="utf-8").split()[:2]
-    assert group == own
-    assert int(group) != os.getpgrp()
+    That(group).equals(own)
+    That(int(group)).not_equals(os.getpgrp())

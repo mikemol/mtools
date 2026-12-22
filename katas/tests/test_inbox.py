@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.katas import inbox
 
 if TYPE_CHECKING:
@@ -25,24 +27,24 @@ def test_named_letters_move_into_the_archive(tmp_path: Path) -> None:
     _letter(tmp_path, "a.md", "one\n")
     _letter(tmp_path, "b.md", "two\n")
     got = inbox.archive(tmp_path, ["a.md", "b.md"])
-    assert got.moved == _TWO
-    assert not (tmp_path / "a.md").exists()
-    assert (tmp_path / "archive" / "a.md").read_text(encoding="utf-8") == "one\n"
+    That(got.moved).equals(_TWO)
+    holds(not (tmp_path / "a.md").exists())
+    That((tmp_path / "archive" / "a.md").read_text(encoding="utf-8")).equals("one\n")
 
 
 def test_the_archive_directory_is_created_when_absent(tmp_path: Path) -> None:
     """The first archive call makes `inbox/archive`."""
     _letter(tmp_path, "a.md")
     inbox.archive(tmp_path, ["a.md"])
-    assert (tmp_path / "archive").is_dir()
+    needed((tmp_path / "archive").is_dir())
 
 
 def test_a_missing_letter_is_reported_not_raised(tmp_path: Path) -> None:
     """A name that is not in the inbox is named in the result, and the others still move."""
     _letter(tmp_path, "a.md")
     got = inbox.archive(tmp_path, ["a.md", "gone.md"])
-    assert got.moved == 1
-    assert got.missing == ["gone.md"]
+    That(got.moved).equals(1)
+    That(got.missing).equals(["gone.md"])
 
 
 def test_a_path_is_cut_to_its_file_name(tmp_path: Path) -> None:
@@ -51,9 +53,9 @@ def test_a_path_is_cut_to_its_file_name(tmp_path: Path) -> None:
     outside = tmp_path.parent / "elsewhere.md"
     outside.write_text("keep\n", encoding="utf-8")
     got = inbox.archive(tmp_path, ["../elsewhere.md", "sub/a.md"])
-    assert outside.read_text(encoding="utf-8") == "keep\n"
-    assert got.missing == ["elsewhere.md"]
-    assert got.moved == 1
+    That(outside.read_text(encoding="utf-8")).equals("keep\n")
+    That(got.missing).equals(["elsewhere.md"])
+    That(got.moved).equals(1)
 
 
 def test_an_already_archived_name_is_never_overwritten(tmp_path: Path) -> None:
@@ -61,7 +63,7 @@ def test_an_already_archived_name_is_never_overwritten(tmp_path: Path) -> None:
     _letter(tmp_path / "archive", "a.md", "first\n")
     _letter(tmp_path, "a.md", "second\n")
     got = inbox.archive(tmp_path, ["a.md"])
-    assert got.moved == 0
-    assert got.clashing == ["a.md"]
-    assert (tmp_path / "archive" / "a.md").read_text(encoding="utf-8") == "first\n"
-    assert (tmp_path / "a.md").read_text(encoding="utf-8") == "second\n"
+    That(got.moved).equals(0)
+    That(got.clashing).equals(["a.md"])
+    That((tmp_path / "archive" / "a.md").read_text(encoding="utf-8")).equals("first\n")
+    That((tmp_path / "a.md").read_text(encoding="utf-8")).equals("second\n")

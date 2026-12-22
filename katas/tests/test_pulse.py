@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
 from mikemol.procrun.proc import capture
 
 from mikemol.katas import fleet, pulse
@@ -64,33 +65,33 @@ def _host(tmp_path: Path) -> fleet.Fleet:
 def test_only_warnings_and_violations_are_picked() -> None:
     """The OK line and anything else is not shown."""
     got = pulse.warning_lines(_CHECK_OUTPUT)
-    assert len(got) == len(_CHECK_OUTPUT.splitlines()) - 1
+    That(len(got)).equals(len(_CHECK_OUTPUT.splitlines()) - 1)
 
 
 def test_a_standing_substring_hides_its_warning() -> None:
     """The operator has accepted these, so they do not page again."""
     got = pulse.warning_lines(_CHECK_OUTPUT, ["no working card", "title over 150"])
-    assert [line.split()[1] for line in got] == ["W7", "W3"]
+    That([line.split()[1] for line in got]).equals(["W7", "W3"])
 
 
 def test_a_violation_is_never_hidden_by_a_warning_substring() -> None:
     """A VIOLATES line still shows when the standing list names only warnings' words."""
     got = pulse.warning_lines(_CHECK_OUTPUT, ["no working card"])
-    assert any("VIOLATES" in line for line in got)
+    needed(any("VIOLATES" in line for line in got))
 
 
 def test_the_pulse_has_status_then_warnings_then_the_top_of_the_ranking(tmp_path: Path) -> None:
     """Three sections in that order, with the ranking cut to its first rows."""
     lines = pulse.pulse(_host(tmp_path), _nemik(tmp_path), ["no working card", "title over 150"])
-    assert lines[0].startswith("alpha")
+    needed(lines[0].startswith("alpha"))
     heading = lines.index("-- nemik-check (warnings other than the standing ones)")
     rank = lines.index(f"-- nemik-rank --all, top {pulse.RANK_ROWS}")
-    assert heading < rank
-    assert lines[rank + 1 :] == [f"rank {n}" for n in range(pulse.RANK_ROWS)]
+    holds(heading < rank)
+    That(lines[rank + 1 :]).equals([f"rank {n}" for n in range(pulse.RANK_ROWS)])
 
 
 def test_no_unhidden_warning_reads_none(tmp_path: Path) -> None:
     """A clean check shows (none) rather than an empty section."""
     lines = pulse.pulse(_host(tmp_path), _nemik(tmp_path, "OK        alpha\n"))
     heading = lines.index("-- nemik-check (warnings other than the standing ones)")
-    assert lines[heading + 1] == pulse.NONE_SHOWN
+    That(lines[heading + 1]).equals(pulse.NONE_SHOWN)

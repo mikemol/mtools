@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mikemol.expect import holds, needed
+
 from mikemol.katas import liveness
 
 
@@ -35,7 +37,7 @@ def test_a_git_process_working_inside_the_repo_accounts_for_the_lock(tmp_path: P
     git_dir = _repo(tmp_path)
     proc = git_dir.parent / "fake-proc"
     _process(proc, 7, "git", git_dir.parent)
-    assert liveness.lock_is_live(git_dir, proc)
+    needed(liveness.lock_is_live(git_dir, proc))
 
 
 def test_a_process_that_is_not_git_does_not(tmp_path: Path) -> None:
@@ -43,7 +45,7 @@ def test_a_process_that_is_not_git_does_not(tmp_path: Path) -> None:
     git_dir = _repo(tmp_path)
     proc = git_dir.parent / "fake-proc"
     _process(proc, 7, "bash", git_dir.parent)
-    assert not liveness.lock_is_live(git_dir, proc)
+    holds(not liveness.lock_is_live(git_dir, proc))
 
 
 def test_a_git_process_in_another_directory_does_not(tmp_path: Path) -> None:
@@ -51,7 +53,7 @@ def test_a_git_process_in_another_directory_does_not(tmp_path: Path) -> None:
     git_dir = _repo(tmp_path)
     proc = tmp_path / "fake-proc"
     _process(proc, 7, "git", tmp_path / "elsewhere")
-    assert not liveness.lock_is_live(git_dir, proc)
+    holds(not liveness.lock_is_live(git_dir, proc))
 
 
 def test_with_no_lock_nothing_is_live(tmp_path: Path) -> None:
@@ -60,4 +62,4 @@ def test_with_no_lock_nothing_is_live(tmp_path: Path) -> None:
     (git_dir / "index.lock").unlink()
     proc = git_dir.parent / "fake-proc"
     _process(proc, 7, "git", git_dir.parent)
-    assert not liveness.lock_is_live(git_dir, proc)
+    holds(not liveness.lock_is_live(git_dir, proc))

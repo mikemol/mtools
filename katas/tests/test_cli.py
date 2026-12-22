@@ -7,6 +7,7 @@ from __future__ import annotations
 import io
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
 from mikemol.procrun.proc import capture
 
 from mikemol.katas import cli
@@ -91,8 +92,8 @@ def test_a_delegated_subcommand_prints_the_mtools_command_and_exits_2(tmp_path: 
     """The old name leads to the new tool instead of a silent difference."""
     policy_file, _ = _setup(tmp_path)
     status, text = _run(policy_file, "gate")
-    assert status == _USAGE
-    assert "--gate-red" in text
+    That(status).equals(_USAGE)
+    Having(text).contains("--gate-red")
 
 
 def test_every_delegated_name_says_what_to_run(tmp_path: Path) -> None:
@@ -100,25 +101,25 @@ def test_every_delegated_name_says_what_to_run(tmp_path: Path) -> None:
     policy_file, _ = _setup(tmp_path)
     for name in cli.DELEGATED:
         status, text = _run(policy_file, name)
-        assert status == _USAGE
-        assert len(text.split(": ", 2)[-1]) > len(name)
+        That(status).equals(_USAGE)
+        holds(len(text.split(": ", 2)[-1]) > len(name))
 
 
 def test_an_unknown_subcommand_lists_the_usage(tmp_path: Path) -> None:
     """The usage line names the real subcommands and the delegated ones."""
     policy_file, _ = _setup(tmp_path)
     status, text = _run(policy_file, "frobnicate")
-    assert status == _USAGE
-    assert "status" in text
-    assert "typing" in text
+    That(status).equals(_USAGE)
+    Having(text).contains("status")
+    Having(text).contains("typing")
 
 
 def test_a_missing_policy_file_is_named_not_a_traceback(tmp_path: Path) -> None:
     """The operator is told which file and why."""
     out = io.StringIO()
     status = cli.main(["--policy", str(tmp_path / "absent.toml"), "status"], out, {}, _TODAY)
-    assert status == _USAGE
-    assert out.getvalue().startswith("policy: ")
+    That(status).equals(_USAGE)
+    needed(out.getvalue().startswith("policy: "))
 
 
 def test_status_prints_a_row_per_workstream(tmp_path: Path) -> None:
@@ -126,8 +127,8 @@ def test_status_prints_a_row_per_workstream(tmp_path: Path) -> None:
     policy_file, _ = _setup(tmp_path)
     _repo(tmp_path, "alpha")
     status, text = _run(policy_file, "status")
-    assert status == 0
-    assert text.startswith("alpha")
+    That(status).equals(0)
+    needed(text.startswith("alpha"))
 
 
 def test_pulse_runs_the_nemik_tools_the_policy_names(tmp_path: Path) -> None:
@@ -139,10 +140,10 @@ def test_pulse_runs_the_nemik_tools_the_policy_names(tmp_path: Path) -> None:
     _script(nemik / "nemik-check", "echo '  Warning   W1   something'\n")
     _script(nemik / "nemik-rank", "echo 'top ranked'\n")
     status, text = _run(policy_file, "pulse")
-    assert status == 0
-    assert text.startswith("alpha")
-    assert "Warning   W1   something" in text
-    assert "top ranked" in text
+    That(status).equals(0)
+    needed(text.startswith("alpha"))
+    Having(text).contains("Warning   W1   something")
+    Having(text).contains("top ranked")
 
 
 def test_flush_with_nothing_pending_says_so(tmp_path: Path) -> None:
@@ -150,8 +151,8 @@ def test_flush_with_nothing_pending_says_so(tmp_path: Path) -> None:
     policy_file, _ = _setup(tmp_path)
     _repo(tmp_path, "alpha")
     status, text = _run(policy_file, "flush")
-    assert status == 0
-    assert "nothing to start" in text
+    That(status).equals(0)
+    Having(text).contains("nothing to start")
 
 
 def test_flush_skip_keeps_the_named_repo_out(tmp_path: Path) -> None:
@@ -160,8 +161,8 @@ def test_flush_skip_keeps_the_named_repo_out(tmp_path: Path) -> None:
     repo = _repo(tmp_path, "alpha")
     (repo / ".claude" / "paths-forward.json").write_text('{"x": 1}\n', encoding="utf-8")
     status, text = _run(policy_file, "flush", "--skip", "alpha")
-    assert status == 0
-    assert "nothing to start" in text
+    That(status).equals(0)
+    Having(text).contains("nothing to start")
 
 
 def test_archive_moves_letters_and_reports_the_count(tmp_path: Path) -> None:
@@ -171,17 +172,17 @@ def test_archive_moves_letters_and_reports_the_count(tmp_path: Path) -> None:
     inbox.mkdir(parents=True)
     (inbox / "a.md").write_text("hi\n", encoding="utf-8")
     status, text = _run(policy_file, "archive", "alpha", "a.md", "gone.md")
-    assert status == 0
-    assert "not found: gone.md" in text
-    assert "archived 1 of 2" in text
-    assert (inbox / "archive" / "a.md").exists()
+    That(status).equals(0)
+    Having(text).contains("not found: gone.md")
+    Having(text).contains("archived 1 of 2")
+    needed((inbox / "archive" / "a.md").exists())
 
 
 def test_archive_without_a_letter_is_a_usage_error(tmp_path: Path) -> None:
     """A repo alone is not enough."""
     policy_file, _ = _setup(tmp_path)
     status, _text = _run(policy_file, "archive", "alpha")
-    assert status == _USAGE
+    That(status).equals(_USAGE)
 
 
 def test_probe_refuses_a_repo_with_no_hook_and_exits_1(tmp_path: Path) -> None:
@@ -189,8 +190,8 @@ def test_probe_refuses_a_repo_with_no_hook_and_exits_1(tmp_path: Path) -> None:
     policy_file, _ = _setup(tmp_path)
     _repo(tmp_path, "alpha")
     status, text = _run(policy_file, "probe", "alpha")
-    assert status == 1
-    assert "no .githooks/pre-commit" in text
+    That(status).equals(1)
+    Having(text).contains("no .githooks/pre-commit")
 
 
 def test_precommit_lists_the_hook_of_each_repo(tmp_path: Path) -> None:
@@ -198,8 +199,8 @@ def test_precommit_lists_the_hook_of_each_repo(tmp_path: Path) -> None:
     policy_file, _ = _setup(tmp_path)
     _repo(tmp_path, "alpha")
     status, text = _run(policy_file, "precommit")
-    assert status == 0
-    assert "NO HOOK" in text
+    That(status).equals(0)
+    Having(text).contains("NO HOOK")
 
 
 def test_bazelize_writes_the_scaffold_from_the_policys_templates(tmp_path: Path) -> None:
@@ -207,18 +208,18 @@ def test_bazelize_writes_the_scaffold_from_the_policys_templates(tmp_path: Path)
     policy_file, _ = _setup(tmp_path)
     (tmp_path / "hosts" / "proj").mkdir()
     status, text = _run(policy_file, "bazelize", "proj")
-    assert status == 0
-    assert "wrote" in text
+    That(status).equals(0)
+    Having(text).contains("wrote")
     version = tmp_path / "hosts" / "proj" / ".bazelversion"
-    assert version.read_text(encoding="utf-8") == "9.9.9\n"
+    That(version.read_text(encoding="utf-8")).equals("9.9.9\n")
 
 
 def test_tick_begin_takes_the_lock_under_the_policys_holder(tmp_path: Path) -> None:
     """The fake pathsforward tool sees `--lock github-b3`."""
     policy_file, record = _setup(tmp_path)
     status, _text = _run(policy_file, "tick", "begin")
-    assert status == 0
-    assert "--lock github-b3" in record.read_text(encoding="utf-8")
+    That(status).equals(0)
+    Having(record.read_text(encoding="utf-8")).contains("--lock github-b3")
 
 
 def test_tick_end_records_the_note_and_unlocks(tmp_path: Path) -> None:
@@ -226,10 +227,10 @@ def test_tick_end_records_the_note_and_unlocks(tmp_path: Path) -> None:
     policy_file, record = _setup(tmp_path)
     status, _text = _run(policy_file, "tick", "end", "--note", "did it", "--next", "then that")
     calls = record.read_text(encoding="utf-8")
-    assert status == 0
-    assert "--ledger W2 advanced sweep did it" in calls
-    assert f"--evidence-append {_TODAY} did it --next then that" in calls
-    assert "--unlock github-b3" in calls
+    That(status).equals(0)
+    Having(calls).contains("--ledger W2 advanced sweep did it")
+    Having(calls).contains(f"--evidence-append {_TODAY} did it --next then that")
+    Having(calls).contains("--unlock github-b3")
 
 
 def test_tick_end_is_refused_while_the_queue_says_ready_cards_remain(tmp_path: Path) -> None:
@@ -239,10 +240,10 @@ def test_tick_end_is_refused_while_the_queue_says_ready_cards_remain(tmp_path: P
     _script(tmp_path / "pf-tool", refusing)
     status, text = _run(policy_file, "tick", "end", "--note", "did it")
     calls = record.read_text(encoding="utf-8")
-    assert status == _USAGE
-    assert "REFUSED" in text
-    assert "--unlock" not in calls
-    assert "--ledger" not in calls
+    That(status).equals(_USAGE)
+    Having(text).contains("REFUSED")
+    Having(calls).lacks("--unlock")
+    Having(calls).lacks("--ledger")
 
 
 def test_tick_end_with_a_named_block_closes_and_the_note_carries_it(tmp_path: Path) -> None:
@@ -252,26 +253,26 @@ def test_tick_end_with_a_named_block_closes_and_the_note_carries_it(tmp_path: Pa
         policy_file, "tick", "end", "--note", "did it", "--reason", "waiting on W5"
     )
     calls = record.read_text(encoding="utf-8")
-    assert status == 0
-    assert "--close-gate --reason waiting on W5" in calls
-    assert "did it [closed on a named block: waiting on W5]" in calls
-    assert "--unlock github-b3" in calls
+    That(status).equals(0)
+    Having(calls).contains("--close-gate --reason waiting on W5")
+    Having(calls).contains("did it [closed on a named block: waiting on W5]")
+    Having(calls).contains("--unlock github-b3")
 
 
 def test_tick_without_begin_or_end_is_a_usage_error(tmp_path: Path) -> None:
     """Neither word is not a default."""
     policy_file, _ = _setup(tmp_path)
     status, _text = _run(policy_file, "tick")
-    assert status == _USAGE
+    That(status).equals(_USAGE)
 
 
 def test_commit_passes_its_arguments_to_mikemol_commit_unchanged(tmp_path: Path) -> None:
     """The commit tool gets the repo and the flags as typed, and its status is returned."""
     policy_file, record = _setup(tmp_path)
     status, text = _run(policy_file, "commit", "alpha", "--waypoint", "W9", "--subject", "s")
-    assert status == 0
-    assert "COMMITTED" in text
-    assert "commit alpha --waypoint W9 --subject s" in record.read_text(encoding="utf-8")
+    That(status).equals(0)
+    Having(text).contains("COMMITTED")
+    Having(record.read_text(encoding="utf-8")).contains("commit alpha --waypoint W9 --subject s")
 
 
 def test_commit_goes_through_the_repos_own_pinned_tool_when_it_has_one(tmp_path: Path) -> None:
@@ -281,10 +282,10 @@ def test_commit_goes_through_the_repos_own_pinned_tool_when_it_has_one(tmp_path:
     own.parent.mkdir(parents=True)
     _script(own, f'echo "pinned $*" >> {record}\necho "COMMITTED y"\n')
     status, text = _run(policy_file, "commit", "alpha", "--waypoint", "W9")
-    assert status == 0
-    assert "COMMITTED y" in text
+    That(status).equals(0)
+    Having(text).contains("COMMITTED y")
     calls = record.read_text(encoding="utf-8")
-    assert "pinned alpha --waypoint W9" in calls
-    assert "commit alpha" not in calls
+    Having(calls).contains("pinned alpha --waypoint W9")
+    Having(calls).lacks("commit alpha")
     status, text = _run(policy_file, "commit", "beta", "--waypoint", "W9")
-    assert "COMMITTED x" in text
+    Having(text).contains("COMMITTED x")

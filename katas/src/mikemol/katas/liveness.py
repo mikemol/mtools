@@ -118,15 +118,30 @@ PROC = Path("/proc")
 _START_INDEX = 19
 """Process start time is field 22 of `/proc/<pid>/stat`; the text after the command starts at 3."""
 
+_ZOMBIE = "Z"
+"""The state letter (the first field after the command) of a process that ended, not yet reaped."""
 
-def _start_of(proc: Path, pid: int) -> str | None:
-    # The pid's start time in clock ticks, or None when it is gone or unreadable.
+
+def start_of(proc: Path, pid: int) -> str:
+    """Read a pid's start time, which tells a process from a later one that reused its pid.
+
+    ⚑ A ZOMBIE IS NOT RUNNING (W1463): its `/proc/<pid>/stat` stays readable, in state `Z`, until
+    its parent reaps it, so a waiter that was killed but not yet reaped would read as alive. katas
+    may not import hooks' `commit_counts.start_of_stat`, which learned this first, so this reader
+    carries the same guard.
+
+    Returns:
+        the start time in clock ticks, or '' when the process is gone, a zombie or unreadable.
+
+    """
     try:
         tail = (proc / str(pid) / "stat").read_text(encoding="utf-8").rsplit(")", 1)[1]
     except (OSError, IndexError):
-        return None
+        return ""
     fields = tail.split()
-    return fields[_START_INDEX] if len(fields) > _START_INDEX else None
+    if fields[:1] == [_ZOMBIE] or len(fields) <= _START_INDEX:
+        return ""
+    return fields[_START_INDEX]
 
 
 def _inflight_commit(git_dir: Path, proc: Path) -> bool:
@@ -142,11 +157,8 @@ def _inflight_commit(git_dir: Path, proc: Path) -> bool:
     for each in cast("dict[str, object]", entries).values():
         row = cast("dict[str, object]", each) if isinstance(each, dict) else {}
         pid = row.get("pid")
-        if (
-            row.get("state") == "inflight"
-            and isinstance(pid, int)
-            and _start_of(proc, pid) == str(row.get("start"))
-        ):
+        started = start_of(proc, pid) if isinstance(pid, int) else ""
+        if row.get("state") == "inflight" and started and started == str(row.get("start")):
             return True
     return False
 

@@ -34,9 +34,11 @@ mikemol-katas = "mikemol.katas.cli:main"
 Homepage = "https://github.com/mikemol/mtools"
 
 [dependency-groups]
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ `mikemol-expect` (W4102) is the tests' assertion vocabulary, dev-only: no runtime module imports it.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.uv.sources]
+mikemol-expect = { path = "../expect" }
 mikemol-procrun = { path = "../procrun" }
 
 [tool.setuptools.packages.find]
@@ -100,7 +102,7 @@ ignore = [
 # treeio and ratchet precedent, W857): left to detection, a venv that has it installed classifies it
 # with this package's own imports while the sandbox (no venv) puts it in its own block.
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.procrun"]
+known-third-party = ["mikemol.expect", "mikemol.procrun"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
@@ -111,9 +113,9 @@ fixture-parentheses = true
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
 # ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
-# nobody chose for it; each line below is one module that needs it.
+# nobody chose for it; each line below is one module that needs it. The tests state their checks
+# through `mikemol.expect` (W4102), which raises `AssertionError` itself, so none needs `assert`.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
 # ⚑ `waiter` runs ONE child, with its output going straight into the log as it is produced (W1125):
 # `mikemol.procrun.capture` returns the output only when the child ends, so the log would be silent
 # while a commit runs and W1126's hang witness could not see it grow. The argv is the caller's,

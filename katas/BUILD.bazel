@@ -25,6 +25,12 @@ SIBLINGS = [
     "//procrun:procrun",
 ]
 
+# ⚑ TEST-ONLY (W4102): the tests state their checks through `mikemol.expect`, so only the test
+# targets, the mypy runner and the dev venv carry it; the library does not.
+TEST_ONLY = [
+    "//expect:expect",
+]
+
 # ⚑ THE TEST MODULES THAT BUILD REAL GIT REPOSITORIES: each needs the `git` binary from the sandbox
 # PATH, an undeclared host tool made visible and filterable by the tag below (ratchet's precedent).
 _NEEDS_GIT = [
@@ -66,7 +72,7 @@ py_library(
             ":katas",
             dev_requirement("pytest"),
             dev_requirement("mypy"),
-        ] + SIBLINGS,
+        ] + SIBLINGS + TEST_ONLY,
         imports = ["src"],
         # ⚑ Two source roots plus legacy implicit `__init__.py` files would turn `mikemol` into a
         # regular package from the first root and shadow the namespace (W566).
@@ -148,7 +154,7 @@ py_binary(
     deps = [
         dev_requirement("mypy"),
         dev_requirement("pytest"),
-    ] + SIBLINGS,
+    ] + SIBLINGS + TEST_ONLY,
 )
 
 sh_test(
@@ -177,8 +183,9 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    # ⚑ The dev venv carries the siblings, so the mutation gate imports them.
-    srcs = glob(["src/mikemol/katas/**"]) + SIBLINGS,
+    # ⚑ The dev venv carries the siblings, so the mutation gate imports them, and expect (W4102),
+    # which the tests import.
+    srcs = glob(["src/mikemol/katas/**"]) + SIBLINGS + TEST_ONLY,
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

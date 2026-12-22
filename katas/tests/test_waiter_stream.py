@@ -16,7 +16,9 @@ import threading
 import time
 from typing import TYPE_CHECKING
 
-from mikemol.katas import commits, waiter
+from mikemol.expect import Having, That, holds
+
+from mikemol.katas import commits, liveness, waiter
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -46,7 +48,7 @@ _TREE = (
 def _until(condition: Callable[[], bool], what: str) -> None:
     deadline = time.monotonic() + _DEADLINE_S
     while not condition():
-        assert time.monotonic() < deadline, what
+        holds(time.monotonic() < deadline, what)
         time.sleep(_POLL_S)
 
 
@@ -57,20 +59,25 @@ def test_the_log_shows_the_childs_first_line_while_it_is_still_running(tmp_path:
     runner = threading.Thread(target=waiter.run, args=(log, command))
     runner.start()
     _until(lambda: log.exists() and _FIRST in log.read_text(encoding="utf-8"), "no first line")
-    assert commits.commit_state(log) == commits.RUNNING
+    # This thread's process is the waiter here, as `detach.start` would have recorded it.
+    me = os.getpid()
+    commits.pid_file(log).write_text(
+        f"{me} {liveness.start_of(liveness.PROC, me)}\n", encoding="utf-8"
+    )
+    That(commits.commit_state(log)).equals(commits.RUNNING)
     gate.write_text("go", encoding="utf-8")
     runner.join(_DEADLINE_S)
-    assert commits.commit_state(log) == commits.DONE
-    assert "last line" in log.read_text(encoding="utf-8")
+    That(commits.commit_state(log)).equals(commits.DONE)
+    Having(log.read_text(encoding="utf-8")).contains("last line")
 
 
 def test_a_command_that_cannot_be_started_is_recorded_not_raised(tmp_path: Path) -> None:
     """A missing binary gives status 127, the reason in the log, and the rc line."""
     log = tmp_path / "fx.log"
     status = waiter.run(log, [str(tmp_path / "no-such-binary")])
-    assert status == waiter.NOT_STARTED
-    assert "cannot start" in log.read_text(encoding="utf-8")
-    assert commits.commit_state(log) == f"FAILED rc={waiter.NOT_STARTED}"
+    That(status).equals(waiter.NOT_STARTED)
+    Having(log.read_text(encoding="utf-8")).contains("cannot start")
+    That(commits.commit_state(log)).equals(f"FAILED rc={waiter.NOT_STARTED}")
 
 
 def test_a_timeout_ends_the_childs_whole_tree_not_just_the_child(tmp_path: Path) -> None:
@@ -91,7 +98,7 @@ def test_a_timeout_ends_the_childs_whole_tree_not_just_the_child(tmp_path: Path)
 
     watch = waiter.Watch(_POLL_S, cpu=written)
     status = waiter.run(log, command, timeout=0.0, watch=watch)
-    assert status == waiter.TIMED_OUT
+    That(status).equals(waiter.TIMED_OUT)
     grandchild = int(pidfile.read_text(encoding="utf-8"))
     _until(lambda: not _alive(grandchild), "the grandchild outlived its group")
 

@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.katas import scaffold
 
 if TYPE_CHECKING:
@@ -46,11 +48,11 @@ def test_the_three_files_are_written_with_the_repo_name_filled_in(tmp_path: Path
     """The placeholder becomes the directory's name; the version file holds the version."""
     root = _repo(tmp_path)
     wrote, left = scaffold.scaffold(root, _templates(tmp_path), _VERSION)
-    assert len(wrote) == _THREE
-    assert not left
-    assert (root / ".bazelrc").read_text(encoding="utf-8") == "# rc for proj\n"
-    assert (root / "MODULE.bazel").read_text(encoding="utf-8") == 'module(name = "proj")\n'
-    assert (root / ".bazelversion").read_text(encoding="utf-8") == f"{_VERSION}\n"
+    That(len(wrote)).equals(_THREE)
+    holds(not left)
+    That((root / ".bazelrc").read_text(encoding="utf-8")).equals("# rc for proj\n")
+    That((root / "MODULE.bazel").read_text(encoding="utf-8")).equals('module(name = "proj")\n')
+    That((root / ".bazelversion").read_text(encoding="utf-8")).equals(f"{_VERSION}\n")
 
 
 def test_an_existing_file_is_left_alone_and_named(tmp_path: Path) -> None:
@@ -58,9 +60,9 @@ def test_an_existing_file_is_left_alone_and_named(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     (root / ".bazelrc").write_text("mine\n", encoding="utf-8")
     wrote, left = scaffold.scaffold(root, _templates(tmp_path), _VERSION)
-    assert left == [".bazelrc"]
-    assert ".bazelrc" not in wrote
-    assert (root / ".bazelrc").read_text(encoding="utf-8") == "mine\n"
+    That(left).equals([".bazelrc"])
+    Having(wrote).lacks(".bazelrc")
+    That((root / ".bazelrc").read_text(encoding="utf-8")).equals("mine\n")
 
 
 def test_a_second_scaffold_writes_nothing(tmp_path: Path) -> None:
@@ -69,16 +71,16 @@ def test_a_second_scaffold_writes_nothing(tmp_path: Path) -> None:
     templates = _templates(tmp_path)
     scaffold.scaffold(root, templates, _VERSION)
     wrote, left = scaffold.scaffold(root, templates, _VERSION)
-    assert not wrote
-    assert len(left) == _THREE
+    holds(not wrote)
+    That(len(left)).equals(_THREE)
 
 
 def test_the_hook_is_not_swapped_without_a_build_file(tmp_path: Path) -> None:
     """There is no //:precommit to run yet, so the reason says to write it first."""
     root = _repo(tmp_path)
     reason = scaffold.install_hook(root, _templates(tmp_path), target_passed=True)
-    assert "no BUILD.bazel" in reason
-    assert not (root / ".githooks" / "pre-commit").exists()
+    Having(reason).contains("no BUILD.bazel")
+    holds(not (root / ".githooks" / "pre-commit").exists())
 
 
 def test_the_hook_is_not_swapped_until_the_target_passed(tmp_path: Path) -> None:
@@ -86,14 +88,14 @@ def test_the_hook_is_not_swapped_until_the_target_passed(tmp_path: Path) -> None
     root = _repo(tmp_path)
     (root / "BUILD.bazel").write_text("", encoding="utf-8")
     reason = scaffold.install_hook(root, _templates(tmp_path), target_passed=False)
-    assert "NOT swapped" in reason
-    assert not (root / ".githooks" / "pre-commit").exists()
+    Having(reason).contains("NOT swapped")
+    holds(not (root / ".githooks" / "pre-commit").exists())
 
 
 def test_the_hook_is_swapped_once_the_target_passed(tmp_path: Path) -> None:
     """The bazel template is written to `.githooks/pre-commit` with the repo name filled in."""
     root = _repo(tmp_path)
     (root / "BUILD.bazel").write_text("", encoding="utf-8")
-    assert not scaffold.install_hook(root, _templates(tmp_path), target_passed=True)
+    holds(not scaffold.install_hook(root, _templates(tmp_path), target_passed=True))
     text = (root / ".githooks" / "pre-commit").read_text(encoding="utf-8")
-    assert text == "exec bazel test //:precommit # proj\n"
+    That(text).equals("exec bazel test //:precommit # proj\n")

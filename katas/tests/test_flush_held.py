@@ -13,6 +13,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
 from mikemol.procrun.proc import capture
 
 from mikemol.katas import fleet
@@ -47,4 +48,4 @@ def test_a_repo_with_a_live_session_or_a_red_gate_is_not_a_target(tmp_path: Path
     host = fleet.Fleet(tmp_path / "hosts", tmp_path / "logs")
     for name, body in (("live", _LIVE), ("red", _RED), ("quiet", _QUIET)):
         _repo(host.root, name, body)
-    assert fleet.flush_targets(host, now=_NOW) == ["quiet"]
+    That(fleet.flush_targets(host, now=_NOW)).equals(["quiet"])

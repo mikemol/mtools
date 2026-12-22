@@ -12,6 +12,8 @@ import json
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.katas import liveness
 
 if TYPE_CHECKING:
@@ -41,20 +43,20 @@ def test_a_fresh_tick_lock_holds_the_repo_and_an_unheld_repo_is_not(tmp_path: Pa
     """The positive control: the lock-free repo beside it is read the same way and goes free."""
     _queue(tmp_path, "busy", {"lock": {"holder": "s1", "taken_at": _FRESH}, "waypoints": []})
     _queue(tmp_path, "quiet", {"lock": None, "waypoints": []})
-    assert _held(tmp_path, "busy", "quiet") == frozenset({"busy"})
+    That(_held(tmp_path, "busy", "quiet")).equals(frozenset({"busy"}))
 
 
 def test_a_stale_lock_does_not_hold_the_repo(tmp_path: Path) -> None:
     """Older than the window the holder is taken to be dead: the loop's own takeover rule."""
     _queue(tmp_path, "old", {"lock": {"holder": "s1", "taken_at": _STALE}, "waypoints": []})
-    assert _held(tmp_path, "old") == frozenset()
+    That(_held(tmp_path, "old")).equals(frozenset())
 
 
 def test_a_lock_with_no_holder_or_an_unreadable_time_holds_nothing(tmp_path: Path) -> None:
     """An empty holder and a garbled stamp are no claim."""
     _queue(tmp_path, "empty", {"lock": {"holder": "", "taken_at": _FRESH}, "waypoints": []})
     _queue(tmp_path, "garbled", {"lock": {"holder": "s1", "taken_at": "soon"}, "waypoints": []})
-    assert _held(tmp_path, "empty", "garbled") == frozenset()
+    That(_held(tmp_path, "empty", "garbled")).equals(frozenset())
 
 
 def test_an_open_gate_red_card_holds_the_repo_and_a_done_one_does_not(tmp_path: Path) -> None:
@@ -62,13 +64,13 @@ def test_an_open_gate_red_card_holds_the_repo_and_a_done_one_does_not(tmp_path: 
     _queue(tmp_path, "red", {"waypoints": [_card(_RED_TITLE, "ready")]})
     _queue(tmp_path, "fixed", {"waypoints": [_card(_RED_TITLE, "done")]})
     _queue(tmp_path, "gone", {"waypoints": [_card(_RED_TITLE, "dropped")]})
-    assert _held(tmp_path, "red", "fixed", "gone") == frozenset({"red"})
+    That(_held(tmp_path, "red", "fixed", "gone")).equals(frozenset({"red"}))
 
 
 def test_an_unrelated_open_card_does_not_hold_the_repo(tmp_path: Path) -> None:
     """Only the gate-red words hold it."""
     _queue(tmp_path, "plain", {"waypoints": [_card("add a flag", "ready")]})
-    assert _held(tmp_path, "plain") == frozenset()
+    That(_held(tmp_path, "plain")).equals(frozenset())
 
 
 def test_a_missing_or_malformed_queue_holds_nothing(tmp_path: Path) -> None:
@@ -78,4 +80,4 @@ def test_a_missing_or_malformed_queue_holds_nothing(tmp_path: Path) -> None:
     path.parent.mkdir(parents=True)
     path.write_text("[1]", encoding="utf-8")
     _queue(tmp_path, "odd", {"lock": "x", "waypoints": "y"})
-    assert _held(tmp_path, "bare", "array", "odd") == frozenset()
+    That(_held(tmp_path, "bare", "array", "odd")).equals(frozenset())

@@ -27,6 +27,7 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
 from mikemol.procrun.proc import spawn
 
 from mikemol.katas import commits, proctree, waiter
@@ -289,9 +290,9 @@ def test_a_silent_child_is_ended_as_hung_and_the_log_says_why(tmp_path: Path) ->
     log = tmp_path / "fx.log"
     with _parked(tmp_path) as parked:
         status = waiter.run(log, parked.argv, timeout=math.inf, watch=_real_watch_parked(parked))
-    assert status == waiter.HUNG
-    assert "no progress" in log.read_text(encoding="utf-8")
-    assert commits.commit_state(log) == f"FAILED rc={waiter.HUNG}"
+    That(status).equals(waiter.HUNG)
+    Having(log.read_text(encoding="utf-8")).contains("no progress")
+    That(commits.commit_state(log)).equals(f"FAILED rc={waiter.HUNG}")
 
 
 def test_a_child_that_blocks_stops_or_holds_a_zombie_is_ended_as_hung(tmp_path: Path) -> None:
@@ -311,8 +312,8 @@ def test_a_child_that_blocks_stops_or_holds_a_zombie_is_ended_as_hung(tmp_path: 
         with _parked(folder) as parked:
             argv = [*parked.argv, mode]
             status = waiter.run(log, argv, timeout=math.inf, watch=_real_watch_parked(parked))
-        assert status == waiter.HUNG, mode
-        assert "no progress" in log.read_text(encoding="utf-8"), mode
+        That(status).equals(waiter.HUNG, mode)
+        Having(log.read_text(encoding="utf-8")).contains("no progress", mode)
 
 
 def test_a_worker_thread_that_only_computes_keeps_a_sleeping_main_thread_alive(
@@ -352,8 +353,8 @@ def test_a_worker_thread_that_only_computes_keeps_a_sleeping_main_thread_alive(
         progress = _paced(_frozen_counters, parked, polls)
         watch = waiter.Watch(_POLL_S, _PATIENCE, cpu, progress)
         status = waiter.run(log, [*parked.argv, "spin"], timeout=math.inf, watch=watch)
-    assert status == 0
-    assert polls[0] >= _RELEASE_CALLS
+    That(status).equals(0)
+    holds(polls[0] >= _RELEASE_CALLS)
 
 
 def _own_ticks(pid: int) -> int | None:
@@ -423,7 +424,7 @@ def test_the_tick_wait_asks_its_reader_only_once_the_ticks_have_moved() -> None:
     read = _after_a_tick(reader, ticks)
     read(0)
     read(0)
-    assert asked_at == [1, 5]
+    That(asked_at).equals([1, 5])
 
 
 def _sleep_mark(pid: int) -> list[str]:
@@ -446,7 +447,7 @@ def _waiting_in(pid: int) -> str:
     before = _sleep_mark(pid)
     where = Path(f"/proc/{pid}/wchan").read_text(encoding="utf-8")
     asleep = any(line.startswith("State:\tS") for line in before) and before == _sleep_mark(pid)
-    assert not (asleep and where == "0"), "wchan cannot be read: a sleeping child reads 0"
+    holds(not (asleep and where == "0"), "wchan cannot be read: a sleeping child reads 0")
     return where
 
 
@@ -476,13 +477,13 @@ def test_the_zombie_mode_acknowledges_only_after_its_child_has_exited(tmp_path: 
                 or _waiting_in(child.pid) == "do_wait"
             ):
                 os.sched_yield()
-            assert not parked.acknowledged()
-            assert _waiting_in(child.pid) == "do_wait"
+            holds(not parked.acknowledged())
+            That(_waiting_in(child.pid)).equals("do_wait")
             os.write(gate_fd, b"x")
             parked.started()
             children = Path(f"/proc/{child.pid}/task/{child.pid}/children")
             (grandchild,) = children.read_text(encoding="utf-8").split()
-            assert _state(int(grandchild)) == "Z"
+            That(_state(int(grandchild))).equals("Z")
         finally:
             # A grandchild still at the gate reads this byte and exits; leaving the block then
             # kills and reaps the parent.
@@ -571,16 +572,16 @@ def test_each_progress_counter_alone_keeps_a_tree_the_waiter_watches(tmp_path: P
             watch = waiter.Watch(_POLL_S, _PATIENCE, _frozen, reader)
             argv = [*parked.argv, "spin"]
             status = waiter.run(folder / "fx.log", argv, timeout=math.inf, watch=watch)
-        assert status == 0, index
-        assert polls[0] >= 3 * _PATIENCE, index
+        That(status).equals(0, str(index))
+        holds(polls[0] >= 3 * _PATIENCE, str(index))
 
 
 def test_a_slow_child_whose_cpu_advances_is_never_ended(tmp_path: Path) -> None:
     """The control: it outlasts the patience many times over, its CPU moves, it exits 0 itself."""
     log = tmp_path / "fx.log"
     status = waiter.run(log, _SLOW, timeout=math.inf, watch=_watch(_advancing))
-    assert status == 0
-    assert commits.commit_state(log) == commits.DONE
+    That(status).equals(0)
+    That(commits.commit_state(log)).equals(commits.DONE)
 
 
 def test_a_child_whose_log_keeps_growing_is_never_ended_though_its_cpu_is_frozen(
@@ -589,8 +590,8 @@ def test_a_child_whose_log_keeps_growing_is_never_ended_though_its_cpu_is_frozen
     """Output alone is progress: every poll sees the log grown, however slowly the child runs."""
     log = tmp_path / "fx.log"
     status = waiter.run(log, _CHATTY, timeout=math.inf, watch=_watch(_grows_each_poll(log)))
-    assert status == 0
-    assert "19" in log.read_text(encoding="utf-8")
+    That(status).equals(0)
+    Having(log.read_text(encoding="utf-8")).contains("19")
 
 
 def test_a_child_far_slower_than_the_patience_is_still_not_ended_by_a_log_that_grows(
@@ -610,8 +611,8 @@ def test_a_child_far_slower_than_the_patience_is_still_not_ended_by_a_log_that_g
         "import time\nfor i in range(3):\n    print(i, flush=True)\n    time.sleep(0.5)\n",
     ]
     status = waiter.run(log, slow, timeout=math.inf, watch=_watch(_grows_each_poll(log)))
-    assert status == 0
-    assert "2" in log.read_text(encoding="utf-8")
+    That(status).equals(0)
+    Having(log.read_text(encoding="utf-8")).contains("2")
 
 
 def test_a_child_the_host_starves_is_not_ended_while_its_run_delay_advances(
@@ -638,8 +639,8 @@ def test_a_child_the_host_starves_is_not_ended_while_its_run_delay_advances(
     with _parked(tmp_path) as parked:
         watch = waiter.Watch(_POLL_S, _PATIENCE, _frozen, progress)
         status = waiter.run(log, parked.argv, timeout=math.inf, watch=watch)
-    assert status == waiter.HUNG
-    assert len(polls) >= _PATIENCE * 10 + _PATIENCE
+    That(status).equals(waiter.HUNG)
+    holds(len(polls) >= _PATIENCE * 10 + _PATIENCE)
 
 
 def test_the_waiters_default_progress_reader_keeps_a_poked_child_while_it_is_poked(
@@ -676,8 +677,8 @@ def test_the_waiters_default_progress_reader_keeps_a_poked_child_while_it_is_pok
         bounded_progress = _counted(waiter.Watch.progress, parked.started, limit)
         watch = waiter.Watch(_POLL_S, _PATIENCE, bounded_cpu, bounded_progress)
         status = waiter.run(log, parked.argv, timeout=math.inf, watch=watch)
-    assert status == waiter.HUNG
-    assert sent[0] == _SIGNALS
+    That(status).equals(waiter.HUNG)
+    That(sent[0]).equals(_SIGNALS)
 
 
 def test_the_watch_defaults_are_the_real_readers_and_the_declared_poll() -> None:
@@ -690,10 +691,10 @@ def test_the_watch_defaults_are_the_real_readers_and_the_declared_poll() -> None
     default replaced by a frozen function, or a patience of one, fails here and not by a runner's
     stillness verdict.
     """
-    assert waiter.Watch.cpu is proctree.cpu_seconds
-    assert waiter.Watch.progress is proctree.progress
-    assert waiter.Watch.patience == _DECLARED_PATIENCE
-    assert waiter.Watch.poll_s == _DECLARED_POLL_S
+    That(waiter.Watch.cpu).is_same(proctree.cpu_seconds)
+    That(waiter.Watch.progress).is_same(proctree.progress)
+    That(waiter.Watch.patience).equals(_DECLARED_PATIENCE)
+    That(waiter.Watch.poll_s).equals(_DECLARED_POLL_S)
 
 
 _SIGKILL = 9
@@ -734,6 +735,6 @@ def test_the_backstop_still_ends_a_child_that_always_looks_busy(tmp_path: Path) 
     marker = f"w2632-backstop-{os.getpid()}-{tmp_path.name}"
     argv = [*_SILENT, marker]
     status = waiter.run(log, argv, timeout=_SHORT_BACKSTOP, watch=_watch(_advancing))
-    assert status == waiter.TIMED_OUT
-    assert "timed out" in log.read_text(encoding="utf-8")
-    assert _marked(marker) == []
+    That(status).equals(waiter.TIMED_OUT)
+    Having(log.read_text(encoding="utf-8")).contains("timed out")
+    That(_marked(marker)).equals([])

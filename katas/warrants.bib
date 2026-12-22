@@ -55,13 +55,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_commits.py -k test_no_log_is_no_commit},
 }
 
-@misc{katas-commits-log-without-an-rc-line-is-running,
-  section = {commits},
-  title  = {The wrapper writes the rc only when the child ends, so output alone means still going},
-  claim  = {The wrapper writes the rc only when the child ends, so output alone means still going.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commits.py -k test_a_log_without_an_rc_line_is_running},
-}
-
 @misc{katas-commits-rc-of-zero-is-done,
   section = {commits},
   title  = {A finished commit that exited 0},
@@ -1329,4 +1322,146 @@
             The loop ends on a state it observes, never on a time; on a host whose
             `wchan` cannot be read the test fails at once and says so.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_the_zombie_mode_acknowledges_only_after_its_child_has_exited},
+}
+
+@misc{katas-commits-log-without-an-rc-line-and-a-live-waiter-is-running,
+  section = {commits},
+  title  = {The positive control, on the real process table: this very process is the waiter},
+  claim  = {The positive control, on the real process table: this very process is the waiter.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commits.py -k test_a_log_without_an_rc_line_and_a_live_waiter_is_running},
+}
+
+@misc{katas-commits-log-without-an-rc-line-and-no-record-is-abandoned-not-running,
+  section = {commits},
+  title  = {⚑ The reading W3159 reverses: an rc-less log nothing is writing to is not in flight},
+  claim  = { The reading W3159 reverses: an rc-less log nothing is writing to is not in flight.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commits.py -k test_a_log_without_an_rc_line_and_no_record_is_abandoned_not_running},
+}
+
+@misc{katas-commits-waiter-gone-at-the-first-reading-is-abandoned,
+  section = {commits},
+  title  = {The record names a process that is not there: no one will write the rc},
+  claim  = {The record names a process that is not there: no one will write the rc.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commits.py -k test_a_waiter_gone_at_the_first_reading_is_abandoned},
+}
+
+@misc{katas-commits-waiter-gone-between-the-two-readings-is-abandoned,
+  section = {commits},
+  title  = {Alive at the first reading and gone at the second is not running},
+  claim  = {Alive at the first reading and gone at the second is not running.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commits.py -k test_a_waiter_gone_between_the_two_readings_is_abandoned},
+}
+
+@misc{katas-commits-pid-reused-before-the-first-reading-is-not-the-waiter,
+  section = {commits},
+  title  = {The same pid with another start time is another process, however alive},
+  claim  = {The same pid with another start time is another process, however alive.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commits.py -k test_a_pid_reused_before_the_first_reading_is_not_the_waiter},
+}
+
+@misc{katas-commits-pid-reused-between-the-two-readings-is-not-the-waiter,
+  section = {commits},
+  title  = {The waiter ended and its pid was taken again between the readings},
+  claim  = {The waiter ended and its pid was taken again between the readings.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commits.py -k test_a_pid_reused_between_the_two_readings_is_not_the_waiter},
+}
+
+@misc{katas-commits-rc-written-between-the-two-readings-is-its-outcome,
+  section = {commits},
+  title  = {The waiter wrote the rc and ended between the readings: the log's last line decides},
+  claim  = {The waiter wrote the rc and ended between the readings: the log's last line decides.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commits.py -k test_an_rc_written_between_the_two_readings_is_its_outcome},
+}
+
+@misc{katas-commits-both-readings-alike-with-no-rc-is-running,
+  section = {commits},
+  title  = {The same pair at two readings and an rc-less log after them is the one RUNNING},
+  claim  = {The same pair at two readings and an rc-less log after them is the one RUNNING.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commits.py -k test_both_readings_alike_with_no_rc_is_running},
+}
+
+@misc{katas-commits-missing-or-malformed-record-reads-as-none,
+  section = {commits},
+  title  = {No file, a one-word file and a non-numeric pid all read `(0, "")`},
+  claim  = {No file, a one-word file and a non-numeric pid all read `(0, "")`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commits.py -k test_a_missing_or_malformed_record_reads_as_none},
+}
+
+@misc{katas-detach-start-records-the-waiters-own-pid-and-start-time-beside-the-log,
+  section = {detach},
+  title  = {W3159: the pair in `fx.log.pid` is the live waiter process, read from the process table},
+  claim  = {W3159: the pair in `fx.log.pid` is the live waiter process, read from the process table.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_detach.py -k test_start_records_the_waiters_own_pid_and_start_time_beside_the_log},
+}
+
+@misc{katas-detach-start-replaces-the-previous-runs-record,
+  section = {detach},
+  title  = {A pid left by an earlier run is never read against this run's log},
+  claim  = {A pid left by an earlier run is never read against this run's log.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_detach.py -k test_start_replaces_the_previous_runs_record},
+}
+
+@misc{katas-fleet-repo-whose-detached-commit-was-abandoned-is-a-target-again,
+  section = {fleet},
+  title  = {W3159: a log with no rc line and no live waiter must not hold the flush back for good},
+  claim  = {W3159: a log with no rc line and no live waiter must not hold the flush back for good.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_fleet.py -k test_a_repo_whose_detached_commit_was_abandoned_is_a_target_again},
+}
+
+@misc{katas-record-windows-running-process-reads-its-start-time,
+  section = {record_windows},
+  title  = {The positive control: a sleeping process answers with field 22},
+  claim  = {The positive control: a sleeping process answers with field 22.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_record_windows.py -k test_a_running_process_reads_its_start_time},
+}
+
+@misc{katas-record-windows-zombie-has-no-start-time,
+  section = {record_windows},
+  title  = {⚑ A process that ended and is not reaped keeps a readable stat in state Z: not alive},
+  claim  = { A process that ended and is not reaped keeps a readable stat in state Z: not alive.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_record_windows.py -k test_a_zombie_has_no_start_time},
+}
+
+@misc{katas-record-windows-gone-process-and-a-cut-short-stat-have-no-start-time,
+  section = {record_windows},
+  title  = {No directory, and a stat with too few fields, both read as nothing},
+  claim  = {No directory, and a stat with too few fields, both read as nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_record_windows.py -k test_a_gone_process_and_a_cut_short_stat_have_no_start_time},
+}
+
+@misc{katas-record-windows-in-flight-commit-whose-process-matches-its-row-holds-the-lock,
+  section = {record_windows},
+  title  = {The positive control for the next test: the same row, a live process with that start},
+  claim  = {The positive control for the next test: the same row, a live process with that start.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_record_windows.py -k test_an_in_flight_commit_whose_process_matches_its_row_holds_the_lock},
+}
+
+@misc{katas-record-windows-row-with-no-start-time-does-not-match-a-gone-process,
+  section = {record_windows},
+  title  = {A gone process reads '' for its start: a row that also says '' must not be that process},
+  claim  = {A gone process reads '' for its start: a row that also says '' must not be that process.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_record_windows.py -k test_a_row_with_no_start_time_does_not_match_a_gone_process},
+}
+
+@misc{katas-record-windows-window-between-the-empty-log-and-the-waiters-record-reads-running,
+  section = {record_windows},
+  title  = {⚑ The log is empty and the last record is dead: the starter is recorded first, so RUNNING},
+  claim  = { The log is empty and the last record is dead: the starter is recorded first, so
+            RUNNING.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_record_windows.py -k test_the_window_between_the_empty_log_and_the_waiters_record_reads_running},
+}
+
+@misc{katas-record-windows-record-is-replaced-by-a-rename-so-no-reader-sees-it-empty,
+  section = {record_windows},
+  title  = {⚑ F1: at the instant of the swap the old record is still whole; afterwards the new one is},
+  claim  = { F1: at the instant of the swap the old record is still whole; afterwards the new one
+            is.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_record_windows.py -k test_the_record_is_replaced_by_a_rename_so_no_reader_sees_it_empty},
+}
+
+@misc{katas-record-windows-log-removed-between-the-readings-is-no-commit-and-raises-nothing,
+  section = {record_windows},
+  title  = {The log vanishes while the process table is read: no commit, not a FileNotFoundError},
+  claim  = {The log vanishes while the process table is read: no commit, not a FileNotFoundError.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_record_windows.py -k test_a_log_removed_between_the_readings_is_no_commit_and_raises_nothing},
 }

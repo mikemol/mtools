@@ -14,9 +14,10 @@ import os
 import time
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds, needed
 from mikemol.procrun.proc import capture
 
-from mikemol.katas import commits, fleet
+from mikemol.katas import commits, fleet, liveness
 
 _DEADLINE_S = 60.0
 _POLL_S = 0.1
@@ -114,15 +115,15 @@ def test_pending_counts_changed_queue_and_inbox_paths(tmp_path: Path) -> None:
     _touch_queue(repo)
     (repo / "inbox").mkdir()
     (repo / "inbox" / "letter.md").write_text("hi\n", encoding="utf-8")
-    assert fleet.pending(host, "alpha") == _TWO_PENDING
+    That(fleet.pending(host, "alpha")).equals(_TWO_PENDING)
 
 
 def test_a_clean_repo_has_nothing_pending(tmp_path: Path) -> None:
     """Nothing differs from HEAD."""
     host = _fleet(tmp_path)
     _repo(host.root, "alpha")
-    assert not fleet.pending(host, "alpha")
-    assert not fleet.queue_pending(host, "alpha")
+    holds(not fleet.pending(host, "alpha"))
+    holds(not fleet.queue_pending(host, "alpha"))
 
 
 def test_an_inbox_letter_alone_is_not_a_pending_queue(tmp_path: Path) -> None:
@@ -131,8 +132,8 @@ def test_an_inbox_letter_alone_is_not_a_pending_queue(tmp_path: Path) -> None:
     repo = _repo(host.root, "alpha")
     (repo / "inbox").mkdir()
     (repo / "inbox" / "letter.md").write_text("hi\n", encoding="utf-8")
-    assert fleet.pending(host, "alpha")
-    assert not fleet.queue_pending(host, "alpha")
+    needed(fleet.pending(host, "alpha"))
+    holds(not fleet.queue_pending(host, "alpha"))
 
 
 def test_a_bare_index_lock_that_nothing_accounts_for_is_not_a_commit_in_flight(
@@ -147,9 +148,9 @@ def test_a_bare_index_lock_that_nothing_accounts_for_is_not_a_commit_in_flight(
     repo = _repo(host.root, "alpha")
     proc = tmp_path / "proc"
     proc.mkdir()
-    assert not fleet.in_flight(host, "alpha", proc)
+    holds(not fleet.in_flight(host, "alpha", proc))
     (repo / ".git" / "index.lock").touch()
-    assert not fleet.in_flight(host, "alpha", proc)
+    holds(not fleet.in_flight(host, "alpha", proc))
 
 
 def _hold_in_planted(repo: Path, tmp_path: Path, row_start: str) -> Path:
@@ -182,10 +183,10 @@ def test_in_flight_judges_the_lock_against_the_process_table_it_is_given(tmp_pat
     host = _fleet(tmp_path)
     repo = _repo(host.root, "alpha")
     proc = _hold_in_planted(repo, tmp_path, _FAKE_START)
-    assert fleet.in_flight(host, "alpha", proc)
+    needed(fleet.in_flight(host, "alpha", proc))
     empty = tmp_path / "empty"
     empty.mkdir()
-    assert not fleet.in_flight(host, "alpha", empty)
+    holds(not fleet.in_flight(host, "alpha", empty))
 
 
 def test_a_live_commit_in_the_repos_own_map_accounts_for_the_lock(tmp_path: Path) -> None:
@@ -193,7 +194,7 @@ def test_a_live_commit_in_the_repos_own_map_accounts_for_the_lock(tmp_path: Path
     host = _fleet(tmp_path)
     repo = _repo(host.root, "alpha")
     _hold_index(repo)
-    assert fleet.in_flight(host, "alpha")
+    needed(fleet.in_flight(host, "alpha"))
 
 
 def test_a_row_whose_start_time_is_not_the_process_is_a_recycled_pid_and_accounts_for_nothing(
@@ -207,7 +208,7 @@ def test_a_row_whose_start_time_is_not_the_process_is_a_recycled_pid_and_account
     host = _fleet(tmp_path)
     repo = _repo(host.root, "alpha")
     proc = _hold_in_planted(repo, tmp_path, "9" + _FAKE_START)
-    assert not fleet.in_flight(host, "alpha", proc)
+    holds(not fleet.in_flight(host, "alpha", proc))
 
 
 def test_no_lock_is_not_in_flight_whatever_the_map_says(tmp_path: Path) -> None:
@@ -216,7 +217,7 @@ def test_no_lock_is_not_in_flight_whatever_the_map_says(tmp_path: Path) -> None:
     repo = _repo(host.root, "alpha")
     _hold_index(repo)
     (repo / ".git" / "index.lock").unlink()
-    assert not fleet.in_flight(host, "alpha")
+    holds(not fleet.in_flight(host, "alpha"))
 
 
 def test_a_status_row_names_the_repo_its_pending_count_and_head(tmp_path: Path) -> None:
@@ -225,9 +226,9 @@ def test_a_status_row_names_the_repo_its_pending_count_and_head(tmp_path: Path) 
     repo = _repo(host.root, "alpha")
     _touch_queue(repo)
     row = fleet.status_row(host, "alpha")
-    assert row.startswith("alpha")
-    assert "pending=  1" in row
-    assert _FIRST in row
+    needed(row.startswith("alpha"))
+    Having(row).contains("pending=  1")
+    Having(row).contains(_FIRST)
 
 
 def test_a_status_row_shows_in_flight_and_a_probe(tmp_path: Path) -> None:
@@ -238,8 +239,8 @@ def test_a_status_row_shows_in_flight_and_a_probe(tmp_path: Path) -> None:
     host.logs.mkdir()
     fleet.log_of(host, "alpha", ".probe").write_text("out\n\nrc=1\n", encoding="utf-8")
     row = fleet.status_row(host, "alpha")
-    assert fleet.IN_FLIGHT in row
-    assert "probe:FAILED rc=1" in row
+    Having(row).contains(fleet.IN_FLIGHT)
+    Having(row).contains("probe:FAILED rc=1")
 
 
 def test_status_has_one_row_per_workstream_in_order(tmp_path: Path) -> None:
@@ -249,7 +250,7 @@ def test_status_has_one_row_per_workstream_in_order(tmp_path: Path) -> None:
     _repo(host.root, "alpha")
     (host.root / "plain").mkdir()
     rows = fleet.status(host)
-    assert [row.split()[0] for row in rows] == ["alpha", "zulu"]
+    That([row.split()[0] for row in rows]).equals(["alpha", "zulu"])
 
 
 def test_flush_targets_are_the_repos_with_a_pending_queue(tmp_path: Path) -> None:
@@ -257,7 +258,7 @@ def test_flush_targets_are_the_repos_with_a_pending_queue(tmp_path: Path) -> Non
     host = _fleet(tmp_path)
     _repo(host.root, "clean")
     _touch_queue(_repo(host.root, "dirty"))
-    assert fleet.flush_targets(host) == ["dirty"]
+    That(fleet.flush_targets(host)).equals(["dirty"])
 
 
 def test_the_fleet_skip_list_and_the_callers_both_exclude(tmp_path: Path) -> None:
@@ -265,7 +266,7 @@ def test_the_fleet_skip_list_and_the_callers_both_exclude(tmp_path: Path) -> Non
     host = _fleet(tmp_path, frozenset({"policy"}))
     for name in ("policy", "oneoff", "wanted"):
         _touch_queue(_repo(host.root, name))
-    assert fleet.flush_targets(host, ["oneoff"]) == ["wanted"]
+    That(fleet.flush_targets(host, ["oneoff"])).equals(["wanted"])
 
 
 def test_a_repo_with_a_commit_in_flight_is_not_a_target(tmp_path: Path) -> None:
@@ -274,16 +275,30 @@ def test_a_repo_with_a_commit_in_flight_is_not_a_target(tmp_path: Path) -> None:
     repo = _repo(host.root, "busy")
     _touch_queue(repo)
     _hold_index(repo)
-    assert not fleet.flush_targets(host)
+    holds(not fleet.flush_targets(host))
 
 
 def test_a_repo_whose_detached_commit_is_running_is_not_a_target(tmp_path: Path) -> None:
-    """A log with no rc line yet is our own commit still going."""
+    """A log with no rc line yet and a live waiter is our own commit still going."""
+    host = _fleet(tmp_path)
+    _touch_queue(_repo(host.root, "going"))
+    host.logs.mkdir()
+    log = fleet.log_of(host, "going")
+    log.write_text("working\n", encoding="utf-8")
+    me = os.getpid()
+    commits.pid_file(log).write_text(
+        f"{me} {liveness.start_of(liveness.PROC, me)}\n", encoding="utf-8"
+    )
+    holds(not fleet.flush_targets(host))
+
+
+def test_a_repo_whose_detached_commit_was_abandoned_is_a_target_again(tmp_path: Path) -> None:
+    """W3159: a log with no rc line and no live waiter must not hold the flush back for good."""
     host = _fleet(tmp_path)
     _touch_queue(_repo(host.root, "going"))
     host.logs.mkdir()
     fleet.log_of(host, "going").write_text("working\n", encoding="utf-8")
-    assert not fleet.flush_targets(host)
+    That(fleet.flush_targets(host)).equals(["going"])
 
 
 def test_flush_starts_a_detached_commit_with_the_sync_request(tmp_path: Path) -> None:
@@ -292,12 +307,12 @@ def test_flush_starts_a_detached_commit_with_the_sync_request(tmp_path: Path) ->
     _touch_queue(_repo(host.root, "dirty"))
     started = fleet.flush(host, _fake_commit(tmp_path))
     log = fleet.log_of(host, "dirty")
-    assert started == ["dirty"]
-    assert _wait(log) == commits.DONE
+    That(started).equals(["dirty"])
+    That(_wait(log)).equals(commits.DONE)
     text = log.read_text(encoding="utf-8")
-    assert "ARG=dirty" in text
-    assert "ARG=none" in text
-    assert f"ARG={fleet.SYNC_SUBJECT}" in text
+    Having(text).contains("ARG=dirty")
+    Having(text).contains("ARG=none")
+    Having(text).contains(f"ARG={fleet.SYNC_SUBJECT}")
 
 
 def test_flush_commits_a_repo_through_its_own_pinned_tool_and_others_through_the_default(
@@ -312,19 +327,19 @@ def test_flush_commits_a_repo_through_its_own_pinned_tool_and_others_through_the
     own.parent.mkdir(parents=True)
     own.write_text('#!/bin/sh\necho "OWN-PIN"\n', encoding="utf-8")
     own.chmod(_EXECUTABLE)
-    assert fleet.flush(host, _fake_commit(tmp_path)) == ["pinned", "plain"]
-    assert _wait(fleet.log_of(host, "pinned")) == commits.DONE
-    assert _wait(fleet.log_of(host, "plain")) == commits.DONE
-    assert "OWN-PIN" in fleet.log_of(host, "pinned").read_text(encoding="utf-8")
-    assert "ARG=plain" in fleet.log_of(host, "plain").read_text(encoding="utf-8")
-    assert fleet.pinned_commit(host, "plain", Path("dflt")) == Path("dflt")
+    That(fleet.flush(host, _fake_commit(tmp_path))).equals(["pinned", "plain"])
+    That(_wait(fleet.log_of(host, "pinned"))).equals(commits.DONE)
+    That(_wait(fleet.log_of(host, "plain"))).equals(commits.DONE)
+    Having(fleet.log_of(host, "pinned").read_text(encoding="utf-8")).contains("OWN-PIN")
+    Having(fleet.log_of(host, "plain").read_text(encoding="utf-8")).contains("ARG=plain")
+    That(fleet.pinned_commit(host, "plain", Path("dflt"))).equals(Path("dflt"))
 
 
 def test_probe_refuses_a_repo_with_no_hook(tmp_path: Path) -> None:
     """Nothing to probe is a refusal naming the missing hook."""
     host = _fleet(tmp_path)
     _repo(host.root, "alpha")
-    assert "no .githooks/pre-commit" in fleet.probe(host, "alpha")
+    Having(fleet.probe(host, "alpha")).contains("no .githooks/pre-commit")
 
 
 def test_probe_refuses_while_a_commit_is_in_flight(tmp_path: Path) -> None:
@@ -334,7 +349,7 @@ def test_probe_refuses_while_a_commit_is_in_flight(tmp_path: Path) -> None:
     (repo / ".githooks").mkdir()
     (repo / ".githooks" / "pre-commit").write_text("exit 0\n", encoding="utf-8")
     (repo / ".git" / "index.lock").touch()
-    assert "not probing" in fleet.probe(host, "alpha")
+    Having(fleet.probe(host, "alpha")).contains("not probing")
 
 
 def test_probe_runs_the_hook_under_a_temp_index_and_cleans_up(tmp_path: Path) -> None:
@@ -344,11 +359,11 @@ def test_probe_runs_the_hook_under_a_temp_index_and_cleans_up(tmp_path: Path) ->
     (repo / ".githooks").mkdir()
     hook = 'echo "INDEX=$GIT_INDEX_FILE"\ntest -e .git/index.lock && echo "LOCK=held"\n'
     (repo / ".githooks" / "pre-commit").write_text(hook, "utf-8")
-    assert not fleet.probe(host, "alpha")
+    holds(not fleet.probe(host, "alpha"))
     log = fleet.log_of(host, "alpha", ".probe")
-    assert _wait(log) == commits.DONE
+    That(_wait(log)).equals(commits.DONE)
     text = log.read_text(encoding="utf-8")
-    assert "next-index-probe.lock" in text
-    assert "LOCK=held" in text
-    assert not (repo / ".git" / "next-index-probe.lock").exists()
-    assert not (repo / ".git" / "index.lock").exists()
+    Having(text).contains("next-index-probe.lock")
+    Having(text).contains("LOCK=held")
+    holds(not (repo / ".git" / "next-index-probe.lock").exists())
+    holds(not (repo / ".git" / "index.lock").exists())

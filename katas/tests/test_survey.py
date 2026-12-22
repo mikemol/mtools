@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
 from mikemol.procrun.proc import capture
 
 from mikemol.katas import fleet, survey
@@ -52,8 +53,8 @@ def test_a_repo_with_no_hook_is_reported_as_none(tmp_path: Path) -> None:
     host = _host(tmp_path)
     _repo(host, "alpha")
     row = survey.hook_row(host, "alpha")
-    assert row.verdict == survey.NO_HOOK
-    assert row.where == "default hooks dir"
+    That(row.verdict).equals(survey.NO_HOOK)
+    That(row.where).equals("default hooks dir")
 
 
 def test_a_hook_naming_bazel_on_a_code_line_is_bazel(tmp_path: Path) -> None:
@@ -62,9 +63,9 @@ def test_a_hook_naming_bazel_on_a_code_line_is_bazel(tmp_path: Path) -> None:
     repo = _repo(host, "alpha")
     _hook(repo / ".git" / "hooks", _BAZEL_HOOK)
     row = survey.hook_row(host, "alpha")
-    assert row.verdict == survey.BAZEL
-    assert row.first_bazel_line == "exec bazel test //:precommit"
-    assert row.where == ".git/hooks/pre-commit"
+    That(row.verdict).equals(survey.BAZEL)
+    That(row.first_bazel_line).equals("exec bazel test //:precommit")
+    That(row.where).equals(".git/hooks/pre-commit")
 
 
 def test_bazel_only_in_a_comment_does_not_count(tmp_path: Path) -> None:
@@ -72,7 +73,7 @@ def test_bazel_only_in_a_comment_does_not_count(tmp_path: Path) -> None:
     host = _host(tmp_path)
     repo = _repo(host, "alpha")
     _hook(repo / ".git" / "hooks", _PLAIN_HOOK)
-    assert survey.hook_row(host, "alpha").verdict == survey.SCRIPT
+    That(survey.hook_row(host, "alpha").verdict).equals(survey.SCRIPT)
 
 
 def test_a_configured_hooks_path_decides_where_the_hook_is(tmp_path: Path) -> None:
@@ -83,8 +84,8 @@ def test_a_configured_hooks_path_decides_where_the_hook_is(tmp_path: Path) -> No
     _hook(repo / ".git" / "hooks", _PLAIN_HOOK)
     _hook(repo / ".githooks", _BAZEL_HOOK)
     row = survey.hook_row(host, "alpha")
-    assert row.verdict == survey.BAZEL
-    assert row.where == ".githooks/pre-commit"
+    That(row.verdict).equals(survey.BAZEL)
+    That(row.where).equals(".githooks/pre-commit")
 
 
 def test_the_survey_has_a_row_per_workstream_in_order(tmp_path: Path) -> None:
@@ -92,4 +93,4 @@ def test_the_survey_has_a_row_per_workstream_in_order(tmp_path: Path) -> None:
     host = _host(tmp_path)
     _repo(host, "zulu")
     _repo(host, "alpha")
-    assert [row.repo for row in survey.survey(host)] == ["alpha", "zulu"]
+    That([row.repo for row in survey.survey(host)]).equals(["alpha", "zulu"])

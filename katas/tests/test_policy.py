@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.katas import policy
 
@@ -38,19 +39,19 @@ def _file(tmp_path: Path, text: str) -> Path:
 def test_a_complete_file_loads_every_value(tmp_path: Path) -> None:
     """Paths become Paths, the holder and version stay strings."""
     got = policy.load(_file(tmp_path, _FULL))
-    assert got.root == Path("/h")
-    assert got.commit_tool == Path("/m/hooks/bin/mikemol-commit")
-    assert got.holder == "github-b3"
-    assert got.bazel_version == "8.7.0"
+    That(got.root).equals(Path("/h"))
+    That(got.commit_tool).equals(Path("/m/hooks/bin/mikemol-commit"))
+    That(got.holder).equals("github-b3")
+    That(got.bazel_version).equals("8.7.0")
 
 
 def test_the_optional_values_default_to_nothing_machine_specific(tmp_path: Path) -> None:
     """No skip list, no standing warnings, no cron job file, the standing waypoint W2."""
     got = policy.load(_file(tmp_path, _FULL))
-    assert not got.skip_flush
-    assert not got.standing_warnings
-    assert got.job_file is None
-    assert got.standing_waypoint == "W2"
+    holds(not got.skip_flush)
+    holds(not got.standing_warnings)
+    That(got.job_file).is_same(None)
+    That(got.standing_waypoint).equals("W2")
 
 
 def test_the_optional_values_are_read_when_given(tmp_path: Path) -> None:
@@ -62,10 +63,10 @@ def test_the_optional_values_are_read_when_given(tmp_path: Path) -> None:
         'standing_waypoint = "W7"\n'
     )
     got = policy.load(_file(tmp_path, _FULL + extra))
-    assert got.skip_flush == frozenset({"substrate", "paperkit"})
-    assert got.standing_warnings == ("no working card",)
-    assert got.job_file == Path("/h/cron.job")
-    assert got.standing_waypoint == "W7"
+    That(got.skip_flush).equals(frozenset({"substrate", "paperkit"}))
+    That(got.standing_warnings).equals(("no working card",))
+    That(got.job_file).equals(Path("/h/cron.job"))
+    That(got.standing_waypoint).equals("W7")
 
 
 def test_every_missing_required_key_is_named_at_once(tmp_path: Path) -> None:
@@ -105,5 +106,5 @@ def test_a_file_that_is_not_toml_is_a_policy_error(tmp_path: Path) -> None:
 def test_the_default_path_honours_xdg_config_home(tmp_path: Path) -> None:
     """`$XDG_CONFIG_HOME` wins; otherwise the home directory's `.config`."""
     xdg = policy.default_path({"XDG_CONFIG_HOME": "/x"}, tmp_path)
-    assert xdg == Path("/x/mikemol/katas.toml")
-    assert policy.default_path({}, tmp_path) == tmp_path / ".config" / "mikemol" / "katas.toml"
+    That(xdg).equals(Path("/x/mikemol/katas.toml"))
+    That(policy.default_path({}, tmp_path)).equals(tmp_path / ".config" / "mikemol" / "katas.toml")

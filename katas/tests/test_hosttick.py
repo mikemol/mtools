@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.katas import hosttick
 from mikemol.katas.hosttick import Closing, HostQueue
 
@@ -47,19 +49,19 @@ def test_begin_takes_the_lock_under_the_holders_name(tmp_path: Path) -> None:
     """The one call is `--lock HOLDER` on the host state file."""
     queue, record = _queue(tmp_path)
     out = hosttick.begin(queue)
-    assert out.startswith("ok:")
-    assert _calls(record) == [f"--state {queue.state} --lock github-b3"]
+    needed(out.startswith("ok:"))
+    That(_calls(record)).equals([f"--state {queue.state} --lock github-b3"])
 
 
 def test_gate_asks_the_queue_with_only_the_flags_it_was_given(tmp_path: Path) -> None:
     """A bare gate is `--close-gate`; a named block adds `--blocked-by` and `--reason` (W1202)."""
     queue, record = _queue(tmp_path)
     status, said = hosttick.gate(queue)
-    assert status == 0
-    assert said.startswith("ok:")
+    That(status).equals(0)
+    needed(said.startswith("ok:"))
     hosttick.gate(queue, "W5", "waiting")
     steps = [call.replace(f"--state {queue.state} ", "") for call in _calls(record)]
-    assert steps == ["--close-gate", "--close-gate --blocked-by W5 --reason waiting"]
+    That(steps).equals(["--close-gate", "--close-gate --blocked-by W5 --reason waiting"])
 
 
 def test_end_runs_arm_ledger_evidence_flush_and_unlock_in_that_order(tmp_path: Path) -> None:
@@ -75,34 +77,36 @@ def test_end_runs_arm_ledger_evidence_flush_and_unlock_in_that_order(tmp_path: P
     closing = Closing(_TODAY, "did a thing", "next thing", job)
     hosttick.end(queue, closing, flush)
     steps = [call.replace(f"--state {queue.state} ", "") for call in _calls(record)]
-    assert steps == [
-        "--armed abc123",
-        "--ledger W2 advanced sweep did a thing",
-        f"--update W2 --evidence-append {_TODAY} did a thing --next next thing",
-        "FLUSH",
-        "--unlock github-b3",
-    ]
+    That(steps).equals(
+        [
+            "--armed abc123",
+            "--ledger W2 advanced sweep did a thing",
+            f"--update W2 --evidence-append {_TODAY} did a thing --next next thing",
+            "FLUSH",
+            "--unlock github-b3",
+        ]
+    )
 
 
 def test_end_without_a_note_only_flushes_and_unlocks(tmp_path: Path) -> None:
     """No ledger and no evidence when there is nothing to say."""
     queue, record = _queue(tmp_path)
     hosttick.end(queue, Closing(_TODAY), lambda: None)
-    assert _calls(record) == [f"--state {queue.state} --unlock github-b3"]
+    That(_calls(record)).equals([f"--state {queue.state} --unlock github-b3"])
 
 
 def test_end_without_a_next_step_leaves_the_next_step_alone(tmp_path: Path) -> None:
     """`--next` is passed only when the caller gave one."""
     queue, record = _queue(tmp_path)
     hosttick.end(queue, Closing(_TODAY, "did a thing"), lambda: None)
-    assert not any("--next" in call for call in _calls(record))
+    holds(not any("--next" in call for call in _calls(record)))
 
 
 def test_a_missing_job_file_arms_nothing(tmp_path: Path) -> None:
     """A tick with no cron job file records no `--armed`."""
     queue, record = _queue(tmp_path)
     hosttick.end(queue, Closing(_TODAY, "x", job_file=tmp_path / "absent"), lambda: None)
-    assert not any("--armed" in call for call in _calls(record))
+    holds(not any("--armed" in call for call in _calls(record)))
 
 
 def test_the_standing_waypoint_is_the_queues_not_a_constant(tmp_path: Path) -> None:
@@ -110,4 +114,4 @@ def test_the_standing_waypoint_is_the_queues_not_a_constant(tmp_path: Path) -> N
     queue, record = _queue(tmp_path)
     other = HostQueue(queue.tool, queue.state, queue.holder, "W7")
     hosttick.end(other, Closing(_TODAY, "x"), lambda: None)
-    assert any("--ledger W7 " in call for call in _calls(record))
+    needed(any("--ledger W7 " in call for call in _calls(record)))

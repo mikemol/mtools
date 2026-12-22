@@ -21,8 +21,8 @@ required key when one is absent.
 | module | does |
 |---|---|
 | `workstreams` | `repos(root)` names the directories that carry a queue |
-| `commits` | `commit_argv` builds the `mikemol-commit` argv; `commit_state(log)` reads a detached commit's log |
-| `waiter`, `detach` | run a command to its end leaving `rc=N` in its log; start one detached |
+| `commits` | `commit_argv` builds the `mikemol-commit` argv; `commit_state(log)` reads a detached commit's log and its waiter: RUNNING only while the recorded process lives, ABANDONED when nothing will write the rc |
+| `waiter`, `detach` | run a command to its end leaving `rc=N` in its log; start one detached, recording its waiter's pid and start time beside the log |
 | `fleet` | git state per workstream: `status`, `flush`, `probe` |
 | `inbox` | `archive` handled letters, never overwriting an archived name |
 | `survey` | each repo's pre-commit hook: where it is, whether it invokes bazel |

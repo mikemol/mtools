@@ -15,6 +15,8 @@ import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, needed, present
+
 from mikemol.katas import proctree
 
 if TYPE_CHECKING:
@@ -48,22 +50,22 @@ def test_the_sum_is_the_root_and_every_descendant_and_not_the_unrelated_process(
 ) -> None:
     """15 + 20 + 30 + 40 = 105 ticks; the 19998-tick stranger is left out."""
     _tree(tmp_path)
-    assert proctree.tree_ticks(_ROOT, tmp_path) == _TREE_TICKS
+    That(proctree.tree_ticks(_ROOT, tmp_path)).equals(_TREE_TICKS)
 
 
 def test_seconds_are_the_ticks_over_the_tick_rate(tmp_path: Path) -> None:
     """105 ticks at 100 per second is 1.05 s."""
     _tree(tmp_path)
     seconds = proctree.cpu_seconds(_ROOT, tmp_path, _HZ)
-    assert seconds is not None
-    assert math.isclose(seconds, _TREE_TICKS / _HZ)
+    seconds = present(seconds)
+    needed(math.isclose(seconds, _TREE_TICKS / _HZ))
 
 
 def test_a_gone_root_is_none_not_zero(tmp_path: Path) -> None:
     """A finished child and an idle one are different answers."""
     _tree(tmp_path)
-    assert proctree.tree_ticks(4242, tmp_path) is None
-    assert proctree.cpu_seconds(4242, tmp_path, _HZ) is None
+    That(proctree.tree_ticks(4242, tmp_path)).is_same(None)
+    That(proctree.cpu_seconds(4242, tmp_path, _HZ)).is_same(None)
 
 
 def test_a_command_name_with_spaces_and_parentheses_is_read_from_the_last_parenthesis(
@@ -71,7 +73,7 @@ def test_a_command_name_with_spaces_and_parentheses_is_read_from_the_last_parent
 ) -> None:
     """The fields are counted after the LAST ')', so a comm like `a (b) c` does not shift them."""
     _proc(tmp_path, _ROOT, 1, (7, 3), comm="a (b) c")
-    assert proctree.tree_ticks(_ROOT, tmp_path) == 7 + 3
+    That(proctree.tree_ticks(_ROOT, tmp_path)).equals(7 + 3)
 
 
 def test_an_unreadable_entry_is_skipped_and_a_non_process_entry_is_ignored(tmp_path: Path) -> None:
@@ -80,7 +82,7 @@ def test_an_unreadable_entry_is_skipped_and_a_non_process_entry_is_ignored(tmp_p
     (tmp_path / "self").mkdir()
     (tmp_path / "555").mkdir()
     (tmp_path / "555" / "stat").write_text("garbled", encoding="utf-8")
-    assert proctree.tree_ticks(_ROOT, tmp_path) == _TREE_TICKS
+    That(proctree.tree_ticks(_ROOT, tmp_path)).equals(_TREE_TICKS)
 
 
 _STAT_FIELDS = 50  # fields after the command name: state, ppid, ..., utime at 11, blkio at 39
@@ -146,7 +148,7 @@ def test_progress_sums_the_four_counters_over_the_tree_and_not_the_stranger(
     _busy(tmp_path, _Proc(_ROOT, 1, ticks=(10, 5), io=1, threads=((_ROOT, 50, 3),)))
     _busy(tmp_path, _Proc(101, _ROOT, ticks=(20, 0), io=2, threads=((101, 70, 4),)))
     _busy(tmp_path, _Proc(900, 1, ticks=(999, 999), io=999, threads=((900, 9999, 99),)))
-    assert proctree.progress(_ROOT, tmp_path) == (35, 4 * (1 + 2), 50 + 70, 3 + 4)
+    That(proctree.progress(_ROOT, tmp_path)).equals((35, 4 * (1 + 2), 50 + 70, 3 + 4))
 
 
 def test_a_worker_thread_that_the_main_thread_does_not_show_is_read(tmp_path: Path) -> None:
@@ -158,7 +160,7 @@ def test_a_worker_thread_that_the_main_thread_does_not_show_is_read(tmp_path: Pa
     worker has 500 ns and 7 ticks of them.
     """
     _busy(tmp_path, _Proc(_ROOT, 1, threads=((_ROOT, 0, 0), (150, 500, 7))))
-    assert proctree.progress(_ROOT, tmp_path) == (0, 0, 500, 7)
+    That(proctree.progress(_ROOT, tmp_path)).equals((0, 0, 500, 7))
 
 
 def test_a_state_letter_alone_never_decides_and_a_moving_counter_always_does(
@@ -176,17 +178,17 @@ def test_a_state_letter_alone_never_decides_and_a_moving_counter_always_does(
         spec = _Proc(_ROOT, 1, state=state, ticks=(1, 1), io=1, threads=((_ROOT, 10, 1),))
         _busy(proc, spec)
         readings.append(proctree.progress(_ROOT, proc))
-    assert len(set(readings)) == 1
+    That(len(set(readings))).equals(1)
     moved = tmp_path / "moved"
     moved.mkdir()
     _busy(moved, _Proc(_ROOT, 1, state="Z", ticks=(1, 1), io=1, threads=((_ROOT, 11, 1),)))
-    assert proctree.progress(_ROOT, moved) != readings[0]
+    That(proctree.progress(_ROOT, moved)).not_equals(readings[0])
 
 
 def test_a_gone_root_has_no_progress(tmp_path: Path) -> None:
     """W2632: a root that is not a live process is None, not a tuple of zeros."""
     _busy(tmp_path, _Proc(900, 1, io=5))
-    assert proctree.progress(_ROOT, tmp_path) is None
+    That(proctree.progress(_ROOT, tmp_path)).is_same(None)
 
 
 def test_a_counter_that_cannot_be_read_counts_as_zero_and_the_others_still_count(
@@ -194,7 +196,7 @@ def test_a_counter_that_cannot_be_read_counts_as_zero_and_the_others_still_count
 ) -> None:
     """W2632: no `io` file, no `task` listing: the CPU ticks alone are still read."""
     _proc(tmp_path, _ROOT, 1, (7, 3))
-    assert proctree.progress(_ROOT, tmp_path) == (10, 0, 0, 0)
+    That(proctree.progress(_ROOT, tmp_path)).equals((10, 0, 0, 0))
 
 
 def test_the_default_reader_sees_this_running_process_move() -> None:
@@ -205,5 +207,5 @@ def test_the_default_reader_sees_this_running_process_move() -> None:
     and no clock, and a reader that never moves fails the assertion and never hangs the test.
     """
     first = proctree.progress(os.getpid())
-    assert first is not None
-    assert any(proctree.progress(os.getpid()) != first for _ in range(_READS))
+    first = present(first)
+    needed(any(proctree.progress(os.getpid()) != first for _ in range(_READS)))

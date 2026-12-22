@@ -13,6 +13,8 @@ import math
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.katas import detach, fleet, waiter
 
 if TYPE_CHECKING:
@@ -39,15 +41,15 @@ def _is(value: float, expected: float) -> bool:
 
 def test_an_unmeasured_repo_gets_the_bounded_default(tmp_path: Path) -> None:
     """No `.seconds` file: the default, which is below the cap."""
-    assert _is(fleet.ceiling(_host(tmp_path), "new"), fleet.UNMEASURED_S)
-    assert fleet.UNMEASURED_S < fleet.CEILING_CAP_S
+    needed(_is(fleet.ceiling(_host(tmp_path), "new"), fleet.UNMEASURED_S))
+    holds(fleet.UNMEASURED_S < fleet.CEILING_CAP_S)
 
 
 def test_a_measured_repo_gets_its_seconds_times_the_stretch(tmp_path: Path) -> None:
     """A 400 s gate is allowed 400 times the stretch, between the floor and the cap."""
     host = _host(tmp_path)
     _measure(host, "mid", _MEASURED)
-    assert _is(fleet.ceiling(host, "mid"), 400.0 * fleet.STRETCH)
+    needed(_is(fleet.ceiling(host, "mid"), 400.0 * fleet.STRETCH))
 
 
 def test_a_fast_gate_is_held_to_the_floor_and_a_slow_one_to_the_cap(tmp_path: Path) -> None:
@@ -55,15 +57,15 @@ def test_a_fast_gate_is_held_to_the_floor_and_a_slow_one_to_the_cap(tmp_path: Pa
     host = _host(tmp_path)
     _measure(host, "fast", "2.0\n")
     _measure(host, "slow", "86400.0\n")
-    assert _is(fleet.ceiling(host, "fast"), fleet.CEILING_FLOOR_S)
-    assert _is(fleet.ceiling(host, "slow"), fleet.CEILING_CAP_S)
+    needed(_is(fleet.ceiling(host, "fast"), fleet.CEILING_FLOOR_S))
+    needed(_is(fleet.ceiling(host, "slow"), fleet.CEILING_CAP_S))
 
 
 def test_a_garbled_measure_reads_as_unmeasured(tmp_path: Path) -> None:
     """Text that is not a number is no measure, and never raises."""
     host = _host(tmp_path)
     _measure(host, "odd", "soon\n")
-    assert _is(fleet.ceiling(host, "odd"), fleet.UNMEASURED_S)
+    needed(_is(fleet.ceiling(host, "odd"), fleet.UNMEASURED_S))
 
 
 def test_the_waiter_argv_carries_the_limit_before_the_removals() -> None:
@@ -72,8 +74,8 @@ def test_the_waiter_argv_carries_the_limit_before_the_removals() -> None:
     bare = detach.waiter_argv(Path("l.log"), cmd, [Path("x")])
     limited = detach.waiter_argv(Path("l.log"), cmd, [Path("x")], 90.0)
     at = limited.index("l.log")
-    assert limited[at + 1 : at + 3] == ["--timeout", "90"]
-    assert "--timeout" not in bare
+    That(limited[at + 1 : at + 3]).equals(["--timeout", "90"])
+    Having(bare).lacks("--timeout")
 
 
 def test_flush_starts_each_commit_under_its_repos_ceiling(
@@ -97,6 +99,6 @@ def test_flush_starts_each_commit_under_its_repos_ceiling(
 
     monkeypatch.setattr(fleet, "flush_targets", only_mid)
     monkeypatch.setattr(detach, "start", record)
-    assert fleet.flush(host, Path("commit")) == ["mid"]
-    assert [_is(value, 400.0 * fleet.STRETCH) for value in seen if value is not None] == [True]
-    assert len(seen) == 1
+    That(fleet.flush(host, Path("commit"))).equals(["mid"])
+    That([_is(value, 400.0 * fleet.STRETCH) for value in seen if value is not None]).equals([True])
+    That(len(seen)).equals(1)
