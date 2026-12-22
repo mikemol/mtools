@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.htmlstruct import cli
 
 if TYPE_CHECKING:
@@ -47,16 +49,16 @@ def test_each_html_verb_prints_one_record_per_line(
 ) -> None:
     """The control: every verb answers with exit 0 and tab-separated records."""
     page = _file(tmp_path, "p.html", _PAGE)
-    assert cli.main(["outline", page]) == cli.EXIT_OK
-    assert _out(capsys) == "1\ttop\tHeading\n"
-    assert cli.main(["links", page]) == cli.EXIT_OK
-    assert _out(capsys) == "/x\tnext\tlink\n"
-    assert cli.main(["tables", page]) == cli.EXIT_OK
-    assert _out(capsys) == "TABLE 1\n*a\t*b\n1\t2\n"
-    assert cli.main(["meta", page]) == cli.EXIT_OK
-    assert _out(capsys) == "title\tThe Page\ndescription\tAbout\n"
-    assert cli.main(["text", page, "p"]) == cli.EXIT_OK
-    assert _out(capsys) == "hello link\n"
+    That(cli.main(["outline", page])).equals(cli.EXIT_OK)
+    That(_out(capsys)).equals("1\ttop\tHeading\n")
+    That(cli.main(["links", page])).equals(cli.EXIT_OK)
+    That(_out(capsys)).equals("/x\tnext\tlink\n")
+    That(cli.main(["tables", page])).equals(cli.EXIT_OK)
+    That(_out(capsys)).equals("TABLE 1\n*a\t*b\n1\t2\n")
+    That(cli.main(["meta", page])).equals(cli.EXIT_OK)
+    That(_out(capsys)).equals("title\tThe Page\ndescription\tAbout\n")
+    That(cli.main(["text", page, "p"])).equals(cli.EXIT_OK)
+    That(_out(capsys)).equals("hello link\n")
 
 
 def test_an_absent_id_is_a_miss_with_exit_one_and_no_output(
@@ -64,10 +66,10 @@ def test_an_absent_id_is_a_miss_with_exit_one_and_no_output(
 ) -> None:
     """A valid question with no answer is not an empty success."""
     page = _file(tmp_path, "p.html", _PAGE)
-    assert cli.main(["text", page, "nope"]) == cli.EXIT_MISS
+    That(cli.main(["text", page, "nope"])).equals(cli.EXIT_MISS)
     captured = capsys.readouterr()
-    assert not captured.out
-    assert "MISS" in captured.err
+    holds(not captured.out)
+    Having(captured.err).contains("MISS")
 
 
 def test_usage_errors_exit_two(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -81,8 +83,8 @@ def test_usage_errors_exit_two(tmp_path: Path, capsys: pytest.CaptureFixture[str
         ["text", page],
         ["outline", str(tmp_path / "missing.html")],
     ):
-        assert cli.main(argv) == cli.EXIT_USAGE
-        assert not _out(capsys)
+        That(cli.main(argv)).equals(cli.EXIT_USAGE)
+        holds(not _out(capsys))
 
 
 def test_an_archive_answers_the_html_verbs_through_its_root_and_lists_its_parts(
@@ -90,10 +92,10 @@ def test_an_archive_answers_the_html_verbs_through_its_root_and_lists_its_parts(
 ) -> None:
     """An .mhtml file is read through its first part; `parts` lists what is in it."""
     archive = _file(tmp_path, "a.mhtml", _ARCHIVE)
-    assert cli.main(["outline", archive]) == cli.EXIT_OK
-    assert _out(capsys) == "1\tt\tFrom archive\n"
-    assert cli.main(["parts", archive]) == cli.EXIT_OK
-    assert _out(capsys) == "https://x/a.html\ttext/html\t28\nhttps://x/n.txt\ttext/plain\t4\n"
+    That(cli.main(["outline", archive])).equals(cli.EXIT_OK)
+    That(_out(capsys)).equals("1\tt\tFrom archive\n")
+    That(cli.main(["parts", archive])).equals(cli.EXIT_OK)
+    That(_out(capsys)).equals("https://x/a.html\ttext/html\t28\nhttps://x/n.txt\ttext/plain\t4\n")
 
 
 def test_a_part_is_written_as_raw_bytes_and_an_unknown_one_is_a_miss(
@@ -101,10 +103,10 @@ def test_a_part_is_written_as_raw_bytes_and_an_unknown_one_is_a_miss(
 ) -> None:
     """`part` writes the decoded payload to standard output; a bad location exits 1."""
     archive = _file(tmp_path, "a.mht", _ARCHIVE)
-    assert cli.main(["part", archive, "https://x/n.txt"]) == cli.EXIT_OK
-    assert capfd.readouterr().out == "note"
-    assert cli.main(["part", archive, "https://x/none"]) == cli.EXIT_MISS
-    assert not capfd.readouterr().out
+    That(cli.main(["part", archive, "https://x/n.txt"])).equals(cli.EXIT_OK)
+    That(capfd.readouterr().out).equals("note")
+    That(cli.main(["part", archive, "https://x/none"])).equals(cli.EXIT_MISS)
+    holds(not capfd.readouterr().out)
 
 
 def test_input_that_is_not_a_document_is_a_skip_with_exit_three(
@@ -113,8 +115,8 @@ def test_input_that_is_not_a_document_is_a_skip_with_exit_three(
     """Bytes that are not text, and a non-archive given to `parts`, are skips."""
     binary = tmp_path / "b.html"
     binary.write_bytes(b"\xff\xfe\x00bad")
-    assert cli.main(["outline", str(binary)]) == cli.EXIT_SKIP
-    assert "SKIP" in capsys.readouterr().err
+    That(cli.main(["outline", str(binary)])).equals(cli.EXIT_SKIP)
+    Having(capsys.readouterr().err).contains("SKIP")
     page = _file(tmp_path, "p.html", _PAGE)
-    assert cli.main(["parts", page]) == cli.EXIT_SKIP
-    assert "SKIP" in capsys.readouterr().err
+    That(cli.main(["parts", page])).equals(cli.EXIT_SKIP)
+    Having(capsys.readouterr().err).contains("SKIP")

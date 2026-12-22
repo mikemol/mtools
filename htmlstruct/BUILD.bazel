@@ -46,10 +46,14 @@ py_library(
         size = "small",
         deps = [
             ":htmlstruct",
+            "//expect:expect",  # W4187: the tests state their checks through mikemol.expect (W4102)
             dev_requirement("pytest"),
             dev_requirement("mypy"),
         ],
         imports = ["src"],
+        # ⚑ Two source roots on sys.path (this dist and expect): legacy implicit `__init__.py`
+        # creation would shadow the `mikemol` namespace (W566).
+        legacy_create_init = 0,
     )
     for src in glob(["tests/test_*.py"])
 ]
@@ -116,6 +120,7 @@ py_binary(
     srcs = ["@mikemol_check_mypy//:mypy_runner.py"],
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
+        "//expect:expect",  # W4187: the tests import it, so mypy must resolve it
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -144,7 +149,8 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    srcs = glob(["src/mikemol/htmlstruct/**"]),
+    # The dev venv also carries expect (W4187), which the tests import, so the mutation gate does too.
+    srcs = glob(["src/mikemol/htmlstruct/**"]) + ["//expect:expect"],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

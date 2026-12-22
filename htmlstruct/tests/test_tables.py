@@ -4,13 +4,14 @@
 
 from __future__ import annotations
 
+from mikemol.expect import That, instance
+
 from mikemol.htmlstruct import tables, tree
 
 
 def _doc(source: str) -> tree.Node:
     parsed = tree.parse(source)
-    assert isinstance(parsed, tree.Node)
-    return parsed
+    return instance(parsed, tree.Node)
 
 
 def _texts(table: tables.Table) -> list[list[str]]:
@@ -24,9 +25,9 @@ def test_rows_and_cells_come_out_in_order_with_headers_marked() -> None:
         "<tbody><tr><td>1</td><td>2 <i>x</i></td></tr></tbody></table>"
     )
     [table] = tables.tables(doc)
-    assert _texts(table) == [["a", "b"], ["1", "2 x"]]
-    assert [c.header for c in table[0]] == [True, True]
-    assert [c.header for c in table[1]] == [False, False]
+    That(_texts(table)).equals([["a", "b"], ["1", "2 x"]])
+    That([c.header for c in table[0]]).equals([True, True])
+    That([c.header for c in table[1]]).equals([False, False])
 
 
 def test_a_nested_table_is_its_own_table_and_not_the_outer_ones_row() -> None:
@@ -35,8 +36,8 @@ def test_a_nested_table_is_its_own_table_and_not_the_outer_ones_row() -> None:
         "<table><tr><td>out</td></tr><tr><td><table><tr><td>in</td></tr></table></td></tr></table>"
     )
     outer, inner = tables.tables(doc)
-    assert len(outer) == len(inner) + 1
-    assert _texts(inner) == [["in"]]
+    That(len(outer)).equals(len(inner) + 1)
+    That(_texts(inner)).equals([["in"]])
 
 
 def test_a_table_placed_straight_inside_a_section_is_still_its_own() -> None:
@@ -45,10 +46,10 @@ def test_a_table_placed_straight_inside_a_section_is_still_its_own() -> None:
         "<table><tbody><table><tr><td>in</td></tr></table><tr><td>out</td></tr></tbody></table>"
     )
     outer, inner = tables.tables(doc)
-    assert _texts(outer) == [["out"]]
-    assert _texts(inner) == [["in"]]
+    That(_texts(outer)).equals([["out"]])
+    That(_texts(inner)).equals([["in"]])
 
 
 def test_a_document_without_tables_has_none() -> None:
     """An empty tuple, not a failure."""
-    assert tables.tables(_doc("<p>x</p>")) == ()
+    That(tables.tables(_doc("<p>x</p>"))).equals(())
