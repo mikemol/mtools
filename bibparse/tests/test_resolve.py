@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.bibparse.resolve import DEFAULT_WARRANTS, ProjectError, bib_paths, token_path
 
@@ -26,43 +27,41 @@ def _plant(project: Path, toml: str, bibs: tuple[str, ...]) -> None:
 
 def test_default_warrants_is_the_one_conventional_name() -> None:
     """The default when `warrants` is absent is the single conventional name."""
-    assert DEFAULT_WARRANTS == ("warrants.bib",)
+    That(DEFAULT_WARRANTS).equals(("warrants.bib",))
 
 
 def test_absent_warrants_defaults_to_warrants_bib(tmp_path: Path) -> None:
     """A paper.toml with a [paper] table but no `warrants` resolves to warrants.bib."""
     _plant(tmp_path, '[paper]\ntitle = "t"\n', ("warrants.bib",))
-    assert bib_paths(tmp_path) == [tmp_path / "warrants.bib"]
+    That(bib_paths(tmp_path)).equals([tmp_path / "warrants.bib"])
 
 
 def test_a_toml_without_a_paper_table_defaults_too(tmp_path: Path) -> None:
     """No [paper] table at all is the same as no `warrants`."""
     _plant(tmp_path, "[checks]\n", ("warrants.bib",))
-    assert bib_paths(tmp_path) == [tmp_path / "warrants.bib"]
+    That(bib_paths(tmp_path)).equals([tmp_path / "warrants.bib"])
 
 
 def test_declared_warrants_keep_their_order(tmp_path: Path) -> None:
     """The bibs come back in the order paper.toml lists them, not sorted."""
     _plant(tmp_path, '[paper]\nwarrants = ["b.bib", "a.bib"]\n', ("a.bib", "b.bib"))
-    assert bib_paths(tmp_path) == [tmp_path / "b.bib", tmp_path / "a.bib"]
+    That(bib_paths(tmp_path)).equals([tmp_path / "b.bib", tmp_path / "a.bib"])
 
 
 def test_label_tokens_resolve_against_the_project_directory(tmp_path: Path) -> None:
     """`//pkg:file`, `//:path/file` and `@repo//pkg:file` are project-relative `pkg/file`."""
     toml = '[paper]\nwarrants = ["//lib:concepts.bib", "//:deep/x.bib", "@repo//pkg:f.bib"]\n'
     _plant(tmp_path, toml, ("lib/concepts.bib", "deep/x.bib", "pkg/f.bib"))
-    assert bib_paths(tmp_path) == [
-        tmp_path / "lib" / "concepts.bib",
-        tmp_path / "deep" / "x.bib",
-        tmp_path / "pkg" / "f.bib",
-    ]
+    That(bib_paths(tmp_path)).equals(
+        [tmp_path / "lib" / "concepts.bib", tmp_path / "deep" / "x.bib", tmp_path / "pkg" / "f.bib"]
+    )
 
 
 def test_token_path_resolves_a_bare_name_and_a_label(tmp_path: Path) -> None:
     """A bare token is project-relative; a label with a package names `pkg/file`."""
-    assert token_path(tmp_path, "w.bib") == tmp_path / "w.bib"
-    assert token_path(tmp_path, "//a:b.bib") == tmp_path / "a" / "b.bib"
-    assert token_path(tmp_path, "//:b.bib") == tmp_path / "b.bib"
+    That(token_path(tmp_path, "w.bib")).equals(tmp_path / "w.bib")
+    That(token_path(tmp_path, "//a:b.bib")).equals(tmp_path / "a" / "b.bib")
+    That(token_path(tmp_path, "//:b.bib")).equals(tmp_path / "b.bib")
 
 
 @pytest.mark.parametrize("token", [":b.bib", "x:y.bib"])

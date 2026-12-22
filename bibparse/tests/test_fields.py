@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.bibparse.edges import DuplicateKeyError
 from mikemol.bibparse.fields import EmptyPopulationError, field_values
@@ -39,25 +40,25 @@ def test_a_field_is_read_only_from_the_entries_that_set_it(tmp_path: Path) -> No
         "@misc{c, check = {cmd:two}}\n",
     )
     reading = field_values([bib], "check")
-    assert reading.values == {"a": "cmd:one", "c": "cmd:two"}
-    assert reading.population == THREE_ENTRIES
-    assert list(reading.values) == ["a", "c"]
+    That(reading.values).equals({"a": "cmd:one", "c": "cmd:two"})
+    That(reading.population).equals(THREE_ENTRIES)
+    That(list(reading.values)).equals(["a", "c"])
 
 
 def test_the_entry_type_is_the_type_field_for_every_entry(tmp_path: Path) -> None:
     """`_type` answers what `bibstruct --field _type` answered, for each entry."""
     bib = _bib(tmp_path / "w.bib", "@misc{a, claim = {x}}\n@article{b, claim = {y}}\n")
     reading = field_values([bib], "_type")
-    assert reading.values == {"a": "misc", "b": "article"}
-    assert reading.population == TWO_ENTRIES
+    That(reading.values).equals({"a": "misc", "b": "article"})
+    That(reading.population).equals(TWO_ENTRIES)
 
 
 def test_a_field_no_entry_sets_reads_empty_over_a_real_population(tmp_path: Path) -> None:
     """Zero values over two entries is an answer ("none set it"), not a refusal."""
     bib = _bib(tmp_path / "w.bib", "@misc{a, claim = {x}}\n@misc{b, claim = {y}}\n")
     reading = field_values([bib], "check")
-    assert reading.values == {}
-    assert reading.population == TWO_ENTRIES
+    That(reading.values).equals({})
+    That(reading.population).equals(TWO_ENTRIES)
 
 
 def test_no_entries_at_all_is_a_refusal_not_a_clean_file(tmp_path: Path) -> None:
@@ -74,8 +75,8 @@ def test_the_population_spans_every_given_bib(tmp_path: Path) -> None:
     first = _bib(tmp_path / "a.bib", "@misc{a, check = {cmd:one}}\n")
     second = _bib(tmp_path / "b.bib", "@misc{b, check = {cmd:two}}\n@misc{c, claim = {z}}\n")
     reading = field_values([first, second], "check")
-    assert reading.values == {"a": "cmd:one", "b": "cmd:two"}
-    assert reading.population == THREE_ENTRIES
+    That(reading.values).equals({"a": "cmd:one", "b": "cmd:two"})
+    That(reading.population).equals(THREE_ENTRIES)
 
 
 def test_a_key_defined_twice_is_refused_not_last_wins(tmp_path: Path) -> None:

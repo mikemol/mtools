@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.bibparse.bibparse import BibSyntaxError
 from mikemol.bibparse.edges import (
@@ -35,9 +36,9 @@ def _bib(path: Path, text: str) -> Path:
 
 def test_split_list_splits_on_commas_and_whitespace_and_drops_empties() -> None:
     """Commas, spaces, tabs and newlines all separate; stray separators leave no empties."""
-    assert split_list("a, b\tc\n d,,e ,") == ["a", "b", "c", "d", "e"]
-    assert split_list(" ,\n") == []
-    assert split_list("") == []
+    That(split_list("a, b\tc\n d,,e ,")).equals(["a", "b", "c", "d", "e"])
+    That(split_list(" ,\n")).equals([])
+    That(split_list("")).equals([])
 
 
 def test_edges_carry_rests_on_and_check_per_claim(tmp_path: Path) -> None:
@@ -51,7 +52,7 @@ def test_edges_carry_rests_on_and_check_per_claim(tmp_path: Path) -> None:
         "a": {"rests_on": ["b", "c", "d"], "check": "concept:X"},
         "b": {"rests_on": [], "check": ""},
     }
-    assert edges_of([bib]) == expected
+    That(edges_of([bib])).equals(expected)
 
 
 def test_a_column_zero_brace_does_not_drop_the_edges(tmp_path: Path) -> None:
@@ -60,7 +61,7 @@ def test_a_column_zero_brace_does_not_drop_the_edges(tmp_path: Path) -> None:
         tmp_path / "w.bib",
         "@misc{a,\n  claim = {text {braced\n}\n  more},\n  rests-on = {b},\n  check = {c:1},\n}\n",
     )
-    assert edges_of([bib]) == {"a": {"rests_on": ["b"], "check": "c:1"}}
+    That(edges_of([bib])).equals({"a": {"rests_on": ["b"], "check": "c:1"}})
 
 
 def test_collect_merges_bibs_in_order_and_keeps_the_entries(tmp_path: Path) -> None:
@@ -68,9 +69,9 @@ def test_collect_merges_bibs_in_order_and_keeps_the_entries(tmp_path: Path) -> N
     one = _bib(tmp_path / "one.bib", "@misc{x, claim = {1}}")
     two = _bib(tmp_path / "two.bib", "@book{y, claim = {2}}")
     merged = collect([one, two])
-    assert list(merged) == ["x", "y"]
-    assert merged["y"].typ == "book"
-    assert merged["x"].fields == {"claim": "1"}
+    That(list(merged)).equals(["x", "y"])
+    That(merged["y"].typ).equals("book")
+    That(merged["x"].fields).equals({"claim": "1"})
 
 
 def test_a_key_defined_in_two_bibs_is_refused_naming_both_places(tmp_path: Path) -> None:
@@ -80,9 +81,9 @@ def test_a_key_defined_in_two_bibs_is_refused_naming_both_places(tmp_path: Path)
     with pytest.raises(DuplicateKeyError) as caught:
         collect([one, two])
     message = str(caught.value)
-    assert "'k'" in message
-    assert f"{one}:1" in message
-    assert f"{two}:2" in message
+    Having(message).contains("'k'")
+    Having(message).contains(f"{one}:1")
+    Having(message).contains(f"{two}:2")
 
 
 def test_a_key_repeated_inside_one_bib_is_refused(tmp_path: Path) -> None:
@@ -108,10 +109,9 @@ def test_claim_edges_resolves_a_planted_project(tmp_path: Path) -> None:
     (tmp_path / "lib").mkdir()
     _bib(tmp_path / "main.bib", "@misc{a, rests-on = {z}, check = {cmd:true}}")
     _bib(tmp_path / "lib" / "more.bib", "@misc{z, check = {concept:Q}}")
-    assert claim_edges(tmp_path) == {
-        "a": {"rests_on": ["z"], "check": "cmd:true"},
-        "z": {"rests_on": [], "check": "concept:Q"},
-    }
+    That(claim_edges(tmp_path)).equals(
+        {"a": {"rests_on": ["z"], "check": "cmd:true"}, "z": {"rests_on": [], "check": "concept:Q"}}
+    )
 
 
 def test_claim_edges_refuses_a_duplicate_across_the_projects_bibs(tmp_path: Path) -> None:
