@@ -12335,3 +12335,26 @@
 2026-12-22T12:12:41Z  interrupt W4199 minted    -         "Pay down the root *.py ratchet's owed fall of 1 by real work"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3311
 2026-12-22T12:12:57Z  status W3311 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-22T12:17:28Z  status W3197 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T12:20:48Z  interrupt W4200 minted    -         "mikemol-commit --in-gate records name the worktree the gate runs in, with a test that a record read back carries it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-22T12:25:47Z  status W3198 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T12:28:30Z  status W3198 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T12:30:34Z  interrupt W4201 minted    -         "pathwalk's tests state their checks through mikemol.expect, written by the assert-expect verb, and its tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4075
+2026-12-22T12:31:36Z  status W4201 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T12:38:47Z  status W3199 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T12:39:54Z  status W3200 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T12:43:35Z  status W4168 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T12:43:37Z  interrupt W4202 minted    -         "mikemol-commit's verdict output names the frozen tree sha gated per entry and for the tip, and the sha256 of each test.log the gate produced"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-22T13:04:38Z  status W3201 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T13:05:03Z  status W3201 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T13:41:27Z  interrupt W4203 minted    -         "The mutation grid reads a mutated suite that exits nonzero with no failing node as ERRORED, never KILLED, and writes no STALE baseline line for it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4174
+2026-12-22T13:41:28Z  interrupt W4204 minted    -         "A mutation cell whose mutated suite ends with no failing node prints the tail of that suite's own output in the shard log"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4174
+2026-12-22T13:42:35Z  status W4203 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T13:59:06Z  status W4204 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T14:14:43Z  interrupt W4205 minted    -         "Answer luthen-observability:W4027: mutate_runner takes declared name, path, before, after rows and reads a unittest summary as its verdict"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4027
+2026-12-22T14:14:44Z  interrupt W4206 minted    -         "Answer luthen-observability:W4029: the runner's process half (own session, CPU cap, group kill, session read) moves to a module a peer venv can pin"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4029
+2026-12-22T14:14:45Z  interrupt W4207 minted    -         "Answer luthen-observability:W4028: the runner reads a CPU-limit SIGKILL as the limit's own, from the CPU the suite used, not from SIGXCPU"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4028
+2026-12-22T14:14:52Z  status W4207 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T14:16:23Z  status W3203 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T14:18:15Z  interrupt W4208 minted    -         "The CPU limit sends SIGXCPU first: soft n, hard n + 1, core dumps off, so a -9 below the hard limit is an outside kill and no slack is needed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
+2026-12-22T14:19:19Z  status W3204 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T14:22:43Z  status W4208 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

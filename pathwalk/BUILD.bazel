@@ -49,6 +49,7 @@ py_library(
         deps = [
             ":pathwalk",
             "//procrun:procrun",  # W2222: the tests start git through procrun.capture
+            "//expect:expect",  # W4102: the tests state their checks through mikemol.expect
             dev_requirement("pytest"),
             dev_requirement("mypy"),
         ],
@@ -120,6 +121,7 @@ py_binary(
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
         "//procrun:procrun",  # W2222: the tests import it, so mypy must resolve it
+        "//expect:expect",  # W4102: the tests import it too
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -149,8 +151,9 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    # The dev venv also carries procrun (W2222), which the tests import, so the mutation gate does too.
-    srcs = glob(["src/mikemol/pathwalk/**"]) + ["//procrun:procrun"],
+    # The dev venv also carries procrun (W2222) and expect (W4102), which the tests import, so the
+    # mutation gate does too.
+    srcs = glob(["src/mikemol/pathwalk/**"]) + ["//procrun:procrun", "//expect:expect"],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

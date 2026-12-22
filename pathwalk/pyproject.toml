@@ -29,8 +29,10 @@ dependencies = ["mikemol-procrun"]
 Homepage = "https://github.com/mikemol/mtools"
 
 [dependency-groups]
-# ⚑ `mikemol-procrun` is a runtime dependency (W3467) and so comes with every dev install.
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ `mikemol-procrun` is a runtime dependency (W3467) and so comes with every dev install. AND
+# `mikemol-expect` (W4102), the tests' assertion vocabulary, dev-only: the module itself is standard
+# library only and ships no runtime dependency.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -45,6 +47,7 @@ environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -95,11 +98,13 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
+# ⚑ `mikemol.expect` is named third-party beside procrun: ruff classifies a sibling by detection,
+# and the venv and the sandbox detect it differently (W857).
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.procrun"]
+known-third-party = ["mikemol.procrun", "mikemol.expect"]
 
-# ⚑⚑ `assert` IS THE TEST IDIOM, so it is granted to `tests/*` once. The tests that run `git` in a
+# ⚑⚑ THE TESTS STATE THEIR CHECKS THROUGH `mikemol.expect` (W4102), which raises `AssertionError`
+# itself, so no test module needs the `assert` exemption (W4075). The tests that run `git` in a
 # decoy repository do it through `procrun.capture` (W2222), and so does `walk`, so no module and
 # no test carries a subprocess entry.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]

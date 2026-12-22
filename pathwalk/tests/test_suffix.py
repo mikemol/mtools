@@ -14,6 +14,7 @@ import shutil
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, present
 from mikemol.procrun.proc import capture
 
 from mikemol.pathwalk.walk import expand
@@ -26,10 +27,10 @@ _MD = ".md"
 
 def _git(root: Path, *args: str) -> None:
     git = shutil.which("git")
-    assert git is not None
+    git = present(git)
     argv = [git, "-c", "user.name=decoy", "-c", "user.email=decoy@invalid", *args]
     done = capture(argv, cwd=root)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 def _tree(root: Path) -> None:
@@ -44,18 +45,16 @@ def test_a_markdown_suffix_yields_only_markdown_sorted_per_directory(tmp_path: P
     """The `.md` files come back sorted within each directory, and the planted `.py` does not."""
     _tree(tmp_path)
     got = expand([str(tmp_path)], include_worktrees=True, suffix=_MD)
-    assert got.files == [
-        str(tmp_path / "a.md"),
-        str(tmp_path / "b.md"),
-        str(tmp_path / "sub" / "c.md"),
-    ]
+    That(got.files).equals(
+        [str(tmp_path / "a.md"), str(tmp_path / "b.md"), str(tmp_path / "sub" / "c.md")]
+    )
 
 
 def test_the_default_suffix_is_python(tmp_path: Path) -> None:
     """Without a suffix only the `.py` file is yielded, as before."""
     _tree(tmp_path)
     got = expand([str(tmp_path)], include_worktrees=True)
-    assert got.files == [str(tmp_path / "planted.py")]
+    That(got.files).equals([str(tmp_path / "planted.py")])
 
 
 def test_a_file_operand_is_passed_through_whatever_its_suffix(tmp_path: Path) -> None:
@@ -63,8 +62,8 @@ def test_a_file_operand_is_passed_through_whatever_its_suffix(tmp_path: Path) ->
     _tree(tmp_path)
     named = str(tmp_path / "planted.py")
     got = expand([named], include_worktrees=True, suffix=_MD)
-    assert got.files == [named]
-    assert got.directories == 0
+    That(got.files).equals([named])
+    That(got.directories).equals(0)
 
 
 def test_a_registered_worktree_markdown_is_skipped_and_counted(
@@ -85,11 +84,11 @@ def test_a_registered_worktree_markdown_is_skipped_and_counted(
     _git(root, "worktree", "add", "-q", "--detach", str(tree))
     (tree / "wt_only.md").write_text("w\n", encoding="utf-8")
     skipped = expand([str(root)], include_worktrees=False, suffix=_MD)
-    assert skipped.files == [str(root / "main.md")]
-    assert skipped.worktrees == 1
+    That(skipped.files).equals([str(root / "main.md")])
+    That(skipped.worktrees).equals(1)
     read = expand([str(root)], include_worktrees=True, suffix=_MD)
-    assert str(tree / "wt_only.md") in read.files
-    assert read.worktrees == 0
+    Having(read.files).contains(str(tree / "wt_only.md"))
+    That(read.worktrees).equals(0)
 
 
 @pytest.mark.parametrize("bad", ["", ".", "md", "py"])

@@ -13,6 +13,7 @@ import shutil
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, present
 from mikemol.procrun.proc import capture
 
 from mikemol.pathwalk.walk import expand
@@ -49,8 +50,8 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root.mkdir()
     (root / _MAIN).write_text(_IMPORTER, encoding="utf-8")
     git = shutil.which("git")
-    assert git is not None
-    assert capture([git, "init", "-q"], cwd=root).returncode == 0
+    git = present(git)
+    That(capture([git, "init", "-q"], cwd=root).returncode).equals(0)
     return root
 
 
@@ -58,35 +59,35 @@ def test_a_venv_is_pruned_counted_and_its_importer_not_found(repo: Path) -> None
     """A directory holding pyvenv.cfg is not walked, and the count says one."""
     _plant(repo / ".venv", cfg=True)
     got = expand([str(repo)], include_worktrees=False)
-    assert got.files == [str(repo / _MAIN)]
-    assert got.virtualenvs == 1
+    That(got.files).equals([str(repo / _MAIN)])
+    That(got.virtualenvs).equals(1)
 
 
 def test_a_dir_named_dot_venv_without_the_cfg_is_walked(repo: Path) -> None:
     """Detection is by the file, so a bare directory named .venv is walked and counts zero."""
     _plant(repo / ".venv", cfg=False)
     got = expand([str(repo)], include_worktrees=False)
-    assert str(repo / ".venv" / _THIRD_PARTY) in got.files
-    assert got.virtualenvs == 0
+    Having(got.files).contains(str(repo / ".venv" / _THIRD_PARTY))
+    That(got.virtualenvs).equals(0)
 
 
 def test_a_venv_with_another_name_is_pruned(repo: Path) -> None:
     """A venv named anything is pruned: the name is not the test."""
     _plant(repo / "env-of-mine" / "nested", cfg=True)
     got = expand([str(repo)], include_worktrees=False)
-    assert got.files == [str(repo / _MAIN)]
-    assert got.virtualenvs == 1
+    That(got.files).equals([str(repo / _MAIN)])
+    That(got.virtualenvs).equals(1)
 
 
 def test_the_count_is_zero_when_there_is_none(repo: Path) -> None:
     """A directory operand with no venv counts 0."""
     got = expand([str(repo)], include_worktrees=False)
-    assert got.virtualenvs == 0
+    That(got.virtualenvs).equals(0)
 
 
 def test_the_count_survives_include_worktrees(repo: Path) -> None:
     """A venv is not a worktree: include_worktrees still prunes and counts it."""
     _plant(repo / ".venv", cfg=True)
     got = expand([str(repo)], include_worktrees=True)
-    assert got.files == [str(repo / _MAIN)]
-    assert got.virtualenvs == 1
+    That(got.files).equals([str(repo / _MAIN)])
+    That(got.virtualenvs).equals(1)

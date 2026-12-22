@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4199,
+  "counter": 4208,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -73157,37 +73157,38 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "In an extract of main with the pathsforward venv: write the red tests first (a stand-in child that spins is ended by the CPU limit and raises OpaUnavailableError naming the CPU bound; a child that sleeps on a pipe with no output is ended by the no-progress witness driven by an event, no clock), then replace _run and drop TIMEOUT_S; the dist grid exceeds 600 s, so run its opa_eval cells only.",
-      "evidence": "2026-12-22T12:17:28Z: 2026-12-22: READ the premise. W2904 is done and is the mutation runner's hung-witness fix (landed 78085034), not a shared bounding primitive, so the card's 'primitive W2904 settles' names nothing to adopt. The bound is opa_eval.py line 32 TIMEOUT_S = 60 passed as subprocess.run(timeout=) in _run (line 49), which serves resolve, verdicts and verify_eddsa; pathsforward declares dependencies = [], so the replacement cannot import hooks' process-tree witness (W1124 to W1126) or procrun at runtime and must be stdlib only. Design: start opa with Popen, set RLIMIT_CPU on the child pid with resource.prlimit right after start (opa is one process; its CPU is the whole bound), and end a child that neither grows its output nor advances its own /proc/<pid>/stat CPU for N polls counted by an Event-driven wait, never a clock deadline. Files to touch: pathsforward/src/mikemol/pathsforward/opa_eval.py, a test in pathsforward/tests, and the dist's mutants.regex. no commit: nothing cut yet.",
+      "next_bounded_step": "Send stack90 to the host for review with paths, intersection, guards and subtree ids; no slot word yet. W3197 itself needs no live-venv install (its new tests use no mikemol.expect); W4201 does (pathwalk).",
+      "evidence": "2026-12-22T12:17:28Z: 2026-12-22: READ the premise. W2904 is done and is the mutation runner's hung-witness fix (landed 78085034), not a shared bounding primitive, so the card's 'primitive W2904 settles' names nothing to adopt. The bound is opa_eval.py line 32 TIMEOUT_S = 60 passed as subprocess.run(timeout=) in _run (line 49), which serves resolve, verdicts and verify_eddsa; pathsforward declares dependencies = [], so the replacement cannot import hooks' process-tree witness (W1124 to W1126) or procrun at runtime and must be stdlib only. Design: start opa with Popen, set RLIMIT_CPU on the child pid with resource.prlimit right after start (opa is one process; its CPU is the whole bound), and end a child that neither grows its output nor advances its own /proc/<pid>/stat CPU for N polls counted by an Event-driven wait, never a clock deadline. Files to touch: pathsforward/src/mikemol/pathsforward/opa_eval.py, a test in pathsforward/tests, and the dist's mutants.regex. no commit: nothing cut yet. | 2026-12-22T12:23:13Z: 2026-12-22: BUILT in scratch extract x821 (pathsforward, procrun, expect, fence, mutation, check_mutants at 79844d84e; venv from uv lock --offline then uv sync --offline --frozen). opa_eval.py: TIMEOUT_S and subprocess.run(timeout=) gone; run (was _run) starts opa with Popen, sets RLIMIT_CPU (soft CPU_S 120, hard 121) on the child with resource.prlimit, collects output on a worker thread, and a no-progress witness counts PATIENCE (24) consecutive polls of POLL_S (5.0) in which the child's /proc stat CPU ticks did not advance and its state was not R (a runnable child is waiting for a core, never idle); cpu_state reads ticks and state after the LAST right parenthesis. New tests/test_opa_eval.py (5 tests, no clock read: a spinning child ends with exit -SIGXCPU at 1 CPU second; a child asleep on signal.pause with polls shrunk is killed and named; echo returns exit and both streams; cpu_state of this process and of an absent pid). First run red on the hard limit (soft = hard gave SIGKILL -9 not SIGXCPU), fixed with hard = soft + 1. Extract: 71 tests green across test_opa_eval, test_lift, test_certify, test_admission; ruff check, ruff format, mypy strict clean; pairing 1249 functions 0 findings after gen-warrants (5 warrants appended, rubric row opa_eval); ratchet census clean. Not done: the dist mutation grid for the opa_eval cells (running), the root-queue README or docs mention, the cut and the stack with its pace pair. no commit: not cut. | 2026-12-22T12:28:51Z: 2026-12-22: cut refs/wip/w3197-r1 f4b90baa40bb6238c5dfe1281c51d44927aeb6dc tree 83df6b53e on 79844d84e, 4 paths: pathsforward/src/mikemol/pathsforward/opa_eval.py, tests/test_opa_eval.py, warrants.bib, rubric.tsv. The grid defect found on the way (hard limit above an inherited cap gave EPERM and exit 4 in the runner's capped suite) is fixed by cpu_limits and covered by two tests; the per-site grid over the extract now reads run, _stuck and cpu_limits each KILLED with 0 survived and 0 baseline rises (cpu_state's cell not yet run). Pace guard for the one-entry stack90: REFUSES, lowers none of the 36 owed keys (pathsforward/pyproject.toml owes 4, card W3465), so it needs a paydown pair from the pathsforward dist. Not submitted; not sent to the host. no commit: not landed. | 2026-12-22T12:32:41Z: 2026-12-22: the cpu_state cell of the per-site grid is KILLED (by test_a_child_that_makes_no_progress_is_killed_and_named), so all four opa_eval def-sites (run, _stuck, cpu_limits, cpu_state) read KILLED, 0 survived, 0 baseline rises. Paired with the pathwalk paydown W4201 as stack90 [W3197 f4b90baa4, W4201 51ad63998]: pace None, shard None. Not submitted, not sent to the host. | 2026-12-22T13:03:48Z: r3 in progress after host review of r2: only state S with no CPU advance counts idle (D, R and unclassified letters never); cpu_state returns CpuState or Gone, handled by match; stuck is public; 3 declared mutants.regex cells (D, unclassified, R) killed by the new tests; ruff, format, mypy strict clean; 83 tests green; pairing 1257 functions 0 findings; no commit yet: waits on the stack95 land to cut on the new base.",
       "issued_at": "2026-11-28T22:47:57Z",
       "minted_during": "interrupt",
       "caused_by": "W2123",
-      "last_worked": "2026-12-22T12:17:28Z",
+      "last_worked": "2026-12-22T13:03:48Z",
       "ticks_blocked": 0,
       "completed": null
     },
     {
       "symbol": "W3198",
       "title": "build_instruments.py rewrites MANIFEST.json from the run's own files only, so a rerun without the earlier extras drops their rows from the manifest while their blobs stay in the tree: read the existing manifest and merge, or take the extras from the manifest",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "instruments"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read build_instruments.py where it rewrites MANIFEST.json, write a test with two runs writing disjoint files that expects both entries to survive, then merge the run's entries into the existing manifest instead of replacing it.",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-22T12:28:30Z: 2026-12-22: commit f25dc59c5 on wip/review-instruments (fast-forward from 80c803992; two files). build_instruments.py now reads the base tree's instruments/MANIFEST.json and merges its files and skipped rows by path with the run's rows (a new row replaces one with its path) before it maps the verdict files, so a rerun that names no earlier extra keeps that row. New instruments/test_build_instruments.py builds twice into a throwaway repository: against the OLD builder the disjoint-runs test is red (manifest holds only the second run's beta.py), against the new one it is green with the same-path rebuild test (2 passed). Scratch dirs x831, x832 and x831.tar under the scratchpad are mine, removed with plain rm -r.",
       "issued_at": "2026-11-28T23:17:22Z",
       "minted_during": "interrupt",
       "caused_by": "W3196",
-      "last_worked": "2026-12-22T09:42:52Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-22T12:28:30Z",
+      "ticks_blocked": 0,
+      "completed": "20261222T122830Z"
     },
     {
       "symbol": "W3199",
       "title": "The gate holds its staged tree for the whole run: an open directory descriptor on the staged path for the script's lifetime, opened right after the mkdir, so luthen's reaper keeps the tree through the 780 s before bazel starts (pre-commit lines 508-509)",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "gate-repair",
@@ -73195,18 +73196,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "In a scratch tree: after the mkdir at pre-commit:509 add an open directory descriptor on the staged path (exec with a numbered descriptor), closed by the script's exit; a forced test that runs the gate script's first lines in a temp root with a stand-in tail and reads the process's own /proc fd directory for the staged path while it sleeps on a pipe (no timer), plus a mutant that removes the exec. Lands AFTER luthen-observability:W3244 is live (the .githooks files go live on apply: dependencies first, live file last), through a gate then protected from the tee on.",
-      "evidence": "2026-11-28T23:23:11Z: 2026-11-28: carded at github-82's and luthen's ask (luthen-observability:W3244 holds a tree by kernel keys: cwd, an open directory, or an open regular file's directory; the pre-bazel window from the mkdir to the first bazel in the staged workspace, 780 s in the refused run, is NOT claimed as covered). No edge to W3079 is declared: W3079 waits on W3244, and this card only closes the window before the tee. The gate-repair tag stands on its witness: the refused gate of 22:09Z lost its tree to a sweep, the window this closes being part of its exposure.",
+      "next_bounded_step": "Read the whole-suite result on x852; after W4174 lands re-cut W3199 on the new base (w_regen again, the hook layered), run three-lint chain, and send with its pace pair.",
+      "evidence": "2026-11-28T23:23:11Z: 2026-11-28: carded at github-82's and luthen's ask (luthen-observability:W3244 holds a tree by kernel keys: cwd, an open directory, or an open regular file's directory; the pre-bazel window from the mkdir to the first bazel in the staged workspace, 780 s in the refused run, is NOT claimed as covered). No edge to W3079 is declared: W3079 waits on W3244, and this card only closes the window before the tee. The gate-repair tag stands on its witness: the refused gate of 22:09Z lost its tree to a sweep, the window this closes being part of its exposure. | 2026-12-22T12:38:47Z: 2026-12-22: luthen-observability:W3244 is done and live (read from its queue: landed c30ead74, first pass 2026-11-29T01:43Z), so the stated dependency holds. BUILT: refs/wip/w3199-r2 28d6c9ebfb0befe21b6bd46c77a104600988533c tree c53d4ccaa on 79844d84e (generators run in extract x852 by w_regen with the rubric title; the hook layered on by git objects with its 100755 mode kept). 7 paths: .githooks/pre-commit, hooks/dag.bzl, hooks/graph.json, hooks/rubric.tsv, hooks/sites/src/mikemol/hooks/runproc/BUILD.bazel, hooks/tests/test_gate_holds_staged.py, hooks/warrants.bib. The hook: hold_staged() opens a directory descriptor on the staged path right after the mkdir and before the checkout-index (exec {_staged_fd}<dir). tests/test_gate_holds_staged.py (4 tests, no timer: the child prints ready and waits on a pipe only the test opens; the test reads the child's own /proc fd directory): the directory is held; a shell that never calls it holds none (control); a child of the shell inherits it (MEASURED: bash opens it without close-on-exec, recorded in the hook comment); the call sits between the mkdir and the checkout-index. RED TO GREEN: with the exec replaced by a no-op the held-directory test fails with the staged path absent from the fd set, with the real hook 4 pass. ruff, format, mypy strict clean on the test; shellcheck clean apart from the two existing SC1091 info rows. Shard guard for W3199 alone REFUSES: //hooks:mutants_327 150 CPU s of 300, because the generated runproc sites BUILD touches runproc; so W3199 waits on W4174 (per-site gating of that shard) and then needs the pace pair. Whole hooks suite on the extract running. Not submitted; not sent to the host. no commit: not landed.",
       "issued_at": "2026-11-28T23:23:03Z",
       "minted_during": "interrupt",
       "caused_by": "W3165",
-      "last_worked": "2026-11-28T23:23:11Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-22T12:38:47Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3200",
       "title": "mikemol-repin fetches mtools' main into the gated repo's object store as refs/remotes/mtools/main whenever it moves a git-URL pin, so clause R's ancestry check reads git state and never asks a service at gate time",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "repin"
@@ -73218,13 +73220,14 @@
       "issued_at": "2026-11-28T23:35:22Z",
       "minted_during": "interrupt",
       "caused_by": "W2474",
-      "last_worked": "2026-11-28T23:35:30Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-22T12:39:54Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3201",
       "title": "The paydown guard admits a stack that TOUCHES an owed ratchet file and never checks the ratchet's value fell: admit by the measured fall between the stack's base and tip, the same numbers the refusal prints, with a red test for a touch that lowers nothing",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks",
@@ -73232,13 +73235,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read ratchet_pace.landing_refusal and the observed-fall computation, then write the four red tests in a scratch tree; the module change after, then declared mutants (touch-admits, the fall compared with the wrong operator), warrants, hooks sites regeneration, review; a hooks stack, so it waits on luthen-observability:W3244 like the others.",
-      "evidence": "2026-11-28T23:51:18Z: 2026-11-28, from github-82 relaying nemik's read of the pinned install, VERIFIED AT SOURCE in hooks/src/mikemol/hooks/ratchet_pace.py at 4048d08: stack_reason (lines 262-323) returns None, admitting the stack, at line 301-302 when any(_touches(paths, o.ratchet) for o in behind), and _touches (192-204) is true when a path equals the ratchet file, holds it, or lies in its split directory; it reads no value, so a stack that touches the owed file without lowering it passes. The docstring says so as design ('any stack that touches a ratchet this repository owes: it is the paydown') and the refusal text promises the opposite ('this stack lowers none of the ratchets it owes', 'required fall 2, observed 0'). landing_refusal (about 485-514) re-runs the same path check. The operator's rule is that a repo behind its paydown lands only paydown, with teeth. Nothing holds the file to FALL by the owed amount: the codon census holds it from rising only. CURE (design): admit by the measured fall of each owed ratchet between the stack's base and tip, the same numbers the refusal already prints (required and observed), judged from git (the base blob and the tip blob, never a working tree), refusing a touch that does not lower it; the existing banked cases (a queue-files-only stack, an operator-held row, an admitted row) stay as they are. RED TESTS FIRST: a stack that touches codon-baseline.json and leaves its value (refused, naming required and observed 0), one that lowers it by less than owed (refused), one that lowers it by the owed amount (admitted), one that raises it (refused). CHAIN, as github-82 reports: at nemik this guard plus the round check stopped every land today, and nemik's paydown cards (W1179, W1400) wait on mtools' W3079, W1344 and W1341; so W3079, held on luthen-observability:W3244, is upstream of nemik's lands as well as mtools'.",
+      "next_bounded_step": null,
+      "evidence": "2026-11-28T23:51:18Z: 2026-11-28, from github-82 relaying nemik's read of the pinned install, VERIFIED AT SOURCE in hooks/src/mikemol/hooks/ratchet_pace.py at 4048d08: stack_reason (lines 262-323) returns None, admitting the stack, at line 301-302 when any(_touches(paths, o.ratchet) for o in behind), and _touches (192-204) is true when a path equals the ratchet file, holds it, or lies in its split directory; it reads no value, so a stack that touches the owed file without lowering it passes. The docstring says so as design ('any stack that touches a ratchet this repository owes: it is the paydown') and the refusal text promises the opposite ('this stack lowers none of the ratchets it owes', 'required fall 2, observed 0'). landing_refusal (about 485-514) re-runs the same path check. The operator's rule is that a repo behind its paydown lands only paydown, with teeth. Nothing holds the file to FALL by the owed amount: the codon census holds it from rising only. CURE (design): admit by the measured fall of each owed ratchet between the stack's base and tip, the same numbers the refusal already prints (required and observed), judged from git (the base blob and the tip blob, never a working tree), refusing a touch that does not lower it; the existing banked cases (a queue-files-only stack, an operator-held row, an admitted row) stay as they are. RED TESTS FIRST: a stack that touches codon-baseline.json and leaves its value (refused, naming required and observed 0), one that lowers it by less than owed (refused), one that lowers it by the owed amount (admitted), one that raises it (refused). CHAIN, as github-82 reports: at nemik this guard plus the round check stopped every land today, and nemik's paydown cards (W1179, W1400) wait on mtools' W3079, W1344 and W1341; so W3079, held on luthen-observability:W3244, is upstream of nemik's lands as well as mtools'. | 2026-12-22T13:05:03Z: Already landed by W3654, commit a87b14638: ratchet_pace.falls compares the counted value of HEAD's text with the last frozen blob (txt/tsv lines, pyproject per-file rules), and stack_reason, the submit and landing refusals take it through Clearance.falling. hooks/tests/test_ratchet_pace_fall.py holds the red cases: a touch that lowers nothing is refused (test_stack_reason_admits_a_touch_only_when_the_count_falls, test_the_landing_refuses_a_touch_that_lowers_nothing_and_admits_a_fall), a fall is admitted, a rise is no fall. Not adopted: refusing a fall smaller than the owed amount. The required fall is a per-round figure, so any counted fall is paydown and a smaller one is honest progress; refusing it would block incremental landings. No new commit.",
       "issued_at": "2026-11-28T23:51:07Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-11-28T23:51:18Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-22T13:05:03Z",
+      "ticks_blocked": 0,
+      "completed": "20261222T130503Z"
     },
     {
       "symbol": "W3202",
@@ -73267,7 +73271,7 @@
     {
       "symbol": "W3203",
       "title": "The pathsforward modules nemik's score reaches compile under the pinned Codon: find which module of the 34 that carry a dataclass decorator score imports, and rewrite those to W1341's plain annotated form by hand, one file per write",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "nemik:W2685"
       ],
@@ -73282,28 +73286,31 @@
       "issued_at": "2026-11-29T00:01:56Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2685",
-      "last_worked": "2026-12-03T19:54:23Z",
+      "last_worked": "2026-12-22T14:16:23Z",
       "ticks_blocked": 0,
       "completed": null
     },
     {
       "symbol": "W3204",
       "title": "Design: every ratchet set member is addressable and citable like a card, its blockers derived (import closure plus the probe's first error) and not typed, a member blocked by another repo's code citing that repo's member or card, the owed paydown as the demand: name what the census must emit per member (operator direction of 2026-11-28, github:W328)",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "ratchet",
         "census"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "nemik"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Wait for nemik's synthesizing card to send the symbol, cite it, then write the line format (stable id, cause, upstream, closure, demand) as a note with one real example per field from the nemik:W2685 chain, and put the two minting options to github-82 with a recommendation.",
-      "evidence": "2026-11-29T00:07:49Z: 2026-11-28 CANDIDATES NAMED (design, nothing built), from the operator's direction relayed by github-82 (github:W328: ratchet set members addressable and citable like cards, blockers derived, owed paydown as demand). WHAT THE CENSUS ALREADY EMITS PER MEMBER: 'mikemol-ratchet census --entries' (W2306, slice 1 landed in 7bea598b, slice 2 built on wip/mtools-W2306) prints one JSON line per counted entry with ratchet (path), kind, key, file and rule; the repo is the directory the census runs in. A STABLE MEMBER ID is therefore (repo, ratchet path, key), spelled <repo>:<ratchet>#<key>: stable while the entry stays, gone when it is paid. WHAT IT LACKS, candidates for the line: (1) cause: the first error the owning checker gives that member (for the Codon census, the probe's first error text and its file and line); (2) upstream: the module the cause names or the first module of the member's import chain that has the cause (for a missing stdlib module, the importing module; for a decorator, the class's module), as <repo>:<path>; (3) closure: the member's import chain to the cause, so the writer derives 'blocked_on <repo>:<member>' by walking the importers of the upstream, not by anyone typing it (importdag's graph.json already holds the import edges per dist); (4) demand: the owed fall of the ratchet (required and observed, the pace guard's own numbers), so rank can weight a member by the number of owed entries it holds up. TWO WAYS TO MAKE THEM CARDS, to weigh: the census emits the lines and the WRITER mints or refreshes a card per member (an 'ratchet member' card kind with a derived blocked_on, regenerated each census, never hand-edited), or nemik synthesizes the cards in its graph from the lines without the writer minting anything (no queue churn, one more nemik reader). The first matches 'ratchets are card-providers'; the second keeps member cards out of the queue files. DEPENDENCIES: the card namespace table (W2410) is the place a 'member' prefix would be declared. EVIDENCE OF NEED, measured today: W3202 and W3203 had to be asked for; probing every pathsforward module (W3203) and procrun (W3202) shows the derived chain a census could print: score imports pathsforward.vector and .model, model.py:44 is the first error (a decorator), procrun proc.py:15 select then subprocess.",
+      "evidence": "2026-11-29T00:07:49Z: 2026-11-28 CANDIDATES NAMED (design, nothing built), from the operator's direction relayed by github-82 (github:W328: ratchet set members addressable and citable like cards, blockers derived, owed paydown as demand). WHAT THE CENSUS ALREADY EMITS PER MEMBER: 'mikemol-ratchet census --entries' (W2306, slice 1 landed in 7bea598b, slice 2 built on wip/mtools-W2306) prints one JSON line per counted entry with ratchet (path), kind, key, file and rule; the repo is the directory the census runs in. A STABLE MEMBER ID is therefore (repo, ratchet path, key), spelled <repo>:<ratchet>#<key>: stable while the entry stays, gone when it is paid. WHAT IT LACKS, candidates for the line: (1) cause: the first error the owning checker gives that member (for the Codon census, the probe's first error text and its file and line); (2) upstream: the module the cause names or the first module of the member's import chain that has the cause (for a missing stdlib module, the importing module; for a decorator, the class's module), as <repo>:<path>; (3) closure: the member's import chain to the cause, so the writer derives 'blocked_on <repo>:<member>' by walking the importers of the upstream, not by anyone typing it (importdag's graph.json already holds the import edges per dist); (4) demand: the owed fall of the ratchet (required and observed, the pace guard's own numbers), so rank can weight a member by the number of owed entries it holds up. TWO WAYS TO MAKE THEM CARDS, to weigh: the census emits the lines and the WRITER mints or refreshes a card per member (an 'ratchet member' card kind with a derived blocked_on, regenerated each census, never hand-edited), or nemik synthesizes the cards in its graph from the lines without the writer minting anything (no queue churn, one more nemik reader). The first matches 'ratchets are card-providers'; the second keeps member cards out of the queue files. DEPENDENCIES: the card namespace table (W2410) is the place a 'member' prefix would be declared. EVIDENCE OF NEED, measured today: W3202 and W3203 had to be asked for; probing every pathsforward module (W3203) and procrun (W3202) shows the derived chain a census could print: score imports pathsforward.vector and .model, model.py:44 is the first error (a decorator), procrun proc.py:15 select then subprocess. | 2026-12-22T14:19:19Z: 2026-12-22: the step needs the symbol of nemik's synthesizing card, which was never sent and is not found in nemik's queue by search. Letter filed in nemik's inbox (mtools-w3204-needs-your-synthesizing-card-symbol) asking for it or a decline; no nemik session is live. Resume on the symbol.",
       "issued_at": "2026-11-29T00:07:05Z",
       "minted_during": "interrupt",
       "caused_by": "github:W328",
-      "last_worked": "2026-11-29T00:07:49Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-22T14:19:19Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3205",
@@ -91554,7 +91561,7 @@
     {
       "symbol": "W4168",
       "title": "procrun's tests state their checks through mikemol.expect, written by the assert-expect verb, and its tests/* assert exemption goes, 1 counted to 0",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "procrun",
@@ -91562,14 +91569,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "When the host's slot word arrives (after luthen's current gate lands): read the guards fresh, submit stack88/stack.json with --freeze-ref 1bbe3e8c43f25099a36de8191b310102edbe8062, and when the lander ends WHATEVER the outcome run uv sync --offline --frozen then --check in procrun; if it landed verify the tree (8688a4cfb apart from the queue files), close with the sha, send the host the sha.",
-      "evidence": "2026-12-22T10:14:38Z: 2026-12-22: built in scratch extract x741 (procrun, expect, fence, mutation, check_mutants at e0f4c6462; venv from uv lock --offline then uv sync --offline --frozen). refs/wip/w4168-r1 160b7ff8d53ac42001eb5eea74159b52b93ae2c3 tree 2f24fc65a on e0f4c6462, 4 paths: procrun/BUILD.bazel, procrun/pyproject.toml, procrun/uv.lock, procrun/tests/test_proc.py. The assert-expect verb: 41 asserts to 0, none refused. Checks: pytest 31 passed; ruff check and format clean; mypy strict clean; pairing 31 functions 0 findings; ratchet census clean; dist grid 17 def-sites and 31 declared cells all killed, SURVIVED 0, ERRORED 0, baseline 0 rises 0 stale. Not landed. No commit yet. | 2026-12-22T11:51:23Z: 2026-12-22: re-cut for the landed base 79844d84e as refs/wip/w4168-r3 1bbe3e8c43f25099a36de8191b310102edbe8062 (tree 8688a4cfb, procrun subtree 4f906463b byte-identical to r1). Pace and shard guards None for it alone. Live procrun venv control read (collect-only: 1 error, ModuleNotFoundError mikemol.expect); install and collect proof wait on the host's ruling on the composition (alone, or with W3185 after W4174). Not landed. No commit yet. | 2026-12-22T11:53:31Z: 2026-12-22: host ruling (a): W4168 goes alone, W3185 waits on W4174. Ref refs/wip/w4168-r3 1bbe3e8c43f25099a36de8191b310102edbe8062, tree 8688a4cfb, parent 79844d84e; name-only diff the 4 procrun paths; procrun subtree 4f906463b equal to 160b7ff8d:procrun. Live-venv proof: control (before) 1 collection error, ModuleNotFoundError mikemol.expect; narrow install of expect 0.1.0 into the live procrun venv; collect-only over an extract of the new ref: 31 tests. One-entry stack file guards: pace None, shard None. Install kept through the gate.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-22T10:14:38Z: 2026-12-22: built in scratch extract x741 (procrun, expect, fence, mutation, check_mutants at e0f4c6462; venv from uv lock --offline then uv sync --offline --frozen). refs/wip/w4168-r1 160b7ff8d53ac42001eb5eea74159b52b93ae2c3 tree 2f24fc65a on e0f4c6462, 4 paths: procrun/BUILD.bazel, procrun/pyproject.toml, procrun/uv.lock, procrun/tests/test_proc.py. The assert-expect verb: 41 asserts to 0, none refused. Checks: pytest 31 passed; ruff check and format clean; mypy strict clean; pairing 31 functions 0 findings; ratchet census clean; dist grid 17 def-sites and 31 declared cells all killed, SURVIVED 0, ERRORED 0, baseline 0 rises 0 stale. Not landed. No commit yet. | 2026-12-22T11:51:23Z: 2026-12-22: re-cut for the landed base 79844d84e as refs/wip/w4168-r3 1bbe3e8c43f25099a36de8191b310102edbe8062 (tree 8688a4cfb, procrun subtree 4f906463b byte-identical to r1). Pace and shard guards None for it alone. Live procrun venv control read (collect-only: 1 error, ModuleNotFoundError mikemol.expect); install and collect proof wait on the host's ruling on the composition (alone, or with W3185 after W4174). Not landed. No commit yet. | 2026-12-22T11:53:31Z: 2026-12-22: host ruling (a): W4168 goes alone, W3185 waits on W4174. Ref refs/wip/w4168-r3 1bbe3e8c43f25099a36de8191b310102edbe8062, tree 8688a4cfb, parent 79844d84e; name-only diff the 4 procrun paths; procrun subtree 4f906463b equal to 160b7ff8d:procrun. Live-venv proof: control (before) 1 collection error, ModuleNotFoundError mikemol.expect; narrow install of expect 0.1.0 into the live procrun venv; collect-only over an extract of the new ref: 31 tests. One-entry stack file guards: pace None, shard None. Install kept through the gate. | 2026-12-22T12:43:35Z: 2026-12-22: LANDED a6bc6d6a2c8c04212a539cdd3bb516c583fd04e4 (stack88, one entry, frozen from 1bbe3e8c4 on base 79844d84e; the lander exited 0). Landed name-only diff against 79844d84e: procrun/BUILD.bazel, pyproject.toml, tests/test_proc.py, uv.lock plus the two queue files; procrun subtree 4f906463bb0be8766ef6815c591e6b0a9e4af4ce equals the reviewed cut's. Live procrun venv restored after the lander: uv sync --offline --frozen reinstalled expect and procrun from the lock, then --check reads 'Would make no changes'. procrun counted rules 1 to 0.",
       "issued_at": "2026-12-22T10:12:08Z",
       "minted_during": "interrupt",
       "caused_by": "W4075",
-      "last_worked": "2026-12-22T11:53:31Z",
+      "last_worked": "2026-12-22T12:43:35Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261222T124335Z"
     },
     {
       "symbol": "W4169",
@@ -92238,6 +92245,189 @@
       "caused_by": "W3311",
       "last_worked": null,
       "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4200",
+      "title": "mikemol-commit --in-gate records name the worktree the gate runs in, with a test that a record read back carries it",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "gate-repair"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "In an extract: find where the in-gate record is written and read, add a worktree field holding the staged workspace path, and write the test first (a record read back names the worktree).",
+      "evidence": "",
+      "issued_at": "2026-12-22T12:20:48Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4201",
+      "title": "pathwalk's tests state their checks through mikemol.expect, written by the assert-expect verb, and its tests/* assert exemption goes, 1 counted to 0",
+      "status": "working",
+      "enables": [
+        "W3311"
+      ],
+      "touches": [
+        "pathwalk",
+        "file:pathwalk/pyproject.toml"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Send stack90 to the host with paths, intersection, guards and subtree ids; then the narrow expect install into the live pathwalk venv with a control and collect-only proof before the word; restore with uv sync --offline --frozen and --check when the lander ends.",
+      "evidence": "2026-12-22T12:31:36Z: 2026-12-22: built in scratch extract x821 (pathwalk, procrun, expect, fence, mutation, check_mutants at 79844d84e; venv from uv lock --offline then uv sync --offline --frozen). refs/wip/w4201-r1 51ad639984864991960228f70592f2197ff684ec tree 1b33c1523 on 79844d84e, 7 paths: pathwalk/BUILD.bazel, pyproject.toml, uv.lock and tests test_exclude, test_suffix, test_virtualenvs, test_walk. The assert-expect verb: 55 asserts to 0, none refused. Checks: pytest 35 passed; ruff check and format clean; mypy strict clean; pairing 29 functions 0 findings; ratchet census clean; dist grid 7 def-sites and 4 declared cells all killed, 0 survived, baseline 0 rises. Stack90 [W3197, W4201]: pace None, shard None. Not submitted, not sent to the host. No commit yet.",
+      "issued_at": "2026-12-22T12:30:34Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4075",
+      "last_worked": "2026-12-22T12:31:36Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4202",
+      "title": "mikemol-commit's verdict output names the frozen tree sha gated per entry and for the tip, and the sha256 of each test.log the gate produced",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "gate-repair"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "In an extract: find where the lander prints the BES invocation id, add the tree id of each frozen entry and of the tip, and the sha256 of every test.log in the run's testlogs; write the test first (a landed stack's output names for each commit the tree git reports for it, and each digest equals the file's).",
+      "evidence": "",
+      "issued_at": "2026-12-22T12:43:37Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W3182",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4203",
+      "title": "A mutation cell whose suite ended with no failed item says how it ended, and one ended by a signal reads ERRORED, not killed",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "check-mutants",
+        "mutants-baseline"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Red case first: a mutated suite that exits nonzero with no failing node in the report reads ERRORED, produces no STALE line, and the control still passes; then change killer_note's nameless arm in check_mutants/mutate_runner.py. Cite github:W120. Seen 2026-12-22 on mutants_251, presubmit.py::_find, BES e9a62a9f.",
+      "evidence": "2026-12-22T13:59:03Z: Cut as refs/wip/w4203-r1 6fb92792d (tree fcdba12ff), parent a6bc6d6a2; folds W4204. Design reversed after measuring: 40 cells in one gate's logs (ratchet, treeio, fence, waldo, pycodemod, hooks) read killed with no test in a Python file, so a plain nonzero exit with no failed item stays a kill and now prints how it ended; only a signal-ended suite reads ERRORED. The node plugin read MUTATE_NODES at every report and hooks' worktreereap tests scrub the environment, which raised INTERNALERROR with no record; the plugin now takes the path at session start. Paired with W4201 as the paydown in stack98. Cites github:W120. | 2026-12-22T14:14:54Z: r2 (host review of r1: baseline half dropped): refs/wip/w4203-r2 d130ad7b5 tree 0a4c971e0, re-chained W4201 refs/wip/w4201-r6 1a1f7b9ef. A baselined cell killed with no failed item is UNREAD (shard refused, not STALE, merged_baseline refuses the log); run_all returns Ran. Live -9 reading found used a hair under the cap in 2 of 5 runs and fractional caps never reached: spent_the_limit added (also W4207). 195 tests, ruff, format, mypy clean, five mutants over the new branch killed, hooks shard 251/597 0 rise 0 stale 0 unread. stack99 pace None, shard None. | 2026-12-22T14:18:27Z: r3 after host review of r2 (None-union on baseline_gate and judge_debt): refs/wip/w4203-r3 e7bfea0ce tree 2cf2bcbbb, nameless now required. W4201 refs/wip/w4201-r7 f76bf25e7. stack100 pace None, shard None. 195 tests, ruff, format, mypy clean.",
+      "issued_at": "2026-12-22T13:41:27Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4174",
+      "last_worked": "2026-12-22T14:18:27Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4204",
+      "title": "A mutation cell whose mutated suite ends with no failing node prints the tail of that suite's own output in the shard log",
+      "status": "done",
+      "enables": [],
+      "touches": [
+        "check-mutants"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-22T13:59:06Z: no commit: folded into W4203 (6fb92792d), whose paths it shared; the output tail, exit, signal and CPU against the cap are printed there.",
+      "issued_at": "2026-12-22T13:41:28Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4174",
+      "last_worked": "2026-12-22T13:59:06Z",
+      "ticks_blocked": 0,
+      "completed": "20261222T135906Z"
+    },
+    {
+      "symbol": "W4205",
+      "title": "Answer luthen-observability:W4027: mutate_runner takes declared name, path, before, after rows and reads a unittest summary as its verdict",
+      "status": "ready",
+      "enables": [
+        "luthen-observability:W4027"
+      ],
+      "touches": [
+        "check_mutants",
+        "mutate-runner"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-22T14:14:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W4027",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4206",
+      "title": "Answer luthen-observability:W4029: the runner's process half (own session, CPU cap, group kill, session read) moves to a module a peer venv can pin",
+      "status": "ready",
+      "enables": [
+        "luthen-observability:W4029"
+      ],
+      "touches": [
+        "check_mutants",
+        "mutate-runner"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-22T14:14:44Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W4029",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4207",
+      "title": "Answer luthen-observability:W4028: the runner reads a CPU-limit SIGKILL as the limit's own, from the CPU the suite used, not from SIGXCPU",
+      "status": "working",
+      "enables": [
+        "luthen-observability:W4028"
+      ],
+      "touches": [
+        "check_mutants",
+        "mutate-runner"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-22T14:14:52Z: Folded into W4203 r2 (refs/wip/w4203-r2 d130ad7b5): launch reads the limit's SIGKILL through spent_the_limit, whole seconds less a 0.1 s tick. Live under launch with MUTATE_CPU_S=5 a spinner reaped 4.9993 s and 4.9999 s in two of five runs, and a cap of 5.5 or 5.9 kills at 5 s; ten runs after the fix all read as the limit. Closes with W4203's landing sha.",
+      "issued_at": "2026-12-22T14:14:45Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W4028",
+      "last_worked": "2026-12-22T14:14:52Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4208",
+      "title": "The CPU limit sends SIGXCPU first: soft n, hard n + 1, core dumps off, so a -9 below the hard limit is an outside kill and no slack is needed",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "check_mutants",
+        "mutate-runner"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-22T14:22:43Z: 2026-12-22: built in scratch on top of W4203 r3 (not cut; waits on stack100 landing, both touch launch). cpu_rlimits gives soft the cap and hard one second more plus core limit zero; apply_rlimits sets them; spent_the_limit loses the 0.1 s tick and reads used >= int(cap) for a suite that ignored SIGXCPU. 201 tests (6 new), ruff, format, mypy clean. Live: a spinner ends -SIGXCPU, one that ignores it ends -SIGKILL with the cap used, a suite reads its own limits as cap, cap + 1, 0, 0. Left: warrants on the landed base, mutants over the new branches, cut.",
+      "issued_at": "2026-12-22T14:18:15Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W120",
+      "last_worked": "2026-12-22T14:22:43Z",
+      "ticks_blocked": 0,
+      "completed": null
     }
   ],
   "residue": [

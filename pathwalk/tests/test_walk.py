@@ -14,6 +14,7 @@ import shutil
 from typing import TYPE_CHECKING, NoReturn
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 from mikemol.procrun.proc import TimeoutExpired, capture
 
 from mikemol.pathwalk import walk
@@ -33,10 +34,10 @@ _STUB_GIT = "/stub/bin/git"
 
 def _git(root: Path, *args: str) -> None:
     git = shutil.which("git")
-    assert git is not None
+    git = present(git)
     argv = [git, "-c", "user.name=decoy", "-c", "user.email=decoy@invalid", *args]
     done = capture(argv, cwd=root)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 def _isolate(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -70,41 +71,41 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_a_directory_operand_skips_a_registered_worktree_and_counts_it(repo: Path) -> None:
     """Default: the importer outside the worktree is found, the one inside is not, skip counted."""
     got = expand([str(repo)], include_worktrees=False)
-    assert got.files == [str(repo / _MAIN)]
-    assert got.worktrees == 1
-    assert got.directories == 1
+    That(got.files).equals([str(repo / _MAIN)])
+    That(got.worktrees).equals(1)
+    That(got.directories).equals(1)
 
 
 def test_include_worktrees_reads_the_worktree_and_counts_zero_skipped(repo: Path) -> None:
     """With include_worktrees both importers are found and the skip count is zero."""
     got = expand([str(repo)], include_worktrees=True)
     wt_file = str(repo / ".claude" / "worktrees" / "wt" / _WT_ONLY)
-    assert str(repo / _MAIN) in got.files
-    assert wt_file in got.files
-    assert got.worktrees == 0
+    Having(got.files).contains(str(repo / _MAIN))
+    Having(got.files).contains(wt_file)
+    That(got.worktrees).equals(0)
 
 
 def test_hidden_directories_are_walked_not_pruned(repo: Path) -> None:
     """Hidden directories are included, so the registered-path check is what skips the worktree."""
     got = expand([str(repo)], include_worktrees=True)
-    assert any("/.claude/" in f for f in got.files)
-    assert not any("/.git/" in f for f in got.files)
+    needed(any("/.claude/" in f for f in got.files))
+    holds(not any("/.git/" in f for f in got.files))
 
 
 def test_the_root_own_tree_is_read_when_run_from_a_linked_worktree(repo: Path) -> None:
     """A query rooted in a linked worktree reads that worktree and counts the other tree."""
     tree = repo / ".claude" / "worktrees" / "wt"
     got = expand([str(tree)], include_worktrees=False)
-    assert str(tree / _WT_ONLY) in got.files
-    assert got.worktrees == 1
+    Having(got.files).contains(str(tree / _WT_ONLY))
+    That(got.worktrees).equals(1)
 
 
 def test_registered_lists_both_trees_and_other_worktrees_drops_the_own(repo: Path) -> None:
     """Registered names both trees, resolved; other_worktrees leaves only the other one."""
     tree = (repo / ".claude" / "worktrees" / "wt").resolve()
-    assert sorted(registered(repo)) == sorted([repo.resolve(), tree])
-    assert other_worktrees(repo) == [tree]
-    assert other_worktrees(tree) == [repo.resolve()]
+    That(sorted(registered(repo))).equals(sorted([repo.resolve(), tree]))
+    That(other_worktrees(repo)).equals([tree])
+    That(other_worktrees(tree)).equals([repo.resolve()])
 
 
 def test_an_absent_git_refuses_by_name(
@@ -140,7 +141,7 @@ def test_a_git_that_cannot_run_refuses_by_name(
     monkeypatch.setattr(walk, "capture", broken)
     with pytest.raises(WorktreeRefusedError, match="refused: git could not be run"):
         registered(tmp_path)
-    assert [argv[0] for argv in calls] == [_STUB_GIT]
+    That([argv[0] for argv in calls]).equals([_STUB_GIT])
 
 
 def test_a_failing_git_refuses_by_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -162,8 +163,8 @@ def test_a_symlink_is_refused_as_data_and_counted(repo: Path, tmp_path: Path) ->
     (repo / "linked_file.py").symlink_to(repo / _MAIN)
     (repo / "linked_dir").symlink_to(outside, target_is_directory=True)
     got = expand([str(repo)], include_worktrees=False)
-    assert got.links == _TWO_LINKS
-    assert got.files == [str(repo / _MAIN)]
+    That(got.links).equals(_TWO_LINKS)
+    That(got.files).equals([str(repo / _MAIN)])
 
 
 def test_a_directory_operand_that_is_a_symlink_refuses(repo: Path, tmp_path: Path) -> None:
@@ -176,7 +177,7 @@ def test_a_directory_operand_that_is_a_symlink_refuses(repo: Path, tmp_path: Pat
 def test_file_operands_behave_as_before(repo: Path) -> None:
     """Explicit files pass through as given, with no directory counted and no git call."""
     got = expand([str(repo / _MAIN)], include_worktrees=False)
-    assert got.files == [str(repo / _MAIN)]
-    assert got.directories == 0
-    assert got.worktrees == 0
-    assert got.links == 0
+    That(got.files).equals([str(repo / _MAIN)])
+    That(got.directories).equals(0)
+    That(got.worktrees).equals(0)
+    That(got.links).equals(0)
