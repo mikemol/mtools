@@ -37,6 +37,7 @@ Homepage = "https://github.com/mikemol/mtools"
 
 # ⚑ NOT EDITABLE: an editable install puts a finder hook on the path that mypy cannot resolve (W566).
 [tool.uv.sources]
+mikemol-expect = { path = "../expect" }
 mikemol-mutation = { path = "../mutation" }
 mikemol-importdag = { path = "../importdag" }
 mikemol-procrun = { path = "../procrun" }
@@ -44,7 +45,8 @@ mikemol-procrun = { path = "../procrun" }
 [dependency-groups]
 # ⚑ THE SAME THREE AS THE SIBLINGS (see ratchet/pyproject.toml).
 # ⚑ `mikemol-procrun` is a runtime dependency now (W4018), so the dev group no longer names it.
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ `mikemol-expect` (W4102) is the tests' assertion vocabulary, dev-only: no runtime module imports it.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -91,7 +93,7 @@ select = ["ALL"]
 ignore = ["incorrect-blank-line-before-class", "multi-line-summary-second-line", "missing-trailing-comma"]
 
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.mutation", "mikemol.importdag", "mikemol.procrun"]
+known-third-party = ["mikemol.expect", "mikemol.mutation", "mikemol.importdag", "mikemol.procrun"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
@@ -101,7 +103,5 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
-# nobody chose for it; each line below is one module that needs it.
-[tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
+# ⚑⚑ NO PER-FILE IGNORES: the tests state their checks through `mikemol.expect` (W4102), which
+# raises `AssertionError` itself, so no module needs the `assert` exemption.

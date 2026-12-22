@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.mutantcell import cellargs
 
@@ -40,26 +41,28 @@ _USAGE_EXIT = 2
 def test_the_five_required_flags_parse_and_the_six_optional_ones_read_empty() -> None:
     """A minimal argv yields the five operands and the empty string for every optional one."""
     got = cellargs.parse(_REQUIRED)
-    assert got == cellargs.CellArgs(
-        engine_dir="eng",
-        check="chk.py",
-        claim="c1",
-        site="m.py::f",
-        out="o.json",
+    That(got).equals(
+        cellargs.CellArgs(
+            engine_dir="eng",
+            check="chk.py",
+            claim="c1",
+            site="m.py::f",
+            out="o.json",
+        )
     )
-    assert (got.module, got.mutant_py, got.mutant_pyc) == ("", "", "")
-    assert (got.content_path, got.content_textfile, got.peak) == ("", "", "")
+    That((got.module, got.mutant_py, got.mutant_pyc)).equals(("", "", ""))
+    That((got.content_path, got.content_textfile, got.peak)).equals(("", "", ""))
 
 
 def test_every_optional_flag_lands_in_its_own_field() -> None:
     """Each of the six optional flags is read into the field of its name, none crossed."""
     got = cellargs.parse([*_REQUIRED, *_OPTIONAL])
-    assert got.module == "a/m.py"
-    assert got.mutant_py == "mut.py"
-    assert got.mutant_pyc == "mut.pyc"
-    assert got.content_path == "f.txt"
-    assert got.content_textfile == "t.txt"
-    assert got.peak == "p.peak"
+    That(got.module).equals("a/m.py")
+    That(got.mutant_py).equals("mut.py")
+    That(got.mutant_pyc).equals("mut.pyc")
+    That(got.content_path).equals("f.txt")
+    That(got.content_textfile).equals("t.txt")
+    That(got.peak).equals("p.peak")
 
 
 def test_a_missing_required_flag_is_a_usage_refusal_naming_it(
@@ -69,8 +72,8 @@ def test_a_missing_required_flag_is_a_usage_refusal_naming_it(
     argv = [*_REQUIRED[:4], *_REQUIRED[6:]]
     with pytest.raises(SystemExit) as refused:
         cellargs.parse(argv)
-    assert refused.value.code == _USAGE_EXIT
-    assert "--claim" in capsys.readouterr().err
+    That(refused.value.code).equals(_USAGE_EXIT)
+    Having(capsys.readouterr().err).contains("--claim")
 
 
 def test_an_unknown_flag_is_a_typed_refusal_not_a_silent_no_op(
@@ -79,5 +82,5 @@ def test_an_unknown_flag_is_a_typed_refusal_not_a_silent_no_op(
     """A typo'd flag exits 2 naming it, instead of being ignored."""
     with pytest.raises(SystemExit) as refused:
         cellargs.parse([*_REQUIRED, "--sitee", "x"])
-    assert refused.value.code == _USAGE_EXIT
-    assert "--sitee" in capsys.readouterr().err
+    That(refused.value.code).equals(_USAGE_EXIT)
+    Having(capsys.readouterr().err).contains("--sitee")

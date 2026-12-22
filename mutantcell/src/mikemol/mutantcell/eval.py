@@ -40,7 +40,12 @@ from mikemol.procrun.proc import Child, TimeoutExpired, spawn_merged
 
 from mikemol.mutantcell import cellargs, cellcgroup, cellstage
 
-CANNOT_RUN = 3
+EXIT_NO_CAP = 3
+"""A cell the kernel killed for memory at its cap: DEFER, a higher rung may succeed (W4133)."""
+
+EXIT_CANNOT_RUN = 7
+"""A cell whose check cannot run on this host: CANNOT_RUN, an instrument fault no rung clears."""
+
 WHY_CHARS = 300
 BASELINE = "0"
 
@@ -379,14 +384,19 @@ def main(
     An OOM is NOT a flip. `rc != 0` is right for a HANG (a mutant that never answers HAS changed
     behaviour) and wrong for a cell the kernel killed for memory: that is a verdict about the
     HARNESS (measured: cap <=32MB read "flipped", >=64MB did not, so one claim graded `broken` or
-    `behavioral` by its memory ladder alone). Exiting `CANNOT_RUN` hands the signal back to the
-    layer that OWNS the retry (cgroup-scope retries on a nonzero PAYLOAD exit, and this process IS
-    the payload), and writes no record.
+    `behavioral` by its memory ladder alone). Exiting `EXIT_NO_CAP` hands the cell back to the layer
+    that OWNS the retry and writes no record. That layer, paperkit's cgroup-scope, climbs a cell
+    when the cgroup's `oom_kill` counter ROSE across the attempt, and reads the payload's exit code
+    for nothing but 0; the code is what the caller reads, and 3 says a higher rung may succeed.
+
+    A host without `prlimit` is a different verdict: no rung clears a missing tool, so it exits
+    `EXIT_CANNOT_RUN` (an instrument fault, never retried as if a precondition might clear) and the
+    stderr line does not say deferring.
 
     Returns:
-        0 after writing the `{claim, site, flipped, why}` record to `--out`; `CANNOT_RUN` when the
-        flip coincided with an OOM in `cgroup` (the peak is still written), or when `prlimit`
-        is absent (no record; the peak is still written).
+        0 after writing the `{claim, site, flipped, why}` record to `--out`; `EXIT_NO_CAP` when the
+        flip coincided with an OOM in `cgroup` (the peak is still written); `EXIT_CANNOT_RUN` when
+        `prlimit` is absent (no record; the peak is still written).
 
     """
     a = cellargs.parse(sys.argv[1:] if argv is None else argv)
@@ -414,9 +424,9 @@ def main(
             env_int("PAPERKIT_CHECK_CPU", DEFAULT_CPU_S),
         )
     except CannotRunError as e:
-        sys.stderr.write(f"eval: {e} \N{EM DASH} deferring, no record written\n")
+        sys.stderr.write(f"eval: {e} \N{EM DASH} cannot run, no record written\n")
         cellcgroup.write_peak(a.peak, cgroup)
-        return CANNOT_RUN
+        return EXIT_CANNOT_RUN
 
     if a.site == BASELINE and flipped:
         # the empty-set cell is the canary: sens FAILS LOUD on it rather than emitting a
@@ -431,7 +441,7 @@ def main(
             "eval: OOM-KILLED at this cell's cap (not a flip) \N{EM DASH} deferring to the climb\n"
         )
         cellcgroup.write_peak(a.peak, cgroup)
-        return CANNOT_RUN
+        return EXIT_NO_CAP
 
     cellcgroup.write_peak(a.peak, cgroup)
     rec: dict[str, object] = {"claim": a.claim, "site": a.site, "flipped": flipped, "why": why}

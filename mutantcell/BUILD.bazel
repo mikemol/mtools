@@ -58,6 +58,7 @@ py_library(
         size = "small",
         deps = [
             ":mutantcell",
+            "//expect:expect",  # W4133: the tests state their checks through mikemol.expect (W4102)
             "//importdag:importdag",
             "//mutation:mutation",
             "//procrun:procrun",  # W2223: test_sites starts its children through procrun.capture
@@ -166,6 +167,7 @@ py_binary(
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
         # ⚑ How mypy sees the siblings inside the sandbox (the runner cannot see pip-installed siblings).
+        "//expect:expect",  # W4133: the tests import it, so mypy must resolve it
         "//importdag:importdag",
         "//mutation:mutation",
         "//procrun:procrun",  # W2223: the tests import it, so mypy must resolve it
@@ -205,6 +207,7 @@ venv_from_hub(
     # importdag's own sibling (atomicwrite) is listed too (W566).
     srcs = glob(["src/mikemol/mutantcell/**"]) + [
         "//atomicwrite:atomicwrite",
+        "//expect:expect",
         "//importdag:importdag",
         "//mutation:mutation",
         "//procrun:procrun",

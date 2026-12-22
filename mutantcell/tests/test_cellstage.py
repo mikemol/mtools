@@ -8,6 +8,8 @@ import os
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.mutantcell import cellstage
 
 if TYPE_CHECKING:
@@ -32,22 +34,22 @@ def _write(path: Path, text: str) -> Path:
 
 def test_cache_tag_is_this_runtimes_bytecode_tag() -> None:
     """The tag is the running implementation's own `cache_tag`, e.g. `cpython-313`."""
-    assert cellstage.cache_tag() == sys.implementation.cache_tag
-    assert cellstage.cache_tag().startswith("cpython-")
+    That(cellstage.cache_tag()).equals(sys.implementation.cache_tag)
+    needed(cellstage.cache_tag().startswith("cpython-"))
 
 
 def test_a_runtime_with_no_cache_tag_names_the_empty_tag(monkeypatch: pytest.MonkeyPatch) -> None:
     """Where the implementation has no tag the answer is the empty string, not a made-up one."""
     monkeypatch.setattr(sys.implementation, "cache_tag", None)
-    assert not cellstage.cache_tag()
+    holds(not cellstage.cache_tag())
 
 
 def test_slot_names_the_pycache_file_and_makes_its_directory(tmp_path: Path) -> None:
     """`x/m.py` maps to `x/__pycache__/m.<tag>.pyc`; the directory exists, the file does not."""
     got = cellstage.slot(tmp_path / "x" / "m.py", _TAG)
-    assert got == tmp_path / "x" / "__pycache__" / f"m.{_TAG}.pyc"
-    assert got.parent.is_dir()
-    assert not got.exists()
+    That(got).equals(tmp_path / "x" / "__pycache__" / f"m.{_TAG}.pyc")
+    needed(got.parent.is_dir())
+    holds(not got.exists())
 
 
 def test_place_engine_moves_each_staged_pyc_to_its_import_slot(tmp_path: Path) -> None:
@@ -57,26 +59,26 @@ def test_place_engine_moves_each_staged_pyc_to_its_import_slot(tmp_path: Path) -
     cellstage.place_engine(str(tmp_path), _TAG)
     slot_a = tmp_path / "pkg" / "__pycache__" / f"a.{_TAG}.pyc"
     slot_b = tmp_path / "pkg" / "sub" / "__pycache__" / f"b.{_TAG}.pyc"
-    assert slot_a.read_text(encoding="utf-8") == "A"
-    assert slot_b.read_text(encoding="utf-8") == "B"
-    assert not (tmp_path / "pkg" / "a.pyc").exists()
-    assert not (tmp_path / "pkg" / "sub" / "b.pyc").exists()
+    That(slot_a.read_text(encoding="utf-8")).equals("A")
+    That(slot_b.read_text(encoding="utf-8")).equals("B")
+    holds(not (tmp_path / "pkg" / "a.pyc").exists())
+    holds(not (tmp_path / "pkg" / "sub" / "b.pyc").exists())
 
 
 def test_place_engine_leaves_bytecode_already_in_a_pycache_alone(tmp_path: Path) -> None:
     """A `.pyc` already under `__pycache__` is not moved again."""
     placed = _write(tmp_path / "pkg" / "__pycache__" / f"c.{_TAG}.pyc", "C")
     cellstage.place_engine(str(tmp_path), _TAG)
-    assert placed.read_text(encoding="utf-8") == "C"
-    assert sorted(p.name for p in placed.parent.iterdir()) == [placed.name]
+    That(placed.read_text(encoding="utf-8")).equals("C")
+    That(sorted(p.name for p in placed.parent.iterdir())).equals([placed.name])
 
 
 def test_file_plus_injects_an_absent_file_with_its_directories(tmp_path: Path) -> None:
     """`file+:` creates the file, empty, even under directories that do not yet exist."""
     target = tmp_path / "new" / "dir" / "x.txt"
     cellstage.deliver(cellstage.Site(f"file+:{target}"), _TAG)
-    assert target.is_file()
-    assert target.stat().st_size == 0
+    needed(target.is_file())
+    That(target.stat().st_size).equals(0)
 
 
 def test_file_minus_drops_a_present_file_and_tolerates_an_absent_one(tmp_path: Path) -> None:
@@ -84,9 +86,9 @@ def test_file_minus_drops_a_present_file_and_tolerates_an_absent_one(tmp_path: P
     target = _write(tmp_path / "x.txt", "here")
     site = cellstage.Site(f"file-:{target}")
     cellstage.deliver(site, _TAG)
-    assert not target.exists()
+    holds(not target.exists())
     cellstage.deliver(site, _TAG)
-    assert not target.exists()
+    holds(not target.exists())
 
 
 def test_content_minus_removes_the_substring_from_the_staged_file(tmp_path: Path) -> None:
@@ -95,7 +97,7 @@ def test_content_minus_removes_the_substring_from_the_staged_file(tmp_path: Path
     text = _write(tmp_path / "drop.txt", "result:paper")
     site = cellstage.Site("content-", content_path=str(target), content_textfile=str(text))
     cellstage.deliver(site, _TAG)
-    assert target.read_text(encoding="utf-8") == "keep  keep"
+    That(target.read_text(encoding="utf-8")).equals("keep  keep")
 
 
 def test_content_plus_appends_the_substring_to_the_staged_file(tmp_path: Path) -> None:
@@ -104,7 +106,7 @@ def test_content_plus_appends_the_substring_to_the_staged_file(tmp_path: Path) -
     text = _write(tmp_path / "add.txt", "tail")
     site = cellstage.Site("content+", content_path=str(target), content_textfile=str(text))
     cellstage.deliver(site, _TAG)
-    assert target.read_text(encoding="utf-8") == "head tail"
+    That(target.read_text(encoding="utf-8")).equals("head tail")
 
 
 def test_content_toggle_replaces_the_hardlink_and_never_writes_the_source_inode(
@@ -117,8 +119,8 @@ def test_content_toggle_replaces_the_hardlink_and_never_writes_the_source_inode(
     text = _write(tmp_path / "t.txt", "b")
     site = cellstage.Site("content-", content_path=str(staged), content_textfile=str(text))
     cellstage.deliver(site, _TAG)
-    assert staged.read_text(encoding="utf-8") == "ac"
-    assert source.read_text(encoding="utf-8") == "abc"
+    That(staged.read_text(encoding="utf-8")).equals("ac")
+    That(source.read_text(encoding="utf-8")).equals("abc")
 
 
 def test_a_module_swap_delivers_source_and_bytecode_over_the_staged_module(
@@ -135,9 +137,9 @@ def test_a_module_swap_delivers_source_and_bytecode_over_the_staged_module(
         mutant_pyc=str(mutant_pyc),
     )
     cellstage.deliver(site, _TAG)
-    assert module.read_text(encoding="utf-8") == "mutant source"
+    That(module.read_text(encoding="utf-8")).equals("mutant source")
     placed = tmp_path / "pkg" / "__pycache__" / f"m.{_TAG}.pyc"
-    assert placed.read_text(encoding="utf-8") == "mutant bytecode"
+    That(placed.read_text(encoding="utf-8")).equals("mutant bytecode")
 
 
 def test_a_module_swap_replaces_the_hardlink_and_never_writes_the_source_inode(
@@ -157,8 +159,8 @@ def test_a_module_swap_replaces_the_hardlink_and_never_writes_the_source_inode(
         mutant_pyc=str(mutant_pyc),
     )
     cellstage.deliver(site, _TAG)
-    assert module.read_text(encoding="utf-8") == "mutant source"
-    assert source.read_text(encoding="utf-8") == "original"
+    That(module.read_text(encoding="utf-8")).equals("mutant source")
+    That(source.read_text(encoding="utf-8")).equals("original")
 
 
 def test_a_module_swap_creates_a_module_outside_the_staged_closure(tmp_path: Path) -> None:
@@ -174,7 +176,7 @@ def test_a_module_swap_creates_a_module_outside_the_staged_closure(tmp_path: Pat
         mutant_pyc=str(mutant_pyc),
     )
     cellstage.deliver(site, _TAG)
-    assert module.read_text(encoding="utf-8") == "src"
+    That(module.read_text(encoding="utf-8")).equals("src")
 
 
 def test_a_site_with_no_module_and_no_file_kind_is_a_no_op(
@@ -185,4 +187,4 @@ def test_a_site_with_no_module_and_no_file_kind_is_a_no_op(
     marker = _write(tmp_path / "marker.txt", "x")
     monkeypatch.chdir(tmp_path)
     cellstage.deliver(cellstage.Site("0"), _TAG)
-    assert sorted(p.name for p in tmp_path.iterdir()) == [marker.name]
+    That(sorted(p.name for p in tmp_path.iterdir())).equals([marker.name])

@@ -8,6 +8,8 @@ import json
 import sys
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.mutantcell import sens
 
 if TYPE_CHECKING:
@@ -48,13 +50,15 @@ def test_the_sensitivity_set_is_the_flipped_sites_sorted_and_attempted_lists_eve
     hit_b = _record(tmp_path, "b", site="m.py::b", flipped=True)
     miss = _record(tmp_path, "m", site="m.py::m", flipped=False)
     hit_a = _record(tmp_path, "a", site="m.py::a", flipped=True)
-    assert sens.main(["--baseline", base, hit_b, miss, hit_a]) == 0
-    assert _printed(capsys) == {
-        "claim": "c1",
-        "baseline": True,
-        "sens": ["m.py::a", "m.py::b"],
-        "attempted": ["m.py::a", "m.py::b", "m.py::m"],
-    }
+    That(sens.main(["--baseline", base, hit_b, miss, hit_a])).equals(0)
+    That(_printed(capsys)).equals(
+        {
+            "claim": "c1",
+            "baseline": True,
+            "sens": ["m.py::a", "m.py::b"],
+            "attempted": ["m.py::a", "m.py::b", "m.py::m"],
+        }
+    )
 
 
 def test_a_flipped_baseline_reads_baseline_false_so_the_sens_is_not_trusted(
@@ -63,10 +67,10 @@ def test_a_flipped_baseline_reads_baseline_false_so_the_sens_is_not_trusted(
     """The unmutated check failing is reported as `baseline: false`, not hidden."""
     base = _record(tmp_path, "base", claim="c1", site="0", flipped=True)
     hit = _record(tmp_path, "h", site="m.py::f", flipped=True)
-    assert sens.main(["--baseline", base, hit]) == 0
+    That(sens.main(["--baseline", base, hit])).equals(0)
     got = _printed(capsys)
-    assert got["baseline"] is False
-    assert got["sens"] == ["m.py::f"]
+    holds(got["baseline"] is False)
+    That(got["sens"]).equals(["m.py::f"])
 
 
 def test_a_baseline_with_no_cells_yields_empty_lists(
@@ -74,8 +78,8 @@ def test_a_baseline_with_no_cells_yields_empty_lists(
 ) -> None:
     """No records at all: an empty set swept, said plainly."""
     base = _record(tmp_path, "base", claim="c9", flipped=False)
-    assert sens.main(["--baseline", base]) == 0
-    assert _printed(capsys) == {"claim": "c9", "baseline": True, "sens": [], "attempted": []}
+    That(sens.main(["--baseline", base])).equals(0)
+    That(_printed(capsys)).equals({"claim": "c9", "baseline": True, "sens": [], "attempted": []})
 
 
 def test_a_flip_cell_that_reached_the_sensitivity_set_fails_loud(
@@ -85,12 +89,12 @@ def test_a_flip_cell_that_reached_the_sensitivity_set_fails_loud(
     base = _record(tmp_path, "base", claim="c1", flipped=False)
     good = _record(tmp_path, "g", site="m.py::f", flipped=True)
     leak = _record(tmp_path, "l", site="m.py::flip:f#1", flipped=True)
-    assert sens.main(["--baseline", base, good, leak]) == _LEAKED
+    That(sens.main(["--baseline", base, good, leak])).equals(_LEAKED)
     captured = capsys.readouterr()
-    assert not captured.out
-    assert "NON-monotone cell(s) reached pk_sens" in captured.err
-    assert "m.py::flip:f#1" in captured.err
-    assert "'m.py::f'" not in captured.err
+    holds(not captured.out)
+    Having(captured.err).contains("NON-monotone cell(s) reached pk_sens")
+    Having(captured.err).contains("m.py::flip:f#1")
+    Having(captured.err).lacks("'m.py::f'")
 
 
 def test_a_dflip_cell_is_refused_the_same_way(
@@ -99,8 +103,8 @@ def test_a_dflip_cell_is_refused_the_same_way(
     """A `::dflip:` data-value perturb is non-monotone too."""
     base = _record(tmp_path, "base", claim="c1", flipped=False)
     leak = _record(tmp_path, "l", site="m.py::dflip:T#2", flipped=False)
-    assert sens.main(["--baseline", base, leak]) == _LEAKED
-    assert "m.py::dflip:T#2" in capsys.readouterr().err
+    That(sens.main(["--baseline", base, leak])).equals(_LEAKED)
+    Having(capsys.readouterr().err).contains("m.py::dflip:T#2")
 
 
 def test_main_reads_sys_argv_when_given_no_argument(
@@ -111,5 +115,5 @@ def test_main_reads_sys_argv_when_given_no_argument(
     """The `-m` path: `main()` takes its operands from `sys.argv[1:]`."""
     base = _record(tmp_path, "base", claim="c1", flipped=False)
     monkeypatch.setattr(sys, "argv", ["sens", "--baseline", base])
-    assert sens.main() == 0
-    assert _printed(capsys)["claim"] == "c1"
+    That(sens.main()).equals(0)
+    That(_printed(capsys)["claim"]).equals("c1")

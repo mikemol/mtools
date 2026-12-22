@@ -64,3 +64,12 @@ src/mikemol/mutantcell/eval.py|missing-prlimit-is-not-refused|        raise Cann
 
 # Only a kill that burned at least 90% of the check's own cap is named a cap kill.
 src/mikemol/mutantcell/eval.py|cap-note-names-every-kill|    if cpu_s >= _CAP_FRACTION \* cap:|    if cpu_s >= 0 * cap:|def=cap_note
+
+# A missing prlimit exits CANNOT_RUN (7), an instrument fault the climb never retries.
+src/mikemol/mutantcell/eval.py|cannot-run-exits-defer|        return EXIT_CANNOT_RUN|        return EXIT_NO_CAP|def=main
+
+# An OOM at the cell's cap exits NO_CAP (3), the DEFER the climb reads from the counter.
+src/mikemol/mutantcell/eval.py|oom-exits-cannot-run|        return EXIT_NO_CAP|        return EXIT_CANNOT_RUN|def=main
+
+# The cannot-run line must not say the cell defers to the climb: nothing will be retried.
+src/mikemol/mutantcell/eval.py|cannot-run-line-says-deferring|cannot run, no record written|deferring to the climb, no record written|def=main

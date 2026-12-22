@@ -12180,3 +12180,8 @@
 2026-12-22T00:39:45Z  status W4127 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-22T00:39:47Z  status W4128 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-22T00:39:48Z  status W4129 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T00:44:13Z  interrupt W4138 minted    -         "Eleven hooks test names and docstrings state an exit number other than the EXIT_ constant the test asserts, outside the pycheck family"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3155
+2026-12-22T00:44:14Z  interrupt W4139 minted    -         "gen-warrants --refresh counts an entry of a named module whose claim or title field it cannot match, so 0 refreshed cannot hide one"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4132
+2026-12-22T01:05:03Z  status W3159 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T01:05:03Z  status W3160 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T01:05:14Z  status W3160 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
