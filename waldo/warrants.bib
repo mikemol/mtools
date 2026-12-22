@@ -2061,3 +2061,10 @@
   claim  = {The control is the two ways in: a named identity and the explicit CURRENT_USER spelling.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_custody.py -k test_no_identity_is_refused_unless_one_is_named_or_current_user_is_passed},
 }
+
+@misc{waldo-planinterlock-nonzero-exit-is-none-even-when-stdout-holds-an-empty-set,
+  section = {planinterlock},
+  title  = {W3223: opa exiting 2 with an empty set in its output never reads as every one held},
+  claim  = {W3223: opa exiting 2 with an empty set in its output never reads as every one held.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_planinterlock.py -k test_a_nonzero_exit_is_none_even_when_stdout_holds_an_empty_set},
+}

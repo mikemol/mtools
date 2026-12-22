@@ -119,6 +119,16 @@ def test_an_evaluation_that_fails_or_has_another_shape_is_none(tmp_path: Path) -
     assert planinterlock.defer(tools, config, "dns", {}) is None
 
 
+def test_a_nonzero_exit_is_none_even_when_stdout_holds_an_empty_set(tmp_path: Path) -> None:
+    """W3223: opa exiting 2 with an empty set in its output never reads as every one held."""
+    config = _config(tmp_path)
+    tools = _Tools()
+    tools.reply = _Done(2, _says([]).stdout, "eval_conflict_error")
+    assert planinterlock.defer(tools, config, "dns", {}) is None
+    tools.reply = _Done(2, _says(["zone not synced"]).stdout)
+    assert planinterlock.defer(tools, config, "dns", {}) is None
+
+
 def test_the_ledger_field_hashes_the_facts_and_records_whether_the_gate_was_met() -> None:
     """Met, deferred and could-not-ask are three records, and the facts are never echoed."""
     facts: dict[str, object] = {"zone": "example.com", "secret": "hunter2"}

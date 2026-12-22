@@ -12358,3 +12358,88 @@
 2026-12-22T14:18:15Z  interrupt W4208 minted    -         "The CPU limit sends SIGXCPU first: soft n, hard n + 1, core dumps off, so a -9 below the hard limit is an outside kill and no slack is needed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W120
 2026-12-22T14:19:19Z  status W3204 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-22T14:22:43Z  status W4208 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T14:27:31Z  status W3205 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T14:31:42Z  status W4176 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T14:31:57Z  interrupt W4209 minted    -         "audiostruct's tests state their checks through mikemol.expect, written by the assert-expect verb, and its tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4176
+2026-12-22T14:31:57Z  interrupt W4210 minted    -         "audiostruct's stages.py catches library errors without a blind except, and its blind-except exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4176
+2026-12-22T14:32:03Z  status W4209 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T14:59:03Z  status W3206 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T15:04:23Z  status W3207 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T15:29:21Z  interrupt W4211 minted    -         "buildtel's tests state their checks through mikemol.expect, written by the assert-expect verb, and its tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4177
+2026-12-22T15:29:21Z  interrupt W4212 minted    -         "buildtel's proc.py starts its children through mikemol.procrun, and its two subprocess rule exemptions go, 2 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4177
+2026-12-22T15:40:36Z  status W4211 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T15:41:43Z  interrupt W4213 minted    -         "procrun gains a stream seam: run an argv, stdout discarded, each stderr line to a callback, exit status returned"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4212
+2026-12-22T15:41:43Z  interrupt W4214 minted    -         "buildtel's runtime mikemol-procrun edge is vendoring-checked against aeternum's and paperkit's pins of the buildtel wheel"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4212
+2026-12-22T15:41:43Z  interrupt W4215 minted    -         "buildtel's proc.py starts its children through mikemol.procrun and its two subprocess exemptions go, 2 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4212
+2026-12-22T15:52:06Z  interrupt W4216 minted    -         "The ratchet gate admits a plain exemption rise only for a glob-to-literal swap whose expanded row does not rise, with a mutant per clause"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T15:52:08Z  interrupt W4217 minted    -         "A dry-run assert-expect census over every dist still exempting tests/*, per test file: statements converted, worklist rows, rewritten tests pass"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T15:52:17Z  status W4213 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T15:57:10Z  interrupt W4218 minted    -         "audiostruct's diarize child gets the Hugging Face token through HF_TOKEN_PATH, which huggingface_hub reads itself, so no argument carries the token"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4210
+2026-12-22T15:57:11Z  interrupt W4219 minted    -         "audiostruct's stages catch the library error types they read by name and raise StageError from None, and the blind-except exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4210
+2026-12-22T16:00:51Z  interrupt W4220 minted    -         "audiostruct stages every input in a private temp dir under a name from its label, so no library sees the real audio path"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4210
+2026-12-22T16:14:08Z  status W4216 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T16:21:57Z  interrupt W4221 minted    -         "Measure which per-site data lists name the hooks modules entry.py imports, so a new hook edits N sites: list them by site"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3208
+2026-12-22T16:21:57Z  interrupt W4222 minted    -         "entry.py reaches each hook module through a name table and a lazy import, so a new hook adds one table row and no import line"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3208
+2026-12-22T16:21:57Z  interrupt W4223 minted    -         "Every site that listed the entry's eager imports is re-measured after the lazy dispatch lands, and the per-hook edit count is recorded"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3208
+2026-12-22T16:35:00Z  status W3209 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T16:39:55Z  status W3212 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T16:42:38Z  interrupt W4224 minted    -         "ratchet's heaviest mutation modules run as per-site targets so mutants_0 drops under half its CPU budget, which lets a ratchet-touching stack pass the shard guard"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4216
+2026-12-22T16:43:41Z  status W4224 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T16:44:48Z  interrupt W4225 minted    -         "W4216 r2: exemptions.swap returns a typed Swap result with an empty gone for not-a-swap, with no None"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4216
+2026-12-22T16:44:50Z  interrupt W4226 minted    -         "W4216 r2: show what the gate passes as --before, and read the base file list from git objects if it is not a checkout"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4216
+2026-12-22T16:44:52Z  interrupt W4227 minted    -         "W4216 r2: list every layer that refuses a plain exemption rise, and test a swap stack passing all of them while a non-swap rise is still refused"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4216
+2026-12-22T16:49:28Z  status W3214 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T16:54:40Z  status W3219 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T16:57:09Z  interrupt W4228 minted    -         "One import-graph check script for every distribution replaces the copies in hooks, fence and ratchet, and each BUILD names it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4224
+2026-12-22T17:05:03Z  interrupt W4229 minted    -         "ratchet rebaselines requires before and after file listings read from git objects, and tracked_files loses its None path"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4226
+2026-12-22T17:05:05Z  interrupt W4230 minted    -         "Dry-run the live exemption-expanded rule and the swap rule over each fleet repo's current rebaseline state and list what each would refuse"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4226
+2026-12-22T17:05:08Z  interrupt W4231 minted    -         "Letter to summit: its rebaselines gate supplies the file listings and moves its pin, with the dry-run refusal list per repo"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4226
+2026-12-22T17:05:10Z  interrupt W4232 minted    -         "W2482 was inert with no alarm: ask what would have caught a refusal rule that read nothing, and card the answer"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4226
+2026-12-22T17:05:17Z  status W4230 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T17:05:20Z  status W4231 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T17:06:03Z  interrupt W4233 minted    -         "ratchet_pace.falls credits a paydown by files that lost their exemption, counted from git objects of both sides, with a swap read as equal"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4227
+2026-12-22T17:06:28Z  status W4229 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T17:26:25Z  status W3220 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T17:33:41Z  status W4229 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T17:33:41Z  status W4230 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T17:43:59Z  status W4230 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T17:49:49Z  status W3221 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:03:06Z  status W3222 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:10:48Z  status W3223 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:22:28Z  status W4230 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:22:28Z  status W4231 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:22:41Z  status W4231 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:29:58Z  status W3225 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:32:44Z  status W4189 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:39:22Z  status W3227 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:40:31Z  interrupt W4234 minted    -         "Answer luthen-observability:W4055: the lander runs bazel shutdown in the gate worktree when the gate ends, on every exit path"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4055
+2026-12-22T18:40:41Z  status W4234 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:41:58Z  status W4234 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:44:44Z  status W3225 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:44:44Z  status W4203 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:44:48Z  status W4207 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:44:51Z  status W4201 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:44:54Z  status W3467 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:50:49Z  interrupt W4235 minted    -         "waldo's plan interlock defer returns a typed result, Unmet(messages) or CouldNotAsk(reason with opa's stderr), not list or None"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3223
+2026-12-22T18:51:40Z  status W3209 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T18:51:40Z  status W4217 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T19:00:22Z  interrupt W4236 minted    -         "corpus tests state their checks through mikemol.expect by the assert-expect verb, and test_import_edges is hand-fixed from 4 left to 0, so the tests/* assert exemption goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4178
+2026-12-22T19:00:22Z  interrupt W4237 minted    -         "corpus codoncensus.py starts the pinned compiler through procrun, so its subprocess exemption pair goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4178
+2026-12-22T19:00:22Z  interrupt W4238 minted    -         "corpus suite_discovery.py asks git what it ignores through procrun, so its subprocess exemption pair goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4178
+2026-12-22T19:04:39Z  status W3209 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T19:14:13Z  status W3225 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T19:20:02Z  status W3228 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T20:13:41Z  interrupt W4239 minted    -         "A pre-gate check refuses a dist BUILD whose test generator holds //expect:expect without legacy_create_init = 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4211
+2026-12-22T20:14:36Z  interrupt W4240 minted    -         "A shared py_test generator macro sets legacy_create_init = 0, so a dist cannot omit it by hand"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4211
+2026-12-22T20:17:02Z  status W3247 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T20:17:06Z  status W3231 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T20:19:52Z  status W3232 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T20:23:11Z  status W3236 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T20:23:45Z  status W3236 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T20:25:39Z  status W3236 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T20:27:35Z  interrupt W4241 minted    -         "The edit hook's pre-edit suppression baseline is the HEAD blob of the path, and the verdict names the sha"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3236
+2026-12-22T20:27:35Z  interrupt W4242 minted    -         "The edit hook reads pyproject, ruff and mypy configs as HEAD blobs materialized in scratch outside the tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3236
+2026-12-22T20:27:35Z  interrupt W4243 minted    -         "The edit hook finds its project by walking the payload path's ancestors in git ls-tree HEAD, not on disk"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3236
+2026-12-22T20:27:35Z  interrupt W4244 minted    -         "The edit hook stages its tempfile and mypy mirror in a per-run scratch dir, never in the live tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3236
+2026-12-22T20:27:45Z  status W4241 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-22T20:35:31Z  status W3237 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

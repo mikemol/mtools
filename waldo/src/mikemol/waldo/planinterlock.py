@@ -41,6 +41,11 @@ def defer(
     query = config.interlock_query(kind)
     args = ("eval", "-f", "json", "-d", str(config.interlocks()), "-I", query)
     done = tools.run(opa, *args, stdin_text=json.dumps(facts))
+    # ⚑ A NONZERO EXIT IS COULD-NOT-ASK WHATEVER STDOUT HOLDS (luthen-observability:W1532, W3223):
+    # opa exits 2 on an evaluation error and `-f json` still prints a document, so an empty set in
+    # that output read as every precondition met. The exit status is read before the body.
+    if done.returncode != 0:
+        return None
     results = list_at(parse_object(done.stdout or ""), "result")
     exprs = list_at(as_object(results[0]), "expressions") if results else []
     value = as_object(exprs[0]).get("value") if exprs else None
