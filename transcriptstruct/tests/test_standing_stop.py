@@ -16,7 +16,10 @@ import io
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.transcriptstruct import records
 from mikemol.transcriptstruct.standing_stop import ask_formed, decide, main
+
+_PREFIX_ROWS = 2000
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -107,6 +110,41 @@ def test_a_hold_before_the_last_user_message_does_not_count(tmp_path: Path) -> N
     """A hold set in an earlier turn is outside the span; tool results do not end the span."""
     rows = [_user("go"), _tool("Bash", {"command": _BARE}), _result(), _user("next")]
     assert decide(_transcript(tmp_path, rows)) == (None, None)
+
+
+def test_a_stop_check_reads_the_turn_and_never_the_session_before_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4341: a long prefix is never parsed, so the cost does not grow with the session's age."""
+    session = [_tool("Bash", {"command": _BARE}) for _ in range(_PREFIX_ROWS)]
+    turn = [_user("go"), _tool("Bash", {"command": _HOLD}), _result(), _push("W7: keep or drop?")]
+    payload = _transcript(tmp_path, [*session, *turn])
+    parsed: list[int] = []
+    parse = records.parse_line
+
+    def counting(text: str, line: int) -> records.Record:
+        parsed.append(line)
+        return parse(text, line)
+
+    monkeypatch.setattr(records, "parse_line", counting)
+    assert decide(payload) == (None, None)
+    assert len(parsed) == len(turn)
+
+
+def test_a_transcript_with_no_user_record_is_read_whole_and_a_bare_hold_blocks(
+    tmp_path: Path,
+) -> None:
+    """W4341: with no prompt to stop at the check reads back to the first line, as before."""
+    reason = _blocked(tmp_path, [_tool("Bash", {"command": _BARE}), _result()])
+    assert "W7 (no `--blocked-on 'operator: decide|act ...'` ask" in reason
+
+
+def test_the_holds_of_a_turn_are_named_in_the_order_they_were_set(tmp_path: Path) -> None:
+    """W4341: reading the turn backwards must not reverse what the reason says."""
+    second = _BARE.replace("W7", "W8")
+    rows = [_user("go"), _tool("Bash", {"command": _BARE}), _tool("Bash", {"command": second})]
+    reason = _blocked(tmp_path, rows)
+    assert reason.index("W7 (") < reason.index("W8 (")
 
 
 def test_a_non_human_hold_does_not_count(tmp_path: Path) -> None:

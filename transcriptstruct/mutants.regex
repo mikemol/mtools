@@ -44,6 +44,12 @@ src/mikemol/transcriptstruct/memaudit.py|index-target-keeps-its-last-line|      
 src/mikemol/transcriptstruct/standing_stop.py|hold-needs-no-stated-ask|    if not ask_formed\(command\):|    if False:|def=_lack
 src/mikemol/transcriptstruct/standing_stop.py|hold-needs-no-push|    if not _names\(symbol, pushes\):|    if False:|def=_lack
 src/mikemol/transcriptstruct/standing_stop.py|any-push-names-any-card|    return any\(re\.search\(rf"\\b\{symbol\}\\b", t\) for t in texts\)|    return bool(texts)|def=_names
+src/mikemol/transcriptstruct/standing_stop.py|turn-includes-the-prompt-before-it|        if is_real_user\(record\):|        if False:|def=turn_records
+src/mikemol/transcriptstruct/standing_stop.py|turn-read-in-reverse-order|    turn\.reverse\(\)|    pass|def=turn_records
+src/mikemol/transcriptstruct/records.py|file-ending-newline-makes-an-empty-line|            skipped = trailing and raw == b""|            skipped = False|def=_lines_backward
+src/mikemol/transcriptstruct/records.py|first-line-of-the-file-dropped|    if pending or not trailing:|    if False:|def=_lines_backward
+src/mikemol/transcriptstruct/records.py|chunk-boundary-line-split-in-two|        parts = \(handle\.read\(step\) \+ pending\)\.split\(b"\\n"\)|        parts = handle.read(step).split(b"\\n")|def=_lines_backward
+src/mikemol/transcriptstruct/records.py|backward-lines-numbered-from-the-start|        for number, raw in enumerate\(_lines_backward\(handle\), start=1\):|        for number, raw in enumerate(_lines_backward(handle), start=0):|def=read_path_reversed
 src/mikemol/transcriptstruct/cacheturns.py|cold-needs-no-big-creation|self\.cache_creation >= COLD_CREATION|True|def=Turn.cold
 src/mikemol/transcriptstruct/cacheturns.py|cold-needs-no-small-read|self\.cache_read < COLD_READ_SHARE \* total|True|def=Turn.cold
 src/mikemol/transcriptstruct/cacheturns.py|negative-gap-kept|max\(_seconds\(stamp\) - _seconds\(previous\.at\), 0\.0\)|_seconds(stamp) - _seconds(previous.at)|def=_turn

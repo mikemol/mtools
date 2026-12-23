@@ -1841,3 +1841,38 @@
   claim  = {A quote that CONTAINS a span is the speaker's own sentence: it overlaps a gap.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_spans.py -k test_a_range_is_mentioned_only_when_no_gap_overlaps_it},
 }
+
+@misc{transcriptstruct-records-reading-backwards-is-reading-forwards-reversed-whatever-the-chunk,
+  section = {records},
+  title  = {W4341: the same records, last first, for every file shape and a chunk that cuts a line},
+  claim  = {W4341: the same records, last first, for every file shape and a chunk that cuts a line.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_reading_backwards_is_reading_forwards_reversed_whatever_the_chunk},
+}
+
+@misc{transcriptstruct-records-backward-reading-numbers-lines-from-the-end,
+  section = {records},
+  title  = {W4341: the last line is -1 and the one before it -2, since the start is not known},
+  claim  = {W4341: the last line is -1 and the one before it -2, since the start is not known.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_backward_reading_numbers_lines_from_the_end},
+}
+
+@misc{transcriptstruct-standing-stop-stop-check-reads-the-turn-and-never-the-session-before-it,
+  section = {standing-stop},
+  title  = {W4341: a long prefix is never parsed, so the cost does not grow with the session's age},
+  claim  = {W4341: a long prefix is never parsed, so the cost does not grow with the session's age.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing_stop.py -k test_a_stop_check_reads_the_turn_and_never_the_session_before_it},
+}
+
+@misc{transcriptstruct-standing-stop-transcript-with-no-user-record-is-read-whole-and-a-bare-hold-blocks,
+  section = {standing-stop},
+  title  = {W4341: with no prompt to stop at the check reads back to the first line, as before},
+  claim  = {W4341: with no prompt to stop at the check reads back to the first line, as before.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing_stop.py -k test_a_transcript_with_no_user_record_is_read_whole_and_a_bare_hold_blocks},
+}
+
+@misc{transcriptstruct-standing-stop-holds-of-a-turn-are-named-in-the-order-they-were-set,
+  section = {standing-stop},
+  title  = {W4341: reading the turn backwards must not reverse what the reason says},
+  claim  = {W4341: reading the turn backwards must not reverse what the reason says.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing_stop.py -k test_the_holds_of_a_turn_are_named_in_the_order_they_were_set},
+}

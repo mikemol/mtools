@@ -19,13 +19,15 @@ Each decoded record keeps `raw`, the whole envelope, for the lossless walk (stag
 """
 
 import json
+import os
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from typing import BinaryIO, cast
 
 Json = dict[str, object]
 Content = str | tuple[object, ...]
+TAIL_CHUNK = 1 << 20
 
 
 @dataclass(frozen=True, slots=True)
@@ -233,11 +235,54 @@ def read_path(path: Path) -> Iterator[Record]:
     """
     with path.open("rb") as handle:
         for number, raw in enumerate(handle, start=1):
-            try:
-                text = raw.decode("utf-8")
-            except UnicodeDecodeError as exc:
-                shown = raw.decode("utf-8", errors="replace").rstrip("\n")
-                why = f"invalid UTF-8 at byte {exc.start}: {exc.reason}"
-                yield MalformedLine(number, shown, why)
-                continue
-            yield parse_line(text.rstrip("\n"), number)
+            yield _decode_raw(raw, number)
+
+
+def _decode_raw(raw: bytes, number: int) -> Record:
+    # One raw line, with or without its newline, as a record; invalid UTF-8 is a MalformedLine.
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        shown = raw.decode("utf-8", errors="replace").rstrip("\n")
+        why = f"invalid UTF-8 at byte {exc.start}: {exc.reason}"
+        return MalformedLine(number, shown, why)
+    return parse_line(text.rstrip("\n"), number)
+
+
+def _lines_backward(handle: BinaryIO) -> Iterator[bytes]:
+    # The raw lines of an open file from the last to the first, each without its newline, reading
+    # `TAIL_CHUNK` bytes at a time from the end. The newline that ends the file ends no line.
+    position = handle.seek(0, os.SEEK_END)
+    pending = b""
+    trailing = True
+    while position > 0:
+        step = min(TAIL_CHUNK, position)
+        position -= step
+        handle.seek(position)
+        parts = (handle.read(step) + pending).split(b"\n")
+        pending = parts[0]
+        for raw in reversed(parts[1:]):
+            skipped = trailing and raw == b""
+            trailing = False
+            if not skipped:
+                yield raw
+    if pending or not trailing:
+        yield pending
+
+
+def read_path_reversed(path: Path) -> Iterator[Record]:
+    """Yield the records of a transcript file from its last line to its first.
+
+    ⚑ THE COST IS WHAT IS CONSUMED, NOT THE FILE'S SIZE (W4341): a Stop hook that wants the current
+    turn reads backwards until the last prompt, so a 1.3 GB transcript costs the turn and not the
+    session. A line is decoded exactly as `read_path` decodes it (invalid UTF-8 is a MalformedLine
+    for that line alone). ⚑ THE LINE NUMBER COUNTS FROM THE END, NOT THE START: the last line is
+    -1, the one before it -2, because the start is not known without reading the whole file.
+
+    Yields:
+        the records, last line first.
+
+    """
+    with path.open("rb") as handle:
+        for number, raw in enumerate(_lines_backward(handle), start=1):
+            yield _decode_raw(raw, -number)

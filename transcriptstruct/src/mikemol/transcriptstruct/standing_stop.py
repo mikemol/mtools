@@ -36,7 +36,12 @@ from itertools import pairwise
 from pathlib import Path
 from typing import cast
 
-from mikemol.transcriptstruct.records import AssistantRecord, Record, UserRecord, read_path
+from mikemol.transcriptstruct.records import (
+    AssistantRecord,
+    Record,
+    UserRecord,
+    read_path_reversed,
+)
 
 _TOOL = "mikemol-paths-forward"
 _SYMBOL = re.compile(r"\bW\d+\b")
@@ -164,6 +169,27 @@ def _lack(symbol: str, command: str, pushes: list[str]) -> str:
     return " and ".join(lacks)
 
 
+def turn_records(path: Path) -> list[Record]:
+    """Read the records since the last real user record, backwards from the end of the file (W4341).
+
+    ⚑ THE COST IS THE TURN'S, NOT THE SESSION'S: the rule judges only what was done since the last
+    prompt, and a transcript grows by the session. The host's was 1.32 GB and read in 32 s with
+    3.9 GB of memory on every Stop. Reading from the end and stopping at the last prompt leaves the
+    cost where the question is.
+
+    Returns:
+        the records after the last real user record, in file order; all of them when there is none.
+
+    """
+    turn: list[Record] = []
+    for record in read_path_reversed(path):
+        if is_real_user(record):
+            break
+        turn.append(record)
+    turn.reverse()
+    return turn
+
+
 def unmet_holds(records: list[Record]) -> list[str]:
     """Return the human holds set since the last real user record that lack an ask or a push.
 
@@ -221,7 +247,7 @@ def decide(payload: dict[str, object]) -> tuple[dict[str, str] | None, str | Non
         return cannot(f"transcript {path} is not readable", active=active)
     if active:
         return None, None
-    missing = unmet_holds(list(read_path(Path(path))))
+    missing = unmet_holds(turn_records(Path(path)))
     if not missing:
         return None, None
     reason = (

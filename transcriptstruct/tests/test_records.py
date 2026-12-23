@@ -9,8 +9,10 @@ reference. Real transcript excerpts are held by substrate's operator and do not 
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from mikemol.transcriptstruct import records
 from mikemol.transcriptstruct.records import (
     AssistantRecord,
     AttachmentRecord,
@@ -21,10 +23,16 @@ from mikemol.transcriptstruct.records import (
     parse_line,
     parse_lines,
     read_path,
+    read_path_reversed,
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
     from pathlib import Path
+
+    import pytest
+
+    from mikemol.transcriptstruct.records import Record
 
 _DIRECTIVE = "synthetic directive typed mid-turn: drain the tier"
 _PEER = "synthetic cross-session message from a peer"
@@ -225,3 +233,46 @@ def test_an_undecodable_line_is_reported_not_replaced(tmp_path: Path) -> None:
     assert isinstance(torn_record, MalformedLine)
     assert torn_record.line == _TORN_AT
     assert "invalid UTF-8 at byte" in torn_record.error
+
+
+_USER = b'{"type": "user", "message": {"role": "user", "content": "hi"}}'
+_SHAPES = {
+    "ends with a newline": b'{"type": "system"}\n{bad\n' + _USER + b"\n",
+    "has no final newline": b'{"type": "system"}\n{bad',
+    "has blank lines": b'\n{"type": "system"}\n\n',
+    "has an undecodable line": b'{"a": 1}\n{"text": "caf\xe9"}\n' + _USER + b"\n",
+    "is one line": b'{"type": "system"}',
+    "is a lone newline": b"\n",
+    "is empty": b"",
+}
+_THREE = 3
+
+
+def _flat(found: Iterable[Record]) -> list[Record]:
+    """Erase every record's line number, so two readings compare by content alone.
+
+    Returns:
+        the records with their line numbers erased.
+
+    """
+    return [replace(record, line=0) for record in found]
+
+
+def test_reading_backwards_is_reading_forwards_reversed_whatever_the_chunk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4341: the same records, last first, for every file shape and a chunk that cuts a line."""
+    path = tmp_path / "t.jsonl"
+    for chunk in (records.TAIL_CHUNK, 5, 1):
+        monkeypatch.setattr(records, "TAIL_CHUNK", chunk)
+        for shape, data in _SHAPES.items():
+            path.write_bytes(data)
+            forward = _flat(read_path(path))
+            assert _flat(read_path_reversed(path)) == forward[::-1], (chunk, shape)
+
+
+def test_a_backward_reading_numbers_lines_from_the_end(tmp_path: Path) -> None:
+    """W4341: the last line is -1 and the one before it -2, since the start is not known."""
+    path = tmp_path / "t.jsonl"
+    path.write_bytes(b'{"a": 1}\n{"b": 2}\n{"c": 3}\n')
+    assert [record.line for record in read_path_reversed(path)] == [-1, -2, -_THREE]
