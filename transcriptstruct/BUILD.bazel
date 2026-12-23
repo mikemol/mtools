@@ -9,6 +9,7 @@ load("@transcriptstruct_dev//:requirements.bzl", dev_all_requirements = "all_req
 load("@mikemol_rules_py//:dist.bzl", "dist_checks")
 load("@mikemol_rules_py//:venv.bzl", "venv_from_hub")
 load("@rules_python//python:defs.bzl", "py_binary", "py_library", "py_test")
+load(":gated_sites.bzl", "GATED_EXCLUDE_IN")
 
 exports_files([
     # ⚑ EXPORTED FOR `//hooks:test_bar_fires`, which globs `*/pyproject.toml` for the population.
@@ -16,7 +17,9 @@ exports_files([
     "requirements.txt",
     "requirements-dev.txt",
     "uv.lock",
-])
+    # W4352: what the generated per-site mutation targets under //transcriptstruct/sites stage.
+    "mutants.regex",
+] + glob(["src/mikemol/transcriptstruct/**/*.py", "tests/**/*.py"]))
 
 # ⚑ ONE `deps` ENTRY, procrun (W3645): the shipping hub is empty on purpose, and procrun is the
 # standard-library-only sibling `gitlog` starts git through.
@@ -98,6 +101,11 @@ sh_test(
 mutants_sharded(
     name = "mutants",
     shards = 2,
+    # W4352: the cells of cli.py and peerturns.py run as their own per-site targets
+    # (transcriptstruct/gated-sites.txt, the one list check_mutants/mutants_gen.py reads), and this
+    # table is emitted from that list, so no cell runs twice. //transcriptstruct:mutants_1 read 170
+    # CPU s of its 300, past the half the submit refuses on; those two modules were 36 s of it.
+    exclude_in = GATED_EXCLUDE_IN,
     cpu_budget = 300,
     cpus = 6,
     srcs = ["@mikemol_check_mutants//:mutate_check.sh"],
@@ -172,6 +180,20 @@ venv_from_hub(
     python_version_short = "3.13",
     # The dev venv also carries procrun (W3645), which gitlog imports, so the mutation gate does too.
     srcs = glob(["src/mikemol/transcriptstruct/**"]) + ["//procrun:procrun"],
+)
+
+# ⚑ W4352: THE THIRD-PARTY DEPENDENCIES AND procrun ONLY, for the per-site mutation targets under
+# //transcriptstruct/sites (as //hooks:.venv_deps). `.venv` above carries every source of this
+# distribution as a stand-in for an editable install, so a target that staged it would rerun whenever
+# any source changes; the runner puts the mutated copy's own `src` first on PYTHONPATH, so what a site
+# needs besides is the hub and procrun, which gitlog imports (W3645).
+venv_from_hub(
+    name = ".venv_deps",
+    hub_requirements = dev_all_requirements,
+    python_version = "3.13.13",
+    python_version_short = "3.13",
+    srcs = ["//procrun:procrun"],
+    visibility = ["//transcriptstruct/sites:__subpackages__"],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

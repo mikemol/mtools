@@ -1,0 +1,75 @@
+# W4352: the mutation sites that run as their own per-site targets in the gate and are NOT run by the
+# sharded //transcriptstruct:mutants. One site key per line (src/<module>.py::<label>, as the runner's
+# report prints it). check_mutants/mutants_gen.py reads this file and, from it alone, emits both
+# halves, so no site runs twice: `tags = []` on the site's target in transcriptstruct/sites/, and the
+# shard's exclusion in transcriptstruct/gated_sites.bzl. REGENERATE:
+# python3 check_mutants/mutants_gen.py --dist transcriptstruct --write
+#
+# Every cell of cli.py and of peerturns.py, the two heaviest modules of //transcriptstruct:mutants_1,
+# which read 170 CPU s of its 300 (past half, so every transcriptstruct stack was refused at submit):
+# cli.py 23 s and peerturns.py 13 s of the 170; the shard keeps the other 27 modules.
+src/mikemol/transcriptstruct/cli.py::_raw
+src/mikemol/transcriptstruct/cli.py::_parser
+src/mikemol/transcriptstruct/cli.py::_text
+src/mikemol/transcriptstruct/cli.py::_texts
+src/mikemol/transcriptstruct/cli.py::_number
+src/mikemol/transcriptstruct/cli.py::_line
+src/mikemol/transcriptstruct/cli.py::_hit
+src/mikemol/transcriptstruct/cli.py::_block
+src/mikemol/transcriptstruct/cli.py::_stats
+src/mikemol/transcriptstruct/cli.py::_emit
+src/mikemol/transcriptstruct/cli.py::_extract
+src/mikemol/transcriptstruct/cli.py::_turn
+src/mikemol/transcriptstruct/cli.py::_cache_turns
+src/mikemol/transcriptstruct/cli.py::_cards_of
+src/mikemol/transcriptstruct/cli.py::_resolve
+src/mikemol/transcriptstruct/cli.py::_ledger
+src/mikemol/transcriptstruct/cli.py::_commitments
+src/mikemol/transcriptstruct/cli.py::_sample
+src/mikemol/transcriptstruct/cli.py::_commitments_tree
+src/mikemol/transcriptstruct/cli.py::_auth_failed
+src/mikemol/transcriptstruct/cli.py::_turn_start
+src/mikemol/transcriptstruct/cli.py::_idle_peer_turns
+src/mikemol/transcriptstruct/cli.py::_harvest
+src/mikemol/transcriptstruct/cli.py::_rulings
+src/mikemol/transcriptstruct/cli.py::_verify
+src/mikemol/transcriptstruct/cli.py::_intents
+src/mikemol/transcriptstruct/cli.py::_listing
+src/mikemol/transcriptstruct/cli.py::_special
+src/mikemol/transcriptstruct/cli.py::_window_of
+src/mikemol/transcriptstruct/cli.py::main
+src/mikemol/transcriptstruct/cli.py::audit-memory-mode-ignored
+src/mikemol/transcriptstruct/cli.py::sample-without-key-runs
+src/mikemol/transcriptstruct/cli.py::resolve-without-queue-runs
+src/mikemol/transcriptstruct/cli.py::queue-option-ignored
+src/mikemol/transcriptstruct/cli.py::out-option-ignored
+src/mikemol/transcriptstruct/cli.py::project-named-by-the-path
+src/mikemol/transcriptstruct/cli.py::turns-file-ignored
+src/mikemol/transcriptstruct/cli.py::since-last-starts-after-the-first-match
+src/mikemol/transcriptstruct/cli.py::since-last-nth-ignored
+src/mikemol/transcriptstruct/cli.py::since-last-short-of-nth-still-moves
+src/mikemol/transcriptstruct/cli.py::since-last-matches-any-block-kind
+src/mikemol/transcriptstruct/cli.py::commitments-window-ignored
+src/mikemol/transcriptstruct/cli.py::intents-queue-never-read
+src/mikemol/transcriptstruct/cli.py::intents-log-never-read
+src/mikemol/transcriptstruct/cli.py::intents-divergence-not-counted
+src/mikemol/transcriptstruct/cli.py::git-repo-never-read
+src/mikemol/transcriptstruct/cli.py::repo-log-beats-the-log-file
+src/mikemol/transcriptstruct/peerturns.py::_dict
+src/mikemol/transcriptstruct/peerturns.py::_tool_calls
+src/mikemol/transcriptstruct/peerturns.py::_program
+src/mikemol/transcriptstruct/peerturns.py::_is_work
+src/mikemol/transcriptstruct/peerturns.py::_Turn.idle
+src/mikemol/transcriptstruct/peerturns.py::_fold
+src/mikemol/transcriptstruct/peerturns.py::idle_turns
+src/mikemol/transcriptstruct/peerturns.py::idle-turn-needs-no-reply
+src/mikemol/transcriptstruct/peerturns.py::idle-turn-needs-no-ready-cards
+src/mikemol/transcriptstruct/peerturns.py::idle-turn-ignores-work-after-reply
+src/mikemol/transcriptstruct/peerturns.py::a-human-woken-turn-is-judged
+src/mikemol/transcriptstruct/peerturns.py::work-before-the-reply-counts
+src/mikemol/transcriptstruct/peerturns.py::a-subagents-work-is-the-turns
+src/mikemol/transcriptstruct/peerturns.py::an-unlisted-writer-flag-is-read-only
+src/mikemol/transcriptstruct/peerturns.py::a-read-only-writer-flag-is-work
+src/mikemol/transcriptstruct/peerturns.py::a-mention-of-the-writer-is-a-call
+src/mikemol/transcriptstruct/peerturns.py::an-env-prefix-hides-the-program
+src/mikemol/transcriptstruct/peerturns.py::an-option-argument-is-the-program
