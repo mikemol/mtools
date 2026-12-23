@@ -54,9 +54,14 @@ py_library(
         size = "small",
         deps = [
             ":witness",
+            "//expect:expect",
             dev_requirement("pytest"),
         ],
         imports = ["src"],
+        # ⚑ TWO SOURCE ROOTS UNDER ONE NAMESPACE (W566): this dist and expect both contribute
+        # `mikemol.*`, and legacy implicit `__init__.py` creation would turn `mikemol` into a regular
+        # package from the first root and shadow the second.
+        legacy_create_init = 0,
     )
     for src in glob(["tests/test_*.py"])
 ]
@@ -120,9 +125,12 @@ mutants_sharded(
 
 py_binary(
     name = "mypy_runner",
+    legacy_create_init = 0,
     srcs = ["@mikemol_check_mypy//:mypy_runner.py"],
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
+        # How mypy sees the sibling inside the sandbox (the runner cannot see pip-installed siblings).
+        "//expect:expect",
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -152,7 +160,7 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    srcs = glob(["src/mikemol/witness/**"]),
+    srcs = glob(["src/mikemol/witness/**"]) + ["//expect:expect"],
 )
 
 # ⚑ W1885: THE THIRD-PARTY DEPENDENCIES ONLY, for the per-site mutation targets under

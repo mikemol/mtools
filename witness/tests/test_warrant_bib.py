@@ -14,6 +14,7 @@ import sys
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.witness import warrant_bib
 
@@ -48,7 +49,7 @@ def test_the_module_needs_no_engine() -> None:
 
     ⚑⚑ A module importing paperkit at module scope made a whole CLI unreachable without it.
     """
-    assert "paperkit" not in sys.modules
+    Having(sys.modules).lacks("paperkit")
 
 
 def test_there_is_no_default_project() -> None:
@@ -57,7 +58,7 @@ def test_there_is_no_default_project() -> None:
     ⚑⚑ substrate's PROJECT/BIB/CONFIG were derived from `corpus.ROOT`, which the no-ROOT ruling
     forbids: installed, they would name a path inside the venv.
     """
-    assert not any(hasattr(warrant_bib, name) for name in ("PROJECT", "BIB", "CONFIG"))
+    holds(not any(hasattr(warrant_bib, name) for name in ("PROJECT", "BIB", "CONFIG")))
     with pytest.raises(TypeError, match="config"):
         cast("Callable[[], object]", warrant_bib.consumer_fields)()
 
@@ -67,19 +68,19 @@ def test_the_consumer_fields_are_read_from_the_config(tmp_path: Path) -> None:
 
     ⚑ A declaration nothing reads is indistinguishable from one nobody made.
     """
-    assert warrant_bib.consumer_fields(_config(tmp_path)) == ("enables", "rests-on")
+    That(warrant_bib.consumer_fields(_config(tmp_path))).equals(("enables", "rests-on"))
 
 
 def test_an_unreadable_config_yields_nothing(tmp_path: Path) -> None:
     """A missing config yields no fields rather than raising."""
-    assert warrant_bib.consumer_fields(tmp_path / "no-such.toml") == ()
+    That(warrant_bib.consumer_fields(tmp_path / "no-such.toml")).equals(())
 
 
 def test_a_malformed_config_yields_nothing(tmp_path: Path) -> None:
     """Invalid TOML, or a wrongly shaped declaration, yields no fields rather than raising."""
-    assert warrant_bib.consumer_fields(_config(tmp_path, "not = [toml")) == ()
+    That(warrant_bib.consumer_fields(_config(tmp_path, "not = [toml"))).equals(())
     shaped = _config(tmp_path, '[paper]\nconsumer_fields = "enables"\n')
-    assert warrant_bib.consumer_fields(shaped) == ()
+    That(warrant_bib.consumer_fields(shaped)).equals(())
 
 
 def test_refusals_are_exceptions_not_exits() -> None:
@@ -87,14 +88,14 @@ def test_refusals_are_exceptions_not_exits() -> None:
 
     ⚑ A library function cannot know whether its caller wanted to continue.
     """
-    assert issubclass(warrant_bib.WarrantError, KeyError)
+    needed(issubclass(warrant_bib.WarrantError, KeyError))
     with pytest.raises(warrant_bib.WarrantError, match="GONE"):
         warrant_bib.claim_of("GONE", _RECORDS)
 
 
 def test_a_claim_is_read_whitespace_collapsed() -> None:
     """A warrant's claim is read from the records given, its whitespace collapsed."""
-    assert warrant_bib.claim_of("ALPHA", _RECORDS) == "the bound holds [cases=12] under load"
+    That(warrant_bib.claim_of("ALPHA", _RECORDS)).equals("the bound holds [cases=12] under load")
 
 
 def test_a_warrant_with_no_claim_is_refused() -> None:
@@ -105,8 +106,8 @@ def test_a_warrant_with_no_claim_is_refused() -> None:
 
 def test_a_tag_is_read_from_the_claim() -> None:
     """`[name=N]` in the claim is read as an integer, negative included."""
-    assert warrant_bib.tag("ALPHA", "cases", _RECORDS) == int("12")
-    assert warrant_bib.tag("NEG", "delta", _RECORDS) == int("-3")
+    That(warrant_bib.tag("ALPHA", "cases", _RECORDS)).equals(int("12"))
+    That(warrant_bib.tag("NEG", "delta", _RECORDS)).equals(int("-3"))
 
 
 def test_an_unanchored_claim_is_refused() -> None:

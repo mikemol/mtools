@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.witness import raw_bib
 
@@ -54,7 +55,7 @@ def _bib(tmp_path: Path, name: str, text: str) -> Path:
 
 def test_every_entry_is_read(tmp_path: Path) -> None:
     """Both records parse."""
-    assert len(raw_bib.read(_bib(tmp_path, "one.bib", _ONE)).entries) == _ENTRY_COUNT
+    That(len(raw_bib.read(_bib(tmp_path, "one.bib", _ONE)).entries)).equals(_ENTRY_COUNT)
 
 
 def test_the_same_bib_listed_twice_is_not_a_collision(tmp_path: Path) -> None:
@@ -65,10 +66,10 @@ def test_the_same_bib_listed_twice_is_not_a_collision(tmp_path: Path) -> None:
     collides with itself. The control beside it is the real collision, two bibs, which is reported.
     """
     one = _bib(tmp_path, "one.bib", _ONE)
-    assert raw_bib.read([one, one]).collisions == ()
+    That(raw_bib.read([one, one]).collisions).equals(())
     two = _bib(tmp_path, "two.bib", _TWO)
     (collision,) = raw_bib.read([one, two]).collisions
-    assert collision.key == "BETA"
+    That(collision.key).equals("BETA")
 
 
 def test_a_field_the_engine_drops_is_still_visible(tmp_path: Path) -> None:
@@ -77,13 +78,13 @@ def test_a_field_the_engine_drops_is_still_visible(tmp_path: Path) -> None:
     ⚑ The whole point: a reader filtered to the engine's vocabulary would answer "no entries carry
     a dropped field" by construction, a green verdict about its own blindness.
     """
-    assert "enables" in raw_bib.read(_bib(tmp_path, "one.bib", _ONE)).entries["ALPHA"]
+    Having(raw_bib.read(_bib(tmp_path, "one.bib", _ONE)).entries["ALPHA"]).contains("enables")
 
 
 def test_a_dropped_edge_is_reported_against_the_accepted_set(tmp_path: Path) -> None:
     """The join names the entries whose edges the engine will not render."""
     corpus = raw_bib.read(_bib(tmp_path, "one.bib", _ONE))
-    assert raw_bib.entries_with_dropped_edges(corpus, frozenset({"rests-on"})) == ("ALPHA",)
+    That(raw_bib.entries_with_dropped_edges(corpus, frozenset({"rests-on"}))).equals(("ALPHA",))
 
 
 def test_widening_the_accepted_set_empties_the_join(tmp_path: Path) -> None:
@@ -93,7 +94,7 @@ def test_widening_the_accepted_set_empties_the_join(tmp_path: Path) -> None:
     """
     corpus = raw_bib.read(_bib(tmp_path, "one.bib", _ONE))
     accepted = frozenset({"rests-on", "enables"})
-    assert raw_bib.entries_with_dropped_edges(corpus, accepted) == ()
+    That(raw_bib.entries_with_dropped_edges(corpus, accepted)).equals(())
 
 
 def test_a_redeclared_key_is_a_reported_collision(tmp_path: Path) -> None:
@@ -103,8 +104,8 @@ def test_a_redeclared_key_is_a_reported_collision(tmp_path: Path) -> None:
     how 84 records reported as 77.
     """
     got = raw_bib.read([_bib(tmp_path, "one.bib", _ONE), _bib(tmp_path, "two.bib", _TWO)])
-    assert [c.key for c in got.collisions] == ["BETA"]
-    assert got.entries["BETA"]["claim"] == "a REDECLARED claim"
+    That([c.key for c in got.collisions]).equals(["BETA"])
+    That(got.entries["BETA"]["claim"]).equals("a REDECLARED claim")
 
 
 def test_the_collision_is_not_an_entry(tmp_path: Path) -> None:
@@ -114,7 +115,7 @@ def test_the_collision_is_not_an_entry(tmp_path: Path) -> None:
     corrected.
     """
     got = raw_bib.read([_bib(tmp_path, "one.bib", _ONE), _bib(tmp_path, "two.bib", _TWO)])
-    assert len(got.entries) == _ENTRY_COUNT
+    That(len(got.entries)).equals(_ENTRY_COUNT)
 
 
 def test_an_absent_bib_says_absent(tmp_path: Path) -> None:

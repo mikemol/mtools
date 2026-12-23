@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, instance, needed, present
+
 from mikemol.witness import raw_bib, warrant_integrity, witness_row
 
 if TYPE_CHECKING:
@@ -98,8 +100,7 @@ def _read(tmp_path: Path, text: str) -> warrant_integrity.Integrity:
 
     """
     got, why = warrant_integrity.read(_bib(tmp_path, text), parse=_engine)
-    assert got is not None, why
-    return got
+    return present(got, why or "")
 
 
 def _closes(rows: list[witness_row.Part | witness_row.Verdict]) -> bool:
@@ -115,25 +116,25 @@ def _closes(rows: list[witness_row.Part | witness_row.Verdict]) -> bool:
 def test_the_warrant_set_is_not_empty(tmp_path: Path) -> None:
     """The presence witness reaches a closed verdict on a populated set."""
     path = _bib(tmp_path, _GOOD)
-    assert _closes(list(warrant_integrity.witness_present("k", path=path, parse=_engine)))
+    needed(_closes(list(warrant_integrity.witness_present("k", path=path, parse=_engine))))
 
 
 def test_no_key_is_silently_shadowed(tmp_path: Path) -> None:
     """The shadowing witness reaches a closed verdict on distinct keys."""
     path = _bib(tmp_path, _GOOD)
-    assert _closes(list(warrant_integrity.witness_unshadowed("k", path=path, parse=_engine)))
+    needed(_closes(list(warrant_integrity.witness_unshadowed("k", path=path, parse=_engine))))
 
 
 def test_every_entry_carries_a_claim_and_a_check(tmp_path: Path) -> None:
     """The commitment witness reaches a closed verdict when both fields survive."""
     path = _bib(tmp_path, _GOOD)
-    assert _closes(list(warrant_integrity.witness_committed("k", path=path, parse=_engine)))
+    needed(_closes(list(warrant_integrity.witness_committed("k", path=path, parse=_engine))))
 
 
 def test_every_claim_carries_readable_prose(tmp_path: Path) -> None:
     """The legibility witness reaches a closed verdict on adequate prose."""
     path = _bib(tmp_path, _GOOD)
-    assert _closes(list(warrant_integrity.witness_legible("k", path=path, parse=_engine)))
+    needed(_closes(list(warrant_integrity.witness_legible("k", path=path, parse=_engine))))
 
 
 def test_a_well_formed_set_reads_clean(tmp_path: Path) -> None:
@@ -142,10 +143,10 @@ def test_a_well_formed_set_reads_clean(tmp_path: Path) -> None:
     ⚑ Without it, a reader that flagged everything would satisfy every other case here.
     """
     got = _read(tmp_path, _GOOD)
-    assert len(got.parsed) == _TWO_ENTRIES
-    assert not got.shadowed
-    assert not got.thin_prose()
-    assert not got.missing_field("check")
+    That(len(got.parsed)).equals(_TWO_ENTRIES)
+    holds(not got.shadowed)
+    holds(not got.thin_prose())
+    holds(not got.missing_field("check"))
 
 
 def test_an_empty_parse_is_detectable(tmp_path: Path) -> None:
@@ -154,7 +155,7 @@ def test_an_empty_parse_is_detectable(tmp_path: Path) -> None:
     ⚑⚑⚑ Zero entries satisfies every "for all" claim, so a destroyed warrant set reads as a
     perfect one. The fixture is a VALID but entry-less bib (a comment only), not garbage.
     """
-    assert _read(tmp_path, "% a comment, and not one entry\n").empty
+    needed(_read(tmp_path, "% a comment, and not one entry\n").empty)
 
 
 def test_a_malformed_bib_says_why_rather_than_reading_empty(tmp_path: Path) -> None:
@@ -164,13 +165,13 @@ def test_a_malformed_bib_says_why_rather_than_reading_empty(tmp_path: Path) -> N
     error onto empty would report a mangled file as an honest absence.
     """
     got, why = warrant_integrity.read(_bib(tmp_path, "not a bib at all\n"), parse=_engine)
-    assert got is None
-    assert why
+    That(got).is_same(None)
+    needed(why)
 
 
 def test_a_populated_set_is_not_reported_empty(tmp_path: Path) -> None:
     """The emptiness predicate discriminates: the control for the empty case."""
-    assert not _read(tmp_path, _GOOD).empty
+    holds(not _read(tmp_path, _GOOD).empty)
 
 
 def test_a_shadowed_key_is_named(tmp_path: Path) -> None:
@@ -179,37 +180,37 @@ def test_a_shadowed_key_is_named(tmp_path: Path) -> None:
     ⚑⚑ The engine's parse already lost the duplicate; the file says how many were written.
     """
     got = _read(tmp_path, _SHADOWED)
-    assert got.shadowed == ("ALPHA",)
-    assert len(got.written) != len(got.parsed)
+    That(got.shadowed).equals(("ALPHA",))
+    That(len(got.written)).not_equals(len(got.parsed))
 
 
 def test_a_distinct_set_reports_no_shadowing(tmp_path: Path) -> None:
     """Distinct keys are not reported: the control for the shadowing case."""
-    assert _read(tmp_path, _GOOD).shadowed == ()
+    That(_read(tmp_path, _GOOD).shadowed).equals(())
 
 
 def test_a_missing_check_is_named(tmp_path: Path) -> None:
     """An entry whose check did not survive the parse is reported: the real silent shadowing."""
-    assert _read(tmp_path, _NO_CHECK).missing_field("check") == ("ALPHA",)
+    That(_read(tmp_path, _NO_CHECK).missing_field("check")).equals(("ALPHA",))
 
 
 def test_a_thin_claim_is_named_with_its_length(tmp_path: Path) -> None:
     """A claim too short to commit is reported with its length: the length is actionable."""
     ((key, length),) = _read(tmp_path, _THIN).thin_prose()
-    assert key == "ALPHA"
-    assert length < warrant_integrity.MIN_PROSE
+    That(key).equals("ALPHA")
+    holds(length < warrant_integrity.MIN_PROSE)
 
 
 def test_a_full_claim_is_not_reported_thin(tmp_path: Path) -> None:
     """Adequate prose passes: the control for the thin case."""
-    assert _read(tmp_path, _GOOD).thin_prose() == ()
+    That(_read(tmp_path, _GOOD).thin_prose()).equals(())
 
 
 def test_an_absent_bib_says_why(tmp_path: Path) -> None:
     """A missing file returns a reason rather than raising: a raise takes the whole roster down."""
     got, why = warrant_integrity.read(tmp_path / "no-such.bib", parse=_engine)
-    assert got is None
-    assert why
+    That(got).is_same(None)
+    needed(why)
 
 
 def test_a_witness_on_an_unreadable_bib_opens_naming_why(tmp_path: Path) -> None:
@@ -222,11 +223,11 @@ def test_a_witness_on_an_unreadable_bib_opens_naming_why(tmp_path: Path) -> None
     rows = list(
         warrant_integrity.witness_present("k", path=tmp_path / "no-such.bib", parse=_engine)
     )
-    assert len(rows) == 1
+    That(len(rows)).equals(1)
     (verdict,) = rows
-    assert isinstance(verdict, witness_row.Verdict)
-    assert verdict.is_open
-    assert "ABSENT" in verdict.why
+    verdict = instance(verdict, witness_row.Verdict)
+    needed(verdict.is_open)
+    Having(verdict.why).contains("ABSENT")
 
 
 def test_every_member_rests_on_the_non_empty_claim() -> None:
@@ -237,23 +238,25 @@ def test_every_member_rests_on_the_non_empty_claim() -> None:
     """
     root = "the_warrant_set_is_not_empty"
     family = warrant_integrity.FAMILY
-    assert [m.name for m in family.members if m.name != root and not m.premises] == []
+    That([m.name for m in family.members if m.name != root and not m.premises]).equals([])
 
 
 def test_the_familys_premises_all_resolve() -> None:
     """No declared premise names a member the family does not hold."""
-    assert warrant_integrity.FAMILY.dangling_premises() == ()
+    That(warrant_integrity.FAMILY.dangling_premises()).equals(())
 
 
 def test_the_family_holds_one_member_per_claim() -> None:
     """The roster is the four claims, each one case, none unsplit."""
     family = warrant_integrity.FAMILY
-    assert len(family.members) == _FOUR_MEMBERS
-    assert family.count == len(family.members)
-    assert family.unsplit() == ()
+    That(len(family.members)).equals(_FOUR_MEMBERS)
+    That(family.count).equals(len(family.members))
+    That(family.unsplit()).equals(())
 
 
 def test_the_render_names_every_population(tmp_path: Path) -> None:
     """The report covers all four claims, not just the ones with findings."""
     text = warrant_integrity.render(_read(tmp_path, _GOOD))
-    assert [w for w in ("non-empty", "shadowed", "missing", "thin prose") if w not in text] == []
+    That([w for w in ("non-empty", "shadowed", "missing", "thin prose") if w not in text]).equals(
+        []
+    )

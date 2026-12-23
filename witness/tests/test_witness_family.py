@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.witness import witness_family as wf
 
@@ -71,7 +72,7 @@ def test_the_count_is_derived_from_the_members() -> None:
     ⚑ A member declaring two cases contributes two, so a family returning its member COUNT reads
     2 here instead of 3.
     """
-    assert _family().count == _THREE_CASES
+    That(_family().count).equals(_THREE_CASES)
 
 
 def test_adding_a_member_moves_the_count() -> None:
@@ -86,12 +87,12 @@ def test_adding_a_member_moves_the_count() -> None:
         subject=base.subject,
         members=[*base.members, wf.Member(name="a_third_case", claim="another fact")],
     )
-    assert grown.count == _FOUR_CASES
+    That(grown.count).equals(_FOUR_CASES)
 
 
 def test_a_premise_naming_a_member_is_not_dangling() -> None:
     """A resolvable premise edge is left alone."""
-    assert _family().dangling_premises() == ()
+    That(_family().dangling_premises()).equals(())
 
 
 def test_a_premise_naming_nothing_is_reported() -> None:
@@ -105,7 +106,7 @@ def test_a_premise_naming_nothing_is_reported() -> None:
         subject="s",
         members=[wf.Member(name="only_member", claim="c", premises=("a_deleted_control",))],
     )
-    assert broken.dangling_premises() == (("only_member", "a_deleted_control"),)
+    That(broken.dangling_premises()).equals((("only_member", "a_deleted_control"),))
 
 
 def test_a_duplicate_member_name_is_refused() -> None:
@@ -134,8 +135,8 @@ def test_an_unprotected_member_is_censused_not_flagged() -> None:
     ⚑ A census, not a finding: most members legitimately stand alone.
     """
     got = _family().unprotected()
-    assert "a_dangling_target_is_reported" in got
-    assert "a_resolvable_target_is_not_reported" not in got
+    Having(got).contains("a_dangling_target_is_reported")
+    Having(got).lacks("a_resolvable_target_is_not_reported")
 
 
 def test_the_rendered_family_surfaces_a_dangling_premise() -> None:
@@ -146,7 +147,7 @@ def test_the_rendered_family_surfaces_a_dangling_premise() -> None:
         subject="s",
         members=[wf.Member(name="only_member", claim="c", premises=("gone",))],
     )
-    assert "DANGLING PREMISE" in wf.render(broken)
+    Having(wf.render(broken)).contains("DANGLING PREMISE")
 
 
 def test_the_summary_reports_its_denominator() -> None:
@@ -154,19 +155,18 @@ def test_the_summary_reports_its_denominator() -> None:
 
     ⚑ An empty string cannot tell *no families* from *nothing read*.
     """
-    assert "no families" in wf.summarize([])
+    Having(wf.summarize([])).contains("no families")
 
 
 def test_the_summary_totals_every_family() -> None:
     """The roster line sums cases across families, not members."""
-    assert "6 case(s)" in wf.summarize([_family(), _family()])
+    Having(wf.summarize([_family(), _family()])).contains("6 case(s)")
 
 
 def test_the_member_roster_keeps_its_order() -> None:
     """`names` preserves roster order: it is the reading order of the projected prose."""
-    assert _family().names == (
-        "a_resolvable_target_is_not_reported",
-        "a_dangling_target_is_reported",
+    That(_family().names).equals(
+        ("a_resolvable_target_is_not_reported", "a_dangling_target_is_reported")
     )
 
 
@@ -176,7 +176,7 @@ def test_a_split_members_count_comes_from_its_family() -> None:
     ⚑⚑ Splitting must not move the population: a count that changed during a split is a dropped
     or invented assertion.
     """
-    assert _split().count == _THREE_CASES
+    That(_split().count).equals(_THREE_CASES)
 
 
 def test_a_member_declaring_both_a_family_and_cases_is_refused() -> None:
@@ -193,17 +193,19 @@ def test_a_member_declaring_both_a_family_and_cases_is_refused() -> None:
 
 def test_the_leaves_flatten_to_dotted_paths() -> None:
     """Nesting resolves to one flat roster a runner can address."""
-    assert _split().leaves() == (
-        "a_flat_member",
-        "a_split_member.the_population_is_non_empty",
-        "a_split_member.the_population_is_sorted",
+    That(_split().leaves()).equals(
+        (
+            "a_flat_member",
+            "a_split_member.the_population_is_non_empty",
+            "a_split_member.the_population_is_sorted",
+        )
     )
 
 
 def test_depth_reports_the_nesting() -> None:
     """A flat family is depth 1 and a split one is 2: both arms, or a constant would pass."""
-    assert _family().depth() == 1
-    assert _split().depth() == len(["outer", "inner"])
+    That(_family().depth()).equals(1)
+    That(_split().depth()).equals(len(["outer", "inner"]))
 
 
 def test_an_unsplit_member_is_censused() -> None:
@@ -211,7 +213,7 @@ def test_an_unsplit_member_is_censused() -> None:
 
     ⚑⚑ Measured in substrate: 92 of 285 arms were in that state.
     """
-    assert _family().unsplit() == (("a_dangling_target_is_reported", 2),)
+    That(_family().unsplit()).equals((("a_dangling_target_is_reported", 2),))
 
 
 def test_a_split_member_is_not_censused_as_unsplit() -> None:
@@ -219,9 +221,9 @@ def test_a_split_member_is_not_censused_as_unsplit() -> None:
 
     ⚑ Without it, a census naming every member would satisfy the case above.
     """
-    assert _split().unsplit() == ()
+    That(_split().unsplit()).equals(())
 
 
 def test_the_render_marks_an_unsplit_member() -> None:
     """The render says which members still hold several unnamed facts."""
-    assert "UNSPLIT" in wf.render(_family())
+    Having(wf.render(_family())).contains("UNSPLIT")

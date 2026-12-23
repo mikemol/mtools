@@ -12,6 +12,7 @@ import dataclasses
 from typing import Protocol, cast
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.witness import witness_row
 
@@ -42,9 +43,9 @@ def test_only_the_exact_closed_state_resolves() -> None:
     ⚑ Every not-ok predicate points the same way: a state nobody recognises must never resolve to
     closed, because a typo would then close an item silently.
     """
-    assert witness_row.Verdict(key="k", state="dunno", why="w").is_open
-    assert not witness_row.closed("k", "w").is_open
-    assert witness_row.opened("k", "w").is_open
+    needed(witness_row.Verdict(key="k", state="dunno", why="w").is_open)
+    holds(not witness_row.closed("k", "w").is_open)
+    needed(witness_row.opened("k", "w").is_open)
 
 
 def test_the_state_spelling_is_case_sensitive() -> None:
@@ -53,8 +54,8 @@ def test_the_state_spelling_is_case_sensitive() -> None:
     ⚑ The letter's one contract detail: a `CLOSED` spelled in capitals is not the closed state, so
     it reads as open rather than being quietly folded into the resolved one.
     """
-    assert (witness_row.OPEN, witness_row.CLOSED) == ("OPEN", "closed")
-    assert witness_row.Verdict(key="k", state="CLOSED", why="w").is_open
+    That((witness_row.OPEN, witness_row.CLOSED)).equals(("OPEN", "closed"))
+    needed(witness_row.Verdict(key="k", state="CLOSED", why="w").is_open)
 
 
 def test_a_part_carries_its_route() -> None:
@@ -63,7 +64,7 @@ def test_a_part_carries_its_route() -> None:
     ⚑ The route is what the graph reads: a witness's per-provider routes were once discarded at
     the boundary, surviving only inside a formatted string.
     """
-    assert witness_row.part("k", "n", route="sub-item K-child").route == "sub-item K-child"
+    That(witness_row.part("k", "n", route="sub-item K-child").route).equals("sub-item K-child")
 
 
 def test_rows_are_immutable() -> None:
@@ -86,9 +87,9 @@ def test_the_detail_is_per_row() -> None:
     """
     first, second = witness_row.part("a", "1"), witness_row.part("b", "2")
     first.detail["x"] = "1"
-    assert not second.detail
+    holds(not second.detail)
 
 
 def test_a_part_and_a_verdict_carry_distinct_kinds() -> None:
     """A reader can tell a part from a verdict by its kind."""
-    assert witness_row.part("k", "n").kind != witness_row.opened("k", "w").kind
+    That(witness_row.part("k", "n").kind).not_equals(witness_row.opened("k", "w").kind)
