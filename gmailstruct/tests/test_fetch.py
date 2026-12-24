@@ -11,6 +11,7 @@ import json
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from mikemol.expect import Having, That, instance, needed
 
 from mikemol.gmailstruct.fetch import API, FetchError, raw, search, show
 from mikemol.gmailstruct.records import Listed, Message, Unreadable
@@ -47,22 +48,22 @@ _PAGE_TWO = _dumps({"messages": [{"id": "b2", "threadId": "t2"}]})
 def test_search_walks_pages_until_no_next_token() -> None:
     """Two pages, the second asked for with the first's token, give one record per listed id."""
     gmail = _Gmail((_OK, _PAGE_ONE), (_OK, _PAGE_TWO))
-    assert search("from:ada", _ACCESS, gmail, 10) == [
-        Listed("a1", "t1", 0, 0),
-        Listed("b2", "t2", 1, 0),
-    ]
-    assert [_query(url) for url, _ in gmail.requests] == [
-        {"q": "from:ada"},
-        {"q": "from:ada", "pageToken": "p2"},
-    ]
-    assert {access for _, access in gmail.requests} == {_ACCESS}
+    That(search("from:ada", _ACCESS, gmail, 10)).equals(
+        [Listed("a1", "t1", 0, 0), Listed("b2", "t2", 1, 0)]
+    )
+    That([_query(url) for url, _ in gmail.requests]).equals(
+        [{"q": "from:ada"}, {"q": "from:ada", "pageToken": "p2"}]
+    )
+    That({access for _, access in gmail.requests}).equals({_ACCESS})
 
 
 def test_search_stopped_by_max_pages_reports_truncation() -> None:
     """A run cut off at --max-pages while Google offers a next page says it is truncated."""
     records = search("x", _ACCESS, _Gmail((_OK, _PAGE_ONE)), 1)
-    assert records[0] == Unreadable(id=None, reason="page 0 has nextPageToken: listing truncated")
-    assert records[1:] == [Listed("a1", "t1", 0, 0)]
+    That(records[0]).equals(
+        Unreadable(id=None, reason="page 0 has nextPageToken: listing truncated")
+    )
+    That(records[1:]).equals([Listed("a1", "t1", 0, 0)])
 
 
 def test_failed_page_is_an_error_not_a_shorter_listing() -> None:
@@ -81,10 +82,10 @@ def test_show_fetches_metadata_for_one_message() -> None:
         "payload": {"headers": [{"name": "Subject", "value": "Hi"}]},
     }
     gmail = _Gmail((_OK, _dumps(body)))
-    assert show("a1", _ACCESS, gmail) == Message("a1", "t1", (), "", 1, (("Subject", "Hi"),))
+    That(show("a1", _ACCESS, gmail)).equals(Message("a1", "t1", (), "", 1, (("Subject", "Hi"),)))
     [(url, _)] = gmail.requests
-    assert url.startswith(f"{API}/a1?")
-    assert _query(url) == {"format": "metadata"}
+    needed(url.startswith(f"{API}/a1?"))
+    That(_query(url)).equals({"format": "metadata"})
 
 
 @pytest.mark.parametrize("bad", ["../x", "a1?format=raw", "", "a 1", "é1", "a-1"])
@@ -93,7 +94,7 @@ def test_show_refuses_an_id_that_is_not_an_identifier(bad: str) -> None:
     gmail = _Gmail()
     with pytest.raises(FetchError, match="letters and digits"):
         show(bad, _ACCESS, gmail)
-    assert gmail.requests == []
+    That(gmail.requests).equals([])
 
 
 def test_failed_show_names_the_status() -> None:
@@ -122,10 +123,10 @@ def test_raw_returns_the_exact_bytes_gmail_holds() -> None:
     """The .eml is the decoded raw field byte for byte, so its SHA-256 is Gmail's message's."""
     gmail = _Gmail((_OK, _raw_body(_EML)))
     data = raw("a1", _ACCESS, gmail)
-    assert data == _EML
-    assert hashlib.sha256(data).hexdigest() == hashlib.sha256(_EML).hexdigest()
+    That(data).equals(_EML)
+    That(hashlib.sha256(data).hexdigest()).equals(hashlib.sha256(_EML).hexdigest())
     [(url, _)] = gmail.requests
-    assert _query(url) == {"format": "raw"}
+    That(_query(url)).equals({"format": "raw"})
 
 
 def test_raw_parses_as_an_rfc_822_message_with_its_headers() -> None:
@@ -136,15 +137,15 @@ def test_raw_parses_as_an_rfc_822_message_with_its_headers() -> None:
     exactly Gmail's bytes.
     """
     msg = email.message_from_bytes(raw("a1", _ACCESS, _Gmail((_OK, _raw_body(_EML)))))
-    assert " ".join(str(msg["Subject"]).split()) == "Lunch on Thursday"
-    assert str(msg["From"]) == "Ada <ada@example.invalid>"
+    That(" ".join(str(msg["Subject"]).split())).equals("Lunch on Thursday")
+    That(str(msg["From"])).equals("Ada <ada@example.invalid>")
 
 
 def test_raw_that_is_not_base64url_is_refused_unquoted() -> None:
     """A raw field that does not decode strictly is an error that does not quote the field."""
     with pytest.raises(FetchError, match="not base64url") as caught:
         raw("a1", _ACCESS, _Gmail((_OK, _dumps({"raw": "SGkh!"}))))
-    assert "SGkh" not in str(caught.value)
+    Having(str(caught.value)).lacks("SGkh")
 
 
 def test_response_without_raw_is_refused() -> None:
@@ -159,7 +160,7 @@ def test_raw_refuses_an_id_that_is_not_an_identifier(bad: str) -> None:
     gmail = _Gmail()
     with pytest.raises(FetchError, match="letters and digits"):
         raw(bad, _ACCESS, gmail)
-    assert gmail.requests == []
+    That(gmail.requests).equals([])
 
 
 def test_failed_raw_names_the_status() -> None:
@@ -178,8 +179,8 @@ def test_a_raw_response_with_no_usable_field_is_refused(body: bytes) -> None:
 def test_a_listing_page_that_is_not_json_is_a_record_and_not_a_crash() -> None:
     """A page body that cannot be parsed reads as an unreadable page, and the walk goes on."""
     records = search("x", _ACCESS, _Gmail((_OK, b"not json")), 10)
-    assert len(records) == 1
-    assert isinstance(records[0], Unreadable)
+    That(len(records)).equals(1)
+    instance(records[0], Unreadable)
 
 
 @pytest.mark.parametrize("token", ["", 5])
@@ -188,4 +189,4 @@ def test_a_next_page_token_that_is_empty_or_not_a_string_ends_the_walk(token: ob
     page = _dumps({"messages": [{"id": "a1", "threadId": "t1"}], "nextPageToken": token})
     gmail = _Gmail((_OK, page), (_OK, _PAGE_TWO))
     search("x", _ACCESS, gmail, 10)
-    assert len(gmail.requests) == 1
+    That(len(gmail.requests)).equals(1)

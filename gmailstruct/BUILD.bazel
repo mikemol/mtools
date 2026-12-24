@@ -50,6 +50,7 @@ py_library(
         deps = [
             ":gmailstruct",
             "//procrun:procrun",
+            "//expect:expect",
             dev_requirement("pytest"),
         ],
         imports = ["src"],
@@ -126,6 +127,7 @@ py_binary(
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
         "//procrun:procrun",
+        "//expect:expect",
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -157,5 +159,5 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    srcs = glob(["src/mikemol/gmailstruct/**"]) + ["//procrun:procrun"],
+    srcs = glob(["src/mikemol/gmailstruct/**"]) + ["//procrun:procrun", "//expect:expect"],
 )

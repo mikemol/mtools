@@ -11,6 +11,7 @@ import traceback
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.gmailstruct.auth import OAUTH_ENDPOINT
 from mikemol.gmailstruct.consent import SCOPE, ConsentError, consent, pkce, read_client
@@ -74,12 +75,12 @@ def test_refresh_token_reaches_only_encrypt() -> None:
     """The positive control: one consent page, one code POST, and the token handed to encrypt."""
     run = _Run()
     run.go()
-    assert run.encrypted == [_REFRESH]
+    That(run.encrypted).equals([_REFRESH])
     [(url, form)] = run.posted
-    assert url == OAUTH_ENDPOINT
-    assert form["grant_type"] == "authorization_code"
+    That(url).equals(OAUTH_ENDPOINT)
+    That(form["grant_type"]).equals("authorization_code")
     expected = (_CODE, _REDIRECT, _SECRET)
-    assert (form["code"], form["redirect_uri"], form["client_secret"]) == expected
+    That((form["code"], form["redirect_uri"], form["client_secret"])).equals(expected)
 
 
 def test_consent_page_asks_for_readonly_offline_access_with_pkce() -> None:
@@ -87,13 +88,13 @@ def test_consent_page_asks_for_readonly_offline_access_with_pkce() -> None:
     run = _Run()
     run.go()
     query = {k: v[0] for k, v in parse_qs(urlsplit(run.opened[0]).query).items()}
-    assert query["scope"] == SCOPE
-    assert (query["access_type"], query["prompt"]) == ("offline", "consent")
+    That(query["scope"]).equals(SCOPE)
+    That((query["access_type"], query["prompt"])).equals(("offline", "consent"))
     verifier = run.posted[0][1]["code_verifier"]
     digest = hashlib.sha256(verifier.encode()).digest()
     expected = base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
-    assert (query["code_challenge"], query["code_challenge_method"]) == (expected, "S256")
-    assert _SECRET not in run.opened[0]
+    That((query["code_challenge"], query["code_challenge_method"])).equals((expected, "S256"))
+    Having(run.opened[0]).lacks(_SECRET)
 
 
 def test_state_mismatch_is_refused_before_the_code_is_used() -> None:
@@ -101,8 +102,8 @@ def test_state_mismatch_is_refused_before_the_code_is_used() -> None:
     run = _Run(tamper=True)
     with pytest.raises(ConsentError, match="state"):
         run.go()
-    assert run.posted == []
-    assert run.encrypted == []
+    That(run.posted).equals([])
+    That(run.encrypted).equals([])
 
 
 def test_refused_exchange_carries_no_secret() -> None:
@@ -112,8 +113,8 @@ def test_refused_exchange_carries_no_secret() -> None:
     with pytest.raises(ConsentError, match="HTTP 400") as caught:
         run.go()
     for planted in (_SECRET, _CODE):
-        assert planted not in _rendered(caught.value)
-    assert run.encrypted == []
+        Having(_rendered(caught.value)).lacks(planted)
+    That(run.encrypted).equals([])
 
 
 def test_response_without_refresh_token_is_refused() -> None:
@@ -121,7 +122,7 @@ def test_response_without_refresh_token_is_refused() -> None:
     run = _Run(_OK, _dumps({"access_token": "ya29.x"}).encode())
     with pytest.raises(ConsentError, match="no refresh_token"):
         run.go()
-    assert run.encrypted == []
+    That(run.encrypted).equals([])
 
 
 def test_unreadable_client_json_is_refused_without_quoting_it() -> None:
@@ -129,12 +130,12 @@ def test_unreadable_client_json_is_refused_without_quoting_it() -> None:
     for text in ("{" + _SECRET, _dumps({"web": {"client_secret": _SECRET}})):
         with pytest.raises(ConsentError) as caught:
             read_client(text)
-        assert _SECRET not in _rendered(caught.value)
+        Having(_rendered(caught.value)).lacks(_SECRET)
 
 
 def test_pkce_pair_is_unpadded_base64url_and_s256() -> None:
     """The verifier is 32 random bytes as unpadded base64url; the challenge is its SHA-256."""
     verifier, challenge = pkce(lambda n: b"\xff" * n)
     digest = hashlib.sha256(verifier.encode()).digest()
-    assert "=" not in verifier + challenge
-    assert challenge == base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+    Having(verifier + challenge).lacks("=")
+    That(challenge).equals(base64.urlsafe_b64encode(digest).rstrip(b"=").decode())

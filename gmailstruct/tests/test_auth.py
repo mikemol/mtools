@@ -8,6 +8,7 @@ import traceback
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.gmailstruct.auth import DecryptError, Runner, decrypt
 
@@ -40,8 +41,8 @@ def _rendered(err: BaseException) -> str:
 def test_token_is_returned_from_ages_stdout() -> None:
     """The positive control: age's stdout, stripped, is the token, asked for with this argv."""
     fake = _Fake(0, (_TOKEN + "\n").encode())
-    assert _decrypt(fake) == _TOKEN
-    assert fake.calls == [["age", "--decrypt", "--identity", str(_IDENTITY), str(_CIPHER)]]
+    That(_decrypt(fake)).equals(_TOKEN)
+    That(fake.calls).equals([["age", "--decrypt", "--identity", str(_IDENTITY), str(_CIPHER)]])
 
 
 def test_failed_decrypt_names_the_file_and_never_the_output() -> None:
@@ -49,8 +50,8 @@ def test_failed_decrypt_names_the_file_and_never_the_output() -> None:
     fake = _Fake(1, _TOKEN.encode(), b"age: error: no identity matched")
     with pytest.raises(DecryptError) as caught:
         _decrypt(fake)
-    assert str(_CIPHER) in str(caught.value)
-    assert _TOKEN not in _rendered(caught.value)
+    Having(str(caught.value)).contains(str(_CIPHER))
+    Having(_rendered(caught.value)).lacks(_TOKEN)
 
 
 def test_failed_decrypt_quotes_ages_own_error() -> None:
@@ -67,9 +68,9 @@ def test_a_long_multiline_age_error_is_folded_to_one_line_and_cut() -> None:
     with pytest.raises(DecryptError) as caught:
         _decrypt(fake)
     cause = str(caught.value).split("): ", 1)[1]
-    assert "\n" not in cause
-    assert cause.startswith("first line second line x")
-    assert len(cause) == cut
+    Having(cause).lacks("\n")
+    needed(cause.startswith("first line second line x"))
+    That(len(cause)).equals(cut)
 
 
 def test_failed_decrypt_with_stderr_on_the_terminal_says_where_the_cause_went() -> None:
@@ -88,12 +89,12 @@ def test_non_utf8_output_is_an_error_carrying_none_of_it() -> None:
     """Undecodable plaintext is refused, and the error chain does not carry the bytes."""
     with pytest.raises(DecryptError) as caught:
         _decrypt(_Fake(0, b"\xff\xfe" + _TOKEN.encode()))
-    assert caught.value.__cause__ is None
-    assert _TOKEN not in _rendered(caught.value)
+    That(caught.value.__cause__).is_same(None)
+    Having(_rendered(caught.value)).lacks(_TOKEN)
 
 
 def test_decrypt_writes_no_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The token reaches memory only: decrypting leaves the working directory empty."""
     monkeypatch.chdir(tmp_path)
     _decrypt(_Fake(0, _TOKEN.encode()))
-    assert not list(tmp_path.iterdir())
+    holds(not list(tmp_path.iterdir()))

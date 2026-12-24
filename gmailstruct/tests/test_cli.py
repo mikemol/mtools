@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, override
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.gmailstruct import cli
 from mikemol.gmailstruct.consent import ConsentError
@@ -64,7 +65,7 @@ def test_encrypted_token_is_owner_only(tmp_path: Path) -> None:
     """
     out = tmp_path / "token.age"
     cli.age_encrypt("age1recipient", out, _fake_age(tmp_path))(_REFRESH)
-    assert out.stat().st_mode & 0o777 == _OWNER_ONLY
+    That(out.stat().st_mode & 0o777).equals(_OWNER_ONLY)
 
 
 def test_failed_age_writes_no_file(tmp_path: Path) -> None:
@@ -72,7 +73,7 @@ def test_failed_age_writes_no_file(tmp_path: Path) -> None:
     out = tmp_path / "token.age"
     with pytest.raises(ConsentError):
         cli.age_encrypt("age1recipient", out, _fake_age(tmp_path, 3))(_REFRESH)
-    assert not out.exists()
+    holds(not out.exists())
 
 
 def _get(url: str) -> bytes:
@@ -89,7 +90,7 @@ def test_age_encrypt_pipes_the_token_to_age(tmp_path: Path) -> None:
     """The token reaches age on stdin, and its stdout lands at the output it was given."""
     out = tmp_path / "token.age"
     cli.age_encrypt("age1recipient", out, _fake_age(tmp_path))(_REFRESH)
-    assert out.read_text(encoding="utf-8") == _REFRESH
+    That(out.read_text(encoding="utf-8")).equals(_REFRESH)
 
 
 def test_failed_age_is_an_error_carrying_no_token(tmp_path: Path) -> None:
@@ -97,7 +98,7 @@ def test_failed_age_is_an_error_carrying_no_token(tmp_path: Path) -> None:
     out = tmp_path / "token.age"
     with pytest.raises(ConsentError, match="exit 3") as caught:
         cli.age_encrypt("age1recipient", out, _fake_age(tmp_path, 3))(_REFRESH)
-    assert _REFRESH not in str(caught.value)
+    Having(str(caught.value)).lacks(_REFRESH)
 
 
 def test_listener_returns_the_redirects_code_and_state(capsys: pytest.CaptureFixture[str]) -> None:
@@ -110,10 +111,10 @@ def test_listener_returns_the_redirects_code_and_state(capsys: pytest.CaptureFix
     url = f"{redirect}/?{urlencode({'code': _CODE, 'state': 's1'})}"
     pages: list[bytes] = []
     getter = _spawn(lambda: pages.append(_get(url)))
-    assert await_code() == (_CODE, "s1")
+    That(await_code()).equals((_CODE, "s1"))
     getter.join(_JOIN_S)
-    assert pages == [b"Consent received. You can close this tab."]
-    assert _CODE not in capsys.readouterr().err
+    That(pages).equals([b"Consent received. You can close this tab."])
+    Having(capsys.readouterr().err).lacks(_CODE)
 
 
 def test_open_browser_prints_the_url_and_opens_it(
@@ -123,8 +124,8 @@ def test_open_browser_prints_the_url_and_opens_it(
     opened: list[str] = []
     monkeypatch.setattr("webbrowser.open", opened.append)
     cli.open_browser("https://accounts.example.invalid/auth?x=1")
-    assert opened == ["https://accounts.example.invalid/auth?x=1"]
-    assert "https://accounts.example.invalid/auth?x=1" in capsys.readouterr().err
+    That(opened).equals(["https://accounts.example.invalid/auth?x=1"])
+    Having(capsys.readouterr().err).contains("https://accounts.example.invalid/auth?x=1")
 
 
 def test_abandoned_consent_ends_the_wait_instead_of_hanging() -> None:
@@ -132,7 +133,7 @@ def test_abandoned_consent_ends_the_wait_instead_of_hanging() -> None:
     _redirect, await_code = cli.listen(0, 0.2)
     seen: list[tuple[str, str]] = []
     _spawn(lambda: seen.append(await_code())).join(_JOIN_S)
-    assert seen == [("", "")]
+    That(seen).equals([("", "")])
 
 
 class _Token(BaseHTTPRequestHandler):
@@ -157,7 +158,7 @@ def test_post_form_returns_status_and_body_of_an_error() -> None:
     status, body = cli.post_form(f"http://127.0.0.1:{server.server_address[1]}/token", {"a": "1"})
     serving.join(_JOIN_S)
     server.server_close()
-    assert (status, body) == (_BAD_REQUEST, b'{"form": "a=1"}')
+    That((status, body)).equals((_BAD_REQUEST, b'{"form": "a=1"}'))
 
 
 @pytest.mark.parametrize("url", ["http://example.invalid/token", "ftp://127.0.0.1/token", "token"])
@@ -193,11 +194,11 @@ def test_consent_command_writes_the_token_only_through_age(
     out = tmp_path / "token.age"
     argv = ["consent", "--client", str(_client(tmp_path)), "--recipient", "age1r"]
     argv += ["--out", str(out), "--age", _fake_age(tmp_path), "--timeout", "5"]
-    assert cli.main(argv, browser=_follow, post=_issue) == 0
-    assert out.read_text(encoding="utf-8") == _REFRESH
+    That(cli.main(argv, browser=_follow, post=_issue)).equals(0)
+    That(out.read_text(encoding="utf-8")).equals(_REFRESH)
     printed = capsys.readouterr()
-    assert _REFRESH not in printed.out + printed.err
-    assert "wrote" in printed.err
+    Having(printed.out + printed.err).lacks(_REFRESH)
+    Having(printed.err).contains("wrote")
 
 
 def test_existing_out_is_refused_before_anything_runs(tmp_path: Path) -> None:
@@ -207,9 +208,9 @@ def test_existing_out_is_refused_before_anything_runs(tmp_path: Path) -> None:
     opened: list[str] = []
     argv = ["consent", "--client", str(_client(tmp_path)), "--recipient", "r", "--out", str(out)]
     argv += ["--timeout", "2"]
-    assert cli.main(argv, browser=opened.append, post=_issue) == 1
-    assert opened == []
-    assert out.read_text(encoding="utf-8") == "old"
+    That(cli.main(argv, browser=opened.append, post=_issue)).equals(1)
+    That(opened).equals([])
+    That(out.read_text(encoding="utf-8")).equals("old")
 
 
 def test_age_runner_runs_the_given_binary_in_place_of_age(tmp_path: Path) -> None:
@@ -217,10 +218,8 @@ def test_age_runner_runs_the_given_binary_in_place_of_age(tmp_path: Path) -> Non
     script = tmp_path / "age"
     script.write_text('#!/bin/sh\necho "$@"\n', encoding="utf-8")
     script.chmod(0o755)
-    assert cli.age_runner(str(script))(["age", "--decrypt", "x.age"]) == (
-        0,
-        b"--decrypt x.age\n",
-        b"",
+    That(cli.age_runner(str(script))(["age", "--decrypt", "x.age"])).equals(
+        (0, b"--decrypt x.age\n", b"")
     )
 
 
@@ -235,10 +234,10 @@ def test_age_runner_lets_ages_prompts_reach_the_terminal(
     script = tmp_path / "age"
     script.write_text('#!/bin/sh\necho "touch your YubiKey" >&2\necho token\n', encoding="utf-8")
     script.chmod(0o755)
-    assert cli.age_runner(str(script))(["age", "--decrypt", "x.age"]) == (0, b"token\n", b"")
+    That(cli.age_runner(str(script))(["age", "--decrypt", "x.age"])).equals((0, b"token\n", b""))
     seen = capfd.readouterr()
-    assert "touch your YubiKey" in seen.err
-    assert "token" not in seen.out
+    Having(seen.err).contains("touch your YubiKey")
+    Having(seen.out).lacks("token")
 
 
 class _Bearer(BaseHTTPRequestHandler):
@@ -262,7 +261,7 @@ def test_get_bearer_sends_the_access_token_as_a_bearer_header() -> None:
     status, body = cli.get_bearer(f"http://127.0.0.1:{server.server_address[1]}/m?q=x", "ya29.a")
     serving.join(_JOIN_S)
     server.server_close()
-    assert (status, body) == (_OK, b'{"auth": "Bearer ya29.a"}')
+    That((status, body)).equals((_OK, b'{"auth": "Bearer ya29.a"}'))
 
 
 _ACCESS = "ya29.planted-access-token-91be"
@@ -275,7 +274,7 @@ def _decrypted(argv: list[str]) -> tuple[int, bytes, bytes]:
 
 def _exchanged(url: str, form: dict[str, str]) -> tuple[int, bytes]:
     del url
-    assert form["refresh_token"] == _REFRESH
+    That(form["refresh_token"]).equals(_REFRESH)
     return _OK, _dumps({"access_token": _ACCESS, "expires_in": 3599}).encode()
 
 
@@ -296,13 +295,13 @@ def test_search_prints_one_json_record_per_listed_message(
         return _OK, page
 
     argv = _read_argv(tmp_path, "search", "from:ada")
-    assert cli.main(argv, post=_exchanged, get=get, runner=_decrypted) == 0
+    That(cli.main(argv, post=_exchanged, get=get, runner=_decrypted)).equals(0)
     printed = capsys.readouterr()
     listed = {"kind": "Listed", "id": "a1", "thread_id": "t1", "page": 0, "ordinal": 0}
-    assert printed.out == _dumps(listed) + "\n"
-    assert [access for _, access in seen] == [_ACCESS]
+    That(printed.out).equals(_dumps(listed) + "\n")
+    That([access for _, access in seen]).equals([_ACCESS])
     for planted in (_REFRESH, _ACCESS, _SECRET):
-        assert planted not in printed.out + printed.err
+        Having(printed.out + printed.err).lacks(planted)
 
 
 def test_show_prints_the_message_record(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -320,10 +319,9 @@ def test_show_prints_the_message_record(tmp_path: Path, capsys: pytest.CaptureFi
         del url, access
         return _OK, _dumps(body).encode()
 
-    assert (
+    That(
         cli.main(_read_argv(tmp_path, "show", "a1"), post=_exchanged, get=get, runner=_decrypted)
-        == 0
-    )
+    ).equals(0)
     expected = {
         "kind": "Message",
         "id": "a1",
@@ -333,7 +331,7 @@ def test_show_prints_the_message_record(tmp_path: Path, capsys: pytest.CaptureFi
         "internal_date_ms": 5,
         "headers": [["Subject", "Hi"]],
     }
-    assert capsys.readouterr().out == _dumps(expected) + "\n"
+    That(capsys.readouterr().out).equals(_dumps(expected) + "\n")
 
 
 def test_failed_read_is_exit_1_naming_the_status_and_no_token(
@@ -345,14 +343,13 @@ def test_failed_read_is_exit_1_naming_the_status_and_no_token(
         del url, access
         return 403, b""
 
-    assert (
+    That(
         cli.main(_read_argv(tmp_path, "show", "a1"), post=_exchanged, get=get, runner=_decrypted)
-        == 1
-    )
+    ).equals(1)
     printed = capsys.readouterr()
-    assert "HTTP 403" in printed.err
+    Having(printed.err).contains("HTTP 403")
     for planted in (_REFRESH, _ACCESS, _SECRET):
-        assert planted not in printed.out + printed.err
+        Having(printed.out + printed.err).lacks(planted)
 
 
 _EML = b"From: a@example.invalid\r\nSubject: s\r\n\r\nbody\r\n"
@@ -369,9 +366,9 @@ def test_raw_writes_the_exact_bytes_owner_only(tmp_path: Path) -> None:
     """The .eml holds Gmail's bytes exactly and is readable by its owner alone."""
     out = tmp_path / "m.eml"
     argv = [*_read_argv(tmp_path, "raw", "a1"), "--out", str(out)]
-    assert cli.main(argv, post=_exchanged, get=_raw_get, runner=_decrypted) == 0
-    assert out.read_bytes() == _EML
-    assert out.stat().st_mode & 0o777 == _OWNER_ONLY
+    That(cli.main(argv, post=_exchanged, get=_raw_get, runner=_decrypted)).equals(0)
+    That(out.read_bytes()).equals(_EML)
+    That(out.stat().st_mode & 0o777).equals(_OWNER_ONLY)
 
 
 def test_raw_never_overwrites_an_existing_file(tmp_path: Path) -> None:
@@ -379,5 +376,5 @@ def test_raw_never_overwrites_an_existing_file(tmp_path: Path) -> None:
     out = tmp_path / "m.eml"
     out.write_bytes(b"old")
     argv = [*_read_argv(tmp_path, "raw", "a1"), "--out", str(out)]
-    assert cli.main(argv, post=_exchanged, get=_raw_get, runner=_decrypted) == 1
-    assert out.read_bytes() == b"old"
+    That(cli.main(argv, post=_exchanged, get=_raw_get, runner=_decrypted)).equals(1)
+    That(out.read_bytes()).equals(b"old")

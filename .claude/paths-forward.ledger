@@ -13107,3 +13107,31 @@
 2026-12-24T13:56:30Z  interrupt W4446 minted    -         "Register mikemol-mutate-tree: decide how the mutation dist launches a command (procrun edge or a launcher the caller passes)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3020
 2026-12-24T13:57:35Z  status W3023 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-24T14:47:18Z  interrupt W4447 minted    -         "Refuse resolve() on __file__ in a hooks test before the slot: a pre-submit check, since only the suite caught it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3502
+2026-12-24T14:47:20Z  status W3024 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T14:53:13Z  status W3025 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T15:15:44Z  interrupt W4448 minted    -         "Hold every dist's pinned ruff equal to hooks' by one test, so the census taking hooks' ruff for a new dist rests on a check"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4405
+2026-12-24T15:18:06Z  status W3027 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T15:20:42Z  status W3027 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T15:23:42Z  status W3027 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T15:45:45Z  interrupt W4449 minted    -         "Pseudonymize the redact note's digests with a keyed hash whose key lives on the host outside every repo, so a low-entropy secret is no confirmation oracle"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3024
+2026-12-24T15:45:47Z  interrupt W4450 minted    -         "Confirm a flock's holder from the descriptors that hold it now, so a holder pid that exited or was reused reads Stale and not Held"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4441
+2026-12-24T15:45:55Z  interrupt W4451 minted    -         "cmdparse: a case pattern's closing parenthesis inside a command substitution must not close the group early, planted with a case arm running git grep"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3023
+2026-12-24T15:45:59Z  interrupt W4452 minted    -         "cmdparse: a comment inside a command substitution group must be skipped by _group_end, planted with a closing parenthesis inside the comment"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3023
+2026-12-24T15:46:02Z  interrupt W4453 minted    -         "cmdparse: an escaped backtick inside a backtick span must not end the span, planted with a git grep after the escaped backtick"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3023
+2026-12-24T16:12:59Z  status W3029 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T16:17:48Z  status W3030 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T16:19:06Z  status W3035 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T16:38:19Z  status W3037 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T16:38:30Z  interrupt W4454 minted    -         "bazel_admit.run_probe: the capability probe's deciding bound is a CPU bound or a no-progress witness, with the wall value only a reporting backstop"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3037
+2026-12-24T16:50:19Z  interrupt W4455 minted    -         "bazel_admit and fence admit: the wrapper's own exit codes 2 (usage) and 3 (deferred) are bazel's command-line-error and tests-failed codes, so hold them disjoint"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3037
+2026-12-24T16:50:22Z  interrupt W4456 minted    -         "bazel_admit: a membudget without the zram-gate capability is a pin mismatch, so decide whether it refuses like a failed probe instead of running ungated as too old"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3037
+2026-12-24T17:01:57Z  status W3038 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:09:01Z  status W3027 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:09:01Z  status W3502 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:09:01Z  status W4373 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:09:04Z  status W2957 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:09:04Z  status W3252 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:09:04Z  status W3503 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:09:06Z  status W4180 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:09:08Z  status W4256 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:09:08Z  status W4257 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
