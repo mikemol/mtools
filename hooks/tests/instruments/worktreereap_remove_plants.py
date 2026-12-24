@@ -35,7 +35,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
-PINNED_BLOB: Final = "df14b2a8451dd1982aee63bf5389aa67f3ca09a6"
+PINNED_BLOB: Final = "a29d0711702514a3f5fcda056911c5b42d25754f"
 
 KILLED: Final = "KILLED"
 SURVIVED: Final = "SURVIVED"
@@ -98,6 +98,14 @@ _ENV_STRIP_BY_PREFIX: Final = (
 )
 _CLOSE_IN_FINALLY: Final = "    finally:\n        left = device.close()\n"
 _CLOSE_AFTER: Final = "    except ZeroDivisionError:\n        pass\n    left = device.close()\n"
+_REAP_FIRST: Final = "        self._let_go()\n        left: list[int] = []\n"
+_REAP_EVERY_EXITED: Final = (
+    "        self._let_go()\n"
+    "        with contextlib.suppress(ChildProcessError):\n"
+    "            while os.waitpid(-1, os.WNOHANG)[0]:\n"
+    "                pass\n"
+    "        left: list[int] = []\n"
+)
 _SWEEP: Final = "for pid in _children() if pid not in self.bystanders"
 _SWEEP_NOTHING: Final = "for pid in [] if pid not in self.bystanders"
 _TEMPLATE_ENV: Final = '        _hermetic(tmp_path_factory.mktemp("templateenv"), patch)\n'
@@ -218,6 +226,12 @@ ROWS: Final = (
         (("if pid not in self.bystanders and pid not in left]", "if pid not in left]"),),
     ),
     Row("R6d the git major moved", KILLED, (("_GIT_MAJOR = 2 ", "_GIT_MAJOR = 3 "),)),
+    Row(
+        "R6e the sweep reaps every exited child, a bystander's zombie too",
+        KILLED,
+        ((_REAP_FIRST, _REAP_EVERY_EXITED),),
+        note="W3503, R510 probe Z: P5 and R6c use a live bystander, which this never reaps",
+    ),
 )
 
 # The plants the device's test module makes inside itself, by `monkeypatch`, and kills itself: the
@@ -258,6 +272,7 @@ SHARDS: Final = (
         "R6b the sweep is one pass",
         "R6c the sweep takes every child, bystanders too",
         "R6d the git major moved",
+        "R6e the sweep reaps every exited child, a bystander's zombie too",
     ),
 )
 

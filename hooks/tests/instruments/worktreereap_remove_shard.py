@@ -98,7 +98,8 @@ class _Run(Protocol):
         self, table: _Table, index: int, device: bytes, workdir: Path, suite: _Suite
     ) -> list[_Result]: ...
     def disagreements(self, results: list[_Result]) -> list[str]: ...
-    def report(self, results: list[_Result]) -> str: ...
+    def git_identity(self, suite: _Suite, workdir: Path) -> str: ...
+    def report(self, results: list[_Result], identity: str) -> str: ...
 
 
 def load(path: Path, name: str) -> ModuleType:
@@ -241,12 +242,14 @@ def main(argv: Sequence[str]) -> int:
         suite_env(sys.path),
     )
     with tempfile.TemporaryDirectory(dir=os.environ.get("TEST_TMPDIR")) as work:
+        # ⚑ ASKED BEFORE THE ROWS, so the last launch a reader sees is still the last row's.
+        identity = run.git_identity(suite, Path(work))
         try:
             results = run.run_shard(table, args.shard, args.device.read_bytes(), Path(work), suite)
         except (run.PinError, run.ControlError) as refused:
             sys.stdout.write(f"REFUSED: {refused}\n")
             return 2
-    sys.stdout.write(run.report(results))
+    sys.stdout.write(run.report(results, identity))
     return 1 if run.disagreements(results) else 0
 
 

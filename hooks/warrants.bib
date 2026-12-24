@@ -21663,3 +21663,58 @@
   claim  = {W3176: W1 is marked working, a submit reads it as ready, and marking it is a no-op.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wire.py -k test_a_submit_refusal_for_a_card_already_marked_working_names_the_stack_not_a_mark},
 }
+
+@misc{hooks-worktreereap-remove-identity-identity-line-carries-the-version-line-and-the-realpath-of-the-git,
+  section = {worktreereap_remove},
+  title  = {W3502: the line names the version the git answered and the file that answered it},
+  claim  = {W3502: the line names the version the git answered and the file that answered it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_identity.py -k test_the_identity_line_carries_the_version_line_and_the_realpath_of_the_git},
+}
+
+@misc{hooks-worktreereap-remove-identity-git-named-is-the-first-on-the-suites-path-and-not-a-later-one,
+  section = {worktreereap_remove},
+  title  = {W3502: a wrapper ahead of the real git on the PATH is the one named, by its own path},
+  claim  = {W3502: a wrapper ahead of the real git on the PATH is the one named, by its own path.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_identity.py -k test_the_git_named_is_the_first_on_the_suites_path_and_not_a_later_one},
+}
+
+@misc{hooks-worktreereap-remove-identity-path-with-no-git-says-so-and-asks-nothing,
+  section = {worktreereap_remove},
+  title  = {W3502: with no git on the suite's PATH the line says so and no launch is made},
+  claim  = {W3502: with no git on the suite's PATH the line says so and no launch is made.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_identity.py -k test_a_path_with_no_git_says_so_and_asks_nothing},
+}
+
+@misc{hooks-worktreereap-remove-identity-launch-that-was-ended-still-names-the-realpath,
+  section = {worktreereap_remove},
+  title  = {W3502: a version the absence witness ended is said to be unanswered, with the path},
+  claim  = {W3502: a version the absence witness ended is said to be unanswered, with the path.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_identity.py -k test_a_launch_that_was_ended_still_names_the_realpath},
+}
+
+@misc{hooks-worktreereap-remove-identity-answer-with-no-line-says-there-was-no-version-line,
+  section = {worktreereap_remove},
+  title  = {W3502: an empty stdout is named as such and the realpath is still given},
+  claim  = {W3502: an empty stdout is named as such and the realpath is still given.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_identity.py -k test_an_answer_with_no_line_says_there_was_no_version_line},
+}
+
+@misc{hooks-worktreereap-remove-identity-report-prints-the-identity-first,
+  section = {worktreereap_remove},
+  title  = {W3502: report puts the identity ahead of the rows, one line each, ending in a newline},
+  claim  = {W3502: report puts the identity ahead of the rows, one line each, ending in a newline.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove_identity.py -k test_the_report_prints_the_identity_first},
+}
+
+@misc{hooks-worktreereap-remove-exited-child-the-test-already-had-is-still-its-owners-to-reap,
+  section = {worktreereap_remove},
+  title  = {W3503 (R510 C-bystanders, probe Z): the sweep neither kills nor reaps a zombie bystander},
+  claim  = {W3503 (R510 C-bystanders, probe Z): the sweep neither kills nor reaps a zombie
+            bystander. The bystander is a child of the test that has EXITED and has not
+            been waited for, so it is a zombie and `_children()` lists it. The sweep
+            must leave it: a wait on it is its owner's, and a sweep that reaps every
+            zombie it sees makes that wait raise `ChildProcessError`. The exit is
+            awaited with `WNOWAIT`, which leaves the zombie unreaped, and the wait is an
+            event, no timer.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_an_exited_child_the_test_already_had_is_still_its_owners_to_reap},
+}

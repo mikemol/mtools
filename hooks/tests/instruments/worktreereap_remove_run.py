@@ -11,7 +11,8 @@ target names as an input), the conftest as bytes, and the cases are written unde
 caller gives. The run of one suite is `Suite.launch`, the caller's: in the gate it is
 `check_mutants/mutate_runner.launch`, which ends a suite that makes no progress by the absence
 witness (no output and no CPU change for the patience), never by a timer of this module. This
-module imports no subprocess, reads no clock, and opens no path it was not handed.
+module imports no subprocess, reads no clock, and opens no path it was not handed; `git_identity`
+only looks up and resolves the git on the suite's PATH (W3502).
 
 ⚑ THE PIN IS CHECKED BEFORE ANY SUITE RUNS. Bytes that are not the file the patterns were written
 against would plant the wrong thing and report it as a verdict, so `run_shard` refuses first.
@@ -23,6 +24,8 @@ disagrees is reported as a MISMATCH, never corrected here.
 """
 
 import dataclasses
+import os
+import shutil
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Protocol
@@ -321,15 +324,44 @@ def disagreements(results: Sequence[Result]) -> list[str]:
     ]
 
 
-def report(results: Sequence[Result]) -> str:
-    """Return the shard's account: one line per row, then the MISMATCH lines.
+def git_identity(suite: Suite, workdir: Path) -> str:
+    """Name the git the suites ran: its `--version` line and the realpath of the file that answered.
+
+    ⚑ THE GIT IS THE ONE ON THE SUITE'S OWN PATH, run by the path found (W3502, R493 V5, R510 F1c):
+    a bare `git` would be looked up again by whatever launches it, and a wrapper script earlier on
+    the path would then answer for the real one. The realpath is what a wrapper betrays, so it is
+    printed with the version, not the major alone. Nothing here starts a process itself: the
+    version is asked through `suite.launch`, the same seam the rows run through.
+
+    Args:
+        suite: how suites are run; its `env` names the PATH searched.
+        workdir: where the version is asked, a directory that exists.
+
+    Returns:
+        `git: <version line> at <realpath>`, or the reason either half could not be read.
+
+    """
+    found = shutil.which("git", path=suite.env.get("PATH", ""))
+    if found is None:
+        return "git: none on the suite's PATH"
+    where = os.path.realpath(found)
+    done = suite.launch([found, "--version"], workdir, dict(suite.env))
+    if done is None:
+        return f"git: no version answered (ended by the absence witness) at {where}"
+    lines = done.stdout.strip().splitlines()
+    return f"git: {lines[0] if lines else 'no version line'} at {where}"
+
+
+def report(results: Sequence[Result], identity: str) -> str:
+    """Return the shard's account: the git's identity, one line per row, then the MISMATCH lines.
 
     Args:
         results: what the rows did.
+        identity: `git_identity`'s line, printed first; the caller always has one to give.
 
     Returns:
         the text.
 
     """
     lines = [f"{r.name}: {r.got} (expected {r.expected})" for r in results]
-    return "\n".join([*lines, *disagreements(results)]) + "\n"
+    return "\n".join([identity, *lines, *disagreements(results)]) + "\n"

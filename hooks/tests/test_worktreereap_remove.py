@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Protocol, cast
 
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.hooks import worktreereap as reap
 from mikemol.hooks.commit_kata import run_git_in
@@ -983,6 +984,31 @@ def test_a_child_the_test_already_had_is_not_the_devices_and_is_left_alone(tmp_p
     finally:
         os.kill(bystander, signal.SIGKILL)
         os.waitpid(bystander, 0)
+
+
+def test_an_exited_child_the_test_already_had_is_still_its_owners_to_reap(tmp_path: Path) -> None:
+    """W3503 (R510 C-bystanders, probe Z): the sweep neither kills nor reaps a zombie bystander.
+
+    The bystander is a child of the test that has EXITED and has not been waited for, so it is a
+    zombie and `_children()` lists it. The sweep must leave it: a wait on it is its owner's, and a
+    sweep that reaps every zombie it sees makes that wait raise `ChildProcessError`. The exit is
+    awaited with `WNOWAIT`, which leaves the zombie unreaped, and the wait is an event, no timer.
+    """
+    bystander = os.posix_spawn("/usr/bin/true", ["true"], dict(os.environ))
+    os.waitid(os.P_PID, bystander, os.WEXITED | os.WNOWAIT)
+    reaped: tuple[int, int] | None = None
+    try:
+        started, error, left = _forced_copy(
+            tmp_path, _plain, release_first=True, hook_line=_STRAGGLER
+        )
+    finally:
+        with contextlib.suppress(ChildProcessError):
+            reaped = os.waitpid(bystander, 0)
+    holds(started)
+    That(error).equals("")
+    That(len(left)).equals(1)
+    holds(bystander not in left)
+    That(reaped).equals((bystander, 0))
 
 
 _REAL_POLL = select.poll

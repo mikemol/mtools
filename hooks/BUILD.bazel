@@ -154,6 +154,8 @@ _TEST_DATA = {
         "tests/instruments/worktreereap_remove_run.py",
         "tests/instruments/worktreereap_remove_shard.py",
     ],
+    # W3502: the runner's git identity, read from the instrument module beside the tests.
+    "tests/test_worktreereap_remove_identity.py": ["tests/instruments/worktreereap_remove_run.py"],
 }
 
 _TEST_ENV = {
@@ -372,6 +374,8 @@ _SUITE_DATA = [
 # from this list fails at import under bazel, loudly, and `//hooks:mypy` fails on the unresolved import.
 _EXPECT_TESTS = [
     "tests/test_githook_post_commit.py",
+    "tests/test_worktreereap_remove_identity.py",
+    "tests/test_worktreereap_remove.py",
 ]
 
 # ⚑⚑⚑ ONE TARGET PER TEST MODULE, AND EACH IS A WITNESS. The thesis in MODULE.bazel is that a
@@ -462,12 +466,13 @@ _PLANT_TARGETS = ["worktreereap_remove_plants_shard_%d" % shard for shard in ran
         deps = list({label: None for label in (
             test_deps(GRAPH, GRAPH["tests"]["tests/test_worktreereap_remove.py"]) +
             test_deps(GRAPH, GRAPH["tests"]["tests/test_worktreereap_remove_shard.py"]) +
-            [dev_requirement("pytest"), "//fence:fence", "//mutation:mutation"]
+            [dev_requirement("pytest"), "//expect:expect", "//fence:fence", "//mutation:mutation"]
         )}),
         imports = ["src"],
-        # ⚑ NO IMPLICIT `__init__.py`: `mikemol` is a namespace shared by this distribution, fence and
-        # mutation (mutate_runner imports `mikemol.fence`), and a created `mikemol/__init__.py` makes
-        # it a regular package that hides the other two. Measured: ModuleNotFoundError `mikemol.fence`.
+        # ⚑ NO IMPLICIT `__init__.py`: `mikemol` is a namespace shared by this distribution, expect,
+        # fence and mutation (mutate_runner imports `mikemol.fence`, the device test `mikemol.expect`),
+        # and a created `mikemol/__init__.py` makes it a regular package that hides the others.
+        # Measured: ModuleNotFoundError `mikemol.fence`.
         legacy_create_init = 0,
         size = "medium",
         timeout = "long",

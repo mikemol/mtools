@@ -20,7 +20,7 @@ from typing import Protocol, cast
 import pytest
 
 _HERE = Path(__file__).parent
-_PINNED = "df14b2a8451dd1982aee63bf5389aa67f3ca09a6"
+_PINNED = "a29d0711702514a3f5fcda056911c5b42d25754f"
 
 
 class _Row(Protocol):
@@ -83,7 +83,7 @@ class _Run(Protocol):
         self, table: _Table, index: int, device: bytes, workdir: Path, suite: _Suite
     ) -> list[_Result]: ...
     def disagreements(self, results: list[_Result]) -> list[str]: ...
-    def report(self, results: list[_Result]) -> str: ...
+    def report(self, results: list[_Result], identity: str) -> str: ...
 
 
 def _load(name: str) -> ModuleType:
@@ -268,10 +268,11 @@ def test_a_shard_runs_its_rows_in_order_and_only_them(tmp_path: Path) -> None:
 
 def test_every_shard_runs_the_unplanted_control_first_and_before_any_row(tmp_path: Path) -> None:
     """W3500: the control launch is the first and its module is the device's bytes, unchanged."""
-    launch = _Launches([_Finished(0, "9 passed")] + [_Finished(1, "1 failed")] * 4)
+    rows = len(table.SHARDS[4])
+    launch = _Launches([_Finished(0, "9 passed")] + [_Finished(1, "1 failed")] * rows)
     run.run_shard(table, 4, _DEVICE, tmp_path, _suite(launch))
     assert launch.modules[0] == _DEVICE.decode("utf-8")
-    assert launch.modules[1:] != [_DEVICE.decode("utf-8")] * 4
+    assert launch.modules[1:] != [_DEVICE.decode("utf-8")] * rows
     assert (tmp_path / "control").is_dir()
 
 
@@ -325,6 +326,6 @@ def test_a_row_that_did_not_do_as_the_table_says_is_a_mismatch_and_the_rest_are_
         "MISMATCH B: expected SURVIVED, got KILLED (1 failed)",
         "MISMATCH C: expected KILLED, got HUNG (ended by the absence witness)",
     ]
-    lines = run.report([good, bad]).splitlines()
-    assert lines[:2] == ["A: KILLED (expected KILLED)", "B: KILLED (expected SURVIVED)"]
+    lines = run.report([good, bad], "git: a stand-in identity").splitlines()
+    assert lines[1:3] == ["A: KILLED (expected KILLED)", "B: KILLED (expected SURVIVED)"]
     assert lines[-1].startswith("MISMATCH B")
