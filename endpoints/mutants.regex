@@ -6,3 +6,9 @@
 # matching is a STALE declaration and fails the grid as UNAPPLIED.
 src/mikemol/endpoints/resolve.py|variable-ignored-for-the-home-file|    path = environ\.get\(ENV\)|    path = None|def=endpoints_path
 src/mikemol/endpoints/resolve.py|home-file-never-named|    return str\(Path\(home\) / HOME_FILE\) if home else None|    return None|def=endpoints_path
+src/mikemol/endpoints/pinned.py|variable-ignored-for-the-home-manifest|    path = environ\.get\(ENV\)|    path = None|def=_manifest_path
+src/mikemol/endpoints/pinned.py|home-manifest-never-named|    if home:|    if False:|def=_manifest_path
+src/mikemol/endpoints/pinned.py|separator-passes-as-a-name| and "/" not in name| and True|def=_bare
+src/mikemol/endpoints/pinned.py|unlisted-executable-answered|    if executable not in tools\[tool\]:|    if False:|def=_locate
+src/mikemol/endpoints/pinned.py|tool-left-out-of-the-live-path|Path\(path\)\.parent / LIVE / tool / "bin" / executable|Path(path).parent / LIVE / "bin" / executable|def=_locate
+src/mikemol/endpoints/pinned.py|refusal-names-no-reason|    return _refuse\(f"the manifest \{path\} holds no tools object"\)|    return _refuse("")|def=_tools

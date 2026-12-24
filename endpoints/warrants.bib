@@ -75,3 +75,89 @@
   claim  = {W1528: an environment without HOME, or with a HOME that has no file, resolves nothing.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_resolve.py -k test_no_home_and_no_file_under_it_are_no_answer},
 }
+
+@misc{endpoints-pinned-named-tool-and-executable-resolve-beside-the-manifest,
+  section = {pinned},
+  title  = {The positive control: the answer is live/<tool>/bin/<executable> beside the manifest},
+  claim  = {The positive control: the answer is live/<tool>/bin/<executable> beside the manifest.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_a_named_tool_and_executable_resolve_beside_the_manifest},
+}
+
+@misc{endpoints-pinned-two-tools-with-one-executable-name-each-answer-their-own,
+  section = {pinned},
+  title  = {Naming the tool keeps nemik and nemik-pace apart; the executable alone answers neither},
+  claim  = {Naming the tool keeps nemik and nemik-pace apart; the executable alone answers neither.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_two_tools_with_one_executable_name_each_answer_their_own},
+}
+
+@misc{endpoints-pinned-answer-is-not-read-through-the-link,
+  section = {pinned},
+  title  = {No `live/<tool>` exists beside the manifest; the path is answered, only built},
+  claim  = {No `live/<tool>` exists beside the manifest; the path is answered, only built.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_the_answer_is_not_read_through_the_link},
+}
+
+@misc{endpoints-pinned-unlisted-executable-is-refused-naming-the-tool,
+  section = {pinned},
+  title  = {The tool is named but does not list the executable: the reason names both},
+  claim  = {The tool is named but does not list the executable: the reason names both.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_an_unlisted_executable_is_refused_naming_the_tool},
+}
+
+@misc{endpoints-pinned-unnamed-tool-is-refused-naming-what-the-manifest-does-name,
+  section = {pinned},
+  title  = {A tool the manifest does not key is refused, and the reason lists the keys that are},
+  claim  = {A tool the manifest does not key is refused, and the reason lists the keys that are.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_an_unnamed_tool_is_refused_naming_what_the_manifest_does_name},
+}
+
+@misc{endpoints-pinned-manifest-that-is-not-a-tools-object-is-refused,
+  section = {pinned},
+  title  = {Malformed JSON, a top-level list, no tools key and a tools list each refuse; none raises},
+  claim  = {Malformed JSON, a top-level list, no tools key and a tools list each refuse; none
+            raises.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_a_manifest_that_is_not_a_tools_object_is_refused},
+}
+
+@misc{endpoints-pinned-no-manifest-named-and-no-file-are-refused,
+  section = {pinned},
+  title  = {An unset variable with no HOME, an empty variable, and a path with no file each refuse},
+  claim  = {An unset variable with no HOME, an empty variable, and a path with no file each refuse.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_no_manifest_named_and_no_file_are_refused},
+}
+
+@misc{endpoints-pinned-name-with-a-separator-is-refused-before-any-read,
+  section = {pinned},
+  title  = {A tool or executable that climbs out of live/<tool>/bin is not a name, whatever is listed},
+  claim  = {A tool or executable that climbs out of live/<tool>/bin is not a name, whatever is
+            listed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_a_name_with_a_separator_is_refused_before_any_read},
+}
+
+@misc{endpoints-pinned-unset-variable-falls-back-to-the-manifest-under-home,
+  section = {pinned},
+  title  = {A session with no MIKEMOL_TOOLS_MANIFEST reads the file luthen publishes under HOME},
+  claim  = {A session with no MIKEMOL_TOOLS_MANIFEST reads the file luthen publishes under HOME.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_an_unset_variable_falls_back_to_the_manifest_under_home},
+}
+
+@misc{endpoints-pinned-variable-wins-over-the-manifest-under-home,
+  section = {pinned},
+  title  = {A named path is never overridden by the default, even when the default would answer},
+  claim  = {A named path is never overridden by the default, even when the default would answer.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_the_variable_wins_over_the_manifest_under_home},
+}
+
+@misc{endpoints-pinned-tool-without-an-executables-list-lists-nothing,
+  section = {pinned},
+  title  = {An entry that is not an object, or whose executables is not a list, lists nothing},
+  claim  = {An entry that is not an object, or whose executables is not a list, lists nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_a_tool_without_an_executables_list_lists_nothing},
+}
+
+@misc{endpoints-pinned-one-malformed-tool-refuses-only-its-own-name,
+  section = {pinned},
+  title  = {A foreign entry that is not the shape does not refuse a tool that is},
+  claim  = {A foreign entry that is not the shape does not refuse a tool that is.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_pinned.py -k test_one_malformed_tool_refuses_only_its_own_name},
+}
