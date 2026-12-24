@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from mikemol.expect import That, holds
 from mikemol.importdag.dagderive import cone
 
 from mikemol.debtplan.reduce import direct_waits
@@ -17,11 +18,7 @@ def test_a_shortcut_wait_is_dropped() -> None:
         Row("mid.py", 1, ("leaf.py",), ("top.py",)),
         Row("top.py", 1, ("leaf.py", "mid.py"), ()),
     ]
-    assert direct_waits(rows) == {
-        "leaf.py": (),
-        "mid.py": ("leaf.py",),
-        "top.py": ("mid.py",),
-    }
+    That(direct_waits(rows)).equals({"leaf.py": (), "mid.py": ("leaf.py",), "top.py": ("mid.py",)})
 
 
 def test_independent_waits_are_both_kept() -> None:
@@ -31,7 +28,7 @@ def test_independent_waits_are_both_kept() -> None:
         Row("q.py", 1, (), ("top.py",)),
         Row("top.py", 1, ("p.py", "q.py"), ()),
     ]
-    assert direct_waits(rows)["top.py"] == ("p.py", "q.py")
+    That(direct_waits(rows)["top.py"]).equals(("p.py", "q.py"))
 
 
 def test_the_direct_waits_are_sorted() -> None:
@@ -42,13 +39,13 @@ def test_the_direct_waits_are_sorted() -> None:
     names = [f"leaf{n:02d}.py" for n in range(12)]
     rows = [Row(name, 1, (), ("top.py",)) for name in names]
     rows.append(Row("top.py", 1, tuple(reversed(names)), ()))
-    assert direct_waits(rows)["top.py"] == tuple(names)
+    That(direct_waits(rows)["top.py"]).equals(tuple(names))
 
 
 def test_a_file_that_waits_on_nothing_has_no_direct_waits() -> None:
     """A leaf maps to the empty tuple, and a graph of no rows to the empty dict."""
-    assert direct_waits([Row("a.py", 1, (), ())]) == {"a.py": ()}
-    assert direct_waits([]) == {}
+    That(direct_waits([Row("a.py", 1, (), ())])).equals({"a.py": ()})
+    That(direct_waits([])).equals({})
 
 
 def test_the_closure_of_the_reduction_is_the_original_waits() -> None:
@@ -63,5 +60,5 @@ def test_the_closure_of_the_reduction_is_the_original_waits() -> None:
     direct = direct_waits(rows)
     graph = {file: list(waits) for file, waits in direct.items()}
     for row in rows:
-        assert cone(row.file, graph) - {row.file} == set(row.waits_on)
-    assert sum(len(waits) for waits in direct.values()) < sum(len(r.waits_on) for r in rows)
+        That(cone(row.file, graph) - {row.file}).equals(set(row.waits_on))
+    holds(sum(len(waits) for waits in direct.values()) < sum(len(r.waits_on) for r in rows))

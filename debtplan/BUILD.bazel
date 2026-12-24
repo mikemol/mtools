@@ -61,6 +61,7 @@ py_library(
             "//importdag:importdag",
             "//pathsforward:pathsforward",
             "//pathwalk:pathwalk",
+            "//expect:expect",
             dev_requirement("pytest"),
             dev_requirement("mypy"),
         ],
@@ -159,6 +160,7 @@ py_binary(
         "//importdag:importdag",
         "//pathsforward:pathsforward",
         "//pathwalk:pathwalk",
+        "//expect:expect",
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -193,6 +195,7 @@ venv_from_hub(
         "//importdag:importdag",
         "//pathsforward:pathsforward",
         "//pathwalk:pathwalk",
+        "//expect:expect",
         "//procrun:procrun",  # W3967: pathwalk's own sibling; rules_py links only the named targets
         # W2410: the writer reads its namespace table at its own path, and a venv built by srcs
         # carries sources only, so the table is named here.

@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.debtplan.cli import EXIT_CANNOT, EXIT_OK, main
 from mikemol.debtplan.config import Config, ConfigError, parse_config, path_for, read_config
@@ -43,12 +44,12 @@ def _declare(root: Path, doc: str) -> Path:
 def test_both_keys_are_read() -> None:
     """The exclusions keep their order and the resolutions their mapping."""
     got = parse_config('{"exclude": ["build", "x"], "resolutions": {"a": "p/a.py"}}', "d.json")
-    assert got == Config(("build", "x"), {"a": "p/a.py"})
+    That(got).equals(Config(("build", "x"), {"a": "p/a.py"}))
 
 
 def test_an_empty_object_declares_nothing() -> None:
     """Both keys are optional."""
-    assert parse_config("{}", "d.json") == Config()
+    That(parse_config("{}", "d.json")).equals(Config())
 
 
 @pytest.mark.parametrize(
@@ -73,14 +74,14 @@ def test_a_malformed_file_is_refused_naming_what_is_wrong(doc: str, match: str) 
 
 def test_an_absent_file_declares_nothing(tmp_path: Path) -> None:
     """No file is no declarations; the repository simply has not declared any."""
-    assert read_config(tmp_path) == Config()
+    That(read_config(tmp_path)).equals(Config())
 
 
 def test_a_file_is_read_from_the_repository_s_claude_directory(tmp_path: Path) -> None:
     """The file lives at .claude/debtplan.json under the root."""
     _declare(tmp_path, _BUILD_SKIPPED)
-    assert path_for(tmp_path) == tmp_path / ".claude" / "debtplan.json"
-    assert read_config(tmp_path) == Config(("build",), {})
+    That(path_for(tmp_path)).equals(tmp_path / ".claude" / "debtplan.json")
+    That(read_config(tmp_path)).equals(Config(("build",), {}))
 
 
 def test_a_symlinked_file_is_refused_as_data(tmp_path: Path) -> None:
@@ -116,7 +117,7 @@ def _universe(root: Path, ledger: Path, *extra: str, capsys: pytest.CaptureFixtu
         The number of files in the universe.
 
     """
-    assert main(["plan", "--root", str(root), "--ledger", str(ledger), *extra]) == EXIT_OK
+    That(main(["plan", "--root", str(root), "--ledger", str(ledger), *extra])).equals(EXIT_OK)
     said = capsys.readouterr().err
     return int(said.split("universe ")[1].split(" file")[0])
 
@@ -127,9 +128,9 @@ def test_the_repository_s_exclusions_apply_without_a_flag(
     """A directory the file names is skipped on every run, so two runs agree."""
     _no_worktrees(monkeypatch)
     ledger = _repo(tmp_path)
-    assert _universe(tmp_path, ledger, capsys=capsys) == len(("leaf.py", "build/gen.py"))
+    That(_universe(tmp_path, ledger, capsys=capsys)).equals(len(("leaf.py", "build/gen.py")))
     _declare(tmp_path, _BUILD_SKIPPED)
-    assert _universe(tmp_path, ledger, capsys=capsys) == len(("leaf.py",))
+    That(_universe(tmp_path, ledger, capsys=capsys)).equals(len(("leaf.py",)))
 
 
 def test_a_flag_adds_to_the_file_and_never_un_skips_it(
@@ -141,7 +142,7 @@ def test_a_flag_adds_to_the_file_and_never_un_skips_it(
     (tmp_path / "other").mkdir()
     (tmp_path / "other" / "o.py").write_text("z = 1\n", encoding="utf-8")
     _declare(tmp_path, _BUILD_SKIPPED)
-    assert _universe(tmp_path, ledger, "--exclude", "other", capsys=capsys) == len(("leaf.py",))
+    That(_universe(tmp_path, ledger, "--exclude", "other", capsys=capsys)).equals(len(("leaf.py",)))
 
 
 def test_a_malformed_repository_file_refuses_the_whole_run(
@@ -151,8 +152,8 @@ def test_a_malformed_repository_file_refuses_the_whole_run(
     _no_worktrees(monkeypatch)
     ledger = _repo(tmp_path)
     _declare(tmp_path, '{"excludes": ["build"]}')
-    assert main(["plan", "--root", str(tmp_path), "--ledger", str(ledger)]) == EXIT_CANNOT
-    assert "unknown key(s)" in capsys.readouterr().err
+    That(main(["plan", "--root", str(tmp_path), "--ledger", str(ledger)])).equals(EXIT_CANNOT)
+    Having(capsys.readouterr().err).contains("unknown key(s)")
 
 
 def test_a_flag_resolution_wins_over_the_file_s_for_the_same_name(
@@ -172,5 +173,5 @@ def test_a_flag_resolution_wins_over_the_file_s_for_the_same_name(
 
     monkeypatch.setattr("mikemol.debtplan.cli.plan", spy)
     argv = ["plan", "--root", str(tmp_path), "--ledger", str(ledger), "--resolutions", str(flagged)]
-    assert main(argv) == EXIT_CANNOT
-    assert seen == {"a": "from_flag.py", "b": "b.py"}
+    That(main(argv)).equals(EXIT_CANNOT)
+    That(seen).equals({"a": "from_flag.py", "b": "b.py"})

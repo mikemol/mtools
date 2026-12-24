@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.debtplan.resolutions import ResolutionsError, parse_resolutions, read_resolutions
 
@@ -17,12 +18,12 @@ if TYPE_CHECKING:
 def test_an_object_of_names_to_paths_is_read() -> None:
     """Each declared name keeps the path it is declared to mean."""
     got = parse_resolutions('{"a": "tools/a.py", "b.c": "p/b/c.py"}', "r.json")
-    assert got == {"a": "tools/a.py", "b.c": "p/b/c.py"}
+    That(got).equals({"a": "tools/a.py", "b.c": "p/b/c.py"})
 
 
 def test_an_empty_object_declares_nothing() -> None:
     """No declarations is a valid file."""
-    assert parse_resolutions("{}", "r.json") == {}
+    That(parse_resolutions("{}", "r.json")).equals({})
 
 
 def test_text_that_is_not_json_is_refused_naming_the_file() -> None:
@@ -47,7 +48,7 @@ def test_a_file_is_read_and_parsed(tmp_path: Path) -> None:
     """The reader parses what is on disk, naming the file in a refusal."""
     path = tmp_path / "r.json"
     path.write_text('{"a": "x/a.py"}', encoding="utf-8")
-    assert read_resolutions(path) == {"a": "x/a.py"}
+    That(read_resolutions(path)).equals({"a": "x/a.py"})
     path.write_text("[]", encoding="utf-8")
     with pytest.raises(ResolutionsError, match=str(path)):
         read_resolutions(path)

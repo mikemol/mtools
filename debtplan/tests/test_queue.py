@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That
 from mikemol.pathsforward.store import UnreadableStateError
 
 from mikemol.debtplan.queue import EXIT_REFUSED, Card, Queue
@@ -24,7 +25,7 @@ def _real(tmp_path: Path) -> Queue:
     """
     queue = Queue(tmp_path / "pf.json")
     code, _ = queue.run("--init")
-    assert code == 0
+    That(code).equals(0)
     return queue
 
 
@@ -37,8 +38,8 @@ def test_the_state_file_comes_first_then_the_arguments() -> None:
         return 0
 
     result = Queue(Path("/s/pf.json"), runner).run("--add", "title")
-    assert seen == [["--state", "/s/pf.json", "--add", "title"]]
-    assert result == (0, "")
+    That(seen).equals([["--state", "/s/pf.json", "--add", "title"]])
+    That(result).equals((0, ""))
 
 
 def test_the_writers_exit_code_is_returned() -> None:
@@ -47,7 +48,7 @@ def test_the_writers_exit_code_is_returned() -> None:
     def runner(_argv: list[str]) -> int:
         return THREE
 
-    assert Queue(Path("/s/pf.json"), runner).run("--x")[0] == THREE
+    That(Queue(Path("/s/pf.json"), runner).run("--x")[0]).equals(THREE)
 
 
 def test_standard_output_and_error_are_captured_together_in_order() -> None:
@@ -58,7 +59,7 @@ def test_standard_output_and_error_are_captured_together_in_order() -> None:
         sys.stderr.write("err\n")
         return 0
 
-    assert Queue(Path("/s/pf.json"), runner).run() == (0, "out\nerr\n")
+    That(Queue(Path("/s/pf.json"), runner).run()).equals((0, "out\nerr\n"))
 
 
 @pytest.mark.parametrize("code", [0, 2, THREE])
@@ -68,7 +69,7 @@ def test_a_system_exit_with_an_integer_code_is_that_code(code: int) -> None:
     def runner(_argv: list[str]) -> int:
         raise SystemExit(code)
 
-    assert Queue(Path("/s/pf.json"), runner).run()[0] == code
+    That(Queue(Path("/s/pf.json"), runner).run()[0]).equals(code)
 
 
 @pytest.mark.parametrize("code", [None, "words"])
@@ -78,7 +79,7 @@ def test_a_system_exit_without_an_integer_code_is_refused(code: str | None) -> N
     def runner(_argv: list[str]) -> int:
         raise SystemExit(code)
 
-    assert Queue(Path("/s/pf.json"), runner).run()[0] == EXIT_REFUSED
+    That(Queue(Path("/s/pf.json"), runner).run()[0]).equals(EXIT_REFUSED)
 
 
 def test_cards_are_keyed_by_the_file_between_the_prefix_and_the_count(tmp_path: Path) -> None:
@@ -87,14 +88,14 @@ def test_cards_are_keyed_by_the_file_between_the_prefix_and_the_count(tmp_path: 
     queue.run("--add", "t: a.py (3 findings)")
     queue.run("--add", "an unrelated card")
     queue.run("--add", "t: dir/b.py (1 findings)")
-    assert queue.cards("t: ") == {"a.py": Card("W1", "ready"), "dir/b.py": Card("W3", "ready")}
+    That(queue.cards("t: ")).equals({"a.py": Card("W1", "ready"), "dir/b.py": Card("W3", "ready")})
 
 
 def test_a_title_with_no_count_keys_by_the_rest_of_the_title(tmp_path: Path) -> None:
     """With no ` (` the whole remainder is the file."""
     queue = _real(tmp_path)
     queue.run("--add", "t: c.py")
-    assert queue.cards("t: ") == {"c.py": Card("W1", "ready")}
+    That(queue.cards("t: ")).equals({"c.py": Card("W1", "ready")})
 
 
 def test_a_card_reads_back_its_current_status(tmp_path: Path) -> None:
@@ -102,14 +103,14 @@ def test_a_card_reads_back_its_current_status(tmp_path: Path) -> None:
     queue = _real(tmp_path)
     queue.run("--add", "t: a.py (1 findings)")
     queue.run("--update", "W1", "--status", "working")
-    assert queue.cards("t: ")["a.py"] == Card("W1", "working")
+    That(queue.cards("t: ")["a.py"]).equals(Card("W1", "working"))
 
 
 def test_no_card_matches_a_prefix_nothing_starts_with(tmp_path: Path) -> None:
     """An unmatched prefix reads no cards."""
     queue = _real(tmp_path)
     queue.run("--add", "t: a.py (1 findings)")
-    assert queue.cards("zzz: ") == {}
+    That(queue.cards("zzz: ")).equals({})
 
 
 def test_an_unreadable_state_file_is_refused_not_read_as_no_cards(tmp_path: Path) -> None:

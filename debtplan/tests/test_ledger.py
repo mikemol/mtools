@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.debtplan.ledger import LedgerError, parse_ledger, read_ledger
 
@@ -18,17 +19,17 @@ BIG = 10**12
 
 def test_a_ledger_of_file_to_count_is_read() -> None:
     """Each file path maps to its count of findings."""
-    assert parse_ledger('{"a.py": 2, "b.py": 1}', "ledger") == {"a.py": 2, "b.py": 1}
+    That(parse_ledger('{"a.py": 2, "b.py": 1}', "ledger")).equals({"a.py": 2, "b.py": 1})
 
 
 def test_an_empty_ledger_is_an_empty_plan_not_a_refusal() -> None:
     """An object with no rows is a repository with nothing to pay down."""
-    assert parse_ledger("{}", "ledger") == {}
+    That(parse_ledger("{}", "ledger")).equals({})
 
 
 def test_a_large_count_is_kept_exactly() -> None:
     """The count is an integer, not narrowed to a smaller type."""
-    assert parse_ledger(f'{{"a.py": {BIG}}}', "ledger") == {"a.py": BIG}
+    That(parse_ledger(f'{{"a.py": {BIG}}}', "ledger")).equals({"a.py": BIG})
 
 
 def test_text_that_is_not_json_is_refused_naming_the_source() -> None:
@@ -61,7 +62,7 @@ def test_read_ledger_reads_the_file_at_the_path(tmp_path: Path) -> None:
     """The file's text is parsed, and a refusal names the path."""
     good = tmp_path / "good.json"
     good.write_text('{"a.py": 4}', encoding="utf-8")
-    assert read_ledger(good) == {"a.py": 4}
+    That(read_ledger(good)).equals({"a.py": 4})
     bad = tmp_path / "bad.json"
     bad.write_text("[]", encoding="utf-8")
     with pytest.raises(LedgerError, match=str(bad).replace(".", r"\.")):

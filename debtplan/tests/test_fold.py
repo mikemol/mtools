@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, holds, needed
 from mikemol.pathsforward.model import strlist, text
 from mikemol.pathsforward.store import load
 
@@ -43,7 +44,7 @@ def _chain() -> Plan:
 
 def _minted(tmp_path: Path) -> Queue:
     queue = Queue(tmp_path / "pf.json")
-    assert queue.run("--init")[0] == 0
+    That(queue.run("--init")[0]).equals(0)
     mint(_chain(), queue, Style(PREFIX))
     return queue
 
@@ -59,10 +60,10 @@ def test_the_survey_names_the_open_cards_and_the_set_difference_both_ways(tmp_pa
     """Three cards, the ledger the same three files: nothing on either side alone."""
     queue = _minted(tmp_path)
     seen = survey(queue, _chain(), Style(PREFIX))
-    assert set(seen.cards) == {"a.py", "b.py", "c.py"}
-    assert seen.agrees
-    assert not seen.only_cards
-    assert not seen.only_ledger
+    That(set(seen.cards)).equals({"a.py", "b.py", "c.py"})
+    needed(seen.agrees)
+    holds(not seen.only_cards)
+    holds(not seen.only_ledger)
 
 
 def test_a_card_the_ledger_does_not_account_for_refuses_the_fold_and_writes_nothing(
@@ -71,19 +72,19 @@ def test_a_card_the_ledger_does_not_account_for_refuses_the_fold_and_writes_noth
     """A ledger without c.py would lose c's debt: refused, the cards all still open."""
     queue = _minted(tmp_path)
     short = Plan(_chain().rows[:2], {})
-    assert survey(queue, short, Style(PREFIX)).only_cards == ("c.py",)
+    That(survey(queue, short, Style(PREFIX)).only_cards).equals(("c.py",))
     with pytest.raises(MintRefusedError):
         fold(short, queue, Style(PREFIX), IDIOM, HOW)
-    assert not queue.cards(Style(PREFIX).idiom)
-    assert len(queue.cards(PREFIX)) == THREE
+    holds(not queue.cards(Style(PREFIX).idiom))
+    That(len(queue.cards(PREFIX))).equals(THREE)
 
 
 def test_a_fold_mints_the_idiom_card_and_drops_every_per_file_card_onto_it(tmp_path: Path) -> None:
     """Three cards become one: the file cards leave the queue, the idiom card stays."""
     queue = _minted(tmp_path)
-    assert fold(_chain(), queue, Style(PREFIX), IDIOM, HOW) == THREE
-    assert not queue.cards(PREFIX)
-    assert set(queue.cards(Style(PREFIX).idiom)) == {IDIOM}
+    That(fold(_chain(), queue, Style(PREFIX), IDIOM, HOW)).equals(THREE)
+    holds(not queue.cards(PREFIX))
+    That(set(queue.cards(Style(PREFIX).idiom))).equals({IDIOM})
 
 
 def test_a_second_fold_drops_and_mints_nothing_new(tmp_path: Path) -> None:
@@ -91,17 +92,17 @@ def test_a_second_fold_drops_and_mints_nothing_new(tmp_path: Path) -> None:
     queue = _minted(tmp_path)
     fold(_chain(), queue, Style(PREFIX), IDIOM, HOW)
     before = [text(r, "symbol") for r in load(queue.state).waypoints]
-    assert fold(_chain(), queue, Style(PREFIX), IDIOM, HOW) == 0
-    assert [text(r, "symbol") for r in load(queue.state).waypoints] == before
+    That(fold(_chain(), queue, Style(PREFIX), IDIOM, HOW)).equals(0)
+    That([text(r, "symbol") for r in load(queue.state).waypoints]).equals(before)
 
 
 def test_a_done_per_file_card_is_left_where_it_is(tmp_path: Path) -> None:
     """A card that records finished work is not an open work item and is not folded."""
     queue = _minted(tmp_path)
     leaf = queue.cards(PREFIX)["c.py"]
-    assert queue.run("--update", leaf.symbol, "--status", "done")[0] == 0
-    assert fold(_chain(), queue, Style(PREFIX), IDIOM, HOW) == TWO
-    assert _status(queue, leaf.symbol) == "done"
+    That(queue.run("--update", leaf.symbol, "--status", "done")[0]).equals(0)
+    That(fold(_chain(), queue, Style(PREFIX), IDIOM, HOW)).equals(TWO)
+    That(_status(queue, leaf.symbol)).equals("done")
 
 
 def test_no_edge_is_left_pointing_at_a_folded_card(tmp_path: Path) -> None:
@@ -110,5 +111,5 @@ def test_no_edge_is_left_pointing_at_a_folded_card(tmp_path: Path) -> None:
     fold(_chain(), queue, Style(PREFIX), IDIOM, HOW)
     live = {text(r, "symbol") for r in load(queue.state).waypoints}
     for record in load(queue.state).waypoints:
-        assert set(strlist(record, "blocked_on")) <= live
-        assert set(strlist(record, "enables")) <= live
+        holds(set(strlist(record, "blocked_on")) <= live)
+        holds(set(strlist(record, "enables")) <= live)

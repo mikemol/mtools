@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 from mikemol.pathwalk.walk import WorktreeRefusedError
 
 from mikemol.debtplan.universe import Universe, python_files
@@ -38,7 +39,7 @@ def test_files_are_relative_sorted_and_use_forward_slashes(
     """Whatever order the walk found them in, the paths come back relative to the root, sorted."""
     _worktrees(monkeypatch, [])
     _plant(tmp_path, "z.py", "b/y.py", "a.py", "b/x.py")
-    assert python_files(tmp_path) == Universe(("a.py", "b/x.py", "b/y.py", "z.py"), 0, 0, 0, 0)
+    That(python_files(tmp_path)).equals(Universe(("a.py", "b/x.py", "b/y.py", "z.py"), 0, 0, 0, 0))
 
 
 def test_a_named_directory_is_left_out_and_counted(
@@ -47,14 +48,14 @@ def test_a_named_directory_is_left_out_and_counted(
     """`exclude` prunes by directory name and the count says one directory went."""
     _worktrees(monkeypatch, [])
     _plant(tmp_path, "build/gen.py", "keep.py")
-    assert python_files(tmp_path, ["build"]) == Universe(("keep.py",), 0, 0, 0, 1)
+    That(python_files(tmp_path, ["build"])).equals(Universe(("keep.py",), 0, 0, 0, 1))
 
 
 def test_no_exclude_prunes_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """There is no default list: `build/` is read unless the caller names it."""
     _worktrees(monkeypatch, [])
     _plant(tmp_path, "build/gen.py", "keep.py")
-    assert python_files(tmp_path) == Universe(("build/gen.py", "keep.py"), 0, 0, 0, 0)
+    That(python_files(tmp_path)).equals(Universe(("build/gen.py", "keep.py"), 0, 0, 0, 0))
 
 
 def test_a_worktree_copy_of_the_tree_is_skipped_and_counted(
@@ -64,7 +65,7 @@ def test_a_worktree_copy_of_the_tree_is_skipped_and_counted(
     copy = tmp_path / "copy"
     _plant(tmp_path, "copy/c.py", "main.py")
     _worktrees(monkeypatch, [copy.resolve()])
-    assert python_files(tmp_path) == Universe(("main.py",), 1, 0, 0, 0)
+    That(python_files(tmp_path)).equals(Universe(("main.py",), 1, 0, 0, 0))
 
 
 def test_a_virtual_environment_is_pruned_and_counted(
@@ -74,7 +75,7 @@ def test_a_virtual_environment_is_pruned_and_counted(
     _worktrees(monkeypatch, [])
     _plant(tmp_path, "env/lib/x.py", "a.py")
     (tmp_path / "env" / "pyvenv.cfg").write_text("home = /usr\n", encoding="utf-8")
-    assert python_files(tmp_path) == Universe(("a.py",), 0, 0, 1, 0)
+    That(python_files(tmp_path)).equals(Universe(("a.py",), 0, 0, 1, 0))
 
 
 def test_a_symlinked_directory_is_counted_and_not_followed(
@@ -84,7 +85,7 @@ def test_a_symlinked_directory_is_counted_and_not_followed(
     _worktrees(monkeypatch, [])
     _plant(tmp_path, "pkg/a.py")
     (tmp_path / "link").symlink_to(tmp_path / "pkg")
-    assert python_files(tmp_path) == Universe(("pkg/a.py",), 0, 1, 0, 0)
+    That(python_files(tmp_path)).equals(Universe(("pkg/a.py",), 0, 1, 0, 0))
 
 
 def test_a_directory_git_cannot_describe_is_refused(tmp_path: Path) -> None:
