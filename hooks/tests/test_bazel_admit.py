@@ -8,17 +8,18 @@ import io
 import stat
 from typing import TYPE_CHECKING
 
-from mikemol.hooks import bazel_admit, host_facts
+import pytest
+
+from mikemol.hooks import bazel_admit, host_facts, runproc
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
     from pathlib import Path
 
-    import pytest
-
 REAL = "/real/bazel"
 BUILD_MB = bazel_admit.HEAVY_MB["build"]
 BAZEL_FAILED = 7
+EX_TEMPFAIL = 75
 
 
 class _Exec:
@@ -39,7 +40,7 @@ class _Exec:
         return self.code
 
 
-def _supports(argv: Sequence[str]) -> str | None:
+def _supports(argv: Sequence[str]) -> bazel_admit.Probed:
     """Answer the capabilities query as a membudget with the zram gate does.
 
     Returns:
@@ -47,21 +48,21 @@ def _supports(argv: Sequence[str]) -> str | None:
 
     """
     assert argv[1] == "capabilities"
-    return "zram-gate\n"
+    return bazel_admit.Capable("zram-gate\n")
 
 
-def _too_old(argv: Sequence[str]) -> str | None:
+def _too_old(argv: Sequence[str]) -> bazel_admit.Probed:
     """Answer the capabilities query as an older membudget does: with its usage and exit 2.
 
     Returns:
-        None, the probe's word for a command that did not succeed.
+        the probe's word for a program that does not know the query.
 
     """
     del argv
-    return None
+    return bazel_admit.NotUnderstood(bazel_admit.EXIT_USAGE)
 
 
-def _other(argv: Sequence[str]) -> str | None:
+def _other(argv: Sequence[str]) -> bazel_admit.Probed:
     """Answer the query with capabilities that do not include the gate.
 
     Returns:
@@ -69,18 +70,29 @@ def _other(argv: Sequence[str]) -> str | None:
 
     """
     del argv
-    return "something-else\n"
+    return bazel_admit.Capable("something-else\n")
 
 
-def _empty(argv: Sequence[str]) -> str | None:
+def _empty(argv: Sequence[str]) -> bazel_admit.Probed:
     """Answer the query successfully with nothing.
 
     Returns:
-        the empty string.
+        the empty answer.
 
     """
     del argv
-    return ""
+    return bazel_admit.Capable("")
+
+
+def _crashed(argv: Sequence[str]) -> bazel_admit.Probed:
+    """Answer the query as a membudget that crashed does: no answer, with a cause.
+
+    Returns:
+        the probe's word for a program that gave no answer.
+
+    """
+    del argv
+    return bazel_admit.Failed("exited 1")
 
 
 def _budget(tmp_path: Path) -> Path:
@@ -175,13 +187,66 @@ def test_a_membudget_without_the_zram_gate_is_treated_as_absent_and_said(tmp_pat
         assert str(tool) in note
 
 
-def test_the_capability_probe_gives_stdout_on_success_and_none_otherwise(tmp_path: Path) -> None:
-    """Exit 0 gives the text; a non-zero exit and a missing program give None."""
+def test_the_capability_probe_names_what_came_of_it_by_cause(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Exit 0 gives the text, the usage exit means not understood, and each failure names itself."""
     good = _script(tmp_path / "good", "echo zram-gate")
-    bad = _script(tmp_path / "bad", "echo usage; exit 2")
-    assert bazel_admit.run_probe([str(good)]) == "zram-gate\n"
-    assert bazel_admit.run_probe([str(bad)]) is None
-    assert bazel_admit.run_probe([str(tmp_path / "absent")]) is None
+    usage = _script(tmp_path / "usage", "echo usage; exit 2")
+    crash = _script(tmp_path / "crash", "exit 3")
+    assert bazel_admit.run_probe([str(good)]) == bazel_admit.Capable("zram-gate\n")
+    assert bazel_admit.run_probe([str(usage)]) == bazel_admit.NotUnderstood(bazel_admit.EXIT_USAGE)
+    assert bazel_admit.run_probe([str(crash)]) == bazel_admit.Failed("exited 3")
+    assert bazel_admit.run_probe([str(tmp_path / "absent")]) == bazel_admit.Failed("exited 127")
+
+    def outlast(argv: Sequence[str], timeout: float) -> object:
+        raise runproc.TimeoutExpired(list(argv), timeout)
+
+    monkeypatch.setattr(runproc, "run", outlast)
+    assert bazel_admit.run_probe([str(good)]) == bazel_admit.Failed(
+        f"gave no answer within {bazel_admit.PROBE_TIMEOUT_S} s"
+    )
+
+
+def test_a_probe_that_failed_refuses_the_heavy_command_and_names_the_cause(tmp_path: Path) -> None:
+    """W3037: a found membudget that cannot answer is not 'too old'; the gate stays shut."""
+    tool = _budget(tmp_path)
+    env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
+    with pytest.raises(bazel_admit.UnadmittedError) as caught:
+        bazel_admit.plan(REAL, ["test"], BUILD_MB, env, _crashed)
+    text = str(caught.value)
+    assert "exited 1" in text
+    assert "too old" not in text
+    assert "BAZEL_ADMIT=0" in text
+
+
+BAZEL_EXIT_CODES = frozenset({0, 1, 2, 3, 4, 8, 9, 32, 33, 34, 35, 36, 37, 38})
+"""Bazel's documented exit codes; a caller may branch on any of them, so a refusal avoids them."""
+
+
+def test_the_refusal_code_is_one_bazel_never_returns() -> None:
+    """Exit 4 is bazel's "built, no tests found": a refusal there would read as that to a gate."""
+    assert bazel_admit.EXIT_UNADMITTED not in BAZEL_EXIT_CODES
+    assert bazel_admit.EXIT_UNADMITTED == EX_TEMPFAIL
+
+
+def test_admit_refuses_without_starting_bazel_when_the_probe_failed_and_the_bypass_still_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The refusal exits 75 and executes nothing; the stated bypass remains the way around it."""
+    monkeypatch.chdir(tmp_path)
+    tool = _budget(tmp_path)
+    run, err = _Exec(), io.StringIO()
+    env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
+    code = bazel_admit.admit([REAL, "build", "//..."], env, run, err, _crashed)
+    assert code == bazel_admit.EXIT_UNADMITTED
+    assert run.runs == []
+    assert "exited 1" in err.getvalue()
+    assert "too old" not in err.getvalue()
+    bypass, quiet = _Exec(), io.StringIO()
+    skip = {**env, bazel_admit.BYPASS_ENV: "0"}
+    assert bazel_admit.admit([REAL, "build", "//..."], skip, bypass, quiet, _crashed) == 0
+    assert bypass.runs[0][0] == [REAL, "build", "//..."]
 
 
 def test_a_light_verb_is_executed_as_given() -> None:
@@ -381,11 +446,13 @@ def test_the_wrapper_finds_the_tool_in_the_real_checkouts_venv_and_not_without_i
     tool.chmod(stat.S_IRWXU)
     monkeypatch.setenv("BAZEL_REAL", "/real/bazel")
     monkeypatch.setenv("MIKEMOL_REAL_ROOT", str(real))
-    assert bazel_admit.run_probe(["/bin/sh", str(wrapper), "test", "//t"]) == (
+    assert bazel_admit.run_probe(["/bin/sh", str(wrapper), "test", "//t"]) == bazel_admit.Capable(
         "admit -- /real/bazel test //t\n"
     )
     monkeypatch.delenv("MIKEMOL_REAL_ROOT")
-    assert bazel_admit.run_probe(["/bin/sh", str(wrapper), "test", "//t"]) is None
+    assert isinstance(
+        bazel_admit.run_probe(["/bin/sh", str(wrapper), "test", "//t"]), bazel_admit.Failed
+    )
 
 
 def test_admit_runs_a_heavy_verb_with_the_services_off_when_the_endpoint_refuses(

@@ -6731,13 +6731,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_membudget_without_the_zram_gate_is_treated_as_absent_and_said},
 }
 
-@misc{hooks-bazel-admit-capability-probe-gives-stdout-on-success-and-none-otherwise,
-  section = {bazel-admit},
-  title  = {Exit 0 gives the text; a non-zero exit and a missing program give None},
-  claim  = {Exit 0 gives the text; a non-zero exit and a missing program give None.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_capability_probe_gives_stdout_on_success_and_none_otherwise},
-}
-
 @misc{hooks-bazel-admit-heavy-verb-without-a-usable-membudget-still-runs-and-says-so,
   section = {bazel-admit},
   title  = {The gate guards a known failure; a missing guard must not also stop all work},
@@ -21752,4 +21745,33 @@
   title  = {`dist_is_new` answers 0 for a dist HEAD lacks and 1 for one it holds},
   claim  = {`dist_is_new` answers 0 for a dist HEAD lacks and 1 for one it holds.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_dist_venv.py -k test_the_new_dist_check_is_the_functions_and_names_the_population_once},
+}
+
+@misc{hooks-bazel-admit-capability-probe-names-what-came-of-it-by-cause,
+  section = {bazel_admit},
+  title  = {Exit 0 gives the text, the usage exit means not understood, and each failure names itself},
+  claim  = {Exit 0 gives the text, the usage exit means not understood, and each failure names
+            itself.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_capability_probe_names_what_came_of_it_by_cause},
+}
+
+@misc{hooks-bazel-admit-probe-that-failed-refuses-the-heavy-command-and-names-the-cause,
+  section = {bazel_admit},
+  title  = {W3037: a found membudget that cannot answer is not 'too old'; the gate stays shut},
+  claim  = {W3037: a found membudget that cannot answer is not 'too old'; the gate stays shut.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_probe_that_failed_refuses_the_heavy_command_and_names_the_cause},
+}
+
+@misc{hooks-bazel-admit-refusal-code-is-one-bazel-never-returns,
+  section = {bazel_admit},
+  title  = {Exit 4 is bazel's "built, no tests found": a refusal there would read as that to a gate},
+  claim  = {Exit 4 is bazel's "built, no tests found": a refusal there would read as that to a gate.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_refusal_code_is_one_bazel_never_returns},
+}
+
+@misc{hooks-bazel-admit-admit-refuses-without-starting-bazel-when-the-probe-failed-and-the-bypass-still-runs,
+  section = {bazel_admit},
+  title  = {The refusal exits 75 and executes nothing; the stated bypass remains the way around it},
+  claim  = {The refusal exits 75 and executes nothing; the stated bypass remains the way around it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_admit_refuses_without_starting_bazel_when_the_probe_failed_and_the_bypass_still_runs},
 }

@@ -965,6 +965,12 @@ src/mikemol/hooks/bazel_admit.py|off-flags-not-after-the-verb|    return \[\*arg
 src/mikemol/hooks/bazel_admit.py|light-verb-probed-too|    address = service_address\(directory\) if verb in SERVICE_VERBS else None|    address = service_address(directory)|def=degrade
 src/mikemol/hooks/bazel_admit.py|nearest-bazelrc-ignored|        if rc\.is_file\(\):|        if False:|def=service_address
 src/mikemol/hooks/bazel_admit.py|degrade-never-applied|    args, down = degrade\(args, Path\.cwd\(\)\)|    down = None|def=admit
+src/mikemol/hooks/bazel_admit.py|a-failed-probe-is-read-as-too-old|    if isinstance\(answer, Failed\):|    if False:|def=plan
+src/mikemol/hooks/bazel_admit.py|an-unadmitted-command-exits-clean|        return EXIT_UNADMITTED|        return 0|def=admit
+src/mikemol/hooks/bazel_admit.py|the-usage-exit-is-a-failure|    if done\.returncode == EXIT_USAGE:|    if False:|def=run_probe
+src/mikemol/hooks/bazel_admit.py|a-nonzero-exit-reads-as-capable|    if done\.returncode == 0:|    if True:|def=run_probe
+src/mikemol/hooks/bazel_admit.py|the-refusal-code-is-bazels-no-tests-code|EXIT_UNADMITTED = 75|EXIT_UNADMITTED = 4|
+src/mikemol/hooks/bazel_admit.py|a-timeout-does-not-name-its-bound|        return Failed\(f"gave no answer within \{PROBE_TIMEOUT_S\} s"\)|        return Failed("gave no answer")|def=run_probe
 src/mikemol/hooks/ratchet_hook.py|relative-dir-accepted|    if not spec\.tree\.startswith\(_ABSOLUTE_START\):|    if False:|def=unsound_reason
 src/mikemol/hooks/ratchet_hook.py|empty-name-accepted|    if not spec\.name\.strip\(\):|    if False:|def=unsound_reason
 src/mikemol/hooks/ratchet_emit.py|sent-reported-as-a-boolean|    sent = len\(rows\) if emit\(rows, os\.environ, spawn\) else 0|    sent = emit(rows, os.environ, spawn)|def=main

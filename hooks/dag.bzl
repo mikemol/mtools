@@ -1738,7 +1738,8 @@ GRAPH = {
     "tests/test_bazel_admit.py": {
       "imports": [
         "src/mikemol/hooks/bazel_admit.py",
-        "src/mikemol/hooks/host_facts.py"
+        "src/mikemol/hooks/host_facts.py",
+        "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
       "typing_only": []

@@ -32,6 +32,16 @@ is treated as absent.
 bazel with a note and no zram gate (the gate lives in membudget). `BAZEL_ADMIT=0` bypasses it,
 stated on stderr. A value the caller already set for either variable is theirs and is kept.
 
+⚑ A PROBE THAT FAILED IS NOT A MEMBUDGET THAT IS TOO OLD (W3037): "too old" is what a membudget
+that does not know `capabilities` says, by its usage exit (2). A found membudget that cannot be
+run, does not answer within the probe's bound, or exits any other non-zero status has told us
+nothing about the gate, and opening the gate under the wrong cause is the failure the gate exists
+for (a full zram remounts /var/tmp read-only). So that case REFUSES the heavy command, exit 75
+(EX_TEMPFAIL: not started, state unknown, try again), naming the true cause and the bypass; it is
+never read as an absent gate. ⚑ THE WRAPPER'S EXIT CODES PASS THROUGH TO CALLERS THAT BRANCH ON
+BAZEL'S OWN (exit 4 is bazel's "built, no tests found"), so a refusal uses a code bazel never
+returns; tests/test_bazel_admit.py pins bazel's documented set and holds this one outside it.
+
 ⚑ THE WRAPPER FAILS OPEN WHEN THIS TOOL IS NOT BUILT: building this tool needs bazel, which would
 need the wrapper, which needs the tool.
 
@@ -44,6 +54,7 @@ import shutil
 import socket
 import sys
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
@@ -135,6 +146,7 @@ BYPASS_ENV = "BAZEL_ADMIT"
 MAX_WAIT_ENV = "BAZEL_ADMIT_MAX_WAIT_S"
 TRACE_ENV = "BAZEL_ADMIT_TRACE"
 EXIT_DEFERRED = 3
+EXIT_UNADMITTED = 75
 EXIT_USAGE = 2
 SEPARATOR = "--"
 INSTALL_FLAG = "--install"
@@ -167,7 +179,35 @@ exec "$BAZEL_REAL" "$@"
 """
 
 Execute = Callable[[Sequence[str], Mapping[str, str]], int]
-Probe = Callable[[Sequence[str]], str | None]
+
+
+@dataclass(frozen=True)
+class Capable:
+    """The probe ran and exited 0: `text` is what it printed."""
+
+    text: str
+
+
+@dataclass(frozen=True)
+class NotUnderstood:
+    """The probe ran and exited with the usage status: the program does not know the query."""
+
+    code: int
+
+
+@dataclass(frozen=True)
+class Failed:
+    """The probe gave no answer: it could not run, outlasted its bound, or exited otherwise."""
+
+    cause: str
+
+
+Probed = Capable | NotUnderstood | Failed
+Probe = Callable[[Sequence[str]], Probed]
+
+
+class UnadmittedError(Exception):
+    """A heavy command that must not start, because the gate's state could not be read."""
 
 
 def verb_of(args: Sequence[str]) -> str | None:
@@ -190,18 +230,31 @@ def estimate_mb(verb: str | None) -> int | None:
     return HEAVY_MB.get(verb) if verb is not None else None
 
 
-def run_probe(argv: Sequence[str]) -> str | None:
-    """Run a short query command and return its stdout.
+def run_probe(argv: Sequence[str]) -> Probed:
+    """Run a short query command and say what came of it, by cause.
+
+    ⚑ THE THREE OUTCOMES ARE KEPT APART (W3037): this once returned None for all of "could not
+    run", "timed out" and "exited non-zero", and `plan` read None as "too old", so a membudget that
+    was slow or crashed opened the zram gate under a note that blamed its age. The wall bound is a
+    backstop that REPORTS (the cause names it); it does not decide that the gate is absent.
 
     Returns:
-        stdout when it exited 0, None when it could not run, timed out or exited non-zero.
+        `Capable` with stdout when it exited 0, `NotUnderstood` when it exited with the usage
+        status, `Failed` naming the cause for a program that could not run, did not answer within
+        PROBE_TIMEOUT_S, or exited any other non-zero status.
 
     """
     try:
         done = runproc.run(argv, timeout=PROBE_TIMEOUT_S)
-    except (OSError, runproc.TimeoutExpired):
-        return None
-    return done.stdout if done.returncode == 0 else None
+    except OSError as problem:
+        return Failed(f"could not be run: {problem}")
+    except runproc.TimeoutExpired:
+        return Failed(f"gave no answer within {PROBE_TIMEOUT_S} s")
+    if done.returncode == 0:
+        return Capable(done.stdout)
+    if done.returncode == EXIT_USAGE:
+        return NotUnderstood(done.returncode)
+    return Failed(f"exited {done.returncode}")
 
 
 def plan(
@@ -215,12 +268,25 @@ def plan(
         bound only when the caller names one), and a note to say when no usable membudget was
         found.
 
+    Raises:
+        UnadmittedError: when a membudget was found but its capability probe gave no answer, so
+            the gate's state is unknown and the command must not start ungated.
+
     """
     budget = tool_path.find(MEMBUDGET, MEMBUDGET_ENV, Path.cwd(), env)
     if budget is None:
         note = f"bazel-admit: {MEMBUDGET} not found; running without admission or a zram gate"
         return [real, *args], dict(env), note
-    if CAPABILITY not in (probe([str(budget), "capabilities"]) or "").split():
+    answer = probe([str(budget), "capabilities"])
+    if isinstance(answer, Failed):
+        msg = (
+            f"bazel-admit: {budget} capabilities {answer.cause}, so whether the zram gate is "
+            f"there is unknown; not starting `{verb_of(args)}` ungated "
+            f"(BAZEL_ADMIT=0 runs it without admission)"
+        )
+        raise UnadmittedError(msg)
+    listed = answer.text.split() if isinstance(answer, Capable) else []
+    if CAPABILITY not in listed:
         note = f"bazel-admit: {budget} has no {CAPABILITY} (too old); running without a zram gate"
         return [real, *args], dict(env), note
     gated = {ZRAM_MAX_ENV: str(host_facts.REFUSE_FRACTION), **env}
@@ -255,7 +321,11 @@ def admit(
     args, down = degrade(args, Path.cwd())
     if down:
         err.write(f"{down}\n")
-    command, gated, note = plan(real, args, mb, env, probe)
+    try:
+        command, gated, note = plan(real, args, mb, env, probe)
+    except UnadmittedError as refusal:
+        err.write(f"{refusal}\n")
+        return EXIT_UNADMITTED
     if note:
         err.write(f"{note}\n")
     if env.get(TRACE_ENV):

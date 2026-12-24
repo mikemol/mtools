@@ -248,6 +248,102 @@ mutant_site(
     ],
 )
 
+mutant_site(
+    name = "declared_a-failed-probe-is-read-as-too-old",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::a-failed-probe-is-read-as-too-old",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+    ],
+)
+
+mutant_site(
+    name = "declared_an-unadmitted-command-exits-clean",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::an-unadmitted-command-exits-clean",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+    ],
+)
+
+mutant_site(
+    name = "declared_the-usage-exit-is-a-failure",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::the-usage-exit-is-a-failure",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+    ],
+)
+
+mutant_site(
+    name = "declared_a-nonzero-exit-reads-as-capable",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::a-nonzero-exit-reads-as-capable",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+    ],
+)
+
+mutant_site(
+    name = "declared_the-refusal-code-is-bazels-no-tests-code",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::the-refusal-code-is-bazels-no-tests-code",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+    ],
+)
+
+mutant_site(
+    name = "declared_a-timeout-does-not-name-its-bound",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::a-timeout-does-not-name-its-bound",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+    ],
+)
+
 test_suite(
     name = "suite",
     tests = [
@@ -267,6 +363,12 @@ test_suite(
         ":declared_light-verb-probed-too",
         ":declared_nearest-bazelrc-ignored",
         ":declared_degrade-never-applied",
+        ":declared_a-failed-probe-is-read-as-too-old",
+        ":declared_an-unadmitted-command-exits-clean",
+        ":declared_the-usage-exit-is-a-failure",
+        ":declared_a-nonzero-exit-reads-as-capable",
+        ":declared_the-refusal-code-is-bazels-no-tests-code",
+        ":declared_a-timeout-does-not-name-its-bound",
     ],
     tags = ["manual"],
     visibility = ["//hooks/sites:__pkg__"],
