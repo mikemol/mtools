@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from mikemol.expect import That
+
 from mikemol.treeio import ambient, context, contract, edit_snapshot, errors, restore, snapshot
 
 _EXPORTED = [
@@ -35,31 +37,31 @@ _EXPORTED = [
 
 def test_every_exported_name_is_the_split_modules_own_object() -> None:
     """A repointed caller gets the very objects, not copies, so except clauses agree."""
-    assert edit_snapshot.MutationContractError is errors.MutationContractError
-    assert edit_snapshot.AmbientVocabError is errors.AmbientVocabError
-    assert edit_snapshot.Ambient is ambient.Ambient
-    assert edit_snapshot.AmbientConflict is ambient.AmbientConflictError
-    assert edit_snapshot.AmbientConflictError is ambient.AmbientConflictError
-    assert edit_snapshot.IntentConflict is ambient.AmbientConflictError
-    assert edit_snapshot.SANCTIONED_OVERRIDES is ambient.SANCTIONED_OVERRIDES
-    assert edit_snapshot.INTENT is context.INTENT
-    assert edit_snapshot.TENANT is context.TENANT
-    assert edit_snapshot.SNAPSHOT_STATE is context.SNAPSHOT_STATE
-    assert edit_snapshot.naming_tenant is context.naming_tenant
-    assert edit_snapshot.resolve_intent is context.resolve_intent
-    assert edit_snapshot.sanctioned_setters is context.sanctioned_setters
-    assert edit_snapshot.NEAR_MISS_SPELLINGS is contract.NEAR_MISS_SPELLINGS
-    assert edit_snapshot.cli_main is contract.cli_main
-    assert edit_snapshot.guard is contract.guard
-    assert edit_snapshot.require_at_entry is contract.require_at_entry
-    assert edit_snapshot.require_explicit_mutation is contract.require_explicit_mutation
-    assert edit_snapshot.snapshot_once is contract.snapshot_once
-    assert edit_snapshot.snapshot is snapshot.snapshot
-    assert edit_snapshot.announce is snapshot.announce
-    assert edit_snapshot.contents is restore.contents
-    assert edit_snapshot.restore is restore.restore
+    That(edit_snapshot.MutationContractError).is_same(errors.MutationContractError)
+    That(edit_snapshot.AmbientVocabError).is_same(errors.AmbientVocabError)
+    That(edit_snapshot.Ambient).is_same(ambient.Ambient)
+    That(edit_snapshot.AmbientConflict).is_same(ambient.AmbientConflictError)
+    That(edit_snapshot.AmbientConflictError).is_same(ambient.AmbientConflictError)
+    That(edit_snapshot.IntentConflict).is_same(ambient.AmbientConflictError)
+    That(edit_snapshot.SANCTIONED_OVERRIDES).is_same(ambient.SANCTIONED_OVERRIDES)
+    That(edit_snapshot.INTENT).is_same(context.INTENT)
+    That(edit_snapshot.TENANT).is_same(context.TENANT)
+    That(edit_snapshot.SNAPSHOT_STATE).is_same(context.SNAPSHOT_STATE)
+    That(edit_snapshot.naming_tenant).is_same(context.naming_tenant)
+    That(edit_snapshot.resolve_intent).is_same(context.resolve_intent)
+    That(edit_snapshot.sanctioned_setters).is_same(context.sanctioned_setters)
+    That(edit_snapshot.NEAR_MISS_SPELLINGS).is_same(contract.NEAR_MISS_SPELLINGS)
+    That(edit_snapshot.cli_main).is_same(contract.cli_main)
+    That(edit_snapshot.guard).is_same(contract.guard)
+    That(edit_snapshot.require_at_entry).is_same(contract.require_at_entry)
+    That(edit_snapshot.require_explicit_mutation).is_same(contract.require_explicit_mutation)
+    That(edit_snapshot.snapshot_once).is_same(contract.snapshot_once)
+    That(edit_snapshot.snapshot).is_same(snapshot.snapshot)
+    That(edit_snapshot.announce).is_same(snapshot.announce)
+    That(edit_snapshot.contents).is_same(restore.contents)
+    That(edit_snapshot.restore).is_same(restore.restore)
 
 
 def test_all_lists_exactly_the_exported_names() -> None:
     """The public surface is the list, with no stray helper in it."""
-    assert sorted(edit_snapshot.__all__) == sorted(_EXPORTED)
+    That(sorted(edit_snapshot.__all__)).equals(sorted(_EXPORTED))

@@ -37,9 +37,12 @@ Homepage = "https://github.com/mikemol/mtools"
 
 [dependency-groups]
 # ⚑ THE SAME THREE AS THE SIBLINGS (see ratchet/pyproject.toml).
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ `mikemol-expect` STATES THE TESTS' CHECKS (W4102): it raises `AssertionError` itself, so no
+# test module needs the `assert` exemption.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.uv.sources]
+mikemol-expect = { path = "../expect" }
 mikemol-atomicwrite = { path = "../atomicwrite" }
 mikemol-procrun = { path = "../procrun" }
 
@@ -102,7 +105,7 @@ ignore = [
 # installed classifies it with this package's own imports while the sandbox (no venv) puts it in
 # its own block: the ratchet and the per-edit hook then demand opposite layouts of the same file.
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.atomicwrite", "mikemol.procrun"]
+known-third-party = ["mikemol.atomicwrite", "mikemol.expect", "mikemol.procrun"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
@@ -113,9 +116,9 @@ fixture-parentheses = true
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
 # ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
-# nobody chose for it; each line below is one module that needs it.
+# nobody chose for it; each line below is one module that needs it. NO `tests/*` ENTRY: the tests
+# state their checks through `mikemol.expect` (W4102), which raises `AssertionError` itself.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
 # ⚑ `gitrun` names `procrun.proc.Completed` (what `procrun.capture` returns) in a signature and
 # starts no child except through `capture`, so it no longer imports the subprocess module (W2229).
 # ⚑ THE WORKING-TREE BRANCH OF `listdir` IS `glob.glob`, ON PURPOSE: `Path.glob` reads `**`, hidden

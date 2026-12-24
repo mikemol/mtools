@@ -8,6 +8,8 @@ import contextvars
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed, present
+
 from mikemol.treeio.context import SNAPSHOT_STATE, SnapshotState
 from mikemol.treeio.gitrun import git
 from mikemol.treeio.layout import Layout
@@ -63,15 +65,14 @@ def test_a_snapshot_is_a_real_commit_pinned_by_a_ref_that_leaves_the_worktree_al
     (tmp_path / "a.txt").write_text("two", encoding="utf-8")
     before = git(tmp_path, "status", "--porcelain", "--untracked-files=no").stdout
     sha = _fresh(lambda: snapshot("tool target", ["a.txt"], tmp_path))
-    assert sha is not None
-    assert len(sha) == _SHA_LEN
-    assert git(tmp_path, "cat-file", "-t", sha).stdout.strip() == "commit"
-    assert (
+    sha = present(sha)
+    That(len(sha)).equals(_SHA_LEN)
+    That(git(tmp_path, "cat-file", "-t", sha).stdout.strip()).equals("commit")
+    That(
         git(tmp_path, "rev-parse", "--verify", f"refs/edit-snapshots/{sha[:_SHORT]}").stdout.strip()
-        == sha
-    )
-    assert git(tmp_path, "status", "--porcelain", "--untracked-files=no").stdout == before
-    assert (tmp_path / "a.txt").read_text(encoding="utf-8") == "two"
+    ).equals(sha)
+    That(git(tmp_path, "status", "--porcelain", "--untracked-files=no").stdout).equals(before)
+    That((tmp_path / "a.txt").read_text(encoding="utf-8")).equals("two")
 
 
 def test_a_dirty_worktree_snapshots_to_a_stash_commit_and_a_clean_one_to_head(
@@ -83,10 +84,10 @@ def test_a_dirty_worktree_snapshots_to_a_stash_commit_and_a_clean_one_to_head(
     clean = _fresh(lambda: snapshot("clean", [], tmp_path))
     (tmp_path / "a.txt").write_text("two", encoding="utf-8")
     dirty = _fresh(lambda: snapshot("dirty", [], tmp_path))
-    assert clean == head
-    assert dirty is not None
-    assert dirty != head
-    assert git(tmp_path, "show", f"{dirty}:a.txt").stdout == "two"
+    That(clean).equals(head)
+    dirty = present(dirty)
+    That(dirty).not_equals(head)
+    That(git(tmp_path, "show", f"{dirty}:a.txt").stdout).equals("two")
 
 
 def test_there_is_no_snapshot_outside_a_repository_or_before_the_first_commit(
@@ -94,10 +95,10 @@ def test_there_is_no_snapshot_outside_a_repository_or_before_the_first_commit(
 ) -> None:
     """A missing net returns None and never raises, and records nothing in the journal."""
     _isolate(monkeypatch, tmp_path)
-    assert _fresh(lambda: snapshot("nowhere", ["a.txt"], tmp_path)) is None
+    That(_fresh(lambda: snapshot("nowhere", ["a.txt"], tmp_path))).is_same(None)
     git(tmp_path, "init", "-q")
-    assert _fresh(lambda: snapshot("unborn", [], tmp_path)) is None
-    assert not (tmp_path / "scratch" / "edit_snapshot.journal.tsv").exists()
+    That(_fresh(lambda: snapshot("unborn", [], tmp_path))).is_same(None)
+    holds(not (tmp_path / "scratch" / "edit_snapshot.journal.tsv").exists())
 
 
 def test_the_journal_gets_a_header_once_and_a_row_per_snapshot(
@@ -112,12 +113,14 @@ def test_the_journal_gets_a_header_once_and_a_row_per_snapshot(
         .read_text(encoding="utf-8")
         .splitlines()
     )
-    assert lines[:3] == [
-        "# sha\tlabel\tn_paths\tpaths",
-        "# restore:  git checkout <sha> -- <path>...",
-        "# list:     git show --stat <sha>",
-    ]
-    assert lines[3:] == [f"{first}\tone\t2\ta.txt,b/c.txt", f"{second}\ttwo\t0\t"]
+    That(lines[:3]).equals(
+        [
+            "# sha\tlabel\tn_paths\tpaths",
+            "# restore:  git checkout <sha> -- <path>...",
+            "# list:     git show --stat <sha>",
+        ]
+    )
+    That(lines[3:]).equals([f"{first}\tone\t2\ta.txt,b/c.txt", f"{second}\ttwo\t0\t"])
 
 
 def test_a_snapshot_survives_a_journal_it_cannot_write(
@@ -126,7 +129,7 @@ def test_a_snapshot_survives_a_journal_it_cannot_write(
     """Best-effort by construction: a file where the scratch directory belongs breaks nothing."""
     _repo(tmp_path, monkeypatch)
     (tmp_path / "scratch").write_text("in the way", encoding="utf-8")
-    assert _fresh(lambda: snapshot("blocked", ["a.txt"], tmp_path)) is not None
+    present(_fresh(lambda: snapshot("blocked", ["a.txt"], tmp_path)))
 
 
 def test_record_writes_relative_paths_and_caps_the_row_at_forty(tmp_path: Path) -> None:
@@ -137,8 +140,8 @@ def test_record_writes_relative_paths_and_caps_the_row_at_forty(tmp_path: Path) 
     record(here, "abc", "lab", paths)
     row = here.journal.read_text(encoding="utf-8").splitlines()[-1]
     sha, label, count, listed = row.split("\t")
-    assert (sha, label, count) == ("abc", "lab", "50")
-    assert listed.split(",") == [f"f{n}.txt" for n in range(40)]
+    That((sha, label, count)).equals(("abc", "lab", "50"))
+    That(listed.split(",")).equals([f"f{n}.txt" for n in range(40)])
 
 
 def test_untracked_files_are_copied_aside_and_named_in_the_report(
@@ -148,12 +151,12 @@ def test_untracked_files_are_copied_aside_and_named_in_the_report(
     _repo(tmp_path, monkeypatch)
     (tmp_path / "tool.py").write_text("print(1)", encoding="utf-8")
     sha = _fresh(lambda: snapshot("t", ["tool.py", "a.txt", "missing.py"], tmp_path))
-    assert sha is not None
-    assert (tmp_path / "scratch" / ".edit-snapshots" / "tool.py").read_text(
-        encoding="utf-8"
-    ) == "print(1)"
-    assert not (tmp_path / "scratch" / ".edit-snapshots" / "a.txt").exists()
-    assert capsys.readouterr().out == (
+    present(sha)
+    That((tmp_path / "scratch" / ".edit-snapshots" / "tool.py").read_text(encoding="utf-8")).equals(
+        "print(1)"
+    )
+    holds(not (tmp_path / "scratch" / ".edit-snapshots" / "a.txt").exists())
+    That(capsys.readouterr().out).equals(
         "  ⚑ 1 UNTRACKED file(s) copied to scratch/.edit-snapshots/ (git cannot hold them):\n"
         "      cp scratch/.edit-snapshots/tool.py tool.py\n"
     )
@@ -169,11 +172,11 @@ def test_many_untracked_files_are_summarized_after_five(
         (tmp_path / name).write_text(name, encoding="utf-8")
     _fresh(lambda: snapshot("t", names, tmp_path))
     out = capsys.readouterr().out.splitlines()
-    assert out[0].startswith(f"  ⚑ {_MANY} UNTRACKED file(s) copied")
-    assert [ln for ln in out if ln.startswith("      cp ")] == [
-        f"      cp scratch/.edit-snapshots/{n} {n}" for n in names[:5]
-    ]
-    assert out[-1] == "      … and 2 more (see --list)"
+    needed(out[0].startswith(f"  ⚑ {_MANY} UNTRACKED file(s) copied"))
+    That([ln for ln in out if ln.startswith("      cp ")]).equals(
+        [f"      cp scratch/.edit-snapshots/{n} {n}" for n in names[:5]]
+    )
+    That(out[-1]).equals("      … and 2 more (see --list)")
 
 
 def test_copy_untracked_accepts_absolute_paths_and_skips_tracked_and_missing_ones(
@@ -187,7 +190,7 @@ def test_copy_untracked_accepts_absolute_paths_and_skips_tracked_and_missing_one
     saved = _fresh(
         lambda: copy_untracked(here, [tmp_path / "d" / "new.py", "a.txt", "gone.py", "d"])
     )
-    assert saved == [("d/new.py", tmp_path / "scratch" / ".edit-snapshots" / "d" / "new.py")]
+    That(saved).equals([("d/new.py", tmp_path / "scratch" / ".edit-snapshots" / "d" / "new.py")])
 
 
 def test_an_already_copied_file_is_not_overwritten_by_its_damaged_successor(
@@ -204,13 +207,13 @@ def test_an_already_copied_file_is_not_overwritten_by_its_damaged_successor(
         (tmp_path / "tool.py").write_text("DAMAGED", encoding="utf-8")
         second = [rel for rel, _ in copy_untracked(here, ["tool.py"])]
         state = SNAPSHOT_STATE.get()
-        assert state is not None
+        state = present(state)
         return first, second, state.copied
 
-    assert _fresh(twice) == (["tool.py"], [], {"tool.py"})
-    assert (tmp_path / "scratch" / ".edit-snapshots" / "tool.py").read_text(
-        encoding="utf-8"
-    ) == "good"
+    That(_fresh(twice)).equals((["tool.py"], [], {"tool.py"}))
+    That((tmp_path / "scratch" / ".edit-snapshots" / "tool.py").read_text(encoding="utf-8")).equals(
+        "good"
+    )
 
 
 def test_the_copied_set_accumulates_across_calls_so_later_files_are_still_copied(
@@ -227,10 +230,10 @@ def test_the_copied_set_accumulates_across_calls_so_later_files_are_still_copied
         copy_untracked(here, ["a.py"])
         copy_untracked(here, ["b.py"])
         state = SNAPSHOT_STATE.get()
-        assert state is not None
+        state = present(state)
         return state.copied
 
-    assert _fresh(both) == {"a.py", "b.py"}
+    That(_fresh(both)).equals({"a.py", "b.py"})
 
 
 def test_a_copy_that_fails_is_skipped_without_stopping_the_work(
@@ -240,7 +243,7 @@ def test_a_copy_that_fails_is_skipped_without_stopping_the_work(
     _repo(tmp_path, monkeypatch)
     (tmp_path / "tool.py").write_text("t", encoding="utf-8")
     (tmp_path / "scratch").write_text("in the way", encoding="utf-8")
-    assert _fresh(lambda: copy_untracked(Layout(tmp_path), ["tool.py"])) == []
+    That(_fresh(lambda: copy_untracked(Layout(tmp_path), ["tool.py"]))).equals([])
 
 
 def test_snapshot_establishes_the_per_invocation_record_when_none_exists(
@@ -254,11 +257,11 @@ def test_snapshot_establishes_the_per_invocation_record_when_none_exists(
         snapshot("first", [], tmp_path)
         snapshot("second", [], tmp_path)
         state = SNAPSHOT_STATE.get()
-        assert before is None
-        assert state is not None
+        That(before).is_same(None)
+        state = present(state)
         return state.label, state.sha, None
 
-    assert _fresh(direct) == ("first", None, None)
+    That(_fresh(direct)).equals(("first", None, None))
 
 
 def test_announce_says_how_to_recover_or_that_there_is_no_snapshot() -> None:
@@ -266,17 +269,19 @@ def test_announce_says_how_to_recover_or_that_there_is_no_snapshot() -> None:
     heard: list[str] = []
     announce("0123456789abcdef", "tool target", heard.append)
     announce(None, "tool target", heard.append)
-    assert heard == [
-        "snapshot 0123456789ab [tool target] — recover any file with:",
-        "    git checkout 0123456789ab -- <path>",
-        "⚠ tool target: NO SNAPSHOT (not a git worktree?) — edits are unrecoverable",
-    ]
+    That(heard).equals(
+        [
+            "snapshot 0123456789ab [tool target] — recover any file with:",
+            "    git checkout 0123456789ab -- <path>",
+            "⚠ tool target: NO SNAPSHOT (not a git worktree?) — edits are unrecoverable",
+        ]
+    )
 
 
 def test_announce_writes_to_stdout_by_default(capsys: pytest.CaptureFixture[str]) -> None:
     """With no sink given the notice goes to stdout, one line each."""
     announce("0123456789abcdef", "t")
-    assert capsys.readouterr().out == (
+    That(capsys.readouterr().out).equals(
         "snapshot 0123456789ab [t] — recover any file with:\n"
         "    git checkout 0123456789ab -- <path>\n"
     )

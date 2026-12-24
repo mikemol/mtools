@@ -8,6 +8,7 @@ import contextvars
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed
 
 from mikemol.treeio.ambient import (
     SANCTIONED_OVERRIDES,
@@ -56,11 +57,11 @@ def _intent() -> Ambient:
 def test_a_new_ambient_is_unbound_and_keeps_its_declaration() -> None:
     """The declaration is kept as given, the vocabulary as a tuple, and nothing is bound."""
     amb = _probe()
-    assert amb.kw == "probe"
-    assert amb.vocab == ("x", "y")
-    assert amb.two_readings == "two readings"
-    assert _fresh(amb.get) is None
-    assert _fresh(amb.origin) is None
+    That(amb.kw).equals("probe")
+    That(amb.vocab).equals(("x", "y"))
+    That(amb.two_readings).equals("two readings")
+    That(_fresh(amb.get)).is_same(None)
+    That(_fresh(amb.origin)).is_same(None)
 
 
 def test_a_first_write_binds_the_value_and_its_origin_in_one_act() -> None:
@@ -71,7 +72,7 @@ def test_a_first_write_binds_the_value_and_its_origin_in_one_act() -> None:
         tokens = amb.set("x", "first")
         return amb.get(), amb.origin(), len(tokens)
 
-    assert _fresh(bind) == ("x", "first", len(("value", "origin")))
+    That(_fresh(bind)).equals(("x", "first", len(("value", "origin"))))
 
 
 def test_a_value_outside_the_vocabulary_refuses_and_names_the_vocabulary() -> None:
@@ -85,8 +86,8 @@ def test_a_value_outside_the_vocabulary_refuses_and_names_the_vocabulary() -> No
         return "NO RAISE"
 
     message = _fresh(bad)
-    assert message.startswith("⚑ a-site: probe='z' is not one of 'x' / 'y'.")
-    assert "REFUSES rather than passing" in message
+    needed(message.startswith("⚑ a-site: probe='z' is not one of 'x' / 'y'."))
+    Having(message).contains("REFUSES rather than passing")
 
 
 def test_a_second_write_raises_and_names_who_bound_it_and_who_tried() -> None:
@@ -102,13 +103,13 @@ def test_a_second_write_raises_and_names_who_bound_it_and_who_tried() -> None:
         return "NO RAISE"
 
     message = _fresh(twice)
-    assert (
-        "⚑ second: probe is ALREADY BOUND for this invocation ('x') and is WRITE-ONCE." in message
+    Having(message).contains(
+        "⚑ second: probe is ALREADY BOUND for this invocation ('x') and is WRITE-ONCE."
     )
-    assert "  bound:    'x'  by first\n" in message
-    assert "  attempted:'y'  at second\n" in message
-    assert "  two readings\n" in message
-    assert "values MATCH" not in message
+    Having(message).contains("  bound:    'x'  by first\n")
+    Having(message).contains("  attempted:'y'  at second\n")
+    Having(message).contains("  two readings\n")
+    Having(message).lacks("values MATCH")
 
 
 def test_a_second_write_of_the_same_value_is_still_a_defect() -> None:
@@ -124,8 +125,8 @@ def test_a_second_write_of_the_same_value_is_still_a_defect() -> None:
         return "NO RAISE"
 
     message = _fresh(twice)
-    assert "The values MATCH, which is not a reprieve" in message
-    assert "two readings" not in message
+    Having(message).contains("The values MATCH, which is not a reprieve")
+    Having(message).lacks("two readings")
 
 
 def test_the_conflict_message_names_its_successors_in_order() -> None:
@@ -142,15 +143,17 @@ def test_the_conflict_message_names_its_successors_in_order() -> None:
 
     err = _fresh(conflict)
     text = str(err)
-    assert "1. READ IT, do not re-bind it: `mikemol.treeio.context.PROBE.get()`" in text
-    assert "2. BIND IT ONCE, AT ENTRY" in text
-    assert "3. If this genuinely is a NEW invocation" in text
-    assert "`PROBE.override(...)`" in text
-    assert "`mikemol.treeio.ambient.SANCTIONED_OVERRIDES`" in text
-    assert text.index("1. READ IT") < text.index("2. BIND IT") < text.index("3. If this")
-    assert (err.label, err.stated, err.ambient, err.origin) == ("second", "y", "x", "first")
-    assert isinstance(err, MutationContractError)
-    assert not isinstance(err, Exception)
+    Having(text).contains("1. READ IT, do not re-bind it: `mikemol.treeio.context.PROBE.get()`")
+    Having(text).contains("2. BIND IT ONCE, AT ENTRY")
+    Having(text).contains("3. If this genuinely is a NEW invocation")
+    Having(text).contains("`PROBE.override(...)`")
+    Having(text).contains("`mikemol.treeio.ambient.SANCTIONED_OVERRIDES`")
+    holds(text.index("1. READ IT") < text.index("2. BIND IT") < text.index("3. If this"))
+    That((err.label, err.stated, err.ambient, err.origin)).equals(("second", "y", "x", "first"))
+    is_contract = isinstance(err, MutationContractError)
+    is_exception = isinstance(err, Exception)
+    needed(is_contract)
+    holds(not is_exception)
 
 
 def test_an_agreeing_resolve_passes_silently_and_a_disagreeing_one_raises() -> None:
@@ -170,8 +173,8 @@ def test_an_agreeing_resolve_passes_silently_and_a_disagreeing_one_raises() -> N
             return str(e)
         return "NO RAISE"
 
-    assert _fresh(agree) == "x"
-    assert "  attempted:'y'  at stated at a callee\n" in _fresh(disagree)
+    That(_fresh(agree)).equals("x")
+    Having(_fresh(disagree)).contains("  attempted:'y'  at stated at a callee\n")
 
 
 def test_resolve_binds_when_unbound_and_only_reads_when_nothing_is_stated() -> None:
@@ -188,8 +191,8 @@ def test_resolve_binds_when_unbound_and_only_reads_when_nothing_is_stated() -> N
         amb.set("x", "entry")
         return amb.resolve("a reader")
 
-    assert _fresh(bind) == (None, "y", "stated at only site")
-    assert _fresh(read_back) == "x"
+    That(_fresh(bind)).equals((None, "y", "stated at only site"))
+    That(_fresh(read_back)).equals("x")
 
 
 def test_run_bound_runs_in_a_copied_context_and_leaves_the_outer_binding_alone() -> None:
@@ -201,14 +204,16 @@ def test_run_bound_runs_in_a_copied_context_and_leaves_the_outer_binding_alone()
         inside = amb.run_bound("y", "inner", lambda: (amb.get(), amb.origin()))
         return inside[0], inside[1], amb.get(), amb.origin(), amb.run_bound("x", "i", lambda: 7)
 
-    assert _fresh(scoped) == ("y", "inner", "x", "outer", 7)
+    That(_fresh(scoped)).equals(("y", "inner", "x", "outer", 7))
 
 
 def test_an_override_refuses_a_value_outside_the_vocabulary() -> None:
     """An override is at least as strict as the contract it diverges from."""
     with pytest.raises(ValueError, match="not one of 'apply' / 'dry-run'") as caught:
         _intent().override("maybe", reason="because", label=_LABEL)
-    assert str(caught.value).startswith("intent.override('maybe'): not one of 'apply' / 'dry-run'.")
+    needed(
+        str(caught.value).startswith("intent.override('maybe'): not one of 'apply' / 'dry-run'.")
+    )
 
 
 def test_an_override_refuses_a_missing_or_blank_reason() -> None:
@@ -216,7 +221,7 @@ def test_an_override_refuses_a_missing_or_blank_reason() -> None:
     for reason in ("", "   "):
         with pytest.raises(ValueError, match="requires a REASON") as caught:
             _intent().override("apply", reason=reason, label=_LABEL)
-        assert "`--no-verify`" in str(caught.value)
+        Having(str(caught.value)).contains("`--no-verify`")
 
 
 def test_an_unregistered_override_refuses_and_names_the_roster() -> None:
@@ -224,19 +229,19 @@ def test_an_unregistered_override_refuses_and_names_the_roster() -> None:
     with pytest.raises(ValueError, match="NOT REGISTERED") as caught:
         _intent().override("apply", reason="because", label="not_registered")
     message = str(caught.value)
-    assert message.startswith("intent.override(...) at label 'not_registered' is NOT REGISTERED.")
-    assert "1. DO NOT DIVERGE — let the ambient intent stand." in message
-    assert "2. State it at the ENTRY point instead" in message
-    assert (
-        "mikemol.treeio.ambient.SANCTIONED_OVERRIDES` under ('intent', 'not_registered')" in message
+    needed(message.startswith("intent.override(...) at label 'not_registered' is NOT REGISTERED."))
+    Having(message).contains("1. DO NOT DIVERGE — let the ambient intent stand.")
+    Having(message).contains("2. State it at the ENTRY point instead")
+    Having(message).contains(
+        "mikemol.treeio.ambient.SANCTIONED_OVERRIDES` under ('intent', 'not_registered')"
     )
-    assert "a local branch that 'knows better'" in message
+    Having(message).contains("a local branch that 'knows better'")
 
 
 def test_the_roster_has_its_one_registered_case_with_a_reason() -> None:
     """A roster with one member is the honest shape, and its reason says why it exists."""
-    assert list(SANCTIONED_OVERRIDES) == [("intent", _LABEL)]
-    assert "EVEN IN DRY RUN" in SANCTIONED_OVERRIDES["intent", _LABEL]
+    That(list(SANCTIONED_OVERRIDES)).equals([("intent", _LABEL)])
+    Having(SANCTIONED_OVERRIDES["intent", _LABEL]).contains("EVEN IN DRY RUN")
 
 
 def test_a_registered_override_runs_scoped_and_announces_what_it_displaced() -> None:
@@ -253,14 +258,16 @@ def test_a_registered_override_runs_scoped_and_announces_what_it_displaced() -> 
         return inside[0], inside[1], amb.get(), amb.origin()
 
     inner_value, inner_origin, outer_value, outer_origin = _fresh(scoped)
-    assert (inner_value, outer_value, outer_origin) == ("apply", "dry-run", "entry")
-    assert inner_origin == f"override at {_LABEL}: writes then restores"
-    assert heard == [
-        (
-            f"   ⚑ {_LABEL}: intent OVERRIDE 'dry-run' → 'apply' in a copied context "
-            "(outer binding by entry is unchanged)\n     reason: writes then restores"
-        )
-    ]
+    That((inner_value, outer_value, outer_origin)).equals(("apply", "dry-run", "entry"))
+    That(inner_origin).equals(f"override at {_LABEL}: writes then restores")
+    That(heard).equals(
+        [
+            (
+                f"   ⚑ {_LABEL}: intent OVERRIDE 'dry-run' → 'apply' in a copied context "
+                "(outer binding by entry is unchanged)\n     reason: writes then restores"
+            )
+        ]
+    )
 
 
 def test_an_override_that_displaces_nothing_is_silent() -> None:
@@ -278,8 +285,8 @@ def test_an_override_that_displaces_nothing_is_silent() -> None:
         )
         return first, second
 
-    assert _fresh(runs) == ("apply", "apply")
-    assert heard == []
+    That(_fresh(runs)).equals(("apply", "apply"))
+    That(heard).equals([])
 
 
 def test_an_override_announces_to_stderr_by_default(
@@ -294,17 +301,17 @@ def test_an_override_announces_to_stderr_by_default(
 
     _fresh(scoped)
     err = capsys.readouterr().err
-    assert err.startswith(f"   ⚑ {_LABEL}: intent OVERRIDE 'dry-run' → 'apply'")
-    assert err.endswith("reason: r\n")
+    needed(err.startswith(f"   ⚑ {_LABEL}: intent OVERRIDE 'dry-run' → 'apply'"))
+    needed(err.endswith("reason: r\n"))
 
 
 def test_an_override_is_not_a_context_manager_and_names_the_callable_successor() -> None:
     """A with block would write then reset, the hole write-once closes, so it is refused."""
     over = _intent().override("apply", reason="r", label=_LABEL)
-    assert isinstance(over, Override)
+    over = instance(over, Override)
     with pytest.raises(TypeError, match="not a context manager, deliberately") as caught, over:
         pass
     message = str(caught.value)
-    assert "INTENT.override('apply', reason=…, label=…)" in message
-    assert ".run(lambda: <the work>)" in message
-    assert Override.__exit__ is Override.__enter__
+    Having(message).contains("INTENT.override('apply', reason=…, label=…)")
+    Having(message).contains(".run(lambda: <the work>)")
+    That(Override.__exit__).is_same(Override.__enter__)

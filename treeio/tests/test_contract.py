@@ -11,6 +11,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 from mikemol.procrun.proc import capture
 
 from mikemol.treeio.ambient import AmbientConflictError
@@ -115,7 +116,7 @@ def test_apply_alone_satisfies_the_contract_and_becomes_the_ambient_intent() -> 
         verdict = require_explicit_mutation("selftest", ["t", "--apply"])
         return verdict, INTENT.get(), INTENT.origin()
 
-    assert _fresh(run) == (None, "apply", "argv at selftest (--apply)")
+    That(_fresh(run)).equals((None, "apply", "argv at selftest (--apply)"))
 
 
 def test_dry_run_alone_satisfies_the_contract_and_becomes_the_ambient_intent() -> None:
@@ -125,7 +126,7 @@ def test_dry_run_alone_satisfies_the_contract_and_becomes_the_ambient_intent() -
         verdict = require_explicit_mutation("selftest", ["t", "--dry-run"])
         return verdict, INTENT.get(), INTENT.origin()
 
-    assert _fresh(run) == (None, "dry-run", "argv at selftest (--dry-run)")
+    That(_fresh(run)).equals((None, "dry-run", "argv at selftest (--dry-run)"))
 
 
 def test_an_argv_statement_does_not_rebind_an_intent_that_is_already_ambient() -> None:
@@ -136,7 +137,7 @@ def test_an_argv_statement_does_not_rebind_an_intent_that_is_already_ambient() -
         again = require_explicit_mutation("nested", ["t", "--dry-run"])
         return again, INTENT.get(), INTENT.origin()
 
-    assert _fresh(run) == (None, "apply", "argv at entry (--apply)")
+    That(_fresh(run)).equals((None, "apply", "argv at entry (--apply)"))
 
 
 def test_both_flags_are_refused_even_when_the_switch_is_off(
@@ -147,7 +148,7 @@ def test_both_flags_are_refused_even_when_the_switch_is_off(
     message = _fresh(
         lambda: _refusal(lambda: require_explicit_mutation("t", ["t", "--apply", "--dry-run"]))
     )
-    assert message == (
+    That(message).equals(
         "⚑ t: BOTH --apply and --dry-run given — they are mutually exclusive. "
         "Refusing rather than picking one."
     )
@@ -167,9 +168,9 @@ def test_neither_flag_is_refused_at_the_default_and_the_refusal_is_not_an_except
         return None
 
     caught = _fresh(bare)
-    assert caught is not None
-    assert not isinstance(caught, Exception)
-    assert str(caught) == (
+    caught = present(caught)
+    holds(not isinstance(caught, Exception))
+    That(str(caught)).equals(
         "⚑ tool: neither --apply nor --dry-run was given.\n"
         "  A mutating tool must not GUESS: default-dry silently does nothing when you "
         "meant to write,\n  default-apply silently writes when you meant to look. State one."
@@ -181,11 +182,11 @@ def test_the_off_switch_downgrades_to_an_advisory_that_says_it_is_unarmed(
 ) -> None:
     """With the switch at 0 the run proceeds, and every such run announces itself."""
     monkeypatch.setenv(_UNSET, "0")
-    assert _fresh(lambda: require_explicit_mutation("tool", ["t"])) == "advisory"
+    That(_fresh(lambda: require_explicit_mutation("tool", ["t"]))).equals("advisory")
     err = capsys.readouterr().err
-    assert err.startswith("⚑ tool: neither --apply nor --dry-run was given.")
-    assert "⚑ RUNNING UNARMED: SUBSTRATE_EXPLICIT_MUTATION=0 downgraded this REFUSAL" in err
-    assert err.endswith("having been stated.\n")
+    needed(err.startswith("⚑ tool: neither --apply nor --dry-run was given."))
+    Having(err).contains("⚑ RUNNING UNARMED: SUBSTRATE_EXPLICIT_MUTATION=0 downgraded this REFUSAL")
+    needed(err.endswith("having been stated.\n"))
 
 
 def test_any_other_switch_value_is_still_armed(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -193,7 +194,7 @@ def test_any_other_switch_value_is_still_armed(monkeypatch: pytest.MonkeyPatch) 
     for value in ("1", "", "off"):
         monkeypatch.setenv(_UNSET, value)
         message = _fresh(lambda: _refusal(lambda: require_explicit_mutation("t", ["t"])))
-        assert message.startswith("⚑ t: neither --apply nor --dry-run was given.")
+        needed(message.startswith("⚑ t: neither --apply nor --dry-run was given."))
 
 
 def test_a_longer_flag_containing_apply_does_not_satisfy_the_contract(
@@ -202,8 +203,8 @@ def test_a_longer_flag_containing_apply_does_not_satisfy_the_contract(
     """Reading apply-all as consent is the substring defect: it refuses and names the successor."""
     monkeypatch.delenv(_UNSET, raising=False)
     message = _fresh(lambda: _refusal(lambda: require_explicit_mutation("t", ["t", "--apply-all"])))
-    assert "      --apply-all  →  --apply\n" in message
-    assert message.count("NEAR MISS") == 1
+    Having(message).contains("      --apply-all  →  --apply\n")
+    That(message.count("NEAR MISS")).equals(1)
 
 
 def test_a_near_miss_is_refused_with_the_exact_substitution_and_never_blessed(
@@ -213,14 +214,14 @@ def test_a_near_miss_is_refused_with_the_exact_substitution_and_never_blessed(
     monkeypatch.delenv(_UNSET, raising=False)
     for wrong, right in NEAR_MISS_SPELLINGS.items():
         message = _fresh(functools.partial(_near_miss_refusal, wrong))
-        assert f"      {wrong}  →  {right}\n" in message
+        Having(message).contains(f"      {wrong}  →  {right}\n")
     both = _fresh(
         lambda: _refusal(lambda: require_explicit_mutation("t", ["t", "--dry", "--force"]))
     )
-    assert "      --dry  →  --dry-run\n      --force  →  --apply\n" in both
-    assert both.endswith("`--apply` and `--dry-run`; there is no third.")
-    assert (
-        "⚑ you typed a NEAR MISS — this tool does not accept it as a statement of intent:" in both
+    Having(both).contains("      --dry  →  --dry-run\n      --force  →  --apply\n")
+    needed(both.endswith("`--apply` and `--dry-run`; there is no third."))
+    Having(both).contains(
+        "⚑ you typed a NEAR MISS — this tool does not accept it as a statement of intent:"
     )
 
 
@@ -230,8 +231,8 @@ def test_a_stated_intent_satisfies_the_contract_without_touching_argv() -> None:
     def run(intent: str) -> tuple[str | None, str | None]:
         return require_explicit_mutation("t", ["t"], intent=intent), INTENT.get()
 
-    assert _fresh(lambda: run("apply")) == (None, "apply")
-    assert _fresh(lambda: run("dry-run")) == (None, "dry-run")
+    That(_fresh(lambda: run("apply"))).equals((None, "apply"))
+    That(_fresh(lambda: run("dry-run"))).equals((None, "dry-run"))
 
 
 def test_an_unrecognised_intent_refuses_and_a_disagreeing_one_conflicts() -> None:
@@ -252,17 +253,17 @@ def test_an_unrecognised_intent_refuses_and_a_disagreeing_one_conflicts() -> Non
             return str(e)
         return "NO RAISE"
 
-    assert "intent='maybe' is not one of 'apply' / 'dry-run'" in _fresh(vocab)
-    assert "bound:    'dry-run'  by argv at entry (--dry-run)" in _fresh(conflict)
+    Having(_fresh(vocab)).contains("intent='maybe' is not one of 'apply' / 'dry-run'")
+    Having(_fresh(conflict)).contains("bound:    'dry-run'  by argv at entry (--dry-run)")
 
 
 def test_argv_defaults_to_the_process_arguments(monkeypatch: pytest.MonkeyPatch) -> None:
     """With no argv given the contract reads the process's own."""
     monkeypatch.setattr(sys, "argv", ["tool", "--dry-run"])
-    assert _fresh(lambda: require_explicit_mutation("t")) is None
+    That(_fresh(lambda: require_explicit_mutation("t"))).is_same(None)
     monkeypatch.delenv(_UNSET, raising=False)
     monkeypatch.setattr(sys, "argv", ["tool"])
-    assert _fresh(lambda: _refusal(lambda: require_explicit_mutation("t"))) != "NO RAISE"
+    That(_fresh(lambda: _refusal(lambda: require_explicit_mutation("t")))).not_equals("NO RAISE")
 
 
 def test_guard_checks_the_contract_snapshots_and_announces(
@@ -272,9 +273,9 @@ def test_guard_checks_the_contract_snapshots_and_announces(
     _repo(tmp_path, monkeypatch)
     (tmp_path / "a.txt").write_text("two", encoding="utf-8")
     sha = _fresh(lambda: guard("tool target", ["a.txt"], intent="apply", root=tmp_path))
-    assert sha is not None
-    assert len(sha) == _SHA_LEN
-    assert capsys.readouterr().out == (
+    sha = present(sha)
+    That(len(sha)).equals(_SHA_LEN)
+    That(capsys.readouterr().out).equals(
         f"snapshot {sha[:12]} [tool target] — recover any file with:\n"
         f"    git checkout {sha[:12]} -- <path>\n"
     )
@@ -285,8 +286,8 @@ def test_guard_with_no_repository_warns_that_edits_are_unrecoverable(
 ) -> None:
     """A missing net is announced, not hidden, and the caller gets None."""
     _isolate(monkeypatch, tmp_path)
-    assert _fresh(lambda: guard("tool", [], intent="apply", root=tmp_path)) is None
-    assert capsys.readouterr().out == (
+    That(_fresh(lambda: guard("tool", [], intent="apply", root=tmp_path))).is_same(None)
+    That(capsys.readouterr().out).equals(
         "⚠ tool: NO SNAPSHOT (not a git worktree?) — edits are unrecoverable\n"
     )
 
@@ -298,8 +299,8 @@ def test_guard_refuses_before_snapshotting_when_the_contract_is_not_met(
     _repo(tmp_path, monkeypatch)
     monkeypatch.setattr(sys, "argv", ["tool"])
     message = _fresh(lambda: _refusal(lambda: guard("tool", ["a.txt"], root=tmp_path)))
-    assert message.startswith("⚑ tool: neither --apply nor --dry-run was given.")
-    assert not (tmp_path / "scratch").exists()
+    needed(message.startswith("⚑ tool: neither --apply nor --dry-run was given."))
+    holds(not (tmp_path / "scratch").exists())
 
 
 def test_a_best_effort_handler_around_guard_does_not_swallow_a_refusal() -> None:
@@ -317,7 +318,7 @@ def test_a_best_effort_handler_around_guard_does_not_swallow_a_refusal() -> None
         "except MutationContractError as x:\n"
         "    print('PASSED-THROUGH', type(x).__name__)\n"
     )
-    assert _child(code) == (0, "PASSED-THROUGH AmbientVocabError\n", "")
+    That(_child(code)).equals((0, "PASSED-THROUGH AmbientVocabError\n", ""))
 
 
 def test_the_library_frame_raises_and_never_exits_in_a_fresh_interpreter() -> None:
@@ -335,7 +336,7 @@ def test_the_library_frame_raises_and_never_exits_in_a_fresh_interpreter() -> No
     )
     for argv, intent in ((["t"], None), (["t"], "maybe"), (["t", "--apply", "--dry-run"], None)):
         status, out, _ = _child(template.format(argv=argv, intent=intent))
-        assert (status, out) == (0, "RAISED True\n")
+        That((status, out)).equals((0, "RAISED True\n"))
 
 
 def test_the_command_line_boundary_renders_a_refusal_as_exit_two_in_a_fresh_interpreter() -> None:
@@ -346,12 +347,12 @@ def test_the_command_line_boundary_renders_a_refusal_as_exit_two_in_a_fresh_inte
         "sys.exit(cli_main(lambda: require_explicit_mutation('t', {argv!r})) or 0)\n"
     )
     status, _, err = _child(code.format(argv=["t"]))
-    assert status == _REFUSED
-    assert "--apply" in err
-    assert "--dry-run" in err
+    That(status).equals(_REFUSED)
+    Having(err).contains("--apply")
+    Having(err).contains("--dry-run")
     near_status, _, near_err = _child(code.format(argv=["t", "--dry"]), strict="1")
-    assert near_status == _REFUSED
-    assert "--dry  →  --dry-run" in near_err
+    That(near_status).equals(_REFUSED)
+    Having(near_err).contains("--dry  →  --dry-run")
 
 
 def test_an_unrecognised_intent_through_the_boundary_names_the_vocabulary_it_wanted() -> None:
@@ -362,9 +363,9 @@ def test_an_unrecognised_intent_through_the_boundary_names_the_vocabulary_it_wan
         "sys.exit(cli_main(lambda: require_explicit_mutation('t', ['t'], intent='maybe')) or 0)\n"
     )
     status, _, err = _child(code)
-    assert status == _REFUSED
-    assert "'apply' / 'dry-run'" in err
-    assert "REFUSES rather than passing" in err
+    That(status).equals(_REFUSED)
+    Having(err).contains("'apply' / 'dry-run'")
+    Having(err).contains("REFUSES rather than passing")
 
 
 def test_snapshot_once_snapshots_once_but_copies_every_untracked_path(
@@ -382,15 +383,15 @@ def test_snapshot_once_snapshots_once_but_copies_every_untracked_path(
         )
 
     first, second = _fresh(twice)
-    assert first is not None
-    assert second == first
+    first = present(first)
+    That(second).equals(first)
     store = tmp_path / "scratch" / ".edit-snapshots"
-    assert sorted(p.name for p in store.iterdir()) == ["one.py", "two.py"]
+    That(sorted(p.name for p in store.iterdir())).equals(["one.py", "two.py"])
     journal = (tmp_path / "scratch" / "edit_snapshot.journal.tsv").read_text(encoding="utf-8")
-    assert [ln for ln in journal.splitlines() if not ln.startswith("#")] == [
-        f"{first}\tt\t1\tone.py"
-    ]
-    assert capsys.readouterr().out.count("recover any file with:") == 1
+    That([ln for ln in journal.splitlines() if not ln.startswith("#")]).equals(
+        [f"{first}\tt\t1\tone.py"]
+    )
+    That(capsys.readouterr().out.count("recover any file with:")).equals(1)
 
 
 def test_snapshot_once_checks_the_contract_before_it_snapshots(
@@ -400,8 +401,8 @@ def test_snapshot_once_checks_the_contract_before_it_snapshots(
     _repo(tmp_path, monkeypatch)
     monkeypatch.setattr(sys, "argv", ["tool"])
     message = _fresh(lambda: _refusal(lambda: snapshot_once("tool", ["a.txt"], root=tmp_path)))
-    assert message.startswith("⚑ tool: neither --apply nor --dry-run was given.")
-    assert not (tmp_path / "scratch").exists()
+    needed(message.startswith("⚑ tool: neither --apply nor --dry-run was given."))
+    holds(not (tmp_path / "scratch").exists())
 
 
 def test_snapshot_once_without_a_repository_returns_none_and_does_not_retry(
@@ -414,11 +415,11 @@ def test_snapshot_once_without_a_repository_returns_none_and_does_not_retry(
         first = snapshot_once("t", [], intent="apply", root=tmp_path)
         second = snapshot_once("t", [], intent="apply", root=tmp_path)
         state = SNAPSHOT_STATE.get()
-        assert state is not None
+        state = present(state)
         return first, second, state.sha
 
-    assert _fresh(twice) == (None, None, "")
-    assert capsys.readouterr().out.count("NO SNAPSHOT") == 1
+    That(_fresh(twice)).equals((None, None, ""))
+    That(capsys.readouterr().out.count("NO SNAPSHOT")).equals(1)
 
 
 def test_entry_with_apply_snapshots_in_the_same_act(
@@ -427,9 +428,9 @@ def test_entry_with_apply_snapshots_in_the_same_act(
     """Stating apply IS the snapshot: the binding the whole entry form turns on."""
     _repo(tmp_path, monkeypatch)
     (tmp_path / "a.txt").write_text("two", encoding="utf-8")
-    assert _fresh(lambda: require_at_entry("tool", ["t", "--apply"], paths=["a.txt"])) is None
-    assert "recover any file with:" in capsys.readouterr().out
-    assert (tmp_path / "scratch" / "edit_snapshot.journal.tsv").exists()
+    That(_fresh(lambda: require_at_entry("tool", ["t", "--apply"], paths=["a.txt"]))).is_same(None)
+    Having(capsys.readouterr().out).contains("recover any file with:")
+    needed((tmp_path / "scratch" / "edit_snapshot.journal.tsv").exists())
 
 
 def test_entry_with_dry_run_takes_no_snapshot(
@@ -437,9 +438,11 @@ def test_entry_with_dry_run_takes_no_snapshot(
 ) -> None:
     """A stated dry-run writes nothing, so there is nothing to snapshot and the log stays useful."""
     _repo(tmp_path, monkeypatch)
-    assert _fresh(lambda: require_at_entry("tool", ["t", "--dry-run"], paths=["a.txt"])) is None
-    assert not capsys.readouterr().out
-    assert not (tmp_path / "scratch").exists()
+    That(_fresh(lambda: require_at_entry("tool", ["t", "--dry-run"], paths=["a.txt"]))).is_same(
+        None
+    )
+    holds(not capsys.readouterr().out)
+    holds(not (tmp_path / "scratch").exists())
 
 
 def test_entry_selftest_carve_out_is_a_distinct_verdict_and_an_intent_still_wins(
@@ -447,13 +450,12 @@ def test_entry_selftest_carve_out_is_a_distinct_verdict_and_an_intent_still_wins
 ) -> None:
     """A selftest passes without a flag and says so; an explicit intent overrides the carve-out."""
     _repo(tmp_path, monkeypatch)
-    assert _fresh(lambda: require_at_entry("tool", ["t", "--selftest"])) == "selftest"
-    assert not capsys.readouterr().out
-    assert (
+    That(_fresh(lambda: require_at_entry("tool", ["t", "--selftest"]))).equals("selftest")
+    holds(not capsys.readouterr().out)
+    That(
         _fresh(lambda: require_at_entry("tool", ["t", "--selftest"], intent="apply", paths=[]))
-        is None
-    )
-    assert "recover any file with:" in capsys.readouterr().out
+    ).is_same(None)
+    Having(capsys.readouterr().out).contains("recover any file with:")
 
 
 def test_entry_for_a_store_tool_says_a_snapshot_is_not_applicable(
@@ -461,12 +463,12 @@ def test_entry_for_a_store_tool_says_a_snapshot_is_not_applicable(
 ) -> None:
     """A file copy cannot capture a store write, so the notice says so instead of claiming one."""
     _repo(tmp_path, monkeypatch)
-    assert _fresh(lambda: require_at_entry("tool", ["t", "--apply"], store=True)) is None
+    That(_fresh(lambda: require_at_entry("tool", ["t", "--apply"], store=True))).is_same(None)
     captured = capsys.readouterr()
-    assert not captured.out
-    assert captured.err.startswith("   ⚑ tool: snapshot NOT APPLICABLE")
-    assert "there is no snapshot to recover from." in captured.err
-    assert not (tmp_path / "scratch").exists()
+    holds(not captured.out)
+    needed(captured.err.startswith("   ⚑ tool: snapshot NOT APPLICABLE"))
+    Having(captured.err).contains("there is no snapshot to recover from.")
+    holds(not (tmp_path / "scratch").exists())
 
 
 def _exit_of(fn: Callable[[], object]) -> object:
@@ -488,11 +490,11 @@ def test_a_bare_entry_renders_the_refusal_and_exits_two(
 ) -> None:
     """The entry point owns the pid, so it renders the message and exits 2 instead of raising."""
     monkeypatch.delenv(_UNSET, raising=False)
-    assert _fresh(lambda: _exit_of(lambda: require_at_entry("tool", ["t"]))) == _REFUSED
+    That(_fresh(lambda: _exit_of(lambda: require_at_entry("tool", ["t"])))).equals(_REFUSED)
     err = capsys.readouterr().err
-    assert err.startswith("⚑ tool: neither --apply nor --dry-run was given.")
-    assert "--apply" in err
-    assert "--dry-run" in err
+    needed(err.startswith("⚑ tool: neither --apply nor --dry-run was given."))
+    Having(err).contains("--apply")
+    Having(err).contains("--dry-run")
 
 
 def test_a_near_miss_at_entry_exits_two_and_names_its_successor(
@@ -500,8 +502,10 @@ def test_a_near_miss_at_entry_exits_two_and_names_its_successor(
 ) -> None:
     """The refusal at the entry point carries the substitution table, not a bare no."""
     monkeypatch.delenv(_UNSET, raising=False)
-    assert _fresh(lambda: _exit_of(lambda: require_at_entry("tool", ["t", "--force"]))) == _REFUSED
-    assert "--force  →  --apply" in capsys.readouterr().err
+    That(_fresh(lambda: _exit_of(lambda: require_at_entry("tool", ["t", "--force"])))).equals(
+        _REFUSED
+    )
+    Having(capsys.readouterr().err).contains("--force  →  --apply")
 
 
 def test_an_advisory_at_entry_is_returned_as_the_verdict(
@@ -509,8 +513,8 @@ def test_an_advisory_at_entry_is_returned_as_the_verdict(
 ) -> None:
     """Under the off-switch the run goes on, and the caller can see it was unarmed."""
     monkeypatch.setenv(_UNSET, "0")
-    assert _fresh(lambda: require_at_entry("tool", ["t"])) == "advisory"
-    assert "RUNNING UNARMED" in capsys.readouterr().err
+    That(_fresh(lambda: require_at_entry("tool", ["t"]))).equals("advisory")
+    Having(capsys.readouterr().err).contains("RUNNING UNARMED")
 
 
 def test_entry_defaults_its_argv_to_the_process_arguments(
@@ -518,16 +522,16 @@ def test_entry_defaults_its_argv_to_the_process_arguments(
 ) -> None:
     """With no argv given the entry form reads the process's own."""
     monkeypatch.setattr(sys, "argv", ["tool", "--dry-run"])
-    assert _fresh(lambda: require_at_entry("tool")) is None
+    That(_fresh(lambda: require_at_entry("tool"))).is_same(None)
     monkeypatch.setattr(sys, "argv", ["tool", "--selftest"])
-    assert _fresh(lambda: require_at_entry("tool")) == "selftest"
+    That(_fresh(lambda: require_at_entry("tool"))).equals("selftest")
 
 
 def test_cli_main_returns_what_the_tool_returns() -> None:
     """A tool that succeeds passes its status through, including None."""
-    assert cli_main(lambda: 0) == 0
-    assert cli_main(lambda: 7) == len(("a", "b", "c", "d", "e", "f", "g"))
-    assert cli_main(lambda: None) is None
+    That(cli_main(lambda: 0)).equals(0)
+    That(cli_main(lambda: 7)).equals(len(("a", "b", "c", "d", "e", "f", "g")))
+    That(cli_main(lambda: None)).is_same(None)
 
 
 def test_cli_main_renders_a_contract_refusal_as_exit_two(
@@ -539,8 +543,8 @@ def test_cli_main_renders_a_contract_refusal_as_exit_two(
         msg = "stated refusal"
         raise AmbientVocabError(msg)
 
-    assert cli_main(refuses) == _REFUSED
-    assert capsys.readouterr().err == "stated refusal\n"
+    That(cli_main(refuses)).equals(_REFUSED)
+    That(capsys.readouterr().err).equals("stated refusal\n")
 
 
 def test_cli_main_lets_a_genuine_bug_surface_as_a_traceback() -> None:

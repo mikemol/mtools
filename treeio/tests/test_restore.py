@@ -8,6 +8,8 @@ import contextvars
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, needed, present
+
 from mikemol.treeio.gitrun import git
 from mikemol.treeio.restore import contents, restore
 from mikemol.treeio.snapshot import snapshot
@@ -56,7 +58,7 @@ def _damaged_repo(root: Path, monkeypatch: pytest.MonkeyPatch) -> str:
     (root / "a.txt").write_text("two", encoding="utf-8")
     (root / "tool.py").write_text("good", encoding="utf-8")
     sha = _fresh(lambda: snapshot("t", ["tool.py"], root))
-    assert sha is not None
+    sha = present(sha)
     (root / "a.txt").write_text("DAMAGED", encoding="utf-8")
     (root / "tool.py").write_text("DAMAGED", encoding="utf-8")
     return sha
@@ -68,8 +70,8 @@ def test_contents_reports_both_halves_of_a_snapshot(
     """The tracked half comes from the stash commit and the untracked half from the store."""
     sha = _damaged_repo(tmp_path, monkeypatch)
     tracked, untracked = contents(sha, tmp_path)
-    assert tracked == ["a.txt"]
-    assert untracked == [("tool.py", tmp_path / "scratch" / ".edit-snapshots" / "tool.py")]
+    That(tracked).equals(["a.txt"])
+    That(untracked).equals([("tool.py", tmp_path / "scratch" / ".edit-snapshots" / "tool.py")])
 
 
 def test_the_untracked_half_is_listed_sorted_whatever_order_the_store_holds_it(
@@ -83,7 +85,7 @@ def test_the_untracked_half_is_listed_sorted_whatever_order_the_store_holds_it(
         (store / name).write_text("saved", encoding="utf-8")
     _, untracked = contents(sha, tmp_path)
     names = [rel for rel, _ in untracked]
-    assert names == sorted([*saved, "tool.py"])
+    That(names).equals(sorted([*saved, "tool.py"]))
 
 
 def test_contents_of_an_unknown_sha_has_no_tracked_half_and_no_store_no_untracked_half(
@@ -92,7 +94,7 @@ def test_contents_of_an_unknown_sha_has_no_tracked_half_and_no_store_no_untracke
     """A sha git does not know yields nothing rather than raising, and an absent store is empty."""
     _isolate(monkeypatch, tmp_path)
     git(tmp_path, "init", "-q")
-    assert contents("0" * 40, tmp_path) == ([], [])
+    That(contents("0" * 40, tmp_path)).equals(([], []))
 
 
 def test_a_dry_restore_reports_how_each_path_would_come_back_and_writes_nothing(
@@ -101,9 +103,9 @@ def test_a_dry_restore_reports_how_each_path_would_come_back_and_writes_nothing(
     """Without apply the rows say tracked and untracked-latest, and the damage stays."""
     sha = _damaged_repo(tmp_path, monkeypatch)
     rows = restore(sha, root=tmp_path)
-    assert rows == [("a.txt", "tracked"), ("tool.py", "untracked-latest")]
-    assert (tmp_path / "a.txt").read_text(encoding="utf-8") == "DAMAGED"
-    assert (tmp_path / "tool.py").read_text(encoding="utf-8") == "DAMAGED"
+    That(rows).equals([("a.txt", "tracked"), ("tool.py", "untracked-latest")])
+    That((tmp_path / "a.txt").read_text(encoding="utf-8")).equals("DAMAGED")
+    That((tmp_path / "tool.py").read_text(encoding="utf-8")).equals("DAMAGED")
 
 
 def test_an_applied_restore_brings_back_both_halves(
@@ -112,9 +114,9 @@ def test_an_applied_restore_brings_back_both_halves(
     """The tracked file is checked out of the stash commit and the untracked one copied back."""
     sha = _damaged_repo(tmp_path, monkeypatch)
     rows = restore(sha, apply=True, root=tmp_path)
-    assert rows == [("a.txt", "tracked"), ("tool.py", "untracked-latest")]
-    assert (tmp_path / "a.txt").read_text(encoding="utf-8") == "two"
-    assert (tmp_path / "tool.py").read_text(encoding="utf-8") == "good"
+    That(rows).equals([("a.txt", "tracked"), ("tool.py", "untracked-latest")])
+    That((tmp_path / "a.txt").read_text(encoding="utf-8")).equals("two")
+    That((tmp_path / "tool.py").read_text(encoding="utf-8")).equals("good")
 
 
 def test_a_restore_can_be_limited_to_named_paths_relative_or_absolute(
@@ -122,11 +124,15 @@ def test_a_restore_can_be_limited_to_named_paths_relative_or_absolute(
 ) -> None:
     """Only the named paths are touched; a path may be spelled either way."""
     sha = _damaged_repo(tmp_path, monkeypatch)
-    assert restore(sha, ["tool.py"], apply=True, root=tmp_path) == [("tool.py", "untracked-latest")]
-    assert (tmp_path / "tool.py").read_text(encoding="utf-8") == "good"
-    assert (tmp_path / "a.txt").read_text(encoding="utf-8") == "DAMAGED"
-    assert restore(sha, [tmp_path / "a.txt"], apply=True, root=tmp_path) == [("a.txt", "tracked")]
-    assert (tmp_path / "a.txt").read_text(encoding="utf-8") == "two"
+    That(restore(sha, ["tool.py"], apply=True, root=tmp_path)).equals(
+        [("tool.py", "untracked-latest")]
+    )
+    That((tmp_path / "tool.py").read_text(encoding="utf-8")).equals("good")
+    That((tmp_path / "a.txt").read_text(encoding="utf-8")).equals("DAMAGED")
+    That(restore(sha, [tmp_path / "a.txt"], apply=True, root=tmp_path)).equals(
+        [("a.txt", "tracked")]
+    )
+    That((tmp_path / "a.txt").read_text(encoding="utf-8")).equals("two")
 
 
 def test_a_tracked_checkout_that_git_refuses_is_reported_as_failed(
@@ -136,8 +142,8 @@ def test_a_tracked_checkout_that_git_refuses_is_reported_as_failed(
     sha = _damaged_repo(tmp_path, monkeypatch)
     (tmp_path / ".git" / "index.lock").write_text("", encoding="utf-8")
     rows = restore(sha, ["a.txt"], apply=True, root=tmp_path)
-    assert rows == [("a.txt", "FAILED")]
-    assert (tmp_path / "a.txt").read_text(encoding="utf-8") == "DAMAGED"
+    That(rows).equals([("a.txt", "FAILED")])
+    That((tmp_path / "a.txt").read_text(encoding="utf-8")).equals("DAMAGED")
 
 
 def test_an_untracked_copy_that_cannot_land_is_reported_as_failed_with_its_cause(
@@ -150,6 +156,6 @@ def test_an_untracked_copy_that_cannot_land_is_reported_as_failed_with_its_cause
     (store / "x.py").write_text("saved", encoding="utf-8")
     (tmp_path / "d").write_text("a file where a directory belongs", encoding="utf-8")
     rows = restore(sha, ["d/x.py"], apply=True, root=tmp_path)
-    assert [rel for rel, _ in rows] == ["d/x.py"]
-    assert rows[0][1].startswith("FAILED ")
-    assert (tmp_path / "d").read_text(encoding="utf-8") == "a file where a directory belongs"
+    That([rel for rel, _ in rows]).equals(["d/x.py"])
+    needed(rows[0][1].startswith("FAILED "))
+    That((tmp_path / "d").read_text(encoding="utf-8")).equals("a file where a directory belongs")

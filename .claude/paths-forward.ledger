@@ -13135,3 +13135,48 @@
 2026-12-24T17:09:06Z  status W4180 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-24T17:09:08Z  status W4256 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-24T17:09:08Z  status W4257 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:24:49Z  interrupt W4457 minted    -         "bazel_admit sets MEMBUDGET_ZRAM_MAX from a declared zram device (host_facts names it), so a host without zram declares that instead of every heavy start being refused"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3038
+2026-12-24T17:31:09Z  status W3039 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:52:34Z  status W2957 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:54:06Z  status W2636 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:54:06Z  status W3027 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T17:54:06Z  status W3028 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T18:13:38Z  status W2601 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T18:13:38Z  status W2636 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T18:34:43Z  interrupt W4458 minted    -         "Answer luthen-observability:W4271: the land precheck keys a fresh bazel output base per land, so a land that reaches bazel leaves a cold base"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4271
+2026-12-24T18:49:06Z  status W3052 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T18:49:58Z  status W2601 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T18:53:31Z  status W4458 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T20:25:22Z  status W3028 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T20:26:35Z  interrupt W4459 minted    -         "Read Bazel 8.7.0 StartupOptions: the type, range and refusal of a too-large --local_startup_timeout_secs, to choose the backstop value"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T20:26:35Z  interrupt W4460 minted    -         "katas reads a bazel server's progress as hangwatch readings: server pid file, tree CPU and io, and jvm.out size"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T20:26:35Z  interrupt W4461 minted    -         "bazel_admit adds a backstop --local_startup_timeout_secs on the command line and ends a start the hang witness calls hung"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T20:26:35Z  interrupt W4462 minted    -         "A test drives the bazel start witness with a stand-in server javabase: stopped ends refused, starved keeps waiting, crashed ends at once"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T20:26:43Z  status W4461 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T20:26:46Z  status W4462 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T20:33:36Z  status W4459 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T20:42:13Z  interrupt W4463 minted    -         "A bazel run outside a commit has no supervisor, so it keeps the home rc's 960 s client bound, a wall figure that decides"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T20:42:16Z  interrupt W4464 minted    -         "commitprogress returns None for absent or stalled in parse_stat, read_text and watch; replace them with two-variant results"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T20:44:27Z  interrupt W4465 minted    -         "Retire the home rc's 960 s local_startup_timeout_secs ladder (W3543) as its own cut, after the start witness is live"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T20:44:32Z  status W4465 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T21:07:28Z  interrupt W4466 minted    -         "proctree and hangwatch move from katas into hooks, katas imports them from mikemol.hooks, one process-tree reader for the gate and the start"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T21:07:35Z  interrupt W4467 minted    -         "commitprogress reads the process tree through hooks proctree and drops its own snapshot, tree_ticks and parse_stat copy"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T21:07:38Z  interrupt W4468 minted    -         "mutate_runner re-derives katas hangwatch's rule in its own words; make it read the one hooks hangwatch"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T21:07:48Z  status W4460 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T21:08:01Z  status W4467 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T21:15:36Z  interrupt W4469 minted    -         "pycodemod gains a mode that moves a function returning X or None, and the callers testing it for None, to a two-variant return"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4294
+2026-12-24T21:22:02Z  status W4466 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T21:27:45Z  interrupt W4470 minted    -         "katas waiter.py and fleet.py docstrings name a 10800 s mikemol-commit limit that commit_kata does not have at 0da25a7b"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T21:27:48Z  interrupt W4471 minted    -         "The gate's light-verb bazel calls (bazel info at pre-commit lines 940 and 966) get a supervisor or a stated exemption before the 960 s rc line is retired"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T21:27:51Z  interrupt W4472 minted    -         "Ask luthen-observability to register the bazel start-kill counter as an event_driven entry in its luthen_bazel_bases_ family, continuous sibling luthen.bazel.bases.server.listens"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T21:27:58Z  status W4471 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T21:28:01Z  status W4472 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T21:28:03Z  status W4470 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T21:28:13Z  status W4462 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T21:32:07Z  interrupt W4473 minted    -         "A test that asks importlib whether a module exists reads the dev venv's editable finder, which resolves mikemol.katas to the live tree and not the tree under test"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4466
+2026-12-24T21:38:07Z  status W4462 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T21:42:09Z  interrupt W4474 minted    -         "commitprogress.servers_of selects bazel servers by comm starting bazel( but the kernel comm is java, so the gate's server CPU is never counted as progress"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3028
+2026-12-24T21:51:10Z  status W4474 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T22:04:33Z  status W4405 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T22:04:36Z  status W4263 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T22:04:36Z  status W4298 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

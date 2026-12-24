@@ -5,66 +5,69 @@
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.treeio.presence import Presence
 
 
 def test_the_roster_is_the_definition_in_declaration_order() -> None:
     """The roster lists exactly PRESENT, ABSENT and BROKEN, so no member can be omitted."""
-    assert Presence.all() == (Presence.PRESENT, Presence.ABSENT, Presence.BROKEN)
+    That(Presence.all()).equals((Presence.PRESENT, Presence.ABSENT, Presence.BROKEN))
 
 
 def test_only_broken_is_a_defect() -> None:
     """A defect is a read that did not happen: BROKEN, and neither PRESENT nor ABSENT."""
-    assert [p.is_defect for p in Presence.all()] == [False, False, True]
+    That([p.is_defect for p in Presence.all()]).equals([False, False, True])
 
 
 def test_every_member_has_its_own_gloss() -> None:
     """Each member explains itself, and the explanations differ."""
     glosses = [p.gloss for p in Presence.all()]
-    assert len(set(glosses)) == len(glosses)
-    assert "zero-byte" in Presence.ABSENT.gloss
-    assert "NEVER silently a miss" in Presence.BROKEN.gloss
-    assert "possibly b''" in Presence.PRESENT.gloss
+    That(len(set(glosses))).equals(len(glosses))
+    Having(Presence.ABSENT.gloss).contains("zero-byte")
+    Having(Presence.BROKEN.gloss).contains("NEVER silently a miss")
+    Having(Presence.PRESENT.gloss).contains("possibly b''")
 
 
 def test_a_member_equals_its_name_as_a_string() -> None:
     """A caller that has not migrated and compares to a bare name keeps working."""
-    assert Presence.ABSENT == "ABSENT"
-    assert Presence.ABSENT != "BROKEN"
-    assert Presence.ABSENT != Presence.PRESENT
+    same_name = Presence.ABSENT == "ABSENT"
+    other_name = Presence.ABSENT != "BROKEN"
+    needed(same_name)
+    needed(other_name)
+    That(Presence.ABSENT).not_equals(Presence.PRESENT)
     twin = Presence("ABSENT", is_defect=True, gloss="a distinct object with the same name")
-    assert twin == Presence.ABSENT
-    assert twin is not Presence.ABSENT
-    assert twin.is_defect is True
-    assert twin.gloss == "a distinct object with the same name"
+    That(twin).equals(Presence.ABSENT)
+    That(twin).not_same(Presence.ABSENT)
+    holds(twin.is_defect is True)
+    That(twin.gloss).equals("a distinct object with the same name")
 
 
 def test_a_member_hashes_like_its_name() -> None:
     """A member and its name land on the same dictionary key."""
     table: dict[object, int] = {"ABSENT": 1}
-    assert table[Presence.ABSENT] == 1
-    assert hash(Presence.BROKEN) == hash("BROKEN")
+    That(table[Presence.ABSENT]).equals(1)
+    That(hash(Presence.BROKEN)).equals(hash("BROKEN"))
 
 
 def test_members_order_by_name_against_members_and_strings() -> None:
     """Sorting follows the names, whether the other side is a member or a string."""
-    assert sorted(Presence.all()) == [Presence.ABSENT, Presence.BROKEN, Presence.PRESENT]
-    assert Presence.ABSENT < "BROKEN"
-    assert not Presence.PRESENT < "BROKEN"
-    assert Presence.ABSENT < Presence.BROKEN
+    That(sorted(Presence.all())).equals([Presence.ABSENT, Presence.BROKEN, Presence.PRESENT])
+    holds(Presence.ABSENT < "BROKEN")
+    holds(not Presence.PRESENT < "BROKEN")
+    holds(Presence.ABSENT < Presence.BROKEN)
 
 
 def test_a_member_renders_as_its_name_and_reprs_as_a_constructor() -> None:
     """The string form is the bare name and the repr names the type."""
-    assert str(Presence.BROKEN) == "BROKEN"
-    assert repr(Presence.BROKEN) == "Presence('BROKEN')"
+    That(str(Presence.BROKEN)).equals("BROKEN")
+    That(repr(Presence.BROKEN)).equals("Presence('BROKEN')")
 
 
 def test_of_round_trips_every_member() -> None:
     """Resolving a member's own name returns that member."""
     for member in Presence.all():
-        assert Presence.of(member.name) is member
+        That(Presence.of(member.name)).is_same(member)
 
 
 def test_of_refuses_an_unknown_name_and_lists_the_known_ones() -> None:
@@ -72,5 +75,5 @@ def test_of_refuses_an_unknown_name_and_lists_the_known_ones() -> None:
     with pytest.raises(KeyError) as caught:
         Presence.of("MAYBE")
     message = str(caught.value)
-    assert "unknown presence 'MAYBE'" in message
-    assert "known: PRESENT, ABSENT, BROKEN" in message
+    Having(message).contains("unknown presence 'MAYBE'")
+    Having(message).contains("known: PRESENT, ABSENT, BROKEN")

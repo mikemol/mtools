@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pygit2
+from mikemol.expect import Having, That, holds, instance, needed, present
 
 from mikemol.treeio.sources import Rev, WorkingTree
 
@@ -46,9 +47,9 @@ def _commit(root: Path, files: dict[str, bytes]) -> None:
 def test_a_working_tree_is_writable_and_names_its_absolute_root(tmp_path: Path) -> None:
     """The working tree is the only writable source and its root is absolute."""
     tree = WorkingTree(tmp_path)
-    assert tree.writable is True
-    assert tree.root == tmp_path.absolute()
-    assert WorkingTree("rel").root.is_absolute()
+    holds(tree.writable is True)
+    That(tree.root).equals(tmp_path.absolute())
+    needed(WorkingTree("rel").root.is_absolute())
 
 
 def test_a_working_tree_defaults_to_the_current_directory(
@@ -56,21 +57,21 @@ def test_a_working_tree_defaults_to_the_current_directory(
 ) -> None:
     """Without a root the tree is wherever the process is standing."""
     monkeypatch.chdir(tmp_path)
-    assert WorkingTree().root == tmp_path.resolve()
+    That(WorkingTree().root).equals(tmp_path.resolve())
 
 
 def test_a_working_tree_renders_its_root_and_its_plain_name(tmp_path: Path) -> None:
     """The repr carries the root for refusals; the string form is the phrase working tree."""
-    assert repr(WorkingTree(tmp_path)) == f"WorkingTree({str(tmp_path)!r})"
-    assert str(WorkingTree(tmp_path)) == "working tree"
+    That(repr(WorkingTree(tmp_path))).equals(f"WorkingTree({str(tmp_path)!r})")
+    That(str(WorkingTree(tmp_path))).equals("working tree")
 
 
 def test_a_rev_is_read_only_and_defaults_to_head(tmp_path: Path) -> None:
     """History is not writable, and an unnamed revision means HEAD."""
     rev = Rev(root=tmp_path)
-    assert rev.writable is False
-    assert rev.rev == "HEAD"
-    assert rev.root == tmp_path.absolute()
+    holds(rev.writable is False)
+    That(rev.rev).equals("HEAD")
+    That(rev.root).equals(tmp_path.absolute())
 
 
 def test_a_rev_defaults_its_root_to_the_current_directory(
@@ -78,22 +79,22 @@ def test_a_rev_defaults_its_root_to_the_current_directory(
 ) -> None:
     """Without a root the revision is looked up in the repository the process stands in."""
     monkeypatch.chdir(tmp_path)
-    assert Rev("HEAD").root == tmp_path.resolve()
+    That(Rev("HEAD").root).equals(tmp_path.resolve())
 
 
 def test_a_rev_renders_its_spelling_and_its_plain_name() -> None:
     """The repr is a constructor; the string form is rev followed by the spelling."""
-    assert repr(Rev("HEAD~3")) == "Rev('HEAD~3')"
-    assert str(Rev("HEAD~3")) == "rev HEAD~3"
+    That(repr(Rev("HEAD~3"))).equals("Rev('HEAD~3')")
+    That(str(Rev("HEAD~3"))).equals("rev HEAD~3")
 
 
 def test_a_good_revision_resolves_to_a_tree_and_no_error(tmp_path: Path) -> None:
     """The commit peels to its tree, which holds the committed blobs."""
     _commit(tmp_path, {"a.txt": b"one"})
     tree, err = Rev("HEAD", tmp_path).resolve()
-    assert err is None
-    assert tree is not None
-    assert tree["a.txt"].id == pygit2.hash(b"one")
+    That(err).is_same(None)
+    tree = present(tree)
+    That(tree["a.txt"].id).equals(pygit2.hash(b"one"))
 
 
 def test_resolution_is_cached_so_the_same_tree_comes_back(tmp_path: Path) -> None:
@@ -102,17 +103,17 @@ def test_resolution_is_cached_so_the_same_tree_comes_back(tmp_path: Path) -> Non
     rev = Rev("HEAD", tmp_path)
     first, _ = rev.resolve()
     second, _ = rev.resolve()
-    assert first is second
+    That(first).is_same(second)
 
 
 def test_a_bad_revision_is_a_value_error_naming_it(tmp_path: Path) -> None:
     """A mistyped sha is BROKEN with its own message and never a missing path."""
     _commit(tmp_path, {"a.txt": b"one"})
     tree, err = Rev("nosuchrev-zzz-9999", tmp_path).resolve()
-    assert tree is None
-    assert isinstance(err, ValueError)
-    assert "bad revision 'nosuchrev-zzz-9999'" in str(err)
-    assert str(tmp_path) in str(err)
+    That(tree).is_same(None)
+    err = instance(err, ValueError)
+    Having(str(err)).contains("bad revision 'nosuchrev-zzz-9999'")
+    Having(str(err)).contains(str(tmp_path))
 
 
 def test_a_bad_revision_error_is_cached(tmp_path: Path) -> None:
@@ -121,30 +122,30 @@ def test_a_bad_revision_error_is_cached(tmp_path: Path) -> None:
     rev = Rev("nosuchrev-zzz-9999", tmp_path)
     _, first = rev.resolve()
     _, second = rev.resolve()
-    assert first is second
+    That(first).is_same(second)
 
 
 def test_a_directory_that_is_not_a_repository_is_a_runtime_error(tmp_path: Path) -> None:
     """No repository at the root is BROKEN and says so."""
     tree, err = Rev("HEAD", tmp_path).resolve()
-    assert tree is None
-    assert isinstance(err, RuntimeError)
-    assert "not a git repository" in str(err)
+    That(tree).is_same(None)
+    err = instance(err, RuntimeError)
+    Having(str(err)).contains("not a git repository")
 
 
 def test_an_unparseable_spelling_is_a_runtime_error(tmp_path: Path) -> None:
     """A spelling pygit2 cannot parse is BROKEN with a cannot-resolve message."""
     _commit(tmp_path, {"a.txt": b"one"})
     tree, err = Rev("HEAD@{", tmp_path).resolve()
-    assert tree is None
-    assert isinstance(err, RuntimeError)
-    assert "cannot resolve 'HEAD@{'" in str(err)
+    That(tree).is_same(None)
+    err = instance(err, RuntimeError)
+    Having(str(err)).contains("cannot resolve 'HEAD@{'")
 
 
 def test_a_revision_naming_a_blob_does_not_name_a_tree(tmp_path: Path) -> None:
     """A blob cannot be peeled to a tree, and the refusal says the revision names no tree."""
     _commit(tmp_path, {"a.txt": b"one"})
     tree, err = Rev("HEAD:a.txt", tmp_path).resolve()
-    assert tree is None
-    assert isinstance(err, ValueError)
-    assert "does not name a tree" in str(err)
+    That(tree).is_same(None)
+    err = instance(err, ValueError)
+    Having(str(err)).contains("does not name a tree")
