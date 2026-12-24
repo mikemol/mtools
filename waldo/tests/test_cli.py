@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.waldo.cli import invocation, main, matches_shape
 from mikemol.waldo.pipeline import DRY, EXIT_CANNOT, EXIT_REFUSED, Seams
@@ -61,10 +62,10 @@ def _contracts(tmp_path: Path) -> Path:
 
 def test_the_standard_invocation_is_built_and_matches_its_shape() -> None:
     """The positive control: the built command is the documented one, with and without --dry."""
-    assert invocation(_REPO, _PYTHON, "checks.apply_set", "main") == _GOOD
-    assert invocation(_REPO, _PYTHON, "checks.apply_set", "main", mode=DRY) == _GOOD + " --dry"
-    assert matches_shape(_GOOD)
-    assert matches_shape(_GOOD + " --dry")
+    That(invocation(_REPO, _PYTHON, "checks.apply_set", "main")).equals(_GOOD)
+    That(invocation(_REPO, _PYTHON, "checks.apply_set", "main", mode=DRY)).equals(_GOOD + " --dry")
+    needed(matches_shape(_GOOD))
+    needed(matches_shape(_GOOD + " --dry"))
 
 
 @pytest.mark.parametrize(
@@ -84,7 +85,7 @@ def test_the_standard_invocation_is_built_and_matches_its_shape() -> None:
 )
 def test_a_command_off_the_standard_shape_does_not_match(command: str) -> None:
     """Relative paths, pipes, chaining, inline scripts, spaces and extra flags are all refused."""
-    assert not matches_shape(command)
+    holds(not matches_shape(command))
 
 
 def test_invocation_refuses_what_it_cannot_make_standard() -> None:
@@ -105,10 +106,10 @@ def test_main_runs_a_set_and_prints_one_json_line(
     rows: list[dict[str, object]] = [{"address": _NS, "actions": ["create"]}]
     code = main(["--set", "main"], _seams(rows), _contracts(tmp_path))
     shown = capsys.readouterr()
-    assert code == 0
-    assert _parsed(shown.out)["state"] == "applied"
-    assert shown.out.count("\n") == 1
-    assert not shown.err
+    That(code).equals(0)
+    That(_parsed(shown.out)["state"]).equals("applied")
+    That(shown.out.count("\n")).equals(1)
+    holds(not shown.err)
 
 
 def test_a_refusal_prints_the_diff_to_stderr_and_the_command_to_run(
@@ -118,28 +119,28 @@ def test_a_refusal_prints_the_diff_to_stderr_and_the_command_to_run(
     rows: list[dict[str, object]] = [{"address": _JOB, "actions": ["update"]}]
     code = main(["--set", "main"], _seams(rows), _contracts(tmp_path), command=_GOOD)
     shown = capsys.readouterr()
-    assert code == _REFUSED
-    assert shown.err == f"+ {_JOB} update\n"
+    That(code).equals(_REFUSED)
+    That(shown.err).equals(f"+ {_JOB} update\n")
     verdict = _parsed(shown.out)
-    assert verdict["state"] == "refused"
-    assert verdict["run"] == _GOOD
+    That(verdict["state"]).equals("refused")
+    That(verdict["run"]).equals(_GOOD)
 
 
 def test_a_dry_flag_stops_at_matches(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """--dry plans and compares only."""
     rows: list[dict[str, object]] = [{"address": _NS, "actions": ["create"]}]
     code = main(["--set", "main", "--dry"], _seams(rows), _contracts(tmp_path))
-    assert code == 0
-    assert _parsed(capsys.readouterr().out)["state"] == "matches"
+    That(code).equals(0)
+    That(_parsed(capsys.readouterr().out)["state"]).equals("matches")
 
 
 def test_a_missing_set_is_cannot_run(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """No such file is exit 2 with the reason, not a traceback."""
     code = main(["--set", "nope"], _seams([]), tmp_path)
     verdict = _parsed(capsys.readouterr().out)
-    assert code == _CANNOT
-    assert verdict["state"] == "cannot-run"
-    assert "nope" in str(verdict["why"])
+    That(code).equals(_CANNOT)
+    That(verdict["state"]).equals("cannot-run")
+    Having(str(verdict["why"])).contains("nope")
 
 
 def test_a_set_that_is_not_json_or_not_a_contract_is_cannot_run(
@@ -148,9 +149,9 @@ def test_a_set_that_is_not_json_or_not_a_contract_is_cannot_run(
     """Broken JSON and a typo'd key are both exit 2."""
     (tmp_path / "broken.json").write_text("{", encoding="utf-8")
     (tmp_path / "typo.json").write_text('{"alowed": []}', encoding="utf-8")
-    assert main(["--set", "broken"], _seams([]), tmp_path) == _CANNOT
-    assert main(["--set", "typo"], _seams([]), tmp_path) == _CANNOT
-    assert "alowed" in capsys.readouterr().out
+    That(main(["--set", "broken"], _seams([]), tmp_path)).equals(_CANNOT)
+    That(main(["--set", "typo"], _seams([]), tmp_path)).equals(_CANNOT)
+    Having(capsys.readouterr().out).contains("alowed")
 
 
 def test_a_command_off_the_standard_shape_is_refused_before_anything_runs(tmp_path: Path) -> None:

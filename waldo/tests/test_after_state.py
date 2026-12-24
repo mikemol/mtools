@@ -13,6 +13,7 @@ import pwd
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.waldo import planjson, planledger
 from mikemol.waldo.planconfig import PlanConfig
@@ -57,8 +58,8 @@ def test_a_baseline_equal_to_the_last_after_state_is_allowed(tmp_path: Path) -> 
     config = _config(tmp_path)
     _apply(config, _ROOT, _ONE, _TWO)
     _apply(config, _ROOT, _TWO, _THREE)
-    assert _ok(config, _THREE) is None
-    assert _ok(config, _TWO) == planledger.HASH_MISMATCH
+    That(_ok(config, _THREE)).is_same(None)
+    That(_ok(config, _TWO)).equals(planledger.HASH_MISMATCH)
 
 
 def test_the_entry_is_a_lattice_edge_with_its_plan_and_applier(tmp_path: Path) -> None:
@@ -67,27 +68,29 @@ def test_the_entry_is_a_lattice_edge_with_its_plan_and_applier(tmp_path: Path) -
     path = _apply(config, _ROOT, _ONE, _TWO)
     line = path.read_text(encoding="utf-8").splitlines()[0]
     record = planjson.parse_object(line) or {}
-    assert record["kind"] == planledger.AFTER_STATE
-    assert (record["root"], record["before_sha256"], record["after_sha256"]) == (_ROOT, _ONE, _TWO)
-    assert (record["plan_sha256"], record["at"]) == (_PLAN, _AT)
-    assert record["applier"] == _WHO
-    assert not record["prev"]
+    That(record["kind"]).equals(planledger.AFTER_STATE)
+    That((record["root"], record["before_sha256"], record["after_sha256"])).equals(
+        (_ROOT, _ONE, _TWO)
+    )
+    That((record["plan_sha256"], record["at"])).equals((_PLAN, _AT))
+    That(record["applier"]).equals(_WHO)
+    holds(not record["prev"])
 
 
 def test_no_entry_is_a_first_apply_only_when_the_baseline_was_imported(tmp_path: Path) -> None:
     """A missing ledger after tampering must not read as a first apply."""
     config = _config(tmp_path)
-    assert _ok(config, _ONE, imported=True) is None
-    assert _ok(config, _ONE, imported=False) == planledger.NO_ENTRY_NOT_IMPORTED
+    That(_ok(config, _ONE, imported=True)).is_same(None)
+    That(_ok(config, _ONE, imported=False)).equals(planledger.NO_ENTRY_NOT_IMPORTED)
 
 
 def test_one_roots_entry_does_not_cover_another_root(tmp_path: Path) -> None:
     """One chain per zone: zone-a's after-state says nothing about zone-b's baseline."""
     config = _config(tmp_path)
     _apply(config, _ROOT, _ONE, _TWO)
-    assert _ok(config, _TWO, root=_ROOT) is None
-    assert _ok(config, _TWO, root=_OTHER) == planledger.NO_ENTRY_NOT_IMPORTED
-    assert _ok(config, _TWO, root=_OTHER, imported=True) is None
+    That(_ok(config, _TWO, root=_ROOT)).is_same(None)
+    That(_ok(config, _TWO, root=_OTHER)).equals(planledger.NO_ENTRY_NOT_IMPORTED)
+    That(_ok(config, _TWO, root=_OTHER, imported=True)).is_same(None)
 
 
 def test_an_edited_line_breaks_the_chain(tmp_path: Path) -> None:
@@ -97,7 +100,7 @@ def test_an_edited_line_breaks_the_chain(tmp_path: Path) -> None:
     _apply(config, _ROOT, _TWO, _THREE)
     text = path.read_text(encoding="utf-8").replace(_ONE, "9" * 64, 1)
     path.write_text(text, encoding="utf-8")
-    assert _ok(config, _THREE) == planledger.CHAIN_BROKEN
+    That(_ok(config, _THREE)).equals(planledger.CHAIN_BROKEN)
 
 
 def test_an_intact_chain_cut_short_is_truncated_below_the_mark(tmp_path: Path) -> None:
@@ -107,8 +110,8 @@ def test_an_intact_chain_cut_short_is_truncated_below_the_mark(tmp_path: Path) -
     _apply(config, _ROOT, _TWO, _THREE)
     first = path.read_text(encoding="utf-8").splitlines()[0]
     path.write_text(first + "\n", encoding="utf-8")
-    assert planledger.ledger_intact(path)
-    assert _ok(config, _TWO) == planledger.TRUNCATED_BELOW_MARK
+    needed(planledger.ledger_intact(path))
+    That(_ok(config, _TWO)).equals(planledger.TRUNCATED_BELOW_MARK)
 
 
 def test_a_deleted_ledger_with_its_mark_left_is_truncated_not_first(tmp_path: Path) -> None:
@@ -116,7 +119,7 @@ def test_a_deleted_ledger_with_its_mark_left_is_truncated_not_first(tmp_path: Pa
     config = _config(tmp_path)
     path = _apply(config, _ROOT, _ONE, _TWO)
     path.unlink()
-    assert _ok(config, _TWO, imported=True) == planledger.TRUNCATED_BELOW_MARK
+    That(_ok(config, _TWO, imported=True)).equals(planledger.TRUNCATED_BELOW_MARK)
 
 
 def test_a_replaced_last_line_is_caught_by_the_mark_digest(tmp_path: Path) -> None:
@@ -125,7 +128,7 @@ def test_a_replaced_last_line_is_caught_by_the_mark_digest(tmp_path: Path) -> No
     path = _apply(config, _ROOT, _ONE, _TWO)
     mark = planledger.mark_path(path)
     mark.write_text('{"count": 1, "digest": "' + "0" * 64 + '"}\n', encoding="utf-8")
-    assert _ok(config, _TWO) == planledger.TRUNCATED_BELOW_MARK
+    That(_ok(config, _TWO)).equals(planledger.TRUNCATED_BELOW_MARK)
 
 
 def test_an_unreadable_mark_is_a_refusal_and_a_missing_mark_is_not(tmp_path: Path) -> None:
@@ -134,9 +137,9 @@ def test_an_unreadable_mark_is_a_refusal_and_a_missing_mark_is_not(tmp_path: Pat
     path = _apply(config, _ROOT, _ONE, _TWO)
     mark = planledger.mark_path(path)
     mark.write_text("not json", encoding="utf-8")
-    assert _ok(config, _TWO) == planledger.TRUNCATED_BELOW_MARK
+    That(_ok(config, _TWO)).equals(planledger.TRUNCATED_BELOW_MARK)
     mark.unlink()
-    assert _ok(config, _TWO) is None
+    That(_ok(config, _TWO)).is_same(None)
 
 
 def test_every_refusal_is_its_own_fixed_string() -> None:
@@ -147,7 +150,7 @@ def test_every_refusal_is_its_own_fixed_string() -> None:
         planledger.CHAIN_BROKEN,
         planledger.TRUNCATED_BELOW_MARK,
     }
-    assert len(reasons) == _REASONS
+    That(len(reasons)).equals(_REASONS)
 
 
 def test_recording_an_after_state_reads_no_passwd_entry(
@@ -162,4 +165,4 @@ def test_recording_an_after_state_reads_no_passwd_entry(
     monkeypatch.setattr(pwd, "getpwuid", refuse)
     config = _config(tmp_path)
     _apply(config, _ROOT, _ONE, _TWO)
-    assert _ok(config, _TWO) is None
+    That(_ok(config, _TWO)).is_same(None)

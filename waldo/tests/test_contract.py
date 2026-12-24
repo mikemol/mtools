@@ -11,6 +11,7 @@ the format.
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.waldo.compare import change_of
 from mikemol.waldo.contract import ContractError, has_condition, lint, parse, witness_from
@@ -42,19 +43,19 @@ _WORLD_KINDS = (
 def test_a_contract_of_luthens_shape_parses_and_lints_clean() -> None:
     """The positive control: every field is read and nothing is found wrong."""
     contract = parse(_GOOD)
-    assert not contract.root
-    assert dict(contract.plan_env) == {"TF_VAR_cdi_device_plugin": "true"}
-    assert contract.allowed == {change_of(_NS, ["create"])}
-    assert [w.name for w in contract.before] == ["tree-clean"]
-    assert contract.after[0].must_contain == ("successfully rolled out",)
-    assert not lint(contract)
+    holds(not contract.root)
+    That(dict(contract.plan_env)).equals({"TF_VAR_cdi_device_plugin": "true"})
+    That(contract.allowed).equals(frozenset({change_of(_NS, ["create"])}))
+    That([w.name for w in contract.before]).equals(["tree-clean"])
+    That(contract.after[0].must_contain).equals(("successfully rolled out",))
+    holds(not lint(contract))
 
 
 def test_an_empty_object_is_the_empty_contract() -> None:
     """Every part is optional; an empty contract allows nothing and witnesses nothing."""
     contract = parse({})
-    assert not contract.allowed
-    assert not contract.after
+    holds(not contract.allowed)
+    holds(not contract.after)
 
 
 @pytest.mark.parametrize("doc", ["text", ["list"], 3, None])
@@ -119,15 +120,17 @@ def test_a_malformed_change_row_is_a_shape_error_not_a_pass() -> None:
 def test_a_required_row_that_is_not_allowed_is_a_finding() -> None:
     """A row the plan must contain but that nobody allowed could never be applied."""
     contract = parse({"required": [{"address": _NS, "actions": ["create"]}]})
-    assert lint(contract) == [f"required {_NS} create is not in allowed"]
+    That(lint(contract)).equals([f"required {_NS} create is not in allowed"])
 
 
 def test_a_witness_with_no_condition_must_say_exit_only() -> None:
     """The exit code alone is a choice that has to be written down."""
     bare = parse({"after": [{"name": "ran", "argv": ["true"]}]})
-    assert lint(bare) == ["ran: declares no condition; say exit_only if the exit code is enough"]
+    That(lint(bare)).equals(
+        ["ran: declares no condition; say exit_only if the exit code is enough"]
+    )
     chosen = parse({"after": [{"name": "ran", "argv": ["true"], "exit_only": True}]})
-    assert not lint(chosen)
+    holds(not lint(chosen))
 
 
 @pytest.mark.parametrize(
@@ -138,15 +141,15 @@ def test_a_witness_that_passes_on_an_empty_reading_is_a_finding(kind: str, value
     """A condition satisfied by no information proves nothing."""
     contract = parse({"after": [{"name": "vacuous", "argv": ["x"], kind: [value]}]})
     findings = lint(contract)
-    assert findings
-    assert findings[0] == "vacuous: passes on the reading ''"
+    findings = needed(findings)
+    That(findings[0]).equals("vacuous: passes on the reading ''")
 
 
 def test_advances_and_fresh_since_and_json_empty_cannot_pass_a_blank_reading() -> None:
     """The three kinds that compare against the world fail every probe, so they lint clean."""
     for kind, value in _WORLD_KINDS:
         contract = parse({"after": [{"name": "w", "argv": ["x"], kind: [value]}]})
-        assert not lint(contract), kind
+        holds(not lint(contract), kind)
 
 
 @pytest.mark.parametrize(
@@ -154,6 +157,6 @@ def test_advances_and_fresh_since_and_json_empty_cannot_pass_a_blank_reading() -
 )
 def test_has_condition_sees_each_of_the_six_lists(kind: str) -> None:
     """Any single non-empty list counts as a declared condition, and none counts as none."""
-    assert not has_condition(Witness("w", ("x",)))
+    holds(not has_condition(Witness("w", ("x",))))
     witness = witness_from({"name": "w", "argv": ["x"], kind: ["a"]}, "after[0]")
-    assert has_condition(witness)
+    needed(has_condition(witness))

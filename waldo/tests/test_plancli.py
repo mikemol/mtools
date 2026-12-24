@@ -14,6 +14,8 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import cast
 
+from mikemol.expect import Having, That, holds, instance, needed
+
 from mikemol.waldo import plancli, planflow
 from mikemol.waldo.planconfig import PlanConfig
 
@@ -137,17 +139,17 @@ def test_the_parser_reads_every_flag_the_operator_types() -> None:
     args = plancli.build_parser().parse_args(
         ["--apply", "--yes", "--replace", "a", "--replace", "b", "--target", "c", "--root", "s2"]
     )
-    assert cast("bool", args.apply)
-    assert cast("bool", args.yes)
-    assert cast("list[str]", args.replace) == ["a", "b"]
-    assert cast("list[str]", args.target) == ["c"]
-    assert cast("str", args.root) == "s2"
+    needed(cast("bool", args.apply))
+    needed(cast("bool", args.yes))
+    That(cast("list[str]", args.replace)).equals(["a", "b"])
+    That(cast("list[str]", args.target)).equals(["c"])
+    That(cast("str", args.root)).equals("s2")
     bare = plancli.build_parser().parse_args([])
-    assert not cast("bool", bare.apply)
-    assert cast("object", bare.apply_plan) is None
-    assert cast("object", bare.verify) is None
-    assert cast("object", bare.replace) is None
-    assert not cast("str", bare.root)
+    holds(not cast("bool", bare.apply))
+    That(cast("object", bare.apply_plan)).is_same(None)
+    That(cast("object", bare.verify)).is_same(None)
+    That(cast("object", bare.replace)).is_same(None)
+    holds(not cast("str", bare.root))
 
 
 def test_the_apply_line_is_the_verified_form_with_sudo_only_for_a_root_planned_root(
@@ -157,56 +159,58 @@ def test_the_apply_line_is_the_verified_form_with_sudo_only_for_a_root_planned_r
     config = _World(tmp_path).config
     plan = Path("/x/p.tfplan")
     main_root = config.terraform
-    assert plancli.apply_line(config, main_root, plan, _COMMAND) == (
+    That(plancli.apply_line(config, main_root, plan, _COMMAND)).equals(
         f"{_COMMAND} --apply-plan /x/p.tfplan"
     )
-    assert plancli.apply_line(config, config.terraform / "stage2", plan, _COMMAND) == (
+    That(plancli.apply_line(config, config.terraform / "stage2", plan, _COMMAND)).equals(
         f"{_COMMAND} --root stage2 --apply-plan /x/p.tfplan"
     )
     host = plancli.apply_line(config, config.terraform / "host", plan, _COMMAND)
-    assert host == f"sudo {_COMMAND} --root host --apply-plan /x/p.tfplan"
+    That(host).equals(f"sudo {_COMMAND} --root host --apply-plan /x/p.tfplan")
     open_config = replace(config, root_custody=False)
-    assert not plancli.apply_line(
-        open_config, open_config.terraform / "host", plan, "x"
-    ).startswith("sudo")
+    holds(
+        not plancli.apply_line(open_config, open_config.terraform / "host", plan, "x").startswith(
+            "sudo"
+        )
+    )
 
 
 def test_an_existing_plan_is_never_overwritten_and_a_fresh_name_is_fine(tmp_path: Path) -> None:
     """No name gives a temp file with the config's prefix; a named plan with content is refused."""
     config = _World(tmp_path).config
     fresh = plancli.pick_planfile(config, None)
-    assert isinstance(fresh, Path)
-    assert fresh.name.startswith("luthen.")
-    assert fresh.name.endswith(".tfplan")
+    fresh = instance(fresh, Path)
+    needed(fresh.name.startswith("luthen."))
+    needed(fresh.name.endswith(".tfplan"))
     full = tmp_path / "full.tfplan"
     full.write_bytes(b"A PLAN")
     refused = plancli.pick_planfile(config, full)
-    assert isinstance(refused, str)
-    assert "refusing to overwrite" in refused
+    refused = instance(refused, str)
+    Having(refused).contains("refusing to overwrite")
     empty = tmp_path / "empty.tfplan"
     empty.write_bytes(b"")
-    assert plancli.pick_planfile(config, empty) == empty
-    assert plancli.pick_planfile(config, tmp_path / "new.tfplan") == tmp_path / "new.tfplan"
+    That(plancli.pick_planfile(config, empty)).equals(empty)
+    That(plancli.pick_planfile(config, tmp_path / "new.tfplan")).equals(tmp_path / "new.tfplan")
 
 
 def test_sighup_is_ignored_inside_the_guard_and_restored_after() -> None:
     """A dropped ssh must not cut an apply: the disposition is held, then put back."""
     before = signal.getsignal(signal.SIGHUP)
     with plancli.hangup_ignored():
-        assert signal.getsignal(signal.SIGHUP) == signal.SIG_IGN
-    assert signal.getsignal(signal.SIGHUP) == before
+        That(signal.getsignal(signal.SIGHUP)).equals(signal.SIG_IGN)
+    That(signal.getsignal(signal.SIGHUP)).equals(before)
 
 
 def test_a_plan_is_admitted_and_the_verified_apply_line_is_printed(tmp_path: Path) -> None:
     """Exit 0, ADMITTED, the apply line with the planfile, the survive hint, and no apply."""
     world = _World(tmp_path)
     plan = tmp_path / "p.tfplan"
-    assert world.main("--root", "stage2", "--planfile", str(plan)) == planflow.EXIT_OK
+    That(world.main("--root", "stage2", "--planfile", str(plan))).equals(planflow.EXIT_OK)
     text = world.text()
-    assert "opa_plan: ADMITTED -- apply exactly this plan:" in text
-    assert f"{_COMMAND} --root stage2 --apply-plan {plan}" in text
-    assert plancli.SURVIVE_HINT in text
-    assert world.host.applied == 0
+    Having(text).contains("opa_plan: ADMITTED -- apply exactly this plan:")
+    Having(text).contains(f"{_COMMAND} --root stage2 --apply-plan {plan}")
+    Having(text).contains(plancli.SURVIVE_HINT)
+    That(world.host.applied).equals(0)
 
 
 def test_the_flags_reach_tofu_and_a_planfile_that_holds_a_plan_is_refused(tmp_path: Path) -> None:
@@ -216,10 +220,10 @@ def test_the_flags_reach_tofu_and_a_planfile_that_holds_a_plan_is_refused(tmp_pa
     code = world.main(
         "--root", "stage2", "--planfile", str(plan), "--replace", "a", "--target", "b"
     )
-    assert code == planflow.EXIT_OK
-    assert world.host.planned_flags == [("-replace=a", "-target=b")]
-    assert world.main("--root", "stage2", "--planfile", str(plan)) == planflow.EXIT_STOPPED
-    assert "already holds a plan" in world.text()
+    That(code).equals(planflow.EXIT_OK)
+    That(world.host.planned_flags).equals([("-replace=a", "-target=b")])
+    That(world.main("--root", "stage2", "--planfile", str(plan))).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("already holds a plan")
 
 
 def test_two_excludes_reach_the_plan_in_order_after_replace_and_target(tmp_path: Path) -> None:
@@ -240,13 +244,13 @@ def test_two_excludes_reach_the_plan_in_order_after_replace_and_target(tmp_path:
         "--replace",
         "a",
     )
-    assert code == planflow.EXIT_OK
-    assert world.host.planned_flags == [
-        ("-replace=a", "-target=b", "-exclude=p.one", "-exclude=p.two")
-    ]
+    That(code).equals(planflow.EXIT_OK)
+    That(world.host.planned_flags).equals(
+        [("-replace=a", "-target=b", "-exclude=p.one", "-exclude=p.two")]
+    )
     parsed = plancli.build_parser().parse_args(["--exclude", "x", "--exclude", "y"])
-    assert cast("list[str]", parsed.exclude) == ["x", "y"]
-    assert cast("object", plancli.build_parser().parse_args([]).exclude) is None
+    That(cast("list[str]", parsed.exclude)).equals(["x", "y"])
+    That(cast("object", plancli.build_parser().parse_args([]).exclude)).is_same(None)
 
 
 def test_an_empty_exclude_is_refused_before_anything_is_planned(tmp_path: Path) -> None:
@@ -254,10 +258,10 @@ def test_an_empty_exclude_is_refused_before_anything_is_planned(tmp_path: Path) 
     world = _World(tmp_path)
     plan = tmp_path / "p.tfplan"
     code = world.main("--root", "stage2", "--planfile", str(plan), "--exclude", " ")
-    assert code == planflow.EXIT_STOPPED
-    assert "--exclude needs an address" in world.text()
-    assert world.host.planned_flags == []
-    assert not plan.exists()
+    That(code).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("--exclude needs an address")
+    That(world.host.planned_flags).equals([])
+    holds(not plan.exists())
 
 
 def test_a_plan_made_under_declarations_verifies_under_them(tmp_path: Path) -> None:
@@ -266,9 +270,9 @@ def test_a_plan_made_under_declarations_verifies_under_them(tmp_path: Path) -> N
     (tmp_path / "endpoints.json").write_text("{}", encoding="utf-8")
     world.declarations["endpoints"] = "endpoints.json"
     plan = tmp_path / "p.tfplan"
-    assert world.main("--root", "stage2", "--planfile", str(plan)) == planflow.EXIT_OK
-    assert world.main("--verify", str(plan)) == planflow.EXIT_OK
-    assert "admitted and unchanged" in world.text()
+    That(world.main("--root", "stage2", "--planfile", str(plan))).equals(planflow.EXIT_OK)
+    That(world.main("--verify", str(plan))).equals(planflow.EXIT_OK)
+    Having(world.text()).contains("admitted and unchanged")
 
 
 def test_apply_plan_applies_an_admitted_plan_and_verify_confirms_it(tmp_path: Path) -> None:
@@ -276,10 +280,10 @@ def test_apply_plan_applies_an_admitted_plan_and_verify_confirms_it(tmp_path: Pa
     world = _World(tmp_path)
     plan = tmp_path / "p.tfplan"
     world.main("--root", "stage2", "--planfile", str(plan))
-    assert world.main("--verify", str(plan)) == planflow.EXIT_OK
-    assert "admitted and unchanged" in world.text()
+    That(world.main("--verify", str(plan))).equals(planflow.EXIT_OK)
+    Having(world.text()).contains("admitted and unchanged")
     world.main("--root", "stage2", "--apply-plan", str(plan), "--yes")
-    assert world.host.applied == 1
+    That(world.host.applied).equals(1)
 
 
 def test_verify_refuses_a_planfile_whose_bytes_moved(tmp_path: Path) -> None:
@@ -288,8 +292,8 @@ def test_verify_refuses_a_planfile_whose_bytes_moved(tmp_path: Path) -> None:
     plan = tmp_path / "p.tfplan"
     world.main("--root", "stage2", "--planfile", str(plan))
     plan.write_bytes(b"MOVED")
-    assert world.main("--verify", str(plan)) == planflow.EXIT_STOPPED
-    assert "never judged here" in world.text()
+    That(world.main("--verify", str(plan))).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("never judged here")
 
 
 def test_apply_plans_then_applies_in_one_command(tmp_path: Path) -> None:
@@ -297,4 +301,4 @@ def test_apply_plans_then_applies_in_one_command(tmp_path: Path) -> None:
     world = _World(tmp_path)
     plan = tmp_path / "p.tfplan"
     world.main("--root", "stage2", "--planfile", str(plan), "--apply", "--yes")
-    assert world.host.applied == 1
+    That(world.host.applied).equals(1)

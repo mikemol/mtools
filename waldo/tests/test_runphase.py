@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.waldo import marker
 from mikemol.waldo.confirm import MIN_LENGTH
 from mikemol.waldo.contract import parse
@@ -108,9 +110,9 @@ def test_the_first_phase_applies_and_writes_the_marker(tmp_path: Path) -> None:
     world = _World()
     setting = _setting(world, tmp_path)
     code, verdict = run_phase(_RECIPE, "p1", setting)
-    assert (code, verdict["state"], verdict["phase"]) == (EXIT_OK, "applied", "p1")
-    assert world.applied == 1
-    assert marker.read(setting.marker) == {"phase": "1"}
+    That((code, verdict["state"], verdict["phase"])).equals((EXIT_OK, "applied", "p1"))
+    That(world.applied).equals(1)
+    That(marker.read(setting.marker)).equals({"phase": "1"})
 
 
 def test_a_phase_out_of_order_is_refused_and_leaves_no_marker(tmp_path: Path) -> None:
@@ -118,11 +120,11 @@ def test_a_phase_out_of_order_is_refused_and_leaves_no_marker(tmp_path: Path) ->
     world = _World()
     setting = _setting(world, tmp_path)
     code, verdict = run_phase(_RECIPE, "p2", setting)
-    assert code == EXIT_REFUSED
-    assert verdict["why"] == "the phase may not run now"
-    assert "waiting for p1, which is not done" in str(verdict["reasons"])
-    assert world.applied == 0
-    assert marker.read(setting.marker) is None
+    That(code).equals(EXIT_REFUSED)
+    That(verdict["why"]).equals("the phase may not run now")
+    Having(str(verdict["reasons"])).contains("waiting for p1, which is not done")
+    That(world.applied).equals(0)
+    That(marker.read(setting.marker)).is_same(None)
 
 
 def _ready(tmp_path: Path, outputs: dict[str, str] | None = None) -> tuple[_World, Setting]:
@@ -142,25 +144,23 @@ def test_a_failed_entry_witness_refuses_and_leaves_the_marker(tmp_path: Path) ->
     """The precondition is re-run at entry: not scoped now means no apply and no marker move."""
     world, setting = _ready(tmp_path, {"ent": "ROOT"})
     code, verdict = run_phase(_RECIPE, "p2", setting, mode=APPLY)
-    assert (code, verdict["why"], verdict["failed"]) == (
-        EXIT_REFUSED,
-        "an entry assertion failed",
-        ["scoped"],
+    That((code, verdict["why"], verdict["failed"])).equals(
+        (EXIT_REFUSED, "an entry assertion failed", ["scoped"])
     )
-    assert world.applied == 0
-    assert marker.read(setting.marker) == _EARLIER
+    That(world.applied).equals(0)
+    That(marker.read(setting.marker)).equals(_EARLIER)
 
 
 def test_a_missing_confirmation_is_refused_with_how_and_without_the_answer(tmp_path: Path) -> None:
     """No variable: refused, the instructions name the standard command, the accessor is absent."""
     world, setting = _ready(tmp_path)
     code, verdict = run_phase(_RECIPE, "p2", setting)
-    assert code == EXIT_REFUSED
-    assert _VAR in str(verdict["how"])
-    assert _COMMAND in str(verdict["how"])
-    assert _ACCESSOR not in str(verdict)
-    assert world.applied == 0
-    assert marker.read(setting.marker) == _EARLIER
+    That(code).equals(EXIT_REFUSED)
+    Having(str(verdict["how"])).contains(_VAR)
+    Having(str(verdict["how"])).contains(_COMMAND)
+    Having(str(verdict)).lacks(_ACCESSOR)
+    That(world.applied).equals(0)
+    That(marker.read(setting.marker)).equals(_EARLIER)
 
 
 def test_a_wrong_confirmation_is_refused_and_not_echoed(tmp_path: Path) -> None:
@@ -169,11 +169,11 @@ def test_a_wrong_confirmation_is_refused_and_not_echoed(tmp_path: Path) -> None:
     wrong = "this-is-not-the-accessor"
     setting = Setting(setting.marker, setting.seams, {_VAR: wrong}, _COMMAND)
     code, verdict = run_phase(_RECIPE, "p2", setting)
-    assert code == EXIT_REFUSED
-    assert "does not match" in str(verdict["why"])
-    assert wrong not in str(verdict)
-    assert _ACCESSOR not in str(verdict)
-    assert world.applied == 0
+    That(code).equals(EXIT_REFUSED)
+    Having(str(verdict["why"])).contains("does not match")
+    Having(str(verdict)).lacks(wrong)
+    Having(str(verdict)).lacks(_ACCESSOR)
+    That(world.applied).equals(0)
 
 
 def test_the_right_confirmation_applies_records_a_fingerprint_and_moves_the_marker(
@@ -183,11 +183,11 @@ def test_the_right_confirmation_applies_records_a_fingerprint_and_moves_the_mark
     world, setting = _ready(tmp_path)
     setting = Setting(setting.marker, setting.seams, {_VAR: _ACCESSOR}, _COMMAND)
     code, verdict = run_phase(_RECIPE, "p2", setting)
-    assert (code, verdict["state"]) == (EXIT_OK, "applied")
-    assert verdict["confirmed"] == fingerprint(_ACCESSOR)
-    assert _ACCESSOR not in str(verdict)
-    assert world.applied == 1
-    assert marker.read(setting.marker) == _LATER
+    That((code, verdict["state"])).equals((EXIT_OK, "applied"))
+    That(verdict["confirmed"]).equals(fingerprint(_ACCESSOR))
+    Having(str(verdict)).lacks(_ACCESSOR)
+    That(world.applied).equals(1)
+    That(marker.read(setting.marker)).equals(_LATER)
 
 
 def test_a_dry_run_stops_at_matches_and_never_moves_the_marker(tmp_path: Path) -> None:
@@ -195,9 +195,9 @@ def test_a_dry_run_stops_at_matches_and_never_moves_the_marker(tmp_path: Path) -
     world, setting = _ready(tmp_path)
     setting = Setting(setting.marker, setting.seams, {_VAR: _ACCESSOR}, _COMMAND)
     code, verdict = run_phase(_RECIPE, "p2", setting, mode=DRY)
-    assert (code, verdict["state"]) == (EXIT_OK, "matches")
-    assert world.applied == 0
-    assert marker.read(setting.marker) == _EARLIER
+    That((code, verdict["state"])).equals((EXIT_OK, "matches"))
+    That(world.applied).equals(0)
+    That(marker.read(setting.marker)).equals(_EARLIER)
 
 
 def test_a_point_of_no_return_already_done_is_not_run_again(tmp_path: Path) -> None:
@@ -205,9 +205,9 @@ def test_a_point_of_no_return_already_done_is_not_run_again(tmp_path: Path) -> N
     world, setting = _ready(tmp_path, {"chk2": "done"})
     setting = Setting(setting.marker, setting.seams, {_VAR: _ACCESSOR}, _COMMAND)
     code, verdict = run_phase(_RECIPE, "p2", setting)
-    assert code == EXIT_REFUSED
-    assert "never re-run" in str(verdict["reasons"])
-    assert world.applied == 0
+    That(code).equals(EXIT_REFUSED)
+    Having(str(verdict["reasons"])).contains("never re-run")
+    That(world.applied).equals(0)
 
 
 def test_a_contract_that_refuses_leaves_the_marker(tmp_path: Path) -> None:
@@ -223,8 +223,8 @@ def test_a_contract_that_refuses_leaves_the_marker(tmp_path: Path) -> None:
     )
     setting = Setting(tmp_path / "phase.marker", seams, {}, _COMMAND)
     code, verdict = run_phase(_RECIPE, "p1", setting)
-    assert (code, verdict["state"]) == (EXIT_REFUSED, "refused")
-    assert marker.read(setting.marker) is None
+    That((code, verdict["state"])).equals((EXIT_REFUSED, "refused"))
+    That(marker.read(setting.marker)).is_same(None)
 
 
 def test_a_phase_without_a_contract_only_records_its_marker(tmp_path: Path) -> None:
@@ -232,19 +232,19 @@ def test_a_phase_without_a_contract_only_records_its_marker(tmp_path: Path) -> N
     recipe = Recipe((Phase("note", sets={"seen": "yes"}),))
     setting = _setting(_World(), tmp_path)
     code, verdict = run_phase(recipe, "note", setting)
-    assert (code, verdict["state"]) == (EXIT_OK, "recorded")
-    assert marker.read(setting.marker) == {"seen": "yes"}
+    That((code, verdict["state"])).equals((EXIT_OK, "recorded"))
+    That(marker.read(setting.marker)).equals({"seen": "yes"})
 
 
 def test_an_unknown_phase_and_an_unsound_recipe_are_cannot_run(tmp_path: Path) -> None:
     """Exit 2 with the reason; nothing is read or written."""
     setting = _setting(_World(), tmp_path)
     code, verdict = run_phase(_RECIPE, "p9", setting)
-    assert (code, verdict["why"]) == (EXIT_CANNOT, "no phase p9")
+    That((code, verdict["why"])).equals((EXIT_CANNOT, "no phase p9"))
     unsound = Recipe((Phase("x", point_of_no_return=True),))
     code, verdict = run_phase(unsound, "x", setting)
-    assert (code, verdict["why"]) == (EXIT_CANNOT, "the recipe is unsound")
-    assert marker.read(setting.marker) is None
+    That((code, verdict["why"])).equals((EXIT_CANNOT, "the recipe is unsound"))
+    That(marker.read(setting.marker)).is_same(None)
 
 
 def test_an_ambiguous_marker_is_cannot_run_not_a_guess(tmp_path: Path) -> None:
@@ -253,8 +253,8 @@ def test_an_ambiguous_marker_is_cannot_run_not_a_guess(tmp_path: Path) -> None:
     setting = _setting(world, tmp_path)
     setting.marker.write_text("phase = 1\nphase = 2\n", encoding="utf-8")
     code, verdict = run_phase(_RECIPE, "p1", setting)
-    assert (code, verdict["state"]) == (EXIT_CANNOT, "cannot-run")
-    assert world.applied == 0
+    That((code, verdict["state"])).equals((EXIT_CANNOT, "cannot-run"))
+    That(world.applied).equals(0)
 
 
 def test_a_marker_that_cannot_be_written_after_success_is_reported(
@@ -269,5 +269,5 @@ def test_a_marker_that_cannot_be_written_after_success_is_reported(
     monkeypatch.setattr(marker, "write", refuse)
     world = _World()
     code, verdict = run_phase(_RECIPE, "p1", _setting(world, tmp_path))
-    assert (code, verdict["state"]) == (EXIT_FAILED, "marker-not-written")
-    assert world.applied == 1
+    That((code, verdict["state"])).equals((EXIT_FAILED, "marker-not-written"))
+    That(world.applied).equals(1)

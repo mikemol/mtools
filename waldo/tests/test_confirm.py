@@ -11,6 +11,7 @@ and the supplied one, neither of which may appear.
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.waldo.confirm import MIN_LENGTH, ConfirmError, check, instructions, issue
 from mikemol.waldo.custody import fingerprint
@@ -27,14 +28,14 @@ def test_the_value_read_off_the_target_confirms_and_is_reported_as_a_fingerprint
     """The positive control: the accessor is accepted, and only its fingerprint comes back."""
     challenge = issue(_NAME, _SOURCE, _READING, _PATTERN)
     accepted = check(challenge, {_NAME: _ACCESSOR})
-    assert accepted == fingerprint(_ACCESSOR)
-    assert _ACCESSOR not in accepted
+    That(accepted).equals(fingerprint(_ACCESSOR))
+    Having(accepted).lacks(_ACCESSOR)
 
 
 def test_one_trailing_newline_is_tolerated_but_nothing_else() -> None:
     """A value pasted with its newline confirms; padding, case changes and a prefix do not."""
     challenge = issue(_NAME, _SOURCE, _READING, _PATTERN)
-    assert check(challenge, {_NAME: _ACCESSOR + "\n"}) == fingerprint(_ACCESSOR)
+    That(check(challenge, {_NAME: _ACCESSOR + "\n"})).equals(fingerprint(_ACCESSOR))
     for wrong in (f" {_ACCESSOR}", _ACCESSOR.lower(), _ACCESSOR[:-1], _ACCESSOR + "x", "yes"):
         with pytest.raises(ConfirmError, match="does not match"):
             check(challenge, {_NAME: wrong})
@@ -46,8 +47,8 @@ def test_a_missing_or_empty_answer_says_what_to_supply_and_where_to_read_it() ->
     for env in ({}, {_NAME: ""}, {_NAME: "\n"}):
         with pytest.raises(ConfirmError, match="confirmation required") as caught:
             check(challenge, env)
-        assert _NAME in str(caught.value)
-        assert _SOURCE in str(caught.value)
+        Having(str(caught.value)).contains(_NAME)
+        Having(str(caught.value)).contains(_SOURCE)
 
 
 def test_no_message_carries_the_expected_or_the_supplied_value() -> None:
@@ -56,10 +57,10 @@ def test_no_message_carries_the_expected_or_the_supplied_value() -> None:
     wrong = "not-the-accessor-at-all"
     with pytest.raises(ConfirmError) as caught:
         check(challenge, {_NAME: wrong})
-    assert _ACCESSOR not in str(caught.value)
-    assert wrong not in str(caught.value)
-    assert _ACCESSOR not in repr(challenge)
-    assert _ACCESSOR not in instructions(challenge, _COMMAND)
+    Having(str(caught.value)).lacks(_ACCESSOR)
+    Having(str(caught.value)).lacks(wrong)
+    Having(repr(challenge)).lacks(_ACCESSOR)
+    Having(instructions(challenge, _COMMAND)).lacks(_ACCESSOR)
 
 
 @pytest.mark.parametrize(
@@ -83,16 +84,16 @@ def test_a_guessable_value_is_refused_at_issue() -> None:
     short = "a" * (MIN_LENGTH - 1)
     with pytest.raises(ConfirmError, match="too short"):
         issue(_NAME, _SOURCE, f"accessor {short}", _PATTERN)
-    assert check(issue(_NAME, _SOURCE, f"accessor {short}a", _PATTERN), {_NAME: short + "a"})
+    needed(check(issue(_NAME, _SOURCE, f"accessor {short}a", _PATTERN), {_NAME: short + "a"}))
 
 
 def test_the_instructions_name_the_variable_the_source_and_the_standard_command() -> None:
     """What the operator is told: where to read it, what to set, and the command to re-run."""
     text = instructions(issue(_NAME, _SOURCE, _READING, _PATTERN), _COMMAND)
-    assert _NAME in text
-    assert _SOURCE in text
-    assert _COMMAND in text
-    assert "cannot be undone" in text
+    Having(text).contains(_NAME)
+    Having(text).contains(_SOURCE)
+    Having(text).contains(_COMMAND)
+    Having(text).contains("cannot be undone")
 
 
 def test_instructions_refuse_a_command_off_the_standard_shape() -> None:

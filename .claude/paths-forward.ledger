@@ -12752,3 +12752,156 @@
 2026-12-23T19:28:48Z  status W3300 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-23T19:49:09Z  status W3301 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-23T19:49:29Z  status W3301 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T20:32:29Z  status W3302 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T20:54:06Z  status W3303 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T21:16:20Z  interrupt W4358 minted    -         "Census the hooks site cells with the reviewer's staging instruments over main and card each class of unstaged fixture or script"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3304
+2026-12-23T21:16:20Z  interrupt W4359 minted    -         "The site generator refuses a label whose package contains a dot-dot step"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3304
+2026-12-23T21:16:20Z  interrupt W4360 minted    -         "The site generator checks a root-package label against a globbed export"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3304
+2026-12-23T21:16:20Z  interrupt W4361 minted    -         "Site cells stage tests/conftest.py as an input"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3304
+2026-12-23T21:37:17Z  status W3305 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T21:38:42Z  status W3307 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:01:52Z  status W3308 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:02:34Z  status W3308 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W1454 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2623 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2948 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2957 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2963 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2965 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2966 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2968 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2969 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2970 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2971 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2972 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2973 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2974 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2975 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2976 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2977 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2978 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2979 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2982 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2983 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2984 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2986 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2987 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2988 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2989 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2990 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2992 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2993 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2994 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2997 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2998 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W2999 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3000 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3001 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3003 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3004 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3006 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3007 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3009 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3010 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3011 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3017 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3019 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3020 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3023 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3024 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3025 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3027 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3029 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3030 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3035 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3037 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3038 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3039 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3040 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3041 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3042 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3043 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3045 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3047 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3048 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3050 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3052 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3060 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3063 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3064 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3065 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3066 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3069 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3074 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3076 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3077 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3082 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3083 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3084 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3085 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3086 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3087 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3089 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3095 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3096 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3101 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3104 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3107 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3114 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3116 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3126 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3127 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3143 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3166 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3189 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3190 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3191 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3192 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3193 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3194 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3195 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3468 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3502 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3503 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3566 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3567 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3568 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W3780 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W4060 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W4063 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W4064 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W4120 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:23:55Z  status W4208 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:24:04Z  status W3309 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T22:24:09Z  interrupt W4362 minted    -         "Writer mode that lists the working cards no git ref names, so the working-mark sweep is a command and not a script"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3309
+2026-12-23T22:53:11Z  status W3780 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T23:14:29Z  status W1454 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T23:46:45Z  interrupt W4363 minted    -         "Answer luthen-observability:W4186: waldo publishes each plan's resource addresses and action lists, no values, where an unprivileged reader can read them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4186
+2026-12-23T23:47:56Z  status W2623 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-23T23:48:47Z  interrupt W4364 minted    -         "Audit the 91 cards blocked on W2531: release each whose next step does not need what the grid decomposition provides"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2623
+2026-12-24T00:04:38Z  status W4352 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:04:40Z  status W4198 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:04:42Z  status W3298 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:04:42Z  status W3301 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:04:42Z  status W4341 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:05:11Z  status W3301 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:07:36Z  interrupt W4365 minted    -         "endpoints: a resolver over the tools manifest answers live/<tool>/bin/<executable> from a named tool and executable, and refuses with the reason"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3301
+2026-12-24T00:07:36Z  interrupt W4366 minted    -         "hooks: beat.restart_command names the pinned watchdog the endpoints resolver answers, and hooks takes mikemol-endpoints as a runtime dependency"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3301
+2026-12-24T00:07:36Z  interrupt W4367 minted    -         "pathsforward: the writer's --watchdog-line names the pinned watchdog the endpoints resolver answers, and pathsforward takes mikemol-endpoints as a runtime dependency"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3301
+2026-12-24T00:07:36Z  interrupt W4368 minted    -         "Check mikemol-endpoints is among the mtools wheels nemik vendors, and name the repin card if it is not"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3301
+2026-12-24T00:07:44Z  status W4366 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:07:46Z  status W4367 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:07:52Z  status W4365 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:27:27Z  interrupt W4369 minted    -         "One home for the recursive Json alias in a leaf dist every holder can import, with the copies in grade, ratchet and endpoints removed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4365
+2026-12-24T00:34:53Z  status W4368 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:35:42Z  interrupt W4370 minted    -         "hooks site generator picks each module's venv by whether its tests import mikemol.expect, so a site that does not import it does not depend on //expect:expect"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4335
+2026-12-24T00:35:44Z  interrupt W4371 minted    -         "hooks dev .venv takes its sources as one glob of src/mikemol/hooks, so any source edit rekeys everything that stages it: enumerate what each consumer imports"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4335
+2026-12-24T00:37:03Z  interrupt W4372 minted    -         "Make mtools' dists resolve as a set for their consumers, so a new sibling runtime edge stops breaking every git-subdirectory consumer at repin"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4368
+2026-12-24T00:46:30Z  interrupt W4373 minted    -         "The W2724 findings table answers R481 V21, R493 V5, R493 C-V21 and R510 F1c from the runner's git identity test, and re-pins"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3502
+2026-12-24T00:46:33Z  status W4373 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:46:40Z  status W3502 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T00:55:34Z  interrupt W4374 minted    -         "The pace guard's refusal names the clause-R repin exemption when a stack touches only repin-owned files, and says why it did not apply"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3089
+2026-12-24T01:24:36Z  status W3503 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T01:26:20Z  status W2948 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-24T01:41:10Z  interrupt W4375 minted    -         "Census of every repo that pins mikemol-hooks: run the gate-record rule over its recent main and list the repos whose landings are not all recorded"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2957
+2026-12-24T01:43:22Z  status W4375 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

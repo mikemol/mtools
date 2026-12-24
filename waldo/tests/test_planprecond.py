@@ -11,6 +11,8 @@ import json
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds, instance, needed, present
+
 from mikemol.waldo import planledger, planprecond
 from mikemol.waldo.planconfig import PlanConfig
 
@@ -80,21 +82,23 @@ _REQ_APPLIED: dict[str, object] = {"kind": "applied", "root": "stage2", "address
 def test_the_declaration_is_read_or_the_reason_it_cannot_be(tmp_path: Path) -> None:
     """A missing file, a file with no rules list and a good one."""
     missing = planprecond.rules_from(tmp_path / "none.json")
-    assert isinstance(missing, str)
-    assert "unreadable" in missing
+    missing = instance(missing, str)
+    Having(missing).contains("unreadable")
     bare = tmp_path / "bare.json"
     bare.write_text("{}", encoding="utf-8")
-    assert "no rules list" in str(planprecond.rules_from(bare))
+    Having(str(planprecond.rules_from(bare))).contains("no rules list")
     good = _config(tmp_path, [_rule("r", "stage2", ["x"], [])])
-    assert planprecond.rules_from(good.preconditions_data()) == [_rule("r", "stage2", ["x"], [])]
+    That(planprecond.rules_from(good.preconditions_data())).equals(
+        [_rule("r", "stage2", ["x"], [])]
+    )
 
 
 def test_an_address_matches_exactly_or_by_a_star_prefix() -> None:
     """`a.b` equals itself, `a.*` covers a.b and a.c, neither covers z."""
-    assert planprecond.address_matches("a.b", ["a.b"])
-    assert planprecond.address_matches("a.b", ["x", "a.*"])
-    assert not planprecond.address_matches("z", ["a.*", "a.b"])
-    assert not planprecond.address_matches("a", ["a.*"])
+    needed(planprecond.address_matches("a.b", ["a.b"]))
+    needed(planprecond.address_matches("a.b", ["x", "a.*"]))
+    holds(not planprecond.address_matches("z", ["a.*", "a.b"]))
+    holds(not planprecond.address_matches("a", ["a.*"]))
 
 
 def test_a_rule_fires_for_its_root_and_a_matching_address_only(tmp_path: Path) -> None:
@@ -106,12 +110,14 @@ def test_a_rule_fires_for_its_root_and_a_matching_address_only(tmp_path: Path) -
     ]
     config = _config(tmp_path, rules)
     fired = planprecond.fired_rules(config, "stage2", ["a.migrate:update"])
-    assert isinstance(fired, list)
-    assert [r["name"] for r in fired] == ["mine"]
-    assert planprecond.fired_names(config, "stage2", {"changes": ["a.migrate:update"]}) == ["mine"]
+    fired = instance(fired, list)
+    That([r["name"] for r in fired]).equals(["mine"])
+    That(planprecond.fired_names(config, "stage2", {"changes": ["a.migrate:update"]})).equals(
+        ["mine"]
+    )
     unreadable = _config(tmp_path / "none")
-    assert isinstance(planprecond.fired_rules(unreadable, "stage2", ["a:create"]), str)
-    assert not planprecond.fired_names(unreadable, "stage2", {"changes": ["a:create"]})
+    instance(planprecond.fired_rules(unreadable, "stage2", ["a:create"]), str)
+    holds(not planprecond.fired_names(unreadable, "stage2", {"changes": ["a:create"]}))
 
 
 def test_an_applied_requirement_is_proven_only_by_a_whole_witnessed_successful_ledger(
@@ -119,13 +125,15 @@ def test_an_applied_requirement_is_proven_only_by_a_whole_witnessed_successful_l
 ) -> None:
     """The control passes, then a missing ledger, a failed apply, a failed witness do not."""
     config = _config(tmp_path)
-    assert "no apply of root" in str(planprecond.applied_before(config, _REQ_APPLIED))
+    Having(str(planprecond.applied_before(config, _REQ_APPLIED))).contains("no apply of root")
     _applied(config, changes=["a.snapshot:create"], exit_code=1, witness="pass")
-    assert "no successful, witnessed apply" in str(planprecond.applied_before(config, _REQ_APPLIED))
+    Having(str(planprecond.applied_before(config, _REQ_APPLIED))).contains(
+        "no successful, witnessed apply"
+    )
     _applied(config, changes=["a.snapshot:create"], exit_code=0, witness="fail")
-    assert planprecond.applied_before(config, _REQ_APPLIED) is not None
+    present(planprecond.applied_before(config, _REQ_APPLIED))
     _applied(config, changes=["a.snapshot:create"], exit_code=0, witness="pass")
-    assert planprecond.applied_before(config, _REQ_APPLIED) is None
+    That(planprecond.applied_before(config, _REQ_APPLIED)).is_same(None)
 
 
 def test_the_witness_can_be_waived_and_an_alias_proves_the_same_resource(tmp_path: Path) -> None:
@@ -133,10 +141,10 @@ def test_the_witness_can_be_waived_and_an_alias_proves_the_same_resource(tmp_pat
     config = _config(tmp_path)
     _applied(config, changes=["old.name:create"], exit_code=0, witness="fail")
     aliased: dict[str, object] = {**_REQ_APPLIED, "aliases": ["old.name"]}
-    assert planprecond.applied_before(config, aliased) is not None
+    present(planprecond.applied_before(config, aliased))
     waived: dict[str, object] = {**aliased, "witness": False}
-    assert planprecond.applied_before(config, waived) is None
-    assert planprecond.applied_before(config, {**_REQ_APPLIED, "witness": False}) is not None
+    That(planprecond.applied_before(config, waived)).is_same(None)
+    present(planprecond.applied_before(config, {**_REQ_APPLIED, "witness": False}))
 
 
 def test_a_ledger_with_a_broken_chain_proves_nothing(tmp_path: Path) -> None:
@@ -148,7 +156,7 @@ def test_a_ledger_with_a_broken_chain_proves_nothing(tmp_path: Path) -> None:
     lines = path.read_text(encoding="utf-8").splitlines()
     lines[0] = lines[0].replace('"x:create"', '"y:create"')
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    assert "not intact" in str(planprecond.applied_before(config, _REQ_APPLIED))
+    Having(str(planprecond.applied_before(config, _REQ_APPLIED))).contains("not intact")
 
 
 def test_a_missing_declaration_is_unmet_unless_the_consumer_says_it_has_none(
@@ -157,14 +165,14 @@ def test_a_missing_declaration_is_unmet_unless_the_consumer_says_it_has_none(
     """Deleting the file must not switch the rules off; a consumer with no ordering may."""
     config = _config(tmp_path)
     required = planprecond.unmet_preconditions(_Tools(), config, "stage2", ["a:create"])
-    assert len(required) == 1
-    assert "unreadable" in required[0]
+    That(len(required)).equals(1)
+    Having(required[0]).contains("unreadable")
     free = replace(config, preconditions_required=False)
-    assert not planprecond.unmet_preconditions(_Tools(), free, "stage2", ["a:create"])
-    assert planprecond.fired_rules(free, "stage2", ["a:create"]) == []
+    holds(not planprecond.unmet_preconditions(_Tools(), free, "stage2", ["a:create"]))
+    That(planprecond.fired_rules(free, "stage2", ["a:create"])).equals([])
     declared = _config(tmp_path / "x", [])
     still = replace(declared, preconditions_required=False)
-    assert planprecond.fired_rules(still, "stage2", ["a:create"]) == []
+    That(planprecond.fired_rules(still, "stage2", ["a:create"])).equals([])
 
 
 def test_a_witness_requirement_must_exit_zero_now(tmp_path: Path) -> None:
@@ -172,11 +180,11 @@ def test_a_witness_requirement_must_exit_zero_now(tmp_path: Path) -> None:
     config = _config(tmp_path)
     req: dict[str, object] = {"kind": "witness", "tool": "probe", "args": ["--ok"]}
     ok = _Tools()
-    assert planprecond.witness_now(ok, config, req) is None
-    assert ok.calls == [(_TOOL, ("--ok", "None"), tmp_path)]
-    assert planprecond.witness_now(_Tools(exit_code=4), config, req) == "probe --ok exited 4"
+    That(planprecond.witness_now(ok, config, req)).is_same(None)
+    That(ok.calls).equals([(_TOOL, ("--ok", "None"), tmp_path)])
+    That(planprecond.witness_now(_Tools(exit_code=4), config, req)).equals("probe --ok exited 4")
     gone = planprecond.witness_now(_Tools(has_tool=False), config, req)
-    assert gone == "precondition tool 'probe' not found"
+    That(gone).equals("precondition tool 'probe' not found")
 
 
 def test_each_unproven_requirement_is_one_message_and_nothing_unproven_passes(
@@ -188,14 +196,14 @@ def test_each_unproven_requirement_is_one_message_and_nothing_unproven_passes(
     rule = _rule("order", "stage2", ["a.*"], [_REQ_APPLIED, wit, weird])
     config = _config(tmp_path, [rule])
     got = planprecond.unmet_preconditions(_Tools(), config, "stage2", ["a.migrate:update"])
-    assert len(got) == _TWO
-    assert got[0].startswith("PRECONDITION order: no apply of root")
-    assert got[1] == "PRECONDITION order: unknown requirement kind 'magic'"
+    That(len(got)).equals(_TWO)
+    needed(got[0].startswith("PRECONDITION order: no apply of root"))
+    That(got[1]).equals("PRECONDITION order: unknown requirement kind 'magic'")
     nothing = planprecond.unmet_preconditions(_Tools(), config, "stage2", ["z:create"])
-    assert nothing == []
+    That(nothing).equals([])
     bad = planprecond.unmet_preconditions(_Tools(), _config(tmp_path / "x"), "stage2", ["a:create"])
-    assert len(bad) == 1
-    assert "unreadable" in bad[0]
+    That(len(bad)).equals(1)
+    Having(bad[0]).contains("unreadable")
 
 
 def test_when_everything_is_proven_nothing_is_unmet(tmp_path: Path) -> None:
@@ -203,4 +211,4 @@ def test_when_everything_is_proven_nothing_is_unmet(tmp_path: Path) -> None:
     wit: dict[str, object] = {"kind": "witness", "tool": "probe"}
     config = _config(tmp_path, [_rule("order", "stage2", ["a.*"], [_REQ_APPLIED, wit])])
     _applied(config, changes=["a.snapshot:create"], exit_code=0, witness="none-declared")
-    assert not planprecond.unmet_preconditions(_Tools(), config, "stage2", ["a.migrate:update"])
+    holds(not planprecond.unmet_preconditions(_Tools(), config, "stage2", ["a.migrate:update"]))

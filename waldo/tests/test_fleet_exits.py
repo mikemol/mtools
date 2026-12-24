@@ -2,6 +2,8 @@
 # Copyright (c) 2026 Mike Mol
 """W1861: the FLEET preset of plan admission's exit numbers, one assertion per field."""
 
+from mikemol.expect import That
+
 from mikemol.waldo import planflow
 
 # The table's spelling (corpus/exit-table.json): REFUSE, CANNOT, WITHHELD and the decided witness.
@@ -14,16 +16,16 @@ _WITNESS = 4
 def test_each_field_of_the_fleet_preset_is_the_tables_number() -> None:
     """REFUSE 4, CANNOT 7, WITHHELD 6 and the decided witness-failed 4, field by field."""
     fleet = planflow.FLEET
-    assert fleet.deny == _REFUSE
-    assert fleet.stopped == _CANNOT
-    assert fleet.withheld == _WITHHELD
-    assert fleet.witness == _WITNESS
+    That(fleet.deny).equals(_REFUSE)
+    That(fleet.stopped).equals(_CANNOT)
+    That(fleet.withheld).equals(_WITHHELD)
+    That(fleet.witness).equals(_WITNESS)
 
 
 def test_the_fleet_preset_is_not_luthens_and_luthens_is_unchanged() -> None:
     """The two spellings are two contracts: luthen's stays exactly as it was."""
-    assert planflow.ExitCodes() == planflow.LUTHEN
-    assert planflow.ExitCodes() != planflow.FLEET
+    That(planflow.ExitCodes()).equals(planflow.LUTHEN)
+    That(planflow.ExitCodes()).not_equals(planflow.FLEET)
 
 
 def test_the_named_constants_are_the_fields() -> None:
@@ -34,4 +36,4 @@ def test_the_named_constants_are_the_fields() -> None:
         withheld=planflow.FLEET_WITHHELD,
         witness=planflow.FLEET_WITNESS,
     )
-    assert built == planflow.FLEET
+    That(built).equals(planflow.FLEET)

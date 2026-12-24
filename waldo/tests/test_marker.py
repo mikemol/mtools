@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.waldo import marker
 from mikemol.waldo.marker import MarkerError
@@ -23,16 +24,16 @@ def test_what_is_written_is_read_back_exactly_and_in_order(tmp_path: Path) -> No
     """The positive control: the same values, in the same order, with the header as comments."""
     path = tmp_path / "state" / "phase.marker"
     marker.write(path, _STATE, "gate state\nedited by the recipe")
-    assert marker.read(path) == _STATE
-    assert list(marker.read(path) or {}) == list(_STATE)
-    assert path.read_text(encoding="utf-8").startswith("# gate state\n# edited by the recipe\n")
+    That(marker.read(path)).equals(_STATE)
+    That(list(marker.read(path) or {})).equals(list(_STATE))
+    needed(path.read_text(encoding="utf-8").startswith("# gate state\n# edited by the recipe\n"))
 
 
 def test_no_marker_reads_as_none_not_as_empty(tmp_path: Path) -> None:
     """A fresh start is not an empty marker: absence and emptiness mean different phases."""
-    assert marker.read(tmp_path / "phase.marker") is None
+    That(marker.read(tmp_path / "phase.marker")).is_same(None)
     (tmp_path / "empty.marker").write_text("", encoding="utf-8")
-    assert marker.read(tmp_path / "empty.marker") == {}
+    That(marker.read(tmp_path / "empty.marker")).equals({})
 
 
 def test_a_rewrite_replaces_whole_and_leaves_no_temporary_file(tmp_path: Path) -> None:
@@ -40,14 +41,14 @@ def test_a_rewrite_replaces_whole_and_leaves_no_temporary_file(tmp_path: Path) -
     path = tmp_path / "phase.marker"
     marker.write(path, {"a": "1"})
     marker.write(path, {"a": "2", "b": "3"})
-    assert marker.read(path) == {"a": "2", "b": "3"}
-    assert [p.name for p in tmp_path.iterdir()] == ["phase.marker"]
+    That(marker.read(path)).equals({"a": "2", "b": "3"})
+    That([p.name for p in tmp_path.iterdir()]).equals(["phase.marker"])
 
 
 def test_comments_blank_lines_and_spacing_are_tolerated() -> None:
     """Hand-reading aids do not change the values; surrounding spaces are trimmed."""
     text = "# note\n\n  a = 1 \nb=two words\n   # indented comment\n"
-    assert marker.parse(text) == {"a": "1", "b": "two words"}
+    That(marker.parse(text)).equals({"a": "1", "b": "two words"})
 
 
 @pytest.mark.parametrize(
@@ -97,22 +98,26 @@ def test_a_link_is_refused_for_the_file_and_its_directory(
 def test_a_marker_that_holds_the_standing_flags_is_required_quietly() -> None:
     """The control: every expected flag present and equal means no refusal."""
     marker.require_standing(_STATE, {"deploy_renewer": "true", "tpm_unseal_enabled": "true"})
-    assert not marker.mismatches(_STATE, {})
+    holds(not marker.mismatches(_STATE, {}))
 
 
 def test_every_mismatch_is_named_at_once() -> None:
     """A wrong value and a missing key both appear in the one refusal, wrong values first."""
     expected = {"deploy_renewer": "false", "revoke_custodian_root": "true"}
-    assert marker.mismatches(_STATE, expected) == [
-        "deploy_renewer: expected 'false', the marker has 'true'",
-        "revoke_custodian_root: expected 'true', the marker lacks it",
-    ]
+    That(marker.mismatches(_STATE, expected)).equals(
+        [
+            "deploy_renewer: expected 'false', the marker has 'true'",
+            "revoke_custodian_root: expected 'true', the marker lacks it",
+        ]
+    )
     with pytest.raises(MarkerError, match=r"deploy_renewer.*revoke_custodian_root"):
         marker.require_standing(_STATE, expected)
 
 
 def test_no_marker_at_all_is_one_mismatch() -> None:
     """A phase that needs flags cannot start from nothing."""
-    assert marker.mismatches(None, _STATE) == ["no marker: the recipe has not recorded a phase yet"]
+    That(marker.mismatches(None, _STATE)).equals(
+        ["no marker: the recipe has not recorded a phase yet"]
+    )
     with pytest.raises(MarkerError, match="has not recorded a phase"):
         marker.require_standing(None, _STATE)

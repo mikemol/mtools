@@ -13,6 +13,8 @@ import os
 from dataclasses import replace
 from pathlib import Path
 
+from mikemol.expect import Having, That, instance, present
+
 from mikemol.waldo import planjson, planverdict
 from mikemol.waldo.planconfig import PlanConfig
 
@@ -61,16 +63,17 @@ def test_an_untouched_user_record_is_admitted(tmp_path: Path) -> None:
     config = _config(tmp_path)
     _put(config.user_state, _admitted(config, "stage2"))
     got = planverdict.load_verdict(config, _plan(tmp_path))
-    assert isinstance(got, dict)
-    assert got["root"] == "stage2"
+    got = instance(got, dict)
+    That(got["root"]).equals("stage2")
 
 
 def test_an_untouched_host_record_in_the_root_directory_is_admitted(tmp_path: Path) -> None:
     """The control for the root-planned root: the record in the trusted directory is admitted."""
     config = _config(tmp_path)
-    assert config.root_state is not None
-    _put(config.root_state, _admitted(config, "host"))
-    assert isinstance(planverdict.load_verdict(config, _plan(tmp_path)), dict)
+    root_state = config.root_state
+    root_state = present(root_state)
+    _put(root_state, _admitted(config, "host"))
+    instance(planverdict.load_verdict(config, _plan(tmp_path)), dict)
 
 
 def test_a_host_record_copied_into_the_user_directory_is_refused(tmp_path: Path) -> None:
@@ -78,30 +81,32 @@ def test_a_host_record_copied_into_the_user_directory_is_refused(tmp_path: Path)
     config = _config(tmp_path)
     _put(config.user_state, _admitted(config, "host"))
     got = planverdict.load_verdict(config, _plan(tmp_path))
-    assert isinstance(got, str)
-    assert "root-owned directory" in got
+    got = instance(got, str)
+    Having(got).contains("root-owned directory")
 
 
 def test_a_root_directory_the_planner_can_write_is_refused(tmp_path: Path) -> None:
     """A state directory with a group or other write bit is not a root state directory."""
     config = _config(tmp_path)
-    assert config.root_state is not None
-    record = _put(config.root_state, _admitted(config, "host"))
+    root_state = config.root_state
+    root_state = present(root_state)
+    record = _put(root_state, _admitted(config, "host"))
     record.parent.chmod(0o777)
     got = planverdict.load_verdict(config, _plan(tmp_path))
-    assert isinstance(got, str)
-    assert "root-only directory" in got
+    got = instance(got, str)
+    Having(got).contains("root-only directory")
 
 
 def test_a_record_of_another_owner_is_refused(tmp_path: Path) -> None:
     """With a different trusted uid the same files are not the trusted user's."""
     config = _config(tmp_path)
-    assert config.root_state is not None
-    _put(config.root_state, _admitted(config, "host"))
+    root_state = config.root_state
+    root_state = present(root_state)
+    _put(root_state, _admitted(config, "host"))
     other = replace(config, trusted_uid=os.getuid() + 1)
     got = planverdict.load_verdict(other, _plan(tmp_path))
-    assert isinstance(got, str)
-    assert "root-only directory" in got
+    got = instance(got, str)
+    Having(got).contains("root-only directory")
 
 
 def test_an_edited_record_fails_its_seal(tmp_path: Path) -> None:
@@ -112,8 +117,8 @@ def test_an_edited_record_fails_its_seal(tmp_path: Path) -> None:
     edited["exit"] = 0
     record.write_text(json.dumps(edited), encoding="utf-8")
     got = planverdict.load_verdict(config, _plan(tmp_path))
-    assert isinstance(got, str)
-    assert "seal" in got
+    got = instance(got, str)
+    Having(got).contains("seal")
 
 
 def test_a_denied_verdict_is_not_admitted(tmp_path: Path) -> None:
@@ -121,8 +126,8 @@ def test_a_denied_verdict_is_not_admitted(tmp_path: Path) -> None:
     config = _config(tmp_path)
     _put(config.user_state, {**_admitted(config, "stage2"), "exit": 1})
     got = planverdict.load_verdict(config, _plan(tmp_path))
-    assert isinstance(got, str)
-    assert "was not admitted (exit 1)" in got
+    got = instance(got, str)
+    Having(got).contains("was not admitted (exit 1)")
 
 
 def test_a_changed_policy_voids_the_verdict(tmp_path: Path) -> None:
@@ -131,8 +136,8 @@ def test_a_changed_policy_voids_the_verdict(tmp_path: Path) -> None:
     _put(config.user_state, _admitted(config, "stage2"))
     (config.policy / "plan.rego").write_text("package luthen.plan\n# changed\n", encoding="utf-8")
     got = planverdict.load_verdict(config, _plan(tmp_path))
-    assert isinstance(got, str)
-    assert "policy changed" in got
+    got = instance(got, str)
+    Having(got).contains("policy changed")
 
 
 def test_a_planfile_whose_bytes_moved_has_no_verdict(tmp_path: Path) -> None:
@@ -142,15 +147,15 @@ def test_a_planfile_whose_bytes_moved_has_no_verdict(tmp_path: Path) -> None:
     moved = _plan(tmp_path)
     moved.write_bytes(b"moved")
     got = planverdict.load_verdict(config, moved)
-    assert isinstance(got, str)
-    assert "never judged here" in got
+    got = instance(got, str)
+    Having(got).contains("never judged here")
 
 
 def test_an_unreadable_planfile_is_a_reason_not_a_crash(tmp_path: Path) -> None:
     """A planfile that is not there says so."""
     got = planverdict.load_verdict(_config(tmp_path), tmp_path / "nope.tfplan")
-    assert isinstance(got, str)
-    assert "is not readable" in got
+    got = instance(got, str)
+    Having(got).contains("is not readable")
 
 
 def test_the_digest_ignores_rego_tests_only_and_follows_declared_data(tmp_path: Path) -> None:
@@ -160,10 +165,10 @@ def test_the_digest_ignores_rego_tests_only_and_follows_declared_data(tmp_path: 
     declared = {"limits": "data.json"}
     base = planverdict.policy_digest(config, declared)
     (config.policy / "x_test.rego").write_text("t", encoding="utf-8")
-    assert planverdict.policy_digest(config, declared) == base
+    That(planverdict.policy_digest(config, declared)).equals(base)
     (tmp_path / "data.json").write_text('{"k": 1}', encoding="utf-8")
-    assert planverdict.policy_digest(config, declared) != base
-    assert planverdict.policy_digest(config) != planverdict.policy_digest(config, declared)
+    That(planverdict.policy_digest(config, declared)).not_equals(base)
+    That(planverdict.policy_digest(config)).not_equals(planverdict.policy_digest(config, declared))
 
 
 def test_with_custody_off_a_host_record_in_the_user_directory_is_a_user_record(
@@ -172,4 +177,4 @@ def test_with_custody_off_a_host_record_in_the_user_directory_is_a_user_record(
     """The consumer's explicit choice: no root directory, so the root-planned rule is off."""
     config = replace(_config(tmp_path), root_custody=False)
     _put(config.user_state, _admitted(config, "host"))
-    assert isinstance(planverdict.load_verdict(config, _plan(tmp_path)), dict)
+    instance(planverdict.load_verdict(config, _plan(tmp_path)), dict)

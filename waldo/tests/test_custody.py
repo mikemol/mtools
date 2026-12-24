@@ -14,6 +14,7 @@ import stat
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.waldo import custody
 from mikemol.waldo.custody import CustodyError, Secret
@@ -31,10 +32,10 @@ _GROUP_READABLE = 0o750
 
 def test_the_fingerprint_is_twelve_hex_of_the_sha256() -> None:
     """Twelve lowercase hex digits, stable for a value, different for another."""
-    assert len(_FIRST_TWELVE) == _TWELVE
-    assert all(c in "0123456789abcdef" for c in _FIRST_TWELVE)
-    assert custody.fingerprint(_VALUE) == _FIRST_TWELVE
-    assert custody.fingerprint(_VALUE + "x") != _FIRST_TWELVE
+    That(len(_FIRST_TWELVE)).equals(_TWELVE)
+    needed(all(c in "0123456789abcdef" for c in _FIRST_TWELVE))
+    That(custody.fingerprint(_VALUE)).equals(_FIRST_TWELVE)
+    That(custody.fingerprint(_VALUE + "x")).not_equals(_FIRST_TWELVE)
 
 
 def test_a_secret_prints_as_its_fingerprint_on_every_path() -> None:
@@ -42,14 +43,14 @@ def test_a_secret_prints_as_its_fingerprint_on_every_path() -> None:
     secret = Secret(_VALUE)
     printed = [repr(secret), str(secret), f"{secret}", f"{secret!s}", format(secret, ">40")]
     for text in printed:
-        assert _VALUE not in text
-        assert _FIRST_TWELVE in text
+        Having(text).lacks(_VALUE)
+        Having(text).contains(_FIRST_TWELVE)
 
 
 def test_reveal_is_the_one_way_out() -> None:
     """The value comes back through reveal and nothing else changes it."""
-    assert Secret(_VALUE).reveal() == _VALUE
-    assert Secret(_VALUE).fingerprint() == _FIRST_TWELVE
+    That(Secret(_VALUE).reveal()).equals(_VALUE)
+    That(Secret(_VALUE).fingerprint()).equals(_FIRST_TWELVE)
 
 
 def test_scrub_replaces_the_value_wherever_it_appears() -> None:
@@ -57,24 +58,24 @@ def test_scrub_replaces_the_value_wherever_it_appears() -> None:
     secret = Secret(_VALUE)
     text = f"kubectl said {_VALUE} and then {_VALUE} again"
     scrubbed = custody.scrub(text, secret)
-    assert _VALUE not in scrubbed
-    assert scrubbed.count(repr(secret)) == _TWICE
+    Having(scrubbed).lacks(_VALUE)
+    That(scrubbed.count(repr(secret))).equals(_TWICE)
 
 
 def test_scrub_leaves_text_alone_when_the_secret_is_empty() -> None:
     """An empty secret has nothing to find, so the text is returned untouched."""
-    assert custody.scrub("abc", Secret("")) == "abc"
+    That(custody.scrub("abc", Secret(""))).equals("abc")
 
 
 def test_the_file_is_owner_only_in_an_owner_only_directory(tmp_path: Path) -> None:
     """0600 on the file, 0700 on a directory the writer created, and the value reads back."""
     path = tmp_path / "state" / "token"
     custody.write_secret(path, Secret(_VALUE))
-    assert stat.S_IMODE(path.stat().st_mode) == _OWNER_ONLY
-    assert stat.S_IMODE(path.parent.stat().st_mode) == _DIR_OWNER_ONLY
+    That(stat.S_IMODE(path.stat().st_mode)).equals(_OWNER_ONLY)
+    That(stat.S_IMODE(path.parent.stat().st_mode)).equals(_DIR_OWNER_ONLY)
     stored = custody.read_secret(path)
-    assert stored is not None
-    assert stored.reveal() == _VALUE
+    stored = present(stored)
+    That(stored.reveal()).equals(_VALUE)
 
 
 def test_a_rewrite_replaces_the_secret_and_leaves_no_temporary_file(tmp_path: Path) -> None:
@@ -82,10 +83,10 @@ def test_a_rewrite_replaces_the_secret_and_leaves_no_temporary_file(tmp_path: Pa
     path = tmp_path / "state" / "token"
     custody.write_secret(path, Secret("old-value"))
     custody.write_secret(path, Secret(_VALUE))
-    assert [p.name for p in path.parent.iterdir()] == ["token"]
+    That([p.name for p in path.parent.iterdir()]).equals(["token"])
     stored = custody.read_secret(path)
-    assert stored is not None
-    assert stored.reveal() == _VALUE
+    stored = present(stored)
+    That(stored.reveal()).equals(_VALUE)
 
 
 def test_a_directory_open_to_the_group_is_refused_not_tightened(tmp_path: Path) -> None:
@@ -95,8 +96,8 @@ def test_a_directory_open_to_the_group_is_refused_not_tightened(tmp_path: Path) 
     directory.chmod(_GROUP_READABLE)
     with pytest.raises(CustodyError, match="open to group or others"):
         custody.write_secret(directory / "token", Secret(_VALUE))
-    assert not (directory / "token").exists()
-    assert stat.S_IMODE(directory.stat().st_mode) == _GROUP_READABLE
+    holds(not (directory / "token").exists())
+    That(stat.S_IMODE(directory.stat().st_mode)).equals(_GROUP_READABLE)
 
 
 def test_a_link_is_refused_for_the_file_and_for_its_directory(
@@ -120,15 +121,15 @@ def test_a_link_is_refused_for_the_file_and_for_its_directory(
 def test_reading_nothing_or_blank_text_is_none(tmp_path: Path) -> None:
     """No file and a blank file both read as no secret."""
     path = tmp_path / "token"
-    assert custody.read_secret(path) is None
+    That(custody.read_secret(path)).is_same(None)
     path.write_text("  \n", encoding="utf-8")
-    assert custody.read_secret(path) is None
+    That(custody.read_secret(path)).is_same(None)
 
 
 def test_no_identity_is_refused_unless_one_is_named_or_current_user_is_passed() -> None:
     """The control is the two ways in: a named identity and the explicit CURRENT_USER spelling."""
-    assert custody.require_identity("machine-id") == "machine-id"
-    assert custody.require_identity(custody.CURRENT_USER) == "current user"
+    That(custody.require_identity("machine-id")).equals("machine-id")
+    That(custody.require_identity(custody.CURRENT_USER)).equals("current user")
     with pytest.raises(CustodyError, match="no identity chosen"):
         custody.require_identity(None)
     with pytest.raises(CustodyError, match="no identity chosen"):
@@ -138,7 +139,7 @@ def test_no_identity_is_refused_unless_one_is_named_or_current_user_is_passed() 
 def test_describe_shows_the_fingerprint_and_the_expiry_never_the_value() -> None:
     """What the queue may see: fingerprint, and the expiry in UTC when known."""
     secret = Secret(_VALUE)
-    assert custody.describe(secret) == f"fingerprint {_FIRST_TWELVE}"
+    That(custody.describe(secret)).equals(f"fingerprint {_FIRST_TWELVE}")
     shown = custody.describe(secret, _EXPIRY)
-    assert shown == f"fingerprint {_FIRST_TWELVE}, expires {_EXPIRY_TEXT}"
-    assert _VALUE not in shown
+    That(shown).equals(f"fingerprint {_FIRST_TWELVE}, expires {_EXPIRY_TEXT}")
+    Having(shown).lacks(_VALUE)

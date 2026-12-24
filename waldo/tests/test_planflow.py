@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed
 
 from mikemol.waldo import planflow, planinterlock, planjson, planledger, planverdict
 from mikemol.waldo.planconfig import PlanConfig
@@ -197,14 +198,14 @@ def _world(tmp: Path, host: _Host | None = None) -> _World:
 def test_an_excluded_address_is_planned_around_and_recorded_as_deferred(tmp_path: Path) -> None:
     """W2872: -exclude reaches tofu, the scope file and the sealed verdict, never read as clean."""
     world = _world(tmp_path, _Host(plan_json=_held_plan()))
-    assert world.judge(("portage.row",)) == planflow.EXIT_OK
+    That(world.judge(("portage.row",))).equals(planflow.EXIT_OK)
     planned = [args for name, args in world.host.calls if name == "tofu" and "plan" in args]
-    assert any("-exclude=portage.row" in args for args in planned)
+    needed(any("-exclude=portage.row" in args for args in planned))
     scope = world.plan.with_suffix(".scope.json").read_text(encoding="utf-8")
-    assert '"excludes": ["portage.row"]' in scope
+    Having(scope).contains('"excludes": ["portage.row"]')
     doc = planverdict.load_verdict(world.config, world.plan)
-    assert isinstance(doc, dict)
-    assert doc["deferred"] == ["portage.row"]
+    doc = instance(doc, dict)
+    That(doc["deferred"]).equals(["portage.row"])
 
 
 def test_an_exclude_naming_nothing_the_plan_holds_stops_and_records_no_verdict(
@@ -212,43 +213,45 @@ def test_an_exclude_naming_nothing_the_plan_holds_stops_and_records_no_verdict(
 ) -> None:
     """W2872: a deferral that matches nothing would look like one, so it is refused by name."""
     world = _world(tmp_path, _Host(plan_json=_held_plan()))
-    assert world.judge(("no.such",)) == world.exits.stopped
-    assert "no.such: names no resource of the configuration" in world.text()
-    assert isinstance(planverdict.load_verdict(world.config, world.plan), str)
+    That(world.judge(("no.such",))).equals(world.exits.stopped)
+    Having(world.text()).contains("no.such: names no resource of the configuration")
+    instance(planverdict.load_verdict(world.config, world.plan), str)
 
 
 def test_a_tofu_that_cannot_exclude_stops_the_plan_instead_of_planning_wide(tmp_path: Path) -> None:
     """W2872: below v1.9 the plan step fails loudly and no whole plan is made."""
     world = _world(tmp_path, _Host(tofu_version="OpenTofu v1.8.2\n"))
-    assert world.judge(("portage.row",)) == world.exits.stopped
-    assert "cannot -exclude" in world.text()
-    assert not any("plan" in args for name, args in world.host.calls if name == "tofu")
-    assert not world.plan.exists()
+    That(world.judge(("portage.row",))).equals(world.exits.stopped)
+    Having(world.text()).contains("cannot -exclude")
+    holds(not any("plan" in args for name, args in world.host.calls if name == "tofu"))
+    holds(not world.plan.exists())
 
 
 def test_a_plan_with_no_exclude_never_asks_tofu_its_version(tmp_path: Path) -> None:
     """W2872: the guard costs nothing, and changes nothing, when nothing is excluded."""
     world = _world(tmp_path, _Host(tofu_version="OpenTofu v1.8.2\n"))
-    assert world.judge() == planflow.EXIT_OK
-    assert ("tofu", ("version",)) not in world.host.calls
+    That(world.judge()).equals(planflow.EXIT_OK)
+    Having(world.host.calls).lacks(("tofu", ("version",)))
 
 
 def test_a_clean_plan_is_judged_ok_and_its_verdict_loads(tmp_path: Path) -> None:
     """The control: no denial, no hold, exit 0, a sealed verdict the apply can read back."""
     world = _world(tmp_path)
-    assert world.judge() == planflow.EXIT_OK
-    assert "0 deny, 0 withheld" in world.text()
+    That(world.judge()).equals(planflow.EXIT_OK)
+    Having(world.text()).contains("0 deny, 0 withheld")
     doc = planverdict.load_verdict(world.config, world.plan)
-    assert isinstance(doc, dict)
-    assert (doc["root"], doc["changes"]) == ("stage2", ["a.x:create"])
+    doc = instance(doc, dict)
+    That((doc["root"], doc["changes"])).equals(("stage2", ["a.x:create"]))
 
 
 def test_a_denial_is_exit_one_with_its_message_and_is_recorded(tmp_path: Path) -> None:
     """DENY prints the message, records exit 1, and the plan is then refused at apply time."""
     world = _world(tmp_path, _Host(deny=["D1"]))
-    assert world.judge() == planflow.EXIT_DENY
-    assert "  DENY  D1" in world.text()
-    assert "was not admitted (exit 1)" in str(planverdict.load_verdict(world.config, world.plan))
+    That(world.judge()).equals(planflow.EXIT_DENY)
+    Having(world.text()).contains("  DENY  D1")
+    Having(str(planverdict.load_verdict(world.config, world.plan))).contains(
+        "was not admitted (exit 1)"
+    )
 
 
 def test_a_withheld_check_and_an_unproven_precondition_are_exit_three(tmp_path: Path) -> None:
@@ -262,17 +265,17 @@ def test_a_withheld_check_and_an_unproven_precondition_are_exit_three(tmp_path: 
         "requires": [before],
     }
     _declare_rule(tmp_path, rule)
-    assert world.judge() == planflow.EXIT_WITHHELD
-    assert "  HELD  W1" in world.text()
-    assert "  HELD  PRECONDITION order:" in world.text()
+    That(world.judge()).equals(planflow.EXIT_WITHHELD)
+    Having(world.text()).contains("  HELD  W1")
+    Having(world.text()).contains("  HELD  PRECONDITION order:")
 
 
 def test_a_plan_that_cannot_be_made_is_exit_two_not_a_verdict(tmp_path: Path) -> None:
     """No planfile: the reason is said and nothing is recorded."""
     world = _world(tmp_path, _Host(writes_plan=False))
-    assert world.judge() == planflow.EXIT_STOPPED
-    assert "opa_plan A: tofu plan produced no planfile" in world.text()
-    assert not (tmp_path / "state").exists()
+    That(world.judge()).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("opa_plan A: tofu plan produced no planfile")
+    holds(not (tmp_path / "state").exists())
 
 
 def test_a_consumers_exit_numbers_replace_every_failing_code_and_ok_stays_zero(
@@ -292,28 +295,28 @@ def test_a_consumers_exit_numbers_replace_every_failing_code_and_ok_stays_zero(
         (tmp_path / name).mkdir()
         worlds[name] = _world(tmp_path / name, host)
         worlds[name].exits = mine
-    assert worlds["a"].judge() == mine.deny
-    assert worlds["b"].judge() == mine.withheld
-    assert worlds["c"].judge() == mine.stopped
-    assert worlds["d"].judge() == planflow.EXIT_OK
-    assert worlds["d"].apply(yes=False) == mine.stopped
-    assert worlds["d"].apply() == mine.witness
+    That(worlds["a"].judge()).equals(mine.deny)
+    That(worlds["b"].judge()).equals(mine.withheld)
+    That(worlds["c"].judge()).equals(mine.stopped)
+    That(worlds["d"].judge()).equals(planflow.EXIT_OK)
+    That(worlds["d"].apply(yes=False)).equals(mine.stopped)
+    That(worlds["d"].apply()).equals(mine.witness)
     worlds["e"].judge()
-    assert worlds["e"].apply() == mine.deny
+    That(worlds["e"].apply()).equals(mine.deny)
 
 
 def test_an_admitted_plan_applies_once_and_a_passing_witness_is_exit_zero(tmp_path: Path) -> None:
     """The control: judge, apply with assume_yes, witness passes, the ledger holds the apply."""
     world = _world(tmp_path)
     world.declare_witness()
-    assert world.judge() == planflow.EXIT_OK
-    assert world.apply() == planflow.EXIT_OK
-    assert world.host.applied == 1
+    That(world.judge()).equals(planflow.EXIT_OK)
+    That(world.apply()).equals(planflow.EXIT_OK)
+    That(world.host.applied).equals(1)
     ledger = planledger.ledger_path(world.config, "stage2")
     entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
-    assert (entry["apply_exit"], entry["root"], entry["commit"]) == (0, "stage2", "abc123")
-    assert entry["witness"] == {"status": "pass", "exit": 0, "why": None}
-    assert planledger.ledger_intact(ledger)
+    That((entry["apply_exit"], entry["root"], entry["commit"])).equals((0, "stage2", "abc123"))
+    That(entry["witness"]).equals({"status": "pass", "exit": 0, "why": None})
+    needed(planledger.ledger_intact(ledger))
 
 
 _READING: dict[str, object] = {"tool": "reader", "advances": "digest", "fresh_since": "as_of"}
@@ -328,9 +331,9 @@ def test_a_reading_that_advanced_and_is_fresh_makes_the_witness_pass(tmp_path: P
     """Taken before the apply and again after, the digest moved and the timestamp is not stale."""
     world = _world(tmp_path, _Host(readings=[_reading_json("aaa"), _reading_json("bbb")]))
     world.declare_witness({"tool": "probe", "reading": _READING})
-    assert world.judge() == planflow.EXIT_OK
-    assert world.apply() == planflow.EXIT_OK
-    assert "opa_plan witness: pass" in world.text()
+    That(world.judge()).equals(planflow.EXIT_OK)
+    That(world.apply()).equals(planflow.EXIT_OK)
+    Having(world.text()).contains("opa_plan witness: pass")
 
 
 def test_a_reading_that_did_not_advance_fails_a_witness_whose_exit_was_zero(
@@ -340,8 +343,8 @@ def test_a_reading_that_did_not_advance_fails_a_witness_whose_exit_was_zero(
     world = _world(tmp_path, _Host(readings=[_reading_json("aaa"), _reading_json("aaa")]))
     world.declare_witness({"tool": "probe", "reading": _READING})
     world.judge()
-    assert world.apply() == planflow.EXIT_WITNESS
-    assert "did not advance" in world.text()
+    That(world.apply()).equals(planflow.EXIT_WITNESS)
+    Having(world.text()).contains("did not advance")
 
 
 def test_a_reading_with_a_when_is_taken_only_for_a_plan_that_touches_its_addresses(
@@ -356,15 +359,15 @@ def test_a_reading_with_a_when_is_taken_only_for_a_plan_that_touches_its_address
         {"tool": "probe", "reading": {**_READING, "when": {"plan_touches": ["module.none"]}}}
     )
     other.judge()
-    assert other.apply() == planflow.EXIT_OK
-    assert "did not advance" not in other.text()
+    That(other.apply()).equals(planflow.EXIT_OK)
+    Having(other.text()).lacks("did not advance")
     touched = _world(tmp_path / "touched", _Host(readings=list(still)))
     touched.declare_witness(
         {"tool": "probe", "reading": {**_READING, "when": {"plan_touches": ["a.x"]}}}
     )
     touched.judge()
-    assert touched.apply() == planflow.EXIT_WITNESS
-    assert "did not advance" in touched.text()
+    That(touched.apply()).equals(planflow.EXIT_WITNESS)
+    Having(touched.text()).contains("did not advance")
 
 
 def test_a_reading_that_cannot_be_taken_before_the_apply_stops_it(tmp_path: Path) -> None:
@@ -372,9 +375,9 @@ def test_a_reading_that_cannot_be_taken_before_the_apply_stops_it(tmp_path: Path
     world = _world(tmp_path)
     world.declare_witness({"tool": "probe", "reading": {"tool": "gone", "advances": ""}})
     world.judge()
-    assert world.apply() == planflow.LUTHEN.withheld
-    assert world.host.applied == 0
-    assert "reading tool 'gone' not found" in world.text()
+    That(world.apply()).equals(planflow.LUTHEN.withheld)
+    That(world.host.applied).equals(0)
+    Having(world.text()).contains("reading tool 'gone' not found")
 
 
 def test_an_interlock_the_consumer_hands_in_is_recorded_beside_the_apply_it_gated(
@@ -390,16 +393,16 @@ def test_an_interlock_the_consumer_hands_in_is_recorded_beside_the_apply_it_gate
     ledger = planledger.ledger_path(world.config, "stage2")
     entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
     recorded = planjson.as_object(entry["interlock"])
-    assert (recorded["kind"], recorded["met"], recorded["defer"]) == ("dns_zone", True, [])
-    assert "hunter2" not in ledger.read_text(encoding="utf-8")
+    That((recorded["kind"], recorded["met"], recorded["defer"])).equals(("dns_zone", True, []))
+    Having(ledger.read_text(encoding="utf-8")).lacks("hunter2")
 
 
 def test_a_witness_that_cannot_run_after_a_success_is_exit_four_and_loud(tmp_path: Path) -> None:
     """No witness declared for the root: the apply happened, and that is said."""
     world = _world(tmp_path)
     world.judge()
-    assert world.apply() == planflow.EXIT_WITNESS
-    assert "THE APPLY HAPPENED but its witness did not pass" in world.text()
+    That(world.apply()).equals(planflow.EXIT_WITNESS)
+    Having(world.text()).contains("THE APPLY HAPPENED but its witness did not pass")
 
 
 def _stepping_seams(world: _World) -> tuple[planflow.Seams, list[str]]:
@@ -429,12 +432,12 @@ def test_an_entry_records_when_the_apply_began_before_when_it_was_written(tmp_pa
     world.judge()
     seams, stamps = _stepping_seams(world)
     code = planflow.confirm_and_apply(seams, world.tofu, world.root, world.plan, assume_yes=True)
-    assert code == planflow.EXIT_OK
+    That(code).equals(planflow.EXIT_OK)
     ledger = planledger.ledger_path(world.config, "stage2")
     entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
-    assert entry["started"] == stamps[0]
-    assert entry["when"] == stamps[-1]
-    assert stamps[0] < stamps[-1]
+    That(entry["started"]).equals(stamps[0])
+    That(entry["when"]).equals(stamps[-1])
+    holds(stamps[0] < stamps[-1])
 
 
 def test_a_failed_apply_records_when_it_began_too(tmp_path: Path) -> None:
@@ -444,12 +447,12 @@ def test_a_failed_apply_records_when_it_began_too(tmp_path: Path) -> None:
     world.judge()
     seams, stamps = _stepping_seams(world)
     code = planflow.confirm_and_apply(seams, world.tofu, world.root, world.plan, assume_yes=True)
-    assert code == planflow.EXIT_DENY
+    That(code).equals(planflow.EXIT_DENY)
     ledger = planledger.ledger_path(world.config, "stage2")
     entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
-    assert entry["started"] == stamps[0]
-    assert entry["when"] == stamps[-1]
-    assert stamps[0] < stamps[-1]
+    That(entry["started"]).equals(stamps[0])
+    That(entry["when"]).equals(stamps[-1])
+    holds(stamps[0] < stamps[-1])
 
 
 def test_a_failed_apply_is_exit_one_recorded_with_no_witness_run(tmp_path: Path) -> None:
@@ -457,11 +460,11 @@ def test_a_failed_apply_is_exit_one_recorded_with_no_witness_run(tmp_path: Path)
     world = _world(tmp_path, _Host(apply_exit=1))
     world.declare_witness()
     world.judge()
-    assert world.apply() == planflow.EXIT_DENY
+    That(world.apply()).equals(planflow.EXIT_DENY)
     ledger = planledger.ledger_path(world.config, "stage2")
     entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
-    assert entry["apply_exit"] == 1
-    assert planjson.as_object(entry["witness"])["status"] == "not-run"
+    That(entry["apply_exit"]).equals(1)
+    That(planjson.as_object(entry["witness"])["status"]).equals("not-run")
 
 
 def test_an_unwritable_ledger_is_loud_after_a_success(tmp_path: Path) -> None:
@@ -470,23 +473,23 @@ def test_an_unwritable_ledger_is_loud_after_a_success(tmp_path: Path) -> None:
     world.declare_witness()
     world.judge()
     (tmp_path / "state" / "apply-ledger.jsonl").mkdir()
-    assert world.apply() == planflow.EXIT_WITNESS
-    assert "NOT WRITTEN" in world.text()
+    That(world.apply()).equals(planflow.EXIT_WITNESS)
+    Having(world.text()).contains("NOT WRITTEN")
 
 
 def test_no_verdict_or_another_roots_verdict_never_reaches_the_apply(tmp_path: Path) -> None:
     """A planfile never judged, and one judged for another root, are refused with exit two."""
     world = _world(tmp_path)
     world.plan.write_bytes(b"PLANBYTES")
-    assert world.apply() == planflow.EXIT_STOPPED
-    assert world.host.applied == 0
+    That(world.apply()).equals(planflow.EXIT_STOPPED)
+    That(world.host.applied).equals(0)
     world.judge()
     other = world.tmp / "terraform" / "other"
     (other / ".terraform").mkdir(parents=True)
     got = planflow.confirm_and_apply(world.seams(), world.tofu, other, world.plan, assume_yes=True)
-    assert got == planflow.EXIT_STOPPED
-    assert "judged for root 'stage2', not 'other'" in world.text()
-    assert world.host.applied == 0
+    That(got).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("judged for root 'stage2', not 'other'")
+    That(world.host.applied).equals(0)
 
 
 def test_a_moved_resource_set_is_refused_before_the_apply(tmp_path: Path) -> None:
@@ -494,9 +497,9 @@ def test_a_moved_resource_set_is_refused_before_the_apply(tmp_path: Path) -> Non
     world = _world(tmp_path)
     world.judge()
     world.host.plan_json = _plan_text("b.y", "delete")
-    assert world.apply() == planflow.EXIT_STOPPED
-    assert "is not the judged set" in world.text()
-    assert world.host.applied == 0
+    That(world.apply()).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("is not the judged set")
+    That(world.host.applied).equals(0)
 
 
 def test_an_unproven_precondition_at_apply_time_is_exit_three_and_not_applied(
@@ -512,35 +515,35 @@ def test_an_unproven_precondition_at_apply_time_is_exit_three_and_not_applied(
         "requires": [probe],
     }
     _declare_rule(tmp_path, rule)
-    assert world.judge() == planflow.EXIT_OK
+    That(world.judge()).equals(planflow.EXIT_OK)
     world.host.witness_exit = 1
-    assert world.apply() == planflow.EXIT_WITHHELD
-    assert "a declared precondition is not proven" in world.text()
-    assert world.host.applied == 0
+    That(world.apply()).equals(planflow.EXIT_WITHHELD)
+    Having(world.text()).contains("a declared precondition is not proven")
+    That(world.host.applied).equals(0)
 
 
 def test_without_assume_yes_it_needs_a_terminal_and_a_yes(tmp_path: Path) -> None:
     """No terminal is exit two, a no is exit two, a yes applies; assume_yes replaces the human."""
     world = _world(tmp_path)
     world.judge()
-    assert world.apply(yes=False) == planflow.EXIT_STOPPED
-    assert "no terminal to confirm on" in world.text()
+    That(world.apply(yes=False)).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("no terminal to confirm on")
     world.interactive, world.reply = True, "n"
-    assert world.apply(yes=False) == planflow.EXIT_STOPPED
-    assert "not applied" in world.text()
-    assert world.host.applied == 0
+    That(world.apply(yes=False)).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("not applied")
+    That(world.host.applied).equals(0)
     world.reply = "y"
     world.apply(yes=False)
-    assert world.host.applied == 1
+    That(world.host.applied).equals(1)
 
 
 def test_a_plan_of_no_ops_is_nothing_to_apply_and_asks_nothing(tmp_path: Path) -> None:
     """A plan whose every action is a no-op is exit zero with no apply and no question."""
     world = _world(tmp_path, _Host(plan_json=_plan_text("a.x", "no-op")))
     world.judge()
-    assert world.apply(yes=False) == planflow.EXIT_OK
-    assert "nothing to apply" in world.text()
-    assert world.host.applied == 0
+    That(world.apply(yes=False)).equals(planflow.EXIT_OK)
+    Having(world.text()).contains("nothing to apply")
+    That(world.host.applied).equals(0)
 
 
 def test_rendered_text_saying_no_changes_does_not_skip_a_plan_with_real_creates(
@@ -550,9 +553,9 @@ def test_rendered_text_saying_no_changes_does_not_skip_a_plan_with_real_creates(
     world = _world(tmp_path, _Host(show_text='  + content = "No changes."\nPlan: 1 to add\n'))
     world.declare_witness()
     world.judge()
-    assert world.apply() == planflow.EXIT_OK
-    assert world.host.applied == 1
-    assert "nothing to apply" not in world.text()
+    That(world.apply()).equals(planflow.EXIT_OK)
+    That(world.host.applied).equals(1)
+    Having(world.text()).lacks("nothing to apply")
 
 
 def test_an_output_only_change_is_applied(tmp_path: Path) -> None:
@@ -562,8 +565,8 @@ def test_an_output_only_change_is_applied(tmp_path: Path) -> None:
     world = _world(tmp_path, _Host(plan_json=json.dumps(plan)))
     world.declare_witness()
     world.judge()
-    assert world.apply() == planflow.EXIT_OK
-    assert world.host.applied == 1
+    That(world.apply()).equals(planflow.EXIT_OK)
+    That(world.host.applied).equals(1)
 
 
 def test_a_plan_with_no_resource_changes_list_is_refused_not_read_as_empty(
@@ -573,22 +576,22 @@ def test_a_plan_with_no_resource_changes_list_is_refused_not_read_as_empty(
     bare: dict[str, object] = {"format_version": "1.2"}
     world = _world(tmp_path, _Host(plan_json=json.dumps(bare)))
     world.judge()
-    assert world.apply() == planflow.EXIT_STOPPED
-    assert "no resource_changes list" in world.text()
-    assert "nothing to apply" not in world.text()
-    assert world.host.applied == 0
+    That(world.apply()).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("no resource_changes list")
+    Having(world.text()).lacks("nothing to apply")
+    That(world.host.applied).equals(0)
 
 
 def test_preflight_returns_the_binaries_or_the_code_that_stops_the_run(tmp_path: Path) -> None:
     """Tools and a pre-plan check: refused is two, a held pre-plan is its code, none passes."""
     world = _world(tmp_path)
-    assert world.binaries() == planflow.preflight(world.seams(), world.root)
+    That(planflow.preflight(world.seams(), world.root)).equals(world.binaries())
     world.pre_plan_exit = planflow.EXIT_WITHHELD
-    assert planflow.preflight(world.seams(), world.root) == planflow.EXIT_WITHHELD
+    That(planflow.preflight(world.seams(), world.root)).equals(planflow.EXIT_WITHHELD)
     bare = tmp_path / "terraform" / "bare"
     bare.mkdir()
-    assert planflow.preflight(world.seams(), bare) == planflow.EXIT_STOPPED
-    assert "opa_plan S: REFUSED" in world.text()
+    That(planflow.preflight(world.seams(), bare)).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("opa_plan S: REFUSED")
 
 
 class _Dead:
@@ -608,11 +611,11 @@ def test_the_default_seams_run_no_pre_plan_check_and_answer_nothing(tmp_path: Pa
     plain = planflow.Seams(
         tools=world.host, config=world.config, now=lambda: _NOW, euid=os.getuid(), interactive=True
     )
-    assert planflow.preflight(plain, world.root) == world.binaries()
-    assert plain.pre_plan(world.root) is None
-    assert isinstance(plain.answer(), str)
-    assert not plain.answer()
-    assert not plain.rerun_hint
+    That(planflow.preflight(plain, world.root)).equals(world.binaries())
+    That(plain.pre_plan(world.root)).is_same(None)
+    instance(plain.answer(), str)
+    holds(not plain.answer())
+    holds(not plain.rerun_hint)
 
 
 def test_say_writes_and_flushes_and_survives_a_gone_terminal(
@@ -620,7 +623,7 @@ def test_say_writes_and_flushes_and_survives_a_gone_terminal(
 ) -> None:
     """The apply and its ledger line must not die when stdout is a dead tty or closed pipe."""
     planflow.say("hello\n")
-    assert capsys.readouterr().out == "hello\n"
+    That(capsys.readouterr().out).equals("hello\n")
     monkeypatch.setattr("sys.stdout", _Dead())
     planflow.say("lost\n")
 
@@ -686,15 +689,15 @@ def test_no_file_the_judging_writes_holds_anything_of_the_plan(
     finally:
         written, _SPY.paths = set(_SPY.paths), None
     # The fake tofu writes the planfile, so the spy is known to hear a write.
-    assert world.plan in written
+    Having(written).contains(world.plan)
     allowed = {world.plan, world.plan.with_suffix(".scope.json")}
     others = {p for p in written - allowed if not p.is_relative_to(world.config.user_state)}
-    assert not others
+    holds(not others)
     # Every file left under the test tree is read too: a write renamed into place is not
     # opened under its final name.
     left = written | set(tmp_path.rglob("*"))
     held = [p for p in left if p.is_file() and _CANARY.encode() in p.read_bytes()]
-    assert held == []
+    That(held).equals([])
 
 
 def test_opa_is_fed_the_plan_on_stdin_and_names_no_input_file(tmp_path: Path) -> None:
@@ -702,9 +705,9 @@ def test_opa_is_fed_the_plan_on_stdin_and_names_no_input_file(tmp_path: Path) ->
     world = _world(tmp_path, _Host(plan_json=_canary_plan()))
     world.judge()
     [(args, stdin_text)] = [(a, s) for a, s in world.host.fed if a[0] == "eval"]
-    assert "-I" in args
-    assert "-i" not in args
-    assert stdin_text == _canary_plan()
+    Having(args).contains("-I")
+    Having(args).lacks("-i")
+    That(stdin_text).equals(_canary_plan())
 
 
 @pytest.mark.parametrize("said", ["", " \n"])
@@ -713,7 +716,7 @@ def test_a_show_that_prints_nothing_is_refused_before_any_evaluation(
 ) -> None:
     """W3395: an empty `show -json` is a stop, with no verdict recorded and opa not asked."""
     world = _world(tmp_path, _Host(plan_json=said))
-    assert world.judge() == planflow.LUTHEN.stopped
-    assert not any(args[0] == "eval" for args, _fed in world.host.fed)
-    assert not list(world.config.user_state.rglob("*.json"))
-    assert any("tofu show -json printed nothing" in line for line in world.out)
+    That(world.judge()).equals(planflow.LUTHEN.stopped)
+    holds(not any(args[0] == "eval" for args, _fed in world.host.fed))
+    holds(not list(world.config.user_state.rglob("*.json")))
+    needed(any("tofu show -json printed nothing" in line for line in world.out))

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.waldo import marker
 from mikemol.waldo.contract import parse
 from mikemol.waldo.phases import Phase, Recipe
@@ -75,9 +77,9 @@ def test_the_act_runs_while_its_witness_is_false_and_the_marker_records_it(tmp_p
     world = _World()
     setting = _setting(world, tmp_path)
     code, verdict = run_phase(Recipe((_PHASE,)), "p1", setting)
-    assert (code, verdict["state"], verdict["phase"]) == (EXIT_OK, "acted", "p1")
-    assert world.acted == 1
-    assert marker.read(setting.marker) == {"phase": "1"}
+    That((code, verdict["state"], verdict["phase"])).equals((EXIT_OK, "acted", "p1"))
+    That(world.acted).equals(1)
+    That(marker.read(setting.marker)).equals({"phase": "1"})
 
 
 def test_an_act_whose_witness_already_holds_is_refused_and_not_run(tmp_path: Path) -> None:
@@ -85,10 +87,10 @@ def test_an_act_whose_witness_already_holds_is_refused_and_not_run(tmp_path: Pat
     world = _World(state="done")
     setting = _setting(world, tmp_path)
     code, verdict = run_phase(Recipe((_PHASE,)), "p1", setting)
-    assert code == EXIT_REFUSED
-    assert "an act runs only while its done witness is false" in str(verdict["reasons"])
-    assert world.acted == 0
-    assert marker.read(setting.marker) is None
+    That(code).equals(EXIT_REFUSED)
+    Having(str(verdict["reasons"])).contains("an act runs only while its done witness is false")
+    That(world.acted).equals(0)
+    That(marker.read(setting.marker)).is_same(None)
 
 
 def test_an_act_that_fails_is_failed_and_the_marker_does_not_move(tmp_path: Path) -> None:
@@ -96,8 +98,8 @@ def test_an_act_that_fails_is_failed_and_the_marker_does_not_move(tmp_path: Path
     world = _World(act_code=3, act_effect=False)
     setting = _setting(world, tmp_path)
     code, verdict = run_phase(Recipe((_PHASE,)), "p1", setting)
-    assert (code, verdict["state"], verdict["rc"]) == (EXIT_FAILED, "act-failed", 3)
-    assert marker.read(setting.marker) is None
+    That((code, verdict["state"], verdict["rc"])).equals((EXIT_FAILED, "act-failed", 3))
+    That(marker.read(setting.marker)).is_same(None)
 
 
 def test_an_act_that_exits_zero_but_changes_nothing_is_not_done(tmp_path: Path) -> None:
@@ -105,9 +107,9 @@ def test_an_act_that_exits_zero_but_changes_nothing_is_not_done(tmp_path: Path) 
     world = _World(act_effect=False)
     setting = _setting(world, tmp_path)
     code, verdict = run_phase(Recipe((_PHASE,)), "p1", setting)
-    assert (code, verdict["state"]) == (EXIT_FAILED, "not-done")
-    assert world.acted == 1
-    assert marker.read(setting.marker) is None
+    That((code, verdict["state"])).equals((EXIT_FAILED, "not-done"))
+    That(world.acted).equals(1)
+    That(marker.read(setting.marker)).is_same(None)
 
 
 def test_a_dry_run_says_it_would_act_and_runs_nothing(tmp_path: Path) -> None:
@@ -115,9 +117,9 @@ def test_a_dry_run_says_it_would_act_and_runs_nothing(tmp_path: Path) -> None:
     world = _World()
     setting = _setting(world, tmp_path)
     code, verdict = run_phase(Recipe((_PHASE,)), "p1", setting, mode=DRY)
-    assert (code, verdict["state"]) == (EXIT_OK, "would-act")
-    assert world.acted == 0
-    assert marker.read(setting.marker) is None
+    That((code, verdict["state"])).equals((EXIT_OK, "would-act"))
+    That(world.acted).equals(0)
+    That(marker.read(setting.marker)).is_same(None)
 
 
 def test_a_phase_with_both_an_act_and_a_contract_is_unsound(tmp_path: Path) -> None:
@@ -130,9 +132,9 @@ def test_a_phase_with_both_an_act_and_a_contract_is_unsound(tmp_path: Path) -> N
     )
     world = _World()
     code, verdict = run_phase(Recipe((both,)), "p1", _setting(world, tmp_path))
-    assert code == EXIT_CANNOT
-    assert "an act or a contract, not both" in str(verdict["findings"])
-    assert world.acted == 0
+    That(code).equals(EXIT_CANNOT)
+    Having(str(verdict["findings"])).contains("an act or a contract, not both")
+    That(world.acted).equals(0)
 
 
 def test_a_phase_with_an_act_and_no_done_witness_is_unsound(tmp_path: Path) -> None:
@@ -140,6 +142,6 @@ def test_a_phase_with_an_act_and_no_done_witness_is_unsound(tmp_path: Path) -> N
     blind = Phase("p1", act=_ACT)
     world = _World()
     code, verdict = run_phase(Recipe((blind,)), "p1", _setting(world, tmp_path))
-    assert code == EXIT_CANNOT
-    assert "needs a done witness" in str(verdict["findings"])
-    assert world.acted == 0
+    That(code).equals(EXIT_CANNOT)
+    Having(str(verdict["findings"])).contains("needs a done witness")
+    That(world.acted).equals(0)

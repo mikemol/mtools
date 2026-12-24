@@ -11,6 +11,8 @@ import json
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds, present
+
 from mikemol.waldo import planeval, planjson
 from mikemol.waldo.planconfig import PlanConfig
 
@@ -90,21 +92,21 @@ def _read(path: Path) -> object:
 
 def test_with_everything_present_the_two_binaries_come_back(tmp_path: Path) -> None:
     """The control: tofu and the pinned opa, an initialised root and a policy directory pass."""
-    assert _refuse(_Tools(), _config(tmp_path), _root(tmp_path)) == (_TOFU, _OPA)
+    That(_refuse(_Tools(), _config(tmp_path), _root(tmp_path))).equals((_TOFU, _OPA))
 
 
 def test_each_missing_piece_refuses_with_its_reason(tmp_path: Path) -> None:
     """No tofu, no opa, the wrong opa, an uninitialised root and no policy directory each stop."""
     config = _config(tmp_path)
     root = _root(tmp_path)
-    assert _refuse(_Tools(tofu=False), config, root) == "tofu is not installed"
-    assert _refuse(_Tools(opa=False), config, root) == f"opa {_PIN} is not installed"
-    assert _refuse(_Tools(version="1.0.0"), config, root) == f"opa {_PIN} is not installed"
+    That(_refuse(_Tools(tofu=False), config, root)).equals("tofu is not installed")
+    That(_refuse(_Tools(opa=False), config, root)).equals(f"opa {_PIN} is not installed")
+    That(_refuse(_Tools(version="1.0.0"), config, root)).equals(f"opa {_PIN} is not installed")
     bare = tmp_path / "terraform" / "bare"
     bare.mkdir()
-    assert "is not initialised" in str(_refuse(_Tools(), config, bare))
+    Having(str(_refuse(_Tools(), config, bare))).contains("is not initialised")
     other = replace(config, policy=tmp_path / "nowhere")
-    assert "does not exist" in str(_refuse(_Tools(), other, root))
+    Having(str(_refuse(_Tools(), other, root))).contains("does not exist")
 
 
 def test_a_root_planned_root_needs_root_unless_custody_is_off(tmp_path: Path) -> None:
@@ -112,10 +114,10 @@ def test_a_root_planned_root_needs_root_unless_custody_is_off(tmp_path: Path) ->
     config = _config(tmp_path)
     host = _root(tmp_path, "host")
     got = str(_refuse(_Tools(), config, host))
-    assert "reads root-only targets" in got
-    assert _HINT in got
-    assert _refuse(_Tools(), config, host, euid=0) == (_TOFU, _OPA)
-    assert _refuse(_Tools(), replace(config, root_custody=False), host) == (_TOFU, _OPA)
+    Having(got).contains("reads root-only targets")
+    Having(got).contains(_HINT)
+    That(_refuse(_Tools(), config, host, euid=0)).equals((_TOFU, _OPA))
+    That(_refuse(_Tools(), replace(config, root_custody=False), host)).equals((_TOFU, _OPA))
 
 
 def test_a_service_principal_replaces_root_as_the_trusted_uid(tmp_path: Path) -> None:
@@ -123,29 +125,29 @@ def test_a_service_principal_replaces_root_as_the_trusted_uid(tmp_path: Path) ->
     base = _config(tmp_path)
     config = replace(base, trusted_uid=4242)
     host = _root(tmp_path, "host")
-    assert _refuse(_Tools(), config, host, euid=4242) == (_TOFU, _OPA)
+    That(_refuse(_Tools(), config, host, euid=4242)).equals((_TOFU, _OPA))
     got = str(_refuse(_Tools(), config, host, euid=0))
-    assert "Plan it as uid 4242" in got
-    assert "Plan it as root" in str(_refuse(_Tools(), base, host))
+    Having(got).contains("Plan it as uid 4242")
+    Having(str(_refuse(_Tools(), base, host))).contains("Plan it as root")
 
 
 def test_the_scope_file_lists_the_targets_beside_the_plan(tmp_path: Path) -> None:
     """An empty target list is written as empty (untargeted), a set is written as given."""
     plan = tmp_path / "p.json"
     empty = planeval.scope_file(plan, ())
-    assert empty == tmp_path / "p.scope.json"
-    assert _read(empty) == {"plan_scope": {"targets": [], "excludes": []}}
+    That(empty).equals(tmp_path / "p.scope.json")
+    That(_read(empty)).equals({"plan_scope": {"targets": [], "excludes": []}})
     planeval.scope_file(plan, ("a.b", "c.d"))
-    assert _read(empty) == {"plan_scope": {"targets": ["a.b", "c.d"], "excludes": []}}
+    That(_read(empty)).equals({"plan_scope": {"targets": ["a.b", "c.d"], "excludes": []}})
 
 
 def test_the_scope_file_always_names_the_excludes_empty_when_there_are_none(tmp_path: Path) -> None:
     """W2872: absence must not be ambiguous: an empty list says nothing was deferred."""
     plan = tmp_path / "p.json"
     path = planeval.scope_file(plan, ("t",), ("portage.row",))
-    assert _read(path) == {"plan_scope": {"targets": ["t"], "excludes": ["portage.row"]}}
+    That(_read(path)).equals({"plan_scope": {"targets": ["t"], "excludes": ["portage.row"]}})
     planeval.scope_file(plan, ("t",), ())
-    assert _read(path) == {"plan_scope": {"targets": ["t"], "excludes": []}}
+    That(_read(path)).equals({"plan_scope": {"targets": ["t"], "excludes": []}})
 
 
 def test_the_evaluation_returns_deny_and_withheld_and_runs_the_consumers_query(
@@ -158,18 +160,20 @@ def test_the_evaluation_returns_deny_and_withheld_and_runs_the_consumers_query(
     plan = tmp_path / "p.json"
     data = tmp_path / "data"
     got = planeval.evaluate(tools, config, _OPA, planeval.Evidence(plan, ("t",), (data,)))
-    assert got == (["D1"], ["H1", "H2"])
+    That(got).equals((["D1"], ["H1", "H2"]))
     (_, args, _, _) = tools.calls[-1]
-    assert args[:4] == ("eval", "-f", "json", "-i")
-    assert args[4:] == (
-        str(plan),
-        "-d",
-        str(config.policy),
-        "-d",
-        str(tmp_path / "p.scope.json"),
-        "-d",
-        str(data),
-        "data.luthen.plan",
+    That(args[:4]).equals(("eval", "-f", "json", "-i"))
+    That(args[4:]).equals(
+        (
+            str(plan),
+            "-d",
+            str(config.policy),
+            "-d",
+            str(tmp_path / "p.scope.json"),
+            "-d",
+            str(data),
+            "data.luthen.plan",
+        )
     )
 
 
@@ -179,10 +183,10 @@ def test_no_evaluation_document_is_written_and_a_saved_one_is_still_read(tmp_pat
     tools.reply = _Done(0, _opa_says({"deny": [], "withheld": [], "reported": ["R"]}))
     plan = tmp_path / "p.json"
     got = planeval.judged_sets(tools, _config(tmp_path), _OPA, planeval.Evidence(plan))
-    assert got == ([], [], ["R"])
-    assert not (tmp_path / "p.eval.json").exists()
+    That(got).equals(([], [], ["R"]))
+    holds(not (tmp_path / "p.eval.json").exists())
     (tmp_path / "p.eval.json").write_text(tools.reply.stdout, encoding="utf-8")
-    assert planeval.reported_of(plan) == ["R"]
+    That(planeval.reported_of(plan)).equals(["R"])
 
 
 def test_a_failed_evaluation_gives_opas_last_line_and_keeps_nothing(tmp_path: Path) -> None:
@@ -191,8 +195,8 @@ def test_a_failed_evaluation_gives_opas_last_line_and_keeps_nothing(tmp_path: Pa
     tools.reply = _Done(2, "", "first\nrego_parse_error: boom\n")
     plan = tmp_path / "p.json"
     got = planeval.evaluate(tools, _config(tmp_path), _OPA, planeval.Evidence(plan))
-    assert got == "opa eval failed: rego_parse_error: boom"
-    assert not (tmp_path / "p.eval.json").exists()
+    That(got).equals("opa eval failed: rego_parse_error: boom")
+    holds(not (tmp_path / "p.eval.json").exists())
 
 
 def test_a_plan_held_in_memory_is_fed_on_stdin_and_the_query_asks_that_it_arrived(
@@ -202,13 +206,13 @@ def test_a_plan_held_in_memory_is_fed_on_stdin_and_the_query_asks_that_it_arrive
     tools = _Tools()
     tools.reply = _Done(0, _opa_says({"deny": ["d"], "withheld": []}))
     evidence = planeval.Evidence(tmp_path / "p.json", plan_text="PLAN")
-    assert planeval.evaluate(tools, _config(tmp_path), _OPA, evidence) == (["d"], [])
+    That(planeval.evaluate(tools, _config(tmp_path), _OPA, evidence)).equals((["d"], []))
     [(_tool, args, _cwd, stdin_text)] = tools.calls
-    assert "-I" in args
-    assert "-i" not in args
-    assert args[-1] == "data.luthen.plan; input.format_version"
-    assert stdin_text == "PLAN"
-    assert not (tmp_path / "p.json").exists()
+    Having(args).contains("-I")
+    Having(args).lacks("-i")
+    That(args[-1]).equals("data.luthen.plan; input.format_version")
+    That(stdin_text).equals("PLAN")
+    holds(not (tmp_path / "p.json").exists())
 
 
 def test_output_in_another_shape_is_a_reason_and_reported_is_empty(tmp_path: Path) -> None:
@@ -219,13 +223,13 @@ def test_output_in_another_shape_is_a_reason_and_reported_is_empty(tmp_path: Pat
         tools = _Tools()
         tools.reply = _Done(0, text)
         got = planeval.evaluate(tools, config, _OPA, planeval.Evidence(plan))
-        assert got == "opa output not in the expected shape"
-        assert planeval.reported_of(plan) == []
+        That(got).equals("opa output not in the expected shape")
+        That(planeval.reported_of(plan)).equals([])
 
 
 def test_reported_of_a_missing_evaluation_is_empty(tmp_path: Path) -> None:
     """No eval file reads as no reports."""
-    assert planeval.reported_of(tmp_path / "never.json") == []
+    That(planeval.reported_of(tmp_path / "never.json")).equals([])
 
 
 def test_an_empty_held_plan_is_still_fed_on_stdin_and_still_asks_that_it_arrived(
@@ -236,9 +240,9 @@ def test_an_empty_held_plan_is_still_fed_on_stdin_and_still_asks_that_it_arrived
     tools.reply = _Done(0, "{}")
     evidence = planeval.Evidence(tmp_path / "p.json", plan_text="")
     got = planeval.evaluate(tools, _config(tmp_path), _OPA, evidence)
-    assert got == "opa output not in the expected shape"
+    That(got).equals("opa output not in the expected shape")
     [(_tool, args, _cwd, stdin_text)] = tools.calls
-    assert "-I" in args
-    assert args[-1] == "data.luthen.plan; input.format_version"
-    assert stdin_text is not None
-    assert not stdin_text
+    Having(args).contains("-I")
+    That(args[-1]).equals("data.luthen.plan; input.format_version")
+    stdin_text = present(stdin_text)
+    holds(not stdin_text)

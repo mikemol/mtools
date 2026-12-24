@@ -10,6 +10,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from mikemol.expect import Having, That
+
 from mikemol.waldo import planinterlock, planjson
 from mikemol.waldo.planconfig import PlanConfig
 
@@ -74,9 +76,9 @@ def test_the_unmet_preconditions_come_back_sorted(tmp_path: Path) -> None:
     tools = _Tools()
     tools.reply = _says(["zone not synced", "backup stale"])
     config = _config(tmp_path)
-    assert planinterlock.defer(tools, config, "dns", {}) == ["backup stale", "zone not synced"]
+    That(planinterlock.defer(tools, config, "dns", {})).equals(["backup stale", "zone not synced"])
     tools.reply = _says([])
-    assert planinterlock.defer(tools, config, "dns", {}) == []
+    That(planinterlock.defer(tools, config, "dns", {})).equals([])
 
 
 def test_opa_is_asked_the_consumers_rule_over_the_facts_on_stdin(tmp_path: Path) -> None:
@@ -86,27 +88,29 @@ def test_opa_is_asked_the_consumers_rule_over_the_facts_on_stdin(tmp_path: Path)
     config = _config(tmp_path)
     planinterlock.defer(tools, config, "dns", {"level": 10})
     _tool, args, _cwd, stdin = tools.calls[0]
-    assert args == (
-        "eval",
-        "-f",
-        "json",
-        "-d",
-        str(config.interlocks()),
-        "-I",
-        "data.estate.interlocks.dns.defer",
+    That(args).equals(
+        (
+            "eval",
+            "-f",
+            "json",
+            "-d",
+            str(config.interlocks()),
+            "-I",
+            "data.estate.interlocks.dns.defer",
+        )
     )
-    assert planjson.parse(stdin or "") == {"level": 10}
+    That(planjson.parse(stdin or "")).equals({"level": 10})
 
 
 def test_a_question_that_cannot_be_asked_is_none(tmp_path: Path) -> None:
     """No opa, another version and a kind that is not an identifier never read as met."""
     config = _config(tmp_path)
-    assert planinterlock.defer(_Tools(opa=False), config, "dns", {}) is None
-    assert planinterlock.defer(_Tools(version="1.0.0"), config, "dns", {}) is None
+    That(planinterlock.defer(_Tools(opa=False), config, "dns", {})).is_same(None)
+    That(planinterlock.defer(_Tools(version="1.0.0"), config, "dns", {})).is_same(None)
     tools = _Tools()
     tools.reply = _says([])
-    assert planinterlock.defer(tools, config, "dns.x", {}) is None
-    assert tools.calls == []
+    That(planinterlock.defer(tools, config, "dns.x", {})).is_same(None)
+    That(tools.calls).equals([])
 
 
 def test_an_evaluation_that_fails_or_has_another_shape_is_none(tmp_path: Path) -> None:
@@ -114,9 +118,9 @@ def test_an_evaluation_that_fails_or_has_another_shape_is_none(tmp_path: Path) -
     config = _config(tmp_path)
     tools = _Tools()
     tools.reply = _Done(1, "", "boom")
-    assert planinterlock.defer(tools, config, "dns", {}) is None
+    That(planinterlock.defer(tools, config, "dns", {})).is_same(None)
     tools.reply = _says("not a list")
-    assert planinterlock.defer(tools, config, "dns", {}) is None
+    That(planinterlock.defer(tools, config, "dns", {})).is_same(None)
 
 
 def test_a_nonzero_exit_is_none_even_when_stdout_holds_an_empty_set(tmp_path: Path) -> None:
@@ -124,9 +128,9 @@ def test_a_nonzero_exit_is_none_even_when_stdout_holds_an_empty_set(tmp_path: Pa
     config = _config(tmp_path)
     tools = _Tools()
     tools.reply = _Done(2, _says([]).stdout, "eval_conflict_error")
-    assert planinterlock.defer(tools, config, "dns", {}) is None
+    That(planinterlock.defer(tools, config, "dns", {})).is_same(None)
     tools.reply = _Done(2, _says(["zone not synced"]).stdout)
-    assert planinterlock.defer(tools, config, "dns", {}) is None
+    That(planinterlock.defer(tools, config, "dns", {})).is_same(None)
 
 
 def test_the_ledger_field_hashes_the_facts_and_records_whether_the_gate_was_met() -> None:
@@ -136,10 +140,10 @@ def test_the_ledger_field_hashes_the_facts_and_records_whether_the_gate_was_met(
     met = planjson.as_object(field("dns", facts, [])["interlock"])
     held = planjson.as_object(field("dns", facts, ["zone not synced"])["interlock"])
     unasked = planjson.as_object(field("dns", facts, None)["interlock"])
-    assert (met["met"], held["met"], unasked["met"]) == (True, False, False)
-    assert (met["defer"], held["defer"], unasked["defer"]) == ([], ["zone not synced"], None)
-    assert met["facts_sha256"] == held["facts_sha256"]
-    assert "hunter2" not in json.dumps(met)
+    That((met["met"], held["met"], unasked["met"])).equals((True, False, False))
+    That((met["defer"], held["defer"], unasked["defer"])).equals(([], ["zone not synced"], None))
+    That(met["facts_sha256"]).equals(held["facts_sha256"])
+    Having(json.dumps(met)).lacks("hunter2")
     other: dict[str, object] = {"zone": "example.org"}
     moved = planjson.as_object(field("dns", other, [])["interlock"])
-    assert moved["facts_sha256"] != met["facts_sha256"]
+    That(moved["facts_sha256"]).not_equals(met["facts_sha256"])

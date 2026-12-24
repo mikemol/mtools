@@ -12,6 +12,8 @@ import stat
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.waldo import planjson, planwitness
 from mikemol.waldo.planconfig import PlanConfig
 
@@ -82,34 +84,34 @@ def test_a_declared_check_that_exits_zero_passes_with_its_evidence(tmp_path: Pat
     entry: dict[str, object] = {"tool": "check", "args": ["--live", "x"]}
     tools = _Tools(reply=_Done(0, "a\nb\n", "w\n"))
     got = _run(tools, _config(tmp_path, {"stage2": entry}))
-    assert got["status"] == "pass"
-    assert (got["root"], got["as_of"]) == ("stage2", _NOW)
-    assert got["argv"] == ["check", "--live", "x"]
-    assert (got["exit"], got["stdout_tail"], got["stderr_tail"]) == (0, ["a", "b"], ["w"])
-    assert tools.calls == [(_TOOL, ("--live", "x"), tmp_path, planwitness.WITNESS_CPU_SECONDS)]
+    That(got["status"]).equals("pass")
+    That((got["root"], got["as_of"])).equals(("stage2", _NOW))
+    That(got["argv"]).equals(["check", "--live", "x"])
+    That((got["exit"], got["stdout_tail"], got["stderr_tail"])).equals((0, ["a", "b"], ["w"]))
+    That(tools.calls).equals([(_TOOL, ("--live", "x"), tmp_path, planwitness.WITNESS_CPU_SECONDS)])
 
 
 def test_a_declared_check_that_exits_nonzero_fails(tmp_path: Path) -> None:
     """A non-zero exit is `fail`, with the exit code kept."""
     entry: dict[str, object] = {"tool": "check"}
     got = _run(_Tools(reply=_Done(3)), _config(tmp_path, {"stage2": entry}))
-    assert (got["status"], got["exit"]) == ("fail", 3)
+    That((got["status"], got["exit"])).equals(("fail", 3))
 
 
 def test_each_way_of_not_running_is_cannot_run_never_a_pass(tmp_path: Path) -> None:
     """No declaration file, an undeclared root, a missing tool and no bounded runner."""
     entry: dict[str, object] = {"tool": "check"}
     declared = _config(tmp_path, {"stage2": entry})
-    assert _run(_Tools(), _config(tmp_path / "x"), "stage2")["status"] == "cannot-run"
+    That(_run(_Tools(), _config(tmp_path / "x"), "stage2")["status"]).equals("cannot-run")
     undeclared = _run(_Tools(), declared, "other")
-    assert undeclared["status"] == "cannot-run"
-    assert "absence is not health" in str(undeclared["why"])
+    That(undeclared["status"]).equals("cannot-run")
+    Having(str(undeclared["why"])).contains("absence is not health")
     no_tool = _run(_Tools(has_tool=False), declared)
-    assert no_tool["status"] == "cannot-run"
-    assert "not found" in str(no_tool["why"])
+    That(no_tool["status"]).equals("cannot-run")
+    Having(str(no_tool["why"])).contains("not found")
     no_runner = _run(_Tools(raises=True), declared)
-    assert no_runner["status"] == "cannot-run"
-    assert "no CPU-bounded runner" in str(no_runner["why"])
+    That(no_runner["status"]).equals("cannot-run")
+    Having(str(no_runner["why"])).contains("no CPU-bounded runner")
 
 
 def test_a_root_that_says_in_words_it_has_no_witness_is_none_declared(tmp_path: Path) -> None:
@@ -117,8 +119,8 @@ def test_a_root_that_says_in_words_it_has_no_witness_is_none_declared(tmp_path: 
     tools = _Tools()
     entry: dict[str, object] = {"none": "not written yet"}
     got = _run(tools, _config(tmp_path, {"stage2": entry}))
-    assert (got["status"], got["why"]) == ("none-declared", "not written yet")
-    assert not tools.calls
+    That((got["status"], got["why"])).equals(("none-declared", "not written yet"))
+    holds(not tools.calls)
 
 
 def test_the_cpu_bound_is_the_entrys_own_or_the_default(tmp_path: Path) -> None:
@@ -133,7 +135,7 @@ def test_the_cpu_bound_is_the_entrys_own_or_the_default(tmp_path: Path) -> None:
             entry["cpu_seconds"] = given
         tools = _Tools()
         _run(tools, _config(tmp_path / str(expected) / str(given), {"stage2": entry}))
-        assert [call[3] for call in tools.calls] == [expected]
+        That([call[3] for call in tools.calls]).equals([expected])
 
 
 def test_the_result_is_kept_beside_the_verdict_it_belongs_to(tmp_path: Path) -> None:
@@ -141,15 +143,15 @@ def test_the_result_is_kept_beside_the_verdict_it_belongs_to(tmp_path: Path) -> 
     config = _config(tmp_path)
     result: planjson.Json = {"status": "pass"}
     path = planwitness.store_witness(config, "host", _DIGEST, result)
-    assert path == tmp_path / "root_state" / "verdicts" / f"{_DIGEST}.witness.json"
-    assert planjson.parse_object(path.read_text(encoding="utf-8")) == result
-    assert stat.S_IMODE(path.stat().st_mode) == planwitness.RECORD_MODE
+    That(path).equals(tmp_path / "root_state" / "verdicts" / f"{_DIGEST}.witness.json")
+    That(planjson.parse_object(path.read_text(encoding="utf-8"))).equals(result)
+    That(stat.S_IMODE(path.stat().st_mode)).equals(planwitness.RECORD_MODE)
     other = planwitness.store_witness(config, "stage2", _DIGEST, result)
-    assert other.parent.parent == tmp_path / "state"
+    That(other.parent.parent).equals(tmp_path / "state")
 
 
 def test_the_tail_is_the_last_lines_only() -> None:
     """Long output is cut to the last lines, short output whole."""
     text = "\n".join(str(n) for n in range(50))
-    assert planwitness.tail_lines(text) == [str(n) for n in range(30, 50)]
-    assert planwitness.tail_lines("a\nb\n", 5) == ["a", "b"]
+    That(planwitness.tail_lines(text)).equals([str(n) for n in range(30, 50)])
+    That(planwitness.tail_lines("a\nb\n", 5)).equals(["a", "b"])

@@ -15,6 +15,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That, holds
+
 from mikemol.waldo.contract import parse
 from mikemol.waldo.phases import Phase, Recipe
 from mikemol.waldo.pipeline import EXIT_CANNOT, EXIT_OK, EXIT_REFUSED, Seams, execute
@@ -75,32 +77,32 @@ def test_an_environment_fault_in_an_after_witness_is_unevaluated_not_failed() ->
     """The change applied; the witness could not reach its target, so the state says so."""
     world = _World(roll=(1, _FAULT))
     code, verdict = execute(_contract(_AFTER), world.seams())
-    assert (code, verdict["state"]) == (EXIT_CANNOT, "applied-witness-unevaluated")
-    assert (verdict["failed"], verdict["unevaluated"]) == ([], ["rolled"])
-    assert world.applied == 1
+    That((code, verdict["state"])).equals((EXIT_CANNOT, "applied-witness-unevaluated"))
+    That((verdict["failed"], verdict["unevaluated"])).equals(([], ["rolled"]))
+    That(world.applied).equals(1)
     (row,) = cast("list[dict[str, object]]", verdict["witnesses"])
-    assert row["unevaluated"] is True
-    assert row["rc"] == 1
+    holds(row["unevaluated"] is True)
+    That(row["rc"]).equals(1)
 
 
 def test_a_real_unmet_condition_or_a_different_error_still_fails() -> None:
     """The controls: an exit 0 missing its text, and a non-zero exit with another message."""
     quiet = _World(roll=(0, "nothing rolled"))
     code, verdict = execute(_contract(_AFTER), quiet.seams())
-    assert (code, verdict["state"]) == (EXIT_REFUSED, "applied-witness-failed")
-    assert verdict["unevaluated"] == []
+    That((code, verdict["state"])).equals((EXIT_REFUSED, "applied-witness-failed"))
+    That(verdict["unevaluated"]).equals([])
     other = _World(roll=(1, "error: image pull backoff"))
     code, verdict = execute(_contract(_AFTER), other.seams())
-    assert (code, verdict["state"]) == (EXIT_REFUSED, "applied-witness-failed")
-    assert (verdict["failed"], verdict["unevaluated"]) == (["rolled"], [])
+    That((code, verdict["state"])).equals((EXIT_REFUSED, "applied-witness-failed"))
+    That((verdict["failed"], verdict["unevaluated"])).equals((["rolled"], []))
 
 
 def test_a_real_failure_outranks_an_unevaluated_witness_and_both_are_listed() -> None:
     """One witness failed and one could not be evaluated: failed wins the state, both are named."""
     world = _World(roll=(0, "nothing rolled"), see=(1, _FAULT))
     code, verdict = execute(_contract(_AFTER, _OTHER), world.seams())
-    assert (code, verdict["state"]) == (EXIT_REFUSED, "applied-witness-failed")
-    assert (verdict["failed"], verdict["unevaluated"]) == (["rolled"], ["seen"])
+    That((code, verdict["state"])).equals((EXIT_REFUSED, "applied-witness-failed"))
+    That((verdict["failed"], verdict["unevaluated"])).equals((["rolled"], ["seen"]))
 
 
 def test_an_exit_zero_is_always_judged_even_when_its_output_names_the_fault() -> None:
@@ -115,27 +117,27 @@ def test_an_exit_zero_is_always_judged_even_when_its_output_names_the_fault() ->
     world = _World(roll=(0, f"rolled out (log mentions {_FAULT})"))
     seams = replace(world.seams(), unevaluated=by_text)
     code, verdict = execute(_contract(_AFTER), seams)
-    assert (code, verdict["state"]) == (EXIT_OK, "applied")
+    That((code, verdict["state"])).equals((EXIT_OK, "applied"))
 
 
 def test_with_no_classifier_the_fault_reads_as_a_failure_as_before() -> None:
     """The default is unchanged: no classifier, every non-zero exit is a failed witness."""
     world = _World(roll=(1, _FAULT))
     code, verdict = execute(_contract(_AFTER), world.seams(classified=False))
-    assert (code, verdict["state"]) == (EXIT_REFUSED, "applied-witness-failed")
+    That((code, verdict["state"])).equals((EXIT_REFUSED, "applied-witness-failed"))
 
 
 def test_an_environment_fault_in_a_precondition_cannot_run_and_applies_nothing() -> None:
     """A precondition that could not be evaluated is cannot-run; a real failure still refuses."""
     world = _World(reach=(1, _FAULT))
     code, verdict = execute(_contract(_AFTER, before=(_BEFORE,)), world.seams())
-    assert (code, verdict["state"]) == (EXIT_CANNOT, "cannot-run")
-    assert verdict["why"] == "a precondition could not be evaluated"
-    assert world.applied == 0
+    That((code, verdict["state"])).equals((EXIT_CANNOT, "cannot-run"))
+    That(verdict["why"]).equals("a precondition could not be evaluated")
+    That(world.applied).equals(0)
     real = _World(reach=(0, "cluster is down"))
     code, verdict = execute(_contract(_AFTER, before=(_BEFORE,)), real.seams())
-    assert (code, verdict["state"]) == (EXIT_REFUSED, "refused")
-    assert real.applied == 0
+    That((code, verdict["state"])).equals((EXIT_REFUSED, "refused"))
+    That(real.applied).equals(0)
 
 
 def test_run_all_flags_only_what_the_classifier_flags_and_keeps_the_exit_code() -> None:
@@ -147,7 +149,7 @@ def test_run_all_flags_only_what_the_classifier_flags_and_keeps_the_exit_code() 
     )
     results = run_all(witnesses, world.run, unevaluated=_blind)
     got = [(r.name, r.rc, r.unevaluated) for r in results]
-    assert got == [("rolled", 1, True), ("seen", 0, False)]
+    That(got).equals([("rolled", 1, True), ("seen", 0, False)])
 
 
 def test_an_entry_assertion_that_cannot_be_evaluated_stops_the_phase_as_cannot_run(
@@ -164,6 +166,6 @@ def test_an_entry_assertion_that_cannot_be_evaluated_stops_the_phase_as_cannot_r
     world = _World(roll=(1, _FAULT), see=(0, "pending"))
     setting = Setting(tmp_path / "phase.marker", world.seams(), {}, None)
     code, verdict = run_phase(Recipe((phase,)), "p1", setting)
-    assert (code, verdict["state"]) == (EXIT_CANNOT, "cannot-run")
-    assert verdict["unevaluated"] == ["scoped"]
-    assert world.applied == 0
+    That((code, verdict["state"])).equals((EXIT_CANNOT, "cannot-run"))
+    That(verdict["unevaluated"]).equals(["scoped"])
+    That(world.applied).equals(0)

@@ -8,6 +8,8 @@ printing two, and printing another one all give None.
 
 from pathlib import Path
 
+from mikemol.expect import That, holds
+
 from mikemol.waldo import planopa
 
 _OPA = Path("/usr/bin/opa")
@@ -50,35 +52,35 @@ def _says(version: str) -> str:
 
 def test_the_version_is_the_one_labelled_line() -> None:
     """One 'Version:' line is read, a failure or an ambiguous output is None."""
-    assert planopa.parse_version(0, _says(_PIN)) == _PIN
-    assert planopa.parse_version(1, _says(_PIN)) is None
-    assert planopa.parse_version(0, "no label here\n") is None
-    assert planopa.parse_version(0, _says("1") + _says("2")) is None
+    That(planopa.parse_version(0, _says(_PIN))).equals(_PIN)
+    That(planopa.parse_version(1, _says(_PIN))).is_same(None)
+    That(planopa.parse_version(0, "no label here\n")).is_same(None)
+    That(planopa.parse_version(0, _says("1") + _says("2"))).is_same(None)
 
 
 def test_opa_at_the_pin_is_accepted_after_asking_it_for_its_version() -> None:
     """The control: the found binary at the pinned version is returned, having run `version`."""
     fake = _Fake(_OPA, 0, _says(_PIN))
-    assert planopa.pinned_opa(fake, _PIN) == _OPA
-    assert fake.calls == [(_OPA, ("version",), None, None)]
+    That(planopa.pinned_opa(fake, _PIN)).equals(_OPA)
+    That(fake.calls).equals([(_OPA, ("version",), None, None)])
 
 
 def test_opa_at_another_version_or_unreadable_or_absent_is_refused() -> None:
     """A different checker is not the pinned one, and a binary that cannot say is not admitted."""
-    assert planopa.pinned_opa(_Fake(_OPA, 0, _says("1.20.3")), _PIN) is None
-    assert planopa.pinned_opa(_Fake(_OPA, 2, ""), _PIN) is None
-    assert planopa.pinned_opa(_Fake(None, 0, _says(_PIN)), _PIN) is None
+    That(planopa.pinned_opa(_Fake(_OPA, 0, _says("1.20.3")), _PIN)).is_same(None)
+    That(planopa.pinned_opa(_Fake(_OPA, 2, ""), _PIN)).is_same(None)
+    That(planopa.pinned_opa(_Fake(None, 0, _says(_PIN)), _PIN)).is_same(None)
 
 
 def test_an_absent_opa_is_never_run() -> None:
     """Nothing to ask: a missing binary is refused before any child starts."""
     fake = _Fake(None, 0, _says(_PIN))
-    assert planopa.pinned_opa(fake, _PIN) is None
-    assert not fake.calls
+    That(planopa.pinned_opa(fake, _PIN)).is_same(None)
+    holds(not fake.calls)
 
 
 def test_the_pin_is_the_callers_not_luthens() -> None:
     """A consumer pinning another number gets that number accepted and luthen's refused."""
     other = _Fake(_OPA, 0, _says("1.21.0"))
-    assert planopa.pinned_opa(other, "1.21.0") == _OPA
-    assert planopa.pinned_opa(other, _PIN) is None
+    That(planopa.pinned_opa(other, "1.21.0")).equals(_OPA)
+    That(planopa.pinned_opa(other, _PIN)).is_same(None)

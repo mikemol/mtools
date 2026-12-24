@@ -12,6 +12,8 @@ import stat
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds, instance, needed, present
+
 from mikemol.waldo import planjson, planplan, planverdict
 from mikemol.waldo.planconfig import PlanConfig
 
@@ -74,19 +76,16 @@ def _config(tmp: Path) -> PlanConfig:
 
 def test_the_flags_spell_replace_then_target_in_order() -> None:
     """Each address becomes its flag, replaces first."""
-    assert planplan.plan_flags(("a", "b"), ("c",)) == ("-replace=a", "-replace=b", "-target=c")
-    assert planplan.plan_flags((), ()) == ()
+    That(planplan.plan_flags(("a", "b"), ("c",))).equals(("-replace=a", "-replace=b", "-target=c"))
+    That(planplan.plan_flags((), ())).equals(())
 
 
 def test_an_exclude_is_spelled_last_so_a_plan_without_one_keeps_its_exact_flags() -> None:
     """W2872: -exclude= follows -replace= and -target=, and nothing changes without it."""
-    assert planplan.plan_flags(("a",), ("c",), ("x", "y")) == (
-        "-replace=a",
-        "-target=c",
-        "-exclude=x",
-        "-exclude=y",
+    That(planplan.plan_flags(("a",), ("c",), ("x", "y"))).equals(
+        ("-replace=a", "-target=c", "-exclude=x", "-exclude=y")
     )
-    assert planplan.plan_flags(("a",), ("c",)) == planplan.plan_flags(("a",), ("c",), ())
+    That(planplan.plan_flags(("a",), ("c",))).equals(planplan.plan_flags(("a",), ("c",), ()))
 
 
 def test_a_tofu_below_1_9_or_unreadable_is_refused_never_planned_wide() -> None:
@@ -100,8 +99,8 @@ def test_a_tofu_below_1_9_or_unreadable_is_refused_never_planned_wide() -> None:
     ):
         tools = _Tofu(show=_Done(rc, text))
         got = planplan.exclude_refusal(tools, _TOFU)
-        assert (got is None) is (not why), text
-        assert why in (got or "")
+        That(got is None).is_same((not why), text)
+        Having(got or "").contains(why)
 
 
 _CONFIG: planjson.Json = {
@@ -126,30 +125,27 @@ def test_an_exclude_must_name_something_the_plan_holds_down_to_the_instance() ->
     """W2872: unknown address, unknown nested module, unknown key refused; known ones accepted."""
     plan: planjson.Json = {"configuration": _CONFIG, **_STATE}
     held = ("portage.row", "module.a.module.b.deep.res", "keyed.res", 'keyed.res["a"]')
-    assert planplan.unheld_excludes(plan, held) == []
+    That(planplan.unheld_excludes(plan, held)).equals([])
     got = planplan.unheld_excludes(
         plan, ("no.such", "module.zzz.deep.res", "module.a.module.q.deep.res", 'keyed.res["z"]')
     )
-    assert [line.partition(": ")[0] for line in got] == [
-        "no.such",
-        "module.zzz.deep.res",
-        "module.a.module.q.deep.res",
-        'keyed.res["z"]',
-    ]
-    assert "names no resource" in got[0]
-    assert "names no module" in got[1]
-    assert "names no module" in got[2]
-    assert "neither prior_state nor planned_values" in got[3]
+    That([line.partition(": ")[0] for line in got]).equals(
+        ["no.such", "module.zzz.deep.res", "module.a.module.q.deep.res", 'keyed.res["z"]']
+    )
+    Having(got[0]).contains("names no resource")
+    Having(got[1]).contains("names no module")
+    Having(got[2]).contains("names no module")
+    Having(got[3]).contains("neither prior_state nor planned_values")
 
 
 def test_the_state_lock_is_skipped_only_for_state_this_user_cannot_write(tmp_path: Path) -> None:
     """No state, writable state and read-only state."""
-    assert planplan.lock_args(tmp_path) == []
+    That(planplan.lock_args(tmp_path)).equals([])
     state = tmp_path / "terraform.tfstate"
     state.write_text("{}", encoding="utf-8")
-    assert planplan.lock_args(tmp_path) == []
+    That(planplan.lock_args(tmp_path)).equals([])
     state.chmod(0o444)
-    assert planplan.lock_args(tmp_path) == ["-lock=false"]
+    That(planplan.lock_args(tmp_path)).equals(["-lock=false"])
 
 
 def test_a_saved_plans_json_comes_back_in_memory_with_the_callers_flags(tmp_path: Path) -> None:
@@ -157,19 +153,21 @@ def test_a_saved_plans_json_comes_back_in_memory_with_the_callers_flags(tmp_path
     tofu = _Tofu()
     plan = tmp_path / "p.tfplan"
     got = planplan.plan_and_show(tofu, _TOFU, plan, tmp_path / "root", ("-target=a",))
-    assert isinstance(got, planplan.Shown)
-    assert planjson.parse_object(got.text) == {"format_version": "1"}
-    assert not (tmp_path / "p.json").exists()
+    got = instance(got, planplan.Shown)
+    That(planjson.parse_object(got.text)).equals({"format_version": "1"})
+    holds(not (tmp_path / "p.json").exists())
     first, second = tofu.calls
-    assert first[3:] == (
-        f"-chdir={tmp_path / 'root'}",
-        "plan",
-        "-input=false",
-        "-no-color",
-        "-target=a",
-        f"-out={plan}",
+    That(first[3:]).equals(
+        (
+            f"-chdir={tmp_path / 'root'}",
+            "plan",
+            "-input=false",
+            "-no-color",
+            "-target=a",
+            f"-out={plan}",
+        )
     )
-    assert second[3:] == (f"-chdir={tmp_path / 'root'}", "show", "-json", str(plan))
+    That(second[3:]).equals((f"-chdir={tmp_path / 'root'}", "show", "-json", str(plan)))
 
 
 def test_no_planfile_or_an_empty_one_is_a_reason_with_the_last_line(tmp_path: Path) -> None:
@@ -177,12 +175,14 @@ def test_no_planfile_or_an_empty_one_is_a_reason_with_the_last_line(tmp_path: Pa
     plan = tmp_path / "p.tfplan"
     nothing = _Tofu(writes=False, plan_exit=1, plan_err="x\nError: boom\n")
     got = planplan.plan_and_show(nothing, _TOFU, plan, tmp_path)
-    assert got == "tofu plan produced no planfile (exit 1): Error: boom"
+    That(got).equals("tofu plan produced no planfile (exit 1): Error: boom")
     empty = _Tofu(empty=True)
-    assert "produced no planfile" in str(planplan.plan_and_show(empty, _TOFU, plan, tmp_path))
+    Having(str(planplan.plan_and_show(empty, _TOFU, plan, tmp_path))).contains(
+        "produced no planfile"
+    )
     silent = _Tofu(writes=False)
-    assert "(no output)" in str(
-        planplan.plan_and_show(silent, _TOFU, tmp_path / "q.tfplan", tmp_path)
+    Having(str(planplan.plan_and_show(silent, _TOFU, tmp_path / "q.tfplan", tmp_path))).contains(
+        "(no output)"
     )
 
 
@@ -203,35 +203,35 @@ def test_a_failed_plan_keeps_the_whole_error_block_not_just_its_last_line(tmp_pa
     plan = tmp_path / "p.tfplan"
     locked = _Tofu(writes=False, plan_exit=1, plan_err=_LOCK_ERROR)
     got = str(planplan.plan_and_show(locked, _TOFU, plan, tmp_path))
-    assert "Error acquiring the state lock" in got
-    assert "ID: 1234-abcd" in got
-    assert "Who: root@host" in got
-    assert "\n" not in got
+    Having(got).contains("Error acquiring the state lock")
+    Having(got).contains("ID: 1234-abcd")
+    Having(got).contains("Who: root@host")
+    Having(got).lacks("\n")
 
 
 def test_lines_before_the_first_error_are_warnings_and_are_dropped() -> None:
     """The failure starts at the first `Error` line; a stderr with no `Error` line is kept whole."""
-    assert planplan.plan_failure("Warning: old\nError: boom\nmore\n") == "Error: boom / more"
-    assert planplan.plan_failure("something odd\nhappened\n") == "something odd / happened"
-    assert planplan.plan_failure("") == "(no output)"
+    That(planplan.plan_failure("Warning: old\nError: boom\nmore\n")).equals("Error: boom / more")
+    That(planplan.plan_failure("something odd\nhappened\n")).equals("something odd / happened")
+    That(planplan.plan_failure("")).equals("(no output)")
 
 
 def test_a_very_long_failure_is_cut_from_the_end_and_marked() -> None:
     """The head (the summary) is kept; the cut is shown with an ellipsis."""
     long = "Error: head\n" + "x" * (planplan.PLAN_ERROR_CHARS * 2)
     got = planplan.plan_failure(long)
-    assert got.startswith("Error: head / xxx")
-    assert got.endswith("...")
-    assert len(got) == planplan.PLAN_ERROR_CHARS + len("...")
+    needed(got.startswith("Error: head / xxx"))
+    needed(got.endswith("..."))
+    That(len(got)).equals(planplan.PLAN_ERROR_CHARS + len("..."))
     exact = "Error: " + "y" * (planplan.PLAN_ERROR_CHARS - len("Error: "))
-    assert planplan.plan_failure(exact) == exact
+    That(planplan.plan_failure(exact)).equals(exact)
 
 
 def test_a_failed_show_is_a_reason_with_its_tail(tmp_path: Path) -> None:
     """The last 200 characters of tofu's complaint."""
     tofu = _Tofu(show=_Done(1, "", "e" * 300))
     got = planplan.plan_and_show(tofu, _TOFU, tmp_path / "p.tfplan", tmp_path)
-    assert got == "tofu show -json failed: " + "e" * 200
+    That(got).equals("tofu show -json failed: " + "e" * 200)
 
 
 def test_the_changes_are_the_sorted_actions_without_no_ops_or_reads() -> None:
@@ -245,8 +245,8 @@ def test_the_changes_are_the_sorted_actions_without_no_ops_or_reads() -> None:
             {"address": "e.x", "change": {"actions": []}},
         ]
     }
-    assert planplan.plan_changes(plan) == ["a.x:update", "b.x:delete+create"]
-    assert planplan.plan_changes({}) == []
+    That(planplan.plan_changes(plan)).equals(["a.x:update", "b.x:delete+create"])
+    That(planplan.plan_changes({})).equals([])
 
 
 def test_the_verdict_is_sealed_keyed_by_the_hash_and_readable_back(tmp_path: Path) -> None:
@@ -255,16 +255,16 @@ def test_the_verdict_is_sealed_keyed_by_the_hash_and_readable_back(tmp_path: Pat
     plan = tmp_path / "p.tfplan"
     plan.write_bytes(b"PLANBYTES")
     record = planplan.record_verdict(config, plan, (0, [], []), {"root": "stage2", "changes": []})
-    assert record == planverdict.verdict_path(config.user_state, planverdict.sha256_of(plan))
+    That(record).equals(planverdict.verdict_path(config.user_state, planverdict.sha256_of(plan)))
     doc = planverdict.load_verdict(config, plan)
-    assert isinstance(doc, dict)
-    assert (doc["exit"], doc["root"], doc["planfile"]) == (0, "stage2", str(plan))
-    assert doc["policy_sha256"] == planverdict.policy_digest(config)
-    assert stat.S_IMODE(record.stat().st_mode) == planplan.RECORD_MODE
+    doc = instance(doc, dict)
+    That((doc["exit"], doc["root"], doc["planfile"])).equals((0, "stage2", str(plan)))
+    That(doc["policy_sha256"]).equals(planverdict.policy_digest(config))
+    That(stat.S_IMODE(record.stat().st_mode)).equals(planplan.RECORD_MODE)
     planplan.record_verdict(config, plan, (1, ["D1"], []), {"root": "stage2"})
     denied = planverdict.load_verdict(config, plan)
-    assert isinstance(denied, str)
-    assert "was not admitted (exit 1)" in denied
+    denied = instance(denied, str)
+    Having(denied).contains("was not admitted (exit 1)")
 
 
 def test_a_verdict_recorded_with_declarations_loads_with_the_same_declarations(
@@ -278,9 +278,9 @@ def test_a_verdict_recorded_with_declarations_loads_with_the_same_declarations(
     plan.write_bytes(b"PLANBYTES")
     planplan.record_verdict(config, plan, (0, [], []), {"root": "stage2"}, declarations)
     doc = planverdict.load_verdict(config, plan, declarations)
-    assert isinstance(doc, dict)
-    assert doc["policy_sha256"] == planverdict.policy_digest(config, declarations)
-    assert doc["policy_sha256"] != planverdict.policy_digest(config)
+    doc = instance(doc, dict)
+    That(doc["policy_sha256"]).equals(planverdict.policy_digest(config, declarations))
+    That(doc["policy_sha256"]).not_equals(planverdict.policy_digest(config))
 
 
 def test_a_root_planned_root_gets_its_record_in_the_root_directory_with_open_modes(
@@ -290,15 +290,16 @@ def test_a_root_planned_root_gets_its_record_in_the_root_directory_with_open_mod
     config = _config(tmp_path)
     plan = tmp_path / "p.tfplan"
     plan.write_bytes(b"PLANBYTES")
-    assert config.root_state is not None
-    closed = config.root_state / "verdicts"
+    root_state = config.root_state
+    root_state = present(root_state)
+    closed = root_state / "verdicts"
     closed.mkdir(parents=True)
     closed.chmod(0o700)
-    config.root_state.chmod(0o700)
+    root_state.chmod(0o700)
     record = planplan.record_verdict(config, plan, (0, [], []), {"root": "host"})
-    assert record.is_relative_to(config.root_state)
+    needed(record.is_relative_to(root_state))
     for directory in (record.parent, record.parent.parent):
-        assert stat.S_IMODE(directory.stat().st_mode) == planplan.STATE_DIR_MODE
+        That(stat.S_IMODE(directory.stat().st_mode)).equals(planplan.STATE_DIR_MODE)
 
 
 def test_the_destroy_list_digest_is_recorded_when_there_is_one(tmp_path: Path) -> None:
@@ -307,10 +308,10 @@ def test_the_destroy_list_digest_is_recorded_when_there_is_one(tmp_path: Path) -
     plan = tmp_path / "p.tfplan"
     plan.write_bytes(b"PLANBYTES")
     none = planplan.record_verdict(config, plan, (0, [], []), {"root": "stage2"})
-    assert not (planjson.parse_object(none.read_text(encoding="utf-8")) or {})["destroys_sha256"]
+    holds(not (planjson.parse_object(none.read_text(encoding="utf-8")) or {})["destroys_sha256"])
     (config.policy / "allowed_destroys").mkdir()
     listed = config.allowed_destroys()
     listed.write_text("{}", encoding="utf-8")
     record = planplan.record_verdict(config, plan, (0, [], []), {"root": "stage2"})
     written = planjson.parse_object(record.read_text(encoding="utf-8")) or {}
-    assert written["destroys_sha256"] == planverdict.sha256_of(listed)
+    That(written["destroys_sha256"]).equals(planverdict.sha256_of(listed))
