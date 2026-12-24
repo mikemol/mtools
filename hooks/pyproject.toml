@@ -178,7 +178,10 @@ mikemol-githook-prepare-commit-msg = "mikemol.hooks.githook_prepare_commit_msg:m
 Homepage = "https://github.com/mikemol/mtools"
 
 [dependency-groups]
-dev = ["pytest", "ruff==0.16.6"]
+# ⚑ `mikemol-expect` (W4250, W4335), DEV-ONLY: the tests' assertion vocabulary, written by the
+# assert-expect verb. The hooks wheel is pinned into the fleet, so a runtime dependency would reach
+# every consumer; the runtime list above stays as it was.
+dev = ["pytest", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -193,6 +196,9 @@ include = ["mikemol.*"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux'"]
+
+[tool.uv.sources]
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
