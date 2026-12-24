@@ -21718,3 +21718,38 @@
             event, no timer.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_an_exited_child_the_test_already_had_is_still_its_owners_to_reap},
 }
+
+@misc{hooks-dist-venv-dist-the-stack-adds-with-no-checkout-venv-is-admitted,
+  section = {gate-venv},
+  title  = {HEAD holds hooks and not marks; marks has no `.venv` and the block does not exit},
+  claim  = {HEAD holds hooks and not marks; marks has no `.venv` and the block does not exit.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_dist_venv.py -k test_a_dist_the_stack_adds_with_no_checkout_venv_is_admitted},
+}
+
+@misc{hooks-dist-venv-dist-head-holds-that-lost-its-venv-is-still-refused,
+  section = {gate-venv},
+  title  = {HEAD holds hooks and marks; marks has no `.venv`: the block exits 1 naming the tool},
+  claim  = {HEAD holds hooks and marks; marks has no `.venv`: the block exits 1 naming the tool.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_dist_venv.py -k test_a_dist_head_holds_that_lost_its_venv_is_still_refused},
+}
+
+@misc{hooks-dist-venv-dist-head-holds-with-a-venv-is-admitted,
+  section = {gate-venv},
+  title  = {The unchanged path: a held dist with its three tools passes},
+  claim  = {The unchanged path: a held dist with its three tools passes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_dist_venv.py -k test_a_dist_head_holds_with_a_venv_is_admitted},
+}
+
+@misc{hooks-dist-venv-with-no-head-nothing-is-new-and-a-missing-venv-is-refused,
+  section = {gate-venv},
+  title  = {A repository with no commit has no base to be new against, so the refusal holds},
+  claim  = {A repository with no commit has no base to be new against, so the refusal holds.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_dist_venv.py -k test_with_no_head_nothing_is_new_and_a_missing_venv_is_refused},
+}
+
+@misc{hooks-dist-venv-new-dist-check-is-the-functions-and-names-the-population-once,
+  section = {gate-venv},
+  title  = {`dist_is_new` answers 0 for a dist HEAD lacks and 1 for one it holds},
+  claim  = {`dist_is_new` answers 0 for a dist HEAD lacks and 1 for one it holds.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_dist_venv.py -k test_the_new_dist_check_is_the_functions_and_names_the_population_once},
+}

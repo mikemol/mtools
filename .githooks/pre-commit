@@ -352,8 +352,26 @@ esac
 # nothing changes. The TREE gated is the index's either way (`checkout-index` below).
 tools="${MIKEMOL_REAL_ROOT:-$root}"
 
+# ⚑⚑ A DISTRIBUTION THE STACK ADDS HAS NO CHECKOUT VENV, AND COULD NOT HAVE ONE (W4405 (b)). HEAD is
+# the repository's own, also under a stack's gate (GIT_DIR names the real repository, stackgate), so a
+# dist whose `pyproject.toml` HEAD does not hold is NEW to this commit or stack. Its python3 is the
+# build venv the prebuild below makes (`//<dist>:.venv`, `bazel-bin/<dist>/.venv`), read after that
+# build and refused if absent; its ruff is hooks' own, as the other dists' are by version. A dist HEAD
+# already holds is checked as it always was, so one that lost its checkout venv is still refused. With
+# no HEAD (a repository's first commit) nothing is new, and every dist is refused as before.
+# BEGIN dist_is_new
+dist_is_new() {
+  git -C "$root" rev-parse --verify -q HEAD >/dev/null 2>&1 \
+    && ! git -C "$root" cat-file -e "HEAD:$1/pyproject.toml" 2>/dev/null
+}
+# END dist_is_new
+
 # ⚑ TOOL PRESENCE IS CHECKED BEFORE ANY CHECK RUNS, so a missing tool cannot masquerade as a pass.
 for dist in $_dists; do
+  if dist_is_new "$dist"; then
+    say "$dist: new at HEAD, no checkout venv is read for it; its python3 is the build venv's, checked after the build"
+    continue
+  fi
   for tool in ruff mypy python3; do
     if [ ! -x "$tools/$dist/.venv/bin/$tool" ]; then
       say "$dist/.venv/bin/$tool not found — cannot run the gate, commit refused"
@@ -664,8 +682,16 @@ for dist in $_dists; do
   # global RUFF_BIN here was tried and broke ratchet's tests, which mean something else by it.)
   _pyenv=()
   if [ -n "${MIKEMOL_REAL_ROOT:-}" ]; then _pyenv=("PYTHONPATH=$root/$dist/src"); fi
+  # ⚑ A NEW DIST'S python3 IS THE BUILD VENV'S (W4405 (b)), AND ITS PRESENCE IS ITS OWN CHECK: the
+  # prebuild above built `//<dist>:.venv`, so a missing file here is a build that did not make it,
+  # refused rather than skipped.
+  _dpy="$tools/$dist/.venv/bin/python3"
+  if dist_is_new "$dist"; then
+    _dpy="$root/bazel-bin/$dist/.venv/bin/python3"
+    run_checked "$dist: the build venv's python3 exists" test -x "$_dpy"
+  fi
   run_checked "$dist: pytest — every case passes" \
-    git_scrubbed env -C "$root/$dist" ${_pyenv[@]+"${_pyenv[@]}"} "$tools/$dist/.venv/bin/python3" -m pytest -q ${_untracked_tests[@]+"${_untracked_tests[@]}"}
+    git_scrubbed env -C "$root/$dist" ${_pyenv[@]+"${_pyenv[@]}"} "$_dpy" -m pytest -q ${_untracked_tests[@]+"${_untracked_tests[@]}"}
 done
 
 # ⚑⚑ THE WARRANT LEDGER MUST STAY 1:1 AND CLOSED. A test arriving unwarranted is the membership
@@ -1226,6 +1252,9 @@ for dist in $_dists; do
   # path with no venv (soak attempt 4: "COULD NOT CENSUS" for all 30 distributions); `RUFF_BIN` is
   # the ratchet's own override. Unisolated, `$tools` is `$root` and this names what it defaulted to.
   _rbin="$tools/$dist/.venv/bin"
+  # ⚑ A DIST NEW TO THIS COMMIT HAS NO CHECKOUT RUFF (W4405 (b)): the census runs hooks' own, which is
+  # the version every dist's venv pins; an absent hooks ruff still ends as COULD NOT CENSUS below.
+  if dist_is_new "$dist"; then _rbin="$tools/hooks/.venv/bin"; fi
   if RUFF_BIN="$_rbin/ruff" git_scrubbed "$tools/ratchet/.venv/bin/mikemol-ratchet" "$root/$dist" >"$rlog" 2>&1; then
     _rc=0
   else

@@ -2209,6 +2209,13 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "tests/test_dist_venv.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "tests/test_domain_witness_concurrency.py": {
       "imports": [
         "src/mikemol/hooks/runproc.py"

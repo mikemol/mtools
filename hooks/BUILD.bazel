@@ -376,6 +376,7 @@ _EXPECT_TESTS = [
     "tests/test_githook_post_commit.py",
     "tests/test_worktreereap_remove_identity.py",
     "tests/test_worktreereap_remove.py",
+    "tests/test_dist_venv.py",
 ]
 
 # ⚑⚑⚑ ONE TARGET PER TEST MODULE, AND EACH IS A WITNESS. The thesis in MODULE.bazel is that a
