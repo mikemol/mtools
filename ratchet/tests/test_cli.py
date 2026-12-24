@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.ratchet import cli
 from mikemol.ratchet.core import read_baseline
 from mikemol.ratchet.state import BaselineState
@@ -42,8 +44,8 @@ def test_the_bare_invocation_refuses_an_absent_baseline(
     ⚑⚑ ABSENT EXITS 1 AND NAMES THE BIRTH MOVE. A gate with no baseline reports green over
     nothing, which is indistinguishable from a gate that examined a clean tree.
     """
-    assert cli.main([str(_dist(tmp_path, frozenset({"a.py:some-rule"})))]) == 1
-    assert "--init-absent" in capsys.readouterr().out
+    That(cli.main([str(_dist(tmp_path, frozenset({"a.py:some-rule"})))])).equals(1)
+    Having(capsys.readouterr().out).contains("--init-absent")
 
 
 def test_the_bare_invocation_does_not_mutate(tmp_path: Path) -> None:
@@ -56,16 +58,16 @@ def test_the_bare_invocation_does_not_mutate(tmp_path: Path) -> None:
     """
     dist = _dist(tmp_path, frozenset({"a.py:some-rule"}))
     cli.main([str(dist)])
-    assert not (dist / "ratchet-preview.txt").exists()
+    holds(not (dist / "ratchet-preview.txt").exists())
 
 
 def test_init_absent_mints_the_census(tmp_path: Path) -> None:
     """The birth move records what is there, once, because someone said so."""
     dist = _dist(tmp_path, frozenset({"a.py:r1", "b.py:r2"}))
-    assert cli.main([str(dist), "--init-absent"]) == 0
+    That(cli.main([str(dist), "--init-absent"])).equals(0)
     state, keys = read_baseline(dist / "ratchet-preview.txt")
-    assert state is BaselineState.OK
-    assert keys == frozenset({"a.py:r1", "b.py:r2"})
+    That(state).is_same(BaselineState.OK)
+    That(keys).equals(frozenset({"a.py:r1", "b.py:r2"}))
 
 
 def test_a_second_init_absent_is_refused(tmp_path: Path) -> None:
@@ -75,8 +77,8 @@ def test_a_second_init_absent_is_refused(tmp_path: Path) -> None:
     paydown-only ratchet must never permit.
     """
     dist = _dist(tmp_path, frozenset({"a.py:r1"}))
-    assert cli.main([str(dist), "--init-absent"]) == 0
-    assert cli.main([str(dist), "--init-absent"]) == 1
+    That(cli.main([str(dist), "--init-absent"])).equals(0)
+    That(cli.main([str(dist), "--init-absent"])).equals(1)
 
 
 def test_growth_is_refused_through_the_cli(tmp_path: Path) -> None:
@@ -87,4 +89,4 @@ def test_growth_is_refused_through_the_cli(tmp_path: Path) -> None:
         '#!/bin/sh\necho "a.py:1:1: r1: m"\necho "b.py:1:1: r2: m"\nexit 1\n', encoding="utf-8"
     )
     (dist / ".venv" / "bin" / "ruff").chmod(0o755)
-    assert cli.main([str(dist)]) == 1
+    That(cli.main([str(dist)])).equals(1)

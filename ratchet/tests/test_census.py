@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.ratchet.census import parse_concise, run_ruff
 
@@ -28,7 +29,7 @@ def test_the_key_is_file_and_rule_not_line() -> None:
             "src/a.py:99:4: docstring-missing-returns: msg",
         ]
     )
-    assert keys == frozenset({"src/a.py:docstring-missing-returns"})
+    That(keys).equals(frozenset({"src/a.py:docstring-missing-returns"}))
 
 
 def test_the_key_keeps_the_file_rather_than_collapsing_to_the_rule() -> None:
@@ -43,8 +44,8 @@ def test_the_key_keeps_the_file_rather_than_collapsing_to_the_rule() -> None:
             "src/b.py:1:1: compare-to-empty-string: msg",
         ]
     )
-    assert keys == frozenset(
-        {"src/a.py:compare-to-empty-string", "src/b.py:compare-to-empty-string"}
+    That(keys).equals(
+        frozenset({"src/a.py:compare-to-empty-string", "src/b.py:compare-to-empty-string"})
     )
 
 
@@ -54,14 +55,14 @@ def test_a_path_containing_colons_is_parsed() -> None:
     ⚑ The path is matched non-greedily, because `./src/x.py` carries colons that a greedy
     match would swallow into the rule field.
     """
-    assert parse_concise(["./src/a.py:3:9: literal-membership: msg"]) == frozenset(
-        {"./src/a.py:literal-membership"}
+    That(parse_concise(["./src/a.py:3:9: literal-membership: msg"])).equals(
+        frozenset({"./src/a.py:literal-membership"})
     )
 
 
 def test_a_non_finding_line_is_dropped() -> None:
     """Summary lines and warnings are not findings."""
-    assert parse_concise(["Found 3 errors.", "warning: something", ""]) == frozenset()
+    That(parse_concise(["Found 3 errors.", "warning: something", ""])).equals(frozenset())
 
 
 def test_an_unexpected_exit_refuses_rather_than_reporting_an_empty_census(tmp_path: Path) -> None:
@@ -99,7 +100,7 @@ def test_a_synthesized_package_marker_is_not_censused(tmp_path: Path) -> None:
     keys = parse_concise(
         ["pkg/__init__.py:1:1: some-rule: msg", "real/__init__.py:1:1: some-rule: msg"], tmp_path
     )
-    assert keys == frozenset({"real/__init__.py:some-rule"})
+    That(keys).equals(frozenset({"real/__init__.py:some-rule"}))
 
 
 def test_a_synthesized_bootstrap_is_not_censused(tmp_path: Path) -> None:
@@ -140,7 +141,7 @@ def test_a_synthesized_bootstrap_is_not_censused(tmp_path: Path) -> None:
         ],
         tmp_path,
     )
-    assert keys == frozenset({"src/_private.py:some-rule"})
+    That(keys).equals(frozenset({"src/_private.py:some-rule"}))
 
 
 @pytest.mark.parametrize("rc", [0, 1])
@@ -172,4 +173,4 @@ def test_a_successful_exit_is_accepted_not_merely_not_refused(rc: int, tmp_path:
     # type read from expectation rather than from the function. The behaviour was already correct;
     # only my claim about it was wrong, which is the cheapest possible instance of characterising
     # an instrument without reading it.
-    assert run_ruff(tmp_path, preview=True) == frozenset()
+    That(run_ruff(tmp_path, preview=True)).equals(frozenset())

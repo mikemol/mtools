@@ -58,9 +58,12 @@ Homepage = "https://github.com/mikemol/mtools"
 # — a hand install outside the declared inputs, so the gate ran green on something a fresh
 # `uv sync` would not produce. Found when `fence/` was bootstrapped for the first time and site 1
 # refused it: three venvs carried ruff, three pyprojects named it nowhere.
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ `mikemol-expect` STATES THE TESTS' CHECKS (W4102): it raises `AssertionError` itself, so no
+# test module needs the `assert` exemption.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.uv.sources]
+mikemol-expect = { path = "../expect" }
 mikemol-atomicwrite = { path = "../atomicwrite" }
 mikemol-procrun = { path = "../procrun" }
 
@@ -199,7 +202,7 @@ ignore = [
 # classifies it with this package's own imports while the sandbox (no venv) puts it in its own
 # block: the ratchet and the per-edit hook then demand opposite layouts of the same file.
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.atomicwrite", "mikemol.procrun"]
+known-third-party = ["mikemol.atomicwrite", "mikemol.expect", "mikemol.procrun"]
 
 # ⚑⚑ `@pytest.fixture()` CALLED, NOT BARE — AND THE TWO CHECKERS DISAGREE ABOUT THIS, so the
 # disagreement has to be settled in config rather than re-argued per file. `pytest.fixture` is an
@@ -263,8 +266,9 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
+# NO `tests/*` ENTRY: the tests state their checks through `mikemol.expect` (W4102), which raises
+# `AssertionError` itself.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
 
 # ⚑ NO MODULE OF THIS DIST STARTS A CHILD ITSELF (W2219): the census starts ruff and the remap guard
 # starts `git show --end-of-options <rev>:<file>` through `mikemol.procrun.capture`, the one place

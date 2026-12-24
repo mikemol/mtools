@@ -13,6 +13,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 from mikemol.procrun.proc import capture
 
 from mikemol.ratchet import cli, declaration
@@ -46,7 +47,7 @@ pytestmark = pytest.mark.usefixtures("no_ambient_git")
 
 def _git(root: Path, *args: str) -> None:
     proc = capture(["git", "-C", str(root), *args])
-    assert proc.returncode == 0, f"git {' '.join(args)} failed: {proc.stderr.strip()}"
+    That(proc.returncode).equals(0, f"git {' '.join(args)} failed: {proc.stderr.strip()}")
 
 
 def _declare(root: Path, retired: list[dict[str, str]]) -> None:
@@ -65,9 +66,9 @@ def _committed(root: Path, retired: list[dict[str, str]]) -> Path:
 def test_a_kept_or_extended_list_is_clean(tmp_path: Path) -> None:
     """The positive control: the same list, and the same list plus one, both pass."""
     repo = _committed(tmp_path, [_GONE, _MOVED])
-    assert cli.main(["retired", str(repo)]) == CLEAN
+    That(cli.main(["retired", str(repo)])).equals(CLEAN)
     _declare(repo, [_MOVED, _GONE, _NEW])
-    assert cli.main(["retired", str(repo)]) == CLEAN
+    That(cli.main(["retired", str(repo)])).equals(CLEAN)
 
 
 def test_a_vanished_or_edited_tombstone_is_refused_and_named(
@@ -76,18 +77,18 @@ def test_a_vanished_or_edited_tombstone_is_refused_and_named(
     """Dropping one, or rewriting its sha, refuses; the line names the path."""
     repo = _committed(tmp_path, [_GONE, _MOVED])
     _declare(repo, [_MOVED])
-    assert cli.main(["retired", str(repo)]) == REFUSED
-    assert "old.json" in capsys.readouterr().out
+    That(cli.main(["retired", str(repo)])).equals(REFUSED)
+    Having(capsys.readouterr().out).contains("old.json")
     _declare(repo, [_GONE, {**_MOVED, "sha": "000000"}])
-    assert cli.main(["retired", str(repo)]) == REFUSED
-    assert "was.json" in capsys.readouterr().out
+    That(cli.main(["retired", str(repo)])).equals(REFUSED)
+    Having(capsys.readouterr().out).contains("was.json")
 
 
 def test_a_deleted_declaration_loses_every_tombstone(tmp_path: Path) -> None:
     """The file removed is the whole list removed."""
     repo = _committed(tmp_path, [_GONE])
     (repo / declaration.NAME).unlink()
-    assert cli.main(["retired", str(repo)]) == REFUSED
+    That(cli.main(["retired", str(repo)])).equals(REFUSED)
 
 
 def test_a_revision_with_no_declaration_holds_nothing_to_lose(tmp_path: Path) -> None:
@@ -97,7 +98,7 @@ def test_a_revision_with_no_declaration_holds_nothing_to_lose(tmp_path: Path) ->
     _git(tmp_path, "add", "x.txt")
     _git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
     _declare(tmp_path, [_GONE])
-    assert cli.main(["retired", str(tmp_path)]) == CLEAN
+    That(cli.main(["retired", str(tmp_path)])).equals(CLEAN)
 
 
 def test_a_head_declaration_that_is_not_json_is_not_read_as_an_empty_list(
@@ -109,8 +110,8 @@ def test_a_head_declaration_that_is_not_json_is_not_read_as_an_empty_list(
     _git(tmp_path, "add", declaration.NAME)
     _git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
     _declare(tmp_path, [_GONE])
-    assert cli.main(["retired", str(tmp_path)]) == UNREADABLE
-    assert "cannot be read" in capsys.readouterr().err
+    That(cli.main(["retired", str(tmp_path)])).equals(UNREADABLE)
+    Having(capsys.readouterr().err).contains("cannot be read")
 
 
 def test_an_unreadable_declaration_is_not_a_clean_pass(
@@ -119,5 +120,5 @@ def test_an_unreadable_declaration_is_not_a_clean_pass(
     """A working file that is not JSON is CANNOT-READ, never read as an empty list."""
     repo = _committed(tmp_path, [_GONE])
     (repo / declaration.NAME).write_text("{nope", encoding="utf-8")
-    assert cli.main(["retired", str(repo)]) == UNREADABLE
-    assert "cannot be read" in capsys.readouterr().err
+    That(cli.main(["retired", str(repo)])).equals(UNREADABLE)
+    Having(capsys.readouterr().err).contains("cannot be read")

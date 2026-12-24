@@ -14,6 +14,7 @@ import json
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.ratchet import cli, fleetcensus, rebaseline
 
@@ -73,28 +74,28 @@ def _argv(after: fleetcensus.Tree, before: fleetcensus.Tree) -> list[str]:
 def test_a_rise_with_no_entry_is_refused_and_names_the_entry_it_needs() -> None:
     """The line says the path, the old and the new value, and what to add."""
     [line] = rebaseline.refusals({_PATH: 0}, {_PATH: 1}, [])
-    assert line.startswith(f"{_PATH}: rose 0 to 1 with no rebaselines entry")
+    needed(line.startswith(f"{_PATH}: rose 0 to 1 with no rebaselines entry"))
 
 
 def test_a_rise_with_an_entry_of_exactly_that_old_and_new_is_admitted() -> None:
     """The declared move: (ratchet, old, new) all match."""
     entry = rebaseline.Rebaseline(_PATH, 0, 1, _REASON, _WARRANT)
-    assert rebaseline.refusals({_PATH: 0}, {_PATH: 1}, [entry]) == []
+    That(rebaseline.refusals({_PATH: 0}, {_PATH: 1}, [entry])).equals([])
 
 
 def test_an_entry_for_another_rise_does_not_cover_this_one() -> None:
     """Old 0 to 2 does not cover 0 to 1, and another ratchet's entry covers nothing here."""
     wrong_new = rebaseline.Rebaseline(_PATH, 0, 2, _REASON, _WARRANT)
     other = rebaseline.Rebaseline("other.txt", 0, 1, _REASON, _WARRANT)
-    assert rebaseline.refusals({_PATH: 0}, {_PATH: 1}, [wrong_new, other])
+    needed(rebaseline.refusals({_PATH: 0}, {_PATH: 1}, [wrong_new, other]))
 
 
 def test_a_fall_an_unread_value_and_a_birth_at_zero_need_no_entry() -> None:
     """Paydown is what a ratchet is for; UNREAD is not a number; nothing born is nothing owed."""
-    assert rebaseline.refusals({_PATH: 3}, {_PATH: 1}, []) == []
-    assert rebaseline.refusals({_PATH: None}, {_PATH: 1}, []) == []
-    assert rebaseline.refusals({_PATH: 1}, {_PATH: None}, []) == []
-    assert rebaseline.refusals({}, {_PATH: 0}, []) == []
+    That(rebaseline.refusals({_PATH: 3}, {_PATH: 1}, [])).equals([])
+    That(rebaseline.refusals({_PATH: None}, {_PATH: 1}, [])).equals([])
+    That(rebaseline.refusals({_PATH: 1}, {_PATH: None}, [])).equals([])
+    That(rebaseline.refusals({}, {_PATH: 0}, [])).equals([])
 
 
 def test_a_ratchet_born_at_a_nonzero_value_needs_an_entry_from_zero() -> None:
@@ -104,25 +105,25 @@ def test_a_ratchet_born_at_a_nonzero_value_needs_an_entry_from_zero() -> None:
     for a different new value, which is not.
     """
     [line] = rebaseline.refusals({}, {_PATH: 4}, [])
-    assert line.startswith(f"{_PATH}: was born at 4 with no rebaselines entry")
-    assert '"old": 0, "new": 4' in line
+    needed(line.startswith(f"{_PATH}: was born at 4 with no rebaselines entry"))
+    Having(line).contains('"old": 0, "new": 4')
     declared = rebaseline.Rebaseline(_PATH, 0, 4, _REASON, _WARRANT)
-    assert rebaseline.refusals({}, {_PATH: 4}, [declared]) == []
+    That(rebaseline.refusals({}, {_PATH: 4}, [declared])).equals([])
     wrong = rebaseline.Rebaseline(_PATH, 0, 3, _REASON, _WARRANT)
-    assert rebaseline.refusals({}, {_PATH: 4}, [wrong])
+    needed(rebaseline.refusals({}, {_PATH: 4}, [wrong]))
 
 
 def test_an_entry_the_tree_before_declared_may_not_vanish_or_change() -> None:
     """Entries only grow: removing one, or editing its reason, is named; adding one is not."""
     old = rebaseline.Rebaseline(_PATH, 0, 1, _REASON, _WARRANT)
     added = rebaseline.Rebaseline("other.txt", 0, 2, _REASON, _WARRANT)
-    assert rebaseline.lost([old], [old, added]) == []
-    assert rebaseline.lost([old], [added]) == [
-        f"{_PATH}: the entry 0 to 1 was removed or changed; entries only grow"
-    ]
+    That(rebaseline.lost([old], [old, added])).equals([])
+    That(rebaseline.lost([old], [added])).equals(
+        [f"{_PATH}: the entry 0 to 1 was removed or changed; entries only grow"]
+    )
     edited = rebaseline.Rebaseline(_PATH, 0, 1, "a different reason", _WARRANT)
-    assert rebaseline.lost([old], [edited])
-    assert rebaseline.lost([], [old]) == []
+    needed(rebaseline.lost([old], [edited]))
+    That(rebaseline.lost([], [old])).equals([])
 
 
 @pytest.mark.parametrize(
@@ -148,7 +149,7 @@ def test_an_entry_that_is_not_a_warranted_rise_is_refused(
 
 def test_no_file_is_no_entries_and_a_file_without_the_list_is_refused(tmp_path: Path) -> None:
     """Absent is none; a file that is not the shape is a refusal, never read as empty."""
-    assert rebaseline.read(tmp_path) == []
+    That(rebaseline.read(tmp_path)).equals([])
     (tmp_path / rebaseline.NAME).write_text("{}", encoding="utf-8")
     with pytest.raises(rebaseline.RebaselineError):
         rebaseline.read(tmp_path)
@@ -157,20 +158,20 @@ def test_no_file_is_no_entries_and_a_file_without_the_list_is_refused(tmp_path: 
 def test_check_compares_two_trees_and_admits_a_declared_rise(tmp_path: Path) -> None:
     """The name-classified ratchet-preview.txt gains a line; the entry in the new tree covers it."""
     before, after = _tree(tmp_path / "before", 0), _tree(tmp_path / "after", 1)
-    assert rebaseline.check(after, before)
+    needed(rebaseline.check(after, before))
     _write(after, [_entry()])
-    assert rebaseline.check(after, before) == []
+    That(rebaseline.check(after, before)).equals([])
 
 
 def test_check_refuses_a_declaration_deleted_after_it_was_made(tmp_path: Path) -> None:
     """The ratchet value did not move, but the entry that excused it is gone: still refused."""
     before, after = _tree(tmp_path / "before", 1), _tree(tmp_path / "after", 1)
     _write(before, [_entry()])
-    assert rebaseline.check(after, before) == [
-        f"{_PATH}: the entry 0 to 1 was removed or changed; entries only grow"
-    ]
+    That(rebaseline.check(after, before)).equals(
+        [f"{_PATH}: the entry 0 to 1 was removed or changed; entries only grow"]
+    )
     _write(after, [_entry()])
-    assert rebaseline.check(after, before) == []
+    That(rebaseline.check(after, before)).equals([])
 
 
 def test_the_command_exits_one_on_an_unexplained_rise_and_zero_when_declared(
@@ -179,10 +180,10 @@ def test_the_command_exits_one_on_an_unexplained_rise_and_zero_when_declared(
     """`mikemol-ratchet rebaselines --repo AFTER --before BEFORE` prints each rise it refuses."""
     before, after = _tree(tmp_path / "before", 0), _tree(tmp_path / "after", 1)
     argv = _argv(after, before)
-    assert cli.main(argv) == 1
-    assert "rose 0 to 1" in capsys.readouterr().out
+    That(cli.main(argv)).equals(1)
+    Having(capsys.readouterr().out).contains("rose 0 to 1")
     _write(after, [_entry()])
-    assert cli.main(argv) == 0
+    That(cli.main(argv)).equals(0)
 
 
 def test_the_command_needs_both_listings_and_exits_two_without_one(tmp_path: Path) -> None:
@@ -193,7 +194,7 @@ def test_the_command_needs_both_listings_and_exits_two_without_one(tmp_path: Pat
         at = argv.index(flag)
         with pytest.raises(SystemExit) as stop:
             cli.main([*argv[:at], *argv[at + 2 :]])
-        assert stop.value.code == _USAGE
+        That(stop.value.code).equals(_USAGE)
 
 
 def test_the_command_exits_one_naming_a_listing_it_cannot_read(
@@ -203,8 +204,8 @@ def test_the_command_exits_one_naming_a_listing_it_cannot_read(
     before, after = _tree(tmp_path / "before", 0), _tree(tmp_path / "after", 1)
     argv = _argv(after, before)
     argv[4] = str(tmp_path / "absent.files")
-    assert cli.main(argv) == 1
-    assert "cannot read the listing" in capsys.readouterr().err
+    That(cli.main(argv)).equals(1)
+    Having(capsys.readouterr().err).contains("cannot read the listing")
 
 
 def test_the_command_refuses_an_untrustworthy_file_without_a_traceback(
@@ -214,18 +215,18 @@ def test_the_command_refuses_an_untrustworthy_file_without_a_traceback(
     before, after = _tree(tmp_path / "before", 0), _tree(tmp_path / "after", 1)
     (after.path / rebaseline.NAME).write_text("{nope", encoding="utf-8")
     argv = _argv(after, before)
-    assert cli.main(argv) == 1
-    assert "cannot be read as JSON" in capsys.readouterr().err
+    That(cli.main(argv)).equals(1)
+    Having(capsys.readouterr().err).contains("cannot be read as JSON")
 
 
 def test_vanished_names_an_unretired_ratchet_gone_after_the_change() -> None:
     """nemik-6f's B1: a measured ratchet absent after is refused unless retired; unread is not."""
     [line] = rebaseline.vanished({_PATH: 3}, {}, [])
-    assert line.startswith(f"{_PATH}: was measured before the change and is gone after it")
-    assert rebaseline.vanished({_PATH: 3}, {}, [_PATH]) == []
-    assert rebaseline.vanished({_PATH: 3}, {_PATH: 0}, []) == []
-    assert rebaseline.vanished({_PATH: None}, {}, []) == []
-    assert rebaseline.vanished({}, {_PATH: 3}, []) == []
+    needed(line.startswith(f"{_PATH}: was measured before the change and is gone after it"))
+    That(rebaseline.vanished({_PATH: 3}, {}, [_PATH])).equals([])
+    That(rebaseline.vanished({_PATH: 3}, {_PATH: 0}, [])).equals([])
+    That(rebaseline.vanished({_PATH: None}, {}, [])).equals([])
+    That(rebaseline.vanished({}, {_PATH: 3}, [])).equals([])
 
 
 def test_check_refuses_a_deleted_baseline_unless_ratchets_json_retires_it(tmp_path: Path) -> None:
@@ -234,11 +235,11 @@ def test_check_refuses_a_deleted_baseline_unless_ratchets_json_retires_it(tmp_pa
     after = fleetcensus.Tree(tmp_path / "after", [])
     after.path.mkdir()
     [line] = rebaseline.check(after, before)
-    assert line.startswith(f"{_PATH}: was measured before the change and is gone after it")
+    needed(line.startswith(f"{_PATH}: was measured before the change and is gone after it"))
     tomb = {"path": _PATH, "reason": "paid-to-zero-and-removed", "sha": "abc1234"}
     body: dict[str, object] = {"ratchets": [], "retired": [tomb]}
     (after.path / "ratchets.json").write_text(json.dumps(body), encoding="utf-8")
-    assert rebaseline.check(after, before) == []
+    That(rebaseline.check(after, before)).equals([])
 
 
 def _corrupt_baseline(root: fleetcensus.Tree) -> None:
@@ -248,11 +249,11 @@ def _corrupt_baseline(root: fleetcensus.Tree) -> None:
 def test_unjudged_names_a_staged_ratchet_that_could_not_be_read(tmp_path: Path) -> None:
     """nemik-6f's B2: a corrupt staged baseline reads as None and must not read as 'no rise'."""
     clean = _tree(tmp_path / "clean", 1)
-    assert rebaseline.unjudged(clean) == []
+    That(rebaseline.unjudged(clean)).equals([])
     broken = _tree(tmp_path / "broken", 1)
     _corrupt_baseline(broken)
     [line] = rebaseline.unjudged(broken)
-    assert line.startswith("mypy-baseline.json: could not be read after the change")
+    needed(line.startswith("mypy-baseline.json: could not be read after the change"))
 
 
 def test_the_command_exits_seven_when_a_staged_ratchet_could_not_be_read(
@@ -261,11 +262,11 @@ def test_the_command_exits_seven_when_a_staged_ratchet_could_not_be_read(
     """A distinct could-not-judge outcome, printed, and it outranks a plain refusal's exit 1."""
     before, after = _tree(tmp_path / "before", 0), _tree(tmp_path / "after", 0)
     _corrupt_baseline(after)
-    assert cli.main(_argv(after, before)) == rebaseline.EXIT_UNJUDGED
-    assert "mypy-baseline.json: could not be read" in capsys.readouterr().out
+    That(cli.main(_argv(after, before))).equals(rebaseline.EXIT_UNJUDGED)
+    Having(capsys.readouterr().out).contains("mypy-baseline.json: could not be read")
     rising = _tree(tmp_path / "rising", 1)
     _corrupt_baseline(rising)
-    assert cli.main(_argv(rising, before)) == rebaseline.EXIT_UNJUDGED
+    That(cli.main(_argv(rising, before))).equals(rebaseline.EXIT_UNJUDGED)
     out = capsys.readouterr().out
-    assert "rose 0 to 1" in out
-    assert "could not be read" in out
+    Having(out).contains("rose 0 to 1")
+    Having(out).contains("could not be read")

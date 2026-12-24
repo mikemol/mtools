@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That
 from mikemol.procrun.proc import capture
 
 DOMAIN_ENV = "MYPY_DOMAIN"
@@ -54,13 +55,13 @@ needs_query = pytest.mark.skipif(
 @needs_query
 def test_the_transitive_victim_is_in_the_mypy_domain() -> None:
     """Arm 1: a change to `state.py` reaches the action, because the graph declares it."""
-    assert VICTIM in _domain()
+    Having(_domain()).contains(VICTIM)
 
 
 @needs_query
 def test_a_file_mypy_does_not_read_is_not_in_the_domain() -> None:
     """The control: the query holds not every label, so holding the victim means something."""
-    assert OUTSIDE not in _domain()
+    Having(_domain()).lacks(OUTSIDE)
 
 
 def test_a_defect_planted_in_an_imported_module_reaches_the_importers_verdict(
@@ -70,6 +71,6 @@ def test_a_defect_planted_in_an_imported_module_reaches_the_importers_verdict(
     monkeypatch.delenv("MYPYPATH", raising=False)
     (tmp_path / "user.py").write_text(USER, encoding="utf-8")
     (tmp_path / "lib.py").write_text(GOOD, encoding="utf-8")
-    assert _mypy(tmp_path) == 0
+    That(_mypy(tmp_path)).equals(0)
     (tmp_path / "lib.py").write_text(BAD, encoding="utf-8")
-    assert _mypy(tmp_path) != 0
+    That(_mypy(tmp_path)).not_equals(0)

@@ -6,6 +6,8 @@
 table, and a file whose rules are not a list each read as None, never as 0.
 """
 
+from mikemol.expect import That, present
+
 from mikemol.ratchet import exemptions
 
 _THREE = 3
@@ -18,14 +20,14 @@ _TWO_FILES = """\
 
 def test_two_files_holding_three_rules_count_three() -> None:
     """One per (file, rule), not one per file."""
-    assert exemptions.count(_TWO_FILES) == _THREE
+    That(exemptions.count(_TWO_FILES)).equals(_THREE)
 
 
 def test_an_absent_table_and_an_empty_one_are_a_real_zero() -> None:
     """The file parsed and holds no exemption."""
-    assert exemptions.count("") == 0
-    assert exemptions.count("[tool.ruff]\nline-length = 100\n") == 0
-    assert exemptions.count("[tool.ruff.lint.per-file-ignores]\n") == 0
+    That(exemptions.count("")).equals(0)
+    That(exemptions.count("[tool.ruff]\nline-length = 100\n")).equals(0)
+    That(exemptions.count("[tool.ruff.lint.per-file-ignores]\n")).equals(0)
 
 
 _MARK = "# " + "noqa"
@@ -37,25 +39,25 @@ _TWO = 2
 def test_a_comment_that_begins_a_suppression_counts_and_prose_does_not() -> None:
     """W2140: real COMMENT tokens count; a docstring or string that names one does not."""
     clean = 'x = 1\ny = "a ' + _MARK + ' in a string"\n'
-    assert exemptions.suppressions(clean) == 0
-    assert exemptions.suppressions(f"x = 1  {_MARK}: E501\n") == 1
-    assert exemptions.suppressions(f"a = f(1)  {_TYPE}\nb = 2  {_RUFF}\nc = 3\n") == _TWO
+    That(exemptions.suppressions(clean)).equals(0)
+    That(exemptions.suppressions(f"x = 1  {_MARK}: E501\n")).equals(1)
+    That(exemptions.suppressions(f"a = f(1)  {_TYPE}\nb = 2  {_RUFF}\nc = 3\n")).equals(_TWO)
     docstring = '"""Prose that says ' + _MARK + ' is forbidden."""\n'
-    assert exemptions.suppressions(docstring) == 0
-    assert exemptions.suppressions("# unrelated comment about noqa\n") == 0
+    That(exemptions.suppressions(docstring)).equals(0)
+    That(exemptions.suppressions("# unrelated comment about noqa\n")).equals(0)
 
 
 def test_a_source_that_does_not_tokenize_is_unread_not_zero() -> None:
     """An unterminated bracket cannot be tokenized, so it reads None."""
-    assert exemptions.suppressions("x = (1,\n") is None
+    That(exemptions.suppressions("x = (1,\n")).is_same(None)
 
 
 def test_text_that_does_not_parse_or_has_the_wrong_shape_is_unread() -> None:
     """None is UNREAD: a broken file must not look like a clean one."""
-    assert exemptions.count("[tool.ruff") is None
-    assert exemptions.count('[tool]\nruff = "x"\n') is None
-    assert exemptions.count('[tool.ruff.lint]\nper-file-ignores = "x"\n') is None
-    assert exemptions.count('[tool.ruff.lint.per-file-ignores]\n"a.py" = "assert"\n') is None
+    That(exemptions.count("[tool.ruff")).is_same(None)
+    That(exemptions.count('[tool]\nruff = "x"\n')).is_same(None)
+    That(exemptions.count('[tool.ruff.lint]\nper-file-ignores = "x"\n')).is_same(None)
+    That(exemptions.count('[tool.ruff.lint.per-file-ignores]\n"a.py" = "assert"\n')).is_same(None)
 
 
 _TRACKED = ["tests/a.py", "tests/b.py", "tests/c.py", "src/a.py"]
@@ -80,23 +82,23 @@ _TWO = 2
 
 def test_collapsing_entries_into_a_glob_does_not_change_the_count() -> None:
     """W2387: three files with two rules each is six, and so is one glob matching those three."""
-    assert exemptions.count(_PER_FILE, _TRACKED) == _SIX
-    assert exemptions.count(_COLLAPSED, _TRACKED) == _SIX
-    assert exemptions.count(_COLLAPSED) == _TWO
+    That(exemptions.count(_PER_FILE, _TRACKED)).equals(_SIX)
+    That(exemptions.count(_COLLAPSED, _TRACKED)).equals(_SIX)
+    That(exemptions.count(_COLLAPSED)).equals(_TWO)
 
 
 def test_a_glob_matching_nothing_is_not_free_and_a_plain_key_counts_once() -> None:
     """At least one pair per glob key; a key with no glob character is one pair per rule."""
-    assert exemptions.count(_NOTHING, _TRACKED) == _TWO
+    That(exemptions.count(_NOTHING, _TRACKED)).equals(_TWO)
 
 
 def test_a_glob_key_head_did_not_have_is_named_and_one_it_had_is_not() -> None:
     """The house `tests/*` stays when HEAD already has it; unread on either side is None."""
-    assert exemptions.new_globs(_PER_FILE, _COLLAPSED) == ["tests/*.py"]
-    assert exemptions.new_globs(_COLLAPSED, _COLLAPSED) == []
-    assert exemptions.new_globs(_PER_FILE, _PER_FILE) == []
-    assert exemptions.new_globs("[tool.ruff", _COLLAPSED) is None
-    assert exemptions.new_globs(_COLLAPSED, '[tool]\nruff = "x"\n') is None
+    That(exemptions.new_globs(_PER_FILE, _COLLAPSED)).equals(["tests/*.py"])
+    That(exemptions.new_globs(_COLLAPSED, _COLLAPSED)).equals([])
+    That(exemptions.new_globs(_PER_FILE, _PER_FILE)).equals([])
+    That(exemptions.new_globs("[tool.ruff", _COLLAPSED)).is_same(None)
+    That(exemptions.new_globs(_COLLAPSED, '[tool]\nruff = "x"\n')).is_same(None)
 
 
 def test_the_exemption_entries_are_exactly_the_pairs_the_count_counts() -> None:
@@ -108,9 +110,11 @@ def test_the_exemption_entries_are_exactly_the_pairs_the_count_counts() -> None:
         (_NOTHING, _TRACKED),
     ):
         listed = exemptions.entries(text, tracked)
-        assert listed is not None
-        assert len(listed) == exemptions.count(text, tracked)
+        listed = present(listed)
+        counted = exemptions.count(text, tracked)
+        counted = present(counted)
+        That(len(listed)).equals(counted)
     collapsed = exemptions.entries(_COLLAPSED, _TRACKED)
-    assert collapsed is not None
-    assert {file for file, _rule in collapsed} == {"tests/a.py", "tests/b.py", "tests/c.py"}
-    assert exemptions.entries("[tool.ruff", _TRACKED) is None
+    collapsed = present(collapsed)
+    That({file for file, _rule in collapsed}).equals({"tests/a.py", "tests/b.py", "tests/c.py"})
+    That(exemptions.entries("[tool.ruff", _TRACKED)).is_same(None)

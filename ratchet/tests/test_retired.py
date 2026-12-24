@@ -13,6 +13,7 @@ import json
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.ratchet import cli, declaration, fleetcensus
 
@@ -41,18 +42,20 @@ def test_all_three_reasons_are_read_and_a_rename_carries_its_new_path(tmp_path: 
             _entry(path="c.txt", reason="renamed-to", to="d.txt"),
         ],
     )
-    assert declaration.read_retired(tmp_path) == [
-        declaration.Retired("a.txt", "reclassified-not-a-ratchet", "abc1234"),
-        declaration.Retired("b.txt", "paid-to-zero-and-removed", "abc1234"),
-        declaration.Retired("c.txt", "renamed-to", "abc1234", "d.txt"),
-    ]
+    That(declaration.read_retired(tmp_path)).equals(
+        [
+            declaration.Retired("a.txt", "reclassified-not-a-ratchet", "abc1234"),
+            declaration.Retired("b.txt", "paid-to-zero-and-removed", "abc1234"),
+            declaration.Retired("c.txt", "renamed-to", "abc1234", "d.txt"),
+        ]
+    )
 
 
 def test_no_declaration_or_no_retired_list_is_an_empty_list(tmp_path: Path) -> None:
     """Absent is none; a declaration that lists none is none."""
-    assert declaration.read_retired(tmp_path) == []
+    That(declaration.read_retired(tmp_path)).equals([])
     (tmp_path / declaration.NAME).write_text('{"ratchets": []}', encoding="utf-8")
-    assert declaration.read_retired(tmp_path) == []
+    That(declaration.read_retired(tmp_path)).equals([])
 
 
 @pytest.mark.parametrize(
@@ -98,11 +101,13 @@ def test_a_tombstone_line_has_no_value_and_a_rename_ends_with_its_target(tmp_pat
     )
     lines = fleetcensus.tombstones(tmp_path)
     name = tmp_path.name
-    assert lines == [
-        f"{name} old.txt retired reason=paid-to-zero-and-removed sha=abc1234",
-        f"{name} c.txt retired reason=renamed-to sha=abc1234 to=d.txt",
-    ]
-    assert not any("value=" in line for line in lines)
+    That(lines).equals(
+        [
+            f"{name} old.txt retired reason=paid-to-zero-and-removed sha=abc1234",
+            f"{name} c.txt retired reason=renamed-to sha=abc1234 to=d.txt",
+        ]
+    )
+    holds(not any("value=" in line for line in lines))
 
 
 def test_the_census_prints_tombstones_after_the_rows_and_a_retired_file_is_no_row(
@@ -112,9 +117,9 @@ def test_the_census_prints_tombstones_after_the_rows_and_a_retired_file_is_no_ro
     (tmp_path / "live.txt").write_text("a\nb\n", encoding="utf-8")
     (tmp_path / "old.txt").write_text("a\n", encoding="utf-8")
     _declare(tmp_path, [{"path": "live.txt", "kind": "baseline"}], [_entry()])
-    assert cli.census_main(["--repo", str(tmp_path)], lister=lambda _repo: []) == 0
+    That(cli.census_main(["--repo", str(tmp_path)], lister=lambda _repo: [])).equals(0)
     out = capsys.readouterr().out.splitlines()
-    assert out[0].endswith("live.txt baseline value=2 floor=0 guessed=0")
-    assert out[1].endswith("old.txt retired reason=paid-to-zero-and-removed sha=abc1234")
-    assert out[-1] == "# 1 ratchet file(s), 0 unread"
-    assert not any("old.txt baseline" in line for line in out)
+    needed(out[0].endswith("live.txt baseline value=2 floor=0 guessed=0"))
+    needed(out[1].endswith("old.txt retired reason=paid-to-zero-and-removed sha=abc1234"))
+    That(out[-1]).equals("# 1 ratchet file(s), 0 unread")
+    holds(not any("old.txt baseline" in line for line in out))

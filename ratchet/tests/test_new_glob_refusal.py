@@ -8,6 +8,7 @@ import tarfile
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 from mikemol.procrun.proc import capture
 
 from mikemol.ratchet import exemptions, fleetcensus, rebaseline
@@ -34,15 +35,15 @@ def test_collapsing_keys_into_a_new_glob_is_refused_and_the_key_is_named(tmp_pat
     before = _tree(tmp_path, "before", _KEYS)
     after = _tree(tmp_path, "after", _GLOB)
     [line] = rebaseline.new_glob_refusals(after, before)
-    assert line.startswith("pyproject.toml: a new glob key tests/*.py ")
-    assert rebaseline.check(after, before) == [line]
+    needed(line.startswith("pyproject.toml: a new glob key tests/*.py "))
+    That(rebaseline.check(after, before)).equals([line])
 
 
 def test_a_glob_key_head_already_had_is_not_new(tmp_path: Path) -> None:
     """The house `tests/*.py` stays: adding an ordinary key beside it is not a new glob."""
     before = _tree(tmp_path, "before", _GLOB)
     after = _tree(tmp_path, "after", _HOUSE)
-    assert rebaseline.new_glob_refusals(after, before) == []
+    That(rebaseline.new_glob_refusals(after, before)).equals([])
 
 
 def test_a_pyproject_the_tree_before_did_not_have_is_judged_against_no_keys(
@@ -52,15 +53,15 @@ def test_a_pyproject_the_tree_before_did_not_have_is_judged_against_no_keys(
     before = _tree(tmp_path, "before", None)
     born_glob = _tree(tmp_path, "born_glob", _GLOB)
     born_plain = _tree(tmp_path, "born_plain", _KEYS)
-    assert len(rebaseline.new_glob_refusals(born_glob, before)) == 1
-    assert rebaseline.new_glob_refusals(born_plain, before) == []
+    That(len(rebaseline.new_glob_refusals(born_glob, before))).equals(1)
+    That(rebaseline.new_glob_refusals(born_plain, before)).equals([])
 
 
 def test_a_change_that_adds_no_glob_says_nothing(tmp_path: Path) -> None:
     """The control: the same file before and after has no new key of any kind."""
     before = _tree(tmp_path, "before", _KEYS)
     after = _tree(tmp_path, "after", _KEYS)
-    assert rebaseline.new_glob_refusals(after, before) == []
+    That(rebaseline.new_glob_refusals(after, before)).equals([])
 
 
 _TRACKED = ["tests/a.py", "tests/b.py", "tests/c.py", "src/x.py"]
@@ -84,109 +85,109 @@ def _swap(work: str, head: str = _HEAD) -> exemptions.Swap:
 
 def test_a_glob_respelled_as_every_file_it_matched_is_a_swap() -> None:
     """The pure swap: the glob is gone and each file it matched is listed with its rule."""
-    assert _swap(_ALL_THREE) == _SWAP_THREE
+    That(_swap(_ALL_THREE)).equals(_SWAP_THREE)
 
 
 def test_a_glob_respelled_as_some_of_its_files_is_a_swap() -> None:
     """The shard: the files converted since leave the list, so the exemption is narrower."""
-    assert _swap(_TWO_LEFT) == _SWAP_TWO
+    That(_swap(_TWO_LEFT)).equals(_SWAP_TWO)
 
 
 def test_a_swap_is_told_in_one_line_naming_its_globs_and_the_files_it_lists() -> None:
     """The note a stdout line carries, spelled from the result and not kept beside it."""
-    assert _SWAP_THREE.note() == _THREE_FOR_ONE
-    assert _SWAP_TWO.note() == _TWO_FOR_ONE
+    That(_SWAP_THREE.note()).equals(_THREE_FOR_ONE)
+    That(_SWAP_TWO.note()).equals(_TWO_FOR_ONE)
 
 
 def test_no_swap_is_a_result_with_nothing_removed_and_nothing_added() -> None:
     """The absent case is a value of the same type, not a missing one."""
-    assert exemptions.Swap((), ()) == exemptions.NOT_A_SWAP
+    That(exemptions.Swap((), ())).equals(exemptions.NOT_A_SWAP)
 
 
 def test_a_literal_the_glob_never_matched_is_no_swap() -> None:
     """`src/x.py` is tracked but `tests/*` never matched it, so listing it widens the exemption."""
-    assert _swap(_TWO_LEFT + '"src/x.py" = ["assert"]\n') == exemptions.NOT_A_SWAP
+    That(_swap(_TWO_LEFT + '"src/x.py" = ["assert"]\n')).equals(exemptions.NOT_A_SWAP)
 
 
 def test_a_file_the_glob_never_matched_listed_with_no_rule_is_no_swap() -> None:
     """With no rules to compare, a file no removed glob matched is still not one it re-spelled."""
-    assert _swap(_TWO_LEFT + '"src/x.py" = []\n') == exemptions.NOT_A_SWAP
+    That(_swap(_TWO_LEFT + '"src/x.py" = []\n')).equals(exemptions.NOT_A_SWAP)
 
 
 def test_a_literal_that_is_not_a_tracked_file_is_no_swap() -> None:
     """A path the base does not track is not a file the glob matched."""
-    assert _swap(_TWO_LEFT + '"tests/ghost.py" = ["assert"]\n') == exemptions.NOT_A_SWAP
+    That(_swap(_TWO_LEFT + '"tests/ghost.py" = ["assert"]\n')).equals(exemptions.NOT_A_SWAP)
 
 
 def test_an_added_rule_is_no_swap() -> None:
     """A literal carrying a rule the glob did not carry widens the exemption."""
     work = '[tool.ruff.lint.per-file-ignores]\n"tests/a.py" = ["assert", "D103"]\n'
-    assert _swap(work) == exemptions.NOT_A_SWAP
+    That(_swap(work)).equals(exemptions.NOT_A_SWAP)
 
 
 def test_a_rule_listed_twice_is_no_swap() -> None:
     """A duplicated rule would count twice for one the glob carried once."""
     work = '[tool.ruff.lint.per-file-ignores]\n"tests/a.py" = ["assert", "assert"]\n'
-    assert _swap(work) == exemptions.NOT_A_SWAP
+    That(_swap(work)).equals(exemptions.NOT_A_SWAP)
 
 
 def test_listing_files_beside_a_glob_that_stays_is_no_swap() -> None:
     """No glob key is gone, so nothing was re-spelled."""
-    assert _swap(_HEAD + '"tests/a.py" = ["assert"]\n') == exemptions.NOT_A_SWAP
+    That(_swap(_HEAD + '"tests/a.py" = ["assert"]\n')).equals(exemptions.NOT_A_SWAP)
 
 
 def test_a_glob_removed_with_nothing_listed_in_its_place_is_no_swap() -> None:
     """Dropping the glob lists no file, so there is nothing re-spelled to name."""
-    assert _swap("[tool.ruff.lint.per-file-ignores]\n") == exemptions.NOT_A_SWAP
+    That(_swap("[tool.ruff.lint.per-file-ignores]\n")).equals(exemptions.NOT_A_SWAP)
 
 
 def test_a_tracked_file_named_like_a_glob_is_no_literal_key() -> None:
     """`tests/[ab].py` is a tracked name here, but as a key ruff reads it as a pattern."""
     tracked = [*_TRACKED, "tests/[ab].py"]
     work = '[tool.ruff.lint.per-file-ignores]\n"tests/[ab].py" = ["assert"]\n'
-    assert exemptions.swap(_HEAD, work, tracked) == exemptions.NOT_A_SWAP
+    That(exemptions.swap(_HEAD, work, tracked)).equals(exemptions.NOT_A_SWAP)
 
 
 def test_a_new_glob_in_place_of_the_old_one_is_no_swap() -> None:
     """A glob added is not a literal: the swap names literal keys only."""
     work = '[tool.ruff.lint.per-file-ignores]\n"tests/[ab].py" = ["assert"]\n'
-    assert _swap(work) == exemptions.NOT_A_SWAP
+    That(_swap(work)).equals(exemptions.NOT_A_SWAP)
 
 
 def test_a_key_already_there_that_gained_a_rule_is_no_swap() -> None:
     """The swap cannot carry a new rule on a key HEAD already had."""
     head = _HEAD + '"src/x.py" = ["D103"]\n'
     work = _TWO_LEFT + '"src/x.py" = ["D103", "D104"]\n'
-    assert exemptions.swap(head, work, _TRACKED) == exemptions.NOT_A_SWAP
+    That(exemptions.swap(head, work, _TRACKED)).equals(exemptions.NOT_A_SWAP)
 
 
 def test_a_swap_may_leave_another_key_as_it_was() -> None:
     """The control: an untouched house key beside the swap does not spoil it."""
     head = _HEAD + '"src/x.py" = ["D103"]\n'
     work = _TWO_LEFT + '"src/x.py" = ["D103"]\n'
-    assert exemptions.swap(head, work, _TRACKED) == _SWAP_TWO
+    That(exemptions.swap(head, work, _TRACKED)).equals(_SWAP_TWO)
 
 
 @pytest.mark.parametrize("broken", ["[tool.ruff", '[tool]\nruff = "x"\n'])
 def test_an_unread_pyproject_is_no_swap(broken: str) -> None:
     """Unread is not a swap, before or after the change."""
-    assert exemptions.swap(broken, _ALL_THREE, _TRACKED) == exemptions.NOT_A_SWAP
-    assert exemptions.swap(_HEAD, broken, _TRACKED) == exemptions.NOT_A_SWAP
+    That(exemptions.swap(broken, _ALL_THREE, _TRACKED)).equals(exemptions.NOT_A_SWAP)
+    That(exemptions.swap(_HEAD, broken, _TRACKED)).equals(exemptions.NOT_A_SWAP)
 
 
 def test_rules_that_are_not_a_list_are_no_swap() -> None:
     """A key whose rules are one string, not a list, is not a table the count can read."""
     head = '[tool.ruff.lint.per-file-ignores]\n"tests/*" = "assert"\n'
-    assert _swap(_ALL_THREE, head=head) == exemptions.NOT_A_SWAP
+    That(_swap(_ALL_THREE, head=head)).equals(exemptions.NOT_A_SWAP)
     work = '[tool.ruff.lint.per-file-ignores]\n"tests/a.py" = "assert"\n'
-    assert _swap(work) == exemptions.NOT_A_SWAP
+    That(_swap(work)).equals(exemptions.NOT_A_SWAP)
 
 
 def test_a_string_of_rules_is_not_read_as_a_list_of_its_letters() -> None:
     """A glob whose rules are the string "ab" carries no rule "a" or "b" for a literal to repeat."""
     head = '[tool.ruff.lint.per-file-ignores]\n"tests/*" = "ab"\n'
     work = '[tool.ruff.lint.per-file-ignores]\n"tests/a.py" = ["a", "b"]\n'
-    assert _swap(work, head=head) == exemptions.NOT_A_SWAP
+    That(_swap(work, head=head)).equals(exemptions.NOT_A_SWAP)
 
 
 def _trees(
@@ -202,7 +203,7 @@ def test_a_swap_with_no_file_converted_is_admitted_with_the_expanded_row_equal(
     """Plain 1 to 3, expanded 3 to 3: admitted and named."""
     before, after = _trees(tmp_path, _HEAD, _ALL_THREE)
     was, now = {_PLAIN: 1, _WIDE: 3}, {_PLAIN: 3, _WIDE: 3}
-    assert rebaseline.swaps(after, before, was, now) == {_PLAIN: _SWAP_THREE}
+    That(rebaseline.swaps(after, before, was, now)).equals({_PLAIN: _SWAP_THREE})
 
 
 def test_a_swap_with_files_converted_is_admitted_with_the_expanded_row_falling(
@@ -211,39 +212,39 @@ def test_a_swap_with_files_converted_is_admitted_with_the_expanded_row_falling(
     """Plain 1 to 2, expanded 3 to 2: the converted file is paydown, the rest is the swap."""
     before, after = _trees(tmp_path, _HEAD, _TWO_LEFT)
     was, now = {_PLAIN: 1, _WIDE: 3}, {_PLAIN: 2, _WIDE: 2}
-    assert rebaseline.swaps(after, before, was, now) == {_PLAIN: _SWAP_TWO}
+    That(rebaseline.swaps(after, before, was, now)).equals({_PLAIN: _SWAP_TWO})
 
 
 def test_a_swap_whose_expanded_row_rises_is_not_admitted(tmp_path: Path) -> None:
     """The first clause: whatever the keys say, a rising expanded row is refused."""
     before, after = _trees(tmp_path, _HEAD, _ALL_THREE)
     was, now = {_PLAIN: 1, _WIDE: 3}, {_PLAIN: 3, _WIDE: 4}
-    assert rebaseline.swaps(after, before, was, now) == {}
+    That(rebaseline.swaps(after, before, was, now)).equals({})
 
 
 def test_a_rise_whose_keys_are_no_swap_is_not_admitted(tmp_path: Path) -> None:
     """The third clause: an added literal the glob never matched is refused as any rise."""
     before, after = _trees(tmp_path, _HEAD, _TWO_LEFT + '"src/x.py" = ["assert"]\n')
     was, now = {_PLAIN: 1, _WIDE: 3}, {_PLAIN: 3, _WIDE: 3}
-    assert rebaseline.swaps(after, before, was, now) == {}
+    That(rebaseline.swaps(after, before, was, now)).equals({})
 
 
 def test_a_fall_and_a_row_that_did_not_rise_are_not_swaps(tmp_path: Path) -> None:
     """Nothing to admit where the plain row did not rise."""
     before, after = _trees(tmp_path, _ALL_THREE, _TWO_LEFT)
     was, now = {_PLAIN: 3, _WIDE: 3}, {_PLAIN: 2, _WIDE: 2}
-    assert rebaseline.swaps(after, before, was, now) == {}
-    assert rebaseline.swaps(after, before, {_PLAIN: 2, _WIDE: 2}, now) == {}
+    That(rebaseline.swaps(after, before, was, now)).equals({})
+    That(rebaseline.swaps(after, before, {_PLAIN: 2, _WIDE: 2}, now)).equals({})
 
 
 def test_a_row_the_census_could_not_read_is_not_a_swap(tmp_path: Path) -> None:
     """UNREAD is not a number, so it is never a swap, nor is a row the census never made."""
     before, after = _trees(tmp_path, _HEAD, _ALL_THREE)
     now = {_PLAIN: 3, _WIDE: 3}
-    assert rebaseline.swaps(after, before, {_PLAIN: None, _WIDE: 3}, now) == {}
-    assert rebaseline.swaps(after, before, {_PLAIN: 1, _WIDE: None}, now) == {}
-    assert rebaseline.swaps(after, before, {_PLAIN: 1, _WIDE: 3}, {_PLAIN: None}) == {}
-    assert rebaseline.swaps(after, before, {_PLAIN: 1}, {_PLAIN: 3}) == {}
+    That(rebaseline.swaps(after, before, {_PLAIN: None, _WIDE: 3}, now)).equals({})
+    That(rebaseline.swaps(after, before, {_PLAIN: 1, _WIDE: None}, now)).equals({})
+    That(rebaseline.swaps(after, before, {_PLAIN: 1, _WIDE: 3}, {_PLAIN: None})).equals({})
+    That(rebaseline.swaps(after, before, {_PLAIN: 1}, {_PLAIN: 3})).equals({})
 
 
 def test_a_swap_in_a_distributions_pyproject_reads_only_that_directorys_files(
@@ -259,9 +260,9 @@ def test_a_swap_in_a_distributions_pyproject_reads_only_that_directorys_files(
         (tree.path / nested).write_text(text, encoding="utf-8")
     wide = f"{nested}#{fleetcensus.EXPANDED}"
     was = {nested: 1, wide: 2}
-    assert rebaseline.swaps(after, before, was, {nested: 2, wide: 2}) == {nested: _SWAP_TWO}
+    That(rebaseline.swaps(after, before, was, {nested: 2, wide: 2})).equals({nested: _SWAP_TWO})
     (after.path / nested).write_text(_TWO_LEFT + '"tests/c.py" = ["assert"]\n', encoding="utf-8")
-    assert rebaseline.swaps(after, before, was, {nested: 3, wide: 2}) == {}
+    That(rebaseline.swaps(after, before, was, {nested: 3, wide: 2})).equals({})
 
 
 def test_check_admits_a_swap_when_the_base_listing_names_the_files_the_glob_matched(
@@ -269,17 +270,17 @@ def test_check_admits_a_swap_when_the_base_listing_names_the_files_the_glob_matc
 ) -> None:
     """The plain row rises 1 to 3, nothing is refused, and `swap_notes` says it is a swap."""
     before, after = _trees(tmp_path, _HEAD, _ALL_THREE)
-    assert rebaseline.check(after, before) == []
-    assert rebaseline.swap_notes(after, before) == [
-        f"{_PLAIN}: exemption swap admitted, not paydown: {_THREE_FOR_ONE}"
-    ]
+    That(rebaseline.check(after, before)).equals([])
+    That(rebaseline.swap_notes(after, before)).equals(
+        [f"{_PLAIN}: exemption swap admitted, not paydown: {_THREE_FOR_ONE}"]
+    )
 
 
 def test_check_still_refuses_a_rise_that_is_no_swap(tmp_path: Path) -> None:
     """A literal outside the glob makes the plain rise a refusal again."""
     before, after = _trees(tmp_path, _HEAD, _TWO_LEFT + '"src/x.py" = ["assert"]\n')
     [line] = rebaseline.check(after, before)
-    assert line.startswith(f"{_PLAIN}: rose 1 to 3 with no rebaselines entry")
+    needed(line.startswith(f"{_PLAIN}: rose 1 to 3 with no rebaselines entry"))
 
 
 def test_check_refuses_the_rise_when_the_base_listing_has_none_of_the_files(
@@ -292,8 +293,8 @@ def test_check_refuses_the_rise_when_the_base_listing_has_none_of_the_files(
     """
     before, after = _trees(tmp_path, _HEAD, _ALL_THREE, files=[])
     plain, wide = rebaseline.check(after, before)
-    assert plain.startswith(f"{_PLAIN}: rose 1 to 3 with no rebaselines entry")
-    assert wide.startswith(f"{_WIDE}: rose 1 to 3 with no rebaselines entry")
+    needed(plain.startswith(f"{_PLAIN}: rose 1 to 3 with no rebaselines entry"))
+    needed(wide.startswith(f"{_WIDE}: rose 1 to 3 with no rebaselines entry"))
 
 
 def _commit(repo: Path, message: str) -> str:
@@ -361,9 +362,9 @@ def test_the_command_admits_a_swap_through_listings_read_from_two_revisions(
 ) -> None:
     """End to end on archive extracts that have no `.git`: exit 0 and the swap is named."""
     repo, first, second = _two_commits(tmp_path, _ALL_THREE)
-    assert not (tmp_path / "before" / ".git").exists()
-    assert rebaseline.main(_command(repo, first, second, tmp_path)) == 0
-    assert capsys.readouterr().out == (
+    holds(not (tmp_path / "before" / ".git").exists())
+    That(rebaseline.main(_command(repo, first, second, tmp_path))).equals(0)
+    That(capsys.readouterr().out).equals(
         f"{_PLAIN}: exemption swap admitted, not paydown: {_THREE_FOR_ONE}\n"
     )
 
@@ -374,5 +375,5 @@ def test_the_command_still_refuses_a_plain_rise_through_the_same_listings(
     """The control: the same path, with a literal the glob never matched, exits 1."""
     work = _ALL_THREE + '"src/x.py" = ["assert"]\n'
     repo, first, second = _two_commits(tmp_path, work)
-    assert rebaseline.main(_command(repo, first, second, tmp_path)) == 1
-    assert f"{_PLAIN}: rose 1 to 4 with no rebaselines entry" in capsys.readouterr().out
+    That(rebaseline.main(_command(repo, first, second, tmp_path))).equals(1)
+    Having(capsys.readouterr().out).contains(f"{_PLAIN}: rose 1 to 4 with no rebaselines entry")

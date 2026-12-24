@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, needed
 from mikemol.procrun.proc import capture
 
 from mikemol.ratchet import fleetcensus, rebaseline
@@ -49,7 +50,7 @@ def _values(repo: Path) -> dict[str, int | None]:
 def test_the_two_exemption_rows_are_two_keys_and_neither_hides_the_other(tmp_path: Path) -> None:
     """The plain count and the expanded count of one pyproject are measured side by side."""
     measured = _values(_repo(tmp_path, _KEYS))
-    assert (measured[_PLAIN], measured[_EXPANDED]) == (_SIX, _SIX)
+    That((measured[_PLAIN], measured[_EXPANDED])).equals((_SIX, _SIX))
 
 
 def test_collapsing_keys_into_a_glob_lowers_the_plain_count_and_the_expanded_rise_is_refused(
@@ -64,10 +65,10 @@ def test_collapsing_keys_into_a_glob_lowers_the_plain_count_and_the_expanded_ris
     before = _values(repo)
     (repo / "pyproject.toml").write_text(_GLOB, encoding="utf-8")
     after = _values(repo)
-    assert (after[_PLAIN], after[_EXPANDED]) == (_TWO, _TEN)
+    That((after[_PLAIN], after[_EXPANDED])).equals((_TWO, _TEN))
     found = rebaseline.refusals(before, after, [])
-    assert len(found) == 1
-    assert found[0].startswith(f"{_EXPANDED}: rose {_SIX} to {_TEN}")
+    That(len(found)).equals(1)
+    needed(found[0].startswith(f"{_EXPANDED}: rose {_SIX} to {_TEN}"))
 
 
 def test_a_fall_in_both_counts_needs_nothing(tmp_path: Path) -> None:
@@ -77,6 +78,6 @@ def test_a_fall_in_both_counts_needs_nothing(tmp_path: Path) -> None:
     fewer = _KEYS.replace('"tests/c.py" = ["assert", "S101"]\n', "")
     (repo / "pyproject.toml").write_text(fewer, encoding="utf-8")
     after = _values(repo)
-    assert (before[_PLAIN], before[_EXPANDED]) == (_SIX, _SIX)
-    assert (after[_PLAIN], after[_EXPANDED]) == (_FOUR, _FOUR)
-    assert rebaseline.refusals(before, after, []) == []
+    That((before[_PLAIN], before[_EXPANDED])).equals((_SIX, _SIX))
+    That((after[_PLAIN], after[_EXPANDED])).equals((_FOUR, _FOUR))
+    That(rebaseline.refusals(before, after, [])).equals([])

@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.ratchet.core import Diff, partition, ratchet, read_baseline, write_baseline
 from mikemol.ratchet.state import BaselineState
@@ -30,33 +31,33 @@ def test_a_substitution_at_constant_size_is_refused(tmp_path: Path) -> None:
     """
     path = _base(tmp_path, {"a", "b"})
     code, lines = ratchet({"a", "z"}, path, write=False)
-    assert code == 1
-    assert any("+ z" in line for line in lines)
+    That(code).equals(1)
+    needed(any("+ z" in line for line in lines))
 
 
 def test_growth_is_refused(tmp_path: Path) -> None:
     """A key present now and absent from the baseline is refused."""
-    assert ratchet({"a", "b", "c"}, _base(tmp_path, {"a", "b"}), write=False)[0] == 1
+    That(ratchet({"a", "b", "c"}, _base(tmp_path, {"a", "b"}), write=False)[0]).equals(1)
 
 
 def test_an_unchanged_census_passes(tmp_path: Path) -> None:
     """The P-arm. Without it every refusal above passes against a gate that refuses all."""
-    assert ratchet({"a", "b"}, _base(tmp_path, {"a", "b"}), write=False)[0] == 0
+    That(ratchet({"a", "b"}, _base(tmp_path, {"a", "b"}), write=False)[0]).equals(0)
 
 
 def test_paydown_passes_and_lowers_the_baseline(tmp_path: Path) -> None:
     """⚑ PAYDOWN LOWERS PERMANENTLY, so a repair cannot silently regress."""
     path = _base(tmp_path, {"a", "b"})
-    assert ratchet({"a"}, path, write=True)[0] == 0
-    assert read_baseline(path)[1] == frozenset({"a"})
-    assert ratchet({"a", "b"}, path, write=False)[0] == 1
+    That(ratchet({"a"}, path, write=True)[0]).equals(0)
+    That(read_baseline(path)[1]).equals(frozenset({"a"}))
+    That(ratchet({"a", "b"}, path, write=False)[0]).equals(1)
 
 
 def test_a_mixed_run_refuses_and_writes_nothing(tmp_path: Path) -> None:
     """⚑ Lowering alongside growth would bank the paydown and lose the refusal in one run."""
     path = _base(tmp_path, {"a", "b"})
-    assert ratchet({"a", "c"}, path, write=True)[0] == 1
-    assert read_baseline(path)[1] == frozenset({"a", "b"})
+    That(ratchet({"a", "c"}, path, write=True)[0]).equals(1)
+    That(read_baseline(path)[1]).equals(frozenset({"a", "b"}))
 
 
 def test_an_absent_baseline_is_refused_rather_than_read_as_clean(tmp_path: Path) -> None:
@@ -66,17 +67,17 @@ def test_an_absent_baseline_is_refused_rather_than_read_as_clean(tmp_path: Path)
     summary line from a gate that examined a clean tree.
     """
     code, lines = ratchet({"a"}, tmp_path / "nothing.txt", write=False)
-    assert code == 1
-    assert any("green over nothing" in line for line in lines)
+    That(code).equals(1)
+    needed(any("green over nothing" in line for line in lines))
 
 
 def test_an_empty_baseline_refuses_every_key(tmp_path: Path) -> None:
     """⚑⚑ EMPTY IS THE STRONGEST STATE, NOT A DEGRADED ONE — every key reads as new."""
     path = tmp_path / "empty.txt"
     write_baseline(path, set(), write=True)
-    assert read_baseline(path)[0] is BaselineState.EMPTY
-    assert ratchet({"a"}, path, write=False)[0] == 1
-    assert ratchet(set(), path, write=False)[0] == 0
+    That(read_baseline(path)[0]).is_same(BaselineState.EMPTY)
+    That(ratchet({"a"}, path, write=False)[0]).equals(1)
+    That(ratchet(set(), path, write=False)[0]).equals(0)
 
 
 def test_absent_and_empty_are_different_facts(tmp_path: Path) -> None:
@@ -89,11 +90,11 @@ def test_absent_and_empty_are_different_facts(tmp_path: Path) -> None:
     path = tmp_path / "empty.txt"
     write_baseline(path, set(), write=True)
     empty, empty_keys = read_baseline(path)
-    assert absent_keys == empty_keys == frozenset()
-    assert absent is BaselineState.ABSENT
-    assert empty is BaselineState.EMPTY
-    assert absent.is_defect
-    assert not empty.is_defect
+    holds(absent_keys == empty_keys == frozenset())
+    That(absent).is_same(BaselineState.ABSENT)
+    That(empty).is_same(BaselineState.EMPTY)
+    needed(absent.is_defect)
+    holds(not empty.is_defect)
 
 
 def test_an_unreadable_baseline_is_unread_rather_than_empty(tmp_path: Path) -> None:
@@ -104,9 +105,9 @@ def test_an_unreadable_baseline_is_unread_rather_than_empty(tmp_path: Path) -> N
     path = tmp_path / "binary.txt"
     path.write_bytes(b"\xff\xfe\x00 not utf-8")
     state, keys = read_baseline(path)
-    assert state is BaselineState.UNREAD
-    assert keys == frozenset()
-    assert ratchet({"a"}, path, write=False)[0] == 1
+    That(state).is_same(BaselineState.UNREAD)
+    That(keys).equals(frozenset())
+    That(ratchet({"a"}, path, write=False)[0]).equals(1)
 
 
 def test_write_false_is_a_no_op(tmp_path: Path) -> None:
@@ -117,7 +118,7 @@ def test_write_false_is_a_no_op(tmp_path: Path) -> None:
     """
     path = tmp_path / "unwritten.txt"
     write_baseline(path, {"a"}, write=False)
-    assert not path.exists()
+    holds(not path.exists())
 
 
 def test_a_write_confirms_what_landed(tmp_path: Path) -> None:
@@ -128,14 +129,14 @@ def test_a_write_confirms_what_landed(tmp_path: Path) -> None:
     """
     path = tmp_path / "written.txt"
     write_baseline(path, {"b", "a"}, write=True)
-    assert path.read_text(encoding="utf-8") == "a\nb\n"
+    That(path.read_text(encoding="utf-8")).equals("a\nb\n")
 
 
 def test_the_partition_separates_growth_from_paydown() -> None:
     """Growth and paydown are independent; a run can do both."""
     diff = partition({"a", "c"}, {"a", "b"})
-    assert diff == Diff(added=frozenset({"c"}), paid=frozenset({"b"}))
-    assert diff.grew
+    That(diff).equals(Diff(added=frozenset({"c"}), paid=frozenset({"b"})))
+    needed(diff.grew)
 
 
 @pytest.mark.parametrize(
@@ -155,8 +156,8 @@ def test_each_state_declares_two_independent_properties(
     ⚑⚑ A 2-BIT SPACE A BOOLEAN CANNOT CARRY. UNREAD marks without being a defect; EMPTY is
     neither. Any `!= OK` flattens it to one bit, always reading strictness as debt.
     """
-    assert state.is_defect is is_defect
-    assert state.deserves_mark is deserves_mark
+    That(state.is_defect).is_same(is_defect)
+    That(state.deserves_mark).is_same(deserves_mark)
 
 
 def test_a_relocated_finding_is_a_move_not_growth(tmp_path: Path) -> None:
@@ -170,8 +171,8 @@ def test_a_relocated_finding_is_a_move_not_growth(tmp_path: Path) -> None:
     """
     path = _base(tmp_path, {"a.py:rule1"})
     code, lines = ratchet({"b.py:rule1"}, path, write=False)
-    assert code == 0
-    assert any("MOVED" in line for line in lines)
+    That(code).equals(0)
+    needed(any("MOVED" in line for line in lines))
 
 
 def test_a_move_lowers_the_baseline(tmp_path: Path) -> None:
@@ -181,8 +182,8 @@ def test_a_move_lowers_the_baseline(tmp_path: Path) -> None:
     permanently rather than once — which is the defect the distinction exists to remove.
     """
     path = _base(tmp_path, {"a.py:rule1"})
-    assert ratchet({"b.py:rule1"}, path, write=True)[0] == 0
-    assert read_baseline(path)[1] == frozenset({"b.py:rule1"})
+    That(ratchet({"b.py:rule1"}, path, write=True)[0]).equals(0)
+    That(read_baseline(path)[1]).equals(frozenset({"b.py:rule1"}))
 
 
 def test_a_different_rule_at_a_new_path_is_growth(tmp_path: Path) -> None:
@@ -192,14 +193,14 @@ def test_a_different_rule_at_a_new_path_is_growth(tmp_path: Path) -> None:
     different path is two facts, not one relocated one — and absorbing it as a move would be
     the ratchet weakened rather than sharpened.
     """
-    assert ratchet({"b.py:rule2"}, _base(tmp_path, {"a.py:rule1"}), write=False)[0] == 1
+    That(ratchet({"b.py:rule2"}, _base(tmp_path, {"a.py:rule1"}), write=False)[0]).equals(1)
 
 
 def test_a_move_alongside_growth_still_refuses(tmp_path: Path) -> None:
     """⚑ Recognising the move must not launder the growth beside it."""
     path = _base(tmp_path, {"a.py:rule1"})
-    assert ratchet({"b.py:rule1", "c.py:new"}, path, write=True)[0] == 1
-    assert read_baseline(path)[1] == frozenset({"a.py:rule1"})
+    That(ratchet({"b.py:rule1", "c.py:new"}, path, write=True)[0]).equals(1)
+    That(read_baseline(path)[1]).equals(frozenset({"a.py:rule1"}))
 
 
 def test_one_retirement_cannot_absolve_two_arrivals(tmp_path: Path) -> None:
@@ -210,8 +211,8 @@ def test_one_retirement_cannot_absolve_two_arrivals(tmp_path: Path) -> None:
     about by the peer that hit it on its first live run. A move is ONE-TO-ONE.
     """
     path = _base(tmp_path, {"a.py:rule1"})
-    assert ratchet({"b.py:rule1", "z.py:rule1"}, path, write=True)[0] == 1
-    assert read_baseline(path)[1] == frozenset({"a.py:rule1"})
+    That(ratchet({"b.py:rule1", "z.py:rule1"}, path, write=True)[0]).equals(1)
+    That(read_baseline(path)[1]).equals(frozenset({"a.py:rule1"}))
 
 
 def test_a_shared_rule_at_an_unrelated_path_is_not_a_move(tmp_path: Path) -> None:
@@ -222,7 +223,7 @@ def test_a_shared_rule_at_an_unrelated_path_is_not_a_move(tmp_path: Path) -> Non
     also demands a plausible path move — a split into a directory, or a rename within one.
     """
     path = _base(tmp_path, {"a.py:rule1"})
-    assert ratchet({"q/z.py:rule1"}, path, write=True)[0] == 1
+    That(ratchet({"q/z.py:rule1"}, path, write=True)[0]).equals(1)
 
 
 def test_two_findings_relocating_together_are_two_moves(tmp_path: Path) -> None:
@@ -232,7 +233,7 @@ def test_two_findings_relocating_together_are_two_moves(tmp_path: Path) -> None:
     keys and adds two; distinct identities pair independently, so this is churn, not growth.
     """
     path = _base(tmp_path, {"pkg/a.py:rule1", "pkg/b.py:rule2"})
-    assert ratchet({"pkg/x.py:rule1", "pkg/y.py:rule2"}, path, write=True)[0] == 0
+    That(ratchet({"pkg/x.py:rule1", "pkg/y.py:rule2"}, path, write=True)[0]).equals(0)
 
 
 def test_fan_out_refusal_is_unconditional_not_a_mode(tmp_path: Path) -> None:
@@ -252,8 +253,8 @@ def test_fan_out_refusal_is_unconditional_not_a_mode(tmp_path: Path) -> None:
     as to check the behaviour.
     """
     path = _base(tmp_path, {"a.py:rule1"})
-    assert ratchet({"b.py:rule1", "z.py:rule1"}, path, write=True)[0] == 1
-    assert "MOVED" not in " ".join(ratchet({"b.py:rule1", "z.py:rule1"}, path, write=False)[1])
+    That(ratchet({"b.py:rule1", "z.py:rule1"}, path, write=True)[0]).equals(1)
+    Having(" ".join(ratchet({"b.py:rule1", "z.py:rule1"}, path, write=False)[1])).lacks("MOVED")
 
 
 def test_an_ambiguous_refusal_is_marked_suspect() -> None:
@@ -264,8 +265,8 @@ def test_an_ambiguous_refusal_is_marked_suspect() -> None:
     transcript needs "I refused this and could not have told you it was real" apart from
     "this is new debt".
     """
-    assert partition({"b.py:rule1", "z.py:rule1"}, {"a.py:rule1"}).suspect == frozenset(
-        {"b.py:rule1", "z.py:rule1"}
+    That(partition({"b.py:rule1", "z.py:rule1"}, {"a.py:rule1"}).suspect).equals(
+        frozenset({"b.py:rule1", "z.py:rule1"})
     )
 
 
@@ -277,7 +278,7 @@ def test_an_unambiguous_refusal_is_not_suspect() -> None:
     `suspect` a synonym for `added`, which is the failure mode of every added state that
     was not F-armed.
     """
-    assert partition({"q/z.py:rule1"}, {"a.py:rule1"}).suspect == frozenset()
+    That(partition({"q/z.py:rule1"}, {"a.py:rule1"}).suspect).equals(frozenset())
 
 
 def test_suspect_never_softens_the_verdict(tmp_path: Path) -> None:
@@ -290,9 +291,9 @@ def test_suspect_never_softens_the_verdict(tmp_path: Path) -> None:
     """
     path = _base(tmp_path, {"a.py:rule1"})
     code, lines = ratchet({"b.py:rule1", "z.py:rule1"}, path, write=True)
-    assert code == 1
-    assert any("AMBIGUOUS" in line for line in lines)
-    assert read_baseline(path)[1] == frozenset({"a.py:rule1"})
+    That(code).equals(1)
+    needed(any("AMBIGUOUS" in line for line in lines))
+    That(read_baseline(path)[1]).equals(frozenset({"a.py:rule1"}))
 
 
 def test_a_comment_line_in_the_baseline_is_not_a_key(tmp_path: Path) -> None:
@@ -309,7 +310,7 @@ def test_a_comment_line_in_the_baseline_is_not_a_key(tmp_path: Path) -> None:
     """
     path = tmp_path / "b.txt"
     path.write_text("# a note\na.py:rule1\n#another\nb.py:rule2\n", encoding="utf-8")
-    assert read_baseline(path)[1] == frozenset({"a.py:rule1", "b.py:rule2"})
+    That(read_baseline(path)[1]).equals(frozenset({"a.py:rule1", "b.py:rule2"}))
 
 
 def test_a_baseline_of_only_comments_reads_empty_not_ok(tmp_path: Path) -> None:
@@ -322,8 +323,8 @@ def test_a_baseline_of_only_comments_reads_empty_not_ok(tmp_path: Path) -> None:
     path = tmp_path / "b.txt"
     path.write_text("# everything paid down\n", encoding="utf-8")
     state, keys = read_baseline(path)
-    assert not keys
-    assert state is BaselineState.EMPTY
+    holds(not keys)
+    That(state).is_same(BaselineState.EMPTY)
 
 
 def test_a_fan_out_pairs_no_move_and_refuses_every_arrival() -> None:
@@ -335,8 +336,8 @@ def test_a_fan_out_pairs_no_move_and_refuses_every_arrival() -> None:
     never matched the report's `MOVED`, so the report was unguarded.
     """
     diff = partition({"b.py:rule1", "z.py:rule1"}, {"a.py:rule1"})
-    assert diff.moved == frozenset()
-    assert diff.added == frozenset({"b.py:rule1", "z.py:rule1"})
+    That(diff.moved).equals(frozenset())
+    That(diff.added).equals(frozenset({"b.py:rule1", "z.py:rule1"}))
 
 
 def test_two_retirements_and_one_arrival_pair_no_move(tmp_path: Path) -> None:
@@ -348,9 +349,9 @@ def test_two_retirements_and_one_arrival_pair_no_move(tmp_path: Path) -> None:
     """
     path = _base(tmp_path, {"a.py:rule1", "b.py:rule1"})
     code, lines = ratchet({"c.py:rule1"}, path, write=False)
-    assert code == 1
-    assert "MOVED" not in " ".join(lines)
-    assert partition({"c.py:rule1"}, {"a.py:rule1", "b.py:rule1"}).moved == frozenset()
+    That(code).equals(1)
+    Having(" ".join(lines)).lacks("MOVED")
+    That(partition({"c.py:rule1"}, {"a.py:rule1", "b.py:rule1"}).moved).equals(frozenset())
 
 
 def test_an_ambiguous_refusal_still_counts_as_growth() -> None:
@@ -360,5 +361,5 @@ def test_an_ambiguous_refusal_still_counts_as_growth() -> None:
     a fan-out, so a caller asking the Diff instead of the exit code would be told nothing grew.
     """
     diff = partition({"b.py:rule1", "z.py:rule1"}, {"a.py:rule1"})
-    assert diff.suspect == diff.added
-    assert diff.grew
+    That(diff.suspect).equals(diff.added)
+    needed(diff.grew)

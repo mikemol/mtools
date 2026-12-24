@@ -15,6 +15,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from mikemol.expect import Having, That
 from mikemol.procrun.proc import capture
 
 # ⚑ THE DECLARED STATUS, WRITTEN HERE RATHER THAN IMPORTED: an import of a constant HEAD lacks
@@ -77,17 +78,17 @@ def test_a_relative_ruff_bin_is_anchored_where_it_was_named(tmp_path: Path) -> N
     (dist / "clean.py").write_text(_CLEAN_SOURCE, encoding="utf-8")
     relative = os.path.relpath(_real_ruff(), start=tmp_path)
     proc = _run(dist, relative, "--init-absent", cwd=tmp_path)
-    assert proc.returncode == _PASSED, proc.stderr
-    assert "minted" in proc.stdout
+    That(proc.returncode).equals(_PASSED, proc.stderr)
+    Having(proc.stdout).contains("minted")
 
 
 def test_a_missing_ruff_refuses_by_name_without_a_traceback(tmp_path: Path) -> None:
     """A missing ruff refuses with its own status, names both supplies, and prints no traceback."""
     proc = _run(tmp_path, None)
-    assert proc.returncode == _CANNOT_CENSUS, proc.stderr
-    assert _TRACEBACK not in proc.stderr
-    assert str(tmp_path / ".venv" / "bin" / "ruff") in proc.stderr
-    assert _SUPPLY_ENV in proc.stderr
+    That(proc.returncode).equals(_CANNOT_CENSUS, proc.stderr)
+    Having(proc.stderr).lacks(_TRACEBACK)
+    Having(proc.stderr).contains(str(tmp_path / ".venv" / "bin" / "ruff"))
+    Having(proc.stderr).contains(_SUPPLY_ENV)
 
 
 def test_a_present_ruff_gives_a_normal_census(tmp_path: Path) -> None:
@@ -97,8 +98,8 @@ def test_a_present_ruff_gives_a_normal_census(tmp_path: Path) -> None:
     # host venv's: the sandbox venv carries no ruff binary.
     ruff = os.environ.get(_CONTROL_ENV) or str(Path(sys.executable).parent / "ruff")
     proc = _run(tmp_path, ruff, "--init-absent")
-    assert proc.returncode == _PASSED, proc.stderr
-    assert "minted" in proc.stdout
+    That(proc.returncode).equals(_PASSED, proc.stderr)
+    Having(proc.stdout).contains("minted")
 
 
 def test_a_non_executable_ruff_refuses_by_name(tmp_path: Path) -> None:
@@ -107,9 +108,9 @@ def test_a_non_executable_ruff_refuses_by_name(tmp_path: Path) -> None:
     ruff.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     ruff.chmod(_NOT_EXECUTABLE)
     proc = _run(tmp_path, str(ruff))
-    assert proc.returncode == _CANNOT_CENSUS, proc.stderr
-    assert _TRACEBACK not in proc.stderr
-    assert str(ruff) in proc.stderr
+    That(proc.returncode).equals(_CANNOT_CENSUS, proc.stderr)
+    Having(proc.stderr).lacks(_TRACEBACK)
+    Having(proc.stderr).contains(str(ruff))
 
 
 def test_an_unexpected_ruff_exit_refuses_through_the_cli(tmp_path: Path) -> None:
@@ -118,5 +119,5 @@ def test_an_unexpected_ruff_exit_refuses_through_the_cli(tmp_path: Path) -> None
     ruff.write_text("#!/bin/sh\nexit 2\n", encoding="utf-8")
     ruff.chmod(_EXECUTABLE)
     proc = _run(tmp_path, str(ruff))
-    assert proc.returncode == _CANNOT_CENSUS, proc.stderr
-    assert _TRACEBACK not in proc.stderr
+    That(proc.returncode).equals(_CANNOT_CENSUS, proc.stderr)
+    Having(proc.stderr).lacks(_TRACEBACK)

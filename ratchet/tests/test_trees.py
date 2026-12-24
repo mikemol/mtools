@@ -17,6 +17,7 @@ import json
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.ratchet import declaration
 
@@ -35,7 +36,7 @@ def _trees(listed: object) -> dict[str, object]:
 
 def test_the_default_trees_are_the_four_pycheck_always_judged() -> None:
     """The fallback a repository without a declaration holds, in the order pycheck names them."""
-    assert declaration.DEFAULT_TREES == ("src", "tests", "checks", "tools")
+    That(declaration.DEFAULT_TREES).equals(("src", "tests", "checks", "tools"))
 
 
 def test_a_declared_list_is_read_in_the_order_it_is_written(tmp_path: Path) -> None:
@@ -43,15 +44,15 @@ def test_a_declared_list_is_read_in_the_order_it_is_written(tmp_path: Path) -> N
     _declare(tmp_path, _trees(["tools", "src", "tests/unit"]))
     text = (tmp_path / declaration.NAME).read_text(encoding="utf-8")
     want = declaration.Trees(("tools", "src", "tests/unit"), declared=True)
-    assert declaration.read_trees(tmp_path) == want
-    assert declaration.trees_in(text) == want
+    That(declaration.read_trees(tmp_path)).equals(want)
+    That(declaration.trees_in(text)).equals(want)
 
 
 def test_trees_that_only_share_a_name_prefix_do_not_overlap(tmp_path: Path) -> None:
     """`src` and `src2` and `srcs/x` are three different trees; overlap is by path part."""
     _declare(tmp_path, _trees(["src", "src2", "srcs/x"]))
     want = declaration.Trees(("src", "src2", "srcs/x"), declared=True)
-    assert declaration.read_trees(tmp_path) == want
+    That(declaration.read_trees(tmp_path)).equals(want)
 
 
 def test_nothing_declared_is_the_default_four_marked_as_defaulted(tmp_path: Path) -> None:
@@ -61,20 +62,22 @@ def test_nothing_declared_is_the_default_four_marked_as_defaulted(tmp_path: Path
     kept only where it does.
     """
     fallback = declaration.Trees(declaration.DEFAULT_TREES, declared=False)
-    assert declaration.read_trees(tmp_path) == fallback
+    That(declaration.read_trees(tmp_path)).equals(fallback)
     (tmp_path / declaration.NAME).write_text('{"ratchets": []}', encoding="utf-8")
-    assert declaration.read_trees(tmp_path) == fallback
+    That(declaration.read_trees(tmp_path)).equals(fallback)
     _declare(tmp_path, {})
-    assert declaration.read_trees(tmp_path) == fallback
-    assert declaration.trees_in('{"ratchets": []}') == fallback
-    assert declaration.trees_in('{"ratchets": [], "pycheck": {}}') == fallback
+    That(declaration.read_trees(tmp_path)).equals(fallback)
+    That(declaration.trees_in('{"ratchets": []}')).equals(fallback)
+    That(declaration.trees_in('{"ratchets": [], "pycheck": {}}')).equals(fallback)
 
 
 def test_a_declared_list_equal_to_the_default_four_is_still_declared() -> None:
     """Listing the four is a declaration: each must then exist, which defaulting never asks."""
     body: dict[str, object] = {"ratchets": [], "pycheck": _trees(list(declaration.DEFAULT_TREES))}
     text = json.dumps(body)
-    assert declaration.trees_in(text) == declaration.Trees(declaration.DEFAULT_TREES, declared=True)
+    That(declaration.trees_in(text)).equals(
+        declaration.Trees(declaration.DEFAULT_TREES, declared=True)
+    )
 
 
 @pytest.mark.parametrize("block", [[], "src", 3, ["src"]])
@@ -157,7 +160,7 @@ def test_the_trees_do_not_change_what_the_census_reads_as_ratchets(tmp_path: Pat
     """The ratchet list is read as before with the block beside it, valid or not."""
     body = {"ratchets": [{"path": "a.txt", "kind": "baseline"}], "pycheck": {"trees": ["src"]}}
     (tmp_path / declaration.NAME).write_text(json.dumps(body), encoding="utf-8")
-    assert declaration.read(tmp_path) == [declaration.Declared("a.txt", "baseline")]
+    That(declaration.read(tmp_path)).equals([declaration.Declared("a.txt", "baseline")])
     body["pycheck"] = {"trees": []}
     (tmp_path / declaration.NAME).write_text(json.dumps(body), encoding="utf-8")
-    assert declaration.read(tmp_path) == [declaration.Declared("a.txt", "baseline")]
+    That(declaration.read(tmp_path)).equals([declaration.Declared("a.txt", "baseline")])

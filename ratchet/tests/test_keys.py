@@ -16,6 +16,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.ratchet import cli, core
 
@@ -118,52 +119,52 @@ def test_the_default_schema_partitions_ruff_keys_as_before() -> None:
     """Declaring `ruff` yields exactly the undeclared partition over a ruff population."""
     current = RUFF_POPULATION - {RUFF_OLD} | {RUFF_NEW}
     declared = _partition(current, RUFF_POPULATION, RUFF)
-    assert declared == core.partition(current, RUFF_POPULATION)
-    assert declared.moved == frozenset({(RUFF_OLD, RUFF_NEW)})
-    assert not declared.added
+    That(declared).equals(core.partition(current, RUFF_POPULATION))
+    That(declared.moved).equals(frozenset({(RUFF_OLD, RUFF_NEW)}))
+    holds(not declared.added)
 
 
 def test_the_cli_round_trips_ruff_keys_under_the_default_schema(tmp_path: Path) -> None:
     """`--key-schema ruff` mints and re-reads a ruff census, colon-bearing path included."""
     dist = _dist(tmp_path, RUFF_POPULATION)
-    assert _main([str(dist), "--key-schema", RUFF, "--init-absent"]) == PASSED
-    assert _main([str(dist), "--key-schema", RUFF]) == PASSED
-    assert core.read_baseline(dist / BASELINE_NAME)[1] == RUFF_POPULATION
+    That(_main([str(dist), "--key-schema", RUFF, "--init-absent"])).equals(PASSED)
+    That(_main([str(dist), "--key-schema", RUFF])).equals(PASSED)
+    That(core.read_baseline(dist / BASELINE_NAME)[1]).equals(RUFF_POPULATION)
 
 
 def test_a_reversed_key_relocating_is_a_move() -> None:
     """Under sumtype the path is field 1, so a renamed file pairs as a move."""
     diff = _partition(frozenset({SUM_RENAMED}), frozenset({SUM_OLD}), SUMTYPE)
-    assert diff.moved == frozenset({(SUM_OLD, SUM_RENAMED)})
-    assert not diff.added
+    That(diff.moved).equals(frozenset({(SUM_OLD, SUM_RENAMED)}))
+    holds(not diff.added)
 
 
 def test_a_reversed_key_with_a_new_name_is_growth_not_a_move() -> None:
     """Under discharge a different leading name in the same file is new debt, not churn."""
     diff = _partition(frozenset({SUM_OTHER_NAME_SAME_FILE}), frozenset({SUM_OLD}), DISCHARGE)
-    assert diff.added == frozenset({SUM_OTHER_NAME_SAME_FILE})
-    assert not diff.moved
+    That(diff.added).equals(frozenset({SUM_OTHER_NAME_SAME_FILE}))
+    holds(not diff.moved)
 
 
 def test_a_triple_sharing_its_middle_field_relocates_as_a_move() -> None:
     """Positive control: a ban triple whose identity is intact pairs across a move."""
     diff = _partition(frozenset({BAN_SAME_MIDDLE}), frozenset({BAN_OLD}), BAN)
-    assert diff.moved == frozenset({(BAN_OLD, BAN_SAME_MIDDLE)})
-    assert not diff.added
+    That(diff.moved).equals(frozenset({(BAN_OLD, BAN_SAME_MIDDLE)}))
+    holds(not diff.added)
 
 
 def test_ban_triples_differing_in_the_middle_do_not_collide() -> None:
     """Two ban triples sharing only the last field are growth, not a move."""
     diff = _partition(frozenset({BAN_OTHER_MIDDLE}), frozenset({BAN_OLD}), BAN)
-    assert diff.added == frozenset({BAN_OTHER_MIDDLE})
-    assert not diff.moved
+    That(diff.added).equals(frozenset({BAN_OTHER_MIDDLE}))
+    holds(not diff.moved)
 
 
 def test_claims_triples_differing_in_the_middle_do_not_collide() -> None:
     """Two claims triples sharing only the last field are growth, not a move."""
     diff = _partition(frozenset({CLAIMS_OTHER_MIDDLE}), frozenset({CLAIMS_OLD}), CLAIMS)
-    assert diff.added == frozenset({CLAIMS_OTHER_MIDDLE})
-    assert not diff.moved
+    That(diff.added).equals(frozenset({CLAIMS_OTHER_MIDDLE}))
+    holds(not diff.moved)
 
 
 def test_a_malformed_key_is_refused_by_the_ratchet(tmp_path: Path) -> None:
@@ -172,9 +173,9 @@ def test_a_malformed_key_is_refused_by_the_ratchet(tmp_path: Path) -> None:
     path.write_text(f"{BAN_OLD}\n", encoding="utf-8")
     good_code, _good_lines = _ratchet(frozenset({BAN_OLD}), path, BAN)
     bad_code, bad_lines = _ratchet(frozenset({BAN_OLD, BAN_PAIR}), path, BAN)
-    assert good_code == PASSED
-    assert bad_code == REFUSED
-    assert any(MALFORMED_NAME in line and BAN_PAIR in line for line in bad_lines)
+    That(good_code).equals(PASSED)
+    That(bad_code).equals(REFUSED)
+    needed(any(MALFORMED_NAME in line and BAN_PAIR in line for line in bad_lines))
 
 
 def test_a_malformed_census_is_refused_by_the_cli(
@@ -182,6 +183,6 @@ def test_a_malformed_census_is_refused_by_the_cli(
 ) -> None:
     """A ruff key under a `::` schema is refused by name, and nothing is minted."""
     dist = _dist(tmp_path, frozenset({RUFF_UNDER_PUBLIC}))
-    assert _main([str(dist), "--key-schema", PUBLIC, "--init-absent"]) == REFUSED
-    assert MALFORMED_NAME in capsys.readouterr().err
-    assert not (dist / BASELINE_NAME).exists()
+    That(_main([str(dist), "--key-schema", PUBLIC, "--init-absent"])).equals(REFUSED)
+    Having(capsys.readouterr().err).contains(MALFORMED_NAME)
+    holds(not (dist / BASELINE_NAME).exists())

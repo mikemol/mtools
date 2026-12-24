@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 from mikemol.procrun.proc import capture
 
 from mikemol.ratchet import cli, fleetcensus
@@ -36,10 +37,12 @@ def test_a_glob_counts_once_in_the_exemption_row_and_per_tracked_file_in_the_exp
 ) -> None:
     """Two rules on one glob are 2 plain; the glob matching three tracked files is 6 expanded."""
     _put(tmp_path / "alpha" / "pyproject.toml", _GLOB)
-    assert _lines(tmp_path / "alpha", _TRACKED) == [
-        f"alpha pyproject.toml exemption value={_PLAIN_VALUE} floor=0",
-        f"alpha pyproject.toml exemption-expanded value={_EXPANDED_VALUE} floor=0",
-    ]
+    That(_lines(tmp_path / "alpha", _TRACKED)).equals(
+        [
+            f"alpha pyproject.toml exemption value={_PLAIN_VALUE} floor=0",
+            f"alpha pyproject.toml exemption-expanded value={_EXPANDED_VALUE} floor=0",
+        ]
+    )
 
 
 def test_a_listing_with_no_file_the_glob_matches_still_has_an_expanded_row_at_the_plain_count(
@@ -47,17 +50,19 @@ def test_a_listing_with_no_file_the_glob_matches_still_has_an_expanded_row_at_th
 ) -> None:
     """The listing is known and empty: the expanded row is there, a glob counting as its rules."""
     _put(tmp_path / "alpha" / "pyproject.toml", _GLOB)
-    assert _lines(tmp_path / "alpha", []) == [
-        f"alpha pyproject.toml exemption value={_PLAIN_VALUE} floor=0",
-        f"alpha pyproject.toml exemption-expanded value={_PLAIN_VALUE} floor=0",
-    ]
+    That(_lines(tmp_path / "alpha", [])).equals(
+        [
+            f"alpha pyproject.toml exemption value={_PLAIN_VALUE} floor=0",
+            f"alpha pyproject.toml exemption-expanded value={_PLAIN_VALUE} floor=0",
+        ]
+    )
 
 
 def test_a_census_asks_its_lister_for_each_repositorys_files(tmp_path: Path) -> None:
     """The lister is the seam: the files it returns are the ones the expanded row counts."""
     _put(tmp_path / "alpha" / "pyproject.toml", _GLOB)
     rows = fleetcensus.census(tmp_path, lister=lambda _repo: _TRACKED)
-    assert [row.value for row in rows if row.kind == fleetcensus.EXPANDED] == [_EXPANDED_VALUE]
+    That([row.value for row in rows if row.kind == fleetcensus.EXPANDED]).equals([_EXPANDED_VALUE])
 
 
 def test_the_census_command_hands_its_lister_the_repository_it_was_given(
@@ -66,11 +71,13 @@ def test_the_census_command_hands_its_lister_the_repository_it_was_given(
     """`--repo` censuses one repository with the files its lister names, not the index's."""
     _put(tmp_path / "alpha" / "pyproject.toml", _GLOB)
     argv = ["--repo", str(tmp_path / "alpha")]
-    assert cli.census_main(argv, lister=lambda _repo: _TRACKED) == 0
+    That(cli.census_main(argv, lister=lambda _repo: _TRACKED)).equals(0)
     shown = capsys.readouterr().out
-    assert f"alpha pyproject.toml exemption-expanded value={_EXPANDED_VALUE} floor=0" in shown
-    assert cli.census_main(["--repo", str(tmp_path / "alpha")], lister=lambda _repo: []) == 0
-    assert f"exemption-expanded value={_PLAIN_VALUE} floor=0" in capsys.readouterr().out
+    Having(shown).contains(
+        f"alpha pyproject.toml exemption-expanded value={_EXPANDED_VALUE} floor=0"
+    )
+    That(cli.census_main(["--repo", str(tmp_path / "alpha")], lister=lambda _repo: [])).equals(0)
+    Having(capsys.readouterr().out).contains(f"exemption-expanded value={_PLAIN_VALUE} floor=0")
 
 
 def test_a_pyproject_in_a_subdirectory_matches_the_tracked_files_under_its_own_directory(
@@ -79,10 +86,12 @@ def test_a_pyproject_in_a_subdirectory_matches_the_tracked_files_under_its_own_d
     """`sub/pyproject.toml`'s `tests/*.py` matches `sub/tests/*.py` only, not `other/tests/x.py`."""
     _put(tmp_path / "alpha" / "sub" / "pyproject.toml", _GLOB)
     tracked = ["sub/tests/a.py", "sub/tests/b.py", "other/tests/x.py", "tests/y.py"]
-    assert _lines(tmp_path / "alpha", tracked) == [
-        f"alpha sub/pyproject.toml exemption value={_PLAIN_VALUE} floor=0",
-        f"alpha sub/pyproject.toml exemption-expanded value={_SUBDIR_VALUE} floor=0",
-    ]
+    That(_lines(tmp_path / "alpha", tracked)).equals(
+        [
+            f"alpha sub/pyproject.toml exemption value={_PLAIN_VALUE} floor=0",
+            f"alpha sub/pyproject.toml exemption-expanded value={_SUBDIR_VALUE} floor=0",
+        ]
+    )
 
 
 def _commit(repo: Path, message: str) -> None:
@@ -113,7 +122,7 @@ def test_the_tracked_files_are_what_git_lists_and_a_non_checkout_is_an_error(
         fleetcensus.listing_of_index(repo)
     capture(["git", "init", "-q", "."], cwd=repo)
     capture(["git", "add", "--", "tests/a.py", "pyproject.toml"], cwd=repo)
-    assert fleetcensus.listing_of_index(repo) == ["pyproject.toml", "tests/a.py"]
+    That(fleetcensus.listing_of_index(repo)).equals(["pyproject.toml", "tests/a.py"])
 
 
 def test_a_revision_is_listed_from_its_tree_and_not_from_the_index_or_the_working_tree(
@@ -127,8 +136,8 @@ def test_a_revision_is_listed_from_its_tree_and_not_from_the_index_or_the_workin
     _commit(repo, "one")
     _put(repo / "tests" / "b.py", "x = 2\n")
     capture(["git", "add", "--", "tests/b.py"], cwd=repo)
-    assert fleetcensus.listing_at(repo, "HEAD") == ["tests/a.py"]
-    assert fleetcensus.listing_of_index(repo) == ["tests/a.py", "tests/b.py"]
+    That(fleetcensus.listing_at(repo, "HEAD")).equals(["tests/a.py"])
+    That(fleetcensus.listing_of_index(repo)).equals(["tests/a.py", "tests/b.py"])
 
 
 def test_an_unknown_revision_is_an_error_that_says_what_git_said(tmp_path: Path) -> None:
@@ -146,7 +155,7 @@ def test_an_empty_revision_is_an_error_and_never_the_index(tmp_path: Path) -> No
     _put(repo / "tests" / "a.py", "x = 1\n")
     capture(["git", "init", "-q", "."], cwd=repo)
     capture(["git", "add", "--", "tests/a.py"], cwd=repo)
-    assert fleetcensus.listing_of_index(repo) == ["tests/a.py"]
+    That(fleetcensus.listing_of_index(repo)).equals(["tests/a.py"])
     with pytest.raises(fleetcensus.ListingError, match=r"ls-tree failed"):
         fleetcensus.listing_at(repo, "")
 
@@ -155,7 +164,7 @@ def test_a_listing_file_is_read_back_and_a_missing_one_is_an_error(tmp_path: Pat
     """The file a caller writes from `git ls-tree -z` is split on NUL; absent, it raises."""
     listing = tmp_path / "files.z"
     listing.write_text("tests/a.py\0src/b.py\0", encoding="utf-8")
-    assert fleetcensus.read_listing(listing) == ["tests/a.py", "src/b.py"]
+    That(fleetcensus.read_listing(listing)).equals(["tests/a.py", "src/b.py"])
     with pytest.raises(fleetcensus.ListingError, match="cannot read the listing"):
         fleetcensus.read_listing(tmp_path / "absent.z")
 
@@ -174,4 +183,4 @@ def test_an_unreadable_pyproject_is_unread_in_the_expanded_row_too(
     pairs = [
         (row.kind, row.value) for row in rows if row.kind in {"exemption", fleetcensus.EXPANDED}
     ]
-    assert pairs == [("exemption", None), (fleetcensus.EXPANDED, None)]
+    That(pairs).equals([("exemption", None), (fleetcensus.EXPANDED, None)])

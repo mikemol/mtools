@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.ratchet import cli, fleetcensus
 
 if TYPE_CHECKING:
@@ -31,12 +33,14 @@ def test_each_ratchet_file_is_listed_with_repo_path_kind_value_and_floor(tmp_pat
     """Both repositories, the dot-directory ledger, the unread file; prose is not a ratchet."""
     _fleet(tmp_path)
     lines = [row.line() for row in fleetcensus.census(tmp_path, lister=lambda _repo: [])]
-    assert lines == [
-        "alpha .claude/debt-ledger.json debt value=0 floor=0 guessed=1",
-        "alpha baselines/ruff-baseline.json baseline value=1 floor=0 sum=2 guessed=1",
-        "beta broken-baseline.json baseline value=UNREAD floor=0 guessed=1",
-        "beta ratchet-preview.txt preview value=2 floor=0 guessed=1",
-    ]
+    That(lines).equals(
+        [
+            "alpha .claude/debt-ledger.json debt value=0 floor=0 guessed=1",
+            "alpha baselines/ruff-baseline.json baseline value=1 floor=0 sum=2 guessed=1",
+            "beta broken-baseline.json baseline value=UNREAD floor=0 guessed=1",
+            "beta ratchet-preview.txt preview value=2 floor=0 guessed=1",
+        ]
+    )
 
 
 def test_clones_worktrees_and_build_trees_are_not_counted_twice(tmp_path: Path) -> None:
@@ -49,8 +53,8 @@ def test_clones_worktrees_and_build_trees_are_not_counted_twice(tmp_path: Path) 
     _put(tmp_path / "alpha" / "a" / "b" / "c" / "d" / "e" / "deep-baseline.json", '{"x": 1}')
     rows = fleetcensus.census(tmp_path, lister=lambda _repo: [])
     paths = {row.ratchet for row in rows}
-    assert {row.repo for row in rows} == {"alpha", "beta"}
-    assert not any("worktrees" in p or "bazel-bin" in p or "deep-baseline" in p for p in paths)
+    That({row.repo for row in rows}).equals({"alpha", "beta"})
+    holds(not any("worktrees" in p or "bazel-bin" in p or "deep-baseline" in p for p in paths))
 
 
 def test_staging_and_archive_directories_hold_no_ratchets_and_are_not_repositories(
@@ -59,14 +63,16 @@ def test_staging_and_archive_directories_hold_no_ratchets_and_are_not_repositori
     """W1956: scratch, tmp and a session export add nothing; the real rows are unchanged."""
     _fleet(tmp_path)
     before = [row.line() for row in fleetcensus.census(tmp_path, lister=lambda _repo: [])]
-    assert before
+    before = needed(before)
     _put(tmp_path / "tmp" / "cone_vm" / "tests" / "repl_baseline.txt", "a\nb\n")
     _put(tmp_path / "gamma" / "scratch" / "eliza" / "baseline_5KB.json", '{"x": 1}')
     archive = tmp_path / "cotype" / "cotype_session_export_1" / "cotype_working"
     _put(archive / "c_eps_01_baseline.json", '{"x": 1}')
     _put(tmp_path / "gamma" / "debt-resolutions.json", '{"mod": "file.py", "other": "x.py"}')
     _put(tmp_path / "old_session_export_2" / "m_baseline.json", '{"x": 1}')
-    assert [row.line() for row in fleetcensus.census(tmp_path, lister=lambda _repo: [])] == before
+    That([row.line() for row in fleetcensus.census(tmp_path, lister=lambda _repo: [])]).equals(
+        before
+    )
 
 
 def test_a_gate_censuses_its_own_repository_and_reads_no_sibling(
@@ -75,14 +81,16 @@ def test_a_gate_censuses_its_own_repository_and_reads_no_sibling(
     """W1923: `census --repo DIR` lists DIR alone, never the repositories beside it."""
     _fleet(tmp_path)
     lines = [row.line() for row in fleetcensus.census_repo(tmp_path / "beta", [])]
-    assert lines == [
-        "beta broken-baseline.json baseline value=UNREAD floor=0 guessed=1",
-        "beta ratchet-preview.txt preview value=2 floor=0 guessed=1",
-    ]
-    assert cli.census_main(["--repo", str(tmp_path / "beta")], lister=lambda _repo: []) == 0
+    That(lines).equals(
+        [
+            "beta broken-baseline.json baseline value=UNREAD floor=0 guessed=1",
+            "beta ratchet-preview.txt preview value=2 floor=0 guessed=1",
+        ]
+    )
+    That(cli.census_main(["--repo", str(tmp_path / "beta")], lister=lambda _repo: [])).equals(0)
     out = capsys.readouterr().out.splitlines()
-    assert not any(line.startswith("alpha ") for line in out)
-    assert out[-1] == "# 2 ratchet file(s), 1 unread"
+    holds(not any(line.startswith("alpha ") for line in out))
+    That(out[-1]).equals("# 2 ratchet file(s), 1 unread")
 
 
 def test_the_command_prints_the_rows_and_the_counts(
@@ -90,10 +98,10 @@ def test_the_command_prints_the_rows_and_the_counts(
 ) -> None:
     """`census ROOT` lists the rows and ends with how many files and how many were unread."""
     _fleet(tmp_path)
-    assert cli.census_main([str(tmp_path)], lister=lambda _repo: []) == 0
+    That(cli.census_main([str(tmp_path)], lister=lambda _repo: [])).equals(0)
     out = capsys.readouterr().out.splitlines()
-    assert out[-1] == "# 4 ratchet file(s), 1 unread"
-    assert "beta ratchet-preview.txt preview value=2 floor=0 guessed=1" in out
+    That(out[-1]).equals("# 4 ratchet file(s), 1 unread")
+    Having(out).contains("beta ratchet-preview.txt preview value=2 floor=0 guessed=1")
 
 
 _CLEAN = "[tool.ruff]\nline-length = 100\n"
@@ -119,14 +127,16 @@ def test_a_pyproject_is_listed_as_an_exemption_row_and_unreadable_is_not_zero(
     _put(tmp_path / "beta" / "pyproject.toml", "[tool.ruff")
     _put(tmp_path / "gamma" / "pyproject.toml", _CLEAN)
     lines = [row.line() for row in fleetcensus.census(tmp_path, lister=lambda _repo: [])]
-    assert lines == [
-        "alpha pyproject.toml exemption value=1 floor=0",
-        "alpha pyproject.toml exemption-expanded value=1 floor=0",
-        "beta pyproject.toml exemption value=UNREAD floor=0",
-        "beta pyproject.toml exemption-expanded value=UNREAD floor=0",
-        "gamma pyproject.toml exemption value=0 floor=0",
-        "gamma pyproject.toml exemption-expanded value=0 floor=0",
-    ]
+    That(lines).equals(
+        [
+            "alpha pyproject.toml exemption value=1 floor=0",
+            "alpha pyproject.toml exemption-expanded value=1 floor=0",
+            "beta pyproject.toml exemption value=UNREAD floor=0",
+            "beta pyproject.toml exemption-expanded value=UNREAD floor=0",
+            "gamma pyproject.toml exemption value=0 floor=0",
+            "gamma pyproject.toml exemption-expanded value=0 floor=0",
+        ]
+    )
 
 
 def test_an_allowlist_entry_moved_to_per_file_ignores_reads_unchanged_never_paydown(
@@ -138,9 +148,9 @@ def test_an_allowlist_entry_moved_to_per_file_ignores_reads_unchanged_never_payd
     before = _total(tmp_path)
     _put(tmp_path / "alpha" / "ratchet-preview.txt", "k1\n")
     _put(tmp_path / "alpha" / "pyproject.toml", _EXEMPT)
-    assert _total(tmp_path) == before
+    That(_total(tmp_path)).equals(before)
     _put(tmp_path / "alpha" / "pyproject.toml", _CLEAN)
-    assert _total(tmp_path) < before
+    holds(_total(tmp_path) < before)
 
 
 def test_python_sources_report_one_suppression_row_and_a_broken_one_is_unread(
@@ -156,10 +166,9 @@ def test_python_sources_report_one_suppression_row_and_a_broken_one_is_unread(
         for row in fleetcensus.census(tmp_path, lister=lambda _repo: [])
         if row.kind == "suppression"
     ]
-    assert lines == [
-        "alpha *.py suppression value=1 floor=0",
-        "gamma *.py suppression value=UNREAD floor=0",
-    ]
+    That(lines).equals(
+        ["alpha *.py suppression value=1 floor=0", "gamma *.py suppression value=UNREAD floor=0"]
+    )
 
 
 def test_uvs_temporary_venv_directories_are_not_the_repositorys_own_sources(
@@ -176,7 +185,7 @@ def test_uvs_temporary_venv_directories_are_not_the_repositorys_own_sources(
     [row] = [
         r for r in fleetcensus.census(tmp_path, lister=lambda _repo: []) if r.kind == "suppression"
     ]
-    assert row.line() == "alpha *.py suppression value=1 floor=0"
+    That(row.line()).equals("alpha *.py suppression value=1 floor=0")
 
 
 def test_a_source_listed_by_the_walk_and_gone_by_the_read_is_skipped_not_fatal(
@@ -195,7 +204,7 @@ def test_a_source_listed_by_the_walk_and_gone_by_the_read_is_skipped_not_fatal(
 
     monkeypatch.setattr("mikemol.ratchet.fleetcensus._walk", listing)
     [row] = fleetcensus.suppression_rows(tmp_path / "alpha")
-    assert row.line() == "alpha *.py suppression value=1 floor=0"
+    That(row.line()).equals("alpha *.py suppression value=1 floor=0")
 
 
 def test_a_pyproject_listed_by_the_walk_and_gone_by_the_read_adds_no_exemption_row(
@@ -211,6 +220,6 @@ def test_a_pyproject_listed_by_the_walk_and_gone_by_the_read_adds_no_exemption_r
 
     monkeypatch.setattr("mikemol.ratchet.fleetcensus._walk", listing)
     lines = [r.line() for r in fleetcensus.exemption_rows(tmp_path / "alpha", [])]
-    assert [line for line in lines if " exemption " in line] == [
-        "alpha pyproject.toml exemption value=0 floor=0"
-    ]
+    That([line for line in lines if " exemption " in line]).equals(
+        ["alpha pyproject.toml exemption value=0 floor=0"]
+    )

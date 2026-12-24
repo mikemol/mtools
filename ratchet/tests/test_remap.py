@@ -18,6 +18,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 from mikemol.procrun.proc import capture
 
 from mikemol.ratchet import cli
@@ -60,7 +61,7 @@ def _git(root: Path, *args: str) -> None:
     and its cause could not be read from the gate's report.
     """
     proc = capture(["git", "-C", str(root), *args])
-    assert proc.returncode == 0, f"git {' '.join(args)} failed: {proc.stderr.strip()}"
+    That(proc.returncode).equals(0, f"git {' '.join(args)} failed: {proc.stderr.strip()}")
 
 
 def _commit(root: Path, **files: object) -> Path:
@@ -108,7 +109,7 @@ def _run(capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[int, str]:
 def test_an_unchanged_baseline_passes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """No diff is the trivial pass."""
     code, out = _run(capsys, "remap", str(_repo(tmp_path)), "b.json")
-    assert (code, "b.json: no changes" in out) == (CLEAN, True)
+    That((code, "b.json: no changes" in out)).equals((CLEAN, True))
 
 
 def test_a_path_only_remap_passes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -116,7 +117,7 @@ def test_a_path_only_remap_passes(tmp_path: Path, capsys: pytest.CaptureFixture[
     root = _repo(tmp_path)
     _edit(root, path="src/a/leaf.py")
     code, out = _run(capsys, "remap", str(root), "b.json")
-    assert (code, "non_path_leaf_diffs=0" in out) == (CLEAN, True)
+    That((code, "non_path_leaf_diffs=0" in out)).equals((CLEAN, True))
 
 
 def test_a_content_change_under_a_move_is_refused(
@@ -126,7 +127,7 @@ def test_a_content_change_under_a_move_is_refused(
     root = _repo(tmp_path)
     _edit(root, path="src/a/leaf.py", count=3)
     code, out = _run(capsys, "remap", str(root), "b.json")
-    assert (code, "! /entries/0/count" in out) == (REFUSED, True)
+    That((code, "! /entries/0/count" in out)).equals((REFUSED, True))
 
 
 def test_an_added_key_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -134,7 +135,7 @@ def test_an_added_key_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture[s
     root = _repo(tmp_path)
     _edit(root, extra=True)
     code, out = _run(capsys, "remap", str(root), "b.json")
-    assert (code, "! /entries/0/extra" in out) == (REFUSED, True)
+    That((code, "! /entries/0/extra" in out)).equals((REFUSED, True))
 
 
 def test_an_unreadable_side_exits_2_and_says_so(
@@ -148,7 +149,7 @@ def test_an_unreadable_side_exits_2_and_says_so(
     root = _repo(tmp_path)
     (root / "new.json").write_text("{}", encoding="utf-8")
     code, out = _run(capsys, "remap", str(root), "new.json")
-    assert (code, "new.json: error: unable to load HEAD:new.json" in out) == (UNREADABLE, True)
+    That((code, "new.json: error: unable to load HEAD:new.json" in out)).equals((UNREADABLE, True))
 
 
 def test_write_keeps_the_remap_and_discards_the_rest(
@@ -159,9 +160,8 @@ def test_write_keeps_the_remap_and_discards_the_rest(
     _edit(root, path="src/a/leaf.py", count=3, extra=True)
     code, _ = _run(capsys, "remap", str(root), "b.json", "--write")
     landed: object = json.loads((root / "b.json").read_text(encoding="utf-8"))
-    assert (code, landed) == (
-        CLEAN,
-        {"version": 1, "entries": [{"path": "src/a/leaf.py", "rule": "r1", "count": 2}]},
+    That((code, landed)).equals(
+        (CLEAN, {"version": 1, "entries": [{"path": "src/a/leaf.py", "rule": "r1", "count": 2}]})
     )
 
 
@@ -171,7 +171,7 @@ def test_the_bare_remap_does_not_mutate(tmp_path: Path, capsys: pytest.CaptureFi
     _edit(root, count=3)
     before = (root / "b.json").read_bytes()
     code, _ = _run(capsys, "remap", str(root), "b.json")
-    assert (code, (root / "b.json").read_bytes()) == (REFUSED, before)
+    That((code, (root / "b.json").read_bytes())).equals((REFUSED, before))
 
 
 def test_a_type_change_is_one_leaf(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -179,7 +179,7 @@ def test_a_type_change_is_one_leaf(tmp_path: Path, capsys: pytest.CaptureFixture
     root = _commit(tmp_path, b={"x": {"a": 1}})
     _put(root, {"x": [1]})
     code, out = _run(capsys, "remap", str(root), "b.json")
-    assert (code, "non_path_leaf_diffs=1" in out, "! /x\n" in out) == (REFUSED, True, True)
+    That((code, "non_path_leaf_diffs=1" in out, "! /x\n" in out)).equals((REFUSED, True, True))
 
 
 def test_a_deleted_path_key_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -187,7 +187,7 @@ def test_a_deleted_path_key_is_refused(tmp_path: Path, capsys: pytest.CaptureFix
     root = _repo(tmp_path)
     _put(root, {"version": 1, "entries": [{"rule": "r1", "count": 2}]})
     code, out = _run(capsys, "remap", str(root), "b.json")
-    assert (code, "! /entries/0/path" in out) == (REFUSED, True)
+    That((code, "! /entries/0/path" in out)).equals((REFUSED, True))
 
 
 def test_a_payload_under_a_path_key_is_refused_and_not_written(
@@ -202,7 +202,7 @@ def test_a_payload_under_a_path_key_is_refused_and_not_written(
     code, out = _run(capsys, "remap", str(root), "b.json")
     wcode, _ = _run(capsys, "remap", str(root), "b.json", "--write")
     landed: object = json.loads((root / "b.json").read_text(encoding="utf-8"))
-    assert (code, "! /entries/0/path" in out, wcode, landed) == (REFUSED, True, CLEAN, _BASE)
+    That((code, "! /entries/0/path" in out, wcode, landed)).equals((REFUSED, True, CLEAN, _BASE))
 
 
 def test_a_key_named_with_a_dotted_path_suffix_is_not_a_path_leaf(
@@ -212,7 +212,7 @@ def test_a_key_named_with_a_dotted_path_suffix_is_not_a_path_leaf(
     root = _commit(tmp_path, b={"x.path": "a"})
     _put(root, {"x.path": "b"})
     code, out = _run(capsys, "remap", str(root), "b.json")
-    assert (code, "! /x.path" in out) == (REFUSED, True)
+    That((code, "! /x.path" in out)).equals((REFUSED, True))
 
 
 def test_two_entries_collapsed_onto_one_path_are_refused(
@@ -225,11 +225,8 @@ def test_two_entries_collapsed_onto_one_path_are_refused(
     code, out = _run(capsys, "remap", str(root), "b.json")
     wcode, _ = _run(capsys, "remap", str(root), "b.json", "--write")
     landed: object = json.loads((root / "b.json").read_text(encoding="utf-8"))
-    assert (code, "! /entries: path collision" in out, wcode, landed) == (
-        REFUSED,
-        True,
-        REFUSED,
-        body,
+    That((code, "! /entries: path collision" in out, wcode, landed)).equals(
+        (REFUSED, True, REFUSED, body)
     )
 
 
@@ -244,7 +241,7 @@ def test_two_entries_swapping_paths_pass_as_documented_residue(
     root = _commit(tmp_path, b={"entries": [_ENTRY, _OTHER]})
     _put(root, {"entries": [{**_ENTRY, "path": "src/b.py"}, {**_OTHER, "path": "src/a.py"}]})
     code, _ = _run(capsys, "remap", str(root), "b.json")
-    assert code == CLEAN
+    That(code).equals(CLEAN)
 
 
 def test_a_rev_cannot_inject_a_git_option(
@@ -254,7 +251,7 @@ def test_a_rev_cannot_inject_a_git_option(
     root = _repo(tmp_path)
     sink = tmp_path / "sink"
     code, out = _run(capsys, "remap", str(root), "b.json", f"--rev=--output={sink}")
-    assert (code, "b.json: error:" in out, sink.exists()) == (UNREADABLE, True, False)
+    That((code, "b.json: error:" in out, sink.exists())).equals((UNREADABLE, True, False))
 
 
 def test_write_is_all_or_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -264,10 +261,8 @@ def test_write_is_all_or_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[s
     (root / "c.json").write_text("{not json", encoding="utf-8")
     before = (root / "b.json").read_bytes()
     code, out = _run(capsys, "remap", str(root), "b.json", "c.json", "--write")
-    assert (code, "c.json: error:" in out, (root / "b.json").read_bytes()) == (
-        UNREADABLE,
-        True,
-        before,
+    That((code, "c.json: error:" in out, (root / "b.json").read_bytes())).equals(
+        (UNREADABLE, True, before)
     )
 
 
@@ -281,7 +276,7 @@ def test_a_pure_reorder_is_refused_as_documented_residue(
     root = _commit(tmp_path, b={"entries": [_ENTRY, _OTHER]})
     _put(root, {"entries": [_OTHER, _ENTRY]})
     code, out = _run(capsys, "remap", str(root), "b.json")
-    assert (code, "! /entries/0/count" in out) == (REFUSED, True)
+    That((code, "! /entries/0/count" in out)).equals((REFUSED, True))
 
 
 def test_a_write_failure_on_the_second_file_leaves_the_first_untouched(
@@ -317,13 +312,15 @@ def test_a_write_failure_on_the_second_file_leaves_the_first_untouched(
             code, out = -1, str(exc)
     finally:
         sub.chmod(0o755)
-    assert (
-        code,
-        "sub/c.json: error:" in out,
-        "nothing written" in out,
-        (root / "b.json").read_bytes(),
-        sorted(p.name for p in sub.iterdir()),
-    ) == (UNREADABLE, True, True, before, ["c.json"])
+    That(
+        (
+            code,
+            "sub/c.json: error:" in out,
+            "nothing written" in out,
+            (root / "b.json").read_bytes(),
+            sorted(p.name for p in sub.iterdir()),
+        )
+    ).equals((UNREADABLE, True, True, before, ["c.json"]))
 
 
 def test_write_keeps_the_source_formatting(
@@ -335,11 +332,13 @@ def test_write_keeps_the_source_formatting(
     wide = {"version": 1, "entries": [{**_ENTRY, "count": 3}]}
     (root / "d.json").write_text(json.dumps(wide, indent=4) + "\n", encoding="utf-8")
     code, _ = _run(capsys, "remap", str(root), "b.json", "d.json", "--write")
-    assert (
-        code,
-        (root / "b.json").read_text(encoding="utf-8"),
-        (root / "d.json").read_text(encoding="utf-8"),
-    ) == (CLEAN, json.dumps(_BASE), json.dumps(_BASE, indent=4) + "\n")
+    That(
+        (
+            code,
+            (root / "b.json").read_text(encoding="utf-8"),
+            (root / "d.json").read_text(encoding="utf-8"),
+        )
+    ).equals((CLEAN, json.dumps(_BASE), json.dumps(_BASE, indent=4) + "\n"))
 
 
 _TRENDED = "ratchet-preview.txt"
@@ -360,10 +359,10 @@ def test_the_census_prints_the_trend_of_a_ratchet_over_its_commits(
     for count in (_FIRST, _SECOND, _THIRD):
         _preview(tmp_path, count)
     code, said = _run(capsys, "census", str(tmp_path), "--repo", "--trend", "3")
-    assert code == CLEAN
-    assert "value=1 floor=0 guessed=1 trend=falling" in said
+    That(code).equals(CLEAN)
+    Having(said).contains("value=1 floor=0 guessed=1 trend=falling")
     _, plain = _run(capsys, "census", str(tmp_path), "--repo")
-    assert "trend=" not in plain
+    Having(plain).lacks("trend=")
 
 
 def test_a_ratchet_that_grew_reads_rising_and_one_commit_reads_unknown(
@@ -375,5 +374,5 @@ def test_a_ratchet_that_grew_reads_rising_and_one_commit_reads_unknown(
     _, one = _run(capsys, "census", str(tmp_path), "--repo", "--trend", "3")
     _preview(tmp_path, _FIRST)
     _, two = _run(capsys, "census", str(tmp_path), "--repo", "--trend", "3")
-    assert "trend=unknown" in one
-    assert "trend=rising" in two
+    Having(one).contains("trend=unknown")
+    Having(two).contains("trend=rising")

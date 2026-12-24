@@ -13,6 +13,7 @@ import json
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.ratchet import cli, declaration, expression, fleetcensus
 
@@ -42,19 +43,19 @@ def test_a_table_is_counted_by_its_failure_columns_not_its_lines(tmp_path: Path)
     """Rows stays at the entry count; the two column expressions fall when a 1 becomes 0."""
     before = _table(tmp_path / "a.tsv", "a\t0\t0\t0\t0\n", "b\t0\t0\t1\t0\n", "c\t0\t1\t0\t0\n")
     after = _table(tmp_path / "b.tsv", "a\t0\t0\t0\t0\n", "b\t0\t0\t0\t0\n", "c\t0\t1\t0\t0\n")
-    assert expression.evaluate(before, expression.ROWS) == _ROWS
-    assert expression.evaluate(after, expression.ROWS) == _ROWS
-    assert expression.evaluate(before, expression.SUM_OF_COLUMNS, _COLUMNS) == _TWO_ONES
-    assert expression.evaluate(after, expression.SUM_OF_COLUMNS, _COLUMNS) == 1
-    assert expression.evaluate(before, expression.ROWS_WHERE_NONZERO, _COLUMNS) == _TWO_ONES
-    assert expression.evaluate(after, expression.ROWS_WHERE_NONZERO, _COLUMNS) == 1
+    That(expression.evaluate(before, expression.ROWS)).equals(_ROWS)
+    That(expression.evaluate(after, expression.ROWS)).equals(_ROWS)
+    That(expression.evaluate(before, expression.SUM_OF_COLUMNS, _COLUMNS)).equals(_TWO_ONES)
+    That(expression.evaluate(after, expression.SUM_OF_COLUMNS, _COLUMNS)).equals(1)
+    That(expression.evaluate(before, expression.ROWS_WHERE_NONZERO, _COLUMNS)).equals(_TWO_ONES)
+    That(expression.evaluate(after, expression.ROWS_WHERE_NONZERO, _COLUMNS)).equals(1)
 
 
 def test_sum_and_rows_where_nonzero_differ_when_a_row_has_two_failures(tmp_path: Path) -> None:
     """A row failing two columns is two debts under the sum and one row under the other."""
     path = _table(tmp_path / "t.tsv", "a\t1\t1\t0\t0\n", "b\t0\t0\t0\t0\n")
-    assert expression.evaluate(path, expression.SUM_OF_COLUMNS, _COLUMNS) == _TWO_ONES
-    assert expression.evaluate(path, expression.ROWS_WHERE_NONZERO, _COLUMNS) == 1
+    That(expression.evaluate(path, expression.SUM_OF_COLUMNS, _COLUMNS)).equals(_TWO_ONES)
+    That(expression.evaluate(path, expression.ROWS_WHERE_NONZERO, _COLUMNS)).equals(1)
 
 
 def test_a_name_that_is_not_a_column_or_a_bad_cell_is_refused_loudly(tmp_path: Path) -> None:
@@ -73,10 +74,12 @@ def test_a_name_that_is_not_a_column_or_a_bad_cell_is_refused_loudly(tmp_path: P
 
 def test_a_file_that_is_missing_is_unread_and_file_rule_count_is_the_sum(tmp_path: Path) -> None:
     """A missing table is None; the ruff-shaped baseline sums its counts."""
-    assert expression.evaluate(tmp_path / "gone.tsv", expression.SUM_OF_COLUMNS, _COLUMNS) is None
+    That(expression.evaluate(tmp_path / "gone.tsv", expression.SUM_OF_COLUMNS, _COLUMNS)).is_same(
+        None
+    )
     ruff = tmp_path / "ruff-baseline.json"
     ruff.write_text('{"a.py": {"E501": 2, "F401": 1}, "b.py": {"E501": 4}}', encoding="utf-8")
-    assert expression.evaluate(ruff, expression.FILE_RULE_COUNT) == _TWO_ONES + 1 + 4
+    That(expression.evaluate(ruff, expression.FILE_RULE_COUNT)).equals(_TWO_ONES + 1 + 4)
 
 
 def test_file_rule_count_of_an_empty_baseline_is_zero_and_of_a_broken_one_is_unread(
@@ -85,9 +88,9 @@ def test_file_rule_count_of_an_empty_baseline_is_zero_and_of_a_broken_one_is_unr
     """W2295 (nemik:W2115): an empty baseline is zero debt, and a rise out of it is then judged."""
     baseline = tmp_path / "mypy-baseline.json"
     baseline.write_text("{}", encoding="utf-8")
-    assert expression.evaluate(baseline, expression.FILE_RULE_COUNT) == 0
+    That(expression.evaluate(baseline, expression.FILE_RULE_COUNT)).equals(0)
     baseline.write_text("{nope", encoding="utf-8")
-    assert expression.evaluate(baseline, expression.FILE_RULE_COUNT) is None
+    That(expression.evaluate(baseline, expression.FILE_RULE_COUNT)).is_same(None)
 
 
 @pytest.mark.parametrize(
@@ -122,7 +125,7 @@ def test_the_census_uses_the_declared_expression_and_the_command_refuses_a_typo(
         "columns": _COLUMNS,
     }
     _declare(tmp_path, good)
-    assert [r.value for r in fleetcensus.census_repo(tmp_path, [])] == [1]
+    That([r.value for r in fleetcensus.census_repo(tmp_path, [])]).equals([1])
     _declare(tmp_path, {**good, "columns": ["unjudgd"]})
-    assert cli.census_main(["--repo", str(tmp_path)], lister=lambda _repo: []) == 1
-    assert "unjudgd" in capsys.readouterr().err
+    That(cli.census_main(["--repo", str(tmp_path)], lister=lambda _repo: [])).equals(1)
+    Having(capsys.readouterr().err).contains("unjudgd")

@@ -25,6 +25,7 @@ import shutil
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 from mikemol.procrun.proc import capture
 
 from mikemol.ratchet import cli, declaration, treesguard
@@ -52,7 +53,7 @@ pytestmark = pytest.mark.usefixtures("no_ambient_git")
 
 def _git(root: Path, *args: str) -> None:
     proc = capture(["git", "-C", str(root), *args])
-    assert proc.returncode == 0, f"git {' '.join(args)} failed: {proc.stderr.strip()}"
+    That(proc.returncode).equals(0, f"git {' '.join(args)} failed: {proc.stderr.strip()}")
 
 
 def _declare(root: Path, trees: list[str] | None) -> None:
@@ -84,11 +85,11 @@ def _held(root: Path, trees: list[str] | None, dirs: list[str]) -> Path:
 def test_a_kept_or_grown_list_is_clean(tmp_path: Path) -> None:
     """The positive control: the same list, a reordering and the list plus one all pass."""
     repo = _held(tmp_path, ["src", "tests"], ["src", "tests", "docs"])
-    assert cli.main(["trees", str(repo)]) == CLEAN
+    That(cli.main(["trees", str(repo)])).equals(CLEAN)
     _declare(repo, ["tests", "src"])
-    assert cli.main(["trees", str(repo)]) == CLEAN
+    That(cli.main(["trees", str(repo)])).equals(CLEAN)
     _declare(repo, ["src", "tests", "docs"])
-    assert cli.main(["trees", str(repo)]) == CLEAN
+    That(cli.main(["trees", str(repo)])).equals(CLEAN)
 
 
 def test_a_dropped_tree_that_still_exists_is_refused_and_named(
@@ -97,10 +98,10 @@ def test_a_dropped_tree_that_still_exists_is_refused_and_named(
     """Dropping one of HEAD's trees, directory kept, refuses; the line names it, not a kept one."""
     repo = _held(tmp_path, ["src", "tests", "docs"], ["src", "tests", "docs"])
     _declare(repo, ["src", "tests"])
-    assert cli.main(["trees", str(repo)]) == REFUSED
+    That(cli.main(["trees", str(repo)])).equals(REFUSED)
     out = capsys.readouterr().out
-    assert "docs" in out
-    assert "src" not in out
+    Having(out).contains("docs")
+    Having(out).lacks("src")
 
 
 def test_a_repository_without_checks_or_tools_may_declare_exactly_what_it_has(
@@ -109,7 +110,7 @@ def test_a_repository_without_checks_or_tools_may_declare_exactly_what_it_has(
     """The deadlock the first cut had: the default four are held only where they exist at HEAD."""
     repo = _held(tmp_path, None, ["src", "tests"])
     _declare(repo, ["src", "tests"])
-    assert cli.main(["trees", str(repo)]) == CLEAN
+    That(cli.main(["trees", str(repo)])).equals(CLEAN)
 
 
 def test_a_default_tree_that_exists_is_still_held_when_nothing_was_declared(
@@ -118,10 +119,10 @@ def test_a_default_tree_that_exists_is_still_held_when_nothing_was_declared(
     """The control for the case above: with `tools` present, leaving it out is a loss."""
     repo = _held(tmp_path, None, ["src", "tests", "tools"])
     _declare(repo, ["src", "tests"])
-    assert cli.main(["trees", str(repo)]) == REFUSED
-    assert "tools" in capsys.readouterr().out
+    That(cli.main(["trees", str(repo)])).equals(REFUSED)
+    Having(capsys.readouterr().out).contains("tools")
     _declare(repo, ["src", "tests", "tools"])
-    assert cli.main(["trees", str(repo)]) == CLEAN
+    That(cli.main(["trees", str(repo)])).equals(CLEAN)
 
 
 def test_a_revision_with_no_declaration_file_held_the_default_four_that_existed(
@@ -132,10 +133,10 @@ def test_a_revision_with_no_declaration_file_held_the_default_four_that_existed(
     _dirs(tmp_path, ["src", "tests", "tools"])
     _commit(tmp_path)
     _declare(tmp_path, ["src", "tests"])
-    assert cli.main(["trees", str(tmp_path)]) == REFUSED
-    assert "tools" in capsys.readouterr().out
+    That(cli.main(["trees", str(tmp_path)])).equals(REFUSED)
+    Having(capsys.readouterr().out).contains("tools")
     _declare(tmp_path, ["src", "tests", "tools"])
-    assert cli.main(["trees", str(tmp_path)]) == CLEAN
+    That(cli.main(["trees", str(tmp_path)])).equals(CLEAN)
 
 
 def test_a_declared_tree_whose_directory_goes_in_the_same_stage_may_leave_the_list(
@@ -144,9 +145,9 @@ def test_a_declared_tree_whose_directory_goes_in_the_same_stage_may_leave_the_li
     """The code went with it, so there is no hidden debt; with the directory kept it refuses."""
     repo = _held(tmp_path, ["src", "docs"], ["src", "docs"])
     _declare(repo, ["src"])
-    assert cli.main(["trees", str(repo)]) == REFUSED
+    That(cli.main(["trees", str(repo)])).equals(REFUSED)
     shutil.rmtree(repo / "docs")
-    assert cli.main(["trees", str(repo)]) == CLEAN
+    That(cli.main(["trees", str(repo)])).equals(CLEAN)
 
 
 def test_a_tree_that_was_not_at_head_was_not_judged(tmp_path: Path) -> None:
@@ -154,7 +155,7 @@ def test_a_tree_that_was_not_at_head_was_not_judged(tmp_path: Path) -> None:
     repo = _held(tmp_path, ["src", "docs"], ["src"])
     _dirs(repo, ["docs"])
     _declare(repo, ["src"])
-    assert cli.main(["trees", str(repo)]) == CLEAN
+    That(cli.main(["trees", str(repo)])).equals(CLEAN)
 
 
 def test_a_removed_declaration_falls_back_to_the_default_four_that_exist(
@@ -163,12 +164,12 @@ def test_a_removed_declaration_falls_back_to_the_default_four_that_exist(
     """Deleting the file drops a custom tree HEAD held, and the defaults it held stay covered."""
     repo = _held(tmp_path, ["src", "docs"], ["src", "docs", "tests"])
     (repo / declaration.NAME).unlink()
-    assert cli.main(["trees", str(repo)]) == REFUSED
+    That(cli.main(["trees", str(repo)])).equals(REFUSED)
     out = capsys.readouterr().out
-    assert "docs" in out
-    assert "src" not in out
+    Having(out).contains("docs")
+    Having(out).lacks("src")
     _declare(repo, ["src", "tests", "checks", "tools", "docs"])
-    assert cli.main(["trees", str(repo)]) == CLEAN
+    That(cli.main(["trees", str(repo)])).equals(CLEAN)
 
 
 def test_an_unreadable_working_file_is_not_a_clean_pass(
@@ -177,8 +178,8 @@ def test_an_unreadable_working_file_is_not_a_clean_pass(
     """A staged declaration that is not JSON is CANNOT-READ, never the default four."""
     repo = _held(tmp_path, ["src"], ["src"])
     (repo / declaration.NAME).write_text("{nope", encoding="utf-8")
-    assert cli.main(["trees", str(repo)]) == UNREADABLE
-    assert "cannot be read" in capsys.readouterr().err
+    That(cli.main(["trees", str(repo)])).equals(UNREADABLE)
+    Having(capsys.readouterr().err).contains("cannot be read")
 
 
 def test_a_malformed_staged_list_is_not_a_clean_pass(
@@ -187,8 +188,8 @@ def test_a_malformed_staged_list_is_not_a_clean_pass(
     """An empty staged list is the reader's refusal, not a loss and not a pass."""
     repo = _held(tmp_path, ["src"], ["src"])
     _declare(repo, [])
-    assert cli.main(["trees", str(repo)]) == UNREADABLE
-    assert "empty" in capsys.readouterr().err
+    That(cli.main(["trees", str(repo)])).equals(UNREADABLE)
+    Having(capsys.readouterr().err).contains("empty")
 
 
 def test_a_head_declaration_that_is_not_json_is_not_read_as_the_default_four(
@@ -200,8 +201,8 @@ def test_a_head_declaration_that_is_not_json_is_not_read_as_the_default_four(
     (tmp_path / declaration.NAME).write_text("{nope", encoding="utf-8")
     _commit(tmp_path)
     _declare(tmp_path, ["src"])
-    assert cli.main(["trees", str(tmp_path)]) == UNREADABLE
-    assert "cannot be read" in capsys.readouterr().err
+    That(cli.main(["trees", str(tmp_path)])).equals(UNREADABLE)
+    Having(capsys.readouterr().err).contains("cannot be read")
 
 
 def test_the_revision_is_the_one_named(tmp_path: Path) -> None:
@@ -209,8 +210,8 @@ def test_the_revision_is_the_one_named(tmp_path: Path) -> None:
     repo = _held(tmp_path, ["src", "docs"], ["src", "docs"])
     _declare(repo, ["src"])
     _commit(repo)
-    assert cli.main(["trees", str(repo)]) == CLEAN
-    assert cli.main(["trees", str(repo), "--rev", "HEAD~1"]) == REFUSED
+    That(cli.main(["trees", str(repo)])).equals(CLEAN)
+    That(cli.main(["trees", str(repo), "--rev", "HEAD~1"])).equals(REFUSED)
 
 
 def test_a_revision_that_does_not_exist_is_not_read_as_the_default_four(
@@ -218,9 +219,9 @@ def test_a_revision_that_does_not_exist_is_not_read_as_the_default_four(
 ) -> None:
     """A bad `--rev` once read as 'HEAD held nothing' and was judged against the defaults."""
     repo = _held(tmp_path, ["src"], ["src"])
-    assert cli.main(["trees", str(repo), "--rev", "no-such-revision"]) == UNREADABLE
-    assert "no-such-revision" in capsys.readouterr().err
-    assert cli.main(["trees", str(repo), "--rev=--output=/dev/null"]) == UNREADABLE
+    That(cli.main(["trees", str(repo), "--rev", "no-such-revision"])).equals(UNREADABLE)
+    Having(capsys.readouterr().err).contains("no-such-revision")
+    That(cli.main(["trees", str(repo), "--rev=--output=/dev/null"])).equals(UNREADABLE)
 
 
 def test_a_path_that_is_no_work_tree_is_not_read_as_the_default_four(
@@ -229,21 +230,21 @@ def test_a_path_that_is_no_work_tree_is_not_read_as_the_default_four(
     """Git cannot be asked about a directory that is no repository: CANNOT-CENSUS, never clean."""
     _dirs(tmp_path, ["src"])
     _declare(tmp_path, ["src"])
-    assert cli.main(["trees", str(tmp_path)]) == UNREADABLE
-    assert "git" in capsys.readouterr().err
+    That(cli.main(["trees", str(tmp_path)])).equals(UNREADABLE)
+    Having(capsys.readouterr().err).contains("git")
 
 
 def test_nothing_lost_when_the_lists_are_equal() -> None:
     """The unit control: the same list over the same trees loses nothing."""
     listed = declaration.Trees(("src", "tests"), declared=True)
-    assert treesguard.lost_trees(listed, listed, {"src", "tests"}, {"src", "tests"}) == []
+    That(treesguard.lost_trees(listed, listed, {"src", "tests"}, {"src", "tests"})).equals([])
 
 
 def test_default_four_not_all_present_do_not_bind_the_staged_list() -> None:
     """HEAD's four, cut to the two that exist, are covered by a list of those two."""
     staged = declaration.Trees(("src", "tests"), declared=True)
-    assert treesguard.lost_trees(_FOUR, staged, {"src", "tests"}, {"src", "tests"}) == []
-    assert treesguard.lost_trees(_FOUR, staged, {"src", "tests", "tools"}, {"tools"}) != []
+    That(treesguard.lost_trees(_FOUR, staged, {"src", "tests"}, {"src", "tests"})).equals([])
+    That(treesguard.lost_trees(_FOUR, staged, {"src", "tests", "tools"}, {"tools"})).not_equals([])
 
 
 def test_a_lost_tree_is_named_in_the_order_head_listed_them() -> None:
@@ -252,16 +253,16 @@ def test_a_lost_tree_is_named_in_the_order_head_listed_them() -> None:
     after = declaration.Trees(("qq3", "qq1"), declared=True)
     here = {"qq1", "qq2", "qq3", "qq4"}
     lost = treesguard.lost_trees(before, after, here, here)
-    assert [("qq2" in line, "qq4" in line) for line in lost] == [(True, False), (False, True)]
+    That([("qq2" in line, "qq4" in line) for line in lost]).equals([(True, False), (False, True)])
 
 
 def test_a_tree_gone_from_the_stage_or_new_in_it_is_not_lost() -> None:
     """Both halves of 'judged and still held' are needed: either one missing means no loss."""
     before = declaration.Trees(("src", "docs"), declared=True)
     after = declaration.Trees(("src",), declared=True)
-    assert treesguard.lost_trees(before, after, {"src", "docs"}, {"src"}) == []
-    assert treesguard.lost_trees(before, after, {"src"}, {"src", "docs"}) == []
-    assert treesguard.lost_trees(before, after, {"src", "docs"}, {"src", "docs"}) != []
+    That(treesguard.lost_trees(before, after, {"src", "docs"}, {"src"})).equals([])
+    That(treesguard.lost_trees(before, after, {"src"}, {"src", "docs"})).equals([])
+    That(treesguard.lost_trees(before, after, {"src", "docs"}, {"src", "docs"})).not_equals([])
 
 
 def test_a_listed_parent_still_holds_the_tree_it_replaced() -> None:
@@ -269,8 +270,8 @@ def test_a_listed_parent_still_holds_the_tree_it_replaced() -> None:
     narrow = declaration.Trees(("src/a", "tests"), declared=True)
     wide = declaration.Trees(("src", "tests"), declared=True)
     here = {"src/a", "src", "tests"}
-    assert treesguard.lost_trees(narrow, wide, here, here) == []
-    assert treesguard.lost_trees(wide, narrow, here, here) != []
+    That(treesguard.lost_trees(narrow, wide, here, here)).equals([])
+    That(treesguard.lost_trees(wide, narrow, here, here)).not_equals([])
 
 
 def test_a_tree_sharing_only_a_name_prefix_does_not_hold_it() -> None:
@@ -278,7 +279,7 @@ def test_a_tree_sharing_only_a_name_prefix_does_not_hold_it() -> None:
     one = declaration.Trees(("src",), declared=True)
     other = declaration.Trees(("src2",), declared=True)
     here = {"src", "src2"}
-    assert treesguard.lost_trees(one, other, here, here) != []
+    That(treesguard.lost_trees(one, other, here, here)).not_equals([])
     inner = declaration.Trees(("src/inner",), declared=True)
     short = declaration.Trees(("src/inn",), declared=True)
-    assert treesguard.lost_trees(inner, short, {"src/inner"}, {"src/inner"}) != []
+    That(treesguard.lost_trees(inner, short, {"src/inner"}, {"src/inner"})).not_equals([])

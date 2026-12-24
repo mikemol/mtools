@@ -13,6 +13,7 @@ import json
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.ratchet import cli, declaration, fleetcensus, starting
 
@@ -44,13 +45,15 @@ def test_the_offer_lists_the_readable_ratchet_files_and_names_what_it_left_out(
     """Three files by path and kind; the config, the staging file and a broken one are out."""
     text, notes = starting.document(_repo(tmp_path))
     listed = cast("dict[str, list[dict[str, str]]]", json.loads(text))["ratchets"]
-    assert listed == [
-        {"path": ".claude/debt-ledger.json", "kind": "debt"},
-        {"path": "baselines/ruff-baseline.json", "kind": "baseline"},
-        {"path": "ratchet-preview.txt", "kind": "preview"},
-    ]
-    assert notes == ["left out: broken-baseline.json could not be read"]
-    assert text.endswith("\n")
+    That(listed).equals(
+        [
+            {"path": ".claude/debt-ledger.json", "kind": "debt"},
+            {"path": "baselines/ruff-baseline.json", "kind": "baseline"},
+            {"path": "ratchet-preview.txt", "kind": "preview"},
+        ]
+    )
+    That(notes).equals(["left out: broken-baseline.json could not be read"])
+    needed(text.endswith("\n"))
 
 
 def test_the_written_offer_is_read_back_by_the_census_as_declared_and_unchanged(
@@ -66,15 +69,17 @@ def test_the_written_offer_is_read_back_by_the_census_as_declared_and_unchanged(
     text, _notes = starting.document(repo)
     starting.write(repo, text)
     declared = fleetcensus.census_repo(repo, [])
-    assert declared
-    assert all(
-        row.guessed is False
-        for row in declared
-        if row.kind not in {"exemption", fleetcensus.EXPANDED}
+    declared = needed(declared)
+    needed(
+        all(
+            row.guessed is False
+            for row in declared
+            if row.kind not in {"exemption", fleetcensus.EXPANDED}
+        )
     )
     key = [(row.ratchet, row.kind, row.value) for row in declared if row.guessed is False]
     wanted = [(r.ratchet, r.kind, r.value) for r in guessed if r.value is not None]
-    assert sorted(key) == sorted(wanted)
+    That(sorted(key)).equals(sorted(wanted))
 
 
 def test_an_existing_declaration_is_never_overwritten(tmp_path: Path) -> None:
@@ -85,7 +90,7 @@ def test_an_existing_declaration_is_never_overwritten(tmp_path: Path) -> None:
         starting.document(repo)
     with pytest.raises(declaration.DeclarationError):
         starting.write(repo, "{}")
-    assert (repo / declaration.NAME).read_text(encoding="utf-8") == '{"ratchets": []}'
+    That((repo / declaration.NAME).read_text(encoding="utf-8")).equals('{"ratchets": []}')
 
 
 def test_the_command_prints_without_write_and_writes_only_with_it(
@@ -93,9 +98,9 @@ def test_the_command_prints_without_write_and_writes_only_with_it(
 ) -> None:
     """Without `--write` the file does not appear; with it, it does and the command says so."""
     repo = _repo(tmp_path)
-    assert cli.main(["declare", str(repo)]) == 0
-    assert not (repo / declaration.NAME).exists()
-    assert '"ratchets"' in capsys.readouterr().out
-    assert cli.main(["declare", str(repo), "--write"]) == 0
-    assert (repo / declaration.NAME).is_file()
-    assert cli.main(["declare", str(repo), "--write"]) == 1
+    That(cli.main(["declare", str(repo)])).equals(0)
+    holds(not (repo / declaration.NAME).exists())
+    Having(capsys.readouterr().out).contains('"ratchets"')
+    That(cli.main(["declare", str(repo), "--write"])).equals(0)
+    needed((repo / declaration.NAME).is_file())
+    That(cli.main(["declare", str(repo), "--write"])).equals(1)

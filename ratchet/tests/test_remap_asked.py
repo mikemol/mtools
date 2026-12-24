@@ -18,6 +18,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, holds
 from mikemol.procrun.proc import capture
 
 from mikemol.ratchet import remap
@@ -38,7 +39,7 @@ pytestmark = pytest.mark.usefixtures("no_ambient_git")
 
 def _git(root: Path, *args: str) -> None:
     proc = capture(["git", "-C", str(root), *args])
-    assert proc.returncode == 0, f"git {' '.join(args)} failed: {proc.stderr.strip()}"
+    That(proc.returncode).equals(0, f"git {' '.join(args)} failed: {proc.stderr.strip()}")
 
 
 def _commit(root: Path, message: str) -> None:
@@ -57,8 +58,8 @@ def _repo(root: Path) -> Path:
 def test_a_file_the_commit_holds_is_read_and_one_it_lacks_says_so(tmp_path: Path) -> None:
     """The two answers that are not errors: the text, and a clean absence that carries no text."""
     commit = remap.resolve(_repo(tmp_path), "HEAD")
-    assert remap.held_text(commit, "d/f.txt") == remap.Text(held=True, body="held\n")
-    assert remap.held_text(commit, "d/missing.txt") == remap.Text(held=False, body="")
+    That(remap.held_text(commit, "d/f.txt")).equals(remap.Text(held=True, body="held\n"))
+    That(remap.held_text(commit, "d/missing.txt")).equals(remap.Text(held=False, body=""))
 
 
 def test_an_empty_file_is_held_and_a_missing_one_is_not(tmp_path: Path) -> None:
@@ -67,8 +68,8 @@ def test_an_empty_file_is_held_and_a_missing_one_is_not(tmp_path: Path) -> None:
     (repo / "d" / "empty.txt").write_text("", encoding="utf-8")
     _commit(repo, "empty")
     commit = remap.resolve(repo, "HEAD")
-    assert remap.held_text(commit, "d/empty.txt") == remap.Text(held=True, body="")
-    assert remap.held_text(commit, "d/gone.txt") == remap.Text(held=False, body="")
+    That(remap.held_text(commit, "d/empty.txt")).equals(remap.Text(held=True, body=""))
+    That(remap.held_text(commit, "d/gone.txt")).equals(remap.Text(held=False, body=""))
 
 
 def test_a_directory_is_not_read_as_a_file(tmp_path: Path) -> None:
@@ -96,15 +97,15 @@ def test_a_revision_shaped_like_an_option_is_refused_not_obeyed(tmp_path: Path) 
     repo = _repo(tmp_path)
     with pytest.raises(remap.AskError, match="output"):
         remap.resolve(repo, "--output=/dev/null")
-    assert not (repo / "dev").exists()
+    holds(not (repo / "dev").exists())
 
 
 def test_the_kind_of_a_path_is_tree_blob_or_absent(tmp_path: Path) -> None:
     """A directory reads as a tree, a file as a blob, and a path the commit lacks as ABSENT."""
     commit = remap.resolve(_repo(tmp_path), "HEAD")
-    assert remap.held_kind(commit, "d") is remap.Held.TREE
-    assert remap.held_kind(commit, "d/f.txt") is remap.Held.BLOB
-    assert remap.held_kind(commit, "e") is remap.Held.ABSENT
+    That(remap.held_kind(commit, "d")).is_same(remap.Held.TREE)
+    That(remap.held_kind(commit, "d/f.txt")).is_same(remap.Held.BLOB)
+    That(remap.held_kind(commit, "e")).is_same(remap.Held.ABSENT)
 
 
 def test_a_path_that_is_neither_file_nor_directory_cannot_be_asked(tmp_path: Path) -> None:
@@ -126,6 +127,6 @@ def test_a_commit_stays_the_commit_it_was_resolved_to_when_head_moves(tmp_path: 
     (repo / "e").mkdir()
     (repo / "e" / "g.txt").write_text("new\n", encoding="utf-8")
     _commit(repo, "moves HEAD")
-    assert remap.resolve(repo, "HEAD") != commit
-    assert remap.held_text(commit, "d/f.txt") == remap.Text(held=True, body="held\n")
-    assert remap.held_kind(commit, "e") is remap.Held.ABSENT
+    That(remap.resolve(repo, "HEAD")).not_equals(commit)
+    That(remap.held_text(commit, "d/f.txt")).equals(remap.Text(held=True, body="held\n"))
+    That(remap.held_kind(commit, "e")).is_same(remap.Held.ABSENT)
