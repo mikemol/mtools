@@ -4,9 +4,11 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.fence import admit, membudget_cli
 
@@ -86,27 +88,28 @@ def _write_stat(path: Path, text: str) -> Path:
 def test_the_fraction_is_used_over_limit_taken_from_the_right_fields(tmp_path: Path) -> None:
     """Fields 3 and 4 (used, limit) decide it: distinct numbers show no other pair would do."""
     stat = _write_stat(tmp_path / "mm_stat", "7 11 300 1000 9 9 9\n")
-    assert admit.zram_fraction(stat) == pytest.approx(0.3)
+    fraction = present(admit.zram_fraction(stat))
+    needed(math.isclose(fraction, 0.3, rel_tol=1e-6))
 
 
 def test_a_reading_that_cannot_be_trusted_is_none_never_a_fraction(tmp_path: Path) -> None:
     """Missing, short, non-numeric, and a zero or negative limit each read as no reading."""
-    assert admit.zram_fraction(tmp_path / "absent") is None
-    assert admit.zram_fraction(_write_stat(tmp_path / "short", "1 2 3\n")) is None
-    assert admit.zram_fraction(_write_stat(tmp_path / "words", "1 2 x 4\n")) is None
-    assert admit.zram_fraction(_write_stat(tmp_path / "nolimit", "1 2 300 0\n")) is None
-    assert admit.zram_fraction(_write_stat(tmp_path / "neg", "1 2 300 -5\n")) is None
+    That(admit.zram_fraction(tmp_path / "absent")).is_same(None)
+    That(admit.zram_fraction(_write_stat(tmp_path / "short", "1 2 3\n"))).is_same(None)
+    That(admit.zram_fraction(_write_stat(tmp_path / "words", "1 2 x 4\n"))).is_same(None)
+    That(admit.zram_fraction(_write_stat(tmp_path / "nolimit", "1 2 300 0\n"))).is_same(None)
+    That(admit.zram_fraction(_write_stat(tmp_path / "neg", "1 2 300 -5\n"))).is_same(None)
 
 
 def test_zram_admits_strictly_below_the_ceiling_and_a_disabled_gate_admits_all() -> None:
     """At the ceiling is refused; below passes; None or non-positive ceiling or reading admits."""
-    assert admit.zram_fits(_HALF, _CEILING)
-    assert not admit.zram_fits(_CEILING, _CEILING)
-    assert not admit.zram_fits(_FULL, _CEILING)
-    assert admit.zram_fits(_FULL, None)
-    assert admit.zram_fits(_FULL, 0.0)
-    assert admit.zram_fits(_FULL, -1.0)
-    assert admit.zram_fits(None, _CEILING)
+    needed(admit.zram_fits(_HALF, _CEILING))
+    holds(not admit.zram_fits(_CEILING, _CEILING))
+    holds(not admit.zram_fits(_FULL, _CEILING))
+    needed(admit.zram_fits(_FULL, None))
+    needed(admit.zram_fits(_FULL, 0.0))
+    needed(admit.zram_fits(_FULL, -1.0))
+    needed(admit.zram_fits(None, _CEILING))
 
 
 def test_with_the_gate_off_zram_is_never_read(tmp_path: Path) -> None:
@@ -114,7 +117,7 @@ def test_with_the_gate_off_zram_is_never_read(tmp_path: Path) -> None:
     run = _Run([_FULL])
     with admit.admit(_store(tmp_path), admit.Request(1), host=run.host()):
         pass
-    assert run.reads == 0
+    That(run.reads).equals(0)
 
 
 def test_with_headroom_a_start_is_admitted_at_once_without_sleeping(tmp_path: Path) -> None:
@@ -123,8 +126,8 @@ def test_with_headroom_a_start_is_admitted_at_once_without_sleeping(tmp_path: Pa
     waiting = admit.Waiting(zram_max=_CEILING)
     with admit.admit(_store(tmp_path), admit.Request(1), waiting, host=run.host()):
         pass
-    assert not run.slept
-    assert not run.said
+    holds(not run.slept)
+    holds(not run.said)
 
 
 def test_a_full_zram_makes_a_start_wait_until_it_drains_and_says_why_once(tmp_path: Path) -> None:
@@ -133,11 +136,11 @@ def test_a_full_zram_makes_a_start_wait_until_it_drains_and_says_why_once(tmp_pa
     waiting = admit.Waiting(zram_max=_CEILING, poll_start_s=_POLL_S, poll_max_s=_POLL_S)
     with admit.admit(_store(tmp_path), admit.Request(1), waiting, host=run.host()):
         pass
-    assert run.slept == [_POLL_S, _POLL_S]
-    assert len(run.said) == 1
-    assert "ZRAM" in run.said[0]
-    assert "zram 95%" in run.said[0]
-    assert "admits below 85%" in run.said[0]
+    That(run.slept).equals([_POLL_S, _POLL_S])
+    That(len(run.said)).equals(1)
+    Having(run.said[0]).contains("ZRAM")
+    Having(run.said[0]).contains("zram 95%")
+    Having(run.said[0]).contains("admits below 85%")
 
 
 def test_a_zram_that_stays_full_refuses_after_the_timeout_and_never_takes_a_place_in_line(
@@ -164,11 +167,11 @@ def test_a_zram_that_stays_full_refuses_after_the_timeout_and_never_takes_a_plac
     )
     with pytest.raises(admit.RefusedError) as err:
         admit.acquire(store, admit.Request(1), waiting, host=host)
-    assert err.value.code == admit.EXIT_DEFERRED
-    assert "gave up" in str(err.value)
-    assert _TIMEOUT_S <= run.now <= _TIMEOUT_S + _POLL_S
-    assert waiters_seen
-    assert set(waiters_seen) == {0}
+    That(err.value.code).equals(admit.EXIT_DEFERRED)
+    Having(str(err.value)).contains("gave up")
+    holds(_TIMEOUT_S <= run.now <= _TIMEOUT_S + _POLL_S)
+    waiters_seen = needed(waiters_seen)
+    That(set(waiters_seen)).equals({0})
 
 
 def test_an_unreadable_zram_admits_even_with_the_gate_on(tmp_path: Path) -> None:
@@ -177,8 +180,8 @@ def test_an_unreadable_zram_admits_even_with_the_gate_on(tmp_path: Path) -> None
     waiting = admit.Waiting(zram_max=_CEILING)
     with admit.admit(_store(tmp_path), admit.Request(1), waiting, host=run.host()):
         pass
-    assert run.reads == 1
-    assert not run.slept
+    That(run.reads).equals(1)
+    holds(not run.slept)
 
 
 def test_the_environment_sets_the_ceiling_and_the_stat_file() -> None:
@@ -186,20 +189,22 @@ def test_the_environment_sets_the_ceiling_and_the_stat_file() -> None:
     waiting = membudget_cli.waiting_of(
         {membudget_cli.ENV_ZRAM_MAX: "0.85", membudget_cli.ENV_ZRAM_STAT: "/x/mm_stat"}
     )
-    assert waiting.zram_max == pytest.approx(_CEILING)
-    assert waiting.zram_stat == Path("/x/mm_stat")
+    ceiling = waiting.zram_max
+    ceiling = present(ceiling)
+    needed(math.isclose(ceiling, _CEILING, rel_tol=1e-6))
+    That(waiting.zram_stat).equals(Path("/x/mm_stat"))
     unset = membudget_cli.waiting_of({})
-    assert unset.zram_max is None
-    assert unset.zram_stat == admit.ZRAM_STAT
-    assert membudget_cli.waiting_of({membudget_cli.ENV_ZRAM_MAX: "0"}).zram_max is None
+    That(unset.zram_max).is_same(None)
+    That(unset.zram_stat).equals(admit.ZRAM_STAT)
+    That(membudget_cli.waiting_of({membudget_cli.ENV_ZRAM_MAX: "0"}).zram_max).is_same(None)
 
 
 def test_the_capabilities_verb_names_the_zram_gate_so_a_caller_can_ask_before_relying(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """An older membudget has no such verb: asking is how 'too old' is told from 'supported'."""
-    assert membudget_cli.main(["capabilities"]) == 0
-    assert capsys.readouterr().out.split() == ["zram-gate", "claims"]
+    That(membudget_cli.main(["capabilities"])).equals(0)
+    That(capsys.readouterr().out.split()).equals(["zram-gate", "claims"])
 
 
 def test_a_ceiling_that_is_not_a_number_is_a_usage_error() -> None:

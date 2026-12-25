@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import signal
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.fence import freeze
 
 _STOP = int(signal.SIGSTOP)
@@ -57,28 +59,28 @@ def _frozen(world: _World, plan: freeze.Plan = _PLAN) -> freeze.State:
 def test_a_trip_stops_the_tree_and_no_trip_stops_nothing() -> None:
     """The positive control and its negative: only a trip sends SIGSTOP."""
     quiet = _World([[10, 11]])
-    assert freeze.advance(freeze.State(), _PLAN, quiet.hands(), _OVER, tripped=False) == []
-    assert quiet.sent == []
+    That(freeze.advance(freeze.State(), _PLAN, quiet.hands(), _OVER, tripped=False)).equals([])
+    That(quiet.sent).equals([])
     world = _World([[10, 11]])
     events = freeze.advance(freeze.State(), _PLAN, world.hands(), _OVER, tripped=True)
-    assert events == [freeze.Event("freeze", (10, 11))]
-    assert world.sent == [(10, _STOP), (11, _STOP)]
+    That(events).equals([freeze.Event("freeze", (10, 11))])
+    That(world.sent).equals([(10, _STOP), (11, _STOP)])
 
 
 def test_a_process_forked_between_two_scans_is_stopped_too() -> None:
     """The fork race: the second scan finds 12, and a pid already stopped is not stopped twice."""
     world = _World([[10], [10, 12], [10, 12]])
     state = _frozen(world)
-    assert state.frozen == [10, 12]
-    assert world.sent == [(10, _STOP), (12, _STOP)]
+    That(state.frozen).equals([10, 12])
+    That(world.sent).equals([(10, _STOP), (12, _STOP)])
 
 
 def test_nothing_to_stop_is_not_a_freeze() -> None:
     """An empty scan leaves the state unfrozen, so the next trip tries again."""
     world = _World([[]])
     state = freeze.State()
-    assert freeze.advance(state, _PLAN, world.hands(), _OVER, tripped=True) == []
-    assert state.frozen == []
+    That(freeze.advance(state, _PLAN, world.hands(), _OVER, tripped=True)).equals([])
+    That(state.frozen).equals([])
 
 
 def test_the_set_resumes_after_exactly_resume_hold_clear_samples_last_stopped_first() -> None:
@@ -86,11 +88,11 @@ def test_the_set_resumes_after_exactly_resume_hold_clear_samples_last_stopped_fi
     world = _World([[10, 11]])
     state = _frozen(world)
     world.sent.clear()
-    assert freeze.advance(state, _PLAN, world.hands(), _UNDER, tripped=False) == []
+    That(freeze.advance(state, _PLAN, world.hands(), _UNDER, tripped=False)).equals([])
     events = freeze.advance(state, _PLAN, world.hands(), _UNDER, tripped=False)
-    assert events == [freeze.Event("resume:cleared", (11, 10))]
-    assert world.sent == [(11, _CONT), (10, _CONT)]
-    assert state.frozen == []
+    That(events).equals([freeze.Event("resume:cleared", (11, 10))])
+    That(world.sent).equals([(11, _CONT), (10, _CONT)])
+    That(state.frozen).equals([])
 
 
 def test_an_over_limit_or_unreadable_sample_resets_the_clear_count() -> None:
@@ -99,8 +101,8 @@ def test_an_over_limit_or_unreadable_sample_resets_the_clear_count() -> None:
         world = _World([[10]])
         state = _frozen(world)
         for sample in (_UNDER, broken, _UNDER):
-            assert freeze.advance(state, _PLAN, world.hands(), sample, tripped=False) == []
-        assert state.frozen == [10]
+            That(freeze.advance(state, _PLAN, world.hands(), sample, tripped=False)).equals([])
+        That(state.frozen).equals([10])
 
 
 def test_the_cap_with_resume_resumes_and_sends_no_other_signal() -> None:
@@ -112,8 +114,8 @@ def test_the_cap_with_resume_resumes_and_sends_no_other_signal() -> None:
     events: list[freeze.Event] = []
     for _ in range(3):
         events += freeze.advance(state, plan, world.hands(), _OVER, tripped=False)
-    assert events == [freeze.Event("cap:resume", (10,))]
-    assert world.sent == [(10, _CONT)]
+    That(events).equals([freeze.Event("cap:resume", (10,))])
+    That(world.sent).equals([(10, _CONT)])
 
 
 def test_the_cap_with_kill_resumes_first_then_sends_the_rows_signal() -> None:
@@ -125,8 +127,8 @@ def test_the_cap_with_kill_resumes_first_then_sends_the_rows_signal() -> None:
     events: list[freeze.Event] = []
     for _ in range(3):
         events += freeze.advance(state, plan, world.hands(), _OVER, tripped=False)
-    assert events == [freeze.Event("cap:kill", (10,))]
-    assert world.sent == [(10, _CONT), (10, _INT)]
+    That(events).equals([freeze.Event("cap:kill", (10,))])
+    That(world.sent).equals([(10, _CONT), (10, _INT)])
 
 
 def test_a_process_that_exited_while_frozen_is_skipped_on_resume() -> None:
@@ -137,7 +139,7 @@ def test_a_process_that_exited_while_frozen_is_skipped_on_resume() -> None:
     world.sent.clear()
     freeze.advance(state, _PLAN, world.hands(), _UNDER, tripped=False)
     events = freeze.advance(state, _PLAN, world.hands(), _UNDER, tripped=False)
-    assert events == [freeze.Event("resume:cleared", (11,))]
+    That(events).equals([freeze.Event("resume:cleared", (11,))])
 
 
 def test_a_signal_the_user_may_not_send_does_not_strand_the_pids_stopped_before_it() -> None:
@@ -145,9 +147,9 @@ def test_a_signal_the_user_may_not_send_does_not_strand_the_pids_stopped_before_
     world = _World([[10, 11, 12]], denied=frozenset({11}))
     state = freeze.State()
     events = freeze.advance(state, _PLAN, world.hands(), _OVER, tripped=True)
-    assert events == [freeze.Event("freeze", (10, 12))]
-    assert state.frozen == [10, 12]
-    assert freeze.finish(state, world.kill) == [freeze.Event("resume:exit", (12, 10))]
+    That(events).equals([freeze.Event("freeze", (10, 12))])
+    That(state.frozen).equals([10, 12])
+    That(freeze.finish(state, world.kill)).equals([freeze.Event("resume:exit", (12, 10))])
 
 
 def test_a_signal_that_raises_outside_oserror_still_leaves_earlier_pids_named() -> None:
@@ -165,8 +167,8 @@ def test_a_signal_that_raises_outside_oserror_still_leaves_earlier_pids_named() 
         freeze.advance(state, _PLAN, freeze.Hands(lambda: [10, 11, bad], kill), _OVER, tripped=True)
     except RuntimeError:
         raised = True
-    assert raised
-    assert state.frozen == [10, 11]
+    needed(raised)
+    That(state.frozen).equals([10, 11])
 
 
 def test_a_scan_that_raises_partway_leaves_the_stopped_pids_named_for_the_finish() -> None:
@@ -187,9 +189,9 @@ def test_a_scan_that_raises_partway_leaves_the_stopped_pids_named_for_the_finish
         freeze.advance(state, _PLAN, freeze.Hands(tree, world.kill), _OVER, tripped=True)
     except RuntimeError:
         raised = True
-    assert raised
-    assert state.frozen == [10]
-    assert freeze.finish(state, world.kill) == [freeze.Event("resume:exit", (10,))]
+    needed(raised)
+    That(state.frozen).equals([10])
+    That(freeze.finish(state, world.kill)).equals([freeze.Event("resume:exit", (10,))])
 
 
 def test_a_resume_that_raises_on_the_first_pid_still_continues_every_other_one() -> None:
@@ -210,7 +212,7 @@ def test_a_resume_that_raises_on_the_first_pid_still_continues_every_other_one()
         freeze.finish(state, kill)
     except RuntimeError:
         raised = True
-    assert raised
-    assert sent == [first, 11, 10]
-    assert state.frozen == []
-    assert state.clear == state.held == 0
+    needed(raised)
+    That(sent).equals([first, 11, 10])
+    That(state.frozen).equals([])
+    holds(state.clear == state.held == 0)

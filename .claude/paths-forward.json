@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4474,
+  "counter": 4501,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -55560,11 +55560,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "After W2422 re-locks every pip.parse on 3.14: rebuild bazel build //hooks:.venv and each dist's .venv on the new Python, hooks first since the live commit path imports it (live-hook-dependencies-first: deps first, live file last, never a rebuild from uncommitted src, W2365). Needs a quiet host and its own bazel run.",
-      "evidence": "2026-11-14T18:29:11Z: 2026-11-14: depends on W2422 (the 3.14 re-lock), which depends on W2421 (the toolchain pin), both behind b66. A venv rebuild changes the live commit path's interpreter, so it is only done from committed sources.",
+      "evidence": "2026-11-14T18:29:11Z: 2026-11-14: depends on W2422 (the 3.14 re-lock), which depends on W2421 (the toolchain pin), both behind b66. A venv rebuild changes the live commit path's interpreter, so it is only done from committed sources. | 2026-12-24T22:19:14Z: 2026-12-24 host ruling: W2423 carries the below-3.14 ratchet hole of W4462 arm 20, which skips where the interpreter lacks os.pidfd_open, os.P_PIDFD and signal.pidfd_send_signal (bazel's 3.13 test toolchain and the hooks venv's 3.13.13; the pinned install the lander runs on is 3.14.7). The skip names W2423 in its reason and is retired when the toolchain is 3.14. No host-only 3.14 venv is to be carded: it would be the two-Pythons split. Edge chain to W2423 read 2026-12-24: W2422, then W2421, then W2531, then W3225, then W3182, whose wider lift waits on W3267, which waits on W3487 (children W3506, W3507, W3508).",
       "issued_at": "2026-11-13T17:27:41Z",
       "minted_during": "interrupt",
       "caused_by": "W2401",
-      "last_worked": "2026-11-14T18:29:11Z",
+      "last_worked": "2026-12-24T22:19:14Z",
       "ticks_blocked": 1,
       "completed": null,
       "weight": 3,
@@ -68241,11 +68241,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "On the host's answer on W4209 as partner: replay W2957 r5 behind the W4405 and W3037 landings and build the two-entry stack file.",
-      "evidence": "2026-11-26T19:00:44Z: 2026-11-26 github-82 APPROVED option (1): the shared pre-push checks the range at the outward boundary. DECISIONS: (a) trailer-and-tree-equality version FIRST (the hole it closes is accidental: git paths that skip the hook; tree equality catches the cherry-pick case including -x); (b) the forgery residue is its OWN card (W2958), not a residue to live with; (c) MERGES: no exemption, a merge commit is gated when its OWN tree carries Gated-Tree, the same test; an ungated merge is refused like any ungated commit, so a merge passes through the gate; (d) OLD HISTORY: the range check covers it, nothing already on origin is in remote_sha..local_sha and a new branch's range starts at its merge-base with origin's tips, so NO floor sha; (e) PLANTS: the listed ones (cherry-picked commit with its old Gated-Tree refused; no trailer refused; stack tip plus Gated-by commits accepted; Gated-by naming a sha outside the range refused; pre-push.local runs with the same stdin bytes) PLUS a merge case (an ungated merge refused, a merge whose own tree carries Gated-Tree accepted) AND a new-branch case (a new branch from an OLD UNGATED origin commit, adding one gated commit, is accepted). Order: behind W2804. TRAILER ADDITION to make a typed trailer cheaper to detect: the gate already collects the bazel invocation ids from its output at landing (trainround.py:56 _INVOCATION regex over 'Invocation ID:', commit_span.py:265 collects ids and gated trees), so the landing stamp (isolated.py:327, stackland.py:100) can add the id(s) in a trailer (Gated-Bes) that a later audit checks against BuildBuddy (bes-logs skill: GetInvocation by id); a stack gate has several invocations, so decide first-or-all at the build. | 2026-12-20T01:31:27Z: 2026-12-19 READ (read-only, W2804 is done so the card is no longer held behind it): CORRECTION to the card's record shape. stackland.stamped (lines 93-101) writes Gated-by: <the tip's WAYPOINT> (tip_name, e.g. W4017), not a commit sha; the tip carries Gated-Tree: <its tree> plus its Waypoint: line (landed 3888e92a9 reads Waypoint: W4017 then Gated-Tree: 96b64f44cc9cbca9859e6801e4bf5ec615125f69, which is the tree the gate judged WITH the queue files, not the 96eae51e reviewed tree). So the per-commit test is: Gated-Tree equal to the commit's OWN tree, or Gated-by: W<n> where a commit IN THE RANGE has Waypoint: W<n> and a Gated-Tree equal to ITS tree. 'Gated-by naming a sha outside the range' in the plants list becomes 'Gated-by naming a waypoint no commit in the range tips'. Read: githook_pre_push.main (lines 100-122) reads the ref list once as bytes, blocks in-flight ops, then runs pre-push.local with the same bytes; the new check goes between them and takes the already-read ref_list (parse lines local_ref local_sha remote_ref remote_sha; skip a delete, local sha all zeros; a new branch's range is local_sha --not --remotes). BUILD PLAN: a pure module (parse, range, per-commit decision) with a git seam so the plants run against a decoy repository under tmp_path, the wiring in main, then plants first. Not started: any file. | 2026-12-23T22:23:55Z: 2026-12-23 working mark released to ready under W3309: the card was working for over a day and no git ref names it, so nothing is building it (the rule github-82 gave on 2026-11-30: working means a ref on a merge path). Read from a ref listing against the writer's --working-stale 1 output. Nothing else about the card changed. | 2026-12-24T01:37:20Z: 2026-12-23 BUILT and cut as refs/wip/w2957-r1 074042f85 (tree 4359371d) on the W3503 r1 commit a64da8738 (all three hooks cards edit BUILD.bazel, warrants.bib and graph, so they chain; each recuts on whatever lands). Twelve hooks paths: new src/mikemol/hooks/gaterecord.py (pure: pushes, checked, range_args, parse_log, ungated, refusal, check, with a git-log seam); githook_pre_push.main calls it between the in-flight block and pre-push.local on the ref list already read once; new tests/test_gaterecord.py (eight pure tests plus real-git arms through the hook against a decoy repo: ungated ancestor refused and named, cherry-pick with its old Gated-Tree refused, stack with its tip accepted and without it refused, ungated merge refused and a merge with its own record accepted, existing remote ref and new branch at an old ungated commit accepted, review branch and delete not judged, unreadable sha refused); tests/test_githook_pre_push.py (its ref list now names refs/heads/feature, since the arms test the in-flight block and the stdin replay and a made-up sha on main cannot be read); BUILD.bazel (new test joins _EXPECT_TESTS), dag.bzl, graph.json, warrants.bib (16 warrants), and three regenerated site BUILD files. DECISIONS I MADE that github-82's approval did not name: only refs/heads/main and refs/heads/master are judged (a review/<name> or refs/wip branch carries commits the gate has not judged on purpose); an unreadable ref list or log refuses. Local readings, not the gate: 24 tests in the two files pass; with the neighbours 69 passed; ruff format and check clean, mypy clean on four files; pairing hooks 2911 functions 0 findings; graph fresh; mutants_gen hooks --check clean after --write; local mutation cells: all eight gaterecord.py cells KILLED 0 survived, githook_pre_push _git, in_flight, main and the declared defect KILLED; its _stdin_bytes cell cannot be measured locally (the control needs .githooks/pre-push staged, which the gate stages as site data; the function is unchanged and baseline-listed). POSITIVE CONTROL ON REAL DATA: the rule over the last 700 commits of main finds 0 with no record, the last landed stack (c26fc793, 3 commits) included; 1500 commits finds 786, all older than the trailer. Shard guard None on a one-entry stack; pace needs a paydown entry beside it like the other hooks cards. Bazel not run. OPEN FOR github-82, ROLLOUT: the check runs in every repo that uses the shared pre-push once that repo repins hooks, and a repo whose commits do not go through mikemol-commit would be refused on its first push of main; decide whether adoption is staged per repo before it ships. W2958 (forgery) unchanged. | 2026-12-24T01:41:21Z: 2026-12-23 HOST REVIEW of r1 074042f8: REVISE, one finding. F1 check() returned str or None (maybe-result): fixed in r2, check returns the ungated commits as a list, empty meaning clean, main calls refusal(). N1 bad.extend(... if c not in bad) read the list it extended: fixed with a dict keyed by sha, setdefault. N2 moving the old pre-push arms to a feature ref is sound only if the in-flight block does not depend on the ref: read, in_flight(git_dir) takes only the git directory and main calls it before the ref list is parsed; stated in the commit body. Rollout RULED: adoption staged by census, not by first refusal, and with no exemption flag in the rule; before any repo repins hooks to a version carrying this, run the rule over that repo's recent main, list the repos whose landings are not all recorded, each gets a card to land through mikemol-commit closed before its hooks repin; a repo already all recorded repins freely. Census carded as W4375. r2 = refs/wip/w2957-r2 58142d2a1 (tree f9b944d2), same parent a64da8738, same twelve paths; diff vs r1 is gaterecord.py, githook_pre_push.py, test_gaterecord.py (one new test of check) and warrants.bib. Local: 25 tests in the two files pass; ruff, mypy clean; pairing 2912/0; graph fresh; mutants_gen check clean; eight of eight gaterecord cells KILLED again. Lands behind W3503. | 2026-12-24T01:43:24Z: 2026-12-23 HOST REVIEW of r2 58142d2a (tree f9b944d2): PASS. F1, N1, N2 closed. Lands behind W3503 in its own stack, each recut on what lands before it. Census W4375 done: el-openglo and substrate owe a card before any hooks repin that carries this; mtools and nemik repin freely. | 2026-12-24T01:58:42Z: 2026-12-23 BLOCKED on W3503: W2957 r2 (58142d2a, host PASS) shares hooks/BUILD.bazel, warrants.bib and the graph with W3502 and W3503, so it cannot share a stack with them; host order is W3502, then W3503, then W2957, each recut on what lands before it, each beside a paydown entry for the pace guard. The two-entry stack (W4365, W4197) is in the gate now; W4335 waits on W4378 (nemik:W3089 or the bridge). | 2026-12-24T02:30:51Z: 2026-12-23 RECUT r3 on W3503 r2: refs/wip/w2957-r3 = ccaa117777c318d5496fd5eb3f1116e488e8e907, tree ada240efb21d110e743ec097f7fd34b692456768, parent 740200fa1. Range-diff vs r2 58142d2a: = (same patch and message). The chain's final tree checked in an extract: pairing 2912/0, graph fresh, mutants_gen check clean, 121 tests pass over test_gaterecord, test_githook_pre_push, the four worktreereap_remove files and test_githook_post_commit. | 2026-12-24T11:43:50Z: 2026-12-24 RECUT onto the landed tip: refs/wip/w2957-r4 = 3edf138633045e2db4e6048d7d027ff538675f2f, tree 6d2e627dda5413cf2e4ab795c603acd59b1eb44d, parent refs/wip/w3503-r3 (a149f0b87). range-diff against r3 ccaa11777 reads =. Chained behind W3503, its own stack with its own paydown partner. | 2026-12-24T17:53:30Z: 2026-12-24 REPLAYED onto the landed tip 0da25a7b (W3502 and W3503 landed as e29cde1d): refs/wip/w2957-r5 7a1a2e1fa05faa63306114e4a78a7d898ffc41c2, tree 6adf9f136df6000f7b8a84d32ff30b601bd44de8 (the clean merge-tree result, no conflicts), parent 0da25a7b. range-diff against r4 3edf1386 reads equal. It still shares hooks/BUILD.bazel, warrants.bib and the graph with W4405 and W3037, so it replays again behind them. Checks in an extract owed after those land. Not submitted; needs its own paydown partner. | 2026-12-24T20:23:51Z: 2026-12-24: paydown partner proposed to the host: W4209 r2 (audiostruct, refs/wip/w4209-r2 8b60ffee4, assert exemption 1 to 0, checks recorded on W4209). Sent; awaiting the host's answer. W2957 r5 still replays behind W4405 and W3037.",
+      "evidence": "2026-11-26T19:00:44Z: 2026-11-26 github-82 APPROVED option (1): the shared pre-push checks the range at the outward boundary. DECISIONS: (a) trailer-and-tree-equality version FIRST (the hole it closes is accidental: git paths that skip the hook; tree equality catches the cherry-pick case including -x); (b) the forgery residue is its OWN card (W2958), not a residue to live with; (c) MERGES: no exemption, a merge commit is gated when its OWN tree carries Gated-Tree, the same test; an ungated merge is refused like any ungated commit, so a merge passes through the gate; (d) OLD HISTORY: the range check covers it, nothing already on origin is in remote_sha..local_sha and a new branch's range starts at its merge-base with origin's tips, so NO floor sha; (e) PLANTS: the listed ones (cherry-picked commit with its old Gated-Tree refused; no trailer refused; stack tip plus Gated-by commits accepted; Gated-by naming a sha outside the range refused; pre-push.local runs with the same stdin bytes) PLUS a merge case (an ungated merge refused, a merge whose own tree carries Gated-Tree accepted) AND a new-branch case (a new branch from an OLD UNGATED origin commit, adding one gated commit, is accepted). Order: behind W2804. TRAILER ADDITION to make a typed trailer cheaper to detect: the gate already collects the bazel invocation ids from its output at landing (trainround.py:56 _INVOCATION regex over 'Invocation ID:', commit_span.py:265 collects ids and gated trees), so the landing stamp (isolated.py:327, stackland.py:100) can add the id(s) in a trailer (Gated-Bes) that a later audit checks against BuildBuddy (bes-logs skill: GetInvocation by id); a stack gate has several invocations, so decide first-or-all at the build. | 2026-12-20T01:31:27Z: 2026-12-19 READ (read-only, W2804 is done so the card is no longer held behind it): CORRECTION to the card's record shape. stackland.stamped (lines 93-101) writes Gated-by: <the tip's WAYPOINT> (tip_name, e.g. W4017), not a commit sha; the tip carries Gated-Tree: <its tree> plus its Waypoint: line (landed 3888e92a9 reads Waypoint: W4017 then Gated-Tree: 96b64f44cc9cbca9859e6801e4bf5ec615125f69, which is the tree the gate judged WITH the queue files, not the 96eae51e reviewed tree). So the per-commit test is: Gated-Tree equal to the commit's OWN tree, or Gated-by: W<n> where a commit IN THE RANGE has Waypoint: W<n> and a Gated-Tree equal to ITS tree. 'Gated-by naming a sha outside the range' in the plants list becomes 'Gated-by naming a waypoint no commit in the range tips'. Read: githook_pre_push.main (lines 100-122) reads the ref list once as bytes, blocks in-flight ops, then runs pre-push.local with the same bytes; the new check goes between them and takes the already-read ref_list (parse lines local_ref local_sha remote_ref remote_sha; skip a delete, local sha all zeros; a new branch's range is local_sha --not --remotes). BUILD PLAN: a pure module (parse, range, per-commit decision) with a git seam so the plants run against a decoy repository under tmp_path, the wiring in main, then plants first. Not started: any file. | 2026-12-23T22:23:55Z: 2026-12-23 working mark released to ready under W3309: the card was working for over a day and no git ref names it, so nothing is building it (the rule github-82 gave on 2026-11-30: working means a ref on a merge path). Read from a ref listing against the writer's --working-stale 1 output. Nothing else about the card changed. | 2026-12-24T01:37:20Z: 2026-12-23 BUILT and cut as refs/wip/w2957-r1 074042f85 (tree 4359371d) on the W3503 r1 commit a64da8738 (all three hooks cards edit BUILD.bazel, warrants.bib and graph, so they chain; each recuts on whatever lands). Twelve hooks paths: new src/mikemol/hooks/gaterecord.py (pure: pushes, checked, range_args, parse_log, ungated, refusal, check, with a git-log seam); githook_pre_push.main calls it between the in-flight block and pre-push.local on the ref list already read once; new tests/test_gaterecord.py (eight pure tests plus real-git arms through the hook against a decoy repo: ungated ancestor refused and named, cherry-pick with its old Gated-Tree refused, stack with its tip accepted and without it refused, ungated merge refused and a merge with its own record accepted, existing remote ref and new branch at an old ungated commit accepted, review branch and delete not judged, unreadable sha refused); tests/test_githook_pre_push.py (its ref list now names refs/heads/feature, since the arms test the in-flight block and the stdin replay and a made-up sha on main cannot be read); BUILD.bazel (new test joins _EXPECT_TESTS), dag.bzl, graph.json, warrants.bib (16 warrants), and three regenerated site BUILD files. DECISIONS I MADE that github-82's approval did not name: only refs/heads/main and refs/heads/master are judged (a review/<name> or refs/wip branch carries commits the gate has not judged on purpose); an unreadable ref list or log refuses. Local readings, not the gate: 24 tests in the two files pass; with the neighbours 69 passed; ruff format and check clean, mypy clean on four files; pairing hooks 2911 functions 0 findings; graph fresh; mutants_gen hooks --check clean after --write; local mutation cells: all eight gaterecord.py cells KILLED 0 survived, githook_pre_push _git, in_flight, main and the declared defect KILLED; its _stdin_bytes cell cannot be measured locally (the control needs .githooks/pre-push staged, which the gate stages as site data; the function is unchanged and baseline-listed). POSITIVE CONTROL ON REAL DATA: the rule over the last 700 commits of main finds 0 with no record, the last landed stack (c26fc793, 3 commits) included; 1500 commits finds 786, all older than the trailer. Shard guard None on a one-entry stack; pace needs a paydown entry beside it like the other hooks cards. Bazel not run. OPEN FOR github-82, ROLLOUT: the check runs in every repo that uses the shared pre-push once that repo repins hooks, and a repo whose commits do not go through mikemol-commit would be refused on its first push of main; decide whether adoption is staged per repo before it ships. W2958 (forgery) unchanged. | 2026-12-24T01:41:21Z: 2026-12-23 HOST REVIEW of r1 074042f8: REVISE, one finding. F1 check() returned str or None (maybe-result): fixed in r2, check returns the ungated commits as a list, empty meaning clean, main calls refusal(). N1 bad.extend(... if c not in bad) read the list it extended: fixed with a dict keyed by sha, setdefault. N2 moving the old pre-push arms to a feature ref is sound only if the in-flight block does not depend on the ref: read, in_flight(git_dir) takes only the git directory and main calls it before the ref list is parsed; stated in the commit body. Rollout RULED: adoption staged by census, not by first refusal, and with no exemption flag in the rule; before any repo repins hooks to a version carrying this, run the rule over that repo's recent main, list the repos whose landings are not all recorded, each gets a card to land through mikemol-commit closed before its hooks repin; a repo already all recorded repins freely. Census carded as W4375. r2 = refs/wip/w2957-r2 58142d2a1 (tree f9b944d2), same parent a64da8738, same twelve paths; diff vs r1 is gaterecord.py, githook_pre_push.py, test_gaterecord.py (one new test of check) and warrants.bib. Local: 25 tests in the two files pass; ruff, mypy clean; pairing 2912/0; graph fresh; mutants_gen check clean; eight of eight gaterecord cells KILLED again. Lands behind W3503. | 2026-12-24T01:43:24Z: 2026-12-23 HOST REVIEW of r2 58142d2a (tree f9b944d2): PASS. F1, N1, N2 closed. Lands behind W3503 in its own stack, each recut on what lands before it. Census W4375 done: el-openglo and substrate owe a card before any hooks repin that carries this; mtools and nemik repin freely. | 2026-12-24T01:58:42Z: 2026-12-23 BLOCKED on W3503: W2957 r2 (58142d2a, host PASS) shares hooks/BUILD.bazel, warrants.bib and the graph with W3502 and W3503, so it cannot share a stack with them; host order is W3502, then W3503, then W2957, each recut on what lands before it, each beside a paydown entry for the pace guard. The two-entry stack (W4365, W4197) is in the gate now; W4335 waits on W4378 (nemik:W3089 or the bridge). | 2026-12-24T02:30:51Z: 2026-12-23 RECUT r3 on W3503 r2: refs/wip/w2957-r3 = ccaa117777c318d5496fd5eb3f1116e488e8e907, tree ada240efb21d110e743ec097f7fd34b692456768, parent 740200fa1. Range-diff vs r2 58142d2a: = (same patch and message). The chain's final tree checked in an extract: pairing 2912/0, graph fresh, mutants_gen check clean, 121 tests pass over test_gaterecord, test_githook_pre_push, the four worktreereap_remove files and test_githook_post_commit. | 2026-12-24T11:43:50Z: 2026-12-24 RECUT onto the landed tip: refs/wip/w2957-r4 = 3edf138633045e2db4e6048d7d027ff538675f2f, tree 6d2e627dda5413cf2e4ab795c603acd59b1eb44d, parent refs/wip/w3503-r3 (a149f0b87). range-diff against r3 ccaa11777 reads =. Chained behind W3503, its own stack with its own paydown partner. | 2026-12-24T17:53:30Z: 2026-12-24 REPLAYED onto the landed tip 0da25a7b (W3502 and W3503 landed as e29cde1d): refs/wip/w2957-r5 7a1a2e1fa05faa63306114e4a78a7d898ffc41c2, tree 6adf9f136df6000f7b8a84d32ff30b601bd44de8 (the clean merge-tree result, no conflicts), parent 0da25a7b. range-diff against r4 3edf1386 reads equal. It still shares hooks/BUILD.bazel, warrants.bib and the graph with W4405 and W3037, so it replays again behind them. Checks in an extract owed after those land. Not submitted; needs its own paydown partner. | 2026-12-24T20:23:51Z: 2026-12-24: paydown partner proposed to the host: W4209 r2 (audiostruct, refs/wip/w4209-r2 8b60ffee4, assert exemption 1 to 0, checks recorded on W4209). Sent; awaiting the host's answer. W2957 r5 still replays behind W4405 and W3037. | 2026-12-25T01:51:06Z: 2026-12-24 replayed onto cac1bd12 (cold-review revision order): refs/wip/w2957-r6 14390df85 tree d5e29ae1 (sources byte-identical to r5, generated files regenerated at the landing, warrants 17 appended); stack tip with W4209 refs/wip/w2957-w4209-tip 113a3eae tree 100aafde; W4474 is out of this stack. 51 tests pass at the archive, pairing 2920 functions 0 findings. Sent to the host; no commit yet.",
       "issued_at": "2026-11-26T18:58:39Z",
       "minted_during": "interrupt",
       "caused_by": "amr-skills:W432",
-      "last_worked": "2026-12-24T20:23:51Z",
+      "last_worked": "2026-12-25T01:51:06Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -69697,11 +69697,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Fold the host's r3-to-r4 findings; then W4460 red tests first.",
-      "evidence": "2026-11-28T18:53:49Z: 2026-11-28 EDGE ADDED (github-82's W3027 audit): W3028's own next step says 'Needs the measurement first' (github-82's ruling of 2026-11-27: replace the wall decision with a progress witness AFTER the measurement card names the cause), but the card carried no blocked_on, so the true prerequisite lived only in prose and W2636 (a relay) held the edge instead. W3028 now waits on W3027. | 2026-12-24T20:27:02Z: 2026-12-24: design note written, untracked at .claude/design/W3028-progress-wait.md (no commit: design card, the note is the evidence). Decision: client bound set on the command line to the largest value the flag takes, so it only reports; the decider is W1114's hang witness (katas hangwatch and proctree) over the server tree (pid from server.pid.txt, jvm.out size, CPU, io, run delay, blocked io) and the client tree; hung ends the client and the stopped server by exact pid and refuses naming what was observed. Atomized W4459 (read the flag's range), W4460 (katas reads server progress), W4461 (bazel_admit wiring, after O2), W4462 (stand-in javabase test). Open: O1 flag range, O2 hooks has no katas edge (sibling edge, shared dist, or run where gate bazel is already under the waiter), O3 ending the stopped server by pid. Sent to the host for the scoped cold review and the O3 ruling. | 2026-12-24T20:29:22Z: 2026-12-24: host ruling on the design (peer message, not operator approval): shape stands; hang means no progress, never elapsed time, poll interval is a pace; O3 yes with three planted guards (pid identity by starttime and cmdline naming this output base, the repo's blocking bazel lease held or refuse naming the holder, a counter series per kill by repo and reason); O2 prefer the process already under katas.waiter, else move hangwatch and proctree into a dist both read, no sibling path; O1 a small maximum is the backstop, recorded as a reporter. Folded into the note. Committed refs/wip/w3028-design b1103ee0d (tree 55cc698f4, parent main 0da25a7b, one path: the design note). Sent to the host for the scoped cold pass on that blob. | 2026-12-24T20:31:39Z: 2026-12-24: O2 READ done, design revised: the gate bazel is not under katas.waiter; the pre-commit hook runs bazel test as a child of mikemol-commit and hooks' own commitprogress witness (tree CPU plus the gate's bazel servers, output growth resets the flat count) watches it, so no katas edge and no shared dist is needed. Added to the note: the gate witness counts the client's own still-trying-to-connect lines as progress, so a raised client bound would hang for ever on a stopped server; the start needs a second reading of server progress only (server tree ticks, jvm.out size, io, run delay, blocked io), ending the start not the gate. Revised note is refs/wip/w3028-design-r2 28e043cf1 (tree e2aee126, parent b1103ee0, note blob 9ecde8f1); the cold pass runs on the first blob 2a2af9f5 at refs/wip/w3028-design b1103ee0, unchanged. Sent to the host. W4459 reading launched read-only in the background. | 2026-12-24T20:42:45Z: 2026-12-24: host cold pass on r1 blob 2a2af9f5 returned REVISE (C1 to C9, U1 to U6, unverified items). Folded into r3: refs/wip/w3028-design-r3 9bd4536a3 (tree c1276cc8, parent r2 28e043cf, note blob e4ff122e), sent to the host for one scoped pass on the r1-to-r3 diff. Read by me from the public Bazel 8.7.0 source (fetched into the scratchpad w3028/src, removed later): VerifyServerProcess is pid start time against server/server.starttime, KillServerProcess is killpg SIGKILL, GetServerExeArgs puts --output_base and --workspace_directory on the server cmdline (confirmed on one live /proc line), the client holds the exclusive output_base/lock from AcquireLocks to ReleaseLocks. Also found: the home rc already sets local_startup_timeout_secs 960 (W3543, operator 2026-12-04, doubling ladder), which the design retires. Retracted: the per-repo lease guard. New cards: W4463 (bazel run outside a commit has no supervisor), W4464 (commitprogress None returns). W4461 blocked on W3039 and W4460. Open: O5, when the Java server writes server_info.rawproto, measured in a one-off rehearsal on the host's word. | 2026-12-24T21:05:10Z: 2026-12-24: scoped cold pass R1373 on r3 returned REVISE (K1 to K7, U-a to U-h, unverified items). RECORD OF THE HOST'S COUNTERMAND (2026-12-24, its r1 review C5): the per-repo lease guard (b) of the first O3 ruling is withdrawn by the host and replaced by the lock ordering, so the r3 text that cited it, and W4461's earlier evidence, were wrong; W4461 is corrected. r4: refs/wip/w3028-design-r4 c59000ce5 (tree 3f970738, parent r3 9bd4536a, note blob 994af063), sent to the host for the scoped pass on r3 to r4. Read by me and recorded in the note: the five 8.7.0 client files by git blob id equal to the tag tree (blaze.cc 247baf7e, startup_options.cc 78324c98, blaze_util_posix.cc 8a2f38d9, blaze_util_linux.cc c082ce5a, option_processor.cc 528a255a), command line beats the rc (rc startup flags pushed first, command line last), fdinfo shows OFD lock lines for attribution (probe run in the scratchpad), katas proctree progress sums run delay over every thread, luthen-observability checks/bazel_starts.py is the wait series (W3548 done). Scratch to remove with plain rm -r: directory w3028/src, w3028/probe in the scratchpad. | 2026-12-24T21:08:14Z: 2026-12-24: host finding on r4 (peer message): no copy of proctree into hooks. Agreed after reading: mikemol-katas is named by no pyproject outside mtools/katas, mikemol-hooks by about fifteen repos, so katas importing hooks adds no vendoring edge. Cards W4466 (move proctree and hangwatch into hooks, katas imports them, own cut ahead of W4460), W4467 (commitprogress reads through it, drops its copy), W4468 (mutate_runner re-derivation debt); W4460 blocked on W4466 and W4467. Note r5 will say moved not copied, after the r3-to-r4 pass reports. Sent to the host. | 2026-12-24T21:28:46Z: 2026-12-24: r5 cut refs/wip/w3028-design-r5 9a794a58 (tree 7735f318, parent r4 c59000ce) and sent to the host: the last prose round after its scoped cold pass R1374 on r4 (12 items, mapped in section 10). Host ruling recorded here as the countermand of guard (b): peer messages 8f342f25 and cc13155a of 2026-12-24, Retract guard (b) as written and replace it with this ordering. Host process ruling: r5 is the last prose round; W4462's nineteen fake-client and fake-server arms are the executable spec, written before W4460's code, and the next cold pass reads those tests. Preserved store for the bazel 8.7.0 blob check and the two lock probes: refs/wip/w3028-bazel-8.7.0-client a5b15ea5 (git ls-tree -r on it shows the five blob ids that equal the tag tree 0c9938dd). New cards: W4470 stale 10800 s docstrings, W4471 light-verb coverage, W4472 registry ask to luthen-observability.",
+      "evidence": "2026-11-28T18:53:49Z: 2026-11-28 EDGE ADDED (github-82's W3027 audit): W3028's own next step says 'Needs the measurement first' (github-82's ruling of 2026-11-27: replace the wall decision with a progress witness AFTER the measurement card names the cause), but the card carried no blocked_on, so the true prerequisite lived only in prose and W2636 (a relay) held the edge instead. W3028 now waits on W3027. | 2026-12-24T20:27:02Z: 2026-12-24: design note written, untracked at .claude/design/W3028-progress-wait.md (no commit: design card, the note is the evidence). Decision: client bound set on the command line to the largest value the flag takes, so it only reports; the decider is W1114's hang witness (katas hangwatch and proctree) over the server tree (pid from server.pid.txt, jvm.out size, CPU, io, run delay, blocked io) and the client tree; hung ends the client and the stopped server by exact pid and refuses naming what was observed. Atomized W4459 (read the flag's range), W4460 (katas reads server progress), W4461 (bazel_admit wiring, after O2), W4462 (stand-in javabase test). Open: O1 flag range, O2 hooks has no katas edge (sibling edge, shared dist, or run where gate bazel is already under the waiter), O3 ending the stopped server by pid. Sent to the host for the scoped cold review and the O3 ruling. | 2026-12-24T20:29:22Z: 2026-12-24: host ruling on the design (peer message, not operator approval): shape stands; hang means no progress, never elapsed time, poll interval is a pace; O3 yes with three planted guards (pid identity by starttime and cmdline naming this output base, the repo's blocking bazel lease held or refuse naming the holder, a counter series per kill by repo and reason); O2 prefer the process already under katas.waiter, else move hangwatch and proctree into a dist both read, no sibling path; O1 a small maximum is the backstop, recorded as a reporter. Folded into the note. Committed refs/wip/w3028-design b1103ee0d (tree 55cc698f4, parent main 0da25a7b, one path: the design note). Sent to the host for the scoped cold pass on that blob. | 2026-12-24T20:31:39Z: 2026-12-24: O2 READ done, design revised: the gate bazel is not under katas.waiter; the pre-commit hook runs bazel test as a child of mikemol-commit and hooks' own commitprogress witness (tree CPU plus the gate's bazel servers, output growth resets the flat count) watches it, so no katas edge and no shared dist is needed. Added to the note: the gate witness counts the client's own still-trying-to-connect lines as progress, so a raised client bound would hang for ever on a stopped server; the start needs a second reading of server progress only (server tree ticks, jvm.out size, io, run delay, blocked io), ending the start not the gate. Revised note is refs/wip/w3028-design-r2 28e043cf1 (tree e2aee126, parent b1103ee0, note blob 9ecde8f1); the cold pass runs on the first blob 2a2af9f5 at refs/wip/w3028-design b1103ee0, unchanged. Sent to the host. W4459 reading launched read-only in the background. | 2026-12-24T20:42:45Z: 2026-12-24: host cold pass on r1 blob 2a2af9f5 returned REVISE (C1 to C9, U1 to U6, unverified items). Folded into r3: refs/wip/w3028-design-r3 9bd4536a3 (tree c1276cc8, parent r2 28e043cf, note blob e4ff122e), sent to the host for one scoped pass on the r1-to-r3 diff. Read by me from the public Bazel 8.7.0 source (fetched into the scratchpad w3028/src, removed later): VerifyServerProcess is pid start time against server/server.starttime, KillServerProcess is killpg SIGKILL, GetServerExeArgs puts --output_base and --workspace_directory on the server cmdline (confirmed on one live /proc line), the client holds the exclusive output_base/lock from AcquireLocks to ReleaseLocks. Also found: the home rc already sets local_startup_timeout_secs 960 (W3543, operator 2026-12-04, doubling ladder), which the design retires. Retracted: the per-repo lease guard. New cards: W4463 (bazel run outside a commit has no supervisor), W4464 (commitprogress None returns). W4461 blocked on W3039 and W4460. Open: O5, when the Java server writes server_info.rawproto, measured in a one-off rehearsal on the host's word. | 2026-12-24T21:05:10Z: 2026-12-24: scoped cold pass R1373 on r3 returned REVISE (K1 to K7, U-a to U-h, unverified items). RECORD OF THE HOST'S COUNTERMAND (2026-12-24, its r1 review C5): the per-repo lease guard (b) of the first O3 ruling is withdrawn by the host and replaced by the lock ordering, so the r3 text that cited it, and W4461's earlier evidence, were wrong; W4461 is corrected. r4: refs/wip/w3028-design-r4 c59000ce5 (tree 3f970738, parent r3 9bd4536a, note blob 994af063), sent to the host for the scoped pass on r3 to r4. Read by me and recorded in the note: the five 8.7.0 client files by git blob id equal to the tag tree (blaze.cc 247baf7e, startup_options.cc 78324c98, blaze_util_posix.cc 8a2f38d9, blaze_util_linux.cc c082ce5a, option_processor.cc 528a255a), command line beats the rc (rc startup flags pushed first, command line last), fdinfo shows OFD lock lines for attribution (probe run in the scratchpad), katas proctree progress sums run delay over every thread, luthen-observability checks/bazel_starts.py is the wait series (W3548 done). Scratch to remove with plain rm -r: directory w3028/src, w3028/probe in the scratchpad. | 2026-12-24T21:08:14Z: 2026-12-24: host finding on r4 (peer message): no copy of proctree into hooks. Agreed after reading: mikemol-katas is named by no pyproject outside mtools/katas, mikemol-hooks by about fifteen repos, so katas importing hooks adds no vendoring edge. Cards W4466 (move proctree and hangwatch into hooks, katas imports them, own cut ahead of W4460), W4467 (commitprogress reads through it, drops its copy), W4468 (mutate_runner re-derivation debt); W4460 blocked on W4466 and W4467. Note r5 will say moved not copied, after the r3-to-r4 pass reports. Sent to the host. | 2026-12-24T21:28:46Z: 2026-12-24: r5 cut refs/wip/w3028-design-r5 9a794a58 (tree 7735f318, parent r4 c59000ce) and sent to the host: the last prose round after its scoped cold pass R1374 on r4 (12 items, mapped in section 10). Host ruling recorded here as the countermand of guard (b): peer messages 8f342f25 and cc13155a of 2026-12-24, Retract guard (b) as written and replace it with this ordering. Host process ruling: r5 is the last prose round; W4462's nineteen fake-client and fake-server arms are the executable spec, written before W4460's code, and the next cold pass reads those tests. Preserved store for the bazel 8.7.0 blob check and the two lock probes: refs/wip/w3028-bazel-8.7.0-client a5b15ea5 (git ls-tree -r on it shows the five blob ids that equal the tag tree 0c9938dd). New cards: W4470 stale 10800 s docstrings, W4471 light-verb coverage, W4472 registry ask to luthen-observability. | 2026-12-24T22:30:45Z: 2026-12-24 host rulings recorded as the host's (R1376 B1): R2, peer message 1eec6052, our client is ended at once after the server kill, in the same call; and the lock-lost ruling that a NoServerAppeared refusal whose client lost the lock at the end is Outcome of NoServer with client_ended false, the line naming the lost lock. The pidfd ruling: the witness runs under the lander's 3.14 and calls the wrappers directly; absent, it refuses with RefusedNoPidfd for server and client alike, nothing signalled. The note at r5.2 is committed on refs/wip/w3028-design-r6 e407675a00463c804598edcf243ad7fefa29f7fb (tree c928026bce65ce91f9e3bcc024ab39296bff6479) and as the third path of refs/wip/w4462-r4. | 2026-12-24T23:20:36Z: 2026-12-24 note r5.4 (in refs/wip/w4462-r6): the host's ruling on ESRCH at our client's pidfd (R1378 F9): ClientEnded, ClientAlreadyGone and ClientNotEnded are three outcomes, the kill counter counts only what was signalled. Also folded: the lifetime of the holds (one watched start per held client identity, each pidfd closed once), Waiting as no WRITE lock held by our identified client, Gone as an identity change, the wrappers looked up at call time. Arms 1 to 61. | 2026-12-25T00:14:07Z: 2026-12-24 host accepted W4462 r8 (3b14ca47) against R1380 and closed the arms phase. Three decisions of mine, accepted by the host as stated: (a) a look sets flat and last when it reads Unlatched, Latched or Judged and carries them for Serving, Attached, Gone and end; (b) a latch-time open that finds the server gone reads Unlatched and latches nothing; (c) an open that finds our client gone reads Waiting and holds nothing. | 2026-12-25T01:41:12Z: 2026-12-24 host ruling (peer message, review of R1381; not operator approval): a server whose stat is there and does not read leaves OUR CLIENT ALIVE, as for SignalFailed, because unknown means stop and act no further; a READ identity that differs (changed start time, command line or base) is RefusedIdentity and ending our client is safe. The note drops the to-be-confirmed mark in the next W4462 cut, folded so the running cold review of W4460 r3 a27432b39 keeps its shas.",
       "issued_at": "2026-11-27T11:03:32Z",
       "minted_during": "interrupt",
       "caused_by": "W2636",
-      "last_worked": "2026-12-24T21:28:46Z",
+      "last_worked": "2026-12-25T01:41:12Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -69852,10 +69852,8 @@
         "fence"
       ],
       "blocked_on": [
-        "W3037",
         "W3038",
         "W3039",
-        "W3040",
         "W3041",
         "W3042",
         "W3043"
@@ -69867,28 +69865,28 @@
       "minted_during": "interrupt",
       "caused_by": "github:W176",
       "last_worked": "2026-11-28T17:31:25Z",
-      "ticks_blocked": 1,
+      "ticks_blocked": 0,
       "completed": null
     },
     {
       "symbol": "W3037",
       "title": "bazel_admit.run_probe: a slow, failing or nonzero capabilities probe opens the gate with a 'too old' note, so fail closed and say the true cause",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W3036"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Mint the CPU-bound card for PROBE_TIMEOUT_S, send the host the cut for review, pick the stack's paydown partner",
-      "evidence": "2026-11-27T13:41:55Z: 2026-11-27 github-82 relayed luthen's cold review of the generated bazel wrapper (github:R402), carded as mtools:W3036 and atomized here. Resting state: FAIL CLOSED (memory project-zram1-real-limit: when zram fills the host goes read-only); the bootstrap exception (the tool is built by bazel) applies to mtools itself, not to consumers that have a real-root venv. Wall clocks that decide outcomes follow memory feedback-no-wall-clock-timeouts: a progress witness or a CPU bound, the wall value kept only as a non-deciding backstop that reports. Due 2026-12-04. | 2026-12-20T11:00:50Z: 2026-12-20: symbol read at origin/main, nothing built. run_probe (bazel_admit.py:193-204) returns None for three different causes (OSError, TimeoutExpired, non-zero exit), and plan (:223) turns None into an empty string, so the capability test fails and the note says 'has no <capability> (too old); running without a zram gate' even when the probe merely timed out or crashed; the plan then returns the bare bazel command, so the gate opens. Two defects to separate: (1) a failed probe opens the gate under a wrong cause; fix is a probe result that distinguishes capable, not capable (stdout read, capability absent: too old is true) and failed (cannot run, timed out, non-zero: fail closed with that cause named); (2) PROBE_TIMEOUT_S is a wall timeout that decides the outcome, against the no-wall-clock rule, so the deciding bound should be CPU or a no-progress witness with the wall value only a reporting backstop. bazel_admit.py also holds one of the five remaining hooks/pyproject.toml per-file entries (start-process-with-no-shell), so a fix that removes its direct process start would be a real keyed fall for the pace guard; to be read before claiming that. | 2026-12-23T22:23:55Z: 2026-12-23 working mark released to ready under W3309: the card was working for over a day and no git ref names it, so nothing is building it (the rule github-82 gave on 2026-11-30: working means a ref on a merge path). Read from a ref listing against the writer's --working-stale 1 output. Nothing else about the card changed. | 2026-12-24T16:38:19Z: 2026-12-24 CUT, not submitted: refs/wip/w3037-r1 6e86626b81f584b713ef43df7d7b38be12300acb (tree 6af5d1e7652b732b272d1bb26885539d0479a27c, parent ffa5482c), 7 paths: hooks/src/mikemol/hooks/bazel_admit.py, hooks/tests/test_bazel_admit.py, hooks/mutants.regex, hooks/warrants.bib, hooks/graph.json, hooks/dag.bzl, hooks/sites/src/mikemol/hooks/bazel_admit/BUILD.bazel. Defect one fixed: run_probe returned None for could-not-run, timed-out and non-zero, and plan read None as an empty capability list, so the note said too old and the bare bazel command ran, opening the gate under a false cause. Now run_probe returns Capable(text), NotUnderstood(code) for the usage exit 2 (the one case where too old is true) or Failed(cause) naming the cause; plan raises UnadmittedError for Failed, admit prints it, executes nothing and exits 4 (EXIT_UNADMITTED), and BAZEL_ADMIT=0 still bypasses, as stated. A missing membudget still runs bazel with its note (the bootstrap case). Defect two (the wall bound deciding) is NOT fixed here: the wall bound stays a backstop whose cause names it, and a CPU bound or no-progress witness replacing it is a separate change, carded below. Checks in extract x1007 (git archive of ffa5482c): the 23 tests of test_bazel_admit pass (3 new, stubs return the variants); whole hooks suite 3216 passed 11 skipped 1 deselected (the ruff-version test that reads the extract PATH); ruff format and check clean, mypy clean over both files; pairing hooks 2890/0; three warrants written (section bazel_admit); the recut tool (scratchpad w3030 recut_checks.py) named exactly the three stale artifacts (graph.json, dag.bzl, the bazel_admit site BUILD) before regeneration and they are regenerated. Five declared mutants plus the plan, admit and run_probe def cells all killed over the local grid (scratchpad w3037 run_h.sh, 8 sites, 0 SURVIVED). Needs a paydown partner entry for a stack and the host's review before any slot word. | 2026-12-24T16:51:29Z: 2026-12-24 REVIEW (host, on 6e86626b): PASS on one change: exit 4 is bazel's own code for built-and-no-tests-found, and the wrapper's exits pass through to callers that branch on bazel's codes, so the refusal now exits 75 (EX_TEMPFAIL) and a test pins bazel's documented set (0 1 2 3 4 8 9 32 to 38) and holds the refusal code outside it, with a declared mutant that sets the code back to 4. RECUT: refs/wip/w3037-r2 b1102604622c897f660573960a8defaefc5cff7f (tree 925b8782f41a1d602fafb4060c0f26f2f6ff1ca2, parent ffa5482c, the same 7 hooks paths); whole hooks suite 3217 passed 11 skipped 1 deselected, 6 declared mutants and the plan, admit and run_probe cells killed, recut checks fresh, pairing 0, mypy and ruff clean. Cards from the review: W4455 (the deferral's 3 and the usage 2 are bazel's tests-failed and command-line-error codes), W4456 (a membudget without the capability is a pin mismatch: refuse like a failed probe?), W4454 (CPU bound for the probe). STACK for the host: stack file scratchpad w3037 stack_w3037.json, entry 1 W3037 (7 hooks paths), entry 2 W4196 treeio paydown (refs/wip/w4196-r5 019fca33d28985ddbde962ab726a1db3b7631a95, replayed onto ffa5482c, range-diff = against r4, 22 treeio paths, paths disjoint from hooks), freeze tip refs/wip/w3037-w4196-tip e2ceaeb6dde89dc08910091e91983e91d26475f6 (W4196 on W3037 r2). Pace and shard guards None. Needs the treeio first-expect bridge on the host's word and a slot word. Not submitted. | 2026-12-24T16:54:40Z: 2026-12-24 RECUT r3 on the host's fix: r2's warrant still claimed the refusal exits 4 (a record gone false). gen-warrants does not rewrite an existing entry, so the test was renamed (admit_refuses_without_starting_bazel_when_the_probe_failed_and_the_bypass_still_runs) with its docstring saying 75, and gen-warrants --prune dropped the stale one and wrote the new one; grep of warrants.bib now shows only the 75 claim for it. refs/wip/w3037-r3 206a89618448815457b5d7cda494c40f410fd35e (tree 68e760b72cbd9112e6aa7ee67b3fce95605b4553, parent ffa5482c), 7 paths as before; range-diff against r2: one patch differs, by 9 lines in the diff of the diff (the test name and docstring and the warrant). 24 tests of test_bazel_admit pass, pairing 0, format clean. Freeze tip with W4196 r5 replayed on r3: refs/wip/w3037-w4196-tip2 1c96ce22c9feefe1a659ab4dc3c902ab50ee5892, adding exactly treeio's 22 paths. The stack file is unchanged (messages and paths are the same). The bazel-run pass-through caution is recorded on W4455.",
+      "next_bounded_step": null,
+      "evidence": "2026-11-27T13:41:55Z: 2026-11-27 github-82 relayed luthen's cold review of the generated bazel wrapper (github:R402), carded as mtools:W3036 and atomized here. Resting state: FAIL CLOSED (memory project-zram1-real-limit: when zram fills the host goes read-only); the bootstrap exception (the tool is built by bazel) applies to mtools itself, not to consumers that have a real-root venv. Wall clocks that decide outcomes follow memory feedback-no-wall-clock-timeouts: a progress witness or a CPU bound, the wall value kept only as a non-deciding backstop that reports. Due 2026-12-04. | 2026-12-20T11:00:50Z: 2026-12-20: symbol read at origin/main, nothing built. run_probe (bazel_admit.py:193-204) returns None for three different causes (OSError, TimeoutExpired, non-zero exit), and plan (:223) turns None into an empty string, so the capability test fails and the note says 'has no <capability> (too old); running without a zram gate' even when the probe merely timed out or crashed; the plan then returns the bare bazel command, so the gate opens. Two defects to separate: (1) a failed probe opens the gate under a wrong cause; fix is a probe result that distinguishes capable, not capable (stdout read, capability absent: too old is true) and failed (cannot run, timed out, non-zero: fail closed with that cause named); (2) PROBE_TIMEOUT_S is a wall timeout that decides the outcome, against the no-wall-clock rule, so the deciding bound should be CPU or a no-progress witness with the wall value only a reporting backstop. bazel_admit.py also holds one of the five remaining hooks/pyproject.toml per-file entries (start-process-with-no-shell), so a fix that removes its direct process start would be a real keyed fall for the pace guard; to be read before claiming that. | 2026-12-23T22:23:55Z: 2026-12-23 working mark released to ready under W3309: the card was working for over a day and no git ref names it, so nothing is building it (the rule github-82 gave on 2026-11-30: working means a ref on a merge path). Read from a ref listing against the writer's --working-stale 1 output. Nothing else about the card changed. | 2026-12-24T16:38:19Z: 2026-12-24 CUT, not submitted: refs/wip/w3037-r1 6e86626b81f584b713ef43df7d7b38be12300acb (tree 6af5d1e7652b732b272d1bb26885539d0479a27c, parent ffa5482c), 7 paths: hooks/src/mikemol/hooks/bazel_admit.py, hooks/tests/test_bazel_admit.py, hooks/mutants.regex, hooks/warrants.bib, hooks/graph.json, hooks/dag.bzl, hooks/sites/src/mikemol/hooks/bazel_admit/BUILD.bazel. Defect one fixed: run_probe returned None for could-not-run, timed-out and non-zero, and plan read None as an empty capability list, so the note said too old and the bare bazel command ran, opening the gate under a false cause. Now run_probe returns Capable(text), NotUnderstood(code) for the usage exit 2 (the one case where too old is true) or Failed(cause) naming the cause; plan raises UnadmittedError for Failed, admit prints it, executes nothing and exits 4 (EXIT_UNADMITTED), and BAZEL_ADMIT=0 still bypasses, as stated. A missing membudget still runs bazel with its note (the bootstrap case). Defect two (the wall bound deciding) is NOT fixed here: the wall bound stays a backstop whose cause names it, and a CPU bound or no-progress witness replacing it is a separate change, carded below. Checks in extract x1007 (git archive of ffa5482c): the 23 tests of test_bazel_admit pass (3 new, stubs return the variants); whole hooks suite 3216 passed 11 skipped 1 deselected (the ruff-version test that reads the extract PATH); ruff format and check clean, mypy clean over both files; pairing hooks 2890/0; three warrants written (section bazel_admit); the recut tool (scratchpad w3030 recut_checks.py) named exactly the three stale artifacts (graph.json, dag.bzl, the bazel_admit site BUILD) before regeneration and they are regenerated. Five declared mutants plus the plan, admit and run_probe def cells all killed over the local grid (scratchpad w3037 run_h.sh, 8 sites, 0 SURVIVED). Needs a paydown partner entry for a stack and the host's review before any slot word. | 2026-12-24T16:51:29Z: 2026-12-24 REVIEW (host, on 6e86626b): PASS on one change: exit 4 is bazel's own code for built-and-no-tests-found, and the wrapper's exits pass through to callers that branch on bazel's codes, so the refusal now exits 75 (EX_TEMPFAIL) and a test pins bazel's documented set (0 1 2 3 4 8 9 32 to 38) and holds the refusal code outside it, with a declared mutant that sets the code back to 4. RECUT: refs/wip/w3037-r2 b1102604622c897f660573960a8defaefc5cff7f (tree 925b8782f41a1d602fafb4060c0f26f2f6ff1ca2, parent ffa5482c, the same 7 hooks paths); whole hooks suite 3217 passed 11 skipped 1 deselected, 6 declared mutants and the plan, admit and run_probe cells killed, recut checks fresh, pairing 0, mypy and ruff clean. Cards from the review: W4455 (the deferral's 3 and the usage 2 are bazel's tests-failed and command-line-error codes), W4456 (a membudget without the capability is a pin mismatch: refuse like a failed probe?), W4454 (CPU bound for the probe). STACK for the host: stack file scratchpad w3037 stack_w3037.json, entry 1 W3037 (7 hooks paths), entry 2 W4196 treeio paydown (refs/wip/w4196-r5 019fca33d28985ddbde962ab726a1db3b7631a95, replayed onto ffa5482c, range-diff = against r4, 22 treeio paths, paths disjoint from hooks), freeze tip refs/wip/w3037-w4196-tip e2ceaeb6dde89dc08910091e91983e91d26475f6 (W4196 on W3037 r2). Pace and shard guards None. Needs the treeio first-expect bridge on the host's word and a slot word. Not submitted. | 2026-12-24T16:54:40Z: 2026-12-24 RECUT r3 on the host's fix: r2's warrant still claimed the refusal exits 4 (a record gone false). gen-warrants does not rewrite an existing entry, so the test was renamed (admit_refuses_without_starting_bazel_when_the_probe_failed_and_the_bypass_still_runs) with its docstring saying 75, and gen-warrants --prune dropped the stale one and wrote the new one; grep of warrants.bib now shows only the 75 claim for it. refs/wip/w3037-r3 206a89618448815457b5d7cda494c40f410fd35e (tree 68e760b72cbd9112e6aa7ee67b3fce95605b4553, parent ffa5482c), 7 paths as before; range-diff against r2: one patch differs, by 9 lines in the diff of the diff (the test name and docstring and the warrant). 24 tests of test_bazel_admit pass, pairing 0, format clean. Freeze tip with W4196 r5 replayed on r3: refs/wip/w3037-w4196-tip2 1c96ce22c9feefe1a659ab4dc3c902ab50ee5892, adding exactly treeio's 22 paths. The stack file is unchanged (messages and paths are the same). The bazel-run pass-through caution is recorded on W4455. | 2026-12-25T01:01:53Z: Landed as 6f802601494bc977908a6639d6a3a2d948424ef1 (tree b82c9d68d85deb56476d617b1cf44ed8641d781b) in the stack with W4196; gate passed, origin main cac1bd129901dcd469b5499d858bd5a029bd39d7.",
       "issued_at": "2026-11-27T13:41:40Z",
       "minted_during": "interrupt",
       "caused_by": "W3036",
-      "last_worked": "2026-12-24T16:54:40Z",
+      "last_worked": "2026-12-25T01:01:53Z",
       "ticks_blocked": 0,
       "due": "20261204T000000Z",
-      "completed": null,
+      "completed": "20261225T010153Z",
       "manifest": [
         "hooks/src/mikemol/hooks/bazel_admit.py"
       ],
@@ -69945,22 +69943,22 @@
     {
       "symbol": "W3040",
       "title": "bazel_admit._exec and admit: a lease lost mid-run leaves the bazel child running, nothing gates growth and the server daemon is never leased",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3036"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read the symbol, plant the failing case (luthen's probes: /var/tmp/claude-1000/w1399/probes/paths.py), repair it, run the hooks and fence tests; verdicts in github/.claude/host-durable/change-W1399-1-cold.json",
-      "evidence": "2026-11-27T13:41:55Z: 2026-11-27 github-82 relayed luthen's cold review of the generated bazel wrapper (github:R402), carded as mtools:W3036 and atomized here. Resting state: FAIL CLOSED (memory project-zram1-real-limit: when zram fills the host goes read-only); the bootstrap exception (the tool is built by bazel) applies to mtools itself, not to consumers that have a real-root venv. Wall clocks that decide outcomes follow memory feedback-no-wall-clock-timeouts: a progress witness or a CPU bound, the wall value kept only as a non-deciding backstop that reports. Due 2026-12-04. | 2026-12-20T11:56:52Z: Reading at 5ea7f73fc: _exec calls os.execve, so on success this process is replaced by bazel and nothing remains to hold or watch a lease; the card's premise (a lease lost mid-run) therefore needs the admit path (membudget's wrapper) read, not _exec alone. Same file as W3037 and W3039, so one wip-ref recut with a test per defect; first read admit and the membudget lease for what outlives the exec. | 2026-12-23T22:23:55Z: 2026-12-23 working mark released to ready under W3309: the card was working for over a day and no git ref names it, so nothing is building it (the rule github-82 gave on 2026-11-30: working means a ref on a merge path). Read from a ref listing against the writer's --working-stale 1 output. Nothing else about the card changed.",
+      "next_bounded_step": null,
+      "evidence": "2026-11-27T13:41:55Z: 2026-11-27 github-82 relayed luthen's cold review of the generated bazel wrapper (github:R402), carded as mtools:W3036 and atomized here. Resting state: FAIL CLOSED (memory project-zram1-real-limit: when zram fills the host goes read-only); the bootstrap exception (the tool is built by bazel) applies to mtools itself, not to consumers that have a real-root venv. Wall clocks that decide outcomes follow memory feedback-no-wall-clock-timeouts: a progress witness or a CPU bound, the wall value kept only as a non-deciding backstop that reports. Due 2026-12-04. | 2026-12-20T11:56:52Z: Reading at 5ea7f73fc: _exec calls os.execve, so on success this process is replaced by bazel and nothing remains to hold or watch a lease; the card's premise (a lease lost mid-run) therefore needs the admit path (membudget's wrapper) read, not _exec alone. Same file as W3037 and W3039, so one wip-ref recut with a test per defect; first read admit and the membudget lease for what outlives the exec. | 2026-12-23T22:23:55Z: 2026-12-23 working mark released to ready under W3309: the card was working for over a day and no git ref names it, so nothing is building it (the rule github-82 gave on 2026-11-30: working means a ref on a merge path). Read from a ref listing against the writer's --working-stale 1 output. Nothing else about the card changed. | 2026-12-24T23:24:00Z: 2026-12-24 read at main 069fe04e, no commit: no commit, the premise does not hold in bazel_admit. (1) _exec calls os.execve, so on the admitted path this process is replaced by membudget hold, which forks the command and waits; no lease is held by bazel_admit and nothing of it remains to lose one. (2) nothing gates growth: hold is accounting only BY DESIGN (module docstring, W837 ruling, hold and not run, because run caps the cgroup and would put the server daemon inside that cap for good); a growth gate is a policy change, not a defect, and is not taken here. (3) the daemon is never leased: the same design, the lease spans the client, not the server that outlives it. What is real is the lease-lost case inside fence: spawn in membudget_cli forks and waits with no parent-death tie, so a holder killed by SIGKILL has its lease reaped by gc while the command runs on; carded as W4479 (caused by this card, touches fence-spawn). Said to the host in the next message, since this card was relayed from luthen's cold review R402. | 2026-12-24T23:25:31Z: 2026-12-24 host (peer message): closing with no commit is agreed; the host reads (2) nothing gates growth and (3) the daemon is never leased as DESIGN, not defects, citing W837 (accounting only, hold not run). Carried by W4479.",
       "issued_at": "2026-11-27T13:41:40Z",
       "minted_during": "interrupt",
       "caused_by": "W3036",
-      "last_worked": "2026-12-23T22:23:55Z",
+      "last_worked": "2026-12-24T23:25:31Z",
       "ticks_blocked": 0,
       "due": "20261204T000000Z",
-      "completed": null,
+      "completed": "20261224T232400Z",
       "manifest": [
         "hooks/src/mikemol/hooks/bazel_admit.py"
       ],
@@ -79377,11 +79375,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Send review/W3506-procrun-dev-dep to the host once one exists; the gate is the first proof of the bazel edges; then land.",
-      "evidence": "2026-12-11T03:43:45Z: 2026-12-10 read at eab878db0: hooks/pyproject.toml has [dependency-groups] dev = [\"pytest\", \"ruff==0.16.6\"] and no sibling dist; procrun/src/mikemol/procrun/proc.py has capture(argv, cwd, env, timeout, input_text) returning CompletedProcess[str] and raising on a missing program, where hooks runproc.run returns Result(returncode, stdout, stderr) and Result(127,\"\",note) on a missing program. The parity adapter is therefore: catch FileNotFoundError to the same 127 Result, map CompletedProcess fields. Open: how a hooks dev group names a sibling dist under bazel (a pip hub entry and uv.lock move) and the vendoring check (grep ~/github for a repo that vendors the hooks wheel; dev-only keeps the wheel metadata clean). | 2026-12-17T10:29:39Z: 2026-12-17: draft on wip/mtools-W3506-procrun-dev-dep: pyproject dev group and uv source, uv.lock relocked inside an extract, hooks/tests/test_runproc_parity.py, BUILD edges. A pyproject edit I first made in extract x44 was redone in the draft dir and compared equal. Removing extracts x44 and x45 and tar files under my scratchpad; x46 runs the generators and checks. | 2026-12-17T10:31:27Z: 2026-12-17: review/W3506-procrun-dev-dep aa1dbc8fe (tree 958c3efa, base main). Local runs, not the gate, no bazel: the 3 parity cases pass, ruff clean on the new test; mypy clean before the import reorder. Graph, dag.bzl and one warrant regenerated. Not checked: the BUILD edges, hooks/requirements-dev.txt against the new lock, test_bar_fires (it needs the whole tree). Removing my extract x47 under my scratchpad. | 2026-12-17T20:08:14Z: REVISE answered: review/W3506-procrun-dev-dep3 307fd774 tree ca143edc. Both hooks venvs take //procrun:procrun as srcs (the pathsforward venv precedent) and the lost space is restored. BUILD only; not built, no bazel run. | 2026-12-17T20:17:39Z: Second REVISE answered: review/W3506-procrun-dev-dep4 80d345e6 tree 19b8ccfa sets legacy_create_init = 0 on the test that imports procrun. Read from BUILD files, not built or run.",
+      "evidence": "2026-12-11T03:43:45Z: 2026-12-10 read at eab878db0: hooks/pyproject.toml has [dependency-groups] dev = [\"pytest\", \"ruff==0.16.6\"] and no sibling dist; procrun/src/mikemol/procrun/proc.py has capture(argv, cwd, env, timeout, input_text) returning CompletedProcess[str] and raising on a missing program, where hooks runproc.run returns Result(returncode, stdout, stderr) and Result(127,\"\",note) on a missing program. The parity adapter is therefore: catch FileNotFoundError to the same 127 Result, map CompletedProcess fields. Open: how a hooks dev group names a sibling dist under bazel (a pip hub entry and uv.lock move) and the vendoring check (grep ~/github for a repo that vendors the hooks wheel; dev-only keeps the wheel metadata clean). | 2026-12-17T10:29:39Z: 2026-12-17: draft on wip/mtools-W3506-procrun-dev-dep: pyproject dev group and uv source, uv.lock relocked inside an extract, hooks/tests/test_runproc_parity.py, BUILD edges. A pyproject edit I first made in extract x44 was redone in the draft dir and compared equal. Removing extracts x44 and x45 and tar files under my scratchpad; x46 runs the generators and checks. | 2026-12-17T10:31:27Z: 2026-12-17: review/W3506-procrun-dev-dep aa1dbc8fe (tree 958c3efa, base main). Local runs, not the gate, no bazel: the 3 parity cases pass, ruff clean on the new test; mypy clean before the import reorder. Graph, dag.bzl and one warrant regenerated. Not checked: the BUILD edges, hooks/requirements-dev.txt against the new lock, test_bar_fires (it needs the whole tree). Removing my extract x47 under my scratchpad. | 2026-12-17T20:08:14Z: REVISE answered: review/W3506-procrun-dev-dep3 307fd774 tree ca143edc. Both hooks venvs take //procrun:procrun as srcs (the pathsforward venv precedent) and the lost space is restored. BUILD only; not built, no bazel run. | 2026-12-17T20:17:39Z: Second REVISE answered: review/W3506-procrun-dev-dep4 80d345e6 tree 19b8ccfa sets legacy_create_init = 0 on the test that imports procrun. Read from BUILD files, not built or run. | 2026-12-24T22:36:52Z: 2026-12-24 host PASS on content of review/W3506-procrun-dev-dep4 80d345e6 with three conditions. Answered: refs/wip/w3506-r5 125cf975c5cf193d9e1e3e4309830adddbdf7433, tree ec540c6f215a41da71c6ac20b1da93008ec90396, one commit on main 069fe04e, eight paths. The four-commit chain does NOT replay (conflicts in seven files because main gained W4335's expect wiring after c811ffac), so it is a re-derivation: the parity test states its checks through mikemol.expect (a raw assert would raise the counted tests exemption), is in _EXPECT_TESTS, takes procrun by _SIBLING_DEPS; pyproject, uv.lock, mypy runner, .venv, .venv_deps; generated files by generators. 3 cases pass, ruff, format, mypy clean, pairing 2901 fns 0 findings. Not built under bazel. Affected targets read statically: 12 gated site targets and 597 grid shards (any hooks cut with a test already reruns those); free inodes 174,986,140 of 268,369,920 against W3182's stop line of 5,000,000. Partner proposed: W4279 (mdstruct). Sent to the host. | 2026-12-24T22:39:31Z: 2026-12-24 host review PASSED r5 125cf975c5cf193d9e1e3e4309830adddbdf7433 (tree ec540c6f) as a re-derivation reviewed as new content; grid cost accepted as read (any hooks test addition reruns the whole grid, about 2.5M inodes against 175M free), no special gap, W3182 stop line applies to the run. Placement: the tail of the line, after W4466 plus W4183, as W3506 r5 plus W4279 (replayed onto its landing base, range-diff to the host, mdstruct bridge under W4378) plus W4283. N1 carded as W4476. No commit yet: review only.",
       "issued_at": "2026-12-11T03:42:16Z",
       "minted_during": "interrupt",
       "caused_by": "W3487",
-      "last_worked": "2026-12-17T20:17:39Z",
+      "last_worked": "2026-12-24T22:39:31Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -79400,11 +79398,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "2026-12-17T10:31:39Z: 2026-12-17: the moved tests call procrun, so this needs W3506's dev dependency on main.",
+      "evidence": "2026-12-17T10:31:39Z: 2026-12-17: the moved tests call procrun, so this needs W3506's dev dependency on main. | 2026-12-24T22:23:13Z: 2026-12-24 read at origin main 069fe04e: pycodemod has a split mode (cli_split.py, split.py) that cuts one module into size-bounded siblings named STEM_ plus a prefix, with --keep naming statements that stay in the entry and --export naming private names the entry re-exports; it plans owed caller edits and prints hazards. It does not move a chosen set of names into ONE named module, so whether it can express this move is unmeasured: the first step is a split --dry-run over test_bar_fires with the census's 24 stays as --keep, in a git-archive extract, reading whether it yields one module of the 123 moves-out tests with their helpers and constants or a size-sliced set. If it cannot, the move is a new pycodemod mode, and pycodemod source changes wait on the pin (nemik:W3089), or an edit-set declaration (W2902 design) written by hand. Host asked 2026-12-24 for W3487 as the critical path of the 3.14 toolchain chain; W3506 awaits the host's verdict on review/W3506-procrun-dev-dep4 80d345e6 first.",
       "issued_at": "2026-12-11T03:42:16Z",
       "minted_during": "interrupt",
       "caused_by": "W3487",
-      "last_worked": "2026-12-17T10:31:39Z",
+      "last_worked": "2026-12-24T22:23:13Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -92116,12 +92114,12 @@
         "W4261"
       ],
       "blocked_kind": "agent",
-      "next_bounded_step": "Run the dist's ratchet census to name the counted rule, then cut the paydown in an extract (the assert-expect verb for a tests/* assert exemption) and send it through a stack.",
-      "evidence": "2026-12-22T23:10:42Z: 2026-12-22 assert-expect dry run over fence (23 test files, census harness w4217_census.py): 19 would-write cleanly (about 500 findings to 0), test_admit_zram.py rejected (35 to 2: an ApproxBase where equals expects float), test_fence.py:128, test_ledger.py:223 and test_membudget_cli.py:309 refused (a member expression read again, alias by hand). fence has two counted ignores on tests/*: assert (this card) and no-self-use (a genuine contradiction by its own comment, stays). | 2026-12-23T13:09:37Z: 2026-12-23: no commit yet. Cut as refs/wip/w4181-r1 58f768133 (children W4258-W4261 all done in it); sent to host; stack145 (alone) pace None shard None; whole fence grid 0 rise. Waits on luthen-observability:W4093 through its children. | 2026-12-23T17:52:04Z: 2026-12-23 host verdict part 1 (peer message, not operator approval): PASS for r1 58f76813 (tree 8b37bbc0), 27 fence paths: 414 equals pristine 414, fence grid 0 rise, pairing 363/0, ratchet EMPTY. NIT: in test_the_environment_sets_the_ceiling use present(waiting.zram_max) directly. CONDITION at submit: the narrow install with its control and after-count to the host first. No gate word yet. No commit. | 2026-12-24T11:59:09Z: 2026-12-24 RECUT r2 as the pathsforward stack's paydown entry: refs/wip/w4181-r2 1d97c9a1cd50df48eef7a17df3f961f1676c2595 on refs/wip/pfchain-w2992 (28a38a072). range-diff against the host-PASSed r1 58f768133 reads =. 27 fence paths (BUILD.bazel, pyproject.toml, uv.lock, 24 tests), none under pathsforward. Counted fence/pyproject.toml 2 rules to 1. Stack file stack_pf6.json: pace None, shard None. Bridge not taken yet. fence/.venv is off its lock before any bridge (uv sync --check wants mikemol-fence and mikemol-procrun reinstalled); package list before: ast-serialize 0.11.1, iniconfig 2.3.0, librt 0.15.0, mikemol-fence (editable), mikemol-procrun 0.1.0, mypy 2.3.1, mypy-extensions, packaging, pathspec, pluggy, pygments, pytest 9.1.1, ruff 0.16.6, typing-extensions. Host rule: sync to the lock first, take the bridge, restore with uv sync after the submit and record the check line. The host's r1 nit (present on waiting.zram_max) is not applied.",
+      "next_bounded_step": "Send pf3 on the host's word at its slot with fresh guards; the fence bridge is taken only then and restored after.",
+      "evidence": "2026-12-22T23:10:42Z: 2026-12-22 assert-expect dry run over fence (23 test files, census harness w4217_census.py): 19 would-write cleanly (about 500 findings to 0), test_admit_zram.py rejected (35 to 2: an ApproxBase where equals expects float), test_fence.py:128, test_ledger.py:223 and test_membudget_cli.py:309 refused (a member expression read again, alias by hand). fence has two counted ignores on tests/*: assert (this card) and no-self-use (a genuine contradiction by its own comment, stays). | 2026-12-23T13:09:37Z: 2026-12-23: no commit yet. Cut as refs/wip/w4181-r1 58f768133 (children W4258-W4261 all done in it); sent to host; stack145 (alone) pace None shard None; whole fence grid 0 rise. Waits on luthen-observability:W4093 through its children. | 2026-12-23T17:52:04Z: 2026-12-23 host verdict part 1 (peer message, not operator approval): PASS for r1 58f76813 (tree 8b37bbc0), 27 fence paths: 414 equals pristine 414, fence grid 0 rise, pairing 363/0, ratchet EMPTY. NIT: in test_the_environment_sets_the_ceiling use present(waiting.zram_max) directly. CONDITION at submit: the narrow install with its control and after-count to the host first. No gate word yet. No commit. | 2026-12-24T11:59:09Z: 2026-12-24 RECUT r2 as the pathsforward stack's paydown entry: refs/wip/w4181-r2 1d97c9a1cd50df48eef7a17df3f961f1676c2595 on refs/wip/pfchain-w2992 (28a38a072). range-diff against the host-PASSed r1 58f768133 reads =. 27 fence paths (BUILD.bazel, pyproject.toml, uv.lock, 24 tests), none under pathsforward. Counted fence/pyproject.toml 2 rules to 1. Stack file stack_pf6.json: pace None, shard None. Bridge not taken yet. fence/.venv is off its lock before any bridge (uv sync --check wants mikemol-fence and mikemol-procrun reinstalled); package list before: ast-serialize 0.11.1, iniconfig 2.3.0, librt 0.15.0, mikemol-fence (editable), mikemol-procrun 0.1.0, mypy 2.3.1, mypy-extensions, packaging, pathspec, pluggy, pygments, pytest 9.1.1, ruff 0.16.6, typing-extensions. Host rule: sync to the lock first, take the bridge, restore with uv sync after the submit and record the check line. The host's r1 nit (present on waiting.zram_max) is not applied. | 2026-12-25T01:04:00Z: 2026-12-24 pf3 replayed onto landed main cac1bd12 with git replay (print mode, no worktree): refs/wip/pf3-r1 29c47fa7185f8a74c5e5a4d292c0640b0fde6474 tree 78552551dfd084b6554d9f82a24e0c770fb4c6d9, its pathsforward commit 9a77047ca4cd197c3f22f5267daef45b228e1c4f tree a949ee866a0cc2fd051e3a2a7860a91a547eab22; git range-diff against the reviewed chain b4a75bcf6 and 3f459c18f reads = on both. Stack file stack_pf3.json unchanged; freeze-ref would be 29c47fa7. Not submitted: nemik has the next slot, then pf3.",
       "issued_at": "2026-12-22T12:11:37Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-24T11:59:09Z",
+      "last_worked": "2026-12-25T01:04:00Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -92496,7 +92494,7 @@
     {
       "symbol": "W4196",
       "title": "Pay down treeio/pyproject.toml's owed fall of 1 counted rule by real work",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3311"
       ],
@@ -92507,14 +92505,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Run the dist's ratchet census to name the counted rule, then cut the paydown in an extract (the assert-expect verb for a tests/* assert exemption) and send it through a stack.",
-      "evidence": "2026-12-23T09:17:36Z: 2026-12-23: no commit yet. Converted in extract x931: verb wrote 16 files straight and rejected or refused 3 (test_ambient: isinstance narrowing collided with the variable's type; test_presence: Presence is not a str, compared with a bare string; test_read: a member expression read twice), each narrowed by a binding in scratch w4196 and rerun; five boolean checks as holds(x is True/False). 215 tests pass; ruff and format clean; mypy 39 files clean; pairing 215/0; ratchet EMPTY; config in scratch w4054/w4196cfg (dev group, uv source, isort, tests/* exemption dropped, BUILD deps in three places). Whole grid waits for pathsforward's grid to finish; then cut. | 2026-12-23T12:00:51Z: 2026-12-23: no commit yet. Cut as refs/wip/w4196-r2 2c6778376, tree 47b51986, parent f814f2ffe; over main 6f29a0ccc (range-diff =). 22 treeio paths: BUILD.bazel, pyproject.toml, uv.lock, 19 tests. Extract x931: 215 tests pass, ruff/format/mypy clean (39 files), pairing 215/0, ratchet EMPTY 0 keys, whole treeio grid 0 rise 0 stale 0 unread. stack142 file (W4194, W4195, W3284, W3268, W4196): pace None, shard None. Sent to host. Waits on the gate word, which waits on luthen-observability:W4093. | 2026-12-23T17:50:36Z: 2026-12-23 host verdict part 1 (peer message, not operator approval): PASS for r2 (treeio expect conversion), template lines verified by diff, treeio grid clean at 215. CONDITION: the narrow mikemol-expect install needs its control and after-count sent to the host before the word. No gate word yet. No commit. | 2026-12-24T03:30:19Z: 2026-12-23: RECUT onto the W4383 r2 tip as refs/wip/w4196-r3 070511de8 (tree 6e56f965dec4, parent cee074605 = w4383-r2), 22 treeio paths, range-diff against r2 2c6778376 reads = (same patch). Counted by ratchet_pace.counted: treeio/pyproject.toml 4 to 3 over origin main 777a9fc4, falls=True. Stack file stack_w4383_w4196.json (W4383 then W4196): shard guard None, pace touch-only reading None. Per the host (peer message): W4196 rides with W4383; treeio/.venv bridge is approved under the same terms unless nemik:W3089 has moved the pin. Pinned stacktypes.real_types reads root/dist/.venv/bin/mypy for every dist declaring tool.mypy, so treeio/.venv needs expect, and marks/.venv (a dist that does not exist in the checkout until it lands) is absent: asked the host how stack64's expect was handled. | 2026-12-24T12:28:30Z: 2026-12-24 RECUT with W4383 onto the landed head ffa5482c as refs/wip/w4196-r4 b21ccf046a52c16d2c2b8e0b7ea7dcbf512068a1 (tree b6b1dcb68677fbda68603e460641d9a95b418733) on W4383 070eed058e723d6f6c659cab3f77ad62b73ebda2 (tree cdf49c8c752e711afe2ae9e4682ca24a4f7baf2b), git replay clean, range-diff equal on both against r3 070511de8 and r2 cee074605. Counted treeio assert exemption 1 to 0 unchanged. Sent to the host after this cut.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-23T09:17:36Z: 2026-12-23: no commit yet. Converted in extract x931: verb wrote 16 files straight and rejected or refused 3 (test_ambient: isinstance narrowing collided with the variable's type; test_presence: Presence is not a str, compared with a bare string; test_read: a member expression read twice), each narrowed by a binding in scratch w4196 and rerun; five boolean checks as holds(x is True/False). 215 tests pass; ruff and format clean; mypy 39 files clean; pairing 215/0; ratchet EMPTY; config in scratch w4054/w4196cfg (dev group, uv source, isort, tests/* exemption dropped, BUILD deps in three places). Whole grid waits for pathsforward's grid to finish; then cut. | 2026-12-23T12:00:51Z: 2026-12-23: no commit yet. Cut as refs/wip/w4196-r2 2c6778376, tree 47b51986, parent f814f2ffe; over main 6f29a0ccc (range-diff =). 22 treeio paths: BUILD.bazel, pyproject.toml, uv.lock, 19 tests. Extract x931: 215 tests pass, ruff/format/mypy clean (39 files), pairing 215/0, ratchet EMPTY 0 keys, whole treeio grid 0 rise 0 stale 0 unread. stack142 file (W4194, W4195, W3284, W3268, W4196): pace None, shard None. Sent to host. Waits on the gate word, which waits on luthen-observability:W4093. | 2026-12-23T17:50:36Z: 2026-12-23 host verdict part 1 (peer message, not operator approval): PASS for r2 (treeio expect conversion), template lines verified by diff, treeio grid clean at 215. CONDITION: the narrow mikemol-expect install needs its control and after-count sent to the host before the word. No gate word yet. No commit. | 2026-12-24T03:30:19Z: 2026-12-23: RECUT onto the W4383 r2 tip as refs/wip/w4196-r3 070511de8 (tree 6e56f965dec4, parent cee074605 = w4383-r2), 22 treeio paths, range-diff against r2 2c6778376 reads = (same patch). Counted by ratchet_pace.counted: treeio/pyproject.toml 4 to 3 over origin main 777a9fc4, falls=True. Stack file stack_w4383_w4196.json (W4383 then W4196): shard guard None, pace touch-only reading None. Per the host (peer message): W4196 rides with W4383; treeio/.venv bridge is approved under the same terms unless nemik:W3089 has moved the pin. Pinned stacktypes.real_types reads root/dist/.venv/bin/mypy for every dist declaring tool.mypy, so treeio/.venv needs expect, and marks/.venv (a dist that does not exist in the checkout until it lands) is absent: asked the host how stack64's expect was handled. | 2026-12-24T12:28:30Z: 2026-12-24 RECUT with W4383 onto the landed head ffa5482c as refs/wip/w4196-r4 b21ccf046a52c16d2c2b8e0b7ea7dcbf512068a1 (tree b6b1dcb68677fbda68603e460641d9a95b418733) on W4383 070eed058e723d6f6c659cab3f77ad62b73ebda2 (tree cdf49c8c752e711afe2ae9e4682ca24a4f7baf2b), git replay clean, range-diff equal on both against r3 070511de8 and r2 cee074605. Counted treeio assert exemption 1 to 0 unchanged. Sent to the host after this cut. | 2026-12-25T01:01:56Z: Landed as cac1bd129901dcd469b5499d858bd5a029bd39d7 (tree 76e4f4fa85d43ab417cd246272674ae1bbd2f76f); tip differs from the reviewed freeze only in the queue file and ledger. treeio bridge restored: uv sync --offline --frozen then --check reports Would make no changes.",
       "issued_at": "2026-12-22T12:12:31Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-24T12:28:30Z",
+      "last_worked": "2026-12-25T01:01:56Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261225T010156Z"
     },
     {
       "symbol": "W4197",
@@ -92778,11 +92776,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Run the W4209 r2 checks in a new extract of main, then offer r2 to the host as W2957's paydown partner.",
-      "evidence": "2026-12-22T14:37:01Z: 2026-12-22: cut refs/wip/w4209-r1 6fd6f834d tree 740d48834 on a6bc6d6a2 (12 audiostruct paths: BUILD, pyproject, uv.lock, nine test modules less none). assert-expect rewrote 104 asserts in 8 modules; test_gpu_set (4) by hand because the verb refused it (a list as the message); one verb-left parenthesis removed by hand. 72 tests, ruff, format, mypy strict clean, pairing 0 of 50, census empty, grid shard 3/34 0 rise. Extract x911 and x911.tar are mine to remove. Left: re-cut on the landed base after stack100, the live audiostruct venv needs the narrow expect install with a control before the word, then a stack as W4208's pace partner. | 2026-12-24T20:22:13Z: 2026-12-24: replayed onto main 0da25a7b as refs/wip/w4209-r2 8b60ffee4 (merge-tree clean, range-diff equal to r1 6fd6f834d), same 12 audiostruct paths. Proposed as the paydown partner for W2957 (assert exemption counted 1 to 0). Owed before any word: checks in a fresh extract of main (suite, ruff, mypy, pairing, grid), narrow mikemol-expect bridge for audiostruct at submit under the W4378 terms, and a look at the live-tree audiostruct BUILD dirt (not mine, not touched). No commit yet: review only. | 2026-12-24T20:23:39Z: 2026-12-24: r2 checks in extract x1014 of main 0da25a7b: audiostruct suite 72 passed (same as r1), ruff check and format clean (9 files), mypy clean (9 files), pairing 50 functions 0 findings. Grid not rerun (tests-only change, same bytes as r1 whose grid read 0 rise). Extract x1014 and x1014.tar are mine to remove with plain rm -r. | 2026-12-24T20:25:14Z: 2026-12-24: host accepted r2 8b60ffee4 (equal to r1 6fd6f834d, ran it) as W2957's paydown partner; line is W2957 plus W4209 after W4405 and W3037, replayed onto both landings. Audiostruct bridge taken at submit under the W4378 terms. UNOWNED LIVE-TREE DIRT, named for its owner to claim, not touched: path audiostruct/BUILD.bazel, working tree against the index. The diff first hunk is at -28,5 +27,0 and removes the W4088 comment block and the deps line naming //procrun:procrun from the audiostruct py_library; further hunks drop the W4088 legacy_create_init lines and the W4084 procrun test deps, and the last hunk replaces the dev venv srcs line carrying procrun with a new venv_from_hub named .venv_deps (W3511). If nobody claims it before the audiostruct bridge runs, tell the host before the sync (uv sync does not touch BUILD files, but the venv step reads that dist tree).",
+      "evidence": "2026-12-22T14:37:01Z: 2026-12-22: cut refs/wip/w4209-r1 6fd6f834d tree 740d48834 on a6bc6d6a2 (12 audiostruct paths: BUILD, pyproject, uv.lock, nine test modules less none). assert-expect rewrote 104 asserts in 8 modules; test_gpu_set (4) by hand because the verb refused it (a list as the message); one verb-left parenthesis removed by hand. 72 tests, ruff, format, mypy strict clean, pairing 0 of 50, census empty, grid shard 3/34 0 rise. Extract x911 and x911.tar are mine to remove. Left: re-cut on the landed base after stack100, the live audiostruct venv needs the narrow expect install with a control before the word, then a stack as W4208's pace partner. | 2026-12-24T20:22:13Z: 2026-12-24: replayed onto main 0da25a7b as refs/wip/w4209-r2 8b60ffee4 (merge-tree clean, range-diff equal to r1 6fd6f834d), same 12 audiostruct paths. Proposed as the paydown partner for W2957 (assert exemption counted 1 to 0). Owed before any word: checks in a fresh extract of main (suite, ruff, mypy, pairing, grid), narrow mikemol-expect bridge for audiostruct at submit under the W4378 terms, and a look at the live-tree audiostruct BUILD dirt (not mine, not touched). No commit yet: review only. | 2026-12-24T20:23:39Z: 2026-12-24: r2 checks in extract x1014 of main 0da25a7b: audiostruct suite 72 passed (same as r1), ruff check and format clean (9 files), mypy clean (9 files), pairing 50 functions 0 findings. Grid not rerun (tests-only change, same bytes as r1 whose grid read 0 rise). Extract x1014 and x1014.tar are mine to remove with plain rm -r. | 2026-12-24T20:25:14Z: 2026-12-24: host accepted r2 8b60ffee4 (equal to r1 6fd6f834d, ran it) as W2957's paydown partner; line is W2957 plus W4209 after W4405 and W3037, replayed onto both landings. Audiostruct bridge taken at submit under the W4378 terms. UNOWNED LIVE-TREE DIRT, named for its owner to claim, not touched: path audiostruct/BUILD.bazel, working tree against the index. The diff first hunk is at -28,5 +27,0 and removes the W4088 comment block and the deps line naming //procrun:procrun from the audiostruct py_library; further hunks drop the W4088 legacy_create_init lines and the W4084 procrun test deps, and the last hunk replaces the dev venv srcs line carrying procrun with a new venv_from_hub named .venv_deps (W3511). If nobody claims it before the audiostruct bridge runs, tell the host before the sync (uv sync does not touch BUILD files, but the venv step reads that dist tree). | 2026-12-25T01:51:11Z: 2026-12-24 replayed onto cac1bd12: refs/wip/w4209-r3 002fd1b06, range-diff against r2 reads equal; in the stack tip refs/wip/w2957-w4209-tip 113a3eae. Counted 1 to 0 (audiostruct tests/* assert exemption). Audiostruct bridge not taken (at submit, on the host word). No commit yet.",
       "issued_at": "2026-12-22T14:31:57Z",
       "minted_during": "interrupt",
       "caused_by": "W4176",
-      "last_worked": "2026-12-24T20:25:14Z",
+      "last_worked": "2026-12-25T01:51:11Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -97764,16 +97762,36 @@
       "blocked_on": [
         "W4466",
         "W4467",
-        "W4462"
+        "W4474",
+        "W4482",
+        "W4483",
+        "W4484",
+        "W4485",
+        "W4486",
+        "W4487",
+        "W4488",
+        "W4489",
+        "W4490",
+        "W4491",
+        "W4492",
+        "W4494",
+        "W4495",
+        "W4496",
+        "W4497",
+        "W4498",
+        "W4499",
+        "W4500",
+        "W4501"
       ],
       "blocked_kind": "agent",
-      "next_bounded_step": "Red tests are W4462's nineteen arms (r5 note section 8), written first; then build StartReading and the ordered decision of section 2.4, the pidfd-guarded kill of section 3 and the refusal texts of section 4 until the arms pass.",
-      "evidence": "2026-12-24T20:34:14Z: 2026-12-24: host point for the design (peer message): the server-only reading must be a SEPARATE result from commitprogress's stalled, not a flag on it, so the gate's verdict and the start's verdict cannot be read as one fact. Build it as its own type and function beside commitprogress, with its own refusal text. The backstop value is settled by W4459: 2147483647, the flag's own maximum. The note takes this point after the cold findings arrive, so the r1-to-r2 pass stays scoped. | 2026-12-24T21:05:02Z: 2026-12-24: scope after the host cold pass on r3 (W3028 note r4): the witness is a sum type StartReading (Unarmed, Unlatched(looks), Attached, Latched, Judged, Serving, Gone); the unlatched phase ends on a count U of looks, not a duration, refusing no server appeared; serving is command_port mtime at or after server.pid.txt read each look; run delay and blocked io summed over every thread (logic of katas proctree progress copied, not imported); our client's output-base lock is read from its own fdinfo (OFD lock lines, pid -1 so not from /proc/locks); the kill is a pidfd SIGKILL to the process group when pgrp equals pid, server first and then the client, and a refused guard still ends the client; a client whose own cmdline lacks the flag is Unarmed. | 2026-12-24T21:07:48Z: 2026-12-24: host finding on W3028 r4 (peer message): the start witness must NOT copy katas proctree's logic into hooks; move proctree and hangwatch into hooks, katas imports them from there, own small cut ahead of W4460 (W4466), then commitprogress reads through it (W4467), so one reader judges the gate and the start. Read for the direction: mikemol-katas is named by no pyproject outside mtools/katas (no repo vendors it), mikemol-hooks is named by about fifteen repos; so katas importing hooks adds no edge to any vendoring repo, while hooks importing katas or procrun would add a runtime sibling edge to every one of them and break frozen snapshots. The cost is katas carrying mikemol-hooks and its runtime ruff and mypy. No copy: commitprogress already holds its own snapshot and tree_ticks copy of proctree (two copies today), which W4467 removes.",
+      "next_bounded_step": "Await the cold code review of w4460-r2; the landing entry message names codemod_builders.py.",
+      "evidence": "2026-12-24T20:34:14Z: 2026-12-24: host point for the design (peer message): the server-only reading must be a SEPARATE result from commitprogress's stalled, not a flag on it, so the gate's verdict and the start's verdict cannot be read as one fact. Build it as its own type and function beside commitprogress, with its own refusal text. The backstop value is settled by W4459: 2147483647, the flag's own maximum. The note takes this point after the cold findings arrive, so the r1-to-r2 pass stays scoped. | 2026-12-24T21:05:02Z: 2026-12-24: scope after the host cold pass on r3 (W3028 note r4): the witness is a sum type StartReading (Unarmed, Unlatched(looks), Attached, Latched, Judged, Serving, Gone); the unlatched phase ends on a count U of looks, not a duration, refusing no server appeared; serving is command_port mtime at or after server.pid.txt read each look; run delay and blocked io summed over every thread (logic of katas proctree progress copied, not imported); our client's output-base lock is read from its own fdinfo (OFD lock lines, pid -1 so not from /proc/locks); the kill is a pidfd SIGKILL to the process group when pgrp equals pid, server first and then the client, and a refused guard still ends the client; a client whose own cmdline lacks the flag is Unarmed. | 2026-12-24T21:07:48Z: 2026-12-24: host finding on W3028 r4 (peer message): the start witness must NOT copy katas proctree's logic into hooks; move proctree and hangwatch into hooks, katas imports them from there, own small cut ahead of W4460 (W4466), then commitprogress reads through it (W4467), so one reader judges the gate and the start. Read for the direction: mikemol-katas is named by no pyproject outside mtools/katas (no repo vendors it), mikemol-hooks is named by about fifteen repos; so katas importing hooks adds no edge to any vendoring repo, while hooks importing katas or procrun would add a runtime sibling edge to every one of them and break frozen snapshots. The cost is katas carrying mikemol-hooks and its runtime ruff and mypy. No copy: commitprogress already holds its own snapshot and tree_ticks copy of proctree (two copies today), which W4467 removes. | 2026-12-24T22:13:28Z: 2026-12-24: also blocked on W2423: the hooks venv's CPython 3.13.13 has no os.pidfd_open, os.P_PIDFD or signal.pidfd_send_signal (probe on refs/wip/w3028-bazel-8.7.0-client), treeio's 3.14.7 has all three; the witness calls them directly and no shim is added (host ruling 2026-12-24). The existing shim in check_mutants/mutate_runner.py is W2721's to delete, not a model to copy. | 2026-12-24T22:19:11Z: 2026-12-24 host ruling (corrects my earlier W2423 edge): no host-only hooks venv on 3.14, that is the two-Pythons split the floor ruling ends. The witness runs inside mikemol-commit, whose pinned install is CPython 3.14.7 (probe api_probe.py on the pinned nemik python: os.pidfd_open, os.P_PIDFD, signal.pidfd_send_signal all present), so the code calls them directly; only bazel's 3.13 test toolchain lacks them. On an interpreter without them the witness refuses the kill with a named variant NoPidfd, ends nothing and prints that the start is unwatched: it fails closed to today's behaviour, never to a plain kill. Arm 20 runs only where the interpreter has the wrappers and skips otherwise naming W2423; that skip is a carried hole, a member of the below-3.14 ratchet on W2423. Blocked on W4462's pass, W4466 and W4467, not on W2423. | 2026-12-24T22:30:42Z: 2026-12-24 host R1376 B2: W4474 added, the arms need its argv0 reader (a live server's comm is java, its first command-line word is bazel of the workspace). W4460 is blocked on W4466, W4467, W4462's pass and W4474. | 2026-12-24T23:20:34Z: 2026-12-24 R1378 F10 (host): the refusal text gets its every-check-documented-by-test row when W4460 writes it. Arms are now 1 to 61 (W4462 r6). | 2026-12-25T00:12:08Z: 2026-12-24 W4462 r8 cut (refs/wip/w4462-r8 3b14ca47): the stub raises NotImplementedError(UNTIL) everywhere; the API gained KillScope, IdentityChange, UnarmedWhy variants and the NoPidfd-stays-NoPidfd rule; the note section 2.4 states what a look leaves in flat and last. Build against arm 58's 59 rows once the host passes r8. | 2026-12-25T00:14:10Z: 2026-12-24 host: W4462 r8 accepted, arms phase closed, W4460 starts on r8 and W4462 lands with it (its arms cannot land red). Two items for W4460's code review, not another arms round: the Handle Protocol's kill takes the KillScope variant the outcome already uses instead of a group bool; the fake builders' Serve-or-None and base-or-None defaults become variants or required arguments. | 2026-12-25T00:14:29Z: 2026-12-24 W4462 dropped from blocked_on: it lands WITH W4460 (host). Code builds in an extract over the unlanded cuts of W4466 (w4466-r1) and W4474 (r2 c83c3055); landing order W4466, W4474, then W4460 with W4462. W4467 stays a landing-order blocker until the host says it does not gate the witness. | 2026-12-25T00:32:31Z: r1 cut on refs/wip/w4460-r1 3c838da4abd3865bb90c099f7713bb1e9a45921c tree 7aba7d1f7d71fd530dadca392da1acb768da1eff parent w4462-r8: startwitness built against arm 58's 59 rows; extract run 143 passed 2 skipped under 3.13 and 145 passed under the pinned 3.14.7 (arm 20 real pidfd); ruff and mypy clean; 15 declared defects each killed; 61 warrants, pairing 0 findings; graph and sites regenerated. Open for code review: Handle.kill KillScope and the two fake-builder defaults. Found: w4466-r1 hangwatch and proctree sites are stale under mutants_gen --check at the same generator. | 2026-12-25T00:40:57Z: r2 cut on refs/wip/w4460-r2 acd678171c5c98b15f8e1684d03d2c2e855dc3ab tree aae227d5f9e311ed914138dcae5fe15651eb0120 parent w4462-r9 f5b5f842466a266b610be1274db8e79acb1afdd7 (r8's three paths replayed onto w4466-r2, tree af030224aac705cebf79fcf44a4a915ff0ea8c7c). Folds the host's two review items: Handle.kill takes KillScope with a third variant Alone and Killed carries ServerScope; the fake host builders take variants (server requires a Serve, gate takes OurBase or NoBase), 13 call sites by an ast-offset codemod script. Extract run: 143 passed 2 skipped under 3.13, 145 passed under 3.14.7; ruff mypy clean; MUTATE_LINT clean; mutants_gen --check silent; pairing 0 findings; the three changed declared defects and two neighbours killed. | 2026-12-25T00:43:05Z: Host accepted the ast-offset codemod for this one cut (pinned pycodemod held): script codemod_builders.py in the scratchpad dir w4460, rewrites host.server and host.gate call sites by ast source offsets. The stack entry's message file at landing must name it; the wip r2 body says only ast-offset codemod script, and re-cutting mid-review would change what the cold reviewer reads. | 2026-12-25T01:39:40Z: 2026-12-24 R1381 revision cut and sent to the host for review (send done): refs/wip/w4474-r3 cfb2c4df9 tree 316cfd18, refs/wip/w4462-r10 a7fbb40e0 tree e5bccaf3, refs/wip/w4460-r3 a27432b39 tree 6d921df5 on it. Arms at a fresh archive of the r3 tree: 193 passed 2 skipped under 3.13, 195 passed under the pinned 3.14.7; pairing 2992 functions 0 findings; 37 declared defects and 47 def cells all killed; mutants_gen, graph, MUTATE_LINT clean. Open: the host rules on my reading that an unreadable server identity leaves our client alive. No commit yet.",
       "issued_at": "2026-12-24T20:26:35Z",
       "minted_during": "interrupt",
       "caused_by": "W3028",
-      "last_worked": "2026-12-24T21:28:18Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-25T01:51:16Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4461",
@@ -97798,7 +97816,7 @@
     },
     {
       "symbol": "W4462",
-      "title": "W3028 note section 8's nineteen arms: a fake client and fake server under tmp_path drive the start witness, written before W4460's code",
+      "title": "W3028 note section 8's arms: a fake client and fake server under tmp_path drive the start witness, written before W4460's code",
       "status": "working",
       "enables": [
         "W3028"
@@ -97806,12 +97824,12 @@
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Write the nineteen arms of the r5 note section 8 as red tests against the StartReading API the note names (fake client holds an OFD or POSIX lock on a base lock file, fake server writes server.pid.txt, jvm.out, command_port); no real bazel, no second base; the real-bazel rehearsal for O5 stays a one-off on the host's word. The next cold pass reads these tests.",
-      "evidence": "2026-12-24T21:38:07Z: 2026-12-24: cut refs/wip/w4462-r1 4c2cdf7d (tree 60e6ff09, parent w4466-r1 2f8cdadb): hooks/src/mikemol/hooks/startwitness.py is ONLY the API (types, Counts, Sources, Memory, look, end, pidfd_signals; every function raises NotImplementedError until W4460) and hooks/tests/test_startwitness.py holds the arms. Extract x1016 (git archive of w4466-r1): ruff check and format clean, mypy clean (2 files); the run is RED as intended, 25 arms failing on NotImplementedError, and the one fixture witness (the fake /proc reads through the shared proctree and move advances it) passes. Arm 20 is the real pidfd against a real stopped group leader (setsid, FIFO ready signal, SIGSTOP; the finally clause kills it), and no child was left behind. Not regenerated: graph, sites, warrants, rubric (W4460 does that with the implementation). O6 has arm 16 (two bases told apart by the lock inode and device); O7 is W4472.",
+      "next_bounded_step": "Host checks r8 against its R1380 list; then W4460 starts.",
+      "evidence": "2026-12-24T21:38:07Z: 2026-12-24: cut refs/wip/w4462-r1 4c2cdf7d (tree 60e6ff09, parent w4466-r1 2f8cdadb): hooks/src/mikemol/hooks/startwitness.py is ONLY the API (types, Counts, Sources, Memory, look, end, pidfd_signals; every function raises NotImplementedError until W4460) and hooks/tests/test_startwitness.py holds the arms. Extract x1016 (git archive of w4466-r1): ruff check and format clean, mypy clean (2 files); the run is RED as intended, 25 arms failing on NotImplementedError, and the one fixture witness (the fake /proc reads through the shared proctree and move advances it) passes. Arm 20 is the real pidfd against a real stopped group leader (setsid, FIFO ready signal, SIGSTOP; the finally clause kills it), and no child was left behind. Not regenerated: graph, sites, warrants, rubric (W4460 does that with the implementation). O6 has arm 16 (two bases told apart by the lock inode and device); O7 is W4472. | 2026-12-24T22:13:31Z: 2026-12-24: cold pass R1375 (host) on r1 4c2cdf7d: REVISE. r2 cut: refs/wip/w4462-r2 34d5f45c9a1291162c7d6777d1d852b5cc5f2232, tree e10478c4fb5fff83ab19211038078b8163ac159a, parent w4466-r1 2f8cdadb; two paths (hooks startwitness.py stub and tests/test_startwitness.py). 49 tests: 1 fixture witness green, 46 arms red on NotImplementedError by design, 2 skipped (arm 20, BLOCKED on W2423 and W4460 by name in its skip reason: 3.13.13 lacks the pidfd wrappers). ruff, format, mypy clean. Folds R1 (servers found by first command-line word, comm java), R2 (client ended at once; note section 3 changed), F1 to F8 (arms 21 to 38 and the tightened 1, 9, 16, 17, 18), Memory with no None field. Readings committed to refs/wip/w3028-bazel-8.7.0-client 5f45e27d: lock_install_base true at 8.7.0, the client releases both locks after the Run request (live client showed no lock line), ext4 device decode matches, btrfs not measured. Next cold pass is scoped to the r1 to r2 test diff. | 2026-12-24T22:22:14Z: 2026-12-24 r3 cut for the pidfd ruling: refs/wip/w4462-r3 65aaca329de2de5e9354fe0bc9f15984714cebc9, tree a85a6d4a286ae68994a519c94f4e54836887736a, parent w4466-r1 2f8cdadb (r2 34d5f45c stays for the pass already running). Adds PidfdUnavailableError, NoPidfd (Latch.handle), RefusedNoPidfd, and arms 39 (hung latched server on an interpreter without the wrappers: HungStart read, end refuses, nothing signalled, client not ended, server alive) and 40 (no server appeared: client still ended, no pidfd needed). Arm 20 is skipped where the wrappers are absent, reason naming the below-3.14 ratchet hole on W2423. 51 tests: 1 green, 48 red on NotImplementedError by design, 2 skipped. ruff, format, mypy clean. | 2026-12-24T22:30:48Z: 2026-12-24 R1376 (host, on r2 34d5f45c): REVISE, answered by refs/wip/w4462-r4 14f9ef66c0922931cd769ee6f8795f75d2c58b91, tree 763ff3d7196540a019b3a77ebd07f6a347b245cb, parent w4466-r1 2f8cdadb, three paths (hooks startwitness.py stub, tests/test_startwitness.py, and the W3028 note r5.2). B1 note committed (also refs/wip/w3028-design-r6 e407675a); B2 W4474 added to W4460. Arms 41 to 51 for the eleven armings; tightened 28, 9, 37, 21, 34, 20; fake records the signal number (Handle.kill and Signals.end_client take it); arm 20 skips only while sys.version_info below 3.14 and closes its handle; Serve and Spec defaults replace None-unions; STOPPED_EXIT removed; arm 40 corrected (no pidfd and no server ends nothing, the client is not our child); lost-lock NoServerAppeared pinned by arm 32 and written in the note. api_probe.py and the three-interpreter readings plus the arm-20 run under 3.14.7 (red at the stub, no strays) are committed on refs/wip/w3028-bazel-8.7.0-client 399ccbaa. 64 tests: 1 green, 61 red on NotImplementedError by design, 2 skipped. Ruff, format, mypy clean. r3 65aaca32 is superseded by r4. | 2026-12-24T22:59:09Z: 2026-12-24 R1377 (host scoped cold pass on r4): REVISE with S1 to S3 and nine more. ANSWERED by refs/wip/w4462-r5 cbabc89092fee0f351327068c88b76657a84cf13, tree 86a8b9b60b92c0e1e4b2c96cd0eada960766384c, parent w4466-r1 2f8cdadb, three paths (hooks startwitness.py stub, tests/test_startwitness.py, the W3028 note r5.3). S1: a sealed context makes os.kill, os.killpg, os.pidfd_open and signal.pidfd_send_signal raise while the witness runs, and arm 52 runs the real pidfd_signals() with the wrappers removed. S2: fake pids from 4200000. S3: our client is held by a pidfd at the first look that identifies it (HeldClient, NoClient), end takes no Signals, Signals.end_client is gone; arms 43, 53, 54, 55. Arm 56 (pid file naming another live pid), arm 26 over five counters, the Gone step is step 5 of 2.4 (steps renumbered), arm 57 (lock rule beats no pidfd), arms 37, 20, 34, 8 and 33 fixed, Serve and Spec sentinels now variants. 76 tests: 1 green, 73 red on NotImplementedError (checked by kind from a junit file), 2 skipped; ruff, format, mypy clean. Under 3.14.7 arm 20 is still red at the stub, no stray children. A passing arm 20 is owed to W4460 and named on W2423. Extract x1016 and the note stay as they were. | 2026-12-24T23:20:31Z: 2026-12-24 R1378 (host scoped cold pass on r5 cbabc890): PASS WITH FINDINGS F1 to F12, applied by refs/wip/w4462-r6 07d5028f45f54946748b74ff71b7bf77dde22e01, tree 94c0349293e04bb6c635584cc753731c17af6878, parent w4466-r1 2f8cdadb, three paths (hooks startwitness.py stub, tests/test_startwitness.py, the W3028 note r5.4). F9 is the HOST's ruling: Outcome carries ClientEnded or ClientAlreadyGone or ClientNotEnded in place of a bool, arm 55 asserts ClientAlreadyGone with nothing counted. F1: one watched start per held client identity (pid and start time), closed unsignalled when it is gone or loses the lock or another client holds it; arms 58 and 59, arm 49 pins the reset. F2: seal covers posix twins, arm 61 reads the witness source against a planted control. Arms 08 (changed command line, changed base, a second Gone look), 52 (os.P_PIDFD removed), 54 (the next look taken), 60 (each pidfd closed once at Serving, Gone and after end; Handle.close). Walk takes its signals as a required parameter. 87 tests: 83 red on NotImplementedError (checked by kind from a junit file), 2 green (fixture witness, arm 61), 2 skipped (arm 20). Ruff, format and mypy clean on both files. Under 3.14.7 arm 20 still red at the stub, no stray children. Extract x1016 and the note stay as they were. | 2026-12-24T23:41:07Z: 2026-12-24 r7 cut refs/wip/w4462-r7 797962f4ebbad89e936265b7aad7f2d3da3294d4, tree 78cbc24ed62b156f1b1222f89c5a860da35e8792, parent w4466-r1 2f8cdadb, three paths (hooks startwitness stub, hooks test_startwitness, the W3028 note r5.5). Answers R1379, the last arms round: the lifetime of the pidfds is stated once as the HOLD TABLE of the note section 2.4 (client hold NoClient, Held, Closed; server handle open or Shut) and arm 58 is one parametrized arm over 41 rows of a literal in the test that mirrors it, latched and unlatched, asserting opens, closes, signals and hold state after; end returns (Outcome, Memory); the fake handle raises on a kill or a second close after close; the fake reads the held identity lock; Memory.released is gone; section 3 clause about another flagged client dropped; Attached a row. Red by kind: 120 NotImplementedError with a colon and 1 without, 2 green (fixture, arm 61), 2 skipped (arm 20); ruff format, ruff check and mypy clean. Table rows are written to the contract before any implementation, so the first W4460 run may show a row wrong; the fix then is the table and the note together. | 2026-12-25T00:12:00Z: 2026-12-24 r8 cut refs/wip/w4462-r8 3b14ca47e09013cd7b3530232f9fcb7bcb006524, tree 6d44ddcdf346d8263e2653a4aacbb213f5af1d05, parent w4466-r1 2f8cdadb: R1380 items 1 to 6 folded. Arm 58 compares reading or Outcome, pids opened closed signalled and the whole Memory with equality over a 59-row table, plus the start state per row and an open-versus-closed count. Checks: ruff format and check, mypy clean; 145 tests, 141 red on NotImplementedError: until W4460 only, 2 green (fixture check, arm 61), 2 skipped (arm 20). Sent to the host; no further cold pass. | 2026-12-25T00:40:59Z: r9 on refs/wip/w4462-r9 f5b5f842466a266b610be1274db8e79acb1afdd7: r8's three paths, byte for byte, replayed onto w4466-r2 33c47f7c so W4462 lands on the regenerated sites; the W4460 r2 cut stands on it.",
       "issued_at": "2026-12-24T20:26:35Z",
       "minted_during": "interrupt",
       "caused_by": "W3028",
-      "last_worked": "2026-12-24T21:38:07Z",
+      "last_worked": "2026-12-25T00:40:59Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -97881,12 +97899,12 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Build in a new extract of main: move proctree and hangwatch with their tests into hooks, repoint every katas importer (waiter and its tests, mutants.regex, rubric.tsv), add mikemol-hooks as katas's path sibling in pyproject, uv.lock and BUILD, add the test that katas.proctree and katas.hangwatch no longer import, regenerate sites and graph and warrants.",
-      "evidence": "2026-12-24T21:09:45Z: 2026-12-24: host ruling on the cut (peer message): ONE cut. The move and katas' BUILD, pyproject and uv.lock change go together, since splitting them leaves katas unable to import what it lost or keeps both copies for a commit. No re-export shim in katas: update every importer in the same cut, and a test holds that katas.proctree and katas.hangwatch are gone. The katas bridge is taken at submit under the W4378 terms, like the other dist-edge cuts. Direction confirmed: katas to hooks adds no edge to the fifteen repos that vendor hooks. | 2026-12-24T21:22:02Z: 2026-12-24: cut refs/wip/w4466-r1 2f8cdadb (tree 08a8b622, parent main 0da25a7b): proctree and hangwatch moved into hooks (bytes equal), two tests moved with the import line changed, katas waiter and test_waiter_hang repointed, katas copies and tests deleted, test_readers_moved holds the old names gone, mikemol-hooks a second katas path sibling (pyproject, uv.lock), BUILD takes //hooks:mod_hangwatch and //hooks:mod_proctree (visible to //katas only). Extract x1015 checks: hooks 21 moved tests pass; katas suite 169 pass with 2 failing only because the katas venv editable finder maps mikemol.katas.* to the live tree where the old files still exist (extract holds none); ruff check and format clean, mypy clean in both dists, pairing 0 findings (katas 168, hooks 2916), mutants_gen katas --check clean. Not run: MUTATE_LINT, the mutation grid, bazel (not in the live checkout). Katas bridge is at submit under W4378. | 2026-12-24T21:40:10Z: 2026-12-24: host review PASS of r1 2f8cdadb (move at 100 percent, no shim, per-module libraries). Partner: W4183 (grade, covering W4265, W4266, W4267), replayed as refs/wip/w4183-r2 51e56ca74; the host places W4466 plus it as one stack after W4405, W3037 and W2957. W4467 follows in a later stack. The editable-finder leak is W4473.",
+      "next_bounded_step": "Land with the stack at its slot as r2; the host range-diffs r2 against r1.",
+      "evidence": "2026-12-24T21:09:45Z: 2026-12-24: host ruling on the cut (peer message): ONE cut. The move and katas' BUILD, pyproject and uv.lock change go together, since splitting them leaves katas unable to import what it lost or keeps both copies for a commit. No re-export shim in katas: update every importer in the same cut, and a test holds that katas.proctree and katas.hangwatch are gone. The katas bridge is taken at submit under the W4378 terms, like the other dist-edge cuts. Direction confirmed: katas to hooks adds no edge to the fifteen repos that vendor hooks. | 2026-12-24T21:22:02Z: 2026-12-24: cut refs/wip/w4466-r1 2f8cdadb (tree 08a8b622, parent main 0da25a7b): proctree and hangwatch moved into hooks (bytes equal), two tests moved with the import line changed, katas waiter and test_waiter_hang repointed, katas copies and tests deleted, test_readers_moved holds the old names gone, mikemol-hooks a second katas path sibling (pyproject, uv.lock), BUILD takes //hooks:mod_hangwatch and //hooks:mod_proctree (visible to //katas only). Extract x1015 checks: hooks 21 moved tests pass; katas suite 169 pass with 2 failing only because the katas venv editable finder maps mikemol.katas.* to the live tree where the old files still exist (extract holds none); ruff check and format clean, mypy clean in both dists, pairing 0 findings (katas 168, hooks 2916), mutants_gen katas --check clean. Not run: MUTATE_LINT, the mutation grid, bazel (not in the live checkout). Katas bridge is at submit under W4378. | 2026-12-24T21:40:10Z: 2026-12-24: host review PASS of r1 2f8cdadb (move at 100 percent, no shim, per-module libraries). Partner: W4183 (grade, covering W4265, W4266, W4267), replayed as refs/wip/w4183-r2 51e56ca74; the host places W4466 plus it as one stack after W4405, W3037 and W2957. W4467 follows in a later stack. The editable-finder leak is W4473. | 2026-12-25T00:35:13Z: r2 cut on refs/wip/w4466-r2 33c47f7c275d47efd94691a538424ab55602235d tree fcc55d6c2968d2587769ad0d53e6dc9dd2741a37: r1 plus exactly the two regenerated hangwatch and proctree site BUILD files; mutants_gen --dist hooks --check silent and exit 0 on it. Host ruling: the r1 pass missed generated freshness (escape, host's); measure: every review request for a cut touching a dist with sites carries the mutants_gen --check output.",
       "issued_at": "2026-12-24T21:07:28Z",
       "minted_during": "interrupt",
       "caused_by": "W3028",
-      "last_worked": "2026-12-24T21:40:10Z",
+      "last_worked": "2026-12-25T00:35:13Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -98048,6 +98066,503 @@
       "last_worked": "2026-12-24T21:53:54Z",
       "ticks_blocked": 0,
       "completed": null
+    },
+    {
+      "symbol": "W4475",
+      "title": "pycodemod split --dry-run raises SyntaxError in its own verify when the entry's re-import of a part runs past one line",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pycodemod"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Reproduce in a git-archive extract: split of hooks/tests/test_bar_fires.py with --max 100000 --prefix test_bar_audit and the 24 census stays as --keep prints the plan, then verify fails parsing a generated line 39 that begins mid-name-list. Find where split.py writes the entry's import of a part and wrap it in parentheses or one name per line; a plant with enough names to pass one line, red first. pycodemod source changes wait on the pin nemik:W3089.",
+      "evidence": "2026-12-24T22:47:38Z: 2026-12-24 cut refs/wip/w4475-r1 795e56ceb8d3bd0bbb855fcd73a492d55d316511 (tree ff3c194f02a2901f6f609027c2e0cb65df41bc9f) on main 069fe04e: split.py, tests/test_split.py, warrants.bib. CAUSE: _wrap_import used textwrap.fill with the default break_long_words, cutting a name wider than the import line mid-identifier; reproduced on hooks test_bar_fires. FIX: break_long_words False and break_on_hyphens False. New test red before (SyntaxError), green after; 73 split tests pass; ruff, format, mypy clean; 1 warrant by gen-warrants; pairing 0 findings. No graph or sites exist for pycodemod at main. Extract x1023 (and x1023.tar, x1023b.tar) to remove with plain rm -r. Sent to the host for review. Waits on a counted partner and the pycodemod pin nemik:W3089. No commit yet: review only. | 2026-12-24T22:50:49Z: 2026-12-24 host review PASSED r1 795e56ce on content, with one condition: say whether pycodemod's tests assert exemption is counted. ANSWER sent: it is counted per tracked file matched by the glob (ratchet exemptions.count and _weight, pycodemod pyproject line 129), the arm lands in the existing tests/test_split.py, so the six asserts add zero; no r2. Placement: held behind nemik:W3089's pin, with a counted partner at its slot. No commit yet: review only. | 2026-12-24T22:59:53Z: 2026-12-24 REAL CASE CONFIRMED: planning the split of hooks test_bar_fires with the census's 24 stays and a 100000 line bound, run against the fixed split.py from the w4475-r1 cut put on the python path, now yields three files that all parse (test_bar_audit00, test_bar_audit01 and the entry), where the installed pycodemod left the entry unparseable at line 39. W3507's split step can use the fixed source once the cut lands and the pin moves.",
+      "issued_at": "2026-12-24T22:23:55Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3507",
+      "last_worked": "2026-12-24T22:59:53Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4476",
+      "title": "check_mutants emits a per-module venv for each mutant site, so an expect or procrun change rekeys only the sites whose tests import them",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "check_mutants",
+        "bazel"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read check_mutants/mutants_gen.py render_module and defs.bzl mutant_site (venv param, default .venv_deps). Design: each site's tests import cone names the sibling dists it needs, the generator emits a venv target carrying the hub plus only those, and the site names it. Measure how many of the 12 gated sites and the manual ones would carry expect or procrun. Plants first for the generator.",
+      "evidence": "",
+      "issued_at": "2026-12-24T22:38:06Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3506",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4477",
+      "title": "A tracked mikemol verb cuts a review or wip ref from named files over a base by git plumbing, so cut.py and cut_dir.py leave the scratchpad",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "commit-tooling",
+        "review-refs"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Design where it lives (a mode of mikemol-commit or a sibling verb, host to place). Steps: a named presubmit check set over the cut BEFORE the ref is written (the edit gate's verdict on the changed files, at minimum ruff check, ruff format and mypy, no bazel; refuses on red; never a no-verify); then read-tree the base into a scratch index, hash-object and update-index each path keeping an existing mode, write-tree, commit-tree with the base as parent from a message file, update-ref, delete the scratch index; working tree and real index never touched; print ref, sha, tree, parent. Plants first: a ref outside refs/wip and refs/review, an absent path, a missing message file, a red check.",
+      "evidence": "2026-12-24T22:45:36Z: 2026-12-24 host ask (on nemik:W3113, which will block on this card). RULINGS cited: operator 2026-11-16 L176697 uuid 1ea7532c, a submit is a commit to a feature branch with different pre checks than a commit or merge to a non-feature branch, never no-verify; operator L264231 uuid b2fe42fb, work in progress on named pushable refs. Also mtools memory a-review-request-is-a-branch-sha (github-00 2026-11-18), which the host could not find in its own memory. Today the recipe lives in scratchpad scripts cut.py and cut_dir.py and nemik is using it by hand on the host's word. Fleet tool: every repo cuts review refs.",
+      "issued_at": "2026-12-24T22:44:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W3113",
+      "last_worked": "2026-12-24T22:45:36Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4478",
+      "title": "ratchet publishes a second reading of rule occurrences inside each exempt file, so new raw asserts in an already-exempt test file show in a series",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "ratchet"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read ratchet exemptions.py count and _weight: a glob key counts once per tracked file, so a new assert inside an exempt file leaves the counted value flat while the work W4395-style conversions owe grows. Add an uncounted but published per-file reading (assert occurrences per exempt file, or the rule's occurrences by ruff with the exemption off), with W4475's six asserts in test_split.py as its first instance. Blocks nothing; a known hole.",
+      "evidence": "",
+      "issued_at": "2026-12-24T22:52:10Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4475",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4479",
+      "title": "membudget's lease follows the child: it records the child's pid and start time at the fork, and gc reaps it only when that child is gone or differs",
+      "status": "working",
+      "enables": [
+        "W3036"
+      ],
+      "touches": [
+        "membudget",
+        "fence-spawn"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Await the host on the counted partner; submit at the tail slot on the host word.",
+      "evidence": "2026-12-24T23:25:34Z: 2026-12-24 host RULING (peer message): the lease follows the CHILD, not the holder. hold is accounting, so the fix makes the account true and adds no kill: a parent-death signal would be a new policy that ends a bazel client mid-build because its accountant died. The lease records the child's pid and start time (read once spawn has forked); gc reaps only when the child is gone or its start time differs; the holder's death alone reaps nothing. A bare kill of pid 0 is not enough (pid reuse). Arms: holder SIGKILLed while the child runs (kept, then reaped after the child exits), and pid reused with a new start time (reaped). If W3036 needs more than this, say what. | 2026-12-24T23:32:08Z: 2026-12-24 cut refs/wip/w4479-r1 4c71900432483911974e68281f9a0659a40ea65c, tree 9cbe90395f51dface5abae45723acaee81fe38a5, one commit on 069fe04e, four paths (fence admit.py with follow, membudget_cli.py with spawn on_start and cmd_hold, tests/test_admit.py and tests/test_membudget_cli.py). Red first: the four new arms failed (no follow, the real hold chain ended with an empty pipe), then green: the two touched files 141 passed, the whole fence suite 418 passed; ruff, format and mypy clean on the four files. Arms: holder SIGKILLed after the hand-over keeps the lease naming the child, a 400 MB contender is refused, and after the child exits the next gc drops it and the contender is admitted; a live pid with another start time is reaped (control kept); a child already gone cannot be followed; the real hold in a forked holder is killed after the hand-over and a reap keeps the lease. No new test file, so the tests/* assert exemption count is unchanged. Not yet: generated files (mutation sites, graph, warrants) and the counted partner. Extract x1024 holds it. The zombie question (a child that has exited but is not yet reaped by init still reads as alive for a moment) is left as it was. | 2026-12-24T23:44:56Z: 2026-12-24 host review of w4479-r1 (4c719004): REVISE. (1) close the fork-to-follow window: spawn forks with a start pipe, the child blocks reading it, the parent follows the lease to the child identity then writes, the child execs; EOF means the holder died before hand-over and the child exits 129 without running; plant the kill between the fork and the write. (2) follow returns Followed or ChildGone or LockBusy, not a bare bool, and hold says on stderr when it could not follow; LockBusy goes away by taking the ledger lock blocking with no wall-clock bound. (3) a state Z child reads as gone in starttime, with an arm. (4) read autosize.climb for the same gap: read at 069fe04e, run has it: climb leases to the holder and core.run_once forks the fenced child that the holder waits on, so a killed run holder frees the lease while the child runs; carded as W4480 (enables W3036). W3036 needs nothing more than W4479 enabling it. | 2026-12-24T23:52:29Z: 2026-12-24 r2 cut refs/wip/w4479-r2 f44d099f13d4a522bb5f4f3b6bf9f307fd332709, tree a2cc14629f19f8087f2de85b3a05377edc53e05e, parent main 069fe04e, six paths (fence admit.py, membudget_cli.py, tests test_admit.py and test_membudget_cli.py, mutants.regex, warrants.bib). Answers all four host items: (1) spawn forks with a start pipe, the child blocks, the lease follows the child before the byte is written, EOF means exit 129 without exec; (2) follow returns Followed, ChildGone or LeaseGone, hold says on stderr and runs nothing, the lock is taken by Store.locked_unbounded (flock without LOCK_NB); (3) starttime reads state Z as gone, a real unreaped child and a planted stat; (4) autosize.climb read, carded as W4480. Fence suite 426 passed, ruff format and check and mypy clean on the four files, import graph fresh, pairing 375 functions 0 findings, MUTATE_LINT run clean with four new declared mutants, warrants 12 appended. A SIGKILL between fork and write cannot be witnessed clock-free from a non-parent, so that arm has the holder die by raising in the hook (the pipe closes the same way) and this process reap the child; the real SIGKILL arm is the one after the hand-over. Not yet: the counted partner and the grid run (the gate runs it). | 2026-12-24T23:57:15Z: 2026-12-24 host review of r2 f44d099f: PASS with three nits, all folded in r3 refs/wip/w4479-r3 38dfc4b02be46acd58f1d05ef456a25452748946, tree f73575b293a9b3b488eea9bcec1d16f6d3986c9c: never-handed-over exit 125 (not 129), child starts at 125 and sets 126 only around execve, which lookup on env PATH with an arm. Suite 427 passed, ruff and mypy clean, pairing 376 functions, MUTATE_LINT clean, warrants 13 appended without --refresh (a refresh rewrote eleven older claims, carded). Placement per host: fence only at the tail after W3506 plus W4279 plus W4283; counted partner proposed to the host, not decided.",
+      "issued_at": "2026-12-24T23:23:53Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3040",
+      "last_worked": "2026-12-24T23:57:15Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4480",
+      "title": "membudget run's lease follows its fenced child, as hold's does, so a killed run holder leaves a true account",
+      "status": "ready",
+      "enables": [
+        "W3036"
+      ],
+      "touches": [
+        "membudget",
+        "fence-spawn"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Give core.run_once the same start pipe as hold's spawn so the climb's lease follows the fenced child before the payload execs; arms: holder killed between fork and hand-over runs nothing, killed after leaves the lease with the child.",
+      "evidence": "",
+      "issued_at": "2026-12-24T23:44:49Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4479",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4481",
+      "title": "fence's warrants.bib carries eleven stale claims that gen-warrants --refresh would rewrite; refresh them",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "fence-warrants"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Run mikemol-gen-warrants --write --refresh fence admit=admit membudget_cli=membudget_cli in an extract of main and review the eleven claim rewrites; cut it as its own entry.",
+      "evidence": "",
+      "issued_at": "2026-12-24T23:57:11Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4479",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4482",
+      "title": "W4460 R1381 item 1: restack W4462 r10 and W4460 r3 on W4474 r3 on w4466-r2, and run the arms at the cut's own tree",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-25T01:34:17Z: 2026-12-24 done in cuts, no commit yet: refs/wip/w4474-r3 cfb2c4df9 on w4466-r2 33c47f7c2, refs/wip/w4462-r10 a7fbb40e0 on it, refs/wip/w4460-r3 a27432b39 tree 6d921df5 on r10. Arms run at a fresh archive of the cut own tree (193 passed 2 skipped under 3.13, 195 passed under the pinned 3.14.7); diff -r of that archive against the extract the artifacts were generated in is empty.",
+      "issued_at": "2026-12-25T00:54:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": "2026-12-25T01:34:17Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4483",
+      "title": "W4460 R1381 item 8: W4474 commitprogress reads comm and cmdline as bytes, so a non-UTF-8 byte does not raise out of look, with an arm",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-25T01:34:33Z: 2026-12-24 in refs/wip/w4474-r3 cfb2c4df9 (on w4466-r2): commitprogress.read_text keeps a byte that is not UTF-8 as a surrogate escape; the new test failed on the strict reader first (UnicodeDecodeError) and passes; declared mutant a-command-line-must-be-utf8 killed; warrants regenerated with --prune; mutants_gen --check silent, MUTATE_LINT clean, pairing 2917 functions 0 findings. No commit yet.",
+      "issued_at": "2026-12-25T00:54:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": "2026-12-25T01:34:33Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4484",
+      "title": "W4460 R1381 item 2: startwitness refuses a Counts with a non-positive count at construction, with an arm",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-25T01:34:20Z: 2026-12-24 in refs/wip/w4460-r3 a27432b39: Counts.__post_init__ raises ValueError for a count below one; arm 62 (four cases plus the positive control); declared mutant a-count-of-zero-is-built killed. No commit yet.",
+      "issued_at": "2026-12-25T00:54:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": "2026-12-25T01:34:20Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4485",
+      "title": "W4460 R1381 item 3: an OSError other than ESRCH from pidfd_open or pidfd_send_signal is a variant, NoPidfd at open and a refusal at the kill",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-25T01:34:22Z: 2026-12-24 in refs/wip/w4460-r3 a27432b39: NoPidfd(Unavailable or OpenFailed(errno)); SignalFailed(errno); NoErrnoError; end closes both pidfds in a finally. Host ruling 2026-12-24 (peer message, not operator approval): a failed server signal LEAVES THE CLIENT ALIVE, Outcome(SignalFailed, ClientNotEnded), recorded in the W3028 note as the host's. Arms 63 to 67, one per errno (ENOSYS, EMFILE, EINVAL, EPERM) through the fake; mutants an-errno-open-failure-is-raised, a-kill-leaves-the-client-alive, a-failed-server-signal-ends-the-client killed. No commit yet.",
+      "issued_at": "2026-12-25T00:54:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": "2026-12-25T01:34:22Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4486",
+      "title": "W4460 R1381 item 4: an unreadable server stat at the kill is RefusedIdentity and never chooses OwnGroup",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-25T01:34:24Z: 2026-12-24 in refs/wip/w4460-r3 a27432b39: a server stat that is there and does not read is RefusedIdentity(UnreadableIdentity), never OwnGroup; the group is read from the same stat as the identity (no second read). My reading, flagged to the host: an unreadable identity is an unknown state, so our client is NOT ended either. Arm 68; mutants an-unreadable-identity-ends-the-client and an-identity-refusal-leaves-the-client-alive killed. No commit yet.",
+      "issued_at": "2026-12-25T00:54:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": "2026-12-25T01:34:24Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4487",
+      "title": "W4460 R1381 item 5: startwitness internal maybes become variants and an unreadable server cmdline reads Unreadable, never BaseChanged",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-25T01:34:26Z: 2026-12-24 in refs/wip/w4460-r3 a27432b39: the internal maybes are variants (_CannotRead, _Missing, Look with NoJvmOut or JvmOutSize); an unreadable command line reads Unreadable and the latch stays; arm 69 plants one unreadable cmdline then readable again. Mutant an-unreadable-command-line-is-gone killed. No commit yet.",
+      "issued_at": "2026-12-25T00:54:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": "2026-12-25T01:34:26Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4488",
+      "title": "W4460 R1381 item 6: end re-reads serving before the server kill and a serving server is disarmed as ServingAtEnd, signalling nothing",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-25T01:34:29Z: 2026-12-24 in refs/wip/w4460-r3 a27432b39: end re-reads serving after the lock rule and the pidfd check and before the kills; new Outcome ServingAtEnd with ClientNotEnded; arm 72 latched and unlatched; mutant serving-at-the-end-is-not-read killed. No commit yet.",
+      "issued_at": "2026-12-25T00:54:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": "2026-12-25T01:34:29Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4489",
+      "title": "W4460 R1381 item 7: PidfdHandle has a closed state and a kill or close after close raises, as the fake does",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-25T01:34:31Z: 2026-12-24 in refs/wip/w4460-r3 a27432b39: PidfdHandle has a closed state; kill or close after close raises HandleClosedError before any syscall; arm 73 on an os.devnull descriptor; mutants a-closed-handle-signals and a-closed-handle-closes-twice killed. No commit yet.",
+      "issued_at": "2026-12-25T00:54:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": "2026-12-25T01:34:31Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4490",
+      "title": "W4460 R1381 item 9: declared mutants for the section 8 classes and the unguarded guards, and no-pidfd-is-closed plants the real class",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-25T01:36:02Z: 2026-12-24 in refs/wip/w4460-r3 a27432b39: 22 new declared mutants in mutants.regex (the order of the kills, what leaves our client alive, what counts as ours, the unreadable classes, the real handle) and no-pidfd-is-closed now plants the real class (a NoPidfd client returned as Closed with no close); all 37 declared defects of the witness run through the mutation runner and killed, one survivor (another-bases-serving-server-disarms-ours) repaired by arm 06b. No commit yet.",
+      "issued_at": "2026-12-25T00:54:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": "2026-12-25T01:36:02Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4491",
+      "title": "W4460 R1381 items 10 and 11: the W3028 note carries the count through serving, gains the Closed-by-end row, and says the caller provides the roots",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-25T01:36:05Z: 2026-12-24 in refs/wip/w4462-r10 a7fbb40e0: the W3028 note is r5.7: steps 4 and 7 say a serving or attached server carries the count; the HOLD TABLE gains the Closed-by-end row (end again is RefusedNotHeld or NoServer, nothing done again, arm 74 in W4460 r3); O6 is the caller's; R1381 mapped in section 10. No commit yet.",
+      "issued_at": "2026-12-25T00:54:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": "2026-12-25T01:36:05Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4492",
+      "title": "W4460 R1381 item 12: a judged look whose tree has any unreadable counter is Unreadable and does not advance flat",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "2026-12-25T01:36:07Z: 2026-12-24 in refs/wip/w4460-r3 a27432b39: a look whose tree has any unreadable counter (stat, io, schedstat or thread stat, or jvm.out) is Unreadable, memory unchanged, flat not advanced; a counter is never read as zero. Arms 70 (latched) and 71 (unlatched) plant a missing schedstat and restore it; mutants an-unreadable-counter-is-a-look, an-unreadable-client-counter-is-a-look, an-unreadable-counter-reads-as-zero killed. No commit yet.",
+      "issued_at": "2026-12-25T00:54:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": "2026-12-25T01:36:07Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4493",
+      "title": "A tick-close --reason citing repo:W<n> counts as a block only when the peer's queue reads and holds that card open",
+      "status": "ready",
+      "enables": [
+        "nemik:W2898"
+      ],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "In pathsforward closegate _named, read each foreign citation with foreign.landed: open counts and its why goes in the ledger note; done, residue or absent is refused; an unreadable queue is accepted as UNKNOWN with the reason in the ledger; judge takes the root.",
+      "evidence": "",
+      "issued_at": "2026-12-25T01:05:19Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W2898",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4494",
+      "title": "R1382 1: a look owns every pidfd it opens until it returns, and a proc scan error reads Unreadable",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-25T01:51:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4495",
+      "title": "R1382 2: serving and recorded-server read ENOENT as absent and any other error as Unreadable, with RefusedUnreadable at end",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-25T01:51:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4496",
+      "title": "R1382 3: a server the pid file names, or whose cmdline cannot be read, is never dropped, and makes the look Unreadable",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-25T01:51:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4497",
+      "title": "R1382 4: end takes one Looked(reading, memory) value from one look, and NoLatch is its own variant",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-25T01:51:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4498",
+      "title": "R1382 5: the identity-refusal mutant plants the real class, and arms 69 to 71 start with flat above zero",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-25T01:51:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4499",
+      "title": "R1382 7 and 8: declare the recorded-server base check as a mutant, and add the Closed by Serving HOLD TABLE row",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-25T01:51:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4500",
+      "title": "R1382 9: the witness is Unarmed(DelayAcctOff) when task_delayacct reads 0, and an unreadable server stat has a look-side arm",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-25T01:51:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4501",
+      "title": "R1382 10: W3028 section 2.4 states the one rule: only a proven fact moves toward a kill, and note r5.8 drops the confirm mark",
+      "status": "ready",
+      "enables": [
+        "W4460"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-25T01:51:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4460",
+      "last_worked": null,
+      "ticks_blocked": 0
     }
   ],
   "residue": [

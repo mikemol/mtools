@@ -16,6 +16,8 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.fence import guard_cli, triprecord
 from mikemol.fence.policy import Spec
 from mikemol.fence.watcher import Row
@@ -50,37 +52,37 @@ def _quiet(_args: threading.ExceptHookArgs) -> None:
 
 def test_the_commands_exit_status_passes_through_unguarded() -> None:
     """The positive control: no spec, exit 0 stays 0 and exit 3 stays 3."""
-    assert guard_cli.run([_SH, "-c", "exit 0"], [], {}) == 0
-    assert guard_cli.run([_SH, "-c", f"exit {_EXIT_THREE}"], [], {}) == _EXIT_THREE
+    That(guard_cli.run([_SH, "-c", "exit 0"], [], {})).equals(0)
+    That(guard_cli.run([_SH, "-c", f"exit {_EXIT_THREE}"], [], {})).equals(_EXIT_THREE)
 
 
 def test_a_command_killed_by_a_signal_is_a_shell_style_status() -> None:
     """A child ended by SIGTERM reads as 128 plus the signal, as a shell reports it."""
-    assert guard_cli.exit_status(-int(signal.SIGTERM)) == _TERMINATED
-    assert guard_cli.run([_SH, "-c", "kill -TERM $$"], [], {}) == _TERMINATED
+    That(guard_cli.exit_status(-int(signal.SIGTERM))).equals(_TERMINATED)
+    That(guard_cli.run([_SH, "-c", "kill -TERM $$"], [], {})).equals(_TERMINATED)
 
 
 def test_the_policy_path_is_the_flag_then_the_environment_then_the_host_default() -> None:
     """Explicitly named paths are flagged as such; the default is not."""
     env = {guard_cli.ENV: "/b.toml"}
-    assert guard_cli.policy_path("/a.toml", env) == (Path("/a.toml"), True)
-    assert guard_cli.policy_path(None, env) == (Path("/b.toml"), True)
+    That(guard_cli.policy_path("/a.toml", env)).equals((Path("/a.toml"), True))
+    That(guard_cli.policy_path(None, env)).equals((Path("/b.toml"), True))
     path, explicit = guard_cli.policy_path(None, {})
-    assert (path.name, explicit) == ("guards.toml", False)
+    That((path.name, explicit)).equals(("guards.toml", False))
 
 
 def test_parse_wants_a_separator_and_a_command() -> None:
     """`--policy FILE -- CMD` and `-- CMD` are good; anything else is a usage error."""
-    assert guard_cli.parse(["--", "x", "y"]) == (None, ["x", "y"])
-    assert guard_cli.parse(["--policy", "p.toml", "--", "x"]) == ("p.toml", ["x"])
+    That(guard_cli.parse(["--", "x", "y"])).equals((None, ["x", "y"]))
+    That(guard_cli.parse(["--policy", "p.toml", "--", "x"])).equals(("p.toml", ["x"]))
     bad_forms = [[], ["x"], ["--"], ["--policy", "p.toml", "x"], ["a", "--", "x"]]
-    assert [guard_cli.parse(bad) for bad in bad_forms] == [None] * len(bad_forms)
+    That([guard_cli.parse(bad) for bad in bad_forms]).equals([None] * len(bad_forms))
 
 
 def test_main_reports_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
     """No command: exit 2 and the usage line."""
-    assert guard_cli.main([]) == guard_cli.EXIT_USAGE
-    assert "usage: guard_cli" in capsys.readouterr().err
+    That(guard_cli.main([])).equals(guard_cli.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("usage: guard_cli")
 
 
 def test_a_broken_policy_is_loud_and_the_command_still_runs(
@@ -92,9 +94,9 @@ def test_a_broken_policy_is_loud_and_the_command_still_runs(
     command = [_SH, "-c", f"exit {_EXIT_THREE}"]
     code = guard_cli.main(["--policy", str(policy_file), "--", *command])
     err = capsys.readouterr().err
-    assert code == _EXIT_THREE
-    assert "UNGUARDED" in err
-    assert "missing key 'above'" in err
+    That(code).equals(_EXIT_THREE)
+    Having(err).contains("UNGUARDED")
+    Having(err).contains("missing key 'above'")
 
 
 def test_a_named_policy_that_does_not_exist_is_said_and_the_command_runs(
@@ -102,8 +104,8 @@ def test_a_named_policy_that_does_not_exist_is_said_and_the_command_runs(
 ) -> None:
     """A misconfiguration is said once; the default location being empty is not."""
     missing = tmp_path / "absent.toml"
-    assert guard_cli.main(["--policy", str(missing), "--", _SH, "-c", "exit 0"]) == 0
-    assert "does not exist; running unguarded" in capsys.readouterr().err
+    That(guard_cli.main(["--policy", str(missing), "--", _SH, "-c", "exit 0"])).equals(0)
+    Having(capsys.readouterr().err).contains("does not exist; running unguarded")
 
 
 def test_a_trip_interrupts_the_named_descendant_and_says_so(
@@ -116,9 +118,9 @@ def test_a_trip_interrupts_the_named_descendant_and_says_so(
     script = f"sleep 30 & echo $! > {marker}; wait"
     started = time.monotonic()
     code = guard_cli.run([_SH, "-c", script], [Spec(row, "ep", "q")], {})
-    assert time.monotonic() - started < _WAIT_S
-    assert code == 0
-    assert "guard t: TRIPPED" in capsys.readouterr().err
+    holds(time.monotonic() - started < _WAIT_S)
+    That(code).equals(0)
+    Having(capsys.readouterr().err).contains("guard t: TRIPPED")
 
 
 def test_a_freeze_row_reports_each_freeze_and_resume_and_not_a_signal(
@@ -146,10 +148,10 @@ def test_a_freeze_row_reports_each_freeze_and_resume_and_not_a_signal(
     script = f"sleep 1 & echo $! > {marker}; wait"
     code = guard_cli.run([_SH, "-c", script], [Spec(row, "ep", "q")], {})
     err = capsys.readouterr().err
-    assert code == 0
-    assert "guard t: freeze [" in err
-    assert "guard t: cap:resume [" in err
-    assert "TRIPPED" not in err
+    That(code).equals(0)
+    Having(err).contains("guard t: freeze [")
+    Having(err).contains("guard t: cap:resume [")
+    Having(err).lacks("TRIPPED")
 
 
 def test_a_trip_is_recorded_as_one_line_and_counted(
@@ -161,10 +163,10 @@ def test_a_trip_is_recorded_as_one_line_and_counted(
     record = tmp_path / "state" / "events.jsonl"
     script = "sleep 30 & wait"
     environ = {triprecord.ENV: str(record)}
-    assert guard_cli.run([_SH, "-c", script], [Spec(row, "ep", "q")], environ) == 0
-    assert triprecord.counts(record) == {("t", "trip"): 1}
+    That(guard_cli.run([_SH, "-c", script], [Spec(row, "ep", "q")], environ)).equals(0)
+    That(triprecord.counts(record)).equals({("t", "trip"): 1})
     counter = triprecord.counter_path(record).read_text(encoding="utf-8")
-    assert 'guard="t",event="trip"} 1' in counter
+    Having(counter).contains('guard="t",event="trip"} 1')
 
 
 def test_a_freeze_is_recorded_with_its_resume(
@@ -186,10 +188,10 @@ def test_a_freeze_is_recorded_with_its_resume(
     )
     record = tmp_path / "events.jsonl"
     environ = {triprecord.ENV: str(record)}
-    assert guard_cli.run([_SH, "-c", "sleep 1 & wait"], [Spec(row, "ep", "q")], environ) == 0
+    That(guard_cli.run([_SH, "-c", "sleep 1 & wait"], [Spec(row, "ep", "q")], environ)).equals(0)
     kinds = {event for _, event in triprecord.counts(record)}
-    assert {"freeze", "cap:resume"} <= kinds
-    assert "trip" not in kinds
+    holds({"freeze", "cap:resume"} <= kinds)
+    Having(kinds).lacks("trip")
 
 
 def test_a_record_that_cannot_be_written_is_said_and_the_status_is_unchanged(
@@ -203,8 +205,8 @@ def test_a_record_that_cannot_be_written_is_said_and_the_status_is_unchanged(
     environ = {triprecord.ENV: str(blocker / "events.jsonl")}
     script = f"sleep 30 & wait; exit {_EXIT_THREE}"
     code = guard_cli.run([_SH, "-c", script], [Spec(row, "ep", "q")], environ)
-    assert code == _EXIT_THREE
-    assert "the trip record" in capsys.readouterr().err
+    That(code).equals(_EXIT_THREE)
+    Having(capsys.readouterr().err).contains("the trip record")
 
 
 def test_a_freeze_that_happened_before_the_thread_raised_is_still_recorded(
@@ -240,9 +242,9 @@ def test_a_freeze_that_happened_before_the_thread_raised_is_still_recorded(
     )
     record = tmp_path / "events.jsonl"
     environ = {triprecord.ENV: str(record)}
-    assert guard_cli.run([_SH, "-c", "sleep 1 & wait"], [Spec(row, "ep", "q")], environ) == 0
+    That(guard_cli.run([_SH, "-c", "sleep 1 & wait"], [Spec(row, "ep", "q")], environ)).equals(0)
     kinds = {event for _, event in triprecord.counts(record)}
-    assert {"freeze", "error"} <= kinds
+    holds({"freeze", "error"} <= kinds)
 
 
 def test_a_guard_thread_that_raises_is_said_and_recorded_not_read_as_quiet(
@@ -263,6 +265,6 @@ def test_a_guard_thread_that_raises_is_said_and_recorded_not_read_as_quiet(
     record = tmp_path / "events.jsonl"
     environ = {triprecord.ENV: str(record)}
     code = guard_cli.run([_SH, "-c", f"exit {_EXIT_THREE}"], [Spec(row, "ep", "q")], environ)
-    assert code == _EXIT_THREE
-    assert "guard t: FAILED RuntimeError: boom" in capsys.readouterr().err
-    assert triprecord.counts(record) == {("t", "error"): 1}
+    That(code).equals(_EXIT_THREE)
+    Having(capsys.readouterr().err).contains("guard t: FAILED RuntimeError: boom")
+    That(triprecord.counts(record)).equals({("t", "error"): 1})

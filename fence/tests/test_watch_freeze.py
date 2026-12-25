@@ -14,6 +14,8 @@ import queue
 import signal
 from pathlib import Path
 
+from mikemol.expect import That, needed
+
 from mikemol.fence import freeze, watcher
 
 _INT = int(signal.SIGINT)
@@ -40,10 +42,10 @@ def test_a_freeze_row_stops_on_the_streak_and_resumes_on_the_clear_run() -> None
     done = iter([False] * 4 + [True])
     hands = freeze.Hands(lambda: [10], lambda pid, number: sent.append((pid, number)))
     outcome = watcher.watch_freeze(_ROW, lambda: next(samples), lambda _s: next(done), hands)
-    assert [event.kind for event in outcome.events] == ["freeze", "resume:cleared"]
-    assert outcome.tripped
-    assert outcome.signalled == [10]
-    assert sent == [(10, int(signal.SIGSTOP)), (10, int(signal.SIGCONT))]
+    That([event.kind for event in outcome.events]).equals(["freeze", "resume:cleared"])
+    needed(outcome.tripped)
+    That(outcome.signalled).equals([10])
+    That(sent).equals([(10, int(signal.SIGSTOP)), (10, int(signal.SIGCONT))])
 
 
 def test_a_command_that_exits_while_frozen_leaves_nothing_stopped() -> None:
@@ -53,8 +55,8 @@ def test_a_command_that_exits_while_frozen_leaves_nothing_stopped() -> None:
     done = iter([False, False, True])
     hands = freeze.Hands(lambda: [10], lambda pid, number: sent.append((pid, number)))
     outcome = watcher.watch_freeze(_ROW, lambda: next(samples), lambda _s: next(done), hands)
-    assert [event.kind for event in outcome.events] == ["freeze", "resume:exit"]
-    assert sent[-1] == (10, int(signal.SIGCONT))
+    That([event.kind for event in outcome.events]).equals(["freeze", "resume:exit"])
+    That(sent[-1]).equals((10, int(signal.SIGCONT)))
 
 
 def test_a_reading_that_raises_while_frozen_still_resumes_the_set() -> None:
@@ -73,8 +75,8 @@ def test_a_reading_that_raises_while_frozen_still_resumes_the_set() -> None:
         watcher.watch_freeze(_ROW, read, lambda _s: False, hands)
     except RuntimeError:
         raised = True
-    assert raised
-    assert sent == [(10, int(signal.SIGSTOP)), (10, int(signal.SIGCONT))]
+    needed(raised)
+    That(sent).equals([(10, int(signal.SIGSTOP)), (10, int(signal.SIGCONT))])
 
 
 def test_a_signal_row_is_not_frozen_by_the_guard() -> None:
@@ -89,8 +91,8 @@ def test_a_signal_row_is_not_frozen_by_the_guard() -> None:
         lambda _name: [10],
         lambda pid, number: sent.append((pid, number)),
     )
-    assert sent == [(10, _INT)]
-    assert outcome.events == []
+    That(sent).equals([(10, _INT)])
+    That(outcome.events).equals([])
 
 
 def _state(pid: int) -> str:
@@ -137,14 +139,14 @@ def test_a_real_child_reads_stopped_while_frozen_and_not_after_the_clear_run() -
             for sample in (_OVER, _OVER):
                 answers.put(sample)
                 asked.get()
-            assert _state(child) == "T"
+            That(_state(child)).equals("T")
             for sample in (_UNDER, _UNDER):
                 answers.put(sample)
                 asked.get()
-            assert _state(child) != "T"
+            That(_state(child)).not_equals("T")
             answers.put(_UNDER)
     finally:
         for pid in (child, command):
             os.kill(pid, signal.SIGKILL)
             os.waitpid(pid, 0) if pid == command else None
-    assert [event.kind for event in guard.outcome.events] == ["freeze", "resume:cleared"]
+    That([event.kind for event in guard.outcome.events]).equals(["freeze", "resume:cleared"])

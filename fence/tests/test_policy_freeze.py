@@ -9,6 +9,7 @@ signal every host file written before W2356 declares, or the guard on this host 
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import That, needed
 
 from mikemol.fence import policy
 
@@ -47,11 +48,8 @@ def _faults(**changes: object) -> list[str]:
 def test_a_row_with_no_action_is_the_one_shot_signal() -> None:
     """The legacy file keeps its meaning: action signal, no freeze counts."""
     (spec,) = policy.parse({"guard": [_GOOD]})
-    assert (spec.row.action, spec.row.resume_hold, spec.row.max_frozen, spec.row.on_cap) == (
-        "signal",
-        0,
-        0,
-        "",
+    That((spec.row.action, spec.row.resume_hold, spec.row.max_frozen, spec.row.on_cap)).equals(
+        ("signal", 0, 0, "")
     )
 
 
@@ -59,13 +57,15 @@ def test_a_freeze_row_carries_its_four_keys_into_the_row() -> None:
     """The positive control: each freeze key lands where the watcher reads it."""
     (spec,) = policy.parse({"guard": [{**_GOOD, **_FREEZE}]})
     row = spec.row
-    assert (row.action, row.resume_hold, row.max_frozen, row.on_cap) == ("freeze", 4, 40, "kill")
+    That((row.action, row.resume_hold, row.max_frozen, row.on_cap)).equals(
+        ("freeze", 4, 40, "kill")
+    )
 
 
 @pytest.mark.parametrize("key", ["resume_samples", "max_frozen_samples", "on_cap"])
 def test_a_freeze_row_missing_a_key_names_it(key: str) -> None:
     """No default stands in for a freeze limit, least of all the cap's action."""
-    assert any(f"needs key {key!r}" in line for line in _faults(**{key: None}))
+    needed(any(f"needs key {key!r}" in line for line in _faults(**{key: None})))
 
 
 @pytest.mark.parametrize(
@@ -79,11 +79,11 @@ def test_a_freeze_row_missing_a_key_names_it(key: str) -> None:
 )
 def test_a_wrong_freeze_value_is_named(change: dict[str, object], fragment: str) -> None:
     """Each wrong value says which key and what it wanted."""
-    assert any(fragment in line for line in _faults(**change))
+    needed(any(fragment in line for line in _faults(**change)))
 
 
 def test_a_signal_row_may_not_carry_a_freeze_key() -> None:
     """`on_cap` on a signal row would read as a cap that never fires."""
     with pytest.raises(policy.PolicyError) as caught:
         policy.parse({"guard": [{**_GOOD, "on_cap": "kill"}]})
-    assert any("only applies to action = 'freeze'" in line for line in caught.value.problems)
+    needed(any("only applies to action = 'freeze'" in line for line in caught.value.problems))

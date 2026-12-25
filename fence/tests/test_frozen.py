@@ -9,6 +9,8 @@ import signal
 import threading
 from pathlib import Path
 
+from mikemol.expect import That, holds, needed, present
+
 from mikemol.fence import frozen
 from mikemol.fence.frozen import Ident, Record
 
@@ -58,44 +60,44 @@ class _Signals:
 def test_start_time_reads_field_22_even_when_the_name_has_parentheses(tmp_path: Path) -> None:
     """The word after the LAST closing paren is the anchor, so a name like `a) b (c` is safe."""
     _plant(tmp_path, Ident(9, START), comm="a) b (c")
-    assert frozen.start_time(9, tmp_path) == START
+    That(frozen.start_time(9, tmp_path)).equals(START)
 
 
 def test_a_missing_or_short_stat_has_no_start_time(tmp_path: Path) -> None:
     """A gone process, a truncated file and a non-numeric field are all None, never a raise."""
-    assert frozen.start_time(1, tmp_path) is None
+    That(frozen.start_time(1, tmp_path)).is_same(None)
     (tmp_path / "2").mkdir()
     (tmp_path / "2" / "stat").write_text("2 (x) S 1\n", encoding="utf-8")
-    assert frozen.start_time(2, tmp_path) is None
+    That(frozen.start_time(2, tmp_path)).is_same(None)
     (tmp_path / "3").mkdir()
     garbled = _stat(1).replace(" 1 0 0\n", " x 0 0\n")
     (tmp_path / "3" / "stat").write_text(garbled, encoding="utf-8")
-    assert frozen.start_time(3, tmp_path) is None
+    That(frozen.start_time(3, tmp_path)).is_same(None)
 
 
 def test_a_reused_pid_is_not_the_recorded_process(tmp_path: Path) -> None:
     """Same pid, other start time: alive is False, so the janitor would never signal it."""
     _plant(tmp_path, Ident(OWNER.pid, OWNER.start + 1))
-    assert not frozen.alive(OWNER, tmp_path)
+    holds(not frozen.alive(OWNER, tmp_path))
     _plant(tmp_path, OWNER)
-    assert frozen.alive(OWNER, tmp_path)
+    needed(frozen.alive(OWNER, tmp_path))
 
 
 def test_a_record_round_trips_and_leaves_no_temp_file(tmp_path: Path) -> None:
     """Write then read gives the same record, and only the record file is left."""
     record = _record(CHILD_A, CHILD_B)
     path = frozen.write(tmp_path / "state", record)
-    assert frozen.read(path) == record
-    assert [p.name for p in path.parent.iterdir()] == [path.name]
+    That(frozen.read(path)).equals(record)
+    That([p.name for p in path.parent.iterdir()]).equals([path.name])
 
 
 def test_a_torn_or_foreign_file_is_no_record_and_is_never_deleted(tmp_path: Path) -> None:
     """records() skips what it cannot read and the janitor leaves it alone."""
     (tmp_path / "torn.json").write_text('{"owner": [1, ', encoding="utf-8")
     (tmp_path / "other.json").write_text('{"owner": "x", "pids": 1}', encoding="utf-8")
-    assert frozen.records(tmp_path) == []
-    assert frozen.janitor(tmp_path, tmp_path / "proc", _Signals()) == []
-    assert sorted(p.name for p in tmp_path.glob("*.json")) == ["other.json", "torn.json"]
+    That(frozen.records(tmp_path)).equals([])
+    That(frozen.janitor(tmp_path, tmp_path / "proc", _Signals())).equals([])
+    That(sorted(p.name for p in tmp_path.glob("*.json"))).equals(["other.json", "torn.json"])
 
 
 def test_the_janitor_resumes_a_dead_owners_matching_pids_and_removes_the_record(
@@ -108,9 +110,9 @@ def test_the_janitor_resumes_a_dead_owners_matching_pids_and_removes_the_record(
     state = tmp_path / "state"
     path = frozen.write(state, _record(CHILD_A, CHILD_B))
     signals = _Signals()
-    assert frozen.janitor(state, proc, signals) == [CHILD_A.pid]
-    assert signals.sent == [(CHILD_A.pid, signal.SIGCONT)]
-    assert not path.exists()
+    That(frozen.janitor(state, proc, signals)).equals([CHILD_A.pid])
+    That(signals.sent).equals([(CHILD_A.pid, signal.SIGCONT)])
+    holds(not path.exists())
 
 
 def test_the_janitor_leaves_a_live_owners_record_and_signals_nothing(tmp_path: Path) -> None:
@@ -121,10 +123,10 @@ def test_the_janitor_leaves_a_live_owners_record_and_signals_nothing(tmp_path: P
     state = tmp_path / "state"
     path = frozen.write(state, _record(CHILD_A))
     signals = _Signals()
-    assert frozen.janitor(state, proc, signals) == []
-    assert signals.sent == []
-    assert path.exists()
-    assert frozen.live(state, proc) == [_record(CHILD_A)]
+    That(frozen.janitor(state, proc, signals)).equals([])
+    That(signals.sent).equals([])
+    needed(path.exists())
+    That(frozen.live(state, proc)).equals([_record(CHILD_A)])
 
 
 def test_a_pid_that_vanishes_between_the_check_and_the_signal_is_skipped(tmp_path: Path) -> None:
@@ -137,8 +139,8 @@ def test_a_pid_that_vanishes_between_the_check_and_the_signal_is_skipped(tmp_pat
     def gone(_pid: int, _number: int) -> None:
         raise ProcessLookupError
 
-    assert frozen.janitor(state, proc, gone) == []
-    assert not path.exists()
+    That(frozen.janitor(state, proc, gone)).equals([])
+    holds(not path.exists())
 
 
 def test_a_pid_that_may_not_be_signalled_does_not_strand_the_rest_or_the_next_record(
@@ -159,18 +161,18 @@ def test_a_pid_that_may_not_be_signalled_does_not_strand_the_rest_or_the_next_re
             raise PermissionError
         sent.append(pid)
 
-    assert sorted(frozen.janitor(state, proc, kill)) == [CHILD_B.pid, third.pid]
-    assert sorted(sent) == [CHILD_B.pid, third.pid]
+    That(sorted(frozen.janitor(state, proc, kill))).equals([CHILD_B.pid, third.pid])
+    That(sorted(sent)).equals([CHILD_B.pid, third.pid])
     # ⚑ A TOMBSTONE, NOT AN ABSENCE (github-cb): the denied pid stays findable, named alone.
-    assert first.exists()
-    assert [record.stopped for _, record in frozen.records(state)] == [(CHILD_A,)]
-    assert not second.exists()
+    needed(first.exists())
+    That([record.stopped for _, record in frozen.records(state)]).equals([(CHILD_A,)])
+    holds(not second.exists())
 
 
 def test_named_leaves_out_a_pid_that_cannot_be_read(tmp_path: Path) -> None:
     """Only readable processes are recorded, with their real start times."""
     _plant(tmp_path, CHILD_A)
-    assert frozen.named([CHILD_A.pid, 404], tmp_path) == (CHILD_A,)
+    That(frozen.named([CHILD_A.pid, 404], tmp_path)).equals((CHILD_A,))
 
 
 def _status_after(pid: int, flag: int) -> int:
@@ -196,7 +198,7 @@ def test_a_stop_that_lands_late_is_still_seen_by_the_kernels_report() -> None:
         os._exit(0)
     late = _stop_later(child)
     try:
-        assert os.WIFSTOPPED(_status_after(child, os.WUNTRACED))
+        needed(os.WIFSTOPPED(_status_after(child, os.WUNTRACED)))
     finally:
         late.cancel()
         late.join()
@@ -212,13 +214,13 @@ def test_a_real_stopped_child_is_continued_by_the_janitor(tmp_path: Path) -> Non
         os._exit(0)
     try:
         who = frozen.identify(child)
-        assert who is not None
+        who = present(who)
         os.kill(child, signal.SIGSTOP)
-        assert os.WIFSTOPPED(_status_after(child, os.WUNTRACED))
+        needed(os.WIFSTOPPED(_status_after(child, os.WUNTRACED)))
         state = tmp_path / "state"
         frozen.write(state, _record(who, owner=Ident(0, 0)))
-        assert frozen.janitor(state) == [child]
-        assert os.WIFCONTINUED(_status_after(child, os.WCONTINUED))
+        That(frozen.janitor(state)).equals([child])
+        needed(os.WIFCONTINUED(_status_after(child, os.WCONTINUED)))
     finally:
         os.kill(child, signal.SIGKILL)
         os.waitpid(child, 0)

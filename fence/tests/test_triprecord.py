@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.fence import triprecord
 from mikemol.fence.triprecord import Entry
 
@@ -40,12 +42,12 @@ def _body(text: str) -> dict[str, object]:
 def test_a_line_carries_every_field_as_sorted_json() -> None:
     """The grammar luthen reads: all nine fields, one line, newline-terminated."""
     text = triprecord.line(_entry("freeze"))
-    assert text.endswith("\n")
-    assert text.count("\n") == 1
+    needed(text.endswith("\n"))
+    That(text.count("\n")).equals(1)
     body = _body(text)
-    assert sorted(body) == FIELDS
-    assert body["pids"] == [7, 8]
-    assert body["peak"] == PEAK
+    That(sorted(body)).equals(FIELDS)
+    That(body["pids"]).equals([7, 8])
+    That(body["peak"]).equals(PEAK)
 
 
 def test_append_adds_lines_and_never_rewrites_an_earlier_one(tmp_path: Path) -> None:
@@ -55,15 +57,15 @@ def test_append_adds_lines_and_never_rewrites_an_earlier_one(tmp_path: Path) -> 
     first = record.read_text(encoding="utf-8")
     triprecord.append(record, [_entry("resume:cleared"), _entry("cap:kill")])
     lines = record.read_text(encoding="utf-8").splitlines()
-    assert lines[0] + "\n" == first
-    assert [_body(raw)["event"] for raw in lines] == ["freeze", "resume:cleared", "cap:kill"]
+    That(lines[0] + "\n").equals(first)
+    That([_body(raw)["event"] for raw in lines]).equals(["freeze", "resume:cleared", "cap:kill"])
 
 
 def test_an_empty_batch_creates_nothing(tmp_path: Path) -> None:
     """No event, no file: a quiet run leaves no record behind."""
     record = tmp_path / "events.jsonl"
     triprecord.append(record, [])
-    assert not record.exists()
+    holds(not record.exists())
 
 
 def test_the_counter_is_derived_from_the_lines_by_guard_and_event(tmp_path: Path) -> None:
@@ -72,21 +74,23 @@ def test_the_counter_is_derived_from_the_lines_by_guard_and_event(tmp_path: Path
     triprecord.append(record, [_entry("freeze"), _entry("freeze"), _entry("resume:cleared")])
     triprecord.append(record, [_entry("freeze", guard="other")])
     text = triprecord.counter_text(record)
-    assert text.splitlines()[0] == "# TYPE mikemol_guard_events_total counter"
-    assert 'mikemol_guard_events_total{guard="kine-latency",event="freeze"} 2' in text
-    assert 'mikemol_guard_events_total{guard="kine-latency",event="resume:cleared"} 1' in text
-    assert 'mikemol_guard_events_total{guard="other",event="freeze"} 1' in text
-    assert triprecord.counts(record)[FREEZE] == TWICE
+    That(text.splitlines()[0]).equals("# TYPE mikemol_guard_events_total counter")
+    Having(text).contains('mikemol_guard_events_total{guard="kine-latency",event="freeze"} 2')
+    Having(text).contains(
+        'mikemol_guard_events_total{guard="kine-latency",event="resume:cleared"} 1'
+    )
+    Having(text).contains('mikemol_guard_events_total{guard="other",event="freeze"} 1')
+    That(triprecord.counts(record)[FREEZE]).equals(TWICE)
 
 
 def test_a_missing_record_and_a_damaged_line_count_nothing_wrong(tmp_path: Path) -> None:
     """A missing record is empty; a torn or foreign line is skipped, the rest still count."""
     record = tmp_path / "events.jsonl"
-    assert triprecord.counts(record) == {}
+    That(triprecord.counts(record)).equals({})
     triprecord.append(record, [_entry("freeze")])
     with record.open("a", encoding="utf-8") as handle:
         handle.write('{"torn": \n[1, 2]\n{"no_guard": true}\n')
-    assert triprecord.counts(record) == {FREEZE: 1}
+    That(triprecord.counts(record)).equals({FREEZE: 1})
 
 
 def test_write_counter_replaces_the_file_beside_the_record(tmp_path: Path) -> None:
@@ -94,12 +98,12 @@ def test_write_counter_replaces_the_file_beside_the_record(tmp_path: Path) -> No
     record = tmp_path / "events.jsonl"
     triprecord.append(record, [_entry("freeze")])
     target = triprecord.write_counter(record)
-    assert target == tmp_path / "events.jsonl.prom"
-    assert 'event="freeze"} 1' in target.read_text(encoding="utf-8")
+    That(target).equals(tmp_path / "events.jsonl.prom")
+    Having(target.read_text(encoding="utf-8")).contains('event="freeze"} 1')
     triprecord.append(record, [_entry("freeze")])
     triprecord.write_counter(record)
-    assert 'event="freeze"} 2' in target.read_text(encoding="utf-8")
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["events.jsonl", "events.jsonl.prom"]
+    Having(target.read_text(encoding="utf-8")).contains('event="freeze"} 2')
+    That(sorted(p.name for p in tmp_path.iterdir())).equals(["events.jsonl", "events.jsonl.prom"])
 
 
 def test_a_guard_name_holding_a_quote_a_backslash_and_a_newline_is_escaped(tmp_path: Path) -> None:
@@ -108,13 +112,13 @@ def test_a_guard_name_holding_a_quote_a_backslash_and_a_newline_is_escaped(tmp_p
     name = 'a"b' + chr(92) + "c" + chr(10) + "d"
     triprecord.append(record, [_entry("freeze", guard=name)])
     text = triprecord.counter_text(record)
-    assert r'guard="a\"b\\c\nd",event="freeze"} 1' in text
-    assert text.count("\n") == TWICE
+    Having(text).contains(r'guard="a\"b\\c\nd",event="freeze"} 1')
+    That(text.count("\n")).equals(TWICE)
 
 
 def test_the_record_path_is_the_environments_else_the_host_default() -> None:
     """MIKEMOL_GUARD_RECORD wins; with none the default home is used, expanded."""
-    assert triprecord.record_path({triprecord.ENV: "/x/y.jsonl"}) == Path("/x/y.jsonl")
+    That(triprecord.record_path({triprecord.ENV: "/x/y.jsonl"})).equals(Path("/x/y.jsonl"))
     default = triprecord.record_path({})
-    assert default.name == "guard-events.jsonl"
-    assert "~" not in str(default)
+    That(default.name).equals("guard-events.jsonl")
+    Having(str(default)).lacks("~")

@@ -15,6 +15,7 @@ import signal
 import time
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed, present
 from mikemol.procrun.proc import spawn
 
 from mikemol.fence import watcher
@@ -106,8 +107,8 @@ def test_a_healthy_run_signals_nothing_and_ends_when_the_command_exits() -> None
     outcome = watcher.watch(
         _ROW, _series([_UNDER]), _exits_after(_EXIT_AFTER_THREE), _found(10), kills
     )
-    assert (outcome.tripped, outcome.signalled, kills.sent) == (False, [], [])
-    assert outcome.samples == [_UNDER] * _EXIT_AFTER_THREE
+    That((outcome.tripped, outcome.signalled, kills.sent)).equals((False, [], []))
+    That(outcome.samples).equals([_UNDER] * _EXIT_AFTER_THREE)
 
 
 def test_the_hold_th_over_limit_sample_signals_every_matching_descendant() -> None:
@@ -116,18 +117,18 @@ def test_the_hold_th_over_limit_sample_signals_every_matching_descendant() -> No
     outcome = watcher.watch(
         _ROW, _series([_OVER]), _exits_after(_ROW.hold + 1), _found(10, 11), kills
     )
-    assert outcome.tripped
-    assert outcome.signalled == [10, 11]
-    assert kills.sent == [(10, _ROW.signal), (11, _ROW.signal)]
-    assert len(outcome.samples) == _ROW.hold + 1
+    needed(outcome.tripped)
+    That(outcome.signalled).equals([10, 11])
+    That(kills.sent).equals([(10, _ROW.signal), (11, _ROW.signal)])
+    That(len(outcome.samples)).equals(_ROW.hold + 1)
 
 
 def test_a_trip_does_not_end_the_watch_so_the_next_invocation_is_guarded() -> None:
     """Persistent overload re-trips after another `hold` samples and signals again."""
     kills = _Kills()
     outcome = watcher.watch(_ROW, _series([_OVER]), _exits_after(_ROW.hold * 2), _found(10), kills)
-    assert kills.sent == [(10, _ROW.signal), (10, _ROW.signal)]
-    assert outcome.signalled == [10, 10]
+    That(kills.sent).equals([(10, _ROW.signal), (10, _ROW.signal)])
+    That(outcome.signalled).equals([10, 10])
 
 
 def test_a_trip_before_the_target_exists_keeps_trying_until_it_does() -> None:
@@ -140,8 +141,8 @@ def test_a_trip_before_the_target_exists_keeps_trying_until_it_does() -> None:
         return [] if len(asked) < _APPEARS_AT else [10]
 
     outcome = watcher.watch(_ROW, _series([_OVER]), _exits_after(_EXIT_AFTER_FIVE), find, kills)
-    assert outcome.signalled == [10]
-    assert len(asked) == _APPEARS_AT
+    That(outcome.signalled).equals([10])
+    That(len(asked)).equals(_APPEARS_AT)
 
 
 def test_a_command_that_exits_mid_streak_ends_the_watch_untripped() -> None:
@@ -150,7 +151,7 @@ def test_a_command_that_exits_mid_streak_ends_the_watch_untripped() -> None:
     outcome = watcher.watch(
         _ROW, _series([_OVER]), _exits_after(_EXIT_AFTER_TWO), _found(10), kills
     )
-    assert (outcome.tripped, kills.sent) == (False, [])
+    That((outcome.tripped, kills.sent)).equals((False, []))
 
 
 def test_blind_samples_never_trip() -> None:
@@ -159,22 +160,22 @@ def test_blind_samples_never_trip() -> None:
     outcome = watcher.watch(
         _ROW, _series([None]), _exits_after(_EXIT_AFTER_FIVE), _found(10), kills
     )
-    assert (outcome.tripped, kills.sent) == (False, [])
+    That((outcome.tripped, kills.sent)).equals((False, []))
 
 
 def test_a_process_that_exited_before_the_signal_is_not_an_error() -> None:
     """The build finishing between the trip and the signal is skipped, the other is signalled."""
     kills = _Kills(gone=frozenset({10}))
     outcome = watcher.watch(_ROW, _series([_OVER]), _exits_after(_ROW.hold), _found(10, 11), kills)
-    assert outcome.tripped
-    assert outcome.signalled == [11]
+    needed(outcome.tripped)
+    That(outcome.signalled).equals([11])
 
 
 def test_a_trip_with_no_matching_descendant_signals_nothing() -> None:
     """The guard reports the trip and guesses no victim."""
     kills = _Kills()
     outcome = watcher.watch(_ROW, _series([_OVER]), _exits_after(_ROW.hold), _found(), kills)
-    assert (outcome.tripped, outcome.signalled, kills.sent) == (True, [], [])
+    That((outcome.tripped, outcome.signalled, kills.sent)).equals((True, [], []))
 
 
 def _proc_entry(proc: Path, pid: int, comm: str, ppid: int) -> None:
@@ -192,20 +193,20 @@ def test_descendants_are_found_by_name_through_the_parent_links(tmp_path: Path) 
     _proc_entry(tmp_path, 5, "bazel", 4)
     _proc_entry(tmp_path, 6, "bazel", 99)
     (tmp_path / "self").mkdir()
-    assert watcher.descendants_named(1, "bazel", tmp_path) == [3, 5]
-    assert watcher.descendants_named(1, "absent", tmp_path) == []
+    That(watcher.descendants_named(1, "bazel", tmp_path)).equals([3, 5])
+    That(watcher.descendants_named(1, "absent", tmp_path)).equals([])
 
 
 def test_a_name_with_spaces_and_parentheses_is_read_whole(tmp_path: Path) -> None:
     """The name lies between the first ( and the LAST ), so `a (b) c` matches as itself."""
     _proc_entry(tmp_path, 2, "a (b) c", 1)
-    assert watcher.descendants_named(1, "a (b) c", tmp_path) == [2]
-    assert watcher.descendants_named(1, "a", tmp_path) == []
+    That(watcher.descendants_named(1, "a (b) c", tmp_path)).equals([2])
+    That(watcher.descendants_named(1, "a", tmp_path)).equals([])
 
 
 def test_an_unreadable_proc_yields_no_descendants(tmp_path: Path) -> None:
     """A path that is not a directory is empty, not an exception."""
-    assert watcher.descendants_named(1, "bazel", tmp_path / "absent") == []
+    That(watcher.descendants_named(1, "bazel", tmp_path / "absent")).equals([])
 
 
 def test_a_real_guard_interrupts_a_real_child_by_name_and_ends_with_the_command(
@@ -213,7 +214,7 @@ def test_a_real_guard_interrupts_a_real_child_by_name_and_ends_with_the_command(
 ) -> None:
     """A shell with a `sleep` child: the guard trips on 9.0 readings and SIGTERMs the sleep."""
     shell = shutil.which("sh")
-    assert shell is not None
+    shell = present(shell)
     marker = tmp_path / "child.pid"
     with spawn([shell, "-c", f"sleep 30 & echo $! > {marker}; wait"], stdin="discard") as command:
         deadline = time.monotonic() + _WAIT_S
@@ -223,6 +224,6 @@ def test_a_real_guard_interrupts_a_real_child_by_name_and_ends_with_the_command(
         with watcher.Guard(_REAL_ROW, command.pid, lambda: _OVER, os.kill) as guard:
             command.wait(timeout=_WAIT_S)
     child = int(marker.read_text(encoding="utf-8"))
-    assert guard.outcome.tripped
-    assert set(guard.outcome.signalled) == {child}
-    assert time.monotonic() - started < _WAIT_S
+    needed(guard.outcome.tripped)
+    That(set(guard.outcome.signalled)).equals({child})
+    holds(time.monotonic() - started < _WAIT_S)

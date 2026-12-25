@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.fence.cgroup import CG_ROOT, bound_by, cgroup_of_line, human_to_bytes
 from mikemol.fence.core import Caps
@@ -38,7 +39,7 @@ class TestCgroupOfLine:
 
     def test_a_root_cgroup_line_is_the_hierarchy_root(self) -> None:
         """`0::/` names the root itself, not a child of it."""
-        assert cgroup_of_line("0::/") == CG_ROOT
+        That(cgroup_of_line("0::/")).equals(CG_ROOT)
 
     def test_the_root_has_no_parent_inside_the_hierarchy(self) -> None:
         """⚑ AT THE ROOT, `.parent` ESCAPES THE CGROUP TREE — a property of the path, not a host.
@@ -46,7 +47,7 @@ class TestCgroupOfLine:
         Whether a caller ever legitimately sits here is the separate question the withdrawn
         refusal got wrong; this arm asserts only what the arithmetic does.
         """
-        assert not cgroup_of_line("0::/").parent.is_relative_to(CG_ROOT)
+        holds(not cgroup_of_line("0::/").parent.is_relative_to(CG_ROOT))
 
     def test_a_nested_cgroup_line_keeps_its_parent_inside(self) -> None:
         """⚑ THE POSITIVE CONTROL: a normal pod path has a parent that IS a cgroup directory.
@@ -55,8 +56,8 @@ class TestCgroupOfLine:
         returned False, and the test would report a defect the code does not have.
         """
         own = cgroup_of_line("0::/kubepods/besteffort/podXYZ")
-        assert own.parent.is_relative_to(CG_ROOT)
-        assert own.parent == CG_ROOT / "kubepods/besteffort"
+        needed(own.parent.is_relative_to(CG_ROOT))
+        That(own.parent).equals(CG_ROOT / "kubepods/besteffort")
 
 
 class TestObserveOnly:
@@ -68,7 +69,7 @@ class TestObserveOnly:
 
     def test_no_caps_is_observe_only(self) -> None:
         """An empty `Caps` imposes nothing."""
-        assert Caps().observe_only
+        needed(Caps().observe_only)
 
     @pytest.mark.parametrize(
         "caps",
@@ -81,7 +82,7 @@ class TestObserveOnly:
     )
     def test_any_cap_is_not_observe_only(self, caps: Caps) -> None:
         """Any single cap set takes the run out of observe-only."""
-        assert not caps.observe_only
+        holds(not caps.observe_only)
 
     def test_swap_zero_is_a_cap_not_an_absence(self) -> None:
         """Reject the falsy reading of `swap="0"`.
@@ -90,7 +91,7 @@ class TestObserveOnly:
         a reclaim threshold into a kill boundary on a zram host — so a falsy check that read it
         as unset would silently disarm the fence.
         """
-        assert not Caps(swap="0").observe_only
+        holds(not Caps(swap="0").observe_only)
 
     def test_observe_only_still_needs_controllers(self) -> None:
         """Require memory+pids even when nothing is capped.
@@ -98,11 +99,11 @@ class TestObserveOnly:
         The controller set is a property of what is READ, not only of what is capped:
         `memory.peak` does not exist in a cgroup whose memory controller was never enabled.
         """
-        assert Caps().controllers() == ["memory", "pids"]
+        That(Caps().controllers()).equals(["memory", "pids"])
 
     def test_io_cap_adds_its_controller(self) -> None:
         """An io cap pulls the io controller into the requirement."""
-        assert "io" in Caps(io="259:0 wbps=1048576").controllers()
+        Having(Caps(io="259:0 wbps=1048576").controllers()).contains("io")
 
 
 class TestHumanToBytes:
@@ -121,11 +122,11 @@ class TestHumanToBytes:
     )
     def test_sizes(self, given: str, want: str) -> None:
         """Each suffix multiplies, and a bare integer passes through."""
-        assert human_to_bytes(given) == want
+        That(human_to_bytes(given)).equals(want)
 
     def test_max_passes_through(self) -> None:
         """`max` is the kernel's spelling for no-limit and must not become a number."""
-        assert human_to_bytes("max") == "max"
+        That(human_to_bytes("max")).equals("max")
 
 
 class TestBoundBy:
@@ -133,13 +134,13 @@ class TestBoundBy:
 
     def test_nothing_bound(self) -> None:
         """Clean counters name no binding cap."""
-        assert bound_by({"oom_kill": 0, "max": 0}, {"max": 0}) == []
+        That(bound_by({"oom_kill": 0, "max": 0}, {"max": 0})).equals([])
 
     def test_memory_oom_kill(self) -> None:
         """An oom_kill names the memory cap."""
         out = bound_by({"oom_kill": 1, "max": 3}, {"max": 0})
-        assert len(out) == 1
-        assert out[0].startswith("MEMORY")
+        That(len(out)).equals(1)
+        needed(out[0].startswith("MEMORY"))
 
     def test_memory_throttle_without_kill_still_counts(self) -> None:
         """Count limit hits without a kill as the memory cap binding.
@@ -148,8 +149,8 @@ class TestBoundBy:
         kills. Reporting only `oom_kill` would call that run unbounded.
         """
         out = bound_by({"oom_kill": 0, "max": 261}, {"max": 0})
-        assert out
-        assert out[0].startswith("MEMORY")
+        out = needed(out)
+        needed(out[0].startswith("MEMORY"))
 
     def test_a_throttle_and_a_kill_do_not_render_the_same_verdict(self) -> None:
         """⚑⚑⚑ ONE LABEL OVER TWO OUTCOMES, ON A SWAP-BACKED HOST.
@@ -182,31 +183,34 @@ class TestBoundBy:
         """
         throttled = bound_by({"oom_kill": 0, "max": 1424}, {"max": 0})
         killed = bound_by({"oom_kill": 1, "max": 35}, {"max": 0})
-        assert throttled
-        assert killed
-        assert throttled[0] != killed[0], (
-            "a payload that completed in swap and one the kernel killed must not render the "
-            "same verdict; the distinction is oom_kill, and it is already in the counters"
+        throttled = needed(throttled)
+        killed = needed(killed)
+        That(throttled[0]).not_equals(
+            killed[0],
+            (
+                "a payload that completed in swap and one the kernel killed must not render the "
+                "same verdict; the distinction is oom_kill, and it is already in the counters"
+            ),
         )
 
     def test_a_throttle_names_itself_a_throttle(self) -> None:
         """⚑ THE READER'S QUESTION IS `was my workload held down`, and only this answers it."""
-        assert "THROTTLED" in bound_by({"oom_kill": 0, "max": 1424}, {"max": 0})[0]
+        Having(bound_by({"oom_kill": 0, "max": 1424}, {"max": 0})[0]).contains("THROTTLED")
 
     def test_a_kill_names_itself_a_kill(self) -> None:
         """⚑ THE POSITIVE CONTROL: renaming the throttle must not rename the kill."""
-        assert "KILLED" in bound_by({"oom_kill": 1, "max": 35}, {"max": 0})[0]
+        Having(bound_by({"oom_kill": 1, "max": 35}, {"max": 0})[0]).contains("KILLED")
 
     def test_pids(self) -> None:
         """A pids.events max hit names the pids cap."""
         out = bound_by({}, {"max": 7})
-        assert len(out) == 1
-        assert out[0].startswith("PIDS")
+        That(len(out)).equals(1)
+        needed(out[0].startswith("PIDS"))
 
     def test_both(self) -> None:
         """Two caps binding are reported as two findings, not one."""
-        assert len(bound_by({"oom_kill": 1}, {"max": 2})) == BOTH_CAPS_BOUND
+        That(len(bound_by({"oom_kill": 1}, {"max": 2}))).equals(BOTH_CAPS_BOUND)
 
     def test_unreadable_counters_bind_nothing(self) -> None:
         """An empty dict means the question could not be asked, which must not read as a trip."""
-        assert bound_by({}, {}) == []
+        That(bound_by({}, {})).equals([])

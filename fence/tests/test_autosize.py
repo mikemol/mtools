@@ -14,6 +14,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.fence import admit, autosize, core, ledger
 from mikemol.fence.cgroup import FenceUnavailableError, parent_with_controllers
@@ -59,12 +60,12 @@ def _killed(*verdicts: str) -> core.Result:
 def test_the_lease_is_the_bucket_of_the_max_not_the_median() -> None:
     """(40, 188, 90) leases 256: the bucket of 188, where the median's bucket would be 128."""
     got = autosize.size([40.0, 188.0, 90.0], default=_DEFAULT, ceiling=_CEILING)
-    assert got == autosize.Sizing(ledger.bucket(188))
+    That(got).equals(autosize.Sizing(ledger.bucket(188)))
 
 
 def test_no_history_leases_the_default() -> None:
     """With no recorded peak the lease is the default, unclamped."""
-    assert autosize.size([], default=_DEFAULT, ceiling=_CEILING) == autosize.Sizing(_DEFAULT)
+    That(autosize.size([], default=_DEFAULT, ceiling=_CEILING)).equals(autosize.Sizing(_DEFAULT))
 
 
 def test_a_peak_over_the_cap_is_clamped_and_says_so() -> None:
@@ -74,24 +75,24 @@ def test_a_peak_over_the_cap_is_clamped_and_says_so() -> None:
     """
     clamped = autosize.size([600.0], default=_DEFAULT, ceiling=_CEILING)
     warning = autosize.clamp_warning("agda:Big", clamped, _CEILING)
-    assert clamped == autosize.Sizing(_CEILING, clamped_from=600.0)
-    assert warning is not None
-    assert "agda:Big" in warning
-    assert "600" in warning
-    assert autosize.clamp_warning("agda:Small", autosize.Sizing(_DEFAULT), _CEILING) is None
+    That(clamped).equals(autosize.Sizing(_CEILING, clamped_from=600.0))
+    warning = present(warning)
+    Having(warning).contains("agda:Big")
+    Having(warning).contains("600")
+    That(autosize.clamp_warning("agda:Small", autosize.Sizing(_DEFAULT), _CEILING)).is_same(None)
 
 
 def test_an_explicit_default_above_the_ceiling_raises_the_cap() -> None:
     """DEFAULT=1024 with a 600 peak leases at least 600 — the origin's silent clamp to 384."""
     got = autosize.size([float(_BIG_PEAK)], default=_RAISED_DEFAULT, ceiling=_CEILING)
-    assert got.mb >= _BIG_PEAK
-    assert got.clamped_from is None
+    holds(got.mb >= _BIG_PEAK)
+    That(got.clamped_from).is_same(None)
 
 
 def test_the_climb_obeys_the_same_raised_cap() -> None:
     """DEFAULT=1024, a 384 lease killed: the climb may pass 384 — the origin's retry could not."""
     cap = autosize.cap_of(_CEILING, _RAISED_DEFAULT)
-    assert autosize.next_rung(_CEILING, cap) == _PAST_CEILING
+    That(autosize.next_rung(_CEILING, cap)).equals(_PAST_CEILING)
 
 
 def test_the_climb_doubles_and_stops_at_the_cap() -> None:
@@ -99,7 +100,7 @@ def test_the_climb_doubles_and_stops_at_the_cap() -> None:
     rungs = [64]
     while (nxt := autosize.next_rung(rungs[-1], _CEILING)) is not None:
         rungs.append(nxt)
-    assert rungs == [64, 128, 256, 384]
+    That(rungs).equals([64, 128, 256, 384])
 
 
 def test_only_a_memory_kill_triggers_a_climb() -> None:
@@ -108,10 +109,10 @@ def test_only_a_memory_kill_triggers_a_climb() -> None:
     ⚑ THE BARE 137 IS THE ARM THE ORIGIN'S EXIT-CODE TRIGGER FAILS: `kill -9 $$` with no cap breach
     has an empty `bound_by` and must not climb.
     """
-    assert autosize.killed_by_cap(_killed("MEMORY, KILLED (memory.events oom_kill=1 max_hits=3)"))
-    assert not autosize.killed_by_cap(_killed("MEMORY, THROTTLED (memory.events max_hits=40)"))
-    assert not autosize.killed_by_cap(_killed("PIDS (pids.events max=1)"))
-    assert not autosize.killed_by_cap(_killed())
+    needed(autosize.killed_by_cap(_killed("MEMORY, KILLED (memory.events oom_kill=1 max_hits=3)")))
+    holds(not autosize.killed_by_cap(_killed("MEMORY, THROTTLED (memory.events max_hits=40)")))
+    holds(not autosize.killed_by_cap(_killed("PIDS (pids.events max=1)")))
+    holds(not autosize.killed_by_cap(_killed()))
 
 
 # --- the climb, over a real fence ---
@@ -172,9 +173,9 @@ def test_a_climb_doubles_until_the_payload_fits(tmp_path: Path) -> None:
     """A ~300MB payload from 64 climbs 64→128→256→384 and completes at 384."""
     plan = autosize.Plan(_START, _CEILING, retry=True)
     results = autosize.climb(_store(tmp_path), _hog(300), plan)
-    assert [r.caps.mem for r in results] == [f"{mb}M" for mb in _LADDER]
-    assert results[-1].exit_code == 0
-    assert all(autosize.killed_by_cap(r) for r in results[:-1])
+    That([r.caps.mem for r in results]).equals([f"{mb}M" for mb in _LADDER])
+    That(results[-1].exit_code).equals(0)
+    needed(all(autosize.killed_by_cap(r) for r in results[:-1]))
 
 
 @needs_cgroup
@@ -182,7 +183,7 @@ def test_without_retry_one_rung_runs_and_its_kill_is_the_result(tmp_path: Path) 
     """Retry off: one rung, killed by the cap, and nothing more."""
     plan = autosize.Plan(_START, _CEILING, retry=False)
     [result] = autosize.climb(_store(tmp_path), _hog(300), plan)
-    assert autosize.killed_by_cap(result)
+    needed(autosize.killed_by_cap(result))
 
 
 @needs_cgroup
@@ -190,8 +191,8 @@ def test_a_payload_bigger_than_the_cap_stops_at_the_cap_killed(tmp_path: Path) -
     """A 600MB payload under a 384 cap climbs to 384, is killed there, and stops — bounded."""
     plan = autosize.Plan(_START, _CEILING, retry=True)
     results = autosize.climb(_store(tmp_path), _hog(_BIG_PEAK), plan)
-    assert [r.caps.mem for r in results] == [f"{mb}M" for mb in _LADDER]
-    assert autosize.killed_by_cap(results[-1])
+    That([r.caps.mem for r in results]).equals([f"{mb}M" for mb in _LADDER])
+    needed(autosize.killed_by_cap(results[-1]))
 
 
 @needs_cgroup
@@ -202,8 +203,8 @@ def test_a_self_inflicted_sigkill_does_not_climb(tmp_path: Path) -> None:
     """
     plan = autosize.Plan(_START, _CEILING, retry=True)
     [result] = autosize.climb(_store(tmp_path), ["sh", "-c", "kill -9 $$"], plan)
-    assert result.exit_code == _SIGKILLED
-    assert not autosize.killed_by_cap(result)
+    That(result.exit_code).equals(_SIGKILLED)
+    holds(not autosize.killed_by_cap(result))
 
 
 @needs_cgroup
@@ -235,8 +236,8 @@ def test_a_nested_climb_re_admits_under_the_outer_lease(
             _START, _CEILING, retry=True, request=admit.Request(0, parent=outer.lease_id)
         )
         results = autosize.climb(store, _hog(_HOG_SMALL), plan)
-    assert len(results) > 1
-    assert {request.parent for request in seen} == {outer.lease_id}
+    holds(len(results) > 1)
+    That({request.parent for request in seen}).equals({outer.lease_id})
 
 
 @needs_cgroup
@@ -245,12 +246,12 @@ def test_a_success_records_a_peak_the_next_size_is_taken_from(tmp_path: Path) ->
     plan = autosize.Plan(_START, _CEILING, retry=True)
     last = autosize.climb(_store(tmp_path), _hog(_HOG_SMALL), plan)[-1]
     path = tmp_path / "labels.tsv"
-    assert ledger.record(path, "item:hog", last)
+    needed(ledger.record(path, "item:hog", last))
     peaks = [
         row.peak_mb
         for row in ledger.parse(path.read_text(encoding="utf-8"))
         if row.peak_mb is not None
     ]
     next_size = autosize.size(peaks, default=_DEFAULT, ceiling=_CEILING)
-    assert next_size.mb == ledger.bucket(max(peaks))
-    assert next_size.mb >= _HOG_SMALL
+    That(next_size.mb).equals(ledger.bucket(max(peaks)))
+    holds(next_size.mb >= _HOG_SMALL)

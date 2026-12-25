@@ -59,7 +59,9 @@ Homepage = "https://github.com/mikemol/mtools"
 # ⚑ AND `mikemol-procrun` (W2213) IN THE DEV GROUP ONLY, NEVER IN `dependencies`: the tests that
 # start a child (git, here) reach it through the one stdlib-only seam instead of each spelling the
 # subprocess rules in a per-file exemption. The runtime stays empty, for the reason above.
-dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-procrun"]
+# ⚑ `mikemol-expect` STATES THE TESTS' CHECKS (W4258): it raises `AssertionError` itself, so no
+# `assert` statement is left in `tests/` and the per-file `assert` exemption is gone.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-procrun", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -79,6 +81,7 @@ environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -158,13 +161,10 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ FILE-SCOPED IGNORES, AND ONLY BECAUSE A RULE AND ITS OPPOSITE CANNOT BOTH HOLD. The first
-# forbids `assert`; pytest's entire verification mechanism IS `assert`, so satisfying it in a test
-# would mean not testing. That is the bar for a suppression here — a genuine contradiction, not an
-# inconvenience.
-# ⚑ THE RULE IS DESCRIBED RATHER THAN SPELLED BY CODE, because the selector below now names it.
-# An arm reads this block as that selector's explanation and cannot tell a historical citation
-# from a live one — measured twice already, in `hooks` and in `mdstruct`.
+# ⚑⚑ FILE-SCOPED IGNORES, AND ONLY BECAUSE A RULE AND ITS OPPOSITE CANNOT BOTH HOLD. The one left
+# is the second below. The rule that forbids `assert` was the first, and it is gone (W4258): the
+# tests state their checks through `mikemol.expect`, which raises `AssertionError` itself, so there
+# is no `assert` statement left to exempt.
 #
 # ⚑ EVERYTHING ELSE WAS FIXED RATHER THAN WAIVED, and two were close calls worth recording:
 #   T201 (print) looked unavoidable in a CLI whose job is output. It was not: `sys.stdout.write`
@@ -174,7 +174,7 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 #     line it applies to with the argument beside it, where a reader meets it. A file-scoped
 #     entry would have granted it to every future call site in the module.
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.procrun"]
+known-third-party = ["mikemol.procrun", "mikemol.expect"]
 
 [tool.ruff.lint.per-file-ignores]
 # ⚑⚑⚑ `no-self-use` IS THE SECOND ENTRY, AND IT MEETS THE SAME BAR: A GENUINE CONTRADICTION.
@@ -189,7 +189,7 @@ known-third-party = ["mikemol.procrun"]
 # ⚑ SCOPED TO `tests/*`, NOT TO THE DISTRIBUTION. A method in `src/` that could be a function is
 # still a finding — the rule is correct there, and it is the test-calling convention that is the
 # exception rather than the rule being wrong.
-"tests/*" = ["assert", "no-self-use"]
+"tests/*" = ["no-self-use"]
 
 # ⚑⚑⚑ ONE FILE REACHES A PRIVATE NAME DELIBERATELY, AND THE CROSSING IS THE SUBJECT. `_Args` is
 # the NARROWED view of argparse's `Namespace`, and `test_cli.py`'s own class docstring says why it

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.fence import autosize, label_lease, ledger
 
 if TYPE_CHECKING:
@@ -113,8 +115,8 @@ def _write(tmp_path: Path, lines: list[str]) -> Path:
 def test_the_largest_peak_drives_the_lease() -> None:
     """(40, 188, 90) leases 256, and the reported peak is 188."""
     rows = _peaked(_LABEL, _PEAKS)
-    assert _lease(rows) == autosize.Sizing(_WANT)
-    assert max(label_lease.peaks_of(rows, _LABEL)) == _TOP_PEAK
+    That(_lease(rows)).equals(autosize.Sizing(_WANT))
+    That(max(label_lease.peaks_of(rows, _LABEL))).equals(_TOP_PEAK)
 
 
 def test_rounding_goes_up_to_a_power_of_two_never_below_the_peak() -> None:
@@ -123,79 +125,79 @@ def test_rounding_goes_up_to_a_power_of_two_never_below_the_peak() -> None:
         got = label_lease.lease(
             _peaked(_LABEL, (peak,)), _LABEL, default_mb=_DEFAULT_MB, ceiling_mb=_RAISED_DEFAULT_MB
         ).mb
-        assert got >= peak
-        assert got & (got - 1) == 0
-    assert _lease(_peaked(_LABEL, (float(_EXACT),))).mb == _EXACT
+        holds(got >= peak)
+        That(got & (got - 1)).equals(0)
+    That(_lease(_peaked(_LABEL, (float(_EXACT),))).mb).equals(_EXACT)
 
 
 def test_a_small_peak_takes_the_floor() -> None:
     """A 3 MB peak leases the 64 MB floor."""
-    assert _lease(_peaked(_LABEL, (_TINY,))).mb == _FLOOR_MB
+    That(_lease(_peaked(_LABEL, (_TINY,))).mb).equals(_FLOOR_MB)
 
 
 def test_a_light_label_sizes_below_the_default() -> None:
     """(16, 15, 17) leases under the default of 192 — the concurrency point."""
-    assert _lease(_peaked(_LABEL, _LIGHT)).mb < _DEFAULT_MB
+    holds(_lease(_peaked(_LABEL, _LIGHT)).mb < _DEFAULT_MB)
 
 
 def test_an_unmeasured_label_takes_the_default() -> None:
     """A sibling's rows do not size an unmeasured label; the control: they size the sibling."""
     rows = _peaked(_SIBLING, _PEAKS)
-    assert _lease(rows) == autosize.Sizing(_DEFAULT_MB)
+    That(_lease(rows)).equals(autosize.Sizing(_DEFAULT_MB))
     sibling = label_lease.lease(rows, _SIBLING, default_mb=_DEFAULT_MB, ceiling_mb=_CEILING_MB)
-    assert sibling == autosize.Sizing(_WANT)
+    That(sibling).equals(autosize.Sizing(_WANT))
 
 
 def test_a_missing_ledger_takes_the_default(tmp_path: Path) -> None:
     """A ledger that does not exist is no history, so the lease is the default."""
     rows = label_lease.read_rows(tmp_path / "absent.tsv")
-    assert rows == []
-    assert _lease(rows) == autosize.Sizing(_DEFAULT_MB)
+    That(rows).equals([])
+    That(_lease(rows)).equals(autosize.Sizing(_DEFAULT_MB))
 
 
 def test_another_labels_rows_are_not_read() -> None:
     """A lone 16 beside a sibling's 900 leases the floor, not the sibling's size."""
     rows = [_row(_LABEL, peak=_LONE), _row(_SIBLING, peak=_HUGE)]
-    assert _lease(rows) == autosize.Sizing(_FLOOR_MB)
+    That(_lease(rows)).equals(autosize.Sizing(_FLOOR_MB))
 
 
 def test_a_peak_above_the_ceiling_clamps() -> None:
     """A 900 peak under a 384 ceiling leases 384, clamped from 900."""
-    assert _lease(_peaked(_LABEL, (_HUGE,))) == autosize.Sizing(_CEILING_MB, clamped_from=_HUGE)
+    That(_lease(_peaked(_LABEL, (_HUGE,)))).equals(autosize.Sizing(_CEILING_MB, clamped_from=_HUGE))
 
 
 def test_the_clamp_message_names_the_override_and_says_below() -> None:
     """A clamped lease's warning says BELOW and names `ceiling` (needs the autosize amendment)."""
     warning = autosize.clamp_warning(_LABEL, _lease(_peaked(_LABEL, (_HUGE,))), _CEILING_MB)
-    assert warning is not None
-    assert "ceiling" in warning
-    assert "BELOW" in warning
+    warning = present(warning)
+    Having(warning).contains("ceiling")
+    Having(warning).contains("BELOW")
 
 
 def test_an_unclamped_sizing_says_nothing() -> None:
     """A lease under the cap owes no warning."""
-    assert autosize.clamp_warning(_LABEL, _lease(_peaked(_LABEL, _PEAKS)), _CEILING_MB) is None
+    That(autosize.clamp_warning(_LABEL, _lease(_peaked(_LABEL, _PEAKS)), _CEILING_MB)).is_same(None)
 
 
 def test_an_explicit_default_raises_the_ceiling() -> None:
     """Default 1024 with a 900 peak leases at least 900, unclamped."""
     got = _lease(_peaked(_LABEL, (_HUGE,)), default_mb=_RAISED_DEFAULT_MB)
-    assert got.mb >= _HUGE
-    assert got.clamped_from is None
+    holds(got.mb >= _HUGE)
+    That(got.clamped_from).is_same(None)
 
 
 def test_malformed_rows_are_skipped(tmp_path: Path) -> None:
     """A truncated line and a non-numeric peak are skipped; the valid 188 leases 256."""
     lines = [_row(_LABEL, peak=_TOP_PEAK).line(), f"{_LABEL}\t1\tlots\t{_STAMP}", f"{_LABEL}\t1"]
     rows = label_lease.read_rows(_write(tmp_path, lines))
-    assert label_lease.peaks_of(rows, _LABEL) == [_TOP_PEAK]
-    assert _lease(rows) == autosize.Sizing(_WANT)
+    That(label_lease.peaks_of(rows, _LABEL)).equals([_TOP_PEAK])
+    That(_lease(rows)).equals(autosize.Sizing(_WANT))
 
 
 def test_a_fence_written_fractional_peak_is_read(tmp_path: Path) -> None:
     """A fence-written 187.53 peak leases 256 — the origin's integer reader saw no history."""
     rows = label_lease.read_rows(_write(tmp_path, [_row(_LABEL, peak=_FRACTIONAL).line()]))
-    assert _lease(rows) == autosize.Sizing(_WANT)
+    That(_lease(rows)).equals(autosize.Sizing(_WANT))
 
 
 # --- time ---
@@ -226,63 +228,63 @@ def _walled(walls: tuple[float, ...]) -> list[ledger.Row]:
 def test_the_slowest_run_drives_the_guard() -> None:
     """(30, 511, 200) budgets 1080 — 2 * 511 up to the minute — and owes no warning."""
     got = _deadline(_walled(_WALLS))
-    assert got.timeout_s == _WALL_GUARD
-    assert label_lease.deadline_warning(_LABEL, got) is None
+    That(got.timeout_s).equals(_WALL_GUARD)
+    That(label_lease.deadline_warning(_LABEL, got)).is_same(None)
 
 
 def test_a_quick_label_takes_the_floor() -> None:
     """A 5 s run budgets the 120 s floor."""
-    assert _deadline(_walled((_QUICK,))).timeout_s == _FLOOR_S
+    That(_deadline(_walled((_QUICK,))).timeout_s).equals(_FLOOR_S)
 
 
 def test_an_untimed_label_takes_the_default() -> None:
     """No history budgets the default, unclamped, with no slowest run."""
     got = _deadline([])
-    assert got.timeout_s == _DEFAULT_S
-    assert got.slowest_s is None
-    assert not got.clamped
+    That(got.timeout_s).equals(_DEFAULT_S)
+    That(got.slowest_s).is_same(None)
+    holds(not got.clamped)
 
 
 def test_a_guard_above_the_ceiling_clamps_loudly() -> None:
     """A 3000 s run clamps to 3600, and the warning names the label and the risk."""
     got = _deadline(_walled((_SLOW,)))
     warning = label_lease.deadline_warning(_LABEL, got)
-    assert got.timeout_s == _CEILING_S
-    assert got.clamped
-    assert warning is not None
-    assert _LABEL in warning
-    assert "may kill an honest run" in warning
+    That(got.timeout_s).equals(_CEILING_S)
+    needed(got.clamped)
+    warning = present(warning)
+    Having(warning).contains(_LABEL)
+    Having(warning).contains("may kill an honest run")
 
 
 def test_the_slowest_cpu_drives_the_guard_when_it_outranks_wall() -> None:
     """Wall 100 with CPU 300 + 100 budgets 1620 from 4 * 400, and reports cpu_s 400."""
     got = _deadline([_row(_LABEL, wall=_CPU_WALL, cpu=(_USER, _SYS))])
-    assert got.timeout_s == _CPU_GUARD
-    assert got.cpu_s == _CPU
+    That(got.timeout_s).equals(_CPU_GUARD)
+    That(got.cpu_s).equals(_CPU)
 
 
 def test_a_row_without_cpu_is_not_read_as_zero() -> None:
     """No CPU columns: cpu_s is None and the guard is the floor; the control carries CPU."""
     bare = _deadline([_row(_LABEL, wall=_QUICK)])
-    assert bare.cpu_s is None
-    assert bare.timeout_s == _FLOOR_S
-    assert _deadline([_row(_LABEL, wall=_QUICK, cpu=(_USER, _SYS))]).cpu_s is not None
+    That(bare.cpu_s).is_same(None)
+    That(bare.timeout_s).equals(_FLOOR_S)
+    present(_deadline([_row(_LABEL, wall=_QUICK, cpu=(_USER, _SYS))]).cpu_s)
 
 
 def test_the_clamp_message_reports_the_effective_cap() -> None:
     """Under ceiling_s=300 a 1000 s run's warning names 300, not the module's 3600."""
     guard = label_lease.Guard(_LOW_DEFAULT_S, ceiling_s=_LOW_CEILING_S)
     warning = label_lease.deadline_warning(_LABEL, _deadline(_walled((_OVER_LOW,)), guard))
-    assert warning is not None
-    assert f"{_LOW_CEILING_S}s" in warning
-    assert str(_CEILING_S) not in warning
+    warning = present(warning)
+    Having(warning).contains(f"{_LOW_CEILING_S}s")
+    Having(warning).lacks(str(_CEILING_S))
 
 
 def test_one_half_of_cpu_is_no_cpu() -> None:
     """A row with user but no sys (or sys but no user) counts as no CPU, not half of it."""
-    assert label_lease.cpu_of(_row(_LABEL, cpu=(_USER, None))) is None
-    assert label_lease.cpu_of(_row(_LABEL, cpu=(None, _SYS))) is None
-    assert label_lease.cpu_of(_row(_LABEL, cpu=(_USER, _SYS))) == _CPU
+    That(label_lease.cpu_of(_row(_LABEL, cpu=(_USER, None)))).is_same(None)
+    That(label_lease.cpu_of(_row(_LABEL, cpu=(None, _SYS)))).is_same(None)
+    That(label_lease.cpu_of(_row(_LABEL, cpu=(_USER, _SYS)))).equals(_CPU)
 
 
 # --- the CLI ---
@@ -295,14 +297,18 @@ def test_the_cli_prints_the_number_and_warns_only_when_clamped(
     path = _write(
         tmp_path, [_row(_LABEL, peak=_TOP_PEAK).line(), _row(_SIBLING, peak=_HUGE).line()]
     )
-    assert label_lease.main(["lease", str(path), _LABEL, str(_DEFAULT_MB), str(_CEILING_MB)]) == 0
+    That(label_lease.main(["lease", str(path), _LABEL, str(_DEFAULT_MB), str(_CEILING_MB)])).equals(
+        0
+    )
     calm = capsys.readouterr()
-    assert calm.out == f"{_WANT}\n"
-    assert not calm.err
-    assert label_lease.main(["lease", str(path), _SIBLING, str(_DEFAULT_MB), str(_CEILING_MB)]) == 0
+    That(calm.out).equals(f"{_WANT}\n")
+    holds(not calm.err)
+    That(
+        label_lease.main(["lease", str(path), _SIBLING, str(_DEFAULT_MB), str(_CEILING_MB)])
+    ).equals(0)
     loud = capsys.readouterr()
-    assert loud.out == f"{_CEILING_MB}\n"
-    assert _SIBLING in loud.err
+    That(loud.out).equals(f"{_CEILING_MB}\n")
+    Having(loud.err).contains(_SIBLING)
 
 
 def test_the_cli_deadline_mode_prints_seconds(
@@ -310,18 +316,20 @@ def test_the_cli_deadline_mode_prints_seconds(
 ) -> None:
     """`deadline` prints the guard in seconds on stdout, with nothing on stderr."""
     path = _write(tmp_path, [row.line() for row in _walled(_WALLS)])
-    assert label_lease.main(["deadline", str(path), _LABEL, str(_DEFAULT_S), str(_CEILING_S)]) == 0
+    That(
+        label_lease.main(["deadline", str(path), _LABEL, str(_DEFAULT_S), str(_CEILING_S)])
+    ).equals(0)
     got = capsys.readouterr()
-    assert got.out == f"{_WALL_GUARD}\n"
-    assert not got.err
+    That(got.out).equals(f"{_WALL_GUARD}\n")
+    holds(not got.err)
 
 
 def test_the_cli_refuses_a_bad_invocation(capsys: pytest.CaptureFixture[str]) -> None:
     """An unknown mode, a short argv and a non-integer size each exit 2 with usage on stderr."""
     usage_error = 2
     for argv in (["size", "l", _LABEL, "1", "2"], ["lease"], ["lease", "l", _LABEL, "x", "2"]):
-        assert label_lease.main(argv) == usage_error
-        assert "usage" in capsys.readouterr().err
+        That(label_lease.main(argv)).equals(usage_error)
+        Having(capsys.readouterr().err).contains("usage")
 
 
 # --- W670: the claims the module's docstrings make, each pinned by a declared defect ---
@@ -339,8 +347,8 @@ def test_a_default_below_the_floor_is_returned_raw() -> None:
     minute above the floor, so a floored default was indistinguishable from a raw one.
     """
     got = label_lease.deadline([], _LABEL, label_lease.Guard(_ODD_DEFAULT_S))
-    assert got.timeout_s == _ODD_DEFAULT_S
-    assert _ODD_DEFAULT_S < _FLOOR_S
+    That(got.timeout_s).equals(_ODD_DEFAULT_S)
+    holds(_ODD_DEFAULT_S < _FLOOR_S)
 
 
 def test_a_guard_equal_to_the_cap_is_not_clamped_and_one_past_it_is() -> None:
@@ -351,12 +359,12 @@ def test_a_guard_equal_to_the_cap_is_not_clamped_and_one_past_it_is() -> None:
     """
     guard = label_lease.Guard(_LOW_DEFAULT_S, ceiling_s=_AT_THE_CAP_S)
     exact = _deadline(_walled((_AT_THE_CAP_WALL,)), guard)
-    assert exact.timeout_s == _AT_THE_CAP_S
-    assert not exact.clamped
-    assert label_lease.deadline_warning(_LABEL, exact) is None
+    That(exact.timeout_s).equals(_AT_THE_CAP_S)
+    holds(not exact.clamped)
+    That(label_lease.deadline_warning(_LABEL, exact)).is_same(None)
     past = _deadline(_walled((_PAST_THE_CAP_WALL,)), guard)
-    assert past.clamped
-    assert label_lease.deadline_warning(_LABEL, past) is not None
+    needed(past.clamped)
+    present(label_lease.deadline_warning(_LABEL, past))
 
 
 def test_the_module_is_the_last_agda_argument_and_its_ledger_sits_beside_it() -> None:
@@ -367,10 +375,10 @@ def test_the_module_is_the_last_agda_argument_and_its_ledger_sits_beside_it() ->
     module is None, never a guess.
     """
     module = label_lease.module_of(["agda", "-i", "src/First.agda", "_build/Last.agdai"])
-    assert module is not None
-    assert str(module) == "_build/Last.agdai"
-    assert str(label_lease.module_ledger(module)) == "_build/.agda-times.tsv"
-    assert label_lease.module_of(["ls", "-l"]) is None
+    module = present(module)
+    That(str(module)).equals("_build/Last.agdai")
+    That(str(label_lease.module_ledger(module))).equals("_build/.agda-times.tsv")
+    That(label_lease.module_of(["ls", "-l"])).is_same(None)
 
 
 def test_a_ledger_that_is_not_utf8_is_read_lossily_and_keeps_its_valid_rows(
@@ -385,4 +393,4 @@ def test_a_ledger_that_is_not_utf8_is_read_lossily_and_keeps_its_valid_rows(
     path = tmp_path / "labels.tsv"
     path.write_bytes(_row(_LABEL, peak=_TOP_PEAK).line().encode() + b"\n\xff\xfe\n")
     rows = label_lease.read_rows(path)
-    assert label_lease.peaks_of(rows, _LABEL) == [_TOP_PEAK]
+    That(label_lease.peaks_of(rows, _LABEL)).equals([_TOP_PEAK])

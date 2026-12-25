@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed
 
 from mikemol.fence.cli import _Args, _report_ratchet, _sweep_payload, build_parser, main
 from mikemol.fence.core import Caps, Result
@@ -24,17 +25,17 @@ class TestParser:
 
     def test_separator_is_stripped(self) -> None:
         """The `--` separator does not reach the payload."""
-        assert _Args.parse(build_parser(), ["--", "true"]).cmd == ("true",)
+        That(_Args.parse(build_parser(), ["--", "true"]).cmd).equals(("true",))
 
     def test_caps_parse(self) -> None:
         """Cap flags land on their fields, with `--pids` typed as an int."""
         a = _Args.parse(build_parser(), ["--mem", "2G", "--pids", "64", "--", "true"])
-        assert a.mem == "2G"
-        assert a.pids == PIDS_UNDER_TEST
+        That(a.mem).equals("2G")
+        That(a.pids).equals(PIDS_UNDER_TEST)
 
     def test_observe_defaults_off(self) -> None:
         """`--observe` is opt-in; its absence is not a cap."""
-        assert not _Args.parse(build_parser(), ["--", "true"]).observe
+        holds(not _Args.parse(build_parser(), ["--", "true"]).observe)
 
 
 class TestRefusals:
@@ -44,7 +45,7 @@ class TestRefusals:
         """A fence with nothing to fence is a usage error, not an empty success."""
         with pytest.raises(SystemExit) as e:
             main([])
-        assert e.value.code == USAGE_EXIT
+        That(e.value.code).equals(USAGE_EXIT)
 
     @pytest.mark.parametrize(
         "extra",
@@ -65,13 +66,13 @@ class TestRefusals:
         """
         with pytest.raises(SystemExit) as e:
             main([*extra, "--observe", "--", "true"])
-        assert e.value.code == USAGE_EXIT
+        That(e.value.code).equals(USAGE_EXIT)
 
     def test_observe_alone_is_accepted_by_the_parser(self) -> None:
         """The T-arm: `--observe` with no cap parses cleanly."""
         a = _Args.parse(build_parser(), ["--observe", "--", "true"])
-        assert a.observe
-        assert a.cmd == ("true",)
+        needed(a.observe)
+        That(a.cmd).equals(("true",))
 
 
 class TestSweepPayload:
@@ -124,14 +125,18 @@ class TestSweepPayload:
         payload = _sweep_payload(
             [self._result("64M"), self._result("8M", bound=("MEMORY, THROTTLED",))]
         )
-        assert payload["bound_at"] == "8M", (
-            f"the sweep's answer is not in its payload; got {payload.get('bound_at')!r} — a "
-            f"consumer must then re-derive the binding rung from the ladder"
+        That(payload["bound_at"]).equals(
+            "8M",
+            (
+                f"the sweep's answer is not in its payload; got {payload.get('bound_at')!r} — a "
+                f"consumer must then re-derive the binding rung from the ladder"
+            ),
         )
-        assert payload["bound_by"] == ["MEMORY, THROTTLED"], (
-            f"the binding rung is named but not WHY it bound; got {payload.get('bound_by')!r}"
+        That(payload["bound_by"]).equals(
+            ["MEMORY, THROTTLED"],
+            (f"the binding rung is named but not WHY it bound; got {payload.get('bound_by')!r}"),
         )
-        assert payload["completed_within_all"] is False
+        holds(payload["completed_within_all"] is False)
 
     def test_nothing_binding_reports_null_rather_than_omitting_the_key(self) -> None:
         """⚑⚑ ABSENT AND NULL ARE DIFFERENT CLAIMS TO A PARSER.
@@ -142,12 +147,15 @@ class TestSweepPayload:
         question. This repository's absence-versus-unavailable distinction, at a JSON boundary.
         """
         payload = _sweep_payload([self._result("64M"), self._result("32M")])
-        assert "bound_at" in payload, (
-            "the key is absent when nothing bound, so a consumer cannot distinguish *no binding "
-            "constraint* from *this tool does not report one*"
+        Having(payload).contains(
+            "bound_at",
+            (
+                "the key is absent when nothing bound, so a consumer cannot distinguish "
+                "*no binding constraint* from *this tool does not report one*"
+            ),
         )
-        assert payload["bound_at"] is None
-        assert payload["completed_within_all"] is True
+        That(payload["bound_at"]).is_same(None)
+        holds(payload["completed_within_all"] is True)
 
     def test_every_rung_survives_beside_the_synthesis(self) -> None:
         """⚑ THE LADDER IS NOT REPLACED BY ITS SUMMARY, and this is the control.
@@ -160,18 +168,19 @@ class TestSweepPayload:
         rungs = [self._result("64M"), self._result("32M"), self._result("8M", bound=("MEM",))]
         payload = _sweep_payload(rungs)
         got = payload["rungs"]
-        assert isinstance(got, list), f"the rungs are not a list; payload was {payload!r}"
+        got = instance(got, list, f"the rungs are not a list; payload was {payload!r}")
         # ⚑ NARROWED BY ASSERTION, NOT BY A SUPPRESSION. `ResultJSON` is `dict[str, object]`, so
         # indexing into a rung leaks through `disallow_any_expr` unless each hop is checked. A
         # `type: ignore` here would be this repository's first suppression, bought to save a line.
         caps: list[object] = []
-        for rung in got:
-            assert isinstance(rung, dict), f"a rung is not a mapping: {rung!r}"
+        for item in got:
+            rung = instance(item, dict, f"a rung is not a mapping: {item!r}")
             entry = rung["caps"]
-            assert isinstance(entry, dict), f"a rung's caps are not a mapping: {entry!r}"
+            entry = instance(entry, dict, f"a rung's caps are not a mapping: {entry!r}")
             caps.append(entry["mem"])
-        assert caps == ["64M", "32M", "8M"], (
-            f"the ladder did not survive into the payload beside its summary; got {caps!r}"
+        That(caps).equals(
+            ["64M", "32M", "8M"],
+            (f"the ladder did not survive into the payload beside its summary; got {caps!r}"),
         )
 
     def test_the_payload_the_sweep_emits_is_the_one_with_the_answer(
@@ -197,9 +206,12 @@ class TestSweepPayload:
         rc = _report_ratchet(
             [self._result("64M"), self._result("8M", bound=("MEMORY, THROTTLED",))], json_out=True
         )
-        assert rc == 0, (
-            "a completed sweep reports success even when a cap bound — the binding cap is the "
-            "ANSWER, so a nonzero code would conflate it with a failure to measure"
+        That(rc).equals(
+            0,
+            (
+                "a completed sweep reports success even when a cap bound — the binding cap is the "
+                "ANSWER, so a nonzero code would conflate it with a failure to measure"
+            ),
         )
         captured = capsys.readouterr()
         # ⚑⚑ THE SHAPE IS CHECKED BEFORE IT IS INDEXED, because the defect this arm catches is a
@@ -209,17 +221,28 @@ class TestSweepPayload:
         # ⚑ AND THE NARROWING IS ALSO WHAT KEEPS `json.loads`'s `Any` OUT of every read below it:
         # this distribution runs `disallow_any_expr`, so the boundary is the one place to state it.
         decoded: object = json.loads(captured.out)
-        assert isinstance(decoded, dict), (
-            f"the emitted payload is a bare {type(decoded).__name__}, so it carries the ladder and "
-            f"not the sweep's answer — a consumer must re-derive the binding rung; got "
-            f"{captured.out[:200]!r}"
+        decoded = instance(
+            decoded,
+            dict,
+            (
+                f"the emitted payload is a bare {type(decoded).__name__}, so it carries the "
+                f"ladder and not the sweep's answer — a consumer must re-derive the binding "
+                f"rung; got "
+                f"{captured.out[:200]!r}"
+            ),
         )
         payload: dict[str, object] = decoded
-        assert payload["bound_at"] == "8M", (
-            f"the EMITTED payload does not carry the sweep's answer — the synthesis exists but is "
-            f"not what reaches stdout; got {captured.out!r}"
+        That(payload["bound_at"]).equals(
+            "8M",
+            (
+                f"the EMITTED payload does not carry the sweep's answer — the synthesis exists "
+                f"but is not what reaches stdout; got {captured.out!r}"
+            ),
         )
-        assert "bound_at" not in captured.err, (
-            "the machine-readable payload leaked onto stderr, which breaks the stream split a "
-            "caller relies on when piping stdout into a parser"
+        Having(captured.err).lacks(
+            "bound_at",
+            (
+                "the machine-readable payload leaked onto stderr, which breaks the stream split a "
+                "caller relies on when piping stdout into a parser"
+            ),
         )

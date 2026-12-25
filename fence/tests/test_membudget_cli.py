@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.fence import admit, core, membudget_cli
 from mikemol.fence import ledger as run_ledger
@@ -286,13 +287,13 @@ def fenced_ledger(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_run_args_parse_size_label_and_command() -> None:
     """`run 300 job -- a b` reads 300, `job` and the command `a b`."""
     call = membudget_cli.RunArgs.parse(["300", "job", "--", "a", "b"])
-    assert call == membudget_cli.RunArgs(_HELD, "job", ("a", "b"))
+    That(call).equals(membudget_cli.RunArgs(_HELD, "job", ("a", "b")))
 
 
 def test_run_label_is_optional() -> None:
     """`run 300 -- a` has an empty label; the control carries one."""
-    assert not membudget_cli.RunArgs.parse(["300", "--", "a"]).label
-    assert membudget_cli.RunArgs.parse(["300", "x", "--", "a"]).label == "x"
+    holds(not membudget_cli.RunArgs.parse(["300", "--", "a"]).label)
+    That(membudget_cli.RunArgs.parse(["300", "x", "--", "a"]).label).equals("x")
 
 
 def test_env_maps_onto_waiting_and_the_lock() -> None:
@@ -305,12 +306,13 @@ def test_env_maps_onto_waiting_and_the_lock() -> None:
         "MEMBUDGET_FILE": "/x",
     }
     wait = membudget_cli.waiting_of(env)
-    assert wait.noblock
-    assert wait.timeout_s is not None
-    assert math.isclose(wait.timeout_s, float(_TIMEOUT_S))
-    assert math.isclose(wait.maxload, float(_MAXLOAD))
-    assert math.isclose(membudget_cli.store_of(env).lock_timeout_s, float(_LOCK_BOUND_S))
-    assert membudget_cli.waiting_of({}) == admit.Waiting()
+    needed(wait.noblock)
+    timeout_s = wait.timeout_s
+    timeout_s = present(timeout_s)
+    needed(math.isclose(timeout_s, float(_TIMEOUT_S)))
+    needed(math.isclose(wait.maxload, float(_MAXLOAD)))
+    needed(math.isclose(membudget_cli.store_of(env).lock_timeout_s, float(_LOCK_BOUND_S)))
+    That(membudget_cli.waiting_of({})).equals(admit.Waiting())
 
 
 def test_status_renders_as_bash_does() -> None:
@@ -323,7 +325,7 @@ def test_status_renders_as_bash_does() -> None:
         ),
         1,
     )
-    assert membudget_cli.render_status(snap) == (
+    That(membudget_cli.render_status(snap)).equals(
         f"membudget: TOTAL={_TOTAL}MB top-level-leased={_HELD}MB "
         f"global-free={_TOTAL - _HELD}MB\n"
         f"  [a] {_HELD}MB pid=1:2 (top) job\n"
@@ -336,9 +338,9 @@ def test_status_renders_as_bash_does() -> None:
 
 def test_an_unknown_verb_exits_2(ledger: Path) -> None:
     """An unknown verb and no verb exit 2; the control, `status`, exits 0."""
-    assert _cli(["frob"], _ctx(ledger)) == _EXIT_USAGE
-    assert _cli([], _ctx(ledger)) == _EXIT_USAGE
-    assert _cli(["status"], _ctx(ledger)) == _EXIT_OK
+    That(_cli(["frob"], _ctx(ledger))).equals(_EXIT_USAGE)
+    That(_cli([], _ctx(ledger))).equals(_EXIT_USAGE)
+    That(_cli(["status"], _ctx(ledger))).equals(_EXIT_OK)
 
 
 @pytest.mark.parametrize(
@@ -356,16 +358,16 @@ def test_an_unknown_verb_exits_2(ledger: Path) -> None:
 )
 def test_a_malformed_invocation_exits_2(ledger: Path, argv: list[str]) -> None:
     """No `--`, no command, a bad MB, a spaced label, or wrong operands exit 2 and write nothing."""
-    assert _cli(argv, _ctx(ledger)) == _EXIT_USAGE
-    assert not ledger.exists()
+    That(_cli(argv, _ctx(ledger))).equals(_EXIT_USAGE)
+    holds(not ledger.exists())
 
 
 def test_a_bad_env_number_exits_2(ledger: Path) -> None:
     """A non-numeric MEMBUDGET_TIMEOUT exits 2; the control, a numeric one, runs."""
     bad = _ctx(ledger, MEMBUDGET_TIMEOUT="soon")
-    assert _cli(["run", "1", "--", sys.executable, "-c", ""], bad) == _EXIT_USAGE
+    That(_cli(["run", "1", "--", sys.executable, "-c", ""], bad)).equals(_EXIT_USAGE)
     good = _ctx(ledger, MEMBUDGET_TIMEOUT=_TIMEOUT_S)
-    assert _cli(["run", "1", "--", sys.executable, "-c", ""], good) == _EXIT_OK
+    That(_cli(["run", "1", "--", sys.executable, "-c", ""], good)).equals(_EXIT_OK)
 
 
 # --- init ---
@@ -373,49 +375,49 @@ def test_a_bad_env_number_exits_2(ledger: Path) -> None:
 
 def test_init_creates_the_total(ledger: Path) -> None:
     """`init 1000` on no file writes TOTAL_MB 1000."""
-    assert _cli(["init", str(_TOTAL)], _ctx(ledger)) == _EXIT_OK
-    assert _ids(ledger) == (_TOTAL, [])
+    That(_cli(["init", str(_TOTAL)], _ctx(ledger))).equals(_EXIT_OK)
+    That(_ids(ledger)).equals((_TOTAL, []))
 
 
 def test_init_without_a_size_takes_the_default(ledger: Path) -> None:
     """`init` with no MB declares the host's default total."""
-    assert _cli(["init"], _ctx(ledger)) == _EXIT_OK
-    assert _ids(ledger) == (_DEFAULT_TOTAL, [])
+    That(_cli(["init"], _ctx(ledger))).equals(_EXIT_OK)
+    That(_ids(ledger)).equals((_DEFAULT_TOTAL, []))
 
 
 def test_init_never_overwrites_a_total(ledger: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """A second `init 2000` leaves 1000 and says so; the control: the first init wrote 1000."""
     _cli(["init", str(_TOTAL)], _ctx(ledger))
-    assert _ids(ledger) == (_TOTAL, [])
-    assert _cli(["init", str(_OTHER_TOTAL)], _ctx(ledger)) == _EXIT_OK
-    assert _ids(ledger) == (_TOTAL, [])
-    assert "changes nothing" in capsys.readouterr().out
+    That(_ids(ledger)).equals((_TOTAL, []))
+    That(_cli(["init", str(_OTHER_TOTAL)], _ctx(ledger))).equals(_EXIT_OK)
+    That(_ids(ledger)).equals((_TOTAL, []))
+    Having(capsys.readouterr().out).contains("changes nothing")
 
 
 def test_reset_resizes_and_keeps_a_live_lease(ledger: Path) -> None:
     """`init --reset 2000` sets 2000 and keeps a live lease and bash's `#` header."""
     _write(ledger, f"# header\nTOTAL_MB {_TOTAL}\nLEASE a {_HELD} {_me()} 0 - job\n")
-    assert _cli(["init", "--reset", str(_OTHER_TOTAL)], _ctx(ledger)) == _EXIT_OK
-    assert _ids(ledger) == (_OTHER_TOTAL, ["a"])
-    assert admit.Store(ledger).read().extra == ("# header",)
+    That(_cli(["init", "--reset", str(_OTHER_TOTAL)], _ctx(ledger))).equals(_EXIT_OK)
+    That(_ids(ledger)).equals((_OTHER_TOTAL, ["a"]))
+    That(admit.Store(ledger).read().extra).equals(("# header",))
 
 
 def test_reset_below_the_leased_warns(ledger: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """A reset under the leased total warns over-subscribed; the control, above it, does not."""
     _write(ledger, f"TOTAL_MB {_TOTAL}\nLEASE a {_HELD} {_me()} 0 - job\n")
     _cli(["init", "--reset", str(_OTHER_TOTAL)], _ctx(ledger))
-    assert "over-subscribed" not in capsys.readouterr().err
+    Having(capsys.readouterr().err).lacks("over-subscribed")
     _cli(["init", "--reset", str(_SMALL_TOTAL)], _ctx(ledger))
-    assert "over-subscribed" in capsys.readouterr().err
-    assert _ids(ledger) == (_SMALL_TOTAL, ["a"])
+    Having(capsys.readouterr().err).contains("over-subscribed")
+    That(_ids(ledger)).equals((_SMALL_TOTAL, ["a"]))
 
 
 def test_reset_refuses_two_totals(ledger: Path) -> None:
     """A ledger with two TOTAL_MB lines exits 4 and is left byte-for-byte."""
     text = f"TOTAL_MB {_TOTAL}\nTOTAL_MB {_OTHER_TOTAL}\n"
     _write(ledger, text)
-    assert _cli(["init", "--reset", str(_TOTAL)], _ctx(ledger)) == _EXIT_LEDGER
-    assert ledger.read_text(encoding="utf-8") == text
+    That(_cli(["init", "--reset", str(_TOTAL)], _ctx(ledger))).equals(_EXIT_LEDGER)
+    That(ledger.read_text(encoding="utf-8")).equals(text)
 
 
 # --- status ---
@@ -428,10 +430,10 @@ def test_status_reaps_a_dead_lease(ledger: Path, capsys: pytest.CaptureFixture[s
         f"TOTAL_MB {_TOTAL}\nLEASE dead {_HELD} {_DEAD_OWNER} 0 - gone\n"
         f"LEASE live {_FITS} {_me()} 0 - here\n",
     )
-    assert _cli(["status"], _ctx(ledger)) == _EXIT_OK
+    That(_cli(["status"], _ctx(ledger))).equals(_EXIT_OK)
     out = capsys.readouterr().out
-    assert "[live]" in out
-    assert "[dead]" not in out
+    Having(out).contains("[live]")
+    Having(out).lacks("[dead]")
 
 
 # --- run ---
@@ -451,29 +453,31 @@ def test_run_holds_its_lease_while_the_command_runs(ledger: Path, tmp_path: Path
         str(seen),
         str(_CHILD_CODE),
     ]
-    assert _cli(argv, _ctx(ledger)) == _CHILD_CODE
+    That(_cli(argv, _ctx(ledger))).equals(_CHILD_CODE)
     lease_id, present = seen.read_text(encoding="utf-8").split(" ")
-    assert lease_id
-    assert present == "True"
+    needed(lease_id)
+    That(present).equals("True")
 
 
 def test_run_releases_its_lease(ledger: Path) -> None:
     """After `run` the ledger holds no lease, and the run created it with the default total."""
-    assert _cli(["run", str(_TINY), "--", sys.executable, "-c", ""], _ctx(ledger)) == _EXIT_OK
-    assert _ids(ledger) == (_DEFAULT_TOTAL, [])
+    That(_cli(["run", str(_TINY), "--", sys.executable, "-c", ""], _ctx(ledger))).equals(_EXIT_OK)
+    That(_ids(ledger)).equals((_DEFAULT_TOTAL, []))
 
 
 def test_run_reports_a_signal_as_128_plus_it(ledger: Path) -> None:
     """A child killed by SIGTERM exits 143, as a shell reports it."""
     kill = "import os, signal; os.kill(os.getpid(), signal.SIGTERM)"
     argv = ["run", "1", "--", sys.executable, "-c", kill]
-    assert _cli(argv, _ctx(ledger)) == _SIGNAL_BASE + signal.SIGTERM
+    That(_cli(argv, _ctx(ledger))).equals(_SIGNAL_BASE + signal.SIGTERM)
 
 
 def test_run_of_a_missing_command_exits_127(ledger: Path) -> None:
     """A command that does not exist exits 127, and its lease is still released."""
-    assert _cli(["run", "1", "--", str(ledger.parent / "nope")], _ctx(ledger)) == _EXIT_NOT_FOUND
-    assert _ids(ledger) == (_DEFAULT_TOTAL, [])
+    That(_cli(["run", "1", "--", str(ledger.parent / "nope")], _ctx(ledger))).equals(
+        _EXIT_NOT_FOUND
+    )
+    That(_ids(ledger)).equals((_DEFAULT_TOTAL, []))
 
 
 def test_noblock_over_free_exits_3(ledger: Path) -> None:
@@ -482,44 +486,44 @@ def test_noblock_over_free_exits_3(ledger: Path) -> None:
     marker = ledger.parent / "ran"
     touch = [sys.executable, "-c", f"open({str(marker)!r}, 'w')"]
     ctx = _ctx(ledger, MEMBUDGET_NOBLOCK="1")
-    assert _cli(["run", str(_OVER_FREE), "--", *touch], ctx) == _EXIT_REFUSED
-    assert not marker.exists()
-    assert _cli(["run", str(_FITS), "--", *touch], ctx) == _EXIT_OK
-    assert marker.exists()
+    That(_cli(["run", str(_OVER_FREE), "--", *touch], ctx)).equals(_EXIT_REFUSED)
+    holds(not marker.exists())
+    That(_cli(["run", str(_FITS), "--", *touch], ctx)).equals(_EXIT_OK)
+    needed(marker.exists())
 
 
 def test_timeout_gives_up_with_3(ledger: Path) -> None:
     """A tiny MEMBUDGET_TIMEOUT over free gives up with 3; the control, a fit, runs."""
     _write(ledger, f"TOTAL_MB {_TOTAL}\nLEASE a {_HELD} {_me()} 0 - job\n")
     ctx = _ctx(ledger, MEMBUDGET_TIMEOUT=_TINY_TIMEOUT_S)
-    assert _cli(["run", str(_OVER_FREE), "--", "true"], ctx) == _EXIT_REFUSED
-    assert _cli(["run", str(_FITS), "--", "true"], ctx) == _EXIT_OK
+    That(_cli(["run", str(_OVER_FREE), "--", "true"], ctx)).equals(_EXIT_REFUSED)
+    That(_cli(["run", str(_FITS), "--", "true"], ctx)).equals(_EXIT_OK)
 
 
 def test_impossible_and_no_total_both_exit_4_as_refusals(ledger: Path) -> None:
     """Over the total and a file with no total are both 4 (REFUSE); within the total is 0."""
     _write(ledger, f"TOTAL_MB {_TOTAL}\n")
-    assert _cli(["run", str(_OTHER_TOTAL), "--", "true"], _ctx(ledger)) == _EXIT_LEDGER
-    assert _cli(["run", str(_HELD), "--", "true"], _ctx(ledger)) == _EXIT_OK
+    That(_cli(["run", str(_OTHER_TOTAL), "--", "true"], _ctx(ledger))).equals(_EXIT_LEDGER)
+    That(_cli(["run", str(_HELD), "--", "true"], _ctx(ledger))).equals(_EXIT_OK)
     _write(ledger, "# no total\n")
-    assert _cli(["run", str(_HELD), "--", "true"], _ctx(ledger)) == _EXIT_LEDGER
+    That(_cli(["run", str(_HELD), "--", "true"], _ctx(ledger))).equals(_EXIT_LEDGER)
 
 
 def test_a_busy_load_holds_run_back(ledger: Path) -> None:
     """Under a busy injected load NOBLOCK exits 3; the control, MAXLOAD=0, runs."""
     _write(ledger, f"TOTAL_MB {_TOTAL}\n")
     busy = _ctx(ledger, busy=True, MEMBUDGET_NOBLOCK="1")
-    assert _cli(["run", "1", "--", "true"], busy) == _EXIT_REFUSED
+    That(_cli(["run", "1", "--", "true"], busy)).equals(_EXIT_REFUSED)
     off = _ctx(ledger, busy=True, MEMBUDGET_NOBLOCK="1", MEMBUDGET_MAXLOAD="0")
-    assert _cli(["run", "1", "--", "true"], off) == _EXIT_OK
+    That(_cli(["run", "1", "--", "true"], off)).equals(_EXIT_OK)
 
 
 def test_a_held_lock_exits_1(ledger: Path) -> None:
     """With the lock held past MEMBUDGET_LOCK_TIMEOUT, `status` exits 1; released, it exits 0."""
     ctx = _ctx(ledger, MEMBUDGET_LOCK_TIMEOUT=_LOCK_BOUND_S)
     with admit.Store(ledger).locked():
-        assert _cli(["status"], ctx) == _EXIT_LOCK
-    assert _cli(["status"], ctx) == _EXIT_OK
+        That(_cli(["status"], ctx)).equals(_EXIT_LOCK)
+    That(_cli(["status"], ctx)).equals(_EXIT_OK)
 
 
 # --- run caps its command at its lease (R1) ---
@@ -559,9 +563,9 @@ def test_run_kills_a_payload_over_its_lease(
 ) -> None:
     """A 256MB payload under a 64MB lease is killed by the cap: 137, and stderr says so."""
     argv = ["run", str(_CAP_MB), "hog", "--", *_hog(_HOG_OVER_MB)]
-    assert _cli(argv, _ctx(fenced_ledger)) == _SIGKILLED
-    assert f"OOM-killed at {_CAP_MB}MB [hog]" in capsys.readouterr().err
-    assert _ids(fenced_ledger) == (_DEFAULT_TOTAL, [])
+    That(_cli(argv, _ctx(fenced_ledger))).equals(_SIGKILLED)
+    Having(capsys.readouterr().err).contains(f"OOM-killed at {_CAP_MB}MB [hog]")
+    That(_ids(fenced_ledger)).equals((_DEFAULT_TOTAL, []))
 
 
 @needs_cgroup
@@ -570,8 +574,8 @@ def test_run_under_its_lease_completes(
 ) -> None:
     """The positive control: a 16MB payload under a 256MB lease completes with 0, unkilled."""
     argv = ["run", str(_ROOM_MB), "fits", "--", *_hog(_HOG_UNDER_MB)]
-    assert _cli(argv, _ctx(fenced_ledger)) == _EXIT_OK
-    assert "OOM-killed" not in capsys.readouterr().err
+    That(_cli(argv, _ctx(fenced_ledger))).equals(_EXIT_OK)
+    Having(capsys.readouterr().err).lacks("OOM-killed")
 
 
 def test_run_without_a_fence_refuses_3(ledger: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -583,9 +587,9 @@ def test_run_without_a_fence_refuses_3(ledger: Path, monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(core, "run_once", unavailable)
     marker = ledger.parent / "ran"
     argv = ["run", str(_TINY), "--", sys.executable, "-c", f"open({str(marker)!r}, 'w')"]
-    assert _cli(argv, _ctx(ledger)) == _EXIT_REFUSED
-    assert not marker.exists()
-    assert _ids(ledger) == (_DEFAULT_TOTAL, [])
+    That(_cli(argv, _ctx(ledger))).equals(_EXIT_REFUSED)
+    holds(not marker.exists())
+    That(_ids(ledger)).equals((_DEFAULT_TOTAL, []))
 
 
 def test_the_cap_is_the_lease_with_swap_forbidden(
@@ -601,8 +605,8 @@ def test_the_cap_is_the_lease_with_swap_forbidden(
         return _unfenced(cmd, caps, env)
 
     monkeypatch.setattr(core, "run_once", recording)
-    assert _cli(["run", str(_CAP_MB), "--", "true"], _ctx(ledger)) == _EXIT_OK
-    assert seen == [core.Caps(mem=f"{_CAP_MB}M", swap="0")]
+    That(_cli(["run", str(_CAP_MB), "--", "true"], _ctx(ledger))).equals(_EXIT_OK)
+    That(seen).equals([core.Caps(mem=f"{_CAP_MB}M", swap="0")])
 
 
 # --- hold: the ledger without the fence, for a resource no cap can enforce ---
@@ -642,24 +646,24 @@ def test_hold_never_fences(ledger: Path, monkeypatch: pytest.MonkeyPatch) -> Non
 
     monkeypatch.setattr(core, "run_once", unavailable)
     marker = ledger.parent / "ran"
-    assert _cli(["hold", "1", "slot", "--", *_touch(marker)], _ctx(ledger)) == _EXIT_OK
-    assert marker.exists()
+    That(_cli(["hold", "1", "slot", "--", *_touch(marker)], _ctx(ledger))).equals(_EXIT_OK)
+    needed(marker.exists())
 
 
 def test_hold_lets_a_payload_exceed_its_number(ledger: Path) -> None:
     """A 256MB payload under `hold 64` completes with 0: the number is accounting, never a cap."""
     argv = ["hold", str(_CAP_MB), "slot", "--", *_hog(_HOG_OVER_MB)]
-    assert _cli(argv, _ctx(ledger)) == _EXIT_OK
+    That(_cli(argv, _ctx(ledger))).equals(_EXIT_OK)
 
 
 def test_hold_holds_its_lease_while_the_command_runs(ledger: Path, tmp_path: Path) -> None:
     """The child sees MEMBUDGET_PARENT naming a lease in the ledger; its code is returned."""
     seen = tmp_path / "seen"
     argv = ["hold", "1", "slot", "--", sys.executable, "-c", _PROBE, str(seen), str(_CHILD_CODE)]
-    assert _cli(argv, _ctx(ledger)) == _CHILD_CODE
+    That(_cli(argv, _ctx(ledger))).equals(_CHILD_CODE)
     lease_id, present = seen.read_text(encoding="utf-8").split(" ")
-    assert lease_id
-    assert present == "True"
+    needed(lease_id)
+    That(present).equals("True")
 
 
 def test_hold_releases_and_says_nothing_enforces_it(
@@ -670,9 +674,9 @@ def test_hold_releases_and_says_nothing_enforces_it(
     ⚑ The failure this names is a green ledger beside an exhausted device; whoever meets it reads
     the terminal, not the README.
     """
-    assert _cli(["hold", "1", "--", "true"], _ctx(ledger)) == _EXIT_OK
-    assert _ids(ledger) == (_DEFAULT_TOTAL, [])
-    assert "ACCOUNTING ONLY. Nothing enforces this number." in capsys.readouterr().err
+    That(_cli(["hold", "1", "--", "true"], _ctx(ledger))).equals(_EXIT_OK)
+    That(_ids(ledger)).equals((_DEFAULT_TOTAL, []))
+    Having(capsys.readouterr().err).contains("ACCOUNTING ONLY. Nothing enforces this number.")
 
 
 def test_hold_blocks_by_count_as_run_does(ledger: Path) -> None:
@@ -683,26 +687,26 @@ def test_hold_blocks_by_count_as_run_does(ledger: Path) -> None:
     _write(ledger, f"TOTAL_MB 2\nLEASE a 1 {_me()} 0 - walker\nLEASE b 1 {_me()} 0 - walker\n")
     marker = ledger.parent / "ran"
     ctx = _ctx(ledger, MEMBUDGET_NOBLOCK="1")
-    assert _cli(["hold", "1", "--", *_touch(marker)], ctx) == _EXIT_REFUSED
-    assert not marker.exists()
+    That(_cli(["hold", "1", "--", *_touch(marker)], ctx)).equals(_EXIT_REFUSED)
+    holds(not marker.exists())
     _write(ledger, f"TOTAL_MB 2\nLEASE a 1 {_me()} 0 - walker\n")
-    assert _cli(["hold", "1", "--", *_touch(marker)], ctx) == _EXIT_OK
-    assert marker.exists()
+    That(_cli(["hold", "1", "--", *_touch(marker)], ctx)).equals(_EXIT_OK)
+    needed(marker.exists())
 
 
 def test_hold_reports_a_signal_and_a_missing_command_as_a_shell_does(ledger: Path) -> None:
     """A SIGTERM child exits 143; a missing command exits 127 and its lease is still released."""
     kill = [sys.executable, "-c", "import os, signal; os.kill(os.getpid(), signal.SIGTERM)"]
-    assert _cli(["hold", "1", "--", *kill], _ctx(ledger)) == _SIGNAL_BASE + signal.SIGTERM
+    That(_cli(["hold", "1", "--", *kill], _ctx(ledger))).equals(_SIGNAL_BASE + signal.SIGTERM)
     missing = ["hold", "1", "--", str(ledger.parent / "nope")]
-    assert _cli(missing, _ctx(ledger)) == _EXIT_NOT_FOUND
-    assert _ids(ledger) == (_DEFAULT_TOTAL, [])
+    That(_cli(missing, _ctx(ledger))).equals(_EXIT_NOT_FOUND)
+    That(_ids(ledger)).equals((_DEFAULT_TOTAL, []))
 
 
 def test_hold_refuses_auto(ledger: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """`hold auto` is a usage error: nothing measures a held resource, so there is no history."""
-    assert _cli(["hold", "auto", "--", "true"], _ctx(ledger)) == _EXIT_USAGE
-    assert "hold" in capsys.readouterr().err
+    That(_cli(["hold", "auto", "--", "true"], _ctx(ledger))).equals(_EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("hold")
 
 
 def test_a_hold_on_another_ledger_nests_under_nothing(ledger: Path, tmp_path: Path) -> None:
@@ -717,8 +721,8 @@ def test_a_hold_on_another_ledger_nests_under_nothing(ledger: Path, tmp_path: Pa
     seen = tmp_path / "parent"
     argv = ["hold", "1", "slot", "--", sys.executable, "-c", _PARENT_PROBE, str(seen)]
     ctx = membudget_cli.Context(env=_env(contexts, MEMBUDGET_PARENT="outer"), host=_host())
-    assert _cli(argv, ctx) == _EXIT_OK
-    assert seen.read_text(encoding="utf-8") == admit.NO_PARENT
+    That(_cli(argv, ctx)).equals(_EXIT_OK)
+    That(seen.read_text(encoding="utf-8")).equals(admit.NO_PARENT)
 
 
 def test_a_hold_on_its_parents_ledger_nests_under_it(ledger: Path, tmp_path: Path) -> None:
@@ -726,8 +730,8 @@ def test_a_hold_on_its_parents_ledger_nests_under_it(ledger: Path, tmp_path: Pat
     _write(ledger, f"TOTAL_MB {_TOTAL}\nLEASE outer 1 {_me()} 0 - walker\n")
     seen = tmp_path / "parent"
     argv = ["hold", "1", "slot", "--", sys.executable, "-c", _PARENT_PROBE, str(seen)]
-    assert _cli(argv, _ctx(ledger, MEMBUDGET_PARENT="outer")) == _EXIT_OK
-    assert seen.read_text(encoding="utf-8") == "outer"
+    That(_cli(argv, _ctx(ledger, MEMBUDGET_PARENT="outer"))).equals(_EXIT_OK)
+    That(seen.read_text(encoding="utf-8")).equals("outer")
 
 
 def test_a_run_on_another_ledger_nests_under_nothing(ledger: Path, tmp_path: Path) -> None:
@@ -741,8 +745,8 @@ def test_a_run_on_another_ledger_nests_under_nothing(ledger: Path, tmp_path: Pat
     seen = tmp_path / "parent"
     argv = ["run", str(_TINY), "job", "--", sys.executable, "-c", _PARENT_PROBE, str(seen)]
     ctx = membudget_cli.Context(env=_env(other, MEMBUDGET_PARENT="outer"), host=_host())
-    assert _cli(argv, ctx) == _EXIT_OK
-    assert seen.read_text(encoding="utf-8") == admit.NO_PARENT
+    That(_cli(argv, ctx)).equals(_EXIT_OK)
+    That(seen.read_text(encoding="utf-8")).equals(admit.NO_PARENT)
 
 
 def test_a_run_on_its_parents_ledger_nests_under_it(ledger: Path, tmp_path: Path) -> None:
@@ -750,8 +754,8 @@ def test_a_run_on_its_parents_ledger_nests_under_it(ledger: Path, tmp_path: Path
     _write(ledger, f"TOTAL_MB {_TOTAL}\nLEASE outer 1 {_me()} 0 - walker\n")
     seen = tmp_path / "parent"
     argv = ["run", str(_TINY), "job", "--", sys.executable, "-c", _PARENT_PROBE, str(seen)]
-    assert _cli(argv, _ctx(ledger, MEMBUDGET_PARENT="outer")) == _EXIT_OK
-    assert seen.read_text(encoding="utf-8") == "outer"
+    That(_cli(argv, _ctx(ledger, MEMBUDGET_PARENT="outer"))).equals(_EXIT_OK)
+    That(seen.read_text(encoding="utf-8")).equals("outer")
 
 
 # --- the ledger's unit: what its TOTAL counts ---
@@ -771,19 +775,19 @@ def test_init_unit_is_declared_and_status_speaks_it(
     ledger: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """`init 2 --unit contexts` writes one UNIT line, and status reads `TOTAL=2 contexts`."""
-    assert _cli(["init", "2", "--unit", "contexts"], _ctx(ledger)) == _EXIT_OK
-    assert _unit_lines(ledger) == ["UNIT contexts"]
+    That(_cli(["init", "2", "--unit", "contexts"], _ctx(ledger))).equals(_EXIT_OK)
+    That(_unit_lines(ledger)).equals(["UNIT contexts"])
     out = capsys.readouterr().out
-    assert "TOTAL=2 contexts top-level-leased=0 contexts global-free=2 contexts" in out
+    Having(out).contains("TOTAL=2 contexts top-level-leased=0 contexts global-free=2 contexts")
 
 
 def test_a_ledger_without_a_unit_still_reads_mb(
     ledger: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """No UNIT line is MB, rendered byte-for-byte as bash does: the control."""
-    assert _cli(["init", str(_TOTAL)], _ctx(ledger)) == _EXIT_OK
+    That(_cli(["init", str(_TOTAL)], _ctx(ledger))).equals(_EXIT_OK)
     out = capsys.readouterr().out
-    assert f"TOTAL={_TOTAL}MB top-level-leased=0MB global-free={_TOTAL}MB" in out
+    Having(out).contains(f"TOTAL={_TOTAL}MB top-level-leased=0MB global-free={_TOTAL}MB")
 
 
 def test_hold_speaks_the_unit_and_its_release_keeps_it(
@@ -791,9 +795,9 @@ def test_hold_speaks_the_unit_and_its_release_keeps_it(
 ) -> None:
     """`hold 1` on a contexts ledger says `1 contexts`, and the UNIT line survives the release."""
     _write(ledger, "TOTAL_MB 2\nUNIT contexts\n")
-    assert _cli(["hold", "1", "walker", "--", "true"], _ctx(ledger)) == _EXIT_OK
-    assert "hold 1 contexts [walker]" in capsys.readouterr().err
-    assert _unit_lines(ledger) == ["UNIT contexts"]
+    That(_cli(["hold", "1", "walker", "--", "true"], _ctx(ledger))).equals(_EXIT_OK)
+    Having(capsys.readouterr().err).contains("hold 1 contexts [walker]")
+    That(_unit_lines(ledger)).equals(["UNIT contexts"])
 
 
 def test_run_refuses_a_ledger_that_does_not_count_mb(
@@ -806,31 +810,31 @@ def test_run_refuses_a_ledger_that_does_not_count_mb(
     _write(ledger, "TOTAL_MB 2\nUNIT contexts\n")
     marker = ledger.parent / "ran"
     touch = [sys.executable, "-c", f"open({str(marker)!r}, 'w')"]
-    assert _cli(["run", "1", "--", *touch], _ctx(ledger)) == _EXIT_LEDGER
-    assert "use `hold`" in capsys.readouterr().err.lower()
-    assert not marker.exists()
-    assert _ids(ledger) == (2, [])
+    That(_cli(["run", "1", "--", *touch], _ctx(ledger))).equals(_EXIT_LEDGER)
+    Having(capsys.readouterr().err.lower()).contains("use `hold`")
+    holds(not marker.exists())
+    That(_ids(ledger)).equals((2, []))
 
 
 def test_two_unit_lines_are_refused(ledger: Path) -> None:
     """A ledger declaring its unit twice is refused (4), never chosen between."""
     _write(ledger, "TOTAL_MB 2\nUNIT contexts\nUNIT slots\n")
-    assert _cli(["status"], _ctx(ledger)) == _EXIT_LEDGER
+    That(_cli(["status"], _ctx(ledger))).equals(_EXIT_LEDGER)
 
 
 def test_a_malformed_unit_operand_is_a_usage_error(ledger: Path) -> None:
     """`--unit` with no word, or a word holding whitespace, exits 2 and writes nothing."""
-    assert _cli(["init", "2", "--unit"], _ctx(ledger)) == _EXIT_USAGE
-    assert _cli(["init", "2", "--unit", "two words"], _ctx(ledger)) == _EXIT_USAGE
-    assert not _unit_lines(ledger)
+    That(_cli(["init", "2", "--unit"], _ctx(ledger))).equals(_EXIT_USAGE)
+    That(_cli(["init", "2", "--unit", "two words"], _ctx(ledger))).equals(_EXIT_USAGE)
+    holds(not _unit_lines(ledger))
 
 
 def test_reset_keeps_the_unit_and_a_live_lease(ledger: Path) -> None:
     """`init --reset` resizes a contexts ledger in place, keeping its UNIT line and its lease."""
     _write(ledger, f"TOTAL_MB 2\nUNIT contexts\nLEASE a 1 {_me()} 0 - walker\n")
-    assert _cli(["init", "--reset", "3"], _ctx(ledger)) == _EXIT_OK
-    assert _unit_lines(ledger) == ["UNIT contexts"]
-    assert _ids(ledger) == (3, ["a"])
+    That(_cli(["init", "--reset", "3"], _ctx(ledger))).equals(_EXIT_OK)
+    That(_unit_lines(ledger)).equals(["UNIT contexts"])
+    That(_ids(ledger)).equals((3, ["a"]))
 
 
 # --- the run ledger, and `auto` sized from it (R2) ---
@@ -871,14 +875,14 @@ def _leased(ledger: Path, label: str, **extra: str) -> tuple[int, str]:
 def test_auto_sizes_from_a_seeded_ledger(ledger: Path) -> None:
     """Peaks (40, 188, 90) for `job` lease 256 — the bucket of the max, from the run ledger."""
     _seed(ledger, "job", *_SEEDED_PEAKS)
-    assert _leased(ledger, "job") == (_EXIT_OK, str(_SEEDED_LEASE))
+    That(_leased(ledger, "job")).equals((_EXIT_OK, str(_SEEDED_LEASE)))
 
 
 def test_auto_with_no_history_takes_the_default(ledger: Path) -> None:
     """With no history `auto` leases bash's 192; the control, AGDA_MB_DEFAULT=100, leases 100."""
-    assert _leased(ledger, "fresh") == (_EXIT_OK, str(_BASH_DEFAULT_MB))
+    That(_leased(ledger, "fresh")).equals((_EXIT_OK, str(_BASH_DEFAULT_MB)))
     own = _leased(ledger, "fresh", AGDA_MB_DEFAULT=str(_OWN_DEFAULT_MB))
-    assert own == (_EXIT_OK, str(_OWN_DEFAULT_MB))
+    That(own).equals((_EXIT_OK, str(_OWN_DEFAULT_MB)))
 
 
 def test_auto_passes_the_ceiling_and_it_clamps(
@@ -887,41 +891,40 @@ def test_auto_passes_the_ceiling_and_it_clamps(
     """A 600MB peak leases 384 under AGDA_MB_MAX=384 and warns; under 2048 it leases 1024."""
     _seed(ledger, "heavy", _BIG_PEAK)
     clamped = _leased(ledger, "heavy", AGDA_MB_MAX=str(_CEILING_MB))
-    assert clamped == (_EXIT_OK, str(_CEILING_MB))
-    assert "BELOW the measured need" in capsys.readouterr().err
+    That(clamped).equals((_EXIT_OK, str(_CEILING_MB)))
+    Having(capsys.readouterr().err).contains("BELOW the measured need")
     wide = _leased(ledger, "heavy", AGDA_MB_MAX=str(_WIDE_CEILING_MB))
-    assert wide == (_EXIT_OK, str(_BIG_BUCKET))
-    assert "BELOW" not in capsys.readouterr().err
+    That(wide).equals((_EXIT_OK, str(_BIG_BUCKET)))
+    Having(capsys.readouterr().err).lacks("BELOW")
 
 
 def test_auto_rejects_a_malformed_ceiling(ledger: Path) -> None:
     """AGDA_MB_MAX=lots is a usage error, 2; the control, an unset one, runs."""
-    assert _leased(ledger, "x", AGDA_MB_MAX="lots") == (_EXIT_USAGE, "")
-    assert _leased(ledger, "x")[0] == _EXIT_OK
+    That(_leased(ledger, "x", AGDA_MB_MAX="lots")).equals((_EXIT_USAGE, ""))
+    That(_leased(ledger, "x")[0]).equals(_EXIT_OK)
 
 
 def test_a_clean_run_is_recorded_and_a_failed_one_is_not(ledger: Path) -> None:
     """Exit 0 appends one row under its label; exit 1 appends none; unlabelled records as `?`."""
     ctx = _ctx(ledger)
-    assert _cli(["run", "1", "rec", "--", "true"], ctx) == _EXIT_OK
-    assert _cli(["run", "1", "rec", "--", "false"], ctx) != _EXIT_OK
-    assert _cli(["run", "1", "--", "true"], ctx) == _EXIT_OK
+    That(_cli(["run", "1", "rec", "--", "true"], ctx)).equals(_EXIT_OK)
+    That(_cli(["run", "1", "rec", "--", "false"], ctx)).not_equals(_EXIT_OK)
+    That(_cli(["run", "1", "--", "true"], ctx)).equals(_EXIT_OK)
     rows = run_ledger.parse(_runs(ledger).read_text(encoding="utf-8"))
-    assert [row.label for row in rows] == ["rec", _UNLABELLED]
+    That([row.label for row in rows]).equals(["rec", _UNLABELLED])
 
 
 def test_the_run_ledger_honours_its_path_and_opt_out(ledger: Path, tmp_path: Path) -> None:
     """MEMBUDGET_LABEL_LEDGER moves the ledger; MEMBUDGET_NOLABELLEDGER=1 writes none at all."""
     moved = tmp_path / "elsewhere.tsv"
-    assert (
+    That(
         _cli(["run", "1", "a", "--", "true"], _ctx(ledger, MEMBUDGET_LABEL_LEDGER=str(moved)))
-        == _EXIT_OK
+    ).equals(_EXIT_OK)
+    That([row.label for row in run_ledger.parse(moved.read_text(encoding="utf-8"))]).equals(["a"])
+    That(_cli(["run", "1", "b", "--", "true"], _ctx(ledger, MEMBUDGET_NOLABELLEDGER="1"))).equals(
+        _EXIT_OK
     )
-    assert [row.label for row in run_ledger.parse(moved.read_text(encoding="utf-8"))] == ["a"]
-    assert (
-        _cli(["run", "1", "b", "--", "true"], _ctx(ledger, MEMBUDGET_NOLABELLEDGER="1")) == _EXIT_OK
-    )
-    assert not _runs(ledger).exists()
+    holds(not _runs(ledger).exists())
 
 
 # --- lease and deadline ---
@@ -933,10 +936,10 @@ def test_lease_and_deadline_answer_through_label_lease(
     """With no history `lease` prints the default MB and `deadline` the default seconds."""
     runs = str(tmp_path / "labels.tsv")
     ctx = _ctx(tmp_path / "unused")
-    assert _cli(["lease", runs, "x", _LABEL_DEFAULT_MB, _LABEL_CEILING_MB], ctx) == _EXIT_OK
-    assert _cli(["deadline", runs, "x", _GUARD_DEFAULT_S, _GUARD_CEILING_S], ctx) == _EXIT_OK
-    assert capsys.readouterr().out == f"{_LABEL_DEFAULT_MB}\n{_GUARD_DEFAULT_S}\n"
-    assert _cli(["lease", runs], ctx) == _EXIT_USAGE
+    That(_cli(["lease", runs, "x", _LABEL_DEFAULT_MB, _LABEL_CEILING_MB], ctx)).equals(_EXIT_OK)
+    That(_cli(["deadline", runs, "x", _GUARD_DEFAULT_S, _GUARD_CEILING_S], ctx)).equals(_EXIT_OK)
+    That(capsys.readouterr().out).equals(f"{_LABEL_DEFAULT_MB}\n{_GUARD_DEFAULT_S}\n")
+    That(_cli(["lease", runs], ctx)).equals(_EXIT_USAGE)
 
 
 def test_peaks_reads_the_run_ledger_beside_the_budget(
@@ -944,15 +947,15 @@ def test_peaks_reads_the_run_ledger_beside_the_budget(
 ) -> None:
     """`peaks PREFIX` reports the label ledger `run` writes, with no path named (W427)."""
     _seed(ledger, "gate:x", 50, 90)
-    assert _cli(["peaks", "gate:"], _ctx(ledger)) == _EXIT_OK
+    That(_cli(["peaks", "gate:"], _ctx(ledger))).equals(_EXIT_OK)
     rows = capsys.readouterr().out.splitlines()
     # the positive control: the row is the seeded label with both runs, not an empty header
-    assert [r.split("\t")[:3] for r in rows[1:-1]] == [["gate:x", "2", "90"]]
+    That([r.split("\t")[:3] for r in rows[1:-1]]).equals([["gate:x", "2", "90"]])
 
 
 def test_peaks_with_no_run_ledger_refuses(ledger: Path) -> None:
     """With nothing recorded, `peaks` answers 1 rather than an empty success (W427)."""
-    assert _cli(["peaks"], _ctx(ledger)) == 1
+    That(_cli(["peaks"], _ctx(ledger))).equals(1)
 
 
 # --- retry-on-OOM (R3) and the per-module `.agda` key (R5), through the fence seam ---
@@ -1034,10 +1037,10 @@ def test_retry_off_leaves_a_cap_kill_at_137(ledger: Path) -> None:
     """Without MEMBUDGET_RETRY_OOM a cap kill is 137 after one rung; the control, set, climbs."""
     argv = ["run", str(_RUNG_LOW), "job", "--", "agda"]
     ctx, fake = _oom_ctx(ledger, _NEEDS_HIGH)
-    assert _cli(argv, ctx) == _SIGKILLED
-    assert [mb for mb, _ in fake.calls] == [_RUNG_LOW]
+    That(_cli(argv, ctx)).equals(_SIGKILLED)
+    That([mb for mb, _ in fake.calls]).equals([_RUNG_LOW])
     ctx, fake = _oom_ctx(ledger, _NEEDS_HIGH, MEMBUDGET_RETRY_OOM="1")
-    assert _cli(argv, ctx) == _EXIT_OK
+    That(_cli(argv, ctx)).equals(_EXIT_OK)
 
 
 def test_retry_climbs_to_the_next_bucket_and_records_it(
@@ -1045,11 +1048,11 @@ def test_retry_climbs_to_the_next_bucket_and_records_it(
 ) -> None:
     """A kill at 64 re-enters at 128, which exits 0, and only that clean rung is recorded."""
     ctx, fake = _oom_ctx(ledger, _NEEDS_HIGH, MEMBUDGET_RETRY_OOM="1")
-    assert _cli(["run", str(_RUNG_LOW), "job", "--", "agda"], ctx) == _EXIT_OK
-    assert [mb for mb, _ in fake.calls] == [_RUNG_LOW, _RUNG_HIGH]
-    assert f"retrying at {_RUNG_HIGH}MB" in capsys.readouterr().err
+    That(_cli(["run", str(_RUNG_LOW), "job", "--", "agda"], ctx)).equals(_EXIT_OK)
+    That([mb for mb, _ in fake.calls]).equals([_RUNG_LOW, _RUNG_HIGH])
+    Having(capsys.readouterr().err).contains(f"retrying at {_RUNG_HIGH}MB")
     rows = run_ledger.parse(_runs(ledger).read_text(encoding="utf-8"))
-    assert [(row.label, row.peak_mb) for row in rows] == [("job", _CLEAN_PEAK_MB)]
+    That([(row.label, row.peak_mb) for row in rows]).equals([("job", _CLEAN_PEAK_MB)])
 
 
 def test_retry_stops_at_the_ceiling_with_137(ledger: Path) -> None:
@@ -1061,9 +1064,9 @@ def test_retry_stops_at_the_ceiling_with_137(ledger: Path) -> None:
         AGDA_MB_DEFAULT=str(_RUNG_LOW),
         AGDA_MB_MAX=str(_RUNG_HIGH),
     )
-    assert _cli(["run", str(_RUNG_LOW), "job", "--", "agda"], ctx) == _SIGKILLED
-    assert [mb for mb, _ in fake.calls] == [_RUNG_LOW, _RUNG_HIGH]
-    assert not _runs(ledger).exists()
+    That(_cli(["run", str(_RUNG_LOW), "job", "--", "agda"], ctx)).equals(_SIGKILLED)
+    That([mb for mb, _ in fake.calls]).equals([_RUNG_LOW, _RUNG_HIGH])
+    holds(not _runs(ledger).exists())
 
 
 def test_retry_holds_one_lease_at_a_time(ledger: Path) -> None:
@@ -1071,10 +1074,10 @@ def test_retry_holds_one_lease_at_a_time(ledger: Path) -> None:
     ctx, fake = _oom_ctx(
         ledger, _NEEDS_TOO_MUCH, MEMBUDGET_RETRY_OOM="1", AGDA_MB_MAX=str(_NEEDS_TOO_MUCH)
     )
-    assert _cli(["run", str(_RUNG_LOW), "job", "--", "agda"], ctx) == _EXIT_OK
-    assert [live for _, live in fake.calls] == [1] * len(fake.calls)
-    assert len(fake.calls) > 1
-    assert _ids(ledger) == (_POOL_MB, [])
+    That(_cli(["run", str(_RUNG_LOW), "job", "--", "agda"], ctx)).equals(_EXIT_OK)
+    That([live for _, live in fake.calls]).equals([1] * len(fake.calls))
+    holds(len(fake.calls) > 1)
+    That(_ids(ledger)).equals((_POOL_MB, []))
 
 
 def _modules(tmp_path: Path) -> Path:
@@ -1099,18 +1102,18 @@ def test_auto_sizes_an_agda_compile_from_its_module(ledger: Path, tmp_path: Path
     _seed(ledger, "agda", _LABEL_PEAK)
     argv = ["run", "auto", "agda", "--", "agda", "-c", str(src / _HEAVY_MODULE)]
     ctx, fake = _oom_ctx(ledger, 0, AGDA_MB_MAX=str(_WIDE_CEILING_MB))
-    assert _cli(argv, ctx) == _EXIT_OK
-    assert fake.calls == [(_BIG_BUCKET, 1)]
+    That(_cli(argv, ctx)).equals(_EXIT_OK)
+    That(fake.calls).equals([(_BIG_BUCKET, 1)])
 
 
 def test_a_clean_agda_run_records_to_its_module(ledger: Path, tmp_path: Path) -> None:
     """A clean `Light.agda` run appends a `Light.agda` row beside it, and none to the labels."""
     src = _modules(tmp_path)
     ctx, _ = _oom_ctx(ledger, 0)
-    assert _cli(["run", "1", "agda", "--", "agda", str(src / _LIGHT_MODULE)], ctx) == _EXIT_OK
+    That(_cli(["run", "1", "agda", "--", "agda", str(src / _LIGHT_MODULE)], ctx)).equals(_EXIT_OK)
     rows = run_ledger.parse((src / _MODULE_LEDGER).read_text(encoding="utf-8"))
-    assert [(row.label, row.peak_mb) for row in rows] == [(_LIGHT_MODULE, _CLEAN_PEAK_MB)]
-    assert not _runs(ledger).exists()
+    That([(row.label, row.peak_mb) for row in rows]).equals([(_LIGHT_MODULE, _CLEAN_PEAK_MB)])
+    holds(not _runs(ledger).exists())
 
 
 def test_a_non_agda_command_keeps_the_label_path(ledger: Path, tmp_path: Path) -> None:
@@ -1121,9 +1124,9 @@ def test_a_non_agda_command_keeps_the_label_path(ledger: Path, tmp_path: Path) -
     ctx, fake = _oom_ctx(ledger, 0, AGDA_MB_MAX=str(_WIDE_CEILING_MB))
     plain = ["run", "auto", "ingest", "--", "ingest", str(src / "notes.txt")]
     core_arg = ["run", "auto", "ingest", "--", "ingest", str(src / _CORE_MODULE)]
-    assert _cli(plain, ctx) == _EXIT_OK
-    assert _cli(core_arg, ctx) == _EXIT_OK
-    assert [mb for mb, _ in fake.calls] == [_SEEDED_LEASE, _BIG_BUCKET]
+    That(_cli(plain, ctx)).equals(_EXIT_OK)
+    That(_cli(core_arg, ctx)).equals(_EXIT_OK)
+    That([mb for mb, _ in fake.calls]).equals([_SEEDED_LEASE, _BIG_BUCKET])
 
 
 # --- the cross-client arm: bash `membudget` on the same ledger ---
@@ -1255,7 +1258,7 @@ def bash_lease(bash: _Bash) -> Iterator[admit.Lease]:
         the bash-written lease, as this client parses it.
 
     """
-    assert bash.run(["init", str(_TOTAL)])[0] == _EXIT_OK
+    That(bash.run(["init", str(_TOTAL)])[0]).equals(_EXIT_OK)
     args = ["run", str(_HELD), "bashjob", "--", "sleep", str(int(_WAIT_S * 3))]
     pid = bash.start(args, bash.env(), bash.ledger.with_name("bashjob.out"))
     try:
@@ -1267,10 +1270,10 @@ def bash_lease(bash: _Bash) -> Iterator[admit.Lease]:
 
 def test_cross_python_reads_bash_init(bash: _Bash) -> None:
     """Bash `init 1000` reads as 1000 here; a python reset to 2000 is what bash's status prints."""
-    assert bash.run(["init", str(_TOTAL)])[0] == _EXIT_OK
-    assert _ids(bash.ledger) == (_TOTAL, [])
-    assert _cli(["init", "--reset", str(_OTHER_TOTAL)], _ctx(bash.ledger)) == _EXIT_OK
-    assert f"TOTAL={_OTHER_TOTAL}MB" in bash.run(["status"])[1]
+    That(bash.run(["init", str(_TOTAL)])[0]).equals(_EXIT_OK)
+    That(_ids(bash.ledger)).equals((_TOTAL, []))
+    That(_cli(["init", "--reset", str(_OTHER_TOTAL)], _ctx(bash.ledger))).equals(_EXIT_OK)
+    Having(bash.run(["status"])[1]).contains(f"TOTAL={_OTHER_TOTAL}MB")
 
 
 def test_cross_bash_honours_a_python_lease(bash: _Bash) -> None:
@@ -1278,27 +1281,27 @@ def test_cross_bash_honours_a_python_lease(bash: _Bash) -> None:
     _cli(["init", str(_TOTAL)], _ctx(bash.ledger))
     with admit.admit(admit.Store(bash.ledger), admit.Request(_HELD, "pyjob"), host=_host()):
         code, status = bash.run(["status"])
-        assert code == _EXIT_OK
-        assert f"global-free={_TOTAL - _HELD}MB" in status
-        assert "pyjob" in status
+        That(code).equals(_EXIT_OK)
+        Having(status).contains(f"global-free={_TOTAL - _HELD}MB")
+        Having(status).contains("pyjob")
         over = bash.run(["run", str(_OVER_FREE), "over", "--", "true"], MEMBUDGET_NOBLOCK="1")
-        assert over[0] == _EXIT_REFUSED
+        That(over[0]).equals(_EXIT_REFUSED)
         fits = bash.run(["run", str(_FITS), "fits", "--", "true"], MEMBUDGET_NOBLOCK="1")
-        assert fits[0] == _EXIT_OK
+        That(fits[0]).equals(_EXIT_OK)
 
 
 def test_cross_python_honours_a_bash_lease(ledger: Path, bash_lease: admit.Lease) -> None:
     """Under a live bash 300 of 1000, python NOBLOCK 800 exits 3; the control, 400, runs."""
-    assert admit.alive(bash_lease.owner)
+    needed(admit.alive(bash_lease.owner))
     ctx = _ctx(ledger, MEMBUDGET_NOBLOCK="1")
-    assert _cli(["run", str(_OVER_FREE), "--", "true"], ctx) == _EXIT_REFUSED
-    assert _cli(["run", str(_FITS), "--", "true"], ctx) == _EXIT_OK
+    That(_cli(["run", str(_OVER_FREE), "--", "true"], ctx)).equals(_EXIT_REFUSED)
+    That(_cli(["run", str(_FITS), "--", "true"], ctx)).equals(_EXIT_OK)
 
 
 def test_cross_python_reset_keeps_a_bash_lease(ledger: Path, bash_lease: admit.Lease) -> None:
     """A python `init --reset` under a live bash lease keeps that lease."""
-    assert _cli(["init", "--reset", str(_OTHER_TOTAL)], _ctx(ledger)) == _EXIT_OK
-    assert _ids(ledger) == (_OTHER_TOTAL, [bash_lease.lease_id])
+    That(_cli(["init", "--reset", str(_OTHER_TOTAL)], _ctx(ledger))).equals(_EXIT_OK)
+    That(_ids(ledger)).equals((_OTHER_TOTAL, [bash_lease.lease_id]))
 
 
 def test_cross_bash_init_keeps_a_python_lease(bash: _Bash) -> None:
@@ -1306,7 +1309,7 @@ def test_cross_bash_init_keeps_a_python_lease(bash: _Bash) -> None:
     _cli(["init", str(_TOTAL)], _ctx(bash.ledger))
     store = admit.Store(bash.ledger)
     with admit.admit(store, admit.Request(_HELD, "pyjob"), host=_host()) as lease:
-        assert bash.run(["init", str(_OTHER_TOTAL)])[0] == _EXIT_OK
-        assert _ids(bash.ledger) == (_TOTAL, [lease.lease_id])
-        assert bash.run(["init", "--reset", str(_OTHER_TOTAL)])[0] == _EXIT_OK
-        assert _ids(bash.ledger) == (_OTHER_TOTAL, [lease.lease_id])
+        That(bash.run(["init", str(_OTHER_TOTAL)])[0]).equals(_EXIT_OK)
+        That(_ids(bash.ledger)).equals((_TOTAL, [lease.lease_id]))
+        That(bash.run(["init", "--reset", str(_OTHER_TOTAL)])[0]).equals(_EXIT_OK)
+        That(_ids(bash.ledger)).equals((_OTHER_TOTAL, [lease.lease_id]))

@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import ClassVar
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.fence import core
 from mikemol.fence.cgroup import FenceUnavailableError, parent_with_controllers
@@ -74,10 +75,10 @@ class TestObserveOnlyRun:
     def test_measures_without_capping(self) -> None:
         """A no-caps run completes, is marked observe-only, and binds nothing."""
         r = core.run_once(["/usr/bin/env", "true"])
-        assert r.caps.observe_only
-        assert r.exit_code == 0
-        assert r.bound_by == ()
-        assert r.completed_within_caps
+        needed(r.caps.observe_only)
+        That(r.exit_code).equals(0)
+        That(r.bound_by).equals(())
+        needed(r.completed_within_caps)
 
     def test_peak_is_read_and_is_not_zero(self) -> None:
         """Charge real pages to the fence, or report None.
@@ -86,12 +87,12 @@ class TestObserveOnlyRun:
         package's docstring cites, where a 35MB cell reported 4.7MB.
         """
         r = core.run_once(["/usr/bin/env", "true"])
-        assert r.memory_peak_bytes is None or r.memory_peak_bytes > 0
+        needed(r.memory_peak_bytes is None or r.memory_peak_bytes > 0)
 
     def test_events_are_present_and_clean(self) -> None:
         """An uncapped run kills nothing."""
         r = core.run_once(["/usr/bin/env", "true"])
-        assert r.memory_events.get("oom_kill", 0) == 0
+        That(r.memory_events.get("oom_kill", 0)).equals(0)
 
 
 @needs_cgroup
@@ -100,12 +101,12 @@ class TestExitCodes:
 
     def test_nonzero_propagates(self) -> None:
         """A failing payload's code is the fence's code."""
-        assert core.run_once(["/usr/bin/env", "false"]).exit_code == 1
+        That(core.run_once(["/usr/bin/env", "false"]).exit_code).equals(1)
 
     def test_missing_command(self) -> None:
         """A command that does not exist is 127, the shell's own spelling."""
         r = core.run_once(["definitely-not-a-real-binary-xyzzy"])
-        assert r.exit_code == core.EXIT_NOT_FOUND
+        That(r.exit_code).equals(core.EXIT_NOT_FOUND)
 
     def test_a_failed_payload_is_still_measured(self) -> None:
         """Measure the runs most worth measuring.
@@ -114,8 +115,8 @@ class TestExitCodes:
         measurement — which would drop exactly the cases a caller is investigating.
         """
         r = core.run_once(["/usr/bin/env", "false"])
-        assert r.exit_code == 1
-        assert r.memory_events != {} or r.memory_peak_bytes is not None
+        That(r.exit_code).equals(1)
+        needed(r.memory_events != {} or r.memory_peak_bytes is not None)
 
 
 @needs_cgroup
@@ -125,9 +126,10 @@ class TestCapBinds:
     def test_a_tight_memory_cap_binds(self) -> None:
         """A 256MB allocation under an 8MB cap trips the memory cap and says so."""
         r = core.run_once(HOG, Caps(mem="8M", swap="0"))
-        assert r.bound_by, "a 256MB allocation under an 8MB cap must trip the memory cap"
-        assert r.bound_by[0].startswith("MEMORY")
-        assert not r.completed_within_caps
+        bound = r.bound_by
+        bound = needed(bound, "a 256MB allocation under an 8MB cap must trip the memory cap")
+        needed(bound[0].startswith("MEMORY"))
+        holds(not r.completed_within_caps)
 
     def test_the_same_payload_passes_uncapped(self) -> None:
         """The T-arm: the identical command completes uncapped.
@@ -135,8 +137,8 @@ class TestCapBinds:
         Without this, the F-arm above cannot distinguish a working cap from a broken payload.
         """
         r = core.run_once(HOG)
-        assert r.exit_code == 0
-        assert r.bound_by == ()
+        That(r.exit_code).equals(0)
+        That(r.bound_by).equals(())
 
 
 class TestRatchetSweep:
@@ -200,13 +202,15 @@ class TestRatchetSweep:
         seen, runner = self._recording(binds_at="32M")
         monkeypatch.setattr(core, "run_once", runner)
         out = core.ratchet(("true",), ["64M", "32M", "16M", "8M"])
-        assert [c.mem for c in seen] == ["64M", "32M"], (
-            f"the sweep did not stop at the binding cap; it ran {[c.mem for c in seen]}"
+        That([c.mem for c in seen]).equals(
+            ["64M", "32M"],
+            (f"the sweep did not stop at the binding cap; it ran {[c.mem for c in seen]}"),
         )
-        assert [r.caps.mem for r in out] == ["64M", "32M"], (
-            f"the returned sequence does not match what ran: {[r.caps.mem for r in out]}"
+        That([r.caps.mem for r in out]).equals(
+            ["64M", "32M"],
+            (f"the returned sequence does not match what ran: {[r.caps.mem for r in out]}"),
         )
-        assert out[-1].bound_by, "the last result is not the binding one"
+        needed(out[-1].bound_by, "the last result is not the binding one")
 
     def test_the_sweep_returns_every_step_not_only_the_verdict(
         self, monkeypatch: pytest.MonkeyPatch
@@ -220,14 +224,16 @@ class TestRatchetSweep:
         _seen, runner = self._recording(binds_at="16M")
         monkeypatch.setattr(core, "run_once", runner)
         out = core.ratchet(("true",), ["64M", "32M", "16M"])
-        assert [r.caps.mem for r in out] == ["64M", "32M", "16M"], (
-            f"the non-binding steps were dropped from the sequence: {[r.caps.mem for r in out]}"
+        That([r.caps.mem for r in out]).equals(
+            ["64M", "32M", "16M"],
+            (f"the non-binding steps were dropped from the sequence: {[r.caps.mem for r in out]}"),
         )
         # ⚑ ONE ASSERTION PER STEP, because a composite reports which CONJUNCTION failed and not
         # which STEP — and the whole subject here is that a particular step is misreported.
         unbound = [r.caps.mem for r in out if not r.bound_by]
-        assert unbound == ["64M", "32M"], (
-            f"a step that did not bind is reported as binding; unbound steps were {unbound}"
+        That(unbound).equals(
+            ["64M", "32M"],
+            (f"a step that did not bind is reported as binding; unbound steps were {unbound}"),
         )
 
     def test_a_sweep_that_never_binds_runs_every_step(
@@ -243,10 +249,11 @@ class TestRatchetSweep:
         seen, runner = self._recording(binds_at=None)
         monkeypatch.setattr(core, "run_once", runner)
         out = core.ratchet(("true",), ["64M", "32M", "16M"])
-        assert [c.mem for c in seen] == ["64M", "32M", "16M"], (
-            f"a sweep with no binding cap did not run every step: {[c.mem for c in seen]}"
+        That([c.mem for c in seen]).equals(
+            ["64M", "32M", "16M"],
+            (f"a sweep with no binding cap did not run every step: {[c.mem for c in seen]}"),
         )
-        assert not any(r.bound_by for r in out), "a step bound when the runner never binds"
+        holds(not any(r.bound_by for r in out), "a step bound when the runner never binds")
 
     def test_the_base_caps_carry_through_every_step(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """⚑⚑ ONLY `mem` RATCHETS; THE OTHER CAPS ARE THE INVARIANT the sweep measures against.
@@ -259,7 +266,11 @@ class TestRatchetSweep:
         seen, runner = self._recording(binds_at="16M")
         monkeypatch.setattr(core, "run_once", runner)
         core.ratchet(("true",), ["64M", "32M", "16M"], base=Caps(swap="0", pids=8))
-        assert seen, "no step ran — the assertions below would hold over nothing"
-        assert all(c.swap == "0" and c.pids == PIDS_CARRIED for c in seen), (
-            f"the base caps did not survive the ladder: {[(c.mem, c.swap, c.pids) for c in seen]}"
+        seen = needed(seen, "no step ran — the assertions below would hold over nothing")
+        needed(
+            all(c.swap == "0" and c.pids == PIDS_CARRIED for c in seen),
+            (
+                "the base caps did not survive the ladder: "
+                f"{[(c.mem, c.swap, c.pids) for c in seen]}"
+            ),
         )

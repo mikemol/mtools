@@ -12,6 +12,7 @@ import signal
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.fence import policy
 
@@ -60,24 +61,24 @@ def _fault(**changes: object) -> list[str]:
 def test_a_valid_row_is_read_into_a_spec() -> None:
     """The positive control: every key lands where the watcher reads it."""
     (spec,) = policy.parse({"guard": [_GOOD]})
-    assert (spec.endpoint, spec.query) == ("vmsingle-http", "up")
+    That((spec.endpoint, spec.query)).equals(("vmsingle-http", "up"))
     row = spec.row
-    assert (row.name, row.above, row.hold, row.interval_s) == ("kine-latency", 4.0, 6, 30.0)
-    assert (row.signal, row.target) == (int(signal.SIGINT), "bazel")
+    That((row.name, row.above, row.hold, row.interval_s)).equals(("kine-latency", 4.0, 6, 30.0))
+    That((row.signal, row.target)).equals((int(signal.SIGINT), "bazel"))
 
 
 def test_a_policy_with_no_guard_table_declares_none() -> None:
     """An empty document, or one with other tables only, is no guard and no error."""
-    assert policy.parse({}) == []
-    assert policy.parse({"other": {}}) == []
+    That(policy.parse({})).equals([])
+    That(policy.parse({"other": {}})).equals([])
 
 
 def test_a_missing_file_is_no_guard_and_a_toml_file_is_read(tmp_path: Path) -> None:
     """Absent means none; present is parsed."""
-    assert policy.load(tmp_path / "absent.toml") == []
+    That(policy.load(tmp_path / "absent.toml")).equals([])
     path = tmp_path / "guards.toml"
     path.write_text(_TOML, encoding="utf-8")
-    assert [spec.row.name for spec in policy.load(path)] == ["kine-latency"]
+    That([spec.row.name for spec in policy.load(path)]).equals(["kine-latency"])
 
 
 def test_a_file_that_is_not_toml_is_a_problem_naming_the_file(tmp_path: Path) -> None:
@@ -86,21 +87,21 @@ def test_a_file_that_is_not_toml_is_a_problem_naming_the_file(tmp_path: Path) ->
     path.write_text("[[guard\n", encoding="utf-8")
     with pytest.raises(policy.PolicyError) as caught:
         policy.load(path)
-    assert str(path) in caught.value.problems[0]
+    Having(caught.value.problems[0]).contains(str(path))
 
 
 def test_every_missing_key_is_named() -> None:
     """No default stands in for a limit: each absent key is a problem of its own."""
     found = _fault(above=None, samples=None, target=None)
-    assert any("missing key 'above'" in line for line in found)
-    assert any("missing key 'samples'" in line for line in found)
-    assert any("missing key 'target'" in line for line in found)
+    needed(any("missing key 'above'" in line for line in found))
+    needed(any("missing key 'samples'" in line for line in found))
+    needed(any("missing key 'target'" in line for line in found))
 
 
 def test_an_unknown_key_is_a_problem_so_a_typo_cannot_guard_less() -> None:
     """`sample = 6` instead of `samples` is refused, not ignored."""
     found = _fault(sample=6)
-    assert any("unknown key 'sample'" in line for line in found)
+    needed(any("unknown key 'sample'" in line for line in found))
 
 
 @pytest.mark.parametrize(
@@ -120,7 +121,7 @@ def test_an_unknown_key_is_a_problem_so_a_typo_cannot_guard_less() -> None:
 )
 def test_a_wrong_value_is_named(change: dict[str, object], fragment: str) -> None:
     """Each wrong value is a problem that says which key and what it wanted."""
-    assert any(fragment in line for line in _fault(**change))
+    needed(any(fragment in line for line in _fault(**change)))
 
 
 def test_every_table_is_checked_and_all_problems_come_together() -> None:
@@ -129,9 +130,9 @@ def test_every_table_is_checked_and_all_problems_come_together() -> None:
     bad_two = {**_GOOD, "signal": "SIGNOPE"}
     with pytest.raises(policy.PolicyError) as caught:
         policy.parse({"guard": [_GOOD, bad_one, bad_two]})
-    assert len(caught.value.problems) == len(["samples", "signal"])
-    assert "guard #2" in caught.value.problems[0]
-    assert "guard #3" in caught.value.problems[1]
+    That(len(caught.value.problems)).equals(len(["samples", "signal"]))
+    Having(caught.value.problems[0]).contains("guard #2")
+    Having(caught.value.problems[1]).contains("guard #3")
 
 
 def test_a_guard_that_is_not_an_array_of_tables_is_refused() -> None:

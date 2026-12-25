@@ -16,6 +16,7 @@ import signal
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.fence import admit
 
@@ -73,7 +74,7 @@ def _ledger(*leases: admit.Lease, total: int | None = _TOTAL) -> admit.Ledger:
 def test_a_ledger_round_trips_through_its_text() -> None:
     """Rendering then parsing yields the same snapshot, a spaced label included."""
     snap = _ledger(_lease("a", 100, label="claim:path:/x y"), _lease("b", 20, parent="a"))
-    assert admit.parse(snap.render()) == snap
+    That(admit.parse(snap.render())).equals(snap)
 
 
 def test_a_waiter_round_trips_after_the_leases() -> None:
@@ -84,15 +85,17 @@ def test_a_waiter_round_trips_after_the_leases() -> None:
     """
     text = "TOTAL_MB 512\nWAIT t1 64 2:2 5 - claim:x y\nLEASE a 10 1:1 0 - run\n"
     snap = admit.parse(text)
-    assert snap.waiters == (admit.Waiter("t1", 64, "2:2", 5, admit.NO_PARENT, "claim:x y"),)
-    assert snap.extra == ()
-    assert snap.render() == "TOTAL_MB 512\nLEASE a 10 1:1 0 - run\nWAIT t1 64 2:2 5 - claim:x y\n"
+    That(snap.waiters).equals((admit.Waiter("t1", 64, "2:2", 5, admit.NO_PARENT, "claim:x y"),))
+    That(snap.extra).equals(())
+    That(snap.render()).equals(
+        "TOTAL_MB 512\nLEASE a 10 1:1 0 - run\nWAIT t1 64 2:2 5 - claim:x y\n"
+    )
 
 
 def test_a_waiter_reserves_no_budget() -> None:
     """A waiter is in line, not holding: `used` counts leases only."""
     snap = admit.parse("TOTAL_MB 512\nWAIT t1 400 2:2 5 - run\nLEASE a 10 1:1 0 - run\n")
-    assert snap.used == snap.leases[0].mb
+    That(snap.used).equals(snap.leases[0].mb)
 
 
 def test_a_torn_line_is_skipped_not_fatal() -> None:
@@ -101,12 +104,12 @@ def test_a_torn_line_is_skipped_not_fatal() -> None:
     ⚑ THE CONTROL IS THE KEPT NEIGHBOUR — an empty parse cannot pass this arm.
     """
     snap = admit.parse("TOTAL_MB 512\nLEASE a notanumber 1:1 0 - run\nLEASE b 10 1:1 0 - run\n")
-    assert [lease.lease_id for lease in snap.leases] == ["b"]
+    That([lease.lease_id for lease in snap.leases]).equals(["b"])
 
 
 def test_a_ledger_with_no_total_parses_as_none() -> None:
     """No TOTAL_MB line is None — distinct from a total of zero."""
-    assert admit.parse("LEASE b 10 1:1 0 - run\n").total_mb is None
+    That(admit.parse("LEASE b 10 1:1 0 - run\n").total_mb).is_same(None)
 
 
 # --- the verdict table ---
@@ -115,33 +118,33 @@ def test_a_ledger_with_no_total_parses_as_none() -> None:
 def test_a_request_over_the_total_is_impossible_not_blocked() -> None:
     """`mb > TOTAL_MB` refuses at once — waiting cannot make it fit."""
     verdict = admit.decide(admit.Request(_TOTAL + 1), _ledger())
-    assert verdict is admit.Verdict.IMPOSSIBLE
-    assert admit.exit_code(verdict) == admit.EXIT_REFUSED
+    That(verdict).is_same(admit.Verdict.IMPOSSIBLE)
+    That(admit.exit_code(verdict)).equals(admit.EXIT_REFUSED)
 
 
 def test_requests_that_fit_are_admitted() -> None:
     """Two leases summing to the total leave room for neither more nor less."""
     snap = _ledger(_lease("a", 256))
-    assert admit.decide(admit.Request(256), snap) is admit.Verdict.ADMIT
+    That(admit.decide(admit.Request(256), snap)).is_same(admit.Verdict.ADMIT)
 
 
 def test_a_request_over_the_free_budget_blocks() -> None:
     """Over free but under total is BLOCK — a wait, not a refusal."""
     verdict = admit.decide(admit.Request(20), _ledger(_lease("a", _TOTAL - 10)))
-    assert verdict is admit.Verdict.BLOCK
-    assert admit.exit_code(verdict) is None
+    That(verdict).is_same(admit.Verdict.BLOCK)
+    That(admit.exit_code(verdict)).is_same(None)
 
 
 def test_nesting_is_disjoint_so_an_inner_lease_counts_in_full() -> None:
     """Outer 256 plus inner 256 holds 512, not 256 — a child draws from the global pool."""
     snap = _ledger(_lease("outer", 256), _lease("inner", 256, parent="outer"))
-    assert snap.used == 2 * 256
+    That(snap.used).equals(2 * 256)
 
 
 def test_an_oversubscribed_tree_blocks_rather_than_deadlocking_or_refusing() -> None:
     """TOTAL 512 with outer 384: an inner 256 under it BLOCKS."""
     verdict = admit.decide(admit.Request(256, parent="outer"), _ledger(_lease("outer", 384)))
-    assert verdict is admit.Verdict.BLOCK
+    That(verdict).is_same(admit.Verdict.BLOCK)
 
 
 def test_a_vanished_parent_is_refused() -> None:
@@ -150,32 +153,32 @@ def test_a_vanished_parent_is_refused() -> None:
     ⚑ THE CONTROL: the same request under a present parent is not refused for that.
     """
     snap = _ledger(_lease("outer", 10))
-    assert admit.decide(admit.Request(10, parent="gone"), snap) is admit.Verdict.PARENT_GONE
-    assert admit.decide(admit.Request(10, parent="outer"), snap) is admit.Verdict.ADMIT
+    That(admit.decide(admit.Request(10, parent="gone"), snap)).is_same(admit.Verdict.PARENT_GONE)
+    That(admit.decide(admit.Request(10, parent="outer"), snap)).is_same(admit.Verdict.ADMIT)
 
 
 def test_a_ledger_with_no_total_is_refused_before_anything_else() -> None:
     """No TOTAL_MB refuses with the ledger code, even for an impossible request."""
     verdict = admit.decide(admit.Request(10**9), _ledger(total=None))
-    assert verdict is admit.Verdict.NO_TOTAL
-    assert admit.exit_code(verdict) == admit.EXIT_LEDGER
+    That(verdict).is_same(admit.Verdict.NO_TOTAL)
+    That(admit.exit_code(verdict)).equals(admit.EXIT_LEDGER)
 
 
 def test_a_claim_needs_no_capacity() -> None:
     """`mb=0` with a claim is a first-class request, admitted with the budget exhausted."""
     snap = _ledger(_lease("a", _TOTAL))
-    assert admit.decide(admit.Request(0, label="claim:x"), snap) is admit.Verdict.ADMIT
+    That(admit.decide(admit.Request(0, label="claim:x"), snap)).is_same(admit.Verdict.ADMIT)
 
 
 def test_a_held_claim_excludes_only_its_own_tag() -> None:
     """`claim:x` held: another `claim:x` is CLAIMED, `claim:y` is admitted."""
     snap = _ledger(_lease("a", 0, label="claim:x"))
     held = admit.decide(admit.Request(0, label="claim:x"), snap)
-    assert held is admit.Verdict.CLAIMED
+    That(held).is_same(admit.Verdict.CLAIMED)
     # ⚑ A HELD CLAIM IS A DEFERRAL, NOT A REFUSAL: `a-held-claim-is-a-refusal` swaps the codes and
     # the verdict above does not notice (W2340).
-    assert admit.exit_code(held) == admit.EXIT_DEFERRED
-    assert admit.decide(admit.Request(0, label="claim:y"), snap) is admit.Verdict.ADMIT
+    That(admit.exit_code(held)).equals(admit.EXIT_DEFERRED)
+    That(admit.decide(admit.Request(0, label="claim:y"), snap)).is_same(admit.Verdict.ADMIT)
 
 
 # --- gc ---
@@ -185,7 +188,7 @@ def test_gc_drops_a_dead_owner_and_keeps_a_live_one() -> None:
     """A dead owner's lease goes; a live owner's stays."""
     snap = _ledger(_lease("dead", 10, owner="d:1"), _lease("live", 10, owner="l:1"))
     kept = admit.gc(snap, lambda owner: owner == "l:1")
-    assert [lease.lease_id for lease in kept.leases] == ["live"]
+    That([lease.lease_id for lease in kept.leases]).equals(["live"])
 
 
 def test_gc_cascades_to_the_orphans_of_a_dead_parent() -> None:
@@ -195,7 +198,7 @@ def test_gc_cascades_to_the_orphans_of_a_dead_parent() -> None:
         _lease("L", 10, owner="l:1", parent="P"),
         _lease("G", 10, owner="l:1", parent="L"),
     )
-    assert admit.gc(snap, lambda owner: owner == "l:1").leases == ()
+    That(admit.gc(snap, lambda owner: owner == "l:1").leases).equals(())
 
 
 def test_gc_with_nothing_dead_returns_the_same_snapshot() -> None:
@@ -204,22 +207,22 @@ def test_gc_with_nothing_dead_returns_the_same_snapshot() -> None:
     ⚑ THE CONTROL: with one owner dead, a different snapshot comes back.
     """
     snap = _ledger(_lease("a", 10, owner="l:1"))
-    assert admit.gc(snap, lambda _owner: True) is snap
-    assert admit.gc(snap, lambda _owner: False) is not snap
+    That(admit.gc(snap, lambda _owner: True)).is_same(snap)
+    That(admit.gc(snap, lambda _owner: False)).not_same(snap)
 
 
 def test_gc_drops_a_dead_waiter_and_keeps_a_live_one() -> None:
     """A dead owner's WAIT line goes, so it cannot hold the head of the line forever."""
     snap = admit.parse("WAIT dead 10 d:1 0 - run\nWAIT live 10 l:1 1 - run\n")
     kept = admit.gc(snap, lambda owner: owner == "l:1")
-    assert [waiter.ticket for waiter in kept.waiters] == ["live"]
+    That([waiter.ticket for waiter in kept.waiters]).equals(["live"])
 
 
 def test_gc_with_only_a_dead_waiter_is_a_new_snapshot() -> None:
     """A dropped waiter alone is a change — the caller must rewrite, or the dead line stays."""
     snap = admit.parse("WAIT dead 10 d:1 0 - run\n")
-    assert admit.gc(snap, lambda _owner: False) is not snap
-    assert admit.gc(snap, lambda _owner: True) is snap
+    That(admit.gc(snap, lambda _owner: False)).not_same(snap)
+    That(admit.gc(snap, lambda _owner: True)).is_same(snap)
 
 
 # --- owner liveness ---
@@ -227,12 +230,12 @@ def test_gc_with_only_a_dead_waiter_is_a_new_snapshot() -> None:
 
 def test_this_process_is_alive_by_its_own_identity() -> None:
     """`owner_of(own pid)` reads as alive — the T-arm for the pid:starttime identity."""
-    assert admit.alive(admit.owner_of(os.getpid()))
+    needed(admit.alive(admit.owner_of(os.getpid())))
 
 
 def test_a_live_pid_with_the_wrong_starttime_is_dead() -> None:
     """PID reuse: this pid with a start time it never had counts as dead."""
-    assert not admit.alive(f"{os.getpid()}:0")
+    holds(not admit.alive(f"{os.getpid()}:0"))
 
 
 def test_a_comm_with_spaces_and_parens_does_not_shift_the_fields(tmp_path: Path) -> None:
@@ -241,7 +244,7 @@ def test_a_comm_with_spaces_and_parens_does_not_shift_the_fields(tmp_path: Path)
     stat.parent.mkdir()
     fields = " ".join(str(n) for n in range(3, 30))
     stat.write_text(f"7 (a) b (c) {fields}\n", encoding="utf-8")
-    assert admit.starttime(7, str(tmp_path)) == "22"
+    That(admit.starttime(7, str(tmp_path))).equals("22")
 
 
 # --- the keyway (held OPEN in the letter; these pin the design it proposes) ---
@@ -249,7 +252,7 @@ def test_a_comm_with_spaces_and_parens_does_not_shift_the_fields(tmp_path: Path)
 
 def test_path_claims_compare_by_realpath() -> None:
     """`claim:path:/a/b` and `claim:path:/a/b/` are one claim."""
-    assert admit.claim_key("claim:path:/a/b") == admit.claim_key("claim:path:/a/b/")
+    That(admit.claim_key("claim:path:/a/b")).equals(admit.claim_key("claim:path:/a/b/"))
 
 
 def test_label_claims_are_never_realpathed() -> None:
@@ -258,20 +261,20 @@ def test_label_claims_are_never_realpathed() -> None:
     ⚑ THE CONTROL: a different target in the same package is a different claim.
     """
     key = admit.claim_key("claim:label://x:y")
-    assert key == admit.ClaimKey(admit.Kind.LABEL, "//x:y")
-    assert admit.claim_key("claim:label://x") == admit.claim_key("claim:label://x:x")
-    assert admit.claim_key("claim:label://x:z") != key
+    That(key).equals(admit.ClaimKey(admit.Kind.LABEL, "//x:y"))
+    That(admit.claim_key("claim:label://x")).equals(admit.claim_key("claim:label://x:x"))
+    That(admit.claim_key("claim:label://x:z")).not_equals(key)
 
 
 def test_bare_claims_stay_byte_compared() -> None:
     """Bare `claim:a/b` and `claim:a/b/` BOTH acquire — the documented uncomparable fallback."""
     snap = _ledger(_lease("a", 0, label="claim:a/b"))
-    assert admit.decide(admit.Request(0, label="claim:a/b/"), snap) is admit.Verdict.ADMIT
+    That(admit.decide(admit.Request(0, label="claim:a/b/"), snap)).is_same(admit.Verdict.ADMIT)
 
 
 def test_a_label_without_the_claim_prefix_claims_nothing() -> None:
     """An ordinary label is not a claim."""
-    assert admit.claim_key("run") is None
+    That(admit.claim_key("run")).is_same(None)
 
 
 # --- the load gate ---
@@ -288,12 +291,12 @@ def test_a_label_without_the_claim_prefix_claims_nothing() -> None:
 )
 def test_the_load_gate_needs_both_conjuncts(load: tuple[float, float, float], *, ok: bool) -> None:
     """Proceed only if load1 AND min(load5, load15) are under nproc x maxload."""
-    assert admit.load_ok(load, nproc=4, maxload=1.0) is ok
+    That(admit.load_ok(load, nproc=4, maxload=1.0)).is_same(ok)
 
 
 def test_a_zero_maxload_disables_the_load_gate() -> None:
     """`maxload=0` admits under any load."""
-    assert admit.load_ok((1e6, 1e6, 1e6), nproc=1, maxload=0)
+    needed(admit.load_ok((1e6, 1e6, 1e6), nproc=1, maxload=0))
 
 
 # --- the effectful half: a real ledger file, real processes ---
@@ -368,9 +371,9 @@ def _exit_status(pid: int) -> int:
 def test_init_declares_the_total_once(tmp_path: Path) -> None:
     """The first init writes TOTAL_MB; a second does not resize the shared pool."""
     store = admit.Store(tmp_path / "ledger")
-    assert admit.init(store, _TOTAL)
-    assert not admit.init(store, 1)
-    assert store.read().total_mb == _TOTAL
+    needed(admit.init(store, _TOTAL))
+    holds(not admit.init(store, 1))
+    That(store.read().total_mb).equals(_TOTAL)
 
 
 def test_the_default_total_is_seventy_percent_capped_at_eight_gib(tmp_path: Path) -> None:
@@ -378,16 +381,16 @@ def test_the_default_total_is_seventy_percent_capped_at_eight_gib(tmp_path: Path
     small, large = tmp_path / "small", tmp_path / "large"
     small.write_text("MemTotal:        1048576 kB\n", encoding="utf-8")
     large.write_text("MemTotal:      134217728 kB\n", encoding="utf-8")
-    assert admit.default_total_mb(small) == int(1024 * 0.7)
-    assert admit.default_total_mb(large) == _CEILING_MB
+    That(admit.default_total_mb(small)).equals(int(1024 * 0.7))
+    That(admit.default_total_mb(large)).equals(_CEILING_MB)
 
 
 def test_a_lease_is_released_when_its_block_exits(tmp_path: Path) -> None:
     """Inside `admit` the lease is in the ledger; after it, it is gone."""
     store = _store(tmp_path)
     with admit.admit(store, admit.Request(100), host=_QUIET) as lease:
-        assert [item.lease_id for item in store.read().leases] == [lease.lease_id]
-    assert store.read().leases == ()
+        That([item.lease_id for item in store.read().leases]).equals([lease.lease_id])
+    That(store.read().leases).equals(())
 
 
 def test_an_impossible_request_is_refused_without_waiting(tmp_path: Path) -> None:
@@ -396,8 +399,8 @@ def test_an_impossible_request_is_refused_without_waiting(tmp_path: Path) -> Non
     host = admit.Host(sleep=slept.append)
     with pytest.raises(admit.RefusedError) as err:
         admit.acquire(_store(tmp_path), admit.Request(_TOTAL + 1), host=host)
-    assert err.value.verdict is admit.Verdict.IMPOSSIBLE
-    assert not slept
+    That(err.value.verdict).is_same(admit.Verdict.IMPOSSIBLE)
+    holds(not slept)
 
 
 def test_noblock_refuses_a_request_that_would_wait(tmp_path: Path) -> None:
@@ -409,7 +412,7 @@ def test_noblock_refuses_a_request_that_would_wait(tmp_path: Path) -> None:
     with admit.admit(store, admit.Request(_TOTAL - 20), host=_QUIET):
         with pytest.raises(admit.RefusedError) as err:
             admit.acquire(store, admit.Request(30), _NOBLOCK, host=_QUIET)
-        assert err.value.code == admit.EXIT_DEFERRED
+        That(err.value.code).equals(admit.EXIT_DEFERRED)
         with admit.admit(store, admit.Request(10), _NOBLOCK, host=_QUIET):
             pass
 
@@ -437,8 +440,8 @@ def test_a_timeout_gives_up_with_the_refused_code(tmp_path: Path) -> None:
         pytest.raises(admit.RefusedError) as err,
     ):
         admit.acquire(store, admit.Request(1), waiting, host=host)
-    assert err.value.code == admit.EXIT_DEFERRED
-    assert timeout_s <= now[0] <= timeout_s + poll_max_s
+    That(err.value.code).equals(admit.EXIT_DEFERRED)
+    holds(timeout_s <= now[0] <= timeout_s + poll_max_s)
 
 
 def test_a_blocked_request_proceeds_after_the_holder_releases(tmp_path: Path) -> None:
@@ -457,8 +460,8 @@ def test_a_blocked_request_proceeds_after_the_holder_releases(tmp_path: Path) ->
 
     host = admit.Host(loadavg=_QUIET.loadavg, sleep=release_then_sleep, announce=lambda _msg: None)
     lease = admit.acquire(store, admit.Request(20), host=host)
-    assert slept
-    assert [item.lease_id for item in store.read().leases] == [lease.lease_id]
+    needed(slept)
+    That([item.lease_id for item in store.read().leases]).equals([lease.lease_id])
 
 
 _HEAD_MB = 100
@@ -481,7 +484,7 @@ def test_a_later_smaller_request_waits_behind_an_earlier_larger_one(tmp_path: Pa
     _plant_live_waiter(store)
     with pytest.raises(admit.RefusedError) as err:
         admit.acquire(store, admit.Request(5), _NOBLOCK, host=_QUIET)
-    assert "QUEUED" in str(err.value)
+    Having(str(err.value)).contains("QUEUED")
     admit.reap(store, lambda _owner: False)
     admit.release(store, admit.acquire(store, admit.Request(5), _NOBLOCK, host=_QUIET))
 
@@ -495,7 +498,7 @@ def test_a_nested_request_is_not_held_behind_the_head(tmp_path: Path) -> None:
     parent = admit.acquire(store, admit.Request(10, parent=admit.NO_PARENT), host=_QUIET)
     _plant_live_waiter(store)
     child = admit.acquire(store, admit.Request(5, parent=parent.lease_id), _NOBLOCK, host=_QUIET)
-    assert child.parent == parent.lease_id
+    That(child.parent).equals(parent.lease_id)
 
 
 def test_a_waiter_s_line_leaves_in_the_same_write_as_its_lease(tmp_path: Path) -> None:
@@ -514,10 +517,10 @@ def test_a_waiter_s_line_leaves_in_the_same_write_as_its_lease(tmp_path: Path) -
 
     host = admit.Host(loadavg=_QUIET.loadavg, sleep=look_then_release, announce=lambda _msg: None)
     lease = admit.acquire(store, admit.Request(20), host=host)
-    assert seen == [1]
+    That(seen).equals([1])
     snap = store.read()
-    assert snap.waiters == ()
-    assert [item.lease_id for item in snap.leases] == [lease.lease_id]
+    That(snap.waiters).equals(())
+    That([item.lease_id for item in snap.leases]).equals([lease.lease_id])
 
 
 def test_a_timeout_removes_its_own_wait_line(tmp_path: Path) -> None:
@@ -544,9 +547,9 @@ def test_a_timeout_removes_its_own_wait_line(tmp_path: Path) -> None:
     admit.acquire(store, admit.Request(_TOTAL), host=_QUIET)
     with pytest.raises(admit.RefusedError):
         admit.acquire(store, admit.Request(1, parent=admit.NO_PARENT), waiting, host=host)
-    assert seen
-    assert set(seen) == {1}
-    assert store.read().waiters == ()
+    seen = needed(seen)
+    That(set(seen)).equals({1})
+    That(store.read().waiters).equals(())
 
 
 def test_a_high_load_holds_a_start_back_and_zero_maxload_lets_it_through(tmp_path: Path) -> None:
@@ -571,8 +574,8 @@ def test_two_racing_claims_admit_exactly_one(tmp_path: Path) -> None:
     marks = sorted(os.read(ready_r, 1) for _pid, ready_r in children)
     os.close(release[1])
     codes = sorted(_exit_status(pid) for pid, _ready_r in children)
-    assert marks == [b"h", b"r"]
-    assert codes == [0, admit.EXIT_DEFERRED]
+    That(marks).equals([b"h", b"r"])
+    That(codes).equals([0, admit.EXIT_DEFERRED])
 
 
 def test_a_killed_holder_is_reaped_before_it_is_believed(tmp_path: Path) -> None:
@@ -587,12 +590,12 @@ def test_a_killed_holder_is_reaped_before_it_is_believed(tmp_path: Path) -> None
     store = _store(tmp_path)
     release = os.pipe()
     pid, ready_r = _spawn(store, admit.Request(400), release)
-    assert os.read(ready_r, 1) == b"h"
+    That(os.read(ready_r, 1)).equals(b"h")
     os.kill(pid, signal.SIGKILL)
     os.waitpid(pid, 0)
-    assert [lease.mb for lease in admit.parse(store.path.read_text(encoding="utf-8")).leases] == [
-        400
-    ]
+    That([lease.mb for lease in admit.parse(store.path.read_text(encoding="utf-8")).leases]).equals(
+        [400]
+    )
     with admit.admit(store, admit.Request(400), _NOBLOCK, host=_QUIET):
         pass
 
@@ -603,9 +606,9 @@ def test_a_reap_with_nothing_dead_leaves_the_file_untouched(tmp_path: Path) -> N
     with admit.admit(store, admit.Request(10), host=_QUIET):
         before = store.path.stat().st_ino
         admit.reap(store)
-        assert store.path.stat().st_ino == before
+        That(store.path.stat().st_ino).equals(before)
         admit.reap(store, lambda _owner: False)
-        assert store.path.stat().st_ino != before
+        That(store.path.stat().st_ino).not_equals(before)
 
 
 def test_the_lock_is_acquired_within_its_bound_or_refused(tmp_path: Path) -> None:
@@ -627,15 +630,17 @@ def test_a_ledger_with_two_totals_is_refused_not_resolved() -> None:
     ⚑ THE CONTROL: the same request against one total is admitted.
     """
     verdict = admit.decide(admit.Request(10), admit.parse(_TWO_TOTALS))
-    assert verdict is admit.Verdict.AMBIGUOUS_TOTAL
-    assert admit.exit_code(verdict) == admit.EXIT_LEDGER
-    assert admit.decide(admit.Request(10), admit.parse("TOTAL_MB 512\n")) is admit.Verdict.ADMIT
+    That(verdict).is_same(admit.Verdict.AMBIGUOUS_TOTAL)
+    That(admit.exit_code(verdict)).equals(admit.EXIT_LEDGER)
+    That(admit.decide(admit.Request(10), admit.parse("TOTAL_MB 512\n"))).is_same(
+        admit.Verdict.ADMIT
+    )
 
 
 def test_a_malformed_second_total_still_counts() -> None:
     """A second TOTAL_MB that does not parse is still a second claim about the pool's size."""
-    assert admit.parse("TOTAL_MB 512\nTOTAL_MB lots\n").ambiguous
-    assert not admit.parse("TOTAL_MB 512\n").ambiguous
+    needed(admit.parse("TOTAL_MB 512\nTOTAL_MB lots\n").ambiguous)
+    holds(not admit.parse("TOTAL_MB 512\n").ambiguous)
 
 
 def test_an_ambiguous_ledger_is_never_rewritten(tmp_path: Path) -> None:
@@ -647,9 +652,9 @@ def test_an_ambiguous_ledger_is_never_rewritten(tmp_path: Path) -> None:
     store = admit.Store(tmp_path / "ledger")
     store.path.write_text(_TWO_TOTALS + dead, encoding="utf-8")
     admit.reap(store, lambda _owner: False)
-    assert store.path.read_text(encoding="utf-8") == _TWO_TOTALS + dead
+    That(store.path.read_text(encoding="utf-8")).equals(_TWO_TOTALS + dead)
     store.path.write_text("TOTAL_MB 512\n" + dead, encoding="utf-8")
-    assert admit.reap(store, lambda _owner: False).leases == ()
+    That(admit.reap(store, lambda _owner: False).leases).equals(())
 
 
 def test_init_refuses_an_ambiguous_ledger(tmp_path: Path) -> None:
@@ -658,7 +663,7 @@ def test_init_refuses_an_ambiguous_ledger(tmp_path: Path) -> None:
     store.path.write_text(_TWO_TOTALS, encoding="utf-8")
     with pytest.raises(admit.RefusedError) as err:
         admit.init(store, _TOTAL)
-    assert err.value.code == admit.EXIT_LEDGER
+    That(err.value.code).equals(admit.EXIT_LEDGER)
 
 
 def test_acquire_refuses_an_ambiguous_ledger(tmp_path: Path) -> None:
@@ -667,7 +672,7 @@ def test_acquire_refuses_an_ambiguous_ledger(tmp_path: Path) -> None:
     store.path.write_text(_TWO_TOTALS, encoding="utf-8")
     with pytest.raises(admit.RefusedError) as err:
         admit.acquire(store, admit.Request(10), host=_QUIET)
-    assert err.value.verdict is admit.Verdict.AMBIGUOUS_TOTAL
+    That(err.value.verdict).is_same(admit.Verdict.AMBIGUOUS_TOTAL)
 
 
 # --- one ledger, two clients: substrate's bash `membudget` shares the file (cross-client.md) ---
@@ -688,9 +693,9 @@ def test_a_reap_keeps_comment_and_unknown_lines(tmp_path: Path) -> None:
     store.path.write_text(f"{_HEADER}\n{_UNKNOWN}\nTOTAL_MB {_TOTAL}\n{_DEAD}\n", encoding="utf-8")
     admit.reap(store, lambda _owner: False)
     lines = store.path.read_text(encoding="utf-8").splitlines()
-    assert _HEADER in lines
-    assert _UNKNOWN in lines
-    assert _DEAD not in lines
+    Having(lines).contains(_HEADER)
+    Having(lines).contains(_UNKNOWN)
+    Having(lines).lacks(_DEAD)
 
 
 def test_a_release_keeps_comment_and_unknown_lines(tmp_path: Path) -> None:
@@ -703,10 +708,10 @@ def test_a_release_keeps_comment_and_unknown_lines(tmp_path: Path) -> None:
     with admit.admit(store, admit.Request(_SMALL_MB), _NOBLOCK, host=_QUIET):
         pass
     snap = store.read()
-    assert snap.leases == ()
+    That(snap.leases).equals(())
     lines = store.path.read_text(encoding="utf-8").splitlines()
-    assert _HEADER in lines
-    assert _UNKNOWN in lines
+    Having(lines).contains(_HEADER)
+    Having(lines).contains(_UNKNOWN)
 
 
 @pytest.mark.parametrize("label", ["two words", "forged\nLEASE x 1 1:1 0 - run", "tab\there"])
@@ -715,7 +720,7 @@ def test_a_label_with_whitespace_is_refused(label: str) -> None:
 
     ⚑ THE CONTROL: a one-word claim label constructs.
     """
-    assert admit.Request(_SMALL_MB, label="claim:path:/x").label == "claim:path:/x"
+    That(admit.Request(_SMALL_MB, label="claim:path:/x").label).equals("claim:path:/x")
     with pytest.raises(ValueError, match="whitespace"):
         admit.Request(_SMALL_MB, label=label)
 
@@ -724,10 +729,10 @@ def test_the_default_ledger_is_bashs(monkeypatch: pytest.MonkeyPatch, tmp_path: 
     """`Store()` is `$MEMBUDGET_FILE`, else `$HOME/.cache/membudget/budget.cotype` (E1)."""
     explicit = tmp_path / "elsewhere"
     monkeypatch.setenv("MEMBUDGET_FILE", str(explicit))
-    assert admit.Store().path == explicit
+    That(admit.Store().path).equals(explicit)
     monkeypatch.setenv("MEMBUDGET_FILE", "")
     monkeypatch.setenv("HOME", str(tmp_path))
-    assert admit.Store().path == tmp_path / ".cache" / "membudget" / "budget.cotype"
+    That(admit.Store().path).equals(tmp_path / ".cache" / "membudget" / "budget.cotype")
 
 
 def test_a_run_creates_an_absent_ledger_but_not_a_totalless_one(tmp_path: Path) -> None:
@@ -740,20 +745,20 @@ def test_a_run_creates_an_absent_ledger_but_not_a_totalless_one(tmp_path: Path) 
     loose = admit.Waiting(noblock=True, maxload=0)
     with admit.admit(fresh, admit.Request(_SMALL_MB), loose, host=_QUIET):
         pass
-    assert fresh.read().total_mb == admit.default_total_mb()
+    That(fresh.read().total_mb).equals(admit.default_total_mb())
     bare = admit.Store(tmp_path / "bare")
     bare.path.write_text(f"{_HEADER}\n", encoding="utf-8")
     with pytest.raises(admit.RefusedError) as err:
         admit.acquire(bare, admit.Request(_SMALL_MB), loose, host=_QUIET)
-    assert err.value.verdict is admit.Verdict.NO_TOTAL
+    That(err.value.verdict).is_same(admit.Verdict.NO_TOTAL)
 
 
 def test_a_request_inherits_membudget_parent(monkeypatch: pytest.MonkeyPatch) -> None:
     """A request's default parent is `$MEMBUDGET_PARENT` (E3); unset or empty is top-level."""
     monkeypatch.setenv(_PARENT_VAR, "outer")
-    assert admit.Request(_SMALL_MB).parent == "outer"
+    That(admit.Request(_SMALL_MB).parent).equals("outer")
     monkeypatch.setenv(_PARENT_VAR, "")
-    assert admit.Request(_SMALL_MB).parent == admit.NO_PARENT
+    That(admit.Request(_SMALL_MB).parent).equals(admit.NO_PARENT)
 
 
 def test_admit_exports_its_lease_as_membudget_parent(tmp_path: Path) -> None:
@@ -764,11 +769,11 @@ def test_admit_exports_its_lease_as_membudget_parent(tmp_path: Path) -> None:
     load ~180 over an nproc*10 ceiling hung this arm), so a busy box read as a failing export.
     """
     store = _store(tmp_path)
-    assert _PARENT_VAR not in os.environ
+    Having(os.environ).lacks(_PARENT_VAR)
     loose = admit.Waiting(noblock=True, maxload=0)
     with admit.admit(store, admit.Request(_SMALL_MB), loose, host=_QUIET) as lease:
-        assert os.environ.get(_PARENT_VAR) == lease.lease_id
-    assert _PARENT_VAR not in os.environ
+        That(os.environ.get(_PARENT_VAR)).equals(lease.lease_id)
+    Having(os.environ).lacks(_PARENT_VAR)
 
 
 _POOL_MB = 64
@@ -791,7 +796,7 @@ def test_json_ledger_lines_read_as_the_records_they_stand_for() -> None:
         "WAIT T1 1024 4300:987700 1793900001 L1 claim:gate\n"
     )
     new = f"{_JSON_TOTAL}\n{_JSON_LEASE}\n{_JSON_WAIT}\n"
-    assert admit.parse(new) == admit.parse(old)
+    That(admit.parse(new)).equals(admit.parse(old))
 
 
 def test_a_mixed_file_parses_and_a_torn_or_unknown_json_line_is_not_fatal() -> None:
@@ -800,15 +805,15 @@ def test_a_mixed_file_parses_and_a_torn_or_unknown_json_line_is_not_fatal() -> N
     unknown = '{"kind": "future", "x": 1}'
     text = f"TOTAL_MB {_POOL_MB}\n{_JSON_LEASE}\n{torn}\n{unknown}\n# header\n"
     got = admit.parse(text)
-    assert got.total_mb == _POOL_MB
-    assert [lease.lease_id for lease in got.leases] == ["L1"]
-    assert got.extra == (unknown, "# header")
-    assert got.total_lines == 1
+    That(got.total_mb).equals(_POOL_MB)
+    That([lease.lease_id for lease in got.leases]).equals(["L1"])
+    That(got.extra).equals((unknown, "# header"))
+    That(got.total_lines).equals(1)
 
 
 def test_a_json_total_that_is_not_a_number_still_counts_as_a_claim_on_the_pool() -> None:
     """As a malformed old total does: counted, so two claims stay ambiguous, never resolved."""
     text = '{"kind": "total", "total_mb": "x"}\nTOTAL_MB 64\n'
     got = admit.parse(text)
-    assert got.total_lines == 2 + 0
-    assert got.ambiguous
+    That(got.total_lines).equals(2 + 0)
+    needed(got.ambiguous)

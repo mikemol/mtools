@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.fence import membudget_cli
 
 if TYPE_CHECKING:
@@ -19,7 +21,7 @@ if TYPE_CHECKING:
 
 
 def _rows(capsys: pytest.CaptureFixture[str]) -> list[str]:
-    assert membudget_cli.main(["describe"]) == 0
+    That(membudget_cli.main(["describe"])).equals(0)
     return capsys.readouterr().out.splitlines()
 
 
@@ -32,14 +34,16 @@ def test_describe_prints_the_defaults_and_every_verb(
     monkeypatch.setattr(membudget_cli, "CEILING_MB", membudget_cli.CEILING_MB + 1)
     monkeypatch.setattr(membudget_cli, "DEFAULT_MB", membudget_cli.DEFAULT_MB + 1)
     rows = _rows(capsys)
-    assert f"default_mb {membudget_cli.DEFAULT_MB}" in rows
-    assert f"max_mb {membudget_cli.CEILING_MB}" in rows
-    assert [r for r in rows if r.startswith("verb ")] == [f"verb {v}" for v in membudget_cli.VERBS]
+    Having(rows).contains(f"default_mb {membudget_cli.DEFAULT_MB}")
+    Having(rows).contains(f"max_mb {membudget_cli.CEILING_MB}")
+    That([r for r in rows if r.startswith("verb ")]).equals(
+        [f"verb {v}" for v in membudget_cli.VERBS]
+    )
 
 
 def test_describe_lists_itself(capsys: pytest.CaptureFixture[str]) -> None:
     """A caller can see that the client answers describe."""
-    assert "verb describe" in _rows(capsys)
+    Having(_rows(capsys)).contains("verb describe")
 
 
 def _extra(_args: Sequence[str], _ctx: membudget_cli.Context) -> int:
@@ -51,12 +55,12 @@ def test_a_verb_added_to_the_table_appears_without_editing_describe(
 ) -> None:
     """The roster is derived from the dispatch table, not copied."""
     monkeypatch.setitem(membudget_cli.VERBS, "zzz-new", _extra)
-    assert "verb zzz-new" in _rows(capsys)
+    Having(_rows(capsys)).contains("verb zzz-new")
 
 
 def test_every_row_is_a_name_and_one_value(capsys: pytest.CaptureFixture[str]) -> None:
     """Parseable by splitting on whitespace: two fields, the number rows numeric."""
     for row in _rows(capsys):
         name, value = row.split(" ")
-        assert name in {"default_mb", "max_mb", "verb"}
-        assert value.isdigit() == (name != "verb")
+        Having({"default_mb", "max_mb", "verb"}).contains(name)
+        That(value.isdigit()).equals(name != "verb")

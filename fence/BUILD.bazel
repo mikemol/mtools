@@ -62,6 +62,7 @@ py_library(
             ":fence",
             dev_requirement("pytest"),
             "//procrun:procrun",  # W2213: test_git_env starts git through procrun.capture
+            "//expect:expect",  # W4258: the tests state their checks through mikemol.expect
         ],
         imports = ["src"],
         # ⚑ Two source roots plus legacy implicit `__init__.py` files would turn `mikemol` into a
@@ -207,8 +208,12 @@ py_test(
     deps = [
         ":fence",
         dev_requirement("pytest"),
+        "//expect:expect",  # W4258: the test states its checks through mikemol.expect
     ],
     imports = ["src"],
+    # ⚑ Two source roots plus legacy implicit `__init__.py` files would turn `mikemol` into a
+    # regular package from the first root and shadow the namespace (W566), as in the tests above.
+    legacy_create_init = 0,
 )
 
 # ⚑ A py_binary SO SIBLING DISTRIBUTIONS AND OTHER REPOS CAN RUN THE FENCE AS A DECLARED TOOL.
@@ -275,6 +280,7 @@ py_binary(
         dev_requirement("mypy"),
         dev_requirement("pytest"),
         "//procrun:procrun",  # W2213: the tests import it, so mypy must resolve it
+        "//expect:expect",  # W4258: the tests import it, so mypy must resolve it
     ],
 )
 
@@ -364,7 +370,7 @@ venv_from_hub(
     python_version = "3.13.13",
     python_version_short = "3.13",
     # ⚑ The dev venv carries the sibling the tests import (W2213), so the mutation gate imports it.
-    srcs = glob(["src/mikemol/fence/**"]) + ["//procrun:procrun"],
+    srcs = glob(["src/mikemol/fence/**"]) + ["//procrun:procrun", "//expect:expect"],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

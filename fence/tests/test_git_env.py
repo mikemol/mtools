@@ -13,6 +13,7 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
 from mikemol.procrun.proc import capture
 
 from mikemol.fence import git_env
@@ -34,7 +35,7 @@ _IDENTITY = ("-c", "user.name=t", "-c", "user.email=t@t")
 
 def test_every_git_variable_is_dropped_and_nothing_else_is() -> None:
     """All `GIT_*` go (no allowlist); a name merely CONTAINING `GIT` is the kept control."""
-    assert git_env.clean_env({**_KEPT, **_DROPPED}) == _KEPT
+    That(git_env.clean_env({**_KEPT, **_DROPPED})).equals(_KEPT)
 
 
 def test_the_base_mapping_is_not_modified() -> None:
@@ -42,7 +43,7 @@ def test_the_base_mapping_is_not_modified() -> None:
     base = {**_KEPT, **_DROPPED}
     snapshot = dict(base)
     git_env.clean_env(base)
-    assert base == snapshot
+    That(base).equals(snapshot)
 
 
 def test_the_default_base_is_this_processs_environment(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -50,8 +51,8 @@ def test_the_default_base_is_this_processs_environment(monkeypatch: pytest.Monke
     monkeypatch.setenv("GIT_DIR", _DROPPED["GIT_DIR"])
     monkeypatch.setenv("MYGIT_DIR", _KEPT["MYGIT_DIR"])
     got = git_env.clean_env()
-    assert "GIT_DIR" not in got
-    assert got["MYGIT_DIR"] == _KEPT["MYGIT_DIR"]
+    Having(got).lacks("GIT_DIR")
+    That(got["MYGIT_DIR"]).equals(_KEPT["MYGIT_DIR"])
 
 
 def _git(env: dict[str, str], *args: str) -> str:
@@ -62,7 +63,7 @@ def _git(env: dict[str, str], *args: str) -> str:
 
     """
     proc = capture(["git", *args], env=env)
-    assert proc.returncode == 0, f"git {' '.join(args)}: {proc.stderr.strip()}"
+    That(proc.returncode).equals(0, f"git {' '.join(args)}: {proc.stderr.strip()}")
     return proc.stdout
 
 
@@ -95,9 +96,9 @@ def test_an_unscrubbed_fixture_commits_into_the_decoy(tmp_path: Path) -> None:
 
     ⚑ Without this arm the scrubbed arm could pass because the hazard never bit at all.
     """
-    assert _commit_under_hostile_env(tmp_path, scrub=False)
+    needed(_commit_under_hostile_env(tmp_path, scrub=False))
 
 
 def test_a_scrubbed_fixture_leaves_the_decoy_empty(tmp_path: Path) -> None:
     """THE FIX: the same commit run under `clean_env` leaves the decoy with no refs."""
-    assert not _commit_under_hostile_env(tmp_path, scrub=True)
+    holds(not _commit_under_hostile_env(tmp_path, scrub=True))

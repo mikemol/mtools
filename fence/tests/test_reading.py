@@ -14,6 +14,8 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, needed
+
 from mikemol.fence import reading
 
 if TYPE_CHECKING:
@@ -63,9 +65,9 @@ def test_a_successful_instant_query_reads_its_first_sample(tmp_path: Path) -> No
         return _OK
 
     env = _endpoints(tmp_path, {"vm": "http://store.invalid:8428/"})
-    assert reading.reader("vm", _QUERY, env, fetcher)() == _VALUE
-    assert seen[0].startswith("http://store.invalid:8428/api/v1/query?query=histogram_quantile")
-    assert " " not in seen[0]
+    That(reading.reader("vm", _QUERY, env, fetcher)()).equals(_VALUE)
+    needed(seen[0].startswith("http://store.invalid:8428/api/v1/query?query=histogram_quantile"))
+    Having(seen[0]).lacks(" ")
 
 
 def test_an_unset_missing_or_unparseable_endpoints_file_is_blind(tmp_path: Path) -> None:
@@ -79,25 +81,25 @@ def test_an_unset_missing_or_unparseable_endpoints_file_is_blind(tmp_path: Path)
     broken = tmp_path / "broken.json"
     broken.write_text("not json", encoding="utf-8")
     for env in ({}, {reading.ENV: str(tmp_path / "absent.json")}, {reading.ENV: str(broken)}):
-        assert reading.reader("vm", _QUERY, env, fetcher)() is None
-    assert calls == []
+        That(reading.reader("vm", _QUERY, env, fetcher)()).is_same(None)
+    That(calls).equals([])
 
 
 def test_an_unknown_name_or_a_foreign_scheme_is_blind(tmp_path: Path) -> None:
     """A name the host does not map, a file:// URL, an ftp:// URL and a bare word are refused."""
     mapping = {"files": "file:///etc/passwd", "ftp": "ftp://x/", "bare": "store"}
     env = _endpoints(tmp_path, mapping)
-    assert reading.endpoint_url("absent", env) is None
-    assert reading.endpoint_url("files", env) is None
-    assert reading.endpoint_url("ftp", env) is None
-    assert reading.endpoint_url("bare", env) is None
+    That(reading.endpoint_url("absent", env)).is_same(None)
+    That(reading.endpoint_url("files", env)).is_same(None)
+    That(reading.endpoint_url("ftp", env)).is_same(None)
+    That(reading.endpoint_url("bare", env)).is_same(None)
 
 
 def test_a_non_object_endpoints_file_is_blind(tmp_path: Path) -> None:
     """A JSON list is not a name-to-url map."""
     path = tmp_path / "list.json"
     path.write_text("[1, 2]", encoding="utf-8")
-    assert reading.endpoint_url("vm", {reading.ENV: str(path)}) is None
+    That(reading.endpoint_url("vm", {reading.ENV: str(path)})).is_same(None)
 
 
 def test_a_failed_query_or_an_empty_or_odd_answer_is_blind() -> None:
@@ -115,14 +117,14 @@ def test_a_failed_query_or_an_empty_or_odd_answer_is_blind() -> None:
         {"status": "success", "data": {"result": [{"value": [1.0, "soon"]}]}},
         {"status": "success", "data": "x"},
     ]
-    assert [reading.value_of(case) for case in cases] == [None] * len(cases)
-    assert reading.value_of(_OK) == _VALUE
+    That([reading.value_of(case) for case in cases]).equals([None] * len(cases))
+    That(reading.value_of(_OK)).equals(_VALUE)
 
 
 def test_a_fetcher_that_found_nothing_is_blind(tmp_path: Path) -> None:
     """A transport failure arrives as None and stays None."""
     env = _endpoints(tmp_path, {"vm": "http://store.invalid:8428"})
-    assert reading.reader("vm", _QUERY, env, _nothing)() is None
+    That(reading.reader("vm", _QUERY, env, _nothing)()).is_same(None)
 
 
 class _StoreHandler(BaseHTTPRequestHandler):
@@ -146,10 +148,10 @@ def test_the_real_fetch_reads_a_server_and_a_dead_port_is_blind() -> None:
     base = f"http://{_LOOPBACK}:{server.server_address[1]}"
     url = reading.query_url(base, _QUERY)
     try:
-        assert reading.value_of(reading.fetch(url, _TIMEOUT_S)) == _VALUE
-        assert reading.value_of(reading.fetch(f"{base}/nope?x=1", _TIMEOUT_S)) is None
+        That(reading.value_of(reading.fetch(url, _TIMEOUT_S))).equals(_VALUE)
+        That(reading.value_of(reading.fetch(f"{base}/nope?x=1", _TIMEOUT_S))).is_same(None)
     finally:
         server.shutdown()
         server.server_close()
         thread.join()
-    assert reading.fetch(url, _TIMEOUT_S) is None
+    That(reading.fetch(url, _TIMEOUT_S)).is_same(None)
