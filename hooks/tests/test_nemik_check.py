@@ -1,25 +1,31 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Mike Mol
-"""The nemik-check context hook: this repo's rows only, a failed reader said, no refusal.
+"""The nemik-check context hook: a stored result's rows for this repo, its age, no computation.
 
-⚑ THE READER IS FAKE, A SHELL SCRIPT UNDER `tmp_path` that prints a canned report, and the module's
-own subprocess runs it, so no test here spawns anything itself. Each witness sets the project, the
-temp directory, PATH and NEMIK_CHECK under `tmp_path`, so none reads the developer's real queues,
-real digests or real reader. The project's basename is the repo the hook reports on.
+⚑ THE PROMPT NEVER COMPUTES (W4342). No witness here lets the hook run a reader: the result is
+written straight into the store the way a refresh would leave it, and the detached start is a
+recorder handed to `main`. Each witness sets the project and the temp directory under `tmp_path`,
+so none reads the developer's real queues or real store. The project's basename is the repo the
+hook reports on. The one witness that runs a reader runs it in `nemik_refresh`, in a thread, to
+show the hook returning while a reader is still held.
 """
 
 from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 import tempfile
-from pathlib import Path
+import threading
 from typing import TYPE_CHECKING
 
-from mikemol.hooks import entry, hook_argv, nemik_check
+from mikemol.hooks import entry, hook_argv, nemik_check, nemik_refresh, nemik_store
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from pathlib import Path
+
     import pytest
 
 REPO = "myrepo"
@@ -35,9 +41,28 @@ REPORT = (
     f"{HEADER}\n{WARN}\n{WARN2}\nOK        omega\n{OTHER_ROW}\n"
 )
 SHA256_HEX_LENGTH = 64
-TIMEOUT = 20.0
-SHORT = 0.3
-RC_THREE = 3
+T0 = 1_700_000_000.0
+FENCE_BODY = 'while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do shift; done\nshift\nexec "$@"\n'
+
+
+class _Starts:
+    """A recorder for the detached refresh the hook starts."""
+
+    def __init__(self, *, refuse: bool = False) -> None:
+        """Record starts; with `refuse`, fail them as a host that cannot spawn would."""
+        self.argvs: list[list[str]] = []
+        self.refuse = refuse
+
+    def __call__(self, argv: Sequence[str]) -> None:
+        """Record one start, or refuse it.
+
+        Raises:
+            OSError: when constructed to refuse, as a host that cannot spawn does.
+
+        """
+        if self.refuse:
+            raise OSError
+        self.argvs.append(list(argv))
 
 
 def _script(path: Path, body: str) -> Path:
@@ -53,59 +78,46 @@ def _script(path: Path, body: str) -> Path:
     return path
 
 
-def _setup(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, report: str | None, *, exit_code: int = 0
-) -> Path:
-    """Build the project, a fake reader printing `report`, and the environment pointing at both.
+def _setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Build the project with a queue file and point the temp directory under `tmp_path`.
 
     Returns:
         the project directory, whose basename is REPO.
 
     """
     project = tmp_path / "fleet" / REPO
-    project.mkdir(parents=True)
-    empty = tmp_path / "emptybin"
-    empty.mkdir(exist_ok=True)
+    (project / ".claude").mkdir(parents=True)
+    (project / ".claude" / "paths-forward.json").write_text("{}", encoding="utf-8")
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(project))
-    monkeypatch.setenv("PATH", str(empty))
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
-    if report is None:
-        monkeypatch.delenv("NEMIK_CHECK", raising=False)
-        return project
-    canned = tmp_path / "report.txt"
-    canned.write_text(report, encoding="utf-8")
-    # ⚑ THE FAKE HONOURS --since LIKE THE REAL READER (nemik:W766): with a saved digest it prints
-    # this repo's header and only the indented rows the digest lacks, then a count; without one it
-    # prints the whole report; either way it saves the report in the file.
-    body = (
-        'since=""\n'
-        'while [ "$#" -gt 0 ]; do\n'
-        '  if [ "$1" = "--since" ]; then since="$2"; fi\n'
-        "  shift\n"
-        "done\n"
-        f"canned='{canned}'\n"
-        'if [ -n "$since" ] && [ -f "$since" ]; then\n'
-        '  new=$(/bin/grep -vxFf "$since" "$canned" | /bin/grep "^ ")\n'
-        f'  if [ -n "$new" ]; then echo "{HEADER}"; echo "$new"; fi\n'
-        '  echo "unchanged lines not shown"\n'
-        "else\n"
-        '  /bin/cat "$canned"\n'
-        "fi\n"
-        'if [ -n "$since" ]; then /bin/mkdir -p "$(/usr/bin/dirname "$since")"; '
-        '/bin/cp "$canned" "$since"; fi\n'
-        f"exit {exit_code}\n"
-    )
-    reader = _script(tmp_path / "reader", body)
-    monkeypatch.setenv("NEMIK_CHECK", str(reader))
     return project
+
+
+def _store(project: Path, output: str = REPORT, *, why: str = "", stale: bool = False) -> None:
+    """Store a result the way a refresh leaves it, current or behind the queues.
+
+    A non-empty `why` stores a failure; otherwise the output is stored. The result is made at T0;
+    the hook's clock in these witnesses is whatever the test passes.
+    """
+    queues = nemik_store.queue_signature(project.parent)
+    assert not isinstance(queues, nemik_store.Unreadable)
+    if stale:
+        queues[REPO] = [0, 0, 0]
+    stored: nemik_store.Result
+    if why:
+        stored = nemik_store.Failed(T0, queues, why, cpu_s=2.0)
+    else:
+        stored = nemik_store.Fresh(T0, queues, output, cpu_s=2.0)
+    assert nemik_store.write_stored(stored)
 
 
 def _run(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     event: str | None,
+    starts: _Starts,
     session: str = "sess-1",
-    timeout: float = TIMEOUT,
 ) -> tuple[int, str, str]:
     """Drive main with one payload on stdin.
 
@@ -117,7 +129,7 @@ def _run(
     if event is not None:
         record["hook_event_name"] = event
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(record)))
-    rc = nemik_check.main(timeout)
+    rc = nemik_check.main(starts)
     got = capsys.readouterr()
     return rc, got.out, got.err
 
@@ -143,40 +155,45 @@ def _context(out: str) -> str:
     return _envelope(out)["hookSpecificOutput"]["additionalContext"]
 
 
-def test_this_repos_rows_are_quoted_and_another_repos_rows_are_not(
+def test_this_repos_rows_are_quoted_with_the_result_age_and_neighbours_rows_are_not(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The rows under this repo's header reach the model verbatim; neighbours' rows do not."""
-    _setup(tmp_path, monkeypatch, REPORT)
-    rc, out, err = _run(monkeypatch, capsys, "SessionStart")
+    """The stored rows under this repo's header reach the model, with when they were made."""
+    _store(_setup(tmp_path, monkeypatch))
+    starts = _Starts()
+    rc, out, err = _run(monkeypatch, capsys, "SessionStart", starts)
     assert (rc, err) == (0, "")
     assert _envelope(out)["hookSpecificOutput"]["hookEventName"] == "SessionStart"
     context = _context(out)
     assert WARN in context
     assert WARN2 in context
-    assert REPO in context
     assert OTHER_ROW not in context
     assert "alpha" not in context
     assert "omega" not in context
     assert "provenance" not in context
     assert "A Warning is not cosmetic" in context
-    assert "fix them" in context
+    assert "the stored result is as of 2023-11-14T22:13:20Z" in context
+    assert "old." in context
+    assert "STALE" not in context
+    assert starts.argvs == []
 
 
-def test_a_clean_repo_is_silent(
+def test_a_current_clean_result_is_silent_and_starts_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A header with no indented row beneath it produces no output."""
-    _setup(tmp_path, monkeypatch, f"provenance: x\n{HEADER}\nOK        zeta\n{OTHER_ROW}\n")
-    assert _run(monkeypatch, capsys, "SessionStart") == (0, "", "")
+    """A header with no indented row beneath it, current, produces no output and no refresh."""
+    _store(_setup(tmp_path, monkeypatch), f"provenance: x\n{HEADER}\nOK        zeta\n{OTHER_ROW}\n")
+    starts = _Starts()
+    assert _run(monkeypatch, capsys, "SessionStart", starts) == (0, "", "")
+    assert starts.argvs == []
 
 
-def test_a_repo_absent_from_the_output_is_silent(
+def test_a_repo_absent_from_the_stored_output_is_silent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A reader that does not mention this repo says nothing about it, and the hook is silent."""
-    _setup(tmp_path, monkeypatch, f"OK        alpha\n{OTHER_ROW}\n")
-    assert _run(monkeypatch, capsys, "SessionStart") == (0, "", "")
+    """A stored result that does not mention this repo says nothing about it."""
+    _store(_setup(tmp_path, monkeypatch), f"OK        alpha\n{OTHER_ROW}\n")
+    assert _run(monkeypatch, capsys, "SessionStart", _Starts()) == (0, "", "")
 
 
 def test_violates_rows_and_header_are_quoted(
@@ -184,133 +201,174 @@ def test_violates_rows_and_header_are_quoted(
 ) -> None:
     """A VIOLATES header and VIOLATES rows are handed over like warnings."""
     header = f"VIOLATES  {REPO}"
-    _setup(tmp_path, monkeypatch, f"{header}\n{VIOL}\n")
-    context = _context(_run(monkeypatch, capsys, "UserPromptSubmit")[1])
+    _store(_setup(tmp_path, monkeypatch), f"{header}\n{VIOL}\n")
+    context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", _Starts())[1])
     assert header in context
     assert VIOL in context
 
 
-def test_the_reader_is_run_with_the_fleet_root_as_one_word(
+def test_no_stored_result_is_said_as_unknown_and_starts_one_detached_refresh(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The reader receives `--root <project parent>`; the argv holds exactly that."""
-    _setup(tmp_path, monkeypatch, "")
-    argv_file = tmp_path / "argv.txt"
-    _script(tmp_path / "reader", f"printf '%s|' \"$@\" > '{argv_file}'\n")
-    _run(monkeypatch, capsys, "SessionStart")
-    since = tmp_path / "tmp" / "mikemol-nemik-check" / "sess-1.since"
-    argv = f"--root|{tmp_path / 'fleet'}|--digest|--since|{since}|"
-    assert argv_file.read_text(encoding="utf-8") == argv
-
-
-def test_a_reader_that_predates_since_is_run_again_without_it_and_nothing_is_failed(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """W1773: argparse's exit 2 on --since degrades to the full digest, as the old hook read it."""
-    _setup(tmp_path, monkeypatch, "")
-    canned = tmp_path / "report.txt"
-    canned.write_text(REPORT, encoding="utf-8")
-    old_reader = (
-        'for arg in "$@"; do\n'
-        '  if [ "$arg" = "--since" ]; then\n'
-        "    echo 'nemik-check: error: unrecognized arguments: --since x' >&2\n"
-        "    exit 2\n"
-        "  fi\n"
-        "done\n"
-        f"/bin/cat '{canned}'\n"
-    )
-    _script(tmp_path / "reader", old_reader)
-    first = _run(monkeypatch, capsys, "SessionStart")
-    assert WARN in _context(first[1])
-    assert "COULD NOT RUN" not in _context(first[1])
-    assert not first[2]
-    assert _run(monkeypatch, capsys, "UserPromptSubmit") == (0, "", "")
-
-
-def test_a_session_without_a_usable_id_gets_no_since_file() -> None:
-    """The guard is the digest's: an id that is not a plain token means the reader is run bare."""
-    assert nemik_check.since_path("../escape") is None
-    assert nemik_check.since_path("") is None
-    assert nemik_check.reader_argv("r", Path("/f"), None) == ["r", "--root", "/f", "--digest"]
-
-
-def test_a_repeated_delta_is_emitted_again_because_the_reader_owns_the_dedupe(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """A row that appears, goes, and appears again is the same delta text twice: both are shown."""
-    _setup(tmp_path, monkeypatch, REPORT)
-    assert _run(monkeypatch, capsys, "SessionStart")[1]
-    with_new = REPORT.replace(WARN2, WARN2 + "\n" + NEWROW)
-    report = tmp_path / "report.txt"
-    report.write_text(with_new, encoding="utf-8")
-    first = _run(monkeypatch, capsys, "UserPromptSubmit")
-    assert NEWROW in _context(first[1])
-    assert WARN not in _context(first[1])
-    report.write_text(REPORT, encoding="utf-8")
-    assert _run(monkeypatch, capsys, "UserPromptSubmit") == (0, "", "")
-    report.write_text(with_new, encoding="utf-8")
-    again = _run(monkeypatch, capsys, "UserPromptSubmit")
-    assert NEWROW in _context(again[1])
-
-
-def test_absent_reader_says_so_and_does_not_claim_the_queue_is_clean(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """With no env reader, none on PATH and no sibling venv, the notice is said on both channels."""
-    _setup(tmp_path, monkeypatch, None)
-    rc, out, err = _run(monkeypatch, capsys, "SessionStart")
+    """With nothing stored the notice says UNKNOWN, not clean, on both channels; a run starts."""
+    project = _setup(tmp_path, monkeypatch)
+    starts = _Starts()
+    rc, out, err = _run(monkeypatch, capsys, "SessionStart", starts)
     context = _context(out)
     assert rc == 0
-    assert "COULD NOT RUN" in context
-    assert "not on PATH" in context
-    assert "not a statement that the queue is clean" in context
+    assert "no stored `nemik-check` result exists yet" in context
+    assert "UNKNOWN, not clean" in context
+    assert "a background run was started" in context
+    assert "(no result has been stored)" in context
     assert err == context + "\n"
+    assert starts.argvs == [nemik_refresh.refresh_argv(project.parent)]
 
 
-def test_nonzero_reader_with_no_block_says_so_with_its_first_stderr_line(
+def test_a_refresh_that_cannot_be_started_is_said_so(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A reader that exits non-zero and shows no block for this repo is a failure, not empty."""
-    _setup(tmp_path, monkeypatch, "")
-    _script(tmp_path / "reader", f"/bin/echo 'bad root' >&2\nexit {RC_THREE}\n")
-    rc, out, err = _run(monkeypatch, capsys, "SessionStart")
-    assert rc == 0
-    assert "COULD NOT RUN (exited 3: bad root)" in _context(out)
-    assert err.startswith("nemik: the check of this repo's queue COULD NOT RUN")
+    """A host that cannot spawn the child is told to run the reader by hand."""
+    _setup(tmp_path, monkeypatch)
+    context = _context(_run(monkeypatch, capsys, "SessionStart", _Starts(refuse=True))[1])
+    assert "a background run could not be started; run it by hand" in context
+    assert "was started" not in context
 
 
-def test_nonzero_reader_with_this_repos_block_is_still_output(
+def test_a_malformed_stored_result_reads_as_none_and_starts_a_refresh(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A reader that exits 1 because some repo violates still has this repo's rows read."""
-    _setup(tmp_path, monkeypatch, REPORT, exit_code=1)
-    rc, out, err = _run(monkeypatch, capsys, "SessionStart")
-    assert (rc, err) == (0, "")
-    context = _context(out)
+    """A store that cannot be read is no result, never a clean one."""
+    _setup(tmp_path, monkeypatch)
+    nemik_store.result_path().parent.mkdir(parents=True)
+    nemik_store.result_path().write_text("{", encoding="utf-8")
+    starts = _Starts()
+    context = _context(_run(monkeypatch, capsys, "SessionStart", starts)[1])
+    assert "UNKNOWN, not clean" in context
+    assert "(the stored result is not JSON)" in context
+    assert len(starts.argvs) == 1
+
+
+def test_a_missing_result_is_said_once_per_session_but_a_refresh_is_started_every_prompt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The notice is not repeated; the refresh start is, and the refresh's own lock dedupes it."""
+    _setup(tmp_path, monkeypatch)
+    starts = _Starts()
+    first = _run(monkeypatch, capsys, "UserPromptSubmit", starts)
+    second = _run(monkeypatch, capsys, "UserPromptSubmit", starts)
+    assert first[1]
+    assert first[2]
+    assert second == (0, "", "")
+    assert len(starts.argvs) == len("ab")
+
+
+def test_a_result_behind_the_queues_is_quoted_marked_stale_and_starts_a_refresh(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The old rows are still shown, with STALE and the age, and one refresh is started."""
+    project = _setup(tmp_path, monkeypatch)
+    _store(project, stale=True)
+    starts = _Starts()
+    context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])
     assert WARN in context
-    assert "COULD NOT RUN" not in context
+    assert "a queue has changed or cannot be read since: STALE, a refresh runs" in context
+    assert starts.argvs == [nemik_refresh.refresh_argv(project.parent)]
 
 
-def test_timeout_says_so(
+def test_a_queue_that_cannot_be_read_makes_the_result_stale_and_starts_a_refresh(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A reader that outlives the bound is killed and reported, never read as clean."""
-    _setup(tmp_path, monkeypatch, "")
-    _script(tmp_path / "reader", "exec /bin/sleep 30\n")
-    rc, out, _ = _run(monkeypatch, capsys, "SessionStart", timeout=SHORT)
+    """Host review of W4342 r2: an unreadable key is never current, so a refresh runs."""
+    project = _setup(tmp_path, monkeypatch)
+    _store(project)
+    sealed = project.parent / "other" / ".claude"
+    (sealed / "paths-forward.json").parent.mkdir(parents=True)
+    (sealed / "paths-forward.json").write_text("{}", encoding="utf-8")
+    _store(project)
+    sealed.chmod(0)
+    starts = _Starts()
+    try:
+        context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])
+    finally:
+        sealed.chmod(0o755)
+    assert "STALE" in context
+    assert WARN in context
+    assert len(starts.argvs) == 1
+
+
+def test_a_queue_written_after_the_result_makes_it_stale(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A write to ANY repo's queue, not only this one's, moves the key, so the result is stale."""
+    project = _setup(tmp_path, monkeypatch)
+    _store(project)
+    other = project.parent / "other" / ".claude" / "paths-forward.json"
+    other.parent.mkdir(parents=True)
+    other.write_text("{}", encoding="utf-8")
+    starts = _Starts()
+    assert "STALE" in _context(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])
+    assert len(starts.argvs) == 1
+
+
+def test_a_stale_result_with_no_rows_for_this_repo_says_so_once_and_then_quiet_again_says_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Stale and clean is not silent; once current and clean it is, and it can be said again."""
+    project = _setup(tmp_path, monkeypatch)
+    clean = f"{HEADER}\nOK        zeta\n"
+    _store(project, clean, stale=True)
+    starts = _Starts()
+    first = _run(monkeypatch, capsys, "UserPromptSubmit", starts)
+    assert "no finding for this repo was stored" in _context(first[1])
+    assert not _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+    _store(project, clean)
+    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts) == (0, "", "")
+    _store(project, clean, stale=True)
+    assert "no finding for this repo was stored" in _context(
+        _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+    )
+
+
+def test_a_current_stored_failure_is_said_not_retried_and_not_read_as_clean(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A failure matching the queues is printed with its age and starts nothing until they move."""
+    project = _setup(tmp_path, monkeypatch)
+    _store(project, why="exited 3: bad root")
+    starts = _Starts()
+    rc, out, err = _run(monkeypatch, capsys, "SessionStart", starts)
+    context = _context(out)
     assert rc == 0
-    assert "COULD NOT RUN (timed out after 0.3 s)" in _context(out)
+    assert "COULD NOT RUN (exited 3: bad root)" in context
+    assert "not a statement that the queue is clean" in context
+    assert "as of" in context
+    assert err == context + "\n"
+    assert starts.argvs == []
+
+
+def test_a_stored_failure_behind_the_queues_starts_a_refresh(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Once a queue changes the failure is not final: the next prompt starts a run."""
+    project = _setup(tmp_path, monkeypatch)
+    _store(project, why="no reader", stale=True)
+    starts = _Starts()
+    assert "COULD NOT RUN (no reader)" in _context(
+        _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+    )
+    assert len(starts.argvs) == 1
 
 
 def test_the_event_filter_accepts_two_events_and_ignores_the_rest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """SessionStart and UserPromptSubmit emit; Stop, a tool event and no event are ignored."""
-    _setup(tmp_path, monkeypatch, REPORT)
+    _store(_setup(tmp_path, monkeypatch))
     assert nemik_check.EVENTS == ("SessionStart", "UserPromptSubmit")
+    starts = _Starts()
     for event in ("Stop", "PreToolUse", None):
-        assert _run(monkeypatch, capsys, event) == (0, "", "")
-    prompt = _run(monkeypatch, capsys, "UserPromptSubmit", session="fresh")
+        assert _run(monkeypatch, capsys, event, starts) == (0, "", "")
+    prompt = _run(monkeypatch, capsys, "UserPromptSubmit", starts, session="fresh")
     assert _envelope(prompt[1])["hookSpecificOutput"]["hookEventName"] == "UserPromptSubmit"
 
 
@@ -318,36 +376,88 @@ def test_a_prompt_repeating_the_last_emission_is_silent_until_the_rows_change(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The flood guard: SessionStart emits, the next identical prompt does not, a change does."""
-    _setup(tmp_path, monkeypatch, REPORT)
-    assert _run(monkeypatch, capsys, "SessionStart")[1]
-    assert _run(monkeypatch, capsys, "UserPromptSubmit") == (0, "", "")
-    assert _run(monkeypatch, capsys, "SessionStart")[1]
-    changed_report = REPORT.replace(WARN2, WARN2 + "\n" + NEWROW)
-    (tmp_path / "report.txt").write_text(changed_report, encoding="utf-8")
-    changed = _run(monkeypatch, capsys, "UserPromptSubmit")
+    project = _setup(tmp_path, monkeypatch)
+    _store(project)
+    starts = _Starts()
+    assert _run(monkeypatch, capsys, "SessionStart", starts)[1]
+    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts) == (0, "", "")
+    assert _run(monkeypatch, capsys, "SessionStart", starts)[1]
+    _store(project, REPORT.replace(WARN2, WARN2 + "\n" + NEWROW))
+    changed = _run(monkeypatch, capsys, "UserPromptSubmit", starts)
     assert NEWROW in _context(changed[1])
 
 
-def test_a_failure_notice_is_said_once_per_session(
+def test_an_older_result_with_the_same_rows_is_not_repeated_because_the_age_is_not_in_the_key(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The same failure on the next prompt adds nothing; the stderr line is not repeated."""
-    _setup(tmp_path, monkeypatch, None)
-    first = _run(monkeypatch, capsys, "UserPromptSubmit")
-    second = _run(monkeypatch, capsys, "UserPromptSubmit")
-    assert first[1]
-    assert first[2]
-    assert second == (0, "", "")
+    """The age changes every prompt; a prompt whose rows did not change stays silent."""
+    project = _setup(tmp_path, monkeypatch)
+    _store(project)
+    starts = _Starts()
+    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+    _store(project, stale=True)
+    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts) == (0, "", "")
+
+
+def test_a_row_that_goes_away_and_comes_back_is_said_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The quiet between is recorded, so the same rows after it are a new emission."""
+    project = _setup(tmp_path, monkeypatch)
+    _store(project)
+    starts = _Starts()
+    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+    _store(project, f"{HEADER}\n")
+    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts) == (0, "", "")
+    _store(project)
+    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+
+
+def test_the_prompt_returns_while_a_reader_is_still_held_and_the_refresh_stores_after(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A refresh holds its reader on a FIFO; the hook returns meanwhile, saying none is stored."""
+    project = _setup(tmp_path, monkeypatch)
+    up, go = tmp_path / "up", tmp_path / "go"
+    os.mkfifo(up)
+    os.mkfifo(go)
+    up_fd, go_fd = os.open(up, os.O_RDWR), os.open(go, os.O_RDWR)
+    report = tmp_path / "report.txt"
+    report.write_text(REPORT, encoding="utf-8")
+    reader = f"echo up > '{up}'\nread held < '{go}'\n/bin/cat '{report}'\n"
+    monkeypatch.setenv("NEMIK_CHECK", str(_script(tmp_path / "reader", reader)))
+    monkeypatch.setenv("MIKEMOL_FENCE", str(_script(tmp_path / "fence", FENCE_BODY)))
+    monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+
+    def refresh() -> None:
+        nemik_refresh.refresh(project.parent, _Starts())
+
+    refresher = threading.Thread(target=refresh)
+    refresher.start()
+    try:
+        os.read(up_fd, len("up\n"))
+        rc, out, _ = _run(monkeypatch, capsys, "UserPromptSubmit", _Starts())
+        assert rc == 0
+        assert "UNKNOWN, not clean" in _context(out)
+    finally:
+        os.write(go_fd, b"go\n")
+        refresher.join()
+        os.close(up_fd)
+        os.close(go_fd)
+    stored = nemik_store.read_stored()
+    assert isinstance(stored, nemik_store.Fresh)
+    assert stored.output == REPORT
 
 
 def test_main_exits_zero_and_stays_silent_on_a_garbage_payload(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Unparseable and non-object payloads carry no event, so nothing is emitted."""
-    _setup(tmp_path, monkeypatch, REPORT)
+    _store(_setup(tmp_path, monkeypatch))
     for raw in ("not json", "[1, 2]", ""):
         monkeypatch.setattr(sys, "stdin", io.StringIO(raw))
-        assert nemik_check.main() == 0
+        assert nemik_check.main(_Starts()) == 0
         assert not capsys.readouterr().out
 
 
@@ -368,82 +478,6 @@ def test_project_dir_prefers_the_env_and_falls_back_to_cwd(
     monkeypatch.delenv("CLAUDE_PROJECT_DIR")
     monkeypatch.chdir(tmp_path)
     assert nemik_check.project_dir() == tmp_path
-
-
-def test_is_runnable_wants_an_executable_file(tmp_path: Path) -> None:
-    """A file with the execute bit is runnable; a plain file and a directory are not."""
-    assert nemik_check.is_runnable(_script(tmp_path / "x", "exit 0\n"))
-    plain = tmp_path / "plain"
-    plain.write_text("x", encoding="utf-8")
-    assert not nemik_check.is_runnable(plain)
-    assert not nemik_check.is_runnable(tmp_path)
-
-
-def test_find_reader_prefers_env_then_path_then_none_and_never_a_sibling_checkout(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """W1774: the two places in their order; a runnable reader in a sibling checkout is ignored."""
-    sibling = _script(tmp_path / "fleet" / "nemik" / ".venv" / "bin" / "nemik-check", "exit 0\n")
-    on_path = _script(tmp_path / "pathbin" / "nemik-check", "exit 0\n")
-    named = _script(tmp_path / "named", "exit 0\n")
-    monkeypatch.setenv("PATH", str(on_path.parent))
-    monkeypatch.setenv("NEMIK_CHECK", str(named))
-    assert nemik_check.find_reader() == str(named)
-    monkeypatch.delenv("NEMIK_CHECK")
-    assert nemik_check.find_reader() == str(on_path)
-    monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
-    assert sibling.exists()
-    assert nemik_check.find_reader() is None
-
-
-def test_find_reader_skips_a_non_executable_env_file(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """An env-named file without the execute bit is not a reader; the search goes on."""
-    project = tmp_path / "fleet" / REPO
-    project.mkdir(parents=True)
-    named = _script(tmp_path / "named", "exit 0\n")
-    named.chmod(0o644)
-    monkeypatch.setenv("NEMIK_CHECK", str(named))
-    monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
-    assert nemik_check.find_reader() is None
-
-
-def test_reader_argv_is_constants_plus_the_root_as_one_word(tmp_path: Path) -> None:
-    """The argv is a list, the root is one element, and nothing is shell-joined."""
-    root = tmp_path / "a b"
-    assert nemik_check.reader_argv("/r", root) == ["/r", "--root", str(root), "--digest"]
-
-
-def test_run_reader_reports_ok_nonzero_timeout_and_unstartable(tmp_path: Path) -> None:
-    """The four outcomes of one bounded run; a non-zero exit still carries its stdout."""
-    ok = _script(tmp_path / "ok", "/bin/echo hi\n")
-    assert nemik_check.run_reader(str(ok), tmp_path, TIMEOUT) == ("hi\n", "")
-    bad = _script(tmp_path / "bad", "/bin/echo out\nexit 2\n")
-    assert nemik_check.run_reader(str(bad), tmp_path, TIMEOUT) == ("out\n", "exited 2")
-    slow = _script(tmp_path / "slow", "exec /bin/sleep 30\n")
-    assert nemik_check.run_reader(str(slow), tmp_path, SHORT) == (None, "timed out after 0.3 s")
-    missing = nemik_check.run_reader(str(tmp_path / "no-such"), tmp_path, TIMEOUT)
-    assert missing[0] is None
-    assert missing[1].startswith("could not start:")
-
-
-def test_a_failing_reader_reports_its_last_stderr_lines_so_the_exception_shows(
-    tmp_path: Path,
-) -> None:
-    """W1497: a traceback's first line is only the word Traceback; its last lines name the error."""
-    body = (
-        "echo 'Traceback (most recent call last):' >&2\n"
-        "echo '  File \"x.py\", line 1, in main' >&2\n"
-        "echo '    raise ValueError(1)' >&2\n"
-        "echo 'ValueError: boom' >&2\n"
-        "exit 1\n"
-    )
-    bad = _script(tmp_path / "trace", body)
-    _out, why = nemik_check.run_reader(str(bad), tmp_path, TIMEOUT)
-    assert why == 'exited 1: File "x.py", line 1, in main / raise ValueError(1) / ValueError: boom'
-    quiet = _script(tmp_path / "quiet", "exit 3\n")
-    assert nemik_check.run_reader(str(quiet), tmp_path, TIMEOUT) == ("", "exited 3")
 
 
 def test_is_header_of_wants_a_status_word_and_exactly_the_repo() -> None:
@@ -482,22 +516,17 @@ def test_failure_notice_names_the_reason_and_refuses_the_clean_reading() -> None
     assert "run `nemik-check` by hand" in got
 
 
-def test_build_context_distinguishes_silent_rows_and_failure(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A clean block is silent, rows are context, an unreadable run is a flagged notice."""
-    project = _setup(tmp_path, monkeypatch, f"{HEADER}\n")
-    assert nemik_check.build_context(project, TIMEOUT) == ("", False)
-    (tmp_path / "report.txt").write_text(REPORT, encoding="utf-8")
-    assert nemik_check.build_context(project, TIMEOUT) == (
-        nemik_check.context_for(REPO, HEADER, [WARN, WARN2]),
-        False,
+def test_the_age_line_says_when_and_how_old_and_whether_the_queues_moved() -> None:
+    """A current result says its time and age; a stale one adds STALE and that a refresh runs."""
+    stored = nemik_store.Fresh(T0, {}, "", cpu_s=0.0)
+    current = nemik_check.age_line(stored, T0 + 125, current=True)
+    assert current == "nemik: the stored result is as of 2023-11-14T22:13:20Z, 2 min old."
+    stale = nemik_check.age_line(stored, T0 + 125, current=False)
+    assert stale.endswith(
+        "2 min old, and a queue has changed or cannot be read since: STALE, a refresh runs."
     )
-    _script(tmp_path / "reader", "exit 1\n")
-    assert nemik_check.build_context(project, TIMEOUT) == (
-        nemik_check.failure_notice("exited 1"),
-        True,
-    )
+    failed = nemik_store.Failed(T0, {}, "why", cpu_s=0.0)
+    assert nemik_check.age_line(failed, T0 + 125, current=True) == current
 
 
 def test_digest_path_is_per_session_and_refuses_an_unusable_id(
@@ -545,7 +574,7 @@ def test_the_console_entry_refuses_an_argument_and_runs_without_one(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The entry point goes through the argv contract, then runs the hook."""
-    _setup(tmp_path, monkeypatch, REPORT)
+    _store(_setup(tmp_path, monkeypatch))
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-nemik-check", "--help"])
     assert entry.nemik_check_main() == hook_argv.EXIT_REFUSED
     assert "refusing argument(s)" in capsys.readouterr().err
@@ -553,141 +582,3 @@ def test_the_console_entry_refuses_an_argument_and_runs_without_one(
     monkeypatch.setattr(sys, "stdin", io.StringIO('{"hook_event_name": "SessionStart"}'))
     assert entry.nemik_check_main() == 0
     assert WARN in _context(capsys.readouterr().out)
-
-
-def _stateful(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, exit_code: int = 0, queue: bool = True
-) -> tuple[Path, Path]:
-    """Build a project whose fake reader counts its spawns, with an optional queue file.
-
-    Returns:
-        (project, counter file): the counter holds one `x` per reader spawn.
-
-    """
-    project = _setup(tmp_path, monkeypatch, REPORT, exit_code=exit_code)
-    if queue:
-        (project / ".claude").mkdir()
-        (project / ".claude" / "paths-forward.json").write_text("{}", encoding="utf-8")
-    counter = tmp_path / "counter.txt"
-    _script(
-        tmp_path / "reader",
-        f"printf x >> '{counter}'\n/bin/cat '{tmp_path / 'report.txt'}'\nexit {exit_code}\n",
-    )
-    return project, counter
-
-
-def _spawns(counter: Path) -> int:
-    """Count the reader spawns recorded so far.
-
-    Returns:
-        the number of spawns.
-
-    """
-    return len(counter.read_text(encoding="utf-8")) if counter.exists() else 0
-
-
-def test_an_unchanged_queue_file_means_the_next_prompt_does_not_spawn_the_reader(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """After a successful run, a prompt with a byte-identical queue file is silent, no spawn."""
-    _, counter = _stateful(tmp_path, monkeypatch)
-    assert _run(monkeypatch, capsys, "UserPromptSubmit")[1]
-    assert _spawns(counter) == 1
-    assert _run(monkeypatch, capsys, "UserPromptSubmit") == (0, "", "")
-    assert _spawns(counter) == 1
-
-
-def test_a_changed_queue_file_means_the_next_prompt_spawns_the_reader(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """A queue file that differs from the recorded one runs the reader again."""
-    project, counter = _stateful(tmp_path, monkeypatch)
-    _run(monkeypatch, capsys, "UserPromptSubmit")
-    (project / ".claude" / "paths-forward.json").write_text('{"a": 1}', encoding="utf-8")
-    _run(monkeypatch, capsys, "UserPromptSubmit")
-    assert _spawns(counter) == len("xx")
-
-
-def test_session_start_always_spawns_the_reader(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """SessionStart ignores the recorded queue digest."""
-    _, counter = _stateful(tmp_path, monkeypatch)
-    _run(monkeypatch, capsys, "SessionStart")
-    assert _run(monkeypatch, capsys, "SessionStart")[1]
-    assert _spawns(counter) == len("xx")
-
-
-def test_a_missing_queue_file_never_skips_the_reader(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """Without a readable queue file there is nothing to compare, so every prompt spawns."""
-    _, counter = _stateful(tmp_path, monkeypatch, queue=False)
-    _run(monkeypatch, capsys, "UserPromptSubmit")
-    _run(monkeypatch, capsys, "UserPromptSubmit")
-    assert _spawns(counter) == len("xx")
-
-
-def test_a_failed_run_records_no_queue_digest_so_the_next_prompt_retries(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """A run that could not read this repo is not recorded; the same queue file spawns again."""
-    _, counter = _stateful(tmp_path, monkeypatch, exit_code=1)
-    (tmp_path / "report.txt").write_text("", encoding="utf-8")
-    _run(monkeypatch, capsys, "UserPromptSubmit")
-    _run(monkeypatch, capsys, "UserPromptSubmit")
-    assert _spawns(counter) == len("xx")
-
-
-def test_an_unwritable_temp_directory_never_skips_the_reader(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """If the digest cannot be recorded, every prompt spawns the reader."""
-    _, counter = _stateful(tmp_path, monkeypatch)
-    blocker = tmp_path / "file"
-    blocker.write_text("x", encoding="utf-8")
-    monkeypatch.setattr(tempfile, "tempdir", str(blocker))
-    _run(monkeypatch, capsys, "UserPromptSubmit")
-    _run(monkeypatch, capsys, "UserPromptSubmit")
-    assert _spawns(counter) == len("xx")
-
-
-def test_state_digest_hashes_the_queue_file_and_is_none_when_missing(tmp_path: Path) -> None:
-    """The digest is the sha256 of the bytes; a missing file is None, never an empty digest."""
-    assert nemik_check.state_digest(tmp_path) is None
-    (tmp_path / ".claude").mkdir()
-    (tmp_path / ".claude" / "paths-forward.json").write_text("a", encoding="utf-8")
-    assert nemik_check.state_digest(tmp_path) == nemik_check.digest_of("a")
-
-
-def test_state_digest_path_sits_beside_the_emission_digest(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A usable id maps to `<id>.state` under the same directory; an unusable id maps to None."""
-    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
-    assert nemik_check.state_digest_path("abc") == tmp_path / "mikemol-nemik-check" / "abc.state"
-    assert nemik_check.state_digest_path("") is None
-
-
-def test_record_state_and_state_unchanged_round_trip(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Nothing is unchanged until recorded; then equal is unchanged, and different is not."""
-    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
-    assert not nemik_check.state_unchanged("s", "d1")
-    nemik_check.record_state("s", "d1")
-    assert nemik_check.state_unchanged("s", "d1")
-    assert not nemik_check.state_unchanged("s", "d2")
-    assert not nemik_check.state_unchanged("", "d1")
-    nemik_check.record_state("", "d1")
-
-
-def test_record_state_survives_an_unwritable_temp_directory(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A temp directory that cannot be written records nothing and does not crash."""
-    blocker = tmp_path / "file"
-    blocker.write_text("x", encoding="utf-8")
-    monkeypatch.setattr(tempfile, "tempdir", str(blocker))
-    nemik_check.record_state("s", "d1")
-    assert not nemik_check.state_unchanged("s", "d1")

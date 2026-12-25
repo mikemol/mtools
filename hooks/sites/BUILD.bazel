@@ -78,6 +78,8 @@ test_suite(
         "//hooks/sites/src/mikemol/hooks/musthave_cli:suite",
         "//hooks/sites/src/mikemol/hooks/mypy_mirror:suite",
         "//hooks/sites/src/mikemol/hooks/nemik_check:suite",
+        "//hooks/sites/src/mikemol/hooks/nemik_refresh:suite",
+        "//hooks/sites/src/mikemol/hooks/nemik_store:suite",
         "//hooks/sites/src/mikemol/hooks/new_dist:suite",
         "//hooks/sites/src/mikemol/hooks/new_dist_cli:suite",
         "//hooks/sites/src/mikemol/hooks/no_chaining:suite",

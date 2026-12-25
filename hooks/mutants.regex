@@ -122,7 +122,7 @@ src/mikemol/hooks/work_claims_hook.py|a-missing-claim-command-leaks-runprocs-not
 src/mikemol/hooks/hold_lift.py|a-missing-transcript-reader-reads-as-exit-127|    if done\.returncode == _NOT_FOUND and done\.stderr == f"\{argv\[0\]\}: not found":|    if False:|def=run_reader
 src/mikemol/hooks/build_failure.py|a-hung-log-reader-raises-past-the-hook|    except \(OSError, runproc\.TimeoutExpired\):|    except OSError:|def=run_reader
 src/mikemol/hooks/tick_release.py|a-hung-writer-raises-past-session-end|    except \(OSError, runproc\.TimeoutExpired\):|    except OSError:|def=release_with_writer
-src/mikemol/hooks/nemik_check.py|a-missing-nemik-reader-reads-as-a-nonzero-exit|        return None, f"could not start: \{reader\} not found"|        return None, "exited 127"|def=run_reader
+src/mikemol/hooks/nemik_refresh.py|a-missing-nemik-reader-reads-as-a-nonzero-exit|        return NotRun\(f"could not start: \{argv\[0\]\} not found"\)|        return NotRun("exited 127")|def=run_reader
 src/mikemol/hooks/inbound_asks.py|a-missing-reader-reads-as-a-nonzero-exit|        return None, f"could not start: \{reader\} not found"|        return None, "exited 127"|def=run_reader
 src/mikemol/hooks/inbound_asks.py|a-missing-reader-reads-as-too-old|        return False, f"`\{reader\} --help` could not start: \{reader\} not found"|        return False, "is too old"|def=reader_knows_inbound
 src/mikemol/hooks/warrant_crosscheck.py|a-hung-pairing-check-raises-past-the-prune|    except \(runproc\.TimeoutExpired, OSError\) as exc:|    except OSError as exc:|def=independent_orphans
@@ -598,7 +598,7 @@ src/mikemol/hooks/commit_counts.py|dead-entry-listed-as-live|        if not isin
 src/mikemol/hooks/commit_kata.py|in-gate-flag-ignored|    if IN_GATE_FLAG in args:|    if False:|def=admin_mode
 src/mikemol/hooks/commit_kata.py|in-gate-without-a-repository-reads-one|    if not named:|    if False:|def=in_gate
 src/mikemol/hooks/watchdog.py|exit-forgets-the-action|    remember_hint\(git_dir, hint\)|    pass|def=exit_notes
-src/mikemol/hooks/nemik_check.py|first-stderr-lines-not-last|detail = " / "\.join\(lines\[-STDERR_LINES:\]\)|detail = " / ".join(lines[:STDERR_LINES])|def=run_reader
+src/mikemol/hooks/nemik_refresh.py|first-stderr-lines-not-last|" / "\.join\(lines\[-STDERR_LINES:\]\)|" / ".join(lines[:STDERR_LINES])|def=run_reader
 src/mikemol/hooks/no_chaining.py|write-findings-dropped|    found\.extend\(FILE_WRITES\(toks, root, cwd or Path\.cwd\(\)\)\)|    pass|def=analyze
 src/mikemol/hooks/no_chaining.py|project-root-ignored|    found = analyze\(cmd, root, cwd\)|    found = analyze(cmd)|def=main
 src/mikemol/hooks/no_chaining.py|find-the-tool-pointer-dropped|    lines\.extend\(\(_WHY_TURN, _WHY_RC, _WHAT_TO_DO, _SEE_SKILL\)\)|    lines.extend((_WHY_TURN, _WHY_RC, _WHAT_TO_DO))|def=refusal
@@ -687,10 +687,31 @@ src/mikemol/hooks/commit_kata.py|trailer-block-split-again|Waypoint: \{request\.
 src/mikemol/hooks/presubmit.py|keep-going-dropped|        "--keep_going",|        "--noshow_progress",|def=plan
 src/mikemol/hooks/presubmit.py|namespace-is-the-gates|    return Plan\(argv, \{NAMESPACE_ENV: f"\{root\}/presubmit"\}\)|    return Plan(argv, {NAMESPACE_ENV: f"{root}"})|def=plan
 src/mikemol/hooks/presubmit.py|no-repo-runs-anyway|        return EXIT_USAGE|        return 0|def=main
-src/mikemol/hooks/nemik_check.py|since-never-passed|    return argv if since is None else \[\*argv, "--since", str\(since\)\]|    return argv|def=reader_argv
-src/mikemol/hooks/nemik_check.py|an-old-reader-is-failed-not-retried|        and "unrecognized arguments" in done\.stderr|        and False|def=run_reader
-src/mikemol/hooks/nemik_check.py|session-start-keeps-the-old-digest|        since\.unlink\(missing_ok=True\)|        pass|def=main
-src/mikemol/hooks/nemik_check.py|a-delta-is-deduped-like-a-whole-emission|    if \(not honoured or failed\) and unchanged_since_last\(event, session, text\):|    if unchanged_since_last(event, session, text):|def=main
+src/mikemol/hooks/nemik_check.py|a-stale-result-starts-no-refresh|    if not current:|    if False:|def=build_context
+src/mikemol/hooks/nemik_check.py|a-current-result-starts-a-refresh|    if not current:|    if True:|def=build_context
+src/mikemol/hooks/nemik_check.py|a-missing-result-reads-as-clean|        return "missing", missing_notice\(stored\.why, started=started\), True|        return "", "", False|def=build_context
+src/mikemol/hooks/nemik_check.py|a-stored-failure-reads-as-clean|    if isinstance\(stored, nemik_store\.Failed\):|    if False:|def=build_context
+src/mikemol/hooks/nemik_check.py|the-flood-guard-is-off|    repeated = unchanged_since_last\(event, session, key\)|    repeated = False|def=main
+src/mikemol/hooks/nemik_refresh.py|the-fence-is-optional|    if isinstance\(fence, NotFound\):|    if False:|def=_run
+src/mikemol/hooks/nemik_refresh.py|the-lock-is-not-taken|        if not _take\(lock\.fileno\(\)\):|        if False:|def=refresh
+src/mikemol/hooks/nemik_refresh.py|a-nonzero-exit-is-a-finished-run|    if outcome\.status in \{READER_CLEAN, READER_FINDINGS\}:|    if outcome.status >= 0:|def=judge
+src/mikemol/hooks/nemik_refresh.py|a-signal-death-is-a-finished-run|    if outcome\.status in \{READER_CLEAN, READER_FINDINGS\}:|    if outcome.status in {READER_CLEAN, READER_FINDINGS} or outcome.status < 0:|def=judge
+src/mikemol/hooks/nemik_refresh.py|findings-are-not-a-finished-run|    if outcome\.status in \{READER_CLEAN, READER_FINDINGS\}:|    if outcome.status in {READER_CLEAN}:|def=judge
+src/mikemol/hooks/nemik_refresh.py|a-signal-death-is-said-as-an-exit|    if status >= 0:|    if True:|def=_ended
+src/mikemol/hooks/nemik_refresh.py|an-unreadable-key-still-runs-the-reader|        if isinstance\(queues, nemik_store\.Unreadable\):|        if False:|def=refresh
+src/mikemol/hooks/nemik_refresh.py|the-cost-is-said-ok-on-failure|        emit_metric\(os\.environ, result\.cpu_s, _outcome_of\(result\), spawn\)|        emit_metric(os.environ, result.cpu_s, "ok", spawn)|def=refresh
+src/mikemol/hooks/nemik_refresh.py|swap-is-allowed-under-the-memory-cap|    wrapped = \[fence, "--mem", MEM_CAP, "--swap", "0", "--", \*inner\]|    wrapped = [fence, "--mem", MEM_CAP, "--swap", "max", "--", *inner]|def=bounded_argv
+src/mikemol/hooks/nemik_refresh.py|the-cpu-cap-is-not-set|    limiter\(resource\.RLIMIT_CPU, \(CPU_LIMIT_S, CPU_LIMIT_S\)\)|    pass|def=apply_limits
+src/mikemol/hooks/nemik_refresh.py|core-files-are-allowed|    limiter\(resource\.RLIMIT_CORE, \(0, 0\)\)|    pass|def=apply_limits
+src/mikemol/hooks/nemik_store.py|the-signature-ignores-the-inode|        found\[name\] = \[info\.st_size, info\.st_mtime_ns, info\.st_ino\]|        found[name] = [info.st_size, info.st_mtime_ns, 0]|def=queue_signature
+src/mikemol/hooks/nemik_store.py|a-write-is-not-replaced-into-place|        scratch\.replace\(path\)|        pass|def=write_stored
+src/mikemol/hooks/nemik_store.py|an-unknown-kind-is-read-as-output|    if kind == FRESH and isinstance\(output, str\):|    if kind != FAILED and isinstance(output, str):|def=_decode
+src/mikemol/hooks/nemik_store.py|an-error-on-a-stat-is-no-queue|            if err\.errno in _CANNOT_HOLD_A_QUEUE:|            if True:|def=queue_signature
+src/mikemol/hooks/nemik_store.py|a-root-that-cannot-be-listed-is-an-empty-key|        return Unreadable\(f"\{root\}: \{err\.strerror or err\}"\)|        return found|def=queue_signature
+src/mikemol/hooks/nemik_store.py|the-store-is-under-the-session-temp-directory|    state = Path\(named\) if named and Path\(named\)\.is_absolute\(\) else Path\.home\(\) / ".local" / "state"|    state = Path(os.environ.get("TMPDIR", "/tmp"))|def=store_dir
+src/mikemol/hooks/nemik_store.py|a-relative-state-directory-is-accepted|    state = Path\(named\) if named and Path\(named\)\.is_absolute\(\) else Path\.home\(\) / ".local" / "state"|    state = Path(named) if named else Path.home() / ".local" / "state"|def=store_dir
+src/mikemol/hooks/nemik_store.py|an-unreadable-key-equals-the-stored-one|    return result\.queues == signature|    return True|def=is_current
+src/mikemol/hooks/nemik_store.py|an-age-under-a-minute-reads-in-minutes|    if seconds < SECONDS_PER_MINUTE:|    if False:|def=age_text
 src/mikemol/hooks/presubmit.py|missing-snapshot-runs-anyway|        return EXIT_REFUSED|        return 0|def=main
 src/mikemol/hooks/presubmit.py|dot-dir-is-a-dist|if not top\.startswith\("\."\)|if True|def=dists_of
 src/mikemol/hooks/presubmit.py|root-file-is-a-dist|for path in paths if "/" in path|for path in paths if "/" not in path|def=dists_of

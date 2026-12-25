@@ -4903,68 +4903,11 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_a_declared_script_whose_module_is_missing_is_judged_armed},
 }
 
-@misc{hooks-nemik-check-this-repos-rows-are-quoted-and-another-repos-rows-are-not,
-  section = {nemik-check},
-  title  = {The rows under this repo's header reach the model verbatim; neighbours' rows do not},
-  claim  = {The rows under this repo's header reach the model verbatim; neighbours' rows do not.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_this_repos_rows_are_quoted_and_another_repos_rows_are_not},
-}
-
-@misc{hooks-nemik-check-clean-repo-is-silent,
-  section = {nemik-check},
-  title  = {A header with no indented row beneath it produces no output},
-  claim  = {A header with no indented row beneath it produces no output.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_clean_repo_is_silent},
-}
-
-@misc{hooks-nemik-check-repo-absent-from-the-output-is-silent,
-  section = {nemik-check},
-  title  = {A reader that does not mention this repo says nothing about it, and the hook is silent},
-  claim  = {A reader that does not mention this repo says nothing about it, and the hook is silent.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_repo_absent_from_the_output_is_silent},
-}
-
 @misc{hooks-nemik-check-violates-rows-and-header-are-quoted,
   section = {nemik-check},
   title  = {A VIOLATES header and VIOLATES rows are handed over like warnings},
   claim  = {A VIOLATES header and VIOLATES rows are handed over like warnings.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_violates_rows_and_header_are_quoted},
-}
-
-@misc{hooks-nemik-check-reader-is-run-with-the-fleet-root-as-one-word,
-  section = {nemik-check},
-  title  = {The reader receives `--root <project parent>`; the argv holds exactly that},
-  claim  = {The reader receives `--root <project parent>`; the argv holds exactly that.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_the_reader_is_run_with_the_fleet_root_as_one_word},
-}
-
-@misc{hooks-nemik-check-absent-reader-says-so-and-does-not-claim-the-queue-is-clean,
-  section = {nemik-check},
-  title  = {With no env reader, none on PATH and no sibling venv, the notice is said on both channels},
-  claim  = {With no env reader, none on PATH and no sibling venv, the notice is said on both
-            channels.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_absent_reader_says_so_and_does_not_claim_the_queue_is_clean},
-}
-
-@misc{hooks-nemik-check-nonzero-reader-with-no-block-says-so-with-its-first-stderr-line,
-  section = {nemik-check},
-  title  = {A reader that exits non-zero and shows no block for this repo is a failure, not empty},
-  claim  = {A reader that exits non-zero and shows no block for this repo is a failure, not empty.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_nonzero_reader_with_no_block_says_so_with_its_first_stderr_line},
-}
-
-@misc{hooks-nemik-check-nonzero-reader-with-this-repos-block-is-still-output,
-  section = {nemik-check},
-  title  = {A reader that exits 1 because some repo violates still has this repo's rows read},
-  claim  = {A reader that exits 1 because some repo violates still has this repo's rows read.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_nonzero_reader_with_this_repos_block_is_still_output},
-}
-
-@misc{hooks-nemik-check-timeout-says-so,
-  section = {nemik-check},
-  title  = {A reader that outlives the bound is killed and reported, never read as clean},
-  claim  = {A reader that outlives the bound is killed and reported, never read as clean.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_timeout_says_so},
 }
 
 @misc{hooks-nemik-check-event-filter-accepts-two-events-and-ignores-the-rest,
@@ -4979,13 +4922,6 @@
   title  = {The flood guard: SessionStart emits, the next identical prompt does not, a change does},
   claim  = {The flood guard: SessionStart emits, the next identical prompt does not, a change does.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_prompt_repeating_the_last_emission_is_silent_until_the_rows_change},
-}
-
-@misc{hooks-nemik-check-failure-notice-is-said-once-per-session,
-  section = {nemik-check},
-  title  = {The same failure on the next prompt adds nothing; the stderr line is not repeated},
-  claim  = {The same failure on the next prompt adds nothing; the stderr line is not repeated.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_failure_notice_is_said_once_per_session},
 }
 
 @misc{hooks-nemik-check-main-exits-zero-and-stays-silent-on-a-garbage-payload,
@@ -5007,34 +4943,6 @@
   title  = {CLAUDE_PROJECT_DIR wins; without it the working directory is the project},
   claim  = {CLAUDE_PROJECT_DIR wins; without it the working directory is the project.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_project_dir_prefers_the_env_and_falls_back_to_cwd},
-}
-
-@misc{hooks-nemik-check-is-runnable-wants-an-executable-file,
-  section = {nemik-check},
-  title  = {A file with the execute bit is runnable; a plain file and a directory are not},
-  claim  = {A file with the execute bit is runnable; a plain file and a directory are not.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_is_runnable_wants_an_executable_file},
-}
-
-@misc{hooks-nemik-check-find-reader-skips-a-non-executable-env-file,
-  section = {nemik-check},
-  title  = {An env-named file without the execute bit is not a reader; the search goes on},
-  claim  = {An env-named file without the execute bit is not a reader; the search goes on.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_find_reader_skips_a_non_executable_env_file},
-}
-
-@misc{hooks-nemik-check-reader-argv-is-constants-plus-the-root-as-one-word,
-  section = {nemik-check},
-  title  = {The argv is a list, the root is one element, and nothing is shell-joined},
-  claim  = {The argv is a list, the root is one element, and nothing is shell-joined.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_reader_argv_is_constants_plus_the_root_as_one_word},
-}
-
-@misc{hooks-nemik-check-run-reader-reports-ok-nonzero-timeout-and-unstartable,
-  section = {nemik-check},
-  title  = {The four outcomes of one bounded run; a non-zero exit still carries its stdout},
-  claim  = {The four outcomes of one bounded run; a non-zero exit still carries its stdout.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_run_reader_reports_ok_nonzero_timeout_and_unstartable},
 }
 
 @misc{hooks-nemik-check-is-header-of-wants-a-status-word-and-exactly-the-repo,
@@ -5065,13 +4973,6 @@
   claim  = {The notice carries the reason, refuses the clean-queue reading and names the hand
             command.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_failure_notice_names_the_reason_and_refuses_the_clean_reading},
-}
-
-@misc{hooks-nemik-check-build-context-distinguishes-silent-rows-and-failure,
-  section = {nemik-check},
-  title  = {A clean block is silent, rows are context, an unreadable run is a flagged notice},
-  claim  = {A clean block is silent, rows are context, an unreadable run is a flagged notice.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_build_context_distinguishes_silent_rows_and_failure},
 }
 
 @misc{hooks-nemik-check-digest-path-is-per-session-and-refuses-an-unusable-id,
@@ -5107,76 +5008,6 @@
   title  = {The entry point goes through the argv contract, then runs the hook},
   claim  = {The entry point goes through the argv contract, then runs the hook.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_the_console_entry_refuses_an_argument_and_runs_without_one},
-}
-
-@misc{hooks-nemik-check-unchanged-queue-file-means-the-next-prompt-does-not-spawn-the-reader,
-  section = {nemik-check},
-  title  = {After a successful run, a prompt with a byte-identical queue file is silent, no spawn},
-  claim  = {After a successful run, a prompt with a byte-identical queue file is silent, no spawn.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_an_unchanged_queue_file_means_the_next_prompt_does_not_spawn_the_reader},
-}
-
-@misc{hooks-nemik-check-changed-queue-file-means-the-next-prompt-spawns-the-reader,
-  section = {nemik-check},
-  title  = {A queue file that differs from the recorded one runs the reader again},
-  claim  = {A queue file that differs from the recorded one runs the reader again.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_changed_queue_file_means_the_next_prompt_spawns_the_reader},
-}
-
-@misc{hooks-nemik-check-session-start-always-spawns-the-reader,
-  section = {nemik-check},
-  title  = {SessionStart ignores the recorded queue digest},
-  claim  = {SessionStart ignores the recorded queue digest.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_session_start_always_spawns_the_reader},
-}
-
-@misc{hooks-nemik-check-missing-queue-file-never-skips-the-reader,
-  section = {nemik-check},
-  title  = {Without a readable queue file there is nothing to compare, so every prompt spawns},
-  claim  = {Without a readable queue file there is nothing to compare, so every prompt spawns.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_missing_queue_file_never_skips_the_reader},
-}
-
-@misc{hooks-nemik-check-failed-run-records-no-queue-digest-so-the-next-prompt-retries,
-  section = {nemik-check},
-  title  = {A run that could not read this repo is not recorded; the same queue file spawns again},
-  claim  = {A run that could not read this repo is not recorded; the same queue file spawns again.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_failed_run_records_no_queue_digest_so_the_next_prompt_retries},
-}
-
-@misc{hooks-nemik-check-unwritable-temp-directory-never-skips-the-reader,
-  section = {nemik-check},
-  title  = {If the digest cannot be recorded, every prompt spawns the reader},
-  claim  = {If the digest cannot be recorded, every prompt spawns the reader.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_an_unwritable_temp_directory_never_skips_the_reader},
-}
-
-@misc{hooks-nemik-check-state-digest-hashes-the-queue-file-and-is-none-when-missing,
-  section = {nemik-check},
-  title  = {The digest is the sha256 of the bytes; a missing file is None, never an empty digest},
-  claim  = {The digest is the sha256 of the bytes; a missing file is None, never an empty digest.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_state_digest_hashes_the_queue_file_and_is_none_when_missing},
-}
-
-@misc{hooks-nemik-check-state-digest-path-sits-beside-the-emission-digest,
-  section = {nemik-check},
-  title  = {A usable id maps to `<id>.state` under the same directory; an unusable id maps to None},
-  claim  = {A usable id maps to `<id>.state` under the same directory; an unusable id maps to None.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_state_digest_path_sits_beside_the_emission_digest},
-}
-
-@misc{hooks-nemik-check-record-state-and-state-unchanged-round-trip,
-  section = {nemik-check},
-  title  = {Nothing is unchanged until recorded; then equal is unchanged, and different is not},
-  claim  = {Nothing is unchanged until recorded; then equal is unchanged, and different is not.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_record_state_and_state_unchanged_round_trip},
-}
-
-@misc{hooks-nemik-check-record-state-survives-an-unwritable-temp-directory,
-  section = {nemik-check},
-  title  = {A temp directory that cannot be written records nothing and does not crash},
-  claim  = {A temp directory that cannot be written records nothing and does not crash.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_record_state_survives_an_unwritable_temp_directory},
 }
 
 @misc{hooks-no-verify-bypass-is-refused-wherever-the-shared-parser-finds-the-command,
@@ -12136,14 +11967,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_queue_fixture_pin.py -k test_each_vendored_file_is_the_pinned_content},
 }
 
-@misc{hooks-nemik-check-failing-reader-reports-its-last-stderr-lines-so-the-exception-shows,
-  section = {nemik-check},
-  title  = {W1497: a traceback's first line is only the word Traceback; its last lines name the error},
-  claim  = {W1497: a traceback's first line is only the word Traceback; its last lines name the
-            error.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_failing_reader_reports_its_last_stderr_lines_so_the_exception_shows},
-}
-
 @misc{hooks-call-stamp-call-stamp-round-trips-and-clears,
   section = {heartbeat},
   title  = {The stamp is the tool and the start; clearing it, or never having one, reads as none},
@@ -13168,29 +12991,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_presubmit.py -k test_a_snapshot_tool_that_cannot_be_found_refuses_and_runs_nothing},
 }
 
-@misc{hooks-nemik-check-session-without-a-usable-id-gets-no-since-file,
-  section = {nemik-check},
-  title  = {The guard is the digest's: an id that is not a plain token means the reader is run bare},
-  claim  = {The guard is the digest's: an id that is not a plain token means the reader is run bare.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_session_without_a_usable_id_gets_no_since_file},
-}
-
-@misc{hooks-nemik-check-repeated-delta-is-emitted-again-because-the-reader-owns-the-dedupe,
-  section = {nemik-check},
-  title  = {A row that appears, goes, and appears again is the same delta text twice: both are shown},
-  claim  = {A row that appears, goes, and appears again is the same delta text twice: both are
-            shown.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_repeated_delta_is_emitted_again_because_the_reader_owns_the_dedupe},
-}
-
-@misc{hooks-nemik-check-reader-that-predates-since-is-run-again-without-it-and-nothing-is-failed,
-  section = {nemik-check},
-  title  = {W1773: argparse's exit 2 on --since degrades to the full digest, as the old hook read it},
-  claim  = {W1773: argparse's exit 2 on --since degrades to the full digest, as the old hook read
-            it.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_reader_that_predates_since_is_run_again_without_it_and_nothing_is_failed},
-}
-
 @misc{hooks-gatejobs-count-is-the-idle-cores-and-never-below-the-floor,
   section = {gatejobs},
   title  = {Half busy gets about half; a host with every core busy is held to the floor, not zero},
@@ -13337,14 +13137,6 @@
   title  = {The control for a leak: the read end the child got is closed here once it is started},
   claim  = {The control for a leak: the read end the child got is closed here once it is started.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_vlogdetach.py -k test_neither_end_of_the_pipe_stays_open_in_the_parent},
-}
-
-@misc{hooks-nemik-check-find-reader-prefers-env-then-path-then-none-and-never-a-sibling-checkout,
-  section = {nemik-check},
-  title  = {W1774: the two places in their order; a runnable reader in a sibling checkout is ignored},
-  claim  = {W1774: the two places in their order; a runnable reader in a sibling checkout is
-            ignored.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_find_reader_prefers_env_then_path_then_none_and_never_a_sibling_checkout},
 }
 
 @misc{hooks-presubmit-each-touched-dist-with-a-venv-gets-its-whole-pytest-and-others-get-none,
@@ -21839,4 +21631,456 @@
   title  = {The list names the 8.7.0 client; a different `.bazelversion` fails until it is reread},
   claim  = {The list names the 8.7.0 client; a different `.bazelversion` fails until it is reread.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_flag_sets_are_read_from_the_pinned_client_and_a_repin_must_reread_them},
+}
+
+@misc{hooks-nemik-refresh-find-reader-prefers-env-then-path-then-names-what-it-looked-for,
+  section = {nemik-refresh},
+  title  = {W1774: the two places in their order; a runnable reader in a sibling checkout is ignored},
+  claim  = {W1774: the two places in their order; a runnable reader in a sibling checkout is
+            ignored.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_find_reader_prefers_env_then_path_then_names_what_it_looked_for},
+}
+
+@misc{hooks-nemik-refresh-find-reader-and-fence-skip-a-non-executable-env-file,
+  section = {nemik-refresh},
+  title  = {An env-named file without the execute bit is not a tool; the search goes on},
+  claim  = {An env-named file without the execute bit is not a tool; the search goes on.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_find_reader_and_fence_skip_a_non_executable_env_file},
+}
+
+@misc{hooks-nemik-refresh-find-fence-prefers-env-then-path-then-says-the-reader-is-never-run-unfenced,
+  section = {nemik-refresh},
+  title  = {The fence is named by MIKEMOL_FENCE, else found on PATH; its absence is a refusal},
+  claim  = {The fence is named by MIKEMOL_FENCE, else found on PATH; its absence is a refusal.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_find_fence_prefers_env_then_path_then_says_the_reader_is_never_run_unfenced},
+}
+
+@misc{hooks-nemik-refresh-reader-argv-is-constants-plus-the-root-as-one-word,
+  section = {nemik-refresh},
+  title  = {The argv is a list, the root is one element, and nothing is shell-joined},
+  claim  = {The argv is a list, the root is one element, and nothing is shell-joined.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_reader_argv_is_constants_plus_the_root_as_one_word},
+}
+
+@misc{hooks-nemik-refresh-reader-is-wrapped-in-nice-ionice-and-the-fence-with-no-swap,
+  section = {nemik-refresh},
+  title  = {Nice 19, then the idle I/O class, then the fence at 4G with swap 0, then the reader},
+  claim  = {Nice 19, then the idle I/O class, then the fence at 4G with swap 0, then the reader.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_the_reader_is_wrapped_in_nice_ionice_and_the_fence_with_no_swap},
+}
+
+@misc{hooks-nemik-refresh-host-without-nice-or-ionice-still-gets-the-fence,
+  section = {nemik-refresh},
+  title  = {Priority is a courtesy and left out when absent; the fence is the bound and never is},
+  claim  = {Priority is a courtesy and left out when absent; the fence is the bound and never is.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_a_host_without_nice_or_ionice_still_gets_the_fence},
+}
+
+@misc{hooks-nemik-refresh-run-reader-reports-what-ran-with-its-status-and-what-could-not-start,
+  section = {nemik-refresh},
+  title  = {A finished run carries stdout and its status whatever the status; a missing one is NotRun},
+  claim  = {A finished run carries stdout and its status whatever the status; a missing one is
+            NotRun.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_run_reader_reports_what_ran_with_its_status_and_what_could_not_start},
+}
+
+@misc{hooks-nemik-refresh-failing-reader-carries-its-last-stderr-lines-so-the-exception-shows,
+  section = {nemik-refresh},
+  title  = {W1497: a traceback's first line is only the word Traceback; its last lines name the error},
+  claim  = {W1497: a traceback's first line is only the word Traceback; its last lines name the
+            error.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_a_failing_reader_carries_its_last_stderr_lines_so_the_exception_shows},
+}
+
+@misc{hooks-nemik-refresh-only-the-readers-clean-and-findings-statuses-are-a-finished-run,
+  section = {nemik-refresh},
+  title  = {Statuses 0 and 1 keep the output; every other status, signals included, is a failure},
+  claim  = {Statuses 0 and 1 keep the output; every other status, signals included, is a failure.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_only_the_readers_clean_and_findings_statuses_are_a_finished_run},
+}
+
+@misc{hooks-nemik-refresh-failure-says-how-it-ended-and-names-the-caps,
+  section = {nemik-refresh},
+  title  = {An exit says its number, a signal death says its name, both name both caps and the stderr},
+  claim  = {An exit says its number, a signal death says its name, both name both caps and the
+            stderr.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_a_failure_says_how_it_ended_and_names_the_caps},
+}
+
+@misc{hooks-nemik-refresh-reader-that-could-not-start-is-a-failure-with-its-reason,
+  section = {nemik-refresh},
+  title  = {NotRun becomes a Failed carrying its reason and the key it was taken under},
+  claim  = {NotRun becomes a Failed carrying its reason and the key it was taken under.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_a_reader_that_could_not_start_is_a_failure_with_its_reason},
+}
+
+@misc{hooks-nemik-refresh-refresh-stores-the-reader-output-and-the-queue-signature-it-read,
+  section = {nemik-refresh},
+  title  = {The result carries the whole output, the signature of the root, and a non-negative cost},
+  claim  = {The result carries the whole output, the signature of the root, and a non-negative cost.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_a_refresh_stores_the_reader_output_and_the_queue_signature_it_read},
+}
+
+@misc{hooks-nemik-refresh-signature-is-taken-before-the-reader-so-a-write-during-the-run-reads-stale,
+  section = {nemik-refresh},
+  title  = {A queue written while the reader runs is newer than the stored key, so it is not current},
+  claim  = {A queue written while the reader runs is newer than the stored key, so it is not
+            current.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_the_signature_is_taken_before_the_reader_so_a_write_during_the_run_reads_stale},
+}
+
+@misc{hooks-nemik-refresh-reader-runs-through-the-fence-with-its-memory-bound-and-no-swap,
+  section = {nemik-refresh},
+  title  = {The fence stand-in records the flags it was given before it ran the reader},
+  claim  = {The fence stand-in records the flags it was given before it ran the reader.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_the_reader_runs_through_the_fence_with_its_memory_bound_and_no_swap},
+}
+
+@misc{hooks-nemik-refresh-held-lock-means-the-refresh-runs-nothing-and-stores-nothing,
+  section = {nemik-refresh},
+  title  = {One run at a time: a second refresh finds the lock taken and exits at once},
+  claim  = {One run at a time: a second refresh finds the lock taken and exits at once.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_a_held_lock_means_the_refresh_runs_nothing_and_stores_nothing},
+}
+
+@misc{hooks-nemik-refresh-refresh-releases-the-lock-when-it-ends,
+  section = {nemik-refresh},
+  title  = {After a run the lock is free, so the next refresh is not refused},
+  claim  = {After a run the lock is free, so the next refresh is not refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_a_refresh_releases_the_lock_when_it_ends},
+}
+
+@misc{hooks-nemik-refresh-no-reader-is-a-stored-failure-that-does-not-claim-clean,
+  section = {nemik-refresh},
+  title  = {With no reader named and none on PATH the stored result is a failure saying so},
+  claim  = {With no reader named and none on PATH the stored result is a failure saying so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_no_reader_is_a_stored_failure_that_does_not_claim_clean},
+}
+
+@misc{hooks-nemik-refresh-no-fence-is-a-stored-failure-and-the-reader-is-never-run-unfenced,
+  section = {nemik-refresh},
+  title  = {Without a fence the reader is not run at all; the failure says it was never run unfenced},
+  claim  = {Without a fence the reader is not run at all; the failure says it was never run
+            unfenced.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_no_fence_is_a_stored_failure_and_the_reader_is_never_run_unfenced},
+}
+
+@misc{hooks-nemik-refresh-exit-one-with-blocks-is-output-because-the-reader-says-findings-that-way,
+  section = {nemik-refresh},
+  title  = {The reader exits 1 when some repo violates; that is a result, not a failure},
+  claim  = {The reader exits 1 when some repo violates; that is a result, not a failure.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_exit_one_with_blocks_is_output_because_the_reader_says_findings_that_way},
+}
+
+@misc{hooks-nemik-refresh-reader-killed-by-the-cpu-cap-after-printing-a-block-is-a-failure-not-a-partial-fleet,
+  section = {nemik-refresh},
+  title  = {Host review of W4342 r2: one block printed, then SIGXCPU, stores as a failure},
+  claim  = {Host review of W4342 r2: one block printed, then SIGXCPU, stores as a failure.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_a_reader_killed_by_the_cpu_cap_after_printing_a_block_is_a_failure_not_a_partial_fleet},
+}
+
+@misc{hooks-nemik-refresh-nonzero-exit-that-printed-blocks-is-still-a-failure,
+  section = {nemik-refresh},
+  title  = {Exit 3 is a crash whatever came out before it; the text does not decide},
+  claim  = {Exit 3 is a crash whatever came out before it; the text does not decide.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_a_nonzero_exit_that_printed_blocks_is_still_a_failure},
+}
+
+@misc{hooks-nemik-refresh-unreadable-key-runs-no-reader-and-stores-a-failure-that-says-so,
+  section = {nemik-refresh},
+  title  = {With nothing to key a result by the reader is not run; the failure names the cause},
+  claim  = {With nothing to key a result by the reader is not run; the failure names the cause.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_an_unreadable_key_runs_no_reader_and_stores_a_failure_that_says_so},
+}
+
+@misc{hooks-nemik-refresh-refresh-with-an-unwritable-store-says-so-in-its-status,
+  section = {nemik-refresh},
+  title  = {A store that cannot be written is a non-zero status, not a silent success},
+  claim  = {A store that cannot be written is a non-zero status, not a silent success.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_a_refresh_with_an_unwritable_store_says_so_in_its_status},
+}
+
+@misc{hooks-nemik-refresh-cost-is-sent-as-a-gauge-with-the-outcome-when-a-store-is-named,
+  section = {nemik-refresh},
+  title  = {The refresh sends its CPU seconds through mikemol-otlp, ok on success, failed on failure},
+  claim  = {The refresh sends its CPU seconds through mikemol-otlp, ok on success, failed on
+            failure.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_the_cost_is_sent_as_a_gauge_with_the_outcome_when_a_store_is_named},
+}
+
+@misc{hooks-nemik-refresh-nothing-is-sent-without-a-binary-or-a-store,
+  section = {nemik-refresh},
+  title  = {No mikemol-otlp or no named store means the number is not shipped, and the run goes on},
+  claim  = {No mikemol-otlp or no named store means the number is not shipped, and the run goes on.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_nothing_is_sent_without_a_binary_or_a_store},
+}
+
+@misc{hooks-nemik-refresh-metric-argv-names-the-service-the-owning-repo-the-field-and-the-value,
+  section = {nemik-refresh},
+  title  = {One gauge: service, mtools as namespace (the owning repo), the outcome, the value to ms},
+  claim  = {One gauge: service, mtools as namespace (the owning repo), the outcome, the value to ms.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_metric_argv_names_the_service_the_owning_repo_the_field_and_the_value},
+}
+
+@misc{hooks-nemik-refresh-limits-cap-cpu-and-forbid-core-files,
+  section = {nemik-refresh},
+  title  = {The refresh caps CPU at 1800 s, soft and hard, and core files at zero},
+  claim  = {The refresh caps CPU at 1800 s, soft and hard, and core files at zero.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_the_limits_cap_cpu_and_forbid_core_files},
+}
+
+@misc{hooks-nemik-refresh-command-the-prompt-starts-is-this-module-with-the-root-as-one-word,
+  section = {nemik-refresh},
+  title  = {The interpreter, -m, the module and `--root <root>`},
+  claim  = {The interpreter, -m, the module and `--root <root>`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_the_command_the_prompt_starts_is_this_module_with_the_root_as_one_word},
+}
+
+@misc{hooks-nemik-refresh-main-applies-the-limits-then-refreshes-the-named-root,
+  section = {nemik-refresh},
+  title  = {The entry sets the caps on itself before the reader can inherit them, then stores},
+  claim  = {The entry sets the caps on itself before the reader can inherit them, then stores.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_main_applies_the_limits_then_refreshes_the_named_root},
+}
+
+@misc{hooks-nemik-refresh-cpu-a-child-used-is-counted-from-before-the-run,
+  section = {nemik-refresh},
+  title  = {The reading is user plus system of finished children, and only grows},
+  claim  = {The reading is user plus system of finished children, and only grows.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_the_cpu_a_child_used_is_counted_from_before_the_run},
+}
+
+@misc{hooks-nemik-store-signature-names-each-repo-that-has-a-queue-and-reads-nothing,
+  section = {nemik-store},
+  title  = {A repo without a queue file is not in the key; one with it carries size, mtime and inode},
+  claim  = {A repo without a queue file is not in the key; one with it carries size, mtime and
+            inode.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_the_signature_names_each_repo_that_has_a_queue_and_reads_nothing},
+}
+
+@misc{hooks-nemik-store-queue-that-appears-or-vanishes-changes-the-signature,
+  section = {nemik-store},
+  title  = {The listing is part of the key, so a new or removed queue cannot read as unchanged},
+  claim  = {The listing is part of the key, so a new or removed queue cannot read as unchanged.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_a_queue_that_appears_or_vanishes_changes_the_signature},
+}
+
+@misc{hooks-nemik-store-atomic-replace-changes-the-signature-even-at-the-same-size-and-time,
+  section = {nemik-store},
+  title  = {The writer replaces the file; a new inode is a write even when size and mtime collide},
+  claim  = {The writer replaces the file; a new inode is a write even when size and mtime collide.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_an_atomic_replace_changes_the_signature_even_at_the_same_size_and_time},
+}
+
+@misc{hooks-nemik-store-root-that-cannot-be-listed-is-an-unreadable-key-and-not-an-empty-one,
+  section = {nemik-store},
+  title  = {An empty key would match an empty stored one; an unreadable key matches nothing},
+  claim  = {An empty key would match an empty stored one; an unreadable key matches nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_a_root_that_cannot_be_listed_is_an_unreadable_key_and_not_an_empty_one},
+}
+
+@misc{hooks-nemik-store-file-among-the-repos-holds-no-queue-and-is-not-an-error,
+  section = {nemik-store},
+  title  = {A stray file in the root, like a repo with no queue, cannot hold one: it is left out},
+  claim  = {A stray file in the root, like a repo with no queue, cannot hold one: it is left out.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_a_file_among_the_repos_holds_no_queue_and_is_not_an_error},
+}
+
+@misc{hooks-nemik-store-queue-that-cannot-be-statted-makes-the-key-unreadable-and-not-a-shorter-one,
+  section = {nemik-store},
+  title  = {Only absence means no queue: a permission error on one repo must not drop it from the key},
+  claim  = {Only absence means no queue: a permission error on one repo must not drop it from the
+            key.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_a_queue_that_cannot_be_statted_makes_the_key_unreadable_and_not_a_shorter_one},
+}
+
+@misc{hooks-nemik-store-key-is-current-only-when-it-was-read-and-equals-the-stored-one,
+  section = {nemik-store},
+  title  = {Equal keys match; a different key, and an unreadable one, do not},
+  claim  = {Equal keys match; a different key, and an unreadable one, do not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_a_key_is_current_only_when_it_was_read_and_equals_the_stored_one},
+}
+
+@misc{hooks-nemik-store-result-round-trips-through-the-store,
+  section = {nemik-store},
+  title  = {What is written is what is read, for both variants, and nothing is read before a write},
+  claim  = {What is written is what is read, for both variants, and nothing is read before a write.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_a_result_round_trips_through_the_store},
+}
+
+@misc{hooks-nemik-store-malformed-stored-result-is-no-result,
+  section = {nemik-store},
+  title  = {Every way the file can be wrong reads as no result, never as a clean or failed one},
+  claim  = {Every way the file can be wrong reads as no result, never as a clean or failed one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_a_malformed_stored_result_is_no_result},
+}
+
+@misc{hooks-nemik-store-write-replaces-atomically-and-leaves-no-scratch-file,
+  section = {nemik-store},
+  title  = {The second write replaces the first, and only the result file is left in the store},
+  claim  = {The second write replaces the first, and only the result file is left in the store.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_a_write_replaces_atomically_and_leaves_no_scratch_file},
+}
+
+@misc{hooks-nemik-store-unwritable-store-reports-false-and-raises-nothing,
+  section = {nemik-store},
+  title  = {A state directory that is a file cannot hold the store; the write says so},
+  claim  = {A state directory that is a file cannot hold the store; the write says so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_an_unwritable_store_reports_false_and_raises_nothing},
+}
+
+@misc{hooks-nemik-store-store-and-lock-sit-in-one-directory-under-the-state-directory,
+  section = {nemik-store},
+  title  = {The result and its lock are named files of one store directory},
+  claim  = {The result and its lock are named files of one store directory.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_the_store_and_lock_sit_in_one_directory_under_the_state_directory},
+}
+
+@misc{hooks-nemik-store-two-sessions-with-different-temp-directories-share-one-store,
+  section = {nemik-store},
+  title  = {Each session has its own TMPDIR; the store must not follow it, or five sessions run five},
+  claim  = {Each session has its own TMPDIR; the store must not follow it, or five sessions run
+            five.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_two_sessions_with_different_temp_directories_share_one_store},
+}
+
+@misc{hooks-nemik-store-without-a-state-directory-the-store-is-under-the-home-local-state,
+  section = {nemik-store},
+  title  = {No XDG_STATE_HOME, or a relative one, means ~/.local/state, which every session shares},
+  claim  = {No XDG_STATE_HOME, or a relative one, means ~/.local/state, which every session shares.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_without_a_state_directory_the_store_is_under_the_home_local_state},
+}
+
+@misc{hooks-nemik-store-age-is-said-in-the-unit-that-fits-and-never-negative,
+  section = {nemik-store},
+  title  = {Seconds under a minute, minutes under an hour, hours after; a future stamp is zero},
+  claim  = {Seconds under a minute, minutes under an hour, hours after; a future stamp is zero.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_age_is_said_in_the_unit_that_fits_and_never_negative},
+}
+
+@misc{hooks-nemik-store-stamp-is-utc-iso-to-the-second,
+  section = {nemik-store},
+  title  = {The stamp is the instant in UTC, ending in Z},
+  claim  = {The stamp is the instant in UTC, ending in Z.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_a_stamp_is_utc_iso_to_the_second},
+}
+
+@misc{hooks-nemik-check-this-repos-rows-are-quoted-with-the-result-age-and-neighbours-rows-are-not,
+  section = {nemik-check},
+  title  = {The stored rows under this repo's header reach the model, with when they were made},
+  claim  = {The stored rows under this repo's header reach the model, with when they were made.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_this_repos_rows_are_quoted_with_the_result_age_and_neighbours_rows_are_not},
+}
+
+@misc{hooks-nemik-check-current-clean-result-is-silent-and-starts-nothing,
+  section = {nemik-check},
+  title  = {A header with no indented row beneath it, current, produces no output and no refresh},
+  claim  = {A header with no indented row beneath it, current, produces no output and no refresh.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_current_clean_result_is_silent_and_starts_nothing},
+}
+
+@misc{hooks-nemik-check-repo-absent-from-the-stored-output-is-silent,
+  section = {nemik-check},
+  title  = {A stored result that does not mention this repo says nothing about it},
+  claim  = {A stored result that does not mention this repo says nothing about it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_repo_absent_from_the_stored_output_is_silent},
+}
+
+@misc{hooks-nemik-check-no-stored-result-is-said-as-unknown-and-starts-one-detached-refresh,
+  section = {nemik-check},
+  title  = {With nothing stored the notice says UNKNOWN, not clean, on both channels; a run starts},
+  claim  = {With nothing stored the notice says UNKNOWN, not clean, on both channels; a run starts.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_no_stored_result_is_said_as_unknown_and_starts_one_detached_refresh},
+}
+
+@misc{hooks-nemik-check-refresh-that-cannot-be-started-is-said-so,
+  section = {nemik-check},
+  title  = {A host that cannot spawn the child is told to run the reader by hand},
+  claim  = {A host that cannot spawn the child is told to run the reader by hand.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_refresh_that_cannot_be_started_is_said_so},
+}
+
+@misc{hooks-nemik-check-malformed-stored-result-reads-as-none-and-starts-a-refresh,
+  section = {nemik-check},
+  title  = {A store that cannot be read is no result, never a clean one},
+  claim  = {A store that cannot be read is no result, never a clean one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_malformed_stored_result_reads_as_none_and_starts_a_refresh},
+}
+
+@misc{hooks-nemik-check-missing-result-is-said-once-per-session-but-a-refresh-is-started-every-prompt,
+  section = {nemik-check},
+  title  = {The notice is not repeated; the refresh start is, and the refresh's own lock dedupes it},
+  claim  = {The notice is not repeated; the refresh start is, and the refresh's own lock dedupes it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_missing_result_is_said_once_per_session_but_a_refresh_is_started_every_prompt},
+}
+
+@misc{hooks-nemik-check-result-behind-the-queues-is-quoted-marked-stale-and-starts-a-refresh,
+  section = {nemik-check},
+  title  = {The old rows are still shown, with STALE and the age, and one refresh is started},
+  claim  = {The old rows are still shown, with STALE and the age, and one refresh is started.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_result_behind_the_queues_is_quoted_marked_stale_and_starts_a_refresh},
+}
+
+@misc{hooks-nemik-check-queue-that-cannot-be-read-makes-the-result-stale-and-starts-a-refresh,
+  section = {nemik-check},
+  title  = {Host review of W4342 r2: an unreadable key is never current, so a refresh runs},
+  claim  = {Host review of W4342 r2: an unreadable key is never current, so a refresh runs.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_queue_that_cannot_be_read_makes_the_result_stale_and_starts_a_refresh},
+}
+
+@misc{hooks-nemik-check-queue-written-after-the-result-makes-it-stale,
+  section = {nemik-check},
+  title  = {A write to ANY repo's queue, not only this one's, moves the key, so the result is stale},
+  claim  = {A write to ANY repo's queue, not only this one's, moves the key, so the result is stale.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_queue_written_after_the_result_makes_it_stale},
+}
+
+@misc{hooks-nemik-check-stale-result-with-no-rows-for-this-repo-says-so-once-and-then-quiet-again-says-nothing,
+  section = {nemik-check},
+  title  = {Stale and clean is not silent; once current and clean it is, and it can be said again},
+  claim  = {Stale and clean is not silent; once current and clean it is, and it can be said again.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_stale_result_with_no_rows_for_this_repo_says_so_once_and_then_quiet_again_says_nothing},
+}
+
+@misc{hooks-nemik-check-current-stored-failure-is-said-not-retried-and-not-read-as-clean,
+  section = {nemik-check},
+  title  = {A failure matching the queues is printed with its age and starts nothing until they move},
+  claim  = {A failure matching the queues is printed with its age and starts nothing until they
+            move.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_current_stored_failure_is_said_not_retried_and_not_read_as_clean},
+}
+
+@misc{hooks-nemik-check-stored-failure-behind-the-queues-starts-a-refresh,
+  section = {nemik-check},
+  title  = {Once a queue changes the failure is not final: the next prompt starts a run},
+  claim  = {Once a queue changes the failure is not final: the next prompt starts a run.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_stored_failure_behind_the_queues_starts_a_refresh},
+}
+
+@misc{hooks-nemik-check-older-result-with-the-same-rows-is-not-repeated-because-the-age-is-not-in-the-key,
+  section = {nemik-check},
+  title  = {The age changes every prompt; a prompt whose rows did not change stays silent},
+  claim  = {The age changes every prompt; a prompt whose rows did not change stays silent.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_an_older_result_with_the_same_rows_is_not_repeated_because_the_age_is_not_in_the_key},
+}
+
+@misc{hooks-nemik-check-row-that-goes-away-and-comes-back-is-said-again,
+  section = {nemik-check},
+  title  = {The quiet between is recorded, so the same rows after it are a new emission},
+  claim  = {The quiet between is recorded, so the same rows after it are a new emission.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_row_that_goes_away_and_comes_back_is_said_again},
+}
+
+@misc{hooks-nemik-check-prompt-returns-while-a-reader-is-still-held-and-the-refresh-stores-after,
+  section = {nemik-check},
+  title  = {A refresh holds its reader on a FIFO; the hook returns meanwhile, saying none is stored},
+  claim  = {A refresh holds its reader on a FIFO; the hook returns meanwhile, saying none is stored.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_the_prompt_returns_while_a_reader_is_still_held_and_the_refresh_stores_after},
+}
+
+@misc{hooks-nemik-check-age-line-says-when-and-how-old-and-whether-the-queues-moved,
+  section = {nemik-check},
+  title  = {A current result says its time and age; a stale one adds STALE and that a refresh runs},
+  claim  = {A current result says its time and age; a stale one adds STALE and that a refresh runs.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_the_age_line_says_when_and_how_old_and_whether_the_queues_moved},
 }

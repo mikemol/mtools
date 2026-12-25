@@ -245,3 +245,5 @@ consolescripts	A venv rule's launcher list is judged against what the gate calls
 stackgraph	The Submit-Time Graph Check Asks Only A Dist That Commits A Graph, Refuses A Missing Generator, A Stale Graph And A Silently Dead Generator, And Runs The Generator Over The Tip's Own Snapshot
 gen_warrants_refresh	A Refresh Rewrites the Claim and Title That No Longer Read as Their Test, and Nothing Else
 gate-venv	The Gate's Tool Check: a Dist HEAD Holds Is Read From Its Checkout Venv, a Dist the Stack Adds From the Build Venv, and a Lost Venv Is Still Refused
+nemik-refresh	The detached nemik-check refresh
+nemik-store	The stored nemik-check fleet result

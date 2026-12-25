@@ -555,9 +555,26 @@
     },
     "src/mikemol/hooks/nemik_check.py": {
       "imports": [
+        "src/mikemol/hooks/nemik_refresh.py",
+        "src/mikemol/hooks/nemik_store.py",
         "src/mikemol/hooks/payload.py",
-        "src/mikemol/hooks/runproc.py"
+        "src/mikemol/hooks/vlogdetach.py"
       ],
+      "reads": [],
+      "typing_only": []
+    },
+    "src/mikemol/hooks/nemik_refresh.py": {
+      "imports": [
+        "src/mikemol/hooks/commit_span.py",
+        "src/mikemol/hooks/nemik_store.py",
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/vlogdetach.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "src/mikemol/hooks/nemik_store.py": {
+      "imports": [],
       "reads": [],
       "typing_only": []
     },
@@ -2663,7 +2680,24 @@
       "imports": [
         "src/mikemol/hooks/entry.py",
         "src/mikemol/hooks/hook_argv.py",
-        "src/mikemol/hooks/nemik_check.py"
+        "src/mikemol/hooks/nemik_check.py",
+        "src/mikemol/hooks/nemik_refresh.py",
+        "src/mikemol/hooks/nemik_store.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_nemik_refresh.py": {
+      "imports": [
+        "src/mikemol/hooks/nemik_refresh.py",
+        "src/mikemol/hooks/nemik_store.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_nemik_store.py": {
+      "imports": [
+        "src/mikemol/hooks/nemik_store.py"
       ],
       "reads": [],
       "typing_only": []
