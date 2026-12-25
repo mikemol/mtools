@@ -13236,3 +13236,40 @@
 2026-12-25T05:47:32Z  interrupt W4513 minted    -         "katas test_the_zombie_mode_acknowledges_only_after_its_child_has_exited failed the gate's cheap phase: a sleeping child's wchan read 0 at load1 25"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-25T05:59:34Z  status W4513 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-25T06:13:44Z  status W3043 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T06:38:32Z  status W3045 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T06:40:00Z  interrupt W4514 minted    -         "Snapshot.materialize leaves an empty directory after it unlinks removed files: remove each emptied parent up to the tree root, with a test"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4370
+2026-12-25T06:40:08Z  status W3047 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T06:47:28Z  interrupt W4515 minted    -         "Snapshot.materialize checks the gate tree against the git tree both ways: an empty directory or a stray file the tree lacks is repaired or refused, with a test planting each"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4514
+2026-12-25T06:47:34Z  status W4514 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T06:55:22Z  status W3048 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T06:56:26Z  interrupt W4516 minted    -         "lint_declared refuses a declared row whose planted module parses to the same AST as the original, with a test planting it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3050
+2026-12-25T06:56:26Z  interrupt W4517 minted    -         "A declared mutant that behaves like the original over the function's inputs: decide the recorded-call input set and where a stated witness is carried"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3050
+2026-12-25T07:00:49Z  status W4516 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T07:04:28Z  status W4513 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T07:04:36Z  status W4308 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T07:10:40Z  interrupt W4518 minted    -         "The generated bazel wrapper's bootstrap fallback runs python3 from PATH, an unpinned interpreter, though the source it runs is the frozen tree's"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3043
+2026-12-25T07:17:05Z  interrupt W4519 minted    -         "rulingq reads an entity with no stamp as said_at empty string, a sentinel for unknown time; make it a typed Stamped or Unstamped"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3048
+2026-12-25T07:18:57Z  interrupt W4520 minted    -         "stack_reason's refusal names the pace reading it decided from: its stamp and the sha256 of the file's bytes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3060
+2026-12-25T07:18:57Z  interrupt W4521 minted    -         "The submit freezes the pace reading with the stack snapshot, and needs_admission and landing_refusal decide from it, not from a new read"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3060
+2026-12-25T07:18:57Z  interrupt W4522 minted    -         "The Admission trailer names the pace reading the admission was decided from, or that there was none"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3060
+2026-12-25T07:29:43Z  status W4520 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T07:36:37Z  interrupt W4523 minted    -         "pycodemod typingseed.seed(text, package) inserts the package's TYPE_CHECKING guard import before the first top-level import, found by the AST"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3065
+2026-12-25T07:36:37Z  interrupt W4524 minted    -         "pycodemod registers a typing-seed mode that runs typingseed.seed over files with a package parameter, and the README names it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3065
+2026-12-25T07:41:10Z  status W4523 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T08:39:02Z  interrupt W4525 minted    -         "fence names the descendants of a pid that appeared since an earlier reading, each with its pid and cmdline"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3063
+2026-12-25T08:39:02Z  interrupt W4526 minted    -         "hooks' conftest ends and fails any test that leaves a descendant, naming its pid and cmdline"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3063
+2026-12-25T08:39:02Z  interrupt W4527 minted    -         "check_mutants' conftest does the same, and the two W2694 end_holders tests reap their own holders"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3063
+2026-12-25T08:45:19Z  status W4525 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T09:12:18Z  interrupt W4528 minted    -         "A generator check fails when a test's declared stages are missing from the data of a target that runs it, with W3039's gap as the planted case"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3039
+2026-12-25T09:15:30Z  status W4526 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T09:34:34Z  interrupt W4529 minted    -         "mutation's row parser reads optional key=value fields after a mutants.regex row's scope and carries them on the row"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3064
+2026-12-25T09:34:34Z  interrupt W4530 minted    -         "the runner runs a row's killer= test first and reports a row killed by a different test"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3064
+2026-12-25T09:34:34Z  interrupt W4531 minted    -         "the runner refuses a row marked sole when another test also kills it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3064
+2026-12-25T09:38:36Z  status W4529 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T09:57:32Z  interrupt W4532 minted    -         "katas proctree reads the kernel's task_delayacct setting as On, Off or Unreadable"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3066
+2026-12-25T09:57:32Z  interrupt W4533 minted    -         "katas hangwatch's verdict says the blocked-io signal is dark when the delay-accounting setting is not On"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3066
+2026-12-25T10:00:41Z  status W4532 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T10:06:09Z  interrupt W4534 minted    -         "the runner's node-report plugin records the exception type of each failing test beside its node id"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3069
+2026-12-25T10:06:09Z  interrupt W4535 minted    -         "the runner reports a cell killed by an exception other than AssertionError or Failed as killed-by-crash, naming the type"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3069
+2026-12-25T10:13:06Z  status W4534 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T10:14:27Z  status W3074 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

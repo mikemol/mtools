@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, needed
 from mikemol.procrun.proc import capture
 
 _PINNED = "153.0.8010.12"
@@ -30,7 +31,7 @@ def test_the_pinned_browser_starts_and_reports_the_pinned_version() -> None:
     binary = _binary()
     if binary is None:
         pytest.skip("not run under bazel: no CHROME_RLOCATION to launch")
-    assert binary.is_file()
+    needed(binary.is_file())
     done = capture([str(binary), "--version"])
-    assert done.returncode == 0, done.stderr
-    assert _PINNED in done.stdout
+    That(done.returncode).equals(0, done.stderr)
+    Having(done.stdout).contains(_PINNED)

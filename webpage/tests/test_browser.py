@@ -23,6 +23,7 @@ from typing import cast
 from urllib.parse import quote
 
 import pytest
+from mikemol.expect import Having, That, present
 from mikemol.procrun.proc import Child, spawn
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page, sync_playwright
@@ -99,7 +100,7 @@ def _opened(chrome: Path, html: str, *, watched: bool = True) -> Iterator[tuple[
 
 def _poker(port: int, action: str) -> Child:
     poke = _located("CDP_POKE")
-    assert poke is not None
+    poke = present(poke)
     return spawn([sys.executable, str(poke), str(port), action])
 
 
@@ -122,14 +123,14 @@ def test_a_page_that_throws_on_purpose_hands_the_message_back(chrome: Path) -> N
     """The expecting form returns the page's error and leaves the verdict to the test."""
     with _opened(chrome, BREAKS) as (page, _port):
         found = webpage.until_expecting(page, READY)
-    assert found is not None
-    assert "boom" in found
+    found = present(found)
+    Having(found).contains("boom")
 
 
 def test_an_unwatched_page_rests_on_its_predicate_alone(chrome: Path) -> None:
     """With no error record the wait still ends when the page is ready, and returns no error."""
     with _opened(chrome, READIES, watched=False) as (page, _port):
-        assert webpage.until_expecting(page, READY) is None
+        That(webpage.until_expecting(page, READY)).is_same(None)
 
 
 def test_a_pageerror_handler_that_raises_does_not_abort_a_pending_wait(chrome: Path) -> None:
@@ -144,7 +145,7 @@ def test_a_pageerror_handler_that_raises_does_not_abort_a_pending_wait(chrome: P
     with _opened(chrome, THROWS_THEN_READIES, watched=False) as (page, _port):
         page.on("pageerror", handler)
         page.wait_for_function(READY, timeout=webpage.NO_TIMEOUT)
-        assert fired == ["fired"]
+        That(fired).equals(["fired"])
         with pytest.raises(RuntimeError, match="handler boom"):
             page.title()
 
@@ -177,5 +178,5 @@ def test_a_page_closed_over_cdp_ends_a_pending_wait_by_itself(chrome: Path) -> N
 
 def test_the_browser_runs_with_a_core_size_of_one(chrome: Path) -> None:
     """The fixture sets RLIMIT_CORE to 1 before anything is launched: a crash reaches no handler."""
-    assert chrome.name == "chrome-headless-shell"
-    assert resource.getrlimit(resource.RLIMIT_CORE) in {(0, 0), (1, 1)}
+    That(chrome.name).equals("chrome-headless-shell")
+    Having({(0, 0), (1, 1)}).contains(resource.getrlimit(resource.RLIMIT_CORE))

@@ -32,7 +32,9 @@ Homepage = "https://github.com/mikemol/mtools"
 # client, and nemik's uv.lock holds 1.63.0, whose wheel expects chromium_headless_shell-1243.
 # ⚑ AND `mikemol-procrun` (W2240) IN THE DEV GROUP ONLY: the test that launches the pinned browser to
 # read its version reaches it through the one stdlib-only seam. The runtime list stays empty.
-dev = ["pytest", "mypy", "ruff==0.16.6", "playwright==1.63.0", "mikemol-procrun"]
+# ⚑ AND `mikemol-expect` (W4102), the tests' assertion vocabulary, dev-only: the module itself is
+# standard library only and ships no runtime dependency.
+dev = ["pytest", "mypy", "ruff==0.16.6", "playwright==1.63.0", "mikemol-procrun", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -47,9 +49,10 @@ environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.procrun"]
+known-third-party = ["mikemol.procrun", "mikemol.expect"]
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -102,10 +105,8 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
-# nobody chose for it; each line below is one module that needs it.
-[tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
+# ⚑⚑ NO PER-FILE IGNORES: the tests state their checks through `mikemol.expect` (W4102), which
+# raises `AssertionError` itself, so no module needs the `assert` exemption (W4175).
 # ⚑ THE PINNED BROWSER'S VERSION CHECK (W1819) RUNS THROUGH `procrun.capture` (W2240) and the
 # BROWSER PROBES (W1820) START THEIR SECOND PROCESS, `cdp_poke.py`, THROUGH `procrun.spawn` (W2241),
-# so neither needs more than the assert grant `tests/*` already gives: no per-file entry.
+# so neither needs a per-file entry either.
