@@ -13319,3 +13319,97 @@
 2026-12-25T15:03:05Z  interrupt W4553 minted    -         "Stack submit names an umbrella entry's open leaves and says when its own gate refusal minted the off-round entry"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3087
 2026-12-25T15:12:03Z  status W4549 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-25T15:14:42Z  interrupt W4554 minted    -         "Substrate repin of mikemol-witness: concept_bindings.py:178 passes engine=Engine(parse, errors) after mtools:W4549 lands"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4549
+2026-12-25T15:22:20Z  status W3101 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T15:26:25Z  status W3104 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T15:26:28Z  interrupt W4555 minted    -         "Plants and reader for the pycheck tree list shrink and growth rule: a tree dropped from pycheck.trees at HEAD is refused, adding one needs a declared rebaseline"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3104
+2026-12-25T15:30:54Z  status W3107 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T15:45:29Z  interrupt W4556 minted    -         "fence proctree.descendants fails open: an unlistable /proc returns an empty list and a stat OSError is skipped"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3083
+2026-12-25T15:45:32Z  interrupt W4557 minted    -         "fence proctree.become_subreaper suppresses its own failure silently, so a refused prctl reads as a subreaper"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3083
+2026-12-25T15:45:34Z  interrupt W4558 minted    -         "fence proctree.kill_tree waits with a wall-clock timeout under suppress(Exception); wait on a pidfd instead"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3083
+2026-12-25T15:45:36Z  interrupt W4559 minted    -         "fence proctree.Waitable.wait takes timeout: float | None, a None-union; split it into two methods or one required timeout"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3083
+2026-12-25T15:45:39Z  interrupt W4560 minted    -         "paperkit repin note: mikemol-mutantcell gains a mikemol-fence edge when W4542 lands, so paperkit's pinned wheel set needs the fence wheel"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4542
+2026-12-25T15:54:22Z  status W1466 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T15:54:29Z  status W1499 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T15:55:49Z  status W1466 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T15:55:52Z  status W1499 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T15:56:17Z  status W4383 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T16:05:39Z  status W4384 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T16:10:55Z  status W4310 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T16:45:13Z  status W4386 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T17:10:01Z  status W4387 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T17:12:00Z  interrupt W4561 minted    -         "marks: a gate test evaluates the wake query through the pinned opa over planted facts, the four verdicts of W4387"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4387
+2026-12-25T17:12:19Z  interrupt W4562 minted    -         "marks: a lease check compares the newest WORD mark's holder, base, ref, tree and entries with a submit's, naming the field it refuses on"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4388
+2026-12-25T17:12:19Z  interrupt W4563 minted    -         "marks: a Spent record kind states a WORD mark was used by one submit, so a lease is never honoured twice"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4388
+2026-12-25T17:12:19Z  interrupt W4564 minted    -         "mikemol-commit: a stack submit calls the lease check and writes the Spent mark, with marks as a hooks dependency and its bridge"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4388
+2026-12-25T17:16:52Z  status W4562 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T17:21:25Z  interrupt W4565 minted    -         "marks: run admission reads a word's Run marks and admits a run once, only after the previous run's newest mark passed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4563
+2026-12-25T17:21:36Z  status W4563 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T17:28:11Z  status W4565 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T17:29:28Z  interrupt W4566 minted    -         "hooks: name the owed ratchet key a hooks stack can lower so W3114 and W3116 pass the pace guard"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3114
+2026-12-25T17:29:34Z  status W3114 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T17:29:37Z  status W3116 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T17:29:42Z  status W4566 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T17:30:06Z  status W4566 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T17:33:45Z  interrupt W4567 minted    -         "review-ref cutter refuses a deleted test name unless the message names it, and a draft whose repo file moved since its base sha256"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4426
+2026-12-25T17:33:52Z  status W4567 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T17:52:43Z  status W4311 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:11:21Z  status W4312 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:11:24Z  status W4313 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:11:27Z  status W4314 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:11:30Z  status W4315 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:11:33Z  status W4316 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:11:36Z  status W4317 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:11:40Z  status W4318 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:16:29Z  status W4385 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:23:16Z  interrupt W4568 minted    -         "hooks.marksubmit: one function composes marks.lease.check, lease.admit and guards.take, then writes the started RunMark, re-reading and retrying a lost swap by a count"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4564
+2026-12-25T18:23:16Z  interrupt W4569 minted    -         "hooks commit_kata: a stack submit calls marksubmit before any bazel and refuses with the first field or guard that is not clear"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4564
+2026-12-25T18:23:16Z  interrupt W4570 minted    -         "hooks: mikemol-marks as a runtime dependency with its per-dist bridge and the fence p99 reader wired into guards.Tools"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4564
+2026-12-25T18:27:54Z  status W4568 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:33:55Z  status W4569 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:33:58Z  interrupt W4571 minted    -         "mikemol-commit grant verb: write a slot word through marks.grant.grant with the fence p99 reader and policy limit, so a submit that requires a word can get one"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4564
+2026-12-25T18:35:53Z  status W4571 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:37:56Z  interrupt W4572 minted    -         "marksctl: scaffold the new dist with mikemol-new-dist, console script mikemol-marksctl, depending on marks and fence"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4570
+2026-12-25T18:37:56Z  interrupt W4573 minted    -         "marksctl: the start and finish verbs over marks.submit, with fence's p99 reader and the kine-latency limit built into guards.Tools"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4570
+2026-12-25T18:37:56Z  interrupt W4574 minted    -         "marksctl: a pinned-set row for the marksctl venv, asked of luthen to ride the same repin as W4569"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4570
+2026-12-25T18:38:15Z  status W4572 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:54:37Z  interrupt W4575 minted    -         "Gate time: read the W4342 plus W4193 stack's BuildBuddy invocation for slowest targets and cache hit rate, say whether misses or long tests"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4342
+2026-12-25T18:58:44Z  status W4342 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:58:48Z  status W4193 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:58:48Z  status W4311 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:58:48Z  status W4312 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:58:48Z  status W4313 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:58:48Z  status W4314 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:58:48Z  status W4315 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:58:48Z  status W4316 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:58:48Z  status W4317 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:58:48Z  status W4318 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:59:02Z  status W4309 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:59:02Z  status W4310 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:59:06Z  status W4310 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:59:09Z  status W4311 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:59:12Z  status W4312 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:59:16Z  status W4313 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:59:19Z  status W4314 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:59:22Z  status W4315 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:59:26Z  status W4316 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:59:30Z  status W4317 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T18:59:33Z  status W4318 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T19:02:05Z  interrupt W4576 minted    -         "Host project hooks must run from a pinned install, not a checkout's bazel-bin, so a land that outruns the built venv cannot fail every guard open"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4342
+2026-12-25T19:02:13Z  status W4576 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T19:02:16Z  interrupt W4577 minted    -         "Answer nemik:W2923: a stack file's entry paths are checked against the carrier tree's changed files"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W2923
+2026-12-25T19:04:04Z  interrupt W4578 minted    -         "hooks: nemik_refresh.find_fence looks in the bin beside its own interpreter after MIKEMOL_FENCE and before PATH"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4342
+2026-12-25T19:04:07Z  interrupt W4579 minted    -         "hooks: mikemol-hook-standing and standing-stop become console scripts of the hooks dist with the standing rego as package data"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4576
+2026-12-25T19:12:12Z  status W4573 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T19:43:06Z  interrupt W4580 minted    -         "Answer luthen-observability:W4445: the pinned bin carries standing hooks, debtplan and buildlog, and the checkout lookups go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4445
+2026-12-25T19:43:42Z  interrupt W4581 minted    -         "Ask luthen for a pinned-set row for mikemol-buildlog from the buildtel dist"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4580
+2026-12-25T19:43:42Z  interrupt W4582 minted    -         "Ask luthen for a pinned-set row for mikemol-debtplan from the debtplan dist"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4580
+2026-12-25T19:43:42Z  interrupt W4583 minted    -         "hooks: tool_path.find and inbound_asks.find_reader read an env word or PATH naming the pinned install, not the checkout bazel-bin glob"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4580
+2026-12-25T19:43:42Z  interrupt W4584 minted    -         "hooks: tick_release stops searching the checkout and reads the pinned install"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4580
+2026-12-25T19:43:42Z  interrupt W4585 minted    -         "structural-query routing table gets a pinned home instead of the project struct-tools SKILL.md"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4580
+2026-12-25T19:44:54Z  interrupt W4586 minted    -         "Answer storychaos:W2: htmlstruct read verbs take a chosen MHTML part and select elements by attribute"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=storychaos:W2
+2026-12-25T19:50:15Z  status W1466 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T19:50:18Z  status W1499 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T19:51:02Z  status W1466 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T19:51:05Z  status W1499 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T19:52:54Z  status W1466 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T19:52:57Z  status W1499 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
