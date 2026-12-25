@@ -1,0 +1,229 @@
+
+@misc{marks-smoke-package-imports-and-carries-its-docstring,
+  section = {smoke},
+  title  = {The scaffold compiles, imports and documents itself},
+  claim  = {The scaffold compiles, imports and documents itself.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_smoke.py -k test_the_package_imports_and_carries_its_docstring},
+}
+
+@misc{marks-records-review-parses-into-its-fields-and-renders-back-to-the-same-record,
+  section = {records},
+  title  = {W4383: every field is read, findings keep their order, and render then parse is identity},
+  claim  = {W4383: every field is read, findings keep their order, and render then parse is
+            identity.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_review_parses_into_its_fields_and_renders_back_to_the_same_record},
+}
+
+@misc{marks-records-pass-may-carry-no-findings-and-a-revise-may-not,
+  section = {records},
+  title  = {W4383: a PASS with none is a record; a REVISE with none says nothing to revise},
+  claim  = {W4383: a PASS with none is a record; a REVISE with none says nothing to revise.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_pass_may_carry_no_findings_and_a_revise_may_not},
+}
+
+@misc{marks-records-word-parses-with-every-guard-in-order-and-renders-back,
+  section = {records},
+  title  = {W4383: the lease fields are read and the guard readings keep the order of GUARDS},
+  claim  = {W4383: the lease fields are read and the guard readings keep the order of GUARDS.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_word_parses_with_every_guard_in_order_and_renders_back},
+}
+
+@misc{marks-records-word-that-lacks-repeats-reorders-or-adds-a-guard-is-refused,
+  section = {records},
+  title  = {W4383: a lease is never read from a partial or a padded reading},
+  claim  = {W4383: a lease is never read from a partial or a padded reading.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_word_that_lacks_repeats_reorders_or_adds_a_guard_is_refused},
+}
+
+@misc{marks-records-ruling-parses-and-renders-back,
+  section = {records},
+  title  = {W4383: the third variant carries a repo, a card and the ruled text},
+  claim  = {W4383: the third variant carries a repo, a card and the ruled text.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_ruling_parses_and_renders_back},
+}
+
+@misc{marks-records-render-is-canonical-one-line-sorted-with-one-trailing-newline,
+  section = {records},
+  title  = {W4383: one record has one text, byte for byte},
+  claim  = {W4383: one record has one text, byte for byte.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_render_is_canonical_one_line_sorted_with_one_trailing_newline},
+}
+
+@misc{marks-records-backtick-in-any-text-field-is-refused-naming-the-field,
+  section = {records},
+  title  = {W4383: the writer's evidence rule, applied to a finding, a ruling and a holder},
+  claim  = {W4383: the writer's evidence rule, applied to a finding, a ruling and a holder.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_backtick_in_any_text_field_is_refused_naming_the_field},
+}
+
+@misc{marks-records-path-under-the-home-directories-is-refused-and-a-plain-name-is-not,
+  section = {records},
+  title  = {W4383: a mark is read in another checkout, so no home path; a bare name is the control},
+  claim  = {W4383: a mark is read in another checkout, so no home path; a bare name is the control.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_path_under_the_home_directories_is_refused_and_a_plain_name_is_not},
+}
+
+@misc{marks-records-text-field-must-be-one-non-blank-line,
+  section = {records},
+  title  = {W4383: a blank or a multi-line value is refused naming the field},
+  claim  = {W4383: a blank or a multi-line value is refused naming the field.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_text_field_must_be_one_non_blank_line},
+}
+
+@misc{marks-records-id-that-is-not-a-full-lowercase-hex-is-refused-naming-the-field,
+  section = {records},
+  title  = {W4383: a short sha, a tree in capitals and a missing base are each named},
+  claim  = {W4383: a short sha, a tree in capitals and a missing base are each named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_an_id_that_is_not_a_full_lowercase_hex_is_refused_naming_the_field},
+}
+
+@misc{marks-records-repo-a-card-and-a-ref-must-have-the-shape-of-their-kind,
+  section = {records},
+  title  = {W4383: a repo is one directory name, a card is W<n> or repo:W<n>, a ref is under refs/},
+  claim  = {W4383: a repo is one directory name, a card is W<n> or repo:W<n>, a ref is under refs/.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_repo_a_card_and_a_ref_must_have_the_shape_of_their_kind},
+}
+
+@misc{marks-records-findings-must-run-one-to-n-in-order-and-a-verdict-must-be-known,
+  section = {records},
+  title  = {W4383: a gap, a repeat and a boolean number are refused; so is a verdict outside the set},
+  claim  = {W4383: a gap, a repeat and a boolean number are refused; so is a verdict outside the
+            set.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_findings_must_run_one_to_n_in_order_and_a_verdict_must_be_known},
+}
+
+@misc{marks-records-unknown-kind-an-unknown-field-and-text-that-is-not-an-object-are-refused,
+  section = {records},
+  title  = {W4383: the schema is closed, so a stray field or kind is a refusal and never ignored},
+  claim  = {W4383: the schema is closed, so a stray field or kind is a refusal and never ignored.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_an_unknown_kind_an_unknown_field_and_text_that_is_not_an_object_are_refused},
+}
+
+@misc{marks-records-word-names-its-stack-and-the-tip-is-the-last-entry,
+  section = {records},
+  title  = {W4383: the entries keep their order and the freeze is the last, so no tip field exists},
+  claim  = {W4383: the entries keep their order and the freeze is the last, so no tip field exists.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_word_names_its_stack_and_the_tip_is_the_last_entry},
+}
+
+@misc{marks-records-word-without-entries-or-runs-or-with-a-malformed-one-is-refused,
+  section = {records},
+  title  = {W4383: a lease naming no commit or no run grants nothing a submit can be checked on},
+  claim  = {W4383: a lease naming no commit or no run grants nothing a submit can be checked on.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_word_without_entries_or_runs_or_with_a_malformed_one_is_refused},
+}
+
+@misc{marks-records-old-tip-fields-are-unknown-to-a-word,
+  section = {records},
+  title  = {W4383: sha and freeze_ref are the last entry now, so a word carrying them is refused},
+  claim  = {W4383: sha and freeze_ref are the last entry now, so a word carrying them is refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_the_old_tip_fields_are_unknown_to_a_word},
+}
+
+@misc{marks-records-word-names-its-runs-in-order-each-admitted-only-after-the-one-before-passed,
+  section = {records},
+  title  = {W4398: the runs are names in order and carry no condition text, so a lease reads a status},
+  claim  = {W4398: the runs are names in order and carry no condition text, so a lease reads a
+            status.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_word_names_its_runs_in_order_each_admitted_only_after_the_one_before_passed},
+}
+
+@misc{marks-records-run-that-is-not-one-line-of-text-is-refused-naming-its-place,
+  section = {records},
+  title  = {W4398: the old object form, a blank name and a two-line name are each refused by place},
+  claim  = {W4398: the old object form, a blank name and a two-line name are each refused by place.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_run_that_is_not_one_line_of_text_is_refused_naming_its_place},
+}
+
+@misc{marks-writer-record-is-committed-as-one-file-whose-bytes-are-its-canonical-text,
+  section = {writer},
+  title  = {W4384: the commit holds exactly record.json and it equals what render wrote},
+  claim  = {W4384: the commit holds exactly record.json and it equals what render wrote.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_record_is_committed_as_one_file_whose_bytes_are_its_canonical_text},
+}
+
+@misc{marks-writer-each-record-is-a-new-commit-on-the-previous-one-newest-first,
+  section = {writer},
+  title  = {W4384: the ref is a history, so a reader lists newest first and nothing is overwritten},
+  claim  = {W4384: the ref is a history, so a reader lists newest first and nothing is overwritten.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_each_record_is_a_new_commit_on_the_previous_one_newest_first},
+}
+
+@misc{marks-writer-write-changes-only-objects-and-the-one-ref-never-a-tree-branch-or-the-index,
+  section = {writer},
+  title  = {W4384: refs, HEAD, the working tree and the index are identical but for the marks ref},
+  claim  = {W4384: refs, HEAD, the working tree and the index are identical but for the marks ref.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_write_changes_only_objects_and_the_one_ref_never_a_tree_branch_or_the_index},
+}
+
+@misc{marks-writer-peers-directory-is-byte-identical-after-a-write,
+  section = {writer},
+  title  = {W4384: the writer is handed the host only, so a peer repository beside it is untouched},
+  claim  = {W4384: the writer is handed the host only, so a peer repository beside it is untouched.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_peers_directory_is_byte_identical_after_a_write},
+}
+
+@misc{marks-writer-caller-environment-that-names-another-repository-does-not-redirect-the-write,
+  section = {writer},
+  title  = {W4384: GIT_DIR and GIT_INDEX_FILE of a hook that runs this are scrubbed, not followed},
+  claim  = {W4384: GIT_DIR and GIT_INDEX_FILE of a hook that runs this are scrubbed, not followed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_caller_environment_that_names_another_repository_does_not_redirect_the_write},
+}
+
+@misc{marks-writer-ref-that-moves-between-the-read-and-the-update-is-refused-not-overwritten,
+  section = {writer},
+  title  = {W4384: update-ref is a compare-and-swap on the tip read, so a racing writer is never lost},
+  claim  = {W4384: update-ref is a compare-and-swap on the tip read, so a racing writer is never
+            lost.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_ref_that_moves_between_the_read_and_the_update_is_refused_not_overwritten},
+}
+
+@misc{marks-writer-record-that-will-not-commit-is-refused-naming-the-step,
+  section = {writer},
+  title  = {W4384: a failing git step answers a typed refusal with git's own line, never a crash},
+  claim  = {W4384: a failing git step answers a typed refusal with git's own line, never a crash.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_record_that_will_not_commit_is_refused_naming_the_step},
+}
+
+@misc{marks-writer-tip-that-cannot-be-read-is-refused-not-taken-for-a-ref-that-does-not-exist,
+  section = {writer},
+  title  = {W4384: an error reading the tip is not an absent ref, or the history would be forked},
+  claim  = {W4384: an error reading the tip is not an absent ref, or the history would be forked.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_tip_that_cannot_be_read_is_refused_not_taken_for_a_ref_that_does_not_exist},
+}
+
+@misc{marks-writer-record-goes-into-the-repository-it-names-and-no-other,
+  section = {writer},
+  title  = {W4384: the repository is picked by the record's repo, so one repo's marks never mix},
+  claim  = {W4384: the repository is picked by the record's repo, so one repo's marks never mix.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_record_goes_into_the_repository_it_names_and_no_other},
+}
+
+@misc{marks-writer-repo-that-is-not-a-repository-is-refused-and-left-empty,
+  section = {writer},
+  title  = {W4384: the writer never makes a repository, so a wrong name creates nothing},
+  claim  = {W4384: the writer never makes a repository, so a wrong name creates nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_repo_that_is_not_a_repository_is_refused_and_left_empty},
+}
+
+@misc{marks-writer-repo-that-does-not-exist-under-the-root-is-refused-and-nothing-is-made,
+  section = {writer},
+  title  = {W4384: a record addressed to a directory that is not there creates no directory},
+  claim  = {W4384: a record addressed to a directory that is not there creates no directory.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_repo_that_does_not_exist_under_the_root_is_refused_and_nothing_is_made},
+}
+
+@misc{marks-writer-repo-below-a-repositorys-top-is-refused-not-resolved-upward,
+  section = {writer},
+  title  = {W4384: a name inside another repository would write to the one above, so it is refused},
+  claim  = {W4384: a name inside another repository would write to the one above, so it is refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_repo_below_a_repositorys_top_is_refused_not_resolved_upward},
+}
+
+@misc{marks-writer-committer-is-the-marks-identity-not-the-repos-git-config,
+  section = {writer},
+  title  = {W4384: a commit names the marks writer, so no personal address is ever written into a ref},
+  claim  = {W4384: a commit names the marks writer, so no personal address is ever written into a
+            ref.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_the_committer_is_the_marks_identity_not_the_repos_git_config},
+}

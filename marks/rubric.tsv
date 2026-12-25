@@ -1,0 +1,6 @@
+# rubric.tsv — the sections of the marks warrant set, one per test module,
+# in document order.
+# key <TAB> heading title
+smoke	Smoke test
+records	Host mark records
+writer	Host mark writer

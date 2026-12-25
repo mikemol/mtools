@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Mike Mol
+#
+# The defect classes this distribution DECLARES (mtools:W629), planted one at a time by the
+# `:mutants` runner: <module>|<name>|<pattern>|<replacement>|<scope>. A line that stops
+# matching is a STALE declaration and fails the grid as UNAPPLIED.
+src/mikemol/marks/records.py|blank-text-accepted|    if not value\.strip\(\):|    if False:|def=_line
+src/mikemol/marks/records.py|multi-line-text-accepted|    if "\\n" in value or "\\r" in value:|    if False:|def=_line
+src/mikemol/marks/records.py|backtick-accepted|    if "`" in value:|    if False:|def=_line
+src/mikemol/marks/records.py|home-path-accepted|    if _names_home\(value\):|    if False:|def=_line
+src/mikemol/marks/records.py|shape-not-enforced|    if not pattern\.fullmatch\(value\):|    if False:|def=_shaped
+src/mikemol/marks/records.py|finding-gap-accepted|        if isinstance\(number, bool\) or number != place:|        if False:|def=_findings
+src/mikemol/marks/records.py|boolean-finding-number-accepted|        if isinstance\(number, bool\) or number != place:|        if number != place:|def=_findings
+src/mikemol/marks/records.py|partial-guard-set-accepted|    if named != GUARDS:|    if False:|def=_guards
+src/mikemol/marks/records.py|unknown-field-ignored|    if extra:|    if False:|def=_closed
+src/mikemol/marks/records.py|unknown-verdict-accepted|    if verdict not in VERDICTS:|    if False:|def=_review
+src/mikemol/marks/records.py|revise-without-findings-accepted|    if verdict == REVISE and not findings:|    if False:|def=_review
+src/mikemol/marks/records.py|render-keys-unsorted|sort_keys=True|sort_keys=False|def=render
+src/mikemol/marks/records.py|empty-entries-accepted|    if not items:|    if False:|def=_entries
+src/mikemol/marks/records.py|empty-runs-accepted|    if not items:|    if False:|def=_runs
+src/mikemol/marks/records.py|run-that-is-not-text-accepted|        if not isinstance\(item, str\):|        if False:|def=_runs
+src/mikemol/marks/writer.py|repository-is-the-root-not-the-named-repo|top = _top\(run, root / record\.repo\)|top = _top(run, root)|def=write
+src/mikemol/marks/writer.py|git-environment-not-scrubbed|if not key\.startswith\("GIT_"\)|if True|def=default_run
+src/mikemol/marks/writer.py|failed-step-read-as-success|if done\.returncode == 0 else _refused\(step, done\)|if True else _refused(step, done)|def=_step
+src/mikemol/marks/writer.py|non-repository-accepted|    if found\.returncode != 0:|    if False:|def=_top
+src/mikemol/marks/writer.py|directory-below-the-top-accepted|    if here not in \{\(host / "\.git"\)\.resolve\(\), host\.resolve\(\)\}:|    if False:|def=_top
+src/mikemol/marks/writer.py|unreadable-tip-read-as-absent|return _Fresh\(\) if not done\.stderr\.strip\(\) else _refused\("rev-parse", done\)|return _Fresh()|def=_tip
+src/mikemol/marks/writer.py|record-bytes-not-committed|"hash-object", render\(record\)|"hash-object", ""|def=_commit
+src/mikemol/marks/writer.py|previous-tip-not-the-parent|parents = \["-p", tip\.sha\] if isinstance\(tip, _Tip\) else \[\]|parents = []|def=_commit
+src/mikemol/marks/writer.py|committer-from-the-host-config|\*git, \*IDENTITY, "commit-tree"|*git, "commit-tree"|def=_commit
+src/mikemol/marks/writer.py|ref-moved-without-the-tip-compared|\[\*git, "update-ref", REF, commit, expected\]|[*git, "update-ref", REF, commit]|def=write
+src/mikemol/marks/writer.py|word-subject-without-its-card|f"\{WORD\} \{record\.repo\} \{record\.card\}"|f"{WORD} {record.repo}"|def=_subject
+src/mikemol/marks/records.py|unknown-member-field-accepted|    if extra:|    if False:|def=_member
+src/mikemol/marks/records.py|entry-sha-not-shaped|_full\(item, "sha", f"entry \{place\} sha"\)|_text(item, "sha", f"entry {place} sha")|def=_entries
+src/mikemol/marks/records.py|tip-is-the-first-entry|return self\.entries\[-1\]|return self.entries[0]|def=Word.tip

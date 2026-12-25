@@ -1,0 +1,106 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mikemol-marks"
+version = "0.1.0"
+description = "Typed host marks: reviews, rulings and slot words as records committed to a ref per repo, written and read through one schema."
+readme = "README.md"
+requires-python = ">=3.13"
+authors = [{name = "Mike Mol"}]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["marks"]
+classifiers = [
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+
+# ⚑ ONE RUNTIME DEPENDENCY, `mikemol-procrun` (W4384): the writer starts git through its one
+# child-process seam, which is itself standard library only, so this distribution still brings in no
+# third-party package. It arrives with the module that imports it, and `records` alone needs none.
+dependencies = ["mikemol-procrun"]
+
+[project.urls]
+Homepage = "https://github.com/mikemol/mtools"
+
+[dependency-groups]
+# ⚑ `mikemol-procrun` is a runtime dependency (W4384) and so comes with every dev install. AND
+# `mikemol-expect` (W4102), the tests' assertion vocabulary, dev-only.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+# ⚑⚑ NO `src/mikemol/__init__.py`: PEP 420 implicit namespace, shared with the siblings.
+include = ["mikemol.*"]
+
+[tool.setuptools.package-data]
+"mikemol.marks" = ["py.typed"]
+
+[tool.uv]
+environments = ["sys_platform == 'linux'"]
+
+[tool.uv.sources]
+mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
+
+[tool.pytest.ini_options]
+empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
+testpaths = ["tests"]
+norecursedirs = ["bazel-*", ".venv", ".git", ".claude", "*.egg-info", "__pycache__"]  # backstop: with tests/ absent the runner falls back to rootdir and walks these (measured by linux-sources, W297)
+addopts = "--strict-markers --strict-config"
+markers = []
+
+# ⚑⚑ THE SIBLINGS' FULL STRICT BLOCK, unchanged. See ratchet/pyproject.toml for why each key.
+[tool.mypy]
+strict = true
+extra_checks = true
+strict_equality = true
+disallow_any_decorated = true
+disallow_any_explicit = true
+disallow_any_expr = true
+python_version = "3.13"
+warn_unused_ignores = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+files = ["src", "tests"]
+mypy_path = "src"
+explicit_package_bases = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+namespace-packages = ["src/mikemol", "tests"]
+
+[tool.ruff.lint]
+preview = true
+select = ["ALL"]
+ignore = [
+    "incorrect-blank-line-before-class",
+    "multi-line-summary-second-line",
+    "missing-trailing-comma",
+    # ⚑ CODON REJECTS A BARE `*,` (mtools:W1340): the keyword-only marker that kept a boolean out of
+    # the positional slot is gone, so the rules that demand it are off for this dist.
+    "boolean-type-hint-positional-argument",
+    "boolean-default-value-positional-argument",
+]
+
+[tool.ruff.lint.flake8-pytest-style]
+fixture-parentheses = true
+
+# ⚑⚑ COPIED FROM ratchet/pyproject.toml, which carries the P/F arms this pattern was measured by.
+# A TOML literal string: in a basic string `\.` is an invalid escape.
+[tool.ruff.lint.flake8-copyright]
+notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
+
+# ⚑ `mikemol.expect` is named third-party beside procrun: ruff classifies a sibling by detection,
+# and the venv and the sandbox detect it differently (W857).
+[tool.ruff.lint.isort]
+known-third-party = ["mikemol.procrun", "mikemol.expect"]
+
+# ⚑⚑ NO PER-FILE ENTRY, FROM THE FIRST COMMIT. The tests state their checks through
+# `mikemol.expect` (W4102), which raises `AssertionError` itself, so no test module needs the
+# `assert` exemption (W4075). The writer and its tests start git through `procrun.capture` (W2222),
+# so no module and no test carries a subprocess entry. A debt entered here counts against the
+# ratchet.

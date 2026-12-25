@@ -3,7 +3,7 @@
 
 # Installing mtools distributions
 
-Each top-level directory with a `pyproject.toml` is its own distribution. There are 41 of them, listed
+Each top-level directory with a `pyproject.toml` is its own distribution. There are 42 of them, listed
 below. The repository root has a `pyproject.toml` too, but it carries no `[project]` table: the root is
 not a distribution. A repository that adopts one installs it from git by subdirectory:
 
@@ -68,6 +68,7 @@ with no scripts is a library that other distributions import.
   commit's bookkeeping. Script: `mikemol-katas`.
 - `ledger` (`mikemol-ledger`): a findings ledger whose rows are witnessed by commands. A library, no
   scripts.
+- `marks` (`mikemol-marks`): Typed host marks: reviews, rulings and slot words as records committed to a ref per repo, written and read through one schema. A library, no scripts.
 - `mdstruct` (`mikemol-mdstruct`): structural reading and writing of markdown. Script: `mdstruct`.
 - `memres` (`mikemol-memres`): memory reservation tools. Scripts: `mikemol-mem-project`,
   `mikemol-mem-harvest`, `mikemol-sweep-budget`, `mikemol-cpuweight`, `mikemol-cpu-census`,

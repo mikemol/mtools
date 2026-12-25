@@ -1,0 +1,11 @@
+[paper]
+title = "mikemol.marks: Typed host marks: reviews, rulings and slot words as records committed to a ref per repo, written and read through one schema."
+subtitle = "The witnesses behind mikemol.marks."
+warrants = ["warrants.bib"]
+rubric = "rubric.tsv"
+out = "MARKS.md"
+numbered = false
+references = false
+
+[checks.cmd]
+cmd = "{target}"
