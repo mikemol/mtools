@@ -156,6 +156,8 @@ _TEST_DATA = {
     ],
     # W3502: the runner's git identity, read from the instrument module beside the tests.
     "tests/test_worktreereap_remove_identity.py": ["tests/instruments/worktreereap_remove_run.py"],
+    # W3039: the pin the startup-flag sets of bazel_admit were read from, compared by a test.
+    "tests/test_bazel_admit.py": ["//:.bazelversion"],
 }
 
 _TEST_ENV = {
@@ -641,6 +643,12 @@ mutants_sharded(
         # (selected_tests) instead of running the whole `tests` directory for every mutant. MEASURED
         # on shard 205: with no graph every mutant reported `0 chosen` and the shard used 699.7 s.
         "graph.json",
+        # W3039: THE PIN THE STARTUP-FLAG SETS WERE READ FROM. The runproc cells run test_bazel_admit
+        # (bazel_admit imports runproc), whose arm reads `.bazelversion` from the tree's parent;
+        # `_TEST_DATA` stages it for the test target and the site packages stage it themselves, but
+        # this shard staged neither, so the runner's control failed on the UNMUTATED module and the
+        # runproc `environment-not-passed` cell came back ERRORED (//hooks:mutants_125, 2026-12-25).
+        "//:.bazelversion",
     ] + glob(["src/**/*.py", "tests/**/*.py"]) + _SUITE_DATA}),
     # W2340: the tools the test targets get (RUFF_BIN, OPA_BIN), so a test that runs them can
     # run in the mutation copy too; the runner makes the relative paths absolute.

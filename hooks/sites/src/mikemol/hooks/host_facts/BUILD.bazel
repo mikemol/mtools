@@ -68,6 +68,7 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -136,6 +137,7 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -204,6 +206,7 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
+        "//:.bazelversion",
     ],
 )
 

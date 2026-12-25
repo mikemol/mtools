@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import stat
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -14,7 +15,8 @@ from mikemol.hooks import bazel_admit, host_facts, runproc
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
-    from pathlib import Path
+
+pytestmark = pytest.mark.stages("//:.bazelversion")
 
 REAL = "/real/bazel"
 BUILD_MB = bazel_admit.HEAVY_MB["build"]
@@ -125,6 +127,100 @@ def test_the_verb_is_the_first_word_that_is_not_a_startup_option() -> None:
     assert bazel_admit.verb_of(["build", "--config=x"]) == "build"
     assert bazel_admit.verb_of([]) is None
     assert bazel_admit.verb_of(["--version"]) is None
+
+
+def test_a_startup_option_with_a_separate_value_does_not_name_its_value_as_the_verb() -> None:
+    """W3039: `--output_base /x test` is the verb `test`, not `/x`, so it is gated as heavy."""
+    assert bazel_admit.verb_of(["--output_base", "/x", "test", "//..."]) == "test"
+    assert (
+        bazel_admit.estimate_mb(bazel_admit.verb_of(["--output_base", "/x", "build"]))
+        == (bazel_admit.HEAVY_MB["build"])
+    )
+    assert bazel_admit.verb_of(["--output_base=/x", "--max_idle_secs", "5", "run", "//t"]) == "run"
+    assert bazel_admit.verb_of(["--batch", "--output_user_root", "/r", "test"]) == "test"
+
+
+def test_a_value_that_reads_as_a_flag_or_as_a_verb_is_still_the_options_value() -> None:
+    """The client takes the next word whatever it looks like, so neither can be the verb."""
+    assert bazel_admit.verb_of(["--output_base", "--batch", "test"]) == "test"
+    assert bazel_admit.verb_of(["--output_base", "build", "info"]) == "info"
+    assert bazel_admit.verb_of(["--output_base", "/x"]) is None
+
+
+def test_every_unary_startup_flag_the_client_registers_takes_its_value() -> None:
+    """The set is the 8.7.0 client's unary flags; a nullary one takes no value."""
+    for flag in sorted(bazel_admit.UNARY_STARTUP_OPTIONS):
+        assert bazel_admit.verb_of([flag, "/v", "test"]) == "test", flag
+    for flag in ("--batch", "--quiet", "--watchfs", "--nowatchfs", "--ignore_all_rc_files"):
+        assert bazel_admit.verb_of([flag, "test"]) == "test", flag
+
+
+def test_a_flag_the_sets_do_not_know_makes_the_verb_ambiguous_not_a_value_less_flag() -> None:
+    """W3039, host ruling: `--newflag /x test` cannot be told, so it is named and never ungated."""
+    assert bazel_admit.verb_at(["--newflag", "/x", "test"]) == bazel_admit.Ambiguous("--newflag")
+    assert bazel_admit.verb_at(["--batch", "--newflag", "build"]) == bazel_admit.Ambiguous(
+        "--newflag"
+    )
+    assert bazel_admit.verb_at(["-x", "--output_base", "/o", "--y", "test"]) == (
+        bazel_admit.Ambiguous("-x")
+    )
+    assert bazel_admit.verb_of(["--newflag", "/x", "test"]) is None
+
+
+def test_a_known_flag_or_a_flag_with_its_value_attached_is_not_ambiguous() -> None:
+    """Boolean flags and their `--no` forms, unary flags and `--flag=value` leave the verb plain."""
+    assert bazel_admit.verb_at(["--newflag=1", "test"]) == bazel_admit.At(1)
+    assert bazel_admit.verb_at(["--batch", "--nowatchfs", "--quiet", "run"]) == bazel_admit.At(3)
+    assert bazel_admit.verb_at(["--output_base", "/x", "build"]) == bazel_admit.At(2)
+    assert bazel_admit.verb_at(["build"]) == bazel_admit.At(0)
+    assert bazel_admit.verb_at([]) == bazel_admit.NoVerb()
+    assert bazel_admit.verb_at(["--version"]) == bazel_admit.NoVerb()
+    assert bazel_admit.verb_at(["--noquiet_nothing", "build"]) == bazel_admit.Ambiguous(
+        "--noquiet_nothing"
+    )
+
+
+def test_an_ambiguous_command_is_admitted_as_the_heaviest_verb_and_names_the_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It runs under the hold with the largest estimate, never ungated, and says which flag."""
+    monkeypatch.chdir(tmp_path)
+    tool = _budget(tmp_path)
+    env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
+    run, err = _Exec(), io.StringIO()
+    args = [REAL, "--newflag", "/x", "info"]
+    assert bazel_admit.admit(args, env, run, err, _supports) == 0
+    heaviest = str(max(bazel_admit.HEAVY_MB.values()))
+    assert run.runs[0][0] == [str(tool), "hold", heaviest, "bazel", "--", *args]
+    assert "--newflag is not a startup flag of bazel" in err.getvalue()
+    assert bazel_admit.CLIENT_VERSION in err.getvalue()
+
+
+def test_an_ambiguous_command_is_refused_like_a_heavy_one_when_the_gate_cannot_be_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The probe's failure refuses it with the code, and the stated bypass still runs it."""
+    monkeypatch.chdir(tmp_path)
+    tool = _budget(tmp_path)
+    env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
+    run, err = _Exec(), io.StringIO()
+    args = [REAL, "--newflag", "/x", "info"]
+    assert bazel_admit.admit(args, env, run, err, _crashed) == bazel_admit.EXIT_UNADMITTED
+    assert run.runs == []
+    bypass = _Exec()
+    skip = {**env, bazel_admit.BYPASS_ENV: "0"}
+    assert bazel_admit.admit(args, skip, bypass, io.StringIO(), _crashed) == 0
+    assert bypass.runs[0][0] == args
+
+
+def test_the_flag_sets_are_read_from_the_pinned_client_and_a_repin_must_reread_them() -> None:
+    """The list names the 8.7.0 client; a different `.bazelversion` fails until it is reread."""
+    pinned = (Path(__file__).absolute().parents[2] / ".bazelversion").read_text(encoding="utf-8")
+    assert pinned.strip() == bazel_admit.CLIENT_VERSION, (
+        f".bazelversion pins {pinned.strip()} but UNARY_STARTUP_OPTIONS and "
+        f"BOOLEAN_STARTUP_OPTIONS were read from {bazel_admit.CLIENT_VERSION}: reread the client's "
+        "startup_options.cc and bazel_startup_options.cc, then set CLIENT_VERSION"
+    )
 
 
 def test_only_heavy_verbs_have_a_memory_estimate() -> None:
@@ -372,6 +468,16 @@ def test_a_refused_endpoint_turns_the_cache_and_the_upload_off_right_after_the_v
     assert args == ["test", *bazel_admit.OFF_FLAGS, "//hooks:t", "--jobs=2"]
     assert note is not None
     assert f"svc.example:{PORT} refuses connections" in note
+
+
+def test_the_off_flags_go_after_the_verb_when_a_startup_value_repeats_its_name(
+    tmp_path: Path,
+) -> None:
+    """W3039: an option's value equal to the verb's name must not move the insertion point."""
+    inner = _workspace(tmp_path)
+    args, note = bazel_admit.degrade(["--output_base", "test", "test", "//t"], inner, _down)
+    assert args == ["--output_base", "test", "test", *bazel_admit.OFF_FLAGS, "//t"]
+    assert note is not None
 
 
 def test_an_endpoint_that_accepts_changes_nothing(tmp_path: Path) -> None:

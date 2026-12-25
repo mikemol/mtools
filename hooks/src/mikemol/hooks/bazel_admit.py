@@ -122,11 +122,12 @@ def degrade(
         endpoint, or an endpoint that accepts.
 
     """
-    verb = verb_of(args)
+    found = verb_at(args)
+    verb = args[found.index] if isinstance(found, At) else None
     address = service_address(directory) if verb in SERVICE_VERBS else None
-    if address is None or (reachable or can_connect)(*address):
+    if not isinstance(found, At) or address is None or (reachable or can_connect)(*address):
         return list(args), None
-    at = list(args).index(str(verb)) + 1
+    at = found.index + 1
     note = (
         f"bazel-admit: {address[0]}:{address[1]} refuses connections; this `{verb}` runs with the "
         "remote cache and the BEP upload off"
@@ -134,6 +135,54 @@ def degrade(
     return [*args[:at], *OFF_FLAGS, *args[at:]], note
 
 
+UNARY_STARTUP_OPTIONS = frozenset(
+    {
+        "--bazelrc",
+        "--command_port",
+        "--connect_timeout_secs",
+        "--digest_function",
+        "--experimental_cgroup_parent",
+        "--failure_detail_out",
+        "--host_jvm_args",
+        "--host_jvm_profile",
+        "--install_base",
+        "--invocation_policy",
+        "--io_nice_level",
+        "--local_startup_timeout_secs",
+        "--macos_qos_class",
+        "--max_idle_secs",
+        "--output_base",
+        "--output_user_root",
+        "--server_javabase",
+        "--server_jvm_out",
+        "--unix_digest_hash_attribute_name",
+    }
+)
+BOOLEAN_STARTUP_OPTIONS = frozenset(
+    {
+        "--autodetect_server_javabase",
+        "--batch",
+        "--batch_cpu_scheduling",
+        "--block_for_lock",
+        "--client_debug",
+        "--experimental_run_in_user_cgroup",
+        "--fatal_event_bus_exceptions",
+        "--home_rc",
+        "--host_jvm_debug",
+        "--idle_server_tasks",
+        "--ignore_all_rc_files",
+        "--preemptible",
+        "--quiet",
+        "--shutdown_on_low_sys_mem",
+        "--system_rc",
+        "--unlimit_coredumps",
+        "--watchfs",
+        "--windows_enable_symlinks",
+        "--workspace_rc",
+        "--write_command_log",
+    }
+)
+CLIENT_VERSION = "8.7.0"
 HEAVY_MB = {"build": 4096, "test": 4096, "coverage": 4096, "run": 2048, "fetch": 1024}
 MEMBUDGET = "mikemol-membudget"
 MEMBUDGET_ENV = "MEMBUDGET_BIN"
@@ -210,14 +259,86 @@ class UnadmittedError(Exception):
     """A heavy command that must not start, because the gate's state could not be read."""
 
 
-def verb_of(args: Sequence[str]) -> str | None:
-    """Name the bazel command in `args`: the first word that is not a startup option.
+@dataclass(frozen=True)
+class At:
+    """The bazel command is the word at `index`."""
+
+    index: int
+
+
+@dataclass(frozen=True)
+class NoVerb:
+    """No word of the arguments is a command: a bare `bazel`, or only startup options."""
+
+
+@dataclass(frozen=True)
+class Ambiguous:
+    """The command cannot be told from a value: `flag` is the first flag this module does not know.
+
+    A word follows it, and whether that word is the flag's value or the command is unknowable here.
+    """
+
+    flag: str
+
+
+Found = At | NoVerb | Ambiguous
+
+
+def is_boolean_startup(word: str) -> bool:
+    """Say whether `word` is a boolean startup flag of the 8.7.0 client, or its `--no` negation.
 
     Returns:
-        the verb, or None when there is none (a bare `bazel`).
+        True for `--batch` and `--nobatch`, and for the rest of BOOLEAN_STARTUP_OPTIONS.
 
     """
-    return next((word for word in args if not word.startswith("-")), None)
+    return word in BOOLEAN_STARTUP_OPTIONS or (
+        word.startswith("--no") and f"--{word.removeprefix('--no')}" in BOOLEAN_STARTUP_OPTIONS
+    )
+
+
+def verb_at(args: Sequence[str]) -> Found:
+    """Find the bazel command in `args`: the first word that is not a startup option or its value.
+
+    ⚑ A STARTUP OPTION WITH A SEPARATE VALUE TAKES THE NEXT WORD (W3039): the client accepts
+    `--output_base /x test` as well as `--output_base=/x test`, and reads the word after a unary
+    option as its value whatever it looks like. This once named the value (`/x`) as the verb, so
+    `estimate_mb` answered None and a heavy command ran ungated with no note.
+    ⚑ A FLAG THIS MODULE DOES NOT KNOW MAKES THE VERB AMBIGUOUS, AND AMBIGUOUS IS HEAVY (host
+    ruling): the sets are read from the 8.7.0 client (`CLIENT_VERSION`, the pin in `.bazelversion`),
+    from the flags it registers as unary and as boolean; a flag a later client adds, or one the
+    sources register some other way, is neither, and whether the word after it is its value is
+    unknowable here. Reading it as a value-less flag is how a heavy command ran ungated, so the
+    answer is `Ambiguous` and the caller gates it as the heaviest verb, naming the flag. Gating a
+    light command costs a wait; an ungated heavy one costs the zram.
+
+    Returns:
+        `At` the verb's index, `NoVerb` when there is none (a bare `bazel`), or `Ambiguous` with
+        the first unknown flag when a command word follows one.
+
+    """
+    skip = False
+    for index, word in enumerate(args):
+        if skip:
+            skip = False
+        elif word in UNARY_STARTUP_OPTIONS:
+            skip = True
+        elif not word.startswith("-"):
+            return At(index)
+        elif "=" not in word and not is_boolean_startup(word):
+            later = args[index + 1 :]
+            return Ambiguous(word) if any(not rest.startswith("-") for rest in later) else NoVerb()
+    return NoVerb()
+
+
+def verb_of(args: Sequence[str]) -> str | None:
+    """Name the bazel command in `args`.
+
+    Returns:
+        the verb, or None when there is none or it cannot be told (an `Ambiguous` reading).
+
+    """
+    found = verb_at(args)
+    return args[found.index] if isinstance(found, At) else None
 
 
 def estimate_mb(verb: str | None) -> int | None:
@@ -281,7 +402,7 @@ def plan(
     if isinstance(answer, Failed):
         msg = (
             f"bazel-admit: {budget} capabilities {answer.cause}, so whether the zram gate is "
-            f"there is unknown; not starting `{verb_of(args)}` ungated "
+            f"there is unknown; not starting `{verb_of(args) or ' '.join(args)}` ungated "
             f"(BAZEL_ADMIT=0 runs it without admission)"
         )
         raise UnadmittedError(msg)
@@ -309,11 +430,17 @@ def admit(
 
     """
     real, args = argv[0], list(argv[1:])
-    verb = verb_of(args)
-    mb = estimate_mb(verb)
+    found = verb_at(args)
+    verb = args[found.index] if isinstance(found, At) else None
+    mb = max(HEAVY_MB.values()) if isinstance(found, Ambiguous) else estimate_mb(verb)
     if env.get(BYPASS_ENV) == "0":
         err.write("bazel-admit: BAZEL_ADMIT=0, running without admission\n")
         return execute([real, *args], env)
+    if isinstance(found, Ambiguous):
+        err.write(
+            f"bazel-admit: {found.flag} is not a startup flag of bazel {CLIENT_VERSION}, so which "
+            f"word is the command cannot be told; admitting it as a heavy one ({mb} MB nominal)\n"
+        )
     if mb is None:
         if env.get(TRACE_ENV):
             err.write(f"bazel-admit: `{verb}` is light; running untouched\n")

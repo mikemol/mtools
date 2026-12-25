@@ -21775,3 +21775,68 @@
   claim  = {The refusal exits 75 and executes nothing; the stated bypass remains the way around it.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_admit_refuses_without_starting_bazel_when_the_probe_failed_and_the_bypass_still_runs},
 }
+
+@misc{hooks-bazel-admit-startup-option-with-a-separate-value-does-not-name-its-value-as-the-verb,
+  section = {bazel_admit},
+  title  = {W3039: `--output_base /x test` is the verb `test`, not `/x`, so it is gated as heavy},
+  claim  = {W3039: `--output_base /x test` is the verb `test`, not `/x`, so it is gated as heavy.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_startup_option_with_a_separate_value_does_not_name_its_value_as_the_verb},
+}
+
+@misc{hooks-bazel-admit-value-that-reads-as-a-flag-or-as-a-verb-is-still-the-options-value,
+  section = {bazel_admit},
+  title  = {The client takes the next word whatever it looks like, so neither can be the verb},
+  claim  = {The client takes the next word whatever it looks like, so neither can be the verb.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_value_that_reads_as_a_flag_or_as_a_verb_is_still_the_options_value},
+}
+
+@misc{hooks-bazel-admit-every-unary-startup-flag-the-client-registers-takes-its-value,
+  section = {bazel_admit},
+  title  = {The set is the 8.7.0 client's unary flags; a nullary one takes no value},
+  claim  = {The set is the 8.7.0 client's unary flags; a nullary one takes no value.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_every_unary_startup_flag_the_client_registers_takes_its_value},
+}
+
+@misc{hooks-bazel-admit-off-flags-go-after-the-verb-when-a-startup-value-repeats-its-name,
+  section = {bazel_admit},
+  title  = {W3039: an option's value equal to the verb's name must not move the insertion point},
+  claim  = {W3039: an option's value equal to the verb's name must not move the insertion point.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_off_flags_go_after_the_verb_when_a_startup_value_repeats_its_name},
+}
+
+@misc{hooks-bazel-admit-flag-the-sets-do-not-know-makes-the-verb-ambiguous-not-a-value-less-flag,
+  section = {bazel_admit},
+  title  = {W3039, host ruling: `--newflag /x test` cannot be told, so it is named and never ungated},
+  claim  = {W3039, host ruling: `--newflag /x test` cannot be told, so it is named and never
+            ungated.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_flag_the_sets_do_not_know_makes_the_verb_ambiguous_not_a_value_less_flag},
+}
+
+@misc{hooks-bazel-admit-known-flag-or-a-flag-with-its-value-attached-is-not-ambiguous,
+  section = {bazel_admit},
+  title  = {Boolean flags and their `--no` forms, unary flags and `--flag=value` leave the verb plain},
+  claim  = {Boolean flags and their `--no` forms, unary flags and `--flag=value` leave the verb
+            plain.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_known_flag_or_a_flag_with_its_value_attached_is_not_ambiguous},
+}
+
+@misc{hooks-bazel-admit-ambiguous-command-is-admitted-as-the-heaviest-verb-and-names-the-flag,
+  section = {bazel_admit},
+  title  = {It runs under the hold with the largest estimate, never ungated, and says which flag},
+  claim  = {It runs under the hold with the largest estimate, never ungated, and says which flag.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_an_ambiguous_command_is_admitted_as_the_heaviest_verb_and_names_the_flag},
+}
+
+@misc{hooks-bazel-admit-ambiguous-command-is-refused-like-a-heavy-one-when-the-gate-cannot-be-read,
+  section = {bazel_admit},
+  title  = {The probe's failure refuses it with the code, and the stated bypass still runs it},
+  claim  = {The probe's failure refuses it with the code, and the stated bypass still runs it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_an_ambiguous_command_is_refused_like_a_heavy_one_when_the_gate_cannot_be_read},
+}
+
+@misc{hooks-bazel-admit-flag-sets-are-read-from-the-pinned-client-and-a-repin-must-reread-them,
+  section = {bazel_admit},
+  title  = {The list names the 8.7.0 client; a different `.bazelversion` fails until it is reread},
+  claim  = {The list names the 8.7.0 client; a different `.bazelversion` fails until it is reread.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_flag_sets_are_read_from_the_pinned_client_and_a_repin_must_reread_them},
+}

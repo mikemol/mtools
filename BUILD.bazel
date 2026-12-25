@@ -137,6 +137,8 @@ exports_files(glob(
     allow_empty = False,
 ) + [
     ".bazelrc",
+    # W3039: the client version the startup-flag sets of hooks' bazel_admit were read from.
+    ".bazelversion",
     "count_test_functions.py",
     ".claude/settings.json",
     ".claude/skills/struct-tools/SKILL.md",

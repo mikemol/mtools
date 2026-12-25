@@ -15,6 +15,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -30,6 +31,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -45,6 +47,39 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "is_boolean_startup",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::is_boolean_startup",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "verb_at",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::verb_at",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -60,6 +95,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -75,6 +111,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -90,6 +127,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -105,6 +143,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -120,6 +159,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -135,6 +175,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -150,6 +191,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -165,6 +207,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
+        "//:.bazelversion",
     ],
 )
 
@@ -181,6 +224,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:mutants.regex",
+        "//:.bazelversion",
     ],
 )
 
@@ -197,6 +241,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:mutants.regex",
+        "//:.bazelversion",
     ],
 )
 
@@ -213,6 +258,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:mutants.regex",
+        "//:.bazelversion",
     ],
 )
 
@@ -229,6 +275,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:mutants.regex",
+        "//:.bazelversion",
     ],
 )
 
@@ -245,6 +292,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:mutants.regex",
+        "//:.bazelversion",
     ],
 )
 
@@ -261,6 +309,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:mutants.regex",
+        "//:.bazelversion",
     ],
 )
 
@@ -277,6 +326,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:mutants.regex",
+        "//:.bazelversion",
     ],
 )
 
@@ -293,6 +343,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:mutants.regex",
+        "//:.bazelversion",
     ],
 )
 
@@ -309,6 +360,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:mutants.regex",
+        "//:.bazelversion",
     ],
 )
 
@@ -325,6 +377,7 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:mutants.regex",
+        "//:.bazelversion",
     ],
 )
 
@@ -341,6 +394,143 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:mutants.regex",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "declared_a-startup-value-is-read-as-the-verb",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::a-startup-value-is-read-as-the-verb",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "declared_a-startup-value-is-not-skipped",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::a-startup-value-is-not-skipped",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "declared_the-off-flags-follow-the-first-word-named-like-the-verb",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::the-off-flags-follow-the-first-word-named-like-the-verb",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "declared_an-unknown-flag-is-read-as-a-value-less-flag",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::an-unknown-flag-is-read-as-a-value-less-flag",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "declared_an-unknown-flag-with-nothing-after-it-is-ambiguous",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::an-unknown-flag-with-nothing-after-it-is-ambiguous",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "declared_an-ambiguous-command-is-light",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::an-ambiguous-command-is-light",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "declared_an-ambiguous-command-is-not-named",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::an-ambiguous-command-is-not-named",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "declared_a-negated-boolean-flag-is-unknown",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::a-negated-boolean-flag-is-unknown",
+    tests = "tests/test_bazel_admit.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:mutants.regex",
+        "//:.bazelversion",
     ],
 )
 
@@ -350,6 +540,8 @@ test_suite(
         ":service_address",
         ":can_connect",
         ":degrade",
+        ":is_boolean_startup",
+        ":verb_at",
         ":verb_of",
         ":estimate_mb",
         ":run_probe",
@@ -369,6 +561,14 @@ test_suite(
         ":declared_a-nonzero-exit-reads-as-capable",
         ":declared_the-refusal-code-is-bazels-no-tests-code",
         ":declared_a-timeout-does-not-name-its-bound",
+        ":declared_a-startup-value-is-read-as-the-verb",
+        ":declared_a-startup-value-is-not-skipped",
+        ":declared_the-off-flags-follow-the-first-word-named-like-the-verb",
+        ":declared_an-unknown-flag-is-read-as-a-value-less-flag",
+        ":declared_an-unknown-flag-with-nothing-after-it-is-ambiguous",
+        ":declared_an-ambiguous-command-is-light",
+        ":declared_an-ambiguous-command-is-not-named",
+        ":declared_a-negated-boolean-flag-is-unknown",
     ],
     tags = ["manual"],
     visibility = ["//hooks/sites:__pkg__"],
