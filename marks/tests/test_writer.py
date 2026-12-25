@@ -1,0 +1,246 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Mike Mol
+"""The marks writer: one record, one commit on the addressed repo's marks ref, nothing else."""
+
+from collections.abc import Sequence
+from pathlib import Path
+
+import pytest
+from mikemol.expect import Having, That, instance
+from mikemol.procrun.proc import Completed, capture
+
+from mikemol.marks import records, writer
+
+_SHA = "63cf1ebcb695d6d8293d004740b1b292edd4c41d"
+_TREE = "a9cc431237348145c4970ef3469ab8d68b325445"
+_BASE = "777a9fc4677c1391bef4b34c452ad2f3996c8dbf"
+_REF = "refs/host/marks"
+
+
+def _git(where: Path, *args: str) -> str:
+    done = capture(["git", "-C", str(where), *args])
+    That(done.returncode).equals(0)
+    return done.stdout
+
+
+def _repo(root: Path, name: str) -> Path:
+    # A real repository named `name` under `root`, with one commit, one tracked file and one
+    # untracked file: the things a writer must leave exactly as it found them.
+    where = root / name
+    where.mkdir()
+    _git(where, "init", "-q", "-b", "main")
+    (where / "tracked.txt").write_text("tracked\n", encoding="utf-8")
+    _git(where, "add", "tracked.txt")
+    identity = ("-c", "user.name=t", "-c", "user.email=t@invalid")
+    _git(where, *identity, "commit", "-q", "-m", "first")
+    (where / "loose.txt").write_text("loose\n", encoding="utf-8")
+    return where
+
+
+def _ruling(
+    repo: str = "mtools", text: str = "the marks code lives in its own dist"
+) -> records.Ruling:
+    return records.Ruling(repo=repo, card="github:W454", text=text)
+
+
+def _review() -> records.Review:
+    finding = records.Finding(1, "a sentinel")
+    return records.Review("mtools", "W2965", "refs/wip/w2965-r1", _SHA, _TREE, "REVISE", (finding,))
+
+
+def _word() -> records.Word:
+    return records.Word(
+        repo="mtools",
+        card="W2965",
+        ref="refs/wip/w2965-r2",
+        tree=_TREE,
+        holder="mtools",
+        base=_BASE,
+        entries=(records.Entry("W2965", _SHA),),
+        runs=("pre_gate", "gate"),
+        guards=tuple(records.Guard(name, "clear") for name in records.GUARDS),
+    )
+
+
+def _refs(where: Path) -> str:
+    return _git(where, "for-each-ref", "--format=%(refname) %(objectname)")
+
+
+def _bytes_under(where: Path) -> dict[str, bytes]:
+    return {
+        str(path.relative_to(where)): path.read_bytes()
+        for path in sorted(where.rglob("*"))
+        if path.is_file()
+    }
+
+
+def test_a_record_is_committed_as_one_file_whose_bytes_are_its_canonical_text(
+    tmp_path: Path,
+) -> None:
+    """W4384: the commit holds exactly record.json and it equals what render wrote."""
+    mtools = _repo(tmp_path, "mtools")
+    written = instance(writer.write(tmp_path, _ruling()), writer.Written)
+    That(written.ref).equals(_REF)
+    That(_git(mtools, "cat-file", "-p", f"{written.ref}:record.json")).equals(
+        records.render(_ruling())
+    )
+    That(_git(mtools, "ls-tree", "--name-only", written.ref).splitlines()).equals(["record.json"])
+    That(_git(mtools, "rev-parse", written.ref).strip()).equals(written.commit)
+
+
+def test_each_record_is_a_new_commit_on_the_previous_one_newest_first(tmp_path: Path) -> None:
+    """W4384: the ref is a history, so a reader lists newest first and nothing is overwritten."""
+    mtools = _repo(tmp_path, "mtools")
+    first = instance(writer.write(tmp_path, _ruling(text="one")), writer.Written)
+    second = instance(writer.write(tmp_path, _review()), writer.Written)
+    third = instance(writer.write(tmp_path, _word()), writer.Written)
+    That(_git(mtools, "rev-list", third.ref).split()).equals(
+        [third.commit, second.commit, first.commit]
+    )
+    That(_git(mtools, "log", "--format=%s", third.ref).splitlines()).equals(
+        ["WORD mtools W2965", "REVIEW mtools W2965", "RULING mtools github:W454"]
+    )
+
+
+def test_a_record_goes_into_the_repository_it_names_and_no_other(tmp_path: Path) -> None:
+    """W4384: the repository is picked by the record's repo, so one repo's marks never mix."""
+    mine = _repo(tmp_path, "mtools")
+    theirs = _repo(tmp_path, "luthen")
+    instance(writer.write(tmp_path, _ruling("mtools")), writer.Written)
+    That(_git(mine, "rev-list", "--count", _REF).strip()).equals("1")
+    That(_git(theirs, "for-each-ref", "refs/host").strip()).equals("")
+
+
+def test_a_write_changes_only_objects_and_the_one_ref_never_a_tree_branch_or_the_index(
+    tmp_path: Path,
+) -> None:
+    """W4384: refs, HEAD, the working tree and the index are identical but for the marks ref."""
+    mtools = _repo(tmp_path, "mtools")
+    refs, head = _refs(mtools), _git(mtools, "rev-parse", "HEAD")
+    status = _git(mtools, "status", "--porcelain")
+    tree_bytes = {k: v for k, v in _bytes_under(mtools).items() if not k.startswith(".git/")}
+    index = (mtools / ".git" / "index").read_bytes()
+    written = instance(writer.write(tmp_path, _ruling()), writer.Written)
+    That(_refs(mtools)).equals(f"{refs}{written.ref} {written.commit}\n")
+    That(_git(mtools, "rev-parse", "HEAD")).equals(head)
+    That(_git(mtools, "status", "--porcelain")).equals(status)
+    That({k: v for k, v in _bytes_under(mtools).items() if not k.startswith(".git/")}).equals(
+        tree_bytes
+    )
+    That((mtools / ".git" / "index").read_bytes()).equals(index)
+
+
+def test_a_peers_directory_is_byte_identical_after_a_write(tmp_path: Path) -> None:
+    """W4384: a write touches the addressed repository only, so a peer beside it is untouched."""
+    _repo(tmp_path, "mtools")
+    peer = _repo(tmp_path, "peer")
+    before = _bytes_under(peer)
+    instance(writer.write(tmp_path, _ruling("mtools")), writer.Written)
+    That(_bytes_under(peer)).equals(before)
+
+
+def test_a_repo_that_is_not_a_repository_is_refused_and_left_empty(tmp_path: Path) -> None:
+    """W4384: the writer never makes a repository, so a wrong name creates nothing."""
+    empty = tmp_path / "mtools"
+    empty.mkdir()
+    refused = instance(writer.write(tmp_path, _ruling()), writer.NotWritten)
+    Having(refused.why).contains("is not a git repository")
+    That(sorted(empty.iterdir())).equals([])
+
+
+def test_a_repo_that_does_not_exist_under_the_root_is_refused_and_nothing_is_made(
+    tmp_path: Path,
+) -> None:
+    """W4384: a record addressed to a directory that is not there creates no directory."""
+    refused = instance(writer.write(tmp_path, _ruling()), writer.NotWritten)
+    Having(refused.why).contains("is not a git repository")
+    That(sorted(tmp_path.iterdir())).equals([])
+
+
+def test_a_repo_below_a_repositorys_top_is_refused_not_resolved_upward(tmp_path: Path) -> None:
+    """W4384: a name inside another repository would write to the one above, so it is refused."""
+    outer = _repo(tmp_path, "outer")
+    inner = outer / "mtools"
+    inner.mkdir()
+    refused = instance(writer.write(outer, _ruling()), writer.NotWritten)
+    Having(refused.why).contains("is not the top of its git repository")
+    That(_git(outer, "for-each-ref", "refs/host").strip()).equals("")
+
+
+def test_a_caller_environment_that_names_another_repository_does_not_redirect_the_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4384: GIT_DIR and GIT_INDEX_FILE of a hook that runs this are scrubbed, not followed."""
+    mtools = _repo(tmp_path, "mtools")
+    other = _repo(tmp_path, "other")
+    monkeypatch.setenv("GIT_DIR", str(other / ".git"))
+    monkeypatch.setenv("GIT_INDEX_FILE", str(other / ".git" / "index"))
+    before = _refs(other)
+    written = instance(writer.write(tmp_path, _ruling()), writer.Written)
+    monkeypatch.delenv("GIT_DIR")
+    monkeypatch.delenv("GIT_INDEX_FILE")
+    That(_refs(other)).equals(before)
+    That(_git(mtools, "rev-parse", written.ref).strip()).equals(written.commit)
+
+
+def test_a_ref_that_moves_between_the_read_and_the_update_is_refused_not_overwritten(
+    tmp_path: Path,
+) -> None:
+    """W4384: update-ref is a compare-and-swap on the tip read, so a racing writer is never lost."""
+    mtools = _repo(tmp_path, "mtools")
+    instance(writer.write(tmp_path, _ruling(text="one")), writer.Written)
+    who = ("-c", "user.name=t", "-c", "user.email=t@invalid")
+    racer = _git(mtools, *who, "commit-tree", "-m", "racer", f"{_REF}^{{tree}}").strip()
+
+    def racing(argv: Sequence[str], input_text: str) -> Completed:
+        if "update-ref" in argv:
+            _git(mtools, "update-ref", _REF, racer)
+        return capture(argv, input_text=input_text)
+
+    refused = instance(writer.write(tmp_path, _ruling(text="two"), run=racing), writer.NotWritten)
+    Having(refused.why).contains(_REF)
+    That(_git(mtools, "rev-parse", _REF).strip()).equals(racer)
+
+
+def test_a_record_that_will_not_commit_is_refused_naming_the_step(tmp_path: Path) -> None:
+    """W4384: a failing git step answers a typed refusal with git's own line, never a crash."""
+    mtools = _repo(tmp_path, "mtools")
+
+    def failing(argv: Sequence[str], input_text: str) -> Completed:
+        if "mktree" in argv:
+            return Completed(list(argv), 128, "", "fatal: planted mktree failure\n")
+        return capture(argv, input_text=input_text)
+
+    refused = instance(writer.write(tmp_path, _ruling(), run=failing), writer.NotWritten)
+    Having(refused.why).contains("mktree")
+    Having(refused.why).contains("planted mktree failure")
+    That(_git(mtools, "for-each-ref", "refs/host").strip()).equals("")
+
+
+def test_a_tip_that_cannot_be_read_is_refused_not_taken_for_a_ref_that_does_not_exist(
+    tmp_path: Path,
+) -> None:
+    """W4384: an error reading the tip is not an absent ref, or the history would be forked."""
+    mtools = _repo(tmp_path, "mtools")
+    instance(writer.write(tmp_path, _ruling(text="one")), writer.Written)
+    before = _refs(mtools)
+
+    def unreadable(argv: Sequence[str], input_text: str) -> Completed:
+        if "--verify" in argv:
+            return Completed(list(argv), 128, "", "fatal: planted rev-parse failure\n")
+        return capture(argv, input_text=input_text)
+
+    refused = instance(
+        writer.write(tmp_path, _ruling(text="two"), run=unreadable), writer.NotWritten
+    )
+    Having(refused.why).contains("rev-parse")
+    That(_refs(mtools)).equals(before)
+
+
+def test_the_committer_is_the_marks_identity_not_the_repos_git_config(tmp_path: Path) -> None:
+    """W4384: a commit names the marks writer, so no personal address is ever written into a ref."""
+    mtools = _repo(tmp_path, "mtools")
+    written = instance(writer.write(tmp_path, _ruling()), writer.Written)
+    That(_git(mtools, "log", "-1", "--format=%an <%ae> %cn <%ce>", written.ref).strip()).equals(
+        "mikemol-marks <marks@invalid> mikemol-marks <marks@invalid>"
+    )
