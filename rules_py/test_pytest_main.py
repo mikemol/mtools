@@ -13,6 +13,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest_main
+from mikemol.expect import Having, That, holds, needed
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -55,7 +56,7 @@ def _module(tmp_path: Path, body: str) -> str:
 
 def test_a_fast_green_module_passes(tmp_path: Path) -> None:
     """The positive control: under the ceiling the exit code is pytest's own."""
-    assert pytest_main.main([*_ARGS, _module(tmp_path, _FAST)], _CEILING) == _PASSED
+    That(pytest_main.main([*_ARGS, _module(tmp_path, _FAST)], _CEILING)).equals(_PASSED)
 
 
 def test_a_green_module_with_a_slow_test_fails_and_names_it(
@@ -63,23 +64,23 @@ def test_a_green_module_with_a_slow_test_fails_and_names_it(
 ) -> None:
     """A passing test over the ceiling fails the target, with its node id on stderr."""
     code = pytest_main.main([*_ARGS, _module(tmp_path, _SLOW)], _CEILING)
-    assert code == _FAILED
-    assert "::test_slow" in capsys.readouterr().err
+    That(code).equals(_FAILED)
+    Having(capsys.readouterr().err).contains("::test_slow")
 
 
 def test_a_test_that_only_waits_costs_no_cpu_and_passes(tmp_path: Path) -> None:
     """⚑ THE LOAD-INDEPENDENCE ARM: a test that sleeps past the ceiling in wall time is not slow."""
-    assert pytest_main.main([*_ARGS, _module(tmp_path, _WAITS)], _CEILING) == _PASSED
+    That(pytest_main.main([*_ARGS, _module(tmp_path, _WAITS)], _CEILING)).equals(_PASSED)
 
 
 def test_a_red_module_keeps_its_own_exit_code(tmp_path: Path) -> None:
     """A real failure is reported as pytest reports it, not folded into the ceiling's."""
-    assert pytest_main.main([*_ARGS, _module(tmp_path, _RED)], _CEILING) == _FAILED
+    That(pytest_main.main([*_ARGS, _module(tmp_path, _RED)], _CEILING)).equals(_FAILED)
 
 
 def test_the_default_ceiling_is_a_quarter_of_a_small_targets_timeout_at_most() -> None:
     """15s against the 60s a `size = "small"` target allows: room for four such tests, not one."""
-    assert pytest_main.CEILING_S * pytest_main.FRACTION <= _SMALL_TIMEOUT_S
+    holds(pytest_main.CEILING_S * pytest_main.FRACTION <= _SMALL_TIMEOUT_S)
 
 
 _MIXED = (
@@ -91,11 +92,11 @@ _TWO_CASES = 2
 
 def test_the_junit_file_bazel_names_is_passed_to_pytest_and_absent_otherwise() -> None:
     """XML_OUTPUT_FILE becomes --junitxml; unset or empty adds nothing."""
-    assert pytest_main.xml_args({pytest_main.XML_ENV: "/out/test.xml"}) == [
-        "--junitxml=/out/test.xml"
-    ]
-    assert pytest_main.xml_args({}) == []
-    assert pytest_main.xml_args({pytest_main.XML_ENV: ""}) == []
+    That(pytest_main.xml_args({pytest_main.XML_ENV: "/out/test.xml"})).equals(
+        ["--junitxml=/out/test.xml"]
+    )
+    That(pytest_main.xml_args({})).equals([])
+    That(pytest_main.xml_args({pytest_main.XML_ENV: ""})).equals([])
 
 
 def test_a_run_with_the_junit_file_records_each_test_and_a_skip_with_its_reason(
@@ -104,20 +105,20 @@ def test_a_run_with_the_junit_file_records_each_test_and_a_skip_with_its_reason(
     """The point of it: two testcases, not one, and the skip names why it did not run."""
     out = tmp_path / "result.xml"
     monkeypatch.setenv(pytest_main.XML_ENV, str(out))
-    assert pytest_main.main([*_ARGS, _module(tmp_path, _MIXED)], _CEILING) == _PASSED
+    That(pytest_main.main([*_ARGS, _module(tmp_path, _MIXED)], _CEILING)).equals(_PASSED)
     text = out.read_text(encoding="utf-8")
-    assert text.count("<testcase") == _TWO_CASES
-    assert 'message="needs the sandbox"' in text
+    That(text.count("<testcase")).equals(_TWO_CASES)
+    Having(text).contains('message="needs the sandbox"')
 
 
 def test_the_ceiling_follows_the_targets_timeout_when_bazel_names_it() -> None:
     """A medium target (300s) gets 75s; no timeout, a non-number or a non-positive one gets 15s."""
     env = pytest_main.TIMEOUT_ENV
-    assert pytest_main.ceiling_from({env: "300"}) == _MEDIUM_CEILING_S
-    assert pytest_main.ceiling_from({env: "60"}) == pytest_main.CEILING_S
-    assert pytest_main.ceiling_from({}) == pytest_main.CEILING_S
-    assert pytest_main.ceiling_from({env: "soon"}) == pytest_main.CEILING_S
-    assert pytest_main.ceiling_from({env: "0"}) == pytest_main.CEILING_S
+    That(pytest_main.ceiling_from({env: "300"})).equals(_MEDIUM_CEILING_S)
+    That(pytest_main.ceiling_from({env: "60"})).equals(pytest_main.CEILING_S)
+    That(pytest_main.ceiling_from({})).equals(pytest_main.CEILING_S)
+    That(pytest_main.ceiling_from({env: "soon"})).equals(pytest_main.CEILING_S)
+    That(pytest_main.ceiling_from({env: "0"})).equals(pytest_main.CEILING_S)
 
 
 _RAISED_S = 400
@@ -130,16 +131,16 @@ _MEDIUM_S = "300"
 def test_a_declared_budget_raises_the_ceiling_and_never_lowers_it() -> None:
     """W3524: 400 declared on a 300s timeout is a 400s ceiling; 40 declared leaves the 75s one."""
     raised = {pytest_main.TIMEOUT_ENV: _MEDIUM_S, pytest_main.CPU_ENV: str(_RAISED_S)}
-    assert pytest_main.ceiling_from(raised) == _RAISED_CEILING_S
-    assert pytest_main.budget_from(raised) == _RAISED_S
+    That(pytest_main.ceiling_from(raised)).equals(_RAISED_CEILING_S)
+    That(pytest_main.budget_from(raised)).equals(_RAISED_S)
     below = {pytest_main.TIMEOUT_ENV: _MEDIUM_S, pytest_main.CPU_ENV: str(_BELOW_S)}
-    assert pytest_main.ceiling_from(below) == _MEDIUM_CEILING_S
-    assert pytest_main.budget_from(below) == _BELOW_S
-    assert pytest_main.ceiling_from({pytest_main.CPU_ENV: str(_BELOW_S)}) == _BELOW_S_CEILING
+    That(pytest_main.ceiling_from(below)).equals(_MEDIUM_CEILING_S)
+    That(pytest_main.budget_from(below)).equals(_BELOW_S)
+    That(pytest_main.ceiling_from({pytest_main.CPU_ENV: str(_BELOW_S)})).equals(_BELOW_S_CEILING)
     for declared in ("0", "soon", "1.5", "-3", ""):
         fallen = {pytest_main.TIMEOUT_ENV: _MEDIUM_S, pytest_main.CPU_ENV: declared}
-        assert pytest_main.ceiling_from(fallen) == _MEDIUM_CEILING_S
-        assert pytest_main.budget_from(fallen) == int(_MEDIUM_S) * pytest_main.BUDGET_FACTOR
+        That(pytest_main.ceiling_from(fallen)).equals(_MEDIUM_CEILING_S)
+        That(pytest_main.budget_from(fallen)).equals(int(_MEDIUM_S) * pytest_main.BUDGET_FACTOR)
 
 
 _SPIN = "def test_spins():\n    while True:\n        pass\n"
@@ -150,26 +151,26 @@ _CHILD_BROKEN = 70
 def test_the_budget_is_the_targets_timeout_in_cpu_seconds_times_the_factor() -> None:
     """A small target (60s) gets 120 CPU seconds; no timeout, a non-number or zero arms nothing."""
     env = pytest_main.TIMEOUT_ENV
-    assert pytest_main.budget_from({env: "60"}) == 60 * pytest_main.BUDGET_FACTOR
-    assert pytest_main.budget_from({}) is None
-    assert pytest_main.budget_from({env: "soon"}) is None
-    assert pytest_main.budget_from({env: "0"}) is None
+    That(pytest_main.budget_from({env: "60"})).equals(60 * pytest_main.BUDGET_FACTOR)
+    That(pytest_main.budget_from({})).is_same(None)
+    That(pytest_main.budget_from({env: "soon"})).is_same(None)
+    That(pytest_main.budget_from({env: "0"})).is_same(None)
 
 
 def test_a_budget_the_target_declares_wins_over_the_timeout_derived_one() -> None:
     """A declared CPU budget is taken as given, so the wall timeout can be a raised backstop."""
     declared = 45
     env = {pytest_main.TIMEOUT_ENV: "900", pytest_main.CPU_ENV: str(declared)}
-    assert pytest_main.budget_from(env) == declared
+    That(pytest_main.budget_from(env)).equals(declared)
 
 
 def test_the_cpu_line_has_the_shape_the_gates_per_target_emit_reads() -> None:
     """`shard cpu=S children=1 idle_wall=W`, so a py_test gets a CPU series of its own."""
     head, _, tail = pytest_main.cpu_line(2.34).partition(" children=")
-    assert head.startswith("shard cpu=")
-    assert head.endswith("s")
-    assert tail == "1 idle_wall=2.3s"
-    assert float(head.removeprefix("shard cpu=").removesuffix("s")) >= 0.0
+    needed(head.startswith("shard cpu="))
+    needed(head.endswith("s"))
+    That(tail).equals("1 idle_wall=2.3s")
+    holds(float(head.removeprefix("shard cpu=").removesuffix("s")) >= 0.0)
 
 
 def test_a_declared_budget_that_is_not_a_positive_whole_number_is_ignored() -> None:
@@ -177,7 +178,7 @@ def test_a_declared_budget_that_is_not_a_positive_whole_number_is_ignored() -> N
     timeout = {pytest_main.TIMEOUT_ENV: "60"}
     expected = 60 * pytest_main.BUDGET_FACTOR
     for declared in ("0", "soon", "1.5", "-3", ""):
-        assert pytest_main.budget_from({**timeout, pytest_main.CPU_ENV: declared}) == expected
+        That(pytest_main.budget_from({**timeout, pytest_main.CPU_ENV: declared})).equals(expected)
 
 
 def _armed_status(tmp_path: Path, body: str, ceiling: float | None = None) -> int:
@@ -208,10 +209,10 @@ def test_a_spinning_test_is_ended_at_the_cpu_budget_and_named(
     tmp_path: Path, capfd: pytest.CaptureFixture[str]
 ) -> None:
     """The kernel ends the loop at the budget: exit 1 and the running test on stderr."""
-    assert _armed_status(tmp_path, _SPIN) == _FAILED
+    That(_armed_status(tmp_path, _SPIN)).equals(_FAILED)
     err = capfd.readouterr().err
-    assert "CPU budget of" in err
-    assert "::test_spins" in err
+    Having(err).contains("CPU budget of")
+    Having(err).contains("::test_spins")
 
 
 _CHILD_CPU_S = 1.3
@@ -238,17 +239,17 @@ def test_children_cpu_over_the_ceiling_fails_where_the_kernel_limit_stays_quiet(
     declares nothing on a 60s timeout is 15s: the same module is green there.
     """
     declared = {pytest_main.TIMEOUT_ENV: "8", pytest_main.CPU_ENV: str(_BUDGET_S)}
-    assert _armed_status(tmp_path, _KIDS, pytest_main.ceiling_from(declared)) == _FAILED
+    That(_armed_status(tmp_path, _KIDS, pytest_main.ceiling_from(declared))).equals(_FAILED)
     err = capfd.readouterr().err
-    assert "::test_kids" in err
-    assert "CPU budget of" not in err
+    Having(err).contains("::test_kids")
+    Having(err).lacks("CPU budget of")
     quiet = {pytest_main.TIMEOUT_ENV: str(_SMALL_TIMEOUT_S)}
-    assert _armed_status(tmp_path, _KIDS, pytest_main.ceiling_from(quiet)) == _PASSED
+    That(_armed_status(tmp_path, _KIDS, pytest_main.ceiling_from(quiet))).equals(_PASSED)
 
 
 def test_the_armed_entry_point_still_passes_a_fast_module(
     tmp_path: Path, capfd: pytest.CaptureFixture[str]
 ) -> None:
     """The control: arming the budget changes nothing for a test that finishes."""
-    assert _armed_status(tmp_path, _FAST) == _PASSED
-    assert "CPU budget of" not in capfd.readouterr().err
+    That(_armed_status(tmp_path, _FAST)).equals(_PASSED)
+    Having(capfd.readouterr().err).lacks("CPU budget of")

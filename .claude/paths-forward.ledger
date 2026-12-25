@@ -13273,3 +13273,49 @@
 2026-12-25T10:06:09Z  interrupt W4535 minted    -         "the runner reports a cell killed by an exception other than AssertionError or Failed as killed-by-crash, naming the type"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3069
 2026-12-25T10:13:06Z  status W4534 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-25T10:14:27Z  status W3074 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T10:28:02Z  interrupt W4536 minted    -         "Keep the lander's gate record per landing, keyed by Gated-Tree, where a reader tool can read it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4396
+2026-12-25T10:30:21Z  status W3076 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T10:59:37Z  status W4535 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T11:02:28Z  status W3077 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T11:13:52Z  status W3082 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T11:14:35Z  status W3083 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T11:33:38Z  status W3084 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T11:52:59Z  status W3085 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T12:09:49Z  interrupt W4537 minted    -         "ratchet_pace stack_reason admits the stack when the pace file or the queue cannot be read: make an unreadable input a refusal"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4520
+2026-12-25T12:09:51Z  interrupt W4538 minted    -         "check_mutants declares no mutants.regex, so the runner that judges every dist's mutants is judged by its arms alone: declare defects for the runner"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4534
+2026-12-25T12:10:55Z  status W3083 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T12:10:58Z  status W3084 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T12:20:54Z  interrupt W4539 minted    -         "mirror.findings reads the baseline from the project_root working tree and no gate row runs it: read the baseline at a git state and add a gate row over the stack's tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3077
+2026-12-25T12:36:07Z  status W3084 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T12:40:29Z  status W3087 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T12:44:32Z  interrupt W4540 minted    -         "fence: //fence:fence names its sources instead of globbing them, with a before and after listing of what the glob matched"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3083
+2026-12-25T12:44:32Z  interrupt W4541 minted    -         "fence: proctree.py holds subreaper, cap_cpu, descendants and kill_tree moved from mutantcell eval, as its own //fence:proctree library"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3083
+2026-12-25T12:44:32Z  interrupt W4542 minted    -         "mutantcell eval imports the process-tree helpers from //fence:proctree over a narrow edge, and the edge's cost is recorded on the card"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3083
+2026-12-25T12:44:32Z  interrupt W4543 minted    -         "A differential test over a constructed process tree decides whether fence's two descendant walkers and proctree's walk are one function"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3083
+2026-12-25T12:44:32Z  interrupt W4544 minted    -         "check_mutants suite_hung and waiting_on_host read /proc through //fence:proctree with the runner's own tests passing unedited"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3083
+2026-12-25T12:48:41Z  status W4540 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T13:20:05Z  interrupt W4545 minted    -         "mikemol-commit --in-gate --json answers for several repos in one process, one JSON object from repo name to its list, an unreadable repo said in its own entry"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3138
+2026-12-25T13:40:15Z  status W4342 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T13:59:03Z  status W4541 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T14:06:46Z  status W4542 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T14:12:25Z  status W4543 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T14:13:21Z  interrupt W4546 minted    -         "proctree reads one /proc table of parent, group, state and CPU ticks per pid, and its descendants walk is built on it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4544
+2026-12-25T14:13:21Z  interrupt W4547 minted    -         "Every dist's :mutants target and check_mutants/defs.bzl stage //fence:proctree beside //fence:fence, so the runner can import it from MUTATE_FENCE_SRC"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4544
+2026-12-25T14:13:21Z  interrupt W4548 minted    -         "mutate_runner's tree_cpu, group_cpu and waiting_on_host read /proc through proctree's table, its own tests passing unedited"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4544
+2026-12-25T14:13:31Z  status W4548 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T14:16:10Z  status W4546 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T14:19:22Z  status W4547 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T14:26:29Z  status W3086 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T14:30:24Z  status W3039 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T14:30:27Z  status W4175 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T14:41:49Z  status W3089 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T14:43:41Z  interrupt W4549 minted    -         "Pay down witness/pyproject.toml's owed fall of 1 counted rule: warrant_integrity's blind-except exemption"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4193
+2026-12-25T14:43:43Z  interrupt W4550 minted    -         "Pay down procrun/pyproject.toml's owed fall of 1 counted rule: name which of proc.py's per-file ignores can go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4193
+2026-12-25T14:43:54Z  status W4309 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T14:49:07Z  status W3095 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T15:02:45Z  status W3096 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T15:02:50Z  interrupt W4551 minted    -         "round_retro.cause: a card whose status is landed is not open work, so it never makes an umbrella cause"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3087
+2026-12-25T15:03:00Z  interrupt W4552 minted    -         "round_retro.cause: a card with no priority vector is named as ranking unscored, before the queue does not say why"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3087
+2026-12-25T15:03:05Z  interrupt W4553 minted    -         "Stack submit names an umbrella entry's open leaves and says when its own gate refusal minted the off-round entry"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3087
+2026-12-25T15:12:03Z  status W4549 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T15:14:42Z  interrupt W4554 minted    -         "Substrate repin of mikemol-witness: concept_bindings.py:178 passes engine=Engine(parse, errors) after mtools:W4549 lands"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4549

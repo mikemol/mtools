@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import suite_check
+from mikemol.expect import Having, That, needed
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -27,22 +28,22 @@ def _dist(root: Path, build: str, test: str) -> Path:
 
 def test_good_distribution_has_no_findings(tmp_path: Path) -> None:
     """The positive control: pytest as main, no resolve, and prose naming the defect is fine."""
-    assert suite_check.check(_dist(tmp_path, _GOOD_BUILD, _GOOD_TEST)) == []
+    That(suite_check.check(_dist(tmp_path, _GOOD_BUILD, _GOOD_TEST))).equals([])
 
 
 def test_module_as_main_is_named(tmp_path: Path) -> None:
     """A py_test running its own module as main is a finding, and so is pytest's main missing."""
     dist = _dist(tmp_path, "py_test(\n    main = src,\n)\n", _GOOD_TEST)
     missing, as_module = suite_check.check(dist)
-    assert "no py_test names" in missing
-    assert "pytest never collects" in as_module
+    Having(missing).contains("no py_test names")
+    Having(as_module).contains("pytest never collects")
 
 
 def test_missing_build_is_named(tmp_path: Path) -> None:
     """A distribution with no BUILD is one finding, not a silent pass."""
     (tmp_path / "tests").mkdir()
     [finding] = suite_check.check_main(tmp_path)
-    assert "missing" in finding
+    Having(finding).contains("missing")
 
 
 def test_a_distribution_listing_no_test_module_is_named(tmp_path: Path) -> None:
@@ -50,13 +51,13 @@ def test_a_distribution_listing_no_test_module_is_named(tmp_path: Path) -> None:
     dist = _dist(tmp_path, _GOOD_BUILD, _GOOD_TEST)
     (dist / "tests" / "test_a.py").unlink()
     [finding] = suite_check.check(dist)
-    assert "no test_*.py listed" in finding
+    Having(finding).contains("no test_*.py listed")
 
 
 def test_resolving_file_is_named_with_its_line(tmp_path: Path) -> None:
     """A test calling resolve() on a __file__ path is named, with its module and line."""
     [finding] = suite_check.check(_dist(tmp_path, _GOOD_BUILD, _RESOLVING_TEST))
-    assert finding.endswith("test_a.py:3: resolves out of the runfiles tree")
+    needed(finding.endswith("test_a.py:3: resolves out of the runfiles tree"))
 
 
 def test_main_reports_exit_codes(tmp_path: Path) -> None:
@@ -68,7 +69,7 @@ def test_main_reports_exit_codes(tmp_path: Path) -> None:
     _dist(good, _GOOD_BUILD, _GOOD_TEST)
     _dist(bad, _GOOD_BUILD, _RESOLVING_TEST)
     codes = [suite_check.main([str(good)]), suite_check.main([str(bad)]), suite_check.main([])]
-    assert codes == [0, 1, 2]
+    That(codes).equals([0, 1, 2])
 
 
 _UNGUARDED = (
@@ -95,15 +96,15 @@ _VERDICT_AND_LITERAL = (
 def test_unguarded_population_negative_is_named(tmp_path: Path) -> None:
     """`assert not` over a derived population, with nothing truthy beside it, is a finding."""
     [finding] = suite_check.check(_dist(tmp_path, _GOOD_BUILD, _UNGUARDED))
-    assert finding.endswith("test_a.py:3: test_x asserts `not offenders` and nothing truthy")
+    needed(finding.endswith("test_a.py:3: test_x asserts `not offenders` and nothing truthy"))
 
 
 def test_guard_below_the_negative_counts(tmp_path: Path) -> None:
     """A truthy assertion after the negative guards it; the whole function is walked."""
-    assert suite_check.check(_dist(tmp_path, _GOOD_BUILD, _GUARDED_BELOW)) == []
+    That(suite_check.check(_dist(tmp_path, _GOOD_BUILD, _GUARDED_BELOW))).equals([])
 
 
 def test_verdict_calls_and_literals_are_not_populations(tmp_path: Path) -> None:
     """A declared verdict call and a literal collection are not population-shaped negatives."""
-    assert suite_check.check(_dist(tmp_path, _GOOD_BUILD, _VERDICT_AND_LITERAL)) == []
-    assert "analyze" in suite_check.VERDICT_CALLS
+    That(suite_check.check(_dist(tmp_path, _GOOD_BUILD, _VERDICT_AND_LITERAL))).equals([])
+    Having(suite_check.VERDICT_CALLS).contains("analyze")

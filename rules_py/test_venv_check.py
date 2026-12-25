@@ -15,6 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 import venv_check
+from mikemol.expect import Having, That, needed
 
 _DIST = "fakedist"
 _USAGE_EXIT = 2
@@ -47,14 +48,14 @@ def venv(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def test_good_venv_has_no_findings(venv: Path) -> None:
     """The positive control: a venv with every property reports nothing."""
-    assert venv_check.check(venv, _DIST) == []
+    That(venv_check.check(venv, _DIST)).equals([])
 
 
 def test_missing_interpreter_is_named(tmp_path: Path) -> None:
     """A venv with no bin/python3 is one finding, before anything tries to run it."""
     (tmp_path / "bin").mkdir()
     [finding] = venv_check.check(tmp_path, _DIST)
-    assert "no interpreter" in finding
+    Having(finding).contains("no interpreter")
 
 
 def test_relative_link_is_named(venv: Path) -> None:
@@ -63,21 +64,21 @@ def test_relative_link_is_named(venv: Path) -> None:
     target = link.readlink()
     link.unlink()
     link.symlink_to(Path("..") / ".." / target.relative_to(target.parents[2]))
-    assert any("relative link" in f for f in venv_check.check_link(venv))
+    needed(any("relative link" in f for f in venv_check.check_link(venv)))
 
 
 def test_missing_pythonhome_note_is_named(venv: Path) -> None:
     """Without pythonhome.runfiles a sandboxed run has no PYTHONHOME, so the note is required."""
     (venv / "pythonhome.runfiles").unlink()
     [finding] = venv_check.check(venv, _DIST)
-    assert "pythonhome.runfiles" in finding
+    Having(finding).contains("pythonhome.runfiles")
 
 
 def test_note_naming_another_repo_is_named(venv: Path) -> None:
     """The link and the note are two answers to one question, and they must agree."""
     (venv / "pythonhome.runfiles").write_text("other_toolchain\n", encoding="utf-8")
     [finding] = venv_check.check(venv, _DIST)
-    assert "other_toolchain" in finding
+    Having(finding).contains("other_toolchain")
 
 
 def test_hardlinked_interpreter_is_accepted(venv: Path) -> None:
@@ -85,13 +86,13 @@ def test_hardlinked_interpreter_is_accepted(venv: Path) -> None:
     link = venv / "bin" / "python3"
     link.unlink()
     link.write_bytes(b"\x7fELF")
-    assert venv_check.check_link(venv) == []
+    That(venv_check.check_link(venv)).equals([])
 
 
 def test_missing_own_package_is_named(venv: Path) -> None:
     """A venv that runs but cannot import mikemol.<dist> is missing its srcs."""
     [finding] = venv_check.check(venv, "notthere")
-    assert "mikemol.notthere" in finding
+    Having(finding).contains("mikemol.notthere")
 
 
 def test_shell_run_entry_is_named(venv: Path) -> None:
@@ -100,7 +101,7 @@ def test_shell_run_entry_is_named(venv: Path) -> None:
     entry.write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
     entry.chmod(0o755)
     [finding] = venv_check.check_entries(venv, _DIST)
-    assert "mikemol-fake" in finding
+    Having(finding).contains("mikemol-fake")
 
 
 def _entry(venv: Path, body: str) -> None:
@@ -123,7 +124,7 @@ def test_a_slow_cheap_entry_passes(
         venv,
         f"import sys, time\nsys.path.insert(0, {site!r})\nimport mikemol.{_DIST}\ntime.sleep(1)\n",
     )
-    assert venv_check.check_entries(venv, _DIST) == []
+    That(venv_check.check_entries(venv, _DIST)).equals([])
 
 
 def test_no_child_is_given_a_wall_timeout(venv: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -137,8 +138,8 @@ def test_no_child_is_given_a_wall_timeout(venv: Path, monkeypatch: pytest.Monkey
     monkeypatch.setattr("subprocess.run", spy)
     _entry(venv, "")
     venv_check.check_entries(venv, _DIST)
-    assert "check" in seen
-    assert "timeout" not in seen
+    Having(seen).contains("check")
+    Having(seen).lacks("timeout")
 
 
 # A burner nothing bounds exits 0 after 5 CPU s, so a lost bound fails a test and never hangs it,
@@ -151,17 +152,17 @@ def test_an_entry_over_its_cpu_bound_is_killed(venv: Path, monkeypatch: pytest.M
     monkeypatch.setattr(venv_check, "_CPU_S", 1, raising=False)
     _entry(venv, _BUSY)
     [finding] = venv_check.check_entries(venv, _DIST)
-    assert "mikemol-fake" in finding
-    assert "CPU bound 1 s" in finding
-    assert "(rc=-" in finding
+    Having(finding).contains("mikemol-fake")
+    Having(finding).contains("CPU bound 1 s")
+    Having(finding).contains("(rc=-")
 
 
 def test_a_kill_short_of_the_bound_is_not_called_cpu(venv: Path) -> None:
     """A SIGKILL from elsewhere, as an OOM killer sends, is named as a kill, not as the bound."""
     _entry(venv, "import os, signal\nos.kill(os.getpid(), signal.SIGKILL)\n")
     [finding] = venv_check.check_entries(venv, _DIST)
-    assert "killed by signal 9" in finding
-    assert "CPU bound" not in finding
+    Having(finding).contains("killed by signal 9")
+    Having(finding).lacks("CPU bound")
 
 
 # Each burner stops by its own CPU clock at 2 s; `sys` burns almost all of it inside the kernel.
@@ -185,7 +186,7 @@ def test_cpu_burnt_by_grandchildren_is_summed(
     child = f"subprocess.run([sys.executable, '-c', {_BURNERS[kind]!r}])"
     _entry(venv, f"import subprocess, sys\n{child}\n{child}\n")
     [finding] = venv_check.check_entries(venv, _DIST)
-    assert "CPU bound 3 s" in finding
+    Having(finding).contains("CPU bound 3 s")
 
 
 def test_collection_failure_names_its_cause(
@@ -204,7 +205,7 @@ def test_collection_failure_names_its_cause(
         "import no_such_module_w350\n", encoding="utf-8"
     )
     [finding] = venv_check.check_suite(venv, suite)
-    assert "no_such_module_w350" in finding
+    Having(finding).contains("no_such_module_w350")
 
 
 def test_a_suite_of_one_test_collects(
@@ -217,10 +218,10 @@ def test_a_suite_of_one_test_collects(
     (suite / "tests").mkdir(parents=True)
     body = "def test_it() -> None:\n    pass\n"
     (suite / "tests" / "test_one.py").write_text(body, encoding="utf-8")
-    assert venv_check.check_suite(venv, suite) == []
+    That(venv_check.check_suite(venv, suite)).equals([])
 
 
 def test_usage_error_is_exit_2(capsys: pytest.CaptureFixture[str]) -> None:
     """Too few arguments is a usage error, never a pass."""
-    assert venv_check.main([]) == _USAGE_EXIT
-    assert "usage" in capsys.readouterr().err
+    That(venv_check.main([])).equals(_USAGE_EXIT)
+    Having(capsys.readouterr().err).contains("usage")

@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import refusal_check
+from mikemol.expect import Having, That, holds
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -34,15 +35,15 @@ def _ratchet(status: int, seen: list[Path]) -> refusal_check.Ratchet:
 def test_a_refusal_naming_the_plant_passes(tmp_path: Path) -> None:
     """The ratchet exits nonzero and names the planted module: the baseline refuses."""
     seen: list[Path] = []
-    assert refusal_check.check(_dist(tmp_path), _ratchet(1, seen)) == []
+    That(refusal_check.check(_dist(tmp_path), _ratchet(1, seen))).equals([])
     [copy] = seen
-    assert copy.name == "pkg"
+    That(copy.name).equals("pkg")
 
 
 def test_a_tolerated_plant_is_named(tmp_path: Path) -> None:
     """Exit 0 over a planted finding means the baseline refuses nothing; that is the finding."""
     [finding] = refusal_check.check(_dist(tmp_path), _ratchet(0, []))
-    assert "TOLERATED a planted finding (rc=0)" in finding
+    Having(finding).contains("TOLERATED a planted finding (rc=0)")
 
 
 def test_a_refusal_that_does_not_name_the_plant_is_named(tmp_path: Path) -> None:
@@ -58,7 +59,7 @@ def test_a_refusal_that_does_not_name_the_plant_is_named(tmp_path: Path) -> None
         return 1, "+ src/mikemol/pkg/other.py:3"
 
     [finding] = refusal_check.check(_dist(tmp_path), run)
-    assert "TOLERATED a planted finding (rc=1)" in finding
+    Having(finding).contains("TOLERATED a planted finding (rc=1)")
 
 
 def test_the_plant_lands_in_a_copy_without_build_residue(tmp_path: Path) -> None:
@@ -72,8 +73,8 @@ def test_the_plant_lands_in_a_copy_without_build_residue(tmp_path: Path) -> None
         return status, output
 
     refusal_check.check(dist, run)
-    assert outputs == ["planted=True stale=False + src/mikemol/pkg/_probe.py:7"]
-    assert not (dist / "src" / "mikemol" / "pkg" / "_probe.py").exists()
+    That(outputs).equals(["planted=True stale=False + src/mikemol/pkg/_probe.py:7"])
+    holds(not (dist / "src" / "mikemol" / "pkg" / "_probe.py").exists())
 
 
 def test_a_dist_without_one_package_is_named(tmp_path: Path) -> None:
@@ -81,11 +82,11 @@ def test_a_dist_without_one_package_is_named(tmp_path: Path) -> None:
     dist = tmp_path / "bare"
     (dist / "src" / "mikemol").mkdir(parents=True)
     [finding] = refusal_check.check(dist, _ratchet(1, []))
-    assert "expected one package under src/mikemol, found 0" in finding
+    Having(finding).contains("expected one package under src/mikemol, found 0")
 
 
 def test_main_reports_exit_codes(tmp_path: Path) -> None:
     """1 with no pyproject.toml, 2 on a usage error (no ratchet is run)."""
     missing = str(tmp_path / "absent.toml")
     codes = [refusal_check.main(["r", "f", missing]), refusal_check.main([])]
-    assert codes == [1, 2]
+    That(codes).equals([1, 2])

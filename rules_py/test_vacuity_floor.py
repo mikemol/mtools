@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import vacuity_floor
+from mikemol.expect import That, needed
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -36,8 +37,8 @@ def _modules(root: Path) -> list[Path]:
 def test_negatives_are_counted_over_the_union(tmp_path: Path) -> None:
     """Every module is swept and each member is named; a verdict call is not one."""
     members = vacuity_floor.negatives(_modules(tmp_path))
-    assert len(members) == _COUNT
-    assert all("test_a.py" in m for m in members)
+    That(len(members)).equals(_COUNT)
+    needed(all("test_a.py" in m for m in members))
 
 
 def test_floor_at_the_count_passes_and_above_it_fails(tmp_path: Path) -> None:
@@ -49,4 +50,4 @@ def test_floor_at_the_count_passes_and_above_it_fails(tmp_path: Path) -> None:
         vacuity_floor.main([str(_COUNT)]),
         vacuity_floor.main(["x", *modules]),
     ]
-    assert codes == [0, 1, 2, 2]
+    That(codes).equals([0, 1, 2, 2])

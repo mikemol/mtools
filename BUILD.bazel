@@ -207,6 +207,7 @@ py_test(
 # W384: the ruff atom's selector check, tested the same way with a fake ruff.
 py_test(
     name = "test_selector_check",
+    legacy_create_init = 0,
     srcs = [
         "@mikemol_check_ruff//:test_selector_check.py",
         "@mikemol_check_ruff//:selector_check.py",
@@ -220,12 +221,16 @@ py_test(
         "no:cacheprovider",
     ],
     size = "small",
-    deps = [root_dev_requirement("pytest")],
+    deps = [
+        "//expect:expect",
+        root_dev_requirement("pytest"),
+    ],
 )
 
 # W388: the ratchet atom's refusal check, tested the same way with a fake ratchet.
 py_test(
     name = "test_refusal_check",
+    legacy_create_init = 0,
     srcs = [
         "@mikemol_check_ratchet//:test_refusal_check.py",
         "@mikemol_check_ratchet//:refusal_check.py",
@@ -239,12 +244,16 @@ py_test(
         "no:cacheprovider",
     ],
     size = "small",
-    deps = [root_dev_requirement("pytest")],
+    deps = [
+        "//expect:expect",
+        root_dev_requirement("pytest"),
+    ],
 )
 
 # W385: the ruff atom's suppression check, tested the same way with a fake ruff.
 py_test(
     name = "test_suppression_check",
+    legacy_create_init = 0,
     srcs = [
         "@mikemol_check_ruff//:test_suppression_check.py",
         "@mikemol_check_ruff//:suppression_check.py",
@@ -258,13 +267,17 @@ py_test(
         "no:cacheprovider",
     ],
     size = "small",
-    deps = [root_dev_requirement("pytest")],
+    deps = [
+        "//expect:expect",
+        root_dev_requirement("pytest"),
+    ],
 )
 
 # W341: the venv check, tested beside it the same way. Its fixtures build venvs in tmp_path from
 # the interpreter running the test, so it needs no built distribution.
 py_test(
     name = "test_venv_check",
+    legacy_create_init = 0,
     srcs = [
         "@mikemol_rules_py//:test_venv_check.py",
         "@mikemol_rules_py//:venv_check.py",
@@ -278,12 +291,16 @@ py_test(
         "no:cacheprovider",
     ],
     size = "small",
-    deps = [root_dev_requirement("pytest")],
+    deps = [
+        "//expect:expect",
+        root_dev_requirement("pytest"),
+    ],
 )
 
 # W233: the requirements/uv.lock sync check, tested the same way over hand-built distributions.
 py_test(
     name = "test_reqs_check",
+    legacy_create_init = 0,
     srcs = [
         "@mikemol_rules_py//:test_reqs_check.py",
         "@mikemol_rules_py//:reqs_check.py",
@@ -297,12 +314,16 @@ py_test(
         "no:cacheprovider",
     ],
     size = "small",
-    deps = [root_dev_requirement("pytest")],
+    deps = [
+        "//expect:expect",
+        root_dev_requirement("pytest"),
+    ],
 )
 
 # W362: the suite check, tested the same way. Its fixtures are hand-built distributions in tmp_path.
 py_test(
     name = "test_suite_check",
+    legacy_create_init = 0,
     srcs = [
         "@mikemol_rules_py//:test_suite_check.py",
         "@mikemol_rules_py//:suite_check.py",
@@ -316,12 +337,16 @@ py_test(
         "no:cacheprovider",
     ],
     size = "small",
-    deps = [root_dev_requirement("pytest")],
+    deps = [
+        "//expect:expect",
+        root_dev_requirement("pytest"),
+    ],
 )
 
 # W503: the vacuity floor, tested the same way over hand-built test modules.
 py_test(
     name = "test_vacuity_floor",
+    legacy_create_init = 0,
     srcs = [
         "@mikemol_rules_py//:test_vacuity_floor.py",
         "@mikemol_rules_py//:vacuity_floor.py",
@@ -336,13 +361,17 @@ py_test(
         "no:cacheprovider",
     ],
     size = "small",
-    deps = [root_dev_requirement("pytest")],
+    deps = [
+        "//expect:expect",
+        root_dev_requirement("pytest"),
+    ],
 )
 
 # W895, W896: the pinned engine's environment and the two runners that use it, tested against a
 # stand-in engine tree; `engine_env` is imported by both runners and by the tests.
 py_test(
     name = "test_engine_env",
+    legacy_create_init = 0,
     srcs = [
         "@mikemol_rules_py//:test_engine_env.py",
         "@mikemol_rules_py//:engine_env.py",
@@ -357,11 +386,15 @@ py_test(
         "no:cacheprovider",
     ],
     size = "small",
-    deps = [root_dev_requirement("pytest")],
+    deps = [
+        "//expect:expect",
+        root_dev_requirement("pytest"),
+    ],
 )
 
 py_test(
     name = "test_engine_stage_main",
+    legacy_create_init = 0,
     srcs = [
         "@mikemol_rules_py//:test_engine_stage_main.py",
         "@mikemol_rules_py//:engine_env.py",
@@ -376,12 +409,16 @@ py_test(
         "no:cacheprovider",
     ],
     size = "small",
-    deps = [root_dev_requirement("pytest")],
+    deps = [
+        "//expect:expect",
+        root_dev_requirement("pytest"),
+    ],
 )
 
 # W935: the per-test duration ceiling in the entry point every py_test runs through.
 py_test(
     name = "test_pytest_main",
+    legacy_create_init = 0,
     srcs = [
         "@mikemol_rules_py//:test_pytest_main.py",
         "@mikemol_rules_py//:pytest_main.py",
@@ -394,7 +431,10 @@ py_test(
         "no:cacheprovider",
     ],
     size = "small",
-    deps = [root_dev_requirement("pytest")],
+    deps = [
+        "//expect:expect",
+        root_dev_requirement("pytest"),
+    ],
 )
 
 # ⚑⚑⚑ THE ROOT SCRIPTS MEET THE DISTRIBUTIONS' BAR, AND UNTIL THESE TARGETS NOTHING HELD THEM TO
@@ -518,6 +558,11 @@ _ATOM_SCRIPTS = [
             # ⚑ THE FENCE SIBLING EDGE (mtools:W619): mypy reads `mikemol.fence.git_env` for the runner,
             # and (W629) `mikemol.mutation.declarations`.
             ["//fence:fence", "//mutation:mutation"] if atom == "check_mutants" else []
+        ) + (
+            # ⚑ THE EXPECT SIBLING EDGE (mtools:W4309): the atoms' tests state their checks through
+            # `mikemol.expect`, which each atom's mypy.ini reads from the staged `//expect:expect`.
+            # check_mypy and check_mutants keep their asserts and need no edge.
+            ["//expect:expect"] if atom in ["check_ruff", "check_ratchet", "rules_py"] else []
         ),
         size = "small",
         timeout = "long",

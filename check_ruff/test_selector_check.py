@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import selector_check
+from mikemol.expect import Having, That, needed
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -40,23 +41,23 @@ def _name(code: str) -> str | None:
 def test_a_comment_citing_the_renamed_code_is_named() -> None:
     """The selector says the rule's name while the comment above still cites its code."""
     [finding] = selector_check.check(_RENAMED, _name)
-    assert finding.startswith("pyproject.toml:3: the selector names this rule by NAME")
-    assert "['S603']" in finding
+    needed(finding.startswith("pyproject.toml:3: the selector names this rule by NAME"))
+    Having(finding).contains("['S603']")
 
 
 def test_a_comment_and_selector_in_the_same_spelling_agree() -> None:
     """A code in the prose and the same code in the selector is agreement, not a finding."""
-    assert selector_check.check(_AGREES, _name) == []
+    That(selector_check.check(_AGREES, _name)).equals([])
 
 
 def test_a_comment_naming_a_different_rule_is_not_a_finding() -> None:
     """Prose citing another rule to explain the entry is normal, so it is never flagged."""
-    assert selector_check.check(_OTHER_RULE, _name) == []
+    That(selector_check.check(_OTHER_RULE, _name)).equals([])
 
 
 def test_an_unknown_code_is_never_a_finding() -> None:
     """A code ruff does not know cannot contradict anything, so it is passed over."""
-    assert selector_check.check(_RENAMED, lambda _code: None) == []
+    That(selector_check.check(_RENAMED, lambda _code: None)).equals([])
 
 
 def test_main_reports_exit_codes(tmp_path: Path) -> None:
@@ -69,4 +70,4 @@ def test_main_reports_exit_codes(tmp_path: Path) -> None:
         selector_check.main(["ruff", missing]),
         selector_check.main([]),
     ]
-    assert codes == [0, 1, 2]
+    That(codes).equals([0, 1, 2])

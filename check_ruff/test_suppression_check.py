@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import suppression_check
+from mikemol.expect import That, holds
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -33,34 +34,34 @@ def _ruff(output: str, seen: list[list[str]]) -> suppression_check.Runner:
 def test_an_honoured_directive_passes(tmp_path: Path) -> None:
     """Ruff reports nothing for the claimed rule, so the directive holds; src is swept too."""
     seen: list[list[str]] = []
-    assert suppression_check.check(_dist(tmp_path, _DIRECTIVE), _ruff("", seen)) == []
-    assert seen == [["src/m.py"]]
+    That(suppression_check.check(_dist(tmp_path, _DIRECTIVE), _ruff("", seen))).equals([])
+    That(seen).equals([["src/m.py"]])
 
 
 def test_a_resurfaced_finding_for_a_claimed_rule_is_named(tmp_path: Path) -> None:
     """A finding for the rule a directive names means the directive died; it is reported."""
     out = "src/m.py:1:8: S404 [*] suspicious-subprocess-import\n"
     [finding] = suppression_check.check(_dist(tmp_path, _DIRECTIVE), _ruff(out, []))
-    assert finding == out.strip()
+    That(finding).equals(out.strip())
 
 
 def test_a_finding_for_an_unclaimed_rule_is_not_this_checks_business(tmp_path: Path) -> None:
     """Another rule's finding belongs to the ruff target; a red here is only about suppression."""
     out = "src/m.py:1:1: D100 undocumented-public-module\n"
-    assert suppression_check.check(_dist(tmp_path, _DIRECTIVE), _ruff(out, [])) == []
+    That(suppression_check.check(_dist(tmp_path, _DIRECTIVE), _ruff(out, []))).equals([])
 
 
 def test_an_invalid_directive_is_always_claimed() -> None:
     """Ruff's own invalid-rule report is claimed even when no directive names it."""
     rules = suppression_check.claimed(["x = 1  # ruff: ignore[a, b]\n"])
-    assert rules >= {"a", "b", "RUF102", "invalid-rule-code"}
+    holds(rules >= {"a", "b", "RUF102", "invalid-rule-code"})
 
 
 def test_a_distribution_without_directives_runs_no_ruff(tmp_path: Path) -> None:
     """With nothing to check, ruff is not run and the result is empty, never a guess."""
     seen: list[list[str]] = []
-    assert suppression_check.check(_dist(tmp_path, "x = 1\n"), _ruff("S404", seen)) == []
-    assert seen == []
+    That(suppression_check.check(_dist(tmp_path, "x = 1\n"), _ruff("S404", seen))).equals([])
+    That(seen).equals([])
 
 
 def test_main_reports_exit_codes(tmp_path: Path) -> None:
@@ -75,4 +76,4 @@ def test_main_reports_exit_codes(tmp_path: Path) -> None:
         suppression_check.main(["ruff", str(bare)]),
         suppression_check.main([]),
     ]
-    assert codes == [0, 1, 2]
+    That(codes).equals([0, 1, 2])

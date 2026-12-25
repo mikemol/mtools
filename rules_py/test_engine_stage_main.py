@@ -13,6 +13,7 @@ import os
 from typing import TYPE_CHECKING
 
 import engine_stage_main
+from mikemol.expect import That
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -63,32 +64,32 @@ def test_the_script_runs_with_the_engine_environment_and_its_own_arguments(
     record = tmp_path / "record.txt"
     code = _run([f"--engine={gate}", f"--script={script}", "--", "--quiet", "x y"], record)
     engine, pythonpath, *argv = record.read_text(encoding="utf-8").split("\n")
-    assert code == 0
-    assert argv == ["--quiet", "x y"]
-    assert engine == str(gate.parent)
-    assert pythonpath == str(gate.parent.parent)
+    That(code).equals(0)
+    That(argv).equals(["--quiet", "x y"])
+    That(engine).equals(str(gate.parent))
+    That(pythonpath).equals(str(gate.parent.parent))
 
 
 def test_the_scripts_exit_status_passes_through(tmp_path: Path) -> None:
     """A red stage is a red test."""
     gate, script = _tree(tmp_path)
     argv = [f"--engine={gate}", f"--script={script}"]
-    assert _run(argv, tmp_path / "record.txt", _RED) == _RED
+    That(_run(argv, tmp_path / "record.txt", _RED)).equals(_RED)
 
 
 def test_no_arguments_after_the_separator_is_fine(tmp_path: Path) -> None:
     """A stage with no args of its own runs with an empty argv."""
     gate, script = _tree(tmp_path)
     record = tmp_path / "record.txt"
-    assert _run([f"--engine={gate}", f"--script={script}"], record) == 0
-    assert record.read_text(encoding="utf-8").split("\n")[2:] == []
+    That(_run([f"--engine={gate}", f"--script={script}"], record)).equals(0)
+    That(record.read_text(encoding="utf-8").split("\n")[2:]).equals([])
 
 
 def test_a_missing_flag_or_an_undeclared_input_is_a_refusal(tmp_path: Path) -> None:
     """Exit 2 and nothing run, when either input is absent."""
     gate, script = _tree(tmp_path)
-    assert engine_stage_main.main([f"--engine={gate}"]) == _REFUSED
-    assert engine_stage_main.main([f"--script={script}"]) == _REFUSED
+    That(engine_stage_main.main([f"--engine={gate}"])).equals(_REFUSED)
+    That(engine_stage_main.main([f"--script={script}"])).equals(_REFUSED)
     missing = tmp_path / "nowhere.py"
-    assert engine_stage_main.main([f"--engine={gate}", f"--script={missing}"]) == _REFUSED
-    assert engine_stage_main.main([f"--engine={missing}", f"--script={script}"]) == _REFUSED
+    That(engine_stage_main.main([f"--engine={gate}", f"--script={missing}"])).equals(_REFUSED)
+    That(engine_stage_main.main([f"--engine={missing}", f"--script={script}"])).equals(_REFUSED)
