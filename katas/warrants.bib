@@ -1465,3 +1465,55 @@
   claim  = {The log vanishes while the process table is read: no commit, not a FileNotFoundError.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_record_windows.py -k test_a_log_removed_between_the_readings_is_no_commit_and_raises_nothing},
 }
+
+@misc{katas-waiter-hang-task-that-says-asleep-but-is-running-reads-wchan-0-and-proves-nothing,
+  section = {waiter_hang},
+  title  = {W4513 red arm: State S, equal switch counts and wchan 0 on a task that is not off the CPU},
+  claim  = {W4513 red arm: State S, equal switch counts and wchan 0 on a task that is not off the
+            CPU. A task the scheduler is switching out has already set its state to
+            sleeping and bumped its counter, and is still on the CPU, where `wchan`
+            cannot unwind it; the `syscall` file says `running` for a task just woken.
+            The reading the gate saw (four times in 400 runs, found by
+            `/proc/<pid>/syscall` naming `waitid` a read later) is this one with the
+            call named. The old inference took it for a host whose `wchan` cannot be
+            read and failed the whole cheap phase.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_task_that_says_asleep_but_is_running_reads_wchan_0_and_proves_nothing},
+}
+
+@misc{katas-waiter-hang-task-off-the-cpu-and-asleep-throughout-that-reads-wchan-0-is-an-unreadable-host,
+  section = {waiter_hang},
+  title  = {W4513: a host that cannot read `wchan` still fails at once, on the reading that proves it},
+  claim  = {W4513: a host that cannot read `wchan` still fails at once, on the reading that proves
+            it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_task_off_the_cpu_and_asleep_throughout_that_reads_wchan_0_is_an_unreadable_host},
+}
+
+@misc{katas-waiter-hang-wchan-that-names-the-wait-or-a-task-that-ran-between-is-no-unreadable-host,
+  section = {waiter_hang},
+  title  = {W4513: a name is a reading, and moved counters mean the task ran between the two marks},
+  claim  = {W4513: a name is a reading, and moved counters mean the task ran between the two marks.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_wchan_that_names_the_wait_or_a_task_that_ran_between_is_no_unreadable_host},
+}
+
+@misc{katas-waiter-hang-syscall-file-is-read-between-the-two-marks-and-before-the-wchan,
+  section = {waiter_hang},
+  title  = {W4513 red arm: the `syscall` read, which waits for the task to leave the CPU, is inside},
+  claim  = {W4513 red arm: the `syscall` read, which waits for the task to leave the CPU, is inside.
+            A planted `/proc` entry holds the three files; every read of one is recorded
+            by name. The marks of `status` bracket the `syscall` and `wchan` reads, so
+            equal marks mean no switch.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_the_syscall_file_is_read_between_the_two_marks_and_before_the_wchan},
+}
+
+@misc{katas-waiter-hang-task-woken-and-asleep-again-after-the-syscall-read-is-no-unreadable-host,
+  section = {waiter_hang},
+  title  = {W4513 red arm: the interleaving a `syscall` read before the first mark leaves open},
+  claim  = {W4513 red arm: the interleaving a `syscall` read before the first mark leaves open. The
+            `syscall` read returns with the task off the CPU; then the task is woken,
+            runs, and starts to sleep again, which sets State S and bumps the counter
+            while it is on the CPU, where `wchan` reads 0. A planted entry bumps its
+            counter when `syscall` is read. Read before the first mark, both marks carry
+            the bumped count and the host looks unreadable; with the `syscall` read
+            between them the marks differ, and the 0 is no proof.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_task_woken_and_asleep_again_after_the_syscall_read_is_no_unreadable_host},
+}

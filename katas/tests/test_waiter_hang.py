@@ -24,6 +24,7 @@ import os
 import select
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -34,6 +35,8 @@ from mikemol.katas import commits, proctree, waiter
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+
+    import pytest
 
 _DECLARED_PATIENCE = 120  # literals (R511 warm-33): ten silent minutes at the declared poll
 _DECLARED_POLL_S = 5.0
@@ -427,28 +430,154 @@ def test_the_tick_wait_asks_its_reader_only_once_the_ticks_have_moved() -> None:
     That(asked_at).equals([1, 5])
 
 
-def _sleep_mark(pid: int) -> list[str]:
-    status = Path(f"/proc/{pid}/status").read_text(encoding="utf-8")
+def _sleep_mark(pid: int, proc: Path = Path("/proc")) -> list[str]:
+    status = (proc / str(pid) / "status").read_text(encoding="utf-8")
     wanted = ("State:", "voluntary_ctxt_switches:", "nonvoluntary_ctxt_switches:")
     return [line for line in status.splitlines() if line.startswith(wanted)]
 
 
-def _waiting_in(pid: int) -> str:
-    """Read where in the kernel a process waits, and fail at once if that cannot be read.
+@dataclass(frozen=True)
+class _Look:
+    """What one look at a child saw: its `syscall` file, its marks on both sides, its `wchan`."""
 
-    ⚑ UNREADABLE IS AN OBSERVATION, NOT A TIMEOUT: `wchan` also answers 0 for a running task, so
-    a 0 counts only when the task slept on both sides of the read with the same context switch
-    counts, which means it never ran in between.
+    syscall: str
+    before: list[str]
+    after: list[str]
+    where: str
+
+
+def _wchan_unreadable(look: _Look) -> bool:
+    """Say whether a look proves that `wchan` cannot be read on this host.
+
+    ⚑ A TASK THAT SAYS `S` IS NOT YET OFF THE CPU (W4513): the state is set to sleeping, and the
+    switch counter is bumped, at the top of the scheduler, while the task still runs and `wchan`
+    cannot unwind it, so State S with equal counts on both sides is also what a task about to sleep
+    shows. The kernel's own answer to "is it off the CPU" is the `syscall` file, which waits until
+    the task is descheduled and says `running` for one that is not asleep. A 0 counts only for a
+    task asleep with the same counts on both sides of a bracket that holds the `syscall` read: a
+    wake and a fresh sleep inside it bump the counter, so equal marks mean it stayed off the CPU.
 
     Returns:
-        the wait channel's name, or 0 for a task not seen to sleep throughout.
+        True when the task was off the CPU and asleep throughout and `wchan` still read 0.
 
     """
-    before = _sleep_mark(pid)
-    where = Path(f"/proc/{pid}/wchan").read_text(encoding="utf-8")
-    asleep = any(line.startswith("State:\tS") for line in before) and before == _sleep_mark(pid)
-    holds(not (asleep and where == "0"), "wchan cannot be read: a sleeping child reads 0")
+    asleep = any(line.startswith("State:\tS") for line in look.before) and look.before == look.after
+    return asleep and look.syscall != "running" and look.where == "0"
+
+
+def _waiting_in(pid: int, proc: Path = Path("/proc")) -> str:
+    """Read where in the kernel a process waits, and fail at once if that cannot be read.
+
+    ⚑ UNREADABLE IS AN OBSERVATION, NOT A TIMEOUT: `wchan` also answers 0 for a task that is still
+    on the CPU, so the `syscall` file, which the kernel answers once the task is off the CPU, is
+    read INSIDE the two marks, between them and before the `wchan` (W4513). Read before the first
+    mark, it proves the task off the CPU only at that moment: a wake and a fresh sleep after it
+    would leave both marks equal and `wchan` 0 on a task that is on the CPU again. No time bound.
+
+    Returns:
+        the wait channel's name, or 0 for a task not seen off the CPU and asleep throughout.
+
+    """
+    before = _sleep_mark(pid, proc)
+    syscall = (proc / str(pid) / "syscall").read_text(encoding="utf-8").strip()
+    where = (proc / str(pid) / "wchan").read_text(encoding="utf-8")
+    seen = _Look(syscall, before, _sleep_mark(pid, proc), where)
+    holds(not _wchan_unreadable(seen), "wchan cannot be read: a sleeping child off the CPU reads 0")
     return where
+
+
+_ASLEEP = ["State:\tS (sleeping)", "voluntary_ctxt_switches:\t1", "nonvoluntary_ctxt_switches:\t24"]
+_COUNT = "nonvoluntary_ctxt_switches:\t"
+_BLOCKED = "247 0x1 0x20288f 0x7fff56d993f0 0x1000004 0x0 0x0 0x7fff56d99390 0x74a05cf479ea"
+
+
+def test_a_task_that_says_asleep_but_is_running_reads_wchan_0_and_proves_nothing() -> None:
+    """W4513 red arm: State S, equal switch counts and wchan 0 on a task that is not off the CPU.
+
+    A task the scheduler is switching out has already set its state to sleeping and bumped its
+    counter, and is still on the CPU, where `wchan` cannot unwind it; the `syscall` file says
+    `running` for a task just woken. The reading the gate saw (four times in 400 runs, found by
+    `/proc/<pid>/syscall` naming `waitid` a read later) is this one with the call named. The old
+    inference took it for a host whose `wchan` cannot be read and failed the whole cheap phase.
+    """
+    look = _Look("running", _ASLEEP, _ASLEEP, "0")
+    holds(
+        not _wchan_unreadable(look), "a task still on the CPU is no proof that wchan is unreadable"
+    )
+
+
+def test_a_task_off_the_cpu_and_asleep_throughout_that_reads_wchan_0_is_an_unreadable_host() -> (
+    None
+):
+    """W4513: a host that cannot read `wchan` still fails at once, on the reading that proves it."""
+    holds(_wchan_unreadable(_Look(_BLOCKED, _ASLEEP, _ASLEEP, "0")))
+
+
+def test_a_wchan_that_names_the_wait_or_a_task_that_ran_between_is_no_unreadable_host() -> None:
+    """W4513: a name is a reading, and moved counters mean the task ran between the two marks."""
+    moved = [*_ASLEEP[:2], "nonvoluntary_ctxt_switches:\t25"]
+    running = ["State:\tR (running)", *_ASLEEP[1:]]
+    holds(not _wchan_unreadable(_Look(_BLOCKED, _ASLEEP, _ASLEEP, "do_wait")))
+    holds(not _wchan_unreadable(_Look(_BLOCKED, _ASLEEP, moved, "0")))
+    holds(not _wchan_unreadable(_Look(_BLOCKED, running, running, "0")))
+
+
+def test_the_syscall_file_is_read_between_the_two_marks_and_before_the_wchan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4513 red arm: the `syscall` read, which waits for the task to leave the CPU, is inside.
+
+    A planted `/proc` entry holds the three files; every read of one is recorded by name. The
+    marks of `status` bracket the `syscall` and `wchan` reads, so equal marks mean no switch.
+    """
+    entry = tmp_path / "7"
+    entry.mkdir()
+    (entry / "syscall").write_text(_BLOCKED + "\n", encoding="utf-8")
+    (entry / "status").write_text("\n".join(_ASLEEP) + "\n", encoding="utf-8")
+    (entry / "wchan").write_text("do_wait", encoding="utf-8")
+    real = Path.read_text
+    reads: list[str] = []
+
+    def recording(self: Path, encoding: str | None = None, errors: str | None = None) -> str:
+        if self.parent == entry:
+            reads.append(self.name)
+        return real(self, encoding=encoding, errors=errors)
+
+    monkeypatch.setattr(Path, "read_text", recording)
+    That(_waiting_in(7, tmp_path)).equals("do_wait")
+    That(reads).equals(["status", "syscall", "wchan", "status"])
+
+
+def test_a_task_woken_and_asleep_again_after_the_syscall_read_is_no_unreadable_host(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4513 red arm: the interleaving a `syscall` read before the first mark leaves open.
+
+    The `syscall` read returns with the task off the CPU; then the task is woken, runs, and starts
+    to sleep again, which sets State S and bumps the counter while it is on the CPU, where `wchan`
+    reads 0. A planted entry bumps its counter when `syscall` is read. Read before the first mark,
+    both marks carry the bumped count and the host looks unreadable; with the `syscall` read
+    between them the marks differ, and the 0 is no proof.
+    """
+    entry = tmp_path / "7"
+    entry.mkdir()
+    for name in ("syscall", "status", "wchan"):
+        (entry / name).write_text("", encoding="utf-8")
+    real = Path.read_text
+    switches = [24]
+
+    def planted(self: Path, encoding: str | None = None, errors: str | None = None) -> str:
+        if self.parent != entry:
+            return real(self, encoding=encoding, errors=errors)
+        if self.name == "syscall":
+            switches[0] += 1
+            return _BLOCKED
+        if self.name == "wchan":
+            return "0"
+        return f"State:\tS (sleeping)\nvoluntary_ctxt_switches:\t1\n{_COUNT}{switches[0]}\n"
+
+    monkeypatch.setattr(Path, "read_text", planted)
+    That(_waiting_in(7, tmp_path)).equals("0")
 
 
 def _state(pid: int) -> str:
