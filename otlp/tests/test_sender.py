@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.otlp import sender
 
@@ -56,8 +57,8 @@ def _endpoint(answer: int) -> Iterator[tuple[str, Seen]]:
 def test_the_payload_arrives_unchanged_with_the_protobuf_content_type_on_the_path() -> None:
     """The control: the bytes, the type and the path the caller named are what the endpoint saw."""
     with _endpoint(ACCEPTED) as (base, seen):
-        assert sender.send(base + sender.METRICS_PATH, BODY) == ACCEPTED
-    assert seen == [(sender.METRICS_PATH, sender.CONTENT_TYPE, BODY)]
+        That(sender.send(base + sender.METRICS_PATH, BODY)).equals(ACCEPTED)
+    That(seen).equals([(sender.METRICS_PATH, sender.CONTENT_TYPE, BODY)])
 
 
 def test_a_refusal_raises_and_names_the_status_and_the_protobuf_rule() -> None:

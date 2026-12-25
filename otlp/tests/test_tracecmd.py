@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 from google.protobuf.json_format import MessageToDict
+from mikemol.expect import Having, That, holds
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
 
 from mikemol.otlp import cli, sender, tracecmd
@@ -90,29 +91,29 @@ def test_a_span_is_posted_as_protobuf_to_the_traces_path_and_read_back(
 ) -> None:
     """Send then GET once: the POST path is luthen's, the GET path ends in the trace id, exit 0."""
     with _store() as (base, state):
-        assert cli.main(_argv(base, "--readback", "--field", "sha=abc")) == tracecmd.EXIT_SENT
+        That(cli.main(_argv(base, "--readback", "--field", "sha=abc"))).equals(tracecmd.EXIT_SENT)
     path, _ = state.posts[0]
-    assert path == sender.TRACES_PATH
-    assert len(state.trace_hex) == HEX_WIDTH
-    assert state.gets == [tracecmd.JAEGER_PATH + state.trace_hex]
-    assert f"read back trace_id={state.trace_hex}" in capsys.readouterr().out
+    That(path).equals(sender.TRACES_PATH)
+    That(len(state.trace_hex)).equals(HEX_WIDTH)
+    That(state.gets).equals([tracecmd.JAEGER_PATH + state.trace_hex])
+    Having(capsys.readouterr().out).contains(f"read back trace_id={state.trace_hex}")
 
 
 def test_without_readback_nothing_is_fetched(capsys: pytest.CaptureFixture[str]) -> None:
     """The default sends and stops: no GET is made and the trace id is printed for later."""
     with _store() as (base, state):
-        assert cli.main(_argv(base)) == tracecmd.EXIT_SENT
-    assert not state.gets
-    assert f"trace_id={state.trace_hex}" in capsys.readouterr().out
+        That(cli.main(_argv(base))).equals(tracecmd.EXIT_SENT)
+    holds(not state.gets)
+    Having(capsys.readouterr().out).contains(f"trace_id={state.trace_hex}")
 
 
 def test_a_span_not_visible_yet_is_busy_not_success(capsys: pytest.CaptureFixture[str]) -> None:
     """The control: a 404 on the read is exit 3 with the URL to retry, never a quiet 0."""
     with _store(visible=False) as (base, state):
-        assert cli.main(_argv(base, "--readback")) == tracecmd.EXIT_BUSY
+        That(cli.main(_argv(base, "--readback"))).equals(tracecmd.EXIT_BUSY)
     err = capsys.readouterr().err
-    assert "not visible yet (status 404)" in err
-    assert tracecmd.JAEGER_PATH + state.trace_hex in err
+    Having(err).contains("not visible yet (status 404)")
+    Having(err).contains(tracecmd.JAEGER_PATH + state.trace_hex)
 
 
 def test_a_store_that_refuses_the_span_is_a_failed_send(
@@ -120,9 +121,9 @@ def test_a_store_that_refuses_the_span_is_a_failed_send(
 ) -> None:
     """A 500 on the POST exits 1 naming the status, and no read is attempted."""
     with _store(REFUSED) as (base, state):
-        assert cli.main(_argv(base, "--readback")) == tracecmd.EXIT_FAILED
-    assert "500" in capsys.readouterr().err
-    assert not state.gets
+        That(cli.main(_argv(base, "--readback"))).equals(tracecmd.EXIT_FAILED)
+    Having(capsys.readouterr().err).contains("500")
+    holds(not state.gets)
 
 
 def test_an_answer_without_the_spans_own_id_is_not_a_witness() -> None:
@@ -137,7 +138,7 @@ def test_an_answer_without_the_spans_own_id_is_not_a_witness() -> None:
         return ACCEPTED, '{"data":[{"traceID":"someone-else"}]}'
 
     request = tracecmd.Request("http://x", "svc", "ns", "", "n", "UNSET", 1, {}, readback=True)
-    assert tracecmd.run(request, post, get) == tracecmd.EXIT_BUSY
+    That(tracecmd.run(request, post, get)).equals(tracecmd.EXIT_BUSY)
 
 
 def _hermetic(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -159,17 +160,15 @@ def test_the_standard_otel_endpoint_routes_a_span_and_the_flag_still_wins(
     who = ["--service", "mikemol-commit", "--namespace", "mtools", "--name", "commit"]
     with _store() as (base, state):
         monkeypatch.setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", base + "/custom/traces")
-        assert cli.main(["trace", *who]) == tracecmd.EXIT_SENT
+        That(cli.main(["trace", *who])).equals(tracecmd.EXIT_SENT)
         monkeypatch.delenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")
         monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", base)
-        assert cli.main(["trace", *who]) == tracecmd.EXIT_SENT
+        That(cli.main(["trace", *who])).equals(tracecmd.EXIT_SENT)
         monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:1")
-        assert cli.main(["trace", "--url", base, *who]) == tracecmd.EXIT_SENT
-    assert [path for path, _body in state.posts] == [
-        "/custom/traces",
-        "/v1/traces",
-        sender.TRACES_PATH,
-    ]
+        That(cli.main(["trace", "--url", base, *who])).equals(tracecmd.EXIT_SENT)
+    That([path for path, _body in state.posts]).equals(
+        ["/custom/traces", "/v1/traces", sender.TRACES_PATH]
+    )
 
 
 def test_a_readback_with_only_the_standard_variable_is_refused_before_anything_is_sent(
@@ -180,9 +179,9 @@ def test_a_readback_with_only_the_standard_variable_is_refused_before_anything_i
     who = ["--service", "mikemol-commit", "--namespace", "mtools", "--name", "commit"]
     with _store() as (base, state):
         monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", base)
-        assert cli.main(["trace", *who, "--readback"]) == cli.EXIT_USAGE
-    assert not state.posts
-    assert "--readback needs a traces base" in capsys.readouterr().err
+        That(cli.main(["trace", *who, "--readback"])).equals(cli.EXIT_USAGE)
+    holds(not state.posts)
+    Having(capsys.readouterr().err).contains("--readback needs a traces base")
 
 
 def test_no_destination_is_a_usage_refusal(
@@ -193,8 +192,8 @@ def test_no_destination_is_a_usage_refusal(
     # The resolver falls back to $HOME/.config/mikemol/endpoints.json (W1528): an empty HOME.
     monkeypatch.setenv("HOME", str(tmp_path))
     argv = ["trace", "--service", "s", "--namespace", "n", "--name", "x"]
-    assert cli.main(argv) == cli.EXIT_USAGE
-    assert tracecmd.ENDPOINT in capsys.readouterr().err
+    That(cli.main(argv)).equals(cli.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains(tracecmd.ENDPOINT)
 
 
 def test_get_refuses_a_non_http_url_and_names_an_unreachable_endpoint() -> None:
@@ -214,15 +213,15 @@ def test_explicit_ids_and_times_are_sent_as_given(capsys: pytest.CaptureFixture[
     given = ["--trace-id", trace, "--span-id", span, "--parent-id", parent]
     given += ["--start-ns", str(start), "--end-ns", str(end)]
     with _store() as (base, state):
-        assert cli.main(_argv(base, *given)) == tracecmd.EXIT_SENT
+        That(cli.main(_argv(base, *given))).equals(tracecmd.EXIT_SENT)
     doc = MessageToDict(ExportTraceServiceRequest.FromString(state.posts[0][1]))
     resource = cast("list[Doc]", doc["resourceSpans"])[0]
     sent = cast("list[Doc]", cast("list[Doc]", resource["scopeSpans"])[0]["spans"])[0]
-    assert base64.b64decode(cast("str", sent["traceId"])).hex() == trace
-    assert base64.b64decode(cast("str", sent["spanId"])).hex() == span
-    assert base64.b64decode(cast("str", sent["parentSpanId"])).hex() == parent
-    assert (sent["startTimeUnixNano"], sent["endTimeUnixNano"]) == (str(start), str(end))
-    assert f"trace_id={trace}" in capsys.readouterr().out
+    That(base64.b64decode(cast("str", sent["traceId"])).hex()).equals(trace)
+    That(base64.b64decode(cast("str", sent["spanId"])).hex()).equals(span)
+    That(base64.b64decode(cast("str", sent["parentSpanId"])).hex()).equals(parent)
+    That((sent["startTimeUnixNano"], sent["endTimeUnixNano"])).equals((str(start), str(end)))
+    Having(capsys.readouterr().out).contains(f"trace_id={trace}")
 
 
 def test_a_malformed_id_is_a_usage_refusal_and_nothing_is_sent(
@@ -230,6 +229,6 @@ def test_a_malformed_id_is_a_usage_refusal_and_nothing_is_sent(
 ) -> None:
     """The control: a 4-byte trace id never reaches the store; the builder's reason is printed."""
     with _store() as (base, state):
-        assert cli.main(_argv(base, "--trace-id", "abcdef01")) == tracecmd.EXIT_USAGE
-    assert not state.posts
-    assert "trace_id must be 16 bytes" in capsys.readouterr().err
+        That(cli.main(_argv(base, "--trace-id", "abcdef01"))).equals(tracecmd.EXIT_USAGE)
+    holds(not state.posts)
+    Having(capsys.readouterr().err).contains("trace_id must be 16 bytes")

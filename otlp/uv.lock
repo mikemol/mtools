@@ -137,7 +137,22 @@ source = { directory = "../endpoints" }
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mikemol-expect", directory = "../expect" },
     { name = "mikemol-fence", directory = "../fence" },
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff", specifier = "==0.16.6" },
+]
+
+[[package]]
+name = "mikemol-expect"
+version = "0.1.0"
+source = { directory = "../expect" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },
@@ -154,6 +169,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "mikemol-expect" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
@@ -167,6 +183,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mikemol-expect", directory = "../expect" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },

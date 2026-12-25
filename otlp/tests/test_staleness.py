@@ -4,6 +4,8 @@
 
 from pathlib import Path
 
+from mikemol.expect import Having, That, present
+
 from mikemol.otlp import staleness
 
 _REL = Path("endpoints") / "src" / "mikemol" / "endpoints" / "resolve.py"
@@ -30,15 +32,15 @@ def test_a_copy_that_differs_from_the_checkouts_is_named_with_the_fix(tmp_path: 
     """The 2026-10-18 failure: the child kept the old resolver and nothing said so."""
     here = _checkout(tmp_path, "new resolver\n")
     got = staleness.stale(_installed(tmp_path, "old resolver\n"), here)
-    assert got is not None
-    assert "differs from the checkout's" in got
-    assert "--reinstall-package mikemol-endpoints" in got
+    got = present(got)
+    Having(got).contains("differs from the checkout's")
+    Having(got).contains("--reinstall-package mikemol-endpoints")
 
 
 def test_an_identical_copy_says_nothing(tmp_path: Path) -> None:
     """The refreshed venv is silent."""
     here = _checkout(tmp_path, "same\n")
-    assert staleness.stale(_installed(tmp_path, "same\n"), here) is None
+    That(staleness.stale(_installed(tmp_path, "same\n"), here)).is_same(None)
 
 
 def test_no_checkout_above_or_no_installed_file_says_nothing(tmp_path: Path) -> None:
@@ -46,7 +48,7 @@ def test_no_checkout_above_or_no_installed_file_says_nothing(tmp_path: Path) -> 
     lone = tmp_path / "elsewhere" / "staleness.py"
     lone.parent.mkdir()
     lone.write_text("", encoding="utf-8")
-    assert staleness.checkout_copy(lone) is None
-    assert staleness.stale(_installed(tmp_path, "x\n"), lone) is None
+    That(staleness.checkout_copy(lone)).is_same(None)
+    That(staleness.stale(_installed(tmp_path, "x\n"), lone)).is_same(None)
     here = _checkout(tmp_path / "other", "y\n")
-    assert staleness.stale(tmp_path / "missing.py", here) is None
+    That(staleness.stale(tmp_path / "missing.py", here)).is_same(None)

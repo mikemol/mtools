@@ -14,6 +14,7 @@ from typing import cast
 
 import pytest
 from google.protobuf.json_format import MessageToDict
+from mikemol.expect import That
 from opentelemetry.proto.collector.logs.v1.logs_service_pb2 import ExportLogsServiceRequest
 
 from mikemol.otlp import logs, metrics
@@ -34,9 +35,11 @@ def _record(entry: logs.Entry) -> Doc:
 def test_a_record_carries_its_body_time_severity_number_and_text() -> None:
     """The parsed record has the body, the nanosecond time and both halves of the severity."""
     record = _record(logs.Entry("commit refused", NOW, "ERROR"))
-    assert cast("Doc", record["body"]) == {"stringValue": "commit refused"}
-    assert record["timeUnixNano"] == str(NOW)
-    assert (record["severityNumber"], record["severityText"]) == ("SEVERITY_NUMBER_ERROR", "ERROR")
+    That(cast("Doc", record["body"])).equals({"stringValue": "commit refused"})
+    That(record["timeUnixNano"]).equals(str(NOW))
+    That((record["severityNumber"], record["severityText"])).equals(
+        ("SEVERITY_NUMBER_ERROR", "ERROR")
+    )
 
 
 def test_attributes_keep_their_kinds_and_the_default_severity_is_info() -> None:
@@ -44,12 +47,10 @@ def test_attributes_keep_their_kinds_and_the_default_severity_is_info() -> None:
     entry = logs.Entry("landed", NOW, labels={"sha": "abc", "ok": True, "n": 3})
     record = _record(entry)
     pairs = [(a["key"], a["value"]) for a in cast("list[Doc]", record["attributes"])]
-    assert pairs == [
-        ("n", {"intValue": "3"}),
-        ("ok", {"boolValue": True}),
-        ("sha", {"stringValue": "abc"}),
-    ]
-    assert record["severityText"] == "INFO"
+    That(pairs).equals(
+        [("n", {"intValue": "3"}), ("ok", {"boolValue": True}), ("sha", {"stringValue": "abc"})]
+    )
+    That(record["severityText"]).equals("INFO")
 
 
 def test_the_four_resource_attributes_ride_with_the_record() -> None:
@@ -59,7 +60,7 @@ def test_the_four_resource_attributes_ride_with_the_record() -> None:
     )
     resource = cast("Doc", cast("list[Doc]", MessageToDict(wire)["resourceLogs"])[0]["resource"])
     keys = [a["key"] for a in cast("list[Doc]", resource["attributes"])]
-    assert keys == ["host.name", "service.name", "service.namespace", "service.version"]
+    That(keys).equals(["host.name", "service.name", "service.namespace", "service.version"])
 
 
 def test_an_unknown_severity_is_refused_not_sent_as_info() -> None:

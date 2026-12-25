@@ -18,6 +18,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import TYPE_CHECKING, cast
 
 from google.protobuf.json_format import MessageToDict
+from mikemol.expect import Having, That
 from opentelemetry.proto.collector.logs.v1.logs_service_pb2 import ExportLogsServiceRequest
 
 from mikemol.otlp import cli, endpoints, sender
@@ -75,14 +76,16 @@ def test_each_non_blank_line_arrives_with_its_fields_severity_and_one_shared_non
     argv = ["log", "--service", "svc", "--namespace", "mtools", "--field", "sha=abc"]
     with _endpoint() as (url, bodies):
         code = cli.main([*argv, "--url", url, "--severity", "WARN"], io.StringIO("one\n\ntwo\n"))
-    assert code == cli.EXIT_SENT
+    That(code).equals(cli.EXIT_SENT)
     records = [_record(b) for b in bodies]
-    assert [cast("Doc", r["body"])["stringValue"] for r in records] == ["one", "two"]
+    That([cast("Doc", r["body"])["stringValue"] for r in records]).equals(["one", "two"])
     first, second = (_attrs(r) for r in records)
-    assert first["otlp_log_nonce"] == second["otlp_log_nonce"]
-    assert first["sha"] == {"stringValue": "abc"}
-    assert records[0]["severityText"] == "WARN"
-    assert f"nonce={cast('Doc', first['otlp_log_nonce'])['stringValue']}" in capsys.readouterr().out
+    That(first["otlp_log_nonce"]).equals(second["otlp_log_nonce"])
+    That(first["sha"]).equals({"stringValue": "abc"})
+    That(records[0]["severityText"]).equals("WARN")
+    Having(capsys.readouterr().out).contains(
+        f"nonce={cast('Doc', first['otlp_log_nonce'])['stringValue']}"
+    )
 
 
 def test_no_url_and_a_malformed_field_are_usage_refusals_that_send_nothing(
@@ -97,12 +100,11 @@ def test_no_url_and_a_malformed_field_are_usage_refusals_that_send_nothing(
     monkeypatch.delenv(endpoints.ENV, raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     base = ["log", "--service", "svc", "--namespace", "mtools"]
-    assert cli.main(base, io.StringIO("x\n")) == _USAGE
-    assert (
+    That(cli.main(base, io.StringIO("x\n"))).equals(_USAGE)
+    That(
         cli.main([*base, "--url", "http://127.0.0.1:1", "--field", "bad"], io.StringIO("x"))
-        == _USAGE
-    )
-    assert "need --url" in capsys.readouterr().err
+    ).equals(_USAGE)
+    Having(capsys.readouterr().err).contains("need --url")
 
 
 def test_the_url_may_come_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -110,7 +112,7 @@ def test_the_url_may_come_from_the_environment(monkeypatch: pytest.MonkeyPatch) 
     with _endpoint() as (url, bodies):
         monkeypatch.setenv(cli.URL_ENV, url)
         code = cli.main(["log", "--service", "s", "--namespace", "n"], io.StringIO("hello\n"))
-    assert (code, len(bodies)) == (cli.EXIT_SENT, 1)
+    That((code, len(bodies))).equals((cli.EXIT_SENT, 1))
 
 
 def test_the_standard_otel_logs_endpoint_routes_a_record_below_the_legacy_url(
@@ -123,12 +125,12 @@ def test_the_standard_otel_logs_endpoint_routes_a_record_below_the_legacy_url(
     with _endpoint() as (url, bodies):
         monkeypatch.delenv(cli.URL_ENV, raising=False)
         monkeypatch.setenv("OTEL_EXPORTER_OTLP_LOGS_ENDPOINT", url)
-        assert cli.main(argv, io.StringIO("by the standard variable\n")) == cli.EXIT_SENT
-        assert len(bodies) == 1
+        That(cli.main(argv, io.StringIO("by the standard variable\n"))).equals(cli.EXIT_SENT)
+        That(len(bodies)).equals(1)
         monkeypatch.setenv("OTEL_EXPORTER_OTLP_LOGS_ENDPOINT", "http://127.0.0.1:1")
         monkeypatch.setenv(cli.URL_ENV, url)
-        assert cli.main(argv, io.StringIO("legacy url wins\n")) == cli.EXIT_SENT
-        assert len(bodies) == _TWO
+        That(cli.main(argv, io.StringIO("legacy url wins\n"))).equals(cli.EXIT_SENT)
+        That(len(bodies)).equals(_TWO)
 
 
 def _publish(path: Path, base: str) -> None:
@@ -148,12 +150,12 @@ def test_the_named_endpoint_resolves_through_the_hosts_file_and_the_full_url_sti
         monkeypatch.delenv(cli.URL_ENV, raising=False)
         monkeypatch.setenv(endpoints.ENV, str(names))
         argv = ["log", "--service", "s", "--namespace", "n"]
-        assert cli.main(argv, io.StringIO("by name\n")) == cli.EXIT_SENT
-        assert len(bodies) == 1
+        That(cli.main(argv, io.StringIO("by name\n"))).equals(cli.EXIT_SENT)
+        That(len(bodies)).equals(1)
         _publish(names, "http://127.0.0.1:1")
         monkeypatch.setenv(cli.URL_ENV, url)
-        assert cli.main(argv, io.StringIO("full url wins\n")) == cli.EXIT_SENT
-        assert len(bodies) == _TWO
+        That(cli.main(argv, io.StringIO("full url wins\n"))).equals(cli.EXIT_SENT)
+        That(len(bodies)).equals(_TWO)
 
 
 def test_an_unreachable_endpoint_is_exit_one_naming_the_reason_and_the_count_sent(
@@ -163,5 +165,5 @@ def test_an_unreachable_endpoint_is_exit_one_naming_the_reason_and_the_count_sen
     with _endpoint() as (url, _):
         pass
     code = cli.main(["log", "--service", "s", "--namespace", "n", "--url", url], io.StringIO("x\n"))
-    assert code == _FAILED
-    assert "0 sent before it" in capsys.readouterr().err
+    That(code).equals(_FAILED)
+    Having(capsys.readouterr().err).contains("0 sent before it")

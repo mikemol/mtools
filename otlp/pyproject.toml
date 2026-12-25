@@ -31,7 +31,9 @@ mikemol-otlp = "mikemol.otlp.cli:main"
 Homepage = "https://github.com/mikemol/mtools"
 
 [dependency-groups]
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ `mikemol-expect` (W4102), DEV-ONLY: the tests' assertion vocabulary, written by the assert-expect
+# verb; the shipped module's runtime dependencies are unchanged.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -46,6 +48,7 @@ environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
 mikemol-endpoints = { path = "../endpoints" }
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -92,7 +95,7 @@ ignore = [
 
 # ⚑ THE SIBLING IS THIRD-PARTY TO THIS DISTRIBUTION, in the editor and in the sandbox alike (mtools:W547).
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.endpoints"]
+known-third-party = ["mikemol.endpoints", "mikemol.expect"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
@@ -105,7 +108,8 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
 # nobody chose for it; each line below is one module that needs it.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
+# ⚑ NO `tests/*` ENTRY: the tests state their checks through `mikemol.expect` (W4102), which raises
+# `AssertionError` itself, so no module needs the `assert` exemption.
 # ⚑ THE STUBS MIRROR A THIRD-PARTY API'S OWN SPELLINGS (as treeio's pygit2 stub does): protobuf's
 # CamelCase methods and the Metric message's `sum` field are the wheel's names, not ours.
 "stubs/google/protobuf/json_format.pyi" = ["invalid-function-name"]

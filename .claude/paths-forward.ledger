@@ -13211,3 +13211,28 @@
 2026-12-25T01:51:16Z  interrupt W4499 minted    -         "R1382 7 and 8: declare the recorded-server base check as a mutant, and add the Closed by Serving HOLD TABLE row"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4460
 2026-12-25T01:51:16Z  interrupt W4500 minted    -         "R1382 9: the witness is Unarmed(DelayAcctOff) when task_delayacct reads 0, and an unreadable server stat has a look-side arm"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4460
 2026-12-25T01:51:16Z  interrupt W4501 minted    -         "R1382 10: W3028 section 2.4 states the one rule: only a proven fact moves toward a kill, and note r5.8 drops the confirm mark"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4460
+2026-12-25T02:19:12Z  status W3041 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T02:28:21Z  status W3042 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T02:33:30Z  interrupt W4502 minted    -         "commitprogress.servers_of reports a failed /proc scan as Unlisted, and the start witness reads it as Unreadable and never as no server"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4460
+2026-12-25T02:56:23Z  status W4502 ready>landed writer    "ready -> landed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T02:56:32Z  status W4502 landed>ready writer    "landed -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T02:59:46Z  interrupt W4503 minted    -         "commitprogress.Unlisted carries its errno as a variant, not an int or None union"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4502
+2026-12-25T03:13:28Z  interrupt W4504 minted    -         "commit_kata's stall probe takes the server listing and an Unlisted look counts nothing, so a missing fact never moves toward a git kill"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4460
+2026-12-25T03:13:38Z  interrupt W4505 minted    -         "startwitness reads only what it can prove: an unreadable listed pid or recorded server makes the look Unreadable, never flat or Missing"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4460
+2026-12-25T03:13:40Z  interrupt W4506 minted    -         "startwitness Looked cannot be built from a pair whose kind does not follow from its memory, and _disagreement returns a variant not an empty string"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4460
+2026-12-25T03:13:43Z  interrupt W4507 minted    -         "startwitness re-reads task_delayacct at every look and closes a fresh client's pidfd without hiding the cause"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4460
+2026-12-25T03:13:47Z  interrupt W4508 minted    -         "startwitness's declared mutants name real classes and each plants a behavioural difference, and the new Unreadable returns are pinned above zero flat"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4460
+2026-12-25T03:51:05Z  interrupt W4509 minted    -         "hooks tick_stop pushes one counter through mikemol-otlp each time it blocks a turn, labelled by repo and reason, failing open"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4349
+2026-12-25T04:26:50Z  interrupt W4510 minted    -         "pycodemod assert-expect judges a file with a mypy and ruff the caller names, so it runs without building the dist's own .venv"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4479
+2026-12-25T04:30:24Z  interrupt W4511 minted    -         "mutants_gen --check plants each declared mutant, runs mypy over the planted module, and refuses a type-rejected one or a pattern matching more than one site"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4460
+2026-12-25T04:30:27Z  interrupt W4512 minted    -         "A hidepid mount of /proc hides other users' pids from the kill-path readers; card it as a known hole with the mount-option reading"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4460
+2026-12-25T05:19:12Z  status W3003 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T05:19:15Z  status W4432 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T05:19:17Z  status W4430 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T05:19:17Z  status W4431 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T05:19:20Z  status W2993 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T05:19:22Z  status W2992 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T05:19:25Z  status W4181 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T05:47:32Z  interrupt W4513 minted    -         "katas test_the_zombie_mode_acknowledges_only_after_its_child_has_exited failed the gate's cheap phase: a sleeping child's wchan read 0 at load1 25"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T05:59:34Z  status W4513 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-25T06:13:44Z  status W3043 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

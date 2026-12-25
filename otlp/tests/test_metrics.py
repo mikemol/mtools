@@ -16,6 +16,7 @@ import socket
 from typing import cast
 
 from google.protobuf.json_format import MessageToDict
+from mikemol.expect import Having, That
 from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import ExportMetricsServiceRequest
 
 from mikemol.otlp import metrics
@@ -47,11 +48,9 @@ def _pairs(attrs: object) -> list[tuple[str, object]]:
 def test_the_host_name_comes_from_the_machine_not_a_literal() -> None:
     """The control: resource_here reads the host's own name, so the stream key matches luthen's."""
     here = metrics.resource_here("svc", "mtools", "abc123")
-    assert here.host_name == socket.gethostname()
-    assert (here.service_name, here.service_namespace, here.service_version) == (
-        "svc",
-        "mtools",
-        "abc123",
+    That(here.host_name).equals(socket.gethostname())
+    That((here.service_name, here.service_namespace, here.service_version)).equals(
+        ("svc", "mtools", "abc123")
     )
 
 
@@ -59,10 +58,10 @@ def test_a_gauge_carries_its_name_unit_time_value_and_labels() -> None:
     """The parsed gauge has the series name, the unit, the point's time, an int value and labels."""
     sample = metrics.Sample("mikemol.commit.depth", 3, NOW, {"repo": "mtools"}, "{commit}")
     metric = _metric(_wire(metrics.gauge(RESOURCE, sample)))
-    assert (metric["name"], metric["unit"]) == ("mikemol.commit.depth", "{commit}")
+    That((metric["name"], metric["unit"])).equals(("mikemol.commit.depth", "{commit}"))
     point = _point(metric, "gauge")
-    assert (point["asInt"], point["timeUnixNano"]) == ("3", str(NOW))
-    assert _pairs(point["attributes"]) == [("repo", {"stringValue": "mtools"})]
+    That((point["asInt"], point["timeUnixNano"])).equals(("3", str(NOW)))
+    That(_pairs(point["attributes"])).equals([("repo", {"stringValue": "mtools"})])
 
 
 def test_the_four_resource_attributes_are_on_the_wire() -> None:
@@ -70,30 +69,30 @@ def test_the_four_resource_attributes_are_on_the_wire() -> None:
     doc = _wire(metrics.gauge(RESOURCE, metrics.Sample("m", 1, NOW)))
     resource = cast("Doc", cast("list[Doc]", doc["resourceMetrics"])[0]["resource"])
     keys = [key for key, _ in _pairs(resource["attributes"])]
-    assert keys == ["host.name", "service.name", "service.namespace", "service.version"]
+    That(keys).equals(["host.name", "service.name", "service.namespace", "service.version"])
 
 
 def test_an_up_down_counter_is_a_non_monotonic_cumulative_sum_not_a_gauge() -> None:
     """The control: a counter that can fall must not be sent as monotonic or as a gauge."""
     sample = metrics.Sample("mikemol.commit.inflight", 2, NOW)
     metric = _metric(_wire(metrics.updown_counter(RESOURCE, sample)))
-    assert "sum" in metric
-    assert "gauge" not in metric
+    Having(metric).contains("sum")
+    Having(metric).lacks("gauge")
     total = cast("Doc", metric["sum"])
-    assert total["aggregationTemporality"] == "AGGREGATION_TEMPORALITY_CUMULATIVE"
-    assert "isMonotonic" not in total
+    That(total["aggregationTemporality"]).equals("AGGREGATION_TEMPORALITY_CUMULATIVE")
+    Having(total).lacks("isMonotonic")
 
 
 def test_an_int_is_as_int_a_float_is_as_double_and_a_bool_label_stays_a_bool() -> None:
     """Number kinds are not blurred, and True is not sent as 1."""
     whole = _point(_metric(_wire(metrics.gauge(RESOURCE, metrics.Sample("m", 4, NOW)))), "gauge")
-    assert "asInt" in whole
-    assert "asDouble" not in whole
+    Having(whole).contains("asInt")
+    Having(whole).lacks("asDouble")
     sample = metrics.Sample("m", HALF, NOW, {"ok": True})
     part = _point(_metric(_wire(metrics.gauge(RESOURCE, sample))), "gauge")
-    assert "asInt" not in part
-    assert str(part["asDouble"]) == str(HALF)
-    assert _pairs(part["attributes"]) == [("ok", {"boolValue": True})]
+    Having(part).lacks("asInt")
+    That(str(part["asDouble"])).equals(str(HALF))
+    That(_pairs(part["attributes"])).equals([("ok", {"boolValue": True})])
 
 
 def test_a_described_sample_carries_description_unit_and_facts_on_the_wire() -> None:
@@ -109,7 +108,7 @@ def test_a_described_sample_carries_description_unit_and_facts_on_the_wire() -> 
         freshness_companion="m.alive",
         owner="mtools:W1961",
     )
-    expected = [
+    expected: list[tuple[str, object]] = [
         ("mikemol.freshness_class", {"stringValue": "event_driven"}),
         ("mikemol.freshness_companion", {"stringValue": "m.alive"}),
         ("mikemol.owner", {"stringValue": "mtools:W1961"}),
@@ -121,14 +120,14 @@ def test_a_described_sample_carries_description_unit_and_facts_on_the_wire() -> 
         (metrics.updown_counter(RESOURCE, sample), "sum"),
     ):
         metric = _metric(_wire(built))
-        assert (metric["description"], metric["unit"]) == ("a count", "1")
-        assert _pairs(_point(metric, kind)["attributes"]) == expected
-        assert "metadata" not in metric
+        That((metric["description"], metric["unit"])).equals(("a count", "1"))
+        That(_pairs(_point(metric, kind)["attributes"])).equals(expected)
+        Having(metric).lacks("metadata")
 
 
 def test_a_sample_that_declares_nothing_puts_nothing_extra_on_the_wire() -> None:
     """The control: no description and only its own labels, so existing emitters are unchanged."""
     bare = _metric(_wire(metrics.gauge(RESOURCE, metrics.Sample("m.y", 1, NOW, {"repo": "r"}))))
-    assert "description" not in bare
-    assert "metadata" not in bare
-    assert _pairs(_point(bare, "gauge")["attributes"]) == [("repo", {"stringValue": "r"})]
+    Having(bare).lacks("description")
+    Having(bare).lacks("metadata")
+    That(_pairs(_point(bare, "gauge")["attributes"])).equals([("repo", {"stringValue": "r"})])
