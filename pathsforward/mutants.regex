@@ -226,6 +226,8 @@ src/mikemol/pathsforward/landedblock.py|held-blocker-judged-again|        if blo
 src/mikemol/pathsforward/landedblock.py|landed-blocker-accepted|        if landed:|        if False:|def=refuse_landed
 src/mikemol/pathsforward/landedblock.py|any-local-card-reads-landed|return "done" if text\(w, "status"\) == "done" else None|return "done"|def=_local
 src/mikemol/pathsforward/warrant.py|old-form-keyed-with-its-extension|    session = head\.rsplit\("/", 1\)\[-1\]\.removesuffix\("\.jsonl"\)|    session = head.rsplit("/", 1)[-1]|def=record_key
+src/mikemol/pathsforward/warrant.py|a-subagent-is-named-as-a-session|    if absolute\.parent\.name == SUBAGENTS:|    if False:|def=transcript_name
+src/mikemol/pathsforward/warrant.py|a-subagent-name-loses-its-session|        return f"\{session\.parent\.name\}/\{session\.name\}/\{SUBAGENTS\}/\{absolute\.stem\}"|        return f"{session.parent.name}/{SUBAGENTS}/{absolute.stem}"|def=transcript_name
 src/mikemol/pathsforward/warrant.py|reader-directory-kept|        words\[0\] = Path\(words\[0\]\)\.name|        words[0] = words[0]|def=portable_reader
 src/mikemol/pathsforward/warrant.py|reason-never-stored|    if reason:|    if False:|def=build
 src/mikemol/pathsforward/cli.py|dry-run-attaches|    if ctx\.opts\.get\("dry_run"\):|    if False:|def=_warrant
@@ -315,8 +317,11 @@ src/mikemol/pathsforward/export.py|card-with-no-symbol-cited|        if ref is n
 src/mikemol/pathsforward/export.py|builder-forgets-the-flag|        if card\.get\("withheld"\) is not True:|        if True:|def=build
 src/mikemol/pathsforward/cli.py|export-overwrites-the-state|    target = ctx\.path\.with_suffix\(EXPORT_SUFFIX\)|    target = ctx.path|def=_export
 src/mikemol/pathsforward/store.py|export-names-no-repo|    repo = Path\(text\(state\.doc, "project_root"\) or str\(path\.parent\.parent\)\)\.name|    repo = ""|def=write_export
-src/mikemol/pathsforward/store.py|export-rewrites-an-unchanged-file|    if not target\.is_file\(\) or target\.read_text\(encoding="utf-8"\) != body:|    if True:|def=write_export
+src/mikemol/pathsforward/store.py|export-rewrites-an-unchanged-file|    if _differs\(target, body\):|    if True:|def=write_export
 src/mikemol/pathsforward/store.py|export-leaves-residue-out|    cards = \[\*state\.waypoints, \*state\.residue\]|    cards = [*state.waypoints]|def=write_export
+src/mikemol/pathsforward/store.py|save-rewrites-the-bytes-already-there|    if _differs\(path, body\):|    if True:|def=save
+src/mikemol/pathsforward/store.py|save-reads-a-file-that-is-not-there|    return not path\.is_file\(\) or path\.read_bytes|    return path.read_bytes|def=_differs
+src/mikemol/pathsforward/store.py|save-compares-decoded-text|    return not path\.is_file\(\) or path\.read_bytes\(\) != body\.encode\("utf-8"\)|    return not path.is_file() or path.read_text() != body|def=_differs
 src/mikemol/pathsforward/store.py|save-does-not-refresh-the-export|    refresh_export\(path, state\)|    pass|def=save
 src/mikemol/pathsforward/store.py|refresh-creates-an-export-nobody-asked-for|    if path\.with_suffix\(EXPORT\)\.is_file\(\):|    if True:|def=refresh_export
 src/mikemol/pathsforward/ops.py|dropped-card-loses-its-flag|    kept = \{"withheld": True\} if w\.get\("withheld"\) is True else \{\}|    kept = {}|def=drop
@@ -362,6 +367,11 @@ src/mikemol/pathsforward/regressions.py|vanished-retro-not-named|        if iden
 src/mikemol/pathsforward/regressions.py|lost-finding-not-named|            if finding not in after\[ident\]|            if False|def=lost_retros
 src/mikemol/pathsforward/retros.py|superseded-retro-supersedable|    if taken:|    if False:|def=_supersede_refusals
 src/mikemol/pathsforward/retros.py|superseding-row-needs-no-handoff|    return handoff_refusals\(cast\("Json", handoff\)\)|    return []|def=_supersede_refusals
+src/mikemol/pathsforward/retros.py|a-failed-probe-is-never-asked-for-its-citation|            refused\.extend\(_citation_refusals\(handoff\)\)|            pass|def=handoff_refusals
+src/mikemol/pathsforward/retros.py|a-citation-may-carry-an-extra-key|        for key in sorted\(set\(fields\) - CITATION_KEYS\)|        for key in []|def=_citation_refusals
+src/mikemol/pathsforward/retros.py|a-boolean-line-is-a-line|    if not \(isinstance\(line, int\) and not isinstance\(line, bool\) and line > 0\):|    if not (isinstance(line, int) and line > 0):|def=_citation_refusals
+src/mikemol/pathsforward/retros.py|line-zero-is-a-line|and line > 0\):|and line >= 0):|def=_citation_refusals
+src/mikemol/pathsforward/retros.py|a-record-with-a-tail-is-an-id|_RECORD\.fullmatch\(record\)|_RECORD.match(record)|def=_citation_refusals
 src/mikemol/pathsforward/cli.py|update-blank-touches-allowed|    if tags is not None and not all\(t\.strip\(\) for t in tags\):|    if False:|def=_fields_of
 src/mikemol/pathsforward/cli.py|add-blank-touches-allowed|    if not all\(t\.strip\(\) for t in tags\):|    if False:|def=_add
 src/mikemol/pathsforward/closegate.py|handoff-names-the-first-tick-line|    for line in reversed\(ledger_text\.splitlines\(\)\):|    for line in ledger_text.splitlines():|def=handoff_line
@@ -369,9 +379,22 @@ src/mikemol/pathsforward/closegate.py|handoff-drops-the-session|            sess
 src/mikemol/pathsforward/closegate.py|landing-bound-is-the-smallest-gap|    return max\(gaps\) if gaps else None|    return min(gaps) if gaps else None|def=landing_bound
 src/mikemol/pathsforward/closegate.py|idle-card-named-when-fresh|        if \(now - worked\)\.total_seconds\(\) > bound:|        if (now - worked).total_seconds() < bound:|def=idle_cards
 src/mikemol/pathsforward/closegate.py|idle-card-named-with-no-bound|    if bound is None:|    if False:|def=idle_cards
-src/mikemol/pathsforward/closegate.py|reviewer-need-not-be-running|    if not bare\.refused or reviewing not in running:|    if not bare.refused:|def=judge_reviewing
-src/mikemol/pathsforward/closegate.py|review-wait-accepted-with-no-ready-card|    if not bare\.refused or reviewing not in running:|    if reviewing not in running:|def=judge_reviewing
-src/mikemol/pathsforward/closegate.py|review-wait-leaves-no-note|    note = f"reviewing \{reviewing\}"|    note = ""|def=judge_reviewing
+src/mikemol/pathsforward/closegate.py|reviewer-need-not-be-running|        if stem in running:|        if True:|def=judge_reviewing
+src/mikemol/pathsforward/closegate.py|review-wait-accepted-with-no-ready-card|    if not bare\.refused:|    if False:|def=judge_reviewing
+src/mikemol/pathsforward/closegate.py|review-wait-leaves-no-note|    note = f"reviewing \{stem\}"|    note = ""|def=judge_reviewing
+src/mikemol/pathsforward/closegate.py|a-bare-id-is-not-resolved-to-its-stem|\(reviewing, f"\{_STEM\}\{reviewing\}"\)|(reviewing,)|def=judge_reviewing
+src/mikemol/pathsforward/closegate.py|the-note-names-the-typed-id-not-the-stem|    note = f"reviewing \{stem\}"|    note = f"reviewing {reviewing}"|def=judge_reviewing
+src/mikemol/pathsforward/closegate.py|no-running-reviewer-is-not-said-as-none|    seen = ", "\.join\(running\) if running else "none"|    seen = ", ".join(running)|def=judge_reviewing
+src/mikemol/pathsforward/closegate.py|the-refusal-names-no-accepted-form|lines=\(\*bare\.lines, why\)|lines=(*bare.lines,)|def=judge_reviewing
+src/mikemol/pathsforward/closegate.py|an-unnamed-reviewer-refusal-is-accepted|return Verdict\(refused=True, lines=\(\*bare\.lines, why\), note=""\)|return Verdict(refused=False, lines=(*bare.lines, why), note="")|def=judge_reviewing
+src/mikemol/pathsforward/bulkblock.py|touched-window-opens-at-the-first-tick-line|            since = at \+ 1|            since = since or at + 1|def=touched_by
+src/mikemol/pathsforward/bulkblock.py|a-peers-lines-count-as-touched|    return got\.entry\.session == session|    return True|def=_is_mine
+src/mikemol/pathsforward/bulkblock.py|a-missing-session-is-read-as-everyones|    if not session:|    if False:|def=touched_by
+src/mikemol/pathsforward/bulkblock.py|a-card-touched-twice-is-named-twice|sym not in out and |True and |def=touched_by
+src/mikemol/pathsforward/bulkblock.py|a-non-card-symbol-is-touched|sym\.startswith\("W"\):|True:|def=touched_by
+src/mikemol/pathsforward/bulkblock.py|touched-selector-names-cards-the-queue-lacks|        found = \[sym for sym in touched if sym in known\]|        found = list(touched)|def=select_symbols
+src/mikemol/pathsforward/cli.py|touched-reads-a-ledger-that-is-not-there| and written\.is_file\(\)| and True|def=_update_many
+src/mikemol/pathsforward/cli.py|touched-ignores-the-session|session_id\(os\.environ\)|""|def=_update_many
 src/mikemol/pathsforward/subagents.py|stale-agent-counted-as-running|        if fresh and not _ended\(path\):|        if not _ended(path):|def=running
 src/mikemol/pathsforward/subagents.py|ended-agent-counted-as-running|        if fresh and not _ended\(path\):|        if fresh:|def=running
 src/mikemol/pathsforward/cli.py|typed-reviewer-name-trusted|    alive = running_subagents\(Path\(transcript\), time\.time\(\)\)|    alive = [reviewer]|def=review_wait

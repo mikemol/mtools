@@ -14,6 +14,7 @@ The target itself is never blocked on itself.
 
 from dataclasses import dataclass
 
+from mikemol.pathsforward import ledger
 from mikemol.pathsforward.model import RefusedError, State, strlist, text
 
 _AGENT = "agent"
@@ -102,12 +103,68 @@ def freeze_plan(state: State, ask: str) -> Plan:
 UNSCORED = "unscored"
 UNMANIFESTED = "unmanifested"
 OPEN = "open"
+TOUCHED = "touched"
+_TICK = "tick"
+
+
+def touched_by(entries: list[ledger.Parsed | ledger.Unparsed], session: str) -> tuple[str, ...]:
+    """Name the cards the ledger shows this session's current tick touched (mtools:W2992).
+
+    ⚑ A TICK LEAVES NO TOUCHED-CARD LIST OF ITS OWN. `--tick-open` writes no ledger line; the
+    card-level lines (status, update, minted) are written between the open and the close, and
+    `--tick-close` writes one `tick` line naming only the worked card. So the window is every line
+    after the session's last `tick` line, and the cards are the real symbols those lines name,
+    first seen first. Only the session's own lines count, so a peer's writes in the same ledger are
+    not this tick's.
+
+    ⚑ WITH NO SESSION ID THIS REFUSES (W2992 review): every line after the last `tick` line would
+    then count, whoever wrote it, and `--update-many touched --write` would apply the update to a
+    peer's or a subagent's cards, the writes the session filter exists to exclude. A selector that
+    writes fails closed.
+
+    Returns:
+        the symbols of this queue's plain `W<n>` cards written since the session's last tick line,
+        de-duplicated, in the order the ledger first names them.
+
+    Raises:
+        RefusedError: when `session` is empty.
+
+    """
+    if not session:
+        msg = (
+            "touched needs a session id: a tick's cards cannot be told from a peer's or a "
+            "subagent's without one, and the update would write to the wrong cards"
+        )
+        raise RefusedError(msg)
+    seen: list[ledger.Parsed] = [
+        got for got in entries if isinstance(got, ledger.Parsed) and _is_mine(got, session)
+    ]
+    since = 0
+    for at, got in enumerate(seen):
+        if got.entry.kind == _TICK:
+            since = at + 1
+    out: list[str] = []
+    for got in seen[since:]:
+        sym = got.entry.symbol
+        if sym not in out and sym.startswith("W"):
+            out.append(sym)
+    return tuple(out)
+
+
+def _is_mine(got: ledger.Parsed, session: str) -> bool:
+    return got.entry.session == session
 
 
 def select_symbols(
-    state: State, names: list[str], excluded: dict[str, str] | None = None
+    state: State,
+    names: list[str],
+    excluded: dict[str, str] | None = None,
+    touched: tuple[str, ...] = (),
 ) -> list[str]:
     """Expand the operands of a bulk update into waypoint symbols, in the order given.
+
+    ⚑ `touched` SELECTS THE CARDS THIS SESSION'S CURRENT TICK WROTE (W2992), so a review hold over
+    a tick's cards needs no hand-typed list; the caller reads the ledger and passes them in.
 
     ⚑ AN OPERAND IS A SYMBOL OR A SELECTOR (mtools:W974, el-openglo:W484). `unscored` selects every
     live waypoint with no vector, which is the mechanical scoring pass el-openglo needed 24 calls
@@ -147,10 +204,12 @@ def select_symbols(
             ]
         elif name == OPEN:
             found = [text(w, "symbol") for w in state.waypoints if text(w, "status") != "done"]
+        elif name == TOUCHED:
+            found = [sym for sym in touched if sym in known]
         elif name in known:
             found = [name]
         else:
-            selectors = f"{UNSCORED}, {OPEN}, {UNMANIFESTED}"
+            selectors = f"{UNSCORED}, {OPEN}, {UNMANIFESTED}, {TOUCHED}"
             msg = f"{name} is neither a waypoint of this queue nor a selector ({selectors})"
             raise RefusedError(msg)
         chosen.extend(s for s in found if s not in chosen and s not in skipped)

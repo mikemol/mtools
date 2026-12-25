@@ -19,8 +19,8 @@ if TYPE_CHECKING:
 _HANDOFF: Json = {"instrument": "i", "channel": "c", "operator": "self"}
 _CORPUS = Path(__file__).parent / "corpus"
 _PINNED = {
-    "retro-handoff-blocks.json": "8f6948d6192289116a9076b7ed9249734a3428af27ff4010bed5d50ccbaa04b3",
-    "retro-supersession.json": "f4818250ab98b3df67d108d862fefcc903411b3f38d96aa7bee194dbe5575bcb",
+    "retro-handoff-blocks.json": "4db8fff3e351ca1a00a4ac56c2faf4d91990980ffabc0ea8657a8e52ff3593e6",
+    "retro-supersession.json": "7d459ad63ac0da215cb70da8271240186e3ba4e1426466b0c911dd3dc665e6c3",
 }
 
 
@@ -188,6 +188,51 @@ def test_every_case_of_the_shared_handoff_fixture_gets_the_verdict_nemik_pins() 
     for case in cases:
         refused = retros.handoff_refusals(cast("Json", case["handoff"]))
         assert (not refused) is case["valid"], case["name"]
+
+
+_OTHER: Json = {
+    **_HANDOFF,
+    "operator": "other",
+    "self_probe": "executed-and-failed",
+}
+_RECORD = "urn:claude:transcript:-proj/sess#1f2e3d4c"
+
+
+@pytest.mark.parametrize(
+    ("citation", "why"),
+    [
+        (None, "needs probe_citation"),
+        ("a string", "needs probe_citation"),
+        ({"record": "/home/u/s.jsonl#1f2e", "line": 3}, "record is not a urn:claude:transcript:"),
+        ({"record": "urn:claude:transcript:-proj/sess", "line": 3}, "record is not a urn"),
+        ({"record": f"{_RECORD}/tail", "line": 3}, "record is not a urn"),
+        ({"record": 5, "line": 3}, "record is not a urn"),
+        ({"record": _RECORD, "line": 0}, "line is not a positive integer"),
+        ({"record": _RECORD, "line": True}, "line is not a positive integer"),
+        ({"record": _RECORD, "line": 3, "note": "x"}, "the key 'note'"),
+        ({"line": 3}, "record is not a urn"),
+    ],
+)
+def test_a_failed_self_probe_without_a_well_formed_citation_is_refused_with_the_reason(
+    citation: object, why: str
+) -> None:
+    """W4430: executed-and-failed names the record of the failed run, or the handoff is refused."""
+    handoff = {**_OTHER} if citation is None else {**_OTHER, "probe_citation": citation}
+    assert any(why in said for said in retros.handoff_refusals(handoff))
+
+
+def test_a_failed_self_probe_with_a_session_or_a_subagent_record_is_accepted() -> None:
+    """The controls: the two record forms nemik rules (nemik:W3107) pass, each with a line."""
+    sub = "urn:claude:transcript:-proj/sess/subagents/agent-aff5c#1f2e3d4c"
+    for record in (_RECORD, sub):
+        handoff = {**_OTHER, "probe_citation": {"record": record, "line": 9}}
+        assert retros.handoff_refusals(handoff) == []
+
+
+def test_a_citation_on_a_self_handoff_is_ignored_even_when_malformed() -> None:
+    """The operator self carries no probe, so nothing about a stray citation is judged."""
+    handoff = {**_HANDOFF, "probe_citation": {"record": "x", "line": -1, "extra": 1}}
+    assert retros.handoff_refusals(handoff) == []
 
 
 def test_a_superseding_row_failing_the_handoff_shape_is_refused_and_changes_nothing() -> None:

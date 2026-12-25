@@ -423,6 +423,9 @@ def judge(
     return Verdict(refused=True, lines=(count, why), note="")
 
 
+_STEM = "agent-"
+
+
 def judge_reviewing(
     state: State, reviewing: str, running: Sequence[str], ledger: Path | None = None
 ) -> Verdict:
@@ -433,13 +436,27 @@ def judge_reviewing(
     running is no block and the close is judged as a bare one.
 
     Returns:
-        the bare verdict when no card is ready or the reviewer is not running; otherwise an
-        accepted verdict whose note is `reviewing <id>`.
+        the bare verdict when no card is ready; the bare refusal plus a line naming the accepted
+        forms and the running stems when the reviewer is not running; otherwise an accepted
+        verdict whose note is `reviewing <stem>`, a bare id being resolved to its stem.
 
     """
     bare = judge(state, ledger=ledger)
-    if not bare.refused or reviewing not in running:
+    if not bare.refused:
         return bare
-    note = f"reviewing {reviewing}"
-    named = f"closing on a named wait ({note})"
-    return Verdict(refused=False, lines=(bare.lines[0], named), note=note)
+    # ⚑ W2993: THE RUNNING LIST HOLDS TRANSCRIPT STEMS, `agent-<id>`, BUT THE HARNESS REPORTS A
+    # BARE ID, SO A BARE ID WAS REFUSED IN SILENCE. The stem is looked up as typed, then with the
+    # prefix; the note names the STEM, the one form `running` can vouch for.
+    # ⚑ NO EMPTY-STRING SENTINEL (W2993 review): each candidate is judged where it is found, so a
+    # match returns the accepted verdict and falling out of the loop is the refusal.
+    for stem in (reviewing, f"{_STEM}{reviewing}"):
+        if stem in running:
+            note = f"reviewing {stem}"
+            named = f"closing on a named wait ({note})"
+            return Verdict(refused=False, lines=(bare.lines[0], named), note=note)
+    seen = ", ".join(running) if running else "none"
+    why = (
+        f"--reviewing {reviewing} names no running reviewer: give the transcript stem "
+        f"{_STEM}<id> or the bare id of one of them (running: {seen})"
+    )
+    return Verdict(refused=True, lines=(*bare.lines, why), note="")

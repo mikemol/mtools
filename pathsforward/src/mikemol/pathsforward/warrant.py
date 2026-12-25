@@ -130,6 +130,7 @@ def read(cited: Citation, reader: str = READER, run: Run = run_reader) -> tuple[
     return verdict, argv
 
 
+SUBAGENTS = "subagents"
 URN_PREFIX = "urn:claude:transcript:"
 SYMBOLIC_PREFIX = "claude:transcript:"
 
@@ -142,11 +143,20 @@ def transcript_name(transcript: Path) -> str:
     carried the host's home. The project directory's name and the session id are the citation; the
     file is found again at read time under the reader's own `~/.claude/projects`.
 
+    ⚑ A SUBAGENT'S TRANSCRIPT KEEPS ITS PROJECT AND SESSION (W4432, nemik:W3107): it sits at
+    `<project>/<session>/subagents/<agent>.jsonl`, and the parent folder and file name alone would
+    name it `subagents/<agent>`, which no reader can find again. A session's own file keeps the
+    two-word name it has always had, so no warrant already written changes.
+
     Returns:
-        `<project dir name>/<session id>`.
+        `<project dir name>/<session id>`, or for a subagent `<project dir name>/<session id>/
+        subagents/<agent id>`.
 
     """
     absolute = transcript.absolute()
+    if absolute.parent.name == SUBAGENTS:
+        session = absolute.parent.parent
+        return f"{session.parent.name}/{session.name}/{SUBAGENTS}/{absolute.stem}"
     return f"{absolute.parent.name}/{absolute.stem}"
 
 

@@ -46,6 +46,31 @@ def test_a_reviewer_that_is_not_running_is_no_block() -> None:
     assert not verdict.note
 
 
+def test_a_bare_agent_id_is_accepted_and_the_note_names_its_stem() -> None:
+    """The harness says `a1`, the reader lists `agent-a1`: the close idles on the stem (W2993)."""
+    verdict = judge_reviewing(_state([_card("W1", "ready")]), "a1", ["agent-a1"])
+    assert not verdict.refused
+    assert verdict.note == "reviewing agent-a1"
+
+
+def test_an_unknown_form_is_refused_by_a_line_naming_the_accepted_forms_and_the_stems() -> None:
+    """A name that is neither a stem nor a bare id of a running reviewer says what would be."""
+    verdict = judge_reviewing(_state([_card("W1", "ready")]), "zz9", ["agent-a1", "agent-b2"])
+    assert verdict.refused
+    assert not verdict.note
+    last = verdict.lines[-1]
+    assert "--reviewing zz9" in last
+    assert "agent-<id>" in last
+    assert "agent-a1, agent-b2" in last
+
+
+def test_a_refusal_with_no_reviewer_running_says_none_are() -> None:
+    """With nothing running the line names none, so the silence the card found is gone."""
+    verdict = judge_reviewing(_state([_card("W1", "ready")]), "a1", [])
+    assert verdict.refused
+    assert verdict.lines[-1].endswith("(running: none)")
+
+
 def test_a_queue_with_nothing_ready_closes_without_a_named_wait() -> None:
     """No ready card means no refusal and no note, running reviewer or not."""
     verdict = judge_reviewing(_state([_card("W1", "done")]), "agent-a1", ["agent-a1"])

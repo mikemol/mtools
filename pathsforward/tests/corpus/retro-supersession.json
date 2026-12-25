@@ -14,7 +14,8 @@
         "instrument": "the writer's --add-retro",
         "channel": "mikemol-paths-forward",
         "operator": "other",
-        "self_probe": "executed-and-failed"
+        "self_probe": "executed-and-failed",
+        "probe_citation": {"record": "urn:claude:transcript:-proj/sess#1f2e3d4c-0000-4000-8000-000000000003", "line": 5}
       }
     }
   ]

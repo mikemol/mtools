@@ -8,6 +8,7 @@ was a second process decoding a file the first was truncate-writing.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -107,6 +108,69 @@ def test_a_write_replaces_rather_than_truncates(tmp_path: Path) -> None:
         True,
         ["s.json"],
     )
+
+
+def _identity(path: Path) -> tuple[str, int, int]:
+    """Read what a watcher of the file can see.
+
+    Returns:
+        its sha256, inode and mtime in nanoseconds.
+
+    """
+    seen = path.stat()
+    return hashlib.sha256(path.read_bytes()).hexdigest(), seen.st_ino, seen.st_mtime_ns
+
+
+def _canonical(tmp_path: Path) -> Path:
+    """Write a state file in the form a save produces.
+
+    Returns:
+        its path.
+
+    """
+    path = tmp_path / "s.json"
+    store.save(path, validate(_doc()))
+    return path
+
+
+def test_a_save_of_the_bytes_already_there_leaves_the_file_alone(tmp_path: Path) -> None:
+    """Same sha256, inode and mtime after an equal save (W3003)."""
+    path = _canonical(tmp_path)
+    os.utime(path, ns=(1_000_000_000, 1_000_000_000))
+    before = _identity(path)
+    store.save(path, store.load(path))
+    assert _identity(path) == before
+
+
+def test_a_save_that_changes_the_state_replaces_the_file(tmp_path: Path) -> None:
+    """The control: a different document changes the sha256, the inode and the mtime."""
+    path = _canonical(tmp_path)
+    os.utime(path, ns=(1_000_000_000, 1_000_000_000))
+    before = _identity(path)
+    state = store.load(path)
+    state.doc["counter"] = 2
+    store.save(path, state)
+    after = _identity(path)
+    assert [a != b for a, b in zip(after, before, strict=True)] == [True, True, True]
+
+
+def test_a_save_of_the_bytes_already_there_still_refreshes_an_existing_export(
+    tmp_path: Path,
+) -> None:
+    """An export that fell behind is rewritten even when the state file itself is left alone."""
+    path = _canonical(tmp_path)
+    export = path.with_suffix(store.EXPORT)
+    export.write_text("stale\n", encoding="utf-8")
+    before = _identity(path)
+    store.save(path, store.load(path))
+    assert (_identity(path), export.read_text(encoding="utf-8") != "stale\n") == (before, True)
+
+
+def test_a_save_creates_the_file_when_there_is_none(tmp_path: Path) -> None:
+    """No file is not 'the same bytes': the first save writes it."""
+    path = tmp_path / "new.json"
+    store.save(path, validate(_doc()))
+    assert path.is_file()
 
 
 def test_the_siblings_follow_the_state_path(tmp_path: Path) -> None:

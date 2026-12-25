@@ -112,6 +112,7 @@ from mikemol.pathsforward.ledger import (
     is_stamp,
     own_line,
     read,
+    session_id,
 )
 from mikemol.pathsforward.lift import lift as lift_row
 from mikemol.pathsforward.model import (
@@ -1341,7 +1342,8 @@ def _parser() -> argparse.ArgumentParser:
         metavar="SYMBOL_OR_SELECTOR",
         help="W974: the --update field flags applied to many waypoints, all or none; operands "
         "are symbols or a selector: `unscored`, `unmanifested` (every ready card with no "
-        "manifest) or `open` (every card not done); --except SYMBOL[=REASON] skips cards and "
+        "manifest), `touched` (every card this session's current tick wrote to the ledger) or "
+        "`open` (every card not done); --except SYMBOL[=REASON] skips cards and "
         "prints each reason; a dry run without --write",
     )
     for flag, metavar, text_help in (
@@ -2496,7 +2498,7 @@ def _update_many(ctx: Ctx) -> int:
     ⚑ ALL OR NONE (mtools:W974, el-openglo:W484). Every update is applied to a copy of the queue
     first, so a refusal on the last symbol changes nothing and names it, and the dry run reports
     exactly what `--write` would do. Operands are symbols or a selector: `unscored`,
-    `unmanifested` or `open`.
+    `unmanifested`, `touched` or `open`.
 
     Returns:
         EXIT_OK.
@@ -2520,7 +2522,17 @@ def _update_many(ctx: Ctx) -> int:
         skipped[name] = reason
 
     def plan(state: State) -> list[Planned]:
-        chosen = bulkblock.select_symbols(state, list(ctx.many("update_many") or ()), skipped)
+        names = list(ctx.many("update_many") or ())
+        # ⚑ THE LEDGER IS READ ONLY WHEN `touched` IS ASKED FOR (W2992), and a queue with no
+        # ledger has touched nothing.
+        written = store.sibling(ctx.path, store.LEDGER)
+        history = read(written) if bulkblock.TOUCHED in names and written.is_file() else []
+        touched = (
+            bulkblock.touched_by(history, session_id(os.environ))
+            if bulkblock.TOUCHED in names
+            else ()
+        )
+        chosen = bulkblock.select_symbols(state, names, skipped, touched)
         for sym, reason in skipped.items():
             _say(f"EXCLUDED {sym}" + (f" ({reason})" if reason else ""))
         for sym in chosen:

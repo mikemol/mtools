@@ -126,3 +126,5 @@ openblock	A ready card may not wait on an open card of its own
 rruleaudit	The RRULE Audit: a Queue's Stored Rules Compared with a Reference Parser
 strands	Strands (W3358): a block that would take a worked card out of the round is refused
 namespaces	Declared Card Namespaces: One Prefix Per Card Type, a Reader That Refuses an Unknown Table
+dry-runs	Dry Runs: A Bare Dry Run Leaves the State File's Identity Alone
+touched_selector	Touched Selector: --update-many Names the Cards This Session's Current Tick Wrote

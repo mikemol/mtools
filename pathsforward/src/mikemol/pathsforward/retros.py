@@ -17,8 +17,10 @@ is checkable from either side and the card gains no owner or due field.
 ⚑ AN ABSENT LIST IS EMPTY, AN ABSENT COUNTER IS 0: an older document needs no migration.
 """
 
+import re
 from typing import cast
 
+from mikemol.pathsforward import warrant
 from mikemol.pathsforward.model import Json
 
 LAYERS: tuple[str, ...] = ("memory", "instructions", "trigger", "hook", "gate")
@@ -292,17 +294,53 @@ def render_full(doc: Json, wanted: list[str]) -> tuple[list[str], list[str]]:
 
 
 SELF_PROBE = "executed-and-failed"
+CITATION = "probe_citation"
+CITATION_KEYS = frozenset(("record", "line"))
+# `urn:claude:transcript:<project>/<session>[/subagents/<agent>]#<uuid>`, no path and no home.
+_RECORD = re.compile(
+    rf"{re.escape(warrant.URN_PREFIX)}[^/#\s]+/[^/#\s]+(/{warrant.SUBAGENTS}/[^/#\s]+)?#[^/#\s]+"
+)
+
+
+def _citation_refusals(handoff: Json) -> list[str]:
+    """Say what is wrong with the probe's citation, for a handoff whose operator is `other`.
+
+    ⚑ A RETRO THAT CLAIMS `executed-and-failed` NAMES THE RECORD OF THE FAILED RUN (W4430,
+    nemik:W3107, cold github:R336): an instrument and a channel say what was to be tried, and three
+    host retros claimed the probe failed with nothing to show it ran. The `uuid` is the record that
+    holds the probe's RESULT, not the command. SHAPE ONLY HERE: whether the record exists is
+    `--verify`'s, a later step (W4431).
+
+    Returns:
+        the refusals, empty when `probe_citation` is exactly `{record, line}` with a transcript
+        record id and a positive integer line.
+
+    """
+    cited = handoff.get(CITATION)
+    if not isinstance(cited, dict):
+        return [f"handoff operator other needs {CITATION} (record, line)"]
+    fields = cast("Json", cited)
+    refused = [
+        f"{CITATION} has the key {key!r}, outside record and line"
+        for key in sorted(set(fields) - CITATION_KEYS)
+    ]
+    record, line = fields.get("record"), fields.get("line")
+    if not (isinstance(record, str) and _RECORD.fullmatch(record)):
+        refused.append(f"{CITATION} record is not a {warrant.URN_PREFIX}<name>#<uuid> id")
+    if not (isinstance(line, int) and not isinstance(line, bool) and line > 0):
+        refused.append(f"{CITATION} line is not a positive integer")
+    return refused
 
 
 def handoff_refusals(handoff: Json) -> list[str]:
-    """Say what is wrong with a handoff block, by the shape nemik pins (nemik:W2488).
+    """Say what is wrong with a handoff block, by the shape nemik pins (nemik:W2488, W3107).
 
     The shared fixture `tests/corpus/retro-handoff-blocks.json` holds the cases both sides test.
 
     Returns:
         the refusals, empty when the block has a non-empty instrument and channel, an operator of
-        `self` or `other`, and, for `other`, a self_probe of exactly `executed-and-failed`; a
-        self_probe on a `self` block is ignored.
+        `self` or `other`, and, for `other`, a self_probe of exactly `executed-and-failed` with a
+        well-formed `probe_citation`; a self_probe or citation on a `self` block is ignored.
 
     """
     refused = [
@@ -311,8 +349,11 @@ def handoff_refusals(handoff: Json) -> list[str]:
     operator = handoff.get("operator")
     if operator not in OPERATORS:
         refused.append(f"handoff operator is not one of {', '.join(OPERATORS)}")
-    elif operator == "other" and handoff.get("self_probe") != SELF_PROBE:
-        refused.append(f"handoff operator other needs self_probe {SELF_PROBE!r}")
+    elif operator == "other":
+        if handoff.get("self_probe") != SELF_PROBE:
+            refused.append(f"handoff operator other needs self_probe {SELF_PROBE!r}")
+        else:
+            refused.extend(_citation_refusals(handoff))
     return refused
 
 

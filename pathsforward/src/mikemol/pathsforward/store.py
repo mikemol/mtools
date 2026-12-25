@@ -92,6 +92,19 @@ def write_atomic(path: Path, body: str) -> None:
             raise
 
 
+def _differs(path: Path, body: str) -> bool:
+    """Say whether `path` must be written to hold `body`.
+
+    ⚑ BYTES AGAINST BYTES (W3003 review): comparing decoded text would make a file that is not
+    valid UTF-8 raise here instead of being replaced by the bytes the state serialises to.
+
+    Returns:
+        True when the file is absent or its bytes are not `body` encoded.
+
+    """
+    return not path.is_file() or path.read_bytes() != body.encode("utf-8")
+
+
 def write_export(path: Path, state: State) -> dict[str, object]:
     """Write the repo's version-2 export beside the state file, only when its bytes differ.
 
@@ -107,7 +120,7 @@ def write_export(path: Path, state: State) -> dict[str, object]:
     built = export.build(repo, export.stamp_of(cards), cards)
     target = path.with_suffix(EXPORT)
     body = json.dumps(built, indent=2, ensure_ascii=False) + "\n"
-    if not target.is_file() or target.read_text(encoding="utf-8") != body:
+    if _differs(target, body):
         write_atomic(target, body)
     return built
 
@@ -128,8 +141,14 @@ def save(path: Path, state: State) -> None:
     """Write the state atomically, two-space indented, UTF-8, newline-terminated.
 
     ⚑ AN EXISTING EXPORT FOLLOWS THE STATE (W1841): every write through here refreshes it.
+    ⚑ A SAVE THAT CHANGES NOTHING WRITES NOTHING (W3003): when the file already holds these bytes
+    it is left alone, so its inode and mtime stay and a dry run of an edit that found nothing to
+    do is not a change a reader (nemik's export check, a watcher) can see. The export is still
+    refreshed, since it keeps its own bytes-equal rule (nemik:W636).
     """
-    write_atomic(path, json.dumps(state.doc, indent=2, ensure_ascii=False) + "\n")
+    body = json.dumps(state.doc, indent=2, ensure_ascii=False) + "\n"
+    if _differs(path, body):
+        write_atomic(path, body)
     refresh_export(path, state)
 
 

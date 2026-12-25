@@ -43,6 +43,33 @@ def test_a_transcript_is_named_by_its_project_directory_and_session(tmp_path: Pa
     assert warrant.transcript_name(_transcript(tmp_path)) == _NAMED
 
 
+def _subagent_transcript(root: Path) -> Path:
+    session = root / "alice" / ".claude" / "projects" / "-srv-people-alice-repo" / "sess1"
+    return session / "subagents" / "agent-aff5c"
+
+
+def test_a_subagent_transcript_keeps_its_project_and_session(tmp_path: Path) -> None:
+    """The subagent's name carries project, session and agent, so a reader can find it (W4432)."""
+    got = warrant.transcript_name(_subagent_transcript(tmp_path).with_suffix(".jsonl"))
+    assert got == "-srv-people-alice-repo/sess1/subagents/agent-aff5c"
+
+
+def test_a_session_transcript_keeps_the_name_it_always_had(tmp_path: Path) -> None:
+    """The control: a session file, even one named like an agent's, is still two words."""
+    odd = tmp_path / "p" / "agent-x.jsonl"
+    assert (warrant.transcript_name(_transcript(tmp_path)), warrant.transcript_name(odd)) == (
+        _NAMED,
+        "p/agent-x",
+    )
+
+
+def test_a_subagent_record_reduces_to_the_key_its_old_form_had() -> None:
+    """The subagent urn and its old file URL name one record, as for a session."""
+    old = f"file:///srv/people/alice/.claude/projects/-d/sess1/subagents/agent-1.jsonl#{_UUID}"
+    new = f"urn:claude:transcript:-d/sess1/subagents/agent-1#{_UUID}"
+    assert warrant.record_key(old) == warrant.record_key(new) == f"agent-1#{_UUID}"
+
+
 def test_both_forms_of_one_record_reduce_to_one_key() -> None:
     """The old file URL and the new urn name the same session and record."""
     old = f"file:///srv/people/alice/.claude/projects/-d/sess1.jsonl#{_UUID}"
