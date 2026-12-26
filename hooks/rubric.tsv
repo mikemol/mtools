@@ -247,3 +247,5 @@ gen_warrants_refresh	A Refresh Rewrites the Claim and Title That No Longer Read 
 gate-venv	The Gate's Tool Check: a Dist HEAD Holds Is Read From Its Checkout Venv, a Dist the Stack Adds From the Build Venv, and a Lost Venv Is Still Refused
 nemik-refresh	The detached nemik-check refresh
 nemik-store	The stored nemik-check fleet result
+bypass_census	The Bypass Census: Four Ways a Repo's Tracked Files Step Around the Bazel Wrapper, Counted So They Only Fall
+output_bases	The Output Bases: Each Base's Workspace Read From Its Marker, Counted Per Repo, With the Ones Whose Workspace Is Gone Named

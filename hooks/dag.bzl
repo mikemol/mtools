@@ -81,6 +81,13 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "src/mikemol/hooks/bypass_census.py": {
+      "imports": [
+        "src/mikemol/hooks/bazel_admit.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "src/mikemol/hooks/checker_context.py": {
       "imports": [],
       "reads": [],
@@ -606,6 +613,11 @@ GRAPH = {
       "imports": [
         "src/mikemol/hooks/cmdparse.py"
       ],
+      "reads": [],
+      "typing_only": []
+    },
+    "src/mikemol/hooks/output_bases.py": {
+      "imports": [],
       "reads": [],
       "typing_only": []
     },
@@ -1755,6 +1767,7 @@ GRAPH = {
     "tests/test_bazel_admit.py": {
       "imports": [
         "src/mikemol/hooks/bazel_admit.py",
+        "src/mikemol/hooks/bypass_census.py",
         "src/mikemol/hooks/host_facts.py",
         "src/mikemol/hooks/runproc.py"
       ],
@@ -1818,6 +1831,14 @@ GRAPH = {
     "tests/test_build_failure_note.py": {
       "imports": [
         "src/mikemol/hooks/build_failure.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_bypass_census.py": {
+      "imports": [
+        "src/mikemol/hooks/bazel_admit.py",
+        "src/mikemol/hooks/bypass_census.py"
       ],
       "reads": [],
       "typing_only": []
@@ -2733,6 +2754,13 @@ GRAPH = {
       "imports": [
         "src/mikemol/hooks/no_verify.py",
         "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_output_bases.py": {
+      "imports": [
+        "src/mikemol/hooks/output_bases.py"
       ],
       "reads": [],
       "typing_only": []
