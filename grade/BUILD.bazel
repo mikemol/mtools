@@ -47,10 +47,15 @@ py_library(
         size = "small",
         deps = [
             ":grade",
+            "//expect:expect",
             dev_requirement("pytest"),
             dev_requirement("mypy"),
         ],
         imports = ["src"],
+        # ⚑ TWO SOURCE ROOTS UNDER ONE NAMESPACE (W566): this dist and expect both contribute
+        # `mikemol.*`, and legacy implicit `__init__.py` creation would turn `mikemol` into a regular
+        # package from the first root and shadow the second.
+        legacy_create_init = 0,
     )
     for src in glob(["tests/test_*.py"])
 ]
@@ -111,9 +116,12 @@ sh_test(
 
 py_binary(
     name = "mypy_runner",
+    legacy_create_init = 0,
     srcs = ["@mikemol_check_mypy//:mypy_runner.py"],
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
+        # How mypy sees the sibling inside the sandbox (the runner cannot see pip-installed siblings).
+        "//expect:expect",
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -142,7 +150,7 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    srcs = glob(["src/mikemol/grade/**"]),
+    srcs = glob(["src/mikemol/grade/**"]) + ["//expect:expect"],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.
