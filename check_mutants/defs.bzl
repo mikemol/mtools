@@ -91,7 +91,7 @@ def mutants_sharded(name = "mutants", shards = 1, cpus = 0, cpu_budget = 0, excl
         names.append(shard)
     native.test_suite(name = name, tests = names)
 
-def mutant_site(name, dist, site, data, tests = "", venv = ".venv_deps", size = "small", cpu_budget = 120, tags = ["manual"], baseline = ""):
+def mutant_site(name, dist, site, data, tests = "", venv = ".venv_deps", size = "small", cpu_budget = 120, tags = ["manual"], baseline = "", declared = ""):
     """Declare ONE mutation cell as a test target (mtools:W1883, W1833).
 
     ⚑ EXHAUSTIVE, NOT FLAT: the operator ruled that flat sharding kills caching and that thousands of
@@ -122,10 +122,16 @@ def mutant_site(name, dist, site, data, tests = "", venv = ".venv_deps", size = 
         baseline: the dist-relative path of this module's slice of the dist's mutants-baseline.txt
             (`MUTATE_BASELINE`, W2811), generated from that file; blank judges against nothing, as
             a dist with no baseline does. The slice itself is among `data`.
+        declared: the dist-relative path of this module's slice of the dist's mutants.regex
+            (`MUTATE_DECLARED`, W4645), generated from that file, for a declared defect's cell;
+            blank reads the dist's whole file, as before. The slice itself is among `data`, and the
+            dist's own file is not, so editing another module's row leaves this cell cached.
     """
     env = {"MUTATE_SITE": site, "MUTATE_TESTS": tests, "MUTATE_VENV": venv}
     if baseline:
         env["MUTATE_BASELINE"] = baseline
+    if declared:
+        env["MUTATE_DECLARED"] = declared
     extra = {}
     if cpu_budget:
         env["MUTATE_SHARD_CPU_S"] = str(cpu_budget)
