@@ -22084,3 +22084,13 @@
   claim  = {A current result says its time and age; a stale one adds STALE and that a refresh runs.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_the_age_line_says_when_and_how_old_and_whether_the_queues_moved},
 }
+
+@misc{hooks-stackbuildfiles-refusal-reads-the-files-a-live-stack-ahead-carries,
+  section = {stackbuildfiles},
+  title  = {W4271: the submit-time refusal asks what is ahead, so a queued stack's test explains a name},
+  claim  = {W4271: the submit-time refusal asks what is ahead, so a queued stack's test explains a
+            name. The control is the same snapshot with nothing live ahead: the finding
+            stands. A refusal that never asked what was ahead would refuse every stack
+            queued behind the one that adds the file.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackbuildfiles.py -k test_refusal_reads_the_files_a_live_stack_ahead_carries},
+}

@@ -3464,6 +3464,8 @@ GRAPH = {
     },
     "tests/test_stackbuildfiles.py": {
       "imports": [
+        "src/mikemol/hooks/commit_counts.py",
+        "src/mikemol/hooks/isolated.py",
         "src/mikemol/hooks/stackbuildfiles.py",
         "src/mikemol/hooks/stacksnap.py"
       ],

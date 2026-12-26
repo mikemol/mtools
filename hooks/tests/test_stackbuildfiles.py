@@ -2,7 +2,13 @@
 # Copyright (c) 2026 Mike Mol
 """A stack is refused at submit when a build file names a source nowhere to be found (W1603)."""
 
-from mikemol.hooks import stackbuildfiles
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+from mikemol.hooks import commit_counts, stackbuildfiles, stacksnap
+from mikemol.hooks.isolated import EnvRunner
 from mikemol.hooks.stacksnap import Frozen
 
 _MODE = "100644"
@@ -149,3 +155,50 @@ def test_a_name_with_a_directory_is_still_judged_as_a_path() -> None:
     assert stackbuildfiles.findings(
         entries, _blobs(b1=_LISTED), _never, _names("hook_exec_test.py")
     ) == [_MISSING]
+
+
+@dataclass
+class _Done:
+    returncode: int
+    stdout: str
+    stderr: str = ""
+
+
+def _git_without_head(blobs: dict[str, str]) -> EnvRunner:
+    # The one git a refusal asks: `cat-file blob` reads a frozen blob, and HEAD holds nothing.
+    def run(args: Sequence[str], _env: Mapping[str, str], _root: Path) -> _Done:
+        if args[:2] == ["cat-file", "blob"] and args[2] in blobs:
+            return _Done(0, blobs[args[2]])
+        return _Done(1, "")
+
+    return run
+
+
+def _submitted(ledger: Path, key: str, path: str, blob: str, *, live: bool) -> str:
+    snap = ledger / f"stack-{key}.snap"
+    stacksnap.dump(snap, [[_frozen(path, blob)]])
+    if live:
+        commit_counts.transition(ledger / "commit.counts", key, commit_counts.QUEUED)
+    return str(snap)
+
+
+def test_refusal_reads_the_files_a_live_stack_ahead_carries(tmp_path: Path) -> None:
+    """W4271: the submit-time refusal asks what is ahead, so a queued stack's test explains a name.
+
+    The control is the same snapshot with nothing live ahead: the finding stands. A refusal that
+    never asked what was ahead would refuse every stack queued behind the one that adds the file.
+    """
+    stack = tmp_path / "stack.json"
+    entry: dict[str, object] = {"waypoint": "W1", "subject": "s", "paths": [_BZL]}
+    entries: list[dict[str, object]] = [entry]
+    stack.write_text(json.dumps(entries), encoding="utf-8")
+    run = _git_without_head({"b1": _LISTED})
+    alone = tmp_path / "alone"
+    alone.mkdir()
+    mine = _submitted(alone, "2000", _BZL, "b1", live=True)
+    assert stackbuildfiles.refusal(tmp_path, stack, mine, run) == _MISSING
+    queued = tmp_path / "queued"
+    queued.mkdir()
+    _submitted(queued, "1000", _TEST, "b2", live=True)
+    behind = _submitted(queued, "2000", _BZL, "b1", live=True)
+    assert stackbuildfiles.refusal(tmp_path, stack, behind, run) is None
