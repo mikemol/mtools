@@ -48,8 +48,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatecpu.py",
         "//hooks:tests/test_gatecpu.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatecpu/mutants.regex",
 )
 
 mutant_site(
@@ -61,8 +62,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatecpu.py",
         "//hooks:tests/test_gatecpu.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatecpu/mutants.regex",
 )
 
 mutant_site(
@@ -74,8 +76,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatecpu.py",
         "//hooks:tests/test_gatecpu.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatecpu/mutants.regex",
 )
 
 mutant_site(
@@ -87,8 +90,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatecpu.py",
         "//hooks:tests/test_gatecpu.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatecpu/mutants.regex",
 )
 
 mutant_site(
@@ -100,8 +104,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatecpu.py",
         "//hooks:tests/test_gatecpu.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatecpu/mutants.regex",
 )
 
 test_suite(

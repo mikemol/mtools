@@ -65,8 +65,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/claude_code_census.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_claude_code_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/claude_code_census/mutants.regex",
 )
 
 test_suite(

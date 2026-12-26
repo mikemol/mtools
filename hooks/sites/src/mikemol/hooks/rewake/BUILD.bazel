@@ -36,8 +36,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/rewake.py",
         "//hooks:tests/test_rewake.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/rewake/mutants.regex",
 )
 
 mutant_site(
@@ -49,8 +50,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/rewake.py",
         "//hooks:tests/test_rewake.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/rewake/mutants.regex",
 )
 
 test_suite(

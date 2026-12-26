@@ -65,8 +65,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/siblingcensus.py",
         "//hooks:src/mikemol/hooks/siblingratchet.py",
         "//hooks:tests/test_siblingratchet.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/siblingratchet/mutants.regex",
 )
 
 mutant_site(
@@ -79,8 +80,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/siblingcensus.py",
         "//hooks:src/mikemol/hooks/siblingratchet.py",
         "//hooks:tests/test_siblingratchet.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/siblingratchet/mutants.regex",
 )
 
 test_suite(

@@ -11455,7 +11455,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -11468,6 +11468,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -11897,7 +11898,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -11910,6 +11911,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -12339,7 +12341,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -12352,6 +12354,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -12781,7 +12784,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -12794,6 +12797,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -13223,7 +13227,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -13236,6 +13240,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -13665,7 +13670,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -13678,6 +13683,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -14107,7 +14113,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -14120,6 +14126,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -14549,7 +14556,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -14562,6 +14569,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -14991,7 +14999,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -15004,6 +15012,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -15433,7 +15442,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -15446,6 +15455,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -15875,7 +15885,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -15888,6 +15898,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -16317,7 +16328,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -16330,6 +16341,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -16759,7 +16771,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -16772,6 +16784,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -17201,7 +17214,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -17214,6 +17227,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -17643,7 +17657,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -17656,6 +17670,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -18085,7 +18100,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -18098,6 +18113,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -18527,7 +18543,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -18540,6 +18556,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -18969,7 +18986,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -18982,6 +18999,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -19411,7 +19429,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -19424,6 +19442,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -19853,7 +19872,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -19866,6 +19885,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -20295,7 +20315,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -20308,6 +20328,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -20737,7 +20758,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -20750,6 +20771,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -21179,7 +21201,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -21192,6 +21214,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -21621,7 +21644,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -21634,6 +21657,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -22063,7 +22087,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -22076,6 +22100,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -22505,7 +22530,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -22518,6 +22543,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -22947,7 +22973,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -22960,6 +22986,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -23389,7 +23416,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -23402,6 +23429,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -23831,7 +23859,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -23844,6 +23872,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -24273,7 +24302,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -24286,6 +24315,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -24715,7 +24745,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -24728,6 +24758,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -25157,7 +25188,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -25170,6 +25201,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -25599,7 +25631,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -25612,6 +25644,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -26041,7 +26074,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -26054,6 +26087,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -26483,7 +26517,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -26496,6 +26530,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -26925,7 +26960,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -26938,6 +26973,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 mutant_site(
@@ -27367,7 +27403,7 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove_shard.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
         "//:.claude/settings.json",
         "//:.githooks/pre-commit",
@@ -27380,6 +27416,7 @@ mutant_site(
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/runproc/mutants.regex",
 )
 
 test_suite(

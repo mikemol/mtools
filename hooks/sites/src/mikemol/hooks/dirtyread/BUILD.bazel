@@ -174,8 +174,9 @@ mutant_site(
         "//hooks:tests/test_scratch_beat.py",
         "//hooks:tests/test_scratch_land.py",
         "//hooks:tests/test_scratch_restore.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/dirtyread/mutants.regex",
 )
 
 mutant_site(
@@ -204,8 +205,9 @@ mutant_site(
         "//hooks:tests/test_scratch_beat.py",
         "//hooks:tests/test_scratch_land.py",
         "//hooks:tests/test_scratch_restore.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/dirtyread/mutants.regex",
 )
 
 mutant_site(
@@ -234,8 +236,9 @@ mutant_site(
         "//hooks:tests/test_scratch_beat.py",
         "//hooks:tests/test_scratch_land.py",
         "//hooks:tests/test_scratch_restore.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/dirtyread/mutants.regex",
 )
 
 mutant_site(
@@ -264,8 +267,9 @@ mutant_site(
         "//hooks:tests/test_scratch_beat.py",
         "//hooks:tests/test_scratch_land.py",
         "//hooks:tests/test_scratch_restore.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/dirtyread/mutants.regex",
 )
 
 mutant_site(
@@ -294,8 +298,9 @@ mutant_site(
         "//hooks:tests/test_scratch_beat.py",
         "//hooks:tests/test_scratch_land.py",
         "//hooks:tests/test_scratch_restore.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/dirtyread/mutants.regex",
 )
 
 test_suite(

@@ -10970,9 +10970,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -11130,9 +11131,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -11290,9 +11292,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -11450,9 +11453,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -11610,9 +11614,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -11770,9 +11775,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -11930,9 +11936,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -12090,9 +12097,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -12250,9 +12258,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -12410,9 +12419,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -12570,9 +12580,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -12730,9 +12741,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -12890,9 +12902,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -13050,9 +13063,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -13210,9 +13224,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -13370,9 +13385,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -13530,9 +13546,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -13690,9 +13707,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -13850,9 +13868,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -14010,9 +14029,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -14170,9 +14190,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -14330,9 +14351,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -14490,9 +14512,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -14650,9 +14673,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -14810,9 +14834,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -14970,9 +14995,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -15130,9 +15156,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -15290,9 +15317,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -15450,9 +15478,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -15610,9 +15639,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -15770,9 +15800,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -15930,9 +15961,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -16090,9 +16122,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -16250,9 +16283,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -16410,9 +16444,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -16570,9 +16605,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -16730,9 +16766,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -16890,9 +16927,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -17050,9 +17088,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -17210,9 +17249,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -17370,9 +17410,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -17530,9 +17571,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -17690,9 +17732,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -17850,9 +17893,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -18010,9 +18054,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -18170,9 +18215,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -18330,9 +18376,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -18490,9 +18537,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -18650,9 +18698,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -18810,9 +18859,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -18970,9 +19020,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -19130,9 +19181,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -19290,9 +19342,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -19450,9 +19503,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -19610,9 +19664,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -19770,9 +19825,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -19930,9 +19986,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -20090,9 +20147,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -20250,9 +20308,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -20410,9 +20469,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -20570,9 +20630,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -20730,9 +20791,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -20890,9 +20952,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -21050,9 +21113,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -21210,9 +21274,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -21370,9 +21435,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -21530,9 +21596,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -21690,9 +21757,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -21850,9 +21918,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -22010,9 +22079,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -22170,9 +22240,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -22330,9 +22401,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -22490,9 +22562,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -22650,9 +22723,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -22810,9 +22884,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -22970,9 +23045,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -23130,9 +23206,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -23290,9 +23367,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -23450,9 +23528,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -23610,9 +23689,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -23770,9 +23850,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -23930,9 +24011,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -24090,9 +24172,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -24250,9 +24333,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -24410,9 +24494,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -24570,9 +24655,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -24730,9 +24816,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -24890,9 +24977,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 
@@ -25050,9 +25138,10 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/commit_kata/mutants.regex",
     baseline = "sites/src/mikemol/hooks/commit_kata/mutants-baseline.txt",
 )
 

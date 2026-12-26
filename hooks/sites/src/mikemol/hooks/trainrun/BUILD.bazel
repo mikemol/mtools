@@ -56,8 +56,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/trainland.py",
         "//hooks:src/mikemol/hooks/trainrun.py",
         "//hooks:tests/test_train.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/trainrun/mutants.regex",
 )
 
 mutant_site(
@@ -71,8 +72,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/trainland.py",
         "//hooks:src/mikemol/hooks/trainrun.py",
         "//hooks:tests/test_train.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/trainrun/mutants.regex",
 )
 
 test_suite(

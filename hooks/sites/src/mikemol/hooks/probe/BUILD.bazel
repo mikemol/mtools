@@ -126,8 +126,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/probe.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_probe.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/probe/mutants.regex",
 )
 
 mutant_site(
@@ -141,8 +142,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/probe.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_probe.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/probe/mutants.regex",
 )
 
 mutant_site(
@@ -156,8 +158,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/probe.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_probe.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/probe/mutants.regex",
 )
 
 mutant_site(
@@ -171,8 +174,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/probe.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_probe.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/probe/mutants.regex",
 )
 
 mutant_site(
@@ -186,8 +190,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/probe.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_probe.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/probe/mutants.regex",
 )
 
 mutant_site(
@@ -201,8 +206,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/probe.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_probe.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/probe/mutants.regex",
 )
 
 mutant_site(
@@ -216,8 +222,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/probe.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_probe.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/probe/mutants.regex",
 )
 
 mutant_site(
@@ -231,8 +238,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/probe.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_probe.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/probe/mutants.regex",
 )
 
 mutant_site(
@@ -246,8 +254,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/probe.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_probe.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/probe/mutants.regex",
 )
 
 test_suite(

@@ -270,8 +270,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -298,8 +299,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -326,8 +328,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -354,8 +357,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -382,8 +386,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -410,8 +415,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -438,8 +444,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -466,8 +473,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -494,8 +502,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -522,8 +531,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -550,8 +560,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -578,8 +589,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -606,8 +618,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -634,8 +647,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -662,8 +676,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 mutant_site(
@@ -690,8 +705,9 @@ mutant_site(
         "//hooks:tests/test_commitments_emit.py",
         "//hooks:tests/test_ratchet_emit.py",
         "//hooks:tests/test_ratchet_emit_retired.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/ratchet_emit/mutants.regex",
 )
 
 test_suite(

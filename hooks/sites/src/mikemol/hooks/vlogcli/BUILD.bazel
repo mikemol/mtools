@@ -388,9 +388,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -415,9 +416,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -442,9 +444,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -469,9 +472,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -496,9 +500,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -523,9 +528,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -550,9 +556,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -577,9 +584,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -604,9 +612,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -631,9 +640,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -658,9 +668,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -685,9 +696,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 
@@ -712,9 +724,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/vlogcli/mutants.regex",
     baseline = "sites/src/mikemol/hooks/vlogcli/mutants-baseline.txt",
 )
 

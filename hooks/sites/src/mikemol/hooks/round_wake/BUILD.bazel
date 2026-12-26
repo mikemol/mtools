@@ -195,8 +195,9 @@ mutant_site(
         "//hooks:tests/test_watchdog_evidence.py",
         "//hooks:tests/test_watchdog_exit.py",
         "//hooks:tests/test_watchdog_hint.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/round_wake/mutants.regex",
 )
 
 mutant_site(
@@ -235,8 +236,9 @@ mutant_site(
         "//hooks:tests/test_watchdog_evidence.py",
         "//hooks:tests/test_watchdog_exit.py",
         "//hooks:tests/test_watchdog_hint.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/round_wake/mutants.regex",
 )
 
 mutant_site(
@@ -275,8 +277,9 @@ mutant_site(
         "//hooks:tests/test_watchdog_evidence.py",
         "//hooks:tests/test_watchdog_exit.py",
         "//hooks:tests/test_watchdog_hint.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/round_wake/mutants.regex",
 )
 
 mutant_site(
@@ -315,8 +318,9 @@ mutant_site(
         "//hooks:tests/test_watchdog_evidence.py",
         "//hooks:tests/test_watchdog_exit.py",
         "//hooks:tests/test_watchdog_hint.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/round_wake/mutants.regex",
 )
 
 mutant_site(
@@ -355,8 +359,9 @@ mutant_site(
         "//hooks:tests/test_watchdog_evidence.py",
         "//hooks:tests/test_watchdog_exit.py",
         "//hooks:tests/test_watchdog_hint.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/round_wake/mutants.regex",
 )
 
 mutant_site(
@@ -395,8 +400,9 @@ mutant_site(
         "//hooks:tests/test_watchdog_evidence.py",
         "//hooks:tests/test_watchdog_exit.py",
         "//hooks:tests/test_watchdog_hint.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/round_wake/mutants.regex",
 )
 
 mutant_site(
@@ -435,8 +441,9 @@ mutant_site(
         "//hooks:tests/test_watchdog_evidence.py",
         "//hooks:tests/test_watchdog_exit.py",
         "//hooks:tests/test_watchdog_hint.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/round_wake/mutants.regex",
 )
 
 mutant_site(
@@ -475,8 +482,9 @@ mutant_site(
         "//hooks:tests/test_watchdog_evidence.py",
         "//hooks:tests/test_watchdog_exit.py",
         "//hooks:tests/test_watchdog_hint.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/round_wake/mutants.regex",
 )
 
 mutant_site(
@@ -515,8 +523,9 @@ mutant_site(
         "//hooks:tests/test_watchdog_evidence.py",
         "//hooks:tests/test_watchdog_exit.py",
         "//hooks:tests/test_watchdog_hint.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/round_wake/mutants.regex",
 )
 
 mutant_site(
@@ -555,8 +564,9 @@ mutant_site(
         "//hooks:tests/test_watchdog_evidence.py",
         "//hooks:tests/test_watchdog_exit.py",
         "//hooks:tests/test_watchdog_hint.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/round_wake/mutants.regex",
 )
 
 test_suite(

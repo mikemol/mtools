@@ -810,8 +810,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -892,8 +893,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -974,8 +976,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -1056,8 +1059,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -1138,8 +1142,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -1220,8 +1225,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -1302,8 +1308,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -1384,8 +1391,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -1466,8 +1474,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -1548,8 +1557,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -1630,8 +1640,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -1712,8 +1723,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -1794,8 +1806,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 mutant_site(
@@ -1876,8 +1889,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_writeguard.py",
         "//hooks:tests/test_writeguard_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/writeguard/mutants.regex",
 )
 
 test_suite(

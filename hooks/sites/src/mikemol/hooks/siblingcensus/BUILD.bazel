@@ -392,8 +392,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_siblingcensus.py",
         "//hooks:tests/test_siblingratchet.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/siblingcensus/mutants.regex",
 )
 
 mutant_site(
@@ -491,8 +492,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_siblingcensus.py",
         "//hooks:tests/test_siblingratchet.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/siblingcensus/mutants.regex",
 )
 
 test_suite(

@@ -1065,9 +1065,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_requeue.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/requeue/mutants.regex",
     baseline = "sites/src/mikemol/hooks/requeue/mutants-baseline.txt",
 )
 
@@ -1163,9 +1164,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_requeue.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/requeue/mutants.regex",
     baseline = "sites/src/mikemol/hooks/requeue/mutants-baseline.txt",
 )
 
@@ -1261,9 +1263,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_requeue.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/requeue/mutants.regex",
     baseline = "sites/src/mikemol/hooks/requeue/mutants-baseline.txt",
 )
 
@@ -1359,9 +1362,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_requeue.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/requeue/mutants.regex",
     baseline = "sites/src/mikemol/hooks/requeue/mutants-baseline.txt",
 )
 
@@ -1457,9 +1461,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_requeue.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/requeue/mutants.regex",
     baseline = "sites/src/mikemol/hooks/requeue/mutants-baseline.txt",
 )
 
@@ -1555,9 +1560,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_requeue.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/requeue/mutants.regex",
     baseline = "sites/src/mikemol/hooks/requeue/mutants-baseline.txt",
 )
 
@@ -1653,9 +1659,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_requeue.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/requeue/mutants.regex",
     baseline = "sites/src/mikemol/hooks/requeue/mutants-baseline.txt",
 )
 
@@ -1751,9 +1758,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_requeue.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/requeue/mutants.regex",
     baseline = "sites/src/mikemol/hooks/requeue/mutants-baseline.txt",
 )
 
@@ -1849,9 +1857,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_requeue.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/requeue/mutants.regex",
     baseline = "sites/src/mikemol/hooks/requeue/mutants-baseline.txt",
 )
 
@@ -1947,9 +1956,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_requeue.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/requeue/mutants.regex",
     baseline = "sites/src/mikemol/hooks/requeue/mutants-baseline.txt",
 )
 
@@ -2045,9 +2055,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_requeue.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/requeue/mutants.regex",
     baseline = "sites/src/mikemol/hooks/requeue/mutants-baseline.txt",
 )
 

@@ -270,8 +270,9 @@ mutant_site(
         "//hooks:tests/test_pycheck_ratchet_cli.py",
         "//hooks:tests/test_pycheck_ratchet_run.py",
         "//hooks:tests/test_pycheck_ratchet_write.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/baselinedir/mutants.regex",
 )
 
 mutant_site(
@@ -325,8 +326,9 @@ mutant_site(
         "//hooks:tests/test_pycheck_ratchet_cli.py",
         "//hooks:tests/test_pycheck_ratchet_run.py",
         "//hooks:tests/test_pycheck_ratchet_write.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/baselinedir/mutants.regex",
 )
 
 mutant_site(
@@ -380,8 +382,9 @@ mutant_site(
         "//hooks:tests/test_pycheck_ratchet_cli.py",
         "//hooks:tests/test_pycheck_ratchet_run.py",
         "//hooks:tests/test_pycheck_ratchet_write.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/baselinedir/mutants.regex",
 )
 
 mutant_site(
@@ -435,8 +438,9 @@ mutant_site(
         "//hooks:tests/test_pycheck_ratchet_cli.py",
         "//hooks:tests/test_pycheck_ratchet_run.py",
         "//hooks:tests/test_pycheck_ratchet_write.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/baselinedir/mutants.regex",
 )
 
 mutant_site(
@@ -490,8 +494,9 @@ mutant_site(
         "//hooks:tests/test_pycheck_ratchet_cli.py",
         "//hooks:tests/test_pycheck_ratchet_run.py",
         "//hooks:tests/test_pycheck_ratchet_write.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/baselinedir/mutants.regex",
 )
 
 test_suite(

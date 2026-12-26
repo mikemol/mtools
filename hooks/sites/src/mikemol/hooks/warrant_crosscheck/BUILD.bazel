@@ -59,9 +59,10 @@ mutant_site(
         "//hooks:tests/test_gen_warrants_rubric.py",
         "//hooks:tests/test_gen_warrants_write.py",
         "//hooks:tests/test_warrant_crosscheck.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:count_test_functions.py",
     ],
+    declared = "sites/src/mikemol/hooks/warrant_crosscheck/mutants.regex",
 )
 
 test_suite(

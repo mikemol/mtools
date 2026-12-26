@@ -316,9 +316,10 @@ mutant_site(
         "//hooks:tests/test_pycheck_install.py",
         "//hooks:tests/test_pycheck_ratchet_cli.py",
         "//hooks:tests/test_pycheck_ratchet_write.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/pycheck_ratchet_write/mutants.regex",
     baseline = "sites/src/mikemol/hooks/pycheck_ratchet_write/mutants-baseline.txt",
 )
 
@@ -370,9 +371,10 @@ mutant_site(
         "//hooks:tests/test_pycheck_install.py",
         "//hooks:tests/test_pycheck_ratchet_cli.py",
         "//hooks:tests/test_pycheck_ratchet_write.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/pycheck_ratchet_write/mutants.regex",
     baseline = "sites/src/mikemol/hooks/pycheck_ratchet_write/mutants-baseline.txt",
 )
 
@@ -424,9 +426,10 @@ mutant_site(
         "//hooks:tests/test_pycheck_install.py",
         "//hooks:tests/test_pycheck_ratchet_cli.py",
         "//hooks:tests/test_pycheck_ratchet_write.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/pycheck_ratchet_write/mutants.regex",
     baseline = "sites/src/mikemol/hooks/pycheck_ratchet_write/mutants-baseline.txt",
 )
 
@@ -478,9 +481,10 @@ mutant_site(
         "//hooks:tests/test_pycheck_install.py",
         "//hooks:tests/test_pycheck_ratchet_cli.py",
         "//hooks:tests/test_pycheck_ratchet_write.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/pycheck_ratchet_write/mutants.regex",
     baseline = "sites/src/mikemol/hooks/pycheck_ratchet_write/mutants-baseline.txt",
 )
 
@@ -532,9 +536,10 @@ mutant_site(
         "//hooks:tests/test_pycheck_install.py",
         "//hooks:tests/test_pycheck_ratchet_cli.py",
         "//hooks:tests/test_pycheck_ratchet_write.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/pycheck_ratchet_write/mutants.regex",
     baseline = "sites/src/mikemol/hooks/pycheck_ratchet_write/mutants-baseline.txt",
 )
 

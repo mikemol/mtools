@@ -117,8 +117,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gate_ledger.py",
         "//hooks:tests/test_gate_ledger.py",
         "//hooks:tests/test_gate_ledger_stamp.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gate_ledger/mutants.regex",
 )
 
 mutant_site(
@@ -131,8 +132,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gate_ledger.py",
         "//hooks:tests/test_gate_ledger.py",
         "//hooks:tests/test_gate_ledger_stamp.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gate_ledger/mutants.regex",
 )
 
 mutant_site(
@@ -145,8 +147,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gate_ledger.py",
         "//hooks:tests/test_gate_ledger.py",
         "//hooks:tests/test_gate_ledger_stamp.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gate_ledger/mutants.regex",
 )
 
 mutant_site(
@@ -159,8 +162,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gate_ledger.py",
         "//hooks:tests/test_gate_ledger.py",
         "//hooks:tests/test_gate_ledger_stamp.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gate_ledger/mutants.regex",
 )
 
 test_suite(

@@ -206,8 +206,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_verdict.py",
         "//hooks:tests/test_worktree_venv.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/verdict/mutants.regex",
 )
 
 mutant_site(
@@ -310,8 +311,9 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_verdict.py",
         "//hooks:tests/test_worktree_venv.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/verdict/mutants.regex",
 )
 
 test_suite(

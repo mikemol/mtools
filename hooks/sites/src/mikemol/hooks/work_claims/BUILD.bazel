@@ -890,9 +890,10 @@ mutant_site(
         "//hooks:tests/test_work_claims.py",
         "//hooks:tests/test_work_claims_fixture.py",
         "//hooks:tests/test_work_claims_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/work_claims/mutants.regex",
 )
 
 mutant_site(
@@ -972,9 +973,10 @@ mutant_site(
         "//hooks:tests/test_work_claims.py",
         "//hooks:tests/test_work_claims_fixture.py",
         "//hooks:tests/test_work_claims_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/work_claims/mutants.regex",
 )
 
 mutant_site(
@@ -1054,9 +1056,10 @@ mutant_site(
         "//hooks:tests/test_work_claims.py",
         "//hooks:tests/test_work_claims_fixture.py",
         "//hooks:tests/test_work_claims_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/work_claims/mutants.regex",
 )
 
 mutant_site(
@@ -1136,9 +1139,10 @@ mutant_site(
         "//hooks:tests/test_work_claims.py",
         "//hooks:tests/test_work_claims_fixture.py",
         "//hooks:tests/test_work_claims_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/work_claims/mutants.regex",
 )
 
 mutant_site(
@@ -1218,9 +1222,10 @@ mutant_site(
         "//hooks:tests/test_work_claims.py",
         "//hooks:tests/test_work_claims_fixture.py",
         "//hooks:tests/test_work_claims_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/work_claims/mutants.regex",
 )
 
 mutant_site(
@@ -1300,9 +1305,10 @@ mutant_site(
         "//hooks:tests/test_work_claims.py",
         "//hooks:tests/test_work_claims_fixture.py",
         "//hooks:tests/test_work_claims_hook.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/work_claims/mutants.regex",
 )
 
 test_suite(

@@ -251,9 +251,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -270,9 +271,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -289,9 +291,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -308,9 +311,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -327,9 +331,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -346,9 +351,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -365,9 +371,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -384,9 +391,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -403,9 +411,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -422,9 +431,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -441,9 +451,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -460,9 +471,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -479,9 +491,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -498,9 +511,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -517,9 +531,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -536,9 +551,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -555,9 +571,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -574,9 +591,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -593,9 +611,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -612,9 +631,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 mutant_site(
@@ -631,9 +651,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/tool_path.py",
         "//hooks:tests/test_bazel_admit.py",
         "//hooks:tests/test_bypass_census.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//:.bazelversion",
     ],
+    declared = "sites/src/mikemol/hooks/bazel_admit/mutants.regex",
 )
 
 test_suite(

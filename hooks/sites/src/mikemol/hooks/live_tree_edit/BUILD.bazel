@@ -60,8 +60,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/live_tree_edit.py",
         "//hooks:tests/test_live_tree_edit.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/live_tree_edit/mutants.regex",
 )
 
 mutant_site(
@@ -73,8 +74,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/live_tree_edit.py",
         "//hooks:tests/test_live_tree_edit.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/live_tree_edit/mutants.regex",
 )
 
 mutant_site(
@@ -86,8 +88,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/live_tree_edit.py",
         "//hooks:tests/test_live_tree_edit.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/live_tree_edit/mutants.regex",
 )
 
 mutant_site(
@@ -99,8 +102,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/live_tree_edit.py",
         "//hooks:tests/test_live_tree_edit.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/live_tree_edit/mutants.regex",
 )
 
 test_suite(

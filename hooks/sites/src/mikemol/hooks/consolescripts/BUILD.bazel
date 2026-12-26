@@ -112,8 +112,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/consolescripts_cli.py",
         "//hooks:tests/test_consolescripts.py",
         "//hooks:tests/test_consolescripts_cli.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/consolescripts/mutants.regex",
 )
 
 mutant_site(
@@ -127,8 +128,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/consolescripts_cli.py",
         "//hooks:tests/test_consolescripts.py",
         "//hooks:tests/test_consolescripts_cli.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/consolescripts/mutants.regex",
 )
 
 mutant_site(
@@ -142,8 +144,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/consolescripts_cli.py",
         "//hooks:tests/test_consolescripts.py",
         "//hooks:tests/test_consolescripts_cli.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/consolescripts/mutants.regex",
 )
 
 mutant_site(
@@ -157,8 +160,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/consolescripts_cli.py",
         "//hooks:tests/test_consolescripts.py",
         "//hooks:tests/test_consolescripts_cli.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/consolescripts/mutants.regex",
 )
 
 test_suite(

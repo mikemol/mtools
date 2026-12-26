@@ -280,8 +280,9 @@ mutant_site(
         "//hooks:tests/test_revendor_apply.py",
         "//hooks:tests/test_revendor_cli.py",
         "//hooks:tests/test_wheel.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/wheel/mutants.regex",
 )
 
 mutant_site(
@@ -309,8 +310,9 @@ mutant_site(
         "//hooks:tests/test_revendor_apply.py",
         "//hooks:tests/test_revendor_cli.py",
         "//hooks:tests/test_wheel.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/wheel/mutants.regex",
 )
 
 mutant_site(
@@ -338,8 +340,9 @@ mutant_site(
         "//hooks:tests/test_revendor_apply.py",
         "//hooks:tests/test_revendor_cli.py",
         "//hooks:tests/test_wheel.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/wheel/mutants.regex",
 )
 
 mutant_site(
@@ -367,8 +370,9 @@ mutant_site(
         "//hooks:tests/test_revendor_apply.py",
         "//hooks:tests/test_revendor_cli.py",
         "//hooks:tests/test_wheel.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/wheel/mutants.regex",
 )
 
 mutant_site(
@@ -396,8 +400,9 @@ mutant_site(
         "//hooks:tests/test_revendor_apply.py",
         "//hooks:tests/test_revendor_cli.py",
         "//hooks:tests/test_wheel.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/wheel/mutants.regex",
 )
 
 mutant_site(
@@ -425,8 +430,9 @@ mutant_site(
         "//hooks:tests/test_revendor_apply.py",
         "//hooks:tests/test_revendor_cli.py",
         "//hooks:tests/test_wheel.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/wheel/mutants.regex",
 )
 
 mutant_site(
@@ -454,8 +460,9 @@ mutant_site(
         "//hooks:tests/test_revendor_apply.py",
         "//hooks:tests/test_revendor_cli.py",
         "//hooks:tests/test_wheel.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/wheel/mutants.regex",
 )
 
 test_suite(

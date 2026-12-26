@@ -95,8 +95,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/stacksnap.py",
         "//hooks:src/mikemol/hooks/strayworktree.py",
         "//hooks:tests/test_repinonto.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/repinonto/mutants.regex",
 )
 
 mutant_site(
@@ -115,8 +116,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/stacksnap.py",
         "//hooks:src/mikemol/hooks/strayworktree.py",
         "//hooks:tests/test_repinonto.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/repinonto/mutants.regex",
 )
 
 mutant_site(
@@ -135,8 +137,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/stacksnap.py",
         "//hooks:src/mikemol/hooks/strayworktree.py",
         "//hooks:tests/test_repinonto.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/repinonto/mutants.regex",
 )
 
 mutant_site(
@@ -155,8 +158,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/stacksnap.py",
         "//hooks:src/mikemol/hooks/strayworktree.py",
         "//hooks:tests/test_repinonto.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/repinonto/mutants.regex",
 )
 
 mutant_site(
@@ -175,8 +179,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/stacksnap.py",
         "//hooks:src/mikemol/hooks/strayworktree.py",
         "//hooks:tests/test_repinonto.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/repinonto/mutants.regex",
 )
 
 mutant_site(
@@ -195,8 +200,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/stacksnap.py",
         "//hooks:src/mikemol/hooks/strayworktree.py",
         "//hooks:tests/test_repinonto.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/repinonto/mutants.regex",
 )
 
 mutant_site(
@@ -215,8 +221,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/stacksnap.py",
         "//hooks:src/mikemol/hooks/strayworktree.py",
         "//hooks:tests/test_repinonto.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/repinonto/mutants.regex",
 )
 
 test_suite(

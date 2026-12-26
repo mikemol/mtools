@@ -91,8 +91,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatetrend.py",
         "//hooks:src/mikemol/hooks/gatetrend_cli.py",
         "//hooks:tests/test_gatetrend.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatetrend/mutants.regex",
 )
 
 mutant_site(
@@ -105,8 +106,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatetrend.py",
         "//hooks:src/mikemol/hooks/gatetrend_cli.py",
         "//hooks:tests/test_gatetrend.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatetrend/mutants.regex",
 )
 
 mutant_site(
@@ -119,8 +121,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatetrend.py",
         "//hooks:src/mikemol/hooks/gatetrend_cli.py",
         "//hooks:tests/test_gatetrend.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatetrend/mutants.regex",
 )
 
 mutant_site(
@@ -133,8 +136,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatetrend.py",
         "//hooks:src/mikemol/hooks/gatetrend_cli.py",
         "//hooks:tests/test_gatetrend.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatetrend/mutants.regex",
 )
 
 test_suite(

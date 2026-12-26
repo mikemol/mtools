@@ -455,8 +455,9 @@ mutant_site(
         "//hooks:tests/test_websubset_prom.py",
         "//hooks:tests/test_websubset_target.py",
         "//hooks:tests/test_websubset_tree.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/websubset_cli/mutants.regex",
 )
 
 test_suite(

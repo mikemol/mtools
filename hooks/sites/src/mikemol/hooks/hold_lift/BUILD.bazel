@@ -2351,11 +2351,12 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/hold_lift/mutants.regex",
 )
 
 mutant_site(
@@ -2566,11 +2567,12 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/hold_lift/mutants.regex",
 )
 
 mutant_site(
@@ -2781,11 +2783,12 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/hold_lift/mutants.regex",
 )
 
 mutant_site(
@@ -2996,11 +2999,12 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/hold_lift/mutants.regex",
 )
 
 mutant_site(
@@ -3211,11 +3215,12 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/hold_lift/mutants.regex",
 )
 
 mutant_site(
@@ -3426,11 +3431,12 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/hold_lift/mutants.regex",
 )
 
 mutant_site(
@@ -3641,11 +3647,12 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/hold_lift/mutants.regex",
 )
 
 mutant_site(
@@ -3856,11 +3863,12 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/hold_lift/mutants.regex",
 )
 
 test_suite(

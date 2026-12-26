@@ -65,8 +65,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/deletecmd.py",
         "//hooks:src/mikemol/hooks/recursive_delete.py",
         "//hooks:tests/test_recursive_delete.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/recursive_delete/mutants.regex",
 )
 
 mutant_site(
@@ -79,8 +80,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/deletecmd.py",
         "//hooks:src/mikemol/hooks/recursive_delete.py",
         "//hooks:tests/test_recursive_delete.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/recursive_delete/mutants.regex",
 )
 
 mutant_site(
@@ -93,8 +95,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/deletecmd.py",
         "//hooks:src/mikemol/hooks/recursive_delete.py",
         "//hooks:tests/test_recursive_delete.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/recursive_delete/mutants.regex",
 )
 
 mutant_site(
@@ -107,8 +110,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/deletecmd.py",
         "//hooks:src/mikemol/hooks/recursive_delete.py",
         "//hooks:tests/test_recursive_delete.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/recursive_delete/mutants.regex",
 )
 
 mutant_site(
@@ -121,8 +125,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/deletecmd.py",
         "//hooks:src/mikemol/hooks/recursive_delete.py",
         "//hooks:tests/test_recursive_delete.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/recursive_delete/mutants.regex",
 )
 
 test_suite(

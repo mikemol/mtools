@@ -26,8 +26,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatefirst.py",
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:tests/test_gatefirst.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatefirst/mutants.regex",
 )
 
 mutant_site(
@@ -40,8 +41,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatefirst.py",
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:tests/test_gatefirst.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatefirst/mutants.regex",
 )
 
 mutant_site(
@@ -54,8 +56,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/gatefirst.py",
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:tests/test_gatefirst.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatefirst/mutants.regex",
 )
 
 test_suite(

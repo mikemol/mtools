@@ -288,8 +288,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_siblingcensus.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/siblingcensus_cli/mutants.regex",
 )
 
 test_suite(

@@ -96,8 +96,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
 )
 
 mutant_site(
@@ -109,8 +110,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
 )
 
 mutant_site(
@@ -122,8 +124,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
 )
 
 mutant_site(
@@ -135,8 +138,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
 )
 
 mutant_site(
@@ -148,8 +152,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
 )
 
 mutant_site(
@@ -161,8 +166,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
 )
 
 mutant_site(
@@ -174,8 +180,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
 )
 
 mutant_site(
@@ -187,8 +194,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatejobs.py",
         "//hooks:tests/test_gatejobs.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
 )
 
 test_suite(

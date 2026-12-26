@@ -2064,8 +2064,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogrecord/mutants.regex",
 )
 
 mutant_site(
@@ -2323,8 +2324,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogrecord/mutants.regex",
 )
 
 mutant_site(
@@ -2582,8 +2584,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogrecord/mutants.regex",
 )
 
 mutant_site(
@@ -2841,8 +2844,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogrecord/mutants.regex",
 )
 
 mutant_site(
@@ -3100,8 +3104,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogrecord/mutants.regex",
 )
 
 mutant_site(
@@ -3359,8 +3364,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogrecord/mutants.regex",
 )
 
 mutant_site(
@@ -3618,8 +3624,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogrecord/mutants.regex",
 )
 
 mutant_site(
@@ -3877,8 +3884,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogrecord/mutants.regex",
 )
 
 mutant_site(
@@ -4136,8 +4144,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogrecord/mutants.regex",
 )
 
 test_suite(

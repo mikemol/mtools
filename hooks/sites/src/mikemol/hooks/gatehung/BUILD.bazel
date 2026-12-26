@@ -36,8 +36,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatehung.py",
         "//hooks:tests/test_gatehung.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatehung/mutants.regex",
 )
 
 mutant_site(
@@ -49,8 +50,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatehung.py",
         "//hooks:tests/test_gatehung.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatehung/mutants.regex",
 )
 
 mutant_site(
@@ -62,8 +64,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatehung.py",
         "//hooks:tests/test_gatehung.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatehung/mutants.regex",
 )
 
 mutant_site(
@@ -75,8 +78,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatehung.py",
         "//hooks:tests/test_gatehung.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatehung/mutants.regex",
 )
 
 mutant_site(
@@ -88,8 +92,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/gatehung.py",
         "//hooks:tests/test_gatehung.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/gatehung/mutants.regex",
 )
 
 test_suite(

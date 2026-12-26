@@ -217,11 +217,12 @@ mutant_site(
         "//hooks:tests/test_hold_lift.py",
         "//hooks:tests/test_standing_facts.py",
         "//hooks:tests/test_standing_facts_fixture.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/standing_facts/mutants.regex",
 )
 
 mutant_site(
@@ -240,11 +241,12 @@ mutant_site(
         "//hooks:tests/test_hold_lift.py",
         "//hooks:tests/test_standing_facts.py",
         "//hooks:tests/test_standing_facts_fixture.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/standing_facts/mutants.regex",
 )
 
 mutant_site(
@@ -263,11 +265,12 @@ mutant_site(
         "//hooks:tests/test_hold_lift.py",
         "//hooks:tests/test_standing_facts.py",
         "//hooks:tests/test_standing_facts_fixture.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/standing_facts/mutants.regex",
 )
 
 mutant_site(
@@ -286,11 +289,12 @@ mutant_site(
         "//hooks:tests/test_hold_lift.py",
         "//hooks:tests/test_standing_facts.py",
         "//hooks:tests/test_standing_facts_fixture.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         "//hooks:bin/mikemol-hook-standing",
         "//hooks:policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
+    declared = "sites/src/mikemol/hooks/standing_facts/mutants.regex",
 )
 
 test_suite(

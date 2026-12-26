@@ -150,8 +150,9 @@ mutant_site(
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
         "//hooks:tests/test_vlogforms.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogforms/mutants.regex",
 )
 
 mutant_site(
@@ -176,8 +177,9 @@ mutant_site(
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
         "//hooks:tests/test_vlogforms.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogforms/mutants.regex",
 )
 
 mutant_site(
@@ -202,8 +204,9 @@ mutant_site(
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
         "//hooks:tests/test_vlogforms.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogforms/mutants.regex",
 )
 
 mutant_site(
@@ -228,8 +231,9 @@ mutant_site(
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
         "//hooks:tests/test_vlogforms.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogforms/mutants.regex",
 )
 
 mutant_site(
@@ -254,8 +258,9 @@ mutant_site(
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
         "//hooks:tests/test_vlogforms.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogforms/mutants.regex",
 )
 
 mutant_site(
@@ -280,8 +285,9 @@ mutant_site(
         "//hooks:tests/test_vlogcli.py",
         "//hooks:tests/test_vlogcli_follow.py",
         "//hooks:tests/test_vlogforms.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/vlogforms/mutants.regex",
 )
 
 test_suite(

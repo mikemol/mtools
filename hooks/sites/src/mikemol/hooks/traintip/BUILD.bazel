@@ -190,8 +190,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/vlogwatch.py",
         "//hooks:src/mikemol/hooks/worktree_submit.py",
         "//hooks:tests/test_train_tips.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/traintip/mutants.regex",
 )
 
 test_suite(

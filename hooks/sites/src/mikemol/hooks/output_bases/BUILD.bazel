@@ -108,8 +108,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 mutant_site(
@@ -121,8 +122,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 mutant_site(
@@ -134,8 +136,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 mutant_site(
@@ -147,8 +150,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 mutant_site(
@@ -160,8 +164,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 mutant_site(
@@ -173,8 +178,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 mutant_site(
@@ -186,8 +192,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 mutant_site(
@@ -199,8 +206,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 mutant_site(
@@ -212,8 +220,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 mutant_site(
@@ -225,8 +234,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 mutant_site(
@@ -238,8 +248,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 mutant_site(
@@ -251,8 +262,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/output_bases.py",
         "//hooks:tests/test_output_bases.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/output_bases/mutants.regex",
 )
 
 test_suite(

@@ -143,8 +143,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/citeguard.py",
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:tests/test_citeguard.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/citeguard/mutants.regex",
 )
 
 mutant_site(
@@ -157,8 +158,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/citeguard.py",
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:tests/test_citeguard.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/citeguard/mutants.regex",
 )
 
 mutant_site(
@@ -171,8 +173,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/citeguard.py",
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:tests/test_citeguard.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/citeguard/mutants.regex",
 )
 
 mutant_site(
@@ -185,8 +188,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/citeguard.py",
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:tests/test_citeguard.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/citeguard/mutants.regex",
 )
 
 mutant_site(
@@ -199,8 +203,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/citeguard.py",
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:tests/test_citeguard.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/citeguard/mutants.regex",
 )
 
 test_suite(

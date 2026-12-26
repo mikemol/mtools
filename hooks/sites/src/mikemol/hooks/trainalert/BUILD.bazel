@@ -84,8 +84,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/trainalert.py",
         "//hooks:tests/test_trainalert.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/trainalert/mutants.regex",
 )
 
 mutant_site(
@@ -97,8 +98,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/trainalert.py",
         "//hooks:tests/test_trainalert.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/trainalert/mutants.regex",
 )
 
 mutant_site(
@@ -110,8 +112,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/trainalert.py",
         "//hooks:tests/test_trainalert.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/trainalert/mutants.regex",
 )
 
 mutant_site(
@@ -123,8 +126,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/trainalert.py",
         "//hooks:tests/test_trainalert.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/trainalert/mutants.regex",
 )
 
 mutant_site(
@@ -136,8 +140,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/trainalert.py",
         "//hooks:tests/test_trainalert.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/trainalert/mutants.regex",
 )
 
 test_suite(

@@ -798,9 +798,10 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/build_failure/mutants.regex",
     baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
@@ -879,9 +880,10 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/build_failure/mutants.regex",
     baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
@@ -960,9 +962,10 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/build_failure/mutants.regex",
     baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 

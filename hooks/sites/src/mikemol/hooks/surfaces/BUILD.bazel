@@ -78,8 +78,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:src/mikemol/hooks/surfaces.py",
         "//hooks:tests/test_surfaces.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/surfaces/mutants.regex",
 )
 
 mutant_site(
@@ -92,8 +93,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:src/mikemol/hooks/surfaces.py",
         "//hooks:tests/test_surfaces.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/surfaces/mutants.regex",
 )
 
 mutant_site(
@@ -106,8 +108,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:src/mikemol/hooks/surfaces.py",
         "//hooks:tests/test_surfaces.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/surfaces/mutants.regex",
 )
 
 mutant_site(
@@ -120,8 +123,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:src/mikemol/hooks/surfaces.py",
         "//hooks:tests/test_surfaces.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/surfaces/mutants.regex",
 )
 
 mutant_site(
@@ -134,8 +138,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:src/mikemol/hooks/surfaces.py",
         "//hooks:tests/test_surfaces.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/surfaces/mutants.regex",
 )
 
 mutant_site(
@@ -148,8 +153,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/payload.py",
         "//hooks:src/mikemol/hooks/surfaces.py",
         "//hooks:tests/test_surfaces.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/surfaces/mutants.regex",
 )
 
 test_suite(

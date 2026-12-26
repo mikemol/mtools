@@ -78,9 +78,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/privacy_shipped.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_privacy_shipped.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/privacy_shipped/mutants.regex",
     baseline = "sites/src/mikemol/hooks/privacy_shipped/mutants-baseline.txt",
 )
 
@@ -95,9 +96,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/privacy_shipped.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_privacy_shipped.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/privacy_shipped/mutants.regex",
     baseline = "sites/src/mikemol/hooks/privacy_shipped/mutants-baseline.txt",
 )
 
@@ -112,9 +114,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/privacy_shipped.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_privacy_shipped.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/privacy_shipped/mutants.regex",
     baseline = "sites/src/mikemol/hooks/privacy_shipped/mutants-baseline.txt",
 )
 
@@ -129,9 +132,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/privacy_shipped.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_privacy_shipped.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/privacy_shipped/mutants.regex",
     baseline = "sites/src/mikemol/hooks/privacy_shipped/mutants-baseline.txt",
 )
 
@@ -146,9 +150,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/privacy_shipped.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_privacy_shipped.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/privacy_shipped/mutants.regex",
     baseline = "sites/src/mikemol/hooks/privacy_shipped/mutants-baseline.txt",
 )
 
@@ -163,9 +168,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/privacy_shipped.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_privacy_shipped.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/privacy_shipped/mutants.regex",
     baseline = "sites/src/mikemol/hooks/privacy_shipped/mutants-baseline.txt",
 )
 
@@ -180,9 +186,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/privacy_shipped.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_privacy_shipped.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/privacy_shipped/mutants.regex",
     baseline = "sites/src/mikemol/hooks/privacy_shipped/mutants-baseline.txt",
 )
 

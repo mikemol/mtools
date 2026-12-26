@@ -72,8 +72,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/corelimit.py",
         "//hooks:tests/test_corelimit.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/corelimit/mutants.regex",
 )
 
 mutant_site(
@@ -85,8 +86,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/corelimit.py",
         "//hooks:tests/test_corelimit.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/corelimit/mutants.regex",
 )
 
 mutant_site(
@@ -98,8 +100,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/corelimit.py",
         "//hooks:tests/test_corelimit.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/corelimit/mutants.regex",
 )
 
 test_suite(

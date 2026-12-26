@@ -103,9 +103,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/codon_probe.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_codon_probe.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/codon_probe/mutants.regex",
     baseline = "sites/src/mikemol/hooks/codon_probe/mutants-baseline.txt",
 )
 
@@ -119,9 +120,10 @@ mutant_site(
         "//hooks:src/mikemol/hooks/codon_probe.py",
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_codon_probe.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
         ":mutants-baseline.txt",
     ],
+    declared = "sites/src/mikemol/hooks/codon_probe/mutants.regex",
     baseline = "sites/src/mikemol/hooks/codon_probe/mutants-baseline.txt",
 )
 

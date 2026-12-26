@@ -75,8 +75,9 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:tests/test_flag_contract.py",
         "//hooks:tests/test_refusal_log.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/refusal_log/mutants.regex",
 )
 
 test_suite(

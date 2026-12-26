@@ -578,8 +578,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -613,8 +614,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -648,8 +650,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -683,8 +686,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -718,8 +722,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -753,8 +758,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -788,8 +794,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -823,8 +830,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -858,8 +866,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -893,8 +902,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -928,8 +938,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -963,8 +974,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -998,8 +1010,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -1033,8 +1046,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -1068,8 +1082,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -1103,8 +1118,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -1138,8 +1154,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -1173,8 +1190,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -1208,8 +1226,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -1243,8 +1262,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -1278,8 +1298,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -1313,8 +1334,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -1348,8 +1370,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 mutant_site(
@@ -1383,8 +1406,9 @@ mutant_site(
         "//hooks:tests/test_beat_hook.py",
         "//hooks:tests/test_call_stamp.py",
         "//hooks:tests/test_hook_import_check.py",
-        "//hooks:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/hooks/beat/mutants.regex",
 )
 
 test_suite(
