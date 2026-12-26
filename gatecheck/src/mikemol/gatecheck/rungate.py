@@ -27,11 +27,12 @@ confines the `Any` instead of letting it fan out through every caller.
 """
 
 import argparse
-import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+from mikemol.procrun.proc import capture, spawn
 
 from mikemol.gatecheck.outcome import Outcome
 
@@ -83,7 +84,7 @@ def capture_output(cmd: Sequence[str], cwd: Path) -> Outcome:
         the outcome; its status is read by the caller, never raised here.
 
     """
-    done = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
+    done = capture(cmd, cwd=cwd)
     return Outcome(done.returncode, done.stdout, done.stderr)
 
 
@@ -94,8 +95,8 @@ def run_passthrough(cmd: Sequence[str], cwd: Path) -> Outcome:
         the outcome, holding no output; its exit code is the gate's verdict.
 
     """
-    done = subprocess.run(cmd, cwd=cwd, check=False, text=True)
-    return Outcome(done.returncode)
+    with spawn(cmd, cwd=cwd) as child:
+        return Outcome(child.wait())
 
 
 def budget(root: Path, capture: Runner = capture_output) -> str:

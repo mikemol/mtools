@@ -115,8 +115,6 @@ known-third-party = ["mikemol.procrun"]
 # ⚑⚑ PER FILE, NEVER A GLOB. Each line below is one module that needs it.
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["assert"]
-# ⚑ THE ONE MODULE THAT STILL NAMES `subprocess` (W3464): rungate runs the sweep budget and the
-# gate, and moves in its own cut. The subprocess import and the untrusted-input check are about
-# argv the caller composed from its own constants. hook_index, siblingpin and witness_reach reach
-# their child through procrun and carry none (W4094).
-"src/mikemol/gatecheck/rungate.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
+# ⚑ NO MODULE OF THIS DISTRIBUTION NAMES `subprocess` ANY MORE (W3464, W4094, and the pace paydown
+# of 2026-12-25): hook_index, siblingpin, witness_reach and now rungate start their child through
+# `mikemol.procrun.proc`, so the two per-file subprocess exemptions rungate carried are gone.

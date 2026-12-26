@@ -13506,3 +13506,51 @@
 2026-12-26T02:04:00Z  interrupt W4648 minted    -         "The live checkout has no marks/.venv, so every pre-commit lint refuses: build it, and make a new dist's venv a step of its landing"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4383
 2026-12-26T02:07:00Z  interrupt W4649 minted    -         "The writer refuses address literals in evidence at write time, from the same declaration the address-literals gate row reads"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4467
 2026-12-26T02:07:03Z  interrupt W4650 minted    -         "The lander names a failing path that no stack entry carries as unattributed and prints the path, not the tip entry as culprit"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4468
+2026-12-26T02:09:14Z  status W3126 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T02:12:10Z  interrupt W4651 minted    -         "ratchet core: a key with no separator has the empty path and is never a plausible move, so it cannot absolve a new top-level file"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3126
+2026-12-26T02:12:13Z  interrupt W4652 minted    -         "ratchet census --trend reads a pyproject exemption row and a declared row by raw line count, so each says unknown or counts by its own rule"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3126
+2026-12-26T02:12:15Z  interrupt W4653 minted    -         "ratchet declaration: a symlinked ratchets.json is refused as data, not read as a repository that declares nothing"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3126
+2026-12-26T02:12:18Z  interrupt W4654 minted    -         "ratchet fleetcensus: the suppression row does not read a symlinked source through its link, it reads the row as UNREAD"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3126
+2026-12-26T02:12:20Z  interrupt W4655 minted    -         "ratchet starting.write stages durably and creates exclusively, so a declaration made in the gap is never overwritten"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3126
+2026-12-26T02:12:22Z  interrupt W4656 minted    -         "ratchet write_baseline refuses a key its reader would drop or strip before it writes, so a failed readback never leaves a rewritten file"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3126
+2026-12-26T02:12:25Z  interrupt W4657 minted    -         "ratchet census --entries says how many rows it left out and which files it could not read, instead of listing nothing for them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3126
+2026-12-26T02:12:27Z  interrupt W4658 minted    -         "Measure: table-driven boundary tests over ratchet parsers, bool as int, regex boundaries, empty and separatorless inputs, symmetric pairs"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3126
+2026-12-26T02:12:44Z  status W3749 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T02:12:51Z  status W3126 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T02:31:05Z  status W4550 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T02:31:51Z  interrupt W4659 minted    -         "Pace owes procrun/pyproject.toml a fall its two remaining proc.py ignores cannot give: rule on a declared policy for a module whose job is the rule"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4550
+2026-12-26T02:31:58Z  status W4550 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T02:52:27Z  status W3468 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T02:54:01Z  interrupt W4660 minted    -         "Writer mode: print one superseding retro row per id from a class file and the stored rows, leaving root-today empty, and --add-retro refuses an empty slot"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W460
+2026-12-26T02:55:48Z  interrupt W4661 minted    -         "procrun design: one-seam check refuses import subprocess and any spawn outside procrun's seam module, so S404 and S603 can leave by structure"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4550
+2026-12-26T02:56:20Z  status W3127 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T02:56:58Z  status W3127 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T03:03:47Z  interrupt W4662 minted    -         "mikemol-new-dist scaffolds a dist born clean: no per-file assert exemption, no copied pathwalk comments, and a lock resolved to the fleet's pins"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3143
+2026-12-26T03:03:53Z  status W3143 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T03:05:14Z  status W3166 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T03:06:16Z  interrupt W4663 minted    -         "mikemol-snapshot without a command refuses with usage naming the -- CMD form, instead of printing the path and dropping the lock"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3166
+2026-12-26T03:06:27Z  status W3166 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T03:26:03Z  status W3294 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T03:33:29Z  interrupt W4664 minted    -         "post-commit push bound: the hook says which transport it bounds (http lowSpeed) and refuses to claim a bound for an ssh or other origin"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3294
+2026-12-26T03:33:33Z  interrupt W4665 minted    -         "post-commit push bound: a stall before the connection completes is bounded, because http.lowSpeed reads transfers only"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3294
+2026-12-26T03:33:36Z  interrupt W4666 minted    -         "post-commit hook records each push's duration and outcome, so the stall window is set from data by the double-and-measure rule"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3294
+2026-12-26T03:33:49Z  status W3143 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T03:33:59Z  status W3189 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T03:34:42Z  status W3456 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T03:35:13Z  status W3406 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T03:45:55Z  status W3189 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T03:53:47Z  status W4596 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T03:53:51Z  status W4271 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T04:00:32Z  status W4662 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T04:13:15Z  interrupt W4667 minted    -         "mikemol-new-dist copies pathwalk's procrun dependency edges into a new dist's BUILD.bazel, so a dist born without procrun depends on it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4662
+2026-12-26T04:13:18Z  interrupt W4668 minted    -         "mikemol-new-dist copies pathwalk's Codon-driven ruff ignore pair into every new dist, a lint policy that is the template's own"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4662
+2026-12-26T04:13:21Z  interrupt W4669 minted    -         "mikemol-new-dist resolves a new dist's uv.lock to the siblings' pinned mypy and pygments, not to whatever is newest"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4662
+2026-12-26T04:13:24Z  interrupt W4670 minted    -         "mikemol-commit --check-guards also runs the submit-time build-file refusal, so a stack file that would be refused is found while it is planned"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4382
+2026-12-26T04:13:37Z  status W4662 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T04:15:01Z  status W4609 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T04:25:28Z  status W4609 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T04:28:31Z  status W4609 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T04:43:25Z  interrupt W4671 minted    -         "The pre-commit's smoke pytest venv is built from the staged tree's lock and sibling sources, keyed by their content, so a venv cannot drift from the tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4648
+2026-12-26T04:43:29Z  interrupt W4672 minted    -         "mutants_gen refuses a mutants.regex row whose module has no declared cell, by name, instead of writing a slice into a package with no site"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4645
+2026-12-26T04:49:41Z  status W4247 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T04:52:06Z  status W4169 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
