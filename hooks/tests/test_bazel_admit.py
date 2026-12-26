@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from mikemol.hooks import bazel_admit, host_facts, runproc
+from mikemol.hooks import bazel_admit, bypass_census, host_facts, runproc
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -199,7 +199,7 @@ def test_an_ambiguous_command_is_admitted_as_the_heaviest_verb_and_names_the_fla
 def test_an_ambiguous_command_is_refused_like_a_heavy_one_when_the_gate_cannot_be_read(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The probe's failure refuses it with the code, and the stated bypass still runs it."""
+    """The probe's failure refuses it with the code, and no environment variable runs it."""
     monkeypatch.chdir(tmp_path)
     tool = _budget(tmp_path)
     env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
@@ -207,10 +207,11 @@ def test_an_ambiguous_command_is_refused_like_a_heavy_one_when_the_gate_cannot_b
     args = [REAL, "--newflag", "/x", "info"]
     assert bazel_admit.admit(args, env, run, err, _crashed) == bazel_admit.EXIT_UNADMITTED
     assert run.runs == []
-    bypass = _Exec()
-    skip = {**env, bazel_admit.BYPASS_ENV: "0"}
-    assert bazel_admit.admit(args, skip, bypass, io.StringIO(), _crashed) == 0
-    assert bypass.runs[0][0] == args
+    again = _Exec()
+    skip = {**env, bypass_census.OPT_OUT_ENV: "0"}
+    code = bazel_admit.admit(args, skip, again, io.StringIO(), _crashed)
+    assert code == bazel_admit.EXIT_UNADMITTED
+    assert again.runs == []
 
 
 def test_the_flag_sets_are_read_from_the_pinned_client_and_a_repin_must_reread_them() -> None:
@@ -313,7 +314,21 @@ def test_a_probe_that_failed_refuses_the_heavy_command_and_names_the_cause(tmp_p
     text = str(caught.value)
     assert "exited 1" in text
     assert "too old" not in text
-    assert "BAZEL_ADMIT=0" in text
+    assert bypass_census.OPT_OUT_ENV not in text
+
+
+def test_the_refusal_names_the_binary_the_probe_that_failed_and_the_fix(tmp_path: Path) -> None:
+    """With no way past, the text says which binary, which probe, why, and how to clear it."""
+    tool = _budget(tmp_path)
+    env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
+    with pytest.raises(bazel_admit.UnadmittedError) as caught:
+        bazel_admit.plan(REAL, ["test"], BUILD_MB, env, _crashed)
+    text = str(caught.value)
+    assert f"{tool} capabilities exited 1" in text
+    assert f"run `{tool} capabilities` by hand until it exits 0" in text
+    assert f"lists {bazel_admit.CAPABILITY}" in text
+    assert f"${bazel_admit.MEMBUDGET_ENV}" in text
+    assert f"nothing was started (exit {bazel_admit.EXIT_UNADMITTED})" in text
 
 
 BAZEL_EXIT_CODES = frozenset({0, 1, 2, 3, 4, 8, 9, 32, 33, 34, 35, 36, 37, 38})
@@ -326,10 +341,10 @@ def test_the_refusal_code_is_one_bazel_never_returns() -> None:
     assert bazel_admit.EXIT_UNADMITTED == EX_TEMPFAIL
 
 
-def test_admit_refuses_without_starting_bazel_when_the_probe_failed_and_the_bypass_still_runs(
+def test_admit_refuses_without_starting_bazel_when_the_probe_failed_and_no_variable_runs_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The refusal exits 75 and executes nothing; the stated bypass remains the way around it."""
+    """The refusal exits 75 and executes nothing, and there is no opt-out that runs it anyway."""
     monkeypatch.chdir(tmp_path)
     tool = _budget(tmp_path)
     run, err = _Exec(), io.StringIO()
@@ -339,10 +354,11 @@ def test_admit_refuses_without_starting_bazel_when_the_probe_failed_and_the_bypa
     assert run.runs == []
     assert "exited 1" in err.getvalue()
     assert "too old" not in err.getvalue()
-    bypass, quiet = _Exec(), io.StringIO()
-    skip = {**env, bazel_admit.BYPASS_ENV: "0"}
-    assert bazel_admit.admit([REAL, "build", "//..."], skip, bypass, quiet, _crashed) == 0
-    assert bypass.runs[0][0] == [REAL, "build", "//..."]
+    again, quiet = _Exec(), io.StringIO()
+    skip = {**env, bypass_census.OPT_OUT_ENV: "0"}
+    code = bazel_admit.admit([REAL, "build", "//..."], skip, again, quiet, _crashed)
+    assert code == bazel_admit.EXIT_UNADMITTED
+    assert again.runs == []
 
 
 def test_a_light_verb_is_executed_as_given() -> None:
@@ -370,13 +386,22 @@ def test_a_heavy_verb_runs_under_the_hold_and_its_exit_code_is_returned(
     assert "admitting `test`" in err.getvalue()
 
 
-def test_the_bypass_runs_bazel_untouched_and_says_it_did() -> None:
-    """BAZEL_ADMIT=0 is an explicit, stated override."""
-    run, err = _Exec(), io.StringIO()
-    code = bazel_admit.admit([REAL, "build", "//..."], {bazel_admit.BYPASS_ENV: "0"}, run, err)
+def test_the_old_opt_out_no_longer_changes_the_verdict(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """BAZEL_ADMIT=0 was an opt-out (W4602): a heavy verb is now admitted exactly as without it."""
+    monkeypatch.chdir(tmp_path)
+    tool = _budget(tmp_path)
+    plain, plain_err = _Exec(), io.StringIO()
+    env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
+    bazel_admit.admit([REAL, "build", "//..."], env, plain, plain_err, _supports)
+    off, off_err = _Exec(), io.StringIO()
+    skip = {**env, bypass_census.OPT_OUT_ENV: "0"}
+    code = bazel_admit.admit([REAL, "build", "//..."], skip, off, off_err, _supports)
     assert code == 0
-    assert run.runs[0][0] == [REAL, "build", "//..."]
-    assert "running without admission" in err.getvalue()
+    assert off.runs[0][0] == plain.runs[0][0]
+    assert off.runs[0][0][1] == "hold"
+    assert "without admission" not in off_err.getvalue()
 
 
 def test_a_heavy_verb_without_a_usable_membudget_still_runs_and_says_so(

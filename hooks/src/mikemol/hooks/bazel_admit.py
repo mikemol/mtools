@@ -29,16 +29,19 @@ The found membudget is asked for its `capabilities` first, and one that does not
 is treated as absent.
 
 ⚑ WHAT CANNOT BE FOUND BLOCKS NOTHING, AND SAYS SO: a missing or too-old `mikemol-membudget` runs
-bazel with a note and no zram gate (the gate lives in membudget). `BAZEL_ADMIT=0` bypasses it,
-stated on stderr. A value the caller already set for either variable is theirs and is kept.
+bazel with a note and no zram gate (the gate lives in membudget). THERE IS NO OPT-OUT (W4602, host
+2026-12-25): `BAZEL_ADMIT=0` was one and is gone, because an environment switch off a guard is the
+bypass class `bypass_census` counts and no tracked caller ever set it; a refusal is answered by its
+named cause, not by a variable, and the variable no longer changes the verdict. A value the caller
+already set for either membudget variable is theirs and is kept.
 
 ⚑ A PROBE THAT FAILED IS NOT A MEMBUDGET THAT IS TOO OLD (W3037): "too old" is what a membudget
 that does not know `capabilities` says, by its usage exit (2). A found membudget that cannot be
 run, does not answer within the probe's bound, or exits any other non-zero status has told us
 nothing about the gate, and opening the gate under the wrong cause is the failure the gate exists
 for (a full zram remounts /var/tmp read-only). So that case REFUSES the heavy command, exit 75
-(EX_TEMPFAIL: not started, state unknown, try again), naming the true cause and the bypass; it is
-never read as an absent gate. ⚑ THE WRAPPER'S EXIT CODES PASS THROUGH TO CALLERS THAT BRANCH ON
+(EX_TEMPFAIL: not started, state unknown, try again), naming the true cause; it is never read as
+an absent gate. ⚑ THE WRAPPER'S EXIT CODES PASS THROUGH TO CALLERS THAT BRANCH ON
 BAZEL'S OWN (exit 4 is bazel's "built, no tests found"), so a refusal uses a code bazel never
 returns; tests/test_bazel_admit.py pins bazel's documented set and holds this one outside it.
 
@@ -191,7 +194,6 @@ PROBE_TIMEOUT_S = 10
 LABEL = "bazel"
 ZRAM_MAX_ENV = "MEMBUDGET_ZRAM_MAX"
 TIMEOUT_ENV = "MEMBUDGET_TIMEOUT"
-BYPASS_ENV = "BAZEL_ADMIT"
 MAX_WAIT_ENV = "BAZEL_ADMIT_MAX_WAIT_S"
 TRACE_ENV = "BAZEL_ADMIT_TRACE"
 EXIT_DEFERRED = 3
@@ -402,8 +404,11 @@ def plan(
     if isinstance(answer, Failed):
         msg = (
             f"bazel-admit: {budget} capabilities {answer.cause}, so whether the zram gate is "
-            f"there is unknown; not starting `{verb_of(args) or ' '.join(args)}` ungated "
-            f"(BAZEL_ADMIT=0 runs it without admission)"
+            f"there is unknown; not starting `{verb_of(args) or ' '.join(args)}` ungated. "
+            f"To fix it, run `{budget} capabilities` by hand until it exits 0 and "
+            f"lists {CAPABILITY} (the binary comes from ${MEMBUDGET_ENV} when set, else the "
+            f"pinned install), then run the command again; nothing was started "
+            f"(exit {EXIT_UNADMITTED})"
         )
         raise UnadmittedError(msg)
     listed = answer.text.split() if isinstance(answer, Capable) else []
@@ -433,9 +438,6 @@ def admit(
     found = verb_at(args)
     verb = args[found.index] if isinstance(found, At) else None
     mb = max(HEAVY_MB.values()) if isinstance(found, Ambiguous) else estimate_mb(verb)
-    if env.get(BYPASS_ENV) == "0":
-        err.write("bazel-admit: BAZEL_ADMIT=0, running without admission\n")
-        return execute([real, *args], env)
     if isinstance(found, Ambiguous):
         err.write(
             f"bazel-admit: {found.flag} is not a startup flag of bazel {CLIENT_VERSION}, so which "
