@@ -73,6 +73,23 @@ def test_the_signature_names_each_repo_that_has_a_queue_and_reads_nothing(tmp_pa
     assert got["alpha"] == [3, info.st_mtime_ns, info.st_ino]
 
 
+def test_the_roots_own_queue_is_in_the_signature_and_a_change_to_it_moves_it(
+    tmp_path: Path,
+) -> None:
+    """W4609: the fleet root is a workstream, so its own queue is keyed `OWN` and is watched."""
+    _queue(tmp_path, "alpha")
+    assert nemik_store.OWN not in _signature(tmp_path)
+    own = tmp_path / ".claude" / "paths-forward.json"
+    own.parent.mkdir()
+    own.write_text("aaa", encoding="utf-8")
+    before = _signature(tmp_path)
+    assert list(before) == [nemik_store.OWN, "alpha"]
+    own.write_text("bbbb", encoding="utf-8")
+    assert _signature(tmp_path) != before
+    own.unlink()
+    assert nemik_store.OWN not in _signature(tmp_path)
+
+
 def test_a_queue_that_appears_or_vanishes_changes_the_signature(tmp_path: Path) -> None:
     """The listing is part of the key, so a new or removed queue cannot read as unchanged."""
     first = _queue(tmp_path, "alpha")

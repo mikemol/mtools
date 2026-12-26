@@ -224,6 +224,87 @@ def test_no_stored_result_is_said_as_unknown_and_starts_one_detached_refresh(
     assert starts.argvs == [nemik_refresh.refresh_argv(project.parent)]
 
 
+def test_a_project_inside_the_fleet_reads_its_parent_as_the_root(tmp_path: Path) -> None:
+    """A repo's children hold no queues, so the fleet root is its parent, as it always was."""
+    project = tmp_path / "fleet" / REPO
+    (project / "sub" / ".claude").mkdir(parents=True)
+    own = project / ".claude" / "paths-forward.json"
+    own.parent.mkdir()
+    own.write_text("{}", encoding="utf-8")
+    assert nemik_check.fleet_root(project) == nemik_check.Root(project.parent)
+
+
+def test_a_project_that_cannot_be_listed_is_undecided_and_not_a_guessed_parent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A wrong-fleet guess is worse than none: the session is told the fleet is undecided."""
+    absent = tmp_path / "absent"
+    decided = nemik_check.fleet_root(absent)
+    assert isinstance(decided, nemik_check.Undecided)
+    assert "absent" in decided.why
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(absent))
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
+    starts = _Starts()
+    _, out, err = _run(monkeypatch, capsys, "UserPromptSubmit", starts)
+    context = _context(out)
+    assert "COULD NOT RUN" in context
+    assert "cannot tell which fleet" in context
+    assert err == context + "\n"
+    assert starts.argvs == []
+
+
+def test_a_project_that_is_the_fleet_root_reads_itself_and_its_own_block(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The host session's project holds the other workstreams' queues, so it is its own root."""
+    fleet = tmp_path / "github"
+    for child in ("alpha", REPO):
+        (fleet / child / ".claude").mkdir(parents=True)
+        (fleet / child / ".claude" / "paths-forward.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(fleet))
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
+    assert nemik_check.fleet_root(fleet) == nemik_check.Root(fleet)
+    starts = _Starts()
+    _run(monkeypatch, capsys, "SessionStart", starts)
+    assert starts.argvs == [nemik_refresh.refresh_argv(fleet)]
+    queues = nemik_store.queue_signature(fleet)
+    assert not isinstance(queues, nemik_store.Unreadable)
+    output = f"OK        {REPO}\n{OTHER_ROW}\nVIOLATES  github\n{VIOL}\n"
+    assert nemik_store.write_stored(nemik_store.Fresh(T0, queues, output, cpu_s=2.0))
+    context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", _Starts(), "sess-2")[1])
+    assert VIOL in context
+    assert OTHER_ROW not in context
+
+
+def test_a_change_to_the_fleet_roots_own_queue_makes_the_stored_result_stale(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The host session's own queue is in the key, so editing it starts a refresh."""
+    fleet = tmp_path / "github"
+    (fleet / "alpha" / ".claude").mkdir(parents=True)
+    (fleet / "alpha" / ".claude" / "paths-forward.json").write_text("{}", encoding="utf-8")
+    own = fleet / ".claude" / "paths-forward.json"
+    own.parent.mkdir(parents=True)
+    own.write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(fleet))
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
+    queues = nemik_store.queue_signature(fleet)
+    assert not isinstance(queues, nemik_store.Unreadable)
+    assert nemik_store.OWN in queues
+    assert nemik_store.write_stored(nemik_store.Fresh(T0, queues, "OK        github\n", cpu_s=2.0))
+    quiet = _Starts()
+    _run(monkeypatch, capsys, "UserPromptSubmit", quiet)
+    assert quiet.argvs == []
+    own.write_text('{"waypoints": []}', encoding="utf-8")
+    moved = _Starts()
+    context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", moved, "sess-2")[1])
+    assert moved.argvs == [nemik_refresh.refresh_argv(fleet)]
+    assert "STALE" in context
+
+
 def test_a_refresh_that_cannot_be_started_is_said_so(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

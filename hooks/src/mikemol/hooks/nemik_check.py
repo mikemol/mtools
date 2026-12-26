@@ -44,6 +44,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from mikemol.hooks import nemik_refresh, nemik_store
@@ -70,6 +71,46 @@ def project_dir() -> Path:
 
     """
     return Path(os.environ.get(PROJECT_DIR_ENV) or Path.cwd()).absolute()
+
+
+@dataclass(frozen=True)
+class Root:
+    """The fleet root the reader is run over."""
+
+    path: Path
+
+
+@dataclass(frozen=True)
+class Undecided:
+    """The fleet could not be decided, so no root is guessed."""
+
+    why: str
+
+
+def fleet_root(project: Path) -> Root | Undecided:
+    """Locate the fleet root the reader is run over for this project.
+
+    ⚑ A PROJECT IS EITHER A REPO UNDER THE FLEET ROOT OR THE FLEET ROOT ITSELF (W4609, found by the
+    host's cold review of luthen W4438-5). The first reads its parent; the host session's project IS
+    the root (workstream `github`), and its parent held no queues at all, so it read a fleet of
+    one or, under the old prefix, mtools' block. The root is the project when the project's
+    CHILDREN hold other workstreams' queues, which a repo's subdirectories never do (its own queue,
+    keyed `OWN`, does not count: every workstream has one).
+
+    ⚑ A PROJECT THAT CANNOT BE LISTED IS NOT A REPO (host review): falling back to the parent would
+    be a guess, and a wrong-fleet one. It is `Undecided`, and the session is told so.
+
+    Returns:
+        the project itself when its children hold queues, its parent when they hold none, and
+        Undecided when the project cannot be listed.
+
+    """
+    held = nemik_store.queue_signature(project)
+    if isinstance(held, nemik_store.Unreadable):
+        return Undecided(f"cannot tell which fleet this project is in: {held.why}")
+    if any(name != nemik_store.OWN for name in held):
+        return Root(project)
+    return Root(project.parent)
 
 
 def is_header_of(line: str, repo: str) -> bool:
@@ -180,7 +221,10 @@ def build_context(project: Path, now: float, spawn: Spawn) -> tuple[str, str, bo
         stderr too.
 
     """
-    root = project.parent
+    decided = fleet_root(project)
+    if isinstance(decided, Undecided):
+        return f"undecided {decided.why}", failure_notice(decided.why), True
+    root = decided.path
     stored = nemik_store.read_stored()
     signature = nemik_store.queue_signature(root)
     if isinstance(stored, nemik_store.NoResult):

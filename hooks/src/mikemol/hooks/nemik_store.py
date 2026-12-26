@@ -22,6 +22,12 @@ a coarse-mtime filesystem; the set of repos that have a queue is part of the key
 appears or vanishes changes it too. A write DURING a run leaves the stored signature behind the
 files, so the result reads as stale and never as fresh.
 
+⚑ THE ROOT'S OWN QUEUE IS IN THE KEY WHEN IT HAS ONE (W4609, host review): the fleet root is itself
+a workstream (`github`), and the host session's project IS the root, so a change to
+`<root>/.claude/paths-forward.json` must make the stored result stale. It is keyed `OWN` (".", a
+name no repo has), and it is a function of the root alone, so a repo's session and the host's read
+one key over one root.
+
 ⚑ A KEY THAT CANNOT BE READ IS NOT A KEY. Only a path that cannot hold a queue (no such file, or a
 parent that is not a directory) means "no queue here". Any other error on a stat, and a root that
 cannot be listed, is `Unreadable`: it matches no stored result, so the result reads as stale and a
@@ -49,6 +55,8 @@ STORE = "nemik-check"
 RESULT = "fleet.json"
 LOCK = "fleet.lock"
 QUEUE_RELATIVE = Path(".claude") / "paths-forward.json"
+OWN = "."
+"""The signature's key for the root's own queue: no repo directory is named by a dot."""
 FRESH = "fresh"
 FAILED = "failed"
 _CANNOT_HOLD_A_QUEUE = {errno.ENOENT, errno.ENOTDIR}
@@ -169,8 +177,8 @@ def queue_signature(root: Path) -> Signature | Unreadable:
         names = sorted(entry.name for entry in os.scandir(root))
     except OSError as err:
         return Unreadable(f"{root}: {err.strerror or err}")
-    for name in names:
-        path = root / name / QUEUE_RELATIVE
+    for name in [OWN, *names]:
+        path = root / QUEUE_RELATIVE if name == OWN else root / name / QUEUE_RELATIVE
         try:
             info = path.stat()
         except OSError as err:
