@@ -1360,13 +1360,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_planplan.py -k test_the_flags_spell_replace_then_target_in_order},
 }
 
-@misc{waldo-planplan-state-lock-is-skipped-only-for-state-this-user-cannot-write,
-  section = {planplan},
-  title  = {No state, writable state and read-only state},
-  claim  = {No state, writable state and read-only state.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_planplan.py -k test_the_state_lock_is_skipped_only_for_state_this_user_cannot_write},
-}
-
 @misc{waldo-planplan-no-planfile-or-an-empty-one-is-a-reason-with-the-last-line,
   section = {planplan},
   title  = {A plan that wrote nothing, and one that wrote an empty file, both say why},
@@ -2067,4 +2060,39 @@
   title  = {W3223: opa exiting 2 with an empty set in its output never reads as every one held},
   claim  = {W3223: opa exiting 2 with an empty set in its output never reads as every one held.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_planinterlock.py -k test_a_nonzero_exit_is_none_even_when_stdout_holds_an_empty_set},
+}
+
+@misc{waldo-planplan-lock-no-state-takes-the-lock-whatever-access-would-say,
+  section = {planplan},
+  title  = {With no state file there is nothing to be read-only, so the lock flag is absent},
+  claim  = {With no state file there is nothing to be read-only, so the lock flag is absent.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_planplan_lock.py -k test_no_state_takes_the_lock_whatever_access_would_say},
+}
+
+@misc{waldo-planplan-lock-state-the-user-can-write-takes-the-lock,
+  section = {planplan},
+  title  = {The control: writable state plans under the lock},
+  claim  = {The control: writable state plans under the lock.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_planplan_lock.py -k test_state_the_user_can_write_takes_the_lock},
+}
+
+@misc{waldo-planplan-lock-root-asked-about-a-state-it-can-write-takes-the-lock-whoever-runs-the-test,
+  section = {planplan},
+  title  = {Root's answers (euid 0, access writable) are handed in, so any user's run judges them},
+  claim  = {Root's answers (euid 0, access writable) are handed in, so any user's run judges them.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_planplan_lock.py -k test_root_asked_about_a_state_it_can_write_takes_the_lock_whoever_runs_the_test},
+}
+
+@misc{waldo-planplan-lock-state-the-user-cannot-write-skips-the-lock-as-root-or-not,
+  section = {planplan},
+  title  = {The rule, asked through its own question: unwritable state gives -lock=false},
+  claim  = {The rule, asked through its own question: unwritable state gives -lock=false.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_planplan_lock.py -k test_state_the_user_cannot_write_skips_the_lock_as_root_or_not},
+}
+
+@misc{waldo-planplan-lock-read-only-state-file-on-the-real-filesystem-is-judged-for-the-user-who-runs-it,
+  section = {planplan},
+  title  = {The real question on a real 0o444 file: root can write it, so only others skip the lock},
+  claim  = {The real question on a real 0o444 file: root can write it, so only others skip the lock.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_planplan_lock.py -k test_a_read_only_state_file_on_the_real_filesystem_is_judged_for_the_user_who_runs_it},
 }

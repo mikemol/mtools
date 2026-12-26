@@ -138,16 +138,6 @@ def test_an_exclude_must_name_something_the_plan_holds_down_to_the_instance() ->
     Having(got[3]).contains("neither prior_state nor planned_values")
 
 
-def test_the_state_lock_is_skipped_only_for_state_this_user_cannot_write(tmp_path: Path) -> None:
-    """No state, writable state and read-only state."""
-    That(planplan.lock_args(tmp_path)).equals([])
-    state = tmp_path / "terraform.tfstate"
-    state.write_text("{}", encoding="utf-8")
-    That(planplan.lock_args(tmp_path)).equals([])
-    state.chmod(0o444)
-    That(planplan.lock_args(tmp_path)).equals(["-lock=false"])
-
-
 def test_a_saved_plans_json_comes_back_in_memory_with_the_callers_flags(tmp_path: Path) -> None:
     """The control: plan -out, then show -json, which comes back in memory and is not written."""
     tofu = _Tofu()
