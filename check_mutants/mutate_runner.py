@@ -77,6 +77,9 @@ from mikemol.mutation.sitewalk import GRID, FuncNode, Site, walk
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
+DECLARED_ENV = "MUTATE_DECLARED"
+"""The dist-relative path of one module's slice of `mutants.regex` (W4644), like MUTATE_BASELINE."""
+
 CORE_LABEL = "mutants-core"
 """The prefix of the label claims that stand for cores (W1765): `mutants-core:<k>`."""
 
@@ -250,20 +253,30 @@ def select(raw_shard: str, site: str) -> Selection:
 def read_declared(dist: pathlib.Path) -> list[Declared]:
     """Read the distribution's declared defect classes, none when it has no `mutants.regex`.
 
+    ⚑ `MUTATE_DECLARED` NAMES A MODULE'S SLICE OF THE FILE, as `MUTATE_BASELINE` names a slice of
+    the baseline (W4644, the W2531 design). A per-site target stages only its own module's rows, so
+    editing another module's row leaves its cached result valid. A slice that is named and absent
+    is an error, never "no declarations": an unknown is not read as an absence.
+
     Returns:
-        the declarations in file order; empty when the file is absent.
+        the declarations in file order; empty when the file is absent and no slice is named.
 
     Raises:
-        ValueError: when the file is malformed; the message names the file and the line.
+        ValueError: when the file is malformed, or a named slice is absent; the message names the
+            file and, for a malformed one, the line.
 
     """
-    path = dist / DECLARATION_FILE
+    named = os.environ.get(DECLARED_ENV, "")
+    path = dist / (named or DECLARATION_FILE)
     if not path.is_file():
+        if named:
+            msg = f"declared slice {path} not found"
+            raise ValueError(msg)
         return []
     try:
         return read_declarations(path.read_text(encoding="utf-8"))
     except ValueError as exc:
-        msg = f"{DECLARATION_FILE}: {exc}"
+        msg = f"{path.name}: {exc}"
         raise ValueError(msg) from exc
 
 

@@ -400,13 +400,6 @@
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_the_generated_package_carries_the_site_its_tests_and_a_suite},
 }
 
-@misc{root-mutate-runner-def-site-omits-mutants-regex-and-a-declared-defect-stages-it,
-  section = {mutate_runner},
-  title  = {W1883: editing a declaration must rerun no def-site},
-  claim  = {W1883: editing a declaration must rerun no def-site.},
-  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_def_site_omits_mutants_regex_and_a_declared_defect_stages_it},
-}
-
 @misc{root-mutate-runner-module-the-graph-cannot-narrow-stages-the-whole-distribution,
   section = {mutate_runner},
   title  = {W1883: no graph means every source and the whole tests directory, never a guess},
@@ -1387,4 +1380,74 @@
   claim  = {github:W120: UNREAD needs a baselined cell this run ran, so another shard's entry is
             safe.},
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_nameless_kill_of_a_cell_the_baseline_or_the_run_does_not_hold_is_not_unread},
+}
+
+@misc{root-mutate-runner-named-declared-slice-is-read-in-place-of-the-whole-file,
+  section = {mutate_runner},
+  title  = {W4644: MUTATE_DECLARED names the rows a per-site run reads, so another module's row is not},
+  claim  = {W4644: MUTATE_DECLARED names the rows a per-site run reads, so another module's row is
+            not. The control is the same distribution with no slice named: it reads both
+            rows of the file.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_named_declared_slice_is_read_in_place_of_the_whole_file},
+}
+
+@misc{root-mutate-runner-named-declared-slice-that-is-missing-is-an-error-not-no-declarations,
+  section = {mutate_runner},
+  title  = {W4644: an unknown is not an absence: a slice named and not there refuses, never reads empty},
+  claim  = {W4644: an unknown is not an absence: a slice named and not there refuses, never reads
+            empty. The whole file is present and well formed, so reading it instead
+            would hide the defect.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_named_declared_slice_that_is_missing_is_an_error_not_no_declarations},
+}
+
+@misc{root-mutate-runner-malformed-declared-slice-is-refused-naming-the-slice,
+  section = {mutate_runner},
+  title  = {W4644: the refusal names the slice file it read, not the whole file's name},
+  claim  = {W4644: the refusal names the slice file it read, not the whole file's name.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_malformed_declared_slice_is_refused_naming_the_slice},
+}
+
+@misc{root-mutate-runner-def-site-omits-mutants-regex-and-a-declared-defect-stages-only-its-modules-slice,
+  section = {mutate_runner},
+  title  = {W4645: a def-site stages no declaration, and a declared defect stages its module's slice},
+  claim  = {W4645: a def-site stages no declaration, and a declared defect stages its module's
+            slice. Editing another module's declaration then leaves this module's
+            declared cells cached.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_def_site_omits_mutants_regex_and_a_declared_defect_stages_only_its_modules_slice},
+}
+
+@misc{root-mutate-runner-declared-cell-names-the-slice-its-module-owns,
+  section = {mutate_runner},
+  title  = {W4645: the macro is handed the slice's dist-relative path, to put in MUTATE_DECLARED},
+  claim  = {W4645: the macro is handed the slice's dist-relative path, to put in MUTATE_DECLARED.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_declared_cell_names_the_slice_its_module_owns},
+}
+
+@misc{root-mutate-runner-each-module-package-holds-exactly-its-own-declared-rows,
+  section = {mutate_runner},
+  title  = {W4646: a slice is the master's lines for one module, verbatim, with no comment or blank},
+  claim  = {W4646: a slice is the master's lines for one module, verbatim, with no comment or blank.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_each_module_package_holds_exactly_its_own_declared_rows},
+}
+
+@misc{root-mutate-runner-module-with-no-declared-defect-gets-no-slice-and-its-sites-name-none,
+  section = {mutate_runner},
+  title  = {W4646: a module with no declared row stays free of the declaration file altogether},
+  claim  = {W4646: a module with no declared row stays free of the declaration file altogether.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_a_module_with_no_declared_defect_gets_no_slice_and_its_sites_name_none},
+}
+
+@misc{root-mutate-runner-runner-reads-a-generated-slice-as-exactly-its-modules-declarations,
+  section = {mutate_runner},
+  title  = {W4646: the generator's output and the runner's MUTATE_DECLARED read agree, per module},
+  claim  = {W4646: the generator's output and the runner's MUTATE_DECLARED read agree, per module.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_the_runner_reads_a_generated_slice_as_exactly_its_modules_declarations},
+}
+
+@misc{root-mutate-runner-edited-declared-slice-and-a-slice-nothing-generates-are-both-stale,
+  section = {mutate_runner},
+  title  = {W4646: `--check` names a slice that differs from the master, and one whose rows are gone},
+  claim  = {W4646: `--check` names a slice that differs from the master, and one whose rows are
+            gone.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_an_edited_declared_slice_and_a_slice_nothing_generates_are_both_stale},
 }
