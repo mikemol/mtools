@@ -135,6 +135,16 @@ build --remote_download_minimal
 # remote.
 build --remote_download_regex=.*/ratchet/ratchet_cli.*|.*/\.venv/.*
 
+# ⚑ A TEST'S RUNFILES TREE IS STAGED BY ITS SANDBOX, SO `bazel test` BUILDS NONE ON DISK (W4596).
+# MEASURED 2026-12-25 on a python test with 300 data files: by default a test replayed from the
+# cache still paid one "Creating runfiles tree" action; with this flag a fresh output base ran 0 of
+# them whether the test was cached or had to execute (PASSED). The W4342 gate's profile had 722 of
+# them before its first test, 9334 s summed, none with a timeout. ⚑ ONLY THE `test` COMMAND: the
+# pre-commit gate's top-level `bazel build //ratchet:ratchet_cli` must still make
+# `bazel-bin/ratchet/ratchet_cli.runfiles` (it refuses when that tree is absent), and a `build`
+# line here would remove it.
+test --nobuild_runfile_links
+
 # ⚑⚑⚑ AND THE DISK CACHE IS WHAT MAKES A PURGE CHEAP, WHICH IS WORTH KNOWING BEFORE ONE IS ORDERED.
 # An operator directive to reclaim disk had this repository stop its server and delete THREE output
 # bases — 4.7G: the live one plus two the gate creates, because `.githooks/pre-commit` materialises
