@@ -6468,13 +6468,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_only_heavy_verbs_have_a_memory_estimate},
 }
 
-@misc{hooks-bazel-admit-bypass-runs-bazel-untouched-and-says-it-did,
-  section = {bazel-admit},
-  title  = {BAZEL_ADMIT=0 is an explicit, stated override, even with zram full},
-  claim  = {BAZEL_ADMIT=0 is an explicit, stated override, even with zram full.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_bypass_runs_bazel_untouched_and_says_it_did},
-}
-
 @misc{hooks-bazel-admit-install-writes-an-executable-wrapper-that-fails-open,
   section = {bazel-admit},
   title  = {tools/bazel runs the admit tool from the repo venv or mtools' build, else bazel untouched},
@@ -6492,15 +6485,15 @@
 
 @misc{hooks-bazel-admit-hold-carries-the-zram-ceiling-and-the-wait-bound-to-membudget,
   section = {bazel-admit},
-  title  = {The wait is membudget's: it is told the ceiling and the bound, and holds, not caps},
-  claim  = {The wait is membudget's: it is told the ceiling and the bound, and holds, not caps.},
+  title  = {The wait is membudget's: it is told the ceiling, and no clock bounds it unless named},
+  claim  = {The wait is membudget's: it is told the ceiling, and no clock bounds it unless named.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_hold_carries_the_zram_ceiling_and_the_wait_bound_to_membudget},
 }
 
 @misc{hooks-bazel-admit-bound-follows-the-callers-setting-and-what-the-caller-set-is-kept,
   section = {bazel-admit},
-  title  = {BAZEL_ADMIT_MAX_WAIT_S sets the default bound; an explicit MEMBUDGET_* value wins},
-  claim  = {BAZEL_ADMIT_MAX_WAIT_S sets the default bound; an explicit MEMBUDGET_* value wins.},
+  title  = {BAZEL_ADMIT_MAX_WAIT_S names a bound; an explicit MEMBUDGET_* value wins},
+  claim  = {BAZEL_ADMIT_MAX_WAIT_S names a bound; an explicit MEMBUDGET_* value wins.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_bound_follows_the_callers_setting_and_what_the_caller_set_is_kept},
 }
 
@@ -21561,13 +21554,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_refusal_code_is_one_bazel_never_returns},
 }
 
-@misc{hooks-bazel-admit-admit-refuses-without-starting-bazel-when-the-probe-failed-and-the-bypass-still-runs,
-  section = {bazel_admit},
-  title  = {The refusal exits 75 and executes nothing; the stated bypass remains the way around it},
-  claim  = {The refusal exits 75 and executes nothing; the stated bypass remains the way around it.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_admit_refuses_without_starting_bazel_when_the_probe_failed_and_the_bypass_still_runs},
-}
-
 @misc{hooks-bazel-admit-startup-option-with-a-separate-value-does-not-name-its-value-as-the-verb,
   section = {bazel_admit},
   title  = {W3039: `--output_base /x test` is the verb `test`, not `/x`, so it is gated as heavy},
@@ -21621,8 +21607,8 @@
 
 @misc{hooks-bazel-admit-ambiguous-command-is-refused-like-a-heavy-one-when-the-gate-cannot-be-read,
   section = {bazel_admit},
-  title  = {The probe's failure refuses it with the code, and the stated bypass still runs it},
-  claim  = {The probe's failure refuses it with the code, and the stated bypass still runs it.},
+  title  = {The probe's failure refuses it with the code, and no environment variable runs it},
+  claim  = {The probe's failure refuses it with the code, and no environment variable runs it.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_an_ambiguous_command_is_refused_like_a_heavy_one_when_the_gate_cannot_be_read},
 }
 
@@ -22093,4 +22079,265 @@
             stands. A refusal that never asked what was ahead would refuse every stack
             queued behind the one that adds the file.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackbuildfiles.py -k test_refusal_reads_the_files_a_live_stack_ahead_carries},
+}
+
+@misc{hooks-bypass-census-clean-repo-counts-zero,
+  section = {bypass_census},
+  title  = {The positive control: the wrapper, a bazel root and harmless text count nothing},
+  claim  = {The positive control: the wrapper, a bazel root and harmless text count nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_clean_repo_counts_zero},
+}
+
+@misc{hooks-bypass-census-wrapper-that-is-not-ours-is-stale-and-counts-one,
+  section = {bypass_census},
+  title  = {An old checkout's `tools/bazel` is a bypass of whatever the wrapper now does},
+  claim  = {An old checkout's `tools/bazel` is a bypass of whatever the wrapper now does.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_wrapper_that_is_not_ours_is_stale_and_counts_one},
+}
+
+@misc{hooks-bypass-census-bazel-repo-with-no-wrapper-counts-one,
+  section = {bypass_census},
+  title  = {A repo that builds with bazel and ships no wrapper is outside the rule},
+  claim  = {A repo that builds with bazel and ships no wrapper is outside the rule.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_bazel_repo_with_no_wrapper_counts_one},
+}
+
+@misc{hooks-bypass-census-repo-with-no-bazel-root-has-nothing-to-wrap,
+  section = {bypass_census},
+  title  = {No MODULE.bazel and no WORKSPACE: no wrapper is not a bypass},
+  claim  = {No MODULE.bazel and no WORKSPACE: no wrapper is not a bypass.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_repo_with_no_bazel_root_has_nothing_to_wrap},
+}
+
+@misc{hooks-bypass-census-workspace-file-is-a-bazel-root-too,
+  section = {bypass_census},
+  title  = {The older root file counts: a WORKSPACE repo with no wrapper is absent, not exempt},
+  claim  = {The older root file counts: a WORKSPACE repo with no wrapper is absent, not exempt.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_workspace_file_is_a_bazel_root_too},
+}
+
+@misc{hooks-bypass-census-line-that-turns-the-admitter-off-is-counted-per-line,
+  section = {bypass_census},
+  title  = {Each tracked line that sets the opt-out is one bypass},
+  claim  = {Each tracked line that sets the opt-out is one bypass.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_line_that_turns_the_admitter_off_is_counted_per_line},
+}
+
+@misc{hooks-bypass-census-line-naming-the-real-client-is-counted,
+  section = {bypass_census},
+  title  = {The real binary named by its variable or by a bazelisk download path is a bypass},
+  claim  = {The real binary named by its variable or by a bazelisk download path is a bypass.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_line_naming_the_real_client_is_counted},
+}
+
+@misc{hooks-bypass-census-files-that-define-a-bypass-are-not-counted,
+  section = {bypass_census},
+  title  = {The admitter's own text and the queue's notes quote a bypass without being one},
+  claim  = {The admitter's own text and the queue's notes quote a bypass without being one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_the_files_that_define_a_bypass_are_not_counted},
+}
+
+@misc{hooks-bypass-census-stale-wrapper-and-planted-lines-add-up,
+  section = {bypass_census},
+  title  = {The total is one for the wrapper plus every counted line},
+  claim  = {The total is one for the wrapper plus every counted line.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_stale_wrapper_and_planted_lines_add_up},
+}
+
+@misc{hooks-output-bases-one-live-base-for-one-repo-counts-one-and-leaves-nothing,
+  section = {output_bases},
+  title  = {The positive control: a base with a live workspace is listed and is not a leftover},
+  claim  = {The positive control: a base with a live workspace is listed and is not a leftover.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_one_live_base_for_one_repo_counts_one_and_leaves_nothing},
+}
+
+@misc{hooks-output-bases-base-whose-workspace-is-gone-is-a-leftover,
+  section = {output_bases},
+  title  = {A marker naming a path that no longer exists is the reclaim's candidate},
+  claim  = {A marker naming a path that no longer exists is the reclaim's candidate.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_a_base_whose_workspace_is_gone_is_a_leftover},
+}
+
+@misc{hooks-output-bases-directory-with-no-marker-is-not-a-base,
+  section = {output_bases},
+  title  = {Bazel's own install directory has no marker and is never listed},
+  claim  = {Bazel's own install directory has no marker and is never listed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_a_directory_with_no_marker_is_not_a_base},
+}
+
+@misc{hooks-output-bases-bases-come-back-in-name-order,
+  section = {output_bases},
+  title  = {The listing is sorted by directory name, so two readings compare equal},
+  claim  = {The listing is sorted by directory name, so two readings compare equal.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_bases_come_back_in_name_order},
+}
+
+@misc{hooks-output-bases-each-kind-of-tree-names-its-repo,
+  section = {output_bases},
+  title  = {The repo is read from the path: checkout, worktree, staged, presubmit, gate and scratch},
+  claim  = {The repo is read from the path: checkout, worktree, staged, presubmit, gate and scratch.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_each_kind_of_tree_names_its_repo},
+}
+
+@misc{hooks-output-bases-path-of-no-known-shape-is-unattributed-never-guessed,
+  section = {output_bases},
+  title  = {A gate-fast cut tree under /tmp names no repo, and is not given one},
+  claim  = {A gate-fast cut tree under /tmp names no repo, and is not given one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_a_path_of_no_known_shape_is_unattributed_never_guessed},
+}
+
+@misc{hooks-output-bases-count-per-repo-is-what-the-series-alerts-on,
+  section = {output_bases},
+  title  = {Two bases of one repo count two; a second repo counts its own},
+  claim  = {Two bases of one repo count two; a second repo counts its own.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_the_count_per_repo_is_what_the_series_alerts_on},
+}
+
+@misc{hooks-output-bases-workspace-that-cannot-be-statted-is-unknown-never-gone,
+  section = {output_bases},
+  title  = {An unreadable parent gives Unknown, so the reclaim never lists it as a leftover},
+  claim  = {An unreadable parent gives Unknown, so the reclaim never lists it as a leftover.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_a_workspace_that_cannot_be_statted_is_unknown_never_gone},
+}
+
+@misc{hooks-output-bases-workspace-that-is-a-file-is-gone,
+  section = {output_bases},
+  title  = {A marker naming a file is not a workspace: the stat says not a directory},
+  claim  = {A marker naming a file is not a workspace: the stat says not a directory.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_a_workspace_that_is_a_file_is_gone},
+}
+
+@misc{hooks-output-bases-marker-that-cannot-be-read-is-counted-not-skipped,
+  section = {output_bases},
+  title  = {A base whose marker exists but is unreadable is an UnreadableBase in the series},
+  claim  = {A base whose marker exists but is unreadable is an UnreadableBase in the series.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_a_marker_that_cannot_be_read_is_counted_not_skipped},
+}
+
+@misc{hooks-output-bases-empty-marker-is-unreadable-not-a-base-of-nothing,
+  section = {output_bases},
+  title  = {A marker that reads empty names no workspace, so it is counted as unreadable},
+  claim  = {A marker that reads empty names no workspace, so it is counted as unreadable.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_an_empty_marker_is_unreadable_not_a_base_of_nothing},
+}
+
+@misc{hooks-output-bases-root-that-cannot-be-listed-is-unreadable-not-zero-bases,
+  section = {output_bases},
+  title  = {An absent root and an unreadable root are faults, so the series never reads them as zero},
+  claim  = {An absent root and an unreadable root are faults, so the series never reads them as
+            zero.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_a_root_that_cannot_be_listed_is_unreadable_not_zero_bases},
+}
+
+@misc{hooks-output-bases-repo-named-question-mark-is-not-the-unattributed-key,
+  section = {output_bases},
+  title  = {The unattributed key is a variant, so no repo name can collide with it},
+  claim  = {The unattributed key is a variant, so no repo name can collide with it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_output_bases.py -k test_a_repo_named_question_mark_is_not_the_unattributed_key},
+}
+
+@misc{hooks-bazel-admit-admit-refuses-without-starting-bazel-when-the-probe-failed-and-no-variable-runs-it,
+  section = {bazel_admit},
+  title  = {The refusal exits 75 and executes nothing, and there is no opt-out that runs it anyway},
+  claim  = {The refusal exits 75 and executes nothing, and there is no opt-out that runs it anyway.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_admit_refuses_without_starting_bazel_when_the_probe_failed_and_no_variable_runs_it},
+}
+
+@misc{hooks-bazel-admit-old-opt-out-no-longer-changes-the-verdict,
+  section = {bazel_admit},
+  title  = {BAZEL_ADMIT=0 was an opt-out (W4602): a heavy verb is now admitted exactly as without it},
+  claim  = {BAZEL_ADMIT=0 was an opt-out (W4602): a heavy verb is now admitted exactly as without
+            it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_old_opt_out_no_longer_changes_the_verdict},
+}
+
+@misc{hooks-bypass-census-spellings-the-textual-count-cannot-see-count-zero-as-known-holes,
+  section = {bypass_census},
+  title  = {KNOWN HOLES: another spelling of the same bypass passes the census, and is named here},
+  claim  = {KNOWN HOLES: another spelling of the same bypass passes the census, and is named here.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_spellings_the_textual_count_cannot_see_count_zero_as_known_holes},
+}
+
+@misc{hooks-bypass-census-each-bypass-is-one-entry-carrying-its-text-not-its-line-number,
+  section = {bypass_census},
+  title  = {A stale wrapper is one entry and each counted line is one, sorted, with no line number},
+  claim  = {A stale wrapper is one entry and each counted line is one, sorted, with no line number.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_each_bypass_is_one_entry_carrying_its_text_not_its_line_number},
+}
+
+@misc{hooks-bypass-census-repeated-line-is-a-repeated-entry,
+  section = {bypass_census},
+  title  = {A second copy of a bypass is a rise, so a repeated line is listed each time},
+  claim  = {A second copy of a bypass is a rise, so a repeated line is listed each time.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_repeated_line_is_a_repeated_entry},
+}
+
+@misc{hooks-bypass-census-baseline-reads-its-entries-and-skips-blanks-and-comments,
+  section = {bypass_census},
+  title  = {A baseline file's entries are its non-blank lines that do not start with a hash},
+  claim  = {A baseline file's entries are its non-blank lines that do not start with a hash.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_the_baseline_reads_its_entries_and_skips_blanks_and_comments},
+}
+
+@misc{hooks-bypass-census-repo-that-matches-its-baseline-holds,
+  section = {bypass_census},
+  title  = {The positive control for the judgement: equal multisets are Held},
+  claim  = {The positive control for the judgement: equal multisets are Held.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_repo_that_matches_its_baseline_holds},
+}
+
+@misc{hooks-bypass-census-new-bypass-is-a-rise-and-a-missing-one-is-a-stale-entry,
+  section = {bypass_census},
+  title  = {Both directions move: a rise names the new entry, a paydown names the entry to delete},
+  claim  = {Both directions move: a rise names the new entry, a paydown names the entry to delete.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_new_bypass_is_a_rise_and_a_missing_one_is_a_stale_entry},
+}
+
+@misc{hooks-bypass-census-second-copy-of-a-listed-bypass-is-new,
+  section = {bypass_census},
+  title  = {The comparison is by multiset: one listed copy does not excuse two},
+  claim  = {The comparison is by multiset: one listed copy does not excuse two.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bypass_census.py -k test_a_second_copy_of_a_listed_bypass_is_new},
+}
+
+@misc{hooks-nemik-check-project-inside-the-fleet-reads-its-parent-as-the-root,
+  section = {nemik-check},
+  title  = {A repo's children hold no queues, so the fleet root is its parent, as it always was},
+  claim  = {A repo's children hold no queues, so the fleet root is its parent, as it always was.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_project_inside_the_fleet_reads_its_parent_as_the_root},
+}
+
+@misc{hooks-nemik-check-project-that-is-the-fleet-root-reads-itself-and-its-own-block,
+  section = {nemik-check},
+  title  = {The host session's project holds the other workstreams' queues, so it is its own root},
+  claim  = {The host session's project holds the other workstreams' queues, so it is its own root.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_project_that_is_the_fleet_root_reads_itself_and_its_own_block},
+}
+
+@misc{hooks-bazel-admit-refusal-names-the-binary-the-probe-that-failed-and-the-fix,
+  section = {bazel_admit},
+  title  = {With no way past, the text says which binary, which probe, why, and how to clear it},
+  claim  = {With no way past, the text says which binary, which probe, why, and how to clear it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_refusal_names_the_binary_the_probe_that_failed_and_the_fix},
+}
+
+@misc{hooks-nemik-check-project-that-cannot-be-listed-is-undecided-and-not-a-guessed-parent,
+  section = {nemik-check},
+  title  = {A wrong-fleet guess is worse than none: the session is told the fleet is undecided},
+  claim  = {A wrong-fleet guess is worse than none: the session is told the fleet is undecided.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_project_that_cannot_be_listed_is_undecided_and_not_a_guessed_parent},
+}
+
+@misc{hooks-nemik-check-change-to-the-fleet-roots-own-queue-makes-the-stored-result-stale,
+  section = {nemik-check},
+  title  = {The host session's own queue is in the key, so editing it starts a refresh},
+  claim  = {The host session's own queue is in the key, so editing it starts a refresh.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_check.py -k test_a_change_to_the_fleet_roots_own_queue_makes_the_stored_result_stale},
+}
+
+@misc{hooks-nemik-store-roots-own-queue-is-in-the-signature-and-a-change-to-it-moves-it,
+  section = {nemik-store},
+  title  = {W4609: the fleet root is a workstream, so its own queue is keyed `OWN` and is watched},
+  claim  = {W4609: the fleet root is a workstream, so its own queue is keyed `OWN` and is watched.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_the_roots_own_queue_is_in_the_signature_and_a_change_to_it_moves_it},
 }

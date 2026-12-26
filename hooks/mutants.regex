@@ -691,6 +691,10 @@ src/mikemol/hooks/nemik_check.py|a-stale-result-starts-no-refresh|    if not cur
 src/mikemol/hooks/nemik_check.py|a-current-result-starts-a-refresh|    if not current:|    if True:|def=build_context
 src/mikemol/hooks/nemik_check.py|a-missing-result-reads-as-clean|        return "missing", missing_notice\(stored\.why, started=started\), True|        return "", "", False|def=build_context
 src/mikemol/hooks/nemik_check.py|a-stored-failure-reads-as-clean|    if isinstance\(stored, nemik_store\.Failed\):|    if False:|def=build_context
+src/mikemol/hooks/nemik_check.py|a-fleet-root-project-reads-its-parent|    return Root\(project\)$|    return Root(project.parent)|def=fleet_root
+src/mikemol/hooks/nemik_check.py|an-unlistable-project-guesses-its-parent|        return Undecided\(f"cannot tell which fleet this project is in: \{held\.why\}"\)|        return Root(project.parent)|def=fleet_root
+src/mikemol/hooks/nemik_check.py|a-roots-own-queue-counts-as-a-child-queue|any\(name != nemik_store\.OWN for name in held\)|any(True for name in held)|def=fleet_root
+src/mikemol/hooks/nemik_store.py|the-roots-own-queue-is-not-in-the-signature|    for name in \[OWN, \*names\]:|    for name in names:|def=queue_signature
 src/mikemol/hooks/nemik_check.py|the-flood-guard-is-off|    repeated = unchanged_since_last\(event, session, key\)|    repeated = False|def=main
 src/mikemol/hooks/nemik_refresh.py|the-fence-is-optional|    if isinstance\(fence, NotFound\):|    if False:|def=_run
 src/mikemol/hooks/nemik_refresh.py|the-lock-is-not-taken|        if not _take\(lock\.fileno\(\)\):|        if False:|def=refresh
@@ -985,6 +989,7 @@ src/mikemol/hooks/bazel_admit.py|outage-never-degrades|    if not isinstance\(fo
 src/mikemol/hooks/bazel_admit.py|off-flags-not-after-the-verb|    return \[\*args\[:at\], \*OFF_FLAGS, \*args\[at:\]\], note|    return [*args, *OFF_FLAGS], note|def=degrade
 src/mikemol/hooks/bazel_admit.py|light-verb-probed-too|    address = service_address\(directory\) if verb in SERVICE_VERBS else None|    address = service_address(directory)|def=degrade
 src/mikemol/hooks/bazel_admit.py|nearest-bazelrc-ignored|        if rc\.is_file\(\):|        if False:|def=service_address
+src/mikemol/hooks/bazel_admit.py|the-refusal-does-not-say-how-to-fix-it|            f"To fix it, run `\{budget\} capabilities` by hand until it exits 0 and "|            f""|def=plan
 src/mikemol/hooks/bazel_admit.py|degrade-never-applied|    args, down = degrade\(args, Path\.cwd\(\)\)|    down = None|def=admit
 src/mikemol/hooks/bazel_admit.py|a-failed-probe-is-read-as-too-old|    if isinstance\(answer, Failed\):|    if False:|def=plan
 src/mikemol/hooks/bazel_admit.py|an-unadmitted-command-exits-clean|        return EXIT_UNADMITTED|        return 0|def=admit
@@ -998,6 +1003,7 @@ src/mikemol/hooks/bazel_admit.py|the-off-flags-follow-the-first-word-named-like-
 src/mikemol/hooks/bazel_admit.py|an-unknown-flag-is-read-as-a-value-less-flag|        elif "=" not in word and not is_boolean_startup\(word\):|        elif False:|def=verb_at
 src/mikemol/hooks/bazel_admit.py|an-unknown-flag-with-nothing-after-it-is-ambiguous|            return Ambiguous\(word\) if any\(not rest\.startswith\("-"\) for rest in later\) else NoVerb\(\)|            return Ambiguous(word)|def=verb_at
 src/mikemol/hooks/bazel_admit.py|an-ambiguous-command-is-light|    mb = max\(HEAVY_MB\.values\(\)\) if isinstance\(found, Ambiguous\) else estimate_mb\(verb\)|    mb = estimate_mb(verb)|def=admit
+src/mikemol/hooks/bazel_admit.py|an-opt-out-variable-runs-it-untouched|    mb = max\(HEAVY_MB\.values\(\)\) if isinstance\(found, Ambiguous\) else estimate_mb\(verb\)|    mb = None if env.get("BAZEL_ADMIT") == "0" else (max(HEAVY_MB.values()) if isinstance(found, Ambiguous) else estimate_mb(verb))|def=admit
 src/mikemol/hooks/bazel_admit.py|an-ambiguous-command-is-not-named|    if isinstance\(found, Ambiguous\):|    if False:|def=admit
 src/mikemol/hooks/bazel_admit.py|a-negated-boolean-flag-is-unknown|        word\.startswith\("--no"\) and|        False and|def=is_boolean_startup
 src/mikemol/hooks/ratchet_hook.py|relative-dir-accepted|    if not spec\.tree\.startswith\(_ABSOLUTE_START\):|    if False:|def=unsound_reason
@@ -1424,3 +1430,32 @@ src/mikemol/hooks/gen_warrants.py|refresh-drops-the-rest-of-the-entry|    text =
 src/mikemol/hooks/gen_warrants.py|refresh-writes-without-write|    if options\.refresh and not options\.write:|    if False:|def=main
 src/mikemol/hooks/gen_warrants.py|refreshed-claims-are-not-stored|    if plan\.changes:|    if False:|def=_write
 src/mikemol/hooks/gen_warrants.py|refreshed-claims-are-not-counted|f", \{len\(plan\.changes\)\} claims refreshed" if options\.refresh else ""|""|def=_write
+src/mikemol/hooks/bypass_census.py|stale-wrapper-read-as-current|return Current\(\) if read\(path\) == WRAPPER else Stale\(\)|return Current()|def=wrapper_of
+src/mikemol/hooks/bypass_census.py|absent-wrapper-read-as-not-bazel|    if any\(root in files for root in BUILD_ROOTS\):|    if False:|def=wrapper_of
+src/mikemol/hooks/bypass_census.py|a-present-wrapper-read-as-absent|    if path in files:|    if path not in files:|def=wrapper_of
+src/mikemol/hooks/bypass_census.py|exempt-prefix-counted|and not path\.startswith\(EXEMPT_PREFIXES\)|and True|def=counted
+src/mikemol/hooks/bypass_census.py|exempt-path-counted|if path not in EXEMPT_PATHS and|if True and|def=counted
+src/mikemol/hooks/bypass_census.py|inverted-line-test|for line in read\(path\)\.splitlines\(\) if wanted\(line\)|for line in read(path).splitlines() if not wanted(line)|def=lines_matching
+src/mikemol/hooks/bypass_census.py|admitter-off-lines-inverted|    return f"\{OPT_OUT_ENV\}=0" in line|    return f"{OPT_OUT_ENV}=0" not in line|def=is_opt_out
+src/mikemol/hooks/bypass_census.py|real-client-lines-inverted|    return REAL_BINARY\.search\(line\) is not None|    return REAL_BINARY.search(line) is None|def=is_real_client
+src/mikemol/hooks/bypass_census.py|a-bad-wrapper-counts-nothing|    broken = 1 if|    broken = 0 if|def=total
+src/mikemol/hooks/bypass_census.py|a-bad-wrapper-is-not-an-entry|        found\.append\(f"\{WRAPPER_PATH\.as_posix\(\)\}: wrapper \{type\(wrapper\)\.__name__\.lower\(\)\}"\)|        pass|def=entries
+src/mikemol/hooks/bypass_census.py|an-opt-out-line-is-not-an-entry|                found\.append\(f"\{path\}: opt-out: \{line\.strip\(\)\}"\)|                pass|def=entries
+src/mikemol/hooks/bypass_census.py|a-real-client-line-is-not-an-entry|                found\.append\(f"\{path\}: real-client: \{line\.strip\(\)\}"\)|                pass|def=entries
+src/mikemol/hooks/bypass_census.py|entries-come-back-unsorted|    return sorted\(found\)|    return found|def=entries
+src/mikemol/hooks/bypass_census.py|a-baseline-comment-is-an-entry|line and not line\.startswith\("#"\)|line|def=baseline_entries
+src/mikemol/hooks/bypass_census.py|a-baseline-is-read-unsorted|    return sorted\(line for line in lines|    return list(line for line in lines|def=baseline_entries
+src/mikemol/hooks/bypass_census.py|a-repeated-bypass-is-one-entry|    now, then = Counter\(found\), Counter\(baseline\)|    now, then = Counter(set(found)), Counter(set(baseline))|def=judge
+src/mikemol/hooks/bypass_census.py|a-stale-baseline-entry-holds|    return Moved\(new, paid\) if new or paid else Held\(\)|    return Moved(new, paid) if new else Held()|def=judge
+src/mikemol/hooks/output_bases.py|a-markerless-directory-is-a-base|        return Unmarked\(\)|        return Unmarkable("none")|def=marker_of
+src/mikemol/hooks/output_bases.py|an-unreadable-marker-is-not-a-base|        return Unmarkable\(caught\.strerror or type\(caught\)\.__name__\)|        return Unmarked()|def=marker_of
+src/mikemol/hooks/output_bases.py|an-empty-marker-names-a-workspace|return Marked\(text\) if text else Unmarkable\("the marker is empty"\)|return Marked(text)|def=marker_of
+src/mikemol/hooks/output_bases.py|an-unknown-workspace-is-gone|        return Unknown\(caught\.strerror or type\(caught\)\.__name__\)|        return Gone()|def=presence_of
+src/mikemol/hooks/output_bases.py|a-file-is-a-present-workspace|return Present\(\) if stat\.S_ISDIR\(mode\) else Gone\(\)|return Present()|def=presence_of
+src/mikemol/hooks/output_bases.py|an-unreadable-root-is-zero-bases|        return Unreadable\(caught\.strerror or type\(caught\)\.__name__\)|        return Bases(())|def=read
+src/mikemol/hooks/output_bases.py|an-unreadable-marker-is-skipped|        elif isinstance\(marker, Unmarkable\):|        elif False:|def=read
+src/mikemol/hooks/output_bases.py|an-unknown-path-is-guessed-to-be-a-repo|    return Unattributed\(workspace\)|    return Repo("mtools")|def=owner_of
+src/mikemol/hooks/output_bases.py|shapes-must-start-the-path|matched = shape\.search\(workspace\)|matched = shape.match(workspace)|def=owner_of
+src/mikemol/hooks/output_bases.py|an-unknown-presence-is-a-leftover|isinstance\(base\.presence, Gone\)|not isinstance(base.presence, Present)|def=leftovers
+src/mikemol/hooks/output_bases.py|bases-counted-by-workspace-not-repo|Counter\(owner_of\(base\.workspace\) for base in bases_of\(reading\)\)|Counter(base.workspace for base in bases_of(reading))|def=per_repo
+src/mikemol/hooks/output_bases.py|unreadable-bases-are-never-listed|isinstance\(item, UnreadableBase\)|False|def=unreadable_of
