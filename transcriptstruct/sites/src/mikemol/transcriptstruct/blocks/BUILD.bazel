@@ -504,8 +504,9 @@ mutant_site(
         "//transcriptstruct:tests/test_turnstart.py",
         "//transcriptstruct:tests/test_walk.py",
         "//transcriptstruct:tests/test_warrant.py",
-        "//transcriptstruct:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/transcriptstruct/blocks/mutants.regex",
 )
 
 test_suite(

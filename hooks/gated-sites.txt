@@ -17,6 +17,10 @@
 # withdraw_settled 11.3 s, 22.9 of the 164; the shard keeps the other five at about 141 s. The two
 # runproc cells (71.5 and 66.0 s) stay in the shard on purpose: every runproc site lists
 # tests/test_bar_fires.py without the dist-wide files it reads (W4121), so as a site they run red.
+# W4799: the three after them are the other cells of //hooks:mutants_56, which read 153 CPU s of its
+# 300 (past half, so every hooks stack was refused at submit): heartbeat _parse 6.4 s, commit_withdraw
+# client-never-interrupted 4.6 s and standing opa_path 2.9 s, 13.9 of the 153. The shard keeps its two
+# runproc cells (69.6 and 69.4 s, 139 of 300, 46%), which W4797's own-tests-first order shortens.
 src/mikemol/hooks/commit_withdraw.py::leader-with-followers-withdrawn
 src/mikemol/hooks/commitprogress.py::watch-never-gives-up
 src/mikemol/hooks/vlogfollow.py::quiet-file-passed-on-every-pause
@@ -29,3 +33,6 @@ src/mikemol/hooks/vlogwatch.py::watch-ignores-batches
 src/mikemol/hooks/vlogship.py::drain_all.<locals>.take
 src/mikemol/hooks/loadwait.py::gave-up-unsaid
 src/mikemol/hooks/commit_withdraw.py::withdraw_settled
+src/mikemol/hooks/heartbeat.py::_parse
+src/mikemol/hooks/commit_withdraw.py::client-never-interrupted
+src/mikemol/hooks/standing.py::opa_path

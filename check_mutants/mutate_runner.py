@@ -906,8 +906,16 @@ def selected_tests(dist: pathlib.Path, rel: pathlib.Path) -> list[str]:
     not name the module, runs everything exactly as before: an unknown is never read as "no test
     needs this", because that would turn a kill into a survivor and fail the grid for no defect.
 
+    ⚑ THE MODULE'S OWN TESTS RUN FIRST (W4797). Sorted by name alone, `-x` made a kill cost every
+    test file sorted before the killer: a `runproc.py` cell ran 147 files before it reached
+    `test_runproc_files.py`, which kills its mutant at once, and the gate read 70 CPU s for it.
+    A file named `test_<stem>.py` or `test_<stem>_*.py` is the module's own; those come first,
+    each group sorted, so the order is a fixed function of the names. It is a prior, not a
+    record: the test that killed this mutant last time going first is W4798.
+
     Returns:
-        the dist-relative test paths, sorted, or an empty list meaning the whole `tests` directory.
+        the dist-relative test paths, the module's own tests first and each group sorted, or an
+        empty list meaning the whole `tests` directory.
 
     """
     graph = _graph(dist)
@@ -922,7 +930,14 @@ def selected_tests(dist: pathlib.Path, rel: pathlib.Path) -> list[str]:
         for path, entry in tests.items()
         if target in entry.get("reads", []) or target in _cone(entry.get("imports", []), modules)
     ]
-    return sorted(chosen)
+    stem = rel.stem
+    named = {
+        path
+        for path in chosen
+        if pathlib.PurePosixPath(path).name == f"test_{stem}.py"
+        or pathlib.PurePosixPath(path).name.startswith(f"test_{stem}_")
+    }
+    return [*sorted(named), *sorted(set(chosen) - named)]
 
 
 def chosen_tests(dist: pathlib.Path, rel: pathlib.Path, declared: str) -> list[str]:

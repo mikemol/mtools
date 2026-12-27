@@ -3,6 +3,11 @@
 # REGENERATE: python3 check_mutants/mutants_gen.py --dist hooks --write
 
 GATED_EXCLUDE_IN = {
+    56: [
+        "src/mikemol/hooks/heartbeat.py::_parse",
+        "src/mikemol/hooks/commit_withdraw.py::client-never-interrupted",
+        "src/mikemol/hooks/standing.py::opa_path",
+    ],
     195: [
         "src/mikemol/hooks/commit_withdraw.py::leader-with-followers-withdrawn",
     ],

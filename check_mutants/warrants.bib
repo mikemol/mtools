@@ -1451,3 +1451,12 @@
             gone.},
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_an_edited_declared_slice_and_a_slice_nothing_generates_are_both_stale},
 }
+
+@misc{root-mutate-runner-modules-own-tests-run-before-the-rest-and-each-group-stays-sorted,
+  section = {mutate_runner},
+  title  = {W4797: test_zed.py and test_zed_*.py lead, so a kill by them costs no sorted prefix},
+  claim  = {W4797: test_zed.py and test_zed_*.py lead, so a kill by them costs no sorted prefix.
+            `test_zeds.py` is another module's name, not zed's, and stays among the
+            rest.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_mutate_runner.py -k test_the_modules_own_tests_run_before_the_rest_and_each_group_stays_sorted},
+}

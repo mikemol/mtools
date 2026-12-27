@@ -864,8 +864,9 @@ mutant_site(
         "//transcriptstruct:tests/test_turnstart.py",
         "//transcriptstruct:tests/test_walk.py",
         "//transcriptstruct:tests/test_warrant.py",
-        "//transcriptstruct:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/transcriptstruct/records/mutants.regex",
 )
 
 mutant_site(
@@ -937,8 +938,9 @@ mutant_site(
         "//transcriptstruct:tests/test_turnstart.py",
         "//transcriptstruct:tests/test_walk.py",
         "//transcriptstruct:tests/test_warrant.py",
-        "//transcriptstruct:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/transcriptstruct/records/mutants.regex",
 )
 
 mutant_site(
@@ -1010,8 +1012,9 @@ mutant_site(
         "//transcriptstruct:tests/test_turnstart.py",
         "//transcriptstruct:tests/test_walk.py",
         "//transcriptstruct:tests/test_warrant.py",
-        "//transcriptstruct:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/transcriptstruct/records/mutants.regex",
 )
 
 mutant_site(
@@ -1083,8 +1086,9 @@ mutant_site(
         "//transcriptstruct:tests/test_turnstart.py",
         "//transcriptstruct:tests/test_walk.py",
         "//transcriptstruct:tests/test_warrant.py",
-        "//transcriptstruct:mutants.regex",
+        ":mutants.regex",
     ],
+    declared = "sites/src/mikemol/transcriptstruct/records/mutants.regex",
 )
 
 test_suite(

@@ -7,14 +7,14 @@ mutant_site(
     name = "stream_tool",
     dist = "hooks",
     site = "src/mikemol/hooks/refusal_log.py::stream_tool",
-    tests = "tests/test_flag_contract.py tests/test_refusal_log.py",
+    tests = "tests/test_refusal_log.py tests/test_flag_contract.py",
     data = [
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/flag_contract.py",
         "//hooks:src/mikemol/hooks/refusal_log.py",
         "//hooks:src/mikemol/hooks/runproc.py",
-        "//hooks:tests/test_flag_contract.py",
         "//hooks:tests/test_refusal_log.py",
+        "//hooks:tests/test_flag_contract.py",
     ],
 )
 
@@ -22,14 +22,14 @@ mutant_site(
     name = "_join",
     dist = "hooks",
     site = "src/mikemol/hooks/refusal_log.py::_join",
-    tests = "tests/test_flag_contract.py tests/test_refusal_log.py",
+    tests = "tests/test_refusal_log.py tests/test_flag_contract.py",
     data = [
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/flag_contract.py",
         "//hooks:src/mikemol/hooks/refusal_log.py",
         "//hooks:src/mikemol/hooks/runproc.py",
-        "//hooks:tests/test_flag_contract.py",
         "//hooks:tests/test_refusal_log.py",
+        "//hooks:tests/test_flag_contract.py",
     ],
 )
 
@@ -37,14 +37,14 @@ mutant_site(
     name = "event_line",
     dist = "hooks",
     site = "src/mikemol/hooks/refusal_log.py::event_line",
-    tests = "tests/test_flag_contract.py tests/test_refusal_log.py",
+    tests = "tests/test_refusal_log.py tests/test_flag_contract.py",
     data = [
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/flag_contract.py",
         "//hooks:src/mikemol/hooks/refusal_log.py",
         "//hooks:src/mikemol/hooks/runproc.py",
-        "//hooks:tests/test_flag_contract.py",
         "//hooks:tests/test_refusal_log.py",
+        "//hooks:tests/test_flag_contract.py",
     ],
 )
 
@@ -52,14 +52,14 @@ mutant_site(
     name = "log_fallthrough",
     dist = "hooks",
     site = "src/mikemol/hooks/refusal_log.py::log_fallthrough",
-    tests = "tests/test_flag_contract.py tests/test_refusal_log.py",
+    tests = "tests/test_refusal_log.py tests/test_flag_contract.py",
     data = [
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/flag_contract.py",
         "//hooks:src/mikemol/hooks/refusal_log.py",
         "//hooks:src/mikemol/hooks/runproc.py",
-        "//hooks:tests/test_flag_contract.py",
         "//hooks:tests/test_refusal_log.py",
+        "//hooks:tests/test_flag_contract.py",
     ],
 )
 
@@ -67,14 +67,14 @@ mutant_site(
     name = "declared_a-hung-curl-raises-past-the-gate",
     dist = "hooks",
     site = "src/mikemol/hooks/refusal_log.py::a-hung-curl-raises-past-the-gate",
-    tests = "tests/test_flag_contract.py tests/test_refusal_log.py",
+    tests = "tests/test_refusal_log.py tests/test_flag_contract.py",
     data = [
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/flag_contract.py",
         "//hooks:src/mikemol/hooks/refusal_log.py",
         "//hooks:src/mikemol/hooks/runproc.py",
-        "//hooks:tests/test_flag_contract.py",
         "//hooks:tests/test_refusal_log.py",
+        "//hooks:tests/test_flag_contract.py",
         ":mutants.regex",
     ],
     declared = "sites/src/mikemol/hooks/refusal_log/mutants.regex",

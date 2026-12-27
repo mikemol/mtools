@@ -1021,6 +1021,38 @@ def test_a_mutant_runs_only_the_tests_whose_import_cone_holds_its_module(
     assert got == ["tests/test_a.py", "tests/test_b.py"]
 
 
+_OWN_GRAPH = """\
+{
+  "modules": {"src/p/zed.py": {"imports": [], "reads": []}},
+  "tests": {
+    "tests/test_aaa.py": {"imports": ["src/p/zed.py"], "reads": []},
+    "tests/test_zed_more.py": {"imports": ["src/p/zed.py"], "reads": []},
+    "tests/test_zed.py": {"imports": ["src/p/zed.py"], "reads": []},
+    "tests/test_zeds.py": {"imports": ["src/p/zed.py"], "reads": []},
+    "tests/sub/test_zed_deep.py": {"imports": ["src/p/zed.py"], "reads": []}
+  }
+}
+"""
+
+
+def test_the_modules_own_tests_run_before_the_rest_and_each_group_stays_sorted(
+    tmp_path: pathlib.Path,
+) -> None:
+    """W4797: test_zed.py and test_zed_*.py lead, so a kill by them costs no sorted prefix.
+
+    `test_zeds.py` is another module's name, not zed's, and stays among the rest.
+    """
+    dist = _graph_dist(tmp_path, _OWN_GRAPH)
+    got = mutate_runner.selected_tests(dist, pathlib.Path("src/p/zed.py"))
+    assert got == [
+        "tests/sub/test_zed_deep.py",
+        "tests/test_zed.py",
+        "tests/test_zed_more.py",
+        "tests/test_aaa.py",
+        "tests/test_zeds.py",
+    ]
+
+
 def test_a_test_that_declares_it_reads_the_module_is_run_for_it(tmp_path: pathlib.Path) -> None:
     """A read that is not an import is still a way for a test to see a mutation."""
     got = mutate_runner.selected_tests(_graph_dist(tmp_path), pathlib.Path("src/p/c.py"))
