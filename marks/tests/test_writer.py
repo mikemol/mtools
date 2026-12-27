@@ -17,8 +17,20 @@ _BASE = "777a9fc4677c1391bef4b34c452ad2f3996c8dbf"
 _REF = "refs/host/marks"
 
 
+# W4768: THE FIXTURE'S REPOSITORIES MUST BE UNABLE TO START BACKGROUND WORK. `git commit` (and
+# merge, fetch and rebase) runs `git maintenance run --auto`, which takes `objects/maintenance.lock`
+# and DETACHES (git 2.55): the commit returns while the lock is held, the detached run packs loose
+# objects, and the lock is gone a moment later. A test that snapshots a repository's bytes twice
+# then sees `.git/objects/maintenance.lock` in the first and not the second, which is the refusal
+# that kept the h1 stack out of main (bazel invocation f7bf033a-e39a-4f35-872c-e850d1e6d384).
+# Every git call the fixture makes carries both switches, because any of them may be the one that
+# triggers it: `maintenance.auto` for the maintenance run and `gc.auto` for the `gc --auto` it
+# replaced.
+_NO_BACKGROUND_WORK = ("-c", "maintenance.auto=false", "-c", "gc.auto=0")
+
+
 def _git(where: Path, *args: str) -> str:
-    done = capture(["git", "-C", str(where), *args])
+    done = capture(["git", *_NO_BACKGROUND_WORK, "-C", str(where), *args])
     That(done.returncode).equals(0)
     return done.stdout
 
@@ -35,6 +47,37 @@ def _repo(root: Path, name: str) -> Path:
     _git(where, *identity, "commit", "-q", "-m", "first")
     (where / "loose.txt").write_text("loose\n", encoding="utf-8")
     return where
+
+
+# The environment that FORCES auto-maintenance on and certain to find work, so the plant below does
+# not depend on load: one commit is enough, and the detached run leaves `maintenance.lock` and a
+# `pack/loose-*` pack behind it. Measured on git 2.55: five of five runs of the unfixed fixture
+# differed in `.git/objects/maintenance.lock` and the new pack files.
+_FORCED_MAINTENANCE = {
+    "gc.auto": "1",
+    "maintenance.auto": "true",
+    "maintenance.loose-objects.auto": "-1",
+    "maintenance.pack-refs.auto": "-1",
+    "maintenance.pack-refs.enabled": "true",
+    "maintenance.loose-objects.enabled": "true",
+}
+
+
+def test_the_fixture_repos_start_no_background_work_even_when_maintenance_is_forced_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4768: the environment forces auto-maintenance on, and the fixture's commit starts none."""
+    monkeypatch.setenv("GIT_CONFIG_COUNT", str(len(_FORCED_MAINTENANCE)))
+    for index, (key, value) in enumerate(_FORCED_MAINTENANCE.items()):
+        monkeypatch.setenv(f"GIT_CONFIG_KEY_{index}", key)
+        monkeypatch.setenv(f"GIT_CONFIG_VALUE_{index}", value)
+    where = _repo(tmp_path, "peer")
+    background = [
+        name
+        for name in _bytes_under(where)
+        if name.endswith("maintenance.lock") or name.startswith(".git/objects/pack/")
+    ]
+    That(background).equals([])
 
 
 def _ruling(

@@ -227,3 +227,10 @@
             ref.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_the_committer_is_the_marks_identity_not_the_repos_git_config},
 }
+
+@misc{marks-writer-fixture-repos-start-no-background-work-even-when-maintenance-is-forced-on,
+  section = {writer},
+  title  = {W4768: the environment forces auto-maintenance on, and the fixture's commit starts none},
+  claim  = {W4768: the environment forces auto-maintenance on, and the fixture's commit starts none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_the_fixture_repos_start_no_background_work_even_when_maintenance_is_forced_on},
+}

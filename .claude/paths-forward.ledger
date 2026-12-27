@@ -13667,3 +13667,111 @@
 2026-12-26T15:46:10Z  interrupt W4715 minted    -         "A check reads every dist's live venv against the lock a tree holds and names each drift, as a nemik-visible warning and a series"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-26T15:57:15Z  interrupt W4716 minted    -         "Census mtools tests that resolve __file__ or a runfiles path, switch them to absolute, and refuse the spelling"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-26T16:25:29Z  interrupt W4717 minted    -         "Standing 13 demands a CPU bound (prlimit --cpu --core=0 or fence) on a hand pytest and takes a wall timeout only as an extra"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T16:35:36Z  interrupt W4718 minted    -         "assert-expect rewrites a tuple or dict[str, object] operand its That.equals or is_same signature rejects, so pkgbuild test_metacheck is refused"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4714
+2026-12-26T16:35:39Z  interrupt W4719 minted    -         "assert-expect refuses a member expression read again after an assert narrowed it, and a Loader or None operand, so pkgbuild test_pyc stays on its exemption"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4714
+2026-12-26T16:35:42Z  interrupt W4720 minted    -         "assert-expect rewrites object-typed len and dict[str, object] operands that need a narrow first, so pkgbuild test_relcheck is rejected 59 to 5"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4714
+2026-12-26T16:35:45Z  interrupt W4721 minted    -         "assert-expect rewrites an instance check whose argument is a Layout or str union that That.instance rejects, so pkgbuild test_repos is rejected 17 to 1"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4714
+2026-12-26T16:38:19Z  status W2772 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T16:38:39Z  status W2772 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T16:56:15Z  interrupt W4722 minted    -         "pkgbuild: the tests/* assert glob is spelled as the 18 test files it matched, plain 1 to 18 and expanded 18 to 18 (w4714-r1)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4714
+2026-12-26T16:56:15Z  interrupt W4723 minted    -         "pkgbuild: mikemol-expect becomes a dev dependency and test_pyinfo.py states its checks through it, 18 counted to 17 (w4714-r2)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4714
+2026-12-26T16:56:15Z  interrupt W4724 minted    -         "pkgbuild: 13 test modules state their checks through mikemol.expect, one commit each, 17 counted to 4 (w4714s-1 to w4714s-13)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4714
+2026-12-26T16:56:34Z  status W4724 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T17:14:43Z  status W4696 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T17:25:24Z  interrupt W4725 minted    -         "A PostToolUse notice reads luthen-paging's pending file and prints the symptoms to push, never running a check"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3597
+2026-12-26T17:26:31Z  status W3204 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T17:27:27Z  status W3204 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T17:31:02Z  status W3324 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T17:31:40Z  interrupt W4726 minted    -         "A PreToolUse hook refuses git worktree add with no branch (a detached worktree), naming the -b form, with arms for each spelling that detaches"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3324
+2026-12-26T17:31:40Z  interrupt W4727 minted    -         "mikemol-scratch close refuses a worktree whose HEAD is detached or holds uncommitted work, naming the branch to commit to"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3324
+2026-12-26T17:31:40Z  interrupt W4728 minted    -         "mikemol-scratch names its branch wip/<card>-<what> and the round check's held_trees reads that name, replayed on nemik:W2222's lost stash"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3324
+2026-12-26T17:39:08Z  interrupt W4729 minted    -         "Each dist's requirements-dev.txt is a stale second statement of its dev deps next to uv.lock, so read every consumer and retire it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4603
+2026-12-26T17:41:02Z  interrupt W4730 minted    -         "publish.yml installs pkgbuild/requirements-dev.txt with --require-hashes, but the file carries no hashes, so a dispatch fails at that step"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4729
+2026-12-26T17:41:26Z  status W3325 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T17:41:59Z  interrupt W4731 minted    -         "Fall supply: keep a stock of single-commit paydowns cut ahead of the stacks that need one, since the pace requirement stays"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4714
+2026-12-26T17:47:34Z  interrupt W4732 minted    -         "A report lists the cut-but-unlanded falls per repo against the stacks waiting on one, so a fall shortage shows before a stack is refused"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W483
+2026-12-26T17:47:38Z  interrupt W4733 minted    -         "Every gate's BES record emits the first-test seconds and the manifest and SymlinkTree action counts as series, not one hand-recorded sample"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W483
+2026-12-26T17:47:41Z  interrupt W4734 minted    -         "Each gate emits its idle cores: the sum of target CPU seconds over run seconds times cores, joined from the parts that exist"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W483
+2026-12-26T18:00:30Z  status W3326 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T18:04:17Z  interrupt W4735 minted    -         "audiostruct's live .venv holds 13 cu12 wheels that requirements-gpu.txt does not pin, so 28 paths are shared by two wheels there"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4443
+2026-12-26T18:07:47Z  interrupt W4736 minted    -         "audiostruct reaches Python 3.14 despite whisperx's <3.14 cap: read whether the cap is real, and what audiostruct uses of whisperx"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2421
+2026-12-26T18:29:16Z  status W4380 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T18:32:04Z  status W3327 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T18:39:01Z  status W3328 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T18:39:59Z  status W3327 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T19:00:07Z  status W3329 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T19:02:35Z  status W3330 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T19:08:18Z  status W3332 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T19:10:05Z  status W3329 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T19:14:41Z  status W3334 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T19:17:21Z  status W3335 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T19:25:25Z  status W3336 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T19:30:38Z  status W4528 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T19:41:04Z  status W3337 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T19:42:32Z  status W3337 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T20:01:57Z  status W4653 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T20:15:14Z  interrupt W4737 minted    -         "ratchet declaration.read and _parsed return None for no declaration: a closed Declared-or-Absent result, so consumers inherit no maybe-result"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4653
+2026-12-26T20:15:49Z  status W3339 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T20:29:46Z  status W4145 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T20:47:51Z  interrupt W4738 minted    -         "landing_tips reads an unreadable stored tip as no tip, so it says first look: refuse or say the read failure (present-but-unreadable is not absent)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3339
+2026-12-26T20:48:43Z  interrupt W4739 minted    -         "ratchet_pace: a pure no_reachable_fall(row, landings, cards) says an owed ratchet has no landing in the window that lowered it and no open card whose manifest names its file"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4709
+2026-12-26T20:48:43Z  interrupt W4740 minted    -         "ratchet_pace.stack_reason adds the design-defect clause, built on no_reachable_fall, telling the session to mint a design card that makes a fall reachable"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4709
+2026-12-26T20:48:43Z  interrupt W4741 minted    -         "Witness the design-defect refusal with nemik's codon fixture (owes 2, observed 0, no card) and declare the new mutants in hooks/mutants.regex"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4709
+2026-12-26T20:50:44Z  interrupt W4742 minted    -         "The gate hooks name their repo from the git common dir's parent, not a linked worktree's directory, so ratchet and gate-target emits land under the repo name"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3210
+2026-12-26T20:53:36Z  status W4739 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:12:23Z  interrupt W4743 minted    -         "assert-expect: a failing test with a union-typed instance argument (Layout or str) that the verb rewrites to a call That.instance rejects"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4721
+2026-12-26T21:12:23Z  interrupt W4744 minted    -         "assert-expect: leave an instance assert whose argument is a union as holds(isinstance(...)) rather than emit That.instance, with the finding named"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4721
+2026-12-26T21:12:23Z  interrupt W4745 minted    -         "Re-run assert-expect over pkgbuild tests/test_repos.py and record the findings count and mypy verdict on W4714"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4721
+2026-12-26T21:17:11Z  status W4744 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:17:15Z  status W4743 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:17:22Z  status W4743 done>blocked writer    "done -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:21:08Z  interrupt W4746 minted    -         "stackfreeze.chain_of resolves a freeze ref into one commit per entry, refusing a count mismatch or a merge commit and naming why"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4145
+2026-12-26T21:21:08Z  interrupt W4747 minted    -         "stackfreeze freezes entry i from its own chain commit and stale_refusal judges each entry against its own commit"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4145
+2026-12-26T21:21:08Z  interrupt W4748 minted    -         "stackfreeze refuses an entry whose own chain diff changes a path the entry does not name, queue files excepted"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4145
+2026-12-26T21:21:08Z  interrupt W4749 minted    -         "A toy-repo witness lands a chain with two entries sharing a file and compares each landed commit to its chain commit on every named path"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4145
+2026-12-26T21:29:39Z  status W4746 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:29:59Z  status W4746 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:30:07Z  status W4747 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:30:12Z  status W4748 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:30:17Z  status W4749 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:49:19Z  status W4741 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:51:02Z  status W4644 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:51:02Z  status W4696 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:51:06Z  status W4645 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:51:10Z  status W4646 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:51:14Z  status W2531 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:51:14Z  status W4647 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:51:18Z  status W4183 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:51:22Z  status W2762 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:51:22Z  status W3282 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T21:58:23Z  interrupt W4750 minted    -         "Replay the landed W4644 to W4647 diff over the 2878 per-site targets and record how many declared cells would rerun, against the 753 predicted (W4647's unmet measure step)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2531
+2026-12-26T22:03:21Z  status W4064 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T22:03:39Z  interrupt W4751 minted    -         "Census every items_of caller: which can run without submit_problem or with_files refusing first, and which reads an unreadable stack as nothing to check"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4696
+2026-12-26T22:03:53Z  status W4064 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-26T22:07:17Z  interrupt W4752 minted    -         "Answer luthen-observability:W4565: bb_result gains two modes, print one target's test.log, and print the log's sha256 and byte length"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4565
+2026-12-26T23:01:57Z  interrupt W4753 minted    -         "A landing's commit message carries its gate's bazel invocation id in a trailer beside Gated-Tree, so a landing joins to its BuildBuddy run from git alone"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4750
+2026-12-26T23:07:36Z  interrupt W4754 minted    -         "stackrun.items_of answers a tagged Stack or Unreadable and each caller that reads an unreadable stack as nothing to check states its choice"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4751
+2026-12-26T23:09:12Z  interrupt W4755 minted    -         "mtools .bazelrc sets build --incompatible_strict_action_env so a session's run and the gate under git's hook share cached results"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3214
+2026-12-26T23:38:37Z  interrupt W4756 minted    -         "The train's landing path names the gate's bazel runs in a Gated-Invocation line on each boundary tip, as the stack path does"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4753
+2026-12-27T00:31:22Z  status W4751 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T00:51:55Z  interrupt W4757 minted    -         "Check the 32 mtools cards whose cause nemik closed (edge letters), retarget any that no longer stands, and archive each letter"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=inbox/2026-12-14-nemik-edge-skills-W215-caused_by-W3526.md
+2026-12-27T00:53:49Z  status W2531 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T01:16:25Z  status W2762 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T01:19:27Z  status W3341 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T01:30:43Z  interrupt W4758 minted    -         "Design: the fall fence owes (1) has no card, and both of fence's per-file exemptions argue a contradiction, so decide which one is paid by changing code"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4186
+2026-12-27T01:30:47Z  interrupt W4759 minted    -         "Design: the fall procrun owes (1) has no card, and its one counted exemption IS the subprocess seam, so decide what paying it means"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4186
+2026-12-27T01:30:52Z  interrupt W4760 minted    -         "Design: the fall treeio owes (1) has no card, and its two exemptions are a glob matcher chosen on purpose and a stub that mirrors pygit2's names"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4186
+2026-12-27T01:34:04Z  interrupt W4761 minted    -         "Design: enumerate the suppression row *.py into one row per file, so its owed fall of 1 attributes to a stack that touches that file"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2244
+2026-12-27T01:34:07Z  interrupt W4762 minted    -         "Pace guard: a behind glob row it skips is reported on every submit as OWED-UNATTRIBUTABLE with its key and debt, never counted against a stack and never dropped from view"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2244
+2026-12-27T01:35:12Z  status W3343 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T01:42:01Z  status W3344 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T01:42:59Z  interrupt W4763 minted    -         "A bazel rule stages a git tree named by sha as the probe's workspace, so a reviewer's mutant or landing-test run is an action keyed on that tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3344
+2026-12-27T01:42:59Z  interrupt W4764 minted    -         "The mutation runner takes a probe's cells as an input file of its target, not from the repository's mutants.regex (a probe cell is not declared)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3344
+2026-12-27T01:42:59Z  interrupt W4765 minted    -         "A probe result carries its BuildBuddy invocation id, read back from the invocation and not from the runner's own output"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3344
+2026-12-27T01:42:59Z  interrupt W4766 minted    -         "A landing-test probe over a git tree is the same kind of target as a mutant probe, so a reviewer runs one rule for both"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3344
+2026-12-27T01:48:17Z  status W3345 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T01:48:30Z  interrupt W4767 minted    -         "The submit's off-round retro card step finds no mikemol-paths-forward when the lander runs from the nemik by-sha venv, so the card is never filed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4755
+2026-12-27T01:53:47Z  status W3346 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T01:59:17Z  status W3347 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T02:05:20Z  interrupt W4768 minted    -         "marks test_writer's peer-directory snapshot races git's background maintenance, whose lock file is in the before-image and gone after"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4755
+2026-12-27T02:14:15Z  status W4768 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
