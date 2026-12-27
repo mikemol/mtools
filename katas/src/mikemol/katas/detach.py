@@ -11,15 +11,17 @@ mikemol.katas.waiter`, which must import this distribution and `mikemol.procrun`
 runfiles tree or a venv the caller found them through paths its own interpreter built, which a
 bare child would not inherit.
 
-⚑ A DETACHED START IS NOT `procrun.capture`, which waits: that is why this is its own module, with
-its own per-file exemption scoped to the one `Popen`.
+⚑ A DETACHED START IS NOT `procrun.capture`, which waits: it goes through `procrun.spawn_detached`
+(W4278), the seam's own session-leading start, so this module names no subprocess type and carries
+no lint exemption.
 """
 
 import os
-import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+
+from mikemol.procrun.proc import spawn_detached
 
 from mikemol.katas import commits
 
@@ -66,12 +68,5 @@ def start(
     commits.write_record(log, os.getpid())
     log.write_text("", encoding="utf-8")
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(entry for entry in sys.path if entry)}
-    waiter = subprocess.Popen(
-        waiter_argv(log, argv, removals, timeout),
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-        env=env,
-    )
+    waiter = spawn_detached(waiter_argv(log, argv, removals, timeout), env=env)
     commits.write_record(log, waiter.pid)

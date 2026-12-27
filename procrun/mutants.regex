@@ -63,3 +63,12 @@ src/mikemol/procrun/proc.py|communicate-drops-the-output|        return self\._p
 # the block closes that pipe.
 src/mikemol/procrun/proc.py|communicate-takes-any-child|        if output is None:|        if False:|def=Child.communicate
 src/mikemol/procrun/proc.py|exit-leaves-the-merged-pipe-open|        if output is not None:|        if False:|def=Child.__exit__
+
+# W4278: the detached spawn leads a session of its own, has no stdio, hands the child the
+# environment it was given, and returns the pid of the child it started.
+src/mikemol/procrun/proc.py|detached-shares-the-callers-session|        start_new_session=True,|        start_new_session=False,|def=spawn_detached
+src/mikemol/procrun/proc.py|detached-keeps-stdin|        stdin=sink,|        stdin=None,|def=spawn_detached
+src/mikemol/procrun/proc.py|detached-keeps-stdout|        stdout=sink,|        stdout=None,|def=spawn_detached
+src/mikemol/procrun/proc.py|detached-keeps-stderr|        stderr=sink,|        stderr=None,|def=spawn_detached
+src/mikemol/procrun/proc.py|detached-drops-the-env|        env=env,|        env=None,|def=spawn_detached
+src/mikemol/procrun/proc.py|detached-names-the-wrong-pid|    return Detached\(started\.pid\)|    return Detached(0)|def=spawn_detached

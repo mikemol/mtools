@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from mikemol.procrun.proc import (
     capture_bytes,
     capture_stdout,
     spawn,
+    spawn_detached,
     spawn_merged,
     spawn_piped,
 )
@@ -328,3 +330,72 @@ def test_spawn_merged_starts_the_child_as_the_leader_of_its_own_process_group() 
     code = "import os; print(os.getpid(), os.getpgrp())"
     with spawn_merged([sys.executable, "-c", code]) as child:
         That(child.communicate(_LONG).split()).equals([str(child.pid).encode()] * 2)
+
+
+_DETACHED_HARNESS = (
+    "import os, sys\n"
+    "from mikemol.procrun.proc import spawn_detached\n"
+    "reader = 'import sys, pathlib; pathlib.Path(sys.argv[1]).write_text(repr(sys.stdin.read()))'\n"
+    "child = spawn_detached([sys.executable, '-c', reader, sys.argv[1]], os.environ)\n"
+    "sys.exit(os.waitstatus_to_exitcode(os.waitpid(child.pid, 0)[1]))\n"
+)
+
+
+def _wait_for(pid: int) -> int:
+    """Wait for a detached child, which is still this process's child.
+
+    Returns:
+        The child's exit code.
+
+    """
+    return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+
+
+def test_spawn_detached_starts_the_child_as_the_leader_of_a_session_of_its_own(
+    tmp_path: Path,
+) -> None:
+    """W4278: the child's session id is its own process id, not the caller's, so it outlives it."""
+    out = tmp_path / "out"
+    code = (
+        "import os, sys, pathlib;"
+        " pathlib.Path(sys.argv[1]).write_text(f'{os.getpid()} {os.getsid(0)}')"
+    )
+    child = spawn_detached([sys.executable, "-c", code, str(out)], os.environ)
+    That(_wait_for(child.pid)).equals(0)
+    That(out.read_text(encoding="utf-8").split()).equals([str(child.pid)] * 2)
+    That(os.getsid(0)).not_equals(child.pid)
+
+
+def test_spawn_detached_gives_the_child_no_stdio(capfd: pytest.CaptureFixture[str]) -> None:
+    """Nothing the child writes reaches the caller's stdout or stderr; its stdin ends at once."""
+    code = (
+        "import sys; sys.stdout.write('loud'); sys.stderr.write('shout');"
+        " sys.exit(0 if sys.stdin.read() == '' else 9)"
+    )
+    child = spawn_detached([sys.executable, "-c", code], os.environ)
+    That(_wait_for(child.pid)).equals(0)
+    seen = capfd.readouterr()
+    That(("loud" in seen.out, "shout" in seen.err)).equals((False, False))
+
+
+def test_a_detached_childs_stdin_is_empty_even_when_the_caller_has_input(tmp_path: Path) -> None:
+    """W4278: a caller whose OWN stdin holds data starts a detached child that reads none of it."""
+    out = tmp_path / "out"
+    done = capture([sys.executable, "-c", _DETACHED_HARNESS, str(out)], input_text="caller input\n")
+    That(done.returncode).equals(0, done.stderr)
+    That(out.read_text(encoding="utf-8")).equals("''")
+
+
+def test_spawn_detached_gives_the_child_exactly_the_environment_it_is_given(tmp_path: Path) -> None:
+    """The child gets the environment it is given, and the caller's own when that is passed."""
+    out = tmp_path / "out"
+    code = (
+        "import os, sys, pathlib; seen = (os.environ.get('PROBE'), 'PATH' in os.environ);"
+        " pathlib.Path(sys.argv[1]).write_text(repr(seen))"
+    )
+    child = spawn_detached([sys.executable, "-c", code, str(out)], {"PROBE": "x"})
+    That(_wait_for(child.pid)).equals(0)
+    That(out.read_text(encoding="utf-8")).equals("('x', False)")
+    inherited = spawn_detached([sys.executable, "-c", code, str(out)], os.environ)
+    That(_wait_for(inherited.pid)).equals(0)
+    That(out.read_text(encoding="utf-8")).equals("(None, True)")

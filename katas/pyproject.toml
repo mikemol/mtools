@@ -124,12 +124,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
     "subprocess-without-shell-equals-true",
     "suspicious-subprocess-import",
 ]
-# ⚑ STARTING A DETACHED CHILD IS `detach`'S ONE RESPONSIBILITY (a Popen that outlives the caller,
-# which `mikemol.procrun.capture` cannot be: it waits), and the exemption is scoped to that file.
-# The argv is built here from the interpreter and literals plus the caller's argv, never a shell.
-"src/mikemol/katas/detach.py" = [
-    "subprocess-without-shell-equals-true",
-    "suspicious-subprocess-import",
-]
-# ⚑ `test_detach` starts a real detached child through `detach.start` and waits, bounded, for the
-# log's rc line, so it reads the same module-level exemptions as its subject.
+# ⚑ `detach` has no entry (W4278): it starts its child through `mikemol.procrun.spawn_detached`, the
+# seam's session-leading start, and names no subprocess type. `test_detach` starts a real detached
+# child through `detach.start` and waits, bounded, for the log's rc line, and needs none either.

@@ -15,6 +15,7 @@ import os
 import select
 import subprocess
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
 from typing import IO, BinaryIO, Literal, Self, cast
@@ -374,3 +375,43 @@ def spawn_merged(argv: Sequence[str]) -> Child:
             process_group=0,
         )
     )
+
+
+@dataclass(frozen=True)
+class Detached:
+    """A child started by `spawn_detached`, of which only the process id is kept (W4278).
+
+    ⚑ NO `Child`, ON PURPOSE: a `Child` is killed when its block is left, and a detached child
+    exists to outlive its caller. This value has a pid and nothing that signals, waits or kills,
+    so a caller cannot write that misuse; it records its own evidence of how the child ended.
+    """
+
+    pid: int
+
+
+def spawn_detached(argv: Sequence[str], env: Mapping[str, str]) -> Detached:
+    """Start `argv` in a session of its own with no stdio, so it outlives the caller (W4278).
+
+    ⚑ A DETACHED START IS NOT `capture`, WHICH WAITS, AND NOT `spawn`, WHICH SHARES THE CALLER'S
+    SESSION: the caller returns at once and the child runs on after the caller is gone, with no
+    terminal and nothing to read or write. A caller that must find out how it ended records its
+    own evidence (katas' waiter writes a log), because this child's output goes nowhere.
+
+    Args:
+        argv: The program and its arguments; never interpreted by a shell.
+        env: The child's whole environment; a caller that wants its own passes `os.environ`.
+
+    Returns:
+        The started child's process id, as a `Detached`.
+
+    """
+    sink = subprocess.DEVNULL
+    started = subprocess.Popen(
+        list(argv),
+        env=env,
+        stdin=sink,
+        stdout=sink,
+        stderr=sink,
+        start_new_session=True,
+    )
+    return Detached(started.pid)
