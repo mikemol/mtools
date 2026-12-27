@@ -5,8 +5,11 @@
 from __future__ import annotations
 
 import io
+import json
 import sys
 from typing import TYPE_CHECKING
+
+import pytest
 
 from mikemol.hooks import build_failure, entry, hook_argv
 
@@ -14,8 +17,9 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
     from pathlib import Path
 
-    import pytest
-
+# The harness feeds stderr back to the model on 2; an uncaught exception ends the interpreter on 1.
+_REPORT_EXIT = 2
+_INTERPRETER_CRASH_EXIT = 1
 FIRST = "11111111-2222-3333-4444-555555555555"
 SECOND = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 FAILED_OUTPUT = (
@@ -144,6 +148,81 @@ def test_a_failure_that_ran_no_build_or_another_tool_says_nothing(tmp_path: Path
         err = io.StringIO()
         assert build_failure.run(record, env, _reader({"--failures": CAUSE}), err) == 0
         assert not err.getvalue()
+
+
+def _bash(command: str, output: str = "ERROR: Unrecognized option: --nope\n") -> dict[str, object]:
+    """Build a failed Bash record carrying a command and its output.
+
+    Returns:
+        the payload record.
+
+    """
+    return {"tool_name": "Bash", "tool_input": {"command": command}, "error": output}
+
+
+def test_a_failed_bazel_build_that_names_no_invocation_says_so(tmp_path: Path) -> None:
+    """Silence on a bazel failure with no id would read as 'nothing to explain'; it is stated."""
+    env = _tool(tmp_path)
+    for command in (
+        "bazel test //hooks:x --nope",
+        "cd /r && bazel build //...",
+        "bazel --output_base=/x run //a:b",
+        "./bazel coverage //a",
+        "timeout 60 /usr/bin/bazel test //a",
+    ):
+        err = io.StringIO()
+        code = build_failure.run(_bash(command), env, _reader({"--failures": CAUSE}), err)
+        assert code == build_failure.EXIT_FEEDBACK
+        assert err.getvalue() == build_failure.NO_ID
+        assert "no BuildBuddy invocation id" in err.getvalue()
+
+
+def test_a_failed_command_that_is_not_a_bazel_build_stays_silent(tmp_path: Path) -> None:
+    """Another program, another bazel verb, or a bazel word inside an argument is not a build."""
+    env = _tool(tmp_path)
+    for command in (
+        "make all",
+        "git commit -F /tmp/bazel-test-notes",
+        "bazel query //hooks:all",
+        "bazel info output_base",
+        "bazel shutdown",
+        "grep -rn bazel_test hooks",
+    ):
+        err = io.StringIO()
+        assert build_failure.run(_bash(command), env, _reader({"--failures": CAUSE}), err) == 0
+        assert not err.getvalue()
+
+
+def test_a_failed_bazel_build_that_names_an_invocation_is_read_not_called_idless(
+    tmp_path: Path,
+) -> None:
+    """An id wins: the log is read and the no-id line is not written."""
+    err = io.StringIO()
+    record = _bash("bazel test //hooks:x", FAILED_OUTPUT)
+    code = build_failure.run(record, _tool(tmp_path), _reader({"--failures": CAUSE}), err)
+    assert code == build_failure.EXIT_FEEDBACK
+    assert CAUSE in err.getvalue()
+    assert build_failure.NO_ID not in err.getvalue()
+
+
+def test_a_crash_exits_apart_from_a_report_and_is_never_swallowed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Exit 2 is the report channel; a bug inside the hook ends the interpreter with 1, not 2."""
+    assert build_failure.EXIT_CRASH != build_failure.EXIT_FEEDBACK
+    assert build_failure.EXIT_FEEDBACK == _REPORT_EXIT
+    assert build_failure.EXIT_CRASH == _INTERPRETER_CRASH_EXIT
+    payload = json.dumps(_bash("bazel test //a", FAILED_OUTPUT))
+    monkeypatch.setattr(sys, "stdin", io.StringIO(payload))
+
+    def broken(argv: Sequence[str]) -> str | None:
+        msg = f"a bug, not a build report: {argv}"
+        raise RuntimeError(msg)
+
+    monkeypatch.setattr(build_failure, "run_reader", broken)
+    monkeypatch.setenv(build_failure.BUILDLOG_ENV, sys.executable)
+    with pytest.raises(RuntimeError, match="a bug, not a build report"):
+        build_failure.main()
 
 
 def _fake_reader(tmp_path: Path, cause: str) -> Path:

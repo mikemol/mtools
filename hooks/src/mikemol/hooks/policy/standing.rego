@@ -14,7 +14,12 @@ command := input.tool_input.command if input.tool_name == "Bash"
 # run, not text a command merely carries (a note, a message, a pattern).
 unquoted := regex.replace(command, `"[^"]*"|'[^']*'`, " ")
 
-edited := input.tool_input.file_path if input.tool_name in {"Edit", "Write", "NotebookEdit"}
+# W3350: the edit tools. beat.py's HOOK_TOOLS names MultiEdit too; absent from the harness's tool
+# list today (measured: this session offers Edit, Write and NotebookEdit only), but a harness that
+# offers it again must not skip rules 4, 5, 6, 7, 14 and 16, so the policy names it here.
+edit_tools := {"Edit", "Write", "NotebookEdit", "MultiEdit"}
+
+edited := input.tool_input.file_path if input.tool_name in edit_tools
 
 # W236: a flag rule fires only on the tool it governs, and only before any quote — a command that
 # merely QUOTES the token (a ledger note, a commit message, a grep) is not the forbidden act.
@@ -77,12 +82,45 @@ startswith_any(s, prefixes) if {
 # widened this from "arm runs", which the command cannot distinguish, to every pytest run.
 pytest_run if regex.match(`(^|[\s/;&|])(pytest|py\.test)(\s|$)`, unquoted)
 
-deny contains "standing 13: run pytest as `timeout 120 <python> -m pytest ... -o faulthandler_timeout=60`" if {
-	pytest_run
-	not regex.match(`(^|[\s;&|])timeout\s`, unquoted)
+# W4717: the bound is CPU time, not the clock (operator rulings 2026-09-23: no wall-clock
+# timeouts; 2026-11-16: CPU is the safety stop). A hand run killed by `timeout N` is killed by
+# load, not by being stuck. `prlimit --cpu=N --core=0` sets RLIMIT_CPU and no core file in the same
+# command segment as the pytest run; `timeout N` is admitted only as an extra beside it. The
+# `mikemol-fence` wrapper is NOT a CPU bound (its caps are memory, swap, pids and io: measured in
+# fence/src/mikemol/fence/cli.py), so it does not satisfy this rule on its own.
+is_prlimit(w) if w == "prlimit"
+
+is_prlimit(w) if endswith(w, "/prlimit")
+
+cpu_limited(words) if {
+	some w in words
+	is_prlimit(w)
+	some c in words
+	regex.match(`^--cpu=[0-9]+(:[0-9]+)?$`, c)
+	"--core=0" in words
 }
 
-deny contains "standing 13: run pytest as `timeout 120 <python> -m pytest ... -o faulthandler_timeout=60`" if {
+pytest_in(words) if "pytest" in words
+
+pytest_in(words) if "py.test" in words
+
+pytest_in(words) if {
+	some w in words
+	endswith(w, "/pytest")
+}
+
+cpu_bounded_run if {
+	some words in segment_words
+	pytest_in(words)
+	cpu_limited(words)
+}
+
+deny contains "standing 13: bound a pytest run by CPU time, not the clock: `prlimit --cpu=N --core=0 <python> -m pytest ... -o faulthandler_timeout=60` (`timeout N` only beside it)" if {
+	pytest_run
+	not cpu_bounded_run
+}
+
+deny contains "standing 13: a pytest run carries `-o faulthandler_timeout=60`, so a hang dumps its stacks and reads as a hang" if {
 	pytest_run
 	not contains(unquoted, "faulthandler_timeout=")
 }
@@ -179,9 +217,85 @@ deny contains "standing 9: a STAGED file is restored by sed, never git checkout 
 	covers(resolve(p), s)
 }
 
+# W3350: the other routes that replace or discard staged bytes.
+# (a) `git checkout .` and `git checkout REF PATH`, with no `--`: a word after the first
+# non-flag word is a path, and a lone `.` is the whole tree. A lone non-dot word is a branch or a
+# path and git itself prefers the branch, so it is not read as a path (test_9_branch_control).
+# Not read: a checkout that makes a branch (-b, -B, --orphan, -t), whose words are branch names.
+checkout_branching(words) if {
+	some w in words
+	w in {"-b", "-B", "--orphan", "-t", "--track"}
+}
+
+restore_targets contains p if {
+	some words in segment_words
+	some g, c
+	words[g] == "git"
+	c > g
+	words[c] == "checkout"
+	not "--" in words
+	not checkout_branching(words)
+	args := [w | some i, w in words; i > c; not startswith(w, "-")]
+	some j, p in args
+	j >= 1
+}
+
+restore_targets contains p if {
+	some words in segment_words
+	some g, c
+	words[g] == "git"
+	c > g
+	words[c] == "checkout"
+	not "--" in words
+	not checkout_branching(words)
+	args := [w | some i, w in words; i > c; not startswith(w, "-")]
+	count(args) == 1
+	args[0] in {".", "./"}
+	p := args[0]
+}
+
+# (b) `git reset --hard` and a `git stash` that stashes (push, save, a bare stash) both take the
+# staged bytes out of the index and the working tree, whatever path they name.
+stash_leaves_index(words, c) if words[c + 1] in {"list", "show", "apply", "pop", "branch", "drop", "clear", "create", "store"}
+
+discards_index if {
+	some words in segment_words
+	some g, c
+	words[g] == "git"
+	c > g
+	words[c] == "reset"
+	"--hard" in words
+}
+
+discards_index if {
+	some words in segment_words
+	some g, c
+	words[g] == "git"
+	c > g
+	words[c] == "stash"
+	not stash_leaves_index(words, c)
+}
+
+deny contains "standing 9: a STAGED file is not discarded by git reset --hard or git stash (the index holds the plant); restore it by sed" if {
+	discards_index
+	count(input.facts.staged) > 0
+}
+
+# Residue (W3350): `git clean` removes only untracked files and a staged file is tracked, so it
+# is not a route. `git -C <dir>` is followed for the verb but not for the path, so a relative
+# path after it resolves against the wrong directory and the rule can miss it.
+
 # rule 5 (slice): a hold on a human cannot be lifted from here. Lifting is setting a held row's
 # status, kind or blockers away from the human, or dropping it, in the project's own queue.
-pf_command if regex.match(`(^|[\s/;&|])mikemol-paths-forward(\s|$)`, unquoted)
+#
+# W3362: THE WRITER IS KNOWN BY ITS ARGUMENT SHAPE, NOT BY ITS NAME. The name is what a shell
+# variable, an alias, a function, a command substitution, a copy of the binary or a wrapper hides,
+# so a rule keyed on the name was a literal that the next spelling walked past. The shape is the
+# writer's own required pair of flags: a `--state` and an `--update` or `--drop`.
+pf_shaped if {
+	regex.match(`\s--state[\s=]`, unquoted)
+	regex.match(`\s--(update|drop)[\s=]`, unquoted)
+}
 
 pf_state := m[1] if {
 	some m in regex.find_all_string_submatch_n(`\s--state[\s=](\S+)`, unquoted, 1)
@@ -201,11 +315,41 @@ lifts if regex.match(`\s--blocked-on(=?\s*$|=?\s+-)`, unquoted)
 lifts if regex.match(`\s--drop[\s=]`, unquoted)
 
 deny contains "standing 5: a hold on a human is lifted by the operator, not from here (status, kind, blockers or drop on a held row)" if {
-	pf_command
+	pf_shaped
 	resolve(pf_state) == input.facts.queue.path
 	some w in pf_targets
 	w in input.facts.queue.held
 	lifts
+}
+
+# W3362: a writer call the rule cannot read is refused as could-not-judge, never allowed. Its
+# state or its symbol is a quoted span (removed above), a variable, a substitution or a backtick,
+# so which queue and which row it changes is not in the text; with a held row in the project's
+# queue and a lifting flag, it could be the release this rule exists to stop.
+pf_unreadable if not pf_state
+
+pf_unreadable if regex.match("[$`(]", pf_state)
+
+pf_unreadable if count(pf_targets) == 0
+
+deny contains "standing 5: could not judge which row of which queue this writer call changes (its state or symbol is quoted or expanded) and it lifts: a hold on a human is lifted by the operator, so the call is refused, not allowed" if {
+	pf_shaped
+	pf_unreadable
+	lifts
+	count(input.facts.queue.held) > 0
+}
+
+# rule 5 (the file itself, W3350): the CLI form above is only one way to release a hold. An Edit
+# or Write of the queue JSON can flip a held row to ready or delete its embargo, and the hold
+# dissolves with no writer call. The queue is written only by the pinned writer, so the file is
+# refused to the edit tools outright, held row or not (a rule keyed on `held` would be undefined
+# on a queue whose facts could not be gathered, the very reading an edit could exploit).
+# Residue: a Bash write to the path (sed -i, `>`) is not seen here, as with rules 6 and 7.
+queue_file := `(^|/)\.claude/paths-forward\.json$`
+
+deny contains "standing 5: the queue JSON is written only by the pinned mikemol-paths-forward, never edited (a held row is released by the operator)" if {
+	edited
+	regex.match(queue_file, edited)
 }
 
 # rule 4: never expand the ratchet baseline (lowering is the operator's call, not refused here).
@@ -246,6 +390,13 @@ deny contains rule_4 if {
 	input.tool_name == "Write"
 	nonblank(object.get(input.tool_input, "content", "")) > object.get(input, ["facts", "target_lines"], -1)
 	not declared_rise(nonblank(object.get(input.tool_input, "content", "")))
+}
+
+# A MultiEdit carries a list of edits this rule does not measure, so against the baseline it is
+# refused outright, as an unmeasured rewrite of the file is (W3350).
+deny contains rule_4 if {
+	is_baseline
+	input.tool_name == "MultiEdit"
 }
 
 # rule 6 (W511): a paperkit freeze's embargo. The record is the queue field `embargoes`

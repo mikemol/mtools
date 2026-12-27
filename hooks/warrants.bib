@@ -22519,3 +22519,38 @@
   claim  = {The admin mode takes the flag before any submit step, so a check never queues.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_main_routes_the_flag_to_the_check},
 }
+
+@misc{hooks-standing-policy-judges-every-tool-the-edit-hooks-watch-as-an-edit,
+  section = {standing},
+  title  = {W3350: a tool in beat.HOOK_TOOLS is in the policy's edit_tools, so no edit skips a rule},
+  claim  = {W3350: a tool in beat.HOOK_TOOLS is in the policy's edit_tools, so no edit skips a rule.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_the_policy_judges_every_tool_the_edit_hooks_watch_as_an_edit},
+}
+
+@misc{hooks-build-failure-failed-bazel-build-that-names-no-invocation-says-so,
+  section = {build_failure},
+  title  = {Silence on a bazel failure with no id would read as 'nothing to explain'; it is stated},
+  claim  = {Silence on a bazel failure with no id would read as 'nothing to explain'; it is stated.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_build_failure.py -k test_a_failed_bazel_build_that_names_no_invocation_says_so},
+}
+
+@misc{hooks-build-failure-failed-command-that-is-not-a-bazel-build-stays-silent,
+  section = {build_failure},
+  title  = {Another program, another bazel verb, or a bazel word inside an argument is not a build},
+  claim  = {Another program, another bazel verb, or a bazel word inside an argument is not a build.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_build_failure.py -k test_a_failed_command_that_is_not_a_bazel_build_stays_silent},
+}
+
+@misc{hooks-build-failure-failed-bazel-build-that-names-an-invocation-is-read-not-called-idless,
+  section = {build_failure},
+  title  = {An id wins: the log is read and the no-id line is not written},
+  claim  = {An id wins: the log is read and the no-id line is not written.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_build_failure.py -k test_a_failed_bazel_build_that_names_an_invocation_is_read_not_called_idless},
+}
+
+@misc{hooks-build-failure-crash-exits-apart-from-a-report-and-is-never-swallowed,
+  section = {build_failure},
+  title  = {Exit 2 is the report channel; a bug inside the hook ends the interpreter with 1, not 2},
+  claim  = {Exit 2 is the report channel; a bug inside the hook ends the interpreter with 1, not 2.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_build_failure.py -k test_a_crash_exits_apart_from_a_report_and_is_never_swallowed},
+}

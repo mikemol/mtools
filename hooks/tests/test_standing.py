@@ -22,7 +22,7 @@ from typing import cast
 
 import pytest
 
-from mikemol.hooks import entry, hook_argv, runproc, standing
+from mikemol.hooks import beat, entry, hook_argv, runproc, standing
 
 pytestmark = pytest.mark.stages("//hooks:src/mikemol/hooks/policy/standing.rego")
 
@@ -106,6 +106,16 @@ def test_the_policy_ships_as_package_data_beside_the_module() -> None:
     source = resources.files("mikemol.hooks").joinpath("policy", "standing.rego")
     assert source.is_file()
     assert "package mtools.hook" in source.read_text(encoding="utf-8")
+
+
+def test_the_policy_judges_every_tool_the_edit_hooks_watch_as_an_edit() -> None:
+    """W3350: a tool in beat.HOOK_TOOLS is in the policy's edit_tools, so no edit skips a rule."""
+    source = resources.files("mikemol.hooks").joinpath("policy", "standing.rego")
+    text = source.read_text(encoding="utf-8")
+    listed = text.partition("\nedit_tools := {")[2].partition("}")[0]
+    assert listed
+    named = {part.strip().strip('"') for part in listed.split(",") if part.strip()}
+    assert named >= beat.HOOK_TOOLS
 
 
 def test_the_distribution_declares_the_script_and_the_policy_data() -> None:

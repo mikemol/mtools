@@ -515,6 +515,11 @@ sh_test(
 # opa. Before this target they ran only when someone typed `opa test` by hand. W4426: the policy and
 # its tests moved into the package (package data), so they have their own target, and `policy_test`
 # keeps the privacy judge's in hooks/policy.
+# TOMBSTONE (W4804): hooks/policy/standing.rego and standing_test.rego were COPIED, not moved, by
+# W4426 and stayed tracked beside the package pair, byte-identical, until W3350's policy change made
+# them diverge. `policy_test` ran opa over that dead pair and would have stayed green over rules
+# nobody loads. They are deleted; hooks/policy holds the privacy judge only, and the standing
+# policy has one copy, src/mikemol/hooks/policy, tested by `standing_policy_test`.
 sh_test(
     name = "policy_test",
     srcs = ["policy_test.sh"],

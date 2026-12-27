@@ -4,3 +4,8 @@
 src/mikemol/hooks/build_failure.py|note-without-a-queue|if state.is_file\(\) else None|if True else None|def=note_gate_card
 src/mikemol/hooks/build_failure.py|note-unbounded|report\[:NOTE_CHARS\]|report|def=note_gate_card
 src/mikemol/hooks/build_failure.py|a-hung-log-reader-raises-past-the-hook|    except \(OSError, runproc\.TimeoutExpired\):|    except OSError:|def=run_reader
+src/mikemol/hooks/build_failure.py|a-failed-build-with-no-id-is-silent|        if not ran_a_bazel_build\(record\):|        if True:|def=run
+src/mikemol/hooks/build_failure.py|any-failed-command-with-no-id-is-a-build-report|        if not ran_a_bazel_build\(record\):|        if False:|def=run
+src/mikemol/hooks/build_failure.py|the-no-id-report-says-nothing|        err\.write\(NO_ID\)|        err.write("")|def=run
+src/mikemol/hooks/build_failure.py|a-command-is-never-a-bazel-build|    return BAZEL_BUILD\.search\(command\) is not None|    return False|def=ran_a_bazel_build
+src/mikemol/hooks/build_failure.py|a-command-is-always-a-bazel-build|    return BAZEL_BUILD\.search\(command\) is not None|    return True|def=ran_a_bazel_build

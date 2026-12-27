@@ -3694,6 +3694,7 @@ GRAPH = {
     },
     "tests/test_standing.py": {
       "imports": [
+        "src/mikemol/hooks/beat.py",
         "src/mikemol/hooks/entry.py",
         "src/mikemol/hooks/hook_argv.py",
         "src/mikemol/hooks/runproc.py",

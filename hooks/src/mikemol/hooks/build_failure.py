@@ -17,9 +17,20 @@ failure later as a task notification, which is not a failed tool call and never 
 Those are read by id with the same command by hand, and the precommits ask for the cause themselves
 through `report_main` (`mikemol-build-failure`), on the bazel line that failed.
 
-⚑ NOTHING TO SAY IS SILENCE, A GAP IS STATED: a failure with no invocation id exits 0 untouched. A
-failure WITH an id whose log could not be read still exits 2, naming the id and the command to run,
-so an unreadable log is never mistaken for a failure with no cause.
+⚑ NOTHING TO SAY IS SILENCE, A GAP IS STATED: a failed command that ran no bazel build exits 0
+untouched. A failed `bazel build`, `test`, `run` or `coverage` whose output names no invocation id
+(a flag error before the build started, a build run with no streaming line, a differently shaped
+BuildBuddy url) exits 2 saying so (W3351), because silence there reads as 'no failure to explain'.
+A failure WITH an id whose log could not be read still exits 2, naming the id and the command to
+run, so an unreadable log is never mistaken for a failure with no cause. THE LIMIT: the id is found
+by the `invocation/<uuid>` shape alone, so a build that prints another shape is the 'no id' report,
+never a read of the wrong log.
+
+⚑ A CRASH IS NOT A REPORT (W3351): exit 2 is the report channel and nothing else here exits 2 but
+a report (or the shell mode's usage refusal, which is a different program). An exception this
+module does not catch ends the interpreter with exit 1, which the harness shows as a hook error and
+does not feed back as a build's cause. The two are pinned apart by `EXIT_FEEDBACK` and
+`EXIT_CRASH`.
 
 CONSUMED BY: the `mikemol-hook-build-failure` and `mikemol-build-failure` console scripts.
 """
@@ -43,6 +54,7 @@ STATE_RELATIVE = Path(".claude") / "paths-forward.json"
 NOTE_CHARS = 1_200
 FAILURE_EVENT_TOOL = "Bash"
 EXIT_FEEDBACK = 2
+EXIT_CRASH = 1
 EXIT_USAGE = 2
 MAX_CHARS = 6_000
 READ_TIMEOUT_S = 45
@@ -50,6 +62,15 @@ FALLBACK_TAIL = "40"
 STDIN_FD = 0
 _UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 INVOCATION = re.compile(rf"invocation/({_UUID})")
+# A bazel command word that builds: `bazel [startup flags] build|test|run|coverage ...`, at the
+# start of a command or after a shell separator, path prefix allowed (`./bazel`, `/usr/bin/bazel`).
+BAZEL_BUILD = re.compile(
+    r"(?:^|[\s;&|(])(?:\S*/)?bazel(?:\s+\S+)*?\s+(?:build|test|run|coverage)(?:\s|$)"
+)
+NO_ID = (
+    "build-failure: no BuildBuddy invocation id in the output of this failed bazel command "
+    "(no `invocation/<uuid>` line), so there is no log to read; its cause is in the output above.\n"
+)
 
 
 def invocation_ids(text: str) -> list[str]:
@@ -148,6 +169,17 @@ def note_gate_card(
         run_cli([str(cli), "--state", str(state), "--gate-note", report[:NOTE_CHARS]])
 
 
+def ran_a_bazel_build(record: Mapping[str, object]) -> bool:
+    """Say whether the failed Bash command was a bazel build, test, run or coverage.
+
+    Returns:
+        True when its command text has a `bazel ... build|test|run|coverage` word run.
+
+    """
+    command = text_of(as_record(record.get("tool_input")).get("command"))
+    return BAZEL_BUILD.search(command) is not None
+
+
 def run(
     record: Mapping[str, object],
     env: Mapping[str, str],
@@ -157,7 +189,9 @@ def run(
     """Feed a failed Bash command's build log back to the model, if it ran a build.
 
     Returns:
-        EXIT_FEEDBACK with the report on `err`, or 0 when there is nothing to add.
+        EXIT_FEEDBACK with the report on `err`, or 0 when there is nothing to add. A failed bazel
+        build that named no invocation id is a report too: NO_ID, so its silence is not read as a
+        failure with nothing to explain.
 
     """
     if text_of(record.get("tool_name")) != FAILURE_EVENT_TOOL:
@@ -166,7 +200,10 @@ def run(
     root = Path(env.get("CLAUDE_PROJECT_DIR") or Path.cwd())
     report = report_for(text, root, env, reader)
     if report is None:
-        return 0
+        if not ran_a_bazel_build(record):
+            return 0
+        err.write(NO_ID)
+        return EXIT_FEEDBACK
     err.write(report)
     note_gate_card(report, root, env, reader)
     return EXIT_FEEDBACK

@@ -93,11 +93,30 @@ test_12_substring_control if not denies(bash("MYGIT_DIR=/home/x true"), 12)
 
 test_13_bare_witness if denies(bash("env -C hooks .venv/bin/python -m pytest -q tests"), 13)
 
-test_13_no_faulthandler_witness if denies(bash("timeout 120 .venv/bin/python -m pytest -q"), 13)
+test_13_no_faulthandler_witness if denies(bash("prlimit --cpu=120 --core=0 .venv/bin/python -m pytest -q"), 13)
 
 test_13_no_timeout_witness if denies(bash(".venv/bin/pytest -q -o faulthandler_timeout=60"), 13)
 
-test_13_control if not denies(bash("timeout 120 .venv/bin/python -m pytest -q -o faulthandler_timeout=60"), 13)
+# W4717: a wall timeout alone is no bound; the CPU limit is.
+test_13_wall_timeout_alone_witness if denies(bash("timeout 120 .venv/bin/python -m pytest -q -o faulthandler_timeout=60"), 13)
+
+test_13_cpu_without_core_witness if denies(bash("prlimit --cpu=120 .venv/bin/python -m pytest -q -o faulthandler_timeout=60"), 13)
+
+test_13_core_without_cpu_witness if denies(bash("prlimit --core=0 .venv/bin/python -m pytest -q -o faulthandler_timeout=60"), 13)
+
+test_13_cpu_in_another_segment_witness if denies(bash("prlimit --cpu=120 --core=0 true; .venv/bin/python -m pytest -q -o faulthandler_timeout=60"), 13)
+
+test_13_fence_alone_witness if denies(bash("mikemol-fence --mem 2G .venv/bin/python -m pytest -q -o faulthandler_timeout=60"), 13)
+
+test_13_wall_message_names_the_cpu_form if "standing 13: bound a pytest run by CPU time, not the clock: `prlimit --cpu=N --core=0 <python> -m pytest ... -o faulthandler_timeout=60` (`timeout N` only beside it)" in hook.deny with input as bash("timeout 120 .venv/bin/python -m pytest -q -o faulthandler_timeout=60")
+
+test_13_control if not denies(bash("prlimit --cpu=120 --core=0 .venv/bin/python -m pytest -q -o faulthandler_timeout=60"), 13)
+
+test_13_timeout_beside_cpu_control if not denies(bash("timeout 600 prlimit --cpu=120 --core=0 .venv/bin/python -m pytest -q -o faulthandler_timeout=60"), 13)
+
+test_13_nice_and_env_control if not denies(bash("env -C hooks nice -n 19 prlimit --cpu=300 --core=0 .venv/bin/python -m pytest tests -o faulthandler_timeout=60"), 13)
+
+test_13_absolute_prlimit_control if not denies(bash("/usr/bin/prlimit --cpu=60:90 --core=0 .venv/bin/pytest -q -o faulthandler_timeout=60"), 13)
 
 test_13_bazel_control if not denies(bash("bazel test //hooks:pytest"), 13)
 
@@ -154,9 +173,56 @@ test_9_branch_control if not denies(in_repo("git checkout main", ["/r/sub/main"]
 
 test_9_restore_staged_control if not denies(in_repo("git restore --staged plant.py", ["/r/sub/plant.py"]), 9)
 
+# W3350: the other spellings of git restore. A source flag names where the bytes come from and a
+# worktree flag beside --staged reaches the working file again; a lone dot is the whole directory.
+test_9_restore_source_witness if denies(in_repo("git restore --source=HEAD~1 plant.py", ["/r/sub/plant.py"]), 9)
+
+test_9_restore_source_word_witness if denies(in_repo("git restore --source HEAD~1 plant.py", ["/r/sub/plant.py"]), 9)
+
+test_9_restore_worktree_witness if denies(in_repo("git restore --staged --worktree plant.py", ["/r/sub/plant.py"]), 9)
+
+test_9_restore_dot_witness if denies(in_repo("git restore .", ["/r/sub/plant.py"]), 9)
+
+test_9_restore_other_file_control if not denies(in_repo("git restore other.py", ["/r/sub/plant.py"]), 9)
+
 test_9_no_fact_control if not denies(bash("git checkout -- plant.py"), 9)
 
 test_9_quoted_control if not denies(in_repo("mikemol-paths-forward --ledger W1 x y \"git checkout -- plant.py\"", ["/r/sub/plant.py"]), 9)
+
+# W3350: the routes that discard or replace staged bytes without `git checkout --`.
+test_9_checkout_dot_witness if denies(in_repo("git checkout .", ["/r/sub/deep/plant.py"]), 9)
+
+test_9_checkout_ref_path_witness if denies(in_repo("git checkout HEAD plant.py", ["/r/sub/plant.py"]), 9)
+
+test_9_stash_witness if denies(in_repo("git stash", ["/r/sub/plant.py"]), 9)
+
+test_9_stash_push_witness if denies(in_repo("git stash push -m x", ["/r/sub/plant.py"]), 9)
+
+test_9_reset_hard_witness if denies(in_repo("git reset --hard", ["/r/sub/plant.py"]), 9)
+
+test_9_reset_hard_ref_witness if denies(in_repo("git reset --hard HEAD~1", ["/r/sub/plant.py"]), 9)
+
+test_9_checkout_ref_unstaged_control if not denies(in_repo("git checkout HEAD other.py", ["/r/sub/plant.py"]), 9)
+
+test_9_checkout_new_branch_control if not denies(in_repo("git checkout -b feature plant.py", ["/r/sub/plant.py"]), 9)
+
+test_9_checkout_dot_unstaged_control if not denies(in_repo("git checkout .", []), 9)
+
+test_9_stash_list_control if not denies(in_repo("git stash list", ["/r/sub/plant.py"]), 9)
+
+test_9_stash_pop_control if not denies(in_repo("git stash pop", ["/r/sub/plant.py"]), 9)
+
+test_9_stash_no_plant_control if not denies(in_repo("git stash", []), 9)
+
+test_9_stash_no_fact_control if not denies(bash("git stash"), 9)
+
+test_9_reset_soft_control if not denies(in_repo("git reset --soft HEAD~1", ["/r/sub/plant.py"]), 9)
+
+test_9_reset_mixed_control if not denies(in_repo("git reset plant.py", ["/r/sub/plant.py"]), 9)
+
+test_9_stash_quoted_control if not denies(in_repo("mikemol-paths-forward --ledger W1 x y \"git stash\"", ["/r/sub/plant.py"]), 9)
+
+test_9_clean_residue_control if not denies(in_repo("git clean -fd", ["/r/sub/plant.py"]), 9)
 
 queue_path := "/p/.claude/paths-forward.json"
 
@@ -197,6 +263,71 @@ test_5_keeps_hold_control if not denies(pf("--update W7 --blocked-on operator --
 
 test_5_symbol_prefix_control if not denies(pf("--update W70 --status ready"), 5)
 
+# W3362: the writer is known by its argument shape, so no spelling of its name hides a lift.
+held_call(cmd) := {
+	"tool_name": "Bash",
+	"tool_input": {"command": cmd},
+	"cwd": "/p",
+	"facts": {"queue": {"path": queue_path, "held": ["W7"]}},
+}
+
+state_args := "--state /p/.claude/paths-forward.json"
+
+test_5_variable_witness if denies(held_call(sprintf("PF=/x/bin/mikemol-paths-forward; $PF %s --update W7 --status done", [state_args])), 5)
+
+test_5_bare_variable_witness if denies(held_call(sprintf("$PF %s --update W7 --status ready", [state_args])), 5)
+
+test_5_braced_variable_witness if denies(held_call(sprintf("${PF} %s --update W7 --status ready", [state_args])), 5)
+
+test_5_substitution_witness if denies(held_call(sprintf("$(command -v mikemol-paths-forward) %s --update W7 --status ready", [state_args])), 5)
+
+test_5_copied_binary_witness if denies(held_call(sprintf("/tmp/pfcopy %s --update W7 --status ready", [state_args])), 5)
+
+test_5_function_witness if denies(held_call(sprintf("pf() { mikemol-paths-forward \"$@\"; }; pf %s --drop W7 superseded", [state_args])), 5)
+
+test_5_wrapper_witness if denies(held_call(sprintf("env -C /p nice -n 19 /opt/w %s --update W7 --blocked-kind agent", [state_args])), 5)
+
+test_5_unreadable_state_witness if denies(held_call("$PF --state \"$Q\" --update W7 --status ready"), 5)
+
+test_5_variable_state_witness if denies(held_call("$PF --state $Q --update W7 --status ready"), 5)
+
+test_5_substitution_state_witness if denies(held_call("$PF --state $(pwd)/q.json --update W7 --status ready"), 5)
+
+test_5_unreadable_symbol_witness if denies(held_call(sprintf("$PF %s --update $SYM --status done", [state_args])), 5)
+
+test_5_quoted_symbol_witness if denies(held_call(sprintf("$PF %s --update \"W7\" --status done", [state_args])), 5)
+
+test_5_unreadable_names_could_not_judge if {
+	some msg in hook.deny with input as held_call("$PF --state \"$Q\" --update W7 --status ready")
+	contains(msg, "could not judge")
+}
+
+test_5_variable_unheld_control if not denies(held_call(sprintf("$PF %s --update W8 --status ready", [state_args])), 5)
+
+test_5_variable_other_queue_control if not denies(held_call("$PF --state /q/other.json --update W7 --status ready"), 5)
+
+test_5_variable_evidence_control if not denies(held_call(sprintf("$PF %s --update W7 --evidence-append \"asked\"", [state_args])), 5)
+
+test_5_variable_keeps_hold_control if not denies(held_call(sprintf("$PF %s --update W7 --blocked-on operator --next x", [state_args])), 5)
+
+test_5_unreadable_no_lift_control if not denies(held_call("$PF --state \"$Q\" --update W7 --evidence-append x"), 5)
+
+test_5_unreadable_no_held_control if not denies(
+	{
+		"tool_name": "Bash",
+		"tool_input": {"command": "$PF --state \"$Q\" --update W7 --status ready"},
+		"cwd": "/p",
+		"facts": {"queue": {"path": queue_path, "held": []}},
+	},
+	5,
+)
+
+test_5_unreadable_no_fact_control if not denies(bash("$PF --state \"$Q\" --update W7 --status ready"), 5)
+
+test_5_quoted_mention_control if not denies(held_call("echo \"--state S --update W7 --status ready\""), 5)
+
+test_5_no_state_flag_control if not denies(held_call("tool --update W7 --status ready"), 5)
+
 test_5_other_queue_control if not denies(
 	{
 		"tool_name": "Bash",
@@ -206,6 +337,40 @@ test_5_other_queue_control if not denies(
 	},
 	5,
 )
+
+# W3350: the queue JSON itself, through each edit tool, with or without a gathered fact.
+test_5_file_edit_witness if denies(edit(queue_path), 5)
+
+test_5_file_write_witness if denies({"tool_name": "Write", "tool_input": {"file_path": queue_path}}, 5)
+
+test_5_file_notebook_witness if denies({"tool_name": "NotebookEdit", "tool_input": {"file_path": queue_path}}, 5)
+
+test_5_file_other_repo_witness if denies(edit("/home/mikemol/github/other/.claude/paths-forward.json"), 5)
+
+test_5_file_relative_witness if denies(edit(".claude/paths-forward.json"), 5)
+
+test_5_file_ledger_control if not denies(edit("/p/.claude/paths-forward.ledger"), 5)
+
+test_5_file_lookalike_control if not denies(edit("/p/.claude/paths-forward.json.bak"), 5)
+
+test_5_file_other_json_control if not denies(edit("/p/.claude/settings.json"), 5)
+
+test_5_file_not_a_queue_control if not denies(edit("/p/docs/paths-forward.json"), 5)
+
+# W3350: MultiEdit is outside no rule that Edit is inside.
+multi(path) := {"tool_name": "MultiEdit", "tool_input": {"file_path": path}}
+
+test_multiedit_queue_witness if denies(multi(queue_path), 5)
+
+test_multiedit_rule_7_witness if denies(multi("/home/mikemol/github/mtools/findings/CENSUS-paperkit-use.md"), 7)
+
+test_multiedit_rule_14_witness if denies(multi("/home/mikemol/github/mtools/hooks/warrants.bib"), 14)
+
+test_multiedit_rule_16_witness if denies(multi("/home/mikemol/github/mtools/.claude/design/probe.py"), 16)
+
+test_multiedit_rule_4_witness if denies(multi("/home/mikemol/github/mtools/hooks/ratchet-preview.txt"), 4)
+
+test_multiedit_control if not denies(multi("/home/mikemol/github/mtools/hooks/rubric.tsv"), 14)
 
 test_5_no_fact_control if not denies(bash(sprintf("mikemol-paths-forward --state %s --update W7 --status ready", [queue_path])), 5)
 
