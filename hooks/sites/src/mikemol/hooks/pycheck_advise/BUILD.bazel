@@ -7,7 +7,7 @@ mutant_site(
     name = "run",
     dist = "hooks",
     site = "src/mikemol/hooks/pycheck_advise.py::run",
-    tests = "tests/test_after_compaction.py tests/test_build_failure.py tests/test_hook_argv.py tests/test_inbound_asks.py tests/test_nemik_check.py tests/test_pycheck_advise.py tests/test_read_guard.py tests/test_tick_gate.py tests/test_tick_release.py tests/test_tick_stop.py",
+    tests = "tests/test_after_compaction.py tests/test_build_failure.py tests/test_hook_argv.py tests/test_inbound_asks.py tests/test_nemik_check.py tests/test_pycheck_advise.py tests/test_read_guard.py tests/test_standing.py tests/test_tick_gate.py tests/test_tick_release.py tests/test_tick_stop.py",
     data = [
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/after_compaction.py",
@@ -46,6 +46,8 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/shellcheck.py",
         "//hooks:src/mikemol/hooks/stamps.py",
+        "//hooks:src/mikemol/hooks/standing.py",
+        "//hooks:src/mikemol/hooks/standing_facts.py",
         "//hooks:src/mikemol/hooks/structural_query.py",
         "//hooks:src/mikemol/hooks/subagent_guard.py",
         "//hooks:src/mikemol/hooks/suppressions.py",
@@ -74,9 +76,11 @@ mutant_site(
         "//hooks:tests/test_nemik_check.py",
         "//hooks:tests/test_pycheck_advise.py",
         "//hooks:tests/test_read_guard.py",
+        "//hooks:tests/test_standing.py",
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
+        "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
 )
 
@@ -84,7 +88,7 @@ mutant_site(
     name = "main",
     dist = "hooks",
     site = "src/mikemol/hooks/pycheck_advise.py::main",
-    tests = "tests/test_after_compaction.py tests/test_build_failure.py tests/test_hook_argv.py tests/test_inbound_asks.py tests/test_nemik_check.py tests/test_pycheck_advise.py tests/test_read_guard.py tests/test_tick_gate.py tests/test_tick_release.py tests/test_tick_stop.py",
+    tests = "tests/test_after_compaction.py tests/test_build_failure.py tests/test_hook_argv.py tests/test_inbound_asks.py tests/test_nemik_check.py tests/test_pycheck_advise.py tests/test_read_guard.py tests/test_standing.py tests/test_tick_gate.py tests/test_tick_release.py tests/test_tick_stop.py",
     data = [
         "//hooks:src/mikemol/hooks/__init__.py",
         "//hooks:src/mikemol/hooks/after_compaction.py",
@@ -123,6 +127,8 @@ mutant_site(
         "//hooks:src/mikemol/hooks/runproc.py",
         "//hooks:src/mikemol/hooks/shellcheck.py",
         "//hooks:src/mikemol/hooks/stamps.py",
+        "//hooks:src/mikemol/hooks/standing.py",
+        "//hooks:src/mikemol/hooks/standing_facts.py",
         "//hooks:src/mikemol/hooks/structural_query.py",
         "//hooks:src/mikemol/hooks/subagent_guard.py",
         "//hooks:src/mikemol/hooks/suppressions.py",
@@ -151,9 +157,11 @@ mutant_site(
         "//hooks:tests/test_nemik_check.py",
         "//hooks:tests/test_pycheck_advise.py",
         "//hooks:tests/test_read_guard.py",
+        "//hooks:tests/test_standing.py",
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
+        "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
 )
 

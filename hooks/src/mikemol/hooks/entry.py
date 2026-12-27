@@ -27,6 +27,7 @@ from mikemol.hooks import (
     read_guard,
     routing_table,
     shellcheck,
+    standing,
     structural_query,
     tick_gate,
     tick_release,
@@ -236,3 +237,13 @@ def read_guard_main() -> int:
 
     """
     return _guarded("mikemol-hook-read-guard", read_guard.main)
+
+
+def standing_main() -> int:
+    """Run `mikemol-hook-standing` behind the argv contract (W4426).
+
+    Returns:
+        the exit code.
+
+    """
+    return _guarded("mikemol-hook-standing", standing.main)

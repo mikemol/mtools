@@ -2,9 +2,11 @@
 # Copyright (c) 2026 Mike Mol
 """W238: gather the facts the standing policy's (b) rules read, before opa runs.
 
-The launcher (`hooks/bin/mikemol-hook-standing`) pipes the harness payload through this module,
-which adds `input.facts`, and hands the result to `opa eval`. Rego cannot run git or read the
-queue, so a rule that depends on repository or queue state reads a fact gathered here.
+The hook (`mikemol.hooks.standing`, console script `mikemol-hook-standing`, W4426) gathers these
+facts in process; the checkout launcher (`hooks/bin/mikemol-hook-standing`) pipes the payload
+through this module's `main`. Either adds `input.facts` and hands the result to `opa eval`. Rego
+cannot run git or read the queue, so a rule that depends on repository or queue state reads a
+fact gathered here.
 
 ⚑ A FACT THAT CANNOT BE GATHERED IS ABSENT, NEVER EMPTY. An empty `staged` list would assert
 "nothing is staged" and let rule 9 pass on a reading that did not happen; an absent one leaves the
@@ -29,7 +31,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import cast
 
-from mikemol.hooks import runproc
+from mikemol.hooks import hold_lift, runproc
 from mikemol.hooks.payload import as_record, text_of
 from mikemol.hooks.ticklock import queue_doc
 
@@ -125,11 +127,6 @@ def held_symbols(
     def check(row: Mapping[str, object]) -> bool:
         if lifts is not None:
             return lifts(row)
-        # Imported here, not at the top: a built hook venv links the modules that existed when it
-        # was built, and a module-level import of a newer one stops the gate's own bazel wrapper
-        # from starting, so no bazel call could ever rebuild the venv that lacks it.
-        from mikemol.hooks import hold_lift
-
         return hold_lift.lifted(row)
 
     held: list[str] = []

@@ -2,6 +2,9 @@
 # and the launchers, policies and adopt templates those tests execute and read (W1228, W1231). The
 # privacy judge withholds home paths in policy/standing_test.rego and quoted shapes in
 # policy/publish_privacy.rego; each is an accepted entry with its reason in publish_privacy.rego.
+# W4426: the standing policy moved to the package (src/mikemol/hooks/policy) and ships as package
+# data, in the sdist and the wheel alike; its rego tests (standing_test.rego, home paths and all)
+# stay in the tree and are in neither, so nothing here grafts that directory.
 graft tests
 graft bin
 graft policy

@@ -26,11 +26,15 @@ from mikemol.hooks.standing_facts import (
     staged_paths,
 )
 
-pytestmark = pytest.mark.stages("//hooks:bin/mikemol-hook-standing", "//hooks:policy/standing.rego")
+pytestmark = pytest.mark.stages(
+    "//hooks:bin/mikemol-hook-standing", "//hooks:src/mikemol/hooks/policy/standing.rego"
+)
 
 _DIST = Path(__file__).parent.parent
 _LAUNCHER = _DIST / "bin" / "mikemol-hook-standing"
-_POLICY = _DIST / "policy" / "standing.rego"
+# W4426: the policy is package data, where the launcher and the console script both read it.
+_POLICY_REL = Path("src") / "mikemol" / "hooks" / "policy" / "standing.rego"
+_POLICY = _DIST / _POLICY_REL
 _SRC = Path(standing_facts.__file__).parent.parent.parent
 
 
@@ -181,8 +185,9 @@ def test_an_unwritten_baseline_has_size_zero(tmp_path: Path) -> None:
 
 def _project(tmp_path: Path) -> Path:
     project = tmp_path / "project"
-    (project / "hooks" / "policy").mkdir(parents=True)
-    shutil.copyfile(_POLICY, project / "hooks" / "policy" / "standing.rego")
+    planted = project / "hooks" / _POLICY_REL
+    planted.parent.mkdir(parents=True)
+    shutil.copyfile(_POLICY, planted)
     return project
 
 

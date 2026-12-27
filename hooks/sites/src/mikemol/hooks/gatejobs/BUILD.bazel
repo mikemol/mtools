@@ -16,6 +16,18 @@ mutant_site(
 )
 
 mutant_site(
+    name = "flags",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatejobs.py::flags",
+    tests = "tests/test_gatejobs.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/gatejobs.py",
+        "//hooks:tests/test_gatejobs.py",
+    ],
+)
+
+mutant_site(
     name = "explain",
     dist = "hooks",
     site = "src/mikemol/hooks/gatejobs.py::explain",
@@ -199,10 +211,67 @@ mutant_site(
     declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
 )
 
+mutant_site(
+    name = "declared_build-jobs-held-to-the-idle-cores",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatejobs.py::build-jobs-held-to-the-idle-cores",
+    tests = "tests/test_gatejobs.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/gatejobs.py",
+        "//hooks:tests/test_gatejobs.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
+)
+
+mutant_site(
+    name = "declared_report-drops-the-explanation",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatejobs.py::report-drops-the-explanation",
+    tests = "tests/test_gatejobs.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/gatejobs.py",
+        "//hooks:tests/test_gatejobs.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
+)
+
+mutant_site(
+    name = "declared_explain-misstates-the-build-width",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatejobs.py::explain-misstates-the-build-width",
+    tests = "tests/test_gatejobs.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/gatejobs.py",
+        "//hooks:tests/test_gatejobs.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
+)
+
+mutant_site(
+    name = "declared_cpu-count-ignores-the-affinity-mask",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatejobs.py::cpu-count-ignores-the-affinity-mask",
+    tests = "tests/test_gatejobs.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/gatejobs.py",
+        "//hooks:tests/test_gatejobs.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatejobs/mutants.regex",
+)
+
 test_suite(
     name = "suite",
     tests = [
         ":jobs",
+        ":flags",
         ":explain",
         ":load_of",
         ":ticks_of",
@@ -217,6 +286,10 @@ test_suite(
         ":declared_no-measurement-window",
         ":declared_one-flag-only",
         ":declared_explain-never-notes-the-floor",
+        ":declared_build-jobs-held-to-the-idle-cores",
+        ":declared_report-drops-the-explanation",
+        ":declared_explain-misstates-the-build-width",
+        ":declared_cpu-count-ignores-the-affinity-mask",
     ],
     tags = ["manual"],
     visibility = ["//hooks/sites:__pkg__"],

@@ -43,7 +43,8 @@ exports_files([
 py_library(
     name = "hooks",
     srcs = glob(["src/mikemol/hooks/**/*.py"]),
-    data = glob(["src/mikemol/hooks/py.typed"], allow_empty = True),
+    # W4426: the standing policy is package data, read through importlib.resources.
+    data = glob(["src/mikemol/hooks/py.typed", "src/mikemol/hooks/policy/standing.rego"], allow_empty = True),
     imports = ["src"],
     deps = [
         requirement("ruff"),
@@ -239,7 +240,9 @@ _SUITE_DATA = [
     # ⚑ W238: the standing launcher and its policy, EXECUTED by test_standing_facts with
     # the pinned opa (OPA_BIN below), so a gathered fact is proven to reach the policy.
     "bin/mikemol-hook-standing",
-    "policy/standing.rego",
+    # W4426: the policy is package data now, READ by test_standing through importlib.resources and
+    # by the launcher test from its checkout path.
+    "src/mikemol/hooks/policy/standing.rego",
     # W1192: the privacy audit's judge, READ by opa in test_privacy_audit.
     "policy/publish_privacy.rego",
     # W513: the rule-8 Stop launcher, EXECUTED by test_standing_stop_launcher, and the
@@ -508,16 +511,29 @@ sh_test(
     size = "small",
 )
 
-# W238: the standing policy's own witnesses and controls (policy/standing_test.rego), run by the
-# pinned opa. Before this target they ran only when someone typed `opa test` by hand.
+# W238: the standing policy's own witnesses and controls (standing_test.rego), run by the pinned
+# opa. Before this target they ran only when someone typed `opa test` by hand. W4426: the policy and
+# its tests moved into the package (package data), so they have their own target, and `policy_test`
+# keeps the privacy judge's in hooks/policy.
 sh_test(
     name = "policy_test",
     srcs = ["policy_test.sh"],
     args = [
         "$(location @opa//file)",
-        "$(location policy/standing.rego)",
+        "$(location policy/publish_privacy.rego)",
     ],
     data = ["@opa//file"] + glob(["policy/*.rego"]),
+    size = "small",
+)
+
+sh_test(
+    name = "standing_policy_test",
+    srcs = ["policy_test.sh"],
+    args = [
+        "$(location @opa//file)",
+        "$(location src/mikemol/hooks/policy/standing.rego)",
+    ],
+    data = ["@opa//file"] + glob(["src/mikemol/hooks/policy/*.rego"]),
     size = "small",
 )
 
@@ -731,6 +747,8 @@ venv_from_hub(
         "mikemol-hook-work-claims": "mikemol.hooks.entry:work_claims_main",
         # W814: the PreToolUse(Read) oversized-read guard.
         "mikemol-hook-read-guard": "mikemol.hooks.entry:read_guard_main",
+        # W4426: the PreToolUse standing rules, failing closed, with the policy as package data.
+        "mikemol-hook-standing": "mikemol.hooks.entry:standing_main",
         "mikemol-shellcheck": "mikemol.hooks.shellcheck_cli:main",
         # W829: the PostToolUseFailure build-failure report.
         "mikemol-hook-build-failure": "mikemol.hooks.entry:build_failure_main",

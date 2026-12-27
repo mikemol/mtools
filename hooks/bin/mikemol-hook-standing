@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Mike Mol
 #
-# W231: enforce the operator's standing rules (hooks/policy/standing.rego) at PreToolUse.
+# W231: enforce the operator's standing rules (hooks/src/mikemol/hooks/policy/standing.rego, package
+# data since W4426, where the installed `mikemol-hook-standing` console script reads the same file)
+# at PreToolUse.
 # W238: the payload on stdin first passes through mikemol.hooks.standing_facts, which adds
 # `input.facts` (the index, the queue's human holds, the ratchet baseline's size) that the (b)
 # rules read; the result is the OPA input, and `decision` is the harness's deny JSON or undefined.
@@ -15,7 +17,7 @@
 set -euo pipefail
 
 root="${CLAUDE_PROJECT_DIR:?CLAUDE_PROJECT_DIR is unset — the harness did not supply a project}"
-policy="$root/hooks/policy/standing.rego"
+policy="$root/hooks/src/mikemol/hooks/policy/standing.rego"
 python="${STANDING_PYTHON:-$root/hooks/.venv/bin/python3}"
 opa="${OPA_BIN:-opa}"
 
@@ -25,7 +27,7 @@ refuse() {
 }
 
 command -v "$opa" >/dev/null || refuse "opa not on PATH"
-[ -f "$policy" ] || refuse "no policy at hooks/policy/standing.rego"
+[ -f "$policy" ] || refuse "no policy at hooks/src/mikemol/hooks/policy/standing.rego"
 [ -x "$python" ] || refuse "no interpreter for the facts step at $python"
 
 if ! input="$("$python" -m mikemol.hooks.standing_facts 2>/dev/null)"; then

@@ -249,3 +249,5 @@ nemik-refresh	The detached nemik-check refresh
 nemik-store	The stored nemik-check fleet result
 bypass_census	The Bypass Census: Four Ways a Repo's Tracked Files Step Around the Bazel Wrapper, Counted So They Only Fall
 output_bases	The Output Bases: Each Base's Workspace Read From Its Marker, Counted Per Repo, With the Ones Whose Workspace Is Gone Named
+standing	Standing rules hook (W4426): the PreToolUse policy as an installed console script that fails closed
+guardcheck	Pre-submit guard verdicts (W4382): the pace and shard guards read over the snapshot a submit freezes, so a touch is not read as a paydown

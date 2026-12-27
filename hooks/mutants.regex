@@ -332,8 +332,20 @@ src/mikemol/hooks/gatejobs.py|jobs-have-no-cap|min\(cores, round|(round|def=jobs
 src/mikemol/hooks/gatejobs.py|iowait-counted-as-work|return sum\(columns\), sum\(columns\[i\] for i in IDLE_FIELDS\)|return sum(columns), columns[3]|def=ticks_of
 src/mikemol/hooks/gatejobs.py|still-clock-divides-by-zero|    if total <= 0:|    if False:|def=busy_cores
 src/mikemol/hooks/gatejobs.py|no-measurement-window|    wait\(SAMPLE_S\)|    pass|def=measured_busy
-src/mikemol/hooks/gatejobs.py|one-flag-only|--local_test_jobs=\{count\}\\n|\\n|def=main
+src/mikemol/hooks/gatejobs.py|one-flag-only|--local_test_jobs=\{jobs\(cores, busy\)\}\\n|\\n|def=flags
 src/mikemol/hooks/gatejobs.py|explain-never-notes-the-floor|cores - busy < MIN_JOBS|False|def=explain
+# W4594: the build runs on every core, the tests on the idle ones, and one reading states both.
+src/mikemol/hooks/gatejobs.py|build-jobs-held-to-the-idle-cores|--jobs=\{cores\}|--jobs={jobs(cores, busy)}|def=flags
+src/mikemol/hooks/gatejobs.py|report-drops-the-explanation|flags\(have, busy\) \+ explain\(have, load_of\(loadavg\), busy\)|flags(have, busy)|def=main
+src/mikemol/hooks/gatejobs.py|explain-misstates-the-build-width|gate build jobs=\{cores\}|gate build jobs=0|def=explain
+src/mikemol/hooks/gatejobs.py|cpu-count-ignores-the-affinity-mask|os\.process_cpu_count\(\)|os.cpu_count()|def=main
+# W4382: the pre-submit check reads the guards over the frozen snapshot, as a submit does.
+src/mikemol/hooks/guardcheck.py|snapshot-not-named-to-the-guards|held = \{\*\*env, SNAP_ENV: str\(snap\)\}|held = {**env}|def=verdicts
+src/mikemol/hooks/guardcheck.py|shard-never-read|clear=pace is None and shard is None|clear=pace is None|def=verdicts
+src/mikemol/hooks/guardcheck.py|unreadable-stack-reads-clear|Verdicts\(\(f"stack: \{items\}",\), clear=False\)|Verdicts((f"stack: {items}",), clear=True)|def=verdicts
+src/mikemol/hooks/guardcheck.py|pace-line-hides-the-refusal|f"pace: \{pace or NONE\}"|f"pace: {NONE}"|def=verdicts
+src/mikemol/hooks/commit_kata.py|check-exit-ignores-the-verdict|return 0 if found\.clear else EXIT_NOT_COMMITTED|return 0|def=check_guards_cmd
+src/mikemol/hooks/commit_kata.py|check-flag-not-routed|if CHECK_GUARDS_FLAG in args:|if False:|def=admin_mode
 src/mikemol/hooks/stackland.py|parent-not-advanced|    chain\.parent, chain\.parent_tree = made\.stdout\.strip\(\), name|    chain.parent, chain.parent_tree = chain.head, name|def=_link
 src/mikemol/hooks/stackland.py|failed-add-ignored|if _stopped\(added\):|if False:|def=_place
 src/mikemol/hooks/stackgate.py|gate-an-empty-snapshot|snap\.materialize\(root, tree\)|pass|def=gate_tip
@@ -587,6 +599,16 @@ src/mikemol/hooks/hold_lift.py|symbol-matched-as-a-prefix|    pattern = rf"\\b\{
 src/mikemol/hooks/standing_facts.py|lifted-rows-stay-held|row\.get\("blocked_kind"\) == "human" and not check\(row\):|row.get("blocked_kind") == "human":|def=held_symbols
 src/mikemol/hooks/standing_facts.py|malformed-rise-entry-declared|if isinstance\(ratchet, str\) and isinstance\(old, int\) and isinstance\(new, int\):|if isinstance(ratchet, str):|def=declared_rises
 src/mikemol/hooks/standing_facts.py|non-list-rebaselines-read-as-none-declared|if not isinstance\(raw, list\):|if False:|def=declared_rises
+src/mikemol/hooks/standing.py|opa-env-ignored|    found = shutil\.which\(os\.environ\.get\(OPA_ENV\) or OPA_NAME\)|    found = shutil.which(OPA_NAME)|def=opa_path
+src/mikemol/hooks/standing.py|a-missing-opa-found|    if found is None:|    if False:|def=opa_path
+src/mikemol/hooks/standing.py|an-unset-project-guessed|    if not named:|    if False:|def=project_dir
+src/mikemol/hooks/standing.py|an-unreadable-payload-allowed-through|    except ValueError as exc:|    except KeyError as exc:|def=opa_input
+src/mikemol/hooks/standing.py|facts-never-added|    payload\["facts"\] = standing_facts\.gather\(payload, project\)|    payload["facts"] = {}|def=opa_input
+src/mikemol/hooks/standing.py|an-opa-failure-read-as-no-decision|    if done\.returncode != 0:|    if False:|def=evaluate
+src/mikemol/hooks/standing.py|a-missing-policy-handed-to-opa|        if not policy\.is_file\(\):|        if False:|def=decide
+src/mikemol/hooks/standing.py|a-crash-is-not-answered|    except Exception:|    except KeyError:|def=main
+src/mikemol/hooks/standing.py|a-crash-is-not-logged|        logger\.exception\("standing hook crashed"\)|        pass|def=main
+src/mikemol/hooks/standing.py|a-refusal-exits-nonzero|    return 0|    return 1|def=main
 src/mikemol/hooks/watchdog.py|bound-never-named|    return said if bound_s is None else f"\{said\}; bound \{bound_s:\.0f\}s"|    return said|def=idle_line
 src/mikemol/hooks/watchdog.py|exit-hides-the-notes-after-the-file|    return "\\n"\.join\(lines\)|    return lines[0]|def=exit_notes
 src/mikemol/hooks/beat.py|pre-event-beats-like-a-post|        if _field\(raw, "hook_event_name"\) == PRE_EVENT:|        if False:|def=run

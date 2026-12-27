@@ -13026,13 +13026,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatejobs.py -k test_measured_busy_reads_twice_around_one_window},
 }
 
-@misc{hooks-gatejobs-half-busy-prints-half-the-cores-as-jobs,
-  section = {gatejobs},
-  title  = {The flags follow the busy cores, not the (fake, huge) load1 on the same host},
-  claim  = {The flags follow the busy cores, not the (fake, huge) load1 on the same host.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatejobs.py -k test_half_busy_prints_half_the_cores_as_jobs},
-}
-
 @misc{hooks-gatejobs-explain-states-the-cap-the-load-and-the-busy-cores,
   section = {gatejobs},
   title  = {The first line keeps the shape its readers match; the second says what was measured},
@@ -22340,4 +22333,189 @@
   title  = {W4609: the fleet root is a workstream, so its own queue is keyed `OWN` and is watched},
   claim  = {W4609: the fleet root is a workstream, so its own queue is keyed `OWN` and is watched.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_the_roots_own_queue_is_in_the_signature_and_a_change_to_it_moves_it},
+@misc{hooks-standing-entry-denies-a-staged-checkout-and-says-nothing-of-an-unstaged-one,
+  section = {standing},
+  title  = {End to end through the package's own policy: rule 9 denies a staged file, not a loose one},
+  claim  = {End to end through the package's own policy: rule 9 denies a staged file, not a loose
+            one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_the_entry_denies_a_staged_checkout_and_says_nothing_of_an_unstaged_one},
+}
+
+@misc{hooks-standing-policy-ships-as-package-data-beside-the-module,
+  section = {standing},
+  title  = {The file the hook evaluates is the wheel's own, found by package and not by checkout},
+  claim  = {The file the hook evaluates is the wheel's own, found by package and not by checkout.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_the_policy_ships_as_package_data_beside_the_module},
+}
+
+@misc{hooks-standing-distribution-declares-the-script-and-the-policy-data,
+  section = {standing},
+  title  = {The console script and the package data are declared, or a wheel would carry neither},
+  claim  = {The console script and the package data are declared, or a wheel would carry neither.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_the_distribution_declares_the_script_and_the_policy_data},
+}
+
+@misc{hooks-standing-without-opa-the-answer-is-a-deny-naming-it,
+  section = {standing},
+  title  = {A missing opa is a refusal on stdout with exit 0, never an empty allow},
+  claim  = {A missing opa is a refusal on stdout with exit 0, never an empty allow.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_without_opa_the_answer_is_a_deny_naming_it},
+}
+
+@misc{hooks-standing-opa-is-found-on-path-when-no-binary-is-named,
+  section = {standing},
+  title  = {With OPA_BIN unset the lookup is `opa` on PATH; one set wins over it},
+  claim  = {With OPA_BIN unset the lookup is `opa` on PATH; one set wins over it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_opa_is_found_on_path_when_no_binary_is_named},
+}
+
+@misc{hooks-standing-without-a-project-the-answer-is-a-deny-naming-it,
+  section = {standing},
+  title  = {No project means no queue to read the facts from: refused, not a guess at the cwd},
+  claim  = {No project means no queue to read the facts from: refused, not a guess at the cwd.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_without_a_project_the_answer_is_a_deny_naming_it},
+}
+
+@misc{hooks-standing-payload-that-is-not-json-is-a-deny-naming-the-facts-step,
+  section = {standing},
+  title  = {A payload the facts step cannot read is refused, as the launcher refused it},
+  claim  = {A payload the facts step cannot read is refused, as the launcher refused it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_a_payload_that_is_not_json_is_a_deny_naming_the_facts_step},
+}
+
+@misc{hooks-standing-opa-that-exits-nonzero-is-a-deny-not-an-allow,
+  section = {standing},
+  title  = {An eval that errored says so in a deny; its empty output is never read as no decision},
+  claim  = {An eval that errored says so in a deny; its empty output is never read as no decision.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_an_opa_that_exits_nonzero_is_a_deny_not_an_allow},
+}
+
+@misc{hooks-standing-policy-the-install-does-not-carry-is-a-deny-naming-it,
+  section = {standing},
+  title  = {A wheel built without the policy refuses every call and says why, not fails open},
+  claim  = {A wheel built without the policy refuses every call and says why, not fails open.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_a_policy_the_install_does_not_carry_is_a_deny_naming_it},
+}
+
+@misc{hooks-standing-crash-of-the-check-is-a-deny-with-the-traceback-logged,
+  section = {standing},
+  title  = {Any other exception ends in a deny too, and its traceback is logged rather than swallowed},
+  claim  = {Any other exception ends in a deny too, and its traceback is logged rather than
+            swallowed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_a_crash_of_the_check_is_a_deny_with_the_traceback_logged},
+}
+
+@misc{hooks-standing-refusal-is-one-line-naming-its-reason,
+  section = {standing},
+  title  = {The deny is one JSON line; its reason carries the cause and the fail-closed statement},
+  claim  = {The deny is one JSON line; its reason carries the cause and the fail-closed statement.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_the_refusal_is_one_line_naming_its_reason},
+}
+
+@misc{hooks-standing-console-entry-refuses-an-argument-before-reading-stdin,
+  section = {standing},
+  title  = {The argv contract: a hook takes no arguments, and the refusal names the program},
+  claim  = {The argv contract: a hook takes no arguments, and the refusal names the program.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_the_console_entry_refuses_an_argument_before_reading_stdin},
+}
+
+@misc{hooks-standing-console-entry-runs-the-hook-when-given-no-argument,
+  section = {standing},
+  title  = {With no argument the entry reads stdin and answers: here a refusal, the payload unread},
+  claim  = {With no argument the entry reads stdin and answers: here a refusal, the payload unread.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_standing.py -k test_the_console_entry_runs_the_hook_when_given_no_argument},
+}
+
+@misc{hooks-gatejobs-half-busy-prints-half-the-cores-as-test-jobs,
+  section = {gatejobs},
+  title  = {The test width follows the busy cores, not the (fake, huge) load1; the build's does not},
+  claim  = {The test width follows the busy cores, not the (fake, huge) load1; the build's does not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatejobs.py -k test_half_busy_prints_half_the_cores_as_test_jobs},
+}
+
+@misc{hooks-gatejobs-idle-host-prints-every-core-for-both-flags,
+  section = {gatejobs},
+  title  = {The positive control: with nothing busy the two widths agree, as they did before},
+  claim  = {The positive control: with nothing busy the two widths agree, as they did before.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatejobs.py -k test_an_idle_host_prints_every_core_for_both_flags},
+}
+
+@misc{hooks-gatejobs-report-is-the-flags-then-the-explanation-of-one-reading,
+  section = {gatejobs},
+  title  = {W4594: the width the explanation states is the width the flags carry, from one sample},
+  claim  = {W4594: the width the explanation states is the width the flags carry, from one sample.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatejobs.py -k test_report_is_the_flags_then_the_explanation_of_one_reading},
+}
+
+@misc{hooks-gatejobs-core-count-is-the-cores-this-process-may-use,
+  section = {gatejobs},
+  title  = {W4594: an affinity mask narrower than the machine sets the build width, not the CPU count},
+  claim  = {W4594: an affinity mask narrower than the machine sets the build width, not the CPU
+            count.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatejobs.py -k test_the_core_count_is_the_cores_this_process_may_use},
+}
+
+@misc{hooks-gatejobs-report-samples-the-host-once,
+  section = {gatejobs},
+  title  = {W4594: one call measures once, so the logged width cannot differ from the applied one},
+  claim  = {W4594: one call measures once, so the logged width cannot differ from the applied one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatejobs.py -k test_report_samples_the_host_once},
+}
+
+@misc{hooks-guardcheck-touch-that-lowers-nothing-is-refused-though-the-unfrozen-reading-admits-it,
+  section = {guardcheck},
+  title  = {The red case of W4382: the old reading called a touch a paydown, the frozen one does not},
+  claim  = {The red case of W4382: the old reading called a touch a paydown, the frozen one does
+            not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_touch_that_lowers_nothing_is_refused_though_the_unfrozen_reading_admits_it},
+}
+
+@misc{hooks-guardcheck-stack-that-lowers-the-owed-count-is-clear,
+  section = {guardcheck},
+  title  = {The control: the same stack with a frozen copy that counts fewer lines pays, and is clear},
+  claim  = {The control: the same stack with a frozen copy that counts fewer lines pays, and is
+            clear.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_stack_that_lowers_the_owed_count_is_clear},
+}
+
+@misc{hooks-guardcheck-shards-raise-is-refused-by-the-shard-line-alone,
+  section = {guardcheck},
+  title  = {The shard guard's word is read too: a fall in the pace does not clear a raised count},
+  claim  = {The shard guard's word is read too: a fall in the pace does not clear a raised count.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_shards_raise_is_refused_by_the_shard_line_alone},
+}
+
+@misc{hooks-guardcheck-stack-file-the-reader-rejects-is-not-clear,
+  section = {guardcheck},
+  title  = {An unreadable stack says why and is never read as clear},
+  claim  = {An unreadable stack says why and is never read as clear.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_stack_file_the_reader_rejects_is_not_clear},
+}
+
+@misc{hooks-guardcheck-command-exits-by-the-verdict-and-prints-both-lines,
+  section = {guardcheck},
+  title  = {Exit 0 for a clear stack and 1 for a refused one, a line per guard either way},
+  claim  = {Exit 0 for a clear stack and 1 for a refused one, a line per guard either way.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_the_command_exits_by_the_verdict_and_prints_both_lines},
+}
+
+@misc{hooks-guardcheck-command-queues-nothing-and-leaves-no-snapshot,
+  section = {guardcheck},
+  title  = {A check is a read: the repository's ledger is not created and HEAD does not move},
+  claim  = {A check is a read: the repository's ledger is not created and HEAD does not move.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_the_command_queues_nothing_and_leaves_no_snapshot},
+}
+
+@misc{hooks-guardcheck-command-refuses-arguments-that-are-not-a-stack-form,
+  section = {guardcheck},
+  title  = {Without `--stack FILE` there is nothing to freeze: a usage error, naming the usage},
+  claim  = {Without `--stack FILE` there is nothing to freeze: a usage error, naming the usage.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_the_command_refuses_arguments_that_are_not_a_stack_form},
+}
+
+@misc{hooks-guardcheck-main-routes-the-flag-to-the-check,
+  section = {guardcheck},
+  title  = {The admin mode takes the flag before any submit step, so a check never queues},
+  claim  = {The admin mode takes the flag before any submit step, so a check never queues.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_main_routes_the_flag_to_the_check},
 }

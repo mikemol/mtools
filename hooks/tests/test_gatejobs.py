@@ -137,22 +137,63 @@ def test_measured_busy_reads_twice_around_one_window(
 
 
 def test_it_prints_one_flag_per_line_for_the_hook_to_read(tmp_path: Path) -> None:
-    """Two flags, one per line, the same number in both: the jobs and the test jobs."""
+    """Two flags, one per line: the build on every core, the tests on the idle ones (W4594)."""
     floor = gatejobs.MIN_JOBS
-    assert _printed(tmp_path, [], _BUSY) == f"--jobs={floor}\n--local_test_jobs={floor}\n"
+    assert _printed(tmp_path, [], _BUSY) == f"--jobs={_CORES}\n--local_test_jobs={floor}\n"
 
 
-def test_half_busy_prints_half_the_cores_as_jobs(tmp_path: Path) -> None:
-    """The flags follow the busy cores, not the (fake, huge) load1 on the same host."""
+def test_half_busy_prints_half_the_cores_as_test_jobs(tmp_path: Path) -> None:
+    """The test width follows the busy cores, not the (fake, huge) load1; the build's does not."""
     free = _CORES - int(_HALF)
-    assert _printed(tmp_path, [], _HALF) == f"--jobs={free}\n--local_test_jobs={free}\n"
+    assert _printed(tmp_path, [], _HALF) == f"--jobs={_CORES}\n--local_test_jobs={free}\n"
+
+
+def test_an_idle_host_prints_every_core_for_both_flags(tmp_path: Path) -> None:
+    """The positive control: with nothing busy the two widths agree, as they did before."""
+    assert _printed(tmp_path, [], _IDLE) == f"--jobs={_CORES}\n--local_test_jobs={_CORES}\n"
+
+
+def test_report_is_the_flags_then_the_explanation_of_one_reading(tmp_path: Path) -> None:
+    """W4594: the width the explanation states is the width the flags carry, from one sample."""
+    floor = gatejobs.MIN_JOBS
+    printed = _printed(tmp_path, ["--report"], _BUSY)
+    assert printed == _printed(tmp_path, [], _BUSY) + _printed(tmp_path, ["--explain"], _BUSY)
+    flag_lines = [line for line in printed.splitlines() if line.startswith("--")]
+    assert flag_lines == [f"--jobs={_CORES}", f"--local_test_jobs={floor}"]
+    assert f"gate jobs={floor} " in printed
+
+
+def test_the_core_count_is_the_cores_this_process_may_use(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4594: an affinity mask narrower than the machine sets the build width, not the CPU count."""
+    allowed = 7
+    monkeypatch.setattr("os.process_cpu_count", lambda: allowed)
+    monkeypatch.setattr("os.cpu_count", lambda: _CORES)
+    out = io.StringIO()
+    assert gatejobs.main([], out, None, _load(tmp_path), lambda: _IDLE) == 0
+    assert out.getvalue() == f"--jobs={allowed}\n--local_test_jobs={allowed}\n"
+
+
+def test_report_samples_the_host_once(tmp_path: Path) -> None:
+    """W4594: one call measures once, so the logged width cannot differ from the applied one."""
+    samples: list[float] = []
+
+    def sampler() -> float:
+        samples.append(_BUSY)
+        return _BUSY
+
+    out = io.StringIO()
+    assert gatejobs.main(["--report"], out, _CORES, _load(tmp_path), sampler) == 0
+    assert samples == [_BUSY]
 
 
 def test_explain_states_the_cap_the_load_and_the_busy_cores(tmp_path: Path) -> None:
     """The first line keeps the shape its readers match; the second says what was measured."""
-    first, second = _printed(tmp_path, ["--explain"], _BUSY).splitlines()
+    first, second, third = _printed(tmp_path, ["--explain"], _BUSY).splitlines()
     assert first == "gate jobs=2 cores=24 load1=97.33 floor=2 (held at the floor)"
     assert second == "gate busy=97.0 of 24 cores over 2s (/proc/stat)"
+    assert third == "gate build jobs=24 (the core count; only the tests are held)"
 
 
 def test_explain_does_not_claim_the_floor_on_an_idle_host(tmp_path: Path) -> None:
@@ -162,7 +203,7 @@ def test_explain_does_not_claim_the_floor_on_an_idle_host(tmp_path: Path) -> Non
 
 
 def test_an_argument_is_a_usage_error(tmp_path: Path) -> None:
-    """The tool takes only --explain."""
+    """The tool takes only --explain and --report."""
     out = io.StringIO()
     assert gatejobs.main(["--jobs=3"], out, _CORES, _load(tmp_path), lambda: _IDLE) == _USAGE
     assert not out.getvalue()

@@ -3,9 +3,9 @@
 """W464: no untracked executable code (`.py` `.rego` `.sh`) under `.claude/`.
 
 Operator ruling: evidence-producing code is tracked and under the bar from its first write;
-`.claude/` holds notes only. Standing rule 16 (`hooks/policy/standing.rego`) refuses the Write or
-Edit that would create such a file; this census is the second arm, catching one that arrived by
-any other route (a shell redirect, a copy, a peer).
+`.claude/` holds notes only. Standing rule 16 (`hooks/src/mikemol/hooks/policy/standing.rego`)
+refuses the Write or Edit that would create such a file; this census is the second arm, catching
+one that arrived by any other route (a shell redirect, a copy, a peer).
 
 `.claude/worktrees/<name>/` is the workflow harness's checkout of the repository, so its prefix is
 stripped (to the innermost one) before the `.claude/` test: a worktree's `hooks/x.py` is ordinary

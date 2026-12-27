@@ -107,6 +107,9 @@ mikemol-hook-tick-release = "mikemol.hooks.entry:tick_release_main"
 mikemol-hook-work-claims = "mikemol.hooks.entry:work_claims_main"
 # W814: PreToolUse(Read) denies a whole-file read of an oversized file, naming the cheaper read.
 mikemol-hook-read-guard = "mikemol.hooks.entry:read_guard_main"
+# W4426: PreToolUse standing rules (the operator's, as rego), failing closed: opa, the facts and the
+# policy shipped below as package data, so a pinned install runs it with no checkout.
+mikemol-hook-standing = "mikemol.hooks.entry:standing_main"
 # ⚑ THE SAME LINTER BY HAND — one file, one tree, one command — and deliberately NOT named
 # `mikemol-hook-…`: it is a tool a maintainer runs, not a gate the harness wires, and the arm that
 # requires every hook script to be invoked keys on that prefix.
@@ -192,7 +195,9 @@ where = ["src"]
 include = ["mikemol.*"]
 
 [tool.setuptools.package-data]
-"mikemol.hooks" = ["py.typed"]
+# W4426: the standing policy the `mikemol-hook-standing` entry evaluates, read through
+# `importlib.resources`; its rego tests (standing_test.rego) stay out of the wheel.
+"mikemol.hooks" = ["py.typed", "policy/standing.rego"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux'"]
@@ -404,9 +409,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # hardcoded temp path is the point.
 "src/mikemol/hooks/runproc.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
 "src/mikemol/hooks/snapshot.py" = ["hardcoded-temp-file"]
-
-# The standing policy's facts (W238) ask git through `runproc`; what stays is a deferred import.
-"src/mikemol/hooks/standing_facts.py" = ["import-outside-top-level"]
 
 # ⚑ W830: `test_build_failure_note.py` drives the failure hook with a recording runner: no process.
 # ⚑ `test_tool_path.py` finds console scripts in planted directories under tmp_path: no process.

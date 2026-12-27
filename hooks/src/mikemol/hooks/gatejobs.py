@@ -17,8 +17,18 @@ sample is a measurement window, not a bound on anything. An unreadable `/proc/st
 idle host, which is today's behaviour; `load1` is still printed, as information only.
 
 It prints one flag per line (`--jobs=N`, `--local_test_jobs=N`) for the hook to read with
-`mapfile`, never a word-split string. The hook asks twice (flags, then `--explain`), so the two
-samples can differ by a job or two; `--explain` states the one it measured.
+`mapfile`, never a word-split string.
+
+⚑ W4594: THE BUILD AND THE TESTS ARE SIZED BY DIFFERENT THINGS. `--local_test_jobs` is the idle
+cores, because a test is cut at its timeout when the host is oversubscribed. `--jobs` bounds every
+local action, so it is the CORE COUNT: held to the idle cores it also held the build and tree
+actions to the width that protects the tests (W3025 is the reading of which actions are CPU bound;
+until its verdicts land, the tests keep the sampled width and nothing else does).
+
+⚑ ONE READING FEEDS THE FLAGS AND THE EXPLANATION. The hook used to ask twice (flags, then
+`--explain`), two samples a window apart, so the width it logged was not always the width it
+applied. `--report` prints the flags and then the explanation from the one measurement;
+`--explain` alone remains for a reader that wants the lines without the flags.
 
 ⚑ A MUTANTS SHARD'S FAN-OUT IS BOUNDED BY ITS OWN RUNNER, NOT HERE (W1764, 2026-10-20). Bazel's
 `cpu:K` tag and `--local_cpu_resources` were measured and do not hold these `sh_test` shards back,
@@ -65,12 +75,24 @@ def jobs(cores: int, busy: float) -> int:
     return max(MIN_JOBS, min(cores, round(cores - busy)))
 
 
+def flags(cores: int, busy: float) -> str:
+    """Say the two bazel job flags for one reading (W4594).
+
+    Returns:
+        `--jobs` as the core count and `--local_test_jobs` as the idle cores, one per line.
+
+    """
+    return f"--jobs={cores}\n--local_test_jobs={jobs(cores, busy)}\n"
+
+
 def explain(cores: int, load1: float, busy: float) -> str:
     """Describe the cap and the readings it came from (W1157).
 
     ⚑ SO NOBODY HAS TO INFER THAT A GATE RAN AT THE FLOOR UNDER LOAD 100: one line with the jobs,
     cores, load and floor, marked when the busy cores pushed the count down to the floor, and a
-    second line saying how many cores were busy, which is what the count was made from.
+    second line saying how many cores were busy, which is what the count was made from. The first
+    line keeps the shape its readers match (`jobs=` is the width the tests ran at); a third line
+    says the build's width, which is not that one (W4594).
 
     Returns:
         the lines, newline-terminated.
@@ -79,7 +101,8 @@ def explain(cores: int, load1: float, busy: float) -> str:
     count = jobs(cores, busy)
     held = " (held at the floor)" if cores - busy < MIN_JOBS else ""
     first = f"gate jobs={count} cores={cores} load1={load1:g} floor={MIN_JOBS}{held}\n"
-    return first + f"gate busy={busy:.1f} of {cores} cores over {SAMPLE_S:g}s (/proc/stat)\n"
+    second = f"gate busy={busy:.1f} of {cores} cores over {SAMPLE_S:g}s (/proc/stat)\n"
+    return first + second + f"gate build jobs={cores} (the core count; only the tests are held)\n"
 
 
 def load_of(path: Path) -> float:
@@ -154,21 +177,24 @@ def main(
     """Print the bazel job flags the gate should use now.
 
     Returns:
-        0, or 2 when an argument other than `--explain` is given.
+        0, or 2 when an argument other than `--explain` or `--report` is given.
 
     """
     args = list(sys.argv[1:] if argv is None else argv)
     sink = sys.stdout if out is None else out
-    if args not in ([], ["--explain"]):
-        sys.stderr.write("usage: mikemol-gate-jobs [--explain]\n")
+    if args not in ([], ["--explain"], ["--report"]):
+        sys.stderr.write("usage: mikemol-gate-jobs [--explain | --report]\n")
         return 2
-    have = os.cpu_count() or MIN_JOBS if cores is None else cores
+    # ⚑ THE CORES THIS PROCESS MAY USE, not every CPU the machine has: under a cpuset or an affinity
+    # mask `os.cpu_count()` over-asks, and the build width would be wider than the gate can run.
+    have = os.process_cpu_count() or MIN_JOBS if cores is None else cores
     busy = measured_busy(have) if sampler is None else sampler()
-    if args:
+    if args == ["--explain"]:
         sink.write(explain(have, load_of(loadavg), busy))
-        return 0
-    count = jobs(have, busy)
-    sink.write(f"--jobs={count}\n--local_test_jobs={count}\n")
+    elif args == ["--report"]:
+        sink.write(flags(have, busy) + explain(have, load_of(loadavg), busy))
+    else:
+        sink.write(flags(have, busy))
     return 0
 
 

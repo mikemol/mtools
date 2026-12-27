@@ -76,6 +76,8 @@ from mikemol.hooks.freezefrom import ref_refusal as _ref_refusal
 from mikemol.hooks.freezefrom import refusal as _freeze_refusal
 from mikemol.hooks.gateenv import child_env
 from mikemol.hooks.gatephase import stage_note as _stage_note
+from mikemol.hooks.guardcheck import CHECK_FLAG as _CHECK_FLAG
+from mikemol.hooks.guardcheck import verdicts as _guard_verdicts
 from mikemol.hooks.heartbeat import try_beat as _try_beat
 from mikemol.hooks.historyfetch import fetch as _fetch_history
 from mikemol.hooks.isolated import Done, Plan, commit_planned
@@ -161,6 +163,7 @@ new_buffer = io.StringIO
 SHIP_FLAG = "--ship"
 IN_GATE_FLAG = "--in-gate"
 WITHDRAW_FLAG = "--withdraw"
+CHECK_GUARDS_FLAG = _CHECK_FLAG
 MARKER_ENV = "MIKEMOL_COMMIT_WITHDRAW_MARKER"
 BEAT_TOOL = "mikemol-commit"
 """The tool name a submit leaves in the session heartbeat (W1482)."""
@@ -202,6 +205,8 @@ USAGE = (
     "       mikemol-commit REPO --stack FILE\n"
     "       mikemol-commit REPO --stack FILE --freeze-from DIR   (files frozen from DIR)\n"
     "       mikemol-commit REPO --stack FILE --freeze-ref REF    (files frozen from commit REF)\n"
+    "       mikemol-commit REPO --stack FILE --freeze-ref REF --check-guards   (the pace and\n"
+    "  shard verdicts a submit would give that stack, over the snapshot it would freeze)\n"
     "       mikemol-commit REPO --withdraw KEY   (a queued submission leaves the queue)\n"
     "       mikemol-commit REPO --in-gate [--json]   (who is in flight and who is queued: key,\n"
     "  state, waypoints, began_ns; the queue depth is the length of the list)\n"
@@ -1196,6 +1201,32 @@ def withdraw_cmd(args: Sequence[str], env: Mapping[str, str], out: TextIO) -> in
     return code
 
 
+def check_guards_cmd(args: Sequence[str], env: Mapping[str, str], out: TextIO) -> int:
+    """Print the pace and shard verdicts a submit would give a stack, and queue nothing (W4382).
+
+    ⚑ THE SUBMIT'S OWN READING, NOT A TOUCH TEST: the stack is frozen from the source its arguments
+    name and the snapshot is handed to the guards as a submit hands it, so a stack that touches an
+    owed ratchet and lowers its count is refused here as it would be there.
+
+    Returns:
+        0 when neither guard refuses; EXIT_NOT_COMMITTED when one does or the stack file cannot be
+        read; EXIT_USAGE when the arguments are not `REPO --stack FILE [--freeze-ref REF]`.
+
+    """
+    bare = [a for a in args if a != CHECK_GUARDS_FLAG]
+    stacked = stack_target(bare, env)
+    if stacked is None:
+        sys.stderr.write(USAGE)
+        return EXIT_USAGE
+    root, stack_file = stacked
+    held = dict(env)
+    _pin_ref(held, root, bare, run_git_in)
+    source = source_of(freeze_root(bare, root), held)
+    found = _guard_verdicts(root, stack_file, source, held, run_git_in)
+    out.write("".join(f"{line}\n" for line in found.lines))
+    return 0 if found.clear else EXIT_NOT_COMMITTED
+
+
 def admin_mode(args: Sequence[str], env: Mapping[str, str]) -> int | None:
     """Run the read or maintenance mode the arguments name, if any.
 
@@ -1211,6 +1242,8 @@ def admin_mode(args: Sequence[str], env: Mapping[str, str]) -> int | None:
         return in_gate([a for a in args if a != IN_GATE_FLAG], env, sys.stdout)
     if WITHDRAW_FLAG in args:
         return withdraw_cmd(args, env, sys.stdout)
+    if CHECK_GUARDS_FLAG in args:
+        return check_guards_cmd(args, env, sys.stdout)
     bare = [a for a in args if a != SHIP_FLAG]
     return unreadable_stack(stack_target(bare, env), bare)
 

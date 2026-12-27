@@ -7,5 +7,9 @@ src/mikemol/hooks/gatejobs.py|jobs-have-no-cap|min\(cores, round|(round|def=jobs
 src/mikemol/hooks/gatejobs.py|iowait-counted-as-work|return sum\(columns\), sum\(columns\[i\] for i in IDLE_FIELDS\)|return sum(columns), columns[3]|def=ticks_of
 src/mikemol/hooks/gatejobs.py|still-clock-divides-by-zero|    if total <= 0:|    if False:|def=busy_cores
 src/mikemol/hooks/gatejobs.py|no-measurement-window|    wait\(SAMPLE_S\)|    pass|def=measured_busy
-src/mikemol/hooks/gatejobs.py|one-flag-only|--local_test_jobs=\{count\}\\n|\\n|def=main
+src/mikemol/hooks/gatejobs.py|one-flag-only|--local_test_jobs=\{jobs\(cores, busy\)\}\\n|\\n|def=flags
 src/mikemol/hooks/gatejobs.py|explain-never-notes-the-floor|cores - busy < MIN_JOBS|False|def=explain
+src/mikemol/hooks/gatejobs.py|build-jobs-held-to-the-idle-cores|--jobs=\{cores\}|--jobs={jobs(cores, busy)}|def=flags
+src/mikemol/hooks/gatejobs.py|report-drops-the-explanation|flags\(have, busy\) \+ explain\(have, load_of\(loadavg\), busy\)|flags(have, busy)|def=main
+src/mikemol/hooks/gatejobs.py|explain-misstates-the-build-width|gate build jobs=\{cores\}|gate build jobs=0|def=explain
+src/mikemol/hooks/gatejobs.py|cpu-count-ignores-the-affinity-mask|os\.process_cpu_count\(\)|os.cpu_count()|def=main

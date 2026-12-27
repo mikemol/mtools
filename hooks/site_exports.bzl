@@ -5,6 +5,6 @@
 SITE_EXPORTS = [
         "adopt/tools-hook",
         "bin/mikemol-hook-standing",
-        "policy/standing.rego",
+        "src/mikemol/hooks/policy/standing.rego",
         "tests/fixtures/queue/alpha/paths-forward.json",
 ]

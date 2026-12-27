@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Mike Mol
+"""W4382: the submit's pace and shard verdicts for a stack file, read before it is submitted.
+
+`mikemol-commit REPO --stack FILE --freeze-ref REF --check-guards` freezes the stack as a submit
+would, names that snapshot to the two guards the way the submit does (`SNAP_ENV`), and prints what
+each says. ⚑ A TOUCH IS NOT A PAYDOWN, AND A GUARD READ WITHOUT THE SNAPSHOT CANNOT TELL (W4382):
+`ratchet_pace.falls` keeps the touch it had for any ratchet the stack does not freeze, so a script
+that called `refusal` with no snapshot read `hooks/pyproject.toml` as paid for a stack whose frozen
+copy counts 7 against HEAD's 7, and a stack the submit would refuse read as clear. This mode is the
+pre-submit check the submit itself would make, so there is no second reading to drift from it.
+
+The freeze reads a commit (`--freeze-ref`) without writing to the repository; `--freeze-from DIR`
+hashes DIR's files into the object store as a submit does. The snapshot file is written under a
+temporary directory and removed.
+
+CONSUMED BY: `commit_kata.check_guards_cmd`.
+"""
+
+import tempfile
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+from mikemol.hooks import ratchet_pace, shardgate, stacksnap
+from mikemol.hooks.isolated import EnvRunner
+from mikemol.hooks.stackfreeze import SNAP_ENV
+from mikemol.hooks.stackrun import items_of
+
+CHECK_FLAG = "--check-guards"
+NONE = "no refusal"
+"""What a guard that says nothing is printed as: it refused nothing it could read."""
+
+
+@dataclass(frozen=True, slots=True)
+class Verdicts:
+    """The lines to print and whether every guard said nothing."""
+
+    lines: tuple[str, ...]
+    clear: bool
+
+
+def verdicts(
+    root: Path,
+    stack_file: Path,
+    source: stacksnap.Source,
+    env: Mapping[str, str],
+    run: EnvRunner,
+) -> Verdicts:
+    """Freeze a stack from `source` and ask the pace and the shard guard what a submit would.
+
+    Returns:
+        the guards' words, pace first; a stack file the entries reader rejects is one line saying
+        so, and is not clear.
+
+    """
+    items = items_of(stack_file)
+    if isinstance(items, str):
+        return Verdicts((f"stack: {items}",), clear=False)
+    entries = [stacksnap.freeze(source, item.paths, run) for item in items]
+    with tempfile.TemporaryDirectory(prefix="guardcheck-") as scratch:
+        snap = Path(scratch) / "stack.snap"
+        stacksnap.dump(snap, entries)
+        held = {**env, SNAP_ENV: str(snap)}
+        pace = ratchet_pace.refusal(root, stack_file, held)
+        shard = shardgate.refusal(root, stack_file, held)
+    lines = (f"pace: {pace or NONE}", f"shard: {shard or NONE}")
+    return Verdicts(lines, clear=pace is None and shard is None)

@@ -156,6 +156,7 @@
         "src/mikemol/hooks/freezefrom.py",
         "src/mikemol/hooks/gateenv.py",
         "src/mikemol/hooks/gatephase.py",
+        "src/mikemol/hooks/guardcheck.py",
         "src/mikemol/hooks/heartbeat.py",
         "src/mikemol/hooks/historyfetch.py",
         "src/mikemol/hooks/isolated.py",
@@ -298,6 +299,7 @@
         "src/mikemol/hooks/read_guard.py",
         "src/mikemol/hooks/routing_table.py",
         "src/mikemol/hooks/shellcheck.py",
+        "src/mikemol/hooks/standing.py",
         "src/mikemol/hooks/structural_query.py",
         "src/mikemol/hooks/tick_gate.py",
         "src/mikemol/hooks/tick_release.py",
@@ -450,6 +452,18 @@
     "src/mikemol/hooks/grade.py": {
       "imports": [
         "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "src/mikemol/hooks/guardcheck.py": {
+      "imports": [
+        "src/mikemol/hooks/isolated.py",
+        "src/mikemol/hooks/ratchet_pace.py",
+        "src/mikemol/hooks/shardgate.py",
+        "src/mikemol/hooks/stackfreeze.py",
+        "src/mikemol/hooks/stackrun.py",
+        "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
       "typing_only": []
@@ -1245,6 +1259,15 @@
     },
     "src/mikemol/hooks/stamps.py": {
       "imports": [],
+      "reads": [],
+      "typing_only": []
+    },
+    "src/mikemol/hooks/standing.py": {
+      "imports": [
+        "src/mikemol/hooks/payload.py",
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/standing_facts.py"
+      ],
       "reads": [],
       "typing_only": []
     },
@@ -2509,6 +2532,17 @@
       "reads": [],
       "typing_only": []
     },
+    "tests/test_guardcheck.py": {
+      "imports": [
+        "src/mikemol/hooks/commit_kata.py",
+        "src/mikemol/hooks/guardcheck.py",
+        "src/mikemol/hooks/ratchet_pace.py",
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/stacksnap.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
     "tests/test_heartbeat.py": {
       "imports": [
         "src/mikemol/hooks/heartbeat.py"
@@ -3651,6 +3685,16 @@
         "src/mikemol/hooks/runproc.py",
         "src/mikemol/hooks/stackmutants.py",
         "src/mikemol/hooks/stacktypes.py"
+      ],
+      "reads": [],
+      "typing_only": []
+    },
+    "tests/test_standing.py": {
+      "imports": [
+        "src/mikemol/hooks/entry.py",
+        "src/mikemol/hooks/hook_argv.py",
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/standing.py"
       ],
       "reads": [],
       "typing_only": []
