@@ -13866,3 +13866,52 @@
 2026-12-27T16:27:58Z  interrupt W4813 minted    -         "Codon notes keep 5 boolean-positional rules (grade 2, pathsforward 3): probe whether the pinned codon now takes a bare star"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4809
 2026-12-27T16:28:14Z  interrupt W4814 minted    -         "audiostruct stages.py and witness warrant_integrity.py catch the exceptions they mean, so two blind-except exemptions go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4809
 2026-12-27T16:28:18Z  interrupt W4815 minted    -         "pycodemod funcnames.py and cvdcore core.py stop needing a naming or private-import rule: one import-private-name and one invalid-function-name go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4809
+2026-12-27T16:38:36Z  interrupt W4816 minted    -         "pathsforward --add-retro refuses a retro whose handoff is present and no block, naming instrument, channel and operator"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3236
+2026-12-27T16:40:15Z  interrupt W4817 minted    -         "Bazel's mypy runner takes each dist's wheel typing as an input (the stub mirrors' real cause), so hand stubs and their 8 naming rules can go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4812
+2026-12-27T17:01:32Z  interrupt W4818 minted    -         "Read luthen's one-subprocess-seam check and write the mtools form: refused calls, the declared seam module, the file population ruff reads"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4661
+2026-12-27T17:01:32Z  interrupt W4819 minted    -         "Build the one-seam check as a tested hooks module with declared mutants, baseline 7 sites in proc.py and 26 files outside it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4661
+2026-12-27T17:01:32Z  interrupt W4820 minted    -         "Pay the files that import subprocess outside procrun through procrun, one dist per entry, each after its runtime-edge check"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4661
+2026-12-27T17:01:32Z  interrupt W4821 minted    -         "Retire procrun's two ruff rules once the one-seam check is live and no site outside the seam remains"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4661
+2026-12-27T17:02:28Z  status W4818 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T17:21:40Z  interrupt W4822 minted    -         "gmailstruct plants one shared run-time token helper in tests and test_auth.py uses it, so its hardcoded-password-string exemption goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4264
+2026-12-27T17:21:40Z  interrupt W4823 minted    -         "gmailstruct test_exchange.py plants its refresh token, client secret and access token through the helper, so its exemption goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4264
+2026-12-27T17:21:40Z  interrupt W4824 minted    -         "gmailstruct test_consent.py and test_cli.py plant their client secret, code and refresh token through the helper, so their two exemptions go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4264
+2026-12-27T17:26:51Z  status W4822 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T17:26:56Z  status W4823 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T17:32:16Z  interrupt W4825 minted    -         "gmailstruct test_consent.py plants its client secret, code and refresh token at run time, so its hardcoded-password-string exemption goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4824
+2026-12-27T17:32:16Z  interrupt W4826 minted    -         "gmailstruct test_cli.py plants its client secret, code and refresh token at run time, so its hardcoded-password-string exemption goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4824
+2026-12-27T17:34:59Z  status W4825 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T17:35:06Z  status W4826 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T17:39:18Z  status W4824 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T17:39:18Z  status W4825 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T17:39:30Z  status W4824 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T17:58:22Z  status W4194 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T18:16:53Z  interrupt W4827 minted    -         "fence test_caps.py: its 4 Test classes (19 methods) become module-level test functions, no self left"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4805
+2026-12-27T18:16:53Z  interrupt W4828 minted    -         "fence test_cli.py: its 3 Test classes (10 methods) become module-level test functions, no self left"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4805
+2026-12-27T18:16:53Z  interrupt W4829 minted    -         "fence test_fence.py: its 4 Test classes (12 methods) become module-level test functions, then the tests/* no-self-use entry goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4805
+2026-12-27T18:43:01Z  status W4827 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T18:43:06Z  status W4828 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T18:43:11Z  status W4805 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T18:43:11Z  status W4829 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T18:43:22Z  status W4805 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T18:44:25Z  interrupt W4830 minted    -         "pycodemod gets a class-flatten verb: test classes become module-level functions, refusing unless every body, decorator and docstring is unchanged"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4805
+2026-12-27T19:14:05Z  status W4806 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T19:27:34Z  interrupt W4831 minted    -         "commit_gauge ships the in-flight and queued counts as a heartbeat while a gate runs, so a long gate reads true on an instant query and a dead holder is reaped to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4646
+2026-12-27T19:27:41Z  interrupt W4832 minted    -         "commit_gauge takes its namespace from the repository's declared name and no test pushes to the real store, so the repo=repo series (453 samples in seven days) stops"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4646
+2026-12-27T20:19:15Z  interrupt W4833 minted    -         "treeio's mypy target names pygit2 as its own runtime requirement, the runner prepends only what a target names to MYPYPATH, and treeio's hand pygit2 stub pair goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4817
+2026-12-27T20:19:19Z  interrupt W4834 minted    -         "otlp types its protobuf seam through types-protobuf or one typed module over json_format, so otlp's hand stubs and their ignores go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4817
+2026-12-27T20:19:23Z  interrupt W4835 minted    -         "cvdcore reaches numpy through one typed seam module and colorspacious through a stub, so its stubs/numpy mirror and its ignore go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4817
+2026-12-27T20:35:38Z  status W3350 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T20:35:52Z  status W4717 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T20:36:09Z  status W3362 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T20:36:28Z  status W4787 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T20:36:40Z  status W4804 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T20:36:54Z  status W4278 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T20:38:21Z  interrupt W4836 minted    -         "A venv sync that leaves a directory dependency stale at an unchanged version cannot happen silently: the recipe's tool rebuilds it or refuses while an installed file differs from its source"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4278
+2026-12-27T21:07:27Z  status W4277 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T21:38:35Z  interrupt W4837 minted    -         "stackmutants dists_of names only top-level directories, so a repo whose dist is its root never has its mutants.regex linted at submit"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3246
+2026-12-27T21:38:42Z  interrupt W4838 minted    -         "retire the scratch declared-mutant checker: a pre-check is the lander's own mutation lint plus the real mutate_runner per label, never a second reading of mutants.regex"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4822
+2026-12-27T21:58:54Z  interrupt W4839 minted    -         "check_ruff selector_check asks ruff for a rule name through mikemol.procrun.capture, so its subprocess import and call go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4807
+2026-12-27T21:59:00Z  interrupt W4840 minted    -         "check_ratchet refusal_check runs the ratchet CLI through mikemol.procrun.capture with RUFF_BIN in its environment, so its subprocess import and call go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4807
+2026-12-27T21:59:07Z  interrupt W4841 minted    -         "bep_probe asks the host query tool through mikemol.procrun.capture, so its subprocess import and call go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4807
+2026-12-27T21:59:22Z  status W4807 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

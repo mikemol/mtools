@@ -173,6 +173,17 @@ One sha across all specs is what you want anyway: the distributions are develope
 together, so a set taken from one commit is a set that passed one gate. Move the pin by editing
 every spec to one new sha.
 
+## A sibling a distribution pins inside itself lags it by one commit
+
+Some distributions pin a sibling at a commit inside their own `pyproject.toml`. One commit cannot
+contain its own sha, so a distribution at commit X pins its sibling at a commit before X: the
+sibling it brings always lags it by one commit. Name such a distribution alone, and let its pin
+bring the sibling at the sha it was tested with. Do not also name the sibling in your own
+`pyproject.toml` at another commit: moving every pin to one new sha would then split the sibling
+into two commits, and uv refuses two specs of one repository at different URLs. This is the rule
+the maintainers adopted on 2026-12-19 (mtools:W3465, W2945); the `One sha across every spec` rule
+above holds for the distributions you name yourself.
+
 ## Why a PEP 508 direct reference and not `[tool.uv.sources]`
 
 `[tool.uv.sources]` is uv-only and is **dropped from wheel metadata**, so a package that depends on
