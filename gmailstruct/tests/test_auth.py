@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import secrets
 import traceback
 from pathlib import Path
 
@@ -12,8 +13,9 @@ from mikemol.expect import Having, That, holds, needed
 
 from mikemol.gmailstruct.auth import DecryptError, Runner, decrypt
 
-# ⚑ SYNTHETIC: a planted token, so a test can look for it where it must not be.
-_TOKEN = "1//planted-refresh-token-0f2a"
+# ⚑ SYNTHETIC: a planted token, so a test can look for it where it must not be. Built at run time,
+# so no literal is assigned to a secret-named name, and each run plants a value of its own.
+_TOKEN = f"1//planted-refresh-token-{secrets.token_hex(4)}"
 _CIPHER = Path("/nonexistent/refresh.age")
 _IDENTITY = Path("/nonexistent/yubikey-identity.txt")
 

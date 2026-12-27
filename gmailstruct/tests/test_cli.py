@@ -7,6 +7,7 @@ from __future__ import annotations
 import base64
 import http.client
 import json
+import secrets
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import TYPE_CHECKING, override
@@ -22,10 +23,11 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-# ⚑ SYNTHETIC: planted values, so a test can look for them where they must not be.
-_REFRESH = "1//planted-refresh-token-0f2a"
-_SECRET = "planted-client-secret-77c1"
-_CODE = "4/planted-auth-code-5d3e"
+# ⚑ SYNTHETIC: planted values, so a test can look for them where they must not be. Built at run
+# time, so no literal is assigned to a secret-named name, and each run plants values of its own.
+_REFRESH = f"1//planted-refresh-token-{secrets.token_hex(4)}"
+_SECRET = f"planted-client-secret-{secrets.token_hex(4)}"
+_CODE = f"4/planted-auth-code-{secrets.token_hex(4)}"
 _OK = 200
 _BAD_REQUEST = 400
 # ⚑ EVERY WAIT HERE IS BOUNDED, UNDER ANY ONE MUTATION. Helper threads are daemons joined with a
@@ -264,7 +266,7 @@ def test_get_bearer_sends_the_access_token_as_a_bearer_header() -> None:
     That((status, body)).equals((_OK, b'{"auth": "Bearer ya29.a"}'))
 
 
-_ACCESS = "ya29.planted-access-token-91be"
+_ACCESS = f"ya29.planted-access-token-{secrets.token_hex(4)}"
 
 
 def _decrypted(argv: list[str]) -> tuple[int, bytes, bytes]:

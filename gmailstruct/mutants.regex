@@ -7,7 +7,7 @@
 # moves). A line that stops matching is a STALE declaration and fails the grid as UNAPPLIED.
 # A pattern cannot hold a literal pipe: use \S or %7C.
 #
-# records.py, fetch.py and auth.py. cli and consent are not declared yet.
+# records.py, fetch.py, auth.py, and the leak arms of consent.py and cli.py (W4825).
 
 # records.py `message`: two fields may be absent and only two, a present field of the wrong type is
 # always Unreadable, and an Unreadable keeps the id when one was readable.
@@ -95,3 +95,10 @@ src/mikemol/gmailstruct/auth.py|exchange-body-not-an-object-trusted|if isinstanc
 src/mikemol/gmailstruct/auth.py|missing-fields-accepted|if not isinstance\(token, str\) or not token or not isinstance\(expires, int\):|if False:|def=exchange
 src/mikemol/gmailstruct/auth.py|empty-access-token-accepted| or not token or not isinstance\(expires, int\)| or not isinstance(expires, int)|def=exchange
 src/mikemol/gmailstruct/auth.py|expiry-not-required| or not isinstance\(expires, int\):|:|def=exchange
+
+# consent.py and cli.py (W4825): the planted values are random per run, so these show the arms still
+# catch a leak. Each plants the secret-bearing text into an exception message, the way a plausible
+# edit that "makes the error more helpful" would; the arm must fail on the exact planted value.
+src/mikemol/gmailstruct/consent.py|failed-exchange-quotes-the-body|HTTP \{status\}"|HTTP {status} {body!r}"|def=_redeem
+src/mikemol/gmailstruct/consent.py|client-json-error-quotes-the-file|msg = "the client JSON is not JSON"|msg = f"the client JSON is not JSON: {text}"|def=read_client
+src/mikemol/gmailstruct/cli.py|failed-age-quotes-the-token|\(exit \{proc\.returncode\}\)"|(exit {proc.returncode}) {token}"|def=age_encrypt.encrypt

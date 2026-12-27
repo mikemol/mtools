@@ -7,6 +7,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import secrets
 import traceback
 from urllib.parse import parse_qs, urlsplit
 
@@ -16,10 +17,11 @@ from mikemol.expect import Having, That
 from mikemol.gmailstruct.auth import OAUTH_ENDPOINT
 from mikemol.gmailstruct.consent import SCOPE, ConsentError, consent, pkce, read_client
 
-# ⚑ SYNTHETIC: planted values, so a test can look for them where they must not be.
-_SECRET = "planted-client-secret-77c1"
-_REFRESH = "1//planted-refresh-token-0f2a"
-_CODE = "4/planted-auth-code-5d3e"
+# ⚑ SYNTHETIC: planted values, so a test can look for them where they must not be. Built at run
+# time, so no literal is assigned to a secret-named name, and each run plants values of its own.
+_SECRET = f"planted-client-secret-{secrets.token_hex(4)}"
+_REFRESH = f"1//planted-refresh-token-{secrets.token_hex(4)}"
+_CODE = f"4/planted-auth-code-{secrets.token_hex(4)}"
 _CLIENT = "123.apps.googleusercontent.com"
 _REDIRECT = "http://127.0.0.1:8765"
 _OK = 200

@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import secrets
 import traceback
 
 import pytest
@@ -12,10 +13,11 @@ from mikemol.expect import Having, That
 
 from mikemol.gmailstruct.auth import OAUTH_ENDPOINT, ExchangeError, Poster, exchange
 
-# ⚑ SYNTHETIC: planted values, so a test can look for them where they must not be.
-_REFRESH = "1//planted-refresh-token-0f2a"
-_SECRET = "planted-client-secret-77c1"
-_ACCESS = "ya29.planted-access-token-91be"
+# ⚑ SYNTHETIC: planted values, so a test can look for them where they must not be. Built at run
+# time, so no literal is assigned to a secret-named name, and each run plants values of its own.
+_REFRESH = f"1//planted-refresh-token-{secrets.token_hex(4)}"
+_SECRET = f"planted-client-secret-{secrets.token_hex(4)}"
+_ACCESS = f"ya29.planted-access-token-{secrets.token_hex(4)}"
 _CLIENT = "123.apps.googleusercontent.com"
 _OK = 200
 _BAD_REQUEST = 400
