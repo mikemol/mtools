@@ -10,6 +10,7 @@ does not).
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.pytestspec import plugin
 
@@ -109,17 +110,17 @@ _LIVE_CASES = """[
 
 def test_a_rego_file_is_claimed() -> None:
     """A `.rego` file is a spec the plugin claims."""
-    assert plugin.claims(Path("specs/guarded.rego"))
+    needed(plugin.claims(Path("specs/guarded.rego")))
 
 
 def test_opa_test_file_is_not_claimed() -> None:
     """A `_test.rego` file is opa's own unit test, run by `opa test`, not a spec."""
-    assert not plugin.claims(Path("specs/guarded_test.rego"))
+    holds(not plugin.claims(Path("specs/guarded_test.rego")))
 
 
 def test_python_file_is_not_claimed() -> None:
     """A `.py` file is left to pytest's own collector."""
-    assert not plugin.claims(Path("tests/test_plugin.py"))
+    holds(not plugin.claims(Path("tests/test_plugin.py")))
 
 
 def test_each_verdict_maps_to_its_outcome(pytester: pytest.Pytester) -> None:
@@ -272,7 +273,7 @@ def test_opa_test_file_collects_nothing(pytester: pytest.Pytester) -> None:
     """A lone `_test.rego` (opa's own unit test) collects no items."""
     pytester.makefile(".rego", spec_test="package s_test\n")
     result = pytester.runpytest(*_LOAD)
-    assert result.ret == pytest.ExitCode.NO_TESTS_COLLECTED
+    That(result.ret).equals(pytest.ExitCode.NO_TESTS_COLLECTED)
 
 
 _DISPOSED = """[
@@ -413,12 +414,12 @@ def _marked(pytester: pytest.Pytester, *flags: str) -> bool:
 
 def test_declared_case_runs_its_adapter_by_default(pytester: pytest.Pytester) -> None:
     """By default a declared unmeasured case is evaluated, so its adapter runs (W227 (a))."""
-    assert _marked(pytester)
+    needed(_marked(pytester))
 
 
 def test_skip_declared_never_runs_the_adapter(pytester: pytest.Pytester) -> None:
     """Under --skip-declared a declared unmeasured case never reaches its adapter."""
-    assert not _marked(pytester, "--skip-declared")
+    holds(not _marked(pytester, "--skip-declared"))
 
 
 # Both an origin and a port, each leaving its own mark.
@@ -461,14 +462,14 @@ def _not_ported_under(pytester: pytest.Pytester, impl: str) -> tuple[bool, pytes
 def test_do_not_port_still_measures_the_origin(pytester: pytest.Pytester) -> None:
     """A do-not-port case is a decision about the PORT: the origin is still run (W459)."""
     ran, result = _not_ported_under(pytester, "reference")
-    assert ran
+    needed(ran)
     result.assert_outcomes(passed=1)
 
 
 def test_do_not_port_is_deselected_for_a_port(pytester: pytest.Pytester) -> None:
     """Under any implementation but the origin, a do-not-port case is deselected and counted."""
     ran, result = _not_ported_under(pytester, "subject")
-    assert not ran
+    holds(not ran)
     result.assert_outcomes(deselected=1)
 
 
@@ -504,7 +505,7 @@ def _run_twice(pytester: pytest.Pytester, conftest: str) -> tuple[bool, pytest.R
 def test_a_keyed_result_is_reused_and_counted(pytester: pytest.Pytester) -> None:
     """Under a conftest's key the second run reuses the result, and says so as `cached=1`."""
     ran, result = _run_twice(pytester, _KEYED)
-    assert not ran
+    holds(not ran)
     result.assert_outcomes(passed=1)
     result.stdout.fnmatch_lines(["*admitted=1 *cached=1"])
 
@@ -512,7 +513,7 @@ def test_a_keyed_result_is_reused_and_counted(pytester: pytest.Pytester) -> None
 def test_an_unkeyed_result_is_never_reused(pytester: pytest.Pytester) -> None:
     """With no conftest key, `--result-cache` caches nothing: the adapter runs every time."""
     ran, result = _run_twice(pytester, _MARKING)
-    assert ran
+    needed(ran)
     result.stdout.fnmatch_lines(["*cached=0"])
 
 

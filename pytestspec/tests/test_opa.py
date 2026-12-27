@@ -10,6 +10,7 @@ stand-in records what it was sent and answers what the test says.
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.pytestspec import opa
 from mikemol.pytestspec.spec import Case, SpecDataError, Verdict
@@ -67,32 +68,32 @@ def _spec(tmp_path: Path) -> Path:
 
 def test_an_admitted_result_carries_no_deny_or_withheld() -> None:
     """Empty `deny` and `withheld` sets parse to the admitted verdict."""
-    assert opa.verdict_from(_ADMITTED) == Verdict()
+    That(opa.verdict_from(_ADMITTED)).equals(Verdict())
 
 
 def test_deny_messages_parse_sorted() -> None:
     """A Rego set has no order, so its messages are sorted before comparison."""
     out = '{"result": [{"expressions": [{"value": {"deny": ["b", "a"]}}]}]}'
-    assert opa.verdict_from(out) == Verdict(deny=("a", "b"))
+    That(opa.verdict_from(out)).equals(Verdict(deny=("a", "b")))
 
 
 def test_withheld_messages_are_read_from_their_own_key() -> None:
     """The withheld half is the `withheld` set, not a copy of `deny`."""
     out = '{"result": [{"expressions": [{"value": {"deny": [], "withheld": ["w2", "w1"]}}]}]}'
-    assert opa.verdict_from(out) == Verdict(withheld=("w1", "w2"))
+    That(opa.verdict_from(out)).equals(Verdict(withheld=("w1", "w2")))
 
 
 def test_a_set_that_is_not_a_list_reads_as_no_messages() -> None:
     """A string where a set belongs is not iterated into characters; it reads as none."""
     out = '{"result": [{"expressions": [{"value": {"deny": "ab"}}]}]}'
-    assert opa.verdict_from(out) == Verdict()
+    That(opa.verdict_from(out)).equals(Verdict())
 
 
 def test_empty_result_is_withheld_not_admitted() -> None:
     """An empty result object (the package is undefined) is WITHHELD: nothing was measured."""
     verdict = opa.verdict_from("{}")
-    assert verdict.withheld
-    assert not verdict.deny
+    needed(verdict.withheld)
+    holds(not verdict.deny)
 
 
 @pytest.mark.parametrize(
@@ -108,22 +109,22 @@ def test_empty_result_is_withheld_not_admitted() -> None:
 def test_a_document_of_the_wrong_shape_is_withheld_and_never_raises(text: str) -> None:
     """Every step of the walk to the package document tolerates a value of the wrong shape."""
     verdict = opa.verdict_from(text)
-    assert verdict.withheld
-    assert not verdict.deny
+    needed(verdict.withheld)
+    holds(not verdict.deny)
 
 
 def test_a_package_without_deny_is_withheld() -> None:
     """A package document with no `deny` key (no rule could deny) is WITHHELD, not admitted."""
     verdict = opa.verdict_from('{"result": [{"expressions": [{"value": {}}]}]}')
-    assert verdict.withheld
-    assert not verdict.deny
+    needed(verdict.withheld)
+    holds(not verdict.deny)
 
 
 def test_package_is_read_from_the_spec(tmp_path: Path) -> None:
     """The query path is the spec's own `package` line."""
     spec = tmp_path / "s.rego"
     spec.write_text("# c\npackage pycodemod.guarded\n", encoding="utf-8")
-    assert opa.package_of(spec) == "pycodemod.guarded"
+    That(opa.package_of(spec)).equals("pycodemod.guarded")
 
 
 def test_spec_without_package_is_refused(tmp_path: Path) -> None:
@@ -153,7 +154,7 @@ def test_pinned_version_opa_is_accepted(monkeypatch: pytest.MonkeyPatch, tmp_pat
     """The pinned version resolves to its absolute path (the P-arm of the version check)."""
     _fake_opa(tmp_path, opa.PINNED)
     monkeypatch.setenv("PATH", str(tmp_path))
-    assert opa.resolve() == str(tmp_path / "opa")
+    That(opa.resolve()).equals(str(tmp_path / "opa"))
 
 
 def test_an_opa_whose_version_command_fails_is_refused_though_it_prints_the_pin(
@@ -180,20 +181,22 @@ def test_the_case_goes_on_stdin_and_the_spec_package_is_queried(tmp_path: Path) 
     shared = tmp_path / "shared.rego"
     script = _scripted_opa(tmp_path, out=_ADMITTED)
     evaluate = opa.evaluator(str(script), (shared,))
-    assert evaluate(spec, _CASE) == Verdict()
-    assert (tmp_path / "stdin").read_text(encoding="utf-8") == '{"case": "c"}'
+    That(evaluate(spec, _CASE)).equals(Verdict())
+    That((tmp_path / "stdin").read_text(encoding="utf-8")).equals('{"case": "c"}')
     args = (tmp_path / "args").read_text(encoding="utf-8").splitlines()
-    assert args == [
-        "eval",
-        "--format",
-        "json",
-        "--stdin-input",
-        "--data",
-        str(spec),
-        "--data",
-        str(shared),
-        "data.a.b",
-    ]
+    That(args).equals(
+        [
+            "eval",
+            "--format",
+            "json",
+            "--stdin-input",
+            "--data",
+            str(spec),
+            "--data",
+            str(shared),
+            "data.a.b",
+        ]
+    )
 
 
 def test_a_failed_eval_reports_stderr_on_one_line_cut_short(tmp_path: Path) -> None:
@@ -204,10 +207,10 @@ def test_a_failed_eval_reports_stderr_on_one_line_cut_short(tmp_path: Path) -> N
         evaluate(_spec(tmp_path), _CASE)
     text = str(info.value)
     prefix = "opa eval exit 2: "
-    assert text.startswith(prefix + "bad thing x")
-    assert "\n" not in text
-    assert "ignored" not in text
-    assert len(text) == len(prefix) + _CUT
+    needed(text.startswith(prefix + "bad thing x"))
+    Having(text).lacks("\n")
+    Having(text).lacks("ignored")
+    That(len(text)).equals(len(prefix) + _CUT)
 
 
 def test_a_failed_eval_with_an_empty_stderr_reports_stdout(tmp_path: Path) -> None:
@@ -216,4 +219,4 @@ def test_a_failed_eval_with_an_empty_stderr_reports_stdout(tmp_path: Path) -> No
     evaluate = opa.evaluator(str(script))
     with pytest.raises(opa.OpaUnavailableError) as info:
         evaluate(_spec(tmp_path), _CASE)
-    assert str(info.value) == "opa eval exit 2: rego_type_error"
+    That(str(info.value)).equals("opa eval exit 2: rego_type_error")

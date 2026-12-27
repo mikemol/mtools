@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Literal, Protocol, cast
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.pytestspec import outcomes, plugin
 from mikemol.pytestspec.spec import DO_NOT_PORT, SpecDataError
@@ -202,13 +203,13 @@ def _report(
 
 def test_a_rego_file_is_a_spec() -> None:
     """A `.rego` file is collected as a spec."""
-    assert plugin.claims(Path("a.rego"))
+    needed(plugin.claims(Path("a.rego")))
 
 
 @pytest.mark.parametrize("name", ["a_test.rego", "a.py", "rego"])
 def test_opas_own_test_files_and_other_files_are_not_specs(name: str) -> None:
     """A `_test.rego` is opa's unit test of a spec, and anything not `.rego` is not a spec."""
-    assert not plugin.claims(Path(name))
+    holds(not plugin.claims(Path(name)))
 
 
 # --- the declared data paths -------------------------------------------------------------------
@@ -217,13 +218,13 @@ def test_opas_own_test_files_and_other_files_are_not_specs(name: str) -> None:
 def test_data_paths_are_the_declared_paths_and_skip_what_is_not_a_path(tmp_path: Path) -> None:
     """Only a Path entry of the ini list is a data path; a string entry is dropped."""
     config = _Config(ini={plugin.DATA_INI: [tmp_path, "text"]})
-    assert plugin.data_paths(_as(config)) == (tmp_path,)
+    That(plugin.data_paths(_as(config))).equals((tmp_path,))
 
 
 def test_no_declared_data_is_no_data_paths() -> None:
     """An ini key that is unset or not a list declares nothing."""
-    assert plugin.data_paths(_as(_Config())) == ()
-    assert plugin.data_paths(_as(_Config(ini={plugin.DATA_INI: "text"}))) == ()
+    That(plugin.data_paths(_as(_Config()))).equals(())
+    That(plugin.data_paths(_as(_Config(ini={plugin.DATA_INI: "text"})))).equals(())
 
 
 def test_a_declared_path_that_does_not_exist_is_refused_and_named(tmp_path: Path) -> None:
@@ -231,7 +232,7 @@ def test_a_declared_path_that_does_not_exist_is_refused_and_named(tmp_path: Path
     config = _Config(ini={plugin.DATA_INI: [tmp_path / "x", tmp_path, tmp_path / "y"]})
     with pytest.raises(SpecDataError) as info:
         plugin.data_paths(_as(config))
-    assert str(info.value).endswith(f"does not exist: {tmp_path / 'x'}, {tmp_path / 'y'}")
+    needed(str(info.value).endswith(f"does not exist: {tmp_path / 'x'}, {tmp_path / 'y'}"))
 
 
 # --- registration ------------------------------------------------------------------------------
@@ -240,12 +241,11 @@ def test_a_declared_path_that_does_not_exist_is_refused_and_named(tmp_path: Path
 def test_the_differential_counter_is_always_registered_and_the_merge_only_under_xdist() -> None:
     """The xdist merge implements a hook only xdist declares, so it is registered only with it."""
     alone = _configured()
-    assert sorted(alone.pluginmanager.registered) == ["pytestspec-differential"]
+    That(sorted(alone.pluginmanager.registered)).equals(["pytestspec-differential"])
     both = _configured(xdist=True)
-    assert sorted(both.pluginmanager.registered) == [
-        "pytestspec-differential",
-        "pytestspec-xdist-merge",
-    ]
+    That(sorted(both.pluginmanager.registered)).equals(
+        ["pytestspec-differential", "pytestspec-xdist-merge"]
+    )
 
 
 # --- the differential counter ------------------------------------------------------------------
@@ -257,8 +257,8 @@ def test_a_call_report_is_counted_under_the_column_it_recorded() -> None:
     tallies = _open(config, _SPEC)
     props: list[tuple[str, object]] = [(plugin.OUTCOME, outcomes.REFUSED)]
     _counting(config).pytest_runtest_logreport(_report("call", "passed", props))
-    assert tallies[_SPEC][outcomes.REFUSED] == 1
-    assert sum(tallies[_SPEC].values()) == 1
+    That(tallies[_SPEC][outcomes.REFUSED]).equals(1)
+    That(sum(tallies[_SPEC].values())).equals(1)
 
 
 def test_a_passing_setup_or_teardown_decides_nothing() -> None:
@@ -267,7 +267,7 @@ def test_a_passing_setup_or_teardown_decides_nothing() -> None:
     tallies = _open(config, _SPEC)
     _counting(config).pytest_runtest_logreport(_report("setup", "passed"))
     _counting(config).pytest_runtest_logreport(_report("teardown", "passed"))
-    assert not any(tallies[_SPEC].values())
+    holds(not any(tallies[_SPEC].values()))
 
 
 def test_a_failed_setup_is_unmeasured_whatever_it_carries() -> None:
@@ -276,8 +276,8 @@ def test_a_failed_setup_is_unmeasured_whatever_it_carries() -> None:
     tallies = _open(config, _SPEC)
     props: list[tuple[str, object]] = [(plugin.OUTCOME, outcomes.ADMITTED)]
     _counting(config).pytest_runtest_logreport(_report("setup", "failed", props))
-    assert tallies[_SPEC][outcomes.UNMEASURED_COLUMN] == 1
-    assert tallies[_SPEC][outcomes.ADMITTED] == 0
+    That(tallies[_SPEC][outcomes.UNMEASURED_COLUMN]).equals(1)
+    That(tallies[_SPEC][outcomes.ADMITTED]).equals(0)
 
 
 @pytest.mark.parametrize("props", [None, [(plugin.OUTCOME, _FIVE)]])
@@ -286,7 +286,7 @@ def test_a_call_with_no_usable_column_is_unmeasured(props: list[tuple[str, objec
     config = _configured()
     tallies = _open(config, _SPEC)
     _counting(config).pytest_runtest_logreport(_report("call", "failed", props))
-    assert tallies[_SPEC][outcomes.UNMEASURED_COLUMN] == 1
+    That(tallies[_SPEC][outcomes.UNMEASURED_COLUMN]).equals(1)
 
 
 def test_a_forwarded_report_is_not_counted_again() -> None:
@@ -299,7 +299,7 @@ def test_a_forwarded_report_is_not_counted_again() -> None:
         _NODE, where, _NO_KEYWORDS, "passed", None, "call", user_properties=props
     )
     _counting(config).pytest_runtest_logreport(forwarded)
-    assert not any(tallies[_SPEC].values())
+    holds(not any(tallies[_SPEC].values()))
 
 
 def test_a_report_for_no_spec_is_ignored() -> None:
@@ -307,7 +307,7 @@ def test_a_report_for_no_spec_is_ignored() -> None:
     config = _configured()
     tallies = _open(config, "other.rego")
     _counting(config).pytest_runtest_logreport(_report("call", "failed"))
-    assert not any(tallies["other.rego"].values())
+    holds(not any(tallies["other.rego"].values()))
 
 
 def test_a_worker_hands_over_a_copy_of_its_tallies() -> None:
@@ -319,7 +319,7 @@ def test_a_worker_hands_over_a_copy_of_its_tallies() -> None:
     _counting(config).pytest_sessionfinish()
     tallies[_SPEC][outcomes.ADMITTED] = _SEVEN
     handed = cast("dict[str, dict[str, dict[str, int]]]", config.workeroutput)[_WORKER_KEY]
-    assert handed[_SPEC][outcomes.ADMITTED] == _THREE
+    That(handed[_SPEC][outcomes.ADMITTED]).equals(_THREE)
 
 
 def test_a_session_that_is_no_worker_hands_nothing_over() -> None:
@@ -328,7 +328,7 @@ def test_a_session_that_is_no_worker_hands_nothing_over() -> None:
     _open(config, _SPEC)
     config.workeroutput = ["not", "a", "dict"]
     _counting(config).pytest_sessionfinish()
-    assert config.workeroutput == ["not", "a", "dict"]
+    That(config.workeroutput).equals(["not", "a", "dict"])
 
 
 def test_the_differential_line_is_one_row_per_spec_in_name_order() -> None:
@@ -338,15 +338,14 @@ def test_the_differential_line_is_one_row_per_spec_in_name_order() -> None:
     writer = _Writer()
     _counting(config).pytest_terminal_summary(cast("pytest.TerminalReporter", writer))
     zeros = " ".join(f"{column}=0" for column in plugin.COLUMNS)
-    assert writer.lines == [
-        f"pytestspec: a.rego impl=port {zeros}",
-        f"pytestspec: b.rego impl=port {zeros}",
-    ]
+    That(writer.lines).equals(
+        [f"pytestspec: a.rego impl=port {zeros}", f"pytestspec: b.rego impl=port {zeros}"]
+    )
     bare = _configured()
     _open(bare, "a.rego")
     plain = _Writer()
     _counting(bare).pytest_terminal_summary(cast("pytest.TerminalReporter", plain))
-    assert plain.lines == [f"pytestspec: a.rego impl=as-written {zeros}"]
+    That(plain.lines).equals([f"pytestspec: a.rego impl=as-written {zeros}"])
 
 
 # --- the xdist merge ---------------------------------------------------------------------------
@@ -371,9 +370,9 @@ def test_declarations_are_taken_once_and_outcomes_are_summed_across_workers() ->
     merge.pytest_testnodedown(first)
     merge.pytest_testnodedown(second)
     merged = config.stash[plugin.TALLY][_SPEC]
-    assert merged[DO_NOT_PORT] == _TWO
-    assert merged[plugin.CACHED] == _FIVE
-    assert merged[outcomes.ADMITTED] == _SEVEN
+    That(merged[DO_NOT_PORT]).equals(_TWO)
+    That(merged[plugin.CACHED]).equals(_FIVE)
+    That(merged[outcomes.ADMITTED]).equals(_SEVEN)
 
 
 def test_a_column_a_worker_did_not_report_adds_nothing() -> None:
@@ -381,8 +380,8 @@ def test_a_column_a_worker_did_not_report_adds_nothing() -> None:
     config = _configured(xdist=True)
     _merging(config).pytest_testnodedown(_worker(**{outcomes.ADMITTED: 1}))
     merged = config.stash[plugin.TALLY][_SPEC]
-    assert merged[outcomes.ADMITTED] == 1
-    assert merged[DO_NOT_PORT] == 0
+    That(merged[outcomes.ADMITTED]).equals(1)
+    That(merged[DO_NOT_PORT]).equals(0)
 
 
 @pytest.mark.parametrize("output", [None, [1], {}, {_WORKER_KEY: "text"}])
@@ -390,4 +389,4 @@ def test_a_worker_that_handed_over_no_tally_merges_nothing(output: object) -> No
     """No output, output that is no object, or a tally that is no object leaves the merge alone."""
     config = _configured(xdist=True)
     _merging(config).pytest_testnodedown(_Node(output))
-    assert plugin.TALLY not in config.stash or not config.stash[plugin.TALLY]
+    needed(plugin.TALLY not in config.stash or not config.stash[plugin.TALLY])

@@ -9,6 +9,7 @@ or nothing. Each is driven directly here.
 """
 
 import pytest
+from mikemol.expect import That, needed, present
 
 from mikemol.pytestspec.spec import (
     Case,
@@ -38,8 +39,8 @@ def _case(**fields: object) -> Case:
 
 def test_a_rule_id_is_the_stripped_token_before_the_first_colon() -> None:
     """Spaces around the id are dropped, and a later colon belongs to the message."""
-    assert rule_id("  S0 : a: b") == "S0"
-    assert rule_id("bare") == "bare"
+    That(rule_id("  S0 : a: b")).equals("S0")
+    That(rule_id("bare")).equals("bare")
 
 
 def test_an_unknown_expect_key_is_named_beside_a_good_one() -> None:
@@ -51,38 +52,38 @@ def test_an_unknown_expect_key_is_named_beside_a_good_one() -> None:
 def test_missing_ids_are_listed_in_sorted_order() -> None:
     """Several missing ids read as a sorted list, however the set happens to iterate."""
     failure = judge(Verdict(), Expect(deny=frozenset(_IDS)))
-    assert failure == "DENY MISMATCH: missing A, B, C, D, E, F; unexpected none"
+    That(failure).equals("DENY MISMATCH: missing A, B, C, D, E, F; unexpected none")
 
 
 def test_unexpected_ids_are_listed_in_sorted_order() -> None:
     """Several unexpected ids read as a sorted list, however the set happens to iterate."""
     denied = Verdict(deny=tuple(f"{i}: x" for i in reversed(_IDS)))
     failure = judge(denied, Expect(withheld=frozenset({"W"})))
-    assert failure is not None
-    assert failure.startswith("DENY MISMATCH: missing none; unexpected A, B, C, D, E, F")
+    failure = present(failure)
+    needed(failure.startswith("DENY MISMATCH: missing none; unexpected A, B, C, D, E, F"))
 
 
 def test_withheld_messages_are_joined_with_semicolons() -> None:
     """Every withheld reason is kept, separated, in the unmeasured failure."""
     failure = judge(Verdict(withheld=("a", "b")))
-    assert failure == "UNMEASURED (withheld, not passed): a; b"
+    That(failure).equals("UNMEASURED (withheld, not passed): a; b")
 
 
 def test_a_case_that_declares_no_disposition_has_none() -> None:
     """The absence of a disposition is None, not a refusal."""
-    assert disposition_of("c", _case(), _NAMES) is None
+    That(disposition_of("c", _case(), _NAMES)).is_same(None)
 
 
 def test_a_disposition_that_is_not_port_fix_carries_no_pair() -> None:
     """Do-not-port and unmeasured keep their reason and have no `pairs_with`."""
     declared = _case(disposition="unmeasured", reason="why")
-    assert disposition_of("c", declared, _NAMES) == Disposition("unmeasured", "why")
+    That(disposition_of("c", declared, _NAMES)).equals(Disposition("unmeasured", "why"))
 
 
 def test_a_port_fix_keeps_the_case_it_pairs_with() -> None:
     """The origin's pinning case is carried on the disposition."""
     declared = _case(disposition="port-fix", reason="why", pairs_with="o")
-    assert disposition_of("c", declared, _NAMES) == Disposition("port-fix", "why", "o")
+    That(disposition_of("c", declared, _NAMES)).equals(Disposition("port-fix", "why", "o"))
 
 
 @pytest.mark.parametrize("pair", ["c", "zzz", None, 5])

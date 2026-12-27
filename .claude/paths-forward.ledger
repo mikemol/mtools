@@ -13775,3 +13775,74 @@
 2026-12-27T01:59:17Z  status W3347 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-27T02:05:20Z  interrupt W4768 minted    -         "marks test_writer's peer-directory snapshot races git's background maintenance, whose lock file is in the before-image and gone after"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4755
 2026-12-27T02:14:15Z  status W4768 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T02:18:59Z  status W3348 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T02:20:02Z  interrupt W4769 minted    -         "subagent_guard reads an authorisation by meaning: a negated swarm admits nothing and a list-content typed turn is read for its text (github:W377 item 1)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3348
+2026-12-27T02:20:02Z  interrupt W4770 minted    -         "subagent_guard keeps an admission record per session so two same-turn Agent calls cannot both pass a limit of one (github:W377 item 2)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3348
+2026-12-27T02:20:02Z  interrupt W4771 minted    -         "subagent_guard states its 256 KB transcript window as a limit beside the hook and plants the case where the human turn is pushed out (github:W377 item 3)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3348
+2026-12-27T02:20:13Z  interrupt W4772 minted    -         "shellcheck and pycheck state, next to the hook, that a file written through Bash is not held to their Edit and Write checks, or close the gap (github:W377)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3348
+2026-12-27T02:40:11Z  status W4761 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T03:02:49Z  interrupt W4773 minted    -         "Record the suppression population as a baseline file naming each tracked .py with its count, the four today, and say which kind the census reads it as"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4761
+2026-12-27T03:02:49Z  interrupt W4774 minted    -         "Census suppression_rows emits a row per tracked .py with a nonzero count, a value-0 row per baseline key now at 0 and a gone row per untracked key"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4761
+2026-12-27T03:02:49Z  interrupt W4775 minted    -         "Pay the mdstruct verify.py suppressions: import tempfile at the module top and delete the two inner imports, the row falling 4 to 2"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4761
+2026-12-27T03:02:49Z  interrupt W4776 minted    -         "Pay the hooks test_checkers.py hardcoded-temp-file suppression by building the checker path from the tmp_path fixture at its seven use sites"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4761
+2026-12-27T03:02:49Z  interrupt W4777 minted    -         "Read the fence core.py no-shell suppression and pay it or record why os.execvpe needs it, last of the three"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4761
+2026-12-27T03:02:59Z  status W4774 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T03:03:03Z  status W4775 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T03:03:07Z  status W4776 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T03:03:11Z  status W4777 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T03:06:28Z  status W4773 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T03:09:40Z  interrupt W4778 minted    -         "A gate refuses a stack that adds a ratchet baseline file with no birth entry in rebaselines.json and no paydown card touching it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4773
+2026-12-27T03:11:25Z  interrupt W4779 minted    -         "Express the *.py suppression key retiring as renamed-to suppression-baseline.json at an equal sum of 4, under the 2026-12-22 glob-to-enumeration ruling"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4773
+2026-12-27T03:11:39Z  status W4773 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T03:18:06Z  interrupt W4780 minted    -         "Declare every mtools ratchet in ratchets.json instead of guessing by file name, 81 declarations, with W4778's birth gate made mandatory"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4779
+2026-12-27T03:18:26Z  status W4779 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T03:28:24Z  interrupt W4781 minted    -         "A check that suppression-baseline.json lists exactly the suppressions the tracked Python sources carry, one entry each, so the baseline stays a measurement"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4773
+2026-12-27T03:48:49Z  status W4779 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T03:49:38Z  interrupt W4782 minted    -         "The pace guard credits a stack that retires an owed key as renamed-to a path it carries when the successor at the tip is below the key's base value"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4779
+2026-12-27T03:51:44Z  status W4782 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T03:59:10Z  status W4782 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T04:23:09Z  interrupt W4783 minted    -         "The pace guard asks mikemol-ratchet for a successor's count through a text-reading mode, so hooks' copy of kinds.value_of goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4782
+2026-12-27T04:33:19Z  status W4731 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T04:39:56Z  status W3350 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T04:47:09Z  status W3351 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T04:50:19Z  interrupt W4784 minted    -         "work_claims labels a claim by the checkout basename, so two repos of one name collide and two worktrees of one repo do not: derive the label from the git common dir"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3351
+2026-12-27T04:50:19Z  interrupt W4785 minted    -         "work_claims bounds its fence calls by a 5 s and a 1 s timeout: say which the harness imposes and which are chosen, and bound by progress, not wall time (cf github:W378)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3351
+2026-12-27T04:50:19Z  interrupt W4786 minted    -         "work_claims owns a claim by the nearest claude process in /proc, so another harness claims nothing: write the limit next to the code and card a harness-neutral session identity"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3351
+2026-12-27T04:50:28Z  interrupt W4787 minted    -         "build_failure says no invocation id was found for a failed bazel build, and a hook crash exits 1 apart from a report's 2, each with a planted case and the limit written beside the code"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3351
+2026-12-27T04:50:48Z  status W4787 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T04:53:03Z  status W3352 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T04:53:49Z  interrupt W4788 minted    -         "after_compaction host facts read zram and the tick lock only on Linux: say the facts are unavailable on another host instead of printing noise or nothing"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3352
+2026-12-27T04:53:49Z  interrupt W4789 minted    -         "precompact counts newlines over the whole transcript each compaction: bound its cost by bytes read, and say which time bound the harness imposes and which are chosen (cf github:W378)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3352
+2026-12-27T04:53:49Z  interrupt W4790 minted    -         "precompact freeze records are never pruned: keep the newest N by count, say how many were removed, and report a prior link that now dangles"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3352
+2026-12-27T04:53:49Z  interrupt W4791 minted    -         "after_compaction chain: a deleted record reuses a number silently, so report a missing link or a number gap with its record instead of renumbering"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3352
+2026-12-27T04:53:49Z  interrupt W4792 minted    -         "pre-commit's logic is bash at 1411 lines: port it phase by phase to tested, mutation-checked Python behind a thin shim, with the rationale in a design doc (related W798)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3352
+2026-12-27T04:54:04Z  status W4790 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T04:54:09Z  status W4791 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T05:02:27Z  status W4717 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T05:05:55Z  status W3353 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T05:07:14Z  status W3353 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T05:38:02Z  status W4400 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T05:42:30Z  status W3355 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:06:19Z  status W4784 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:10:53Z  interrupt W4793 minted    -         "work_claims owns a claim by a session identity any harness can name, not the command name claude read from /proc"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4786
+2026-12-27T06:12:05Z  status W4786 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:14:32Z  status W4785 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:15:36Z  status W3360 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:20:49Z  interrupt W4794 minted    -         "A ratchet key counts hand-rolled tmp-and-rename sites outside atomicwrite, baseline 9 named files, and only falls"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3360
+2026-12-27T06:20:49Z  interrupt W4795 minted    -         "A ratchet key counts durable.Sync opt-in sites with their reason strings, baseline 0, and only falls"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3360
+2026-12-27T06:20:57Z  status W3360 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:26:48Z  status W4426 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:26:53Z  status W4249 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:26:57Z  status W4594 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:27:01Z  status W4382 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:27:05Z  status W4768 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:27:14Z  status W4755 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T06:27:31Z  interrupt W4796 minted    -         "A gate's per-test results are readable from BuildBuddy later: find why GetInvocation for 33e3f101 holds no testResult events"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4755
+2026-12-27T06:51:30Z  interrupt W4797 minted    -         "A mutants cell runs its own module's tests first, so a kill costs the killer's runtime and not the sorted prefix before it (runproc cell 70 s)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4782
+2026-12-27T06:51:38Z  interrupt W4798 minted    -         "A mutants cell runs first the test that killed its mutant last time, ordered by the per-cell kill record, so a kill is fast by observation and not by name"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4797
+2026-12-27T06:51:42Z  status W4797 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T07:08:46Z  interrupt W4799 minted    -         "Gate the three non-runproc cells of //hooks:mutants_56 as per-site targets, so the shard reads 139 of 300 CPU s and no hooks stack is refused at submit"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4797
+2026-12-27T07:09:05Z  status W4799 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T07:18:50Z  status W3362 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T07:32:56Z  interrupt W4800 minted    -         "Measure where the 45 CPU s per mutants cell goes inside the gate that a scratch run does not pay (70 s in the gate against 25.1 s outside for one runproc cell)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4797
+2026-12-27T12:32:54Z  interrupt W4801 minted    -         "test_bar_fires _ruff_argv drops its PATH ruff fallback and refuses naming RUFF_BIN and the venv, so a run with no pinned ruff cannot read PATH's other version"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4300

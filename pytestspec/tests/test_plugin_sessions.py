@@ -10,6 +10,7 @@ sessions load the plugin by module, as in test_plugin.
 """
 
 import pytest
+from mikemol.expect import Having, holds, needed
 
 from mikemol.pytestspec import cache
 
@@ -77,7 +78,7 @@ def _planted_run(pytester: pytest.Pytester, impl: str, key: str, planted: str) -
     """
     root = pytester.path / "results"
     stored = cache.store(root, impl, key, planted)
-    assert stored
+    needed(stored)
     return pytester.runpytest(*_LOAD, "--impl", impl, "--result-cache", str(root), "-rf")
 
 
@@ -119,7 +120,7 @@ def test_no_cache_directory_is_made_when_none_was_asked_for(pytester: pytest.Pyt
     _session(pytester, _ADAPTING, _PLAIN)
     result = pytester.runpytest(*_LOAD, "--impl", "reference")
     result.assert_outcomes(passed=1)
-    assert not (pytester.path / "None").exists()
+    holds(not (pytester.path / "None").exists())
 
 
 def test_a_cached_result_still_goes_to_the_judgment(pytester: pytest.Pytester) -> None:
@@ -157,4 +158,4 @@ def test_bad_case_data_is_a_collection_error_and_not_a_traceback(
     result = pytester.runpytest(*_LOAD)
     result.assert_outcomes(errors=1)
     result.stdout.fnmatch_lines(["*spec.rego: no case data at spec.cases.json*"])
-    assert "plugin.py" not in result.stdout.str()
+    Having(result.stdout.str()).lacks("plugin.py")
