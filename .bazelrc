@@ -145,6 +145,14 @@ build --remote_download_regex=.*/ratchet/ratchet_cli.*|.*/\.venv/.*
 # line here would remove it.
 test --nobuild_runfile_links
 
+# ⚑ W4755 (nemik:W3214): AN ACTION'S PATH IS BAZEL'S OWN (/bin:/usr/bin:/usr/local/bin), NOT ITS CALLER'S.
+# Without this flag bazel 8.7.0 lets an action inherit PATH and reuses a result only for the PATH it was
+# made with, so a run from a session's shell and the gate under git's hook each execute every test again.
+# MEASURED BY NEMIK, 2026-12-26: with the flag its landing gate executed 0 of 745 tests in 9.1 s (10747
+# action-cache hits); before it, 742 executed in 1299.7 s. bazel 9 has it on by default. For `build`, and
+# so for every command. ⚑ IT CHANGES EVERY ACTION KEY, so the first gate after it is a full one.
+build --incompatible_strict_action_env
+
 # ⚑⚑⚑ AND THE DISK CACHE IS WHAT MAKES A PURGE CHEAP, WHICH IS WORTH KNOWING BEFORE ONE IS ORDERED.
 # An operator directive to reclaim disk had this repository stop its server and delete THREE output
 # bases — 4.7G: the live one plus two the gate creates, because `.githooks/pre-commit` materialises
