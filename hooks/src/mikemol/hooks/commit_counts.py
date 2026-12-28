@@ -271,7 +271,42 @@ def transition(
                 entries[key]["waypoints"] = list(waypoints)
             if state == INFLIGHT:
                 entries[key]["began_ns"] = NOW()
-        staging = Path(f"{path}.{me}")
-        staging.write_text(json.dumps(entries, sort_keys=True), encoding="utf-8")
-        staging.replace(path)
+        _write(path, entries)
         return counts_of(entries)
+
+
+def _write(path: Path, entries: dict[str, dict[str, object]]) -> None:
+    # Replace the map whole: a reader sees the old file or the new one, never half of either.
+    staging = Path(f"{path}.{os.getpid()}")
+    staging.write_text(json.dumps(entries, sort_keys=True), encoding="utf-8")
+    staging.replace(path)
+
+
+@dataclass(frozen=True, slots=True)
+class Beat:
+    """One look at the map by a watcher: the live counts, and whether its commit is still live."""
+
+    counts: Counts
+    held: bool
+
+
+def beat(path: Path, key: str, probe: Probe = proc_start) -> Beat:
+    """Drop the dead entries and read the live counts, saying whether `key` is still a live holder.
+
+    ⚑ A WATCHER'S QUESTION, NOT A TRANSITION (W4882): it names a commit it did not start, so it
+    must not add, move or end an entry; it only reaps what `_alive` judges dead, in the same
+    locked write a transition uses, and writes nothing when nothing was dead. `held` False is the
+    watcher's cue to stop: the commit ended, or was killed and has just been reaped.
+
+    Returns:
+        the counts after the reap, and whether `key` is a live entry.
+
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with Path(f"{path}.lock").open("a", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        loaded = _load(path)
+        entries = {k: v for k, v in loaded.items() if _alive(v, probe)}
+        if len(entries) != len(loaded):
+            _write(path, entries)
+        return Beat(counts_of(entries), key in entries)

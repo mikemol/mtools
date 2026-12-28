@@ -2006,89 +2006,87 @@
 
 @misc{hooks-bar-fires-asserted-comparisons-print-both-operands,
   section = {bar-fires},
-  title  = {⚑⚑⚑ ANYWHERE A GATE ASSERTS AN EXPRESSION, IT MUST PRINT THAT EXPRESSION'S COMPONENTS},
-  claim  = { ANYWHERE A GATE ASSERTS AN EXPRESSION, IT MUST PRINT THAT EXPRESSION'S COMPONENTS. The
-            poll's roster arm asserted `_elsewhere >= _gap` and printed only
-            `_elsewhere`. A reader got a verdict with one operand invisible and no way
-            to check the comparison that produced it — so when `_elsewhere` turned out
-            to count the wrong population entirely, **the number on screen was never the
-            number doing the work, and nothing on the line could reveal that.**
-            MEASURED, AND THE MEASUREMENT IS THE ARGUMENT: the arm reported `13
-            surveyor(s)` against a roster of 8, then `11` after unrelated prose edits,
-            because it counted lines-carrying-a- substring over a text range that
-            included every paragraph explaining the mark. Both figures passed the
-            comparison. **A count that moves when you edit prose is not counting
-            surveyors**, and one printed operand could not show that while the other
-            stayed hidden. A PRINTED EXPRESSION IS A PROOF-CARRYING ARTIFACT — or a
-            DISPROOF-carrying one, which is the half that earns it: a reader can falsify
-            the claim from the line alone, without re-deriving anything or trusting the
-            deriver. An asserted verdict with hidden operands can only be believed or
-            doubted, and this corpus has measured what happens to claims that offer no
-            third option. THE ARM IS ABOUT THE SHAPE, NOT THIS ONE SITE. It requires
-            that every branch which announces an accounting verdict names both sides of
-            its comparison. A future arm added with a hidden operand fails here rather
-            than three ticks later when its figure is absurd on its face. AND IT WAS
-            ITSELF WRITTEN TOO SPECIFICALLY, WHICH THE NEXT REPAIR EXPOSED. It asserted
-            the literal `$_elsewhere`, so when the left operand correctly became
-            `$_accounted` — because a gap is not made of one state — **this arm failed
-            on a change that strengthened its subject.** An arm that names a variable
-            cannot outlive the variable, and it was asserting an IDENTIFIER where the
-            rule is about a RELATION. It now derives both operand names from the `-ge`
-            condition itself, so a rename passes and a hidden operand still fails.},
+  title  = {A gate that asserts an expression must print that expression's components},
+  claim  = {The poll's roster arm asserted that the count of accounted surveyors was at least the
+            gap between the roster and the legs in HEAD, and printed only the first of those two
+            numbers. A reader therefore received a verdict with one operand invisible and no way
+            to check the comparison that produced it. That is how the arm's population error
+            survived: the count was of lines carrying a substring over a text range that included
+            every paragraph explaining the mark, so it read thirteen against a roster of eight and
+            then eleven after unrelated prose edits, and both figures passed the comparison. A
+            count that moves when prose is edited is not counting surveyors, and one printed
+            operand could not reveal that while the other stayed hidden. Printing every component
+            of an asserted expression makes the line a proof-carrying artifact, or a
+            disproof-carrying one, which is the half that earns it: a reader can falsify the claim
+            from the line alone without re-deriving anything or trusting the deriver, where an
+            asserted verdict with hidden operands can only be believed or doubted. The arm asserts
+            the shape rather than the single call site, so a future branch added with a hidden
+            operand fails at the point of writing rather than three ticks later when its figure
+            happens to be absurd on its face. Twice since, the arm has gone red on changes that
+            strengthened its subject, and each time the arm was the thing at fault. First it named
+            the left operand as a literal, so a correct rename broke it — an arm that names a
+            variable cannot outlive the variable, and it was asserting an identifier where the rule
+            is about a relation; it now derives both operand names from the comparison itself.
+            Second, it took the first comparison and checked it against the first verdict line,
+            which was correct while the poll held exactly one of each. A second verdict then landed
+            — a census whose reader-side prefixes match nothing can still be adjudicated by its own
+            declared states — and the arm compared the new branch's operands against the old
+            branch's line, reporting a hidden operand where both lines were complete. That is this
+            arm committing the defect it measures, one level up: taking the first of something names
+            a population of one and says so nowhere, so a poll with two comparisons is read as a
+            poll with one, and the resulting count is arithmetically fine and about the wrong thing.
+            Each comparison is now paired with the verdict it guards by scanning forward from the
+            condition rather than by index, and the number of comparisons read is required to equal
+            the number present, so a regex that stopped matching cannot report zero failures
+            vacuously.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_asserted_comparisons_print_both_operands},
 }
 
 @misc{hooks-bar-fires-roster-mark-is-read-from-a-cell-not-a-substring,
   section = {bar-fires},
-  title  = {⚑⚑⚑ COUNT THE MARK IN A TABLE CELL, NEVER THE STRING IN A SECTION},
-  claim  = { COUNT THE MARK IN A TABLE CELL, NEVER THE STRING IN A SECTION. The roster arm counted
-            `filed elsewhere` with `grep -ciE` over a `sed` range and reported the
-            result as `surveyor(s)`. It counted neither: it counted **lines carrying a
-            substring**, over a range including the prose that explains the mark.
-            `CENSUS-vfs.md` read 11 against a roster of 8, and that file's own `§S`
-            documents walking into the same trap twice *while writing the paragraph
-            about it*. A TABLE USED AS AN INSTRUMENT ACCRETES MENTIONS OF ITS OWN
-            TRIGGER — recorded at `mdstruct/src/mikemol/mdstruct/tables.py:137`, and
-            `table_rows` carries the discriminator in its own docstring: *`--where` asks
-            whether any cell MENTIONS a term, `--starts` asks whether one column
-            DECLARES it.* **The right instrument existed, its documentation was written
-            about this exact failure, and the arm used a text search anyway.** FOUR
-            PARTIES CONVERGED ON THE SAME REPAIR INDEPENDENTLY, from different corpora:
-            a peer's conduit census scored ten of nineteen rows on prose in comments and
-            string literals and repaired it by reaching the read through a Call node.
-            Structure, not text, in both cases. AND THE PREFIX PREDICATE DISCOVERED
-            SOMETHING THE SUBSTRING COULD NOT: the mark's wording is **not uniform
-            across censuses**. One phrases it `filed (authored elsewhere ...)`, with the
-            mark inside a parenthetical. A substring search cannot discover that its
-            term has dialects, because every dialect satisfies it — so the poll now
-            reports UNADJUDICATED rather than absorbing the difference into a count.},
+  title  = {Count the mark in a table cell, never the string in a section},
+  claim  = {The roster arm counted the filed-elsewhere mark with a case-insensitive line count over
+            a stream-edited range and reported the result as a number of surveyors. It counted
+            neither surveyors nor rows but lines carrying a substring, over a range that included
+            the prose explaining the mark, so the vfs census read eleven against a roster of eight
+            while that file's own filing-status section documented walking into the same trap twice
+            in the course of writing the paragraph about it. A table used as an instrument accretes
+            mentions of its own trigger, which the markdown table reader records at its own site and
+            carries in the row filter's docstring: a substring filter asks whether any cell mentions
+            a term, a prefix filter asks whether one column declares it. The right instrument
+            existed and its documentation was written about this exact failure. Four parties reached
+            the same repair independently from different corpora, one of them a conduit census that
+            scored ten of nineteen rows on prose in comments and string literals and repaired it by
+            reaching the read through a call node rather than a text match. The prefix predicate
+            also discovered what the substring could not: the mark's wording is not uniform across
+            censuses, one phrasing placing it inside a parenthetical, and a substring search cannot
+            discover that its term has dialects because every dialect satisfies it. The poll now
+            reports that case as unadjudicated rather than absorbing it, because a reader that
+            cannot settle a question must say so rather than report a finding about itself.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_roster_mark_is_read_from_a_cell_not_a_substring},
 }
 
 @misc{hooks-bar-fires-roster-gap-compared-against-every-state,
   section = {bar-fires},
-  title  = {⚑⚑⚑ A GAP IS NOT MADE OF ONE STATE, AND THE ARM COUNTED AS IF IT WERE},
-  claim  = { A GAP IS NOT MADE OF ONE STATE, AND THE ARM COUNTED AS IF IT WERE. `_gap` is every
-            rostered party with no leg in the census's own directory — which includes
-            parties that have not filed **anywhere**. A surveyor who accepted and has
-            not yet written is PENDING. One who declined with a measured reason is
-            TERMINAL. **Neither is a dropped row**, and the arm called both one because
-            it compared the gap against `filed elsewhere` alone. MEASURED on `CENSUS-
-            paperkit-use.md`: roster 8, legs in HEAD 0, gap 8, and the states are `4
-            filed + 2 pending + 1 declined + 1 not-yet = 8`. **Every rostered party
-            carried a state that explained its absence, and the arm reported the one
-            shape it exists to catch.** THE PRECEDENT IS THIS SAME ARM'S `UNADJUDICATED`
-            BRANCH, one axis over: calling a census this reader cannot parse a dropped
-            row *reports the READER*. Calling a party who has not filed anywhere a
-            dropped row **reports the CALENDAR**. Same three-state discipline, different
-            axis. REPORTED BY `rosettapkg`, who verified before claiming a pattern —
-            they cross-tabulated every census in this tree that rosters them against
-            what their own HEAD holds, found ONE disagreeing row out of seven
-            adjudicable, and handed over the row rather than a claim about the table's
-            reliability. They did not touch `blockers.sh`. AND THE STATES CANNOT BE
-            SUMMED FROM A NAIVE PROBE: `--starts 'filed'` is a PREFIX of `filed
-            elsewhere`. Measured — `--starts filed` returns 14 against a 12-row §S. The
-            arm probes the states that are actually disjoint at the head of the cell.},
+  title  = {A gap is not made of one state},
+  claim  = {The poll's roster arm computed the gap as every rostered party lacking a leg in the
+            census's own directory, then compared that gap against the count of parties marked as
+            having filed elsewhere. Those are different populations. The gap includes parties that
+            have not filed anywhere: a surveyor who accepted and has not yet written is pending, and
+            one who declined with a measured reason is terminal, and neither is a dropped row.
+            Measured on the paperkit-use census: roster eight, legs in the directory zero, gap
+            eight, and the states present were four filed elsewhere, two accepted, one scoped
+            decline and one not yet filed, summing to exactly eight. Every rostered party carried a
+            state explaining its absence and the arm reported the one shape it exists to catch. The
+            precedent for the repair is the same arm's own unadjudicated branch one axis over:
+            calling a census this reader cannot parse a dropped row reports the reader, and calling
+            a party that has not filed anywhere a dropped row reports the calendar. The states
+            cannot be probed naively because the mark's own spelling is a prefix of another state's,
+            so a summed probe double-counts; measured, a prefix query for the shorter spelling
+            returns fourteen against a twelve-row table. Reported by a peer who cross-tabulated
+            every census in this tree that rosters them against what their own repository holds,
+            found one disagreeing row out of seven adjudicable, and handed over the row rather than
+            a claim about the table, without touching the instrument.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_the_roster_gap_is_compared_against_every_state_not_only_the_mark},
 }
 
@@ -2190,168 +2188,148 @@
 
 @misc{hooks-bar-fires-partition-terms-and-total-from-different-measurements,
   section = {bar-fires},
-  title  = {⚑⚑⚑ PRINTING THE TERMS DOES NOT SAVE A PARTITION WHOSE TERMS SHARE A SOURCE},
-  claim  = { PRINTING THE TERMS DOES NOT SAVE A PARTITION WHOSE TERMS SHARE A SOURCE. The operator's
-            rule — *anywhere you assert an expression, print that expression's
-            components* — stops a HIDDEN operand. **It does not stop a partition whose
-            terms are all zero because the same failed match produced every one of
-            them.** Then the printed terms prove only that they agree with each other,
-            and agreement among four readings of one failure is not evidence. THE BOUND
-            IS `rosettapkg`'s, ON A RULE THEY HAD JUST TAKEN FROM ME, and they found it
-            in their own instrument first: a figure line reading `0 of >=0`, which is
-            **true of every population** — a claim that cannot be wrong wearing the
-            shape of a clean result. The floor notation made it look deliberate, which
-            is worse than a bare zero. MEASURING IT HERE FOUND A SECOND DEFECT
-            UNDERNEATH. On `CENSUS-build-hermeticity.md` all four state terms read 0
-            while `--starts 'filed'` returns **14 rows at rc=0** — the reader parses
-            that file perfectly. Every `§S` row there says `filed`, a terminal state the
-            four probes never enumerated **because they were built from the two censuses
-            I happened to be reading.** A hand-written vocabulary, inside the arm
-            written to repair a hand-written population. SO THE TOTAL IS READ FROM THE
-            TABLE rather than summed from the probes, and the remainder is printed.
-            `§S`'s row count and the probes' classification are two measurements of one
-            population; their difference is the only thing that can reveal a vocabulary
-            this arm does not speak.},
+  title  = {A partition's terms and its total must come from different measurements},
+  claim  = {The rule that an asserted expression must print its components stops a hidden operand.
+            It does not stop a partition whose terms all read zero because one failed match
+            produced every one of them, and in that case the printed terms prove only that they
+            agree with each other. Agreement among four readings of a single failure is not
+            evidence. The bound was supplied by a peer against a rule they had just adopted from
+            this tree, and they found it in their own instrument first: a figure line reading zero
+            of at-least-zero, which is true of every population, a claim that cannot be wrong
+            wearing the shape of a clean result, and whose floor notation made it look deliberate.
+            Measuring the same shape here found a second defect underneath. On the build-hermeticity
+            census all four state terms read zero while a prefix query for the shortest state
+            returns fourteen rows at exit zero, so the reader parses that file perfectly. Every
+            status row there carries a terminal state the four probes never enumerated, because the
+            probes were written from the two censuses their author happened to be reading: a
+            hand-written vocabulary inside the arm written to repair a hand-written population. The
+            repair reads the total from the status table itself rather than summing the probes, and
+            prints the remainder, so that the rows the probes could not classify are visible rather
+            than absorbed into a zero. The all-zero case is reported as its own verdict ahead of the
+            others because it explains them, in the same three-state discipline the unadjudicated
+            branch already applies one axis over.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_a_partitions_terms_and_total_come_from_different_measurements},
 }
 
 @misc{hooks-bar-fires-unmatched-state-says-whether-the-census-declared-it,
   section = {bar-fires},
-  title  = {⚑⚑⚑ FIVE OF EIGHT CENSUSES PUBLISH THEIR STATE VOCABULARY AND THIS ARM READ NONE OF THEM},
-  claim  = { FIVE OF EIGHT CENSUSES PUBLISH THEIR STATE VOCABULARY AND THIS ARM READ NONE OF THEM.
-            The poll's four state prefixes were written by hand from the two files their
-            author happened to be reading. **Measured, the declared union across the
-            corpus is far wider** — `filed`, `not surveyed`, `retired`, `no response`,
-            `DRAFTED`, `STAGED`, `declined`, `filed (rev n)` — each published by a
-            census in its own `state | means` table. TWO OF THE UNSEEN STATES ARE LOAD-
-            BEARING, AND ONE CENSUS SAYS SO IN ITS OWN TABLE. `not surveyed` is
-            annotated there as * NO — and it READS as a zero. Nobody was asked.* An arm
-            blind to it reports **the absence of a survey as the absence of a finding**,
-            which is the single confusion this entire poll exists to refuse. AND `filed`
-            IS NOT ADDED TO THE PROBES, THOUGH IT WOULD TURN SEVEN UNNAMED ROWS GREEN.
-            Measured: `--starts 'filed'` returns **8 of 8** on `remaining-work` because
-            it also matches `filed elsewhere` — **one declared state is a prefix of
-            another.** The declared states are not a partition and cannot be summed;
-            doing so is the arithmetic that already read 14 against a 12-row table. So
-            the row count from the table stays the total, and what this adds is the
-            DIAGNOSIS a residue needs to be actionable rather than a larger sum that is
-            wrong in a new way. THE DISCRIMINATOR IS WHETHER THE CENSUS PUBLISHED
-            ANYTHING. An unmatched row in a census that DECLARES its states is *this
-            reader failing to read a published list*; an unmatched row in one that
-            declares nothing is *a state nobody wrote down*. Different repairs, and the
-            arm could not tell them apart until it looked for the declaration.},
+  title  = {A residue against a published list is a different fact from a residue against none},
+  claim  = {Five of the eight censuses in this tree publish their own state vocabulary in a
+            state-and-meaning table, and the poll's roster arm read none of them: its four state
+            prefixes were written by hand from the two files their author happened to be reading.
+            The declared union across the corpus is far wider, and two of the states it misses are
+            load-bearing. One census annotates not-surveyed in its own table as reading like a zero
+            when nobody was asked, so an arm blind to that state reports the absence of a survey as
+            the absence of a finding, which is the single confusion the whole poll exists to
+            refuse. The obvious repair was refused after measurement: adding the shortest state to
+            the probe list would turn seven unnamed rows green on one census, but a prefix query for
+            it returns eight of eight there because it also matches a longer declared state, so the
+            declared states are not a partition and summing per-state probes double-counts in
+            exactly the arithmetic that had already read fourteen against a twelve-row table. The
+            row count measured from the table therefore remains the independent total, and what the
+            repair adds is the diagnosis a residue needs in order to be actionable. The
+            discriminator is whether the census published anything at all: an unmatched row in a
+            census that declares its states is this reader failing to read a published list, while
+            an unmatched row in one that declares nothing is a state nobody wrote down, and the two
+            call for different repairs.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_an_unmatched_state_says_whether_the_census_declared_it},
 }
 
 @misc{hooks-bar-fires-poll-reads-each-census-against-its-own-vocabulary,
   section = {bar-fires},
-  title  = {⚑⚑⚑ A SHIPPED MODE WITH NO CALLER IS THE PACKAGER NOT USING ITS OWN PACKAGE},
-  claim  = { A SHIPPED MODE WITH NO CALLER IS THE PACKAGER NOT USING ITS OWN PACKAGE. The previous
-            tick measured that five censuses publish a `state | means` table, reported
-            that the poll read none of them, and shipped `mdstruct classify` to close it
-            — **and then did not consume it.** One tick later the poll's output was
-            byte-identical: same four hand-written prefixes, same residue. This
-            repository has the named instance: a hook carrying 52 tests and 52 warrants
-            that `settings.json` invoked nowhere, its own docstring saying so while the
-            suite stayed green. THE HAND-WRITTEN PROBES ARE KEPT, NOT REPLACED, AND THAT
-            IS THE DESIGN. Three censuses publish no vocabulary at all, so a classifier
-            refuses them while the prefixes still say something. Deleting the fallback
-            would trade a blind spot for a hole — and the two readings answer different
-            questions, so the poll prints **both** and reconciles neither. WHERE THEY
-            DISAGREE IS THE FINDING, and they do. Measured on one frozen census: the
-            prefixes report *12 rows carry a state these probes do not name* while the
-            document's own vocabulary names **11 of those 12**. The residue of one is a
-            row using a state the census never declared — which only the document-
-            relative reading can reveal, and which the reader-relative line reports as
-            its own blindness.},
+  title  = {A shipped mode with no caller is the packager not using its own package},
+  claim  = {The previous tick measured that five censuses publish their state vocabulary in a
+            declared table, reported that the poll read none of them, and shipped a classify mode
+            to close it, and then did not consume it. One tick later the poll's output was
+            byte-identical: the same four hand-written prefixes and the same residue. This
+            repository carries the named instance of that defect already, a hook with fifty-two
+            tests and fifty-two warrants that the settings file invoked nowhere while its own
+            docstring said so and the suite stayed green. The hand-written probes are kept rather
+            than replaced, because three censuses publish no vocabulary at all and a classifier
+            refuses those while the prefixes still report something, so deleting the fallback would
+            trade a blind spot for a hole. The two readings answer different questions and are
+            printed side by side rather than reconciled in the script, because reconciling them
+            there would be judgement in the turn rather than a measurement a reader can check.
+            Where they disagree is the finding, and they do: on one frozen census the prefixes
+            report twelve rows carrying a state they do not name while the document's own
+            vocabulary names eleven of those twelve, leaving one row that uses a state the census
+            never declared. Only the document-relative reading can reveal that row, and the
+            reader-relative line correctly reports its own blindness rather than the document's.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_the_poll_reads_each_census_against_its_own_declared_vocabulary},
 }
 
 @misc{hooks-bar-fires-vocabulary-reading-not-gated-on-divergence,
   section = {bar-fires},
-  title  = {⚑⚑⚑ A CENSUS CAN AGREE ON TOTALS AND STILL USE A STATE IT NEVER DECLARED},
-  claim  = { A CENSUS CAN AGREE ON TOTALS AND STILL USE A STATE IT NEVER DECLARED. The vocabulary
-            reading was emitted inside the branch that fires when `§S` and HEAD
-            DISAGREE. That is right for a divergence diagnosis and wrong for a
-            classification: they are independent questions that happened to share a
-            branch. **`CENSUS-deps-build.md` has 7 rostered and 7 legs in HEAD, so it
-            agrees, so the whole block was skipped** — and that census printed no
-            reading and no refusal, leaving a reader unable to tell a clean census from
-            an unreached one. I NAMED THE WRONG CAUSE FOR A TICK AND THE SYMBOL SURVIVED
-            ON IT. The carried finding said the §S table-finder missed `party | status |
-            evidence`, and it did — that is repaired here too, as a measured predicate
-            rather than a longer list. **But the finder was never why deps-build was
-            silent**, and fixing it alone would have left the silence while reading as a
-            repair. THE FINDER IS NOW A PREDICATE: column 0 names a party, column 1
-            names a state, anything after is description. Measured against all 25
-            distinct table headers in the corpus, two-armed, 12 of 12. The false-
-            positive arm earned the boundary — `surveyor | prefix | file` and `party |
-            the hole | resolution` both open with a party word and are NOT status
-            tables, so a widened list would have classified a roster against a state
-            vocabulary. AND `party | state at freeze` IS REFUSED DELIBERATELY. My first
-            expectation listed it as a table to take; the predicate was right to leave
-            it. It is §G's freeze summary, which the poll's own prose calls a summary of
-            §S rather than a second roster — taking both would make the last-match rule
-            a coin-flip between two tables answering different questions.},
+  title  = {A census can agree on totals and still use a state it never declared},
+  claim  = {The vocabulary reading was emitted inside the branch that fires when the status section
+            and the legs in HEAD disagree, which is right for a divergence diagnosis and wrong for a
+            classification, because those are independent questions that happened to share a branch.
+            One census has seven rostered parties and seven legs in HEAD, so it agrees, so the block
+            was skipped entirely and that census printed neither the reading nor the refusal,
+            leaving a reader unable to distinguish a clean census from an unreached one. The symbol
+            carried into this tick named the wrong cause and survived a tick on it: it said the
+            status-table finder missed a three-column header spelling, and it did, but that was
+            never why the census was silent, and repairing the finder alone would have left the
+            silence while reading as a repair. The finder is repaired here as well, as a predicate
+            rather than a longer list: the first column names a party and the second names a state,
+            anything after being description, measured against all twenty-five distinct table
+            headers in the corpus with both arms passing twelve of twelve. The false-positive arm
+            earned the boundary, since two headers open with a party word and are not status tables,
+            so a widened list would have classified a roster against a state vocabulary. The freeze
+            summary is refused deliberately: the first expectation listed it as a table to take and
+            the predicate was right to leave it, because the poll's own prose calls it a summary of
+            the status section rather than a second roster, and taking both would make the
+            last-match rule arbitrary between two tables answering different questions.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_the_vocabulary_reading_is_not_gated_on_the_divergence_branch},
 }
 
 @misc{hooks-bar-fires-witness-reads-the-artifact-not-the-exit-status,
   section = {bar-fires},
-  title  = {⚑⚑⚑ AN EXIT STATUS IS NOT A VERDICT ABOUT THE SUBJECT, AND THE WITNESS SAID SO TWICE},
-  claim  = { AN EXIT STATUS IS NOT A VERDICT ABOUT THE SUBJECT, AND THE WITNESS SAID SO TWICE.
-            `domain_witness.sh` carries two comments warning that a reporter's status
-            must not stand in for the subject's — one about SIGPIPE closing a pipe so
-            bazel's death becomes the verdict, one about a wrapper reporting itself —
-            **and then read `bazel test`'s exit code as the target's health.** IT
-            REFUSED A CORRECT COMMIT. Six targets reported `CONTROL FAILED: red BEFORE
-            the probe` while `bazel test` printed `1 test passes` and `Build completed
-            successfully`. Bazel exited **38** because its Build Event Protocol upload
-            failed: a peer measured that the buildbuddy Service object had been deleted
-            after the node hit DiskPressure and evicted 57 pods. **The sink was gone and
-            the tests were green.** REPRODUCED DELIBERATELY rather than inferred —
-            `--bes_backend=grpc://127.0.0.1:1` over a passing target gives rc=38 with
-            `Executed 0 out of 1 test: 1 test passes`. AND THE FIRST FIX WAS WRONG IN
-            THE DIRECTION THAT HIDES DEFECTS. It asked whether a FAILURE line was
-            present and called its absence green; the second arm refuted it in one run.
-            `bazel test //hooks:no_such_target` exits 1 and prints `ERROR: no such
-            target` with **no `Exit N`, no `BUILD FAILURE`, no `FAILED in`** — so a
-            missing target read as CLEAN. The predicate is therefore POSITIVE: bazel
-            must SAY it succeeded and print a test tally. Three arms, 3 of 3: dead sink
-            → green, nonexistent target → red, working sink → green. NOT KEYED ON 38,
-            DELIBERATELY. Keying on the number would make the next infrastructure code a
-            false red, and this witness can no more enumerate bazel's exit codes than an
-            arm here could enumerate a census's state vocabulary. **The artifact is the
-            population.**},
+  title  = {An exit status is not a verdict about the subject},
+  claim  = {The domain witness carries two comments warning that a reporter's status must not stand
+            in for the subject's, one about a closed pipe making bazel's death the verdict and one
+            about a wrapper reporting itself, and between them it read bazel's exit code as the
+            target's health. It refused a correct commit on that reading: six targets were reported
+            red before the probe while bazel printed a passing test tally and its own success line.
+            Bazel had exited thirty-eight because its build event upload failed, the telemetry
+            Service having been deleted after the node hit disk pressure and evicted fifty-seven
+            pods. The sink was gone and the tests were green. The behaviour was reproduced
+            deliberately rather than inferred, by pointing the build event backend at a closed port
+            over a passing target. The first repair was wrong in the direction that hides defects:
+            it asked whether a failure line was present and treated its absence as green, and the
+            second arm refuted it in one run, because a request for a nonexistent target exits
+            nonzero and prints an error carrying none of the failure markers, so a missing target
+            read as clean. The predicate is therefore positive rather than negative: bazel must
+            state its own success and print a test tally, and anything else with a nonzero status is
+            reported as unexplained rather than absorbed into either verdict. It is deliberately not
+            keyed on the specific exit code, because keying on the number would make the next
+            infrastructure code a false red, and this witness can no more enumerate bazel's exit
+            codes than an arm here could enumerate a census's declared state vocabulary.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_the_witness_reads_bazels_artifact_not_its_exit_status},
 }
 
 @misc{hooks-bar-fires-no-conventional-under-declaration-survives,
   section = {bar-fires},
-  title  = {⚑⚑⚑ THE ONLY LIVE CAS RISK IS AN OMISSION SEVERAL REPOSITORIES MAKE IDENTICALLY},
-  claim  = { THE ONLY LIVE CAS RISK IS AN OMISSION SEVERAL REPOSITORIES MAKE IDENTICALLY. Operator
-            ruling: *there is no false green risk if the cache keys are constructed
-            properly, and if they are not constructed properly the risk does not depend
-            on peers to cause the collision.* A shared cache introduces no failure mode
-            that correct keying does not already prevent, and none that incorrect keying
-            would not produce in isolation — **cache sharing is not the variable, key
-            construction is.** WHICH LOCATES THE RESIDUAL RISK PRECISELY. Poisoning
-            needs BOTH parties' keys improper in the SAME WAY: an under-declaring
-            producer computes a key describing that narrower action, and a consumer
-            receives the entry only by making the same omission. So idiosyncratic
-            sloppiness is harmless — it produces keys nobody else computes — and **a
-            SHARED HABIT is the only thing that collides.** Undeclared host tools,
-            `$HOME` reads, `__file__` escaping the runfiles tree. AND THE FIRST AUDIT
-            PROBE WAS BLIND IN EXACTLY THE WAY IT WAS AUDITING FOR. It reported three
-            `__file__.resolve()` sites; **all three were COMMENTS explaining why not to
-            write one.** A corpus containing prose about itself must strip the prose
-            before measuring — recorded at `mdstruct/src/mikemol/mdstruct/tables.py:137`
-            — and the probe written to find blind spots matched its own documentation.
-            Re-measured through the AST: **0 live call sites**, with a control
-            confirming the reader finds `.resolve()` calls at all. SAME SHAPE ON THE
-            HOST-TOOL ARM. `pandoc` appeared to be invoked from three `hooks/` files
-            while only `mdstruct/BUILD.bazel` declares `@pandoc//:bin`. Read: two are
-            prose and one is a test fixture string. `hooks` never runs it.},
+  title  = {A shared habit is the only omission that collides},
+  claim  = {The operator ruled that there is no false green risk if cache keys are constructed
+            properly, and that if they are not constructed properly the risk does not depend on
+            peers to cause the collision, so a builder collides with its own earlier entry and
+            cache sharing is not the variable. That locates the residual risk precisely, because
+            poisoning requires both parties' keys to be improper in the same way: an under-declaring
+            producer computes a key describing the narrower action it actually performed, and a
+            consumer receives that entry only by making the identical omission. Idiosyncratic
+            sloppiness is therefore harmless, since it produces keys nobody else computes, and a
+            shared habit across repositories is the only thing that can collide. The conventional
+            candidates are undeclared host tools, reads of the home directory, and a path call that
+            follows runfiles symlinks back out to the working tree. All three measure clean here.
+            The first probe written to audit them was blind in exactly the way it was auditing for:
+            it reported three instances of the escaping path call and all three were comments
+            explaining why not to write one, which is the rule this ecosystem records about a corpus
+            containing prose about itself. Re-measured through the syntax tree rather than the text,
+            the count is zero, with a control confirming the reader finds calls of that method at
+            all. The host-tool arm had the same shape, appearing to show a document converter
+            invoked from a distribution that does not declare it, where reading the sites showed two
+            comments and one test fixture string.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_no_conventional_under_declaration_survives_in_this_tree},
 }
 
@@ -22941,4 +22919,25 @@
             the statement left out, and the spelling it must lack is the one they must
             contain.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_a_test_with_no_assert_is_not_flagged_for_one},
+}
+
+@misc{hooks-commit-counts-beat-reaps-a-dead-holder-and-reports-the-live-counts,
+  section = {commit-counts},
+  title  = {The reaper: a killed commit's entry is dropped and the counts read what is still live},
+  claim  = {The reaper: a killed commit's entry is dropped and the counts read what is still live.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_counts.py -k test_a_beat_reaps_a_dead_holder_and_reports_the_live_counts},
+}
+
+@misc{hooks-commit-counts-beat-leaves-a-live-holder-and-a-live-peer-alone,
+  section = {commit-counts},
+  title  = {The control: nothing is reaped and nothing is rewritten while both holders are running},
+  claim  = {The control: nothing is reaped and nothing is rewritten while both holders are running.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_counts.py -k test_a_beat_leaves_a_live_holder_and_a_live_peer_alone},
+}
+
+@misc{hooks-commit-counts-beat-of-an-absent-key-is-not-held-and-adds-nothing,
+  section = {commit-counts},
+  title  = {A watcher whose commit already ended learns it, and the map gains no entry for it},
+  claim  = {A watcher whose commit already ended learns it, and the map gains no entry for it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_counts.py -k test_a_beat_of_an_absent_key_is_not_held_and_adds_nothing},
 }

@@ -6,3 +6,6 @@ src/mikemol/hooks/commit_counts.py|gate-start-never-recorded|                ent
 src/mikemol/hooks/commit_counts.py|dead-entry-listed-as-live|        if not isinstance\(state, str\) or not _alive\(entry, probe\):|        if not isinstance(state, str):|def=live
 src/mikemol/hooks/commit_counts.py|waypoints-never-stored|            if waypoints:|            if False:|def=transition
 src/mikemol/hooks/commit_counts.py|joined-count-not-recorded|        entry\["joined"\] = joined|        entry["joined"] = 0|def=note_joined
+src/mikemol/hooks/commit_counts.py|beat-reaps-nothing|        entries = \{k: v for k, v in loaded.items\(\) if _alive\(v, probe\)\}|        entries = dict(loaded)|def=beat
+src/mikemol/hooks/commit_counts.py|beat-always-rewrites-the-map|        if len\(entries\) != len\(loaded\):|        if True:|def=beat
+src/mikemol/hooks/commit_counts.py|beat-reports-every-key-held|        return Beat\(counts_of\(entries\), key in entries\)|        return Beat(counts_of(entries), True)|def=beat

@@ -159,3 +159,34 @@ def test_this_process_has_a_start_time_and_a_missing_pid_has_none() -> None:
     own = present(own)
     needed(own.isdigit())
     That(commit_counts.proc_start(2**31 - 1)).is_same(None)
+
+
+def test_a_beat_reaps_a_dead_holder_and_reports_the_live_counts(tmp_path: Path) -> None:
+    """The reaper: a killed commit's entry is dropped and the counts read what is still live."""
+    path = tmp_path / "commit.counts"
+    _plant(path, {"dead": {"state": commit_counts.INFLIGHT, "pid": PEER, "start": "7"}})
+    seen = commit_counts.beat(path, "dead", _probe({ME: "10"}))
+    That(seen).equals(commit_counts.Beat(commit_counts.Counts(0, 0), held=False))
+    That(_read(path)).equals({})
+
+
+def test_a_beat_leaves_a_live_holder_and_a_live_peer_alone(tmp_path: Path) -> None:
+    """The control: nothing is reaped and nothing is rewritten while both holders are running."""
+    path = tmp_path / "commit.counts"
+    mine = {"state": commit_counts.INFLIGHT, "pid": ME, "start": "10"}
+    peer = {"state": commit_counts.QUEUED, "pid": PEER, "start": "7"}
+    _plant(path, {"peer": peer, "mine": mine})
+    before = path.read_text(encoding="utf-8")
+    seen = commit_counts.beat(path, "mine", _probe({ME: "10", PEER: "7"}))
+    That(seen).equals(commit_counts.Beat(commit_counts.Counts(1, 1), held=True))
+    That(path.read_text(encoding="utf-8")).equals(before)
+
+
+def test_a_beat_of_an_absent_key_is_not_held_and_adds_nothing(tmp_path: Path) -> None:
+    """A watcher whose commit already ended learns it, and the map gains no entry for it."""
+    path = tmp_path / "commit.counts"
+    peer = {"state": commit_counts.QUEUED, "pid": PEER, "start": "7"}
+    _plant(path, {"peer": peer})
+    seen = commit_counts.beat(path, "gone", _probe({PEER: "7"}))
+    That(seen).equals(commit_counts.Beat(commit_counts.Counts(1, 0), held=False))
+    That(list(_read(path))).equals(["peer"])
