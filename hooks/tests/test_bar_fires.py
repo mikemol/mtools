@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.hooks import runproc
 
@@ -2139,8 +2140,49 @@ _VERDICT_CALLS = frozenset(
 )
 
 
+_HOLDS = "holds"
+"""The `mikemol.expect` call a converted test states a bare check through: `holds(not NAME)`."""
+
+
+def _negatives(fn: pyast.FunctionDef) -> list[tuple[str, int]]:
+    """Walk the function and name every bare negative check it states, in either spelling.
+
+    ⚑ TWO SPELLINGS OF ONE CLAIM (W4878). `assert not NAME` is the claim a test makes in plain
+    Python; `holds(not NAME)` is the same claim after the assert-expect conversion (W4336), which
+    removes every `assert` from a converted test. A walk that read only the first spelling found
+    the population of a converted suite EMPTY, and the by-name agreement arm then refused two empty
+    sets under bazel, where hooks' tests are the only suite in the sandbox. Both walks below read
+    the spelling through THIS one definition, the way they share `_VERDICT_CALLS`: it is what
+    counts as a negative, and the independent part of each walk is its direction.
+
+    Returns:
+        the negated name and the line of each negative check in the function, in walk order.
+
+    """
+    found: list[tuple[str, int]] = []
+    for node in pyast.walk(fn):
+        if isinstance(node, pyast.Assert):
+            test = node.test
+        elif (
+            isinstance(node, pyast.Call)
+            and isinstance(node.func, pyast.Name)
+            and node.func.id == _HOLDS
+            and node.args
+        ):
+            test = node.args[0]
+        else:
+            continue
+        if (
+            isinstance(test, pyast.UnaryOp)
+            and isinstance(test.op, pyast.Not)
+            and isinstance(test.operand, pyast.Name)
+        ):
+            found.append((test.operand.id, node.lineno))
+    return found
+
+
 def _population_negatives(fn: pyast.FunctionDef) -> list[tuple[str, int]]:
-    """Find every `assert not NAME` whose NAME was bound from a DERIVATION, not a verdict.
+    """Find every `assert not NAME` or `holds(not NAME)` whose NAME was bound from a DERIVATION.
 
     ⚑ A LITERAL COLLECTION IS EXCLUDED BY CONSTRUCTION and a verdict call by DECLARATION — the two
     false-positive sources `paperkit-82` measured against an earlier shape of this sweep.
@@ -2157,15 +2199,8 @@ def _population_negatives(fn: pyast.FunctionDef) -> list[tuple[str, int]]:
         and isinstance(node.targets[0], pyast.Name)
     }
     found: list[tuple[str, int]] = []
-    for node in pyast.walk(fn):
-        if not (
-            isinstance(node, pyast.Assert)
-            and isinstance(node.test, pyast.UnaryOp)
-            and isinstance(node.test.op, pyast.Not)
-            and isinstance(node.test.operand, pyast.Name)
-        ):
-            continue
-        src = bound.get(node.test.operand.id)
+    for target, line in _negatives(fn):
+        src = bound.get(target)
         # ⚑ A TUPLE, NOT A `|` UNION, AND MYPY IS RIGHT TO INSIST. `X | Y` inside `isinstance`
         # builds a `UnionType` object whose type this distribution's `disallow_any_expr` reads as
         # `Any` — an untyped expression deciding a classification, which is the narrowing defect
@@ -2187,7 +2222,7 @@ def _population_negatives(fn: pyast.FunctionDef) -> list[tuple[str, int]]:
         )
         if name in _VERDICT_CALLS:
             continue
-        found.append((node.test.operand.id, node.lineno))
+        found.append((target, line))
     return found
 
 
@@ -2219,6 +2254,7 @@ def _population_negatives_by_binding(fn: pyast.FunctionDef) -> list[tuple[str, i
         the bound name and assert line of each population-shaped negative, found from the binding.
 
     """
+    negatives = _negatives(fn)
     found: list[tuple[str, int]] = []
     for node in pyast.walk(fn):
         if not (
@@ -2247,15 +2283,7 @@ def _population_negatives_by_binding(fn: pyast.FunctionDef) -> list[tuple[str, i
         )
         if callee in _VERDICT_CALLS:
             continue
-        found.extend(
-            (name, use.lineno)
-            for use in pyast.walk(fn)
-            if isinstance(use, pyast.Assert)
-            and isinstance(use.test, pyast.UnaryOp)
-            and isinstance(use.test.op, pyast.Not)
-            and isinstance(use.test.operand, pyast.Name)
-            and use.test.operand.id == name
-        )
+        found.extend((name, line) for target, line in negatives if target == name)
     return found
 
 
@@ -6112,6 +6140,33 @@ def test_the_unrunnable_warrant_evidence_names_members_not_a_count() -> None:
         f"the evidence hedges with a sample marker, which reads as completeness while withholding "
         f"members; the message expression was {msg!r}"
     )
+
+
+_SPELLINGS = (
+    "def probe(tmp):\n"
+    '    stale = sorted(tmp.glob("*"))\n'
+    "    assert not stale\n"
+    "    holds(not stale)\n"
+    "    verdict = analyze(tmp)\n"
+    "    holds(not verdict)\n"
+    "    empty = []\n"
+    "    holds(not empty)\n"
+    "    holds(not stale, 'a message')\n"
+)
+
+
+def test_both_walks_read_a_population_negative_in_either_spelling() -> None:
+    """`assert not NAME` and `holds(not NAME)` over a derived name are one population, each walk.
+
+    The converted spelling (W4336) must be found as the plain one is, a name bound from a declared
+    verdict call or a literal is not a population in either spelling, and a `holds` that carries a
+    message is read as its first argument, as `assert not NAME, message` was.
+    """
+    tree = pyast.parse(_SPELLINGS)
+    fn = next(node for node in pyast.walk(tree) if isinstance(node, pyast.FunctionDef))
+    want = [("stale", 3), ("stale", 4), ("stale", 9)]
+    That(sorted(_population_negatives(fn))).equals(want)
+    That(sorted(_population_negatives_by_binding(fn))).equals(want)
 
 
 def test_two_walks_agree_on_every_population_shaped_negative_by_name() -> None:

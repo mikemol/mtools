@@ -94,8 +94,48 @@ VERDICT_CALLS = frozenset(
 )
 
 
+HOLDS = "holds"
+"""The `mikemol.expect` call a converted test states a bare check through: `holds(not NAME)`."""
+
+CHECK_CALLS = frozenset({"holds", "needed", "present", "instance", "That", "Having"})
+"""The `mikemol.expect` names that state a check: a call to one is what an `assert` was."""
+
+
+def negatives(fn: ast.FunctionDef) -> list[tuple[str, int]]:
+    """Walk the function and name every bare negative check it states, in either spelling (W4878).
+
+    `assert not NAME` is the claim in plain Python and `holds(not NAME)` is the same claim after
+    the assert-expect conversion (W4336), which removes every `assert`: a reader of only the first
+    found no population in a converted suite, so the floor and the guard check went blind to it.
+
+    Returns:
+        the negated name and the line of each negative check in the function, in walk order.
+
+    """
+    found: list[tuple[str, int]] = []
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Assert):
+            test = node.test
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == HOLDS
+            and node.args
+        ):
+            test = node.args[0]
+        else:
+            continue
+        if (
+            isinstance(test, ast.UnaryOp)
+            and isinstance(test.op, ast.Not)
+            and isinstance(test.operand, ast.Name)
+        ):
+            found.append((test.operand.id, node.lineno))
+    return found
+
+
 def population_negatives(fn: ast.FunctionDef) -> list[tuple[str, int]]:
-    """Find every `assert not NAME` whose NAME was bound from a derivation, not a verdict.
+    """Find every `assert not NAME` or `holds(not NAME)` whose NAME was bound from a derivation.
 
     A literal collection is excluded by construction, and a verdict call by declaration
     (VERDICT_CALLS).
@@ -112,15 +152,8 @@ def population_negatives(fn: ast.FunctionDef) -> list[tuple[str, int]]:
         and isinstance(node.targets[0], ast.Name)
     }
     found: list[tuple[str, int]] = []
-    for node in ast.walk(fn):
-        if not (
-            isinstance(node, ast.Assert)
-            and isinstance(node.test, ast.UnaryOp)
-            and isinstance(node.test.op, ast.Not)
-            and isinstance(node.test.operand, ast.Name)
-        ):
-            continue
-        src = bound.get(node.test.operand.id)
+    for target, line in negatives(fn):
+        src = bound.get(target)
         # A tuple, not a `|` union: strict mypy reads the union object as Any.
         if not isinstance(
             src, (ast.Call, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
@@ -136,25 +169,39 @@ def population_negatives(fn: ast.FunctionDef) -> list[tuple[str, int]]:
         )
         if name in VERDICT_CALLS:
             continue
-        found.append((node.test.operand.id, node.lineno))
+        found.append((target, line))
     return found
 
 
 def guarded(fn: ast.FunctionDef, line: int) -> bool:
     """Say whether the function asserts anything truthy besides the negative at `line`.
 
-    The whole function is walked, never a prefix: a guard may sit below the negative it guards.
+    An assertion or a call to an expect check (`That`, `Having`, `holds`, `needed`, `present`,
+    `instance`) counts, in the converted spelling too. The whole function is walked, never a
+    prefix: a guard may sit below the negative it guards.
 
     Returns:
         True when some other assertion in the function is not a bare negation.
 
     """
-    return any(
-        isinstance(n, ast.Assert)
-        and n.lineno != line
-        and not (isinstance(n.test, ast.UnaryOp) and isinstance(n.test.op, ast.Not))
-        for n in ast.walk(fn)
-    )
+    return any(_states_truth(n, line) for n in ast.walk(fn))
+
+
+def _bare_negation(test: ast.expr) -> bool:
+    # `not X`, whatever X is: a claim that something is absent, not that anything is there.
+    return isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not)
+
+
+def _states_truth(node: ast.AST, line: int) -> bool:
+    # An assertion, or a call to an expect check, that says something is there. A bare negation is
+    # not one, in either spelling and by its shape, so the negative itself and any other negative
+    # are excluded exactly, whatever line a check sits on; an assert at `line` is the negative.
+    if isinstance(node, ast.Assert):
+        return node.lineno != line and not _bare_negation(node.test)
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        negated = node.func.id == HOLDS and bool(node.args) and _bare_negation(node.args[0])
+        return node.func.id in CHECK_CALLS and not negated
+    return False
 
 
 def check_guarded(dist: Path) -> list[str]:

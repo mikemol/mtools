@@ -1985,7 +1985,9 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_barfires_census.py": {

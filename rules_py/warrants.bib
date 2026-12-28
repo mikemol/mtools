@@ -410,3 +410,24 @@
             timeout is 15s: the same module is green there.},
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_pytest_main.py -k test_children_cpu_over_the_ceiling_fails_where_the_kernel_limit_stays_quiet},
 }
+
+@misc{root-suite-check-converted-negative-is-a-population-negative-too,
+  section = {suite_check},
+  title  = {`holds(not NAME)` over a derived name is found, and unguarded it is a finding},
+  claim  = {`holds(not NAME)` over a derived name is found, and unguarded it is a finding.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_suite_check.py -k test_a_converted_negative_is_a_population_negative_too},
+}
+
+@misc{root-suite-check-expect-check-guards-a-converted-negative,
+  section = {suite_check},
+  title  = {A `That` or `holds` check beside the negative is the truthy statement an assert was},
+  claim  = {A `That` or `holds` check beside the negative is the truthy statement an assert was.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_suite_check.py -k test_an_expect_check_guards_a_converted_negative},
+}
+
+@misc{root-suite-check-check-sharing-the-negatives-line-still-guards-it,
+  section = {suite_check},
+  title  = {A check is excluded by being a negation, not by its line: one beside a negative counts},
+  claim  = {A check is excluded by being a negation, not by its line: one beside a negative counts.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_suite_check.py -k test_a_check_sharing_the_negatives_line_still_guards_it},
+}

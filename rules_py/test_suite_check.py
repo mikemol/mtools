@@ -108,3 +108,40 @@ def test_verdict_calls_and_literals_are_not_populations(tmp_path: Path) -> None:
     """A declared verdict call and a literal collection are not population-shaped negatives."""
     That(suite_check.check(_dist(tmp_path, _GOOD_BUILD, _VERDICT_AND_LITERAL))).equals([])
     Having(suite_check.VERDICT_CALLS).contains("analyze")
+
+
+_CONVERTED_UNGUARDED = (
+    "def test_x() -> None:\n"
+    "    offenders = [p for p in range(3) if p > 5]\n"
+    "    holds(not offenders)\n"
+)
+_CONVERTED_GUARDED = (
+    "def test_x() -> None:\n"
+    "    swept = list(range(3))\n"
+    "    offenders = [p for p in swept if p > 5]\n"
+    "    holds(not offenders, 'none')\n"
+    "    That(len(swept)).equals(3)\n"
+)
+
+
+def test_a_converted_negative_is_a_population_negative_too(tmp_path: Path) -> None:
+    """`holds(not NAME)` over a derived name is found, and unguarded it is a finding."""
+    [finding] = suite_check.check(_dist(tmp_path, _GOOD_BUILD, _CONVERTED_UNGUARDED))
+    needed(finding.endswith("test_a.py:3: test_x asserts `not offenders` and nothing truthy"))
+
+
+def test_an_expect_check_guards_a_converted_negative(tmp_path: Path) -> None:
+    """A `That` or `holds` check beside the negative is the truthy statement an assert was."""
+    That(suite_check.check(_dist(tmp_path, _GOOD_BUILD, _CONVERTED_GUARDED))).equals([])
+
+
+_CHECK_SHARES_THE_LINE = (
+    "def test_x() -> None:\n"
+    "    offenders = [p for p in range(3) if p > 5]\n"
+    "    holds(not offenders); That(len(offenders)).equals(0)\n"
+)
+
+
+def test_a_check_sharing_the_negatives_line_still_guards_it(tmp_path: Path) -> None:
+    """A check is excluded by being a negation, not by its line: one beside a negative counts."""
+    That(suite_check.check(_dist(tmp_path, _GOOD_BUILD, _CHECK_SHARES_THE_LINE))).equals([])
