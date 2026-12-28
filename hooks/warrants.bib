@@ -22941,3 +22941,40 @@
   claim  = {A watcher whose commit already ended learns it, and the map gains no entry for it.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_counts.py -k test_a_beat_of_an_absent_key_is_not_held_and_adds_nothing},
 }
+
+@misc{hooks-commit-gauge-watcher-pushes-each-interval-while-the-commit-holds-and-once-more-after,
+  section = {commit-gauge},
+  title  = {The positive control: two looks while it runs, one after it is gone, a sleep between each},
+  claim  = {The positive control: two looks while it runs, one after it is gone, a sleep between
+            each.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_gauge.py -k test_a_watcher_pushes_each_interval_while_the_commit_holds_and_once_more_after},
+}
+
+@misc{hooks-commit-gauge-watcher-of-a-dead-holder-reaps-it-pushes-zero-and-ends,
+  section = {commit-gauge},
+  title  = {The reaper: the killed commit's 1 is dropped from the map and 0 is pushed, with no sleep},
+  claim  = {The reaper: the killed commit's 1 is dropped from the map and 0 is pushed, with no
+            sleep.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_gauge.py -k test_a_watcher_of_a_dead_holder_reaps_it_pushes_zero_and_ends},
+}
+
+@misc{hooks-commit-gauge-transition-into-flight-starts-one-watcher-after-the-two-gauges,
+  section = {commit-gauge},
+  title  = {The watcher is `python -m` this module with the ledger and the key; queued has none},
+  claim  = {The watcher is `python -m` this module with the ledger and the key; queued has none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_gauge.py -k test_the_transition_into_flight_starts_one_watcher_after_the_two_gauges},
+}
+
+@misc{hooks-commit-gauge-watcher-that-cannot-start-does-not-reach-the-commit,
+  section = {commit-gauge},
+  title  = {A child that fails to start is the commit's non-event: the counts still come back},
+  claim  = {A child that fails to start is the commit's non-event: the counts still come back.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_gauge.py -k test_a_watcher_that_cannot_start_does_not_reach_the_commit},
+}
+
+@misc{hooks-commit-gauge-watcher-wants-a-ledger-and-a-key,
+  section = {commit-gauge},
+  title  = {Too few arguments is a usage error, never a silent no-op},
+  claim  = {Too few arguments is a usage error, never a silent no-op.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_gauge.py -k test_the_watcher_wants_a_ledger_and_a_key},
+}

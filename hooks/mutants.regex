@@ -1528,3 +1528,6 @@ src/mikemol/hooks/siblingpath.py|a-wrong-call-exits-zero|        return EXIT_USA
 src/mikemol/hooks/commit_counts.py|beat-reaps-nothing|        entries = \{k: v for k, v in loaded.items\(\) if _alive\(v, probe\)\}|        entries = dict(loaded)|def=beat
 src/mikemol/hooks/commit_counts.py|beat-always-rewrites-the-map|        if len\(entries\) != len\(loaded\):|        if True:|def=beat
 src/mikemol/hooks/commit_counts.py|beat-reports-every-key-held|        return Beat\(counts_of\(entries\), key in entries\)|        return Beat(counts_of(entries), True)|def=beat
+src/mikemol/hooks/commit_gauge.py|watch-stops-after-the-first-push|        if not seen.held:|        if True:|def=watch
+src/mikemol/hooks/commit_gauge.py|watch-never-sleeps|        sleep\(INTERVAL_SECONDS\)|        pass|def=watch
+src/mikemol/hooks/commit_gauge.py|watcher-started-at-every-transition|    if state == commit_counts.INFLIGHT:|    if True:|def=note

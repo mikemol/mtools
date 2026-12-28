@@ -10,6 +10,7 @@ started (the same).
 
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING
 
 from mikemol.expect import Having, That, holds, needed
@@ -95,3 +96,83 @@ def test_a_child_that_cannot_start_never_raises_into_the_commit(tmp_path: Path) 
 
     counts = commit_gauge.note(_ledger(tmp_path), "k1", commit_counts.INFLIGHT, ENV, broken)
     That(counts).equals(commit_counts.Counts(0, 1))
+
+
+ME = 4242
+BEATS_ALIVE = 2
+
+
+def _hold(ledger: Path) -> None:
+    # One in-flight commit "k1" whose pid and start time the probes below answer for.
+    held = {"k1": {"state": commit_counts.INFLIGHT, "pid": ME, "start": "10"}}
+    (ledger / "commit.counts").write_text(json.dumps(held), encoding="utf-8")
+
+
+def _alive_for(beats: int) -> commit_counts.Probe:
+    # The holder is running for the first `beats` looks at the map and gone after: the clock is
+    # never asked, so a mutant that stops sleeping or stops looking cannot loop forever.
+    looked = [0]
+
+    def probe(_pid: int) -> str | None:
+        looked[0] += 1
+        return "10" if looked[0] <= beats else None
+
+    return probe
+
+
+def test_a_watcher_pushes_each_interval_while_the_commit_holds_and_once_more_after(
+    tmp_path: Path,
+) -> None:
+    """The positive control: two looks while it runs, one after it is gone, a sleep between each."""
+    ledger = _ledger(tmp_path)
+    _hold(ledger)
+    started: list[Sequence[str]] = []
+    slept: list[float] = []
+    sender = ("otlp", started.append)
+    pushes = commit_gauge.watch(ledger, "k1", sender, slept.append, _alive_for(BEATS_ALIVE))
+    That(pushes).equals(BEATS_ALIVE + 1)
+    That(slept).equals([commit_gauge.INTERVAL_SECONDS] * BEATS_ALIVE)
+    That(len(started)).equals(TWO * (BEATS_ALIVE + 1))
+    That([_flag(a, "--value") for a in started[:TWO]]).equals(["0", "1"])
+    That([_flag(a, "--value") for a in started[-TWO:]]).equals(["0", "0"])
+
+
+def test_a_watcher_of_a_dead_holder_reaps_it_pushes_zero_and_ends(tmp_path: Path) -> None:
+    """The reaper: the killed commit's 1 is dropped from the map and 0 is pushed, with no sleep."""
+    ledger = _ledger(tmp_path)
+    _hold(ledger)
+    started: list[Sequence[str]] = []
+    slept: list[float] = []
+    sender = ("otlp", started.append)
+    pushes = commit_gauge.watch(ledger, "k1", sender, slept.append, _alive_for(0))
+    That(pushes).equals(1)
+    That(slept).equals([])
+    That([_flag(a, "--value") for a in started]).equals(["0", "0"])
+    That((ledger / "commit.counts").read_text(encoding="utf-8")).equals("{}")
+
+
+def test_the_transition_into_flight_starts_one_watcher_after_the_two_gauges(
+    tmp_path: Path,
+) -> None:
+    """The watcher is `python -m` this module with the ledger and the key; queued has none."""
+    started: list[Sequence[str]] = []
+    ledger = _ledger(tmp_path)
+    commit_gauge.note(ledger, "k1", commit_counts.INFLIGHT, ENV, started.append)
+    That(len(started)).equals(TWO + 1)
+    watcher = started[TWO]
+    That(watcher[1:]).equals(["-m", "mikemol.hooks.commit_gauge", str(ledger), "k1"])
+
+
+def test_a_watcher_that_cannot_start_does_not_reach_the_commit(tmp_path: Path) -> None:
+    """A child that fails to start is the commit's non-event: the counts still come back."""
+
+    def refuse(_argv: Sequence[str]) -> None:
+        raise OSError
+
+    counts = commit_gauge.note(_ledger(tmp_path), "k1", commit_counts.INFLIGHT, ENV, refuse)
+    That(counts).equals(commit_counts.Counts(0, 1))
+
+
+def test_the_watcher_wants_a_ledger_and_a_key() -> None:
+    """Too few arguments is a usage error, never a silent no-op."""
+    That(commit_gauge.main(["only-a-ledger"])).equals(TWO)
