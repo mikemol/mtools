@@ -178,3 +178,34 @@ def test_an_input_mutant_is_named_for_each_test_and_each_import_or_read() -> Non
         ("tests/test_b.py", "src/m/x.py"),
         ("tests/test_b.py", "src/m/y.py"),
     ]
+
+
+def test_a_file_names_the_sibling_distributions_it_imports_in_all_three_spellings() -> None:
+    """A plain import, a from-namespace import and a from-module import each name the root."""
+    text = "import mikemol.expect\nfrom mikemol import procrun\nfrom mikemol.fence.core import x\n"
+    assert graph.sibling_imports(text, "mikemol.hooks") == [
+        "mikemol.expect",
+        "mikemol.fence",
+        "mikemol.procrun",
+    ]
+
+
+def test_a_files_own_package_and_other_roots_are_not_siblings() -> None:
+    """The package itself, a third-party root, a relative import and the bare root are left out."""
+    text = "from mikemol.hooks import a\nimport pytest\nfrom . import b\nimport mikemol\n"
+    assert graph.sibling_imports(text, "mikemol.hooks") == []
+
+
+def test_a_file_that_does_not_parse_names_no_sibling() -> None:
+    """A syntax error yields the empty list, as the package-import reader's does."""
+    assert graph.sibling_imports("import mikemol.expect(", "mikemol.hooks") == []
+
+
+def test_every_test_entry_records_its_siblings(tmp_path: Path) -> None:
+    """The graph's per-test entry carries the sibling roots the test file imports."""
+    dist = _dist(tmp_path)
+    (dist / "tests" / "test_alpha.py").write_text(
+        "from demo.pkg import alpha\nfrom mikemol.expect import That\n", encoding="utf-8"
+    )
+    tests = cast("dict[str, graph.Entry]", graph.build(dist, _PKG)["tests"])
+    assert tests["tests/test_alpha.py"]["siblings"] == ["mikemol.expect"]

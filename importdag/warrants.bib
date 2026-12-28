@@ -1779,3 +1779,32 @@
   claim  = {No --floor keeps the half: core and mid are carded, leaf is not.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_atomize.py -k test_without_a_floor_the_default_floor_chooses_the_cards},
 }
+
+@misc{importdag-graph-file-names-the-sibling-distributions-it-imports-in-all-three-spellings,
+  section = {graph},
+  title  = {A plain import, a from-namespace import and a from-module import each name the root},
+  claim  = {A plain import, a from-namespace import and a from-module import each name the root.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_graph.py -k test_a_file_names_the_sibling_distributions_it_imports_in_all_three_spellings},
+}
+
+@misc{importdag-graph-files-own-package-and-other-roots-are-not-siblings,
+  section = {graph},
+  title  = {The package itself, a third-party root, a relative import and the bare root are left out},
+  claim  = {The package itself, a third-party root, a relative import and the bare root are left
+            out.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_graph.py -k test_a_files_own_package_and_other_roots_are_not_siblings},
+}
+
+@misc{importdag-graph-file-that-does-not-parse-names-no-sibling,
+  section = {graph},
+  title  = {A syntax error yields the empty list, as the package-import reader's does},
+  claim  = {A syntax error yields the empty list, as the package-import reader's does.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_graph.py -k test_a_file_that_does_not_parse_names_no_sibling},
+}
+
+@misc{importdag-graph-every-test-entry-records-its-siblings,
+  section = {graph},
+  title  = {The graph's per-test entry carries the sibling roots the test file imports},
+  claim  = {The graph's per-test entry carries the sibling roots the test file imports.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_graph.py -k test_every_test_entry_records_its_siblings},
+}

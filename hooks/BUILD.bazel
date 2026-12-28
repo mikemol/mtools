@@ -369,20 +369,16 @@ _SUITE_DATA = [
     # this suite exists to refuse.
 ] + list(GRAPH["tests"])
 
-# ⚑⚑ W4335: THE TEST MODULES THAT STATE THEIR CHECKS THROUGH `mikemol.expect`, which hooks takes as a
-# dev-only dependency (pyproject.toml: `[tool.uv.sources]`). A new test with a raw `assert` raises this
-# distribution's counted `tests/*` assert exemption, so a module converts by the assert-expect verb and
-# is named here, one at a time. ONLY THESE TARGETS TAKE `//expect:expect`: expect is a second source
-# root under the `mikemol` namespace, so they also take `legacy_create_init = 0` (a created
-# `mikemol/__init__.py` would hide it, W566), and every other test target keeps its own deps and keeps
-# the default, so the unconverted ~170 are not rekeyed by an expect change. A converted module missing
-# from this list fails at import under bazel, loudly, and `//hooks:mypy` fails on the unresolved import.
-_EXPECT_TESTS = [
-    "tests/test_githook_post_commit.py",
-    "tests/test_worktreereap_remove_identity.py",
-    "tests/test_worktreereap_remove.py",
-    "tests/test_dist_venv.py",
-]
+# ⚑⚑ W4335, W4877: THE TEST MODULES THAT STATE THEIR CHECKS THROUGH `mikemol.expect`, which hooks takes
+# as a dev-only dependency (pyproject.toml: `[tool.uv.sources]`), ARE READ FROM THE GRAPH, NOT LISTED.
+# A hand list of them went stale twice in one day: a module that imported expect and was not on it
+# passed in a venv and failed at import under bazel (stack L'' was refused at //hooks:test_round_retro,
+# and the 329 modules the assert-expect conversion touches were all missing). `graph.json` records each
+# test's `siblings` (the other distributions it imports, by ast), `graph --check` fails the cheap leg
+# when it is stale, so the dependency follows the import. ONLY THE TARGETS THAT IMPORT EXPECT TAKE
+# `//expect:expect`: expect is a second source root under the `mikemol` namespace, so they also take
+# `legacy_create_init = 0` (a created `mikemol/__init__.py` would hide it, W566), and every other test
+# target keeps its own deps and the default, so a test that does not import it is not rekeyed.
 
 # ⚑⚑⚑ ONE TARGET PER TEST MODULE, AND EACH IS A WITNESS. The thesis in MODULE.bazel is that a
 # pytest case and a paperkit witness are the same object; this is where that stops being prose. A
@@ -423,9 +419,9 @@ _EXPECT_TESTS = [
             # as a Python package with a bundled binary, so declaring it here puts that binary in
             # the runfiles tree; the test resolves it rather than reading `.venv/bin/ruff`, which
             # existed only on a developer machine.
-        ] + (["//expect:expect"] if src in _EXPECT_TESTS else []),
+        ] + (["//expect:expect"] if "mikemol.expect" in GRAPH["tests"][src]["siblings"] else []),
         imports = ["src"],
-        legacy_create_init = 0 if src in _EXPECT_TESTS else -1,
+        legacy_create_init = 0 if "mikemol.expect" in GRAPH["tests"][src]["siblings"] else -1,
     )
     for src in GRAPH["tests"]
 ]

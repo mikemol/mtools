@@ -31,6 +31,12 @@ also give it what its conftest imports, or the test fails at collection; the ent
 shape as a module's. It is not under `tests`, so nothing that runs the tests (the mutation grid,
 the cost projection) treats it as one.
 
+⚑ `siblings` NAMES THE OTHER DISTRIBUTIONS A FILE IMPORTS (`mikemol.expect`, `mikemol.procrun`): the
+roots under the shared namespace that are not the dist's own package. A build rule reads it per
+test, so a test that imports a sibling gets that sibling's target and a hand list of such tests
+cannot fall behind the imports (a converted test missing from one passed in a venv and failed at
+import under bazel).
+
 ⚑ A DECLARED READ THAT NAMES NO FILE IS REFUSED, not recorded: a graph with a dangling edge sends a
 cone to a file that is not there.
 
@@ -60,6 +66,7 @@ READS_FILE = "reads.json"
 SUPPORT_FILES = ("tests/conftest.py",)
 EXIT_STALE = 1
 EXIT_NO_GIT = 2
+NAMESPACE = "mikemol"
 
 Entry = dict[str, list[str]]
 
@@ -97,6 +104,41 @@ def package_imports(text: str, names: set[str], package: str) -> set[str]:
     except SyntaxError:
         return set()
     return _imported(ast.walk(tree), names, package)
+
+
+def _root(name: str) -> str:
+    # The `mikemol.<dist>` root a dotted name sits under, or the empty string for no root.
+    head, _, rest = name.partition(".")
+    second = rest.partition(".")[0]
+    return f"{NAMESPACE}.{second}" if head == NAMESPACE and second else ""
+
+
+def sibling_imports(text: str, package: str) -> list[str]:
+    """Collect the other distributions' roots `text` imports, as `mikemol.<name>`.
+
+    A build rule that gives a test only the libraries of the modules it imports reads this to give
+    it the sibling distributions it imports too, so a converted test cannot be left without one.
+
+    Returns:
+        the sorted `mikemol.<name>` roots other than `package`, in any of the three spellings; a
+        text that does not parse yields the empty list.
+
+    """
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return []
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0:
+            mod = node.module or ""
+            names = [f"{mod}.{a.name}" for a in node.names] if mod == NAMESPACE else [mod]
+        else:
+            continue
+        found |= {root for name in names if (root := _root(name)) and root != package}
+    return sorted(found)
 
 
 def _guarded(test: ast.expr) -> bool:
@@ -235,6 +277,7 @@ def build(dist: Path, package: str, names: Sequence[str] | None = None) -> dict[
             "imports": sorted(index[stem] for stem in found),
             "reads": reads.get(path, []),
             "typing_only": sorted(index[stem] for stem in typing),
+            "siblings": sibling_imports(text, package),
         }
 
     return {

@@ -6,6 +6,7 @@ GRAPH = {
     "src/mikemol/hooks/__init__.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/admission.py": {
@@ -14,6 +15,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/after_compaction.py": {
@@ -24,16 +26,19 @@ GRAPH = {
         "src/mikemol/hooks/tick_stop.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/aheadrefusal.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/baselinedir.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/bazel_admit.py": {
@@ -43,16 +48,19 @@ GRAPH = {
         "src/mikemol/hooks/tool_path.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/bazelshim.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/bazelstop.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/beat.py": {
@@ -63,6 +71,7 @@ GRAPH = {
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/birth_checks.py": {
@@ -70,6 +79,7 @@ GRAPH = {
         "src/mikemol/hooks/payload.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/build_failure.py": {
@@ -79,6 +89,7 @@ GRAPH = {
         "src/mikemol/hooks/tool_path.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/bypass_census.py": {
@@ -86,16 +97,19 @@ GRAPH = {
         "src/mikemol/hooks/bazel_admit.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/checker_context.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/checkers.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/citeguard.py": {
@@ -103,6 +117,7 @@ GRAPH = {
         "src/mikemol/hooks/payload.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/claude_code_census.py": {
@@ -110,11 +125,13 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/cmdparse.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/codon_probe.py": {
@@ -122,16 +139,19 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/commit_body.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/commit_counts.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/commit_gauge.py": {
@@ -141,6 +161,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/commit_kata.py": {
@@ -194,6 +215,7 @@ GRAPH = {
         "src/mikemol/hooks/worktree_submit.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/commit_span.py": {
@@ -203,6 +225,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/commit_turn.py": {
@@ -210,6 +233,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_counts.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/commit_verdict.py": {
@@ -219,6 +243,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/commit_withdraw.py": {
@@ -227,11 +252,13 @@ GRAPH = {
         "src/mikemol/hooks/commit_counts.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/commitdecl.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/commitments_emit.py": {
@@ -240,6 +267,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/commitprogress.py": {
@@ -248,11 +276,13 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/consolescripts.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/consolescripts_cli.py": {
@@ -260,21 +290,25 @@ GRAPH = {
         "src/mikemol/hooks/consolescripts.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/corelimit.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/deletecmd.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/dirtymap.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/dirtyread.py": {
@@ -286,6 +320,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/entry.py": {
@@ -310,6 +345,7 @@ GRAPH = {
         "src/mikemol/hooks/work_claims_hook.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/flag_contract.py": {
@@ -317,6 +353,7 @@ GRAPH = {
         "src/mikemol/hooks/refusal_log.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/flakegate.py": {
@@ -325,6 +362,7 @@ GRAPH = {
         "src/mikemol/hooks/round_order.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/flakemetric.py": {
@@ -334,11 +372,13 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/flakes.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/footprint.py": {
@@ -346,6 +386,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/freezefrom.py": {
@@ -354,26 +395,31 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gate_ledger.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gateclass.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gatecpu.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gateenv.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gatefirst.py": {
@@ -381,26 +427,31 @@ GRAPH = {
         "src/mikemol/hooks/payload.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gatehistory.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gatehung.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gatejobs.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gatephase.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gatetargets.py": {
@@ -409,11 +460,13 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gatetrend.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gatetrend_cli.py": {
@@ -421,6 +474,7 @@ GRAPH = {
         "src/mikemol/hooks/gatetrend.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/gen_warrants.py": {
@@ -429,6 +483,7 @@ GRAPH = {
         "src/mikemol/hooks/warrant_crosscheck.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/githook_post_commit.py": {
@@ -436,6 +491,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/githook_pre_push.py": {
@@ -443,6 +499,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/githook_prepare_commit_msg.py": {
@@ -450,6 +507,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/grade.py": {
@@ -457,6 +515,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/guardcheck.py": {
@@ -469,11 +528,13 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/heartbeat.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/historyfetch.py": {
@@ -483,6 +544,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/hold_lift.py": {
@@ -490,21 +552,25 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/hook_argv.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/host_facts.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/hosttied.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/idle_progress.py": {
@@ -513,6 +579,7 @@ GRAPH = {
         "src/mikemol/hooks/stamps.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/idle_stop.py": {
@@ -525,6 +592,7 @@ GRAPH = {
         "src/mikemol/hooks/stamps.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/inbound_asks.py": {
@@ -533,6 +601,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/isolated.py": {
@@ -541,21 +610,25 @@ GRAPH = {
         "src/mikemol/hooks/strayworktree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/launcher.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/live_tree_edit.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/loadwait.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/musthave.py": {
@@ -563,6 +636,7 @@ GRAPH = {
         "src/mikemol/hooks/repin.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/musthave_cli.py": {
@@ -570,11 +644,13 @@ GRAPH = {
         "src/mikemol/hooks/musthave.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/mypy_mirror.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/nemik_check.py": {
@@ -585,6 +661,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/nemik_refresh.py": {
@@ -595,16 +672,19 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/nemik_store.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/new_dist.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/new_dist_cli.py": {
@@ -613,6 +693,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/no_chaining.py": {
@@ -621,6 +702,7 @@ GRAPH = {
         "src/mikemol/hooks/writeguard.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/no_verify.py": {
@@ -628,16 +710,19 @@ GRAPH = {
         "src/mikemol/hooks/cmdparse.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/output_bases.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/payload.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/presubmit.py": {
@@ -646,6 +731,7 @@ GRAPH = {
         "src/mikemol/hooks/tool_path.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/privacy_audit.py": {
@@ -653,6 +739,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/privacy_shipped.py": {
@@ -660,6 +747,7 @@ GRAPH = {
         "src/mikemol/hooks/privacy_audit.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/probe.py": {
@@ -668,11 +756,13 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/project_root.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck.py": {
@@ -690,6 +780,7 @@ GRAPH = {
         "src/mikemol/hooks/worktree_venv.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_advise.py": {
@@ -699,6 +790,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_closure.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_census.py": {
@@ -707,6 +799,7 @@ GRAPH = {
         "src/mikemol/hooks/verdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_clear.py": {
@@ -717,6 +810,7 @@ GRAPH = {
         "src/mikemol/hooks/worktree_venv.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_cli.py": {
@@ -735,6 +829,7 @@ GRAPH = {
         "src/mikemol/hooks/verdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_closure.py": {
@@ -744,6 +839,7 @@ GRAPH = {
         "src/mikemol/hooks/tool_path.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_config.py": {
@@ -752,6 +848,7 @@ GRAPH = {
         "src/mikemol/hooks/project_root.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_format.py": {
@@ -762,11 +859,13 @@ GRAPH = {
         "src/mikemol/hooks/worktree_venv.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_house.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_install.py": {
@@ -774,11 +873,13 @@ GRAPH = {
         "src/mikemol/hooks/verdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_message.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_ratchet.py": {
@@ -786,6 +887,7 @@ GRAPH = {
         "src/mikemol/hooks/pyratchet.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_ratchet_run.py": {
@@ -795,6 +897,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pycheck_ratchet_write.py": {
@@ -804,11 +907,13 @@ GRAPH = {
         "src/mikemol/hooks/pyratchet.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/pyratchet.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/queuecarry.py": {
@@ -818,6 +923,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": [
         "src/mikemol/hooks/isolated.py",
         "src/mikemol/hooks/stackrun.py"
@@ -830,11 +936,13 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/ratchet_hook.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/ratchet_pace.py": {
@@ -848,6 +956,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/read_guard.py": {
@@ -855,6 +964,7 @@ GRAPH = {
         "src/mikemol/hooks/payload.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/recursive_delete.py": {
@@ -862,6 +972,7 @@ GRAPH = {
         "src/mikemol/hooks/deletecmd.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/refusal_log.py": {
@@ -869,16 +980,19 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/repin.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/repin_admission.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/repin_cli.py": {
@@ -892,6 +1006,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/repin_metrics.py": {
@@ -899,11 +1014,13 @@ GRAPH = {
         "src/mikemol/hooks/repin_row.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/repin_row.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/repinonto.py": {
@@ -913,6 +1030,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/requeue.py": {
@@ -921,11 +1039,13 @@ GRAPH = {
         "src/mikemol/hooks/commit_kata.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/revendor.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/revendor_apply.py": {
@@ -934,6 +1054,7 @@ GRAPH = {
         "src/mikemol/hooks/wheel.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/revendor_cli.py": {
@@ -942,21 +1063,25 @@ GRAPH = {
         "src/mikemol/hooks/revendor_apply.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/rewake.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/rootdrop.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/round_check.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/round_order.py": {
@@ -965,6 +1090,7 @@ GRAPH = {
         "src/mikemol/hooks/round_wire.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/round_retro.py": {
@@ -976,6 +1102,7 @@ GRAPH = {
         "src/mikemol/hooks/tick_release.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/round_wake.py": {
@@ -985,6 +1112,7 @@ GRAPH = {
         "src/mikemol/hooks/round_wire.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/round_wire.py": {
@@ -995,16 +1123,19 @@ GRAPH = {
         "src/mikemol/hooks/stamps.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/routing_table.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/runproc.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/scratch.py": {
@@ -1012,6 +1143,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/scratch_cli.py": {
@@ -1023,6 +1155,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch_restore.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/scratch_land.py": {
@@ -1030,6 +1163,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/scratch_restore.py": {
@@ -1040,6 +1174,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/sessioncache.py": {
@@ -1048,6 +1183,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/shardgate.py": {
@@ -1060,6 +1196,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/shellcheck.py": {
@@ -1071,6 +1208,7 @@ GRAPH = {
         "src/mikemol/hooks/structural_query.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/shellcheck_cli.py": {
@@ -1078,11 +1216,13 @@ GRAPH = {
         "src/mikemol/hooks/shellcheck.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/siblingcensus.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/siblingcensus_cli.py": {
@@ -1091,6 +1231,7 @@ GRAPH = {
         "src/mikemol/hooks/siblingcensus.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/siblingratchet.py": {
@@ -1098,6 +1239,7 @@ GRAPH = {
         "src/mikemol/hooks/siblingcensus.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/snaplinks.py": {
@@ -1105,6 +1247,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/snapshot.py": {
@@ -1113,6 +1256,7 @@ GRAPH = {
         "src/mikemol/hooks/snaplinks.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackahead.py": {
@@ -1121,6 +1265,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackbuildfiles.py": {
@@ -1131,6 +1276,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackdrift.py": {
@@ -1138,6 +1284,7 @@ GRAPH = {
         "src/mikemol/hooks/stackrun.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackempty.py": {
@@ -1147,6 +1294,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackfreeze.py": {
@@ -1156,6 +1304,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackgate.py": {
@@ -1165,6 +1314,7 @@ GRAPH = {
         "src/mikemol/hooks/strayworktree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackgraph.py": {
@@ -1174,6 +1324,7 @@ GRAPH = {
         "src/mikemol/hooks/stacktypes.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackimports.py": {
@@ -1183,6 +1334,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackland.py": {
@@ -1192,6 +1344,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stacklanding.py": {
@@ -1199,6 +1352,7 @@ GRAPH = {
         "src/mikemol/hooks/isolated.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackmutants.py": {
@@ -1207,6 +1361,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackpin.py": {
@@ -1216,6 +1371,7 @@ GRAPH = {
         "src/mikemol/hooks/stacktree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stackrun.py": {
@@ -1233,6 +1389,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stacksnap.py": {
@@ -1240,6 +1397,7 @@ GRAPH = {
         "src/mikemol/hooks/isolated.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stacktree.py": {
@@ -1249,6 +1407,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stacktypes.py": {
@@ -1258,11 +1417,13 @@ GRAPH = {
         "src/mikemol/hooks/stackmutants.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/stamps.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/standing.py": {
@@ -1272,6 +1433,7 @@ GRAPH = {
         "src/mikemol/hooks/standing_facts.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/standing_facts.py": {
@@ -1282,11 +1444,13 @@ GRAPH = {
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/strayworktree.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/structural_query.py": {
@@ -1296,6 +1460,7 @@ GRAPH = {
         "src/mikemol/hooks/routing_table.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/subagent_guard.py": {
@@ -1303,16 +1468,19 @@ GRAPH = {
         "src/mikemol/hooks/payload.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/suppressions.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/surfaces.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/testgate.py": {
@@ -1323,6 +1491,7 @@ GRAPH = {
         "src/mikemol/hooks/tool_path.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/tick_gate.py": {
@@ -1333,6 +1502,7 @@ GRAPH = {
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/tick_release.py": {
@@ -1343,6 +1513,7 @@ GRAPH = {
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/tick_stop.py": {
@@ -1354,6 +1525,7 @@ GRAPH = {
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/ticklock.py": {
@@ -1362,21 +1534,25 @@ GRAPH = {
         "src/mikemol/hooks/stamps.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/tool_path.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/trainalert.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/trainbisect.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/traindrive.py": {
@@ -1394,6 +1570,7 @@ GRAPH = {
         "src/mikemol/hooks/traintel.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/trainjoin.py": {
@@ -1402,11 +1579,13 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/trainland.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/trainlead.py": {
@@ -1420,6 +1599,7 @@ GRAPH = {
         "src/mikemol/hooks/trainverdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/trainround.py": {
@@ -1428,6 +1608,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/trainrun.py": {
@@ -1436,6 +1617,7 @@ GRAPH = {
         "src/mikemol/hooks/trainland.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/traintel.py": {
@@ -1444,6 +1626,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/traintip.py": {
@@ -1454,6 +1637,7 @@ GRAPH = {
         "src/mikemol/hooks/stacktree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/trainverdict.py": {
@@ -1461,6 +1645,7 @@ GRAPH = {
         "src/mikemol/hooks/traindrive.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/verdict.py": {
@@ -1469,6 +1654,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/verdictlog.py": {
@@ -1479,6 +1665,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogship.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/vlogbatch.py": {
@@ -1487,6 +1674,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogship.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/vlogcli.py": {
@@ -1500,6 +1688,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogship.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/vlogconfig.py": {
@@ -1508,6 +1697,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogship.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/vlogdetach.py": {
@@ -1516,11 +1706,13 @@ GRAPH = {
         "src/mikemol/hooks/vlogship.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/vlogfollow.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/vlogforms.py": {
@@ -1528,11 +1720,13 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/vlogrecord.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/vlogship.py": {
@@ -1543,6 +1737,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogwatch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/vlogsink.py": {
@@ -1550,16 +1745,19 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/vlogspool.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/vlogwatch.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/warrant_crosscheck.py": {
@@ -1567,6 +1765,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/watchdog.py": {
@@ -1578,11 +1777,13 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/waypoint_trailer.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/websubset.py": {
@@ -1590,11 +1791,13 @@ GRAPH = {
         "src/mikemol/hooks/websubset_codon.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/websubset_builtins.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/websubset_cli.py": {
@@ -1606,6 +1809,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset_tree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/websubset_codon.py": {
@@ -1613,11 +1817,13 @@ GRAPH = {
         "src/mikemol/hooks/websubset_builtins.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/websubset_list.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/websubset_otlp.py": {
@@ -1628,6 +1834,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset_tree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/websubset_prom.py": {
@@ -1636,6 +1843,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset_tree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/websubset_tree.py": {
@@ -1643,6 +1851,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/wheel.py": {
@@ -1651,6 +1860,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/work_claims.py": {
@@ -1658,6 +1868,7 @@ GRAPH = {
         "src/mikemol/hooks/payload.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/work_claims_hook.py": {
@@ -1667,11 +1878,13 @@ GRAPH = {
         "src/mikemol/hooks/work_claims.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/worktree_submit.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/worktree_venv.py": {
@@ -1679,6 +1892,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/worktreereap.py": {
@@ -1686,11 +1900,13 @@ GRAPH = {
         "src/mikemol/hooks/commit_kata.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "src/mikemol/hooks/writeguard.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     }
   },
@@ -1702,6 +1918,7 @@ GRAPH = {
         "src/mikemol/hooks/hosttied.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     }
   },
@@ -1712,6 +1929,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_adopt_launcher.py": {
@@ -1719,6 +1937,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_adoption.py": {
@@ -1728,6 +1947,7 @@ GRAPH = {
         "src/mikemol/hooks/structural_query.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_after_compaction.py": {
@@ -1740,6 +1960,7 @@ GRAPH = {
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_aheadrefusal.py": {
@@ -1747,6 +1968,7 @@ GRAPH = {
         "src/mikemol/hooks/aheadrefusal.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_bar_fires.py": {
@@ -1754,11 +1976,13 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_barfires_census.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_baselinedir.py": {
@@ -1766,6 +1990,7 @@ GRAPH = {
         "src/mikemol/hooks/baselinedir.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_baselinedir_wiring.py": {
@@ -1775,6 +2000,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_ratchet_run.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_baselinedir_write.py": {
@@ -1785,6 +2011,7 @@ GRAPH = {
         "src/mikemol/hooks/pyratchet.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_bazel_admit.py": {
@@ -1795,6 +2022,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_bazelshim.py": {
@@ -1802,6 +2030,7 @@ GRAPH = {
         "src/mikemol/hooks/bazelshim.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_bazelstop.py": {
@@ -1811,6 +2040,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_withdraw.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_beat_hook.py": {
@@ -1821,6 +2051,7 @@ GRAPH = {
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_bin_launchers_argv.py": {
@@ -1828,11 +2059,13 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_bin_launchers_regular.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_birth_checks.py": {
@@ -1840,6 +2073,7 @@ GRAPH = {
         "src/mikemol/hooks/birth_checks.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_build_failure.py": {
@@ -1849,6 +2083,7 @@ GRAPH = {
         "src/mikemol/hooks/hook_argv.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_build_failure_note.py": {
@@ -1856,6 +2091,7 @@ GRAPH = {
         "src/mikemol/hooks/build_failure.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_bypass_census.py": {
@@ -1864,6 +2100,7 @@ GRAPH = {
         "src/mikemol/hooks/bypass_census.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_call_stamp.py": {
@@ -1873,6 +2110,7 @@ GRAPH = {
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_census_unmeasured.py": {
@@ -1883,6 +2121,7 @@ GRAPH = {
         "src/mikemol/hooks/verdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": [
         "src/mikemol/hooks/verdict.py"
       ]
@@ -1892,6 +2131,7 @@ GRAPH = {
         "src/mikemol/hooks/checkers.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_citeguard.py": {
@@ -1900,6 +2140,7 @@ GRAPH = {
         "src/mikemol/hooks/payload.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_claude_code_census.py": {
@@ -1908,6 +2149,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_cmdparse.py": {
@@ -1915,6 +2157,7 @@ GRAPH = {
         "src/mikemol/hooks/cmdparse.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_codon_probe.py": {
@@ -1922,6 +2165,7 @@ GRAPH = {
         "src/mikemol/hooks/codon_probe.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_beat.py": {
@@ -1930,6 +2174,7 @@ GRAPH = {
         "src/mikemol/hooks/heartbeat.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_body.py": {
@@ -1937,6 +2182,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_body.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_claim.py": {
@@ -1945,6 +2191,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_counts.py": {
@@ -1952,6 +2199,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_counts.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_dir_deletion.py": {
@@ -1960,6 +2208,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_freeze_from.py": {
@@ -1970,6 +2219,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_gauge.py": {
@@ -1978,6 +2228,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_gauge.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_isolated.py": {
@@ -1987,6 +2238,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_isolated_hooks.py": {
@@ -1996,6 +2248,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_isolated_ignored.py": {
@@ -2005,6 +2258,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_isolated_new.py": {
@@ -2014,6 +2268,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_isolated_routing.py": {
@@ -2023,6 +2278,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_isolated_staged.py": {
@@ -2032,6 +2288,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_kata.py": {
@@ -2040,6 +2297,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_kata_root.py": {
@@ -2047,6 +2305,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_kata.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_landing.py": {
@@ -2054,6 +2313,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_span.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_launcher.py": {
@@ -2061,6 +2321,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_launcher_fence.py": {
@@ -2068,6 +2329,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_lease_wait.py": {
@@ -2075,6 +2337,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_limit.py": {
@@ -2082,6 +2345,7 @@ GRAPH = {
         "src/mikemol/hooks/commitprogress.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_plain_frozen.py": {
@@ -2092,6 +2356,7 @@ GRAPH = {
         "src/mikemol/hooks/stackfreeze.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_published.py": {
@@ -2100,6 +2365,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_raced.py": {
@@ -2108,6 +2374,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_remote.py": {
@@ -2116,6 +2383,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_remote_pushed.py": {
@@ -2124,6 +2392,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_run_git.py": {
@@ -2131,6 +2400,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_kata.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_span.py": {
@@ -2139,6 +2409,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_span.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_span_trees.py": {
@@ -2146,6 +2417,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_span.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_stack.py": {
@@ -2155,6 +2427,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_turn.py": {
@@ -2163,6 +2436,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_turn.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_unpushed.py": {
@@ -2171,6 +2445,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_verdict.py": {
@@ -2178,6 +2453,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_verdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_waiter.py": {
@@ -2185,6 +2461,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_kata.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_withdraw.py": {
@@ -2194,6 +2471,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_withdraw.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commit_worktree.py": {
@@ -2202,6 +2480,7 @@ GRAPH = {
         "src/mikemol/hooks/worktree_submit.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commitdecl.py": {
@@ -2209,6 +2488,7 @@ GRAPH = {
         "src/mikemol/hooks/commitdecl.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commitments_emit.py": {
@@ -2216,6 +2496,7 @@ GRAPH = {
         "src/mikemol/hooks/commitments_emit.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_commitprogress.py": {
@@ -2223,6 +2504,7 @@ GRAPH = {
         "src/mikemol/hooks/commitprogress.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_consolescripts.py": {
@@ -2230,6 +2512,7 @@ GRAPH = {
         "src/mikemol/hooks/consolescripts.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_consolescripts_cli.py": {
@@ -2237,6 +2520,7 @@ GRAPH = {
         "src/mikemol/hooks/consolescripts_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_corelimit.py": {
@@ -2244,6 +2528,7 @@ GRAPH = {
         "src/mikemol/hooks/corelimit.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_deletecmd.py": {
@@ -2251,6 +2536,7 @@ GRAPH = {
         "src/mikemol/hooks/deletecmd.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_dirtymap.py": {
@@ -2258,6 +2544,7 @@ GRAPH = {
         "src/mikemol/hooks/dirtymap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_dirtyread.py": {
@@ -2269,6 +2556,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_dist_venv.py": {
@@ -2276,6 +2564,9 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_domain_witness_concurrency.py": {
@@ -2283,11 +2574,13 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_exec_env.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_find_the_tool_pointer.py": {
@@ -2296,6 +2589,7 @@ GRAPH = {
         "src/mikemol/hooks/structural_query.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_flag_contract.py": {
@@ -2304,6 +2598,7 @@ GRAPH = {
         "src/mikemol/hooks/refusal_log.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_flakegate.py": {
@@ -2312,6 +2607,7 @@ GRAPH = {
         "src/mikemol/hooks/flakes.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_flakemetric.py": {
@@ -2320,6 +2616,7 @@ GRAPH = {
         "src/mikemol/hooks/flakes.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_flakes.py": {
@@ -2327,6 +2624,7 @@ GRAPH = {
         "src/mikemol/hooks/flakes.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_footprint.py": {
@@ -2334,6 +2632,7 @@ GRAPH = {
         "src/mikemol/hooks/footprint.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_freezefrom.py": {
@@ -2342,6 +2641,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gate_ledger.py": {
@@ -2349,6 +2649,7 @@ GRAPH = {
         "src/mikemol/hooks/gate_ledger.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gate_ledger_stamp.py": {
@@ -2356,6 +2657,7 @@ GRAPH = {
         "src/mikemol/hooks/gate_ledger.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gate_phase_marks.py": {
@@ -2364,6 +2666,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gate_series.py": {
@@ -2371,6 +2674,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_span.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gate_suite.py": {
@@ -2378,11 +2682,13 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gate_test_keep_going.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gate_withdraw_phase.py": {
@@ -2391,6 +2697,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gateclass.py": {
@@ -2398,6 +2705,7 @@ GRAPH = {
         "src/mikemol/hooks/gateclass.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gatecpu.py": {
@@ -2405,6 +2713,7 @@ GRAPH = {
         "src/mikemol/hooks/gatecpu.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gated_tree_trailer.py": {
@@ -2413,6 +2722,7 @@ GRAPH = {
         "src/mikemol/hooks/isolated.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gateenv.py": {
@@ -2422,6 +2732,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gatefirst.py": {
@@ -2429,6 +2740,7 @@ GRAPH = {
         "src/mikemol/hooks/gatefirst.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gatehistory.py": {
@@ -2436,6 +2748,7 @@ GRAPH = {
         "src/mikemol/hooks/gatehistory.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gatehung.py": {
@@ -2443,6 +2756,7 @@ GRAPH = {
         "src/mikemol/hooks/gatehung.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gatejobs.py": {
@@ -2450,6 +2764,7 @@ GRAPH = {
         "src/mikemol/hooks/gatejobs.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gatephase.py": {
@@ -2458,6 +2773,7 @@ GRAPH = {
         "src/mikemol/hooks/gatephase.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gatetargets.py": {
@@ -2466,6 +2782,7 @@ GRAPH = {
         "src/mikemol/hooks/gatetargets.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gatetrend.py": {
@@ -2474,6 +2791,7 @@ GRAPH = {
         "src/mikemol/hooks/gatetrend_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gen_warrants.py": {
@@ -2481,6 +2799,7 @@ GRAPH = {
         "src/mikemol/hooks/gen_warrants.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gen_warrants_refresh.py": {
@@ -2488,6 +2807,7 @@ GRAPH = {
         "src/mikemol/hooks/gen_warrants.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gen_warrants_rubric.py": {
@@ -2495,6 +2815,7 @@ GRAPH = {
         "src/mikemol/hooks/gen_warrants.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_gen_warrants_write.py": {
@@ -2502,6 +2823,7 @@ GRAPH = {
         "src/mikemol/hooks/gen_warrants.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_githook_post_commit.py": {
@@ -2510,6 +2832,9 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_githook_pre_push.py": {
@@ -2518,6 +2843,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_githook_prepare_commit_msg.py": {
@@ -2526,6 +2852,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_grade.py": {
@@ -2533,6 +2860,7 @@ GRAPH = {
         "src/mikemol/hooks/grade.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_guardcheck.py": {
@@ -2544,6 +2872,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_heartbeat.py": {
@@ -2551,6 +2880,7 @@ GRAPH = {
         "src/mikemol/hooks/heartbeat.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_historyfetch.py": {
@@ -2559,6 +2889,7 @@ GRAPH = {
         "src/mikemol/hooks/historyfetch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_hold_lift.py": {
@@ -2567,6 +2898,7 @@ GRAPH = {
         "src/mikemol/hooks/standing_facts.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_hold_lift_numbered.py": {
@@ -2574,6 +2906,7 @@ GRAPH = {
         "src/mikemol/hooks/hold_lift.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_hook_argv.py": {
@@ -2583,6 +2916,7 @@ GRAPH = {
         "src/mikemol/hooks/routing_table.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_hook_import_check.py": {
@@ -2590,6 +2924,7 @@ GRAPH = {
         "src/mikemol/hooks/beat.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_hooks_preflight.py": {
@@ -2597,6 +2932,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_host_facts.py": {
@@ -2605,6 +2941,7 @@ GRAPH = {
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_hosttied.py": {
@@ -2612,6 +2949,7 @@ GRAPH = {
         "src/mikemol/hooks/hosttied.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_idle_progress.py": {
@@ -2619,6 +2957,7 @@ GRAPH = {
         "src/mikemol/hooks/idle_progress.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_idle_stop.py": {
@@ -2628,6 +2967,7 @@ GRAPH = {
         "src/mikemol/hooks/tick_stop.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_import_cycles.py": {
@@ -2635,6 +2975,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_in_gate.py": {
@@ -2644,6 +2985,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_inbound_asks.py": {
@@ -2653,6 +2995,7 @@ GRAPH = {
         "src/mikemol/hooks/inbound_asks.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_inbound_launcher_root.py": {
@@ -2660,6 +3003,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_index_refresh.py": {
@@ -2670,6 +3014,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_isolated_commit.py": {
@@ -2677,6 +3022,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_isolated_leftover.py": {
@@ -2686,6 +3032,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_kind_note.py": {
@@ -2693,6 +3040,7 @@ GRAPH = {
         "src/mikemol/hooks/stackrun.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_launcher.py": {
@@ -2701,6 +3049,7 @@ GRAPH = {
         "src/mikemol/hooks/launcher.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_live_tree_edit.py": {
@@ -2708,6 +3057,7 @@ GRAPH = {
         "src/mikemol/hooks/live_tree_edit.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_loadwait.py": {
@@ -2715,6 +3065,7 @@ GRAPH = {
         "src/mikemol/hooks/loadwait.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_musthave.py": {
@@ -2724,6 +3075,7 @@ GRAPH = {
         "src/mikemol/hooks/repin_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_mypy_mirror.py": {
@@ -2732,6 +3084,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_nemik_check.py": {
@@ -2743,6 +3096,7 @@ GRAPH = {
         "src/mikemol/hooks/nemik_store.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_nemik_refresh.py": {
@@ -2751,6 +3105,7 @@ GRAPH = {
         "src/mikemol/hooks/nemik_store.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_nemik_store.py": {
@@ -2758,6 +3113,7 @@ GRAPH = {
         "src/mikemol/hooks/nemik_store.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_new_dist.py": {
@@ -2765,6 +3121,7 @@ GRAPH = {
         "src/mikemol/hooks/new_dist.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_new_dist_cli.py": {
@@ -2773,6 +3130,7 @@ GRAPH = {
         "src/mikemol/hooks/new_dist_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_no_chaining.py": {
@@ -2782,6 +3140,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_no_verify.py": {
@@ -2790,6 +3149,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_output_bases.py": {
@@ -2797,6 +3157,7 @@ GRAPH = {
         "src/mikemol/hooks/output_bases.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pairing_sections.py": {
@@ -2804,6 +3165,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_payload.py": {
@@ -2811,6 +3173,7 @@ GRAPH = {
         "src/mikemol/hooks/payload.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_post_commit_census.py": {
@@ -2818,6 +3181,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_precommit_build_failure.py": {
@@ -2825,11 +3189,13 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_preflight_lint.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_presubmit.py": {
@@ -2837,6 +3203,7 @@ GRAPH = {
         "src/mikemol/hooks/presubmit.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_privacy_audit.py": {
@@ -2845,6 +3212,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_privacy_shipped.py": {
@@ -2853,6 +3221,7 @@ GRAPH = {
         "src/mikemol/hooks/privacy_shipped.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_probe.py": {
@@ -2860,6 +3229,7 @@ GRAPH = {
         "src/mikemol/hooks/probe.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_project_root_config.py": {
@@ -2867,6 +3237,7 @@ GRAPH = {
         "src/mikemol/hooks/project_root.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck.py": {
@@ -2875,6 +3246,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_message.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_advise.py": {
@@ -2885,6 +3257,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_closure.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_census.py": {
@@ -2894,6 +3267,7 @@ GRAPH = {
         "src/mikemol/hooks/verdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": [
         "src/mikemol/hooks/verdict.py"
       ]
@@ -2905,6 +3279,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_clear.py": {
@@ -2913,6 +3288,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_clear_ledger.py": {
@@ -2921,6 +3297,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_cli.py": {
@@ -2934,6 +3311,7 @@ GRAPH = {
         "src/mikemol/hooks/verdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": [
         "src/mikemol/hooks/verdict.py"
       ]
@@ -2943,6 +3321,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_closure.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_config.py": {
@@ -2951,6 +3330,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_config.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_config_report.py": {
@@ -2958,6 +3338,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_format.py": {
@@ -2965,6 +3346,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_format.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_house.py": {
@@ -2972,6 +3354,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_house.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_house_census.py": {
@@ -2983,6 +3366,7 @@ GRAPH = {
         "src/mikemol/hooks/verdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_install.py": {
@@ -2991,6 +3375,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_install.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_mypy_override.py": {
@@ -2999,6 +3384,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_ratchet.py": {
@@ -3007,6 +3393,7 @@ GRAPH = {
         "src/mikemol/hooks/pyratchet.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_ratchet_cli.py": {
@@ -3016,6 +3403,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_ratchet_run.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_ratchet_run.py": {
@@ -3023,6 +3411,7 @@ GRAPH = {
         "src/mikemol/hooks/pycheck_ratchet_run.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pycheck_ratchet_write.py": {
@@ -3032,6 +3421,7 @@ GRAPH = {
         "src/mikemol/hooks/pyratchet.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pyratchet.py": {
@@ -3039,6 +3429,7 @@ GRAPH = {
         "src/mikemol/hooks/pyratchet.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_pyratchet_links.py": {
@@ -3046,11 +3437,13 @@ GRAPH = {
         "src/mikemol/hooks/pyratchet.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_queue_fixture_pin.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_queuecarry.py": {
@@ -3061,6 +3454,7 @@ GRAPH = {
         "src/mikemol/hooks/stackrun.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_ratchet_emit.py": {
@@ -3068,6 +3462,7 @@ GRAPH = {
         "src/mikemol/hooks/ratchet_emit.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_ratchet_emit_retired.py": {
@@ -3075,6 +3470,7 @@ GRAPH = {
         "src/mikemol/hooks/ratchet_emit.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_ratchet_hook.py": {
@@ -3082,6 +3478,7 @@ GRAPH = {
         "src/mikemol/hooks/ratchet_hook.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_ratchet_pace.py": {
@@ -3089,6 +3486,7 @@ GRAPH = {
         "src/mikemol/hooks/ratchet_pace.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_ratchet_pace_fall.py": {
@@ -3099,6 +3497,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_ratchet_pace_foreign.py": {
@@ -3106,6 +3505,7 @@ GRAPH = {
         "src/mikemol/hooks/ratchet_pace.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_ratchet_pace_held.py": {
@@ -3113,6 +3513,7 @@ GRAPH = {
         "src/mikemol/hooks/ratchet_pace.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_ratchet_pace_path.py": {
@@ -3120,6 +3521,7 @@ GRAPH = {
         "src/mikemol/hooks/ratchet_pace.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_ratchet_pace_reason.py": {
@@ -3127,6 +3529,7 @@ GRAPH = {
         "src/mikemol/hooks/ratchet_pace.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_ratchet_pace_wired.py": {
@@ -3139,6 +3542,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_read_guard.py": {
@@ -3148,6 +3552,7 @@ GRAPH = {
         "src/mikemol/hooks/read_guard.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_reader_guard.py": {
@@ -3155,6 +3560,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_recursive_delete.py": {
@@ -3162,6 +3568,7 @@ GRAPH = {
         "src/mikemol/hooks/recursive_delete.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_refusal_log.py": {
@@ -3169,6 +3576,7 @@ GRAPH = {
         "src/mikemol/hooks/refusal_log.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_refusal_stage.py": {
@@ -3178,6 +3586,7 @@ GRAPH = {
         "src/mikemol/hooks/stackrun.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_repin.py": {
@@ -3185,6 +3594,7 @@ GRAPH = {
         "src/mikemol/hooks/repin.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_repin_admission.py": {
@@ -3192,6 +3602,7 @@ GRAPH = {
         "src/mikemol/hooks/repin_admission.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_repin_cli.py": {
@@ -3199,6 +3610,7 @@ GRAPH = {
         "src/mikemol/hooks/repin_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_repin_measure.py": {
@@ -3208,6 +3620,7 @@ GRAPH = {
         "src/mikemol/hooks/repin_metrics.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_repin_metrics.py": {
@@ -3216,6 +3629,7 @@ GRAPH = {
         "src/mikemol/hooks/repin_metrics.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_repinonto.py": {
@@ -3224,11 +3638,13 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_repro_rungs.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_requeue.py": {
@@ -3237,6 +3653,7 @@ GRAPH = {
         "src/mikemol/hooks/requeue.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_revendor.py": {
@@ -3244,6 +3661,7 @@ GRAPH = {
         "src/mikemol/hooks/revendor.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_revendor_apply.py": {
@@ -3252,6 +3670,7 @@ GRAPH = {
         "src/mikemol/hooks/revendor_apply.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_revendor_cli.py": {
@@ -3262,6 +3681,7 @@ GRAPH = {
         "src/mikemol/hooks/revendor_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_rewake.py": {
@@ -3269,6 +3689,7 @@ GRAPH = {
         "src/mikemol/hooks/rewake.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_rootdrop.py": {
@@ -3276,6 +3697,7 @@ GRAPH = {
         "src/mikemol/hooks/rootdrop.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_round_check.py": {
@@ -3283,6 +3705,7 @@ GRAPH = {
         "src/mikemol/hooks/round_check.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_round_order.py": {
@@ -3291,6 +3714,7 @@ GRAPH = {
         "src/mikemol/hooks/round_wire.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_round_retro.py": {
@@ -3300,6 +3724,7 @@ GRAPH = {
         "src/mikemol/hooks/tick_release.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_round_wake.py": {
@@ -3310,6 +3735,7 @@ GRAPH = {
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": [
         "src/mikemol/hooks/heartbeat.py"
       ]
@@ -3320,6 +3746,7 @@ GRAPH = {
         "src/mikemol/hooks/round_wire.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_routing_table.py": {
@@ -3328,6 +3755,7 @@ GRAPH = {
         "src/mikemol/hooks/structural_query.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_run_with_stdin.py": {
@@ -3335,6 +3763,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_runproc.py": {
@@ -3342,6 +3771,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_runproc_attached.py": {
@@ -3349,6 +3779,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_runproc_bytes.py": {
@@ -3356,6 +3787,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_runproc_detach.py": {
@@ -3363,6 +3795,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_runproc_files.py": {
@@ -3370,6 +3803,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_runproc_in.py": {
@@ -3377,6 +3811,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_runproc_stream.py": {
@@ -3384,6 +3819,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_runproc_through.py": {
@@ -3391,6 +3827,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_scratch.py": {
@@ -3399,6 +3836,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_scratch_beat.py": {
@@ -3408,6 +3846,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch_land.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_scratch_land.py": {
@@ -3417,6 +3856,7 @@ GRAPH = {
         "src/mikemol/hooks/scratch_land.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_scratch_restore.py": {
@@ -3428,6 +3868,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_sessioncache.py": {
@@ -3436,6 +3877,7 @@ GRAPH = {
         "src/mikemol/hooks/sessioncache.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_shardgate.py": {
@@ -3446,11 +3888,13 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_shell_pipefail_race.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_shellcheck.py": {
@@ -3458,6 +3902,7 @@ GRAPH = {
         "src/mikemol/hooks/shellcheck.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_shellcheck_added.py": {
@@ -3465,6 +3910,7 @@ GRAPH = {
         "src/mikemol/hooks/shellcheck.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_shellcheck_cli.py": {
@@ -3473,6 +3919,7 @@ GRAPH = {
         "src/mikemol/hooks/shellcheck_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_siblingcensus.py": {
@@ -3482,6 +3929,7 @@ GRAPH = {
         "src/mikemol/hooks/siblingcensus_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_siblingratchet.py": {
@@ -3490,11 +3938,13 @@ GRAPH = {
         "src/mikemol/hooks/siblingratchet.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_sites_gate.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_snaplinks.py": {
@@ -3504,6 +3954,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_snapshot.py": {
@@ -3513,6 +3964,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackahead.py": {
@@ -3522,6 +3974,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackbuildfiles.py": {
@@ -3532,6 +3985,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackbuildfiles_wired.py": {
@@ -3540,6 +3994,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackdrift.py": {
@@ -3548,6 +4003,7 @@ GRAPH = {
         "src/mikemol/hooks/stackrun.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackempty.py": {
@@ -3557,6 +4013,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackfreeze.py": {
@@ -3568,6 +4025,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackfreeze_chain.py": {
@@ -3584,6 +4042,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": [
         "src/mikemol/hooks/isolated.py"
       ]
@@ -3597,6 +4056,7 @@ GRAPH = {
         "src/mikemol/hooks/stackland.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": [
         "src/mikemol/hooks/isolated.py"
       ]
@@ -3607,6 +4067,7 @@ GRAPH = {
         "src/mikemol/hooks/stackgraph.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackimports.py": {
@@ -3616,6 +4077,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackland.py": {
@@ -3626,6 +4088,7 @@ GRAPH = {
         "src/mikemol/hooks/stackland.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stacklanding.py": {
@@ -3637,6 +4100,7 @@ GRAPH = {
         "src/mikemol/hooks/stacklanding.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackmutants.py": {
@@ -3644,6 +4108,7 @@ GRAPH = {
         "src/mikemol/hooks/stackmutants.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackpin.py": {
@@ -3653,6 +4118,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackpin_wired.py": {
@@ -3661,6 +4127,7 @@ GRAPH = {
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackrun.py": {
@@ -3671,6 +4138,7 @@ GRAPH = {
         "src/mikemol/hooks/stackrun.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stackrun_flaked.py": {
@@ -3678,6 +4146,7 @@ GRAPH = {
         "src/mikemol/hooks/stackrun.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stacksnap.py": {
@@ -3688,6 +4157,7 @@ GRAPH = {
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stacktree.py": {
@@ -3698,6 +4168,7 @@ GRAPH = {
         "src/mikemol/hooks/stacktree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_stacktypes.py": {
@@ -3708,6 +4179,7 @@ GRAPH = {
         "src/mikemol/hooks/stacktypes.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_standing.py": {
@@ -3719,6 +4191,7 @@ GRAPH = {
         "src/mikemol/hooks/standing.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_standing_facts.py": {
@@ -3727,6 +4200,7 @@ GRAPH = {
         "src/mikemol/hooks/standing_facts.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_standing_facts_fixture.py": {
@@ -3734,6 +4208,7 @@ GRAPH = {
         "src/mikemol/hooks/standing_facts.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_standing_stop_launcher.py": {
@@ -3741,6 +4216,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_store_named.py": {
@@ -3748,6 +4224,7 @@ GRAPH = {
         "src/mikemol/hooks/commit_span.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_strayworktree.py": {
@@ -3757,6 +4234,7 @@ GRAPH = {
         "src/mikemol/hooks/strayworktree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_structural_query.py": {
@@ -3767,6 +4245,7 @@ GRAPH = {
         "src/mikemol/hooks/structural_query.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_subagent_guard.py": {
@@ -3775,6 +4254,7 @@ GRAPH = {
         "src/mikemol/hooks/subagent_guard.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_submit_problem.py": {
@@ -3783,6 +4263,7 @@ GRAPH = {
         "src/mikemol/hooks/stackfreeze.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_suppressions.py": {
@@ -3790,6 +4271,7 @@ GRAPH = {
         "src/mikemol/hooks/suppressions.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_surfaces.py": {
@@ -3798,6 +4280,7 @@ GRAPH = {
         "src/mikemol/hooks/surfaces.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_testgate.py": {
@@ -3805,6 +4288,7 @@ GRAPH = {
         "src/mikemol/hooks/testgate.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_testgate_run.py": {
@@ -3812,6 +4296,7 @@ GRAPH = {
         "src/mikemol/hooks/testgate.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_tick_gate.py": {
@@ -3823,6 +4308,7 @@ GRAPH = {
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_tick_note.py": {
@@ -3830,6 +4316,7 @@ GRAPH = {
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_tick_release.py": {
@@ -3839,6 +4326,7 @@ GRAPH = {
         "src/mikemol/hooks/tick_release.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_tick_stop.py": {
@@ -3850,6 +4338,7 @@ GRAPH = {
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_tick_stop_fixture.py": {
@@ -3857,6 +4346,7 @@ GRAPH = {
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_tool_path.py": {
@@ -3864,6 +4354,7 @@ GRAPH = {
         "src/mikemol/hooks/tool_path.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_toy_harness.py": {
@@ -3871,6 +4362,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_train.py": {
@@ -3880,6 +4372,7 @@ GRAPH = {
         "src/mikemol/hooks/trainrun.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_train_stale_head.py": {
@@ -3893,6 +4386,7 @@ GRAPH = {
         "src/mikemol/hooks/trainjoin.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_train_tips.py": {
@@ -3902,6 +4396,7 @@ GRAPH = {
         "src/mikemol/hooks/traintip.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_trainalert.py": {
@@ -3909,6 +4404,7 @@ GRAPH = {
         "src/mikemol/hooks/trainalert.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_traindrive.py": {
@@ -3922,6 +4418,7 @@ GRAPH = {
         "src/mikemol/hooks/traintel.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_trainjoin.py": {
@@ -3931,6 +4428,7 @@ GRAPH = {
         "src/mikemol/hooks/trainjoin.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_trainlead.py": {
@@ -3945,6 +4443,7 @@ GRAPH = {
         "src/mikemol/hooks/trainverdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_trainround.py": {
@@ -3952,6 +4451,7 @@ GRAPH = {
         "src/mikemol/hooks/trainround.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_traintel.py": {
@@ -3959,6 +4459,7 @@ GRAPH = {
         "src/mikemol/hooks/traintel.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_trainverdict.py": {
@@ -3967,6 +4468,7 @@ GRAPH = {
         "src/mikemol/hooks/trainverdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_trainverdict_wired.py": {
@@ -3978,6 +4480,7 @@ GRAPH = {
         "src/mikemol/hooks/trainverdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_venv_artifact.py": {
@@ -3985,6 +4488,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_verdict.py": {
@@ -3992,6 +4496,7 @@ GRAPH = {
         "src/mikemol/hooks/verdict.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_verdictlog.py": {
@@ -4003,6 +4508,7 @@ GRAPH = {
         "src/mikemol/hooks/verdictlog.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogbatch.py": {
@@ -4012,6 +4518,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogship.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogcli.py": {
@@ -4022,6 +4529,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogship.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogcli_follow.py": {
@@ -4030,6 +4538,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogfollow.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogdetach.py": {
@@ -4037,6 +4546,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogdetach_journal.py": {
@@ -4044,6 +4554,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogfollow.py": {
@@ -4051,6 +4562,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogfollow.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogforms.py": {
@@ -4058,6 +4570,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogforms.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogrecord.py": {
@@ -4065,6 +4578,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogrecord.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogship.py": {
@@ -4073,6 +4587,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogship.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogsink.py": {
@@ -4080,6 +4595,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogsink.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogspool.py": {
@@ -4087,6 +4603,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogspool.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_vlogwatch.py": {
@@ -4096,6 +4613,7 @@ GRAPH = {
         "src/mikemol/hooks/vlogwatch.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_warrant_crosscheck.py": {
@@ -4105,6 +4623,7 @@ GRAPH = {
         "src/mikemol/hooks/warrant_crosscheck.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_watchdog.py": {
@@ -4113,6 +4632,7 @@ GRAPH = {
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_watchdog_evidence.py": {
@@ -4121,6 +4641,7 @@ GRAPH = {
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_watchdog_exit.py": {
@@ -4128,6 +4649,7 @@ GRAPH = {
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_watchdog_hint.py": {
@@ -4136,6 +4658,7 @@ GRAPH = {
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_waypoint_trailer.py": {
@@ -4143,6 +4666,7 @@ GRAPH = {
         "src/mikemol/hooks/waypoint_trailer.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_websubset.py": {
@@ -4150,6 +4674,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_websubset_builtins.py": {
@@ -4157,6 +4682,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset_builtins.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_websubset_cli.py": {
@@ -4165,6 +4691,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset_list.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_websubset_codon.py": {
@@ -4172,6 +4699,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_websubset_list.py": {
@@ -4179,6 +4707,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset_list.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_websubset_otlp.py": {
@@ -4190,6 +4719,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset_tree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_websubset_prom.py": {
@@ -4200,6 +4730,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset_tree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_websubset_target.py": {
@@ -4208,6 +4739,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset_cli.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_websubset_tree.py": {
@@ -4216,6 +4748,7 @@ GRAPH = {
         "src/mikemol/hooks/websubset_tree.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_wheel.py": {
@@ -4224,6 +4757,7 @@ GRAPH = {
         "src/mikemol/hooks/wheel.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_work_claims.py": {
@@ -4231,6 +4765,7 @@ GRAPH = {
         "src/mikemol/hooks/work_claims.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_work_claims_fixture.py": {
@@ -4239,6 +4774,7 @@ GRAPH = {
         "src/mikemol/hooks/work_claims_hook.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_work_claims_hook.py": {
@@ -4246,6 +4782,7 @@ GRAPH = {
         "src/mikemol/hooks/work_claims_hook.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_worktree_submit.py": {
@@ -4253,6 +4790,7 @@ GRAPH = {
         "src/mikemol/hooks/worktree_submit.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_worktree_venv.py": {
@@ -4264,6 +4802,7 @@ GRAPH = {
         "src/mikemol/hooks/worktree_venv.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_worktreereap.py": {
@@ -4272,6 +4811,7 @@ GRAPH = {
         "src/mikemol/hooks/worktreereap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_worktreereap_remove.py": {
@@ -4281,26 +4821,35 @@ GRAPH = {
         "src/mikemol/hooks/worktreereap.py"
       ],
       "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_worktreereap_remove_findings.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_worktreereap_remove_identity.py": {
       "imports": [],
       "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_worktreereap_remove_plants.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_worktreereap_remove_run.py": {
       "imports": [],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_worktreereap_remove_shard.py": {
@@ -4308,6 +4857,7 @@ GRAPH = {
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_worktreereap_save.py": {
@@ -4316,6 +4866,7 @@ GRAPH = {
         "src/mikemol/hooks/worktreereap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_worktreereap_stable.py": {
@@ -4324,6 +4875,7 @@ GRAPH = {
         "src/mikemol/hooks/worktreereap.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_writeguard.py": {
@@ -4331,6 +4883,7 @@ GRAPH = {
         "src/mikemol/hooks/writeguard.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     },
     "tests/test_writeguard_hook.py": {
@@ -4338,6 +4891,7 @@ GRAPH = {
         "src/mikemol/hooks/no_chaining.py"
       ],
       "reads": [],
+      "siblings": [],
       "typing_only": []
     }
   }

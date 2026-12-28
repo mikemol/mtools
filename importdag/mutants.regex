@@ -60,3 +60,7 @@ src/mikemol/importdag/atomize.py|a-companion-without-emit-is-read-anyway|    if 
 src/mikemol/importdag/atomize.py|an-empty-option-value-reads-as-absent|    if "" in \{emit, companion\}:|    if False:|def=_refusal
 src/mikemol/importdag/atomize.py|a-floor-beside-emit-is-ignored|    if emit is not None and opts\["floor"\] is not None:|    if False:|def=_refusal
 src/mikemol/importdag/atomize.py|the-default-floor-is-not-applied|DEFAULT_FLOOR if opts\["floor"\] is None else int\(str\(opts\["floor"\]\)\)|0|def=main
+src/mikemol/importdag/graph.py|sibling-own-package-kept|and root != package\}|and True}|def=sibling_imports
+src/mikemol/importdag/graph.py|sibling-plain-import-dropped|            names = \[alias\.name for alias in node\.names\]|            names = []|def=sibling_imports
+src/mikemol/importdag/graph.py|sibling-bare-root-kept|if head == NAMESPACE and second else ""|if head == NAMESPACE else ""|def=_root
+src/mikemol/importdag/graph.py|sibling-not-recorded-per-entry|"siblings": sibling_imports\(text, package\),|"siblings": [],|def=build
