@@ -7,6 +7,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, present
+
 from mikemol.hooks import isolated, scratch
 from mikemol.hooks.commit_kata import run_git_in
 
@@ -28,7 +30,7 @@ def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t.invalid", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -59,9 +61,9 @@ def test_a_deleted_path_whose_leftover_holds_the_old_bytes_is_removed(tmp_path: 
     """Absent at HEAD and equal to what `start` held: nobody edited it, so it goes and is named."""
     start = _landed_deletion(tmp_path)
     said = isolated.refresh_tree(tmp_path, [_GONE], start, run_git_in)
-    assert said is not None
-    assert _GONE in said
-    assert not (tmp_path / _GONE).exists()
+    said = present(said)
+    Having(said).contains(_GONE)
+    holds(not (tmp_path / _GONE).exists())
 
 
 def test_a_deleted_path_whose_leftover_was_edited_is_left_and_named(tmp_path: Path) -> None:
@@ -69,9 +71,9 @@ def test_a_deleted_path_whose_leftover_was_edited_is_left_and_named(tmp_path: Pa
     start = _landed_deletion(tmp_path)
     (tmp_path / _GONE).write_text("someone else's work\n", encoding="utf-8")
     said = isolated.refresh_tree(tmp_path, [_GONE], start, run_git_in)
-    assert said is not None
-    assert f"left for {_GONE}" in said
-    assert (tmp_path / _GONE).read_text(encoding="utf-8") == "someone else's work\n"
+    said = present(said)
+    Having(said).contains(f"left for {_GONE}")
+    That((tmp_path / _GONE).read_text(encoding="utf-8")).equals("someone else's work\n")
 
 
 def test_a_leftover_that_only_a_filter_makes_equal_is_not_removed(tmp_path: Path) -> None:
@@ -85,9 +87,9 @@ def test_a_leftover_that_only_a_filter_makes_equal_is_not_removed(tmp_path: Path
     crlf = _BYTES.replace("\n", "\r\n").encode("utf-8")
     (tmp_path / _GONE).write_bytes(crlf)
     said = isolated.refresh_tree(tmp_path, [_GONE], start, run_git_in)
-    assert said is not None
-    assert f"left for {_GONE}" in said
-    assert (tmp_path / _GONE).read_bytes() == crlf
+    said = present(said)
+    Having(said).contains(f"left for {_GONE}")
+    That((tmp_path / _GONE).read_bytes()).equals(crlf)
 
 
 def test_a_leftover_that_is_a_link_is_never_removed_even_with_the_old_bytes(
@@ -102,13 +104,13 @@ def test_a_leftover_that_is_a_link_is_never_removed_even_with_the_old_bytes(
     start = _landed_deletion(tmp_path)
     monkeypatch.setattr(Path, "is_symlink", _says_the_gone_path_is_a_link)
     said = isolated.refresh_tree(tmp_path, [_GONE], start, run_git_in)
-    assert said is not None
-    assert f"left for {_GONE}" in said
-    assert (tmp_path / _GONE).read_text(encoding="utf-8") == _BYTES
+    said = present(said)
+    Having(said).contains(f"left for {_GONE}")
+    That((tmp_path / _GONE).read_text(encoding="utf-8")).equals(_BYTES)
 
 
 def test_a_path_at_head_and_a_path_gone_from_both_say_nothing(tmp_path: Path) -> None:
     """The ordinary judgement stays: a file equal to HEAD, and one absent everywhere."""
     start = _landed_deletion(tmp_path)
     (tmp_path / _GONE).unlink()
-    assert isolated.refresh_tree(tmp_path, [_KEEP, _GONE], start, run_git_in) is None
+    That(isolated.refresh_tree(tmp_path, [_KEEP, _GONE], start, run_git_in)).is_same(None)

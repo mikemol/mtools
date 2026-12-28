@@ -8,6 +8,8 @@ import os
 import shutil
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import gatephase, runproc
 
 GATE = Path(__file__).parent.parent.parent / ".githooks" / "pre-commit"
@@ -49,11 +51,11 @@ def test_a_marker_stops_the_gate_at_the_boundary_and_is_removed(tmp_path: Path) 
     marker = tmp_path / "withdraw-100"
     marker.write_text("", encoding="utf-8")
     done = _run("witness_hooks", str(marker))
-    assert done.returncode == WITHDRAWN
-    assert "withdrawn before phase witness_hooks" in done.stderr
-    assert not marker.exists()
-    assert "after:" not in done.stdout
-    assert gatephase.marks(done.stderr) == []
+    That(done.returncode).equals(WITHDRAWN)
+    Having(done.stderr).contains("withdrawn before phase witness_hooks")
+    holds(not marker.exists())
+    Having(done.stdout).lacks("after:")
+    That(gatephase.marks(done.stderr)).equals([])
 
 
 def test_no_marker_no_variable_or_another_submissions_marker_lets_the_gate_run(
@@ -63,6 +65,6 @@ def test_no_marker_no_variable_or_another_submissions_marker_lets_the_gate_run(
     other = tmp_path / "withdraw-200"
     for marker in (str(other), "", None):
         done = _run("prebuild", marker)
-        assert done.returncode == 0
-        assert [m.name for m in gatephase.marks(done.stderr)] == ["prebuild"]
-        assert "after: rc=0" in done.stdout
+        That(done.returncode).equals(0)
+        That([m.name for m in gatephase.marks(done.stderr)]).equals(["prebuild"])
+        Having(done.stdout).contains("after: rc=0")

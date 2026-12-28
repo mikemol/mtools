@@ -17,6 +17,7 @@ import shutil
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import isolated, runproc
@@ -36,7 +37,7 @@ def _git(root: Path, *args: str) -> str:
     if git is None:
         pytest.skip("git is not installed")
     done = runproc.run([git, "-C", str(root), *args])
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout
 
 
@@ -88,11 +89,11 @@ def test_the_committed_path_reads_as_committed_and_only_the_other_staged_path_re
     (root / "b.txt").write_text("staged by a peer\n", encoding="utf-8")
     _git(root, "add", "b.txt")
     out = io.StringIO()
-    assert ck.commit(root, _REQUEST, out, isolated=True) == 0
-    assert "real index refreshed to HEAD for 1 committed path(s)" in out.getvalue()
-    assert _git(root, "diff", "--cached", "--name-only").split() == ["b.txt"]
+    That(ck.commit(root, _REQUEST, out, isolated=True)).equals(0)
+    Having(out.getvalue()).contains("real index refreshed to HEAD for 1 committed path(s)")
+    That(_git(root, "diff", "--cached", "--name-only").split()).equals(["b.txt"])
     _git(root, "commit", "--quiet", "-m", "the peer's own commit")
-    assert _git(root, "show", "--name-only", "--format=", "HEAD").split() == ["b.txt"]
+    That(_git(root, "show", "--name-only", "--format=", "HEAD").split()).equals(["b.txt"])
 
 
 def test_a_refused_reset_is_retried_and_a_lock_that_clears_is_refreshed(
@@ -103,8 +104,8 @@ def test_a_refused_reset_is_retried_and_a_lock_that_clears_is_refreshed(
     refusals = 2
     run = _Refusing(refusals=refusals)
     note = isolated.refresh_index(tmp_path, ["a.txt"], run)
-    assert note.startswith("real index refreshed")
-    assert run.resets == refusals + 1
+    needed(note.startswith("real index refreshed"))
+    That(run.resets).equals(refusals + 1)
 
 
 def test_a_reset_that_stays_refused_says_the_index_was_not_refreshed(
@@ -114,7 +115,7 @@ def test_a_reset_that_stays_refused_says_the_index_was_not_refreshed(
     monkeypatch.setattr(isolated, "REFRESH_PAUSE_S", 0.0)
     run = _Refusing(refusals=100)
     note = isolated.refresh_index(tmp_path, ["a.txt", "n.txt"], run)
-    assert note.startswith("real index NOT refreshed")
-    assert "git reset -q -- a.txt n.txt" in note
-    assert _LOCKED in note
-    assert run.resets == isolated.REFRESH_ATTEMPTS
+    needed(note.startswith("real index NOT refreshed"))
+    Having(note).contains("git reset -q -- a.txt n.txt")
+    Having(note).contains(_LOCKED)
+    That(run.resets).equals(isolated.REFRESH_ATTEMPTS)

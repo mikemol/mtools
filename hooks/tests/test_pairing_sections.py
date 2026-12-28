@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.hooks import runproc
 
@@ -60,52 +61,52 @@ def test_a_rubric_that_agrees_with_the_warrants_is_clean(tmp_path: Path) -> None
     """Every warrant section has a titled row and every row has a warrant: no finding."""
     dist = _dist(tmp_path, _bib("a"), "# a comment\na\tThe A Section\n\n")
     done = _pairing(dist)
-    assert done.returncode == 0
-    assert "0 finding(s)" in done.stdout
+    That(done.returncode).equals(0)
+    Having(done.stdout).contains("0 finding(s)")
 
 
 def test_a_section_with_no_rubric_row_is_named(tmp_path: Path) -> None:
     """A warrant filed under a section the rubric does not list is refused by name."""
     done = _pairing(_dist(tmp_path, _bib("a", "b"), "a\tThe A Section\n"))
-    assert done.returncode == 1
-    assert "SECTION WITHOUT RUBRIC ROW b" in done.stdout
+    That(done.returncode).equals(1)
+    Having(done.stdout).contains("SECTION WITHOUT RUBRIC ROW b")
 
 
 def test_a_rubric_row_with_no_warrant_is_named(tmp_path: Path) -> None:
     """A heading nothing is filed under is refused by name."""
     done = _pairing(_dist(tmp_path, _bib("a"), "a\tThe A Section\nz\tNo warrant here\n"))
-    assert done.returncode == 1
-    assert "RUBRIC ROW WITHOUT WARRANT z" in done.stdout
+    That(done.returncode).equals(1)
+    Having(done.stdout).contains("RUBRIC ROW WITHOUT WARRANT z")
 
 
 @pytest.mark.parametrize("row", ["aThe A Section\n", "a\t\n", "a\n"])
 def test_a_row_that_lost_its_tab_or_title_is_named(tmp_path: Path, row: str) -> None:
     """An edit tool that drops a trailing TAB welds key and title, or leaves no title at all."""
     done = _pairing(_dist(tmp_path, _bib("a"), row))
-    assert done.returncode == 1
-    assert "RUBRIC ROW WITHOUT TITLE" in done.stdout
+    That(done.returncode).equals(1)
+    Having(done.stdout).contains("RUBRIC ROW WITHOUT TITLE")
 
 
 def test_a_section_quoted_inside_a_claim_is_prose_not_a_section(tmp_path: Path) -> None:
     """The gate's old grep read a section field anywhere; an entry's own field is the only one."""
     bib = _bib("a", claim="the field reads section = {ghost} in the old tool")
     done = _pairing(_dist(tmp_path, bib, "a\tThe A Section\n"))
-    assert done.returncode == 0
-    assert "ghost" not in done.stdout
+    That(done.returncode).equals(0)
+    Having(done.stdout).lacks("ghost")
 
 
 def test_a_distribution_without_a_rubric_has_no_section_findings(tmp_path: Path) -> None:
     """The root and atoms carry a ledger and no rubric; their pairing is unchanged."""
     done = _pairing(_dist(tmp_path, _bib("a"), None))
-    assert done.returncode == 0
+    That(done.returncode).equals(0)
 
 
 def test_a_jsonl_rubric_is_read_the_same_way(tmp_path: Path) -> None:
     """The structured rubric is the format that is arriving; its keys and titles are compared."""
     good = '{"key": "a", "title": "The A Section"}\n'
-    assert _pairing(_dist(tmp_path / "ok", _bib("a"), good, "rubric.jsonl")).returncode == 0
+    That(_pairing(_dist(tmp_path / "ok", _bib("a"), good, "rubric.jsonl")).returncode).equals(0)
     bad = '{"key": "a", "title": ""}\n{"key": "b", "title": "B"}\nnot json\n'
     done = _pairing(_dist(tmp_path / "bad", _bib("a"), bad, "rubric.jsonl"))
-    assert done.returncode == 1
-    assert "RUBRIC ROW WITHOUT TITLE a" in done.stdout
-    assert "RUBRIC ROW WITHOUT WARRANT b" in done.stdout
+    That(done.returncode).equals(1)
+    Having(done.stdout).contains("RUBRIC ROW WITHOUT TITLE a")
+    Having(done.stdout).contains("RUBRIC ROW WITHOUT WARRANT b")

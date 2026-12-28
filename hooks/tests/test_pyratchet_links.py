@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.hooks import pyratchet
 
@@ -29,4 +30,4 @@ def test_a_path_under_the_root_is_relativised_without_following_links(
     monkeypatch.setattr(Path, "resolve", _follow_links_out)
     rows: list[Row] = [{"filename": str(tmp_path / "src" / "x.py"), "code": "E501"}]
     got = pyratchet.ruff_counts(json.dumps(rows), tmp_path)
-    assert got == {"src/x.py": {"E501": 1}}
+    That(got).equals({"src/x.py": {"E501": 1}})

@@ -15,6 +15,7 @@ import shutil
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import runproc
 from mikemol.hooks.githook_prepare_commit_msg import (
@@ -47,7 +48,7 @@ def _g(*args: str) -> str:
     if git is None:
         pytest.skip("git is not installed")
     done = runproc.run([git, *args])
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout
 
 
@@ -105,9 +106,9 @@ def test_a_source_that_is_not_merge_or_squash_gets_the_report_folded_in(
     repo = _decoy(tmp_path, monkeypatch)
     report = _with_report(repo)
     message = _msg(repo)
-    assert main([str(message), source] if source else [str(message)]) == 0
-    assert message.read_text(encoding="utf-8") == "subject\n" + _FOLDED
-    assert not report.exists()
+    That(main([str(message), source] if source else [str(message)])).equals(0)
+    That(message.read_text(encoding="utf-8")).equals("subject\n" + _FOLDED)
+    holds(not report.exists())
 
 
 @pytest.mark.parametrize("source", ["merge", "squash"])
@@ -118,9 +119,9 @@ def test_a_merge_or_squash_message_is_left_alone_and_the_report_consumed(
     repo = _decoy(tmp_path, monkeypatch)
     report = _with_report(repo)
     message = _msg(repo)
-    assert main([str(message), source]) == 0
-    assert message.read_text(encoding="utf-8") == "subject\n"
-    assert not report.exists()
+    That(main([str(message), source])).equals(0)
+    That(message.read_text(encoding="utf-8")).equals("subject\n")
+    holds(not report.exists())
 
 
 def test_no_report_is_a_quiet_no_op(
@@ -129,9 +130,9 @@ def test_no_report_is_a_quiet_no_op(
     """A commit that wrote no report (e.g. --no-verify) leaves the message and stderr untouched."""
     repo = _decoy(tmp_path, monkeypatch)
     message = _msg(repo)
-    assert main([str(message), "message"]) == 0
-    assert message.read_text(encoding="utf-8") == "subject\n"
-    assert not capsys.readouterr().err
+    That(main([str(message), "message"])).equals(0)
+    That(message.read_text(encoding="utf-8")).equals("subject\n")
+    holds(not capsys.readouterr().err)
 
 
 def test_a_message_already_carrying_the_marker_is_not_folded_twice(
@@ -142,9 +143,9 @@ def test_a_message_already_carrying_the_marker_is_not_folded_twice(
     report = _with_report(repo)
     once = f"subject\n\n{MARKER}:\n    old\n"
     message = _msg(repo, once)
-    assert main([str(message), "commit"]) == 0
-    assert message.read_text(encoding="utf-8") == once
-    assert not report.exists()
+    That(main([str(message), "commit"])).equals(0)
+    That(message.read_text(encoding="utf-8")).equals(once)
+    holds(not report.exists())
 
 
 def test_a_second_run_does_not_append_twice(
@@ -154,11 +155,11 @@ def test_a_second_run_does_not_append_twice(
     repo = _decoy(tmp_path, monkeypatch)
     _with_report(repo)
     message = _msg(repo)
-    assert main([str(message), "message"]) == 0
+    That(main([str(message), "message"])).equals(0)
     once = message.read_text(encoding="utf-8")
-    assert main([str(message), "message"]) == 0
-    assert message.read_text(encoding="utf-8") == once
-    assert once.count(MARKER) == 1
+    That(main([str(message), "message"])).equals(0)
+    That(message.read_text(encoding="utf-8")).equals(once)
+    That(once.count(MARKER)).equals(1)
 
 
 def test_a_missing_message_file_is_reported_and_the_report_kept(
@@ -167,9 +168,9 @@ def test_a_missing_message_file_is_reported_and_the_report_kept(
     """The shell `>>` swallowed this and still deleted the report; here: stderr, exit 1, kept."""
     repo = _decoy(tmp_path, monkeypatch)
     report = _with_report(repo)
-    assert main([str(repo / "no-such-dir" / "MSG"), "message"]) == 1
-    assert "cannot read the message" in capsys.readouterr().err
-    assert report.exists()
+    That(main([str(repo / "no-such-dir" / "MSG"), "message"])).equals(1)
+    Having(capsys.readouterr().err).contains("cannot read the message")
+    needed(report.exists())
 
 
 def test_an_unwritable_message_file_is_reported_and_the_report_kept(
@@ -180,10 +181,10 @@ def test_an_unwritable_message_file_is_reported_and_the_report_kept(
     report = _with_report(repo)
     message = _msg(repo)
     message.chmod(0o444)
-    assert main([str(message), "message"]) == 1
-    assert "cannot append to" in capsys.readouterr().err
-    assert report.exists()
-    assert message.read_text(encoding="utf-8") == "subject\n"
+    That(main([str(message), "message"])).equals(1)
+    Having(capsys.readouterr().err).contains("cannot append to")
+    needed(report.exists())
+    That(message.read_text(encoding="utf-8")).equals("subject\n")
 
 
 def test_no_message_argument_is_a_usage_error(
@@ -191,9 +192,9 @@ def test_no_message_argument_is_a_usage_error(
 ) -> None:
     """The shell version exited 0 on an empty argument; here it is reported with exit 1."""
     _decoy(tmp_path, monkeypatch)
-    assert main([]) == 1
-    assert "usage" in capsys.readouterr().err
-    assert main([""]) == 1
+    That(main([])).equals(1)
+    Having(capsys.readouterr().err).contains("usage")
+    That(main([""])).equals(1)
 
 
 def test_main_reads_git_argv_by_default(
@@ -204,9 +205,9 @@ def test_main_reads_git_argv_by_default(
     _with_report(repo)
     message = _msg(repo)
     monkeypatch.setattr("sys.argv", ["hook", str(message), "message"])
-    assert main() == 0
-    assert MARKER in message.read_text(encoding="utf-8")
-    assert not capsys.readouterr().err
+    That(main()).equals(0)
+    Having(message.read_text(encoding="utf-8")).contains(MARKER)
+    holds(not capsys.readouterr().err)
 
 
 def test_outside_a_repository_is_reported_not_silent(
@@ -219,9 +220,9 @@ def test_outside_a_repository_is_reported_not_silent(
     monkeypatch.chdir(bare)
     message = bare / "MSG"
     message.write_text("subject\n", encoding="utf-8")
-    assert main([str(message), "message"]) == 1
-    assert "cannot name the git dir" in capsys.readouterr().err
-    assert message.read_text(encoding="utf-8") == "subject\n"
+    That(main([str(message), "message"])).equals(1)
+    Having(capsys.readouterr().err).contains("cannot name the git dir")
+    That(message.read_text(encoding="utf-8")).equals("subject\n")
 
 
 def test_no_git_on_path_is_reported(
@@ -230,8 +231,8 @@ def test_no_git_on_path_is_reported(
     """Without git on PATH, main exits 1 and says why, rather than skipping silently."""
     repo = _decoy(tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
-    assert main([str(_msg(repo)), "message"]) == 1
-    assert "no git on PATH" in capsys.readouterr().err
+    That(main([str(_msg(repo)), "message"])).equals(1)
+    Having(capsys.readouterr().err).contains("no git on PATH")
 
 
 def test_run_git_returns_a_result_and_raises_without_git(
@@ -239,8 +240,8 @@ def test_run_git_returns_a_result_and_raises_without_git(
 ) -> None:
     """The run_git helper returns the result whatever its status, and raises without git."""
     _decoy(tmp_path, monkeypatch)
-    assert run_git("rev-parse", "--git-dir").returncode == 0
-    assert run_git("no-such-subcommand").returncode != 0
+    That(run_git("rev-parse", "--git-dir").returncode).equals(0)
+    That(run_git("no-such-subcommand").returncode).not_equals(0)
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     with pytest.raises(GitUnavailableError):
         run_git("rev-parse", "--git-dir")
@@ -251,7 +252,7 @@ def test_report_path_is_in_the_absolute_git_dir(
 ) -> None:
     """The report_path helper names the report under the git dir, and raises outside a repo."""
     repo = _decoy(tmp_path, monkeypatch)
-    assert report_path() == (repo / ".git").resolve() / REPORT_NAME
+    That(report_path()).equals((repo / ".git").resolve() / REPORT_NAME)
     bare = tmp_path / "not-a-repo"
     bare.mkdir()
     monkeypatch.chdir(bare)
@@ -261,8 +262,8 @@ def test_report_path_is_in_the_absolute_git_dir(
 
 def test_folded_drops_progress_and_blank_lines_and_indents() -> None:
     """The block is a blank line, the marker, then the kept report lines indented four spaces."""
-    assert folded(_REPORT) == _FOLDED
-    assert folded("") == f"\n{MARKER}:\n"
+    That(folded(_REPORT)).equals(_FOLDED)
+    That(folded("")).equals(f"\n{MARKER}:\n")
 
 
 def test_prepare_folds_the_report_into_the_message(
@@ -273,8 +274,8 @@ def test_prepare_folds_the_report_into_the_message(
     report = _with_report(repo)
     message = _msg(repo)
     prepare(message, "message")
-    assert message.read_text(encoding="utf-8") == "subject\n" + _FOLDED
-    assert not report.exists()
+    That(message.read_text(encoding="utf-8")).equals("subject\n" + _FOLDED)
+    holds(not report.exists())
 
 
 def test_prepare_raises_for_a_report_that_cannot_be_consumed(

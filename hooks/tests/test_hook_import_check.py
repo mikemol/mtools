@@ -8,6 +8,8 @@ import io
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.hooks import beat
 
 if TYPE_CHECKING:
@@ -54,19 +56,21 @@ def test_an_edit_or_write_under_hooks_src_or_bin_names_the_file_relative_to_the_
     """Edit, Write and MultiEdit of a hook source or launcher count; the path is made relative."""
     src = tmp_path / "hooks" / "src" / "mikemol" / "hooks" / "x.py"
     launcher = tmp_path / "hooks" / "bin" / "mikemol-hook-x"
-    assert beat.edited_hook(_edit("Edit", src), tmp_path) == "hooks/src/mikemol/hooks/x.py"
-    assert beat.edited_hook(_edit("Write", launcher), tmp_path) == "hooks/bin/mikemol-hook-x"
-    assert beat.edited_hook(_edit("MultiEdit", src), tmp_path) is not None
+    That(beat.edited_hook(_edit("Edit", src), tmp_path)).equals("hooks/src/mikemol/hooks/x.py")
+    That(beat.edited_hook(_edit("Write", launcher), tmp_path)).equals("hooks/bin/mikemol-hook-x")
+    present(beat.edited_hook(_edit("MultiEdit", src), tmp_path))
 
 
 def test_any_other_tool_or_file_is_not_a_hook_edit(tmp_path: Path) -> None:
     """A read, a doc, a test, a file outside the project and a payload with no path pass."""
     src = tmp_path / "hooks" / "src" / "mikemol" / "hooks" / "x.py"
-    assert beat.edited_hook(_edit("Read", src), tmp_path) is None
-    assert beat.edited_hook(_edit("Edit", tmp_path / "docs" / "a.md"), tmp_path) is None
-    assert beat.edited_hook(_edit("Edit", tmp_path / "hooks" / "tests" / "t.py"), tmp_path) is None
-    assert beat.edited_hook(_edit("Edit", tmp_path.parent / "elsewhere.py"), tmp_path) is None
-    assert beat.edited_hook({"tool_name": "Edit"}, tmp_path) is None
+    That(beat.edited_hook(_edit("Read", src), tmp_path)).is_same(None)
+    That(beat.edited_hook(_edit("Edit", tmp_path / "docs" / "a.md"), tmp_path)).is_same(None)
+    That(beat.edited_hook(_edit("Edit", tmp_path / "hooks" / "tests" / "t.py"), tmp_path)).is_same(
+        None
+    )
+    That(beat.edited_hook(_edit("Edit", tmp_path.parent / "elsewhere.py"), tmp_path)).is_same(None)
+    That(beat.edited_hook({"tool_name": "Edit"}, tmp_path)).is_same(None)
 
 
 def test_a_failing_import_is_named_by_its_last_stderr_line(
@@ -74,10 +78,10 @@ def test_a_failing_import_is_named_by_its_last_stderr_line(
 ) -> None:
     """The error line is the answer; the probe imports the entry module with -B and -c."""
     asked = _probe(monkeypatch, _BAD)
-    assert beat.import_failure(_project(tmp_path)) == _ERROR
+    That(beat.import_failure(_project(tmp_path))).equals(_ERROR)
     argv = asked[0]
-    assert list(argv[1:]) == ["-B", "-c", f"import {beat.ENTRY_MODULE}"]
-    assert argv[0].endswith("hooks/.venv/bin/python3")
+    That(list(argv[1:])).equals(["-B", "-c", f"import {beat.ENTRY_MODULE}"])
+    needed(argv[0].endswith("hooks/.venv/bin/python3"))
 
 
 def test_a_working_import_or_no_built_venv_is_not_a_failure(
@@ -85,10 +89,10 @@ def test_a_working_import_or_no_built_venv_is_not_a_failure(
 ) -> None:
     """Exit 0 (stderr noise and all) says nothing; with no venv the launcher already says so."""
     _probe(monkeypatch, (0, "Could not find platform dependent libraries\n"))
-    assert beat.import_failure(_project(tmp_path / "built")) is None
+    That(beat.import_failure(_project(tmp_path / "built"))).is_same(None)
     asked = _probe(monkeypatch, _BAD)
-    assert beat.import_failure(_project(tmp_path / "bare", built=False)) is None
-    assert not asked
+    That(beat.import_failure(_project(tmp_path / "bare", built=False))).is_same(None)
+    holds(not asked)
 
 
 def test_a_failure_with_no_stderr_still_says_the_exit_code(
@@ -96,7 +100,7 @@ def test_a_failure_with_no_stderr_still_says_the_exit_code(
 ) -> None:
     """A crash that wrote nothing is not read as success."""
     _probe(monkeypatch, (_EXIT_THREE, ""))
-    assert beat.import_failure(_project(tmp_path)) == f"exit {_EXIT_THREE}"
+    That(beat.import_failure(_project(tmp_path))).equals(f"exit {_EXIT_THREE}")
 
 
 def test_the_message_names_the_file_the_error_and_how_to_restore_it(
@@ -106,11 +110,11 @@ def test_the_message_names_the_file_the_error_and_how_to_restore_it(
     _probe(monkeypatch, _BAD)
     project = _project(tmp_path)
     said = beat.hook_break(_edit("Edit", project / "hooks" / "src" / "x.py"), project)
-    assert said is not None
-    assert "hooks/src/x.py" in said
-    assert "cannot import name 'writeguard'" in said
-    assert "git checkout HEAD -- hooks/src/x.py" in said
-    assert "fails OPEN" in said
+    said = present(said)
+    Having(said).contains("hooks/src/x.py")
+    Having(said).contains("cannot import name 'writeguard'")
+    Having(said).contains("git checkout HEAD -- hooks/src/x.py")
+    Having(said).contains("fails OPEN")
 
 
 def test_an_edit_elsewhere_never_starts_the_probe(
@@ -119,8 +123,8 @@ def test_an_edit_elsewhere_never_starts_the_probe(
     """The import costs a process, so it runs only after an edit under hooks/."""
     asked = _probe(monkeypatch, _BAD)
     project = _project(tmp_path)
-    assert beat.hook_break(_edit("Edit", project / "docs" / "a.md"), project) is None
-    assert not asked
+    That(beat.hook_break(_edit("Edit", project / "docs" / "a.md"), project)).is_same(None)
+    holds(not asked)
 
 
 def test_the_hook_prints_the_break_as_context_on_the_call_after_the_edit(
@@ -132,17 +136,17 @@ def test_the_hook_prints_the_break_as_context_on_the_call_after_the_edit(
     payload = _edit("Edit", project / "hooks" / "src" / "x.py")
     out = io.StringIO()
     env = {beat.PROJECT_ENV: str(project)}
-    assert beat.run(io.StringIO(json.dumps(payload)), env, out=out) == 0
-    assert "does not import (hooks/src/x.py)" in out.getvalue()
+    That(beat.run(io.StringIO(json.dumps(payload)), env, out=out)).equals(0)
+    Having(out.getvalue()).contains("does not import (hooks/src/x.py)")
 
 
 def test_the_real_probe_reports_a_command_exit_and_a_program_that_is_missing() -> None:
     """The seam's real implementation: success, failure and a program that cannot start."""
-    assert beat.run_probe(["true"]) == (0, "")
-    assert beat.run_probe(["false"]) == (1, "")
+    That(beat.run_probe(["true"])).equals((0, ""))
+    That(beat.run_probe(["false"])).equals((1, ""))
     code, text = beat.run_probe(["/nonexistent/program"])
-    assert code == _NOT_FOUND
-    assert text
+    That(code).equals(_NOT_FOUND)
+    needed(text)
 
 
 def test_the_real_probe_reports_a_file_it_cannot_execute_as_not_found(tmp_path: Path) -> None:
@@ -151,5 +155,5 @@ def test_the_real_probe_reports_a_file_it_cannot_execute_as_not_found(tmp_path: 
     plain.write_text("", encoding="utf-8")
     plain.chmod(0o644)
     code, text = beat.run_probe([str(plain)])
-    assert code == _NOT_FOUND
-    assert text
+    That(code).equals(_NOT_FOUND)
+    needed(text)

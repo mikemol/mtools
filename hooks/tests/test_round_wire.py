@@ -9,6 +9,8 @@ import os
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.hooks import round_wire
 from mikemol.hooks.commit_counts import proc_start
 
@@ -39,19 +41,19 @@ _LATER = datetime(2026, 11, 3, 16, 20, 24, tzinfo=UTC)
 def test_a_stamp_is_kept_once_and_a_new_one_is_appended(tmp_path: Path) -> None:
     """W1949: the same `as_of` read again adds nothing; a later one adds one line."""
     (tmp_path / ".git" / "mtools").mkdir(parents=True)
-    assert round_wire.note_stamp(tmp_path, _STAMP)
-    assert not round_wire.note_stamp(tmp_path, _STAMP)
-    assert round_wire.note_stamp(tmp_path, _LATER)
+    needed(round_wire.note_stamp(tmp_path, _STAMP))
+    holds(not round_wire.note_stamp(tmp_path, _STAMP))
+    needed(round_wire.note_stamp(tmp_path, _LATER))
     kept = (tmp_path / ".git" / "mtools" / "round-stamps").read_text(encoding="utf-8")
-    assert kept.splitlines() == [_STAMP.isoformat(), _LATER.isoformat()]
+    That(kept.splitlines()).equals([_STAMP.isoformat(), _LATER.isoformat()])
 
 
 def test_a_log_that_cannot_be_written_is_false_not_an_exception(tmp_path: Path) -> None:
     """The controls: no tools directory means no log and none created; a file there is False."""
-    assert not round_wire.note_stamp(tmp_path, _STAMP)
-    assert not (tmp_path / ".git").exists()
+    holds(not round_wire.note_stamp(tmp_path, _STAMP))
+    holds(not (tmp_path / ".git").exists())
     (tmp_path / ".git").write_text("not a directory", encoding="utf-8")
-    assert not round_wire.note_stamp(tmp_path, _STAMP)
+    holds(not round_wire.note_stamp(tmp_path, _STAMP))
 
 
 def test_the_reason_records_the_round_stamp_it_read(tmp_path: Path) -> None:
@@ -64,47 +66,49 @@ def test_the_reason_records_the_round_stamp_it_read(tmp_path: Path) -> None:
     round_wire.round_reason(tmp_path, _NOW, round_file)
     round_wire.round_reason(tmp_path, _NOW, round_file)
     kept = (tmp_path / ".git" / "mtools" / "round-stamps").read_text(encoding="utf-8")
-    assert kept.splitlines() == ["2026-10-25T08:00:00+00:00"]
+    That(kept.splitlines()).equals(["2026-10-25T08:00:00+00:00"])
 
 
 def test_a_ready_round_card_skipped_for_an_outside_card_is_refused() -> None:
     """The composition refusal, through the file reader."""
     found = round_wire.refusals(_queue(W1="ready", W7="working"), _ROUND, "mtools", _NOW)
-    assert len(found) == 1
-    assert found[0].startswith("W1 is in this repository's round")
+    That(len(found)).equals(1)
+    needed(found[0].startswith("W1 is in this repository's round"))
 
 
 def test_a_stale_or_unstamped_round_refuses_nothing() -> None:
     """Older than STALE, or no stamp: no round."""
     late = _NOW + round_wire.STALE + timedelta(minutes=1)
     queue = _queue(W1="ready", W7="working")
-    assert round_wire.refusals(queue, _ROUND, "mtools", late) == []
-    assert round_wire.refusals(queue, '{"rows": [', "mtools", _NOW) == []
+    That(round_wire.refusals(queue, _ROUND, "mtools", late)).equals([])
+    That(round_wire.refusals(queue, '{"rows": [', "mtools", _NOW)).equals([])
 
 
 def test_another_repository_and_a_round_wholly_inside_refuse_nothing() -> None:
     """Rows of another repository are not this one's; working only round cards is admitted."""
-    assert round_wire.refusals(_queue(W1="ready", W7="working"), _ROUND, "elsewhere", _NOW) == []
-    assert round_wire.refusals(_queue(W1="ready", W2="working"), _ROUND, "mtools", _NOW) == []
+    That(round_wire.refusals(_queue(W1="ready", W7="working"), _ROUND, "elsewhere", _NOW)).equals(
+        []
+    )
+    That(round_wire.refusals(_queue(W1="ready", W2="working"), _ROUND, "mtools", _NOW)).equals([])
 
 
 def test_a_working_card_a_live_submission_names_is_in_progress_not_outside() -> None:
     """Cited by a queued or gating stack: exempt; a mark on no stack stays outside."""
     queue = _queue(W1="ready", W7="working", W8="working")
     found = round_wire.refusals(queue, _ROUND, "mtools", _NOW, frozenset({"W7"}))
-    assert len(found) == 1
-    assert "W8" in found[0]
-    assert "W7" not in found[0]
+    That(len(found)).equals(1)
+    Having(found[0]).contains("W8")
+    Having(found[0]).lacks("W7")
     cited = frozenset({"W7", "W8"})
-    assert round_wire.refusals(queue, _ROUND, "mtools", _NOW, cited) == []
+    That(round_wire.refusals(queue, _ROUND, "mtools", _NOW, cited)).equals([])
 
 
 def test_a_ready_round_card_a_live_submission_names_is_not_demanded() -> None:
     """Its status is stale (the stack is queued or gating), so taking it is not owed (W2005)."""
     queue = _queue(W1="ready", W7="working")
-    assert len(round_wire.refusals(queue, _ROUND, "mtools", _NOW)) == 1
+    That(len(round_wire.refusals(queue, _ROUND, "mtools", _NOW))).equals(1)
     named = frozenset({"W1", "W7"})
-    assert round_wire.refusals(queue, _ROUND, "mtools", _NOW, named) == []
+    That(round_wire.refusals(queue, _ROUND, "mtools", _NOW, named)).equals([])
 
 
 def test_only_live_entries_of_the_queue_map_exempt_a_card(tmp_path: Path) -> None:
@@ -121,8 +125,8 @@ def test_only_live_entries_of_the_queue_map_exempt_a_card(tmp_path: Path) -> Non
     recycled = {"state": "queued", "pid": os.getpid(), "start": "0", "waypoints": ["W9"]}
     body = {"1": alive, "2": dead, "3": recycled}
     (mapdir / "commit.counts").write_text(json.dumps(body), encoding="utf-8")
-    assert round_wire.in_gate(tmp_path) == frozenset({"W7"})
-    assert round_wire.in_gate(tmp_path / "elsewhere") == frozenset()
+    That(round_wire.in_gate(tmp_path)).equals(frozenset({"W7"}))
+    That(round_wire.in_gate(tmp_path / "elsewhere")).equals(frozenset())
 
 
 def test_the_reason_exempts_a_working_card_a_live_submission_names(tmp_path: Path) -> None:
@@ -134,7 +138,7 @@ def test_the_reason_exempts_a_working_card_a_live_submission_names(tmp_path: Pat
     )
     round_file = tmp_path / "round.json"
     round_file.write_text(_ROUND, encoding="utf-8")
-    assert round_wire.round_reason(checkout, _NOW, round_file) is not None
+    present(round_wire.round_reason(checkout, _NOW, round_file))
     mapdir = checkout / ".git" / "mtools"
     mapdir.mkdir(parents=True)
     live: dict[str, object] = {
@@ -145,7 +149,7 @@ def test_the_reason_exempts_a_working_card_a_live_submission_names(tmp_path: Pat
     }
     body: dict[str, object] = {"1": live}
     (mapdir / "commit.counts").write_text(json.dumps(body), encoding="utf-8")
-    assert round_wire.round_reason(checkout, _NOW, round_file) is None
+    That(round_wire.round_reason(checkout, _NOW, round_file)).is_same(None)
 
 
 def _checkout(tmp_path: Path, **status: str) -> tuple[Path, Path]:
@@ -206,11 +210,11 @@ def _live(checkout: Path, *cards: str) -> None:
 def test_a_working_card_with_a_held_scratch_tree_is_being_built_not_outside(tmp_path: Path) -> None:
     """W2316: an honest outside mark is admitted; an empty one, and another card's tree, are not."""
     checkout, round_file = _checkout(tmp_path, W1="ready", W7="working")
-    assert round_wire.round_reason(checkout, _NOW, round_file) is not None
+    present(round_wire.round_reason(checkout, _NOW, round_file))
     _worktree(checkout, "mtools-W8", "scratch/W8")
-    assert round_wire.round_reason(checkout, _NOW, round_file) is not None
+    present(round_wire.round_reason(checkout, _NOW, round_file))
     _worktree(checkout, "mtools-W7", "scratch/W7")
-    assert round_wire.round_reason(checkout, _NOW, round_file) is None
+    That(round_wire.round_reason(checkout, _NOW, round_file)).is_same(None)
 
 
 def test_only_a_scratch_branch_whose_tree_still_exists_is_a_held_tree(tmp_path: Path) -> None:
@@ -218,17 +222,17 @@ def test_only_a_scratch_branch_whose_tree_still_exists_is_a_held_tree(tmp_path: 
     checkout, round_file = _checkout(tmp_path, W1="ready", W7="working")
     _worktree(checkout, "by-hand", "feature/W7")
     _worktree(checkout, "reaped", "scratch/W7", state="gone")
-    assert round_wire.held_trees(checkout) == frozenset()
-    assert round_wire.round_reason(checkout, _NOW, round_file) is not None
+    That(round_wire.held_trees(checkout)).equals(frozenset())
+    present(round_wire.round_reason(checkout, _NOW, round_file))
     _worktree(checkout, "mtools-W7", "scratch/W7")
-    assert round_wire.held_trees(checkout) == frozenset({"W7"})
+    That(round_wire.held_trees(checkout)).equals(frozenset({"W7"}))
 
 
 def test_a_tree_path_that_is_a_file_is_not_a_held_tree(tmp_path: Path) -> None:
     """The path must be a directory, not merely exist."""
     checkout, _round_file = _checkout(tmp_path, W1="ready", W7="working")
     _worktree(checkout, "mtools-W7", "scratch/W7", state="file")
-    assert round_wire.held_trees(checkout) == frozenset()
+    That(round_wire.held_trees(checkout)).equals(frozenset())
 
 
 def test_a_tree_excuses_a_working_mark_never_a_ready_card_the_round_demands(
@@ -238,8 +242,8 @@ def test_a_tree_excuses_a_working_mark_never_a_ready_card_the_round_demands(
     checkout, round_file = _checkout(tmp_path, W1="ready", W7="working")
     _worktree(checkout, "mtools-W1", "scratch/W1")
     reason = round_wire.round_reason(checkout, _NOW, round_file)
-    assert reason is not None
-    assert "W1 is in this repository's round" in reason
+    reason = present(reason)
+    Having(reason).contains("W1 is in this repository's round")
 
 
 def test_a_commit_queue_that_is_not_a_json_object_or_is_a_directory_is_said_to_be_unreadable(
@@ -251,13 +255,13 @@ def test_a_commit_queue_that_is_not_a_json_object_or_is_a_directory_is_said_to_b
     counts.parent.mkdir(parents=True)
     counts.write_text("[1, 2]", encoding="utf-8")
     listed = round_wire.round_reason(checkout, _NOW, round_file)
-    assert listed is not None
-    assert "the commit queue could not be read" in listed
+    listed = present(listed)
+    Having(listed).contains("the commit queue could not be read")
     counts.unlink()
     counts.mkdir()
     folder = round_wire.round_reason(checkout, _NOW, round_file)
-    assert folder is not None
-    assert "the commit queue could not be read" in folder
+    folder = present(folder)
+    Having(folder).contains("the commit queue could not be read")
 
 
 def test_a_repository_with_no_worktree_records_holds_nothing_and_does_not_raise(
@@ -265,9 +269,9 @@ def test_a_repository_with_no_worktree_records_holds_nothing_and_does_not_raise(
 ) -> None:
     """No `.git/worktrees` (or no `.git`) is no held tree, so the refusal stands."""
     checkout, round_file = _checkout(tmp_path, W1="ready", W7="working")
-    assert round_wire.held_trees(checkout) == frozenset()
-    assert round_wire.held_trees(tmp_path / "elsewhere") == frozenset()
-    assert round_wire.round_reason(checkout, _NOW, round_file) is not None
+    That(round_wire.held_trees(checkout)).equals(frozenset())
+    That(round_wire.held_trees(tmp_path / "elsewhere")).equals(frozenset())
+    present(round_wire.round_reason(checkout, _NOW, round_file))
 
 
 def test_a_commit_queue_that_cannot_be_read_keeps_the_refusal_and_says_so(tmp_path: Path) -> None:
@@ -276,13 +280,13 @@ def test_a_commit_queue_that_cannot_be_read_keeps_the_refusal_and_says_so(tmp_pa
     mapdir = checkout / ".git" / "mtools"
     mapdir.mkdir(parents=True)
     plain = round_wire.round_reason(checkout, _NOW, round_file)
-    assert plain is not None
-    assert "could not be read" not in plain
+    plain = present(plain)
+    Having(plain).lacks("could not be read")
     (mapdir / "commit.counts").write_text("{ torn", encoding="utf-8")
     torn = round_wire.round_reason(checkout, _NOW, round_file)
-    assert torn is not None
-    assert "the commit queue could not be read" in torn
-    assert "W7" in torn
+    torn = present(torn)
+    Having(torn).contains("the commit queue could not be read")
+    Having(torn).contains("W7")
 
 
 def test_the_reason_reads_both_files_and_a_missing_one_gives_none(tmp_path: Path) -> None:
@@ -292,11 +296,11 @@ def test_the_reason_reads_both_files_and_a_missing_one_gives_none(tmp_path: Path
     queue_file = checkout / ".claude" / "paths-forward.json"
     queue_file.write_text(json.dumps(_queue(W1="ready", W7="working")), encoding="utf-8")
     round_file = tmp_path / "round.json"
-    assert round_wire.round_reason(checkout, _NOW, round_file) is None
+    That(round_wire.round_reason(checkout, _NOW, round_file)).is_same(None)
     round_file.write_text(_ROUND, encoding="utf-8")
     reason = round_wire.round_reason(checkout, _NOW, round_file)
-    assert reason is not None
-    assert "take W1 first" in reason
+    reason = present(reason)
+    Having(reason).contains("take W1 first")
 
 
 def test_the_path_is_the_environment_override_else_the_nemik_cache(
@@ -308,9 +312,9 @@ def test_the_path_is_the_environment_override_else_the_nemik_cache(
     """
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv(round_wire.ENV, "/x/round.json")
-    assert str(round_wire.round_path()) == "/x/round.json"
+    That(str(round_wire.round_path())).equals("/x/round.json")
     monkeypatch.delenv(round_wire.ENV)
-    assert round_wire.round_path().parts[-3:] == ("luthen", "nemik-export", "round.json")
+    That(round_wire.round_path().parts[-3:]).equals(("luthen", "nemik-export", "round.json"))
 
 
 def test_a_staged_round_is_read_before_the_served_copy(
@@ -322,7 +326,7 @@ def test_a_staged_round_is_read_before_the_served_copy(
     staged = tmp_path / ".local/share/luthen/nemik-export.staging/round.json"
     staged.parent.mkdir(parents=True)
     staged.write_text("{}", encoding="utf-8")
-    assert round_wire.round_path() == staged
+    That(round_wire.round_path()).equals(staged)
 
 
 def test_the_environment_override_still_wins_over_a_staged_round(
@@ -334,7 +338,7 @@ def test_the_environment_override_still_wins_over_a_staged_round(
     staged.parent.mkdir(parents=True)
     staged.write_text("{}", encoding="utf-8")
     monkeypatch.setenv(round_wire.ENV, "/x/round.json")
-    assert str(round_wire.round_path()) == "/x/round.json"
+    That(str(round_wire.round_path())).equals("/x/round.json")
 
 
 def test_a_staging_directory_with_no_round_in_it_falls_back_to_the_served_copy(
@@ -344,7 +348,7 @@ def test_a_staging_directory_with_no_round_in_it_falls_back_to_the_served_copy(
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.delenv(round_wire.ENV, raising=False)
     (tmp_path / ".local/share/luthen/nemik-export.staging").mkdir(parents=True)
-    assert round_wire.round_path().parts[-3:] == ("luthen", "nemik-export", "round.json")
+    That(round_wire.round_path().parts[-3:]).equals(("luthen", "nemik-export", "round.json"))
 
 
 def test_the_wall_clock_judgement_reads_a_round_stamped_now(
@@ -358,13 +362,13 @@ def test_the_wall_clock_judgement_reads_a_round_stamped_now(
     round_file = tmp_path / "round.json"
     monkeypatch.setenv(round_wire.ENV, str(round_file))
     outside = frozenset({"W7"})
-    assert round_wire.now_reason(checkout, outside) is None
+    That(round_wire.now_reason(checkout, outside)).is_same(None)
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     row = '{"repo": "mtools", "symbol": "W1", "rank": "1", "salience": "1"}'
     round_file.write_text(f'{{"as_of": "{stamp}"}}\n{row}\n', encoding="utf-8")
-    assert "take W1 first" in str(round_wire.now_reason(checkout, outside))
+    Having(str(round_wire.now_reason(checkout, outside))).contains("take W1 first")
     _worktree(checkout, "mtools-W7", "scratch/W7")
-    assert "take W1 first" in str(round_wire.now_reason(checkout, outside))
+    Having(str(round_wire.now_reason(checkout, outside))).contains("take W1 first")
 
 
 def test_the_submit_judges_the_stacks_cards_not_the_queues_marks(
@@ -380,10 +384,10 @@ def test_the_submit_judges_the_stacks_cards_not_the_queues_marks(
     row = '{"repo": "mtools", "symbol": "W1", "rank": "1", "salience": "1"}'
     round_file.write_text(f'{{"as_of": "{stamp}"}}\n{row}\n', encoding="utf-8")
     queue_file.write_text(json.dumps(_queue(W1="ready", W7="ready")), encoding="utf-8")
-    assert "take W1 first" in str(round_wire.now_reason(checkout, frozenset({"W7"})))
+    Having(str(round_wire.now_reason(checkout, frozenset({"W7"})))).contains("take W1 first")
     queue_file.write_text(json.dumps(_queue(W1="ready", W7="working")), encoding="utf-8")
-    assert round_wire.now_reason(checkout, frozenset({"W1"})) is None
-    assert round_wire.now_reason(checkout, frozenset()) is None
+    That(round_wire.now_reason(checkout, frozenset({"W1"}))).is_same(None)
+    That(round_wire.now_reason(checkout, frozenset())).is_same(None)
 
 
 def test_a_submit_refusal_for_a_card_already_marked_working_names_the_stack_not_a_mark(
@@ -400,12 +404,12 @@ def test_a_submit_refusal_for_a_card_already_marked_working_names_the_stack_not_
     row = '{"repo": "mtools", "symbol": "W1", "rank": "1", "salience": "1"}'
     round_file.write_text(f'{{"as_of": "{stamp}"}}\n{row}\n', encoding="utf-8")
     submit = str(round_wire.now_reason(checkout, frozenset({"W7"})))
-    assert "take W1 first by putting it in the stack" in submit
-    assert "--status working" not in submit
+    Having(submit).contains("take W1 first by putting it in the stack")
+    Having(submit).lacks("--status working")
     queue_file.write_text(json.dumps(_queue(W1="ready", W7="working")), encoding="utf-8")
     stop = str(round_wire.round_reason(checkout, datetime.now(UTC), round_file))
-    assert "--update W1 --status working" in stop
-    assert "putting it in the stack" not in stop
+    Having(stop).contains("--update W1 --status working")
+    Having(stop).lacks("putting it in the stack")
 
 
 def test_the_stacks_own_live_entry_and_a_mark_on_a_round_card_excuse_nothing(
@@ -419,12 +423,12 @@ def test_the_stacks_own_live_entry_and_a_mark_on_a_round_card_excuse_nothing(
     round_file.write_text(f'{{"as_of": "{stamp}"}}\n{row}\n', encoding="utf-8")
     stack = frozenset({"W7"})
     _live(checkout, "W7")
-    assert "take W1 first" in str(round_wire.now_reason(checkout, stack))
+    Having(str(round_wire.now_reason(checkout, stack))).contains("take W1 first")
     queue_file = checkout / ".claude" / "paths-forward.json"
     queue_file.write_text(json.dumps(_queue(W1="working", W7="ready")), encoding="utf-8")
-    assert "take W1 first" in str(round_wire.now_reason(checkout, stack))
+    Having(str(round_wire.now_reason(checkout, stack))).contains("take W1 first")
     queue_file.write_text(json.dumps(_queue(W1="ready")), encoding="utf-8")
-    assert "take W1 first" in str(round_wire.now_reason(checkout, stack))
+    Having(str(round_wire.now_reason(checkout, stack))).contains("take W1 first")
 
 
 def test_a_record_that_is_stale_relative_or_unreadable_is_read_as_git_reads_it(
@@ -433,25 +437,25 @@ def test_a_record_that_is_stale_relative_or_unreadable_is_read_as_git_reads_it(
     """A bare tree holds nothing; a relative pointer ignores the cwd; bytes do not raise."""
     checkout, _ = _checkout(tmp_path, W1="ready", W7="working")
     _worktree(checkout, "pruned", "scratch/W5", state="bare")
-    assert round_wire.held_trees(checkout) == frozenset()
+    That(round_wire.held_trees(checkout)).equals(frozenset())
     _worktree(checkout, "mtools-W7", "scratch/W7", relative=True)
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)
-    assert round_wire.held_trees(checkout) == frozenset({"W7"})
+    That(round_wire.held_trees(checkout)).equals(frozenset({"W7"}))
     torn = checkout / ".git" / "worktrees" / "torn"
     torn.mkdir()
     (torn / "HEAD").write_text("ref: refs/heads/scratch/W9\n", encoding="utf-8")
     (torn / "gitdir").write_bytes(b"\xff\xfe")
-    assert round_wire.held_trees(checkout) == frozenset({"W7"})
+    That(round_wire.held_trees(checkout)).equals(frozenset({"W7"}))
 
 
 def test_a_done_cards_leftover_tree_exempts_nothing(tmp_path: Path) -> None:
     """W2321 review: a tree for a DONE card is no build; the outside working mark still refuses."""
     checkout, round_file = _checkout(tmp_path, W1="ready", W7="done", W8="working")
     _worktree(checkout, "mtools-W7", "scratch/W7")
-    assert "W1 is in this repository's round" in str(
-        round_wire.round_reason(checkout, _NOW, round_file)
+    Having(str(round_wire.round_reason(checkout, _NOW, round_file))).contains(
+        "W1 is in this repository's round"
     )
 
 
@@ -474,11 +478,11 @@ def test_the_standing_paydown_card_rides_with_round_cards_and_never_alone(
     queue_file.write_text(
         json.dumps(_queue(W1="ready", W2="ready", W2219="ready")), encoding="utf-8"
     )
-    assert round_wire.now_reason(checkout, frozenset({"W1", "W2219"})) is None
+    That(round_wire.now_reason(checkout, frozenset({"W1", "W2219"}))).is_same(None)
     outside = round_wire.now_reason(checkout, frozenset({"W7", "W2219"}))
-    assert "W1" in str(outside)
+    Having(str(outside)).contains("W1")
     alone = round_wire.now_reason(checkout, frozenset({"W2219"}))
-    assert "W1" in str(alone)
+    Having(str(alone)).contains("W1")
 
 
 def _card(symbol: str, status: str, **edges: object) -> dict[str, object]:
@@ -499,9 +503,9 @@ def test_a_child_is_an_open_card_that_enables_the_umbrella_or_one_it_is_blocked_
             _card("W31", "ready", enables="W20", blocked_on="W22"),
         ]
     }
-    assert round_wire.umbrella_children(queue) == {"W20": ["W21", "W22"]}
-    assert round_wire.umbrella_children({"waypoints": "none"}) == {}
-    assert round_wire.umbrella_children(None) == {}
+    That(round_wire.umbrella_children(queue)).equals({"W20": ["W21", "W22"]})
+    That(round_wire.umbrella_children({"waypoints": "none"})).equals({})
+    That(round_wire.umbrella_children(None)).equals({})
 
 
 def test_the_children_come_in_card_number_order_not_text_order() -> None:
@@ -514,13 +518,13 @@ def test_the_children_come_in_card_number_order_not_text_order() -> None:
             _card("W100", "ready"),
         ]
     }
-    assert round_wire.umbrella_children(queue) == {"W20": ["W9", "W10", "W100"]}
+    That(round_wire.umbrella_children(queue)).equals({"W20": ["W9", "W10", "W100"]})
 
 
 def test_a_card_that_enables_itself_or_is_blocked_on_itself_is_no_umbrella() -> None:
     """The child set drops the card's own symbol."""
     queue = {"waypoints": [_card("W20", "working", enables=["W20"], blocked_on=["W20"])]}
-    assert round_wire.umbrella_children(queue) == {}
+    That(round_wire.umbrella_children(queue)).equals({})
 
 
 def test_the_refusal_says_an_outside_working_umbrella_is_one_and_names_its_leaves() -> None:
@@ -533,8 +537,10 @@ def test_the_refusal_says_an_outside_working_umbrella_is_one_and_names_its_leave
         ]
     }
     found = round_wire.refusals(queue, _ROUND, "mtools", _NOW)
-    assert len(found) == 1
-    assert found[0].endswith(
-        "W20 is an umbrella (open work under it: W40): "
-        "mark the leaf you are landing, not the umbrella."
+    That(len(found)).equals(1)
+    needed(
+        found[0].endswith(
+            "W20 is an umbrella (open work under it: W40): "
+            "mark the leaf you are landing, not the umbrella."
+        )
     )

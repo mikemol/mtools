@@ -15,6 +15,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, present
 
 from mikemol.hooks import runproc
 from mikemol.hooks.githook_pre_push import main
@@ -45,7 +46,7 @@ def _decoy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     if git is None:
         pytest.skip("git is not installed")
     repo = tmp_path / "decoy"
-    assert runproc.run([git, "init", "--quiet", str(repo)]).returncode == 0
+    That(runproc.run([git, "init", "--quiet", str(repo)]).returncode).equals(0)
     (repo / ".githooks").mkdir()
     monkeypatch.chdir(repo)
     return repo
@@ -63,7 +64,7 @@ def test_without_a_local_hook_a_clean_repo_pushes(
 ) -> None:
     """With no pre-push.local, the shared checks alone decide, and a clean repo may push."""
     _decoy(tmp_path, monkeypatch)
-    assert main(_ARGS, refs=io.BytesIO(_REFS)) == 0
+    That(main(_ARGS, refs=io.BytesIO(_REFS))).equals(0)
 
 
 def test_the_local_hook_gets_the_same_stdin_and_arguments(
@@ -77,9 +78,9 @@ def test_the_local_hook_gets_the_same_stdin_and_arguments(
     repo = _decoy(tmp_path, monkeypatch)
     seen = tmp_path / "seen"
     _local(repo, f'cat >"{seen}.stdin"\nprintf "%s\\n" "$@" >"{seen}.args"\n')
-    assert main(_ARGS, refs=io.BytesIO(_REFS)) == 0
-    assert (tmp_path / "seen.stdin").read_bytes() == _REFS
-    assert (tmp_path / "seen.args").read_text(encoding="utf-8").split() == _ARGS
+    That(main(_ARGS, refs=io.BytesIO(_REFS))).equals(0)
+    That((tmp_path / "seen.stdin").read_bytes()).equals(_REFS)
+    That((tmp_path / "seen.args").read_text(encoding="utf-8").split()).equals(_ARGS)
 
 
 def test_a_failing_local_hook_refuses_the_push(
@@ -87,7 +88,7 @@ def test_a_failing_local_hook_refuses_the_push(
 ) -> None:
     """A pre-push.local that exits non-zero refuses the push."""
     _local(_decoy(tmp_path, monkeypatch), "exit 7\n")
-    assert main(_ARGS, refs=io.BytesIO(_REFS)) == 1
+    That(main(_ARGS, refs=io.BytesIO(_REFS))).equals(1)
 
 
 def test_a_git_that_cannot_answer_raises_and_the_push_is_never_judged_clean(
@@ -110,7 +111,7 @@ def test_a_non_executable_local_hook_is_ignored(
 ) -> None:
     """A pre-push.local without the executable bit is not run, even one that would fail."""
     _local(_decoy(tmp_path, monkeypatch), "exit 7\n", executable=False)
-    assert main(_ARGS, refs=io.BytesIO(_REFS)) == 0
+    That(main(_ARGS, refs=io.BytesIO(_REFS))).equals(0)
 
 
 def test_an_operation_in_flight_refuses_before_the_local_hook_runs(
@@ -121,8 +122,8 @@ def test_an_operation_in_flight_refuses_before_the_local_hook_runs(
     ran = tmp_path / "ran"
     _local(repo, f'touch "{ran}"\n')
     (repo / ".git" / "index.lock").touch()
-    assert main(_ARGS, refs=io.BytesIO(_REFS)) == 1
-    assert not ran.exists()
+    That(main(_ARGS, refs=io.BytesIO(_REFS))).equals(1)
+    holds(not ran.exists())
 
 
 _LAUNCHER_EXIT = 7
@@ -136,7 +137,7 @@ def _run_stub(repo: Path, stdin: bytes) -> runproc.Result:
 
     """
     bash = shutil.which("bash")
-    assert bash is not None
+    bash = present(bash)
     return runproc.run([bash, str(_REPO_STUB), *_ARGS], cwd=repo, stdin_text=stdin.decode())
 
 
@@ -159,9 +160,9 @@ def test_the_repo_stub_hands_the_launcher_its_arguments_and_stdin(
     )
     launcher.chmod(0o755)
     done = _run_stub(repo, _REFS)
-    assert done.returncode == _LAUNCHER_EXIT
-    assert (tmp_path / "seen.stdin").read_bytes() == _REFS
-    assert (tmp_path / "seen.args").read_text(encoding="utf-8").split() == _ARGS
+    That(done.returncode).equals(_LAUNCHER_EXIT)
+    That((tmp_path / "seen.stdin").read_bytes()).equals(_REFS)
+    That((tmp_path / "seen.args").read_text(encoding="utf-8").split()).equals(_ARGS)
 
 
 def test_the_repo_stub_refuses_when_its_launcher_is_absent(
@@ -173,6 +174,6 @@ def test_the_repo_stub_refuses_when_its_launcher_is_absent(
     """
     repo = _decoy(tmp_path, monkeypatch)
     done = _run_stub(repo, _REFS)
-    assert done.returncode == 1
-    assert "mikemol-githook-pre-push is missing or not executable" in done.stderr
-    assert "push refused" in done.stderr
+    That(done.returncode).equals(1)
+    Having(done.stderr).contains("mikemol-githook-pre-push is missing or not executable")
+    Having(done.stderr).contains("push refused")

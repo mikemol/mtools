@@ -14,6 +14,8 @@ import io
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import pycheck_cli
 from mikemol.hooks.pycheck_install import (
     EXIT_INSTALLED,
@@ -72,11 +74,11 @@ def test_a_clean_draft_is_formatted_judged_as_dest_and_placed(tmp_path: Path) ->
     world = _World()
     dest = tmp_path / "pkg" / "mod.py"
     code, out, _err = _run(_draft(tmp_path), dest, world)
-    assert code == EXIT_INSTALLED
-    assert dest.read_text(encoding="utf-8") == _FORMATTED
-    assert world.judged == [(_FORMATTED, str(dest))]
-    assert world.formatted_for == [dest]
-    assert "installed" in out
+    That(code).equals(EXIT_INSTALLED)
+    That(dest.read_text(encoding="utf-8")).equals(_FORMATTED)
+    That(world.judged).equals([(_FORMATTED, str(dest))])
+    That(world.formatted_for).equals([dest])
+    Having(out).contains("installed")
 
 
 def test_a_refused_draft_prints_the_whole_report_and_leaves_dest_untouched(tmp_path: Path) -> None:
@@ -84,27 +86,27 @@ def test_a_refused_draft_prints_the_whole_report_and_leaves_dest_untouched(tmp_p
     dest = tmp_path / "mod.py"
     dest.write_text("original = 1\n", encoding="utf-8")
     code, out, _err = _run(_draft(tmp_path), dest, _World(ok=False))
-    assert code == EXIT_REFUSED
-    assert _REPORT in out
-    assert dest.read_text(encoding="utf-8") == "original = 1\n"
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["draft.txt", "mod.py"]
+    That(code).equals(EXIT_REFUSED)
+    Having(out).contains(_REPORT)
+    That(dest.read_text(encoding="utf-8")).equals("original = 1\n")
+    That(sorted(p.name for p in tmp_path.iterdir())).equals(["draft.txt", "mod.py"])
 
 
 def test_a_refused_draft_does_not_create_dest(tmp_path: Path) -> None:
     """A new DEST that would be dirty is never created, not even its directory."""
     dest = tmp_path / "newpkg" / "mod.py"
     code, _out, _err = _run(_draft(tmp_path), dest, _World(ok=False))
-    assert code == EXIT_REFUSED
-    assert not dest.parent.exists()
+    That(code).equals(EXIT_REFUSED)
+    holds(not dest.parent.exists())
 
 
 def test_no_verdict_is_not_checked_and_writes_nothing(tmp_path: Path) -> None:
     """The gate could not judge: exit 7, the reason on stderr, DEST absent."""
     dest = tmp_path / "mod.py"
     code, _out, err = _run(_draft(tmp_path), dest, _World(ok=None, report="no checker"))
-    assert code == EXIT_NOT_CHECKED
-    assert "no verdict could be rendered: no checker" in err
-    assert not dest.exists()
+    That(code).equals(EXIT_NOT_CHECKED)
+    Having(err).contains("no verdict could be rendered: no checker")
+    holds(not dest.exists())
 
 
 def test_no_formatter_is_not_checked_and_the_gate_is_never_asked(tmp_path: Path) -> None:
@@ -112,18 +114,18 @@ def test_no_formatter_is_not_checked_and_the_gate_is_never_asked(tmp_path: Path)
     world = _World(formats=False)
     dest = tmp_path / "mod.py"
     code, _out, _err = _run(_draft(tmp_path), dest, world)
-    assert code == EXIT_NOT_CHECKED
-    assert not world.judged
-    assert not dest.exists()
+    That(code).equals(EXIT_NOT_CHECKED)
+    holds(not world.judged)
+    holds(not dest.exists())
 
 
 def test_an_unreadable_draft_is_not_checked(tmp_path: Path) -> None:
     """A missing SRC: exit 7 naming it, nothing written."""
     dest = tmp_path / "mod.py"
     code, _out, err = _run(tmp_path / "absent.txt", dest, _World())
-    assert code == EXIT_NOT_CHECKED
-    assert "cannot be read" in err
-    assert not dest.exists()
+    That(code).equals(EXIT_NOT_CHECKED)
+    Having(err).contains("cannot be read")
+    holds(not dest.exists())
 
 
 def test_a_non_python_file_is_placed_without_the_gate_and_says_so(tmp_path: Path) -> None:
@@ -131,11 +133,11 @@ def test_a_non_python_file_is_placed_without_the_gate_and_says_so(tmp_path: Path
     world = _World(ok=False)
     dest = tmp_path / "conf" / "settings.toml"
     code, out, _err = _run(_draft(tmp_path, "a = 1\n"), dest, world)
-    assert code == EXIT_INSTALLED
-    assert dest.read_text(encoding="utf-8") == "a = 1\n"
-    assert "not Python, so not gated" in out
-    assert not world.judged
-    assert not world.formatted_for
+    That(code).equals(EXIT_INSTALLED)
+    That(dest.read_text(encoding="utf-8")).equals("a = 1\n")
+    Having(out).contains("not Python, so not gated")
+    holds(not world.judged)
+    holds(not world.formatted_for)
 
 
 def test_a_link_is_refused_for_the_draft_the_file_and_its_directory(
@@ -150,14 +152,14 @@ def test_a_link_is_refused_for_the_draft_the_file_and_its_directory(
     src = _draft(tmp_path)
     for dest in (tmp_path / "linked", tmp_path / "linked" / "mod.py"):
         code, _out, err = _run(src, dest, _World())
-        assert code == EXIT_NOT_CHECKED
-        assert "is a link" in err
+        That(code).equals(EXIT_NOT_CHECKED)
+        Having(err).contains("is a link")
     code, _out, err = _run(_draft(tmp_path, name="linked"), tmp_path / "mod.py", _World())
-    assert (code, "is a link" in err) == (EXIT_NOT_CHECKED, True)
+    That((code, "is a link" in err)).equals((EXIT_NOT_CHECKED, True))
 
 
 def test_the_flag_takes_exactly_two_paths(capsys: pytest.CaptureFixture[str]) -> None:
     """--install with one path, or three, is the usage message, not an install."""
-    assert pycheck_cli.main(["--install", "only-one"]) == pycheck_cli.EXIT_USAGE
-    assert pycheck_cli.main(["--install", "a", "b", "c"]) == pycheck_cli.EXIT_USAGE
-    assert "--install SRC DEST" in capsys.readouterr().err
+    That(pycheck_cli.main(["--install", "only-one"])).equals(pycheck_cli.EXIT_USAGE)
+    That(pycheck_cli.main(["--install", "a", "b", "c"])).equals(pycheck_cli.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("--install SRC DEST")

@@ -9,6 +9,8 @@ A wheel's value on either side is its BLOB id, never its text; `wheels` is every
 
 from __future__ import annotations
 
+from mikemol.expect import Having, That, present
+
 from mikemol.hooks import repin_admission
 
 _OLD = "459a112"
@@ -90,7 +92,7 @@ def _admits(
 def test_a_repin_of_the_text_files_and_the_wheels_is_admitted() -> None:
     """The control: four text files change their sha, hash and prose only; a wheel is renamed."""
     old, new = _stack()
-    assert _admits(old, new) is None
+    That(_admits(old, new)).is_same(None)
 
 
 def test_the_g_spelling_of_the_sha_is_the_same_sha() -> None:
@@ -98,7 +100,7 @@ def test_the_g_spelling_of_the_sha_is_the_same_sha() -> None:
     sha = "g" + _NEW
     new = _texts(sha, _DIGEST_NEW, prose=_NEW)
     old, new = _stack(new, new_sha=sha)
-    assert _admits(old, new) is None
+    That(_admits(old, new)).is_same(None)
 
 
 def test_one_stray_line_in_a_text_file_refuses_the_stack_and_names_the_file() -> None:
@@ -107,8 +109,8 @@ def test_one_stray_line_in_a_text_file_refuses_the_stack_and_names_the_file() ->
     new[_PYPROJECT] = _pyproject(_NEW, 'rich = "13"\n')
     old, new = _stack(new)
     reason = _admits(old, new)
-    assert reason is not None
-    assert _PYPROJECT in reason
+    reason = present(reason)
+    Having(reason).contains(_PYPROJECT)
 
 
 def test_a_third_party_version_in_the_lock_is_not_a_repin() -> None:
@@ -117,8 +119,8 @@ def test_a_third_party_version_in_the_lock_is_not_a_repin() -> None:
     new[_LOCK] = _lock(_NEW, _DIGEST_NEW, 'name = "attrs"\nversion = "1.2.4"\n')
     old, new = _stack(new)
     reason = _admits(old, new)
-    assert reason is not None
-    assert _LOCK in reason
+    reason = present(reason)
+    Having(reason).contains(_LOCK)
 
 
 def test_a_file_a_repin_does_not_own_refuses_the_stack() -> None:
@@ -127,8 +129,8 @@ def test_a_file_a_repin_does_not_own_refuses_the_stack() -> None:
     old["src/app.py"] = "x = 1\n"
     new["src/app.py"] = "x = 2\n"
     reason = _admits(old, new)
-    assert reason is not None
-    assert "src/app.py is not a repin-owned file" in reason
+    reason = present(reason)
+    Having(reason).contains("src/app.py is not a repin-owned file")
 
 
 def test_two_shas_in_one_stack_refuse_it() -> None:
@@ -137,8 +139,8 @@ def test_two_shas_in_one_stack_refuse_it() -> None:
     new[_LOCK] = _lock("abc1234", _DIGEST_NEW)
     old, new = _stack(new)
     reason = _admits(old, new)
-    assert reason is not None
-    assert "every pin to one sha" in reason
+    reason = present(reason)
+    Having(reason).contains("every pin to one sha")
 
 
 def test_a_wheel_named_for_another_sha_refuses_the_stack() -> None:
@@ -147,19 +149,19 @@ def test_a_wheel_named_for_another_sha_refuses_the_stack() -> None:
     old[_wheel("abc1234")] = None
     new[_wheel("abc1234")] = _NEW_BLOB
     reason = _admits(old, new)
-    assert reason is not None
-    assert "is named by no file of the stack" in reason
+    reason = present(reason)
+    Having(reason).contains("is named by no file of the stack")
 
 
 def test_a_stack_that_moves_no_sha_is_not_a_repin() -> None:
     """A no-op, and a stray wheel beside it, pass nothing: no pin moved."""
     same = _texts(_OLD, _DIGEST_OLD, prose=_OLD)
     same[_wheel(_OLD)] = _OLD_BLOB
-    assert _admits(same, dict(same)) is not None
+    present(_admits(same, dict(same)))
     evil = dict(same)
     evil[_wheel("abc1234", "evil")] = _NEW_BLOB
-    assert _admits(same, evil) is not None
-    assert _admits({}, {}) is not None
+    present(_admits(same, evil))
+    present(_admits({}, {}))
 
 
 def test_a_third_party_local_version_is_not_a_second_sha() -> None:
@@ -170,7 +172,7 @@ def test_a_third_party_local_version_is_not_a_second_sha() -> None:
     new = _texts(_NEW, _DIGEST_NEW, prose=_NEW)
     new[_LOCK] = _lock(_NEW, _DIGEST_NEW, local)
     old, new = _stack(new, old_texts=old)
-    assert _admits(old, new) is None
+    That(_admits(old, new)).is_same(None)
 
 
 def test_a_third_party_local_version_that_changes_is_not_a_repin() -> None:
@@ -181,8 +183,8 @@ def test_a_third_party_local_version_that_changes_is_not_a_repin() -> None:
     new[_LOCK] = _lock(_NEW, _DIGEST_NEW, 'name = "torchlike"\nversion = "2.0.1+bbbbbbb"\n')
     old, new = _stack(new, old_texts=old)
     reason = _admits(old, new)
-    assert reason is not None
-    assert _LOCK in reason
+    reason = present(reason)
+    Having(reason).contains(_LOCK)
 
 
 def test_a_text_file_added_or_removed_is_not_a_repin() -> None:
@@ -190,8 +192,8 @@ def test_a_text_file_added_or_removed_is_not_a_repin() -> None:
     old, new = _stack()
     old[_LOCK] = None
     reason = _admits(old, new)
-    assert reason is not None
-    assert "added or removed" in reason
+    reason = present(reason)
+    Having(reason).contains("added or removed")
 
 
 def test_a_dropped_trailing_newline_and_crlf_are_changes_beyond_the_sha() -> None:
@@ -201,7 +203,7 @@ def test_a_dropped_trailing_newline_and_crlf_are_changes_beyond_the_sha() -> Non
         body = str(new[_PYPROJECT])
         new[_PYPROJECT] = body.rstrip("\n") if dropped else body.replace("\n", "\r\n")
         old, new = _stack(new)
-        assert _admits(old, new) is not None
+        present(_admits(old, new))
 
 
 def _converge_line(sha: str) -> str:
@@ -217,8 +219,8 @@ def test_a_pin_held_at_an_older_sha_is_not_a_second_sha() -> None:
     new_texts[_PYPROJECT] = str(new_texts[_PYPROJECT]) + held
     old, new = _stack(new_texts, old_texts=old_texts)
     wheels = {**_head(), _wheel(_CONVERGE_OLD, "converge"): "blob-conv"}
-    assert _admits(old, new, wheels=wheels) is None
-    assert repin_admission.new_sha(old, new, None, wheels) == _NEW
+    That(_admits(old, new, wheels=wheels)).is_same(None)
+    That(repin_admission.new_sha(old, new, None, wheels)).equals(_NEW)
 
 
 def test_the_wheel_directory_readme_is_owned_but_never_a_pin() -> None:
@@ -227,17 +229,17 @@ def test_the_wheel_directory_readme_is_owned_but_never_a_pin() -> None:
     row = "mikemol_hooks-0.1.0+{sha}-py3-none-any.whl sha256:{digest}\n"
     old[_README] = row.format(sha=_OLD, digest=_DIGEST_OLD)
     new[_README] = row.format(sha=_NEW, digest=_DIGEST_NEW)
-    assert _admits(old, new) is None
+    That(_admits(old, new)).is_same(None)
     old, new = _stack()
     held: Texts = {_README: f"the wheel {_wheel(_OLD)} was here\n"}
-    assert _admits(old, new, held) is None
+    That(_admits(old, new, held)).is_same(None)
 
 
 def test_the_one_sha_every_changed_pin_moved_to_is_named_for_the_audit_trailer() -> None:
     """The landing writes it: a repin names its sha, anything else names none."""
     old, new = _stack()
-    assert repin_admission.new_sha(old, new, None, _head()) == _NEW
-    assert repin_admission.new_sha(old, dict(old), None, _head()) is None
+    That(repin_admission.new_sha(old, new, None, _head())).equals(_NEW)
+    That(repin_admission.new_sha(old, dict(old), None, _head())).is_same(None)
 
 
 def test_a_same_named_wheel_with_other_bytes_is_not_a_repin() -> None:
@@ -246,8 +248,8 @@ def test_a_same_named_wheel_with_other_bytes_is_not_a_repin() -> None:
     old[_wheel(_NEW)] = "blob-a"
     new[_wheel(_NEW)] = "blob-b"
     reason = _admits(old, new)
-    assert reason is not None
-    assert "is an existing wheel with other bytes" in reason
+    reason = present(reason)
+    Having(reason).contains("is an existing wheel with other bytes")
 
 
 def test_a_changed_digest_on_a_row_whose_sha_did_not_move_is_not_a_repin() -> None:
@@ -257,8 +259,8 @@ def test_a_changed_digest_on_a_row_whose_sha_did_not_move_is_not_a_repin() -> No
     old[_SUMS] = _sums(_OLD, _DIGEST_OLD) + "c" * 64 + other
     new[_SUMS] = _sums(_NEW, _DIGEST_NEW) + "d" * 64 + other
     reason = _admits(old, new)
-    assert reason is not None
-    assert "a digest on a pin whose sha did not move" in reason
+    reason = present(reason)
+    Having(reason).contains("a digest on a pin whose sha did not move")
 
 
 def _two_pins(second: str, *, wheel: bool) -> tuple[Texts, Texts]:
@@ -281,30 +283,30 @@ def test_two_pins_moving_to_two_shas_are_not_one_repin() -> None:
     """Hooks to 636e39b with converge to another sha is two repins, whatever HEAD holds."""
     old, new = _two_pins("5ba261f", wheel=True)
     reason = _admits(old, new, wheels=_two_head())
-    assert reason is not None
-    assert "every pin to one sha" in reason
+    reason = present(reason)
+    Having(reason).contains("every pin to one sha")
 
 
 def test_two_pins_catching_up_to_the_same_sha_are_one_repin() -> None:
     """Every changed pin moving to the one sha passes, however many pins moved."""
     old, new = _two_pins(_NEW, wheel=True)
-    assert _admits(old, new, wheels=_two_head()) is None
+    That(_admits(old, new, wheels=_two_head())).is_same(None)
 
 
 def test_a_moved_pin_whose_wheel_the_tree_does_not_hold_is_not_a_repin() -> None:
     """Hooks and converge both move, only the hooks wheel arrives, converge's is nowhere."""
     old, new = _two_pins(_NEW, wheel=False)
     reason = _admits(old, new, wheels=_two_head())
-    assert reason is not None
-    assert "mikemol_converge" in reason
-    assert _NOT_HELD in reason
+    reason = present(reason)
+    Having(reason).contains("mikemol_converge")
+    Having(reason).contains(_NOT_HELD)
 
 
 def test_a_catch_up_to_a_wheel_head_already_holds_is_a_repin() -> None:
     """A pin moving to a wheel HEAD already has needs no wheel in the stack: existence rules."""
     old, new = _two_pins(_NEW, wheel=False)
     wheels = {**_two_head(), _wheel(_NEW, "converge"): "bc9"}
-    assert _admits(old, new, wheels=wheels) is None
+    That(_admits(old, new, wheels=wheels)).is_same(None)
 
 
 def test_a_text_naming_a_sha_no_wheel_carries_is_not_a_repin() -> None:
@@ -313,8 +315,8 @@ def test_a_text_naming_a_sha_no_wheel_carries_is_not_a_repin() -> None:
     del old[_wheel(_NEW)]
     del new[_wheel(_NEW)]
     reason = _admits(old, new)
-    assert reason is not None
-    assert _NOT_HELD in reason
+    reason = present(reason)
+    Having(reason).contains(_NOT_HELD)
 
 
 def test_a_text_the_stack_forgot_leaves_the_pin_texts_disagreeing() -> None:
@@ -329,8 +331,8 @@ def test_a_text_the_stack_forgot_leaves_the_pin_texts_disagreeing() -> None:
         _LOCK: _lock(_OLD, _DIGEST_OLD),
     }
     reason = _admits(old, new, held)
-    assert reason is not None
-    assert "name hooks at 2 different versions or shas" in reason
+    reason = present(reason)
+    Having(reason).contains("name hooks at 2 different versions or shas")
 
 
 def test_each_pin_text_forgotten_in_turn_is_a_disagreement() -> None:
@@ -341,8 +343,8 @@ def test_each_pin_text_forgotten_in_turn_is_a_disagreement() -> None:
         del old[forgotten]
         del new[forgotten]
         reason = _admits(old, new, held)
-        assert reason is not None
-        assert _PINS_DISAGREE in reason
+        reason = present(reason)
+        Having(reason).contains(_PINS_DISAGREE)
 
 
 def test_deleting_a_wheel_a_pin_text_the_stack_leaves_alone_still_names_is_refused() -> None:
@@ -356,10 +358,10 @@ def test_deleting_a_wheel_a_pin_text_the_stack_leaves_alone_still_names_is_refus
     sums = _sums(_NEW, _DIGEST_NEW)
     held: Texts = {_SUMS: sums + "c" * 64 + f"  ./{other.removeprefix('vendor/wheels/')}\n"}
     wheels = {**_head(), other: "blob-held"}
-    assert _admits(old, new, {_SUMS: sums}, wheels) is None
+    That(_admits(old, new, {_SUMS: sums}, wheels)).is_same(None)
     reason = _admits(old, new, held, wheels)
-    assert reason is not None
-    assert _NOT_HELD in reason
+    reason = present(reason)
+    Having(reason).contains(_NOT_HELD)
 
 
 def test_an_added_wheel_with_the_target_sha_that_no_text_names_is_refused() -> None:
@@ -368,19 +370,19 @@ def test_an_added_wheel_with_the_target_sha_that_no_text_names_is_refused() -> N
     stray = _wheel(_NEW, "other")
     old[stray], new[stray] = None, "blob-x"
     reason = _admits(old, new)
-    assert reason is not None
-    assert f"{stray} is named by no file of the stack" in reason
+    reason = present(reason)
+    Having(reason).contains(f"{stray} is named by no file of the stack")
 
 
 def test_a_sha_moved_only_on_a_lock_version_line_leaves_the_texts_disagreeing() -> None:
     """No moved line names a wheel; the other pin texts still pin hooks at the old sha."""
     old_lock = _lock(_OLD, _DIGEST_OLD)
     new_lock = old_lock.replace(f'version = "0.1.0+{_OLD}"', f'version = "0.1.0+{_NEW}"')
-    assert new_lock != old_lock
+    That(new_lock).not_equals(old_lock)
     held: Texts = {_PYPROJECT: _pyproject(_OLD)}
     reason = _admits({_LOCK: old_lock}, {_LOCK: new_lock}, held)
-    assert reason is not None
-    assert "name hooks at 2 different versions or shas" in reason
+    reason = present(reason)
+    Having(reason).contains("name hooks at 2 different versions or shas")
 
 
 def test_a_literal_s_where_the_new_line_has_a_sha_is_refused_not_an_error() -> None:
@@ -388,8 +390,8 @@ def test_a_literal_s_where_the_new_line_has_a_sha_is_refused_not_an_error() -> N
     old: Texts = {_PYPROJECT: 'x = "vendor/wheels/mikemol_hooks-0.1.0+S-py3-none-any.whl"\n'}
     new: Texts = {_PYPROJECT: f'x = "{_wheel(_NEW)}"\n'}
     reason = _admits(old, new)
-    assert reason is not None
-    assert "a digest on a pin whose sha did not move" in reason
+    reason = present(reason)
+    Having(reason).contains("a digest on a pin whose sha did not move")
 
 
 def test_every_wheel_a_line_names_is_read_not_only_the_first() -> None:
@@ -399,9 +401,9 @@ def test_every_wheel_a_line_names_is_read_not_only_the_first() -> None:
     old[_PYPROJECT] = both.format(hooks=_wheel(_OLD), conv=_wheel(_CONVERGE_OLD, "converge"))
     new[_PYPROJECT] = both.format(hooks=_wheel(_NEW), conv=_wheel(_NEW, "converge"))
     reason = _admits(old, new, wheels=_two_head())
-    assert reason is not None
-    assert "mikemol_converge" in reason
-    assert _NOT_HELD in reason
+    reason = present(reason)
+    Having(reason).contains("mikemol_converge")
+    Having(reason).contains(_NOT_HELD)
 
 
 def test_a_comment_naming_the_old_wheel_in_a_pin_text_is_not_a_pin() -> None:
@@ -410,7 +412,7 @@ def test_a_comment_naming_the_old_wheel_in_a_pin_text_is_not_a_pin() -> None:
     old, new = _stack()
     old[_PYPROJECT] = note + str(old[_PYPROJECT])
     new[_PYPROJECT] = note + str(new[_PYPROJECT])
-    assert _admits(old, new) is None
+    That(_admits(old, new)).is_same(None)
 
 
 def test_a_stack_that_moves_only_a_readme_token_moved_no_pin() -> None:
@@ -419,9 +421,9 @@ def test_a_stack_that_moves_only_a_readme_token_moved_no_pin() -> None:
     old: Texts = {_README: row.format(sha=_OLD, digest=_DIGEST_OLD)}
     new: Texts = {_README: row.format(sha=_NEW, digest=_DIGEST_NEW)}
     reason = _admits(old, new)
-    assert reason is not None
-    assert "moves them to 0" in reason
-    assert repin_admission.new_sha(old, new, None, _head()) is None
+    reason = present(reason)
+    Having(reason).contains("moves them to 0")
+    That(repin_admission.new_sha(old, new, None, _head())).is_same(None)
 
 
 def test_a_sha_moved_on_a_version_line_that_no_named_wheel_carries_is_not_a_repin() -> None:
@@ -430,5 +432,5 @@ def test_a_sha_moved_on_a_version_line_that_no_named_wheel_carries_is_not_a_repi
     old: Texts = {_LOCK: "[[package]]\n" + package.format(sha=_OLD)}
     new: Texts = {_LOCK: "[[package]]\n" + package.format(sha=_NEW)}
     reason = _admits(old, new)
-    assert reason is not None
-    assert f"no wheel a pin text names carries the new sha {_NEW}" in reason
+    reason = present(reason)
+    Having(reason).contains(f"no wheel a pin text names carries the new sha {_NEW}")

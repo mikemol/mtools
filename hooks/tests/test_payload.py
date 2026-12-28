@@ -11,6 +11,7 @@ state is asserted to be OFF rather than merely not-on.
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.hooks import payload
 
@@ -28,31 +29,31 @@ _EMPTY = ""
 
 def test_a_mapping_is_rebuilt_with_string_keys() -> None:
     """A record's keys become strings and its values survive."""
-    assert payload.as_record({1: "a", "b": 2}) == {"1": "a", "b": 2}
+    That(payload.as_record({1: "a", "b": 2})).equals({"1": "a", "b": 2})
 
 
 @pytest.mark.parametrize("value", [None, "text", 3, [1, 2], ()])
 def test_a_non_mapping_is_an_empty_record(value: object) -> None:
     """⚑ EVERY NON-MAPPING SHAPE, not just None — the payload is untrusted JSON."""
-    assert payload.as_record(value) == {}
+    That(payload.as_record(value)).equals({})
 
 
 def test_a_string_reads_as_itself() -> None:
     """Text passes through unchanged."""
-    assert payload.text_of("hello") == "hello"
+    That(payload.text_of("hello")).equals("hello")
 
 
 @pytest.mark.parametrize("value", [None, 3, ["a"], {"a": 1}])
 def test_a_non_string_reads_as_empty(value: object) -> None:
     """A non-string field yields empty text rather than a repr of the value."""
-    assert payload.text_of(value) == _EMPTY
+    That(payload.text_of(value)).equals(_EMPTY)
 
 
 def test_the_own_switch_arms(monkeypatch: pytest.MonkeyPatch) -> None:
     """The hook's own switch set to 1 arms it."""
     monkeypatch.setenv(payload.OWN_SWITCH, "1")
     monkeypatch.delenv(payload.SHARED_SWITCH, raising=False)
-    assert payload.armed() is True
+    holds(payload.armed() is True)
 
 
 def test_the_own_switch_wins_over_the_shared_one(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -64,14 +65,14 @@ def test_the_own_switch_wins_over_the_shared_one(monkeypatch: pytest.MonkeyPatch
     """
     monkeypatch.setenv(payload.OWN_SWITCH, "0")
     monkeypatch.setenv(payload.SHARED_SWITCH, "1")
-    assert payload.armed() is False
+    holds(payload.armed() is False)
 
 
 def test_the_shared_switch_arms_when_the_own_one_is_unset(monkeypatch: pytest.MonkeyPatch) -> None:
     """With no own switch, the shared one decides."""
     monkeypatch.delenv(payload.OWN_SWITCH, raising=False)
     monkeypatch.setenv(payload.SHARED_SWITCH, "1")
-    assert payload.armed() is True
+    holds(payload.armed() is True)
 
 
 def test_neither_switch_is_disarmed(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -82,7 +83,7 @@ def test_neither_switch_is_disarmed(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     monkeypatch.delenv(payload.OWN_SWITCH, raising=False)
     monkeypatch.delenv(payload.SHARED_SWITCH, raising=False)
-    assert payload.armed() is False
+    holds(payload.armed() is False)
 
 
 @pytest.mark.parametrize("value", ["", "0", "true", "yes", "2"])
@@ -95,7 +96,7 @@ def test_only_the_exact_value_arms(monkeypatch: pytest.MonkeyPatch, value: str) 
     """
     monkeypatch.setenv(payload.OWN_SWITCH, value)
     monkeypatch.delenv(payload.SHARED_SWITCH, raising=False)
-    assert payload.armed() is False
+    holds(payload.armed() is False)
 
 
 _OTHER = "SHELLCHECK_HOOK_BLOCK"
@@ -112,8 +113,8 @@ def test_a_named_own_switch_is_read_instead_of_the_default(monkeypatch: pytest.M
     monkeypatch.setenv(payload.OWN_SWITCH, "0")
     monkeypatch.setenv(_OTHER, "1")
     monkeypatch.delenv(payload.SHARED_SWITCH, raising=False)
-    assert payload.armed(_OTHER) is True, "the named switch was not the one read"
-    assert payload.armed() is False, "control: the default hook's own 0 still disarms it"
+    holds(payload.armed(_OTHER) is True, "the named switch was not the one read")
+    holds(payload.armed() is False, "control: the default hook's own 0 still disarms it")
 
 
 def test_a_named_own_switch_set_to_zero_wins_over_the_shared_one(
@@ -127,5 +128,5 @@ def test_a_named_own_switch_set_to_zero_wins_over_the_shared_one(
     monkeypatch.delenv(payload.OWN_SWITCH, raising=False)
     monkeypatch.setenv(_OTHER, "0")
     monkeypatch.setenv(payload.SHARED_SWITCH, "1")
-    assert payload.armed(_OTHER) is False
-    assert payload.armed() is True, "control: the shared switch still arms the other hook"
+    holds(payload.armed(_OTHER) is False)
+    holds(payload.armed() is True, "control: the shared switch still arms the other hook")

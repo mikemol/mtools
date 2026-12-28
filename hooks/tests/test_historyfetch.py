@@ -10,6 +10,8 @@ repository) is checked to be None, with a reading that does answer as the contro
 import json
 from pathlib import Path
 
+from mikemol.expect import That
+
 from mikemol.hooks import commit_span, historyfetch
 
 _ENV = {commit_span.BIN_ENV: "/opt/mikemol-otlp", commit_span.ENDPOINTS_ENV: "/host/e.json"}
@@ -38,7 +40,7 @@ def test_the_rounds_of_the_repository_become_each_steps_record() -> None:
         _span(4, "green", "-", "other"),
     ]
     got = historyfetch.fetch("mtools", _ENV, _answer("\n".join(spans)))
-    assert got == {_STEP: (True, False, True)}
+    That(got).equals({_STEP: (True, False, True)})
 
 
 def test_the_query_names_the_service_the_span_and_a_limit() -> None:
@@ -51,16 +53,16 @@ def test_the_query_names_the_service_the_span_and_a_limit() -> None:
 
     historyfetch.fetch("mtools", _ENV, run)
     argv = seen[0]
-    assert argv[:2] == ["/opt/mikemol-otlp", "query-traces"]
-    assert argv[argv.index("--service") + 1] == historyfetch.SERVICE
-    assert argv[argv.index("--name") + 1] == historyfetch.NAME
-    assert argv[argv.index("--limit") + 1] == str(historyfetch.LIMIT)
+    That(argv[:2]).equals(["/opt/mikemol-otlp", "query-traces"])
+    That(argv[argv.index("--service") + 1]).equals(historyfetch.SERVICE)
+    That(argv[argv.index("--name") + 1]).equals(historyfetch.NAME)
+    That(argv[argv.index("--limit") + 1]).equals(str(historyfetch.LIMIT))
 
 
 def test_no_emitter_no_store_a_failed_query_or_no_round_is_none() -> None:
     """Each way of getting no answer is None; an empty history is never returned."""
     reply = _span(1, "red", _STEP)
-    assert historyfetch.fetch("mtools", {commit_span.BIN_ENV: "/o"}, _answer(reply)) is None
-    assert historyfetch.fetch("mtools", _ENV, _answer(reply, status=3)) is None
-    assert historyfetch.fetch("mtools", _ENV, _answer("")) is None
-    assert historyfetch.fetch("nemik", _ENV, _answer(reply)) is None
+    That(historyfetch.fetch("mtools", {commit_span.BIN_ENV: "/o"}, _answer(reply))).is_same(None)
+    That(historyfetch.fetch("mtools", _ENV, _answer(reply, status=3))).is_same(None)
+    That(historyfetch.fetch("mtools", _ENV, _answer(""))).is_same(None)
+    That(historyfetch.fetch("nemik", _ENV, _answer(reply))).is_same(None)

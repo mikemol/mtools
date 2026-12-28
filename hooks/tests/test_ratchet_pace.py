@@ -12,6 +12,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.hooks import ratchet_pace
 
 if TYPE_CHECKING:
@@ -45,9 +47,9 @@ def test_the_head_is_skipped_and_a_torn_line_is_counted_not_read_as_ok() -> None
         ]
     )
     rows, unread = ratchet_pace.read_rows(text)
-    assert [r.ratchet for r in rows] == ["a.txt", "b.txt", "c.json"]
-    assert len(rows) == _ROWS
-    assert unread == 1
+    That([r.ratchet for r in rows]).equals(["a.txt", "b.txt", "c.json"])
+    That(len(rows)).equals(_ROWS)
+    That(unread).equals(1)
 
 
 def test_owed_keeps_behind_rows_of_this_repo_and_drops_the_unpayable(tmp_path: Path) -> None:
@@ -63,7 +65,7 @@ def test_owed_keeps_behind_rows_of_this_repo_and_drops_the_unpayable(tmp_path: P
     ]
     got = ratchet_pace.owed(rows, "mtools", tmp_path)
     kept = [(o.ratchet, o.entries) for o in got]
-    assert kept == [("pay.txt", _TWO), (".claude/debtplan.json", None)]
+    That(kept).equals([("pay.txt", _TWO), (".claude/debtplan.json", None)])
 
 
 def test_entries_skip_comments_and_blanks_and_are_unknown_for_a_missing_or_json_file(
@@ -71,23 +73,23 @@ def test_entries_skip_comments_and_blanks_and_are_unknown_for_a_missing_or_json_
 ) -> None:
     """A comment and a blank line are no entry; a missing file and a JSON document are unknown."""
     (tmp_path / "f.tsv").write_text("# k\tv\n\na\t1\nb\t2\n", encoding="utf-8")
-    assert ratchet_pace.entries_in(tmp_path, "f.tsv") == _TWO
-    assert ratchet_pace.entries_in(tmp_path, "missing.txt") is None
-    assert ratchet_pace.entries_in(tmp_path, "doc.json") is None
+    That(ratchet_pace.entries_in(tmp_path, "f.tsv")).equals(_TWO)
+    That(ratchet_pace.entries_in(tmp_path, "missing.txt")).is_same(None)
+    That(ratchet_pace.entries_in(tmp_path, "doc.json")).is_same(None)
     (tmp_path / "binary.txt").write_bytes(b"\xff\xfe\x00 not utf-8\n")
-    assert ratchet_pace.entries_in(tmp_path, "binary.txt") is None
+    That(ratchet_pace.entries_in(tmp_path, "binary.txt")).is_same(None)
 
 
 def test_a_glob_key_is_unmatchable_and_is_never_owed(tmp_path: Path) -> None:
     """W2244: `*.py` is a sensor defect; a real owed row beside it is still owed."""
     (tmp_path / "pay.txt").write_text("x 1\ny 2\n", encoding="utf-8")
-    assert ratchet_pace.unmatchable("*.py")
-    assert ratchet_pace.unmatchable("dir/?.txt")
-    assert ratchet_pace.unmatchable("a[1].txt")
-    assert not ratchet_pace.unmatchable("hooks/pyproject.toml")
+    needed(ratchet_pace.unmatchable("*.py"))
+    needed(ratchet_pace.unmatchable("dir/?.txt"))
+    needed(ratchet_pace.unmatchable("a[1].txt"))
+    holds(not ratchet_pace.unmatchable("hooks/pyproject.toml"))
     rows = [
         ratchet_pace.Row("mtools", "*.py", "behind", 0, 1),
         ratchet_pace.Row("mtools", "pay.txt", "behind", 0, 1),
     ]
     kept = [o.ratchet for o in ratchet_pace.owed(rows, "mtools", tmp_path)]
-    assert kept == ["pay.txt"]
+    That(kept).equals(["pay.txt"])

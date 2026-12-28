@@ -8,6 +8,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.hooks import gen_warrants
 
@@ -83,42 +84,42 @@ def test_write_appends_the_warrants_and_a_tab_separated_row_for_a_new_section(
 ) -> None:
     """A new section gets a `key<TAB>title` row after the old rows, which are untouched."""
     base = _dist(tmp_path, TSV)
-    assert _run(tmp_path, "--write", "--title", "fresh=A Fresh Section", "d", "m=fresh") == 0
-    assert "section = {fresh}" in _read(base, "warrants.bib")
-    assert _read(base, "rubric.tsv") == TSV + "fresh\tA Fresh Section\n"
+    That(_run(tmp_path, "--write", "--title", "fresh=A Fresh Section", "d", "m=fresh")).equals(0)
+    Having(_read(base, "warrants.bib")).contains("section = {fresh}")
+    That(_read(base, "rubric.tsv")).equals(TSV + "fresh\tA Fresh Section\n")
 
 
 def test_write_adds_a_json_object_row_to_a_jsonl_rubric(tmp_path: Path) -> None:
     """The row is written in the rubric's own format, with named fields."""
     base = _dist(tmp_path, JSONL)
-    assert _run(tmp_path, "--write", "--title", "fresh=A Fresh Section", "d", "m=fresh") == 0
+    That(_run(tmp_path, "--write", "--title", "fresh=A Fresh Section", "d", "m=fresh")).equals(0)
     rows = _read(base, "rubric.jsonl").splitlines()
-    assert rows == [JSONL.strip(), '{"key": "fresh", "title": "A Fresh Section"}']
+    That(rows).equals([JSONL.strip(), '{"key": "fresh", "title": "A Fresh Section"}'])
 
 
 def test_a_new_section_with_no_title_refuses_before_writing_anything(tmp_path: Path) -> None:
     """Exit 2, and neither the bib nor the rubric has changed: no half-update exists."""
     base = _dist(tmp_path, TSV)
-    assert _run(tmp_path, "--write", "d", "m=fresh") == REFUSED
-    assert not _read(base, "warrants.bib")
-    assert _read(base, "rubric.tsv") == TSV
+    That(_run(tmp_path, "--write", "d", "m=fresh")).equals(REFUSED)
+    holds(not _read(base, "warrants.bib"))
+    That(_read(base, "rubric.tsv")).equals(TSV)
 
 
 def test_a_known_section_adds_no_row_and_needs_no_title(tmp_path: Path) -> None:
     """An existing key is left as it is; only the warrants are appended."""
     base = _dist(tmp_path, TSV)
-    assert _run(tmp_path, "--write", "d", "m=old") == 0
-    assert "section = {old}" in _read(base, "warrants.bib")
-    assert _read(base, "rubric.tsv") == TSV
+    That(_run(tmp_path, "--write", "d", "m=old")).equals(0)
+    Having(_read(base, "warrants.bib")).contains("section = {old}")
+    That(_read(base, "rubric.tsv")).equals(TSV)
 
 
 def test_a_brace_in_a_docstring_refuses_and_writes_nothing(tmp_path: Path) -> None:
     """The could-not-transcribe code, with the rubric untouched too."""
     base = _dist(tmp_path, TSV, BRACE_MODULE)
     code = _run(tmp_path, "--write", "--title", "fresh=A Fresh Section", "d", "m=fresh")
-    assert code == REFUSED
-    assert not _read(base, "warrants.bib")
-    assert _read(base, "rubric.tsv") == TSV
+    That(code).equals(REFUSED)
+    holds(not _read(base, "warrants.bib"))
+    That(_read(base, "rubric.tsv")).equals(TSV)
 
 
 def test_the_stream_form_never_touches_the_rubric_nor_asks_for_a_title(
@@ -126,31 +127,31 @@ def test_the_stream_form_never_touches_the_rubric_nor_asks_for_a_title(
 ) -> None:
     """Without --write the entries go to stdout as before, whatever the section is."""
     base = _dist(tmp_path, TSV)
-    assert _run(tmp_path, "d", "m=fresh") == 0
-    assert "section = {fresh}" in capsys.readouterr().out
-    assert _read(base, "rubric.tsv") == TSV
+    That(_run(tmp_path, "d", "m=fresh")).equals(0)
+    Having(capsys.readouterr().out).contains("section = {fresh}")
+    That(_read(base, "rubric.tsv")).equals(TSV)
 
 
 def test_a_title_with_a_tab_is_refused_since_a_tsv_row_cannot_carry_it(tmp_path: Path) -> None:
     """The very character that broke the rubric twice cannot be smuggled into a heading."""
     base = _dist(tmp_path, TSV)
-    assert _run(tmp_path, "--write", "--title", "fresh=bad\ttitle", "d", "m=fresh") == REFUSED
-    assert _read(base, "rubric.tsv") == TSV
+    That(_run(tmp_path, "--write", "--title", "fresh=bad\ttitle", "d", "m=fresh")).equals(REFUSED)
+    That(_read(base, "rubric.tsv")).equals(TSV)
 
 
 def test_an_unterminated_last_row_is_ended_before_the_new_one_is_appended(tmp_path: Path) -> None:
     """A rubric whose last line has no newline does not fuse with the row appended after it."""
     base = _dist(tmp_path, "old\tThe Old Section")
-    assert _run(tmp_path, "--write", "--title", "fresh=A Fresh Section", "d", "m=fresh") == 0
-    assert _read(base, "rubric.tsv") == "old\tThe Old Section\nfresh\tA Fresh Section\n"
+    That(_run(tmp_path, "--write", "--title", "fresh=A Fresh Section", "d", "m=fresh")).equals(0)
+    That(_read(base, "rubric.tsv")).equals("old\tThe Old Section\nfresh\tA Fresh Section\n")
 
 
 def test_a_distribution_with_no_rubric_gets_its_warrants_and_no_new_file(tmp_path: Path) -> None:
     """Nothing is invented: no rubric file means no rubric row and no rubric created."""
     base = _dist(tmp_path, None)
-    assert _run(tmp_path, "--write", "d", "m=fresh") == 0
-    assert "section = {fresh}" in _read(base, "warrants.bib")
-    assert gen_warrants.rubric_file(base) is None
+    That(_run(tmp_path, "--write", "d", "m=fresh")).equals(0)
+    Having(_read(base, "warrants.bib")).contains("section = {fresh}")
+    That(gen_warrants.rubric_file(base)).is_same(None)
 
 
 def test_rubric_keys_reads_both_formats_and_skips_comments(tmp_path: Path) -> None:
@@ -159,8 +160,8 @@ def test_rubric_keys_reads_both_formats_and_skips_comments(tmp_path: Path) -> No
     tsv.write_text("# c\n\nalpha\tA\nbeta\tB\n", encoding="utf-8")
     jsonl = tmp_path / "rubric.jsonl"
     jsonl.write_text('{"key": "gamma", "title": "G"}\n\n{"key": "delta", "title": "D"}\n')
-    assert gen_warrants.rubric_keys(tsv) == {"alpha", "beta"}
-    assert gen_warrants.rubric_keys(jsonl) == {"gamma", "delta"}
+    That(gen_warrants.rubric_keys(tsv)).equals({"alpha", "beta"})
+    That(gen_warrants.rubric_keys(jsonl)).equals({"gamma", "delta"})
 
 
 def _warrant(key: str, test_file: str, function: str) -> str:
@@ -194,12 +195,12 @@ def test_prune_drops_a_warrant_whose_test_or_module_is_gone_and_keeps_the_rest(
     """A renamed test and a deleted module leave claims about nothing; those go, live ones stay."""
     base = _dist(tmp_path, TSV)
     live, gone, nomod = _bib_with_stale_entries(base)
-    assert _run(tmp_path, "--write", "--prune", "d", "m=old") == 0
+    That(_run(tmp_path, "--write", "--prune", "d", "m=old")).equals(0)
     bib = _read(base, "warrants.bib")
-    assert live in bib
-    assert gone not in bib
-    assert nomod not in bib
-    assert "2 stale dropped" in capsys.readouterr().err
+    Having(bib).contains(live)
+    Having(bib).lacks(gone)
+    Having(bib).lacks(nomod)
+    Having(capsys.readouterr().err).contains("2 stale dropped")
 
 
 def test_an_entry_with_no_check_is_kept_since_it_cannot_be_shown_stale(tmp_path: Path) -> None:
@@ -207,8 +208,8 @@ def test_an_entry_with_no_check_is_kept_since_it_cannot_be_shown_stale(tmp_path:
     base = _dist(tmp_path, TSV)
     bare = "@misc{d-m-bare,\n  section = {old},\n  claim  = {c},\n}\n"
     (base / "warrants.bib").write_text(bare, encoding="utf-8")
-    assert _run(tmp_path, "--write", "--prune", "d", "m=old") == 0
-    assert bare in _read(base, "warrants.bib")
+    That(_run(tmp_path, "--write", "--prune", "d", "m=old")).equals(0)
+    Having(_read(base, "warrants.bib")).contains(bare)
 
 
 def test_prune_does_nothing_without_write_or_when_nothing_is_stale(tmp_path: Path) -> None:
@@ -216,13 +217,13 @@ def test_prune_does_nothing_without_write_or_when_nothing_is_stale(tmp_path: Pat
     base = _dist(tmp_path, TSV)
     live, gone, nomod = _bib_with_stale_entries(base)
     before = _read(base, "warrants.bib")
-    assert _run(tmp_path, "--prune", "d", "m=old") == 0
-    assert _read(base, "warrants.bib") == before
-    assert gone in before
-    assert nomod in before
+    That(_run(tmp_path, "--prune", "d", "m=old")).equals(0)
+    That(_read(base, "warrants.bib")).equals(before)
+    Having(before).contains(gone)
+    Having(before).contains(nomod)
     (base / "warrants.bib").write_text(live, encoding="utf-8")
-    assert _run(tmp_path, "--write", "--prune", "d", "m=old") == 0
-    assert _read(base, "warrants.bib") == live
+    That(_run(tmp_path, "--write", "--prune", "d", "m=old")).equals(0)
+    That(_read(base, "warrants.bib")).equals(live)
 
 
 def test_prune_keeps_a_warrant_for_a_test_defined_as_a_class_method(tmp_path: Path) -> None:
@@ -234,8 +235,8 @@ def test_prune_keeps_a_warrant_for_a_test_defined_as_a_class_method(tmp_path: Pa
     method = _warrant("d-k-a-method", "tests/test_k.py", "test_a_method")
     gone = _warrant("d-k-gone", "tests/test_k.py", "test_not_a_method")
     text, dropped = gen_warrants.prune(base, f"{method}\n{gone}")
-    assert dropped == 1
-    assert text == method
+    That(dropped).equals(1)
+    That(text).equals(method)
 
 
 def test_prune_counts_what_it_dropped_and_the_pruned_text_is_exact(tmp_path: Path) -> None:
@@ -243,5 +244,5 @@ def test_prune_counts_what_it_dropped_and_the_pruned_text_is_exact(tmp_path: Pat
     base = _dist(tmp_path, TSV)
     live, gone, nomod = _bib_with_stale_entries(base)
     text, dropped = gen_warrants.prune(base, f"{live}\n{gone}\n{nomod}")
-    assert dropped == len([gone, nomod])
-    assert text == live
+    That(dropped).equals(len([gone, nomod]))
+    That(text).equals(live)

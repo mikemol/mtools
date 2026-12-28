@@ -19,6 +19,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import routing_table, structural_query
 
@@ -57,7 +58,7 @@ def test_the_project_dir_env_names_the_repo(
 ) -> None:
     """The harness's declaration of which repo this session is in wins."""
     monkeypatch.setenv(routing_table.PROJECT_DIR_ENV, str(tmp_path))
-    assert routing_table.project_dir() == tmp_path.absolute()
+    That(routing_table.project_dir()).equals(tmp_path.absolute())
 
 
 def test_without_the_env_the_working_directory_decides(
@@ -70,7 +71,7 @@ def test_without_the_env_the_working_directory_decides(
     """
     monkeypatch.delenv(routing_table.PROJECT_DIR_ENV, raising=False)
     monkeypatch.chdir(tmp_path)
-    assert routing_table.project_dir() == tmp_path.absolute()
+    That(routing_table.project_dir()).equals(tmp_path.absolute())
 
 
 def test_a_repo_with_no_table_reports_none_rather_than_empty(
@@ -78,7 +79,7 @@ def test_a_repo_with_no_table_reports_none_rather_than_empty(
 ) -> None:
     """⚑ ABSENT IS NOT EMPTY, and collapsing them makes an unconfigured repo look permissive."""
     monkeypatch.setenv(routing_table.PROJECT_DIR_ENV, str(tmp_path))
-    assert routing_table.table_path() is None
+    That(routing_table.table_path()).is_same(None)
 
 
 def test_a_repo_with_a_table_reports_its_path(
@@ -87,7 +88,7 @@ def test_a_repo_with_a_table_reports_its_path(
     """The found case, without which the absent case above proves nothing."""
     written = _write_table(tmp_path)
     monkeypatch.setenv(routing_table.PROJECT_DIR_ENV, str(tmp_path))
-    assert routing_table.table_path() == written
+    That(routing_table.table_path()).equals(written)
 
 
 def test_the_table_is_read_from_the_edited_repo_not_the_package(
@@ -100,14 +101,14 @@ def test_the_table_is_read_from_the_edited_repo_not_the_package(
     """
     _write_table(tmp_path)
     monkeypatch.setenv(routing_table.PROJECT_DIR_ENV, str(tmp_path))
-    assert routing_table.claims()[".py"] == ("python source", "pycodemod.py")
+    That(routing_table.claims()[".py"]).equals(("python source", "pycodemod.py"))
 
 
 def test_every_declared_suffix_in_a_cell_is_claimed(tmp_path: Path) -> None:
     """⚑ A CELL MAY DECLARE SEVERAL, and stopping at the first silently unclaims the rest."""
     table = _write_table(tmp_path)
     got = routing_table.claims(table)
-    assert got[".agda"] == got[".agdai"] == ("agda source", "agdastruct.py")
+    holds(got[".agda"] == got[".agdai"] == ("agda source", "agdastruct.py"))
 
 
 def test_an_unclaimed_suffix_is_absent(tmp_path: Path) -> None:
@@ -116,14 +117,14 @@ def test_an_unclaimed_suffix_is_absent(tmp_path: Path) -> None:
     Every claim case above would pass against a `claims` that returned the same owner for any key
     asked of it. Only a suffix no row declares distinguishes a real table read from that.
     """
-    assert ".tsv" not in routing_table.claims(_write_table(tmp_path))
+    Having(routing_table.claims(_write_table(tmp_path))).lacks(".tsv")
 
 
 def test_the_header_and_separator_rows_are_not_claims(tmp_path: Path) -> None:
     """The word `artifact` and a `---` rule are table furniture, not routes."""
     tools = {tool for _artifact, tool in routing_table.routes(_write_table(tmp_path))}
-    assert "tool" not in tools
-    assert not any(set(t) <= set("-: ") for t in tools)
+    Having(tools).lacks("tool")
+    holds(not any(set(t) <= set("-: ") for t in tools))
 
 
 def test_a_row_too_short_for_a_claims_column_is_skipped(tmp_path: Path) -> None:
@@ -132,24 +133,24 @@ def test_a_row_too_short_for_a_claims_column_is_skipped(tmp_path: Path) -> None:
     The fixture carries a one-cell row for exactly this. A hook that dies reading its own routing
     table refuses nothing, which is worse than a table with a typo in it.
     """
-    assert len(routing_table.claims(_write_table(tmp_path))) > 0
+    holds(len(routing_table.claims(_write_table(tmp_path))) > 0)
 
 
 def test_a_short_row_still_routes_when_it_has_a_tool(tmp_path: Path) -> None:
     """`routes` needs two cells where `claims` needs four, so the two readers differ by design."""
     got = routing_table.routes(_write_table(tmp_path))
-    assert ("python source", "pycodemod.py") in got
+    Having(got).contains(("python source", "pycodemod.py"))
 
 
 def test_an_unreadable_table_yields_nothing_rather_than_raising(tmp_path: Path) -> None:
     """A path that is not a readable file is reported as no rows, not as a traceback."""
-    assert routing_table.routes(tmp_path / "absent.md") == []
+    That(routing_table.routes(tmp_path / "absent.md")).equals([])
 
 
 def test_no_table_means_no_claims(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """With nothing declared the reader says so; the HOOK is what must not read that as OK."""
     monkeypatch.setenv(routing_table.PROJECT_DIR_ENV, str(tmp_path))
-    assert routing_table.claims() == {}
+    That(routing_table.claims()).equals({})
 
 
 # --- bare-filename claims (substrate's letter, 2026-09-22) ------------------------------------
@@ -181,25 +182,25 @@ def test_a_claimed_file_routes_to_its_key_and_owner(arg: str, want: tuple[str, s
     ⚑ `agda/Makefile` IS THE CASE THE OLD MECHANISM COULD NOT PASS: its suffix is empty, so no
     suffix-keyed cell could bind it.
     """
-    assert routing_table.claimed_by(arg, _MAKE) == want
+    That(routing_table.claimed_by(arg, _MAKE)).equals(want)
 
 
 def test_the_fold_is_on_the_claim_side_too() -> None:
     """A lowercase claim routes a capitalised file — substrate's recorded failing case."""
     table = {"makefile": ("m", "t.py")}
-    assert routing_table.claimed_by("agda/Makefile", table) == ("makefile", "t.py")
+    That(routing_table.claimed_by("agda/Makefile", table)).equals(("makefile", "t.py"))
 
 
 def test_a_suffix_claim_beats_a_filename_claim_for_one_file() -> None:
     """The kind claim is the general one and wins; a filename claim never shadows it."""
     table = {".mk": ("kind", "kind_tool.py"), "Flat.mk": ("name", "name_tool.py")}
-    assert routing_table.claimed_by("agda/Flat.mk", table) == (".mk", "kind_tool.py")
+    That(routing_table.claimed_by("agda/Flat.mk", table)).equals((".mk", "kind_tool.py"))
 
 
 def test_a_filename_key_is_reached_when_its_suffix_is_unclaimed() -> None:
     """With no suffix claim, a (fixture-only) dotted filename key still routes."""
     table = {"Flat.mk": ("name", "name_tool.py")}
-    assert routing_table.claimed_by("agda/Flat.mk", table) == ("Flat.mk", "name_tool.py")
+    That(routing_table.claimed_by("agda/Flat.mk", table)).equals(("Flat.mk", "name_tool.py"))
 
 
 @pytest.mark.parametrize(
@@ -226,7 +227,7 @@ def test_the_two_key_spaces_do_not_collide(
     `.Makefile` is claimed by neither key — pathlib reads the leading dot as part of the stem — and
     that row, with the two near names, was reasoned rather than run in the letter; run here.
     """
-    assert routing_table.claimed_by(arg, table) == want
+    That(routing_table.claimed_by(arg, table)).equals(want)
 
 
 def _claims_of(tmp_path: Path, cell: str) -> set[str]:
@@ -247,17 +248,17 @@ def _claims_of(tmp_path: Path, cell: str) -> set[str]:
 
 def test_a_cell_declares_a_suffix_and_a_filename_together(tmp_path: Path) -> None:
     """The suffix is lowercased and the filename kept verbatim, in one map."""
-    assert _claims_of(tmp_path, "`.mk` `Makefile`") == {".mk", "Makefile"}
+    That(_claims_of(tmp_path, "`.mk` `Makefile`")).equals({".mk", "Makefile"})
 
 
 def test_a_dotted_token_is_read_only_as_a_suffix(tmp_path: Path) -> None:
     """`.Makefile` is a suffix key — the filename reader needs a leading letter."""
-    assert _claims_of(tmp_path, "`.Makefile`") == {".makefile"}
+    That(_claims_of(tmp_path, "`.Makefile`")).equals({".makefile"})
 
 
 def test_a_bare_word_is_read_only_as_a_filename(tmp_path: Path) -> None:
     """`Makefile` is a filename key — the suffix reader needs a leading dot."""
-    assert _claims_of(tmp_path, "`Makefile`") == {"Makefile"}
+    That(_claims_of(tmp_path, "`Makefile`")).equals({"Makefile"})
 
 
 def test_the_live_tables_filename_keys_never_start_with_a_dot() -> None:
@@ -267,10 +268,10 @@ def test_the_live_tables_filename_keys_never_start_with_a_dot() -> None:
     every string, so true of a broken table too.
     """
     keys = routing_table.claims(routing_table.table_path(Path(__file__).parents[2]))
-    assert keys
+    keys = needed(keys)
     names = [k for k in keys if not k.startswith(".")]
-    assert all(routing_table.claimed_by(n, keys) == (n, keys[n][1]) for n in names)
-    assert not [n for n in names if "." in n]
+    needed(all(routing_table.claimed_by(n, keys) == (n, keys[n][1]) for n in names))
+    holds(not [n for n in names if "." in n])
 
 
 @pytest.mark.parametrize("suffix", [".html", ".htm", ".mhtml", ".mht"])
@@ -278,8 +279,8 @@ def test_the_live_table_routes_html_and_mhtml_to_htmlstruct(suffix: str) -> None
     """W909: a textual read of an HTML or MHTML file is refused, and the route named is real."""
     live = routing_table.claims(routing_table.table_path(Path(__file__).parents[2]))
     refused, _message = structural_query.verdict(f"grep -n title saved{suffix}", live)
-    assert refused
-    assert live[suffix][1] == "htmlstruct/.venv/bin/mikemol-htmlstruct"
+    needed(refused)
+    That(live[suffix][1]).equals("htmlstruct/.venv/bin/mikemol-htmlstruct")
 
 
 @pytest.mark.parametrize(
@@ -288,7 +289,7 @@ def test_the_live_table_routes_html_and_mhtml_to_htmlstruct(suffix: str) -> None
 )
 def test_a_textual_read_of_a_claimed_filename_is_refused(cmd: str) -> None:
     """The gate now fires on a suffixless file its table claims by name."""
-    assert structural_query.verdict(cmd, _MAKE)[0]
+    needed(structural_query.verdict(cmd, _MAKE)[0])
 
 
 @pytest.mark.parametrize(
@@ -304,7 +305,7 @@ def test_a_claimed_name_that_is_not_a_read_path_is_not_refused(cmd: str) -> None
 
     ⚑ THE CONTROL IS THE ARM ABOVE: the same table refuses `cat agda/Makefile`.
     """
-    assert not structural_query.verdict(cmd, _MAKE)[0]
+    holds(not structural_query.verdict(cmd, _MAKE)[0])
 
 
 # --- the retirement table (substrate's retired-verdict letter, 2026-09-22) ---------------------
@@ -322,7 +323,7 @@ _TWO_TABLES = (
 def test_a_retirement_row_is_read_under_its_header(tmp_path: Path) -> None:
     """The retirement table yields its row, keyed by origin stem and flag, backticks stripped."""
     got = routing_table.retirements(_write_table(tmp_path, _TWO_TABLES))
-    assert got["pycodemod", "--attr"].successor == "substrate/attr_reads.py"
+    That(got["pycodemod", "--attr"].successor).equals("substrate/attr_reads.py")
 
 
 def test_a_retirement_row_is_not_a_route(tmp_path: Path) -> None:
@@ -331,8 +332,8 @@ def test_a_retirement_row_is_not_a_route(tmp_path: Path) -> None:
     ⚑ THE CONTROL IS IN THE SAME FILE: its routing rows are still read.
     """
     tools = {tool for _artifact, tool in routing_table.routes(_write_table(tmp_path, _TWO_TABLES))}
-    assert "pycodemod.py" in tools
-    assert "pycodemod" not in tools
+    Having(tools).contains("pycodemod.py")
+    Having(tools).lacks("pycodemod")
 
 
 def test_a_routing_table_alone_retires_nothing(tmp_path: Path) -> None:
@@ -340,4 +341,4 @@ def test_a_routing_table_alone_retires_nothing(tmp_path: Path) -> None:
 
     ⚑ THE CONTROL: the arm above reads a row from the two-table file.
     """
-    assert routing_table.retirements(_write_table(tmp_path)) == {}
+    That(routing_table.retirements(_write_table(tmp_path))).equals({})

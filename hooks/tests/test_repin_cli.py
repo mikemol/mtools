@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import repin_cli
 
 if TYPE_CHECKING:
@@ -58,14 +60,16 @@ def test_the_survey_lists_each_pin_with_its_standing(
 ) -> None:
     """mtools, hidden directories and repos without pins are left out; a wheel is VENDORED."""
     root = _tree(tmp_path)
-    assert repin_cli.main(["--root", str(root), "--sha", _NEW]) == 0
-    assert capsys.readouterr().out.splitlines() == [
-        f"alpha\thooks\tpep508\t{_OLD}\tDIFFERS\tpyproject.toml:1",
-        f"bravo\thooks\tpep508\t{_OLD}\tDIFFERS\tpyproject.toml:1",
-        "charlie\tledger\twheel\tc3ca6d2\tVENDORED\tpyproject.toml:1",
-        "WOULD-WRITE alpha",
-        "WOULD-WRITE bravo",
-    ]
+    That(repin_cli.main(["--root", str(root), "--sha", _NEW])).equals(0)
+    That(capsys.readouterr().out.splitlines()).equals(
+        [
+            f"alpha\thooks\tpep508\t{_OLD}\tDIFFERS\tpyproject.toml:1",
+            f"bravo\thooks\tpep508\t{_OLD}\tDIFFERS\tpyproject.toml:1",
+            "charlie\tledger\twheel\tc3ca6d2\tVENDORED\tpyproject.toml:1",
+            "WOULD-WRITE alpha",
+            "WOULD-WRITE bravo",
+        ]
+    )
 
 
 def test_write_repins_the_clean_repo_syncs_it_and_skips_the_dirty_one(
@@ -74,18 +78,19 @@ def test_write_repins_the_clean_repo_syncs_it_and_skips_the_dirty_one(
     """The control and the refusal side by side; nothing in the dirty repo or mtools changes."""
     root = _tree(tmp_path)
     runner = _Runner()
-    assert repin_cli.main(["--root", str(root), "--sha", _NEW, "--fleet", "--write"], runner) == 0
-    assert _NEW in (root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")
-    assert _OLD in (root / "bravo" / "pyproject.toml").read_text(encoding="utf-8")
-    assert _OLD in (root / "mtools" / "pyproject.toml").read_text(encoding="utf-8")
-    assert capsys.readouterr().out.splitlines()[-2:] == [
-        "RESULT alpha synced",
-        "RESULT bravo skipped-dirty",
-    ]
-    assert ("alpha", ("uv", "sync", "--inexact")) in runner.calls
-    assert ("bravo", ("uv", "sync", "--inexact")) not in runner.calls
+    That(repin_cli.main(["--root", str(root), "--sha", _NEW, "--fleet", "--write"], runner)).equals(
+        0
+    )
+    Having((root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")).contains(_NEW)
+    Having((root / "bravo" / "pyproject.toml").read_text(encoding="utf-8")).contains(_OLD)
+    Having((root / "mtools" / "pyproject.toml").read_text(encoding="utf-8")).contains(_OLD)
+    That(capsys.readouterr().out.splitlines()[-2:]).equals(
+        ["RESULT alpha synced", "RESULT bravo skipped-dirty"]
+    )
+    Having(runner.calls).contains(("alpha", ("uv", "sync", "--inexact")))
+    Having(runner.calls).lacks(("bravo", ("uv", "sync", "--inexact")))
     # The control for W1421: never the plain sync that removes a repo's extras.
-    assert ("alpha", ("uv", "sync")) not in runner.calls
+    Having(runner.calls).lacks(("alpha", ("uv", "sync")))
 
 
 def test_no_sync_writes_without_running_uv(tmp_path: Path) -> None:
@@ -93,9 +98,9 @@ def test_no_sync_writes_without_running_uv(tmp_path: Path) -> None:
     root = _tree(tmp_path)
     runner = _Runner()
     argv = ["--root", str(root), "--sha", _NEW, "--fleet", "--write", "--no-sync"]
-    assert repin_cli.main(argv, runner) == 0
-    assert all(call[0] != "uv" for _repo, call in runner.calls)
-    assert _NEW in (root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")
+    That(repin_cli.main(argv, runner)).equals(0)
+    needed(all(call[0] != "uv" for _repo, call in runner.calls))
+    Having((root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")).contains(_NEW)
 
 
 def test_a_failed_sync_exits_one_and_says_which_repo(
@@ -104,8 +109,10 @@ def test_a_failed_sync_exits_one_and_says_which_repo(
     """The text is rewritten, the sync failure is reported and the exit says so."""
     root = _tree(tmp_path)
     runner = _Runner(failing=frozenset({"alpha"}))
-    assert repin_cli.main(["--root", str(root), "--sha", _NEW, "--fleet", "--write"], runner) == 1
-    assert "RESULT alpha sync-failed" in capsys.readouterr().out
+    That(repin_cli.main(["--root", str(root), "--sha", _NEW, "--fleet", "--write"], runner)).equals(
+        1
+    )
+    Having(capsys.readouterr().out).contains("RESULT alpha sync-failed")
 
 
 def test_a_repo_already_at_the_target_is_current_and_not_synced(tmp_path: Path) -> None:
@@ -114,8 +121,8 @@ def test_a_repo_already_at_the_target_is_current_and_not_synced(tmp_path: Path) 
     argv = ["--root", str(root), "--sha", _NEW, "--fleet", "--write", "--no-sync"]
     repin_cli.main(argv, _Runner())
     again = _Runner()
-    assert repin_cli.main(argv, again) == 0
-    assert all(call[0] != "uv" for _repo, call in again.calls)
+    That(repin_cli.main(argv, again)).equals(0)
+    needed(all(call[0] != "uv" for _repo, call in again.calls))
 
 
 def test_only_the_named_dists_move(tmp_path: Path) -> None:
@@ -132,8 +139,8 @@ def test_only_the_named_dists_move(tmp_path: Path) -> None:
         "--dist",
         "nosuch",
     ]
-    assert repin_cli.main(argv, _Runner()) == 0
-    assert _OLD in (root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")
+    That(repin_cli.main(argv, _Runner())).equals(0)
+    Having((root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")).contains(_OLD)
 
 
 def test_a_root_that_is_itself_a_repo_is_read_as_that_repo(
@@ -144,11 +151,13 @@ def test_a_root_that_is_itself_a_repo_is_read_as_that_repo(
     stale = tmp_path / "stale"
     stale.mkdir()
     (stale / "pyproject.toml").write_text(f"dependencies = [{_LINE}]\n", encoding="utf-8")
-    assert repin_cli.main(["--root", str(tmp_path), "--sha", _NEW]) == 0
-    assert capsys.readouterr().out.splitlines() == [
-        f"{tmp_path.name}\thooks\tpep508\t{_OLD}\tDIFFERS\tpyproject.toml:1",
-        f"WOULD-WRITE {tmp_path.name}",
-    ]
+    That(repin_cli.main(["--root", str(tmp_path), "--sha", _NEW])).equals(0)
+    That(capsys.readouterr().out.splitlines()).equals(
+        [
+            f"{tmp_path.name}\thooks\tpep508\t{_OLD}\tDIFFERS\tpyproject.toml:1",
+            f"WOULD-WRITE {tmp_path.name}",
+        ]
+    )
 
 
 def test_a_pin_on_a_later_line_reports_that_line_and_the_old_columns_come_first(
@@ -157,11 +166,11 @@ def test_a_pin_on_a_later_line_reports_that_line_and_the_old_columns_come_first(
     """W966: the line is the pin's own, and splitting the first five columns still works."""
     body = f'name = "x"\nversion = "1"\ndependencies = [{_LINE}]\n'
     (tmp_path / "pyproject.toml").write_text(body, encoding="utf-8")
-    assert repin_cli.main(["--root", str(tmp_path), "--sha", _NEW]) == 0
+    That(repin_cli.main(["--root", str(tmp_path), "--sha", _NEW])).equals(0)
     line = capsys.readouterr().out.splitlines()[0]
     columns = line.split("\t")
-    assert columns[:5] == [tmp_path.name, "hooks", "pep508", _OLD, "DIFFERS"]
-    assert columns[5] == "pyproject.toml:3"
+    That(columns[:5]).equals([tmp_path.name, "hooks", "pep508", _OLD, "DIFFERS"])
+    That(columns[5]).equals("pyproject.toml:3")
 
 
 def test_a_write_over_a_directory_of_repos_is_refused_without_fleet(
@@ -171,10 +180,10 @@ def test_a_write_over_a_directory_of_repos_is_refused_without_fleet(
     root = _tree(tmp_path)
     runner = _Runner()
     code = repin_cli.main(["--root", str(root), "--sha", _NEW, "--write"], runner)
-    assert code == repin_cli.EXIT_USAGE
-    assert "add --fleet to move them all" in capsys.readouterr().err
-    assert runner.calls == []
-    assert _OLD in (root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")
+    That(code).equals(repin_cli.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("add --fleet to move them all")
+    That(runner.calls).equals([])
+    Having((root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")).contains(_OLD)
 
 
 def test_a_write_from_inside_one_repo_moves_only_that_repo(
@@ -184,9 +193,9 @@ def test_a_write_from_inside_one_repo_moves_only_that_repo(
     root = _tree(tmp_path)
     monkeypatch.chdir(root / "alpha")
     argv = ["--sha", _NEW, "--write", "--no-sync"]
-    assert repin_cli.main(argv, _Runner()) == 0
-    assert _NEW in (root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")
-    assert _OLD in (root / "bravo" / "pyproject.toml").read_text(encoding="utf-8")
+    That(repin_cli.main(argv, _Runner())).equals(0)
+    Having((root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")).contains(_NEW)
+    Having((root / "bravo" / "pyproject.toml").read_text(encoding="utf-8")).contains(_OLD)
 
 
 def test_a_write_from_a_directory_of_repos_with_no_root_is_refused(
@@ -196,8 +205,8 @@ def test_a_write_from_a_directory_of_repos_with_no_root_is_refused(
     root = _tree(tmp_path)
     monkeypatch.chdir(root)
     code = repin_cli.main(["--sha", _NEW, "--write", "--no-sync"], _Runner())
-    assert code == repin_cli.EXIT_USAGE
-    assert _OLD in (root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")
+    That(code).equals(repin_cli.EXIT_USAGE)
+    Having((root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")).contains(_OLD)
 
 
 def test_the_dry_run_names_the_repos_a_write_would_change(
@@ -205,9 +214,9 @@ def test_the_dry_run_names_the_repos_a_write_would_change(
 ) -> None:
     """W1458: WOULD-WRITE lists each repo with a differing git pin, once, and not a wheel repo."""
     root = _tree(tmp_path)
-    assert repin_cli.main(["--root", str(root), "--sha", _NEW]) == 0
+    That(repin_cli.main(["--root", str(root), "--sha", _NEW])).equals(0)
     would = [x for x in capsys.readouterr().out.splitlines() if x.startswith("WOULD-WRITE")]
-    assert would == ["WOULD-WRITE alpha", "WOULD-WRITE bravo"]
+    That(would).equals(["WOULD-WRITE alpha", "WOULD-WRITE bravo"])
 
 
 def _only_linked_is_a_link(path: Path) -> bool:
@@ -222,7 +231,7 @@ def test_a_symlinked_or_bazel_directory_is_never_read(
     for name in ("linked", "bazel-bin", "real"):
         (tmp_path / name).mkdir()
         (tmp_path / name / "pyproject.toml").write_text(f"x = [{_LINE}]\n", encoding="utf-8")
-    assert [r.name for r in repin_cli.repos(tmp_path)] == ["real"]
+    That([r.name for r in repin_cli.repos(tmp_path)]).equals(["real"])
 
 
 def test_usage_refusals_exit_two_and_write_nothing(
@@ -237,6 +246,6 @@ def test_usage_refusals_exit_two_and_write_nothing(
         ["--root", str(root), "--bogus"],
         ["--root"],
     ):
-        assert repin_cli.main(argv, _Runner()) == repin_cli.EXIT_USAGE
-    assert not capsys.readouterr().out
-    assert (root / "alpha" / "pyproject.toml").read_text(encoding="utf-8") == before
+        That(repin_cli.main(argv, _Runner())).equals(repin_cli.EXIT_USAGE)
+    holds(not capsys.readouterr().out)
+    That((root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")).equals(before)

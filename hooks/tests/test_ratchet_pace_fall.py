@@ -13,6 +13,8 @@ import json
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.hooks import ratchet_pace, runproc, stacksnap
 from mikemol.hooks.stackrun import Item
 
@@ -32,7 +34,7 @@ _HEAD_TOML = (
 
 def _git(root: Path, *args: str, text: str | None = None) -> str:
     done = runproc.run(["git", "-C", str(root), *args], stdin_text=text)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout.strip()
 
 
@@ -61,51 +63,51 @@ def _frozen(root: Path, path: str, body: str) -> list[stacksnap.Frozen]:
 def test_a_text_baseline_falls_only_when_its_lines_do(tmp_path: Path) -> None:
     """3 lines to 2 falls; 3 to 3 and 3 to 4 do not; a comment line is not an entry."""
     root = _repo(tmp_path)
-    assert ratchet_pace.falls(root, _frozen(root, _TXT, "a 1\nb 2\n"), _TXT)
-    assert not ratchet_pace.falls(root, _frozen(root, _TXT, "a 1\nb 2\nd 4\n"), _TXT)
-    assert not ratchet_pace.falls(root, _frozen(root, _TXT, "a 1\nb 2\nc 3\nd 4\n"), _TXT)
-    assert not ratchet_pace.falls(root, _frozen(root, _TXT, "# why\na 1\nb 2\nc 3\n"), _TXT)
-    assert ratchet_pace.falls(root, _frozen(root, _TXT, "# only\na 1\nb 2\n"), _TXT)
+    needed(ratchet_pace.falls(root, _frozen(root, _TXT, "a 1\nb 2\n"), _TXT))
+    holds(not ratchet_pace.falls(root, _frozen(root, _TXT, "a 1\nb 2\nd 4\n"), _TXT))
+    holds(not ratchet_pace.falls(root, _frozen(root, _TXT, "a 1\nb 2\nc 3\nd 4\n"), _TXT))
+    holds(not ratchet_pace.falls(root, _frozen(root, _TXT, "# why\na 1\nb 2\nc 3\n"), _TXT))
+    needed(ratchet_pace.falls(root, _frozen(root, _TXT, "# only\na 1\nb 2\n"), _TXT))
 
 
 def test_a_deleted_baseline_falls_to_zero(tmp_path: Path) -> None:
     """A frozen deletion has no blob: its count is 0, below HEAD's 3."""
     root = _repo(tmp_path)
-    assert ratchet_pace.falls(root, _frozen(root, _TXT, ""), _TXT)
+    needed(ratchet_pace.falls(root, _frozen(root, _TXT, ""), _TXT))
 
 
 def test_a_pyproject_falls_only_by_its_per_file_rules(tmp_path: Path) -> None:
     """Dropping a global ignore leaves the count at 3 (no fall); dropping a per-file rule falls."""
     root = _repo(tmp_path)
     global_only = _HEAD_TOML.replace('ignore = ["D203", "D213"]', 'ignore = ["D203"]')
-    assert not ratchet_pace.falls(root, _frozen(root, _TOML, global_only), _TOML)
-    assert not ratchet_pace.falls(root, _frozen(root, _TOML, _HEAD_TOML), _TOML)
+    holds(not ratchet_pace.falls(root, _frozen(root, _TOML, global_only), _TOML))
+    holds(not ratchet_pace.falls(root, _frozen(root, _TOML, _HEAD_TOML), _TOML))
     one_rule = _HEAD_TOML.replace('["T201", "S603"]', '["T201"]')
-    assert ratchet_pace.falls(root, _frozen(root, _TOML, one_rule), _TOML)
+    needed(ratchet_pace.falls(root, _frozen(root, _TOML, one_rule), _TOML))
     no_table = '[tool.ruff.lint]\nignore = ["D203"]\n'
-    assert ratchet_pace.falls(root, _frozen(root, _TOML, no_table), _TOML)
+    needed(ratchet_pace.falls(root, _frozen(root, _TOML, no_table), _TOML))
 
 
 def test_a_pyproject_that_does_not_parse_is_no_fall(tmp_path: Path) -> None:
     """An unreadable after-text cannot be counted, so it cannot be a fall."""
     root = _repo(tmp_path)
-    assert not ratchet_pace.falls(root, _frozen(root, _TOML, "[tool.ruff\n"), _TOML)
+    holds(not ratchet_pace.falls(root, _frozen(root, _TOML, "[tool.ruff\n"), _TOML))
 
 
 def test_the_last_frozen_blob_of_a_path_is_the_one_counted(tmp_path: Path) -> None:
     """The landing keeps the LAST file for a path: an earlier fall hidden by a later 3 is none."""
     root = _repo(tmp_path)
     files = _frozen(root, _TXT, "a 1\n") + _frozen(root, _TXT, _HEAD_TXT)
-    assert not ratchet_pace.falls(root, files, _TXT)
-    assert ratchet_pace.falls(root, list(reversed(files)), _TXT)
+    holds(not ratchet_pace.falls(root, files, _TXT))
+    needed(ratchet_pace.falls(root, list(reversed(files)), _TXT))
 
 
 def test_a_ratchet_the_head_cannot_read_or_that_is_new_is_never_a_fall(tmp_path: Path) -> None:
     """A birth is judged by its row; a HEAD git cannot read is no evidence of a fall."""
     root = _repo(tmp_path)
     new = "corpus/new-baseline.txt"
-    assert not ratchet_pace.falls(root, _frozen(root, new, "a 1\n"), new)
-    assert not ratchet_pace.falls(tmp_path / "no-repo", _frozen(root, _TXT, "a 1\n"), _TXT)
+    holds(not ratchet_pace.falls(root, _frozen(root, new, "a 1\n"), new))
+    holds(not ratchet_pace.falls(tmp_path / "no-repo", _frozen(root, _TXT, "a 1\n"), _TXT))
 
 
 def test_a_ratchet_the_stack_does_not_freeze_or_nobody_counts_keeps_its_touch(
@@ -113,14 +115,14 @@ def test_a_ratchet_the_stack_does_not_freeze_or_nobody_counts_keeps_its_touch(
 ) -> None:
     """A directory touch has no blob to count; a kind with no count keeps the touch it had."""
     root = _repo(tmp_path)
-    assert ratchet_pace.falls(root, [], _TXT)
-    assert ratchet_pace.falls(root, _frozen(root, _TXT, "a 1\n"), "corpus/other-baseline.txt")
-    assert ratchet_pace.counted("corpus/x.json", "[]") is None
+    needed(ratchet_pace.falls(root, [], _TXT))
+    needed(ratchet_pace.falls(root, _frozen(root, _TXT, "a 1\n"), "corpus/other-baseline.txt"))
+    That(ratchet_pace.counted("corpus/x.json", "[]")).is_same(None)
     odd = "corpus/odd.json"
     (root / odd).write_text("[1]", encoding="utf-8")
     _git(root, "add", odd)
     _git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "odd")
-    assert ratchet_pace.falls(root, _frozen(root, odd, "[1, 2]"), odd)
+    needed(ratchet_pace.falls(root, _frozen(root, odd, "[1, 2]"), odd))
 
 
 def _pace(tmp_path: Path, ratchet: str) -> Path:
@@ -140,13 +142,13 @@ def test_stack_reason_admits_a_touch_only_when_the_count_falls(tmp_path: Path) -
     pace = _pace(tmp_path, _TXT)
     now = datetime.now(UTC)
     paths = ["hooks/x.py", _TXT]
-    assert ratchet_pace.stack_reason(root, paths, now, pace) is None
+    That(ratchet_pace.stack_reason(root, paths, now, pace)).is_same(None)
     yes = ratchet_pace.Clearance(falling=lambda _r: True)
     no = ratchet_pace.Clearance(falling=lambda _r: False)
-    assert ratchet_pace.stack_reason(root, paths, now, pace, yes) is None
+    That(ratchet_pace.stack_reason(root, paths, now, pace, yes)).is_same(None)
     reason = ratchet_pace.stack_reason(root, paths, now, pace, no)
-    assert reason is not None
-    assert _TXT in reason
+    reason = present(reason)
+    Having(reason).contains(_TXT)
 
 
 def test_the_landing_refuses_a_touch_that_lowers_nothing_and_admits_a_fall(tmp_path: Path) -> None:
@@ -161,7 +163,7 @@ def test_the_landing_refuses_a_touch_that_lowers_nothing_and_admits_a_fall(tmp_p
         files = _frozen(root, _TXT, body)
         return [Item("W1", "s", "", (_TXT,), tuple(files))]
 
-    assert ratchet_pace.landing_refusal(root, land("a 1\nb 2\nc 3\n"), env, []) is not None
-    assert ratchet_pace.landing_refusal(root, land("a 1\nb 2\n"), env, []) is None
-    assert ratchet_pace.needs_admission(root, land("a 1\nb 2\nc 3\n"), env)
-    assert not ratchet_pace.needs_admission(root, land("a 1\n"), env)
+    present(ratchet_pace.landing_refusal(root, land("a 1\nb 2\nc 3\n"), env, []))
+    That(ratchet_pace.landing_refusal(root, land("a 1\nb 2\n"), env, [])).is_same(None)
+    needed(ratchet_pace.needs_admission(root, land("a 1\nb 2\nc 3\n"), env))
+    holds(not ratchet_pace.needs_admission(root, land("a 1\n"), env))

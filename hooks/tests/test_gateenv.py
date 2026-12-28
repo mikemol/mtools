@@ -14,6 +14,8 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.hooks import commit_kata, gateenv, scratch
 
 if TYPE_CHECKING:
@@ -26,7 +28,7 @@ HOOK = "#!/bin/sh\nenv > hook-env.txt\nexit 0\n"
 
 def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(["git", "-C", str(root), *args])
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -50,10 +52,10 @@ def _seen(root: Path) -> dict[str, str]:
 
 def test_the_subcommand_skips_the_global_dash_c_option() -> None:
     """`git -C path commit` is a commit; a bare option list names nothing."""
-    assert gateenv.subcommand(["-C", "/r", "commit", "-m", "x"]) == "commit"
-    assert gateenv.subcommand(["hook", "run", "pre-commit"]) == "hook"
-    assert not gateenv.subcommand(["--version"])
-    assert not gateenv.subcommand([])
+    That(gateenv.subcommand(["-C", "/r", "commit", "-m", "x"])).equals("commit")
+    That(gateenv.subcommand(["hook", "run", "pre-commit"])).equals("hook")
+    holds(not gateenv.subcommand(["--version"]))
+    holds(not gateenv.subcommand([]))
 
 
 def test_scrubbing_keeps_the_gates_own_variables_and_everything_outside_the_namespace() -> None:
@@ -67,7 +69,7 @@ def test_scrubbing_keeps_the_gates_own_variables_and_everything_outside_the_name
         "BUILDBUDDY_API_KEY": "k",
     }
     kept = ["BUILDBUDDY_API_KEY", "MIKEMOL_COMMIT_ISOLATED", "MIKEMOL_REAL_ROOT", "PATH"]
-    assert sorted(gateenv.scrubbed(env)) == kept
+    That(sorted(gateenv.scrubbed(env))).equals(kept)
 
 
 def test_the_withdraw_marker_path_reaches_the_gate_and_the_submit_time_does_not() -> None:
@@ -76,19 +78,19 @@ def test_the_withdraw_marker_path_reaches_the_gate_and_the_submit_time_does_not(
         "MIKEMOL_COMMIT_WITHDRAW_MARKER": "/g/withdraw-1",
         "MIKEMOL_COMMIT_SUBMITTED_NS": "1",
     }
-    assert sorted(gateenv.scrubbed(env)) == ["MIKEMOL_COMMIT_WITHDRAW_MARKER"]
+    That(sorted(gateenv.scrubbed(env))).equals(["MIKEMOL_COMMIT_WITHDRAW_MARKER"])
 
 
 def test_only_the_commands_that_run_a_hook_are_scrubbed(monkeypatch: pytest.MonkeyPatch) -> None:
     """Plumbing with nothing to add inherits as ever; plumbing with extras keeps everything."""
     monkeypatch.setenv("MIKEMOL_ENDPOINTS", "/e.json")
-    assert gateenv.child_env(["rev-parse", "HEAD"], {}) is None
+    That(gateenv.child_env(["rev-parse", "HEAD"], {})).is_same(None)
     plumbing = gateenv.child_env(["update-index", "-q"], {"GIT_DIR": "/g"})
-    assert plumbing is not None
-    assert plumbing["MIKEMOL_ENDPOINTS"] == "/e.json"
+    plumbing = present(plumbing)
+    That(plumbing["MIKEMOL_ENDPOINTS"]).equals("/e.json")
     gate = gateenv.child_env(["hook", "run", "pre-commit"], {})
-    assert gate is not None
-    assert "MIKEMOL_ENDPOINTS" not in gate
+    gate = present(gate)
+    Having(gate).lacks("MIKEMOL_ENDPOINTS")
 
 
 def test_the_hook_run_by_the_gate_does_not_see_an_armed_endpoints_variable(
@@ -99,12 +101,12 @@ def test_the_hook_run_by_the_gate_does_not_see_an_armed_endpoints_variable(
     monkeypatch.setenv("MIKEMOL_ENDPOINTS", "/e.json")
     monkeypatch.setenv("UNRELATED_CALLER_VAR", "kept")
     done = commit_kata.run_git_in(["hook", "run", "pre-commit"], {"MIKEMOL_REAL_ROOT": "/r"}, root)
-    assert done.returncode == 0
+    That(done.returncode).equals(0)
     seen = _seen(root)
-    assert "MIKEMOL_ENDPOINTS" not in seen
-    assert seen["MIKEMOL_REAL_ROOT"] == "/r"
-    assert seen["UNRELATED_CALLER_VAR"] == "kept"
-    assert seen["PATH"].endswith(os.environ["PATH"])
+    Having(seen).lacks("MIKEMOL_ENDPOINTS")
+    That(seen["MIKEMOL_REAL_ROOT"]).equals("/r")
+    That(seen["UNRELATED_CALLER_VAR"]).equals("kept")
+    needed(seen["PATH"].endswith(os.environ["PATH"]))
 
 
 def test_a_commit_runs_its_hook_in_the_same_scrubbed_environment(
@@ -116,5 +118,5 @@ def test_a_commit_runs_its_hook_in_the_same_scrubbed_environment(
     _git(root, "add", "a.txt")
     monkeypatch.setenv("MIKEMOL_ENDPOINTS", "/e.json")
     done = commit_kata.run_git_in(["commit", "-q", "-m", "m"], {}, root)
-    assert done.returncode == 0
-    assert "MIKEMOL_ENDPOINTS" not in _seen(root)
+    That(done.returncode).equals(0)
+    Having(_seen(root)).lacks("MIKEMOL_ENDPOINTS")

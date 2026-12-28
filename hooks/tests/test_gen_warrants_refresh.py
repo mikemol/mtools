@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import gen_warrants
 
 if TYPE_CHECKING:
@@ -48,7 +50,7 @@ def _dist(root: Path) -> Path:
     (base / "tests" / "test_m.py").write_text(MODULE, encoding="utf-8")
     (base / "warrants.bib").write_text("", encoding="utf-8")
     (base / "rubric.tsv").write_text("old\tThe Old Section\n", encoding="utf-8")
-    assert _run(root, "--write") == 0
+    That(_run(root, "--write")).equals(0)
     return base
 
 
@@ -76,13 +78,13 @@ def test_a_refresh_without_write_lists_the_old_and_new_claim_and_changes_nothing
     before = _bib(base)
     _edit(base, '"""It does a thing."""', '"""It does a different thing."""')
     capsys.readouterr()
-    assert _run(tmp_path, "--refresh") == 0
+    That(_run(tmp_path, "--refresh")).equals(0)
     shown = capsys.readouterr()
-    assert shown.out == (
+    That(shown.out).equals(
         "REFRESH d-m-it-does-a-thing\n  old: It does a thing.\n  new: It does a different thing.\n"
     )
-    assert "1 claims would be refreshed" in shown.err
-    assert _bib(base) == before
+    Having(shown.err).contains("1 claims would be refreshed")
+    That(_bib(base)).equals(before)
 
 
 def test_a_refresh_with_write_rewrites_the_claim_and_title_and_nothing_else(
@@ -93,12 +95,14 @@ def test_a_refresh_with_write_rewrites_the_claim_and_title_and_nothing_else(
     before = _bib(base)
     _edit(base, '"""It does a thing."""', '"""It does a different thing."""')
     capsys.readouterr()
-    assert _run(tmp_path, "--write", "--refresh") == 0
-    assert "1 claims refreshed" in capsys.readouterr().err
+    That(_run(tmp_path, "--write", "--refresh")).equals(0)
+    Having(capsys.readouterr().err).contains("1 claims refreshed")
     after = _bib(base)
-    assert after == before.replace(
-        "title  = {It does a thing},\n  claim  = {It does a thing.}",
-        "title  = {It does a different thing},\n  claim  = {It does a different thing.}",
+    That(after).equals(
+        before.replace(
+            "title  = {It does a thing},\n  claim  = {It does a thing.}",
+            "title  = {It does a different thing},\n  claim  = {It does a different thing.}",
+        )
     )
 
 
@@ -109,9 +113,9 @@ def test_a_refresh_over_an_unchanged_module_is_byte_identical(
     base = _dist(tmp_path)
     before = _bib(base)
     capsys.readouterr()
-    assert _run(tmp_path, "--write", "--refresh") == 0
-    assert "0 claims refreshed" in capsys.readouterr().err
-    assert _bib(base) == before
+    That(_run(tmp_path, "--write", "--refresh")).equals(0)
+    Having(capsys.readouterr().err).contains("0 claims refreshed")
+    That(_bib(base)).equals(before)
 
 
 def test_a_refresh_rewraps_a_long_claim_the_way_the_generator_writes_it(tmp_path: Path) -> None:
@@ -119,11 +123,11 @@ def test_a_refresh_rewraps_a_long_claim_the_way_the_generator_writes_it(tmp_path
     base = _dist(tmp_path)
     long = " ".join(["words"] * 40)
     _edit(base, '"""It does a thing."""', f'"""It does a thing, {long}."""')
-    assert _run(tmp_path, "--write", "--refresh") == 0
+    That(_run(tmp_path, "--write", "--refresh")).equals(0)
     wrapped = _bib(base)
-    assert gen_warrants.claim_of(f"It does a thing, {long}.") in wrapped
-    assert _run(tmp_path, "--write", "--refresh") == 0
-    assert _bib(base) == wrapped
+    Having(wrapped).contains(gen_warrants.claim_of(f"It does a thing, {long}."))
+    That(_run(tmp_path, "--write", "--refresh")).equals(0)
+    That(_bib(base)).equals(wrapped)
 
 
 def test_a_refresh_leaves_an_entry_whose_test_is_gone_for_prune(tmp_path: Path) -> None:
@@ -131,22 +135,22 @@ def test_a_refresh_leaves_an_entry_whose_test_is_gone_for_prune(tmp_path: Path) 
     base = _dist(tmp_path)
     _edit(base, "def test_it_does_another", "def test_it_was_renamed")
     _edit(base, '"""It does another."""', '"""It was renamed."""')
-    assert _run(tmp_path, "--write", "--refresh") == 0
+    That(_run(tmp_path, "--write", "--refresh")).equals(0)
     kept = _bib(base)
-    assert "-k test_it_does_another}" in kept
-    assert "claim  = {It does another.}" in kept
+    Having(kept).contains("-k test_it_does_another}")
+    Having(kept).contains("claim  = {It does another.}")
 
 
 def test_a_refresh_names_only_the_modules_it_was_given(tmp_path: Path) -> None:
     """An entry of a module that was not named keeps its claim, though its docstring changed."""
     base = _dist(tmp_path)
     (base / "tests" / "test_other.py").write_text(MODULE, encoding="utf-8")
-    assert gen_warrants.main(["--root", str(tmp_path), "--write", "d", "other=old"]) == 0
+    That(gen_warrants.main(["--root", str(tmp_path), "--write", "d", "other=old"])).equals(0)
     before = _bib(base)
     other = base / "tests" / "test_other.py"
     other.write_text(MODULE.replace("It does a thing.", "It does more."), encoding="utf-8")
-    assert _run(tmp_path, "--write", "--refresh") == 0
-    assert _bib(base) == before
+    That(_run(tmp_path, "--write", "--refresh")).equals(0)
+    That(_bib(base)).equals(before)
 
 
 def test_a_refresh_refuses_a_brace_before_writing_anything(
@@ -157,6 +161,6 @@ def test_a_refresh_refuses_a_brace_before_writing_anything(
     before = _bib(base)
     _edit(base, '"""It does a thing."""', '"""It names {a brace}."""')
     capsys.readouterr()
-    assert _run(tmp_path, "--write", "--refresh") == REFUSED
-    assert "brace in docstring of test_it_does_a_thing" in capsys.readouterr().err
-    assert _bib(base) == before
+    That(_run(tmp_path, "--write", "--refresh")).equals(REFUSED)
+    Having(capsys.readouterr().err).contains("brace in docstring of test_it_does_a_thing")
+    That(_bib(base)).equals(before)

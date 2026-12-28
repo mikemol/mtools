@@ -12,6 +12,8 @@ import os
 import stat
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, needed
+
 from mikemol.hooks import new_dist, new_dist_cli
 
 if TYPE_CHECKING:
@@ -54,17 +56,19 @@ def test_a_scaffold_writes_the_directory_and_both_edits(tmp_path: Path) -> None:
     """The positive control: files, hubs and the INSTALL entry all appear."""
     _repo(tmp_path)
     steps = new_dist_cli.scaffold(tmp_path, "htmlstruct", "Read HTML.", lock=False)
-    assert (tmp_path / "htmlstruct" / "src/mikemol/htmlstruct/__init__.py").is_file()
-    assert "htmlstruct_dev" in (tmp_path / "MODULE.bazel").read_text(encoding="utf-8")
-    assert "There are 2 of them" in (tmp_path / "INSTALL.md").read_text(encoding="utf-8")
-    assert any("mikemol-gen-warrants" in s for s in steps)
+    needed((tmp_path / "htmlstruct" / "src/mikemol/htmlstruct/__init__.py").is_file())
+    Having((tmp_path / "MODULE.bazel").read_text(encoding="utf-8")).contains("htmlstruct_dev")
+    Having((tmp_path / "INSTALL.md").read_text(encoding="utf-8")).contains("There are 2 of them")
+    needed(any("mikemol-gen-warrants" in s for s in steps))
 
 
 def test_the_printed_gen_warrants_step_is_the_form_the_generator_accepts(tmp_path: Path) -> None:
     """W1316: the dist name lowercase, module=section, and a --title for the new section."""
     _repo(tmp_path)
     steps = new_dist_cli.scaffold(tmp_path, "htmlstruct", "Read HTML.", lock=False)
-    assert 'mikemol-gen-warrants --write htmlstruct smoke=smoke --title "smoke=Smoke test"' in steps
+    Having(steps).contains(
+        'mikemol-gen-warrants --write htmlstruct smoke=smoke --title "smoke=Smoke test"'
+    )
 
 
 def test_a_refusal_leaves_the_tree_untouched(tmp_path: Path) -> None:
@@ -72,15 +76,15 @@ def test_a_refusal_leaves_the_tree_untouched(tmp_path: Path) -> None:
     _repo(tmp_path)
     (tmp_path / "taken").mkdir()
     before = _snapshot(tmp_path)
-    assert _run(tmp_path, "Bad", "d") == new_dist_cli.EXIT_REFUSED
-    assert _run(tmp_path, "pathwalk", "d") == new_dist_cli.EXIT_REFUSED
-    assert _run(tmp_path, "taken", "d") == new_dist_cli.EXIT_REFUSED
-    assert _run(tmp_path, "only") == new_dist_cli.EXIT_USAGE
-    assert _snapshot(tmp_path) == before
+    That(_run(tmp_path, "Bad", "d")).equals(new_dist_cli.EXIT_REFUSED)
+    That(_run(tmp_path, "pathwalk", "d")).equals(new_dist_cli.EXIT_REFUSED)
+    That(_run(tmp_path, "taken", "d")).equals(new_dist_cli.EXIT_REFUSED)
+    That(_run(tmp_path, "only")).equals(new_dist_cli.EXIT_USAGE)
+    That(_snapshot(tmp_path)).equals(before)
     (tmp_path / "pathwalk" / "paper.toml").unlink()
     gone = _snapshot(tmp_path)
-    assert _run(tmp_path, "fresh", "d") == new_dist_cli.EXIT_REFUSED
-    assert _snapshot(tmp_path) == gone
+    That(_run(tmp_path, "fresh", "d")).equals(new_dist_cli.EXIT_REFUSED)
+    That(_snapshot(tmp_path)).equals(gone)
 
 
 def test_main_prints_the_remaining_steps(
@@ -88,8 +92,8 @@ def test_main_prints_the_remaining_steps(
 ) -> None:
     """Success exits 0 and names the human steps."""
     _repo(tmp_path)
-    assert _run(tmp_path, "htmlstruct", "Read HTML.") == 0
-    assert "bazel build //htmlstruct:.venv" in capsys.readouterr().out
+    That(_run(tmp_path, "htmlstruct", "Read HTML.")).equals(0)
+    Having(capsys.readouterr().out).contains("bazel build //htmlstruct:.venv")
 
 
 def _stub_uv(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, body: str) -> Path:
@@ -115,8 +119,8 @@ def test_uv_lock_runs_in_the_new_directory(tmp_path: Path, monkeypatch: pytest.M
     root.mkdir()
     _repo(root)
     seen = _stub_uv(tmp_path, monkeypatch, "exit 0")
-    assert new_dist_cli.main(["--root", str(root), "htmlstruct", "Read HTML."]) == 0
-    assert seen.read_text(encoding="utf-8").strip().endswith("repo/htmlstruct")
+    That(new_dist_cli.main(["--root", str(root), "htmlstruct", "Read HTML."])).equals(0)
+    needed(seen.read_text(encoding="utf-8").strip().endswith("repo/htmlstruct"))
 
 
 def test_a_failing_uv_lock_is_a_refusal_naming_it_not_a_crash(
@@ -128,5 +132,5 @@ def test_a_failing_uv_lock_is_a_refusal_naming_it_not_a_crash(
     _repo(root)
     _stub_uv(tmp_path, monkeypatch, "echo nope >&2; exit 3")
     code = new_dist_cli.main(["--root", str(root), "htmlstruct", "Read HTML."])
-    assert code == new_dist_cli.EXIT_REFUSED
-    assert "uv lock failed" in capsys.readouterr().err
+    That(code).equals(new_dist_cli.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("uv lock failed")

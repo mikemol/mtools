@@ -12,6 +12,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import runproc
 
 _LAUNCHER = Path(__file__).parent.parent / "bin" / "mikemol-hook-inbound-asks"
@@ -54,7 +56,7 @@ def test_the_venv_comes_from_mtools_root_not_the_served_repo(tmp_path: Path) -> 
     other = tmp_path / "other"
     other.mkdir()
     proc = _run({"MTOOLS_ROOT": str(_checkout(tmp_path)), "CLAUDE_PROJECT_DIR": str(other)})
-    assert proc.stdout.splitlines()[0] == "ARGC=1", proc.stderr
+    That(proc.stdout.splitlines()[0]).equals("ARGC=1", proc.stderr)
 
 
 def test_mtools_root_wins_over_the_project_directory(tmp_path: Path) -> None:
@@ -62,13 +64,13 @@ def test_mtools_root_wins_over_the_project_directory(tmp_path: Path) -> None:
     other = tmp_path / "other"
     other.mkdir()
     proc = _run({"MTOOLS_ROOT": str(_checkout(tmp_path)), "CLAUDE_PROJECT_DIR": str(other)})
-    assert "venv is not built" not in proc.stderr
+    Having(proc.stderr).lacks("venv is not built")
 
 
 def test_without_mtools_root_the_project_directory_is_the_checkout(tmp_path: Path) -> None:
     """Per-repo wiring is unchanged: CLAUDE_PROJECT_DIR alone still finds the venv."""
     proc = _run({"CLAUDE_PROJECT_DIR": str(_checkout(tmp_path))})
-    assert proc.stdout.splitlines()[0] == "ARGC=1", proc.stderr
+    That(proc.stdout.splitlines()[0]).equals("ARGC=1", proc.stderr)
 
 
 def test_a_missing_mtools_venv_is_said_and_never_denied(tmp_path: Path) -> None:
@@ -76,14 +78,14 @@ def test_a_missing_mtools_venv_is_said_and_never_denied(tmp_path: Path) -> None:
     empty = tmp_path / "empty"
     empty.mkdir()
     proc = _run({"MTOOLS_ROOT": str(empty), "CLAUDE_PROJECT_DIR": str(tmp_path)})
-    assert proc.returncode == 0
-    assert not proc.stdout
-    assert "venv is not built" in proc.stderr
+    That(proc.returncode).equals(0)
+    holds(not proc.stdout)
+    Having(proc.stderr).contains("venv is not built")
 
 
 def test_neither_variable_set_is_said_and_never_denied() -> None:
     """With nothing to resolve a root from, the hook says so and proceeds."""
     proc = _run({})
-    assert proc.returncode == 0
-    assert not proc.stdout
-    assert "MTOOLS_ROOT" in proc.stderr
+    That(proc.returncode).equals(0)
+    holds(not proc.stdout)
+    Having(proc.stderr).contains("MTOOLS_ROOT")

@@ -7,6 +7,8 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import runproc
 
 SCRIPT = Path(__file__).parent.parent / "bin" / "mikemol-hooks-preflight"
@@ -17,18 +19,18 @@ def test_a_rebuild_that_cannot_run_is_not_checked_and_never_a_clean_exit(tmp_pat
     """With no bazel on PATH the script exits 7 and says the venv did not build."""
     bash = shutil.which("bash") or "bash"
     done = runproc.run([bash, str(SCRIPT)], env={"PATH": str(tmp_path)})
-    assert done.returncode == NOT_CHECKED
-    assert "did not build" in done.stderr
-    assert "not checked" in done.stderr
+    That(done.returncode).equals(NOT_CHECKED)
+    Having(done.stderr).contains("did not build")
+    Having(done.stderr).contains("not checked")
 
 
 def test_the_script_rebuilds_before_it_asks_for_the_verdict() -> None:
     """The rebuild line precedes the verdict line: a verdict before it would judge stale code."""
     text = SCRIPT.read_text(encoding="utf-8")
-    assert text.index("bazel build //hooks:.venv") < text.index("mikemol-pycheck")
-    assert "--changed" in text
-    assert text.index("mikemol-pycheck") < text.index('bazel test "${targets[@]}"')
-    assert "//$top:all" in text
-    assert "'^dist_checks()'" in text
-    assert "diff --name-only HEAD" in text
-    assert "ls-files --others" in text
+    holds(text.index("bazel build //hooks:.venv") < text.index("mikemol-pycheck"))
+    Having(text).contains("--changed")
+    holds(text.index("mikemol-pycheck") < text.index('bazel test "${targets[@]}"'))
+    Having(text).contains("//$top:all")
+    Having(text).contains("'^dist_checks()'")
+    Having(text).contains("diff --name-only HEAD")
+    Having(text).contains("ls-files --others")

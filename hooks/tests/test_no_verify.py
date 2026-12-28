@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed
 
 from mikemol.hooks import runproc
 from mikemol.hooks.no_verify import findings
@@ -81,7 +82,7 @@ def test_every_gate_bypass_shape_is_refused(command: str) -> None:
     is the same shape as a checker whose population is a hand-written list.
     """
     hits = findings(command)
-    assert hits, f"{command!r} bypasses the gate and was not refused"
+    needed(hits, f"{command!r} bypasses the gate and was not refused")
 
 
 @pytest.mark.parametrize("command", _MUST_ALLOW)
@@ -94,7 +95,7 @@ def test_ordinary_commands_are_not_refused(command: str) -> None:
     run.**
     """
     hits = findings(command)
-    assert not hits, f"{command!r} is ordinary work and was refused: {hits}"
+    holds(not hits, f"{command!r} is ordinary work and was refused: {hits}")
 
 
 # ⚑ SHAPES WHERE THE HOOK'S OWN SPLIT AND THE SHARED PARSER DISAGREED ABOUT WHERE A GIT INVOCATION
@@ -118,14 +119,14 @@ _MUST_ALLOW_BY_COMMAND_BOUNDARY = [
 @pytest.mark.parametrize("command", _MUST_DENY_BY_COMMAND_BOUNDARY)
 def test_a_bypass_is_refused_wherever_the_shared_parser_finds_the_command(command: str) -> None:
     """A bypass after a newline, a `;` or a continuation is still a bypass."""
-    assert findings(command), f"{command!r} bypasses the gate and was not refused"
+    needed(findings(command), f"{command!r} bypasses the gate and was not refused")
 
 
 @pytest.mark.parametrize("command", _MUST_ALLOW_BY_COMMAND_BOUNDARY)
 def test_text_outside_the_git_command_is_not_read_as_its_arguments(command: str) -> None:
     """Heredoc data, a quoted newline and a later command's flags are not `git`'s arguments."""
     hits = findings(command)
-    assert not hits, f"{command!r} is ordinary work and was refused: {hits}"
+    holds(not hits, f"{command!r} is ordinary work and was refused: {hits}")
 
 
 # ⚑ THE KEY IS TESTED WHERE GIT READS CONFIG, AND THE VALUE DECIDES. Arming the gate points AT it.
@@ -174,40 +175,40 @@ _MUST_ALLOW_CONFIG = [
 @pytest.mark.parametrize("command", _MUST_DENY_CONFIG)
 def test_every_hookspath_bypass_is_refused_by_key_and_value(command: str) -> None:
     """A `core.hooksPath` anywhere git reads config, not pointing at `.githooks`, is a bypass."""
-    assert findings(command), f"{command!r} disarms the gate and was not refused"
+    needed(findings(command), f"{command!r} disarms the gate and was not refused")
 
 
 @pytest.mark.parametrize("command", _MUST_ALLOW_CONFIG)
 def test_arming_the_gate_and_prose_naming_the_key_are_not_refused(command: str) -> None:
     """Pointing AT `.githooks`, reading the key, or naming it inside option TEXT is ordinary."""
     hits = findings(command)
-    assert not hits, f"{command!r} is ordinary work and was refused: {hits}"
+    holds(not hits, f"{command!r} is ordinary work and was refused: {hits}")
 
 
 def test_the_value_rule_judges_only_the_final_path_component() -> None:
     """Only a final component of exactly `.githooks` arms; lookalikes and parents do not."""
     arm = "git config core.hooksPath {}"
-    assert not findings(arm.format("a/b/.githooks"))
-    assert not findings(arm.format("a/b/.githooks//"))
-    assert findings(arm.format(".githooks/.."))
-    assert findings(arm.format(".githooks/x"))
-    assert findings(arm.format("githooks"))
-    assert findings(arm.format("/"))
+    holds(not findings(arm.format("a/b/.githooks")))
+    holds(not findings(arm.format("a/b/.githooks//")))
+    needed(findings(arm.format(".githooks/..")))
+    needed(findings(arm.format(".githooks/x")))
+    needed(findings(arm.format("githooks")))
+    needed(findings(arm.format("/")))
 
 
 def test_option_values_before_the_subcommand_do_not_hide_it() -> None:
     """`-C dir` consumes its operand, so the subcommand after it is still found and gated."""
-    assert findings("git -C sub commit -n")
-    assert findings("git -C sub config core.hooksPath /tmp/x")
-    assert not findings("git -C sub commit -m x")
+    needed(findings("git -C sub commit -n"))
+    needed(findings("git -C sub config core.hooksPath /tmp/x"))
+    holds(not findings("git -C sub commit -m x"))
 
 
 def test_config_operands_skip_option_values_and_the_verb_word() -> None:
     """`--file x` consumes `x`; the `set` verb is not the key."""
-    assert findings("git config --file x.cfg core.hooksPath /tmp/x")
-    assert findings("git config set core.hooksPath /tmp/x")
-    assert not findings("git config set core.hooksPath .githooks")
-    assert not findings("git config --file core.hooksPath user.name y")
+    needed(findings("git config --file x.cfg core.hooksPath /tmp/x"))
+    needed(findings("git config set core.hooksPath /tmp/x"))
+    holds(not findings("git config set core.hooksPath .githooks"))
+    holds(not findings("git config --file core.hooksPath user.name y"))
 
 
 def test_an_unparseable_command_is_not_a_bypass() -> None:
@@ -217,7 +218,7 @@ def test_an_unparseable_command_is_not_a_bypass() -> None:
     parser wearing the shape of a finding about the command** — the class this repo has measured
     repeatedly, arriving in a guard.
     """
-    assert not findings("git commit --no-verify 'unterminated")
+    holds(not findings("git commit --no-verify 'unterminated"))
 
 
 def test_the_installed_console_script_denies_when_armed() -> None:
@@ -234,16 +235,16 @@ def test_the_installed_console_script_denies_when_armed() -> None:
     result = runproc.run(
         [str(_BIN)], env={"PATH": "/usr/bin:/bin", "NOVERIFY_HOOK_BLOCK": "1"}, stdin_text=payload
     )
-    assert result.returncode == 0, "a hook must exit 0 and decide via its payload"
+    That(result.returncode).equals(0, "a hook must exit 0 and decide via its payload")
     # ⚑ `isinstance(x, dict)` NARROWS TO `dict[Any, Any]`, NOT TO A TYPED MAPPING, so indexing it
     # is still an `Any` expression under `disallow_any_expr`. Reading the value out through a
     # `str()` boundary is the honest narrowing: the harness contract is that the field is a string,
     # and asserting on the string is what this arm actually claims.
     decision: object = json.loads(result.stdout)
-    assert isinstance(decision, dict)
+    decision = instance(decision, dict)
     out: object = decision["hookSpecificOutput"]
-    assert isinstance(out, dict)
-    assert str(out["permissionDecision"]) == "deny"
+    out = instance(out, dict)
+    That(str(out["permissionDecision"])).equals("deny")
 
 
 def test_the_installed_console_script_is_silent_when_unarmed() -> None:
@@ -258,9 +259,10 @@ def test_the_installed_console_script_is_silent_when_unarmed() -> None:
         pytest.skip(f"console script not installed at {_BIN}")
     payload = json.dumps(_PAYLOAD)
     result = runproc.run([str(_BIN)], env={"PATH": "/usr/bin:/bin"}, stdin_text=payload)
-    assert result.returncode == 0
-    assert not result.stdout.strip(), (
-        "an unarmed hook must emit nothing; an advisory here would be invisible to the harness"
+    That(result.returncode).equals(0)
+    holds(
+        not result.stdout.strip(),
+        ("an unarmed hook must emit nothing; an advisory here would be invisible to the harness"),
     )
 
 
@@ -279,26 +281,29 @@ def test_the_hook_is_wired_into_settings() -> None:
     raw: object = json.loads(
         (_DIST.parent / ".claude" / "settings.json").read_text(encoding="utf-8")
     )
-    assert isinstance(raw, dict)
+    raw = instance(raw, dict)
     hooks_cfg: object = raw["hooks"]
-    assert isinstance(hooks_cfg, dict)
+    hooks_cfg = instance(hooks_cfg, dict)
     pre: object = hooks_cfg["PreToolUse"]
-    assert isinstance(pre, list)
+    pre = instance(pre, list)
     commands: list[str] = []
-    for entry in pre:
-        assert isinstance(entry, dict)
+    for raw_entry in pre:
+        entry = instance(raw_entry, dict)
         inner: object = entry["hooks"]
-        assert isinstance(inner, list)
-        for hook in inner:
-            assert isinstance(hook, dict)
+        inner = instance(inner, list)
+        for raw_hook in inner:
+            hook = instance(raw_hook, dict)
             command: object = hook["command"]
-            assert isinstance(command, str)
+            command = instance(command, str)
             commands.append(command)
     wired = [c for c in commands if "mikemol-hook-no-verify" in c]
-    assert wired, "the no-verify hook ships but settings.json invokes it nowhere"
-    assert "NOVERIFY_HOOK_BLOCK=1" in wired[0], (
-        "arming must be inline in the command string; an env-block-only arming is not picked up "
-        "by a session that was already running"
+    wired = needed(wired, "the no-verify hook ships but settings.json invokes it nowhere")
+    Having(wired[0]).contains(
+        "NOVERIFY_HOOK_BLOCK=1",
+        (
+            "arming must be inline in the command string; an env-block-only arming is "
+            "not picked up by a session that was already running"
+        ),
     )
 
 
@@ -320,14 +325,20 @@ def test_the_post_commit_verifies_the_gate_ran_before_pushing() -> None:
     """
     gate = (_DIST.parent / ".githooks" / "pre-commit").read_text(encoding="utf-8")
     post = (_DIST.parent / ".githooks" / "post-commit").read_text(encoding="utf-8")
-    assert "git write-tree" in gate, "the gate must record the tree it verified"
-    assert "gate-verified" in gate, "the gate must write its witness where post-commit reads it"
-    assert "gate-verified" in post, "post-commit must read the gate's witness"
-    assert "HEAD^{tree}" in post, "post-commit must key on HEAD's tree, matching the witness"
-    # ⚑ THE TWO BRANCHES ARE DISTINGUISHED, not collapsed into one refusal.
-    assert "about the environment" in post, (
-        "a missing witness file must be reported as an environment fact, not as a bypass"
+    Having(gate).contains("git write-tree", "the gate must record the tree it verified")
+    Having(gate).contains(
+        "gate-verified", "the gate must write its witness where post-commit reads it"
     )
-    assert "THE GATE DID NOT RUN FOR THIS COMMIT" in post, (
-        "a tree absent from a present witness is the bypass, and must say so"
+    Having(post).contains("gate-verified", "post-commit must read the gate's witness")
+    Having(post).contains(
+        "HEAD^{tree}", "post-commit must key on HEAD's tree, matching the witness"
+    )
+    # ⚑ THE TWO BRANCHES ARE DISTINGUISHED, not collapsed into one refusal.
+    Having(post).contains(
+        "about the environment",
+        ("a missing witness file must be reported as an environment fact, not as a bypass"),
+    )
+    Having(post).contains(
+        "THE GATE DID NOT RUN FOR THIS COMMIT",
+        ("a tree absent from a present witness is the bypass, and must say so"),
     )

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.hooks import commit_kata, queuecarry, scratch
 from mikemol.hooks.stackrun import Item
 
@@ -23,7 +25,7 @@ QUEUE = ".claude/paths-forward.json"
 
 def _git(root: Path, *args: str) -> None:
     code, out = scratch.git_out(["git", "-C", str(root), *args])
-    assert code == 0, out
+    That(code).equals(0, out)
 
 
 def _repo(tmp_path: Path) -> Path:
@@ -50,23 +52,23 @@ def test_a_queue_file_that_differs_and_is_named_by_no_entry_rides_in_the_last_en
     root = _repo(tmp_path)
     (root / QUEUE).write_text('{"counter": 2}\n', encoding="utf-8")
     items, added = queuecarry.carry(root, [_item("a.txt"), _item("b.txt")], RUN)
-    assert added == [QUEUE]
-    assert items[0].paths == ("a.txt",)
-    assert items[1].paths == ("b.txt", QUEUE)
+    That(added).equals([QUEUE])
+    That(items[0].paths).equals(("a.txt",))
+    That(items[1].paths).equals(("b.txt", QUEUE))
 
 
 def test_a_queue_file_that_is_unchanged_or_already_named_is_left_alone(tmp_path: Path) -> None:
     """No difference from HEAD, nothing carried; named by an entry, left where the caller put it."""
     root = _repo(tmp_path)
-    assert queuecarry.carry(root, [_item("a.txt")], RUN)[1] == []
+    That(queuecarry.carry(root, [_item("a.txt")], RUN)[1]).equals([])
     (root / QUEUE).write_text('{"counter": 2}\n', encoding="utf-8")
     items, added = queuecarry.carry(root, [_item(QUEUE), _item("a.txt")], RUN)
-    assert added == []
-    assert items[1].paths == ("a.txt",)
+    That(added).equals([])
+    That(items[1].paths).equals(("a.txt",))
 
 
 def test_a_comparison_that_cannot_be_made_carries_nothing(tmp_path: Path) -> None:
     """Outside a repository git fails; a doubt is not a reason to add a file to a commit."""
     items, added = queuecarry.carry(tmp_path, [_item("a.txt")], RUN)
-    assert added == []
-    assert items[0].paths == ("a.txt",)
+    That(added).equals([])
+    That(items[0].paths).equals(("a.txt",))

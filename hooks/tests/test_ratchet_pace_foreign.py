@@ -16,6 +16,8 @@ import json
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, present
+
 from mikemol.hooks import ratchet_pace
 
 if TYPE_CHECKING:
@@ -59,19 +61,19 @@ def test_a_mixed_list_is_capped_at_the_repos_own_share(tmp_path: Path) -> None:
     """2 own ids and 7 foreign, required 3: the repo owes 2, not 3 and not nothing."""
     ids = ["r:R1", "r:R2"] + [f"other:R{n}" for n in range(7)]
     root = _root(tmp_path, ids)
-    assert len(ids) == _NINE
-    assert ratchet_pace.entries_in(root, _BASELINE, "r") == _TWO
+    That(len(ids)).equals(_NINE)
+    That(ratchet_pace.entries_in(root, _BASELINE, "r")).equals(_TWO)
     got = ratchet_pace.owed([_row(_BASELINE, _THREE)], "r", root)
-    assert [(o.ratchet, o.required, o.entries) for o in got] == [(_BASELINE, _TWO, _TWO)]
+    That([(o.ratchet, o.required, o.entries) for o in got]).equals([(_BASELINE, _TWO, _TWO)])
 
 
 def test_all_own_ids_count_whole_and_an_unprefixed_id_is_own(tmp_path: Path) -> None:
     """The control: a list of the repo's own ids owes the full requirement; `R7` has no prefix."""
     root = _root(tmp_path, ["r:R1", "r:R2", "r:R3"])
     got = ratchet_pace.owed([_row(_BASELINE, _TWO)], "r", root)
-    assert [(o.required, o.entries) for o in got] == [(_TWO, _THREE)]
+    That([(o.required, o.entries) for o in got]).equals([(_TWO, _THREE)])
     bare = _root(tmp_path / "bare", ["R7", "other:R1"])
-    assert ratchet_pace.entries_in(bare, _BASELINE, "r") == 1
+    That(ratchet_pace.entries_in(bare, _BASELINE, "r")).equals(1)
 
 
 def test_a_list_every_id_of_which_is_foreign_is_not_owed_and_the_refusal_names_the_owners(
@@ -79,27 +81,29 @@ def test_a_list_every_id_of_which_is_foreign_is_not_owed_and_the_refusal_names_t
 ) -> None:
     """Nothing owed on it; with another ratchet owed, the refusal says who holds the ids."""
     root = _root(tmp_path, ["github:R242", "luthen-observability:R5", "github:R244"])
-    assert ratchet_pace.owed([_row(_BASELINE, 1)], "r", root) == []
-    assert ratchet_pace.foreign_owners(root, _BASELINE, "r") == ["github", "luthen-observability"]
+    That(ratchet_pace.owed([_row(_BASELINE, 1)], "r", root)).equals([])
+    That(ratchet_pace.foreign_owners(root, _BASELINE, "r")).equals(
+        ["github", "luthen-observability"]
+    )
     rows = [_row(_BASELINE, 1), _row(_PLAIN, 1)]
     lines = "\n".join([f'{{"as_of": "{_FRESH}", "window": "10"}}'] + [_pace_line(r) for r in rows])
     pace = tmp_path / "pace.json"
     pace.write_text(lines + "\n", encoding="utf-8")
     reason = ratchet_pace.stack_reason(root, ["hooks/x.py"], _NOW, pace)
-    assert reason is not None
-    assert _PLAIN in reason
-    assert "every id is another repo's" in reason
-    assert "github, luthen-observability" in reason
+    reason = present(reason)
+    Having(reason).contains(_PLAIN)
+    Having(reason).contains("every id is another repo's")
+    Having(reason).contains("github, luthen-observability")
 
 
 def test_a_document_that_is_not_a_flat_list_of_strings_stays_unknown(tmp_path: Path) -> None:
     """A dict, a list holding a number and a non-JSON file are None: the requirement stands."""
     for body in ({"a": 1}, ["r:R1", 7]):
         root = _root(tmp_path / str(len(str(body))), body)
-        assert ratchet_pace.entries_in(root, _BASELINE, "r") is None
+        That(ratchet_pace.entries_in(root, _BASELINE, "r")).is_same(None)
         got = ratchet_pace.owed([_row(_BASELINE, _THREE)], "r", root)
-        assert [(o.required, o.entries) for o in got] == [(_THREE, None)]
+        That([(o.required, o.entries) for o in got]).equals([(_THREE, None)])
     broken = _root(tmp_path / "broken", [])
     (broken / _BASELINE).write_text("[not json", encoding="utf-8")
-    assert ratchet_pace.entries_in(broken, _BASELINE, "r") is None
-    assert ratchet_pace.entries_in(broken, _BASELINE) is None
+    That(ratchet_pace.entries_in(broken, _BASELINE, "r")).is_same(None)
+    That(ratchet_pace.entries_in(broken, _BASELINE)).is_same(None)

@@ -6,6 +6,8 @@ import io
 import json
 from pathlib import Path
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import pycheck_ratchet as stage
 from mikemol.hooks import pycheck_ratchet_write as write_mode
 from mikemol.hooks import pyratchet
@@ -46,10 +48,10 @@ def test_write_lowers_both_baselines_to_the_current_counts(tmp_path: Path) -> No
     saved: dict[str, str] = {}
     out, err = io.StringIO(), io.StringIO()
     tools = _tools(tmp_path, _BASE, (1, 0))
-    assert write_mode.lower(tmp_path, tools, _writer(saved), out, err) == 0
-    assert saved[stage.RUFF_BASELINE] == '{\n "a.py": {\n  "E501": 1\n }\n}\n'
-    assert saved[stage.MYPY_BASELINE] == "{}\n"
-    assert out.getvalue() == "ruff: 1 findings, baseline 2\nmypy: 0 findings, baseline 2\n"
+    That(write_mode.lower(tmp_path, tools, _writer(saved), out, err)).equals(0)
+    That(saved[stage.RUFF_BASELINE]).equals('{\n "a.py": {\n  "E501": 1\n }\n}\n')
+    That(saved[stage.MYPY_BASELINE]).equals("{}\n")
+    That(out.getvalue()).equals("ruff: 1 findings, baseline 2\nmypy: 0 findings, baseline 2\n")
 
 
 def test_write_refuses_a_rise_in_either_tool_and_writes_neither_file(tmp_path: Path) -> None:
@@ -57,9 +59,9 @@ def test_write_refuses_a_rise_in_either_tool_and_writes_neither_file(tmp_path: P
     saved: dict[str, str] = {}
     out, err = io.StringIO(), io.StringIO()
     tools = _tools(tmp_path, _BASE, (1, 3))
-    assert write_mode.lower(tmp_path, tools, _writer(saved), out, err) == pyratchet.EXIT_RISE
-    assert "a.py: misc 3 > baseline 2" in err.getvalue()
-    assert saved == {}
+    That(write_mode.lower(tmp_path, tools, _writer(saved), out, err)).equals(pyratchet.EXIT_RISE)
+    Having(err.getvalue()).contains("a.py: misc 3 > baseline 2")
+    That(saved).equals({})
 
 
 def test_write_without_baselines_judges_nothing_and_writes_nothing(tmp_path: Path) -> None:
@@ -68,8 +70,8 @@ def test_write_without_baselines_judges_nothing_and_writes_nothing(tmp_path: Pat
     err = io.StringIO()
     tools = _tools(tmp_path, {}, (0, 0))
     code = write_mode.lower(tmp_path, tools, _writer(saved), io.StringIO(), err)
-    assert code == stage.EXIT_NOT_CHECKED
-    assert saved == {}
+    That(code).equals(stage.EXIT_NOT_CHECKED)
+    That(saved).equals({})
 
 
 def test_init_writes_the_first_baselines_and_counts_them(tmp_path: Path) -> None:
@@ -77,9 +79,9 @@ def test_init_writes_the_first_baselines_and_counts_them(tmp_path: Path) -> None
     saved: dict[str, str] = {}
     out = io.StringIO()
     tools = _tools(tmp_path, {}, (2, 1))
-    assert write_mode.initial(tmp_path, tools, _writer(saved), out, io.StringIO()) == 0
-    assert set(saved) == {stage.RUFF_BASELINE, stage.MYPY_BASELINE}
-    assert "baselines of 2 ruff and 1 mypy findings written" in out.getvalue()
+    That(write_mode.initial(tmp_path, tools, _writer(saved), out, io.StringIO())).equals(0)
+    That(set(saved)).equals({stage.RUFF_BASELINE, stage.MYPY_BASELINE})
+    Having(out.getvalue()).contains("baselines of 2 ruff and 1 mypy findings written")
 
 
 def test_init_refuses_when_either_baseline_exists_and_writes_nothing(tmp_path: Path) -> None:
@@ -89,6 +91,6 @@ def test_init_refuses_when_either_baseline_exists_and_writes_nothing(tmp_path: P
     only_mypy = {stage.MYPY_BASELINE: _BASE[stage.MYPY_BASELINE]}
     tools = _tools(tmp_path, only_mypy, (0, 0))
     code = write_mode.initial(tmp_path, tools, _writer(saved), io.StringIO(), err)
-    assert code == write_mode.EXIT_FAILED
-    assert err.getvalue() == write_mode.EXISTS
-    assert saved == {}
+    That(code).equals(write_mode.EXIT_FAILED)
+    That(err.getvalue()).equals(write_mode.EXISTS)
+    That(saved).equals({})

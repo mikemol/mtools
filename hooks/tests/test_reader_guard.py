@@ -20,6 +20,8 @@ import os
 import stat
 from typing import TYPE_CHECKING
 
+from mikemol.expect import holds, needed
+
 from mikemol.hooks import runproc
 
 if TYPE_CHECKING:
@@ -62,8 +64,8 @@ def _runs(reader: Path) -> bool:
 def test_a_reader_whose_shebang_resolves_is_admitted(tmp_path: Path) -> None:
     """The ADMIT arm. Without it the guard could skip everything and never be caught."""
     live = _script(tmp_path / "live", "/bin/sh")
-    assert live.is_file(), "the control script was not written — nothing below is measured"
-    assert _runs(live), "a script whose shebang resolves must be ADMITTED, and was skipped"
+    needed(live.is_file(), "the control script was not written — nothing below is measured")
+    needed(_runs(live), "a script whose shebang resolves must be ADMITTED, and was skipped")
 
 
 def test_a_present_reader_with_a_dead_shebang_is_skipped(tmp_path: Path) -> None:
@@ -74,14 +76,18 @@ def test_a_present_reader_with_a_dead_shebang_is_skipped(tmp_path: Path) -> None
     present and mode 775. The errno names the script; the fault is the interpreter.
     """
     dead = _script(tmp_path / "dead", str(tmp_path / "no-such-interpreter" / "python3"))
-    assert dead.is_file(), "the corpse was not written — nothing below is measured"
-    assert os.access(dead, os.X_OK), "the corpse must be mode +x, or this tests absence not death"
-    assert not _runs(dead), (
-        "a present, executable script whose shebang interpreter does not exist must be SKIPPED — "
-        "this is the shape that failed three arms on 2026-09-19 with ENOENT against a present file"
+    needed(dead.is_file(), "the corpse was not written — nothing below is measured")
+    needed(os.access(dead, os.X_OK), "the corpse must be mode +x, or this tests absence not death")
+    holds(
+        not _runs(dead),
+        (
+            "a present, executable script whose shebang interpreter does not exist must be "
+            "SKIPPED — this is the shape that failed three arms on 2026-09-19 with ENOENT "
+            "against a present file"
+        ),
     )
 
 
 def test_an_absent_reader_is_skipped_too(tmp_path: Path) -> None:
     """The ORIGINAL case still holds — presence is necessary for admission, not sufficient."""
-    assert not _runs(tmp_path / "absent"), "a reader that does not exist must be skipped"
+    holds(not _runs(tmp_path / "absent"), "a reader that does not exist must be skipped")

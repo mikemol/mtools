@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, present
+
 from mikemol.hooks import pycheck_closure
 
 if TYPE_CHECKING:
@@ -53,29 +55,29 @@ def _answers(stdout: str | None, seen: list[str]) -> Callable[[Sequence[str]], s
 
 def test_the_planner_is_found_by_env_then_venv(tmp_path: Path) -> None:
     """The env override wins, then the project's venv; none found is None."""
-    assert pycheck_closure.find_planner(tmp_path, {}) is None
+    That(pycheck_closure.find_planner(tmp_path, {})).is_same(None)
     _project(tmp_path)
     venv = tmp_path / ".venv" / "bin" / pycheck_closure.PLANNER
-    assert pycheck_closure.find_planner(tmp_path, {}) == venv
+    That(pycheck_closure.find_planner(tmp_path, {})).equals(venv)
     other = tmp_path / "other-planner"
     other.write_text("", encoding="utf-8")
     env = {pycheck_closure.PLANNER_ENV: str(other)}
-    assert pycheck_closure.find_planner(tmp_path, env) == other
+    That(pycheck_closure.find_planner(tmp_path, env)).equals(other)
 
 
 def test_a_ledger_is_a_flat_map_of_counts_and_nothing_else(tmp_path: Path) -> None:
     """A missing ledger, bad JSON, a non-int count and a bool are all None, never partial."""
     _project(tmp_path)
-    assert pycheck_closure.read_ledger(tmp_path) is None
+    That(pycheck_closure.read_ledger(tmp_path)).is_same(None)
     ledger = tmp_path / pycheck_closure.LEDGER
     ledger.write_text(json.dumps(LEDGER_COUNTS), encoding="utf-8")
-    assert pycheck_closure.read_ledger(tmp_path) == LEDGER_COUNTS
+    That(pycheck_closure.read_ledger(tmp_path)).equals(LEDGER_COUNTS)
     ledger.write_text("not json", encoding="utf-8")
-    assert pycheck_closure.read_ledger(tmp_path) is None
+    That(pycheck_closure.read_ledger(tmp_path)).is_same(None)
     ledger.write_text('{"a.py": "3"}', encoding="utf-8")
-    assert pycheck_closure.read_ledger(tmp_path) is None
+    That(pycheck_closure.read_ledger(tmp_path)).is_same(None)
     ledger.write_text('{"a.py": true}', encoding="utf-8")
-    assert pycheck_closure.read_ledger(tmp_path) is None
+    That(pycheck_closure.read_ledger(tmp_path)).is_same(None)
 
 
 def test_the_frontier_asks_as_if_the_clean_file_had_one_finding(tmp_path: Path) -> None:
@@ -84,8 +86,8 @@ def test_the_frontier_asks_as_if_the_clean_file_had_one_finding(tmp_path: Path) 
     found = pycheck_closure.frontier(
         tmp_path, "app/a.py", LEDGER_COUNTS, PLANNER_PATH, _answers(PLAN, seen)
     )
-    assert found == [("lib/b.py", B_COUNT), ("lib/c.py", C_COUNT)]
-    assert '"app/a.py": 1' in seen[0]
+    That(found).equals([("lib/b.py", B_COUNT), ("lib/c.py", C_COUNT)])
+    Having(seen[0]).contains('"app/a.py": 1')
 
 
 def test_an_unreadable_plan_is_none_and_a_file_with_no_row_has_no_frontier(
@@ -94,56 +96,58 @@ def test_an_unreadable_plan_is_none_and_a_file_with_no_row_has_no_frontier(
     """A planner that failed or printed junk is None; a plan without the file's row is empty."""
     seen: list[str] = []
     args = (tmp_path, "app/a.py", LEDGER_COUNTS, PLANNER_PATH)
-    assert pycheck_closure.frontier(*args, _answers(None, seen)) is None
-    assert pycheck_closure.frontier(*args, _answers("junk", seen)) is None
-    assert pycheck_closure.frontier(*args, _answers('{"rows": []}', seen)) == []
+    That(pycheck_closure.frontier(*args, _answers(None, seen))).is_same(None)
+    That(pycheck_closure.frontier(*args, _answers("junk", seen))).is_same(None)
+    That(pycheck_closure.frontier(*args, _answers('{"rows": []}', seen))).equals([])
 
 
 def test_the_advice_names_each_unclean_import_with_its_findings() -> None:
     """The context text carries every file and its count, and says the gate judges one file."""
     text = pycheck_closure.advice("app/a.py", [("lib/b.py", B_COUNT), ("lib/c.py", C_COUNT)])
-    assert "lib/b.py (12)" in text
-    assert "lib/c.py (3)" in text
-    assert "one file" in text
+    Having(text).contains("lib/b.py (12)")
+    Having(text).contains("lib/c.py (3)")
+    Having(text).contains("one file")
 
 
 def test_context_is_said_only_when_there_is_debt_to_name(tmp_path: Path) -> None:
     """No ledger, no debt among the imports: silence; a ledger and a frontier: the advice."""
     _project(tmp_path)
     target = str(tmp_path / "app" / "a.py")
-    assert pycheck_closure.context_for(target, tmp_path, {}, _answers(PLAN, [])) is None
+    That(pycheck_closure.context_for(target, tmp_path, {}, _answers(PLAN, []))).is_same(None)
     (tmp_path / pycheck_closure.LEDGER).write_text(json.dumps(LEDGER_COUNTS), encoding="utf-8")
     clean = pycheck_closure.context_for(target, tmp_path, {}, _answers(CLEAN_PLAN, []))
-    assert clean is None
+    That(clean).is_same(None)
     said = pycheck_closure.context_for(target, tmp_path, {}, _answers(PLAN, []))
-    assert said is not None
-    assert "lib/b.py (12)" in said
+    said = present(said)
+    Having(said).contains("lib/b.py (12)")
 
 
 def test_a_file_outside_the_project_is_never_advised(tmp_path: Path) -> None:
     """A path that is not under the root says nothing."""
     _project(tmp_path, json.dumps(LEDGER_COUNTS))
-    assert pycheck_closure.context_for("/elsewhere/x.py", tmp_path, {}, _answers(PLAN, [])) is None
+    That(pycheck_closure.context_for("/elsewhere/x.py", tmp_path, {}, _answers(PLAN, []))).is_same(
+        None
+    )
 
 
 def test_the_planner_runs_and_its_stdout_is_the_answer() -> None:
     """W2203: a planner that exits clean answers with exactly what it printed."""
-    assert pycheck_closure.run_planner([sys.executable, "-c", "print('rows')"]) == "rows\n"
+    That(pycheck_closure.run_planner([sys.executable, "-c", "print('rows')"])).equals("rows\n")
 
 
 def test_a_planner_that_exits_non_zero_answers_nothing_even_with_stdout() -> None:
     """W2203: a failing planner's partial output is never read as a plan."""
     argv = [sys.executable, "-c", "import sys; print('rows'); sys.exit(3)"]
-    assert pycheck_closure.run_planner(argv) is None
+    That(pycheck_closure.run_planner(argv)).is_same(None)
 
 
 def test_a_planner_that_cannot_start_answers_nothing(tmp_path: Path) -> None:
     """W2203: a missing program is silence, not an error."""
-    assert pycheck_closure.run_planner([str(tmp_path / "absent")]) is None
+    That(pycheck_closure.run_planner([str(tmp_path / "absent")])).is_same(None)
 
 
 def test_a_planner_past_its_time_answers_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
     """W2203: a planner that outlasts the bound is silence, not a hang."""
     monkeypatch.setattr(pycheck_closure, "PLAN_TIMEOUT_S", 1)
     argv = [sys.executable, "-c", "import time; time.sleep(30)"]
-    assert pycheck_closure.run_planner(argv) is None
+    That(pycheck_closure.run_planner(argv)).is_same(None)

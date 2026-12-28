@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import probe
 
@@ -53,42 +54,42 @@ def _row(entry: str = "mikemol-hook-no-chaining") -> probe.Row:
 
 def test_a_decision_is_read_from_the_hook_output() -> None:
     """Deny and allow are read; anything else is no decision."""
-    assert probe.decision_of(_DENY) == "deny"
-    assert probe.decision_of(_ALLOW) == "allow"
-    assert probe.decision_of("") is None
-    assert probe.decision_of("not json") is None
-    assert probe.decision_of('{"hookSpecificOutput": 3}') is None
+    That(probe.decision_of(_DENY)).equals("deny")
+    That(probe.decision_of(_ALLOW)).equals("allow")
+    That(probe.decision_of("")).is_same(None)
+    That(probe.decision_of("not json")).is_same(None)
+    That(probe.decision_of('{"hookSpecificOutput": 3}')).is_same(None)
 
 
 def test_a_launcher_that_denies_passes(tmp_path: Path) -> None:
     """The control that passes: a stub printing a deny decision, fired from the project root."""
     launcher = _stub(tmp_path / "gate", f"cat >/dev/null\nprintf '%s' '{_DENY}'")
     verdict = probe.fire(_row(), str(launcher), tmp_path, tmp_path, "root")
-    assert verdict.ok
-    assert verdict.line().startswith("OK   mikemol-hook-no-chaining@root")
+    needed(verdict.ok)
+    needed(verdict.line().startswith("OK   mikemol-hook-no-chaining@root"))
 
 
 def test_a_launcher_that_allows_fails_and_says_so(tmp_path: Path) -> None:
     """An inert guard: it answers allow, and the verdict names that."""
     launcher = _stub(tmp_path / "gate", f"cat >/dev/null\nprintf '%s' '{_ALLOW}'")
     verdict = probe.fire(_row(), str(launcher), tmp_path, tmp_path, "root")
-    assert not verdict.ok
-    assert "allow, not deny" in verdict.why
+    holds(not verdict.ok)
+    Having(verdict.why).contains("allow, not deny")
 
 
 def test_a_launcher_that_prints_nothing_fails(tmp_path: Path) -> None:
     """The silent guard: exit 0 and no decision, which the harness reads as allow."""
     launcher = _stub(tmp_path / "gate", "cat >/dev/null")
     verdict = probe.fire(_row(), str(launcher), tmp_path, tmp_path, "root")
-    assert not verdict.ok
-    assert "no decision printed" in verdict.why
+    holds(not verdict.ok)
+    Having(verdict.why).contains("no decision printed")
 
 
 def test_an_absent_launcher_is_a_failure_not_a_skip(tmp_path: Path) -> None:
     """A launcher that does not exist fails with the reason; nothing is skipped."""
     verdict = probe.fire(_row(), str(tmp_path / "missing"), tmp_path, tmp_path, "root")
-    assert not verdict.ok
-    assert "could not run" in verdict.why
+    holds(not verdict.ok)
+    Having(verdict.why).contains("could not run")
 
 
 def test_a_launcher_that_outlasts_its_bound_is_a_failure(
@@ -98,8 +99,8 @@ def test_a_launcher_that_outlasts_its_bound_is_a_failure(
     monkeypatch.setattr(probe, "TIMEOUT_S", 0.2)
     launcher = _stub(tmp_path / "gate", "cat >/dev/null\nsleep 5")
     verdict = probe.fire(_row(), str(launcher), tmp_path, tmp_path, "root")
-    assert not verdict.ok
-    assert "could not run" in verdict.why
+    holds(not verdict.ok)
+    Having(verdict.why).contains("could not run")
 
 
 def test_each_gate_is_fired_from_the_root_and_from_a_foreign_directory(tmp_path: Path) -> None:
@@ -110,10 +111,7 @@ def test_each_gate_is_fired_from_the_root_and_from_a_foreign_directory(tmp_path:
     foreign.mkdir()
     probe.probe([_row()], str(launcher), tmp_path, foreign)
     seen = [line.split() for line in log.read_text(encoding="utf-8").splitlines()]
-    assert seen == [
-        [str(tmp_path), str(tmp_path), "1"],
-        [str(tmp_path), str(foreign), "1"],
-    ]
+    That(seen).equals([[str(tmp_path), str(tmp_path), "1"], [str(tmp_path), str(foreign), "1"]])
 
 
 def test_the_entry_and_project_are_substituted_into_the_argv_template(tmp_path: Path) -> None:
@@ -122,7 +120,9 @@ def test_the_entry_and_project_are_substituted_into_the_argv_template(tmp_path: 
     launcher = _stub(tmp_path / "gate", f"cat >/dev/null\nprintf '%s\\n' \"$*\" >> {log}")
     template = f"{launcher} {{entry}} {{project}}"
     probe.fire(_row(), template, tmp_path, tmp_path, "root")
-    assert log.read_text(encoding="utf-8").split() == ["mikemol-hook-no-chaining", str(tmp_path)]
+    That(log.read_text(encoding="utf-8").split()).equals(
+        ["mikemol-hook-no-chaining", str(tmp_path)]
+    )
 
 
 def test_a_relative_launcher_is_resolved_against_the_project(tmp_path: Path) -> None:
@@ -132,22 +132,24 @@ def test_a_relative_launcher_is_resolved_against_the_project(tmp_path: Path) -> 
     foreign = tmp_path / "elsewhere"
     foreign.mkdir()
     verdict = probe.fire(_row(), "bin/gate", tmp_path, foreign, "foreign")
-    assert verdict.ok, verdict.why
+    needed(verdict.ok, verdict.why)
 
 
 def test_main_exits_zero_only_when_every_row_denied(tmp_path: Path) -> None:
     """0 for all-deny, 1 for any allow, over the same launcher."""
     deny = _stub(tmp_path / "deny", f"cat >/dev/null\nprintf '%s' '{_DENY}'")
     allow = _stub(tmp_path / "allow", f"cat >/dev/null\nprintf '%s' '{_ALLOW}'")
-    assert probe.main(["--project", str(tmp_path), "--launcher", str(deny)]) == 0
-    assert probe.main(["--project", str(tmp_path), "--launcher", str(allow)]) == probe.EXIT_FAILED
+    That(probe.main(["--project", str(tmp_path), "--launcher", str(deny)])).equals(0)
+    That(probe.main(["--project", str(tmp_path), "--launcher", str(allow)])).equals(
+        probe.EXIT_FAILED
+    )
 
 
 def test_main_refuses_an_unknown_gate_and_an_unknown_flag(tmp_path: Path) -> None:
     """A typo is a usage error (2), never a pass over zero rows."""
-    assert probe.main(["--bogus"]) == probe.EXIT_USAGE
-    assert probe.main(["--project"]) == probe.EXIT_USAGE
-    assert probe.main(["mikemol-hook-nonesuch", "--project", str(tmp_path)]) == probe.EXIT_USAGE
+    That(probe.main(["--bogus"])).equals(probe.EXIT_USAGE)
+    That(probe.main(["--project"])).equals(probe.EXIT_USAGE)
+    That(probe.main(["mikemol-hook-nonesuch", "--project", str(tmp_path)])).equals(probe.EXIT_USAGE)
 
 
 def test_main_fires_only_the_gates_it_is_given(tmp_path: Path) -> None:
@@ -156,7 +158,7 @@ def test_main_fires_only_the_gates_it_is_given(tmp_path: Path) -> None:
     launcher = _stub(tmp_path / "gate", f"cat >/dev/null\necho x >> {log}\nprintf '%s' '{_DENY}'")
     args = ["--project", str(tmp_path), "--launcher", str(launcher), "mikemol-hook-no-verify"]
     probe.main(args)
-    assert len(log.read_text(encoding="utf-8").splitlines()) == _TWO
+    That(len(log.read_text(encoding="utf-8").splitlines())).equals(_TWO)
 
 
 def _standin_checkout(tmp_path: Path) -> Path:
@@ -199,8 +201,8 @@ def test_the_real_launchers_deny_from_a_foreign_directory(tmp_path: Path) -> Non
     foreign.mkdir()
     rows = [r for r in probe.GATES if r.entry in _ENTRY_FUNCTIONS]
     verdicts = probe.probe(rows, probe.DEFAULT_LAUNCHER, root, foreign)
-    assert [v.line() for v in verdicts if not v.ok] == []
-    assert len(verdicts) == _TWO * len(_ENTRY_FUNCTIONS)
+    That([v.line() for v in verdicts if not v.ok]).equals([])
+    That(len(verdicts)).equals(_TWO * len(_ENTRY_FUNCTIONS))
 
 
 def test_an_absent_hook_venv_still_denies_because_the_gate_fails_shut(tmp_path: Path) -> None:
@@ -208,7 +210,7 @@ def test_an_absent_hook_venv_still_denies_because_the_gate_fails_shut(tmp_path: 
     root = _standin_checkout(tmp_path)
     (root / "bazel-bin" / "hooks" / ".venv" / "bin" / "python3").unlink()
     verdicts = probe.probe([_row()], probe.DEFAULT_LAUNCHER, root, tmp_path)
-    assert all(v.ok for v in verdicts)
+    needed(all(v.ok for v in verdicts))
 
 
 def test_a_repo_with_no_routing_table_fails_the_structural_query_row(tmp_path: Path) -> None:
@@ -217,10 +219,10 @@ def test_a_repo_with_no_routing_table_fails_the_structural_query_row(tmp_path: P
     (root / ".claude" / "skills" / "struct-tools" / "SKILL.md").unlink()
     row = _row("mikemol-hook-structural-query")
     verdicts = probe.probe([row], probe.DEFAULT_LAUNCHER, root, tmp_path)
-    assert not any(v.ok for v in verdicts)
+    holds(not any(v.ok for v in verdicts))
 
 
 @pytest.mark.parametrize("entry", sorted(_ENTRY_FUNCTIONS))
 def test_every_gate_in_the_table_has_a_command_that_must_be_denied(entry: str) -> None:
     """The table names the gates and a non-empty command for each."""
-    assert _row(entry).command.strip()
+    needed(_row(entry).command.strip())

@@ -18,6 +18,7 @@ import zipfile
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import privacy_audit, privacy_shipped
 
@@ -73,11 +74,13 @@ def test_findings_in_an_sdist_and_a_wheel_are_named_by_artifact_member_and_line(
     wheel = _wheel(tmp_path, {"pkg/doc.py": _HOME})
     status, rows = _run([sdist, wheel], capsys, monkeypatch)
     found = {(r["kind"], r["rule"], r["path"], r["line"]) for r in rows if "rule" in r}
-    assert found == {
-        ("deny", "aws-access-key", "demo-0.1.tar.gz/demo-0.1/pkg/mod.py", _USAGE),
-        ("withheld", "home-path", "demo-0.1-py3-none-any.whl/pkg/doc.py", 1),
-    }
-    assert status == 1
+    That(found).equals(
+        {
+            ("deny", "aws-access-key", "demo-0.1.tar.gz/demo-0.1/pkg/mod.py", _USAGE),
+            ("withheld", "home-path", "demo-0.1-py3-none-any.whl/pkg/doc.py", 1),
+        }
+    )
+    That(status).equals(1)
 
 
 def test_a_clean_artifact_exits_zero_and_a_tar_link_is_skipped_not_followed(
@@ -86,17 +89,19 @@ def test_a_clean_artifact_exits_zero_and_a_tar_link_is_skipped_not_followed(
     """The control: one clean member and a link, so one file is judged and one is skipped."""
     sdist = _sdist(tmp_path, {"demo-0.1/pkg/mod.py": "x = 1\n"})
     status, rows = _run([sdist], capsys, monkeypatch)
-    assert status == 0
-    assert rows == [
-        {
-            "artifact": "demo-0.1.tar.gz",
-            "deny": 0,
-            "files": 1,
-            "skipped": 1,
-            "unaccepted": 0,
-            "withheld": 0,
-        }
-    ]
+    That(status).equals(0)
+    That(rows).equals(
+        [
+            {
+                "artifact": "demo-0.1.tar.gz",
+                "deny": 0,
+                "files": 1,
+                "skipped": 1,
+                "unaccepted": 0,
+                "withheld": 0,
+            }
+        ]
+    )
 
 
 def test_an_accepted_withheld_line_passes_and_the_same_line_elsewhere_fails(
@@ -106,17 +111,17 @@ def test_an_accepted_withheld_line_passes_and_the_same_line_elsewhere_fails(
     line = "by a" + "@mailhost.net\n"
     kept = _wheel(tmp_path, {"mikemol/hooks/commit_kata.py": line})
     status, rows = _run([kept], capsys, monkeypatch)
-    assert status == 0
-    assert rows[0]["accepted"] is True
-    assert rows[-1]["unaccepted"] == 0
-    assert rows[-1]["withheld"] == 1
+    That(status).equals(0)
+    holds(rows[0]["accepted"] is True)
+    That(rows[-1]["unaccepted"]).equals(0)
+    That(rows[-1]["withheld"]).equals(1)
     other = tmp_path / "other"
     other.mkdir()
     elsewhere = _wheel(other, {"mikemol/hooks/other.py": line})
     status, rows = _run([elsewhere], capsys, monkeypatch)
-    assert status == 1
-    assert "accepted" not in rows[0]
-    assert rows[-1]["unaccepted"] == 1
+    That(status).equals(1)
+    Having(rows[0]).lacks("accepted")
+    That(rows[-1]["unaccepted"]).equals(1)
 
 
 def test_the_output_never_carries_the_matched_text(
@@ -127,8 +132,8 @@ def test_the_output_never_carries_the_matched_text(
     monkeypatch.setenv("OPA_BIN", _OPA)
     privacy_shipped.run([str(wheel)])
     out = capsys.readouterr().out
-    assert "ABCDEFGHIJKLMNOP" not in out
-    assert "realname" not in out
+    Having(out).lacks("ABCDEFGHIJKLMNOP")
+    Having(out).lacks("realname")
 
 
 def test_a_judge_that_cannot_judge_exits_two_and_is_never_a_finding(
@@ -141,12 +146,12 @@ def test_a_judge_that_cannot_judge_exits_two_and_is_never_a_finding(
     """
     wheel = _wheel(tmp_path, {"pkg/a.py": "x = 1\n"})
     monkeypatch.setenv("OPA_BIN", "false")
-    assert privacy_shipped.run([str(wheel)]) == _USAGE
-    assert "cannot judge" in capsys.readouterr().err
+    That(privacy_shipped.run([str(wheel)])).equals(_USAGE)
+    Having(capsys.readouterr().err).contains("cannot judge")
     monkeypatch.setenv("OPA_BIN", _OPA)
     monkeypatch.setenv("MIKEMOL_PRIVACY_POLICY", str(tmp_path / "absent.rego"))
-    assert privacy_shipped.run([str(wheel)]) == _USAGE
-    assert "cannot judge" in capsys.readouterr().err
+    That(privacy_shipped.run([str(wheel)])).equals(_USAGE)
+    Having(capsys.readouterr().err).contains("cannot judge")
 
 
 def test_the_policy_is_read_from_the_environment_when_it_is_named(
@@ -157,8 +162,8 @@ def test_the_policy_is_read_from_the_environment_when_it_is_named(
     copy.write_text(_POLICY.read_text(encoding="utf-8"), encoding="utf-8")
     monkeypatch.setenv("MIKEMOL_PRIVACY_POLICY", str(copy))
     status, rows = _run([_wheel(tmp_path, {"pkg/.env": "A=1\n"})], capsys, monkeypatch)
-    assert status == 1
-    assert rows[0]["rule"] == "env-file"
+    That(status).equals(1)
+    That(rows[0]["rule"]).equals("env-file")
 
 
 def test_no_artifacts_or_no_judge_is_a_usage_error(
@@ -169,8 +174,8 @@ def test_no_artifacts_or_no_judge_is_a_usage_error(
     A judge that cannot run also exits 2, so the usage line is what tells the two apart.
     """
     monkeypatch.setenv("OPA_BIN", "opa")
-    assert privacy_shipped.run([]) == _USAGE
-    assert capsys.readouterr().err.startswith("usage:")
+    That(privacy_shipped.run([])).equals(_USAGE)
+    needed(capsys.readouterr().err.startswith("usage:"))
     monkeypatch.delenv("OPA_BIN", raising=False)
-    assert privacy_shipped.run(["x.whl"]) == _USAGE
-    assert capsys.readouterr().err.startswith("usage:")
+    That(privacy_shipped.run(["x.whl"])).equals(_USAGE)
+    needed(capsys.readouterr().err.startswith("usage:"))

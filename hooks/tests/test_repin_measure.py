@@ -14,6 +14,8 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, instance
+
 from mikemol.hooks import musthave, repin_cli, repin_metrics
 
 if TYPE_CHECKING:
@@ -53,31 +55,31 @@ def test_a_wheel_lacking_a_fix_that_names_its_dist_is_behind_and_another_dists_f
     """The hooks fix is missing, so hooks is behind by it; the fence fix is not hooks' concern."""
     lacks = frozenset({_FIX, _OTHER})
     got = musthave.missing_for("1234567", "hooks", _entries(), Path("/m"), _runner(lacks=lacks))
-    assert got == (_FIX,)
-    assert musthave.missing_for("1234567", "hooks", _entries(), Path("/m"), _runner()) == ()
+    That(got).equals((_FIX,))
+    That(musthave.missing_for("1234567", "hooks", _entries(), Path("/m"), _runner())).equals(())
 
 
 def test_a_pin_git_cannot_resolve_is_not_measured() -> None:
     """An unknown commit gives None, so no claim is made that it is current or behind."""
     got = musthave.missing_for("1234567", "hooks", _entries(), Path("/m"), _runner(unknown=True))
-    assert got is None
+    That(got).is_same(None)
 
 
 def test_the_fixes_are_read_at_the_par_commit_and_no_list_there_means_no_measurement() -> None:
     """`git show PAR:file` supplies the entries; a failing show is a reason, not an empty list."""
     got = musthave.at_commit(_PAR, Path("/m"), _runner())
-    assert isinstance(got, list)
-    assert [e["sha"] for e in got] == [_FIX, _OTHER]
+    got = instance(got, list)
+    That([e["sha"] for e in got]).equals([_FIX, _OTHER])
 
     def none_there(_argv: Sequence[str], _repo: Path) -> tuple[int, str]:
         return 128, ""
 
-    assert "cannot be read" in str(musthave.at_commit(_PAR, Path("/m"), none_there))
+    Having(str(musthave.at_commit(_PAR, Path("/m"), none_there))).contains("cannot be read")
 
     def broken(_argv: Sequence[str], _repo: Path) -> tuple[int, str]:
         return 0, "[["
 
-    assert "is not JSON" in str(musthave.at_commit(_PAR, Path("/m"), broken))
+    Having(str(musthave.at_commit(_PAR, Path("/m"), broken))).contains("is not JSON")
 
 
 def _root(tmp_path: Path) -> Path:
@@ -97,9 +99,9 @@ def test_survey_measures_only_the_vendored_wheel(tmp_path: Path) -> None:
     rows = repin_cli.survey(root, _PAR, None, measure)
     wheel = next(r for r in rows if r.form == "wheel")
     git = next(r for r in rows if r.form != "wheel")
-    assert wheel.missing == (_FIX,)
-    assert (git.missing, git.status) == (None, "DIFFERS")
-    assert repin_cli.survey(root, _PAR, None)[0].missing is None
+    That(wheel.missing).equals((_FIX,))
+    That((git.missing, git.status)).equals((None, "DIFFERS"))
+    That(repin_cli.survey(root, _PAR, None)[0].missing).is_same(None)
 
 
 def test_the_metrics_say_behind_for_a_lacking_wheel_and_nothing_when_not_measured(
@@ -113,12 +115,12 @@ def test_the_metrics_say_behind_for_a_lacking_wheel_and_nothing_when_not_measure
         repin_cli.Row("d", "fence", "pep508", "d" * 40, "DIFFERS"),
     ]
     text = repin_metrics.render(rows, str(tmp_path), _PAR)
-    assert 'mikemol_repin_behind_par{repo="a",dist="hooks"} 1' in text
-    assert 'mikemol_repin_behind_par{repo="b",dist="hooks"} 0' in text
-    assert 'mikemol_repin_behind_par{repo="c"' not in text
-    assert 'mikemol_repin_behind_par{repo="d",dist="fence"} 1' in text
-    assert f'mikemol_repin_missing_fix{{repo="a",dist="hooks",fix="{_FIX[:12]}"}} 1' in text
-    assert text.count("mikemol_repin_missing_fix{") == 1
+    Having(text).contains('mikemol_repin_behind_par{repo="a",dist="hooks"} 1')
+    Having(text).contains('mikemol_repin_behind_par{repo="b",dist="hooks"} 0')
+    Having(text).lacks('mikemol_repin_behind_par{repo="c"')
+    Having(text).contains('mikemol_repin_behind_par{repo="d",dist="fence"} 1')
+    Having(text).contains(f'mikemol_repin_missing_fix{{repo="a",dist="hooks",fix="{_FIX[:12]}"}} 1')
+    That(text.count("mikemol_repin_missing_fix{")).equals(1)
 
 
 def test_main_reads_the_list_at_par_and_publishes_the_measurement(
@@ -128,8 +130,8 @@ def test_main_reads_the_list_at_par_and_publishes_the_measurement(
     root = _root(tmp_path)
     out = tmp_path / "pins.prom"
     argv = ["--root", str(root), "--sha", _PAR, "--metrics", str(out), "--mtools", str(tmp_path)]
-    assert repin_cli.main(argv, _runner(lacks=frozenset({_FIX}))) == 0
+    That(repin_cli.main(argv, _runner(lacks=frozenset({_FIX})))).equals(0)
     capsys.readouterr()
     text = out.read_text(encoding="utf-8")
-    assert 'mikemol_repin_behind_par{repo="consumer",dist="hooks"} 1' in text
-    assert "mikemol_repin_missing_fix" in text
+    Having(text).contains('mikemol_repin_behind_par{repo="consumer",dist="hooks"} 1')
+    Having(text).contains("mikemol_repin_missing_fix")

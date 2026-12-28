@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mikemol.expect import That
+
 from mikemol.hooks import hosttied
 
 _TESTS = Path(__file__).parent
@@ -22,17 +24,17 @@ _TESTS = Path(__file__).parent
 def test_outside_an_sdist_no_module_is_skipped() -> None:
     """Every named module still runs when this is not an unpacked sdist."""
     for module in hosttied.HOST_TIED:
-        assert hosttied.skip_reason(module, in_sdist=False) is None
+        That(hosttied.skip_reason(module, in_sdist=False)).is_same(None)
 
 
 def test_in_an_sdist_a_named_module_is_skipped_with_the_reason() -> None:
     """A host-tied module gets the stated reason; an unnamed one gets none."""
-    assert hosttied.skip_reason("test_bar_fires", in_sdist=True) == hosttied.REASON
-    assert hosttied.skip_reason("test_hosttied", in_sdist=True) is None
-    assert hosttied.skip_reason("test_vlogship", in_sdist=True) is None
+    That(hosttied.skip_reason("test_bar_fires", in_sdist=True)).equals(hosttied.REASON)
+    That(hosttied.skip_reason("test_hosttied", in_sdist=True)).is_same(None)
+    That(hosttied.skip_reason("test_vlogship", in_sdist=True)).is_same(None)
 
 
 def test_every_named_module_is_a_test_file_here() -> None:
     """A stale name would skip nothing and hide a rename."""
     missing = sorted(m for m in hosttied.HOST_TIED if not (_TESTS / f"{m}.py").is_file())
-    assert missing == []
+    That(missing).equals([])

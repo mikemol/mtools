@@ -7,6 +7,8 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import runproc
 
 GATE = Path(__file__).parent.parent.parent / ".githooks" / "pre-commit"
@@ -60,9 +62,9 @@ def test_the_cause_is_printed_indented_and_the_function_returns_zero(tmp_path: P
     log = tmp_path / "suite.log"
     log.write_text("INFO: invocation/x\n", encoding="utf-8")
     done = _run(tmp_path, log)
-    assert "bazel's own account of the failure" in done.stderr
-    assert "    resolves out of the runfiles tree" in done.stderr
-    assert "after: rc=0" in done.stdout
+    Having(done.stderr).contains("bazel's own account of the failure")
+    Having(done.stderr).contains("    resolves out of the runfiles tree")
+    Having(done.stdout).contains("after: rc=0")
 
 
 def test_a_tool_that_finds_no_cause_says_so_and_names_the_command(tmp_path: Path) -> None:
@@ -71,9 +73,9 @@ def test_a_tool_that_finds_no_cause_says_so_and_names_the_command(tmp_path: Path
     log = tmp_path / "suite.log"
     log.write_text("no build here\n", encoding="utf-8")
     done = _run(tmp_path, log)
-    assert "no BuildBuddy invocation" in done.stderr
-    assert "mikemol-buildlog <id> --failures" in done.stderr
-    assert "after: rc=0" in done.stdout
+    Having(done.stderr).contains("no BuildBuddy invocation")
+    Having(done.stderr).contains("mikemol-buildlog <id> --failures")
+    Having(done.stdout).contains("after: rc=0")
 
 
 def test_a_tool_that_is_not_built_is_said_and_never_stops_the_gate(tmp_path: Path) -> None:
@@ -81,8 +83,8 @@ def test_a_tool_that_is_not_built_is_said_and_never_stops_the_gate(tmp_path: Pat
     log = tmp_path / "suite.log"
     log.write_text("", encoding="utf-8")
     done = _run(tmp_path, log)
-    assert "is not built" in done.stderr
-    assert "after: rc=0" in done.stdout
+    Having(done.stderr).contains("is not built")
+    Having(done.stdout).contains("after: rc=0")
 
 
 def test_the_cause_is_bounded_to_sixty_lines(tmp_path: Path) -> None:
@@ -92,5 +94,5 @@ def test_the_cause_is_bounded_to_sixty_lines(tmp_path: Path) -> None:
     log.write_text("x\n", encoding="utf-8")
     done = _run(tmp_path, log)
     shown = [line for line in done.stderr.splitlines() if line.startswith("    line-")]
-    assert len(shown) == SHOWN_LINES
-    assert "after: rc=0" in done.stdout
+    That(len(shown)).equals(SHOWN_LINES)
+    Having(done.stdout).contains("after: rc=0")

@@ -13,6 +13,8 @@ fixture it names the commit, and this pin is bumped with the copy, never one wit
 import hashlib
 from pathlib import Path
 
+from mikemol.expect import That
+
 FIXTURE = Path(__file__).parent / "fixtures" / "queue" / "alpha"
 PINNED = {
     "paths-forward.json": "ae273078f16573da6edd0ab9abaab025d9481550",
@@ -33,11 +35,11 @@ def blob_hash(data: bytes) -> str:
 
 def test_the_blob_hash_of_a_known_content_is_gits() -> None:
     """The control: git's blob id of empty content and of a short line, computed here."""
-    assert blob_hash(b"") == "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
-    assert blob_hash(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a"
+    That(blob_hash(b"")).equals("e69de29bb2d1d6434b8b29ae775ad8c2e48c5391")
+    That(blob_hash(b"hello\n")).equals("ce013625030ba8dba906f756967f9e9ca394464a")
 
 
 def test_each_vendored_file_is_the_pinned_content() -> None:
     """A drift between nemik's fixture and this copy fails here, naming the file."""
     for name, expected in PINNED.items():
-        assert blob_hash((FIXTURE / name).read_bytes()) == expected, name
+        That(blob_hash((FIXTURE / name).read_bytes())).equals(expected, name)

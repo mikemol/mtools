@@ -8,6 +8,8 @@ import json
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.hooks import round_wake, round_wire, watchdog
 
 if TYPE_CHECKING:
@@ -58,12 +60,12 @@ def test_a_worked_card_leaving_the_round_wakes_once_naming_it(
     wake = _wake(tmp_path, monkeypatch)
     _queue(tmp_path, W1="ready", W7="working")
     _publish(tmp_path, 1, "W7", "W1")
-    assert not wake()
+    holds(not wake())
     _publish(tmp_path, 9, "W1")
-    assert wake() == "round 2026-12-04T11:09:00+00:00: W7 left the round"
-    assert not wake()
+    That(wake()).equals("round 2026-12-04T11:09:00+00:00: W7 left the round")
+    holds(not wake())
     _publish(tmp_path, 17, "W7", "W1")
-    assert wake().endswith("W7 entered the round")
+    needed(wake().endswith("W7 entered the round"))
 
 
 def test_an_outranked_head_wakes_naming_both_and_a_reorder_below_it_does_not(
@@ -73,11 +75,11 @@ def test_an_outranked_head_wakes_naming_both_and_a_reorder_below_it_does_not(
     wake = _wake(tmp_path, monkeypatch)
     _queue(tmp_path, W1="ready", W2="ready", W3="ready")
     _publish(tmp_path, 1, "W1", "W2", "W3")
-    assert not wake()
+    holds(not wake())
     _publish(tmp_path, 9, "W1", "W3", "W2")
-    assert not wake()
+    holds(not wake())
     _publish(tmp_path, 17, "W2", "W1", "W3")
-    assert wake().endswith("ready head W1 -> W2")
+    needed(wake().endswith("ready head W1 -> W2"))
 
 
 def test_both_changes_in_one_publication_make_one_line(
@@ -87,9 +89,9 @@ def test_both_changes_in_one_publication_make_one_line(
     wake = _wake(tmp_path, monkeypatch)
     _queue(tmp_path, W1="ready", W2="ready", W7="working")
     _publish(tmp_path, 1, "W7", "W1", "W2")
-    assert not wake()
+    holds(not wake())
     _publish(tmp_path, 9, "W2", "W1")
-    assert wake().endswith("W7 left the round; ready head W1 -> W2")
+    needed(wake().endswith("W7 left the round; ready head W1 -> W2"))
 
 
 def test_the_sessions_own_acts_do_not_wake_it(
@@ -99,17 +101,17 @@ def test_the_sessions_own_acts_do_not_wake_it(
     wake = _wake(tmp_path, monkeypatch)
     _queue(tmp_path, W1="ready", W2="ready", W9="ready")
     _publish(tmp_path, 1, "W1", "W2")
-    assert not wake()
+    holds(not wake())
     _queue(tmp_path, W1="working", W2="ready", W9="working")
     _publish(tmp_path, 9, "W1", "W9", "W2")
-    assert not wake()
+    holds(not wake())
     _queue(tmp_path, W2="blocked")
     _publish(tmp_path, 17)
-    assert not wake()
+    holds(not wake())
     _queue(tmp_path, W2="ready")
     _publish(tmp_path, 25, "W2")
-    assert not wake()
-    assert not wake.said
+    holds(not wake())
+    holds(not wake.said)
 
 
 def test_a_queue_change_under_the_same_publication_is_not_compared(
@@ -119,12 +121,12 @@ def test_a_queue_change_under_the_same_publication_is_not_compared(
     wake = _wake(tmp_path, monkeypatch)
     _queue(tmp_path, W1="ready", W2="ready")
     _publish(tmp_path, 1, "W2")
-    assert not wake()
+    holds(not wake())
     _publish(tmp_path, 1, "W1", "W2")
-    assert not wake()
+    holds(not wake())
     _publish(tmp_path, 9, "W1", "W2")
-    assert wake().endswith("ready head W2 -> W1")
-    assert wake.said.endswith("ready head W2 -> W1")
+    needed(wake().endswith("ready head W2 -> W1"))
+    needed(wake.said.endswith("ready head W2 -> W1"))
 
 
 def test_an_unreadable_or_stale_input_changes_nothing(
@@ -132,16 +134,16 @@ def test_an_unreadable_or_stale_input_changes_nothing(
 ) -> None:
     """No file, a stale round and an unstamped one are no reading."""
     wake = _wake(tmp_path, monkeypatch)
-    assert not wake()
+    holds(not wake())
     _queue(tmp_path, W1="ready")
     _publish(tmp_path, 1, "W1")
     root = tmp_path / "mtools"
-    assert round_wake.reading(root, _NOW) is not None
-    assert round_wake.reading(root, _NOW + timedelta(hours=9)) is None
+    present(round_wake.reading(root, _NOW))
+    That(round_wake.reading(root, _NOW + timedelta(hours=9))).is_same(None)
     (tmp_path / "round.json").write_text("{}", encoding="utf-8")
-    assert round_wake.reading(root, _NOW) is None
+    That(round_wake.reading(root, _NOW)).is_same(None)
     (tmp_path / "round.json").unlink()
-    assert round_wake.reading(root, _NOW) is None
+    That(round_wake.reading(root, _NOW)).is_same(None)
 
 
 def test_a_round_that_does_not_name_the_repository_is_no_reading(
@@ -156,14 +158,14 @@ def test_a_round_that_does_not_name_the_repository_is_no_reading(
     wake = _wake(tmp_path, monkeypatch)
     _queue(tmp_path, W1="working", W2="working", W3="working")
     _publish(tmp_path, 1, "W1", "W2", "W3")
-    assert not wake()
+    holds(not wake())
     _publish_others(tmp_path, 9)
-    assert not wake()
+    holds(not wake())
     _publish(tmp_path, 17, "W1", "W2", "W3")
-    assert not wake()
-    assert not wake.said
+    holds(not wake())
+    holds(not wake.said)
     _publish(tmp_path, 25, "W1", "W2")
-    assert wake().endswith("W3 left the round")
+    needed(wake().endswith("W3 left the round"))
 
 
 def test_a_watch_started_on_a_round_without_the_repository_baselines_the_first_that_names_it(
@@ -173,15 +175,15 @@ def test_a_watch_started_on_a_round_without_the_repository_baselines_the_first_t
     wake = _wake(tmp_path, monkeypatch)
     _queue(tmp_path, W1="working", W2="working", W3="working")
     _publish_others(tmp_path, 1)
-    assert not wake()
+    holds(not wake())
     _publish(tmp_path, 9, "W1", "W2", "W3")
-    assert not wake()
+    holds(not wake())
     _publish(tmp_path, 17, "W1", "W2", "W3")
-    assert not wake()
+    holds(not wake())
     _publish(tmp_path, 25, "W1", "W2", "W3", "W4")
-    assert not wake()
+    holds(not wake())
     _publish(tmp_path, 33, "W1", "W3")
-    assert wake().endswith("W2 left the round")
+    needed(wake().endswith("W2 left the round"))
 
 
 def _watch_over(
@@ -226,25 +228,25 @@ def test_the_watch_restarted_on_a_round_that_is_published_again_does_not_exit_8(
     _queue(tmp_path, W1="working", W2="working", W3="working")
     _publish(tmp_path, 1, "W1", "W2", "W3")
     same = [(9, ("W1", "W2", "W3")), (17, ("W1", "W2", "W3")), (25, ("W1", "W2", "W3"))]
-    assert _watch_over(tmp_path, monkeypatch, same) == 0
+    That(_watch_over(tmp_path, monkeypatch, same)).equals(0)
     _publish(tmp_path, 1, "W1", "W2", "W3")
     around = [(9, ()), (17, ("W1", "W2", "W3")), (25, ("W1", "W2", "W3"))]
-    assert _watch_over(tmp_path, monkeypatch, around) == 0
+    That(_watch_over(tmp_path, monkeypatch, around)).equals(0)
     _publish(tmp_path, 1, "W1", "W2", "W3")
     moved = [(9, ("W1", "W2", "W3")), (17, ("W1", "W2"))]
-    assert _watch_over(tmp_path, monkeypatch, moved) == watchdog.EXIT_IDLE
+    That(_watch_over(tmp_path, monkeypatch, moved)).equals(watchdog.EXIT_IDLE)
 
 
 def test_an_exit_for_a_changed_round_is_not_remembered_as_a_quiet_one(tmp_path: Path) -> None:
     """R912: the kept explanation names the change; a silent one keeps the quiet words."""
     watchdog.remember_exit(tmp_path, watchdog.EXIT_IDLE, "restart-cmd", None, "W7 left")
     said = watchdog.take_last(tmp_path)
-    assert "a new round publication" in said
-    assert "W7 left" in said
-    assert "restart-cmd" in said
-    assert "quiet past the window" not in said
+    Having(said).contains("a new round publication")
+    Having(said).contains("W7 left")
+    Having(said).contains("restart-cmd")
+    Having(said).lacks("quiet past the window")
     watchdog.remember_exit(tmp_path, watchdog.EXIT_IDLE, "restart-cmd")
-    assert "quiet past the window" in watchdog.take_last(tmp_path)
+    Having(watchdog.take_last(tmp_path)).contains("quiet past the window")
 
 
 def test_the_watch_exits_with_the_change_before_any_silence_has_passed(
@@ -263,5 +265,5 @@ def test_the_watch_exits_with_the_change_before_any_silence_has_passed(
     lives = iter((True, True, True))
     seams: watchdog.Seams = (no_beat, lambda: 0, lambda: 0, no_sleep, lambda: next(lives, False))
     exits = watchdog.Exits(wake=lambda: "round x: W7 left the round")
-    assert watchdog.watch(seams, 1.0, 1.0, exits=exits) == watchdog.EXIT_IDLE
-    assert "mikemol-watchdog: round x: W7 left the round" in capsys.readouterr().out
+    That(watchdog.watch(seams, 1.0, 1.0, exits=exits)).equals(watchdog.EXIT_IDLE)
+    Having(capsys.readouterr().out).contains("mikemol-watchdog: round x: W7 left the round")

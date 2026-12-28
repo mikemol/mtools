@@ -20,6 +20,7 @@ import tomllib
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, present
 
 from mikemol.hooks import project_root, pycheck_config
 
@@ -51,24 +52,28 @@ def _pair(ruff: str, mypy: str = '"mypy-house.ini"') -> str:
 def test_a_declared_pair_is_the_config_and_the_refusal_names_its_width(tmp_path: Path) -> None:
     """The house files win over the pyproject, and the width in the note is the house one."""
     root = _project(tmp_path, _DECLARED)
-    assert pycheck_config.refusal(root) is None
-    assert pycheck_config.ruff_config(root) == root / "ruff-house.toml"
-    assert pycheck_config.mypy_config(root / "mod.py", root) == root / "mypy-house.ini"
-    assert "line-length = 100" in pycheck_config.ruff_config(root).read_text(encoding="utf-8")
+    That(pycheck_config.refusal(root)).is_same(None)
+    That(pycheck_config.ruff_config(root)).equals(root / "ruff-house.toml")
+    That(pycheck_config.mypy_config(root / "mod.py", root)).equals(root / "mypy-house.ini")
+    Having(pycheck_config.ruff_config(root).read_text(encoding="utf-8")).contains(
+        "line-length = 100"
+    )
 
 
 def test_without_a_declaration_the_projects_own_choice_stands(tmp_path: Path) -> None:
     """The control: the table is absent, so nothing is refused and the pyproject is the config."""
     root = _project(tmp_path, _PLAIN)
-    assert pycheck_config.refusal(root) is None
-    assert pycheck_config.ruff_config(root) == root / "pyproject.toml"
-    assert pycheck_config.mypy_config(root / "mod.py", root) is None
-    assert "line-length = 88" in pycheck_config.ruff_config(root).read_text(encoding="utf-8")
+    That(pycheck_config.refusal(root)).is_same(None)
+    That(pycheck_config.ruff_config(root)).equals(root / "pyproject.toml")
+    That(pycheck_config.mypy_config(root / "mod.py", root)).is_same(None)
+    Having(pycheck_config.ruff_config(root).read_text(encoding="utf-8")).contains(
+        "line-length = 88"
+    )
 
 
 def test_a_project_with_no_pyproject_declares_nothing(tmp_path: Path) -> None:
     """A missing pyproject is no declaration, so no refusal; the project's own choice is asked."""
-    assert pycheck_config.refusal(tmp_path) is None
+    That(pycheck_config.refusal(tmp_path)).is_same(None)
 
 
 _BROKEN = {
@@ -104,26 +109,26 @@ def test_a_declaration_that_does_not_resolve_is_refused_by_name(tmp_path: Path, 
     pyproject, named = _BROKEN[shape]
     root = _project(tmp_path, pyproject)
     said = pycheck_config.refusal(root)
-    assert said is not None
-    assert named in said
-    assert pycheck_config.ruff_config(root) == project_root.ruff_config_for(root)
-    assert pycheck_config.mypy_config(root / "mod.py", root) is None
+    said = present(said)
+    Having(said).contains(named)
+    That(pycheck_config.ruff_config(root)).equals(project_root.ruff_config_for(root))
+    That(pycheck_config.mypy_config(root / "mod.py", root)).is_same(None)
 
 
 def test_a_pyproject_that_is_a_directory_cannot_be_read_and_is_refused(tmp_path: Path) -> None:
     """An OSError other than 'no such file' is a refusal too, not a quiet default."""
     (tmp_path / "pyproject.toml").mkdir()
     said = pycheck_config.refusal(tmp_path)
-    assert said is not None
-    assert "cannot be read" in said
+    said = present(said)
+    Having(said).contains("cannot be read")
 
 
 def test_a_pyproject_that_is_not_utf8_is_refused_and_does_not_raise(tmp_path: Path) -> None:
     """⚑ A UnicodeDecodeError escaping would crash the hook (exit non-2), which lets the edit by."""
     (tmp_path / "pyproject.toml").write_bytes(b"[tool.ruff]\nname = '\xff\xfe'\n")
     said = pycheck_config.refusal(tmp_path)
-    assert said is not None
-    assert "cannot be read" in said
+    said = present(said)
+    Having(said).contains("cannot be read")
 
 
 def test_an_error_that_is_not_a_read_or_parse_failure_is_not_swallowed(

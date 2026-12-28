@@ -7,6 +7,8 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.hooks import round_order, round_wire
 
 if TYPE_CHECKING:
@@ -34,7 +36,7 @@ def test_the_repositorys_rows_come_back_best_rank_first(
 ) -> None:
     """Only this repository's rows, by rank."""
     _round(tmp_path, monkeypatch, ROUND)
-    assert round_order.order(tmp_path / "mtools", NOW) == ["W7", "W9"]
+    That(round_order.order(tmp_path / "mtools", NOW)).equals(["W7", "W9"])
 
 
 def test_every_way_a_round_is_absent_gives_an_empty_order(
@@ -42,10 +44,10 @@ def test_every_way_a_round_is_absent_gives_an_empty_order(
 ) -> None:
     """No file, no stamp, a stale stamp and a repository with no rows are all nothing."""
     monkeypatch.setenv(round_wire.ENV, str(tmp_path / "missing.json"))
-    assert round_order.order(tmp_path / "mtools", NOW) == []
+    That(round_order.order(tmp_path / "mtools", NOW)).equals([])
     _round(tmp_path, monkeypatch, '{"repo": "mtools", "symbol": "W7", "rank": "1"}\n')
-    assert round_order.order(tmp_path / "mtools", NOW) == []
+    That(round_order.order(tmp_path / "mtools", NOW)).equals([])
     _round(tmp_path, monkeypatch, ROUND)
     late = NOW + round_wire.STALE + timedelta(hours=1)
-    assert round_order.order(tmp_path / "mtools", late) == []
-    assert round_order.order(tmp_path / "elsewhere", NOW) == []
+    That(round_order.order(tmp_path / "mtools", late)).equals([])
+    That(round_order.order(tmp_path / "elsewhere", NOW)).equals([])

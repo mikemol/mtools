@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import ratchet_emit
 
 if TYPE_CHECKING:
@@ -41,32 +43,34 @@ def _no_binary(_name: str) -> None:
 def test_a_census_line_with_a_value_is_read_and_unread_and_comment_lines_are_not() -> None:
     """UNREAD is not 0: a gauge of 0 for a broken baseline would read as debt paid down."""
     found = ratchet_emit.parse_census(_CENSUS)
-    assert found == [
-        ("alpha", ".claude/debt-ledger.json", "debt", 0, None, None),
-        ("alpha", "baselines/ruff-baseline.json", "baseline", _ENTRIES, _SUM, None),
-    ]
+    That(found).equals(
+        [
+            ("alpha", ".claude/debt-ledger.json", "debt", 0, None, None),
+            ("alpha", "baselines/ruff-baseline.json", "baseline", _ENTRIES, _SUM, None),
+        ]
+    )
 
 
 def test_the_guessed_flag_is_read_when_the_line_says_it_and_is_none_when_it_does_not() -> None:
     """W1958: guessed=1 is the name classifier's, guessed=0 is declared, no flag is unknown."""
-    assert ratchet_emit.parse_census(_FLAGGED) == [
-        ("alpha", "a.json", "baseline", 1, None, True),
-        ("alpha", "b.json", "baseline", 2, 5, False),
-    ]
+    That(ratchet_emit.parse_census(_FLAGGED)).equals(
+        [
+            ("alpha", "a.json", "baseline", 1, None, True),
+            ("alpha", "b.json", "baseline", 2, 5, False),
+        ]
+    )
 
 
 def test_a_row_carries_the_ratchets_own_repo_its_path_and_its_kind() -> None:
     """The repo label is the ratchet's repository, not the repository whose gate ran."""
     census = [("luthen-observability", "exit_baseline.txt", "baseline", _VALUE, None, None)]
     [row] = ratchet_emit.rows_of(census, _NOW)
-    assert row["name"] == "mikemol.ratchet.value"
-    assert row["value"] == _VALUE
-    assert row["time_ns"] == _NOW
-    assert row["fields"] == {
-        "repo": "luthen-observability",
-        "ratchet": "exit_baseline.txt",
-        "kind": "baseline",
-    }
+    That(row["name"]).equals("mikemol.ratchet.value")
+    That(row["value"]).equals(_VALUE)
+    That(row["time_ns"]).equals(_NOW)
+    That(row["fields"]).equals(
+        {"repo": "luthen-observability", "ratchet": "exit_baseline.txt", "kind": "baseline"}
+    )
 
 
 def test_guessed_is_a_label_only_where_the_census_said_so() -> None:
@@ -78,7 +82,7 @@ def test_guessed_is_a_label_only_where_the_census_said_so() -> None:
     ]
     rows = ratchet_emit.rows_of(census, _NOW)
     labels = [cast("dict[str, str]", row["fields"]).get("guessed") for row in rows]
-    assert labels == ["true", "false", None]
+    That(labels).equals(["true", "false", None])
 
 
 def test_a_stage_is_a_label_only_when_one_is_given() -> None:
@@ -86,9 +90,11 @@ def test_a_stage_is_a_label_only_when_one_is_given() -> None:
     census = [("nemik", "ruff-baseline.json", "baseline", _ENTRIES, _SUM, None)]
     gate = ratchet_emit.rows_of(census, _NOW)
     landed = ratchet_emit.rows_of(census, _NOW, "landed")
-    assert all("stage" not in cast("dict[str, str]", r["fields"]) for r in gate)
-    assert [cast("dict[str, str]", r["fields"])["stage"] for r in landed] == ["landed", "landed"]
-    assert [r["value"] for r in landed] == [r["value"] for r in gate]
+    needed(all("stage" not in cast("dict[str, str]", r["fields"]) for r in gate))
+    That([cast("dict[str, str]", r["fields"])["stage"] for r in landed]).equals(
+        ["landed", "landed"]
+    )
+    That([r["value"] for r in landed]).equals([r["value"] for r in gate])
 
 
 def test_a_file_rule_count_baseline_also_sends_its_sum_and_no_other_does() -> None:
@@ -98,20 +104,22 @@ def test_a_file_rule_count_baseline_also_sends_its_sum_and_no_other_does() -> No
         ("nemik", "codon-baseline.json", "baseline", _VALUE, None, None),
     ]
     rows = ratchet_emit.rows_of(census, _NOW)
-    assert [(r["name"], r["value"]) for r in rows] == [
-        ("mikemol.ratchet.value", _ENTRIES),
-        ("mikemol.ratchet.sum", _SUM),
-        ("mikemol.ratchet.value", _VALUE),
-    ]
-    assert rows[0]["fields"] == rows[1]["fields"]
+    That([(r["name"], r["value"]) for r in rows]).equals(
+        [
+            ("mikemol.ratchet.value", _ENTRIES),
+            ("mikemol.ratchet.sum", _SUM),
+            ("mikemol.ratchet.value", _VALUE),
+        ]
+    )
+    That(rows[0]["fields"]).equals(rows[1]["fields"])
 
 
 def test_rows_go_in_chunks_to_one_metrics_child_each() -> None:
     """Each chunk is a `metrics` argv with its JSON lines; more than CHUNK rows make two."""
     census = [("r", f"p{n}", "baseline", n, None, None) for n in range(_MANY)]
     children = ratchet_emit.plan("/bin/otlp", ratchet_emit.rows_of(census, _NOW))
-    assert [len(text.splitlines()) for _argv, text in children] == [_FULL, _REST]
-    assert children[0][0][:2] == ["/bin/otlp", "metrics"]
+    That([len(text.splitlines()) for _argv, text in children]).equals([_FULL, _REST])
+    That(children[0][0][:2]).equals(["/bin/otlp", "metrics"])
 
 
 def test_no_binary_or_store_sends_nothing_and_a_failed_spawn_is_false(
@@ -126,16 +134,16 @@ def test_no_binary_or_store_sends_nothing_and_a_failed_spawn_is_false(
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr("shutil.which", _no_binary)
-    assert ratchet_emit.emit(rows, {}, spawn) is False
-    assert not sent
+    holds(ratchet_emit.emit(rows, {}, spawn) is False)
+    holds(not sent)
     env = {"MIKEMOL_OTLP_BIN": "/bin/otlp", "MIKEMOL_ENDPOINTS": "x"}
-    assert ratchet_emit.emit(rows, env, spawn) is True
-    assert sent
+    holds(ratchet_emit.emit(rows, env, spawn) is True)
+    needed(sent)
 
     def failing(_argv: Sequence[str], _text: str) -> None:
         raise OSError
 
-    assert ratchet_emit.emit(rows, env, failing) is False
+    holds(ratchet_emit.emit(rows, env, failing) is False)
 
 
 def test_the_tool_is_found_by_env_then_path_and_never_in_a_sibling_checkout(
@@ -150,10 +158,12 @@ def test_the_tool_is_found_by_env_then_path_and_never_in_a_sibling_checkout(
     on_path.write_text("", encoding="utf-8")
     on_path.chmod(0o755)
     env = {"RATCHET_BIN": str(named), "PATH": str(on_path.parent)}
-    assert ratchet_emit.reader_path(env) == str(named)
-    assert ratchet_emit.reader_path({"PATH": str(on_path.parent)}) == str(on_path)
-    assert ratchet_emit.reader_path({"HOME": str(tmp_path), "PATH": ""}) is None
-    assert ratchet_emit.reader_path({"RATCHET_BIN": str(tmp_path / "gone"), "PATH": ""}) is None
+    That(ratchet_emit.reader_path(env)).equals(str(named))
+    That(ratchet_emit.reader_path({"PATH": str(on_path.parent)})).equals(str(on_path))
+    That(ratchet_emit.reader_path({"HOME": str(tmp_path), "PATH": ""})).is_same(None)
+    That(ratchet_emit.reader_path({"RATCHET_BIN": str(tmp_path / "gone"), "PATH": ""})).is_same(
+        None
+    )
 
 
 def test_main_reads_the_census_and_ships_the_values(
@@ -175,19 +185,21 @@ def test_main_reads_the_census_and_ships_the_values(
     def spawn(_argv: Sequence[str], text: str) -> None:
         sent.append(text)
 
-    assert ratchet_emit.main(["mtools", "/snapshot/tree"], spawn, run) == 0
-    assert asked == [[str(tool), "census", "--repo", "/snapshot/tree"]]
+    That(ratchet_emit.main(["mtools", "/snapshot/tree"], spawn, run)).equals(0)
+    That(asked).equals([[str(tool), "census", "--repo", "/snapshot/tree"]])
     first = cast("dict[str, object]", json.loads(sent[0].splitlines()[0]))
-    assert first["value"] == 0
-    assert cast("dict[str, str]", first["fields"])["repo"] == "mtools"
-    assert "3 ratchet(s), sent=3" in capsys.readouterr().out
-    assert ratchet_emit.main(["only-one-argument"]) == ratchet_emit.EXIT_USAGE
+    That(first["value"]).equals(0)
+    That(cast("dict[str, str]", first["fields"])["repo"]).equals("mtools")
+    Having(capsys.readouterr().out).contains("3 ratchet(s), sent=3")
+    That(ratchet_emit.main(["only-one-argument"])).equals(ratchet_emit.EXIT_USAGE)
     sent.clear()
-    assert ratchet_emit.main(["mtools", "/snapshot/tree", "landed"], spawn, run) == 0
+    That(ratchet_emit.main(["mtools", "/snapshot/tree", "landed"], spawn, run)).equals(0)
     landed = cast("dict[str, object]", json.loads(sent[0].splitlines()[0]))
-    assert cast("dict[str, str]", landed["fields"])["stage"] == "landed"
-    assert ratchet_emit.main(["mtools", "/snapshot/tree", "someday"]) == ratchet_emit.EXIT_USAGE
-    assert ratchet_emit.main(["mtools", "/snapshot/tree", "landed", "x"]) == ratchet_emit.EXIT_USAGE
+    That(cast("dict[str, str]", landed["fields"])["stage"]).equals("landed")
+    That(ratchet_emit.main(["mtools", "/snapshot/tree", "someday"])).equals(ratchet_emit.EXIT_USAGE)
+    That(ratchet_emit.main(["mtools", "/snapshot/tree", "landed", "x"])).equals(
+        ratchet_emit.EXIT_USAGE
+    )
 
 
 def test_zero_ratchets_never_read_as_sent_and_fail_for_a_directory_that_declares_some(
@@ -208,8 +220,8 @@ def test_zero_ratchets_never_read_as_sent_and_fail_for_a_directory_that_declares
     def spawn(_argv: Sequence[str], _text: str) -> None:
         return None
 
-    assert ratchet_emit.main(["r", str(repo)], spawn, run) == 0
-    assert "0 ratchet(s), sent=0" in capsys.readouterr().out
+    That(ratchet_emit.main(["r", str(repo)], spawn, run)).equals(0)
+    Having(capsys.readouterr().out).contains("0 ratchet(s), sent=0")
     (repo / "ratchets.json").write_text("{}", encoding="utf-8")
-    assert ratchet_emit.main(["r", str(repo)], spawn, run) == 1
-    assert "sent=0" in capsys.readouterr().out
+    That(ratchet_emit.main(["r", str(repo)], spawn, run)).equals(1)
+    Having(capsys.readouterr().out).contains("sent=0")

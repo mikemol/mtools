@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import pycheck, pycheck_message
 
@@ -53,7 +54,7 @@ def _main(monkeypatch: pytest.MonkeyPatch, record: dict[str, object], *, own: st
     monkeypatch.setenv(pycheck.OWN_SWITCH, own)
     monkeypatch.setenv("STRUCT_HOOK_BLOCK", "0")
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(record)))
-    assert pycheck.main() == 0
+    That(pycheck.main()).equals(0)
 
 
 def _write(path: Path, content: str) -> dict[str, object]:
@@ -73,24 +74,24 @@ def _write(path: Path, content: str) -> dict[str, object]:
 def test_a_finding_beside_a_could_not_run_refuses_and_states_the_blindness() -> None:
     """Mixed roster: the finding survives, and the coverage note names what did not run."""
     ok, report = pycheck.compose([("ruff", (False, "F401")), ("mypy", (None, "mypy absent"))])
-    assert ok is False
-    assert "mypy absent" in report
+    holds(ok is False)
+    Having(report).contains("mypy absent")
 
 
 def test_roster_order_does_not_change_the_verdict() -> None:
     """Permuting the mixed roster still refuses — the first-hit defect cannot return."""
-    assert pycheck.compose([("mypy", (None, "x")), ("ruff", (False, "F401"))])[0] is False
+    holds(pycheck.compose([("mypy", (None, "x")), ("ruff", (False, "F401"))])[0] is False)
 
 
 def test_clean_under_partial_coverage_is_unknown() -> None:
     """One clean, one absent is UNKNOWN; the positive control is full coverage reading clean."""
-    assert pycheck.compose([("ruff", (True, "")), ("mypy", (None, "x"))])[0] is None
-    assert pycheck.compose([("ruff", (True, "")), ("mypy", (True, ""))])[0] is True
+    That(pycheck.compose([("ruff", (True, "")), ("mypy", (None, "x"))])[0]).is_same(None)
+    holds(pycheck.compose([("ruff", (True, "")), ("mypy", (True, ""))])[0] is True)
 
 
 def test_an_empty_roster_is_unknown() -> None:
     """Zero checkers is never a green."""
-    assert pycheck.compose([])[0] is None
+    That(pycheck.compose([])[0]).is_same(None)
 
 
 # --- syntax, pure ---
@@ -98,13 +99,13 @@ def test_an_empty_roster_is_unknown() -> None:
 
 def test_unparseable_content_names_its_error() -> None:
     """A truncated def is a reason; parseable source is the empty string."""
-    assert pycheck.syntax_error("def broken(\n", "a.py")
-    assert not pycheck.syntax_error(_CLEAN, "a.py")
+    needed(pycheck.syntax_error("def broken(\n", "a.py"))
+    holds(not pycheck.syntax_error(_CLEAN, "a.py"))
 
 
 def test_a_nul_byte_refuses() -> None:
     """The ValueError path (no position) still yields a reason."""
-    assert pycheck.syntax_error("x = 1\x00\n", "a.py")
+    needed(pycheck.syntax_error("x = 1\x00\n", "a.py"))
 
 
 # --- the message, pure ---
@@ -112,28 +113,28 @@ def test_a_nul_byte_refuses() -> None:
 
 def test_an_unused_import_names_the_one_write_grain() -> None:
     """Both ruff spellings trip the grain note; an unrelated rule is the control."""
-    assert "ONE Edit" in pycheck_message.render("F401 [*] `os` imported but unused", "a.py")
-    assert "ONE Edit" in pycheck_message.render("unused-import: [*] `os` imported", "a.py")
-    assert "ONE Edit" not in pycheck_message.render("line-too-long: E501", "a.py")
+    Having(pycheck_message.render("F401 [*] `os` imported but unused", "a.py")).contains("ONE Edit")
+    Having(pycheck_message.render("unused-import: [*] `os` imported", "a.py")).contains("ONE Edit")
+    Having(pycheck_message.render("line-too-long: E501", "a.py")).lacks("ONE Edit")
 
 
 def test_mypy_name_defined_names_the_grain() -> None:
     """The mypy undefined-name code trips the note too."""
     msg = pycheck_message.render('a.py:1: error: Name "os" is not defined  [name-defined]', "a.py")
-    assert "ONE Edit" in msg
+    Having(msg).contains("ONE Edit")
 
 
 def test_a_large_debt_routes_to_splitting() -> None:
     """Over the threshold the advice changes; under it, it does not."""
     over = "\n".join(f"a.py:{i}: error: x" for i in range(_OVER))
-    assert f"{_OVER} FINDINGS" in pycheck_message.render(over, "a.py")
-    assert "FINDINGS —" not in pycheck_message.render("a.py:1: error: x", "a.py")
+    Having(pycheck_message.render(over, "a.py")).contains(f"{_OVER} FINDINGS")
+    Having(pycheck_message.render("a.py:1: error: x", "a.py")).lacks("FINDINGS —")
 
 
 def test_the_refusal_is_bounded_and_says_so() -> None:
     """A long report is clipped with the withheld count."""
     long = "\n".join(f"line {i}" for i in range(_OVER * 2))
-    assert "withheld" in pycheck_message.clip(long, pycheck_message.MAX_LINES)
+    Having(pycheck_message.clip(long, pycheck_message.MAX_LINES)).contains("withheld")
 
 
 # --- the hook, through main() ---
@@ -145,7 +146,7 @@ def test_a_non_python_write_is_not_judged(
     """A `.json` write never reaches a checker, even armed with no venv."""
     root = _project(tmp_path, venv=False)
     _main(monkeypatch, _write(root / "settings.json", "{}"), own="1")
-    assert not capsys.readouterr().out
+    holds(not capsys.readouterr().out)
 
 
 def test_an_armed_hook_with_no_venv_refuses_and_names_the_repair(
@@ -155,8 +156,8 @@ def test_an_armed_hook_with_no_venv_refuses_and_names_the_repair(
     root = _project(tmp_path, venv=False)
     _main(monkeypatch, _write(root / "src" / "a.py", _CLEAN), own="1")
     out = capsys.readouterr().out
-    assert '"deny"' in out
-    assert "uv sync" in out
+    Having(out).contains('"deny"')
+    Having(out).contains("uv sync")
 
 
 def test_an_unarmed_hook_with_no_venv_advises_on_stderr(
@@ -166,8 +167,8 @@ def test_an_unarmed_hook_with_no_venv_advises_on_stderr(
     root = _project(tmp_path, venv=False)
     _main(monkeypatch, _write(root / "src" / "a.py", _CLEAN), own="0")
     got = capsys.readouterr()
-    assert not got.out
-    assert "cannot render a verdict" in got.err
+    holds(not got.out)
+    Having(got.err).contains("cannot render a verdict")
 
 
 def test_an_unparseable_write_refuses_without_any_checker(
@@ -176,7 +177,7 @@ def test_an_unparseable_write_refuses_without_any_checker(
     """Syntax is decided before the roster — but only once a venv exists to run it."""
     root = _project(tmp_path)
     _main(monkeypatch, _write(root / "src" / "a.py", "def broken(\n"), own="1")
-    assert "[syntax]" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("[syntax]")
 
 
 @_needs_checkers
@@ -187,8 +188,8 @@ def test_an_import_alone_is_refused_with_the_grain(
     root = _project(tmp_path)
     _main(monkeypatch, _write(root / "src" / "a.py", _IMPORT_ONLY), own="1")
     out = capsys.readouterr().out
-    assert "F401" in out
-    assert "ONE Edit" in out
+    Having(out).contains("F401")
+    Having(out).contains("ONE Edit")
 
 
 @_needs_checkers
@@ -198,7 +199,7 @@ def test_a_use_alone_is_refused(
     """The second half alone is refused too (F821)."""
     root = _project(tmp_path)
     _main(monkeypatch, _write(root / "src" / "a.py", _USE_ONLY), own="1")
-    assert "F821" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("F821")
 
 
 @_needs_checkers
@@ -208,7 +209,7 @@ def test_import_and_use_in_one_write_is_admitted(
     """The not-deny arm: both halves in one write pass the same fixture."""
     root = _project(tmp_path)
     _main(monkeypatch, _write(root / "src" / "a.py", _CLEAN), own="1")
-    assert not capsys.readouterr().out
+    holds(not capsys.readouterr().out)
 
 
 def _atom(root: Path) -> Path:
@@ -234,7 +235,7 @@ def test_an_atom_mypy_ini_governs_its_own_files(
     atom = _atom(_project(tmp_path))
     good = '"""User."""\n\nimport sib\n\nX: int = sib.f()\n'
     _main(monkeypatch, _write(atom / "user.py", good), own="1")
-    assert not capsys.readouterr().out
+    holds(not capsys.readouterr().out)
 
 
 @_needs_checkers
@@ -246,8 +247,8 @@ def test_an_atom_file_with_a_real_type_error_is_still_refused(
     bad = '"""User."""\n\nimport sib\n\nX: str = sib.f()\n'
     _main(monkeypatch, _write(atom / "user.py", bad), own="1")
     out = capsys.readouterr().out
-    assert "[assignment]" in out
-    assert "import-not-found" not in out
+    Having(out).contains("[assignment]")
+    Having(out).lacks("import-not-found")
 
 
 @_needs_checkers
@@ -257,9 +258,9 @@ def test_extend_exclude_reaches_an_in_flight_edit(
     """`--force-exclude`: the same F401 content is admitted under `gen/`, refused under `src/`."""
     root = _project(tmp_path)
     _main(monkeypatch, _write(root / "gen" / "a.py", _IMPORT_ONLY), own="1")
-    assert not capsys.readouterr().out
+    holds(not capsys.readouterr().out)
     _main(monkeypatch, _write(root / "src" / "a.py", _IMPORT_ONLY), own="1")
-    assert "F401" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("F401")
 
 
 @_needs_checkers
@@ -274,7 +275,7 @@ def test_a_format_dirty_write_is_refused_though_ruff_check_passes(
     """
     root = _project(tmp_path)
     _main(monkeypatch, _write(root / "src" / "a.py", '"""A probe."""\n\nX: int=1\n'), own="1")
-    assert "format" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("format")
 
 
 def _package(root: Path) -> Path:
@@ -311,8 +312,8 @@ def test_a_relative_import_in_an_existing_file_is_judged_not_refused(
     pkg = _package(_project(tmp_path))
     _main(monkeypatch, _write(pkg / "a.py", _RELATIVE_OK), own="1")
     out = capsys.readouterr().out
-    assert "No parent module" not in out
-    assert not out
+    Having(out).lacks("No parent module")
+    holds(not out)
 
 
 @_needs_checkers
@@ -323,7 +324,7 @@ def test_a_type_error_beside_a_relative_import_is_still_reported(
     pkg = _package(_project(tmp_path))
     _main(monkeypatch, _write(pkg / "a.py", _RELATIVE_BAD), own="1")
     out = capsys.readouterr().out
-    assert "assignment" in out
+    Having(out).contains("assignment")
 
 
 _INIT_OK = '"""A package."""\n\nfrom .b import VALUE\n\n__all__ = ["VALUE"]\n'
@@ -343,7 +344,7 @@ def test_a_relative_import_in_a_package_init_is_judged_not_refused(
     """
     pkg = _package(_project(tmp_path))
     _main(monkeypatch, _write(pkg / "__init__.py", _INIT_OK), own="1")
-    assert not capsys.readouterr().out
+    holds(not capsys.readouterr().out)
 
 
 @_needs_checkers
@@ -353,7 +354,7 @@ def test_a_relative_import_of_nothing_in_a_package_init_is_still_reported(
     """The control: the shadowed run in `__init__.py` is a real check, a missing module refuses."""
     pkg = _package(_project(tmp_path))
     _main(monkeypatch, _write(pkg / "__init__.py", _INIT_MISSING), own="1")
-    assert "import-not-found" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("import-not-found")
 
 
 @_needs_checkers
@@ -363,7 +364,7 @@ def test_a_relative_import_in_a_file_not_yet_on_disk_keeps_the_staged_copy(
     """A new file has no real path to shadow, so it is still unjudged: the recorded limit."""
     pkg = _package(_project(tmp_path))
     _main(monkeypatch, _write(pkg / "c.py", _RELATIVE_OK), own="1")
-    assert "No parent module" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("No parent module")
 
 
 @_needs_checkers
@@ -379,9 +380,9 @@ def test_writing_a_missing_package_marker_is_admitted(
     """
     root = _project(tmp_path, select='["INP"]')
     _main(monkeypatch, _write(root / "zz_nopkg" / "__init__.py", '"""A package."""\n'), own="1")
-    assert not capsys.readouterr().out
+    holds(not capsys.readouterr().out)
     _main(monkeypatch, _write(root / "zz_nopkg" / "mod.py", '"""A module."""\n'), own="1")
-    assert "INP001" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("INP001")
 
 
 def test_a_malformed_payload_denies_nothing(
@@ -390,8 +391,8 @@ def test_a_malformed_payload_denies_nothing(
     """Garbage on stdin exits 0 and denies nothing."""
     monkeypatch.setenv(pycheck.OWN_SWITCH, "1")
     monkeypatch.setattr(sys, "stdin", io.StringIO("not json"))
-    assert pycheck.main() == 0
-    assert not capsys.readouterr().out
+    That(pycheck.main()).equals(0)
+    holds(not capsys.readouterr().out)
 
 
 # --- Python decided by shebang as well as suffix (linux-sources:W140) ---
@@ -402,20 +403,20 @@ _SH_SCRIPT = "#!/bin/sh\n" + _IMPORT_ONLY
 
 def test_is_python_ors_the_suffix_with_a_python_shebang() -> None:
     """A `.py` name is Python whatever its first line; any other name needs the shebang."""
-    assert pycheck.is_python("a.py", "x = 1\n")
-    assert pycheck.is_python("a.py", "#!/bin/sh\n")
-    assert pycheck.is_python("tool", "#!/usr/bin/env python3\n")
-    assert pycheck.is_python("tool", "#!/usr/bin/python3.12 -u\n")
-    assert pycheck.is_python("tool", "#! python\n")
-    assert not pycheck.is_python("tool", "#!/bin/sh\n")
-    assert not pycheck.is_python("tool", "x = 1\n")
-    assert not pycheck.is_python("tool", "#!/usr/bin/env pythonic\n")
+    needed(pycheck.is_python("a.py", "x = 1\n"))
+    needed(pycheck.is_python("a.py", "#!/bin/sh\n"))
+    needed(pycheck.is_python("tool", "#!/usr/bin/env python3\n"))
+    needed(pycheck.is_python("tool", "#!/usr/bin/python3.12 -u\n"))
+    needed(pycheck.is_python("tool", "#! python\n"))
+    holds(not pycheck.is_python("tool", "#!/bin/sh\n"))
+    holds(not pycheck.is_python("tool", "x = 1\n"))
+    holds(not pycheck.is_python("tool", "#!/usr/bin/env pythonic\n"))
 
 
 def test_a_bom_before_the_shebang_is_stripped() -> None:
     """The shebang is read past a byte-order mark, as shellcheck reads its own."""
-    assert pycheck.is_python("tool", "﻿#!/usr/bin/env python3\n")
-    assert not pycheck.is_python("tool", "﻿#!/bin/sh\n")
+    needed(pycheck.is_python("tool", "﻿#!/usr/bin/env python3\n"))
+    holds(not pycheck.is_python("tool", "﻿#!/bin/sh\n"))
 
 
 def test_a_python_shebang_in_a_sh_file_is_python(
@@ -423,9 +424,9 @@ def test_a_python_shebang_in_a_sh_file_is_python(
 ) -> None:
     """The shebang declares it: a `.sh` name with a python shebang reaches this gate (pinned)."""
     root = _project(tmp_path, venv=False)
-    assert pycheck.is_python("run.sh", "#!/usr/bin/env python3\n")
+    needed(pycheck.is_python("run.sh", "#!/usr/bin/env python3\n"))
     _main(monkeypatch, _write(root / "run.sh", _PY_SCRIPT_DEFECT), own="1")
-    assert "cannot render a verdict" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("cannot render a verdict")
 
 
 def test_a_bom_shebang_file_reaches_the_gate(
@@ -434,7 +435,7 @@ def test_a_bom_shebang_file_reaches_the_gate(
     """A BOM-prefixed python shebang on an extensionless name is judged, not skipped."""
     root = _project(tmp_path, venv=False)
     _main(monkeypatch, _write(root / "tool", "﻿" + _PY_SCRIPT_DEFECT), own="1")
-    assert "cannot render a verdict" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("cannot render a verdict")
 
 
 def test_a_sh_shebang_file_is_not_checked_as_python(
@@ -443,7 +444,7 @@ def test_a_sh_shebang_file_is_not_checked_as_python(
     """An extensionless `#!/bin/sh` file never reaches a checker, even armed with no venv."""
     root = _project(tmp_path, venv=False)
     _main(monkeypatch, _write(root / "tool", _SH_SCRIPT), own="1")
-    assert not capsys.readouterr().out
+    holds(not capsys.readouterr().out)
 
 
 @_needs_checkers
@@ -452,9 +453,9 @@ def test_an_extensionless_python_shebang_defect_is_denied(
 ) -> None:
     """A brand-new extensionless Write with a python shebang and an F401 is denied at once."""
     root = _project(tmp_path)
-    assert not (root / "tool").exists()
+    holds(not (root / "tool").exists())
     _main(monkeypatch, _write(root / "tool", _PY_SCRIPT_DEFECT), own="1")
-    assert "F401" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("F401")
 
 
 @_needs_checkers
@@ -464,7 +465,7 @@ def test_a_clean_extensionless_python_shebang_file_is_admitted(
     """The not-deny arm: the same shebang over clean code passes."""
     root = _project(tmp_path)
     _main(monkeypatch, _write(root / "tool", "#!/usr/bin/env python3\n" + _CLEAN), own="1")
-    assert not capsys.readouterr().out
+    holds(not capsys.readouterr().out)
 
 
 @_needs_checkers
@@ -474,7 +475,7 @@ def test_a_py_file_without_a_shebang_is_still_checked(
     """The suffix still votes alone: a `.py` file with no shebang is refused for its defect."""
     root = _project(tmp_path)
     _main(monkeypatch, _write(root / "src" / "a.py", _IMPORT_ONLY), own="1")
-    assert "F401" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("F401")
 
 
 @_needs_checkers
@@ -486,4 +487,4 @@ def test_a_suppression_in_a_shebang_file_is_still_refused(
     marker = "# no" + "qa: F401"
     body = f"#!/usr/bin/env python3\n{_IMPORT_ONLY.replace('import os', f'import os  {marker}')}"
     _main(monkeypatch, _write(root / "tool", body), own="1")
-    assert "suppression" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("suppression")

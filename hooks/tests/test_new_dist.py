@@ -10,6 +10,7 @@ network is read.
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import new_dist
 
@@ -59,38 +60,38 @@ def test_the_skeleton_renames_the_template_everywhere_and_cuts_its_history() -> 
     """The positive control: the new name appears, the template's name and history do not."""
     files = new_dist.skeleton("htmlstruct", "Read HTML as structure.", _TEMPLATE)
     build = files["BUILD.bazel"]
-    assert "@htmlstruct_dev" in build
-    assert "src/mikemol/htmlstruct/**" in build
-    assert "history of" not in build
-    assert "pathwalk" not in build.replace("from //pathwalk;", "")
+    Having(build).contains("@htmlstruct_dev")
+    Having(build).contains("src/mikemol/htmlstruct/**")
+    Having(build).lacks("history of")
+    Having(build.replace("from //pathwalk;", "")).lacks("pathwalk")
     py = files["pyproject.toml"]
-    assert 'name = "mikemol-htmlstruct"' in py
-    assert 'description = "Read HTML as structure."' in py
-    assert 'keywords = ["htmlstruct"]' in py
-    assert "THE WALK" not in py
-    assert '"mikemol.htmlstruct" = ["py.typed"]' in py
-    assert "pathwalk" not in py
-    assert py.endswith('[tool.ruff.lint.per-file-ignores]\n"tests/test_smoke.py" = ["assert"]\n')
+    Having(py).contains('name = "mikemol-htmlstruct"')
+    Having(py).contains('description = "Read HTML as structure."')
+    Having(py).contains('keywords = ["htmlstruct"]')
+    Having(py).lacks("THE WALK")
+    Having(py).contains('"mikemol.htmlstruct" = ["py.typed"]')
+    Having(py).lacks("pathwalk")
+    needed(py.endswith('[tool.ruff.lint.per-file-ignores]\n"tests/test_smoke.py" = ["assert"]\n'))
 
 
 def test_the_requirements_attributions_name_the_new_distribution() -> None:
     """`via mikemol-<dist> (pyproject.toml:dev)` is retargeted whichever dist the template had."""
     dev = new_dist.skeleton("htmlstruct", "d", _TEMPLATE)["requirements-dev.txt"]
-    assert dev.count("via mikemol-htmlstruct (pyproject.toml:dev)") == _TWO_ATTRIBUTIONS
-    assert "atomicwrite" not in dev
+    That(dev.count("via mikemol-htmlstruct (pyproject.toml:dev)")).equals(_TWO_ATTRIBUTIONS)
+    Having(dev).lacks("atomicwrite")
 
 
 def test_the_package_the_test_and_the_empty_files_are_generated() -> None:
     """A smoke test so the suite is never empty; the ratchet baseline and warrants start empty."""
     files = new_dist.skeleton("htmlstruct", "Read HTML.", _TEMPLATE)
     init = files["src/mikemol/htmlstruct/__init__.py"]
-    assert init.endswith('"""mikemol.htmlstruct: Read HTML."""\n')
-    assert not files["src/mikemol/htmlstruct/py.typed"]
-    assert not files["ratchet-preview.txt"]
-    assert not files["warrants.bib"]
-    assert "import mikemol.htmlstruct as package" in files["tests/test_smoke.py"]
-    assert 'out = "HTMLSTRUCT.md"' in files["paper.toml"]
-    assert files["rubric.tsv"].startswith("# rubric.tsv")
+    needed(init.endswith('"""mikemol.htmlstruct: Read HTML."""\n'))
+    holds(not files["src/mikemol/htmlstruct/py.typed"])
+    holds(not files["ratchet-preview.txt"])
+    holds(not files["warrants.bib"])
+    Having(files["tests/test_smoke.py"]).contains("import mikemol.htmlstruct as package")
+    Having(files["paper.toml"]).contains('out = "HTMLSTRUCT.md"')
+    needed(files["rubric.tsv"].startswith("# rubric.tsv"))
 
 
 def test_a_long_description_is_wrapped_so_the_scaffold_passes_its_own_line_limit() -> None:
@@ -99,10 +100,10 @@ def test_a_long_description_is_wrapped_so_the_scaffold_passes_its_own_line_limit
     description = " ".join(words)
     init = new_dist.skeleton("scan", description, _TEMPLATE)["src/mikemol/scan/__init__.py"]
     compile(init, "<init>", "exec")
-    assert max(len(line) for line in init.splitlines()) <= new_dist.LINE_LIMIT
+    holds(max(len(line) for line in init.splitlines()) <= new_dist.LINE_LIMIT)
     docstring = init.split('"""')[1]
-    assert docstring.startswith("mikemol.scan.\n\n")
-    assert " ".join(docstring.split()[1:]) == description
+    needed(docstring.startswith("mikemol.scan.\n\n"))
+    That(" ".join(docstring.split()[1:])).equals(description)
 
 
 def test_a_description_that_fits_keeps_the_one_line_docstring() -> None:
@@ -110,9 +111,9 @@ def test_a_description_that_fits_keeps_the_one_line_docstring() -> None:
     base = 'mikemol.scan: """"""'
     fits = "a" * (new_dist.LINE_LIMIT - len(base))
     one = new_dist.skeleton("scan", fits, _TEMPLATE)["src/mikemol/scan/__init__.py"]
-    assert one.endswith(f'"""mikemol.scan: {fits}"""\n')
+    needed(one.endswith(f'"""mikemol.scan: {fits}"""\n'))
     over = new_dist.skeleton("scan", fits + "a", _TEMPLATE)["src/mikemol/scan/__init__.py"]
-    assert "\n\n" in over.split('"""')[1]
+    Having(over.split('"""')[1]).contains("\n\n")
 
 
 @pytest.mark.parametrize("bad", ["", "Html", "9html", "html-struct", "html struct", "html_struct"])
@@ -139,12 +140,12 @@ def test_a_template_missing_a_file_is_refused_by_name() -> None:
 def test_module_edit_adds_both_hubs_and_both_use_repo_names_after_the_templates() -> None:
     """Copies of the template's blocks, placed after them, with the new name."""
     out = new_dist.module_edit(_MODULE, "htmlstruct")
-    assert 'hub_name = "htmlstruct_deps"' in out
-    assert 'requirements_lock = "//htmlstruct:requirements.txt"' in out
-    assert 'uv_lock = "//htmlstruct:uv.lock"' in out
-    assert '"pathwalk_deps",\n    "htmlstruct_deps"' in out
-    assert '"pathwalk_dev",\n    "htmlstruct_dev"' in out
-    assert out.count("scaffolded by mikemol-new-dist") == 1
+    Having(out).contains('hub_name = "htmlstruct_deps"')
+    Having(out).contains('requirements_lock = "//htmlstruct:requirements.txt"')
+    Having(out).contains('uv_lock = "//htmlstruct:uv.lock"')
+    Having(out).contains('"pathwalk_deps",\n    "htmlstruct_deps"')
+    Having(out).contains('"pathwalk_dev",\n    "htmlstruct_dev"')
+    That(out.count("scaffolded by mikemol-new-dist")).equals(1)
 
 
 def test_module_edit_refuses_a_present_name_or_a_missing_anchor() -> None:
@@ -165,17 +166,17 @@ def test_module_edit_refuses_an_anchor_that_occurs_twice() -> None:
 def test_install_edit_inserts_alphabetically_and_bumps_the_count() -> None:
     """The new entry sorts between fence and pathwalk, after the multi-line fence entry."""
     out = new_dist.install_edit(_INSTALL, "htmlstruct", "HTML read as structure.")
-    assert "There are 4 of them" in out
+    Having(out).contains("There are 4 of them")
     lines = out.splitlines()
     new = lines.index(_NEW_ENTRY)
-    assert lines[new - 1] == "  `mikemol-fence`."
-    assert lines[new + 1].startswith("- `pathwalk`")
+    That(lines[new - 1]).equals("  `mikemol-fence`.")
+    needed(lines[new + 1].startswith("- `pathwalk`"))
 
 
 def test_install_edit_appends_after_the_last_entry_when_the_name_sorts_last() -> None:
     """Before the paragraph that follows the list, not at the end of the file."""
     out = new_dist.install_edit(_INSTALL, "zzz", "Last.")
-    assert out.index("- `pathwalk`") < out.index("- `zzz`") < out.index("After the list.")
+    holds(out.index("- `pathwalk`") < out.index("- `zzz`") < out.index("After the list."))
 
 
 def test_install_edit_refuses_a_present_name_or_a_missing_count() -> None:

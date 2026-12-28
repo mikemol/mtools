@@ -9,6 +9,7 @@ that touched nothing would pass "the vendored wheel is left alone" and "other di
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import repin
 
@@ -28,43 +29,47 @@ _THREE = 3
 
 def test_the_three_shapes_are_found_in_file_order() -> None:
     """The control: PEP 508, uv source and vendored wheel, each with dist, sha and form."""
-    assert repin.find(_PYPROJECT) == (
-        repin.Pin("pathsforward", _OLD, repin.PEP508),
-        repin.Pin("hooks", _OLD, repin.PEP508),
-        repin.Pin("buildtel", _OLD, repin.SOURCE),
-        repin.Pin("ledger", "c3ca6d2", repin.WHEEL),
+    That(repin.find(_PYPROJECT)).equals(
+        (
+            repin.Pin("pathsforward", _OLD, repin.PEP508),
+            repin.Pin("hooks", _OLD, repin.PEP508),
+            repin.Pin("buildtel", _OLD, repin.SOURCE),
+            repin.Pin("ledger", "c3ca6d2", repin.WHEEL),
+        )
     )
 
 
 def test_each_pin_carries_the_line_it_was_read_from() -> None:
     """W966: the 1-based line of every shape, and the line takes no part in a pin's identity."""
-    assert [pin.line for pin in repin.find(_PYPROJECT)] == [2, 3, 7, 8]
-    assert repin.Pin("hooks", _OLD, repin.PEP508, 3) == repin.Pin("hooks", _OLD, repin.PEP508, 99)
+    That([pin.line for pin in repin.find(_PYPROJECT)]).equals([2, 3, 7, 8])
+    That(repin.Pin("hooks", _OLD, repin.PEP508, 3)).equals(
+        repin.Pin("hooks", _OLD, repin.PEP508, 99)
+    )
 
 
 def test_rewriting_all_moves_every_git_pin_and_leaves_the_wheel() -> None:
     """Three git pins change; the vendored wheel's name is untouched."""
     text, changed = repin.rewrite(_PYPROJECT, _NEW)
-    assert sorted(changed) == ["buildtel", "hooks", "pathsforward"]
-    assert text.count(_NEW) == _THREE
-    assert _OLD not in text
-    assert "gc3ca6d2" in text
+    That(sorted(changed)).equals(["buildtel", "hooks", "pathsforward"])
+    That(text.count(_NEW)).equals(_THREE)
+    Having(text).lacks(_OLD)
+    Having(text).contains("gc3ca6d2")
 
 
 def test_rewriting_selected_dists_keeps_the_others() -> None:
     """Only the named dist moves."""
     text, changed = repin.rewrite(_PYPROJECT, _NEW, frozenset({"hooks"}))
-    assert changed == ("hooks",)
-    assert text.count(_NEW) == 1
-    assert text.count(_OLD) == _THREE - 1
+    That(changed).equals(("hooks",))
+    That(text.count(_NEW)).equals(1)
+    That(text.count(_OLD)).equals(_THREE - 1)
 
 
 def test_a_pin_already_at_the_target_is_not_reported_changed() -> None:
     """A second run changes nothing and says so."""
     once, _ = repin.rewrite(_PYPROJECT, _NEW)
     again, changed = repin.rewrite(once, _NEW)
-    assert changed == ()
-    assert again == once
+    That(changed).equals(())
+    That(again).equals(once)
 
 
 @pytest.mark.parametrize("bad", ["", "main", _NEW[:7], _NEW.upper(), _NEW + "0"])
@@ -76,14 +81,14 @@ def test_a_target_that_is_not_a_full_commit_is_refused(bad: str) -> None:
 
 def test_same_compares_an_abbreviated_pin_by_prefix() -> None:
     """`c3ca6d2` names the commit it abbreviates and no other."""
-    assert repin.same("6868dd2", _NEW)
-    assert repin.same(_NEW, _NEW)
-    assert not repin.same(_OLD, _NEW)
-    assert not repin.same("6868dd3", _NEW)
+    needed(repin.same("6868dd2", _NEW))
+    needed(repin.same(_NEW, _NEW))
+    holds(not repin.same(_OLD, _NEW))
+    holds(not repin.same("6868dd3", _NEW))
 
 
 def test_text_without_pins_finds_none_and_is_unchanged() -> None:
     """A pyproject that does not use mtools is not touched."""
     text = '[project]\nname = "x"\ndependencies = ["requests"]\n'
-    assert repin.find(text) == ()
-    assert repin.rewrite(text, _NEW) == (text, ())
+    That(repin.find(text)).equals(())
+    That(repin.rewrite(text, _NEW)).equals((text, ()))

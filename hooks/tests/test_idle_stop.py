@@ -9,6 +9,8 @@ import json
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.hooks import idle_stop, scratch, tick_stop
 
 if TYPE_CHECKING:
@@ -56,15 +58,15 @@ def test_ready_work_and_no_card_moved_blocks_with_the_top_card(tmp_path: Path) -
     """The reason names the top ready card and the writer command that takes it."""
     _queue(tmp_path, BEFORE)
     reason = idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(0), _cites())
-    assert reason is not None
-    assert "W7" in reason
-    assert "--status working" in reason
+    reason = present(reason)
+    Having(reason).contains("W7")
+    Having(reason).contains("--status working")
     # W2316: the text asks for the advance and offers the mark after the work, not as the task.
-    assert reason.startswith("ready work and no card moved this turn: advance W7 with real work")
-    assert "take W7" not in reason
+    needed(reason.startswith("ready work and no card moved this turn: advance W7 with real work"))
+    Having(reason).lacks("take W7")
     # The warning that an empty mark is refused, and the named-blocker way out, stay in the text.
-    assert "a mark nothing is building is refused" in reason
-    assert "or block it on a named blocker" in reason
+    Having(reason).contains("a mark nothing is building is refused")
+    Having(reason).contains("or block it on a named blocker")
 
 
 def test_the_cap_an_advanced_card_and_a_missing_reading_each_let_the_turn_end(
@@ -73,9 +75,11 @@ def test_the_cap_an_advanced_card_and_a_missing_reading_each_let_the_turn_end(
     """Two blocks already made, progress made, or no reading at all: no block."""
     _queue(tmp_path, BEFORE)
     none = _cites()
-    assert idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(idle_stop.CAP), none) is None
-    assert idle_stop.idle_reason(_payload(tmp_path), tmp_path, _no_reading, none) is None
-    assert idle_stop.idle_reason({"cwd": str(tmp_path)}, tmp_path, _reader(0), none) is None
+    That(idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(idle_stop.CAP), none)).is_same(
+        None
+    )
+    That(idle_stop.idle_reason(_payload(tmp_path), tmp_path, _no_reading, none)).is_same(None)
+    That(idle_stop.idle_reason({"cwd": str(tmp_path)}, tmp_path, _reader(0), none)).is_same(None)
     blocked: dict[str, object] = {
         "symbol": "W8",
         "status": "blocked",
@@ -83,9 +87,9 @@ def test_the_cap_an_advanced_card_and_a_missing_reading_each_let_the_turn_end(
         "last_worked": AFTER,
     }
     _queue(tmp_path, BEFORE, blocked)
-    assert idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(0), none) is None
+    That(idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(0), none)).is_same(None)
     (tmp_path / ".claude" / "paths-forward.json").unlink()
-    assert idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(0), none) is None
+    That(idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(0), none)).is_same(None)
 
 
 def test_a_mark_is_not_progress_but_a_commit_that_cites_the_card_is(tmp_path: Path) -> None:
@@ -97,10 +101,10 @@ def test_a_mark_is_not_progress_but_a_commit_that_cites_the_card_is(tmp_path: Pa
     marked: dict[str, object] = {"symbol": "W8", "status": "working", "last_worked": AFTER}
     _queue(tmp_path, BEFORE, marked)
     marks = idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(0), _cites())
-    assert marks is not None
-    assert "W7" in marks
+    marks = present(marks)
+    Having(marks).contains("W7")
     committed = _cites("W8")
-    assert idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(0), committed) is None
+    That(idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(0), committed)).is_same(None)
 
 
 def test_commit_cards_reads_the_waypoint_trailers_since_the_turn_began(tmp_path: Path) -> None:
@@ -112,7 +116,7 @@ def test_commit_cards_reads_the_waypoint_trailers_since_the_turn_began(tmp_path:
     def git(*args: str) -> None:
         argv = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t", *args]
         code, out = scratch.git_out(argv)
-        assert code == 0, out
+        That(code).equals(0, out)
 
     git("init", "-q", "-b", "main")
     (tmp_path / "a.txt").write_text("a\n", encoding="utf-8")
@@ -122,9 +126,9 @@ def test_commit_cards_reads_the_waypoint_trailers_since_the_turn_began(tmp_path:
     git("commit", "-q", "-am", "new work, mentions W4 in prose\n\nWaypoint: W2\n")
     past = datetime(2020, 1, 1, tzinfo=UTC)
     future = datetime(2037, 1, 1, tzinfo=UTC)
-    assert idle_stop.commit_cards(tmp_path, past) == frozenset({"W1", "W2"})
-    assert idle_stop.commit_cards(tmp_path, future) == frozenset()
-    assert idle_stop.commit_cards(tmp_path / "absent", past) == frozenset()
+    That(idle_stop.commit_cards(tmp_path, past)).equals(frozenset({"W1", "W2"}))
+    That(idle_stop.commit_cards(tmp_path, future)).equals(frozenset())
+    That(idle_stop.commit_cards(tmp_path / "absent", past)).equals(frozenset())
 
 
 def test_the_stop_hook_blocks_an_idle_end_even_when_a_block_already_happened(
@@ -134,13 +138,13 @@ def test_the_stop_hook_blocks_an_idle_end_even_when_a_block_already_happened(
     _queue(tmp_path, BEFORE)
     out, err = io.StringIO(), io.StringIO()
     payload = _payload(tmp_path, stop_hook_active=True)
-    assert tick_stop.run(payload, NOW, out, err, _reader(1)) == 0
+    That(tick_stop.run(payload, NOW, out, err, _reader(1))).equals(0)
     verdict = cast("dict[str, str]", json.loads(out.getvalue()))
-    assert verdict["decision"] == "block"
-    assert "W7" in verdict["reason"]
+    That(verdict["decision"]).equals("block")
+    Having(verdict["reason"]).contains("W7")
     out2 = io.StringIO()
-    assert tick_stop.run(payload, NOW, out2, err, _reader(idle_stop.CAP)) == 0
-    assert not out2.getvalue()
+    That(tick_stop.run(payload, NOW, out2, err, _reader(idle_stop.CAP))).equals(0)
+    holds(not out2.getvalue())
 
 
 def test_the_published_rounds_top_card_is_named_before_the_first_ready_card(
@@ -160,9 +164,9 @@ def test_the_published_rounds_top_card_is_named_before_the_first_ready_card(
     round_file = tmp_path / "round.json"
     monkeypatch.setenv("MIKEMOL_ROUND_FILE", str(round_file))
     without = idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(0), _cites())
-    assert without is not None
-    assert "advance W6 with real work" in without
+    without = present(without)
+    Having(without).contains("advance W6 with real work")
     round_file.write_text(f'{{"as_of": "{stamp}"}}\n{row}\n', encoding="utf-8")
     reason = idle_stop.idle_reason(_payload(tmp_path), tmp_path, _reader(0), _cites())
-    assert reason is not None
-    assert "advance W7 with real work" in reason
+    reason = present(reason)
+    Having(reason).contains("advance W7 with real work")

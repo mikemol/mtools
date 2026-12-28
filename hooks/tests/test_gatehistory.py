@@ -6,6 +6,7 @@ import io
 import json
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.hooks import gatehistory
 
@@ -23,9 +24,9 @@ def _line(start: object, verdict: str, failed: str, repo: str = "mtools") -> str
 def test_a_round_is_read_with_its_failed_checks_split_on_the_separator() -> None:
     """Two labels joined by `; ` are two steps, in the order printed."""
     lines = [_line(5, "red", f"{_STEP_A}; {_STEP_B}")]
-    assert gatehistory.rounds_of(lines, "mtools") == [
-        gatehistory.Round("mtools", 5, "red", (_STEP_A, _STEP_B))
-    ]
+    That(gatehistory.rounds_of(lines, "mtools")).equals(
+        [gatehistory.Round("mtools", 5, "red", (_STEP_A, _STEP_B))]
+    )
 
 
 def test_rounds_that_say_nothing_about_steps_are_left_out() -> None:
@@ -39,7 +40,7 @@ def test_rounds_that_say_nothing_about_steps_are_left_out() -> None:
         "not json",
         "[1, 2]",
     ]
-    assert gatehistory.rounds_of(lines, "mtools") == []
+    That(gatehistory.rounds_of(lines, "mtools")).equals([])
 
 
 def test_rounds_are_newest_first_by_start_and_only_the_named_repos() -> None:
@@ -51,7 +52,7 @@ def test_rounds_are_newest_first_by_start_and_only_the_named_repos() -> None:
         _line(20, "green", "-"),
     ]
     starts = [r.start_us for r in gatehistory.rounds_of(lines, "mtools")]
-    assert starts == [30, 20, 10]
+    That(starts).equals([30, 20, 10])
 
 
 def test_a_steps_record_marks_the_rounds_it_failed_in() -> None:
@@ -61,17 +62,16 @@ def test_a_steps_record_marks_the_rounds_it_failed_in() -> None:
         gatehistory.Round("mtools", 2, "red", (_STEP_B,)),
         gatehistory.Round("mtools", 1, "red", (_STEP_A, _STEP_B)),
     ]
-    assert gatehistory.history(rounds) == {
-        _STEP_A: (False, False, True),
-        _STEP_B: (False, True, True),
-    }
+    That(gatehistory.history(rounds)).equals(
+        {_STEP_A: (False, False, True), _STEP_B: (False, True, True)}
+    )
 
 
 def test_the_streak_counts_failures_from_the_newest_round() -> None:
     """A newest pass is streak zero whatever came before; a run of fails is its length."""
-    assert gatehistory.streak((True, True, False, True)) == _RUN_OF_TWO
-    assert gatehistory.streak((False, True, True)) == 0
-    assert gatehistory.streak(()) == 0
+    That(gatehistory.streak((True, True, False, True))).equals(_RUN_OF_TWO)
+    That(gatehistory.streak((False, True, True))).equals(0)
+    That(gatehistory.streak(())).equals(0)
 
 
 def test_the_report_lists_the_failing_now_first_and_says_when_nothing_failed() -> None:
@@ -81,14 +81,13 @@ def test_the_report_lists_the_failing_now_first_and_says_when_nothing_failed() -
         _line(2, "red", f"{_STEP_A}; {_STEP_B}"),
         _line(1, "green", "-"),
     ]
-    assert gatehistory.report(lines, "mtools") == [
-        f"{_STEP_B}: failed 2 of 3 rounds, streak 2",
-        f"{_STEP_A}: failed 1 of 3 rounds, streak 0",
-    ]
-    assert gatehistory.report([_line(1, "green", "-")], "mtools") == [
-        "1 rounds of mtools, none failed a step"
-    ]
-    assert gatehistory.report([], "mtools") == ["no round of mtools that ran its steps"]
+    That(gatehistory.report(lines, "mtools")).equals(
+        [f"{_STEP_B}: failed 2 of 3 rounds, streak 2", f"{_STEP_A}: failed 1 of 3 rounds, streak 0"]
+    )
+    That(gatehistory.report([_line(1, "green", "-")], "mtools")).equals(
+        ["1 rounds of mtools, none failed a step"]
+    )
+    That(gatehistory.report([], "mtools")).equals(["no round of mtools that ran its steps"])
 
 
 def test_the_command_reads_stdin_and_a_missing_repo_is_a_usage_error(
@@ -96,7 +95,7 @@ def test_the_command_reads_stdin_and_a_missing_repo_is_a_usage_error(
 ) -> None:
     """The repo is the one argument; the report goes to stdout."""
     stdin = io.StringIO(_line(1, "red", _STEP_A) + "\n")
-    assert gatehistory.main(["mtools"], stdin) == gatehistory.EXIT_OK
-    assert capsys.readouterr().out == f"{_STEP_A}: failed 1 of 1 rounds, streak 1\n"
-    assert gatehistory.main([], stdin) == gatehistory.EXIT_USAGE
-    assert "usage" in capsys.readouterr().err
+    That(gatehistory.main(["mtools"], stdin)).equals(gatehistory.EXIT_OK)
+    That(capsys.readouterr().out).equals(f"{_STEP_A}: failed 1 of 1 rounds, streak 1\n")
+    That(gatehistory.main([], stdin)).equals(gatehistory.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("usage")

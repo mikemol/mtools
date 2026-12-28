@@ -8,6 +8,8 @@ import io
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import pycheck_census, pycheck_cli
 
 if TYPE_CHECKING:
@@ -82,17 +84,17 @@ def _mypy_on_b(content: str, path: str) -> Verdict:
 
 def test_each_checker_block_is_counted_by_its_own_marker() -> None:
     """Ruff's stated total, one per format hunk, one per mypy error line, one per syntax line."""
-    assert pycheck_census.findings(RUFF_REPORT) == RUFF_COUNT
-    assert pycheck_census.findings(FORMAT_REPORT) == FORMAT_COUNT
-    assert pycheck_census.findings(MYPY_REPORT) == MYPY_COUNT
-    assert pycheck_census.findings(SYNTAX_REPORT) == 1
+    That(pycheck_census.findings(RUFF_REPORT)).equals(RUFF_COUNT)
+    That(pycheck_census.findings(FORMAT_REPORT)).equals(FORMAT_COUNT)
+    That(pycheck_census.findings(MYPY_REPORT)).equals(MYPY_COUNT)
+    That(pycheck_census.findings(SYNTAX_REPORT)).equals(1)
     both = RUFF_REPORT + MYPY_REPORT
-    assert pycheck_census.findings(both) == RUFF_COUNT + MYPY_COUNT
+    That(pycheck_census.findings(both)).equals(RUFF_COUNT + MYPY_COUNT)
 
 
 def test_a_refusal_with_no_marker_still_counts_one() -> None:
     """A refused file is never debt-free, whatever its report looks like."""
-    assert pycheck_census.findings("--- suppression ---\nsomething new") == 1
+    That(pycheck_census.findings("--- suppression ---\nsomething new")).equals(1)
 
 
 def test_the_census_counts_refused_files_and_sets_unjudged_apart(tmp_path: Path) -> None:
@@ -100,13 +102,13 @@ def test_the_census_counts_refused_files_and_sets_unjudged_apart(tmp_path: Path)
     _write(tmp_path, "clean.py", "dirty.py", "blind.py")
     names = ["clean.py", "dirty.py", "blind.py", "gone.py"]
     debt, unchecked = pycheck_census.census(tmp_path, names, _by_name)
-    assert debt == {"dirty.py": RUFF_COUNT}
-    assert unchecked == ["blind.py", "gone.py"]
+    That(debt).equals({"dirty.py": RUFF_COUNT})
+    That(unchecked).equals(["blind.py", "gone.py"])
 
 
 def test_tracked_python_is_none_outside_a_repository(tmp_path: Path) -> None:
     """Git refusing to name files is None, never an empty list that would read as no files."""
-    assert pycheck_census.tracked_python(tmp_path) is None
+    That(pycheck_census.tracked_python(tmp_path)).is_same(None)
 
 
 def test_a_git_that_outlasts_its_bound_is_none_or_empty_never_a_hang(
@@ -122,9 +124,9 @@ def test_a_git_that_outlasts_its_bound_is_none_or_empty_never_a_hang(
 
     monkeypatch.setattr("shutil.which", fake_which)
     monkeypatch.setattr(pycheck_census, "_GIT_TIMEOUT_S", 0.2)
-    assert pycheck_census.tracked_python(tmp_path) is None
-    assert pycheck_census.unmeasured(tmp_path) == []
-    assert pycheck_census.changed_python(tmp_path) is None
+    That(pycheck_census.tracked_python(tmp_path)).is_same(None)
+    That(pycheck_census.unmeasured(tmp_path)).equals([])
+    That(pycheck_census.changed_python(tmp_path)).is_same(None)
 
 
 def test_the_cli_census_writes_the_flat_ledger(tmp_path: Path) -> None:
@@ -133,9 +135,9 @@ def test_the_cli_census_writes_the_flat_ledger(tmp_path: Path) -> None:
     out, err = io.StringIO(), io.StringIO()
     code = pycheck_cli.census(tmp_path, lambda _root: ["a.py", "b.py"], _mypy_on_b, out, err)
     expected: dict[str, int] = {"b.py": MYPY_COUNT}
-    assert code == pycheck_cli.EXIT_ADMITTED
-    assert out.getvalue() == json.dumps(expected, indent=2) + "\n"
-    assert not err.getvalue()
+    That(code).equals(pycheck_cli.EXIT_ADMITTED)
+    That(out.getvalue()).equals(json.dumps(expected, indent=2) + "\n")
+    holds(not err.getvalue())
 
 
 def test_the_cli_census_writes_no_ledger_when_any_file_is_unjudged(tmp_path: Path) -> None:
@@ -143,18 +145,18 @@ def test_the_cli_census_writes_no_ledger_when_any_file_is_unjudged(tmp_path: Pat
     _write(tmp_path, "a.py")
     out, err = io.StringIO(), io.StringIO()
     code = pycheck_cli.census(tmp_path, lambda _root: ["a.py"], _blind, out, err)
-    assert code == pycheck_cli.EXIT_NOT_CHECKED
-    assert not out.getvalue()
-    assert "a.py" in err.getvalue()
+    That(code).equals(pycheck_cli.EXIT_NOT_CHECKED)
+    holds(not out.getvalue())
+    Having(err.getvalue()).contains("a.py")
 
 
 def test_the_cli_census_writes_no_ledger_when_git_cannot_name_the_files(tmp_path: Path) -> None:
     """No file list is no ledger, never an empty one."""
     out, err = io.StringIO(), io.StringIO()
     code = pycheck_cli.census(tmp_path, lambda _root: None, _admits, out, err)
-    assert code == pycheck_cli.EXIT_NOT_CHECKED
-    assert not out.getvalue()
-    assert "no ledger" in err.getvalue()
+    That(code).equals(pycheck_cli.EXIT_NOT_CHECKED)
+    holds(not out.getvalue())
+    Having(err.getvalue()).contains("no ledger")
 
 
 def test_a_ledger_is_written_whole_under_the_project_claude_directory(tmp_path: Path) -> None:
@@ -163,8 +165,8 @@ def test_a_ledger_is_written_whole_under_the_project_claude_directory(tmp_path: 
     pycheck_census.write_ledger(target, {"a.py": 1})
     pycheck_census.write_ledger(target, {"b.py": MYPY_COUNT})
     expected: dict[str, int] = {"b.py": MYPY_COUNT}
-    assert target.read_text(encoding="utf-8") == json.dumps(expected, indent=2) + "\n"
-    assert [each.name for each in target.parent.iterdir()] == ["debt-ledger.json"]
+    That(target.read_text(encoding="utf-8")).equals(json.dumps(expected, indent=2) + "\n")
+    That([each.name for each in target.parent.iterdir()]).equals(["debt-ledger.json"])
 
 
 def test_refresh_writes_the_ledger_the_closure_advisory_reads(tmp_path: Path) -> None:
@@ -178,10 +180,10 @@ def test_refresh_writes_the_ledger_the_closure_advisory_reads(tmp_path: Path) ->
         pycheck_census.write_ledger,
         err,
     )
-    assert code == pycheck_cli.EXIT_ADMITTED
+    That(code).equals(pycheck_cli.EXIT_ADMITTED)
     expected: dict[str, int] = {"b.py": MYPY_COUNT}
     ledger = tmp_path / ".claude" / "debt-ledger.json"
-    assert ledger.read_text(encoding="utf-8") == json.dumps(expected, indent=2) + "\n"
+    That(ledger.read_text(encoding="utf-8")).equals(json.dumps(expected, indent=2) + "\n")
 
 
 def test_refresh_leaves_the_old_ledger_when_a_file_is_unjudged(tmp_path: Path) -> None:
@@ -194,8 +196,8 @@ def test_refresh_leaves_the_old_ledger_when_a_file_is_unjudged(tmp_path: Path) -
     code = pycheck_cli.refresh(
         tmp_path, lambda _root: ["a.py"], _blind, pycheck_census.write_ledger, err
     )
-    assert code == pycheck_cli.EXIT_NOT_CHECKED
-    assert ledger.read_text(encoding="utf-8") == before
+    That(code).equals(pycheck_cli.EXIT_NOT_CHECKED)
+    That(ledger.read_text(encoding="utf-8")).equals(before)
 
 
 def test_refresh_says_so_when_the_ledger_cannot_be_written(tmp_path: Path) -> None:
@@ -206,5 +208,5 @@ def test_refresh_says_so_when_the_ledger_cannot_be_written(tmp_path: Path) -> No
     code = pycheck_cli.refresh(
         tmp_path, lambda _root: ["a.py"], _admits, pycheck_census.write_ledger, err
     )
-    assert code == pycheck_cli.EXIT_NOT_CHECKED
-    assert "old ledger kept" in err.getvalue()
+    That(code).equals(pycheck_cli.EXIT_NOT_CHECKED)
+    Having(err.getvalue()).contains("old ledger kept")

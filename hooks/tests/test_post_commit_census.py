@@ -13,6 +13,8 @@ import os
 import time
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import runproc
 
 _STUB = Path(__file__).parent.parent.parent / ".githooks" / "post-commit"
@@ -33,7 +35,7 @@ def _git(cwd: Path, *args: str) -> str:
 
     """
     done = runproc.run(["git", *_IDENTITY, *args], cwd=cwd, timeout=_TIMEOUT_S)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout
 
 
@@ -98,9 +100,9 @@ def test_the_stub_starts_the_census_with_the_repo_root(tmp_path: Path) -> None:
     record = tmp_path / "argv.txt"
     _install(repo, f'printf "%s\\n" "$@" > "{record}"')
     proc = _run_stub(repo)
-    assert proc.returncode == 0, proc.stdout
-    assert _wait_for(record), proc.stdout
-    assert record.read_text(encoding="utf-8").splitlines() == ["--refresh-ledger", str(repo)]
+    That(proc.returncode).equals(0, proc.stdout)
+    needed(_wait_for(record), proc.stdout)
+    That(record.read_text(encoding="utf-8").splitlines()).equals(["--refresh-ledger", str(repo)])
 
 
 def test_the_stub_returns_without_waiting_for_the_census(tmp_path: Path) -> None:
@@ -109,17 +111,17 @@ def test_the_stub_returns_without_waiting_for_the_census(tmp_path: Path) -> None
     _install(repo, "sleep 30")
     started = time.monotonic()
     proc = _run_stub(repo)
-    assert proc.returncode == 0
-    assert time.monotonic() - started < _WAIT_S
+    That(proc.returncode).equals(0)
+    holds(time.monotonic() - started < _WAIT_S)
 
 
 def test_an_absent_venv_is_a_silent_skip(tmp_path: Path) -> None:
     """With no built venv the stub still pushes, exits 0, and starts nothing."""
     repo = _clone(tmp_path)
     proc = _run_stub(repo)
-    assert proc.returncode == 0
-    assert "pushed" in proc.stdout
-    assert not (repo / ".git" / "mtools" / "ledger-refresh.log").exists()
+    That(proc.returncode).equals(0)
+    Having(proc.stdout).contains("pushed")
+    holds(not (repo / ".git" / "mtools" / "ledger-refresh.log").exists())
 
 
 def test_an_unverified_tree_starts_no_census(tmp_path: Path) -> None:
@@ -129,7 +131,7 @@ def test_an_unverified_tree_starts_no_census(tmp_path: Path) -> None:
     _install(repo, f'printf "ran" > "{record}"')
     (repo / ".git" / "mtools" / "gate-verified").write_text("not-this-tree\n", encoding="utf-8")
     proc = _run_stub(repo)
-    assert proc.returncode == 0
-    assert "THE GATE DID NOT RUN" in proc.stdout
+    That(proc.returncode).equals(0)
+    Having(proc.stdout).contains("THE GATE DID NOT RUN")
     time.sleep(_QUIET_S)
-    assert not record.exists()
+    holds(not record.exists())

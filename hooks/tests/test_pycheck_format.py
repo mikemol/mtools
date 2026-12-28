@@ -8,6 +8,8 @@ import io
 import stat
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import pycheck_format
 
 if TYPE_CHECKING:
@@ -33,9 +35,9 @@ def test_a_file_the_formatter_changes_is_rewritten_and_said_so(tmp_path: Path) -
     target = root / "m.py"
     target.write_text("x = 1\n", encoding="utf-8")
     out, err = io.StringIO(), io.StringIO()
-    assert pycheck_format.format_file(target, out, err) == pycheck_format.EXIT_FORMATTED
-    assert target.read_text(encoding="utf-8") == "X = 1\n"
-    assert f"{target}: formatted" in out.getvalue()
+    That(pycheck_format.format_file(target, out, err)).equals(pycheck_format.EXIT_FORMATTED)
+    That(target.read_text(encoding="utf-8")).equals("X = 1\n")
+    Having(out.getvalue()).contains(f"{target}: formatted")
 
 
 def test_a_file_already_formatted_is_left_untouched(tmp_path: Path) -> None:
@@ -45,9 +47,9 @@ def test_a_file_already_formatted_is_left_untouched(tmp_path: Path) -> None:
     target.write_text("X = 1\n", encoding="utf-8")
     before = target.stat().st_mtime_ns
     out, err = io.StringIO(), io.StringIO()
-    assert pycheck_format.format_file(target, out, err) == pycheck_format.EXIT_FORMATTED
-    assert target.stat().st_mtime_ns == before
-    assert "already formatted" in out.getvalue()
+    That(pycheck_format.format_file(target, out, err)).equals(pycheck_format.EXIT_FORMATTED)
+    That(target.stat().st_mtime_ns).equals(before)
+    Having(out.getvalue()).contains("already formatted")
 
 
 def test_a_file_in_no_project_is_not_formatted_and_is_not_clean(tmp_path: Path) -> None:
@@ -55,9 +57,9 @@ def test_a_file_in_no_project_is_not_formatted_and_is_not_clean(tmp_path: Path) 
     target = tmp_path / "m.py"
     target.write_text("x = 1\n", encoding="utf-8")
     out, err = io.StringIO(), io.StringIO()
-    assert pycheck_format.format_file(target, out, err) == pycheck_format.EXIT_NOT_RUN
-    assert target.read_text(encoding="utf-8") == "x = 1\n"
-    assert "not formatted" in err.getvalue()
+    That(pycheck_format.format_file(target, out, err)).equals(pycheck_format.EXIT_NOT_RUN)
+    That(target.read_text(encoding="utf-8")).equals("x = 1\n")
+    Having(err.getvalue()).contains("not formatted")
 
 
 _PAIR = '[tool.mikemol-hooks.pycheck]\nruff_config = "house.toml"\nmypy_config = "house.ini"\n'
@@ -81,8 +83,8 @@ def test_the_formatter_is_given_the_declared_ruff_config(tmp_path: Path) -> None
     (root / "house.ini").write_text("[mypy]\n", encoding="utf-8")
     target = root / "m.py"
     target.write_text("x = 1\n", encoding="utf-8")
-    assert pycheck_format.format_file(target, io.StringIO(), io.StringIO()) == 0
-    assert f"--config {root / 'house.toml'} " in log.read_text(encoding="utf-8")
+    That(pycheck_format.format_file(target, io.StringIO(), io.StringIO())).equals(0)
+    Having(log.read_text(encoding="utf-8")).contains(f"--config {root / 'house.toml'} ")
 
 
 def test_a_broken_declaration_is_refused_before_the_formatter_runs(tmp_path: Path) -> None:
@@ -91,6 +93,6 @@ def test_a_broken_declaration_is_refused_before_the_formatter_runs(tmp_path: Pat
     target = root / "m.py"
     target.write_text("x = 1\n", encoding="utf-8")
     out, err = io.StringIO(), io.StringIO()
-    assert pycheck_format.format_file(target, out, err) == pycheck_format.EXIT_NOT_RUN
-    assert "mypy_config = 'house.ini' is not a file" in err.getvalue()
-    assert not log.exists()
+    That(pycheck_format.format_file(target, out, err)).equals(pycheck_format.EXIT_NOT_RUN)
+    Having(err.getvalue()).contains("mypy_config = 'house.ini' is not a file")
+    holds(not log.exists())

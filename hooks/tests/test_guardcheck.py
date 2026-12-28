@@ -17,6 +17,8 @@ import shutil
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import commit_kata, guardcheck, ratchet_pace, runproc, stacksnap
 
 if TYPE_CHECKING:
@@ -34,7 +36,7 @@ _REFUSED = 1
 def _git(root: Path, *args: str) -> str:
     git = shutil.which("git") or "git"
     done = runproc.run([git, "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args])
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout.strip()
 
 
@@ -102,19 +104,19 @@ def test_a_touch_that_lowers_nothing_is_refused_though_the_unfrozen_reading_admi
     """The red case of W4382: the old reading called a touch a paydown, the frozen one does not."""
     repo = _Repo(tmp_path)
     stack = repo.stack("touch", _RATCHET)
-    assert ratchet_pace.refusal(repo.root, stack, repo.env) is None
+    That(ratchet_pace.refusal(repo.root, stack, repo.env)).is_same(None)
     found = repo.verdicts(stack, repo.raises)
-    assert not found.clear
-    assert found.lines[0].startswith("pace: ")
-    assert guardcheck.NONE not in found.lines[0]
+    holds(not found.clear)
+    needed(found.lines[0].startswith("pace: "))
+    Having(found.lines[0]).lacks(guardcheck.NONE)
 
 
 def test_a_stack_that_lowers_the_owed_count_is_clear(tmp_path: Path) -> None:
     """The control: the same stack with a frozen copy that counts fewer lines pays, and is clear."""
     repo = _Repo(tmp_path)
     found = repo.verdicts(repo.stack("fall", _RATCHET), repo.falls)
-    assert found.lines == (f"pace: {guardcheck.NONE}", f"shard: {guardcheck.NONE}")
-    assert found.clear
+    That(found.lines).equals((f"pace: {guardcheck.NONE}", f"shard: {guardcheck.NONE}"))
+    needed(found.clear)
 
 
 def test_a_shards_raise_is_refused_by_the_shard_line_alone(tmp_path: Path) -> None:
@@ -122,10 +124,10 @@ def test_a_shards_raise_is_refused_by_the_shard_line_alone(tmp_path: Path) -> No
     repo = _Repo(tmp_path)
     found = repo.verdicts(repo.stack("shards", _RATCHET, _BUILD), repo.shards)
     pace, shard = found.lines
-    assert pace == f"pace: {guardcheck.NONE}"
-    assert shard.startswith("shard: ")
-    assert guardcheck.NONE not in shard
-    assert not found.clear
+    That(pace).equals(f"pace: {guardcheck.NONE}")
+    needed(shard.startswith("shard: "))
+    Having(shard).lacks(guardcheck.NONE)
+    holds(not found.clear)
 
 
 def test_a_stack_file_the_reader_rejects_is_not_clear(tmp_path: Path) -> None:
@@ -134,18 +136,18 @@ def test_a_stack_file_the_reader_rejects_is_not_clear(tmp_path: Path) -> None:
     torn = tmp_path / "torn.json"
     torn.write_text("{", encoding="utf-8")
     found = repo.verdicts(torn, repo.falls)
-    assert not found.clear
-    assert found.lines[0].startswith("stack: ")
+    holds(not found.clear)
+    needed(found.lines[0].startswith("stack: "))
 
 
 def test_the_command_exits_by_the_verdict_and_prints_both_lines(tmp_path: Path) -> None:
     """Exit 0 for a clear stack and 1 for a refused one, a line per guard either way."""
     repo = _Repo(tmp_path)
     code, text = repo.command(repo.stack("fall", _RATCHET), repo.falls)
-    assert (code, text.splitlines()[0]) == (0, f"pace: {guardcheck.NONE}")
+    That((code, text.splitlines()[0])).equals((0, f"pace: {guardcheck.NONE}"))
     code, text = repo.command(repo.stack("touch", _RATCHET), repo.raises)
-    assert code == _REFUSED
-    assert [line.split(":")[0] for line in text.splitlines()] == ["pace", "shard"]
+    That(code).equals(_REFUSED)
+    That([line.split(":")[0] for line in text.splitlines()]).equals(["pace", "shard"])
 
 
 def test_the_command_queues_nothing_and_leaves_no_snapshot(tmp_path: Path) -> None:
@@ -153,8 +155,8 @@ def test_the_command_queues_nothing_and_leaves_no_snapshot(tmp_path: Path) -> No
     repo = _Repo(tmp_path)
     before = _git(repo.root, "rev-parse", "HEAD")
     repo.command(repo.stack("fall", _RATCHET), repo.falls)
-    assert _git(repo.root, "rev-parse", "HEAD") == before
-    assert not (repo.root / ".git" / "mtools").exists()
+    That(_git(repo.root, "rev-parse", "HEAD")).equals(before)
+    holds(not (repo.root / ".git" / "mtools").exists())
 
 
 def test_the_command_refuses_arguments_that_are_not_a_stack_form(
@@ -163,9 +165,11 @@ def test_the_command_refuses_arguments_that_are_not_a_stack_form(
     """Without `--stack FILE` there is nothing to freeze: a usage error, naming the usage."""
     repo = _Repo(tmp_path)
     out = io.StringIO()
-    assert commit_kata.check_guards_cmd([str(repo.root), "--check-guards"], repo.env, out) == _USAGE
-    assert not out.getvalue()
-    assert "--check-guards" in capsys.readouterr().err
+    That(commit_kata.check_guards_cmd([str(repo.root), "--check-guards"], repo.env, out)).equals(
+        _USAGE
+    )
+    holds(not out.getvalue())
+    Having(capsys.readouterr().err).contains("--check-guards")
 
 
 def test_main_routes_the_flag_to_the_check(
@@ -178,5 +182,5 @@ def test_main_routes_the_flag_to_the_check(
     kept = {name: os.environ[name] for name in ("PATH", "HOME") if name in os.environ}
     monkeypatch.setattr(os, "environ", {**kept, ratchet_pace.ENV: str(repo.pace)})
     args = [str(repo.root), "--stack", str(stack), "--freeze-ref", repo.falls, "--check-guards"]
-    assert commit_kata.main(args) == 0
-    assert capsys.readouterr().out.startswith("pace: ")
+    That(commit_kata.main(args)).equals(0)
+    needed(capsys.readouterr().out.startswith("pace: "))

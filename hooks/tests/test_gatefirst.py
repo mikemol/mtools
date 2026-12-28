@@ -8,6 +8,8 @@ TIMEOUT one (W1746's), with the id carrying the label and the summary the status
 
 import json
 
+from mikemol.expect import That
+
 from mikemol.hooks import gatefirst
 
 Event = dict[str, object]
@@ -27,7 +29,7 @@ def test_the_first_failed_summary_is_named_with_its_label_status_and_stop_time()
     red = _summary("//hooks:graph_fresh", "FAILED", "2026-10-28T01:05:00.000Z")
     later = _summary("//hooks:b", "TIMEOUT", "2026-10-28T01:09:00.000Z")
     found = gatefirst.first_failure(f"{first}\n{red}\n{later}")
-    assert found == ("//hooks:graph_fresh", "FAILED", "2026-10-28T01:05:00.000Z")
+    That(found).equals(("//hooks:graph_fresh", "FAILED", "2026-10-28T01:05:00.000Z"))
 
 
 def test_a_timeout_is_red_and_an_all_green_or_unreadable_file_names_nothing() -> None:
@@ -36,7 +38,9 @@ def test_a_timeout_is_red_and_an_all_green_or_unreadable_file_names_nothing() ->
     torn = '{"id": {"testSummary": '
     started: Event = {"id": {"started": {}}}
     found = gatefirst.first_failure(f"{torn}\n{json.dumps(started)}\n{timeout}")
-    assert found == ("//hooks:test_worktreereap_save", "TIMEOUT", "2026-10-28T02:19:00.000Z")
-    assert gatefirst.first_failure(_summary("//hooks:a", "PASSED", "2026-10-28T01:00:00Z")) is None
-    assert gatefirst.first_failure("") is None
-    assert gatefirst.first_failure("not json at all") is None
+    That(found).equals(("//hooks:test_worktreereap_save", "TIMEOUT", "2026-10-28T02:19:00.000Z"))
+    That(gatefirst.first_failure(_summary("//hooks:a", "PASSED", "2026-10-28T01:00:00Z"))).is_same(
+        None
+    )
+    That(gatefirst.first_failure("")).is_same(None)
+    That(gatefirst.first_failure("not json at all")).is_same(None)

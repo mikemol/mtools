@@ -14,6 +14,8 @@ from __future__ import annotations
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, instance
+
 from mikemol.hooks import output_bases as ob
 
 if TYPE_CHECKING:
@@ -50,9 +52,7 @@ def _live(root: Path, name: str) -> str:
 
 
 def _bases(root: Path) -> ob.Bases:
-    reading = ob.read(root)
-    assert isinstance(reading, ob.Bases)
-    return reading
+    return instance(ob.read(root), ob.Bases)
 
 
 def test_one_live_base_for_one_repo_counts_one_and_leaves_nothing(tmp_path: Path) -> None:
@@ -60,14 +60,14 @@ def test_one_live_base_for_one_repo_counts_one_and_leaves_nothing(tmp_path: Path
     workspace = _live(tmp_path, "mtools")
     _base(tmp_path, "aaa", workspace)
     reading = _bases(tmp_path)
-    assert ob.bases_of(reading) == [ob.Base("aaa", workspace, ob.Present())]
-    assert ob.leftovers(reading) == []
+    That(ob.bases_of(reading)).equals([ob.Base("aaa", workspace, ob.Present())])
+    That(ob.leftovers(reading)).equals([])
 
 
 def test_a_base_whose_workspace_is_gone_is_a_leftover(tmp_path: Path) -> None:
     """A marker naming a path that no longer exists is the reclaim's candidate."""
     _base(tmp_path, "bbb", str(tmp_path / "gone" / "tree"))
-    assert [b.name for b in ob.leftovers(_bases(tmp_path))] == ["bbb"]
+    That([b.name for b in ob.leftovers(_bases(tmp_path))]).equals(["bbb"])
 
 
 def test_a_workspace_that_cannot_be_statted_is_unknown_never_gone(tmp_path: Path) -> None:
@@ -78,8 +78,8 @@ def test_a_workspace_that_cannot_be_statted_is_unknown_never_gone(tmp_path: Path
     with _unreadable(parent):
         reading = _bases(tmp_path)
         (base,) = ob.bases_of(reading)
-        assert isinstance(base.presence, ob.Unknown)
-        assert ob.leftovers(reading) == []
+        instance(base.presence, ob.Unknown)
+        That(ob.leftovers(reading)).equals([])
 
 
 def test_a_workspace_that_is_a_file_is_gone(tmp_path: Path) -> None:
@@ -87,14 +87,14 @@ def test_a_workspace_that_is_a_file_is_gone(tmp_path: Path) -> None:
     target = tmp_path / "plain"
     target.write_text("x", encoding="utf-8")
     _base(tmp_path, "ddd", str(target))
-    assert [b.name for b in ob.leftovers(_bases(tmp_path))] == ["ddd"]
+    That([b.name for b in ob.leftovers(_bases(tmp_path))]).equals(["ddd"])
 
 
 def test_a_directory_with_no_marker_is_not_a_base(tmp_path: Path) -> None:
     """Bazel's own install directory has no marker and is never listed."""
     (tmp_path / "install").mkdir()
     (tmp_path / "stray.txt").write_text("x", encoding="utf-8")
-    assert _bases(tmp_path).found == ()
+    That(_bases(tmp_path).found).equals(())
 
 
 def test_a_marker_that_cannot_be_read_is_counted_not_skipped(tmp_path: Path) -> None:
@@ -103,29 +103,29 @@ def test_a_marker_that_cannot_be_read_is_counted_not_skipped(tmp_path: Path) -> 
     marker = tmp_path / "eee" / ob.MARKER
     with _unreadable(marker):
         reading = _bases(tmp_path)
-        assert [u.name for u in ob.unreadable_of(reading)] == ["eee"]
-        assert ob.bases_of(reading) == []
+        That([u.name for u in ob.unreadable_of(reading)]).equals(["eee"])
+        That(ob.bases_of(reading)).equals([])
 
 
 def test_an_empty_marker_is_unreadable_not_a_base_of_nothing(tmp_path: Path) -> None:
     """A marker that reads empty names no workspace, so it is counted as unreadable."""
     (tmp_path / "fff").mkdir()
     (tmp_path / "fff" / ob.MARKER).write_text("", encoding="utf-8")
-    assert [u.name for u in ob.unreadable_of(_bases(tmp_path))] == ["fff"]
+    That([u.name for u in ob.unreadable_of(_bases(tmp_path))]).equals(["fff"])
 
 
 def test_a_root_that_cannot_be_listed_is_unreadable_not_zero_bases(tmp_path: Path) -> None:
     """An absent root and an unreadable root are faults, so the series never reads them as zero."""
-    assert isinstance(ob.read(tmp_path / "absent"), ob.Unreadable)
+    instance(ob.read(tmp_path / "absent"), ob.Unreadable)
     with _unreadable(tmp_path):
-        assert isinstance(ob.read(tmp_path), ob.Unreadable)
+        instance(ob.read(tmp_path), ob.Unreadable)
 
 
 def test_bases_come_back_in_name_order(tmp_path: Path) -> None:
     """The listing is sorted by directory name, so two readings compare equal."""
     _base(tmp_path, "zzz", str(tmp_path))
     _base(tmp_path, "aaa", str(tmp_path))
-    assert [b.name for b in ob.bases_of(_bases(tmp_path))] == ["aaa", "zzz"]
+    That([b.name for b in ob.bases_of(_bases(tmp_path))]).equals(["aaa", "zzz"])
 
 
 def test_each_kind_of_tree_names_its_repo() -> None:
@@ -141,19 +141,19 @@ def test_each_kind_of_tree_names_its_repo() -> None:
         f"{_ROOT}/mikemol/gate-fast/luthen-observability/cut": "luthen-observability",
         "/home/u/mtools-scratch/mtools-W3505": "mtools",
     }
-    assert {w: ob.owner_of(w) for w in shapes} == {w: ob.Repo(r) for w, r in shapes.items()}
+    That({w: ob.owner_of(w) for w in shapes}).equals({w: ob.Repo(r) for w, r in shapes.items()})
 
 
 def test_a_path_of_no_known_shape_is_unattributed_never_guessed() -> None:
     """A gate-fast cut tree names no repo, and is kept whole rather than given one."""
     path = f"{_ROOT}/gate-fast-nr9zpooz/cut"
-    assert ob.owner_of(path) == ob.Unattributed(path)
+    That(ob.owner_of(path)).equals(ob.Unattributed(path))
 
 
 def test_a_repo_named_question_mark_is_not_the_unattributed_key() -> None:
     """The unattributed key is a variant, so no repo name can collide with it."""
     owners: list[ob.Owner] = [ob.Repo("?"), ob.Unattributed("?")]
-    assert len(set(owners)) == len(owners)
+    That(len(set(owners))).equals(len(owners))
 
 
 def test_the_count_per_repo_is_what_the_series_alerts_on(tmp_path: Path) -> None:
@@ -162,5 +162,5 @@ def test_the_count_per_repo_is_what_the_series_alerts_on(tmp_path: Path) -> None
     _base(tmp_path, "b", f"{_ROOT}/mtools-staged")
     _base(tmp_path, "c", "/home/u/github/nemik")
     counts = ob.per_repo(_bases(tmp_path))
-    assert counts[ob.Repo("mtools")] == _TWO
-    assert counts[ob.Repo("nemik")] == 1
+    That(counts[ob.Repo("mtools")]).equals(_TWO)
+    That(counts[ob.Repo("nemik")]).equals(1)

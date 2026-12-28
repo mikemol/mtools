@@ -9,6 +9,8 @@ import json
 import os
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import commit_counts, commit_kata, scratch
 
 if TYPE_CHECKING:
@@ -21,7 +23,7 @@ def _repo(tmp_path: Path) -> Path:
     root = tmp_path / "repo"
     root.mkdir()
     code, out = scratch.git_out(["git", "-C", str(root), "init", "-q", "-b", "main"])
-    assert code == 0, out
+    That(code).equals(0, out)
     return root
 
 
@@ -43,23 +45,23 @@ def test_the_gate_prints_its_live_commits_with_their_waypoints(tmp_path: Path) -
         },
     )
     out = io.StringIO()
-    assert commit_kata.in_gate([str(root)], {}, out) == 0
+    That(commit_kata.in_gate([str(root)], {}, out)).equals(0)
     rows = cast("list[dict[str, object]]", json.loads(out.getvalue()))
-    assert rows == [{"key": "1", "state": "inflight", "waypoints": ["W1"], "began_ns": None}]
+    That(rows).equals([{"key": "1", "state": "inflight", "waypoints": ["W1"], "began_ns": None}])
 
 
 def test_an_empty_gate_prints_an_empty_list(tmp_path: Path) -> None:
     """No map at all is not an error: nothing is gating."""
     root = _repo(tmp_path)
     out = io.StringIO()
-    assert commit_kata.in_gate([str(root)], {}, out) == 0
-    assert cast("list[object]", json.loads(out.getvalue())) == []
+    That(commit_kata.in_gate([str(root)], {}, out)).equals(0)
+    That(cast("list[object]", json.loads(out.getvalue()))).equals([])
 
 
 def test_no_repository_named_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
     """A flag alone names nothing to read."""
-    assert commit_kata.in_gate(["--json"], {}, io.StringIO()) == commit_kata.EXIT_USAGE
-    assert "usage" in capsys.readouterr().err
+    That(commit_kata.in_gate(["--json"], {}, io.StringIO())).equals(commit_kata.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("usage")
 
 
 def test_main_takes_the_flag_before_anything_is_queued(
@@ -67,6 +69,6 @@ def test_main_takes_the_flag_before_anything_is_queued(
 ) -> None:
     """Asking leaves no entry behind: the map is as it was after the call."""
     root = _repo(tmp_path)
-    assert commit_kata.main([str(root), "--in-gate", "--json"]) == 0
-    assert capsys.readouterr().out.strip() == "[]"
-    assert not (root / ".git" / "mtools" / "commit.counts").exists()
+    That(commit_kata.main([str(root), "--in-gate", "--json"])).equals(0)
+    That(capsys.readouterr().out.strip()).equals("[]")
+    holds(not (root / ".git" / "mtools" / "commit.counts").exists())

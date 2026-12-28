@@ -7,6 +7,8 @@ from __future__ import annotations
 import io
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import pycheck_census, pycheck_cli, scratch
 
 if TYPE_CHECKING:
@@ -19,7 +21,7 @@ def _git(root: Path, *args: str) -> None:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
 
 
 def _repo(root: Path) -> None:
@@ -56,14 +58,14 @@ def test_changed_python_names_modified_added_and_renamed_files_not_deleted_ones(
     (tmp_path / "f.txt").write_text("changed\n", encoding="utf-8")
     _git(tmp_path, "mv", "c.py", "d.py")
     _git(tmp_path, "rm", "-q", "e.py")
-    assert pycheck_census.changed_python(tmp_path) == ["a.py", "b.py", "d.py"]
+    That(pycheck_census.changed_python(tmp_path)).equals(["a.py", "b.py", "d.py"])
 
 
 def test_a_clean_tree_has_no_changed_files_and_a_non_repository_is_none(tmp_path: Path) -> None:
     """Nothing changed is an empty list; git refusing is None, never the same thing."""
-    assert pycheck_census.changed_python(tmp_path) is None
+    That(pycheck_census.changed_python(tmp_path)).is_same(None)
     _repo(tmp_path)
-    assert pycheck_census.changed_python(tmp_path) == []
+    That(pycheck_census.changed_python(tmp_path)).equals([])
 
 
 def test_a_refusal_outranks_not_checked_which_outranks_a_clean_run(tmp_path: Path) -> None:
@@ -74,17 +76,17 @@ def test_a_refusal_outranks_not_checked_which_outranks_a_clean_run(tmp_path: Pat
     admitted = pycheck_cli.EXIT_ADMITTED
     refused = pycheck_cli.EXIT_REFUSED
     unjudged = pycheck_cli.EXIT_NOT_CHECKED
-    assert changed(tmp_path, lambda _r: names, _verdict(admitted), out, err) == admitted
-    assert changed(tmp_path, lambda _r: names, _verdict(refused), out, err) == refused
-    assert changed(tmp_path, lambda _r: names, _verdict(unjudged), out, err) == unjudged
+    That(changed(tmp_path, lambda _r: names, _verdict(admitted), out, err)).equals(admitted)
+    That(changed(tmp_path, lambda _r: names, _verdict(refused), out, err)).equals(refused)
+    That(changed(tmp_path, lambda _r: names, _verdict(unjudged), out, err)).equals(unjudged)
 
 
 def test_no_changed_files_is_stated_and_git_failing_is_not_checked(tmp_path: Path) -> None:
     """An empty change set says so and exits zero; an unreadable one exits three on stderr."""
     out, err = io.StringIO(), io.StringIO()
     admitted = _verdict(pycheck_cli.EXIT_ADMITTED)
-    assert pycheck_cli.check_changed(tmp_path, lambda _r: [], admitted, out, err) == 0
-    assert "no changed Python files" in out.getvalue()
+    That(pycheck_cli.check_changed(tmp_path, lambda _r: [], admitted, out, err)).equals(0)
+    Having(out.getvalue()).contains("no changed Python files")
     code = pycheck_cli.check_changed(tmp_path, lambda _r: None, admitted, out, err)
-    assert code == pycheck_cli.EXIT_NOT_CHECKED
-    assert "not checked" in err.getvalue()
+    That(code).equals(pycheck_cli.EXIT_NOT_CHECKED)
+    Having(err.getvalue()).contains("not checked")

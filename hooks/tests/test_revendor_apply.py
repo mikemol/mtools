@@ -15,6 +15,8 @@ import tarfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.hooks import revendor, revendor_apply
 from mikemol.hooks.revendor_apply import Target
 
@@ -130,27 +132,27 @@ def test_apply_builds_checks_and_swaps_both_dists(tmp_path: Path) -> None:
     """The control: new wheels carry the local version, old ones go, pins move, lock then sync."""
     target = _repo(tmp_path)
     world = _World()
-    assert revendor_apply.apply(world, target) is None
+    That(revendor_apply.apply(world, target)).is_same(None)
     wheels = target.repo / "vendor" / "wheels"
-    assert sorted(p.name for p in wheels.iterdir()) == sorted(
-        revendor.wheel_name(d, NEW) for d in revendor.DISTS
+    That(sorted(p.name for p in wheels.iterdir())).equals(
+        sorted(revendor.wheel_name(d, NEW) for d in revendor.DISTS)
     )
     built = (wheels / revendor.wheel_name("hooks", NEW)).read_text(encoding="utf-8")
-    assert f'version = "0.1.0+g{NEW}"' in built
-    assert revendor.pinned_shorts((target.repo / "pyproject.toml").read_text("utf-8")) == {NEW}
+    Having(built).contains(f'version = "0.1.0+g{NEW}"')
+    That(revendor.pinned_shorts((target.repo / "pyproject.toml").read_text("utf-8"))).equals({NEW})
     steps = [" ".join(c[:2]) for c in world.calls]
-    assert steps.index("uv lock") < steps.index("uv sync")
-    assert steps.index("uv pip") < steps.index("git rm") < steps.index("uv lock")
+    holds(steps.index("uv lock") < steps.index("uv sync"))
+    holds(steps.index("uv pip") < steps.index("git rm") < steps.index("uv lock"))
 
 
 def test_the_checksums_are_those_of_the_wheels_in_the_tree(tmp_path: Path) -> None:
     """The record for vendor/wheels/README.md hashes what is on disk, not what was built."""
     target = _repo(tmp_path)
-    assert revendor_apply.apply(_World(), target) is None
+    That(revendor_apply.apply(_World(), target)).is_same(None)
     sums = revendor_apply.checksums(target)
     path = target.repo / "vendor" / "wheels" / revendor.wheel_name("pathsforward", NEW)
-    assert sums["pathsforward"] == hashlib.sha256(path.read_bytes()).hexdigest()
-    assert set(sums) == set(revendor.DISTS)
+    That(sums["pathsforward"]).equals(hashlib.sha256(path.read_bytes()).hexdigest())
+    That(set(sums)).equals(set(revendor.DISTS))
 
 
 def _repo_with_the_fence(tmp_path: Path) -> Target:
@@ -175,64 +177,64 @@ def test_a_vendored_fence_is_rebuilt_swapped_and_checksummed_with_the_pair(
 ) -> None:
     """mtools:W1031: the fence wheel is built at the commit, the old one goes, the pin moves."""
     target = _repo_with_the_fence(tmp_path)
-    assert revendor_apply.apply(_World(), target) is None
+    That(revendor_apply.apply(_World(), target)).is_same(None)
     wheels = target.repo / "vendor" / "wheels"
-    assert sorted(p.name for p in wheels.iterdir()) == sorted(
-        revendor.wheel_name(d, NEW) for d in target.dists
+    That(sorted(p.name for p in wheels.iterdir())).equals(
+        sorted(revendor.wheel_name(d, NEW) for d in target.dists)
     )
     text = (target.repo / "pyproject.toml").read_text(encoding="utf-8")
-    assert revendor.pinned_shorts(text) == {NEW}
-    assert set(revendor_apply.checksums(target)) == {"hooks", "pathsforward", "fence"}
+    That(revendor.pinned_shorts(text)).equals({NEW})
+    That(set(revendor_apply.checksums(target))).equals({"hooks", "pathsforward", "fence"})
 
 
 def test_a_dirty_tree_is_refused_before_anything_is_built(tmp_path: Path) -> None:
     """Uncommitted changes to the files a re-vendor writes stop it before git archive runs."""
     target = _repo(tmp_path)
     world = _World(status=" M uv.lock\n")
-    assert "uncommitted" in (revendor_apply.apply(world, target) or "")
-    assert not any("archive" in c for c in world.calls)
-    assert _untouched(target)
+    Having(revendor_apply.apply(world, target) or "").contains("uncommitted")
+    holds(not any("archive" in c for c in world.calls))
+    needed(_untouched(target))
 
 
 def test_a_writer_that_reads_the_queue_differently_stops_the_swap(tmp_path: Path) -> None:
     """Both hashes are named and the repo is exactly as it was."""
     target = _repo(tmp_path)
     why = revendor_apply.apply(_World(new_hash="v2:2222"), target) or ""
-    assert LIVE_HASH in why
-    assert "v2:2222" in why
-    assert _untouched(target)
+    Having(why).contains(LIVE_HASH)
+    Having(why).contains("v2:2222")
+    needed(_untouched(target))
 
 
 def test_a_live_writer_that_gives_no_hash_stops_the_swap(tmp_path: Path) -> None:
     """An empty live hash can equal nothing: a writer that fails is not a match."""
     target = _repo(tmp_path)
     why = revendor_apply.apply(_World(live_hash="", new_hash=""), target)
-    assert why is not None
-    assert "reads the queue differently" in why
-    assert _untouched(target)
+    why = present(why)
+    Having(why).contains("reads the queue differently")
+    needed(_untouched(target))
 
 
 def test_a_failed_build_names_the_dist_and_leaves_the_repo(tmp_path: Path) -> None:
     """A failing build says which exit and writes nothing into the repo."""
     target = _repo(tmp_path)
     why = revendor_apply.apply(_World(failing=frozenset({"uv build"})), target) or ""
-    assert "uv build hooks failed (exit 3)" in why
-    assert _untouched(target)
+    Having(why).contains("uv build hooks failed (exit 3)")
+    needed(_untouched(target))
 
 
 def test_an_archived_pyproject_without_the_version_is_refused(tmp_path: Path) -> None:
     """No 0.1.0 line means a refusal naming the dist, not a wheel with the wrong version."""
     target = _repo(tmp_path)
     why = revendor_apply.apply(_World(archived='version = "0.2.0"\n'), target) or ""
-    assert "hooks/pyproject.toml has no version 0.1.0" in why
-    assert _untouched(target)
+    Having(why).contains("hooks/pyproject.toml has no version 0.1.0")
+    needed(_untouched(target))
 
 
 def test_a_failed_lock_is_named(tmp_path: Path) -> None:
     """Past the swap the failure is reported by step: the lock, not a generic error."""
     target = _repo(tmp_path)
     why = revendor_apply.apply(_World(failing=frozenset({"uv lock"})), target) or ""
-    assert "uv lock failed (exit 3)" in why
+    Having(why).contains("uv lock failed (exit 3)")
 
 
 def test_without_sync_the_lock_runs_and_the_sync_never_does(tmp_path: Path) -> None:
@@ -240,21 +242,21 @@ def test_without_sync_the_lock_runs_and_the_sync_never_does(tmp_path: Path) -> N
     base = _repo(tmp_path)
     target = Target(base.repo, base.mtools, base.sha, base.writer, base.dists, sync=False)
     world = _World()
-    assert revendor_apply.apply(world, target) is None
+    That(revendor_apply.apply(world, target)).is_same(None)
     steps = [" ".join(c[:2]) for c in world.calls]
-    assert "uv lock" in steps
-    assert "uv sync" not in steps
-    assert revendor.pinned_shorts((target.repo / "pyproject.toml").read_text("utf-8")) == {NEW}
+    Having(steps).contains("uv lock")
+    Having(steps).lacks("uv sync")
+    That(revendor.pinned_shorts((target.repo / "pyproject.toml").read_text("utf-8"))).equals({NEW})
 
 
 def test_the_plan_warns_that_the_sync_removes_packages_and_names_the_way_out() -> None:
     """The plan's own sync line says what it does to .venv; --no-sync says it leaves it alone."""
     synced = revendor.plan_lines(SHA, {OLD}, "mtools")
     quiet = revendor.plan_lines(SHA, {OLD}, "mtools", how=(False, "g"))
-    assert any("REMOVES every package not named in uv.lock" in line for line in synced)
-    assert any("--no-sync" in line and "sync --frozen" in line for line in synced)
-    assert not any("sync --frozen" in line for line in quiet)
-    assert any(".venv is left exactly as it is" in line for line in quiet)
+    needed(any("REMOVES every package not named in uv.lock" in line for line in synced))
+    needed(any("--no-sync" in line and "sync --frozen" in line for line in synced))
+    holds(not any("sync --frozen" in line for line in quiet))
+    needed(any(".venv is left exactly as it is" in line for line in quiet))
 
 
 NEMIK_OLD = "b5db3c4"
@@ -284,20 +286,20 @@ def test_nemiks_layout_moves_pyproject_module_bazel_and_the_sums(tmp_path: Path)
     """W1449: six tag-less wheels, both files moved, the comment too, SHA256SUMS rewritten."""
     target = _nemik_repo(tmp_path)
     world = _World()
-    assert revendor_apply.apply(world, target) is None
+    That(revendor_apply.apply(world, target)).is_same(None)
     wheels = target.repo / "vendor" / "wheels"
     new = sorted(revendor.wheel_name(d, NEW, "") for d in NEMIK_DISTS)
-    assert sorted(p.name for p in wheels.glob("*.whl")) == new
+    That(sorted(p.name for p in wheels.glob("*.whl"))).equals(new)
     for name in ("pyproject.toml", "MODULE.bazel"):
         text = (target.repo / name).read_text(encoding="utf-8")
-        assert revendor.pinned_shorts(text) == {NEW}
-        assert NEMIK_OLD not in text
-    assert "mtools 3142177" in (target.repo / "MODULE.bazel").read_text(encoding="utf-8")
+        That(revendor.pinned_shorts(text)).equals({NEW})
+        Having(text).lacks(NEMIK_OLD)
+    Having((target.repo / "MODULE.bazel").read_text(encoding="utf-8")).contains("mtools 3142177")
     sums = (wheels / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
-    assert [line.split("  ./")[1] for line in sums] == new
+    That([line.split("  ./")[1] for line in sums]).equals(new)
     for line in sums:
         digest, name = line.split("  ./")
-        assert digest == hashlib.sha256((wheels / name).read_bytes()).hexdigest()
+        That(digest).equals(hashlib.sha256((wheels / name).read_bytes()).hexdigest())
 
 
 def test_the_new_wheels_and_the_sums_are_force_added_after_the_old_are_removed(
@@ -306,15 +308,15 @@ def test_the_new_wheels_and_the_sums_are_force_added_after_the_old_are_removed(
     """The wheels directory ignores everything: git add -f stages the new wheels and the sums."""
     target = _nemik_repo(tmp_path)
     world = _World()
-    assert revendor_apply.apply(world, target) is None
+    That(revendor_apply.apply(world, target)).is_same(None)
     adds = [call for call in world.calls if call[:3] == ["git", "add", "-f"]]
-    assert len(adds) == 1
+    That(len(adds)).equals(1)
     staged = adds[0][4:]
-    assert "vendor/wheels/SHA256SUMS" in staged
-    assert len(staged) == len(NEMIK_DISTS) + 1
+    Having(staged).contains("vendor/wheels/SHA256SUMS")
+    That(len(staged)).equals(len(NEMIK_DISTS) + 1)
     removed = [call[-1] for call in world.calls if call[:2] == ["git", "rm"]]
-    assert sorted(removed) == sorted(
-        f"vendor/wheels/{revendor.wheel_name(d, NEMIK_OLD, '')}" for d in NEMIK_DISTS
+    That(sorted(removed)).equals(
+        sorted(f"vendor/wheels/{revendor.wheel_name(d, NEMIK_OLD, '')}" for d in NEMIK_DISTS)
     )
 
 
@@ -336,27 +338,27 @@ def test_a_row_spelled_with_the_other_tag_is_rewritten_to_the_repos_spelling(
 ) -> None:
     """W2250: every pinned path names the file the swap wrote, with no stray `g`."""
     target = _mixed_tag_repo(tmp_path)
-    assert revendor_apply.apply(_World(), target) is None
+    That(revendor_apply.apply(_World(), target)).is_same(None)
     wheels = target.repo / "vendor" / "wheels"
     for name in ("pyproject.toml", "MODULE.bazel"):
         text = (target.repo / name).read_text(encoding="utf-8")
-        assert "+g" not in text
-        assert revendor.pinned_shorts(text) == {NEW}
-        assert set(revendor.pinned_files(text)) <= {p.name for p in wheels.iterdir()}
+        Having(text).lacks("+g")
+        That(revendor.pinned_shorts(text)).equals({NEW})
+        holds(set(revendor.pinned_files(text)) <= {p.name for p in wheels.iterdir()})
 
 
 def test_the_old_wheel_spelled_with_the_other_tag_is_removed_too(tmp_path: Path) -> None:
     """W2251: the superseded `+g` wheel does not stay behind in vendor/wheels."""
     target = _mixed_tag_repo(tmp_path)
-    assert revendor_apply.apply(_World(), target) is None
+    That(revendor_apply.apply(_World(), target)).is_same(None)
     wheels = target.repo / "vendor" / "wheels"
-    assert sorted(p.name for p in wheels.glob("*.whl")) == sorted(
-        revendor.wheel_name(d, NEW, "") for d in NEMIK_DISTS
+    That(sorted(p.name for p in wheels.glob("*.whl"))).equals(
+        sorted(revendor.wheel_name(d, NEW, "") for d in NEMIK_DISTS)
     )
 
 
 def test_a_repo_with_no_sums_file_gets_none(tmp_path: Path) -> None:
     """The control: luthen's layout has no SHA256SUMS, and none appears."""
     target = _repo(tmp_path)
-    assert revendor_apply.apply(_World(), target) is None
-    assert not (target.repo / "vendor" / "wheels" / "SHA256SUMS").exists()
+    That(revendor_apply.apply(_World(), target)).is_same(None)
+    holds(not (target.repo / "vendor" / "wheels" / "SHA256SUMS").exists())

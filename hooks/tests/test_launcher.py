@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import commit_kata, launcher
 
@@ -27,9 +28,9 @@ def test_a_bazel_venv_committing_another_repo_is_noticed_with_the_pin_line(tmp_p
     other.mkdir()
     for prefix in (_BAZEL_OUT, _LINK):
         said = launcher.notice(prefix, other, {})
-        assert said is not None
-        assert "committing other" in said
-        assert launcher.SPEC in said
+        said = present(said)
+        Having(said).contains("committing other")
+        Having(said).contains(launcher.SPEC)
 
 
 def test_a_bazel_venv_that_carries_the_hooks_wheel_is_not_noticed(tmp_path: Path) -> None:
@@ -41,25 +42,25 @@ def test_a_bazel_venv_that_carries_the_hooks_wheel_is_not_noticed(tmp_path: Path
     (farm / "lib" / "python3.13" / "site-packages" / "mikemol").mkdir(parents=True)
     packages = wheel / "lib" / "python3.13" / "site-packages"
     (packages / "mikemol_hooks-0.1.0+57b9f2a.dist-info").mkdir(parents=True)
-    assert launcher.notice(str(farm), other, {}) is not None
-    assert launcher.notice(str(wheel), other, {}) is None
-    assert launcher.wheel_installed(str(wheel))
-    assert not launcher.wheel_installed(str(farm))
+    present(launcher.notice(str(farm), other, {}))
+    That(launcher.notice(str(wheel), other, {})).is_same(None)
+    needed(launcher.wheel_installed(str(wheel)))
+    holds(not launcher.wheel_installed(str(farm)))
 
 
 def test_the_repos_own_venv_and_the_mtools_tree_are_not_noticed(tmp_path: Path) -> None:
     """An installed pin is the sound path, and mtools's own tree is what the launcher follows."""
     other = tmp_path / "other"
     other.mkdir()
-    assert launcher.notice(_OWN, other, {}) is None
-    assert launcher.notice(_BAZEL_OUT, _mtools(tmp_path / "t"), {}) is None
+    That(launcher.notice(_OWN, other, {})).is_same(None)
+    That(launcher.notice(_BAZEL_OUT, _mtools(tmp_path / "t"), {})).is_same(None)
 
 
 def test_a_bazel_test_is_not_noticed_whatever_its_prefix(tmp_path: Path) -> None:
     """A test run under bazel sets TEST_SRCDIR; its commits are the gate's, not a user's."""
     other = tmp_path / "other"
     other.mkdir()
-    assert launcher.notice(_BAZEL_OUT, other, {launcher.TEST_ENV: "/x"}) is None
+    That(launcher.notice(_BAZEL_OUT, other, {launcher.TEST_ENV: "/x"})).is_same(None)
 
 
 def test_announce_writes_the_notice_and_a_clean_launcher_writes_nothing(tmp_path: Path) -> None:
@@ -68,11 +69,11 @@ def test_announce_writes_the_notice_and_a_clean_launcher_writes_nothing(tmp_path
     other.mkdir()
     out = io.StringIO()
     launcher.announce(_LINK, other, {}, out)
-    assert out.getvalue().startswith("mikemol-commit: NOTICE")
-    assert out.getvalue().endswith("\n")
+    needed(out.getvalue().startswith("mikemol-commit: NOTICE"))
+    needed(out.getvalue().endswith("\n"))
     quiet = io.StringIO()
     launcher.announce(_OWN, other, {}, quiet)
-    assert not quiet.getvalue()
+    holds(not quiet.getvalue())
 
 
 def test_resolving_a_repository_notices_the_launcher_on_stderr(
@@ -82,8 +83,8 @@ def test_resolving_a_repository_notices_the_launcher_on_stderr(
     other = tmp_path / "other"
     other.mkdir()
     monkeypatch.setattr(sys, "prefix", _LINK)
-    assert commit_kata.resolve_root(str(other), {}) == other.resolve()
-    assert "NOTICE, committing other" in capsys.readouterr().err
+    That(commit_kata.resolve_root(str(other), {})).equals(other.resolve())
+    Having(capsys.readouterr().err).contains("NOTICE, committing other")
     monkeypatch.setattr(sys, "prefix", _OWN)
     commit_kata.resolve_root(str(other), {})
-    assert not capsys.readouterr().err
+    holds(not capsys.readouterr().err)

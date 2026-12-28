@@ -8,6 +8,8 @@ import io
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, instance
+
 from mikemol.hooks import (
     project_root,
     pycheck,
@@ -98,28 +100,28 @@ def test_a_refused_file_prints_the_whole_report_and_exits_one(tmp_path: Path) ->
     """The unclipped report goes to stdout and the exit code is the refusal's."""
     out, err = io.StringIO(), io.StringIO()
     code = pycheck_cli.check(_file(tmp_path), _refuses, _governed, out, err)
-    assert code == pycheck_cli.EXIT_REFUSED
-    assert REPORT in out.getvalue()
-    assert not err.getvalue()
+    That(code).equals(pycheck_cli.EXIT_REFUSED)
+    Having(out.getvalue()).contains(REPORT)
+    holds(not err.getvalue())
 
 
 def test_an_admitted_file_says_so_and_exits_zero(tmp_path: Path) -> None:
     """Admission is stated, with the per-file bound, and exits zero."""
     out, err = io.StringIO(), io.StringIO()
     code = pycheck_cli.check(_file(tmp_path), _admits, _governed, out, err)
-    assert code == pycheck_cli.EXIT_ADMITTED
-    assert "admitted" in out.getvalue()
-    assert "this file alone" in out.getvalue()
-    assert not err.getvalue()
+    That(code).equals(pycheck_cli.EXIT_ADMITTED)
+    Having(out.getvalue()).contains("admitted")
+    Having(out.getvalue()).contains("this file alone")
+    holds(not err.getvalue())
 
 
 def test_no_verdict_is_not_checked_and_never_clean(tmp_path: Path) -> None:
     """A checker that could not run exits three and names the reason on stderr."""
     out, err = io.StringIO(), io.StringIO()
     code = pycheck_cli.check(_file(tmp_path), _cannot, _governed, out, err)
-    assert code == pycheck_cli.EXIT_NOT_CHECKED
-    assert "ruff is absent" in err.getvalue()
-    assert not out.getvalue()
+    That(code).equals(pycheck_cli.EXIT_NOT_CHECKED)
+    Having(err.getvalue()).contains("ruff is absent")
+    holds(not out.getvalue())
 
 
 def test_a_file_in_no_project_is_not_checked_even_though_analyze_would_admit_it(
@@ -128,26 +130,26 @@ def test_a_file_in_no_project_is_not_checked_even_though_analyze_would_admit_it(
     """The hook's admit-what-is-not-mine answer must not read as clean to a person asking."""
     out, err = io.StringIO(), io.StringIO()
     code = pycheck_cli.check(_file(tmp_path), _admits, _ungoverned, out, err)
-    assert code == pycheck_cli.EXIT_NOT_CHECKED
-    assert "no governing project" in err.getvalue()
-    assert not out.getvalue()
+    That(code).equals(pycheck_cli.EXIT_NOT_CHECKED)
+    Having(err.getvalue()).contains("no governing project")
+    holds(not out.getvalue())
 
 
 def test_a_missing_file_is_not_checked(tmp_path: Path) -> None:
     """An unreadable path exits three and says it was not checked."""
     out, err = io.StringIO(), io.StringIO()
     code = pycheck_cli.check(tmp_path / "absent.py", _admits, _governed, out, err)
-    assert code == pycheck_cli.EXIT_NOT_CHECKED
-    assert "not checked" in err.getvalue()
+    That(code).equals(pycheck_cli.EXIT_NOT_CHECKED)
+    Having(err.getvalue()).contains("not checked")
 
 
 def test_main_accepts_exactly_the_flag_and_a_path(capsys: pytest.CaptureFixture[str]) -> None:
     """Anything but one flag and its argument is a usage error, exit two, naming both modes."""
     for argv in ([], ["--check-file"], ["PATH"], ["--check-file", "a", "b"], ["--other", "a"]):
-        assert pycheck_cli.main(argv) == pycheck_cli.EXIT_USAGE
+        That(pycheck_cli.main(argv)).equals(pycheck_cli.EXIT_USAGE)
     usage = capsys.readouterr().err
-    assert "--check-file PATH" in usage
-    assert "--census ROOT" in usage
+    Having(usage).contains("--check-file PATH")
+    Having(usage).contains("--census ROOT")
 
 
 def test_ratchet_with_no_baselines_judges_nothing_and_cannot_run(
@@ -155,8 +157,8 @@ def test_ratchet_with_no_baselines_judges_nothing_and_cannot_run(
 ) -> None:
     """`--ratchet ROOT` on a root with no committed baselines is not checked, never clean."""
     cannot_run = 7  # the exit table's CANNOT_RUN, an instrument fault
-    assert pycheck_cli.main(["--ratchet", str(tmp_path)]) == cannot_run
-    assert "none judged" in capsys.readouterr().err
+    That(pycheck_cli.main(["--ratchet", str(tmp_path)])).equals(cannot_run)
+    Having(capsys.readouterr().err).contains("none judged")
 
 
 _CLEARED = 11
@@ -192,10 +194,10 @@ def test_each_rewrite_flag_runs_its_own_rewriter_on_the_resolved_target(
     monkeypatch.setattr("mikemol.hooks.pycheck_format.format_file", format_file)
     monkeypatch.setattr("mikemol.hooks.pycheck_clear.clear_ledger", clear_ledger)
     target = tmp_path / "x.py"
-    assert pycheck_cli.main(["--clear", str(target)]) == _CLEARED
-    assert pycheck_cli.main(["--format", str(target)]) == _FORMATTED
-    assert pycheck_cli.main(["--clear-ledger", str(tmp_path)]) == _LEDGERED
-    assert calls == [("clear", target), ("format", target), ("ledger", tmp_path)]
+    That(pycheck_cli.main(["--clear", str(target)])).equals(_CLEARED)
+    That(pycheck_cli.main(["--format", str(target)])).equals(_FORMATTED)
+    That(pycheck_cli.main(["--clear-ledger", str(tmp_path)])).equals(_LEDGERED)
+    That(calls).equals([("clear", target), ("format", target), ("ledger", tmp_path)])
 
 
 def test_check_by_hand_hands_the_real_gate_project_lookup_and_streams_to_check(
@@ -216,8 +218,8 @@ def test_check_by_hand_hands_the_real_gate_project_lookup_and_streams_to_check(
 
     monkeypatch.setattr(pycheck_cli, "check", check)
     target = tmp_path / "x.py"
-    assert pycheck_cli.main(["--check-file", str(target)]) == _CLEARED
-    assert seen == [(target, True, True, True, True)]
+    That(pycheck_cli.main(["--check-file", str(target)])).equals(_CLEARED)
+    That(seen).equals([(target, True, True, True, True)])
 
 
 def test_clear_by_hand_composes_the_real_formatter_fixer_and_gate(
@@ -229,7 +231,7 @@ def test_clear_by_hand_composes_the_real_formatter_fixer_and_gate(
 
     def clear(path: Path, steps: object, out: object, err: object) -> int:
         del path, out, err
-        assert isinstance(steps, Steps)
+        steps = instance(steps, Steps)
         steps_seen.append(steps)
         return _CLEARED
 
@@ -241,12 +243,12 @@ def test_clear_by_hand_composes_the_real_formatter_fixer_and_gate(
     monkeypatch.setattr("mikemol.hooks.pycheck_clear.clear", clear)
     monkeypatch.setattr(pycheck_cli, "check", check)
     target = tmp_path / "x.py"
-    assert pycheck_cli.main(["--clear", str(target)]) == _CLEARED
+    That(pycheck_cli.main(["--clear", str(target)])).equals(_CLEARED)
     (steps,) = steps_seen
-    assert steps.format_text is pycheck_format.format_text
-    assert steps.fix_text is pycheck_clear.fix_text
-    assert steps.check(target) == _LEDGERED
-    assert checked == [target]
+    That(steps.format_text).is_same(pycheck_format.format_text)
+    That(steps.fix_text).is_same(pycheck_clear.fix_text)
+    That(steps.check(target)).equals(_LEDGERED)
+    That(checked).equals([target])
 
 
 def test_install_by_hand_resolves_the_draft_and_keeps_the_destination_absolute(
@@ -257,7 +259,7 @@ def test_install_by_hand_resolves_the_draft_and_keeps_the_destination_absolute(
 
     def install(src: Path, dest: Path, gate: object, out: object, err: object) -> int:
         del out, err
-        assert isinstance(gate, Gate)
+        gate = instance(gate, Gate)
         real = (gate.analyze is pycheck.analyze, gate.format_text is pycheck_format.format_text)
         seen.append((src, dest, *real))
         return _CLEARED
@@ -265,8 +267,8 @@ def test_install_by_hand_resolves_the_draft_and_keeps_the_destination_absolute(
     monkeypatch.setattr("mikemol.hooks.pycheck_install.install", install)
     monkeypatch.chdir(tmp_path)
     draft = tmp_path / "draft.py"
-    assert pycheck_cli.main([pycheck_cli.INSTALL_FLAG, "draft.py", "out/x.py"]) == _CLEARED
-    assert seen == [(draft.resolve(), tmp_path / "out" / "x.py", True, True)]
+    That(pycheck_cli.main([pycheck_cli.INSTALL_FLAG, "draft.py", "out/x.py"])).equals(_CLEARED)
+    That(seen).equals([(draft.resolve(), tmp_path / "out" / "x.py", True, True)])
 
 
 def test_the_ledger_names_are_the_ledger_keys_sorted_and_no_ledger_clears_nothing(
@@ -280,9 +282,9 @@ def test_the_ledger_names_are_the_ledger_keys_sorted_and_no_ledger_clears_nothin
         return 0
 
     monkeypatch.setattr(pycheck_cli, "_clear_here", clear_here)
-    assert pycheck_cli.main(["--clear-ledger", str(tmp_path)]) == pycheck_cli.EXIT_NOT_CHECKED
-    assert not visited
+    That(pycheck_cli.main(["--clear-ledger", str(tmp_path)])).equals(pycheck_cli.EXIT_NOT_CHECKED)
+    holds(not visited)
     (tmp_path / ".claude").mkdir()
     (tmp_path / ".claude" / "debt-ledger.json").write_text('{"b.py": 2, "a.py": 1}', "utf-8")
-    assert pycheck_cli.main(["--clear-ledger", str(tmp_path)]) == 0
-    assert visited == [tmp_path / "a.py", tmp_path / "b.py"]
+    That(pycheck_cli.main(["--clear-ledger", str(tmp_path)])).equals(0)
+    That(visited).equals([tmp_path / "a.py", tmp_path / "b.py"])

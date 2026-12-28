@@ -20,6 +20,8 @@ import stat
 from pathlib import Path
 from typing import NamedTuple
 
+from mikemol.expect import That, holds, present
+
 from mikemol.hooks import runproc
 
 _PRE_COMMIT = """#!/bin/sh
@@ -85,7 +87,7 @@ def _run(
 
     """
     path = shutil.which(tool)
-    assert path is not None
+    path = present(path)
     return runproc.run([path, *args], cwd=cwd, env=_env(tmp_path, extra or {}))
 
 
@@ -97,7 +99,7 @@ def _git(tmp_path: Path, cwd: Path, *args: str, extra: dict[str, str] | None = N
 
     """
     done = _run(tmp_path, "git", cwd, list(args), extra)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout
 
 
@@ -120,11 +122,11 @@ def _snapshot(tmp_path: Path, real: Path, tree: str) -> Path:
     tarball = tmp_path / "snap.tar"
     scope = {"GIT_DIR": str(real / ".git")}
     archive = _run(tmp_path, "git", real, ["archive", "-o", str(tarball), tree], scope)
-    assert archive.returncode == 0, archive.stderr
+    That(archive.returncode).equals(0, archive.stderr)
     tar = shutil.which("tar")
-    assert tar is not None
+    tar = present(tar)
     unpacked = runproc.run([tar, "-x", "-C", str(snap), "-f", str(tarball)])
-    assert unpacked.returncode == 0, unpacked.stderr
+    That(unpacked.returncode).equals(0, unpacked.stderr)
     return snap
 
 
@@ -163,33 +165,33 @@ def _commit_isolated(tmp_path: Path) -> Scene:
 def test_the_commit_runs_and_head_moves_to_a_tree_without_the_peers_edit(tmp_path: Path) -> None:
     """The positive control: HEAD advances, holds this session's edit, and not the peer's."""
     scene = _commit_isolated(tmp_path)
-    assert scene.code == 0, scene.stderr
+    That(scene.code).equals(0, scene.stderr)
     head = _git(tmp_path, scene.real, "rev-parse", "HEAD").strip()
-    assert head != scene.head_before
-    assert _git(tmp_path, scene.real, "show", "HEAD:a.txt") == _EDITED
-    assert _git(tmp_path, scene.real, "show", "HEAD:b.txt") == _ORIGINAL
+    That(head).not_equals(scene.head_before)
+    That(_git(tmp_path, scene.real, "show", "HEAD:a.txt")).equals(_EDITED)
+    That(_git(tmp_path, scene.real, "show", "HEAD:b.txt")).equals(_ORIGINAL)
 
 
 def test_the_hook_ran_in_the_snapshot_where_the_worktree_equals_the_index(tmp_path: Path) -> None:
     """pre-commit saw the snapshot as its directory, a clean tree, and no real index lock."""
     scene = _commit_isolated(tmp_path)
     cwd, lock, tree = scene.probe.read_text(encoding="utf-8").split("\n")[:3]
-    assert cwd == str(scene.snap.resolve())
-    assert lock == "NOLOCK"
-    assert tree == "CLEAN"
+    That(cwd).equals(str(scene.snap.resolve()))
+    That(lock).equals("NOLOCK")
+    That(tree).equals("CLEAN")
 
 
 def test_the_real_worktree_and_index_are_untouched_and_no_lock_remains(tmp_path: Path) -> None:
     """The peer's unstaged edit survives; the real index is byte-identical; no lock is left."""
     scene = _commit_isolated(tmp_path)
-    assert (scene.real / "b.txt").read_text(encoding="utf-8") == _PEER
-    assert (scene.real / "a.txt").read_text(encoding="utf-8") == _EDITED
-    assert (scene.real / ".git" / "index").read_bytes() == scene.index_before
-    assert not (scene.real / ".git" / "index.lock").exists()
+    That((scene.real / "b.txt").read_text(encoding="utf-8")).equals(_PEER)
+    That((scene.real / "a.txt").read_text(encoding="utf-8")).equals(_EDITED)
+    That((scene.real / ".git" / "index").read_bytes()).equals(scene.index_before)
+    holds(not (scene.real / ".git" / "index.lock").exists())
 
 
 def test_post_commit_still_sees_the_real_git_dir(tmp_path: Path) -> None:
     """post-commit's `git rev-parse --git-dir` names the real repo, so push and witness hold."""
     scene = _commit_isolated(tmp_path)
     post = Path(f"{scene.probe}.post").read_text(encoding="utf-8").strip()
-    assert Path(post).resolve() == (scene.real / ".git").resolve()
+    That(Path(post).resolve()).equals((scene.real / ".git").resolve())

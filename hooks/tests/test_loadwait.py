@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, present
 
 from mikemol.hooks import loadwait
 
@@ -44,26 +45,26 @@ def test_a_commit_waits_until_the_load_falls_and_says_how_long() -> None:
     """The control: two high readings then a low one is two polls and a line saying so."""
     host = _Host([_HIGH, _HIGH, _LOW])
     line = loadwait.wait_for_load({loadwait.LOAD_ENV: LIMIT}, host.read, host.sleep)
-    assert host.slept == [loadwait.POLL_S, loadwait.POLL_S]
-    assert line is not None
-    assert "waited 40s" in line
-    assert "load fell" in line
+    That(host.slept).equals([loadwait.POLL_S, loadwait.POLL_S])
+    line = present(line)
+    Having(line).contains("waited 40s")
+    Having(line).contains("load fell")
 
 
 def test_nothing_is_asked_so_nothing_waits() -> None:
     """Unset or zero is off: no reading is even taken."""
     host = _Host([_HIGH])
-    assert loadwait.wait_for_load({}, host.read, host.sleep) is None
-    assert loadwait.wait_for_load({loadwait.LOAD_ENV: "0"}, host.read, host.sleep) is None
-    assert loadwait.wait_for_load({loadwait.LOAD_ENV: "soon"}, host.read, host.sleep) is None
-    assert host.slept == []
+    That(loadwait.wait_for_load({}, host.read, host.sleep)).is_same(None)
+    That(loadwait.wait_for_load({loadwait.LOAD_ENV: "0"}, host.read, host.sleep)).is_same(None)
+    That(loadwait.wait_for_load({loadwait.LOAD_ENV: "soon"}, host.read, host.sleep)).is_same(None)
+    That(host.slept).equals([])
 
 
 def test_a_load_already_under_the_limit_does_not_wait() -> None:
     """A quiet host is not delayed and prints nothing."""
     host = _Host([_LOW])
-    assert loadwait.wait_for_load({loadwait.LOAD_ENV: LIMIT}, host.read, host.sleep) is None
-    assert host.slept == []
+    That(loadwait.wait_for_load({loadwait.LOAD_ENV: LIMIT}, host.read, host.sleep)).is_same(None)
+    That(host.slept).equals([])
 
 
 def test_the_wait_is_bounded_and_the_commit_goes_ahead_saying_so() -> None:
@@ -71,9 +72,9 @@ def test_the_wait_is_bounded_and_the_commit_goes_ahead_saying_so() -> None:
     host = _Host([_HIGH])
     env = {loadwait.LOAD_ENV: LIMIT, loadwait.WAIT_ENV: "60"}
     line = loadwait.wait_for_load(env, host.read, host.sleep)
-    assert len(host.slept) == 60 // loadwait.POLL_S
-    assert line is not None
-    assert "going ahead anyway" in line
+    That(len(host.slept)).equals(60 // loadwait.POLL_S)
+    line = present(line)
+    Having(line).contains("going ahead anyway")
 
 
 def test_the_load_is_the_first_field_of_the_hosts_load_file(
@@ -83,7 +84,7 @@ def test_the_load_is_the_first_field_of_the_hosts_load_file(
     loadavg = tmp_path / "loadavg"
     loadavg.write_text("12.50 3.00 1.00 2/300 4242\n", encoding="utf-8")
     monkeypatch.setattr(loadwait, "_LOADAVG", loadavg)
-    assert loadwait.read_load() == _ONE_MINUTE
+    That(loadwait.read_load()).equals(_ONE_MINUTE)
 
 
 @pytest.mark.parametrize("text", ["", "\n", "busy 1 2\n"])
@@ -94,13 +95,13 @@ def test_a_load_file_that_says_nothing_readable_reads_as_idle(
     loadavg = tmp_path / "loadavg"
     loadavg.write_text(text, encoding="utf-8")
     monkeypatch.setattr(loadwait, "_LOADAVG", loadavg)
-    assert not loadwait.read_load()
+    holds(not loadwait.read_load())
 
 
 def test_a_missing_load_file_reads_as_idle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A host with no load file reads as 0.0."""
     monkeypatch.setattr(loadwait, "_LOADAVG", tmp_path / "absent")
-    assert not loadwait.read_load()
+    holds(not loadwait.read_load())
 
 
 class _Broken:

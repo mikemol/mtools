@@ -5,6 +5,7 @@
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.hooks import pycheck_cli, pycheck_ratchet, pycheck_ratchet_run
 
@@ -22,8 +23,8 @@ def test_a_crashed_tool_judges_nothing_names_it_and_cannot_run(
 
     tools = pycheck_ratchet.Tools(crashed, crashed, pycheck_ratchet_run.disk)
     monkeypatch.setattr(pycheck_ratchet_run, "real", lambda: tools)
-    assert pycheck_cli.main(["--ratchet", str(tmp_path)]) == pycheck_ratchet.EXIT_NOT_CHECKED
-    assert "ruff exited 2; nothing judged" in capsys.readouterr().err
+    That(pycheck_cli.main(["--ratchet", str(tmp_path)])).equals(pycheck_ratchet.EXIT_NOT_CHECKED)
+    Having(capsys.readouterr().err).contains("ruff exited 2; nothing judged")
 
 
 def test_init_then_write_through_the_flags_make_and_keep_the_baselines(
@@ -33,8 +34,8 @@ def test_init_then_write_through_the_flags_make_and_keep_the_baselines(
     tools = pycheck_ratchet.Tools(lambda _root: "[]", lambda _root: "", pycheck_ratchet_run.disk)
     monkeypatch.setattr(pycheck_ratchet_run, "real", lambda: tools)
     root = str(tmp_path)
-    assert pycheck_cli.main(["--ratchet", root, "--init"]) == 0
-    assert (tmp_path / pycheck_ratchet.RUFF_BASELINE).read_text(encoding="utf-8") == "{}\n"
-    assert pycheck_cli.main(["--ratchet", root, "--init"]) == 1
-    assert pycheck_cli.main(["--ratchet", root, "--write"]) == 0
-    assert pycheck_cli.main(["--ratchet", root]) == 0
+    That(pycheck_cli.main(["--ratchet", root, "--init"])).equals(0)
+    That((tmp_path / pycheck_ratchet.RUFF_BASELINE).read_text(encoding="utf-8")).equals("{}\n")
+    That(pycheck_cli.main(["--ratchet", root, "--init"])).equals(1)
+    That(pycheck_cli.main(["--ratchet", root, "--write"])).equals(0)
+    That(pycheck_cli.main(["--ratchet", root])).equals(0)

@@ -8,6 +8,8 @@ import io
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import entry, hook_argv, pycheck_advise, pycheck_closure
 
 if TYPE_CHECKING:
@@ -64,10 +66,10 @@ def test_an_edited_python_file_with_unclean_imports_gets_the_advisory(tmp_path: 
     """The context goes out as PostToolUse additionalContext and the exit code is zero."""
     target = _project(tmp_path)
     out = io.StringIO()
-    assert pycheck_advise.run(_payload("Edit", target), {}, _plans, out) == 0
+    That(pycheck_advise.run(_payload("Edit", target), {}, _plans, out)).equals(0)
     decision = out.getvalue()
-    assert '"hookEventName": "PostToolUse"' in decision
-    assert "lib/b.py (12)" in decision
+    Having(decision).contains('"hookEventName": "PostToolUse"')
+    Having(decision).contains("lib/b.py (12)")
 
 
 def test_anything_but_a_python_edit_says_nothing(tmp_path: Path) -> None:
@@ -82,8 +84,8 @@ def test_anything_but_a_python_edit_says_nothing(tmp_path: Path) -> None:
         {"tool_name": "Edit"},
     ):
         out = io.StringIO()
-        assert pycheck_advise.run(record, {}, _plans, out) == 0
-        assert not out.getvalue()
+        That(pycheck_advise.run(record, {}, _plans, out)).equals(0)
+        holds(not out.getvalue())
 
 
 def test_a_file_in_no_project_says_nothing(tmp_path: Path) -> None:
@@ -91,8 +93,8 @@ def test_a_file_in_no_project_says_nothing(tmp_path: Path) -> None:
     loose = tmp_path / "loose.py"
     loose.write_text("x = 1\n", encoding="utf-8")
     out = io.StringIO()
-    assert pycheck_advise.run(_payload("Write", loose), {}, _plans, out) == 0
-    assert not out.getvalue()
+    That(pycheck_advise.run(_payload("Write", loose), {}, _plans, out)).equals(0)
+    holds(not out.getvalue())
 
 
 def test_main_says_nothing_for_an_unreadable_payload(
@@ -100,8 +102,8 @@ def test_main_says_nothing_for_an_unreadable_payload(
 ) -> None:
     """A context hook has nothing to refuse, so junk on stdin is silence and exit zero."""
     monkeypatch.setattr(sys, "stdin", io.StringIO("not json"))
-    assert pycheck_advise.main() == 0
-    assert not capsys.readouterr().out
+    That(pycheck_advise.main()).equals(0)
+    holds(not capsys.readouterr().out)
 
 
 def test_the_console_entry_refuses_an_argument_before_reading_stdin(
@@ -109,5 +111,5 @@ def test_the_console_entry_refuses_an_argument_before_reading_stdin(
 ) -> None:
     """The argv contract: a hook takes no arguments, and the refusal names the program."""
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-pycheck-advise", "--help"])
-    assert entry.pycheck_advise_main() == hook_argv.EXIT_REFUSED
-    assert "mikemol-hook-pycheck-advise" in capsys.readouterr().err
+    That(entry.pycheck_advise_main()).equals(hook_argv.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("mikemol-hook-pycheck-advise")

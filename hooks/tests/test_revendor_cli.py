@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import repin_cli, revendor, revendor_apply, revendor_cli
 
 if TYPE_CHECKING:
@@ -73,14 +75,14 @@ def test_write_applies_at_the_repo_with_its_own_writer_and_prints_the_sums(
     repo = _repo(tmp_path)
     apply = _Apply()
     _install(monkeypatch, apply)
-    assert repin_cli.main(_args(repo, tmp_path / "mtools", "--write"), _runner) == 0
+    That(repin_cli.main(_args(repo, tmp_path / "mtools", "--write"), _runner)).equals(0)
     target = apply.targets[0]
-    assert (target.repo, target.sha, target.mtools) == (repo, SHA, tmp_path / "mtools")
-    assert target.writer == repo / ".venv" / "bin" / "mikemol-paths-forward"
+    That((target.repo, target.sha, target.mtools)).equals((repo, SHA, tmp_path / "mtools"))
+    That(target.writer).equals(repo / ".venv" / "bin" / "mikemol-paths-forward")
     said = capsys.readouterr().out
-    assert f"SHA256 hooks {DIGEST}" in said
-    assert f"SHA256 pathsforward {DIGEST}" in said
-    assert "APPLIED luthen at 3142177" in said
+    Having(said).contains(f"SHA256 hooks {DIGEST}")
+    Having(said).contains(f"SHA256 pathsforward {DIGEST}")
+    Having(said).contains("APPLIED luthen at 3142177")
 
 
 def test_a_dry_run_prints_the_plan_and_builds_nothing(
@@ -90,12 +92,12 @@ def test_a_dry_run_prints_the_plan_and_builds_nothing(
     repo = _repo(tmp_path)
     apply = _Apply()
     _install(monkeypatch, apply)
-    assert repin_cli.main(_args(repo, tmp_path / "mtools"), _runner) == 0
+    That(repin_cli.main(_args(repo, tmp_path / "mtools"), _runner)).equals(0)
     said = capsys.readouterr().out
-    assert apply.targets == []
-    assert "PLAN" in said
-    assert "3142177" in said
-    assert OLD in said
+    That(apply.targets).equals([])
+    Having(said).contains("PLAN")
+    Having(said).contains("3142177")
+    Having(said).contains(OLD)
 
 
 def test_a_refused_apply_is_exit_one_and_says_why(
@@ -104,10 +106,10 @@ def test_a_refused_apply_is_exit_one_and_says_why(
     """The refusal reason is printed and no checksum line follows it."""
     repo = _repo(tmp_path)
     _install(monkeypatch, _Apply("the new writer reads the queue differently"))
-    assert repin_cli.main(_args(repo, tmp_path / "mtools", "--write"), _runner) == FAILED
+    That(repin_cli.main(_args(repo, tmp_path / "mtools", "--write"), _runner)).equals(FAILED)
     said = capsys.readouterr().out
-    assert "REFUSED the new writer reads the queue differently" in said
-    assert "SHA256" not in said
+    Having(said).contains("REFUSED the new writer reads the queue differently")
+    Having(said).lacks("SHA256")
 
 
 def test_a_repo_that_vendors_nothing_is_refused_before_any_plan(
@@ -118,9 +120,9 @@ def test_a_repo_that_vendors_nothing_is_refused_before_any_plan(
     apply = _Apply()
     _install(monkeypatch, apply)
     args = _args(repo, tmp_path / "mtools", "--write")
-    assert repin_cli.main(args, _runner) == repin_cli.EXIT_USAGE
-    assert "vendors no hooks or pathsforward wheel" in capsys.readouterr().err
-    assert apply.targets == []
+    That(repin_cli.main(args, _runner)).equals(repin_cli.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("vendors no hooks or pathsforward wheel")
+    That(apply.targets).equals([])
 
 
 def test_usage_refusals_exit_two_and_apply_nothing(
@@ -137,8 +139,8 @@ def test_usage_refusals_exit_two_and_apply_nothing(
         ["--revendor", "--sha", SHA, "--root", str(repo), "--mtools", str(tmp_path / "nope")],
     ]
     codes = [repin_cli.main(args, _runner) for args in refused]
-    assert codes == [repin_cli.EXIT_USAGE] * len(refused)
-    assert apply.targets == []
+    That(codes).equals([repin_cli.EXIT_USAGE] * len(refused))
+    That(apply.targets).equals([])
 
 
 def test_a_repo_that_vendors_the_fence_has_it_planned_and_applied(
@@ -151,9 +153,9 @@ def test_a_repo_that_vendors_the_fence_has_it_planned_and_applied(
     project.write_text(project.read_text(encoding="utf-8") + fence, encoding="utf-8")
     apply = _Apply()
     _install(monkeypatch, apply)
-    assert repin_cli.main(_args(repo, tmp_path / "mtools", "--write"), _runner) == 0
-    assert apply.targets[0].dists == (*revendor.DISTS, "fence")
-    assert "uv build --wheel fence" in capsys.readouterr().out
+    That(repin_cli.main(_args(repo, tmp_path / "mtools", "--write"), _runner)).equals(0)
+    That(apply.targets[0].dists).equals((*revendor.DISTS, "fence"))
+    Having(capsys.readouterr().out).contains("uv build --wheel fence")
 
 
 def test_no_sync_reaches_the_apply_and_the_plan_says_the_venv_is_left_alone(
@@ -163,12 +165,14 @@ def test_no_sync_reaches_the_apply_and_the_plan_says_the_venv_is_left_alone(
     repo = _repo(tmp_path)
     apply = _Apply()
     _install(monkeypatch, apply)
-    assert repin_cli.main(_args(repo, tmp_path / "mtools", "--write", "--no-sync"), _runner) == 0
-    assert apply.targets[0].sync is False
-    assert ".venv is left exactly as it is" in capsys.readouterr().out
-    assert repin_cli.main(_args(repo, tmp_path / "mtools", "--write"), _runner) == 0
-    assert apply.targets[1].sync is True
-    assert "REMOVES every package not named in uv.lock" in capsys.readouterr().out
+    That(repin_cli.main(_args(repo, tmp_path / "mtools", "--write", "--no-sync"), _runner)).equals(
+        0
+    )
+    holds(apply.targets[0].sync is False)
+    Having(capsys.readouterr().out).contains(".venv is left exactly as it is")
+    That(repin_cli.main(_args(repo, tmp_path / "mtools", "--write"), _runner)).equals(0)
+    holds(apply.targets[1].sync is True)
+    Having(capsys.readouterr().out).contains("REMOVES every package not named in uv.lock")
 
 
 def test_a_tag_less_six_dist_repo_is_planned_and_applied_with_its_own_naming(
@@ -186,10 +190,10 @@ def test_a_tag_less_six_dist_repo_is_planned_and_applied_with_its_own_naming(
     (tmp_path / "mtools").mkdir()
     apply = _Apply()
     _install(monkeypatch, apply)
-    assert repin_cli.main(_args(repo, tmp_path / "mtools", "--write"), _runner) == 0
+    That(repin_cli.main(_args(repo, tmp_path / "mtools", "--write"), _runner)).equals(0)
     target = apply.targets[0]
-    assert target.dists == dists
-    assert not target.tag
+    That(target.dists).equals(dists)
+    holds(not target.tag)
     said = capsys.readouterr().out
-    assert "+3142177 in the archive only" in said
-    assert "b5db3c4" in said
+    Having(said).contains("+3142177 in the archive only")
+    Having(said).contains("b5db3c4")

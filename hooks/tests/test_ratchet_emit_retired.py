@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That
+
 from mikemol.hooks import ratchet_emit
 
 if TYPE_CHECKING:
@@ -33,19 +35,18 @@ _CENSUS = (
 
 def test_a_tombstone_line_is_read_and_a_ratchet_row_or_comment_is_not() -> None:
     """Both reasons are read, the rename's target is not part of the row, and nothing else is."""
-    assert ratchet_emit.parse_tombstones(_CENSUS) == [
-        ("snap", "old.txt", "paid-to-zero-and-removed"),
-        ("snap", "c.txt", "renamed-to"),
-    ]
+    That(ratchet_emit.parse_tombstones(_CENSUS)).equals(
+        [("snap", "old.txt", "paid-to-zero-and-removed"), ("snap", "c.txt", "renamed-to")]
+    )
 
 
 def test_a_tombstone_becomes_a_retired_row_of_value_one_with_three_labels() -> None:
     """The series is `mikemol.ratchet.retired`, 1 per tombstone, labelled repo, ratchet, reason."""
     [row] = ratchet_emit.retired_rows([("mtools", "old.txt", "renamed-to")], _NOW)
-    assert row["name"] == "mikemol.ratchet.retired"
-    assert row["value"] == 1
-    assert row["time_ns"] == _NOW
-    assert row["fields"] == {"repo": "mtools", "ratchet": "old.txt", "reason": "renamed-to"}
+    That(row["name"]).equals("mikemol.ratchet.retired")
+    That(row["value"]).equals(1)
+    That(row["time_ns"]).equals(_NOW)
+    That(row["fields"]).equals({"repo": "mtools", "ratchet": "old.txt", "reason": "renamed-to"})
 
 
 def test_main_sends_each_tombstone_under_the_callers_name(
@@ -65,17 +66,16 @@ def test_main_sends_each_tombstone_under_the_callers_name(
     def spawn(_argv: Sequence[str], text: str) -> None:
         sent.append(text)
 
-    assert ratchet_emit.main(["mtools", "/snapshot/tree"], spawn, run) == 0
+    That(ratchet_emit.main(["mtools", "/snapshot/tree"], spawn, run)).equals(0)
     rows = [cast("dict[str, object]", json.loads(line)) for line in sent[0].splitlines()]
     retired = [row for row in rows if row["name"] == "mikemol.ratchet.retired"]
-    assert [cast("dict[str, str]", row["fields"])["ratchet"] for row in retired] == [
-        "old.txt",
-        "c.txt",
-    ]
-    assert {cast("dict[str, str]", row["fields"])["repo"] for row in retired} == {"mtools"}
+    That([cast("dict[str, str]", row["fields"])["ratchet"] for row in retired]).equals(
+        ["old.txt", "c.txt"]
+    )
+    That({cast("dict[str, str]", row["fields"])["repo"] for row in retired}).equals({"mtools"})
 
 
 def test_a_census_with_no_tombstone_sends_no_retired_row() -> None:
     """Retired is present only while a declaration lists it."""
-    assert ratchet_emit.parse_tombstones("snap a.json baseline value=1 floor=0\n") == []
-    assert ratchet_emit.retired_rows([], _NOW) == []
+    That(ratchet_emit.parse_tombstones("snap a.json baseline value=1 floor=0\n")).equals([])
+    That(ratchet_emit.retired_rows([], _NOW)).equals([])

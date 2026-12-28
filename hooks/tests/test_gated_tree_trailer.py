@@ -7,6 +7,8 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import isolated
 
@@ -51,9 +53,9 @@ def test_the_commit_names_the_tree_it_holds_as_the_gated_tree(
     """The control: the trailer's sha is the tree of the commit that was made."""
     root = _repo(tmp_path, monkeypatch)
     done = isolated.commit_isolated(root, ["a.txt"], _MESSAGE, ck.run_git_in, tmp_path / "gate")
-    assert done.returncode == 0
+    That(done.returncode).equals(0)
     tree = _git(root, "rev-parse", "HEAD^{tree}").strip()
-    assert f"Gated-Tree: {tree}" in _git(root, "log", "-1", "--format=%B").splitlines()
+    Having(_git(root, "log", "-1", "--format=%B").splitlines()).contains(f"Gated-Tree: {tree}")
 
 
 def test_the_trailer_joins_the_one_trailer_block_and_is_not_doubled(
@@ -64,4 +66,4 @@ def test_the_trailer_joins_the_one_trailer_block_and_is_not_doubled(
     isolated.commit_isolated(root, ["a.txt"], _MESSAGE, ck.run_git_in, tmp_path / "gate")
     trailers = _git(root, "log", "-1", "--format=%(trailers:only,unfold)").splitlines()
     keys = [line.split(":", 1)[0] for line in trailers if line]
-    assert keys == ["Waypoint", "Co-Authored-By", "Gated-Tree"]
+    That(keys).equals(["Waypoint", "Co-Authored-By", "Gated-Tree"])

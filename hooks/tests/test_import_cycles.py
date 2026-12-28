@@ -21,6 +21,8 @@ import pkgutil
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 import mikemol.hooks as hooks_package
 from mikemol.hooks import runproc
 
@@ -51,10 +53,10 @@ def _fresh(name: str, extra: Path | None = None) -> tuple[int, str]:
 def test_every_module_of_the_package_imports_first_in_a_fresh_interpreter() -> None:
     """No module fails to import when it is the first one entered."""
     modules = _modules()
-    assert len(modules) > _MINIMUM
+    holds(len(modules) > _MINIMUM)
     results = {name: _fresh(name) for name in modules}
     failed = {name: err.strip().splitlines()[-1:] for name, (code, err) in results.items() if code}
-    assert not failed
+    holds(not failed)
 
 
 def test_a_planted_import_cycle_fails_the_same_check(tmp_path: Path) -> None:
@@ -62,8 +64,8 @@ def test_a_planted_import_cycle_fails_the_same_check(tmp_path: Path) -> None:
     (tmp_path / "cyc_a.py").write_text("from cyc_b import b_name\na_name = 1\n", encoding="utf-8")
     (tmp_path / "cyc_b.py").write_text("from cyc_a import a_name\nb_name = 2\n", encoding="utf-8")
     code, err = _fresh("cyc_a", tmp_path)
-    assert code != 0
-    assert "circular import" in err
+    That(code).not_equals(0)
+    Having(err).contains("circular import")
     clean = tmp_path / "plain.py"
     clean.write_text("value = 1\n", encoding="utf-8")
-    assert _fresh("plain", tmp_path)[0] == 0
+    That(_fresh("plain", tmp_path)[0]).equals(0)

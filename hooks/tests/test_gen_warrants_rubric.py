@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import gen_warrants
 
 if TYPE_CHECKING:
@@ -34,30 +36,32 @@ def _rubric(tmp_path: Path, name: str, text: str) -> Path:
 def test_a_row_without_a_warrant_is_dropped_and_the_others_keep_their_bytes(tmp_path: Path) -> None:
     """The trailing tab of a kept row survives, and the comment line is untouched."""
     path = _rubric(tmp_path, "rubric.tsv", _TSV)
-    assert gen_warrants.prune_rubric(path, _BIB) == 1
-    assert path.read_text(encoding="utf-8") == "# comment\nkept\tKept heading\t\nkept2\tSecond\t\n"
+    That(gen_warrants.prune_rubric(path, _BIB)).equals(1)
+    That(path.read_text(encoding="utf-8")).equals(
+        "# comment\nkept\tKept heading\t\nkept2\tSecond\t\n"
+    )
 
 
 def test_a_section_named_inside_a_title_is_not_a_section(tmp_path: Path) -> None:
     """The control: `gone` appears in a title line only, so its row still goes."""
     path = _rubric(tmp_path, "rubric.tsv", "gone\tGone\t\n")
-    assert gen_warrants.prune_rubric(path, _BIB) == 1
+    That(gen_warrants.prune_rubric(path, _BIB)).equals(1)
 
 
 def test_a_rubric_with_every_section_present_is_left_alone(tmp_path: Path) -> None:
     """Nothing to drop means no rewrite."""
     text = "kept\tKept\t\nkept2\tSecond\t\n"
     path = _rubric(tmp_path, "rubric.tsv", text)
-    assert gen_warrants.prune_rubric(path, _BIB) == 0
-    assert path.read_text(encoding="utf-8") == text
+    That(gen_warrants.prune_rubric(path, _BIB)).equals(0)
+    That(path.read_text(encoding="utf-8")).equals(text)
 
 
 def test_the_jsonl_rubric_is_pruned_the_same_way(tmp_path: Path) -> None:
     """Both rubric formats follow one rule."""
     rows = '{"key": "kept", "title": "A"}\n{"key": "gone", "title": "B"}\n'
     path = _rubric(tmp_path, "rubric.jsonl", rows)
-    assert gen_warrants.prune_rubric(path, _BIB) == 1
-    assert path.read_text(encoding="utf-8") == '{"key": "kept", "title": "A"}\n'
+    That(gen_warrants.prune_rubric(path, _BIB)).equals(1)
+    That(path.read_text(encoding="utf-8")).equals('{"key": "kept", "title": "A"}\n')
 
 
 def test_the_prune_says_how_many_rows_it_dropped(
@@ -67,7 +71,7 @@ def test_the_prune_says_how_many_rows_it_dropped(
     (tmp_path / "warrants.bib").write_text(_BIB, encoding="utf-8")
     _rubric(tmp_path, "rubric.tsv", _TSV)
     gen_warrants.drop_empty_rubric_rows(tmp_path)
-    assert "1 rubric rows left without a warrant dropped" in capsys.readouterr().err
+    Having(capsys.readouterr().err).contains("1 rubric rows left without a warrant dropped")
 
 
 def test_a_distribution_with_no_rubric_is_silent(
@@ -76,4 +80,4 @@ def test_a_distribution_with_no_rubric_is_silent(
     """No rubric file, nothing to prune, nothing printed."""
     (tmp_path / "warrants.bib").write_text(_BIB, encoding="utf-8")
     gen_warrants.drop_empty_rubric_rows(tmp_path)
-    assert not capsys.readouterr().err
+    holds(not capsys.readouterr().err)

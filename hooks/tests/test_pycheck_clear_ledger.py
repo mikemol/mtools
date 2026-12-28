@@ -13,6 +13,8 @@ import io
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import pycheck_clear, pycheck_cli
 
 if TYPE_CHECKING:
@@ -39,40 +41,40 @@ def _run(names: list[str] | None, answers: dict[str, int]) -> tuple[int, str, li
 def test_every_file_admitted_is_exit_zero_with_the_tally() -> None:
     """The positive control: three admitted, exit 0, and each file was visited in order."""
     code, said, seen = _run(["a.py", "b.py", "c.py"], {})
-    assert code == _ADMITTED
-    assert "3 ledger files: 3 admitted, 0 refused, 0 not checked" in said
-    assert seen == ["a.py", "b.py", "c.py"]
+    That(code).equals(_ADMITTED)
+    Having(said).contains("3 ledger files: 3 admitted, 0 refused, 0 not checked")
+    That(seen).equals(["a.py", "b.py", "c.py"])
 
 
 def test_one_refused_file_makes_the_whole_run_refused() -> None:
     """The strictest answer wins, and the later files are still cleared."""
     code, said, seen = _run(["a.py", "b.py", "c.py"], {"b.py": _REFUSED})
-    assert code == _REFUSED
-    assert "2 admitted, 1 refused, 0 not checked" in said
-    assert seen == ["a.py", "b.py", "c.py"]
+    That(code).equals(_REFUSED)
+    Having(said).contains("2 admitted, 1 refused, 0 not checked")
+    That(seen).equals(["a.py", "b.py", "c.py"])
 
 
 def test_a_not_checked_file_without_a_refusal_is_exit_seven_and_a_refusal_outranks_it() -> None:
     """7 alone is 7; 7 beside a 4 is 4."""
-    assert _run(["a.py", "b.py"], {"a.py": _NOT_RUN})[0] == _NOT_RUN
-    assert _run(["a.py", "b.py"], {"a.py": _NOT_RUN, "b.py": _REFUSED})[0] == _REFUSED
+    That(_run(["a.py", "b.py"], {"a.py": _NOT_RUN})[0]).equals(_NOT_RUN)
+    That(_run(["a.py", "b.py"], {"a.py": _NOT_RUN, "b.py": _REFUSED})[0]).equals(_REFUSED)
 
 
 def test_an_unreadable_ledger_clears_nothing_and_is_exit_seven() -> None:
     """No ledger: exit 7, the reason said, no file touched."""
     code, said, seen = _run(None, {})
-    assert code == _NOT_RUN
-    assert "no readable debt ledger" in said
-    assert not seen
+    That(code).equals(_NOT_RUN)
+    Having(said).contains("no readable debt ledger")
+    holds(not seen)
 
 
 def test_an_empty_ledger_is_clean() -> None:
     """A ledger naming nothing has nothing to clear: exit 0."""
-    assert _run([], {})[0] == _ADMITTED
+    That(_run([], {})[0]).equals(_ADMITTED)
 
 
 def test_the_flag_takes_exactly_one_root(capsys: pytest.CaptureFixture[str]) -> None:
     """--clear-ledger with no root, or two, is the usage message."""
-    assert pycheck_cli.main(["--clear-ledger"]) == pycheck_cli.EXIT_USAGE
-    assert pycheck_cli.main(["--clear-ledger", "a", "b"]) == pycheck_cli.EXIT_USAGE
-    assert "--clear-ledger ROOT" in capsys.readouterr().err
+    That(pycheck_cli.main(["--clear-ledger"])).equals(pycheck_cli.EXIT_USAGE)
+    That(pycheck_cli.main(["--clear-ledger", "a", "b"])).equals(pycheck_cli.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("--clear-ledger ROOT")

@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import commit_span, gatetargets
 
 if TYPE_CHECKING:
@@ -79,14 +81,14 @@ def test_a_test_result_gives_its_label_wall_time_and_finish_time() -> None:
     expected = gatetargets.Result(
         _MUTANT, _WALL_S, cached=False, finished_ns=_FINISHED_NS, status=gatetargets.PASSED
     )
-    assert result == expected
+    That(result).equals(expected)
 
 
 def test_a_replayed_result_is_cached_whether_locally_or_remotely() -> None:
     """Both cache flags mean the measurement is an old one."""
-    assert gatetargets.results_of([_event(_MUTANT, cached=True)])[0].cached
-    assert gatetargets.results_of([_event(_PYTEST, remote=True)])[0].cached
-    assert not gatetargets.results_of([_event(_OTHER)])[0].cached
+    needed(gatetargets.results_of([_event(_MUTANT, cached=True)])[0].cached)
+    needed(gatetargets.results_of([_event(_PYTEST, remote=True)])[0].cached)
+    holds(not gatetargets.results_of([_event(_OTHER)])[0].cached)
 
 
 def test_noise_in_the_file_is_skipped_and_the_last_attempt_of_a_target_wins() -> None:
@@ -100,22 +102,22 @@ def test_noise_in_the_file_is_skipped_and_the_last_attempt_of_a_target_wins() ->
         _event(_MUTANT, wall_ms=_RETRY_WALL_MS),
     ]
     results = gatetargets.results_of(lines)
-    assert [r.label for r in results] == [_MUTANT, _PYTEST]
-    assert results[0].wall_s == _RETRY_WALL_S
+    That([r.label for r in results]).equals([_MUTANT, _PYTEST])
+    That(results[0].wall_s).equals(_RETRY_WALL_S)
 
 
 def test_a_kind_is_mutants_pytest_or_other() -> None:
     """The three kinds the contract names, and the bare target of an unsharded grid."""
-    assert gatetargets.kind_of(_MUTANT) == gatetargets.MUTANTS
-    assert gatetargets.kind_of("//ratchet:mutants") == gatetargets.MUTANTS
-    assert gatetargets.kind_of(_PYTEST) == gatetargets.PYTEST
-    assert gatetargets.kind_of(_OTHER) == gatetargets.OTHER
+    That(gatetargets.kind_of(_MUTANT)).equals(gatetargets.MUTANTS)
+    That(gatetargets.kind_of("//ratchet:mutants")).equals(gatetargets.MUTANTS)
+    That(gatetargets.kind_of(_PYTEST)).equals(gatetargets.PYTEST)
+    That(gatetargets.kind_of(_OTHER)).equals(gatetargets.OTHER)
 
 
 def test_the_shard_line_gives_cpu_seconds_and_children_or_nothing() -> None:
     """W1769's line is read from anywhere in a log; no line, no values."""
-    assert gatetargets.shard_line(_LOG) == (_CPU_S, _CHILDREN)
-    assert gatetargets.shard_line("no such line\n") is None
+    That(gatetargets.shard_line(_LOG)).equals((_CPU_S, _CHILDREN))
+    That(gatetargets.shard_line("no such line\n")).is_same(None)
 
 
 def test_a_log_is_read_from_the_package_and_target_directory(tmp_path: Path) -> None:
@@ -124,35 +126,37 @@ def test_a_log_is_read_from_the_package_and_target_directory(tmp_path: Path) -> 
     folder.mkdir(parents=True)
     (folder / "test.log").write_text(_LOG, encoding="utf-8")
     read = gatetargets.log_reader(tmp_path)
-    assert read(_MUTANT) == _LOG
-    assert read("//hooks:absent") is None
+    That(read(_MUTANT)).equals(_LOG)
+    That(read("//hooks:absent")).is_same(None)
 
 
 def test_a_fresh_mutants_target_gives_wall_cpu_and_children_rows_at_its_finish_time() -> None:
     """The per-run count leads; the target's rows carry the target and kind and its own time."""
     results = gatetargets.results_of([_event(_MUTANT)])
     rows = gatetargets.rows_of(results, _reader({_MUTANT: _LOG}), _NOW_NS)
-    assert _names(rows) == [
-        gatetargets.EMITTED,
-        gatetargets.WALL,
-        gatetargets.FAILED,
-        gatetargets.CPU,
-        gatetargets.CHILDREN,
-    ]
-    assert rows[0]["value"] == _ONE
-    assert rows[0]["time_ns"] == _NOW_NS
+    That(_names(rows)).equals(
+        [
+            gatetargets.EMITTED,
+            gatetargets.WALL,
+            gatetargets.FAILED,
+            gatetargets.CPU,
+            gatetargets.CHILDREN,
+        ]
+    )
+    That(rows[0]["value"]).equals(_ONE)
+    That(rows[0]["time_ns"]).equals(_NOW_NS)
     cpu = rows[3]
-    assert cpu["value"] == _CPU_S
-    assert cpu["time_ns"] == _FINISHED_NS
-    assert cpu["fields"] == {"target": _MUTANT, "kind": gatetargets.MUTANTS}
+    That(cpu["value"]).equals(_CPU_S)
+    That(cpu["time_ns"]).equals(_FINISHED_NS)
+    That(cpu["fields"]).equals({"target": _MUTANT, "kind": gatetargets.MUTANTS})
 
 
 def test_a_cached_target_gives_no_rows_and_a_fully_cached_run_says_zero() -> None:
     """The negative control: nothing from a replayed result, and the count is 0, not absent."""
     results = gatetargets.results_of([_event(_MUTANT, cached=True), _event(_PYTEST, cached=True)])
     rows = gatetargets.rows_of(results, _reader({_MUTANT: _LOG}), _NOW_NS)
-    assert _names(rows) == [gatetargets.EMITTED]
-    assert not rows[0]["value"]
+    That(_names(rows)).equals([gatetargets.EMITTED])
+    holds(not rows[0]["value"])
 
 
 def test_a_pytest_target_with_the_shard_line_gets_cpu_rows_and_a_log_without_it_gets_none() -> None:
@@ -161,9 +165,9 @@ def test_a_pytest_target_with_the_shard_line_gets_cpu_rows_and_a_log_without_it_
     rows = gatetargets.rows_of(results, _reader({_PYTEST: _LOG, _MUTANT: "no line"}), _NOW_NS)
     wall, failed = gatetargets.WALL, gatetargets.FAILED
     cpu, children = gatetargets.CPU, gatetargets.CHILDREN
-    assert _names(rows) == [gatetargets.EMITTED, wall, failed, cpu, children, wall, failed]
-    assert rows[0]["value"] == _TWO
-    assert rows[3]["fields"] == {"target": _PYTEST, "kind": gatetargets.PYTEST}
+    That(_names(rows)).equals([gatetargets.EMITTED, wall, failed, cpu, children, wall, failed])
+    That(rows[0]["value"]).equals(_TWO)
+    That(rows[3]["fields"]).equals({"target": _PYTEST, "kind": gatetargets.PYTEST})
 
 
 def test_an_other_target_with_the_shard_line_gets_cpu_rows_and_one_without_gets_none() -> None:
@@ -171,9 +175,9 @@ def test_an_other_target_with_the_shard_line_gets_cpu_rows_and_one_without_gets_
     results = gatetargets.results_of([_event(_OTHER)])
     with_line = gatetargets.rows_of(results, _reader({_OTHER: _LOG}), _NOW_NS)
     without = gatetargets.rows_of(results, _reader({_OTHER: "no line"}), _NOW_NS)
-    assert _names(with_line)[-2:] == [gatetargets.CPU, gatetargets.CHILDREN]
-    assert with_line[-2]["fields"] == {"target": _OTHER, "kind": gatetargets.OTHER}
-    assert gatetargets.CPU not in _names(without)
+    That(_names(with_line)[-2:]).equals([gatetargets.CPU, gatetargets.CHILDREN])
+    That(with_line[-2]["fields"]).equals({"target": _OTHER, "kind": gatetargets.OTHER})
+    Having(_names(without)).lacks(gatetargets.CPU)
 
 
 _CELL_LOG = (
@@ -188,8 +192,10 @@ _CELL_B = 14.0
 
 def test_the_cell_lines_give_each_cells_stable_id_and_cpu_and_skip_a_garbled_line() -> None:
     """W2804: `cell cpu=Ns <id>` per cell; the summary line and a non-number are not cells."""
-    assert gatetargets.cell_lines(_CELL_LOG) == [("src/a.py::f", _CELL_A), ("src/b.py::g", _CELL_B)]
-    assert gatetargets.cell_lines("no cells here\n") == []
+    That(gatetargets.cell_lines(_CELL_LOG)).equals(
+        [("src/a.py::f", _CELL_A), ("src/b.py::g", _CELL_B)]
+    )
+    That(gatetargets.cell_lines("no cells here\n")).equals([])
 
 
 def test_a_fresh_mutants_target_gives_one_cell_row_per_cell_keyed_by_its_stable_id() -> None:
@@ -197,16 +203,14 @@ def test_a_fresh_mutants_target_gives_one_cell_row_per_cell_keyed_by_its_stable_
     results = gatetargets.results_of([_event(_MUTANT)])
     rows = gatetargets.rows_of(results, _reader({_MUTANT: _CELL_LOG}), _NOW_NS)
     cells = [row for row in rows if row["name"] == gatetargets.CELL_CPU]
-    assert [row["value"] for row in cells] == [_CELL_A, _CELL_B]
-    assert cells[0]["time_ns"] == _FINISHED_NS
-    assert cells[0]["fields"] == {
-        "target": _MUTANT,
-        "kind": gatetargets.MUTANTS,
-        "cell": "src/a.py::f",
-    }
+    That([row["value"] for row in cells]).equals([_CELL_A, _CELL_B])
+    That(cells[0]["time_ns"]).equals(_FINISHED_NS)
+    That(cells[0]["fields"]).equals(
+        {"target": _MUTANT, "kind": gatetargets.MUTANTS, "cell": "src/a.py::f"}
+    )
     again = gatetargets.rows_of(results, _reader({_MUTANT: _CELL_LOG}), _NOW_NS + _ONE)
     same = [row["fields"] for row in again if row["name"] == gatetargets.CELL_CPU]
-    assert same == [row["fields"] for row in cells]
+    That(same).equals([row["fields"] for row in cells])
 
 
 def test_a_pytest_target_and_a_cached_mutants_target_give_no_cell_rows() -> None:
@@ -219,8 +223,8 @@ def test_a_pytest_target_and_a_cached_mutants_target_give_no_cell_rows() -> None
         _reader({_MUTANT: _CELL_LOG}),
         _NOW_NS,
     )
-    assert gatetargets.CELL_CPU not in _names(pytest_rows)
-    assert gatetargets.CELL_CPU not in _names(cached_rows)
+    Having(_names(pytest_rows)).lacks(gatetargets.CELL_CPU)
+    Having(_names(cached_rows)).lacks(gatetargets.CELL_CPU)
 
 
 def test_a_target_that_did_not_pass_is_one_and_a_passing_one_is_zero() -> None:
@@ -232,31 +236,33 @@ def test_a_target_that_did_not_pass_is_one_and_a_passing_one_is_zero() -> None:
     ]
     rows = gatetargets.rows_of(gatetargets.results_of(lines), _reader({}), _NOW_NS)
     failed = [(row["fields"], row["value"]) for row in rows if row["name"] == gatetargets.FAILED]
-    assert failed == [
-        ({"target": _MUTANT, "kind": gatetargets.MUTANTS}, 1.0),
-        ({"target": _PYTEST, "kind": gatetargets.PYTEST}, 1.0),
-        ({"target": _OTHER, "kind": gatetargets.OTHER}, 0.0),
-    ]
+    That(failed).equals(
+        [
+            ({"target": _MUTANT, "kind": gatetargets.MUTANTS}, 1.0),
+            ({"target": _PYTEST, "kind": gatetargets.PYTEST}, 1.0),
+            ({"target": _OTHER, "kind": gatetargets.OTHER}, 0.0),
+        ]
+    )
 
 
 def test_a_result_with_no_status_gives_no_failed_row_and_a_replay_gives_none() -> None:
     """No status is no claim either way, and a cached result is not this run's."""
     lines = [_event(_MUTANT, status=None), _event(_PYTEST, cached=True, status="FAILED")]
     rows = gatetargets.rows_of(gatetargets.results_of(lines), _reader({}), _NOW_NS)
-    assert gatetargets.FAILED not in _names(rows)
+    Having(_names(rows)).lacks(gatetargets.FAILED)
 
 
 def test_rows_are_chunked_and_every_one_carries_the_repo_label() -> None:
     """One `metrics` child per CHUNK rows, JSON lines on its stdin, `repo` on every row."""
     row = gatetargets.rows_of([], _reader({}), _NOW_NS)[0]
     sends = gatetargets.plan("/bin/otlp", "mtools", [row] * (gatetargets.CHUNK + _ONE))
-    assert len(sends) == _TWO
+    That(len(sends)).equals(_TWO)
     argv, text = sends[0]
-    assert argv[:_TWO] == ["/bin/otlp", "metrics"]
-    assert argv[argv.index("--namespace") + _ONE] == "mtools"
+    That(argv[:_TWO]).equals(["/bin/otlp", "metrics"])
+    That(argv[argv.index("--namespace") + _ONE]).equals("mtools")
     lines = text.splitlines()
-    assert len(lines) == gatetargets.CHUNK
-    assert '"repo": "mtools"' in lines[0]
+    That(len(lines)).equals(gatetargets.CHUNK)
+    Having(lines[0]).contains('"repo": "mtools"')
 
 
 def test_nothing_is_sent_without_a_binary_or_a_store_and_a_failed_spawn_is_false(
@@ -275,12 +281,12 @@ def test_nothing_is_sent_without_a_binary_or_a_store_and_a_failed_spawn_is_false
         raise OSError
 
     named = {commit_span.BIN_ENV: "/bin/otlp", commit_span.ENDPOINTS_ENV: "x"}
-    assert not gatetargets.emit("mtools", rows, {"HOME": str(tmp_path)}, record)
-    assert not gatetargets.emit("mtools", rows, {commit_span.BIN_ENV: "/bin/otlp"}, record)
-    assert not sent
-    assert gatetargets.emit("mtools", rows, named, record)
-    assert len(sent) == _ONE
-    assert not gatetargets.emit("mtools", rows, named, broken)
+    holds(not gatetargets.emit("mtools", rows, {"HOME": str(tmp_path)}, record))
+    holds(not gatetargets.emit("mtools", rows, {commit_span.BIN_ENV: "/bin/otlp"}, record))
+    holds(not sent)
+    needed(gatetargets.emit("mtools", rows, named, record))
+    That(len(sent)).equals(_ONE)
+    holds(not gatetargets.emit("mtools", rows, named, broken))
 
 
 def test_main_reads_the_files_and_reports_and_a_wrong_call_is_usage(
@@ -292,11 +298,11 @@ def test_main_reads_the_files_and_reports_and_a_wrong_call_is_usage(
     monkeypatch.delenv(commit_span.BIN_ENV, raising=False)
     monkeypatch.delenv(commit_span.ENDPOINTS_ENV, raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
-    assert not gatetargets.main(["mtools", str(bep), str(tmp_path)])
-    assert "1 fresh of 2, sent=False" in capsys.readouterr().out
-    assert gatetargets.main(["mtools"]) == gatetargets.EXIT_USAGE
+    holds(not gatetargets.main(["mtools", str(bep), str(tmp_path)]))
+    Having(capsys.readouterr().out).contains("1 fresh of 2, sent=False")
+    That(gatetargets.main(["mtools"])).equals(gatetargets.EXIT_USAGE)
     missing = gatetargets.main(["mtools", str(tmp_path / "absent"), str(tmp_path)])
-    assert missing == gatetargets.EXIT_USAGE
+    That(missing).equals(gatetargets.EXIT_USAGE)
 
 
 _RUN_S = 90.0
@@ -313,18 +319,18 @@ def _build_events(start_ms: int | str, finish_ms: int | str) -> list[str]:
 
 def test_the_gate_wall_time_is_the_finished_event_minus_the_started_one() -> None:
     """int64 milliseconds arrive as JSON strings; the difference is seconds."""
-    assert gatetargets.run_seconds(_build_events("1000", "91000")) == _RUN_S
-    assert gatetargets.run_seconds(_build_events(1000, 91000)) == _RUN_S
+    That(gatetargets.run_seconds(_build_events("1000", "91000"))).equals(_RUN_S)
+    That(gatetargets.run_seconds(_build_events(1000, 91000))).equals(_RUN_S)
 
 
 def test_a_gate_wall_time_needs_both_events_in_order_or_it_is_none() -> None:
     """One event, no event, a finish before the start and a non-number each say nothing."""
     started, finished = _build_events("1000", "91000")
-    assert gatetargets.run_seconds([started, "not json"]) is None
-    assert gatetargets.run_seconds([finished]) is None
-    assert gatetargets.run_seconds([]) is None
-    assert gatetargets.run_seconds(_build_events("91000", "1000")) is None
-    assert gatetargets.run_seconds(_build_events("soon", "later")) is None
+    That(gatetargets.run_seconds([started, "not json"])).is_same(None)
+    That(gatetargets.run_seconds([finished])).is_same(None)
+    That(gatetargets.run_seconds([])).is_same(None)
+    That(gatetargets.run_seconds(_build_events("91000", "1000"))).is_same(None)
+    That(gatetargets.run_seconds(_build_events("soon", "later"))).is_same(None)
 
 
 def test_main_sends_the_gate_wall_time_beside_the_target_rows(
@@ -342,8 +348,8 @@ def test_main_sends_the_gate_wall_time_beside_the_target_rows(
         del argv
         sent.append(text)
 
-    assert not gatetargets.main(["mtools", str(bep), str(tmp_path)], record)
+    holds(not gatetargets.main(["mtools", str(bep), str(tmp_path)], record))
     last = sent[-1].splitlines()[-1]
-    assert f'"name": "{gatetargets.RUN_SECONDS}"' in last
-    assert f'"value": {_RUN_S}' in last
-    assert '"fields": {"repo": "mtools"}' in last
+    Having(last).contains(f'"name": "{gatetargets.RUN_SECONDS}"')
+    Having(last).contains(f'"value": {_RUN_S}')
+    Having(last).contains('"fields": {"repo": "mtools"}')

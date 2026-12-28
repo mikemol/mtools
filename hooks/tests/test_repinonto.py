@@ -11,6 +11,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import repinonto
 from mikemol.hooks.stacksnap import DELETION, Frozen, dump
 
@@ -67,43 +69,43 @@ def test_a_frozen_pyproject_is_read_by_entry_and_other_files_are_skipped(tmp_pat
     )
     run = _Runner({"b1": "one", "b2": "two", "b3": "three"})
     got = repinonto.pins_in_snapshot(snap, tmp_path, run)
-    assert got == {0: {"a/pyproject.toml": "one"}, 2: {"pyproject.toml": "three"}}
-    assert run.calls == [["cat-file", "blob", "b1"], ["cat-file", "blob", "b3"]]
-    assert run.cwds == {tmp_path}
-    assert run.envs == [{}, {}]
+    That(got).equals({0: {"a/pyproject.toml": "one"}, 2: {"pyproject.toml": "three"}})
+    That(run.calls).equals([["cat-file", "blob", "b1"], ["cat-file", "blob", "b3"]])
+    That(run.cwds).equals({tmp_path})
+    That(run.envs).equals([{}, {}])
 
 
 def test_an_unreadable_snapshot_or_blob_reads_as_none_not_empty(tmp_path: Path) -> None:
     """A missing snapshot and a blob git cannot find are failures, never 'no pins'."""
     run = _Runner({})
-    assert repinonto.pins_in_snapshot(tmp_path / "absent.snap", tmp_path, run) is None
+    That(repinonto.pins_in_snapshot(tmp_path / "absent.snap", tmp_path, run)).is_same(None)
     snap = _snapshot(tmp_path, [[Frozen("pyproject.toml", _MODE, "gone")]])
-    assert repinonto.pins_in_snapshot(snap, tmp_path, run) is None
+    That(repinonto.pins_in_snapshot(snap, tmp_path, run)).is_same(None)
 
 
 def test_onto_moves_the_pins_and_keeps_every_other_line_of_the_frozen_text() -> None:
     """Another card's hunk in the same file survives byte for byte beside the moved pin."""
     moved = repinonto.onto({0: {"pyproject.toml": _PYPROJECT}}, _NEW)
-    assert moved == {0: {"pyproject.toml": _PYPROJECT.replace(_OLD, _NEW)}}
-    assert _HUNK in moved[0]["pyproject.toml"]
+    That(moved).equals({0: {"pyproject.toml": _PYPROJECT.replace(_OLD, _NEW)}})
+    Having(moved[0]["pyproject.toml"]).contains(_HUNK)
 
 
 def test_onto_reports_only_the_files_whose_pins_changed() -> None:
     """A file already at the target, and one with no pins, are left out."""
     at_target = _PYPROJECT.replace(_OLD, _NEW)
     frozen = {0: {"a/pyproject.toml": at_target, "b/pyproject.toml": _HUNK}}
-    assert repinonto.onto(frozen, _NEW) == {}
+    That(repinonto.onto(frozen, _NEW)).equals({})
 
 
 def test_onto_honours_the_chosen_dists() -> None:
     """A dist not named keeps its pin."""
-    assert repinonto.onto({0: {"pyproject.toml": _PYPROJECT}}, _NEW, frozenset({"other"})) == {}
+    That(repinonto.onto({0: {"pyproject.toml": _PYPROJECT}}, _NEW, frozenset({"other"}))).equals({})
 
 
 def test_a_key_that_is_not_alive_is_refused_and_a_live_one_is_not() -> None:
     """A finished run's snapshot is never repinned onto."""
-    assert "111" in str(repinonto.refusal("111", ["222", "333"]))
-    assert repinonto.refusal("222", iter(["111", "222"])) is None
+    Having(str(repinonto.refusal("111", ["222", "333"]))).contains("111")
+    That(repinonto.refusal("222", iter(["111", "222"]))).is_same(None)
 
 
 class _Hasher:
@@ -128,24 +130,28 @@ def test_reblob_replaces_only_the_moved_blob_and_keeps_path_and_mode(tmp_path: P
     ]
     run = _Hasher()
     got = repinonto.reblob(entries, {0: {"a/pyproject.toml": "NEW TEXT"}}, tmp_path, run, tmp_path)
-    assert got == [
-        [Frozen("a/pyproject.toml", "100755", "newblob"), Frozen("a/x.py", _MODE, "keep")],
-        [Frozen("b/pyproject.toml", _MODE, "other")],
-    ]
-    assert run.stored == ["NEW TEXT"]
-    assert run.dirs == {tmp_path}
+    That(got).equals(
+        [
+            [Frozen("a/pyproject.toml", "100755", "newblob"), Frozen("a/x.py", _MODE, "keep")],
+            [Frozen("b/pyproject.toml", _MODE, "other")],
+        ]
+    )
+    That(run.stored).equals(["NEW TEXT"])
+    That(run.dirs).equals({tmp_path})
 
 
 def test_reblob_with_nothing_moved_stores_nothing(tmp_path: Path) -> None:
     """An empty move returns the rows as they were and asks git for nothing."""
     entries = [[Frozen("pyproject.toml", _MODE, "old")]]
     run = _Hasher()
-    assert repinonto.reblob(entries, {}, tmp_path, run, tmp_path) == entries
-    assert not run.stored
+    That(repinonto.reblob(entries, {}, tmp_path, run, tmp_path)).equals(entries)
+    holds(not run.stored)
 
 
 def test_reblob_returns_none_when_git_refuses_a_blob(tmp_path: Path) -> None:
     """A half-rewritten snapshot is never returned."""
     entries = [[Frozen("pyproject.toml", _MODE, "old")]]
     run = _Hasher(returncode=_FAILED)
-    assert repinonto.reblob(entries, {0: {"pyproject.toml": "x"}}, tmp_path, run, tmp_path) is None
+    That(repinonto.reblob(entries, {0: {"pyproject.toml": "x"}}, tmp_path, run, tmp_path)).is_same(
+        None
+    )

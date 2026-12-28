@@ -13,6 +13,8 @@ import io
 import sys
 from typing import TYPE_CHECKING, override
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import entry, hook_argv, routing_table
 
 if TYPE_CHECKING:
@@ -41,29 +43,29 @@ class _Untouchable(io.StringIO):
 
 def test_no_arguments_runs_the_hook() -> None:
     """With no arguments the contract steps aside: the hook reads its payload as before."""
-    assert hook_argv.mode("h", ["h"]) is None
+    That(hook_argv.mode("h", ["h"])).is_same(None)
 
 
 def test_an_unknown_flag_is_refused_by_name(capsys: pytest.CaptureFixture[str]) -> None:
     """`--help` is refused with exit 2, naming the argument and saying a hook reads stdin."""
-    assert hook_argv.mode("h", ["h", "--help"]) == _REFUSED
+    That(hook_argv.mode("h", ["h", "--help"])).equals(_REFUSED)
     err = capsys.readouterr().err
-    assert "'--help'" in err
-    assert "takes no arguments" in err
+    Having(err).contains("'--help'")
+    Having(err).contains("takes no arguments")
 
 
 def test_a_bare_word_is_refused_too() -> None:
     """A positional is refused: a hook has no operands, so a word can only be a mistake."""
-    assert hook_argv.mode("h", ["h", "payload.json"]) == _REFUSED
+    That(hook_argv.mode("h", ["h", "payload.json"])).equals(_REFUSED)
 
 
 def test_a_declared_mode_is_returned_and_named_in_refusals(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """A declared mode alone is returned; with anything else it is refused, the modes offered."""
-    assert hook_argv.mode("h", ["h", "--routes"], ("--routes",)) == "--routes"
-    assert hook_argv.mode("h", ["h", "--routes", "x"], ("--routes",)) == _REFUSED
-    assert "its modes are --routes" in capsys.readouterr().err
+    That(hook_argv.mode("h", ["h", "--routes"], ("--routes",))).equals("--routes")
+    That(hook_argv.mode("h", ["h", "--routes", "x"], ("--routes",))).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("its modes are --routes")
 
 
 def test_every_hook_entry_refuses_an_argument_before_reading_stdin(
@@ -78,7 +80,7 @@ def test_every_hook_entry_refuses_an_argument_before_reading_stdin(
     for prog, run in _ENTRIES.items():
         monkeypatch.setattr(sys, "argv", [prog, "--help"])
         codes[prog] = run()
-    assert codes == dict.fromkeys(_ENTRIES, _REFUSED)
+    That(codes).equals(dict.fromkeys(_ENTRIES, _REFUSED))
 
 
 def test_routes_prints_the_table_the_hook_reads(
@@ -92,8 +94,8 @@ def test_routes_prints_the_table_the_hook_reads(
     monkeypatch.setattr(routing_table, "routes", rows)
     monkeypatch.setattr(sys, "stdin", _Untouchable())
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-structural-query", "--routes"])
-    assert entry.structural_query_main() == 0
-    assert capsys.readouterr().out == ".md\tmdstruct\n.py\tpycodemod\n"
+    That(entry.structural_query_main()).equals(0)
+    That(capsys.readouterr().out).equals(".md\tmdstruct\n.py\tpycodemod\n")
 
 
 def test_routes_with_no_table_says_so_and_fails(
@@ -106,5 +108,5 @@ def test_routes_with_no_table_says_so_and_fails(
 
     monkeypatch.setattr(routing_table, "routes", rows)
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-structural-query", "--routes"])
-    assert entry.structural_query_main() == 1
-    assert "no routing table found" in capsys.readouterr().err
+    That(entry.structural_query_main()).equals(1)
+    Having(capsys.readouterr().err).contains("no routing table found")

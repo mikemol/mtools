@@ -12,6 +12,8 @@ import json
 import stat
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import refusal_log
 
 if TYPE_CHECKING:
@@ -66,13 +68,13 @@ def _event(path: Path) -> dict[str, object]:
 
 def test_a_none_label_is_unknown_not_the_string_none() -> None:
     """`stream_tool(None)` is "unknown": `str(None)` is the truthy string "None"."""
-    assert refusal_log.stream_tool(None) == refusal_log.UNKNOWN_TOOL
-    assert refusal_log.stream_tool("   ") == refusal_log.UNKNOWN_TOOL
+    That(refusal_log.stream_tool(None)).equals(refusal_log.UNKNOWN_TOOL)
+    That(refusal_log.stream_tool("   ")).equals(refusal_log.UNKNOWN_TOOL)
 
 
 def test_a_label_is_bounded_to_its_tools_basename() -> None:
     """An invocation label keeps only its first word's basename: the stream stays bounded."""
-    assert refusal_log.stream_tool("/usr/bin/bibstruct --add KEY") == "bibstruct"
+    That(refusal_log.stream_tool("/usr/bin/bibstruct --add KEY")).equals("bibstruct")
 
 
 def test_no_destination_is_reported_and_starts_nothing(
@@ -85,8 +87,8 @@ def test_no_destination_is_reported_and_starts_nothing(
     """
     _curl_at(monkeypatch, _fake_curl(tmp_path, 0))
     got = refusal_log.log_fallthrough("gate", "unknown-flag", None, typed="--queit")
-    assert got == refusal_log.Emission(emitted=False, why=refusal_log.NO_DESTINATION)
-    assert not (tmp_path / "argv").exists()
+    That(got).equals(refusal_log.Emission(emitted=False, why=refusal_log.NO_DESTINATION))
+    holds(not (tmp_path / "argv").exists())
 
 
 def test_a_destination_emits_one_jsonline_to_it(
@@ -98,12 +100,12 @@ def test_a_destination_emits_one_jsonline_to_it(
     got = refusal_log.log_fallthrough(
         "gate --queit", "unknown-flag", _DEST, typed="--queit", refusal=refusal
     )
-    assert got == refusal_log.Emission(emitted=True)
-    assert _DEST in (tmp_path / "argv").read_text(encoding="utf-8").splitlines()
+    That(got).equals(refusal_log.Emission(emitted=True))
+    Having((tmp_path / "argv").read_text(encoding="utf-8").splitlines()).contains(_DEST)
     event = _event(tmp_path / "stdin")
-    assert event["tool"] == "gate"
-    assert event["known"] == "--list --quiet"
-    assert event["argv"] == "gate --queit"
+    That(event["tool"]).equals("gate")
+    That(event["known"]).equals("--list --quiet")
+    That(event["argv"]).equals("gate --queit")
 
 
 def test_a_failing_curl_is_reported_with_its_code(
@@ -112,22 +114,22 @@ def test_a_failing_curl_is_reported_with_its_code(
     """A dead store is reported as NOT emitted with curl's code, never mistaken for a quiet one."""
     _curl_at(monkeypatch, _fake_curl(tmp_path, _CURL_FAILED))
     got = refusal_log.log_fallthrough("gate", "unknown-flag", destination=_DEST)
-    assert not got.emitted
-    assert got.why.startswith(f"curl exit {_CURL_FAILED}")
+    holds(not got.emitted)
+    needed(got.why.startswith(f"curl exit {_CURL_FAILED}"))
 
 
 def test_no_curl_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
     """With no curl on PATH, NOT emitted is reported, naming why."""
     _curl_at(monkeypatch, None)
     got = refusal_log.log_fallthrough("gate", "unknown-flag", destination=_DEST)
-    assert got == refusal_log.Emission(emitted=False, why=refusal_log.NO_CURL)
+    That(got).equals(refusal_log.Emission(emitted=False, why=refusal_log.NO_CURL))
 
 
 def test_junk_arguments_never_raise(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Junk in every slot still emits: a gate that cannot log must still gate."""
     _curl_at(monkeypatch, _fake_curl(tmp_path, 0))
     junk = refusal_log.Refusal(known=None, argv=None)
-    assert refusal_log.log_fallthrough(None, None, _DEST, refusal=junk).emitted
+    needed(refusal_log.log_fallthrough(None, None, _DEST, refusal=junk).emitted)
 
 
 def test_a_curl_that_outlasts_its_bound_is_reported_not_raised(
@@ -140,5 +142,5 @@ def test_a_curl_that_outlasts_its_bound_is_reported_not_raised(
     _curl_at(monkeypatch, script)
     monkeypatch.setattr(refusal_log, "_RUN_TIMEOUT_S", 0.2)
     got = refusal_log.log_fallthrough("gate", "unknown-flag", destination=_DEST)
-    assert not got.emitted
-    assert got.why.startswith("TimeoutExpired")
+    holds(not got.emitted)
+    needed(got.why.startswith("TimeoutExpired"))

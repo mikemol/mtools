@@ -16,6 +16,7 @@ import shutil
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import privacy_audit, runproc
 
@@ -35,7 +36,7 @@ def _git(root: Path, *args: str) -> None:
         pytest.skip("git is not installed")
     ident = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
     done = runproc.run([git, "-C", str(root), *ident, *args])
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 def _repo(tmp_path: Path) -> Path:
@@ -77,12 +78,14 @@ def test_planted_secrets_are_found_by_rule_path_and_line_and_the_exit_is_one(
     """The env file, the key line and the home path are findings; a deny makes the exit 1."""
     status, lines, _ = _audit(_repo(tmp_path), "demo", capsys, monkeypatch)
     findings = {(f["kind"], f["rule"], f["path"], f["line"]) for f in lines[:-1]}
-    assert findings == {
-        ("deny", "env-file", "demo/.env", 0),
-        ("deny", "aws-access-key", "demo/settings.py", 1),
-        ("withheld", "home-path", "demo/notes.md", _TWO),
-    }
-    assert status == 1
+    That(findings).equals(
+        {
+            ("deny", "env-file", "demo/.env", 0),
+            ("deny", "aws-access-key", "demo/settings.py", 1),
+            ("withheld", "home-path", "demo/notes.md", _TWO),
+        }
+    )
+    That(status).equals(1)
 
 
 def test_the_output_never_carries_the_matched_text(
@@ -90,8 +93,8 @@ def test_the_output_never_carries_the_matched_text(
 ) -> None:
     """The control for the whole mode: neither the key nor the home directory name is printed."""
     _, _, out = _audit(_repo(tmp_path), "demo", capsys, monkeypatch)
-    assert "ABCDEFGHIJKLMNOP" not in out
-    assert "realname" not in out
+    Having(out).lacks("ABCDEFGHIJKLMNOP")
+    Having(out).lacks("realname")
 
 
 def test_an_untracked_secret_a_link_and_a_binary_are_not_findings_and_are_counted(
@@ -100,11 +103,11 @@ def test_an_untracked_secret_a_link_and_a_binary_are_not_findings_and_are_counte
     """`untracked.pem` is unpublished, the link is not read through, the NUL file is not decoded."""
     _, lines, _ = _audit(_repo(tmp_path), "demo", capsys, monkeypatch)
     paths = {f["path"] for f in lines[:-1]}
-    assert not paths & {"demo/untracked.pem", "demo/link.txt", "demo/blob.bin"}
+    holds(not paths & {"demo/untracked.pem", "demo/link.txt", "demo/blob.bin"})
     summary = lines[-1]
-    assert summary["skipped"] == _TWO
-    assert summary["deny"] == _TWO
-    assert summary["withheld"] == 1
+    That(summary["skipped"]).equals(_TWO)
+    That(summary["deny"]).equals(_TWO)
+    That(summary["withheld"]).equals(1)
 
 
 def test_a_clean_dist_has_no_findings_and_exits_zero(
@@ -112,10 +115,10 @@ def test_a_clean_dist_has_no_findings_and_exits_zero(
 ) -> None:
     """The other dist holds one clean file: the summary only, and the exit is 0."""
     status, lines, _ = _audit(_repo(tmp_path), "other", capsys, monkeypatch)
-    assert status == 0
-    assert lines == [
-        {"deny": 0, "dist": "other", "files": 1, "mode": "tree", "skipped": 0, "withheld": 0}
-    ]
+    That(status).equals(0)
+    That(lines).equals(
+        [{"deny": 0, "dist": "other", "files": 1, "mode": "tree", "skipped": 0, "withheld": 0}]
+    )
 
 
 def test_several_dists_are_each_audited_with_a_summary_and_one_deny_fails_the_run(
@@ -127,8 +130,8 @@ def test_several_dists_are_each_audited_with_a_summary_and_one_deny_fails_the_ru
     status = privacy_audit.run([str(root), "demo", "other"])
     rows = [cast("Row", json.loads(x)) for x in capsys.readouterr().out.splitlines()]
     summaries = [r for r in rows if "mode" in r]
-    assert [(s["dist"], s["deny"]) for s in summaries] == [("demo", _TWO), ("other", 0)]
-    assert status == 1
+    That([(s["dist"], s["deny"]) for s in summaries]).equals([("demo", _TWO), ("other", 0)])
+    That(status).equals(1)
 
 
 def _history_repo(tmp_path: Path) -> tuple[Path, str]:
@@ -159,24 +162,26 @@ def test_a_secret_added_and_later_deleted_is_in_history_and_not_in_the_tree(
     """The case the tree cannot see: the tree audit is clean, the history audit names the commit."""
     root, added = _history_repo(tmp_path)
     tree_status, tree, _ = _audit(root, "demo", capsys, monkeypatch)
-    assert tree_status == 0
-    assert tree[-1]["deny"] == 0
+    That(tree_status).equals(0)
+    That(tree[-1]["deny"]).equals(0)
     monkeypatch.setenv("OPA_BIN", _OPA)
     status = privacy_audit.run(["--history", str(root), "demo"])
     out = capsys.readouterr().out
     rows = [cast("Row", json.loads(line)) for line in out.splitlines()]
-    assert rows[:-1] == [
-        {
-            "commit": added,
-            "kind": "deny",
-            "line": _THREE,
-            "path": "demo/mod.py",
-            "rule": "aws-access-key",
-        }
-    ]
-    assert rows[-1]["mode"] == "history"
-    assert status == 1
-    assert "ABCDEFGHIJKLMNOP" not in out
+    That(rows[:-1]).equals(
+        [
+            {
+                "commit": added,
+                "kind": "deny",
+                "line": _THREE,
+                "path": "demo/mod.py",
+                "rule": "aws-access-key",
+            }
+        ]
+    )
+    That(rows[-1]["mode"]).equals("history")
+    That(status).equals(1)
+    Having(out).lacks("ABCDEFGHIJKLMNOP")
 
 
 def test_run_command_answers_status_and_both_streams_and_127_for_a_missing_program(
@@ -186,10 +191,10 @@ def test_run_command_answers_status_and_both_streams_and_127_for_a_missing_progr
     talker = tmp_path / "talker"
     talker.write_text("#!/bin/sh\necho out\necho err >&2\nexit 4\n", encoding="utf-8")
     talker.chmod(0o755)
-    assert privacy_audit.run_command([str(talker)]) == (4, "out\n", "err\n")
+    That(privacy_audit.run_command([str(talker)])).equals((4, "out\n", "err\n"))
     status, out, why = privacy_audit.run_command([str(tmp_path / "absent")])
-    assert (status, out) == (127, "")
-    assert "absent" in why
+    That((status, out)).equals((127, ""))
+    Having(why).contains("absent")
 
 
 def test_a_failing_judge_is_an_error_and_never_a_clean_tree() -> None:
@@ -206,8 +211,8 @@ def test_the_wrong_arguments_or_no_judge_is_a_usage_error(
     A judge that cannot run also exits 2, so the usage line is what tells the two apart.
     """
     monkeypatch.delenv("OPA_BIN", raising=False)
-    assert privacy_audit.run(["repo", "demo"]) == _TWO
-    assert capsys.readouterr().err.startswith("usage:")
+    That(privacy_audit.run(["repo", "demo"])).equals(_TWO)
+    needed(capsys.readouterr().err.startswith("usage:"))
     monkeypatch.setenv("OPA_BIN", "opa")
-    assert privacy_audit.run(["repo"]) == _TWO
-    assert capsys.readouterr().err.startswith("usage:")
+    That(privacy_audit.run(["repo"])).equals(_TWO)
+    needed(capsys.readouterr().err.startswith("usage:"))

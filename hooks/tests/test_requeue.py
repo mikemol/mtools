@@ -10,6 +10,8 @@ import os
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import commit_counts, requeue
 
 if TYPE_CHECKING:
@@ -73,19 +75,19 @@ def test_check_defers_with_no_leader_refuses_a_non_commit_and_passes_a_commit() 
     none = _world([QUEUED_A], Calls())
     stuck = _world([LEADER], Calls(), commit=False)
     ready = _world([LEADER], Calls())
-    assert requeue.check(none, set(), out) == requeue.EXIT_DEFER
-    assert requeue.check(stuck, set(), out) == requeue.EXIT_REFUSED
-    assert requeue.check(ready, set(), out) == requeue.EXIT_DONE
+    That(requeue.check(none, set(), out)).equals(requeue.EXIT_DEFER)
+    That(requeue.check(stuck, set(), out)).equals(requeue.EXIT_REFUSED)
+    That(requeue.check(ready, set(), out)).equals(requeue.EXIT_DONE)
     flying = commit_counts.Live("500", commit_counts.INFLIGHT, ("W7", "W8"))
-    assert requeue.check(_world([flying], Calls()), {"W7", "W8"}, out) == requeue.EXIT_DEFER
+    That(requeue.check(_world([flying], Calls()), {"W7", "W8"}, out)).equals(requeue.EXIT_DEFER)
 
 
 def test_a_leader_in_this_commands_own_group_is_refused() -> None:
     """The control for the group: killing it would kill the command that asked."""
     out = io.StringIO()
     world = _world([LEADER], Calls(), group=OWN_GROUP)
-    assert requeue.check(world, set(), out) == requeue.EXIT_REFUSED
-    assert "own process group" in out.getvalue()
+    That(requeue.check(world, set(), out)).equals(requeue.EXIT_REFUSED)
+    Having(out.getvalue()).contains("own process group")
 
 
 def test_a_dry_run_prints_the_plan_and_does_nothing(tmp_path: Path) -> None:
@@ -93,11 +95,11 @@ def test_a_dry_run_prints_the_plan_and_does_nothing(tmp_path: Path) -> None:
     calls = Calls()
     out = io.StringIO()
     world = _world([LEADER, QUEUED_A, QUEUED_B], calls)
-    assert requeue.restart(world, _stack(tmp_path), out, dry=True) == requeue.EXIT_DONE
+    That(requeue.restart(world, _stack(tmp_path), out, dry=True)).equals(requeue.EXIT_DONE)
     said = out.getvalue()
-    assert "queued submissions to withdraw: 2" in said
-    assert f"stop process group {LEADER_GROUP}" in said
-    assert calls == Calls()
+    Having(said).contains("queued submissions to withdraw: 2")
+    Having(said).contains(f"stop process group {LEADER_GROUP}")
+    That(calls).equals(Calls())
 
 
 def test_a_run_withdraws_the_queue_stops_the_group_waits_for_it_then_submits(
@@ -107,11 +109,11 @@ def test_a_run_withdraws_the_queue_stops_the_group_waits_for_it_then_submits(
     calls = Calls()
     stack = _stack(tmp_path)
     world = _world([LEADER, QUEUED_A, QUEUED_B], calls)
-    assert requeue.restart(world, stack, io.StringIO(), dry=False) == requeue.EXIT_DONE
-    assert calls.withdrawn == [QUEUED_A.key, QUEUED_B.key]
-    assert calls.stopped == [LEADER_GROUP]
-    assert calls.slept == WAITS
-    assert calls.submitted == [stack]
+    That(requeue.restart(world, stack, io.StringIO(), dry=False)).equals(requeue.EXIT_DONE)
+    That(calls.withdrawn).equals([QUEUED_A.key, QUEUED_B.key])
+    That(calls.stopped).equals([LEADER_GROUP])
+    That(calls.slept).equals(WAITS)
+    That(calls.submitted).equals([stack])
 
 
 def test_the_consolidated_stack_already_queued_is_neither_withdrawn_nor_submitted_again(
@@ -121,10 +123,10 @@ def test_the_consolidated_stack_already_queued_is_neither_withdrawn_nor_submitte
     calls = Calls()
     world = _world([LEADER, OURS], calls)
     out = io.StringIO()
-    assert requeue.restart(world, _stack(tmp_path), out, dry=False) == requeue.EXIT_DONE
-    assert calls.withdrawn == []
-    assert calls.submitted == []
-    assert "already queued" in out.getvalue()
+    That(requeue.restart(world, _stack(tmp_path), out, dry=False)).equals(requeue.EXIT_DONE)
+    That(calls.withdrawn).equals([])
+    That(calls.submitted).equals([])
+    Having(out.getvalue()).contains("already queued")
 
 
 def test_with_no_leader_the_queue_is_withdrawn_and_the_stack_submitted(tmp_path: Path) -> None:
@@ -132,10 +134,10 @@ def test_with_no_leader_the_queue_is_withdrawn_and_the_stack_submitted(tmp_path:
     calls = Calls()
     stack = _stack(tmp_path)
     world = _world([QUEUED_A], calls)
-    assert requeue.restart(world, stack, io.StringIO(), dry=False) == requeue.EXIT_DONE
-    assert calls.withdrawn == [QUEUED_A.key]
-    assert calls.stopped == []
-    assert calls.submitted == [stack]
+    That(requeue.restart(world, stack, io.StringIO(), dry=False)).equals(requeue.EXIT_DONE)
+    That(calls.withdrawn).equals([QUEUED_A.key])
+    That(calls.stopped).equals([])
+    That(calls.submitted).equals([stack])
 
 
 def test_a_leader_that_may_not_be_stopped_blocks_the_submit(tmp_path: Path) -> None:
@@ -143,19 +145,19 @@ def test_a_leader_that_may_not_be_stopped_blocks_the_submit(tmp_path: Path) -> N
     calls = Calls()
     world = _world([LEADER, QUEUED_A], calls, commit=False)
     code = requeue.restart(world, _stack(tmp_path), io.StringIO(), dry=False)
-    assert code == requeue.EXIT_REFUSED
-    assert calls.stopped == []
-    assert calls.submitted == []
+    That(code).equals(requeue.EXIT_REFUSED)
+    That(calls.stopped).equals([])
+    That(calls.submitted).equals([])
 
 
 def test_the_real_readers_see_this_process_in_its_group_and_know_it_is_no_commit() -> None:
     """Against /proc: the positive control for the group listing, and a no for a non-commit."""
-    assert os.getpid() in requeue.group_members(os.getpgrp())
-    assert 1 not in requeue.group_members(os.getpgrp())
-    assert not requeue.is_commit(os.getpid())
-    assert not requeue.is_commit(0)
+    Having(requeue.group_members(os.getpgrp())).contains(os.getpid())
+    Having(requeue.group_members(os.getpgrp())).lacks(1)
+    holds(not requeue.is_commit(os.getpid()))
+    holds(not requeue.is_commit(0))
 
 
 def test_a_bad_argument_is_a_usage_error() -> None:
     """No repository named."""
-    assert requeue.main([]) == requeue.EXIT_USAGE
+    That(requeue.main([])).equals(requeue.EXIT_USAGE)

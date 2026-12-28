@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import repin_cli, repin_metrics
 
 if TYPE_CHECKING:
@@ -45,7 +47,7 @@ def _run(root: Path, out: Path, *extra: str) -> list[str]:
     # ~/github/mtools: there c3ca6d2 was measured and a 0 written where this expects none.
     nowhere = str(out.parent / "no-mtools")
     argv = ["--root", str(root), "--metrics", str(out), "--mtools", nowhere, *extra]
-    assert repin_cli.main(argv) == 0
+    That(repin_cli.main(argv)).equals(0)
     return out.read_text(encoding="utf-8").splitlines()
 
 
@@ -53,12 +55,12 @@ def test_a_pin_behind_par_reads_one_and_a_current_one_reads_zero(tmp_path: Path)
     """The control: alpha differs from the par sha, bravo holds it; a wheel is vendored."""
     out = tmp_path / "pins.prom"
     lines = _run(_tree(tmp_path / "tree"), out, "--sha", _NEW)
-    assert _BEHIND in lines
-    assert 'mikemol_repin_behind_par{repo="bravo",dist="hooks"} 0' in lines
-    assert 'mikemol_repin_vendored{repo="charlie",dist="ledger"} 1' in lines
-    assert not any(line.startswith('mikemol_repin_behind_par{repo="charlie"') for line in lines)
-    assert f'mikemol_repin_par_info{{sha="{_NEW}"}} 1' in lines
-    assert f"mikemol_repin_pins {_PINS}" in lines
+    Having(lines).contains(_BEHIND)
+    Having(lines).contains('mikemol_repin_behind_par{repo="bravo",dist="hooks"} 0')
+    Having(lines).contains('mikemol_repin_vendored{repo="charlie",dist="ledger"} 1')
+    holds(not any(line.startswith('mikemol_repin_behind_par{repo="charlie"') for line in lines))
+    Having(lines).contains(f'mikemol_repin_par_info{{sha="{_NEW}"}} 1')
+    Having(lines).contains(f"mikemol_repin_pins {_PINS}")
 
 
 def test_the_pinned_sha_lives_on_its_own_info_series(tmp_path: Path) -> None:
@@ -66,17 +68,17 @@ def test_the_pinned_sha_lives_on_its_own_info_series(tmp_path: Path) -> None:
     out = tmp_path / "pins.prom"
     text = "\n".join(_run(_tree(tmp_path / "tree"), out, "--sha", _NEW))
     info = f'mikemol_repin_pin_info{{repo="alpha",dist="hooks",form="pep508",sha="{_OLD}"}} 1'
-    assert info in text
-    assert _OLD not in text.replace(info, "")
+    Having(text).contains(info)
+    Having(text.replace(info, "")).lacks(_OLD)
 
 
 def test_without_a_par_sha_nothing_is_claimed_behind(tmp_path: Path) -> None:
     """No target means no behind series at all: a 0 would call a pin current against nothing."""
     out = tmp_path / "pins.prom"
     text = "\n".join(_run(_tree(tmp_path / "tree"), out))
-    assert "mikemol_repin_behind_par" not in text
-    assert "mikemol_repin_par_info" not in text
-    assert "mikemol_repin_pin_info" in text
+    Having(text).lacks("mikemol_repin_behind_par")
+    Having(text).lacks("mikemol_repin_par_info")
+    Having(text).contains("mikemol_repin_pin_info")
 
 
 def test_the_par_sha_is_declared_once_in_the_environment(
@@ -86,8 +88,8 @@ def test_the_par_sha_is_declared_once_in_the_environment(
     monkeypatch.setenv(repin_cli.PAR_ENV, _NEW)
     out = tmp_path / "pins.prom"
     lines = _run(_tree(tmp_path / "tree"), out)
-    assert _BEHIND in lines
-    assert repin_cli.main(["--root", str(tmp_path / "tree"), "--write"]) == repin_cli.EXIT_USAGE
+    Having(lines).contains(_BEHIND)
+    That(repin_cli.main(["--root", str(tmp_path / "tree"), "--write"])).equals(repin_cli.EXIT_USAGE)
 
 
 def test_a_malformed_par_in_the_environment_is_refused(
@@ -97,8 +99,8 @@ def test_a_malformed_par_in_the_environment_is_refused(
     monkeypatch.setenv(repin_cli.PAR_ENV, "abc")
     out = tmp_path / "pins.prom"
     tree = _tree(tmp_path / "tree")
-    assert repin_cli.main(["--root", str(tree), "--metrics", str(out)]) == repin_cli.EXIT_USAGE
-    assert not out.exists()
+    That(repin_cli.main(["--root", str(tree), "--metrics", str(out)])).equals(repin_cli.EXIT_USAGE)
+    holds(not out.exists())
 
 
 def test_the_census_carries_the_time_it_was_taken(
@@ -107,20 +109,20 @@ def test_the_census_carries_the_time_it_was_taken(
     """scan_time_seconds is the run's clock in whole unix seconds, not the file's mtime."""
     monkeypatch.setattr(repin_cli, "_NOW", lambda: _CLOCK + 0.9)
     lines = _run(_tree(tmp_path / "tree"), tmp_path / "pins.prom", "--sha", _NEW)
-    assert f"mikemol_repin_scan_time_seconds {_CLOCK}" in lines
+    Having(lines).contains(f"mikemol_repin_scan_time_seconds {_CLOCK}")
 
 
 def test_a_render_without_a_clock_claims_no_scan_time() -> None:
     """The body is a pure function of its inputs: no clock given, no series."""
-    assert "scan_time" not in repin_metrics.render([], "/r", None)
-    assert f"scan_time_seconds {_CLOCK}" in repin_metrics.render([], "/r", None, _CLOCK)
+    Having(repin_metrics.render([], "/r", None)).lacks("scan_time")
+    Having(repin_metrics.render([], "/r", None, _CLOCK)).contains(f"scan_time_seconds {_CLOCK}")
 
 
 def test_label_values_are_escaped() -> None:
     """Backslash, quote and newline cannot break out of a label."""
     row = repin_cli.Row('we"ird\\repo\n', "d", "pep508", _OLD, "DIFFERS")
     text = repin_metrics.render([row], "/r", _NEW)
-    assert 'repo="we\\"ird\\\\repo\\n"' in text
+    Having(text).contains('repo="we\\"ird\\\\repo\\n"')
 
 
 def test_publish_leaves_no_temporary_file_and_replaces_the_old_text(tmp_path: Path) -> None:
@@ -128,5 +130,5 @@ def test_publish_leaves_no_temporary_file_and_replaces_the_old_text(tmp_path: Pa
     target = tmp_path / "pins.prom"
     target.write_text("old\n", encoding="utf-8")
     repin_metrics.publish(target, "new\n")
-    assert target.read_text(encoding="utf-8") == "new\n"
-    assert [p.name for p in tmp_path.iterdir()] == ["pins.prom"]
+    That(target.read_text(encoding="utf-8")).equals("new\n")
+    That([p.name for p in tmp_path.iterdir()]).equals(["pins.prom"])

@@ -17,6 +17,8 @@ import os
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import cmdparse, no_chaining, runproc
 
 if TYPE_CHECKING:
@@ -28,22 +30,22 @@ if TYPE_CHECKING:
 
 def test_a_pipe_fires() -> None:
     """A pipe is refused: the tool should have the mode that produces this directly."""
-    assert no_chaining.analyze("scripts/buildtime.py --top | tail -5")
+    needed(no_chaining.analyze("scripts/buildtime.py --top | tail -5"))
 
 
 def test_and_and_fires() -> None:
     """`&&` is refused: two questions that want one mode."""
-    assert no_chaining.analyze("make -C agda -j && echo done")
+    needed(no_chaining.analyze("make -C agda -j && echo done"))
 
 
 def test_semicolon_fires() -> None:
     """`;` is refused: run the calls separately."""
-    assert no_chaining.analyze("cd agda; make")
+    needed(no_chaining.analyze("cd agda; make"))
 
 
 def test_or_or_fires() -> None:
     """`||` is refused: a shell fallback over an error string is judgement-in-turn."""
-    assert no_chaining.analyze("make || echo failed")
+    needed(no_chaining.analyze("make || echo failed"))
 
 
 def test_pipe_ampersand_fires() -> None:
@@ -55,12 +57,12 @@ def test_pipe_ampersand_fires() -> None:
     `--explain` that was right for the wrong reason, and a green selftest proving the arms the
     hook HAD) before anyone ran the tokenizer.
     """
-    assert no_chaining.analyze("make |& grep foo x.py")
+    needed(no_chaining.analyze("make |& grep foo x.py"))
 
 
 def test_background_ampersand_fires() -> None:
     """`&` is refused: use run_in_background, not shell control flow."""
-    assert no_chaining.analyze("long_job.py &")
+    needed(no_chaining.analyze("long_job.py &"))
 
 
 def test_operator_coverage_is_derived_not_restated() -> None:
@@ -71,7 +73,7 @@ def test_operator_coverage_is_derived_not_restated() -> None:
     `cmdparse.OPERATORS` is covered here without an edit, and this case fails if that ever
     stops being true.
     """
-    assert set(no_chaining.OPERATORS) >= cmdparse.OPERATORS
+    holds(set(no_chaining.OPERATORS) >= cmdparse.OPERATORS)
 
 
 # --- shell control flow --------------------------------------------------------------------
@@ -79,17 +81,17 @@ def test_operator_coverage_is_derived_not_restated() -> None:
 
 def test_a_for_loop_fires() -> None:
     """`for` in command position is refused: the iteration belongs in a program."""
-    assert no_chaining.analyze("for f in *.py; do wc -l $f; done")
+    needed(no_chaining.analyze("for f in *.py; do wc -l $f; done"))
 
 
 def test_a_case_dispatch_fires() -> None:
     """`case` is refused: the classic judgement-not-in-code shape."""
-    assert no_chaining.analyze("case $x in a) echo 1;; esac")
+    needed(no_chaining.analyze("case $x in a) echo 1;; esac"))
 
 
 def test_an_until_loop_fires() -> None:
     """`until` is refused: same as `for`, the loop belongs to the tool."""
-    assert no_chaining.analyze("until test -e f; do sleep 1; done")
+    needed(no_chaining.analyze("until test -e f; do sleep 1; done"))
 
 
 # --- `cd`, and the message that must route ---------------------------------------------------
@@ -97,7 +99,7 @@ def test_an_until_loop_fires() -> None:
 
 def test_a_bare_cd_fires_on_its_own() -> None:
     """`cd` alone is refused: it mutates state every later command inherits."""
-    assert no_chaining.analyze("cd agda")
+    needed(no_chaining.analyze("cd agda"))
 
 
 def test_the_cd_message_names_env_dash_c() -> None:
@@ -107,12 +109,14 @@ def test_the_cd_message_names_env_dash_c() -> None:
     `cd x && make`, but its text ("two questions that want one mode") is useless there. The
     caller acts on the message.
     """
-    assert "env -C" in no_chaining.refusal(no_chaining.analyze("cd agda && make -j"))
+    Having(no_chaining.refusal(no_chaining.analyze("cd agda && make -j"))).contains("env -C")
 
 
 def test_the_cd_message_says_why() -> None:
     """The refusal explains the mechanism: the directory is an INPUT, not ambient state."""
-    assert "ambient effect" in no_chaining.refusal(no_chaining.analyze("cd agda && make -j"))
+    Having(no_chaining.refusal(no_chaining.analyze("cd agda && make -j"))).contains(
+        "ambient effect"
+    )
 
 
 def test_the_recommended_env_dash_c_form_passes() -> None:
@@ -120,7 +124,7 @@ def test_the_recommended_env_dash_c_form_passes() -> None:
 
     ⚑ Otherwise the advice routes into a second refusal, and the gate blocks without routing.
     """
-    assert not no_chaining.analyze("env -C agda make -j")
+    holds(not no_chaining.analyze("env -C agda make -j"))
 
 
 # --- the inline interpreter -------------------------------------------------------------------
@@ -128,32 +132,32 @@ def test_the_recommended_env_dash_c_form_passes() -> None:
 
 def test_python_dash_c_fires() -> None:
     """`python3 -c` is refused: the program dies with the turn."""
-    assert no_chaining.analyze('python3 -c "import ast; print(1)"')
+    needed(no_chaining.analyze('python3 -c "import ast; print(1)"'))
 
 
 def test_a_wrapper_does_not_hide_an_inline_script() -> None:
     """`timeout 300 python3 -c` is refused: the interpreter is seen anywhere, not just first."""
-    assert no_chaining.analyze('timeout 300 python3 -c "print(1)"')
+    needed(no_chaining.analyze('timeout 300 python3 -c "print(1)"'))
 
 
 def test_an_env_prefix_does_not_hide_an_inline_script() -> None:
     """`PYTHONPATH=x python3 -c` is refused: an env prefix is not command position."""
-    assert no_chaining.analyze('PYTHONPATH=scratch python3 -c "print(1)"')
+    needed(no_chaining.analyze('PYTHONPATH=scratch python3 -c "print(1)"'))
 
 
 def test_a_stdin_script_fires() -> None:
     """`python3 - < prog.py` is refused: the program arrives on stdin."""
-    assert no_chaining.analyze("python3 - < prog.py")
+    needed(no_chaining.analyze("python3 - < prog.py"))
 
 
 def test_a_heredoc_into_an_interpreter_fires() -> None:
     """`python3 <<PY` is refused: the redirection is the only tell, and it is enough."""
-    assert no_chaining.analyze("python3 <<PY\nprint(1)\nPY")
+    needed(no_chaining.analyze("python3 <<PY\nprint(1)\nPY"))
 
 
 def test_perl_dash_e_fires() -> None:
     """`perl -e` is refused: the rule is about inline programs, not about Python."""
-    assert no_chaining.analyze('perl -e "print 1"')
+    needed(no_chaining.analyze('perl -e "print 1"'))
 
 
 # --- the false positives: each CONTAINS a banned character and composes nothing ---------------
@@ -161,32 +165,32 @@ def test_perl_dash_e_fires() -> None:
 
 def test_a_quoted_pipe_in_a_regex_is_data() -> None:
     """`grep -nE 'foo|bar'` passes: a `|` inside quotes is data, not an operator."""
-    assert not no_chaining.analyze("grep -nE 'foo|bar' notes.md")
+    holds(not no_chaining.analyze("grep -nE 'foo|bar' notes.md"))
 
 
 def test_a_semicolon_inside_an_awk_body_is_data() -> None:
     """`awk '{print; n++}'` passes: the `;` belongs to awk's language, not to bash."""
-    assert not no_chaining.analyze("awk '{print; n++}' data.tsv")
+    holds(not no_chaining.analyze("awk '{print; n++}' data.tsv"))
 
 
 def test_for_inside_a_filename_is_not_a_keyword() -> None:
     """`format_for_each.py` passes: `for` is a keyword only in command position."""
-    assert not no_chaining.analyze("python3 scripts/format_for_each.py")
+    holds(not no_chaining.analyze("python3 scripts/format_for_each.py"))
 
 
 def test_for_as_an_argument_is_not_a_keyword() -> None:
     """`grep -w for notes.md` passes: an argument is not command position."""
-    assert not no_chaining.analyze("grep -w for notes.md")
+    holds(not no_chaining.analyze("grep -w for notes.md"))
 
 
 def test_cd_as_an_argument_is_not_a_chdir() -> None:
     """`grep -w cd notes.md` passes: the same command-position guard covers `cd`."""
-    assert not no_chaining.analyze("grep -w cd notes.md")
+    holds(not no_chaining.analyze("grep -w cd notes.md"))
 
 
 def test_a_plain_single_call_passes() -> None:
     """One tool call with flags is exactly the behaviour the rule WANTS."""
-    assert not no_chaining.analyze("scripts/worklist_gate.py --order")
+    holds(not no_chaining.analyze("scripts/worklist_gate.py --order"))
 
 
 def test_running_a_real_script_passes() -> None:
@@ -195,27 +199,27 @@ def test_running_a_real_script_passes() -> None:
     ⚑ If this fires, the hook has inverted its own purpose — it would refuse the very move it
     tells refused callers to make.
     """
-    assert not no_chaining.analyze("python3 scripts/worklist_gate.py --order")
+    holds(not no_chaining.analyze("python3 scripts/worklist_gate.py --order"))
 
 
 def test_python_dash_m_on_a_real_module_passes() -> None:
     """`python3 -m json.tool` passes: `-m` names a committed module, unlike `-c`."""
-    assert not no_chaining.analyze("python3 -m json.tool data.json")
+    holds(not no_chaining.analyze("python3 -m json.tool data.json"))
 
 
 def test_a_bare_repl_is_not_a_script() -> None:
     """`python3` alone passes: with no args it is a REPL, not an inline program."""
-    assert not no_chaining.analyze("python3")
+    holds(not no_chaining.analyze("python3"))
 
 
 def test_an_interpreter_named_as_an_argument_passes() -> None:
     """`grep -rn python3 notes.md` passes: the word is data here."""
-    assert not no_chaining.analyze("grep -rn python3 notes.md")
+    holds(not no_chaining.analyze("grep -rn python3 notes.md"))
 
 
 def test_an_unparseable_command_is_allowed_through() -> None:
     """An unbalanced quote is bash's verdict, not ours — never break a session on a parse error."""
-    assert not no_chaining.analyze("echo 'unterminated")
+    holds(not no_chaining.analyze("echo 'unterminated"))
 
 
 # --- heredoc bodies are data ------------------------------------------------------------------
@@ -229,17 +233,17 @@ def test_prose_in_a_heredoc_body_is_not_composition() -> None:
     message that merely NAMED the operators the hook had just caught was refused. The hook
     blocked a single tool call because of the content of its own argument.
     """
-    assert not no_chaining.analyze("git commit -F - <<EOF\nfixed a ; b and c | d and e || f\nEOF")
+    holds(not no_chaining.analyze("git commit -F - <<EOF\nfixed a ; b and c | d and e || f\nEOF"))
 
 
 def test_a_quoted_heredoc_tag_is_handled() -> None:
     """`<<'EOF'` is a heredoc too: the quoting of the tag does not change the body's status."""
-    assert not no_chaining.analyze("cat > f <<'EOF'\na | b\nEOF")
+    holds(not no_chaining.analyze("cat > f <<'EOF'\na | b\nEOF"))
 
 
 def test_an_operator_after_a_heredoc_still_fires() -> None:
     """The strip must not overreach: shell AFTER the terminator is still shell."""
-    assert no_chaining.analyze("git commit -F - <<EOF\nmsg\nEOF\necho done | wc -l")
+    needed(no_chaining.analyze("git commit -F - <<EOF\nmsg\nEOF\necho done | wc -l"))
 
 
 # --- the refusal text and the deny envelope ----------------------------------------------------
@@ -247,12 +251,12 @@ def test_an_operator_after_a_heredoc_still_fires() -> None:
 
 def test_the_refusal_names_the_offending_token() -> None:
     """The message names `|`, so the caller knows which token to remove."""
-    assert "`|`" in no_chaining.refusal(no_chaining.analyze("make | tail -5"))
+    Having(no_chaining.refusal(no_chaining.analyze("make | tail -5"))).contains("`|`")
 
 
 def test_the_refusal_says_a_missing_mode_is_the_work() -> None:
     """The message routes: no mode is WORK, not grounds for a composition."""
-    assert "add the" in no_chaining.refusal(no_chaining.analyze("make | tail -5"))
+    Having(no_chaining.refusal(no_chaining.analyze("make | tail -5"))).contains("add the")
 
 
 def test_the_refusal_names_find_the_tool_and_its_search_order() -> None:
@@ -269,8 +273,8 @@ def test_the_refusal_names_find_the_tool_and_its_search_order() -> None:
         "     (list the pinned bin, ask summit for the capability, read the tool's source\n"
         "     for its modes; if none answers, card the missing mode)"
     )
-    assert text[text.index(start) :] == pointer
-    assert text[: text.index(start)].endswith(".claude/skills/struct-tools/SKILL.md, ")
+    That(text[text.index(start) :]).equals(pointer)
+    needed(text[: text.index(start)].endswith(".claude/skills/struct-tools/SKILL.md, "))
 
 
 def test_the_refusal_names_the_discarded_exit_status() -> None:
@@ -282,24 +286,24 @@ def test_the_refusal_names_the_discarded_exit_status() -> None:
     text would not have named that, and it is the failure a reader is most likely to be in the
     middle of committing when this hook fires.
     """
-    assert "TAIL's rc" in no_chaining.refusal(no_chaining.analyze("make | tail -5"))
+    Having(no_chaining.refusal(no_chaining.analyze("make | tail -5"))).contains("TAIL's rc")
 
 
 def test_the_deny_envelope_names_the_event() -> None:
     """The envelope carries `PreToolUse` — the harness reads an empty stdout as ALLOW."""
-    assert "PreToolUse" in no_chaining.deny_payload("x")
+    Having(no_chaining.deny_payload("x")).contains("PreToolUse")
 
 
 def test_the_deny_envelope_carries_the_decision() -> None:
     """The envelope carries `"deny"`, or the gate is silently inert."""
-    assert '"deny"' in no_chaining.deny_payload("x")
+    Having(no_chaining.deny_payload("x")).contains('"deny"')
 
 
 def test_the_deny_envelope_carries_the_reason() -> None:
     """The envelope carries the reason text, so the refusal reaches the caller."""
-    assert "no-chaining" in no_chaining.deny_payload(
-        no_chaining.refusal(no_chaining.analyze("make | tail -5"))
-    )
+    Having(
+        no_chaining.deny_payload(no_chaining.refusal(no_chaining.analyze("make | tail -5")))
+    ).contains("no-chaining")
 
 
 # --- the payload reader: a hook that mis-reads its input judges the wrong thing -----------------
@@ -307,27 +311,27 @@ def test_the_deny_envelope_carries_the_reason() -> None:
 
 def test_a_well_formed_payload_yields_its_command() -> None:
     """The reader extracts the command from a well-formed PreToolUse payload."""
-    assert no_chaining.command_of({"tool_input": {"command": "a | b"}}) == "a | b"
+    That(no_chaining.command_of({"tool_input": {"command": "a | b"}})).equals("a | b")
 
 
 def test_a_non_string_command_yields_no_command() -> None:
     """A non-string `command` is rejected by a runtime check, not asserted away."""
-    assert not no_chaining.command_of({"tool_input": {"command": 7}})
+    holds(not no_chaining.command_of({"tool_input": {"command": 7}}))
 
 
 def test_a_non_mapping_payload_yields_no_command() -> None:
     """A payload that is not a mapping yields nothing rather than raising."""
-    assert not no_chaining.command_of(["nope"])
+    holds(not no_chaining.command_of(["nope"]))
 
 
 def test_a_payload_with_no_tool_input_yields_no_command() -> None:
     """A payload missing `tool_input` yields nothing rather than raising."""
-    assert not no_chaining.command_of({})
+    holds(not no_chaining.command_of({}))
 
 
 def test_a_non_mapping_tool_input_yields_no_command() -> None:
     """A `tool_input` that is not a mapping yields nothing rather than raising."""
-    assert not no_chaining.command_of({"tool_input": "nope"})
+    holds(not no_chaining.command_of({"tool_input": "nope"}))
 
 
 # --- arming ------------------------------------------------------------------------------------
@@ -337,7 +341,7 @@ def test_the_shared_switch_arms_the_hook(monkeypatch: pytest.MonkeyPatch) -> Non
     """`STRUCT_HOOK_BLOCK=1` arms this hook along with its sibling."""
     monkeypatch.delenv("NOCHAIN_HOOK_BLOCK", raising=False)
     monkeypatch.setenv("STRUCT_HOOK_BLOCK", "1")
-    assert no_chaining.armed()
+    needed(no_chaining.armed())
 
 
 def test_an_explicit_off_beats_the_shared_on(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -347,14 +351,14 @@ def test_an_explicit_off_beats_the_shared_on(monkeypatch: pytest.MonkeyPatch) ->
     """
     monkeypatch.setenv("STRUCT_HOOK_BLOCK", "1")
     monkeypatch.setenv("NOCHAIN_HOOK_BLOCK", "0")
-    assert not no_chaining.armed()
+    holds(not no_chaining.armed())
 
 
 def test_unset_switches_leave_the_hook_unarmed(monkeypatch: pytest.MonkeyPatch) -> None:
     """With neither switch set the hook advises rather than denies."""
     monkeypatch.delenv("STRUCT_HOOK_BLOCK", raising=False)
     monkeypatch.delenv("NOCHAIN_HOOK_BLOCK", raising=False)
-    assert not no_chaining.armed()
+    holds(not no_chaining.armed())
 
 
 # --- end to end, through the real entry point --------------------------------------------------
@@ -380,7 +384,7 @@ def _run(payload: str, *, block: str) -> runproc.Result:
 def test_end_to_end_armed_a_pipe_is_denied() -> None:
     """ARMED: a piped command produces a deny decision on stdout."""
     out = _run('{"tool_input": {"command": "make | tail -5"}}', block="1")
-    assert '"deny"' in out.stdout
+    Having(out.stdout).contains('"deny"')
 
 
 def test_end_to_end_armed_a_single_call_is_not_denied() -> None:
@@ -390,12 +394,12 @@ def test_end_to_end_armed_a_single_call_is_not_denied() -> None:
     every deny arm; only this one can tell an armed gate from a jammed one.
     """
     out = _run('{"tool_input": {"command": "scripts/x.py --order"}}', block="1")
-    assert not out.stdout.strip()
+    holds(not out.stdout.strip())
 
 
 def test_end_to_end_a_malformed_payload_exits_zero() -> None:
     """Garbage on stdin exits 0: never break the session on a parse failure."""
-    assert _run("not json at all", block="1").returncode == 0
+    That(_run("not json at all", block="1").returncode).equals(0)
 
 
 def test_end_to_end_a_malformed_payload_denies_nothing() -> None:
@@ -406,7 +410,7 @@ def test_end_to_end_a_malformed_payload_denies_nothing() -> None:
     payload it could not read. ruff's PT018 named this, which is the action-per-test rule
     arriving from the linter rather than from review.
     """
-    assert not _run("not json at all", block="1").stdout.strip()
+    holds(not _run("not json at all", block="1").stdout.strip())
 
 
 def test_a_quoted_heredoc_operator_does_not_hide_a_later_pipe() -> None:
@@ -418,9 +422,9 @@ def test_a_quoted_heredoc_operator_does_not_hide_a_later_pipe() -> None:
     body holds a pipe and whose next line is a second command: the body is data, so no `|` is
     found. (The second line is now refused as a newline sequence; that is a separate claim.)
     """
-    assert no_chaining.analyze("echo '<<EOF' | tail -1"), "a quoted `<<` hid the pipe"
+    needed(no_chaining.analyze("echo '<<EOF' | tail -1"), "a quoted `<<` hid the pipe")
     found = [tok for tok, _ in no_chaining.analyze("cat <<EOF\nx | y\nEOF\necho b")]
-    assert "|" not in found, "a heredoc body was read"
+    Having(found).lacks("|", "a heredoc body was read")
 
 
 # --- a newline that ends a command is a sequence ------------------------------------------------
@@ -428,29 +432,29 @@ def test_a_quoted_heredoc_operator_does_not_hide_a_later_pipe() -> None:
 
 def test_two_command_lines_are_refused_as_a_sequence() -> None:
     """Two commands on two lines are refused, as `ls; ls` is: the newline separates them."""
-    assert [tok for tok, _ in no_chaining.analyze("ls\nls")] == ["\\n"]
+    That([tok for tok, _ in no_chaining.analyze("ls\nls")]).equals(["\\n"])
 
 
 def test_the_newline_refusal_names_the_newline() -> None:
     """The refusal names the newline the way it names `;`, so the caller knows what to remove."""
-    assert "`\\n`  a sequence" in no_chaining.refusal(no_chaining.analyze("ls\nls"))
+    Having(no_chaining.refusal(no_chaining.analyze("ls\nls"))).contains("`\\n`  a sequence")
 
 
 def test_a_heredoc_is_one_command_not_a_sequence() -> None:
     """A heredoc's body lines are data: `cat > f <<'EOF'` with a two-line body is admitted."""
-    assert not no_chaining.analyze("cat > f <<'EOF'\na\nb\nEOF")
+    holds(not no_chaining.analyze("cat > f <<'EOF'\na\nb\nEOF"))
 
 
 def test_a_newline_inside_quotes_is_data() -> None:
     """A newline inside a quoted string separates nothing: the command is admitted."""
-    assert not no_chaining.analyze("echo 'a\nb'")
+    holds(not no_chaining.analyze("echo 'a\nb'"))
 
 
 def test_a_backslash_continuation_is_one_command() -> None:
     """A backslash-newline continues the command: the two physical lines are admitted."""
-    assert not no_chaining.analyze("ls \\\n  -la")
+    holds(not no_chaining.analyze("ls \\\n  -la"))
 
 
 def test_a_single_line_command_is_admitted() -> None:
     """Control: one command on one line, with no operator, is admitted."""
-    assert not no_chaining.analyze("ls -la")
+    holds(not no_chaining.analyze("ls -la"))
