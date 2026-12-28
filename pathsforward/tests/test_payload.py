@@ -272,8 +272,8 @@ def test_a_short_line_is_kept() -> None:
 
 def test_the_ladder_adds_the_host_rung_only_with_a_host() -> None:
     """The host rung exists only with a host block; every ladder ends collapsed, then done-list."""
-    with_host = pl.ladder(1, has_host=True)
-    without = pl.ladder(1, has_host=False)
+    with_host = pl.ladder(1, pl.Sections(host=True))
+    without = pl.ladder(1, pl.Sections(host=False))
     assert (
         len(with_host) - len(without),
         "host" in with_host[-1].dropped,

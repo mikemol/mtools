@@ -37,6 +37,7 @@ LEGACY_FORMS: dict[str, tuple[tuple[str, str], bool]] = {
     "C/U": (_COMPACT, False),
 }
 
+_V2_FORM = (_COMPACT, True)
 _LEGACY = re.compile(f"[0-9a-f]{{{LEGACY_MIN_HEX},{FULL_HEX}}}")
 
 
@@ -58,13 +59,18 @@ class Verdict:
     forms: tuple[str, ...] = ()
 
 
-def _full(waypoints: list[Json], separators: tuple[str, str], ensure_ascii: bool) -> str:
+def _full(waypoints: list[Json], form: tuple[tuple[str, str], bool]) -> str:
     """Hash one byte-form in full.
+
+    A form is the pair `LEGACY_FORMS` holds: the separators, and whether non-ASCII is escaped. It is
+    one argument so no boolean is a positional parameter, which the pinned codon cannot express as
+    keyword-only (it rejects a bare `*,`).
 
     Returns:
         the 64-hex sha256 of the serialised waypoints.
 
     """
+    separators, ensure_ascii = form
     blob = json.dumps(waypoints, sort_keys=True, separators=separators, ensure_ascii=ensure_ascii)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -76,7 +82,7 @@ def v2(waypoints: list[Json]) -> str:
         `v2:` followed by 16 hex digits.
 
     """
-    return TAG + _full(waypoints, _COMPACT, ensure_ascii=True)[:V2_HEX]
+    return TAG + _full(waypoints, _V2_FORM)[:V2_HEX]
 
 
 def legacy_digests(waypoints: list[Json]) -> dict[str, str]:
@@ -86,10 +92,7 @@ def legacy_digests(waypoints: list[Json]) -> dict[str, str]:
         form name -> 64-hex digest.
 
     """
-    return {
-        name: _full(waypoints, seps, ensure_ascii=ascii_only)
-        for name, (seps, ascii_only) in LEGACY_FORMS.items()
-    }
+    return {name: _full(waypoints, form) for name, form in LEGACY_FORMS.items()}
 
 
 def verify(waypoints: list[Json], claimed: str) -> Verdict:

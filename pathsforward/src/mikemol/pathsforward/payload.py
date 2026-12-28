@@ -96,6 +96,18 @@ class Request:
 
 
 @dataclass(frozen=True)
+class Sections:
+    """Which optional sections a payload holds, so the ladder drops only what exists.
+
+    The two flags are fields of one argument and not boolean positional parameters of `ladder`,
+    which the pinned codon cannot express as keyword-only (it rejects a bare `*,`).
+    """
+
+    host: bool
+    inbound: bool = False
+
+
+@dataclass(frozen=True)
 class _Rung:
     """One step of the ladder: how much to keep, and what that drops."""
 
@@ -293,7 +305,7 @@ def _pinned(live: list[Json]) -> int:
     )
 
 
-def ladder(n_live: int, has_host: bool, has_inbound: bool = False) -> list[_Rung]:
+def ladder(n_live: int, sections: Sections) -> list[_Rung]:
     """List the rungs in order, from everything to the least a tick can act on.
 
     Returns:
@@ -316,7 +328,7 @@ def ladder(n_live: int, has_host: bool, has_inbound: bool = False) -> list[_Rung
         ),
     ]
     trimmed: tuple[str, ...] = ("residue", "evidence")
-    if has_host:
+    if sections.host:
         trimmed += ("host",)
         rungs.append(
             _Rung(
@@ -357,7 +369,7 @@ def ladder(n_live: int, has_host: bool, has_inbound: bool = False) -> list[_Rung
             done_list=False,
         )
     )
-    if has_inbound:
+    if sections.inbound:
         rungs.append(
             _Rung(
                 last,
@@ -467,8 +479,7 @@ def build(req: Request) -> str:
     """
     rungs = ladder(
         len(_shown(req.state)),
-        has_host=bool(host_block(req.state)),
-        has_inbound=len(req.inbound) > 1,
+        Sections(host=bool(host_block(req.state)), inbound=len(req.inbound) > 1),
     )
     size = 0
     for rung in rungs:

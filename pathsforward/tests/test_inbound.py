@@ -437,9 +437,9 @@ def test_an_over_budget_payload_drops_the_inbound_rows_last_and_says_so() -> Non
 
 
 def test_the_ladder_gains_an_inbound_rung_only_when_asked() -> None:
-    """has_inbound appends one last rung that collapses the rows; without it nothing changes."""
-    plain = pl.ladder(3, has_host=False)
-    more = pl.ladder(3, has_host=False, has_inbound=True)
+    """The inbound section appends one last rung that collapses the rows; without it, nothing."""
+    plain = pl.ladder(3, pl.Sections(host=False))
+    more = pl.ladder(3, pl.Sections(host=False, inbound=True))
     assert more[:-1] == plain
     assert (more[-1].inbound, more[-1].dropped[-1]) == (False, "inbound-rows")
     assert all(rung.inbound for rung in plain)
