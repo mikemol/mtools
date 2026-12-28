@@ -22554,3 +22554,161 @@
   claim  = {Exit 2 is the report channel; a bug inside the hook ends the interpreter with 1, not 2.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_build_failure.py -k test_a_crash_exits_apart_from_a_report_and_is_never_swallowed},
 }
+
+@misc{hooks-stackfreeze-path-two-entries-name-is-refused-by-name-and-both-entries,
+  section = {stackfreeze},
+  title  = {W4145: the earlier entry would land the later one's bytes of it; the gate tests the tip},
+  claim  = {W4145: the earlier entry would land the later one's bytes of it; the gate tests the tip.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze.py -k test_a_path_two_entries_name_is_refused_by_name_and_both_entries},
+}
+
+@misc{hooks-stackfreeze-directory-and-a-file-under-it-in-two-entries-are-refused,
+  section = {stackfreeze},
+  title  = {W4145: a directory is every path under it, in either order, and a trailing slash is one},
+  claim  = {W4145: a directory is every path under it, in either order, and a trailing slash is one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze.py -k test_a_directory_and_a_file_under_it_in_two_entries_are_refused},
+}
+
+@misc{hooks-stackfreeze-entries-that-share-nothing-are-not-refused,
+  section = {stackfreeze},
+  title  = {The controls: disjoint paths, names that only start alike, a shared queue file, a repeat},
+  claim  = {The controls: disjoint paths, names that only start alike, a shared queue file, a
+            repeat.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze.py -k test_entries_that_share_nothing_are_not_refused},
+}
+
+@misc{hooks-submit-problem-path-two-entries-name-is-asked-before-every-other-refusal,
+  section = {shardgate},
+  title  = {W4145: the shared path is judged from the stack file alone, first, and costs nothing},
+  claim  = {W4145: the shared path is judged from the stack file alone, first, and costs nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit_problem.py -k test_a_path_two_entries_name_is_asked_before_every_other_refusal},
+}
+
+@misc{hooks-stackfreeze-chain-chain-is-resolved-oldest-first-one-commit-per-entry,
+  section = {stackfreeze},
+  title  = {The commits above the merge base, oldest first, when they number the entries},
+  claim  = {The commits above the merge base, oldest first, when they number the entries.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_a_chain_is_resolved_oldest_first_one_commit_per_entry},
+}
+
+@misc{hooks-stackfreeze-chain-ref-that-is-not-a-chain-of-the-entries-is-refused-with-its-reason,
+  section = {stackfreeze},
+  title  = {Too many commits for the entries, a merge commit and a side branch each say why},
+  claim  = {Too many commits for the entries, a merge commit and a side branch each say why.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_a_ref_that_is_not_a_chain_of_the_entries_is_refused_with_its_reason},
+}
+
+@misc{hooks-stackfreeze-chain-each-entry-is-frozen-from-its-own-commit-not-the-tip,
+  section = {stackfreeze},
+  title  = {The defect: both entries froze shared.txt from the tip; now W1's is v1 and W2's is v2},
+  claim  = {The defect: both entries froze shared.txt from the tip; now W1's is v1 and W2's is v2.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_each_entry_is_frozen_from_its_own_commit_not_the_tip},
+}
+
+@misc{hooks-stackfreeze-chain-landed-commit-of-each-entry-holds-the-blobs-of-its-own-chain-commit,
+  section = {stackfreeze},
+  title  = {THE PER-ENTRY COMPARISON: L_i:path is c_i:path on every named path, and the tip's tree},
+  claim  = {THE PER-ENTRY COMPARISON: L_i:path is c_i:path on every named path, and the tip's tree.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_the_landed_commit_of_each_entry_holds_the_blobs_of_its_own_chain_commit},
+}
+
+@misc{hooks-stackfreeze-chain-shared-path-is-allowed-on-a-chain-and-refused-on-any-other-source,
+  section = {stackfreeze},
+  title  = {A chain freezes each entry from its own commit; a longer ref or a directory cannot},
+  claim  = {A chain freezes each entry from its own commit; a longer ref or a directory cannot.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_a_shared_path_is_allowed_on_a_chain_and_refused_on_any_other_source},
+}
+
+@misc{hooks-stackfreeze-chain-entries-that-share-nothing-pass-from-any-source,
+  section = {stackfreeze},
+  title  = {The control: disjoint entries need no chain, on a directory or on a ref of any shape},
+  claim  = {The control: disjoint entries need no chain, on a directory or on a ref of any shape.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_entries_that_share_nothing_pass_from_any_source},
+}
+
+@misc{hooks-stackfreeze-chain-chain-commit-that-changes-a-path-its-entry-does-not-name-is-refused,
+  section = {stackfreeze},
+  title  = {It would land in no commit; the line names the entry, the path and the commit},
+  claim  = {It would land in no commit; the line names the entry, the path and the commit.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_a_chain_commit_that_changes_a_path_its_entry_does_not_name_is_refused},
+}
+
+@misc{hooks-stackfreeze-chain-queue-file-and-a-path-under-a-named-directory-are-not-unnamed,
+  section = {stackfreeze},
+  title  = {The controls: the queue is read at land time, and a directory names what is under it},
+  claim  = {The controls: the queue is read at land time, and a directory names what is under it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_a_queue_file_and_a_path_under_a_named_directory_are_not_unnamed},
+}
+
+@misc{hooks-stackfreeze-chain-stack-is-judged-against-main-per-entry-commit,
+  section = {stackfreeze},
+  title  = {Main moved a named path: refused naming the entry whose own bytes differ, not the other},
+  claim  = {Main moved a named path: refused naming the entry whose own bytes differ, not the other.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_a_stack_is_judged_against_main_per_entry_commit},
+}
+
+@misc{hooks-stackfreeze-chain-sources-are-the-chain-commits-or-the-one-source-repeated,
+  section = {stackfreeze},
+  title  = {A chain gives each entry a commit; a directory or a mismatched ref gives the same source},
+  claim  = {A chain gives each entry a commit; a directory or a mismatched ref gives the same
+            source.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_sources_are_the_chain_commits_or_the_one_source_repeated},
+}
+
+@misc{hooks-stackfreeze-chain-shared-path-is-matched-by-the-last-entrys-blob-against-the-stack-ahead,
+  section = {stackfreeze},
+  title  = {`unbuilt_on` keeps the tip's blob for a path two entries share: unchanged (W4145)},
+  claim  = {`unbuilt_on` keeps the tip's blob for a path two entries share: unchanged (W4145).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_a_shared_path_is_matched_by_the_last_entrys_blob_against_the_stack_ahead},
+}
+
+@misc{hooks-stackfreeze-chain-git-failure-is-unreadable-and-no-shared-history-is-only-not-a-chain,
+  section = {stackfreeze},
+  title  = {Git failing to answer is unknown, never a shape; a root commit of its own is a shape},
+  claim  = {Git failing to answer is unknown, never a shape; a root commit of its own is a shape.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_a_git_failure_is_unreadable_and_no_shared_history_is_only_not_a_chain},
+}
+
+@misc{hooks-stackfreeze-chain-run-that-cannot-ask-git-refuses-whatever-the-stack-shares,
+  section = {stackfreeze},
+  title  = {The fail-open path: no snapshot, rev-list failing, a shared path froze from the tip, unsaid},
+  claim  = {The fail-open path: no snapshot, rev-list failing, a shared path froze from the tip,
+            unsaid. Now it is refused naming why, and so is a stack that shares nothing,
+            since an unreadable ref may be a chain. The controls are a ref git read as
+            not a chain: disjoint entries fall back to the tip, a shared path is refused
+            with the chain reason.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_a_run_that_cannot_ask_git_refuses_whatever_the_stack_shares},
+}
+
+@misc{hooks-stackfreeze-chain-chain-commit-whose-diff-git-cannot-read-is-refused-not-read-as-empty,
+  section = {stackfreeze},
+  title  = {A failed diff-tree names no paths, which must not read as every changed path being named},
+  claim  = {A failed diff-tree names no paths, which must not read as every changed path being
+            named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_a_chain_commit_whose_diff_git_cannot_read_is_refused_not_read_as_empty},
+}
+
+@misc{hooks-commit-freeze-from-run-refuses-a-shared-path-it-cannot-freeze-from-a-chain,
+  section = {freezefrom},
+  title  = {W4145: no snapshot, two entries naming a.txt, a ref of one commit: refused, nothing lands},
+  claim  = {W4145: no snapshot, two entries naming a.txt, a ref of one commit: refused, nothing
+            lands.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_freeze_from.py -k test_the_run_refuses_a_shared_path_it_cannot_freeze_from_a_chain},
+}
+
+@misc{hooks-stackfreeze-chain-stack-whose-ref-git-cannot-read-is-refused-by-the-staleness-check-too,
+  section = {stackfreeze},
+  title  = {The merge base is found, the commits cannot be listed: the refusal's own text comes back},
+  claim  = {The merge base is found, the commits cannot be listed: the refusal's own text comes
+            back.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackfreeze_chain.py -k test_a_stack_whose_ref_git_cannot_read_is_refused_by_the_staleness_check_too},
+}
+
+@misc{hooks-commit-freeze-from-run-refuses-a-shared-path-frozen-from-a-directory-and-lands-nothing,
+  section = {freezefrom},
+  title  = {W4145: no ref at all, two entries naming a.txt: the staleness check has no commit to judge},
+  claim  = {W4145: no ref at all, two entries naming a.txt: the staleness check has no commit to
+            judge. A directory source is never stale, so this refusal is the run's own;
+            nothing after it says it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_freeze_from.py -k test_the_run_refuses_a_shared_path_frozen_from_a_directory_and_lands_nothing},
+}

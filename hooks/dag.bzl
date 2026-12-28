@@ -3570,6 +3570,24 @@ GRAPH = {
       "reads": [],
       "typing_only": []
     },
+    "tests/test_stackfreeze_chain.py": {
+      "imports": [
+        "src/mikemol/hooks/commit_counts.py",
+        "src/mikemol/hooks/commit_kata.py",
+        "src/mikemol/hooks/isolated.py",
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/scratch.py",
+        "src/mikemol/hooks/stackahead.py",
+        "src/mikemol/hooks/stackfreeze.py",
+        "src/mikemol/hooks/stackland.py",
+        "src/mikemol/hooks/stackrun.py",
+        "src/mikemol/hooks/stacksnap.py"
+      ],
+      "reads": [],
+      "typing_only": [
+        "src/mikemol/hooks/isolated.py"
+      ]
+    },
     "tests/test_stackgate.py": {
       "imports": [
         "src/mikemol/hooks/commit_kata.py",

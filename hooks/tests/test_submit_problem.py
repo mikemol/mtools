@@ -28,6 +28,7 @@ def _set(
     build: str | None,
     grid: str | None,
 ) -> None:
+    monkeypatch.setattr(commit_kata, "freeze_refusal", _says(None))
     monkeypatch.setattr(commit_kata, "dropped_refusal", _says(None))
     monkeypatch.setattr(commit_kata, "_stack_refusal", _says(imports))
     monkeypatch.setattr(commit_kata, "stack_build_refusal", _says(build))
@@ -51,6 +52,24 @@ def test_a_path_the_freeze_would_drop_is_asked_first_and_over_the_freeze_tree(
     said = commit_kata.submit_problem(_ROOT, _STACK, _ENV, frozen)
     assert said == "W1: a would be left out"
     assert seen == [frozen]
+
+
+def test_a_path_two_entries_name_is_asked_before_every_other_refusal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """W4145: the freeze judgement is asked first, over the freeze tree and the stack file."""
+    asked: list[tuple[Path, Path]] = []
+
+    def freezing(tree: Path, stack: Path, *_rest: object) -> str | None:
+        asked.append((tree, stack))
+        return "W2: b.py is already named by W1"
+
+    _set(monkeypatch, "imports", "build", "grid")
+    monkeypatch.setattr(commit_kata, "dropped_refusal", _says("W1: a would be left out"))
+    monkeypatch.setattr(commit_kata, "freeze_refusal", freezing)
+    said = commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)
+    assert said == "W2: b.py is already named by W1"
+    assert asked == [(_ROOT, _STACK)]
 
 
 def test_a_stack_nothing_refuses_may_wait(monkeypatch: pytest.MonkeyPatch) -> None:

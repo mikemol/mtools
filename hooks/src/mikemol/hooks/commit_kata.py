@@ -102,10 +102,12 @@ from mikemol.hooks.stackdrift import report as _drift_report
 from mikemol.hooks.stackempty import refusal as _empty_refusal
 from mikemol.hooks.stackfreeze import (
     SNAP_ENV,
+    Refused,
     at_submit,
     at_submit_paths,
     dropped_refusal,
     forget,
+    freeze_refusal,
     plain_plan,
     stale_refusal,
     with_files,
@@ -1015,7 +1017,11 @@ def run_stack_mode(
     if isinstance(items, str):
         sys.stderr.write(f"mikemol-commit: {items}\n")
         return EXIT_USAGE
-    items = with_files(items, root, env, run_git_in)
+    framed = with_files(items, root, env, run_git_in)
+    if isinstance(framed, Refused):
+        sys.stdout.write(f"NOT COMMITTED {root.name}: {framed.text}")
+        return EXIT_NOT_COMMITTED
+    items = framed
     # ⚑ W3619: ASKED AGAIN HERE, UNDER THE LEASE: HEAD may have moved since the submit.
     undone = stale_refusal(source_of(root, env), stack_file, run_git_in)
     if undone is not None:
@@ -1269,7 +1275,9 @@ def submit_problem(
     stack that adds a test file and its `dag.bzl` carries them in the freeze tree only, so a
     snapshot of the live tree declared no such target and refused b102 (BES f64273b0).
 
-    The first that has something to say wins: a path the freeze would leave out (W3485), an
+    The first that has something to say wins: a path two entries both name on a ref that is not a
+    chain, or a chain commit changing a path its entry does not name (W4145; the landed bytes would
+    differ from the reviewed ones), a path the freeze would leave out (W3485), an
     import only a later entry adds (W1527), a build
     file naming a source no entry carries (W1604), an entry that changes nothing (W2346),
     a file shared with a stack ahead
@@ -1287,7 +1295,8 @@ def submit_problem(
     snap = env[SNAP_ENV]
     source = source_of(tested, env)
     problem = (
-        dropped_refusal(source, stack_file, run_git_in)
+        freeze_refusal(source, stack_file, run_git_in)
+        or dropped_refusal(source, stack_file, run_git_in)
         or stale_refusal(source, stack_file, run_git_in)
         or _stack_refusal(root, stack_file, snap, run_git_in)
         or _empty_refusal(root, stack_file, snap, run_git_in)

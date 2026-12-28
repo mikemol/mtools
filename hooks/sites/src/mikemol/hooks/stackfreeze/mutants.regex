@@ -7,3 +7,29 @@ src/mikemol/hooks/stackfreeze.py|mode-change-not-a-change|    return \(found\.mo
 src/mikemol/hooks/stackfreeze.py|commit-source-left-joinable|        if not isinstance\(root, stacksnap\.Commit\):|        if True:|def=at_submit
 src/mikemol/hooks/stackfreeze.py|revert-of-head-never-judged|            if _held\(head, path\) not in \{_held\(old, path\), _held\(mine, path\)\}|            if False|def=stale_refusal
 src/mikemol/hooks/stackfreeze.py|plain-snapshot-never-read|    return stacksnap\.apply_argv\(loaded\[0\]\) if loaded is not None and len\(loaded\) == 1 else \[\]|    return []|def=plain_plan
+src/mikemol/hooks/stackfreeze.py|shared-paths-judged-by-equality-only|    return held == whole or whole\.startswith\(held \+ "/"\)|    return held == whole|def=_overlaps
+src/mikemol/hooks/stackfreeze.py|a-directory-is-any-path-sharing-its-prefix|whole\.startswith\(held \+ "/"\)|whole.startswith(held)|def=_overlaps
+src/mikemol/hooks/stackfreeze.py|a-trailing-slash-names-another-path|sorted\(\(path\.rstrip\("/"\), other\.rstrip\("/"\)\), key=len\)|sorted((path, other), key=len)|def=_overlaps
+src/mikemol/hooks/stackfreeze.py|a-shared-queue-file-is-refused|        if path not in stacksnap\.QUEUE_FILES and _overlaps\(path, other\)|        if _overlaps(path, other)|def=_shared_lines
+src/mikemol/hooks/stackfreeze.py|an-entry-is-judged-against-itself|        for earlier in items\[:place\]|        for earlier in items|def=_shared_lines
+src/mikemol/hooks/stackfreeze.py|a-merge-commit-is-a-chain|    if any\(row\[1:\] != \[before\[place\]\] for place, row in enumerate\(rows\)\):|    if False:|def=chain_of
+src/mikemol/hooks/stackfreeze.py|a-wrong-count-is-a-chain|    if len\(rows\) != count:|    if False:|def=chain_of
+src/mikemol/hooks/stackfreeze.py|chain-listed-newest-first|"--topo-order", "--reverse", "--parents"|"--topo-order", "--parents"|def=chain_of
+src/mikemol/hooks/stackfreeze.py|every-entry-frozen-from-the-tip|        return \[stacksnap\.Commit\(source\.root, sha\) for sha in reading\.commits\]|        return [source] * len(items)|def=entry_sources
+src/mikemol/hooks/stackfreeze.py|a-chain-is-never-used|    if isinstance\(reading, Chain\):|    if False:|def=entry_sources
+src/mikemol/hooks/stackfreeze.py|an-unreadable-ref-falls-back-to-the-tip|    if isinstance\(reading, Unreadable\):|    if False:|def=entry_sources
+src/mikemol/hooks/stackfreeze.py|a-shared-path-off-a-chain-is-allowed|    if shared:|    if False:|def=entry_sources
+src/mikemol/hooks/stackfreeze.py|a-shared-path-is-never-looked-for|    shared = _shared_lines\(items\)|    shared = ""|def=entry_sources
+src/mikemol/hooks/stackfreeze.py|a-git-failure-listing-commits-is-an-empty-chain|    if listed\.returncode != 0:|    if False:|def=chain_of
+src/mikemol/hooks/stackfreeze.py|a-git-failure-finding-the-base-is-no-history|    if done\.returncode != 0 or not base:|    if False:|def=chain_of
+src/mikemol/hooks/stackfreeze.py|no-common-history-is-a-git-failure|    if done\.returncode == _NO_COMMON_HISTORY and not base:|    if False:|def=chain_of
+src/mikemol/hooks/stackfreeze.py|an-unnamed-path-is-allowed|            and not any\(_overlaps\(path, named\) for named in item\.paths\)|            and False|def=undeclared_refusal
+src/mikemol/hooks/stackfreeze.py|a-queue-file-is-an-unnamed-path|            if path not in stacksnap\.QUEUE_FILES|            if True|def=undeclared_refusal
+src/mikemol/hooks/stackfreeze.py|an-unreadable-diff-is-an-empty-one|        if done\.returncode != 0:|        if False:|def=undeclared_refusal
+src/mikemol/hooks/stackfreeze.py|a-chain-is-not-checked-for-unnamed-paths|    return undeclared_refusal\(source, stack_file, run\)|    return None|def=freeze_refusal
+src/mikemol/hooks/stackfreeze.py|a-refused-freeze-is-not-reported|    if isinstance\(sources, Refused\):|    if False:|def=freeze_refusal
+src/mikemol/hooks/stackfreeze.py|stale-judged-against-the-tip-for-every-entry|    sources = entry_sources\(source, items, run\)|    sources = [source] * len(items)|def=stale_refusal
+src/mikemol/hooks/stackfreeze.py|stale-refusal-skips-an-unfreezable-stack|    if isinstance\(sources, Refused\):|    if False:|def=stale_refusal
+src/mikemol/hooks/stackfreeze.py|fallback-freezes-every-entry-from-the-tip|        sources = entry_sources\(stacksnap\.source_of\(root, env\), items, run\)|        sources = [stacksnap.source_of(root, env)] * len(items)|def=with_files
+src/mikemol/hooks/stackfreeze.py|a-refused-fallback-is-ignored|        if isinstance\(sources, Refused\):|        if False:|def=with_files
+src/mikemol/hooks/stackfreeze.py|submit-freezes-every-entry-from-the-tip|    sources = entry_sources\(root, items, run\)|    sources = [root] * len(items)|def=at_submit

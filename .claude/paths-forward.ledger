@@ -13933,3 +13933,39 @@
 2026-12-27T23:25:32Z  status W4334 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-27T23:25:39Z  status W3292 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-28T00:03:36Z  interrupt W4848 minted    -         "Answer luthen-observability:W4659: ship the first-apply table generator a review cut attaches in the pinned bin, not only in the cutter"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4659
+2026-12-28T00:21:22Z  interrupt W4849 minted    -         "W3253 part 7: a change file's mechanism claim carries the git blob of a kept probe or an explicit UNPROBED tag, else the dispatch is refused"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3253
+2026-12-28T00:21:30Z  interrupt W4850 minted    -         "W3253 part 8: a review brief carries W304's protocol C, one run directory, and each cited tool's sha256 in the verdict, else the dispatch is refused"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3253
+2026-12-28T00:21:40Z  status W4849 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T00:21:46Z  status W4850 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T00:24:28Z  interrupt W4851 minted    -         "The instruments manifest gets an index by card id, so a search by card finds entries under review/host"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3136
+2026-12-28T01:05:50Z  interrupt W4852 minted    -         "Every dist's tests run with the author's global git config nulled, so a test that needs a git identity fails on the author's machine first"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4145
+2026-12-28T01:27:30Z  interrupt W4853 minted    -         "pathsforward: a --retro-supersede-scaffold Rn mode prints an old retro as a new one with supersedes set and its handoff keys listed, for github's 338 retros"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2966
+2026-12-28T01:43:55Z  interrupt W4854 minted    -         "ratchet.expression gains a list_length mode that counts the entries of one named list key in a JSON file, for luthen's two note-keyed shrink-only lists"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4668
+2026-12-28T01:51:13Z  interrupt W4855 minted    -         "ratchet_emit sends a gate-time row as mikemol.ratchet.gate_trial and gate_trial.sum, so no gate-time row goes out under the landed names"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2884
+2026-12-28T02:11:15Z  status W4182 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T02:12:20Z  status W4336 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T03:04:51Z  interrupt W4856 minted    -         "The pinned nemik set carries a hooks build with mikemol-commit --check-guards, so peers read pace and shard from pinned tools alone"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4643
+2026-12-28T03:05:26Z  status W4856 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T04:04:02Z  interrupt W4857 minted    -         "pathsforward's 143 test files the assert-expect verb writes alone are converted and lint-clean, with no hand edit"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4808
+2026-12-28T04:04:03Z  interrupt W4858 minted    -         "pathsforward's 13 test files the assert-expect verb rejects or refuses are converted by hand and lint-clean"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4808
+2026-12-28T04:04:14Z  interrupt W4859 minted    -         "pathsforward's tests/* assert exemption goes, 1 counted to 0, and the dev edge to expect lands with it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4808
+2026-12-28T04:04:33Z  status W4859 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T04:04:37Z  status W4808 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T04:20:01Z  interrupt W4860 minted    -         "mikemol-repin --revendor builds and installs the mtools dist a vendored dist requires, so a transcriptstruct revendor no longer refuses for want of a procrun wheel"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3786
+2026-12-28T04:20:05Z  interrupt W4861 minted    -         "mikemol-repin --revendor says in its plan when it leaves MODULE.bazel's wheel paths unmoved, instead of promising 8 moves and making none"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W3786
+2026-12-28T04:38:07Z  status W4811 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T04:56:05Z  status W4812 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T05:32:57Z  interrupt W4862 minted    -         "pathsforward's digest._full and payload.ladder take their boolean flags without a boolean positional parameter, 3 counted rules to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4813
+2026-12-28T05:33:01Z  interrupt W4863 minted    -         "grade's rungs and grade_from_sens lose their boolean positional parameters without breaking paperkit's positional baseline call, 2 counted rules to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4813
+2026-12-28T05:33:08Z  status W4813 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T05:56:37Z  status W4862 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T06:16:22Z  status W3360 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T06:16:27Z  status W4847 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T06:16:31Z  status W4805 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T06:16:35Z  status W2487 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T06:16:35Z  status W2489 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T06:16:35Z  status W2491 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T06:51:39Z  interrupt W4864 minted    -         "Send paperkit's inbox the letter naming grade's new signatures, the landed sha and its four call sites"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4863
+2026-12-28T06:52:35Z  interrupt W4865 minted    -         "Send paperkit's inbox the letter naming grade's new signatures, the landed sha and its four call sites"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4863
+2026-12-28T06:52:56Z  status W4865 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T06:53:01Z  status W4863 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

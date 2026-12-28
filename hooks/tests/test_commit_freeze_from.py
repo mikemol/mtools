@@ -175,6 +175,39 @@ def test_the_run_asks_again_and_lands_nothing_when_head_has_moved(
     assert _git(root, "rev-parse", "HEAD") == before
 
 
+def test_the_run_refuses_a_shared_path_it_cannot_freeze_from_a_chain(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W4145: no snapshot, two entries naming a.txt, a ref of one commit: refused, nothing lands."""
+    root, _, sha = _reverting(tmp_path)
+    shared = [{"waypoint": w, "subject": "s", "paths": ["a.txt"]} for w in ("W1", "W2")]
+    stack = tmp_path / "shared.json"
+    stack.write_text(json.dumps(shared), encoding="utf-8")
+    before = _git(root, "rev-parse", "HEAD")
+    code = commit_kata.run_stack_mode(root, stack, {stacksnap.REF_ENV: sha}, (0, 0), isolated=True)
+    assert code == commit_kata.EXIT_NOT_COMMITTED
+    assert "needs a freeze ref that is a chain" in capsys.readouterr().out
+    assert _git(root, "rev-parse", "HEAD") == before
+
+
+def test_the_run_refuses_a_shared_path_frozen_from_a_directory_and_lands_nothing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W4145: no ref at all, two entries naming a.txt: the staleness check has no commit to judge.
+
+    A directory source is never stale, so this refusal is the run's own; nothing after it says it.
+    """
+    root, _, _ = _reverting(tmp_path)
+    shared = [{"waypoint": w, "subject": "s", "paths": ["a.txt"]} for w in ("W1", "W2")]
+    stack = tmp_path / "shared.json"
+    stack.write_text(json.dumps(shared), encoding="utf-8")
+    before = _git(root, "rev-parse", "HEAD")
+    code = commit_kata.run_stack_mode(root, stack, {}, (0, 0), isolated=True)
+    assert code == commit_kata.EXIT_NOT_COMMITTED
+    assert "not a directory" in capsys.readouterr().out
+    assert _git(root, "rev-parse", "HEAD") == before
+
+
 def test_a_commit_source_skips_the_stacks_own_tests_and_says_so(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

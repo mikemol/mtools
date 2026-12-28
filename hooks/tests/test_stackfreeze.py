@@ -12,6 +12,7 @@ freezing NOW rather than reading the tree late, and `forget` removing only what 
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from mikemol.hooks import commit_kata, scratch, stackfreeze, stackrun, stacksnap
@@ -50,6 +51,13 @@ def _items(stack: Path) -> list[stackrun.Item]:
     return found
 
 
+def _framed(items: list[stackrun.Item], root: Path, env: dict[str, str]) -> list[stackrun.Item]:
+    # The items with their files, which these tests expect to be given and not refused.
+    framed = stackfreeze.with_files(items, root, env, RUN)
+    assert not isinstance(framed, stackfreeze.Refused)
+    return framed
+
+
 def test_the_snapshot_taken_at_submit_survives_a_later_edit_of_the_tree(tmp_path: Path) -> None:
     """The control: a.txt is v1 at submit, v2 by the time the stack runs; the items carry v1."""
     root, ledger, stack = _repo(tmp_path)
@@ -57,7 +65,7 @@ def test_the_snapshot_taken_at_submit_survives_a_later_edit_of_the_tree(tmp_path
     snap = stackfreeze.at_submit(root, stack, ledger, "k1", RUN)
     assert snap
     (root / "a.txt").write_text("a.txt v2 (a queued peer's edit)\n", encoding="utf-8")
-    items = stackfreeze.with_files(_items(stack), root, {stackfreeze.SNAP_ENV: snap}, RUN)
+    items = _framed(_items(stack), root, {stackfreeze.SNAP_ENV: snap})
     files = items[0].files
     assert files is not None
     assert _git(root, "cat-file", "-p", files[0].blob) == "a.txt v1\n"
@@ -69,11 +77,12 @@ def test_without_a_usable_snapshot_the_run_freezes_now_not_late(tmp_path: Path) 
     snap = stackfreeze.at_submit(root, stack, ledger, "k1", RUN)
     (root / "a.txt").write_text("a.txt v1\n", encoding="utf-8")
     for env in ({}, {stackfreeze.SNAP_ENV: str(tmp_path / "absent.snap")}):
-        files = stackfreeze.with_files(_items(stack), root, env, RUN)[0].files
+        files = _framed(_items(stack), root, env)[0].files
         assert files is not None
         assert _git(root, "cat-file", "-p", files[0].blob) == "a.txt v1\n"
-    two = _items(stack) * 2
-    mismatched = stackfreeze.with_files(two, root, {stackfreeze.SNAP_ENV: snap}, RUN)
+    first = _items(stack)[0]
+    two = [first, replace(first, waypoint="W2", paths=("b.txt",))]
+    mismatched = _framed(two, root, {stackfreeze.SNAP_ENV: snap})
     assert all(item.files is not None for item in mismatched)
 
 
@@ -198,7 +207,7 @@ def test_without_a_snapshot_a_recorded_commit_is_frozen_not_the_tree(tmp_path: P
     sha = _side(root)
     (root / "a.txt").write_text("a.txt in the live tree\n", encoding="utf-8")
     env = {stacksnap.REF_ENV: sha}
-    files = stackfreeze.with_files(_items(stack), root, env, RUN)[0].files
+    files = _framed(_items(stack), root, env)[0].files
     assert files is not None
     assert _git(root, "cat-file", "-p", files[0].blob) == "a.txt side\n"
 
@@ -227,3 +236,45 @@ def test_a_commit_sourced_stack_leaves_nothing_a_leader_could_join(tmp_path: Pat
     assert not (ledger / "stack-k1.items.json").exists()
     assert stackfreeze.at_submit(root, stack, ledger, "k2", RUN)
     assert (ledger / "stack-k2.items.json").exists()
+
+
+def _entries(tmp_path: Path, *named: tuple[str, tuple[str, ...]]) -> Path:
+    # A stack file with one entry per (waypoint, paths) pair, in order.
+    doc: list[dict[str, object]] = [
+        {"waypoint": waypoint, "subject": "s", "paths": list(paths)} for waypoint, paths in named
+    ]
+    stack = tmp_path / "entries.json"
+    stack.write_text(json.dumps(doc), encoding="utf-8")
+    return stack
+
+
+def test_a_path_two_entries_name_is_refused_by_name_and_both_entries(tmp_path: Path) -> None:
+    """W4145: the earlier entry would land the later one's bytes of it; the gate tests the tip."""
+    stack = _entries(tmp_path, ("W1", ("a.py", "b.py")), ("W2", ("c.py", "b.py")))
+    said = stackfreeze.shared_refusal(stack)
+    assert said is not None
+    assert said.startswith("W2: b.py is already named by W1 (b.py)")
+    assert said.count("is already named") == 1
+
+
+def test_a_directory_and_a_file_under_it_in_two_entries_are_refused(tmp_path: Path) -> None:
+    """W4145: a directory is every path under it, in either order, and a trailing slash is one."""
+    for order in (("src/", "src/m.py"), ("src/m.py", "src")):
+        stack = _entries(tmp_path, ("W1", (order[0],)), ("W2", (order[1],)))
+        said = stackfreeze.shared_refusal(stack)
+        assert said is not None
+        assert said.startswith(f"W2: {order[1]} is already named by W1 ({order[0]})")
+
+
+def test_entries_that_share_nothing_are_not_refused(tmp_path: Path) -> None:
+    """The controls: disjoint paths, names that only start alike, a shared queue file, a repeat."""
+    queue = ".claude/paths-forward.json"
+    stack = _entries(
+        tmp_path,
+        ("W1", ("src/a.py", queue, "src/a.py")),
+        ("W2", ("src/ab.py", queue)),
+        ("W3", ("srcs/a.py", "src/a.pyc")),
+    )
+    assert stackfreeze.shared_refusal(stack) is None
+    stack.write_text("{not a stack", encoding="utf-8")
+    assert stackfreeze.shared_refusal(stack) is None
