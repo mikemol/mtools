@@ -22761,3 +22761,101 @@
   claim  = {W4868: a pinned install's own bin wins over the override, the repo venv and PATH.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_tick_release.py -k test_the_writer_beside_the_running_interpreter_beats_the_variable_and_path},
 }
+
+@misc{hooks-siblingpath-siblings-src-roots-are-named-from-the-tip-tree,
+  section = {gate-venv},
+  title  = {The consumer names its sibling, so the fragment is that sibling's `src` in the tree},
+  claim  = {The consumer names its sibling, so the fragment is that sibling's `src` in the tree.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_the_siblings_src_roots_are_named_from_the_tip_tree},
+}
+
+@misc{hooks-siblingpath-dist-that-names-no-sibling-has-an-empty-fragment,
+  section = {gate-venv},
+  title  = {A dist with no path sources adds nothing to the path},
+  claim  = {A dist with no path sources adds nothing to the path.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_a_dist_that_names_no_sibling_has_an_empty_fragment},
+}
+
+@misc{hooks-siblingpath-sibling-of-a-sibling-is-on-the-path-too-nearest-first,
+  section = {gate-venv},
+  title  = {The fragment is closed over the siblings' own path sources, the direct one first},
+  claim  = {The fragment is closed over the siblings' own path sources, the direct one first.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_a_sibling_of_a_sibling_is_on_the_path_too_nearest_first},
+}
+
+@misc{hooks-siblingpath-sibling-with-no-src-is-a-problem-naming-it,
+  section = {gate-venv},
+  title  = {A sibling the tree has no `src` for is refused by name, never left out},
+  claim  = {A sibling the tree has no `src` for is refused by name, never left out.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_a_sibling_with_no_src_is_a_problem_naming_it},
+}
+
+@misc{hooks-siblingpath-main-prints-the-fragment-and-exits-zero,
+  section = {gate-venv},
+  title  = {The shell reads the fragment from standard output, one line},
+  claim  = {The shell reads the fragment from standard output, one line.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_main_prints_the_fragment_and_exits_zero},
+}
+
+@misc{hooks-siblingpath-main-prints-problems-to-stderr-and-nothing-to-stdout,
+  section = {gate-venv},
+  title  = {A sibling that cannot be read exits 1 with the line on stderr and nothing on stdout},
+  claim  = {A sibling that cannot be read exits 1 with the line on stderr and nothing on stdout.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_main_prints_problems_to_stderr_and_nothing_to_stdout},
+}
+
+@misc{hooks-siblingpath-main-with-the-wrong-arguments-is-a-usage-error,
+  section = {gate-venv},
+  title  = {Neither a root alone nor three arguments is a call},
+  claim  = {Neither a root alone nor three arguments is a call.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_main_with_the_wrong_arguments_is_a_usage_error},
+}
+
+@misc{hooks-siblingpath-block-leads-the-path-with-the-dists-src-then-the-tips-sibling,
+  section = {gate-venv},
+  title  = {Under an isolated commit the check's path is the dist's own `src`, then the sibling's},
+  claim  = {Under an isolated commit the check's path is the dist's own `src`, then the sibling's.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_the_block_leads_the_path_with_the_dists_src_then_the_tips_sibling},
+}
+
+@misc{hooks-siblingpath-b4-the-old-installed-copy-loses-to-the-tips-sibling-ahead-of-it,
+  section = {gate-venv},
+  title  = {The B4 case: the verb exists only in the tip; with its roots first the import passes},
+  claim  = {The B4 case: the verb exists only in the tip; with its roots first the import passes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_b4_the_old_installed_copy_loses_to_the_tips_sibling_ahead_of_it},
+}
+
+@misc{hooks-siblingpath-old-copy-ahead-of-the-siblings-fails-again-so-the-order-is-the-point,
+  section = {gate-venv},
+  title  = {The control: the same roots behind the old copy do not help},
+  claim  = {The control: the same roots behind the old copy do not help.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_the_old_copy_ahead_of_the_siblings_fails_again_so_the_order_is_the_point},
+}
+
+@misc{hooks-siblingpath-plain-commit-sets-no-path-at-all,
+  section = {gate-venv},
+  title  = {Outside an isolated commit the editable installs name the tree: the block adds nothing},
+  claim  = {Outside an isolated commit the editable installs name the tree: the block adds nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_a_plain_commit_sets_no_path_at_all},
+}
+
+@misc{hooks-siblingpath-unreadable-sibling-refuses-the-check-and-keeps-the-dists-own-path,
+  section = {gate-venv},
+  title  = {The refusal is recorded by `run_checked`; the dist's own `src` is still the path},
+  claim  = {The refusal is recorded by `run_checked`; the dist's own `src` is still the path.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_an_unreadable_sibling_refuses_the_check_and_keeps_the_dists_own_path},
+}
+
+@misc{hooks-siblingpath-unreadable-sibling-ends-the-gate-before-the-suite-under-its-own-run-checked,
+  section = {gate-venv},
+  title  = {The gate's real `run_checked` records the failure and its real refusal stops the run},
+  claim  = {The gate's real `run_checked` records the failure and its real refusal stops the run.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_an_unreadable_sibling_ends_the_gate_before_the_suite_under_its_own_run_checked},
+}
+
+@misc{hooks-siblingpath-readable-sibling-reaches-the-suite-under-the-gates-own-run-checked,
+  section = {gate-venv},
+  title  = {Control: with every sibling readable the same real functions let the run go on},
+  claim  = {Control: with every sibling readable the same real functions let the run go on.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_siblingpath.py -k test_a_readable_sibling_reaches_the_suite_under_the_gates_own_run_checked},
+}

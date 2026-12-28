@@ -1521,3 +1521,7 @@ src/mikemol/hooks/commit_kata.py|a-refused-run-freeze-is-not-said|    if isinsta
 src/mikemol/hooks/tick_release.py|writer-beside-the-interpreter-never-tried|        str\(Path\(sys\.executable\)\.parent / WRITER_NAME\),|        "",|def=find_writer
 src/mikemol/hooks/round_retro.py|admit-never-refuses-an-unfiled-retro|    return note if NOT_FILED in note else None|    return None|def=admit
 src/mikemol/hooks/commit_kata.py|submit-drops-the-retro-refusal|        return _round_retro\(root, stack_cards\(stack_file\)\)|        _round_retro(root, stack_cards(stack_file))|def=submit_problem
+src/mikemol/hooks/siblingpath.py|the-roots-are-joined-by-a-comma|os\.pathsep\.join\(|",".join(|def=fragment
+src/mikemol/hooks/siblingpath.py|an-unreadable-sibling-exits-zero|        return EXIT_UNREADABLE|        return EXIT_OK|def=main
+src/mikemol/hooks/siblingpath.py|the-problems-are-never-looked-at|    if problems:|    if False:|def=main
+src/mikemol/hooks/siblingpath.py|a-wrong-call-exits-zero|        return EXIT_USAGE|        return EXIT_OK|def=main

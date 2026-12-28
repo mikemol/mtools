@@ -680,8 +680,20 @@ for dist in $_dists; do
   # own `src` is put first on the path (W940): the smoke check imports what is being committed.
   # (A test that finds its ruff beside itself reads MIKEMOL_REAL_ROOT for the real venv's; a
   # global RUFF_BIN here was tried and broke ratchet's tests, which mean something else by it.)
+  # ⚑ AND SO ARE ITS SIBLINGS' (W4846): the dist's live venv holds its directory dependencies as
+  # NON-EDITABLE copies from the last sync, so a stack that adds a function to a sibling and calls it
+  # from the consumer could not pass (B4: `cannot import name 'spawn_logged'`, refused before the
+  # suite). The tip's sibling `src` roots follow the dist's own and lead the venv's site-packages.
+  # `hooks/src` of the tree is first on the helper's own path: a stack that adds the helper has it.
+  # BEGIN sibling_pythonpath
   _pyenv=()
-  if [ -n "${MIKEMOL_REAL_ROOT:-}" ]; then _pyenv=("PYTHONPATH=$root/$dist/src"); fi
+  if [ -n "${MIKEMOL_REAL_ROOT:-}" ]; then
+    run_checked "$dist: its siblings' sources are read from the snapshot" \
+      env PYTHONPATH="$root/hooks/src" "$tools/hooks/.venv/bin/python3" -m mikemol.hooks.siblingpath "$root" "$dist"
+    _sibsrc="$(env PYTHONPATH="$root/hooks/src" "$tools/hooks/.venv/bin/python3" -m mikemol.hooks.siblingpath "$root" "$dist" 2>/dev/null)" || _sibsrc=""
+    _pyenv=("PYTHONPATH=$root/$dist/src${_sibsrc:+:$_sibsrc}")
+  fi
+  # END sibling_pythonpath
   # ⚑ A NEW DIST'S python3 IS THE BUILD VENV'S (W4405 (b)), AND ITS PRESENCE IS ITS OWN CHECK: the
   # prebuild above built `//<dist>:.venv`, so a missing file here is a build that did not make it,
   # refused rather than skipped.

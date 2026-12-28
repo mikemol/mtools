@@ -1234,6 +1234,14 @@ GRAPH = {
       "siblings": [],
       "typing_only": []
     },
+    "src/mikemol/hooks/siblingpath.py": {
+      "imports": [
+        "src/mikemol/hooks/stacktypes.py"
+      ],
+      "reads": [],
+      "siblings": [],
+      "typing_only": []
+    },
     "src/mikemol/hooks/siblingratchet.py": {
       "imports": [
         "src/mikemol/hooks/siblingcensus.py"
@@ -3933,6 +3941,17 @@ GRAPH = {
       ],
       "reads": [],
       "siblings": [],
+      "typing_only": []
+    },
+    "tests/test_siblingpath.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/siblingpath.py"
+      ],
+      "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_siblingratchet.py": {
