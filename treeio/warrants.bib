@@ -1516,3 +1516,38 @@
   claim  = {At the commit the target still holds the old content and the temp every new byte.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_write.py -k test_the_old_content_stands_until_the_commit_and_the_new_is_whole_at_it},
 }
+
+@misc{treeio-listing-working-tree-matcher-answers-as-glob-did-on-a-tree-with-no-links,
+  section = {listing},
+  title  = {Each pinned pattern lists what glob listed: hidden files, double star, star, class},
+  claim  = {Each pinned pattern lists what glob listed: hidden files, double star, star, class.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_listing.py -k test_the_working_tree_matcher_answers_as_glob_did_on_a_tree_with_no_links},
+}
+
+@misc{treeio-listing-link-is-listed-as-an-entry-and-never-descended,
+  section = {listing},
+  title  = {The one place the matcher differs from glob: it does not read through a link},
+  claim  = {The one place the matcher differs from glob: it does not read through a link. THE LINK
+            IS MADE IN `tmp_path` ONLY TO PROVE THE REFUSAL (the standing no-symlinks
+            ruling allows nothing else): `glob.glob` follows it and would list
+            `d/ln/inside.agda`, which is a read of whatever the link points at. The link
+            itself is still an entry.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_listing.py -k test_a_link_is_listed_as_an_entry_and_never_descended},
+}
+
+@misc{treeio-listing-link-in-the-fixed-head-of-a-pattern-is-not-descended,
+  section = {listing},
+  title  = {A link named before the first wildcard is not opened, at the end or higher up the head},
+  claim  = {A link named before the first wildcard is not opened, at the end or higher up the head.
+            THE LINKS ARE MADE IN `tmp_path` ONLY TO PROVE THE REFUSAL, as above. The
+            walk starts at the pattern's fixed directory, so a link there would be
+            scanned without this check.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_listing.py -k test_a_link_in_the_fixed_head_of_a_pattern_is_not_descended},
+}
+
+@misc{treeio-listing-link-in-a-fixed-path-is-not-resolved-and-the-link-itself-is-listed,
+  section = {listing},
+  title  = {A fixed path through a link lists nothing; a fixed path that is the link lists the link},
+  claim  = {A fixed path through a link lists nothing; a fixed path that is the link lists the link.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_listing.py -k test_a_link_in_a_fixed_path_is_not_resolved_and_the_link_itself_is_listed},
+}

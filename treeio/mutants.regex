@@ -52,3 +52,13 @@ src/mikemol/treeio/restore.py|path-filter-ignored|if not want or rel in want|if 
 
 # The untracked half is listed sorted.
 src/mikemol/treeio/restore.py|saved-not-sorted|return tracked, sorted\(saved\)|return tracked, saved|def=contents
+
+# The working-tree matcher of listing.py (W4806): it never reads through a link, a leading dot is
+# matched only when the pattern spells it, a trailing double star lists the directory it starts at,
+# and a fixed path is listed only when it exists. The pruning of the walk is an optimisation whose
+# answer the matcher's own filter also fixes, so it declares no mutant of its own.
+src/mikemol/treeio/listing.py|walk-follows-links|os\.walk\(start, followlinks=False\)|os.walk(start, followlinks=True)|def=_list_tree
+src/mikemol/treeio/listing.py|wildcards-match-hidden-names|include_hidden=False|include_hidden=True|def=_list_tree
+src/mikemol/treeio/listing.py|trailing-double-star-drops-its-directory|if top == str\(start\) and |if False and |def=_list_tree
+src/mikemol/treeio/listing.py|head-link-descended|if links:|if False:|def=_list_tree
+src/mikemol/treeio/listing.py|missing-fixed-path-listed|\[pattern\.rstrip\("/"\)\] if exists\(root / pattern\) else \[\]|[pattern.rstrip("/")]|def=_list_tree

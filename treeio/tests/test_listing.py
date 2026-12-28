@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import pygit2
 import pytest
-from mikemol.expect import Having, That, needed, present
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.treeio.listing import (
     LISTDIR_ORDER,
@@ -192,6 +192,117 @@ def test_the_default_source_is_the_working_tree_at_the_current_directory(
 def test_listdir_order_is_named() -> None:
     """The order is a constant a caller can cite instead of an incident of a sort call."""
     That(LISTDIR_ORDER).equals("path-lexicographic, repo-relative, forward-slashed")
+
+
+_MATCHER_FILES = (
+    "d/top.agda",
+    "d/sub/mid.agda",
+    "d/sub/deep/low.agda",
+    "d/.hid.agda",
+    "d/.hdir/inner.agda",
+    "d/sub/.hid2.txt",
+    "d/a1.txt",
+    "d/b2.txt",
+    "d/ab.txt",
+)
+
+# ⚑ EACH ANSWER BELOW IS WHAT `glob.glob(..., recursive=True)` RETURNED OVER THIS TREE when the
+# matcher was written (W4806), so the working-tree branch moved off `glob.glob` without moving any
+# answer on a tree with no links. A leading dot is matched only by a pattern that spells it, a
+# double star spans zero or more segments, and the starting directory is listed when the pattern
+# ends in a double star.
+_MATCHER_ANSWERS: tuple[tuple[str, list[str]], ...] = (
+    ("d/*", ["d/a1.txt", "d/ab.txt", "d/b2.txt", "d/sub", "d/top.agda"]),
+    ("d/**/*.agda", ["d/sub/deep/low.agda", "d/sub/mid.agda", "d/top.agda"]),
+    ("d/**/deep/*.agda", ["d/sub/deep/low.agda"]),
+    ("d/?1.txt", ["d/a1.txt"]),
+    ("d/[ab]?.txt", ["d/a1.txt", "d/ab.txt", "d/b2.txt"]),
+    ("d/[!a]*.txt", ["d/b2.txt"]),
+    ("d/.*", ["d/.hdir", "d/.hid.agda"]),
+    ("d/.hdir/*", ["d/.hdir/inner.agda"]),
+    ("d/**/.hid2.txt", ["d/sub/.hid2.txt"]),
+    ("d/*/*.agda", ["d/sub/mid.agda"]),
+    (
+        "d/**",
+        [
+            "d",
+            "d/a1.txt",
+            "d/ab.txt",
+            "d/b2.txt",
+            "d/sub",
+            "d/sub/deep",
+            "d/sub/deep/low.agda",
+            "d/sub/mid.agda",
+            "d/top.agda",
+        ],
+    ),
+    ("d/nope/**", []),
+    ("d/top.agda", ["d/top.agda"]),
+    ("d/missing.agda", []),
+)
+
+
+@pytest.mark.parametrize(("pattern", "want"), _MATCHER_ANSWERS)
+def test_the_working_tree_matcher_answers_as_glob_did_on_a_tree_with_no_links(
+    tmp_path: Path, pattern: str, want: list[str]
+) -> None:
+    """Each pinned pattern lists what glob listed: hidden files, double star, star, class."""
+    for rel in _MATCHER_FILES:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes(b"x")
+    That(listdir(pattern, WorkingTree(tmp_path), strict=False)).equals(want)
+
+
+def test_a_link_is_listed_as_an_entry_and_never_descended(tmp_path: Path) -> None:
+    """The one place the matcher differs from glob: it does not read through a link.
+
+    ⚑ THE LINK IS MADE IN `tmp_path` ONLY TO PROVE THE REFUSAL (the standing no-symlinks ruling
+    allows nothing else): `glob.glob` follows it and would list `d/ln/inside.agda`, which is a read
+    of whatever the link points at. The link itself is still an entry.
+    """
+    (tmp_path / "d/real").mkdir(parents=True)
+    (tmp_path / "d/real/inside.agda").write_bytes(b"x")
+    (tmp_path / "d/ln").symlink_to(tmp_path / "d/real", target_is_directory=True)
+    got = listdir("d/**", WorkingTree(tmp_path))
+    Having(got).contains("d/ln")
+    Having(got).contains("d/real/inside.agda")
+    holds("d/ln/inside.agda" not in got)
+
+
+def _linked_tree(root: Path) -> WorkingTree:
+    """Lay out `d/real/inside.agda` with `d/ln` and `top` linking to the directories above it.
+
+    Returns:
+        The working tree over the directory.
+
+    """
+    (root / "d/real").mkdir(parents=True)
+    (root / "d/real/inside.agda").write_bytes(b"x")
+    (root / "d/ln").symlink_to(root / "d/real", target_is_directory=True)
+    (root / "top").symlink_to(root / "d", target_is_directory=True)
+    return WorkingTree(root)
+
+
+def test_a_link_in_the_fixed_head_of_a_pattern_is_not_descended(tmp_path: Path) -> None:
+    """A link named before the first wildcard is not opened, at the end or higher up the head.
+
+    ⚑ THE LINKS ARE MADE IN `tmp_path` ONLY TO PROVE THE REFUSAL, as above. The walk starts at the
+    pattern's fixed directory, so a link there would be scanned without this check.
+    """
+    tree = _linked_tree(tmp_path)
+    for pattern in ("d/ln/**", "d/ln/*.agda", "top/real/*.agda", "top/*"):
+        That(listdir(pattern, tree, strict=False)).equals([])
+
+
+def test_a_link_in_a_fixed_path_is_not_resolved_and_the_link_itself_is_listed(
+    tmp_path: Path,
+) -> None:
+    """A fixed path through a link lists nothing; a fixed path that is the link lists the link."""
+    tree = _linked_tree(tmp_path)
+    That(listdir("d/ln/inside.agda", tree)).equals([])
+    That(listdir("top/real/inside.agda", tree)).equals([])
+    That(listdir("d/ln", tree)).equals(["d/ln"])
+    That(listdir("top", tree)).equals(["top"])
 
 
 def test_suffixed_filters_by_ending_and_an_empty_suffix_keeps_everything() -> None:

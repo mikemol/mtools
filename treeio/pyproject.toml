@@ -121,10 +121,9 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 [tool.ruff.lint.per-file-ignores]
 # ⚑ `gitrun` names `procrun.proc.Completed` (what `procrun.capture` returns) in a signature and
 # starts no child except through `capture`, so it no longer imports the subprocess module (W2229).
-# ⚑ THE WORKING-TREE BRANCH OF `listdir` IS `glob.glob`, ON PURPOSE: `Path.glob` reads `**`, hidden
-# files and symlinks differently, and this module's subject is exactly the disagreement between the
-# two matchers, so swapping the matcher would change the answer it exists to name.
-"src/mikemol/treeio/listing.py" = ["glob"]
+# ⚑ NO `glob` ENTRY (W4806): the working-tree branch of `listdir` is `glob.translate` over
+# `os.walk(followlinks=False)`, which answers as `glob.glob` did on a tree with no links and does
+# not read through a link (the standing no-symlinks ruling), so the pathlib rule has no call to fire on.
 # ⚑ THE STUB MIRRORS pygit2's OWN NAMES: `Repository.TreeBuilder` and `pygit2.hash` are the real
 # spellings, so renaming them to satisfy a naming rule would make the stub lie about the library.
 "stubs/pygit2/__init__.pyi" = ["invalid-function-name", "builtin-variable-shadowing"]

@@ -2,8 +2,9 @@
 # Copyright (c) 2026 Mike Mol
 """List the paths matching a glob at a source, REFUSING a pattern that means two things.
 
-Ported from paperkit's `tools/vfs.py`. For a working tree this wraps `glob`; for a revision it
-walks the git tree and applies `fnmatch`. The two matchers disagree in BOTH directions and neither
+Ported from paperkit's `tools/vfs.py`. For a working tree it selects as `glob` selects (W4806: a
+`glob.translate` filter over a walk that does not follow links); for a revision it walks the git
+tree and applies `fnmatch`. The two matchers disagree in BOTH directions and neither
 listing contains the other:
 
     pattern                working tree        at a revision (fnmatch)
@@ -30,12 +31,17 @@ it because it is another item's live text.
 
 import fnmatch
 import glob
+import os
+import re
 from collections.abc import Iterable
+from pathlib import Path
 
 import pygit2
 
 from mikemol.treeio.read import relpath
 from mikemol.treeio.sources import Rev, Source, WorkingTree
+
+_WILDCARDS = frozenset("*?[")
 
 LISTDIR_ORDER = "path-lexicographic, repo-relative, forward-slashed"
 """The order `listdir` returns, NAMED rather than discarded: a plain sorted list would pay for
@@ -155,14 +161,107 @@ def _list_rev(pattern: str, source: Rev) -> list[str]:
     return sorted(found)
 
 
+def _literal_head(segs: list[str]) -> int:
+    """Count the leading pattern segments that hold no wildcard.
+
+    Returns:
+        How many segments name one fixed directory, so the walk can start there.
+
+    """
+    count = 0
+    for seg in segs:
+        if _WILDCARDS.intersection(seg):
+            break
+        count += 1
+    return count
+
+
+def _selects(matcher: re.Pattern[str], path: str, *, is_dir: bool) -> bool:
+    """Say whether the glob matcher selects an entry; a directory is also offered as `path/`.
+
+    `glob.glob` spells a directory with a trailing slash when the pattern ends in `**` or in a
+    slash, so a directory is tried both ways. `path` is `dir/` itself for the walk's start, which
+    is tried as given.
+
+    Returns:
+        True when the entry is selected.
+
+    """
+    if matcher.fullmatch(path):
+        return True
+    return is_dir and bool(path) and not path.endswith("/") and bool(matcher.fullmatch(path + "/"))
+
+
+def _head_link(segs: list[str], head: int, root: Path) -> list[str]:
+    """Find the first link among the directories the pattern names before its first wildcard.
+
+    Every prefix is looked at with `lstat`, so a link at the top, in the middle or at the end of
+    the fixed head is found, and nothing under it is ever opened.
+
+    Returns:
+        The link's repo-relative spelling as the one item, or an empty list when there is none.
+
+    """
+    fixed = [seg for seg in segs[:head] if seg]
+    for count in range(1, len(fixed) + 1):
+        if root.joinpath(*fixed[:count]).is_symlink():
+            return ["/".join(fixed[:count])]
+    return []
+
+
+def _list_tree(pattern: str, root: Path) -> list[str]:
+    """List the entries under `root` that the glob `pattern` selects, WITHOUT following a link.
+
+    ⚑ THE WORKING-TREE MATCHER, `glob.translate` OVER `os.walk(followlinks=False)`. It selects what
+    `glob.glob` selects on a tree with no links: a star stays inside a segment, a double star
+    spans any number of segments including none, and a leading dot is matched only by a pattern
+    that spells it. It differs on exactly one thing, on purpose: a link, whether met on the walk
+    or named in the pattern's fixed leading directories, is listed as the entry it is when the
+    pattern selects it and never descended, because a listing that reads through a link reads
+    whatever the link points at, inside the tree or not (the standing no-symlinks ruling).
+
+    Returns:
+        The matching repo-relative paths, forward-slashed, unsorted.
+
+    """
+    segs = pattern.split("/")
+    head = _literal_head(segs)
+    matcher = re.compile(glob.translate(pattern, recursive=True, include_hidden=False))
+    links = _head_link(segs, head, root)
+    if links:
+        return [link for link in links if matcher.fullmatch(link)]
+    if head == len(segs):
+        exists = os.path.isdir if pattern.endswith("/") else os.path.lexists
+        return [pattern.rstrip("/")] if exists(root / pattern) else []
+    bounded = "**" not in segs
+    reach = len(segs) - head
+    walk_hidden = any(seg.startswith(".") for seg in segs)
+    start = root.joinpath(*segs[:head])
+    found: list[str] = []
+    for top, dirs, files in os.walk(start, followlinks=False):
+        rel_top = relpath(top, root)
+        prefix = "" if rel_top == "." else rel_top + "/"
+        if top == str(start) and _selects(matcher, prefix, is_dir=True):
+            found.append(rel_top)
+        found.extend(prefix + n for n in dirs if _selects(matcher, prefix + n, is_dir=True))
+        found.extend(prefix + n for n in files if _selects(matcher, prefix + n, is_dir=False))
+        depth = (0 if rel_top == "." else len(rel_top.split("/"))) - head
+        if bounded and depth + 1 >= reach:
+            dirs.clear()
+        elif not walk_hidden:
+            dirs[:] = [name for name in dirs if not name.startswith(".")]
+    return found
+
+
 def listdir(pattern: str, source: Source | None = None, strict: bool = True) -> list[str]:
     """List repo-relative paths matching a glob at `source`, in `LISTDIR_ORDER`.
 
     REFUSES (`AmbiguousPatternError`) a pattern that would mean different things at a WorkingTree
     and at a Rev. `strict=False` opts out for a caller who has ESTABLISHED it only ever reads one
-    source: it is not a way to make the pattern portable. For a WorkingTree this wraps `glob`; it
-    does not become a new file-discovery authority. Both sources are ordered by the SAME key, which
-    is what makes a working-tree listing and a revision listing comparable at all.
+    source: it is not a way to make the pattern portable. For a WorkingTree it selects as `glob`
+    does but never reads through a link; it does not become a new file-discovery authority. Both
+    sources are ordered by the SAME key, which is what makes a working-tree listing and a
+    revision listing comparable at all.
 
     Returns:
         The matching paths, sorted.
@@ -179,8 +278,7 @@ def listdir(pattern: str, source: Source | None = None, strict: bool = True) -> 
             raise AmbiguousPatternError(msg)
     if isinstance(chosen, Rev):
         return _list_rev(pattern, chosen)
-    hits = glob.glob(str(chosen.root / pattern), recursive=True)
-    return sorted(relpath(p, chosen.root) for p in hits)
+    return sorted(_list_tree(pattern, chosen.root))
 
 
 def suffixed(paths: Iterable[str], suffix: str) -> list[str]:
