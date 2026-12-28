@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.hooks import commitdecl
 
@@ -24,16 +25,16 @@ def test_a_declaration_is_read_with_its_paths_and_its_steps(tmp_path: Path) -> N
     """Both fields come back as tuples, steps as argv tuples."""
     doc = {"paths": ["a/b.py", "c.txt"], "pre_steps": [["tool", "--flag"], ["other"]]}
     _declare(tmp_path, json.dumps(doc))
-    assert commitdecl.read(tmp_path) == commitdecl.Declaration(
-        ("a/b.py", "c.txt"), (("tool", "--flag"), ("other",))
+    That(commitdecl.read(tmp_path)).equals(
+        commitdecl.Declaration(("a/b.py", "c.txt"), (("tool", "--flag"), ("other",)))
     )
 
 
 def test_an_absent_file_and_an_empty_object_read_as_the_empty_declaration(tmp_path: Path) -> None:
     """Nothing declared is not an error."""
-    assert commitdecl.read(tmp_path) == commitdecl.Declaration()
+    That(commitdecl.read(tmp_path)).equals(commitdecl.Declaration())
     _declare(tmp_path, "{}")
-    assert commitdecl.read(tmp_path) == commitdecl.Declaration()
+    That(commitdecl.read(tmp_path)).equals(commitdecl.Declaration())
 
 
 @pytest.mark.parametrize(

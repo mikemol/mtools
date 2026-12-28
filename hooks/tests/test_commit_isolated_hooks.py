@@ -14,6 +14,8 @@ import io
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import scratch
 from mikemol.hooks.snapshot import NAMESPACE_ENV
@@ -50,7 +52,7 @@ def _git(root: Path, *args: str) -> str:
             *args,
         ]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -132,8 +134,8 @@ def test_an_isolated_commit_finds_a_tool_only_the_real_root_has(
     _tool_only_the_real_root_has(root)
     (root / "a.txt").write_text(_EDITED, encoding="utf-8")
     code, shown = _isolated(root)
-    assert code == 0, shown
-    assert _git(root, "show", "HEAD:a.txt") == _EDITED
+    That(code).equals(0, shown)
+    That(_git(root, "show", "HEAD:a.txt")).equals(_EDITED)
 
 
 def test_the_same_hook_refuses_a_normal_commit_which_is_the_control(
@@ -146,9 +148,9 @@ def test_the_same_hook_refuses_a_normal_commit_which_is_the_control(
     before = _git(root, "rev-parse", "HEAD")
     out = io.StringIO()
     code = ck.commit(root, _REQUEST, out)
-    assert code != 0
-    assert out.getvalue().splitlines()[-1].startswith("REFUSED repo")
-    assert _git(root, "rev-parse", "HEAD") == before
+    That(code).not_equals(0)
+    needed(out.getvalue().splitlines()[-1].startswith("REFUSED repo"))
+    That(_git(root, "rev-parse", "HEAD")).equals(before)
 
 
 def _hook_text(root: Path, text: str) -> None:
@@ -164,7 +166,7 @@ def test_isolation_is_on_where_the_repos_hook_reads_the_real_root(
     """W904: unset, the pre-commit's own text decides; naming MIKEMOL_REAL_ROOT opts in."""
     root = _decoy(tmp_path, monkeypatch)
     _hook_text(root, 'tools="${MIKEMOL_REAL_ROOT:-$root}"\n')
-    assert ck.isolation_wanted(root, {})
+    needed(ck.isolation_wanted(root, {}))
 
 
 def test_isolation_is_off_where_the_hook_does_not_know_the_real_root(
@@ -172,9 +174,9 @@ def test_isolation_is_off_where_the_hook_does_not_know_the_real_root(
 ) -> None:
     """A peer repository's gate that finds its tools beside the checkout keeps today's mode."""
     root = _decoy(tmp_path, monkeypatch)
-    assert not ck.isolation_wanted(root, {})
+    holds(not ck.isolation_wanted(root, {}))
     _hook_text(root, "#!/bin/sh\nexit 0\n")
-    assert not ck.isolation_wanted(root, {})
+    holds(not ck.isolation_wanted(root, {}))
 
 
 def test_the_environment_opts_out_and_forces(
@@ -183,7 +185,7 @@ def test_the_environment_opts_out_and_forces(
     """=0 turns isolation off even where supported; =1 turns it on even where it is not."""
     root = _decoy(tmp_path, monkeypatch)
     _hook_text(root, "MIKEMOL_REAL_ROOT\n")
-    assert not ck.isolation_wanted(root, {ck.ISOLATED_ENV: "0"})
+    holds(not ck.isolation_wanted(root, {ck.ISOLATED_ENV: "0"}))
     _hook_text(root, "#!/bin/sh\n")
-    assert ck.isolation_wanted(root, {ck.ISOLATED_ENV: "1"})
-    assert not ck.isolation_wanted(root, {ck.ISOLATED_ENV: "yes"})
+    needed(ck.isolation_wanted(root, {ck.ISOLATED_ENV: "1"}))
+    holds(not ck.isolation_wanted(root, {ck.ISOLATED_ENV: "yes"}))

@@ -7,6 +7,8 @@ and the inbox are excepted by name and never counted as only-in-main, and a path
 is NONE and is the figure the count line ends on.
 """
 
+from mikemol.expect import That
+
 from mikemol.hooks import dirtymap
 
 _STACKS = {"111": {"a.py", "shared.py"}, "222": {"b.py"}}
@@ -24,31 +26,33 @@ def test_a_stack_beats_a_scratch_tree_and_a_scratch_tree_beats_nothing() -> None
         "loose.py": "NONE",
     }
     for path, expected in cases.items():
-        assert dirtymap.carrier_of(path, _STACKS, _SCRATCH) == expected
+        That(dirtymap.carrier_of(path, _STACKS, _SCRATCH)).equals(expected)
 
 
 def test_the_lines_end_on_a_count_that_separates_only_in_main() -> None:
     """Six dirty paths: three carried, two excepted, one only in main."""
     dirty = ["a.py", "c.py", "b.py", ".claude/paths-forward.md", "inbox/y.md", "loose.py"]
-    assert dirtymap.carrier_lines(dirty, _STACKS, _SCRATCH) == [
-        "a.py carrier=stack:111",
-        "c.py carrier=scratch:w9",
-        "b.py carrier=stack:222",
-        ".claude/paths-forward.md carrier=excepted:queue",
-        "inbox/y.md carrier=excepted:inbox",
-        "loose.py carrier=NONE",
-        "# 6 dirty, 3 carried, 2 excepted, 1 only in main",
-    ]
+    That(dirtymap.carrier_lines(dirty, _STACKS, _SCRATCH)).equals(
+        [
+            "a.py carrier=stack:111",
+            "c.py carrier=scratch:w9",
+            "b.py carrier=stack:222",
+            ".claude/paths-forward.md carrier=excepted:queue",
+            "inbox/y.md carrier=excepted:inbox",
+            "loose.py carrier=NONE",
+            "# 6 dirty, 3 carried, 2 excepted, 1 only in main",
+        ]
+    )
 
 
 def test_a_clean_tree_is_a_zero_count_line() -> None:
     """No dirty path gives only the count line."""
-    assert dirtymap.carrier_lines([], {}, {}) == [
-        "# 0 dirty, 0 carried, 0 excepted, 0 only in main"
-    ]
+    That(dirtymap.carrier_lines([], {}, {})).equals(
+        ["# 0 dirty, 0 carried, 0 excepted, 0 only in main"]
+    )
 
 
 def test_porcelain_text_is_read_into_paths_and_a_rename_names_its_new_path() -> None:
     """Modified, untracked, staged and renamed entries; the status columns are dropped."""
     text = " M hooks/a.py\n?? new.txt\nA  staged.py\nR  old.py -> moved.py\n\n"
-    assert dirtymap.dirty_paths(text) == ["hooks/a.py", "new.txt", "staged.py", "moved.py"]
+    That(dirtymap.dirty_paths(text)).equals(["hooks/a.py", "new.txt", "staged.py", "moved.py"])

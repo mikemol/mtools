@@ -12,6 +12,8 @@ from __future__ import annotations
 import os
 import signal
 
+from mikemol.expect import That
+
 from mikemol.hooks import commit_kata
 
 _SH = "/bin/sh"
@@ -42,26 +44,26 @@ def test_a_running_child_reads_as_none_until_it_exits_and_then_as_its_code() -> 
     """A slice that runs on is None; after a kill the same waiter answers with the signal."""
     child = _Child(f"sleep {_SLEEPS}")
     wait = commit_kata.waiter(child)
-    assert wait(_SLICE) is None
-    assert wait(_SLICE) is None
+    That(wait(_SLICE)).is_same(None)
+    That(wait(_SLICE)).is_same(None)
     os.kill(child.pid, signal.SIGKILL)
-    assert wait(_LONG) == -signal.SIGKILL
+    That(wait(_LONG)).equals(-signal.SIGKILL)
 
 
 def test_a_finished_child_answers_every_later_look_with_its_code() -> None:
     """The exit code is stable across looks, not consumed by the first."""
     child = _Child(f"exit {_EXIT_CODE}")
     wait = commit_kata.waiter(child)
-    assert wait(_LONG) == _EXIT_CODE
-    assert wait(_SLICE) == _EXIT_CODE
+    That(wait(_LONG)).equals(_EXIT_CODE)
+    That(wait(_SLICE)).equals(_EXIT_CODE)
 
 
 def test_no_look_makes_a_timed_wait() -> None:
     """The polling loop is a `wait(timeout=...)`: none is made, however many looks pass."""
     child = _Child(f"sleep {_SLEEPS}")
     wait = commit_kata.waiter(child)
-    assert wait(_SLICE) is None
-    assert wait(_SLICE) is None
+    That(wait(_SLICE)).is_same(None)
+    That(wait(_SLICE)).is_same(None)
     os.kill(child.pid, signal.SIGKILL)
-    assert wait(_LONG) == -signal.SIGKILL
-    assert child.timed_waits == 0
+    That(wait(_LONG)).equals(-signal.SIGKILL)
+    That(child.timed_waits).equals(0)

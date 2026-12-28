@@ -12,6 +12,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import runproc
 
 _LAUNCHER = Path(__file__).parent.parent / "bin" / "mikemol-commit"
@@ -52,17 +54,17 @@ def test_a_built_fence_is_named_to_the_commit(tmp_path: Path) -> None:
     root = _checkout(tmp_path, fence=True)
     proc = _run(root)
     fence = root / "bazel-bin" / "fence" / ".venv" / "bin" / "mikemol-membudget"
-    assert f"FENCE={fence}" in proc.stdout.splitlines()
+    Having(proc.stdout.splitlines()).contains(f"FENCE={fence}")
 
 
 def test_an_unbuilt_fence_names_nothing(tmp_path: Path) -> None:
     """No fence venv: the variable is unset, and the commit says so itself and runs unlocked."""
     proc = _run(_checkout(tmp_path, fence=False))
-    assert "FENCE=unset" in proc.stdout.splitlines()
-    assert proc.returncode == 0
+    Having(proc.stdout.splitlines()).contains("FENCE=unset")
+    That(proc.returncode).equals(0)
 
 
 def test_the_launcher_takes_no_claim_of_its_own(tmp_path: Path) -> None:
     """Every argument still reaches the Python: three words plus the entry."""
     proc = _run(_checkout(tmp_path, fence=True))
-    assert "ARGS=4" in proc.stdout.splitlines()
+    Having(proc.stdout.splitlines()).contains("ARGS=4")

@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed
 
 from mikemol.hooks import surfaces
 from mikemol.hooks.payload import as_record
@@ -37,7 +38,7 @@ def _put(root: Path, name: str) -> None:
 
 def _rows(doc: dict[str, object]) -> dict[str, dict[str, object]]:
     listed = doc["surfaces"]
-    assert isinstance(listed, list)
+    listed = instance(listed, list)
     return {str(as_record(row)["surface"]): as_record(row) for row in listed}
 
 
@@ -46,13 +47,13 @@ def test_the_document_has_the_fixed_keys_in_the_fixed_order(tmp_path: Path) -> N
     repo = tmp_path / "alpha"
     repo.mkdir()
     doc = surfaces.survey(repo)
-    assert set(doc) == {"schema", "repo", "surfaces"}
-    assert doc["schema"] == surfaces.SCHEMA
-    assert doc["repo"] == "alpha"
+    That(set(doc)).equals({"schema", "repo", "surfaces"})
+    That(doc["schema"]).equals(surfaces.SCHEMA)
+    That(doc["repo"]).equals("alpha")
     listed = doc["surfaces"]
-    assert isinstance(listed, list)
-    assert [as_record(row)["surface"] for row in listed] == _NAMES
-    assert all(set(as_record(row)) == _KEYS for row in listed)
+    listed = instance(listed, list)
+    That([instance(as_record(row)["surface"], str) for row in listed]).equals(_NAMES)
+    needed(all(set(as_record(row)) == _KEYS for row in listed))
 
 
 def test_declared_surfaces_are_what_exists_and_review_follows_the_git_hook(tmp_path: Path) -> None:
@@ -66,19 +67,19 @@ def test_declared_surfaces_are_what_exists_and_review_follows_the_git_hook(tmp_p
     ):
         _put(repo, name)
     rows = _rows(surfaces.survey(repo))
-    assert rows["claude_md"]["declared"] == ["CLAUDE.md"]
-    assert rows["skills"]["declared"] == [".claude/skills/one/SKILL.md"]
-    assert rows["hooks"]["declared"] == ["hooks/bin/mikemol-hook-x"]
-    assert rows["claude_md"]["reviewed_by"] == ["git pre-commit gate"]
-    assert rows["memory"]["declared"] == []
-    assert rows["memory"]["reviewed_by"] == []
+    That(rows["claude_md"]["declared"]).equals(["CLAUDE.md"])
+    That(rows["skills"]["declared"]).equals([".claude/skills/one/SKILL.md"])
+    That(rows["hooks"]["declared"]).equals(["hooks/bin/mikemol-hook-x"])
+    That(rows["claude_md"]["reviewed_by"]).equals(["git pre-commit gate"])
+    That(rows["memory"]["declared"]).equals([])
+    That(rows["memory"]["reviewed_by"]).equals([])
 
 
 def test_a_repository_without_a_review_file_has_no_reviewer(tmp_path: Path) -> None:
     """The reviewer is derived from a file that exists, never assumed."""
     repo = tmp_path / "gamma"
     _put(repo, "CLAUDE.md")
-    assert _rows(surfaces.survey(repo))["claude_md"]["reviewed_by"] == []
+    That(_rows(surfaces.survey(repo))["claude_md"]["reviewed_by"]).equals([])
 
 
 def test_the_json_is_stable_and_parses_back_to_the_survey(tmp_path: Path) -> None:
@@ -86,10 +87,10 @@ def test_the_json_is_stable_and_parses_back_to_the_survey(tmp_path: Path) -> Non
     repo = tmp_path / "delta"
     _put(repo, "CLAUDE.md")
     first = surfaces.to_json(repo)
-    assert first == surfaces.to_json(repo)
-    assert first.endswith("\n")
+    That(first).equals(surfaces.to_json(repo))
+    needed(first.endswith("\n"))
     parsed: object = json.loads(first)
-    assert parsed == surfaces.survey(repo)
+    That(parsed).equals(surfaces.survey(repo))
 
 
 def test_main_prints_the_survey_of_the_named_repository(
@@ -98,16 +99,16 @@ def test_main_prints_the_survey_of_the_named_repository(
     """One argument names the repository; stdout is exactly the JSON and the exit code is 0."""
     repo = tmp_path / "epsilon"
     _put(repo, "CLAUDE.md")
-    assert surfaces.main([str(repo)]) == 0
-    assert capsys.readouterr().out == surfaces.to_json(repo)
+    That(surfaces.main([str(repo)])).equals(0)
+    That(capsys.readouterr().out).equals(surfaces.to_json(repo))
 
 
 def test_main_refuses_a_missing_directory_and_extra_arguments(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """A path that is not a directory, and a second argument, exit 2 with a usage line only."""
-    assert surfaces.main([str(tmp_path / "absent")]) == _USAGE_EXIT
-    assert surfaces.main([str(tmp_path), "extra"]) == _USAGE_EXIT
+    That(surfaces.main([str(tmp_path / "absent")])).equals(_USAGE_EXIT)
+    That(surfaces.main([str(tmp_path), "extra"])).equals(_USAGE_EXIT)
     seen = capsys.readouterr()
-    assert not seen.out
-    assert "usage: mikemol-surfaces" in seen.err
+    holds(not seen.out)
+    Having(seen.err).contains("usage: mikemol-surfaces")

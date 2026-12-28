@@ -35,7 +35,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
-PINNED_BLOB: Final = "172bc3e748feef49f0694cb506b0b5f533e2e9d5"
+PINNED_BLOB: Final = "8f840ae84a54b05322d17da40529a40a6efc52bf"
 
 KILLED: Final = "KILLED"
 SURVIVED: Final = "SURVIVED"

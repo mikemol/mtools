@@ -27,6 +27,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import routing_table, runproc, structural_query
 
@@ -63,8 +64,8 @@ def adopter(monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_the_adopting_repos_own_table_is_found(adopter: Path) -> None:
     """The installed package locates the ADOPTER's table, having none of its own."""
     found = routing_table.table_path()
-    assert found is not None
-    assert found.is_relative_to(adopter)
+    found = present(found)
+    needed(found.is_relative_to(adopter))
 
 
 def test_the_adopting_repos_table_actually_claims_artifacts(adopter: Path) -> None:
@@ -74,14 +75,14 @@ def test_the_adopting_repos_table_actually_claims_artifacts(adopter: Path) -> No
     rows first is what separates "the gate allowed this command" from "the gate has nothing to
     allow it against".
     """
-    assert adopter.exists()
-    assert len(routing_table.claims()) >= _ENOUGH_CLAIMS_TO_BE_A_TABLE
+    needed(adopter.exists())
+    holds(len(routing_table.claims()) >= _ENOUGH_CLAIMS_TO_BE_A_TABLE)
 
 
 def test_the_adopting_repos_table_claims_python(adopter: Path) -> None:
     """A `.py` is owned by a structural editor in any repo that declares one."""
-    assert adopter.exists()
-    assert ".py" in routing_table.claims()
+    needed(adopter.exists())
+    Having(routing_table.claims()).contains(".py")
 
 
 def test_a_textual_query_in_the_adopting_repo_is_refused(adopter: Path) -> None:
@@ -90,8 +91,8 @@ def test_a_textual_query_in_the_adopting_repo_is_refused(adopter: Path) -> None:
     A `timeout` prefix is the ordinary invocation shape, and it is what the predecessor could not
     see. This asserts the packaged hook still sees it, against a table nobody wrote for a test.
     """
-    assert adopter.exists()
-    assert structural_query.verdict("timeout 180 grep -c foo scripts/tool.py")[0] is True
+    needed(adopter.exists())
+    holds(structural_query.verdict("timeout 180 grep -c foo scripts/tool.py")[0] is True)
 
 
 def test_locating_a_file_in_the_adopting_repo_is_allowed(adopter: Path) -> None:
@@ -100,8 +101,8 @@ def test_locating_a_file_in_the_adopting_repo_is_allowed(adopter: Path) -> None:
     Against the adopter's real table — not a curated one — the gate must still let a non-query
     through. A gate that refuses every command in a real repo is not adoptable at all.
     """
-    assert adopter.exists()
-    assert structural_query.verdict("ls -la scripts/tool.py")[0] is False
+    needed(adopter.exists())
+    holds(structural_query.verdict("ls -la scripts/tool.py")[0] is False)
 
 
 def test_the_refusal_names_a_tool_the_adopting_repo_actually_declares(adopter: Path) -> None:
@@ -110,12 +111,12 @@ def test_the_refusal_names_a_tool_the_adopting_repo_actually_declares(adopter: P
     The message must name a tool from THAT repo's table, since the refusal text is the only thing
     a blocked author sees. This is what a hardcoded owner list would fail.
     """
-    assert adopter.exists()
+    needed(adopter.exists())
     _hit, reasons = structural_query.verdict("wc -l scripts/tool.py")
     named = {tool for _p, hits in reasons for _a, _s, (_k, tool) in hits}
     declared = {tool for _artifact, tool in routing_table.routes()}
-    assert named
-    assert named <= declared
+    named = needed(named)
+    holds(named <= declared)
 
 
 # ⚑⚑⚑ THE CLAIM PEP 420 ACTUALLY MAKES, AND NOTHING IN THIS REPOSITORY TESTED IT. Both
@@ -173,19 +174,24 @@ def test_both_distributions_co_install_under_one_namespace() -> None:
     with tempfile.TemporaryDirectory() as td:
         venv = Path(td) / "probe"
         made = runproc.run([sys.executable, "-m", "venv", str(venv)])
-        assert made.returncode == 0, made.stderr
+        That(made.returncode).equals(0, made.stderr)
         py = venv / "bin" / "python"
         for dist in _SIBLING_DISTS:
             installed = runproc.run(
                 [str(py), "-m", "pip", "install", "-q", "--no-deps", "-e", str(repo / dist)]
             )
-            assert installed.returncode == 0, f"{dist} would not install: {installed.stderr[-400:]}"
+            That(installed.returncode).equals(
+                0, f"{dist} would not install: {installed.stderr[-400:]}"
+            )
         # ⚑⚑ BOTH IMPORTED IN ONE INTERPRETER, FROM A NEUTRAL DIRECTORY. `cwd` is the condition
         # the verdict depends on: run from anywhere the source tree is reachable and this passes
         # even when a distribution ships no package at all — measured, and it is why the first
         # F-arms were green. Importing in two processes would also pass under a real shadowing.
         both = runproc.run([str(py), "-c", "import mikemol.hooks, mikemol.mdstruct"], cwd=venv)
-        assert both.returncode == 0, (
-            "the two distributions do not co-install under the shared `mikemol` namespace: "
-            f"{both.stderr[-400:]}"
+        That(both.returncode).equals(
+            0,
+            (
+                "the two distributions do not co-install under the shared `mikemol` namespace: "
+                f"{both.stderr[-400:]}"
+            ),
         )

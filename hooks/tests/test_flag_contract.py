@@ -12,6 +12,8 @@ import json
 import stat
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import flag_contract, refusal_log
 
 if TYPE_CHECKING:
@@ -66,16 +68,16 @@ def test_an_unknown_flag_is_refused_naming_the_known_set(
 ) -> None:
     """`--queit` is refused, and the refusal names `--quiet` among the flags that exist."""
     got = flag_contract.check_flags(["gate", "--queit"], _KNOWN, "gate", destination=None)
-    assert got == _REFUSED
+    That(got).equals(_REFUSED)
     err = capsys.readouterr().err
-    assert "--queit" in err
-    assert "--quiet" in err
+    Having(err).contains("--queit")
+    Having(err).contains("--quiet")
 
 
 def test_a_known_flag_and_a_bare_path_are_accepted() -> None:
     """A known flag passes, and a bare path is not a flag at all."""
     argv = ["gate", "--quiet", "some/path.py"]
-    assert flag_contract.check_flags(argv, _KNOWN, "gate", destination=None) is None
+    That(flag_contract.check_flags(argv, _KNOWN, "gate", destination=None)).is_same(None)
 
 
 def test_a_pre_sliced_argv_still_checks_its_first_flag() -> None:
@@ -83,7 +85,7 @@ def test_a_pre_sliced_argv_still_checks_its_first_flag() -> None:
 
     ⚑ Substrate measured `--queit` returning rc=0 from the caller that sliced before calling.
     """
-    assert flag_contract.check_flags(["--queit"], _KNOWN, "gate", destination=None) == _REFUSED
+    That(flag_contract.check_flags(["--queit"], _KNOWN, "gate", destination=None)).equals(_REFUSED)
 
 
 def test_an_unknown_flag_event_carries_what_was_typed_and_what_exists(
@@ -93,19 +95,19 @@ def test_an_unknown_flag_event_carries_what_was_typed_and_what_exists(
     stdin = _recording_curl(tmp_path, monkeypatch)
     flag_contract.check_flags(["gate", "--queit"], _KNOWN, "gate", destination=_DEST)
     event = _event(stdin)
-    assert event["reason"] == "unknown-flag"
-    assert event["typed"] == "--queit"
-    assert event["known"] == "--list --quiet"
+    That(event["reason"]).equals("unknown-flag")
+    That(event["typed"]).equals("--queit")
+    That(event["known"]).equals("--list --quiet")
 
 
 def test_mutation_refuses_neither_and_both_and_accepts_one() -> None:
     """`MUTATION` refuses an unstated intent and a contradiction; exactly one passes."""
     choice = flag_contract.MUTATION
-    assert flag_contract.exactly_one(["t"], "t", choice, destination=None) == _REFUSED
+    That(flag_contract.exactly_one(["t"], "t", choice, destination=None)).equals(_REFUSED)
     both = ["t", "--apply", "--dry-run"]
-    assert flag_contract.exactly_one(both, "t", choice, destination=None) == _REFUSED
-    assert flag_contract.exactly_one(["t", "--apply"], "t", choice, destination=None) is None
-    assert flag_contract.exactly_one(["t", "--dry-run"], "t", choice, destination=None) is None
+    That(flag_contract.exactly_one(both, "t", choice, destination=None)).equals(_REFUSED)
+    That(flag_contract.exactly_one(["t", "--apply"], "t", choice, destination=None)).is_same(None)
+    That(flag_contract.exactly_one(["t", "--dry-run"], "t", choice, destination=None)).is_same(None)
 
 
 def test_a_caller_built_choice_refuses_the_same_way_and_names_its_remedy(
@@ -115,11 +117,11 @@ def test_a_caller_built_choice_refuses_the_same_way_and_names_its_remedy(
 
     ⚑ The MECHANISM travels; the tenant flags and remedy are the caller's policy.
     """
-    assert flag_contract.exactly_one(["t"], "t", _TENANT, destination=None) == _REFUSED
-    assert "states it in code" in capsys.readouterr().err
+    That(flag_contract.exactly_one(["t"], "t", _TENANT, destination=None)).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("states it in code")
     both = ["t", "--live", "--sandbox"]
-    assert flag_contract.exactly_one(both, "t", _TENANT, destination=None) == _REFUSED
-    assert flag_contract.exactly_one(["t", "--live"], "t", _TENANT, destination=None) is None
+    That(flag_contract.exactly_one(both, "t", _TENANT, destination=None)).equals(_REFUSED)
+    That(flag_contract.exactly_one(["t", "--live"], "t", _TENANT, destination=None)).is_same(None)
 
 
 def test_an_unstated_choice_emits_its_own_reason(
@@ -128,4 +130,4 @@ def test_an_unstated_choice_emits_its_own_reason(
     """Neither flag stated emits the choice's reason, so each contract is its own census."""
     stdin = _recording_curl(tmp_path, monkeypatch)
     flag_contract.exactly_one(["t"], "t", _TENANT, destination=_DEST)
-    assert _event(stdin)["reason"] == "unstated-tenant"
+    That(_event(stdin)["reason"]).equals("unstated-tenant")

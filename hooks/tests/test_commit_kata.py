@@ -11,6 +11,8 @@ import threading
 from pathlib import Path
 from typing import TYPE_CHECKING, TextIO
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.hooks import commit_kata, runproc
 
 if TYPE_CHECKING:
@@ -32,7 +34,7 @@ def _git(root: Path, *args: str) -> str:
 
     """
     done = runproc.run([GIT, "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args])
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout
 
 
@@ -68,13 +70,13 @@ def test_a_commit_that_lands_ends_with_committed_the_sha_and_the_subject(tmp_pat
     _repo(tmp_path)
     (tmp_path / "a.txt").write_text("two\n", encoding="utf-8")
     out = io.StringIO()
-    assert commit_kata.commit(tmp_path, _request("a.txt"), out) == 0
+    That(commit_kata.commit(tmp_path, _request("a.txt"), out)).equals(0)
     head = _git(tmp_path, "rev-parse", "HEAD").strip()
     last = out.getvalue().strip().splitlines()[-1]
-    assert last == f"COMMITTED {tmp_path.name} {head[:SHORT_SHA]} {SUBJECT} [no origin/main]"
+    That(last).equals(f"COMMITTED {tmp_path.name} {head[:SHORT_SHA]} {SUBJECT} [no origin/main]")
     message = _git(tmp_path, "log", "-1", "--format=%B")
-    assert f"Waypoint: {WAYPOINT}" in message
-    assert commit_kata.DEFAULT_TRAILER in message
+    Having(message).contains(f"Waypoint: {WAYPOINT}")
+    Having(message).contains(commit_kata.DEFAULT_TRAILER)
 
 
 def test_a_submission_names_the_waypoints_it_carries(tmp_path: Path) -> None:
@@ -83,20 +85,20 @@ def test_a_submission_names_the_waypoints_it_carries(tmp_path: Path) -> None:
     first = '{"waypoint": "W1", "subject": "s", "paths": ["a"]}'
     second = '{"waypoint": "W2", "subject": "s", "paths": ["b"]}'
     stack.write_text(f"[{first}, {second}]", encoding="utf-8")
-    assert commit_kata.named_waypoints((tmp_path, stack), None) == "W1,W2"
-    assert commit_kata.named_waypoints(None, (tmp_path, _request("a.txt"))) == WAYPOINT
-    assert not commit_kata.named_waypoints(None, None)
+    That(commit_kata.named_waypoints((tmp_path, stack), None)).equals("W1,W2")
+    That(commit_kata.named_waypoints(None, (tmp_path, _request("a.txt")))).equals(WAYPOINT)
+    holds(not commit_kata.named_waypoints(None, None))
     stack.write_text("not json", encoding="utf-8")
-    assert not commit_kata.named_waypoints((tmp_path, stack), None)
+    holds(not commit_kata.named_waypoints((tmp_path, stack), None))
 
 
 def test_the_waypoint_and_co_author_lines_are_one_trailer_block(tmp_path: Path) -> None:
     """W1590: git's own trailer parser sees the Waypoint line, not only a regex over the body."""
     _repo(tmp_path)
     (tmp_path / "a.txt").write_text("two\n", encoding="utf-8")
-    assert commit_kata.commit(tmp_path, _request("a.txt"), io.StringIO()) == 0
+    That(commit_kata.commit(tmp_path, _request("a.txt"), io.StringIO())).equals(0)
     parsed = _git(tmp_path, "log", "-1", "--format=%(trailers:key=Waypoint,valueonly)")
-    assert parsed.strip() == WAYPOINT
+    That(parsed.strip()).equals(WAYPOINT)
 
 
 def test_a_refused_commit_ends_with_refused_and_head_has_not_moved(tmp_path: Path) -> None:
@@ -106,19 +108,19 @@ def test_a_refused_commit_ends_with_refused_and_head_has_not_moved(tmp_path: Pat
     before = _git(tmp_path, "rev-parse", "HEAD").strip()
     (tmp_path / "a.txt").write_text("two\n", encoding="utf-8")
     out = io.StringIO()
-    assert commit_kata.commit(tmp_path, _request("a.txt"), out) == REFUSED_RC
+    That(commit_kata.commit(tmp_path, _request("a.txt"), out)).equals(REFUSED_RC)
     lines = out.getvalue().strip().splitlines()
-    assert "the gate said no" in out.getvalue()
-    assert lines[-1].startswith(f"REFUSED {tmp_path.name} (rc={REFUSED_RC})")
-    assert before[:SHORT_SHA] in lines[-1]
-    assert _git(tmp_path, "rev-parse", "HEAD").strip() == before
+    Having(out.getvalue()).contains("the gate said no")
+    needed(lines[-1].startswith(f"REFUSED {tmp_path.name} (rc={REFUSED_RC})"))
+    Having(lines[-1]).contains(before[:SHORT_SHA])
+    That(_git(tmp_path, "rev-parse", "HEAD").strip()).equals(before)
 
 
 def test_exit_zero_over_an_unmoved_head_is_not_committed() -> None:
     """The case no gate output shows: success status, no new commit. Said, never inferred."""
     line = commit_kata.verdict(Path("/x/repo"), "a" * 40, "a" * 40, 0)
-    assert line.startswith("NOT COMMITTED repo")
-    assert "HEAD did not move" in line
+    needed(line.startswith("NOT COMMITTED repo"))
+    Having(line).contains("HEAD did not move")
 
 
 class _TooSlow:
@@ -190,10 +192,10 @@ def test_a_gate_that_makes_no_progress_is_a_verdict_not_a_traceback(
     monkeypatch.setenv("MIKEMOL_COMMIT_STALL_LOOKS", str(_STALL_LOOKS))
     monkeypatch.setenv("MIKEMOL_COMMIT_LOOK_S", "0.01")
     done = commit_kata.run_git(["commit"])
-    assert done.returncode == commit_kata.TIMED_OUT
+    That(done.returncode).equals(commit_kata.TIMED_OUT)
     line = commit_kata.verdict(Path("/x/repo"), "a" * 40, "a" * 40, done.returncode)
-    assert line.startswith("NOT COMMITTED repo: stalled, no CPU and no output")
-    assert "HEAD is still" in line
+    needed(line.startswith("NOT COMMITTED repo: stalled, no CPU and no output"))
+    Having(line).contains("HEAD is still")
 
 
 def test_a_stalled_git_is_given_up_on_in_exactly_the_looks_the_correct_watch_needs(
@@ -208,8 +210,8 @@ def test_a_stalled_git_is_given_up_on_in_exactly_the_looks_the_correct_watch_nee
     monkeypatch.setattr(commit_kata, "sized", counted)
     monkeypatch.setenv("MIKEMOL_COMMIT_STALL_LOOKS", str(_STALL_LOOKS))
     monkeypatch.setenv("MIKEMOL_COMMIT_LOOK_S", "0.01")
-    assert commit_kata.run_git(["commit"]).returncode == commit_kata.TIMED_OUT
-    assert counted.looks == _STALL_LOOKS
+    That(commit_kata.run_git(["commit"]).returncode).equals(commit_kata.TIMED_OUT)
+    That(counted.looks).equals(_STALL_LOOKS)
 
 
 def test_a_stalled_verdict_names_the_last_gate_phase_and_other_lines_are_untouched() -> None:
@@ -217,10 +219,10 @@ def test_a_stalled_verdict_names_the_last_gate_phase_and_other_lines_are_untouch
     stalled = f"NOT COMMITTED repo: {commit_kata.STALLED} (no verdict); HEAD is still aaaaaaa"
     shown = "pre-commit: phase lint 100\npre-commit: phase bazel 200\n"
     said = commit_kata.with_phase(stalled, shown)
-    assert "stalled in gate phase bazel, no CPU and no output" in said
-    assert commit_kata.with_phase(stalled, "").count("none marked") == 1
+    Having(said).contains("stalled in gate phase bazel, no CPU and no output")
+    That(commit_kata.with_phase(stalled, "").count("none marked")).equals(1)
     landed = "COMMITTED repo aaaaaaa subject [PUSHED]"
-    assert commit_kata.with_phase(landed, shown) == landed
+    That(commit_kata.with_phase(landed, shown)).equals(landed)
 
 
 def test_a_new_file_is_added_and_committed_by_its_path(tmp_path: Path) -> None:
@@ -228,8 +230,8 @@ def test_a_new_file_is_added_and_committed_by_its_path(tmp_path: Path) -> None:
     _repo(tmp_path)
     (tmp_path / "new.txt").write_text("fresh\n", encoding="utf-8")
     out = io.StringIO()
-    assert commit_kata.commit(tmp_path, _request("new.txt"), out) == 0
-    assert "new.txt" in _git(tmp_path, "show", "--stat", "--format=", "HEAD")
+    That(commit_kata.commit(tmp_path, _request("new.txt"), out)).equals(0)
+    Having(_git(tmp_path, "show", "--stat", "--format=", "HEAD")).contains("new.txt")
 
 
 def test_no_tracked_path_commits_nothing_and_does_not_sweep_in_what_is_staged(
@@ -242,9 +244,9 @@ def test_no_tracked_path_commits_nothing_and_does_not_sweep_in_what_is_staged(
     before = _git(tmp_path, "rev-parse", "HEAD").strip()
     out = io.StringIO()
     code = commit_kata.commit(tmp_path, _request("does-not-exist.txt"), out)
-    assert code == commit_kata.EXIT_NOT_COMMITTED
-    assert out.getvalue().startswith(f"NOT COMMITTED {tmp_path.name}")
-    assert _git(tmp_path, "rev-parse", "HEAD").strip() == before
+    That(code).equals(commit_kata.EXIT_NOT_COMMITTED)
+    needed(out.getvalue().startswith(f"NOT COMMITTED {tmp_path.name}"))
+    That(_git(tmp_path, "rev-parse", "HEAD").strip()).equals(before)
 
 
 def test_a_staged_deletion_is_committed_not_refused(tmp_path: Path) -> None:
@@ -254,23 +256,27 @@ def test_a_staged_deletion_is_committed_not_refused(tmp_path: Path) -> None:
     _git(tmp_path, "add", "b.txt")
     _git(tmp_path, "commit", "-q", "-m", "b")
     _git(tmp_path, "rm", "-q", "b.txt")
-    assert commit_kata.commit(tmp_path, _request("b.txt"), io.StringIO()) == 0
-    assert _git(tmp_path, "show", "--name-status", "--format=", "HEAD").split() == ["D", "b.txt"]
+    That(commit_kata.commit(tmp_path, _request("b.txt"), io.StringIO())).equals(0)
+    That(_git(tmp_path, "show", "--name-status", "--format=", "HEAD").split()).equals(
+        ["D", "b.txt"]
+    )
 
 
 def test_an_unstaged_deletion_is_committed_too(tmp_path: Path) -> None:
     """A file removed from the tree only is in the index and is committed as a deletion."""
     _repo(tmp_path)
     (tmp_path / "a.txt").unlink()
-    assert commit_kata.commit(tmp_path, _request("a.txt"), io.StringIO()) == 0
-    assert _git(tmp_path, "show", "--name-status", "--format=", "HEAD").split() == ["D", "a.txt"]
+    That(commit_kata.commit(tmp_path, _request("a.txt"), io.StringIO())).equals(0)
+    That(_git(tmp_path, "show", "--name-status", "--format=", "HEAD").split()).equals(
+        ["D", "a.txt"]
+    )
 
 
 def test_a_path_in_neither_the_index_nor_head_is_still_untracked(tmp_path: Path) -> None:
     """The widening is HEAD only: a path git never saw stays out of the pathspec."""
     _repo(tmp_path)
-    assert commit_kata.tracked(tmp_path, "a.txt", commit_kata.run_git)
-    assert not commit_kata.tracked(tmp_path, "never.txt", commit_kata.run_git)
+    needed(commit_kata.tracked(tmp_path, "a.txt", commit_kata.run_git))
+    holds(not commit_kata.tracked(tmp_path, "never.txt", commit_kata.run_git))
 
 
 def test_a_modified_tracked_bazel_lock_rides_along(tmp_path: Path) -> None:
@@ -281,8 +287,8 @@ def test_a_modified_tracked_bazel_lock_rides_along(tmp_path: Path) -> None:
     _git(tmp_path, "commit", "-q", "-m", "lock")
     (tmp_path / commit_kata.LOCK).write_text("v2\n", encoding="utf-8")
     (tmp_path / "a.txt").write_text("two\n", encoding="utf-8")
-    assert commit_kata.commit(tmp_path, _request("a.txt"), io.StringIO()) == 0
-    assert commit_kata.LOCK in _git(tmp_path, "show", "--stat", "--format=", "HEAD")
+    That(commit_kata.commit(tmp_path, _request("a.txt"), io.StringIO())).equals(0)
+    Having(_git(tmp_path, "show", "--stat", "--format=", "HEAD")).contains(commit_kata.LOCK)
 
 
 def test_the_command_line_names_the_repo_the_waypoint_and_the_subject() -> None:
@@ -290,14 +296,14 @@ def test_the_command_line_names_the_repo_the_waypoint_and_the_subject() -> None:
     env: dict[str, str] = {commit_kata.ROOT_ENV: "/host"}
     words = ["repo", "--waypoint", "W1", "--subject", "s", "--body", "b", "x.py", "y.py"]
     parsed = commit_kata.parse(words, env)
-    assert parsed is not None
+    parsed = present(parsed)
     root, request = parsed
-    assert str(root) == "/host/repo"
-    assert (request.waypoint, request.subject, request.body) == ("W1", "s", "b")
-    assert request.paths == ("x.py", "y.py")
-    assert commit_kata.parse(["repo", "--waypoint", "W1"], env) is None
-    assert commit_kata.parse(["--waypoint", "W1", "--subject", "s"], env) is None
-    assert commit_kata.parse(["repo", "--subject"], env) is None
+    That(str(root)).equals("/host/repo")
+    That((request.waypoint, request.subject, request.body)).equals(("W1", "s", "b"))
+    That(request.paths).equals(("x.py", "y.py"))
+    That(commit_kata.parse(["repo", "--waypoint", "W1"], env)).is_same(None)
+    That(commit_kata.parse(["--waypoint", "W1", "--subject", "s"], env)).is_same(None)
+    That(commit_kata.parse(["repo", "--subject"], env)).is_same(None)
 
 
 def test_a_body_that_carries_a_tool_trailer_is_refused_with_the_reason(
@@ -306,10 +312,10 @@ def test_a_body_that_carries_a_tool_trailer_is_refused_with_the_reason(
     """W1273: --body with Co-Authored-By or Waypoint would have it twice, so parse refuses it."""
     env = {"HOME": "/h"}
     base = ["repo", "--waypoint", "W1", "--subject", "s"]
-    assert commit_kata.parse([*base, "--body", "Co-Authored-By: x"], env) is None
-    assert "adds the Waypoint and Co-Authored-By trailers itself" in capsys.readouterr().err
-    assert commit_kata.parse([*base, "--body", "plain words"], env) is not None
-    assert commit_kata.parse(base, env) is not None
+    That(commit_kata.parse([*base, "--body", "Co-Authored-By: x"], env)).is_same(None)
+    Having(capsys.readouterr().err).contains("adds the Waypoint and Co-Authored-By trailers itself")
+    present(commit_kata.parse([*base, "--body", "plain words"], env))
+    present(commit_kata.parse(base, env))
 
 
 def test_a_subject_that_carries_a_tool_trailer_or_a_line_break_is_refused(
@@ -318,11 +324,11 @@ def test_a_subject_that_carries_a_tool_trailer_or_a_line_break_is_refused(
     """W2301: the subject is interpolated raw, so `Admission: r/1` there would register as spent."""
     env = {"HOME": "/h"}
     base = ["repo", "--waypoint", "W1", "--subject"]
-    assert commit_kata.parse([*base, "Admission: r/1"], env) is None
-    assert "the subject" in capsys.readouterr().err
-    assert commit_kata.parse([*base, "title\nAdmission: r/1"], env) is None
-    assert "the subject is one line" in capsys.readouterr().err
-    assert commit_kata.parse([*base, "a plain subject"], env) is not None
+    That(commit_kata.parse([*base, "Admission: r/1"], env)).is_same(None)
+    Having(capsys.readouterr().err).contains("the subject")
+    That(commit_kata.parse([*base, "title\nAdmission: r/1"], env)).is_same(None)
+    Having(capsys.readouterr().err).contains("the subject is one line")
+    present(commit_kata.parse([*base, "a plain subject"], env))
 
 
 def test_a_waypoint_or_trailer_that_forges_an_admission_is_refused(
@@ -331,13 +337,13 @@ def test_a_waypoint_or_trailer_that_forges_an_admission_is_refused(
     """W2301 block 1: the waypoint and the environment trailer reach the message raw."""
     env = {"HOME": "/h"}
     forged = ["repo", "--waypoint", "W1\nAdmission: forged/row", "--subject", "s"]
-    assert commit_kata.parse(forged, env) is None
-    assert "must be W and digits" in capsys.readouterr().err
+    That(commit_kata.parse(forged, env)).is_same(None)
+    Having(capsys.readouterr().err).contains("must be W and digits")
     base = ["repo", "--waypoint", "W1", "--subject", "s"]
     bad_env = {"HOME": "/h", commit_kata.TRAILER_ENV: "x\nAdmission: forged/row"}
-    assert commit_kata.parse(base, bad_env) is None
-    assert "the trailer is one line" in capsys.readouterr().err
-    assert commit_kata.parse(base, env) is not None
+    That(commit_kata.parse(base, bad_env)).is_same(None)
+    Having(capsys.readouterr().err).contains("the trailer is one line")
+    present(commit_kata.parse(base, env))
 
 
 def _raised(request: commit_kata.Request) -> str:
@@ -358,30 +364,30 @@ def test_the_assembled_message_refuses_an_admission_line_whatever_route_made_it(
     """The backstop: a Request built directly, past every door, still cannot carry the line."""
     trailer = commit_kata.DEFAULT_TRAILER
     smuggled = commit_kata.Request("W1", "s", "fine\nAdmission: a/b", (), trailer)
-    assert "Admission trailer" in _raised(smuggled)
+    Having(_raised(smuggled)).contains("Admission trailer")
     in_trailer = commit_kata.Request("W1", "s", "fine", (), "Co-Authored-By: x\nAdmission: a/b")
-    assert "Admission trailer" in _raised(in_trailer)
+    Having(_raised(in_trailer)).contains("Admission trailer")
     in_subject = commit_kata.Request("W1", "s\nAdmission: a/b", "", (), trailer)
-    assert "Admission trailer" in _raised(in_subject)
+    Having(_raised(in_subject)).contains("Admission trailer")
     plain = commit_kata.Request("W1", "s", "fine", (), trailer)
-    assert not _raised(plain)
-    assert "Waypoint: W1\n" in commit_kata.message_of(plain)
+    holds(not _raised(plain))
+    Having(commit_kata.message_of(plain)).contains("Waypoint: W1\n")
 
 
 def test_a_bad_command_line_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
     """Main with no arguments prints the usage and exits 2."""
-    assert commit_kata.main([]) == USAGE_RC
-    assert "usage: mikemol-commit" in capsys.readouterr().err
+    That(commit_kata.main([])).equals(USAGE_RC)
+    Having(capsys.readouterr().err).contains("usage: mikemol-commit")
 
 
 def test_the_usage_names_the_queue_reader_and_its_json_flag(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """W2059: a bare `mikemol-commit` names --in-gate [--json], which a cold reader had missed."""
-    assert commit_kata.main([]) == USAGE_RC
+    That(commit_kata.main([])).equals(USAGE_RC)
     usage = capsys.readouterr().err
-    assert "--in-gate [--json]" in usage
-    assert "key" in usage
+    Having(usage).contains("--in-gate [--json]")
+    Having(usage).contains("key")
 
 
 def test_an_unrecognised_flag_is_refused_not_taken_as_a_path(
@@ -389,9 +395,9 @@ def test_an_unrecognised_flag_is_refused_not_taken_as_a_path(
 ) -> None:
     """W2116: a mistyped `--subjct` used to become a path; now the parse refuses it, naming it."""
     good = ["repo", "--waypoint", "W1", "--subject", "s", "a.py"]
-    assert commit_kata.parse(good, {}) is not None
-    assert commit_kata.parse([*good, "--subjct", "x"], {}) is None
-    assert "unrecognised flag --subjct" in capsys.readouterr().err
+    present(commit_kata.parse(good, {}))
+    That(commit_kata.parse([*good, "--subjct", "x"], {})).is_same(None)
+    Having(capsys.readouterr().err).contains("unrecognised flag --subjct")
 
 
 def test_a_stack_file_the_reader_rejects_is_refused_at_submit_with_its_reason(
@@ -405,10 +411,10 @@ def test_a_stack_file_the_reader_rejects_is_refused_at_submit_with_its_reason(
     )
     good = tmp_path / "good.json"
     good.write_text('[{"waypoint": "W1", "subject": "s", "paths": ["a"]}]', encoding="utf-8")
-    assert commit_kata.unreadable_stack((tmp_path, good)) is None
-    assert commit_kata.unreadable_stack(None) is None
-    assert commit_kata.main([str(tmp_path), "--stack", str(bad)]) == USAGE_RC
-    assert "Co-Authored-By" in capsys.readouterr().err
+    That(commit_kata.unreadable_stack((tmp_path, good))).is_same(None)
+    That(commit_kata.unreadable_stack(None)).is_same(None)
+    That(commit_kata.main([str(tmp_path), "--stack", str(bad)])).equals(USAGE_RC)
+    Having(capsys.readouterr().err).contains("Co-Authored-By")
 
 
 def test_a_submit_time_refusal_emits_a_not_committed_verdict(
@@ -424,5 +430,5 @@ def test_a_submit_time_refusal_emits_a_not_committed_verdict(
 
     monkeypatch.setattr("mikemol.hooks.commit_kata._emit_stack", record)
     code = commit_kata.unordered(tmp_path / "repo", None, "k", {}, "first finding\nsecond finding")
-    assert code == commit_kata.EXIT_NOT_COMMITTED
-    assert seen == ["NOT COMMITTED repo: refused at submit: first finding\n"]
+    That(code).equals(commit_kata.EXIT_NOT_COMMITTED)
+    That(seen).equals(["NOT COMMITTED repo: refused at submit: first finding\n"])

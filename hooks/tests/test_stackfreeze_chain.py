@@ -16,6 +16,8 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, instance, needed, present
+
 from mikemol.hooks import (
     commit_counts,
     commit_kata,
@@ -51,7 +53,7 @@ def _failing(command: str) -> EnvRunner:
 
 def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(["git", "-C", str(root), *args])
-    assert code == 0, out
+    That(code).equals(0, out)
     return out.strip()
 
 
@@ -109,7 +111,7 @@ def test_a_chain_is_resolved_oldest_first_one_commit_per_entry(tmp_path: Path) -
     """The commits above the merge base, oldest first, when they number the entries."""
     root, commits = _chain(tmp_path)
     found = stackfreeze.chain_of(_from(root, commits[1]), 2, RUN)
-    assert found == stackfreeze.Chain(_git(root, "rev-parse", "main"), tuple(commits))
+    That(found).equals(stackfreeze.Chain(_git(root, "rev-parse", "main"), tuple(commits)))
 
 
 def test_a_ref_that_is_not_a_chain_of_the_entries_is_refused_with_its_reason(
@@ -119,9 +121,9 @@ def test_a_ref_that_is_not_a_chain_of_the_entries_is_refused_with_its_reason(
     root, commits = _chain(tmp_path)
     tip = _from(root, commits[1])
     too_few = stackfreeze.chain_of(tip, 3, RUN)
-    assert isinstance(too_few, stackfreeze.NotAChain)
-    assert "2 commits" in too_few.why
-    assert "3 entries" in too_few.why
+    too_few = instance(too_few, stackfreeze.NotAChain)
+    Having(too_few.why).contains("2 commits")
+    Having(too_few.why).contains("3 entries")
     _git(root, "checkout", "-q", "-b", "side", "main")
     _write(root, "other.txt", "other.txt v1\n")
     side = _commit(root, "side")
@@ -130,11 +132,11 @@ def test_a_ref_that_is_not_a_chain_of_the_entries_is_refused_with_its_reason(
     _git(root, "checkout", "-q", "main")
     for ref in (merged, side):
         found = stackfreeze.chain_of(_from(root, ref), 2, RUN)
-        assert isinstance(found, stackfreeze.NotAChain)
-        assert "not one line of commits" in found.why or "commits above" in found.why
+        found = instance(found, stackfreeze.NotAChain)
+        needed("not one line of commits" in found.why or "commits above" in found.why)
     merge_only = stackfreeze.chain_of(_from(root, merged), 3, RUN)
-    assert isinstance(merge_only, stackfreeze.NotAChain)
-    assert "not one line of commits" in merge_only.why
+    merge_only = instance(merge_only, stackfreeze.NotAChain)
+    Having(merge_only.why).contains("not one line of commits")
 
 
 def test_a_git_failure_is_unreadable_and_no_shared_history_is_only_not_a_chain(
@@ -145,16 +147,16 @@ def test_a_git_failure_is_unreadable_and_no_shared_history_is_only_not_a_chain(
     tip = _from(root, commits[1])
     for command in ("merge-base", "rev-list"):
         failed = stackfreeze.chain_of(tip, 2, _failing(command))
-        assert isinstance(failed, stackfreeze.Unreadable)
-        assert "could not" in failed.why
+        failed = instance(failed, stackfreeze.Unreadable)
+        Having(failed.why).contains("could not")
     _git(root, "checkout", "-q", "--orphan", "lone")
     _git(root, "rm", "-rq", "--cached", ".")
     _write(root, "lone.txt", "lone\n")
     lone = _commit(root, "lone")
     _git(root, "checkout", "-q", "-f", "main")
     alone = stackfreeze.chain_of(_from(root, lone), 1, RUN)
-    assert isinstance(alone, stackfreeze.NotAChain)
-    assert "shares no history" in alone.why
+    alone = instance(alone, stackfreeze.NotAChain)
+    Having(alone.why).contains("shares no history")
 
 
 def test_each_entry_is_frozen_from_its_own_commit_not_the_tip(tmp_path: Path) -> None:
@@ -163,14 +165,14 @@ def test_each_entry_is_frozen_from_its_own_commit_not_the_tip(tmp_path: Path) ->
     stack = _sharing(tmp_path)
     snap = stackfreeze.at_submit(_from(root, commits[1]), stack, root / ".git" / "mtools", "k", RUN)
     loaded = stacksnap.load(Path(snap))
-    assert loaded is not None
+    loaded = present(loaded)
     texts = [
         {f.path: _git(root, "cat-file", "-p", f.blob) for f in entry if f.blob} for entry in loaded
     ]
-    assert texts[0]["shared.txt"] == "shared.txt v1"
-    assert texts[1]["shared.txt"] == "shared.txt v2"
-    assert texts[0]["a.txt"] == "a.txt v1"
-    assert "b.txt" not in texts[0]
+    That(texts[0]["shared.txt"]).equals("shared.txt v1")
+    That(texts[1]["shared.txt"]).equals("shared.txt v2")
+    That(texts[0]["a.txt"]).equals("a.txt v1")
+    Having(texts[0]).lacks("b.txt")
 
 
 def test_the_landed_commit_of_each_entry_holds_the_blobs_of_its_own_chain_commit(
@@ -179,24 +181,23 @@ def test_the_landed_commit_of_each_entry_holds_the_blobs_of_its_own_chain_commit
     """THE PER-ENTRY COMPARISON: L_i:path is c_i:path on every named path, and the tip's tree."""
     root, commits = _chain(tmp_path)
     stack = _sharing(tmp_path)
-    items = stackrun.items_of(stack)
-    assert not isinstance(items, str)
+    items = _items(stack)
     source = _from(root, commits[1])
-    with_files = stackfreeze.with_files(items, root, {stacksnap.REF_ENV: source.sha}, RUN)
-    assert not isinstance(with_files, stackfreeze.Refused)
+    framed = stackfreeze.with_files(items, root, {stacksnap.REF_ENV: source.sha}, RUN)
+    with_files: list[stackrun.Item] = instance(framed, list)
     entries = [
         stackland.Entry(f"{item.waypoint}: s\n", item.paths, item.files) for item in with_files
     ]
     built = stackland.build(root, entries, RUN, _git(root, "rev-parse", "HEAD"))
-    assert built.failed is None
-    assert len(built.commits) == len(commits)
+    That(built.failed).is_same(None)
+    That(len(built.commits)).equals(len(commits))
     for landed, chain, item in zip(built.commits, commits, with_files, strict=True):
         for path in item.paths:
-            assert _git(root, "rev-parse", f"{landed}:{path}") == _git(
-                root, "rev-parse", f"{chain}:{path}"
+            That(_git(root, "rev-parse", f"{landed}:{path}")).equals(
+                _git(root, "rev-parse", f"{chain}:{path}")
             )
-    assert _git(root, "rev-parse", f"{built.commits[-1]}^{{tree}}") == _git(
-        root, "rev-parse", f"{commits[-1]}^{{tree}}"
+    That(_git(root, "rev-parse", f"{built.commits[-1]}^{{tree}}")).equals(
+        _git(root, "rev-parse", f"{commits[-1]}^{{tree}}")
     )
 
 
@@ -206,26 +207,26 @@ def test_a_shared_path_is_allowed_on_a_chain_and_refused_on_any_other_source(
     """A chain freezes each entry from its own commit; a longer ref or a directory cannot."""
     root, commits = _chain(tmp_path)
     stack = _sharing(tmp_path)
-    assert stackfreeze.freeze_refusal(_from(root, commits[1]), stack, RUN) is None
+    That(stackfreeze.freeze_refusal(_from(root, commits[1]), stack, RUN)).is_same(None)
     _git(root, "checkout", "-q", "chain")
     _write(root, "other.txt", "other.txt v1\n")
     longer = _commit(root, "W3")
     _git(root, "checkout", "-q", "main")
     refused = stackfreeze.freeze_refusal(_from(root, longer), stack, RUN)
-    assert refused is not None
-    assert "shared.txt is already named by W1" in refused
-    assert "3 commits" in refused
+    refused = present(refused)
+    Having(refused).contains("shared.txt is already named by W1")
+    Having(refused).contains("3 commits")
     in_a_directory = stackfreeze.freeze_refusal(root, stack, RUN)
-    assert in_a_directory is not None
-    assert "directory" in in_a_directory
+    in_a_directory = present(in_a_directory)
+    Having(in_a_directory).contains("directory")
 
 
 def test_entries_that_share_nothing_pass_from_any_source(tmp_path: Path) -> None:
     """The control: disjoint entries need no chain, on a directory or on a ref of any shape."""
     root, commits = _chain(tmp_path)
     disjoint = _stack(tmp_path, ("W1", ["a.txt"]), ("W2", ["b.txt"]))
-    assert stackfreeze.freeze_refusal(root, disjoint, RUN) is None
-    assert stackfreeze.freeze_refusal(_from(root, commits[0]), disjoint, RUN) is None
+    That(stackfreeze.freeze_refusal(root, disjoint, RUN)).is_same(None)
+    That(stackfreeze.freeze_refusal(_from(root, commits[0]), disjoint, RUN)).is_same(None)
 
 
 def test_a_chain_commit_that_changes_a_path_its_entry_does_not_name_is_refused(
@@ -240,10 +241,10 @@ def test_a_chain_commit_that_changes_a_path_its_entry_does_not_name_is_refused(
     amended = _git(root, "rev-parse", "HEAD")
     _git(root, "checkout", "-q", "main")
     refused = stackfreeze.freeze_refusal(_from(root, amended), _sharing(tmp_path), RUN)
-    assert refused is not None
-    assert "W2: other.txt changes in its reviewed commit" in refused
-    assert "W1:" not in refused
-    assert commits[0] not in refused
+    refused = present(refused)
+    Having(refused).contains("W2: other.txt changes in its reviewed commit")
+    Having(refused).lacks("W1:")
+    Having(refused).lacks(commits[0])
 
 
 def test_a_queue_file_and_a_path_under_a_named_directory_are_not_unnamed(tmp_path: Path) -> None:
@@ -255,7 +256,7 @@ def test_a_queue_file_and_a_path_under_a_named_directory_are_not_unnamed(tmp_pat
     first = _commit(root, "W1")
     _git(root, "checkout", "-q", "main")
     stack = _stack(tmp_path, ("W1", ["dir"]))
-    assert stackfreeze.freeze_refusal(_from(root, first), stack, RUN) is None
+    That(stackfreeze.freeze_refusal(_from(root, first), stack, RUN)).is_same(None)
 
 
 def test_a_stack_is_judged_against_main_per_entry_commit(tmp_path: Path) -> None:
@@ -264,14 +265,14 @@ def test_a_stack_is_judged_against_main_per_entry_commit(tmp_path: Path) -> None
     _write(root, "shared.txt", "shared.txt v1\n")
     _commit(root, "main now holds W1's version")
     refused = stackfreeze.stale_refusal(_from(root, commits[1]), _sharing(tmp_path), RUN)
-    assert refused is not None
-    assert "W2: shared.txt changed on HEAD" in refused
-    assert "W1:" not in refused
+    refused = present(refused)
+    Having(refused).contains("W2: shared.txt changed on HEAD")
+    Having(refused).lacks("W1:")
     _write(root, "other.txt", "other.txt v1\n")
     _commit(root, "main moved something no entry names")
     again = stackfreeze.stale_refusal(_from(root, commits[1]), _sharing(tmp_path), RUN)
-    assert again is not None
-    assert "other.txt" not in again
+    again = present(again)
+    Having(again).lacks("other.txt")
 
 
 def test_a_stack_whose_ref_git_cannot_read_is_refused_by_the_staleness_check_too(
@@ -282,9 +283,9 @@ def test_a_stack_whose_ref_git_cannot_read_is_refused_by_the_staleness_check_too
     refused = stackfreeze.stale_refusal(
         _from(root, commits[1]), _sharing(tmp_path), _failing("rev-list")
     )
-    assert refused is not None
-    assert "cannot be frozen" in refused
-    assert "could not list" in refused
+    refused = present(refused)
+    Having(refused).contains("cannot be frozen")
+    Having(refused).contains("could not list")
 
 
 def test_sources_are_the_chain_commits_or_the_one_source_repeated(tmp_path: Path) -> None:
@@ -293,16 +294,14 @@ def test_sources_are_the_chain_commits_or_the_one_source_repeated(tmp_path: Path
     tip = _from(root, commits[1])
     sharing = _items(_sharing(tmp_path))
     three = _items(_stack(tmp_path, ("W1", ["a.txt"]), ("W2", ["b.txt"]), ("W3", ["other.txt"])))
-    assert stackfreeze.entry_sources(tip, sharing, RUN) == [_from(root, c) for c in commits]
-    assert stackfreeze.entry_sources(tip, three, RUN) == [tip, tip, tip]
-    assert stackfreeze.entry_sources(root, three, RUN) == [root, root, root]
-    assert isinstance(stackfreeze.entry_sources(root, sharing, RUN), stackfreeze.Refused)
+    That(stackfreeze.entry_sources(tip, sharing, RUN)).equals([_from(root, c) for c in commits])
+    That(stackfreeze.entry_sources(tip, three, RUN)).equals([tip, tip, tip])
+    That(stackfreeze.entry_sources(root, three, RUN)).equals([root, root, root])
+    instance(stackfreeze.entry_sources(root, sharing, RUN), stackfreeze.Refused)
 
 
 def _items(stack: Path) -> list[stackrun.Item]:
-    found = stackrun.items_of(stack)
-    assert not isinstance(found, str)
-    return found
+    return instance(stackrun.items_of(stack), list)
 
 
 def test_a_run_that_cannot_ask_git_refuses_whatever_the_stack_shares(tmp_path: Path) -> None:
@@ -320,17 +319,14 @@ def test_a_run_that_cannot_ask_git_refuses_whatever_the_stack_shares(tmp_path: P
     sharing = _items(_sharing(tmp_path))
     for items in (sharing, disjoint):
         framed = stackfreeze.with_files(items, root, env, _failing("rev-list"))
-        assert isinstance(framed, stackfreeze.Refused)
-        assert "could not list" in framed.text
-    plain = stackfreeze.with_files(disjoint, root, env, RUN)
-    assert not isinstance(plain, stackfreeze.Refused)
+        framed = instance(framed, stackfreeze.Refused)
+        Having(framed.text).contains("could not list")
+    instance(stackfreeze.with_files(disjoint, root, env, RUN), list)
     short = _stack(tmp_path, ("W1", ["a.txt", "shared.txt"]))
-    assert not isinstance(
-        stackfreeze.with_files(_items(short), root, env, RUN), stackfreeze.Refused
-    )
+    instance(stackfreeze.with_files(_items(short), root, env, RUN), list)
     refused = stackfreeze.with_files(_items(_sharing(tmp_path)), root, {}, RUN)
-    assert isinstance(refused, stackfreeze.Refused)
-    assert "not a directory" in refused.text
+    refused = instance(refused, stackfreeze.Refused)
+    Having(refused.text).contains("not a directory")
 
 
 def test_a_chain_commit_whose_diff_git_cannot_read_is_refused_not_read_as_empty(
@@ -341,9 +337,13 @@ def test_a_chain_commit_whose_diff_git_cannot_read_is_refused_not_read_as_empty(
     refused = stackfreeze.freeze_refusal(
         _from(root, commits[1]), _sharing(tmp_path), _failing("diff-tree")
     )
-    assert refused is not None
-    assert f"W1: git could not read the change of its reviewed commit {commits[0][:12]}" in refused
-    assert f"W2: git could not read the change of its reviewed commit {commits[1][:12]}" in refused
+    refused = present(refused)
+    Having(refused).contains(
+        f"W1: git could not read the change of its reviewed commit {commits[0][:12]}"
+    )
+    Having(refused).contains(
+        f"W2: git could not read the change of its reviewed commit {commits[1][:12]}"
+    )
 
 
 def test_a_shared_path_is_matched_by_the_last_entrys_blob_against_the_stack_ahead(
@@ -357,6 +357,6 @@ def test_a_shared_path_is_matched_by_the_last_entrys_blob_against_the_stack_ahea
     stacksnap.dump(ahead, [[frozen("shared.txt", mode, "tip")]])
     stacksnap.dump(mine, [[frozen("shared.txt", mode, "mid")], [frozen("shared.txt", mode, "tip")]])
     commit_counts.transition(tmp_path / "commit.counts", "1000", commit_counts.QUEUED)
-    assert stackahead.unbuilt_on(str(mine)) == []
+    That(stackahead.unbuilt_on(str(mine))).equals([])
     stacksnap.dump(mine, [[frozen("shared.txt", mode, "tip")], [frozen("shared.txt", mode, "mid")]])
-    assert stackahead.unbuilt_on(str(mine)) == ["shared.txt"]
+    That(stackahead.unbuilt_on(str(mine))).equals(["shared.txt"])

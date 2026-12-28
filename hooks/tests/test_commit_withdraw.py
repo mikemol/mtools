@@ -9,6 +9,8 @@ import json
 import signal
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import commit_counts, commit_kata, commit_withdraw
 
 if TYPE_CHECKING:
@@ -71,9 +73,9 @@ def test_a_queued_submission_is_terminated_by_its_own_pid_and_named(tmp_path: Pa
     """The waiting process gets SIGTERM and the line names the key and its waypoints."""
     kills = _Kills()
     code, text = commit_withdraw.withdraw(_map(tmp_path / "c"), "10", _probe, kills)
-    assert code == commit_withdraw.EXIT_WITHDRAWN
-    assert text == "WITHDRAWN 10 (W1, W2)"
-    assert kills.calls == [(_QUEUED_PID, signal.SIGTERM)]
+    That(code).equals(commit_withdraw.EXIT_WITHDRAWN)
+    That(text).equals("WITHDRAWN 10 (W1, W2)")
+    That(kills.calls).equals([(_QUEUED_PID, signal.SIGTERM)])
 
 
 def test_an_in_flight_gate_is_asked_to_stop_through_a_marker_keyed_to_it(tmp_path: Path) -> None:
@@ -81,11 +83,11 @@ def test_an_in_flight_gate_is_asked_to_stop_through_a_marker_keyed_to_it(tmp_pat
     kills = _Kills()
     path = _map(tmp_path / "c")
     code, text = commit_withdraw.withdraw(path, "20", _probe, kills)
-    assert code == commit_withdraw.EXIT_WITHDRAWN
-    assert text.startswith("WITHDRAW REQUESTED 20")
-    assert commit_withdraw.marker_path(path, "20").is_file()
-    assert not commit_withdraw.marker_path(path, "40").exists()
-    assert kills.calls == []
+    That(code).equals(commit_withdraw.EXIT_WITHDRAWN)
+    needed(text.startswith("WITHDRAW REQUESTED 20"))
+    needed(commit_withdraw.marker_path(path, "20").is_file())
+    holds(not commit_withdraw.marker_path(path, "40").exists())
+    That(kills.calls).equals([])
 
 
 class _Resolves:
@@ -163,8 +165,8 @@ def test_a_withdrawn_in_flight_entry_blocks_until_it_resolves_and_says_withdrawn
     resolves = _Resolves(path, "20")
     witness = _witness(resolves, _Kills(), [], "aaaaaaa")
     code, text = commit_withdraw.withdraw_settled(path, "20", witness)
-    assert (code, text) == (commit_withdraw.EXIT_WITHDRAWN, "WITHDRAWN mtools 20")
-    assert resolves.slept == 1
+    That((code, text)).equals((commit_withdraw.EXIT_WITHDRAWN, "WITHDRAWN mtools 20"))
+    That(resolves.slept).equals(1)
 
 
 def test_an_in_flight_entry_that_lands_during_the_withdraw_says_landed_with_the_sha(
@@ -175,14 +177,14 @@ def test_an_in_flight_entry_that_lands_during_the_withdraw_says_landed_with_the_
     commits = [("c0ffee1234567", "W3 the change that landed"), ("0ldc0mm1tabc", "W9 older")]
     witness = _witness(_Resolves(path, "20"), _Kills(), commits, "aaaaaaa")
     code, text = commit_withdraw.withdraw_settled(path, "20", witness)
-    assert code == commit_withdraw.EXIT_LANDED
-    assert text == "LANDED mtools c0ffee1 (withdraw too late)"
+    That(code).equals(commit_withdraw.EXIT_LANDED)
+    That(text).equals("LANDED mtools c0ffee1 (withdraw too late)")
 
 
 def test_a_commit_of_another_submission_is_not_this_one_landing(tmp_path: Path) -> None:
     """Only a subject starting with this entry's first waypoint counts."""
     other = [("abc1234567", "W9 other")]
-    assert _settled(tmp_path, "a", other, "aaaaaaa") == (0, "WITHDRAWN mtools 20")
+    That(_settled(tmp_path, "a", other, "aaaaaaa")).equals((0, "WITHDRAWN mtools 20"))
 
 
 def test_an_outcome_that_could_not_be_read_is_unknown_with_exit_seven_never_withdrawn(
@@ -191,13 +193,15 @@ def test_an_outcome_that_could_not_be_read_is_unknown_with_exit_seven_never_with
     """B1 (github-cb): HEAD unreadable, or a log that failed, is UNKNOWN, the cannot-judge exit."""
     commits = [("c0ffee1234567", "W3 x")]
     no_head = _settled(tmp_path, "b", commits, None)
-    assert no_head == (
-        commit_withdraw.EXIT_UNKNOWN,
-        "UNKNOWN mtools 20: HEAD could not be read when the withdraw was asked",
+    That(no_head).equals(
+        (
+            commit_withdraw.EXIT_UNKNOWN,
+            "UNKNOWN mtools 20: HEAD could not be read when the withdraw was asked",
+        )
     )
     no_log = _settled(tmp_path, "c", None, "aaaaaaa")
-    assert no_log[0] == commit_withdraw.EXIT_UNKNOWN
-    assert no_log[1].startswith("UNKNOWN mtools 20: the commits since aaaaaaa could not be read")
+    That(no_log[0]).equals(commit_withdraw.EXIT_UNKNOWN)
+    needed(no_log[1].startswith("UNKNOWN mtools 20: the commits since aaaaaaa could not be read"))
 
 
 def test_a_queued_entry_or_a_leader_with_followers_is_not_waited_for(tmp_path: Path) -> None:
@@ -206,11 +210,11 @@ def test_a_queued_entry_or_a_leader_with_followers_is_not_waited_for(tmp_path: P
     kills = _Kills()
     witness = _witness(None, kills, [("c0ffee1234567", "W1 would be a false landing")], "aaaaaaa")
     queued = commit_withdraw.withdraw_settled(path, "10", witness)
-    assert queued == (commit_withdraw.EXIT_WITHDRAWN, "WITHDRAWN 10 (W1, W2)")
-    assert kills.calls == [(_QUEUED_PID, signal.SIGTERM)]
+    That(queued).equals((commit_withdraw.EXIT_WITHDRAWN, "WITHDRAWN 10 (W1, W2)"))
+    That(kills.calls).equals([(_QUEUED_PID, signal.SIGTERM)])
     code, text = commit_withdraw.withdraw_settled(path, "40", witness)
-    assert code == commit_withdraw.EXIT_REFUSED
-    assert f"leads {_JOINED} joined stack(s)" in text
+    That(code).equals(commit_withdraw.EXIT_REFUSED)
+    Having(text).contains(f"leads {_JOINED} joined stack(s)")
 
 
 def test_a_leader_with_followers_is_refused_with_a_ceiling_of_no_sleeps_at_all(
@@ -225,8 +229,8 @@ def test_a_leader_with_followers_is_refused_with_a_ceiling_of_no_sleeps_at_all(
     commits = [("c0ffee1234567", "W1 would be a false landing")]
     witness = _witness(sleeps, _Kills(), commits, "aaaaaaa")
     code, _text = commit_withdraw.withdraw_settled(path, "40", witness)
-    assert code == commit_withdraw.EXIT_REFUSED
-    assert sleeps.calls == 0
+    That(code).equals(commit_withdraw.EXIT_REFUSED)
+    That(sleeps.calls).equals(0)
 
 
 def test_a_landed_withdraw_releases_the_trees_and_prints_one_line_and_a_refusal_does_not(
@@ -261,12 +265,12 @@ def test_a_landed_withdraw_releases_the_trees_and_prints_one_line_and_a_refusal_
     monkeypatch.setattr(commit_kata, "release_trees", release)
     args = ["mtools", commit_kata.WITHDRAW_FLAG, "20"]
     out = io.StringIO()
-    assert commit_kata.withdraw_cmd(args, {}, out) == commit_withdraw.EXIT_LANDED
-    assert out.getvalue() == "LANDED mtools c0ffee1 (withdraw too late)\n"
-    assert released == ["20"]
-    assert commit_kata.withdraw_cmd(args, {}, io.StringIO()) == commit_withdraw.EXIT_REFUSED
-    assert commit_kata.withdraw_cmd(args, {}, io.StringIO()) == commit_withdraw.EXIT_UNKNOWN
-    assert released == ["20"]
+    That(commit_kata.withdraw_cmd(args, {}, out)).equals(commit_withdraw.EXIT_LANDED)
+    That(out.getvalue()).equals("LANDED mtools c0ffee1 (withdraw too late)\n")
+    That(released).equals(["20"])
+    That(commit_kata.withdraw_cmd(args, {}, io.StringIO())).equals(commit_withdraw.EXIT_REFUSED)
+    That(commit_kata.withdraw_cmd(args, {}, io.StringIO())).equals(commit_withdraw.EXIT_UNKNOWN)
+    That(released).equals(["20"])
 
 
 def test_an_in_flight_leader_with_followers_is_refused_naming_the_count(tmp_path: Path) -> None:
@@ -274,10 +278,10 @@ def test_an_in_flight_leader_with_followers_is_refused_naming_the_count(tmp_path
     kills = _Kills()
     path = _map(tmp_path / "c")
     code, text = commit_withdraw.withdraw(path, "40", _probe, kills)
-    assert code == commit_withdraw.EXIT_REFUSED
-    assert f"leads {_JOINED} joined stack(s)" in text
-    assert not commit_withdraw.marker_path(path, "40").exists()
-    assert kills.calls == []
+    That(code).equals(commit_withdraw.EXIT_REFUSED)
+    Having(text).contains(f"leads {_JOINED} joined stack(s)")
+    holds(not commit_withdraw.marker_path(path, "40").exists())
+    That(kills.calls).equals([])
 
 
 def _leader_with(path: Path, followers: list[str]) -> Path:
@@ -306,9 +310,9 @@ def test_a_leader_whose_followers_are_gone_is_withdrawn_not_refused(tmp_path: Pa
     """W2067: the recorded join count outlives followers that exited (143); none is live now."""
     path = _leader_with(tmp_path / "c", [])
     code, text = commit_withdraw.withdraw(path, "40", _probe, _Kills(), list)
-    assert code == commit_withdraw.EXIT_WITHDRAWN
-    assert text.startswith("WITHDRAW REQUESTED 40")
-    assert commit_withdraw.marker_path(path, "40").is_file()
+    That(code).equals(commit_withdraw.EXIT_WITHDRAWN)
+    needed(text.startswith("WITHDRAW REQUESTED 40"))
+    needed(commit_withdraw.marker_path(path, "40").is_file())
 
 
 def test_a_leader_is_refused_for_the_followers_still_live_not_the_recorded_count(
@@ -317,16 +321,16 @@ def test_a_leader_is_refused_for_the_followers_still_live_not_the_recorded_count
     """Two joins were recorded and one follower is live: the refusal names one."""
     path = _leader_with(tmp_path / "c", ["50"])
     code, text = commit_withdraw.withdraw(path, "40", _probe, _Kills(), list)
-    assert code == commit_withdraw.EXIT_REFUSED
-    assert "leads 1 joined stack(s)" in text
-    assert not commit_withdraw.marker_path(path, "40").exists()
+    That(code).equals(commit_withdraw.EXIT_REFUSED)
+    Having(text).contains("leads 1 joined stack(s)")
+    holds(not commit_withdraw.marker_path(path, "40").exists())
 
 
 def test_a_queued_stack_ahead_of_the_leader_is_not_its_follower(tmp_path: Path) -> None:
     """Only a LATER key follows: a live entry with an earlier key does not hold the leader."""
     path = _leader_with(tmp_path / "c", ["30"])
     code, _text = commit_withdraw.withdraw(path, "40", _probe, _Kills(), list)
-    assert code == commit_withdraw.EXIT_WITHDRAWN
+    That(code).equals(commit_withdraw.EXIT_WITHDRAWN)
 
 
 def test_an_unknown_or_dead_key_is_not_found_and_nothing_is_signalled(tmp_path: Path) -> None:
@@ -335,9 +339,9 @@ def test_an_unknown_or_dead_key_is_not_found_and_nothing_is_signalled(tmp_path: 
     path = _map(tmp_path / "c")
     for key in ("99", "30"):
         code, text = commit_withdraw.withdraw(path, key, _probe, kills)
-        assert code == commit_withdraw.EXIT_FAILED
-        assert text == f"mikemol-commit: no live submission {key}"
-    assert kills.calls == []
+        That(code).equals(commit_withdraw.EXIT_FAILED)
+        That(text).equals(f"mikemol-commit: no live submission {key}")
+    That(kills.calls).equals([])
 
 
 def test_the_joined_count_is_recorded_for_a_live_entry_only(tmp_path: Path) -> None:
@@ -346,8 +350,8 @@ def test_the_joined_count_is_recorded_for_a_live_entry_only(tmp_path: Path) -> N
     commit_counts.note_joined(path, "20", _JOINED, _probe)
     commit_counts.note_joined(path, "30", _JOINED, _probe)
     joined = {row.key: row.joined for row in commit_counts.live(path, _probe)}
-    assert joined["20"] == _JOINED
-    assert "30" not in joined
+    That(joined["20"]).equals(_JOINED)
+    Having(joined).lacks("30")
 
 
 def test_the_command_line_mode_names_a_missing_key_and_a_missing_repository(
@@ -359,7 +363,7 @@ def test_the_command_line_mode_names_a_missing_key_and_a_missing_repository(
     repo = tmp_path / "repo"
     repo.mkdir()
     commit_kata.run_git_in(["init", "-q"], {}, repo)
-    assert commit_kata.main([str(repo), "--withdraw", "123"]) == commit_withdraw.EXIT_FAILED
-    assert "no live submission 123" in capsys.readouterr().out
-    assert commit_kata.main(["--withdraw", "123"]) == commit_kata.EXIT_USAGE
-    assert commit_kata.main([str(repo), "--withdraw"]) == commit_kata.EXIT_USAGE
+    That(commit_kata.main([str(repo), "--withdraw", "123"])).equals(commit_withdraw.EXIT_FAILED)
+    Having(capsys.readouterr().out).contains("no live submission 123")
+    That(commit_kata.main(["--withdraw", "123"])).equals(commit_kata.EXIT_USAGE)
+    That(commit_kata.main([str(repo), "--withdraw"])).equals(commit_kata.EXIT_USAGE)

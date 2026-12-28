@@ -28,6 +28,7 @@ import textwrap
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.hooks import runproc
 
@@ -73,7 +74,7 @@ def _git(repo: Path, env: dict[str, str], *args: str) -> str:
     if git is None:
         pytest.skip("git is not installed")
     done = runproc.run([git, "-C", str(repo), *args], env=env)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout
 
 
@@ -114,7 +115,7 @@ def _repo(tmp_path: Path, env: dict[str, str]) -> Path:
 def _until_marked(mark: Path, child: runproc.Handle) -> None:
     # Look at the marker and at its child until the marker is there; a child gone first is a fault.
     while not mark.exists():
-        assert child.running()
+        needed(child.running())
 
 
 def test_a_second_commit_waits_on_the_held_claim_and_lands_once_it_is_released(
@@ -140,17 +141,17 @@ def test_a_second_commit_waits_on_the_held_claim_and_lands_once_it_is_released(
         second = runproc.start([sys.executable, str(runner), str(repo), *_WHO], cwd=repo, env=env)
         children.append(second)
         _until_marked(Path(env["STAND_IN_WAITING"]), second)
-        assert second.running()
-        assert _git(repo, env, "rev-list", "--count", "HEAD").strip() == "1"
+        needed(second.running())
+        That(_git(repo, env, "rev-list", "--count", "HEAD").strip()).equals("1")
         os.close(release)
         release = -1
-        assert holder.wait().returncode == 0
+        That(holder.wait().returncode).equals(0)
         done = second.wait()
-        assert done.returncode == 0
-        assert "WAITING" in done.stderr
-        assert "COMMITTED" in done.stdout
-        assert "no commit lock" not in done.stderr
-        assert _git(repo, env, "rev-list", "--count", "HEAD").strip() == _TWO
+        That(done.returncode).equals(0)
+        Having(done.stderr).contains("WAITING")
+        Having(done.stdout).contains("COMMITTED")
+        Having(done.stderr).lacks("no commit lock")
+        That(_git(repo, env, "rev-list", "--count", "HEAD").strip()).equals(_TWO)
     finally:
         if release >= 0:
             os.close(release)

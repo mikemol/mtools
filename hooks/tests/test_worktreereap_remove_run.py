@@ -18,9 +18,10 @@ from types import ModuleType
 from typing import Protocol, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 _HERE = Path(__file__).parent
-_PINNED = "172bc3e748feef49f0694cb506b0b5f533e2e9d5"
+_PINNED = "8f840ae84a54b05322d17da40529a40a6efc52bf"
 
 
 class _Row(Protocol):
@@ -90,12 +91,11 @@ def _load(name: str) -> ModuleType:
     # ⚑ LOADED BY PATH, as the plant table's own test does: no test of this distribution can import
     # a sibling module by name under bazel or mypy.
     path = _HERE / "instruments" / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(name, path)
-    assert spec is not None
-    assert spec.loader is not None
+    spec = needed(importlib.util.spec_from_file_location(name, path))
+    loader = needed(spec.loader)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
-    spec.loader.exec_module(module)
+    loader.exec_module(module)
     return module
 
 
@@ -132,7 +132,7 @@ class _Launches:
         self.cases: list[Path] = []
 
     def __call__(self, argv: list[str], cwd: Path, env: dict[str, str]) -> _Done | None:
-        assert env == {"K": "v"}
+        That(env).equals({"K": "v"})
         self.modules.append(Path(argv[-1]).read_text(encoding="utf-8"))
         self.cases.append(cwd)
         return self.answers.pop(0)
@@ -148,14 +148,14 @@ def test_a_replacement_changes_the_text_in_the_one_place_the_row_names() -> None
     """W3500: a row's defect is its edit applied once, and nothing else in the bytes moves."""
     text = _DEVICE.decode("utf-8")
     changed = run.planted(table, _row("R6d"), text)
-    assert changed != text
-    assert changed.replace("_GIT_MAJOR = 3 ", "_GIT_MAJOR = 2 ", 1) == text
+    That(changed).not_equals(text)
+    That(changed.replace("_GIT_MAJOR = 3 ", "_GIT_MAJOR = 2 ", 1)).equals(text)
 
 
 def test_the_control_row_is_planted_as_the_bytes_it_was_given() -> None:
     """W3500: the control is the unmutated module, so a suite that fails on it is not measuring."""
     text = _DEVICE.decode("utf-8")
-    assert run.planted(table, _row("R6 unmutated"), text) == text
+    That(run.planted(table, _row("R6 unmutated"), text)).equals(text)
 
 
 def test_every_row_plants_into_python_that_still_compiles() -> None:
@@ -171,10 +171,10 @@ def test_the_mark_transform_leaves_one_decorator_per_test_and_none_on_the_argv_t
     changed = run.planted(table, _row("P2 "), text)
     mark = '@pytest.mark.usefixtures("_environment")\n'
     tests = [line for line in changed.splitlines() if line.startswith("def test_")]
-    assert changed.count(mark) == len(tests) - 1
-    assert "pytestmark: list[object] = []" in changed
+    That(changed.count(mark)).equals(len(tests) - 1)
+    Having(changed).contains("pytestmark: list[object] = []")
     argv_at = changed.index("def test_every_git_call_the_fixture_makes_carries_both_switches(")
-    assert not changed[:argv_at].endswith(mark)
+    holds(not changed[:argv_at].endswith(mark))
 
 
 def test_a_pattern_that_is_not_there_is_refused_and_not_planted() -> None:
@@ -224,7 +224,7 @@ def test_the_verdict_is_the_tables_word_for_what_the_summary_says(
     done: _Finished | None, expected: str
 ) -> None:
     """W3500: a hang is HUNG, a pass SURVIVED, a failure KILLED, and a collection error ERRORED."""
-    assert run.classify(table, done, _suite(_Launches([]))) == expected
+    That(run.classify(table, done, _suite(_Launches([])))).equals(expected)
 
 
 def test_a_row_is_run_on_the_planted_copy_beside_the_committed_conftest(tmp_path: Path) -> None:
@@ -233,10 +233,10 @@ def test_a_row_is_run_on_the_planted_copy_beside_the_committed_conftest(tmp_path
     row = _row("R6d")
     text = _DEVICE.decode("utf-8")
     result = run.run_row(table, row, text, tmp_path / "case", _suite(launch))
-    assert launch.modules == [run.planted(table, row, text)]
-    assert (tmp_path / "case" / "tests" / "conftest.py").read_bytes() == _CONFTEST
-    assert launch.cases == [tmp_path / "case"]
-    assert (result.name, result.expected, result.got) == (row.name, "KILLED", "KILLED")
+    That(launch.modules).equals([run.planted(table, row, text)])
+    That((tmp_path / "case" / "tests" / "conftest.py").read_bytes()).equals(_CONFTEST)
+    That(launch.cases).equals([tmp_path / "case"])
+    That((result.name, result.expected, result.got)).equals((row.name, "KILLED", "KILLED"))
 
 
 def test_the_detail_of_a_result_carries_the_last_line_of_each_stream(tmp_path: Path) -> None:
@@ -245,12 +245,12 @@ def test_the_detail_of_a_result_carries_the_last_line_of_each_stream(tmp_path: P
     result = run.run_row(
         table, _row("R6d"), _DEVICE.decode("utf-8"), tmp_path / "c", _suite(launch)
     )
-    assert result.detail == " | stderr: ModuleNotFoundError: no module named x"
+    That(result.detail).equals(" | stderr: ModuleNotFoundError: no module named x")
     launch = _Launches([_Finished(1, "1 failed\n\n", "")])
     result = run.run_row(
         table, _row("R6d"), _DEVICE.decode("utf-8"), tmp_path / "d", _suite(launch)
     )
-    assert result.detail == "1 failed"
+    That(result.detail).equals("1 failed")
 
 
 def test_a_shard_runs_its_rows_in_order_and_only_them(tmp_path: Path) -> None:
@@ -258,12 +258,11 @@ def test_a_shard_runs_its_rows_in_order_and_only_them(tmp_path: Path) -> None:
     names = list(table.SHARDS[2])
     launch = _Launches([_Finished(0, "9 passed")] + [_Finished(1, "1 failed") for _ in names])
     results = run.run_shard(table, 2, _DEVICE, tmp_path, _suite(launch))
-    assert [result.name for result in results] == names
-    assert len(launch.modules) == len(names) + 1
-    assert [case.name for case in launch.cases] == [
-        "control",
-        *[f"row{n:02d}" for n in range(len(names))],
-    ]
+    That([result.name for result in results]).equals(names)
+    That(len(launch.modules)).equals(len(names) + 1)
+    That([case.name for case in launch.cases]).equals(
+        ["control", *[f"row{n:02d}" for n in range(len(names))]]
+    )
 
 
 def test_every_shard_runs_the_unplanted_control_first_and_before_any_row(tmp_path: Path) -> None:
@@ -271,9 +270,9 @@ def test_every_shard_runs_the_unplanted_control_first_and_before_any_row(tmp_pat
     rows = len(table.SHARDS[4])
     launch = _Launches([_Finished(0, "9 passed")] + [_Finished(1, "1 failed")] * rows)
     run.run_shard(table, 4, _DEVICE, tmp_path, _suite(launch))
-    assert launch.modules[0] == _DEVICE.decode("utf-8")
-    assert launch.modules[1:] != [_DEVICE.decode("utf-8")] * rows
-    assert (tmp_path / "control").is_dir()
+    That(launch.modules[0]).equals(_DEVICE.decode("utf-8"))
+    That(launch.modules[1:]).not_equals([_DEVICE.decode("utf-8")] * rows)
+    needed((tmp_path / "control").is_dir())
 
 
 @pytest.mark.parametrize(
@@ -286,8 +285,8 @@ def test_a_control_that_does_not_survive_refuses_the_shard_and_no_row_runs(
     launch = _Launches([answer])
     with pytest.raises(run.ControlError, match="unplanted control"):
         run.run_shard(table, 4, _DEVICE, tmp_path, _suite(launch))
-    assert len(launch.modules) == 1
-    assert [path.name for path in tmp_path.iterdir()] == ["control"]
+    That(len(launch.modules)).equals(1)
+    That([path.name for path in tmp_path.iterdir()]).equals(["control"])
 
 
 def test_a_control_the_shard_lists_is_run_once_and_is_the_first_result(tmp_path: Path) -> None:
@@ -295,10 +294,10 @@ def test_a_control_the_shard_lists_is_run_once_and_is_the_first_result(tmp_path:
     names = list(table.SHARDS[0])
     launch = _Launches([_Finished(0, "9 passed")] + [_Finished(1, "1 failed")] * (len(names) - 1))
     results = run.run_shard(table, 0, _DEVICE, tmp_path, _suite(launch))
-    assert [result.name for result in results] == names
-    assert len(launch.modules) == len(names)
-    assert (results[0].expected, results[0].got) == ("SURVIVED", "SURVIVED")
-    assert launch.modules.count(_DEVICE.decode("utf-8")) == 1
+    That([result.name for result in results]).equals(names)
+    That(len(launch.modules)).equals(len(names))
+    That((results[0].expected, results[0].got)).equals(("SURVIVED", "SURVIVED"))
+    That(launch.modules.count(_DEVICE.decode("utf-8"))).equals(1)
 
 
 def test_the_pin_is_checked_before_any_suite_runs(tmp_path: Path) -> None:
@@ -306,8 +305,8 @@ def test_the_pin_is_checked_before_any_suite_runs(tmp_path: Path) -> None:
     launch = _Launches([])
     with pytest.raises(run.PinError, match=_PINNED):
         run.run_shard(table, 0, _DEVICE + b"\n", tmp_path, _suite(launch))
-    assert launch.modules == []
-    assert list(tmp_path.iterdir()) == []
+    That(launch.modules).equals([])
+    That(list(tmp_path.iterdir())).equals([])
 
 
 def test_a_shard_naming_a_row_the_table_lacks_is_refused() -> None:
@@ -321,11 +320,13 @@ def test_a_row_that_did_not_do_as_the_table_says_is_a_mismatch_and_the_rest_are_
     good = run.Result("A", "KILLED", "KILLED", "")
     bad = run.Result("B", "SURVIVED", "KILLED", "1 failed")
     hung = run.Result("C", "KILLED", "HUNG", "ended by the absence witness")
-    assert run.disagreements([good]) == []
-    assert run.disagreements([good, bad, hung]) == [
-        "MISMATCH B: expected SURVIVED, got KILLED (1 failed)",
-        "MISMATCH C: expected KILLED, got HUNG (ended by the absence witness)",
-    ]
+    That(run.disagreements([good])).equals([])
+    That(run.disagreements([good, bad, hung])).equals(
+        [
+            "MISMATCH B: expected SURVIVED, got KILLED (1 failed)",
+            "MISMATCH C: expected KILLED, got HUNG (ended by the absence witness)",
+        ]
+    )
     lines = run.report([good, bad], "git: a stand-in identity").splitlines()
-    assert lines[1:3] == ["A: KILLED (expected KILLED)", "B: KILLED (expected SURVIVED)"]
-    assert lines[-1].startswith("MISMATCH B")
+    That(lines[1:3]).equals(["A: KILLED (expected KILLED)", "B: KILLED (expected SURVIVED)"])
+    needed(lines[-1].startswith("MISMATCH B"))

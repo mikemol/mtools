@@ -15,6 +15,8 @@ import signal
 import time
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import commit_kata
 
 if TYPE_CHECKING:
@@ -59,18 +61,18 @@ def test_an_orphan_holding_the_output_does_not_wedge_the_wait(
     finally:
         if pidfile.exists():
             os.kill(int(pidfile.read_text(encoding="utf-8")), signal.SIGKILL)
-    assert elapsed < _WITHIN_S
-    assert done.returncode == 0
-    assert done.stdout == "done\n"
-    assert done.stderr == "warned\n"
+    holds(elapsed < _WITHIN_S)
+    That(done.returncode).equals(0)
+    That(done.stdout).equals("done\n")
+    That(done.stderr).equals("warned\n")
 
 
 def test_a_missing_git_is_127_with_the_reason(monkeypatch: pytest.MonkeyPatch) -> None:
     """No git on PATH reads as 127 and says why, as before."""
     monkeypatch.setenv("PATH", "")
     done = commit_kata.run_git(["status"])
-    assert done.returncode == _NOT_FOUND
-    assert "not installed" in done.stderr
+    That(done.returncode).equals(_NOT_FOUND)
+    Having(done.stderr).contains("not installed")
 
 
 def test_a_git_that_makes_no_progress_is_killed_and_reads_timed_out(
@@ -85,5 +87,5 @@ def test_a_git_that_makes_no_progress_is_killed_and_reads_timed_out(
     monkeypatch.setenv("MIKEMOL_COMMIT_STALL_LOOKS", "2")
     monkeypatch.setenv("MIKEMOL_COMMIT_LOOK_S", "0.05")
     done = commit_kata.run_git(["status"])
-    assert done.returncode == commit_kata.TIMED_OUT
-    assert "no progress" in done.stderr
+    That(done.returncode).equals(commit_kata.TIMED_OUT)
+    Having(done.stderr).contains("no progress")

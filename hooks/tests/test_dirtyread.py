@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.hooks import commit_counts, dirtyread, scratch, scratch_cli, stacksnap
 from mikemol.hooks.stacksnap import Frozen
@@ -32,7 +33,7 @@ _LISTING = (
 
 def test_only_worktrees_directly_under_the_scratch_root_are_carriers() -> None:
     """The main tree and a tree elsewhere are not scratch trees; w9 is."""
-    assert dirtyread.worktrees_under(_LISTING, _ROOT) == {"w9": Path("/scratch/w9")}
+    That(dirtyread.worktrees_under(_LISTING, _ROOT)).equals({"w9": Path("/scratch/w9")})
 
 
 def test_a_live_stacks_frozen_paths_are_read_and_a_missing_snapshot_carries_nothing(
@@ -41,7 +42,7 @@ def test_a_live_stacks_frozen_paths_are_read_and_a_missing_snapshot_carries_noth
     """Key 1 froze two files across two entries; key 2 has no snapshot."""
     entries = [[Frozen("a.py", _MODE, _BLOB)], [Frozen("b.py", _MODE, _BLOB)]]
     stacksnap.dump(tmp_path / "stack-1.snap", entries)
-    assert dirtyread.stack_paths(tmp_path, ["1", "2"]) == {"1": frozenset({"a.py", "b.py"})}
+    That(dirtyread.stack_paths(tmp_path, ["1", "2"])).equals({"1": frozenset({"a.py", "b.py"})})
 
 
 def test_the_live_keys_are_the_alive_entries_of_the_commit_map(tmp_path: Path) -> None:
@@ -51,8 +52,8 @@ def test_the_live_keys_are_the_alive_entries_of_the_commit_map(tmp_path: Path) -
     stale: Entry = {"state": "queued", "pid": me, "start": "0"}
     mapping: dict[str, Entry] = {"111": alive, "222": stale}
     (tmp_path / "commit.counts").write_text(json.dumps(mapping), encoding="utf-8")
-    assert dirtyread.live_keys(tmp_path) == ["111"]
-    assert not dirtyread.live_keys(tmp_path / "absent")
+    That(dirtyread.live_keys(tmp_path)).equals(["111"])
+    holds(not dirtyread.live_keys(tmp_path / "absent"))
 
 
 class _Git:
@@ -90,13 +91,15 @@ def test_the_map_names_the_stack_the_scratch_tree_and_the_path_only_in_main(
         "/scratch/w9": " M c.py\n",
     }
     out = _Git(tmp_path, status)
-    assert dirtyread.dirty_map(_REPO, _ROOT, out, _keys) == [
-        "a.py carrier=stack:1",
-        "c.py carrier=scratch:w9",
-        "loose.py carrier=NONE",
-        ".claude/paths-forward.json carrier=excepted:queue",
-        "# 4 dirty, 2 carried, 1 excepted, 1 only in main",
-    ]
+    That(dirtyread.dirty_map(_REPO, _ROOT, out, _keys)).equals(
+        [
+            "a.py carrier=stack:1",
+            "c.py carrier=scratch:w9",
+            "loose.py carrier=NONE",
+            ".claude/paths-forward.json carrier=excepted:queue",
+            "# 4 dirty, 2 carried, 1 excepted, 1 only in main",
+        ]
+    )
 
 
 def test_a_git_that_refuses_raises_rather_than_printing_a_clean_map(tmp_path: Path) -> None:
@@ -114,7 +117,7 @@ def test_the_verb_prints_the_map_and_needs_no_card(
     out = _Git(tmp_path, {"/repo": "?? loose.py\n", "/scratch/w9": ""})
     environ = {scratch.ROOT_ENV: str(_ROOT)}
     argv = ["dirty-map", "--repo", str(_REPO)]
-    assert scratch_cli.main(argv, environ, scratch.run_git, out) == 0
+    That(scratch_cli.main(argv, environ, scratch.run_git, out)).equals(0)
     lines = capsys.readouterr().out.splitlines()
-    assert lines[-1] == "# 1 dirty, 0 carried, 0 excepted, 1 only in main"
-    assert "loose.py carrier=NONE" in lines
+    That(lines[-1]).equals("# 1 dirty, 0 carried, 0 excepted, 1 only in main")
+    Having(lines).contains("loose.py carrier=NONE")

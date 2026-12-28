@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed
 
 from mikemol.hooks import runproc
 
@@ -73,12 +74,10 @@ def _decision(stdout: str) -> str:
 
     """
     parsed: object = json.loads(stdout)
-    assert isinstance(parsed, dict)
+    parsed = instance(parsed, dict)
     inner: object = parsed.get("hookSpecificOutput")
-    assert isinstance(inner, dict)
-    decision: object = inner.get("permissionDecision")
-    assert isinstance(decision, str)
-    return decision
+    inner = instance(inner, dict)
+    return instance(inner.get("permissionDecision"), str)
 
 
 @pytest.mark.parametrize("entry", _ALL)
@@ -89,8 +88,8 @@ def test_no_arguments_reach_the_hook_when_the_harness_passes_none(
     root = _project(tmp_path, entry, venv=True)
     proc = _run(entry, root)
     lines = proc.stdout.splitlines()
-    assert lines[0] == "ARGC=1", proc.stdout
-    assert lines[1].endswith(f"/bin/{entry}"), proc.stdout
+    That(lines[0]).equals("ARGC=1", proc.stdout)
+    needed(lines[1].endswith(f"/bin/{entry}"), proc.stdout)
 
 
 @pytest.mark.parametrize("entry", _ALL)
@@ -99,8 +98,8 @@ def test_an_argument_reaches_the_hook(tmp_path: Path, entry: str) -> None:
     root = _project(tmp_path, entry, venv=True)
     proc = _run(entry, root, _FLAG)
     lines = proc.stdout.splitlines()
-    assert lines[0] == "ARGC=2", proc.stdout
-    assert lines[2] == f"ARG={_FLAG}", proc.stdout
+    That(lines[0]).equals("ARGC=2", proc.stdout)
+    That(lines[2]).equals(f"ARG={_FLAG}", proc.stdout)
 
 
 @pytest.mark.parametrize("entry", _CONTEXT_ONLY)
@@ -109,9 +108,9 @@ def test_an_absent_venv_says_so_on_stderr_and_proceeds(tmp_path: Path, entry: st
     root = _project(tmp_path, entry, venv=False)
     for args in ((), (_FLAG,)):
         proc = _run(entry, root, *args)
-        assert proc.returncode == 0
-        assert not proc.stdout
-        assert "venv is not built" in proc.stderr
+        That(proc.returncode).equals(0)
+        holds(not proc.stdout)
+        Having(proc.stderr).contains("venv is not built")
 
 
 @pytest.mark.parametrize("entry", _GATES)
@@ -120,8 +119,8 @@ def test_an_absent_venv_denies_a_gate(tmp_path: Path, entry: str) -> None:
     root = _project(tmp_path, entry, venv=False)
     for args in ((), (_FLAG,)):
         proc = _run(entry, root, *args, stdin=_PAYLOAD)
-        assert proc.returncode == 0
-        assert _decision(proc.stdout) == "deny"
+        That(proc.returncode).equals(0)
+        That(_decision(proc.stdout)).equals("deny")
 
 
 _BAZEL_VENV_CALL = '"$real/bin/python3"'
@@ -140,10 +139,10 @@ def test_every_launcher_that_runs_the_bazel_venv_forbids_bytecode_before_it_does
     launchers = [
         p for p in sorted(_BIN.glob("mikemol-*")) if _BAZEL_VENV_CALL in p.read_text("utf-8")
     ]
-    assert len(launchers) >= _BAZEL_VENV_LAUNCHERS
+    holds(len(launchers) >= _BAZEL_VENV_LAUNCHERS)
     late: list[str] = []
     for path in launchers:
         text = path.read_text(encoding="utf-8")
         if _NO_BYTECODE not in text or text.index(_NO_BYTECODE) > text.index(_BAZEL_VENV_CALL):
             late.append(path.name)
-    assert not late, late
+    holds(not late, ", ".join(late))

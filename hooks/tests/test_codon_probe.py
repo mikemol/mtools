@@ -15,6 +15,7 @@ import tarfile
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.hooks import codon_probe
 
@@ -59,7 +60,7 @@ def _pin(data: bytes) -> codon_probe.Pin:
 
 def test_the_pin_is_read_from_the_codon_block_not_another_archive() -> None:
     """The control: the ruff block precedes it in the text, and its fields are not taken."""
-    assert codon_probe.read_pin(_MODULE) == codon_probe.Pin(_URL, "b" * 64, _TOP)
+    That(codon_probe.read_pin(_MODULE)).equals(codon_probe.Pin(_URL, "b" * 64, _TOP))
 
 
 def test_a_multi_line_build_file_with_close_paren_lines_does_not_end_the_block() -> None:
@@ -67,8 +68,8 @@ def test_a_multi_line_build_file_with_close_paren_lines_does_not_end_the_block()
     one_line = '"""exports_files(["bin/codon"])""",'
     spread = '"""exports_files(["bin/codon"])\nfilegroup(\n    name = "b",\n)\n""",'
     multi = _MODULE.replace(one_line, spread)
-    assert multi != _MODULE
-    assert codon_probe.read_pin(multi) == codon_probe.Pin(_URL, "b" * 64, _TOP)
+    That(multi).not_equals(_MODULE)
+    That(codon_probe.read_pin(multi)).equals(codon_probe.Pin(_URL, "b" * 64, _TOP))
 
 
 @pytest.mark.parametrize(
@@ -96,10 +97,10 @@ def test_a_verified_download_is_unpacked_cached_and_not_fetched_twice(tmp_path: 
         return data
 
     first = codon_probe.fetch(_pin(data), tmp_path, opener)
-    assert first.read_bytes() == _BIN
-    assert first.parent.parent.name == _pin(data).sha256
-    assert codon_probe.fetch(_pin(data), tmp_path, opener) == first
-    assert len(calls) == 1
+    That(first.read_bytes()).equals(_BIN)
+    That(first.parent.parent.name).equals(_pin(data).sha256)
+    That(codon_probe.fetch(_pin(data), tmp_path, opener)).equals(first)
+    That(len(calls)).equals(1)
 
 
 def test_bytes_that_do_not_hash_to_the_pin_unpack_nothing(tmp_path: Path) -> None:
@@ -107,7 +108,7 @@ def test_bytes_that_do_not_hash_to_the_pin_unpack_nothing(tmp_path: Path) -> Non
     pin = codon_probe.Pin(_URL, "c" * 64, _TOP)
     with pytest.raises(codon_probe.PinError, match="nothing unpacked"):
         codon_probe.fetch(pin, tmp_path, lambda _url: _archive())
-    assert list(tmp_path.iterdir()) == []
+    That(list(tmp_path.iterdir())).equals([])
 
 
 def test_an_archive_that_leaves_its_directory_is_refused_and_writes_nothing_outside(
@@ -118,8 +119,8 @@ def test_an_archive_that_leaves_its_directory_is_refused_and_writes_nothing_outs
     cache = tmp_path / "cache"
     with pytest.raises(codon_probe.PinError):
         codon_probe.fetch(_pin(data), cache, lambda _url: data)
-    assert not (tmp_path / "evil").exists()
-    assert not (cache / _pin(data).sha256).exists()
+    holds(not (tmp_path / "evil").exists())
+    holds(not (cache / _pin(data).sha256).exists())
 
 
 def _tree(tmp_path: Path) -> tuple[Path, Path, Path]:
@@ -146,22 +147,22 @@ def test_main_runs_the_cached_compiler_on_the_file_and_passes_its_status_through
         return _BAD_EXIT, "error: nope\n"
 
     argv = [str(probe), "--mtools", str(mtools), "--cache", str(cache)]
-    assert codon_probe.main(argv, lambda _url: _archive(), runner) == _BAD_EXIT
-    assert seen == [[str(binary), "run", str(probe)]]
-    assert capsys.readouterr().out == "error: nope\n"
+    That(codon_probe.main(argv, lambda _url: _archive(), runner)).equals(_BAD_EXIT)
+    That(seen).equals([[str(binary), "run", str(probe)]])
+    That(capsys.readouterr().out).equals("error: nope\n")
 
 
 def test_the_compiler_child_runs_with_a_core_limit_of_one() -> None:
     """W1892: the child sees `ulimit -c` 1, the only limit a piped coredump handler honours."""
     hard = codon_probe.run_codon(["/bin/sh", "-c", "ulimit -Hc"])[1]
     expected = "0\n" if hard == "0\n" else "1\n"  # a hard limit of 0 cannot be raised
-    assert codon_probe.run_codon(["/bin/sh", "-c", "ulimit -c"]) == (0, expected)
+    That(codon_probe.run_codon(["/bin/sh", "-c", "ulimit -c"])).equals((0, expected))
 
 
 def test_the_compiler_runner_returns_the_status_and_both_streams() -> None:
     """A rejection is printed on standard error: the runner keeps it after standard output."""
     script = "echo out; echo err >&2; exit 3"
-    assert codon_probe.run_codon(["/bin/sh", "-c", script]) == (3, "out\nerr\n")
+    That(codon_probe.run_codon(["/bin/sh", "-c", script])).equals((3, "out\nerr\n"))
 
 
 def test_main_refuses_a_download_that_is_not_the_pinned_bytes(
@@ -170,14 +171,14 @@ def test_main_refuses_a_download_that_is_not_the_pinned_bytes(
     """The pin in MODULE.bazel is `b`*64, so any archive hashes wrong and the tool refuses."""
     mtools, cache, probe = _tree(tmp_path)
     argv = [str(probe), "--mtools", str(mtools), "--cache", str(cache)]
-    assert codon_probe.main(argv, lambda _url: _archive()) == codon_probe.EXIT_REFUSED
-    assert "nothing unpacked" in capsys.readouterr().err
+    That(codon_probe.main(argv, lambda _url: _archive())).equals(codon_probe.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("nothing unpacked")
 
 
 def test_main_without_exactly_one_existing_file_is_a_usage_error(tmp_path: Path) -> None:
     """No file, two files and a missing file are each exit 2."""
     present = tmp_path / "a.py"
     present.write_text("", encoding="utf-8")
-    assert codon_probe.main([]) == codon_probe.EXIT_USAGE
-    assert codon_probe.main([str(present), str(present)]) == codon_probe.EXIT_USAGE
-    assert codon_probe.main([str(tmp_path / "missing.py")]) == codon_probe.EXIT_USAGE
+    That(codon_probe.main([])).equals(codon_probe.EXIT_USAGE)
+    That(codon_probe.main([str(present), str(present)])).equals(codon_probe.EXIT_USAGE)
+    That(codon_probe.main([str(tmp_path / "missing.py")])).equals(codon_probe.EXIT_USAGE)

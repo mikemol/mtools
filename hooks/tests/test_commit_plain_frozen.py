@@ -14,6 +14,8 @@ import io
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import scratch
 from mikemol.hooks.snapshot import NAMESPACE_ENV
@@ -51,7 +53,7 @@ def _git(root: Path, *args: str) -> str:
             *args,
         ]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -103,10 +105,10 @@ def test_an_edit_after_submit_does_not_ride_into_the_landed_tree(
     (root / "a.txt").write_text(_SUBMITTED, encoding="utf-8")
     _submit(root, _REQUEST, monkeypatch)
     (root / "a.txt").write_text(_LATER, encoding="utf-8")
-    assert _land(root, _REQUEST) == 0
-    assert _git(root, "show", "HEAD:a.txt") == _SUBMITTED
-    assert (root / "a.txt").read_text(encoding="utf-8") == _LATER
-    assert _git(root, "status", "--porcelain").splitlines() == [" M a.txt"]
+    That(_land(root, _REQUEST)).equals(0)
+    That(_git(root, "show", "HEAD:a.txt")).equals(_SUBMITTED)
+    That((root / "a.txt").read_text(encoding="utf-8")).equals(_LATER)
+    That(_git(root, "status", "--porcelain").splitlines()).equals([" M a.txt"])
 
 
 def test_with_no_snapshot_the_commit_reads_the_tree_late_as_before(
@@ -116,8 +118,8 @@ def test_with_no_snapshot_the_commit_reads_the_tree_late_as_before(
     root = _decoy(tmp_path, monkeypatch)
     monkeypatch.delenv(SNAP_ENV, raising=False)
     (root / "a.txt").write_text(_LATER, encoding="utf-8")
-    assert _land(root, _REQUEST) == 0
-    assert _git(root, "show", "HEAD:a.txt") == _LATER
+    That(_land(root, _REQUEST)).equals(0)
+    That(_git(root, "show", "HEAD:a.txt")).equals(_LATER)
 
 
 def test_a_queue_file_is_read_at_land_time_and_never_frozen(
@@ -130,9 +132,9 @@ def test_a_queue_file_is_read_at_land_time_and_never_frozen(
     _submit(root, request, monkeypatch)
     (root / "a.txt").write_text(_LATER, encoding="utf-8")
     (root / _QUEUE).write_text('{"updated": 1}\n', encoding="utf-8")
-    assert _land(root, request) == 0
-    assert _git(root, "show", "HEAD:a.txt") == _SUBMITTED
-    assert _git(root, "show", f"HEAD:{_QUEUE}") == '{"updated": 1}\n'
+    That(_land(root, request)).equals(0)
+    That(_git(root, "show", "HEAD:a.txt")).equals(_SUBMITTED)
+    That(_git(root, "show", f"HEAD:{_QUEUE}")).equals('{"updated": 1}\n')
 
 
 def test_the_snapshot_is_taken_only_for_a_fresh_plain_submit(
@@ -143,12 +145,12 @@ def test_the_snapshot_is_taken_only_for_a_fresh_plain_submit(
     ledger = root / ".git" / "mtools"
     parsed = (root, _REQUEST)
     held = {ck.HELD_ENV: "1", SNAP_ENV: "kept"}
-    assert ck.plain_snapshot(root, parsed, ledger, "1", held) == "kept"
-    assert ck.plain_snapshot(root, None, ledger, "1", {SNAP_ENV: "s"}) == "s"
-    assert not ck.plain_snapshot(root, parsed, None, "1", {})
+    That(ck.plain_snapshot(root, parsed, ledger, "1", held)).equals("kept")
+    That(ck.plain_snapshot(root, None, ledger, "1", {SNAP_ENV: "s"})).equals("s")
+    holds(not ck.plain_snapshot(root, parsed, None, "1", {}))
     fresh = ck.plain_snapshot(root, parsed, ledger, "7", {})
-    assert fresh.endswith("stack-7.snap")
-    assert (ledger / "stack-7.snap").is_file()
+    needed(fresh.endswith("stack-7.snap"))
+    needed((ledger / "stack-7.snap").is_file())
 
 
 def test_the_isolated_commit_prints_the_tree_it_gated(
@@ -159,6 +161,6 @@ def test_the_isolated_commit_prints_the_tree_it_gated(
     monkeypatch.delenv(SNAP_ENV, raising=False)
     (root / "a.txt").write_text(_SUBMITTED, encoding="utf-8")
     out = io.StringIO()
-    assert ck.commit(root, _REQUEST, out, isolated=True) == 0
+    That(ck.commit(root, _REQUEST, out, isolated=True)).equals(0)
     tree = _git(root, "rev-parse", "HEAD^{tree}").strip()
-    assert f"gated-tree: {tree}" in out.getvalue()
+    Having(out.getvalue()).contains(f"gated-tree: {tree}")

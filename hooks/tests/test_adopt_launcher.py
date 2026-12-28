@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed
 
 from mikemol.hooks import runproc
 
@@ -102,30 +103,28 @@ def _decision(proc: runproc.Result) -> str:
     if not proc.stdout.strip():
         return ""
     parsed: object = json.loads(proc.stdout)
-    assert isinstance(parsed, dict)
+    parsed = instance(parsed, dict)
     inner: object = parsed.get("hookSpecificOutput")
-    assert isinstance(inner, dict)
-    decision: object = inner.get("permissionDecision")
-    assert isinstance(decision, str)
-    return decision
+    inner = instance(inner, dict)
+    return instance(inner.get("permissionDecision"), str)
 
 
 def test_a_built_venv_execs_the_entry(tmp_path: Path) -> None:
     """Venv present: the entry is exec'd through the venv's python3."""
     root = _root(tmp_path, venv=True)
     proc = _run(_LAUNCHER, _ENTRY, _payload("ls"), root)
-    assert proc.returncode == 0
-    assert proc.stdout.startswith(_MARKER), proc.stdout
-    assert proc.stdout.rstrip().endswith(f"/bin/{_ENTRY}"), proc.stdout
+    That(proc.returncode).equals(0)
+    needed(proc.stdout.startswith(_MARKER), proc.stdout)
+    needed(proc.stdout.rstrip().endswith(f"/bin/{_ENTRY}"), proc.stdout)
 
 
 def test_an_absent_venv_denies(tmp_path: Path) -> None:
     """Venv absent: an ordinary command gets an explicit deny, never a silent exit 0."""
     root = _root(tmp_path, venv=False)
     proc = _run(_LAUNCHER, _ENTRY, _payload("ls"), root)
-    assert proc.returncode == 0
-    assert _decision(proc) == "deny"
-    assert f"env -C {root} bazel build //hooks:.venv" in proc.stdout
+    That(proc.returncode).equals(0)
+    That(_decision(proc)).equals("deny")
+    Having(proc.stdout).contains(f"env -C {root} bazel build //hooks:.venv")
 
 
 def test_the_exact_repair_is_admitted_with_a_notice(tmp_path: Path) -> None:
@@ -136,9 +135,9 @@ def test_the_exact_repair_is_admitted_with_a_notice(tmp_path: Path) -> None:
         f'env -C "{root}" bazel build //hooks:.venv',
     ):
         proc = _run(_LAUNCHER, _ENTRY, _payload(command), root)
-        assert proc.returncode == 0
-        assert not _decision(proc), (command, proc.stdout)
-        assert _REPAIR_NOTICE in proc.stderr
+        That(proc.returncode).equals(0)
+        holds(not _decision(proc), f"{command}: {proc.stdout}")
+        Having(proc.stderr).contains(_REPAIR_NOTICE)
 
 
 def test_a_consumer_local_build_is_still_denied(tmp_path: Path) -> None:
@@ -150,8 +149,8 @@ def test_a_consumer_local_build_is_still_denied(tmp_path: Path) -> None:
         f"env -C {tmp_path} bazel build //hooks:.venv",
     ):
         proc = _run(_LAUNCHER, _ENTRY, _payload(command), root)
-        assert _decision(proc) == "deny", command
-        assert _REPAIR_NOTICE not in proc.stderr
+        That(_decision(proc)).equals("deny", command)
+        Having(proc.stderr).lacks(_REPAIR_NOTICE)
 
 
 def test_an_unusable_root_denies(tmp_path: Path) -> None:
@@ -159,9 +158,9 @@ def test_an_unusable_root_denies(tmp_path: Path) -> None:
     copy = _install(tmp_path / "tools-hook")
     for root in (None, tmp_path / "nowhere"):
         proc = _run(copy, _ENTRY, _payload("ls"), root)
-        assert proc.returncode == 0
-        assert _decision(proc) == "deny", root
-        assert "MTOOLS_ROOT" in proc.stdout
+        That(proc.returncode).equals(0)
+        That(_decision(proc)).equals("deny", str(root))
+        Having(proc.stdout).contains("MTOOLS_ROOT")
 
 
 def test_a_symlinked_launcher_derives_its_root(tmp_path: Path) -> None:
@@ -172,7 +171,7 @@ def test_a_symlinked_launcher_derives_its_root(tmp_path: Path) -> None:
     link = tmp_path / "consumer-hook"
     link.symlink_to(shipped)
     proc = _run(link, _ENTRY, _payload("ls"), None)
-    assert proc.stdout.startswith(_MARKER), proc.stdout
+    needed(proc.stdout.startswith(_MARKER), proc.stdout)
 
 
 def test_a_traversal_entry_is_refused(tmp_path: Path) -> None:
@@ -180,5 +179,5 @@ def test_a_traversal_entry_is_refused(tmp_path: Path) -> None:
     root = _root(tmp_path, venv=True)
     for entry in (_TRAVERSAL, "", "mikemol-hook-x/../../y"):
         proc = _run(_LAUNCHER, entry, _payload("ls"), root)
-        assert _decision(proc) == "deny", entry
-        assert _MARKER not in proc.stdout
+        That(_decision(proc)).equals("deny", entry)
+        Having(proc.stdout).lacks(_MARKER)

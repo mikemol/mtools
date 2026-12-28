@@ -13,6 +13,8 @@ from __future__ import annotations
 import io
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import commit_kata, scratch
 
 if TYPE_CHECKING:
@@ -25,7 +27,7 @@ def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -53,7 +55,7 @@ def _request() -> commit_kata.Request:
 
 def _run(root: Path) -> list[str]:
     out = io.StringIO()
-    assert commit_kata.commit(root, _request(), out) == 0
+    That(commit_kata.commit(root, _request(), out)).equals(0)
     return out.getvalue().strip().splitlines()
 
 
@@ -61,8 +63,8 @@ def test_an_unpushed_commit_prints_the_repair_before_the_verdict(tmp_path: Path)
     """No hook pushes: the line before the verdict is the exact push to run."""
     root = _repo_with_origin(tmp_path)
     lines = _run(root)
-    assert "[LOCAL: not on origin/main]" in lines[-1]
-    assert lines[-2] == f"push not completed: run  git -C {root} push origin HEAD:main"
+    Having(lines[-1]).contains("[LOCAL: not on origin/main]")
+    That(lines[-2]).equals(f"push not completed: run  git -C {root} push origin HEAD:main")
 
 
 def test_a_commit_whose_hook_pushes_is_published_and_prints_no_repair(tmp_path: Path) -> None:
@@ -72,5 +74,5 @@ def test_a_commit_whose_hook_pushes_is_published_and_prints_no_repair(tmp_path: 
     hook.write_text("#!/bin/sh\ngit push -q origin HEAD:main\n", encoding="utf-8")
     hook.chmod(EXECUTABLE)
     lines = _run(root)
-    assert lines[-1].endswith("[PUSHED]")
-    assert not any(line.startswith("push not completed") for line in lines)
+    needed(lines[-1].endswith("[PUSHED]"))
+    holds(not any(line.startswith("push not completed") for line in lines))

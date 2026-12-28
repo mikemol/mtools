@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.hooks import gate_ledger
 
@@ -24,11 +25,11 @@ def test_what_record_writes_report_reads(
     The original derived its own path and reported "no outcomes" over a ledger filling for days.
     """
     ledger = tmp_path / ".gate-outcomes.tsv"
-    assert gate_ledger.main(["--ledger", str(ledger), "--record", "ruff", "fail", "1.5"]) == 0
-    assert gate_ledger.main(["--ledger", str(ledger)]) == 0
+    That(gate_ledger.main(["--ledger", str(ledger), "--record", "ruff", "fail", "1.5"])).equals(0)
+    That(gate_ledger.main(["--ledger", str(ledger)])).equals(0)
     out = capsys.readouterr().out
-    assert "ruff" in out
-    assert "no outcomes" not in out
+    Having(out).contains("ruff")
+    Having(out).lacks("no outcomes")
 
 
 def test_the_order_is_worst_first_then_cheapest(tmp_path: Path) -> None:
@@ -43,7 +44,7 @@ def test_the_order_is_worst_first_then_cheapest(tmp_path: Path) -> None:
         ("never", "pass", "1"),
     ]:
         gate_ledger.record(ledger, gate, status, seconds)
-    assert gate_ledger.order(ledger) == ["always", "fast-flaky", "slow-flaky", "never"]
+    That(gate_ledger.order(ledger)).equals(["always", "fast-flaky", "slow-flaky", "never"])
 
 
 def test_a_fixed_gate_stops_ranking_once_its_window_is_clean(tmp_path: Path) -> None:
@@ -53,7 +54,7 @@ def test_a_fixed_gate_stops_ranking_once_its_window_is_clean(tmp_path: Path) -> 
         gate_ledger.record(ledger, "fixed", "fail", "1")
     for _ in range(gate_ledger.K):
         gate_ledger.record(ledger, "fixed", "pass", "1")
-    assert gate_ledger.stats(gate_ledger.read(ledger))["fixed"].rate == pytest.approx(0.0)
+    holds(gate_ledger.stats(gate_ledger.read(ledger))["fixed"].rate == pytest.approx(0.0))
 
 
 def test_recording_never_raises_where_it_cannot_write(tmp_path: Path) -> None:
@@ -65,13 +66,13 @@ def test_short_rows_are_skipped_and_a_bad_time_reads_zero(tmp_path: Path) -> Non
     """A torn line does not break the report, and an unparsable time is 0 seconds."""
     ledger = tmp_path / "ledger.tsv"
     ledger.write_text("torn\tline\nT\tgate\tpass\tsoon\n", encoding="utf-8")
-    assert gate_ledger.read(ledger) == {"gate": [("pass", 0.0)]}
+    That(gate_ledger.read(ledger)).equals({"gate": [("pass", 0.0)]})
 
 
 def test_an_empty_ledger_says_which_file_it_read(tmp_path: Path) -> None:
     """The empty report names the path, so a wrong path is visible at once."""
     ledger = tmp_path / "absent.tsv"
-    assert str(ledger) in gate_ledger.report(ledger)
+    Having(gate_ledger.report(ledger)).contains(str(ledger))
 
 
 @pytest.mark.parametrize(
@@ -82,4 +83,4 @@ def test_no_ledger_a_typo_or_two_modes_is_refused(argv: list[str]) -> None:
     """⚑ --ledger is required, and a misspelled or doubled mode is a usage error, never --report."""
     with pytest.raises(SystemExit) as exc:
         gate_ledger.main(argv)
-    assert exc.value.code == _USAGE
+    That(exc.value.code).equals(_USAGE)

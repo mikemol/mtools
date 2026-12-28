@@ -14,6 +14,8 @@ import re
 import shutil
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import runproc
 
 _DIST = Path(__file__).parent.parent
@@ -56,12 +58,12 @@ def _bash(script: str, cwd: Path) -> runproc.Result:
 
 def _git(cwd: Path, git: str, argv: list[str]) -> None:
     done = runproc.run([git, *argv], cwd=cwd)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 def _targets_line() -> str:
     match = _TARGETS_LINE.search(_GATE.read_text(encoding="utf-8"))
-    assert match, f"{_GATE.name}: no `failed_targets=$(...)` line in the suite refusal"
+    match = needed(match, f"{_GATE.name}: no `failed_targets=$(...)` line in the suite refusal")
     return match.group(1)
 
 
@@ -72,8 +74,8 @@ def test_suite_refusal_naming_no_target_reaches_the_record(tmp_path: Path) -> No
     )
     script = f'staged="$PWD"\n{_targets_line()}\nprintf "{_SURVIVED}:[%s]" "$failed_targets"\n'
     proc = _bash(script, tmp_path)
-    assert proc.returncode == 0, f"the gate died before its record (rc={proc.returncode})"
-    assert proc.stdout == f"{_SURVIVED}:[]"
+    That(proc.returncode).equals(0, f"the gate died before its record (rc={proc.returncode})")
+    That(proc.stdout).equals(f"{_SURVIVED}:[]")
 
 
 def test_suite_refusal_still_names_its_failing_target(tmp_path: Path) -> None:
@@ -81,8 +83,8 @@ def test_suite_refusal_still_names_its_failing_target(tmp_path: Path) -> None:
     (tmp_path / ".suite.log").write_text("//pkg:t   FAILED in 1.0s\n", encoding="utf-8")
     script = f'staged="$PWD"\n{_targets_line()}\nprintf "%s" "$failed_targets"\n'
     proc = _bash(script, tmp_path)
-    assert proc.returncode == 0, proc.stderr
-    assert proc.stdout.strip() == "//pkg:t"
+    That(proc.returncode).equals(0, proc.stderr)
+    That(proc.stdout.strip()).equals("//pkg:t")
 
 
 _IO_LOG = (
@@ -97,43 +99,43 @@ def test_suite_refusal_names_the_target_of_an_error_line(tmp_path: Path) -> None
     """W507: an ERROR line naming `//t` with no FAILED summary row still names `//t`."""
     (tmp_path / ".suite.log").write_text(_IO_LOG, encoding="utf-8")
     match = _INFRA_LINE.search(_GATE.read_text(encoding="utf-8"))
-    assert match, f"{_GATE.name}: no `suite_infra=$(...)` line in the suite refusal"
+    match = needed(match, f"{_GATE.name}: no `suite_infra=$(...)` line in the suite refusal")
     script = (
         f'staged="$PWD"\n{_targets_line()}\n{match.group(1)}\n'
         'printf "%s|%s" "$failed_targets" "$suite_infra"\n'
     )
     proc = _bash(script, tmp_path)
-    assert proc.returncode == 0, proc.stderr
+    That(proc.returncode).equals(0, proc.stderr)
     targets, infra = proc.stdout.split("|")
-    assert targets.strip() == "//hooks:test_cmdparse"
-    assert "infrastructure fault" in infra
-    assert "retry" in infra
+    That(targets.strip()).equals("//hooks:test_cmdparse")
+    Having(infra).contains("infrastructure fault")
+    Having(infra).contains("retry")
 
 
 def test_bytecode_is_cleared_and_the_venv_is_kept(tmp_path: Path) -> None:
     """clear_bytecode removes a distribution's __pycache__ and leaves its .venv's alone."""
     fn = _CLEAR_FN.search(_GATE.read_text(encoding="utf-8"))
-    assert fn, f"{_GATE.name}: no clear_bytecode() function"
+    fn = needed(fn, f"{_GATE.name}: no clear_bytecode() function")
     stale = tmp_path / "src" / "pkg" / "__pycache__" / "mod.cpython-314.pyc"
     kept = tmp_path / ".venv" / "lib" / "__pycache__" / "dep.cpython-314.pyc"
     for pyc in (stale, kept):
         pyc.parent.mkdir(parents=True)
         pyc.write_bytes(b"stale")
     proc = _bash(f'{fn.group(0)}clear_bytecode "$PWD"\n', tmp_path)
-    assert proc.returncode == 0, proc.stderr
-    assert not stale.parent.exists(), "the distribution's stale bytecode survived"
-    assert kept.is_file(), "the venv's bytecode was removed with the distribution's"
+    That(proc.returncode).equals(0, proc.stderr)
+    holds(not stale.parent.exists(), "the distribution's stale bytecode survived")
+    needed(kept.is_file(), "the venv's bytecode was removed with the distribution's")
 
 
 def test_host_pytest_runs_after_the_bytecode_is_cleared() -> None:
     """In the per-distribution loop, the clear comes before the host pytest it protects."""
     gate = _GATE.read_text(encoding="utf-8")
     launch = _HOST_PYTEST.search(gate)
-    assert launch, f"{_GATE.name}: the host pytest launch is not where this arm looks"
+    launch = needed(launch, f"{_GATE.name}: the host pytest launch is not where this arm looks")
     clear = gate.rfind(_CLEAR_CALL, 0, launch.start())
-    assert clear != -1, f"no `{_CLEAR_CALL}` before the host pytest"
+    That(clear).not_equals(-1, f"no `{_CLEAR_CALL}` before the host pytest")
     loop = gate.rfind("\nfor dist in ", 0, launch.start())
-    assert loop < clear, "the clear is outside the loop that runs the host pytest"
+    holds(loop < clear, "the clear is outside the loop that runs the host pytest")
 
 
 def test_an_untracked_test_file_does_not_decide_the_commit(tmp_path: Path) -> None:
@@ -141,8 +143,8 @@ def test_an_untracked_test_file_does_not_decide_the_commit(tmp_path: Path) -> No
     gate = _GATE.read_text(encoding="utf-8")
     fn = _CLEAR_FN.search(gate)
     block = _HOST_BLOCK.search(gate)
-    assert fn, f"{_GATE.name}: no clear_bytecode() function"
-    assert block, f"{_GATE.name}: no host-pytest block from the clear to its loop's end"
+    fn = needed(fn, f"{_GATE.name}: no clear_bytecode() function")
+    block = needed(block, f"{_GATE.name}: no host-pytest block from the clear to its loop's end")
     tests = tmp_path / "d" / "tests"
     tests.mkdir(parents=True)
     (tests / "test_staged.py").write_text("def test_ok() -> None:\n    pass\n", encoding="utf-8")
@@ -154,7 +156,7 @@ def test_an_untracked_test_file_does_not_decide_the_commit(tmp_path: Path) -> No
     venv_py.write_text(_FAKE_PYTEST, encoding="utf-8")
     venv_py.chmod(0o755)
     git = shutil.which("git")
-    assert git, "no git on PATH"
+    git = needed(git, "no git on PATH")
     for argv in (["init", "-q"], ["add", "d/tests/test_staged.py"]):
         _git(tmp_path, git, argv)
     script = (
@@ -162,9 +164,9 @@ def test_an_untracked_test_file_does_not_decide_the_commit(tmp_path: Path) -> No
         'printf "fail=%s" "$fail"\n'
     )
     proc = _bash(script, tmp_path)
-    assert proc.returncode == 0, proc.stderr
-    assert proc.stdout == "fail=0", f"an untracked test decided the commit: {proc.stderr}"
-    assert "d/tests/test_untracked.py" in proc.stderr, "the left-out file was not named"
+    That(proc.returncode).equals(0, proc.stderr)
+    That(proc.stdout).equals("fail=0", f"an untracked test decided the commit: {proc.stderr}")
+    Having(proc.stderr).contains("d/tests/test_untracked.py", "the left-out file was not named")
 
 
 def test_a_tracked_test_with_unstaged_edits_refuses_the_commit(tmp_path: Path) -> None:
@@ -172,8 +174,8 @@ def test_a_tracked_test_with_unstaged_edits_refuses_the_commit(tmp_path: Path) -
     gate = _GATE.read_text(encoding="utf-8")
     fn = _CLEAR_FN.search(gate)
     block = _HOST_BLOCK.search(gate)
-    assert fn, f"{_GATE.name}: no clear_bytecode() function"
-    assert block, f"{_GATE.name}: no host-pytest block from the clear to its loop's end"
+    fn = needed(fn, f"{_GATE.name}: no clear_bytecode() function")
+    block = needed(block, f"{_GATE.name}: no host-pytest block from the clear to its loop's end")
     tests = tmp_path / "d" / "tests"
     tests.mkdir(parents=True)
     edited = tests / "test_edited.py"
@@ -183,7 +185,7 @@ def test_a_tracked_test_with_unstaged_edits_refuses_the_commit(tmp_path: Path) -
     venv_py.write_text(_FAKE_PYTEST, encoding="utf-8")
     venv_py.chmod(0o755)
     git = shutil.which("git")
-    assert git, "no git on PATH"
+    git = needed(git, "no git on PATH")
     for argv in (["init", "-q"], ["add", "d/tests/test_edited.py"]):
         _git(tmp_path, git, argv)
     edited.write_text("def test_ok() -> None:\n    pass\n", encoding="utf-8")
@@ -192,6 +194,6 @@ def test_a_tracked_test_with_unstaged_edits_refuses_the_commit(tmp_path: Path) -
         'printf "fail=%s" "$fail"\n'
     )
     proc = _bash(script, tmp_path)
-    assert proc.returncode == 0, proc.stderr
-    assert proc.stdout == "fail=1", f"the working tree's copy decided the commit: {proc.stderr}"
-    assert "d/tests/test_edited.py" in proc.stderr, "the unstaged test was not named"
+    That(proc.returncode).equals(0, proc.stderr)
+    That(proc.stdout).equals("fail=1", f"the working tree's copy decided the commit: {proc.stderr}")
+    Having(proc.stderr).contains("d/tests/test_edited.py", "the unstaged test was not named")

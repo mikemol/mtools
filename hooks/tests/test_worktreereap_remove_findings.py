@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Protocol, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 _NAME = "worktreereap_remove_{}"
 _INSTRUMENTS = Path(__file__).with_name("instruments")
@@ -82,12 +83,11 @@ def _load(stem: str) -> object:
     # ⚑ LOADED BY PATH, as the plant table's own test does: the instruments sit beside the tests
     # and neither the bazel test runner nor mypy has `tests` on its path.
     name = _NAME.format(stem)
-    spec = importlib.util.spec_from_file_location(name, _INSTRUMENTS / f"{name}.py")
-    assert spec is not None
-    assert spec.loader is not None
+    spec = needed(importlib.util.spec_from_file_location(name, _INSTRUMENTS / f"{name}.py"))
+    loader = needed(spec.loader)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module  # a dataclass finds its own module here
-    spec.loader.exec_module(module)
+    loader.exec_module(module)
     return module
 
 
@@ -242,7 +242,7 @@ def _bare(note: str) -> tuple[_Finding, ...]:
 
 def test_the_table_answers_every_finding_against_the_device_as_it_stands() -> None:
     """W3498: no finding names a test, row, phrase or card that is not there."""
-    assert _problems(findings.FINDINGS) == []
+    That(_problems(findings.FINDINGS)).equals([])
 
 
 def test_each_warm_check_lists_the_rows_its_verdict_file_had() -> None:
@@ -251,7 +251,7 @@ def test_each_warm_check_lists_the_rows_its_verdict_file_had() -> None:
         source: len([item for item in findings.FINDINGS if item.source == source])
         for source in findings.COUNTS
     }
-    assert counted == findings.COUNTS
+    That(counted).equals(findings.COUNTS)
 
 
 def test_the_findings_that_name_nothing_are_the_ones_about_an_instrument_that_is_gone() -> None:
@@ -262,45 +262,47 @@ def test_the_findings_that_name_nothing_are_the_ones_about_an_instrument_that_is
         if not (item.tests or item.rows or item.absent or item.card)
     }
     # A slice-2 name is not an answer (see the module), so a slice-2-only finding is in this set.
-    assert bare == _UNANSWERED
-    assert all(item.note for item in findings.FINDINGS)
+    That(frozenset(bare)).equals(_UNANSWERED)
+    needed(all(item.note for item in findings.FINDINGS))
 
 
 def test_a_finding_listed_twice_is_reported() -> None:
     """W3498: a duplicate is a defect of the table."""
     table = (*findings.FINDINGS, findings.FINDINGS[0])
-    assert any("listed twice" in line for line in _problems(table))
+    needed(any("listed twice" in line for line in _problems(table)))
 
 
 def test_a_wrong_count_is_reported() -> None:
     """W3498: a finding left out is a defect of the table."""
-    assert any("findings listed" in line for line in _problems(findings.FINDINGS[1:]))
+    needed(any("findings listed" in line for line in _problems(findings.FINDINGS[1:])))
 
 
 def test_an_unknown_verdict_is_reported() -> None:
     """W3498: a verdict that is not one of the three is a defect."""
     old = findings.FINDINGS[0]
     table = _reworded(old, "CONSISTENT", old.card)
-    assert any("is not one of the three" in line for line in _problems(table))
+    needed(any("is not one of the three" in line for line in _problems(table)))
 
 
 def test_a_test_that_is_no_def_of_the_device_is_reported() -> None:
     """W3498: a named test the module does not define is a defect."""
     table = _with(_first_with("tests"), tests=("test_no_such_test",))
-    assert any("test_no_such_test" in line for line in _problems(table))
+    needed(any("test_no_such_test" in line for line in _problems(table)))
 
 
 def test_a_row_that_is_no_label_of_the_table_is_reported() -> None:
     """W3498: a named row the plant table does not have is a defect."""
     table = _with(_first_with("rows"), rows=("Z9",))
-    assert any("row Z9" in line for line in _problems(table))
+    needed(any("row Z9" in line for line in _problems(table)))
 
 
 def test_a_phrase_the_module_still_contains_is_reported() -> None:
     """W3498: an absent phrase that is back in the module is a defect."""
     phrase = _first_with("absent").absent[0]
-    assert phrase not in _DEVICE
-    assert any(phrase in line for line in _problems(findings.FINDINGS, _DEVICE + f"\n# {phrase}\n"))
+    Having(_DEVICE).lacks(phrase)
+    needed(
+        any(phrase in line for line in _problems(findings.FINDINGS, _DEVICE + f"\n# {phrase}\n"))
+    )
 
 
 def _pending(note: str) -> tuple[_Finding, ...]:
@@ -335,7 +337,7 @@ def _pending(note: str) -> tuple[_Finding, ...]:
 def test_a_slice_2_name_that_has_landed_in_the_module_is_reported() -> None:
     """W3498: a slice-2 name the module now defines belongs in `tests`."""
     device = _DEVICE + f"\n\ndef {_UNLANDED}() -> None:\n    pass\n"
-    assert any("move it to tests" in line for line in _problems(_pending(_REASON), device))
+    needed(any("move it to tests" in line for line in _problems(_pending(_REASON), device)))
 
 
 def test_no_finding_rests_on_a_slice_2_name_alone() -> None:
@@ -349,26 +351,26 @@ def test_no_finding_rests_on_a_slice_2_name_alone() -> None:
         for item in findings.FINDINGS
         if item.slice2 and not (item.tests or item.rows or item.absent or item.card)
     ]
-    assert alone == []
+    That(alone).equals([])
 
 
 def test_a_finding_resting_on_a_slice_2_name_alone_with_no_reason_is_reported() -> None:
     """W3498: a slice-2 name does not count as an answer, so a bare note is a defect."""
-    assert any("nothing answers it" in line for line in _problems(_pending("x")))
+    needed(any("nothing answers it" in line for line in _problems(_pending("x"))))
 
 
 @pytest.mark.parametrize("card", ["3502", "W", "W35x", "w3502", "W3502 and W3503"])
 def test_a_card_that_is_not_a_symbol_is_reported(card: str) -> None:
     """W3498: a card is `W` and digits, and nothing else."""
     old = _first_with("card")
-    assert any("is not a symbol" in line for line in _problems(_reworded(old, old.verdict, card)))
+    needed(any("is not a symbol" in line for line in _problems(_reworded(old, old.verdict, card))))
 
 
 def test_a_finding_with_nothing_to_answer_it_and_no_reason_is_reported() -> None:
     """W3498: nothing named and a one-word note is a defect."""
-    assert any("nothing answers it" in line for line in _problems(_bare("x")))
+    needed(any("nothing answers it" in line for line in _problems(_bare("x"))))
 
 
 def test_a_finding_with_nothing_to_answer_it_and_a_reason_is_not_reported() -> None:
     """W3498: nothing named and a stated reason is allowed."""
-    assert not any("nothing answers it" in line for line in _problems(_bare(_REASON)))
+    holds(not any("nothing answers it" in line for line in _problems(_bare(_REASON))))

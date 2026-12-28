@@ -13,6 +13,8 @@ from __future__ import annotations
 import io
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import commit_kata, scratch
 
 if TYPE_CHECKING:
@@ -25,7 +27,7 @@ def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -50,7 +52,7 @@ def _repo(tmp_path: Path) -> Path:
 def _last(root: Path) -> str:
     out = io.StringIO()
     request = commit_kata.Request(waypoint="W1", subject="the work", paths=("a.txt",))
-    assert commit_kata.commit(root, request, out) == 0
+    That(commit_kata.commit(root, request, out)).equals(0)
     return out.getvalue().strip().splitlines()[-1]
 
 
@@ -60,18 +62,18 @@ def test_a_tracking_ref_that_lies_is_a_remote_mismatch_naming_the_remote(tmp_pat
     base = _git(root, "rev-parse", "HEAD").strip()
     request = commit_kata.Request(waypoint="W1", subject="the work", paths=("a.txt",))
     done = io.StringIO()
-    assert commit_kata.commit(root, request, done) == 0
+    That(commit_kata.commit(root, request, done)).equals(0)
     _git(root, "update-ref", "refs/remotes/origin/main", "HEAD")
     head = _git(root, "rev-parse", "HEAD").strip()
     line = commit_kata.verdict(root, base, head, 0)
-    assert f"[{commit_kata.MISMATCH_MARK} remote={base[:SHORT]}]" in line
-    assert "PUSHED" not in line
+    Having(line).contains(f"[{commit_kata.MISMATCH_MARK} remote={base[:SHORT]}]")
+    Having(line).lacks("PUSHED")
 
 
 def test_an_unpushed_commit_over_an_honest_tracking_ref_is_local(tmp_path: Path) -> None:
     """Nothing pushed and the tracking ref honest: the old LOCAL verdict, unchanged."""
     root = _repo(tmp_path)
-    assert "[LOCAL: not on origin/main]" in _last(root)
+    Having(_last(root)).contains("[LOCAL: not on origin/main]")
 
 
 def test_an_unreachable_remote_is_unverified_not_pushed(tmp_path: Path) -> None:
@@ -79,8 +81,8 @@ def test_an_unreachable_remote_is_unverified_not_pushed(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     _git(root, "remote", "set-url", "origin", str(tmp_path / "gone.git"))
     line = _last(root)
-    assert "[LOCAL: not on origin/main; UNVERIFIED: git ls-remote origin failed]" in line
-    assert "PUSHED" not in line
+    Having(line).contains("[LOCAL: not on origin/main; UNVERIFIED: git ls-remote origin failed]")
+    Having(line).lacks("PUSHED")
 
 
 def test_an_unreachable_remote_over_a_tracked_commit_is_pushed_but_unverified(
@@ -93,8 +95,10 @@ def test_an_unreachable_remote_over_a_tracked_commit_is_pushed_but_unverified(
     """
     root = _repo(tmp_path)
     request = commit_kata.Request(waypoint="W1", subject="the work", paths=("a.txt",))
-    assert commit_kata.commit(root, request, io.StringIO()) == 0
+    That(commit_kata.commit(root, request, io.StringIO())).equals(0)
     head = _git(root, "rev-parse", "HEAD").strip()
     _git(root, "update-ref", "refs/remotes/origin/main", head)
     _git(root, "remote", "set-url", "origin", str(tmp_path / "gone.git"))
-    assert commit_kata.published(root, head) == "PUSHED; UNVERIFIED: git ls-remote origin failed"
+    That(commit_kata.published(root, head)).equals(
+        "PUSHED; UNVERIFIED: git ls-remote origin failed"
+    )

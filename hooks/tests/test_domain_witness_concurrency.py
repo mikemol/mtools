@@ -22,6 +22,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.hooks import runproc
 
@@ -39,7 +40,7 @@ exit 1
 
 def _git(repo: Path, *args: str, text: str | None = None) -> str:
     done = runproc.run(["git", *args], cwd=repo, stdin_text=text)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout.strip()
 
 
@@ -73,8 +74,8 @@ def test_the_bazel_the_witness_starts_does_not_inherit_the_lock(tmp_path: Path) 
     listing = report.read_text(encoding="utf-8")
     # ⚑ A POSITIVE CONTROL (github-cb, n1): the fixture bazel really listed its open files, so an
     # absent lock name is a finding about the lock and not a blank or an unreadable listing.
-    assert " -> " in listing
-    assert "domain-witness" not in listing
+    Having(listing).contains(" -> ")
+    Having(listing).lacks("domain-witness")
 
 
 def test_a_second_witness_waits_on_the_first_and_then_runs(tmp_path: Path) -> None:
@@ -92,8 +93,10 @@ def test_a_second_witness_waits_on_the_first_and_then_runs(tmp_path: Path) -> No
         run = runproc.start(["bash", _SCRIPT.name, "dist", "//dist:t", _VICTIM], cwd=tmp_path)
         while run.running() and not _blocked_on(lock.stat().st_ino):
             pass
-        assert run.running(), run.wait().stderr
+        alive = run.running()
+        # ⚑ THE STDERR IS READ ONLY WHEN THE SCRIPT ALREADY ENDED: `wait()` blocks until it does.
+        holds(alive, "" if alive else run.wait().stderr)
         fcntl.flock(held, fcntl.LOCK_UN)
     done = run.wait()
-    assert done.returncode == _REFUSED
-    assert "already carries probe residue" in done.stderr
+    That(done.returncode).equals(_REFUSED)
+    Having(done.stderr).contains("already carries probe residue")

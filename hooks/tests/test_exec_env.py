@@ -45,6 +45,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import holds, needed
 
 # ⚑⚑ THE SUBJECT OF EVERY ARM HERE IS A BAZEL ACTION, so a run outside one is UNMEASURABLE rather
 # than passing or failing. `TEST_TMPDIR` is bazel's own marker. Skipping with a stated reason is
@@ -68,8 +69,8 @@ def test_the_witness_runs_under_bazel_and_names_its_own_interpreter() -> None:
     a broken probe rather than a strong sandbox, and would pass a bare non-existence assertion.
     """
     exe = Path(sys.executable)
-    assert exe.is_file(), f"sys.executable does not name a file: {exe}"
-    assert exe.name.startswith("python"), f"the running interpreter is not a python: {exe}"
+    needed(exe.is_file(), f"sys.executable does not name a file: {exe}")
+    needed(exe.name.startswith("python"), f"the running interpreter is not a python: {exe}")
 
 
 @_NEEDS_ACTION
@@ -81,12 +82,15 @@ def test_a_witness_cannot_reach_the_authors_checkout_in_either_mode() -> None:
     costs nothing and buys the property — and if a future sandbox configuration starts sharing the
     tree, this arm reports it rather than a comment quietly going stale.
     """
-    assert Path(sys.executable).is_file(), "the probe cannot read even its own interpreter"
+    needed(Path(sys.executable).is_file(), "the probe cannot read even its own interpreter")
 
     checkout = Path.home() / "github" / "mtools" / "hooks" / "src"
-    assert not checkout.is_dir(), (
-        f"a hermetic action reached the author's working tree at {checkout} — the escape "
-        f"`.bazelrc` warns about is real in this mode, which it was not when measured"
+    holds(
+        not checkout.is_dir(),
+        (
+            f"a hermetic action reached the author's working tree at {checkout} — the escape "
+            f"`.bazelrc` warns about is real in this mode, which it was not when measured"
+        ),
     )
 
 
@@ -102,7 +106,8 @@ def test_the_home_variable_is_set_to_a_directory_that_may_not_exist() -> None:
     action, it must not be the author's populated checkout root.
     """
     home = Path.home()
-    assert str(home), "HOME resolves to nothing at all"
-    assert not (home / "github" / "mtools" / ".git").is_dir(), (
-        f"$HOME ({home}) is the author's own checkout root — the action is not isolated from it"
+    needed(str(home), "HOME resolves to nothing at all")
+    holds(
+        not (home / "github" / "mtools" / ".git").is_dir(),
+        (f"$HOME ({home}) is the author's own checkout root — the action is not isolated from it"),
     )

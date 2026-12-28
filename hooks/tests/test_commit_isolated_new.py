@@ -16,6 +16,8 @@ import io
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import scratch
 from mikemol.hooks.snapshot import NAMESPACE_ENV
@@ -43,7 +45,7 @@ def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -123,15 +125,12 @@ def test_a_named_new_file_is_in_the_gate_tree_and_an_unnamed_one_is_not(
     (root / "stray.txt").write_text(_PEER, encoding="utf-8")
     request = ck.Request(waypoint="W1", subject="new", paths=("new.txt",))
     code, shown = _isolated(root, request)
-    assert code == 0, shown
-    assert _git(root, "show", "HEAD:new.txt") == _EDITED
-    assert _git(root, "ls-tree", "-r", "--name-only", "HEAD").split() == [
-        "a.txt",
-        "b.txt",
-        "c.txt",
-        "new.txt",
-    ]
-    assert (root / "stray.txt").read_text(encoding="utf-8") == _PEER
+    That(code).equals(0, shown)
+    That(_git(root, "show", "HEAD:new.txt")).equals(_EDITED)
+    That(_git(root, "ls-tree", "-r", "--name-only", "HEAD").split()).equals(
+        ["a.txt", "b.txt", "c.txt", "new.txt"]
+    )
+    That((root / "stray.txt").read_text(encoding="utf-8")).equals(_PEER)
 
 
 def test_the_same_gate_refuses_when_the_new_file_is_not_named(
@@ -143,5 +142,5 @@ def test_the_same_gate_refuses_when_the_new_file_is_not_named(
     (root / "a.txt").write_text(_EDITED, encoding="utf-8")
     (root / "new.txt").write_text(_PEER, encoding="utf-8")
     code, shown = _isolated(root)
-    assert code != 0
-    assert "the named new file is not in the gate tree" in shown
+    That(code).not_equals(0)
+    Having(shown).contains("the named new file is not in the gate tree")

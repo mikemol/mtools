@@ -9,6 +9,7 @@ shape github-8f measured when a worktree submit took a second queue and lease.
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import commit_kata, worktree_submit
 
@@ -19,10 +20,10 @@ def test_a_worktree_ledger_is_refused_on_stderr_and_marked_in_the_main_repositor
     """The refusal names W2103 and the main log gets one `refused` line."""
     main = tmp_path / "repo" / ".git"
     worktree = main / "worktrees" / "toy-W2"
-    assert commit_kata.worktree_refused(tmp_path / "toy-W2", worktree / "mtools")
-    assert "W2103" in capsys.readouterr().err
+    needed(commit_kata.worktree_refused(tmp_path / "toy-W2", worktree / "mtools"))
+    Having(capsys.readouterr().err).contains("W2103")
     log = (main / "mtools" / worktree_submit.LOG_NAME).read_text(encoding="utf-8")
-    assert log.endswith(f" refused toy-W2 {worktree}\n")
+    needed(log.endswith(f" refused toy-W2 {worktree}\n"))
 
 
 def test_a_stack_from_a_worktree_is_refused_before_its_file_is_read(
@@ -37,8 +38,8 @@ def test_a_stack_from_a_worktree_is_refused_before_its_file_is_read(
 
     monkeypatch.setattr(commit_kata, "ledger_of", named)
     stacked = (tmp_path / "toy-W2", tmp_path / "missing.json")
-    assert commit_kata.unreadable_stack(stacked) == commit_kata.EXIT_USAGE
-    assert (main / "mtools" / worktree_submit.LOG_NAME).exists()
+    That(commit_kata.unreadable_stack(stacked)).equals(commit_kata.EXIT_USAGE)
+    needed((main / "mtools" / worktree_submit.LOG_NAME).exists())
 
 
 def test_a_main_checkout_and_an_unnamed_git_dir_are_not_refused(
@@ -46,7 +47,7 @@ def test_a_main_checkout_and_an_unnamed_git_dir_are_not_refused(
 ) -> None:
     """A main checkout's ledger, or none at all, passes and writes nothing."""
     main = tmp_path / "repo" / ".git"
-    assert not commit_kata.worktree_refused(tmp_path / "repo", main / "mtools")
-    assert not commit_kata.worktree_refused(tmp_path / "repo", None)
-    assert not capsys.readouterr().err
-    assert not (main / "mtools").exists()
+    holds(not commit_kata.worktree_refused(tmp_path / "repo", main / "mtools"))
+    holds(not commit_kata.worktree_refused(tmp_path / "repo", None))
+    holds(not capsys.readouterr().err)
+    holds(not (main / "mtools").exists())

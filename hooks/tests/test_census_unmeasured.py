@@ -11,6 +11,8 @@ from __future__ import annotations
 import io
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import pycheck_census, pycheck_cli, scratch
 
 if TYPE_CHECKING:
@@ -23,7 +25,7 @@ IDENTITY = ["-c", "user.email=t@e.invalid", "-c", "user.name=t"]
 
 def _git(root: Path, *args: str) -> None:
     code, out = scratch.git_out(["git", "-C", str(root), *IDENTITY, *args])
-    assert code == 0, out
+    That(code).equals(0, out)
 
 
 def _repo(tmp_path: Path) -> Path:
@@ -49,12 +51,12 @@ def test_an_untracked_source_and_the_stubs_are_named_and_an_ignored_file_is_not(
 ) -> None:
     """Tracked a.py is measured; b.py is untracked, both stubs are stubs; ignored.py is ignored."""
     root = _repo(tmp_path)
-    assert pycheck_census.unmeasured(root) == ["b.py", "c.pyi", "d.pyi"]
+    That(pycheck_census.unmeasured(root)).equals(["b.py", "c.pyi", "d.pyi"])
 
 
 def test_outside_a_repository_nothing_is_named(tmp_path: Path) -> None:
     """With no git to ask, the answer is empty and nothing raises."""
-    assert pycheck_census.unmeasured(tmp_path) == []
+    That(pycheck_census.unmeasured(tmp_path)).equals([])
 
 
 def test_measure_says_what_it_did_not_look_at(tmp_path: Path) -> None:
@@ -62,8 +64,10 @@ def test_measure_says_what_it_did_not_look_at(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     err = io.StringIO()
     debt = pycheck_cli.measure(root, pycheck_census.tracked_python, _clean, err)
-    assert debt == {}
-    assert "3 untracked or stub files not in the census: b.py, c.pyi, d.pyi" in err.getvalue()
+    That(debt).equals({})
+    Having(err.getvalue()).contains(
+        "3 untracked or stub files not in the census: b.py, c.pyi, d.pyi"
+    )
 
 
 def test_a_tree_with_nothing_unmeasured_says_nothing(tmp_path: Path) -> None:
@@ -75,4 +79,4 @@ def test_a_tree_with_nothing_unmeasured_says_nothing(tmp_path: Path) -> None:
     _git(root, "add", "-A")
     err = io.StringIO()
     pycheck_cli.measure(root, pycheck_census.tracked_python, _clean, err)
-    assert "not in the census" not in err.getvalue()
+    Having(err.getvalue()).lacks("not in the census")

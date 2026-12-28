@@ -15,6 +15,7 @@ parse to be a real shell parse, distinguish that from a working one.
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.hooks import cmdparse
 
@@ -36,7 +37,7 @@ def _progs(cmd: str) -> list[str]:
 
 def test_a_bare_command_names_its_program() -> None:
     """The base case, without which every wrapper case below is unanchored."""
-    assert _progs("grep -n foo x.py") == ["grep"]
+    That(_progs("grep -n foo x.py")).equals(["grep"])
 
 
 @pytest.mark.parametrize(
@@ -60,7 +61,7 @@ def test_a_wrapper_does_not_hide_the_program(label: str, cmd: str) -> None:
     A wrapper DELEGATES, so finding one means keep looking. `label` names the shape so a failure
     reports which wrapper stopped being transparent rather than an opaque index.
     """
-    assert _progs(cmd)[-1] == "grep", label
+    That(_progs(cmd)[-1]).equals("grep", label)
 
 
 def test_the_arguments_belong_to_the_real_program() -> None:
@@ -69,7 +70,7 @@ def test_the_arguments_belong_to_the_real_program() -> None:
     Naming the right program is only half of it: a verdict is rendered over the ARGUMENTS, so a
     caller handed the wrapper's operands examines the wrong words.
     """
-    assert cmdparse.programs("timeout 180 grep -c foo x.py")[0][1] == ["-c", "foo", "x.py"]
+    That(cmdparse.programs("timeout 180 grep -c foo x.py")[0][1]).equals(["-c", "foo", "x.py"])
 
 
 @pytest.mark.parametrize(
@@ -83,7 +84,7 @@ def test_the_arguments_belong_to_the_real_program() -> None:
 )
 def test_every_command_in_a_chain_is_seen(cmd: str, expected: list[str]) -> None:
     """Not just the first — the question is whether a tool appears ANYWHERE in command position."""
-    assert _progs(cmd) == expected
+    That(_progs(cmd)).equals(expected)
 
 
 def test_the_pipe_and_stderr_operator_is_one_token() -> None:
@@ -94,18 +95,18 @@ def test_the_pipe_and_stderr_operator_is_one_token() -> None:
     while `make | grep foo` was denied. The package removes the second copy; this case keeps the
     shlex behaviour that copy was wrong about, which outlives the arrangement of the callers.
     """
-    assert cmdparse.tokenize("make |& grep foo") == ["make", "|&", "grep", "foo"]
+    That(cmdparse.tokenize("make |& grep foo")).equals(["make", "|&", "grep", "foo"])
 
 
 def test_the_pipe_and_stderr_operator_does_not_hide_the_program() -> None:
     """The same defect at the level a hook actually consults."""
-    assert _progs("make |& grep foo x.py") == ["make", "grep"]
+    That(_progs("make |& grep foo x.py")).equals(["make", "grep"])
 
 
 def test_the_pipe_and_stderr_operator_delimits_exactly_once() -> None:
     """⚑ ONE DELIMITER, NOT TWO — no spurious empty command between them."""
     got = cmdparse.commands("make |& grep foo x.py")
-    assert len(got) == _ONE_DELIMITER_SPLITS_INTO
+    That(len(got)).equals(_ONE_DELIMITER_SPLITS_INTO)
 
 
 @pytest.mark.parametrize(
@@ -124,7 +125,7 @@ def test_a_quoted_operator_is_data_and_not_a_delimiter(label: str, cmd: str) -> 
     tokenizer from a string split — and a hook built on the latter refuses a search PATTERN as a
     shell composition, which is a false refusal of a legitimate command.
     """
-    assert len(cmdparse.commands(cmd)) == 1, label
+    That(len(cmdparse.commands(cmd))).equals(1, label)
 
 
 def test_an_unparseable_command_yields_nothing_rather_than_raising() -> None:
@@ -133,12 +134,12 @@ def test_an_unparseable_command_yields_nothing_rather_than_raising() -> None:
     A hook that raises here breaks the session on a command the shell would have rejected anyway —
     trading a refusal the author can read for a traceback they cannot.
     """
-    assert cmdparse.programs("echo 'unterminated") == []
+    That(cmdparse.programs("echo 'unterminated")).equals([])
 
 
 def test_an_empty_command_yields_no_programs() -> None:
     """The degenerate input, asserted rather than assumed."""
-    assert cmdparse.programs("") == []
+    That(cmdparse.programs("")).equals([])
 
 
 def test_a_command_that_is_only_a_wrapper_names_no_program() -> None:
@@ -147,7 +148,7 @@ def test_a_command_that_is_only_a_wrapper_names_no_program() -> None:
     `timeout` alone wraps nothing; reporting a program here would mean the loop had fabricated one
     out of the wrapper's own operands.
     """
-    assert cmdparse.programs("timeout 60") == []
+    That(cmdparse.programs("timeout 60")).equals([])
 
 
 @pytest.mark.parametrize(
@@ -186,7 +187,7 @@ def test_a_wrapper_flag_argument_does_not_become_the_program(label: str, cmd: st
     test, reopening the wrapper bypass to buy this one. The arg-taking flags are enumerable
     per wrapper; the strings they carry are not.
     """
-    assert _progs(cmd)[-1] == "grep", label
+    That(_progs(cmd)[-1]).equals("grep", label)
 
 
 @pytest.mark.parametrize(
@@ -204,7 +205,7 @@ def test_an_attached_flag_value_is_not_consumed_twice(label: str, cmd: str) -> N
     following word for these too it would swallow the real program — turning a bypass into a
     blindness. Only the separated form may consume the next word, and these cases pin that.
     """
-    assert _progs(cmd)[-1] == "grep", label
+    That(_progs(cmd)[-1]).equals("grep", label)
 
 
 def test_a_flag_argument_at_the_end_does_not_overrun() -> None:
@@ -214,7 +215,7 @@ def test_a_flag_argument_at_the_end_does_not_overrun() -> None:
     following word exists raises IndexError inside a PreToolUse hook — which fails the turn on
     a command the user merely mistyped.
     """
-    assert _progs("env -u") == []
+    That(_progs("env -u")).equals([])
 
 
 def test_a_wrapper_whose_argument_is_a_command_reports_the_wrapper() -> None:
@@ -238,20 +239,23 @@ def test_a_wrapper_whose_argument_is_a_command_reports_the_wrapper() -> None:
     is the honest answer for that class: the routing hook refuses `python3 -c` by naming the
     interpreter, not by reading its argument. So `script` reports `script`.
     """
-    assert [prog for prog, _ in cmdparse.programs("script -c 'grep x' /dev/null")] == ["script"], (
-        "a wrapper whose flag argument is a shell command must report the wrapper, "
-        "never the token after the argument it failed to consume"
+    That([prog for prog, _ in cmdparse.programs("script -c 'grep x' /dev/null")]).equals(
+        ["script"],
+        (
+            "a wrapper whose flag argument is a shell command must report the wrapper, "
+            "never the token after the argument it failed to consume"
+        ),
     )
     # ⚑ AND THE TWO cassian FLAGGED AS UNCHECKED MUST STAY CORRECT — they were clean when measured
     # and a widened table is exactly what could break them.
-    assert [prog for prog, _ in cmdparse.programs("sudo -C 3 grep x f")] == ["grep"]
-    assert [prog for prog, _ in cmdparse.programs("xargs -I {} grep x {}")] == ["grep"]
+    That([prog for prog, _ in cmdparse.programs("sudo -C 3 grep x f")]).equals(["grep"])
+    That([prog for prog, _ in cmdparse.programs("xargs -I {} grep x {}")]).equals(["grep"])
 
 
 def test_several_heredocs_on_one_line_each_take_their_own_body() -> None:
     """Two heredocs on one line: both bodies are data, and only the one real program is seen."""
     cmd = "cat <<A >/tmp/o <<'B'\nx; head a.txt\nA\ny; tail b.txt\nB"
-    assert _progs(cmd) == ["cat"]
+    That(_progs(cmd)).equals(["cat"])
 
 
 def test_a_here_string_is_not_a_heredoc_and_its_word_stays() -> None:
@@ -262,7 +266,7 @@ def test_a_here_string_is_not_a_heredoc_and_its_word_stays() -> None:
     blindness that let a second-line read pass the structural-query hook.
     """
     cmd = "grep x <<< EOF ; head b.txt\nEOF"
-    assert _progs(cmd) == ["grep", "head", "EOF"]
+    That(_progs(cmd)).equals(["grep", "head", "EOF"])
 
 
 # ⚑ ONE COMMAND PER LINE, AS BASH READS THEM — each case below pairs a newline that does NOT
@@ -275,36 +279,38 @@ _TWO_COMMANDS = 2
 
 def test_a_bare_newline_separates_commands_like_a_semicolon() -> None:
     """An unquoted newline ends a command, so the second line's program is seen."""
-    assert _progs(_TWO_LINES) == _BOTH_PROGRAMS
-    assert cmdparse.tokenize(_TWO_LINES) == ["echo", "a", ";", "grep", "x", "f"]
+    That(_progs(_TWO_LINES)).equals(_BOTH_PROGRAMS)
+    That(cmdparse.tokenize(_TWO_LINES)).equals(["echo", "a", ";", "grep", "x", "f"])
 
 
 @pytest.mark.parametrize("quote", ["'", '"'])
 def test_a_quoted_newline_does_not_split(quote: str) -> None:
     """A newline inside single or double quotes is data, not a separator."""
     quoted = "echo " + quote + "a\ngrep x f" + quote
-    assert len(cmdparse.commands(quoted)) == _ONE_COMMAND
-    assert len(cmdparse.commands(_TWO_LINES)) == _TWO_COMMANDS
+    That(len(cmdparse.commands(quoted))).equals(_ONE_COMMAND)
+    That(len(cmdparse.commands(_TWO_LINES))).equals(_TWO_COMMANDS)
 
 
 def test_a_backslash_newline_continues_the_command() -> None:
     """A backslash-newline joins the lines into one command, as bash reads it."""
-    assert _progs("echo a \\\ngrep x f") == ["echo"]
-    assert _progs(_TWO_LINES) == _BOTH_PROGRAMS
+    That(_progs("echo a \\\ngrep x f")).equals(["echo"])
+    That(_progs(_TWO_LINES)).equals(_BOTH_PROGRAMS)
 
 
 @pytest.mark.parametrize("op", ["|", "&&", "||"])
 def test_a_trailing_operator_continues_onto_the_next_line(op: str) -> None:
     """A newline after `|`, `&&` or `||` continues the list; no separator is inserted."""
-    assert cmdparse.tokenize("echo a " + op + "\ngrep x f") == ["echo", "a", op, "grep", "x", "f"]
-    assert cmdparse.tokenize(_TWO_LINES) == ["echo", "a", ";", "grep", "x", "f"]
+    That(cmdparse.tokenize("echo a " + op + "\ngrep x f")).equals(
+        ["echo", "a", op, "grep", "x", "f"]
+    )
+    That(cmdparse.tokenize(_TWO_LINES)).equals(["echo", "a", ";", "grep", "x", "f"])
 
 
 def test_a_comment_ends_at_its_newline() -> None:
     """A `#` comment stops at the newline, and the next line is a command — even after a quote."""
-    assert _progs("echo a # it's\ngrep x f") == _BOTH_PROGRAMS
+    That(_progs("echo a # it's\ngrep x f")).equals(_BOTH_PROGRAMS)
 
 
 def test_a_crlf_line_ending_still_separates() -> None:
     """A CRLF line ending separates like a bare newline."""
-    assert _progs("echo a\r\ngrep x f\r\n") == _BOTH_PROGRAMS
+    That(_progs("echo a\r\ngrep x f\r\n")).equals(_BOTH_PROGRAMS)

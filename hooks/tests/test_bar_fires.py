@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from mikemol.expect import That
+from mikemol.expect import Having, That, holds, instance, needed, present
 
 from mikemol.hooks import runproc
 
@@ -163,7 +163,7 @@ def tree(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 def test_the_header_gate_passes_a_correct_notice(tree: Path) -> None:
     """The P-arm. Without it every arm below passes against a rule that rejects all input."""
-    assert "CPY001" not in _ruff("src/probe_ok.py", _GOOD_HEADER + '"""D."""\n', tree)
+    Having(_ruff("src/probe_ok.py", _GOOD_HEADER + '"""D."""\n', tree)).lacks("CPY001")
 
 
 @pytest.mark.parametrize(
@@ -208,7 +208,7 @@ def test_the_header_gate_fires_when_a_proposition_fails(
     The spelling is the checker's to choose; what these arms own is that the gate FIRES.
     """
     out = _ruff("src/probe_bad.py", header + '"""D."""\n', tree)
-    assert "missing-copyright-notice" in out, f"gate did not fire on: {proposition}"
+    Having(out).contains("missing-copyright-notice", f"gate did not fire on: {proposition}")
 
 
 def test_the_header_gate_accepts_a_shebang_before_the_notice(tree: Path) -> None:
@@ -218,7 +218,7 @@ def test_the_header_gate_accepts_a_shebang_before_the_notice(tree: Path) -> None
     preceding it. codemod_header.py depends on this and would otherwise be unadoptable here.
     """
     body = "#!/usr/bin/env python3\n" + _GOOD_HEADER + '"""D."""\n'
-    assert "CPY001" not in _ruff("src/probe_shebang.py", body, tree)
+    Having(_ruff("src/probe_shebang.py", body, tree)).lacks("CPY001")
 
 
 def test_the_header_gate_accepts_a_later_year(tree: Path) -> None:
@@ -229,7 +229,7 @@ def test_the_header_gate_accepts_a_later_year(tree: Path) -> None:
     literal would make every January a silent, tree-wide false negative.
     """
     body = "# SPDX-License-Identifier: Apache-2.0\n# Copyright (c) 2031 Mike Mol\n" + '"""D."""\n'
-    assert "CPY001" not in _ruff("src/probe_year.py", body, tree)
+    Having(_ruff("src/probe_year.py", body, tree)).lacks("CPY001")
 
 
 # ────────────────────────── the scoped exemptions: refused where the reason does not obtain ─────
@@ -249,7 +249,7 @@ def test_assert_is_refused_in_src(tree: Path) -> None:
     even the subject of the change.
     """
     body = _GOOD_HEADER + '"""D."""\n\n\ndef f() -> None:\n    """D."""\n    assert True\n'
-    assert "assert:" in _ruff("src/probe_assert.py", body, tree)
+    Having(_ruff("src/probe_assert.py", body, tree)).contains("assert:")
 
 
 def test_assert_is_permitted_in_tests(tree: Path) -> None:
@@ -259,7 +259,7 @@ def test_assert_is_permitted_in_tests(tree: Path) -> None:
     changed, so the spelling it matches is the one the checker actually emits.
     """
     body = _GOOD_HEADER + '"""D."""\n\n\ndef test_f() -> None:\n    """D."""\n    assert True\n'
-    assert "assert:" not in _ruff("tests/probe_assert.py", body, tree)
+    Having(_ruff("tests/probe_assert.py", body, tree)).lacks("assert:")
 
 
 # ────────────────────────── declare-never-suppress, asserted as an effect ───────────────────────
@@ -283,7 +283,7 @@ def test_the_ignore_list_is_exactly_three_rules() -> None:
     """
     text = (_DIST / "pyproject.toml").read_text(encoding="utf-8")
     line = next(ln for ln in text.splitlines() if ln.startswith("ignore = "))
-    assert line == (
+    That(line).equals(
         'ignore = ["incorrect-blank-line-before-class", "multi-line-summary-second-line", '
         '"missing-trailing-comma"]'
     )
@@ -302,8 +302,8 @@ def test_the_checker_that_runs_is_the_one_the_lock_pins() -> None:
         if ln.startswith("ruff==")
     )
     proc = runproc.run([*_ruff_argv(), "--version"])
-    assert proc.returncode == 0, proc.stderr
-    assert proc.stdout.split()[1] == pinned.split("==")[1].strip()
+    That(proc.returncode).equals(0, proc.stderr)
+    That(proc.stdout.split()[1]).equals(pinned.split("==")[1].strip())
 
 
 def test_the_ruff_archive_rests_on_a_measured_entry_point_set() -> None:
@@ -339,14 +339,21 @@ def test_the_ruff_archive_rests_on_a_measured_entry_point_set() -> None:
         for e in importlib.metadata.distribution(pkg).entry_points
         if e.group == "console_scripts"
     ]
-    assert control, (
-        "neither mypy nor pytest reports a console script — the probe cannot see entry points, "
-        "so ruff reporting none would be a fact about this reader rather than about ruff"
+    needed(
+        control,
+        (
+            "neither mypy nor pytest reports a console script — the probe cannot see entry points, "
+            "so ruff reporting none would be a fact about this reader rather than about ruff"
+        ),
     )
-    assert not ruff_scripts, (
-        f"ruff now declares console scripts {ruff_scripts} — the `http_archive` in MODULE.bazel "
-        "is justified by there being NOTHING to regenerate, and that premise has moved: "
-        "`py_console_script_binary` may now be the right instrument"
+    holds(
+        not ruff_scripts,
+        (
+            f"ruff now declares console scripts {ruff_scripts} — the `http_archive` in "
+            "MODULE.bazel "
+            "is justified by there being NOTHING to regenerate, and that premise has moved: "
+            "`py_console_script_binary` may now be the right instrument"
+        ),
     )
 
 
@@ -386,8 +393,8 @@ def test_an_unknown_pytest_marker_is_an_error_rather_than_a_skip(tree: Path) -> 
         ],
         cwd=_DIST,
     )
-    assert proc.returncode != 0
-    assert "nonexistent_marker_probe" in proc.stdout + proc.stderr
+    That(proc.returncode).not_equals(0)
+    Having(proc.stdout + proc.stderr).contains("nonexistent_marker_probe")
 
 
 def test_a_declared_pytest_marker_collects_cleanly(tree: Path) -> None:
@@ -422,7 +429,7 @@ def test_a_declared_pytest_marker_collects_cleanly(tree: Path) -> None:
         ],
         cwd=_DIST,
     )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
+    That(proc.returncode).equals(0, proc.stdout + proc.stderr)
 
 
 def test_the_mypy_path_pair_is_present_and_both_halves_are_set() -> None:
@@ -442,8 +449,8 @@ def test_the_mypy_path_pair_is_present_and_both_halves_are_set() -> None:
     a future reader deleting the pair on the strength of the retired ticket's premise.
     """
     text = (_DIST / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'mypy_path = "src"' in text
-    assert "explicit_package_bases = true" in text
+    Having(text).contains('mypy_path = "src"')
+    Having(text).contains("explicit_package_bases = true")
 
 
 def test_every_distribution_calls_dist_checks() -> None:
@@ -462,7 +469,7 @@ def test_every_distribution_calls_dist_checks() -> None:
     """
     root = _DIST.parent
     names = _distributions()
-    assert len(names) >= _MIN_DISTRIBUTIONS, names
+    holds(len(names) >= _MIN_DISTRIBUTIONS, ", ".join(names))
     # ⚑ A CALL AT THE START OF A LINE, so a commented-out `# dist_checks()` is not a call.
     missing = [
         name
@@ -472,7 +479,7 @@ def test_every_distribution_calls_dist_checks() -> None:
             for line in (root / name / "BUILD.bazel").read_text(encoding="utf-8").splitlines()
         )
     ]
-    assert missing == [], f"distributions with no dist_checks() call: {missing}"
+    That(missing).equals([], f"distributions with no dist_checks() call: {missing}")
 
 
 def test_the_gates_own_shell_is_checked() -> None:
@@ -511,10 +518,11 @@ def test_the_gates_own_shell_is_checked() -> None:
     # matching file by construction and cannot drift as files are added — which the seven-name
     # list it replaced could and did, missing two. Asserting the mechanism is strictly stronger
     # than re-listing its outputs, and it needs no input the sandbox has not staged.
-    assert 'glob(["*.sh", ".githooks/*"]' in build, (
-        "the shellcheck target must glob its population, not enumerate it"
+    Having(build).contains(
+        'glob(["*.sh", ".githooks/*"]',
+        ("the shellcheck target must glob its population, not enumerate it"),
     )
-    assert '"@shellcheck//:bin"' in build, "the checker binary must be staged"
+    Having(build).contains('"@shellcheck//:bin"', "the checker binary must be staged")
 
 
 def test_the_hermetic_sandbox_is_a_default_not_a_config() -> None:
@@ -534,8 +542,8 @@ def test_the_hermetic_sandbox_is_a_default_not_a_config() -> None:
     """
     rc = (_DIST.parent / ".bazelrc").read_text(encoding="utf-8")
     for flag in ("--experimental_use_hermetic_linux_sandbox", "--sandbox_add_mount_pair=/usr"):
-        assert f"build {flag}" in rc, f"{flag} is not an unconditional build flag"
-        assert f"build:hermetic {flag}" not in rc, f"{flag} was made opt-in"
+        Having(rc).contains(f"build {flag}", f"{flag} is not an unconditional build flag")
+        Having(rc).lacks(f"build:hermetic {flag}", f"{flag} was made opt-in")
 
 
 # ⚑⚑⚑ HOST TIER, AND THE SKIP IS A DECLARATION RATHER THAN A CONVENIENCE. `rule_citations.sh`
@@ -612,7 +620,7 @@ def _citations(message: str, rules: str, tree: Path) -> int:
 @_needs_reader
 def test_the_citation_gate_passes_a_rule_that_exists(tree: Path) -> None:
     """The P-arm. Without it every arm below passes against a gate that refuses all input."""
-    assert _citations("x; Rule 25\n", "## Rule 25 — real\n", tree) == 0
+    That(_citations("x; Rule 25\n", "## Rule 25 — real\n", tree)).equals(0)
 
 
 @_needs_reader
@@ -624,7 +632,7 @@ def test_the_citation_gate_fires_on_a_rule_that_does_not_exist(tree: Path) -> No
     citation to a rule that does not exist reads exactly like a citation to one that does —
     nothing is malformed, the document exists, and only following the pointer separates them.
     """
-    assert _citations("x; Rule 99\n", "## Rule 25 — real\n", tree) == 1
+    That(_citations("x; Rule 99\n", "## Rule 25 — real\n", tree)).equals(1)
 
 
 @_needs_reader
@@ -635,7 +643,7 @@ def test_the_citation_gate_is_silent_when_nothing_is_cited(tree: Path) -> None:
     bypassed gate is a disarmed one — so this arm guards the gate's own survival rather than a
     property of the corpus.
     """
-    assert _citations("an ordinary commit\n", "## Rule 25 — real\n", tree) == 0
+    That(_citations("an ordinary commit\n", "## Rule 25 — real\n", tree)).equals(0)
 
 
 def _orphans(tree: Path, scripts: dict[str, str], sites: dict[str, str]) -> int:
@@ -664,14 +672,13 @@ def _orphans(tree: Path, scripts: dict[str, str], sites: dict[str, str]) -> int:
 
 def test_the_orphan_gate_passes_an_invoked_script(tmp_path: Path) -> None:
     """The P-arm. Without it every arm below passes against a gate that refuses all input."""
-    assert (
+    That(
         _orphans(
             tmp_path,
             {"used.sh": "#!/usr/bin/env bash\n"},
             {".githooks/pre-commit": "#!/usr/bin/env bash\n./used.sh\n"},
         )
-        == 0
-    )
+    ).equals(0)
 
 
 def test_the_orphan_gate_fires_on_a_script_nothing_invokes(tmp_path: Path) -> None:
@@ -681,14 +688,13 @@ def test_the_orphan_gate_fires_on_a_script_nothing_invokes(tmp_path: Path) -> No
     orphan is the same file on disk as a forgotten one, which is why the gate demands a
     declaration rather than trusting anyone's memory.
     """
-    assert (
+    That(
         _orphans(
             tmp_path,
             {"lonely.sh": "#!/usr/bin/env bash\n"},
             {".githooks/pre-commit": "#!/usr/bin/env bash\n"},
         )
-        == 1
-    )
+    ).equals(1)
 
 
 def test_an_exports_files_entry_is_not_an_invocation(tmp_path: Path) -> None:
@@ -701,14 +707,13 @@ def test_an_exports_files_entry_is_not_an_invocation(tmp_path: Path) -> None:
     detector.
     """
     (tmp_path / "BUILD.bazel").write_text('exports_files(["lonely.sh"])\n', encoding="utf-8")
-    assert (
+    That(
         _orphans(
             tmp_path,
             {"lonely.sh": "#!/usr/bin/env bash\n"},
             {".githooks/pre-commit": "#!/usr/bin/env bash\n"},
         )
-        == 1
-    )
+    ).equals(1)
 
 
 def test_a_srcs_entry_is_an_invocation(tmp_path: Path) -> None:
@@ -722,14 +727,13 @@ def test_a_srcs_entry_is_an_invocation(tmp_path: Path) -> None:
     (tmp_path / "BUILD.bazel").write_text(
         'sh_test(\n    name = "x",\n    srcs = ["//:wrapped.sh"],\n)\n', encoding="utf-8"
     )
-    assert (
+    That(
         _orphans(
             tmp_path,
             {"wrapped.sh": "#!/usr/bin/env bash\n"},
             {".githooks/pre-commit": "#!/usr/bin/env bash\n"},
         )
-        == 0
-    )
+    ).equals(0)
 
 
 def _freshness(tree: Path, rules: str, *, readable: bool) -> int:
@@ -760,7 +764,7 @@ def test_the_freshness_gate_passes_a_corpus_citing_no_environment_claim(tmp_path
     Most rules are claims about reasoning and do not decay. A gate that refused them would be
     refusing the ordinary case.
     """
-    assert _freshness(tmp_path, "## Rule 1 — a claim about reasoning\n", readable=True) == 0
+    That(_freshness(tmp_path, "## Rule 1 — a claim about reasoning\n", readable=True)).equals(0)
 
 
 def test_the_freshness_gate_refuses_a_corpus_it_cannot_read(tmp_path: Path) -> None:
@@ -777,7 +781,7 @@ def test_the_freshness_gate_refuses_a_corpus_it_cannot_read(tmp_path: Path) -> N
 
     ⚑ Same file, same content, only the permission bit differs — and the verdicts are opposite.
     """
-    assert _freshness(tmp_path, "## Rule 1 — a claim\n", readable=False) == 1
+    That(_freshness(tmp_path, "## Rule 1 — a claim\n", readable=False)).equals(1)
 
 
 # ⚑ NAMED, because `2` is a CONTRACT rather than an arbitrary code: the witness reserves it for
@@ -818,12 +822,11 @@ def test_the_witness_refuses_an_unknown_probe_kind_before_running_anything() -> 
     # appending a probe payload on each invocation, and `git checkout` could not restore an
     # untracked file. Five runs left a 432-byte file of accumulated payloads; the ratchet censused
     # the debris and refused the commit, which is the only reason it surfaced.
-    assert (
+    That(
         _witness_args(
             "ratchet", "//ratchet:mypy", "ratchet/src/mikemol/ratchet/state.py", "nonsense"
         )
-        == _ARG_REFUSED
-    )
+    ).equals(_ARG_REFUSED)
 
 
 def test_the_witness_accepts_every_declared_probe_kind() -> None:
@@ -840,7 +843,7 @@ def test_the_witness_accepts_every_declared_probe_kind() -> None:
     text = (_DIST.parent / "domain_witness.sh").read_text(encoding="utf-8")
     validated = text.split('case "$probe_kind" in', 1)[1].split(")", 1)[0]
     for kind in ("mypy", "ruff", "ratchet", "baseline", "shellcheck"):
-        assert kind in validated, f"{kind} is dispatched but not validated"
+        Having(validated).contains(kind, f"{kind} is dispatched but not validated")
 
 
 def test_the_witness_refuses_a_missing_argument() -> None:
@@ -849,7 +852,7 @@ def test_the_witness_refuses_a_missing_argument() -> None:
     Every argument here names something the arms will MUTATE or measure; a default would pick a
     victim the caller did not choose.
     """
-    assert _witness_args() != 0
+    That(_witness_args()).not_equals(0)
 
 
 def test_the_witness_refuses_an_untracked_victim() -> None:
@@ -861,10 +864,9 @@ def test_the_witness_refuses_an_untracked_victim() -> None:
     432-byte result was censused by the ratchet — which refused the commit and is the only reason
     it surfaced at all.
     """
-    assert (
+    That(
         _witness_args("ratchet", "//ratchet:mypy", "ratchet/definitely_not_tracked.py", "mypy")
-        == _ARG_REFUSED
-    )
+    ).equals(_ARG_REFUSED)
 
 
 def test_the_witness_refuses_a_victim_carrying_probe_residue(tmp_path: Path) -> None:
@@ -896,8 +898,8 @@ def test_the_witness_refuses_a_victim_carrying_probe_residue(tmp_path: Path) -> 
         [str(_DIST.parent / "domain_witness.sh"), "ratchet", "//ratchet:mypy", str(victim), "mypy"],
         cwd=_DIST.parent,
     )
-    assert out.returncode == _ARG_REFUSED
-    assert "probe residue" in out.stderr, "the residue guard must be the one that fired"
+    That(out.returncode).equals(_ARG_REFUSED)
+    Having(out.stderr).contains("probe residue", "the residue guard must be the one that fired")
 
 
 @pytest.mark.skipif(
@@ -935,16 +937,17 @@ def test_the_gate_reads_the_index_not_the_working_tree(tmp_path: Path) -> None:
     # the test cannot run, and that is a fact about the reader worth failing on rather than
     # silencing.
     git = shutil.which("git")
-    assert git, "git is not on PATH — this test cannot measure what it claims"
+    git = needed(git, "git is not on PATH — this test cannot measure what it claims")
     checkout = runproc.run([git, "checkout-index", "--all", f"--prefix={staged}/"], cwd=root)
-    assert checkout.returncode == 0, checkout.stderr
+    That(checkout.returncode).equals(0, checkout.stderr)
     victim = root / "ratchet" / "warrants.bib"
     committed = victim.read_text(encoding="utf-8")
     try:
         victim.write_text(committed + f"\n{marker}\n", encoding="utf-8")
-        assert marker in victim.read_text(encoding="utf-8"), "the fixture did not take"
-        assert marker not in (staged / "ratchet" / "warrants.bib").read_text(encoding="utf-8"), (
-            "the materialised tree carries a working-tree-only change: the gate is reading disk"
+        Having(victim.read_text(encoding="utf-8")).contains(marker, "the fixture did not take")
+        Having((staged / "ratchet" / "warrants.bib").read_text(encoding="utf-8")).lacks(
+            marker,
+            ("the materialised tree carries a working-tree-only change: the gate is reading disk"),
         )
     finally:
         victim.write_text(committed, encoding="utf-8")
@@ -974,8 +977,8 @@ def test_the_gate_snapshots_itself_before_running() -> None:
     tree's bytes. The re-exec is the whole repair; without the guard it would loop.
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert "_GATE_SNAPSHOT" in body, "the gate must re-exec from a snapshot of itself"
-    assert 'exec bash "$_snap"' in body, "the snapshot must be the thing that runs"
+    Having(body).contains("_GATE_SNAPSHOT", "the gate must re-exec from a snapshot of itself")
+    Having(body).contains('exec bash "$_snap"', "the snapshot must be the thing that runs")
 
 
 def test_the_snapshot_survives_a_mid_write_edit_to_the_live_file(tmp_path: Path) -> None:
@@ -993,8 +996,8 @@ def test_the_snapshot_survives_a_mid_write_edit_to_the_live_file(tmp_path: Path)
     def parses(path: Path) -> bool:
         return runproc.run(["/usr/bin/env", "bash", "-n", str(path)]).returncode == 0
 
-    assert not parses(live), "the mutated live file must fail to parse — else the arm is vacuous"
-    assert parses(snap), "the snapshot must be immune to the live edit"
+    holds(not parses(live), "the mutated live file must fail to parse — else the arm is vacuous")
+    needed(parses(snap), "the snapshot must be immune to the live edit")
 
 
 def test_the_gate_sweeps_its_own_probe_residue() -> None:
@@ -1009,8 +1012,8 @@ def test_the_gate_sweeps_its_own_probe_residue() -> None:
     verified-clean tree with no peer active injected fresh residue anyway.
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert "sweep_witness_residue" in body
-    assert "trap sweep_witness_residue EXIT" in body, "the sweep must fire on ANY exit path"
+    Having(body).contains("sweep_witness_residue")
+    Having(body).contains("trap sweep_witness_residue EXIT", "the sweep must fire on ANY exit path")
 
 
 def test_the_sweep_matches_the_probe_marker_and_not_mere_dirtiness() -> None:
@@ -1020,7 +1023,7 @@ def test_the_sweep_matches_the_probe_marker_and_not_mere_dirtiness() -> None:
     `is this file modified` — which is the same discipline as `--only` on a commit, one layer down.
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert "transient domain probe" in body, "the sweep must key on the marker"
+    Having(body).contains("transient domain probe", "the sweep must key on the marker")
 
 
 def test_the_sweep_uses_no_subshell() -> None:
@@ -1035,8 +1038,8 @@ def test_the_sweep_uses_no_subshell() -> None:
     body = _GATE.read_text(encoding="utf-8")
     start = body.index("sweep_witness_residue() {")
     fn = body[start : body.index("\n}", start)]
-    assert "| while" not in fn, "a piped loop runs in a subshell and cannot report failure"
-    assert "for v in" in fn, "the sweep must iterate without a pipeline"
+    Having(fn).lacks("| while", "a piped loop runs in a subshell and cannot report failure")
+    Having(fn).contains("for v in", "the sweep must iterate without a pipeline")
 
 
 def test_the_witness_takes_a_before_image() -> None:
@@ -1051,8 +1054,10 @@ def test_the_witness_takes_a_before_image() -> None:
     reason arm 2 mutates the tracked file.
     """
     body = (_DIST.parent / "domain_witness.sh").read_text(encoding="utf-8")
-    assert "before_image=" in body, "the witness must record what it found before mutating"
-    assert "git hash-object" in body, "attribution needs a content hash, not a dirtiness check"
+    Having(body).contains("before_image=", "the witness must record what it found before mutating")
+    Having(body).contains(
+        "git hash-object", "attribution needs a content hash, not a dirtiness check"
+    )
 
 
 def test_the_gate_replays_a_failing_checks_own_output() -> None:
@@ -1065,8 +1070,10 @@ def test_the_gate_replays_a_failing_checks_own_output() -> None:
     attached to the verdict is detail the reader does not have.
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert "failed_detail" in body, "a failing check must be able to carry its own account"
-    assert "the failing check(s) said:" in body, "the account must be replayed under the verdict"
+    Having(body).contains("failed_detail", "a failing check must be able to carry its own account")
+    Having(body).contains(
+        "the failing check(s) said:", "the account must be replayed under the verdict"
+    )
 
 
 def test_the_gate_names_the_gap_when_no_check_captured_its_output() -> None:
@@ -1075,8 +1082,8 @@ def test_the_gate_names_the_gap_when_no_check_captured_its_output() -> None:
     Otherwise a bare label reads as an arbitrary gate, which is what gets bypassed.
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert "no check captured its own output" in body
-    assert "defect in the CHECK, not in your commit" in body
+    Having(body).contains("no check captured its own output")
+    Having(body).contains("defect in the CHECK, not in your commit")
 
 
 def test_the_gate_points_the_checkers_at_the_staged_tree() -> None:
@@ -1101,14 +1108,21 @@ def test_the_gate_points_the_checkers_at_the_staged_tree() -> None:
     body = _GATE.read_text(encoding="utf-8")
 
     # ⚑ THE HOST CHECKERS ARE GONE: no `.venv/bin/mypy` invocation to need a staged import closure.
-    assert '.venv/bin/mypy"' not in body, (
-        "a host-venv mypy is back in the gate — it carries the editable-install import closure "
-        "again, and this arm's original repair would be needed a second time"
+    Having(body).lacks(
+        '.venv/bin/mypy"',
+        (
+            "a host-venv mypy is back in the gate — it carries the editable-install import closure "
+            "again, and this arm's original repair would be needed a second time"
+        ),
     )
     # ⚑ AND THE DELEGATION IS REAL: the suite that runs `//<dist>:mypy` must still be invoked.
-    assert "bazel test //..." in body, (
-        "the gate does not run the suite, so no mypy runs anywhere — the closure question is moot "
-        "only because nothing is checked"
+    Having(body).contains(
+        "bazel test //...",
+        (
+            "the gate does not run the suite, so no mypy runs anywhere — the closure question is "
+            "moot "
+            "only because nothing is checked"
+        ),
     )
 
 
@@ -1294,14 +1308,14 @@ def test_the_poll_enumerates_censuses_from_the_filesystem() -> None:
     it. That window is the one where a poll has the most to report.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "find findings" in body, "the population must be the filesystem, not the index"
-    assert "git ls-files 'findings/CENSUS-" not in body, "trackedness is a column, not a filter"
+    Having(body).contains("find findings", "the population must be the filesystem, not the index")
+    Having(body).lacks("git ls-files 'findings/CENSUS-", "trackedness is a column, not a filter")
 
 
 def test_the_poll_marks_an_untracked_run_file_rather_than_hiding_it() -> None:
     """⚑ `§F` INVERTED: a run file not in `HEAD` still ROSTERS the parties who read it by path."""
     body = _POLL.read_text(encoding="utf-8")
-    assert "NOT IN HEAD" in body, "an untracked census must be reported, not omitted"
+    Having(body).contains("NOT IN HEAD", "an untracked census must be reported, not omitted")
 
 
 def _distributions() -> list[str]:
@@ -1351,10 +1365,13 @@ def test_no_hand_written_distribution_list_survives_in_the_gate_or_its_checker()
     # ⚑ POSITIVE CONTROL: the derivation must find the distributions, or an absence assertion
     # below passes because the population is empty rather than because it is derived.
     dists = _distributions()
-    assert len(dists) >= _MIN_DISTRIBUTIONS, (
-        f"derived only {dists} — this arm would pass vacuously over an empty population"
+    holds(
+        len(dists) >= _MIN_DISTRIBUTIONS,
+        (f"derived only {dists} — this arm would pass vacuously over an empty population"),
     )
-    assert "fence" in dists, "the derivation must see the distribution that exposed this defect"
+    Having(dists).contains(
+        "fence", "the derivation must see the distribution that exposed this defect"
+    )
 
     offenders: list[str] = []
     # ⚑ ASSERTED, NOT ASSUMED. A first cut wrote `../.githooks/pre-commit` — `_DIST.parent` is
@@ -1363,7 +1380,7 @@ def test_no_hand_written_distribution_list_survives_in_the_gate_or_its_checker()
     # proves nothing about its subject, and the real repair would have "fixed" it by accident.
     for rel in (".githooks/pre-commit", "preflight.sh"):
         target = root / rel
-        assert target.is_file(), f"{rel} does not exist — this arm would fail on plumbing"
+        needed(target.is_file(), f"{rel} does not exist — this arm would fail on plumbing")
         for lineno, line in enumerate(target.read_text(encoding="utf-8").splitlines(), start=1):
             if not line.lstrip().startswith("#") and "hooks mdstruct ratchet" in line:
                 offenders.append(f"{rel}:{lineno}: {line.strip()}")
@@ -1394,9 +1411,12 @@ def test_no_hand_written_distribution_list_survives_in_the_gate_or_its_checker()
         if tuple(values) == stale:
             offenders.append(f"tests/test_bar_fires.py:{node.lineno}: {stale!r} as a literal")
 
-    assert not offenders, (
-        f"{len(offenders)} site(s) hard-code the distribution list; a landed distribution is "
-        "silently outside every check that reads one:\n  " + "\n  ".join(offenders)
+    holds(
+        not offenders,
+        (
+            f"{len(offenders)} site(s) hard-code the distribution list; a landed distribution is "
+            "silently outside every check that reads one:\n  " + "\n  ".join(offenders)
+        ),
     )
 
 
@@ -1433,11 +1453,18 @@ def test_every_status_table_finder_uses_one_signature() -> None:
         r"\(([a-z|]*(?:surveyor|party)[a-z|]*)\) \\\| \(status\|state\)", body
     )
     spellings = set(found)
-    assert spellings, "no §S signature found in the poll at all — this arm would pass vacuously"
-    assert len(spellings) == 1, (
-        f"the §S table is found by {len(spellings)} different noun classes, so the poll holds "
-        "more than one idea of what a roster table is; a census heading its §S with a noun only "
-        f"some of them admit is found by some branches and missed by others: {sorted(spellings)}"
+    spellings = needed(
+        spellings, "no §S signature found in the poll at all — this arm would pass vacuously"
+    )
+    That(len(spellings)).equals(
+        1,
+        (
+            f"the §S table is found by {len(spellings)} different noun classes, so the poll holds "
+            "more than one idea of what a roster table is; a census heading its §S with a noun "
+            "only "
+            "some of them admit is found by some branches and missed by others: "
+            f"{sorted(spellings)}"
+        ),
     )
 
 
@@ -1458,9 +1485,12 @@ def test_the_poll_derives_the_status_table_signature() -> None:
     the trigger could not evaluate the condition. ⚑ Reported by `rosettapkg`, from outside.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "(party|surveyor|repo|leg) \\| (status|state)" in body, (
-        "the signature must range over the NOUNS AND THE STATE WORDS actually in use; "
-        "a set that covers only the headers its author had seen is a hand-written population"
+    Having(body).contains(
+        "(party|surveyor|repo|leg) \\| (status|state)",
+        (
+            "the signature must range over the NOUNS AND THE STATE WORDS actually in use; "
+            "a set that covers only the headers its author had seen is a hand-written population"
+        ),
     )
 
 
@@ -1480,15 +1510,18 @@ def test_the_freeze_row_column_is_derived_from_the_revision_log_header() -> None
     body = _POLL.read_text(encoding="utf-8")
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the freeze predicate still exists and reads a derived column.
-    assert '--col "$_vcol" --starts "FREEZE"' in commands, (
-        "the freeze row must be read at the column the §V header names, not at a position"
+    Having(commands).contains(
+        '--col "$_vcol" --starts "FREEZE"',
+        ("the freeze row must be read at the column the §V header names, not at a position"),
     )
-    assert "UNREADABLE for the freeze row" in commands, (
-        "a §V header without a `what…` column is a refusal, never a default to column 2"
+    Having(commands).contains(
+        "UNREADABLE for the freeze row",
+        ("a §V header without a `what…` column is a refusal, never a default to column 2"),
     )
     # ⚑ THE NEGATIVE, in the same function as its control.
-    assert '--col 2 --starts "FREEZE"' not in commands, (
-        "a positional freeze column silently retargets when a census adds a `by` column"
+    Having(commands).lacks(
+        '--col 2 --starts "FREEZE"',
+        ("a positional freeze column silently retargets when a census adds a `by` column"),
     )
 
 
@@ -1505,9 +1538,10 @@ def test_the_census_population_excludes_an_apex() -> None:
     body = _POLL.read_text(encoding="utf-8")
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the population is still enumerated from the filesystem by prefix.
-    assert "-name 'CENSUS-*.md'" in commands, "the census population must still be the glob"
-    assert "grep -v -- '-APEX'" in commands, (
-        "an apex must be excluded from the census population; it has no roster to freeze"
+    Having(commands).contains("-name 'CENSUS-*.md'", "the census population must still be the glob")
+    Having(commands).contains(
+        "grep -v -- '-APEX'",
+        ("an apex must be excluded from the census population; it has no roster to freeze"),
     )
 
 
@@ -1522,8 +1556,10 @@ def test_the_poll_reports_an_unrecognised_status_header_rather_than_defaulting()
     measurement rather than by another guessed literal.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "§S UNRECOGNISED, not absent" in body
-    assert 'if [ -n "$sig" ]; then' in body, "the empty signature must be branched on, not used"
+    Having(body).contains("§S UNRECOGNISED, not absent")
+    Having(body).contains(
+        'if [ -n "$sig" ]; then', "the empty signature must be branched on, not used"
+    )
 
 
 def test_the_unrecognised_header_probe_anchors_the_left_edge_of_the_header() -> None:
@@ -1546,12 +1582,16 @@ def test_the_unrecognised_header_probe_anchors_the_left_edge_of_the_header() -> 
     report a header, only a suffix of one, whatever literals happen to be in the corpus today.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "grep -oE '[a-z-]+ \\| [a-z-]+$'" not in body, (
-        "a left-open header probe reports the TAIL of any wide header as a two-column table"
+    Having(body).lacks(
+        "grep -oE '[a-z-]+ \\| [a-z-]+$'",
+        ("a left-open header probe reports the TAIL of any wide header as a two-column table"),
     )
-    assert "grep -oE 'col\\(s\\)  [a-z-]+ \\| [a-z-]+$'" in body, (
-        "the left edge must anchor on the `col(s)` marker, which is where this reader's "
-        "output provably starts the header — an anchor derived from the format, not guessed"
+    Having(body).contains(
+        "grep -oE 'col\\(s\\)  [a-z-]+ \\| [a-z-]+$'",
+        (
+            "the left edge must anchor on the `col(s)` marker, which is where this reader's "
+            "output provably starts the header — an anchor derived from the format, not guessed"
+        ),
     )
 
 
@@ -1565,7 +1605,7 @@ def test_the_poll_distinguishes_a_missing_status_table_from_a_short_one() -> Non
     opening state.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "PRE-FILING, not short-rostered" in body
+    Having(body).contains("PRE-FILING, not short-rostered")
 
 
 def test_the_poll_reconciles_head_against_the_status_roster() -> None:
@@ -1577,8 +1617,8 @@ def test_the_poll_reconciles_head_against_the_status_roster() -> None:
     `HEAD` held 8 constitution legs, `§S` held 7 rows, and the poll reported `7 of 7 — FROZEN`.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "n_head=" in body, "the poll must count HEAD's legs, not only §S's rows"
-    assert "DESCRIBES" in body, "the divergence must be reported rather than inferred"
+    Having(body).contains("n_head=", "the poll must count HEAD's legs, not only §S's rows")
+    Having(body).contains("DESCRIBES", "the divergence must be reported rather than inferred")
 
 
 def test_the_polls_fetchability_predicate_is_not_ls_files() -> None:
@@ -1593,8 +1633,8 @@ def test_the_polls_fetchability_predicate_is_not_ls_files() -> None:
     body = _POLL.read_text(encoding="utf-8")
     start = body.index("tracked() {")
     fn = body[start : body.index("\n}", start)]
-    assert "log --oneline" in fn, "fetchability needs branch history, not index membership"
-    assert "staged only (NOT fetchable)" in fn, "the three-valued answer must be stated"
+    Having(fn).contains("log --oneline", "fetchability needs branch history, not index membership")
+    Having(fn).contains("staged only (NOT fetchable)", "the three-valued answer must be stated")
 
 
 # The ratchet call site's span in the gate: the invocation, its status branch and both refusals.
@@ -1623,12 +1663,16 @@ def test_the_ratchet_check_captures_its_own_output() -> None:
         'git_scrubbed "$tools/ratchet/.venv/bin/mikemol-ratchet" "$root/$dist" >"$rlog"'
     )
     block = body[start : start + _RATCHET_BLOCK]
-    assert 'note_failure "$dist: ratchet' in block
-    assert '"$rlog"' in block, "the ratchet must capture its output for the verdict to replay"
+    Having(block).contains('note_failure "$dist: ratchet')
+    Having(block).contains(
+        '"$rlog"', "the ratchet must capture its output for the verdict to replay"
+    )
     # ⚑ AND ITS TWO REFUSALS ARE NAMED APART. Exit 2 is `cli.CANNOT_CENSUS` (415d532): no ruff ran.
     # Named like a new key, it sent the reader hunting for a key that was never there.
-    assert "COULD NOT CENSUS" in block, "a census that could not run must not read as a new key"
-    assert "no new keys" in block, "the new-key refusal is still named"
+    Having(block).contains(
+        "COULD NOT CENSUS", "a census that could not run must not read as a new key"
+    )
+    Having(block).contains("no new keys", "the new-key refusal is still named")
 
 
 def test_every_exit_status_read_survives_set_e() -> None:
@@ -1649,7 +1693,7 @@ def test_every_exit_status_read_survives_set_e() -> None:
         code = [s.strip() for s in lines[:i] if s.strip() and not s.strip().startswith("#")]
         if not code or code[-1] != "else":
             bare.append(i + 1)
-    assert bare == [], f"status reads a failing command never reaches, at gate lines {bare}"
+    That(bare).equals([], f"status reads a failing command never reaches, at gate lines {bare}")
 
 
 # --- four repairs from two ticks, each armed by hand once and none gated ------------------------
@@ -1674,13 +1718,13 @@ def test_every_witness_call_site_goes_through_the_capturing_helper() -> None:
     routes through is the same defect wearing a definition.
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert "witness() {" in body, "the capturing helper must exist"
+    Having(body).contains("witness() {", "the capturing helper must exist")
     bare = [
         ln
         for ln in body.split("\n")
         if ln.startswith("./domain_witness.sh") and "note_failure" in ln
     ]
-    assert not bare, f"{len(bare)} witness call site(s) bypass the helper: {bare[:2]}"
+    holds(not bare, f"{len(bare)} witness call site(s) bypass the helper: {bare[:2]}")
 
 
 def test_the_sweep_runs_up_front_as_well_as_at_exit() -> None:
@@ -1697,9 +1741,11 @@ def test_the_sweep_runs_up_front_as_well_as_at_exit() -> None:
     where no story about concurrency did.
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert "trap sweep_witness_residue EXIT" in body, "the trap must still fire on any exit"
+    Having(body).contains("trap sweep_witness_residue EXIT", "the trap must still fire on any exit")
     lines = [ln.strip() for ln in body.split("\n")]
-    assert "sweep_witness_residue" in lines, "the sweep must also be CALLED, not only trapped"
+    Having(lines).contains(
+        "sweep_witness_residue", "the sweep must also be CALLED, not only trapped"
+    )
 
 
 def test_the_restore_separates_a_lock_failure_from_a_content_failure() -> None:
@@ -1715,8 +1761,12 @@ def test_the_restore_separates_a_lock_failure_from_a_content_failure() -> None:
     `checkout` with a differing hash is *I acted and it did not take*.
     """
     body = (_DIST.parent / "domain_witness.sh").read_text(encoding="utf-8")
-    assert "COULD NOT RESTORE" in body, "a failed checkout must not read as a failed restore"
-    assert "_co_rc" in body, "the checkout's own exit status must be captured, not discarded"
+    Having(body).contains(
+        "COULD NOT RESTORE", "a failed checkout must not read as a failed restore"
+    )
+    Having(body).contains(
+        "_co_rc", "the checkout's own exit status must be captured, not discarded"
+    )
 
 
 def test_every_probe_payload_carries_the_residue_marker() -> None:
@@ -1736,9 +1786,9 @@ def test_every_probe_payload_carries_the_residue_marker() -> None:
     # nothing at all — so the test failed for the right reason by accident, and a narrower bug
     # would have passed. Every append to the victim is a payload wherever it appears.
     payloads = [ln for ln in body.split("\n") if '>> "$victim"' in ln and "printf" in ln]
-    assert payloads, "the probe payloads must be findable to be checked"
+    payloads = needed(payloads, "the probe payloads must be findable to be checked")
     unmarked = [ln for ln in payloads if "transient domain probe" not in ln]
-    assert not unmarked, f"payload(s) without the residue marker: {unmarked}"
+    holds(not unmarked, f"payload(s) without the residue marker: {unmarked}")
 
 
 def test_the_gate_replays_detail_for_the_distribution_checks() -> None:
@@ -1760,7 +1810,7 @@ def test_the_gate_replays_detail_for_the_distribution_checks() -> None:
     test passes a broken-shut gate.**
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert "run_checked()" in body, "the capture helper must exist"
+    Having(body).contains("run_checked()", "the capture helper must exist")
     # ⚑⚑⚑ THE POPULATION IS DERIVED FROM THE FILE, AND IT USED TO BE THREE TYPED LABELS —
     # `ruff — lint clean`, `mypy — types clean`, `pytest — every case passes`. Two of those checks
     # were deleted when the gate delegated ruff and mypy to `//<dist>:ruff` and `//<dist>:mypy`,
@@ -1775,9 +1825,13 @@ def test_the_gate_replays_detail_for_the_distribution_checks() -> None:
     labels = per_dist + others
     # ⚑ NON-EMPTY, ASSERTED: zero labels makes every check below vacuous, and this arm would then
     # certify a gate that had stopped checking anything at all.
-    assert labels, "no `run_checked` site found in the gate — this arm would pass by finding none"
-    assert 'fail=1; note_failure "$_rlabel" "$_rclog"' in body, (
-        "the helper must pass the LOG to note_failure; a label alone is the defect being repaired"
+    needed(labels, "no `run_checked` site found in the gate — this arm would pass by finding none")
+    Having(body).contains(
+        'fail=1; note_failure "$_rlabel" "$_rclog"',
+        (
+            "the helper must pass the LOG to note_failure; a label alone is the defect being "
+            "repaired"
+        ),
     )
 
 
@@ -1796,12 +1850,15 @@ def test_the_warrant_check_is_set_equality_and_no_count_comparison_remains() -> 
     warranted.
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert "grep -c '@misc{'" not in body, (
-        "an unanchored count is the defect: a claim quoting the delimiter inflates the ledger"
+    Having(body).lacks(
+        "grep -c '@misc{'",
+        ("an unanchored count is the defect: a claim quoting the delimiter inflates the ledger"),
     )
-    assert '[ "$w" -ne "$t" ]' not in body, "a count comparison is not a warrant check (W839)"
+    Having(body).lacks('[ "$w" -ne "$t" ]', "a count comparison is not a warrant check (W839)")
     pairing = 'run_checked "every warrant check names a test that exists, and every test is named"'
-    assert pairing in body, "the set pairing must be the warrants check, run so findings are kept"
+    Having(body).contains(
+        pairing, "the set pairing must be the warrants check, run so findings are kept"
+    )
 
 
 def test_the_gate_names_the_population_its_ledger_ranges_over() -> None:
@@ -1817,8 +1874,8 @@ def test_the_gate_names_the_population_its_ledger_ranges_over() -> None:
     the plan settled per-function. What is repaired here is the claim, not the invariant.
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert "TEST **FUNCTIONS**, NOT TEST **CASES**" in body
-    assert "248" in body, "the case count must be stated, or the gap is invisible again"
+    Having(body).contains("TEST **FUNCTIONS**, NOT TEST **CASES**")
+    Having(body).contains("248", "the case count must be stated, or the gap is invisible again")
 
 
 def test_the_poll_reports_more_than_one_roster_shaped_table() -> None:
@@ -1841,9 +1898,13 @@ def test_the_poll_reports_more_than_one_roster_shaped_table() -> None:
     the second table arrived WITH the freeze and no earlier reading could have been affected.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert 'grep -c "$sig"' in body, "the poll must COUNT its matches, not assume one"
-    assert "roster-shaped tables" in body, "multiplicity must be reported, not resolved silently"
-    assert "tail -1" in body, "the running roster is taken; the summary is not a second roster"
+    Having(body).contains('grep -c "$sig"', "the poll must COUNT its matches, not assume one")
+    Having(body).contains(
+        "roster-shaped tables", "multiplicity must be reported, not resolved silently"
+    )
+    Having(body).contains(
+        "tail -1", "the running roster is taken; the summary is not a second roster"
+    )
 
 
 def test_the_residue_guard_names_both_causes_not_one() -> None:
@@ -1865,12 +1926,13 @@ def test_the_residue_guard_names_both_causes_not_one() -> None:
     check `pgrep` and WAIT rather than check out.
     """
     body = _WITNESS.read_text(encoding="utf-8")
-    assert "TWO CAUSES" in body, "the guard must not name one cause of two"
-    assert "ANOTHER PARTY'S GATE IS RUNNING RIGHT NOW" in body
-    assert "Do NOT check it out" in body, (
-        "the concurrent case must be steered away from the remedy that breaks a live measurement"
+    Having(body).contains("TWO CAUSES", "the guard must not name one cause of two")
+    Having(body).contains("ANOTHER PARTY'S GATE IS RUNNING RIGHT NOW")
+    Having(body).contains(
+        "Do NOT check it out",
+        ("the concurrent case must be steered away from the remedy that breaks a live measurement"),
     )
-    assert "pgrep -f domain_witness" in body, "the reader needs a way to tell the two apart"
+    Having(body).contains("pgrep -f domain_witness", "the reader needs a way to tell the two apart")
 
 
 def test_the_gate_ends_on_a_decision_not_on_an_echo() -> None:
@@ -1895,9 +1957,12 @@ def test_the_gate_ends_on_a_decision_not_on_an_echo() -> None:
     unguarded script and **cannot reach the exit status** on one ending in `exit 0`.
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert body.rstrip().endswith("exit 0"), (
-        "the gate must end on an explicit decision; a trailing command appended later would "
-        "otherwise become its exit status"
+    needed(
+        body.rstrip().endswith("exit 0"),
+        (
+            "the gate must end on an explicit decision; a trailing command appended later would "
+            "otherwise become its exit status"
+        ),
     )
 
 
@@ -1922,15 +1987,17 @@ def test_the_gate_retains_a_refusal_record() -> None:
     is the quantity being measured.
     """
     body = _RECORDER.read_text(encoding="utf-8")
-    assert "REFUSALS.tsv" in body, "a refusal must leave a durable record"
-    assert '>> "$_rr_log"' in body, (
-        "the record must APPEND; a truncating write reproduces the defect being repaired"
+    Having(body).contains("REFUSALS.tsv", "a refusal must leave a durable record")
+    Having(body).contains(
+        '>> "$_rr_log"',
+        ("the record must APPEND; a truncating write reproduces the defect being repaired"),
     )
     # ⚑ THE ORDERING IS A PROPERTY OF THE CALLER, NOT THE RECORDER, since the writer moved to a
     # shared file. Read where the assertion's subject now lives rather than where it used to.
     gate = _GATE.read_text(encoding="utf-8")
-    assert gate.index("record_refusal pre-commit") < gate.index('say "REFUSED'), (
-        "the record is written before the verdict is printed"
+    holds(
+        gate.index("record_refusal pre-commit") < gate.index('say "REFUSED'),
+        ("the record is written before the verdict is printed"),
     )
 
 
@@ -1955,23 +2022,26 @@ def test_every_refusal_site_carries_its_own_detail() -> None:
     has recorded four times.
     """
     body = _GATE.read_text(encoding="utf-8")
-    assert 'note_failure "$dist: warrant ledger 1:1" "$_wlog"' not in body, (
-        "the count comparison is gone (W839): the pairing names each finding instead"
+    Having(body).lacks(
+        'note_failure "$dist: warrant ledger 1:1" "$_wlog"',
+        ("the count comparison is gone (W839): the pairing names each finding instead"),
     )
     # ⚑ THE SECTION DIFF MOVED INTO THE PAIRING (W834, W856). Its detail problem is solved by
     # construction there: `--pairing` prints every finding by name (SECTION WITHOUT RUBRIC ROW,
     # RUBRIC ROW WITHOUT WARRANT, RUBRIC ROW WITHOUT TITLE) and `run_checked` replays them under
     # the refusal, so there is no second `diff` to forget to write into a log. The old site must
     # be gone, and the pairing that replaced it must be the one that runs.
-    assert 'note_failure "$dist: warrant sections vs rubric sections" "$_slog"' not in body, (
-        "the grep|cut|diff section check is gone (W856): the pairing names each finding instead"
+    Having(body).lacks(
+        'note_failure "$dist: warrant sections vs rubric sections" "$_slog"',
+        ("the grep|cut|diff section check is gone (W856): the pairing names each finding instead"),
     )
     pairing_call = 'run_checked "every warrant check names a test that exists, and every test'
-    assert pairing_call in body
-    assert 'run_checked "every shell checker is invoked or declared parked"' in body
-    assert 'run_checked "stubtest' in body
-    assert 'note_failure "$md: headings unreachable to mdstruct" "$_mdlog"' in body, (
-        "verify names the swallowed heading and its line; /dev/null discarded exactly that"
+    Having(body).contains(pairing_call)
+    Having(body).contains('run_checked "every shell checker is invoked or declared parked"')
+    Having(body).contains('run_checked "stubtest')
+    Having(body).contains(
+        'note_failure "$md: headings unreachable to mdstruct" "$_mdlog"',
+        ("verify names the swallowed heading and its line; /dev/null discarded exactly that"),
     )
 
 
@@ -1994,10 +2064,11 @@ def test_the_poll_detects_a_duplicate_revision_number() -> None:
     A duplicate-detector that never fires is a print statement wearing a control's name.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "uniq -d" in body, "the poll must detect a repeated revision index"
-    assert "DUPLICATE REVISION NUMBER" in body, "and must report it rather than resolve it"
-    assert "sort -n | uniq -d" in body, (
-        "numeric sort before uniq -d: lexical order groups 1, 10, 11 and misses 2, 2"
+    Having(body).contains("uniq -d", "the poll must detect a repeated revision index")
+    Having(body).contains("DUPLICATE REVISION NUMBER", "and must report it rather than resolve it")
+    Having(body).contains(
+        "sort -n | uniq -d",
+        ("numeric sort before uniq -d: lexical order groups 1, 10, 11 and misses 2, 2"),
     )
 
 
@@ -2022,10 +2093,15 @@ def test_the_poll_detects_a_malformed_table_row() -> None:
     `4 5`; a clean one yields `4`.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "ROWS DISAGREE ON CELL COUNT" in body, "a malformed row must be reported, not skipped"
-    assert "NF-2" in body, "the cell count per row is the property; column meaning is irrelevant"
-    assert "UNRELIABLE" in body, (
-        "a count over a truncated table must be marked unreliable rather than printed as a fact"
+    Having(body).contains(
+        "ROWS DISAGREE ON CELL COUNT", "a malformed row must be reported, not skipped"
+    )
+    Having(body).contains(
+        "NF-2", "the cell count per row is the property; column meaning is irrelevant"
+    )
+    Having(body).contains(
+        "UNRELIABLE",
+        ("a count over a truncated table must be marked unreliable rather than printed as a fact"),
     )
     # ⚑⚑⚑ AND THE FIRST VERSION OF THIS ARM'S MESSAGE SAID "unescaped pipe", WHICH IS WRONG ADVICE.
     # `gabion` attempted the escape and measured no change; reproduced on a fixture here: a row
@@ -2033,13 +2109,14 @@ def test_the_poll_detects_a_malformed_table_row() -> None:
     # field-splitting reader split on the RAW BYTE. ⚑ Escaping changes RENDERING, not the split.
     # Only REMOVING the pipe works, and a filer following the original message would have believed
     # the row repaired.
-    assert "escaping it does NOT help" in body, "escape is not the remedy; removal is"
+    Having(body).contains("escaping it does NOT help", "escape is not the remedy; removal is")
     # ⚑⚑ AND THE ARM ANSWERS *ARE THE SHAPES UNIFORM*, NOT *IS EACH ROW CORRECT*. A peer read
     # `4 5 6` after a FAILED revert as evidence the revert had worked; the file was at 3 cells and
     # the distinct-value set happened to contain the right numbers. **A `sort -u` over a set that
     # contains the right values is not a check that the values are in the right places.**
-    assert "re-measure PER ROW" in body, (
-        "the set of shapes cannot certify an individual row; say so where the arm is read"
+    Having(body).contains(
+        "re-measure PER ROW",
+        ("the set of shapes cannot certify an individual row; say so where the arm is read"),
     )
 
 
@@ -2064,12 +2141,17 @@ def test_the_poll_splits_over_from_under_cell_counts() -> None:
     control text to the reader column.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "OVER their header" in body, "the over/under split must be reported, not just the set"
-    assert "must not be 'repaired'" in body, (
-        "the ||||-spanning-row idiom is a legitimate OVER; a uniform remedy would damage it"
+    Having(body).contains(
+        "OVER their header", "the over/under split must be reported, not just the set"
     )
-    assert "if(NF>h)" in body, "rows OVER their header must be counted"
-    assert "if(NF<h)" in body, "rows UNDER their header are a different cause and count separately"
+    Having(body).contains(
+        "must not be 'repaired'",
+        ("the ||||-spanning-row idiom is a legitimate OVER; a uniform remedy would damage it"),
+    )
+    Having(body).contains("if(NF>h)", "rows OVER their header must be counted")
+    Having(body).contains(
+        "if(NF<h)", "rows UNDER their header are a different cause and count separately"
+    )
 
 
 def test_the_poll_measures_reader_reach_not_a_cause() -> None:
@@ -2095,8 +2177,8 @@ def test_the_poll_measures_reader_reach_not_a_cause() -> None:
     names the check that settles it.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "STRUCTURAL READER STOPS EARLY" in body, "reach must be measured, not inferred"
-    assert "_present=" in body, "rows present is the denominator and must be computed"
+    Having(body).contains("STRUCTURAL READER STOPS EARLY", "reach must be measured, not inferred")
+    Having(body).contains("_present=", "rows present is the denominator and must be computed")
     # ⚑⚑⚑ THE DENOMINATOR MUST NOT COUNT HEADERS OR SEPARATORS, AND `cassian`'s REACH ARM DID.
     # Adopting this design, theirs flagged two clean files as TRUNCATION with a shortfall of
     # **exactly 4 in each, each having exactly 4 tables** — header rows, present as pipe lines and
@@ -2105,8 +2187,9 @@ def test_the_poll_measures_reader_reach_not_a_cause() -> None:
     # rather than argued: numerator 30 = denominator 30 here, and 45=45, 38=38, 37=37 across the
     # other three census files. **An arm silent because its denominator is wrong and one silent
     # because the file is clean are byte-identical in the output.**
-    assert r"grep -cE '^\| [0-9]+ \|'" in body, (
-        "the denominator must anchor on a NUMBERED row; counting pipe lines counts headers"
+    Having(body).contains(
+        r"grep -cE '^\| [0-9]+ \|'",
+        ("the denominator must anchor on a NUMBERED row; counting pipe lines counts headers"),
     )
     # ⚑⚑⚑ POSITION IS THE WHOLE PREDICTIVE CONTENT AND IT WAS ABANDONED FOR A TICK. Measured
     # across three blobs of one file: 49a4f5a has the escape INSIDE table row 18 and reads 18 of
@@ -2114,8 +2197,8 @@ def test_the_poll_measures_reader_reach_not_a_cause() -> None:
     # pair WITHOUT changing the reach — so the correlation four revisions asserted as a mechanism
     # was never the cause. Two real defects in one row: pipes break field-splitting readers, the
     # escaped backtick breaks the structural one.
-    assert "INSIDE A TABLE ROW" in body, "position decides; a bare count cannot"
-    assert "_ebt_row=" in body, "the in-table subset must be counted separately"
+    Having(body).contains("INSIDE A TABLE ROW", "position decides; a bare count cannot")
+    Having(body).contains("_ebt_row=", "the in-table subset must be counted separately")
 
 
 # ⚑⚑ DECLARED, NOT INFERRED, and the declaration is the load-bearing part. A name bound from one
@@ -2371,9 +2454,12 @@ def test_every_string_asserting_arm_resolves_to_a_file_it_reads() -> None:
         for name, value in module_names.items()
         if name.startswith("_") and name.isupper() and isinstance(value, Path)
     }
-    assert targets, (
-        "no module-level Path constant was found — the resolution below would then call every "
-        "arm unresolved, which is a fact about this walk rather than about the suite"
+    targets = needed(
+        targets,
+        (
+            "no module-level Path constant was found — the resolution below would then call every "
+            "arm unresolved, which is a fact about this walk rather than about the suite"
+        ),
     )
 
     asserting: list[str] = []
@@ -2473,19 +2559,25 @@ def test_every_string_asserting_arm_resolves_to_a_file_it_reads() -> None:
     # ⚑⚑ THE POPULATION IS ASSERTED NON-EMPTY AND PRINTED, not counted. A parse that stopped
     # recognising the shape would make every assertion below vacuously true — the defect class this
     # module measures, arriving in the check built to replace a check with that defect.
-    assert asserting, (
-        "no arm in this module asserts string membership against a file — either the shape is "
-        "genuinely gone, or the walk above stopped recognising it, and this check cannot tell "
-        "those apart, so it refuses rather than reporting clean"
+    asserting = needed(
+        asserting,
+        (
+            "no arm in this module asserts string membership against a file — either the shape is "
+            "genuinely gone, or the walk above stopped recognising it, and this check cannot tell "
+            "those apart, so it refuses rather than reporting clean"
+        ),
     )
-    assert not unresolved, (
-        "arm(s) read a file this module cannot resolve, so nothing can say WHAT their string "
-        "assertions are asserting against:\n    "
-        + "\n    ".join(sorted(unresolved))
-        + "\n\npopulation sweeps (a declared category, not debt):\n    "
-        + "\n    ".join(sorted(population_sweeps))
-        + "\n\nstring-asserting arms:\n    "
-        + "\n    ".join(sorted(asserting))
+    holds(
+        not unresolved,
+        (
+            "arm(s) read a file this module cannot resolve, so nothing can say WHAT their string "
+            "assertions are asserting against:\n    "
+            + "\n    ".join(sorted(unresolved))
+            + "\n\npopulation sweeps (a declared category, not debt):\n    "
+            + "\n    ".join(sorted(population_sweeps))
+            + "\n\nstring-asserting arms:\n    "
+            + "\n    ".join(sorted(asserting))
+        ),
     )
 
 
@@ -2560,16 +2652,24 @@ def test_every_warrant_names_a_test_that_exists() -> None:
     # ⚑⚑ THE EVIDENCE ARM BELOW WAS STRENGTHENED TWO COMMITS AGO AND I DID NOT LOOK AT THIS ONE.
     # The same function, four lines apart: I audited what the failure PRINTS and never asked
     # whether the set it prints from could be empty for reasons unrelated to the claim.
-    assert selectors, (
-        "no `-k` selector parsed out of the ledger — the difference below is then empty whatever "
-        "the tests are named, so this arm would report clean over an unread population"
+    selectors = needed(
+        selectors,
+        (
+            "no `-k` selector parsed out of the ledger — the difference below is then empty "
+            "whatever "
+            "the tests are named, so this arm would report clean over an unread population"
+        ),
     )
-    assert names, (
-        "no test function name parsed out of the suite — same vacuity from the other side: every "
-        "selector would read as dangling, or none would, depending only on the parse"
+    names = needed(
+        names,
+        (
+            "no test function name parsed out of the suite — same vacuity from the other side: "
+            "every "
+            "selector would read as dangling, or none would, depending only on the parse"
+        ),
     )
     dangling = sorted(selectors - names)
-    assert not dangling, f"warrant selector(s) naming no test: {dangling}"
+    holds(not dangling, f"warrant selector(s) naming no test: {dangling}")
     # ⚑⚑ THE COUNT BELONGS IN THIS ASSERTION AND THE TRUNCATION DID NOT, AND THE TWO ARE DIFFERENT
     # QUESTIONS. This is a RATCHET: the cardinality IS the subject, compared against a frozen
     # ceiling, so `len(without)` in the assertion is the measurement rather than a summary of one.
@@ -2579,10 +2679,13 @@ def test_every_warrant_names_a_test_that_exists() -> None:
     # a three-element slice, and named the cost exactly: a failure message is prose that SHIPS, and
     # it is read precisely when someone is deciding what went wrong. A truncation there withholds
     # the thing the reader came for, in the one arm whose job is naming what is missing.
-    assert len(without) <= _WARRANTS_WITHOUT_CHECK, (
-        f"{len(without)} warrants carry no check field, up from the frozen "
-        f"{_WARRANTS_WITHOUT_CHECK}. A warrant with no check asserts a claim nothing can run. "
-        f"All of them, not a sample: {sorted(without)}"
+    holds(
+        len(without) <= _WARRANTS_WITHOUT_CHECK,
+        (
+            f"{len(without)} warrants carry no check field, up from the frozen "
+            f"{_WARRANTS_WITHOUT_CHECK}. A warrant with no check asserts a claim nothing can run. "
+            f"All of them, not a sample: {sorted(without)}"
+        ),
     )
 
 
@@ -2606,28 +2709,34 @@ def test_a_commit_message_cannot_assert_a_wrong_ledger_count() -> None:
     `rc=0`.
     """
     body = _MSGCOUNT.read_text(encoding="utf-8")
-    assert 'git show ":$bib"' in body, (
-        "the STAGED ledger is the subject; the working tree describes a file nobody is landing"
+    Having(body).contains(
+        'git show ":$bib"',
+        ("the STAGED ledger is the subject; the working tree describes a file nobody is landing"),
     )
-    assert "grep -c '^@misc{'" in body, (
-        "anchored, matching the gate's own count — unanchored counts a quotation as a warrant"
+    Having(body).contains(
+        "grep -c '^@misc{'",
+        ("anchored, matching the gate's own count — unanchored counts a quotation as a warrant"),
     )
-    assert "asserts no ledger count" in body, "a message with no count must pass, not be demanded"
+    Having(body).contains(
+        "asserts no ledger count", "a message with no count must pass, not be demanded"
+    )
     # ⚑⚑⚑ AND THE NOUN ALONE IS NOT THE CLAIM. The first cut matched any `N entries|warrants` and
     # would have REFUSED 13 OF 15 historical commits — *"All 20 check-less warrants paid"* is a
     # SUBSET count read as a ledger total. ⚑ **A checker that cannot tell *how many of X* from
     # *how many X exist* refuses the messages most careful about their populations.** Measured
     # against its own history: the corrected predicate inspects 1 commit and refuses 0.
-    assert "ledger (holds|has)" in body, (
-        "the claim must be POSITIONED as a total; a subset count is not a ledger claim at all"
+    Having(body).contains(
+        "ledger (holds|has)",
+        ("the claim must be POSITIONED as a total; a subset count is not a ledger claim at all"),
     )
     # ⚑ NAMED, NOT INLINE. The sweep resolves a test's sources by VARIABLE NAME, so an inline
     # path expression is a file the sweep cannot see — these two assertions were checked against
     # `message_counts.sh`, where they are absent, and the multi-file skip hid that they were.
     hook = _MSGHOOK.read_text(encoding="utf-8")
-    assert "message_counts.sh" in hook, "the checker must be invoked, not merely present"
-    assert "cannot verify counts, commit refused" in hook, (
-        "an absent checker refuses rather than skips; a skip and a pass are indistinguishable"
+    Having(hook).contains("message_counts.sh", "the checker must be invoked, not merely present")
+    Having(hook).contains(
+        "cannot verify counts, commit refused",
+        ("an absent checker refuses rather than skips; a skip and a pass are indistinguishable"),
     )
 
 
@@ -2658,8 +2767,9 @@ def test_every_threshold_states_its_historical_exposure() -> None:
     for const in ("_MIN_SWEPT", "_WARRANTS_WITHOUT_CHECK"):
         idx = src.index(f"{const} = ")
         preamble = src[max(0, idx - 1400) : idx]
-        assert "would have refused" in preamble or "would be refused" in preamble, (
-            f"{const} is a claim about history and must state what it would have refused"
+        needed(
+            "would have refused" in preamble or "would be refused" in preamble,
+            (f"{const} is a claim about history and must state what it would have refused"),
         )
 
 
@@ -2681,16 +2791,18 @@ def test_the_refusal_record_names_the_party_not_the_committer() -> None:
     **Dropping it would make the row true and unjoinable.**
     """
     body = _RECORDER.read_text(encoding="utf-8")
-    assert "CLAUDE_CODE_SESSION_ID" in body, (
-        "the party is the session; the committer is a constant in this tree"
+    Having(body).contains(
+        "CLAUDE_CODE_SESSION_ID",
+        ("the party is the session; the committer is a constant in this tree"),
     )
-    assert "unknown-session" in body, "an absent session id is named, not silently empty"
-    assert "git config user.email" in body, (
-        "the committer is kept for the join against git log, not for discrimination"
+    Having(body).contains("unknown-session", "an absent session id is named, not silently empty")
+    Having(body).contains(
+        "git config user.email",
+        ("the committer is kept for the join against git log, not for discrimination"),
     )
     sess = body.index("CLAUDE_CODE_SESSION_ID")
     email = body.index("git config user.email", sess)
-    assert sess < email, "session before committer: the discriminating column leads"
+    holds(sess < email, "session before committer: the discriminating column leads")
 
 
 def test_the_poll_repeats_its_unread_count_where_a_trailing_window_reaches_it() -> None:
@@ -2712,12 +2824,15 @@ def test_the_poll_repeats_its_unread_count_where_a_trailing_window_reaches_it() 
     mistaken for a quiet one.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "END OF POLL" in body, "a reader must be able to tell truncation from a quiet poll"
-    assert "UNREAD LETTERS" in body, "the unread count must be repeated after every section"
+    Having(body).contains(
+        "END OF POLL", "a reader must be able to tell truncation from a quiet poll"
+    )
+    Having(body).contains("UNREAD LETTERS", "the unread count must be repeated after every section")
     # ⚑ THE DIGEST MUST BE LAST. Its whole property is positional: a digest emitted mid-script is
     # exactly the line this defect discarded. Measured by position, not by presence.
-    assert body.rindex("END OF POLL") > body.rindex("=== NOT COVERED"), (
-        "the digest must follow every other section, or a trailing window can exclude it too"
+    holds(
+        body.rindex("END OF POLL") > body.rindex("=== NOT COVERED"),
+        ("the digest must follow every other section, or a trailing window can exclude it too"),
     )
 
 
@@ -2742,8 +2857,10 @@ def test_the_poll_diagnoses_the_roster_divergence_by_sign_not_by_one_sentence() 
     catch and the one shape no census in this tree currently exhibits.
     """
     body = _POLL.read_text(encoding="utf-8")
-    assert "HEAD EXCEEDS §S" in body, "the over-sign keeps the outgrown-accounting diagnosis"
-    assert "filed elsewhere" in body, "the under-sign must check the cause, not narrate it"
+    Having(body).contains(
+        "HEAD EXCEEDS §S", "the over-sign keeps the outgrown-accounting diagnosis"
+    )
+    Having(body).contains("filed elsewhere", "the under-sign must check the cause, not narrate it")
     # ⚑⚑ THE LITERAL MOVED WHEN THE VERDICT LINE STARTED PRINTING ITS OPERANDS: `is a DROPPED ROW`
     # became `DROPPED ROW: $_elsewhere < $_gap`. **The behaviour this arm asserts was preserved and
     # its string was not**, so the arm went red on a change that strengthened its subject — which is
@@ -2751,11 +2868,12 @@ def test_the_poll_diagnoses_the_roster_divergence_by_sign_not_by_one_sentence() 
     # by the vacuity sweep reporting the literal absent from the file this arm reads.
     # ⚑ ANCHORED ON THE VERDICT WORD RATHER THAN THE SENTENCE, because the sentence around a verdict
     # is where operands and explanations accrete, and this arm is about the verdict existing.
-    assert "DROPPED ROW:" in body, "an unexplained under-sign is the shape worth catching"
+    Having(body).contains("DROPPED ROW:", "an unexplained under-sign is the shape worth catching")
     # ⚑ THE SIGN MUST BE TESTED, not merely mentioned. A body naming both outcomes while emitting
     # one unconditionally is exactly the defect this arm repairs, one level out.
-    assert 'if [ "${n_head:-0}" -gt "${roster:-0}" ]' in body, (
-        "the diagnosis must branch on the sign of the divergence"
+    Having(body).contains(
+        'if [ "${n_head:-0}" -gt "${roster:-0}" ]',
+        ("the diagnosis must branch on the sign of the divergence"),
     )
 
 
@@ -2779,18 +2897,21 @@ def test_the_refusal_record_names_its_own_columns() -> None:
     reader arrives, and a field count a reader can DISAGREE with.
     """
     body = _RECORDER.read_text(encoding="utf-8")
-    assert "'utc' 'session' 'committer' 'hook' 'failed_checks'" in body, (
-        "the record must name its columns, or a short row is plausible rather than detectable"
+    Having(body).contains(
+        "'utc' 'session' 'committer' 'hook' 'failed_checks'",
+        ("the record must name its columns, or a short row is plausible rather than detectable"),
     )
     # ⚑ WRITTEN ONLY WHEN ABSENT. An append-only file that re-emits its header on every refusal
     # is worse than one with none: the header becomes a row.
-    assert 'if [ ! -s "$_rr_log" ]; then' in body, (
-        "the header must be conditional on an empty file, never appended per refusal"
+    Having(body).contains(
+        'if [ ! -s "$_rr_log" ]; then',
+        ("the header must be conditional on an empty file, never appended per refusal"),
     )
     # ⚑ THE HEADER MUST PRECEDE THE ROW WRITE. Positional, like the digest arm: a header emitted
     # after the row it describes is a header for the next row.
-    assert body.index("'utc' 'session'") < body.index('"${CLAUDE_CODE_SESSION_ID:-'), (
-        "the header is written before the row it describes"
+    holds(
+        body.index("'utc' 'session'") < body.index('"${CLAUDE_CODE_SESSION_ID:-'),
+        ("the header is written before the row it describes"),
     )
 
 
@@ -2815,15 +2936,18 @@ def test_the_durable_refusal_record_keeps_the_account_not_only_the_label() -> No
     time anybody does.**
     """
     body = _RECORDER.read_text(encoding="utf-8")
-    assert "-detail.log" in body, "the account must outlive the run that produced it"
+    Having(body).contains("-detail.log", "the account must outlive the run that produced it")
     # ⚑ THE JOIN MUST BE THE ROW'S OWN KEY. A detail file a reader cannot tie to a row is a second
     # artifact with the first one's problem.
-    assert "refusal-$(date -u +%Y%m%dT%H%M%SZ)-detail.log" in body, (
-        "the detail file is keyed by the same UTC stamp the row carries"
+    Having(body).contains(
+        "refusal-$(date -u +%Y%m%dT%H%M%SZ)-detail.log",
+        ("the detail file is keyed by the same UTC stamp the row carries"),
     )
     # ⚑ AND IT MUST BE CONDITIONAL. An empty detail file asserts that a refusal had no account,
     # which is a different claim from a check that captured none — the gate says that in words.
-    assert 'if [ -n "${3:-}" ]; then' in body, "no detail must create no file, never an empty one"
+    Having(body).contains(
+        'if [ -n "${3:-}" ]; then', "no detail must create no file, never an empty one"
+    )
 
 
 _MSGHOOK = _DIST.parent / ".githooks" / "commit-msg"
@@ -2851,16 +2975,17 @@ def test_every_refusal_path_records_not_only_the_verdict_one() -> None:
     rec = _RECORDER.read_text(encoding="utf-8")
     msg = _MSGHOOK.read_text(encoding="utf-8")
     gate = _GATE.read_text(encoding="utf-8")
-    assert "record_refusal()" in rec, "the recorder is one function in one file"
+    Having(rec).contains("record_refusal()", "the recorder is one function in one file")
     # ⚑ THE HOOK IS A COLUMN because the PATH is what was missing. A row saying only that some
     # check failed cannot answer which gate refused, and that is the record's whole question.
-    assert "'hook'" in rec, "the row must name which hook refused"
-    assert '"$1" \\' in rec, "the hook argument must reach the row it names"
+    Having(rec).contains("'hook'", "the row must name which hook refused")
+    Having(rec).contains('"$1" \\', "the hook argument must reach the row it names")
     # ⚑ BOTH HOOKS SOURCE IT RATHER THAN COPYING IT. Two writers for one record is the defect.
-    assert 'refusal_record.sh"' in msg, "commit-msg must source the shared recorder"
-    assert 'refusal_record.sh"' in gate, "pre-commit must source the shared recorder"
-    assert '_refusal_log="$_witness_logs' not in gate, (
-        "pre-commit's inline writer must be gone, or the record has two authors"
+    Having(msg).contains('refusal_record.sh"', "commit-msg must source the shared recorder")
+    Having(gate).contains('refusal_record.sh"', "pre-commit must source the shared recorder")
+    Having(gate).lacks(
+        '_refusal_log="$_witness_logs',
+        ("pre-commit's inline writer must be gone, or the record has two authors"),
     )
     # ⚑ EVERY `exit 1` IN EITHER HOOK IS PRECEDED BY A RECORD. Counted, not spot-checked: this
     # defect was six unwired sites and one wired, which no single spot-check would have caught.
@@ -2880,8 +3005,9 @@ def test_every_refusal_path_records_not_only_the_verdict_one() -> None:
         prev = 0
         for i in exits:
             block = "\n".join(lines[prev:i])
-            assert "record_refusal" in block, (
-                f"{name} line {i + 1}: an exit 1 with no record_refusal since the previous one"
+            Having(block).contains(
+                "record_refusal",
+                (f"{name} line {i + 1}: an exit 1 with no record_refusal since the previous one"),
             )
             prev = i
 
@@ -2907,17 +3033,19 @@ def test_the_citation_gate_checks_the_rules_file_against_itself() -> None:
     itself broken on a corpus where it worked.
     """
     body = _RULECITE.read_text(encoding="utf-8")
-    assert "does not define it" in body, "the rules file must be checked against itself"
+    Having(body).contains("does not define it", "the rules file must be checked against itself")
     # ⚑ THE CONTROL RUNS EVERY TIME rather than as a fixture: a comparison gone blind and a clean
     # corpus both print nothing, so the arm's silence is only worth reading if a planted number
     # is reported missing on the same invocation.
-    assert "SELF-CHECK INVALID" in body, (
-        "a self-check with no live control cannot distinguish clean from blind"
+    Having(body).contains(
+        "SELF-CHECK INVALID",
+        ("a self-check with no live control cannot distinguish clean from blind"),
     )
     # ⚑ THE VERDICT MUST SURVIVE THE COMMONEST PATH. `exit 0` here was measured masking a real
     # dangling-reference finding on a message that cited nothing.
-    assert 'exit "$fail"' in body, (
-        "the cites-no-rule path must carry the self-check's verdict, not discard it"
+    Having(body).contains(
+        'exit "$fail"',
+        ("the cites-no-rule path must carry the self-check's verdict, not discard it"),
     )
     # ⚑ LEXICAL SORT, NOT NUMERIC: `sort -n` made `comm` print an ordering error and NO OUTPUT,
     # which reads exactly like a clean corpus. Measured while writing this arm.
@@ -2933,8 +3061,8 @@ def test_the_citation_gate_checks_the_rules_file_against_itself() -> None:
         for ln in body.split("_defined=")[1].split("\ncited=")[0].splitlines()
         if not ln.lstrip().startswith("#")
     )
-    assert "| sort -u" in selfcheck, "the comparison's inputs are sorted lexically"
-    assert "sort -n" not in selfcheck, "comm requires its inputs in the collation it compares with"
+    Having(selfcheck).contains("| sort -u", "the comparison's inputs are sorted lexically")
+    Having(selfcheck).lacks("sort -n", "comm requires its inputs in the collation it compares with")
 
 
 _SQ = _DIST / "src" / "mikemol" / "hooks" / "structural_query.py"
@@ -2961,18 +3089,22 @@ def test_the_structural_gate_discloses_an_empty_routing_table() -> None:
     read rather than assumed.
     """
     body = _SQ.read_text(encoding="utf-8")
-    assert "NO ROUTING TABLE resolved" in body, (
-        "an unarmed gate must say so; silence is indistinguishable from a pass"
+    Having(body).contains(
+        "NO ROUTING TABLE resolved",
+        ("an unarmed gate must say so; silence is indistinguishable from a pass"),
     )
     # ⚑ THE DISCLOSURE MUST PRECEDE THE VERDICT. Emitted after, it would describe a decision the
     # empty table had already made — the account arriving behind the thing it explains.
-    assert body.index("NO ROUTING TABLE resolved") < body.index("hit, reasons = verdict(cmd)"), (
-        "the table is checked before a verdict is computed from it"
+    holds(
+        body.index("NO ROUTING TABLE resolved") < body.index("hit, reasons = verdict(cmd)"),
+        ("the table is checked before a verdict is computed from it"),
     )
     # ⚑ AND IT MUST NOT REFUSE. A gate that blocks on its own misconfiguration is a worse failure
     # than the one being repaired.
     tail = body.split("NO ROUTING TABLE resolved")[1].split("hit, reasons")[0]
-    assert "return 0" in tail, "a missing table discloses and allows; it does not block the session"
+    Having(tail).contains(
+        "return 0", "a missing table discloses and allows; it does not block the session"
+    )
 
 
 _SETTINGS = _DIST.parent / ".claude" / "settings.json"
@@ -3000,11 +3132,14 @@ def test_every_shipped_hook_is_actually_invoked() -> None:
     scripts: list[str] = pyre.findall(r"^(mikemol-hook-[a-z-]+)\s*=", pyproject, pyre.MULTILINE)
     # ⚑ POSITIVE CONTROL. A regex that silently stopped matching would make this arm vacuous in
     # the direction that reads as success — no scripts found, nothing to check, green.
-    assert scripts, "no console scripts parsed; this arm would pass by finding nothing"
+    scripts = needed(scripts, "no console scripts parsed; this arm would pass by finding nothing")
     unwired: list[str] = sorted(s for s in scripts if s not in settings)
-    assert not unwired, (
-        f"declared hook script(s) that nothing invokes: {unwired}. "
-        "A gate with full coverage and no caller refuses nothing."
+    holds(
+        not unwired,
+        (
+            f"declared hook script(s) that nothing invokes: {unwired}. "
+            "A gate with full coverage and no caller refuses nothing."
+        ),
     )
     # ⚑ AND THE WIRING MUST ARM INLINE. Both peer repos measured that a session already running
     # when `env` changes never picks it up, so a hook armed only by the env block keeps exiting 0
@@ -3015,12 +3150,12 @@ def test_every_shipped_hook_is_actually_invoked() -> None:
     # ⚑ A COMMAND'S QUOTES CAN BE ESCAPED (`\"$CLAUDE_PROJECT_DIR/...\"`), and `[^"]+` stopped at
     # the first backslash-quote, so the Stop hook's command parsed as a lone `\` (W529).
     commands: list[str] = pyre.findall(r'"command":\s*"((?:[^"\\]|\\.)*)"', settings)
-    assert commands, "no hook commands parsed from settings"
+    commands = needed(commands, "no hook commands parsed from settings")
     armed = [c for c in commands if _needs_inline_arming(c, scripts, _DIST / "bin")]
     # ⚑ POSITIVE CONTROL: the exemption must not swallow every command, or this loop is vacuous.
-    assert armed, "no hook command needs arming; the exemption would be hiding all of them"
+    armed = needed(armed, "no hook command needs arming; the exemption would be hiding all of them")
     for command in armed:
-        assert "_HOOK_BLOCK=1 " in command, f"hook armed only ambiently: {command}"
+        Having(command).contains("_HOOK_BLOCK=1 ", f"hook armed only ambiently: {command}")
 
 
 def _needs_inline_arming(command: str, scripts: list[str], bin_dir: Path) -> bool:
@@ -3038,7 +3173,7 @@ def _needs_inline_arming(command: str, scripts: list[str], bin_dir: Path) -> boo
 
     """
     found = pyre.search(r"/(mikemol-hook-[a-z-]+)", command)
-    assert found, f"a hook command names no mikemol-hook launcher: {command}"
+    found = needed(found, f"a hook command names no mikemol-hook launcher: {command}")
     name = found.group(1)
     if name in scripts:
         return _declared_script_reads_arming(name)
@@ -3095,12 +3230,12 @@ def test_the_blocking_hooks_stay_held_to_inline_arming_and_the_surfacing_hook_is
     surfacing = [
         _needs_inline_arming(f'"$P/.venv/bin/{n}"', scripts, _DIST) for n in surfacing_hooks
     ]
-    assert (held, surfacing) == ([True] * len(_BLOCKING_HOOKS), [False] * len(surfacing_hooks))
+    That((held, surfacing)).equals(([True] * len(_BLOCKING_HOOKS), [False] * len(surfacing_hooks)))
 
 
 def test_a_declared_script_whose_module_is_missing_is_judged_armed() -> None:
     """A script with no module of that name falls back to the strict reading, never to exempt."""
-    assert _declared_script_reads_arming("mikemol-hook-no-such-module") is True
+    holds(_declared_script_reads_arming("mikemol-hook-no-such-module") is True)
 
 
 def test_a_hook_run_through_the_entry_module_is_judged_by_the_module_it_runs() -> None:
@@ -3109,9 +3244,9 @@ def test_a_hook_run_through_the_entry_module_is_judged_by_the_module_it_runs() -
     ⚑ THE CONTROLS: a blocking hook keeps its own module (held), and a name that neither has a
     module nor appears in an `_guarded(...)` call is still the strict reading.
     """
-    assert _declared_script_reads_arming("mikemol-hook-precompact") is False
-    assert _declared_script_reads_arming("mikemol-hook-no-chaining") is True
-    assert _declared_script_reads_arming("mikemol-hook-not-in-entry") is True
+    holds(_declared_script_reads_arming("mikemol-hook-precompact") is False)
+    holds(_declared_script_reads_arming("mikemol-hook-no-chaining") is True)
+    holds(_declared_script_reads_arming("mikemol-hook-not-in-entry") is True)
 
 
 def test_a_launcher_that_reads_an_arming_variable_must_be_armed_inline(tmp_path: Path) -> None:
@@ -3124,7 +3259,7 @@ def test_a_launcher_that_reads_an_arming_variable_must_be_armed_inline(tmp_path:
     (tmp_path / "mikemol-hook-always").write_text("exec true\n", encoding="utf-8")
     armed = _needs_inline_arming('"$P/hooks/bin/mikemol-hook-armed"', [], tmp_path)
     always = _needs_inline_arming('"$P/hooks/bin/mikemol-hook-always"', [], tmp_path)
-    assert (armed, always) == (True, False)
+    That((armed, always)).equals((True, False))
 
 
 _PKG = _DIST / "src" / "mikemol" / "hooks"
@@ -3156,7 +3291,7 @@ def test_a_module_with_no_local_caller_declares_who_consumes_it() -> None:
     # ⚑ THE POPULATION IS DERIVED, not listed. A hand-written module list is the reified-symbol
     # defect this suite was built around; it goes stale the tick a module is added.
     modules = sorted(f for f in _PKG.glob("*.py") if f.stem != "__init__")
-    assert modules, "no modules found; this arm would pass by finding nothing"
+    modules = needed(modules, "no modules found; this arm would pass by finding nothing")
     sources = [f.read_text(encoding="utf-8") for f in _PKG.glob("*.py")]
     sources += [f.read_text(encoding="utf-8") for f in (_DIST / "tests").glob("*.py")]
     orphans: list[str] = []
@@ -3178,9 +3313,12 @@ def test_a_module_with_no_local_caller_declares_who_consumes_it() -> None:
             continue
         if "CONSUMED BY:" not in body:
             orphans.append(name)
-    assert not orphans, (
-        f"module(s) with no local caller and no consumer declaration: {orphans}. "
-        "An import count of zero is not evidence of disuse when peers import a copy."
+    holds(
+        not orphans,
+        (
+            f"module(s) with no local caller and no consumer declaration: {orphans}. "
+            "An import count of zero is not evidence of disuse when peers import a copy."
+        ),
     )
 
 
@@ -3231,22 +3369,30 @@ def test_the_preflight_runs_the_ruff_the_gate_runs() -> None:
     for name, body in (("the gate", gate), ("the pre-flight", preflight)):
         live = [ln for ln in body.splitlines() if not ln.lstrip().startswith("#")]
         offenders = [ln.strip() for ln in live if ".venv/bin/ruff" in ln]
-        assert not offenders, (
-            f"{name} runs a private host-venv ruff again — the two can now disagree, which is "
-            f"what delegating to //<dist>:ruff removed: {offenders}"
+        holds(
+            not offenders,
+            (
+                f"{name} runs a private host-venv ruff again — the two can now disagree, which is "
+                f"what delegating to //<dist>:ruff removed: {offenders}"
+            ),
         )
-    assert ':ruff"' in preflight or ":ruff " in preflight, (
-        "the pre-flight does not reach //<dist>:ruff, so it predicts a check it never runs"
+    needed(
+        ':ruff"' in preflight or ":ruff " in preflight,
+        ("the pre-flight does not reach //<dist>:ruff, so it predicts a check it never runs"),
     )
-    assert "bazel test //..." in gate, (
-        "the gate does not run the suite, so //<dist>:ruff runs nowhere and the pre-flight "
-        "predicts a check the gate has stopped performing"
+    Having(gate).contains(
+        "bazel test //...",
+        (
+            "the gate does not run the suite, so //<dist>:ruff runs nowhere and the pre-flight "
+            "predicts a check the gate has stopped performing"
+        ),
     )
     # ⚑⚑ AND THE EXIT STATUS MUST STILL BE DISCRIMINATED. `||` folds *the checker could not start*
     # into *the gate will refuse this*. bazel exits 3 for a FAILING TEST and 1 for a BUILD failure,
     # so the pre-flight distinguishes them exactly as it did for ruff's 1-vs-2.
-    assert "bazel EXITED" in preflight, (
-        "a checker that failed to RUN must not be reported as a checker that found something"
+    Having(preflight).contains(
+        "bazel EXITED",
+        ("a checker that failed to RUN must not be reported as a checker that found something"),
     )
 
 
@@ -3303,11 +3449,13 @@ def test_a_comment_naming_a_flag_says_whether_it_is_passed() -> None:
         )
     # ⚑ POSITIVE CONTROL ON THE POPULATION, not on the predicate: a glob that stopped matching
     # would make this arm vacuous in the direction that reads as success.
-    assert scanned >= _MIN_SHELL_SCRIPTS, (
-        f"only {scanned} shell script(s) scanned; the population is wrong"
+    holds(
+        scanned >= _MIN_SHELL_SCRIPTS,
+        (f"only {scanned} shell script(s) scanned; the population is wrong"),
     )
-    assert not offenders, "comment(s) asserting a flag the file does not pass:\n  " + "\n  ".join(
-        offenders
+    holds(
+        not offenders,
+        "comment(s) asserting a flag the file does not pass:\n  " + "\n  ".join(offenders),
     )
 
 
@@ -3340,12 +3488,15 @@ def test_the_count_checker_narrows_by_position_not_by_indent_alone() -> None:
     body = _MSGCOUNT.read_text(encoding="utf-8")
     # ⚑ THE POSITIONAL PREDICATE IS THE LOAD-BEARING HALF. Measured: it is what makes a subset
     # count a non-claim, and the arm asserts it rather than the indent that gets the attention.
-    assert "ledger (holds|has)" in body, (
-        "the count must be positioned AS A TOTAL, or a subset count reads as a wrong total"
+    Having(body).contains(
+        "ledger (holds|has)",
+        ("the count must be positioned AS A TOTAL, or a subset count reads as a wrong total"),
     )
     # ⚑ AND THE INDENT EXEMPTION IS SECONDARY, not the mechanism. It is asserted too, because a
     # message that cannot quote the figure it is correcting cannot record a correction at all.
-    assert "grep -vE '^    '" in body, "a message must be able to quote the figure it is correcting"
+    Having(body).contains(
+        "grep -vE '^    '", "a message must be able to quote the figure it is correcting"
+    )
 
 
 _RULECITE = _DIST.parent / "rule_citations.sh"
@@ -3375,23 +3526,27 @@ def test_the_citation_gate_reports_a_figure_that_moves() -> None:
     body = _RULECITE.read_text(encoding="utf-8")
     # ⚑ THE GATE-RAN SIGNAL MUST SURVIVE. Exactly one unconditional stdout line on the pass path,
     # and it must carry the corpus figure rather than only the absence of a citation.
-    assert "rules define" in body, (
-        "the pass line must report the corpus it checked, not only that nothing was cited"
+    Having(body).contains(
+        "rules define",
+        ("the pass line must report the corpus it checked, not only that nothing was cited"),
     )
     # ⚑ AND IT MUST STILL SAY THE SELF-CHECK RAN. A count with no verdict attached is a number;
     # the reader needs to know the arm that could have failed did not.
-    assert "every named one resolves" in body, (
-        "the pass line must report the self-check's verdict, which is the half that can be wrong"
+    Having(body).contains(
+        "every named one resolves",
+        ("the pass line must report the self-check's verdict, which is the half that can be wrong"),
     )
     # ⚑⚑ AND THE VERDICT TEXT MUST FOLLOW THE VERDICT. A first version asserted it unconditionally
     # and was MEASURED contradicting itself: against a corpus naming an undefined rule it printed
     # the dangling reference on stderr, then claimed on stdout that everything resolved. A line
     # that contradicts the finding two lines above it is worse than the constant one it replaced.
-    assert 'if [ "$fail" -eq 0 ]; then' in body, (
-        "the pass line's claim must be conditional on the self-check having passed"
+    Having(body).contains(
+        'if [ "$fail" -eq 0 ]; then',
+        ("the pass line's claim must be conditional on the self-check having passed"),
     )
-    assert "self-check above FAILED" in body, (
-        "a failed self-check must be named on the same stream the pass line uses"
+    Having(body).contains(
+        "self-check above FAILED",
+        ("a failed self-check must be named on the same stream the pass line uses"),
     )
 
 
@@ -3425,14 +3580,17 @@ def test_the_shell_gate_says_what_it_checked() -> None:
     body = _SHELLCHECK_TEST.read_text(encoding="utf-8")
     # ⚑ THE PASS PATH MUST EMIT SOMETHING. Asserting on the string alone would be satisfied by a
     # comment; this asserts the count is interpolated, which only a command can do.
-    assert "shellcheck_test: " in body, "the pass path must be distinguishable from a non-run"
-    assert "$#" in body.split("exec")[0], (
-        "the staged-file count must be read before the exec that replaces this shell"
+    Having(body).contains(
+        "shellcheck_test: ", "the pass path must be distinguishable from a non-run"
+    )
+    Having(body.split("exec")[0]).contains(
+        "$#", ("the staged-file count must be read before the exec that replaces this shell")
     )
     # ⚑⚑ AND IT MUST PRECEDE THE `exec`. After it, this shell no longer exists — a pass line
     # written below the exec is a line that never runs, which is the defect with extra steps.
-    assert body.index("shellcheck_test: checked") < body.index('exec "$sc"'), (
-        "the pass line must be emitted before exec replaces this process"
+    holds(
+        body.index("shellcheck_test: checked") < body.index('exec "$sc"'),
+        ("the pass line must be emitted before exec replaces this process"),
     )
 
 
@@ -3461,7 +3619,9 @@ def test_the_preflight_does_not_hardcode_the_witness_count() -> None:
     # ⚑ POSITIVE CONTROL ON THE POPULATION: a pattern that stopped matching would make the
     # comparison below vacuous in the direction that reads as agreement.
     witnesses: list[str] = pyre.findall(r"^witness ", gate, pyre.MULTILINE)
-    assert witnesses, "no witness invocations found; this arm would pass by finding nothing"
+    witnesses = needed(
+        witnesses, "no witness invocations found; this arm would pass by finding nothing"
+    )
     # ⚑ NO SPELLED-OUT COUNT IN THE PASS LINE. The words are checked rather than digits, because
     # the defect was spelled `nine` and a digit-only check would have read it as clean.
     # ⚑⚑ COMMENTS ARE STRIPPED FIRST, AND THIS ARM FIRED ON ITS OWN CORRECTION TO PROVE IT. The
@@ -3475,9 +3635,12 @@ def test_the_preflight_does_not_hardcode_the_witness_count() -> None:
         r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+domain witness",
         commands,
     )
-    assert not spelled, (
-        f"the preflight hardcodes a witness count {spelled}; the gate invokes "
-        f"{len(witnesses)}, and the figure moves whenever a witness is added"
+    holds(
+        not spelled,
+        (
+            f"the preflight hardcodes a witness count {spelled}; the gate invokes "
+            f"{len(witnesses)}, and the figure moves whenever a witness is added"
+        ),
     )
 
 
@@ -3514,8 +3677,9 @@ def test_no_gate_asserts_a_figure_it_cannot_reach() -> None:
     witness_commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the file must still emit the warning this arm is about, or the
     # assertion below passes because the sentence vanished rather than because it was fixed.
-    assert "write this tree" in witness_commands, (
-        "the concurrent-writer warning must still be emitted; this arm would pass on its absence"
+    Having(witness_commands).contains(
+        "write this tree",
+        ("the concurrent-writer warning must still be emitted; this arm would pass on its absence"),
     )
     # ⚑ NO SESSION COUNT, IN ANY SCRIPT. Only a harness reading can produce it, and only for one
     # instant — `blockers.sh` says so in as many words about peer reachability.
@@ -3534,12 +3698,16 @@ def test_no_gate_asserts_a_figure_it_cannot_reach() -> None:
         counted.extend(f"{script.name}: {m.group(0)}" for m in session_count.finditer(commands))
     # ⚑ FLOOR ON THE POPULATION: a glob that stopped matching would make this vacuous in the
     # direction that reads as success.
-    assert scanned >= _MIN_HARNESS_SCRIPTS, (
-        f"only {scanned} script(s) scanned; the population is wrong"
+    holds(
+        scanned >= _MIN_HARNESS_SCRIPTS,
+        (f"only {scanned} script(s) scanned; the population is wrong"),
     )
-    assert not counted, (
-        f"a gate asserts {counted} — a figure no script can reach, "
-        "since live sessions are a harness reading rather than a fact about the tree"
+    holds(
+        not counted,
+        (
+            f"a gate asserts {counted} — a figure no script can reach, "
+            "since live sessions are a harness reading rather than a fact about the tree"
+        ),
     )
 
 
@@ -3571,13 +3739,14 @@ def test_the_paperkit_arm_names_a_cause_and_carries_a_control() -> None:
     body = _POLL.read_text(encoding="utf-8")
     # ⚑ THE CONTROL: a module known-importable must be probed by the same interpreter, so a
     # failing `import paperkit` is distinguishable from an interpreter that cannot import at all.
-    assert "paperkit: CONTROL" in body, (
-        "the probe must exhibit a known-importable module, or its negative describes the reader"
+    Having(body).contains(
+        "paperkit: CONTROL",
+        ("the probe must exhibit a known-importable module, or its negative describes the reader"),
     )
     # ⚑ AND THE VERDICT MUST NAME WHICH STATE. `unimportable` alone is three findings with three
     # owners collapsed into one word.
-    assert "not installed here" in body, (
-        "the arm must distinguish 'nobody installed it' from 'it is broken'"
+    Having(body).contains(
+        "not installed here", ("the arm must distinguish 'nobody installed it' from 'it is broken'")
     )
 
 
@@ -3611,13 +3780,14 @@ def test_the_census_arm_can_tell_a_failed_read_from_an_empty_one() -> None:
     body = _POLL.read_text(encoding="utf-8")
     # ⚑ THE STATUS MUST BE INSPECTED SOMEWHERE. `2>/dev/null` on every call means the only
     # remaining signal is the exit code, and reading neither leaves the block guessing.
-    assert "READER FAILED" in body, (
-        "a reader that ran and failed must be named, not read as an empty result"
+    Having(body).contains(
+        "READER FAILED", ("a reader that ran and failed must be named, not read as an empty result")
     )
     # ⚑ AND THE GUARD MUST PRECEDE THE READS IT PROTECTS. Placed after, it would describe a
     # verdict the failed read had already produced.
-    assert body.index("READER FAILED") < body.index('sig=$("$md" tables'), (
-        "the guard runs before the first read whose emptiness it explains"
+    holds(
+        body.index("READER FAILED") < body.index('sig=$("$md" tables'),
+        ("the guard runs before the first read whose emptiness it explains"),
     )
 
 
@@ -3652,13 +3822,15 @@ def test_the_island_arm_says_the_dependency_was_inverted() -> None:
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ THE SECTION MUST SAY WHOSE STATE IT IS. Without that a reader takes 32 untracked modules
     # for work this repository is waiting on.
-    assert "not a blocker here" in commands, (
-        "the island section must say it reports a peer's state rather than a blocker of ours"
+    Having(commands).contains(
+        "not a blocker here",
+        ("the island section must say it reports a peer's state rather than a blocker of ours"),
     )
     # ⚑ AND IT MUST NAME THE COMMIT THAT INVERTED IT, so the claim is checkable rather than
     # asserted — a reader can run `git show` and read the decision.
-    assert "6da1021" in commands, (
-        "the inversion must cite the commit that performed it, not merely assert it happened"
+    Having(commands).contains(
+        "6da1021",
+        ("the inversion must cite the commit that performed it, not merely assert it happened"),
     )
 
 
@@ -3690,19 +3862,22 @@ def test_the_ledger_section_distinguishes_deferred_from_resolved() -> None:
     body = _POLL.read_text(encoding="utf-8")
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ THE SECTION MUST NAME ITS STATUS, like the island's — but with the status it actually has.
-    assert "DEFERRED" in commands, (
-        "the ledger section must say it is deferred, not leave a reader to infer a blocker"
+    Having(commands).contains(
+        "DEFERRED",
+        ("the ledger section must say it is deferred, not leave a reader to infer a blocker"),
     )
     # ⚑ AND IT MUST NAME WHAT WOULD END THE DEFERRAL. A deferral with no stated exit is
     # indistinguishable from a thing nobody looked at again.
-    assert "keyway" in commands, (
-        "a deferral must name the question that ends it, or it is a hold nobody revisited"
+    Having(commands).contains(
+        "keyway",
+        ("a deferral must name the question that ends it, or it is a hold nobody revisited"),
     )
     # ⚑ IT MUST NOT CLAIM TO BE RESOLVED. The island's wording is correct there and false here;
     # copying it would report deferred work as done, which is the flattering direction.
     ledger_block = commands.split("membudget ledger")[1].split("=== ")[0]
-    assert "not a blocker here" not in ledger_block, (
-        "the ledger is deferred, not resolved; the island's wording would be a false claim"
+    Having(ledger_block).lacks(
+        "not a blocker here",
+        ("the ledger is deferred, not resolved; the island's wording would be a false claim"),
     )
 
 
@@ -3739,8 +3914,9 @@ def test_the_poll_covers_the_symbols_carried_between_ticks() -> None:
     body = _POLL.read_text(encoding="utf-8")
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ THE SECTION MUST EXIST. A carried symbol with no printed line is one nothing re-derives.
-    assert "carried symbols" in commands, (
-        "the poll must re-derive the symbols carried between ticks, not only filesystem blockers"
+    Having(commands).contains(
+        "carried symbols",
+        ("the poll must re-derive the symbols carried between ticks, not only filesystem blockers"),
     )
     # ⚑ AND IT MUST DERIVE THEM, not list them. A hand-written list of symbol names inside the
     # instrument that exists to refuse hand-written lists is the defect one level out — this
@@ -3755,9 +3931,12 @@ def test_the_poll_covers_the_symbols_carried_between_ticks() -> None:
     # ⚑⚑ THE COMMENT TWO ASSERTIONS BELOW ALREADY RECORDS THIS LESSON, about `inline`, in this same
     # block: *an arm keyed to today's phrasing rather than to what makes the line trustworthy.*
     # It was applied to that assertion and not to this one, and this one broke the same way.
-    assert "REFUSALS.tsv" in commands, (
-        "the refusal record must be READ, not remembered — the poll must open the file rather "
-        "than restate a figure from a previous tick"
+    Having(commands).contains(
+        "REFUSALS.tsv",
+        (
+            "the refusal record must be READ, not remembered — the poll must open the file rather "
+            "than restate a figure from a previous tick"
+        ),
     )
     # ⚑ THE PROPERTY IS THAT THE FIGURE COMES FROM THE SWEEP, not that a particular word appears.
     # This asserted `inline`, a word the repaired line no longer uses — an arm keyed to today's
@@ -3778,9 +3957,12 @@ def test_the_poll_covers_the_symbols_carried_between_ticks() -> None:
     # `disallow_any_expr` refuses an untyped decoder result deciding anything — the claim
     # `payload.py` ships nine warrants about. The type becomes knowable here, so it is stated here.
     selectors: list[str] = pyre.findall(r"-k ([a-z_0-9]+)", commands)
-    assert selectors, (
-        "the poll offers no `-k` selector at all — it once pointed a reader at the sweep's own "
-        "arm, and an advice line that names no route is the half of this the rename broke"
+    selectors = needed(
+        selectors,
+        (
+            "the poll offers no `-k` selector at all — it once pointed a reader at the sweep's own "
+            "arm, and an advice line that names no route is the half of this the rename broke"
+        ),
     )
     names = {
         fn.name
@@ -3790,9 +3972,13 @@ def test_the_poll_covers_the_symbols_carried_between_ticks() -> None:
     # ⚑ SUBSTRING, BECAUSE `-k` IS A SUBSTRING MATCHER — the poll may name a fragment, and what
     # must hold is that pytest would collect SOMETHING, not that the fragment is a whole name.
     dangling = [s for s in selectors if not any(s in name for name in names)]
-    assert not dangling, (
-        f"the poll prints `-k` selector(s) matching no test in this module, so a reader following "
-        f"the advice collects nothing: {sorted(dangling)}"
+    holds(
+        not dangling,
+        (
+            "the poll prints `-k` selector(s) matching no test in this module, so a reader "
+            "following "
+            f"the advice collects nothing: {sorted(dangling)}"
+        ),
     )
 
 
@@ -3838,11 +4024,13 @@ def test_the_accounted_verdict_does_not_assert_a_liveness_the_poll_cannot_read()
     body = _POLL.read_text(encoding="utf-8")
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: both halves must exist, or this arm passes because one vanished.
-    assert "NOT COVERED: peer reachability" in commands, (
-        "the reachability disclaimer must still be emitted; this arm would pass on its absence"
+    Having(commands).contains(
+        "NOT COVERED: peer reachability",
+        ("the reachability disclaimer must still be emitted; this arm would pass on its absence"),
     )
-    assert "ACCOUNTED" in commands, (
-        "the accounted verdict must still be emitted; this arm would pass on its absence"
+    Having(commands).contains(
+        "ACCOUNTED",
+        ("the accounted verdict must still be emitted; this arm would pass on its absence"),
     )
     # ⚑⚑⚑ AND MY FIRST PREDICATE HERE EXAMINED THE WRONG REGION AND REPORTED GREEN. It read
     # `commands.split("ACCOUNTED")[1].split("DROPPED ROW")[0]` — but `ACCOUNTED` occurs TWICE in
@@ -3850,10 +4038,14 @@ def test_the_accounted_verdict_does_not_assert_a_liveness_the_poll_cannot_read()
     # branch, and it ends exactly where the verdict under test begins. A mis-named population,
     # inside the arm written to catch a mis-named claim.
     # ⚑ SO THE KEY IS THE EMITTED SENTENCE, which is unique and is the thing being asserted about.
-    assert "still" not in commands.split("leg here carries a state that explains it")[1][:200], (
-        "the ACCOUNTED verdict claims a surveyor is STILL pending, which is a present-tense fact "
-        "about a live party — precisely the reading this poll declares NOT COVERED. Report the "
-        "document's state without upgrading it to a claim about who is still working"
+    Having(commands.split("leg here carries a state that explains it")[1][:200]).lacks(
+        "still",
+        (
+            "the ACCOUNTED verdict claims a surveyor is STILL pending, which is a present-tense "
+            "fact "
+            "about a live party — precisely the reading this poll declares NOT COVERED. Report the "
+            "document's state without upgrading it to a claim about who is still working"
+        ),
     )
 
 
@@ -3897,8 +4089,9 @@ def test_the_poll_does_not_report_a_ceiling_as_a_measurement() -> None:
     # the repair moved when the label became `vacuity sweep CEILING:` — so the control refused
     # rather than passing on an absence I had just created. Keyed to the two words that survive
     # any honest relabelling, since the label is exactly what this arm expects to change.
-    assert "vacuity sweep" in commands, (
-        "the vacuity line must still be emitted; this arm would pass if it vanished"
+    Having(commands).contains(
+        "vacuity sweep",
+        ("the vacuity line must still be emitted; this arm would pass if it vanished"),
     )
     # ⚑⚑⚑ AND MY FIRST FORM OF THIS ASSERTION WENT VACUOUS THE MOMENT IT PASSED. It read
     # `not (reads_ceiling and "read from the sweep itself" in commands)` — a NEGATIVE keyed to the
@@ -3910,11 +4103,15 @@ def test_the_poll_does_not_report_a_ceiling_as_a_measurement() -> None:
     # a ceiling. A required presence cannot be emptied by deleting prose — which is the difference
     # between an arm that survives its own repair and one that only survived until it worked.
     if "_MAX_UNRESOLVED" in commands:
-        assert "CEILING" in commands, (
-            "the poll greps the hand-typed `_MAX_UNRESOLVED` constant, which is what the sweep "
-            "MAY report rather than what it does, and the printed line does not name it a "
-            "ceiling. Either derive `len(unresolved)`, or label the figure a CEILING so a bound "
-            "is reported as a bound"
+        Having(commands).contains(
+            "CEILING",
+            (
+                "the poll greps the hand-typed `_MAX_UNRESOLVED` constant, which is what the sweep "
+                "MAY report rather than what it does, and the printed line does not name it a "
+                "ceiling. Either derive `len(unresolved)`, or label the figure a CEILING so a "
+                "bound "
+                "is reported as a bound"
+            ),
         )
 
 
@@ -3959,7 +4156,7 @@ def test_the_vacuity_sweep_resolves_an_inline_path_read() -> None:
         ),
         None,
     )
-    assert sweep is not None, "the sweep function was not found; this arm would pass on absence"
+    sweep = present(sweep, "the sweep function was not found; this arm would pass on absence")
     # drop the docstring node, which is where a description of the defect lives
     body = (
         sweep.body[1:]
@@ -3973,8 +4170,8 @@ def test_the_vacuity_sweep_resolves_an_inline_path_read() -> None:
     code = "\n".join(pyast.dump(n) for n in body)
     # ⚑ THE SWEEP MUST ACCOUNT FOR WHAT IT COULD NOT RESOLVE. A count it prints is a count a
     # reader can compare against the poll's, which derives the same figure independently.
-    assert "unresolved" in code, (
-        "the sweep must report the tests it skipped, not drop them silently"
+    Having(code).contains(
+        "unresolved", ("the sweep must report the tests it skipped, not drop them silently")
     )
     # ⚑⚑⚑ AND THE ACCOUNTING IS NO LONGER A CEILING, WHICH IS THE 2026-09-13 REPAIR RATHER THAN A
     # RELAXATION. This asserted `_MAX_UNRESOLVED` was present, because the predecessor RATCHETED
@@ -3986,9 +4183,12 @@ def test_the_vacuity_sweep_resolves_an_inline_path_read() -> None:
     # ⚑⚑ WHAT THE OLD ASSERTION WAS PROTECTING IS KEPT: the skipped population must not grow back
     # silently. It cannot — an unresolved arm now FAILS this check rather than incrementing a
     # tolerance, which is strictly stronger than the ceiling it replaces.
-    assert "population_sweeps" in code, (
-        "the replacement must declare the population-sweep category rather than folding those "
-        "arms into `unresolved`, or a structural shape is counted as debt again"
+    Having(code).contains(
+        "population_sweeps",
+        (
+            "the replacement must declare the population-sweep category rather than folding those "
+            "arms into `unresolved`, or a structural shape is counted as debt again"
+        ),
     )
 
 
@@ -4020,7 +4220,7 @@ def test_every_test_function_count_in_the_harness_sees_a_method() -> None:
     blind: list[str] = []
     for rel in sites:
         target = root / rel
-        assert target.is_file(), f"{rel} does not exist — this arm would fail on plumbing"
+        needed(target.is_file(), f"{rel} does not exist — this arm would fail on plumbing")
         for lineno, line in enumerate(target.read_text(encoding="utf-8").splitlines(), start=1):
             # ⚑ THE COUNTING SITES ARE THE ONES PIPING A `grep` INTO `bc`. A comment mentioning
             # `def test_` is prose about the predicate, not the predicate — the same
@@ -4038,10 +4238,14 @@ def test_every_test_function_count_in_the_harness_sees_a_method() -> None:
             pattern = line.split("'")[1] if line.count("'") >= _QUOTED_PAIR else line
             if pattern.startswith("^def test_"):
                 blind.append(f"{rel}:{lineno}: {line.strip()}")
-    assert not blind, (
-        f"{len(blind)} counting site(s) anchor `def test_` at column 0, so a distribution whose "
-        "tests are class methods counts as ZERO and its empty ledger reads as 1:1:\n  "
-        + "\n  ".join(blind)
+    holds(
+        not blind,
+        (
+            f"{len(blind)} counting site(s) anchor `def test_` at column 0, so a distribution "
+            "whose "
+            "tests are class methods counts as ZERO and its empty ledger reads as 1:1:\n  "
+            + "\n  ".join(blind)
+        ),
     )
 
 
@@ -4093,12 +4297,16 @@ def test_every_warrant_count_in_the_harness_is_anchored() -> None:
                 unanchored.append(f"{name}: {line.strip()}")
     # ⚑ POSITIVE CONTROL ON THE POPULATION: a pattern that stopped matching would make this arm
     # vacuous in the direction that reads as success — no counting sites, nothing to check.
-    assert counting >= _MIN_WARRANT_COUNT_SITES, (
-        f"only {counting} warrant-counting site(s) found; the population is wrong"
+    holds(
+        counting >= _MIN_WARRANT_COUNT_SITES,
+        (f"only {counting} warrant-counting site(s) found; the population is wrong"),
     )
-    assert not unanchored, (
-        "warrant count(s) not anchored to column 0 — these disagree with the gate the moment a "
-        "quoted `@misc{` appears in the ledger:\n  " + "\n  ".join(unanchored)
+    holds(
+        not unanchored,
+        (
+            "warrant count(s) not anchored to column 0 — these disagree with the gate the moment a "
+            "quoted `@misc{` appears in the ledger:\n  " + "\n  ".join(unanchored)
+        ),
     )
 
 
@@ -4133,9 +4341,13 @@ def test_the_test_function_count_survives_a_missing_trailing_newline() -> None:
         for ln in gate.splitlines()
         if not ln.lstrip().startswith("#") and "def test_" in ln and "cat " in ln
     ]
-    assert not catted, (
-        "the gate counts test functions over a concatenation; a file without a trailing newline "
-        f"welds two lines and the count drops: {catted}"
+    holds(
+        not catted,
+        (
+            "the gate counts test functions over a concatenation; a file without a trailing "
+            "newline "
+            f"welds two lines and the count drops: {catted}"
+        ),
     )
     # ⚑ AND IT MUST STILL COUNT THEM — a repair that removed the check would pass the assertion
     # above by deleting the property, which is the vacuity this suite exists to refuse.
@@ -4152,7 +4364,7 @@ def test_the_test_function_count_survives_a_missing_trailing_newline() -> None:
         for ln in gate.splitlines()
         if not ln.lstrip().startswith("#") and ("def test_" in ln or "count_test_functions" in ln)
     ]
-    assert counts, "the gate no longer counts test functions at all, by any means"
+    needed(counts, "the gate no longer counts test functions at all, by any means")
 
 
 def test_two_instruments_counting_one_literal_use_one_predicate() -> None:
@@ -4210,13 +4422,17 @@ def test_two_instruments_counting_one_literal_use_one_predicate() -> None:
                 groups.setdefault(literal.lstrip("^").rstrip("$"), set()).add(literal)
     # ⚑ FLOOR ON THE POPULATION: a regex that stopped matching would make this vacuous in the
     # direction that reads as success — no derivations, no disagreement possible.
-    assert sites >= _MIN_COUNTING_SITES, (
-        f"only {sites} counting derivation(s) found; the population is wrong"
+    holds(
+        sites >= _MIN_COUNTING_SITES,
+        (f"only {sites} counting derivation(s) found; the population is wrong"),
     )
     split = {subject: sorted(pats) for subject, pats in groups.items() if len(pats) > 1}
-    assert not split, (
-        "one quantity counted by two different predicates — they agree only while an accident "
-        f"holds, which is how the last three of these were found: {split}"
+    holds(
+        not split,
+        (
+            "one quantity counted by two different predicates — they agree only while an accident "
+            f"holds, which is how the last three of these were found: {split}"
+        ),
     )
 
 
@@ -4244,9 +4460,12 @@ def test_the_sweeps_ceiling_falls_rather_than_standing() -> None:
     """
     # ⚑ THE CEILING MUST HAVE FALLEN. Asserting a value would fix today's answer; asserting the
     # DIRECTION keeps the constant honest as the evaluator reaches further.
-    assert _MAX_UNRESOLVED < _MAX_UNRESOLVED_WAS, (
-        f"the ceiling stands at {_MAX_UNRESOLVED}, unchanged from {_MAX_UNRESOLVED_WAS}; "
-        "a ceiling over a static population is a constant nobody reads twice"
+    holds(
+        _MAX_UNRESOLVED < _MAX_UNRESOLVED_WAS,
+        (
+            f"the ceiling stands at {_MAX_UNRESOLVED}, unchanged from {_MAX_UNRESOLVED_WAS}; "
+            "a ceiling over a static population is a constant nobody reads twice"
+        ),
     )
     # ⚑⚑⚑ AND THE EVALUATOR MUST BE CALLED, NOT MERELY PRESENT — THIS ARM SHIPPED THE DEFECT IT
     # NAMES. It asserted `"_resolve_path" in body`, which the evaluator's OWN `def` line satisfies
@@ -4267,9 +4486,13 @@ def test_the_sweeps_ceiling_falls_rather_than_standing() -> None:
         and call.func.id == "_resolve_path"
         and fn.name != "_resolve_path"
     }
-    assert callers, (
-        "`_resolve_path` is defined and called by nothing but itself — the ceiling may only fall "
-        "because more paths RESOLVE, and an evaluator nobody invokes resolves none of them"
+    needed(
+        callers,
+        (
+            "`_resolve_path` is defined and called by nothing but itself — the ceiling may only "
+            "fall "
+            "because more paths RESOLVE, and an evaluator nobody invokes resolves none of them"
+        ),
     )
 
 
@@ -4316,7 +4539,7 @@ def test_the_sweep_states_the_share_of_arms_it_covers() -> None:
         ),
         None,
     )
-    assert sweep is not None, "the sweep function was not found; this arm would pass on absence"
+    sweep = present(sweep, "the sweep function was not found; this arm would pass on absence")
     statements = (
         sweep.body[1:]
         if (
@@ -4336,9 +4559,12 @@ def test_the_sweep_states_the_share_of_arms_it_covers() -> None:
     # unresolved it refuses on. That is the same claim discharged by members rather than by a
     # cardinality — this suite's own rule, applied to the arm that asked for the scope statement.
     for category in ("asserting", "population_sweeps", "unresolved"):
-        assert category in code, (
-            f"the sweep does not name its `{category}` category; a check that states its scope "
-            f"as a number rather than as members reads as covering the whole"
+        Having(code).contains(
+            category,
+            (
+                f"the sweep does not name its `{category}` category; a check that states its scope "
+                f"as a number rather than as members reads as covering the whole"
+            ),
         )
     # ⚑ AND THE SHARE MUST BE DERIVED, not asserted: a written figure is the hand-written
     # population this module exists to refuse, one level in.
@@ -4347,9 +4573,12 @@ def test_the_sweep_states_the_share_of_arms_it_covers() -> None:
     # enumerated by name, so there is no figure to derive and none to write down. What this line
     # now holds is that no hand-typed threshold crept back in beside them.
     for typed in ("_SWEEP_COVERS_ARMS", "_MIN_SWEPT", "_MAX_UNRESOLVED"):
-        assert typed not in code, (
-            f"`{typed}` is back in the resolver — a hand-typed threshold over a population the "
-            f"check enumerates by name is the figure this repair removed"
+        Having(code).lacks(
+            typed,
+            (
+                f"`{typed}` is back in the resolver — a hand-typed threshold over a population the "
+                f"check enumerates by name is the figure this repair removed"
+            ),
         )
 
 
@@ -4374,13 +4603,18 @@ def test_the_brief_states_what_homing_grants_and_what_it_does_not() -> None:
     """
     brief = _BRIEF.read_text(encoding="utf-8")
     # ⚑ HOSTING IS GRANTED IN WRITING, so a peer need not ask a session that may not be running.
-    assert "may host a run file" in brief, (
-        "the brief must state the homing grant; precedent is what a peer has to guess at"
+    Having(brief).contains(
+        "may host a run file",
+        ("the brief must state the homing grant; precedent is what a peer has to guess at"),
     )
     # ⚑ AND THE LIMIT IS STATED WITH IT. A grant whose boundary is unwritten reads as unlimited to
     # whoever needs it to be — the shape this repository refuses in its own gates.
-    assert "does not transfer ownership" in brief, (
-        "hosting and owning are different permissions; the brief must not let one imply the other"
+    Having(brief).contains(
+        "does not transfer ownership",
+        (
+            "hosting and owning are different permissions; the brief must not let one imply the "
+            "other"
+        ),
     )
 
 
@@ -4412,9 +4646,13 @@ def test_the_poll_does_not_carry_a_self_raised_decision_as_blocked() -> None:
     # ⚑ A CARRIED OPERATOR DECISION MUST NAME ITS PETITIONER. Without one, a measurement I
     # promoted and a request someone made are byte-identical in the symbol set — and one of them
     # is not blocked at all.
-    assert "raised by" in commands, (
-        "an operator decision the poll carries must name who raised it; a self-raised measurement "
-        "promoted to a decision is indistinguishable from a request nobody made"
+    Having(commands).contains(
+        "raised by",
+        (
+            "an operator decision the poll carries must name who raised it; a self-raised "
+            "measurement "
+            "promoted to a decision is indistinguishable from a request nobody made"
+        ),
     )
 
 
@@ -4442,8 +4680,9 @@ def test_the_roster_count_derives_the_apex_row_rather_than_assuming_it() -> None
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ THE APEX ROW MUST BE COUNTED, NOT ASSUMED. A literal `- 1` is a claim about every §R this
     # poll will ever read, made from the four its author had seen.
-    assert "grep -ci apex" in commands, (
-        "the apex row must be derived from the roster, not subtracted as a constant"
+    Having(commands).contains(
+        "grep -ci apex",
+        ("the apex row must be derived from the roster, not subtracted as a constant"),
     )
 
 
@@ -4475,9 +4714,12 @@ def test_the_apex_probe_reads_a_column_rather_than_grepping_a_phrase() -> None:
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ THE PROBE MUST READ THE ROSTER ROW, not the file. `rows --col` names a position; a phrase
     # names a wording that every correction reproduces.
-    assert "--col 1 --starts" in commands, (
-        "the apex slot must be read by column position, not by grepping a phrase that survives "
-        "in the record of its own removal"
+    Having(commands).contains(
+        "--col 1 --starts",
+        (
+            "the apex slot must be read by column position, not by grepping a phrase that survives "
+            "in the record of its own removal"
+        ),
     )
 
 
@@ -4518,11 +4760,13 @@ def test_asserted_comparisons_print_both_operands() -> None:
     # ⚑ SPLIT, AND PT018 IS RIGHT FOR THIS ARM'S OWN REASON: a composite assertion reports that the
     # conjunction failed without saying WHICH conjunct — a verdict with a hidden operand, which is
     # the exact defect this arm exists to forbid. The checker caught me writing it here.
-    assert "ACCOUNTED:" in commands, (
-        "the accounted-for verdict must still be emitted; this arm would pass on its absence"
+    Having(commands).contains(
+        "ACCOUNTED:",
+        ("the accounted-for verdict must still be emitted; this arm would pass on its absence"),
     )
-    assert "DROPPED ROW:" in commands, (
-        "the dropped-row verdict must still be emitted; this arm would pass on its absence"
+    Having(commands).contains(
+        "DROPPED ROW:",
+        ("the dropped-row verdict must still be emitted; this arm would pass on its absence"),
     )
     # ⚑⚑⚑ THE OPERANDS ARE DERIVED FROM THE COMPARISON, NOT HARDCODED — and this arm learned that
     # by going red for the wrong reason. It asserted the literal `$_elsewhere`, so when the left
@@ -4548,7 +4792,9 @@ def test_asserted_comparisons_print_both_operands() -> None:
     # condition to the next verdict line rather than by index.
     lines = commands.splitlines()
     conds = [i for i, ln in enumerate(lines) if '" -ge "' in ln]
-    assert conds, "the poll must still assert a `-ge` comparison; this arm needs one to read"
+    conds = needed(
+        conds, "the poll must still assert a `-ge` comparison; this arm needs one to read"
+    )
     checked = 0
     for at in conds:
         ge = pyre.search(r"\$\{(_\w+):-0\}\"\s+-ge\s+\"\$\{(_\w+):-0\}", lines[at])
@@ -4556,24 +4802,32 @@ def test_asserted_comparisons_print_both_operands() -> None:
             continue
         left, right = ge.group(1), ge.group(2)
         verdict = next((ln for ln in lines[at:] if "ACCOUNTED" in ln or "DROPPED ROW:" in ln), None)
-        assert verdict is not None, (
-            f"the comparison `{left} >= {right}` guards no verdict line: {lines[at].strip()}"
+        verdict = present(
+            verdict,
+            (f"the comparison `{left} >= {right}` guards no verdict line: {lines[at].strip()}"),
         )
         for operand in (left, right):
-            assert f"${operand}" in verdict, (
-                f"the verdict asserts `{left} >= {right}` but does not print "
-                f"its operand ${operand}: {verdict.strip()}"
+            Having(verdict).contains(
+                f"${operand}",
+                (
+                    f"the verdict asserts `{left} >= {right}` but does not print "
+                    f"its operand ${operand}: {verdict.strip()}"
+                ),
             )
         checked += 1
     # ⚑ A FLOOR, so a regex that stopped matching cannot report zero failures vacuously.
-    assert checked == len(conds), (
-        f"{len(conds)} `-ge` comparison(s) in the poll and only {checked} were readable — an "
-        "unread comparison is an unchecked one"
+    That(checked).equals(
+        len(conds),
+        (
+            f"{len(conds)} `-ge` comparison(s) in the poll and only {checked} were readable — an "
+            "unread comparison is an unchecked one"
+        ),
     )
     # ⚑ AND THE GAP IS PRINTED AS ITS OWN DERIVATION, so a reader can check the subtraction rather
     # than accept a difference. `roster` and `n_head` are the two facts it comes from.
-    assert "$_gap = roster $roster - HEAD legs $n_head" in commands, (
-        "the gap must be printed with the subtraction that produced it, not as a bare number"
+    Having(commands).contains(
+        "$_gap = roster $roster - HEAD legs $n_head",
+        ("the gap must be printed with the subtraction that produced it, not as a bare number"),
     )
 
 
@@ -4605,22 +4859,32 @@ def test_roster_mark_is_read_from_a_cell_not_a_substring() -> None:
     body = _POLL.read_text(encoding="utf-8")
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the roster diagnosis must still run, or every assertion below is vacuous.
-    assert "§S DESCRIBES" in commands, (
-        "the roster diagnosis must still be emitted; this arm would pass on its absence"
+    Having(commands).contains(
+        "§S DESCRIBES",
+        ("the roster diagnosis must still be emitted; this arm would pass on its absence"),
     )
     # ⚑ THE MARK IS READ AS A COLUMN DECLARATION.
-    assert "--col 1 --starts 'filed elsewhere'" in commands, (
-        "the roster mark must be counted as a column-1 declaration, not as a substring anywhere "
-        "in the section — prose explaining the mark is not a surveyor"
+    Having(commands).contains(
+        "--col 1 --starts 'filed elsewhere'",
+        (
+            "the roster mark must be counted as a column-1 declaration, not as a substring "
+            "anywhere "
+            "in the section — prose explaining the mark is not a surveyor"
+        ),
     )
     # ⚑ NO SUBSTRING COUNT OF THE MARK SURVIVES ANYWHERE IN THE POLL.
-    assert "grep -ciE 'filed elsewhere'" not in commands, (
-        "a substring count of the roster mark counts the prose that explains it"
+    Having(commands).lacks(
+        "grep -ciE 'filed elsewhere'",
+        ("a substring count of the roster mark counts the prose that explains it"),
     )
     # ⚑ THE THIRD OUTCOME EXISTS. A reader that cannot settle the question must say so rather than
     # report a dropped row, which would be a statement about the reader dressed as a finding.
-    assert "UNADJUDICATED:" in commands, (
-        "a census whose mark this reader cannot parse must report UNADJUDICATED, not a dropped row"
+    Having(commands).contains(
+        "UNADJUDICATED:",
+        (
+            "a census whose mark this reader cannot parse must report UNADJUDICATED, not a dropped "
+            "row"
+        ),
     )
 
 
@@ -4653,28 +4917,38 @@ def test_the_roster_gap_is_compared_against_every_state_not_only_the_mark() -> N
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the verdict branches must still exist, or every assertion below passes
     # because the arm vanished rather than because it improved.
-    assert "ACCOUNTED:" in commands, (
-        "the accounted verdict must still be emitted; this arm would pass on its absence"
+    Having(commands).contains(
+        "ACCOUNTED:",
+        ("the accounted verdict must still be emitted; this arm would pass on its absence"),
     )
-    assert "DROPPED ROW:" in commands, (
-        "the dropped-row verdict must still be emitted; this arm would pass on its absence"
+    Having(commands).contains(
+        "DROPPED ROW:",
+        ("the dropped-row verdict must still be emitted; this arm would pass on its absence"),
     )
     # ⚑ THE COMPARISON IS AGAINST THE UNION OF STATES, NOT THE MARK ALONE.
-    assert '"${_accounted:-0}" -ge "${_gap:-0}"' in commands, (
-        "the gap must be compared against every state that explains an absence, not against "
-        "`filed elsewhere` alone — a pending or declined party is not a dropped row"
+    Having(commands).contains(
+        '"${_accounted:-0}" -ge "${_gap:-0}"',
+        (
+            "the gap must be compared against every state that explains an absence, not against "
+            "`filed elsewhere` alone — a pending or declined party is not a dropped row"
+        ),
     )
     # ⚑ EACH STATE IS READ AS A COLUMN DECLARATION, so prose describing a state is not a party.
     for state in ("accepted", "scoped decline", "not yet filed"):
-        assert f"--col 1 --starts '{state}'" in commands, (
-            f"the {state!r} state must be counted as a column-1 declaration"
+        Having(commands).contains(
+            f"--col 1 --starts '{state}'",
+            (f"the {state!r} state must be counted as a column-1 declaration"),
         )
     # ⚑ AND THE COMPOSITION IS PRINTED, so a reader can check the sum rather than accept a total.
-    assert (
-        "$_accounted = $_elsewhere filed + $_pending pending "
-        "+ $_declined declined + $_notyet not-yet"
-    ) in commands, (
-        "the accounted total must be printed with the states that compose it, not as a bare number"
+    Having(commands).contains(
+        (
+            "$_accounted = $_elsewhere filed + $_pending pending "
+            "+ $_declined declined + $_notyet not-yet"
+        ),
+        (
+            "the accounted total must be printed with the states that compose it, not as a bare "
+            "number"
+        ),
     )
 
 
@@ -4705,23 +4979,35 @@ def test_a_partitions_terms_and_total_come_from_different_measurements() -> None
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the partition must still be computed, or every assertion below passes
     # because the arm vanished rather than because it gained a second source.
-    assert "_accounted=$((" in commands, (
-        "the state partition must still be summed; this arm would pass on its absence"
+    Having(commands).contains(
+        "_accounted=$((",
+        ("the state partition must still be summed; this arm would pass on its absence"),
     )
     # ⚑ THE TOTAL COMES FROM THE TABLE, NOT FROM THE TERMS.
-    assert '_rows=$("$md" tables "$census"' in commands, (
-        "the §S row count must be measured from the table itself — a total summed from the same "
-        "probes that produced the terms cannot disagree with them"
+    Having(commands).contains(
+        '_rows=$("$md" tables "$census"',
+        (
+            "the §S row count must be measured from the table itself — a total summed from the "
+            "same "
+            "probes that produced the terms cannot disagree with them"
+        ),
     )
     # ⚑ AND THE REMAINDER IS PRINTED, so a vocabulary gap is visible rather than absorbed into 0.
-    assert "carry a state these probes do not name" in commands, (
-        "the rows the probes could not classify must be reported; absorbing them into a zero is "
-        "what made four agreeing terms look like a measurement"
+    Having(commands).contains(
+        "carry a state these probes do not name",
+        (
+            "the rows the probes could not classify must be reported; absorbing them into a zero "
+            "is "
+            "what made four agreeing terms look like a measurement"
+        ),
     )
     # ⚑ THE ALL-ZERO CASE IS ITS OWN VERDICT, ahead of the others, because it explains them.
-    assert "UNCLASSIFIED:" in commands, (
-        "a §S holding rows where none classified must say so rather than report a downstream "
-        "figure that is 0 for that one reason"
+    Having(commands).contains(
+        "UNCLASSIFIED:",
+        (
+            "a §S holding rows where none classified must say so rather than report a downstream "
+            "figure that is 0 for that one reason"
+        ),
     )
 
 
@@ -4754,18 +5040,25 @@ def test_an_unmatched_state_says_whether_the_census_declared_it() -> None:
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the residue must still be computed, or the diagnosis below is attached
     # to nothing and this arm passes on the absence of its own subject.
-    assert "_unmatched=$((" in commands, (
-        "the unclassified residue must still be computed; this arm would pass on its absence"
+    Having(commands).contains(
+        "_unmatched=$((",
+        ("the unclassified residue must still be computed; this arm would pass on its absence"),
     )
     # ⚑ THE DECLARATION IS LOOKED FOR, in the census rather than in this script.
-    assert "'state | means'" in commands, (
-        "the arm must detect whether the census publishes its own state vocabulary — a residue "
-        "against a published list is a different fact from a residue against no list"
+    Having(commands).contains(
+        "'state | means'",
+        (
+            "the arm must detect whether the census publishes its own state vocabulary — a residue "
+            "against a published list is a different fact from a residue against no list"
+        ),
     )
     # ⚑ AND THE TWO CASES ARE REPORTED DIFFERENTLY.
-    assert "the vocabulary is declared and unread" in commands, (
-        "an unmatched row in a census that declares its states must say so; collapsing it with "
-        "the undeclared case hides which repair is owed"
+    Having(commands).contains(
+        "the vocabulary is declared and unread",
+        (
+            "an unmatched row in a census that declares its states must say so; collapsing it with "
+            "the undeclared case hides which repair is owed"
+        ),
     )
 
 
@@ -4794,13 +5087,17 @@ def test_the_poll_reads_each_census_against_its_own_declared_vocabulary() -> Non
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the reader-relative residue must still be reported, or this arm passes
     # because the pair collapsed to one reading rather than because both are printed.
-    assert "carry a state these probes do not name" in commands, (
-        "the reader-relative residue must still be emitted; this arm would pass on its absence"
+    Having(commands).contains(
+        "carry a state these probes do not name",
+        ("the reader-relative residue must still be emitted; this arm would pass on its absence"),
     )
     # ⚑ THE MODE IS ACTUALLY INVOKED, not merely available.
-    assert '"$md" classify "$census"' in commands, (
-        "the poll must read each census against the vocabulary that census publishes — a mode "
-        "with no caller is a component whose own packager does not use it"
+    Having(commands).contains(
+        '"$md" classify "$census"',
+        (
+            "the poll must read each census against the vocabulary that census publishes — a mode "
+            "with no caller is a component whose own packager does not use it"
+        ),
     )
     # ⚑ AND THE DOCUMENT-RELATIVE READING IS PRINTED BESIDE THE READER-RELATIVE ONE.
     # ⚑⚑ THE LITERAL MOVED WHEN THE READING WAS LIFTED OUT OF THE DIVERGENCE BRANCH: the phrase
@@ -4808,14 +5105,21 @@ def test_the_poll_reads_each_census_against_its_own_declared_vocabulary() -> Non
     # only the diverging ones. **The behaviour this arm asserts was strengthened and its string
     # changed**, so it went red on an improvement — the correct direction, and caught twice in one
     # run, here and by the vacuity sweep reporting the literal absent from the file this arm reads.
-    assert "§S vocabulary:" in commands, (
-        "the document-relative count must be printed; where it disagrees with the probes is the "
-        "only place a state used-but-never-declared can show up"
+    Having(commands).contains(
+        "§S vocabulary:",
+        (
+            "the document-relative count must be printed; where it disagrees with the probes is "
+            "the "
+            "only place a state used-but-never-declared can show up"
+        ),
     )
     # ⚑ A CENSUS THAT PUBLISHES NOTHING IS SAID SO, rather than reported as a residue of zero.
-    assert "publishes no state|means table" in commands, (
-        "a census with no vocabulary cannot be read against one, and that is a fact about the "
-        "document rather than a clean result"
+    Having(commands).contains(
+        "publishes no state|means table",
+        (
+            "a census with no vocabulary cannot be read against one, and that is a fact about the "
+            "document rather than a clean result"
+        ),
     )
 
 
@@ -4848,12 +5152,14 @@ def test_the_vocabulary_reading_is_not_gated_on_the_divergence_branch() -> None:
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the divergence diagnosis must still exist, or this arm passes because the
     # branch vanished rather than because the reading was lifted out of it.
-    assert "§S DESCRIBES" in commands, (
-        "the divergence diagnosis must still be emitted; this arm would pass on its absence"
+    Having(commands).contains(
+        "§S DESCRIBES",
+        ("the divergence diagnosis must still be emitted; this arm would pass on its absence"),
     )
     # ⚑ THE READING IS EMITTED UNCONDITIONALLY FOR ANY CENSUS WITH A §S.
-    assert "§S vocabulary:" in commands, (
-        "the vocabulary reading must run for every census with a §S, not only diverging ones"
+    Having(commands).contains(
+        "§S vocabulary:",
+        ("the vocabulary reading must run for every census with a §S, not only diverging ones"),
     )
     # ⚑ THE FINDER IS A PREDICATE OVER TWO COLUMNS, not an enumeration of header spellings.
     # ⚑⚑ THE NOUN CLASS HERE WAS `(surveyor|party)` AND THE SIBLING SITE'S WAS
@@ -4862,14 +5168,21 @@ def test_the_vocabulary_reading_is_not_gated_on_the_divergence_branch() -> None:
     # That is why `test_every_status_table_finder_uses_one_signature` asserts over the SET of
     # spellings rather than the presence of any one: a per-site literal is exactly the shape that
     # let four finders drift into two rules while every arm stayed green.
-    assert "(party|surveyor|repo|leg) \\| (status|state)( \\||$)" in commands, (
-        "the §S table must be found by shape — a party column then a state column — rather than "
-        "by a hand-written list of header spellings that misses the next census"
+    Having(commands).contains(
+        "(party|surveyor|repo|leg) \\| (status|state)( \\||$)",
+        (
+            "the §S table must be found by shape — a party column then a state column — rather "
+            "than "
+            "by a hand-written list of header spellings that misses the next census"
+        ),
     )
     # ⚑ AND THE NO-VOCABULARY CASE STILL SPEAKS, so silence never stands for either answer.
-    assert "publishes no state|means table" in commands, (
-        "a census with no vocabulary must say so; a census that prints nothing is "
-        "indistinguishable from one this reader never reached"
+    Having(commands).contains(
+        "publishes no state|means table",
+        (
+            "a census with no vocabulary must say so; a census that prints nothing is "
+            "indistinguishable from one this reader never reached"
+        ),
     )
 
 
@@ -4904,23 +5217,35 @@ def test_the_witness_reads_bazels_artifact_not_its_exit_status() -> None:
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the control gate must still exist, or this arm passes because the check
     # was deleted rather than because it reads the right thing.
-    assert "CONTROL FAILED" in commands, (
-        "the pre-probe control must still be emitted; this arm would pass on its absence"
+    Having(commands).contains(
+        "CONTROL FAILED",
+        ("the pre-probe control must still be emitted; this arm would pass on its absence"),
     )
     # ⚑ THE VERDICT COMES FROM WHAT BAZEL SAID.
-    assert "Build completed successfully" in commands, (
-        "green must require bazel's own success line — a nonzero status with no failure reported "
-        "is an infrastructure fault, not a red target"
+    Having(commands).contains(
+        "Build completed successfully",
+        (
+            "green must require bazel's own success line — a nonzero status with no failure "
+            "reported "
+            "is an infrastructure fault, not a red target"
+        ),
     )
     # ⚑ AND FROM A TEST TALLY, so a build that succeeds while running no tests is not green.
-    assert "test passes" in commands, (
-        "green must also require a test tally; a successful build that ran nothing is not a "
-        "passing suite"
+    Having(commands).contains(
+        "test passes",
+        (
+            "green must also require a test tally; a successful build that ran nothing is not a "
+            "passing suite"
+        ),
     )
     # ⚑ NO DECISION SITE READS THE BARE STATUS ANY MORE.
-    assert 'bazel test "$target" >/dev/null 2>&1' not in commands, (
-        "no decision may rest on bazel's exit status alone — that is the defect this file's own "
-        "comments warn about twice, committed in the code between them"
+    Having(commands).lacks(
+        'bazel test "$target" >/dev/null 2>&1',
+        (
+            "no decision may rest on bazel's exit status alone — that is the defect this file's "
+            "own "
+            "comments warn about twice, committed in the code between them"
+        ),
     )
     # ⚑⚑⚑ THE TEST-TALLY CONJUNCT IS SOUND ONLY BECAUSE THE FUNCTION FIXES ITS OWN INVOCATION.
     # `linux-sources` measured, on their box with BES pointed at a discard port, that `bazel build`
@@ -4935,15 +5260,23 @@ def test_the_witness_reads_bazels_artifact_not_its_exit_status() -> None:
     fn_start = commands.index("_bazel_green() {")
     fn_end = commands.index("\n}", fn_start)
     fn_body = commands[fn_start:fn_end]
-    assert 'bazel test "$1"' in fn_body, (
-        "`_bazel_green` must issue `bazel test` INSIDE itself — the test-tally conjunct is only "
-        "sound while the function cannot be handed a build target, and that property lives in the "
-        "invocation being fixed here rather than passed in by a caller"
+    Having(fn_body).contains(
+        'bazel test "$1"',
+        (
+            "`_bazel_green` must issue `bazel test` INSIDE itself — the test-tally conjunct is "
+            "only "
+            "sound while the function cannot be handed a build target, and that property lives in "
+            "the "
+            "invocation being fixed here rather than passed in by a caller"
+        ),
     )
-    assert "bazel build" not in fn_body, (
-        "`_bazel_green` must never issue `bazel build` — a build prints no test tally, so the "
-        "tally conjunct would return 1 over a green build with a dead sink, which is the exact "
-        "false red this predicate was written to prevent"
+    Having(fn_body).lacks(
+        "bazel build",
+        (
+            "`_bazel_green` must never issue `bazel build` — a build prints no test tally, so the "
+            "tally conjunct would return 1 over a green build with a dead sink, which is the exact "
+            "false red this predicate was written to prevent"
+        ),
     )
 
 
@@ -4995,13 +5328,20 @@ def test_no_conventional_under_declaration_survives_in_this_tree() -> None:
         and isinstance(node.func, pyast.Attribute)
         and node.func.attr == "resolve"
     ]
-    assert any_resolve, (
-        "the AST reader found no `.resolve()` call of any kind — its zero for the escaping form "
-        "would be a fact about the reader, not about this module"
+    needed(
+        any_resolve,
+        (
+            "the AST reader found no `.resolve()` call of any kind — its zero for the escaping "
+            "form "
+            "would be a fact about the reader, not about this module"
+        ),
     )
-    assert not live, (
-        f"`__file__`.resolve() escapes the runfiles tree back to the working copy; live at "
-        f"line(s) {live}"
+    holds(
+        not live,
+        (
+            f"`__file__`.resolve() escapes the runfiles tree back to the working copy; live at "
+            f"line(s) {live}"
+        ),
     )
 
 
@@ -5036,9 +5376,13 @@ def test_every_warrant_check_resolves_to_a_test_that_exists() -> None:
     hits: list[tuple[str, str]] = [(m.group(1), m.group(2)) for m in checks.finditer(body)]
     # ⚑ POSITIVE CONTROL: the reader must find checks at all, or its zero failures below is a
     # statement about the regex rather than about the corpus.
-    assert len(hits) >= _MIN_RESOLVABLE_CHECKS, (
-        f"only {len(hits)} check(s) parsed from warrants.bib; the resolver is reading the wrong "
-        f"shape and every verdict below would be vacuous"
+    holds(
+        len(hits) >= _MIN_RESOLVABLE_CHECKS,
+        (
+            f"only {len(hits)} check(s) parsed from warrants.bib; the resolver is reading the "
+            "wrong "
+            f"shape and every verdict below would be vacuous"
+        ),
     )
     known: dict[str, set[str]] = {}
     unresolved: list[str] = []
@@ -5056,9 +5400,12 @@ def test_every_warrant_check_resolves_to_a_test_that_exists() -> None:
             }
         if known[module] and func not in known[module]:
             unresolved.append(f"{module} defines no {func}")
-    assert not unresolved, (
-        "warrant check(s) address a test that does not exist — the 1:1 count cannot see this:\n  "
-        + "\n  ".join(unresolved)
+    holds(
+        not unresolved,
+        (
+            "warrant check(s) address a test that does not exist — the 1:1 count cannot see "
+            "this:\n  " + "\n  ".join(unresolved)
+        ),
     )
 
 
@@ -5089,9 +5436,12 @@ def test_a_census_this_repo_hosts_declares_the_vocabulary_its_own_status_uses() 
     ]
     # ⚑ POSITIVE CONTROL: an empty population would pass this arm vacuously, and the predicate
     # is a phrase a future edit could reword. Assert the population is non-empty and name it.
-    assert hosted, (
-        "no census in findings/ marks a host — either mtools hosts none (then this arm is "
-        "vacuous and should be deleted) or the `hosts this file` phrase was reworded"
+    hosted = needed(
+        hosted,
+        (
+            "no census in findings/ marks a host — either mtools hosts none (then this arm is "
+            "vacuous and should be deleted) or the `hosts this file` phrase was reworded"
+        ),
     )
     undeclared = []
     for path in hosted:
@@ -5099,17 +5449,25 @@ def test_a_census_this_repo_hosts_declares_the_vocabulary_its_own_status_uses() 
         # `hooks` cannot import `mdstruct` — they are separate distributions, and that separation
         # is what makes the subprocess the honest read rather than a workaround.
         proc = runproc.run([str(_CITATION_GATE_READER), "tables", str(path)])
-        assert proc.returncode == 0, (
-            f"the reader failed on {path.name} (rc={proc.returncode}) — a reader that did not "
-            f"run cannot report an absence:\n{proc.stderr}"
+        That(proc.returncode).equals(
+            0,
+            (
+                f"the reader failed on {path.name} (rc={proc.returncode}) — a reader that did not "
+                f"run cannot report an absence:\n{proc.stderr}"
+            ),
         )
         if not pyre.search(r"state \| means", proc.stdout):
             undeclared.append(path.name)
-    assert not undeclared, (
-        f"{len(undeclared)} of {len(hosted)} census(es) this repo HOSTS publish no `state | means` "
-        "table, so their §S cannot be read against their own declarations and a mark that names a "
-        "destination is indistinguishable from one that names a filed leg:\n  "
-        + "\n  ".join(undeclared)
+    holds(
+        not undeclared,
+        (
+            f"{len(undeclared)} of {len(hosted)} census(es) this repo HOSTS publish no `state | "
+            "means` "
+            "table, so their §S cannot be read against their own declarations and a mark that "
+            "names a "
+            "destination is indistinguishable from one that names a filed leg:\n  "
+            + "\n  ".join(undeclared)
+        ),
     )
 
 
@@ -5143,9 +5501,12 @@ def test_the_classifiers_count_is_printed_and_not_merely_computed() -> None:
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the classifier must still be CALLED, or this arm passes because the
     # second reading was deleted rather than because its result reached the reader.
-    assert 'classify "$census"' in commands, (
-        "the document-relative classification must still be measured; this arm would pass on "
-        "its absence"
+    Having(commands).contains(
+        'classify "$census"',
+        (
+            "the document-relative classification must still be measured; this arm would pass on "
+            "its absence"
+        ),
     )
     # ⚑⚑ AND THE COUNT MUST REACH AN `echo`. A variable assigned and never emitted is invisible
     # to every reader of the poll, which is the only interface this script has.
@@ -5159,9 +5520,13 @@ def test_the_classifiers_count_is_printed_and_not_merely_computed() -> None:
     # with `echo` reads the script's line breaks rather than its statements, which is the same
     # header-versus-body error this file records about table readers. Joined first.
     joined = commands.replace("\\\n", " ")
-    assert any("SECOND source" in ln and "echo" in ln for ln in joined.splitlines()), (
-        "no echo reports a second source — a reader then sees only the four hand-written prefix "
-        "terms, which is the partition whose terms share one query"
+    needed(
+        any("SECOND source" in ln and "echo" in ln for ln in joined.splitlines()),
+        (
+            "no echo reports a second source — a reader then sees only the four hand-written "
+            "prefix "
+            "terms, which is the partition whose terms share one query"
+        ),
     )
 
 
@@ -5196,8 +5561,9 @@ def test_the_second_source_is_not_gated_on_the_divergence_branch() -> None:
     # ⚑ POSITIVE CONTROL: the branch this arm reasons about must still exist, or the assertion
     # passes because the structure changed rather than because the line was hoisted.
     branch = [i for i, ln in enumerate(lines) if '"${n_head:-0}" -ne "${roster:-0}"' in ln]
-    assert len(branch) == 1, (
-        f"the divergence branch must exist exactly once to anchor this arm; found {len(branch)}"
+    That(len(branch)).equals(
+        1,
+        (f"the divergence branch must exist exactly once to anchor this arm; found {len(branch)}"),
     )
     # ⚑ THE EMISSION IS FOUND BY ITS TEXT, NOT BY THE VERB'S LINE. This poll wraps `echo`s with
     # `\`, so the reported string sits on the line after the verb; keying on a line that STARTS
@@ -5208,20 +5574,29 @@ def test_the_second_source_is_not_gated_on_the_divergence_branch() -> None:
     emit = [
         i for i, ln in enumerate(lines) if "SECOND source" in ln and not ln.lstrip().startswith("#")
     ]
-    assert emit, "the second source must still be emitted; this arm would pass on its absence"
+    emit = needed(
+        emit, "the second source must still be emitted; this arm would pass on its absence"
+    )
     # ⚑ EVERY EMISSION OF IT MUST SIT BELOW THE BRANCH, not merely one of them. Asserting that
     # SOME line is reachable is what let the regression through: the previous arm required the
     # value to reach AN echo, and it did — an unreachable one.
-    assert min(emit) > branch[0], (
-        f"a second-source emission (line {min(emit) + 1}) sits inside the divergence branch "
-        f"(line {branch[0] + 1}) — a census whose §S and HEAD agree then prints neither a "
-        "reading nor a refusal, which is absence-versus-unavailable in the accounting itself"
+    holds(
+        min(emit) > branch[0],
+        (
+            f"a second-source emission (line {min(emit) + 1}) sits inside the divergence branch "
+            f"(line {branch[0] + 1}) — a census whose §S and HEAD agree then prints neither a "
+            "reading nor a refusal, which is absence-versus-unavailable in the accounting itself"
+        ),
     )
     # ⚑ AND THE REFUSAL PATH CARRIES IT TOO. A census with no vocabulary must say that the prefix
     # terms are then the only reading; otherwise a reader takes four agreeing zeros as evidence.
-    assert any("ONLY reading" in ln and "share one source" in ln for ln in lines), (
-        "the no-vocabulary path must say the prefix terms are the only reading and share one "
-        "source — a refusal that does not say what remains leaves the zeros looking corroborated"
+    needed(
+        any("ONLY reading" in ln and "share one source" in ln for ln in lines),
+        (
+            "the no-vocabulary path must say the prefix terms are the only reading and share one "
+            "source — a refusal that does not say what remains leaves the zeros looking "
+            "corroborated"
+        ),
     )
 
 
@@ -5255,23 +5630,34 @@ def test_the_gap_verdict_uses_the_declared_vocabulary_when_the_prefixes_cannot()
     # ⚑ POSITIVE CONTROL: the refusal branch must still exist. A repair that adjudicated every
     # census by deleting the refusal would trade a blind spot for a false verdict, which is the
     # trade this poll's own comments refuse three times over.
-    assert "UNCLASSIFIED:" in commands, (
-        "the refusal branch must survive — three censuses publish no vocabulary, and a reader "
-        "that adjudicates them anyway reports itself rather than the file"
+    Having(commands).contains(
+        "UNCLASSIFIED:",
+        (
+            "the refusal branch must survive — three censuses publish no vocabulary, and a reader "
+            "that adjudicates them anyway reports itself rather than the file"
+        ),
     )
     # ⚑ THE VERDICT MUST HAVE A SECOND WAY TO REACH `_accounted`. Asserting only that the
     # classifier is called would pass on the call it already makes for the residue pointer.
-    assert "_cls_accounted" in commands, (
-        "the gap verdict must be able to draw its accounting from the census's own declared "
-        "states; with only the four prefixes, a census that renames its states reaches no verdict"
+    Having(commands).contains(
+        "_cls_accounted",
+        (
+            "the gap verdict must be able to draw its accounting from the census's own declared "
+            "states; with only the four prefixes, a census that renames its states reaches no "
+            "verdict"
+        ),
     )
     # ⚑ AND THE SOURCE OF THE FIGURE MUST BE SAID OUT LOUD IN THE REPORT. A verdict that silently
     # switches instruments is two measurements printed under one label — the manufactured
     # corroboration this poll already refuses elsewhere.
     joined = commands.replace("\\\n", " ")
-    assert any("declared states" in ln and "echo" in ln for ln in joined.splitlines()), (
-        "when the verdict comes from the declared vocabulary rather than the prefixes, the line "
-        "must say so — otherwise one label carries two different measurements"
+    needed(
+        any("declared states" in ln and "echo" in ln for ln in joined.splitlines()),
+        (
+            "when the verdict comes from the declared vocabulary rather than the prefixes, the "
+            "line "
+            "must say so — otherwise one label carries two different measurements"
+        ),
     )
 
 
@@ -5302,7 +5688,7 @@ def test_every_census_declares_every_state_its_own_status_rows_use() -> None:
     reader "fixed" a row to match the vocabulary — which is the amendment §D exists to prevent.
     """
     censuses = sorted((_DIST.parent / "findings").glob("CENSUS-*.md"))
-    assert censuses, "no censuses found — this arm would pass vacuously"
+    censuses = needed(censuses, "no censuses found — this arm would pass vacuously")
     unnamed: list[str] = []
     checked = 0
     for path in censuses:
@@ -5311,8 +5697,8 @@ def test_every_census_declares_every_state_its_own_status_rows_use() -> None:
         # roster rows as residue — 25 of 33 on one census, which reads alarming and is not. The
         # status table is found the way the poll finds it: a header naming a party and a state.
         listing = runproc.run([str(_CITATION_GATE_READER), "tables", str(path)])
-        assert listing.returncode == 0, (
-            f"could not list tables in {path.name} (rc={listing.returncode}): {listing.stderr}"
+        That(listing.returncode).equals(
+            0, (f"could not list tables in {path.name} (rc={listing.returncode}): {listing.stderr}")
         )
         shaped = pyre.compile(r"\s*table (\d+)\s.*(?:surveyor|party) \| (?:status|state)(?: \||$)")
         status = [m.group(1) for ln in listing.stdout.splitlines() if (m := shaped.match(ln))]
@@ -5325,8 +5711,8 @@ def test_every_census_declares_every_state_its_own_status_rows_use() -> None:
         # against one. Three do, and counting them as residue would report this reader.
         if proc.returncode == _ARG_REFUSED:
             continue
-        assert proc.returncode == 0, (
-            f"the reader failed on {path.name} (rc={proc.returncode}): {proc.stderr}"
+        That(proc.returncode).equals(
+            0, (f"the reader failed on {path.name} (rc={proc.returncode}): {proc.stderr}")
         )
         checked += 1
         # ⚑ THE RESIDUE LINE ITSELF, NOT A POSITION. A first cut took `splitlines()[1]` and
@@ -5337,12 +5723,17 @@ def test_every_census_declares_every_state_its_own_status_rows_use() -> None:
             unnamed.append(f"{path.name}: {residue[0]}")
     # ⚑ POSITIVE CONTROL: some census must have been readable, or the loop skipped everything and
     # an empty residue means the reader refused rather than that the corpus is clean.
-    assert checked, (
-        "no census could be classified — every one refused, so this arm measured nothing"
+    checked = needed(
+        checked, ("no census could be classified — every one refused, so this arm measured nothing")
     )
-    assert not unnamed, (
-        f"{len(unnamed)} of {checked} readable census(es) use a state their own vocabulary does "
-        "not declare — the row is a fact and the vocabulary is the gap:\n  " + "\n  ".join(unnamed)
+    holds(
+        not unnamed,
+        (
+            f"{len(unnamed)} of {checked} readable census(es) use a state their own vocabulary "
+            "does "
+            "not declare — the row is a fact and the vocabulary is the gap:\n  "
+            + "\n  ".join(unnamed)
+        ),
     )
 
 
@@ -5376,12 +5767,18 @@ def test_the_gate_refuses_a_ragged_row_it_did_not_already_have() -> None:
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the staged-markdown walk must still exist, or every assertion below
     # passes because the walk vanished rather than because it gained a check.
-    assert "--diff-filter=ACM" in commands, (
-        "the gate must still walk staged markdown; this arm would pass on its absence"
+    Having(commands).contains(
+        "--diff-filter=ACM",
+        ("the gate must still walk staged markdown; this arm would pass on its absence"),
     )
-    assert "MD056" in commands, (
-        "the gate must check for ragged table rows — the one structural defect no AST reader in "
-        "this tree can see, and the receiving gate is the only place it is catchable at write time"
+    Having(commands).contains(
+        "MD056",
+        (
+            "the gate must check for ragged table rows — the one structural defect no AST reader "
+            "in "
+            "this tree can see, and the receiving gate is the only place it is catchable at write "
+            "time"
+        ),
     )
     # ⚑⚑ AGAINST HEAD, NOT ABSOLUTE. An absolute refusal would block every commit touching the
     # thirteen files that already carry one, including the frozen censuses and filed legs that may
@@ -5390,20 +5787,29 @@ def test_the_gate_refuses_a_ragged_row_it_did_not_already_have() -> None:
     # gate writes `git show "HEAD:$md"` — an arm that names a spelling cannot outlive a rename,
     # which this file has now measured three times on one comparison arm. What must hold is that
     # the check reads the SAME PATH out of HEAD and compares two counts.
-    assert pyre.search(r'git show "HEAD:\$\w+"', commands), (
-        "the ragged-row check must read the same path out of HEAD, or it refuses commits to the "
-        "fifteen rows that already exist and cannot all be repaired"
+    needed(
+        pyre.search(r'git show "HEAD:\$\w+"', commands),
+        (
+            "the ragged-row check must read the same path out of HEAD, or it refuses commits to "
+            "the "
+            "fifteen rows that already exist and cannot all be repaired"
+        ),
     )
-    assert pyre.search(r'"\$\{_rag_now:-0\}"\s+-gt\s+"\$\{_rag_head:-0\}"', commands), (
-        "the refusal must fire on an INCREASE against HEAD; an absolute test arms a gate over a "
-        "tree that does not pass it and blocks the commits that would clean it"
+    needed(
+        pyre.search(r'"\$\{_rag_now:-0\}"\s+-gt\s+"\$\{_rag_head:-0\}"', commands),
+        (
+            "the refusal must fire on an INCREASE against HEAD; an absolute test arms a gate over "
+            "a "
+            "tree that does not pass it and blocks the commits that would clean it"
+        ),
     )
     # ⚑⚑ AND A CRASHED LINTER MUST NOT READ AS A CLEAN DOCUMENT. `lint` exits 1 when it has
     # findings, so piping into a counter reports the counter's status and turns a broken reader
     # into a zero — a false negative from the instrument, inside the check built to catch false
     # reads. The gate separates rc>1 from rc<=1 and says so.
-    assert "shape linter FAILED" in body, (
-        "a linter that could not run must be distinguished from a document with no findings"
+    Having(body).contains(
+        "shape linter FAILED",
+        ("a linter that could not run must be distinguished from a document with no findings"),
     )
 
 
@@ -5439,26 +5845,38 @@ def test_the_refusal_records_ragged_rows_are_reported_by_shape() -> None:
     )
     # ⚑ POSITIVE CONTROL: the record must still be read at all, or every assertion below passes
     # because the section vanished rather than because it distinguishes the shapes.
-    assert "REFUSALS.tsv" in commands, (
-        "the poll must still read the refusal record; this arm would pass on its absence"
+    Having(commands).contains(
+        "REFUSALS.tsv",
+        ("the poll must still read the refusal record; this arm would pass on its absence"),
     )
     # ⚑⚑ THE TWO SHAPES ARE COUNTED SEPARATELY. One figure over two causes is the collapsed verdict
     # this suite refuses elsewhere, and here it produced prose that is false of a third of its own
     # population.
-    assert "NF<4" in commands, (
-        "the pre-schema rows — no session id, no gate name — must be counted apart from rows that "
-        "carry an id and lack only the gate, or one sentence describes two different gaps"
+    Having(commands).contains(
+        "NF<4",
+        (
+            "the pre-schema rows — no session id, no gate name — must be counted apart from rows "
+            "that "
+            "carry an id and lack only the gate, or one sentence describes two different gaps"
+        ),
     )
-    assert "NF==4" in commands, (
-        "a row carrying a session id and missing only the gate name must be counted apart from a "
-        "genuinely unattributable one; it IS attributable, and saying otherwise sends a reader "
-        "looking for the wrong absence"
+    Having(commands).contains(
+        "NF==4",
+        (
+            "a row carrying a session id and missing only the gate name must be counted apart from "
+            "a "
+            "genuinely unattributable one; it IS attributable, and saying otherwise sends a reader "
+            "looking for the wrong absence"
+        ),
     )
     # ⚑ AND THE FIGURE'S SUBJECT IS NAMED. A reader watching a host-local cache for movement that
     # only a commit could cause is watching an artifact no commit touches.
-    assert "host-local" in commands, (
-        "the line must say the record is host-local — a static numerator otherwise reads as a "
-        "carried blocker rather than as a figure no commit can move"
+    Having(commands).contains(
+        "host-local",
+        (
+            "the line must say the record is host-local — a static numerator otherwise reads as a "
+            "carried blocker rather than as a figure no commit can move"
+        ),
     )
 
 
@@ -5493,15 +5911,16 @@ def test_the_poll_does_not_re_ask_a_question_it_has_already_answered() -> None:
     # nothing: the loop is `for rel in $censuses`, assigning `census` inside. Guessing a loop's
     # spelling is characterising an instrument from expectation rather than from its source.
     starts = [i for i, ln in enumerate(lines) if pyre.search(r"for rel in \$censuses", ln)]
-    assert len(starts) == 1, (
-        f"the per-census loop must be findable to bound its calls; found {len(starts)} header(s)"
+    That(len(starts)).equals(
+        1,
+        (f"the per-census loop must be findable to bound its calls; found {len(starts)} header(s)"),
     )
     ends = [
         i
         for i, ln in enumerate(lines[starts[0] :], start=starts[0])
         if pyre.match(r"^  done\s*$", ln)
     ]
-    assert ends, "the per-census loop's `done` must be findable"
+    ends = needed(ends, "the per-census loop's `done` must be findable")
     modes: dict[str, int] = {}
     for ln in lines[starts[0] : ends[0]]:
         if ln.lstrip().startswith("#"):
@@ -5511,17 +5930,24 @@ def test_the_poll_does_not_re_ask_a_question_it_has_already_answered() -> None:
             modes[found.group(1)] = modes.get(found.group(1), 0) + 1
     # ⚑ POSITIVE CONTROL: the loop must call the reader at all, or an empty `modes` reads as "no
     # repeats" when it means "the arm found nothing to measure".
-    assert modes, "no reader call was found inside the per-census loop — this arm measured nothing"
+    modes = needed(
+        modes, "no reader call was found inside the per-census loop — this arm measured nothing"
+    )
     worst = max(modes.values())
-    assert worst <= _MAX_SAME_QUERY, (
-        f"one mode is invoked {worst} times on the same file in a single iteration, above the "
-        # ⚑ NO `key=lambda` HERE. An inline lambda's parameter carries no annotation, infers as
-        # `Any`, and the strict bar refuses the expression — measured as two errors. The identical
-        # defect was fixed in the sibling distribution two ticks ago with a named function; the
-        # lesson did not cross the distribution boundary. Sorting is not needed to name the modes.
-        f"ceiling of {_MAX_SAME_QUERY}: {modes}. "
-        "The same query on an unchanged path cannot return a different answer; each extra call is "
-        "a process start that re-asks something already answered."
+    holds(
+        worst <= _MAX_SAME_QUERY,
+        (
+            f"one mode is invoked {worst} times on the same file in a single iteration, above the "
+            # ⚑ NO `key=lambda` HERE. An inline lambda's parameter carries no annotation, infers as
+            # `Any`, and the strict bar refuses the expression — measured as two errors. The
+            # identical defect was fixed in the sibling distribution two ticks ago with a named
+            # function; the lesson did not cross the distribution boundary. Sorting is not needed to
+            # name the modes.
+            f"ceiling of {_MAX_SAME_QUERY}: {modes}. "
+            "The same query on an unchanged path cannot return a different answer; each extra call "
+            "is "
+            "a process start that re-asks something already answered."
+        ),
     )
 
 
@@ -5552,8 +5978,12 @@ def test_the_poll_states_no_paydown_figure_it_cannot_re_derive() -> None:
     commands = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
     # ⚑ POSITIVE CONTROL: the decision must still be reported, or this arm passes because the
     # section vanished rather than because its figure stopped being asserted.
-    assert "RUF201" in commands, (
-        "the carried operator decision must still be reported; this arm would pass on its absence"
+    Having(commands).contains(
+        "RUF201",
+        (
+            "the carried operator decision must still be reported; this arm would pass on its "
+            "absence"
+        ),
     )
     # ⚑⚑ A BARE MULTI-DIGIT COUNT NEXT TO A DISTRIBUTION NAME IS THE SHAPE THAT ROTS. Matching the
     # shape rather than the specific numbers, so a reader who updates the figures by hand — which
@@ -5563,10 +5993,14 @@ def test_the_poll_states_no_paydown_figure_it_cannot_re_derive() -> None:
     # this in three ticks: mdstruct, then this file, now this file again. The fix is recorded
     # twice already and did not reach the hand writing the next `findall`.
     stale: list[str] = pyre.findall(r"\b(?:hooks|mdstruct|ratchet)\s+\d+", commands)
-    assert not stale, (
-        f"the poll states {len(stale)} hardcoded per-distribution figure(s): {stale}. A typed "
-        "count announces no way to re-check it and will be reprinted after the work it describes "
-        "is done — measured three off, two ticks after the paydown that moved it."
+    holds(
+        not stale,
+        (
+            f"the poll states {len(stale)} hardcoded per-distribution figure(s): {stale}. A typed "
+            "count announces no way to re-check it and will be reprinted after the work it "
+            "describes "
+            "is done — measured three off, two ticks after the paydown that moved it."
+        ),
     )
 
 
@@ -5618,7 +6052,9 @@ def test_every_tool_the_gate_invokes_is_refused_when_absent() -> None:
     shell_consumers = sorted(p for p in [_GATE, _DIST.parent / "preflight.sh"] if p.is_file())
     # ⚑ NON-EMPTY, ASSERTED: every loop below is over this set, so an empty one makes the whole arm
     # vacuous — the exact failure this arm hit once already when its guard population went empty.
-    assert shell_consumers, "no shell consumer of the host venv was found — the arm reads nothing"
+    shell_consumers = needed(
+        shell_consumers, "no shell consumer of the host venv was found — the arm reads nothing"
+    )
 
     for consumer in shell_consumers:
         _assert_no_unrefused_guards(consumer)
@@ -5636,8 +6072,9 @@ def _assert_no_unrefused_guards(consumer: Path) -> None:
     # arm could not read the file rather than that the file is sound. The two consumers word it
     # differently — the gate says "commit refused", preflight says "cannot predict the gate" — so
     # the control is the SHARED substring rather than either spelling.
-    assert "not found — cannot" in body, (
-        f"{consumer.name}: no tool-presence refusal found — the arm is reading the wrong thing"
+    Having(body).contains(
+        "not found — cannot",
+        (f"{consumer.name}: no tool-presence refusal found — the arm is reading the wrong thing"),
     )
 
     # ⚑⚑ THE COVERED POPULATION IS THE UNION OF TWO REFUSAL SHAPES, AND READING ONLY THE LOOP
@@ -5650,7 +6087,7 @@ def _assert_no_unrefused_guards(consumer: Path) -> None:
     # arm unusable one commit ago — mypy is the instrument that names it, and the answer is to
     # state the type rather than to widen the config.
     loop = pyre.search(r"for tool in ([^;]+); do", body)
-    assert loop, f"{consumer.name}: no `for tool in ...` tool-presence population any more"
+    loop = needed(loop, f"{consumer.name}: no `for tool in ...` tool-presence population any more")
     tools: str = loop.group(1)
     covered: set[str] = set(tools.split())
     # ⚑ THE VARIABLE'S VALUE, NOT ITS NAME. A first cut also matched `if [ ! -x "$VAR" ]` and put
@@ -5676,23 +6113,34 @@ def _assert_no_unrefused_guards(consumer: Path) -> None:
         flags=pyre.MULTILINE,
     )
     unrefused: list[str] = sorted({g for g in guarded if Path(g.strip()).name not in covered})
-    assert not unrefused, (
-        f"{consumer.name} guards on {unrefused} with `if [ -x ]` and skips silently when absent, "
-        f"while its refusals cover only {sorted(covered)} — a missing tool here reports green over "
-        f"a check that never executed, which is the rule this file states about itself"
+    holds(
+        not unrefused,
+        (
+            f"{consumer.name} guards on {unrefused} with `if [ -x ]` and skips silently when "
+            "absent, "
+            f"while its refusals cover only {sorted(covered)} — a missing tool here reports green "
+            "over "
+            f"a check that never executed, which is the rule this file states about itself"
+        ),
     )
 
     # ⚑⚑⚑ AND WITHOUT THIS, THE ASSERTION ABOVE PASSES VACUOUSLY THE MOMENT THE LAST GUARD IS
     # REMOVED — zero guards, empty set, green, asserting nothing. Measured: that is exactly what
     # happened on the first run after the repair. So the arm also requires the refusals it credits
     # to BE THERE, which is a claim about the gate rather than about the absence of a pattern.
-    assert "mikemol-ratchet" in covered, (
-        f"`mikemol-ratchet` is not in any refusal population {sorted(covered)} — it lives only in "
-        f"ratchet/.venv, so no iteration of the per-distribution triple covers it, and its absence "
-        f"would silently drop the preview-debt ratchet"
+    Having(covered).contains(
+        "mikemol-ratchet",
+        (
+            f"`mikemol-ratchet` is not in any refusal population {sorted(covered)} — it lives only "
+            "in "
+            "ratchet/.venv, so no iteration of the per-distribution triple covers it, and its "
+            "absence "
+            f"would silently drop the preview-debt ratchet"
+        ),
     )
-    assert {"ruff", "mypy", "python3"} <= covered, (
-        f"the per-distribution triple lost a member: {sorted(covered)}"
+    holds(
+        {"ruff", "mypy", "python3"} <= covered,
+        (f"the per-distribution triple lost a member: {sorted(covered)}"),
     )
 
 
@@ -5730,7 +6178,7 @@ def test_the_gate_does_not_run_a_second_copy_of_a_check_the_graph_already_runs()
     # ⚑ THE DISTRIBUTIONS ARE DERIVED, and the population is asserted non-empty: an empty glob
     # makes every loop below vacuous, which is the failure this suite has already paid for once.
     dists = _distributions()
-    assert dists, "no distribution carries a pyproject.toml — this arm would read nothing"
+    dists = needed(dists, "no distribution carries a pyproject.toml — this arm would read nothing")
 
     # ⚑⚑ THE COVERAGE CLAIM, PER DISTRIBUTION AND PER CHECK. `//<dist>:ruff` and `//<dist>:mypy`
     # are what the gate now relies on, so their absence is the thing that would make the deletion
@@ -5744,24 +6192,34 @@ def test_the_gate_does_not_run_a_second_copy_of_a_check_the_graph_already_runs()
             encoding="utf-8",
         )
     ]
-    assert not missing, (
-        f"the gate delegates ruff and mypy to the graph, and these targets do not exist: "
-        f"{missing} — that property is now checked by nobody"
+    holds(
+        not missing,
+        (
+            f"the gate delegates ruff and mypy to the graph, and these targets do not exist: "
+            f"{missing} — that property is now checked by nobody"
+        ),
     )
 
     # ⚑ AND THE GATE MUST STILL INVOKE THE SUITE, or the delegation points at nothing.
-    assert "bazel test //..." in body, (
-        "the gate no longer runs `bazel test //...`, so delegating ruff and mypy to the graph "
-        "leaves both unchecked"
+    Having(body).contains(
+        "bazel test //...",
+        (
+            "the gate no longer runs `bazel test //...`, so delegating ruff and mypy to the graph "
+            "leaves both unchecked"
+        ),
     )
 
     # ⚑⚑⚑ THE SUBTRACTION ITSELF, ASSERTED. A host-venv ruff or mypy invocation returning here
     # would restore the two-instrument split this arm documents — and it would look like added
     # safety rather than a restored divergence, which is why it is refused explicitly.
     for checker in ("ruff", "mypy"):
-        assert f'.venv/bin/{checker}"' not in body, (
-            f"the gate invokes a host-venv {checker} again — one subject through two instruments, "
-            f"which is what //<dist>:{checker} was measured to make redundant"
+        Having(body).lacks(
+            f'.venv/bin/{checker}"',
+            (
+                f"the gate invokes a host-venv {checker} again — one subject through two "
+                "instruments, "
+                f"which is what //<dist>:{checker} was measured to make redundant"
+            ),
         )
 
 
@@ -5822,10 +6280,13 @@ def test_no_bazel_invocation_filters_away_the_output_it_promises_to_show() -> No
         for path in sorted(consumers.values())
         if path.exists()
     }
-    assert len(bodies) >= _MIN_SHELL_CONSUMERS, (
-        f"derived only {sorted(bodies)} from this module's Path constants, below the floor of "
-        f"{_MIN_SHELL_CONSUMERS} — the derivation stopped finding shell consumers, and every "
-        f"assertion below would then pass by reading nothing"
+    holds(
+        len(bodies) >= _MIN_SHELL_CONSUMERS,
+        (
+            f"derived only {sorted(bodies)} from this module's Path constants, below the floor of "
+            f"{_MIN_SHELL_CONSUMERS} — the derivation stopped finding shell consumers, and every "
+            f"assertion below would then pass by reading nothing"
+        ),
     )
 
     offenders: list[str] = []
@@ -5843,10 +6304,14 @@ def test_no_bazel_invocation_filters_away_the_output_it_promises_to_show() -> No
                 offenders.append(f"{name}: {stripped[:90]}")
 
     # ⚑ NON-EMPTY: zero `bazel test` lines would make the check above vacuous rather than clean.
-    assert checked, "no `bazel test` invocation found in any consumer — nothing was examined"
-    assert not offenders, (
-        f"a bazel invocation asks for test output and filters INFO away in the same command, so "
-        f"the finding it promises never reaches the reader: {offenders}"
+    needed(checked, "no `bazel test` invocation found in any consumer — nothing was examined")
+    holds(
+        not offenders,
+        (
+            "a bazel invocation asks for test output and filters INFO away in the same command, "
+            "so "
+            f"the finding it promises never reaches the reader: {offenders}"
+        ),
     )
 
 
@@ -5879,7 +6344,9 @@ def test_no_poll_instruction_names_a_retired_instrument() -> None:
         for ln in body.splitlines()
         if ln.lstrip().startswith("echo ") and not ln.lstrip().startswith("#")
     ]
-    assert printed, "the poll prints nothing — this arm would pass by reading no instructions"
+    printed = needed(
+        printed, "the poll prints nothing — this arm would pass by reading no instructions"
+    )
 
     # ⚑⚑⚑ THE FORBIDDEN SET IS COMPOSED, NOT WRITTEN AS TWO LITERALS — AND THE LITERAL FORM WAS
     # CAUGHT BY THIS MODULE'S OWN VACUITY SWEEP. A first cut read
@@ -5890,9 +6357,12 @@ def test_no_poll_instruction_names_a_retired_instrument() -> None:
     # checker NAMES keeps the property and gives the sweep nothing false to resolve.
     checkers = ("ruff", "mypy")
     retired = [ln[:100] for ln in printed if any(f".venv/bin/{c}" in ln for c in checkers)]
-    assert not retired, (
-        f"the poll instructs a reader to measure with a host-venv checker the gate no longer "
-        f"uses — the per-distribution bazel targets are the authoritative ones: {retired}"
+    holds(
+        not retired,
+        (
+            f"the poll instructs a reader to measure with a host-venv checker the gate no longer "
+            f"uses — the per-distribution bazel targets are the authoritative ones: {retired}"
+        ),
     )
 
 
@@ -5936,15 +6406,18 @@ def test_the_built_console_scripts_match_the_declared_entry_points() -> None:
 
     # ⚑ NON-EMPTY, BOTH SIDES: an empty parse on either makes the comparison vacuous rather than
     # clean, and a regex that stops matching is exactly how that happens silently.
-    assert declared, "no [project.scripts] entries parsed from pyproject.toml"
-    assert wired, "no console_scripts entries parsed from BUILD.bazel"
+    declared = needed(declared, "no [project.scripts] entries parsed from pyproject.toml")
+    wired = needed(wired, "no console_scripts entries parsed from BUILD.bazel")
 
-    assert declared == wired, (
-        f"pyproject.toml and BUILD.bazel disagree about the console scripts.\n"
-        f"  declared only: {sorted(set(declared) - set(wired))}\n"
-        f"  wired only   : {sorted(set(wired) - set(declared))}\n"
-        f"  target differs: "
-        f"{sorted(k for k in declared.keys() & wired.keys() if declared[k] != wired[k])}"
+    That(declared).equals(
+        wired,
+        (
+            f"pyproject.toml and BUILD.bazel disagree about the console scripts.\n"
+            f"  declared only: {sorted(set(declared) - set(wired))}\n"
+            f"  wired only   : {sorted(set(wired) - set(declared))}\n"
+            f"  target differs: "
+            f"{sorted(k for k in declared.keys() & wired.keys() if declared[k] != wired[k])}"
+        ),
     )
 
 
@@ -5973,11 +6446,11 @@ def test_the_harness_hooks_go_through_the_tracked_launchers() -> None:
     # ⚑ `json.loads` RETURNS `Any`, so the walk is typed step by step rather than comprehended in
     # one expression — same discipline as every `pyre` result in this module.
     parsed: object = json.loads(settings)
-    assert isinstance(parsed, dict), "settings.json is not an object"
+    parsed = instance(parsed, dict, "settings.json is not an object")
     hooks_section: object = parsed.get("hooks", {})
-    assert isinstance(hooks_section, dict), "settings.json has no `hooks` object"
+    hooks_section = instance(hooks_section, dict, "settings.json has no `hooks` object")
     groups: object = hooks_section.get("PreToolUse", [])
-    assert isinstance(groups, list), "`PreToolUse` is not a list"
+    groups = instance(groups, list, "`PreToolUse` is not a list")
 
     commands: list[str] = []
     for group in groups:
@@ -5991,12 +6464,17 @@ def test_the_harness_hooks_go_through_the_tracked_launchers() -> None:
                 cmd: object = hook.get("command")
                 if isinstance(cmd, str):
                     commands.append(cmd)
-    assert commands, "no hook commands found in settings.json — this arm would read nothing"
+    commands = needed(
+        commands, "no hook commands found in settings.json — this arm would read nothing"
+    )
     # ⚑ AND THE CAPTURE MUST BE WHOLE: a truncated read is the defect above, so the arm asserts
     # its own haystack reaches the path rather than trusting the parse.
-    assert all("CLAUDE_PROJECT_DIR" in c for c in commands), (
-        f"a hook command does not name CLAUDE_PROJECT_DIR — the arm may be reading truncated "
-        f"text rather than whole commands: {commands}"
+    needed(
+        all("CLAUDE_PROJECT_DIR" in c for c in commands),
+        (
+            f"a hook command does not name CLAUDE_PROJECT_DIR — the arm may be reading truncated "
+            f"text rather than whole commands: {commands}"
+        ),
     )
 
     # ⚑⚑ NEITHER THE HOST VENV NOR THE BUILD ARTIFACT DIRECTLY. The first is the host state this
@@ -6009,13 +6487,19 @@ def test_the_harness_hooks_go_through_the_tracked_launchers() -> None:
     # ABSENCE rather than presence. The sweep matches `In`, not `NotIn`, so the `not in` form
     # states the same property in a shape it reads correctly.
     joined = "\n".join(commands)
-    assert "/.venv/bin/" not in joined, (
-        "a harness hook names a venv's bin directly rather than a tracked launcher — a missing "
-        "artifact then fails OPEN, because a hook that cannot run exits 0 with no decision"
+    Having(joined).lacks(
+        "/.venv/bin/",
+        (
+            "a harness hook names a venv's bin directly rather than a tracked launcher — a missing "
+            "artifact then fails OPEN, because a hook that cannot run exits 0 with no decision"
+        ),
     )
-    assert "bazel-bin" not in joined, (
-        "a harness hook names `bazel-bin`, a convenience symlink `bazel clean` deletes — the "
-        "hooks would vanish with a routine command, and vanish in the fail-open direction"
+    Having(joined).lacks(
+        "bazel-bin",
+        (
+            "a harness hook names `bazel-bin`, a convenience symlink `bazel clean` deletes — the "
+            "hooks would vanish with a routine command, and vanish in the fail-open direction"
+        ),
     )
 
 
@@ -6042,23 +6526,36 @@ def test_the_hook_launcher_exempts_the_command_that_repairs_it() -> None:
     # ⚑ THE REFUSAL AND THE ESCAPE MUST BOTH BE PRESENT. Either alone is a defect: the refusal
     # without the escape is the deadlock above; the escape without the refusal is a hook that
     # never denies at all.
-    assert "permissionDecision" in launcher, (
-        "the launcher does not emit a decision — absence would FAIL OPEN, which is the whole "
-        "reason this file exists"
+    Having(launcher).contains(
+        "permissionDecision",
+        (
+            "the launcher does not emit a decision — absence would FAIL OPEN, which is the whole "
+            "reason this file exists"
+        ),
     )
-    assert "bazel build //hooks:.venv" in launcher, (
-        "the launcher has no bootstrap exemption, so its own prescribed repair is refused and the "
-        "repository deadlocks — measured, in production"
+    Having(launcher).contains(
+        "bazel build //hooks:.venv",
+        (
+            "the launcher has no bootstrap exemption, so its own prescribed repair is refused and "
+            "the "
+            "repository deadlocks — measured, in production"
+        ),
     )
 
     # ⚑⚑ AND THE EXEMPTION MUST NOT BE A GENERAL BAZEL HOLE. `bazel test` repairs nothing; if the
     # launcher ever exempts it, a missing venv would silently permit the whole suite to run
     # ungated, which is the fail-open shape wearing an exemption's clothes.
     exempt_block = launcher.partition("_payload")[2].partition("esac")[0]
-    assert exempt_block, "the exemption's `case` block is not findable — the arm reads nothing"
-    assert "bazel test" not in exempt_block, (
-        "the bootstrap exemption admits `bazel test`, which repairs nothing — an exemption wider "
-        "than the repair it exists for"
+    exempt_block = needed(
+        exempt_block, "the exemption's `case` block is not findable — the arm reads nothing"
+    )
+    Having(exempt_block).lacks(
+        "bazel test",
+        (
+            "the bootstrap exemption admits `bazel test`, which repairs nothing — an exemption "
+            "wider "
+            "than the repair it exists for"
+        ),
     )
 
 
@@ -6100,9 +6597,13 @@ def test_the_unrunnable_warrant_evidence_names_members_not_a_count() -> None:
     fn = next(
         (n for n in pyast.walk(tree) if isinstance(n, pyast.FunctionDef) and n.name == target), None
     )
-    assert fn is not None, (
-        f"{target} is not in this file — the arm whose evidence this measures has been renamed or "
-        f"removed, and this arm would silently assert nothing"
+    fn = present(
+        fn,
+        (
+            f"{target} is not in this file — the arm whose evidence this measures has been renamed "
+            "or "
+            f"removed, and this arm would silently assert nothing"
+        ),
     )
 
     # ⚑⚑⚑ THE RENAME F-ARM PASSED ONCE, AND THE HOLE WAS IN THE PLANT, NOT THE ARM. A
@@ -6117,28 +6618,46 @@ def test_the_unrunnable_warrant_evidence_names_members_not_a_count() -> None:
     # on any edit that adds a statement, and break SILENTLY into measuring a different assertion.
     claim = "asserts a claim nothing can run"
     msgs = [
-        pyast.unparse(n.msg)
+        pyast.unparse(arg)
         for n in pyast.walk(fn)
-        if isinstance(n, pyast.Assert) and n.msg is not None and claim in pyast.unparse(n.msg)
+        if isinstance(n, pyast.Call)
+        for arg in n.args
+        if claim in pyast.unparse(arg)
     ]
-    assert len(msgs) == 1, (
-        f"expected exactly one assertion in {target} whose message carries {claim!r}, found "
-        f"{len(msgs)} — this arm cannot say which message it is measuring"
+    That(len(msgs)).equals(
+        1,
+        (
+            f"expected exactly one assertion in {target} whose message carries {claim!r}, found "
+            f"{len(msgs)} — this arm cannot say which message it is measuring"
+        ),
     )
     msg = msgs[0]
 
-    assert "sorted(without)" in msg, (
-        f"the evidence does not print the sorted member list. a reader deciding what went wrong "
-        f"gets a verdict and no subject; the message expression was {msg!r}"
+    Having(msg).contains(
+        "sorted(without)",
+        (
+            "the evidence does not print the sorted member list. a reader deciding what went "
+            "wrong "
+            f"gets a verdict and no subject; the message expression was {msg!r}"
+        ),
     )
-    assert "[:" not in msg, (
-        f"the evidence SLICES its member list. length is a MEASUREMENT, and truncating it destroys "
-        f"the finding to protect the reader from it — a reader with N unrunnable warrants needs "
-        f"the scale and the identities both; the message expression was {msg!r}"
+    Having(msg).lacks(
+        "[:",
+        (
+            "the evidence SLICES its member list. length is a MEASUREMENT, and truncating it "
+            "destroys "
+            "the finding to protect the reader from it — a reader with N unrunnable warrants "
+            "needs "
+            f"the scale and the identities both; the message expression was {msg!r}"
+        ),
     )
-    assert "e.g." not in msg, (
-        f"the evidence hedges with a sample marker, which reads as completeness while withholding "
-        f"members; the message expression was {msg!r}"
+    Having(msg).lacks(
+        "e.g.",
+        (
+            "the evidence hedges with a sample marker, which reads as completeness while "
+            "withholding "
+            f"members; the message expression was {msg!r}"
+        ),
     )
 
 
@@ -6210,28 +6729,38 @@ def test_two_walks_agree_on_every_population_shaped_negative_by_name() -> None:
     # ⚑ NON-EMPTY, because set equality over two empty sets is TRUE and would read as agreement.
     # Both walks finding nothing is the vacuity, not the consensus. The FLOOR on how many exist is
     # the root's //:vacuity_floor (W503), over the union of every distribution's suite.
-    assert forward, "the forward walk found nothing; agreement and two empty sets look alike"
+    forward = needed(
+        forward, "the forward walk found nothing; agreement and two empty sets look alike"
+    )
     only_forward = sorted(forward - backward)
     only_backward = sorted(backward - forward)
     agreed = "\n    ".join(sorted(forward & backward))
     # ⚑ TWO ASSERTIONS, NOT ONE CONJUNCTION — ruff's `pytest-composite-assertion` is right that
     # `not A and not B` names neither half when it fails. Each direction of narrowing gets its own
     # message naming which WALK dropped what, because the repair differs by direction.
-    assert not only_backward, (
-        "the ASSERT→BINDING walk (`_population_negatives`) has NARROWED — it misses members the "
-        "binding→assert walk still finds. The floor arm may still pass, which is why this exists:\n"
-        f"  missed by assert→binding ({len(only_backward)}):\n    "
-        + "\n    ".join(only_backward)
-        + f"\n  agreed ({len(forward & backward)}):\n    "
-        + agreed
+    holds(
+        not only_backward,
+        (
+            "the ASSERT→BINDING walk (`_population_negatives`) has NARROWED — it misses members "
+            "the "
+            "binding→assert walk still finds. The floor arm may still pass, which is why this "
+            "exists:\n"
+            f"  missed by assert→binding ({len(only_backward)}):\n    "
+            + "\n    ".join(only_backward)
+            + f"\n  agreed ({len(forward & backward)}):\n    "
+            + agreed
+        ),
     )
-    assert not only_forward, (
-        "the BINDING→ASSERT walk (`_population_negatives_by_binding`) has NARROWED — it misses "
-        "members the assert→binding walk still finds:\n"
-        f"  missed by binding→assert ({len(only_forward)}):\n    "
-        + "\n    ".join(only_forward)
-        + f"\n  agreed ({len(forward & backward)}):\n    "
-        + agreed
+    holds(
+        not only_forward,
+        (
+            "the BINDING→ASSERT walk (`_population_negatives_by_binding`) has NARROWED — it misses "
+            "members the assert→binding walk still finds:\n"
+            f"  missed by binding→assert ({len(only_forward)}):\n    "
+            + "\n    ".join(only_forward)
+            + f"\n  agreed ({len(forward & backward)}):\n    "
+            + agreed
+        ),
     )
 
 
@@ -6269,9 +6798,11 @@ def test_every_test_the_gate_launches_runs_without_the_hooks_git_env() -> None:
     """Every pytest, bazel, ratchet and stubtest launch in the gate and its helpers is scrubbed."""
     for script in _LAUNCHERS:
         found = _launches(script)
-        assert found, f"{script.name}: no launch found — the pattern no longer reads this file"
+        found = needed(
+            found, f"{script.name}: no launch found — the pattern no longer reads this file"
+        )
         bare = [f"{script.name}:{n}: {s}" for n, s in found if _SCRUB not in s]
-        assert not bare, "launched with the hook's GIT_* environment:\n" + "\n".join(bare)
+        holds(not bare, "launched with the hook's GIT_* environment:\n" + "\n".join(bare))
 
 
 def test_the_gates_scrub_keeps_a_fixture_commit_out_of_the_repository_git_names(
@@ -6306,8 +6837,8 @@ def test_the_gates_scrub_keeps_a_fixture_commit_out_of_the_repository_git_names(
         cwd=tmp_path,
         env={**clean, "SCRUB_SH": str(_SCRUB_SH)},
     )
-    assert proc.returncode == 0, f"{_SCRUB_SH.name}: {proc.stderr.strip()}"
-    assert not proc.stdout, f"{_SCRUB_SH.name}: a fixture commit reached the decoy:\n{proc.stdout}"
+    That(proc.returncode).equals(0, f"{_SCRUB_SH.name}: {proc.stderr.strip()}")
+    holds(not proc.stdout, f"{_SCRUB_SH.name}: a fixture commit reached the decoy:\n{proc.stdout}")
 
 
 _KEPT_NAME = "SCRUB_MARKER"
@@ -6322,18 +6853,18 @@ def test_the_scrub_with_no_git_env_set_is_plain_env(tmp_path: Path) -> None:
         cwd=tmp_path,
         env={**clean, "SCRUB_SH": str(_SCRUB_SH), _KEPT_NAME: _KEPT_VALUE},
     )
-    assert proc.returncode == 0, proc.stderr.strip()
-    assert proc.stdout.strip() == _KEPT_VALUE, "the scrub dropped a variable that is not GIT_*"
+    That(proc.returncode).equals(0, proc.stderr.strip())
+    That(proc.stdout.strip()).equals(_KEPT_VALUE, "the scrub dropped a variable that is not GIT_*")
 
 
 def test_every_launcher_sources_the_one_scrub() -> None:
     """Each launcher sources `git_env.sh`; one that stopped would launch with GIT_* intact."""
-    assert _SCRUB_SH.is_file(), f"{_SCRUB_SH} is absent — there is nothing to source"
-    assert all(s.is_file() for s in _LAUNCHERS), "a launcher this arm reads is absent"
+    needed(_SCRUB_SH.is_file(), f"{_SCRUB_SH} is absent — there is nothing to source")
+    needed(all(s.is_file() for s in _LAUNCHERS), "a launcher this arm reads is absent")
     unsourced = [
         s.name for s in _LAUNCHERS if not _SOURCES_SCRUB.search(s.read_text(encoding="utf-8"))
     ]
-    assert not unsourced, f"no `. ./git_env.sh` in: {unsourced}"
+    holds(not unsourced, f"no `. ./git_env.sh` in: {unsourced}")
 
 
 def test_the_scrub_is_defined_exactly_once() -> None:
@@ -6342,7 +6873,7 @@ def test_the_scrub_is_defined_exactly_once() -> None:
     definers = sorted(
         p.name for p in shells if _SCRUB_FN.search(p.read_text(encoding="utf-8", errors="replace"))
     )
-    assert definers == [_SCRUB_SH.name], f"`{_SCRUB}` is defined in {definers}"
+    That(definers).equals([_SCRUB_SH.name], f"`{_SCRUB}` is defined in {definers}")
 
 
 _COUNTER = _DIST.parent / "count_test_functions.py"
@@ -6387,14 +6918,17 @@ def test_the_gate_refuses_an_orphan_warrant_and_admits_the_clean_tree(tmp_path: 
     same pair plus one warrant, so the planted warrant is the only difference between the verdicts.
     """
     gate = _GATE.read_text(encoding="utf-8")
-    assert _PAIRING_CALL in gate, "the gate no longer runs the pairing check this arm exercises"
-    assert 'run_checked "every warrant check names a test that exists' in gate, (
-        "the pairing check must run through `run_checked`, or its findings are not replayed"
+    Having(gate).contains(
+        _PAIRING_CALL, "the gate no longer runs the pairing check this arm exercises"
+    )
+    Having(gate).contains(
+        'run_checked "every warrant check names a test that exists',
+        ("the pairing check must run through `run_checked`, or its findings are not replayed"),
     )
 
     clean = _pairing(_DIST)
-    assert clean.returncode == 0, f"the clean ledger was refused:\n{clean.stdout}{clean.stderr}"
-    assert ", 0 finding(s)" in clean.stdout, f"no clean tally printed:\n{clean.stdout}"
+    That(clean.returncode).equals(0, f"the clean ledger was refused:\n{clean.stdout}{clean.stderr}")
+    Having(clean.stdout).contains(", 0 finding(s)", f"no clean tally printed:\n{clean.stdout}")
 
     planted = tmp_path / "hooks"
     shutil.copytree(_DIST / "tests", planted / "tests")
@@ -6407,11 +6941,12 @@ def test_the_gate_refuses_an_orphan_warrant_and_admits_the_clean_tree(tmp_path: 
     )
     (planted / "warrants.bib").write_text(bib + orphan, encoding="utf-8")
     refused = _pairing(planted)
-    assert refused.returncode == 1, (
-        f"a planted orphan was admitted (rc={refused.returncode}):\n{refused.stdout}"
+    That(refused.returncode).equals(
+        1, (f"a planted orphan was admitted (rc={refused.returncode}):\n{refused.stdout}")
     )
-    assert f"ORPHAN WARRANT tests/test_bar_fires.py::{_ORPHAN}" in refused.stdout, (
-        f"the refusal does not name the planted orphan:\n{refused.stdout}"
+    Having(refused.stdout).contains(
+        f"ORPHAN WARRANT tests/test_bar_fires.py::{_ORPHAN}",
+        (f"the refusal does not name the planted orphan:\n{refused.stdout}"),
     )
 
 
@@ -6437,7 +6972,7 @@ def test_every_gate_tool_lookup_goes_through_the_tools_root() -> None:
         if not line.lstrip().startswith(("#", "say ", "record_refusal ", "printf "))
     ]
     mentions = [line for line in code if ".venv/bin/" in line]
-    assert any("$tools/" in line for line in mentions), "no lookup uses the tools root: dead arm"
+    needed(any("$tools/" in line for line in mentions), "no lookup uses the tools root: dead arm")
     named = ("$tools/", "MIKEMOL_REAL_ROOT", "bazel-bin/")
     raw = [line for line in mentions if not any(mark in line for mark in named)]
-    assert not raw, f"snapshot-blind tool lookups: {raw}"
+    holds(not raw, f"snapshot-blind tool lookups: {raw}")

@@ -31,6 +31,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Protocol, cast
 
+from mikemol.expect import needed
+
 from mikemol.hooks import runproc
 
 
@@ -113,12 +115,11 @@ def load(path: Path, name: str) -> ModuleType:
         the module, executed.
 
     """
-    spec = importlib.util.spec_from_file_location(name, path)
-    assert spec is not None
-    assert spec.loader is not None
+    spec = needed(importlib.util.spec_from_file_location(name, path))
+    loader = needed(spec.loader)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
-    spec.loader.exec_module(module)
+    loader.exec_module(module)
     return module
 
 

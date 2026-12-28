@@ -4,6 +4,8 @@
 
 from pathlib import Path
 
+from mikemol.expect import That, present
+
 from mikemol.hooks import commit_kata, heartbeat
 
 
@@ -12,8 +14,8 @@ def test_a_submit_leaves_a_beat_naming_the_commit_tool(tmp_path: Path) -> None:
     git_dir = tmp_path / ".git"
     commit_kata.beat(git_dir / "mtools")
     left = heartbeat.read(git_dir)
-    assert left is not None
-    assert left.tool == commit_kata.BEAT_TOOL
+    left = present(left)
+    That(left.tool).equals(commit_kata.BEAT_TOOL)
 
 
 def test_two_submits_keep_the_gap_between_them(tmp_path: Path) -> None:
@@ -22,8 +24,8 @@ def test_two_submits_keep_the_gap_between_them(tmp_path: Path) -> None:
     commit_kata.beat(git_dir / "mtools")
     commit_kata.beat(git_dir / "mtools")
     left = heartbeat.read(git_dir)
-    assert left is not None
-    assert len(left.gaps_ns) == 1
+    left = present(left)
+    That(len(left.gaps_ns)).equals(1)
 
 
 def test_a_repository_with_no_git_dir_beats_nothing_and_raises_nothing() -> None:
@@ -36,7 +38,7 @@ def test_a_git_dir_that_will_not_take_the_file_raises_nothing(tmp_path: Path) ->
     blocker = tmp_path / ".git"
     blocker.write_text("a file where the git dir should be", encoding="utf-8")
     commit_kata.beat(blocker / "mtools")
-    assert heartbeat.read(blocker) is None
+    That(heartbeat.read(blocker)).is_same(None)
 
 
 def test_a_fresh_submission_beats_and_a_reexec_under_the_lease_does_not(tmp_path: Path) -> None:
@@ -44,5 +46,5 @@ def test_a_fresh_submission_beats_and_a_reexec_under_the_lease_does_not(tmp_path
     fresh, nested = tmp_path / "fresh" / ".git", tmp_path / "nested" / ".git"
     commit_kata.submit(fresh / "mtools", "1", {})
     commit_kata.submit(nested / "mtools", "1", {commit_kata.HELD_ENV: "1"})
-    assert heartbeat.read(fresh) is not None
-    assert heartbeat.read(nested) is None
+    present(heartbeat.read(fresh))
+    That(heartbeat.read(nested)).is_same(None)

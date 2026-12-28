@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 from typing import Protocol, cast
 
+from mikemol.expect import That, holds, needed
+
 _NAME = "barfires_census"
 _BAR = Path(__file__).with_name("test_bar_fires.py")
 _SYNTHETIC = """
@@ -65,12 +67,11 @@ def _load() -> _Census:
     # ⚑ LOADED BY PATH, as the instrument tests do: neither the bazel runner nor mypy has `tests`
     # on its path.
     path = Path(__file__).with_name("instruments") / f"{_NAME}.py"
-    spec = importlib.util.spec_from_file_location(_NAME, path)
-    assert spec is not None
-    assert spec.loader is not None
+    spec = needed(importlib.util.spec_from_file_location(_NAME, path))
+    loader = needed(spec.loader)
     module = importlib.util.module_from_spec(spec)
     sys.modules[_NAME] = module  # a dataclass finds its own module here
-    spec.loader.exec_module(module)
+    loader.exec_module(module)
     return cast("_Census", module)
 
 
@@ -84,28 +85,28 @@ def _by_name(source: str) -> dict[str, _Reading]:
 def test_a_test_naming_the_root_directly_reaches_outside() -> None:
     """W3505: `_DIST.parent` in the test's own body is a reach with no names between."""
     reading = _by_name(_SYNTHETIC)["test_direct"]
-    assert reading.outside
-    assert reading.via == ()
+    needed(reading.outside)
+    That(reading.via).equals(())
 
 
 def test_a_test_reaches_outside_through_a_constant() -> None:
     """W3505: a module constant built from `_DIST.parent` carries the reach to its readers."""
     reading = _by_name(_SYNTHETIC)["test_by_constant"]
-    assert reading.outside
-    assert reading.via == ("_GATE",)
+    needed(reading.outside)
+    That(reading.via).equals(("_GATE",))
 
 
 def test_a_test_reaches_outside_through_a_chain_of_helpers() -> None:
     """W3505: a helper that reads such a constant carries the reach through two names."""
     reading = _by_name(_SYNTHETIC)["test_by_chain"]
-    assert reading.outside
-    assert reading.via == ("_reads_gate", "_ONE", "_GATE")
+    needed(reading.outside)
+    That(reading.via).equals(("_reads_gate", "_ONE", "_GATE"))
 
 
 def test_a_test_that_reads_only_inside_the_distribution_stays() -> None:
     """W3505: `_DIST / "src"` is inside, so a test reading only it is not a move."""
-    assert not _by_name(_SYNTHETIC)["test_inside"].outside
-    assert not _by_name(_SYNTHETIC)["test_nothing"].outside
+    holds(not _by_name(_SYNTHETIC)["test_inside"].outside)
+    holds(not _by_name(_SYNTHETIC)["test_nothing"].outside)
 
 
 _CYCLE_HEAD = """
@@ -136,20 +137,16 @@ def test_a_cycle_of_helpers_settles_on_what_its_members_reach_between_them() -> 
     """
     for tests in (_TEST_A + _TEST_B, _TEST_B + _TEST_A):
         readings = _by_name(_CYCLE_HEAD + tests)
-        assert readings["test_a_first"].outside
-        assert readings["test_b_second"].outside
+        needed(readings["test_a_first"].outside)
+        needed(readings["test_b_second"].outside)
 
 
 def test_only_test_functions_are_read_and_in_module_order() -> None:
     """W3505: a helper that reaches outside is no reading, and the order is the module's."""
     names = [reading.name for reading in barfires.census(_SYNTHETIC)]
-    assert names == [
-        "test_direct",
-        "test_by_constant",
-        "test_by_chain",
-        "test_inside",
-        "test_nothing",
-    ]
+    That(names).equals(
+        ["test_direct", "test_by_constant", "test_by_chain", "test_inside", "test_nothing"]
+    )
 
 
 def test_the_real_module_has_tests_on_both_sides_of_the_split() -> None:
@@ -159,5 +156,5 @@ def test_the_real_module_has_tests_on_both_sides_of_the_split() -> None:
     move reads, not a thing the module's size is held to.
     """
     readings = barfires.census(_BAR.read_text())
-    assert any(reading.outside for reading in readings)
-    assert any(not reading.outside for reading in readings)
+    needed(any(reading.outside for reading in readings))
+    needed(any(not reading.outside for reading in readings))

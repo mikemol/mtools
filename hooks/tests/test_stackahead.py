@@ -10,6 +10,8 @@ deletion, and a torn file.
 
 from pathlib import Path
 
+from mikemol.expect import That
+
 from mikemol.hooks import commit_counts, stackahead, stacksnap
 from mikemol.hooks.stacksnap import Frozen
 
@@ -42,7 +44,7 @@ def test_a_live_stack_with_a_smaller_key_is_ahead_and_a_later_one_is_not(tmp_pat
     _snap(tmp_path, _EARLIER, "hooks/src/a.py", "hooks/tests/test_a.py")
     mine = _snap(tmp_path, _MINE, "hooks/src/mine.py")
     _snap(tmp_path, _LATER, "hooks/src/later.py")
-    assert stackahead.paths(mine) == {"hooks/src/a.py", "hooks/tests/test_a.py"}
+    That(stackahead.paths(mine)).equals(frozenset({"hooks/src/a.py", "hooks/tests/test_a.py"}))
 
 
 def test_a_snapshot_whose_name_is_not_a_number_is_skipped_and_never_read_as_a_key(
@@ -56,8 +58,8 @@ def test_a_snapshot_whose_name_is_not_a_number_is_skipped_and_never_read_as_a_ke
     _snap(tmp_path, _EARLIER, "hooks/src/a.py")
     stacksnap.dump(tmp_path / "stack-latest.snap", [[Frozen("hooks/src/stray.py", _MODE, "b1")]])
     mine = _snap(tmp_path, _MINE, "hooks/src/mine.py")
-    assert stackahead.paths(mine) == {"hooks/src/a.py"}
-    assert stackahead.paths(str(tmp_path / "stack-latest.snap")) == frozenset()
+    That(stackahead.paths(mine)).equals(frozenset({"hooks/src/a.py"}))
+    That(stackahead.paths(str(tmp_path / "stack-latest.snap"))).equals(frozenset())
 
 
 def test_a_stack_no_longer_live_a_deletion_or_a_torn_snapshot_names_nothing(
@@ -69,7 +71,7 @@ def test_a_stack_no_longer_live_a_deletion_or_a_torn_snapshot_names_nothing(
     (tmp_path / "stack-0700.snap").write_text("{not json", encoding="utf-8")
     commit_counts.transition(tmp_path / "commit.counts", "0700", commit_counts.QUEUED)
     mine = _snap(tmp_path, _MINE, "hooks/src/mine.py")
-    assert stackahead.paths(mine) == {"hooks/src/kept.py"}
+    That(stackahead.paths(mine)).equals(frozenset({"hooks/src/kept.py"}))
 
 
 def test_a_shared_file_with_other_bytes_than_the_stack_ahead_is_named(tmp_path: Path) -> None:
@@ -80,14 +82,14 @@ def test_a_shared_file_with_other_bytes_than_the_stack_ahead_is_named(tmp_path: 
     """
     _snap(tmp_path, _EARLIER, "hooks/mutants.regex", "hooks/src/a.py", blob="theirs")
     mine = _snap(tmp_path, _MINE, "hooks/mutants.regex", "hooks/src/a.py", blob="head")
-    assert stackahead.unbuilt_on(mine) == ["hooks/mutants.regex", "hooks/src/a.py"]
+    That(stackahead.unbuilt_on(mine)).equals(["hooks/mutants.regex", "hooks/src/a.py"])
 
 
 def test_a_shared_file_with_the_stack_aheads_own_bytes_is_built_on_it(tmp_path: Path) -> None:
     """Equal blobs mean the stack was built on the ahead stack's tree: nothing is refused."""
     _snap(tmp_path, _EARLIER, "hooks/mutants.regex", blob="theirs")
     same = _snap(tmp_path, _MINE, "hooks/mutants.regex", "hooks/src/mine.py", blob="theirs")
-    assert stackahead.unbuilt_on(same) == []
+    That(stackahead.unbuilt_on(same)).equals([])
 
 
 def test_a_disjoint_stack_and_the_newest_of_two_ahead_are_judged_right(tmp_path: Path) -> None:
@@ -95,15 +97,15 @@ def test_a_disjoint_stack_and_the_newest_of_two_ahead_are_judged_right(tmp_path:
     _snap(tmp_path, "0500", "hooks/graph.json", blob="old")
     _snap(tmp_path, _EARLIER, "hooks/graph.json", blob="new")
     onto_old = _snap(tmp_path, _MINE, "hooks/graph.json", blob="old", live=False)
-    assert stackahead.unbuilt_on(onto_old) == ["hooks/graph.json"]
+    That(stackahead.unbuilt_on(onto_old)).equals(["hooks/graph.json"])
     onto_new = _snap(tmp_path, "2500", "hooks/graph.json", blob="new")
-    assert stackahead.unbuilt_on(onto_new) == []
+    That(stackahead.unbuilt_on(onto_new)).equals([])
     disjoint = _snap(tmp_path, "2600", "hooks/src/elsewhere.py")
-    assert stackahead.unbuilt_on(disjoint) == []
+    That(stackahead.unbuilt_on(disjoint)).equals([])
 
 
 def test_no_snapshot_or_a_file_that_is_not_one_names_nothing(tmp_path: Path) -> None:
     """The empty cases: no snapshot at all, and a name that is not `stack-<digits>`."""
-    assert stackahead.paths("") == frozenset()
-    assert stackahead.paths(str(tmp_path / "notes.snap")) == frozenset()
-    assert stackahead.paths(str(tmp_path / "stack-abc.snap")) == frozenset()
+    That(stackahead.paths("")).equals(frozenset())
+    That(stackahead.paths(str(tmp_path / "notes.snap"))).equals(frozenset())
+    That(stackahead.paths(str(tmp_path / "stack-abc.snap"))).equals(frozenset())

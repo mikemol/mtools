@@ -14,6 +14,8 @@ import io
 import shutil
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, needed
+
 from mikemol.hooks import commit_kata, runproc
 
 if TYPE_CHECKING:
@@ -29,7 +31,7 @@ SWEEP_SUBJECT = "Queue: state sync"
 
 def _git(root: Path, *args: str) -> str:
     done = runproc.run([GIT, "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args])
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout
 
 
@@ -71,10 +73,10 @@ def test_a_sweep_that_lands_during_the_gate_is_raced_not_committed(tmp_path: Pat
 
     code = commit_kata.commit(tmp_path, _request(), out, run)
     head = _git(tmp_path, "rev-parse", "HEAD").strip()
-    assert code == commit_kata.EXIT_RACED
+    That(code).equals(commit_kata.EXIT_RACED)
     expected = f"RACED {tmp_path.name}: HEAD moved to {head[:SHORT]} {SWEEP_SUBJECT}"
-    assert _last(out).startswith(expected)
-    assert "COMMITTED" not in out.getvalue()
+    needed(_last(out).startswith(expected))
+    Having(out.getvalue()).lacks("COMMITTED")
 
 
 def test_a_commit_with_our_subject_but_another_waypoint_is_raced(tmp_path: Path) -> None:
@@ -90,7 +92,7 @@ def test_a_commit_with_our_subject_but_another_waypoint_is_raced(tmp_path: Path)
             return runproc.Result(0, "", "")
         return commit_kata.run_git(argv)
 
-    assert commit_kata.commit(tmp_path, _request(), out, run) == commit_kata.EXIT_RACED
+    That(commit_kata.commit(tmp_path, _request(), out, run)).equals(commit_kata.EXIT_RACED)
 
 
 def test_a_commit_with_our_waypoint_but_another_subject_is_raced(tmp_path: Path) -> None:
@@ -110,7 +112,7 @@ def test_a_commit_with_our_waypoint_but_another_subject_is_raced(tmp_path: Path)
             return runproc.Result(0, "", "")
         return commit_kata.run_git(argv)
 
-    assert commit_kata.commit(tmp_path, _request(), out, run) == commit_kata.EXIT_RACED
+    That(commit_kata.commit(tmp_path, _request(), out, run)).equals(commit_kata.EXIT_RACED)
 
 
 def test_every_verdict_the_run_prints_is_handed_to_the_verdict_counter(
@@ -129,16 +131,16 @@ def test_every_verdict_the_run_prints_is_handed_to_the_verdict_counter(
     monkeypatch.setattr(commit_kata, "_emit_verdict", record)
     _repo(tmp_path)
     out = io.StringIO()
-    assert commit_kata.commit(tmp_path, _request(), out) == 0
-    assert seen == [(tmp_path.name, _last(out), 0)]
+    That(commit_kata.commit(tmp_path, _request(), out)).equals(0)
+    That(seen).equals([(tmp_path.name, _last(out), 0)])
 
 
 def test_the_same_request_with_no_second_committer_is_committed(tmp_path: Path) -> None:
     """The positive control: nothing raced, so the verdict is COMMITTED and the exit is 0."""
     _repo(tmp_path)
     out = io.StringIO()
-    assert commit_kata.commit(tmp_path, _request(), out) == 0
-    assert _last(out).startswith(f"COMMITTED {tmp_path.name} ")
+    That(commit_kata.commit(tmp_path, _request(), out)).equals(0)
+    needed(_last(out).startswith(f"COMMITTED {tmp_path.name} "))
 
 
 def test_our_commit_beneath_a_later_one_is_still_committed(tmp_path: Path) -> None:
@@ -152,5 +154,5 @@ def test_our_commit_beneath_a_later_one_is_still_committed(tmp_path: Path) -> No
             _sweep(tmp_path)
         return done
 
-    assert commit_kata.commit(tmp_path, _request(), out, run) == 0
-    assert _last(out).startswith(f"COMMITTED {tmp_path.name} ")
+    That(commit_kata.commit(tmp_path, _request(), out, run)).equals(0)
+    needed(_last(out).startswith(f"COMMITTED {tmp_path.name} "))

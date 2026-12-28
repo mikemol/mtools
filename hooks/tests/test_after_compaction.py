@@ -10,6 +10,8 @@ import sys
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.hooks import after_compaction, entry, hook_argv
 from mikemol.hooks.host_facts import GIB, Headroom
 from mikemol.hooks.tick_gate import facts_line
@@ -65,7 +67,7 @@ def _expected(root: Path, notes: str | None) -> str:
 def test_the_notes_file_is_read_whole_when_it_fits(tmp_path: Path) -> None:
     """A short notes file comes back exactly, with no cut marker."""
     _project(tmp_path, NOTES_TEXT)
-    assert after_compaction.read_notes(tmp_path) == NOTES_TEXT
+    That(after_compaction.read_notes(tmp_path)).equals(NOTES_TEXT)
 
 
 def test_a_notes_file_over_the_cap_is_cut_and_says_so(tmp_path: Path) -> None:
@@ -73,32 +75,32 @@ def test_a_notes_file_over_the_cap_is_cut_and_says_so(tmp_path: Path) -> None:
     cap = after_compaction.MAX_NOTES_CHARS
     _project(tmp_path, "x" * (cap + 50))
     notes = after_compaction.read_notes(tmp_path)
-    assert notes is not None
-    assert notes.startswith("x" * cap)
-    assert notes.endswith("(notes cut here)")
+    notes = present(notes)
+    needed(notes.startswith("x" * cap))
+    needed(notes.endswith("(notes cut here)"))
     _project(tmp_path, "y" * cap)
-    assert after_compaction.read_notes(tmp_path) == "y" * cap
+    That(after_compaction.read_notes(tmp_path)).equals("y" * cap)
 
 
 def test_a_missing_or_unreadable_notes_file_is_none(tmp_path: Path) -> None:
     """Absent is None, so the context can say there are no notes rather than inventing some."""
-    assert after_compaction.read_notes(tmp_path) is None
+    That(after_compaction.read_notes(tmp_path)).is_same(None)
     (tmp_path / ".claude" / "after-compaction.md").mkdir(parents=True)
-    assert after_compaction.read_notes(tmp_path) is None
+    That(after_compaction.read_notes(tmp_path)).is_same(None)
 
 
 def test_the_context_names_where_missing_notes_would_be(tmp_path: Path) -> None:
     """Without notes, the context says so and names the path, so a project can write one."""
     text = after_compaction.context(tmp_path, None, "FACTS")
-    assert str(tmp_path / ".claude" / "after-compaction.md") in text
-    assert "no notes file" in text
-    assert text.endswith("\nFACTS")
+    Having(text).contains(str(tmp_path / ".claude" / "after-compaction.md"))
+    Having(text).contains("no notes file")
+    needed(text.endswith("\nFACTS"))
 
 
 def test_the_context_puts_the_notes_before_the_live_facts(tmp_path: Path) -> None:
     """The notes come first, then the facts, joined by one newline, trailing space trimmed."""
     text = after_compaction.context(tmp_path, "pointer one\n\n", "FACTS")
-    assert text == (
+    That(text).equals(
         "after compaction, this project's notes (.claude/after-compaction.md):\npointer one\nFACTS"
     )
 
@@ -108,8 +110,8 @@ def test_a_compact_session_start_gets_the_notes_and_the_live_facts(tmp_path: Pat
     _project(tmp_path, NOTES_TEXT)
     out = io.StringIO()
     payload: dict[str, object] = {"source": "compact", "cwd": str(tmp_path)}
-    assert after_compaction.run(payload, _healthy, out) == 0
-    assert out.getvalue() == _expected(tmp_path, NOTES_TEXT)
+    That(after_compaction.run(payload, _healthy, out)).equals(0)
+    That(out.getvalue()).equals(_expected(tmp_path, NOTES_TEXT))
 
 
 def test_a_session_start_from_another_source_is_left_untouched(tmp_path: Path) -> None:
@@ -118,8 +120,8 @@ def test_a_session_start_from_another_source_is_left_untouched(tmp_path: Path) -
     for source in ("startup", "resume", "clear"):
         out = io.StringIO()
         payload: dict[str, object] = {"source": source, "cwd": str(tmp_path)}
-        assert after_compaction.run(payload, _healthy, out) == 0
-        assert not out.getvalue()
+        That(after_compaction.run(payload, _healthy, out)).equals(0)
+        holds(not out.getvalue())
 
 
 def test_a_payload_without_a_source_is_treated_as_the_matcher_having_chosen_it(
@@ -128,8 +130,8 @@ def test_a_payload_without_a_source_is_treated_as_the_matcher_having_chosen_it(
     """The settings matcher selects compact; a payload that omits `source` is not second-guessed."""
     _project(tmp_path, None)
     out = io.StringIO()
-    assert after_compaction.run({"cwd": str(tmp_path)}, _healthy, out) == 0
-    assert out.getvalue() == _expected(tmp_path, None)
+    That(after_compaction.run({"cwd": str(tmp_path)}, _healthy, out)).equals(0)
+    That(out.getvalue()).equals(_expected(tmp_path, None))
 
 
 def test_main_reads_the_payload_on_stdin_and_adds_context(
@@ -139,10 +141,10 @@ def test_main_reads_the_payload_on_stdin_and_adds_context(
     _project(tmp_path, NOTES_TEXT)
     stdin_payload: dict[str, str] = {"source": "compact", "cwd": str(tmp_path)}
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(stdin_payload)))
-    assert after_compaction.main() == 0
+    That(after_compaction.main()).equals(0)
     out = capsys.readouterr().out
-    assert out.startswith('{"hookSpecificOutput": {"hookEventName": "SessionStart"')
-    assert "The loop is off." in out
+    needed(out.startswith('{"hookSpecificOutput": {"hookEventName": "SessionStart"'))
+    Having(out).contains("The loop is off.")
 
 
 def test_main_adds_nothing_for_a_payload_that_is_not_json_and_says_so(
@@ -150,10 +152,10 @@ def test_main_adds_nothing_for_a_payload_that_is_not_json_and_says_so(
 ) -> None:
     """A session start must not be blocked by an unreadable payload."""
     monkeypatch.setattr(sys, "stdin", io.StringIO("not json"))
-    assert after_compaction.main() == 0
+    That(after_compaction.main()).equals(0)
     captured = capsys.readouterr()
-    assert not captured.out
-    assert "not JSON" in captured.err
+    holds(not captured.out)
+    Having(captured.err).contains("not JSON")
 
 
 def test_the_console_entry_refuses_an_argument_before_reading_stdin(
@@ -161,8 +163,8 @@ def test_the_console_entry_refuses_an_argument_before_reading_stdin(
 ) -> None:
     """The argv contract: a hook takes no arguments, and the refusal names the program."""
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-after-compaction", "--help"])
-    assert entry.after_compaction_main() == hook_argv.EXIT_REFUSED
-    assert "mikemol-hook-after-compaction" in capsys.readouterr().err
+    That(entry.after_compaction_main()).equals(hook_argv.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("mikemol-hook-after-compaction")
 
 
 def _transcript(directory: Path, lines: int) -> Path:
@@ -190,17 +192,19 @@ def test_a_precompact_payload_freezes_the_bound_the_path_and_the_trigger(tmp_pat
         "trigger": "auto",
     }
     frozen = after_compaction.freeze(payload, NOW)
-    assert frozen == tmp_path / "compaction" / "s1" / "1.json"
-    assert frozen is not None
-    assert _record(frozen) == {
-        "n": 1,
-        "session": "s1",
-        "trigger": "auto",
-        "transcript": str(transcript),
-        "line_bound": SHORT,
-        "prior": "",
-        "at": NOW.isoformat(),
-    }
+    That(frozen).equals(tmp_path / "compaction" / "s1" / "1.json")
+    frozen = present(frozen)
+    That(_record(frozen)).equals(
+        {
+            "n": 1,
+            "session": "s1",
+            "trigger": "auto",
+            "transcript": str(transcript),
+            "line_bound": SHORT,
+            "prior": "",
+            "at": NOW.isoformat(),
+        }
+    )
 
 
 def test_a_second_compaction_is_numbered_next_and_names_the_prior_record(tmp_path: Path) -> None:
@@ -210,20 +214,20 @@ def test_a_second_compaction_is_numbered_next_and_names_the_prior_record(tmp_pat
     first = after_compaction.freeze(payload, NOW)
     _transcript(tmp_path, LONGER)
     second = after_compaction.freeze(payload, NOW)
-    assert first is not None
-    assert second is not None
-    assert second.name == "2.json"
-    assert _record(second)["prior"] == str(first)
-    assert _record(second)["line_bound"] == LONGER
-    assert after_compaction.latest_freeze(second.parent) == second
+    first = present(first)
+    second = present(second)
+    That(second.name).equals("2.json")
+    That(_record(second)["prior"]).equals(str(first))
+    That(_record(second)["line_bound"]).equals(LONGER)
+    That(after_compaction.latest_freeze(second.parent)).equals(second)
 
 
 def test_a_payload_without_a_readable_transcript_freezes_nothing(tmp_path: Path) -> None:
     """A compaction is never blocked: no path, or a path that is not there, writes no record."""
-    assert after_compaction.freeze({}, NOW) is None
+    That(after_compaction.freeze({}, NOW)).is_same(None)
     gone: dict[str, object] = {"transcript_path": str(tmp_path / "gone.jsonl")}
-    assert after_compaction.freeze(gone, NOW) is None
-    assert not (tmp_path / "compaction").exists()
+    That(after_compaction.freeze(gone, NOW)).is_same(None)
+    holds(not (tmp_path / "compaction").exists())
 
 
 def test_a_compact_session_start_names_the_frozen_record_for_the_validator(tmp_path: Path) -> None:
@@ -232,7 +236,7 @@ def test_a_compact_session_start_names_the_frozen_record_for_the_validator(tmp_p
     transcript = _transcript(tmp_path, SHORT)
     frozen_payload: dict[str, object] = {"transcript_path": str(transcript), "session_id": "s1"}
     frozen = after_compaction.freeze(frozen_payload, NOW)
-    assert frozen is not None
+    frozen = present(frozen)
     out = io.StringIO()
     start: dict[str, object] = {
         "source": "compact",
@@ -240,13 +244,13 @@ def test_a_compact_session_start_names_the_frozen_record_for_the_validator(tmp_p
         "transcript_path": str(transcript),
         "session_id": "s1",
     }
-    assert after_compaction.run(start, _healthy, out) == 0
+    That(after_compaction.run(start, _healthy, out)).equals(0)
     body = after_compaction.context(tmp_path, NOTES_TEXT, facts_line(HEALTHY, FREE), frozen)
-    assert body.endswith(f"\nrun the compaction-summary validator over {frozen}")
+    needed(body.endswith(f"\nrun the compaction-summary validator over {frozen}"))
     added: dict[str, dict[str, str]] = {
         "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": body}
     }
-    assert out.getvalue() == json.dumps(added) + "\n"
+    That(out.getvalue()).equals(json.dumps(added) + "\n")
 
 
 def test_a_session_with_no_frozen_record_gets_no_validator_line(tmp_path: Path) -> None:
@@ -260,8 +264,8 @@ def test_a_session_with_no_frozen_record_gets_no_validator_line(tmp_path: Path) 
         "transcript_path": str(transcript),
         "session_id": "s1",
     }
-    assert after_compaction.run(start, _healthy, out) == 0
-    assert out.getvalue() == _expected(tmp_path, NOTES_TEXT)
+    That(after_compaction.run(start, _healthy, out)).equals(0)
+    That(out.getvalue()).equals(_expected(tmp_path, NOTES_TEXT))
 
 
 def test_precompact_reads_stdin_freezes_and_never_blocks(
@@ -271,11 +275,11 @@ def test_precompact_reads_stdin_freezes_and_never_blocks(
     transcript = _transcript(tmp_path, SHORT)
     stdin_payload: dict[str, str] = {"transcript_path": str(transcript), "session_id": "s1"}
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(stdin_payload)))
-    assert after_compaction.precompact() == 0
-    assert (tmp_path / "compaction" / "s1" / "1.json").is_file()
+    That(after_compaction.precompact()).equals(0)
+    needed((tmp_path / "compaction" / "s1" / "1.json").is_file())
     monkeypatch.setattr(sys, "stdin", io.StringIO("not json"))
-    assert after_compaction.precompact() == 0
-    assert "not JSON" in capsys.readouterr().err
+    That(after_compaction.precompact()).equals(0)
+    Having(capsys.readouterr().err).contains("not JSON")
 
 
 def test_nothing_frozen_always_says_why_on_stderr_and_still_exits_zero(
@@ -290,12 +294,12 @@ def test_nothing_frozen_always_says_why_on_stderr_and_still_exits_zero(
         (missing, f"the transcript {gone} cannot be read"),
     ):
         monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(payload)))
-        assert after_compaction.precompact() == 0
-        assert f"precompact: nothing frozen: {said}" in capsys.readouterr().err
+        That(after_compaction.precompact()).equals(0)
+        Having(capsys.readouterr().err).contains(f"precompact: nothing frozen: {said}")
     readable: dict[str, str] = {"transcript_path": str(_transcript(tmp_path, SHORT))}
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(readable)))
-    assert after_compaction.precompact() == 0
-    assert "nothing frozen" not in capsys.readouterr().err
+    That(after_compaction.precompact()).equals(0)
+    Having(capsys.readouterr().err).lacks("nothing frozen")
 
 
 def test_the_precompact_entry_refuses_an_argument_before_reading_stdin(
@@ -303,5 +307,5 @@ def test_the_precompact_entry_refuses_an_argument_before_reading_stdin(
 ) -> None:
     """The argv contract holds for the new hook too, and the refusal names it."""
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-precompact", "--help"])
-    assert entry.precompact_main() == hook_argv.EXIT_REFUSED
-    assert "mikemol-hook-precompact" in capsys.readouterr().err
+    That(entry.precompact_main()).equals(hook_argv.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("mikemol-hook-precompact")

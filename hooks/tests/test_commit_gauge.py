@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import commit_counts, commit_gauge
 
 if TYPE_CHECKING:
@@ -36,13 +38,12 @@ def _flag(argv: Sequence[str], name: str) -> str:
 def test_the_plan_is_two_absolute_gauges_carrying_the_repo() -> None:
     """Queued first, in flight second, each with its own value and the repo as namespace."""
     argvs = commit_gauge.plan("otlp", "myrepo", commit_counts.Counts(3, 1))
-    assert [_flag(a, "--name") for a in argvs] == [
-        commit_gauge.QUEUED_NAME,
-        commit_gauge.INFLIGHT_NAME,
-    ]
-    assert [_flag(a, "--value") for a in argvs] == ["3", "1"]
-    assert all(_flag(a, "--namespace") == "myrepo" for a in argvs)
-    assert all(_flag(a, "--field") == "repo=myrepo" for a in argvs)
+    That([_flag(a, "--name") for a in argvs]).equals(
+        [commit_gauge.QUEUED_NAME, commit_gauge.INFLIGHT_NAME]
+    )
+    That([_flag(a, "--value") for a in argvs]).equals(["3", "1"])
+    needed(all(_flag(a, "--namespace") == "myrepo" for a in argvs))
+    needed(all(_flag(a, "--field") == "repo=myrepo" for a in argvs))
 
 
 def test_a_transition_keeps_the_map_and_starts_both_gauges(tmp_path: Path) -> None:
@@ -50,9 +51,9 @@ def test_a_transition_keeps_the_map_and_starts_both_gauges(tmp_path: Path) -> No
     started: list[Sequence[str]] = []
     ledger = _ledger(tmp_path)
     counts = commit_gauge.note(ledger, "k1", commit_counts.QUEUED, ENV, started.append)
-    assert counts == commit_counts.Counts(1, 0)
-    assert len(started) == TWO
-    assert _flag(started[0], "--namespace") == "myrepo"
+    That(counts).equals(commit_counts.Counts(1, 0))
+    That(len(started)).equals(TWO)
+    That(_flag(started[0], "--namespace")).equals("myrepo")
 
 
 def test_the_waypoints_in_the_environment_reach_the_map_entry(tmp_path: Path) -> None:
@@ -61,7 +62,9 @@ def test_the_waypoints_in_the_environment_reach_the_map_entry(tmp_path: Path) ->
     named = {**ENV, commit_counts.WAYPOINTS_ENV: "W7,W8"}
     started: list[Sequence[str]] = []
     commit_gauge.note(ledger, "k1", commit_counts.QUEUED, named, started.append)
-    assert '"waypoints": ["W7", "W8"]' in (ledger / "commit.counts").read_text(encoding="utf-8")
+    Having((ledger / "commit.counts").read_text(encoding="utf-8")).contains(
+        '"waypoints": ["W7", "W8"]'
+    )
 
 
 def test_without_a_store_the_map_is_kept_and_nothing_is_started(tmp_path: Path) -> None:
@@ -70,9 +73,9 @@ def test_without_a_store_the_map_is_kept_and_nothing_is_started(tmp_path: Path) 
     ledger = _ledger(tmp_path)
     no_store = {"MIKEMOL_OTLP_BIN": "/opt/mikemol-otlp"}
     first = commit_gauge.note(ledger, "k1", commit_counts.QUEUED, no_store, started.append)
-    assert first == commit_counts.Counts(1, 0)
-    assert not started
-    assert (ledger / "commit.counts").is_file()
+    That(first).equals(commit_counts.Counts(1, 0))
+    holds(not started)
+    needed((ledger / "commit.counts").is_file())
 
 
 def test_an_unwritable_ledger_gives_none_and_never_raises(tmp_path: Path) -> None:
@@ -80,7 +83,7 @@ def test_an_unwritable_ledger_gives_none_and_never_raises(tmp_path: Path) -> Non
     blocked = tmp_path / "myrepo" / ".git" / "mtools"
     blocked.parent.mkdir(parents=True)
     blocked.write_text("a file where the directory should be", encoding="utf-8")
-    assert commit_gauge.note(blocked, "k1", commit_counts.QUEUED, ENV) is None
+    That(commit_gauge.note(blocked, "k1", commit_counts.QUEUED, ENV)).is_same(None)
 
 
 def test_a_child_that_cannot_start_never_raises_into_the_commit(tmp_path: Path) -> None:
@@ -91,4 +94,4 @@ def test_a_child_that_cannot_start_never_raises_into_the_commit(tmp_path: Path) 
         raise OSError
 
     counts = commit_gauge.note(_ledger(tmp_path), "k1", commit_counts.INFLIGHT, ENV, broken)
-    assert counts == commit_counts.Counts(0, 1)
+    That(counts).equals(commit_counts.Counts(0, 1))

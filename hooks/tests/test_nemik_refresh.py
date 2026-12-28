@@ -17,6 +17,8 @@ import resource
 import signal
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, instance, needed
+
 from mikemol.hooks import nemik_refresh, nemik_store
 
 if TYPE_CHECKING:
@@ -99,9 +101,7 @@ def _signature(root: Path) -> nemik_store.Signature:
         the signature.
 
     """
-    got = nemik_store.queue_signature(root)
-    assert not isinstance(got, nemik_store.Unreadable)
-    return got
+    return instance(nemik_store.queue_signature(root), dict)
 
 
 def test_find_reader_prefers_env_then_path_then_names_what_it_looked_for(
@@ -113,15 +113,15 @@ def test_find_reader_prefers_env_then_path_then_names_what_it_looked_for(
     named = _script(tmp_path / "named", "exit 0\n")
     monkeypatch.setenv("PATH", str(on_path.parent))
     monkeypatch.setenv("NEMIK_CHECK", str(named))
-    assert nemik_refresh.find_reader() == nemik_refresh.Found(str(named))
+    That(nemik_refresh.find_reader()).equals(nemik_refresh.Found(str(named)))
     monkeypatch.delenv("NEMIK_CHECK")
-    assert nemik_refresh.find_reader() == nemik_refresh.Found(str(on_path))
+    That(nemik_refresh.find_reader()).equals(nemik_refresh.Found(str(on_path)))
     monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
-    assert sibling.exists()
+    needed(sibling.exists())
     missing = nemik_refresh.find_reader()
-    assert isinstance(missing, nemik_refresh.NotFound)
-    assert "not named by NEMIK_CHECK and not on PATH" in missing.why
-    assert "install a pinned copy" in missing.why
+    missing = instance(missing, nemik_refresh.NotFound)
+    Having(missing.why).contains("not named by NEMIK_CHECK and not on PATH")
+    Having(missing.why).contains("install a pinned copy")
 
 
 def test_find_reader_and_fence_skip_a_non_executable_env_file(
@@ -133,10 +133,10 @@ def test_find_reader_and_fence_skip_a_non_executable_env_file(
     monkeypatch.setenv("NEMIK_CHECK", str(named))
     monkeypatch.setenv("MIKEMOL_FENCE", str(named))
     monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
-    assert isinstance(nemik_refresh.find_reader(), nemik_refresh.NotFound)
-    assert isinstance(nemik_refresh.find_fence(), nemik_refresh.NotFound)
-    assert nemik_refresh.is_runnable(_script(tmp_path / "x", "exit 0\n"))
-    assert not nemik_refresh.is_runnable(tmp_path)
+    instance(nemik_refresh.find_reader(), nemik_refresh.NotFound)
+    instance(nemik_refresh.find_fence(), nemik_refresh.NotFound)
+    needed(nemik_refresh.is_runnable(_script(tmp_path / "x", "exit 0\n")))
+    holds(not nemik_refresh.is_runnable(tmp_path))
 
 
 def test_find_fence_prefers_env_then_path_then_says_the_reader_is_never_run_unfenced(
@@ -147,19 +147,19 @@ def test_find_fence_prefers_env_then_path_then_says_the_reader_is_never_run_unfe
     named = _script(tmp_path / "named", "exit 0\n")
     monkeypatch.setenv("PATH", str(on_path.parent))
     monkeypatch.setenv("MIKEMOL_FENCE", str(named))
-    assert nemik_refresh.find_fence() == nemik_refresh.Found(str(named))
+    That(nemik_refresh.find_fence()).equals(nemik_refresh.Found(str(named)))
     monkeypatch.delenv("MIKEMOL_FENCE")
-    assert nemik_refresh.find_fence() == nemik_refresh.Found(str(on_path))
+    That(nemik_refresh.find_fence()).equals(nemik_refresh.Found(str(on_path)))
     monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
     missing = nemik_refresh.find_fence()
-    assert isinstance(missing, nemik_refresh.NotFound)
-    assert "never run unfenced" in missing.why
+    missing = instance(missing, nemik_refresh.NotFound)
+    Having(missing.why).contains("never run unfenced")
 
 
 def test_reader_argv_is_constants_plus_the_root_as_one_word(tmp_path: Path) -> None:
     """The argv is a list, the root is one element, and nothing is shell-joined."""
     root = tmp_path / "a b"
-    assert nemik_refresh.reader_argv("/r", root) == ["/r", "--root", str(root), "--digest"]
+    That(nemik_refresh.reader_argv("/r", root)).equals(["/r", "--root", str(root), "--digest"])
 
 
 def test_the_reader_is_wrapped_in_nice_ionice_and_the_fence_with_no_swap(
@@ -171,22 +171,24 @@ def test_the_reader_is_wrapped_in_nice_ionice_and_the_fence_with_no_swap(
     monkeypatch.setenv("PATH", str(tmp_path / "bin"))
     got = nemik_refresh.bounded_argv(["reader", "--x"], "/fence")
     bin_dir = str(tmp_path / "bin")
-    assert got == [
-        f"{bin_dir}/nice",
-        "-n",
-        "19",
-        f"{bin_dir}/ionice",
-        "-c",
-        "3",
-        "/fence",
-        "--mem",
-        "4G",
-        "--swap",
-        "0",
-        "--",
-        "reader",
-        "--x",
-    ]
+    That(got).equals(
+        [
+            f"{bin_dir}/nice",
+            "-n",
+            "19",
+            f"{bin_dir}/ionice",
+            "-c",
+            "3",
+            "/fence",
+            "--mem",
+            "4G",
+            "--swap",
+            "0",
+            "--",
+            "reader",
+            "--x",
+        ]
+    )
 
 
 def test_a_host_without_nice_or_ionice_still_gets_the_fence(
@@ -195,7 +197,7 @@ def test_a_host_without_nice_or_ionice_still_gets_the_fence(
     """Priority is a courtesy and left out when absent; the fence is the bound and never is."""
     monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
     got = nemik_refresh.bounded_argv(["reader"], "/fence")
-    assert got == ["/fence", "--mem", "4G", "--swap", "0", "--", "reader"]
+    That(got).equals(["/fence", "--mem", "4G", "--swap", "0", "--", "reader"])
 
 
 def test_run_reader_reports_what_ran_with_its_status_and_what_could_not_start(
@@ -203,12 +205,12 @@ def test_run_reader_reports_what_ran_with_its_status_and_what_could_not_start(
 ) -> None:
     """A finished run carries stdout and its status whatever the status; a missing one is NotRun."""
     ok = _script(tmp_path / "ok", "/bin/echo hi\n")
-    assert nemik_refresh.run_reader([str(ok)]) == nemik_refresh.Ran("hi\n", 0, "")
+    That(nemik_refresh.run_reader([str(ok)])).equals(nemik_refresh.Ran("hi\n", 0, ""))
     bad = _script(tmp_path / "bad", f"/bin/echo out\nexit {RC_TWO}\n")
-    assert nemik_refresh.run_reader([str(bad)]) == nemik_refresh.Ran("out\n", RC_TWO, "")
+    That(nemik_refresh.run_reader([str(bad)])).equals(nemik_refresh.Ran("out\n", RC_TWO, ""))
     missing = nemik_refresh.run_reader([str(tmp_path / "no-such")])
-    assert isinstance(missing, nemik_refresh.NotRun)
-    assert missing.why.startswith("could not start:")
+    missing = instance(missing, nemik_refresh.NotRun)
+    needed(missing.why.startswith("could not start:"))
 
 
 def test_a_failing_reader_carries_its_last_stderr_lines_so_the_exception_shows(
@@ -224,47 +226,47 @@ def test_a_failing_reader_carries_its_last_stderr_lines_so_the_exception_shows(
     )
     bad = _script(tmp_path / "trace", body)
     ran = nemik_refresh.run_reader([str(bad)])
-    assert isinstance(ran, nemik_refresh.Ran)
-    assert ran.detail == 'File "x.py", line 1, in main / raise ValueError(1) / ValueError: boom'
+    ran = instance(ran, nemik_refresh.Ran)
+    That(ran.detail).equals('File "x.py", line 1, in main / raise ValueError(1) / ValueError: boom')
     quiet = _script(tmp_path / "quiet", f"exit {RC_THREE}\n")
-    assert nemik_refresh.run_reader([str(quiet)]) == nemik_refresh.Ran("", RC_THREE, "")
+    That(nemik_refresh.run_reader([str(quiet)])).equals(nemik_refresh.Ran("", RC_THREE, ""))
 
 
 def test_only_the_readers_clean_and_findings_statuses_are_a_finished_run() -> None:
     """Statuses 0 and 1 keep the output; every other status, signals included, is a failure."""
-    assert (nemik_refresh.READER_CLEAN, nemik_refresh.READER_FINDINGS) == (0, 1)
+    That((nemik_refresh.READER_CLEAN, nemik_refresh.READER_FINDINGS)).equals((0, 1))
     for status in (0, 1):
         got = nemik_refresh.judge(nemik_refresh.Ran(REPORT, status, ""), {}, COST)
-        assert isinstance(got, nemik_store.Fresh), status
-        assert got.output == REPORT
-        assert got.cpu_s == COST
+        got = instance(got, nemik_store.Fresh, str(status))
+        That(got.output).equals(REPORT)
+        That(got.cpu_s).equals(COST)
     for status in (RC_TWO, RC_THREE, 127, -int(signal.SIGXCPU), -int(signal.SIGKILL)):
         got = nemik_refresh.judge(nemik_refresh.Ran(REPORT, status, ""), {}, COST)
-        assert isinstance(got, nemik_store.Failed), status
+        instance(got, nemik_store.Failed, str(status))
 
 
 def test_a_failure_says_how_it_ended_and_names_the_caps() -> None:
     """An exit says its number, a signal death says its name, both name both caps and the stderr."""
     exited = nemik_refresh.judge(nemik_refresh.Ran("", RC_THREE, "bad root"), {}, 0.0)
-    assert isinstance(exited, nemik_store.Failed)
-    assert exited.why.startswith("exited 3: bad root")
+    exited = instance(exited, nemik_store.Failed)
+    needed(exited.why.startswith("exited 3: bad root"))
     killed = nemik_refresh.judge(nemik_refresh.Ran("", -int(signal.SIGXCPU), ""), {}, 0.0)
-    assert isinstance(killed, nemik_store.Failed)
-    assert killed.why.startswith("killed by SIGXCPU (caps:")
+    killed = instance(killed, nemik_store.Failed)
+    needed(killed.why.startswith("killed by SIGXCPU (caps:"))
     for got in (exited, killed):
-        assert f"{CPU_LIMIT} CPU-s per process" in got.why
-        assert "4G memory with no swap" in got.why
+        Having(got.why).contains(f"{CPU_LIMIT} CPU-s per process")
+        Having(got.why).contains("4G memory with no swap")
     unknown = nemik_refresh.judge(nemik_refresh.Ran("", -200, ""), {}, 0.0)
-    assert isinstance(unknown, nemik_store.Failed)
-    assert unknown.why.startswith("killed by signal 200")
+    unknown = instance(unknown, nemik_store.Failed)
+    needed(unknown.why.startswith("killed by signal 200"))
 
 
 def test_a_reader_that_could_not_start_is_a_failure_with_its_reason() -> None:
     """NotRun becomes a Failed carrying its reason and the key it was taken under."""
     got = nemik_refresh.judge(nemik_refresh.NotRun("no reader"), {"r": [1, 2, 3]}, 0.0)
-    assert isinstance(got, nemik_store.Failed)
-    assert got.why == "no reader"
-    assert got.queues == {"r": [1, 2, 3]}
+    got = instance(got, nemik_store.Failed)
+    That(got.why).equals("no reader")
+    That(got.queues).equals({"r": [1, 2, 3]})
 
 
 def test_a_refresh_stores_the_reader_output_and_the_queue_signature_it_read(
@@ -272,13 +274,13 @@ def test_a_refresh_stores_the_reader_output_and_the_queue_signature_it_read(
 ) -> None:
     """The result carries the whole output, the signature of the root, and a non-negative cost."""
     root = _setup(tmp_path, monkeypatch, _print(REPORT))
-    assert nemik_refresh.refresh(root, spawn=_nothing) == 0
+    That(nemik_refresh.refresh(root, spawn=_nothing)).equals(0)
     stored = nemik_store.read_stored()
-    assert isinstance(stored, nemik_store.Fresh)
-    assert stored.output == REPORT
-    assert stored.queues == _signature(root)
-    assert stored.cpu_s >= 0.0
-    assert stored.as_of > 0.0
+    stored = instance(stored, nemik_store.Fresh)
+    That(stored.output).equals(REPORT)
+    That(stored.queues).equals(_signature(root))
+    holds(stored.cpu_s >= 0.0)
+    holds(stored.as_of > 0.0)
 
 
 def test_the_signature_is_taken_before_the_reader_so_a_write_during_the_run_reads_stale(
@@ -291,9 +293,9 @@ def test_the_signature_is_taken_before_the_reader_so_a_write_during_the_run_read
     before = _signature(root)
     nemik_refresh.refresh(root, spawn=_nothing)
     stored = nemik_store.read_stored()
-    assert isinstance(stored, nemik_store.Fresh)
-    assert stored.queues == before
-    assert not nemik_store.is_current(stored, _signature(root))
+    stored = instance(stored, nemik_store.Fresh)
+    That(stored.queues).equals(before)
+    holds(not nemik_store.is_current(stored, _signature(root)))
 
 
 def test_the_reader_runs_through_the_fence_with_its_memory_bound_and_no_swap(
@@ -303,7 +305,7 @@ def test_the_reader_runs_through_the_fence_with_its_memory_bound_and_no_swap(
     root = _setup(tmp_path, monkeypatch, _print(REPORT))
     nemik_refresh.refresh(root, spawn=_nothing)
     argv = (tmp_path / "fence-argv.txt").read_text(encoding="utf-8")
-    assert argv == f"--mem|4G|--swap|0|--|{tmp_path / 'reader'}|--root|{root}|--digest|"
+    That(argv).equals(f"--mem|4G|--swap|0|--|{tmp_path / 'reader'}|--root|{root}|--digest|")
 
 
 def test_a_held_lock_means_the_refresh_runs_nothing_and_stores_nothing(
@@ -315,9 +317,9 @@ def test_a_held_lock_means_the_refresh_runs_nothing_and_stores_nothing(
     nemik_store.store_dir().mkdir(parents=True)
     with nemik_store.lock_path().open("a", encoding="utf-8") as held:
         fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        assert nemik_refresh.refresh(root, spawn=_nothing) == 0
-    assert not ran.exists()
-    assert isinstance(nemik_store.read_stored(), nemik_store.NoResult)
+        That(nemik_refresh.refresh(root, spawn=_nothing)).equals(0)
+    holds(not ran.exists())
+    instance(nemik_store.read_stored(), nemik_store.NoResult)
 
 
 def test_a_refresh_releases_the_lock_when_it_ends(
@@ -337,8 +339,8 @@ def test_no_reader_is_a_stored_failure_that_does_not_claim_clean(
     root = _setup(tmp_path, monkeypatch, None)
     nemik_refresh.refresh(root, spawn=_nothing)
     stored = nemik_store.read_stored()
-    assert isinstance(stored, nemik_store.Failed)
-    assert "not on PATH" in stored.why
+    stored = instance(stored, nemik_store.Failed)
+    Having(stored.why).contains("not on PATH")
 
 
 def test_no_fence_is_a_stored_failure_and_the_reader_is_never_run_unfenced(
@@ -350,9 +352,9 @@ def test_no_fence_is_a_stored_failure_and_the_reader_is_never_run_unfenced(
     monkeypatch.delenv("MIKEMOL_FENCE")
     nemik_refresh.refresh(root, spawn=_nothing)
     stored = nemik_store.read_stored()
-    assert isinstance(stored, nemik_store.Failed)
-    assert "never run unfenced" in stored.why
-    assert not ran.exists()
+    stored = instance(stored, nemik_store.Failed)
+    Having(stored.why).contains("never run unfenced")
+    holds(not ran.exists())
 
 
 def test_exit_one_with_blocks_is_output_because_the_reader_says_findings_that_way(
@@ -362,8 +364,8 @@ def test_exit_one_with_blocks_is_output_because_the_reader_says_findings_that_wa
     root = _setup(tmp_path, monkeypatch, _print(REPORT, code=1))
     nemik_refresh.refresh(root, spawn=_nothing)
     stored = nemik_store.read_stored()
-    assert isinstance(stored, nemik_store.Fresh)
-    assert stored.output == REPORT
+    stored = instance(stored, nemik_store.Fresh)
+    That(stored.output).equals(REPORT)
 
 
 def test_a_reader_killed_by_the_cpu_cap_after_printing_a_block_is_a_failure_not_a_partial_fleet(
@@ -374,9 +376,9 @@ def test_a_reader_killed_by_the_cpu_cap_after_printing_a_block_is_a_failure_not_
     root = _setup(tmp_path, monkeypatch, body)
     nemik_refresh.refresh(root, spawn=_nothing)
     stored = nemik_store.read_stored()
-    assert isinstance(stored, nemik_store.Failed)
-    assert stored.why.startswith("killed by SIGXCPU")
-    assert f"{CPU_LIMIT} CPU-s per process" in stored.why
+    stored = instance(stored, nemik_store.Failed)
+    needed(stored.why.startswith("killed by SIGXCPU"))
+    Having(stored.why).contains(f"{CPU_LIMIT} CPU-s per process")
 
 
 def test_a_nonzero_exit_that_printed_blocks_is_still_a_failure(
@@ -386,8 +388,8 @@ def test_a_nonzero_exit_that_printed_blocks_is_still_a_failure(
     root = _setup(tmp_path, monkeypatch, _print(REPORT, code=RC_THREE))
     nemik_refresh.refresh(root, spawn=_nothing)
     stored = nemik_store.read_stored()
-    assert isinstance(stored, nemik_store.Failed)
-    assert stored.why.startswith("exited 3")
+    stored = instance(stored, nemik_store.Failed)
+    needed(stored.why.startswith("exited 3"))
 
 
 def test_an_unreadable_key_runs_no_reader_and_stores_a_failure_that_says_so(
@@ -399,13 +401,13 @@ def test_an_unreadable_key_runs_no_reader_and_stores_a_failure_that_says_so(
     sealed = root / REPO / ".claude"
     sealed.chmod(0)
     try:
-        assert nemik_refresh.refresh(root, spawn=_nothing) == 0
+        That(nemik_refresh.refresh(root, spawn=_nothing)).equals(0)
     finally:
         sealed.chmod(0o755)
     stored = nemik_store.read_stored()
-    assert isinstance(stored, nemik_store.Failed)
-    assert stored.why.startswith("the queues could not be read:")
-    assert not ran.exists()
+    stored = instance(stored, nemik_store.Failed)
+    needed(stored.why.startswith("the queues could not be read:"))
+    holds(not ran.exists())
 
 
 def test_a_refresh_with_an_unwritable_store_says_so_in_its_status(
@@ -416,7 +418,7 @@ def test_a_refresh_with_an_unwritable_store_says_so_in_its_status(
     store = tmp_path / "state" / "mikemol" / "nemik-check"
     store.mkdir(parents=True)
     (store / "fleet.json").mkdir()
-    assert nemik_refresh.refresh(root, spawn=_nothing) == 1
+    That(nemik_refresh.refresh(root, spawn=_nothing)).equals(1)
 
 
 def test_the_cost_is_sent_as_a_gauge_with_the_outcome_when_a_store_is_named(
@@ -428,14 +430,14 @@ def test_the_cost_is_sent_as_a_gauge_with_the_outcome_when_a_store_is_named(
     monkeypatch.setenv("MIKEMOL_ENDPOINTS", "x")
     sent: list[list[str]] = []
     nemik_refresh.refresh(root, spawn=lambda argv: sent.append(list(argv)))
-    assert len(sent) == 1
-    assert sent[0][:2] == ["/otlp", "metric"]
-    assert sent[0][sent[0].index("--field") + 1] == "outcome=ok"
-    assert sent[0][sent[0].index("--name") + 1] == "mikemol.nemik_check.refresh_cpu_seconds"
-    assert float(sent[0][sent[0].index("--value") + 1]) >= 0.0
+    That(len(sent)).equals(1)
+    That(sent[0][:2]).equals(["/otlp", "metric"])
+    That(sent[0][sent[0].index("--field") + 1]).equals("outcome=ok")
+    That(sent[0][sent[0].index("--name") + 1]).equals("mikemol.nemik_check.refresh_cpu_seconds")
+    holds(float(sent[0][sent[0].index("--value") + 1]) >= 0.0)
     monkeypatch.delenv("NEMIK_CHECK")
     nemik_refresh.refresh(root, spawn=lambda argv: sent.append(list(argv)))
-    assert sent[1][sent[1].index("--field") + 1] == "outcome=failed"
+    That(sent[1][sent[1].index("--field") + 1]).equals("outcome=failed")
 
 
 def test_nothing_is_sent_without_a_binary_or_a_store(
@@ -444,49 +446,50 @@ def test_nothing_is_sent_without_a_binary_or_a_store(
     """No mikemol-otlp or no named store means the number is not shipped, and the run goes on."""
     _setup(tmp_path, monkeypatch, None)
     sent: list[list[str]] = []
-    assert not nemik_refresh.emit_metric(
-        os.environ, 1.0, "ok", lambda argv: sent.append(list(argv))
+    holds(
+        not nemik_refresh.emit_metric(os.environ, 1.0, "ok", lambda argv: sent.append(list(argv)))
     )
     monkeypatch.setenv("MIKEMOL_OTLP_BIN", "/otlp")
-    assert not nemik_refresh.emit_metric(
-        os.environ, 1.0, "ok", lambda argv: sent.append(list(argv))
+    holds(
+        not nemik_refresh.emit_metric(os.environ, 1.0, "ok", lambda argv: sent.append(list(argv)))
     )
     monkeypatch.setenv("MIKEMOL_ENDPOINTS", "x")
 
     def refuse(_argv: object) -> None:
         raise OSError
 
-    assert not nemik_refresh.emit_metric(os.environ, 1.0, "ok", refuse)
-    assert nemik_refresh.emit_metric(os.environ, 1.0, "ok", lambda argv: sent.append(list(argv)))
-    assert len(sent) == 1
+    holds(not nemik_refresh.emit_metric(os.environ, 1.0, "ok", refuse))
+    needed(nemik_refresh.emit_metric(os.environ, 1.0, "ok", lambda argv: sent.append(list(argv))))
+    That(len(sent)).equals(1)
 
 
 def test_metric_argv_names_the_service_the_owning_repo_the_field_and_the_value() -> None:
     """One gauge: service, mtools as namespace (the owning repo), the outcome, the value to ms."""
-    assert nemik_refresh.metric_argv("/o", 12.3456, "ok") == [
-        "/o",
-        "metric",
-        "--service",
-        "mikemol-hooks",
-        "--namespace",
-        "mtools",
-        "--field",
-        "outcome=ok",
-        "--name",
-        "mikemol.nemik_check.refresh_cpu_seconds",
-        "--value",
-        "12.346",
-    ]
+    That(nemik_refresh.metric_argv("/o", 12.3456, "ok")).equals(
+        [
+            "/o",
+            "metric",
+            "--service",
+            "mikemol-hooks",
+            "--namespace",
+            "mtools",
+            "--field",
+            "outcome=ok",
+            "--name",
+            "mikemol.nemik_check.refresh_cpu_seconds",
+            "--value",
+            "12.346",
+        ]
+    )
 
 
 def test_the_limits_cap_cpu_and_forbid_core_files() -> None:
     """The refresh caps CPU at 1800 s, soft and hard, and core files at zero."""
     seen: list[tuple[int, tuple[int, int]]] = []
     nemik_refresh.apply_limits(lambda which, pair: seen.append((which, pair)))
-    assert seen == [
-        (resource.RLIMIT_CPU, (CPU_LIMIT, CPU_LIMIT)),
-        (resource.RLIMIT_CORE, (0, 0)),
-    ]
+    That(seen).equals(
+        [(resource.RLIMIT_CPU, (CPU_LIMIT, CPU_LIMIT)), (resource.RLIMIT_CORE, (0, 0))]
+    )
 
 
 def test_the_command_the_prompt_starts_is_this_module_with_the_root_as_one_word(
@@ -495,7 +498,7 @@ def test_the_command_the_prompt_starts_is_this_module_with_the_root_as_one_word(
     """The interpreter, -m, the module and `--root <root>`."""
     root = tmp_path / "a b"
     argv = nemik_refresh.refresh_argv(root)
-    assert argv[1:] == ["-m", "mikemol.hooks.nemik_refresh", "--root", str(root)]
+    That(argv[1:]).equals(["-m", "mikemol.hooks.nemik_refresh", "--root", str(root)])
 
 
 def test_main_applies_the_limits_then_refreshes_the_named_root(
@@ -505,16 +508,16 @@ def test_main_applies_the_limits_then_refreshes_the_named_root(
     root = _setup(tmp_path, monkeypatch, _print(REPORT))
     order: list[str] = []
     monkeypatch.setattr(nemik_refresh, "apply_limits", lambda: order.append("limits"))
-    assert nemik_refresh.main(["--root", str(root)]) == 0
-    assert order == ["limits"]
+    That(nemik_refresh.main(["--root", str(root)])).equals(0)
+    That(order).equals(["limits"])
     stored = nemik_store.read_stored()
-    assert isinstance(stored, nemik_store.Fresh)
-    assert stored.output == REPORT
+    stored = instance(stored, nemik_store.Fresh)
+    That(stored.output).equals(REPORT)
 
 
 def test_the_cpu_a_child_used_is_counted_from_before_the_run(tmp_path: Path) -> None:
     """The reading is user plus system of finished children, and only grows."""
     before = nemik_refresh.children_cpu()
     burn = _script(tmp_path / "burn", "i=0\nwhile [ $i -lt 20000 ]; do i=$((i+1)); done\n")
-    assert nemik_refresh.run_reader([str(burn)]) == nemik_refresh.Ran("", 0, "")
-    assert nemik_refresh.children_cpu() > before
+    That(nemik_refresh.run_reader([str(burn)])).equals(nemik_refresh.Ran("", 0, ""))
+    holds(nemik_refresh.children_cpu() > before)

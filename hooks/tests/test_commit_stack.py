@@ -14,6 +14,8 @@ import json
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import scratch
 from mikemol.hooks.snapshot import NAMESPACE_ENV
@@ -39,7 +41,7 @@ def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -97,16 +99,16 @@ def test_main_lands_a_stack_with_the_routing_line_and_a_verdict_per_commit(
 ) -> None:
     """Exit 0, the routing line names the isolated path, two COMMITTED lines, trailers on both."""
     root, stack = _repo(tmp_path, monkeypatch, "1")
-    assert ck.main([str(root), "--stack", str(stack)]) == 0
+    That(ck.main([str(root), "--stack", str(stack)])).equals(0)
     lines = capsys.readouterr().out.splitlines()
-    assert any(line.startswith("mikemol-commit: path: isolated") for line in lines)
+    needed(any(line.startswith("mikemol-commit: path: isolated") for line in lines))
     verdicts = [line for line in lines if line.startswith("COMMITTED")]
-    assert len(verdicts) == len(("first", "second"))
-    assert verdicts[0].endswith("first card [PUSHED]")
-    assert verdicts[1].endswith("second card [PUSHED]")
-    assert "Waypoint: W2" in _git(root, "log", "-1", "--format=%B")
-    assert "Waypoint: W1" in _git(root, "log", "-1", "--format=%B", "HEAD^")
-    assert (root / "runs").read_text(encoding="utf-8") == "run\n"
+    That(len(verdicts)).equals(len(("first", "second")))
+    needed(verdicts[0].endswith("first card [PUSHED]"))
+    needed(verdicts[1].endswith("second card [PUSHED]"))
+    Having(_git(root, "log", "-1", "--format=%B")).contains("Waypoint: W2")
+    Having(_git(root, "log", "-1", "--format=%B", "HEAD^")).contains("Waypoint: W1")
+    That((root / "runs").read_text(encoding="utf-8")).equals("run\n")
 
 
 def test_a_repository_that_cannot_isolate_lands_nothing_and_says_why(
@@ -115,10 +117,10 @@ def test_a_repository_that_cannot_isolate_lands_nothing_and_says_why(
     """The control: isolation opted out, so no commit is made and the line names the reason."""
     root, stack = _repo(tmp_path, monkeypatch, "0")
     start = _git(root, "rev-parse", "HEAD").strip()
-    assert ck.main([str(root), "--stack", str(stack)]) == ck.EXIT_NOT_COMMITTED
+    That(ck.main([str(root), "--stack", str(stack)])).equals(ck.EXIT_NOT_COMMITTED)
     out = capsys.readouterr().out
-    assert "NOT COMMITTED repo: a stack needs the isolated commit path" in out
-    assert _git(root, "rev-parse", "HEAD").strip() == start
+    Having(out).contains("NOT COMMITTED repo: a stack needs the isolated commit path")
+    That(_git(root, "rev-parse", "HEAD").strip()).equals(start)
 
 
 def test_an_unreadable_stack_file_is_a_usage_error(
@@ -126,8 +128,8 @@ def test_an_unreadable_stack_file_is_a_usage_error(
 ) -> None:
     """A missing file exits 2 and names it; nothing is committed."""
     root, _stack = _repo(tmp_path, monkeypatch, "1")
-    assert ck.main([str(root), "--stack", str(tmp_path / "absent.json")]) == ck.EXIT_USAGE
-    assert "absent.json" in capsys.readouterr().err
+    That(ck.main([str(root), "--stack", str(tmp_path / "absent.json")])).equals(ck.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("absent.json")
 
 
 def test_a_trailer_from_the_environment_that_breaks_lines_is_a_usage_error_not_a_traceback(
@@ -137,9 +139,9 @@ def test_a_trailer_from_the_environment_that_breaks_lines_is_a_usage_error_not_a
     root, stack = _repo(tmp_path, monkeypatch, "1")
     start = _git(root, "rev-parse", "HEAD").strip()
     monkeypatch.setenv(ck.TRAILER_ENV, "x\x0bAdmission: forged/row")
-    assert ck.main([str(root), "--stack", str(stack)]) == ck.EXIT_USAGE
-    assert "the trailer is one line" in capsys.readouterr().err
-    assert _git(root, "rev-parse", "HEAD").strip() == start
+    That(ck.main([str(root), "--stack", str(stack)])).equals(ck.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("the trailer is one line")
+    That(_git(root, "rev-parse", "HEAD").strip()).equals(start)
 
 
 def _queue_with(root: Path, lock: dict[str, str] | None) -> None:
@@ -155,14 +157,14 @@ def test_a_free_tick_lock_gives_the_stack_landing_a_no_open_tick_note(
     """W2850: a queue that records no holder gets the note, once, and the stack still lands."""
     root, stack = _repo(tmp_path, monkeypatch, "1")
     _queue_with(root, None)
-    assert ck.main([str(root), "--stack", str(stack)]) == 0
+    That(ck.main([str(root), "--stack", str(stack)])).equals(0)
     out = capsys.readouterr().out
-    assert out.count("mikemol-commit: this landing has no open tick on repo") == 1
-    assert "the tick lock is free" in out
+    That(out.count("mikemol-commit: this landing has no open tick on repo")).equals(1)
+    Having(out).contains("the tick lock is free")
     lines = out.splitlines()
     manifest = next(i for i, line in enumerate(lines) if line.startswith("NO-MANIFEST"))
     note = next(i for i, line in enumerate(lines) if "has no open tick" in line)
-    assert note > manifest
+    holds(note > manifest)
 
 
 def test_a_held_tick_lock_gives_the_stack_landing_no_tick_note(
@@ -171,11 +173,11 @@ def test_a_held_tick_lock_gives_the_stack_landing_no_tick_note(
     """W2850: a recorded holder is a tick open, whatever its stamp's age: no note of either kind."""
     root, stack = _repo(tmp_path, monkeypatch, "1")
     _queue_with(root, {"holder": "github-b3", "taken_at": "2020-01-01T00:00:00Z"})
-    assert ck.main([str(root), "--stack", str(stack)]) == 0
+    That(ck.main([str(root), "--stack", str(stack)])).equals(0)
     out = capsys.readouterr().out
-    assert "no open tick" not in out
-    assert "not checked" not in out
-    assert "tick is held" not in out
+    Having(out).lacks("no open tick")
+    Having(out).lacks("not checked")
+    Having(out).lacks("tick is held")
 
 
 def test_a_missing_queue_gives_the_stack_landing_a_not_checked_note(
@@ -183,10 +185,12 @@ def test_a_missing_queue_gives_the_stack_landing_a_not_checked_note(
 ) -> None:
     """W2850: an unreadable queue is said as not checked and never as no tick."""
     root, stack = _repo(tmp_path, monkeypatch, "1")
-    assert ck.main([str(root), "--stack", str(stack)]) == 0
+    That(ck.main([str(root), "--stack", str(stack)])).equals(0)
     out = capsys.readouterr().out
-    assert out.count("mikemol-commit: the tick lock of repo could not be read: not checked") == 1
-    assert "no open tick" not in out
+    That(out.count("mikemol-commit: the tick lock of repo could not be read: not checked")).equals(
+        1
+    )
+    Having(out).lacks("no open tick")
 
 
 def test_the_stack_seams_the_commit_builds_refuse_a_stale_graph_before_any_gate(
@@ -211,7 +215,7 @@ def test_the_stack_seams_the_commit_builds_refuse_a_stale_graph_before_any_gate(
     )
     monkeypatch.delenv(NAMESPACE_ENV, raising=False)
     seams = ck.stack_seams(tmp_path / "real", {}, "")
-    assert seams.lint(snapshot, ["hooks"]) == [f"graph: hooks: {stale}"]
+    That(seams.lint(snapshot, ["hooks"])).equals([f"graph: hooks: {stale}"])
 
 
 def test_the_stack_seams_name_the_check_on_each_pre_gate_problem(
@@ -233,7 +237,9 @@ def test_the_stack_seams_name_the_check_on_each_pre_gate_problem(
     missing = (
         f"{real}/mutation/.venv/bin/python3 is missing: build it (bazel build //mutation:.venv)"
     )
-    assert seams.lint(snapshot, ["typed"]) == [
-        f"mutants: {missing}",
-        "types: typed: the tip has no uv.lock to build its mypy environment from",
-    ]
+    That(seams.lint(snapshot, ["typed"])).equals(
+        [
+            f"mutants: {missing}",
+            "types: typed: the tip has no uv.lock to build its mypy environment from",
+        ]
+    )

@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import checkers
 
 _TMP = Path("/tmp/tmpab12cd.py")  # ruff: ignore[hardcoded-temp-file] — a fixed literal, never created or opened
@@ -56,8 +58,8 @@ def test_both_checkers_are_registered() -> None:
     shape the arming switch guards against, one layer in.
     """
     got = [name for name, _argv, _stdin in checkers.checker_argv(_TMP, _REAL, _VENV, _CFG)]
-    assert got == ["ruff", "ruff-format", "mypy"]
-    assert len(got) == _CHECKER_COUNT
+    That(got).equals(["ruff", "ruff-format", "mypy"])
+    That(len(got)).equals(_CHECKER_COUNT)
 
 
 def test_ruff_is_told_the_authors_real_path() -> None:
@@ -67,8 +69,8 @@ def test_ruff_is_told_the_authors_real_path() -> None:
     in the adopting repo's config is inert against the temp copy.
     """
     argv = _argv_for("ruff")
-    assert "--stdin-filename" in argv
-    assert argv[argv.index("--stdin-filename") + 1] == _REAL
+    Having(argv).contains("--stdin-filename")
+    That(argv[argv.index("--stdin-filename") + 1]).equals(_REAL)
 
 
 def test_ruff_falls_back_to_the_tempfile_when_no_path_is_known() -> None:
@@ -78,7 +80,7 @@ def test_ruff_falls_back_to_the_tempfile_when_no_path_is_known() -> None:
     against `""`, which matches nothing and reads exactly like the defect above.
     """
     argv = _argv_for("ruff", path="")
-    assert argv[argv.index("--stdin-filename") + 1] == str(_TMP)
+    That(argv[argv.index("--stdin-filename") + 1]).equals(str(_TMP))
 
 
 def test_ruff_reads_stdin_and_mypy_does_not() -> None:
@@ -88,12 +90,12 @@ def test_ruff_reads_stdin_and_mypy_does_not() -> None:
     backwards hands ruff an unread path, or mypy content it never receives.
     """
     got = {name: stdin for name, _argv, stdin in checkers.checker_argv(_TMP, _REAL, _VENV, _CFG)}
-    assert got == {"ruff": True, "ruff-format": True, "mypy": False}
+    That(got).equals({"ruff": True, "ruff-format": True, "mypy": False})
 
 
 def test_mypy_is_given_the_tempfile_as_its_subject() -> None:
     """Check the staged copy is named, since mypy takes a real path."""
-    assert str(_TMP) in _argv_for("mypy")
+    Having(_argv_for("mypy")).contains(str(_TMP))
 
 
 def test_mypy_renders_the_source_line() -> None:
@@ -102,7 +104,7 @@ def test_mypy_renders_the_source_line() -> None:
     ⚑⚑ IT IS THE WHOLE DIFFERENCE between an actionable finding and a bare number pointing into
     a file that no longer exists.
     """
-    assert "--pretty" in _argv_for("mypy")
+    Having(_argv_for("mypy")).contains("--pretty")
 
 
 def test_both_checkers_are_pointed_at_the_projects_config() -> None:
@@ -114,15 +116,15 @@ def test_both_checkers_are_pointed_at_the_projects_config() -> None:
     """
     ruff = _argv_for("ruff")
     mypy = _argv_for("mypy")
-    assert ruff[ruff.index("--config") + 1] == str(_CFG)
-    assert mypy[mypy.index("--config-file") + 1] == str(_CFG)
+    That(ruff[ruff.index("--config") + 1]).equals(str(_CFG))
+    That(mypy[mypy.index("--config-file") + 1]).equals(str(_CFG))
 
 
 def test_both_checkers_run_under_the_projects_interpreter() -> None:
     """Check each argv invokes the project venv's python, not whatever is on PATH."""
     for name, argv, _stdin in checkers.checker_argv(_TMP, _REAL, _VENV, _CFG):
-        assert argv[0] == str(_VENV), name
-        assert argv[1] == "-m", name
+        That(argv[0]).equals(str(_VENV), name)
+        That(argv[1]).equals("-m", name)
 
 
 def test_ruff_does_not_cache() -> None:
@@ -132,4 +134,4 @@ def test_ruff_does_not_cache() -> None:
     fresh random name, so entries accumulate without ever serving a read — cost with no benefit,
     on a hook that runs at every edit.
     """
-    assert "--no-cache" in _argv_for("ruff")
+    Having(_argv_for("ruff")).contains("--no-cache")

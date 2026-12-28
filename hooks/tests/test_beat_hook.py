@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import beat, heartbeat, hook_argv, watchdog
 
@@ -41,24 +42,24 @@ def test_a_tool_call_leaves_a_beat_naming_the_tool(tmp_path: Path) -> None:
     project = _project(tmp_path)
     got = beat.run(_payload(tool_name="Bash"), _env(project), _clock)
     left = heartbeat.read(project / ".git")
-    assert got == 0
-    assert left is not None
-    assert (left.tool, left.at_ns) == ("hook:Bash", _NOW)
+    That(got).equals(0)
+    left = present(left)
+    That((left.tool, left.at_ns)).equals(("hook:Bash", _NOW))
 
 
 def test_the_payloads_cwd_names_the_project_when_the_environment_does_not(tmp_path: Path) -> None:
     """The harness variable wins, and the payload's directory is the fallback."""
     project = _project(tmp_path)
     beat.run(_payload(tool_name="Read", cwd=str(project)), {}, _clock)
-    assert heartbeat.read(project / ".git") is not None
+    present(heartbeat.read(project / ".git"))
 
 
 def test_the_harness_variable_wins_over_the_payloads_cwd(tmp_path: Path) -> None:
     """Two projects named: the beat lands in the one the harness variable names."""
     named, other = _project(tmp_path / "named"), _project(tmp_path / "other")
     beat.run(_payload(tool_name="Bash", cwd=str(other)), _env(named), _clock)
-    assert heartbeat.read(named / ".git") is not None
-    assert heartbeat.read(other / ".git") is None
+    present(heartbeat.read(named / ".git"))
+    That(heartbeat.read(other / ".git")).is_same(None)
 
 
 def test_a_payload_that_is_not_json_still_beats_and_exits_zero(tmp_path: Path) -> None:
@@ -66,28 +67,28 @@ def test_a_payload_that_is_not_json_still_beats_and_exits_zero(tmp_path: Path) -
     project = _project(tmp_path)
     got = beat.run(io.StringIO("not json"), _env(project), _clock)
     left = heartbeat.read(project / ".git")
-    assert got == 0
-    assert left is not None
-    assert left.tool == f"hook:{beat.UNKNOWN_TOOL}"
+    That(got).equals(0)
+    left = present(left)
+    That(left.tool).equals(f"hook:{beat.UNKNOWN_TOOL}")
 
 
 def test_a_project_with_no_git_directory_is_skipped_quietly(tmp_path: Path) -> None:
     """A worktree's .git is a file, and nothing is written or raised."""
     (tmp_path / ".git").write_text("gitdir: elsewhere", encoding="utf-8")
     got = beat.run(_payload(tool_name="Edit"), _env(tmp_path), _clock)
-    assert got == 0
-    assert not (tmp_path / ".git" / "mtools").exists()
+    That(got).equals(0)
+    holds(not (tmp_path / ".git" / "mtools").exists())
 
 
 def test_no_project_at_all_is_a_no_op() -> None:
     """Neither the environment nor the payload names one."""
-    assert beat.run(_payload(tool_name="Bash"), {}, _clock) == 0
+    That(beat.run(_payload(tool_name="Bash"), {}, _clock)).equals(0)
 
 
 def test_an_argument_is_refused_as_every_hook_refuses_it() -> None:
     """A mistyped invocation must not read as one that ran."""
     refused = beat.main(["mikemol-hook-beat", "--help"])
-    assert refused == hook_argv.EXIT_REFUSED
+    That(refused).equals(hook_argv.EXIT_REFUSED)
 
 
 def _queue(project: Path, ready: int) -> None:
@@ -113,11 +114,11 @@ def test_a_dead_watchdog_with_ready_cards_is_named_in_the_next_tool_call(tmp_pat
     loaded = cast("dict[str, dict[str, str]]", json.loads(_spoken(project, _NOW)))
     body = loaded["hookSpecificOutput"]
     said = body["additionalContext"]
-    assert body["hookEventName"] == "PostToolUse"
-    assert f"{_READY} cards are ready" in said
-    assert "-m mikemol.hooks.watchdog" in said
-    assert str(project / ".claude" / "paths-forward.json") in said
-    assert "atomize coarse cards" in said
+    That(body["hookEventName"]).equals("PostToolUse")
+    Having(said).contains(f"{_READY} cards are ready")
+    Having(said).contains("-m mikemol.hooks.watchdog")
+    Having(said).contains(str(project / ".claude" / "paths-forward.json"))
+    Having(said).contains("atomize coarse cards")
 
 
 def test_the_notice_carries_the_next_action_the_watchdog_kept(tmp_path: Path) -> None:
@@ -126,7 +127,7 @@ def test_the_notice_carries_the_next_action_the_watchdog_kept(tmp_path: Path) ->
     _queue(project, _READY)
     watchdog.remember_hint(project / ".git", "next: stack W9; atomize W8")
     loaded = cast("dict[str, dict[str, str]]", json.loads(_spoken(project, _NOW)))
-    assert loaded["hookSpecificOutput"]["additionalContext"].endswith("next: stack W9; atomize W8")
+    needed(loaded["hookSpecificOutput"]["additionalContext"].endswith("next: stack W9; atomize W8"))
 
 
 def test_the_next_tool_call_explains_the_watchdogs_exit_once(tmp_path: Path) -> None:
@@ -136,9 +137,9 @@ def test_the_next_tool_call_explains_the_watchdogs_exit_once(tmp_path: Path) -> 
     watchdog.remember_exit(project / ".git", watchdog.EXIT_IDLE, "RESTART-COMMAND")
     loaded = cast("dict[str, dict[str, str]]", json.loads(_spoken(project, _NOW)))
     said = loaded["hookSpecificOutput"]["additionalContext"]
-    assert "WAKE, not a failure" in said
-    assert "RESTART-COMMAND" in said
-    assert not _spoken(project, _NOW)
+    Having(said).contains("WAKE, not a failure")
+    Having(said).contains("RESTART-COMMAND")
+    holds(not _spoken(project, _NOW))
 
 
 def test_the_explanation_leads_the_restart_notice_when_both_are_due(tmp_path: Path) -> None:
@@ -148,7 +149,7 @@ def test_the_explanation_leads_the_restart_notice_when_both_are_due(tmp_path: Pa
     watchdog.remember_exit(project / ".git", watchdog.EXIT_CANNOT_RUN, "RESTART-COMMAND")
     loaded = cast("dict[str, dict[str, str]]", json.loads(_spoken(project, _NOW)))
     said = loaded["hookSpecificOutput"]["additionalContext"]
-    assert said.index("CANNOT RUN") < said.index(f"{_READY} cards are ready")
+    holds(said.index("CANNOT RUN") < said.index(f"{_READY} cards are ready"))
 
 
 def test_a_hook_never_runs_nemik_stackable_itself(
@@ -162,8 +163,8 @@ def test_a_hook_never_runs_nemik_stackable_itself(
     monkeypatch.setenv(watchdog.STACKABLE_ENV, str(tool))
     project = _project(tmp_path / "proj")
     _queue(project, _READY)
-    assert _spoken(project, _NOW)
-    assert not marker.exists()
+    needed(_spoken(project, _NOW))
+    holds(not marker.exists())
 
 
 def test_a_live_watchdog_or_a_quiet_queue_says_nothing(tmp_path: Path) -> None:
@@ -171,10 +172,10 @@ def test_a_live_watchdog_or_a_quiet_queue_says_nothing(tmp_path: Path) -> None:
     alive = _project(tmp_path / "alive")
     _queue(alive, _READY)
     watchdog.claim(alive / ".git", os.getpid())
-    assert not _spoken(alive, _NOW)
+    holds(not _spoken(alive, _NOW))
     blocked = _project(tmp_path / "blocked")
     _queue(blocked, 0)
-    assert not _spoken(blocked, _NOW)
+    holds(not _spoken(blocked, _NOW))
 
 
 def test_the_notice_is_given_once_per_interval(tmp_path: Path) -> None:
@@ -184,9 +185,9 @@ def test_the_notice_is_given_once_per_interval(tmp_path: Path) -> None:
     first = _spoken(project, time.time_ns())
     soon = _spoken(project, time.time_ns() + _S)
     later = _spoken(project, time.time_ns() + (beat.NOTICE_EVERY_S + 1) * _S)
-    assert first
-    assert not soon
-    assert later
+    needed(first)
+    holds(not soon)
+    needed(later)
 
 
 def test_a_repo_with_no_writer_or_no_queue_says_nothing(
@@ -195,11 +196,11 @@ def test_a_repo_with_no_writer_or_no_queue_says_nothing(
     """Nothing to ask means nothing to report."""
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     bare = _project(tmp_path / "bare")
-    assert not _spoken(bare, _NOW)
+    holds(not _spoken(bare, _NOW))
     queued = _project(tmp_path / "queued")
     (queued / ".claude").mkdir()
     (queued / ".claude" / "paths-forward.json").write_text("{}", encoding="utf-8")
-    assert not _spoken(queued, _NOW)
+    holds(not _spoken(queued, _NOW))
 
 
 def _sent(project: Path, clock: int) -> list[list[str]]:
@@ -220,16 +221,16 @@ def test_a_repo_with_no_live_watchdog_sends_the_armed_gauge_as_zero(tmp_path: Pa
     """The hook gives the alert its series: armed=0 naming the repo (W1558)."""
     project = _project(tmp_path / "myrepo")
     argv = _sent(project, _NOW)[0]
-    assert argv[argv.index("--name") + 1] == watchdog.ARMED_NAME
-    assert argv[argv.index("--value") + 1] == watchdog.ARMED_DOWN
-    assert "repo=myrepo" in argv
+    That(argv[argv.index("--name") + 1]).equals(watchdog.ARMED_NAME)
+    That(argv[argv.index("--value") + 1]).equals(watchdog.ARMED_DOWN)
+    Having(argv).contains("repo=myrepo")
 
 
 def test_a_live_watchdog_sends_no_zero(tmp_path: Path) -> None:
     """The watchdog itself sends armed=1; the hook says nothing while it lives."""
     project = _project(tmp_path / "myrepo")
     watchdog.claim(project / ".git", os.getpid())
-    assert _sent(project, _NOW) == []
+    That(_sent(project, _NOW)).equals([])
 
 
 def test_the_zero_is_sent_once_per_interval(tmp_path: Path) -> None:
@@ -238,12 +239,12 @@ def test_the_zero_is_sent_once_per_interval(tmp_path: Path) -> None:
     first = _sent(project, time.time_ns())
     soon = _sent(project, time.time_ns() + _S)
     later = _sent(project, time.time_ns() + (beat.NOTICE_EVERY_S + 1) * _S)
-    assert (len(first), len(soon), len(later)) == (1, 0, 1)
+    That((len(first), len(soon), len(later))).equals((1, 0, 1))
 
 
 def test_run_without_a_spawner_sends_nothing(tmp_path: Path) -> None:
     """A caller that names no sender cannot reach the real store."""
     project = _project(tmp_path / "myrepo")
     env = {**_env(project), "MIKEMOL_OTLP_BIN": "/bin/otlp", "MIKEMOL_ENDPOINTS": "/e"}
-    assert beat.run(_payload(tool_name="Bash"), env, _clock) == 0
-    assert not (project / ".git" / "mtools" / beat.DOWN_MARK).exists()
+    That(beat.run(_payload(tool_name="Bash"), env, _clock)).equals(0)
+    holds(not (project / ".git" / "mtools" / beat.DOWN_MARK).exists())

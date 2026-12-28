@@ -15,6 +15,8 @@ import json
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, instance, needed, present
+
 from mikemol.hooks import commit_kata, scratch, stackfreeze, stackrun, stacksnap
 
 if TYPE_CHECKING:
@@ -26,7 +28,7 @@ IDENTITY = ["-c", "user.email=t@e.invalid", "-c", "user.name=t"]
 
 def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(["git", "-C", str(root), *args])
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -46,16 +48,12 @@ def _repo(tmp_path: Path) -> tuple[Path, Path, Path]:
 
 
 def _items(stack: Path) -> list[stackrun.Item]:
-    found = stackrun.items_of(stack)
-    assert not isinstance(found, str)
-    return found
+    return instance(stackrun.items_of(stack), list)
 
 
 def _framed(items: list[stackrun.Item], root: Path, env: dict[str, str]) -> list[stackrun.Item]:
     # The items with their files, which these tests expect to be given and not refused.
-    framed = stackfreeze.with_files(items, root, env, RUN)
-    assert not isinstance(framed, stackfreeze.Refused)
-    return framed
+    return instance(stackfreeze.with_files(items, root, env, RUN), list)
 
 
 def test_the_snapshot_taken_at_submit_survives_a_later_edit_of_the_tree(tmp_path: Path) -> None:
@@ -63,12 +61,12 @@ def test_the_snapshot_taken_at_submit_survives_a_later_edit_of_the_tree(tmp_path
     root, ledger, stack = _repo(tmp_path)
     (root / "a.txt").write_text("a.txt v1\n", encoding="utf-8")
     snap = stackfreeze.at_submit(root, stack, ledger, "k1", RUN)
-    assert snap
+    snap = needed(snap)
     (root / "a.txt").write_text("a.txt v2 (a queued peer's edit)\n", encoding="utf-8")
     items = _framed(_items(stack), root, {stackfreeze.SNAP_ENV: snap})
     files = items[0].files
-    assert files is not None
-    assert _git(root, "cat-file", "-p", files[0].blob) == "a.txt v1\n"
+    files = present(files)
+    That(_git(root, "cat-file", "-p", files[0].blob)).equals("a.txt v1\n")
 
 
 def test_without_a_usable_snapshot_the_run_freezes_now_not_late(tmp_path: Path) -> None:
@@ -78,12 +76,12 @@ def test_without_a_usable_snapshot_the_run_freezes_now_not_late(tmp_path: Path) 
     (root / "a.txt").write_text("a.txt v1\n", encoding="utf-8")
     for env in ({}, {stackfreeze.SNAP_ENV: str(tmp_path / "absent.snap")}):
         files = _framed(_items(stack), root, env)[0].files
-        assert files is not None
-        assert _git(root, "cat-file", "-p", files[0].blob) == "a.txt v1\n"
+        files = present(files)
+        That(_git(root, "cat-file", "-p", files[0].blob)).equals("a.txt v1\n")
     first = _items(stack)[0]
     two = [first, replace(first, waypoint="W2", paths=("b.txt",))]
     mismatched = _framed(two, root, {stackfreeze.SNAP_ENV: snap})
-    assert all(item.files is not None for item in mismatched)
+    needed(all(item.files is not None for item in mismatched))
 
 
 def test_a_stack_file_or_ledger_that_cannot_be_used_gives_no_snapshot(tmp_path: Path) -> None:
@@ -91,8 +89,8 @@ def test_a_stack_file_or_ledger_that_cannot_be_used_gives_no_snapshot(tmp_path: 
     root, ledger, stack = _repo(tmp_path)
     broken = tmp_path / "broken.json"
     broken.write_text("{not a stack", encoding="utf-8")
-    assert not stackfreeze.at_submit(root, broken, ledger, "k1", RUN)
-    assert not stackfreeze.at_submit(root, stack, None, "k1", RUN)
+    holds(not stackfreeze.at_submit(root, broken, ledger, "k1", RUN))
+    holds(not stackfreeze.at_submit(root, stack, None, "k1", RUN))
 
 
 def test_a_deletion_already_at_the_freeze_roots_head_is_refused_by_name(tmp_path: Path) -> None:
@@ -101,8 +99,8 @@ def test_a_deletion_already_at_the_freeze_roots_head_is_refused_by_name(tmp_path
     _git(root, "rm", "-q", "a.txt")
     _git(root, *IDENTITY, "commit", "-q", "-m", "remove a")
     said = stackfreeze.dropped_refusal(root, stack, RUN)
-    assert said is not None
-    assert said.startswith("W1: a.txt would be left out of the commit")
+    said = present(said)
+    needed(said.startswith("W1: a.txt would be left out of the commit"))
 
 
 def test_a_path_that_freezes_to_a_file_a_deletion_or_a_queue_read_is_not_refused(
@@ -110,9 +108,9 @@ def test_a_path_that_freezes_to_a_file_a_deletion_or_a_queue_read_is_not_refused
 ) -> None:
     """The controls: a present file, a tracked file now gone, a queue file and a bad stack file."""
     root, _, stack = _repo(tmp_path)
-    assert stackfreeze.dropped_refusal(root, stack, RUN) is None
+    That(stackfreeze.dropped_refusal(root, stack, RUN)).is_same(None)
     (root / "a.txt").unlink()
-    assert stackfreeze.dropped_refusal(root, stack, RUN) is None
+    That(stackfreeze.dropped_refusal(root, stack, RUN)).is_same(None)
     queue: dict[str, object] = {
         "waypoint": "W1",
         "subject": "s",
@@ -120,9 +118,9 @@ def test_a_path_that_freezes_to_a_file_a_deletion_or_a_queue_read_is_not_refused
     }
     doc: list[dict[str, object]] = [queue]
     stack.write_text(json.dumps(doc), encoding="utf-8")
-    assert stackfreeze.dropped_refusal(root, stack, RUN) is None
+    That(stackfreeze.dropped_refusal(root, stack, RUN)).is_same(None)
     stack.write_text("{not a stack", encoding="utf-8")
-    assert stackfreeze.dropped_refusal(root, stack, RUN) is None
+    That(stackfreeze.dropped_refusal(root, stack, RUN)).is_same(None)
 
 
 def _naming(tmp_path: Path, *paths: str) -> Path:
@@ -138,9 +136,9 @@ def test_a_misspelt_path_is_refused_by_name_and_only_it(tmp_path: Path) -> None:
     """W3485: a path nothing tracks and nothing holds freezes to nothing; its neighbour is fine."""
     root, _, _ = _repo(tmp_path)
     said = stackfreeze.dropped_refusal(root, _naming(tmp_path, "a.txt", "a.tx"), RUN)
-    assert said is not None
-    assert said.startswith("W1: a.tx would be left out of the commit")
-    assert said.count("would be left out") == 1
+    said = present(said)
+    needed(said.startswith("W1: a.tx would be left out of the commit"))
+    That(said.count("would be left out")).equals(1)
 
 
 def test_a_directory_with_files_is_not_refused_and_a_wholly_removed_one_is(
@@ -157,12 +155,12 @@ def test_a_directory_with_files_is_not_refused_and_a_wholly_removed_one_is(
     _git(root, "add", "src")
     _git(root, *IDENTITY, "commit", "-q", "-m", "src")
     stack = _naming(tmp_path, "src")
-    assert stackfreeze.dropped_refusal(root, stack, RUN) is None
+    That(stackfreeze.dropped_refusal(root, stack, RUN)).is_same(None)
     (root / "src" / "kept.py").unlink()
     (root / "src").rmdir()
     said = stackfreeze.dropped_refusal(root, stack, RUN)
-    assert said is not None
-    assert said.startswith("W1: src would be left out of the commit")
+    said = present(said)
+    needed(said.startswith("W1: src would be left out of the commit"))
 
 
 def test_forget_removes_the_named_snapshot_and_nothing_else(tmp_path: Path) -> None:
@@ -172,8 +170,8 @@ def test_forget_removes_the_named_snapshot_and_nothing_else(tmp_path: Path) -> N
     other = ledger / "stack-other.snap"
     other.write_text("[]", encoding="utf-8")
     stackfreeze.forget({stackfreeze.SNAP_ENV: snap})
-    assert not (ledger / "stack-k1.snap").exists()
-    assert other.exists()
+    holds(not (ledger / "stack-k1.snap").exists())
+    needed(other.exists())
     stackfreeze.forget({stackfreeze.SNAP_ENV: snap})
     stackfreeze.forget({})
 
@@ -192,13 +190,13 @@ def test_a_commit_that_would_undo_a_change_head_made_is_refused_by_name(tmp_path
     """W3619: a.txt moved on main after the side commit parted, so freezing it would revert."""
     root, _, stack = _repo(tmp_path)
     source = stacksnap.Commit(root, _side(root))
-    assert stackfreeze.stale_refusal(source, stack, RUN) is None
-    assert stackfreeze.stale_refusal(root, stack, RUN) is None
+    That(stackfreeze.stale_refusal(source, stack, RUN)).is_same(None)
+    That(stackfreeze.stale_refusal(root, stack, RUN)).is_same(None)
     (root / "a.txt").write_text("a.txt landed on main\n", encoding="utf-8")
     _git(root, *IDENTITY, "commit", "-q", "-a", "-m", "main moves")
     said = stackfreeze.stale_refusal(source, stack, RUN)
-    assert said is not None
-    assert said.startswith("W1: a.txt changed on HEAD since")
+    said = present(said)
+    needed(said.startswith("W1: a.txt changed on HEAD since"))
 
 
 def test_without_a_snapshot_a_recorded_commit_is_frozen_not_the_tree(tmp_path: Path) -> None:
@@ -208,8 +206,8 @@ def test_without_a_snapshot_a_recorded_commit_is_frozen_not_the_tree(tmp_path: P
     (root / "a.txt").write_text("a.txt in the live tree\n", encoding="utf-8")
     env = {stacksnap.REF_ENV: sha}
     files = _framed(_items(stack), root, env)[0].files
-    assert files is not None
-    assert _git(root, "cat-file", "-p", files[0].blob) == "a.txt side\n"
+    files = present(files)
+    That(_git(root, "cat-file", "-p", files[0].blob)).equals("a.txt side\n")
 
 
 def test_a_mode_head_changed_is_not_undone_by_a_commit_with_the_same_bytes(
@@ -224,18 +222,18 @@ def test_a_mode_head_changed_is_not_undone_by_a_commit_with_the_same_bytes(
     _git(root, "update-index", "--chmod=+x", "a.txt")
     _git(root, *IDENTITY, "commit", "-q", "-m", "executable")
     said = stackfreeze.stale_refusal(source, stack, RUN)
-    assert said is not None
-    assert said.startswith("W1: a.txt changed on HEAD since")
+    said = present(said)
+    needed(said.startswith("W1: a.txt changed on HEAD since"))
 
 
 def test_a_commit_sourced_stack_leaves_nothing_a_leader_could_join(tmp_path: Path) -> None:
     """W3619: no items copy for a commit source; a directory source still leaves one."""
     root, ledger, stack = _repo(tmp_path)
     source = stacksnap.Commit(root, _side(root))
-    assert stackfreeze.at_submit(source, stack, ledger, "k1", RUN)
-    assert not (ledger / "stack-k1.items.json").exists()
-    assert stackfreeze.at_submit(root, stack, ledger, "k2", RUN)
-    assert (ledger / "stack-k2.items.json").exists()
+    needed(stackfreeze.at_submit(source, stack, ledger, "k1", RUN))
+    holds(not (ledger / "stack-k1.items.json").exists())
+    needed(stackfreeze.at_submit(root, stack, ledger, "k2", RUN))
+    needed((ledger / "stack-k2.items.json").exists())
 
 
 def _entries(tmp_path: Path, *named: tuple[str, tuple[str, ...]]) -> Path:
@@ -252,9 +250,9 @@ def test_a_path_two_entries_name_is_refused_by_name_and_both_entries(tmp_path: P
     """W4145: the earlier entry would land the later one's bytes of it; the gate tests the tip."""
     stack = _entries(tmp_path, ("W1", ("a.py", "b.py")), ("W2", ("c.py", "b.py")))
     said = stackfreeze.shared_refusal(stack)
-    assert said is not None
-    assert said.startswith("W2: b.py is already named by W1 (b.py)")
-    assert said.count("is already named") == 1
+    said = present(said)
+    needed(said.startswith("W2: b.py is already named by W1 (b.py)"))
+    That(said.count("is already named")).equals(1)
 
 
 def test_a_directory_and_a_file_under_it_in_two_entries_are_refused(tmp_path: Path) -> None:
@@ -262,8 +260,8 @@ def test_a_directory_and_a_file_under_it_in_two_entries_are_refused(tmp_path: Pa
     for order in (("src/", "src/m.py"), ("src/m.py", "src")):
         stack = _entries(tmp_path, ("W1", (order[0],)), ("W2", (order[1],)))
         said = stackfreeze.shared_refusal(stack)
-        assert said is not None
-        assert said.startswith(f"W2: {order[1]} is already named by W1 ({order[0]})")
+        said = present(said)
+        needed(said.startswith(f"W2: {order[1]} is already named by W1 ({order[0]})"))
 
 
 def test_entries_that_share_nothing_are_not_refused(tmp_path: Path) -> None:
@@ -275,6 +273,6 @@ def test_entries_that_share_nothing_are_not_refused(tmp_path: Path) -> None:
         ("W2", ("src/ab.py", queue)),
         ("W3", ("srcs/a.py", "src/a.pyc")),
     )
-    assert stackfreeze.shared_refusal(stack) is None
+    That(stackfreeze.shared_refusal(stack)).is_same(None)
     stack.write_text("{not a stack", encoding="utf-8")
-    assert stackfreeze.shared_refusal(stack) is None
+    That(stackfreeze.shared_refusal(stack)).is_same(None)

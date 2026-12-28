@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Protocol, cast
 
 import pytest
-from mikemol.expect import That, holds
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import worktreereap as reap
 from mikemol.hooks.commit_kata import run_git_in
@@ -89,7 +89,7 @@ def _hermetic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         "HOME": str(home),
         "XDG_CONFIG_HOME": str(home / ".config"),
     }
-    assert pinned.keys() == _HERMETIC_NAMES
+    That(frozenset(pinned)).equals(_HERMETIC_NAMES)
     for name, value in {"PATH": _PATH, **pinned}.items():
         monkeypatch.setenv(name, value)
 
@@ -110,7 +110,7 @@ pytestmark = pytest.mark.usefixtures("_environment")
 
 def _git(root: Path, *argv: str) -> str:
     done = run_git_in([*_IDENT, "-C", str(root), *argv], {}, None)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout.strip()
 
 
@@ -192,14 +192,14 @@ def test_a_gone_and_a_clean_worktree_are_removed_and_every_other_class_stays(
     root, wts = _prepared(template, tmp_path)
     lines = reap.report(root, removing=True)
     removed = [line.split("\t")[2] for line in lines if line.endswith("\tremoved")]
-    assert sorted(removed) == ["scratch/clean", "scratch/gone"]
+    That(sorted(removed)).equals(["scratch/clean", "scratch/gone"])
     listed = _listed(root)
-    assert str(wts / "clean") not in listed
-    assert str(wts / "gone") not in listed
-    assert str(wts / "dirty") in listed
-    assert str(wts / "ahead") in listed
-    assert (wts / "dirty" / "f.txt").read_text(encoding="utf-8") == "changed\n"
-    assert not (wts / "clean").exists()
+    Having(listed).lacks(str(wts / "clean"))
+    Having(listed).lacks(str(wts / "gone"))
+    Having(listed).contains(str(wts / "dirty"))
+    Having(listed).contains(str(wts / "ahead"))
+    That((wts / "dirty" / "f.txt").read_text(encoding="utf-8")).equals("changed\n")
+    holds(not (wts / "clean").exists())
 
 
 def test_the_branches_are_left_alone(template: Path, tmp_path: Path) -> None:
@@ -207,8 +207,8 @@ def test_the_branches_are_left_alone(template: Path, tmp_path: Path) -> None:
     root, _ = _prepared(template, tmp_path)
     reap.report(root, removing=True)
     branches = _git(root, "branch", "--format=%(refname:short)").splitlines()
-    assert "scratch/clean" in branches
-    assert "scratch/gone" in branches
+    Having(branches).contains("scratch/clean")
+    Having(branches).contains("scratch/gone")
 
 
 def test_a_first_run_removes_nothing_because_every_worktree_is_new(
@@ -218,9 +218,9 @@ def test_a_first_run_removes_nothing_because_every_worktree_is_new(
     root = _copied(template, tmp_path)
     _git(root, "worktree", "add", "-b", "scratch/a", str(tmp_path / "wts" / "a"))
     lines = reap.report(root, removing=True)
-    assert lines[0].startswith(reap.NEW)
-    assert not lines[0].endswith("removed")
-    assert (tmp_path / "wts" / "a").is_dir()
+    needed(lines[0].startswith(reap.NEW))
+    holds(not lines[0].endswith("removed"))
+    needed((tmp_path / "wts" / "a").is_dir())
 
 
 def test_a_held_clean_worktree_is_kept(
@@ -231,8 +231,8 @@ def test_a_held_clean_worktree_is_kept(
     monkeypatch.chdir(wts / "clean")
     lines = reap.report(root, removing=True)
     held = next(line for line in lines if "scratch/clean" in line)
-    assert held.startswith(reap.HELD)
-    assert (wts / "clean").is_dir()
+    needed(held.startswith(reap.HELD))
+    needed((wts / "clean").is_dir())
 
 
 def test_git_refuses_a_worktree_that_turned_dirty_after_the_classification(
@@ -242,9 +242,9 @@ def test_git_refuses_a_worktree_that_turned_dirty_after_the_classification(
     root, wts = _prepared(template, tmp_path, ("clean",))
     (wts / "clean" / "late.txt").write_text("written after the read\n", encoding="utf-8")
     wt = reap.Worktree(str(wts / "clean"), "scratch/clean", prunable=False)
-    assert not reap.remove(root, wt, reap.CLEAN)
-    assert (wts / "clean" / "late.txt").is_file()
-    assert str(wts / "clean") in _listed(root)
+    holds(not reap.remove(root, wt, reap.CLEAN))
+    needed((wts / "clean" / "late.txt").is_file())
+    Having(_listed(root)).contains(str(wts / "clean"))
 
 
 def test_only_gone_and_clean_are_ever_removable_and_a_held_one_is_not(
@@ -254,8 +254,8 @@ def test_only_gone_and_clean_are_ever_removable_and_a_held_one_is_not(
     root, wts = _prepared(template, tmp_path, ("clean",))
     wt = reap.Worktree(str(wts / "clean"), "scratch/clean", prunable=False)
     for kind in (reap.DIRTY, reap.UNMERGED, reap.NEW, reap.HELD):
-        assert not reap.remove(root, wt, kind)
-    assert (wts / "clean").is_dir()
+        holds(not reap.remove(root, wt, kind))
+    needed((wts / "clean").is_dir())
 
 
 def test_a_process_that_entered_the_directory_since_the_classification_keeps_it(
@@ -265,8 +265,8 @@ def test_a_process_that_entered_the_directory_since_the_classification_keeps_it(
     root, wts = _prepared(template, tmp_path, ("clean",))
     wt = reap.Worktree(str(wts / "clean"), "scratch/clean", prunable=False)
     monkeypatch.chdir(wts / "clean")
-    assert not reap.remove(root, wt, reap.CLEAN)
-    assert (wts / "clean").is_dir()
+    holds(not reap.remove(root, wt, reap.CLEAN))
+    needed((wts / "clean").is_dir())
 
 
 def test_the_command_takes_remove_in_any_position(
@@ -274,9 +274,9 @@ def test_the_command_takes_remove_in_any_position(
 ) -> None:
     """`--remove REPO` removes the same two and says so on their lines."""
     root, _ = _prepared(template, tmp_path)
-    assert reap.main(["--remove", str(root)]) == reap.EXIT_OK
+    That(reap.main(["--remove", str(root)])).equals(reap.EXIT_OK)
     out = capsys.readouterr().out.splitlines()
-    assert len([line for line in out if line.endswith("\tremoved")]) == _REMOVED
+    That(len([line for line in out if line.endswith("\tremoved")])).equals(_REMOVED)
 
 
 class _Git(Protocol):
@@ -287,7 +287,7 @@ class _Git(Protocol):
 def _plain(root: Path, *argv: str) -> str:
     # git with identity alone: the flags the fixture carried before W2724, which the controls use.
     done = run_git_in([*_IDENTITY, "-C", str(root), *argv], {}, None)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout.strip()
 
 
@@ -298,9 +298,9 @@ def test_every_test_of_this_module_starts_in_the_constructed_environment(tmp_pat
     git under the caller's whole environment. Removing the module's `pytestmark` fails this at once.
     """
     # pytest itself sets PYTEST_CURRENT_TEST for the test that is running: the one name it adds.
-    assert set(os.environ) - {"PYTEST_CURRENT_TEST"} == {"PATH", *_HERMETIC_NAMES}
-    assert os.environ["PATH"] == _PATH
-    assert os.environ["GIT_CEILING_DIRECTORIES"] == str(tmp_path.parent)
+    That(set(os.environ) - {"PYTEST_CURRENT_TEST"}).equals({"PATH", *_HERMETIC_NAMES})
+    That(os.environ["PATH"]).equals(_PATH)
+    That(os.environ["GIT_CEILING_DIRECTORIES"]).equals(str(tmp_path.parent))
 
 
 def test_every_test_of_this_module_names_the_environment_fixture_and_the_template_was_built_in_it(
@@ -316,7 +316,7 @@ def test_every_test_of_this_module_names_the_environment_fixture_and_the_templat
     """
     here = Path(__file__)
     items = [item for item in request.session.items if item.path == here]
-    assert items
+    items = needed(items)
     unmarked = [
         item.name
         for item in items
@@ -325,8 +325,8 @@ def test_every_test_of_this_module_names_the_environment_fixture_and_the_templat
             for mark in item.iter_markers("usefixtures")
         )
     ]
-    assert unmarked == []
-    assert not (template / ".git" / "hooks").exists()
+    That(unmarked).equals([])
+    holds(not (template / ".git" / "hooks").exists())
 
 
 _NOT_A_REPOSITORY = 128
@@ -348,14 +348,14 @@ def test_the_git_these_tests_ran_on_is_the_major_version_they_were_measured_on(
     """
     done = run_git_in(["--version"], {}, None)
     words = done.stdout.split()
-    assert words[:2] == ["git", "version"], done.stdout
-    assert int(words[2].split(".")[0]) == _GIT_MAJOR, done.stdout
+    That(words[:2]).equals(["git", "version"], done.stdout)
+    That(int(words[2].split(".")[0])).equals(_GIT_MAJOR, done.stdout)
     found = shutil.which("git", path=_PATH)
-    assert found is not None, f"no git on the pinned PATH {_PATH}"
+    found = present(found, f"no git on the pinned PATH {_PATH}")
     real = Path(found).resolve()
     record_property("git_version", done.stdout.strip())
     record_property("git_realpath", str(real))
-    assert real.read_bytes()[:4] == b"\x7fELF", f"{real} is not a compiled git (a wrapper?)"
+    That(real.read_bytes()[:4]).equals(b"\x7fELF", f"{real} is not a compiled git (a wrapper?)")
 
 
 def test_the_ceiling_hides_every_repository_at_or_above_it_and_none_below(tmp_path: Path) -> None:
@@ -376,8 +376,8 @@ def test_the_ceiling_hides_every_repository_at_or_above_it_and_none_below(tmp_pa
     argv = ["-C", str(deep), "rev-parse", "--git-dir"]
     bounded = run_git_in(argv, {"GIT_CEILING_DIRECTORIES": str(outer / "mid")}, None)
     beside = run_git_in(argv, {"GIT_CEILING_DIRECTORIES": str(tmp_path / "beside")}, None)
-    assert int(bounded.returncode) == _NOT_A_REPOSITORY
-    assert int(beside.returncode) == 0
+    That(int(bounded.returncode)).equals(_NOT_A_REPOSITORY)
+    That(int(beside.returncode)).equals(0)
 
 
 def test_the_environment_the_controls_run_under_is_built_from_an_allowlist(
@@ -406,9 +406,9 @@ def test_the_environment_the_controls_run_under_is_built_from_an_allowlist(
     for name, value in plants.items():
         monkeypatch.setenv(name, value)
     _hermetic(tmp_path / "again", monkeypatch)
-    assert set(os.environ) == {"PATH", *_HERMETIC_NAMES}
-    assert os.environ["PATH"] == _PATH
-    assert not (set(plants) - {"PATH"}) & set(os.environ)
+    That(set(os.environ)).equals({"PATH", *_HERMETIC_NAMES})
+    That(os.environ["PATH"]).equals(_PATH)
+    holds(not (set(plants) - {"PATH"}) & set(os.environ))
 
 
 class _Hermetic(Protocol):
@@ -475,8 +475,8 @@ def test_a_repository_built_under_a_hostile_caller_has_the_config_of_one_built_u
     """
     clean = _config_built_under({}, tmp_path / "clean", _hermetic)
     hostile = _config_built_under(_hostile(tmp_path), tmp_path / "hostile", _hermetic)
-    assert b"logallrefupdates = true" in clean
-    assert hostile == clean
+    holds(b"logallrefupdates = true" in clean)
+    That(hostile).equals(clean)
 
 
 @pytest.mark.parametrize(
@@ -500,7 +500,7 @@ def test_a_hermetic_that_lets_a_caller_variable_through_changes_the_config_it_bu
     """
     clean = _config_built_under({}, tmp_path / "clean", _hermetic)
     leaky = _config_built_under(_hostile(tmp_path), tmp_path / "leaky", _leaking(*leaked))
-    assert leaky != clean
+    That(leaky).not_equals(clean)
 
 
 def _maintenance_traced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git: _Git) -> bool:
@@ -531,7 +531,7 @@ def test_a_default_commit_spawns_the_background_maintenance_that_holds_the_lock(
     inherited name reaches git but the pinned ones), so it is red only if a future git stops
     spawning maintenance on commit.
     """
-    assert _maintenance_traced(tmp_path, monkeypatch, _plain)
+    needed(_maintenance_traced(tmp_path, monkeypatch, _plain))
 
 
 def test_the_fixtures_own_git_calls_spawn_no_background_maintenance(
@@ -543,7 +543,7 @@ def test_the_fixtures_own_git_calls_spawn_no_background_maintenance(
     the race has no second actor. It reads the same trace as the control but runs `_git` itself, so
     what it checks is the argv `_git` builds and not the constant `_IDENT` (R399 C4).
     """
-    assert not _maintenance_traced(tmp_path, monkeypatch, _git)
+    holds(not _maintenance_traced(tmp_path, monkeypatch, _git))
 
 
 def test_every_git_call_the_fixture_makes_carries_both_switches(
@@ -568,11 +568,11 @@ def test_every_git_call_the_fixture_makes_carries_both_switches(
     root.mkdir()
     _git(root, "init", "-q", "-b", "main")
     _git(root, "commit", "-q", "--allow-empty", "-m", "x")
-    assert len(seen) == _ARGV_CALLS
+    That(len(seen)).equals(_ARGV_CALLS)
     for argv in seen:
         pairs = list(itertools.pairwise(argv))
-        assert ("-c", "maintenance.auto=false") in pairs
-        assert ("-c", "gc.auto=0") in pairs
+        Having(pairs).contains(("-c", "maintenance.auto=false"))
+        Having(pairs).contains(("-c", "gc.auto=0"))
 
 
 _SETUP = [*_IDENTITY, "-c", "maintenance.auto=false"]
@@ -608,7 +608,7 @@ _SYSCALL = cast("_Syscall", _LIBC.syscall)
 
 def _setup_git(root: Path, *argv: str) -> None:
     done = run_git_in([*_SETUP, "-C", str(root), *argv], {}, None)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 def _barrier(root: Path, tmp_path: Path, extra: str, after: str = "") -> tuple[int, int]:
@@ -659,9 +659,12 @@ def _set_subreaper(flag: int) -> None:
     """
     refused = _PRCTL(_PR_SET_CHILD_SUBREAPER, flag, 0, 0, 0) != 0
     code = ctypes.get_errno()
-    assert not refused, (
-        f"prctl(PR_SET_CHILD_SUBREAPER, {flag}) was refused: errno {code} "
-        f"{errno.errorcode.get(code, '?')} ({os.strerror(code)}), so this test is no subreaper"
+    holds(
+        not refused,
+        (
+            f"prctl(PR_SET_CHILD_SUBREAPER, {flag}) was refused: errno {code} "
+            f"{errno.errorcode.get(code, '?')} ({os.strerror(code)}), so this test is no subreaper"
+        ),
     )
 
 
@@ -682,9 +685,9 @@ def test_a_refused_subreaper_call_fails_the_test_naming_the_errno(
     with pytest.raises(AssertionError) as seen:
         _set_subreaper(1)
     text = str(seen.value)
-    assert "PR_SET_CHILD_SUBREAPER" in text
-    assert f"errno {errno.EPERM} EPERM" in text
-    assert os.strerror(errno.EPERM) in text
+    Having(text).contains("PR_SET_CHILD_SUBREAPER")
+    Having(text).contains(f"errno {errno.EPERM} EPERM")
+    Having(text).contains(os.strerror(errno.EPERM))
 
 
 def _children() -> list[int]:
@@ -907,7 +910,7 @@ class _Device:
             os.close(self.gate)
             self.gate = -1
         holders = _writers(self.gate_path)
-        assert not holders, f"the gate still has writers {holders}: the hook would not see EOF"
+        holds(not holders, f"the gate still has writers {holders}: the hook would not see EOF")
         _SEAM("closed")
         for pid in daemons:
             # ⚑ A DAEMON THAT HAS ALREADY EXITED AND BEEN REAPED IS RELEASED, NOT FAILED (bazel
@@ -918,7 +921,7 @@ class _Device:
                 parent = _parent_of(pid)
             except FileNotFoundError:
                 continue
-            assert parent == os.getpid(), f"daemon {pid} is not a child of the test"
+            That(parent).equals(os.getpid(), f"daemon {pid} is not a child of the test")
             _SEAM("release")
             with contextlib.suppress(ChildProcessError):
                 os.waitpid(pid, 0)
@@ -1026,10 +1029,10 @@ def test_a_template_copied_while_its_lock_is_listed_then_removed_fails_with_iden
     device started is alive when it returns.
     """
     started, error, left = _forced_copy(tmp_path, _plain, release_first=False)
-    assert not left
-    assert started, "git started no maintenance daemon: the premise of this witness moved"
-    assert "maintenance.lock" in error
-    assert "No such file" in error
+    holds(not left)
+    needed(started, "git started no maintenance daemon: the premise of this witness moved")
+    Having(error).contains("maintenance.lock")
+    Having(error).contains("No such file")
 
 
 def test_the_same_device_breaks_nothing_when_the_daemon_is_released_before_the_copy(
@@ -1037,9 +1040,9 @@ def test_the_same_device_breaks_nothing_when_the_daemon_is_released_before_the_c
 ) -> None:
     """W2724, the device's own control: release the daemon first and the copy succeeds."""
     started, error, left = _forced_copy(tmp_path, _plain, release_first=True)
-    assert not left
-    assert started
-    assert not error
+    holds(not left)
+    needed(started)
+    holds(not error)
 
 
 def test_the_fixtures_flags_leave_no_lock_to_vanish_in_the_same_device(tmp_path: Path) -> None:
@@ -1050,9 +1053,9 @@ def test_the_fixtures_flags_leave_no_lock_to_vanish_in_the_same_device(tmp_path:
     point at: it is red with the old flags and green with these.
     """
     started, error, left = _forced_copy(tmp_path, _git, release_first=False)
-    assert not left
-    assert not started
-    assert not error
+    holds(not left)
+    holds(not started)
+    holds(not error)
 
 
 def test_a_process_the_hook_double_forks_is_found_by_descent_and_ended(tmp_path: Path) -> None:
@@ -1064,10 +1067,10 @@ def test_a_process_the_hook_double_forks_is_found_by_descent_and_ended(tmp_path:
     is in `left` and is dead and reaped by the time the device returns.
     """
     started, error, left = _forced_copy(tmp_path, _plain, release_first=True, hook_line=_STRAGGLER)
-    assert started
-    assert not error
-    assert len(left) == 1
-    assert not _running(left[0])
+    needed(started)
+    holds(not error)
+    That(len(left)).equals(1)
+    holds(not _running(left[0]))
 
 
 _FAMILY_SIZE = 2  # the sleeper and the child it started
@@ -1084,10 +1087,10 @@ def test_a_straggler_with_a_child_of_its_own_is_ended_with_it_by_a_second_sweep(
     again until a pass finds nothing new, so both are in `left` and neither is running.
     """
     started, error, left = _forced_copy(tmp_path, _plain, release_first=True, hook_line=_FAMILY)
-    assert started
-    assert not error
-    assert len(left) == _FAMILY_SIZE
-    assert not [pid for pid in left if _running(pid)]
+    needed(started)
+    holds(not error)
+    That(len(left)).equals(_FAMILY_SIZE)
+    holds(not [pid for pid in left if _running(pid)])
 
 
 def test_a_child_the_test_already_had_is_not_the_devices_and_is_left_alone(tmp_path: Path) -> None:
@@ -1102,11 +1105,11 @@ def test_a_child_the_test_already_had_is_not_the_devices_and_is_left_alone(tmp_p
         started, error, left = _forced_copy(
             tmp_path, _plain, release_first=True, hook_line=_STRAGGLER
         )
-        assert started
-        assert not error
-        assert len(left) == 1
-        assert bystander not in left
-        assert _running(bystander)
+        needed(started)
+        holds(not error)
+        That(len(left)).equals(1)
+        Having(left).lacks(bystander)
+        needed(_running(bystander))
     finally:
         os.kill(bystander, signal.SIGKILL)
         os.waitpid(bystander, 0)
@@ -1187,10 +1190,10 @@ def test_the_pidfd_wait_is_one_blocking_poll_and_no_sched_yield_spin_is_made(
     monkeypatch.setattr(os, "sched_yield", no_spin)
     monkeypatch.setattr(sys.modules[__name__], "_running", no_spin)
     started, error, left = _forced_copy(tmp_path, _plain, release_first=False)
-    assert started
-    assert "maintenance.lock" in error
-    assert not left
-    assert seen == [()]
+    needed(started)
+    Having(error).contains("maintenance.lock")
+    holds(not left)
+    That(seen).equals([()])
 
 
 _SYS_POLL = 7
@@ -1379,9 +1382,12 @@ def _require_syscall_file() -> None:
         future.result()
     os.close(reader)
     os.close(writer)
-    assert sample[:1] == [_SYS_READ], (
-        "/proc/PID/task/TID/syscall does not show a thread blocked in read(2) here, so an empty "
-        "record of the device's waits would prove nothing"
+    That(sample[:1]).equals(
+        [_SYS_READ],
+        (
+            "/proc/PID/task/TID/syscall does not show a thread blocked in read(2) here, "
+            "so an empty record of the device's waits would prove nothing"
+        ),
     )
 
 
@@ -1451,8 +1457,8 @@ class _Watching:
             with contextlib.ExitStack() as stack:
                 for arm in self.observers:
                     stack.callback(self._collect, arm, seen)
-        assert started, "no daemon was held"
-        assert not left
+        needed(started, "no daemon was held")
+        holds(not left)
         return seen["hold"], seen["release"]
 
 
@@ -1463,14 +1469,14 @@ def _watching(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _Watching:
 
 
 def _blocked(seen: _Seen, matches: Callable[[list[int]], bool]) -> None:
-    assert not seen.exhausted, "the observer used its samples before the test thread blocked"
-    assert matches(seen.sample), f"the observer saw no blocking call: {seen.sample}"
+    holds(not seen.exhausted, "the observer used its samples before the test thread blocked")
+    needed(matches(seen.sample), f"the observer saw no blocking call: {seen.sample}")
 
 
 def _never_blocked(seen: _Seen, calls: list[int]) -> None:
-    assert calls[0] >= _SPINS, f"the plant made only {calls[0]} calls"
-    assert not seen.exhausted
-    assert seen.sample == []
+    holds(calls[0] >= _SPINS, f"the plant made only {calls[0]} calls")
+    holds(not seen.exhausted)
+    That(seen.sample).equals([])
 
 
 def test_each_wait_of_the_device_is_seen_blocked_in_the_kernel(
@@ -1563,7 +1569,7 @@ def test_a_hold_that_leaves_before_its_seam_ends_in_the_no_daemon_held_assertion
     monkeypatch.setattr(sys.modules[__name__], "_SYSCALL", refused)
     with pytest.raises(AssertionError, match="no daemon was held"):
         watching.run()
-    assert watching.observers["hold"].done.is_set()
+    needed(watching.observers["hold"].done.is_set())
 
 
 def test_a_failed_precondition_builds_no_observer_and_leaves_no_thread(
@@ -1584,8 +1590,8 @@ def test_a_failed_precondition_builds_no_observer_and_leaves_no_thread(
     monkeypatch.setattr(sys.modules[__name__], "_readable", unreadable)
     with pytest.raises(AssertionError, match="does not show a thread blocked"):
         watching.run()
-    assert watching.observers == {}
-    assert threading.active_count() == before
+    That(watching.observers).equals({})
+    That(threading.active_count()).equals(before)
 
 
 def test_an_observer_that_runs_out_of_samples_is_reported_and_the_control_is_red(
@@ -1608,8 +1614,8 @@ def test_an_observer_that_runs_out_of_samples_is_reported_and_the_control_is_red
 
     monkeypatch.setattr(sys.modules[__name__], "_SEAM", holding)
     hold, _release = watching.run()
-    assert hold.exhausted
-    assert hold.sample == []
+    needed(hold.exhausted)
+    That(hold.sample).equals([])
     with pytest.raises(AssertionError, match="used its samples"):
         _blocked(hold, _blocked_in_poll)
 
@@ -1637,10 +1643,10 @@ def test_a_daemon_reaped_before_the_release_loop_is_released_and_not_failed(
 
     monkeypatch.setattr(sys.modules[__name__], "_SEAM", reaping)
     held, error, left = _forced_copy(tmp_path, _plain, release_first=True)
-    assert seen
-    assert held
-    assert not error
-    assert not left
+    needed(seen)
+    needed(held)
+    holds(not error)
+    holds(not left)
 
 
 def test_the_writer_set_is_what_separates_a_closed_gate_from_one_with_a_leaked_end(
@@ -1658,18 +1664,18 @@ def test_the_writer_set_is_what_separates_a_closed_gate_from_one_with_a_leaked_e
     os.mkfifo(gate)
     reader = os.open(gate, os.O_RDONLY | os.O_NONBLOCK)
     writer = os.open(gate, os.O_WRONLY)
-    assert [fd for _pid, fd in _writers(gate)] == [writer]
+    That([fd for _pid, fd in _writers(gate)]).equals([writer])
     os.close(writer)
     with pytest.raises(OSError, match="Bad file descriptor"):
         os.fstat(writer)
-    assert _writers(gate) == []
-    assert os.read(reader, 1) == b""
+    That(_writers(gate)).equals([])
+    That(os.read(reader, 1)).equals(b"")
     writer = os.open(gate, os.O_WRONLY)
     leak = os.dup(writer)
     os.close(writer)
     with pytest.raises(OSError, match="Bad file descriptor"):
         os.fstat(writer)
-    assert [fd for _pid, fd in _writers(gate)] == [leak]
+    That([fd for _pid, fd in _writers(gate)]).equals([leak])
     with pytest.raises(BlockingIOError):
         os.read(reader, 1)
     os.close(leak)
@@ -1726,5 +1732,5 @@ def test_a_failure_inside_the_forced_copy_still_ends_every_process(tmp_path: Pat
     before = set(_children())
     with pytest.raises(_BoomError):
         _forced_copy(tmp_path, exploding, release_first=False)
-    assert not _alive_in(tmp_path / "template")
-    assert set(_children()) <= before
+    holds(not _alive_in(tmp_path / "template"))
+    holds(set(_children()) <= before)

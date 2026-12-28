@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mikemol.expect import That, needed
+
 _BIN = Path(__file__).parent.parent / "bin"
 _ORIGINAL = "mikemol-hook-structural-query"
 _COPIES = (
@@ -28,16 +30,16 @@ _EXECUTE = 0o111
 def test_no_launcher_in_bin_is_a_link() -> None:
     """Every entry of hooks/bin is a regular file: none is a link, whatever it points at."""
     entries = sorted(_BIN.iterdir())
-    assert entries, "hooks/bin is empty, so this witness would pass over nothing"
+    entries = needed(entries, "hooks/bin is empty, so this witness would pass over nothing")
     links = [entry.name for entry in entries if entry.is_symlink()]
-    assert links == []
+    That(links).equals([])
 
 
 def test_the_dispatching_launchers_hold_the_originals_bytes_and_are_executable() -> None:
     """Each copy equals the structural-query launcher byte for byte and keeps its execute bit."""
     original = (_BIN / _ORIGINAL).read_bytes()
-    assert original.startswith(b"#!/usr/bin/env bash")
+    needed(original.startswith(b"#!/usr/bin/env bash"))
     for name in _COPIES:
         launcher = _BIN / name
-        assert launcher.read_bytes() == original, name
-        assert launcher.stat().st_mode & _EXECUTE, name
+        That(launcher.read_bytes()).equals(original, name)
+        needed(launcher.stat().st_mode & _EXECUTE, name)

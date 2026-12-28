@@ -11,6 +11,8 @@ import io
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, present
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import scratch
 from mikemol.hooks.snapshot import NAMESPACE_ENV
@@ -38,7 +40,7 @@ def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -111,12 +113,12 @@ def test_an_ignored_file_named_exactly_is_committed_on_both_paths(
     (root / "vend" / "new.whl").write_text(_EDITED, encoding="utf-8")
     request = ck.Request(waypoint="W1", subject="vend", paths=("vend/new.whl",))
     code, shown = _isolated(root, request)
-    assert code == 0, shown
-    assert _git(root, "show", "HEAD:vend/new.whl") == _EDITED
+    That(code).equals(0, shown)
+    That(_git(root, "show", "HEAD:vend/new.whl")).equals(_EDITED)
     (root / "vend" / "plain.whl").write_text(_PEER, encoding="utf-8")
     plain = ck.Request(waypoint="W1", subject="vend", paths=("vend/plain.whl",))
-    assert ck.prepare(root, plain) is not None
-    assert "vend/plain.whl" in _git(root, "diff", "--cached", "--name-only")
+    present(ck.prepare(root, plain))
+    Having(_git(root, "diff", "--cached", "--name-only")).contains("vend/plain.whl")
 
 
 def test_an_ignored_file_under_a_named_directory_is_not_taken(
@@ -129,15 +131,14 @@ def test_an_ignored_file_under_a_named_directory_is_not_taken(
     (root / "a.txt").write_text(_EDITED, encoding="utf-8")
     request = ck.Request(waypoint="W1", subject="dir", paths=("a.txt", "vend"))
     code, shown = _isolated(root, request)
-    assert code == 0, shown
+    That(code).equals(0, shown)
     held = _git(root, "ls-tree", "-r", "--name-only", "HEAD", "vend").split()
-    assert held == ["vend/.gitignore"]
+    That(held).equals(["vend/.gitignore"])
 
 
 def test_only_a_regular_file_is_forced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A directory and a missing path go to the plain add; no link is created to test the rest."""
     root = _decoy(tmp_path, monkeypatch)
-    assert ck.add_argv_list(root, ["a.txt", "gone.txt", "."]) == [
-        ["add", "-f", "--", "a.txt"],
-        ["add", "-A", "--", "gone.txt", "."],
-    ]
+    That(ck.add_argv_list(root, ["a.txt", "gone.txt", "."])).equals(
+        [["add", "-f", "--", "a.txt"], ["add", "-A", "--", "gone.txt", "."]]
+    )

@@ -10,6 +10,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import build_failure, entry, hook_argv
 
@@ -70,27 +71,27 @@ def test_the_real_reader_run_answers_stdout_only_on_a_clean_exit(
     hang = tmp_path / "hang"
     hang.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8")
     hang.chmod(0o755)
-    assert build_failure.run_reader([str(ok)]) == "cause\n"
-    assert build_failure.run_reader([str(bad)]) is None
-    assert build_failure.run_reader([str(tmp_path / "absent")]) is None
+    That(build_failure.run_reader([str(ok)])).equals("cause\n")
+    That(build_failure.run_reader([str(bad)])).is_same(None)
+    That(build_failure.run_reader([str(tmp_path / "absent")])).is_same(None)
     monkeypatch.setattr(build_failure, "READ_TIMEOUT_S", 0.2)
-    assert build_failure.run_reader([str(hang)]) is None
+    That(build_failure.run_reader([str(hang)])).is_same(None)
 
 
 def test_invocation_ids_are_each_listed_once_in_order() -> None:
     """The ids bazel printed, deduplicated, first appearance first; none when there are none."""
-    assert build_failure.invocation_ids(FAILED_OUTPUT) == [FIRST, SECOND]
-    assert build_failure.invocation_ids("no build ran here") == []
+    That(build_failure.invocation_ids(FAILED_OUTPUT)).equals([FIRST, SECOND])
+    That(build_failure.invocation_ids("no build ran here")).equals([])
 
 
 def test_the_report_reads_the_last_invocation_failures_view(tmp_path: Path) -> None:
     """The last id is the failed build; its failures text is the body, headed by the id."""
     env = _tool(tmp_path)
     report = build_failure.report_for(FAILED_OUTPUT, tmp_path, env, _reader({"--failures": CAUSE}))
-    assert report is not None
-    assert SECOND in report
-    assert CAUSE in report
-    assert FIRST not in report
+    report = present(report)
+    Having(report).contains(SECOND)
+    Having(report).contains(CAUSE)
+    Having(report).lacks(FIRST)
 
 
 def test_a_log_with_no_failure_blocks_falls_back_to_its_tail(tmp_path: Path) -> None:
@@ -98,8 +99,8 @@ def test_a_log_with_no_failure_blocks_falls_back_to_its_tail(tmp_path: Path) -> 
     env = _tool(tmp_path)
     reader = _reader({"--failures": "", "--tail": "last lines\n"})
     report = build_failure.report_for(FAILED_OUTPUT, tmp_path, env, reader)
-    assert report is not None
-    assert "last lines" in report
+    report = present(report)
+    Having(report).contains("last lines")
 
 
 def test_an_unreadable_log_and_a_missing_reader_are_stated_with_the_command(
@@ -108,24 +109,24 @@ def test_an_unreadable_log_and_a_missing_reader_are_stated_with_the_command(
     """Both gaps still name the id and the command to run, so neither reads as no cause."""
     env = _tool(tmp_path)
     unreadable = build_failure.report_for(FAILED_OUTPUT, tmp_path, env, _reader({}))
-    assert unreadable is not None
-    assert "could not be read" in unreadable
-    assert f"mikemol-buildlog {SECOND}" in unreadable
+    unreadable = present(unreadable)
+    Having(unreadable).contains("could not be read")
+    Having(unreadable).contains(f"mikemol-buildlog {SECOND}")
     missing = build_failure.report_for(FAILED_OUTPUT, tmp_path, {}, _reader({}))
-    assert missing is not None
-    assert "not found" in missing
-    assert f"mikemol-buildlog {SECOND}" in missing
+    missing = present(missing)
+    Having(missing).contains("not found")
+    Having(missing).contains(f"mikemol-buildlog {SECOND}")
 
 
 def test_a_long_report_is_truncated_and_says_how_to_read_the_rest() -> None:
     """Past MAX_CHARS the head is kept and the full command is named."""
     long = "x" * (build_failure.MAX_CHARS + 50)
     clipped = build_failure.bounded(long, f"mikemol-buildlog {SECOND}")
-    assert clipped.startswith("x" * build_failure.MAX_CHARS)
-    assert "x" * (build_failure.MAX_CHARS + 1) not in clipped
-    assert "truncated" in clipped
-    assert "--all" in clipped
-    assert build_failure.bounded("short", "cmd") == "short"
+    needed(clipped.startswith("x" * build_failure.MAX_CHARS))
+    Having(clipped).lacks("x" * (build_failure.MAX_CHARS + 1))
+    Having(clipped).contains("truncated")
+    Having(clipped).contains("--all")
+    That(build_failure.bounded("short", "cmd")).equals("short")
 
 
 def test_a_failed_build_exits_two_with_the_report_on_stderr(tmp_path: Path) -> None:
@@ -133,8 +134,8 @@ def test_a_failed_build_exits_two_with_the_report_on_stderr(tmp_path: Path) -> N
     err = io.StringIO()
     record = {"tool_name": "Bash", "error": FAILED_OUTPUT}
     code = build_failure.run(record, _tool(tmp_path), _reader({"--failures": CAUSE}), err)
-    assert code == build_failure.EXIT_FEEDBACK
-    assert CAUSE in err.getvalue()
+    That(code).equals(build_failure.EXIT_FEEDBACK)
+    Having(err.getvalue()).contains(CAUSE)
 
 
 def test_a_failure_that_ran_no_build_or_another_tool_says_nothing(tmp_path: Path) -> None:
@@ -146,8 +147,8 @@ def test_a_failure_that_ran_no_build_or_another_tool_says_nothing(tmp_path: Path
         {"tool_name": "Bash"},
     ):
         err = io.StringIO()
-        assert build_failure.run(record, env, _reader({"--failures": CAUSE}), err) == 0
-        assert not err.getvalue()
+        That(build_failure.run(record, env, _reader({"--failures": CAUSE}), err)).equals(0)
+        holds(not err.getvalue())
 
 
 def _bash(command: str, output: str = "ERROR: Unrecognized option: --nope\n") -> dict[str, object]:
@@ -172,9 +173,9 @@ def test_a_failed_bazel_build_that_names_no_invocation_says_so(tmp_path: Path) -
     ):
         err = io.StringIO()
         code = build_failure.run(_bash(command), env, _reader({"--failures": CAUSE}), err)
-        assert code == build_failure.EXIT_FEEDBACK
-        assert err.getvalue() == build_failure.NO_ID
-        assert "no BuildBuddy invocation id" in err.getvalue()
+        That(code).equals(build_failure.EXIT_FEEDBACK)
+        That(err.getvalue()).equals(build_failure.NO_ID)
+        Having(err.getvalue()).contains("no BuildBuddy invocation id")
 
 
 def test_a_failed_command_that_is_not_a_bazel_build_stays_silent(tmp_path: Path) -> None:
@@ -189,8 +190,8 @@ def test_a_failed_command_that_is_not_a_bazel_build_stays_silent(tmp_path: Path)
         "grep -rn bazel_test hooks",
     ):
         err = io.StringIO()
-        assert build_failure.run(_bash(command), env, _reader({"--failures": CAUSE}), err) == 0
-        assert not err.getvalue()
+        That(build_failure.run(_bash(command), env, _reader({"--failures": CAUSE}), err)).equals(0)
+        holds(not err.getvalue())
 
 
 def test_a_failed_bazel_build_that_names_an_invocation_is_read_not_called_idless(
@@ -200,18 +201,18 @@ def test_a_failed_bazel_build_that_names_an_invocation_is_read_not_called_idless
     err = io.StringIO()
     record = _bash("bazel test //hooks:x", FAILED_OUTPUT)
     code = build_failure.run(record, _tool(tmp_path), _reader({"--failures": CAUSE}), err)
-    assert code == build_failure.EXIT_FEEDBACK
-    assert CAUSE in err.getvalue()
-    assert build_failure.NO_ID not in err.getvalue()
+    That(code).equals(build_failure.EXIT_FEEDBACK)
+    Having(err.getvalue()).contains(CAUSE)
+    Having(err.getvalue()).lacks(build_failure.NO_ID)
 
 
 def test_a_crash_exits_apart_from_a_report_and_is_never_swallowed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Exit 2 is the report channel; a bug inside the hook ends the interpreter with 1, not 2."""
-    assert build_failure.EXIT_CRASH != build_failure.EXIT_FEEDBACK
-    assert build_failure.EXIT_FEEDBACK == _REPORT_EXIT
-    assert build_failure.EXIT_CRASH == _INTERPRETER_CRASH_EXIT
+    That(build_failure.EXIT_CRASH).not_equals(build_failure.EXIT_FEEDBACK)
+    That(build_failure.EXIT_FEEDBACK).equals(_REPORT_EXIT)
+    That(build_failure.EXIT_CRASH).equals(_INTERPRETER_CRASH_EXIT)
     payload = json.dumps(_bash("bazel test //a", FAILED_OUTPUT))
     monkeypatch.setattr(sys, "stdin", io.StringIO(payload))
 
@@ -245,20 +246,20 @@ def test_the_shell_mode_prints_the_cause_of_the_build_on_stdin(
     reader = _fake_reader(tmp_path, "runfiles refusal")
     monkeypatch.setenv(build_failure.BUILDLOG_ENV, str(reader))
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
-    assert build_failure.report_main([], lambda: FAILED_OUTPUT) == 0
+    That(build_failure.report_main([], lambda: FAILED_OUTPUT)).equals(0)
     printed = capsys.readouterr().out
-    assert "runfiles refusal" in printed
-    assert SECOND in printed
+    Having(printed).contains("runfiles refusal")
+    Having(printed).contains(SECOND)
 
 
 def test_the_shell_mode_prints_nothing_for_output_that_ran_no_build_and_takes_no_arguments(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """No invocation id is exit 1 with nothing printed; any argument is a usage error, exit 2."""
-    assert build_failure.report_main([], lambda: "make: *** [all] Error 1\n") == 1
-    assert not capsys.readouterr().out
-    assert build_failure.report_main(["--help"]) == build_failure.EXIT_USAGE
-    assert "usage: mikemol-build-failure" in capsys.readouterr().err
+    That(build_failure.report_main([], lambda: "make: *** [all] Error 1\n")).equals(1)
+    holds(not capsys.readouterr().out)
+    That(build_failure.report_main(["--help"])).equals(build_failure.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("usage: mikemol-build-failure")
 
 
 def test_main_says_nothing_for_an_unreadable_payload(
@@ -266,8 +267,8 @@ def test_main_says_nothing_for_an_unreadable_payload(
 ) -> None:
     """Junk on stdin is silence and exit zero: a context hook has nothing to refuse."""
     monkeypatch.setattr(sys, "stdin", io.StringIO("not json"))
-    assert build_failure.main() == 0
-    assert not capsys.readouterr().err
+    That(build_failure.main()).equals(0)
+    holds(not capsys.readouterr().err)
 
 
 def test_the_console_entry_refuses_an_argument_before_reading_stdin(
@@ -275,5 +276,5 @@ def test_the_console_entry_refuses_an_argument_before_reading_stdin(
 ) -> None:
     """The argv contract: a hook takes no arguments, and the refusal names the program."""
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-build-failure", "--help"])
-    assert entry.build_failure_main() == hook_argv.EXIT_REFUSED
-    assert "mikemol-hook-build-failure" in capsys.readouterr().err
+    That(entry.build_failure_main()).equals(hook_argv.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("mikemol-hook-build-failure")

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import commitprogress as progress
 
@@ -17,40 +18,40 @@ _FLAT_LOOKS = 3
 
 def test_a_stat_line_gives_parent_and_user_plus_system_ticks() -> None:
     """The command name may hold spaces and parentheses; fields count from the last one."""
-    assert progress.parse_stat(_STAT) == (17, 42)
+    That(progress.parse_stat(_STAT)).equals((17, 42))
 
 
 def test_a_line_that_is_not_a_stat_line_gives_nothing() -> None:
     """Too few fields, a non-number and text with no parenthesis are all None."""
-    assert progress.parse_stat("") is None
-    assert progress.parse_stat("1 (x) S 2 3") is None
-    assert progress.parse_stat(_STAT.replace(" 30 12 ", " a b ")) is None
+    That(progress.parse_stat("")).is_same(None)
+    That(progress.parse_stat("1 (x) S 2 3")).is_same(None)
+    That(progress.parse_stat(_STAT.replace(" 30 12 ", " a b "))).is_same(None)
 
 
 def test_the_tree_adds_the_root_and_every_descendant_and_nobody_else() -> None:
     """A grandchild counts, a sibling tree does not, and a root not in the table is 0."""
     table = {1: (0, 10), 2: (1, 5), 3: (2, 1), 4: (0, 100), 5: (4, 100)}
-    assert progress.tree_ticks(table, 1) == 10 + 5 + 1
-    assert progress.tree_ticks(table, 4) == _SECOND_TREE_TICKS
-    assert progress.tree_ticks(table, 99) == 0
+    That(progress.tree_ticks(table, 1)).equals(10 + 5 + 1)
+    That(progress.tree_ticks(table, 4)).equals(_SECOND_TREE_TICKS)
+    That(progress.tree_ticks(table, 99)).equals(0)
 
 
 def test_cpu_or_output_growth_resets_the_witness_and_a_flat_look_adds() -> None:
     """Either kind of progress is progress; a look with neither is flat."""
     seen = progress.Witness()
     seen = progress.step(seen, 10, 100)
-    assert seen == progress.Witness(10, 100, 0)
+    That(seen).equals(progress.Witness(10, 100, 0))
     seen = progress.step(seen, 10, 100)
-    assert seen.flat == 1
-    assert progress.step(seen, 11, 100).flat == 0
-    assert progress.step(seen, 10, 101).flat == 0
+    That(seen.flat).equals(1)
+    That(progress.step(seen, 11, 100).flat).equals(0)
+    That(progress.step(seen, 10, 101).flat).equals(0)
 
 
 def test_a_look_that_went_backwards_never_lowers_the_record() -> None:
     """A tree that lost a process reads fewer ticks; that is not progress and not a reset."""
     seen = progress.step(progress.Witness(), 10, 100)
     after = progress.step(seen, 4, 100)
-    assert (after.ticks, after.flat) == (10, 1)
+    That((after.ticks, after.flat)).equals((10, 1))
 
 
 def test_a_stall_is_a_run_of_flat_looks_and_never_for_a_limit_below_one() -> None:
@@ -58,9 +59,9 @@ def test_a_stall_is_a_run_of_flat_looks_and_never_for_a_limit_below_one() -> Non
     seen = progress.Witness(1, 1, 0)
     for _ in range(_FLAT_LOOKS):
         seen = progress.step(seen, 1, 1)
-    assert progress.stalled(seen, _FLAT_LOOKS)
-    assert not progress.stalled(seen, _FLAT_LOOKS + 1)
-    assert not progress.stalled(seen, 0)
+    needed(progress.stalled(seen, _FLAT_LOOKS))
+    holds(not progress.stalled(seen, _FLAT_LOOKS + 1))
+    holds(not progress.stalled(seen, 0))
 
 
 _BUSY_LOOKS = 10
@@ -103,7 +104,7 @@ def test_a_watch_ends_on_a_stall_and_never_on_elapsed_time() -> None:
     """A child that spends nothing and writes nothing is given up on after the looks."""
     table = {5: (1, 7)}
     got = progress.watch(_NeverEnds(), 5, progress.Probes(_zero, lambda: table), _PACE)
-    assert got is None
+    That(got).is_same(None)
 
 
 def test_a_watch_gives_up_in_exactly_the_waits_the_correct_code_needs() -> None:
@@ -113,8 +114,8 @@ def test_a_watch_gives_up_in_exactly_the_waits_the_correct_code_needs() -> None:
     """
     table = {5: (1, 7)}
     waits = _NeverEnds(most=_FLAT_LOOKS + 1)
-    assert progress.watch(waits, 5, progress.Probes(_zero, lambda: table), _PACE) is None
-    assert waits.calls == _FLAT_LOOKS + 1
+    That(progress.watch(waits, 5, progress.Probes(_zero, lambda: table), _PACE)).is_same(None)
+    That(waits.calls).equals(_FLAT_LOOKS + 1)
 
 
 def test_a_watch_keeps_waiting_while_the_tree_spends_cpu_or_writes() -> None:
@@ -129,35 +130,35 @@ def test_a_watch_keeps_waiting_while_the_tree_spends_cpu_or_writes() -> None:
     def procs() -> progress.Procs:
         return {5: (1, next(ticks))}
 
-    assert progress.watch(wait, 5, progress.Probes(_zero, procs), _PACE) == 0
-    assert len(waits) == _BUSY_LOOKS + 1
+    That(progress.watch(wait, 5, progress.Probes(_zero, procs), _PACE)).equals(0)
+    That(len(waits)).equals(_BUSY_LOOKS + 1)
 
 
 def test_a_watch_returns_the_exit_code_of_a_child_that_ends() -> None:
     """The code comes back as it is, including a failing one."""
-    assert progress.watch(_ends_with_three, 5, progress.Probes(_zero), _PACE) == _EXIT_THREE
+    That(progress.watch(_ends_with_three, 5, progress.Probes(_zero), _PACE)).equals(_EXIT_THREE)
 
 
 def test_the_phase_is_the_last_mark_and_the_stall_text_names_it() -> None:
     """Marks are `pre-commit: phase NAME NS`; none marked is said as such."""
     text = "x\npre-commit: phase lint 100\nnoise\npre-commit: phase bazel 200\n"
-    assert progress.phase_of(text) == "bazel"
-    assert progress.phase_of("nothing\n") == progress.NO_PHASE
+    That(progress.phase_of(text)).equals("bazel")
+    That(progress.phase_of("nothing\n")).equals(progress.NO_PHASE)
     said = progress.stall_text(text, _FLAT_LOOKS, 30.0)
-    assert "3 looks 30 s apart" in said
-    assert "last gate phase: bazel" in said
+    Having(said).contains("3 looks 30 s apart")
+    Having(said).contains("last gate phase: bazel")
 
 
 def test_the_real_process_table_holds_this_process_with_its_parent() -> None:
     """The positive control: the reader sees the process running the test."""
     table = progress.snapshot()
-    assert table[os.getpid()][0] == os.getppid()
-    assert progress.tree_ticks(table, os.getpid()) >= 0
+    That(table[os.getpid()][0]).equals(os.getppid())
+    holds(progress.tree_ticks(table, os.getpid()) >= 0)
 
 
 def test_an_unreadable_table_or_entry_is_skipped_not_raised(tmp_path: Path) -> None:
     """A missing /proc is an empty table; one unreadable stat leaves that pid out."""
-    assert progress.snapshot(tmp_path / "absent") == {}
+    That(progress.snapshot(tmp_path / "absent")).equals({})
     (tmp_path / "7").mkdir()
     (tmp_path / "8").mkdir()
     (tmp_path / "x").mkdir()
@@ -165,7 +166,7 @@ def test_an_unreadable_table_or_entry_is_skipped_not_raised(tmp_path: Path) -> N
     def read(path: Path) -> str | None:
         return _STAT if path.parent.name == "7" else None
 
-    assert progress.snapshot(tmp_path, read) == {7: (17, 42)}
+    That(progress.snapshot(tmp_path, read)).equals({7: (17, 42)})
 
 
 def test_a_gate_whose_child_is_idle_while_its_bazel_server_burns_cpu_is_not_stalled() -> None:
@@ -184,7 +185,7 @@ def test_a_gate_whose_child_is_idle_while_its_bazel_server_burns_cpu_is_not_stal
         return [9]
 
     watched = progress.Probes(_zero, procs, with_server)
-    assert progress.watch(wait, 5, watched, _PACE) == 0
+    That(progress.watch(wait, 5, watched, _PACE)).equals(0)
 
 
 def test_the_same_gate_without_the_server_counted_is_the_control_and_stalls() -> None:
@@ -194,7 +195,7 @@ def test_the_same_gate_without_the_server_counted_is_the_control_and_stalls() ->
     def procs() -> progress.Procs:
         return {5: (1, 3), 9: (1, next(ticks))}
 
-    assert progress.watch(_NeverEnds(), 5, progress.Probes(_zero, procs), _PACE) is None
+    That(progress.watch(_NeverEnds(), 5, progress.Probes(_zero, procs), _PACE)).is_same(None)
 
 
 def _entry(proc: Path, pid: int, comm: str, args: list[str]) -> None:
@@ -209,8 +210,8 @@ def test_a_bazel_server_is_found_by_its_comm_and_its_workspace_directory(tmp_pat
     _entry(tmp_path, 11, "bazel(tree)", ["java", "--workspace_directory=/srv/g/mtools/tree"])
     _entry(tmp_path, 12, "bash", ["bash", "--workspace_directory=/not/a/server"])
     _entry(tmp_path, 13, "bazel(x)", ["java", "--other=1"])
-    assert progress.servers_of(tmp_path) == {11: "/srv/g/mtools/tree"}
-    assert progress.servers_of(tmp_path / "absent") == {}
+    That(progress.servers_of(tmp_path)).equals({11: "/srv/g/mtools/tree"})
+    That(progress.servers_of(tmp_path / "absent")).equals({})
 
 
 def test_only_the_servers_under_the_gates_directories_count() -> None:
@@ -221,12 +222,12 @@ def test_only_the_servers_under_the_gates_directories_count() -> None:
         3: "/srv/mtools-staged",
     }
     roots = [Path("/srv/g/mtools"), Path("/srv/mtools-staged")]
-    assert progress.gate_servers(servers, roots) == [1, 3]
-    assert progress.gate_servers(servers, []) == []
+    That(progress.gate_servers(servers, roots)).equals([1, 3])
+    That(progress.gate_servers(servers, [])).equals([])
 
 
 def test_the_gate_directories_are_the_repos_snapshot_and_the_staged_copy() -> None:
     """The namespace is narrowed to the repository when it is named, whole when it is not."""
     env = {"MIKEMOL_SNAPSHOT_ROOT": "/ns", "TMPDIR": "/t"}
-    assert progress.gate_roots("mtools", env) == [Path("/ns/mtools"), Path("/t/mtools-staged")]
-    assert progress.gate_roots("", env)[0] == Path("/ns")
+    That(progress.gate_roots("mtools", env)).equals([Path("/ns/mtools"), Path("/t/mtools-staged")])
+    That(progress.gate_roots("", env)[0]).equals(Path("/ns"))

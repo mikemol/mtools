@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed, present
 
 from mikemol.hooks import bazel_admit, bypass_census, host_facts, runproc
 
@@ -49,7 +50,7 @@ def _supports(argv: Sequence[str]) -> bazel_admit.Probed:
         the capability list.
 
     """
-    assert argv[1] == "capabilities"
+    That(argv[1]).equals("capabilities")
     return bazel_admit.Capable("zram-gate\n")
 
 
@@ -123,60 +124,65 @@ def _script(path: Path, body: str) -> Path:
 
 def test_the_verb_is_the_first_word_that_is_not_a_startup_option() -> None:
     """Startup options come first and are skipped; no verb at all is None."""
-    assert bazel_admit.verb_of(["--output_base=/x", "test", "//..."]) == "test"
-    assert bazel_admit.verb_of(["build", "--config=x"]) == "build"
-    assert bazel_admit.verb_of([]) is None
-    assert bazel_admit.verb_of(["--version"]) is None
+    That(bazel_admit.verb_of(["--output_base=/x", "test", "//..."])).equals("test")
+    That(bazel_admit.verb_of(["build", "--config=x"])).equals("build")
+    That(bazel_admit.verb_of([])).is_same(None)
+    That(bazel_admit.verb_of(["--version"])).is_same(None)
 
 
 def test_a_startup_option_with_a_separate_value_does_not_name_its_value_as_the_verb() -> None:
     """W3039: `--output_base /x test` is the verb `test`, not `/x`, so it is gated as heavy."""
-    assert bazel_admit.verb_of(["--output_base", "/x", "test", "//..."]) == "test"
-    assert (
-        bazel_admit.estimate_mb(bazel_admit.verb_of(["--output_base", "/x", "build"]))
-        == (bazel_admit.HEAVY_MB["build"])
+    That(bazel_admit.verb_of(["--output_base", "/x", "test", "//..."])).equals("test")
+    That(bazel_admit.estimate_mb(bazel_admit.verb_of(["--output_base", "/x", "build"]))).equals(
+        bazel_admit.HEAVY_MB["build"]
     )
-    assert bazel_admit.verb_of(["--output_base=/x", "--max_idle_secs", "5", "run", "//t"]) == "run"
-    assert bazel_admit.verb_of(["--batch", "--output_user_root", "/r", "test"]) == "test"
+    That(bazel_admit.verb_of(["--output_base=/x", "--max_idle_secs", "5", "run", "//t"])).equals(
+        "run"
+    )
+    That(bazel_admit.verb_of(["--batch", "--output_user_root", "/r", "test"])).equals("test")
 
 
 def test_a_value_that_reads_as_a_flag_or_as_a_verb_is_still_the_options_value() -> None:
     """The client takes the next word whatever it looks like, so neither can be the verb."""
-    assert bazel_admit.verb_of(["--output_base", "--batch", "test"]) == "test"
-    assert bazel_admit.verb_of(["--output_base", "build", "info"]) == "info"
-    assert bazel_admit.verb_of(["--output_base", "/x"]) is None
+    That(bazel_admit.verb_of(["--output_base", "--batch", "test"])).equals("test")
+    That(bazel_admit.verb_of(["--output_base", "build", "info"])).equals("info")
+    That(bazel_admit.verb_of(["--output_base", "/x"])).is_same(None)
 
 
 def test_every_unary_startup_flag_the_client_registers_takes_its_value() -> None:
     """The set is the 8.7.0 client's unary flags; a nullary one takes no value."""
     for flag in sorted(bazel_admit.UNARY_STARTUP_OPTIONS):
-        assert bazel_admit.verb_of([flag, "/v", "test"]) == "test", flag
+        That(bazel_admit.verb_of([flag, "/v", "test"])).equals("test", flag)
     for flag in ("--batch", "--quiet", "--watchfs", "--nowatchfs", "--ignore_all_rc_files"):
-        assert bazel_admit.verb_of([flag, "test"]) == "test", flag
+        That(bazel_admit.verb_of([flag, "test"])).equals("test", flag)
 
 
 def test_a_flag_the_sets_do_not_know_makes_the_verb_ambiguous_not_a_value_less_flag() -> None:
     """W3039, host ruling: `--newflag /x test` cannot be told, so it is named and never ungated."""
-    assert bazel_admit.verb_at(["--newflag", "/x", "test"]) == bazel_admit.Ambiguous("--newflag")
-    assert bazel_admit.verb_at(["--batch", "--newflag", "build"]) == bazel_admit.Ambiguous(
-        "--newflag"
+    That(bazel_admit.verb_at(["--newflag", "/x", "test"])).equals(
+        bazel_admit.Ambiguous("--newflag")
     )
-    assert bazel_admit.verb_at(["-x", "--output_base", "/o", "--y", "test"]) == (
+    That(bazel_admit.verb_at(["--batch", "--newflag", "build"])).equals(
+        bazel_admit.Ambiguous("--newflag")
+    )
+    That(bazel_admit.verb_at(["-x", "--output_base", "/o", "--y", "test"])).equals(
         bazel_admit.Ambiguous("-x")
     )
-    assert bazel_admit.verb_of(["--newflag", "/x", "test"]) is None
+    That(bazel_admit.verb_of(["--newflag", "/x", "test"])).is_same(None)
 
 
 def test_a_known_flag_or_a_flag_with_its_value_attached_is_not_ambiguous() -> None:
     """Boolean flags and their `--no` forms, unary flags and `--flag=value` leave the verb plain."""
-    assert bazel_admit.verb_at(["--newflag=1", "test"]) == bazel_admit.At(1)
-    assert bazel_admit.verb_at(["--batch", "--nowatchfs", "--quiet", "run"]) == bazel_admit.At(3)
-    assert bazel_admit.verb_at(["--output_base", "/x", "build"]) == bazel_admit.At(2)
-    assert bazel_admit.verb_at(["build"]) == bazel_admit.At(0)
-    assert bazel_admit.verb_at([]) == bazel_admit.NoVerb()
-    assert bazel_admit.verb_at(["--version"]) == bazel_admit.NoVerb()
-    assert bazel_admit.verb_at(["--noquiet_nothing", "build"]) == bazel_admit.Ambiguous(
-        "--noquiet_nothing"
+    That(bazel_admit.verb_at(["--newflag=1", "test"])).equals(bazel_admit.At(1))
+    That(bazel_admit.verb_at(["--batch", "--nowatchfs", "--quiet", "run"])).equals(
+        bazel_admit.At(3)
+    )
+    That(bazel_admit.verb_at(["--output_base", "/x", "build"])).equals(bazel_admit.At(2))
+    That(bazel_admit.verb_at(["build"])).equals(bazel_admit.At(0))
+    That(bazel_admit.verb_at([])).equals(bazel_admit.NoVerb())
+    That(bazel_admit.verb_at(["--version"])).equals(bazel_admit.NoVerb())
+    That(bazel_admit.verb_at(["--noquiet_nothing", "build"])).equals(
+        bazel_admit.Ambiguous("--noquiet_nothing")
     )
 
 
@@ -189,11 +195,11 @@ def test_an_ambiguous_command_is_admitted_as_the_heaviest_verb_and_names_the_fla
     env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
     run, err = _Exec(), io.StringIO()
     args = [REAL, "--newflag", "/x", "info"]
-    assert bazel_admit.admit(args, env, run, err, _supports) == 0
+    That(bazel_admit.admit(args, env, run, err, _supports)).equals(0)
     heaviest = str(max(bazel_admit.HEAVY_MB.values()))
-    assert run.runs[0][0] == [str(tool), "hold", heaviest, "bazel", "--", *args]
-    assert "--newflag is not a startup flag of bazel" in err.getvalue()
-    assert bazel_admit.CLIENT_VERSION in err.getvalue()
+    That(run.runs[0][0]).equals([str(tool), "hold", heaviest, "bazel", "--", *args])
+    Having(err.getvalue()).contains("--newflag is not a startup flag of bazel")
+    Having(err.getvalue()).contains(bazel_admit.CLIENT_VERSION)
 
 
 def test_an_ambiguous_command_is_refused_like_a_heavy_one_when_the_gate_cannot_be_read(
@@ -205,31 +211,35 @@ def test_an_ambiguous_command_is_refused_like_a_heavy_one_when_the_gate_cannot_b
     env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
     run, err = _Exec(), io.StringIO()
     args = [REAL, "--newflag", "/x", "info"]
-    assert bazel_admit.admit(args, env, run, err, _crashed) == bazel_admit.EXIT_UNADMITTED
-    assert run.runs == []
+    That(bazel_admit.admit(args, env, run, err, _crashed)).equals(bazel_admit.EXIT_UNADMITTED)
+    That(run.runs).equals([])
     again = _Exec()
     skip = {**env, bypass_census.OPT_OUT_ENV: "0"}
     code = bazel_admit.admit(args, skip, again, io.StringIO(), _crashed)
-    assert code == bazel_admit.EXIT_UNADMITTED
-    assert again.runs == []
+    That(code).equals(bazel_admit.EXIT_UNADMITTED)
+    That(again.runs).equals([])
 
 
 def test_the_flag_sets_are_read_from_the_pinned_client_and_a_repin_must_reread_them() -> None:
     """The list names the 8.7.0 client; a different `.bazelversion` fails until it is reread."""
     pinned = (Path(__file__).absolute().parents[2] / ".bazelversion").read_text(encoding="utf-8")
-    assert pinned.strip() == bazel_admit.CLIENT_VERSION, (
-        f".bazelversion pins {pinned.strip()} but UNARY_STARTUP_OPTIONS and "
-        f"BOOLEAN_STARTUP_OPTIONS were read from {bazel_admit.CLIENT_VERSION}: reread the client's "
-        "startup_options.cc and bazel_startup_options.cc, then set CLIENT_VERSION"
+    That(pinned.strip()).equals(
+        bazel_admit.CLIENT_VERSION,
+        (
+            f".bazelversion pins {pinned.strip()} but UNARY_STARTUP_OPTIONS and "
+            f"BOOLEAN_STARTUP_OPTIONS were read from {bazel_admit.CLIENT_VERSION}: "
+            "reread the client's startup_options.cc and bazel_startup_options.cc, "
+            "then set CLIENT_VERSION"
+        ),
     )
 
 
 def test_only_heavy_verbs_have_a_memory_estimate() -> None:
     """build, test, run, coverage and fetch are admitted; info, query and a bare bazel are not."""
-    assert bazel_admit.estimate_mb("build") == BUILD_MB
-    assert bazel_admit.estimate_mb("test") == BUILD_MB
+    That(bazel_admit.estimate_mb("build")).equals(BUILD_MB)
+    That(bazel_admit.estimate_mb("test")).equals(BUILD_MB)
     for light in ("info", "query", "version", "shutdown", None):
-        assert bazel_admit.estimate_mb(light) is None
+        That(bazel_admit.estimate_mb(light)).is_same(None)
 
 
 def test_a_hold_carries_the_zram_ceiling_and_the_wait_bound_to_membudget(tmp_path: Path) -> None:
@@ -237,11 +247,11 @@ def test_a_hold_carries_the_zram_ceiling_and_the_wait_bound_to_membudget(tmp_pat
     tool = _budget(tmp_path)
     env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
     argv, gated, note = bazel_admit.plan(REAL, ["test", "//..."], BUILD_MB, env, _supports)
-    assert argv == [str(tool), "hold", str(BUILD_MB), "bazel", "--", REAL, "test", "//..."]
-    assert "run" not in argv[:3]
-    assert gated[bazel_admit.ZRAM_MAX_ENV] == str(host_facts.REFUSE_FRACTION)
-    assert bazel_admit.TIMEOUT_ENV not in gated
-    assert note is None
+    That(argv).equals([str(tool), "hold", str(BUILD_MB), "bazel", "--", REAL, "test", "//..."])
+    Having(argv[:3]).lacks("run")
+    That(gated[bazel_admit.ZRAM_MAX_ENV]).equals(str(host_facts.REFUSE_FRACTION))
+    Having(gated).lacks(bazel_admit.TIMEOUT_ENV)
+    That(note).is_same(None)
 
 
 def test_the_bound_follows_the_callers_setting_and_what_the_caller_set_is_kept(
@@ -251,11 +261,11 @@ def test_the_bound_follows_the_callers_setting_and_what_the_caller_set_is_kept(
     tool = _budget(tmp_path)
     base = {bazel_admit.MEMBUDGET_ENV: str(tool), bazel_admit.MAX_WAIT_ENV: "60"}
     _argv, gated, _note = bazel_admit.plan(REAL, ["build"], BUILD_MB, base, _supports)
-    assert gated[bazel_admit.TIMEOUT_ENV] == "60"
+    That(gated[bazel_admit.TIMEOUT_ENV]).equals("60")
     own = {**base, bazel_admit.TIMEOUT_ENV: "5", bazel_admit.ZRAM_MAX_ENV: "0.5"}
     _argv, gated, _note = bazel_admit.plan(REAL, ["build"], BUILD_MB, own, _supports)
-    assert gated[bazel_admit.TIMEOUT_ENV] == "5"
-    assert gated[bazel_admit.ZRAM_MAX_ENV] == "0.5"
+    That(gated[bazel_admit.TIMEOUT_ENV]).equals("5")
+    That(gated[bazel_admit.ZRAM_MAX_ENV]).equals("0.5")
 
 
 def test_without_membudget_bazel_runs_untouched_and_a_note_says_there_is_no_gate(
@@ -265,10 +275,10 @@ def test_without_membudget_bazel_runs_untouched_and_a_note_says_there_is_no_gate
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     monkeypatch.chdir(tmp_path)
     argv, gated, note = bazel_admit.plan(REAL, ["test"], BUILD_MB, {}, _supports)
-    assert argv == [REAL, "test"]
-    assert bazel_admit.ZRAM_MAX_ENV not in gated
-    assert note is not None
-    assert "without admission or a zram gate" in note
+    That(argv).equals([REAL, "test"])
+    Having(gated).lacks(bazel_admit.ZRAM_MAX_ENV)
+    note = present(note)
+    Having(note).contains("without admission or a zram gate")
 
 
 def test_a_membudget_without_the_zram_gate_is_treated_as_absent_and_said(tmp_path: Path) -> None:
@@ -277,11 +287,11 @@ def test_a_membudget_without_the_zram_gate_is_treated_as_absent_and_said(tmp_pat
     env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
     for probe in (_too_old, _other, _empty):
         argv, gated, note = bazel_admit.plan(REAL, ["test"], BUILD_MB, env, probe)
-        assert argv == [REAL, "test"]
-        assert bazel_admit.ZRAM_MAX_ENV not in gated
-        assert note is not None
-        assert "too old" in note
-        assert str(tool) in note
+        That(argv).equals([REAL, "test"])
+        Having(gated).lacks(bazel_admit.ZRAM_MAX_ENV)
+        note = present(note)
+        Having(note).contains("too old")
+        Having(note).contains(str(tool))
 
 
 def test_the_capability_probe_names_what_came_of_it_by_cause(
@@ -291,17 +301,19 @@ def test_the_capability_probe_names_what_came_of_it_by_cause(
     good = _script(tmp_path / "good", "echo zram-gate")
     usage = _script(tmp_path / "usage", "echo usage; exit 2")
     crash = _script(tmp_path / "crash", "exit 3")
-    assert bazel_admit.run_probe([str(good)]) == bazel_admit.Capable("zram-gate\n")
-    assert bazel_admit.run_probe([str(usage)]) == bazel_admit.NotUnderstood(bazel_admit.EXIT_USAGE)
-    assert bazel_admit.run_probe([str(crash)]) == bazel_admit.Failed("exited 3")
-    assert bazel_admit.run_probe([str(tmp_path / "absent")]) == bazel_admit.Failed("exited 127")
+    That(bazel_admit.run_probe([str(good)])).equals(bazel_admit.Capable("zram-gate\n"))
+    That(bazel_admit.run_probe([str(usage)])).equals(
+        bazel_admit.NotUnderstood(bazel_admit.EXIT_USAGE)
+    )
+    That(bazel_admit.run_probe([str(crash)])).equals(bazel_admit.Failed("exited 3"))
+    That(bazel_admit.run_probe([str(tmp_path / "absent")])).equals(bazel_admit.Failed("exited 127"))
 
     def outlast(argv: Sequence[str], timeout: float) -> object:
         raise runproc.TimeoutExpired(list(argv), timeout)
 
     monkeypatch.setattr(runproc, "run", outlast)
-    assert bazel_admit.run_probe([str(good)]) == bazel_admit.Failed(
-        f"gave no answer within {bazel_admit.PROBE_TIMEOUT_S} s"
+    That(bazel_admit.run_probe([str(good)])).equals(
+        bazel_admit.Failed(f"gave no answer within {bazel_admit.PROBE_TIMEOUT_S} s")
     )
 
 
@@ -312,9 +324,9 @@ def test_a_probe_that_failed_refuses_the_heavy_command_and_names_the_cause(tmp_p
     with pytest.raises(bazel_admit.UnadmittedError) as caught:
         bazel_admit.plan(REAL, ["test"], BUILD_MB, env, _crashed)
     text = str(caught.value)
-    assert "exited 1" in text
-    assert "too old" not in text
-    assert bypass_census.OPT_OUT_ENV not in text
+    Having(text).contains("exited 1")
+    Having(text).lacks("too old")
+    Having(text).lacks(bypass_census.OPT_OUT_ENV)
 
 
 def test_the_refusal_names_the_binary_the_probe_that_failed_and_the_fix(tmp_path: Path) -> None:
@@ -324,11 +336,11 @@ def test_the_refusal_names_the_binary_the_probe_that_failed_and_the_fix(tmp_path
     with pytest.raises(bazel_admit.UnadmittedError) as caught:
         bazel_admit.plan(REAL, ["test"], BUILD_MB, env, _crashed)
     text = str(caught.value)
-    assert f"{tool} capabilities exited 1" in text
-    assert f"run `{tool} capabilities` by hand until it exits 0" in text
-    assert f"lists {bazel_admit.CAPABILITY}" in text
-    assert f"${bazel_admit.MEMBUDGET_ENV}" in text
-    assert f"nothing was started (exit {bazel_admit.EXIT_UNADMITTED})" in text
+    Having(text).contains(f"{tool} capabilities exited 1")
+    Having(text).contains(f"run `{tool} capabilities` by hand until it exits 0")
+    Having(text).contains(f"lists {bazel_admit.CAPABILITY}")
+    Having(text).contains(f"${bazel_admit.MEMBUDGET_ENV}")
+    Having(text).contains(f"nothing was started (exit {bazel_admit.EXIT_UNADMITTED})")
 
 
 BAZEL_EXIT_CODES = frozenset({0, 1, 2, 3, 4, 8, 9, 32, 33, 34, 35, 36, 37, 38})
@@ -337,8 +349,8 @@ BAZEL_EXIT_CODES = frozenset({0, 1, 2, 3, 4, 8, 9, 32, 33, 34, 35, 36, 37, 38})
 
 def test_the_refusal_code_is_one_bazel_never_returns() -> None:
     """Exit 4 is bazel's "built, no tests found": a refusal there would read as that to a gate."""
-    assert bazel_admit.EXIT_UNADMITTED not in BAZEL_EXIT_CODES
-    assert bazel_admit.EXIT_UNADMITTED == EX_TEMPFAIL
+    Having(BAZEL_EXIT_CODES).lacks(bazel_admit.EXIT_UNADMITTED)
+    That(bazel_admit.EXIT_UNADMITTED).equals(EX_TEMPFAIL)
 
 
 def test_admit_refuses_without_starting_bazel_when_the_probe_failed_and_no_variable_runs_it(
@@ -350,24 +362,24 @@ def test_admit_refuses_without_starting_bazel_when_the_probe_failed_and_no_varia
     run, err = _Exec(), io.StringIO()
     env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
     code = bazel_admit.admit([REAL, "build", "//..."], env, run, err, _crashed)
-    assert code == bazel_admit.EXIT_UNADMITTED
-    assert run.runs == []
-    assert "exited 1" in err.getvalue()
-    assert "too old" not in err.getvalue()
+    That(code).equals(bazel_admit.EXIT_UNADMITTED)
+    That(run.runs).equals([])
+    Having(err.getvalue()).contains("exited 1")
+    Having(err.getvalue()).lacks("too old")
     again, quiet = _Exec(), io.StringIO()
     skip = {**env, bypass_census.OPT_OUT_ENV: "0"}
     code = bazel_admit.admit([REAL, "build", "//..."], skip, again, quiet, _crashed)
-    assert code == bazel_admit.EXIT_UNADMITTED
-    assert again.runs == []
+    That(code).equals(bazel_admit.EXIT_UNADMITTED)
+    That(again.runs).equals([])
 
 
 def test_a_light_verb_is_executed_as_given() -> None:
     """`bazel info` goes straight through, with the environment it came with."""
     run, err = _Exec(), io.StringIO()
     code = bazel_admit.admit([REAL, "info", "workspace"], {"X": "1"}, run, err)
-    assert code == 0
-    assert run.runs == [([REAL, "info", "workspace"], {"X": "1"})]
-    assert not err.getvalue()
+    That(code).equals(0)
+    That(run.runs).equals([([REAL, "info", "workspace"], {"X": "1"})])
+    holds(not err.getvalue())
 
 
 def test_a_heavy_verb_runs_under_the_hold_and_its_exit_code_is_returned(
@@ -379,11 +391,11 @@ def test_a_heavy_verb_runs_under_the_hold_and_its_exit_code_is_returned(
     run, err = _Exec(code=BAZEL_FAILED), io.StringIO()
     env = {bazel_admit.MEMBUDGET_ENV: str(tool), bazel_admit.TRACE_ENV: "1"}
     code = bazel_admit.admit([REAL, "test", "//..."], env, run, err, _supports)
-    assert code == BAZEL_FAILED
+    That(code).equals(BAZEL_FAILED)
     argv, gated = run.runs[0]
-    assert argv == [str(tool), "hold", str(BUILD_MB), "bazel", "--", REAL, "test", "//..."]
-    assert gated[bazel_admit.ZRAM_MAX_ENV] == str(host_facts.REFUSE_FRACTION)
-    assert "admitting `test`" in err.getvalue()
+    That(argv).equals([str(tool), "hold", str(BUILD_MB), "bazel", "--", REAL, "test", "//..."])
+    That(gated[bazel_admit.ZRAM_MAX_ENV]).equals(str(host_facts.REFUSE_FRACTION))
+    Having(err.getvalue()).contains("admitting `test`")
 
 
 def test_the_old_opt_out_no_longer_changes_the_verdict(
@@ -398,10 +410,10 @@ def test_the_old_opt_out_no_longer_changes_the_verdict(
     off, off_err = _Exec(), io.StringIO()
     skip = {**env, bypass_census.OPT_OUT_ENV: "0"}
     code = bazel_admit.admit([REAL, "build", "//..."], skip, off, off_err, _supports)
-    assert code == 0
-    assert off.runs[0][0] == plain.runs[0][0]
-    assert off.runs[0][0][1] == "hold"
-    assert "without admission" not in off_err.getvalue()
+    That(code).equals(0)
+    That(off.runs[0][0]).equals(plain.runs[0][0])
+    That(off.runs[0][0][1]).equals("hold")
+    Having(off_err.getvalue()).lacks("without admission")
 
 
 def test_a_heavy_verb_without_a_usable_membudget_still_runs_and_says_so(
@@ -412,34 +424,34 @@ def test_a_heavy_verb_without_a_usable_membudget_still_runs_and_says_so(
     monkeypatch.chdir(tmp_path)
     run, err = _Exec(), io.StringIO()
     code = bazel_admit.admit([REAL, "build"], {}, run, err, _supports)
-    assert code == 0
-    assert run.runs[0][0] == [REAL, "build"]
-    assert "not found" in err.getvalue()
+    That(code).equals(0)
+    That(run.runs[0][0]).equals([REAL, "build"])
+    Having(err.getvalue()).contains("not found")
 
 
 def test_install_writes_an_executable_wrapper_that_fails_open(tmp_path: Path) -> None:
     """tools/bazel runs the admit tool from the repo venv or mtools' build, else bazel untouched."""
     wrapper = bazel_admit.install(tmp_path)
-    assert wrapper == tmp_path / "tools" / "bazel"
-    assert wrapper.stat().st_mode & stat.S_IXUSR
+    That(wrapper).equals(tmp_path / "tools" / "bazel")
+    needed(wrapper.stat().st_mode & stat.S_IXUSR)
     text = wrapper.read_text(encoding="utf-8")
-    assert text.startswith("#!/bin/sh")
-    assert ".venv/bin/mikemol-bazel-admit" in text
-    assert "bazel-bin/hooks/.venv/bin/mikemol-bazel-admit" in text
-    assert 'exec "$admit" -- "$BAZEL_REAL" "$@"' in text
-    assert 'PYTHONPATH="$here/hooks/src"' in text
-    assert "-m mikemol.hooks.bazel_admit" in text
-    assert text.rstrip().endswith('exec "$BAZEL_REAL" "$@"')
+    needed(text.startswith("#!/bin/sh"))
+    Having(text).contains(".venv/bin/mikemol-bazel-admit")
+    Having(text).contains("bazel-bin/hooks/.venv/bin/mikemol-bazel-admit")
+    Having(text).contains('exec "$admit" -- "$BAZEL_REAL" "$@"')
+    Having(text).contains('PYTHONPATH="$here/hooks/src"')
+    Having(text).contains("-m mikemol.hooks.bazel_admit")
+    needed(text.rstrip().endswith('exec "$BAZEL_REAL" "$@"'))
 
 
 def test_main_installs_a_wrapper_and_refuses_a_bad_command_line(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """`--install DIR` prints the wrapper's path; anything else is a usage error, exit 2."""
-    assert bazel_admit.main(["--install", str(tmp_path)]) == 0
-    assert capsys.readouterr().out.strip() == str(tmp_path / "tools" / "bazel")
-    assert bazel_admit.main([]) == bazel_admit.EXIT_USAGE
-    assert "usage: mikemol-bazel-admit" in capsys.readouterr().err
+    That(bazel_admit.main(["--install", str(tmp_path)])).equals(0)
+    That(capsys.readouterr().out.strip()).equals(str(tmp_path / "tools" / "bazel"))
+    That(bazel_admit.main([])).equals(bazel_admit.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("usage: mikemol-bazel-admit")
 
 
 PORT = 1985
@@ -477,11 +489,11 @@ def test_the_endpoint_is_read_from_the_nearest_bazelrc_and_absent_when_none_name
 ) -> None:
     """W2124: nothing is written into this module; a workspace with no BES line has no endpoint."""
     inner = _workspace(tmp_path)
-    assert bazel_admit.service_address(inner) == ("svc.example", PORT)
+    That(bazel_admit.service_address(inner)).equals(("svc.example", PORT))
     bare = tmp_path / "other"
     bare.mkdir()
     (bare / ".bazelrc").write_text("build --jobs=2\n", encoding="utf-8")
-    assert bazel_admit.service_address(bare) is None
+    That(bazel_admit.service_address(bare)).is_same(None)
 
 
 def test_a_refused_endpoint_turns_the_cache_and_the_upload_off_right_after_the_verb(
@@ -490,9 +502,9 @@ def test_a_refused_endpoint_turns_the_cache_and_the_upload_off_right_after_the_v
     """The flags go after the verb, so a later caller flag wins; the note names the endpoint."""
     inner = _workspace(tmp_path)
     args, note = bazel_admit.degrade(["test", "//hooks:t", "--jobs=2"], inner, _down)
-    assert args == ["test", *bazel_admit.OFF_FLAGS, "//hooks:t", "--jobs=2"]
-    assert note is not None
-    assert f"svc.example:{PORT} refuses connections" in note
+    That(args).equals(["test", *bazel_admit.OFF_FLAGS, "//hooks:t", "--jobs=2"])
+    note = present(note)
+    Having(note).contains(f"svc.example:{PORT} refuses connections")
 
 
 def test_the_off_flags_go_after_the_verb_when_a_startup_value_repeats_its_name(
@@ -501,24 +513,26 @@ def test_the_off_flags_go_after_the_verb_when_a_startup_value_repeats_its_name(
     """W3039: an option's value equal to the verb's name must not move the insertion point."""
     inner = _workspace(tmp_path)
     args, note = bazel_admit.degrade(["--output_base", "test", "test", "//t"], inner, _down)
-    assert args == ["--output_base", "test", "test", *bazel_admit.OFF_FLAGS, "//t"]
-    assert note is not None
+    That(args).equals(["--output_base", "test", "test", *bazel_admit.OFF_FLAGS, "//t"])
+    present(note)
 
 
 def test_an_endpoint_that_accepts_changes_nothing(tmp_path: Path) -> None:
     """The control: with the service up the cache and the stream stay on, no flag is added."""
     inner = _workspace(tmp_path)
-    assert bazel_admit.degrade(["test", "//hooks:t"], inner, _up) == (["test", "//hooks:t"], None)
+    That(bazel_admit.degrade(["test", "//hooks:t"], inner, _up)).equals(
+        (["test", "//hooks:t"], None)
+    )
 
 
 def test_a_light_verb_or_a_workspace_without_an_endpoint_is_never_probed(tmp_path: Path) -> None:
     """`info` does not use the services, and no named endpoint means nothing to probe."""
     inner = _workspace(tmp_path)
-    assert bazel_admit.degrade(["info"], inner, _never_asked) == (["info"], None)
+    That(bazel_admit.degrade(["info"], inner, _never_asked)).equals((["info"], None))
     plain = tmp_path / "plain"
     plain.mkdir()
     (plain / ".bazelrc").write_text("build --jobs=2\n", encoding="utf-8")
-    assert bazel_admit.degrade(["build"], plain, _never_asked) == (["build"], None)
+    That(bazel_admit.degrade(["build"], plain, _never_asked)).equals((["build"], None))
 
 
 def test_can_connect_is_true_for_an_accepted_connection_and_false_for_a_socket_error(
@@ -535,10 +549,10 @@ def test_can_connect_is_true_for_an_accepted_connection_and_false_for_a_socket_e
         raise ConnectionRefusedError(timeout)
 
     monkeypatch.setattr("socket.create_connection", accept)
-    assert bazel_admit.can_connect("svc.example", PORT) is True
-    assert asked == [(("svc.example", PORT), bazel_admit.CONNECT_TIMEOUT_S)]
+    holds(bazel_admit.can_connect("svc.example", PORT) is True)
+    That(asked).equals([(("svc.example", PORT), bazel_admit.CONNECT_TIMEOUT_S)])
     monkeypatch.setattr("socket.create_connection", refuse)
-    assert bazel_admit.can_connect("svc.example", PORT) is False
+    holds(bazel_admit.can_connect("svc.example", PORT) is False)
 
 
 NOT_RUNNABLE = 127
@@ -555,14 +569,14 @@ def test_main_execs_the_real_bazel_and_answers_127_when_it_cannot_be_started(
 
     monkeypatch.setattr("os.execve", record)
     bazel_admit.main(["--", REAL, "info"])
-    assert seen == [(REAL, [REAL, "info"])]
+    That(seen).equals([(REAL, [REAL, "info"])])
 
     def refuse(_program: str, _argv: list[str], _env: dict[str, str]) -> None:
         raise OSError
 
     monkeypatch.setattr("os.execve", refuse)
-    assert bazel_admit.main(["--", REAL, "info"]) == NOT_RUNNABLE
-    assert f"cannot run {REAL}" in capsys.readouterr().err
+    That(bazel_admit.main(["--", REAL, "info"])).equals(NOT_RUNNABLE)
+    Having(capsys.readouterr().err).contains(f"cannot run {REAL}")
 
 
 def test_the_wrapper_finds_the_tool_in_the_real_checkouts_venv_and_not_without_it(
@@ -577,13 +591,11 @@ def test_the_wrapper_finds_the_tool_in_the_real_checkouts_venv_and_not_without_i
     tool.chmod(stat.S_IRWXU)
     monkeypatch.setenv("BAZEL_REAL", "/real/bazel")
     monkeypatch.setenv("MIKEMOL_REAL_ROOT", str(real))
-    assert bazel_admit.run_probe(["/bin/sh", str(wrapper), "test", "//t"]) == bazel_admit.Capable(
-        "admit -- /real/bazel test //t\n"
+    That(bazel_admit.run_probe(["/bin/sh", str(wrapper), "test", "//t"])).equals(
+        bazel_admit.Capable("admit -- /real/bazel test //t\n")
     )
     monkeypatch.delenv("MIKEMOL_REAL_ROOT")
-    assert isinstance(
-        bazel_admit.run_probe(["/bin/sh", str(wrapper), "test", "//t"]), bazel_admit.Failed
-    )
+    instance(bazel_admit.run_probe(["/bin/sh", str(wrapper), "test", "//t"]), bazel_admit.Failed)
 
 
 def test_admit_runs_a_heavy_verb_with_the_services_off_when_the_endpoint_refuses(
@@ -595,11 +607,11 @@ def test_admit_runs_a_heavy_verb_with_the_services_off_when_the_endpoint_refuses
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     monkeypatch.setattr(bazel_admit, "can_connect", _down)
     run, err = _Exec(), io.StringIO()
-    assert bazel_admit.admit([REAL, "test", "//t"], {}, run, err, _supports) == 0
-    assert run.runs[0][0] == [REAL, "test", *bazel_admit.OFF_FLAGS, "//t"]
-    assert "refuses connections" in err.getvalue()
+    That(bazel_admit.admit([REAL, "test", "//t"], {}, run, err, _supports)).equals(0)
+    That(run.runs[0][0]).equals([REAL, "test", *bazel_admit.OFF_FLAGS, "//t"])
+    Having(err.getvalue()).contains("refuses connections")
     monkeypatch.setattr(bazel_admit, "can_connect", _up)
     again, quiet = _Exec(), io.StringIO()
-    assert bazel_admit.admit([REAL, "test", "//t"], {}, again, quiet, _supports) == 0
-    assert again.runs[0][0] == [REAL, "test", "//t"]
-    assert "refuses connections" not in quiet.getvalue()
+    That(bazel_admit.admit([REAL, "test", "//t"], {}, again, quiet, _supports)).equals(0)
+    That(again.runs[0][0]).equals([REAL, "test", "//t"])
+    Having(quiet.getvalue()).lacks("refuses connections")

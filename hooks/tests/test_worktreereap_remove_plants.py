@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Protocol, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 
 class _Row(Protocol):
@@ -49,12 +50,11 @@ def _load() -> _Plants:
     # imports one by name (neither the bazel test runner nor mypy has `tests` on its path).
     name = "worktreereap_remove_plants"
     path = Path(__file__).with_name("instruments") / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(name, path)
-    assert spec is not None
-    assert spec.loader is not None
+    spec = needed(importlib.util.spec_from_file_location(name, path))
+    loader = needed(spec.loader)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module  # a dataclass finds its own module here
-    spec.loader.exec_module(module)
+    loader.exec_module(module)
     return cast("_Plants", module)
 
 
@@ -72,14 +72,14 @@ def _bytes() -> bytes:
 
 def test_the_blob_id_is_the_one_git_gives() -> None:
     """W3499: `blob_id` agrees with `git hash-object` on the empty file and on one line."""
-    assert plants.blob_id(b"") == _EMPTY_BLOB
-    assert plants.blob_id(b"hello world\n") == _HELLO_BLOB
+    That(plants.blob_id(b"")).equals(_EMPTY_BLOB)
+    That(plants.blob_id(b"hello world\n")).equals(_HELLO_BLOB)
 
 
 def test_the_table_is_pinned_to_the_device_test_it_was_built_against() -> None:
     """W3499: the committed bytes of the device's test are the pinned blob."""
-    assert plants.blob_id(_bytes()) == plants.PINNED_BLOB
-    assert plants.pin_holds(_bytes())
+    That(plants.blob_id(_bytes())).equals(plants.PINNED_BLOB)
+    needed(plants.pin_holds(_bytes()))
 
 
 @pytest.mark.parametrize("change", ["flip", "append", "truncate"])
@@ -91,14 +91,14 @@ def test_a_one_byte_change_to_the_device_test_breaks_the_pin(change: str) -> Non
         "append": data + b"\n",
         "truncate": data[:-1],
     }[change]
-    assert len(changed) - len(data) in {-1, 0, 1}
-    assert changed != data
-    assert not plants.pin_holds(changed)
+    Having({-1, 0, 1}).contains(len(changed) - len(data))
+    That(changed).not_equals(data)
+    holds(not plants.pin_holds(changed))
 
 
 def test_the_table_matches_the_device_test_in_both_directions() -> None:
     """W3499: every pattern means one place in the file and every cited label has a home."""
-    assert plants.mismatches(_DEVICE.read_text(encoding="utf-8")) == []
+    That(plants.mismatches(_DEVICE.read_text(encoding="utf-8"))).equals([])
 
 
 def test_a_pattern_removed_from_the_file_is_reported() -> None:
@@ -107,7 +107,7 @@ def test_a_pattern_removed_from_the_file_is_reported() -> None:
     old = row.edits[0][0]
     text = _DEVICE.read_text(encoding="utf-8").replace(old, "", 1)
     found = plants.mismatches(text)
-    assert any(line.startswith(row.name) and "0 times" in line for line in found)
+    needed(any(line.startswith(row.name) and "0 times" in line for line in found))
 
 
 def test_a_pattern_that_has_become_two_places_is_reported() -> None:
@@ -115,53 +115,53 @@ def test_a_pattern_that_has_become_two_places_is_reported() -> None:
     row = next(row for row in plants.ROWS if row.name.startswith("R6d"))
     old = row.edits[0][0]
     text = _DEVICE.read_text(encoding="utf-8") + old
-    assert any(line.startswith(row.name) and "2 times" in line for line in plants.mismatches(text))
+    needed(any(line.startswith(row.name) and "2 times" in line for line in plants.mismatches(text)))
 
 
 def test_a_label_the_file_stops_citing_is_reported() -> None:
     """W3499: the file side of the labels. A row claims a citation the module no longer makes."""
     text = _DEVICE.read_text(encoding="utf-8").replace("A-M6b", "A-X6b")
-    assert "label A-M6b is in the table and not cited" in plants.mismatches(text)
+    Having(plants.mismatches(text)).contains("label A-M6b is in the table and not cited")
 
 
 def test_an_internal_plant_the_file_stops_citing_is_reported() -> None:
     """W3499: the file side, for the plants the module makes inside itself."""
     text = _DEVICE.read_text(encoding="utf-8").replace("P3c", "Q3c")
-    assert "label P3c is in the table and not cited" in plants.mismatches(text)
+    Having(plants.mismatches(text)).contains("label P3c is in the table and not cited")
 
 
 def test_a_label_the_file_begins_citing_is_reported() -> None:
     """W3499: the table side. A plant added to the module with no row for it."""
     text = _DEVICE.read_text(encoding="utf-8") + "\n# the P9 plant\n"
-    assert "label P9 is cited and has no row" in plants.mismatches(text)
+    Having(plants.mismatches(text)).contains("label P9 is cited and has no row")
 
 
 def test_a_row_removed_from_the_table_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
     """W3499: the table side, in the table. A cited plant with its row gone."""
     kept = tuple(row for row in plants.ROWS if plants.label_of(row) != "P5")
     monkeypatch.setattr(plants, "ROWS", kept)
-    assert "label P5 is cited and has no row" in plants.mismatches(
-        _DEVICE.read_text(encoding="utf-8")
+    Having(plants.mismatches(_DEVICE.read_text(encoding="utf-8"))).contains(
+        "label P5 is cited and has no row"
     )
 
 
 def test_every_row_has_a_known_verdict_and_a_unique_name_and_a_change() -> None:
     """W3499: a row is a change, a named transform or the control, with a verdict to match."""
     names = [row.name for row in plants.ROWS]
-    assert len(set(names)) == len(names)
+    That(len(set(names))).equals(len(names))
     for row in plants.ROWS:
-        assert row.expected in plants.VERDICTS
-        assert not (row.edits and row.transform)
-        assert not row.transform or row.transform in plants.TRANSFORMS
-        assert all(old != new for old, new in row.edits)
+        Having(plants.VERDICTS).contains(row.expected)
+        holds(not (row.edits and row.transform))
+        needed(not row.transform or row.transform in plants.TRANSFORMS)
+        needed(all(old != new for old, new in row.edits))
         if not row.edits and not row.transform:
-            assert row.name == "R6 unmutated (control)"
-            assert row.expected == plants.SURVIVED
+            That(row.name).equals("R6 unmutated (control)")
+            That(row.expected).equals(plants.SURVIVED)
 
 
 def test_every_row_is_in_exactly_one_shard_and_the_shards_are_four_or_five_rows() -> None:
     """W3499: the sharding of the real table is whole."""
-    assert plants.shard_problems([row.name for row in plants.ROWS], plants.SHARDS) == []
+    That(plants.shard_problems([row.name for row in plants.ROWS], plants.SHARDS)).equals([])
 
 
 def test_a_row_in_no_shard_is_reported() -> None:
@@ -170,7 +170,7 @@ def test_a_row_in_no_shard_is_reported() -> None:
     shards = [list(shard) for shard in plants.SHARDS]
     shards[0].remove(names[0])
     found = plants.shard_problems(names, shards)
-    assert f"{names[0]} is in 0 shards, not one: []" in found
+    Having(found).contains(f"{names[0]} is in 0 shards, not one: []")
 
 
 def test_a_row_in_two_shards_is_reported() -> None:
@@ -179,8 +179,8 @@ def test_a_row_in_two_shards_is_reported() -> None:
     shards = [list(shard) for shard in plants.SHARDS]
     shards[1].append(names[0])
     found = plants.shard_problems(names, shards)
-    assert f"{names[0]} is in 2 shards, not one: [0, 1]" in found
-    assert "shard 1 has 6 rows, not four or five" in found
+    Having(found).contains(f"{names[0]} is in 2 shards, not one: [0, 1]")
+    Having(found).contains("shard 1 has 6 rows, not four or five")
 
 
 def test_a_shard_naming_no_row_is_reported() -> None:
@@ -189,5 +189,5 @@ def test_a_shard_naming_no_row_is_reported() -> None:
     shards = [list(shard) for shard in plants.SHARDS]
     shards[2][0] = "P2 renamed"
     found = plants.shard_problems(names, shards)
-    assert "shard 2 names P2 renamed, which is no row" in found
-    assert any("is in 0 shards" in line for line in found)
+    Having(found).contains("shard 2 names P2 renamed, which is no row")
+    needed(any("is in 0 shards" in line for line in found))

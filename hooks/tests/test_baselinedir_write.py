@@ -12,6 +12,8 @@ import io
 import json
 from pathlib import Path
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import baselinedir, pycheck_ratchet_write, pyratchet
 from mikemol.hooks.pycheck_ratchet import MYPY_BASELINE, RUFF_BASELINE, Tools
 
@@ -67,29 +69,29 @@ def test_only_the_part_whose_count_fell_is_rewritten_and_the_single_file_is_not_
 ) -> None:
     """a.py fell from 2 to 1 (m1 changes); b.py is unchanged (m2 is left alone)."""
     code, saved = _lower(tmp_path, {"a.py": 1, "b.py": 1})
-    assert code == 0
-    assert set(saved) == {RUFF_BASELINE, "mypy-baseline.d/m1.json"}
-    assert saved["mypy-baseline.d/m1.json"] == '{\n "a.py": {\n  "misc": 1\n }\n}\n'
+    That(code).equals(0)
+    That(set(saved)).equals({RUFF_BASELINE, "mypy-baseline.d/m1.json"})
+    That(saved["mypy-baseline.d/m1.json"]).equals('{\n "a.py": {\n  "misc": 1\n }\n}\n')
 
 
 def test_a_file_with_no_finding_left_drops_out_of_its_part(tmp_path: Path) -> None:
     """b.py is fixed: m2 is rewritten empty, m1 (unchanged at 2) is not."""
     code, saved = _lower(tmp_path, {"a.py": 2})
-    assert code == 0
-    assert saved["mypy-baseline.d/m2.json"] == "{}\n"
-    assert "mypy-baseline.d/m1.json" not in saved
+    That(code).equals(0)
+    That(saved["mypy-baseline.d/m2.json"]).equals("{}\n")
+    Having(saved).lacks("mypy-baseline.d/m1.json")
 
 
 def test_a_rise_in_any_module_refuses_and_writes_nothing(tmp_path: Path) -> None:
     """a.py rose from 2 to 3: the exit is the rise exit and no file is written."""
     code, saved = _lower(tmp_path, {"a.py": 3, "b.py": 1})
-    assert code == pyratchet.EXIT_RISE
-    assert saved == {}
+    That(code).equals(pyratchet.EXIT_RISE)
+    That(saved).equals({})
 
 
 def test_lowered_keeps_a_part_to_its_own_keys_and_leaves_an_unreadable_part_alone() -> None:
     """The pure rule: unchanged parts are absent, a torn part and a non-object are skipped."""
     found = [("a.json", _A), ("b.json", _B), ("bad.json", "not json"), ("list.json", "[1]")]
     now = {"a.py": {"misc": 1}, "b.py": {"misc": 1}, "new.py": {"misc": 5}}
-    assert baselinedir.lowered(found, now) == {"a.json": {"a.py": {"misc": 1}}}
-    assert baselinedir.parts(Path("/absent/dir")) == []
+    That(baselinedir.lowered(found, now)).equals({"a.json": {"a.py": {"misc": 1}}})
+    That(baselinedir.parts(Path("/absent/dir"))).equals([])

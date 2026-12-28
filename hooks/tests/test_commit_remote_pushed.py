@@ -14,6 +14,8 @@ from __future__ import annotations
 import io
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, needed
+
 from mikemol.hooks import commit_kata, scratch
 
 if TYPE_CHECKING:
@@ -27,7 +29,7 @@ def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -58,7 +60,7 @@ def _pushing(root: Path) -> None:
 def _last(root: Path) -> str:
     out = io.StringIO()
     request = commit_kata.Request(waypoint="W1", subject="the work", paths=("a.txt",))
-    assert commit_kata.commit(root, request, out) == 0
+    That(commit_kata.commit(root, request, out)).equals(0)
     return out.getvalue().strip().splitlines()[-1]
 
 
@@ -66,7 +68,7 @@ def test_a_commit_the_remote_holds_is_pushed(tmp_path: Path) -> None:
     """The positive control: the hook pushed, ls-remote shows the sha, the line ends [PUSHED]."""
     root = _repo(tmp_path)
     _pushing(root)
-    assert _last(root).endswith("[PUSHED]")
+    needed(_last(root).endswith("[PUSHED]"))
 
 
 def test_a_peer_pushing_on_top_does_not_unpush_the_commit(tmp_path: Path) -> None:
@@ -74,7 +76,7 @@ def test_a_peer_pushing_on_top_does_not_unpush_the_commit(tmp_path: Path) -> Non
     root = _repo(tmp_path)
     _pushing(root)
     request = commit_kata.Request(waypoint="W1", subject="the work", paths=("a.txt",))
-    assert commit_kata.commit(root, request, io.StringIO()) == 0
+    That(commit_kata.commit(root, request, io.StringIO())).equals(0)
     mine = _git(root, "rev-parse", "HEAD").strip()
     peer = tmp_path / "peer"
     _git(tmp_path, "clone", "-q", str(tmp_path / "remote.git"), str(peer))
@@ -83,5 +85,5 @@ def test_a_peer_pushing_on_top_does_not_unpush_the_commit(tmp_path: Path) -> Non
     _git(peer, "commit", "-q", "-m", "peer on top")
     _git(peer, "push", "-q", "origin", "main")
     line = commit_kata.verdict(root, _git(root, "rev-parse", "HEAD~1").strip(), mine, 0)
-    assert line.endswith("[PUSHED]")
-    assert commit_kata.on_remote(root, mine, _git(peer, "rev-parse", "HEAD").strip())
+    needed(line.endswith("[PUSHED]"))
+    needed(commit_kata.on_remote(root, mine, _git(peer, "rev-parse", "HEAD").strip()))

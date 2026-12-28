@@ -17,6 +17,8 @@ import io
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import scratch
 from mikemol.hooks.snapshot import NAMESPACE_ENV
@@ -53,7 +55,7 @@ def _git(root: Path, *args: str) -> str:
             *args,
         ]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -116,9 +118,9 @@ def test_an_edit_commits_through_the_private_index(
     root = _decoy(tmp_path, monkeypatch)
     (root / "a.txt").write_text(_EDITED, encoding="utf-8")
     code, shown = _isolated(root)
-    assert code == 0, shown
-    assert "COMMITTED repo" in shown.splitlines()[-1]
-    assert _git(root, "show", "HEAD:a.txt") == _EDITED
+    That(code).equals(0, shown)
+    Having(shown.splitlines()[-1]).contains("COMMITTED repo")
+    That(_git(root, "show", "HEAD:a.txt")).equals(_EDITED)
 
 
 def test_a_stray_core_worktree_left_before_the_commit_is_repaired_first(
@@ -129,13 +131,13 @@ def test_a_stray_core_worktree_left_before_the_commit_is_repaired_first(
     gone = tmp_path / "missing" / "tree"
     config = str(root / ".git" / "config")
     code, out = scratch.git_out(["git", "config", "--file", config, "core.worktree", str(gone)])
-    assert code == 0, out
+    That(code).equals(0, out)
     (root / "a.txt").write_text(_EDITED, encoding="utf-8")
     code, shown = _isolated(root)
-    assert code == 0, shown
-    assert f"stray core.worktree={gone} removed" in shown
+    That(code).equals(0, shown)
+    Having(shown).contains(f"stray core.worktree={gone} removed")
     held, _out = scratch.git_out(["git", "config", "--file", config, "core.worktree"])
-    assert held != 0
+    That(held).not_equals(0)
 
 
 def test_a_hook_that_inits_under_the_commits_environment_leaves_no_stray_core_worktree(
@@ -148,10 +150,10 @@ def test_a_hook_that_inits_under_the_commits_environment_leaves_no_stray_core_wo
     hook.chmod(_EXECUTABLE)
     (root / "a.txt").write_text(_EDITED, encoding="utf-8")
     code, shown = _isolated(root)
-    assert code == 0, shown
-    assert "stray core.worktree=" in shown
+    That(code).equals(0, shown)
+    Having(shown).contains("stray core.worktree=")
     held, _out = scratch.git_out(["git", "-C", str(root), "config", "--local", "core.worktree"])
-    assert held != 0
+    That(held).not_equals(0)
 
 
 def test_a_peers_unstaged_file_is_neither_committed_nor_in_the_way(
@@ -162,10 +164,10 @@ def test_a_peers_unstaged_file_is_neither_committed_nor_in_the_way(
     (root / "a.txt").write_text(_EDITED, encoding="utf-8")
     (root / "b.txt").write_text(_PEER, encoding="utf-8")
     code, shown = _isolated(root)
-    assert code == 0, shown
-    assert _git(root, "show", "HEAD:b.txt") == _ORIGINAL
-    assert (root / "b.txt").read_text(encoding="utf-8") == _PEER
-    assert _status(root) == [" M b.txt"]
+    That(code).equals(0, shown)
+    That(_git(root, "show", "HEAD:b.txt")).equals(_ORIGINAL)
+    That((root / "b.txt").read_text(encoding="utf-8")).equals(_PEER)
+    That(_status(root)).equals([" M b.txt"])
 
 
 def test_the_real_index_reads_the_committed_path_as_committed(
@@ -174,6 +176,6 @@ def test_the_real_index_reads_the_committed_path_as_committed(
     """No staged reversal is left behind: git status is clean for the committed path."""
     root = _decoy(tmp_path, monkeypatch)
     (root / "a.txt").write_text(_EDITED, encoding="utf-8")
-    assert _isolated(root)[0] == 0
-    assert _status(root) == []
-    assert not (root / ".git" / "index.lock").exists()
+    That(_isolated(root)[0]).equals(0)
+    That(_status(root)).equals([])
+    holds(not (root / ".git" / "index.lock").exists())

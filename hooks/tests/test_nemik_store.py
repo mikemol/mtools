@@ -11,6 +11,8 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, instance, needed
+
 from mikemol.hooks import nemik_store
 
 if TYPE_CHECKING:
@@ -53,9 +55,7 @@ def _signature(root: Path) -> nemik_store.Signature:
         the signature.
 
     """
-    got = nemik_store.queue_signature(root)
-    assert not isinstance(got, nemik_store.Unreadable)
-    return got
+    return instance(nemik_store.queue_signature(root), dict)
 
 
 def _state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -68,9 +68,9 @@ def test_the_signature_names_each_repo_that_has_a_queue_and_reads_nothing(tmp_pa
     _queue(tmp_path, "alpha", "abc")
     (tmp_path / "bare").mkdir()
     got = _signature(tmp_path)
-    assert list(got) == ["alpha"]
+    That(list(got)).equals(["alpha"])
     info = (tmp_path / "alpha" / ".claude" / "paths-forward.json").stat()
-    assert got["alpha"] == [3, info.st_mtime_ns, info.st_ino]
+    That(got["alpha"]).equals([3, info.st_mtime_ns, info.st_ino])
 
 
 def test_the_roots_own_queue_is_in_the_signature_and_a_change_to_it_moves_it(
@@ -78,16 +78,16 @@ def test_the_roots_own_queue_is_in_the_signature_and_a_change_to_it_moves_it(
 ) -> None:
     """W4609: the fleet root is a workstream, so its own queue is keyed `OWN` and is watched."""
     _queue(tmp_path, "alpha")
-    assert nemik_store.OWN not in _signature(tmp_path)
+    Having(_signature(tmp_path)).lacks(nemik_store.OWN)
     own = tmp_path / ".claude" / "paths-forward.json"
     own.parent.mkdir()
     own.write_text("aaa", encoding="utf-8")
     before = _signature(tmp_path)
-    assert list(before) == [nemik_store.OWN, "alpha"]
+    That(list(before)).equals([nemik_store.OWN, "alpha"])
     own.write_text("bbbb", encoding="utf-8")
-    assert _signature(tmp_path) != before
+    That(_signature(tmp_path)).not_equals(before)
     own.unlink()
-    assert nemik_store.OWN not in _signature(tmp_path)
+    Having(_signature(tmp_path)).lacks(nemik_store.OWN)
 
 
 def test_a_queue_that_appears_or_vanishes_changes_the_signature(tmp_path: Path) -> None:
@@ -95,10 +95,10 @@ def test_a_queue_that_appears_or_vanishes_changes_the_signature(tmp_path: Path) 
     first = _queue(tmp_path, "alpha")
     before = _signature(tmp_path)
     _queue(tmp_path, "beta")
-    assert _signature(tmp_path) != before
+    That(_signature(tmp_path)).not_equals(before)
     after_two = _signature(tmp_path)
     first.unlink()
-    assert _signature(tmp_path) != after_two
+    That(_signature(tmp_path)).not_equals(after_two)
 
 
 def test_an_atomic_replace_changes_the_signature_even_at_the_same_size_and_time(
@@ -113,8 +113,8 @@ def test_an_atomic_replace_changes_the_signature_even_at_the_same_size_and_time(
     os.utime(replacement, ns=(stat.st_atime_ns, stat.st_mtime_ns))
     replacement.replace(queue)
     after = _signature(tmp_path)
-    assert after["alpha"][:2] == before["alpha"][:2]
-    assert after != before
+    That(after["alpha"][:2]).equals(before["alpha"][:2])
+    That(after).not_equals(before)
 
 
 def test_a_root_that_cannot_be_listed_is_an_unreadable_key_and_not_an_empty_one(
@@ -122,16 +122,16 @@ def test_a_root_that_cannot_be_listed_is_an_unreadable_key_and_not_an_empty_one(
 ) -> None:
     """An empty key would match an empty stored one; an unreadable key matches nothing."""
     got = nemik_store.queue_signature(tmp_path / "nowhere")
-    assert isinstance(got, nemik_store.Unreadable)
-    assert "nowhere" in got.why
-    assert not nemik_store.is_current(_fresh({}), got)
+    got = instance(got, nemik_store.Unreadable)
+    Having(got.why).contains("nowhere")
+    holds(not nemik_store.is_current(_fresh({}), got))
 
 
 def test_a_file_among_the_repos_holds_no_queue_and_is_not_an_error(tmp_path: Path) -> None:
     """A stray file in the root, like a repo with no queue, cannot hold one: it is left out."""
     _queue(tmp_path, "alpha")
     (tmp_path / "heartbeat").write_text("x", encoding="utf-8")
-    assert list(_signature(tmp_path)) == ["alpha"]
+    That(list(_signature(tmp_path))).equals(["alpha"])
 
 
 def test_a_queue_that_cannot_be_statted_makes_the_key_unreadable_and_not_a_shorter_one(
@@ -145,18 +145,18 @@ def test_a_queue_that_cannot_be_statted_makes_the_key_unreadable_and_not_a_short
         got = nemik_store.queue_signature(tmp_path)
     finally:
         sealed.parent.chmod(0o755)
-    assert isinstance(got, nemik_store.Unreadable)
-    assert "beta" in got.why
+    got = instance(got, nemik_store.Unreadable)
+    Having(got.why).contains("beta")
 
 
 def test_a_key_is_current_only_when_it_was_read_and_equals_the_stored_one(tmp_path: Path) -> None:
     """Equal keys match; a different key, and an unreadable one, do not."""
     _queue(tmp_path, "alpha")
     key = _signature(tmp_path)
-    assert nemik_store.is_current(_fresh(key), key)
-    assert not nemik_store.is_current(_fresh({}), key)
-    assert nemik_store.is_current(_fresh({}), {})
-    assert not nemik_store.is_current(_fresh(key), nemik_store.Unreadable("x"))
+    needed(nemik_store.is_current(_fresh(key), key))
+    holds(not nemik_store.is_current(_fresh({}), key))
+    needed(nemik_store.is_current(_fresh({}), {}))
+    holds(not nemik_store.is_current(_fresh(key), nemik_store.Unreadable("x")))
 
 
 def test_a_result_round_trips_through_the_store(
@@ -164,13 +164,13 @@ def test_a_result_round_trips_through_the_store(
 ) -> None:
     """What is written is what is read, for both variants, and nothing is read before a write."""
     _state(tmp_path, monkeypatch)
-    assert nemik_store.read_stored() == nemik_store.NoResult("no result has been stored")
+    That(nemik_store.read_stored()).equals(nemik_store.NoResult("no result has been stored"))
     fresh = _fresh({"r": [1, 2, 3]}, "OK        r\n  Warning   W1     x\n")
-    assert nemik_store.write_stored(fresh)
-    assert nemik_store.read_stored() == fresh
+    needed(nemik_store.write_stored(fresh))
+    That(nemik_store.read_stored()).equals(fresh)
     failed = nemik_store.Failed(T0, {"r": [1, 2, 3]}, "exited 3", cpu_s=0.5)
-    assert nemik_store.write_stored(failed)
-    assert nemik_store.read_stored() == failed
+    needed(nemik_store.write_stored(failed))
+    That(nemik_store.read_stored()).equals(failed)
 
 
 def test_a_malformed_stored_result_is_no_result(
@@ -198,11 +198,13 @@ def test_a_malformed_stored_result_is_no_result(
         '{"as_of": 1, "cpu_s": "x", "kind": "fresh", "output": "", "queues": {}}',
     ):
         path.write_text(body, encoding="utf-8")
-        assert isinstance(nemik_store.read_stored(), nemik_store.NoResult), body
+        instance(nemik_store.read_stored(), nemik_store.NoResult, body)
     path.write_text("{" + good + ', "kind": "fresh", "output": "o"}', encoding="utf-8")
-    assert nemik_store.read_stored() == nemik_store.Fresh(1.0, {"r": [1, 2, 3]}, "o", cpu_s=0.0)
+    That(nemik_store.read_stored()).equals(nemik_store.Fresh(1.0, {"r": [1, 2, 3]}, "o", cpu_s=0.0))
     path.write_text("{" + good + ', "kind": "failed", "why": "w"}', encoding="utf-8")
-    assert nemik_store.read_stored() == nemik_store.Failed(1.0, {"r": [1, 2, 3]}, "w", cpu_s=0.0)
+    That(nemik_store.read_stored()).equals(
+        nemik_store.Failed(1.0, {"r": [1, 2, 3]}, "w", cpu_s=0.0)
+    )
 
 
 def test_a_write_replaces_atomically_and_leaves_no_scratch_file(
@@ -210,12 +212,12 @@ def test_a_write_replaces_atomically_and_leaves_no_scratch_file(
 ) -> None:
     """The second write replaces the first, and only the result file is left in the store."""
     _state(tmp_path, monkeypatch)
-    assert nemik_store.write_stored(_fresh({}, "first"))
-    assert nemik_store.write_stored(_fresh({}, "second"))
+    needed(nemik_store.write_stored(_fresh({}, "first")))
+    needed(nemik_store.write_stored(_fresh({}, "second")))
     stored = nemik_store.read_stored()
-    assert isinstance(stored, nemik_store.Fresh)
-    assert stored.output == "second"
-    assert [path.name for path in nemik_store.store_dir().iterdir()] == [nemik_store.RESULT]
+    stored = instance(stored, nemik_store.Fresh)
+    That(stored.output).equals("second")
+    That([path.name for path in nemik_store.store_dir().iterdir()]).equals([nemik_store.RESULT])
 
 
 def test_an_unwritable_store_reports_false_and_raises_nothing(
@@ -225,8 +227,8 @@ def test_an_unwritable_store_reports_false_and_raises_nothing(
     blocker = tmp_path / "file"
     blocker.write_text("x", encoding="utf-8")
     monkeypatch.setenv("XDG_STATE_HOME", str(blocker))
-    assert not nemik_store.write_stored(_fresh({}))
-    assert isinstance(nemik_store.read_stored(), nemik_store.NoResult)
+    holds(not nemik_store.write_stored(_fresh({})))
+    instance(nemik_store.read_stored(), nemik_store.NoResult)
 
 
 def test_the_store_and_lock_sit_in_one_directory_under_the_state_directory(
@@ -235,9 +237,9 @@ def test_the_store_and_lock_sit_in_one_directory_under_the_state_directory(
     """The result and its lock are named files of one store directory."""
     _state(tmp_path, monkeypatch)
     home = tmp_path / "state" / "mikemol" / "nemik-check"
-    assert nemik_store.store_dir() == home
-    assert nemik_store.result_path() == home / "fleet.json"
-    assert nemik_store.lock_path() == home / "fleet.lock"
+    That(nemik_store.store_dir()).equals(home)
+    That(nemik_store.result_path()).equals(home / "fleet.json")
+    That(nemik_store.lock_path()).equals(home / "fleet.lock")
 
 
 def test_two_sessions_with_different_temp_directories_share_one_store(
@@ -249,8 +251,8 @@ def test_two_sessions_with_different_temp_directories_share_one_store(
     for name in ("session-a", "session-b"):
         monkeypatch.setenv("TMPDIR", str(tmp_path / name))
         paths.append((nemik_store.store_dir(), nemik_store.result_path(), nemik_store.lock_path()))
-    assert paths[0] == paths[1]
-    assert "session-a" not in str(paths[0])
+    That(paths[0]).equals(paths[1])
+    Having(str(paths[0])).lacks("session-a")
 
 
 def test_without_a_state_directory_the_store_is_under_the_home_local_state(
@@ -260,19 +262,19 @@ def test_without_a_state_directory_the_store_is_under_the_home_local_state(
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     expected = tmp_path / "home" / ".local" / "state" / "mikemol" / "nemik-check"
     monkeypatch.delenv("XDG_STATE_HOME", raising=False)
-    assert nemik_store.store_dir() == expected
+    That(nemik_store.store_dir()).equals(expected)
     monkeypatch.setenv("XDG_STATE_HOME", "relative/state")
-    assert nemik_store.store_dir() == expected
+    That(nemik_store.store_dir()).equals(expected)
 
 
 def test_age_is_said_in_the_unit_that_fits_and_never_negative() -> None:
     """Seconds under a minute, minutes under an hour, hours after; a future stamp is zero."""
-    assert nemik_store.age_text(T0, T0 + 5.9) == "5 s"
-    assert nemik_store.age_text(T0, T0 + SECONDS_IN_TWO_MINUTES) == "2 min"
-    assert nemik_store.age_text(T0, T0 + SECONDS_IN_THREE_HOURS) == "3 h"
-    assert nemik_store.age_text(T0, T0 - 10) == "0 s"
+    That(nemik_store.age_text(T0, T0 + 5.9)).equals("5 s")
+    That(nemik_store.age_text(T0, T0 + SECONDS_IN_TWO_MINUTES)).equals("2 min")
+    That(nemik_store.age_text(T0, T0 + SECONDS_IN_THREE_HOURS)).equals("3 h")
+    That(nemik_store.age_text(T0, T0 - 10)).equals("0 s")
 
 
 def test_a_stamp_is_utc_iso_to_the_second() -> None:
     """The stamp is the instant in UTC, ending in Z."""
-    assert nemik_store.stamp(0.0) == "1970-01-01T00:00:00Z"
+    That(nemik_store.stamp(0.0)).equals("1970-01-01T00:00:00Z")

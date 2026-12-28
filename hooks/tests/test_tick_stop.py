@@ -10,6 +10,8 @@ import sys
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import entry, hook_argv, tick_stop
 from mikemol.hooks.stamps import parse_time
 from mikemol.hooks.ticklock import HostLock
@@ -62,36 +64,36 @@ def _block_line(reason: str = tick_stop.REASON) -> str:
 
 def test_a_fresh_held_lock_gives_the_reason() -> None:
     """A lock taken two minutes ago holds the turn open."""
-    assert tick_stop.block_reason(_held(FRESH), NOW) == tick_stop.REASON
+    That(tick_stop.block_reason(_held(FRESH), NOW)).equals(tick_stop.REASON)
 
 
 def test_the_stale_bound_is_exact_to_the_second() -> None:
     """One second under thirty minutes still blocks; exactly thirty minutes is a dead holder's."""
-    assert tick_stop.block_reason(_held(JUST_FRESH), NOW) == tick_stop.REASON
-    assert tick_stop.block_reason(_held(JUST_STALE), NOW) is None
-    assert tick_stop.block_reason(_held(LONG_DEAD), NOW) is None
+    That(tick_stop.block_reason(_held(JUST_FRESH), NOW)).equals(tick_stop.REASON)
+    That(tick_stop.block_reason(_held(JUST_STALE), NOW)).is_same(None)
+    That(tick_stop.block_reason(_held(LONG_DEAD), NOW)).is_same(None)
 
 
 def test_no_lock_and_an_unreadable_queue_block_nothing() -> None:
     """Unheld, and a reading that did not happen, both let the turn end."""
-    assert tick_stop.block_reason(HostLock(holder=None, taken_at=None), NOW) is None
-    assert tick_stop.block_reason(None, NOW) is None
+    That(tick_stop.block_reason(HostLock(holder=None, taken_at=None), NOW)).is_same(None)
+    That(tick_stop.block_reason(None, NOW)).is_same(None)
 
 
 def test_a_stamp_that_cannot_be_read_blocks_nothing() -> None:
     """A missing, junk or zoneless stamp is absent: it must not stop a turn."""
-    assert tick_stop.block_reason(_held(None), NOW) is None
-    assert tick_stop.block_reason(_held("yesterday"), NOW) is None
-    assert tick_stop.block_reason(_held("2026-10-06T11:58:00"), NOW) is None
+    That(tick_stop.block_reason(_held(None), NOW)).is_same(None)
+    That(tick_stop.block_reason(_held("yesterday"), NOW)).is_same(None)
+    That(tick_stop.block_reason(_held("2026-10-06T11:58:00"), NOW)).is_same(None)
 
 
 def test_the_stamp_parses_with_z_or_an_offset_and_refuses_a_zoneless_one() -> None:
     """parse_time reads `Z` and `+00:00` alike and returns None without a zone."""
     z_form = parse_time("2026-10-06T11:58:00Z")
-    assert z_form is not None
-    assert z_form == parse_time("2026-10-06T11:58:00+00:00")
-    assert parse_time("2026-10-06T11:58:00") is None
-    assert parse_time("not a time") is None
+    z_value = needed(z_form)
+    That(z_value).equals(needed(parse_time("2026-10-06T11:58:00+00:00")))
+    That(parse_time("2026-10-06T11:58:00")).is_same(None)
+    That(parse_time("not a time")).is_same(None)
 
 
 def test_the_first_stop_with_a_held_lock_prints_the_block(tmp_path: Path) -> None:
@@ -100,21 +102,21 @@ def test_the_first_stop_with_a_held_lock_prints_the_block(tmp_path: Path) -> Non
     _queue(tmp_path, {"lock": {"holder": "github-b3", "taken_at": FRESH}})
     out, err = io.StringIO(), io.StringIO()
     code = tick_stop.run({"cwd": str(tmp_path)}, NOW, out, err)
-    assert code == 0
-    assert out.getvalue() == _block_line()
-    assert not err.getvalue()
+    That(code).equals(0)
+    That(out.getvalue()).equals(_block_line())
+    holds(not err.getvalue())
 
 
 def test_a_session_that_is_not_the_host_is_told_to_release_its_own_queue(tmp_path: Path) -> None:
     """No katas under the cwd: the lock is the repository's own, so the host's tick end is wrong."""
     _queue(tmp_path, {"lock": {"holder": "mtools-tick-opus", "taken_at": FRESH}})
     out, err = io.StringIO(), io.StringIO()
-    assert tick_stop.run({"cwd": str(tmp_path)}, NOW, out, err) == 0
+    That(tick_stop.run({"cwd": str(tmp_path)}, NOW, out, err)).equals(0)
     reason = tick_stop.OWN_REASON.format(holder="mtools-tick-opus", queue=tick_stop.QUEUE)
-    assert out.getvalue() == _block_line(reason)
-    assert "katas.py" not in reason
-    assert "--unlock mtools-tick-opus" in reason
-    assert not err.getvalue()
+    That(out.getvalue()).equals(_block_line(reason))
+    Having(reason).lacks("katas.py")
+    Having(reason).contains("--unlock mtools-tick-opus")
+    holds(not err.getvalue())
 
 
 def test_an_active_stop_hook_says_so_on_stderr_and_does_not_block_again(tmp_path: Path) -> None:
@@ -122,21 +124,21 @@ def test_an_active_stop_hook_says_so_on_stderr_and_does_not_block_again(tmp_path
     _queue(tmp_path, {"lock": {"holder": "github-b3", "taken_at": FRESH}})
     out, err = io.StringIO(), io.StringIO()
     code = tick_stop.run({"cwd": str(tmp_path), "stop_hook_active": True}, NOW, out, err)
-    assert code == 0
-    assert not out.getvalue()
-    assert err.getvalue() == tick_stop.ACTIVE_NOTE
+    That(code).equals(0)
+    holds(not out.getvalue())
+    That(err.getvalue()).equals(tick_stop.ACTIVE_NOTE)
 
 
 def test_nothing_is_said_when_the_queue_holds_no_lock_or_does_not_exist(tmp_path: Path) -> None:
     """An unheld queue and a missing queue are both silent."""
     _queue(tmp_path, {"waypoints": []})
     out, err = io.StringIO(), io.StringIO()
-    assert tick_stop.run({"cwd": str(tmp_path)}, NOW, out, err) == 0
+    That(tick_stop.run({"cwd": str(tmp_path)}, NOW, out, err)).equals(0)
     empty = tmp_path / "empty"
     empty.mkdir()
-    assert tick_stop.run({"cwd": str(empty)}, NOW, out, err) == 0
-    assert not out.getvalue()
-    assert not err.getvalue()
+    That(tick_stop.run({"cwd": str(empty)}, NOW, out, err)).equals(0)
+    holds(not out.getvalue())
+    holds(not err.getvalue())
 
 
 def test_main_reads_the_payload_on_stdin_and_uses_the_real_clock(
@@ -148,8 +150,8 @@ def test_main_reads_the_payload_on_stdin_and_uses_the_real_clock(
     _queue(tmp_path, {"lock": {"holder": "github-b3", "taken_at": taken}})
     stop_payload: dict[str, str] = {"hook_event_name": "Stop", "cwd": str(tmp_path)}
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(stop_payload)))
-    assert tick_stop.main() == 0
-    assert capsys.readouterr().out == _block_line()
+    That(tick_stop.main()).equals(0)
+    That(capsys.readouterr().out).equals(_block_line())
 
 
 def test_main_allows_a_payload_that_is_not_json_and_says_so(
@@ -157,10 +159,10 @@ def test_main_allows_a_payload_that_is_not_json_and_says_so(
 ) -> None:
     """A guard that cannot read its input must not trap the turn."""
     monkeypatch.setattr(sys, "stdin", io.StringIO("not json"))
-    assert tick_stop.main() == 0
+    That(tick_stop.main()).equals(0)
     captured = capsys.readouterr()
-    assert not captured.out
-    assert "not JSON" in captured.err
+    holds(not captured.out)
+    Having(captured.err).contains("not JSON")
 
 
 def test_the_console_entry_refuses_an_argument_before_reading_stdin(
@@ -168,8 +170,8 @@ def test_the_console_entry_refuses_an_argument_before_reading_stdin(
 ) -> None:
     """The argv contract: a hook takes no arguments, and the refusal names the program."""
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-tick-stop", "--help"])
-    assert entry.tick_stop_main() == hook_argv.EXIT_REFUSED
-    assert "mikemol-hook-tick-stop" in capsys.readouterr().err
+    That(entry.tick_stop_main()).equals(hook_argv.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("mikemol-hook-tick-stop")
 
 
 def test_a_working_set_that_skips_the_published_round_blocks_the_stop_once(
@@ -186,11 +188,11 @@ def test_a_working_set_that_skips_the_published_round_blocks_the_stop_once(
     round_file.write_text(head + row, encoding="utf-8")
     monkeypatch.setenv("MIKEMOL_ROUND_FILE", str(round_file))
     out, err = io.StringIO(), io.StringIO()
-    assert tick_stop.run({"cwd": str(root)}, NOW, out, err) == 0
-    assert "take W1 first" in out.getvalue()
+    That(tick_stop.run({"cwd": str(root)}, NOW, out, err)).equals(0)
+    Having(out.getvalue()).contains("take W1 first")
     again = io.StringIO()
-    assert tick_stop.run({"cwd": str(root), "stop_hook_active": True}, NOW, again, err) == 0
-    assert not again.getvalue()
+    That(tick_stop.run({"cwd": str(root), "stop_hook_active": True}, NOW, again, err)).equals(0)
+    holds(not again.getvalue())
 
 
 def test_a_mark_on_a_card_with_a_scratch_worktree_is_admitted_through_the_stop_hook(
@@ -213,8 +215,8 @@ def test_a_mark_on_a_card_with_a_scratch_worktree_is_admitted_through_the_stop_h
     monkeypatch.delenv("MIKEMOL_SCRATCH_ROOT", raising=False)
     err = io.StringIO()
     blocked = io.StringIO()
-    assert tick_stop.run({"cwd": str(root)}, NOW, blocked, err) == 0
-    assert "take W1 first" in blocked.getvalue()
+    That(tick_stop.run({"cwd": str(root)}, NOW, blocked, err)).equals(0)
+    Having(blocked.getvalue()).contains("take W1 first")
     record = root / ".git" / "worktrees" / "mtools-W7"
     record.mkdir(parents=True)
     (record / "HEAD").write_text("ref: refs/heads/scratch/W7\n", encoding="utf-8")
@@ -223,8 +225,8 @@ def test_a_mark_on_a_card_with_a_scratch_worktree_is_admitted_through_the_stop_h
     (tree / ".git").write_text(f"gitdir: {record}\n", encoding="utf-8")
     (record / "gitdir").write_text(f"{tree}/.git\n", encoding="utf-8")
     free = io.StringIO()
-    assert tick_stop.run({"cwd": str(root)}, NOW, free, err) == 0
-    assert not free.getvalue()
+    That(tick_stop.run({"cwd": str(root)}, NOW, free, err)).equals(0)
+    holds(not free.getvalue())
 
 
 def test_a_running_reviewer_lets_an_idle_turn_end_and_a_finished_one_does_not(
@@ -248,9 +250,9 @@ def test_a_running_reviewer_lets_an_idle_turn_end_and_a_finished_one_does_not(
     payload: dict[str, object] = {"cwd": str(root), "transcript_path": str(session)}
     err = io.StringIO()
     quiet = io.StringIO()
-    assert tick_stop.run(payload, NOW, quiet, err) == 0
-    assert not quiet.getvalue()
+    That(tick_stop.run(payload, NOW, quiet, err)).equals(0)
+    holds(not quiet.getvalue())
     agent.write_text('{"toolEndsTurn": true}\n', encoding="utf-8")
     blocked = io.StringIO()
-    assert tick_stop.run(payload, NOW, blocked, err) == 0
-    assert "take W1 first" in blocked.getvalue()
+    That(tick_stop.run(payload, NOW, blocked, err)).equals(0)
+    Having(blocked.getvalue()).contains("take W1 first")

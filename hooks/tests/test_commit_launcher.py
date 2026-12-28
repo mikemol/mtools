@@ -12,6 +12,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import runproc
 
 _LAUNCHER = Path(__file__).parent.parent / "bin" / "mikemol-commit"
@@ -56,9 +58,9 @@ def test_every_argument_reaches_the_console_script(tmp_path: Path) -> None:
     """The exec'd script gets the entry path then each argument, none dropped or re-split."""
     proc = _run(_project(tmp_path, venv=True), *_ARGS)
     lines = proc.stdout.splitlines()
-    assert lines[0] == f"ARGC={len(_ARGS) + 1}", proc.stdout
-    assert lines[1].endswith("/bin/mikemol-commit"), proc.stdout
-    assert lines[2:] == [f"ARG={a}" for a in _ARGS], proc.stdout
+    That(lines[0]).equals(f"ARGC={len(_ARGS) + 1}", proc.stdout)
+    needed(lines[1].endswith("/bin/mikemol-commit"), proc.stdout)
+    That(lines[2:]).equals([f"ARG={a}" for a in _ARGS], proc.stdout)
 
 
 def test_another_repository_is_refused_naming_its_pinned_tool(tmp_path: Path) -> None:
@@ -70,22 +72,22 @@ def test_another_repository_is_refused_naming_its_pinned_tool(tmp_path: Path) ->
     root = _project(tmp_path, venv=True)
     (tmp_path / "peer").mkdir()
     proc = _run(root, "peer", "--waypoint", "W9")
-    assert proc.returncode == _REFUSED
-    assert not proc.stdout
-    assert "NOT COMMITTED: peer is not this checkout" in proc.stderr
-    assert str(tmp_path / "peer" / ".venv" / "bin" / "mikemol-commit") in proc.stderr
-    assert "ARGC=" in _run(root, str(root), "--waypoint", "W9").stdout
-    assert "ARGC=" in _run(root, "project", "--waypoint", "W9").stdout
-    assert "ARGC=" in _run(root, "nowhere", "--waypoint", "W9").stdout
+    That(proc.returncode).equals(_REFUSED)
+    holds(not proc.stdout)
+    Having(proc.stderr).contains("NOT COMMITTED: peer is not this checkout")
+    Having(proc.stderr).contains(str(tmp_path / "peer" / ".venv" / "bin" / "mikemol-commit"))
+    Having(_run(root, str(root), "--waypoint", "W9").stdout).contains("ARGC=")
+    Having(_run(root, "project", "--waypoint", "W9").stdout).contains("ARGC=")
+    Having(_run(root, "nowhere", "--waypoint", "W9").stdout).contains("ARGC=")
 
 
 def test_an_absent_venv_refuses_and_names_the_repair(tmp_path: Path) -> None:
     """No built venv is a NOT COMMITTED line on stderr and exit 1, never a silent success."""
     proc = _run(_project(tmp_path, venv=False), *_ARGS)
-    assert proc.returncode == _REFUSED
-    assert not proc.stdout
-    assert "NOT COMMITTED" in proc.stderr
-    assert "bazel build //hooks:.venv" in proc.stderr
+    That(proc.returncode).equals(_REFUSED)
+    holds(not proc.stdout)
+    Having(proc.stderr).contains("NOT COMMITTED")
+    Having(proc.stderr).contains("bazel build //hooks:.venv")
 
 
 def test_a_venv_without_the_console_script_refuses(tmp_path: Path) -> None:
@@ -93,8 +95,8 @@ def test_a_venv_without_the_console_script_refuses(tmp_path: Path) -> None:
     root = _project(tmp_path, venv=True)
     (root / "bazel-bin" / "hooks" / ".venv" / "bin" / "mikemol-commit").unlink()
     proc = _run(root, *_ARGS)
-    assert proc.returncode == _REFUSED
-    assert "NOT COMMITTED" in proc.stderr
+    That(proc.returncode).equals(_REFUSED)
+    Having(proc.stderr).contains("NOT COMMITTED")
 
 
 def test_a_venv_that_cannot_import_the_entry_module_refuses_and_names_the_module(
@@ -115,8 +117,8 @@ def test_a_venv_that_cannot_import_the_entry_module_refuses_and_names_the_module
     )
     python.write_text(failing + _STUB.split("\n", 1)[1], encoding="utf-8")
     proc = _run(root, *_ARGS)
-    assert proc.returncode == _REFUSED
-    assert not proc.stdout
-    assert "NOT COMMITTED" in proc.stderr
-    assert "bazel build //hooks:.venv" in proc.stderr
-    assert "mikemol.hooks.verdictlog" in proc.stderr
+    That(proc.returncode).equals(_REFUSED)
+    holds(not proc.stdout)
+    Having(proc.stderr).contains("NOT COMMITTED")
+    Having(proc.stderr).contains("bazel build //hooks:.venv")
+    Having(proc.stderr).contains("mikemol.hooks.verdictlog")

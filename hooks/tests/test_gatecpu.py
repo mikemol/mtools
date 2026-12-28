@@ -9,6 +9,7 @@ command name that holds spaces and a parenthesis, which is where a split-on-spac
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.hooks import gatecpu
 
@@ -34,10 +35,10 @@ def _proc(tmp_path: Path, rows: list[tuple[int, str, int, int, int]]) -> Path:
 
 def test_a_stat_line_with_spaces_and_parentheses_in_its_name_parses_from_the_last_paren() -> None:
     """The parent and the user+sys ticks are read after the closing parenthesis."""
-    assert gatecpu.parse_stat(_stat(7, "bazel (server) x", 3, 40, 2)) == (3, _PARSED_TICKS)
-    assert gatecpu.parse_stat("no parenthesis here") is None
-    assert gatecpu.parse_stat("7 (short) S 1 0") is None
-    assert gatecpu.parse_stat("7 (x) S one" + _FILLER + " 1 2 3") is None
+    That(gatecpu.parse_stat(_stat(7, "bazel (server) x", 3, 40, 2))).equals((3, _PARSED_TICKS))
+    That(gatecpu.parse_stat("no parenthesis here")).is_same(None)
+    That(gatecpu.parse_stat("7 (short) S 1 0")).is_same(None)
+    That(gatecpu.parse_stat("7 (x) S one" + _FILLER + " 1 2 3")).is_same(None)
 
 
 def test_the_sum_covers_the_root_and_every_descendant_and_no_other_process(
@@ -52,6 +53,6 @@ def test_the_sum_covers_the_root_and_every_descendant_and_no_other_process(
         (300, "orphan of a pid that is gone", 4242, 5, 5),
     ]
     proc = _proc(tmp_path, rows)
-    assert gatecpu.sample(proc, 100, _TICKS_PER_SECOND) == pytest.approx(_WHOLE_TREE_S)
-    assert gatecpu.sample(proc, 101, _TICKS_PER_SECOND) == pytest.approx(_CHILD_TREE_S)
-    assert not gatecpu.sample(proc, 4242, _TICKS_PER_SECOND)
+    holds(gatecpu.sample(proc, 100, _TICKS_PER_SECOND) == pytest.approx(_WHOLE_TREE_S))
+    holds(gatecpu.sample(proc, 101, _TICKS_PER_SECOND) == pytest.approx(_CHILD_TREE_S))
+    holds(not gatecpu.sample(proc, 4242, _TICKS_PER_SECOND))

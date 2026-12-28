@@ -15,6 +15,8 @@ import json
 import os
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, instance, needed, present
+
 from mikemol.hooks import commit_counts
 
 if TYPE_CHECKING:
@@ -46,10 +48,10 @@ def test_a_commit_is_one_entry_that_changes_state_and_then_ends(tmp_path: Path) 
     path = tmp_path / "commit.counts"
     probe = _probe({ME: "10"})
     queued = commit_counts.transition(path, "k1", commit_counts.QUEUED, probe)
-    assert queued == commit_counts.Counts(1, 0)
+    That(queued).equals(commit_counts.Counts(1, 0))
     inflight = commit_counts.transition(path, "k1", commit_counts.INFLIGHT, probe)
-    assert inflight == commit_counts.Counts(0, 1)
-    assert commit_counts.transition(path, "k1", None, probe) == commit_counts.Counts(0, 0)
+    That(inflight).equals(commit_counts.Counts(0, 1))
+    That(commit_counts.transition(path, "k1", None, probe)).equals(commit_counts.Counts(0, 0))
 
 
 def test_an_entry_records_the_waypoints_it_names_and_stays_readable_without_them(
@@ -61,9 +63,9 @@ def test_an_entry_records_the_waypoints_it_names_and_stays_readable_without_them
     commit_counts.transition(path, "k1", commit_counts.QUEUED, probe, ("W1", "W2"))
     commit_counts.transition(path, "k2", commit_counts.QUEUED, probe)
     entries = _read(path)
-    assert entries["k1"]["waypoints"] == ["W1", "W2"]
-    assert "waypoints" not in entries["k2"]
-    assert entries["k1"]["state"] == commit_counts.QUEUED
+    That(entries["k1"]["waypoints"]).equals(["W1", "W2"])
+    Having(entries["k2"]).lacks("waypoints")
+    That(entries["k1"]["state"]).equals(commit_counts.QUEUED)
 
 
 def test_live_lists_the_live_entries_with_their_waypoints_and_not_the_dead(tmp_path: Path) -> None:
@@ -80,18 +82,17 @@ def test_live_lists_the_live_entries_with_their_waypoints_and_not_the_dead(tmp_p
         },
     )
     got = commit_counts.live(path, _probe({PEER: "7", ME: "10"}))
-    assert got == [
-        commit_counts.Live("1", "inflight", ("W1", "W2")),
-        commit_counts.Live("2", "queued", ()),
-    ]
+    That(got).equals(
+        [commit_counts.Live("1", "inflight", ("W1", "W2")), commit_counts.Live("2", "queued", ())]
+    )
 
 
 def test_live_of_a_missing_map_is_empty_and_the_json_has_the_agreed_shape(tmp_path: Path) -> None:
     """No file, no entries; the list prints key, state and waypoints for each."""
-    assert commit_counts.live(tmp_path / "absent") == []
+    That(commit_counts.live(tmp_path / "absent")).equals([])
     text = commit_counts.live_json([commit_counts.Live("1", "queued", ("W1",))])
     decoded = cast("list[dict[str, object]]", json.loads(text))
-    assert decoded == [{"key": "1", "state": "queued", "waypoints": ["W1"], "began_ns": None}]
+    That(decoded).equals([{"key": "1", "state": "queued", "waypoints": ["W1"], "began_ns": None}])
 
 
 def test_a_gate_records_when_it_began_and_a_queued_entry_does_not(tmp_path: Path) -> None:
@@ -99,14 +100,14 @@ def test_a_gate_records_when_it_began_and_a_queued_entry_does_not(tmp_path: Path
     path = tmp_path / "commit.counts"
     probe = _probe({ME: "10"})
     commit_counts.transition(path, "k1", commit_counts.QUEUED, probe)
-    assert "began_ns" not in _read(path)["k1"]
+    Having(_read(path)["k1"]).lacks("began_ns")
     before = commit_counts.NOW()
     commit_counts.transition(path, "k1", commit_counts.INFLIGHT, probe)
     after = commit_counts.NOW()
     began = _read(path)["k1"]["began_ns"]
-    assert isinstance(began, int)
-    assert before <= began <= after
-    assert commit_counts.live(path, probe) == [commit_counts.Live("k1", "inflight", (), began)]
+    began = instance(began, int)
+    holds(before <= began <= after)
+    That(commit_counts.live(path, probe)).equals([commit_counts.Live("k1", "inflight", (), began)])
 
 
 def test_a_live_peer_is_counted_beside_this_commit(tmp_path: Path) -> None:
@@ -115,7 +116,7 @@ def test_a_live_peer_is_counted_beside_this_commit(tmp_path: Path) -> None:
     _plant(path, {"peer": {"state": commit_counts.INFLIGHT, "pid": PEER, "start": "7"}})
     probe = _probe({ME: "10", PEER: "7"})
     counts = commit_counts.transition(path, "mine", commit_counts.QUEUED, probe)
-    assert counts == commit_counts.Counts(1, 1)
+    That(counts).equals(commit_counts.Counts(1, 1))
 
 
 def test_a_killed_commit_stops_being_counted_at_the_next_transition(tmp_path: Path) -> None:
@@ -123,8 +124,8 @@ def test_a_killed_commit_stops_being_counted_at_the_next_transition(tmp_path: Pa
     path = tmp_path / "commit.counts"
     _plant(path, {"dead": {"state": commit_counts.QUEUED, "pid": PEER, "start": "7"}})
     counts = commit_counts.transition(path, "mine", commit_counts.QUEUED, _probe({ME: "10"}))
-    assert counts == commit_counts.Counts(1, 0)
-    assert list(_read(path)) == ["mine"]
+    That(counts).equals(commit_counts.Counts(1, 0))
+    That(list(_read(path))).equals(["mine"])
 
 
 def test_a_recycled_pid_does_not_keep_a_dead_commit_counted(tmp_path: Path) -> None:
@@ -133,7 +134,7 @@ def test_a_recycled_pid_does_not_keep_a_dead_commit_counted(tmp_path: Path) -> N
     _plant(path, {"old": {"state": commit_counts.INFLIGHT, "pid": PEER, "start": "7"}})
     probe = _probe({ME: "10", PEER: "999"})
     counts = commit_counts.transition(path, "mine", commit_counts.QUEUED, probe)
-    assert counts == commit_counts.Counts(1, 0)
+    That(counts).equals(commit_counts.Counts(1, 0))
 
 
 def test_a_torn_or_foreign_file_reads_as_empty_and_is_replaced(tmp_path: Path) -> None:
@@ -141,20 +142,20 @@ def test_a_torn_or_foreign_file_reads_as_empty_and_is_replaced(tmp_path: Path) -
     path = tmp_path / "commit.counts"
     path.write_text("{not json", encoding="utf-8")
     counts = commit_counts.transition(path, "mine", commit_counts.INFLIGHT, _probe({ME: "10"}))
-    assert counts == commit_counts.Counts(0, 1)
-    assert _read(path)["mine"]["pid"] == ME
+    That(counts).equals(commit_counts.Counts(0, 1))
+    That(_read(path)["mine"]["pid"]).equals(ME)
 
 
 def test_the_start_time_is_read_from_after_the_last_parenthesis() -> None:
     """A name with spaces and parentheses must not shift the fields: field 22 is still found."""
     after = " ".join(["S", *[str(n) for n in range(4, 22)], "98765", "23", "24"])
-    assert commit_counts.start_of_stat(f"123 (a b) c) {after}") == "98765"
-    assert commit_counts.start_of_stat("123 (short) S 1") is None
+    That(commit_counts.start_of_stat(f"123 (a b) c) {after}")).equals("98765")
+    That(commit_counts.start_of_stat("123 (short) S 1")).is_same(None)
 
 
 def test_this_process_has_a_start_time_and_a_missing_pid_has_none() -> None:
     """The real probe: our own pid answers with digits, an impossible pid with nothing."""
     own = commit_counts.proc_start(ME)
-    assert own is not None
-    assert own.isdigit()
-    assert commit_counts.proc_start(2**31 - 1) is None
+    own = present(own)
+    needed(own.isdigit())
+    That(commit_counts.proc_start(2**31 - 1)).is_same(None)

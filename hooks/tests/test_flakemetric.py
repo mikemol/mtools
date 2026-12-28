@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds
+
 from mikemol.hooks import flakemetric, flakes
 
 if TYPE_CHECKING:
@@ -35,35 +37,35 @@ def _flaked_twice(git_dir: Path) -> None:
 
 def test_the_count_is_the_flake_lines_not_the_verdicts(tmp_path: Path) -> None:
     """Six verdict lines and two flakes: the count is the flakes; an absent log is zero."""
-    assert flakes.flake_count(tmp_path) == 0
+    That(flakes.flake_count(tmp_path)).equals(0)
     _flaked_twice(tmp_path)
-    assert flakes.flake_count(tmp_path) == TWO
+    That(flakes.flake_count(tmp_path)).equals(TWO)
 
 
 def test_the_plan_is_one_absolute_gauge_carrying_the_repo() -> None:
     """The name, the value and the repo as both namespace and attribute."""
     argv = flakemetric.plan("otlp", "myrepo", 5)
-    assert _flag(argv, "--name") == flakemetric.NAME
-    assert _flag(argv, "--value") == "5"
-    assert _flag(argv, "--namespace") == "myrepo"
-    assert _flag(argv, "--field") == "repo=myrepo"
+    That(_flag(argv, "--name")).equals(flakemetric.NAME)
+    That(_flag(argv, "--value")).equals("5")
+    That(_flag(argv, "--namespace")).equals("myrepo")
+    That(_flag(argv, "--field")).equals("repo=myrepo")
 
 
 def test_a_recorded_flake_starts_one_gauge_with_the_logs_count(tmp_path: Path) -> None:
     """The positive control: the child is started and carries the number the log holds."""
     _flaked_twice(tmp_path)
     started: list[Sequence[str]] = []
-    assert flakemetric.emit(tmp_path, "myrepo", ENV, started.append) is True
-    assert len(started) == 1
-    assert _flag(started[0], "--value") == str(TWO)
+    holds(flakemetric.emit(tmp_path, "myrepo", ENV, started.append) is True)
+    That(len(started)).equals(1)
+    That(_flag(started[0], "--value")).equals(str(TWO))
 
 
 def test_without_a_store_nothing_is_started(tmp_path: Path) -> None:
     """No MIKEMOL_ENDPOINTS and no HOME: the number is not shipped and nothing is spawned."""
     started: list[Sequence[str]] = []
     no_store = {"MIKEMOL_OTLP_BIN": "/opt/mikemol-otlp"}
-    assert flakemetric.emit(tmp_path, "myrepo", no_store, started.append) is False
-    assert not started
+    holds(flakemetric.emit(tmp_path, "myrepo", no_store, started.append) is False)
+    holds(not started)
 
 
 def test_a_child_that_cannot_start_never_raises_into_the_commit(tmp_path: Path) -> None:
@@ -73,4 +75,4 @@ def test_a_child_that_cannot_start_never_raises_into_the_commit(tmp_path: Path) 
         del argv
         raise OSError
 
-    assert flakemetric.emit(tmp_path, "myrepo", ENV, broken) is False
+    holds(flakemetric.emit(tmp_path, "myrepo", ENV, broken) is False)

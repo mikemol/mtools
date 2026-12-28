@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, needed
+
 from mikemol.hooks import commit_kata, runproc
 
 if TYPE_CHECKING:
@@ -24,7 +26,7 @@ _LOCAL = "LOCAL: not on origin/main"
 
 def _git(cwd: Path, *args: str) -> str:
     done = runproc.run(["git", *_IDENTITY, *args], cwd=cwd, timeout=_TIMEOUT_S)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout.strip()
 
 
@@ -57,13 +59,13 @@ def _second(repo: Path) -> str:
 def test_a_commit_that_was_pushed_reads_pushed(tmp_path: Path) -> None:
     """The control that passes: the sha is on origin/main."""
     repo = _clone(tmp_path)
-    assert commit_kata.published(repo, _git(repo, "rev-parse", "HEAD")) == "PUSHED"
+    That(commit_kata.published(repo, _git(repo, "rev-parse", "HEAD"))).equals("PUSHED")
 
 
 def test_a_commit_that_was_not_pushed_reads_local(tmp_path: Path) -> None:
     """The control that fails: a new local commit is not on origin/main."""
     repo = _clone(tmp_path)
-    assert commit_kata.published(repo, _second(repo)) == _LOCAL
+    That(commit_kata.published(repo, _second(repo))).equals(_LOCAL)
 
 
 def test_a_repository_with_no_origin_says_so(tmp_path: Path) -> None:
@@ -73,7 +75,7 @@ def test_a_repository_with_no_origin_says_so(tmp_path: Path) -> None:
     (repo / "a.txt").write_text("a\n", encoding="utf-8")
     _git(repo, "add", "a.txt")
     _git(repo, "commit", "-q", "-m", "first")
-    assert commit_kata.published(repo, _git(repo, "rev-parse", "HEAD")) == "no origin/main"
+    That(commit_kata.published(repo, _git(repo, "rev-parse", "HEAD"))).equals("no origin/main")
 
 
 def test_the_verdict_line_carries_the_answer(tmp_path: Path) -> None:
@@ -82,5 +84,5 @@ def test_the_verdict_line_carries_the_answer(tmp_path: Path) -> None:
     before = _git(repo, "rev-parse", "HEAD")
     after = _second(repo)
     line = commit_kata.verdict(repo, before, after, 0)
-    assert line.startswith(f"COMMITTED repo {after[:7]} second")
-    assert line.endswith(f"[{_LOCAL}]")
+    needed(line.startswith(f"COMMITTED repo {after[:7]} second"))
+    needed(line.endswith(f"[{_LOCAL}]"))

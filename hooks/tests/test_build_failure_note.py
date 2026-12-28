@@ -7,6 +7,8 @@ from __future__ import annotations
 import io
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.hooks import build_failure
 
 if TYPE_CHECKING:
@@ -92,36 +94,36 @@ def test_a_failed_build_is_noted_on_the_gate_card(tmp_path: Path) -> None:
     calls = _Calls()
     code, _ = _run(_repo(tmp_path, queue=True, cli=True), calls)
     notes = calls.notes()
-    assert code == build_failure.EXIT_FEEDBACK
-    assert len(notes) == 1
-    assert notes[0][_STATE_FLAG_AT] == "--state"
-    assert notes[0][_STATE_PATH_AT] == str(tmp_path / ".claude" / "paths-forward.json")
-    assert "FAILED //a:b" in notes[0][_TEXT_AT]
+    That(code).equals(build_failure.EXIT_FEEDBACK)
+    That(len(notes)).equals(1)
+    That(notes[0][_STATE_FLAG_AT]).equals("--state")
+    That(notes[0][_STATE_PATH_AT]).equals(str(tmp_path / ".claude" / "paths-forward.json"))
+    Having(notes[0][_TEXT_AT]).contains("FAILED //a:b")
 
 
 def test_no_queue_means_no_note(tmp_path: Path) -> None:
     """A repo with no paths-forward.json is not written to, and the report still reaches stderr."""
     calls = _Calls()
     code, err = _run(_repo(tmp_path, queue=False, cli=True), calls)
-    assert code == build_failure.EXIT_FEEDBACK
-    assert not calls.notes()
-    assert "FAILED //a:b" in err
+    That(code).equals(build_failure.EXIT_FEEDBACK)
+    holds(not calls.notes())
+    Having(err).contains("FAILED //a:b")
 
 
 def test_no_reader_means_no_note(tmp_path: Path) -> None:
     """A queue with no installed reader is a silent skip, not an error."""
     calls = _Calls()
     code, _ = _run(_repo(tmp_path, queue=True, cli=False), calls)
-    assert code == build_failure.EXIT_FEEDBACK
-    assert not calls.notes()
+    That(code).equals(build_failure.EXIT_FEEDBACK)
+    holds(not calls.notes())
 
 
 def test_a_failure_that_ran_no_build_is_not_noted(tmp_path: Path) -> None:
     """Only a failed build's report is kept: a plain failed command writes nothing."""
     calls = _Calls()
     code, _ = _run(_repo(tmp_path, queue=True, cli=True), calls, _PLAIN)
-    assert code == 0
-    assert not calls.notes()
+    That(code).equals(0)
+    holds(not calls.notes())
 
 
 def test_the_note_is_bounded(tmp_path: Path) -> None:
@@ -129,4 +131,4 @@ def test_the_note_is_bounded(tmp_path: Path) -> None:
     calls = _Calls()
     env = _repo(tmp_path, queue=True, cli=True)
     build_failure.note_gate_card("x" * (build_failure.NOTE_CHARS * _OVERLONG), tmp_path, env, calls)
-    assert len(calls.notes()[0][_TEXT_AT]) == build_failure.NOTE_CHARS
+    That(len(calls.notes()[0][_TEXT_AT])).equals(build_failure.NOTE_CHARS)

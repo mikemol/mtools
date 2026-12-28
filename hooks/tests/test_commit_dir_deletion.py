@@ -13,6 +13,8 @@ from __future__ import annotations
 import io
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.hooks import commit_kata, scratch
 
 if TYPE_CHECKING:
@@ -23,7 +25,7 @@ def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -43,5 +45,5 @@ def test_a_directory_in_paths_carries_a_staged_deletion_and_a_new_file(tmp_path:
     (root / "pkg").mkdir(exist_ok=True)
     (root / "pkg" / "new.whl").write_text("new\n", encoding="utf-8")
     request = commit_kata.Request(waypoint="W1", subject="swap", paths=("pkg",))
-    assert commit_kata.commit(root, request, io.StringIO()) == 0
-    assert _git(root, "ls-tree", "-r", "--name-only", "HEAD", "--", "pkg") == "pkg/new.whl\n"
+    That(commit_kata.commit(root, request, io.StringIO())).equals(0)
+    That(_git(root, "ls-tree", "-r", "--name-only", "HEAD", "--", "pkg")).equals("pkg/new.whl\n")

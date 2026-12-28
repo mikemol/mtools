@@ -9,6 +9,8 @@ This test module's own cone is both modules, so the drift guard costs no product
 
 from __future__ import annotations
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import no_chaining, structural_query
 
 _CLAIMS: dict[str, tuple[str, str]] = {".py": ("python source", "pycodemod.py")}
@@ -22,7 +24,7 @@ def _pointer(text: str) -> str:
         the text from `and the find-the-tool skill` on, the pointer being each refusal's tail.
 
     """
-    assert _START in text, "the refusal carries no find-the-tool pointer"
+    Having(text).contains(_START, "the refusal carries no find-the-tool pointer")
     return text[text.index(_START) :]
 
 
@@ -30,4 +32,4 @@ def test_the_two_refusals_carry_the_same_find_the_tool_sentence() -> None:
     """A change to one copy of the pointer that misses the other fails here."""
     chaining = no_chaining.refusal(no_chaining.analyze("make | tail -5"))
     structural = structural_query.refusal(structural_query.verdict("wc -l a.py", _CLAIMS)[1])
-    assert _pointer(chaining) == _pointer(structural)
+    That(_pointer(chaining)).equals(_pointer(structural))

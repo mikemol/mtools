@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import commit_kata, scratch, stackfreeze, stacksnap
 
@@ -38,27 +39,27 @@ def test_the_five_word_form_is_a_stack_with_the_same_repository_and_file(
     monkeypatch.setattr(commit_kata, "resolve_root", _root_of)
     plain = commit_kata.stack_target(["/r", "--stack", "s.json"], {})
     freezing = commit_kata.stack_target(["/r", "--stack", "s.json", "--freeze-from", "/d"], {})
-    assert plain == (Path("/r"), Path("s.json"))
-    assert freezing == plain
-    assert commit_kata.stack_target(["/r", "--stack", "s.json", "--freeze-from"], {}) is None
+    That(plain).equals((Path("/r"), Path("s.json")))
+    That(freezing).equals(plain)
+    That(commit_kata.stack_target(["/r", "--stack", "s.json", "--freeze-from"], {})).is_same(None)
 
 
 def test_the_usage_text_names_the_flag_the_same_repository_rule_and_the_queue_file_note() -> None:
     """W2194 (luthen:W1857): a caller reading the usage text learns the flag and its rules."""
     usage = commit_kata.USAGE
-    assert "mikemol-commit REPO --stack FILE --freeze-from DIR" in usage
-    assert "scratch worktree of the same repository" in usage
-    assert "should not list" in usage
-    assert "queue files" in usage
-    assert "another repository's DIR is refused" in usage
+    Having(usage).contains("mikemol-commit REPO --stack FILE --freeze-from DIR")
+    Having(usage).contains("scratch worktree of the same repository")
+    Having(usage).contains("should not list")
+    Having(usage).contains("queue files")
+    Having(usage).contains("another repository's DIR is refused")
 
 
 def test_the_freeze_root_is_the_directory_only_when_the_flag_is_given() -> None:
     """Without the flag the files are frozen from the repository, as before."""
     root = Path("/r")
-    assert commit_kata.freeze_root(["/r", "--stack", "s.json"], root) == root
+    That(commit_kata.freeze_root(["/r", "--stack", "s.json"], root)).equals(root)
     flagged = ["/r", "--stack", "s.json", "--freeze-from", "/d"]
-    assert commit_kata.freeze_root(flagged, root) == Path("/d")
+    That(commit_kata.freeze_root(flagged, root)).equals(Path("/d"))
 
 
 def test_a_directory_of_another_repository_or_unreadable_is_refused_before_the_stack_is_read(
@@ -72,12 +73,12 @@ def test_a_directory_of_another_repository_or_unreadable_is_refused_before_the_s
     def args_for(directory: str) -> list[str]:
         return ["/r", "--stack", "/absent/stack.json", "--freeze-from", directory]
 
-    assert commit_kata.unreadable_stack(stacked, args_for("/other")) == commit_kata.EXIT_USAGE
-    assert "another repository" in capsys.readouterr().err
-    assert commit_kata.unreadable_stack(stacked, args_for("/gone")) == commit_kata.EXIT_USAGE
-    assert "not a directory git can read" in capsys.readouterr().err
-    assert commit_kata.freeze_refused(Path("/r"), args_for("/same")) is False
-    assert commit_kata.freeze_refused(Path("/r"), ["/r", "--stack", "s.json"]) is False
+    That(commit_kata.unreadable_stack(stacked, args_for("/other"))).equals(commit_kata.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("another repository")
+    That(commit_kata.unreadable_stack(stacked, args_for("/gone"))).equals(commit_kata.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("not a directory git can read")
+    holds(commit_kata.freeze_refused(Path("/r"), args_for("/same")) is False)
+    holds(commit_kata.freeze_refused(Path("/r"), ["/r", "--stack", "s.json"]) is False)
 
 
 def test_a_ref_that_names_no_commit_is_refused_before_the_stack_is_read(
@@ -92,15 +93,15 @@ def test_a_ref_that_names_no_commit_is_refused_before_the_stack_is_read(
     monkeypatch.setattr(commit_kata, "ledger_of", _no_ledger)
     args = ["/r", "--stack", "/absent/stack.json", "--freeze-ref", "gone"]
     stacked = (Path("/r"), Path("/absent/stack.json"))
-    assert commit_kata.unreadable_stack(stacked, args) == commit_kata.EXIT_USAGE
-    assert "--freeze-ref gone" in capsys.readouterr().err
-    assert "mikemol-commit REPO --stack FILE --freeze-ref REF" in commit_kata.USAGE
+    That(commit_kata.unreadable_stack(stacked, args)).equals(commit_kata.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("--freeze-ref gone")
+    Having(commit_kata.USAGE).contains("mikemol-commit REPO --stack FILE --freeze-ref REF")
 
 
 def _git(root: Path, *args: str) -> str:
     identity = ["-c", "user.email=t@e.invalid", "-c", "user.name=t"]
     code, out = scratch.git_out(["git", "-C", str(root), *identity, *args])
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -125,10 +126,10 @@ def test_a_submit_under_freeze_ref_snapshots_the_commit_and_not_the_tree(tmp_pat
     args = [str(root), "--stack", str(stack), "--freeze-ref", "side"]
     ledger = root / ".git" / "mtools"
     snap = commit_kata.stack_snapshot(env, args, (root, stack), (ledger, "k1"))
-    assert env[stacksnap.REF_ENV] == _git(root, "rev-parse", "side").strip()
+    That(env[stacksnap.REF_ENV]).equals(_git(root, "rev-parse", "side").strip())
     loaded = stacksnap.load(Path(snap))
-    assert loaded is not None
-    assert _git(root, "cat-file", "-p", loaded[0][0].blob) == "side\n"
+    loaded = present(loaded)
+    That(_git(root, "cat-file", "-p", loaded[0][0].blob)).equals("side\n")
 
 
 def _reverting(tmp_path: Path) -> tuple[Path, Path, str]:
@@ -158,8 +159,8 @@ def test_a_submit_of_a_commit_that_would_undo_head_is_refused(tmp_path: Path) ->
     root, stack, sha = _reverting(tmp_path)
     env = {stackfreeze.SNAP_ENV: "", stacksnap.REF_ENV: sha}
     said = commit_kata.submit_problem(root, stack, env, root)
-    assert said is not None
-    assert said.startswith("W1: a.txt changed on HEAD since")
+    said = present(said)
+    needed(said.startswith("W1: a.txt changed on HEAD since"))
 
 
 def test_the_run_asks_again_and_lands_nothing_when_head_has_moved(
@@ -170,9 +171,9 @@ def test_the_run_asks_again_and_lands_nothing_when_head_has_moved(
     before = _git(root, "rev-parse", "HEAD")
     env = {stacksnap.REF_ENV: sha}
     code = commit_kata.run_stack_mode(root, stack, env, (0, 0), isolated=True)
-    assert code == commit_kata.EXIT_NOT_COMMITTED
-    assert "would undo that" in capsys.readouterr().out
-    assert _git(root, "rev-parse", "HEAD") == before
+    That(code).equals(commit_kata.EXIT_NOT_COMMITTED)
+    Having(capsys.readouterr().out).contains("would undo that")
+    That(_git(root, "rev-parse", "HEAD")).equals(before)
 
 
 def test_the_run_refuses_a_shared_path_it_cannot_freeze_from_a_chain(
@@ -185,9 +186,9 @@ def test_the_run_refuses_a_shared_path_it_cannot_freeze_from_a_chain(
     stack.write_text(json.dumps(shared), encoding="utf-8")
     before = _git(root, "rev-parse", "HEAD")
     code = commit_kata.run_stack_mode(root, stack, {stacksnap.REF_ENV: sha}, (0, 0), isolated=True)
-    assert code == commit_kata.EXIT_NOT_COMMITTED
-    assert "needs a freeze ref that is a chain" in capsys.readouterr().out
-    assert _git(root, "rev-parse", "HEAD") == before
+    That(code).equals(commit_kata.EXIT_NOT_COMMITTED)
+    Having(capsys.readouterr().out).contains("needs a freeze ref that is a chain")
+    That(_git(root, "rev-parse", "HEAD")).equals(before)
 
 
 def test_the_run_refuses_a_shared_path_frozen_from_a_directory_and_lands_nothing(
@@ -203,9 +204,9 @@ def test_the_run_refuses_a_shared_path_frozen_from_a_directory_and_lands_nothing
     stack.write_text(json.dumps(shared), encoding="utf-8")
     before = _git(root, "rev-parse", "HEAD")
     code = commit_kata.run_stack_mode(root, stack, {}, (0, 0), isolated=True)
-    assert code == commit_kata.EXIT_NOT_COMMITTED
-    assert "not a directory" in capsys.readouterr().out
-    assert _git(root, "rev-parse", "HEAD") == before
+    That(code).equals(commit_kata.EXIT_NOT_COMMITTED)
+    Having(capsys.readouterr().out).contains("not a directory")
+    That(_git(root, "rev-parse", "HEAD")).equals(before)
 
 
 def test_a_commit_source_skips_the_stacks_own_tests_and_says_so(
@@ -236,7 +237,7 @@ def test_a_commit_source_skips_the_stacks_own_tests_and_says_so(
     monkeypatch.setattr(commit_kata, "_test_refusal", ran)
     env = {stackfreeze.SNAP_ENV: "", stacksnap.REF_ENV: "abc"}
     root = Path("/repo")
-    assert commit_kata.submit_problem(root, root / "stack.json", env, root) is None
-    assert "not run at submit under --freeze-ref" in capsys.readouterr().err
+    That(commit_kata.submit_problem(root, root / "stack.json", env, root)).is_same(None)
+    Having(capsys.readouterr().err).contains("not run at submit under --freeze-ref")
     env = {stackfreeze.SNAP_ENV: ""}
-    assert commit_kata.submit_problem(root, root / "stack.json", env, root) == "the tests ran"
+    That(commit_kata.submit_problem(root, root / "stack.json", env, root)).equals("the tests ran")

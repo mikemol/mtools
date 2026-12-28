@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.hooks import gatephase, runproc
 
@@ -50,9 +51,9 @@ def test_a_mark_is_one_whole_line_the_reader_reads_with_the_gates_own_clock() ->
     done = _run("prebuild")
     after = time.time_ns()
     found = gatephase.marks(done.stderr)
-    assert [m.name for m in found] == ["prebuild"]
-    assert before <= found[0].at_ns <= after
-    assert "after: rc=0" in done.stdout
+    That([m.name for m in found]).equals(["prebuild"])
+    holds(before <= found[0].at_ns <= after)
+    Having(done.stdout).contains("after: rc=0")
 
 
 def test_a_name_with_spaces_and_punctuation_becomes_one_word_the_reader_accepts() -> None:
@@ -61,18 +62,18 @@ def test_a_name_with_spaces_and_punctuation_becomes_one_word_the_reader_accepts(
     `tr` works on bytes, so the three-byte dash in a label becomes three underscores.
     """
     found = gatephase.marks(_run("check_hooks: pytest — every case passes").stderr)
-    assert [m.name for m in found] == ["check_hooks__pytest_____every_case_passes"]
+    That([m.name for m in found]).equals(["check_hooks__pytest_____every_case_passes"])
 
 
 def test_a_long_name_is_cut_to_forty_eight_characters() -> None:
     """A label that is a whole sentence still makes a span name of a sane length."""
     found = gatephase.marks(_run("w" * (NAME_CUT * 2)).stderr)
-    assert [len(m.name) for m in found] == [NAME_CUT]
+    That([len(m.name) for m in found]).equals([NAME_CUT])
 
 
 def test_every_stage_marks_itself_so_a_refactor_cannot_drop_a_stage_silently() -> None:
     """The prebuild, the bazel suite and the two shared helpers each call `phase`."""
     text = GATE.read_text(encoding="utf-8")
     for call in ("phase prebuild", "phase bazel_test", 'phase "check_$_rlabel"'):
-        assert call in text
-    assert 'phase "witness_$_wlabel"' in text
+        Having(text).contains(call)
+    Having(text).contains('phase "witness_$_wlabel"')

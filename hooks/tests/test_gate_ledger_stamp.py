@@ -13,6 +13,8 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.hooks import gate_ledger
 
 if TYPE_CHECKING:
@@ -35,9 +37,9 @@ def test_a_recorded_row_carries_start_end_and_host_after_the_original_four(tmp_p
     ledger = tmp_path / "ledger.tsv"
     gate_ledger.record(ledger, "ruff", "pass", "12.5", gate_ledger.Stamp(1000, 1012, _HOST))
     (row,) = _rows(ledger)
-    assert len(row) == _FIELDS
-    assert row[1:4] == ["ruff", "pass", "12.5"]
-    assert row[4:] == ["1000", "1012", _HOST]
+    That(len(row)).equals(_FIELDS)
+    That(row[1:4]).equals(["ruff", "pass", "12.5"])
+    That(row[4:]).equals(["1000", "1012", _HOST])
 
 
 def test_the_start_is_the_end_less_the_duration_unless_the_caller_measured_it(
@@ -46,10 +48,10 @@ def test_the_start_is_the_end_less_the_duration_unless_the_caller_measured_it(
     """Derived start = end - seconds; a measured start wins; a bad duration gives start = end."""
     monkeypatch.setattr(time, "time", lambda: _NOW)
     derived = gate_ledger.stamp_of("30.9")
-    assert (derived.start, derived.end) == (int(_NOW) - 30, int(_NOW))
-    assert gate_ledger.stamp_of("30.9", _MEASURED).start == _MEASURED
+    That((derived.start, derived.end)).equals((int(_NOW) - 30, int(_NOW)))
+    That(gate_ledger.stamp_of("30.9", _MEASURED).start).equals(_MEASURED)
     broken = gate_ledger.stamp_of("soon")
-    assert broken.start == broken.end == int(_NOW)
+    holds(broken.start == broken.end == int(_NOW))
 
 
 def test_a_four_column_row_still_reads_beside_a_stamped_one(tmp_path: Path) -> None:
@@ -57,15 +59,15 @@ def test_a_four_column_row_still_reads_beside_a_stamped_one(tmp_path: Path) -> N
     ledger = tmp_path / "ledger.tsv"
     ledger.write_text("2026-01-01T00:00:00\truff\tfail\t3\n", encoding="utf-8")
     gate_ledger.record(ledger, "ruff", "pass", "4", gate_ledger.Stamp(1, 5, _HOST))
-    assert gate_ledger.read(ledger)["ruff"] == [("fail", 3.0), ("pass", 4.0)]
+    That(gate_ledger.read(ledger)["ruff"]).equals([("fail", 3.0), ("pass", 4.0)])
 
 
 def test_the_command_line_takes_a_measured_start(tmp_path: Path) -> None:
     """`--record GATE STATUS SECONDS --start EPOCH` writes that start, an integer."""
     ledger = tmp_path / "ledger.tsv"
     argv = ["--ledger", str(ledger), "--record", "mypy", "fail", "7", "--start", "1500"]
-    assert gate_ledger.main(argv) == 0
+    That(gate_ledger.main(argv)).equals(0)
     (row,) = _rows(ledger)
-    assert row[4] == "1500"
-    assert row[5].isdecimal()
-    assert row[6]
+    That(row[4]).equals("1500")
+    needed(row[5].isdecimal())
+    needed(row[6])

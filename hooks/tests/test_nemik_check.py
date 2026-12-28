@@ -20,6 +20,8 @@ import tempfile
 import threading
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, instance, needed
+
 from mikemol.hooks import entry, hook_argv, nemik_check, nemik_refresh, nemik_store
 
 if TYPE_CHECKING:
@@ -100,8 +102,7 @@ def _store(project: Path, output: str = REPORT, *, why: str = "", stale: bool = 
     A non-empty `why` stores a failure; otherwise the output is stored. The result is made at T0;
     the hook's clock in these witnesses is whatever the test passes.
     """
-    queues = nemik_store.queue_signature(project.parent)
-    assert not isinstance(queues, nemik_store.Unreadable)
+    queues: nemik_store.Signature = instance(nemik_store.queue_signature(project.parent), dict)
     if stale:
         queues[REPO] = [0, 0, 0]
     stored: nemik_store.Result
@@ -109,7 +110,7 @@ def _store(project: Path, output: str = REPORT, *, why: str = "", stale: bool = 
         stored = nemik_store.Failed(T0, queues, why, cpu_s=2.0)
     else:
         stored = nemik_store.Fresh(T0, queues, output, cpu_s=2.0)
-    assert nemik_store.write_stored(stored)
+    needed(nemik_store.write_stored(stored))
 
 
 def _run(
@@ -162,20 +163,20 @@ def test_this_repos_rows_are_quoted_with_the_result_age_and_neighbours_rows_are_
     _store(_setup(tmp_path, monkeypatch))
     starts = _Starts()
     rc, out, err = _run(monkeypatch, capsys, "SessionStart", starts)
-    assert (rc, err) == (0, "")
-    assert _envelope(out)["hookSpecificOutput"]["hookEventName"] == "SessionStart"
+    That((rc, err)).equals((0, ""))
+    That(_envelope(out)["hookSpecificOutput"]["hookEventName"]).equals("SessionStart")
     context = _context(out)
-    assert WARN in context
-    assert WARN2 in context
-    assert OTHER_ROW not in context
-    assert "alpha" not in context
-    assert "omega" not in context
-    assert "provenance" not in context
-    assert "A Warning is not cosmetic" in context
-    assert "the stored result is as of 2023-11-14T22:13:20Z" in context
-    assert "old." in context
-    assert "STALE" not in context
-    assert starts.argvs == []
+    Having(context).contains(WARN)
+    Having(context).contains(WARN2)
+    Having(context).lacks(OTHER_ROW)
+    Having(context).lacks("alpha")
+    Having(context).lacks("omega")
+    Having(context).lacks("provenance")
+    Having(context).contains("A Warning is not cosmetic")
+    Having(context).contains("the stored result is as of 2023-11-14T22:13:20Z")
+    Having(context).contains("old.")
+    Having(context).lacks("STALE")
+    That(starts.argvs).equals([])
 
 
 def test_a_current_clean_result_is_silent_and_starts_nothing(
@@ -184,8 +185,8 @@ def test_a_current_clean_result_is_silent_and_starts_nothing(
     """A header with no indented row beneath it, current, produces no output and no refresh."""
     _store(_setup(tmp_path, monkeypatch), f"provenance: x\n{HEADER}\nOK        zeta\n{OTHER_ROW}\n")
     starts = _Starts()
-    assert _run(monkeypatch, capsys, "SessionStart", starts) == (0, "", "")
-    assert starts.argvs == []
+    That(_run(monkeypatch, capsys, "SessionStart", starts)).equals((0, "", ""))
+    That(starts.argvs).equals([])
 
 
 def test_a_repo_absent_from_the_stored_output_is_silent(
@@ -193,7 +194,7 @@ def test_a_repo_absent_from_the_stored_output_is_silent(
 ) -> None:
     """A stored result that does not mention this repo says nothing about it."""
     _store(_setup(tmp_path, monkeypatch), f"OK        alpha\n{OTHER_ROW}\n")
-    assert _run(monkeypatch, capsys, "SessionStart", _Starts()) == (0, "", "")
+    That(_run(monkeypatch, capsys, "SessionStart", _Starts())).equals((0, "", ""))
 
 
 def test_violates_rows_and_header_are_quoted(
@@ -203,8 +204,8 @@ def test_violates_rows_and_header_are_quoted(
     header = f"VIOLATES  {REPO}"
     _store(_setup(tmp_path, monkeypatch), f"{header}\n{VIOL}\n")
     context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", _Starts())[1])
-    assert header in context
-    assert VIOL in context
+    Having(context).contains(header)
+    Having(context).contains(VIOL)
 
 
 def test_no_stored_result_is_said_as_unknown_and_starts_one_detached_refresh(
@@ -215,13 +216,13 @@ def test_no_stored_result_is_said_as_unknown_and_starts_one_detached_refresh(
     starts = _Starts()
     rc, out, err = _run(monkeypatch, capsys, "SessionStart", starts)
     context = _context(out)
-    assert rc == 0
-    assert "no stored `nemik-check` result exists yet" in context
-    assert "UNKNOWN, not clean" in context
-    assert "a background run was started" in context
-    assert "(no result has been stored)" in context
-    assert err == context + "\n"
-    assert starts.argvs == [nemik_refresh.refresh_argv(project.parent)]
+    That(rc).equals(0)
+    Having(context).contains("no stored `nemik-check` result exists yet")
+    Having(context).contains("UNKNOWN, not clean")
+    Having(context).contains("a background run was started")
+    Having(context).contains("(no result has been stored)")
+    That(err).equals(context + "\n")
+    That(starts.argvs).equals([nemik_refresh.refresh_argv(project.parent)])
 
 
 def test_a_project_inside_the_fleet_reads_its_parent_as_the_root(tmp_path: Path) -> None:
@@ -231,7 +232,7 @@ def test_a_project_inside_the_fleet_reads_its_parent_as_the_root(tmp_path: Path)
     own = project / ".claude" / "paths-forward.json"
     own.parent.mkdir()
     own.write_text("{}", encoding="utf-8")
-    assert nemik_check.fleet_root(project) == nemik_check.Root(project.parent)
+    That(nemik_check.fleet_root(project)).equals(nemik_check.Root(project.parent))
 
 
 def test_a_project_that_cannot_be_listed_is_undecided_and_not_a_guessed_parent(
@@ -240,18 +241,18 @@ def test_a_project_that_cannot_be_listed_is_undecided_and_not_a_guessed_parent(
     """A wrong-fleet guess is worse than none: the session is told the fleet is undecided."""
     absent = tmp_path / "absent"
     decided = nemik_check.fleet_root(absent)
-    assert isinstance(decided, nemik_check.Undecided)
-    assert "absent" in decided.why
+    decided = instance(decided, nemik_check.Undecided)
+    Having(decided.why).contains("absent")
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(absent))
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
     starts = _Starts()
     _, out, err = _run(monkeypatch, capsys, "UserPromptSubmit", starts)
     context = _context(out)
-    assert "COULD NOT RUN" in context
-    assert "cannot tell which fleet" in context
-    assert err == context + "\n"
-    assert starts.argvs == []
+    Having(context).contains("COULD NOT RUN")
+    Having(context).contains("cannot tell which fleet")
+    That(err).equals(context + "\n")
+    That(starts.argvs).equals([])
 
 
 def test_a_project_that_is_the_fleet_root_reads_itself_and_its_own_block(
@@ -265,17 +266,16 @@ def test_a_project_that_is_the_fleet_root_reads_itself_and_its_own_block(
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(fleet))
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
-    assert nemik_check.fleet_root(fleet) == nemik_check.Root(fleet)
+    That(nemik_check.fleet_root(fleet)).equals(nemik_check.Root(fleet))
     starts = _Starts()
     _run(monkeypatch, capsys, "SessionStart", starts)
-    assert starts.argvs == [nemik_refresh.refresh_argv(fleet)]
-    queues = nemik_store.queue_signature(fleet)
-    assert not isinstance(queues, nemik_store.Unreadable)
+    That(starts.argvs).equals([nemik_refresh.refresh_argv(fleet)])
+    queues: nemik_store.Signature = instance(nemik_store.queue_signature(fleet), dict)
     output = f"OK        {REPO}\n{OTHER_ROW}\nVIOLATES  github\n{VIOL}\n"
-    assert nemik_store.write_stored(nemik_store.Fresh(T0, queues, output, cpu_s=2.0))
+    needed(nemik_store.write_stored(nemik_store.Fresh(T0, queues, output, cpu_s=2.0)))
     context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", _Starts(), "sess-2")[1])
-    assert VIOL in context
-    assert OTHER_ROW not in context
+    Having(context).contains(VIOL)
+    Having(context).lacks(OTHER_ROW)
 
 
 def test_a_change_to_the_fleet_roots_own_queue_makes_the_stored_result_stale(
@@ -291,18 +291,17 @@ def test_a_change_to_the_fleet_roots_own_queue_makes_the_stored_result_stale(
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(fleet))
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
-    queues = nemik_store.queue_signature(fleet)
-    assert not isinstance(queues, nemik_store.Unreadable)
-    assert nemik_store.OWN in queues
-    assert nemik_store.write_stored(nemik_store.Fresh(T0, queues, "OK        github\n", cpu_s=2.0))
+    queues: nemik_store.Signature = instance(nemik_store.queue_signature(fleet), dict)
+    Having(queues).contains(nemik_store.OWN)
+    needed(nemik_store.write_stored(nemik_store.Fresh(T0, queues, "OK        github\n", cpu_s=2.0)))
     quiet = _Starts()
     _run(monkeypatch, capsys, "UserPromptSubmit", quiet)
-    assert quiet.argvs == []
+    That(quiet.argvs).equals([])
     own.write_text('{"waypoints": []}', encoding="utf-8")
     moved = _Starts()
     context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", moved, "sess-2")[1])
-    assert moved.argvs == [nemik_refresh.refresh_argv(fleet)]
-    assert "STALE" in context
+    That(moved.argvs).equals([nemik_refresh.refresh_argv(fleet)])
+    Having(context).contains("STALE")
 
 
 def test_a_refresh_that_cannot_be_started_is_said_so(
@@ -311,8 +310,8 @@ def test_a_refresh_that_cannot_be_started_is_said_so(
     """A host that cannot spawn the child is told to run the reader by hand."""
     _setup(tmp_path, monkeypatch)
     context = _context(_run(monkeypatch, capsys, "SessionStart", _Starts(refuse=True))[1])
-    assert "a background run could not be started; run it by hand" in context
-    assert "was started" not in context
+    Having(context).contains("a background run could not be started; run it by hand")
+    Having(context).lacks("was started")
 
 
 def test_a_malformed_stored_result_reads_as_none_and_starts_a_refresh(
@@ -324,9 +323,9 @@ def test_a_malformed_stored_result_reads_as_none_and_starts_a_refresh(
     nemik_store.result_path().write_text("{", encoding="utf-8")
     starts = _Starts()
     context = _context(_run(monkeypatch, capsys, "SessionStart", starts)[1])
-    assert "UNKNOWN, not clean" in context
-    assert "(the stored result is not JSON)" in context
-    assert len(starts.argvs) == 1
+    Having(context).contains("UNKNOWN, not clean")
+    Having(context).contains("(the stored result is not JSON)")
+    That(len(starts.argvs)).equals(1)
 
 
 def test_a_missing_result_is_said_once_per_session_but_a_refresh_is_started_every_prompt(
@@ -337,10 +336,10 @@ def test_a_missing_result_is_said_once_per_session_but_a_refresh_is_started_ever
     starts = _Starts()
     first = _run(monkeypatch, capsys, "UserPromptSubmit", starts)
     second = _run(monkeypatch, capsys, "UserPromptSubmit", starts)
-    assert first[1]
-    assert first[2]
-    assert second == (0, "", "")
-    assert len(starts.argvs) == len("ab")
+    needed(first[1])
+    needed(first[2])
+    That(second).equals((0, "", ""))
+    That(len(starts.argvs)).equals(len("ab"))
 
 
 def test_a_result_behind_the_queues_is_quoted_marked_stale_and_starts_a_refresh(
@@ -351,9 +350,9 @@ def test_a_result_behind_the_queues_is_quoted_marked_stale_and_starts_a_refresh(
     _store(project, stale=True)
     starts = _Starts()
     context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])
-    assert WARN in context
-    assert "a queue has changed or cannot be read since: STALE, a refresh runs" in context
-    assert starts.argvs == [nemik_refresh.refresh_argv(project.parent)]
+    Having(context).contains(WARN)
+    Having(context).contains("a queue has changed or cannot be read since: STALE, a refresh runs")
+    That(starts.argvs).equals([nemik_refresh.refresh_argv(project.parent)])
 
 
 def test_a_queue_that_cannot_be_read_makes_the_result_stale_and_starts_a_refresh(
@@ -372,9 +371,9 @@ def test_a_queue_that_cannot_be_read_makes_the_result_stale_and_starts_a_refresh
         context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])
     finally:
         sealed.chmod(0o755)
-    assert "STALE" in context
-    assert WARN in context
-    assert len(starts.argvs) == 1
+    Having(context).contains("STALE")
+    Having(context).contains(WARN)
+    That(len(starts.argvs)).equals(1)
 
 
 def test_a_queue_written_after_the_result_makes_it_stale(
@@ -387,8 +386,8 @@ def test_a_queue_written_after_the_result_makes_it_stale(
     other.parent.mkdir(parents=True)
     other.write_text("{}", encoding="utf-8")
     starts = _Starts()
-    assert "STALE" in _context(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])
-    assert len(starts.argvs) == 1
+    Having(_context(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])).contains("STALE")
+    That(len(starts.argvs)).equals(1)
 
 
 def test_a_stale_result_with_no_rows_for_this_repo_says_so_once_and_then_quiet_again_says_nothing(
@@ -400,13 +399,13 @@ def test_a_stale_result_with_no_rows_for_this_repo_says_so_once_and_then_quiet_a
     _store(project, clean, stale=True)
     starts = _Starts()
     first = _run(monkeypatch, capsys, "UserPromptSubmit", starts)
-    assert "no finding for this repo was stored" in _context(first[1])
-    assert not _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+    Having(_context(first[1])).contains("no finding for this repo was stored")
+    holds(not _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])
     _store(project, clean)
-    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts) == (0, "", "")
+    That(_run(monkeypatch, capsys, "UserPromptSubmit", starts)).equals((0, "", ""))
     _store(project, clean, stale=True)
-    assert "no finding for this repo was stored" in _context(
-        _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+    Having(_context(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])).contains(
+        "no finding for this repo was stored"
     )
 
 
@@ -419,12 +418,12 @@ def test_a_current_stored_failure_is_said_not_retried_and_not_read_as_clean(
     starts = _Starts()
     rc, out, err = _run(monkeypatch, capsys, "SessionStart", starts)
     context = _context(out)
-    assert rc == 0
-    assert "COULD NOT RUN (exited 3: bad root)" in context
-    assert "not a statement that the queue is clean" in context
-    assert "as of" in context
-    assert err == context + "\n"
-    assert starts.argvs == []
+    That(rc).equals(0)
+    Having(context).contains("COULD NOT RUN (exited 3: bad root)")
+    Having(context).contains("not a statement that the queue is clean")
+    Having(context).contains("as of")
+    That(err).equals(context + "\n")
+    That(starts.argvs).equals([])
 
 
 def test_a_stored_failure_behind_the_queues_starts_a_refresh(
@@ -434,10 +433,10 @@ def test_a_stored_failure_behind_the_queues_starts_a_refresh(
     project = _setup(tmp_path, monkeypatch)
     _store(project, why="no reader", stale=True)
     starts = _Starts()
-    assert "COULD NOT RUN (no reader)" in _context(
-        _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+    Having(_context(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])).contains(
+        "COULD NOT RUN (no reader)"
     )
-    assert len(starts.argvs) == 1
+    That(len(starts.argvs)).equals(1)
 
 
 def test_the_event_filter_accepts_two_events_and_ignores_the_rest(
@@ -445,12 +444,12 @@ def test_the_event_filter_accepts_two_events_and_ignores_the_rest(
 ) -> None:
     """SessionStart and UserPromptSubmit emit; Stop, a tool event and no event are ignored."""
     _store(_setup(tmp_path, monkeypatch))
-    assert nemik_check.EVENTS == ("SessionStart", "UserPromptSubmit")
+    That(nemik_check.EVENTS).equals(("SessionStart", "UserPromptSubmit"))
     starts = _Starts()
     for event in ("Stop", "PreToolUse", None):
-        assert _run(monkeypatch, capsys, event, starts) == (0, "", "")
+        That(_run(monkeypatch, capsys, event, starts)).equals((0, "", ""))
     prompt = _run(monkeypatch, capsys, "UserPromptSubmit", starts, session="fresh")
-    assert _envelope(prompt[1])["hookSpecificOutput"]["hookEventName"] == "UserPromptSubmit"
+    That(_envelope(prompt[1])["hookSpecificOutput"]["hookEventName"]).equals("UserPromptSubmit")
 
 
 def test_a_prompt_repeating_the_last_emission_is_silent_until_the_rows_change(
@@ -460,12 +459,12 @@ def test_a_prompt_repeating_the_last_emission_is_silent_until_the_rows_change(
     project = _setup(tmp_path, monkeypatch)
     _store(project)
     starts = _Starts()
-    assert _run(monkeypatch, capsys, "SessionStart", starts)[1]
-    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts) == (0, "", "")
-    assert _run(monkeypatch, capsys, "SessionStart", starts)[1]
+    needed(_run(monkeypatch, capsys, "SessionStart", starts)[1])
+    That(_run(monkeypatch, capsys, "UserPromptSubmit", starts)).equals((0, "", ""))
+    needed(_run(monkeypatch, capsys, "SessionStart", starts)[1])
     _store(project, REPORT.replace(WARN2, WARN2 + "\n" + NEWROW))
     changed = _run(monkeypatch, capsys, "UserPromptSubmit", starts)
-    assert NEWROW in _context(changed[1])
+    Having(_context(changed[1])).contains(NEWROW)
 
 
 def test_an_older_result_with_the_same_rows_is_not_repeated_because_the_age_is_not_in_the_key(
@@ -475,9 +474,9 @@ def test_an_older_result_with_the_same_rows_is_not_repeated_because_the_age_is_n
     project = _setup(tmp_path, monkeypatch)
     _store(project)
     starts = _Starts()
-    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+    needed(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])
     _store(project, stale=True)
-    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts) == (0, "", "")
+    That(_run(monkeypatch, capsys, "UserPromptSubmit", starts)).equals((0, "", ""))
 
 
 def test_a_row_that_goes_away_and_comes_back_is_said_again(
@@ -487,11 +486,11 @@ def test_a_row_that_goes_away_and_comes_back_is_said_again(
     project = _setup(tmp_path, monkeypatch)
     _store(project)
     starts = _Starts()
-    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+    needed(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])
     _store(project, f"{HEADER}\n")
-    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts) == (0, "", "")
+    That(_run(monkeypatch, capsys, "UserPromptSubmit", starts)).equals((0, "", ""))
     _store(project)
-    assert _run(monkeypatch, capsys, "UserPromptSubmit", starts)[1]
+    needed(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])
 
 
 def test_the_prompt_returns_while_a_reader_is_still_held_and_the_refresh_stores_after(
@@ -519,16 +518,16 @@ def test_the_prompt_returns_while_a_reader_is_still_held_and_the_refresh_stores_
     try:
         os.read(up_fd, len("up\n"))
         rc, out, _ = _run(monkeypatch, capsys, "UserPromptSubmit", _Starts())
-        assert rc == 0
-        assert "UNKNOWN, not clean" in _context(out)
+        That(rc).equals(0)
+        Having(_context(out)).contains("UNKNOWN, not clean")
     finally:
         os.write(go_fd, b"go\n")
         refresher.join()
         os.close(up_fd)
         os.close(go_fd)
     stored = nemik_store.read_stored()
-    assert isinstance(stored, nemik_store.Fresh)
-    assert stored.output == REPORT
+    stored = instance(stored, nemik_store.Fresh)
+    That(stored.output).equals(REPORT)
 
 
 def test_main_exits_zero_and_stays_silent_on_a_garbage_payload(
@@ -538,16 +537,16 @@ def test_main_exits_zero_and_stays_silent_on_a_garbage_payload(
     _store(_setup(tmp_path, monkeypatch))
     for raw in ("not json", "[1, 2]", ""):
         monkeypatch.setattr(sys, "stdin", io.StringIO(raw))
-        assert nemik_check.main(_Starts()) == 0
-        assert not capsys.readouterr().out
+        That(nemik_check.main(_Starts())).equals(0)
+        holds(not capsys.readouterr().out)
 
 
 def test_read_payload_returns_the_record_or_empty(monkeypatch: pytest.MonkeyPatch) -> None:
     """A JSON object is returned as a record; anything else is an empty record."""
     monkeypatch.setattr(sys, "stdin", io.StringIO('{"a": 1}'))
-    assert nemik_check.read_payload() == {"a": 1}
+    That(nemik_check.read_payload()).equals({"a": 1})
     monkeypatch.setattr(sys, "stdin", io.StringIO("{"))
-    assert nemik_check.read_payload() == {}
+    That(nemik_check.read_payload()).equals({})
 
 
 def test_project_dir_prefers_the_env_and_falls_back_to_cwd(
@@ -555,59 +554,61 @@ def test_project_dir_prefers_the_env_and_falls_back_to_cwd(
 ) -> None:
     """CLAUDE_PROJECT_DIR wins; without it the working directory is the project."""
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path / "a"))
-    assert nemik_check.project_dir() == tmp_path / "a"
+    That(nemik_check.project_dir()).equals(tmp_path / "a")
     monkeypatch.delenv("CLAUDE_PROJECT_DIR")
     monkeypatch.chdir(tmp_path)
-    assert nemik_check.project_dir() == tmp_path
+    That(nemik_check.project_dir()).equals(tmp_path)
 
 
 def test_is_header_of_wants_a_status_word_and_exactly_the_repo() -> None:
     """OK and VIOLATES headers of the named repo match; other repos, words and blanks do not."""
-    assert nemik_check.is_header_of("OK        r", "r")
-    assert nemik_check.is_header_of("VIOLATES  r", "r")
-    assert not nemik_check.is_header_of("OK        rr", "r")
-    assert not nemik_check.is_header_of("provenance: queue r committed", "r")
-    assert not nemik_check.is_header_of("OK        r extra", "r")
-    assert not nemik_check.is_header_of("", "r")
+    needed(nemik_check.is_header_of("OK        r", "r"))
+    needed(nemik_check.is_header_of("VIOLATES  r", "r"))
+    holds(not nemik_check.is_header_of("OK        rr", "r"))
+    holds(not nemik_check.is_header_of("provenance: queue r committed", "r"))
+    holds(not nemik_check.is_header_of("OK        r extra", "r"))
+    holds(not nemik_check.is_header_of("", "r"))
 
 
 def test_repo_block_takes_the_header_and_only_its_indented_rows() -> None:
     """The block ends at the next unindented line; an absent repo is None; headers are kept."""
-    assert nemik_check.repo_block(REPORT, REPO) == (HEADER, [WARN, WARN2])
-    assert nemik_check.repo_block(REPORT, "nobody") is None
-    assert nemik_check.repo_block(f"{HEADER}\n\n{WARN}\n", REPO) == (HEADER, [WARN])
-    assert nemik_check.repo_block(f"{WARN}\n{HEADER}\n", REPO) == (HEADER, [])
+    That(nemik_check.repo_block(REPORT, REPO)).equals((HEADER, [WARN, WARN2]))
+    That(nemik_check.repo_block(REPORT, "nobody")).is_same(None)
+    That(nemik_check.repo_block(f"{HEADER}\n\n{WARN}\n", REPO)).equals((HEADER, [WARN]))
+    That(nemik_check.repo_block(f"{WARN}\n{HEADER}\n", REPO)).equals((HEADER, []))
 
 
 def test_context_for_names_the_repo_quotes_the_rows_and_says_to_fix_them() -> None:
     """The heading, the header, the rows in order, then the one fix-them line; no rows is empty."""
     lines = nemik_check.context_for(REPO, HEADER, [WARN, VIOL]).splitlines()
-    assert lines[0] == f"nemik: the fleet reader reports on {REPO}:"
-    assert lines[1:4] == [HEADER, WARN, VIOL]
-    assert lines[-1].startswith("these are nemik's shapes: fix them")
-    assert len(lines) == len((WARN, VIOL)) + 3
-    assert not nemik_check.context_for(REPO, HEADER, [])
+    That(lines[0]).equals(f"nemik: the fleet reader reports on {REPO}:")
+    That(lines[1:4]).equals([HEADER, WARN, VIOL])
+    needed(lines[-1].startswith("these are nemik's shapes: fix them"))
+    That(len(lines)).equals(len((WARN, VIOL)) + 3)
+    holds(not nemik_check.context_for(REPO, HEADER, []))
 
 
 def test_failure_notice_names_the_reason_and_refuses_the_clean_reading() -> None:
     """The notice carries the reason, refuses the clean-queue reading and names the hand command."""
     got = nemik_check.failure_notice("why")
-    assert "(why)" in got
-    assert "not a statement that the queue is clean" in got
-    assert "run `nemik-check` by hand" in got
+    Having(got).contains("(why)")
+    Having(got).contains("not a statement that the queue is clean")
+    Having(got).contains("run `nemik-check` by hand")
 
 
 def test_the_age_line_says_when_and_how_old_and_whether_the_queues_moved() -> None:
     """A current result says its time and age; a stale one adds STALE and that a refresh runs."""
     stored = nemik_store.Fresh(T0, {}, "", cpu_s=0.0)
     current = nemik_check.age_line(stored, T0 + 125, current=True)
-    assert current == "nemik: the stored result is as of 2023-11-14T22:13:20Z, 2 min old."
+    That(current).equals("nemik: the stored result is as of 2023-11-14T22:13:20Z, 2 min old.")
     stale = nemik_check.age_line(stored, T0 + 125, current=False)
-    assert stale.endswith(
-        "2 min old, and a queue has changed or cannot be read since: STALE, a refresh runs."
+    needed(
+        stale.endswith(
+            "2 min old, and a queue has changed or cannot be read since: STALE, a refresh runs."
+        )
     )
     failed = nemik_store.Failed(T0, {}, "why", cpu_s=0.0)
-    assert nemik_check.age_line(failed, T0 + 125, current=True) == current
+    That(nemik_check.age_line(failed, T0 + 125, current=True)).equals(current)
 
 
 def test_digest_path_is_per_session_and_refuses_an_unusable_id(
@@ -615,16 +616,16 @@ def test_digest_path_is_per_session_and_refuses_an_unusable_id(
 ) -> None:
     """A safe id maps under the temp directory; empty or path-like ids map to nothing."""
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
-    assert nemik_check.digest_path("abc-1") == tmp_path / "mikemol-nemik-check" / "abc-1"
-    assert nemik_check.digest_path("") is None
-    assert nemik_check.digest_path("../x") is None
+    That(nemik_check.digest_path("abc-1")).equals(tmp_path / "mikemol-nemik-check" / "abc-1")
+    That(nemik_check.digest_path("")).is_same(None)
+    That(nemik_check.digest_path("../x")).is_same(None)
 
 
 def test_digest_of_is_stable_and_distinguishes_text() -> None:
     """Equal text hashes equal; different text hashes differently."""
-    assert nemik_check.digest_of("a") == nemik_check.digest_of("a")
-    assert nemik_check.digest_of("a") != nemik_check.digest_of("b")
-    assert len(nemik_check.digest_of("a")) == SHA256_HEX_LENGTH
+    That(nemik_check.digest_of("a")).equals(nemik_check.digest_of("a"))
+    That(nemik_check.digest_of("a")).not_equals(nemik_check.digest_of("b"))
+    That(len(nemik_check.digest_of("a"))).equals(SHA256_HEX_LENGTH)
 
 
 def test_unchanged_since_last_records_and_compares(
@@ -632,12 +633,12 @@ def test_unchanged_since_last_records_and_compares(
 ) -> None:
     """The first sight is new, a repeat prompt is unchanged, a repeat SessionStart is not."""
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
-    assert not nemik_check.unchanged_since_last("UserPromptSubmit", "s", "t1")
-    assert nemik_check.unchanged_since_last("UserPromptSubmit", "s", "t1")
-    assert not nemik_check.unchanged_since_last("SessionStart", "s", "t1")
-    assert not nemik_check.unchanged_since_last("UserPromptSubmit", "s", "t2")
-    assert not nemik_check.unchanged_since_last("UserPromptSubmit", "", "t2")
-    assert not nemik_check.unchanged_since_last("UserPromptSubmit", "", "t2")
+    holds(not nemik_check.unchanged_since_last("UserPromptSubmit", "s", "t1"))
+    needed(nemik_check.unchanged_since_last("UserPromptSubmit", "s", "t1"))
+    holds(not nemik_check.unchanged_since_last("SessionStart", "s", "t1"))
+    holds(not nemik_check.unchanged_since_last("UserPromptSubmit", "s", "t2"))
+    holds(not nemik_check.unchanged_since_last("UserPromptSubmit", "", "t2"))
+    holds(not nemik_check.unchanged_since_last("UserPromptSubmit", "", "t2"))
 
 
 def test_unchanged_since_last_survives_an_unwritable_temp_directory(
@@ -647,8 +648,8 @@ def test_unchanged_since_last_survives_an_unwritable_temp_directory(
     blocker = tmp_path / "file"
     blocker.write_text("x", encoding="utf-8")
     monkeypatch.setattr(tempfile, "tempdir", str(blocker))
-    assert not nemik_check.unchanged_since_last("UserPromptSubmit", "s", "t")
-    assert not nemik_check.unchanged_since_last("UserPromptSubmit", "s", "t")
+    holds(not nemik_check.unchanged_since_last("UserPromptSubmit", "s", "t"))
+    holds(not nemik_check.unchanged_since_last("UserPromptSubmit", "s", "t"))
 
 
 def test_the_console_entry_refuses_an_argument_and_runs_without_one(
@@ -657,9 +658,9 @@ def test_the_console_entry_refuses_an_argument_and_runs_without_one(
     """The entry point goes through the argv contract, then runs the hook."""
     _store(_setup(tmp_path, monkeypatch))
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-nemik-check", "--help"])
-    assert entry.nemik_check_main() == hook_argv.EXIT_REFUSED
-    assert "refusing argument(s)" in capsys.readouterr().err
+    That(entry.nemik_check_main()).equals(hook_argv.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("refusing argument(s)")
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-nemik-check"])
     monkeypatch.setattr(sys, "stdin", io.StringIO('{"hook_event_name": "SessionStart"}'))
-    assert entry.nemik_check_main() == 0
-    assert WARN in _context(capsys.readouterr().out)
+    That(entry.nemik_check_main()).equals(0)
+    Having(_context(capsys.readouterr().out)).contains(WARN)

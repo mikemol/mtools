@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import grade
 
@@ -128,7 +129,7 @@ def test_a_check_whose_subject_matters_grades_behavioural(sandbox: Path) -> None
     of an assertion — it is awarded because a mutation was applied, the check was run, and it
     came back red.
     """
-    assert _graded(sandbox)["test_behavioural"] == "behavioral"
+    That(_graded(sandbox)["test_behavioural"]).equals("behavioral")
 
 
 def test_a_check_indifferent_to_its_subject_does_not_grade_behavioural(sandbox: Path) -> None:
@@ -138,7 +139,7 @@ def test_a_check_indifferent_to_its_subject_does_not_grade_behavioural(sandbox: 
     This check reads the subject and asserts only that it is a string — no corruption can make
     that false — so a grader that calls it falsifiable is approving rather than measuring.
     """
-    assert _graded(sandbox)["test_indifferent"] != "behavioral"
+    That(_graded(sandbox)["test_indifferent"]).not_equals("behavioral")
 
 
 def test_a_negative_assertion_is_not_called_vacuous(sandbox: Path) -> None:
@@ -152,7 +153,7 @@ def test_a_negative_assertion_is_not_called_vacuous(sandbox: Path) -> None:
     vacuous OR a negative-assertion check; needs a targeted counter-fixture*. The honest rung is
     `indeterminate`, and the record says why it cannot be resolved further.
     """
-    assert _graded(sandbox)["test_negative"] == "indeterminate"
+    That(_graded(sandbox)["test_negative"]).equals("indeterminate")
 
 
 def test_the_subject_is_restored_after_grading(sandbox: Path) -> None:
@@ -164,7 +165,7 @@ def test_the_subject_is_restored_after_grading(sandbox: Path) -> None:
     """
     subject = sandbox / "tests" / "subject.sh"
     _graded(sandbox)
-    assert subject.read_text(encoding="utf-8") == _SUBJECT
+    That(subject.read_text(encoding="utf-8")).equals(_SUBJECT)
 
 
 def test_an_unreachable_check_is_not_reported_as_refuted() -> None:
@@ -183,8 +184,8 @@ def test_an_unreachable_check_is_not_reported_as_refuted() -> None:
     """
     runner = grade.Runner(dist=_venv().parent, module="tests/no_such_module.py")
     passed, reachable = runner.run("test_nothing")
-    assert not passed
-    assert not reachable
+    holds(not passed)
+    holds(not reachable)
 
 
 def test_the_rungs_are_ordered_lowest_to_highest() -> None:
@@ -194,8 +195,8 @@ def test_the_rungs_are_ordered_lowest_to_highest() -> None:
     "79 of 80" and an adequacy gate written as a blacklist that FAILED OPEN. This asserts the
     order rather than the values, so a new rung between two existing ones does not break it.
     """
-    assert grade.RANK["broken"] < grade.RANK["vacuous"] < grade.RANK["indeterminate"]
-    assert grade.RANK["indeterminate"] < grade.RANK["existence"] < grade.RANK["behavioral"]
+    holds(grade.RANK["broken"] < grade.RANK["vacuous"] < grade.RANK["indeterminate"])
+    holds(grade.RANK["indeterminate"] < grade.RANK["existence"] < grade.RANK["behavioral"])
 
 
 def test_an_arm_that_reads_no_file_is_out_of_scope(tmp_path: Path) -> None:
@@ -212,7 +213,7 @@ def test_an_arm_that_reads_no_file_is_out_of_scope(tmp_path: Path) -> None:
         "    assert 1 + 1 == 2\n",
         encoding="utf-8",
     )
-    assert grade.arms_with_subjects(module, {}) == {}
+    That(grade.arms_with_subjects(module, {})).equals({})
 
 
 def test_the_report_leads_with_the_worst_rung(sandbox: Path) -> None:
@@ -226,7 +227,7 @@ def test_the_report_leads_with_the_worst_rung(sandbox: Path) -> None:
     arms = grade.arms_with_subjects(module, targets)
     runner = _runner(sandbox)
     lines = grade.report([grade.grade_test(runner, t, s) for t, s in sorted(arms.items())])
-    assert "indeterminate" in lines[0]
+    Having(lines[0]).contains("indeterminate")
 
 
 def test_a_corrupted_subject_is_syntactically_broken_for_every_kind() -> None:
@@ -236,8 +237,8 @@ def test_a_corrupted_subject_is_syntactically_broken_for_every_kind() -> None:
     tree parses. A mutation a subject could plausibly survive would grade a real check as
     indifferent to its own content.
     """
-    assert b"\x00" in grade.CORRUPT
-    assert grade.CORRUPT.strip()
+    holds(b"\x00" in grade.CORRUPT)
+    needed(grade.CORRUPT.strip())
 
 
 def test_the_runner_invokes_pytest_rather_than_importing_the_module() -> None:
@@ -251,8 +252,8 @@ def test_the_runner_invokes_pytest_rather_than_importing_the_module() -> None:
     formatter puts one element per line.
     """
     source = "".join(Path(grade.__file__).read_text(encoding="utf-8").split())
-    assert "subprocess.run" in source
-    assert '"-m","pytest"' in source
+    Having(source).contains("subprocess.run")
+    Having(source).contains('"-m","pytest"')
 
 
 def test_a_flip_requires_the_check_to_be_reachable(sandbox: Path) -> None:
@@ -267,8 +268,8 @@ def test_a_flip_requires_the_check_to_be_reachable(sandbox: Path) -> None:
     """
     subject = sandbox / "tests" / "subject.sh"
     runner = _runner(sandbox)
-    assert grade.flips(runner, "test_behavioural", subject)
-    assert subject.read_text(encoding="utf-8") == _SUBJECT
+    needed(grade.flips(runner, "test_behavioural", subject))
+    That(subject.read_text(encoding="utf-8")).equals(_SUBJECT)
 
 
 def test_grading_a_missing_test_reports_broken_not_a_low_rung(sandbox: Path) -> None:
@@ -280,8 +281,8 @@ def test_grading_a_missing_test_reports_broken_not_a_low_rung(sandbox: Path) -> 
     """
     runner = _runner(sandbox)
     g = grade.grade_test(runner, "test_does_not_exist", [sandbox / "tests" / "subject.sh"])
-    assert g.grade == "broken"
-    assert "NOT a statement that the repository is red" in g.why
+    That(g.grade).equals("broken")
+    Having(g.why).contains("NOT a statement that the repository is red")
 
 
 def test_every_grade_states_why_it_is_not_the_rung_above_or_below(sandbox: Path) -> None:
@@ -297,8 +298,8 @@ def test_every_grade_states_why_it_is_not_the_rung_above_or_below(sandbox: Path)
     runner = _runner(sandbox)
     for t, s in sorted(arms.items()):
         g = grade.grade_test(runner, t, s)
-        assert g.higher, f"{t} does not say why it is not the rung above"
-        assert g.lower, f"{t} does not say why it is not the rung below"
+        needed(g.higher, f"{t} does not say why it is not the rung above")
+        needed(g.lower, f"{t} does not say why it is not the rung below")
 
 
 def test_the_grader_does_not_shell_out_through_a_shell(sandbox: Path) -> None:
@@ -309,7 +310,7 @@ def test_the_grader_does_not_shell_out_through_a_shell(sandbox: Path) -> None:
     that makes it safe should be visible rather than assumed.
     """
     source = (Path(grade.__file__)).read_text(encoding="utf-8")
-    assert "shell=True" not in source
+    Having(source).lacks("shell=True")
     _ = sandbox
 
 
@@ -326,8 +327,8 @@ def test_content_sensitivity_is_false_when_no_content_is_declared(sandbox: Path)
     arms = grade.arms_with_subjects(module, targets)
     runner = _runner(sandbox)
     g = grade.grade_test(runner, "test_behavioural", arms["test_behavioural"])
-    assert g.grade == "behavioral"
-    assert not g.content_sensitive
+    That(g.grade).equals("behavioral")
+    holds(not g.content_sensitive)
 
 
 def test_a_declared_content_file_marks_the_flip_content_sensitive(sandbox: Path) -> None:
@@ -343,7 +344,7 @@ def test_a_declared_content_file_marks_the_flip_content_sensitive(sandbox: Path)
     g = grade.grade_test(
         runner, "test_behavioural", arms["test_behavioural"], content={"subject.sh"}
     )
-    assert g.content_sensitive
+    needed(g.content_sensitive)
 
 
 def test_subjects_are_derived_per_arm_rather_than_from_a_shared_list(sandbox: Path) -> None:
@@ -361,7 +362,7 @@ def test_subjects_are_derived_per_arm_rather_than_from_a_shared_list(sandbox: Pa
     targets = {"_SUBJ": sandbox / "tests" / "subject.sh", "_OTHER": other}
     arms = grade.arms_with_subjects(module, targets)
     for subs in arms.values():
-        assert other not in subs
+        Having(subs).lacks(other)
 
 
 def test_the_interpreter_is_a_declared_field_rather_than_a_path_convention() -> None:
@@ -386,8 +387,9 @@ def test_the_interpreter_is_a_declared_field_rather_than_a_path_convention() -> 
     runner = grade.Runner(
         dist=Path("/nowhere"), module="tests/whatever.py", interpreter=Path("/some/python3")
     )
-    assert runner.interpreter == Path("/some/python3"), (
-        f"Runner accepted an `interpreter` and did not keep it: {runner.interpreter}"
+    That(runner.interpreter).equals(
+        Path("/some/python3"),
+        (f"Runner accepted an `interpreter` and did not keep it: {runner.interpreter}"),
     )
 
 
@@ -398,8 +400,9 @@ def test_the_default_interpreter_is_the_convention_it_replaces(tmp_path: Path) -
     undeclared caller gets. This pins the fallback to the exact path the previous code built.
     """
     runner = grade.Runner(dist=tmp_path, module="tests/whatever.py")
-    assert runner.interpreter == tmp_path / ".venv/bin/python3", (
-        f"the default interpreter moved to {runner.interpreter} — existing callers regrade"
+    That(runner.interpreter).equals(
+        tmp_path / ".venv/bin/python3",
+        (f"the default interpreter moved to {runner.interpreter} — existing callers regrade"),
     )
 
 
@@ -417,15 +420,18 @@ def test_a_declared_interpreter_is_the_one_that_runs(sandbox: Path) -> None:
     passed, reachable = working.run("test_behavioural")
     # ⚑ POSITIVE CONTROL FIRST: if the default cannot run the arm either, the refusal below says
     # nothing about the declared interpreter.
-    assert reachable, "control failed: the default interpreter could not run the arm at all"
-    assert passed, "control failed: the arm does not pass under the default interpreter"
+    needed(reachable, "control failed: the default interpreter could not run the arm at all")
+    needed(passed, "control failed: the arm does not pass under the default interpreter")
 
     broken = grade.Runner(
         dist=sandbox, module="tests/test_arms.py", interpreter=sandbox / "nonexistent" / "python3"
     )
-    assert broken.run("test_behavioural") == (False, False), (
-        "a declared interpreter that does not exist still ran something — the field is not "
-        "reaching subprocess, and `dist` is still deciding the environment"
+    That(broken.run("test_behavioural")).equals(
+        (False, False),
+        (
+            "a declared interpreter that does not exist still ran something — the field is not "
+            "reaching subprocess, and `dist` is still deciding the environment"
+        ),
     )
 
 
@@ -443,7 +449,10 @@ def test_the_interpreter_is_never_the_string_none(tmp_path: Path) -> None:
     would otherwise have to re-derive from `__post_init__`.
     """
     runner = grade.Runner(dist=tmp_path, module="tests/whatever.py")
-    assert str(runner.interpreter) != "None", "the interpreter resolved to the STRING 'None'"
-    assert runner.interpreter != Path(), (
-        "the interpreter is still the empty-path sentinel — __post_init__ did not resolve it"
+    That(str(runner.interpreter)).not_equals(
+        "None", "the interpreter resolved to the STRING 'None'"
+    )
+    That(runner.interpreter).not_equals(
+        Path(),
+        ("the interpreter is still the empty-path sentinel — __post_init__ did not resolve it"),
     )

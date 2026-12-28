@@ -13,6 +13,8 @@ import io
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import scratch
 from mikemol.hooks.snapshot import NAMESPACE_ENV
@@ -40,7 +42,7 @@ def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -104,9 +106,9 @@ def test_a_staged_deletion_lands_as_a_deletion(
     _git(root, "rm", "--quiet", "c.txt")
     request = ck.Request(waypoint="W1", subject="remove c", paths=("c.txt",))
     code, shown = _isolated(root, request)
-    assert code == 0, shown
-    assert "c.txt" not in _git(root, "ls-tree", "-r", "--name-only", "HEAD")
-    assert _status(root) == []
+    That(code).equals(0, shown)
+    Having(_git(root, "ls-tree", "-r", "--name-only", "HEAD")).lacks("c.txt")
+    That(_status(root)).equals([])
 
 
 def test_a_new_file_is_taken_though_git_does_not_track_it_yet(
@@ -117,8 +119,8 @@ def test_a_new_file_is_taken_though_git_does_not_track_it_yet(
     (root / "new.txt").write_text(_EDITED, encoding="utf-8")
     request = ck.Request(waypoint="W1", subject="add new", paths=("new.txt",))
     code, shown = _isolated(root, request)
-    assert code == 0, shown
-    assert _git(root, "show", "HEAD:new.txt") == _EDITED
+    That(code).equals(0, shown)
+    That(_git(root, "show", "HEAD:new.txt")).equals(_EDITED)
 
 
 def test_a_peers_staged_file_at_another_path_stays_staged(
@@ -130,9 +132,9 @@ def test_a_peers_staged_file_at_another_path_stays_staged(
     (root / "b.txt").write_text(_PEER, encoding="utf-8")
     _git(root, "add", "b.txt")
     code, shown = _isolated(root)
-    assert code == 0, shown
-    assert _git(root, "show", "HEAD:b.txt") == _ORIGINAL
-    assert _status(root) == ["M  b.txt"]
+    That(code).equals(0, shown)
+    That(_git(root, "show", "HEAD:b.txt")).equals(_ORIGINAL)
+    That(_status(root)).equals(["M  b.txt"])
 
 
 def test_a_refused_commit_leaves_head_and_the_real_index_as_they_were(
@@ -148,8 +150,8 @@ def test_a_refused_commit_leaves_head_and_the_real_index_as_they_were(
     _git(root, "add", "b.txt")
     before = _git(root, "rev-parse", "HEAD")
     code, shown = _isolated(root)
-    assert code != 0
-    assert shown.splitlines()[-1].startswith("REFUSED repo")
-    assert _git(root, "rev-parse", "HEAD") == before
-    assert _status(root) == [" M a.txt", "M  b.txt"]
-    assert not (root / ".git" / "index.lock").exists()
+    That(code).not_equals(0)
+    needed(shown.splitlines()[-1].startswith("REFUSED repo"))
+    That(_git(root, "rev-parse", "HEAD")).equals(before)
+    That(_status(root)).equals([" M a.txt", "M  b.txt"])
+    holds(not (root / ".git" / "index.lock").exists())
