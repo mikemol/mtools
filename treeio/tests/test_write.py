@@ -4,10 +4,10 @@
 
 from __future__ import annotations
 
-import os
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.atomicwrite import durable
 from mikemol.expect import Having, That, holds, needed
 
 from mikemol.treeio import write as write_module
@@ -36,21 +36,21 @@ def _leftovers(root: Path) -> list[str]:
     return [p.name for p in root.iterdir() if p.name.startswith(".") and p.name.endswith(".tmp")]
 
 
-def test_the_temp_is_flushed_to_disk_before_it_replaces_the_target(
+def test_the_old_content_stands_until_the_commit_and_the_new_is_whole_at_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The fsync happens once, on the temp, while the target still holds its old content."""
+    """At the commit the target still holds the old content and the temp every new byte."""
     (tmp_path / "f.txt").write_text("old", encoding="utf-8")
-    seen: list[str] = []
-    real = os.fsync
+    seen: list[tuple[str, bytes]] = []
+    real = durable.commit
 
-    def _recording(fd: int) -> None:
-        seen.append((tmp_path / "f.txt").read_text(encoding="utf-8"))
-        real(fd)
+    def _spying(staged: durable.Staged) -> None:
+        seen.append(((tmp_path / "f.txt").read_text(encoding="utf-8"), staged.temp.read_bytes()))
+        real(staged)
 
-    monkeypatch.setattr(os, "fsync", _recording)
+    monkeypatch.setattr(durable, "commit", _spying)
     write("f.txt", "new", WorkingTree(tmp_path))
-    That(seen).equals(["old"])
+    That(seen).equals([("old", b"new")])
     That((tmp_path / "f.txt").read_text(encoding="utf-8")).equals("new")
 
 
@@ -70,11 +70,11 @@ def test_an_interrupt_mid_write_removes_the_temp_and_keeps_the_original(
     """A KeyboardInterrupt is not an Exception, and still must not leave its sibling behind."""
     (tmp_path / "f.txt").write_text("old", encoding="utf-8")
 
-    def _interrupted(fd: int) -> None:
-        del fd
+    def _interrupted(staged: durable.Staged) -> None:
+        del staged
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(os, "fsync", _interrupted)
+    monkeypatch.setattr(durable, "commit", _interrupted)
     with pytest.raises(KeyboardInterrupt):
         write("f.txt", "new", WorkingTree(tmp_path))
     That(_leftovers(tmp_path)).equals([])

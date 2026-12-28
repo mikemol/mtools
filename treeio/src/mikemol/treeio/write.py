@@ -19,8 +19,10 @@ truncated file; a bare open truncates before it writes, so a crash mid-write des
 
 THE REPLACE IS `mikemol.atomicwrite`'s (mtools:W857), not a copy of it. This module carried its own
 temp-then-rename; comparing the two found them unequal in both directions, the primitive gained
-the fsync-before-rename this copy had, and this module now calls it. Two things a caller can see
-change on the move: a rewritten file keeps its permissions (the old copy reset them to the
+the fsync-before-rename this copy had, and this module now calls it. The fsync is no longer the
+default (W3360: git or btrbk holds what this writes, and a caller that needs one passes a
+`durable.Sync`). Two things a caller can see change on the move: a rewritten file keeps its
+permissions (the old copy reset them to the
 umask default, which stripped the executable bit from a rewritten script), and the sibling temp is
 named `.<name>.<random>.tmp` instead of `<name>.vfs-tmp.<pid>` (no consumer in the fleet reads
 that name: searched, only paperkit's and substrate's origin copies and this package's own test did).

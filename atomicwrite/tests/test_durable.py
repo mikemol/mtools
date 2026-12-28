@@ -86,8 +86,11 @@ def test_a_new_file_gets_the_umask_default_and_the_umask_is_left_as_found(tmp_pa
     That(_mode(target)).equals(_EXPECTED_NEW_MODE)
 
 
+_REASON = "a file neither git nor btrbk holds"
+
+
 @pytest.mark.parametrize("data", ["new", b"new"])
-def test_the_temp_is_flushed_to_disk_before_it_replaces_the_target(
+def test_a_write_that_names_a_reason_is_fsynced_once_before_it_replaces_the_target(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, data: str | bytes
 ) -> None:
     """The fsync happens once, on the temp, while the target still holds its old content."""
@@ -101,9 +104,45 @@ def test_the_temp_is_flushed_to_disk_before_it_replaces_the_target(
         real(fd)
 
     monkeypatch.setattr(os, "fsync", recording)
-    durable.write_atomic(target, data)
+    durable.write_atomic(target, data, durable.Sync(_REASON))
     That(seen).equals(["old"])
     That(target.read_text(encoding="utf-8")).equals("new")
+
+
+@pytest.mark.parametrize("data", ["new", b"new"])
+def test_a_write_with_no_reason_is_never_fsynced(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, data: str | bytes
+) -> None:
+    """The default pays no disk wait: a file git or btrbk holds is answered by them (W3360)."""
+    target = tmp_path / "out.txt"
+    seen: list[int] = []
+
+    def recording(fd: int) -> None:
+        seen.append(fd)
+
+    monkeypatch.setattr(os, "fsync", recording)
+    durable.write_atomic(target, data)
+    durable.commit(durable.stage(target, data))
+    durable.write_atomic(target, data, durable.NO_SYNC)
+    That(seen).equals([])
+    That(target.read_bytes()).equals(b"new")
+
+
+@pytest.mark.parametrize("reason", ["", "   ", "\n\t"])
+def test_a_sync_without_a_reason_is_refused(reason: str) -> None:
+    """An opt-in cannot be made without saying why."""
+    with pytest.raises(ValueError, match="reason"):
+        durable.Sync(reason)
+
+
+def test_a_staged_write_carries_its_reason_to_the_fsync(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`stage` takes the same opt-in as `write_atomic`, so a multi-file writer can ask for it."""
+    seen: list[int] = []
+    monkeypatch.setattr(os, "fsync", seen.append)
+    durable.discard(durable.stage(tmp_path / "a.txt", "x", durable.Sync(_REASON)))
+    That(len(seen)).equals(1)
 
 
 def test_an_interrupt_mid_write_removes_the_temp_and_keeps_the_original(
@@ -119,7 +158,7 @@ def test_an_interrupt_mid_write_removes_the_temp_and_keeps_the_original(
 
     monkeypatch.setattr(os, "fsync", interrupted)
     with pytest.raises(KeyboardInterrupt):
-        durable.write_atomic(target, "new")
+        durable.write_atomic(target, "new", durable.Sync(_REASON))
     That([p.name for p in tmp_path.iterdir()]).equals(["out.txt"])
     That(target.read_text(encoding="utf-8")).equals("old")
 

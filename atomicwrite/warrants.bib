@@ -55,13 +55,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_durable.py -k test_the_temp_is_a_sibling_in_the_targets_directory},
 }
 
-@misc{atomicwrite-durable-temp-is-flushed-to-disk-before-it-replaces-the-target,
-  section = {durable},
-  title  = {The fsync happens once, on the temp, while the target still holds its old content},
-  claim  = {The fsync happens once, on the temp, while the target still holds its old content.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_durable.py -k test_the_temp_is_flushed_to_disk_before_it_replaces_the_target},
-}
-
 @misc{atomicwrite-durable-interrupt-mid-write-removes-the-temp-and-keeps-the-original,
   section = {durable},
   title  = {A KeyboardInterrupt is not an Exception, and still must not leave its sibling behind},
@@ -153,4 +146,32 @@
   title  = {A path that does not exist is created, so a caller needs no setup},
   claim  = {A path that does not exist is created, so a caller needs no setup.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_try_exclusive.py -k test_the_file_is_created_when_absent},
+}
+
+@misc{atomicwrite-durable-write-that-names-a-reason-is-fsynced-once-before-it-replaces-the-target,
+  section = {durable},
+  title  = {The fsync happens once, on the temp, while the target still holds its old content},
+  claim  = {The fsync happens once, on the temp, while the target still holds its old content.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_durable.py -k test_a_write_that_names_a_reason_is_fsynced_once_before_it_replaces_the_target},
+}
+
+@misc{atomicwrite-durable-write-with-no-reason-is-never-fsynced,
+  section = {durable},
+  title  = {The default pays no disk wait: a file git or btrbk holds is answered by them (W3360)},
+  claim  = {The default pays no disk wait: a file git or btrbk holds is answered by them (W3360).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_durable.py -k test_a_write_with_no_reason_is_never_fsynced},
+}
+
+@misc{atomicwrite-durable-sync-without-a-reason-is-refused,
+  section = {durable},
+  title  = {An opt-in cannot be made without saying why},
+  claim  = {An opt-in cannot be made without saying why.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_durable.py -k test_a_sync_without_a_reason_is_refused},
+}
+
+@misc{atomicwrite-durable-staged-write-carries-its-reason-to-the-fsync,
+  section = {durable},
+  title  = {`stage` takes the same opt-in as `write_atomic`, so a multi-file writer can ask for it},
+  claim  = {`stage` takes the same opt-in as `write_atomic`, so a multi-file writer can ask for it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_durable.py -k test_a_staged_write_carries_its_reason_to_the_fsync},
 }

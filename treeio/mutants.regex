@@ -6,9 +6,10 @@
 # STALE declaration and fails the grid as UNAPPLIED. Each is a claim write.py's or restore.py's own
 # docstring makes about a working-tree write and a snapshot restore, and none moves a def.
 
-# THE ATOMIC REPLACE MOVED TO mikemol.atomicwrite (mtools:W857): the replace, the fsync before it,
-# the temp's cleanup on any failure and the permissions kept are that distribution's declared
-# defect classes now, killed by its own tests, so write.py holds no copy of them to declare.
+# THE ATOMIC REPLACE MOVED TO mikemol.atomicwrite (mtools:W857): the replace, the temp's cleanup on
+# any failure and the permissions kept are that distribution's declared defect classes now, killed
+# by its own tests, so write.py holds no copy of them to declare. Its fsync is a caller's opt-in
+# (W3360), which this module does not take, and is declared there too.
 
 # The dry-run half is ENFORCED, not decoration: a set DRY_RUN stops the write.
 src/mikemol/treeio/write.py|dry-run-ignored|if DRY_RUN:|if False:|def=declare

@@ -58,6 +58,21 @@ src/mikemol/atomicwrite/durable.py|bytes-not-flushed-before-rename|os\.fsync\(fb
 
 src/mikemol/atomicwrite/durable.py|text-not-flushed-before-rename|os\.fsync\(ft\.fileno\(\)\)|pass|def=_fill
 
+# The fsync is an OPT-IN (W3360): a default write that pays it makes every file git or btrbk holds
+# wait on the disk. Both branches carry the same guard, so one declaration plants both.
+src/mikemol/atomicwrite/durable.py|the-default-write-is-fsynced|if isinstance\(sync, Sync\):|if True:|def=_fill
+
+# ...and a write that asked for it must get it, whichever branch its data takes.
+src/mikemol/atomicwrite/durable.py|an-opt-in-is-never-honoured|if isinstance\(sync, Sync\):|if False:|def=_fill
+
+# ...and the opt-in reaches `_fill` from `stage`, and `stage` from `write_atomic`.
+src/mikemol/atomicwrite/durable.py|stage-drops-the-opt-in|_fill\(fd, data, sync\)|_fill(fd, data, NO_SYNC)|def=stage
+
+src/mikemol/atomicwrite/durable.py|write-atomic-drops-the-opt-in|stage\(path, data, sync\)|stage(path, data)|def=write_atomic
+
+# An opt-in names its reason: a blank one is an fsync nobody can find, count or argue with.
+src/mikemol/atomicwrite/durable.py|a-blank-reason-is-accepted|if not self\.reason\.strip\(\):|if False:|def=Sync.__post_init__
+
 # Text is UTF-8 by name: the locale's default encoding would write another file's bytes elsewhere.
 src/mikemol/atomicwrite/durable.py|text-encoded-by-locale|os\.fdopen\(fd, "w", encoding="utf-8"\)|os.fdopen(fd, "w")|def=_fill
 

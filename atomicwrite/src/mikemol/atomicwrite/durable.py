@@ -12,8 +12,9 @@ not depend on the mutation machinery to write its own output, so this depends on
 standard library.
 
 ⚑ THE WRITE IS THREE STEPS, EXPOSED SEPARATELY (mtools:W857): `stage` writes the complete,
-flushed, correctly-moded temp beside the target, `commit` renames it over the target, and `discard`
-removes a temp that will not be committed. `write_atomic` is exactly stage then commit, with the
+flushed (to the disk too, for a caller that passes a `Sync`), correctly-moded temp beside the
+target, `commit` renames it over the target, and `discard` removes a temp that will not be
+committed. `write_atomic` is exactly stage then commit, with the
 temp removed if either fails. A writer that must put SEVERAL files in place together (ratchet's
 remap stages every output before replacing any of them, so a failure while writing leaves every
 file as the author left it) needs the steps apart; before this split it kept its own copy of the
@@ -28,6 +29,53 @@ from pathlib import Path
 
 _MODE_BITS = 0o7777  # permission bits plus setuid, setgid and sticky
 _NEW_FILE_MODE = 0o666  # what open(path, "w") asks for before the umask strips bits
+
+
+@dataclass(frozen=True)
+class Sync:
+    """A write's opt-in to a flush of its bytes to disk, carrying the reason it needs one (W3360).
+
+    ⚑ DURABILITY IS NAMED, NEVER DEFAULT. A write replaces the path atomically and flushes the temp
+    to the OS, and that is all a file git or btrbk holds needs: queue states, ledgers and everything
+    under a repository are recoverable from one of them, so a lost write after a crash is answered
+    there and an fsync on every write only costs a disk wait (settling property, github-20
+    2026-12-03; it replaces the unconditional fsync W857 added). A file neither can recover opts in
+    by passing a `Sync` whose `reason` the call site carries, so each opt-in is a line a reader can
+    find, count and argue with.
+
+    Attributes:
+        reason: why this file is worth an fsync; never blank.
+
+    """
+
+    reason: str
+
+    def __post_init__(self) -> None:
+        """Refuse a blank reason, so an opt-in cannot be made without saying why.
+
+        Raises:
+            ValueError: when the reason is empty or only whitespace.
+
+        """
+        if not self.reason.strip():
+            said = "a Sync names the reason the file needs an fsync"
+            raise ValueError(said)
+
+
+@dataclass(frozen=True)
+class NoSync:
+    """A write's choice of NO fsync, the default: git or btrbk holds the file (W3360).
+
+    ⚑ A VALUE, NOT AN ABSENCE: `Durability` is `Sync | NoSync`, so a write always carries one of two
+    named choices and no `None` stands for "no fsync". There is one instance, `NO_SYNC`.
+    """
+
+
+NO_SYNC = NoSync()
+"""The default durability of a write: flushed to the OS, not fsynced."""
+
+Durability = Sync | NoSync
+"""What a write asks of the disk: a `Sync` naming its reason, or `NO_SYNC`."""
 
 
 @dataclass(frozen=True)
@@ -64,14 +112,13 @@ def _keep_mode(path: Path) -> int:
         return _NEW_FILE_MODE & ~_umask()
 
 
-def _fill(fd: int, data: str | bytes) -> None:
-    """Write `data` to the open descriptor `fd`, flush it to disk, and close it.
+def _fill(fd: int, data: str | bytes, sync: Durability) -> None:
+    """Write `data` to the open descriptor `fd`, flush it to the OS, and close it.
 
-    ⚑ THE FSYNC IS WHAT MAKES THE RENAME DURABLE (mtools:W857). A rename over the target is atomic
-    to a reader, but without a flush of the temp's bytes first, a crash can leave the NEW name
-    pointing at a file whose data never reached the disk: an empty or short target where the old
-    content was. treeio's own replace already flushed (measured when its copy was compared with
-    this one); this primitive did not, so a caller that moved to it would have lost the flush.
+    ⚑ THE FSYNC IS AN OPT-IN, NOT THE DEFAULT (W3360, which narrows mtools:W857). A rename over the
+    target is atomic to a reader, and without an fsync of the temp's bytes a crash can still leave
+    the NEW name pointing at a file whose data never reached the disk. For a file git or btrbk holds
+    that is answered by them, so only a caller that passes a `Sync` pays for the flush to disk.
     """
     # A LITERAL mode string per branch, not a variable: os.fdopen's overloads key on the
     # literal, so a non-literal mode collapses both branches to IO[Any] under mypy.
@@ -79,12 +126,14 @@ def _fill(fd: int, data: str | bytes) -> None:
         with os.fdopen(fd, "wb") as fb:
             fb.write(data)
             fb.flush()
-            os.fsync(fb.fileno())
+            if isinstance(sync, Sync):
+                os.fsync(fb.fileno())
     else:
         with os.fdopen(fd, "w", encoding="utf-8") as ft:
             ft.write(data)
             ft.flush()
-            os.fsync(ft.fileno())
+            if isinstance(sync, Sync):
+                os.fsync(ft.fileno())
 
 
 def discard(staged: Staged) -> None:
@@ -93,8 +142,11 @@ def discard(staged: Staged) -> None:
         staged.temp.unlink()
 
 
-def stage(path: Path, data: str | bytes) -> Staged:
+def stage(path: Path, data: str | bytes, sync: Durability = NO_SYNC) -> Staged:
     """Write `data` to a sibling temp of `path`, flushed and moded, without touching `path`.
+
+    The temp is flushed to the OS; it is fsynced to disk only when `sync` names a reason (see
+    `Sync`).
 
     The target's permissions are PRESERVED. mkstemp creates at 0600 by design (built for
     secrets), so a replace-based write would silently NARROW every file it touches. A new file
@@ -113,7 +165,7 @@ def stage(path: Path, data: str | bytes) -> Staged:
     fd, name = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.", suffix=".tmp")
     staged = Staged(Path(name), path)
     try:
-        _fill(fd, data)
+        _fill(fd, data, sync)
         staged.temp.chmod(keep)
     except BaseException:
         discard(staged)
@@ -126,7 +178,7 @@ def commit(staged: Staged) -> None:
     staged.temp.replace(staged.target)
 
 
-def write_atomic(path: Path, data: str | bytes) -> None:
+def write_atomic(path: Path, data: str | bytes, sync: Durability = NO_SYNC) -> None:
     """Replace `path`'s CONTENT by replacing the PATH: write a sibling temp, then rename over it.
 
     `write_text` opens O_TRUNC and writes THROUGH the inode, which has two consequences that only
@@ -152,9 +204,10 @@ def write_atomic(path: Path, data: str | bytes) -> None:
     Args:
         path: The file to write; an existing file keeps its permissions.
         data: The new content, text or bytes.
+        sync: A `Sync` naming why the file needs an fsync, or `NO_SYNC` (the default) for none.
 
     """
-    staged = stage(path, data)
+    staged = stage(path, data, sync)
     try:
         commit(staged)
     except BaseException:
