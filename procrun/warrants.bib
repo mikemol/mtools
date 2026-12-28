@@ -254,3 +254,38 @@
   claim  = {The child gets the environment it is given, and the caller's own when that is passed.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_proc.py -k test_spawn_detached_gives_the_child_exactly_the_environment_it_is_given},
 }
+
+@misc{procrun-proc-spawn-logged-sends-both-streams-to-the-file-in-the-order-they-were-written,
+  section = {proc},
+  title  = {W4277: stdout and stderr share the one file, interleaved as the child wrote them},
+  claim  = {W4277: stdout and stderr share the one file, interleaved as the child wrote them.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_proc.py -k test_spawn_logged_sends_both_streams_to_the_file_in_the_order_they_were_written},
+}
+
+@misc{procrun-proc-spawn-logged-shows-output-in-the-file-while-the-child-still-runs,
+  section = {proc},
+  title  = {The file grows before the child ends, which is what a progress watcher reads},
+  claim  = {The file grows before the child ends, which is what a progress watcher reads.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_proc.py -k test_spawn_logged_shows_output_in_the_file_while_the_child_still_runs},
+}
+
+@misc{procrun-proc-spawn-logged-gives-the-child-an-empty-stdin-and-a-session-of-its-own,
+  section = {proc},
+  title  = {The child reads nothing from the caller's input and leads its own session and group},
+  claim  = {The child reads nothing from the caller's input and leads its own session and group.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_proc.py -k test_spawn_logged_gives_the_child_an_empty_stdin_and_a_session_of_its_own},
+}
+
+@misc{procrun-proc-spawn-logged-raises-for-a-program-that-cannot-be-started,
+  section = {proc},
+  title  = {A missing program is the caller's OSError, so it can write why into its log},
+  claim  = {A missing program is the caller's OSError, so it can write why into its log.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_proc.py -k test_spawn_logged_raises_for_a_program_that_cannot_be_started},
+}
+
+@misc{procrun-proc-logged-childs-stdin-is-empty-even-when-the-caller-has-input,
+  section = {proc},
+  title  = {W4277: a caller whose OWN stdin holds data starts a logged child that reads none of it},
+  claim  = {W4277: a caller whose OWN stdin holds data starts a logged child that reads none of it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_proc.py -k test_a_logged_childs_stdin_is_empty_even_when_the_caller_has_input},
+}

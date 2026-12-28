@@ -72,3 +72,10 @@ src/mikemol/procrun/proc.py|detached-keeps-stdout|        stdout=sink,|        s
 src/mikemol/procrun/proc.py|detached-keeps-stderr|        stderr=sink,|        stderr=None,|def=spawn_detached
 src/mikemol/procrun/proc.py|detached-drops-the-env|        env=env,|        env=None,|def=spawn_detached
 src/mikemol/procrun/proc.py|detached-names-the-wrong-pid|    return Detached\(started\.pid\)|    return Detached(0)|def=spawn_detached
+
+# W4277: the logged spawn leads a session of its own (so its pid is its group's), has an empty
+# stdin, and sends BOTH streams to the caller's file.
+src/mikemol/procrun/proc.py|logged-shares-the-callers-session|start_new_session=True,|start_new_session=False,|def=spawn_logged
+src/mikemol/procrun/proc.py|logged-keeps-stdin|stdin=subprocess\.DEVNULL,|stdin=None,|def=spawn_logged
+src/mikemol/procrun/proc.py|logged-loses-the-stdout-sink|stdout=sink,|stdout=None,|def=spawn_logged
+src/mikemol/procrun/proc.py|logged-leaves-stderr-apart|stderr=subprocess\.STDOUT,|stderr=subprocess.DEVNULL,|def=spawn_logged

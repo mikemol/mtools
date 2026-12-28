@@ -18,7 +18,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
-from typing import IO, BinaryIO, Literal, Self, cast
+from typing import IO, BinaryIO, Literal, Self, TextIO, cast
 
 # The exception `capture` raises for a child that outlasts its timeout, re-exported so a
 # caller can name it without importing the subprocess module itself.
@@ -415,3 +415,33 @@ def spawn_detached(argv: Sequence[str], env: Mapping[str, str]) -> Detached:
         start_new_session=True,
     )
     return Detached(started.pid)
+
+
+def spawn_logged(argv: Sequence[str], sink: TextIO) -> Child:
+    """Start `argv` leading a session of its own, its output going straight into `sink` (W4277).
+
+    ⚑ A LOG THAT GROWS WHILE THE CHILD RUNS: `capture` returns the output only when the child ends,
+    so a caller that watches a running child for progress (its log's size is one of the signals)
+    would see a silent file. The child writes both of its streams, in the order it wrote them, to
+    the file object the caller opened, and its stdin is empty. It leads its own session, so its
+    process id is its group's id and the caller can end the whole tree by signalling that group.
+    A program that cannot be started is the caller's `OSError`, as `Popen` raises it, so the
+    caller can write the reason into its own log.
+
+    Args:
+        argv: The program and its arguments; never interpreted by a shell.
+        sink: An open file the child's stdout and stderr both go to; the caller keeps it open.
+
+    Returns:
+        The running child, which the caller waits on and ends.
+
+    """
+    return Child(
+        subprocess.Popen(
+            list(argv),
+            stdin=subprocess.DEVNULL,
+            stdout=sink,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    )

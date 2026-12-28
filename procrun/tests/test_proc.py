@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -18,12 +19,14 @@ from mikemol.procrun.proc import (
     capture_stdout,
     spawn,
     spawn_detached,
+    spawn_logged,
     spawn_merged,
     spawn_piped,
 )
 
 _SLEEP = "import time; time.sleep(30)"
 _SHORT = 0.2
+_POLL = 0.01
 _LONG = 30
 _FOUR = 4
 _SEVEN = 7
@@ -399,3 +402,74 @@ def test_spawn_detached_gives_the_child_exactly_the_environment_it_is_given(tmp_
     inherited = spawn_detached([sys.executable, "-c", code, str(out)], os.environ)
     That(_wait_for(inherited.pid)).equals(0)
     That(out.read_text(encoding="utf-8")).equals("(None, True)")
+
+
+def _logged(code: str, tmp_path: Path) -> str:
+    """Run `code` through `spawn_logged` to its end, checking it exits 0.
+
+    Returns:
+        What the child wrote to the log.
+
+    """
+    log = tmp_path / "log"
+    with log.open("w", encoding="utf-8") as sink:
+        child = spawn_logged([sys.executable, "-c", code], sink)
+        That(child.wait()).equals(0)
+    return log.read_text(encoding="utf-8")
+
+
+def test_spawn_logged_sends_both_streams_to_the_file_in_the_order_they_were_written(
+    tmp_path: Path,
+) -> None:
+    """W4277: stdout and stderr share the one file, interleaved as the child wrote them."""
+    code = (
+        "import sys; sys.stdout.write('one\\n'); sys.stdout.flush();"
+        " sys.stderr.write('two\\n'); sys.stderr.flush(); sys.stdout.write('three\\n')"
+    )
+    That(_logged(code, tmp_path)).equals("one\ntwo\nthree\n")
+
+
+def test_spawn_logged_shows_output_in_the_file_while_the_child_still_runs(tmp_path: Path) -> None:
+    """The file grows before the child ends, which is what a progress watcher reads."""
+    code = "import sys, time; print('early', flush=True); time.sleep(30)"
+    log = tmp_path / "log"
+    with log.open("w", encoding="utf-8") as sink, spawn_logged([sys.executable, "-c", code], sink):
+        while not log.stat().st_size:
+            time.sleep(_POLL)
+        That(log.read_text(encoding="utf-8")).equals("early\n")
+
+
+def test_spawn_logged_gives_the_child_an_empty_stdin_and_a_session_of_its_own(
+    tmp_path: Path,
+) -> None:
+    """The child reads nothing from the caller's input and leads its own session and group."""
+    code = (
+        "import os, sys; print(repr(sys.stdin.read()), os.getpid() == os.getsid(0) == os.getpgrp())"
+    )
+    That(_logged(code, tmp_path)).equals("'' True\n")
+
+
+_LOGGED_HARNESS = (
+    "import sys\n"
+    "from mikemol.procrun.proc import spawn_logged\n"
+    "reader = 'import sys; print(repr(sys.stdin.read()))'\n"
+    "with open(sys.argv[1], 'w', encoding='utf-8') as sink:\n"
+    "    sys.exit(spawn_logged([sys.executable, '-c', reader], sink).wait())\n"
+)
+
+
+def test_a_logged_childs_stdin_is_empty_even_when_the_caller_has_input(tmp_path: Path) -> None:
+    """W4277: a caller whose OWN stdin holds data starts a logged child that reads none of it."""
+    log = tmp_path / "log"
+    done = capture([sys.executable, "-c", _LOGGED_HARNESS, str(log)], input_text="caller input\n")
+    That(done.returncode).equals(0, done.stderr)
+    That(log.read_text(encoding="utf-8")).equals("''\n")
+
+
+def test_spawn_logged_raises_for_a_program_that_cannot_be_started(tmp_path: Path) -> None:
+    """A missing program is the caller's OSError, so it can write why into its log."""
+    with (
+        (tmp_path / "log").open("w", encoding="utf-8") as sink,
+        pytest.raises(FileNotFoundError),
+    ):
+        spawn_logged([str(tmp_path / "missing")], sink)
