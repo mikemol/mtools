@@ -31,13 +31,14 @@ CONSUMED BY: `detach.start`, which runs this module as `python -m mikemol.katas.
 import contextlib
 import os
 import signal
-import subprocess
 import sys
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, TextIO
+
+from mikemol.procrun.proc import Child, TimeoutExpired, spawn_logged
 
 from mikemol.katas import hangwatch, proctree
 
@@ -188,13 +189,7 @@ def _stream(argv: Sequence[str], sink: TextIO, timeout: float, watch: Watch) -> 
 
     """
     try:
-        child = subprocess.Popen(
-            list(argv),
-            stdin=subprocess.DEVNULL,
-            stdout=sink,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
+        child = spawn_logged(argv, sink)
     except OSError as problem:
         sink.write(f"cannot start {argv[0] if argv else '(nothing)'}: {problem}\n")
         sink.flush()
@@ -206,7 +201,7 @@ def _stream(argv: Sequence[str], sink: TextIO, timeout: float, watch: Watch) -> 
             end_tree(child)
 
 
-def _watch(child: subprocess.Popen[bytes], sink: TextIO, timeout: float, watch: Watch) -> int:
+def _watch(child: Child, sink: TextIO, timeout: float, watch: Watch) -> int:
     """Wait for `child`, ending it only if it is HUNG or the backstop passes (W1130).
 
     ⚑ A HANG IS AN ABSENCE, NOT A DEADLINE (operator rule: avoid wall-clock timeouts). Each poll
@@ -232,7 +227,7 @@ def _watch(child: subprocess.Popen[bytes], sink: TextIO, timeout: float, watch: 
     while True:
         try:
             return child.wait(timeout=min(watch.poll_s, max(deadline - time.monotonic(), 0.0)))
-        except subprocess.TimeoutExpired:
+        except TimeoutExpired:
             pass
         reading = hangwatch.Reading(
             os.fstat(sink.fileno()).st_size,
