@@ -15,6 +15,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import commit_verdict, scratch, stackrun
@@ -494,6 +495,64 @@ def test_output_with_no_failing_section_adds_nothing() -> None:
     """The control: a refusal that printed no section gets no reprint."""
     assert not stackrun.refusal_tail("gate says no\n")
     assert not stackrun.refusal_tail("")
+
+
+_FIRST = "11111111-2222-3333-4444-555555555555"
+_LAST = "66666666-7777-8888-9999-aaaaaaaaaaaa"
+_STREAMING = "Streaming build results to: http://127.0.0.1:31080/invocation/"
+_BUILDING = (
+    "#!/bin/sh\n"
+    f'echo "INFO: {_STREAMING}{_FIRST}" >&2\n'
+    f'echo "INFO: {_STREAMING}{_LAST}" >&2\n'
+    'echo "gate says no" >&2\n'
+    "exit 1\n"
+)
+
+
+def test_a_refused_stack_names_the_invocation_its_gate_stopped_at_beside_the_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4867: the last id the gate printed is on the REFUSED line and on a line of its own."""
+    root, _remote = _repo(tmp_path, monkeypatch, _BUILDING)
+    _code, lines = _run(root, tmp_path)
+    (refused,) = (line for line in lines if line.startswith("REFUSED"))
+    Having(refused).contains(f"BuildBuddy invocation {_LAST} (read it: mikemol-buildlog {_LAST}")
+    Having(lines).contains(
+        f"gate: BuildBuddy invocation {_LAST} (read it: mikemol-buildlog {_LAST} --failures)"
+    )
+    holds(_FIRST not in refused)
+
+
+def test_a_refused_stack_whose_gate_printed_no_id_says_there_is_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The control: no `invocation/<uuid>` line in the output is stated, not left to silence."""
+    root, _remote = _repo(tmp_path, monkeypatch, _REFUSING)
+    _code, lines = _run(root, tmp_path)
+    (refused,) = (line for line in lines if line.startswith("REFUSED"))
+    Having(refused).contains(stackrun.NO_INVOCATION)
+    Having(lines).contains(f"gate: {stackrun.NO_INVOCATION}")
+
+
+def test_a_passing_gate_prints_its_invocation_line_too(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4867: every gate run the lander starts names its invocation, landed or not."""
+    passing = f'#!/bin/sh\necho "INFO: {_STREAMING}{_FIRST}" >&2\n'
+    root, _remote = _repo(tmp_path, monkeypatch, passing)
+    code, lines = _run(root, tmp_path)
+    That(code).equals(0)
+    Having(lines).contains(
+        f"gate: BuildBuddy invocation {_FIRST} (read it: mikemol-buildlog {_FIRST} --failures)"
+    )
+
+
+def test_invocation_note_reads_the_last_id_and_names_none_for_none() -> None:
+    """The pure reading: the last id wins; a text with no id gets the stated absence."""
+    text = f"{_STREAMING}{_FIRST}\nthen {_STREAMING}{_LAST}\n"
+    Having(stackrun.invocation_note(text)).contains(_LAST)
+    holds(_FIRST not in stackrun.invocation_note(text))
+    That(stackrun.invocation_note("no build here\n")).equals(stackrun.NO_INVOCATION)
 
 
 def test_a_stack_the_landing_refuses_never_becomes_a_commit(

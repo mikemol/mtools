@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import TextIO, cast
 
 from mikemol.hooks import flakes
+from mikemol.hooks.build_failure import BUILDLOG, invocation_ids
 from mikemol.hooks.commit_body import refusal as body_refusal
 from mikemol.hooks.commit_body import subject_refusal, waypoint_refusal
 from mikemol.hooks.gateclass import classify_all
@@ -277,6 +278,30 @@ def culprit_note(output: str, items: Sequence[Item], history: History | None = N
     return f"{stage}culprit: {named}"
 
 
+NO_INVOCATION = (
+    "no BuildBuddy invocation id in the gate's output (no `invocation/<uuid>` line), so there is "
+    "no log to read by id; the cause is in the output above"
+)
+
+
+def invocation_note(shown: str) -> str:
+    """Name the BuildBuddy invocation the gate's output ends on, or say it names none (W4867).
+
+    ⚑ THE LAST ID IS THE RUN THE GATE STOPPED AT (as `build_failure.report_for` reads it), and a
+    gate whose output names none is SAID so, because a refusal that prints no id reads as one with
+    no log to fetch when the id may only be missing from the repository's pre-commit output.
+
+    Returns:
+        a clause naming the last invocation id and the command that reads its failures, or
+        NO_INVOCATION when the output names no id.
+
+    """
+    ids = invocation_ids(shown)
+    if not ids:
+        return NO_INVOCATION
+    return f"BuildBuddy invocation {ids[-1]} (read it: {BUILDLOG} {ids[-1]} --failures)"
+
+
 def refusal_tail(shown: str) -> str:
     """Pick out the lines the refusing check itself printed, to end the verdict on them (W1662).
 
@@ -389,11 +414,12 @@ def run_stack(root: Path, items: Sequence[Item], out: TextIO, seams: Seams) -> i
     if shown:
         out.write(f"{shown}\n")
     out.write(_judged(root, stack.trees[-1], shown, gate.returncode, seams))
+    out.write(f"gate: {invocation_note(shown)}\n")
     if gate.returncode != 0:
         out.write(
             f"REFUSED {name} (rc={gate.returncode}): the tip of a {len(items)}-commit stack was "
             f"gated once and refused; nothing landed, HEAD is still {before[:SHORT]}; "
-            f"{culprit_note(shown, items, seams.history(name))}\n"
+            f"{invocation_note(shown)}; {culprit_note(shown, items, seams.history(name))}\n"
         )
         out.write(refusal_tail(shown))
         return gate.returncode

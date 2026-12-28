@@ -22712,3 +22712,31 @@
             nothing after it says it.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_freeze_from.py -k test_the_run_refuses_a_shared_path_frozen_from_a_directory_and_lands_nothing},
 }
+
+@misc{hooks-stackrun-refused-stack-names-the-invocation-its-gate-stopped-at-beside-the-refusal,
+  section = {stackland},
+  title  = {W4867: the last id the gate printed is on the REFUSED line and on a line of its own},
+  claim  = {W4867: the last id the gate printed is on the REFUSED line and on a line of its own.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackrun.py -k test_a_refused_stack_names_the_invocation_its_gate_stopped_at_beside_the_refusal},
+}
+
+@misc{hooks-stackrun-refused-stack-whose-gate-printed-no-id-says-there-is-none,
+  section = {stackland},
+  title  = {The control: no `invocation/<uuid>` line in the output is stated, not left to silence},
+  claim  = {The control: no `invocation/<uuid>` line in the output is stated, not left to silence.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackrun.py -k test_a_refused_stack_whose_gate_printed_no_id_says_there_is_none},
+}
+
+@misc{hooks-stackrun-passing-gate-prints-its-invocation-line-too,
+  section = {stackland},
+  title  = {W4867: every gate run the lander starts names its invocation, landed or not},
+  claim  = {W4867: every gate run the lander starts names its invocation, landed or not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackrun.py -k test_a_passing_gate_prints_its_invocation_line_too},
+}
+
+@misc{hooks-stackrun-invocation-note-reads-the-last-id-and-names-none-for-none,
+  section = {stackland},
+  title  = {The pure reading: the last id wins; a text with no id gets the stated absence},
+  claim  = {The pure reading: the last id wins; a text with no id gets the stated absence.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackrun.py -k test_invocation_note_reads_the_last_id_and_names_none_for_none},
+}

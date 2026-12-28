@@ -1376,6 +1376,7 @@ GRAPH = {
     },
     "src/mikemol/hooks/stackrun.py": {
       "imports": [
+        "src/mikemol/hooks/build_failure.py",
         "src/mikemol/hooks/commit_body.py",
         "src/mikemol/hooks/flakes.py",
         "src/mikemol/hooks/gateclass.py",
@@ -4138,7 +4139,9 @@ GRAPH = {
         "src/mikemol/hooks/stackrun.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackrun_flaked.py": {

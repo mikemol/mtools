@@ -15,6 +15,10 @@ src/mikemol/hooks/stackrun.py|no-failed-check-still-claims-a-kind|if not labels 
 src/mikemol/hooks/stackrun.py|refusal-tail-keeps-the-first-lines|\[-SECTION_LINES:\]|[:SECTION_LINES]|def=refusal_tail
 src/mikemol/hooks/stackrun.py|refusal-tail-never-printed|        out\.write\(refusal_tail\(shown\)\)|        pass|def=run_stack
 src/mikemol/hooks/stackrun.py|refusal-tail-includes-the-marker|lines\[place \+ 1 :\]|lines[place:]|def=refusal_tail
+src/mikemol/hooks/stackrun.py|invocation-note-takes-the-first-id|ids\[-1\]\} \(read it|ids[0]} (read it|def=invocation_note
+src/mikemol/hooks/stackrun.py|invocation-note-says-nothing-for-no-id|    return NO_INVOCATION|    return ""|def=invocation_note
+src/mikemol/hooks/stackrun.py|refused-line-drops-the-invocation|f"\{invocation_note\(shown\)\}; \{culprit_note|f"{culprit_note|def=run_stack
+src/mikemol/hooks/stackrun.py|gate-invocation-line-never-printed|    out\.write\(f"gate: \{invocation_note\(shown\)\}\\n"\)|    pass|def=run_stack
 src/mikemol/hooks/stackrun.py|stack-gate-verdict-ignored|if gate\.returncode != 0:|if False:|def=run_stack
 src/mikemol/hooks/stackrun.py|stack-file-any-shape|if not isinstance\(raw, list\) or not raw:|if False:|def=items_of
 src/mikemol/hooks/stackrun.py|a-refused-landing-is-told-as-a-race|    if landing\.refused:|    if False:|def=_unmoved
