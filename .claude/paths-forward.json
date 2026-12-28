@@ -36153,23 +36153,25 @@
     {
       "symbol": "W1657",
       "title": "The disk cache is bounded by bazel's own GC: --experimental_disk_cache_gc_max_size and _max_age are set in the shared bazelrc from a size the host's free space and the cache's measured hit use derive, not a typed number",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [],
-      "blocked_on": [
-        "W1667"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Compute the proposed --experimental_disk_cache_gc_max_size and _max_age from df of the cache's filesystem and the cache's hit use (a small reader), then draft the .bazelrc change as a patch under .claude/design/ for the operator, per the draft-policy-grants ruling, and block this card on 'operator: act apply it'.",
-      "evidence": "2026-11-01T00:40:21Z: 2026-10-31 READ: the edit is to the SHARED BAZELRC, which only the operator edits (standing 1). The derivable part (size from the host's free space and the cache's measured hit use) is mine, the .bazelrc line is the operator's. Still parked behind W1667; not released because the next action is an operator act, not a manifest.",
+      "evidence": "2026-11-01T00:40:21Z: 2026-10-31 READ: the edit is to the SHARED BAZELRC, which only the operator edits (standing 1). The derivable part (size from the host's free space and the cache's measured hit use) is mine, the .bazelrc line is the operator's. Still parked behind W1667; not released because the next action is an operator act, not a manifest. | 2026-12-28T18:46:42Z: 2026-12-28 released from the W1667 parking (unmanifested-baseline paydown): manifest names the one design note it will create, the draft .bazelrc patch for the operator per the draft-policy-grants ruling; the .bazelrc itself is the operator's to apply, so the next step ends in an operator ask.",
       "issued_at": "2026-10-19T01:58:30Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-11-01T00:40:21Z",
-      "ticks_blocked": 256,
+      "last_worked": "2026-12-28T18:46:42Z",
+      "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:L/X:N/S:U/F:K/W:Y",
-      "vector_source": "agent"
+      "vector_source": "agent",
+      "manifest": [
+        ".claude/design/W1657-disk-cache-gc-patch.md"
+      ],
+      "size_class": "small"
     },
     {
       "symbol": "W1659",
@@ -65096,11 +65098,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Read how the hooks test targets declare data (hooks/BUILD.bazel and dag.bzl: GRAPH reads) and write the census as a check: every hooks test that names bazel-bin or a .venv path in its source must have that path among its target's declared data, else it is listed; run it first over the 20-odd files grep finds (test_bin_launchers_argv, test_adopt_launcher, test_probe, test_commit_launcher, test_commit_launcher_fence, test_inbound_launcher_root, test_precommit_build_failure, test_post_commit_census, test_githook_post_commit, test_hook_import_check, test_tool_path, test_presubmit, test_launcher, test_commit_claim, test_work_claims_hook, test_venv_artifact); decide structurally (an AST read of the Path constructions and strings, not a grep), plants first; send github-00 the list",
-      "evidence": "2026-11-20T16:46:02Z: 2026-11-20: FROM github-00 (3), the CLASS: tests whose outcome depends on whether /var/tmp/mtools-staged happens to hold a built bazel-bin/hooks/.venv are a run reading LIVE STATE, not a git state (operator L195318, uuid f1c63e58: 'a git state should be the input to a run'); each must DECLARE the venv as a bazel input (always present, deterministic) or never read it, never 'whatever the last gate left'. This card is the CENSUS: a check listing every hooks test that reads bazel-bin or a .venv path outside its declared inputs; each is a nondeterminism source of this kind. FIRST READ (by grep, not structure): about 20 hooks test files name bazel-bin (test_bin_launchers_argv, test_adopt_launcher, test_probe, test_commit_launcher, test_commit_launcher_fence, test_inbound_launcher_root, test_precommit_build_failure, test_post_commit_census, test_githook_post_commit, test_hook_import_check, test_tool_path, test_presubmit, test_launcher, test_commit_claim, test_work_claims_hook, test_venv_artifact, test_bar_fires) but MANY build a FAKE bazel-bin under tmp_path (hermetic, not live state): only test_venv_artifact (Path.cwd()/bazel-bin, skips when absent) is shown reading the real one in what I read; the rest are NOT read. HELD ON W2819 (it is the work that finds the first member). ESTIMATE as_of 2026-11-20, basis a guess: own cost ~3 attempts and ~2500 CPU-s (an AST check over about 300 hooks test files, plants, a first census); effect: one flip in about 5 gate runs of one cell this stretch; the census shows how many cells share the class. Not read: the structural form. | 2026-11-28T18:09:20Z: 2026-11-28 W3148 (github-82's test, third wave): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f), and this card's own evidence names no refused stack. Edges unchanged: a card that truly waits on this one already holds the edge. Kept by the same test, as working cards with a recorded failure or recurrence: W2636 (cold-start death measured 2026-11-27), W2632, W2640, W2724.",
+      "evidence": "2026-11-20T16:46:02Z: 2026-11-20: FROM github-00 (3), the CLASS: tests whose outcome depends on whether /var/tmp/mtools-staged happens to hold a built bazel-bin/hooks/.venv are a run reading LIVE STATE, not a git state (operator L195318, uuid f1c63e58: 'a git state should be the input to a run'); each must DECLARE the venv as a bazel input (always present, deterministic) or never read it, never 'whatever the last gate left'. This card is the CENSUS: a check listing every hooks test that reads bazel-bin or a .venv path outside its declared inputs; each is a nondeterminism source of this kind. FIRST READ (by grep, not structure): about 20 hooks test files name bazel-bin (test_bin_launchers_argv, test_adopt_launcher, test_probe, test_commit_launcher, test_commit_launcher_fence, test_inbound_launcher_root, test_precommit_build_failure, test_post_commit_census, test_githook_post_commit, test_hook_import_check, test_tool_path, test_presubmit, test_launcher, test_commit_claim, test_work_claims_hook, test_venv_artifact, test_bar_fires) but MANY build a FAKE bazel-bin under tmp_path (hermetic, not live state): only test_venv_artifact (Path.cwd()/bazel-bin, skips when absent) is shown reading the real one in what I read; the rest are NOT read. HELD ON W2819 (it is the work that finds the first member). ESTIMATE as_of 2026-11-20, basis a guess: own cost ~3 attempts and ~2500 CPU-s (an AST check over about 300 hooks test files, plants, a first census); effect: one flip in about 5 gate runs of one cell this stretch; the census shows how many cells share the class. Not read: the structural form. | 2026-11-28T18:09:20Z: 2026-11-28 W3148 (github-82's test, third wave): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f), and this card's own evidence names no refused stack. Edges unchanged: a card that truly waits on this one already holds the edge. Kept by the same test, as working cards with a recorded failure or recurrence: W2636 (cold-start death measured 2026-11-27), W2632, W2640, W2724. | 2026-12-28T17:37:59Z: 2026-12-28 related to luthen-observability:W4734 (claimed by W3260).",
       "issued_at": "2026-11-20T16:45:49Z",
       "minted_during": "interrupt",
       "caused_by": "W2819",
-      "last_worked": "2026-11-28T18:09:20Z",
+      "last_worked": "2026-12-28T17:37:59Z",
       "ticks_blocked": 1,
       "completed": null
     },
@@ -74467,8 +74469,6 @@
       ],
       "touches": [],
       "blocked_on": [
-        "W4676",
-        "W4677",
         "W4678"
       ],
       "blocked_kind": "agent",
@@ -74658,7 +74658,8 @@
       "title": "Decide whether luthen's hermetic Guard (run-time refusal of an undeclared read) is drained into a shared reader here, beside W2343's AST check and drop-a-label witness",
       "status": "blocked",
       "enables": [
-        "nemik:W2745"
+        "nemik:W2745",
+        "luthen-observability:W4734"
       ],
       "touches": [
         "hooks",
@@ -74670,11 +74671,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "2026-12-23T05:37:59Z: 2026-12-23 DECISION (read luthen-observability checks/unit_tests.py, Guard at line 204, read-only): YES, drain it, as a third layer beside W2343's AST check and W2012's drop-a-label witness, not a replacement for either. Why: the Guard is an audit hook that refuses at run time every touch of state the test did not declare, recording the touch even when the code under test swallows the error; the AST walk is a proxy that misses a resolve() reached through a variable and os.path.realpath (github-14's caution 2), and the witness tests the property on a sample only; the Guard covers the whole run. Fit: its inputs are runfiles, the live checkout, scratch and system roots, which bazel's test environment already names (the linux-sandbox hides /bin /usr /lib mounts but leaves the source tree reachable by an absolute path, W2343's measured gap). Coupling read: arm(tool_args) builds it from luthen's runner arguments, so the contract is what must be specified before porting. Cost named: it is 260+ lines with per-thread state and a host-waived race (R908), so the port carries luthen's cases as its witnesses (W4305). The standing ruling that substrate drains wholesale (no wait for a second consumer) applies: three consumers here (luthen, nemik W2046, mtools). Children: W4304 (the input contract), W4305 (the port). The measurement of absolute() inside a gate action stays W2531. No commit: decision and atomization.",
+      "evidence": "2026-12-23T05:37:59Z: 2026-12-23 DECISION (read luthen-observability checks/unit_tests.py, Guard at line 204, read-only): YES, drain it, as a third layer beside W2343's AST check and W2012's drop-a-label witness, not a replacement for either. Why: the Guard is an audit hook that refuses at run time every touch of state the test did not declare, recording the touch even when the code under test swallows the error; the AST walk is a proxy that misses a resolve() reached through a variable and os.path.realpath (github-14's caution 2), and the witness tests the property on a sample only; the Guard covers the whole run. Fit: its inputs are runfiles, the live checkout, scratch and system roots, which bazel's test environment already names (the linux-sandbox hides /bin /usr /lib mounts but leaves the source tree reachable by an absolute path, W2343's measured gap). Coupling read: arm(tool_args) builds it from luthen's runner arguments, so the contract is what must be specified before porting. Cost named: it is 260+ lines with per-thread state and a host-waived race (R908), so the port carries luthen's cases as its witnesses (W4305). The standing ruling that substrate drains wholesale (no wait for a second consumer) applies: three consumers here (luthen, nemik W2046, mtools). Children: W4304 (the input contract), W4305 (the port). The measurement of absolute() inside a gate action stays W2531. No commit: decision and atomization. | 2026-12-28T17:37:58Z: 2026-12-28 claims luthen-observability:W4734 (one fleet checker for every file a test reads is in its declared data): the same decision, whether luthen's hermetic Guard or an AST check becomes the shared reader here; W2820 is this repo's own census half for hooks. Still blocked on W4304 and W4305.",
       "issued_at": "2026-11-29T14:53:12Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2745",
-      "last_worked": "2026-12-23T05:37:59Z",
+      "last_worked": "2026-12-28T17:37:58Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -93730,15 +93731,13 @@
     {
       "symbol": "W4250",
       "title": "hooks: every test states its checks through mikemol.expect via the assert-expect verb, and the tests/* assert ignore goes (1 counted to 0)",
-      "status": "blocked",
+      "status": "ready",
       "enables": [
         "W4186"
       ],
       "touches": [],
-      "blocked_on": [
-        "W4336"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "",
       "evidence": "",
       "issued_at": "2026-12-22T21:05:35Z",
@@ -95461,21 +95460,21 @@
     {
       "symbol": "W4336",
       "title": "hooks: the remaining test files, about 300 of them, state their checks through mikemol.expect in batches of about 30, and the tests/* assert ignore goes (1 counted to 0)",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4250"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-28T02:12:20Z: 2026-12-27 measured on a scratch extract off 403c44778: the assert-expect verb plus four post-passes (boolean holds, ruff fix and format, a stored set of hand fixes) leave all 326 files with asserts ruff-clean and format-clean, 30 of them converted by hand where the verb refused (Optional narrowing, loader specs, string messages). Whole-suite pytest on the converted tree is running. Four batches of about 54 files then land through stack E. | 2026-12-28T02:52:06Z: 2026-12-27 measured on the scratch extract: every one of 328 hooks test files run in its own pytest on the converted tree, then each non-green file against its main version. test_bar_fires (1 failing) and test_standing_stop_launcher (1 failing) fail the same way on main, and the conversion makes one more test of test_bar_fires pass; test_domain_witness_concurrency hung after conversion because the verb made an assert message eager (run.wait() ran on every call), repaired by hand to a conditional message, 2 passed in 0.13 s. 327 files differ from main, none new. The plants table pin for test_worktreereap_remove is updated and its patterns matched once each. Not yet cut into entries: the batch split, and the plants verdicts rerun. | 2026-12-28T03:46:07Z: 2026-12-27 batch plan, from the verb run on main's own tests: 296 files the verb writes alone, 30 it rejects or refuses (hand), 327 files differ in all. Four batches, the 30 hand files first then the rest in name order, 82, 82, 82 and 81 files, the three files that share the plants pin (test_worktreereap_remove, its plants table and its run test) kept in one batch. Open for the stack: with W4676, W4677 and the final glob entry that is seven entries against the six-entry cap, so either the fall entry rides in the last batch or two batches merge, to be settled with the host before the cut. | 2026-12-28T06:58:46Z: 2026-12-28 E tree refreshed onto stack C's tip (6c482f968): only four hooks test files moved since the 403c447 base, test_stackfreeze (hand: its two helpers narrow with instance(x, list)), test_commit_freeze_from, test_submit_problem and the new test_stackfreeze_chain (61 asserts, hand: the same narrowing at 5 sites). All four reconverted, ruff and format clean, 55 pass plain and with git config nulled, the same 55 as C's originals, scan_msgs finds no eager-message hit. With the tests/* assert glob removed from hooks pyproject, ruff check passes on all 335 test files. E now converts 328 files in 4 batches plus the glob entry; with W4676 and W4677 that is 7 entries against the cap of six, to settle with the host before the cut. | 2026-12-28T07:16:36Z: 2026-12-28 E cut as five entries on C's tip fold-5d (host ruling, 5-entry form): e-w4676 69fe33e11, e-w4677 1ea2e41b5, e-batch1 0f4163a07 (110 files, hand-fixed first, plants-pin trio together, pin names converted device 8f840ae8), e-batch2 12f099090 (109), e-batch3 b45d5cb03 (109 plus hooks pyproject tests/* assert entry deleted, test_bar_fires P-arm flipped to refused-in-tests, bib by gen-warrants prune). Asserts 7468 to 4 text hits. Pairing hooks 3036 functions 0 findings, ruff clean on 335 test files with the glob gone, check-guards pace and shard no refusal, importdag and mutants_gen fresh. Found on the way: C's fold-5c left two new tests unwarranted (pairing 2 findings), fixed as fold-5d. Not done: plants real verdicts re-run.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T02:12:20Z: 2026-12-27 measured on a scratch extract off 403c44778: the assert-expect verb plus four post-passes (boolean holds, ruff fix and format, a stored set of hand fixes) leave all 326 files with asserts ruff-clean and format-clean, 30 of them converted by hand where the verb refused (Optional narrowing, loader specs, string messages). Whole-suite pytest on the converted tree is running. Four batches of about 54 files then land through stack E. | 2026-12-28T02:52:06Z: 2026-12-27 measured on the scratch extract: every one of 328 hooks test files run in its own pytest on the converted tree, then each non-green file against its main version. test_bar_fires (1 failing) and test_standing_stop_launcher (1 failing) fail the same way on main, and the conversion makes one more test of test_bar_fires pass; test_domain_witness_concurrency hung after conversion because the verb made an assert message eager (run.wait() ran on every call), repaired by hand to a conditional message, 2 passed in 0.13 s. 327 files differ from main, none new. The plants table pin for test_worktreereap_remove is updated and its patterns matched once each. Not yet cut into entries: the batch split, and the plants verdicts rerun. | 2026-12-28T03:46:07Z: 2026-12-27 batch plan, from the verb run on main's own tests: 296 files the verb writes alone, 30 it rejects or refuses (hand), 327 files differ in all. Four batches, the 30 hand files first then the rest in name order, 82, 82, 82 and 81 files, the three files that share the plants pin (test_worktreereap_remove, its plants table and its run test) kept in one batch. Open for the stack: with W4676, W4677 and the final glob entry that is seven entries against the six-entry cap, so either the fall entry rides in the last batch or two batches merge, to be settled with the host before the cut. | 2026-12-28T06:58:46Z: 2026-12-28 E tree refreshed onto stack C's tip (6c482f968): only four hooks test files moved since the 403c447 base, test_stackfreeze (hand: its two helpers narrow with instance(x, list)), test_commit_freeze_from, test_submit_problem and the new test_stackfreeze_chain (61 asserts, hand: the same narrowing at 5 sites). All four reconverted, ruff and format clean, 55 pass plain and with git config nulled, the same 55 as C's originals, scan_msgs finds no eager-message hit. With the tests/* assert glob removed from hooks pyproject, ruff check passes on all 335 test files. E now converts 328 files in 4 batches plus the glob entry; with W4676 and W4677 that is 7 entries against the cap of six, to settle with the host before the cut. | 2026-12-28T07:16:36Z: 2026-12-28 E cut as five entries on C's tip fold-5d (host ruling, 5-entry form): e-w4676 69fe33e11, e-w4677 1ea2e41b5, e-batch1 0f4163a07 (110 files, hand-fixed first, plants-pin trio together, pin names converted device 8f840ae8), e-batch2 12f099090 (109), e-batch3 b45d5cb03 (109 plus hooks pyproject tests/* assert entry deleted, test_bar_fires P-arm flipped to refused-in-tests, bib by gen-warrants prune). Asserts 7468 to 4 text hits. Pairing hooks 3036 functions 0 findings, ruff clean on 335 test files with the glob gone, check-guards pace and shard no refusal, importdag and mutants_gen fresh. Found on the way: C's fold-5c left two new tests unwarranted (pairing 2 findings), fixed as fold-5d. Not done: plants real verdicts re-run. | 2026-12-28T18:42:47Z: 2026-12-28 LANDED on origin main in the E stack as efe72a0c8 (batch 1), 71699a206 (batch 2) and c0c4779d5 (batch 3; hooks' tests/* assert exemption goes); gate invocation 600df4ed-083b-4d85-859b-89dc84eb900f; entry trees equal the reviewed trees (the tip differs only in the queue and ledger).",
       "issued_at": "2026-12-23T17:10:19Z",
       "minted_during": "interrupt",
       "caused_by": "W4250",
-      "last_worked": "2026-12-28T07:16:36Z",
+      "last_worked": "2026-12-28T18:42:47Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261228T184247Z"
     },
     {
       "symbol": "W4337",
@@ -102096,7 +102095,7 @@
     {
       "symbol": "W4676",
       "title": "W2724 WAIT arm slice 2: land review/w3251-s2 (template config byte equality under a hostile caller) recut onto current main",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3251"
       ],
@@ -102105,18 +102104,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "review/w3251-s2 33f10c6e6 still exists (git for-each-ref --contains) and was approved by github-67 on 2026-12-10 but is not on main. It is cumulative over slice 1 (landed as 47c593027), so first diff 33f10c6e6 against 47c593027 for the slice-2 content alone, replay that onto current main with git replay, run the device test modules in an extract and name the paths. Send it as a wip ref for the next stack, beside a paydown entry.",
-      "evidence": "2026-12-27T00:12:09Z: 2026-12-26: read first. review/w3251-s2 33f10c6e6 has parent f497d6f8 (on main) and is cumulative over slice 1, and main's copy of hooks/tests/test_worktreereap_remove.py has moved past it (the expect import, the reaped-daemon tests), so a git replay would revert main's later work. Replayed by content: diff of main against 33f10c6e6 for that file shows the slice-2 addition is one block (the _Hermetic protocol, _config_built_under, _leaking, _hostile and two tests); only that block went into main's file. refs/wip/w4676-r1 701c09707 tree 92acc871, parent fce4d0bc6, 2 paths: hooks/tests/test_worktreereap_remove.py and hooks/warrants.bib (2 warrants appended by gen-warrants; main already carries the other warrants the old commit added). Checked in an extract of main: the 3 new test cases pass, the whole file 38 passed in 47.6 s, ruff and format clean, pairing hooks 2984 functions 0 findings, mutants_gen --check clean. hooks/tests/instruments/worktreereap_remove_findings.py already names the template test. Not run: bazel, the gate, the instrument itself. Shares hooks/warrants.bib so it takes a hooks stack of its own with a fall. | 2026-12-27T00:13:09Z: 2026-12-26 host verdict: refs/wip/w4676-r1 701c0970 PASS (only the slice-2 block placed into main's file, 92 test lines plus 2 generated warrants, whole file 38 of 38 on main's extract). Takes its own hooks stack with a fall, after the queued ones. | 2026-12-27T01:16:10Z: 2026-12-27 CORRECTION to my 2026-12-26 entry, which said the whole file 38 of 38 green: that ran only the device's own file. The plant table pins the device's test module by blob (PINNED_BLOB, and _PINNED in test_worktreereap_remove_run.py), so r1 (701c09707) fails test_the_table_is_pinned_to_the_device_test_it_was_built_against, test_the_pin_is_checked_before_any_suite_runs, the cited-label check (P2c and P2d have no row) and the findings table (four slice-2 names now defined: move it to tests); the gate would have gone red. Found while running W4677's tests. Recut as refs/wip/w4676-r2 7c0969fd3 tree f6b62d6c: pin to 898a1574 in both copies, P2c and P2d into INTERNAL (the new tests plant them inside themselves), the two slice-2 names moved to tests in the findings table, and the findings test builds its own pending finding. All six worktreereap_remove test files 111 passed in the extract; pairing 2984/0; mutants_gen clean; not run: bazel, the plant shards (all five rerun in the gate; expected verdicts unchanged and not re-measured). Sent to the host for a second verdict. | 2026-12-27T01:17:22Z: 2026-12-27 host verdict: refs/wip/w4676-r2 7c0969fd PASS (pin moved in both copies, P2c and P2d in INTERNAL, two slice-2 rows moved to tests, findings test builds its own pending case). Host: a PASS on r1 missed the pin too; for a file an instrument pins, the instrument's tests are part of the change's checks (now in W4678's next step). LANDING: W4676 and W4677 share five paths (test module, warrants.bib, both instruments, the run test), so until W4145 r3 lands (freeze from the tip) they land as ONE folded entry on W4677 r2's tree, the body naming both links, in their own hooks stack with a fall. All five plant shards rerun in that gate; quote their verdicts from it. | 2026-12-27T01:18:32Z: 2026-12-27 folded entry cut as refs/wip/w4676-fold-1 2b806c2d9 tree aa9abf68 (parent fce4d0bc6; same tree as w4677-r2; 6 paths; stack file stack_w4676_fold.json in the session scratch). Guards via the extract's commit_kata: shard no refusal; pace REFUSES (stack lowers none of the owed ratchets; hooks/pyproject.toml owes 7, W4186). Not submitted. Needs a paydown entry of its own (host asked 2026-12-27 for a fall). Asked the host which fall supplies it.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-27T00:12:09Z: 2026-12-26: read first. review/w3251-s2 33f10c6e6 has parent f497d6f8 (on main) and is cumulative over slice 1, and main's copy of hooks/tests/test_worktreereap_remove.py has moved past it (the expect import, the reaped-daemon tests), so a git replay would revert main's later work. Replayed by content: diff of main against 33f10c6e6 for that file shows the slice-2 addition is one block (the _Hermetic protocol, _config_built_under, _leaking, _hostile and two tests); only that block went into main's file. refs/wip/w4676-r1 701c09707 tree 92acc871, parent fce4d0bc6, 2 paths: hooks/tests/test_worktreereap_remove.py and hooks/warrants.bib (2 warrants appended by gen-warrants; main already carries the other warrants the old commit added). Checked in an extract of main: the 3 new test cases pass, the whole file 38 passed in 47.6 s, ruff and format clean, pairing hooks 2984 functions 0 findings, mutants_gen --check clean. hooks/tests/instruments/worktreereap_remove_findings.py already names the template test. Not run: bazel, the gate, the instrument itself. Shares hooks/warrants.bib so it takes a hooks stack of its own with a fall. | 2026-12-27T00:13:09Z: 2026-12-26 host verdict: refs/wip/w4676-r1 701c0970 PASS (only the slice-2 block placed into main's file, 92 test lines plus 2 generated warrants, whole file 38 of 38 on main's extract). Takes its own hooks stack with a fall, after the queued ones. | 2026-12-27T01:16:10Z: 2026-12-27 CORRECTION to my 2026-12-26 entry, which said the whole file 38 of 38 green: that ran only the device's own file. The plant table pins the device's test module by blob (PINNED_BLOB, and _PINNED in test_worktreereap_remove_run.py), so r1 (701c09707) fails test_the_table_is_pinned_to_the_device_test_it_was_built_against, test_the_pin_is_checked_before_any_suite_runs, the cited-label check (P2c and P2d have no row) and the findings table (four slice-2 names now defined: move it to tests); the gate would have gone red. Found while running W4677's tests. Recut as refs/wip/w4676-r2 7c0969fd3 tree f6b62d6c: pin to 898a1574 in both copies, P2c and P2d into INTERNAL (the new tests plant them inside themselves), the two slice-2 names moved to tests in the findings table, and the findings test builds its own pending finding. All six worktreereap_remove test files 111 passed in the extract; pairing 2984/0; mutants_gen clean; not run: bazel, the plant shards (all five rerun in the gate; expected verdicts unchanged and not re-measured). Sent to the host for a second verdict. | 2026-12-27T01:17:22Z: 2026-12-27 host verdict: refs/wip/w4676-r2 7c0969fd PASS (pin moved in both copies, P2c and P2d in INTERNAL, two slice-2 rows moved to tests, findings test builds its own pending case). Host: a PASS on r1 missed the pin too; for a file an instrument pins, the instrument's tests are part of the change's checks (now in W4678's next step). LANDING: W4676 and W4677 share five paths (test module, warrants.bib, both instruments, the run test), so until W4145 r3 lands (freeze from the tip) they land as ONE folded entry on W4677 r2's tree, the body naming both links, in their own hooks stack with a fall. All five plant shards rerun in that gate; quote their verdicts from it. | 2026-12-27T01:18:32Z: 2026-12-27 folded entry cut as refs/wip/w4676-fold-1 2b806c2d9 tree aa9abf68 (parent fce4d0bc6; same tree as w4677-r2; 6 paths; stack file stack_w4676_fold.json in the session scratch). Guards via the extract's commit_kata: shard no refusal; pace REFUSES (stack lowers none of the owed ratchets; hooks/pyproject.toml owes 7, W4186). Not submitted. Needs a paydown entry of its own (host asked 2026-12-27 for a fall). Asked the host which fall supplies it. | 2026-12-28T18:42:45Z: 2026-12-28 LANDED on origin main as 4f646d613 in the E stack (gate invocation 600df4ed-083b-4d85-859b-89dc84eb900f, six entries, tip c0c4779d5); entry tree equals the reviewed tree.",
       "issued_at": "2026-12-26T08:51:28Z",
       "minted_during": "interrupt",
       "caused_by": "W3251",
-      "last_worked": "2026-12-27T01:18:32Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-28T18:42:45Z",
+      "ticks_blocked": 0,
+      "completed": "20261228T184245Z"
     },
     {
       "symbol": "W4677",
       "title": "W2724 WAIT arm slice 5: the _set_subreaper docstring and its refusal message say what the call does and what a refusal means",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W3251"
       ],
@@ -102125,13 +102125,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read _set_subreaper in hooks/tests/test_worktreereap_remove.py (git grep -n _set_subreaper hooks) and its docstring and refusal message; say in them what prctl PR_SET_CHILD_SUBREAPER does for the test and that a refused call fails the test rather than reading as a subreaper (see W4557 for the same defect in fence proctree). Test: the message names the errno.",
-      "evidence": "2026-12-27T01:01:47Z: 2026-12-27: built as refs/wip/w4677-r1 89486149f tree 6960fab3, ONE commit on top of refs/wip/w4676-r1 701c09707 (same file and warrants.bib, so the same hooks stack, second entry). Read first: the docstring said the subreaper flag makes what the device started exactly the test's children; the test's own bystander tests (W3503) show it is a superset, and the call was a bare assert on the prctl result. Changed: the docstring says the test adopts the orphans its tree leaves, that its children are a superset of the device's, and that a refusal fails the test; the assert names the flag, the errno number and name and its text. One new test (test_a_refused_subreaper_call_fails_the_test_naming_the_errno) replaces the prctl with one that sets EPERM and answers -1, then reads the failure. Checked in an extract of main plus W4676: whole test file 39 passed in 257 s; ruff and format clean (a Raises section was refused by ruff for an assert, so the sentence is prose); pairing hooks 2985 functions 0 findings; one warrant appended. Not run: a red run of the new test on the old function (reasoned: the old bare assert carries no text, so the flag name is absent), bazel, the instrument. NOTE for the instrument at hooks/tests/instruments/worktreereap_remove_findings.py: its R510 C-stale-docs finding still says slice 5 owns this docstring; I did not edit it (a separate file), so it needs a look once this lands. | 2026-12-27T01:16:13Z: 2026-12-27 host REVISE of r1 (two points) answered by refs/wip/w4677-r2 ac358957b tree aa9abf68, one commit on w4676-r2 7c0969fd3. (1) Red first: the new test against the old bare assert fails on its first check: assert 'PR_SET_CHILD_SUBREAPER' in 'assert -1 == 0 where -1 = _PRCTL(36, 1, 0, 0, 0)' (the later errno checks are not reached on the old code). (2) The findings table's R510 C-stale-docs row now answers by the new test and by the absent phrase, citing W4677, card dropped; the plant table pin and the run test's pin move to 172bc3e7, since the device file changed (this is also what W4676 r1 had missed; see W4676). Checked: six worktreereap_remove test files 112 passed, ruff, pairing 2985/0. Not run: bazel, the plant shards. Sent to the host. | 2026-12-27T01:17:25Z: 2026-12-27 host verdict: refs/wip/w4677-r2 ac358957 PASS (red first on the old bare assert, R510 settled with the old sentence held absent and W4677 cited). Lands folded with W4676 r2 as one entry on W4677 r2's tree; see W4676.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-27T01:01:47Z: 2026-12-27: built as refs/wip/w4677-r1 89486149f tree 6960fab3, ONE commit on top of refs/wip/w4676-r1 701c09707 (same file and warrants.bib, so the same hooks stack, second entry). Read first: the docstring said the subreaper flag makes what the device started exactly the test's children; the test's own bystander tests (W3503) show it is a superset, and the call was a bare assert on the prctl result. Changed: the docstring says the test adopts the orphans its tree leaves, that its children are a superset of the device's, and that a refusal fails the test; the assert names the flag, the errno number and name and its text. One new test (test_a_refused_subreaper_call_fails_the_test_naming_the_errno) replaces the prctl with one that sets EPERM and answers -1, then reads the failure. Checked in an extract of main plus W4676: whole test file 39 passed in 257 s; ruff and format clean (a Raises section was refused by ruff for an assert, so the sentence is prose); pairing hooks 2985 functions 0 findings; one warrant appended. Not run: a red run of the new test on the old function (reasoned: the old bare assert carries no text, so the flag name is absent), bazel, the instrument. NOTE for the instrument at hooks/tests/instruments/worktreereap_remove_findings.py: its R510 C-stale-docs finding still says slice 5 owns this docstring; I did not edit it (a separate file), so it needs a look once this lands. | 2026-12-27T01:16:13Z: 2026-12-27 host REVISE of r1 (two points) answered by refs/wip/w4677-r2 ac358957b tree aa9abf68, one commit on w4676-r2 7c0969fd3. (1) Red first: the new test against the old bare assert fails on its first check: assert 'PR_SET_CHILD_SUBREAPER' in 'assert -1 == 0 where -1 = _PRCTL(36, 1, 0, 0, 0)' (the later errno checks are not reached on the old code). (2) The findings table's R510 C-stale-docs row now answers by the new test and by the absent phrase, citing W4677, card dropped; the plant table pin and the run test's pin move to 172bc3e7, since the device file changed (this is also what W4676 r1 had missed; see W4676). Checked: six worktreereap_remove test files 112 passed, ruff, pairing 2985/0. Not run: bazel, the plant shards. Sent to the host. | 2026-12-27T01:17:25Z: 2026-12-27 host verdict: refs/wip/w4677-r2 ac358957 PASS (red first on the old bare assert, R510 settled with the old sentence held absent and W4677 cited). Lands folded with W4676 r2 as one entry on W4677 r2's tree; see W4676. | 2026-12-28T18:42:46Z: 2026-12-28 LANDED on origin main as 42753abd7 in the E stack (gate invocation 600df4ed-083b-4d85-859b-89dc84eb900f, six entries, tip c0c4779d5); entry tree equals the reviewed tree.",
       "issued_at": "2026-12-26T08:51:28Z",
       "minted_during": "interrupt",
       "caused_by": "W3251",
-      "last_worked": "2026-12-27T01:17:25Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-28T18:42:46Z",
+      "ticks_blocked": 0,
+      "completed": "20261228T184246Z"
     },
     {
       "symbol": "W4678",
@@ -104800,7 +104801,6 @@
         "W4245",
         "W4246",
         "W4248",
-        "W4336",
         "W4820"
       ],
       "blocked_kind": "agent",
@@ -105846,11 +105846,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Run gen-warrants --write --refresh hooks bar_fires=bar-fires on a tree after W4336 lands, read the nine claim diffs, cut them as their own entry",
-      "evidence": "",
+      "evidence": "2026-12-28T18:42:48Z: 2026-12-28 E landed (c0c4779d5): the nine bar_fires claims may now be refreshed with --refresh; before this they were not.",
       "issued_at": "2026-12-28T07:21:30Z",
       "minted_during": "interrupt",
       "caused_by": "W4336",
-      "last_worked": null,
+      "last_worked": "2026-12-28T18:42:48Z",
       "ticks_blocked": 0
     },
     {
@@ -106054,7 +106054,7 @@
     {
       "symbol": "W4878",
       "title": "test_bar_fires' two population walks read the expect spelling holds(not NAME), so hooks' converted tests still feed them",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4336"
       ],
@@ -106064,14 +106064,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Hermetic run db2f7438 on the E tip: //hooks:test_bar_fires fails at needed(forward) with the forward walk empty, because _population_negatives and _population_negatives_by_binding match only assert not NAME, E converts hooks tests so assert not goes 652 to 0 (all asserts 7460 to 4), and the sandbox holds only hooks tests (the cheap leg passes only because other dists still hold asserts). Make both walks also match a holds(not NAME) call with the same bound-from-derivation rule, keep the by-name equality arm, add a test with both spellings and declared mutants for each walk; then read the root floor (rules_py vacuity_floor.py reads assert not NAME over the union, find which target runs it and its FLOOR) and say whether E drops the count under it; cut as the first entry of E.",
-      "evidence": "2026-12-28T14:13:53Z: 2026-12-28 cut: wip refs w4878-r1 (6 paths: test_bar_fires walks via one negated-names definition, rules_py suite_check population_negatives and guarded, graph, warrants, tests) now re-chained as m-w4878 b07ebf7fa on the fixed F2 tip. Run: the new test fails with the holds branch disabled; the agreement arm fails on the old E tip and passes on the new one in a hooks-only corpus (the sandbox's shape); vacuity_floor.py reads 33 at floor 10 on the new E tip and 6 on the old; check_guarded finds nothing unguarded in any dist. Not run: the hermetic targets.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T14:13:53Z: 2026-12-28 cut: wip refs w4878-r1 (6 paths: test_bar_fires walks via one negated-names definition, rules_py suite_check population_negatives and guarded, graph, warrants, tests) now re-chained as m-w4878 b07ebf7fa on the fixed F2 tip. Run: the new test fails with the holds branch disabled; the agreement arm fails on the old E tip and passes on the new one in a hooks-only corpus (the sandbox's shape); vacuity_floor.py reads 33 at floor 10 on the new E tip and 6 on the old; check_guarded finds nothing unguarded in any dist. Not run: the hermetic targets. | 2026-12-28T18:42:44Z: 2026-12-28 LANDED on origin main as 238282d54 in the E stack (gate invocation 600df4ed-083b-4d85-859b-89dc84eb900f, six entries, tip c0c4779d5); entry tree equals the reviewed tree.",
       "issued_at": "2026-12-28T13:37:57Z",
       "minted_during": "interrupt",
       "caused_by": "W4336",
-      "last_worked": "2026-12-28T14:13:53Z",
+      "last_worked": "2026-12-28T18:42:44Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261228T184244Z"
     },
     {
       "symbol": "W4879",
@@ -106178,7 +106178,7 @@
     {
       "symbol": "W4884",
       "title": "Tests that drive commit_kata's counts give it an env with no store and a HOME under tmp, so no test pushes a gauge to the real store",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W4832"
       ],
@@ -106188,13 +106188,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "READ 2026-12-28 (W4832): commit_kata.track calls commit_gauge.note with the process env; note pushes when binary(env) finds mikemol-otlp (BIN_ENV, PATH, then the mtools checkout's otlp venv) and store_named(env) is true (MIKEMOL_ENDPOINTS set or HOME's endpoints file exists). A test whose fixture repo directory is named repo and whose HOME is the real one therefore pushes repo=repo samples; test_stackrun roots a fixture at tmp_path/repo and test_commit_kata at tmp_path/repo. My own per-file hooks sweeps this session ran with the real HOME, so they may have pushed some. Find every test path that reaches track or note with a real spawn (injected spawn is fine), give them one shared env builder with HOME under tmp and no endpoints variable, and add a test that refuses a real spawn from the suite (a spawn that raises under test). Declared mutants and warrants",
-      "evidence": "",
+      "next_bounded_step": "Build after E lands (it rewrites these files): a shared env builder in the hooks test support with HOME under tmp and no endpoints variable, used by test_guardcheck (line 178) and test_commit_launcher_fence; a test that runs commit_gauge.note with the real spawn and an env whose HOME has no endpoints file and asserts no child starts, and one that asserts a HOME with the file would start one (the control). Declared mutants, warrants. Tell luthen-observability:W4646 which series this ends",
+      "evidence": "2026-12-28T17:59:00Z: 2026-12-28 CENSUS (read at 75da10778): eight hooks test files reach commit_kata entry points (freeze_from, kata, launcher_fence, lease_wait, stack, withdraw, guardcheck, in_gate). None sets MIKEMOL_OTLP_BIN or MIKEMOL_ENDPOINTS, so a push needs only a real HOME with the endpoints file (store_named) and the checkout's mikemol-otlp (binary finds it by PATH or the mtools venv). Most set HOME to tmp (test_commit_lease_wait 91, test_commit_stack 62) or a dummy (test_commit_kata /h), which cannot push. The two that can: test_guardcheck.py:178 keeps the real HOME and PATH into a child, and test_commit_launcher_fence.py reads os.environ; plus any sweep run with the real HOME (mine did). So the fix is narrow: those two files take a tmp HOME, and one test refuses a real spawn.",
       "issued_at": "2026-12-28T16:06:01Z",
       "minted_during": "interrupt",
       "caused_by": "W4832",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-28T17:59:00Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4885",
@@ -106251,11 +106252,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Host ruling 2026-12-28 after E's third refusal (exit table, types, pairing: each a cheap check, each runnable before the slot, each missed by a hand-chosen list). The run before the slot must BE the gate's cheap phase, not a list that copies it. READ 2026-12-28 .githooks/pre-commit: the cheap phase is lines 566 to 915 (prebuild, then per dist the staged-tree, siblings-from-snapshot, build-venv and pytest checks, the warrant pairing over dists, root and atoms, the staged-queue regression check, hooks/sites mutants_gen --check) and ends at 'REFUSED before the suite'; the lander's own lints (mutants, types, graph) run before it. NOTE the prebuild runs bazel build of each dist's .venv, so the mode needs the host's slot or the existing venvs and must say which. Build: a flag (and an env) that makes the hook stop after the cheap phase and print the same verdict line, driven by mikemol-commit against a stack's freeze ref; then mtools first, then nemik's and luthen's landers use it. W4879's list becomes what this mode prints, and W4876's --plan prints it without running. Rank at the top of the cut-wasted-runs cards",
-      "evidence": "",
+      "evidence": "2026-12-28T18:58:34Z: 2026-12-28 design note .claude/design/W4887-cheap-phase-mode.md: the cheap phase is pre-commit 548 to 915 plus the lander's three lints; two tiers, tier 0 (lints, pairing over the gate's own population, queue regressions, sites; no bazel) runnable any time, tier 1 (prebuild of //<dist>:.venv and per-dist pytest) runs the prebuild exactly as the gate does on its own base, so it needs the host's slot, because the venvs are editable installs and a reused stale one is W179's measured failure. The mode prints NOT RUN for what it did not run.",
       "issued_at": "2026-12-28T17:25:33Z",
       "minted_during": "interrupt",
       "caused_by": "W4879",
-      "last_worked": null,
+      "last_worked": "2026-12-28T18:58:34Z",
       "ticks_blocked": 0
     }
   ],
