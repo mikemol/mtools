@@ -9,6 +9,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import runproc, scratch, snapshot
 
@@ -23,7 +24,7 @@ _GIT_FAILED = 128
 
 def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(["git", "-C", str(root), *args])
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -47,10 +48,10 @@ def test_the_index_is_materialized_at_a_fixed_path_and_stamped(tmp_path: Path) -
     tree = snapshot.tree_of(root, working=False)
     with snapshot.Snapshot("repo", space) as snap:
         snap.materialize(root, tree)
-        assert snap.path == space / "repo" / "tree"
-        assert (snap.path / "keep.txt").read_text(encoding="utf-8") == "keep\n"
-        assert snap.stamped() == tree
-    assert len(tree) == _SHA
+        That(snap.path).equals(space / "repo" / "tree")
+        That((snap.path / "keep.txt").read_text(encoding="utf-8")).equals("keep\n")
+        That(snap.stamped()).equals(tree)
+    That(len(tree)).equals(_SHA)
 
 
 def test_a_working_snapshot_sees_uncommitted_work_and_leaves_the_real_index_alone(
@@ -64,10 +65,10 @@ def test_a_working_snapshot_sees_uncommitted_work_and_leaves_the_real_index_alon
     tree = snapshot.tree_of(root, working=True)
     with snapshot.Snapshot("repo", tmp_path / "space") as snap:
         snap.materialize(root, tree)
-        assert (snap.path / "edit.txt").read_text(encoding="utf-8") == "two\n"
-        assert (snap.path / "new.txt").is_file()
-    assert not staged_before
-    assert not _git(root, "diff", "--cached", "--name-only")
+        That((snap.path / "edit.txt").read_text(encoding="utf-8")).equals("two\n")
+        needed((snap.path / "new.txt").is_file())
+    holds(not staged_before)
+    holds(not _git(root, "diff", "--cached", "--name-only"))
 
 
 def test_an_update_writes_and_removes_only_what_changed(tmp_path: Path) -> None:
@@ -83,10 +84,10 @@ def test_an_update_writes_and_removes_only_what_changed(tmp_path: Path) -> None:
         snap.materialize(root, snapshot.tree_of(root, working=True))
         (root / "gone.txt").unlink()
         touched = snap.materialize(root, snapshot.tree_of(root, working=True))
-        assert touched == ["gone.txt"]
-        assert not (snap.path / "gone.txt").exists()
-        assert (snap.path / "edit.txt").read_text(encoding="utf-8") == "two\n"
-        assert (snap.path / "keep.txt").stat().st_ino == kept
+        That(touched).equals(["gone.txt"])
+        holds(not (snap.path / "gone.txt").exists())
+        That((snap.path / "edit.txt").read_text(encoding="utf-8")).equals("two\n")
+        That((snap.path / "keep.txt").stat().st_ino).equals(kept)
 
 
 def test_a_file_lost_from_the_path_is_written_back_though_the_stamp_matches(
@@ -99,10 +100,10 @@ def test_a_file_lost_from_the_path_is_written_back_though_the_stamp_matches(
         snap.materialize(root, tree)
         kept = (snap.path / "keep.txt").stat().st_ino
         (snap.path / "edit.txt").unlink()
-        assert snap.materialize(root, tree) == ["edit.txt"]
-        assert (snap.path / "edit.txt").read_text(encoding="utf-8") == "one\n"
-        assert (snap.path / "keep.txt").stat().st_ino == kept
-        assert snap.materialize(root, tree) == []
+        That(snap.materialize(root, tree)).equals(["edit.txt"])
+        That((snap.path / "edit.txt").read_text(encoding="utf-8")).equals("one\n")
+        That((snap.path / "keep.txt").stat().st_ino).equals(kept)
+        That(snap.materialize(root, tree)).equals([])
 
 
 def test_a_second_writer_cannot_take_the_lock_while_a_run_holds_it(tmp_path: Path) -> None:
@@ -123,26 +124,26 @@ def test_a_command_runs_in_the_snapshot_and_its_status_is_returned(
     """⚑ `-- CMD` runs with the snapshot as its working directory, under the lock."""
     root = _repo(tmp_path)
     monkeypatch.setenv(snapshot.NAMESPACE_ENV, str(tmp_path / "space"))
-    assert snapshot.main([str(root), "--", "test", "-f", "keep.txt"]) == 0
-    assert snapshot.main([str(root), "--", "test", "-f", "absent.txt"]) == 1
-    assert snapshot.main([str(root)]) == 0
-    assert capsys.readouterr().out.strip() == str(tmp_path / "space" / "repo" / "tree")
+    That(snapshot.main([str(root), "--", "test", "-f", "keep.txt"])).equals(0)
+    That(snapshot.main([str(root), "--", "test", "-f", "absent.txt"])).equals(1)
+    That(snapshot.main([str(root)])).equals(0)
+    That(capsys.readouterr().out.strip()).equals(str(tmp_path / "space" / "repo" / "tree"))
 
 
 def test_a_usage_error_is_exit_two(capsys: pytest.CaptureFixture[str]) -> None:
     """⚑ No repo, or two modes, is a usage error and says so."""
-    assert snapshot.main([]) == snapshot.EXIT_USAGE
-    assert snapshot.main(["a", "--index", "--working"]) == snapshot.EXIT_USAGE
-    assert "usage: mikemol-snapshot" in capsys.readouterr().err
+    That(snapshot.main([])).equals(snapshot.EXIT_USAGE)
+    That(snapshot.main(["a", "--index", "--working"])).equals(snapshot.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("usage: mikemol-snapshot")
 
 
 def test_an_unknown_flag_is_a_usage_error_not_a_repository_name(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """⚑ `--help` was read as the repo `~/github/--help` and git failed on it (exit 3)."""
-    assert snapshot.main(["--help"]) == snapshot.EXIT_USAGE
-    assert snapshot.main(["--bogus", "--index"]) == snapshot.EXIT_USAGE
-    assert "usage: mikemol-snapshot" in capsys.readouterr().err
+    That(snapshot.main(["--help"])).equals(snapshot.EXIT_USAGE)
+    That(snapshot.main(["--bogus", "--index"])).equals(snapshot.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("usage: mikemol-snapshot")
 
 
 def test_a_tracked_symlink_is_refused_and_named_not_followed_or_crashed_on(
@@ -164,12 +165,12 @@ def test_a_tracked_symlink_is_refused_and_named_not_followed_or_crashed_on(
     tree = snapshot.tree_of(root, working=False)
     with snapshot.Snapshot("repo", tmp_path / "space") as snap:
         snap.materialize(root, tree)
-        assert (snap.path / "keep.txt").is_file()
-        assert not (snap.path / "link").is_symlink()
-        assert not (snap.path / "link").exists()
-        assert snap.materialize(root, tree) == []
-    assert "tracked symlink not carried (a link is refused, never followed): link\n" in (
-        capsys.readouterr().err
+        needed((snap.path / "keep.txt").is_file())
+        holds(not (snap.path / "link").is_symlink())
+        holds(not (snap.path / "link").exists())
+        That(snap.materialize(root, tree)).equals([])
+    Having(capsys.readouterr().err).contains(
+        "tracked symlink not carried (a link is refused, never followed): link\n"
     )
 
 
@@ -183,9 +184,9 @@ def test_a_command_that_cannot_start_is_exit_three_and_a_command_that_says_127_i
     """
     root = _repo(tmp_path)
     monkeypatch.setenv(snapshot.NAMESPACE_ENV, str(tmp_path / "space"))
-    assert snapshot.main([str(root), "--", "no-such-program-w4048"]) == snapshot.EXIT_NOT_TAKEN
-    assert "mikemol-snapshot: " in capsys.readouterr().err
-    assert snapshot.main([str(root), "--", "sh", "-c", "exit 127"]) == _RAN_AND_SAID_127
+    That(snapshot.main([str(root), "--", "no-such-program-w4048"])).equals(snapshot.EXIT_NOT_TAKEN)
+    Having(capsys.readouterr().err).contains("mikemol-snapshot: ")
+    That(snapshot.main([str(root), "--", "sh", "-c", "exit 127"])).equals(_RAN_AND_SAID_127)
 
 
 def test_a_git_that_fails_or_is_missing_is_exit_three_and_named(
@@ -194,11 +195,11 @@ def test_a_git_that_fails_or_is_missing_is_exit_three_and_named(
     """⚑ W4048: a tree git cannot name is exit 3 with the reason, whether git failed or is gone."""
     root = _repo(tmp_path)
     monkeypatch.setenv(snapshot.NAMESPACE_ENV, str(tmp_path / "space"))
-    assert snapshot.main([str(tmp_path / "nowhere"), "--index"]) == snapshot.EXIT_NOT_TAKEN
-    assert "returned non-zero exit status" in capsys.readouterr().err
+    That(snapshot.main([str(tmp_path / "nowhere"), "--index"])).equals(snapshot.EXIT_NOT_TAKEN)
+    Having(capsys.readouterr().err).contains("returned non-zero exit status")
     monkeypatch.setenv("PATH", str(tmp_path))
-    assert snapshot.main([str(root)]) == snapshot.EXIT_NOT_TAKEN
-    assert "git is not installed" in capsys.readouterr().err
+    That(snapshot.main([str(root)])).equals(snapshot.EXIT_NOT_TAKEN)
+    Having(capsys.readouterr().err).contains("git is not installed")
 
 
 def test_an_archive_git_cannot_make_is_exit_three_and_not_an_empty_tree(
@@ -215,9 +216,9 @@ def test_an_archive_git_cannot_make_is_exit_three_and_not_an_empty_tree(
         return real_bytes(argv, cwd)
 
     monkeypatch.setattr(runproc, "run_bytes", run_bytes)
-    assert snapshot.main([str(root)]) == snapshot.EXIT_NOT_TAKEN
-    assert f"returned non-zero exit status {_GIT_FAILED}" in capsys.readouterr().err
-    assert not (tmp_path / "space" / "repo" / "tree" / "keep.txt").exists()
+    That(snapshot.main([str(root)])).equals(snapshot.EXIT_NOT_TAKEN)
+    Having(capsys.readouterr().err).contains(f"returned non-zero exit status {_GIT_FAILED}")
+    holds(not (tmp_path / "space" / "repo" / "tree" / "keep.txt").exists())
 
 
 def test_every_child_is_started_through_runproc(
@@ -250,5 +251,5 @@ def test_every_child_is_started_through_runproc(
     monkeypatch.setattr(runproc, "run", run)
     monkeypatch.setattr(runproc, "run_bytes", run_bytes)
     monkeypatch.setattr(runproc, "run_in", run_in)
-    assert snapshot.main([str(root), "--", "test", "-f", "keep.txt"]) == 0
-    assert {"run", "archive", "run_in"} <= set(started)
+    That(snapshot.main([str(root), "--", "test", "-f", "keep.txt"])).equals(0)
+    holds({"run", "archive", "run_in"} <= set(started))

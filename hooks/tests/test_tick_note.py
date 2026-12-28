@@ -8,6 +8,8 @@ import json
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks.ticklock import (
     LOCK_STALE_S,
     HostLock,
@@ -59,25 +61,25 @@ def test_a_recorded_holder_reads_as_held_whatever_the_age_of_its_stamp(tmp_path:
         )
     ):
         reading = tick_reading(_queue(tmp_path / f"q{index}.json", record))
-        assert reading.state is TickState.HELD
-        assert reading.who == "github-b3"
+        That(reading.state).is_same(TickState.HELD)
+        That(reading.who).equals("github-b3")
 
 
 def test_a_lock_with_no_holder_reads_as_free(tmp_path: Path) -> None:
     """No holder is a readable fact: FREE, no name, and the line says the lock is free."""
     reading = tick_reading(_queue(tmp_path / "q.json", None))
-    assert reading.state is TickState.FREE
-    assert not reading.who
-    assert "no open tick on demo" in tick_line(reading, REPO)
-    assert "the tick lock is free" in tick_line(reading, REPO)
+    That(reading.state).is_same(TickState.FREE)
+    holds(not reading.who)
+    Having(tick_line(reading, REPO)).contains("no open tick on demo")
+    Having(tick_line(reading, REPO)).contains("the tick lock is free")
 
 
 def test_an_unreadable_queue_is_its_own_state_and_never_no_tick(tmp_path: Path) -> None:
     """A missing queue is an absent reading: UNREAD, said as "not checked", never "no tick"."""
     reading = tick_reading(tmp_path / "no-such-queue.json")
-    assert reading.state is TickState.UNREAD
-    assert "not checked" in tick_line(reading, REPO)
-    assert "no open tick" not in tick_line(reading, REPO)
+    That(reading.state).is_same(TickState.UNREAD)
+    Having(tick_line(reading, REPO)).contains("not checked")
+    Having(tick_line(reading, REPO)).lacks("no open tick")
 
 
 def test_every_state_has_its_own_line(tmp_path: Path) -> None:
@@ -87,15 +89,15 @@ def test_every_state_has_its_own_line(tmp_path: Path) -> None:
         tick_reading(_queue(tmp_path / "b.json", None)),
         tick_reading(tmp_path / "missing.json"),
     )
-    assert {r.state for r in readings} == set(TickState)
+    That({r.state for r in readings}).equals(set(TickState))
     lines = [tick_line(r, REPO) for r in readings]
-    assert len(set(lines)) == len(TickState)
-    assert "held on demo by github-b3" in lines[0]
+    That(len(set(lines))).equals(len(TickState))
+    Having(lines[0]).contains("held on demo by github-b3")
 
 
 def test_the_bound_is_exclusive_at_exactly_the_stale_age() -> None:
     """`fresh`, moved here unchanged: one second under the bound is fresh, the bound is not."""
     under = HostLock("github-b3", _held(LOCK_STALE_S - 1)["taken_at"])
     at = HostLock("github-b3", _held(LOCK_STALE_S)["taken_at"])
-    assert fresh(under, NOW)
-    assert not fresh(at, NOW)
+    needed(fresh(under, NOW))
+    holds(not fresh(at, NOW))

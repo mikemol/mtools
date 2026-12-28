@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import sys
 
+from mikemol.expect import That
+
 from mikemol.hooks import runproc
 
 _WRITES = (
@@ -22,14 +24,14 @@ _EXIT = 3
 def test_the_streams_come_back_as_the_exact_bytes_and_the_status_is_kept() -> None:
     """A carriage return and bytes that are not UTF-8 survive, each stream apart."""
     done = runproc.run_bytes([sys.executable, "-c", _WRITES])
-    assert done.returncode == _EXIT
-    assert done.stdout == b"a\r\nb\xff\xfe\n"
-    assert done.stderr == b"\r\xc3"
+    That(done.returncode).equals(_EXIT)
+    That(done.stdout).equals(b"a\r\nb\xff\xfe\n")
+    That(done.stderr).equals(b"\r\xc3")
 
 
 def test_a_missing_program_is_127_with_a_note_and_no_output() -> None:
     """The result says so, as `run` does, and nothing is raised."""
     done = runproc.run_bytes(["definitely-not-a-program-w2446"])
-    assert done.returncode == runproc.MISSING_PROGRAM
-    assert done.stdout == b""
-    assert done.stderr == b"definitely-not-a-program-w2446: not found"
+    That(done.returncode).equals(runproc.MISSING_PROGRAM)
+    That(done.stdout).equals(b"")
+    That(done.stderr).equals(b"definitely-not-a-program-w2446: not found")

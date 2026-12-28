@@ -11,6 +11,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, needed
 
 from mikemol.hooks import worktreereap as reap
 from mikemol.hooks.commit_kata import run_git_in
@@ -23,7 +24,7 @@ _AT_RISK = 2  # the dirty and the ahead worktree
 
 def _git(root: Path, *argv: str) -> str:
     done = run_git_in([*_IDENT, "-C", str(root), *argv], {}, None)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout.strip()
 
 
@@ -90,14 +91,14 @@ def test_a_dirty_worktrees_saved_commit_holds_its_tracked_and_untracked_work(
     before = _git(wts / "dirty", "status", "--porcelain")
     lines = reap.report(root, saving=True)
     ref = next(line.split("\t")[3] for line in lines if line.startswith(reap.DIRTY))
-    assert ref.startswith("refs/stash-reap/scratch-dirty-")
-    assert _git(root, "show", f"{ref}:f.txt") == "changed"
-    assert _git(root, "show", f"{ref}:new.txt") == "untracked work"
-    assert _git(root, "rev-parse", f"{ref}^") == _git(wts / "dirty", "rev-parse", "HEAD")
+    needed(ref.startswith("refs/stash-reap/scratch-dirty-"))
+    That(_git(root, "show", f"{ref}:f.txt")).equals("changed")
+    That(_git(root, "show", f"{ref}:new.txt")).equals("untracked work")
+    That(_git(root, "rev-parse", f"{ref}^")).equals(_git(wts / "dirty", "rev-parse", "HEAD"))
     # The commit's dates are fixed, so the same work is the same commit and the same ref name.
-    assert _git(root, "log", "-1", "--format=%at %ct", ref) == "0 0"
-    assert _git(wts / "dirty", "status", "--porcelain") == before
-    assert (wts / "dirty" / "new.txt").read_text(encoding="utf-8") == "untracked work\n"
+    That(_git(root, "log", "-1", "--format=%at %ct", ref)).equals("0 0")
+    That(_git(wts / "dirty", "status", "--porcelain")).equals(before)
+    That((wts / "dirty" / "new.txt").read_text(encoding="utf-8")).equals("untracked work\n")
 
 
 def test_an_unmerged_worktrees_ref_is_its_branch_tip(template: Path, tmp_path: Path) -> None:
@@ -105,8 +106,8 @@ def test_an_unmerged_worktrees_ref_is_its_branch_tip(template: Path, tmp_path: P
     root, wts = _prepared(template, tmp_path)
     lines = reap.report(root, saving=True)
     ref = next(line.split("\t")[3] for line in lines if line.startswith(reap.UNMERGED))
-    assert ref.startswith("refs/stash-reap/scratch-ahead-")
-    assert _git(root, "rev-parse", ref) == _git(wts / "ahead", "rev-parse", "HEAD")
+    needed(ref.startswith("refs/stash-reap/scratch-ahead-"))
+    That(_git(root, "rev-parse", ref)).equals(_git(wts / "ahead", "rev-parse", "HEAD"))
 
 
 def test_a_clean_worktree_gets_no_ref_and_nothing_is_removed(
@@ -117,10 +118,10 @@ def test_a_clean_worktree_gets_no_ref_and_nothing_is_removed(
     before = _git(root, "worktree", "list", "--porcelain")
     lines = reap.report(root, saving=True)
     clean = next(line for line in lines if line.startswith(reap.CLEAN))
-    assert clean.count("\t") == _FOUR_FIELDS - 1
-    assert len(_refs(root)) == _AT_RISK
-    assert _git(root, "worktree", "list", "--porcelain") == before
-    assert wts.joinpath("clean").is_dir()
+    That(clean.count("\t")).equals(_FOUR_FIELDS - 1)
+    That(len(_refs(root))).equals(_AT_RISK)
+    That(_git(root, "worktree", "list", "--porcelain")).equals(before)
+    needed(wts.joinpath("clean").is_dir())
 
 
 def test_saving_the_same_work_twice_is_the_same_ref_and_new_work_is_a_new_one(
@@ -131,10 +132,10 @@ def test_saving_the_same_work_twice_is_the_same_ref_and_new_work_is_a_new_one(
     reap.report(root, saving=True)
     first = _refs(root)
     reap.report(root, saving=True)
-    assert _refs(root) == first
+    That(_refs(root)).equals(first)
     (wts / "dirty" / "more.txt").write_text("more\n", encoding="utf-8")
     reap.report(root, saving=True)
-    assert len(_refs(root)) == len(first) + 1
+    That(len(_refs(root))).equals(len(first) + 1)
 
 
 def test_a_worktree_still_new_is_not_saved(template: Path, tmp_path: Path) -> None:
@@ -143,8 +144,8 @@ def test_a_worktree_still_new_is_not_saved(template: Path, tmp_path: Path) -> No
     _git(root, "worktree", "add", "-b", "scratch/a", str(tmp_path / "wts" / "a"))
     (tmp_path / "wts" / "a" / "f.txt").write_text("changed\n", encoding="utf-8")
     lines = reap.report(root, saving=True)
-    assert lines[0].startswith(reap.NEW)
-    assert _refs(root) == []
+    needed(lines[0].startswith(reap.NEW))
+    That(_refs(root)).equals([])
 
 
 def test_a_gone_worktree_with_unmerged_commits_is_kept_by_its_branch_tip(
@@ -161,8 +162,8 @@ def test_a_gone_worktree_with_unmerged_commits_is_kept_by_its_branch_tip(
     folder.rmdir()
     lines = reap.report(root, saving=True)
     kept = [line for line in lines if "scratch/ahead" in line]
-    assert kept[0].startswith(reap.UNMERGED)
-    assert kept[0].split("\t")[3].startswith("refs/stash-reap/scratch-ahead-")
+    needed(kept[0].startswith(reap.UNMERGED))
+    needed(kept[0].split("\t")[3].startswith("refs/stash-reap/scratch-ahead-"))
 
 
 def test_the_command_takes_save_and_prints_the_ref_as_a_fourth_field(
@@ -170,14 +171,14 @@ def test_the_command_takes_save_and_prints_the_ref_as_a_fourth_field(
 ) -> None:
     """`--save REPO` saves; the ref's name is the branch and the commit's sha seven characters."""
     root, _ = _prepared(template, tmp_path)
-    assert reap.main(["--save", str(root)]) == reap.EXIT_OK
+    That(reap.main(["--save", str(root)])).equals(reap.EXIT_OK)
     out = capsys.readouterr().out.splitlines()
     saved = [line.split("\t")[3] for line in out if line.count("\t") == _FOUR_FIELDS]
-    assert len(saved) == _AT_RISK
+    That(len(saved)).equals(_AT_RISK)
     branch = reap.Worktree("/x", "a/b", prunable=False)
-    assert reap.ref_name(branch, "f" * _SHA_LEN).endswith("a-b-fffffff")
+    needed(reap.ref_name(branch, "f" * _SHA_LEN).endswith("a-b-fffffff"))
     detached = reap.Worktree("/x/dir", "", prunable=False)
-    assert reap.ref_name(detached, "0" * _SHA_LEN).endswith("detached-dir-0000000")
+    needed(reap.ref_name(detached, "0" * _SHA_LEN).endswith("detached-dir-0000000"))
 
 
 def test_the_template_and_its_copy_both_have_git_maintenance_switched_off(
@@ -192,5 +193,5 @@ def test_the_template_and_its_copy_both_have_git_maintenance_switched_off(
     """
     copy = _copied(template, tmp_path)
     for repo in (template, copy):
-        assert _git(repo, "config", "--local", "maintenance.auto") == "false"
-        assert _git(repo, "config", "--local", "gc.auto") == "0"
+        That(_git(repo, "config", "--local", "maintenance.auto")).equals("false")
+        That(_git(repo, "config", "--local", "gc.auto")).equals("0")

@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, instance
 
 from mikemol.hooks import runproc, standing_facts
 from mikemol.hooks.standing_facts import (
@@ -48,7 +49,7 @@ def _queue(path: Path, rows: list[dict[str, str | None]]) -> Path:
 def _git(repo: Path, *args: str) -> str:
     git = shutil.which("git") or "git"
     proc = runproc.run([git, "-C", str(repo), *args])
-    assert proc.returncode == 0, proc.stderr
+    That(proc.returncode).equals(0, proc.stderr)
     return proc.stdout
 
 
@@ -72,22 +73,22 @@ def test_held_symbols_are_the_blocked_human_rows(tmp_path: Path) -> None:
             {"symbol": "W3", "status": "ready", "blocked_kind": None},
         ],
     )
-    assert held_symbols(state) == ["W1"]
+    That(held_symbols(state)).equals(["W1"])
 
 
 def test_an_unreadable_queue_is_no_fact(tmp_path: Path) -> None:
     """A missing or malformed queue yields no fact rather than an empty hold list."""
-    assert held_symbols(tmp_path / "absent.json") is None
+    That(held_symbols(tmp_path / "absent.json")).is_same(None)
     bad = tmp_path / "bad.json"
     bad.write_text("{", encoding="utf-8")
-    assert held_symbols(bad) is None
+    That(held_symbols(bad)).is_same(None)
 
 
 def test_staged_paths_are_absolute_and_exclude_unstaged_files(tmp_path: Path) -> None:
     """The staged fact names the index's files as absolute paths, and not an untracked one."""
     repo = _repo(tmp_path)
     top = _git(repo, "rev-parse", "--show-toplevel").strip()
-    assert staged_paths(repo) == [f"{top}/staged.py"]
+    That(staged_paths(repo)).equals([f"{top}/staged.py"])
 
 
 def test_outside_a_repository_there_is_no_staged_fact(
@@ -98,7 +99,7 @@ def test_outside_a_repository_there_is_no_staged_fact(
     plain = tmp_path / "plain"
     plain.mkdir()
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
-    assert staged_paths(plain) is None
+    That(staged_paths(plain)).is_same(None)
 
 
 def test_a_git_that_outlasts_its_bound_is_no_staged_fact_not_a_hang(
@@ -115,7 +116,7 @@ def test_a_git_that_outlasts_its_bound_is_no_staged_fact_not_a_hang(
 
     monkeypatch.setattr("shutil.which", fake_which)
     monkeypatch.setattr(standing_facts, "_GIT_TIMEOUT_S", 0.2)
-    assert staged_paths(tmp_path) is None
+    That(staged_paths(tmp_path)).is_same(None)
 
 
 def test_gather_reads_the_payload_cwd_and_the_project_queue(tmp_path: Path) -> None:
@@ -127,10 +128,10 @@ def test_gather_reads_the_payload_cwd_and_the_project_queue(tmp_path: Path) -> N
         [{"symbol": "W9", "status": "blocked", "blocked_kind": "human"}],
     )
     facts = gather({"cwd": str(repo)}, project)
-    assert facts["queue"] == {"path": str(state), "held": ["W9"]}
+    That(facts["queue"]).equals({"path": str(state), "held": ["W9"]})
     staged = facts["staged"]
-    assert isinstance(staged, list)
-    assert [Path(str(p)).name for p in staged] == ["staged.py"]
+    staged = instance(staged, list)
+    That([Path(str(p)).name for p in staged]).equals(["staged.py"])
 
 
 def test_a_baseline_write_carries_the_files_current_size(tmp_path: Path) -> None:
@@ -139,14 +140,14 @@ def test_a_baseline_write_carries_the_files_current_size(tmp_path: Path) -> None
     keys = ["a:1", "b:2"]
     baseline.write_text("\n\n".join(keys) + "\n", encoding="utf-8")
     write: dict[str, object] = {"tool_name": "Write", "tool_input": {"file_path": str(baseline)}}
-    assert gather(write, tmp_path)["target_lines"] == len(keys)
+    That(gather(write, tmp_path)["target_lines"]).equals(len(keys))
     rubric = str(tmp_path / "rubric.tsv")
     other: dict[str, object] = {"tool_name": "Write", "tool_input": {"file_path": rubric}}
-    assert "target_lines" not in gather(other, tmp_path)
+    Having(gather(other, tmp_path)).lacks("target_lines")
     edit: dict[str, object] = {"tool_name": "Edit", "tool_input": {"file_path": str(baseline)}}
-    assert gather(edit, tmp_path)["target_lines"] == len(keys)
+    That(gather(edit, tmp_path)["target_lines"]).equals(len(keys))
     read: dict[str, object] = {"tool_name": "Read", "tool_input": {"file_path": str(baseline)}}
-    assert "target_lines" not in gather(read, tmp_path)
+    Having(gather(read, tmp_path)).lacks("target_lines")
 
 
 def test_a_baseline_edit_carries_its_path_and_the_declared_rises(tmp_path: Path) -> None:
@@ -159,28 +160,30 @@ def test_a_baseline_edit_carries_its_path_and_the_declared_rises(tmp_path: Path)
     (tmp_path / "rebaselines.json").write_text(doc, encoding="utf-8")
     edit: dict[str, object] = {"tool_name": "Edit", "tool_input": {"file_path": str(baseline)}}
     facts = gather(edit, tmp_path)
-    assert facts["target_rel"] == "mdstruct/ratchet-preview.txt"
-    assert facts["rebaselines"] == [{"ratchet": "mdstruct/ratchet-preview.txt", "old": 1, "new": 2}]
+    That(facts["target_rel"]).equals("mdstruct/ratchet-preview.txt")
+    That(facts["rebaselines"]).equals(
+        [{"ratchet": "mdstruct/ratchet-preview.txt", "old": 1, "new": 2}]
+    )
 
 
 def test_declared_rises_read_absent_empty_malformed_and_unreadable_apart(tmp_path: Path) -> None:
     """No file is no rise; a malformed entry is skipped; an unreadable file is no fact."""
-    assert standing_facts.declared_rises(tmp_path) == []
+    That(standing_facts.declared_rises(tmp_path)).equals([])
     path = tmp_path / "rebaselines.json"
     bad = '{"rebaselines": [{"ratchet": "x", "old": "1", "new": 2}, "junk"]}'
     path.write_text(bad, encoding="utf-8")
-    assert standing_facts.declared_rises(tmp_path) == []
+    That(standing_facts.declared_rises(tmp_path)).equals([])
     path.write_text("{not json", encoding="utf-8")
-    assert standing_facts.declared_rises(tmp_path) is None
+    That(standing_facts.declared_rises(tmp_path)).is_same(None)
     path.write_text('{"ratchet": "x"}', encoding="utf-8")
-    assert standing_facts.declared_rises(tmp_path) is None
+    That(standing_facts.declared_rises(tmp_path)).is_same(None)
     path.write_text('[{"ratchet": "x", "old": 0, "new": 1}]', encoding="utf-8")
-    assert standing_facts.declared_rises(tmp_path) is None
+    That(standing_facts.declared_rises(tmp_path)).is_same(None)
 
 
 def test_an_unwritten_baseline_has_size_zero(tmp_path: Path) -> None:
     """A baseline that does not exist yet measures 0, so any first content is growth."""
-    assert baseline_lines(tmp_path / "ratchet-preview.txt") == 0
+    That(baseline_lines(tmp_path / "ratchet-preview.txt")).equals(0)
 
 
 def _project(tmp_path: Path) -> Path:
@@ -201,7 +204,7 @@ def _launch(stdin: str, project: Path) -> str:
     }
     bash = shutil.which("bash") or "bash"
     proc = runproc.run([bash, str(_LAUNCHER)], env=env, stdin_text=stdin)
-    assert proc.returncode == 0, proc.stderr
+    That(proc.returncode).equals(0, proc.stderr)
     return proc.stdout
 
 
@@ -219,15 +222,15 @@ def test_launcher_feeds_gathered_facts_to_the_policy(tmp_path: Path) -> None:
     """End to end: a staged file's checkout is denied, an unstaged file's is not."""
     repo = _repo(tmp_path)
     project = _project(tmp_path)
-    assert "standing 9:" in _launch(_checkout("staged.py", repo), project)
-    assert "standing 9:" not in _launch(_checkout("loose.py", repo), project)
+    Having(_launch(_checkout("staged.py", repo), project)).contains("standing 9:")
+    Having(_launch(_checkout("loose.py", repo), project)).lacks("standing 9:")
 
 
 def test_launcher_refuses_when_facts_cannot_be_gathered(tmp_path: Path) -> None:
     """A payload the facts step cannot parse is refused, never allowed by an empty decision."""
     out = _launch("not json", _project(tmp_path))
-    assert '"permissionDecision": "deny"' in out
-    assert "facts" in out
+    Having(out).contains('"permissionDecision": "deny"')
+    Having(out).contains("facts")
 
 
 _EMBARGOED = "findings/CENSUS-deps-build-ANALYSIS.md"
@@ -244,24 +247,24 @@ def _embargo_queue(project: Path, embargoes: object) -> Path:
 def test_embargoes_are_read_from_the_queue_field_as_absolute_paths(tmp_path: Path) -> None:
     """W511: each `embargoes` record reaches the facts with its path made absolute."""
     _embargo_queue(tmp_path, [{"path": _EMBARGOED, "reason": "freeze held", "since": "t"}])
-    assert gather({"cwd": str(tmp_path)}, tmp_path)["embargoes"] == [
-        {"path": f"{tmp_path}/{_EMBARGOED}", "rel": _EMBARGOED, "reason": "freeze held"}
-    ]
+    That(gather({"cwd": str(tmp_path)}, tmp_path)["embargoes"]).equals(
+        [{"path": f"{tmp_path}/{_EMBARGOED}", "rel": _EMBARGOED, "reason": "freeze held"}]
+    )
 
 
 def test_a_queue_without_the_field_reads_as_no_embargo(tmp_path: Path) -> None:
     """W511: a readable queue with no `embargoes` is a reading of none: an empty list."""
     _queue(tmp_path / ".claude" / "paths-forward.json", [])
-    assert embargoes(tmp_path / ".claude" / "paths-forward.json", tmp_path) == []
+    That(embargoes(tmp_path / ".claude" / "paths-forward.json", tmp_path)).equals([])
 
 
 def test_an_unreadable_queue_or_malformed_field_is_no_embargo_fact(tmp_path: Path) -> None:
     """W511: a missing queue, or a field that is not a list of records, is absent, not empty."""
-    assert "embargoes" not in gather({"cwd": str(tmp_path)}, tmp_path)
+    Having(gather({"cwd": str(tmp_path)}, tmp_path)).lacks("embargoes")
     state = _embargo_queue(tmp_path, "findings/x.md")
-    assert embargoes(state, tmp_path) is None
+    That(embargoes(state, tmp_path)).is_same(None)
     _embargo_queue(tmp_path, [{"path": "", "reason": "r"}])
-    assert embargoes(state, tmp_path) is None
+    That(embargoes(state, tmp_path)).is_same(None)
 
 
 def test_launcher_denies_an_edit_to_an_embargoed_path(tmp_path: Path) -> None:
@@ -277,5 +280,5 @@ def test_launcher_denies_an_edit_to_an_embargoed_path(tmp_path: Path) -> None:
         }
         return json.dumps(payload)
 
-    assert "standing 6:" in _launch(edit(_EMBARGOED), project)
-    assert "standing 6:" not in _launch(edit("findings/other.md"), project)
+    Having(_launch(edit(_EMBARGOED), project)).contains("standing 6:")
+    Having(_launch(edit("findings/other.md"), project)).lacks("standing 6:")

@@ -26,6 +26,7 @@ import textwrap
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.hooks import runproc
 
@@ -70,7 +71,7 @@ def _git(repo: Path, env: dict[str, str], *args: str) -> str:
     if git is None:
         pytest.skip("git is not installed")
     done = runproc.run([git, "-C", str(repo), *args], env=env)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout
 
 
@@ -156,12 +157,12 @@ def test_a_lone_one_file_stack_lands_through_the_isolated_path(tmp_path: Path) -
     """The real stack command commits the one file with the entry's subject and says it did."""
     repo, env, done = _submit(tmp_path, _NAMING_HOOK)
     said = done.stdout + done.stderr
-    assert done.returncode == 0, said
-    assert "path: isolated" in said
+    That(done.returncode).equals(0, said)
+    Having(said).contains("path: isolated")
     head = _git(repo, env, "rev-parse", "--short", "HEAD").strip()
-    assert f"COMMITTED repo {head}" in done.stdout
-    assert _git(repo, env, "log", "-1", "--format=%s").strip() == _SUBJECT
-    assert _git(repo, env, "show", "HEAD:a.txt") == "two\n"
+    Having(done.stdout).contains(f"COMMITTED repo {head}")
+    That(_git(repo, env, "log", "-1", "--format=%s").strip()).equals(_SUBJECT)
+    That(_git(repo, env, "show", "HEAD:a.txt")).equals("two\n")
 
 
 def test_a_hook_that_does_not_name_the_real_root_refuses_the_stack_and_commits_nothing(
@@ -169,9 +170,9 @@ def test_a_hook_that_does_not_name_the_real_root_refuses_the_stack_and_commits_n
 ) -> None:
     """The control: without MIKEMOL_REAL_ROOT in the tracked hook there is no isolated path."""
     repo, env, done = _submit(tmp_path, _PLAIN_HOOK)
-    assert done.returncode != 0
-    assert "a stack needs the isolated commit path" in done.stdout + done.stderr
-    assert _git(repo, env, "log", "-1", "--format=%s").strip() == "first"
+    That(done.returncode).not_equals(0)
+    Having(done.stdout + done.stderr).contains("a stack needs the isolated commit path")
+    That(_git(repo, env, "log", "-1", "--format=%s").strip()).equals("first")
 
 
 def _held_hook(tmp_path: Path) -> tuple[str, Path, Path]:
@@ -214,7 +215,7 @@ def test_a_stack_sharing_a_file_with_a_held_stack_is_refused_unless_built_on_its
         cwd=repo,
         env=env,
     )
-    assert held.read_text(encoding="utf-8") == "held\n"
+    That(held.read_text(encoding="utf-8")).equals("held\n")
     (repo / "a.txt").write_text("three\n", encoding="utf-8")
     entries: list[dict[str, object]] = [
         {"waypoint": "W2", "subject": "W2 toy: built on HEAD", "paths": ["a.txt"]}
@@ -230,12 +231,12 @@ def test_a_stack_sharing_a_file_with_a_held_stack_is_refused_unless_built_on_its
     release.write_text("go\n", encoding="utf-8")
     done = first.wait(timeout=_TIMEOUT_S)
     said = second.stdout + second.stderr
-    assert second.returncode != 0, said
-    assert "shares 1 file(s) with a stack ahead" in said
-    assert "a.txt" in said
-    assert done.returncode == 0, done.stdout + done.stderr
-    assert _git(repo, env, "show", "HEAD:a.txt") == "two\n"
-    assert _git(repo, env, "log", "-1", "--format=%s").strip() == _SUBJECT
+    That(second.returncode).not_equals(0, said)
+    Having(said).contains("shares 1 file(s) with a stack ahead")
+    Having(said).contains("a.txt")
+    That(done.returncode).equals(0, done.stdout + done.stderr)
+    That(_git(repo, env, "show", "HEAD:a.txt")).equals("two\n")
+    That(_git(repo, env, "log", "-1", "--format=%s").strip()).equals(_SUBJECT)
 
 
 def test_a_stack_built_on_a_held_stacks_bytes_waits_and_lands_in_order(tmp_path: Path) -> None:
@@ -259,7 +260,7 @@ def test_a_stack_built_on_a_held_stacks_bytes_waits_and_lands_in_order(tmp_path:
         cwd=repo,
         env=env,
     )
-    assert held.read_text(encoding="utf-8") == "held\n"
+    That(held.read_text(encoding="utf-8")).equals("held\n")
     (repo / "b.txt").write_text("new\n", encoding="utf-8")
     entries: list[dict[str, object]] = [
         {"waypoint": "W2", "subject": "W2 toy: built on the first", "paths": ["a.txt", "b.txt"]}
@@ -271,16 +272,16 @@ def test_a_stack_built_on_a_held_stacks_bytes_waits_and_lands_in_order(tmp_path:
     )
     release.write_text("go\n", encoding="utf-8")
     one = first.wait(timeout=_TIMEOUT_S)
-    assert held.read_text(encoding="utf-8") == "held\n"
+    That(held.read_text(encoding="utf-8")).equals("held\n")
     release.write_text("go\n", encoding="utf-8")
     two = second.wait(timeout=_TIMEOUT_S)
-    assert one.returncode == 0, one.stdout + one.stderr
-    assert two.returncode == 0, two.stdout + two.stderr
+    That(one.returncode).equals(0, one.stdout + one.stderr)
+    That(two.returncode).equals(0, two.stdout + two.stderr)
     subjects = _git(repo, env, "log", "-2", "--format=%s").splitlines()
-    assert subjects == ["W2 toy: built on the first", _SUBJECT]
-    assert _git(repo, env, "diff", "--name-only", "HEAD~1", "HEAD").split() == ["b.txt"]
-    assert _git(repo, env, "show", "HEAD:a.txt") == "two\n"
-    assert _git(repo, env, "show", "HEAD:b.txt") == "new\n"
+    That(subjects).equals(["W2 toy: built on the first", _SUBJECT])
+    That(_git(repo, env, "diff", "--name-only", "HEAD~1", "HEAD").split()).equals(["b.txt"])
+    That(_git(repo, env, "show", "HEAD:a.txt")).equals("two\n")
+    That(_git(repo, env, "show", "HEAD:b.txt")).equals("new\n")
 
 
 def test_a_stack_submitted_from_a_linked_worktree_is_refused_and_commits_nothing(
@@ -296,7 +297,7 @@ def test_a_stack_submitted_from_a_linked_worktree_is_refused_and_commits_nothing
     argv = [sys.executable, str(runner), str(linked), "--stack", str(_stack(tmp_path))]
     done = runproc.run(argv, cwd=linked, env=env, timeout=_TIMEOUT_S)
     said = done.stdout + done.stderr
-    assert done.returncode != 0, said
-    assert "an undeclared worktree submit" in said
-    assert "mtools:W2103" in said
-    assert _git(repo, env, "log", "-1", "--format=%s").strip() == "first"
+    That(done.returncode).not_equals(0, said)
+    Having(said).contains("an undeclared worktree submit")
+    Having(said).contains("mtools:W2103")
+    That(_git(repo, env, "log", "-1", "--format=%s").strip()).equals("first")

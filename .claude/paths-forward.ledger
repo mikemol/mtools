@@ -13996,3 +13996,25 @@
 2026-12-28T13:37:57Z  interrupt W4878 minted    -         "test_bar_fires' two population walks read the expect spelling holds(not NAME), so hooks' converted tests still feed them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4336
 2026-12-28T13:38:22Z  status W4878 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-28T14:07:32Z  interrupt W4879 minted    -         "A cheap-leg sweep compares reds by failing case id and prints each red case's first assertion line, so a red in both forms cannot pass as the same red"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4846
+2026-12-28T14:50:25Z  interrupt W4880 minted    -         "A ratchet counts functions that return a one-element list literal and also return [], a maybe-result in a list's clothes, from 39 at 9d0e53432 down"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4878
+2026-12-28T15:10:51Z  status W4815 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T15:21:03Z  interrupt W4881 minted    -         "pathsforward exports one status vocabulary, the five statuses and the closed set with the blank case decided once, and eleven modules import it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T15:45:32Z  status W4831 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T15:46:17Z  interrupt W4882 minted    -         "commit_counts gains beat: reap dead holders and return the live counts, or None once the named key is no longer a live holder"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4831
+2026-12-28T15:46:18Z  interrupt W4883 minted    -         "commit_gauge starts a detached watcher at the in-flight transition that pushes both gauges each interval and the reaped counts after a holder dies, then exits"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4831
+2026-12-28T16:05:11Z  status W4832 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:06:01Z  interrupt W4884 minted    -         "Tests that drive commit_kata's counts give it an env with no store and a HOME under tmp, so no test pushes a gauge to the real store"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4832
+2026-12-28T16:06:02Z  interrupt W4885 minted    -         "commit_gauge names the namespace from the repository's declared name, not from the directory that holds the git dir"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4832
+2026-12-28T16:25:10Z  status W4882 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:34:12Z  status W4877 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:34:13Z  status W4867 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:34:14Z  status W4868 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:34:15Z  status W4862 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:34:16Z  status W4846 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:34:17Z  status W4813 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:34:17Z  status W4863 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:34:17Z  status W4865 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:34:18Z  status W4673 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:52:32Z  status W4813 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T16:57:32Z  interrupt W4886 minted    -         "An expect check keeps the narrowing its assert gave, or the assert-expect verb refuses the site and leaves the assert counted, so no converted test reads Any"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4336
+2026-12-28T17:25:33Z  interrupt W4887 minted    -         "The pre-commit has a mode that runs every check before the suite against a given tree and stops, with the gate's own verdict line, and it is the step before every slot"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4879

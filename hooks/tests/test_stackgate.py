@@ -14,6 +14,8 @@ import os
 import threading
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import scratch, stackgate, stackland
 
@@ -57,7 +59,7 @@ def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -106,7 +108,7 @@ def _tip(root: Path) -> str:
     head = _git(root, "rev-parse", "HEAD").strip()
     entries = [stackland.Entry("one\n", ("a.txt",)), stackland.Entry("two\n", ("b.txt",))]
     stack = stackland.build(root, entries, ck.run_git_in, head)
-    assert stack.failed is None
+    That(stack.failed).is_same(None)
     return stack.trees[-1]
 
 
@@ -116,8 +118,8 @@ def test_one_hook_run_sees_the_whole_tip_in_a_worktree_equal_to_the_index(
     """Both stacked edits present, the peer's absent, the index equal, exactly one run."""
     root = _repo(tmp_path, monkeypatch, _HOOK)
     done = stackgate.gate_tip(root, _tip(root), ck.run_git_in, tmp_path / "gate")
-    assert done.returncode == 0, done.stderr
-    assert (root / "runs").read_text(encoding="utf-8") == "run\n"
+    That(done.returncode).equals(0, done.stderr)
+    That((root / "runs").read_text(encoding="utf-8")).equals("run\n")
 
 
 def test_a_refusing_hook_is_returned_as_the_gate_verdict(
@@ -126,8 +128,8 @@ def test_a_refusing_hook_is_returned_as_the_gate_verdict(
     """The control: the same call with a hook that refuses returns its status and its output."""
     root = _repo(tmp_path, monkeypatch, _REFUSING)
     done = stackgate.gate_tip(root, _tip(root), ck.run_git_in, tmp_path / "gate")
-    assert done.returncode != 0
-    assert "refused" in done.stderr
+    That(done.returncode).not_equals(0)
+    Having(done.stderr).contains("refused")
 
 
 def test_a_stray_core_worktree_left_before_the_gate_is_repaired_first(
@@ -139,12 +141,12 @@ def test_a_stray_core_worktree_left_before_the_gate_is_repaired_first(
     gone = tmp_path / "missing" / "tree"
     config = str(root / ".git" / "config")
     code, out = scratch.git_out(["git", "config", "--file", config, "core.worktree", str(gone)])
-    assert code == 0, out
+    That(code).equals(0, out)
     done = stackgate.gate_tip(root, tip, ck.run_git_in, tmp_path / "gate")
-    assert done.returncode == 0, done.stderr
-    assert f"stray core.worktree={gone} removed" in done.stdout
+    That(done.returncode).equals(0, done.stderr)
+    Having(done.stdout).contains(f"stray core.worktree={gone} removed")
     held, _out = scratch.git_out(["git", "config", "--file", config, "core.worktree"])
-    assert held != 0
+    That(held).not_equals(0)
 
 
 # A hook that runs `git init` under the exported GIT_DIR and GIT_WORK_TREE: git then writes
@@ -158,10 +160,10 @@ def test_a_hook_that_inits_under_the_gates_environment_leaves_no_stray_core_work
     """The write is reproduced for real, then removed and said in the verdict's output (W2269)."""
     root = _repo(tmp_path, monkeypatch, _STRAYING)
     done = stackgate.gate_tip(root, _tip(root), ck.run_git_in, tmp_path / "gate")
-    assert done.returncode == 0, done.stderr
-    assert "stray core.worktree=" in done.stdout
+    That(done.returncode).equals(0, done.stderr)
+    Having(done.stdout).contains("stray core.worktree=")
     code, shown = scratch.git_out(["git", "-C", str(root), "config", "--local", "core.worktree"])
-    assert code != 0, shown
+    That(code).not_equals(0, shown)
 
 
 def test_a_second_gate_in_the_same_repository_cannot_replace_the_first_gates_index(
@@ -201,4 +203,4 @@ def test_a_second_gate_in_the_same_repository_cannot_replace_the_first_gates_ind
     (witness / "release").write_text("go\n", encoding="utf-8")
     gate_a.join()
     gate_b.join()
-    assert (witness / "seen").read_text(encoding="utf-8").split() == ["a.txt", "b.txt"]
+    That((witness / "seen").read_text(encoding="utf-8").split()).equals(["a.txt", "b.txt"])

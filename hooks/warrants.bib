@@ -486,12 +486,6 @@
   check   = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_assert_is_refused_in_src}
 }
 
-@misc{hooks-bar-assert-is-permitted-in-tests,
-  section = {bar-fires},
-  claim   = {The P-arm for that scope. `assert` is the test idiom and -O never runs these},
-  check   = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_assert_is_permitted_in_tests}
-}
-
 @misc{hooks-bar-ignore-list-is-exactly-three,
   section = {bar-fires},
   claim   = {THE BAR IS THE MAX, SO IGNORES DO NOT ACCUMULATE. Three entries, each a checker-versus-checker conflict rather than a finding declined --- D203 and D213 are mutually exclusive docstring-style rules and COM812 fights the formatter. A fourth entry appearing without this arm failing is how a bar erodes, one exemption at a time, each defensible alone. A peer carries a fourth (CPY001, deferred for want of a LICENSE); this repo HAS a LICENSE, which is that deferral's own stated exit condition, so it is not inherited},
@@ -22902,4 +22896,27 @@
             for a valid flag, so the prctl is replaced by one that sets EPERM and
             answers -1, and the failure is read.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_refused_subreaper_call_fails_the_test_naming_the_errno},
+}
+
+@misc{hooks-bar-fires-assert-is-refused-in-tests,
+  section = {bar-fires},
+  title  = {`assert` is refused in tests as well, since no per-file exemption names them (W4336)},
+  claim  = {`assert` is refused in tests as well, since no per-file exemption names them (W4336).
+            THIS WAS THE P-ARM FOR THE SCOPE: `assert` was the test idiom, and the
+            `tests/*` entry permitted it. Every test now states its checks through
+            `mikemol.expect`, which raises `AssertionError` itself, so the entry is gone
+            and a bare `assert` in a test is a finding like one in src. The spelling it
+            matches is the one the checker actually emits (see the arm above).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_assert_is_refused_in_tests},
+}
+
+@misc{hooks-bar-fires-test-with-no-assert-is-not-flagged-for-one,
+  section = {bar-fires},
+  title  = {The P-arm for the two arms above: a test file holding no `assert` draws no `assert:`},
+  claim  = {The P-arm for the two arms above: a test file holding no `assert` draws no `assert:`.
+            BOTH ARMS ABOVE SAY `contains("assert:")`, so a rule that fired on every
+            file, assert or not, would pass them both. This probe is the same shape with
+            the statement left out, and the spelling it must lack is the one they must
+            contain.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_a_test_with_no_assert_is_not_flagged_for_one},
 }

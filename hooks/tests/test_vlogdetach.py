@@ -13,6 +13,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, needed
 
 from mikemol.hooks import vlogdetach
 
@@ -63,9 +64,9 @@ def test_the_child_is_given_the_text_on_stdin_and_started_in_its_own_session(
     monkeypatch.setattr("shutil.which", no_journal)
     vlogdetach.spawn_with_stdin(_ARGV, _TEXT)
     try:
-        assert seen.argv == _ARGV
-        assert seen.detached
-        assert os.read(seen.kept, _CHUNK).decode("utf-8") == _TEXT
+        That(seen.argv).equals(_ARGV)
+        needed(seen.detached)
+        That(os.read(seen.kept, _CHUNK).decode("utf-8")).equals(_TEXT)
     finally:
         os.close(seen.kept)
 

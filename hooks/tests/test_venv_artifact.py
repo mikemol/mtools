@@ -18,6 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.hooks import runproc
 
@@ -48,13 +49,19 @@ def test_a_package_outside_the_declared_closure_does_not_import() -> None:
     # ⚑ POSITIVE CONTROL FIRST: a declared package must import, or a refusal below means the
     # interpreter is broken rather than the closure being closed.
     ctrl = runproc.run([str(_HOOKS_PY), "-c", "import pytest"])
-    assert ctrl.returncode == 0, (
-        f"control failed: hooks' venv cannot import its declared pytest — "
-        f"{ctrl.stderr.strip()[:200]}"
+    That(ctrl.returncode).equals(
+        0,
+        (
+            f"control failed: hooks' venv cannot import its declared pytest — "
+            f"{ctrl.stderr.strip()[:200]}"
+        ),
     )
 
     proc = runproc.run([str(_HOOKS_PY), "-c", "import panflute"])
-    assert proc.returncode != 0, (
-        "hooks' venv imported `panflute`, which is mdstruct's dependency and is not in hooks' "
-        "declared closure — the venv is reaching outside what MODULE.bazel declares"
+    That(proc.returncode).not_equals(
+        0,
+        (
+            "hooks' venv imported `panflute`, which is mdstruct's dependency and is not in hooks' "
+            "declared closure — the venv is reaching outside what MODULE.bazel declares"
+        ),
     )

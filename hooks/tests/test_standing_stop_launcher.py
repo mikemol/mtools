@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 from typing import cast
 
+from mikemol.expect import That
+
 from mikemol.hooks import runproc
 
 _DIST = Path(__file__).parent.parent
@@ -52,18 +54,20 @@ def test_the_launcher_blocks_an_unpaired_hold_end_to_end(tmp_path: Path) -> None
     """The launcher, run on a payload, prints the harness's block JSON naming the card."""
     proc = _launch(_payload(tmp_path), sys.executable)
     out = cast("dict[str, str]", json.loads(proc.stdout))
-    assert (proc.returncode, out["decision"], "W7" in out["reason"]) == (0, "block", True)
+    That((proc.returncode, out["decision"], "W7" in out["reason"])).equals((0, "block", True))
 
 
 def test_a_launcher_that_cannot_run_blocks_once(tmp_path: Path) -> None:
     """No interpreter, not yet active: the launcher alone blocks, naming why."""
     proc = _launch(_payload(tmp_path), str(tmp_path / "no-python"))
     out = cast("dict[str, str]", json.loads(proc.stdout))
-    assert (proc.returncode, out["decision"], "not checked" in out["reason"]) == (0, "block", True)
+    That((proc.returncode, out["decision"], "not checked" in out["reason"])).equals(
+        (0, "block", True)
+    )
 
 
 def test_a_launcher_that_cannot_run_when_active_ends_the_turn(tmp_path: Path) -> None:
     """No interpreter while already continuing: exit 0, no decision, the reason on stderr."""
     stdin = _payload(tmp_path).replace('"stop_hook_active": false', '"stop_hook_active": true')
     proc = _launch(stdin, str(tmp_path / "no-python"))
-    assert (proc.returncode, proc.stdout, "not checked" in proc.stderr) == (0, "", True)
+    That((proc.returncode, proc.stdout, "not checked" in proc.stderr)).equals((0, "", True))

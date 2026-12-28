@@ -3,6 +3,7 @@
 """A detached telemetry child that cannot deliver is heard in the journal, not lost (W1744)."""
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.hooks import vlogdetach
 
@@ -23,7 +24,7 @@ def test_with_systemd_cat_the_child_runs_under_it_so_its_output_reaches_the_jour
 ) -> None:
     """The wrapper names the journal tag and a warning level, then the child's own argv."""
     monkeypatch.setattr("shutil.which", _with_cat)
-    assert vlogdetach.journaled(_ARGV) == [_CAT, "-t", vlogdetach.TAG, "-p", "warning", *_ARGV]
+    That(vlogdetach.journaled(_ARGV)).equals([_CAT, "-t", vlogdetach.TAG, "-p", "warning", *_ARGV])
 
 
 def test_without_systemd_cat_the_child_runs_bare_as_before(
@@ -31,4 +32,4 @@ def test_without_systemd_cat_the_child_runs_bare_as_before(
 ) -> None:
     """No journal tool to wrap with: the argv is unchanged and nothing is guessed."""
     monkeypatch.setattr("shutil.which", _without_cat)
-    assert vlogdetach.journaled(_ARGV) == _ARGV
+    That(vlogdetach.journaled(_ARGV)).equals(_ARGV)

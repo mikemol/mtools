@@ -14,6 +14,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import runproc, snaplinks, snapshot
 
@@ -30,7 +31,7 @@ _RAW = b"#!/bin/sh\r\n\xff\xfe\n"
 
 def _git(root: Path, *args: str, stdin: str | None = None) -> str:
     done = runproc.run(["git", "-C", str(root), *args], stdin_text=stdin)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout.strip()
 
 
@@ -68,9 +69,9 @@ def test_links_are_sorted_into_carried_and_refused(tmp_path: Path) -> None:
     """The two links to the launcher are carried; the five that cannot be are refused by name."""
     root = _repo(tmp_path)
     carried, refused = snaplinks.links(root, snapshot.tree_of(root, working=False))
-    assert sorted(carried) == sorted(_CARRIED)
-    assert all(link.target == "bin/real" for link in carried.values())
-    assert sorted(refused) == sorted(_REFUSED)
+    That(sorted(carried)).equals(sorted(_CARRIED))
+    needed(all(link.target == "bin/real" for link in carried.values()))
+    That(sorted(refused)).equals(sorted(_REFUSED))
 
 
 def test_a_snapshot_writes_a_carried_link_as_a_regular_file_with_the_targets_bytes_and_mode(
@@ -83,13 +84,13 @@ def test_a_snapshot_writes_a_carried_link_as_a_regular_file_with_the_targets_byt
         snap.materialize(root, tree)
         for name in _CARRIED:
             made = snap.path / name
-            assert made.is_file()
-            assert not made.is_symlink()
-            assert made.read_text(encoding="utf-8") == _LAUNCHER
-            assert made.stat().st_mode & 0o777 == _EXECUTABLE
+            needed(made.is_file())
+            holds(not made.is_symlink())
+            That(made.read_text(encoding="utf-8")).equals(_LAUNCHER)
+            That(made.stat().st_mode & 0o777).equals(_EXECUTABLE)
         for name in _REFUSED:
-            assert not (snap.path / name).exists()
-            assert not (snap.path / name).is_symlink()
+            holds(not (snap.path / name).exists())
+            holds(not (snap.path / name).is_symlink())
 
 
 def test_a_carried_file_that_went_missing_is_restored_on_the_next_materialize(
@@ -101,8 +102,8 @@ def test_a_carried_file_that_went_missing_is_restored_on_the_next_materialize(
     with snapshot.Snapshot("repo", tmp_path / "space") as snap:
         snap.materialize(root, tree)
         (snap.path / "bin" / "alias").unlink()
-        assert snap.materialize(root, tree) == ["bin/alias"]
-        assert (snap.path / "bin" / "alias").is_file()
+        That(snap.materialize(root, tree)).equals(["bin/alias"])
+        needed((snap.path / "bin" / "alias").is_file())
 
 
 def test_a_link_added_by_a_later_tree_arrives_through_the_incremental_diff(
@@ -116,9 +117,9 @@ def test_a_link_added_by_a_later_tree_arrives_through_the_incremental_diff(
     second = snapshot.tree_of(root, working=False)
     with snapshot.Snapshot("repo", tmp_path / "space") as snap:
         snap.materialize(root, first)
-        assert not (snap.path / "bin" / "second").exists()
-        assert "bin/second" in snap.materialize(root, second)
-        assert (snap.path / "bin" / "second").read_text(encoding="utf-8") == _LAUNCHER
+        holds(not (snap.path / "bin" / "second").exists())
+        Having(snap.materialize(root, second)).contains("bin/second")
+        That((snap.path / "bin" / "second").read_text(encoding="utf-8")).equals(_LAUNCHER)
 
 
 def test_a_failing_git_raises_a_called_process_error_with_its_status_and_streams(
@@ -127,8 +128,8 @@ def test_a_failing_git_raises_a_called_process_error_with_its_status_and_streams
     """Outside a repository git exits 128: the error carries that status and the argv."""
     with pytest.raises(runproc.CalledProcessError) as caught:
         snaplinks.entries_of(tmp_path, "HEAD")
-    assert caught.value.returncode == _GIT_FATAL
-    assert "HEAD" in str(caught.value)
+    That(caught.value.returncode).equals(_GIT_FATAL)
+    Having(str(caught.value)).contains("HEAD")
 
 
 def test_a_carried_target_that_is_not_text_is_written_byte_for_byte(tmp_path: Path) -> None:
@@ -139,4 +140,4 @@ def test_a_carried_target_that_is_not_text_is_written_byte_for_byte(tmp_path: Pa
     tree = snapshot.tree_of(root, working=False)
     with snapshot.Snapshot("repo", tmp_path / "space") as snap:
         snap.materialize(root, tree)
-        assert (snap.path / "bin" / "alias").read_bytes() == _RAW
+        That((snap.path / "bin" / "alias").read_bytes()).equals(_RAW)

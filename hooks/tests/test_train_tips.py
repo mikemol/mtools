@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, present
+
 from mikemol.hooks import commit_kata, stacksnap, traintip
 
 if TYPE_CHECKING:
@@ -53,11 +55,11 @@ def test_each_submission_ends_on_a_tree_holding_every_earlier_file(tmp_path: Pat
         traintip.Submission("s1", ((three,),)),
     ]
     tip = traintip.build(root, subs, RUN)
-    assert tip.failed is None
-    assert len(tip.boundaries) == len(subs)
-    assert _git(root, "show", f"{tip.boundaries[0]}:f2.txt") == "two\n"
-    assert _git(root, "show", f"{tip.boundaries[1]}:f1.txt") == "one\n"
-    assert _git(root, "show", f"{tip.boundaries[1]}:f3.txt") == "three\n"
+    That(tip.failed).is_same(None)
+    That(len(tip.boundaries)).equals(len(subs))
+    That(_git(root, "show", f"{tip.boundaries[0]}:f2.txt")).equals("two\n")
+    That(_git(root, "show", f"{tip.boundaries[1]}:f1.txt")).equals("one\n")
+    That(_git(root, "show", f"{tip.boundaries[1]}:f3.txt")).equals("three\n")
 
 
 def test_a_submission_with_no_entry_stops_the_tip_build(tmp_path: Path) -> None:
@@ -65,4 +67,4 @@ def test_a_submission_with_no_entry_stops_the_tip_build(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     one = _frozen(root, "f1.txt", "one\n")
     subs = [traintip.Submission("s0", ((one,),)), traintip.Submission("s1", ())]
-    assert traintip.build(root, subs, RUN).failed is not None
+    present(traintip.build(root, subs, RUN).failed)

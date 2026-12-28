@@ -14,6 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, holds, present
 
 from mikemol.hooks import vlogfollow
 
@@ -60,8 +61,8 @@ def test_a_quiet_file_is_sampled_and_never_passed_again(tmp_path: Path) -> None:
     path.write_text("one\n", encoding="utf-8")
     run = _Run()
     got = vlogfollow.follow(run.step, path, run.pause, lambda: run.pauses >= _QUIET_PAUSES)
-    assert got == 1
-    assert run.pauses == _QUIET_PAUSES
+    That(got).equals(1)
+    That(run.pauses).equals(_QUIET_PAUSES)
 
 
 def test_an_append_makes_the_next_pass_and_only_then(tmp_path: Path) -> None:
@@ -76,8 +77,8 @@ def test_an_append_makes_the_next_pass_and_only_then(tmp_path: Path) -> None:
 
     run = _Run(append_on_fifth)
     got = vlogfollow.follow(run.step, path, run.pause, lambda: run.passes >= _PASSES_WANTED)
-    assert got == _PASSES_WANTED
-    assert run.pauses == _QUIET_PAUSES
+    That(got).equals(_PASSES_WANTED)
+    That(run.pauses).equals(_QUIET_PAUSES)
 
 
 def test_the_loop_passes_exactly_as_often_as_the_arm_wants_with_the_ceiling_at_that_count(
@@ -97,7 +98,7 @@ def test_the_loop_passes_exactly_as_often_as_the_arm_wants_with_the_ceiling_at_t
 
     run = _Run(append_on_fifth, most_passes=_PASSES_WANTED)
     got = vlogfollow.follow(run.step, path, run.pause, lambda: run.passes >= _PASSES_WANTED)
-    assert got == _PASSES_WANTED
+    That(got).equals(_PASSES_WANTED)
 
 
 def test_a_rotation_to_a_file_of_the_same_size_is_a_change(tmp_path: Path) -> None:
@@ -112,7 +113,7 @@ def test_a_rotation_to_a_file_of_the_same_size_is_a_change(tmp_path: Path) -> No
 
     run = _Run(rotate)
     got = vlogfollow.follow(run.step, path, run.pause, lambda: run.passes >= _PASSES_WANTED)
-    assert got == _PASSES_WANTED
+    That(got).equals(_PASSES_WANTED)
 
 
 def test_a_missing_file_waits_and_passes_when_it_returns(tmp_path: Path) -> None:
@@ -125,8 +126,8 @@ def test_a_missing_file_waits_and_passes_when_it_returns(tmp_path: Path) -> None
 
     run = _Run(appear_on_fifth)
     got = vlogfollow.follow(run.step, path, run.pause, lambda: run.passes >= _PASSES_WANTED)
-    assert got == _PASSES_WANTED
-    assert run.pauses == _QUIET_PAUSES
+    That(got).equals(_PASSES_WANTED)
+    That(run.pauses).equals(_QUIET_PAUSES)
 
 
 def test_a_held_pass_pauses_and_passes_again_without_the_file_changing(tmp_path: Path) -> None:
@@ -140,8 +141,8 @@ def test_a_held_pass_pauses_and_passes_again_without_the_file_changing(tmp_path:
         return run.passes < _PASSES_WANTED
 
     got = vlogfollow.follow(held_once, path, run.pause, lambda: run.passes >= _PASSES_WANTED)
-    assert got == _PASSES_WANTED
-    assert run.pauses == 1
+    That(got).equals(_PASSES_WANTED)
+    That(run.pauses).equals(1)
 
 
 def test_the_signature_is_none_for_a_missing_file_and_inode_and_size_otherwise(
@@ -149,9 +150,9 @@ def test_the_signature_is_none_for_a_missing_file_and_inode_and_size_otherwise(
 ) -> None:
     """The positive control for the reader the loop rests on."""
     path = tmp_path / "app.log"
-    assert vlogfollow.signature(path) is None
+    That(vlogfollow.signature(path)).is_same(None)
     path.write_text("abc\n", encoding="utf-8")
     seen = vlogfollow.signature(path)
-    assert seen is not None
-    assert seen[1] == len("abc\n")
-    assert vlogfollow.never() is False
+    seen = present(seen)
+    That(seen[1]).equals(len("abc\n"))
+    holds(vlogfollow.never() is False)

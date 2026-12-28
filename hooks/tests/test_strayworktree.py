@@ -8,6 +8,8 @@ import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import scratch, strayworktree
 
@@ -33,7 +35,7 @@ def _repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root = tmp_path / "repo"
     root.mkdir()
     code, out = scratch.git_out(["git", "-C", str(root), "init", "--quiet"])
-    assert code == 0, out
+    That(code).equals(0, out)
     return root
 
 
@@ -47,10 +49,10 @@ def test_a_stray_work_tree_is_removed_and_named(
     """A value pointing away from the repository goes, and the line says which one it was."""
     root = _repo(tmp_path, monkeypatch)
     stray = str(tmp_path / "snapshot" / "tree")
-    assert _config(root, stray)[0] == 0
+    That(_config(root, stray)[0]).equals(0)
     said = strayworktree.repair(root, ck.run_git_in)
-    assert f"stray core.worktree={stray} removed" in said
-    assert _config(root)[0] != 0
+    Having(said).contains(f"stray core.worktree={stray} removed")
+    That(_config(root)[0]).not_equals(0)
 
 
 def test_the_repositorys_own_root_is_left_alone(
@@ -58,9 +60,9 @@ def test_the_repositorys_own_root_is_left_alone(
 ) -> None:
     """A repository may name its own checkout; that is not stray and nothing is said."""
     root = _repo(tmp_path, monkeypatch)
-    assert _config(root, str(root))[0] == 0
-    assert not strayworktree.repair(root, ck.run_git_in)
-    assert _config(root) == (0, f"{root}\n")
+    That(_config(root, str(root))[0]).equals(0)
+    holds(not strayworktree.repair(root, ck.run_git_in))
+    That(_config(root)).equals((0, f"{root}\n"))
 
 
 def test_a_repository_with_no_work_tree_key_says_nothing(
@@ -68,7 +70,7 @@ def test_a_repository_with_no_work_tree_key_says_nothing(
 ) -> None:
     """The control: the common case reads nothing and changes nothing."""
     root = _repo(tmp_path, monkeypatch)
-    assert not strayworktree.repair(root, ck.run_git_in)
+    holds(not strayworktree.repair(root, ck.run_git_in))
 
 
 def test_a_stray_value_that_cannot_be_unset_is_reported_not_hidden(tmp_path: Path) -> None:
@@ -83,8 +85,8 @@ def test_a_stray_value_that_cannot_be_unset_is_reported_not_hidden(tmp_path: Pat
         return _Said(0, stdout=f"{stray}\n")
 
     said = strayworktree.repair(tmp_path, failing)
-    assert said.startswith(f"STRAY core.worktree={stray} COULD NOT BE REMOVED")
-    assert "could not lock config file" in said
+    needed(said.startswith(f"STRAY core.worktree={stray} COULD NOT BE REMOVED"))
+    Having(said).contains("could not lock config file")
 
 
 def test_a_directory_with_no_git_config_is_not_asked(tmp_path: Path) -> None:
@@ -94,4 +96,4 @@ def test_a_directory_with_no_git_config_is_not_asked(tmp_path: Path) -> None:
         msg = f"git was asked {list(argv)} in a directory with no repository config"
         raise AssertionError(msg)
 
-    assert not strayworktree.repair(tmp_path, never)
+    holds(not strayworktree.repair(tmp_path, never))

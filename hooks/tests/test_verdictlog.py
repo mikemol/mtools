@@ -16,6 +16,7 @@ import os
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import commit_counts, commit_span, scratch, verdictlog
 from mikemol.hooks import commit_kata as ck
@@ -34,37 +35,39 @@ Doc = dict[str, object]
 def test_a_committed_line_becomes_fields_and_keeps_the_whole_line() -> None:
     """The sha, the subject (with its own brackets) and the push state are fields."""
     event = verdictlog.event_of(_COMMITTED + "\n")
-    assert event == {
-        "verdict": "COMMITTED",
-        "repo": "mtools",
-        "sha": "5d421dd",
-        "subject": "W1180: subject with [brackets] inside",
-        "pushed": "PUSHED",
-        "_msg": _COMMITTED,
-    }
+    That(event).equals(
+        {
+            "verdict": "COMMITTED",
+            "repo": "mtools",
+            "sha": "5d421dd",
+            "subject": "W1180: subject with [brackets] inside",
+            "pushed": "PUSHED",
+            "_msg": _COMMITTED,
+        }
+    )
 
 
 def test_a_push_state_with_a_semicolon_is_kept_whole() -> None:
     """`PUSHED; UNVERIFIED ...` is one field, as the tool prints it."""
     line = "COMMITTED mtools abc1234 W1: s [PUSHED; UNVERIFIED: git ls-remote origin failed]"
     event = verdictlog.event_of(line)
-    assert event is not None
-    assert event["pushed"] == "PUSHED; UNVERIFIED: git ls-remote origin failed"
+    event = present(event)
+    That(event["pushed"]).equals("PUSHED; UNVERIFIED: git ls-remote origin failed")
 
 
 def test_the_other_three_verdicts_each_give_their_own_fields() -> None:
     """REFUSED carries rc; NOT COMMITTED and RACED carry the reason; each names its repo."""
     refused = verdictlog.event_of(_REFUSED)
-    assert refused is not None
-    assert (refused["verdict"], refused["repo"], refused["rc"]) == ("REFUSED", "mtools", "1")
-    assert refused["why"].startswith("the cause is above")
+    refused = present(refused)
+    That((refused["verdict"], refused["repo"], refused["rc"])).equals(("REFUSED", "mtools", "1"))
+    needed(refused["why"].startswith("the cause is above"))
     nope = verdictlog.event_of(_NOT)
-    assert nope is not None
-    assert nope["verdict"] == "NOT COMMITTED"
-    assert nope["why"].startswith("none of the requested paths")
+    nope = present(nope)
+    That(nope["verdict"]).equals("NOT COMMITTED")
+    needed(nope["why"].startswith("none of the requested paths"))
     raced = verdictlog.event_of(_RACED)
-    assert raced is not None
-    assert raced["verdict"] == "RACED"
+    raced = present(raced)
+    That(raced["verdict"]).equals("RACED")
 
 
 def test_lines_that_are_not_verdicts_give_no_event() -> None:
@@ -75,7 +78,7 @@ def test_lines_that_are_not_verdicts_give_no_event() -> None:
         "the work was COMMITTED mtools abc1234 s [PUSHED] yesterday",
         "",
     ):
-        assert verdictlog.event_of(line) is None
+        That(verdictlog.event_of(line)).is_same(None)
 
 
 _GATE = "pre-commit: gate jobs=2 cores=24 load1=97.33 floor=2 (held at the floor)"
@@ -92,38 +95,40 @@ _REFUSAL = (
 def test_the_gates_job_line_becomes_a_gate_event_with_its_readings() -> None:
     """Jobs, cores, load and floor are fields; `held` says the floor held the cap up."""
     held = verdictlog.events_of(_GATE)
-    assert held == [
-        {
-            "verdict": "GATE",
-            "jobs": "2",
-            "cores": "24",
-            "load1": "97.33",
-            "floor": "2",
-            "held": "true",
-            "_msg": _GATE,
-        }
-    ]
+    That(held).equals(
+        [
+            {
+                "verdict": "GATE",
+                "jobs": "2",
+                "cores": "24",
+                "load1": "97.33",
+                "floor": "2",
+                "held": "true",
+                "_msg": _GATE,
+            }
+        ]
+    )
     free = verdictlog.events_of("pre-commit: gate jobs=14 cores=24 load1=9.89 floor=2")
-    assert free[0]["held"] == "false"
+    That(free[0]["held"]).equals("false")
 
 
 def test_each_check_a_refusal_names_is_an_event_and_nothing_after_the_refusal_is() -> None:
     """Two bullets under the header: two CHECK_FAILED events; the later `- ` line is not one."""
     events = verdictlog.events_of(_REFUSAL)
-    assert [e["verdict"] for e in events] == ["CHECK_FAILED", "CHECK_FAILED"]
-    assert events[0]["check"] == "hooks: pytest — every case passes"
-    assert events[1]["check"].startswith("the hermetic suite:")
+    That([e["verdict"] for e in events]).equals(["CHECK_FAILED", "CHECK_FAILED"])
+    That(events[0]["check"]).equals("hooks: pytest — every case passes")
+    needed(events[1]["check"].startswith("the hermetic suite:"))
 
 
 def test_a_bullet_with_no_refusal_header_is_not_a_failed_check() -> None:
     """The control: a stray `  - x` line outside a refusal blames no check."""
-    assert verdictlog.events_of("  - hooks: pytest — every case passes\n") == []
+    That(verdictlog.events_of("  - hooks: pytest — every case passes\n")).equals([])
 
 
 def test_a_block_yields_its_verdicts_in_order_and_skips_the_rest() -> None:
     """Two verdicts around noise: both come back, in order."""
     text = f"noise\n{_COMMITTED}\nmore noise\nNOT COMMITTED r: why\n"
-    assert [e["verdict"] for e in verdictlog.events_of(text)] == ["COMMITTED", "NOT COMMITTED"]
+    That([e["verdict"] for e in verdictlog.events_of(text)]).equals(["COMMITTED", "NOT COMMITTED"])
 
 
 def _config(tmp_path: Path) -> Path:
@@ -144,22 +149,22 @@ def test_ship_text_spools_the_events_with_the_tool_stream_and_starts_one_drainer
     """One verdict line: one record with its fields and `tool`, one detached drain argv."""
     spawned: list[Sequence[str]] = []
     count = verdictlog.ship_text(f"x\n{_COMMITTED}\n", spawned.append, _config(tmp_path))
-    assert count == 1
-    assert len(spawned) == 1
+    That(count).equals(1)
+    That(len(spawned)).equals(1)
     files = sorted((tmp_path / "spool").glob("vlog-*.spool"))
-    assert len(files) == 1
+    That(len(files)).equals(1)
     record = cast("Doc", json.loads(files[0].read_text(encoding="utf-8").splitlines()[0]))
-    assert (record["verdict"], record["sha"]) == ("COMMITTED", "5d421dd")
-    assert record["tool"] == "mikemol-commit"
-    assert record["_msg"] == _COMMITTED
+    That((record["verdict"], record["sha"])).equals(("COMMITTED", "5d421dd"))
+    That(record["tool"]).equals("mikemol-commit")
+    That(record["_msg"]).equals(_COMMITTED)
 
 
 def test_ship_text_with_no_verdict_spools_nothing_and_starts_nothing(tmp_path: Path) -> None:
     """The control: output with no verdict leaves no spool and no drainer."""
     spawned: list[Sequence[str]] = []
-    assert verdictlog.ship_text("just git output\n", spawned.append, _config(tmp_path)) == 0
-    assert not spawned
-    assert not (tmp_path / "spool").exists()
+    That(verdictlog.ship_text("just git output\n", spawned.append, _config(tmp_path))).equals(0)
+    holds(not spawned)
+    holds(not (tmp_path / "spool").exists())
 
 
 def test_an_unwritable_spool_ships_nothing_and_never_raises(tmp_path: Path) -> None:
@@ -167,8 +172,8 @@ def test_an_unwritable_spool_ships_nothing_and_never_raises(tmp_path: Path) -> N
     blocker = tmp_path / "spool"
     blocker.write_text("a file, not a directory", encoding="utf-8")
     spawned: list[Sequence[str]] = []
-    assert verdictlog.ship_text(_COMMITTED, spawned.append, _config(tmp_path)) == 0
-    assert not spawned
+    That(verdictlog.ship_text(_COMMITTED, spawned.append, _config(tmp_path))).equals(0)
+    holds(not spawned)
 
 
 def _git(root: Path, *args: str) -> str:
@@ -181,7 +186,7 @@ def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(
         ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -220,11 +225,11 @@ def test_main_with_ship_prints_the_same_output_and_ships_the_text_it_printed(
     monkeypatch.setattr(ck, "ship_text", record)
     code = ck.main([str(root), "--waypoint", "W1", "--subject", "subject", "--ship", "a.txt"])
     printed = capsys.readouterr().out
-    assert code == 0
-    assert any(line.startswith("COMMITTED repo ") for line in printed.splitlines())
-    assert len(shipped) == 1
-    assert shipped[0] in printed
-    assert "COMMITTED repo " in shipped[0]
+    That(code).equals(0)
+    needed(any(line.startswith("COMMITTED repo ") for line in printed.splitlines()))
+    That(len(shipped)).equals(1)
+    Having(printed).contains(shipped[0])
+    Having(shipped[0]).contains("COMMITTED repo ")
 
 
 def test_the_ship_flag_is_not_a_path_of_the_request(
@@ -248,7 +253,7 @@ def test_the_ship_flag_is_not_a_path_of_the_request(
 
     monkeypatch.setattr(ck, "commit_buffered", capture)
     code = ck.main([str(root), "--waypoint", "W1", "--subject", "s", "--ship", "a.txt"])
-    assert (code, seen) == (0, [("a.txt",)])
+    That((code, seen)).equals((0, [("a.txt",)]))
 
 
 def _held_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
@@ -302,11 +307,11 @@ def test_main_starts_the_spans_from_the_printed_text_with_ordered_moments(
     root = _held_repo(tmp_path, monkeypatch)
     spans = _Spans()
     monkeypatch.setattr(ck, "_emit_spans", spans)
-    assert ck.main([str(root), "--waypoint", "W1", "--subject", "subject", "a.txt"]) == 0
+    That(ck.main([str(root), "--waypoint", "W1", "--subject", "subject", "a.txt"])).equals(0)
     text, moments, waypoint = spans.calls[0]
-    assert "COMMITTED repo " in text
-    assert waypoint == "W1"
-    assert 0 < moments.submit_ns <= moments.lease_ns <= moments.end_ns
+    Having(text).contains("COMMITTED repo ")
+    That(waypoint).equals("W1")
+    holds(0 < moments.submit_ns <= moments.lease_ns <= moments.end_ns)
 
 
 def test_a_submission_time_left_by_the_first_process_is_kept(
@@ -318,8 +323,8 @@ def test_a_submission_time_left_by_the_first_process_is_kept(
     monkeypatch.setenv(commit_span.SUBMIT_ENV, str(left))
     spans = _Spans()
     monkeypatch.setattr(ck, "_emit_spans", spans)
-    assert ck.main([str(root), "--waypoint", "W1", "--subject", "subject", "a.txt"]) == 0
-    assert spans.calls[0][1].submit_ns == left
+    That(ck.main([str(root), "--waypoint", "W1", "--subject", "subject", "a.txt"])).equals(0)
+    That(spans.calls[0][1].submit_ns).equals(left)
 
 
 def test_a_malformed_submission_time_reads_as_now_and_ship_still_ships(
@@ -336,8 +341,8 @@ def test_a_malformed_submission_time_reads_as_now_and_ship_still_ships(
 
     monkeypatch.setattr(ck, "ship_text", record)
     monkeypatch.setattr(ck, "_emit_spans", _Spans())
-    assert ck.main([str(root), "--waypoint", "W1", "--subject", "s", "--ship", "a.txt"]) == 0
-    assert len(shipped) == 1
+    That(ck.main([str(root), "--waypoint", "W1", "--subject", "s", "--ship", "a.txt"])).equals(0)
+    That(len(shipped)).equals(1)
 
 
 def _no_fence(*_args: object) -> str:
@@ -364,8 +369,8 @@ def test_a_commit_that_holds_the_claim_counts_in_flight_then_ends(
     monkeypatch.setattr(ck, "_emit_spans", _Spans())
     counts = _Counts()
     monkeypatch.setattr(ck, "_note_counts", counts)
-    assert ck.main([str(root), "--waypoint", "W1", "--subject", "s", "a.txt"]) == 0
-    assert counts.states == [commit_counts.INFLIGHT, None]
+    That(ck.main([str(root), "--waypoint", "W1", "--subject", "s", "a.txt"])).equals(0)
+    That(counts.states).equals([commit_counts.INFLIGHT, None])
 
 
 def test_a_commit_that_had_to_queue_counts_queued_in_flight_and_ends(
@@ -378,8 +383,8 @@ def test_a_commit_that_had_to_queue_counts_queued_in_flight_and_ends(
     monkeypatch.setattr(ck, "_emit_spans", _Spans())
     counts = _Counts()
     monkeypatch.setattr(ck, "_note_counts", counts)
-    assert ck.main([str(root), "--waypoint", "W1", "--subject", "s", "a.txt"]) == 0
-    assert counts.states == [commit_counts.QUEUED, commit_counts.INFLIGHT, None]
+    That(ck.main([str(root), "--waypoint", "W1", "--subject", "s", "a.txt"])).equals(0)
+    That(counts.states).equals([commit_counts.QUEUED, commit_counts.INFLIGHT, None])
 
 
 def test_a_commit_that_raises_still_ends_its_count(
@@ -397,4 +402,4 @@ def test_a_commit_that_raises_still_ends_its_count(
     monkeypatch.setattr(ck, "run_held", explode)
     with pytest.raises(RuntimeError, match="boom"):
         ck.main([str(root), "--waypoint", "W1", "--subject", "s", "a.txt"])
-    assert counts.states[-1] is None
+    That(counts.states[-1]).is_same(None)

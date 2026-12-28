@@ -7,6 +7,7 @@ from __future__ import annotations
 import sys
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.hooks import runproc
 
@@ -17,8 +18,8 @@ _STATUS = 5
 def test_the_lines_arrive_in_order_and_the_childs_own_status_comes_back() -> None:
     """Two lines and exit 5: both arrive with their newline, then 5, not 0."""
     child = runproc.stream_lines([sys.executable, "-c", _SAYS])
-    assert list(child) == ["one\n", "two\n"]
-    assert child.wait() == _STATUS
+    That(list(child)).equals(["one\n", "two\n"])
+    That(child.wait()).equals(_STATUS)
 
 
 def test_a_program_that_is_not_there_raises_instead_of_answering() -> None:

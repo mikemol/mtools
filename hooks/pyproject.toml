@@ -378,8 +378,9 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
+# ⚑ NO `tests/*` ENTRY (W4336): every test states its checks through `mikemol.expect`, which raises
+# `AssertionError` itself, so no module needs the `assert` exemption.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
 
 # ⚑ ASKING THE WRITER HOW MANY CARDS ARE READY IS THE WATCHDOG'S ONE SUBPROCESS (W1474): the argv is
 # the resolved writer, a fixed flag, and the queue path the caller named; nothing runs through a

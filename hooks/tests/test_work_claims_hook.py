@@ -14,6 +14,8 @@ import json
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import work_claims_hook
 
 if TYPE_CHECKING:
@@ -44,9 +46,9 @@ def test_the_real_runner_folds_stderr_in_and_reads_a_missing_and_a_hung_program(
     hanger = tmp_path / "hanger"
     hanger.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8")
     hanger.chmod(0o755)
-    assert work_claims_hook.run_both([str(talker)], 5.0) == (4, "out\nerr\n")
-    assert work_claims_hook.run_both([str(tmp_path / "absent")], 5.0) == (127, "")
-    assert work_claims_hook.run_both([str(hanger)], 0.2) == (124, "")
+    That(work_claims_hook.run_both([str(talker)], 5.0)).equals((4, "out\nerr\n"))
+    That(work_claims_hook.run_both([str(tmp_path / "absent")], 5.0)).equals((127, ""))
+    That(work_claims_hook.run_both([str(hanger)], 0.2)).equals((124, ""))
 
 
 def _stat(pid: int, comm: str, ppid: int, start: int) -> str:
@@ -117,34 +119,34 @@ def test_a_working_card_claims_its_tag_with_the_session_as_owner(tmp_path: Path)
     """The control: the claim verb is called for the tag, owned by the claude process."""
     project = _project(tmp_path, ("working", "bazel"))
     fence = _Fence()
-    assert _lines(project, "UserPromptSubmit", fence, _table()) == []
-    assert fence.calls[-1] == ["claim", BAZEL, "--owner-pid", str(SESSION)]
+    That(_lines(project, "UserPromptSubmit", fence, _table())).equals([])
+    That(fence.calls[-1]).equals(["claim", BAZEL, "--owner-pid", str(SESSION)])
 
 
 def test_a_claim_another_session_holds_becomes_one_advisory_line(tmp_path: Path) -> None:
     """Exit 3 from the ledger is advice naming the holder, never a failure."""
     project = _project(tmp_path, ("working", "bazel"))
     lines = _lines(project, "UserPromptSubmit", _Fence(refuse=(BAZEL,)), _table())
-    assert len(lines) == 1
-    assert "mtools:bazel is held elsewhere" in lines[0]
-    assert "held by 999:123" in lines[0]
+    That(len(lines)).equals(1)
+    Having(lines[0]).contains("mtools:bazel is held elsewhere")
+    Having(lines[0]).contains("held by 999:123")
 
 
 def test_a_claim_already_held_by_this_session_is_not_taken_again(tmp_path: Path) -> None:
     """The second prompt asks the ledger what it holds and claims nothing."""
     project = _project(tmp_path, ("working", "bazel"))
     fence = _Fence(held={BAZEL: ME})
-    assert _lines(project, "UserPromptSubmit", fence, _table()) == []
-    assert fence.verbs() == ["claims"]
+    That(_lines(project, "UserPromptSubmit", fence, _table())).equals([])
+    That(fence.verbs()).equals(["claims"])
 
 
 def test_a_tag_no_card_works_any_more_is_released_but_a_peers_claim_is_not(tmp_path: Path) -> None:
     """Mine and unwanted goes; a claim another owner holds stays."""
     project = _project(tmp_path, ("ready", "bazel"))
     fence = _Fence(held={TYPING: ME, BAZEL: THEM})
-    assert _lines(project, "UserPromptSubmit", fence, _table()) == []
-    assert ["release", TYPING, "--owner-pid", str(SESSION)] in fence.calls
-    assert not any(call[:2] == ["release", BAZEL] for call in fence.calls)
+    That(_lines(project, "UserPromptSubmit", fence, _table())).equals([])
+    Having(fence.calls).contains(["release", TYPING, "--owner-pid", str(SESSION)])
+    holds(not any(call[:2] == ["release", BAZEL] for call in fence.calls))
 
 
 def test_session_end_releases_every_claim_this_session_holds_and_claims_nothing(
@@ -153,9 +155,9 @@ def test_session_end_releases_every_claim_this_session_holds_and_claims_nothing(
     """With a card still working, SessionEnd still wants nothing."""
     project = _project(tmp_path, ("working", "bazel"))
     fence = _Fence(held={BAZEL: ME, TYPING: ME})
-    assert _lines(project, "SessionEnd", fence, _table()) == []
-    assert sorted(c[1] for c in fence.calls if c[0] == "release") == [BAZEL, TYPING]
-    assert "claim" not in fence.verbs()
+    That(_lines(project, "SessionEnd", fence, _table())).equals([])
+    That(sorted(c[1] for c in fence.calls if c[0] == "release")).equals([BAZEL, TYPING])
+    Having(fence.verbs()).lacks("claim")
 
 
 def test_a_missing_fence_venv_is_said_only_when_there_was_something_to_claim(
@@ -165,8 +167,8 @@ def test_a_missing_fence_venv_is_said_only_when_there_was_something_to_claim(
     busy = _project(tmp_path / "a", ("working", "bazel"), tool=False)
     idle = _project(tmp_path / "b", ("ready", "bazel"), tool=False)
     said = _lines(busy, "UserPromptSubmit", _Fence(), _table())
-    assert said == ["work claim: not taken (the fence membudget venv is not built)"]
-    assert _lines(idle, "UserPromptSubmit", _Fence(), _table()) == []
+    That(said).equals(["work claim: not taken (the fence membudget venv is not built)"])
+    That(_lines(idle, "UserPromptSubmit", _Fence(), _table())).equals([])
 
 
 def test_the_bazel_built_membudget_is_found_when_the_checkouts_venv_has_none(
@@ -174,15 +176,15 @@ def test_the_bazel_built_membudget_is_found_when_the_checkouts_venv_has_none(
 ) -> None:
     """The bazel-bin venv is looked in first, and a checkout venv without the script is skipped."""
     project = _project(tmp_path, ("working", "bazel"), tool=False)
-    assert work_claims_hook.find_tool(project) is None
+    That(work_claims_hook.find_tool(project)).is_same(None)
     built = project / "bazel-bin" / "fence" / ".venv" / "bin" / "mikemol-membudget"
     built.parent.mkdir(parents=True)
     built.write_text("#!/bin/sh\n", encoding="utf-8")
     built.chmod(0o755)
-    assert work_claims_hook.find_tool(project) == built
+    That(work_claims_hook.find_tool(project)).equals(built)
     fence = _Fence()
-    assert _lines(project, "UserPromptSubmit", fence, _table()) == []
-    assert fence.verbs() == ["claims", "claim"]
+    That(_lines(project, "UserPromptSubmit", fence, _table())).equals([])
+    That(fence.verbs()).equals(["claims", "claim"])
 
 
 def test_no_claude_ancestor_is_said_and_nothing_is_claimed(tmp_path: Path) -> None:
@@ -190,14 +192,14 @@ def test_no_claude_ancestor_is_said_and_nothing_is_claimed(tmp_path: Path) -> No
     project = _project(tmp_path, ("working", "bazel"))
     fence = _Fence()
     said = _lines(project, "UserPromptSubmit", fence, _table(session=False))
-    assert said == ["work claim: not taken (no claude session process above this hook)"]
-    assert fence.calls == []
+    That(said).equals(["work claim: not taken (no claude session process above this hook)"])
+    That(fence.calls).equals([])
 
 
 def test_the_command_name_is_read_from_between_the_outer_parentheses() -> None:
     """A comm with spaces and a parenthesis is still read whole."""
-    assert work_claims_hook.comm_in(_stat(1, "we (ird) name", 0, 0)) == "we (ird) name"
-    assert work_claims_hook.comm_in("no parentheses") is None
+    That(work_claims_hook.comm_in(_stat(1, "we (ird) name", 0, 0))).equals("we (ird) name")
+    That(work_claims_hook.comm_in("no parentheses")).is_same(None)
 
 
 def test_an_unreadable_queue_claims_nothing(tmp_path: Path) -> None:
@@ -205,8 +207,8 @@ def test_an_unreadable_queue_claims_nothing(tmp_path: Path) -> None:
     project = _project(tmp_path, ("working", "bazel"))
     (project / ".claude" / "paths-forward.json").write_text("{not json", encoding="utf-8")
     fence = _Fence()
-    assert _lines(project, "UserPromptSubmit", fence, _table()) == []
-    assert "claim" not in fence.verbs()
+    That(_lines(project, "UserPromptSubmit", fence, _table())).equals([])
+    Having(fence.verbs()).lacks("claim")
 
 
 def test_the_same_advice_is_not_repeated_within_a_session(
@@ -214,10 +216,10 @@ def test_the_same_advice_is_not_repeated_within_a_session(
 ) -> None:
     """The first emission is new, an identical second one is not, a changed one is."""
     monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
-    assert not work_claims_hook.unchanged_since_last("sess-1", "line")
-    assert work_claims_hook.unchanged_since_last("sess-1", "line")
-    assert not work_claims_hook.unchanged_since_last("sess-1", "other")
-    assert not work_claims_hook.unchanged_since_last("bad id", "line")
+    holds(not work_claims_hook.unchanged_since_last("sess-1", "line"))
+    needed(work_claims_hook.unchanged_since_last("sess-1", "line"))
+    holds(not work_claims_hook.unchanged_since_last("sess-1", "other"))
+    holds(not work_claims_hook.unchanged_since_last("bad id", "line"))
 
 
 def test_main_prints_context_for_a_held_claim_and_always_exits_zero(
@@ -233,10 +235,10 @@ def test_main_prints_context_for_a_held_claim_and_always_exits_zero(
     monkeypatch.setattr(work_claims_hook, "read_stat", table.get)
     event = {"hook_event_name": "UserPromptSubmit", "session_id": "s1"}
     monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(event)))
-    assert work_claims_hook.main() == 0
+    That(work_claims_hook.main()).equals(0)
     said = capsys.readouterr().out
-    assert '"hookEventName": "UserPromptSubmit"' in said
-    assert '"additionalContext": "work claim: mtools:bazel is held elsewhere' in said
+    Having(said).contains('"hookEventName": "UserPromptSubmit"')
+    Having(said).contains('"additionalContext": "work claim: mtools:bazel is held elsewhere')
 
 
 def test_an_event_it_does_not_serve_and_a_bad_payload_say_nothing(
@@ -245,5 +247,5 @@ def test_an_event_it_does_not_serve_and_a_bad_payload_say_nothing(
     """Other events and unreadable input exit 0 with no output."""
     for raw in ('{"hook_event_name": "Stop"}', "not json"):
         monkeypatch.setattr("sys.stdin", io.StringIO(raw))
-        assert work_claims_hook.main() == 0
-    assert not capsys.readouterr().out
+        That(work_claims_hook.main()).equals(0)
+    holds(not capsys.readouterr().out)

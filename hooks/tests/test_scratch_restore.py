@@ -11,6 +11,7 @@ changed away.
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.hooks import commit_counts, scratch, scratch_cli, scratch_restore, stacksnap
 from mikemol.hooks.stacksnap import Frozen
@@ -23,7 +24,7 @@ _IDENT = ("-c", "user.name=t", "-c", "user.email=t@example.invalid")
 
 def _git(repo: Path, *argv: str) -> str:
     code, text = scratch.git_out(["git", *_IDENT, "-C", str(repo), *argv])
-    assert code == 0, text
+    That(code).equals(0, text)
     return text.strip()
 
 
@@ -50,11 +51,11 @@ def test_the_frozen_bytes_come_back_where_a_head_restore_gives_the_old_ones(tmp_
     repo, ledger, blob = _repo(tmp_path)
     where = tmp_path / "tree"
     where.mkdir()
-    assert scratch_restore.frozen_blob(ledger, _KEY, _FILE) == blob
+    That(scratch_restore.frozen_blob(ledger, _KEY, _FILE)).equals(blob)
     line = scratch_restore.restore(where, repo, _FILE, blob, scratch.git_out)
-    assert (where / _FILE).read_text(encoding="utf-8") == "stack\n"
-    assert (repo / _FILE).read_text(encoding="utf-8") == "head\n"
-    assert line.startswith(f"restored {_FILE} (blob ")
+    That((where / _FILE).read_text(encoding="utf-8")).equals("stack\n")
+    That((repo / _FILE).read_text(encoding="utf-8")).equals("head\n")
+    needed(line.startswith(f"restored {_FILE} (blob "))
 
 
 def test_a_dead_key_a_file_the_stack_never_froze_and_a_deletion_are_refused(
@@ -77,7 +78,7 @@ def test_the_last_entry_of_a_stack_wins_a_file_carried_twice(tmp_path: Path) -> 
     ledger, blob = made[1], made[2]
     first = Frozen(_FILE, _MODE, "0" * len(blob))
     stacksnap.dump(ledger / f"stack-{_KEY}.snap", [[first], [Frozen(_FILE, _MODE, blob)]])
-    assert scratch_restore.frozen_blob(ledger, _KEY, _FILE) == blob
+    That(scratch_restore.frozen_blob(ledger, _KEY, _FILE)).equals(blob)
 
 
 def test_the_command_restores_into_the_symbols_worktree_and_refuses_a_missing_tree(
@@ -87,13 +88,13 @@ def test_the_command_restores_into_the_symbols_worktree_and_refuses_a_missing_tr
     repo = _repo(tmp_path)[0]
     environ = {scratch.ROOT_ENV: str(tmp_path / "scratch")}
     args = ["restore", "W5", "--repo", str(repo), "--as-of-stack", _KEY, "--file", _FILE]
-    assert scratch_cli.main(args, environ) == scratch_cli.EXIT_REFUSED
-    assert "open the scratch tree first" in capsys.readouterr().err
+    That(scratch_cli.main(args, environ)).equals(scratch_cli.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("open the scratch tree first")
     where = scratch.path_for(tmp_path / "scratch", repo, "W5")
     where.mkdir(parents=True)
-    assert scratch_cli.main(args, environ) == scratch_cli.EXIT_OK
-    assert (where / _FILE).read_text(encoding="utf-8") == "stack\n"
-    assert f"of stack {_KEY}" in capsys.readouterr().out
+    That(scratch_cli.main(args, environ)).equals(scratch_cli.EXIT_OK)
+    That((where / _FILE).read_text(encoding="utf-8")).equals("stack\n")
+    Having(capsys.readouterr().out).contains(f"of stack {_KEY}")
     bare = ["restore", "W5", "--repo", str(repo)]
-    assert scratch_cli.main(bare, environ) == scratch_cli.EXIT_REFUSED
-    assert "needs --as-of-stack" in capsys.readouterr().err
+    That(scratch_cli.main(bare, environ)).equals(scratch_cli.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("needs --as-of-stack")

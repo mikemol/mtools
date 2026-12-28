@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed, present
+
 from mikemol.hooks import commit_kata, stackfreeze, trainjoin
 
 if TYPE_CHECKING:
@@ -46,7 +48,7 @@ def _submit(root: Path, tmp_path: Path, ledger: Path, key: str, names: list[str]
     entries = [{"waypoint": f"W{key}", "subject": f"s{key}", "paths": [n]} for n in names]
     stack = tmp_path / f"stack-{key}.json"
     stack.write_text(json.dumps(entries), encoding="utf-8")
-    assert stackfreeze.at_submit(root, stack, ledger, key, RUN)
+    needed(stackfreeze.at_submit(root, stack, ledger, key, RUN))
 
 
 def test_a_submit_leaves_a_copy_of_its_entries_beside_the_snapshot_and_forget_removes_both(
@@ -56,11 +58,11 @@ def test_a_submit_leaves_a_copy_of_its_entries_beside_the_snapshot_and_forget_re
     root = _repo(tmp_path)
     ledger = tmp_path / "ledger"
     _submit(root, tmp_path, ledger, FIRST, ["f1.txt"])
-    assert trainjoin.items_path(ledger, FIRST).is_file()
-    assert trainjoin.snap_path(ledger, FIRST).is_file()
+    needed(trainjoin.items_path(ledger, FIRST).is_file())
+    needed(trainjoin.snap_path(ledger, FIRST).is_file())
     stackfreeze.forget({stackfreeze.SNAP_ENV: str(trainjoin.snap_path(ledger, FIRST))})
-    assert not trainjoin.items_path(ledger, FIRST).exists()
-    assert not trainjoin.snap_path(ledger, FIRST).exists()
+    holds(not trainjoin.items_path(ledger, FIRST).exists())
+    holds(not trainjoin.snap_path(ledger, FIRST).exists())
 
 
 def test_only_stacks_behind_the_leader_join_in_submit_order(tmp_path: Path) -> None:
@@ -70,9 +72,9 @@ def test_only_stacks_behind_the_leader_join_in_submit_order(tmp_path: Path) -> N
     for key, name in ((FIRST, "f1.txt"), (SECOND, "f2.txt"), (THIRD, "f3.txt")):
         _submit(root, tmp_path, ledger, key, [name])
     got = trainjoin.followers(ledger, SECOND, [THIRD, FIRST, SECOND])
-    assert [f.key for f in got] == [THIRD]
-    assert [i.waypoint for i in got[0].items] == [f"W{THIRD}"]
-    assert got[0].items[0].files is not None
+    That([f.key for f in got]).equals([THIRD])
+    That([i.waypoint for i in got[0].items]).equals([f"W{THIRD}"])
+    present(got[0].items[0].files)
 
 
 def test_followers_come_in_numeric_order_not_string_order(tmp_path: Path) -> None:
@@ -81,7 +83,7 @@ def test_followers_come_in_numeric_order_not_string_order(tmp_path: Path) -> Non
     ledger = tmp_path / "ledger"
     for key, name in (("9", "f9.txt"), ("10", "f10.txt")):
         _submit(root, tmp_path, ledger, key, [name])
-    assert [f.key for f in trainjoin.followers(ledger, "1", ["10", "9"])] == ["9", "10"]
+    That([f.key for f in trainjoin.followers(ledger, "1", ["10", "9"])]).equals(["9", "10"])
 
 
 def test_a_follower_with_a_missing_file_or_a_stale_snapshot_is_left_out(tmp_path: Path) -> None:
@@ -91,8 +93,8 @@ def test_a_follower_with_a_missing_file_or_a_stale_snapshot_is_left_out(tmp_path
     _submit(root, tmp_path, ledger, SECOND, ["f2.txt"])
     _submit(root, tmp_path, ledger, THIRD, ["f3.txt", "f4.txt"])
     trainjoin.items_path(ledger, SECOND).unlink()
-    assert trainjoin.load(ledger, SECOND) is None
+    That(trainjoin.load(ledger, SECOND)).is_same(None)
     short = [{"waypoint": "W1", "subject": "s", "paths": ["f3.txt"]}]
     trainjoin.items_path(ledger, THIRD).write_text(json.dumps(short), encoding="utf-8")
-    assert trainjoin.load(ledger, THIRD) is None
-    assert trainjoin.followers(ledger, FIRST, [SECOND, THIRD, "not-a-number"]) == []
+    That(trainjoin.load(ledger, THIRD)).is_same(None)
+    That(trainjoin.followers(ledger, FIRST, [SECOND, THIRD, "not-a-number"])).equals([])

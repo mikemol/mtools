@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import commit_kata, scratch, stackland, stacksnap
 
 if TYPE_CHECKING:
@@ -25,7 +27,7 @@ IDENTITY = ["-c", "user.email=t@e.invalid", "-c", "user.name=t"]
 
 def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(["git", "-C", str(root), *args])
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -58,8 +60,8 @@ def test_a_frozen_file_keeps_its_bytes_whatever_the_tree_does_next(tmp_path: Pat
     frozen = stacksnap.freeze(root, ["a.txt"], RUN)
     (root / "a.txt").write_text("a.txt v2 (a peer's later edit)\n", encoding="utf-8")
     stack = _build(root, frozen)
-    assert stack.failed is None
-    assert _git(root, "show", f"{stack.commits[0]}:a.txt") == "a.txt v1\n"
+    That(stack.failed).is_same(None)
+    That(_git(root, "show", f"{stack.commits[0]}:a.txt")).equals("a.txt v1\n")
 
 
 def test_a_queue_file_is_read_at_build_and_a_stale_frozen_blob_cannot_revert_a_card(
@@ -78,15 +80,15 @@ def test_a_queue_file_is_read_at_build_and_a_stale_frozen_blob_cannot_revert_a_c
     (root / "a.txt").write_text("a.txt v1\n", encoding="utf-8")
     paths = [queue, "a.txt"]
     frozen = stacksnap.freeze(root, paths, RUN)
-    assert [f.path for f in frozen] == ["a.txt"]
-    assert stacksnap.live_paths(paths) == [queue]
+    That([f.path for f in frozen]).equals(["a.txt"])
+    That(stacksnap.live_paths(paths)).equals([queue])
     (root / queue).write_text('{"W1": "done"}\n', encoding="utf-8")
     (root / "a.txt").write_text("a.txt v2 (a peer's later edit)\n", encoding="utf-8")
     head = _git(root, "rev-parse", "HEAD").strip()
     stack = stackland.build(root, [stackland.Entry("msg", tuple(paths), tuple(frozen))], RUN, head)
-    assert stack.failed is None
-    assert _git(root, "show", f"{stack.commits[0]}:{queue}") == '{"W1": "done"}\n'
-    assert _git(root, "show", f"{stack.commits[0]}:a.txt") == "a.txt v1\n"
+    That(stack.failed).is_same(None)
+    That(_git(root, "show", f"{stack.commits[0]}:{queue}")).equals('{"W1": "done"}\n')
+    That(_git(root, "show", f"{stack.commits[0]}:a.txt")).equals("a.txt v1\n")
 
 
 def test_head_moving_between_freeze_and_build_keeps_both_changes(tmp_path: Path) -> None:
@@ -98,8 +100,8 @@ def test_head_moving_between_freeze_and_build_keeps_both_changes(tmp_path: Path)
     _git(root, "add", "c.txt")
     _git(root, *IDENTITY, "commit", "-q", "-m", "peer lands c")
     stack = _build(root, frozen)
-    assert _git(root, "show", f"{stack.commits[0]}:a.txt") == "a.txt frozen\n"
-    assert _git(root, "show", f"{stack.commits[0]}:c.txt") == "c.txt landed by a peer\n"
+    That(_git(root, "show", f"{stack.commits[0]}:a.txt")).equals("a.txt frozen\n")
+    That(_git(root, "show", f"{stack.commits[0]}:c.txt")).equals("c.txt landed by a peer\n")
 
 
 def test_a_tracked_file_that_is_gone_is_frozen_as_a_deletion(tmp_path: Path) -> None:
@@ -107,10 +109,10 @@ def test_a_tracked_file_that_is_gone_is_frozen_as_a_deletion(tmp_path: Path) -> 
     root = _repo(tmp_path)
     (root / "b.txt").unlink()
     frozen = stacksnap.freeze(root, ["b.txt"], RUN)
-    assert frozen == [stacksnap.Frozen("b.txt", "100644", stacksnap.DELETION)]
+    That(frozen).equals([stacksnap.Frozen("b.txt", "100644", stacksnap.DELETION)])
     stack = _build(root, frozen)
-    assert stack.failed is None
-    assert "b.txt" not in _git(root, "ls-tree", "-r", "--name-only", stack.commits[0])
+    That(stack.failed).is_same(None)
+    Having(_git(root, "ls-tree", "-r", "--name-only", stack.commits[0])).lacks("b.txt")
 
 
 def test_a_directory_expands_to_tracked_and_new_files_but_not_ignored_or_links(
@@ -128,9 +130,9 @@ def test_a_directory_expands_to_tracked_and_new_files_but_not_ignored_or_links(
     (root / "src" / "ignored.txt").write_text("ignored\n", encoding="utf-8")
     (root / "src" / "link.py").symlink_to("kept.py")
     by_path = {f.path: f for f in stacksnap.freeze(root, ["src"], RUN)}
-    assert sorted(by_path) == ["src/gone.py", "src/kept.py", "src/new.py"]
-    assert by_path["src/gone.py"].blob == stacksnap.DELETION
-    assert _git(root, "cat-file", "-p", by_path["src/kept.py"].blob) == "kept\n"
+    That(sorted(by_path)).equals(["src/gone.py", "src/kept.py", "src/new.py"])
+    That(by_path["src/gone.py"].blob).equals(stacksnap.DELETION)
+    That(_git(root, "cat-file", "-p", by_path["src/kept.py"].blob)).equals("kept\n")
 
 
 def test_a_directory_carries_a_deletion_that_is_already_staged(tmp_path: Path) -> None:
@@ -149,20 +151,19 @@ def test_a_directory_carries_a_deletion_that_is_already_staged(tmp_path: Path) -
     (root / "pkg").mkdir(exist_ok=True)
     (root / "pkg" / "new.whl").write_text("new\n", encoding="utf-8")
     frozen = stacksnap.freeze(root, ["pkg"], RUN)
-    assert {f.path: f.blob == stacksnap.DELETION for f in frozen} == {
-        "pkg/old.whl": True,
-        "pkg/new.whl": False,
-    }
+    That({f.path: f.blob == stacksnap.DELETION for f in frozen}).equals(
+        {"pkg/old.whl": True, "pkg/new.whl": False}
+    )
     stack = _build(root, frozen)
-    assert stack.failed is None
+    That(stack.failed).is_same(None)
     kept = _git(root, "ls-tree", "-r", "--name-only", stack.commits[0], "--", "pkg")
-    assert kept == "pkg/new.whl\n"
+    That(kept).equals("pkg/new.whl\n")
 
 
 def test_a_path_that_names_nothing_contributes_nothing(tmp_path: Path) -> None:
     """Never tracked and not on disk: not a deletion, just nothing."""
     root = _repo(tmp_path)
-    assert stacksnap.freeze(root, ["never/existed.txt"], RUN) == []
+    That(stacksnap.freeze(root, ["never/existed.txt"], RUN)).equals([])
 
 
 def test_the_frozen_files_round_trip_through_the_dump(tmp_path: Path) -> None:
@@ -171,12 +172,12 @@ def test_the_frozen_files_round_trip_through_the_dump(tmp_path: Path) -> None:
     frozen = stacksnap.freeze(root, ["a.txt", "b.txt"], RUN)
     path = tmp_path / "stack.snap"
     stacksnap.dump(path, [frozen, []])
-    assert stacksnap.load(path) == [frozen, []]
+    That(stacksnap.load(path)).equals([frozen, []])
     path.write_text("{not json", encoding="utf-8")
-    assert stacksnap.load(path) is None
+    That(stacksnap.load(path)).is_same(None)
     path.write_text('[[["only", "two"]]]', encoding="utf-8")
-    assert stacksnap.load(path) is None
-    assert stacksnap.load(tmp_path / "absent") is None
+    That(stacksnap.load(path)).is_same(None)
+    That(stacksnap.load(tmp_path / "absent")).is_same(None)
 
 
 def _branch(root: Path) -> str:
@@ -201,11 +202,11 @@ def test_a_commit_source_takes_the_commits_bytes_and_never_the_trees(tmp_path: P
     (root / "a.txt").write_text("a.txt in the live tree\n", encoding="utf-8")
     source = stacksnap.Commit(root, sha)
     by_path = {f.path: f for f in stacksnap.freeze(source, ["a.txt", "b.txt", "src"], RUN)}
-    assert sorted(by_path) == ["a.txt", "b.txt", "src/new.py"]
-    assert by_path["b.txt"].blob == stacksnap.DELETION
-    assert _git(root, "cat-file", "-p", by_path["a.txt"].blob) == "a.txt side\n"
+    That(sorted(by_path)).equals(["a.txt", "b.txt", "src/new.py"])
+    That(by_path["b.txt"].blob).equals(stacksnap.DELETION)
+    That(_git(root, "cat-file", "-p", by_path["a.txt"].blob)).equals("a.txt side\n")
     stack = _build(root, list(by_path.values()))
-    assert _git(root, "show", f"{stack.commits[0]}:src/new.py") == "new\n"
+    That(_git(root, "show", f"{stack.commits[0]}:src/new.py")).equals("new\n")
 
 
 def test_a_commit_that_cannot_be_read_freezes_nothing_and_deletes_nothing(
@@ -213,14 +214,14 @@ def test_a_commit_that_cannot_be_read_freezes_nothing_and_deletes_nothing(
 ) -> None:
     """The dangerous case: an unreadable commit is not an empty tree."""
     root = _repo(tmp_path)
-    assert stacksnap.freeze(stacksnap.Commit(root, "review/gone"), ["a.txt"], RUN) == []
+    That(stacksnap.freeze(stacksnap.Commit(root, "review/gone"), ["a.txt"], RUN)).equals([])
 
 
 def test_the_source_is_the_recorded_commit_or_else_the_directory(tmp_path: Path) -> None:
     """The environment's record picks the commit; without one the directory is the source."""
-    assert stacksnap.source_of(tmp_path, {}) == tmp_path
+    That(stacksnap.source_of(tmp_path, {})).equals(tmp_path)
     recorded = stacksnap.source_of(tmp_path, {stacksnap.REF_ENV: "abc"})
-    assert recorded == stacksnap.Commit(tmp_path, "abc")
+    That(recorded).equals(stacksnap.Commit(tmp_path, "abc"))
 
 
 def _commit_all(root: Path, message: str) -> None:
@@ -240,10 +241,10 @@ def test_a_deleted_file_named_like_pathspec_magic_is_frozen_as_a_deletion(tmp_pa
     _commit_all(root, "q")
     (root / ":!q.txt").unlink()
     frozen = stacksnap.freeze(root, [":!q.txt"], RUN)
-    assert frozen == [stacksnap.Frozen(":!q.txt", "100644", stacksnap.DELETION)]
+    That(frozen).equals([stacksnap.Frozen(":!q.txt", "100644", stacksnap.DELETION)])
     stack = _build(root, frozen)
-    assert stack.failed is None
-    assert ":!q.txt" not in _git(root, "ls-tree", "-r", "--name-only", stack.commits[0])
+    That(stack.failed).is_same(None)
+    Having(_git(root, "ls-tree", "-r", "--name-only", stack.commits[0])).lacks(":!q.txt")
 
 
 def test_a_directory_named_like_pathspec_magic_expands_to_itself_and_not_to_the_rest(
@@ -264,12 +265,9 @@ def test_a_directory_named_like_pathspec_magic_expands_to_itself_and_not_to_the_
     _git(root, "--literal-pathspecs", "rm", "-q", ":!d/old.py")
     (root / "b.txt").unlink()
     frozen = stacksnap.freeze(root, [":!d"], RUN)
-    assert {f.path: f.blob == stacksnap.DELETION for f in frozen} == {
-        ":!d/gone.py": True,
-        ":!d/new.py": False,
-        ":!d/old.py": True,
-        ":!d/x.py": False,
-    }
+    That({f.path: f.blob == stacksnap.DELETION for f in frozen}).equals(
+        {":!d/gone.py": True, ":!d/new.py": False, ":!d/old.py": True, ":!d/x.py": False}
+    )
 
 
 def test_a_commit_source_reads_a_magic_named_file_literally(tmp_path: Path) -> None:
@@ -282,4 +280,4 @@ def test_a_commit_source_reads_a_magic_named_file_literally(tmp_path: Path) -> N
     sha = _git(root, "rev-parse", "HEAD").strip()
     _git(root, "checkout", "-q", "main")
     frozen = stacksnap.freeze(stacksnap.Commit(root, sha), [":!q.txt"], RUN)
-    assert [f.path for f in frozen] == [":!q.txt"]
+    That([f.path for f in frozen]).equals([":!q.txt"])

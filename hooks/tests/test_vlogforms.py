@@ -13,6 +13,8 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.hooks import vlogforms as vf
 
 if TYPE_CHECKING:
@@ -28,22 +30,22 @@ def test_the_wrapper_delivers_every_line_and_returns_the_commands_own_status() -
     code = vf.run_wrapped(
         [sys.executable, "-c", "print('one'); print('two'); raise SystemExit(3)"], seen.append
     )
-    assert seen == ["one\n", "two\n"]
-    assert code == _THREE
+    That(seen).equals(["one\n", "two\n"])
+    That(code).equals(_THREE)
 
 
 def test_the_wrapper_returns_zero_for_a_command_that_succeeds() -> None:
     """The control: a clean exit is 0, so 3 above was the command's doing, not the wrapper's."""
     seen: list[str] = []
-    assert vf.run_wrapped([sys.executable, "-c", "print('ok')"], seen.append) == 0
-    assert seen == ["ok\n"]
+    That(vf.run_wrapped([sys.executable, "-c", "print('ok')"], seen.append)).equals(0)
+    That(seen).equals(["ok\n"])
 
 
 def test_a_command_that_cannot_start_is_127_and_delivers_nothing() -> None:
     """No such program: 127, the shell's own number, and no lines."""
     seen: list[str] = []
-    assert vf.run_wrapped(["/nonexistent-tool-for-vlog"], seen.append) == _NOT_STARTED
-    assert not seen
+    That(vf.run_wrapped(["/nonexistent-tool-for-vlog"], seen.append)).equals(_NOT_STARTED)
+    holds(not seen)
 
 
 def test_a_file_is_read_whole_lines_only_and_the_rest_is_read_next_time(tmp_path: Path) -> None:
@@ -52,12 +54,12 @@ def test_a_file_is_read_whole_lines_only_and_the_rest_is_read_next_time(tmp_path
     state = tmp_path / "state.json"
     log.write_bytes(b"a\nb\npartial")
     first = vf.read_from_offset(log, state)
-    assert first.lines == ["a", "b"]
+    That(first.lines).equals(["a", "b"])
     vf.commit(state, first)
     log.write_bytes(b"a\nb\npartial-done\nc\n")
     second = vf.read_from_offset(log, state)
-    assert second.lines == ["partial-done", "c"]
-    assert not second.restarted
+    That(second.lines).equals(["partial-done", "c"])
+    holds(not second.restarted)
 
 
 def test_an_uncommitted_read_is_repeated_not_lost(tmp_path: Path) -> None:
@@ -65,8 +67,8 @@ def test_an_uncommitted_read_is_repeated_not_lost(tmp_path: Path) -> None:
     log = tmp_path / "app.log"
     state = tmp_path / "state.json"
     log.write_bytes(b"a\nb\n")
-    assert vf.read_from_offset(log, state).lines == ["a", "b"]
-    assert vf.read_from_offset(log, state).lines == ["a", "b"]
+    That(vf.read_from_offset(log, state).lines).equals(["a", "b"])
+    That(vf.read_from_offset(log, state).lines).equals(["a", "b"])
 
 
 def test_a_truncated_file_restarts_at_the_beginning(tmp_path: Path) -> None:
@@ -77,8 +79,8 @@ def test_a_truncated_file_restarts_at_the_beginning(tmp_path: Path) -> None:
     vf.commit(state, vf.read_from_offset(log, state))
     log.write_bytes(b"new\n")
     got = vf.read_from_offset(log, state)
-    assert got.lines == ["new"]
-    assert got.restarted
+    That(got.lines).equals(["new"])
+    needed(got.restarted)
 
 
 def test_a_rotated_file_with_a_new_inode_restarts_even_if_it_is_longer(tmp_path: Path) -> None:
@@ -91,8 +93,8 @@ def test_a_rotated_file_with_a_new_inode_restarts_even_if_it_is_longer(tmp_path:
     rotated.write_bytes(b"fresh-1\nfresh-2\nfresh-3\n")
     rotated.replace(log)
     got = vf.read_from_offset(log, state)
-    assert got.lines == ["fresh-1", "fresh-2", "fresh-3"]
-    assert got.restarted
+    That(got.lines).equals(["fresh-1", "fresh-2", "fresh-3"])
+    needed(got.restarted)
 
 
 def test_a_prefix_commit_leaves_the_tail_in_the_file_for_the_next_read(tmp_path: Path) -> None:
@@ -101,9 +103,9 @@ def test_a_prefix_commit_leaves_the_tail_in_the_file_for_the_next_read(tmp_path:
     state = tmp_path / "state.json"
     log.write_bytes(b"one\r\ntwo\nthree\n")
     chunk = vf.read_from_offset(log, state)
-    assert chunk.lines == ["one", "two", "three"]
+    That(chunk.lines).equals(["one", "two", "three"])
     vf.commit(state, vf.prefix_of(chunk, 2))
-    assert vf.read_from_offset(log, state).lines == ["three"]
+    That(vf.read_from_offset(log, state).lines).equals(["three"])
 
 
 def test_a_prefix_of_zero_commits_nothing_and_a_prefix_beyond_the_end_commits_all(
@@ -115,9 +117,9 @@ def test_a_prefix_of_zero_commits_nothing_and_a_prefix_beyond_the_end_commits_al
     log.write_bytes(b"a\nb\n")
     chunk = vf.read_from_offset(log, state)
     vf.commit(state, vf.prefix_of(chunk, 0))
-    assert vf.read_from_offset(log, state).lines == ["a", "b"]
+    That(vf.read_from_offset(log, state).lines).equals(["a", "b"])
     vf.commit(state, vf.prefix_of(chunk, 99))
-    assert vf.read_from_offset(log, state).lines == []
+    That(vf.read_from_offset(log, state).lines).equals([])
 
 
 def test_a_missing_file_is_no_lines_and_keeps_the_saved_position(tmp_path: Path) -> None:
@@ -128,5 +130,5 @@ def test_a_missing_file_is_no_lines_and_keeps_the_saved_position(tmp_path: Path)
     vf.commit(state, vf.read_from_offset(log, state))
     log.unlink()
     got = vf.read_from_offset(log, state)
-    assert got.lines == []
-    assert got.offset == len(b"a\n")
+    That(got.lines).equals([])
+    That(got.offset).equals(len(b"a\n"))

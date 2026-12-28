@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import shellcheck
 
@@ -37,7 +38,7 @@ def _codes(found: list[shellcheck.Finding] | None) -> list[str]:
         the codes, in order.
 
     """
-    assert found is not None, "the linter rendered no verdict"
+    found = present(found, "the linter rendered no verdict")
     return [code for code, _line, _msg in found]
 
 
@@ -46,57 +47,57 @@ def _codes(found: list[shellcheck.Finding] | None) -> list[str]:
 
 def test_a_sh_path_is_bash() -> None:
     """A `.sh` path with no shebang is bash, the house default."""
-    assert shellcheck.shell_dialect("x.sh", "echo hi") == "bash"
+    That(shellcheck.shell_dialect("x.sh", "echo hi")).equals("bash")
 
 
 def test_a_bash_shebang_is_bash() -> None:
     """A `#!/bin/bash` shebang is bash whatever the name."""
-    assert shellcheck.shell_dialect("configure", "#!/bin/bash\necho hi") == "bash"
+    That(shellcheck.shell_dialect("configure", "#!/bin/bash\necho hi")).equals("bash")
 
 
 def test_a_sh_shebang_is_sh() -> None:
     """A `#!/bin/sh` shebang is the sh dialect, not bash."""
-    assert shellcheck.shell_dialect("x", "#!/bin/sh\necho hi") == "sh"
+    That(shellcheck.shell_dialect("x", "#!/bin/sh\necho hi")).equals("sh")
 
 
 def test_an_env_style_shebang_is_read() -> None:
     """`#!/usr/bin/env bash` is read through `env`."""
-    assert shellcheck.shell_dialect("x", "#!/usr/bin/env bash\necho hi") == "bash"
+    That(shellcheck.shell_dialect("x", "#!/usr/bin/env bash\necho hi")).equals("bash")
 
 
 def test_a_python_shebang_in_a_sh_file_is_not_shell() -> None:
     """The shebang outranks the suffix: a `.sh` file that is really python is not linted."""
-    assert shellcheck.shell_dialect("x.sh", "#!/usr/bin/env python3\nprint(1)") is None
+    That(shellcheck.shell_dialect("x.sh", "#!/usr/bin/env python3\nprint(1)")).is_same(None)
 
 
 def test_a_plain_python_file_is_not_shell() -> None:
     """A `.py` file with no shebang is not shell."""
-    assert shellcheck.shell_dialect("x.py", "print(1)") is None
+    That(shellcheck.shell_dialect("x.py", "print(1)")).is_same(None)
 
 
 def test_zsh_is_not_lintable() -> None:
     """A zsh shebang is an answer — not shell shellcheck can read — not a miss."""
-    assert shellcheck.shell_dialect("x.zsh", "#!/bin/zsh\necho hi") is None
+    That(shellcheck.shell_dialect("x.zsh", "#!/bin/zsh\necho hi")).is_same(None)
 
 
 def test_a_zsh_suffix_without_a_shebang_is_not_lintable() -> None:
     """A `.zsh` fragment is not defaulted to bash."""
-    assert shellcheck.shell_dialect("x.zsh", "echo hi") is None
+    That(shellcheck.shell_dialect("x.zsh", "echo hi")).is_same(None)
 
 
 def test_a_byte_order_mark_does_not_hide_the_shebang() -> None:
     """A leading BOM is stripped before the shebang is read."""
-    assert shellcheck.shell_dialect("x", "﻿#!/bin/sh\necho hi") == "sh"
+    That(shellcheck.shell_dialect("x", "﻿#!/bin/sh\necho hi")).equals("sh")
 
 
 def test_a_markdown_file_is_not_shell() -> None:
     """Markdown with a backticked command in it is not shell."""
-    assert shellcheck.shell_dialect("README.md", "# notes\n`echo hi`") is None
+    That(shellcheck.shell_dialect("README.md", "# notes\n`echo hi`")).is_same(None)
 
 
 def test_a_non_shell_file_is_not_linted() -> None:
     """A non-shell file is `[]` BEFORE the linter is looked for — no linter needed."""
-    assert shellcheck.analyze_file("x.py", "import os\nprint(os.getcwd())") == []
+    That(shellcheck.analyze_file("x.py", "import os\nprint(os.getcwd())")).equals([])
 
 
 # --- no waivers, ever (operator ruling 2026-09-26) ---
@@ -112,24 +113,24 @@ def test_a_declared_table_of_any_shape_refuses(tmp_path: Path) -> None:
         '[project]\nname = "fixture"\n\n[tool.mikemol-hooks.shellcheck]\nexclude = ["SC2016"]\n',
         encoding="utf-8",
     )
-    assert shellcheck.declared_waiver(str(tmp_path)) == tmp_path / "pyproject.toml"
+    That(shellcheck.declared_waiver(str(tmp_path))).equals(tmp_path / "pyproject.toml")
 
 
 def test_no_governing_project_declares_nothing() -> None:
     """With no path there is no project, and nothing is declared."""
-    assert shellcheck.declared_waiver("") is None
+    That(shellcheck.declared_waiver("")).is_same(None)
 
 
 def test_an_unparseable_pyproject_declares_nothing(tmp_path: Path) -> None:
     """A pyproject that is not TOML is read as declaring nothing, not a crash."""
     (tmp_path / "pyproject.toml").write_text("[project\n", encoding="utf-8")
-    assert shellcheck.declared_waiver(str(tmp_path)) is None
+    That(shellcheck.declared_waiver(str(tmp_path))).is_same(None)
 
 
 def test_a_pyproject_with_no_shellcheck_table_declares_nothing(tmp_path: Path) -> None:
     """A governed tree that never carried the table is unaffected."""
     (tmp_path / "pyproject.toml").write_text('[project]\nname = "fixture"\n', encoding="utf-8")
-    assert shellcheck.declared_waiver(str(tmp_path)) is None
+    That(shellcheck.declared_waiver(str(tmp_path))).is_same(None)
 
 
 # --- where `-x` resolves a source from ---
@@ -140,17 +141,17 @@ def test_cwd_for_a_governed_path_is_the_project_root(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
     nested = tmp_path / "scripts"
     nested.mkdir()
-    assert shellcheck.cwd_for(str(nested / "run.sh")) == str(tmp_path)
+    That(shellcheck.cwd_for(str(nested / "run.sh"))).equals(str(tmp_path))
 
 
 def test_cwd_for_an_ungoverned_path_is_its_own_directory(tmp_path: Path) -> None:
     """A path under no pyproject.toml resolves to its own directory."""
-    assert shellcheck.cwd_for(str(tmp_path / "run.sh")) == str(tmp_path)
+    That(shellcheck.cwd_for(str(tmp_path / "run.sh"))).equals(str(tmp_path))
 
 
 def test_cwd_for_no_path_is_the_process_cwd() -> None:
     """An empty anchor (a Bash command with no cwd in the payload) falls back to the process cwd."""
-    assert shellcheck.cwd_for("") == str(Path.cwd())
+    That(shellcheck.cwd_for("")).equals(str(Path.cwd()))
 
 
 # --- the linter's output, narrowed ---
@@ -159,22 +160,22 @@ def test_cwd_for_no_path_is_the_process_cwd() -> None:
 def test_a_json1_comment_becomes_a_finding() -> None:
     """A well-formed comment becomes (code, line, message)."""
     raw = {"comments": [{"code": 2086, "line": 3, "message": " Double quote. "}]}
-    assert shellcheck.findings_of(raw) == [("SC2086", 3, "Double quote.")]
+    That(shellcheck.findings_of(raw)).equals([("SC2086", 3, "Double quote.")])
 
 
 def test_a_non_mapping_output_yields_no_findings() -> None:
     """An output shape this hook does not read yields no findings, not a wrong verdict."""
-    assert shellcheck.findings_of(["not", "a", "mapping"]) == []
+    That(shellcheck.findings_of(["not", "a", "mapping"])).equals([])
 
 
 def test_a_non_list_comments_field_yields_no_findings() -> None:
     """`comments` that is not a list yields no findings."""
-    assert shellcheck.findings_of({"comments": "none"}) == []
+    That(shellcheck.findings_of({"comments": "none"})).equals([])
 
 
 def test_a_non_integer_line_reads_as_zero() -> None:
     """A malformed line number is 0 — visibly wrong rather than silently shifted."""
-    assert shellcheck.findings_of({"comments": [{"code": 1, "line": "3"}]}) == [("SC1", 0, "")]
+    That(shellcheck.findings_of({"comments": [{"code": 1, "line": "3"}]})).equals([("SC1", 0, "")])
 
 
 # --- what the edit will put on disk ---
@@ -183,7 +184,7 @@ def test_a_non_integer_line_reads_as_zero() -> None:
 def test_write_carries_the_whole_content() -> None:
     """A Write's content is the post-edit file, exactly."""
     got = shellcheck.post_edit_content("Write", {"file_path": "a.sh", "content": "echo 1"})
-    assert got == ("a.sh", "echo 1")
+    That(got).equals(("a.sh", "echo 1"))
 
 
 def test_an_unreadable_edit_target_is_unknown() -> None:
@@ -193,7 +194,7 @@ def test_an_unreadable_edit_target_is_unknown() -> None:
         "old_string": "a",
         "new_string": "b",
     }
-    assert shellcheck.post_edit_content("Edit", tool_input)[1] is None
+    That(shellcheck.post_edit_content("Edit", tool_input)[1]).is_same(None)
 
 
 def test_an_edit_replaces_the_first_occurrence_only(tmp_path: Path) -> None:
@@ -201,7 +202,7 @@ def test_an_edit_replaces_the_first_occurrence_only(tmp_path: Path) -> None:
     target = tmp_path / "a.sh"
     target.write_text("x x", encoding="utf-8")
     tool_input: dict[str, object] = {"file_path": str(target), "old_string": "x", "new_string": "y"}
-    assert shellcheck.post_edit_content("Edit", tool_input)[1] == "y x"
+    That(shellcheck.post_edit_content("Edit", tool_input)[1]).equals("y x")
 
 
 def test_an_edit_with_replace_all_replaces_every_occurrence(tmp_path: Path) -> None:
@@ -214,12 +215,12 @@ def test_an_edit_with_replace_all_replaces_every_occurrence(tmp_path: Path) -> N
         "new_string": "y",
         "replace_all": True,
     }
-    assert shellcheck.post_edit_content("Edit", tool_input)[1] == "y y"
+    That(shellcheck.post_edit_content("Edit", tool_input)[1]).equals("y y")
 
 
 def test_another_tool_carries_no_content() -> None:
     """A tool that writes nothing this hook can reconstruct yields None."""
-    assert shellcheck.post_edit_content("Read", {"file_path": "a.sh"})[1] is None
+    That(shellcheck.post_edit_content("Read", {"file_path": "a.sh"})[1]).is_same(None)
 
 
 # --- the repair exemption ---
@@ -227,12 +228,12 @@ def test_another_tool_carries_no_content() -> None:
 
 def test_installing_the_linter_is_a_repair() -> None:
     """`mise use -g shellcheck@latest` is the repair the refusal names."""
-    assert shellcheck.is_repair("mise use -g shellcheck@latest")
+    needed(shellcheck.is_repair("mise use -g shellcheck@latest"))
 
 
 def test_installing_something_else_is_not_a_repair() -> None:
     """The package manager alone is not exempt: `apt install jq` stays refused."""
-    assert not shellcheck.is_repair("apt install jq")
+    holds(not shellcheck.is_repair("apt install jq"))
 
 
 # --- the real linter ---
@@ -242,14 +243,14 @@ def test_installing_something_else_is_not_a_repair() -> None:
 @_needs_linter
 def test_an_unquoted_expansion_is_caught() -> None:
     """`[ $f = x ]` is a finding — the T-arm."""
-    assert _codes(shellcheck.analyze_command("f=$1; [ $f = x ] && echo hi"))
+    needed(_codes(shellcheck.analyze_command("f=$1; [ $f = x ] && echo hi")))
 
 
 @pytest.mark.needs_shellcheck
 @_needs_linter
 def test_clean_shell_passes() -> None:
     """`echo "hello"` is measured-clean — the F-arm, without which the hook could deny all."""
-    assert shellcheck.analyze_command('echo "hello"') == []
+    That(shellcheck.analyze_command('echo "hello"')).equals([])
 
 
 @pytest.mark.needs_shellcheck
@@ -257,7 +258,7 @@ def test_clean_shell_passes() -> None:
 def test_a_clean_file_passes() -> None:
     """A clean bash file is measured-clean."""
     body = '#!/usr/bin/env bash\nset -euo pipefail\necho "hi"\n'
-    assert shellcheck.analyze_file("x.sh", body) == []
+    That(shellcheck.analyze_file("x.sh", body)).equals([])
 
 
 @pytest.mark.needs_shellcheck
@@ -267,7 +268,7 @@ def test_a_trap_handler_before_an_exit_fires() -> None:
 
     ⚑ INVERTED FROM THE ORIGIN, where this passed only because the origin waived SC2329.
     """
-    assert "SC2329" in _codes(shellcheck.analyze_file("x.sh", _TRAP))
+    Having(_codes(shellcheck.analyze_file("x.sh", _TRAP))).contains("SC2329")
 
 
 @pytest.mark.needs_shellcheck
@@ -282,7 +283,7 @@ def test_sourcing_a_present_sibling_is_clean(tmp_path: Path) -> None:
     body = '#!/usr/bin/env bash\n. "./lib.sh"\ngreet\n'
     script = tmp_path / "run.sh"
     script.write_text(body, encoding="utf-8")
-    assert "SC1091" not in _codes(shellcheck.analyze_file(str(script), body))
+    Having(_codes(shellcheck.analyze_file(str(script), body))).lacks("SC1091")
 
 
 @pytest.mark.needs_shellcheck
@@ -304,7 +305,7 @@ def test_a_source_directive_naming_a_sibling_under_a_governed_root_is_clean(
     body = '#!/usr/bin/env bash\n# shellcheck source=lib\n. "$SELFDIR/lib"\ngreet\n'
     script = scripts / "run"
     script.write_text(body, encoding="utf-8")
-    assert "SC1091" not in _codes(shellcheck.analyze_file(str(script), body))
+    Having(_codes(shellcheck.analyze_file(str(script), body))).lacks("SC1091")
 
 
 @pytest.mark.needs_shellcheck
@@ -312,7 +313,7 @@ def test_a_source_directive_naming_a_sibling_under_a_governed_root_is_clean(
 def test_sourcing_a_missing_sibling_still_fires() -> None:
     """A source pointing at nothing on disk is a REAL finding, not swallowed by `-x` (W41)."""
     body = '#!/usr/bin/env bash\n. "./absent.sh"\n'
-    assert "SC1091" in _codes(shellcheck.analyze_file("run.sh", body))
+    Having(_codes(shellcheck.analyze_file("run.sh", body))).contains("SC1091")
 
 
 @pytest.mark.needs_shellcheck
@@ -320,8 +321,8 @@ def test_sourcing_a_missing_sibling_still_fires() -> None:
 def test_a_finding_on_the_first_line_reports_line_one() -> None:
     """The synthetic preamble is invisible: the operator's first line is line 1."""
     found = shellcheck.analyze_command("[ $x = y ]")
-    assert found is not None
-    assert {line for _code, line, _msg in found} == {1}
+    found = present(found)
+    That({line for _code, line, _msg in found}).equals({1})
 
 
 @pytest.mark.needs_shellcheck
@@ -333,22 +334,22 @@ def test_a_fragment_earns_no_missing_shebang_finding() -> None:
     an empty verdict cannot pass this arm.
     """
     codes = _codes(shellcheck.analyze_command("echo $x"))
-    assert codes
-    assert "SC2148" not in codes
+    codes = needed(codes)
+    Having(codes).lacks("SC2148")
 
 
 @pytest.mark.needs_shellcheck
 @_needs_linter
 def test_a_commit_message_heredoc_body_is_data() -> None:
     """Prose with `$word` and backticks in a heredoc body is not linted as shell."""
-    assert shellcheck.analyze_command("git commit -F - <<EOF\nfix $thing and `x`\nEOF") == []
+    That(shellcheck.analyze_command("git commit -F - <<EOF\nfix $thing and `x`\nEOF")).equals([])
 
 
 @pytest.mark.needs_shellcheck
 @_needs_linter
 def test_neutralizing_does_not_unterminate_the_document() -> None:
     """Quoting the tag leaves the heredoc terminated: no SC1044/SC1072."""
-    assert shellcheck.analyze_command("cat <<EOF\nhi\nEOF") == []
+    That(shellcheck.analyze_command("cat <<EOF\nhi\nEOF")).equals([])
 
 
 @pytest.mark.needs_shellcheck
@@ -356,15 +357,15 @@ def test_neutralizing_does_not_unterminate_the_document() -> None:
 def test_a_finding_after_a_heredoc_keeps_its_true_line() -> None:
     """Real shell after a heredoc still lints, on its own line — the body was quoted, not cut."""
     found = shellcheck.analyze_command("cat <<EOF\nprose $v\nEOF\n[ $x = y ]")
-    assert found is not None
-    assert [line for _code, line, _msg in found] == [4, 4]
+    found = present(found)
+    That([line for _code, line, _msg in found]).equals([4, 4])
 
 
 @pytest.mark.needs_shellcheck
 @_needs_linter
 def test_an_already_quoted_heredoc_tag_is_left_alone() -> None:
     """A quoted tag is not re-quoted, and its body stays data."""
-    assert shellcheck.analyze_command("cat <<'EOF'\nprose $v\nEOF") == []
+    That(shellcheck.analyze_command("cat <<'EOF'\nprose $v\nEOF")).equals([])
 
 
 # --- the hook, through main() ---
@@ -380,7 +381,7 @@ def _main(
         monkeypatch.setenv(shellcheck.OWN_SWITCH, own)
     monkeypatch.setenv("STRUCT_HOOK_BLOCK", shared)
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(record)))
-    assert shellcheck.main() == 0
+    That(shellcheck.main()).equals(0)
 
 
 def test_a_linter_that_outlasts_its_bound_is_unknown_not_a_hang(
@@ -392,7 +393,7 @@ def test_a_linter_that_outlasts_its_bound_is_unknown_not_a_hang(
     hanger.chmod(0o755)
     monkeypatch.setattr(shellcheck, "linter", lambda: str(hanger))
     monkeypatch.setattr(shellcheck, "_TIMEOUT_S", 0.2)
-    assert shellcheck.run("echo hi\n") is None
+    That(shellcheck.run("echo hi\n")).is_same(None)
 
 
 def _absent(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -411,8 +412,8 @@ def test_an_armed_hook_with_no_linter_refuses_and_names_the_repair(
     _absent(monkeypatch, tmp_path)
     _main(monkeypatch, _BASH, own="1", shared="0")
     out = capsys.readouterr().out
-    assert '"deny"' in out
-    assert "mise use -g shellcheck@latest" in out
+    Having(out).contains('"deny"')
+    Having(out).contains("mise use -g shellcheck@latest")
 
 
 def test_an_unarmed_hook_with_no_linter_advises_on_stderr(
@@ -422,8 +423,8 @@ def test_an_unarmed_hook_with_no_linter_advises_on_stderr(
     _absent(monkeypatch, tmp_path)
     _main(monkeypatch, _BASH, own="0", shared="0")
     got = capsys.readouterr()
-    assert not got.out
-    assert "cannot render a verdict" in got.err
+    holds(not got.out)
+    Having(got.err).contains("cannot render a verdict")
 
 
 def test_an_armed_hook_with_no_linter_admits_the_install(
@@ -437,8 +438,8 @@ def test_an_armed_hook_with_no_linter_admits_the_install(
     }
     _main(monkeypatch, record, own="1", shared="0")
     got = capsys.readouterr()
-    assert not got.out
-    assert "ADMITTING" in got.err
+    holds(not got.out)
+    Having(got.err).contains("ADMITTING")
 
 
 def test_an_armed_hook_with_no_linter_admits_a_non_shell_write(
@@ -454,7 +455,7 @@ def test_an_armed_hook_with_no_linter_admits_a_non_shell_write(
         "tool_input": {"file_path": str(tmp_path / "settings.json"), "content": "{}"},
     }
     _main(monkeypatch, record, own="1", shared="0")
-    assert not capsys.readouterr().out
+    holds(not capsys.readouterr().out)
 
 
 def test_an_unparseable_verdict_is_refused_as_unknown(
@@ -467,8 +468,8 @@ def test_an_unparseable_verdict_is_refused_as_unknown(
     monkeypatch.setenv("PATH", str(tmp_path))
     _main(monkeypatch, _BASH, own="1", shared="0")
     out = capsys.readouterr().out
-    assert '"deny"' in out
-    assert "no parseable verdict" in out
+    Having(out).contains('"deny"')
+    Having(out).contains("no parseable verdict")
 
 
 def test_the_own_switch_at_zero_stands_down_over_the_shared_one(
@@ -477,7 +478,7 @@ def test_the_own_switch_at_zero_stands_down_over_the_shared_one(
     """`SHELLCHECK_HOOK_BLOCK=0` wins over `STRUCT_HOOK_BLOCK=1`: no deny."""
     _absent(monkeypatch, tmp_path)
     _main(monkeypatch, _BASH, own="0", shared="1")
-    assert not capsys.readouterr().out
+    holds(not capsys.readouterr().out)
 
 
 def test_the_shared_switch_arms_when_the_own_one_is_unset(
@@ -487,7 +488,7 @@ def test_the_shared_switch_arms_when_the_own_one_is_unset(
     _absent(monkeypatch, tmp_path)
     monkeypatch.setenv("PYCHECK_HOOK_BLOCK", "0")
     _main(monkeypatch, _BASH, own=None, shared="1")
-    assert '"deny"' in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains('"deny"')
 
 
 @pytest.mark.needs_shellcheck
@@ -499,8 +500,8 @@ def test_an_armed_hook_denies_a_finding_and_names_the_rule(
     record: dict[str, object] = {"tool_name": "Bash", "tool_input": {"command": "[ $x = y ]"}}
     _main(monkeypatch, record, own="1", shared="0")
     out = capsys.readouterr().out
-    assert "SC2086" in out
-    assert "NO WAIVERS" in out
+    Having(out).contains("SC2086")
+    Having(out).contains("NO WAIVERS")
 
 
 @pytest.mark.needs_shellcheck
@@ -511,7 +512,7 @@ def test_an_armed_hook_allows_clean_shell(
     """Armed, clean shell produces no decision — the not-deny arm."""
     record: dict[str, object] = {"tool_name": "Bash", "tool_input": {"command": 'echo "hi"'}}
     _main(monkeypatch, record, own="1", shared="0")
-    assert not capsys.readouterr().out
+    holds(not capsys.readouterr().out)
 
 
 def test_an_armed_hook_refuses_a_declared_waiver_table_before_the_linter(
@@ -534,9 +535,9 @@ def test_an_armed_hook_refuses_a_declared_waiver_table_before_the_linter(
     }
     _main(monkeypatch, record, own="1", shared="0")
     out = capsys.readouterr().out
-    assert '"deny"' in out
-    assert "NO WAIVERS" in out
-    assert str(tmp_path / "pyproject.toml") in out
+    Having(out).contains('"deny"')
+    Having(out).contains("NO WAIVERS")
+    Having(out).contains(str(tmp_path / "pyproject.toml"))
 
 
 def test_a_malformed_payload_denies_nothing(
@@ -545,5 +546,5 @@ def test_a_malformed_payload_denies_nothing(
     """Garbage on stdin exits 0 and denies nothing."""
     monkeypatch.setenv(shellcheck.OWN_SWITCH, "1")
     monkeypatch.setattr(sys, "stdin", io.StringIO("not json"))
-    assert shellcheck.main() == 0
-    assert not capsys.readouterr().out
+    That(shellcheck.main()).equals(0)
+    holds(not capsys.readouterr().out)

@@ -10,6 +10,7 @@ import stat
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.hooks import watchdog
 
@@ -56,9 +57,9 @@ def test_exit_eight_sends_armed_zero_where_the_rule_would_read_one_for_five_minu
     _store(monkeypatch)
     monkeypatch.setattr(watchdog, "watch", _idle)
     sent: list[Sequence[str]] = []
-    assert watchdog.main(_argv(tmp_path), sent.append) == watchdog.EXIT_IDLE
-    assert [_value(c) for c in sent] == [watchdog.ARMED_DOWN]
-    assert f"repo={tmp_path.name}" in sent[0]
+    That(watchdog.main(_argv(tmp_path), sent.append)).equals(watchdog.EXIT_IDLE)
+    That([_value(c) for c in sent]).equals([watchdog.ARMED_DOWN])
+    Having(sent[0]).contains(f"repo={tmp_path.name}")
 
 
 def test_an_exception_in_the_watch_still_sends_the_zero_and_removes_the_pid_file(
@@ -70,8 +71,8 @@ def test_an_exception_in_the_watch_still_sends_the_zero_and_removes_the_pid_file
     sent: list[Sequence[str]] = []
     with pytest.raises(RuntimeError, match="boom"):
         watchdog.main(_argv(tmp_path), sent.append)
-    assert [_value(c) for c in sent] == [watchdog.ARMED_DOWN]
-    assert not watchdog.pidfile_of(tmp_path / ".git").exists()
+    That([_value(c) for c in sent]).equals([watchdog.ARMED_DOWN])
+    holds(not watchdog.pidfile_of(tmp_path / ".git").exists())
 
 
 def test_a_watch_that_ends_because_the_parent_went_still_sends_the_zero(
@@ -81,8 +82,8 @@ def test_a_watch_that_ends_because_the_parent_went_still_sends_the_zero(
     _store(monkeypatch)
     monkeypatch.setattr(watchdog, "watch", _parent_gone)
     sent: list[Sequence[str]] = []
-    assert watchdog.main(_argv(tmp_path), sent.append) == 0
-    assert [_value(c) for c in sent] == [watchdog.ARMED_DOWN]
+    That(watchdog.main(_argv(tmp_path), sent.append)).equals(0)
+    That([_value(c) for c in sent]).equals([watchdog.ARMED_DOWN])
 
 
 def test_with_no_store_named_the_exit_sends_nothing_and_raises_nothing(
@@ -92,7 +93,7 @@ def test_with_no_store_named_the_exit_sends_nothing_and_raises_nothing(
     monkeypatch.setenv("HOME", str(tmp_path))
     sent: list[Sequence[str]] = []
     watchdog.armed_publisher({}, tmp_path.name, sent.append, watchdog.ARMED_DOWN)()
-    assert not sent
+    holds(not sent)
 
 
 def _no_writer_on_path(_name: str) -> None:
@@ -111,12 +112,12 @@ def test_exit_eight_leaves_the_wake_explained_with_the_exact_restart_command(
     _store(monkeypatch)
     monkeypatch.setattr(watchdog, "watch", _idle)
     argv = _argv(tmp_path)
-    assert watchdog.main(argv, lambda _c: None) == watchdog.EXIT_IDLE
+    That(watchdog.main(argv, lambda _c: None)).equals(watchdog.EXIT_IDLE)
     kept = _last(tmp_path)
     text = str(kept["text"])
-    assert kept["code"] == watchdog.EXIT_IDLE
-    assert "WAKE, not a failure" in text
-    assert f"--state {argv[1]} --writer {argv[3]}" in text
+    That(kept["code"]).equals(watchdog.EXIT_IDLE)
+    Having(text).contains("WAKE, not a failure")
+    Having(text).contains(f"--state {argv[1]} --writer {argv[3]}")
 
 
 def test_exit_seven_says_it_cannot_run_and_what_to_fix(
@@ -125,15 +126,15 @@ def test_exit_seven_says_it_cannot_run_and_what_to_fix(
     """No writer found, and a window that is not one, each leave the CANNOT RUN wording."""
     monkeypatch.setattr(shutil, "which", _no_writer_on_path)
     state = ["--state", str(tmp_path / ".claude" / "q.json")]
-    assert watchdog.main(state, lambda _c: None) == watchdog.EXIT_CANNOT_RUN
+    That(watchdog.main(state, lambda _c: None)).equals(watchdog.EXIT_CANNOT_RUN)
     kept = _last(tmp_path)
-    assert kept["code"] == watchdog.EXIT_CANNOT_RUN
-    assert "CANNOT RUN" in str(kept["text"])
-    assert "--min-fire-s" in str(kept["text"])
+    That(kept["code"]).equals(watchdog.EXIT_CANNOT_RUN)
+    Having(str(kept["text"])).contains("CANNOT RUN")
+    Having(str(kept["text"])).contains("--min-fire-s")
     (tmp_path / ".git" / "mtools" / watchdog.LAST_NAME).unlink()
     bad = [*_argv(tmp_path), "--min-fire-s", "9", "--max-fire-s", "5"]
-    assert watchdog.main(bad, lambda _c: None) == watchdog.EXIT_CANNOT_RUN
-    assert "CANNOT RUN" in str(_last(tmp_path)["text"])
+    That(watchdog.main(bad, lambda _c: None)).equals(watchdog.EXIT_CANNOT_RUN)
+    Having(str(_last(tmp_path)["text"])).contains("CANNOT RUN")
 
 
 def test_a_parent_that_went_away_leaves_nothing_to_explain(
@@ -142,5 +143,5 @@ def test_a_parent_that_went_away_leaves_nothing_to_explain(
     """Exit 0 is not a wake and not a failure, so no file is written."""
     _store(monkeypatch)
     monkeypatch.setattr(watchdog, "watch", _parent_gone)
-    assert watchdog.main(_argv(tmp_path), lambda _c: None) == 0
-    assert not (tmp_path / ".git" / "mtools" / watchdog.LAST_NAME).exists()
+    That(watchdog.main(_argv(tmp_path), lambda _c: None)).equals(0)
+    holds(not (tmp_path / ".git" / "mtools" / watchdog.LAST_NAME).exists())

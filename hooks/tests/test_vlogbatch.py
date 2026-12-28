@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.hooks import vlogbatch, vlogrecord, vlogship
 
 if TYPE_CHECKING:
@@ -54,14 +56,14 @@ def test_after_a_held_batch_later_lines_are_not_consumed_even_if_room_appears(
     batcher = _batcher(tmp_path)
     for number in range(vlogbatch.BATCH):
         batcher.take(str(number))
-    assert batcher.consumed == _ROOM
-    assert batcher.blocked
+    That(batcher.consumed).equals(_ROOM)
+    needed(batcher.blocked)
     _empty_the_spool(tmp_path)
     for number in range(5):
         batcher.take(f"later-{number}")
     batcher.flush()
-    assert batcher.consumed == _ROOM
-    assert _spooled(tmp_path) == 0
+    That(batcher.consumed).equals(_ROOM)
+    That(_spooled(tmp_path)).equals(0)
 
 
 def test_a_fresh_batcher_ships_the_same_later_lines(tmp_path: Path) -> None:
@@ -70,14 +72,14 @@ def test_a_fresh_batcher_ships_the_same_later_lines(tmp_path: Path) -> None:
     batcher.take("a")
     batcher.take("b")
     batcher.flush()
-    assert batcher.consumed == _ROOM
-    assert not batcher.blocked
-    assert _spooled(tmp_path) == _ROOM
+    That(batcher.consumed).equals(_ROOM)
+    holds(not batcher.blocked)
+    That(_spooled(tmp_path)).equals(_ROOM)
 
 
 def test_flush_with_nothing_pending_ships_nothing(tmp_path: Path) -> None:
     """No lines, no spool file, nothing consumed."""
     batcher = _batcher(tmp_path)
     batcher.flush()
-    assert batcher.consumed == 0
-    assert not (tmp_path / "spool").exists()
+    That(batcher.consumed).equals(0)
+    holds(not (tmp_path / "spool").exists())

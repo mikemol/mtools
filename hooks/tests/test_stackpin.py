@@ -12,6 +12,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That, holds
+
 from mikemol.hooks import commit_kata, stackpin, stacksnap
 
 if TYPE_CHECKING:
@@ -58,11 +60,11 @@ def test_pin_records_a_tree_per_entry_and_pins_a_ref_per_tree(tmp_path: Path) ->
     root = _repo(tmp_path)
     ledger = tmp_path / "ledger"
     trees = stackpin.pin(root, ledger, KEY, _snap(root, tmp_path), RUN)
-    assert len(trees) == TWO
+    That(len(trees)).equals(TWO)
     text = stackpin.record_path(ledger, KEY).read_text(encoding="utf-8")
     record = cast("dict[str, list[str]]", json.loads(text))
-    assert record["trees"] == trees
-    assert len(_refs(root)) == TWO
+    That(record["trees"]).equals(trees)
+    That(len(_refs(root))).equals(TWO)
 
 
 def test_release_removes_the_refs_and_the_record(tmp_path: Path) -> None:
@@ -70,16 +72,18 @@ def test_release_removes_the_refs_and_the_record(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     ledger = tmp_path / "ledger"
     stackpin.pin(root, ledger, KEY, _snap(root, tmp_path), RUN)
-    assert stackpin.release(root, ledger, KEY, RUN) == TWO
-    assert not stackpin.record_path(ledger, KEY).exists()
-    assert not _refs(root)
+    That(stackpin.release(root, ledger, KEY, RUN)).equals(TWO)
+    holds(not stackpin.record_path(ledger, KEY).exists())
+    holds(not _refs(root))
 
 
 def test_no_snapshot_or_no_ledger_pins_nothing_and_raises_nothing(tmp_path: Path) -> None:
     """The trees are an accelerator: a stack that cannot be pinned goes on as before."""
     root = _repo(tmp_path)
     snap = _snap(root, tmp_path)
-    assert stackpin.pin(root, tmp_path / "ledger", KEY, "", RUN) == []
-    assert stackpin.pin(root, None, KEY, snap, RUN) == []
-    assert stackpin.pin(root, tmp_path / "ledger", KEY, str(tmp_path / "absent.snap"), RUN) == []
-    assert not _refs(root)
+    That(stackpin.pin(root, tmp_path / "ledger", KEY, "", RUN)).equals([])
+    That(stackpin.pin(root, None, KEY, snap, RUN)).equals([])
+    That(stackpin.pin(root, tmp_path / "ledger", KEY, str(tmp_path / "absent.snap"), RUN)).equals(
+        []
+    )
+    holds(not _refs(root))

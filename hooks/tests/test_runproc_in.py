@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, cast
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.hooks import runproc
 
@@ -35,14 +36,14 @@ _READS_ITS_ENV = "import os, sys; sys.exit(int(os.environ['W4047_CODE']))"
 def test_the_child_runs_in_the_directory_named(tmp_path: Path) -> None:
     """The child's working directory is `cwd`, not the caller's, and a clean exit reads 0."""
     argv = [sys.executable, "-c", _IN_THE_NAMED_DIRECTORY, str(tmp_path)]
-    assert runproc.run_in(argv, tmp_path) == 0
-    assert Path.cwd() != tmp_path.resolve()
+    That(runproc.run_in(argv, tmp_path)).equals(0)
+    That(Path.cwd()).not_equals(tmp_path.resolve())
 
 
 def test_the_childs_exit_status_comes_back(tmp_path: Path) -> None:
     """A non-zero status is returned, never raised."""
     argv = [sys.executable, "-c", f"raise SystemExit({_CODE})"]
-    assert runproc.run_in(argv, tmp_path) == _CODE
+    That(runproc.run_in(argv, tmp_path)).equals(_CODE)
 
 
 def test_the_child_inherits_the_callers_environment(
@@ -50,7 +51,7 @@ def test_the_child_inherits_the_callers_environment(
 ) -> None:
     """The environment is the caller's own: this runner takes no environment of its own."""
     monkeypatch.setenv("W4047_CODE", str(_CODE))
-    assert runproc.run_in([sys.executable, "-c", _READS_ITS_ENV], tmp_path) == _CODE
+    That(runproc.run_in([sys.executable, "-c", _READS_ITS_ENV], tmp_path)).equals(_CODE)
 
 
 def test_the_childs_output_is_left_to_the_terminal(
@@ -58,7 +59,7 @@ def test_the_childs_output_is_left_to_the_terminal(
 ) -> None:
     """Nothing is captured: the child writes to the descriptors the caller has."""
     runproc.run_in([sys.executable, "-c", "print('out')"], tmp_path)
-    assert capfd.readouterr().out == "out\n"
+    That(capfd.readouterr().out).equals("out\n")
 
 
 def test_a_program_that_is_not_there_raises_and_is_not_127(tmp_path: Path) -> None:

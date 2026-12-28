@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, needed
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks.snapshot import NAMESPACE_ENV
 
@@ -84,6 +86,6 @@ def test_submit_pins_once_with_the_snapshot_and_the_run_releases_with_the_same_k
     monkeypatch.setattr(ck, "pin_trees", spy_pin)
     monkeypatch.setattr(ck, "release_trees", spy_release)
     ck.main([str(root), "--stack", str(stack)])
-    assert len(pinned) == 1
-    assert pinned[0][1].endswith(f"stack-{pinned[0][0]}.snap")
-    assert released == [pinned[0][0]]
+    That(len(pinned)).equals(1)
+    needed(pinned[0][1].endswith(f"stack-{pinned[0][0]}.snap"))
+    That(released).equals([pinned[0][0]])

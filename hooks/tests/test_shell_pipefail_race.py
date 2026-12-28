@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from mikemol.expect import That, holds, needed
+
 _ROOT = Path(__file__).parent.parent.parent
 _PIPE_INTO_QUIET_GREP = re.compile(r"\|\s*grep\s+-[A-Za-z]*q")
 _HOOKS = (".githooks/pre-commit", ".githooks/post-commit", ".githooks/pre-push")
@@ -40,24 +42,24 @@ def test_the_detector_finds_the_race_and_spares_the_here_string() -> None:
     """The control: a planted racy line is found, the here-string form is not."""
     racy = 'set -o pipefail\nif printf "%s" "$x" | grep -qE "a"; then :; fi\n'
     safe = 'set -o pipefail\nif grep -qE "a" <<<"$x"; then :; fi\n'
-    assert racy_lines(racy) == ['if printf "%s" "$x" | grep -qE "a"; then :; fi']
-    assert not racy_lines(safe)
+    That(racy_lines(racy)).equals(['if printf "%s" "$x" | grep -qE "a"; then :; fi'])
+    holds(not racy_lines(safe))
 
 
 def test_a_script_without_pipefail_has_no_race() -> None:
     """Without pipefail the pipeline's status is grep's alone, so the pipe is harmless."""
-    assert not racy_lines('printf "%s" "$x" | grep -q a\n')
+    holds(not racy_lines('printf "%s" "$x" | grep -q a\n'))
 
 
 def test_a_comment_naming_the_pattern_is_not_a_finding() -> None:
     """The explanation in a hook's own comment must not trip the detector."""
-    assert not racy_lines("set -o pipefail\n# a `printf | grep -q` pipe is a race\n")
+    holds(not racy_lines("set -o pipefail\n# a `printf | grep -q` pipe is a race\n"))
 
 
 def test_the_continued_pipe_form_is_found() -> None:
     """A pipe that begins its own line after a backslash continuation is the form pre-commit had."""
     text = "set -o pipefail\ngit diff \\\n    | grep -qE 'p' || continue\n"
-    assert racy_lines(text) == ["| grep -qE 'p' || continue"]
+    That(racy_lines(text)).equals(["| grep -qE 'p' || continue"])
 
 
 def test_the_shipped_hook_scripts_have_no_such_pipe() -> None:
@@ -67,5 +69,5 @@ def test_the_shipped_hook_scripts_have_no_such_pipe() -> None:
         for name in _HOOKS
         if (_ROOT / name).is_file()
     }
-    assert {name: lines for name, lines in found.items() if lines} == {}
-    assert found, "none of the hook scripts was readable: the arm checked nothing"
+    That({name: lines for name, lines in found.items() if lines}).equals({})
+    needed(found, "none of the hook scripts was readable: the arm checked nothing")

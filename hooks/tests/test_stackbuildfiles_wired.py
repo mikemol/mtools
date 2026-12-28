@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks.snapshot import NAMESPACE_ENV
 
@@ -80,10 +82,10 @@ def test_a_build_file_naming_a_source_no_entry_carries_is_refused_at_submit(
     """Exit not-committed, the finding names the file and the source, and HEAD does not move."""
     root, stack = _repo(tmp_path, monkeypatch, carry_source=False)
     start = _git(root, "rev-parse", "HEAD").strip()
-    assert ck.main([str(root), "--stack", str(stack)]) == ck.EXIT_NOT_COMMITTED
+    That(ck.main([str(root), "--stack", str(stack)])).equals(ck.EXIT_NOT_COMMITTED)
     out = capsys.readouterr().out
-    assert "BUILD.bazel names gone.py" in out
-    assert _git(root, "rev-parse", "HEAD").strip() == start
+    Having(out).contains("BUILD.bazel names gone.py")
+    That(_git(root, "rev-parse", "HEAD").strip()).equals(start)
 
 
 def test_the_same_stack_with_its_source_carried_is_not_refused_at_submit(
@@ -92,4 +94,4 @@ def test_the_same_stack_with_its_source_carried_is_not_refused_at_submit(
     """The control: the build file and its source in one entry pass the submit-time check."""
     root, stack = _repo(tmp_path, monkeypatch, carry_source=True)
     ck.main([str(root), "--stack", str(stack)])
-    assert "names gone.py" not in capsys.readouterr().out
+    Having(capsys.readouterr().out).lacks("names gone.py")

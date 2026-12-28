@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.hooks import scratch, scratch_cli, scratch_land
 
@@ -25,7 +26,7 @@ IDENTITY = ("-c", "user.email=t@example.invalid", "-c", "user.name=t")
 
 def _git(repo: Path, *args: str) -> str:
     code, out = scratch.git_out(["git", "-C", str(repo), *args])
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -50,11 +51,11 @@ def test_a_modified_added_and_deleted_file_all_land_and_nothing_is_staged(tmp_pa
     (where / "c.txt").write_text("new\n", encoding="utf-8")
     (where / "b.txt").unlink()
     landed = scratch_land.land(repo, root, SYMBOL, scratch.git_out)
-    assert landed == ["M a.txt", "D b.txt", "A c.txt"]
-    assert (repo / "a.txt").read_text(encoding="utf-8") == "1\n"
-    assert (repo / "c.txt").read_text(encoding="utf-8") == "new\n"
-    assert not (repo / "b.txt").exists()
-    assert not _git(repo, "diff", "--cached", "--name-only")
+    That(landed).equals(["M a.txt", "D b.txt", "A c.txt"])
+    That((repo / "a.txt").read_text(encoding="utf-8")).equals("1\n")
+    That((repo / "c.txt").read_text(encoding="utf-8")).equals("new\n")
+    holds(not (repo / "b.txt").exists())
+    holds(not _git(repo, "diff", "--cached", "--name-only"))
 
 
 def test_a_committed_change_on_the_scratch_branch_lands_too(tmp_path: Path) -> None:
@@ -63,8 +64,8 @@ def test_a_committed_change_on_the_scratch_branch_lands_too(tmp_path: Path) -> N
     (where / "a.txt").write_text("committed\n", encoding="utf-8")
     _git(where, "add", "a.txt")
     _git(where, *IDENTITY, "commit", "-q", "-m", "w")
-    assert scratch_land.land(repo, root, SYMBOL, scratch.git_out) == ["M a.txt"]
-    assert (repo / "a.txt").read_text(encoding="utf-8") == "committed\n"
+    That(scratch_land.land(repo, root, SYMBOL, scratch.git_out)).equals(["M a.txt"])
+    That((repo / "a.txt").read_text(encoding="utf-8")).equals("committed\n")
 
 
 def test_a_path_the_main_tree_holds_dirty_refuses_the_whole_change(tmp_path: Path) -> None:
@@ -75,8 +76,8 @@ def test_a_path_the_main_tree_holds_dirty_refuses_the_whole_change(tmp_path: Pat
     (repo / "a.txt").write_text("in flight\n", encoding="utf-8")
     with pytest.raises(scratch.ScratchError, match=r"holds a\.txt dirty"):
         scratch_land.land(repo, root, SYMBOL, scratch.git_out)
-    assert (repo / "a.txt").read_text(encoding="utf-8") == "in flight\n"
-    assert not (repo / "c.txt").exists()
+    That((repo / "a.txt").read_text(encoding="utf-8")).equals("in flight\n")
+    holds(not (repo / "c.txt").exists())
 
 
 def test_a_symlink_is_refused_and_nothing_lands(tmp_path: Path) -> None:
@@ -86,7 +87,7 @@ def test_a_symlink_is_refused_and_nothing_lands(tmp_path: Path) -> None:
     (where / "link").symlink_to("a.txt")
     with pytest.raises(scratch.ScratchError, match="symlink"):
         scratch_land.land(repo, root, SYMBOL, scratch.git_out)
-    assert not (repo / "c.txt").exists()
+    holds(not (repo / "c.txt").exists())
 
 
 def test_no_change_and_no_worktree_are_refused(tmp_path: Path) -> None:
@@ -106,10 +107,10 @@ def test_the_land_verb_prints_each_path_and_a_refusal_is_exit_four(
     env = {scratch.ROOT_ENV: str(root)}
     (where / "c.txt").write_text("new\n", encoding="utf-8")
     argv = ["land", SYMBOL, "--repo", str(repo)]
-    assert scratch_cli.main(argv, env) == scratch_cli.EXIT_OK
-    assert capsys.readouterr().out == "A c.txt\n"
-    assert scratch_cli.main(argv, env) == scratch_cli.EXIT_REFUSED
-    assert "holds c.txt dirty" in capsys.readouterr().err
+    That(scratch_cli.main(argv, env)).equals(scratch_cli.EXIT_OK)
+    That(capsys.readouterr().out).equals("A c.txt\n")
+    That(scratch_cli.main(argv, env)).equals(scratch_cli.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("holds c.txt dirty")
 
 
 def _main_commits(repo: Path, name: str, text: str) -> None:
@@ -129,8 +130,8 @@ def test_a_path_main_committed_to_since_the_cut_is_refused_and_nothing_lands(
     (where / "c.txt").write_text("new\n", encoding="utf-8")
     with pytest.raises(scratch.ScratchError, match=r"main committed to a\.txt since the cut"):
         scratch_land.land(repo, root, SYMBOL, scratch.git_out)
-    assert (repo / "a.txt").read_text(encoding="utf-8") == "main's newer a\n"
-    assert not (repo / "c.txt").exists()
+    That((repo / "a.txt").read_text(encoding="utf-8")).equals("main's newer a\n")
+    holds(not (repo / "c.txt").exists())
 
 
 def test_main_moving_on_in_other_files_does_not_block_the_land(tmp_path: Path) -> None:
@@ -138,5 +139,5 @@ def test_main_moving_on_in_other_files_does_not_block_the_land(tmp_path: Path) -
     repo, root, where = _cut(tmp_path)
     _main_commits(repo, "b.txt", "main's b\n")
     (where / "a.txt").write_text("worktree\n", encoding="utf-8")
-    assert scratch_land.land(repo, root, SYMBOL, scratch.git_out) == ["M a.txt"]
-    assert (repo / "b.txt").read_text(encoding="utf-8") == "main's b\n"
+    That(scratch_land.land(repo, root, SYMBOL, scratch.git_out)).equals(["M a.txt"])
+    That((repo / "b.txt").read_text(encoding="utf-8")).equals("main's b\n")

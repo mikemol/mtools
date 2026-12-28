@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.hooks import standing_facts
 
@@ -50,8 +51,8 @@ def _edit(queue: Path, change: dict[str, object]) -> None:
 def test_the_fixture_holds_nothing_on_a_human_and_has_no_embargoes(tmp_path: Path) -> None:
     """The positive control: the reader answers a list, not None, for a queue it can read."""
     queue = _queue(tmp_path)
-    assert standing_facts.held_symbols(queue, _never_lifted) == []
-    assert standing_facts.embargoes(queue, tmp_path) == []
+    That(standing_facts.held_symbols(queue, _never_lifted)).equals([])
+    That(standing_facts.embargoes(queue, tmp_path)).equals([])
 
 
 def test_a_card_blocked_on_a_human_is_held(tmp_path: Path) -> None:
@@ -62,20 +63,20 @@ def test_a_card_blocked_on_a_human_is_held(tmp_path: Path) -> None:
     blocked = next(card for card in cards if card["symbol"] == "W3")
     blocked["blocked_kind"] = "human"
     queue.write_text(json.dumps(document), encoding="utf-8")
-    assert standing_facts.held_symbols(queue, _never_lifted) == ["W3"]
+    That(standing_facts.held_symbols(queue, _never_lifted)).equals(["W3"])
 
 
 def test_an_embargo_record_is_read_with_its_absolute_path(tmp_path: Path) -> None:
     """The embargoes field is read and made absolute under the project."""
     queue = _queue(tmp_path)
     _edit(queue, {"embargoes": [{"path": "src/a.py", "reason": "frozen"}]})
-    assert standing_facts.embargoes(queue, tmp_path) == [
-        {"path": str(tmp_path / "src/a.py"), "rel": "src/a.py", "reason": "frozen"}
-    ]
+    That(standing_facts.embargoes(queue, tmp_path)).equals(
+        [{"path": str(tmp_path / "src/a.py"), "rel": "src/a.py", "reason": "frozen"}]
+    )
 
 
 def test_a_malformed_embargo_voids_the_fact_rather_than_reading_as_free(tmp_path: Path) -> None:
     """One record without a path makes the whole fact None."""
     queue = _queue(tmp_path)
     _edit(queue, {"embargoes": [{"reason": "no path"}]})
-    assert standing_facts.embargoes(queue, tmp_path) is None
+    That(standing_facts.embargoes(queue, tmp_path)).is_same(None)

@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import scratch, scratch_cli
 
@@ -25,7 +26,7 @@ _REFUSED = 4
 
 def _git(repo: Path, *args: str) -> str:
     code, out = scratch.git_out(["git", "-C", str(repo), *args])
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -41,9 +42,9 @@ def test_a_git_that_is_not_there_is_127_with_a_note_not_a_raise(
     code, err = scratch.run_git(["git", "status"])
     out_code, out = scratch.git_out(["git", "status"])
     not_found = 127
-    assert (code, out_code) == (not_found, not_found)
-    assert "no-such-git" in err
-    assert not out
+    That((code, out_code)).equals((not_found, not_found))
+    Having(err).contains("no-such-git")
+    holds(not out)
 
 
 def _repo(tmp_path: Path) -> Path:
@@ -81,8 +82,8 @@ def test_the_worktree_is_named_for_the_repo_and_the_card_and_cut_from_head(tmp_p
     repo = _repo(tmp_path)
     run, asked = _recorder()
     where = scratch.open_worktree(repo, tmp_path / "scratch", "W7", run)
-    assert where == tmp_path / "scratch" / "myrepo-W7"
-    assert asked[0][-4:] == ["-b", "scratch/W7", str(where), "HEAD"]
+    That(where).equals(tmp_path / "scratch" / "myrepo-W7")
+    That(asked[0][-4:]).equals(["-b", "scratch/W7", str(where), "HEAD"])
 
 
 def test_an_existing_worktree_and_a_non_checkout_are_refused_before_git_runs(
@@ -96,7 +97,7 @@ def test_an_existing_worktree_and_a_non_checkout_are_refused_before_git_runs(
         scratch.open_worktree(repo, tmp_path / "scratch", "W7", run)
     with pytest.raises(scratch.ScratchError, match="not a git checkout"):
         scratch.open_worktree(tmp_path, tmp_path / "scratch", "W8", run)
-    assert not asked
+    holds(not asked)
 
 
 def test_closing_a_worktree_that_is_not_there_is_refused(tmp_path: Path) -> None:
@@ -104,7 +105,7 @@ def test_closing_a_worktree_that_is_not_there_is_refused(tmp_path: Path) -> None
     run, asked = _recorder()
     with pytest.raises(scratch.ScratchError, match="no scratch worktree"):
         scratch.close_worktree(_repo(tmp_path), tmp_path / "scratch", "W9", run)
-    assert not asked
+    holds(not asked)
 
 
 def test_real_git_opens_then_closes_a_worktree_and_leaves_the_branch(tmp_path: Path) -> None:
@@ -112,11 +113,11 @@ def test_real_git_opens_then_closes_a_worktree_and_leaves_the_branch(tmp_path: P
     repo = _repo(tmp_path)
     root = tmp_path / "scratch"
     where = scratch.open_worktree(repo, root, "W5", scratch.run_git)
-    assert (where / "f.txt").read_text(encoding="utf-8") == "x"
-    assert "scratch/W5" in _git(repo, "branch", "--list", "scratch/W5")
+    That((where / "f.txt").read_text(encoding="utf-8")).equals("x")
+    Having(_git(repo, "branch", "--list", "scratch/W5")).contains("scratch/W5")
     scratch.close_worktree(repo, root, "W5", scratch.run_git)
-    assert not where.exists()
-    assert "scratch/W5" in _git(repo, "branch", "--list", "scratch/W5")
+    holds(not where.exists())
+    Having(_git(repo, "branch", "--list", "scratch/W5")).contains("scratch/W5")
 
 
 def test_the_cli_prints_the_path_and_the_pytest_recipe_and_refuses_with_exit_one(
@@ -127,9 +128,9 @@ def test_the_cli_prints_the_path_and_the_pytest_recipe_and_refuses_with_exit_one
     env = {scratch.ROOT_ENV: str(tmp_path / "scratch")}
     run, _ = _recorder()
     argv = ["open", "W3", "--repo", str(repo), "--dist", "d"]
-    assert scratch_cli.main(argv, env, run) == scratch_cli.EXIT_OK
+    That(scratch_cli.main(argv, env, run)).equals(scratch_cli.EXIT_OK)
     out = capsys.readouterr().out.splitlines()
-    assert out[0].endswith("myrepo-W3")
-    assert out[1].startswith("PYTHONPATH=")
-    assert out[1].endswith("tests")
-    assert scratch_cli.main(["close", "W3", "--repo", str(repo)], {}, run) == _REFUSED
+    needed(out[0].endswith("myrepo-W3"))
+    needed(out[1].startswith("PYTHONPATH="))
+    needed(out[1].endswith("tests"))
+    That(scratch_cli.main(["close", "W3", "--repo", str(repo)], {}, run)).equals(_REFUSED)

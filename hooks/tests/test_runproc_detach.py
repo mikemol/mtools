@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds
+
 from mikemol.hooks import runproc
 
 if TYPE_CHECKING:
@@ -41,13 +43,10 @@ def test_a_detached_child_has_no_streams_and_its_own_session(
     seen = _Recorder()
     monkeypatch.setattr("subprocess.Popen", seen)
     runproc.detach(_ARGV)
-    assert seen.argv == _ARGV
-    assert seen.given == {
-        "stdin": _DEVNULL,
-        "stdout": _DEVNULL,
-        "stderr": _DEVNULL,
-        "start_new_session": True,
-    }
+    That(seen.argv).equals(_ARGV)
+    That(seen.given).equals(
+        {"stdin": _DEVNULL, "stdout": _DEVNULL, "stderr": _DEVNULL, "start_new_session": True}
+    )
 
 
 def test_a_descriptor_the_caller_hands_over_is_the_childs_standard_input(
@@ -57,6 +56,6 @@ def test_a_descriptor_the_caller_hands_over_is_the_childs_standard_input(
     seen = _Recorder()
     monkeypatch.setattr("subprocess.Popen", seen)
     runproc.detach(_ARGV, stdin=_DESCRIPTOR)
-    assert seen.given["stdin"] == _DESCRIPTOR
-    assert seen.given["stdout"] == _DEVNULL
-    assert seen.given["start_new_session"] is True
+    That(seen.given["stdin"]).equals(_DESCRIPTOR)
+    That(seen.given["stdout"]).equals(_DEVNULL)
+    holds(seen.given["start_new_session"] is True)

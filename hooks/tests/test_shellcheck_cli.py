@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.hooks import shellcheck, shellcheck_cli
 
@@ -49,13 +50,15 @@ def test_a_non_shell_file_reports_not_shell_and_exits_zero(
 ) -> None:
     """A python file is NOT SHELL, a different fact from clean, and exits 0."""
     path = _script(tmp_path, "x.py", "print(1)\n")
-    assert shellcheck_cli.main(["--check-file", str(path)]) == 0
-    assert "NOT SHELL" in capsys.readouterr().out
+    That(shellcheck_cli.main(["--check-file", str(path)])).equals(0)
+    Having(capsys.readouterr().out).contains("NOT SHELL")
 
 
 def test_an_unreadable_file_exits_two(tmp_path: Path) -> None:
     """A path that cannot be read exits 2 — the could-not-look code."""
-    assert shellcheck_cli.main(["--check-file", str(tmp_path / "missing.sh")]) == _COULD_NOT_LOOK
+    That(shellcheck_cli.main(["--check-file", str(tmp_path / "missing.sh")])).equals(
+        _COULD_NOT_LOOK
+    )
 
 
 def test_a_shell_file_with_no_linter_exits_two(
@@ -64,7 +67,7 @@ def test_a_shell_file_with_no_linter_exits_two(
     """A shell file the linter cannot judge exits 2, never 0 as the origin did."""
     path = _script(tmp_path, "run.sh", "echo $x\n")
     _absent(monkeypatch, tmp_path)
-    assert shellcheck_cli.main(["--check-file", str(path)]) == _COULD_NOT_LOOK
+    That(shellcheck_cli.main(["--check-file", str(path)])).equals(_COULD_NOT_LOOK)
 
 
 def test_a_tree_with_no_linter_exits_two(
@@ -73,21 +76,21 @@ def test_a_tree_with_no_linter_exits_two(
     """A census that cannot lint a shell file is UNKNOWN, not a clean count."""
     _script(tmp_path, "run.sh", 'echo "hi"\n')
     _absent(monkeypatch, tmp_path)
-    assert shellcheck_cli.main(["--check-tree", str(tmp_path / "tree")]) == _COULD_NOT_LOOK
-    assert "shell files:" not in capsys.readouterr().out
+    That(shellcheck_cli.main(["--check-tree", str(tmp_path / "tree")])).equals(_COULD_NOT_LOOK)
+    Having(capsys.readouterr().out).lacks("shell files:")
 
 
 def test_explain_with_no_linter_exits_two(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Explaining a command the linter cannot judge exits 2."""
     _absent(monkeypatch, tmp_path)
-    assert shellcheck_cli.main(["--explain", "echo $x"]) == _COULD_NOT_LOOK
+    That(shellcheck_cli.main(["--explain", "echo $x"])).equals(_COULD_NOT_LOOK)
 
 
 def test_no_mode_is_a_usage_error() -> None:
     """With no mode the tool refuses rather than guessing one."""
     with pytest.raises(SystemExit) as exc:
         shellcheck_cli.main([])
-    assert exc.value.code == _COULD_NOT_LOOK
+    That(exc.value.code).equals(_COULD_NOT_LOOK)
 
 
 @pytest.mark.needs_shellcheck
@@ -97,8 +100,8 @@ def test_a_file_with_a_finding_exits_one_and_names_it(
 ) -> None:
     """A shell file with a defect exits 1 and prints the rule."""
     path = _script(tmp_path, "run.sh", "#!/bin/bash\necho $1\n")
-    assert shellcheck_cli.main(["--check-file", str(path)]) == 1
-    assert "SC2086" in capsys.readouterr().out
+    That(shellcheck_cli.main(["--check-file", str(path)])).equals(1)
+    Having(capsys.readouterr().out).contains("SC2086")
 
 
 @pytest.mark.needs_shellcheck
@@ -106,7 +109,7 @@ def test_a_file_with_a_finding_exits_one_and_names_it(
 def test_a_clean_file_exits_zero(tmp_path: Path) -> None:
     """A clean shell file exits 0 — the arm that makes exit 1 mean something."""
     path = _script(tmp_path, "run.sh", '#!/bin/bash\necho "hi"\n')
-    assert shellcheck_cli.main(["--check-file", str(path)]) == 0
+    That(shellcheck_cli.main(["--check-file", str(path)])).equals(0)
 
 
 @pytest.mark.needs_shellcheck
@@ -119,8 +122,8 @@ def test_a_tree_census_counts_its_population(
     _script(tmp_path, "good.sh", '#!/bin/bash\necho "hi"\n')
     _script(tmp_path, "notes.py", "print(1)\n")
     _script(tmp_path, ".git/hook.sh", "echo $1\n")
-    assert shellcheck_cli.main(["--check-tree", str(tmp_path / "tree")]) == 1
-    assert "shell files: 2   with findings: 1" in capsys.readouterr().out
+    That(shellcheck_cli.main(["--check-tree", str(tmp_path / "tree")])).equals(1)
+    Having(capsys.readouterr().out).contains("shell files: 2   with findings: 1")
 
 
 @pytest.mark.needs_shellcheck
@@ -133,7 +136,7 @@ def test_a_declared_table_no_longer_clears_a_file(tmp_path: Path) -> None:
         'SC2086 = "word splitting is intended at this site, measured 2026-09-22"\n',
         encoding="utf-8",
     )
-    assert shellcheck_cli.main(["--check-file", str(path)]) == 1
+    That(shellcheck_cli.main(["--check-file", str(path)])).equals(1)
 
 
 @pytest.mark.needs_shellcheck
@@ -143,8 +146,8 @@ def test_explain_reports_a_finding_and_exits_one(
 ) -> None:
     """Explaining a defective command exits 1 and names the rule."""
     monkeypatch.chdir(tmp_path)
-    assert shellcheck_cli.main(["--explain", "[ $x = y ]"]) == 1
-    assert "SC2086" in capsys.readouterr().out
+    That(shellcheck_cli.main(["--explain", "[ $x = y ]"])).equals(1)
+    Having(capsys.readouterr().out).contains("SC2086")
 
 
 @pytest.mark.needs_shellcheck
@@ -152,4 +155,4 @@ def test_explain_reports_a_finding_and_exits_one(
 def test_explain_of_clean_shell_exits_zero(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Explaining clean shell exits 0."""
     monkeypatch.chdir(tmp_path)
-    assert shellcheck_cli.main(["--explain", 'echo "hi"']) == 0
+    That(shellcheck_cli.main(["--explain", 'echo "hi"'])).equals(0)

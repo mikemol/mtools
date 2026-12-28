@@ -15,7 +15,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
-from mikemol.expect import Having, That, holds
+from mikemol.expect import Having, That, holds, instance, needed
 
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import commit_verdict, scratch, stackrun
@@ -56,7 +56,7 @@ def _git(root: Path, *args: str) -> str:
             *args,
         ]
     )
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -145,16 +145,18 @@ def test_a_stack_lands_with_one_gate_run_one_verdict_per_commit_and_the_remote_a
     """Two COMMITTED lines in order, the hook ran once, HEAD and origin both read the second sha."""
     root, remote = _repo(tmp_path, monkeypatch, _PASSING)
     code, lines = _run(root, tmp_path)
-    assert code == 0
+    That(code).equals(0)
     tip = _git(root, "rev-parse", "HEAD").strip()
     first = _git(root, "rev-parse", "HEAD^").strip()
     verdicts = [line for line in lines if line.startswith("COMMITTED")]
-    assert verdicts == [
-        f"COMMITTED repo {first[:7]} first card [PUSHED]",
-        f"COMMITTED repo {tip[:7]} second card [PUSHED]",
-    ]
-    assert (root / "runs").read_text(encoding="utf-8") == "run\n"
-    assert _git(remote, "rev-parse", "main").strip() == tip
+    That(verdicts).equals(
+        [
+            f"COMMITTED repo {first[:7]} first card [PUSHED]",
+            f"COMMITTED repo {tip[:7]} second card [PUSHED]",
+        ]
+    )
+    That((root / "runs").read_text(encoding="utf-8")).equals("run\n")
+    That(_git(remote, "rev-parse", "main").strip()).equals(tip)
 
 
 def test_a_refused_tip_lands_nothing_and_says_so(
@@ -164,14 +166,14 @@ def test_a_refused_tip_lands_nothing_and_says_so(
     root, remote = _repo(tmp_path, monkeypatch, _REFUSING)
     start = _git(root, "rev-parse", "HEAD").strip()
     code, lines = _run(root, tmp_path)
-    assert code == 1
-    assert any(
-        line.startswith("REFUSED repo (rc=1)") and "nothing landed" in line for line in lines
+    That(code).equals(1)
+    needed(
+        any(line.startswith("REFUSED repo (rc=1)") and "nothing landed" in line for line in lines)
     )
-    assert "gate says no" in lines
-    assert _git(root, "rev-parse", "HEAD").strip() == start
-    assert _git(remote, "rev-parse", "main").strip() == start
-    assert not [line for line in lines if line.startswith("COMMITTED")]
+    Having(lines).contains("gate says no")
+    That(_git(root, "rev-parse", "HEAD").strip()).equals(start)
+    That(_git(remote, "rev-parse", "main").strip()).equals(start)
+    holds(not [line for line in lines if line.startswith("COMMITTED")])
 
 
 def test_a_pass_on_a_tree_that_was_refused_is_named_a_flake_and_recorded(
@@ -180,17 +182,19 @@ def test_a_pass_on_a_tree_that_was_refused_is_named_a_flake_and_recorded(
     """W2007: the same files, a refusing hook then a passing one: the second run says FLAKE."""
     root, _remote = _repo(tmp_path, monkeypatch, _REFUSING)
     code, lines = _run(root, tmp_path)
-    assert code == 1
-    assert not [line for line in lines if line.startswith("FLAKE")]
+    That(code).equals(1)
+    holds(not [line for line in lines if line.startswith("FLAKE")])
     (root / ".git" / "hooks" / "pre-commit").write_text(_PASSING, encoding="utf-8")
     code, lines = _run(root, tmp_path)
-    assert code == 0
+    That(code).equals(0)
     flake = [line for line in lines if line.startswith("FLAKE repo:")]
-    assert len(flake) == 1
-    assert "refused before" in flake[0]
+    That(len(flake)).equals(1)
+    Having(flake[0]).contains("refused before")
     kept = (root / ".git" / "mtools" / "gate-verdicts.jsonl").read_text(encoding="utf-8")
     kinds = [line for line in kept.splitlines() if '"kind"' in line]
-    assert ['"refused"' in kinds[0], '"passed"' in kinds[1], '"flake"' in kinds[2]] == [True] * 3
+    That(['"refused"' in kinds[0], '"passed"' in kinds[1], '"flake"' in kinds[2]]).equals(
+        [True] * 3
+    )
 
 
 def test_a_flake_tells_the_metric_seam_and_a_plain_pass_does_not(
@@ -203,15 +207,15 @@ def test_a_flake_tells_the_metric_seam_and_a_plain_pass_does_not(
     root, _remote = _repo(tmp_path, monkeypatch, _REFUSING)
     seen: list[Path] = []
     code, _lines = _run(root, tmp_path, seen)
-    assert (code, seen) == (1, [])
+    That((code, seen)).equals((1, []))
     (root / ".git" / "hooks" / "pre-commit").write_text(_PASSING, encoding="utf-8")
     code, _lines = _run(root, tmp_path, seen)
-    assert code == 0
-    assert seen == [root / ".git"]
+    That(code).equals(0)
+    That(seen).equals([root / ".git"])
     (tmp_path / "clean").mkdir()
     clean, _other = _repo(tmp_path / "clean", monkeypatch, _PASSING)
     code, _lines = _run(clean, tmp_path / "clean", seen)
-    assert (code, len(seen)) == (0, 1)
+    That((code, len(seen))).equals((0, 1))
 
 
 def test_a_tip_whose_declared_mutants_do_not_plant_is_refused_before_the_gate(
@@ -240,14 +244,14 @@ def test_a_tip_whose_declared_mutants_do_not_plant_is_refused_before_the_gate(
         stackrun.Item("W1", "first card", "", ("pkg/a.txt",)),
         stackrun.Item("W2", "second card", "", ("b.txt",)),
     ]
-    assert stackrun.run_stack(root, items, out, seams) == 1
+    That(stackrun.run_stack(root, items, out, seams)).equals(1)
     lines = out.getvalue().splitlines()
-    assert "dist: M1: the pattern matches nothing in its scope" in lines
-    assert any(line.startswith("REFUSED repo (rc=1)") and "W1704" in line for line in lines)
-    assert [found[1:] for found in seen] == [["pkg"]]
-    assert not (root / "runs").exists()
-    assert _git(root, "rev-parse", "HEAD").strip() == start
-    assert _git(remote, "rev-parse", "main").strip() == start
+    Having(lines).contains("dist: M1: the pattern matches nothing in its scope")
+    needed(any(line.startswith("REFUSED repo (rc=1)") and "W1704" in line for line in lines))
+    That([found[1:] for found in seen]).equals([["pkg"]])
+    holds(not (root / "runs").exists())
+    That(_git(root, "rev-parse", "HEAD").strip()).equals(start)
+    That(_git(remote, "rev-parse", "main").strip()).equals(start)
 
 
 def _refused_line(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, problems: list[str]) -> str:
@@ -264,7 +268,7 @@ def _refused_line(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, problems: lis
     (root / "pkg").mkdir()
     (root / "pkg" / "a.txt").write_text("a\n", encoding="utf-8")
     items = [stackrun.Item("W1", "card", "", ("pkg/a.txt",))]
-    assert stackrun.run_stack(root, items, out, seams) == 1
+    That(stackrun.run_stack(root, items, out, seams)).equals(1)
     (line,) = (ln for ln in out.getvalue().splitlines() if ln.startswith("REFUSED"))
     return line
 
@@ -284,8 +288,8 @@ def test_the_refusal_names_the_check_that_refused_not_a_fixed_kind(
 ) -> None:
     """W4111: a types refusal is not told as a mutants one, which misled stack64's reading."""
     line = _refused_line(tmp_path, monkeypatch, problems)
-    assert "was refused before the gate (W1704) " + by in line
-    assert "declares mutants" not in line
+    Having(line).contains("was refused before the gate (W1704) " + by)
+    Having(line).lacks("declares mutants")
 
 
 def test_a_stack_file_is_read_and_a_malformed_one_is_named(tmp_path: Path) -> None:
@@ -293,12 +297,12 @@ def test_a_stack_file_is_read_and_a_malformed_one_is_named(tmp_path: Path) -> No
     good = tmp_path / "good.json"
     entries = [{"waypoint": "W1", "subject": "s", "body": "b", "paths": ["a"]}]
     good.write_text(json.dumps(entries), encoding="utf-8")
-    assert stackrun.items_of(good) == [stackrun.Item("W1", "s", "b", ("a",))]
+    That(stackrun.items_of(good)).equals([stackrun.Item("W1", "s", "b", ("a",))])
     bad = tmp_path / "bad.json"
     bad.write_text('{"waypoint": "W1"}', encoding="utf-8")
-    assert "non-empty JSON list" in str(stackrun.items_of(bad))
+    Having(str(stackrun.items_of(bad))).contains("non-empty JSON list")
     bad.write_text('[{"waypoint": "W1", "subject": "s", "paths": []}]', encoding="utf-8")
-    assert "entry 1 needs" in str(stackrun.items_of(bad))
+    Having(str(stackrun.items_of(bad))).contains("entry 1 needs")
 
 
 def test_an_entry_whose_body_carries_a_tool_trailer_is_named_with_its_place(
@@ -312,10 +316,10 @@ def test_an_entry_whose_body_carries_a_tool_trailer_is_named_with_its_place(
     path = tmp_path / "stack.json"
     path.write_text(json.dumps(entries), encoding="utf-8")
     reason = str(stackrun.items_of(path))
-    assert "entry 2: the body's line 2 is a Waypoint trailer" in reason
+    Having(reason).contains("entry 2: the body's line 2 is a Waypoint trailer")
     entries[1]["body"] = "plain"
     path.write_text(json.dumps(entries), encoding="utf-8")
-    assert isinstance(stackrun.items_of(path), list)
+    instance(stackrun.items_of(path), list)
 
 
 def test_an_entry_whose_subject_carries_a_tool_trailer_is_named_with_its_place(
@@ -328,13 +332,13 @@ def test_an_entry_whose_subject_carries_a_tool_trailer_is_named_with_its_place(
     ]
     path = tmp_path / "stack.json"
     path.write_text(json.dumps(entries), encoding="utf-8")
-    assert "entry 2: the subject is an Admission trailer" in str(stackrun.items_of(path))
+    Having(str(stackrun.items_of(path))).contains("entry 2: the subject is an Admission trailer")
     entries[1]["subject"] = "title\nAdmission: r/1"
     path.write_text(json.dumps(entries), encoding="utf-8")
-    assert "entry 2: the subject is one line" in str(stackrun.items_of(path))
+    Having(str(stackrun.items_of(path))).contains("entry 2: the subject is one line")
     entries[1]["subject"] = "plain"
     path.write_text(json.dumps(entries), encoding="utf-8")
-    assert isinstance(stackrun.items_of(path), list)
+    instance(stackrun.items_of(path), list)
 
 
 def test_an_entry_whose_waypoint_forges_a_trailer_is_named_with_its_place(
@@ -344,7 +348,7 @@ def test_an_entry_whose_waypoint_forges_a_trailer_is_named_with_its_place(
     entries = [{"waypoint": "W1\nAdmission: forged/row", "subject": "s", "paths": ["a"]}]
     path = tmp_path / "stack.json"
     path.write_text(json.dumps(entries), encoding="utf-8")
-    assert "entry 1: the waypoint" in str(stackrun.items_of(path))
+    Having(str(stackrun.items_of(path))).contains("entry 1: the waypoint")
 
 
 def _seams(tmp_path: Path, row: str | None) -> stackrun.Seams:
@@ -377,24 +381,24 @@ def test_an_admitted_stack_carries_the_trailer_once_on_the_first_entry_with_a_re
     ]
     entries = stackrun.entries_for(items, _seams(tmp_path, "nemik/W1660"))
     messages = [entry.message for entry in entries]
-    assert "Admission:" not in messages[0]
-    assert messages[1].endswith("Waypoint: W1\nAdmission: nemik/W1660\n")
-    assert "Admission:" not in messages[2]
+    Having(messages[0]).lacks("Admission:")
+    needed(messages[1].endswith("Waypoint: W1\nAdmission: nemik/W1660\n"))
+    Having(messages[2]).lacks("Admission:")
 
 
 def test_a_stack_no_row_admits_gets_no_trailer_and_keeps_its_messages(tmp_path: Path) -> None:
     """The default and a None answer write nothing: the messages are exactly the tool's."""
     items = [stackrun.Item("W1", "the change", "", ("a.txt",))]
     plain = stackrun.entries_for(items, _seams(tmp_path, None))
-    assert plain[0].message == "the change\n\nWaypoint: W1\n"
-    assert plain[0].paths == ("a.txt",)
+    That(plain[0].message).equals("the change\n\nWaypoint: W1\n")
+    That(plain[0].paths).equals(("a.txt",))
 
 
 def test_an_admitted_stack_of_queue_files_alone_carries_no_trailer(tmp_path: Path) -> None:
     """With no entry that has a real path there is nothing to spend a row on."""
     items = [stackrun.Item("W1", "queue", "", (_QUEUE,))]
     entries = stackrun.entries_for(items, _seams(tmp_path, "nemik/W1660"))
-    assert "Admission:" not in entries[0].message
+    Having(entries[0].message).lacks("Admission:")
 
 
 _NAMING = '#!/bin/sh\necho "lint: b.txt line 3 is wrong" >&2\nexit 1\n'
@@ -406,10 +410,10 @@ def test_the_refused_line_names_the_entry_whose_path_the_gate_printed(
     """The gate names b.txt, so the second entry is blamed and the first is not."""
     root, _remote = _repo(tmp_path, monkeypatch, _NAMING)
     code, lines = _run(root, tmp_path)
-    assert code == 1
+    That(code).equals(1)
     refused = [line for line in lines if line.startswith("REFUSED")]
-    assert len(refused) == 1
-    assert refused[0].endswith("culprit: entry 2/2 (W2)")
+    That(len(refused)).equals(1)
+    needed(refused[0].endswith("culprit: entry 2/2 (W2)"))
 
 
 def test_a_gate_that_names_no_path_of_the_stack_is_unattributed_not_guessed(
@@ -419,8 +423,8 @@ def test_a_gate_that_names_no_path_of_the_stack_is_unattributed_not_guessed(
     root, _remote = _repo(tmp_path, monkeypatch, _REFUSING)
     _code, lines = _run(root, tmp_path)
     refused = [line for line in lines if line.startswith("REFUSED")]
-    assert refused[0].endswith(
-        "culprit: unattributed (the failing check names no path in this stack)"
+    needed(
+        refused[0].endswith("culprit: unattributed (the failing check names no path in this stack)")
     )
 
 
@@ -431,11 +435,11 @@ def test_a_path_matches_exactly_as_a_trailing_path_or_inside_a_directory() -> No
         stackrun.Item("W2", "s", "", ("docs/",)),
         stackrun.Item("W3", "s", "", ("c.txt",)),
     ]
-    assert stackrun.culprits("error in src/a.py:3", items) == [0]
-    assert stackrun.culprits("/gate/tree/src/a.py:9: failed", items) == [0]
-    assert stackrun.culprits("docs/guide.md is empty", items) == [1]
-    assert stackrun.culprits("see abc.txt and xc.txt", items) == []
-    assert stackrun.culprits("c.txt and src/a.py", items) == [0, 2]
+    That(stackrun.culprits("error in src/a.py:3", items)).equals([0])
+    That(stackrun.culprits("/gate/tree/src/a.py:9: failed", items)).equals([0])
+    That(stackrun.culprits("docs/guide.md is empty", items)).equals([1])
+    That(stackrun.culprits("see abc.txt and xc.txt", items)).equals([])
+    That(stackrun.culprits("c.txt and src/a.py", items)).equals([0, 2])
 
 
 _COUNT_LINES = 40
@@ -458,17 +462,17 @@ def test_the_refusal_ends_on_the_failing_checks_own_lines_not_the_counts_above_t
     """Forty count lines above a twelve-line section: the tail is the section alone."""
     shown = _output_with_a_section(_COUNT_LINES, _SECTION)
     tail = stackrun.refusal_tail(shown).splitlines()
-    assert tail[0] == "  --- the check"
-    assert tail[-1] == f"      failing line {_SECTION - 1}"
-    assert not [line for line in tail if "test functions" in line]
+    That(tail[0]).equals("  --- the check")
+    That(tail[-1]).equals(f"      failing line {_SECTION - 1}")
+    holds(not [line for line in tail if "test functions" in line])
 
 
 def test_a_section_longer_than_the_measured_bound_keeps_its_last_lines() -> None:
     """The bound is a ceiling: a longer section is cut from the top, never from the end."""
     shown = _output_with_a_section(0, stackrun.SECTION_LINES + _SECTION)
     tail = stackrun.refusal_tail(shown).splitlines()
-    assert len(tail) == stackrun.SECTION_LINES
-    assert tail[-1] == f"      failing line {stackrun.SECTION_LINES + _SECTION - 1}"
+    That(len(tail)).equals(stackrun.SECTION_LINES)
+    That(tail[-1]).equals(f"      failing line {stackrun.SECTION_LINES + _SECTION - 1}")
 
 
 _SAYING = (
@@ -486,15 +490,15 @@ def test_a_refused_stack_ends_on_the_failing_checks_lines_after_the_refused_line
     """W1662: the REFUSED line is followed by the check's own section, so the verdict ends on it."""
     root, _remote = _repo(tmp_path, monkeypatch, _SAYING)
     code, lines = _run(root, tmp_path)
-    assert code == 1
+    That(code).equals(1)
     place = next(i for i, line in enumerate(lines) if line.startswith("REFUSED"))
-    assert lines[place + 1 :] == ["  --- the check", "      the cause"]
+    That(lines[place + 1 :]).equals(["  --- the check", "      the cause"])
 
 
 def test_output_with_no_failing_section_adds_nothing() -> None:
     """The control: a refusal that printed no section gets no reprint."""
-    assert not stackrun.refusal_tail("gate says no\n")
-    assert not stackrun.refusal_tail("")
+    holds(not stackrun.refusal_tail("gate says no\n"))
+    holds(not stackrun.refusal_tail(""))
 
 
 _FIRST = "11111111-2222-3333-4444-555555555555"
@@ -569,9 +573,9 @@ def test_a_stack_the_landing_refuses_never_becomes_a_commit(
         landing_refusal=lambda _items: "behind its ratchet paydown",
     )
     out = io.StringIO()
-    assert stackrun.run_stack(root, _items(), out, seams) == 1
-    assert "refused at the landing: behind its ratchet paydown" in out.getvalue()
-    assert _git(root, "rev-parse", "HEAD").strip() == before
+    That(stackrun.run_stack(root, _items(), out, seams)).equals(1)
+    Having(out.getvalue()).contains("refused at the landing: behind its ratchet paydown")
+    That(_git(root, "rev-parse", "HEAD").strip()).equals(before)
 
 
 def test_a_landing_refused_for_want_of_a_git_directory_is_not_committed_and_never_raced(
@@ -587,21 +591,21 @@ def test_a_landing_refused_for_want_of_a_git_directory_is_not_committed_and_neve
     start = _git(root, "rev-parse", "HEAD").strip()
     code, lines = _run(root, tmp_path)
     kept = tmp_path / "kept.git"
-    assert code == ck.EXIT_NOT_COMMITTED
+    That(code).equals(ck.EXIT_NOT_COMMITTED)
     named = [line for line in lines if line.startswith("NOT COMMITTED repo:")]
-    assert len(named) == 1
-    assert "cannot be found" in named[0]
-    assert f"nothing landed, HEAD is still {start[:7]}" in named[0]
-    assert not [line for line in lines if line.startswith(("RACED", "COMMITTED"))]
-    assert commit_verdict.kind_of(named[0], code) == "NOT_COMMITTED"
-    assert _git(kept, "rev-parse", "HEAD").strip() == start
-    assert _git(remote, "rev-parse", "main").strip() == start
+    That(len(named)).equals(1)
+    Having(named[0]).contains("cannot be found")
+    Having(named[0]).contains(f"nothing landed, HEAD is still {start[:7]}")
+    holds(not [line for line in lines if line.startswith(("RACED", "COMMITTED"))])
+    That(commit_verdict.kind_of(named[0], code)).equals("NOT_COMMITTED")
+    That(_git(kept, "rev-parse", "HEAD").strip()).equals(start)
+    That(_git(remote, "rev-parse", "main").strip()).equals(start)
 
 
 def test_the_stack_runs_exit_codes_are_the_ones_commit_kata_names() -> None:
     """github:R1357: NOT COMMITTED and RACED exit with the codes every other committer uses."""
-    assert stackrun.EXIT_NOT_COMMITTED == ck.EXIT_NOT_COMMITTED
-    assert stackrun.EXIT_RACED == ck.EXIT_RACED
+    That(stackrun.EXIT_NOT_COMMITTED).equals(ck.EXIT_NOT_COMMITTED)
+    That(stackrun.EXIT_RACED).equals(ck.EXIT_RACED)
 
 
 def test_entries_for_builds_what_it_is_given_and_leaves_the_pace_to_its_callers(
@@ -617,4 +621,4 @@ def test_entries_for_builds_what_it_is_given_and_leaves_the_pace_to_its_callers(
         landing_refusal=lambda _items: "still refused",
     )
     entries = stackrun.entries_for([stackrun.Item("W1", "s", "", ("a.txt",))], seams)
-    assert entries[0].message.endswith("Admission: nemik/W1660\n")
+    needed(entries[0].message.endswith("Admission: nemik/W1660\n"))

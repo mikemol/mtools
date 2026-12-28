@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, present
+
 from mikemol.hooks import commit_kata, scratch, stacksnap, stacktree
 
 if TYPE_CHECKING:
@@ -24,7 +26,7 @@ TWO = 2
 
 def _git(root: Path, *args: str) -> str:
     code, out = scratch.git_out(["git", "-C", str(root), *args])
-    assert code == 0, out
+    That(code).equals(0, out)
     return out
 
 
@@ -52,9 +54,9 @@ def test_each_entry_has_a_tree_holding_the_frozen_bytes_over_head(tmp_path: Path
     first = _frozen(root, "a.txt", "a.txt v1\n")
     (root / "a.txt").write_text("a.txt v2\n", encoding="utf-8")
     built = stacktree.freeze_trees(root, [[first]], RUN)
-    assert built.failed is None
-    assert _git(root, "show", f"{built.trees[0]}:a.txt") == "a.txt v1\n"
-    assert _git(root, "show", f"{built.trees[0]}:b.txt") == "b.txt v0\n"
+    That(built.failed).is_same(None)
+    That(_git(root, "show", f"{built.trees[0]}:a.txt")).equals("a.txt v1\n")
+    That(_git(root, "show", f"{built.trees[0]}:b.txt")).equals("b.txt v0\n")
 
 
 def test_the_chain_is_cumulative_so_entry_two_holds_entry_ones_file(tmp_path: Path) -> None:
@@ -63,11 +65,11 @@ def test_the_chain_is_cumulative_so_entry_two_holds_entry_ones_file(tmp_path: Pa
     one = _frozen(root, "a.txt", "a.txt v1\n")
     two = _frozen(root, "b.txt", "b.txt v1\n")
     built = stacktree.freeze_trees(root, [[one], [two]], RUN)
-    assert len(built.trees) == TWO
-    assert built.trees[0] != built.trees[1]
-    assert _git(root, "show", f"{built.trees[1]}:a.txt") == "a.txt v1\n"
-    assert _git(root, "show", f"{built.trees[1]}:b.txt") == "b.txt v1\n"
-    assert _git(root, "show", f"{built.trees[0]}:b.txt") == "b.txt v0\n"
+    That(len(built.trees)).equals(TWO)
+    That(built.trees[0]).not_equals(built.trees[1])
+    That(_git(root, "show", f"{built.trees[1]}:a.txt")).equals("a.txt v1\n")
+    That(_git(root, "show", f"{built.trees[1]}:b.txt")).equals("b.txt v1\n")
+    That(_git(root, "show", f"{built.trees[0]}:b.txt")).equals("b.txt v0\n")
 
 
 def test_the_same_frozen_entry_always_gets_the_same_tree(tmp_path: Path) -> None:
@@ -75,7 +77,7 @@ def test_the_same_frozen_entry_always_gets_the_same_tree(tmp_path: Path) -> None
     root = _repo(tmp_path)
     one = _frozen(root, "a.txt", "a.txt v1\n")
     again = stacktree.freeze_trees(root, [[one]], RUN).trees
-    assert stacktree.freeze_trees(root, [[one]], RUN).trees == again
+    That(stacktree.freeze_trees(root, [[one]], RUN).trees).equals(again)
 
 
 def test_head_and_the_real_index_are_untouched(tmp_path: Path) -> None:
@@ -84,8 +86,8 @@ def test_head_and_the_real_index_are_untouched(tmp_path: Path) -> None:
     before = _git(root, "rev-parse", "HEAD")
     one = _frozen(root, "a.txt", "a.txt v1\n")
     stacktree.freeze_trees(root, [[one]], RUN)
-    assert _git(root, "rev-parse", "HEAD") == before
-    assert not _git(root, "diff", "--cached", "--name-only")
+    That(_git(root, "rev-parse", "HEAD")).equals(before)
+    holds(not _git(root, "diff", "--cached", "--name-only"))
 
 
 def test_pinned_commits_are_reachable_and_release_deletes_them(tmp_path: Path) -> None:
@@ -94,10 +96,10 @@ def test_pinned_commits_are_reachable_and_release_deletes_them(tmp_path: Path) -
     one = _frozen(root, "a.txt", "a.txt v1\n")
     built = stacktree.freeze_trees(root, [[one]], RUN)
     refs = stacktree.pin(root, "k1", built.commits, RUN)
-    assert refs == ["refs/mtools/stack/k1/1"]
-    assert _git(root, "rev-parse", f"{refs[0]}^{{tree}}").strip() == built.trees[0]
-    assert stacktree.release(root, "k1", RUN) == 1
-    assert not _git(root, "for-each-ref", "refs/mtools/stack/").strip()
+    That(refs).equals(["refs/mtools/stack/k1/1"])
+    That(_git(root, "rev-parse", f"{refs[0]}^{{tree}}").strip()).equals(built.trees[0])
+    That(stacktree.release(root, "k1", RUN)).equals(1)
+    holds(not _git(root, "for-each-ref", "refs/mtools/stack/").strip())
 
 
 def test_a_repository_without_a_head_fails_without_raising(tmp_path: Path) -> None:
@@ -106,5 +108,5 @@ def test_a_repository_without_a_head_fails_without_raising(tmp_path: Path) -> No
     root.mkdir()
     _git(root, "init", "-q", "-b", "main")
     built = stacktree.freeze_trees(root, [[]], RUN)
-    assert built.failed is not None
-    assert built.trees == []
+    present(built.failed)
+    That(built.trees).equals([])

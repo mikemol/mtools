@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4879,
+  "counter": 4887,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -93759,11 +93759,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "2026-12-23T07:38:20Z: 2026-12-23: no commit yet. Edited in scratch w4251 and checked in extract x931: 17 tests pass (16 before plus one pinning the wrapper), ruff and format clean, mypy 6 files clean, pairing 17/0 after gen-warrants wrote one warrant, ratchet EMPTY. mutants.regex def= of the two worst-view mutants moved to worst_view_de. Whole grid running in the background. | 2026-12-23T07:40:52Z: 2026-12-23: no commit yet. Cut as refs/wip/w4251-r2 9252fa888 (tree 872c2451, parent 572c1a2fd), 5 paths under cvdcore; whole grid 0 rise 0 stale 0 unread. Sent to the host. The pace guard refuses it alone (lowers no ratchet), so it rides as the sixth entry of the second submit (stack137.json, guards None). Waits on the host's review and gate word, which wait on luthen-observability:W4093. | 2026-12-23T17:44:33Z: 2026-12-23 host verdict part 1 (peer message, not operator approval): PASS WITH A CONDITION for r2 9252fa888 (tree 872c2451). worst_view_de is the body and worst_view_dE returns it exactly, reference_floor calls the snake name, mutants retargeted. CONDITION: the camel alias is a second public name, so it needs a retire card with a witness. Consumers by census: nemik tests/test_cvd_palette.py lines 15, 93, 105 and el-openglo cvd_gate.py line 28 (re-export), make_konsole.py, make_palette.py, scripts check_monet, check_nodal, check_separation. Witness: git grep worst_view_dE on origin/main finds no import in either repo, then the alias goes with a tombstone. No gate word yet. No commit.",
+      "evidence": "2026-12-23T07:38:20Z: 2026-12-23: no commit yet. Edited in scratch w4251 and checked in extract x931: 17 tests pass (16 before plus one pinning the wrapper), ruff and format clean, mypy 6 files clean, pairing 17/0 after gen-warrants wrote one warrant, ratchet EMPTY. mutants.regex def= of the two worst-view mutants moved to worst_view_de. Whole grid running in the background. | 2026-12-23T07:40:52Z: 2026-12-23: no commit yet. Cut as refs/wip/w4251-r2 9252fa888 (tree 872c2451, parent 572c1a2fd), 5 paths under cvdcore; whole grid 0 rise 0 stale 0 unread. Sent to the host. The pace guard refuses it alone (lowers no ratchet), so it rides as the sixth entry of the second submit (stack137.json, guards None). Waits on the host's review and gate word, which wait on luthen-observability:W4093. | 2026-12-23T17:44:33Z: 2026-12-23 host verdict part 1 (peer message, not operator approval): PASS WITH A CONDITION for r2 9252fa888 (tree 872c2451). worst_view_de is the body and worst_view_dE returns it exactly, reference_floor calls the snake name, mutants retargeted. CONDITION: the camel alias is a second public name, so it needs a retire card with a witness. Consumers by census: nemik tests/test_cvd_palette.py lines 15, 93, 105 and el-openglo cvd_gate.py line 28 (re-export), make_konsole.py, make_palette.py, scripts check_monet, check_nodal, check_separation. Witness: git grep worst_view_dE on origin/main finds no import in either repo, then the alias goes with a tombstone. No gate word yet. No commit. | 2026-12-28T15:11:46Z: 2026-12-28 read for W4815: cvdcore core.py's invalid-function-name exemption is the single name worst_view_dE (the capital E is delta-E), imported by el-openglo and nemik; the exemption falls only when the last caller moves to worst_view_de and the dE wrapper is deleted, so this card is the whole of the cvdcore half of W4815 and the exemption cannot fall in its own entry.",
       "issued_at": "2026-12-22T21:36:34Z",
       "minted_during": "interrupt",
       "caused_by": "W4179",
-      "last_worked": "2026-12-23T17:44:33Z",
+      "last_worked": "2026-12-28T15:11:46Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -102033,20 +102033,21 @@
     {
       "symbol": "W4673",
       "title": "A pre-submit check refuses a hooks test that imports mikemol.expect but is not named in hooks/BUILD.bazel _EXPECT_TESTS, or the reverse",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read how BUILD.bazel names the list, write the check as a tracked hooks module with red-first tests on a decoy BUILD, wire it as a bazel target the gate reuses, card the hook wiring separately. W4405 and W4648 r4 both hit the gap.",
-      "evidence": "2026-12-28T12:34:09Z: 2026-12-28 the miss happened: stack L-double-prime was refused at //hooks:test_round_retro (no mikemol.expect in the sandbox) because W4868 and W4867 added expect imports to four test modules not named in _EXPECT_TESTS; E and W4846 carried the same defect (329 and 1 files). Host ruling: do not check the list, derive it. mtools:W4877 makes graph.json record each test's sibling imports and hooks/BUILD take the expect dep from them, so the list and this check both go; this card closes when W4877 lands. Searching the queue before building would have found this card first.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T12:34:09Z: 2026-12-28 the miss happened: stack L-double-prime was refused at //hooks:test_round_retro (no mikemol.expect in the sandbox) because W4868 and W4867 added expect imports to four test modules not named in _EXPECT_TESTS; E and W4846 carried the same defect (329 and 1 files). Host ruling: do not check the list, derive it. mtools:W4877 makes graph.json record each test's sibling imports and hooks/BUILD take the expect dep from them, so the list and this check both go; this card closes when W4877 lands. Searching the queue before building would have found this card first. | 2026-12-28T16:34:18Z: 2026-12-28 superseded by W4877 (be1d3360e): the expect dep is derived from the graph's siblings, no hand list.",
       "issued_at": "2026-12-26T05:35:10Z",
       "minted_during": "interrupt",
       "caused_by": "W4648",
-      "last_worked": "2026-12-28T12:34:09Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-28T16:34:18Z",
+      "ticks_blocked": 0,
+      "completed": "20261228T163418Z"
     },
     {
       "symbol": "W4674",
@@ -104839,65 +104840,23 @@
     {
       "symbol": "W4813",
       "title": "Codon notes keep 5 boolean-positional rules (grade 2, pathsforward 3): probe whether the pinned codon now takes a bare star",
-      "status": "blocked",
+      "status": "done",
       "enables": [],
       "touches": [
         "file:grade/pyproject.toml",
         "file:pathsforward/pyproject.toml",
         "design"
       ],
-      "blocked_on": [
-        "W4862",
-        "W4863"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Umbrella, atomized 2026-12-28 from its own census: W4862 (the three mtools-internal signatures) and W4863 (the grade pair, a host ruling because paperkit passes baseline positionally). Close when both have landed or W4863 is ruled to stay counted.",
-      "evidence": "2026-12-27T16:31:36Z: 2026-12-27 PROBE RUN, in scratch, with the codon binary bazel already fetched for the gate tree (version 0.20.3, from its external directory; not compared against this main's pin sha256, and the download probe mikemol-codon-probe was NOT used so nothing was fetched). Three files under codon run, each from its own directory: a plain positional boolean parameter: rc 0, printed 2 (the control, so the runner works); a keyword-only boolean after a bare star: rc 1, syntax error, unexpected comma, at the star; a TYPE_CHECKING import from typing under a guard: rc 1, cannot import name TYPE_CHECKING from typing. So the 2026-11 note still holds on this compiler: codon takes neither, and the 5 rules (grade 2, pathsforward 3) cannot fall by making the booleans keyword-only. | 2026-12-27T16:38:01Z: 2026-12-27 PINNED-BINARY CHECK (host asked): the pin in this main MODULE.bazel is the v0.20.3 linux-x86_64 archive, sha256 8716e575...da6f. The mikemol-codon-probe cache holds a directory named by that sha256 (the tool hashes the whole download against the pin before opening it, per its docstring; not re-verified here that this copy was made that way), and bin/codon there has sha256 beb6fb28...07bf, IDENTICAL to bin/codon in the gate tree external directory that my first probe used. So the first three readings stand on the pinned binary. FURTHER PROBES with the cached pinned binary, each run from its own scratch dir: from enum import Enum: rc 1, no module named enum. from dataclasses import dataclass: rc 1, no module named dataclasses (and frozen=True on a builtin dataclass: unexpected argument). from typing import Literal: rc 1, cannot import name Literal. The builtin @dataclass with NO import and a bool field: rc 0, printed 2, but it needs no import only under codon and fails under CPython, which this dist also runs on, so it is no form. RESULT: no alternative to a bool positional parameter exists that both compilers take, except splitting the function in two named functions (a signature change for vendored callers). The 5 rules are design-blocked on codon unless that split is chosen. | 2026-12-28T05:14:54Z: 2026-12-28 CENSUS, read from committed objects at main 403c44778 and each fleet repo's HEAD (git grep, no run). SIGNATURES (by parse): grade.py rungs(descending: bool = True) line 176; grade_from_sens(baseline: bool, ..., reachable: bool = True) line 203; pathsforward digest.py _full(ensure_ascii: bool) line 61; payload.py ladder(has_host: bool, has_inbound: bool = False) line 296. CALLERS INSIDE MTOOLS: rungs, grade.py 2 and test_ladder 3; grade_from_sens, grade.py 1 and test_ladder 6; _full, cli.py 1, digest.py 3, landed.py 3, retros.py 1 and test_retros 3; ladder, payload.py 2, test_inbound 2, test_payload 2. CALLERS OUTSIDE: only paperkit calls the grade pair (grade_from_sens in paperkit/grader.py:723, prove.py:67, tools/read_grade.py:49 and tests/boundaries_clamp.py:322-323 as grade_from_sens(False, [], reachable=True), which passes baseline POSITIONALLY); a .rungs( text hit in paperkit 4 files and substrate 1 file was not read to see whether it is this function. No fleet repo outside mtools matched the pathsforward private _full or ladder in the patterns searched. RESULT: grade_from_sens is a public API with a positional boolean in paperkit, so a bare star on baseline breaks paperkit and is the host ruling the step names; the pathsforward _full and ladder are mtools-internal and can take a bare star where the codon note allows it. Not asked of the host yet.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-27T16:31:36Z: 2026-12-27 PROBE RUN, in scratch, with the codon binary bazel already fetched for the gate tree (version 0.20.3, from its external directory; not compared against this main's pin sha256, and the download probe mikemol-codon-probe was NOT used so nothing was fetched). Three files under codon run, each from its own directory: a plain positional boolean parameter: rc 0, printed 2 (the control, so the runner works); a keyword-only boolean after a bare star: rc 1, syntax error, unexpected comma, at the star; a TYPE_CHECKING import from typing under a guard: rc 1, cannot import name TYPE_CHECKING from typing. So the 2026-11 note still holds on this compiler: codon takes neither, and the 5 rules (grade 2, pathsforward 3) cannot fall by making the booleans keyword-only. | 2026-12-27T16:38:01Z: 2026-12-27 PINNED-BINARY CHECK (host asked): the pin in this main MODULE.bazel is the v0.20.3 linux-x86_64 archive, sha256 8716e575...da6f. The mikemol-codon-probe cache holds a directory named by that sha256 (the tool hashes the whole download against the pin before opening it, per its docstring; not re-verified here that this copy was made that way), and bin/codon there has sha256 beb6fb28...07bf, IDENTICAL to bin/codon in the gate tree external directory that my first probe used. So the first three readings stand on the pinned binary. FURTHER PROBES with the cached pinned binary, each run from its own scratch dir: from enum import Enum: rc 1, no module named enum. from dataclasses import dataclass: rc 1, no module named dataclasses (and frozen=True on a builtin dataclass: unexpected argument). from typing import Literal: rc 1, cannot import name Literal. The builtin @dataclass with NO import and a bool field: rc 0, printed 2, but it needs no import only under codon and fails under CPython, which this dist also runs on, so it is no form. RESULT: no alternative to a bool positional parameter exists that both compilers take, except splitting the function in two named functions (a signature change for vendored callers). The 5 rules are design-blocked on codon unless that split is chosen. | 2026-12-28T05:14:54Z: 2026-12-28 CENSUS, read from committed objects at main 403c44778 and each fleet repo's HEAD (git grep, no run). SIGNATURES (by parse): grade.py rungs(descending: bool = True) line 176; grade_from_sens(baseline: bool, ..., reachable: bool = True) line 203; pathsforward digest.py _full(ensure_ascii: bool) line 61; payload.py ladder(has_host: bool, has_inbound: bool = False) line 296. CALLERS INSIDE MTOOLS: rungs, grade.py 2 and test_ladder 3; grade_from_sens, grade.py 1 and test_ladder 6; _full, cli.py 1, digest.py 3, landed.py 3, retros.py 1 and test_retros 3; ladder, payload.py 2, test_inbound 2, test_payload 2. CALLERS OUTSIDE: only paperkit calls the grade pair (grade_from_sens in paperkit/grader.py:723, prove.py:67, tools/read_grade.py:49 and tests/boundaries_clamp.py:322-323 as grade_from_sens(False, [], reachable=True), which passes baseline POSITIONALLY); a .rungs( text hit in paperkit 4 files and substrate 1 file was not read to see whether it is this function. No fleet repo outside mtools matched the pathsforward private _full or ladder in the patterns searched. RESULT: grade_from_sens is a public API with a positional boolean in paperkit, so a bare star on baseline breaks paperkit and is the host ruling the step names; the pathsforward _full and ladder are mtools-internal and can take a bare star where the codon note allows it. Not asked of the host yet. | 2026-12-28T16:52:32Z: 2026-12-28 both children landed on origin main: W4862 as 5b0b26502 (pathsforward, 3 counted to 0) and W4863 as 75da10778 (grade, 2 counted to 0); git grep of grade and pathsforward pyproject at 75da10778 finds no boolean-positional or FBT exemption.",
       "issued_at": "2026-12-27T16:27:58Z",
       "minted_during": "interrupt",
       "caused_by": "W4809",
-      "last_worked": "2026-12-28T05:33:08Z",
+      "last_worked": "2026-12-28T16:52:32Z",
       "ticks_blocked": 0,
-      "completed": null
-    },
-    {
-      "symbol": "W4814",
-      "title": "audiostruct stages.py and witness warrant_integrity.py catch the exceptions they mean, so two blind-except exemptions go",
-      "status": "working",
-      "enables": [],
-      "touches": [
-        "file:audiostruct/pyproject.toml",
-        "file:witness/pyproject.toml"
-      ],
-      "blocked_on": [],
-      "blocked_kind": null,
-      "next_bounded_step": "Measured 2026-12-27: audiostruct/src/mikemol/audiostruct/stages.py and witness/src/mikemol/witness/warrant_integrity.py each carry one blind-except per-file rule. witness owes 1 and this pays it; audiostruct owes 2 and pays the second half with its tests assert exemption. READ each except clause, name what it can raise, narrow it, and keep the test that shows the case; do NOT touch audiostruct/.venv. Two entries or one fold, as the stack allows.",
-      "evidence": "2026-12-28T12:05:27Z: 2026-12-28 READ (witness half): warrant_integrity.read catches Exception around an injected Parse callable; the real engine's errors are bibparse.BibSyntaxError (a SyntaxError subclass) and the file read raises OSError or a decode ValueError; the test stand-in raises ValueError. So the clause can be narrowed to SyntaxError, ValueError and OSError (built-in bases, no coupling to the engine's class hierarchy), dropping witness's one blind-except entry. Judgement left for the cut: the module docstring and the test about an unreadable bib say a raise takes the whole roster down, so decide whether an unexpected TypeError should still become an OPEN row naming it; if yes, keep the broad catch and card the policy instead. Not cut yet; audiostruct stages.py half unread.",
-      "issued_at": "2026-12-27T16:28:14Z",
-      "minted_during": "interrupt",
-      "caused_by": "W4809",
-      "last_worked": "2026-12-28T13:34:05Z",
-      "ticks_blocked": 0,
-      "completed": null
-    },
-    {
-      "symbol": "W4815",
-      "title": "pycodemod funcnames.py and cvdcore core.py stop needing a naming or private-import rule: one import-private-name and one invalid-function-name go",
-      "status": "ready",
-      "enables": [],
-      "touches": [
-        "file:pycodemod/pyproject.toml",
-        "file:cvdcore/pyproject.toml"
-      ],
-      "blocked_on": [],
-      "blocked_kind": null,
-      "next_bounded_step": "Measured 2026-12-27: pycodemod/src/mikemol/pycodemod/funcnames.py carries import-private-name, and cvdcore/src/mikemol/cvdcore/core.py carries invalid-function-name (cvdcore also has the numpy stub rule, see the stub card). pycodemod owes 2 (this plus the tests assert exemption), cvdcore owes 1 (this or the stub). READ each: which private name funcnames imports and whether the owner can export it, and which function name in core.py is a deliberate math name (a rename with the old name kept for callers inside the dist is a fall).",
-      "evidence": "",
-      "issued_at": "2026-12-27T16:28:18Z",
-      "minted_during": "interrupt",
-      "caused_by": "W4809",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "completed": "20261228T165232Z"
     },
     {
       "symbol": "W4816",
@@ -105210,7 +105169,7 @@
     {
       "symbol": "W4831",
       "title": "commit_gauge ships the in-flight and queued counts as a heartbeat while a gate runs, so a long gate reads true on an instant query and a dead holder is reaped to 0",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "hooks",
@@ -105220,17 +105179,18 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "From luthen-observability:W4646 (read 2026-12-27T19:20Z): note() pushes mikemol.commit.queued and mikemol.commit.inflight once per transition and never while a gate runs, so an instant query sees a sample for about five minutes and a 70 minute gate reads false after that; a commit that dies without its closing transition leaves 1 forever. READ commit_gauge.py, commit_counts.py (the crash-safe map: key per commit under the git dir) and where commit_kata calls note, then decide between (a) a heartbeat: a detached push of both gauges on a fixed cadence while the lease is held, stopped by the closing transition, and (b) a reaper: on every transition and at the start of a commit, drop map keys whose holder pid is dead (pid and start-time check, the lease's own liveness rule) and push the 0. The two are not exclusive; the reaper fixes a stuck 1 and the heartbeat fixes the instant query. Witness arms for each: a held gate pushes again after one interval, a dead holder key is dropped and 0 pushed, a live holder is not reaped. Declared mutants, warrants. The cadence must not be a wall-clock decider of anything (a push, not a verdict). Tell luthen-observability when it lands. Also check: mikemol.commit.inflight reads 1 for repo=mtools now because the W3350 stack gate is live (true); for repo=repo see the namespace card.",
-      "evidence": "",
+      "evidence": "2026-12-28T15:46:32Z: 2026-12-28 atomized: W4882 (beat: reap and return live counts) then W4883 (detached watcher pushes each interval and the reaped counts). Read first: commit_counts.transition already reaps dead entries on every transition, so the stuck 1 lasts only until the next commit anywhere; the watcher is what fixes an idle repo and the instant query. Pure-function half W4882 can ride a hooks stack after E.",
       "issued_at": "2026-12-27T19:27:34Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W4646",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-28T15:46:32Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4832",
       "title": "commit_gauge takes its namespace from the repository's declared name and no test pushes to the real store, so the repo=repo series (453 samples in seven days) stops",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "hooks",
@@ -105240,12 +105200,13 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Find the train gauge's call site, then build the declared-name rule in a scratch extract of hooks with the witness arms; cut for a hooks-lane stack after the current order.",
-      "evidence": "2026-12-27T21:14:11Z: 2026-12-27 FOUND AND REPRODUCED, no commit. The writer: hooks/tests/test_commit_stack.py _repo builds a git repository at tmp_path/repo and runs commit_kata.main on it with a real spawn; the ledger is <git dir>/mtools so note() takes namespace ledger.parent.parent.name = repo. note() starts the push when binary(env) finds mikemol-otlp (the named binary, or PATH, or the mtools checkout under HOME) AND store_named(env) holds (MIKEMOL_ENDPOINTS set, or the host endpoints file under HOME); those tests set HOME to tmp_path but inherit every other variable, so a pytest run from a shell that carries MIKEMOL_ENDPOINTS and has mikemol-otlp on PATH pushes to the real store. MEASURED: a fake mikemol-otlp on PATH that appends its argv to a scratch file, MIKEMOL_ENDPOINTS set, then hooks/tests/test_commit_stack.py (9 tests, all pass): 60 calls, the first four are metric --service mikemol-commit --namespace repo --field repo=repo --name mikemol.commit.inflight --value 1, mikemol.commit.queued --value 0, and the same for --service mikemol-train --name mikemol.train.considered and mikemol.train.followers. So the repo=repo series carries the train gauges too, from the same cause, and test_commit_kata.py line 426 builds tmp_path/repo as well (not yet run with the fake). A bazel test does not push (strict action env drops the variable), so the series is hand and session pytest runs, which matches 453 samples in seven days. FIX DESIGN (hooks lane, needs a stack): the namespace and repo attribute are read from the repository's own queue file, project_root basename in .claude/paths-forward.json under the work tree (the name the queue and nemik use), never from a directory name; a repository with no queue file, or a name that disagrees with the directory when the queue declares another, pushes NOTHING; the same rule for the train gauges (find that call site). Witness arms: a repo at tmp_path/repo with no queue pushes nothing even with a fake binary and the endpoints variable set; a repo with a queue whose project_root names mtools pushes with namespace mtools; the real tests inject the spawn so none starts a child. Declared mutants, warrants. Tell luthen-observability the series cleanup is theirs.",
+      "evidence": "2026-12-27T21:14:11Z: 2026-12-27 FOUND AND REPRODUCED, no commit. The writer: hooks/tests/test_commit_stack.py _repo builds a git repository at tmp_path/repo and runs commit_kata.main on it with a real spawn; the ledger is <git dir>/mtools so note() takes namespace ledger.parent.parent.name = repo. note() starts the push when binary(env) finds mikemol-otlp (the named binary, or PATH, or the mtools checkout under HOME) AND store_named(env) holds (MIKEMOL_ENDPOINTS set, or the host endpoints file under HOME); those tests set HOME to tmp_path but inherit every other variable, so a pytest run from a shell that carries MIKEMOL_ENDPOINTS and has mikemol-otlp on PATH pushes to the real store. MEASURED: a fake mikemol-otlp on PATH that appends its argv to a scratch file, MIKEMOL_ENDPOINTS set, then hooks/tests/test_commit_stack.py (9 tests, all pass): 60 calls, the first four are metric --service mikemol-commit --namespace repo --field repo=repo --name mikemol.commit.inflight --value 1, mikemol.commit.queued --value 0, and the same for --service mikemol-train --name mikemol.train.considered and mikemol.train.followers. So the repo=repo series carries the train gauges too, from the same cause, and test_commit_kata.py line 426 builds tmp_path/repo as well (not yet run with the fake). A bazel test does not push (strict action env drops the variable), so the series is hand and session pytest runs, which matches 453 samples in seven days. FIX DESIGN (hooks lane, needs a stack): the namespace and repo attribute are read from the repository's own queue file, project_root basename in .claude/paths-forward.json under the work tree (the name the queue and nemik use), never from a directory name; a repository with no queue file, or a name that disagrees with the directory when the queue declares another, pushes NOTHING; the same rule for the train gauges (find that call site). Witness arms: a repo at tmp_path/repo with no queue pushes nothing even with a fake binary and the endpoints variable set; a repo with a queue whose project_root names mtools pushes with namespace mtools; the real tests inject the spawn so none starts a child. Declared mutants, warrants. Tell luthen-observability the series cleanup is theirs. | 2026-12-28T16:06:16Z: 2026-12-28 atomized: W4884 (tests never push to the real store) and W4885 (declared name). Read: the namespace is ledger.parent.parent.name in commit_gauge.note; the real pushes come from tests whose fixture repo is named repo run with a real HOME.",
       "issued_at": "2026-12-27T19:27:41Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W4646",
-      "last_worked": "2026-12-27T21:14:11Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-28T16:06:16Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4833",
@@ -105500,7 +105461,7 @@
     {
       "symbol": "W4846",
       "title": "A stack that changes a sibling and the dist consuming it cannot pass the pre-commit's per-dist pytest, which runs the gate tree against the dist's live venv whose installed sibling is the old copy",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks",
@@ -105508,13 +105469,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "After stack C (W4277b, W4806, the W4145 fold) lands, re-cut refs/wip/w4846-r1 onto main (regenerate sites, lander lint, runner) and send it to the host for review; it needs a stack with a fall.",
-      "evidence": "2026-12-27T23:41:33Z: 2026-12-27: design note written, .claude/design/W4846-sibling-sources-first.md (untracked, notes only). Cause read from .githooks/pre-commit lines 679 to 694: the per-dist pytest runs the dist's live venv python with PYTHONPATH naming only the dist's own src, and only under an isolated commit; directory dependencies are non-editable copies. Witnessed: the B4 tip's katas fails with the same 11 collection errors under PYTHONPATH=src and the live katas venv, the B5 tip passes 193. Recommendation: option 1, the tip tree's sibling src roots first on PYTHONPATH from the dist's tool.uv.sources path entries (PEP 420 namespace roots compose), with a named refusal only where a sibling's third-party dependency changed. Sent to the host for the choice; one hook edit and one hooks test follow. no commit: nothing landed. | 2026-12-28T00:10:13Z: 2026-12-27: host chose option 1 scoped under MIKEMOL_REAL_ROOT (sibling roots after the dist's own src, before the venv; the B4 tip as the red witness). Built: refs/wip/w4846-r1 6cfd958749e6e87c3f7172ac485c263eed1dc195 (tree 3e0fe03facc2bb03ca548fa66924a734d7c3a8f4, parent refs/wip/w4145-fold-2 a33b1931, 8 paths: .githooks/pre-commit, hooks/src/mikemol/hooks/siblingpath.py, hooks/tests/test_siblingpath.py, hooks/mutants.regex, hooks/warrants.bib, hooks/sites/BUILD.bazel and the new site dir's two files). No new reader: siblingpath is a shell front over stacktypes.sibling_sources (W3984). Witnesses: 12 tests pass (the real block cut out of the pre-commit and run in bash over a toy tree: old copy alone fails cannot import name verb, tip roots first pass, old copy first fails again, plain commit adds nothing, an unreadable sibling refuses by name), ruff and mypy clean, pairing 3043 with 0 findings, mutants_gen --check clean, shellcheck nothing new, the four declared mutants killed by the real runner narrowed with MUTATE_TESTS to the new test file (unnarrowed it fails a control test on the live venv's ruff 0.16.10 against the lock's 0.16.6, a venv drift unrelated to this change), lander lint no refusal. It shares hooks/warrants.bib, hooks/mutants.regex and hooks/sites/BUILD.bazel with the W4145 fold, so it is cut on the fold and must be re-cut on main after the fold lands, in a later stack. no commit: nothing landed. | 2026-12-28T10:27:17Z: 2026-12-28 host ruling after two L refusals (W4863): this card is C, the root fix, ranked HIGH. The pre-commit per-dist pytest (.githooks/pre-commit lines 683-694) puts only the dist's own src first and reads siblings from the venv's installed non-editable copies, while the hermetic bazel target reads siblings from the tree, so a stack changing a sibling API with its caller fails one check or the other in either order (L refused by the cheap check, L-prime by //gradekit:test_read_grade). 14 dist venvs hold non-editable mikemol siblings. Plan: re-cut wip w4846-r1 on main after the L-double-prime and E-double-prime stacks land, with tests for both orders (caller first, callee first); W4863 whole rides with or after it. The host also asks that every stack's rungs list the hermetic bazel leg of each dist it touches beside the cheap leg. | 2026-12-28T14:13:51Z: 2026-12-28 six-entry chain bf944d4c was REFUSED at the pre-commit cheap leg (before bazel): corpus test_exit_gate named hooks siblingpath EXIT_UNREADABLE 1 against the exit table's 7. My survey had filed that red as identical in the old form without reading its line. Fixed: EXIT_UNREADABLE = 7, docstring and test docstring; corpus 81 tests pass. Re-cut as wip ref n-w4846m 4fa1ce6af on the L-double-prime tip.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-27T23:41:33Z: 2026-12-27: design note written, .claude/design/W4846-sibling-sources-first.md (untracked, notes only). Cause read from .githooks/pre-commit lines 679 to 694: the per-dist pytest runs the dist's live venv python with PYTHONPATH naming only the dist's own src, and only under an isolated commit; directory dependencies are non-editable copies. Witnessed: the B4 tip's katas fails with the same 11 collection errors under PYTHONPATH=src and the live katas venv, the B5 tip passes 193. Recommendation: option 1, the tip tree's sibling src roots first on PYTHONPATH from the dist's tool.uv.sources path entries (PEP 420 namespace roots compose), with a named refusal only where a sibling's third-party dependency changed. Sent to the host for the choice; one hook edit and one hooks test follow. no commit: nothing landed. | 2026-12-28T00:10:13Z: 2026-12-27: host chose option 1 scoped under MIKEMOL_REAL_ROOT (sibling roots after the dist's own src, before the venv; the B4 tip as the red witness). Built: refs/wip/w4846-r1 6cfd958749e6e87c3f7172ac485c263eed1dc195 (tree 3e0fe03facc2bb03ca548fa66924a734d7c3a8f4, parent refs/wip/w4145-fold-2 a33b1931, 8 paths: .githooks/pre-commit, hooks/src/mikemol/hooks/siblingpath.py, hooks/tests/test_siblingpath.py, hooks/mutants.regex, hooks/warrants.bib, hooks/sites/BUILD.bazel and the new site dir's two files). No new reader: siblingpath is a shell front over stacktypes.sibling_sources (W3984). Witnesses: 12 tests pass (the real block cut out of the pre-commit and run in bash over a toy tree: old copy alone fails cannot import name verb, tip roots first pass, old copy first fails again, plain commit adds nothing, an unreadable sibling refuses by name), ruff and mypy clean, pairing 3043 with 0 findings, mutants_gen --check clean, shellcheck nothing new, the four declared mutants killed by the real runner narrowed with MUTATE_TESTS to the new test file (unnarrowed it fails a control test on the live venv's ruff 0.16.10 against the lock's 0.16.6, a venv drift unrelated to this change), lander lint no refusal. It shares hooks/warrants.bib, hooks/mutants.regex and hooks/sites/BUILD.bazel with the W4145 fold, so it is cut on the fold and must be re-cut on main after the fold lands, in a later stack. no commit: nothing landed. | 2026-12-28T10:27:17Z: 2026-12-28 host ruling after two L refusals (W4863): this card is C, the root fix, ranked HIGH. The pre-commit per-dist pytest (.githooks/pre-commit lines 683-694) puts only the dist's own src first and reads siblings from the venv's installed non-editable copies, while the hermetic bazel target reads siblings from the tree, so a stack changing a sibling API with its caller fails one check or the other in either order (L refused by the cheap check, L-prime by //gradekit:test_read_grade). 14 dist venvs hold non-editable mikemol siblings. Plan: re-cut wip w4846-r1 on main after the L-double-prime and E-double-prime stacks land, with tests for both orders (caller first, callee first); W4863 whole rides with or after it. The host also asks that every stack's rungs list the hermetic bazel leg of each dist it touches beside the cheap leg. | 2026-12-28T14:13:51Z: 2026-12-28 six-entry chain bf944d4c was REFUSED at the pre-commit cheap leg (before bazel): corpus test_exit_gate named hooks siblingpath EXIT_UNREADABLE 1 against the exit table's 7. My survey had filed that red as identical in the old form without reading its line. Fixed: EXIT_UNREADABLE = 7, docstring and test docstring; corpus 81 tests pass. Re-cut as wip ref n-w4846m 4fa1ce6af on the L-double-prime tip. | 2026-12-28T16:34:16Z: 2026-12-28 LANDED on origin main as 72a4a67ed in the F stack (gate invocation f8e30f98-266a-4d3f-9a50-8b9bcf904463, six entries, tip 75da10778); entry tree equals the reviewed tree.",
       "issued_at": "2026-12-27T23:13:20Z",
       "minted_during": "interrupt",
       "caused_by": "mtools:W4277",
-      "last_worked": "2026-12-28T14:13:51Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-28T16:34:16Z",
+      "ticks_blocked": 0,
+      "completed": "20261228T163416Z"
     },
     {
       "symbol": "W4847",
@@ -105818,7 +105780,7 @@
     {
       "symbol": "W4862",
       "title": "pathsforward's digest._full and payload.ladder take their boolean flags without a boolean positional parameter, 3 counted rules to 0",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "pathsforward",
@@ -105826,19 +105788,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "The pinned codon rejects a bare star (W4813's probe, syntax error at the star), so keyword-only is not the fix. Pick one: an enum or a small frozen option type for ensure_ascii (digest.py line 61, callers cli.py 1, digest.py 3, landed.py 3, retros.py 1, test_retros 3) and for has_host and has_inbound (payload.py line 296, callers payload.py 2, test_inbound 2, test_payload 2), or two named functions. Both are mtools-internal, no fleet repo calls them. Change the callers, remove the two per-file entries (digest.py one rule, payload.py two), run the dist's tests and mutants. Falls pathsforward/pyproject.toml by 3 of its required 4.",
-      "evidence": "2026-12-28T05:56:37Z: 2026-12-28 CUT, not landed: refs/wip/w4862-r1 87d4d73d (tree 9401c45e, parent 403c44778, 5 files, 33 insertions and 23 deletions). digest._full takes the (separators, ensure_ascii) pair LEGACY_FORMS already holds, with a named _V2_FORM; payload.ladder takes a Sections record (host, inbound) built by keyword at its one production caller and the four test calls. The census count of _full callers was too high (it matched render_full and _run_full): _full is used only in digest.py. Measured in a scratch extract: the dist's 1609 tests pass with git config nulled, ruff and format and mypy clean, mutation lint 0 problems, the runner's def-site mode on ladder, _full, v2 and legacy_digests rc 0 with 0 rises over the empty baseline, lander lint no refusal. pathsforward/pyproject.toml: 3 counted rules out of the 4 it owes. Waits for a stack slot after C; no dev edge, no new test file. | 2026-12-28T10:27:18Z: 2026-12-28 re-cut as wip w4862-l3 b0eae53f on w4868-l1 as L-double-prime's paydown entry (patch identical to r1); stack file stack_L3.json; host-passed r1 content.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T05:56:37Z: 2026-12-28 CUT, not landed: refs/wip/w4862-r1 87d4d73d (tree 9401c45e, parent 403c44778, 5 files, 33 insertions and 23 deletions). digest._full takes the (separators, ensure_ascii) pair LEGACY_FORMS already holds, with a named _V2_FORM; payload.ladder takes a Sections record (host, inbound) built by keyword at its one production caller and the four test calls. The census count of _full callers was too high (it matched render_full and _run_full): _full is used only in digest.py. Measured in a scratch extract: the dist's 1609 tests pass with git config nulled, ruff and format and mypy clean, mutation lint 0 problems, the runner's def-site mode on ladder, _full, v2 and legacy_digests rc 0 with 0 rises over the empty baseline, lander lint no refusal. pathsforward/pyproject.toml: 3 counted rules out of the 4 it owes. Waits for a stack slot after C; no dev edge, no new test file. | 2026-12-28T10:27:18Z: 2026-12-28 re-cut as wip w4862-l3 b0eae53f on w4868-l1 as L-double-prime's paydown entry (patch identical to r1); stack file stack_L3.json; host-passed r1 content. | 2026-12-28T16:34:15Z: 2026-12-28 LANDED on origin main as 5b0b26502 in the F stack (gate invocation f8e30f98-266a-4d3f-9a50-8b9bcf904463, six entries, tip 75da10778); entry tree equals the reviewed tree.",
       "issued_at": "2026-12-28T05:32:57Z",
       "minted_during": "interrupt",
       "caused_by": "W4813",
-      "last_worked": "2026-12-28T10:27:18Z",
+      "last_worked": "2026-12-28T16:34:15Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261228T163415Z"
     },
     {
       "symbol": "W4863",
       "title": "grade's rungs and grade_from_sens lose their boolean positional parameters without breaking paperkit's positional baseline call, 2 counted rules to 0",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "grade",
@@ -105846,27 +105808,25 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Rides in F2 on the re-chained L-double-prime (tip 6673e6029) as ref n-w4863; lands after W4846, which makes gradekit's cheap leg read the tree's grade",
-      "evidence": "2026-12-28T06:14:39Z: 2026-12-28 the ruling is asked of the host (message to the host session) with options a (second names taking a record, paperkit moves on its own repin), b (leave the two entries counted with a stated reason, move the owed fall elsewhere) and c (change the signature and repin paperkit in one wave), and the caller list from W4813. Waiting on the host's answer. | 2026-12-28T06:42:43Z: 2026-12-28 call-site census for the host's condition: paperkit's five .rungs( hits (checks/readme.py 158-159, tests/boundaries_ladder.py 60, report/figure.py 20, report/gen.py 295 and 350) all call mikemol.grade.grade.rungs() with no arguments, so a keyword-only descending is unaffected. Substrate's two hits (engine_grades_selftest.py 67 and 86) call substrate.engine_grades.rungs(), its own function, and no mikemol.grade import was found there, so substrate needs no adaptation. Paperkit's four grade_from_sens and descending call sites to move at its repin: grader.py 723, prove.py 67, tools/read_grade.py 49, tests/boundaries_clamp.py 322-323. | 2026-12-28T06:53:01Z: 2026-12-28 cut as refs/wip/w4863-r1 93d012890 tree 6e0371b8 on ff8a5bd34, 7 paths (grade pyproject, mutants.regex, grade.py, test_ladder.py, warrants.bib; gradekit mutants.regex, read_grade.py). Design: rungs() has one order; grade.Baseline StrEnum (values are BASELINE_C keys) replaces baseline plus reachable; gradekit read_grade._baseline maps its record to it. grade 46 pass, gradekit 86 pass, 14 grade and 5 read_grade mutants killed, lander lint no refusal, check-guards alone pace and shard no refusal. Paperkit letter is W4865. Sent to the host for review. | 2026-12-28T09:46:44Z: 2026-12-28: stack L was REFUSED at the pre-commit cheap-check stage (no gate invocation): gradekit pytest could not import Baseline from the installed grade, because gradekit's venv holds mikemol-grade as a non-editable copy (the W4028 lag rule). Split per host: W4863a grade only rides L-prime (wip w4863a-l1), W4863b gradekit caller rides E-prime as its sixth entry after a re-sync of gradekit's venv on the host's word; E must be the next mtools submit after the re-sync. Rehearsed both rungs: before re-sync tree A passes 86 and the full tree fails at collection; after re-sync tree A fails 7 and the full tree passes 86. | 2026-12-28T10:12:57Z: 2026-12-28 second refusal: L-prime (grade only) passed the cheap checks and was refused at the hermetic bazel target gradekit test_read_grade (invocation d1637f9f), because that target builds gradekit against the tree's grade (old caller, new grade: unexpected keyword reachable) while the pre-commit pytest reads the venv's installed grade. A grade API change with its caller cannot pass both checks in any stack order unless the venv holds the new grade first. Options sent to host: sync gradekit venv from a scratch extract of the new grade then resubmit the whole stack, or a compat entry first. Waiting on the host's ruling; no resubmit.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T06:14:39Z: 2026-12-28 the ruling is asked of the host (message to the host session) with options a (second names taking a record, paperkit moves on its own repin), b (leave the two entries counted with a stated reason, move the owed fall elsewhere) and c (change the signature and repin paperkit in one wave), and the caller list from W4813. Waiting on the host's answer. | 2026-12-28T06:42:43Z: 2026-12-28 call-site census for the host's condition: paperkit's five .rungs( hits (checks/readme.py 158-159, tests/boundaries_ladder.py 60, report/figure.py 20, report/gen.py 295 and 350) all call mikemol.grade.grade.rungs() with no arguments, so a keyword-only descending is unaffected. Substrate's two hits (engine_grades_selftest.py 67 and 86) call substrate.engine_grades.rungs(), its own function, and no mikemol.grade import was found there, so substrate needs no adaptation. Paperkit's four grade_from_sens and descending call sites to move at its repin: grader.py 723, prove.py 67, tools/read_grade.py 49, tests/boundaries_clamp.py 322-323. | 2026-12-28T06:53:01Z: 2026-12-28 cut as refs/wip/w4863-r1 93d012890 tree 6e0371b8 on ff8a5bd34, 7 paths (grade pyproject, mutants.regex, grade.py, test_ladder.py, warrants.bib; gradekit mutants.regex, read_grade.py). Design: rungs() has one order; grade.Baseline StrEnum (values are BASELINE_C keys) replaces baseline plus reachable; gradekit read_grade._baseline maps its record to it. grade 46 pass, gradekit 86 pass, 14 grade and 5 read_grade mutants killed, lander lint no refusal, check-guards alone pace and shard no refusal. Paperkit letter is W4865. Sent to the host for review. | 2026-12-28T09:46:44Z: 2026-12-28: stack L was REFUSED at the pre-commit cheap-check stage (no gate invocation): gradekit pytest could not import Baseline from the installed grade, because gradekit's venv holds mikemol-grade as a non-editable copy (the W4028 lag rule). Split per host: W4863a grade only rides L-prime (wip w4863a-l1), W4863b gradekit caller rides E-prime as its sixth entry after a re-sync of gradekit's venv on the host's word; E must be the next mtools submit after the re-sync. Rehearsed both rungs: before re-sync tree A passes 86 and the full tree fails at collection; after re-sync tree A fails 7 and the full tree passes 86. | 2026-12-28T10:12:57Z: 2026-12-28 second refusal: L-prime (grade only) passed the cheap checks and was refused at the hermetic bazel target gradekit test_read_grade (invocation d1637f9f), because that target builds gradekit against the tree's grade (old caller, new grade: unexpected keyword reachable) while the pre-commit pytest reads the venv's installed grade. A grade API change with its caller cannot pass both checks in any stack order unless the venv holds the new grade first. Options sent to host: sync gradekit venv from a scratch extract of the new grade then resubmit the whole stack, or a compat entry first. Waiting on the host's ruling; no resubmit. | 2026-12-28T16:34:17Z: 2026-12-28 LANDED on origin main as 75da10778 in the F stack (gate invocation f8e30f98-266a-4d3f-9a50-8b9bcf904463, six entries, tip 75da10778); entry tree equals the reviewed tree.",
       "issued_at": "2026-12-28T05:33:01Z",
       "minted_during": "interrupt",
       "caused_by": "W4813",
-      "last_worked": "2026-12-28T13:06:25Z",
+      "last_worked": "2026-12-28T16:34:17Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261228T163417Z"
     },
     {
       "symbol": "W4865",
       "title": "Send paperkit's inbox the letter naming grade's new signatures, the landed sha and its four call sites",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [
         "grade"
       ],
-      "blocked_on": [
-        "W4863"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "After W4863 lands, write inbox letter to paperkit citing W4863, the landed sha and the four call sites to move at its repin",
       "evidence": "",
       "issued_at": "2026-12-28T06:52:35Z",
@@ -105896,7 +105856,7 @@
     {
       "symbol": "W4867",
       "title": "Answer luthen-observability:W4688: the stack lander prints the BuildBuddy invocation id for every gate run and repeats it beside REFUSED",
-      "status": "working",
+      "status": "done",
       "enables": [
         "luthen-observability:W4688",
         "luthen-observability:W4709"
@@ -105906,33 +105866,33 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Send host the cut for review; pair with a paydown entry after E lands, re-cut on the landed sha",
-      "evidence": "2026-12-28T07:33:01Z: 2026-12-28 cut refs/wip/w4867-r1 ce61ffe5b tree a618bfb1 on E's tip e-batch3b a6a6907a8, 74 paths: stackrun.invocation_note names the last BuildBuddy id after every gate run (gate: line) and inside REFUSED before the culprit clause, and says so when the output names none; 4 tests, 4 declared mutants killed by the real runner, 4 warrants, graph and 68 site lists regenerated, pairing hooks 3041 0 findings, lander lint clean, shard no refusal. Pace refuses it alone (owes a ratchet paydown), so it must ride a stack with a paydown entry. Limit: the lander names only an id the pre-commit printed; luthen's pre-commit output carried none. Not reviewed yet. | 2026-12-28T12:52:21Z: 2026-12-28 luthen-observability:W4709 asks the same line (one line naming the bazel invocation id once the gate bazel run starts) that W4688 asked and this card builds; W4709 is answered by the same commit, which lands with stack L-double-prime.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T07:33:01Z: 2026-12-28 cut refs/wip/w4867-r1 ce61ffe5b tree a618bfb1 on E's tip e-batch3b a6a6907a8, 74 paths: stackrun.invocation_note names the last BuildBuddy id after every gate run (gate: line) and inside REFUSED before the culprit clause, and says so when the output names none; 4 tests, 4 declared mutants killed by the real runner, 4 warrants, graph and 68 site lists regenerated, pairing hooks 3041 0 findings, lander lint clean, shard no refusal. Pace refuses it alone (owes a ratchet paydown), so it must ride a stack with a paydown entry. Limit: the lander names only an id the pre-commit printed; luthen's pre-commit output carried none. Not reviewed yet. | 2026-12-28T12:52:21Z: 2026-12-28 luthen-observability:W4709 asks the same line (one line naming the bazel invocation id once the gate bazel run starts) that W4688 asked and this card builds; W4709 is answered by the same commit, which lands with stack L-double-prime. | 2026-12-28T16:34:13Z: 2026-12-28 LANDED on origin main as 215087138 in the F stack (gate invocation f8e30f98-266a-4d3f-9a50-8b9bcf904463, six entries, tip 75da10778); entry tree equals the reviewed tree.",
       "issued_at": "2026-12-28T07:25:12Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W4688",
-      "last_worked": "2026-12-28T12:52:21Z",
+      "last_worked": "2026-12-28T16:34:13Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261228T163413Z"
     },
     {
       "symbol": "W4868",
       "title": "The lander files its off-round retro card, or refuses to admit off-round, when it cannot find the writer",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Add the interpreter-directory candidate to find_writer, make round_retro.admit return the failure so submit_problem refuses, tests for both, then cut",
-      "evidence": "2026-12-28T07:34:31Z: 2026-12-28 cause read from source and outputs: round_retro._mint calls tick_release.find_writer, which looks only at env PATHS_FORWARD_BIN, <repo>/.venv/bin and PATH. The pinned writer sits beside the lander's own interpreter (live/nemik/bin) and this session's PATH does not carry it and mtools has no root .venv, so find_writer returns None and the retro is printed as NOT filed. All 23 off-round admissions in this session's own submit outputs (task output files, B5 and C among them) read retro card NOT filed: no mikemol-paths-forward was found, so none filed a retro. Fix plan: find_writer also tries the directory of the running interpreter; a writer still missing or failing at an off-round admission refuses the submit with the cause instead of printing a line. | 2026-12-28T07:43:36Z: 2026-12-28 cut refs/wip/w4868-r1 26b6b2220 tree ca104c80 on w4867-r1 ce61ffe5b: find_writer beside sys.executable first (host ruling), admit returns the unfiled note and submit_problem refuses with it. 7 tests added or renamed, 6 mutants killed, pairing 3044 0 findings, lander lint clean, shard clean. luthen's own admissions filed their retros (13 admitted, 10 filed, 3 already open), mine 23 of 23 lost. Host asked the backfill and C's retro after it lands. Waits for the paydown companion (W4863 re-cut) for pace. | 2026-12-28T07:45:03Z: 2026-12-28 host PASS on r1; docstring nit fixed as refs/wip/w4868-r2 2328a55fe tree a3cbdf33, one line in tick_release.py (the variable is a fallback after the interpreter's bin, not an override), message re-worded.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T07:34:31Z: 2026-12-28 cause read from source and outputs: round_retro._mint calls tick_release.find_writer, which looks only at env PATHS_FORWARD_BIN, <repo>/.venv/bin and PATH. The pinned writer sits beside the lander's own interpreter (live/nemik/bin) and this session's PATH does not carry it and mtools has no root .venv, so find_writer returns None and the retro is printed as NOT filed. All 23 off-round admissions in this session's own submit outputs (task output files, B5 and C among them) read retro card NOT filed: no mikemol-paths-forward was found, so none filed a retro. Fix plan: find_writer also tries the directory of the running interpreter; a writer still missing or failing at an off-round admission refuses the submit with the cause instead of printing a line. | 2026-12-28T07:43:36Z: 2026-12-28 cut refs/wip/w4868-r1 26b6b2220 tree ca104c80 on w4867-r1 ce61ffe5b: find_writer beside sys.executable first (host ruling), admit returns the unfiled note and submit_problem refuses with it. 7 tests added or renamed, 6 mutants killed, pairing 3044 0 findings, lander lint clean, shard clean. luthen's own admissions filed their retros (13 admitted, 10 filed, 3 already open), mine 23 of 23 lost. Host asked the backfill and C's retro after it lands. Waits for the paydown companion (W4863 re-cut) for pace. | 2026-12-28T07:45:03Z: 2026-12-28 host PASS on r1; docstring nit fixed as refs/wip/w4868-r2 2328a55fe tree a3cbdf33, one line in tick_release.py (the variable is a fallback after the interpreter's bin, not an override), message re-worded. | 2026-12-28T16:34:14Z: 2026-12-28 LANDED on origin main as 9dd2e0a9e in the F stack (gate invocation f8e30f98-266a-4d3f-9a50-8b9bcf904463, six entries, tip 75da10778); entry tree equals the reviewed tree.",
       "issued_at": "2026-12-28T07:33:45Z",
       "minted_during": "interrupt",
       "caused_by": "W4867",
-      "last_worked": "2026-12-28T07:45:03Z",
+      "last_worked": "2026-12-28T16:34:14Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261228T163414Z"
     },
     {
       "symbol": "W4869",
@@ -106072,7 +106032,7 @@
     {
       "symbol": "W4877",
       "title": "importdag's graph.json records each test's sibling imports and hooks/BUILD takes //expect:expect from them, so the hand list _EXPECT_TESTS goes",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W4673"
       ],
@@ -106082,13 +106042,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "graph.build emits per test and support entry a siblings list (mikemol.X imports other than the dist's own package, by ast); hooks/BUILD.bazel reads it for the expect dep and legacy_create_init instead of _EXPECT_TESTS; regenerate fence, hooks and ratchet graph.json and dag.bzl and the hooks sites; importdag tests and declared mutants for the new function; first entry of the L-double-prime re-cut",
-      "evidence": "2026-12-28T13:06:23Z: 2026-12-28 cut: wip ref w4877-r1 ccb87d525 (11 paths), chain L-double-prime w4877-r1, n-w4867, n-w4868, n-w4862 (tip 6673e6029), then F2 n-w4846, n-w4863 (tip bf944d4c6), then E n-e-w4676-l3b to n-w4871-l3b (tip aeda9bdf). Run: importdag cheap leg 260 pass, four declared mutants killed, graph check fresh for fence hooks ratchet on all tips, pairing, lander lint, check-guards. Listed not run: every hermetic target. Sent to the host for review with the short hermetic target list.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T13:06:23Z: 2026-12-28 cut: wip ref w4877-r1 ccb87d525 (11 paths), chain L-double-prime w4877-r1, n-w4867, n-w4868, n-w4862 (tip 6673e6029), then F2 n-w4846, n-w4863 (tip bf944d4c6), then E n-e-w4676-l3b to n-w4871-l3b (tip aeda9bdf). Run: importdag cheap leg 260 pass, four declared mutants killed, graph check fresh for fence hooks ratchet on all tips, pairing, lander lint, check-guards. Listed not run: every hermetic target. Sent to the host for review with the short hermetic target list. | 2026-12-28T16:34:12Z: 2026-12-28 LANDED on origin main as be1d3360e in the F stack (gate invocation f8e30f98-266a-4d3f-9a50-8b9bcf904463, six entries, tip 75da10778); entry tree equals the reviewed tree.",
       "issued_at": "2026-12-28T12:33:52Z",
       "minted_during": "interrupt",
       "caused_by": "W4868",
-      "last_worked": "2026-12-28T13:06:23Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-28T16:34:12Z",
+      "ticks_blocked": 0,
+      "completed": "20261228T163412Z"
     },
     {
       "symbol": "W4878",
@@ -106124,11 +106085,176 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Make the sweep a tracked hooks tool, not a scratch script: run each dist's cheap leg on a base tree and a tip tree in the gate's form, record failing case ids with their first message, and print every id that is red in the tip and not in the base, and every id red in both with the message so it is read; the 2026-12-28 refusal of stack L-F2 (corpus test_exit_gate, siblingpath EXIT_UNREADABLE 1 against the exit table's 7) passed a sweep that compared reds by dist as identical in the old form. Scratch version used for the re-cut: sweep_cases.py in the session scratchpad; fold into W4876's plan line so each dist's red cases are listed with run or listed",
-      "evidence": "",
+      "next_bounded_step": "Fold in, host 2026-12-28: the sweep lists EVERY pre-commit check by name (types, lint, graph, sites, pairing, pytest and the rest), each as RUN, runnable before the slot, or gate-only. A mypy over every touched dist is runnable before the slot: E was refused by the pre-submit types check (W1704) on seven Any expressions in hooks tests/test_stackfreeze_chain.py that no per-file pytest sees. Build: the sweep runs each touched dist's mypy the way stacktypes.real_types does (its own environment, siblings staged from the tree) and quotes each error with its file and line, beside the case-id comparison",
+      "evidence": "2026-12-28T17:25:43Z: 2026-12-28 E's third refusal: pairing was run for six dists by hand, not the 46 members the gate pairs (dists with a pyproject, root, and atoms with a MODULE.bazel; rules_py is an atom). The sweep derives its member set from the gate's own two globs, not a typed list. W4887 is the mode that makes this exact.",
       "issued_at": "2026-12-28T14:07:32Z",
       "minted_during": "interrupt",
       "caused_by": "W4846",
+      "last_worked": "2026-12-28T17:25:43Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4880",
+      "title": "A ratchet counts functions that return a one-element list literal and also return [], a maybe-result in a list's clothes, from 39 at 9d0e53432 down",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "file:hooks/tests/test_bar_fires.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "AST census over tracked python: per function (nested defs excluded) both a return of a one-element list literal and a return of an empty list literal is a maybe respelled as a collection (host ruling 2026-12-28 on W4878, the operator's 2026-11-14 maybe-result ruling). First count at 9d0e53432: 39 of 19112 functions in 1808 files, 0 in tests; by dist hooks 12, pycodemod 8, pathsforward 4, mutation 3, rules_py 3, pkgbuild 2, check_ratchet 1, corpus 1, fence 1 and others. Build it as a tested hooks module with declared mutants, a baseline file at 39 that may only fall, a rebaselines entry at birth, and paydown cards per dist touching the baseline file; same family as W2513 (the None-union ratchet) and W2434, so share its reader if one exists",
+      "evidence": "",
+      "issued_at": "2026-12-28T14:50:25Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4878",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4881",
+      "title": "pathsforward exports one status vocabulary, the five statuses and the closed set (done alone), with the blank case decided once, and eleven modules import it",
+      "status": "ready",
+      "enables": [
+        "luthen-observability:W4718"
+      ],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Queued after E lands. Read 2026-12-28: eleven pathsforward modules spell closed. model.py STATUSES is ready, blocked, working, landed, done; landed is open and not workable (W1806); dropped is a residue entry, not a status. So the exported closed set is done alone. Three modules (behindopen, bulkblock, deadenables) spell it as blank, done, dropped; the rest omit blank (closeumbrellas, dropto, triage, unlinked, and inline in payload, blockerwatch, foreign, ops), so two readers can judge one blank card differently. Build: one module exports the five statuses and the closed set, the blank case decided once and by its test; every reader imports it; a test refuses a module-level copy by inspect, as luthen's card_status_test does. A reader that means in-or-gone (luthen's) derives that from done, landed and the residue lookup, not from the closed set. Then luthen and nemik import the export (luthen-observability:W4718 is blocked on this card)",
+      "evidence": "2026-12-28T15:24:29Z: 2026-12-28 read: pathsforward/model.py STATUSES is ready, blocked, working, landed, done (five). landed (W1806, agreed with nemik 2026-10-18) is OPEN and not workable: its witness closes it, and _RANK ranks it with blocked. dropped is not a status, a dropped card moves to residue. So the closed set the export must carry is done plus the blank case, and landed is NOT closed; luthen's card_status closing done, landed and dropped reads landed wrongly, and its five landed cards are live rows awaiting a witness, not legacy rows. Blank status still to be decided once by W4881's test.",
+      "issued_at": "2026-12-28T15:21:03Z",
+      "minted_during": "interrupt",
+      "caused_by": null,
+      "last_worked": "2026-12-28T15:27:09Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4882",
+      "title": "commit_counts gains beat: reap dead holders and return the live counts, or None once the named key is no longer a live holder",
+      "status": "working",
+      "enables": [
+        "W4883"
+      ],
+      "touches": [
+        "hooks",
+        "file:hooks/src/mikemol/hooks/commit_counts.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "CUT 2026-12-28 as wip ref w4882-r1 ded8fadd on 9d0e53432 (6 paths: commit_counts.py, test_commit_counts.py, mutants.regex, two commit_counts site files, warrants.bib). beat returns a Beat(counts, held) product, not Counts or None, per the host's maybe-result ruling; 3 tests, 3 mutants killed by the real runner, ruff and mypy clean, pairing 3036 with 0 findings at the base. TO DO at rechain: regenerate graph.json and dag.bzl after F lands (its tests now import expect), run the hooks per-file sweep, then the stack with a paydown entry (pace guard); W4883 builds on it",
+      "evidence": "2026-12-28T16:28:47Z: 2026-12-28 w4882-r1 ded8fadd cut on base 9d0e53432; mutants beat-reaps-nothing, beat-always-rewrites-the-map, beat-reports-every-key-held all killed (MUTATE_TESTS test_commit_counts.py).",
+      "issued_at": "2026-12-28T15:46:17Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4831",
+      "last_worked": "2026-12-28T16:28:47Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4883",
+      "title": "commit_gauge starts a detached watcher at the in-flight transition that pushes both gauges each interval and the reaped counts after a holder dies, then exits",
+      "status": "ready",
+      "enables": [
+        "W4831"
+      ],
+      "touches": [
+        "hooks",
+        "file:hooks/src/mikemol/hooks/commit_gauge.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "READ 2026-12-28 (W4831): after the beat card lands, note() spawns one detached watcher (vlogdetach.spawn_detached, its own session, so a killed holder does not take it down) at the INFLIGHT transition; the watcher loops: beat, push plan(counts) through the same mikemol-otlp argv, exit when beat returns None (closing transition or reaped holder, pushing the final counts first). This covers both W4831 halves: the interval push fixes the instant query, and the watcher outliving a SIGKILLed holder reaps and pushes 0 for an idle repo. The interval is a push cadence, never a verdict. Tests: injected spawn and beat, a held gate pushes again after one interval, a dead holder pushes 0 and the watcher ends, a live holder is not reaped; mutants; warrants. Tell luthen-observability:W4646 when it lands",
+      "evidence": "",
+      "issued_at": "2026-12-28T15:46:18Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4831",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4884",
+      "title": "Tests that drive commit_kata's counts give it an env with no store and a HOME under tmp, so no test pushes a gauge to the real store",
+      "status": "ready",
+      "enables": [
+        "W4832"
+      ],
+      "touches": [
+        "hooks",
+        "file:hooks/tests/test_commit_gauge.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "READ 2026-12-28 (W4832): commit_kata.track calls commit_gauge.note with the process env; note pushes when binary(env) finds mikemol-otlp (BIN_ENV, PATH, then the mtools checkout's otlp venv) and store_named(env) is true (MIKEMOL_ENDPOINTS set or HOME's endpoints file exists). A test whose fixture repo directory is named repo and whose HOME is the real one therefore pushes repo=repo samples; test_stackrun roots a fixture at tmp_path/repo and test_commit_kata at tmp_path/repo. My own per-file hooks sweeps this session ran with the real HOME, so they may have pushed some. Find every test path that reaches track or note with a real spawn (injected spawn is fine), give them one shared env builder with HOME under tmp and no endpoints variable, and add a test that refuses a real spawn from the suite (a spawn that raises under test). Declared mutants and warrants",
+      "evidence": "",
+      "issued_at": "2026-12-28T16:06:01Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4832",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4885",
+      "title": "commit_gauge names the namespace from the repository's declared name, not from the directory that holds the git dir",
+      "status": "ready",
+      "enables": [
+        "W4832"
+      ],
+      "touches": [
+        "hooks",
+        "file:hooks/src/mikemol/hooks/commit_gauge.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "READ 2026-12-28 (W4832): note() passes ledger.parent.parent.name, the directory containing .git, which is a fixture's repo or a worktree's path segment, not a declared name. Decide the declared name (the origin remote's basename, else the directory), read once per note, pure function with an injected reader, witness arms: remote named mtools yields mtools in a directory called repo, no remote falls back to the directory, a worktree git dir resolves to its main repository name. Tell luthen-observability:W4646 which series this ends",
+      "evidence": "",
+      "issued_at": "2026-12-28T16:06:02Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4832",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4886",
+      "title": "An expect check keeps the narrowing its assert gave, or the assert-expect verb refuses the site and leaves the assert counted, so no converted test reads Any",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "expect",
+        "pycodemod"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Host ruling 2026-12-28 after E was refused by the pre-submit types check: hooks tests/test_stackfreeze_chain.py:187 became with_files = instance(framed, list), which mypy types list[Any], and hooks' disallow_any_expr refused seven expressions after it; the assert it replaced (assert not isinstance(with_files, Refused)) narrowed. Fixed there by annotating the target. THE CLASS: a check verb that loses a narrowing the assert kept is a defect of the verb. Either instance (and present, needed) return a type the checker keeps, a TypeIs or an overload on the kind, or the converter refuses a site whose narrowed name is used afterwards and leaves the assert, counted. Batch conversions are where it recurs: 180 instance calls at the E tip. Census first: mypy over the whole hooks dist on a converted tree, read each error whose line follows an instance( call. Sibling cards, converter side: W4719, W4720, W4721",
+      "evidence": "",
+      "issued_at": "2026-12-28T16:57:32Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4336",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4887",
+      "title": "The pre-commit has a mode that runs every check before the suite against a given tree and stops, with the gate's own verdict line, and it is the step before every slot",
+      "status": "ready",
+      "enables": [
+        "W4879"
+      ],
+      "touches": [
+        "hooks",
+        "mikemol-commit",
+        "file:.githooks/pre-commit"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Host ruling 2026-12-28 after E's third refusal (exit table, types, pairing: each a cheap check, each runnable before the slot, each missed by a hand-chosen list). The run before the slot must BE the gate's cheap phase, not a list that copies it. READ 2026-12-28 .githooks/pre-commit: the cheap phase is lines 566 to 915 (prebuild, then per dist the staged-tree, siblings-from-snapshot, build-venv and pytest checks, the warrant pairing over dists, root and atoms, the staged-queue regression check, hooks/sites mutants_gen --check) and ends at 'REFUSED before the suite'; the lander's own lints (mutants, types, graph) run before it. NOTE the prebuild runs bazel build of each dist's .venv, so the mode needs the host's slot or the existing venvs and must say which. Build: a flag (and an env) that makes the hook stop after the cheap phase and print the same verdict line, driven by mikemol-commit against a stack's freeze ref; then mtools first, then nemik's and luthen's landers use it. W4879's list becomes what this mode prints, and W4876's --plan prints it without running. Rank at the top of the cut-wasted-runs cards",
+      "evidence": "",
+      "issued_at": "2026-12-28T17:25:33Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4879",
       "last_worked": null,
       "ticks_blocked": 0
     }
@@ -106900,6 +107026,20 @@
       "title": "test_bar_fires reports cannot-run when no pinned ruff is found, instead of judging the ruff on PATH",
       "dropped_at": "2026-12-28T09:33:22Z",
       "reason": "duplicate of W4801 and W4710, which already hold dropping the PATH ruff fallback in test_bar_fires _ruff_argv; minted before the search result was read",
+      "recoverable": true
+    },
+    {
+      "symbol": "W4815",
+      "title": "pycodemod funcnames.py and cvdcore core.py stop needing a naming or private-import rule: one import-private-name and one invalid-function-name go",
+      "dropped_at": "2026-12-28T15:11:50Z",
+      "reason": "split by reading: cvdcore half is W4251 (needs callers to move), funcnames half has no honest fall (SQLAlchemy has no public reader of its function registry, respelling through importlib would only hide the private access); the exemption stays declared and counted",
+      "recoverable": true
+    },
+    {
+      "symbol": "W4814",
+      "title": "audiostruct stages.py and witness warrant_integrity.py catch the exceptions they mean, so two blind-except exemptions go",
+      "dropped_at": "2026-12-28T16:52:16Z",
+      "reason": "read 2026-12-28: both blind-except sites are deliberate boundaries over an open set of foreign exceptions (model libraries in audiostruct, the engine in witness); narrowing them would couple each to exception classes it does not own, so the two exemptions stay declared and counted. Not a paydown.",
       "recoverable": true
     }
   ],

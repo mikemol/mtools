@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, needed, present
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import trainverdict
 from mikemol.hooks.commit_span import SUBMIT_ENV
@@ -79,11 +81,11 @@ def test_a_follower_prints_its_leaders_verdict_returns_its_code_and_commits_noth
     """Text on stdout, the leader's code returned, HEAD unmoved, the file taken."""
     root, stack = _repo(tmp_path, monkeypatch)
     ledger = ck.ledger_of(root)
-    assert ledger is not None
+    ledger = present(ledger)
     text = "REFUSED repo (rc=1): found bad\n"
-    assert trainverdict.write(ledger, Verdict(KEY, LEADER_CODE, text))
+    needed(trainverdict.write(ledger, Verdict(KEY, LEADER_CODE, text)))
     start = _git(root, "rev-parse", "HEAD").strip()
-    assert ck.main([str(root), "--stack", str(stack)]) == LEADER_CODE
-    assert capsys.readouterr().out == text
-    assert _git(root, "rev-parse", "HEAD").strip() == start
-    assert trainverdict.read(ledger, KEY) is None
+    That(ck.main([str(root), "--stack", str(stack)])).equals(LEADER_CODE)
+    That(capsys.readouterr().out).equals(text)
+    That(_git(root, "rev-parse", "HEAD").strip()).equals(start)
+    That(trainverdict.read(ledger, KEY)).is_same(None)

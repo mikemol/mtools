@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.hooks import commit_kata, siblingcensus, siblingcensus_cli
 
@@ -24,7 +25,7 @@ def _names(files: dict[str, str]) -> list[str]:
 def test_a_dotdot_that_stays_inside_the_repo_is_not_a_reach() -> None:
     """A distribution beside another under the one checkout is no sibling checkout."""
     files = {"pycodemod/pyproject.toml": 'mikemol-pathwalk = { path = "../pathwalk" }\n'}
-    assert _targets(files) == []
+    That(_targets(files)).equals([])
 
 
 def test_a_dotdot_that_lands_beside_the_repo_names_the_other_checkout() -> None:
@@ -33,7 +34,7 @@ def test_a_dotdot_that_lands_beside_the_repo_names_the_other_checkout() -> None:
         "README.md": "see ../paperkit/docs\n",
         "a/b/c.py": "# ../../../life/x\n# ../../up\n",
     }
-    assert _targets(files) == [("README.md", 1, "paperkit"), ("a/b/c.py", 1, "life")]
+    That(_targets(files)).equals([("README.md", 1, "paperkit"), ("a/b/c.py", 1, "life")])
 
 
 def test_the_home_forms_name_another_repo_unless_it_is_this_one() -> None:
@@ -44,13 +45,13 @@ def test_the_home_forms_name_another_repo_unless_it_is_this_one() -> None:
         "c /home/mikemol/github/paperkit/y\n"
         "d ~/github/mtools/z\n"
     )
-    assert _names({"notes.md": text}) == ["nemik", "life", "paperkit"]
+    That(_names({"notes.md": text})).equals(["nemik", "life", "paperkit"])
 
 
 def test_each_reach_carries_its_file_and_line_number() -> None:
     """Two lines in two files come back in file and line order."""
     files = {"b.py": "x\n~/github/nemik\n", "a.py": "~/github/life\n"}
-    assert _targets(files) == [("a.py", 1, "life"), ("b.py", 2, "nemik")]
+    That(_targets(files)).equals([("a.py", 1, "life"), ("b.py", 2, "nemik")])
 
 
 def test_the_command_counts_tracked_files_only_and_says_how_many_files(
@@ -65,9 +66,9 @@ def test_the_command_counts_tracked_files_only_and_says_how_many_files(
     (repo / "kept.md").write_text("~/github/nemik\n~/github/life\n", encoding="utf-8")
     (repo / "loose.md").write_text("~/github/paperkit\n", encoding="utf-8")
     commit_kata.run_git_in(["add", "kept.md"], {}, repo)
-    assert siblingcensus_cli.main([str(repo)]) == 0
-    assert capsys.readouterr().out == "repo: 2 reach(es) in 1 file(s)\n"
-    assert siblingcensus_cli.main([]) == siblingcensus_cli.EXIT_USAGE
+    That(siblingcensus_cli.main([str(repo)])).equals(0)
+    That(capsys.readouterr().out).equals("repo: 2 reach(es) in 1 file(s)\n")
+    That(siblingcensus_cli.main([])).equals(siblingcensus_cli.EXIT_USAGE)
 
 
 def test_a_directory_git_cannot_list_is_an_error_never_an_empty_census(tmp_path: Path) -> None:

@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, needed, present
+
 from mikemol.hooks import testgate
 
 if TYPE_CHECKING:
@@ -60,7 +62,7 @@ def test_only_test_files_become_targets_once_and_in_order() -> None:
         ".claude/tests/test_z.py",
         "hooks/tests/conftest.py",
     ]
-    assert testgate.targets_of(paths) == [_TARGET, "//pathsforward:test_y"]
+    That(testgate.targets_of(paths)).equals([_TARGET, "//pathsforward:test_y"])
 
 
 def test_run_command_joins_both_streams_passes_the_environment_and_reads_a_missing_program(
@@ -71,11 +73,11 @@ def test_run_command_joins_both_streams_passes_the_environment_and_reads_a_missi
     talker.write_text('#!/bin/sh\necho "out $EXTRA"\necho err >&2\nexit 3\n', encoding="utf-8")
     talker.chmod(0o755)
     code, text = testgate.run_command([str(talker)], {"EXTRA": "x"}, tmp_path)
-    assert (code, text) == (3, "out x\nerr\n")
+    That((code, text)).equals((3, "out x\nerr\n"))
     missing_code, note = testgate.run_command([str(tmp_path / "absent")], {}, tmp_path)
     not_found = 127
-    assert missing_code == not_found
-    assert "absent" in note
+    That(missing_code).equals(not_found)
+    Having(note).contains("absent")
 
 
 def test_a_failing_target_refuses_with_its_tail_and_the_reproduce_command(tmp_path: Path) -> None:
@@ -83,27 +85,27 @@ def test_a_failing_target_refuses_with_its_tail_and_the_reproduce_command(tmp_pa
     run = _Runs(3, "one\ntwo\nFAILED //hooks:test_x\n")
     stack = _stack(tmp_path, "tests.json", "hooks/tests/test_x.py")
     reason = testgate.refusal(tmp_path, stack, {}, run, _find)
-    assert reason is not None
-    assert "FAILED //hooks:test_x" in reason
-    assert f"reproduce: bazel test {_TARGET}" in reason
-    assert _TARGET in run.argvs[0]
+    reason = present(reason)
+    Having(reason).contains("FAILED //hooks:test_x")
+    Having(reason).contains(f"reproduce: bazel test {_TARGET}")
+    Having(run.argvs[0]).contains(_TARGET)
 
 
 def test_a_snapshot_that_could_not_be_taken_is_not_a_failing_test(tmp_path: Path) -> None:
     """The first real run died in `git add -A` (a scratch file vanished) and refused the stack."""
     stack = _stack(tmp_path, "tests.json", "hooks/tests/test_x.py")
     said = "mikemol-snapshot: /repo: git add -A returned non-zero exit status 128."
-    assert testgate.refusal(tmp_path, stack, {}, _Runs(3, said), _find) is None
-    assert testgate.refusal(tmp_path, stack, {}, _Runs(3, "FAILED //hooks:test_x"), _find)
+    That(testgate.refusal(tmp_path, stack, {}, _Runs(3, said), _find)).is_same(None)
+    needed(testgate.refusal(tmp_path, stack, {}, _Runs(3, "FAILED //hooks:test_x"), _find))
 
 
 def test_a_passing_run_no_test_and_no_snapshot_tool_refuse_nothing(tmp_path: Path) -> None:
     """Quiet in every way the check cannot or need not judge."""
     stack = _stack(tmp_path, "tests.json", "hooks/tests/test_x.py")
-    assert testgate.refusal(tmp_path, stack, {}, _Runs(0), _find) is None
+    That(testgate.refusal(tmp_path, stack, {}, _Runs(0), _find)).is_same(None)
     untested = _Runs(1)
     source = _stack(tmp_path, "source.json", "hooks/src/a.py")
-    assert testgate.refusal(tmp_path, source, {}, untested, _find) is None
-    assert untested.argvs == []
-    assert testgate.refusal(tmp_path, stack, {}, untested, _no_tool) is None
-    assert untested.argvs == []
+    That(testgate.refusal(tmp_path, source, {}, untested, _find)).is_same(None)
+    That(untested.argvs).equals([])
+    That(testgate.refusal(tmp_path, stack, {}, untested, _no_tool)).is_same(None)
+    That(untested.argvs).equals([])

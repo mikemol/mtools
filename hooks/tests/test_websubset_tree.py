@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import websubset_cli, websubset_tree
 
 if TYPE_CHECKING:
@@ -40,23 +42,23 @@ def test_each_rule_counts_its_modules_once_and_every_site(tmp_path: Path) -> Non
     """Two `except (A, B)` in one module is one module and two sites; the future import is two."""
     found = websubset_tree.census([_tree(tmp_path)], "codon")
     by_rule = {c.rule: (c.modules, c.sites) for c in found.rules}
-    assert by_rule["tuple-except"] == (1, 2)
-    assert by_rule["future-import"] == (2, 2)
+    That(by_rule["tuple-except"]).equals((1, 2))
+    That(by_rule["future-import"]).equals((2, 2))
 
 
 def test_tests_stubs_init_and_files_outside_src_are_not_read(tmp_path: Path) -> None:
     """Three modules are read (a, b, c) and the one without findings is counted clean."""
     found = websubset_tree.census([_tree(tmp_path)], "codon")
-    assert (found.total, found.clean, found.unreadable) == (3, 1, 0)
+    That((found.total, found.clean, found.unreadable)).equals((3, 1, 0))
 
 
 def test_the_target_selects_the_rules_and_the_report_orders_by_modules(tmp_path: Path) -> None:
     """py2many reads no codon rule, and the codon report puts the wider rule first."""
     root = _tree(tmp_path)
-    assert not websubset_tree.census([root], "py2many").rules
+    holds(not websubset_tree.census([root], "py2many").rules)
     lines = websubset_tree.render(websubset_tree.census([root], "codon")).splitlines()
-    assert lines[1].startswith("future-import")
-    assert lines[2].startswith("tuple-except")
+    needed(lines[1].startswith("future-import"))
+    needed(lines[2].startswith("tuple-except"))
 
 
 def test_the_cli_mode_prints_the_report_and_exits_clean(
@@ -64,5 +66,5 @@ def test_the_cli_mode_prints_the_report_and_exits_clean(
 ) -> None:
     """`--idioms ROOT` prints the census; it is a report, not a gate, so the status is 0."""
     status = websubset_cli.main(["--idioms", str(_tree(tmp_path)), "--target", "codon"])
-    assert status == 0
-    assert "tuple-except: 1 module(s), 2 site(s)" in capsys.readouterr().out
+    That(status).equals(0)
+    Having(capsys.readouterr().out).contains("tuple-except: 1 module(s), 2 site(s)")

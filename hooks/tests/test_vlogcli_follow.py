@@ -13,6 +13,8 @@ import io
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.hooks import vlogcli, vlogfollow
 
 if TYPE_CHECKING:
@@ -43,12 +45,12 @@ def _run(tmp_path: Path, *extra: str, stdin: str = "") -> tuple[int, list[Sequen
 
 def test_follow_without_a_file_or_with_a_command_is_a_usage_error(tmp_path: Path) -> None:
     """Only a file can be followed from an offset: stdin and a wrapped command cannot."""
-    assert _run(tmp_path, "--follow", stdin="x\n")[0] == _USAGE
+    That(_run(tmp_path, "--follow", stdin="x\n")[0]).equals(_USAGE)
     log = tmp_path / "app.log"
     log.write_text("one\n", encoding="utf-8")
     code, _ = _run(tmp_path, "--follow", "--from-file", str(log), "--", "true")
-    assert code == _USAGE
-    assert not (tmp_path / "spool").exists()
+    That(code).equals(_USAGE)
+    holds(not (tmp_path / "spool").exists())
 
 
 def test_each_pass_the_loop_makes_ships_only_what_is_new(
@@ -65,9 +67,9 @@ def test_each_pass_the_loop_makes_ships_only_what_is_new(
         pause: Callable[[], None],
         stop: Callable[[], bool] = vlogfollow.never,
     ) -> int:
-        assert path == log
-        assert callable(pause)
-        assert not stop()
+        That(path).equals(log)
+        needed(callable(pause))
+        holds(not stop())
         seen.append(step())
         with log.open("a", encoding="utf-8") as handle:
             handle.write("three\n")
@@ -76,7 +78,7 @@ def test_each_pass_the_loop_makes_ships_only_what_is_new(
 
     monkeypatch.setattr(vlogfollow, "follow", fake_follow)
     code, spawned = _run(tmp_path, "--follow", "--from-file", str(log), "--state", str(log) + ".s")
-    assert code == 0
-    assert _spooled(tmp_path / "spool") == ["one", "two", "three"]
-    assert seen == [False, False]
-    assert len(spawned) == _PASSES
+    That(code).equals(0)
+    That(_spooled(tmp_path / "spool")).equals(["one", "two", "three"])
+    That(seen).equals([False, False])
+    That(len(spawned)).equals(_PASSES)

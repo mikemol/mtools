@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import beat, entry, hook_argv, runproc, standing
 
@@ -44,7 +45,7 @@ def _verdict(out: str) -> tuple[str, str]:
 def _git(repo: Path, *args: str) -> str:
     git = shutil.which("git") or "git"
     proc = runproc.run([git, "-C", str(repo), *args])
-    assert proc.returncode == 0, proc.stderr
+    That(proc.returncode).equals(0, proc.stderr)
     return proc.stdout
 
 
@@ -92,20 +93,20 @@ def test_the_entry_denies_a_staged_checkout_and_says_nothing_of_an_unstaged_one(
     project = tmp_path / "project"
     project.mkdir()
     code, out = _run(monkeypatch, capsys, _checkout("staged.py", repo), project, _OPA)
-    assert code == 0
+    That(code).equals(0)
     decision, reason = _verdict(out)
-    assert decision == "deny"
-    assert reason.startswith("standing 9:")
+    That(decision).equals("deny")
+    needed(reason.startswith("standing 9:"))
     code, out = _run(monkeypatch, capsys, _checkout("loose.py", repo), project, _OPA)
-    assert code == 0
-    assert not out
+    That(code).equals(0)
+    holds(not out)
 
 
 def test_the_policy_ships_as_package_data_beside_the_module() -> None:
     """The file the hook evaluates is the wheel's own, found by package and not by checkout."""
     source = resources.files("mikemol.hooks").joinpath("policy", "standing.rego")
-    assert source.is_file()
-    assert "package mtools.hook" in source.read_text(encoding="utf-8")
+    needed(source.is_file())
+    Having(source.read_text(encoding="utf-8")).contains("package mtools.hook")
 
 
 def test_the_policy_judges_every_tool_the_edit_hooks_watch_as_an_edit() -> None:
@@ -113,17 +114,17 @@ def test_the_policy_judges_every_tool_the_edit_hooks_watch_as_an_edit() -> None:
     source = resources.files("mikemol.hooks").joinpath("policy", "standing.rego")
     text = source.read_text(encoding="utf-8")
     listed = text.partition("\nedit_tools := {")[2].partition("}")[0]
-    assert listed
+    listed = needed(listed)
     named = {part.strip().strip('"') for part in listed.split(",") if part.strip()}
-    assert named >= beat.HOOK_TOOLS
+    holds(named >= beat.HOOK_TOOLS)
 
 
 def test_the_distribution_declares_the_script_and_the_policy_data() -> None:
     """The console script and the package data are declared, or a wheel would carry neither."""
     text = (_DIST / "pyproject.toml").read_text(encoding="utf-8")
     script = 'mikemol-hook-standing = "mikemol.hooks.entry:standing_main"'
-    assert re.search(rf"^{re.escape(script)}$", text, re.MULTILINE)
-    assert re.search(r'^"mikemol\.hooks" = \[[^\]]*"policy/standing\.rego"', text, re.MULTILINE)
+    needed(re.search(rf"^{re.escape(script)}$", text, re.MULTILINE))
+    needed(re.search(r'^"mikemol\.hooks" = \[[^\]]*"policy/standing\.rego"', text, re.MULTILINE))
 
 
 def test_without_opa_the_answer_is_a_deny_naming_it(
@@ -131,10 +132,10 @@ def test_without_opa_the_answer_is_a_deny_naming_it(
 ) -> None:
     """A missing opa is a refusal on stdout with exit 0, never an empty allow."""
     code, out = _run(monkeypatch, capsys, "{}", tmp_path, str(tmp_path / "absent-opa"))
-    assert code == 0
+    That(code).equals(0)
     decision, reason = _verdict(out)
-    assert decision == "deny"
-    assert "(opa not on PATH)" in reason
+    That(decision).equals("deny")
+    Having(reason).contains("(opa not on PATH)")
 
 
 def test_opa_is_found_on_path_when_no_binary_is_named(
@@ -146,12 +147,12 @@ def test_opa_is_found_on_path_when_no_binary_is_named(
     stub.chmod(0o755)
     monkeypatch.setenv("PATH", str(tmp_path))
     monkeypatch.delenv("OPA_BIN", raising=False)
-    assert standing.opa_path() == str(stub)
+    That(standing.opa_path()).equals(str(stub))
     other = tmp_path / "named"
     other.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     other.chmod(0o755)
     monkeypatch.setenv("OPA_BIN", str(other))
-    assert standing.opa_path() == str(other)
+    That(standing.opa_path()).equals(str(other))
 
 
 def test_without_a_project_the_answer_is_a_deny_naming_it(
@@ -159,10 +160,10 @@ def test_without_a_project_the_answer_is_a_deny_naming_it(
 ) -> None:
     """No project means no queue to read the facts from: refused, not a guess at the cwd."""
     code, out = _run(monkeypatch, capsys, "{}", None, _OPA)
-    assert code == 0
+    That(code).equals(0)
     decision, reason = _verdict(out)
-    assert decision == "deny"
-    assert "(CLAUDE_PROJECT_DIR is unset)" in reason
+    That(decision).equals("deny")
+    Having(reason).contains("(CLAUDE_PROJECT_DIR is unset)")
 
 
 def test_a_payload_that_is_not_json_is_a_deny_naming_the_facts_step(
@@ -170,10 +171,10 @@ def test_a_payload_that_is_not_json_is_a_deny_naming_the_facts_step(
 ) -> None:
     """A payload the facts step cannot read is refused, as the launcher refused it."""
     code, out = _run(monkeypatch, capsys, "not json", tmp_path, _OPA)
-    assert code == 0
+    That(code).equals(0)
     decision, reason = _verdict(out)
-    assert decision == "deny"
-    assert "(the facts step failed)" in reason
+    That(decision).equals("deny")
+    Having(reason).contains("(the facts step failed)")
 
 
 def test_an_opa_that_exits_nonzero_is_a_deny_not_an_allow(
@@ -184,10 +185,10 @@ def test_an_opa_that_exits_nonzero_is_a_deny_not_an_allow(
     broken.write_text("#!/bin/sh\nexit 3\n", encoding="utf-8")
     broken.chmod(0o755)
     code, out = _run(monkeypatch, capsys, "{}", tmp_path, str(broken))
-    assert code == 0
+    That(code).equals(0)
     decision, reason = _verdict(out)
-    assert decision == "deny"
-    assert "(opa eval failed)" in reason
+    That(decision).equals("deny")
+    Having(reason).contains("(opa eval failed)")
 
 
 def test_a_policy_the_install_does_not_carry_is_a_deny_naming_it(
@@ -196,10 +197,10 @@ def test_a_policy_the_install_does_not_carry_is_a_deny_naming_it(
     """A wheel built without the policy refuses every call and says why, not fails open."""
     monkeypatch.setattr(standing, "POLICY_FILE", ("policy", "absent.rego"))
     code, out = _run(monkeypatch, capsys, "{}", tmp_path, _OPA)
-    assert code == 0
+    That(code).equals(0)
     decision, reason = _verdict(out)
-    assert decision == "deny"
-    assert "(no policy shipped at policy/absent.rego)" in reason
+    That(decision).equals("deny")
+    Having(reason).contains("(no policy shipped at policy/absent.rego)")
 
 
 def test_a_crash_of_the_check_is_a_deny_with_the_traceback_logged(
@@ -217,25 +218,25 @@ def test_a_crash_of_the_check_is_a_deny_with_the_traceback_logged(
     monkeypatch.setattr(standing, "decide", boom)
     with caplog.at_level(logging.ERROR):
         code, out = _run(monkeypatch, capsys, "{}", tmp_path, _OPA)
-    assert code == 0
+    That(code).equals(0)
     decision, reason = _verdict(out)
-    assert decision == "deny"
-    assert "(the check crashed, traceback on stderr)" in reason
-    assert [r.getMessage() for r in caplog.records] == ["standing hook crashed"]
-    assert caplog.records[0].exc_info is not None
+    That(decision).equals("deny")
+    Having(reason).contains("(the check crashed, traceback on stderr)")
+    That([r.getMessage() for r in caplog.records]).equals(["standing hook crashed"])
+    present(caplog.records[0].exc_info)
 
 
 def test_the_refusal_is_one_line_naming_its_reason() -> None:
     """The deny is one JSON line; its reason carries the cause and the fail-closed statement."""
     line = standing.refusal("because")
-    assert line.endswith("\n")
-    assert line.count("\n") == 1
+    needed(line.endswith("\n"))
+    That(line.count("\n")).equals(1)
     decision, reason = _verdict(line)
-    assert decision == "deny"
-    assert "because" in reason
-    assert "refusing rather than failing open" in reason
+    That(decision).equals("deny")
+    Having(reason).contains("because")
+    Having(reason).contains("refusing rather than failing open")
     event = cast("dict[str, dict[str, str]]", json.loads(line))["hookSpecificOutput"]
-    assert event["hookEventName"] == "PreToolUse"
+    That(event["hookEventName"]).equals("PreToolUse")
 
 
 def test_the_console_entry_refuses_an_argument_before_reading_stdin(
@@ -243,8 +244,8 @@ def test_the_console_entry_refuses_an_argument_before_reading_stdin(
 ) -> None:
     """The argv contract: a hook takes no arguments, and the refusal names the program."""
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-standing", "--help"])
-    assert entry.standing_main() == hook_argv.EXIT_REFUSED
-    assert "mikemol-hook-standing" in capsys.readouterr().err
+    That(entry.standing_main()).equals(hook_argv.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("mikemol-hook-standing")
 
 
 def test_the_console_entry_runs_the_hook_when_given_no_argument(
@@ -255,5 +256,5 @@ def test_the_console_entry_runs_the_hook_when_given_no_argument(
     monkeypatch.setattr(sys, "stdin", io.StringIO("not json"))
     monkeypatch.setenv("OPA_BIN", _OPA)
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
-    assert entry.standing_main() == 0
-    assert "(the facts step failed)" in _verdict(capsys.readouterr().out)[1]
+    That(entry.standing_main()).equals(0)
+    Having(_verdict(capsys.readouterr().out)[1]).contains("(the facts step failed)")

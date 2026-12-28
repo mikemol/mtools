@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import stackmutants, stacktypes
 from mikemol.hooks.payload import as_record
@@ -140,26 +141,26 @@ def test_only_a_dist_with_a_mypy_table_is_checked(tmp_path: Path) -> None:
     """A pyproject without the table, and a dist without a pyproject, are not asked about mypy."""
     _declare(tmp_path, "typed")
     _declare(tmp_path, "plain", "[project]\nname = 'plain'\n")
-    assert stacktypes.typed_dists(tmp_path, ["plain", "typed", "absent"]) == ["typed"]
+    That(stacktypes.typed_dists(tmp_path, ["plain", "typed", "absent"])).equals(["typed"])
 
 
 def test_a_repo_with_no_typed_dist_needs_no_environment(tmp_path: Path) -> None:
     """Estate's layout: nothing declares the table, so no environment is built and uv never runs."""
     _declare(tmp_path, "plain", "[project]\nname = 'plain'\n")
     lint = stacktypes.real_types(str(tmp_path / "no-uv-here"))
-    assert lint(tmp_path, ["plain", "src", "tests"]) == []
+    That(lint(tmp_path, ["plain", "src", "tests"])).equals([])
 
 
 def test_a_new_dist_with_no_checkout_venv_is_judged_from_its_own_lock(tmp_path: Path) -> None:
     """W4110, witness (i): no venv exists anywhere, and the dist is still typed, from its lock."""
     snapshot, root = tmp_path / "ns" / "repo" / "tree", tmp_path / "real"
     _declare(snapshot, "typed", lock="version = 1\n# the tip's own lock\n")
-    assert stacktypes.real_types(_uv(root, _QUIET))(snapshot, ["typed"]) == []
+    That(stacktypes.real_types(_uv(root, _QUIET))(snapshot, ["typed"])).equals([])
     saw = _saw(root)
-    assert saw["argv"] == ["sync", "--offline", "--frozen", "--no-install-project"]
-    assert Path(str(saw["cwd"])).resolve() == (snapshot / "typed").resolve()
-    assert saw["environment"] == str(snapshot.parent / "mypy-venv" / "typed")
-    assert saw["lock"] == "version = 1\n# the tip's own lock\n"
+    That(saw["argv"]).equals(["sync", "--offline", "--frozen", "--no-install-project"])
+    That(Path(str(saw["cwd"])).resolve()).equals((snapshot / "typed").resolve())
+    That(saw["environment"]).equals(str(snapshot.parent / "mypy-venv" / "typed"))
+    That(saw["lock"]).equals("version = 1\n# the tip's own lock\n")
 
 
 def test_an_environment_an_earlier_run_left_is_rebuilt_from_the_tips_lock(tmp_path: Path) -> None:
@@ -169,9 +170,9 @@ def test_an_environment_an_earlier_run_left_is_rebuilt_from_the_tips_lock(tmp_pa
     left = snapshot.parent / "mypy-venv" / "typed"
     _executable(left / "bin" / "mypy", "import sys\nprint('src/a.py:1: error: stale')\nsys.exit(1)")
     (left / "leftover").write_text("from the earlier run", encoding="utf-8")
-    assert stacktypes.real_types(_uv(root, _QUIET))(snapshot, ["typed"]) == []
-    assert not (left / "leftover").exists()
-    assert _saw(root)["lock"] == "version = 1\n# the lock now in the tip\n"
+    That(stacktypes.real_types(_uv(root, _QUIET))(snapshot, ["typed"])).equals([])
+    holds(not (left / "leftover").exists())
+    That(_saw(root)["lock"]).equals("version = 1\n# the lock now in the tip\n")
 
 
 def test_a_wheel_the_offline_cache_lacks_refuses_naming_the_package(tmp_path: Path) -> None:
@@ -179,7 +180,7 @@ def test_a_wheel_the_offline_cache_lacks_refuses_naming_the_package(tmp_path: Pa
     snapshot, root = tmp_path / "ns" / "repo" / "tree", tmp_path / "real"
     _declare(snapshot, "typed")
     problems = stacktypes.real_types(_failing_uv(root, _LEFTPAD))(snapshot, ["typed"])
-    assert problems == [f"typed: {_LEFTPAD}"]
+    That(problems).equals([f"typed: {_LEFTPAD}"])
 
 
 def test_a_dist_with_no_lock_in_the_tip_refuses_and_runs_no_uv(tmp_path: Path) -> None:
@@ -187,8 +188,8 @@ def test_a_dist_with_no_lock_in_the_tip_refuses_and_runs_no_uv(tmp_path: Path) -
     snapshot, root = tmp_path / "ns" / "repo" / "tree", tmp_path / "real"
     _declare(snapshot, "typed", lock="")
     problems = stacktypes.real_types(_uv(root, _QUIET))(snapshot, ["typed"])
-    assert problems == ["typed: the tip has no uv.lock to build its mypy environment from"]
-    assert not (root / "uv.json").exists()
+    That(problems).equals(["typed: the tip has no uv.lock to build its mypy environment from"])
+    holds(not (root / "uv.json").exists())
 
 
 def test_a_uv_that_dies_silently_still_refuses(tmp_path: Path) -> None:
@@ -196,7 +197,7 @@ def test_a_uv_that_dies_silently_still_refuses(tmp_path: Path) -> None:
     snapshot, root = tmp_path / "ns" / "repo" / "tree", tmp_path / "real"
     _declare(snapshot, "typed")
     silent = stacktypes.real_types(_failing_uv(root, "", 3))(snapshot, ["typed"])
-    assert silent == ["typed: uv exited 3 with no output"]
+    That(silent).equals(["typed: uv exited 3 with no output"])
 
 
 @pytest.mark.parametrize("name", ["no-such-uv-anywhere-w4110", "no-uv-dir/no-such-uv"])
@@ -214,11 +215,13 @@ def test_a_uv_that_resolves_to_nothing_is_refused_as_not_installed_for_each_dist
     absolute = str(tmp_path / "absent" / "uv")
     for asked in (name, absolute):
         problems = stacktypes.real_types(asked)(snapshot, ["typed", "other"])
-        assert problems == [
-            f"typed: uv is not installed: `{asked}` resolves to no executable",
-            f"other: uv is not installed: `{asked}` resolves to no executable",
-        ]
-    assert not (snapshot.parent / "mypy-venv").exists()
+        That(problems).equals(
+            [
+                f"typed: uv is not installed: `{asked}` resolves to no executable",
+                f"other: uv is not installed: `{asked}` resolves to no executable",
+            ]
+        )
+    holds(not (snapshot.parent / "mypy-venv").exists())
 
 
 def test_a_lock_that_builds_an_environment_without_mypy_refuses(tmp_path: Path) -> None:
@@ -227,7 +230,7 @@ def test_a_lock_that_builds_an_environment_without_mypy_refuses(tmp_path: Path) 
     _declare(snapshot, "typed")
     idle = _executable(root / "uv", "pass")
     problems = stacktypes.real_types(idle)(snapshot, ["typed"])
-    assert problems == ["typed: its uv.lock builds an environment with no mypy in it"]
+    That(problems).equals(["typed: its uv.lock builds an environment with no mypy in it"])
 
 
 def test_mypy_lines_are_named_per_dist_and_a_clean_run_is_silent(tmp_path: Path) -> None:
@@ -236,8 +239,8 @@ def test_mypy_lines_are_named_per_dist_and_a_clean_run_is_silent(tmp_path: Path)
     _declare(snapshot, "typed")
     failing = "import sys\nprint('src/a.py:1: error: bad')\nsys.exit(1)"
     lint = stacktypes.real_types(_uv(tmp_path / "bad", failing))
-    assert lint(snapshot, ["typed"]) == ["typed: src/a.py:1: error: bad"]
-    assert stacktypes.real_types(_uv(tmp_path / "good", _QUIET))(snapshot, ["typed"]) == []
+    That(lint(snapshot, ["typed"])).equals(["typed: src/a.py:1: error: bad"])
+    That(stacktypes.real_types(_uv(tmp_path / "good", _QUIET))(snapshot, ["typed"])).equals([])
 
 
 def test_mypy_runs_in_the_snapshot_dist_with_its_cache_beside_the_tree(tmp_path: Path) -> None:
@@ -247,7 +250,7 @@ def test_mypy_runs_in_the_snapshot_dist_with_its_cache_beside_the_tree(tmp_path:
     script = "import os, sys\nprint(os.getcwd(), *sys.argv[1:])\nsys.exit(1)"
     (line,) = stacktypes.real_types(_uv(tmp_path / "real", script))(snapshot, ["typed"])
     cache = snapshot.parent / "mypy-cache" / "typed"
-    assert line == f"typed: {snapshot / 'typed'} --cache-dir={cache}"
+    That(line).equals(f"typed: {snapshot / 'typed'} --cache-dir={cache}")
 
 
 def test_a_mypy_that_dies_without_output_still_refuses(tmp_path: Path) -> None:
@@ -255,7 +258,7 @@ def test_a_mypy_that_dies_without_output_still_refuses(tmp_path: Path) -> None:
     snapshot = tmp_path / "ns" / "repo" / "tree"
     _declare(snapshot, "typed")
     lint = stacktypes.real_types(_uv(tmp_path / "real", "import sys\nsys.exit(2)"))
-    assert lint(snapshot, ["typed"]) == ["typed: mypy exited 2 with no output"]
+    That(lint(snapshot, ["typed"])).equals(["typed: mypy exited 2 with no output"])
 
 
 def test_chain_keeps_every_lints_problems_in_order(tmp_path: Path) -> None:
@@ -267,8 +270,8 @@ def test_chain_keeps_every_lints_problems_in_order(tmp_path: Path) -> None:
     def second(_snapshot: Path, dists: Sequence[str]) -> list[str]:
         return [f"b:{','.join(dists)}"]
 
-    assert stackmutants.chain(first, second)(tmp_path, ["x", "y"]) == ["a", "b:x,y"]
-    assert stackmutants.chain()(tmp_path, ["x"]) == []
+    That(stackmutants.chain(first, second)(tmp_path, ["x", "y"])).equals(["a", "b:x,y"])
+    That(stackmutants.chain()(tmp_path, ["x"])).equals([])
 
 
 def test_a_sibling_is_left_out_of_the_sync_by_the_name_its_own_pyproject_gives(
@@ -279,12 +282,14 @@ def test_a_sibling_is_left_out_of_the_sync_by_the_name_its_own_pyproject_gives(
     _dist(snapshot)
     _sibling(snapshot, sources=_sources("sib2"))
     _sibling(snapshot, "sib2", "def deep() -> int:\n    return 2\n")
-    assert stacktypes.real_types(_uv(root, _QUIET))(snapshot, ["typed"]) == []
-    assert _saw(root)["argv"] == [
-        *["sync", "--offline", "--frozen", "--no-install-project"],
-        *["--no-install-package", "mikemol-sib"],
-        *["--no-install-package", "mikemol-sib2"],
-    ]
+    That(stacktypes.real_types(_uv(root, _QUIET))(snapshot, ["typed"])).equals([])
+    That(_saw(root)["argv"]).equals(
+        [
+            *["sync", "--offline", "--frozen", "--no-install-project"],
+            *["--no-install-package", "mikemol-sib"],
+            *["--no-install-package", "mikemol-sib2"],
+        ]
+    )
 
 
 def test_a_sibling_whose_table_names_no_project_adds_nothing_to_leave_out(tmp_path: Path) -> None:
@@ -293,7 +298,7 @@ def test_a_sibling_whose_table_names_no_project_adds_nothing_to_leave_out(tmp_pa
     _declare(snapshot, "named", "[project]\nname = 'mikemol-named'\n")
     _declare(snapshot, "bare", "[tool.other]\nx = 1\n")
     sources = [snapshot / "bare" / "src", snapshot / "named" / "src"]
-    assert stacktypes.sibling_names(sources) == ["mikemol-named"]
+    That(stacktypes.sibling_names(sources)).equals(["mikemol-named"])
 
 
 def test_a_sibling_the_lock_lacks_is_typed_from_the_tips_own_source(tmp_path: Path) -> None:
@@ -302,9 +307,9 @@ def test_a_sibling_the_lock_lacks_is_typed_from_the_tips_own_source(tmp_path: Pa
     _dist(snapshot)
     _sibling(snapshot)
     code, said = _alone(root, snapshot)
-    assert code != 0
-    assert "mikemol.sib" in said
-    assert stacktypes.real_types(_real(root))(snapshot, ["typed"]) == []
+    That(code).not_equals(0)
+    Having(said).contains("mikemol.sib")
+    That(stacktypes.real_types(_real(root))(snapshot, ["typed"])).equals([])
 
 
 def test_a_stale_installed_sibling_loses_to_the_staged_copy_ahead_of_it(
@@ -319,9 +324,9 @@ def test_a_stale_installed_sibling_loses_to_the_staged_copy_ahead_of_it(
     _dist(snapshot)
     _sibling(snapshot)
     code, said = _alone(root, snapshot)
-    assert code != 0
-    assert "helper" in said
-    assert stacktypes.real_types(_real(root))(snapshot, ["typed"]) == []
+    That(code).not_equals(0)
+    Having(said).contains("helper")
+    That(stacktypes.real_types(_real(root))(snapshot, ["typed"])).equals([])
 
 
 def test_a_name_the_tips_sibling_lacks_is_refused_naming_it(tmp_path: Path) -> None:
@@ -330,8 +335,8 @@ def test_a_name_the_tips_sibling_lacks_is_refused_naming_it(tmp_path: Path) -> N
     _dist(snapshot)
     _sibling(snapshot, body="OTHER = 1\n")
     (problem, *_) = stacktypes.real_types(_real(root))(snapshot, ["typed"])
-    assert problem.startswith("typed: src/mikemol/typed/use.py:1")
-    assert "helper" in problem
+    needed(problem.startswith("typed: src/mikemol/typed/use.py:1"))
+    Having(problem).contains("helper")
 
 
 def test_a_sibling_of_a_sibling_is_on_the_path_too(tmp_path: Path) -> None:
@@ -345,15 +350,15 @@ def test_a_sibling_of_a_sibling_is_on_the_path_too(tmp_path: Path) -> None:
     # the control: sib names no sib2, so sib2 is never staged, `helper` is Any and the dist's file
     # is refused for returning it
     staged, _why = stacktypes.sibling_sources(snapshot, "typed")
-    assert [path.parent.name for path in staged] == ["sib"]
+    That([path.parent.name for path in staged]).equals(["sib"])
     (problem, *_) = lint(snapshot, ["typed"])
-    assert problem.startswith("typed: src/mikemol/typed/use.py:")
-    assert "Any" in problem
+    needed(problem.startswith("typed: src/mikemol/typed/use.py:"))
+    Having(problem).contains("Any")
     _sibling(snapshot, body=again, sources=_sources("sib2"))
     found, why = stacktypes.sibling_sources(snapshot, "typed")
-    assert [path.parent.name for path in found] == ["sib", "sib2"]
-    assert why == []
-    assert lint(snapshot, ["typed"]) == []
+    That([path.parent.name for path in found]).equals(["sib", "sib2"])
+    That(why).equals([])
+    That(lint(snapshot, ["typed"])).equals([])
 
 
 def test_two_siblings_that_name_each_other_end_the_walk(tmp_path: Path) -> None:
@@ -363,8 +368,8 @@ def test_two_siblings_that_name_each_other_end_the_walk(tmp_path: Path) -> None:
     _sibling(snapshot, sources=_sources("sib2"))
     _sibling(snapshot, "sib2", sources=_sources("sib"))
     found, why = stacktypes.sibling_sources(snapshot, "typed")
-    assert [path.parent.name for path in found] == ["sib", "sib2"]
-    assert why == []
+    That([path.parent.name for path in found]).equals(["sib", "sib2"])
+    That(why).equals([])
 
 
 @pytest.mark.parametrize(
@@ -390,8 +395,8 @@ def test_a_sibling_that_cannot_be_read_refuses_by_name(
         _write(snapshot / "sib" / "src" / "mikemol" / "sib" / "__init__.py", _HELPER)
         _write(snapshot / "sib" / "pyproject.toml", "[unclosed\n")
     (problem,) = stacktypes.real_types(_real(root))(snapshot, ["typed"])
-    assert problem.startswith("typed: ")
-    assert said in problem
+    needed(problem.startswith("typed: "))
+    Having(problem).contains(said)
 
 
 def test_an_error_in_a_sibling_is_not_the_dists_verdict_but_the_dists_own_is(
@@ -409,9 +414,9 @@ def test_an_error_in_a_sibling_is_not_the_dists_verdict_but_the_dists_own_is(
     followed = {**os.environ, "MYPYPATH": str(snapshot / "sib" / "src")}
     mypy = _executable(root / "alone" / "mypy", _real_body())
     loud = run_process([mypy], snapshot / "typed", followed)
-    assert loud[0] != 0
-    assert "sib/src" in loud[1]
-    assert lint(snapshot, ["typed"]) == []
+    That(loud[0]).not_equals(0)
+    Having(loud[1]).contains("sib/src")
+    That(lint(snapshot, ["typed"])).equals([])
     _write(snapshot / "typed" / "src" / "mikemol" / "typed" / "own.py", "VALUE: int = 'text'\n")
     (problem, *_) = lint(snapshot, ["typed"])
-    assert problem.startswith("typed: src/mikemol/typed/own.py:1")
+    needed(problem.startswith("typed: src/mikemol/typed/own.py:1"))

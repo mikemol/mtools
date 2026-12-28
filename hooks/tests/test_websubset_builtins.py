@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import ast
 
+from mikemol.expect import That, holds
+
 from mikemol.hooks import websubset_builtins
 
 
@@ -33,13 +35,13 @@ def test_the_measured_missing_builtins_are_flagged_where_they_are_read() -> None
         "except ImportError:\n"
         "    pass\n"
     )
-    assert sorted(_names(source)) == ["ImportError", "callable", "classmethod", "frozenset"]
+    That(sorted(_names(source))).equals(["ImportError", "callable", "classmethod", "frozenset"])
 
 
 def test_the_builtins_codon_does_define_are_not_flagged() -> None:
     """The control: a spread of names the measurement found FINE raises nothing."""
     source = "a = [len(x) for x in set(range(3))]\nb = isinstance(a, list)\nprint(dict(), str(1))\n"
-    assert _names(source) == []
+    That(_names(source)).equals([])
 
 
 def test_property_and_staticmethod_are_allowed_as_decorators_and_not_otherwise() -> None:
@@ -47,8 +49,8 @@ def test_property_and_staticmethod_are_allowed_as_decorators_and_not_otherwise()
     decorated = (
         "class K:\n    @property\n    def p(self): ...\n    @staticmethod\n    def s(): ...\n"
     )
-    assert _names(decorated) == []
-    assert _names("x = property\ny = staticmethod(len)\n") == ["property", "staticmethod"]
+    That(_names(decorated)).equals([])
+    That(_names("x = property\ny = staticmethod(len)\n")).equals(["property", "staticmethod"])
 
 
 def test_a_name_the_module_binds_itself_is_left_alone() -> None:
@@ -62,15 +64,15 @@ def test_a_name_the_module_binds_itself_is_left_alone() -> None:
         "for compile in range(2):\n"
         "    print(compile, exit)\n"
     )
-    assert _names(source) == []
+    That(_names(source)).equals([])
 
 
 def test_a_decorator_name_is_only_exempt_in_the_decorator_position() -> None:
     """A property used as a decorator in one place and read bare in another is flagged once."""
     source = "class K:\n    @property\n    def p(self): ...\nz = property\n"
-    assert _names(source) == ["property"]
+    That(_names(source)).equals(["property"])
 
 
 def test_the_exempt_decorators_are_themselves_in_the_missing_list() -> None:
     """The exemption only means something for names the list holds."""
-    assert websubset_builtins.DECORATOR_OK <= websubset_builtins.UNDEFINED
+    holds(websubset_builtins.DECORATOR_OK <= websubset_builtins.UNDEFINED)

@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import worktreereap as reap
 from mikemol.hooks.commit_kata import run_git_in
@@ -26,52 +27,54 @@ _CLASSES = 4
 
 def _git(root: Path, *argv: str) -> str:
     done = run_git_in([*_IDENT, "-C", str(root), *argv], {}, None)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout
 
 
 def test_the_porcelain_gives_path_branch_and_prunable_with_detached_as_empty() -> None:
     """Four blocks: the main tree, a branch, a prunable one and a detached head."""
     found = reap.parse_worktrees(_PORCELAIN)
-    assert found == [
-        reap.Worktree("/r/main", "main", prunable=False),
-        reap.Worktree("/r/wt/a", "scratch/W1", prunable=False),
-        reap.Worktree("/r/wt/b", "scratch/W2", prunable=True),
-        reap.Worktree("/r/wt/c", "", prunable=False),
-    ]
+    That(found).equals(
+        [
+            reap.Worktree("/r/main", "main", prunable=False),
+            reap.Worktree("/r/wt/a", "scratch/W1", prunable=False),
+            reap.Worktree("/r/wt/b", "scratch/W2", prunable=True),
+            reap.Worktree("/r/wt/c", "", prunable=False),
+        ]
+    )
 
 
 def test_cherry_lists_unmerged_commits_as_plus_lines_only() -> None:
     """`-` is patch-equivalent to something in main; only `+` is work main lacks."""
-    assert reap.unmerged_commits(_AHEAD)
-    assert not reap.unmerged_commits(_MERGED)
-    assert not reap.unmerged_commits("")
+    needed(reap.unmerged_commits(_AHEAD))
+    holds(not reap.unmerged_commits(_MERGED))
+    holds(not reap.unmerged_commits(""))
 
 
 def test_held_wins_then_a_missing_tree_is_judged_by_its_commits_alone() -> None:
     """A live checkout is never a candidate; a gone one is gone only when it holds nothing."""
     live = reap.Worktree("/r/a", "b", prunable=False)
     gone = reap.Worktree("/r/b", "b", prunable=True)
-    assert reap.classify(live, _AHEAD, "M x\n", held=True) == reap.HELD
-    assert reap.classify(gone, _MERGED, "", held=False) == reap.GONE
-    assert reap.classify(gone, _AHEAD, "", held=False) == reap.UNMERGED
+    That(reap.classify(live, _AHEAD, "M x\n", held=True)).equals(reap.HELD)
+    That(reap.classify(gone, _MERGED, "", held=False)).equals(reap.GONE)
+    That(reap.classify(gone, _AHEAD, "", held=False)).equals(reap.UNMERGED)
 
 
 def test_dirty_then_unmerged_then_clean_in_that_order() -> None:
     """Uncommitted work outranks unmerged commits; only neither is clean-equivalent."""
     wt = reap.Worktree("/r/a", "b", prunable=False)
-    assert reap.classify(wt, _AHEAD, " M x\n", held=False) == reap.DIRTY
-    assert reap.classify(wt, _AHEAD, "", held=False) == reap.UNMERGED
-    assert reap.classify(wt, _MERGED, "", held=False) == reap.CLEAN
+    That(reap.classify(wt, _AHEAD, " M x\n", held=False)).equals(reap.DIRTY)
+    That(reap.classify(wt, _AHEAD, "", held=False)).equals(reap.UNMERGED)
+    That(reap.classify(wt, _MERGED, "", held=False)).equals(reap.CLEAN)
 
 
 def test_an_unknown_is_never_read_as_clean() -> None:
     """A detached head is unmerged, a failed cherry is unmerged, a failed status is dirty."""
     detached = reap.Worktree("/r/a", "", prunable=False)
     branch = reap.Worktree("/r/b", "b", prunable=False)
-    assert reap.classify(detached, _MERGED, "", held=False) == reap.UNMERGED
-    assert reap.classify(branch, None, "", held=False) == reap.UNMERGED
-    assert reap.classify(branch, _MERGED, None, held=False) == reap.DIRTY
+    That(reap.classify(detached, _MERGED, "", held=False)).equals(reap.UNMERGED)
+    That(reap.classify(branch, None, "", held=False)).equals(reap.UNMERGED)
+    That(reap.classify(branch, _MERGED, None, held=False)).equals(reap.DIRTY)
 
 
 def test_the_holder_of_a_directory_is_found_by_where_its_cwd_link_points(tmp_path: Path) -> None:
@@ -83,8 +86,8 @@ def test_the_holder_of_a_directory_is_found_by_where_its_cwd_link_points(tmp_pat
     def read(path: Path) -> str | None:
         return where.get(path.parent.name)
 
-    assert reap.holders("/r/wt/a", tmp_path, read) == [7, 8]
-    assert reap.holders("/r/wt/a", tmp_path / "absent", read) == []
+    That(reap.holders("/r/wt/a", tmp_path, read)).equals([7, 8])
+    That(reap.holders("/r/wt/a", tmp_path / "absent", read)).equals([])
 
 
 def test_the_real_reader_finds_this_process_in_its_own_directory(
@@ -94,8 +97,8 @@ def test_the_real_reader_finds_this_process_in_its_own_directory(
     folder = tmp_path / "held"
     folder.mkdir()
     monkeypatch.chdir(folder)
-    assert os.getpid() in reap.holders(str(folder.resolve()))
-    assert os.getpid() not in reap.holders(str((tmp_path / "other").resolve()))
+    Having(reap.holders(str(folder.resolve()))).contains(os.getpid())
+    Having(reap.holders(str((tmp_path / "other").resolve()))).lacks(os.getpid())
 
 
 def _repo_with_each_class(tmp_path: Path) -> Path:
@@ -124,13 +127,15 @@ def test_each_class_is_reported_for_a_real_repository_and_nothing_is_changed(
     before = _git(root, "worktree", "list", "--porcelain")
     reap.report(root)
     kinds = {line.split("\t")[2]: line.split("\t")[0] for line in reap.report(root)}
-    assert kinds == {
-        "scratch/clean": reap.CLEAN,
-        "scratch/dirty": reap.DIRTY,
-        "scratch/ahead": reap.UNMERGED,
-        "scratch/gone": reap.GONE,
-    }
-    assert _git(root, "worktree", "list", "--porcelain") == before
+    That(kinds).equals(
+        {
+            "scratch/clean": reap.CLEAN,
+            "scratch/dirty": reap.DIRTY,
+            "scratch/ahead": reap.UNMERGED,
+            "scratch/gone": reap.GONE,
+        }
+    )
+    That(_git(root, "worktree", "list", "--porcelain")).equals(before)
 
 
 def test_the_command_prints_one_line_per_worktree_and_needs_one_argument(
@@ -138,7 +143,7 @@ def test_the_command_prints_one_line_per_worktree_and_needs_one_argument(
 ) -> None:
     """Tab-separated class, path and branch; no argument is a usage error."""
     root = _repo_with_each_class(tmp_path)
-    assert reap.main([str(root)]) == reap.EXIT_OK
-    assert capsys.readouterr().out.count("\t") == _CLASSES * 2
-    assert reap.main([]) == reap.EXIT_USAGE
-    assert "usage" in capsys.readouterr().err
+    That(reap.main([str(root)])).equals(reap.EXIT_OK)
+    That(capsys.readouterr().out.count("\t")).equals(_CLASSES * 2)
+    That(reap.main([])).equals(reap.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("usage")

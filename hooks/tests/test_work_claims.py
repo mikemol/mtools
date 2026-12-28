@@ -9,6 +9,8 @@ whose working card does produce its labels and a plan that does take them.
 
 from __future__ import annotations
 
+from mikemol.expect import Having, That, needed
+
 from mikemol.hooks import work_claims
 
 REPO = "mtools"
@@ -41,49 +43,49 @@ def _stat(pid: int, comm: str, ppid: int, start: int) -> str:
 def test_a_working_card_claims_each_of_its_tags_sorted_and_deduplicated() -> None:
     """The control: two working cards sharing a tag give each tag once, in order."""
     queue = {"waypoints": [_card("working", "typing", "bazel"), _card("working", "bazel")]}
-    assert work_claims.wanted(queue, REPO) == [BAZEL, TYPING]
+    That(work_claims.wanted(queue, REPO)).equals([BAZEL, TYPING])
 
 
 def test_only_a_working_card_claims() -> None:
     """Ready, blocked and done cards are plans or history, not a presence."""
     queue = {"waypoints": [_card(s, "bazel") for s in ("ready", "blocked", "done", "dropped")]}
-    assert work_claims.wanted(queue, REPO) == []
+    That(work_claims.wanted(queue, REPO)).equals([])
 
 
 def test_an_unreadable_queue_claims_nothing() -> None:
     """A missing, malformed or odd-shaped queue is no claims, never an error."""
-    assert work_claims.wanted(None, REPO) == []
-    assert work_claims.wanted({"waypoints": "x"}, REPO) == []
+    That(work_claims.wanted(None, REPO)).equals([])
+    That(work_claims.wanted({"waypoints": "x"}, REPO)).equals([])
     odd = {"waypoints": [{"status": "working", "touches": "bazel"}, 5, {"status": "working"}]}
-    assert work_claims.wanted(odd, REPO) == []
-    assert work_claims.wanted({"waypoints": [_card("working", "", 7)]}, REPO) == []
+    That(work_claims.wanted(odd, REPO)).equals([])
+    That(work_claims.wanted({"waypoints": [_card("working", "", 7)]}, REPO)).equals([])
 
 
 def test_the_start_time_and_parent_come_from_after_the_comm_field() -> None:
     """A comm with spaces and a closing parenthesis cannot shift the fields."""
     stat = _stat(100, "we ird) name", PARENT, 555)
-    assert work_claims.starttime_of(stat) == "555"
-    assert work_claims.parent_of(stat) == PARENT
-    assert work_claims.owner_string(100, stat) == ME
-    assert work_claims.starttime_of("1 (x) S") is None
-    assert work_claims.owner_string(1, "1 (x) S") is None
-    assert work_claims.parent_of("1 (x)") is None
+    That(work_claims.starttime_of(stat)).equals("555")
+    That(work_claims.parent_of(stat)).equals(PARENT)
+    That(work_claims.owner_string(100, stat)).equals(ME)
+    That(work_claims.starttime_of("1 (x) S")).is_same(None)
+    That(work_claims.owner_string(1, "1 (x) S")).is_same(None)
+    That(work_claims.parent_of("1 (x)")).is_same(None)
 
 
 def test_the_session_is_the_nearest_ancestor_with_the_name() -> None:
     """Walk up from the hook's shell to the first claude, skipping the others above it."""
     names = {10: "bash", 20: "sh", 30: "claude", 40: "claude", 50: "systemd"}
     parents = {10: 20, 20: 30, 30: 40, 40: 50, 50: 1}
-    assert work_claims.session_pid(HOOK_SHELL, names.get, parents.get) == SESSION
+    That(work_claims.session_pid(HOOK_SHELL, names.get, parents.get)).equals(SESSION)
 
 
 def test_no_session_ancestor_is_none_and_the_walk_is_bounded() -> None:
     """A tree with no claude, or a parent loop, ends at None instead of spinning."""
     names = {10: "bash", 20: "sh"}
     nobody: dict[int, int] = {}
-    assert work_claims.session_pid(HOOK_SHELL, names.get, {10: 20, 20: 1}.get) is None
-    assert work_claims.session_pid(HOOK_SHELL, names.get, {10: 20, 20: 10}.get) is None
-    assert work_claims.session_pid(1, names.get, nobody.get) is None
+    That(work_claims.session_pid(HOOK_SHELL, names.get, {10: 20, 20: 1}.get)).is_same(None)
+    That(work_claims.session_pid(HOOK_SHELL, names.get, {10: 20, 20: 10}.get)).is_same(None)
+    That(work_claims.session_pid(1, names.get, nobody.get)).is_same(None)
 
 
 def test_the_claims_listing_reads_label_and_owner() -> None:
@@ -94,28 +96,28 @@ def test_the_claims_listing_reads_label_and_owner() -> None:
         f"{TYPING} id=cccccccccccc age=2s\n"
         "(no claims)\n"
     )
-    assert work_claims.claims_of(listing) == {BAZEL: ME}
+    That(work_claims.claims_of(listing)).equals({BAZEL: ME})
 
 
 def test_the_plan_takes_what_is_missing_and_releases_only_its_own_unwanted() -> None:
     """Held by me and wanted: nothing; wanted and absent: take; mine and unwanted: release."""
     held = {BAZEL: ME, TYPING: ME, "claim:label:touch:mtools:hooks": THEM}
     got = work_claims.plan([BAZEL, FENCE], held, ME)
-    assert got.take == (FENCE,)
-    assert got.release == (TYPING,)
+    That(got.take).equals((FENCE,))
+    That(got.release).equals((TYPING,))
 
 
 def test_a_claim_another_owner_holds_is_taken_again_to_learn_the_holder() -> None:
     """Wanted and held by someone else is not mine, so the plan tries it and the ledger answers."""
     got = work_claims.plan([BAZEL], {BAZEL: THEM}, ME)
-    assert got.take == (BAZEL,)
-    assert got.release == ()
+    That(got.take).equals((BAZEL,))
+    That(got.release).equals(())
 
 
 def test_a_refusal_becomes_one_advisory_line_naming_the_holder() -> None:
     """The ledger's last line, minus its prefix, is the detail; an empty one still says held."""
     said = "membudget: REFUSED — fence.admit: waiting (CLAIMED): x is held by 200:777\n"
     line = work_claims.advice(BAZEL, said)
-    assert line.startswith("work claim: mtools:bazel is held elsewhere (")
-    assert "held by 200:777" in line
-    assert "(held)" in work_claims.advice(BAZEL, "")
+    needed(line.startswith("work claim: mtools:bazel is held elsewhere ("))
+    Having(line).contains("held by 200:777")
+    Having(work_claims.advice(BAZEL, "")).contains("(held)")

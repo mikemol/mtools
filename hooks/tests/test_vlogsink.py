@@ -19,6 +19,8 @@ import threading
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import vlogsink
 
 if TYPE_CHECKING:
@@ -85,7 +87,7 @@ def _url(server: _Server) -> str:
 def test_ingest_url_names_the_message_time_and_stream_fields() -> None:
     """The query tells the endpoint which fields are which; a trailing slash is not doubled."""
     url = vlogsink.ingest_url("http://store/", ["tool", "repo"])
-    assert url == (
+    That(url).equals(
         "http://store/insert/jsonline?_msg_field=_msg&_time_field=_time&_stream_fields=tool,repo"
     )
 
@@ -95,21 +97,21 @@ def test_an_accepting_ingest_receives_the_lines_as_the_server_saw_them() -> None
     with _serving(_ACCEPTED) as server:
         url = vlogsink.ingest_url(_url(server), ["tool"])
         got = vlogsink.post(url, _LINES)
-    assert got.ok
-    assert got.status == _ACCEPTED
+    needed(got.ok)
+    That(got.status).equals(_ACCEPTED)
     path, content_type, body = server.seen[0]
-    assert path.startswith("/insert/jsonline?")
-    assert content_type == vlogsink.CONTENT_TYPE
-    assert body == b'{"_msg": "a"}\n{"_msg": "b"}\n'
+    needed(path.startswith("/insert/jsonline?"))
+    That(content_type).equals(vlogsink.CONTENT_TYPE)
+    That(body).equals(b'{"_msg": "a"}\n{"_msg": "b"}\n')
 
 
 def test_a_refusing_ingest_is_not_taken_and_says_why() -> None:
     """The control: a 503 is a Posted with ok False, the status, and a reason; nothing raises."""
     with _serving(_REFUSED) as server:
         got = vlogsink.post(vlogsink.ingest_url(_url(server), ["tool"]), _LINES)
-    assert not got.ok
-    assert got.status == _REFUSED
-    assert got.reason
+    holds(not got.ok)
+    That(got.status).equals(_REFUSED)
+    needed(got.reason)
 
 
 def test_a_connection_nobody_answers_is_status_zero_with_a_reason() -> None:
@@ -118,17 +120,17 @@ def test_a_connection_nobody_answers_is_status_zero_with_a_reason() -> None:
     url = _url(server)
     server.server_close()
     got = vlogsink.post(f"{url}/insert/jsonline", _LINES)
-    assert not got.ok
-    assert got.status == 0
-    assert got.reason
+    holds(not got.ok)
+    That(got.status).equals(0)
+    needed(got.reason)
 
 
 def test_a_scheme_that_is_not_http_is_refused_without_opening_anything() -> None:
     """A `file:` URL must never be opened by an ingest client."""
     got = vlogsink.post("file:///nowhere", _LINES)
-    assert not got.ok
-    assert got.status == 0
-    assert "scheme" in got.reason
+    holds(not got.ok)
+    That(got.status).equals(0)
+    Having(got.reason).contains("scheme")
 
 
 def _resolver(status: int, out: str, seen: list[Sequence[str]]) -> vlogsink.Resolver:
@@ -152,23 +154,23 @@ def test_resolve_substitutes_the_name_into_one_argv_element_and_takes_the_first_
     base = vlogsink.resolve(
         "a b; c", ["endpoints_query", "{name}"], _resolver(0, "\nhttp://store\nignored\n", seen)
     )
-    assert base == "http://store"
-    assert seen == [["endpoints_query", "a b; c"]]
+    That(base).equals("http://store")
+    That(seen).equals([["endpoints_query", "a b; c"]])
 
 
 def test_resolve_is_none_for_no_template_a_failing_resolver_or_an_empty_answer() -> None:
     """Each way of not knowing the endpoint says None, so the lines stay in the spool."""
     seen: list[Sequence[str]] = []
-    assert vlogsink.resolve("x", [], _resolver(0, "http://store", seen)) is None
-    assert not seen
-    assert vlogsink.resolve("x", ["q", "{name}"], _resolver(1, "http://store", seen)) is None
-    assert vlogsink.resolve("x", ["q", "{name}"], _resolver(0, "  \n", seen)) is None
+    That(vlogsink.resolve("x", [], _resolver(0, "http://store", seen))).is_same(None)
+    holds(not seen)
+    That(vlogsink.resolve("x", ["q", "{name}"], _resolver(1, "http://store", seen))).is_same(None)
+    That(vlogsink.resolve("x", ["q", "{name}"], _resolver(0, "  \n", seen))).is_same(None)
 
 
 def test_the_resolver_runner_keeps_status_and_stdout_and_says_127_for_no_program() -> None:
     """The runner's two answers: the child's exit and output, and 127 where nothing starts."""
-    assert vlogsink.run_resolver([sys.executable, "-c", "print('base')"]) == (0, "base\n")
+    That(vlogsink.run_resolver([sys.executable, "-c", "print('base')"])).equals((0, "base\n"))
     failed, _ = vlogsink.run_resolver([sys.executable, "-c", "raise SystemExit(3)"])
-    assert failed == _FAILED
+    That(failed).equals(_FAILED)
     missing, _ = vlogsink.run_resolver(["/no/such/resolver-program"])
-    assert missing == _NOT_FOUND
+    That(missing).equals(_NOT_FOUND)

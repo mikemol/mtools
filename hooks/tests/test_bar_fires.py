@@ -252,14 +252,27 @@ def test_assert_is_refused_in_src(tree: Path) -> None:
     Having(_ruff("src/probe_assert.py", body, tree)).contains("assert:")
 
 
-def test_assert_is_permitted_in_tests(tree: Path) -> None:
-    """The P-arm for the scope. `assert` is the test idiom and `-O` never runs these.
+def test_assert_is_refused_in_tests(tree: Path) -> None:
+    """`assert` is refused in tests as well, since no per-file exemption names them (W4336).
 
-    ⚑ SEE THE F-ARM ABOVE: this arm is the one that went vacuous when the checker's vocabulary
-    changed, so the spelling it matches is the one the checker actually emits.
+    ⚑ THIS WAS THE P-ARM FOR THE SCOPE: `assert` was the test idiom, and the `tests/*` entry
+    permitted it. Every test now states its checks through `mikemol.expect`, which raises
+    `AssertionError` itself, so the entry is gone and a bare `assert` in a test is a finding like
+    one in src. The spelling it matches is the one the checker actually emits (see the arm above).
     """
     body = _GOOD_HEADER + '"""D."""\n\n\ndef test_f() -> None:\n    """D."""\n    assert True\n'
-    Having(_ruff("tests/probe_assert.py", body, tree)).lacks("assert:")
+    Having(_ruff("tests/probe_assert.py", body, tree)).contains("assert:")
+
+
+def test_a_test_with_no_assert_is_not_flagged_for_one(tree: Path) -> None:
+    """The P-arm for the two arms above: a test file holding no `assert` draws no `assert:`.
+
+    ⚑ BOTH ARMS ABOVE SAY `contains("assert:")`, so a rule that fired on every file, assert or not,
+    would pass them both. This probe is the same shape with the statement left out, and the
+    spelling it must lack is the one they must contain.
+    """
+    body = _GOOD_HEADER + '"""D."""\n\n\ndef test_f() -> None:\n    """D."""\n'
+    Having(_ruff("tests/probe_clean.py", body, tree)).lacks("assert:")
 
 
 # ────────────────────────── declare-never-suppress, asserted as an effect ───────────────────────

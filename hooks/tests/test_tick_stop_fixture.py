@@ -13,6 +13,8 @@ import shutil
 from pathlib import Path
 from typing import cast
 
+from mikemol.expect import That, holds, needed, present
+
 from mikemol.hooks import ticklock
 
 FIXTURE = Path(__file__).parent / "fixtures" / "queue" / "alpha" / "paths-forward.json"
@@ -33,8 +35,8 @@ def _edit(queue: Path, change: dict[str, object]) -> None:
 def test_the_fixture_has_a_readable_lock_that_nobody_holds(tmp_path: Path) -> None:
     """The positive control: the reader answers a lock, not None, for a queue it can read."""
     lock = ticklock.host_lock(_queue(tmp_path))
-    assert lock is not None
-    assert not lock.held()
+    lock = present(lock)
+    holds(not lock.held())
 
 
 def test_a_lock_record_is_read_with_its_holder_and_time(tmp_path: Path) -> None:
@@ -42,9 +44,9 @@ def test_a_lock_record_is_read_with_its_holder_and_time(tmp_path: Path) -> None:
     queue = _queue(tmp_path)
     _edit(queue, {"lock": {"holder": "agent-3", "taken_at": "2026-09-19T14:45:02Z"}})
     lock = ticklock.host_lock(queue)
-    assert lock is not None
-    assert (lock.holder, lock.taken_at) == ("agent-3", "2026-09-19T14:45:02Z")
-    assert lock.held()
+    lock = present(lock)
+    That((lock.holder, lock.taken_at)).equals(("agent-3", "2026-09-19T14:45:02Z"))
+    needed(lock.held())
 
 
 def test_a_lock_with_no_holder_is_not_held(tmp_path: Path) -> None:
@@ -52,12 +54,12 @@ def test_a_lock_with_no_holder_is_not_held(tmp_path: Path) -> None:
     queue = _queue(tmp_path)
     _edit(queue, {"lock": {"taken_at": "2026-09-19T14:45:02Z"}})
     lock = ticklock.host_lock(queue)
-    assert lock is not None
-    assert not lock.held()
+    lock = present(lock)
+    holds(not lock.held())
 
 
 def test_an_unreadable_queue_is_unknown_rather_than_unheld(tmp_path: Path) -> None:
     """None is a different fact from 'nobody holds it': the caller must not read it as free."""
     queue = tmp_path / "paths-forward.json"
     queue.write_text("not json", encoding="utf-8")
-    assert ticklock.host_lock(queue) is None
+    That(ticklock.host_lock(queue)).is_same(None)

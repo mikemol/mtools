@@ -16,6 +16,8 @@ import json
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, needed, present
+
 from mikemol.hooks import commit_counts, stackfreeze, stackrun, trainlead, traintel, trainverdict
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks.trainjoin import Follower
@@ -78,9 +80,7 @@ def _repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, bad: str = "") -> 
 
 
 def _ledger(root: Path) -> Path:
-    found = ck.ledger_of(root)
-    assert found is not None
-    return found
+    return present(ck.ledger_of(root))
 
 
 def _queue(root: Path, tmp_path: Path, keys: tuple[str, ...]) -> None:
@@ -90,7 +90,7 @@ def _queue(root: Path, tmp_path: Path, keys: tuple[str, ...]) -> None:
         entries = [{"waypoint": f"W{key}", "subject": f"card {key}", "paths": [name]}]
         stack = tmp_path / f"stack-{key}.json"
         stack.write_text(json.dumps(entries), encoding="utf-8")
-        assert stackfreeze.at_submit(root, stack, ledger, key, ck.run_git_in)
+        needed(stackfreeze.at_submit(root, stack, ledger, key, ck.run_git_in))
         commit_counts.transition(ledger / "commit.counts", key, commit_counts.QUEUED)
 
 
@@ -133,18 +133,16 @@ def test_a_leader_joins_two_queued_stacks_and_runs_one_gate_for_all_three(
     root = _repo(tmp_path, monkeypatch)
     _queue(root, tmp_path, (_SECOND, _THIRD))
     code, text = _lead(root, tmp_path)
-    assert code == 0
-    assert "COMMITTED repo" in text
-    assert len((root / "runs").read_text(encoding="utf-8").splitlines()) == 1
-    assert _git(root, "log", "--format=%s").splitlines()[:_THREE] == [
-        "card 300",
-        "card 200",
-        "card 100",
-    ]
+    That(code).equals(0)
+    Having(text).contains("COMMITTED repo")
+    That(len((root / "runs").read_text(encoding="utf-8").splitlines())).equals(1)
+    That(_git(root, "log", "--format=%s").splitlines()[:_THREE]).equals(
+        ["card 300", "card 200", "card 100"]
+    )
     for key in (_SECOND, _THIRD):
         verdict = trainverdict.read(_ledger(root), key)
-        assert verdict is not None
-        assert verdict.code == 0
+        verdict = present(verdict)
+        That(verdict.code).equals(0)
 
 
 def test_a_bad_follower_is_refused_in_its_verdict_and_the_leader_still_lands(
@@ -154,14 +152,14 @@ def test_a_bad_follower_is_refused_in_its_verdict_and_the_leader_still_lands(
     root = _repo(tmp_path, monkeypatch, bad="b.txt")
     _queue(root, tmp_path, (_SECOND, _THIRD))
     code, _text = _lead(root, tmp_path)
-    assert code == 0
+    That(code).equals(0)
     refused = trainverdict.read(_ledger(root), _SECOND)
     landed = trainverdict.read(_ledger(root), _THIRD)
-    assert refused is not None
-    assert refused.code != 0
-    assert "REFUSED repo" in refused.text
-    assert landed is not None
-    assert landed.code == 0
+    refused = present(refused)
+    That(refused.code).not_equals(0)
+    Having(refused.text).contains("REFUSED repo")
+    landed = present(landed)
+    That(landed.code).equals(0)
 
 
 def test_the_stack_command_runs_the_train_when_stacks_are_queued_behind_it(
@@ -180,16 +178,14 @@ def test_the_stack_command_runs_the_train_when_stacks_are_queued_behind_it(
     entries = [{"waypoint": "W100", "subject": "card 100", "paths": [_LEADER_FILE]}]
     stack = tmp_path / "stack-100.json"
     stack.write_text(json.dumps(entries), encoding="utf-8")
-    assert ck.main([str(root), "--stack", str(stack)]) == 0
-    assert len((root / "runs").read_text(encoding="utf-8").splitlines()) == 1
-    assert _git(root, "log", "--format=%s").splitlines()[:_THREE] == [
-        "card 300",
-        "card 200",
-        "card 100",
-    ]
+    That(ck.main([str(root), "--stack", str(stack)])).equals(0)
+    That(len((root / "runs").read_text(encoding="utf-8").splitlines())).equals(1)
+    That(_git(root, "log", "--format=%s").splitlines()[:_THREE]).equals(
+        ["card 300", "card 200", "card 100"]
+    )
     verdict = trainverdict.read(_ledger(root), _THIRD)
-    assert verdict is not None
-    assert verdict.code == 0
+    verdict = present(verdict)
+    That(verdict.code).equals(0)
 
 
 def test_a_green_train_records_one_span_of_three_stacks_one_gate_and_no_bisecting(
@@ -200,18 +196,20 @@ def test_a_green_train_records_one_span_of_three_stacks_one_gate_and_no_bisectin
     root = _repo(tmp_path, monkeypatch)
     _queue(root, tmp_path, (_SECOND, _THIRD))
     _lead(root, tmp_path)
-    assert seen == [
-        {
-            "repo": "repo",
-            "joined": "3",
-            "gates": "1",
-            "bisect_steps": "0",
-            "rounds": "1",
-            "landed": "3",
-            "refused": "0",
-            "dropped": "0",
-        }
-    ]
+    That(seen).equals(
+        [
+            {
+                "repo": "repo",
+                "joined": "3",
+                "gates": "1",
+                "bisect_steps": "0",
+                "rounds": "1",
+                "landed": "3",
+                "refused": "0",
+                "dropped": "0",
+            }
+        ]
+    )
 
 
 def test_a_train_that_bisects_records_its_steps_rounds_and_refusal(
@@ -223,8 +221,8 @@ def test_a_train_that_bisects_records_its_steps_rounds_and_refusal(
     _queue(root, tmp_path, (_SECOND, _THIRD))
     _lead(root, tmp_path)
     (fields,) = seen
-    assert (fields["gates"], fields["bisect_steps"], fields["rounds"]) == ("4", "2", "2")
-    assert (fields["landed"], fields["refused"]) == ("2", "1")
+    That((fields["gates"], fields["bisect_steps"], fields["rounds"])).equals(("4", "2", "2"))
+    That((fields["landed"], fields["refused"])).equals(("2", "1"))
 
 
 def test_every_stack_run_ticks_the_considered_counter_with_the_followers_it_found(
@@ -244,7 +242,7 @@ def test_every_stack_run_ticks_the_considered_counter_with_the_followers_it_foun
     _queue(root, tmp_path, (_SECOND, _THIRD))
     _lead(root, tmp_path, {trainlead.TRAIN_ENV: trainlead.OFF})
     _lead(root, tmp_path)
-    assert ticks == [("repo", 0), ("repo", 0), ("repo", 2)]
+    That(ticks).equals([("repo", 0), ("repo", 0), ("repo", 2)])
 
 
 def test_nobody_behind_or_the_switch_off_is_no_train(
@@ -253,7 +251,7 @@ def test_nobody_behind_or_the_switch_off_is_no_train(
     """None means the caller runs its stack as before, and nothing is committed here."""
     root = _repo(tmp_path, monkeypatch)
     start = _git(root, "rev-parse", "HEAD").strip()
-    assert _lead(root, tmp_path)[0] is None
+    That(_lead(root, tmp_path)[0]).is_same(None)
     _queue(root, tmp_path, (_SECOND, _THIRD))
-    assert _lead(root, tmp_path, {trainlead.TRAIN_ENV: trainlead.OFF})[0] is None
-    assert _git(root, "rev-parse", "HEAD").strip() == start
+    That(_lead(root, tmp_path, {trainlead.TRAIN_ENV: trainlead.OFF})[0]).is_same(None)
+    That(_git(root, "rev-parse", "HEAD").strip()).equals(start)

@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, instance, needed
+
 from mikemol.hooks import websubset, websubset_cli, websubset_otlp, websubset_tree
 from mikemol.hooks.payload import as_record
 
@@ -57,36 +59,36 @@ def _values(rows: list[Rec], name: str, fields: dict[str, str] | None = None) ->
 def test_the_planted_rule_carries_its_modules_and_sites_under_target_and_rule() -> None:
     """The seen rule has 3 modules and 4 sites; the totals are 5 modules and 2 clean."""
     rows = _rows()
-    assert _values(rows, "idiom_modules", _SEEN) == [_SEEN_MODULES]
-    assert _values(rows, "idiom_sites", _SEEN) == [_SEEN_SITES]
-    assert _values(rows, "modules") == [_MODULES]
-    assert _values(rows, "clean_modules") == [_CLEAN]
+    That(_values(rows, "idiom_modules", _SEEN)).equals([_SEEN_MODULES])
+    That(_values(rows, "idiom_sites", _SEEN)).equals([_SEEN_SITES])
+    That(_values(rows, "modules")).equals([_MODULES])
+    That(_values(rows, "clean_modules")).equals([_CLEAN])
 
 
 def test_every_rule_of_the_target_is_written_and_an_unseen_one_is_zero() -> None:
     """A rule the census did not see is a 0 gauge, so its last module leaving is a step."""
     rows = _rows()
-    assert len(_values(rows, "idiom_modules")) == len(websubset.RULES["codon"])
-    assert _values(rows, "idiom_modules", _UNSEEN) == [0]
+    That(len(_values(rows, "idiom_modules"))).equals(len(websubset.RULES["codon"]))
+    That(_values(rows, "idiom_modules", _UNSEEN)).equals([0])
 
 
 def test_the_repository_is_the_batch_key_and_never_a_label() -> None:
     """Two repositories give two batches; no row carries a repo field."""
     both = websubset_otlp.batches([("a", _FOUND), ("b", _FOUND)], _NOW)
-    assert list(both) == ["a", "b"]
-    assert all("repo" not in as_record(_load(line)["fields"]) for line in both["a"])
+    That(list(both)).equals(["a", "b"])
+    needed(all("repo" not in as_record(_load(line)["fields"]) for line in both["a"]))
 
 
 def test_each_row_is_a_sample_otlp_reads_and_declares_no_freshness_class() -> None:
     """Name, numeric value, field object, integer time; description and unit set, class absent."""
     for row in _rows():
-        assert isinstance(row["name"], str)
-        assert isinstance(row["value"], int)
-        assert isinstance(row["fields"], dict)
-        assert row["time_ns"] == _NOW
-        assert row["description"]
-        assert row["unit"]
-        assert "freshness_class" not in row
+        instance(row["name"], str)
+        instance(row["value"], int)
+        instance(row["fields"], dict)
+        That(row["time_ns"]).equals(_NOW)
+        needed(row["description"])
+        needed(row["unit"])
+        Having(row).lacks("freshness_class")
 
 
 def test_emit_starts_one_child_per_repository_with_its_rows_on_stdin() -> None:
@@ -97,12 +99,12 @@ def test_emit_starts_one_child_per_repository_with_its_rows_on_stdin() -> None:
     def record(argv: Sequence[str], text: str) -> None:
         spawned.append((argv, text))
 
-    assert websubset_otlp.emit(sent, _ENV, record)
-    assert [argv[argv.index("--namespace") + 1] for argv, _ in spawned] == ["a", "b"]
-    assert all(argv[argv.index("--service") + 1] == "mikemol-websubset" for argv, _ in spawned)
+    needed(websubset_otlp.emit(sent, _ENV, record))
+    That([argv[argv.index("--namespace") + 1] for argv, _ in spawned]).equals(["a", "b"])
+    needed(all(argv[argv.index("--service") + 1] == "mikemol-websubset" for argv, _ in spawned))
     lines = spawned[0][1].splitlines()
-    assert lines == sent["a"]
-    assert all(isinstance(_load(line)["name"], str) for line in lines)
+    That(lines).equals(sent["a"])
+    needed(all(isinstance(_load(line)["name"], str) for line in lines))
 
 
 def test_a_failed_spawn_sends_nothing_further_and_raises_nothing() -> None:
@@ -112,7 +114,7 @@ def test_a_failed_spawn_sends_nothing_further_and_raises_nothing() -> None:
         raise OSError
 
     sent = websubset_otlp.batches([("a", _FOUND)], _NOW)
-    assert not websubset_otlp.emit(sent, _ENV, failing)
+    holds(not websubset_otlp.emit(sent, _ENV, failing))
 
 
 def test_idioms_sends_only_when_otlp_is_given(
@@ -128,7 +130,7 @@ def test_idioms_sends_only_when_otlp_is_given(
     monkeypatch.setattr(websubset_otlp, "emit", record)
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "m.py").write_text("x = 1\n", encoding="utf-8")
-    assert websubset_cli.main(["--idioms", str(tmp_path), "--target", "codon"]) == 0
-    assert not sends
-    assert websubset_cli.main(["--idioms", str(tmp_path), "--target", "codon", "--otlp"]) == 0
-    assert [list(sent) for sent in sends] == [[tmp_path.name]]
+    That(websubset_cli.main(["--idioms", str(tmp_path), "--target", "codon"])).equals(0)
+    holds(not sends)
+    That(websubset_cli.main(["--idioms", str(tmp_path), "--target", "codon", "--otlp"])).equals(0)
+    That([list(sent) for sent in sends]).equals([[tmp_path.name]])

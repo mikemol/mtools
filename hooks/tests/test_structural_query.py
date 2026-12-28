@@ -25,6 +25,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import cmdparse, payload, routing_table, structural_query
 
@@ -105,7 +106,7 @@ def test_the_gate_refuses_a_textual_query_over_a_claimed_artifact(label: str, cm
     gate was open for nearly every real command. The last case is the one that killed a
     location-based predicate: the claim is the ARTIFACT KIND, not the checkout it lives in.
     """
-    assert _fires(cmd) is True, label
+    holds(_fires(cmd) is True, label)
 
 
 @pytest.mark.parametrize(
@@ -128,7 +129,7 @@ def test_the_gate_allows_what_it_must_not_refuse(label: str, cmd: str) -> None:
     within a day. `pkg.py/` is the case that forced matching the argument WORD rather than testing
     `".py" in seg`.
     """
-    assert _fires(cmd) is False, label
+    holds(_fires(cmd) is False, label)
 
 
 def test_an_unclaimed_suffix_becomes_claimed_when_a_row_declares_it() -> None:
@@ -139,7 +140,7 @@ def test_an_unclaimed_suffix_becomes_claimed_when_a_row_declares_it() -> None:
     hardcoded exemption, and the whole design rests on it being the former.
     """
     with_log = {**_CLAIMS, ".log": ("build log", "buildlog.py")}
-    assert structural_query.verdict("grep -c Error /tmp/build.log", with_log)[0] is True
+    holds(structural_query.verdict("grep -c Error /tmp/build.log", with_log)[0] is True)
 
 
 def test_no_claims_at_all_refuses_nothing() -> None:
@@ -149,13 +150,13 @@ def test_no_claims_at_all_refuses_nothing() -> None:
     correct — inventing claims for a repo that declared none applies a bar nobody chose — but it
     means "the hook is installed" and "the hook is refusing" are independent facts.
     """
-    assert structural_query.verdict("grep -n foo x.py", {})[0] is False
+    holds(structural_query.verdict("grep -n foo x.py", {})[0] is False)
 
 
 def test_the_reasons_name_the_argument_and_its_owner() -> None:
     """The verdict carries WHAT was hit, not just THAT something was."""
     _hit, reasons = structural_query.verdict("wc -l scratch/tool.py", _CLAIMS)
-    assert reasons == [("wc", [("scratch/tool.py", ".py", ("python source", "pycodemod.py"))])]
+    That(reasons).equals([("wc", [("scratch/tool.py", ".py", ("python source", "pycodemod.py"))])])
 
 
 def _read_message() -> str:
@@ -170,7 +171,7 @@ def _read_message() -> str:
 
 def test_the_refusal_names_the_owning_tool() -> None:
     """A refusal that only denies leaves the author with no next move."""
-    assert "pycodemod.py" in _read_message()
+    Having(_read_message()).contains("pycodemod.py")
 
 
 def test_the_refusal_offers_read_when_the_owning_tool_is_unavailable() -> None:
@@ -181,8 +182,8 @@ def test_the_refusal_offers_read_when_the_owning_tool_is_unavailable() -> None:
     reach for it.
     """
     msg = _read_message()
-    assert "Read" in msg
-    assert "not a shell command" in msg
+    Having(msg).contains("Read")
+    Having(msg).contains("not a shell command")
 
 
 def test_a_shell_append_to_a_claimed_artifact_still_fires() -> None:
@@ -193,16 +194,16 @@ def test_a_shell_append_to_a_claimed_artifact_still_fires() -> None:
     that was the wrong repair, and the damage was measured — a staging block appended to and never
     drained grew past the budget of the reader that loads it every session.
     """
-    assert _fires("cat >> scratch/tool.py") is True
+    holds(_fires("cat >> scratch/tool.py") is True)
 
 
 def test_the_write_branch_routes_the_writer_to_the_owning_tool() -> None:
     """A blocked WRITER told to use `Read` gets useless advice, which reads as a bug in the gate."""
     cmd = "cat >> scratch/tool.py"
     msg = structural_query.refusal(structural_query.verdict(cmd, _CLAIMS)[1], cmd)
-    assert "WRITES TOO" in msg
-    assert "pycodemod.py" in msg
-    assert "missing mode" in msg
+    Having(msg).contains("WRITES TOO")
+    Having(msg).contains("pycodemod.py")
+    Having(msg).contains("missing mode")
 
 
 def test_the_refusal_names_find_the_tool_and_its_search_order() -> None:
@@ -214,8 +215,8 @@ def test_the_refusal_names_find_the_tool_and_its_search_order() -> None:
         "     (list the pinned bin, ask summit for the capability, read the tool's source\n"
         "     for its modes; if none answers, card the missing mode)"
     )
-    assert msg[msg.index(start) :] == pointer
-    assert msg[: msg.index(start)].endswith(".claude/skills/struct-tools/SKILL.md, ")
+    That(msg[msg.index(start) :]).equals(pointer)
+    needed(msg[: msg.index(start)].endswith(".claude/skills/struct-tools/SKILL.md, "))
 
 
 def test_a_plain_read_does_not_get_the_write_advice() -> None:
@@ -225,7 +226,7 @@ def test_a_plain_read_does_not_get_the_write_advice() -> None:
     unconditionally — and a reader pointed at an editor is the same category error one direction
     over.
     """
-    assert "WRITES TOO" not in _read_message()
+    Having(_read_message()).lacks("WRITES TOO")
 
 
 def test_the_deny_envelope_is_what_the_harness_reads() -> None:
@@ -237,13 +238,13 @@ def test_the_deny_envelope_is_what_the_harness_reads() -> None:
         "permissionDecisionReason": "because",
     }
     expected: dict[str, dict[str, str]] = {"hookSpecificOutput": decision}
-    assert rendered == expected
+    That(rendered).equals(expected)
 
 
 def test_a_well_formed_payload_yields_its_command() -> None:
     """The hook reads the harness's shape, or renders a verdict about something that never ran."""
     parsed: object = json.loads(_payload_json("grep foo x.py"))
-    assert structural_query.command_of(parsed) == "grep foo x.py"
+    That(structural_query.command_of(parsed)).equals("grep foo x.py")
 
 
 def _bad_payloads() -> list[tuple[str, object]]:
@@ -269,7 +270,7 @@ def _bad_payloads() -> list[tuple[str, object]]:
 @pytest.mark.parametrize(("label", "value"), _bad_payloads())
 def test_a_malformed_payload_yields_no_command(label: str, value: object) -> None:
     """⚑ EVERY REJECTED SHAPE GETS A CASE — the payload is untrusted JSON, not a contract."""
-    assert structural_query.command_of(value) == _EMPTY, label
+    That(structural_query.command_of(value)).equals(_EMPTY, label)
 
 
 def test_a_command_free_payload_lets_the_call_through(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -280,13 +281,13 @@ def test_a_command_free_payload_lets_the_call_through(monkeypatch: pytest.Monkey
     harness changing a field name.
     """
     monkeypatch.setattr("sys.stdin", _stdin('{"tool_input": {}}'))
-    assert structural_query.main() == 0
+    That(structural_query.main()).equals(0)
 
 
 def test_unparseable_stdin_lets_the_call_through(monkeypatch: pytest.MonkeyPatch) -> None:
     """Malformed JSON is tolerated; a bug in the hook's own logic is not — the excepts are named."""
     monkeypatch.setattr("sys.stdin", _stdin("{not json"))
-    assert structural_query.main() == 0
+    That(structural_query.main()).equals(0)
 
 
 def _fixed_claims() -> dict[str, tuple[str, str]]:
@@ -312,8 +313,8 @@ def test_an_armed_hook_writes_a_deny_envelope_to_stdout(
     monkeypatch.delenv(payload.OWN_SWITCH, raising=False)
     monkeypatch.setattr(routing_table, "claims", _fixed_claims)
     monkeypatch.setattr("sys.stdin", _stdin(_payload_json("wc -l scratch/tool.py")))
-    assert structural_query.main() == 0
-    assert '"deny"' in capsys.readouterr().out
+    That(structural_query.main()).equals(0)
+    Having(capsys.readouterr().out).contains('"deny"')
 
 
 def test_an_advisory_hook_writes_to_stderr_and_leaves_stdout_empty(
@@ -329,10 +330,10 @@ def test_an_advisory_hook_writes_to_stderr_and_leaves_stdout_empty(
     monkeypatch.delenv(payload.OWN_SWITCH, raising=False)
     monkeypatch.setattr(routing_table, "claims", _fixed_claims)
     monkeypatch.setattr("sys.stdin", _stdin(_payload_json("wc -l scratch/tool.py")))
-    assert structural_query.main() == 0
+    That(structural_query.main()).equals(0)
     captured = capsys.readouterr()
-    assert captured.out == _EMPTY
-    assert "structural-query" in captured.err
+    That(captured.out).equals(_EMPTY)
+    Having(captured.err).contains("structural-query")
 
 
 @pytest.mark.parametrize("tool", ["perl", "less", "more", "jq", "column"])
@@ -348,8 +349,9 @@ def test_a_pager_or_filter_reading_a_claimed_artifact_is_refused(tool: str) -> N
     # which reads the repo's SKILL.md relative to the CWD — so a test relying on the default
     # asserts against an EMPTY table under pytest and passes nothing to the gate. The first cut
     # did exactly that: five arms failed while the same commands blocked correctly from a shell.
-    assert structural_query.verdict(f"{tool} notes.md", _CLAIMS)[0], (
-        f"{tool} reads a claimed artifact textually and must be refused"
+    needed(
+        structural_query.verdict(f"{tool} notes.md", _CLAIMS)[0],
+        (f"{tool} reads a claimed artifact textually and must be refused"),
     )
 
 
@@ -364,9 +366,10 @@ def test_the_interpreter_is_not_listed_because_it_is_the_prescribed_route() -> N
     excluded or simply forgotten — and those warrant different responses: the first is a
     boundary, the second is a bug.
     """
-    assert not structural_query.verdict("python3 -m mikemol.mdstruct.cli spans notes.md", _CLAIMS)[
-        0
-    ], "the owning tool's own invocation must not be refused"
+    holds(
+        not structural_query.verdict("python3 -m mikemol.mdstruct.cli spans notes.md", _CLAIMS)[0],
+        "the owning tool's own invocation must not be refused",
+    )
 
 
 def test_a_command_that_touches_without_reading_is_permitted() -> None:
@@ -379,8 +382,9 @@ def test_a_command_that_touches_without_reading_is_permitted() -> None:
     one. Both are hand-written; only one fails safe.
     """
     for cmd in ("git add notes.md", "rm notes.md", "cp notes.md other.md", "chmod 644 notes.md"):
-        assert not structural_query.verdict(cmd, _CLAIMS)[0], (
-            f"{cmd} does not read the file and must be permitted"
+        holds(
+            not structural_query.verdict(cmd, _CLAIMS)[0],
+            (f"{cmd} does not read the file and must be permitted"),
         )
 
 
@@ -392,8 +396,9 @@ def test_a_reader_or_editor_found_on_the_host_is_refused(tool: str) -> None:
     machine has is not the same as enumerating what could exist — but it is a real population,
     where a list written from memory is a guess about one.
     """
-    assert structural_query.verdict(f"{tool} notes.md", _CLAIMS)[0], (
-        f"{tool} reads a claimed artifact as text and must be refused"
+    needed(
+        structural_query.verdict(f"{tool} notes.md", _CLAIMS)[0],
+        (f"{tool} reads a claimed artifact as text and must be refused"),
     )
 
 
@@ -413,7 +418,7 @@ def test_a_non_reader_on_the_host_is_permitted(tool: str, why: str) -> None:
     problem. ⚑ A denylist entry firing on a non-reader is the allowlist's failure mode arriving
     by the back door.
     """
-    assert not structural_query.verdict(f"{tool} notes.md", _CLAIMS)[0], f"{tool}: {why}"
+    holds(not structural_query.verdict(f"{tool} notes.md", _CLAIMS)[0], f"{tool}: {why}")
 
 
 # ⚑⚑⚑ THESE FIXTURES ARE BUILT FROM PARTS, AND THAT IS NOT STYLE — IT IS THE DEFECT UNDER TEST.
@@ -453,7 +458,7 @@ def test_a_search_pattern_is_not_the_artifact_it_mentions(label: str, cmd: str) 
     the pattern remains the first non-flag argument. A fix copied from their report alone would
     have left this shape firing.
     """
-    assert not _fires(cmd), f"{label}: the pattern is not an artifact being read"
+    holds(not _fires(cmd), f"{label}: the pattern is not an artifact being read")
 
 
 @pytest.mark.parametrize(
@@ -475,7 +480,7 @@ def test_a_real_target_after_the_pattern_still_fires(label: str, cmd: str) -> No
     ⚑ `cat`/`head`/`wc` TAKE NO PATTERN, so dropping THEIR first argument would blind the guard
     entirely — which is the reason the exemption is a named set rather than a rule about position.
     """
-    assert _fires(cmd), f"{label}: a claimed artifact is still being read as text"
+    needed(_fires(cmd), f"{label}: a claimed artifact is still being read as text")
 
 
 def test_a_heredoc_write_is_not_a_read_of_what_its_body_mentions() -> None:
@@ -501,9 +506,12 @@ def test_a_heredoc_write_is_not_a_read_of_what_its_body_mentions() -> None:
     """
     body = "d = " + '"doc' + _MD + '"'
     cmd = "cat > /tmp/scratch.txt <<EOF\n" + body + "\nEOF"
-    assert not _fires(cmd), (
-        "a heredoc WRITE was refused because its BODY mentions a claimed suffix — the command "
-        "creates a file rather than reading one, and its destination is unclaimed"
+    holds(
+        not _fires(cmd),
+        (
+            "a heredoc WRITE was refused because its BODY mentions a claimed suffix — the command "
+            "creates a file rather than reading one, and its destination is unclaimed"
+        ),
     )
 
 
@@ -521,7 +529,7 @@ def test_a_heredoc_write_to_a_claimed_destination_still_fires() -> None:
     session. The discriminator is `<<`, not redirection in general.
     """
     cmd = "cat > " + _NOTES + " <<EOF\nplain text\nEOF"
-    assert _fires(cmd), "a write to a claimed artifact must fire, whatever the body contains"
+    needed(_fires(cmd), "a write to a claimed artifact must fire, whatever the body contains")
 
 
 def test_a_bare_mention_in_a_heredoc_body_passes_with_the_token_present() -> None:
@@ -551,15 +559,17 @@ def test_a_bare_mention_in_a_heredoc_body_passes_with_the_token_present() -> Non
     # `cmdparse.strip_heredoc_bodies` before any program is extracted, so its absence from the
     # program arguments is the fix's doing — shown by its presence one layer down.
     tokens = cmdparse.tokenize(cmd)
-    assert any(_MD in t for t in tokens), (
-        f"the mention never reached the token stream, so a pass would prove nothing: {tokens}"
+    needed(
+        any(_MD in t for t in tokens),
+        (f"the mention never reached the token stream, so a pass would prove nothing: {tokens}"),
     )
     progs = cmdparse.programs(cmd)
-    assert not any(_MD in a for _prog, args in progs for a in args), (
-        "the heredoc body reached a program's arguments"
+    holds(
+        not any(_MD in a for _prog, args in progs for a in args),
+        ("the heredoc body reached a program's arguments"),
     )
 
-    assert not _fires(cmd), "a claimed suffix in a heredoc BODY is data, not an artifact read"
+    holds(not _fires(cmd), "a claimed suffix in a heredoc BODY is data, not an artifact read")
 
 
 def test_a_read_after_a_heredoc_terminator_is_still_seen() -> None:
@@ -584,8 +594,9 @@ def test_a_read_after_a_heredoc_terminator_is_still_seen() -> None:
     scanned.
     """
     cmd = "cat > /tmp/scratch.txt <<EOF\nbody\nEOF\ngrep -n foo " + _NOTES
-    assert _fires(cmd), (
-        "a read of a claimed artifact after a heredoc terminator was dropped with the body"
+    needed(
+        _fires(cmd),
+        ("a read of a claimed artifact after a heredoc terminator was dropped with the body"),
     )
 
 
@@ -595,7 +606,7 @@ def test_a_plain_read_of_a_claimed_artifact_still_fires() -> None:
     Reading a claimed artifact as text is exactly what the gate is for. An exemption keyed on the
     PROGRAM rather than on the REDIRECTION would satisfy the heredoc arm and lose this one.
     """
-    assert _fires("cat " + _NOTES), "a reader over a claimed artifact must still be refused"
+    needed(_fires("cat " + _NOTES), "a reader over a claimed artifact must still be refused")
 
 
 def test_a_dash_leading_claimed_filename_is_still_seen() -> None:
@@ -620,13 +631,19 @@ def test_a_dash_leading_claimed_filename_is_still_seen() -> None:
     enumerating the SHAPE across every distribution returned this one. Their formulation: enumerate
     the convention and look at who is ABSENT from it.
     """
-    assert _fires("grep foo -notes.md"), (
-        "a dash-leading claimed filename escaped the gate — the refusal's silence is "
-        "indistinguishable from a command that touches nothing claimed"
+    needed(
+        _fires("grep foo -notes.md"),
+        (
+            "a dash-leading claimed filename escaped the gate — the refusal's silence is "
+            "indistinguishable from a command that touches nothing claimed"
+        ),
     )
-    assert _fires("cat -notes.md"), (
-        "the same escape on a non-pattern-first program, which takes the other branch of the "
-        "argument filter — one branch fixed is not the class"
+    needed(
+        _fires("cat -notes.md"),
+        (
+            "the same escape on a non-pattern-first program, which takes the other branch of the "
+            "argument filter — one branch fixed is not the class"
+        ),
     )
 
 
@@ -651,13 +668,21 @@ def test_an_operand_after_a_terminator_escapes_the_pattern_drop() -> None:
     the gate still reads it that way. The terminator changes the MEANING of the token, and the
     gate must follow the caller's declaration rather than guess from shape.
     """
-    assert _fires("grep -- notes.md"), (
-        "a path forced by `--` was eaten as grep's search pattern — the terminator is the caller "
-        "DECLARING a path, and the pattern-dropping loop must not consume what it declares"
+    needed(
+        _fires("grep -- notes.md"),
+        (
+            "a path forced by `--` was eaten as grep's search pattern — the terminator is "
+            "the caller DECLARING a path, and the pattern-dropping loop must not consume "
+            "what it declares"
+        ),
     )
-    assert not _fires("grep notes.md"), (
-        "a lone bare word with no terminator IS the search pattern; refusing it would be a false "
-        "positive, and this control is what separates the fix from a broader refusal"
+    holds(
+        not _fires("grep notes.md"),
+        (
+            "a lone bare word with no terminator IS the search pattern; refusing it would "
+            "be a false positive, and this control is what separates the fix from a "
+            "broader refusal"
+        ),
     )
 
 
@@ -673,11 +698,12 @@ def test_an_ordinary_flag_is_still_not_an_artifact() -> None:
     the next tool; a suffix test is cheap and its bound is stated — a flag whose VALUE ends in a
     claimed suffix reads as a path, which is the safe direction and names a real artifact anyway.
     """
-    assert not _fires("grep -i foo README"), (
-        "a short flag was read as a path — the gate must not refuse on the dash alone"
+    holds(
+        not _fires("grep -i foo README"),
+        ("a short flag was read as a path — the gate must not refuse on the dash alone"),
     )
-    assert not _fires("grep --color=never foo README"), (
-        "a long flag with a value was read as a path"
+    holds(
+        not _fires("grep --color=never foo README"), ("a long flag with a value was read as a path")
     )
 
 
@@ -721,7 +747,7 @@ def test_a_value_flags_operand_and_a_script_are_not_paths(label: str, cmd: str) 
     claimed suffix was read as a file. Both are the silent-wrong-target class — a pattern read as
     a path — one role finer than the option/path split `_is_option` already draws.
     """
-    assert not _fires(cmd), f"{label}: a non-path operand was read as a claimed artifact"
+    holds(not _fires(cmd), f"{label}: a non-path operand was read as a claimed artifact")
 
 
 @pytest.mark.parametrize(
@@ -740,7 +766,7 @@ def test_a_real_target_after_a_value_flag_or_script_still_fires(label: str, cmd:
     Stepping over a value flag's operand must not step over the file that follows it, and adding
     `sed`/`awk` to the pattern-first set must drop only their SCRIPT.
     """
-    assert _fires(cmd), f"{label}: a claimed artifact is still being read as text"
+    needed(_fires(cmd), f"{label}: a claimed artifact is still being read as text")
 
 
 def test_a_flag_without_an_operand_is_not_in_the_value_roster() -> None:
@@ -753,9 +779,9 @@ def test_a_flag_without_an_operand_is_not_in_the_value_roster() -> None:
     a silent hole. ⚑ POSITIVE CONTROL in the same function: a flag that DOES take an operand is
     in the roster and its shape passes.
     """
-    assert _fires(f"grep -v foo {_TOOL}"), "-v must not eat the pattern: the target went unseen"
-    assert _fires(f"grep -F foo {_TOOL}"), "-F must not eat the pattern: the target went unseen"
-    assert not _fires(f"grep -A 2 {_GATE} notes.txt"), "control: -A IS a value flag"
+    needed(_fires(f"grep -v foo {_TOOL}"), "-v must not eat the pattern: the target went unseen")
+    needed(_fires(f"grep -F foo {_TOOL}"), "-F must not eat the pattern: the target went unseen")
+    holds(not _fires(f"grep -A 2 {_GATE} notes.txt"), "control: -A IS a value flag")
 
 
 # --- retired tool modes (substrate's retired-verdict letter, 2026-09-22) ----------------------
@@ -795,8 +821,8 @@ def test_a_retired_mode_is_refused_and_names_its_successor(cmd: str, successor: 
     PROGRAM there, absent from its own args, so the program word must be rejoined.
     """
     got = structural_query.retired_verdict(cmd, _RETIRED)
-    assert "RETIRED" in got
-    assert successor in got
+    Having(got).contains("RETIRED")
+    Having(got).contains(successor)
 
 
 @pytest.mark.parametrize(
@@ -814,7 +840,7 @@ def test_a_working_mode_or_a_successor_is_not_refused(cmd: str) -> None:
 
     ⚑ THE CONTROL IS THE ARM ABOVE: the same table refuses `--attr` on the origin.
     """
-    assert structural_query.retired_verdict(cmd, _RETIRED) == _EMPTY
+    That(structural_query.retired_verdict(cmd, _RETIRED)).equals(_EMPTY)
 
 
 def test_the_tool_the_gate_recommends_is_still_admitted() -> None:
@@ -824,11 +850,10 @@ def test_the_tool_the_gate_recommends_is_still_admitted() -> None:
     refuse the very route every `.py` refusal prescribes, making each one a dead end.
     """
     _hit, reasons = structural_query.verdict("wc -l scratch/tool.py", _CLAIMS)
-    assert "pycodemod" in structural_query.refusal(reasons)
-    assert (
+    Having(structural_query.refusal(reasons)).contains("pycodemod")
+    That(
         structural_query.retired_verdict("python3 scratch/pycodemod.py --calls foo", _RETIRED)
-        == _EMPTY
-    )
+    ).equals(_EMPTY)
 
 
 def test_an_empty_retirement_table_refuses_nothing() -> None:
@@ -837,16 +862,16 @@ def test_an_empty_retirement_table_refuses_nothing() -> None:
     ⚑ THE CONTROL: the same command against the fixture is refused.
     """
     cmd = "python3 scratch/pycodemod.py --attr corpus.ROOT"
-    assert structural_query.retired_verdict(cmd, _RETIRED)
-    assert structural_query.retired_verdict(cmd, {}) == _EMPTY
+    needed(structural_query.retired_verdict(cmd, _RETIRED))
+    That(structural_query.retired_verdict(cmd, {})).equals(_EMPTY)
 
 
 def test_the_refusal_prints_the_root_its_route_assumes() -> None:
     """The successor route is repo-relative, so the refusal prints the root beside it."""
     r = _RETIRED["pycodemod", "--attr"]
     text = structural_query.retired_refusal(r, Path("/somewhere/repo"))
-    assert "/somewhere/repo" in text
-    assert "corpus.ROOT: origin 0, successor 121 in 66 files" in text
+    Having(text).contains("/somewhere/repo")
+    Having(text).contains("corpus.ROOT: origin 0, successor 121 in 66 files")
 
 
 _SKILL = """\
@@ -871,7 +896,7 @@ def _hook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, cmd: str, *, armed: s
     record: dict[str, object] = {"tool_name": "Bash", "tool_input": tool_input}
     payload_json = json.dumps(record)
     monkeypatch.setattr("sys.stdin", io.StringIO(payload_json))
-    assert structural_query.main() == 0
+    That(structural_query.main()).equals(0)
 
 
 def test_an_armed_hook_denies_a_retired_mode(
@@ -882,8 +907,8 @@ def test_an_armed_hook_denies_a_retired_mode(
     """Armed, the retired mode read from the repo's own table is a deny naming the successor."""
     _hook(monkeypatch, tmp_path, "python3 scratch/pycodemod.py --attr corpus.ROOT", armed="1")
     out = capsys.readouterr().out
-    assert '"deny"' in out
-    assert "attr_reads.py" in out
+    Having(out).contains('"deny"')
+    Having(out).contains("attr_reads.py")
 
 
 def test_a_stood_down_hook_does_not_deny_a_retired_mode(
@@ -898,8 +923,8 @@ def test_a_stood_down_hook_does_not_deny_a_retired_mode(
     """
     _hook(monkeypatch, tmp_path, "python3 scratch/pycodemod.py --attr corpus.ROOT", armed="0")
     got = capsys.readouterr()
-    assert not got.out
-    assert "RETIRED" in got.err
+    holds(not got.out)
+    Having(got.err).contains("RETIRED")
 
 
 def test_its_own_switch_at_zero_stands_it_down_over_the_python_hooks_switch(
@@ -917,11 +942,11 @@ def test_its_own_switch_at_zero_stands_it_down_over_the_python_hooks_switch(
     monkeypatch.setenv("PYCHECK_HOOK_BLOCK", "1")
     cmd = "python3 scratch/pycodemod.py --attr corpus.ROOT"
     _hook(monkeypatch, tmp_path / "armed", cmd, armed="1")
-    assert '"deny"' in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains('"deny"')
     monkeypatch.setenv(payload.SHARED_SWITCH, "0")
     monkeypatch.setattr("sys.stdin", _stdin(_payload_json(cmd)))
-    assert structural_query.main() == 0
-    assert '"deny"' not in capsys.readouterr().out
+    That(structural_query.main()).equals(0)
+    Having(capsys.readouterr().out).lacks('"deny"')
 
 
 # ⚑⚑ A LEDGER APPEND WHOSE BODY NAMES A MATCHER AND A CLAIMED PATH. The body is stdin DATA; its `;`
@@ -933,28 +958,28 @@ _BODY_WITH_A_COMMAND = "ran it; grep x " + _NOTES
 def test_a_heredoc_append_whose_body_names_a_grep_is_admitted_and_a_real_grep_is_not() -> None:
     """A ledger append is data; the same grep typed as a real command is still refused."""
     append = _LEDGER_APPEND + _BODY_WITH_A_COMMAND + "\nEOF"
-    assert not _fires(append), "a heredoc BODY was parsed as a command"
-    assert _fires("grep x " + _README), "the control: a real grep over a claimed artifact"
-    assert _fires("timeout 5 grep x " + _README), "the control, behind a wrapper"
-    assert _fires("ls | grep x " + _README), "the control, inside a pipeline"
+    holds(not _fires(append), "a heredoc BODY was parsed as a command")
+    needed(_fires("grep x " + _README), "the control: a real grep over a claimed artifact")
+    needed(_fires("timeout 5 grep x " + _README), "the control, behind a wrapper")
+    needed(_fires("ls | grep x " + _README), "the control, inside a pipeline")
 
 
 def test_a_dash_heredoc_body_is_data_up_to_its_tab_indented_terminator() -> None:
     """`<<-` strips leading tabs from the terminator line, and its body is data too."""
     cmd = "cat >> /tmp/ledger <<-EOF\n\t" + _BODY_WITH_A_COMMAND + "\n\tEOF"
-    assert not _fires(cmd), "a `<<-` body was parsed as a command"
+    holds(not _fires(cmd), "a `<<-` body was parsed as a command")
 
 
 def test_a_quoted_delimiter_ends_only_at_a_line_that_is_exactly_the_delimiter() -> None:
     """A double-quoted delimiter is unquoted to find its terminator; a mid-line mention is body."""
     cmd = 'cat >> /tmp/ledger <<"EOF"\nsee EOF here; grep x ' + _NOTES + "\nEOF"
-    assert not _fires(cmd), "a quoted-delimiter body was parsed as a command"
+    holds(not _fires(cmd), "a quoted-delimiter body was parsed as a command")
 
 
 def test_a_command_after_the_heredoc_terminator_is_still_refused() -> None:
     """A real grep on the line after the terminator is parsed as a command and refused."""
     cmd = _LEDGER_APPEND + "note: 'unclosed\nEOF\n; grep x a" + _MD
-    assert _fires(cmd), "a read after the heredoc terminator went unseen"
+    needed(_fires(cmd), "a read after the heredoc terminator went unseen")
 
 
 def test_a_read_on_the_second_line_is_refused_and_a_harmless_second_line_is_not(
@@ -969,9 +994,9 @@ def test_a_read_on_the_second_line_is_refused_and_a_harmless_second_line_is_not(
     monkeypatch.delenv(payload.OWN_SWITCH, raising=False)
     monkeypatch.setattr(routing_table, "claims", _fixed_claims)
     monkeypatch.setattr("sys.stdin", _stdin(_payload_json("echo a\ngrep x " + _NOTES)))
-    assert structural_query.main() == 0
-    assert '"deny"' in capsys.readouterr().out, "a grep on line two escaped the gate"
+    That(structural_query.main()).equals(0)
+    Having(capsys.readouterr().out).contains('"deny"', "a grep on line two escaped the gate")
 
     monkeypatch.setattr("sys.stdin", _stdin(_payload_json("echo a\ngrep x /tmp/a.log")))
-    assert structural_query.main() == 0
-    assert capsys.readouterr().out == _EMPTY, "a harmless second line was refused"
+    That(structural_query.main()).equals(0)
+    That(capsys.readouterr().out).equals(_EMPTY, "a harmless second line was refused")

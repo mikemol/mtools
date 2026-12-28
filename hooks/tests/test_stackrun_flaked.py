@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import holds
+
 from mikemol.hooks import stackrun
 
 if TYPE_CHECKING:
@@ -19,4 +21,4 @@ if TYPE_CHECKING:
 
 def test_the_default_flake_seam_sends_nothing_and_says_so(tmp_path: Path) -> None:
     """Called with a git directory it answers False: no flake was told to any metric."""
-    assert stackrun.no_flaked(tmp_path / ".git") is False
+    holds(stackrun.no_flaked(tmp_path / ".git") is False)

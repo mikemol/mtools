@@ -13,6 +13,8 @@ from __future__ import annotations
 import fcntl
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.hooks import vlogrecord, vlogship, vlogwatch
 
 if TYPE_CHECKING:
@@ -62,17 +64,17 @@ def _answer(argv: Sequence[str]) -> tuple[int, str]:
 def test_no_progress_file_means_no_holder_to_judge_and_nothing_is_killed(tmp_path: Path) -> None:
     """A lock held with no progress record is `none`: the watcher has nothing to compare."""
     seen = _Observer(tmp_path)
-    assert seen.once().state == "none"
-    assert not seen.killed
+    That(seen.once().state).equals("none")
+    holds(not seen.killed)
 
 
 def test_a_drainer_that_is_gone_is_not_killed_and_the_watch_is_cleared(tmp_path: Path) -> None:
     """A dead pid released its lock by dying: nothing to end, and no stale count is kept."""
     seen = _Observer(tmp_path, alive=False)
     seen.move_to(1, 1)
-    assert seen.once().state == "dead"
-    assert not seen.killed
-    assert not seen.watch.exists()
+    That(seen.once().state).equals("dead")
+    holds(not seen.killed)
+    holds(not seen.watch.exists())
 
 
 def test_progress_that_never_changes_is_killed_on_the_run_that_counts_the_third_stall(
@@ -82,9 +84,9 @@ def test_progress_that_never_changes_is_killed_on_the_run_that_counts_the_third_
     seen = _Observer(tmp_path)
     seen.move_to(5, 2)
     states = [seen.once().state for _ in range(_THREE + 1)]
-    assert states == ["moving", "stalled", "stalled", "killed"]
-    assert seen.killed == [_PID]
-    assert not seen.watch.exists()
+    That(states).equals(["moving", "stalled", "stalled", "killed"])
+    That(seen.killed).equals([_PID])
+    holds(not seen.watch.exists())
 
 
 def test_a_drainer_that_keeps_moving_is_never_killed_however_many_runs_pass(
@@ -94,19 +96,19 @@ def test_a_drainer_that_keeps_moving_is_never_killed_however_many_runs_pass(
     seen = _Observer(tmp_path)
     for step in range(_THREE * 4):
         seen.move_to(step, step)
-        assert seen.once().state == "moving"
-    assert not seen.killed
+        That(seen.once().state).equals("moving")
+    holds(not seen.killed)
 
 
 def test_one_movement_resets_a_count_that_was_building(tmp_path: Path) -> None:
     """Two stalls, then a batch lands: the next unchanged run starts over at one, not three."""
     seen = _Observer(tmp_path)
     seen.move_to(1, 1)
-    assert [seen.once().state for _ in range(_THREE)] == ["moving", "stalled", "stalled"]
+    That([seen.once().state for _ in range(_THREE)]).equals(["moving", "stalled", "stalled"])
     seen.move_to(2, 2)
-    assert seen.once().state == "moving"
-    assert seen.once().stalls == 1
-    assert not seen.killed
+    That(seen.once().state).equals("moving")
+    That(seen.once().stalls).equals(1)
+    holds(not seen.killed)
 
 
 def test_after_a_kill_the_next_observation_starts_a_fresh_count(tmp_path: Path) -> None:
@@ -115,7 +117,7 @@ def test_after_a_kill_the_next_observation_starts_a_fresh_count(tmp_path: Path) 
     seen.move_to(1, 1)
     for _ in range(_THREE + 1):
         seen.once()
-    assert seen.once().state == "moving"
+    That(seen.once().state).equals("moving")
 
 
 def test_a_busy_spool_in_drain_all_is_an_observation_and_a_stalled_holder_is_ended(
@@ -136,6 +138,6 @@ def test_a_busy_spool_in_drain_all_is_an_observation_and_a_stalled_holder_is_end
                 config, resolver=_answer, kill=killed.append, alive=lambda _pid: True
             )
             reasons.append(got.reason)
-    assert killed == [_PID]
-    assert all(reason.startswith("busy: another drainer holds it") for reason in reasons)
-    assert reasons[-1].endswith("(killed)")
+    That(killed).equals([_PID])
+    needed(all(reason.startswith("busy: another drainer holds it") for reason in reasons))
+    needed(reasons[-1].endswith("(killed)"))

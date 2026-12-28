@@ -14,6 +14,8 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks import commit_verdict, stackrun, traindrive, trainround
 from mikemol.hooks.trainjoin import Follower
@@ -131,10 +133,10 @@ def test_a_green_queue_is_one_gate_and_every_stack_lands(
     """Three stacks, one gate run, three COMMITTED verdicts, HEAD three commits ahead."""
     root = _repo(tmp_path, monkeypatch)
     got = _drive(root, tmp_path)
-    assert _runs(root) == 1
-    assert [got[k].code for k in ("1", "2", "3")] == [0, 0, 0]
-    assert all("COMMITTED repo" in v.text for v in got.values())
-    assert _subjects(root)[:_THREE] == ["card 3", "card 2", "card 1"]
+    That(_runs(root)).equals(1)
+    That([got[k].code for k in ("1", "2", "3")]).equals([0, 0, 0])
+    needed(all("COMMITTED repo" in v.text for v in got.values()))
+    That(_subjects(root)[:_THREE]).equals(["card 3", "card 2", "card 1"])
 
 
 def test_a_bad_middle_stack_is_refused_and_the_rest_land_in_four_gates(
@@ -143,13 +145,13 @@ def test_a_bad_middle_stack_is_refused_and_the_rest_land_in_four_gates(
     """Tip red, two probes find stack 2, then stacks 1 and 3 land: 1 + 2 + 1 gate runs."""
     root = _repo(tmp_path, monkeypatch, bad="b.txt")
     got = _drive(root, tmp_path)
-    assert got["1"].code == 0
-    assert got["2"].code != 0
-    assert got["3"].code == 0
-    assert "found bad" in got["2"].text
-    assert "REFUSED repo" in got["2"].text
-    assert _runs(root) == len(("tip", "probe", "probe", "rest"))
-    assert _subjects(root)[:_THREE] == ["card 3", "card 1", "first"]
+    That(got["1"].code).equals(0)
+    That(got["2"].code).not_equals(0)
+    That(got["3"].code).equals(0)
+    Having(got["2"].text).contains("found bad")
+    Having(got["2"].text).contains("REFUSED repo")
+    That(_runs(root)).equals(len(("tip", "probe", "probe", "rest")))
+    That(_subjects(root)[:_THREE]).equals(["card 3", "card 1", "first"])
 
 
 def test_a_first_stack_that_fails_alone_is_refused_and_the_others_land(
@@ -158,10 +160,10 @@ def test_a_first_stack_that_fails_alone_is_refused_and_the_others_land(
     """An empty prefix: nothing lands before it, the stacks behind it are judged anew."""
     root = _repo(tmp_path, monkeypatch, bad="a.txt")
     got = _drive(root, tmp_path)
-    assert got["1"].code != 0
-    assert got["2"].code == 0
-    assert got["3"].code == 0
-    assert _subjects(root)[:_THREE] == ["card 3", "card 2", "first"]
+    That(got["1"].code).not_equals(0)
+    That(got["2"].code).equals(0)
+    That(got["3"].code).equals(0)
+    That(_subjects(root)[:_THREE]).equals(["card 3", "card 2", "first"])
 
 
 def test_a_stack_that_cannot_be_built_is_not_committed_and_the_rest_go_on(
@@ -170,11 +172,11 @@ def test_a_stack_that_cannot_be_built_is_not_committed_and_the_rest_go_on(
     """A path that is not there drops its stack with NOT COMMITTED; the queue is not refused."""
     root = _repo(tmp_path, monkeypatch)
     got = _drive(root, tmp_path, ("a.txt", "missing.txt", "c.txt"))
-    assert got["2"].code != 0
-    assert "NOT COMMITTED repo" in got["2"].text
-    assert got["1"].code == 0
-    assert got["3"].code == 0
-    assert _runs(root) == 1
+    That(got["2"].code).not_equals(0)
+    Having(got["2"].text).contains("NOT COMMITTED repo")
+    That(got["1"].code).equals(0)
+    That(got["3"].code).equals(0)
+    That(_runs(root)).equals(1)
 
 
 _SUMMARY_GATE = (
@@ -201,10 +203,10 @@ def test_a_green_train_records_one_round_with_the_throttle_the_gate_was_held_to(
     rounds: list[trainround.RoundRecord] = []
     _drive(root, tmp_path, rounds=rounds)
     [only] = rounds
-    assert (only.number, only.members, only.verdict, only.gates) == (1, _THREE, "green", 1)
-    assert (only.facts.jobs, only.facts.cores, only.facts.load1) == ("2", "24", "39.4")
-    assert not only.failed
-    assert only.window[0] <= only.window[1]
+    That((only.number, only.members, only.verdict, only.gates)).equals((1, _THREE, "green", 1))
+    That((only.facts.jobs, only.facts.cores, only.facts.load1)).equals(("2", "24", "39.4"))
+    holds(not only.failed)
+    holds(only.window[0] <= only.window[1])
 
 
 def test_a_refusal_records_a_red_round_naming_the_failed_check_then_a_green_one(
@@ -216,9 +218,9 @@ def test_a_refusal_records_a_red_round_naming_the_failed_check_then_a_green_one(
     rounds: list[trainround.RoundRecord] = []
     _drive(root, tmp_path, rounds=rounds)
     shape = [(r.number, r.members, r.verdict, r.gates) for r in rounds]
-    assert shape == [(1, _THREE, "red", _THREE), (2, 1, "green", 1)]
-    assert rounds[0].failed == "check_x"
-    assert not rounds[1].failed
+    That(shape).equals([(1, _THREE, "red", _THREE), (2, 1, "green", 1)])
+    That(rounds[0].failed).equals("check_x")
+    holds(not rounds[1].failed)
 
 
 def test_an_unbuildable_stack_is_an_unbuilt_round_and_the_next_round_is_green(
@@ -229,8 +231,8 @@ def test_an_unbuildable_stack_is_an_unbuilt_round_and_the_next_round_is_green(
     _summary_gate(root)
     rounds: list[trainround.RoundRecord] = []
     _drive(root, tmp_path, ("a.txt", "missing.txt", "c.txt"), rounds)
-    assert [(r.verdict, r.gates) for r in rounds] == [("unbuilt", 0), ("green", 1)]
-    assert not rounds[0].facts.jobs
+    That([(r.verdict, r.gates) for r in rounds]).equals([("unbuilt", 0), ("green", 1)])
+    holds(not rounds[0].facts.jobs)
 
 
 def test_a_green_prefix_under_a_red_tip_is_stamped_for_the_tree_it_was_gated_at(
@@ -239,14 +241,14 @@ def test_a_green_prefix_under_a_red_tip_is_stamped_for_the_tree_it_was_gated_at(
     """Stacks 1 and 2 land under a red tip: card 2 names its own tree, card 1 names W2, never W3."""
     root = _repo(tmp_path, monkeypatch, bad="c.txt")
     got = _drive(root, tmp_path)
-    assert [got[k].code == 0 for k in ("1", "2", "3")] == [True, True, False]
+    That([got[k].code == 0 for k in ("1", "2", "3")]).equals([True, True, False])
     top = _git(root, "log", "-1", "--format=%B", "HEAD")
     below = _git(root, "log", "-1", "--format=%B", "HEAD~1")
     tree = _git(root, "rev-parse", "HEAD^{tree}").strip()
-    assert f"Gated-Tree: {tree}" in top
-    assert "Gated-by: W2" in below
-    assert "W3" not in top
-    assert "W3" not in below
+    Having(top).contains(f"Gated-Tree: {tree}")
+    Having(below).contains("Gated-by: W2")
+    Having(top).lacks("W3")
+    Having(below).lacks("W3")
 
 
 def test_a_withdrawn_tip_is_one_gate_no_bisection_and_the_followers_get_no_verdict(
@@ -256,13 +258,13 @@ def test_a_withdrawn_tip_is_one_gate_no_bisection_and_the_followers_get_no_verdi
     root = _repo(tmp_path, monkeypatch, gate=_WITHDRAWN)
     rounds: list[trainround.RoundRecord] = []
     got = _drive(root, tmp_path, rounds=rounds)
-    assert _runs(root) == 1
-    assert list(got) == ["1"]
-    assert got["1"].code == _WITHDRAW_CODE
-    assert "REFUSED repo (rc=75)" in got["1"].text
-    assert "run again on their own turn" in got["1"].text
-    assert _subjects(root) == ["first"]
-    assert [r.verdict for r in rounds] == [trainround.WITHDRAWN]
+    That(_runs(root)).equals(1)
+    That(list(got)).equals(["1"])
+    That(got["1"].code).equals(_WITHDRAW_CODE)
+    Having(got["1"].text).contains("REFUSED repo (rc=75)")
+    Having(got["1"].text).contains("run again on their own turn")
+    That(_subjects(root)).equals(["first"])
+    That([r.verdict for r in rounds]).equals([trainround.WITHDRAWN])
 
 
 def test_a_landing_refused_for_want_of_a_git_directory_is_not_committed_for_every_group(
@@ -272,15 +274,15 @@ def test_a_landing_refused_for_want_of_a_git_directory_is_not_committed_for_ever
     root = _repo(tmp_path, monkeypatch, gate=_BREAKS_GIT_DIR)
     rounds: list[trainround.RoundRecord] = []
     got = _drive(root, tmp_path, rounds=rounds)
-    assert sorted(got) == ["1", "2", "3"]
-    assert {v.code for v in got.values()} == {ck.EXIT_NOT_COMMITTED}
+    That(sorted(got)).equals(["1", "2", "3"])
+    That({v.code for v in got.values()}).equals({ck.EXIT_NOT_COMMITTED})
     for verdict in got.values():
-        assert verdict.text.startswith("NOT COMMITTED repo:")
-        assert "cannot be found" in verdict.text
-        assert "RACED" not in verdict.text
-        assert commit_verdict.kind_of(verdict.text, verdict.code) == "NOT_COMMITTED"
-    assert _subjects(tmp_path / "kept.git") == ["first"]
-    assert [r.verdict for r in rounds] == [trainround.UNLANDABLE]
+        needed(verdict.text.startswith("NOT COMMITTED repo:"))
+        Having(verdict.text).contains("cannot be found")
+        Having(verdict.text).lacks("RACED")
+        That(commit_verdict.kind_of(verdict.text, verdict.code)).equals("NOT_COMMITTED")
+    That(_subjects(tmp_path / "kept.git")).equals(["first"])
+    That([r.verdict for r in rounds]).equals([trainround.UNLANDABLE])
 
 
 def test_a_red_tip_that_is_not_a_withdraw_is_still_bisected(
@@ -289,8 +291,8 @@ def test_a_red_tip_that_is_not_a_withdraw_is_still_bisected(
     """The control: only the withdraw code is a stop; an ordinary red is still bisected."""
     root = _repo(tmp_path, monkeypatch, bad="b.txt")
     got = _drive(root, tmp_path)
-    assert sorted(got) == ["1", "2", "3"]
-    assert _runs(root) > 1
+    That(sorted(got)).equals(["1", "2", "3"])
+    holds(_runs(root) > 1)
 
 
 def test_a_withdraw_after_the_leader_has_its_verdict_tells_nobody_more(
@@ -299,11 +301,11 @@ def test_a_withdraw_after_the_leader_has_its_verdict_tells_nobody_more(
     """Stack a lands and b is refused, then c's gate is withdrawn: c gets no verdict."""
     root = _repo(tmp_path, monkeypatch, bad="b.txt", gate=_WITHDRAW_LATE, late="c.txt")
     got = _drive(root, tmp_path)
-    assert sorted(got) == ["1", "2"]
-    assert got["1"].code == 0
-    assert "COMMITTED repo" in got["1"].text
-    assert got["2"].code != 0
-    assert "found bad" in got["2"].text
+    That(sorted(got)).equals(["1", "2"])
+    That(got["1"].code).equals(0)
+    Having(got["1"].text).contains("COMMITTED repo")
+    That(got["2"].code).not_equals(0)
+    Having(got["2"].text).contains("found bad")
 
 
 def _drive_with(
@@ -341,11 +343,11 @@ def test_a_group_the_pace_refuses_at_the_landing_is_a_verdict_and_the_others_lan
     """F2: no exception; the refused group is told, HEAD gains only the others, the leader lives."""
     root = _repo(tmp_path, monkeypatch)
     got = _drive_with(root, tmp_path, _refuse_second, _no)
-    assert got["2"].code == 1
-    assert "refused at the landing: behind its ratchet paydown" in got["2"].text
-    assert got["1"].code == 0
-    assert got["3"].code == 0
-    assert _subjects(root)[:_THREE] == ["card 3", "card 1", "first"]
+    That(got["2"].code).equals(1)
+    Having(got["2"].text).contains("refused at the landing: behind its ratchet paydown")
+    That(got["1"].code).equals(0)
+    That(got["3"].code).equals(0)
+    That(_subjects(root)[:_THREE]).equals(["card 3", "card 1", "first"])
 
 
 def test_a_groups_admission_trailer_is_its_own_not_a_neighbours(
@@ -358,11 +360,11 @@ def test_a_groups_admission_trailer_is_its_own_not_a_neighbours(
 
     root = _repo(tmp_path, monkeypatch)
     got = _drive_with(root, tmp_path, _no, only_second)
-    assert [got[k].code for k in ("1", "2", "3")] == [0, 0, 0]
+    That([got[k].code for k in ("1", "2", "3")]).equals([0, 0, 0])
     bodies = _git(root, "log", "--format=%B%x00").split("\0")
     carriers = [body for body in bodies if "Admission: r/W2" in body]
-    assert len(carriers) == 1
-    assert "card 2" in carriers[0]
+    That(len(carriers)).equals(1)
+    Having(carriers[0]).contains("card 2")
 
 
 def _second_needs_an_admission(items: Sequence[stackrun.Item]) -> bool:
@@ -403,12 +405,14 @@ def test_a_group_needing_an_admission_is_judged_on_the_head_the_groups_before_it
     root = _repo(tmp_path, monkeypatch)
     start = _git(root, "rev-parse", "HEAD").strip()
     got, stats, seen = _train(root, tmp_path, _second_needs_an_admission)
-    assert [got[k].code for k in ("1", "2", "3")] == [0, 0, 0]
-    assert stats.rounds == _TWO
+    That([got[k].code for k in ("1", "2", "3")]).equals([0, 0, 0])
+    That(stats.rounds).equals(_TWO)
     second = [head for waypoint, head in seen if waypoint == "W2"]
-    assert second
-    assert start not in second
-    assert {_git(root, "log", "-1", "--format=%s", head).strip() for head in second} == {"card 1"}
+    second = needed(second)
+    Having(second).lacks(start)
+    That({_git(root, "log", "-1", "--format=%s", head).strip() for head in second}).equals(
+        {"card 1"}
+    )
 
 
 def test_with_no_group_needing_an_admission_the_train_is_one_round(
@@ -417,5 +421,5 @@ def test_with_no_group_needing_an_admission_the_train_is_one_round(
     """The break costs a round only where a group needs it."""
     root = _repo(tmp_path, monkeypatch)
     got, stats, _seen = _train(root, tmp_path, stackrun.needs_nothing)
-    assert [got[k].code for k in ("1", "2", "3")] == [0, 0, 0]
-    assert stats.rounds == 1
+    That([got[k].code for k in ("1", "2", "3")]).equals([0, 0, 0])
+    That(stats.rounds).equals(1)

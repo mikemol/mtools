@@ -4179,7 +4179,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_runproc.py": {
@@ -4187,7 +4189,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_runproc_attached.py": {
@@ -4195,7 +4199,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_runproc_bytes.py": {
@@ -4203,7 +4209,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_runproc_detach.py": {
@@ -4211,7 +4219,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_runproc_files.py": {
@@ -4219,7 +4229,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_runproc_in.py": {
@@ -4227,7 +4239,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_runproc_stream.py": {
@@ -4235,7 +4249,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_runproc_through.py": {
@@ -4243,7 +4259,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_scratch.py": {
@@ -4252,7 +4270,9 @@
         "src/mikemol/hooks/scratch_cli.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_scratch_beat.py": {
@@ -4262,7 +4282,9 @@
         "src/mikemol/hooks/scratch_land.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_scratch_land.py": {
@@ -4272,7 +4294,9 @@
         "src/mikemol/hooks/scratch_land.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_scratch_restore.py": {
@@ -4284,7 +4308,9 @@
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_sessioncache.py": {
@@ -4293,7 +4319,9 @@
         "src/mikemol/hooks/sessioncache.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_shardgate.py": {
@@ -4304,13 +4332,17 @@
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_shell_pipefail_race.py": {
       "imports": [],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_shellcheck.py": {
@@ -4318,7 +4350,9 @@
         "src/mikemol/hooks/shellcheck.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_shellcheck_added.py": {
@@ -4326,7 +4360,9 @@
         "src/mikemol/hooks/shellcheck.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_shellcheck_cli.py": {
@@ -4335,7 +4371,9 @@
         "src/mikemol/hooks/shellcheck_cli.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_siblingcensus.py": {
@@ -4345,7 +4383,9 @@
         "src/mikemol/hooks/siblingcensus_cli.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_siblingpath.py": {
@@ -4365,13 +4405,17 @@
         "src/mikemol/hooks/siblingratchet.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_sites_gate.py": {
       "imports": [],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_snaplinks.py": {
@@ -4381,7 +4425,9 @@
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_snapshot.py": {
@@ -4391,7 +4437,9 @@
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackahead.py": {
@@ -4414,7 +4462,9 @@
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackbuildfiles_wired.py": {
@@ -4423,7 +4473,9 @@
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackdrift.py": {
@@ -4432,7 +4484,9 @@
         "src/mikemol/hooks/stackrun.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackempty.py": {
@@ -4442,7 +4496,9 @@
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackfreeze.py": {
@@ -4489,7 +4545,9 @@
         "src/mikemol/hooks/stackland.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": [
         "src/mikemol/hooks/isolated.py"
       ]
@@ -4500,7 +4558,9 @@
         "src/mikemol/hooks/stackgraph.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackimports.py": {
@@ -4510,7 +4570,9 @@
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackland.py": {
@@ -4535,7 +4597,9 @@
         "src/mikemol/hooks/stacklanding.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackmutants.py": {
@@ -4543,7 +4607,9 @@
         "src/mikemol/hooks/stackmutants.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackpin.py": {
@@ -4553,7 +4619,9 @@
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackpin_wired.py": {
@@ -4562,7 +4630,9 @@
         "src/mikemol/hooks/snapshot.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stackrun.py": {
@@ -4583,7 +4653,9 @@
         "src/mikemol/hooks/stackrun.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stacksnap.py": {
@@ -4594,7 +4666,9 @@
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stacktree.py": {
@@ -4605,7 +4679,9 @@
         "src/mikemol/hooks/stacktree.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_stacktypes.py": {
@@ -4616,7 +4692,9 @@
         "src/mikemol/hooks/stacktypes.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_standing.py": {
@@ -4628,7 +4706,9 @@
         "src/mikemol/hooks/standing.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_standing_facts.py": {
@@ -4637,7 +4717,9 @@
         "src/mikemol/hooks/standing_facts.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_standing_facts_fixture.py": {
@@ -4645,7 +4727,9 @@
         "src/mikemol/hooks/standing_facts.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_standing_stop_launcher.py": {
@@ -4653,7 +4737,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_store_named.py": {
@@ -4661,7 +4747,9 @@
         "src/mikemol/hooks/commit_span.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_strayworktree.py": {
@@ -4671,7 +4759,9 @@
         "src/mikemol/hooks/strayworktree.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_structural_query.py": {
@@ -4682,7 +4772,9 @@
         "src/mikemol/hooks/structural_query.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_subagent_guard.py": {
@@ -4691,7 +4783,9 @@
         "src/mikemol/hooks/subagent_guard.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_submit_problem.py": {
@@ -4710,7 +4804,9 @@
         "src/mikemol/hooks/suppressions.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_surfaces.py": {
@@ -4729,7 +4825,9 @@
         "src/mikemol/hooks/testgate.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_testgate_run.py": {
@@ -4737,7 +4835,9 @@
         "src/mikemol/hooks/testgate.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_tick_gate.py": {
@@ -4759,7 +4859,9 @@
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_tick_release.py": {
@@ -4793,7 +4895,9 @@
         "src/mikemol/hooks/ticklock.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_tool_path.py": {
@@ -4801,7 +4905,9 @@
         "src/mikemol/hooks/tool_path.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_toy_harness.py": {
@@ -4809,7 +4915,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_train.py": {
@@ -4819,7 +4927,9 @@
         "src/mikemol/hooks/trainrun.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_train_stale_head.py": {
@@ -4833,7 +4943,9 @@
         "src/mikemol/hooks/trainjoin.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_train_tips.py": {
@@ -4843,7 +4955,9 @@
         "src/mikemol/hooks/traintip.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_trainalert.py": {
@@ -4851,7 +4965,9 @@
         "src/mikemol/hooks/trainalert.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_traindrive.py": {
@@ -4865,7 +4981,9 @@
         "src/mikemol/hooks/traintel.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_trainjoin.py": {
@@ -4875,7 +4993,9 @@
         "src/mikemol/hooks/trainjoin.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_trainlead.py": {
@@ -4890,7 +5010,9 @@
         "src/mikemol/hooks/trainverdict.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_trainround.py": {
@@ -4898,7 +5020,9 @@
         "src/mikemol/hooks/trainround.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_traintel.py": {
@@ -4906,7 +5030,9 @@
         "src/mikemol/hooks/traintel.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_trainverdict.py": {
@@ -4915,7 +5041,9 @@
         "src/mikemol/hooks/trainverdict.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_trainverdict_wired.py": {
@@ -4927,7 +5055,9 @@
         "src/mikemol/hooks/trainverdict.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_venv_artifact.py": {
@@ -4935,7 +5065,9 @@
         "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_verdict.py": {
@@ -4943,7 +5075,9 @@
         "src/mikemol/hooks/verdict.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_verdictlog.py": {
@@ -4955,7 +5089,9 @@
         "src/mikemol/hooks/verdictlog.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogbatch.py": {
@@ -4965,7 +5101,9 @@
         "src/mikemol/hooks/vlogship.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogcli.py": {
@@ -4976,7 +5114,9 @@
         "src/mikemol/hooks/vlogship.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogcli_follow.py": {
@@ -4985,7 +5125,9 @@
         "src/mikemol/hooks/vlogfollow.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogdetach.py": {
@@ -4993,7 +5135,9 @@
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogdetach_journal.py": {
@@ -5001,7 +5145,9 @@
         "src/mikemol/hooks/vlogdetach.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogfollow.py": {
@@ -5009,7 +5155,9 @@
         "src/mikemol/hooks/vlogfollow.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogforms.py": {
@@ -5017,7 +5165,9 @@
         "src/mikemol/hooks/vlogforms.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogrecord.py": {
@@ -5025,7 +5175,9 @@
         "src/mikemol/hooks/vlogrecord.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogship.py": {
@@ -5034,7 +5186,9 @@
         "src/mikemol/hooks/vlogship.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogsink.py": {
@@ -5042,7 +5196,9 @@
         "src/mikemol/hooks/vlogsink.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogspool.py": {
@@ -5050,7 +5206,9 @@
         "src/mikemol/hooks/vlogspool.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_vlogwatch.py": {
@@ -5060,7 +5218,9 @@
         "src/mikemol/hooks/vlogwatch.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_warrant_crosscheck.py": {
@@ -5070,7 +5230,9 @@
         "src/mikemol/hooks/warrant_crosscheck.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_watchdog.py": {
@@ -5079,7 +5241,9 @@
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_watchdog_evidence.py": {
@@ -5088,7 +5252,9 @@
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_watchdog_exit.py": {
@@ -5096,7 +5262,9 @@
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_watchdog_hint.py": {
@@ -5105,7 +5273,9 @@
         "src/mikemol/hooks/watchdog.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_waypoint_trailer.py": {
@@ -5113,7 +5283,9 @@
         "src/mikemol/hooks/waypoint_trailer.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_websubset.py": {
@@ -5121,7 +5293,9 @@
         "src/mikemol/hooks/websubset.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_websubset_builtins.py": {
@@ -5129,7 +5303,9 @@
         "src/mikemol/hooks/websubset_builtins.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_websubset_cli.py": {
@@ -5138,7 +5314,9 @@
         "src/mikemol/hooks/websubset_list.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_websubset_codon.py": {
@@ -5146,7 +5324,9 @@
         "src/mikemol/hooks/websubset.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_websubset_list.py": {
@@ -5154,7 +5334,9 @@
         "src/mikemol/hooks/websubset_list.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_websubset_otlp.py": {
@@ -5166,7 +5348,9 @@
         "src/mikemol/hooks/websubset_tree.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_websubset_prom.py": {
@@ -5177,7 +5361,9 @@
         "src/mikemol/hooks/websubset_tree.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_websubset_target.py": {
@@ -5186,7 +5372,9 @@
         "src/mikemol/hooks/websubset_cli.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_websubset_tree.py": {
@@ -5195,7 +5383,9 @@
         "src/mikemol/hooks/websubset_tree.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_wheel.py": {
@@ -5204,7 +5394,9 @@
         "src/mikemol/hooks/wheel.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_work_claims.py": {
@@ -5212,7 +5404,9 @@
         "src/mikemol/hooks/work_claims.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_work_claims_fixture.py": {
@@ -5221,7 +5415,9 @@
         "src/mikemol/hooks/work_claims_hook.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_work_claims_hook.py": {
@@ -5229,7 +5425,9 @@
         "src/mikemol/hooks/work_claims_hook.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_worktree_submit.py": {
@@ -5237,7 +5435,9 @@
         "src/mikemol/hooks/worktree_submit.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_worktree_venv.py": {
@@ -5249,7 +5449,9 @@
         "src/mikemol/hooks/worktree_venv.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_worktreereap.py": {
@@ -5258,7 +5460,9 @@
         "src/mikemol/hooks/worktreereap.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_worktreereap_remove.py": {
@@ -5321,7 +5525,9 @@
         "src/mikemol/hooks/worktreereap.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_worktreereap_stable.py": {
@@ -5330,7 +5536,9 @@
         "src/mikemol/hooks/worktreereap.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_writeguard.py": {
@@ -5338,7 +5546,9 @@
         "src/mikemol/hooks/writeguard.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_writeguard_hook.py": {
@@ -5346,7 +5556,9 @@
         "src/mikemol/hooks/no_chaining.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     }
   }

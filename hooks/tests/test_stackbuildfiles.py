@@ -7,6 +7,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.hooks import commit_counts, stackbuildfiles, stacksnap
 from mikemol.hooks.isolated import EnvRunner
 from mikemol.hooks.stacksnap import Frozen
@@ -43,21 +45,21 @@ def _in(*paths: str) -> stackbuildfiles.InHead:
 def test_a_listed_source_that_nothing_carries_is_a_finding() -> None:
     """The luthen shape: the .bzl names a test, the file is in no entry and not in HEAD."""
     entries = [("W1", [_frozen(_BZL, "b1")])]
-    assert stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never) == [_MISSING]
+    That(stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never)).equals([_MISSING])
 
 
 def test_the_source_in_the_same_entry_is_sound() -> None:
     """One commit carries the build file and the test it lists."""
     entries = [("W1", [_frozen(_BZL, "b1"), _frozen(_TEST, "b2")])]
-    assert stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never) == []
+    That(stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never)).equals([])
 
 
 def test_the_source_in_an_earlier_entry_or_head_is_sound() -> None:
     """Landing order puts it first, or HEAD already has it."""
     later = [("W1", [_frozen(_TEST, "b2")]), ("W2", [_frozen(_BZL, "b1")])]
-    assert stackbuildfiles.findings(later, _blobs(b1=_LISTED), _never) == []
+    That(stackbuildfiles.findings(later, _blobs(b1=_LISTED), _never)).equals([])
     only = [("W1", [_frozen(_BZL, "b1")])]
-    assert stackbuildfiles.findings(only, _blobs(b1=_LISTED), _in(_TEST)) == []
+    That(stackbuildfiles.findings(only, _blobs(b1=_LISTED), _in(_TEST))).equals([])
 
 
 def test_a_source_a_stack_queued_ahead_carries_is_sound_and_otherwise_a_finding() -> None:
@@ -67,21 +69,21 @@ def test_a_source_a_stack_queued_ahead_carries_is_sound_and_otherwise_a_finding(
     the control and is still refused.
     """
     entries = [("W1", [_frozen(_BZL, "b1")])]
-    assert stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never, None, [_TEST]) == []
-    assert stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never, None, []) == [_MISSING]
-    assert stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never) == [_MISSING]
+    That(stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never, None, [_TEST])).equals([])
+    That(stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never, None, [])).equals([_MISSING])
+    That(stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never)).equals([_MISSING])
 
 
 def test_a_source_carried_by_a_later_entry_is_still_a_finding() -> None:
     """Order matters: the build file's commit would be broken until entry 2 lands."""
     entries = [("W1", [_frozen(_BZL, "b1")]), ("W2", [_frozen(_TEST, "b2")])]
-    assert len(stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never)) == 1
+    That(len(stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never))).equals(1)
 
 
 def test_a_path_from_the_repository_root_is_read_as_a_second_base() -> None:
     """A macro's paths are relative to its caller's package, so the root spelling counts too."""
     entries = [("W1", [_frozen(_BZL, "b1"), _frozen("checks/hook_exec_test.py", "b2")])]
-    assert stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never) == []
+    That(stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never)).equals([])
 
 
 def test_a_path_from_a_directory_between_the_build_file_and_the_root_is_a_base() -> None:
@@ -89,40 +91,40 @@ def test_a_path_from_a_directory_between_the_build_file_and_the_root_is_a_base()
     site = "luthen/sites/src/pkg/mod/BUILD.bazel"
     entries = [("W1", [_frozen(site, "b1"), _frozen("luthen/tests/x_test.py", "b2")])]
     listed = _blobs(b1='tests = "tests/x_test.py"\n')
-    assert stackbuildfiles.findings(entries, listed, _never) == []
+    That(stackbuildfiles.findings(entries, listed, _never)).equals([])
     elsewhere = [("W1", [_frozen(site, "b1"), _frozen("other/tests/x_test.py", "b2")])]
-    assert len(stackbuildfiles.findings(elsewhere, listed, _never)) == 1
+    That(len(stackbuildfiles.findings(elsewhere, listed, _never))).equals(1)
 
 
 def test_globs_labels_and_non_python_names_are_never_findings() -> None:
     """Only a plain quoted .py path is a named source."""
     entries = [("W1", [_frozen("d/BUILD.bazel", "b1")])]
-    assert stackbuildfiles.findings(entries, _blobs(b1=_NOT_SOURCES), _never) == []
+    That(stackbuildfiles.findings(entries, _blobs(b1=_NOT_SOURCES), _never)).equals([])
 
 
 def test_only_build_files_and_bzl_files_are_read() -> None:
     """A Python file that happens to quote a path is not a build file."""
     entries = [("W1", [_frozen("d/src/pkg/mod.py", "b1")])]
-    assert stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never) == []
-    assert stackbuildfiles.is_build_file("d/BUILD")
-    assert stackbuildfiles.is_build_file("d/BUILD.bazel")
-    assert stackbuildfiles.is_build_file("d/x.bzl")
-    assert not stackbuildfiles.is_build_file("d/BUILDER.py")
+    That(stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never)).equals([])
+    needed(stackbuildfiles.is_build_file("d/BUILD"))
+    needed(stackbuildfiles.is_build_file("d/BUILD.bazel"))
+    needed(stackbuildfiles.is_build_file("d/x.bzl"))
+    holds(not stackbuildfiles.is_build_file("d/BUILDER.py"))
 
 
 def test_a_literal_path_inside_a_glob_is_optional_and_never_a_finding() -> None:
     """A glob with allow_empty names no missing source, as buildtel's conftest glob shows."""
     optional = 'srcs = [src] + glob(["tests/conftest.py"], allow_empty = True)\n'
     entries = [("W1", [_frozen("buildtel/BUILD.bazel", "b1")])]
-    assert stackbuildfiles.findings(entries, _blobs(b1=optional), _never) == []
-    assert stackbuildfiles.named_sources(optional) == []
-    assert stackbuildfiles.named_sources(optional + 'x = "real.py"\n') == ["real.py"]
+    That(stackbuildfiles.findings(entries, _blobs(b1=optional), _never)).equals([])
+    That(stackbuildfiles.named_sources(optional)).equals([])
+    That(stackbuildfiles.named_sources(optional + 'x = "real.py"\n')).equals(["real.py"])
 
 
 def test_a_blob_that_cannot_be_read_is_skipped() -> None:
     """The gate says why; the check never refuses on what it cannot read."""
     entries = [("W1", [_frozen(_BZL, "gone")])]
-    assert stackbuildfiles.findings(entries, _blobs(), _never) == []
+    That(stackbuildfiles.findings(entries, _blobs(), _never)).equals([])
 
 
 _ROOT_BUILD = "BUILD.bazel"
@@ -137,24 +139,24 @@ def test_a_bare_name_is_present_wherever_head_holds_a_file_of_that_name() -> Non
     """W1886: the root BUILD.bazel lists atoms' scripts by bare name, and they live elsewhere."""
     entries = [("W1", [_frozen(_ROOT_BUILD, "b1")])]
     blobs = _blobs(b1=_BARE)
-    assert len(stackbuildfiles.findings(entries, blobs, _never)) == 1
-    assert stackbuildfiles.findings(entries, blobs, _never, _names("mutate_runner.py")) == []
-    assert len(stackbuildfiles.findings(entries, blobs, _never, _names("other.py"))) == 1
+    That(len(stackbuildfiles.findings(entries, blobs, _never))).equals(1)
+    That(stackbuildfiles.findings(entries, blobs, _never, _names("mutate_runner.py"))).equals([])
+    That(len(stackbuildfiles.findings(entries, blobs, _never, _names("other.py")))).equals(1)
 
 
 def test_a_bare_name_is_present_wherever_the_stack_holds_a_file_of_that_name() -> None:
     """W1886: a file of that basename in any entry counts, in any directory."""
     carried = [_frozen(_ROOT_BUILD, "b1"), _frozen("check_mutants/mutate_runner.py", "b2")]
     entries = [("W1", carried)]
-    assert stackbuildfiles.findings(entries, _blobs(b1=_BARE), _never) == []
+    That(stackbuildfiles.findings(entries, _blobs(b1=_BARE), _never)).equals([])
 
 
 def test_a_name_with_a_directory_is_still_judged_as_a_path() -> None:
     """W1886: the basename rule is for bare names only, so luthen's finding stands."""
     entries = [("W1", [_frozen(_BZL, "b1")])]
-    assert stackbuildfiles.findings(
-        entries, _blobs(b1=_LISTED), _never, _names("hook_exec_test.py")
-    ) == [_MISSING]
+    That(
+        stackbuildfiles.findings(entries, _blobs(b1=_LISTED), _never, _names("hook_exec_test.py"))
+    ).equals([_MISSING])
 
 
 @dataclass
@@ -196,9 +198,9 @@ def test_refusal_reads_the_files_a_live_stack_ahead_carries(tmp_path: Path) -> N
     alone = tmp_path / "alone"
     alone.mkdir()
     mine = _submitted(alone, "2000", _BZL, "b1", live=True)
-    assert stackbuildfiles.refusal(tmp_path, stack, mine, run) == _MISSING
+    That(stackbuildfiles.refusal(tmp_path, stack, mine, run)).equals(_MISSING)
     queued = tmp_path / "queued"
     queued.mkdir()
     _submitted(queued, "1000", _TEST, "b2", live=True)
     behind = _submitted(queued, "2000", _BZL, "b1", live=True)
-    assert stackbuildfiles.refusal(tmp_path, stack, behind, run) is None
+    That(stackbuildfiles.refusal(tmp_path, stack, behind, run)).is_same(None)

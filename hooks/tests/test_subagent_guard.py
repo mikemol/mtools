@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, present
 
 from mikemol.hooks import payload, subagent_guard
 
@@ -46,9 +47,9 @@ def _call(transcript: Path, tool: str = "Agent") -> dict[str, object]:
 def test_a_session_with_no_running_subagent_may_dispatch_one(tmp_path: Path) -> None:
     """The first subagent is fine, and so is one after the earlier one has ended its turn."""
     transcript = _session(tmp_path)
-    assert subagent_guard.decide(_call(transcript), _NOW) is None
+    That(subagent_guard.decide(_call(transcript), _NOW)).is_same(None)
     _agent(transcript, "done", ended=True)
-    assert subagent_guard.decide(_call(transcript), _NOW) is None
+    That(subagent_guard.decide(_call(transcript), _NOW)).is_same(None)
 
 
 def test_a_second_concurrent_subagent_is_refused_citing_the_rule(tmp_path: Path) -> None:
@@ -56,16 +57,16 @@ def test_a_second_concurrent_subagent_is_refused_citing_the_rule(tmp_path: Path)
     transcript = _session(tmp_path)
     _agent(transcript, "busy", ended=False)
     reason = subagent_guard.decide(_call(transcript), _NOW)
-    assert reason is not None
-    assert "no swarming" in reason
-    assert "agent-busy" in reason
+    reason = present(reason)
+    Having(reason).contains("no swarming")
+    Having(reason).contains("agent-busy")
 
 
 def test_an_agent_that_died_without_ending_its_turn_stops_counting(tmp_path: Path) -> None:
     """A transcript untouched for longer than LIVE_S would otherwise block the session for ever."""
     transcript = _session(tmp_path)
     _agent(transcript, "dead", ended=False, age=subagent_guard.LIVE_S + 60)
-    assert subagent_guard.decide(_call(transcript), _NOW) is None
+    That(subagent_guard.decide(_call(transcript), _NOW)).is_same(None)
 
 
 def test_a_wrapped_notice_that_says_swarm_authorises_nothing_after_plain_words(
@@ -81,22 +82,22 @@ def test_a_wrapped_notice_that_says_swarm_authorises_nothing_after_plain_words(
     with transcript.open("a", encoding="utf-8") as handle:
         handle.write(_human("<task-notification>swarm everything</task-notification>"))
     reason = subagent_guard.decide(_call(transcript), _NOW)
-    assert reason is not None
-    assert "no swarming" in reason
+    reason = present(reason)
+    Having(reason).contains("no swarming")
 
 
 def test_the_operators_latest_words_authorise_and_older_ones_do_not(tmp_path: Path) -> None:
     """Only the newest typed message counts; tool results and wrapped notices are not typed."""
     transcript = _session(tmp_path, human=_ASK)
     _agent(transcript, "busy", ended=False)
-    assert subagent_guard.decide(_call(transcript), _NOW) is None
+    That(subagent_guard.decide(_call(transcript), _NOW)).is_same(None)
     wrapped = "<task-notification>swarm everything</task-notification>"
     with transcript.open("a", encoding="utf-8") as handle:
         handle.write(_human(wrapped))
-    assert subagent_guard.decide(_call(transcript), _NOW) is None
+    That(subagent_guard.decide(_call(transcript), _NOW)).is_same(None)
     with transcript.open("a", encoding="utf-8") as handle:
         handle.write(_human("carry on with the card"))
-    assert subagent_guard.decide(_call(transcript), _NOW) is not None
+    present(subagent_guard.decide(_call(transcript), _NOW))
 
 
 def test_only_an_agent_call_is_judged_and_main_prints_the_denial(
@@ -107,10 +108,10 @@ def test_only_an_agent_call_is_judged_and_main_prints_the_denial(
     """Another tool passes untouched; the hook speaks through printed JSON, exit 0."""
     transcript = _session(tmp_path)
     _agent(transcript, "busy", ended=False, age=0.0)
-    assert subagent_guard.decide(_call(transcript, "Bash"), _NOW) is None
+    That(subagent_guard.decide(_call(transcript, "Bash"), _NOW)).is_same(None)
     monkeypatch.setattr("time.time", lambda: _NOW)
     monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(_call(transcript))))
-    assert subagent_guard.main() == 0
+    That(subagent_guard.main()).equals(0)
     printed: object = json.loads(capsys.readouterr().out)
     chosen = payload.as_record(payload.as_record(printed).get("hookSpecificOutput"))
-    assert payload.text_of(chosen.get("permissionDecision")) == "deny"
+    That(payload.text_of(chosen.get("permissionDecision"))).equals("deny")

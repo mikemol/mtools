@@ -7,6 +7,8 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.hooks import testgate
 
 if TYPE_CHECKING:
@@ -24,6 +26,6 @@ def test_the_real_runner_returns_the_exit_code_and_both_streams_with_the_extra_e
     """A command run through `run_command` gives its status, stdout and stderr, and sees the env."""
     argv = [sys.executable, "-c", _SCRIPT]
     status, out = testgate.run_command(argv, {"X_W2055": "seen"}, tmp_path)
-    assert status == _EXIT
-    assert "seen" in out
-    assert "err" in out
+    That(status).equals(_EXIT)
+    Having(out).contains("seen")
+    Having(out).contains("err")

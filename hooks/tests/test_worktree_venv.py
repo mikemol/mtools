@@ -15,6 +15,7 @@ import shutil
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import pycheck, pycheck_clear, pycheck_format, runproc, worktree_venv
 
@@ -47,7 +48,7 @@ def _git(repo: Path, *args: str) -> None:
         pytest.skip("git is not installed")
     argv = [git, "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *args]
     done = runproc.run(argv)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 def _main(decoy: Path) -> Path:
@@ -99,7 +100,7 @@ def test_worktree_without_a_venv_borrows_the_main_trees(decoy: Path) -> None:
     main = _main(decoy)
     wt = _worktree(decoy, main)
     planted = _fake_venv(main / _DIST, decoy / "log")
-    assert worktree_venv.main_tree_venv_python(wt / _DIST) == planted
+    That(worktree_venv.main_tree_venv_python(wt / _DIST)).equals(planted)
 
 
 def test_borrowed_tools_still_read_the_worktrees_file_and_config(decoy: Path) -> None:
@@ -109,26 +110,26 @@ def test_borrowed_tools_still_read_the_worktrees_file_and_config(decoy: Path) ->
     log = decoy / "log"
     _fake_venv(main / _DIST, log)
     target = wt / _DIST / "src" / "mod.py"
-    assert pycheck.analyze(_SOURCE, str(target)) == (True, "")
+    That(pycheck.analyze(_SOURCE, str(target))).equals((True, ""))
     lines = log.read_text(encoding="utf-8").splitlines()
-    assert len(lines) == len(["ruff", "ruff-format", "mypy"])
+    That(len(lines)).equals(len(["ruff", "ruff-format", "mypy"]))
     for line in lines:
         cwd, argv = line.split("|", 1)
-        assert cwd == str((wt / _DIST).resolve())
-        assert str(main) not in argv.replace(str(wt), "")
-        assert str(wt / _DIST / "pyproject.toml") in argv
-    assert str(target) in lines[0]
-    assert str(wt / _DIST) in lines[-1]
+        That(cwd).equals(str((wt / _DIST).resolve()))
+        Having(argv.replace(str(wt), "")).lacks(str(main))
+        Having(argv).contains(str(wt / _DIST / "pyproject.toml"))
+    Having(lines[0]).contains(str(target))
+    Having(lines[-1]).contains(str(wt / _DIST))
 
 
 def test_neither_tree_having_a_venv_keeps_the_refusal(decoy: Path) -> None:
     """With no venv in the worktree or the main tree the existing refusal text stands."""
     main = _main(decoy)
     wt = _worktree(decoy, main)
-    assert worktree_venv.main_tree_venv_python(wt / _DIST) is None
+    That(worktree_venv.main_tree_venv_python(wt / _DIST)).is_same(None)
     verdict, why = pycheck.analyze(_SOURCE, str(wt / _DIST / "src" / "mod.py"))
-    assert verdict is None
-    assert "has no .venv/bin/python3 to run ruff and mypy from" in why
+    That(verdict).is_same(None)
+    Having(why).contains("has no .venv/bin/python3 to run ruff and mypy from")
 
 
 def test_a_worktrees_own_venv_wins(decoy: Path) -> None:
@@ -139,23 +140,23 @@ def test_a_worktrees_own_venv_wins(decoy: Path) -> None:
     own_log = decoy / "own.log"
     _fake_venv(main / _DIST, main_log)
     _fake_venv(wt / _DIST, own_log)
-    assert pycheck.analyze(_SOURCE, str(wt / _DIST / "src" / "mod.py")) == (True, "")
-    assert own_log.exists()
-    assert not main_log.exists()
+    That(pycheck.analyze(_SOURCE, str(wt / _DIST / "src" / "mod.py"))).equals((True, ""))
+    needed(own_log.exists())
+    holds(not main_log.exists())
 
 
 def test_a_non_worktree_repository_behaves_as_before(decoy: Path) -> None:
     """In the main tree itself there is nothing to borrow: its own venv or the refusal."""
     main = _main(decoy)
     target = str(main / _DIST / "src" / "mod.py")
-    assert worktree_venv.main_tree_venv_python(main / _DIST) is None
+    That(worktree_venv.main_tree_venv_python(main / _DIST)).is_same(None)
     verdict, why = pycheck.analyze(_SOURCE, target)
-    assert verdict is None
-    assert "has no .venv/bin/python3" in why
+    That(verdict).is_same(None)
+    Having(why).contains("has no .venv/bin/python3")
     log = decoy / "log"
     _fake_venv(main / _DIST, log)
-    assert pycheck.analyze(_SOURCE, target) == (True, "")
-    assert log.exists()
+    That(pycheck.analyze(_SOURCE, target)).equals((True, ""))
+    needed(log.exists())
 
 
 def test_a_git_that_outlasts_its_bound_resolves_nothing_never_a_hang(
@@ -171,15 +172,15 @@ def test_a_git_that_outlasts_its_bound_resolves_nothing_never_a_hang(
 
     monkeypatch.setattr("shutil.which", fake_which)
     monkeypatch.setattr(worktree_venv, "_GIT_TIMEOUT_S", 0.2)
-    assert worktree_venv.main_tree_venv_python(decoy) is None
+    That(worktree_venv.main_tree_venv_python(decoy)).is_same(None)
 
 
 def test_a_directory_outside_any_repository_resolves_nothing(decoy: Path) -> None:
     """A plain directory, or a missing one, is not a worktree and yields None."""
     plain = decoy / "plain"
     plain.mkdir()
-    assert worktree_venv.main_tree_venv_python(plain) is None
-    assert worktree_venv.main_tree_venv_python(decoy / "absent") is None
+    That(worktree_venv.main_tree_venv_python(plain)).is_same(None)
+    That(worktree_venv.main_tree_venv_python(decoy / "absent")).is_same(None)
 
 
 def test_format_and_safe_fix_borrow_the_main_trees_interpreter_in_a_worktree(
@@ -192,9 +193,9 @@ def test_format_and_safe_fix_borrow_the_main_trees_interpreter_in_a_worktree(
     _fake_venv(main / _DIST, log)
     target = wt / _DIST / "src" / "mod.py"
     err = io.StringIO()
-    assert pycheck_format.format_text(target, _SOURCE, err) is not None
-    assert pycheck_clear.fix_text(target, _SOURCE, err) is not None
-    assert not err.getvalue()
+    present(pycheck_format.format_text(target, _SOURCE, err))
+    present(pycheck_clear.fix_text(target, _SOURCE, err))
+    holds(not err.getvalue())
     lines = log.read_text(encoding="utf-8").splitlines()
-    assert [line.split("|", 1)[1].split()[2] for line in lines] == ["format", "check"]
-    assert all(line.split("|", 1)[0] == str((wt / _DIST).resolve()) for line in lines)
+    That([line.split("|", 1)[1].split()[2] for line in lines]).equals(["format", "check"])
+    needed(all(line.split("|", 1)[0] == str((wt / _DIST).resolve()) for line in lines))

@@ -14,6 +14,8 @@ import os
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.hooks import admission, ratchet_pace, stackrun, stacksnap, traindrive
 from mikemol.hooks import commit_kata as ck
 from mikemol.hooks.trainjoin import Follower
@@ -172,10 +174,10 @@ def test_a_birth_does_not_land_over_a_file_the_group_before_it_landed(
     one = _paydown(root, (_BORN, "PEER\n"))
     train = [one, Follower("2", (birth,))]
     got = _verdicts(traindrive.drive(root, train, _seams(root, env, [row])))
-    assert got["1"].code == 0
-    assert got["2"].code != 0
-    assert "already exists at HEAD" in got["2"].text
-    assert _git(root, "show", f"HEAD:{_BORN}") == "PEER\n"
+    That(got["1"].code).equals(0)
+    That(got["2"].code).not_equals(0)
+    Having(got["2"].text).contains("already exists at HEAD")
+    That(_git(root, "show", f"HEAD:{_BORN}")).equals("PEER\n")
 
 
 def test_a_repin_does_not_undo_the_line_the_group_before_it_landed(
@@ -187,9 +189,9 @@ def test_a_repin_does_not_undo_the_line_the_group_before_it_landed(
     one = _paydown(root, (_TOML, _PY + _LINE))
     two = _repin(root, _PY.replace("gaaaaaaa", "gbbbbbbb"))
     got = _verdicts(traindrive.drive(root, [one, two], _seams(root, env)))
-    assert got["1"].code == 0
-    assert got["2"].code != 0
-    assert "real change" in _git(root, "show", f"HEAD:{_TOML}")
+    That(got["1"].code).equals(0)
+    That(got["2"].code).not_equals(0)
+    Having(_git(root, "show", f"HEAD:{_TOML}")).contains("real change")
 
 
 def test_a_clean_repin_of_the_text_the_group_before_it_landed_is_admitted(
@@ -201,9 +203,9 @@ def test_a_clean_repin_of_the_text_the_group_before_it_landed_is_admitted(
     one = _paydown(root, (_TOML, _PY + _LINE))
     two = _repin(root, (_PY + _LINE).replace("gaaaaaaa", "gbbbbbbb"))
     got = _verdicts(traindrive.drive(root, [one, two], _seams(root, env)))
-    assert got["1"].code == 0
-    assert got["2"].code == 0
-    assert "gbbbbbbb" in _git(root, "show", f"HEAD:{_TOML}")
+    That(got["1"].code).equals(0)
+    That(got["2"].code).equals(0)
+    Having(_git(root, "show", f"HEAD:{_TOML}")).contains("gbbbbbbb")
 
 
 def test_the_stack_seams_the_commit_builds_carry_the_pace_questions(
@@ -214,7 +216,7 @@ def test_the_stack_seams_the_commit_builds_carry_the_pace_questions(
     seams = ck.stack_seams(root, _env(tmp_path), ck.DEFAULT_TRAILER)
     plain = [stackrun.Item("W9", "plain", "", ("b.txt",))]
     paying = [stackrun.Item("W9", "pays", "", (_RATCHET,))]
-    assert seams.needs_admission(plain)
-    assert not seams.needs_admission(paying)
-    assert seams.landing_refusal(plain) is not None
-    assert seams.landing_refusal(paying) is None
+    needed(seams.needs_admission(plain))
+    holds(not seams.needs_admission(paying))
+    present(seams.landing_refusal(plain))
+    That(seams.landing_refusal(paying)).is_same(None)

@@ -6,6 +6,8 @@ import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from mikemol.expect import Having, That, present
+
 from mikemol.hooks import isolated, stackimports, stacksnap
 from mikemol.hooks.stacksnap import Frozen
 
@@ -34,52 +36,55 @@ def test_a_file_that_imports_a_module_only_a_later_entry_adds_is_a_finding() -> 
     """The W1520 shape: cli.py frozen first, watchdogcmd.py added last."""
     entries = [("W1", [_frozen(_CLI, "b1")]), ("W2", [_frozen(_NEW, "b2")])]
     got = stackimports.findings(entries, _blobs(b1="from pkg import watchdogcmd\n"), _never)
-    assert got == [
-        f"W1: {_CLI} imports {_NEW}, which no earlier entry or HEAD carries (entry 2 adds it)"
-    ]
+    That(got).equals(
+        [f"W1: {_CLI} imports {_NEW}, which no earlier entry or HEAD carries (entry 2 adds it)"]
+    )
 
 
 def test_modules_first_is_sound() -> None:
     """The same two files in the other order land in order."""
     entries = [("W1", [_frozen(_NEW, "b2")]), ("W2", [_frozen(_CLI, "b1")])]
-    assert stackimports.findings(entries, _blobs(b1="from pkg import watchdogcmd\n"), _never) == []
+    That(stackimports.findings(entries, _blobs(b1="from pkg import watchdogcmd\n"), _never)).equals(
+        []
+    )
 
 
 def test_a_module_in_head_is_not_a_finding() -> None:
     """HEAD already carries it, so the later entry only changes it."""
     entries = [("W1", [_frozen(_CLI, "b1")]), ("W2", [_frozen(_NEW, "b2")])]
     got = stackimports.findings(entries, _blobs(b1="from pkg import watchdogcmd\n"), _in(_NEW))
-    assert got == []
+    That(got).equals([])
 
 
 def test_the_same_entry_may_add_both() -> None:
     """One commit carries the importer and the module together."""
     entries = [("W1", [_frozen(_CLI, "b1"), _frozen(_NEW, "b2")])]
-    assert stackimports.findings(entries, _blobs(b1="from pkg import watchdogcmd\n"), _never) == []
+    That(stackimports.findings(entries, _blobs(b1="from pkg import watchdogcmd\n"), _never)).equals(
+        []
+    )
 
 
 def test_a_name_that_is_not_a_file_is_never_a_finding() -> None:
     """A class imported from the package is not a module the stack adds."""
     entries = [("W1", [_frozen(_CLI, "b1")]), ("W2", [_frozen(_NEW, "b2")])]
-    assert stackimports.findings(entries, _blobs(b1="from pkg import Thing\n"), _never) == []
+    That(stackimports.findings(entries, _blobs(b1="from pkg import Thing\n"), _never)).equals([])
 
 
 def test_the_from_module_and_plain_import_spellings_are_read() -> None:
     """Both a from-module import and a plain dotted import name the file."""
     entries = [("W1", [_frozen(_CLI, "b1")]), ("W2", [_frozen(_NEW, "b2")])]
     for text in ("from pkg.watchdogcmd import tick_line\n", "import pkg.watchdogcmd\n"):
-        assert len(stackimports.findings(entries, _blobs(b1=text), _never)) == 1
+        That(len(stackimports.findings(entries, _blobs(b1=text), _never))).equals(1)
 
 
 def test_an_import_from_another_package_is_ignored() -> None:
     """Only the file's own top-level package is judged."""
     entries = [("W1", [_frozen(_CLI, "b1")]), ("W2", [_frozen(_NEW, "b2")])]
-    assert (
+    That(
         stackimports.findings(
             entries, _blobs(b1="import os\nfrom other import watchdogcmd\n"), _never
         )
-        == []
-    )
+    ).equals([])
 
 
 def test_a_file_outside_src_a_deletion_and_unparsable_text_are_skipped() -> None:
@@ -89,13 +94,13 @@ def test_a_file_outside_src_a_deletion_and_unparsable_text_are_skipped() -> None
         ("W2", [_frozen(_NEW, "b2")]),
     ]
     blobs = _blobs(b1="from pkg import watchdogcmd\n", b3="def (\n")
-    assert stackimports.findings(entries, blobs, _never) == []
+    That(stackimports.findings(entries, blobs, _never)).equals([])
 
 
 def test_a_blob_that_cannot_be_read_is_skipped() -> None:
     """A missing object is the gate's to report."""
     entries = [("W1", [_frozen(_CLI, "gone")]), ("W2", [_frozen(_NEW, "b2")])]
-    assert stackimports.findings(entries, _blobs(), _never) == []
+    That(stackimports.findings(entries, _blobs(), _never)).equals([])
 
 
 class _Done:
@@ -129,14 +134,14 @@ def test_refusal_reads_the_snapshot_and_names_the_findings(tmp_path: Path) -> No
     stack, snap = _submitted(tmp_path, [("W1", _CLI), ("W2", _NEW)])
     run = _git({f"b-{_CLI}": "from pkg import watchdogcmd\n", f"b-{_NEW}": "x = 1\n"}, set())
     got = stackimports.refusal(tmp_path, stack, snap, run)
-    assert got is not None
-    assert "W1:" in got
-    assert _NEW in got
+    got = present(got)
+    Having(got).contains("W1:")
+    Having(got).contains(_NEW)
 
 
 def test_refusal_is_none_for_a_sound_order_or_no_snapshot(tmp_path: Path) -> None:
     """Modules first passes, and a stack with no snapshot is left to the gate."""
     stack, snap = _submitted(tmp_path, [("W1", _NEW), ("W2", _CLI)])
     run = _git({f"b-{_CLI}": "from pkg import watchdogcmd\n", f"b-{_NEW}": "x = 1\n"}, set())
-    assert stackimports.refusal(tmp_path, stack, snap, run) is None
-    assert stackimports.refusal(tmp_path, stack, "", run) is None
+    That(stackimports.refusal(tmp_path, stack, snap, run)).is_same(None)
+    That(stackimports.refusal(tmp_path, stack, "", run)).is_same(None)

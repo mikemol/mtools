@@ -10,6 +10,7 @@ from itertools import starmap
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.hooks import gen_warrants, runproc, warrant_crosscheck
 
@@ -66,7 +67,7 @@ def _run(root: Path, *flags: str) -> runproc.Result:
 def test_independent_orphans_name_the_warrants_whose_test_is_gone(tmp_path: Path) -> None:
     """The pairing check calls a warrant an orphan when no test defines the name it runs."""
     _repo(tmp_path, ["test_a"], [("test_a", _MODULE), ("test_gone", _MODULE)])
-    assert warrant_crosscheck.independent_orphans(tmp_path, _DIST) == {(_MODULE, "test_gone")}
+    That(warrant_crosscheck.independent_orphans(tmp_path, _DIST)).equals({(_MODULE, "test_gone")})
 
 
 def test_a_missing_checker_is_unverifiable_never_a_pass(tmp_path: Path) -> None:
@@ -99,18 +100,20 @@ def test_the_difference_names_every_pair_on_which_the_two_disagree() -> None:
     """Both directions are named: only the prune, and only the pairing check."""
     prune = {(_MODULE, "test_a"), (_MODULE, "test_b")}
     pairing = {(_MODULE, "test_b"), (_MODULE, "test_c")}
-    assert warrant_crosscheck.difference(prune, pairing) == [
-        f"ONLY --prune WOULD DROP {_MODULE}::test_a",
-        f"ONLY THE PAIRING CHECK CALLS ORPHAN {_MODULE}::test_c",
-    ]
-    assert not warrant_crosscheck.difference(prune, prune)
+    That(warrant_crosscheck.difference(prune, pairing)).equals(
+        [
+            f"ONLY --prune WOULD DROP {_MODULE}::test_a",
+            f"ONLY THE PAIRING CHECK CALLS ORPHAN {_MODULE}::test_c",
+        ]
+    )
+    holds(not warrant_crosscheck.difference(prune, prune))
 
 
 def test_would_drop_lists_each_stale_entry_with_its_key(tmp_path: Path) -> None:
     """Dry-run's list is the prune's own rule: (key, module, name) for each stale check."""
     bib = _repo(tmp_path, ["test_a"], [("test_a", _MODULE), ("test_gone", _MODULE)])
     found = gen_warrants.would_drop(tmp_path / _DIST, bib.read_text(encoding="utf-8"))
-    assert found == [("dist-test_gone", _MODULE, "test_gone")]
+    That(found).equals([("dist-test_gone", _MODULE, "test_gone")])
 
 
 def test_dry_run_lists_what_would_drop_changes_nothing_and_agrees(tmp_path: Path) -> None:
@@ -118,20 +121,20 @@ def test_dry_run_lists_what_would_drop_changes_nothing_and_agrees(tmp_path: Path
     bib = _repo(tmp_path, ["test_a"], [("test_a", _MODULE), ("test_gone", _MODULE)])
     before = bib.read_text(encoding="utf-8")
     done = _run(tmp_path, "--dry-run", _DIST, "m=sec")
-    assert done.returncode == 0
-    assert f"WOULD DROP dist-test_gone  {_MODULE}::test_gone" in done.stdout
-    assert "1 would drop; equal to the pairing check's orphan set" in done.stdout
-    assert bib.read_text(encoding="utf-8") == before
+    That(done.returncode).equals(0)
+    Having(done.stdout).contains(f"WOULD DROP dist-test_gone  {_MODULE}::test_gone")
+    Having(done.stdout).contains("1 would drop; equal to the pairing check's orphan set")
+    That(bib.read_text(encoding="utf-8")).equals(before)
 
 
 def test_prune_drops_the_stale_warrant_when_the_two_derivations_agree(tmp_path: Path) -> None:
     """The ordinary rename case: the stale warrant is removed and the live one kept."""
     bib = _repo(tmp_path, ["test_a"], [("test_a", _MODULE), ("test_gone", _MODULE)])
     done = _run(tmp_path, "--write", "--prune", _DIST, "m=sec")
-    assert done.returncode == 0
+    That(done.returncode).equals(0)
     kept = bib.read_text(encoding="utf-8")
-    assert "dist-test_a" in kept
-    assert "test_gone" not in kept
+    Having(kept).contains("dist-test_a")
+    Having(kept).lacks("test_gone")
 
 
 def _disagreement(root: Path) -> Path:
@@ -160,9 +163,9 @@ def test_prune_refuses_when_the_pairing_check_disagrees_and_writes_nothing(tmp_p
     bib = _disagreement(tmp_path)
     before = bib.read_text(encoding="utf-8")
     done = _run(tmp_path, "--write", "--prune", _DIST, "m=sec")
-    assert done.returncode == gen_warrants.EXIT_UNTRANSCRIBABLE
-    assert f"ONLY --prune WOULD DROP {_MODULE}::test_gone" in done.stderr
-    assert bib.read_text(encoding="utf-8") == before
+    That(done.returncode).equals(gen_warrants.EXIT_UNTRANSCRIBABLE)
+    Having(done.stderr).contains(f"ONLY --prune WOULD DROP {_MODULE}::test_gone")
+    That(bib.read_text(encoding="utf-8")).equals(before)
 
 
 def test_dry_run_reports_the_disagreement_and_exits_two(tmp_path: Path) -> None:
@@ -170,9 +173,9 @@ def test_dry_run_reports_the_disagreement_and_exits_two(tmp_path: Path) -> None:
     bib = _disagreement(tmp_path)
     before = bib.read_text(encoding="utf-8")
     done = _run(tmp_path, "--dry-run", _DIST, "m=sec")
-    assert done.returncode == gen_warrants.EXIT_UNTRANSCRIBABLE
-    assert "DISAGREES WITH the pairing check's orphan set" in done.stdout
-    assert bib.read_text(encoding="utf-8") == before
+    That(done.returncode).equals(gen_warrants.EXIT_UNTRANSCRIBABLE)
+    Having(done.stdout).contains("DISAGREES WITH the pairing check's orphan set")
+    That(bib.read_text(encoding="utf-8")).equals(before)
 
 
 def test_prune_without_the_checker_is_refused(tmp_path: Path) -> None:
@@ -181,6 +184,6 @@ def test_prune_without_the_checker_is_refused(tmp_path: Path) -> None:
     (tmp_path / warrant_crosscheck.SCRIPT).unlink()
     before = bib.read_text(encoding="utf-8")
     done = _run(tmp_path, "--write", "--prune", _DIST, "m=sec")
-    assert done.returncode == gen_warrants.EXIT_UNTRANSCRIBABLE
-    assert warrant_crosscheck.SCRIPT in done.stderr
-    assert bib.read_text(encoding="utf-8") == before
+    That(done.returncode).equals(gen_warrants.EXIT_UNTRANSCRIBABLE)
+    Having(done.stderr).contains(warrant_crosscheck.SCRIPT)
+    That(bib.read_text(encoding="utf-8")).equals(before)

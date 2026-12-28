@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from mikemol.expect import That
+from mikemol.expect import Having, That, holds, present
 
 from mikemol.hooks import commit_kata
 from mikemol.hooks.stackfreeze import SNAP_ENV
@@ -51,8 +51,8 @@ def test_a_path_the_freeze_would_drop_is_asked_first_and_over_the_freeze_tree(
     monkeypatch.setattr(commit_kata, "dropped_refusal", dropped)
     frozen = Path("/scratch/tree")
     said = commit_kata.submit_problem(_ROOT, _STACK, _ENV, frozen)
-    assert said == "W1: a would be left out"
-    assert seen == [frozen]
+    That(said).equals("W1: a would be left out")
+    That(seen).equals([frozen])
 
 
 def test_a_path_two_entries_name_is_asked_before_every_other_refusal(
@@ -69,14 +69,14 @@ def test_a_path_two_entries_name_is_asked_before_every_other_refusal(
     monkeypatch.setattr(commit_kata, "dropped_refusal", _says("W1: a would be left out"))
     monkeypatch.setattr(commit_kata, "freeze_refusal", freezing)
     said = commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)
-    assert said == "W2: b.py is already named by W1"
-    assert asked == [(_ROOT, _STACK)]
+    That(said).equals("W2: b.py is already named by W1")
+    That(asked).equals([(_ROOT, _STACK)])
 
 
 def test_a_stack_nothing_refuses_may_wait(monkeypatch: pytest.MonkeyPatch) -> None:
     """The control: all three refusals have nothing to say."""
     _set(monkeypatch, None, None, None)
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) is None
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).is_same(None)
 
 
 def test_the_slow_grid_refusal_is_asked_last_and_speaks_when_the_others_do_not(
@@ -84,15 +84,15 @@ def test_the_slow_grid_refusal_is_asked_last_and_speaks_when_the_others_do_not(
 ) -> None:
     """With imports and build files in order, the grid's finding is the stack's problem."""
     _set(monkeypatch, None, None, "hooks grid is past half")
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "hooks grid is past half"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals("hooks grid is past half")
 
 
 def test_an_earlier_refusal_wins_over_a_later_one(monkeypatch: pytest.MonkeyPatch) -> None:
     """The import problem is reported before the build file's, and both before the grid's."""
     _set(monkeypatch, "imports", "build", "grid")
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "imports"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals("imports")
     _set(monkeypatch, None, "build", "grid")
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "build"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals("build")
 
 
 def test_an_entry_that_changes_nothing_is_the_stacks_problem_after_the_imports(
@@ -101,9 +101,9 @@ def test_an_entry_that_changes_nothing_is_the_stacks_problem_after_the_imports(
     """W2346: an empty entry is refused; the import finding still comes first."""
     _set(monkeypatch, None, None, None)
     monkeypatch.setattr(commit_kata, "_empty_refusal", _says("entry 1 changes nothing"))
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "entry 1 changes nothing"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals("entry 1 changes nothing")
     _set(monkeypatch, "imports", None, None)
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "imports"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals("imports")
 
 
 def test_an_off_round_stack_is_not_refused_by_the_round_and_its_retro_is_filed_once_it_may_wait(
@@ -117,11 +117,11 @@ def test_an_off_round_stack_is_not_refused_by_the_round_and_its_retro_is_filed_o
 
     _set(monkeypatch, None, None, "grid")
     monkeypatch.setattr(commit_kata, "_round_retro", retro)
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "grid"
-    assert not asked
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals("grid")
+    holds(not asked)
     monkeypatch.setattr(commit_kata, "_shard_refusal", _says(None))
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) is None
-    assert asked == [(_ROOT, frozenset())]
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).is_same(None)
+    That(asked).equals([(_ROOT, frozenset())])
 
 
 def test_a_stack_whose_retro_card_was_not_filed_is_refused_with_the_cause(
@@ -142,9 +142,11 @@ def test_the_paydown_pace_is_asked_after_the_grid_and_before_the_test_run(
     _set(monkeypatch, None, None, None)
     monkeypatch.setattr(commit_kata, "_pace_refusal", _says("behind its ratchet paydown"))
     monkeypatch.setattr(commit_kata, "_test_refusal", _says("tests fail"))
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "behind its ratchet paydown"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals(
+        "behind its ratchet paydown"
+    )
     _set(monkeypatch, None, None, "grid")
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "grid"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals("grid")
 
 
 def test_a_stacks_own_failing_test_is_asked_after_the_cheap_refusals(
@@ -153,9 +155,9 @@ def test_a_stacks_own_failing_test_is_asked_after_the_cheap_refusals(
     """W2055: the sandbox test run is last, because it runs bazel; an earlier finding wins."""
     _set(monkeypatch, None, None, None)
     monkeypatch.setattr(commit_kata, "_test_refusal", _says("//hooks:test_x fails"))
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "//hooks:test_x fails"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals("//hooks:test_x fails")
     _set(monkeypatch, None, None, "grid")
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "grid"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals("grid")
 
 
 def test_the_stacks_own_tests_run_over_the_freeze_tree_not_the_live_checkout(
@@ -175,9 +177,9 @@ def test_the_stacks_own_tests_run_over_the_freeze_tree_not_the_live_checkout(
     _set(monkeypatch, None, None, None)
     monkeypatch.setattr(commit_kata, "_test_refusal", record)
     frozen = Path("/scratch/tree")
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, frozen) is None
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) is None
-    assert seen == [frozen, _ROOT]
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, frozen)).is_same(None)
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).is_same(None)
+    That(seen).equals([frozen, _ROOT])
 
 
 def test_a_failing_test_in_the_freeze_tree_still_refuses_the_stack(
@@ -191,7 +193,7 @@ def test_a_failing_test_in_the_freeze_tree_still_refuses_the_stack(
 
     _set(monkeypatch, None, None, None)
     monkeypatch.setattr(commit_kata, "_test_refusal", judge)
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, frozen) == "//hooks:test_new fails"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, frozen)).equals("//hooks:test_new fails")
 
 
 def test_a_file_shared_with_a_stack_ahead_is_refused_after_the_build_files_before_the_grid(
@@ -207,12 +209,12 @@ def test_a_file_shared_with_a_stack_ahead_is_refused_after_the_build_files_befor
     _set(monkeypatch, None, None, "grid")
     monkeypatch.setattr(commit_kata, "_unbuilt_on", unbuilt)
     said = commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)
-    assert said is not None
-    assert "hooks/warrants.bib" in said
-    assert "--freeze-from" in said
-    assert seen == ["snap"]
+    said = present(said)
+    Having(said).contains("hooks/warrants.bib")
+    Having(said).contains("--freeze-from")
+    That(seen).equals(["snap"])
     _set(monkeypatch, None, "build", "grid")
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "build"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals("build")
 
 
 def test_a_stack_sharing_nothing_with_a_stack_ahead_goes_on_to_the_grid(
@@ -225,7 +227,7 @@ def test_a_stack_sharing_nothing_with_a_stack_ahead_goes_on_to_the_grid(
 
     _set(monkeypatch, None, None, "grid")
     monkeypatch.setattr(commit_kata, "_unbuilt_on", nothing)
-    assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "grid"
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals("grid")
 
 
 def test_the_round_retro_is_handed_the_waypoints_the_stack_carries(
@@ -238,9 +240,9 @@ def test_the_round_retro_is_handed_the_waypoints_the_stack_carries(
     ]
     stack = tmp_path / "stack.json"
     stack.write_text(json.dumps(entries), encoding="utf-8")
-    assert commit_kata.stack_cards(stack) == frozenset({"W1", "W2"})
+    That(commit_kata.stack_cards(stack)).equals(frozenset({"W1", "W2"}))
     stack.write_text("not json", encoding="utf-8")
-    assert commit_kata.stack_cards(stack) == frozenset()
+    That(commit_kata.stack_cards(stack)).equals(frozenset())
     asked: list[frozenset[str]] = []
 
     def retro(_root: Path, cards: frozenset[str]) -> None:
@@ -249,5 +251,5 @@ def test_the_round_retro_is_handed_the_waypoints_the_stack_carries(
     _set(monkeypatch, None, None, None)
     monkeypatch.setattr(commit_kata, "_round_retro", retro)
     stack.write_text(json.dumps(entries), encoding="utf-8")
-    assert commit_kata.submit_problem(_ROOT, stack, _ENV, _ROOT) is None
-    assert asked == [frozenset({"W1", "W2"})]
+    That(commit_kata.submit_problem(_ROOT, stack, _ENV, _ROOT)).is_same(None)
+    That(asked).equals([frozenset({"W1", "W2"})])

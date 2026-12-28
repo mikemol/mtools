@@ -18,6 +18,8 @@ import tarfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.hooks import revendor, wheel
 
 if TYPE_CHECKING:
@@ -93,28 +95,28 @@ def test_a_checkout_builds_every_dist_and_prints_a_json_line_each(
 ) -> None:
     """The control: one record per dist in the order named, the sha256 of the file written."""
     out = tmp_path / "out"
-    assert wheel.main(_args(out, "--mtools", str(tmp_path)), _Tools()) == 0
-    assert capsys.readouterr().out.splitlines() == [_line(out, d) for d in DISTS]
+    That(wheel.main(_args(out, "--mtools", str(tmp_path)), _Tools())).equals(0)
+    That(capsys.readouterr().out.splitlines()).equals([_line(out, d) for d in DISTS])
     built = (out / revendor.wheel_name("atomicwrite", SHORT)).read_text(encoding="utf-8")
-    assert f'version = "0.1.0+g{SHORT}"' in built
+    Having(built).contains(f'version = "0.1.0+g{SHORT}"')
 
 
 def test_the_build_runs_at_the_fixed_epoch_on_a_tree_stamped_with_it(tmp_path: Path) -> None:
     """The inputs that make the bytes depend on neither the clock nor the archive."""
     tools = _Tools()
-    assert wheel.main(_args(tmp_path / "out", "--mtools", str(tmp_path)), tools) == 0
+    That(wheel.main(_args(tmp_path / "out", "--mtools", str(tmp_path)), tools)).equals(0)
     builds = [c for c in tools.calls if c[0] == "env"]
-    assert all(f"SOURCE_DATE_EPOCH={wheel.EPOCH}" in c for c in builds)
-    assert tools.mtimes == [float(wheel.EPOCH)] * len(DISTS)
+    needed(all(f"SOURCE_DATE_EPOCH={wheel.EPOCH}" in c for c in builds))
+    That(tools.mtimes).equals([float(wheel.EPOCH)] * len(DISTS))
 
 
 def test_an_unpacked_tree_is_built_without_git_and_never_edited(tmp_path: Path) -> None:
     """--src copies the dists, so the caller's tree keeps its version and no git runs."""
     tree = _tree(tmp_path / "tree")
     tools = _Tools()
-    assert wheel.main(_args(tmp_path / "out", "--src", str(tree)), tools) == 0
-    assert (tree / "importdag" / "pyproject.toml").read_text(encoding="utf-8") == BASE
-    assert not any(c[0] == "git" for c in tools.calls)
+    That(wheel.main(_args(tmp_path / "out", "--src", str(tree)), tools)).equals(0)
+    That((tree / "importdag" / "pyproject.toml").read_text(encoding="utf-8")).equals(BASE)
+    holds(not any(c[0] == "git" for c in tools.calls))
 
 
 def test_a_dist_missing_from_the_tree_is_a_failure_naming_it(
@@ -123,8 +125,8 @@ def test_a_dist_missing_from_the_tree_is_a_failure_naming_it(
     """Exit 1 and the dist named, with nothing built."""
     tree = _tree(tmp_path / "tree")
     (tree / "importdag" / "pyproject.toml").unlink()
-    assert wheel.main(_args(tmp_path / "out", "--src", str(tree)), _Tools()) == 1
-    assert "importdag/pyproject.toml is not in" in capsys.readouterr().err
+    That(wheel.main(_args(tmp_path / "out", "--src", str(tree)), _Tools())).equals(1)
+    Having(capsys.readouterr().err).contains("importdag/pyproject.toml is not in")
 
 
 def test_a_failed_build_is_exit_one_with_the_dist_named(
@@ -133,9 +135,9 @@ def test_a_failed_build_is_exit_one_with_the_dist_named(
     """The failure line names the step, the dist and the exit, and prints no record."""
     code = wheel.main(_args(tmp_path / "out", "--mtools", str(tmp_path)), _Tools(fail_build=True))
     captured = capsys.readouterr()
-    assert code == 1
-    assert "uv build atomicwrite failed (exit 3)" in captured.err
-    assert not captured.out
+    That(code).equals(1)
+    Having(captured.err).contains("uv build atomicwrite failed (exit 3)")
+    holds(not captured.out)
 
 
 def test_a_build_that_exits_zero_and_leaves_no_wheel_is_a_failure_not_a_pass(
@@ -144,9 +146,9 @@ def test_a_build_that_exits_zero_and_leaves_no_wheel_is_a_failure_not_a_pass(
     """Exit 1, the missing wheel named, and no record printed for a dist that has none."""
     code = wheel.main(_args(tmp_path / "out", "--mtools", str(tmp_path)), _Tools(no_wheel=True))
     captured = capsys.readouterr()
-    assert code == 1
-    assert "a built wheel is missing from the output directory" in captured.err
-    assert not captured.out
+    That(code).equals(1)
+    Having(captured.err).contains("a built wheel is missing from the output directory")
+    holds(not captured.out)
 
 
 def test_usage_refusals_exit_two_and_build_nothing(tmp_path: Path) -> None:
@@ -161,17 +163,17 @@ def test_usage_refusals_exit_two_and_build_nothing(tmp_path: Path) -> None:
         [*DISTS, "--sha", SHA, "--out", out, "--mtools", "m", "--src", "s"],
         [*DISTS, "--sha", SHA, "--out", out, "--bogus"],
     ]
-    assert [wheel.main(args, tools) for args in refused] == [wheel.EXIT_USAGE] * len(refused)
-    assert tools.calls == []
-    assert not Path(out).exists()
+    That([wheel.main(args, tools) for args in refused]).equals([wheel.EXIT_USAGE] * len(refused))
+    That(tools.calls).equals([])
+    holds(not Path(out).exists())
 
 
 def test_describe_leaves_an_empty_record_for_a_wheel_that_is_not_there(tmp_path: Path) -> None:
     """A missing wheel is an empty record, which main turns into a failure."""
     (tmp_path / revendor.wheel_name("atomicwrite", SHORT)).write_text("x", encoding="utf-8")
     records = wheel.describe(tmp_path, DISTS, SHORT)
-    assert records[0]["dist"] == "atomicwrite"
-    assert records[1] == {}
+    That(records[0]["dist"]).equals("atomicwrite")
+    That(records[1]).equals({})
 
 
 def test_a_relative_out_and_mtools_reach_the_build_as_absolute_paths(
@@ -185,22 +187,22 @@ def test_a_relative_out_and_mtools_reach_the_build_as_absolute_paths(
     monkeypatch.chdir(tmp_path)
     (tmp_path / "m").mkdir()
     tools = _Tools()
-    assert wheel.main([*DISTS, "--sha", SHA, "--out", "out", "--mtools", "m"], tools) == 0
+    That(wheel.main([*DISTS, "--sha", SHA, "--out", "out", "--mtools", "m"], tools)).equals(0)
     builds = [c for c in tools.calls if c[0] == "env"]
     staged = {Path(c[c.index("--out-dir") + 1]) for c in builds}
-    assert all(path.is_absolute() for path in staged)
-    assert (tmp_path / "out" / revendor.wheel_name("atomicwrite", SHORT)).is_file()
+    needed(all(path.is_absolute() for path in staged))
+    needed((tmp_path / "out" / revendor.wheel_name("atomicwrite", SHORT)).is_file())
     archive = next(c for c in tools.calls if c[0] == "git")
-    assert archive[2] == str(tmp_path / "m")
+    That(archive[2]).equals(str(tmp_path / "m"))
 
 
 def test_the_caller_gets_the_wheels_and_never_uvs_gitignore(tmp_path: Path) -> None:
     """W1042: the build runs in a temp directory, so no `.gitignore` of `*` reaches the output."""
     out = tmp_path / "vendor" / "wheels"
-    assert wheel.main(_args(out, "--mtools", str(tmp_path)), _Tools()) == 0
+    That(wheel.main(_args(out, "--mtools", str(tmp_path)), _Tools())).equals(0)
     names = sorted(path.name for path in out.iterdir())
-    assert names == sorted(revendor.wheel_name(dist, SHORT) for dist in DISTS)
-    assert not (out / ".gitignore").exists()
+    That(names).equals(sorted(revendor.wheel_name(dist, SHORT) for dist in DISTS))
+    holds(not (out / ".gitignore").exists())
 
 
 def test_an_existing_output_directory_keeps_its_own_files(tmp_path: Path) -> None:
@@ -208,5 +210,5 @@ def test_an_existing_output_directory_keeps_its_own_files(tmp_path: Path) -> Non
     out = tmp_path / "out"
     out.mkdir()
     (out / "keep.txt").write_text("mine", encoding="utf-8")
-    assert wheel.main(_args(out, "--mtools", str(tmp_path)), _Tools()) == 0
-    assert (out / "keep.txt").read_text(encoding="utf-8") == "mine"
+    That(wheel.main(_args(out, "--mtools", str(tmp_path)), _Tools())).equals(0)
+    That((out / "keep.txt").read_text(encoding="utf-8")).equals("mine")

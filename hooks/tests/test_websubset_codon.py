@@ -8,6 +8,8 @@ a bare `@dataclass`, `except A:`, `*args` beside keyword-only parameters, and `i
 
 from __future__ import annotations
 
+from mikemol.expect import Having, holds
+
 from mikemol.hooks import websubset
 
 _PLANTS: dict[str, str] = {
@@ -59,10 +61,10 @@ def _rules(source: str, target: str) -> set[str]:
 def test_each_codon_rule_fires_on_its_plant_for_codon_and_not_for_py2many() -> None:
     """Every plant is found by the codon target under its own id, and py2many reports nothing."""
     for rule, source in _PLANTS.items():
-        assert rule in _rules(source, "codon")
-        assert not _rules(source, "py2many")
+        Having(_rules(source, "codon")).contains(rule)
+        holds(not _rules(source, "py2many"))
 
 
 def test_the_nearest_accepted_shapes_raise_no_codon_rule() -> None:
     """Bare `@dataclass`, `except A`, `*rest` beside keyword-only, and `import typing` are clean."""
-    assert not _rules(_CLEAN, "codon") - websubset.RULES["py2many"]
+    holds(not _rules(_CLEAN, "codon") - websubset.RULES["py2many"])

@@ -22,6 +22,8 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, needed
+
 from mikemol.hooks import stackgraph
 from mikemol.hooks.runproc import run_process
 
@@ -64,7 +66,7 @@ def _dist(snapshot: Path, name: str, *packages: str, graph: bool = True) -> None
 def test_a_dist_that_commits_no_graph_is_not_asked_for_the_generator(tmp_path: Path) -> None:
     """Estate's layout: no `graph.json`, so nothing is refused for lacking the generator."""
     _dist(tmp_path, "plain", "plain", graph=False)
-    assert stackgraph.real_graph()(tmp_path, ["plain"]) == []
+    That(stackgraph.real_graph()(tmp_path, ["plain"])).equals([])
 
 
 def test_a_dist_with_a_graph_and_no_generator_in_the_snapshot_refuses_naming_it(
@@ -73,9 +75,9 @@ def test_a_dist_with_a_graph_and_no_generator_in_the_snapshot_refuses_naming_it(
     """A tip that commits a graph and holds no generator cannot be judged, and says so."""
     _dist(tmp_path, "fence", "fence")
     (problem,) = stackgraph.real_graph()(tmp_path, ["fence"])
-    assert problem.startswith("fence: ")
-    assert "importdag" in problem
-    assert "missing" in problem
+    needed(problem.startswith("fence: "))
+    Having(problem).contains("importdag")
+    Having(problem).contains("missing")
 
 
 def test_a_stale_graph_is_named_by_its_dist_and_a_fresh_one_is_silent(tmp_path: Path) -> None:
@@ -84,9 +86,9 @@ def test_a_stale_graph_is_named_by_its_dist_and_a_fresh_one_is_silent(tmp_path: 
     _dist(snapshot, "hooks", "hooks")
     _generator(snapshot, "print('graph.json and dag.bzl are fresh')")
     lint = stackgraph.real_graph()
-    assert lint(snapshot, ["hooks"]) == []
+    That(lint(snapshot, ["hooks"])).equals([])
     _generator(snapshot, _BY_DIST.format(names="{'hooks'}"))
-    assert lint(snapshot, ["hooks"]) == ["hooks: " + _STALE.format(dist="hooks")]
+    That(lint(snapshot, ["hooks"])).equals(["hooks: " + _STALE.format(dist="hooks")])
 
 
 def test_a_generator_that_dies_without_a_word_still_refuses(tmp_path: Path) -> None:
@@ -94,9 +96,9 @@ def test_a_generator_that_dies_without_a_word_still_refuses(tmp_path: Path) -> N
     snapshot = tmp_path / "tree"
     _dist(snapshot, "hooks", "hooks")
     _generator(snapshot, "import sys\nsys.exit(3)")
-    assert stackgraph.real_graph()(snapshot, ["hooks"]) == [
-        "hooks: graph --check exited 3 with no output"
-    ]
+    That(stackgraph.real_graph()(snapshot, ["hooks"])).equals(
+        ["hooks: graph --check exited 3 with no output"]
+    )
 
 
 def test_the_generator_runs_on_the_snapshot_dist_with_the_package_its_source_names(
@@ -108,16 +110,10 @@ def test_the_generator_runs_on_the_snapshot_dist_with_the_package_its_source_nam
     seen = tmp_path / "seen.txt"
     record = f"open({str(seen)!r}, 'w').write('\\n'.join([*sys.argv[1:], os.getcwd()]))"
     _generator(snapshot, f"import os, sys\n{record}")
-    assert stackgraph.real_graph()(snapshot, ["fence"]) == []
+    That(stackgraph.real_graph()(snapshot, ["fence"])).equals([])
     *argv, cwd = seen.read_text(encoding="utf-8").splitlines()
-    assert argv == [
-        "--check",
-        "--dist",
-        str(snapshot / "fence"),
-        "--package",
-        "mikemol.fence",
-    ]
-    assert cwd == str(snapshot)
+    That(argv).equals(["--check", "--dist", str(snapshot / "fence"), "--package", "mikemol.fence"])
+    That(cwd).equals(str(snapshot))
 
 
 def test_a_dist_whose_package_cannot_be_named_refuses_by_name(tmp_path: Path) -> None:
@@ -127,10 +123,10 @@ def test_a_dist_whose_package_cannot_be_named_refuses_by_name(tmp_path: Path) ->
     _dist(snapshot, "two", "a", "b")
     _dist(snapshot, "none")
     two, none = stackgraph.real_graph()(snapshot, ["two", "none"])
-    assert two.startswith("two: ")
-    assert none.startswith("none: ")
-    assert "package" in two
-    assert "package" in none
+    needed(two.startswith("two: "))
+    needed(none.startswith("none: "))
+    Having(two).contains("package")
+    Having(none).contains("package")
 
 
 def test_each_dist_is_judged_alone_and_a_clean_one_does_not_hide_a_stale_one(
@@ -141,9 +137,9 @@ def test_each_dist_is_judged_alone_and_a_clean_one_does_not_hide_a_stale_one(
     _dist(snapshot, "hooks", "hooks")
     _dist(snapshot, "fence", "fence")
     _generator(snapshot, _BY_DIST.format(names="{'hooks'}"))
-    assert stackgraph.real_graph()(snapshot, ["fence", "hooks"]) == [
-        "hooks: " + _STALE.format(dist="hooks")
-    ]
+    That(stackgraph.real_graph()(snapshot, ["fence", "hooks"])).equals(
+        ["hooks: " + _STALE.format(dist="hooks")]
+    )
 
 
 def test_the_snapshots_generator_wins_over_one_the_checkout_has_on_the_path(
@@ -156,7 +152,9 @@ def test_the_snapshots_generator_wins_over_one_the_checkout_has_on_the_path(
     _generator(snapshot, _BY_DIST.format(names="{'hooks'}"))
     _generator(checkout, "print('graph.json and dag.bzl are fresh')")
     monkeypatch.setenv("PYTHONPATH", str(checkout / "importdag" / "src"))
-    assert stackgraph.real_graph()(snapshot, ["hooks"]) == ["hooks: " + _STALE.format(dist="hooks")]
+    That(stackgraph.real_graph()(snapshot, ["hooks"])).equals(
+        ["hooks: " + _STALE.format(dist="hooks")]
+    )
 
 
 def test_a_regular_mikemol_package_on_the_callers_path_does_not_hide_the_snapshots_generator(
@@ -170,7 +168,9 @@ def test_a_regular_mikemol_package_on_the_callers_path_does_not_hide_the_snapsho
     _dist(snapshot, "hooks", "hooks")
     _generator(snapshot, _BY_DIST.format(names="{'hooks'}"))
     monkeypatch.setenv("PYTHONPATH", str(decoy.parent))
-    assert stackgraph.real_graph()(snapshot, ["hooks"]) == ["hooks: " + _STALE.format(dist="hooks")]
+    That(stackgraph.real_graph()(snapshot, ["hooks"])).equals(
+        ["hooks: " + _STALE.format(dist="hooks")]
+    )
 
 
 def _interpreter_whose_site_holds_a_regular_mikemol(root: Path) -> Path:
@@ -207,10 +207,12 @@ def test_a_regular_mikemol_in_the_child_interpreters_own_site_does_not_hide_the_
     _generator(snapshot, _BY_DIST.format(names="{'hooks'}"))
     staged = {"PYTHONPATH": str(snapshot / "importdag" / "src")}
     code, said = run_process([str(python), "-m", "mikemol.importdag.graph"], snapshot, staged)
-    assert code != 0
-    assert "No module named 'mikemol.importdag'" in said
+    That(code).not_equals(0)
+    Having(said).contains("No module named 'mikemol.importdag'")
     monkeypatch.setattr(sys, "executable", str(python))
-    assert stackgraph.real_graph()(snapshot, ["hooks"]) == ["hooks: " + _STALE.format(dist="hooks")]
+    That(stackgraph.real_graph()(snapshot, ["hooks"])).equals(
+        ["hooks: " + _STALE.format(dist="hooks")]
+    )
 
 
 def test_a_stack_that_changes_the_generator_has_every_committed_graph_judged(
@@ -223,10 +225,9 @@ def test_a_stack_that_changes_the_generator_has_every_committed_graph_judged(
     _dist(snapshot, "importdag", "importdag", graph=False)
     _dist(snapshot, "notes", graph=False)
     _generator(snapshot, _BY_DIST.format(names="{'hooks', 'fence'}"))
-    assert stackgraph.real_graph()(snapshot, ["importdag"]) == [
-        "fence: " + _STALE.format(dist="fence"),
-        "hooks: " + _STALE.format(dist="hooks"),
-    ]
+    That(stackgraph.real_graph()(snapshot, ["importdag"])).equals(
+        ["fence: " + _STALE.format(dist="fence"), "hooks: " + _STALE.format(dist="hooks")]
+    )
 
 
 def test_a_stack_that_changes_a_dist_the_generator_names_has_every_graph_judged(
@@ -244,9 +245,9 @@ def test_a_stack_that_changes_a_dist_the_generator_names_has_every_graph_judged(
         _BY_DIST.format(names="{'hooks'}"),
         '[tool.uv.sources]\nmikemol-atomicwrite = { path = "../atomicwrite" }\n',
     )
-    assert stackgraph.real_graph()(snapshot, ["atomicwrite"]) == [
-        "hooks: " + _STALE.format(dist="hooks")
-    ]
+    That(stackgraph.real_graph()(snapshot, ["atomicwrite"])).equals(
+        ["hooks: " + _STALE.format(dist="hooks")]
+    )
 
 
 def test_a_stack_that_leaves_the_generator_alone_judges_only_the_dists_it_touches(
@@ -257,4 +258,4 @@ def test_a_stack_that_leaves_the_generator_alone_judges_only_the_dists_it_touche
     _dist(snapshot, "hooks", "hooks")
     _dist(snapshot, "fence", "fence")
     _generator(snapshot, _BY_DIST.format(names="{'hooks'}"))
-    assert stackgraph.real_graph()(snapshot, ["fence"]) == []
+    That(stackgraph.real_graph()(snapshot, ["fence"])).equals([])

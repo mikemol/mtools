@@ -18,6 +18,7 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.hooks import vlogrecord, vlogship
 
@@ -118,13 +119,15 @@ def test_lines_are_spooled_to_a_file_named_for_the_sorted_stream_keys(tmp_path: 
     _ship(config, ['{"message": "a", "sha": "1"}', "", "plain text"])
     _ship(config, ['{"message": "b"}'], {"zone": "x"})
     names = sorted(p.name for p in (tmp_path / "spool").glob("vlog-*.spool"))
-    assert names == sorted([vlogship.spool_name(["repo", "tool"]), vlogship.spool_name(["zone"])])
+    That(names).equals(
+        sorted([vlogship.spool_name(["repo", "tool"]), vlogship.spool_name(["zone"])])
+    )
     first = (tmp_path / "spool" / vlogship.spool_name(["tool", "repo"])).read_text(encoding="utf-8")
     records = [_doc(line) for line in first.splitlines()]
-    assert [r["_msg"] for r in records] == ["a", "plain text"]
-    assert records[0]["sha"] == "1"
-    assert records[1]["parse_failure"] == "not-json"
-    assert records[0]["repo"] == "mtools"
+    That([r["_msg"] for r in records]).equals(["a", "plain text"])
+    That(records[0]["sha"]).equals("1")
+    That(records[1]["parse_failure"]).equals("not-json")
+    That(records[0]["repo"]).equals("mtools")
 
 
 def test_a_drain_posts_each_spool_with_its_own_stream_fields_and_empties_it(
@@ -135,10 +138,10 @@ def test_a_drain_posts_each_spool_with_its_own_stream_fields_and_empties_it(
         config = _config(tmp_path, server.server_address)
         _ship(config, ['{"message": "a"}', '{"message": "b"}'])
         got = vlogship.drain_all(config, resolver=_resolver)
-    assert (got.sent, got.left, got.reason) == (_TWO, 0, "")
+    That((got.sent, got.left, got.reason)).equals((_TWO, 0, ""))
     path, body = server.seen[0]
-    assert "_stream_fields=repo,tool" in path
-    assert [_doc(line)["_msg"] for line in body.decode().splitlines()] == ["a", "b"]
+    Having(path).contains("_stream_fields=repo,tool")
+    That([_doc(line)["_msg"] for line in body.decode().splitlines()]).equals(["a", "b"])
 
 
 def test_a_refusing_ingest_leaves_the_spool_and_a_restart_replays_it_in_order(
@@ -149,13 +152,13 @@ def test_a_refusing_ingest_leaves_the_spool_and_a_restart_replays_it_in_order(
         config = _config(tmp_path, server.server_address)
         _ship(config, ['{"message": "a"}', '{"message": "b"}'])
         refused = vlogship.drain_all(config, resolver=_resolver)
-        assert (refused.sent, refused.left) == (0, _TWO)
-        assert str(_REFUSED) in refused.reason
+        That((refused.sent, refused.left)).equals((0, _TWO))
+        Having(refused.reason).contains(str(_REFUSED))
         server.status = _ACCEPTED
         replayed = vlogship.drain_all(config, resolver=_resolver)
-    assert (replayed.sent, replayed.left) == (_TWO, 0)
+    That((replayed.sent, replayed.left)).equals((_TWO, 0))
     last_body = server.seen[-1][1].decode().splitlines()
-    assert [_doc(line)["_msg"] for line in last_body] == ["a", "b"]
+    That([_doc(line)["_msg"] for line in last_body]).equals(["a", "b"])
 
 
 def test_a_listener_on_the_same_port_of_the_other_loopback_family_cannot_answer(
@@ -186,7 +189,7 @@ def test_a_listener_on_the_same_port_of_the_other_loopback_family_cannot_answer(
             foreign.shutdown(socket.SHUT_RDWR)
             foreign.close()
             answering.join()
-    assert str(_REFUSED) in refused.reason
+    Having(refused.reason).contains(str(_REFUSED))
 
 
 def _garble(listener: socket.socket) -> None:
@@ -206,12 +209,12 @@ def test_no_service_or_an_unresolved_name_leaves_the_spool_and_says_no_destinati
     unnamed = vlogship.Config(tmp_path / "spool", None, (), 1000, 1 << 20)
     _ship(unnamed, ['{"message": "a"}'])
     first = vlogship.drain_all(unnamed, resolver=_resolver)
-    assert (first.sent, first.left) == (0, 1)
-    assert "no destination" in first.reason
+    That((first.sent, first.left)).equals((0, 1))
+    Having(first.reason).contains("no destination")
     blank = _config(tmp_path)
     second = vlogship.drain_all(blank, resolver=_resolver)
-    assert (second.sent, second.left) == (0, 1)
-    assert "no destination" in second.reason
+    That((second.sent, second.left)).equals((0, 1))
+    Having(second.reason).contains("no destination")
 
 
 def _holding(tmp_path: Path, max_lines: int) -> vlogship.Config:
@@ -233,7 +236,7 @@ def test_hold_spools_what_fits_reports_the_rest_and_counts_input_lines_consumed(
 ) -> None:
     """Five lines with a blank, room for two: a and b go, c and d are held, three were consumed."""
     got = _held(_holding(tmp_path, _TWO), ["a", "", "b", "c", "d"])
-    assert (got.spooled, got.dropped, got.held, got.consumed) == (_TWO, 0, _TWO, 3)
+    That((got.spooled, got.dropped, got.held, got.consumed)).equals((_TWO, 0, _TWO, 3))
     spool = vlogship.spool_for(_holding(tmp_path, _TWO), list(_STREAMS))
     kept: list[str] = []
 
@@ -242,7 +245,7 @@ def test_hold_spools_what_fits_reports_the_rest_and_counts_input_lines_consumed(
         return True
 
     spool.drain(take)
-    assert [_doc(line)["_msg"] for line in kept] == ["a", "b"]
+    That([_doc(line)["_msg"] for line in kept]).equals(["a", "b"])
 
 
 def _source_config(tmp_path: Path, source: str, cap: int) -> vlogship.Config:
@@ -273,14 +276,16 @@ def test_a_volume_source_at_its_cap_does_not_starve_a_small_one(tmp_path: Path) 
     small = _source_config(tmp_path, "small", cap)
     flood = _ship_source(big, [f"l{n}" for n in range(flood_lines)], streams)
     few = _ship_source(small, ["a", "b"], {**streams, "stream": "small"})
-    assert (flood.spooled, flood.held) == (cap, flood_lines - cap)
-    assert (few.spooled, few.held) == (_TWO, 0)
+    That((flood.spooled, flood.held)).equals((cap, flood_lines - cap))
+    That((few.spooled, few.held)).equals((_TWO, 0))
     names = sorted(p.name for p in (tmp_path / "spool").glob("vlog-*.spool"))
-    assert names == sorted(
-        [
-            vlogship.spool_name(list(streams), "volume"),
-            vlogship.spool_name(list(streams), "small"),
-        ]
+    That(names).equals(
+        sorted(
+            [
+                vlogship.spool_name(list(streams), "volume"),
+                vlogship.spool_name(list(streams), "small"),
+            ]
+        )
     )
 
 
@@ -288,17 +293,17 @@ def test_the_source_is_in_the_name_but_not_in_the_keys(tmp_path: Path) -> None:
     """`keys_of` reads the keys back whatever the source, and an `@` in a name stays a name."""
     plain = vlogship.spool_name(["tool", "repo"])
     named = vlogship.spool_name(["tool", "repo"], "a@b,c")
-    assert plain != named
-    assert vlogship.keys_of(named) == ["repo", "tool"] == vlogship.keys_of(plain)
-    assert named.count("@") == 1
+    That(plain).not_equals(named)
+    holds(vlogship.keys_of(named) == ["repo", "tool"] == vlogship.keys_of(plain))
+    That(named.count("@")).equals(1)
     opened = vlogship.spool_for(_source_config(tmp_path, "a@b,c", 1), ["repo"])
-    assert opened.path.name.count("@") == 1
+    That(opened.path.name.count("@")).equals(1)
 
 
 def test_hold_with_room_for_everything_consumes_every_input_line(tmp_path: Path) -> None:
     """The control: nothing is held, and a trailing blank line counts as consumed."""
     got = _held(_holding(tmp_path, 10), ["a", "b", ""])
-    assert (got.spooled, got.held, got.consumed) == (_TWO, 0, _TWO + 1)
+    That((got.spooled, got.held, got.consumed)).equals((_TWO, 0, _TWO + 1))
 
 
 def test_hold_into_a_full_spool_consumes_nothing(tmp_path: Path) -> None:
@@ -306,7 +311,7 @@ def test_hold_into_a_full_spool_consumes_nothing(tmp_path: Path) -> None:
     config = _holding(tmp_path, 1)
     _held(config, ["first"])
     got = _held(config, ["x", "y"])
-    assert (got.spooled, got.held, got.consumed, got.dropped) == (0, _TWO, 0, 0)
+    That((got.spooled, got.held, got.consumed, got.dropped)).equals((0, _TWO, 0, 0))
 
 
 def test_a_ceiling_that_dropped_lines_is_itself_recorded(tmp_path: Path) -> None:
@@ -315,7 +320,7 @@ def test_a_ceiling_that_dropped_lines_is_itself_recorded(tmp_path: Path) -> None
     shipped = vlogship.ship(
         ["1", "2", "3", "4"], _STREAMS, vlogrecord.FieldMap(), config, lambda: _NOW
     )
-    assert shipped.dropped == 1
+    That(shipped.dropped).equals(1)
     spool = vlogship.spool_for(config, list(_STREAMS))
     kept: list[str] = []
 
@@ -325,6 +330,6 @@ def test_a_ceiling_that_dropped_lines_is_itself_recorded(tmp_path: Path) -> None
 
     spool.drain(take)
     gap = [d for d in (_doc(line) for line in kept) if "dropped" in d]
-    assert len(gap) == 1
-    assert gap[0]["dropped"] == 1
-    assert gap[0]["repo"] == "mtools"
+    That(len(gap)).equals(1)
+    That(gap[0]["dropped"]).equals(1)
+    That(gap[0]["repo"]).equals("mtools")

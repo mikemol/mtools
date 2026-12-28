@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import That, instance
 
 from mikemol.hooks import work_claims, work_claims_hook
 
@@ -36,17 +37,17 @@ def _project(tmp_path: Path) -> Path:
 def test_the_fixture_loads_as_a_queue_with_its_five_cards(tmp_path: Path) -> None:
     """The positive control: the reader returns a document with the fixture's waypoints."""
     loaded = work_claims_hook.queue_of(_project(tmp_path))
-    assert isinstance(loaded, dict)
+    loaded = instance(loaded, dict)
     document = cast("dict[str, object]", loaded)
     waypoints = document.get("waypoints")
-    assert isinstance(waypoints, list)
-    assert len(cast("list[object]", waypoints)) == _CARDS
+    waypoints = instance(waypoints, list)
+    That(len(cast("list[object]", waypoints))).equals(_CARDS)
 
 
 def test_the_fixtures_one_working_card_has_no_touches_so_it_claims_nothing(tmp_path: Path) -> None:
     """W4 is the only working card and declares no touches: the wanted claims are empty."""
     loaded = work_claims_hook.queue_of(_project(tmp_path))
-    assert work_claims.wanted(loaded, _REPO) == []
+    That(work_claims.wanted(loaded, _REPO)).equals([])
 
 
 def test_a_working_card_with_touches_claims_them_and_a_ready_card_does_not(tmp_path: Path) -> None:
@@ -58,4 +59,4 @@ def test_a_working_card_with_touches_claims_them_and_a_ready_card_does_not(tmp_p
     working["touches"] = ["shared"]
     queue.write_text(json.dumps(document), encoding="utf-8")
     loaded = work_claims_hook.queue_of(tmp_path)
-    assert work_claims.wanted(loaded, _REPO) == [work_claims.touch_label(_REPO, "shared")]
+    That(work_claims.wanted(loaded, _REPO)).equals([work_claims.touch_label(_REPO, "shared")])
