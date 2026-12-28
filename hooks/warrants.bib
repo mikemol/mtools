@@ -22760,6 +22760,29 @@
   title  = {W4868: a pinned install's own bin wins over the override, the repo venv and PATH},
   claim  = {W4868: a pinned install's own bin wins over the override, the repo venv and PATH.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_tick_release.py -k test_the_writer_beside_the_running_interpreter_beats_the_variable_and_path},
+@misc{hooks-worktreereap-remove-repository-built-under-a-hostile-caller-has-the-config-of-one-built-under-none,
+  section = {worktreereap_remove},
+  title  = {W3251 (R7 finding 2, P2c, P2d): the template's config bytes do not depend on the caller},
+  claim  = {W3251 (R7 finding 2, P2c, P2d): the template's config bytes do not depend on the caller.
+            THE RESULT, NOT ONLY THE NAMES: `test_the_environment...allowlist` says
+            which names remain; this says what the repository git writes contains. A
+            caller with a GIT_DIR, a GIT_CONFIG_PARAMETERS and a GIT_CONFIG_COUNT triple
+            builds a `.git/config` byte for byte equal to the one built under an empty
+            caller, and that config is not empty.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_repository_built_under_a_hostile_caller_has_the_config_of_one_built_under_none},
+}
+
+@misc{hooks-worktreereap-remove-hermetic-that-lets-a-caller-variable-through-changes-the-config-it-builds,
+  section = {worktreereap_remove},
+  title  = {W3251 (R7 finding 2, P2c and P2d): a leak of either kind is KILLED by the byte comparison},
+  claim  = {W3251 (R7 finding 2, P2c and P2d): a leak of either kind is KILLED by the byte
+            comparison. MEASURED ON git 2.55.0: `GIT_CONFIG_PARAMETERS` carrying
+            `core.filemode` and `core.bare` left `git init`'s config unchanged, so it
+            cannot be the plant that differs; the GIT_CONFIG_COUNT triple
+            (`core.logallrefupdates=false`) drops a line, and a GIT_DIR sends the
+            repository elsewhere, so the config is not where it was asked for. Each
+            differs from the clean build.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_hermetic_that_lets_a_caller_variable_through_changes_the_config_it_builds},
 }
 
 @misc{hooks-siblingpath-siblings-src-roots-are-named-from-the-tip-tree,

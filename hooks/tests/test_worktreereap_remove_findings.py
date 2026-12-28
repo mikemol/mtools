@@ -19,6 +19,7 @@ import pytest
 _NAME = "worktreereap_remove_{}"
 _INSTRUMENTS = Path(__file__).with_name("instruments")
 _REASON = "the instrument the reviewer used is gone and its evidence was not kept anywhere"
+_UNLANDED = "test_a_name_for_a_slice_that_has_not_landed"
 _UNANSWERED = frozenset(
     {
         "R481 V24",
@@ -302,11 +303,39 @@ def test_a_phrase_the_module_still_contains_is_reported() -> None:
     assert any(phrase in line for line in _problems(findings.FINDINGS, _DEVICE + f"\n# {phrase}\n"))
 
 
+def _pending(note: str) -> tuple[_Finding, ...]:
+    """Return the table with its first finding resting on a slice-2 name and nothing else.
+
+    ⚑ BUILT HERE, NOT TAKEN FROM THE TABLE (W4676): slice 2 landed, so no finding of the table
+    names a slice-2 test any more, and the mechanism is pinned against a name of a slice that has
+    not landed.
+
+    Args:
+        note: the note it keeps.
+
+    Returns:
+        the whole table.
+
+    """
+    old = findings.FINDINGS[0]
+    new = findings.Finding(
+        old.source,
+        old.id,
+        old.verdict,
+        tests=(),
+        rows=(),
+        slice2=(_UNLANDED,),
+        absent=(),
+        card="",
+        note=note,
+    )
+    return _swapped(old, new)
+
+
 def test_a_slice_2_name_that_has_landed_in_the_module_is_reported() -> None:
     """W3498: a slice-2 name the module now defines belongs in `tests`."""
-    landed = _first_with("slice2").slice2[0]
-    device = _DEVICE + f"\n\ndef {landed}() -> None:\n    pass\n"
-    assert any("move it to tests" in line for line in _problems(findings.FINDINGS, device))
+    device = _DEVICE + f"\n\ndef {_UNLANDED}() -> None:\n    pass\n"
+    assert any("move it to tests" in line for line in _problems(_pending(_REASON), device))
 
 
 def test_no_finding_rests_on_a_slice_2_name_alone() -> None:
@@ -325,19 +354,7 @@ def test_no_finding_rests_on_a_slice_2_name_alone() -> None:
 
 def test_a_finding_resting_on_a_slice_2_name_alone_with_no_reason_is_reported() -> None:
     """W3498: a slice-2 name does not count as an answer, so a bare note is a defect."""
-    old = _first_with("slice2")
-    new = findings.Finding(
-        old.source,
-        old.id,
-        old.verdict,
-        tests=(),
-        rows=(),
-        slice2=old.slice2,
-        absent=(),
-        card="",
-        note="x",
-    )
-    assert any("nothing answers it" in line for line in _problems(_swapped(old, new)))
+    assert any("nothing answers it" in line for line in _problems(_pending("x")))
 
 
 @pytest.mark.parametrize("card", ["3502", "W", "W35x", "w3502", "W3502 and W3503"])

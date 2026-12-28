@@ -410,6 +410,98 @@ def test_the_environment_the_controls_run_under_is_built_from_an_allowlist(
     assert not (set(plants) - {"PATH"}) & set(os.environ)
 
 
+class _Hermetic(Protocol):
+    def __call__(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, /) -> None:
+        """Construct the environment a case runs under."""
+
+
+def _config_built_under(caller: Mapping[str, str], tmp_path: Path, hermetic: _Hermetic) -> bytes:
+    """Build a repository under a caller's environment and read its `.git/config`.
+
+    Returns:
+        the file's bytes; b"" when `git init` left no repository where it was asked to.
+
+    """
+    with pytest.MonkeyPatch.context() as patch:
+        for name, value in caller.items():
+            patch.setenv(name, value)
+        hermetic(tmp_path / "env", patch)
+        root = tmp_path / "repo"
+        root.mkdir()
+        # the exit status is not asserted: a leaked GIT_DIR makes `init` refuse, which is a
+        # repository that is not where it was asked for, and the empty answer below says that.
+        run_git_in([*_IDENT, "-C", str(root), "init", "-b", "main"], {}, None)
+        config = root / ".git" / "config"
+        return config.read_bytes() if config.is_file() else b""
+
+
+def _leaking(*names: str) -> _Hermetic:
+    """Plant a hermetic that lets the named caller variables through (the deny-list's mistake).
+
+    Returns:
+        a constructor that keeps the named variables the caller had set.
+
+    """
+
+    def hermetic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, /) -> None:
+        kept = {name: os.environ[name] for name in names if name in os.environ}
+        _hermetic(tmp_path, monkeypatch)
+        for name, value in kept.items():
+            monkeypatch.setenv(name, value)
+
+    return hermetic
+
+
+def _hostile(tmp_path: Path) -> dict[str, str]:
+    return {
+        "GIT_DIR": str(tmp_path / "elsewhere" / ".git"),
+        "GIT_CONFIG_PARAMETERS": "'core.filemode=false' 'core.bare=true'",
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "core.logallrefupdates",
+        "GIT_CONFIG_VALUE_0": "false",
+    }
+
+
+def test_a_repository_built_under_a_hostile_caller_has_the_config_of_one_built_under_none(
+    tmp_path: Path,
+) -> None:
+    """W3251 (R7 finding 2, P2c, P2d): the template's config bytes do not depend on the caller.
+
+    ⚑ THE RESULT, NOT ONLY THE NAMES: `test_the_environment...allowlist` says which names remain;
+    this says what the repository git writes contains. A caller with a GIT_DIR, a
+    GIT_CONFIG_PARAMETERS and a GIT_CONFIG_COUNT triple builds a `.git/config` byte for byte equal
+    to the one built under an empty caller, and that config is not empty.
+    """
+    clean = _config_built_under({}, tmp_path / "clean", _hermetic)
+    hostile = _config_built_under(_hostile(tmp_path), tmp_path / "hostile", _hermetic)
+    assert b"logallrefupdates = true" in clean
+    assert hostile == clean
+
+
+@pytest.mark.parametrize(
+    "leaked",
+    [
+        pytest.param(
+            ("GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0"), id="P2c-count"
+        ),
+        pytest.param(("GIT_DIR",), id="P2d-git-dir"),
+    ],
+)
+def test_a_hermetic_that_lets_a_caller_variable_through_changes_the_config_it_builds(
+    tmp_path: Path, leaked: tuple[str, ...]
+) -> None:
+    """W3251 (R7 finding 2, P2c and P2d): a leak of either kind is KILLED by the byte comparison.
+
+    ⚑ MEASURED ON git 2.55.0: `GIT_CONFIG_PARAMETERS` carrying `core.filemode` and `core.bare` left
+    `git init`'s config unchanged, so it cannot be the plant that differs; the GIT_CONFIG_COUNT
+    triple (`core.logallrefupdates=false`) drops a line, and a GIT_DIR sends the repository
+    elsewhere, so the config is not where it was asked for. Each differs from the clean build.
+    """
+    clean = _config_built_under({}, tmp_path / "clean", _hermetic)
+    leaky = _config_built_under(_hostile(tmp_path), tmp_path / "leaky", _leaking(*leaked))
+    assert leaky != clean
+
+
 def _maintenance_traced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git: _Git) -> bool:
     """Init and commit once with `git` and read git's own trace for a `maintenance` child.
 

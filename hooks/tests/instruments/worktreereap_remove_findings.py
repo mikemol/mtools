@@ -334,13 +334,11 @@ FINDINGS: tuple[Finding, ...] = (
         "R493",
         "C-ROOT",
         "UNWARRANTED",
-        tests=(_MARK,),
+        tests=(_MARK, _TEMPLATE, _LETS_THROUGH),
         rows=("P2", "P2b"),
-        slice2=(_TEMPLATE, _LETS_THROUGH),
-        card=_TIME_BOUND,
         note=(
             "tests and the template fixture are pinned; the template's config bytes under a "
-            "hostile caller are slice 2"
+            "hostile caller are pinned by slice 2 (W4676), which landed"
         ),
     ),
     Finding(
@@ -397,13 +395,11 @@ FINDINGS: tuple[Finding, ...] = (
         "R510",
         "F1b-class",
         _RESULT,
-        tests=(_MARK,),
+        tests=(_MARK, _TEMPLATE, _LETS_THROUGH),
         rows=("P2b",),
-        slice2=(_TEMPLATE, _LETS_THROUGH),
-        card=_TIME_BOUND,
         note=(
             "the template's config under a hostile GIT_CONFIG_PARAMETERS or GIT_DIR is slice 2's "
-            "witness, with plants P2c and P2d"
+            "witness (W4676, landed), with plants P2c and P2d"
         ),
     ),
     Finding(

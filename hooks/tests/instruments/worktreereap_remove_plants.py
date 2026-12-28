@@ -35,7 +35,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
-PINNED_BLOB: Final = "a29d0711702514a3f5fcda056911c5b42d25754f"
+PINNED_BLOB: Final = "898a157469ce1ee5310b8486b8c8f2e88dfe4424"
 
 KILLED: Final = "KILLED"
 SURVIVED: Final = "SURVIVED"
@@ -236,7 +236,7 @@ ROWS: Final = (
 
 # The plants the device's test module makes inside itself, by `monkeypatch`, and kills itself: the
 # instrument has no row for them, and says so, so a label cited in the module has one of two homes.
-INTERNAL: Final = frozenset({"P3c", "P3d"})
+INTERNAL: Final = frozenset({"P2c", "P2d", "P3c", "P3d"})
 
 # Which rows run in which shard (W3501 names one bazel target per shard). Four or five rows each,
 # and every row exactly once; the control is in the first, where a bad pin or runner shows first.
