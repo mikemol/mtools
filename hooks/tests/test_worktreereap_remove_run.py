@@ -20,7 +20,7 @@ from typing import Protocol, cast
 import pytest
 
 _HERE = Path(__file__).parent
-_PINNED = "898a157469ce1ee5310b8486b8c8f2e88dfe4424"
+_PINNED = "172bc3e748feef49f0694cb506b0b5f533e2e9d5"
 
 
 class _Row(Protocol):

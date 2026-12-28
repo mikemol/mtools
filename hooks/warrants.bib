@@ -22893,3 +22893,13 @@
             argument, as `assert not NAME, message` was.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_both_walks_read_a_population_negative_in_either_spelling},
 }
+
+@misc{hooks-worktreereap-remove-refused-subreaper-call-fails-the-test-naming-the-errno,
+  section = {worktreereap_remove},
+  title  = {W4677 (W2724 slice 5): a refusal is a failure that names the errno, not a silent no-op},
+  claim  = {W4677 (W2724 slice 5): a refusal is a failure that names the errno, not a silent no-op.
+            THE REFUSAL IS FORCED, NOT WAITED FOR: the kernel does not refuse this call
+            for a valid flag, so the prctl is replaced by one that sets EPERM and
+            answers -1, and the failure is read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_refused_subreaper_call_fails_the_test_naming_the_errno},
+}

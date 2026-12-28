@@ -80,10 +80,11 @@ _EXIT_SPIN = "test_an_exit_wait_that_polls_wait_in_a_loop_is_never_seen_blocked"
 _REAPED = "test_a_daemon_reaped_before_the_release_loop_is_released_and_not_failed"
 _TEMPLATE = "test_a_repository_built_under_a_hostile_caller_has_the_config_of_one_built_under_none"
 _LETS_THROUGH = "test_a_hermetic_that_lets_a_caller_variable_through_changes_the_config_it_builds"
+_SUBREAPER = "test_a_refused_subreaper_call_fails_the_test_naming_the_errno"
 # How many rows of each warm check were not CONSISTENT, as counted in the verdict files.
 COUNTS: dict[str, int] = {"R481": 12, "R493": 18, "R510": 12}
 
-_TIME_BOUND = "W3251"  # slice 6: the device's own non-wall bound; slice 5: the docstrings
+_TIME_BOUND = "W3251"  # slice 6: the device's own non-wall bound
 
 _NOT_REPLAYED = "the reviewer's own instrument or evidence was not kept"
 _RESULT = "CONTRADICTS"
@@ -503,10 +504,11 @@ FINDINGS: tuple[Finding, ...] = (
         "R510",
         "C-stale-docs",
         _RESULT,
-        card=_TIME_BOUND,
+        tests=(_SUBREAPER,),
+        absent=("what the device started is exactly the test's",),
         note=(
-            "the _set_subreaper docstring still says what the device started is exactly the test's "
-            "children: slice 5 owns it"
+            "settled by W4677: the _set_subreaper docstring says the children are a superset of "
+            "what the device started, and a refused call fails naming the flag and the errno"
         ),
     ),
 )

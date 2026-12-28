@@ -8,6 +8,7 @@ listed with its directory intact after a `--remove` run, or the removal would be
 
 import contextlib
 import ctypes
+import errno
 import itertools
 import os
 import platform
@@ -643,14 +644,47 @@ def _barrier(root: Path, tmp_path: Path, extra: str, after: str = "") -> tuple[i
 
 
 def _set_subreaper(flag: int) -> None:
-    """Make this process the reaper of every orphan its tree leaves, or stop being one.
+    """Make this process the adopter of the orphans its tree leaves, or stop being one.
 
     ⚑ DESCENT, NOT A WORKING DIRECTORY (R481 V12): a hook that double-forks leaves a process whose
-    parent is gone and whose cwd is its own choice. With the subreaper flag such a process becomes
-    a CHILD of the test, whatever it did to hide, so what the device started is exactly the test's
-    children. `PR_SET_CHILD_SUBREAPER` is Linux's own for this and needs no interpreter support.
+    parent is gone and whose cwd is its own choice. With the subreaper flag such a process is
+    adopted by the test, whatever it did to hide, so it is among the test's children. That is a
+    superset of what the device started: a child the test already had is there too (the sweep
+    tells the two apart, W3503). `PR_SET_CHILD_SUBREAPER` is Linux's own for this and needs no
+    interpreter support.
+
+    ⚑ A REFUSAL FAILS THE TEST, NAMING THE FLAG AND THE ERRNO: a refused call leaves the test no
+    subreaper, so a run that went on would look for the device's orphans among children that never
+    arrive and read their absence as a clean sweep.
     """
-    assert _PRCTL(_PR_SET_CHILD_SUBREAPER, flag, 0, 0, 0) == 0
+    refused = _PRCTL(_PR_SET_CHILD_SUBREAPER, flag, 0, 0, 0) != 0
+    code = ctypes.get_errno()
+    assert not refused, (
+        f"prctl(PR_SET_CHILD_SUBREAPER, {flag}) was refused: errno {code} "
+        f"{errno.errorcode.get(code, '?')} ({os.strerror(code)}), so this test is no subreaper"
+    )
+
+
+def test_a_refused_subreaper_call_fails_the_test_naming_the_errno(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """W4677 (W2724 slice 5): a refusal is a failure that names the errno, not a silent no-op.
+
+    ⚑ THE REFUSAL IS FORCED, NOT WAITED FOR: the kernel does not refuse this call for a valid flag,
+    so the prctl is replaced by one that sets EPERM and answers -1, and the failure is read.
+    """
+
+    def refusing(*_: int) -> int:
+        ctypes.set_errno(errno.EPERM)
+        return -1
+
+    monkeypatch.setattr(sys.modules[__name__], "_PRCTL", refusing)
+    with pytest.raises(AssertionError) as seen:
+        _set_subreaper(1)
+    text = str(seen.value)
+    assert "PR_SET_CHILD_SUBREAPER" in text
+    assert f"errno {errno.EPERM} EPERM" in text
+    assert os.strerror(errno.EPERM) in text
 
 
 def _children() -> list[int]:
