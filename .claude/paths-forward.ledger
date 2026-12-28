@@ -14025,3 +14025,8 @@
 2026-12-28T18:42:47Z  status W4250 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-28T18:42:47Z  status W4336 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-28T18:46:42Z  status W1657 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T19:44:06Z  status W4883 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T19:59:08Z  interrupt W4888 minted    -         "Answer luthen-observability:W4740: the stack lander refuses an entry whose changed paths differ from its card's manifest, for every repo"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4740
+2026-12-28T20:12:27Z  status W4866 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T20:12:29Z  status W4882 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T20:14:52Z  status W1595 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

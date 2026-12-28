@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4887,
+  "counter": 4888,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -34446,8 +34446,7 @@
       "enables": [],
       "touches": [],
       "blocked_on": [
-        "W1594",
-        "W1595"
+        "W1594"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Waits on W1594, W1595; when it lands, do: Measure whether two repos' commit gates run concurrently: start both, read the host membudget ledger's total and holders, and report what bounds them (github-8f for the operator, 2026-10-18)",
@@ -34456,7 +34455,7 @@
       "minted_during": "interrupt",
       "caused_by": "W1557",
       "last_worked": "2026-11-17T22:09:23Z",
-      "ticks_blocked": 258,
+      "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:U/W:N",
       "vector_source": "signal"
@@ -34487,23 +34486,21 @@
     {
       "symbol": "W1595",
       "title": "A host gauge counts how many commit gates are running now, across repos, so parallel gating is a Grafana panel (github-8f, 2026-10-18)",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W1593"
       ],
       "touches": [],
-      "blocked_on": [
-        "W1667"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Parked behind W1667, whose step is to give each released card a manifest (the files it touches) in rank order and return it to ready; the work is then: A host gauge counts how many commit gates are running now, across repos, so parallel gating is a Grafana panel (github-8f, 2026-10-18)",
-      "evidence": "",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T20:14:52Z: 2026-12-28 satisfied by landed work, read before closing: c8f4307f4 (W1446) keeps live counts of queued and in-flight commits and pushes mikemol.commit.queued and mikemol.commit.inflight as absolute gauges per transition carrying the repo as an attribute, so they sum across repos; luthen-observability's metric_dashboards.json plots mikemol.commit.inflight and its panels_test names mikemol_commit_queued. The long-gate and killed-holder gaps in that gauge are W4883, not this card. Its unmanifested-baseline line goes in the stack that carries W4883.",
       "issued_at": "2026-10-18T18:43:43Z",
       "minted_during": "interrupt",
       "caused_by": "W1593",
-      "last_worked": "2026-11-17T22:09:24Z",
-      "ticks_blocked": 256,
-      "completed": null,
+      "last_worked": "2026-12-28T20:14:52Z",
+      "ticks_blocked": 0,
+      "completed": "20261228T201452Z",
       "vector": "WV:1/R:L/E:N/C:N/I:N/A:N/X:N/S:U/F:U/W:N",
       "vector_source": "signal"
     },
@@ -36158,12 +36155,12 @@
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Compute the proposed --experimental_disk_cache_gc_max_size and _max_age from df of the cache's filesystem and the cache's hit use (a small reader), then draft the .bazelrc change as a patch under .claude/design/ for the operator, per the draft-policy-grants ruling, and block this card on 'operator: act apply it'.",
-      "evidence": "2026-11-01T00:40:21Z: 2026-10-31 READ: the edit is to the SHARED BAZELRC, which only the operator edits (standing 1). The derivable part (size from the host's free space and the cache's measured hit use) is mine, the .bazelrc line is the operator's. Still parked behind W1667; not released because the next action is an operator act, not a manifest. | 2026-12-28T18:46:42Z: 2026-12-28 released from the W1667 parking (unmanifested-baseline paydown): manifest names the one design note it will create, the draft .bazelrc patch for the operator per the draft-policy-grants ruling; the .bazelrc itself is the operator's to apply, so the next step ends in an operator ask.",
+      "next_bounded_step": "FIRST put the disk cache's size and file count on a series (collected over days with the telemetry skill's recorder, read back) so the bound rests on a trend and not the one reading in the committed note (810M, 192,973 files, 2026-12-28; host note). THEN check the pinned bazel accepts --experimental_disk_cache_gc_max_size and _max_age, then revise the note's proposal from the series and end in an operator ask: operator: act apply the .bazelrc bounds",
+      "evidence": "2026-11-01T00:40:21Z: 2026-10-31 READ: the edit is to the SHARED BAZELRC, which only the operator edits (standing 1). The derivable part (size from the host's free space and the cache's measured hit use) is mine, the .bazelrc line is the operator's. Still parked behind W1667; not released because the next action is an operator act, not a manifest. | 2026-12-28T18:46:42Z: 2026-12-28 released from the W1667 parking (unmanifested-baseline paydown): manifest names the one design note it will create, the draft .bazelrc patch for the operator per the draft-policy-grants ruling; the .bazelrc itself is the operator's to apply, so the next step ends in an operator ask. | 2026-12-28T20:12:30Z: 2026-12-28 the paydown entry landed a2ce787d6 (unmanifested baseline 108 to 107) with the committed design note; the card itself stays open: series of the cache size first, then the bounds.",
       "issued_at": "2026-10-19T01:58:30Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-12-28T18:46:42Z",
+      "last_worked": "2026-12-28T20:12:30Z",
       "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:L/X:N/S:U/F:K/W:Y",
@@ -36442,7 +36439,6 @@
         "W1610",
         "W1611",
         "W1652",
-        "W1657",
         "W1665",
         "W1674",
         "W1675",
@@ -36476,11 +36472,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "bundle the pending release (W1388 and W1389 lines already deleted in main's tree) with the next hooks paydown batch; the remaining test entries need a runproc extension first (bytes on stdin, a poll on a live child), so the next companion is a src module or that extension",
-      "evidence": "2026-10-25: 2026-10-25: manifests given (read from the code, paths checked to exist or named as new modules) to W1935, W1936, W1934, W1875; the 19 ready cards without one drop to 15 | 2026-10-25: 2026-10-25: manifests also given to W1692 and W1823 to W1825 (new test files declared as planned; the root BUILD.bazel holds the witness targets, domain_witness.sh the victim of W1692) | 2026-10-25: 2026-10-25: manifests also given to W1803, W1880 and W1736 (W1736 and W1803 wait on accumulated DATA, noted on each); the ready cards without a manifest are now W1857, W1863, W1914, W1915, W1917 | 2026-10-31T23:41:30Z: 2026-10-31 FINDING (nemik warns 14 SLA waits and 83 unmanifested ready cards): 137 cards are parked behind this card (--blocked-on-list W1667) because W1592 hid unmanifested cards by blocking them here; this card is itself blocked on W1914 (a design that names no files yet), so the 137 wait on a design, and real work luthen waits on (W1122 for W1115 and luthen:W972, W1366 for luthen:W1107) was inside the parking lot. Released with manifests this tick: W1122, W1366 (its shared emitter exists in otlp/metrics.py), and W1115 now waits on W1122 only. The rest of the parked cards are to be manifested and released in luthen-waited order (W1388, W1389, W1415, W1613, W1657 next), not by the bulk block. | 2026-11-05T19:11:14Z: 2026-11-05 OPERATOR (this session, utterance 596b66c6-99e0-40d1-921b-495a10fb0c65 line 465723): 'This one needs to be modeled as a ratchet, or it just sits there with nothing touching it.' MODELED: .claude/unmanifested-baseline.txt, one card symbol per line for the 128 cards from --blocked-on-list W1667 --all, read by the census as a baseline of value 128 (checked with mikemol-ratchet census --repo on the scratch tree); a birth at 128 is a rise from 0 so rebaselines.json carries the declared entry. This card now touches file:.claude/unmanifested-baseline.txt!w, so nemik reads it as a paydown card, and it is no longer blocked on W1914 (a different design question). | 2026-11-05T23:43:03Z: 2026-11-05 SWEEP of the 126 parked cards for landing commits whose subject starts with the symbol: 8 hits (W1502 step 1, W1486, W1452, W1371, W1364, W1359, W1146, W822). Read W1371, W1146 and W822 in full: each is PARTIAL (W1371's fold tool landed but the per-repo dry runs remain; W1146's container run is not done; W822's observation is not made), so none is a free fall; W1502 is step 1 of 3. W1505 and W1501 were the two real ones and are released (128 to 126). The remaining paydown is genuine manifest-and-release work, luthen- and nemik-waited cards first (W1388, W1389, W1415, W1613, W1657). The mirror check (W2298) is live in --check from dda6444. | 2026-11-06T00:17:10Z: 2026-11-06 FINDING: a baseline-only release stack (W1388 and W1389 out of the baseline, 126 to 124) was REFUSED at submit: 'mtools is behind its ratchet paydown and this stack lowers none of the ratchets it owes' (40 pyproject rows owed, hooks 72 required / 20 observed). The pace file lists .claude/unmanifested-baseline.txt as state ok (observed 2, required 1, value 126), so it is not an owed row and touching it does not satisfy the guard. So a RELEASE rides a stack that also lowers an owed ratchet (a hooks batch); a release alone cannot land while mtools is behind elsewhere. The two releases are queued in main's tree (baseline lines deleted, manifests set on W1388 and W1389) for the next hooks batch's stack. | 2026-11-06T01:33:40Z: 2026-11-06: release 3 prepared in main's tree: W1415 and W1416 (type-hole pilot steps 2 and 3) gain manifests on the existing pycodemod readers (funccalls, reads, referents, sites), lose their W1667 blocker and their baseline lines (124 to 122 once release 2 lands). They ride the next stack that carries a real fall (rule (c) with W2287, batch 23). W1657 stays parked: its next action is an operator act on the shared bazelrc, not a manifest. | 2026-11-06T01:55:51Z: 2026-11-06: release 4 prepared in main's tree: W1443, W1433 and W1316 (scratch close, commit --closes, the stale new-dist gen-warrants step) gain manifests on files that exist, lose their W1667 blocker and their baseline lines (122 to 119 once release 3 lands). All three are hooks-lane, so they ride the next W2219 batch's stack. Run the mirror check (--check) after release 3 lands to confirm no stale line. | 2026-11-06T02:00:43Z: 2026-11-06: release 4 grown to SEVEN cards in main's tree: W1443, W1433, W1316 (hooks lane) and W1336, W1334, W1304, W1308 (pathsforward and pycheck/preflight); manifests set on files that exist, W1667 blocker dropped, seven baseline lines deleted (122 to 115 once release 3 lands). Rides the next W2219 batch's stack. | 2026-11-06T02:31:13Z: 2026-11-06: release 5 added to main's tree: W1267 (fence admit ledger to jsonl), W1259 (RRULE real-parser check) and W1268 (set-diff helper) gain manifests on files that exist, lose their W1667 blocker and their baseline lines. With releases 3 and 4 the baseline reads 112 once stack 23 and the next stack land (122 now): ten cards in main's tree beyond the landed 124. They ride the next W2219 batch's stack. | 2026-11-08T01:18:40Z: 2026-11-07: set ready on github-14's message: the working mark has had nothing building it since 2026-11-06 (its pending releases ride a hooks batch); false state, not a way past the round check. | 2026-11-08T01:30:39Z: 2026-11-07: begun: release 6, W1494 and W1496 (the gate's per-dist host pytest loop). READ: .githooks/pre-commit:667 still runs run_checked '<dist>: pytest — every case passes' on the staged tree, beside bazel test //... which already runs a py_test per module, so the loop duplicates (W1494's question) unless a case runs only on the host. Giving both a manifest (.githooks/pre-commit, a LIVE hook that needs an empty gate) and releasing them. | 2026-11-08T01:31:07Z: 2026-11-07: release 6 DONE in the tree: W1494 and W1496 gained the manifest .githooks/pre-commit and went ready; their two lines are out of .claude/unmanifested-baseline.txt (--check OK, mirror agrees). Uncommitted: the baseline edit rides the next stack (b60 is already in the gate without it). Why these two: they are the operator's gate-velocity priority, the host pytest loop (.githooks/pre-commit:667) that reruns every dist uncached. | 2026-11-15T13:41:04Z: 2026-11-15: this block was written at a round-check refusal (b67 or b69) and CHECKED TRUE at 13:30Z: the shard guard refuses any hooks-dist stack until W2531 decomposes (github-cb ruling, W2544). | 2026-11-28T17:40:47Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged. | 2026-12-13T17:48:04Z: 2026-12-13: landed c86fe343b: W1652 manifested and released, W793's stale line gone; unmanifested baseline falls by 2; gate invocation 5082efef-5f1d-4d29-8181-d9d7a83e941b",
+      "evidence": "2026-10-25: 2026-10-25: manifests given (read from the code, paths checked to exist or named as new modules) to W1935, W1936, W1934, W1875; the 19 ready cards without one drop to 15 | 2026-10-25: 2026-10-25: manifests also given to W1692 and W1823 to W1825 (new test files declared as planned; the root BUILD.bazel holds the witness targets, domain_witness.sh the victim of W1692) | 2026-10-25: 2026-10-25: manifests also given to W1803, W1880 and W1736 (W1736 and W1803 wait on accumulated DATA, noted on each); the ready cards without a manifest are now W1857, W1863, W1914, W1915, W1917 | 2026-10-31T23:41:30Z: 2026-10-31 FINDING (nemik warns 14 SLA waits and 83 unmanifested ready cards): 137 cards are parked behind this card (--blocked-on-list W1667) because W1592 hid unmanifested cards by blocking them here; this card is itself blocked on W1914 (a design that names no files yet), so the 137 wait on a design, and real work luthen waits on (W1122 for W1115 and luthen:W972, W1366 for luthen:W1107) was inside the parking lot. Released with manifests this tick: W1122, W1366 (its shared emitter exists in otlp/metrics.py), and W1115 now waits on W1122 only. The rest of the parked cards are to be manifested and released in luthen-waited order (W1388, W1389, W1415, W1613, W1657 next), not by the bulk block. | 2026-11-05T19:11:14Z: 2026-11-05 OPERATOR (this session, utterance 596b66c6-99e0-40d1-921b-495a10fb0c65 line 465723): 'This one needs to be modeled as a ratchet, or it just sits there with nothing touching it.' MODELED: .claude/unmanifested-baseline.txt, one card symbol per line for the 128 cards from --blocked-on-list W1667 --all, read by the census as a baseline of value 128 (checked with mikemol-ratchet census --repo on the scratch tree); a birth at 128 is a rise from 0 so rebaselines.json carries the declared entry. This card now touches file:.claude/unmanifested-baseline.txt!w, so nemik reads it as a paydown card, and it is no longer blocked on W1914 (a different design question). | 2026-11-05T23:43:03Z: 2026-11-05 SWEEP of the 126 parked cards for landing commits whose subject starts with the symbol: 8 hits (W1502 step 1, W1486, W1452, W1371, W1364, W1359, W1146, W822). Read W1371, W1146 and W822 in full: each is PARTIAL (W1371's fold tool landed but the per-repo dry runs remain; W1146's container run is not done; W822's observation is not made), so none is a free fall; W1502 is step 1 of 3. W1505 and W1501 were the two real ones and are released (128 to 126). The remaining paydown is genuine manifest-and-release work, luthen- and nemik-waited cards first (W1388, W1389, W1415, W1613, W1657). The mirror check (W2298) is live in --check from dda6444. | 2026-11-06T00:17:10Z: 2026-11-06 FINDING: a baseline-only release stack (W1388 and W1389 out of the baseline, 126 to 124) was REFUSED at submit: 'mtools is behind its ratchet paydown and this stack lowers none of the ratchets it owes' (40 pyproject rows owed, hooks 72 required / 20 observed). The pace file lists .claude/unmanifested-baseline.txt as state ok (observed 2, required 1, value 126), so it is not an owed row and touching it does not satisfy the guard. So a RELEASE rides a stack that also lowers an owed ratchet (a hooks batch); a release alone cannot land while mtools is behind elsewhere. The two releases are queued in main's tree (baseline lines deleted, manifests set on W1388 and W1389) for the next hooks batch's stack. | 2026-11-06T01:33:40Z: 2026-11-06: release 3 prepared in main's tree: W1415 and W1416 (type-hole pilot steps 2 and 3) gain manifests on the existing pycodemod readers (funccalls, reads, referents, sites), lose their W1667 blocker and their baseline lines (124 to 122 once release 2 lands). They ride the next stack that carries a real fall (rule (c) with W2287, batch 23). W1657 stays parked: its next action is an operator act on the shared bazelrc, not a manifest. | 2026-11-06T01:55:51Z: 2026-11-06: release 4 prepared in main's tree: W1443, W1433 and W1316 (scratch close, commit --closes, the stale new-dist gen-warrants step) gain manifests on files that exist, lose their W1667 blocker and their baseline lines (122 to 119 once release 3 lands). All three are hooks-lane, so they ride the next W2219 batch's stack. Run the mirror check (--check) after release 3 lands to confirm no stale line. | 2026-11-06T02:00:43Z: 2026-11-06: release 4 grown to SEVEN cards in main's tree: W1443, W1433, W1316 (hooks lane) and W1336, W1334, W1304, W1308 (pathsforward and pycheck/preflight); manifests set on files that exist, W1667 blocker dropped, seven baseline lines deleted (122 to 115 once release 3 lands). Rides the next W2219 batch's stack. | 2026-11-06T02:31:13Z: 2026-11-06: release 5 added to main's tree: W1267 (fence admit ledger to jsonl), W1259 (RRULE real-parser check) and W1268 (set-diff helper) gain manifests on files that exist, lose their W1667 blocker and their baseline lines. With releases 3 and 4 the baseline reads 112 once stack 23 and the next stack land (122 now): ten cards in main's tree beyond the landed 124. They ride the next W2219 batch's stack. | 2026-11-08T01:18:40Z: 2026-11-07: set ready on github-14's message: the working mark has had nothing building it since 2026-11-06 (its pending releases ride a hooks batch); false state, not a way past the round check. | 2026-11-08T01:30:39Z: 2026-11-07: begun: release 6, W1494 and W1496 (the gate's per-dist host pytest loop). READ: .githooks/pre-commit:667 still runs run_checked '<dist>: pytest — every case passes' on the staged tree, beside bazel test //... which already runs a py_test per module, so the loop duplicates (W1494's question) unless a case runs only on the host. Giving both a manifest (.githooks/pre-commit, a LIVE hook that needs an empty gate) and releasing them. | 2026-11-08T01:31:07Z: 2026-11-07: release 6 DONE in the tree: W1494 and W1496 gained the manifest .githooks/pre-commit and went ready; their two lines are out of .claude/unmanifested-baseline.txt (--check OK, mirror agrees). Uncommitted: the baseline edit rides the next stack (b60 is already in the gate without it). Why these two: they are the operator's gate-velocity priority, the host pytest loop (.githooks/pre-commit:667) that reruns every dist uncached. | 2026-11-15T13:41:04Z: 2026-11-15: this block was written at a round-check refusal (b67 or b69) and CHECKED TRUE at 13:30Z: the shard guard refuses any hooks-dist stack until W2531 decomposes (github-cb ruling, W2544). | 2026-11-28T17:40:47Z: 2026-11-28 W3149 (github-82's test, the one luthen applied to its own 21): the velocity tag is dropped. A tag names no edge: a card that truly waits on this one already holds the edge (blocked_on or enables), so nothing true is lost, and a speed claim with no edge is a tier added to place a card, which the operator's rule forbids. Edges unchanged. | 2026-12-13T17:48:04Z: 2026-12-13: landed c86fe343b: W1652 manifested and released, W793's stale line gone; unmanifested baseline falls by 2; gate invocation 5082efef-5f1d-4d29-8181-d9d7a83e941b | 2026-12-28T20:13:49Z: 2026-12-28 W1657 leaves this card's enables: it was manifested and released (its baseline line paid in a2ce787d6), so it no longer waits on this card; the submit admission had flagged W1657 as an umbrella with W1667 open under it.",
       "issued_at": "2026-10-19T05:58:27Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-12-13T17:48:04Z",
+      "last_worked": "2026-12-28T20:13:49Z",
       "ticks_blocked": 1,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:Y",
@@ -105838,20 +105834,21 @@
     {
       "symbol": "W4866",
       "title": "Refresh the nine hooks bar-fires warrant claims whose test docstrings drifted, by mikemol-gen-warrants --refresh --write",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Run gen-warrants --write --refresh hooks bar_fires=bar-fires on a tree after W4336 lands, read the nine claim diffs, cut them as their own entry",
-      "evidence": "2026-12-28T18:42:48Z: 2026-12-28 E landed (c0c4779d5): the nine bar_fires claims may now be refreshed with --refresh; before this they were not.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T18:42:48Z: 2026-12-28 E landed (c0c4779d5): the nine bar_fires claims may now be refreshed with --refresh; before this they were not. | 2026-12-28T20:12:27Z: Landed 10defeb18 (stack V2, gate invocation f9e0c7a6-484d-45a7-b3ec-e1d5cb5d52a9); tree 78ae7210 equals the reviewed tree.",
       "issued_at": "2026-12-28T07:21:30Z",
       "minted_during": "interrupt",
       "caused_by": "W4336",
-      "last_worked": "2026-12-28T18:42:48Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-28T20:12:27Z",
+      "ticks_blocked": 0,
+      "completed": "20261228T201227Z"
     },
     {
       "symbol": "W4867",
@@ -106135,7 +106132,7 @@
     {
       "symbol": "W4882",
       "title": "commit_counts gains beat: reap dead holders and return the live counts, or None once the named key is no longer a live holder",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4883"
       ],
@@ -106145,19 +106142,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "CUT 2026-12-28 as wip ref w4882-r1 ded8fadd on 9d0e53432 (6 paths: commit_counts.py, test_commit_counts.py, mutants.regex, two commit_counts site files, warrants.bib). beat returns a Beat(counts, held) product, not Counts or None, per the host's maybe-result ruling; 3 tests, 3 mutants killed by the real runner, ruff and mypy clean, pairing 3036 with 0 findings at the base. TO DO at rechain: regenerate graph.json and dag.bzl after F lands (its tests now import expect), run the hooks per-file sweep, then the stack with a paydown entry (pace guard); W4883 builds on it",
-      "evidence": "2026-12-28T16:28:47Z: 2026-12-28 w4882-r1 ded8fadd cut on base 9d0e53432; mutants beat-reaps-nothing, beat-always-rewrites-the-map, beat-reports-every-key-held all killed (MUTATE_TESTS test_commit_counts.py).",
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T16:28:47Z: 2026-12-28 w4882-r1 ded8fadd cut on base 9d0e53432; mutants beat-reaps-nothing, beat-always-rewrites-the-map, beat-reports-every-key-held all killed (MUTATE_TESTS test_commit_counts.py). | 2026-12-28T20:12:29Z: Landed 09fa86fe1 (stack V2, gate invocation f9e0c7a6-484d-45a7-b3ec-e1d5cb5d52a9); tree fc196aa3 equals the reviewed tree. W4883 builds on beat.",
       "issued_at": "2026-12-28T15:46:17Z",
       "minted_during": "interrupt",
       "caused_by": "W4831",
-      "last_worked": "2026-12-28T16:28:47Z",
+      "last_worked": "2026-12-28T20:12:29Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261228T201229Z"
     },
     {
       "symbol": "W4883",
       "title": "commit_gauge starts a detached watcher at the in-flight transition that pushes both gauges each interval and the reaped counts after a holder dies, then exits",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W4831"
       ],
@@ -106167,13 +106164,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "READ 2026-12-28 (W4831): after the beat card lands, note() spawns one detached watcher (vlogdetach.spawn_detached, its own session, so a killed holder does not take it down) at the INFLIGHT transition; the watcher loops: beat, push plan(counts) through the same mikemol-otlp argv, exit when beat returns None (closing transition or reaped holder, pushing the final counts first). This covers both W4831 halves: the interval push fixes the instant query, and the watcher outliving a SIGKILLed holder reaps and pushes 0 for an idle repo. The interval is a push cadence, never a verdict. Tests: injected spawn and beat, a held gate pushes again after one interval, a dead holder pushes 0 and the watcher ends, a live holder is not reaped; mutants; warrants. Tell luthen-observability:W4646 when it lands",
-      "evidence": "",
+      "next_bounded_step": "After V2 lands: re-cut w4883-r1 on the landed head, pick a paydown entry (a manifested baseline card as W1657 was, or a real exemption fall), run the by-hand cheap list over the gate's own population, send for review. Tell luthen-observability:W4646 when it lands",
+      "evidence": "2026-12-28T19:44:06Z: 2026-12-28 CUT as wip ref w4883-r1 9b507862 on the V2 tip b536e233 (6 paths: commit_gauge.py, test_commit_gauge.py, mutants.regex, two commit_gauge site files, warrants.bib): watch and push in commit_gauge, note spawns python -m mikemol.hooks.commit_gauge LEDGER KEY at the in-flight transition; 5 tests, 3 declared mutants killed by the real runner, ruff and mypy clean, pairing 3067 with 0 findings. NEEDS a paydown entry beside it (pace) and V2 landed first (it uses beat).",
       "issued_at": "2026-12-28T15:46:18Z",
       "minted_during": "interrupt",
       "caused_by": "W4831",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-28T19:44:06Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4884",
@@ -106257,6 +106255,27 @@
       "minted_during": "interrupt",
       "caused_by": "W4879",
       "last_worked": "2026-12-28T18:58:34Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4888",
+      "title": "Answer luthen-observability:W4740: the stack lander refuses an entry whose changed paths differ from its card's manifest, for every repo",
+      "status": "ready",
+      "enables": [
+        "luthen-observability:W4740"
+      ],
+      "touches": [
+        "hooks",
+        "gate"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read how commit_kata and stackrun already read the card at submit (the off-round admission line names the card), then add a pure check: entry changed paths (cutdiff name-only against its parent) versus the card's manifest from the writer, refusing both directions with the path named. DECIDE FIRST what is exempt: generated files the manifest cannot list (hooks/graph.json, dag.bzl, sites, warrants.bib, mutants.regex) and a ratchet baseline line a paydown entry pays (stack V2's W1657 entry changes the baseline file its manifest does not name). Distinct from W2528, which compares staged blobs to the REVIEW manifest. Tell luthen-observability when it lands; its checks.ref_paths (luthen-observability:W3924, W4739) is the first consumer.",
+      "evidence": "",
+      "issued_at": "2026-12-28T19:59:08Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W4740",
+      "last_worked": null,
       "ticks_blocked": 0
     }
   ],

@@ -515,3 +515,14 @@
             The control beside it is the real collision, two bibs, which is reported.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_raw_bib.py -k test_the_same_bib_listed_twice_is_not_a_collision},
 }
+
+@misc{witness-warrant-integrity-error-the-caller-did-not-declare-propagates,
+  section = {warrant_integrity},
+  title  = {A parse that raises outside its declared errors is a defect, not an unreadable bib},
+  claim  = {A parse that raises outside its declared errors is a defect, not an unreadable bib. The
+            witness names none of the engine's classes (W4549), so it catches exactly
+            what the caller declared and no more: a broad catch here would report an
+            engine bug as a bad warrant set and send the reader to repair a file that is
+            fine.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_warrant_integrity.py -k test_an_error_the_caller_did_not_declare_propagates},
+}

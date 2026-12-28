@@ -90,7 +90,5 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 [tool.ruff.lint.per-file-ignores]
 # ⚑ NO `tests/*` ENTRY: the tests state their checks through `mikemol.expect` (W4102), which raises
 # `AssertionError` itself, so no module needs the `assert` exemption.
-# ⚑ THE ENGINE'S PARSE ERRORS ARE ITS OWN TYPES: `read` catches broadly on purpose, so a witness
-# is not coupled to an upstream class hierarchy that has already changed once (substrate's
-# line directive for blind-except, declared here instead, since mtools writes no line directives).
-"src/mikemol/witness/warrant_integrity.py" = ["blind-except"]
+# ⚑ NO `blind-except` ENTRY: `read` catches the errors its caller declares in an `Engine` (W4549),
+# so the witness names none of the engine's classes and catches nothing broadly.

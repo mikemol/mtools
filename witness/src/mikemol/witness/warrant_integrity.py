@@ -8,8 +8,9 @@ its suite is ported to `tests/test_warrant_integrity.py`.
 ⚑⚑⚑ IT DID NOT MOVE WHOLE, AND THE TWO SEAMS ARE THE SPLIT ITSELF. substrate's version read its
 bib from `warrant_bib.BIB` (derived from `corpus.ROOT`, which the no-ROOT ruling forbids) and
 parsed through `warrant_records.records` (the one paperkit contact, which the split sends to
-paperkit). So both are REQUIRED ARGUMENTS here: the caller names the bib, and passes the engine's
-parse as `parse`. This distribution stays stdlib-only and never imports the engine.
+paperkit). So both are REQUIRED ARGUMENTS here: the caller names the bib, and passes the engine as
+an `Engine`: its parse and the exception types that parse raises. This distribution stays
+stdlib-only and never imports the engine, and names none of its classes (W4549).
 
 ⚑⚑ FOUR CLAIMS, grown one at a time as mutation sweeps graded each prior one insensitive:
 - the set is NOT EMPTY: a check built only from "for all x" claims cannot detect the collection's
@@ -31,6 +32,20 @@ from mikemol.witness import raw_bib, witness_family, witness_row
 # The engine's parse: a bib path to `{key: {field: value}}`. The CALLER's to pass.
 Parse = Callable[[Path], dict[str, dict[str, str]]]
 Row = witness_row.Part | witness_row.Verdict
+
+
+@dataclass(frozen=True, slots=True)
+class Engine:
+    """The caller's parse, with the exception types that parse is declared to raise.
+
+    ⚑ THE ERRORS ARE THE CALLER'S TO NAME. The engine's parse errors are its own types, and this
+    distribution must not import them; so it asks for them, and catches exactly those. Anything
+    else a parse raises is a defect in the parse and propagates.
+    """
+
+    parse: Parse
+    errors: tuple[type[Exception], ...]
+
 
 # A claim shorter than this is not a commitment. One spelling, shared by witness and cases.
 MIN_PROSE = 20
@@ -123,12 +138,12 @@ class Integrity:
         return tuple(out)
 
 
-def read(path: Path, parse: Parse) -> tuple[Integrity | None, str | None]:
+def read(path: Path, engine: Engine) -> tuple[Integrity | None, str | None]:
     """Read the warrant set through BOTH routes, or say why it could not be read.
 
-    ⚑⚑ The engine's exception is caught broadly ON PURPOSE (declared per-file in pyproject): its
-    parse errors are its own types, and naming them would couple a witness to an upstream class
-    hierarchy that has already changed once. What a caller needs is the REASON.
+    ⚑⚑ ONLY THE ERRORS THE CALLER DECLARED are caught (W4549): the engine's parse errors are its
+    own types, so the caller names them in its `Engine`, and what a caller needs is the REASON.
+    Any other exception is a defect in the parse, not an unreadable bib, and propagates.
 
     Returns:
         `(Integrity, None)`, or `(None, reason)` for an unreadable or unparseable bib.
@@ -139,8 +154,8 @@ def read(path: Path, parse: Parse) -> tuple[Integrity | None, str | None]:
     except raw_bib.BibError as exc:
         return None, str(exc)
     try:
-        parsed = parse(path)
-    except Exception as exc:
+        parsed = engine.parse(path)
+    except engine.errors as exc:
         return None, f"{type(exc).__name__}: {exc}"
     written = tuple(
         got for found in _OPENING.finditer(text) if isinstance(got := found.group(1), str)
@@ -158,14 +173,14 @@ def _unreadable(key: str, why: str) -> Iterator[Row]:
     yield witness_row.opened(key, f"the warrant set could not be read: {why}")
 
 
-def witness_present(key: str, path: Path, parse: Parse) -> Iterator[Row]:
+def witness_present(key: str, path: Path, engine: Engine) -> Iterator[Row]:
     """Witness that the warrant set exists at all.
 
     Yields:
         a part for an empty set, then the verdict.
 
     """
-    got, why = read(path, parse=parse)
+    got, why = read(path, engine=engine)
     if got is None:
         yield from _unreadable(key, why or "no reason given")
         return
@@ -180,14 +195,14 @@ def witness_present(key: str, path: Path, parse: Parse) -> Iterator[Row]:
     yield witness_row.closed(key, f"{len(got.parsed)} warrant(s) present")
 
 
-def witness_unshadowed(key: str, path: Path, parse: Parse) -> Iterator[Row]:
+def witness_unshadowed(key: str, path: Path, engine: Engine) -> Iterator[Row]:
     """Witness that no key is silently shadowed.
 
     Yields:
         one part per shadowed key, then the verdict.
 
     """
-    got, why = read(path, parse=parse)
+    got, why = read(path, engine=engine)
     if got is None:
         yield from _unreadable(key, why or "no reason given")
         return
@@ -203,14 +218,14 @@ def witness_unshadowed(key: str, path: Path, parse: Parse) -> Iterator[Row]:
     yield witness_row.closed(key, f"{len(got.parsed)} warrant key(s), all distinct")
 
 
-def witness_committed(key: str, path: Path, parse: Parse) -> Iterator[Row]:
+def witness_committed(key: str, path: Path, engine: Engine) -> Iterator[Row]:
     """Witness that every entry carries a claim and a check.
 
     Yields:
         one part per entry missing a field, then the verdict.
 
     """
-    got, why = read(path, parse=parse)
+    got, why = read(path, engine=engine)
     if got is None:
         yield from _unreadable(key, why or "no reason given")
         return
@@ -227,14 +242,14 @@ def witness_committed(key: str, path: Path, parse: Parse) -> Iterator[Row]:
     yield witness_row.closed(key, f"every one of {len(got.parsed)} warrants carries both fields")
 
 
-def witness_legible(key: str, path: Path, parse: Parse) -> Iterator[Row]:
+def witness_legible(key: str, path: Path, engine: Engine) -> Iterator[Row]:
     """Witness that every claim carries readable prose.
 
     Yields:
         one part per claim too short to be a commitment, then the verdict.
 
     """
-    got, why = read(path, parse=parse)
+    got, why = read(path, engine=engine)
     if got is None:
         yield from _unreadable(key, why or "no reason given")
         return

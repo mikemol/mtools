@@ -33,3 +33,7 @@ src/mikemol/witness/raw_bib.py|accepted-edge-reported-as-dropped|field not in ac
 
 # The edge vocabulary is declared once: narrowed, an `enables` edge the engine drops is never seen.
 src/mikemol/witness/raw_bib.py|edge-vocabulary-narrowed|EDGE_FIELDS = \("from", "rests-on", "enables"\)|EDGE_FIELDS = ("from", "rests-on")|
+
+# The integrity read catches only the errors its caller declared (W4549); broadened to every
+# Exception, an engine defect would read as a bad warrant set and send the reader to a file that is fine.
+src/mikemol/witness/warrant_integrity.py|an-undeclared-error-is-swallowed|except engine\.errors as exc:|except Exception as exc:|def=read

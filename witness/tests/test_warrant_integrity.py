@@ -12,12 +12,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import pytest
 from mikemol.expect import Having, That, holds, instance, needed, present
 
 from mikemol.witness import raw_bib, warrant_integrity, witness_row
 
 if TYPE_CHECKING:
     from pathlib import Path
+    from typing import NoReturn
 
 _GOOD = """@misc{ALPHA,
   section = {s},
@@ -62,7 +64,7 @@ _TWO_ENTRIES = 2
 _FOUR_MEMBERS = 4
 
 
-def _engine(path: Path) -> dict[str, dict[str, str]]:
+def _parse(path: Path) -> dict[str, dict[str, str]]:
     """Stand in for the engine's parse: raise on non-bib text, else parse, last duplicate winning.
 
     Returns:
@@ -78,6 +80,20 @@ def _engine(path: Path) -> dict[str, dict[str, str]]:
         msg = "syntax error: no entry opening"
         raise ValueError(msg)
     return raw_bib.parse(text)
+
+
+_ENGINE = warrant_integrity.Engine(parse=_parse, errors=(ValueError,))
+
+
+def _explodes(path: Path) -> NoReturn:
+    """Stand in for a parse with a defect: raise a type the caller did not declare.
+
+    Raises:
+        RuntimeError: always, as a bug in the engine would.
+
+    """
+    msg = f"engine defect reading {path.name}"
+    raise RuntimeError(msg)
 
 
 def _bib(tmp_path: Path, text: str) -> Path:
@@ -99,7 +115,7 @@ def _read(tmp_path: Path, text: str) -> warrant_integrity.Integrity:
         the integrity reading.
 
     """
-    got, why = warrant_integrity.read(_bib(tmp_path, text), parse=_engine)
+    got, why = warrant_integrity.read(_bib(tmp_path, text), engine=_ENGINE)
     return present(got, why or "")
 
 
@@ -116,25 +132,25 @@ def _closes(rows: list[witness_row.Part | witness_row.Verdict]) -> bool:
 def test_the_warrant_set_is_not_empty(tmp_path: Path) -> None:
     """The presence witness reaches a closed verdict on a populated set."""
     path = _bib(tmp_path, _GOOD)
-    needed(_closes(list(warrant_integrity.witness_present("k", path=path, parse=_engine))))
+    needed(_closes(list(warrant_integrity.witness_present("k", path=path, engine=_ENGINE))))
 
 
 def test_no_key_is_silently_shadowed(tmp_path: Path) -> None:
     """The shadowing witness reaches a closed verdict on distinct keys."""
     path = _bib(tmp_path, _GOOD)
-    needed(_closes(list(warrant_integrity.witness_unshadowed("k", path=path, parse=_engine))))
+    needed(_closes(list(warrant_integrity.witness_unshadowed("k", path=path, engine=_ENGINE))))
 
 
 def test_every_entry_carries_a_claim_and_a_check(tmp_path: Path) -> None:
     """The commitment witness reaches a closed verdict when both fields survive."""
     path = _bib(tmp_path, _GOOD)
-    needed(_closes(list(warrant_integrity.witness_committed("k", path=path, parse=_engine))))
+    needed(_closes(list(warrant_integrity.witness_committed("k", path=path, engine=_ENGINE))))
 
 
 def test_every_claim_carries_readable_prose(tmp_path: Path) -> None:
     """The legibility witness reaches a closed verdict on adequate prose."""
     path = _bib(tmp_path, _GOOD)
-    needed(_closes(list(warrant_integrity.witness_legible("k", path=path, parse=_engine))))
+    needed(_closes(list(warrant_integrity.witness_legible("k", path=path, engine=_ENGINE))))
 
 
 def test_a_well_formed_set_reads_clean(tmp_path: Path) -> None:
@@ -164,9 +180,21 @@ def test_a_malformed_bib_says_why_rather_than_reading_empty(tmp_path: Path) -> N
     ⚑⚑ "declares no claims" and "is not parseable" call for different repairs; mapping a syntax
     error onto empty would report a mangled file as an honest absence.
     """
-    got, why = warrant_integrity.read(_bib(tmp_path, "not a bib at all\n"), parse=_engine)
+    got, why = warrant_integrity.read(_bib(tmp_path, "not a bib at all\n"), engine=_ENGINE)
     That(got).is_same(None)
     needed(why)
+
+
+def test_an_error_the_caller_did_not_declare_propagates(tmp_path: Path) -> None:
+    """A parse that raises outside its declared errors is a defect, not an unreadable bib.
+
+    ⚑ The witness names none of the engine's classes (W4549), so it catches exactly what the
+    caller declared and no more: a broad catch here would report an engine bug as a bad warrant
+    set and send the reader to repair a file that is fine.
+    """
+    engine = warrant_integrity.Engine(parse=_explodes, errors=(ValueError,))
+    with pytest.raises(RuntimeError, match="engine defect"):
+        warrant_integrity.read(_bib(tmp_path, _GOOD), engine=engine)
 
 
 def test_a_populated_set_is_not_reported_empty(tmp_path: Path) -> None:
@@ -208,7 +236,7 @@ def test_a_full_claim_is_not_reported_thin(tmp_path: Path) -> None:
 
 def test_an_absent_bib_says_why(tmp_path: Path) -> None:
     """A missing file returns a reason rather than raising: a raise takes the whole roster down."""
-    got, why = warrant_integrity.read(tmp_path / "no-such.bib", parse=_engine)
+    got, why = warrant_integrity.read(tmp_path / "no-such.bib", engine=_ENGINE)
     That(got).is_same(None)
     needed(why)
 
@@ -221,7 +249,7 @@ def test_a_witness_on_an_unreadable_bib_opens_naming_why(tmp_path: Path) -> None
     unreadable warrant set must read as OPEN, never as a witness that fell silent.
     """
     rows = list(
-        warrant_integrity.witness_present("k", path=tmp_path / "no-such.bib", parse=_engine)
+        warrant_integrity.witness_present("k", path=tmp_path / "no-such.bib", engine=_ENGINE)
     )
     That(len(rows)).equals(1)
     (verdict,) = rows
