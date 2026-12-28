@@ -13915,3 +13915,21 @@
 2026-12-27T21:59:00Z  interrupt W4840 minted    -         "check_ratchet refusal_check runs the ratchet CLI through mikemol.procrun.capture with RUFF_BIN in its environment, so its subprocess import and call go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4807
 2026-12-27T21:59:07Z  interrupt W4841 minted    -         "bep_probe asks the host query tool through mikemol.procrun.capture, so its subprocess import and call go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4807
 2026-12-27T21:59:22Z  status W4807 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T22:23:54Z  interrupt W4842 minted    -         "mtools settings.json runs the inbound-asks hook from the checkout's bazel-bin venv, which fails whenever that build is older than main, instead of the pinned launcher"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4646
+2026-12-27T22:23:58Z  interrupt W4843 minted    -         "inbound_asks.find_reader prefers the project's own .venv reader over the pinned one, so a repo with a venv runs that checkout's reader"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4646
+2026-12-27T22:46:28Z  status W4264 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T22:46:28Z  status W4822 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T22:46:33Z  status W4028 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T22:46:48Z  status W4182 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T22:46:48Z  status W4264 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T23:00:31Z  interrupt W4844 minted    -         "a burn-down reading of mikemol.ratchet.value counts each kind in its own unit, so the debt total is no sum of a file read under two kinds"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W509
+2026-12-27T23:08:56Z  interrupt W4845 minted    -         "A per-rule paydown generator emits one rule's change set from a dry run with its declared mutant and its ratchet line, starting with the rules that already have a verb"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W510
+2026-12-27T23:13:20Z  interrupt W4846 minted    -         "A stack that changes a sibling and the dist consuming it cannot pass the pre-commit's per-dist pytest, which runs the gate tree against the dist's live venv whose installed sibling is the old copy"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4277
+2026-12-27T23:13:42Z  interrupt W4847 minted    -         "procrun gains spawn_logged(argv, sink): a child in its own session with an empty stdin and both streams into the caller's file, with 5 tests and 4 declared mutants"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4277
+2026-12-27T23:22:38Z  status W2731 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T23:23:14Z  status W2767 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T23:23:19Z  status W3118 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T23:25:32Z  status W3292 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T23:25:32Z  status W4334 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-27T23:25:39Z  status W3292 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T00:03:36Z  interrupt W4848 minted    -         "Answer luthen-observability:W4659: ship the first-apply table generator a review cut attaches in the pinned bin, not only in the cutter"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4659

@@ -177,22 +177,11 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 known-third-party = ["mikemol.procrun", "mikemol.expect"]
 
 [tool.ruff.lint.per-file-ignores]
-# ⚑⚑⚑ `no-self-use` IS THE SECOND ENTRY, AND IT MEETS THE SAME BAR: A GENUINE CONTRADICTION.
-# It fires on 33 methods across `test_caps.py`, `test_cli.py` and `test_fence.py` — every one a
-# pytest case inside a `class Test*`, and `self` is pytest's calling convention there, not a
-# parameter the author chose. Satisfying the rule would mean either decorating 33 cases
-# `@staticmethod`, which pytest then collects differently, or abandoning class grouping.
-# ⚑⚑ MEASURED, AND IT IS WHY THIS IS A PER-DISTRIBUTION DECLARATION RATHER THAN A REPO-WIDE ONE:
-# `grep -c '^class Test'` reports 9 classes here and **ZERO** in `hooks`, `mdstruct` and
-# `ratchet`. fence is the only distribution that groups tests in classes, so the exemption has no
-# population anywhere else and granting it globally would exempt a style nobody else uses.
-# ⚑ SCOPED TO `tests/*`, NOT TO THE DISTRIBUTION. A method in `src/` that could be a function is
-# still a finding — the rule is correct there, and it is the test-calling convention that is the
-# exception rather than the rule being wrong.
-"tests/*" = ["no-self-use"]
+# ⚑ NO `no-self-use` ENTRY (W4805): the tests are module-level functions, so the rule has nothing
+# to fire on, in `tests/` or in `src/`.
 
 # ⚑⚑⚑ ONE FILE REACHES A PRIVATE NAME DELIBERATELY, AND THE CROSSING IS THE SUBJECT. `_Args` is
-# the NARROWED view of argparse's `Namespace`, and `test_cli.py`'s own class docstring says why it
+# the NARROWED view of argparse's `Namespace`, and `test_cli.py`'s own comment block says why it
 # tests through that rather than through `parse_args`: the raw `Namespace` types as `Any`, so a
 # test reading it would assert against untyped values and check nothing the type system can see.
 # Testing the narrowing requires naming the narrowed type.
