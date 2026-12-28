@@ -51,10 +51,9 @@ def test_scopes_moved_from_bib_keep_their_values_and_order() -> None:
 
 
 def test_rungs_is_the_ladder_in_display_order() -> None:
-    """Descending by default, ascending on request."""
+    """Highest first, and the ascending order is its reverse."""
     That(grade.rungs()).equals(list(reversed(_ASCENDING)))
-    That(grade.rungs(descending=True)).equals(list(reversed(_ASCENDING)))
-    That(grade.rungs(descending=False)).equals(_ASCENDING)
+    That(list(reversed(grade.rungs()))).equals(_ASCENDING)
 
 
 def test_below_is_exactly_the_rungs_ranked_under_the_floor() -> None:
@@ -74,7 +73,7 @@ def test_below_refuses_a_floor_that_is_not_a_rung() -> None:
 
 def test_a_failing_baseline_is_broken_and_refuted() -> None:
     """A check that does not pass in a pristine sandbox grades broken, baseline refuted."""
-    rec = grade.grade_from_sens(baseline=False, sens=[])
+    rec = grade.grade_from_sens(grade.Baseline.REFUTED, sens=[])
     That(rec["grade"]).equals("broken")
     That(rec["baseline"]).equals("refuted")
     That(rec["tests"]).equals([])
@@ -85,7 +84,7 @@ def test_a_failing_baseline_is_broken_and_refuted() -> None:
 
 def test_an_unreachable_baseline_is_broken_but_does_not_claim_the_repo_is_red() -> None:
     """The same grade, a different axis value, and a why that names the toolchain."""
-    rec = grade.grade_from_sens(baseline=False, sens=["x.tex"], reachable=False)
+    rec = grade.grade_from_sens(grade.Baseline.UNREACHABLE, sens=["x.tex"])
     That(rec["grade"]).equals("broken")
     That(rec["baseline"]).equals("unreachable")
     That(rec["tests"]).equals([])
@@ -96,7 +95,7 @@ def test_an_unreachable_baseline_is_broken_but_does_not_claim_the_repo_is_red() 
 
 def test_a_flip_set_grades_behavioral_and_keeps_the_flipped_tests() -> None:
     """Some mutation flipping the check proves it falsifiable."""
-    rec = grade.grade_from_sens(baseline=True, sens=["a.tex", "b.tex"])
+    rec = grade.grade_from_sens(grade.Baseline.ESTABLISHED, sens=["a.tex", "b.tex"])
     That(rec["grade"]).equals("behavioral")
     That(rec["tests"]).equals(["a.tex", "b.tex"])
     That(rec["baseline"]).equals("established")
@@ -110,7 +109,7 @@ def test_a_flip_set_grades_behavioral_and_keeps_the_flipped_tests() -> None:
 
 def test_an_empty_flip_set_grades_indeterminate_without_a_baseline_value() -> None:
     """No mutation flips it: indeterminate, no tests, and the record names no baseline."""
-    rec = grade.grade_from_sens(baseline=True, sens=[])
+    rec = grade.grade_from_sens(grade.Baseline.ESTABLISHED, sens=[])
     That(rec["grade"]).equals("indeterminate")
     That(rec["tests"]).equals([])
     Having(rec).lacks("baseline")
@@ -121,11 +120,22 @@ def test_an_empty_flip_set_grades_indeterminate_without_a_baseline_value() -> No
     That(rec["not_lower"]).equals("not provably vacuous: it runs a cmd:, not a presupposed file:")
 
 
-def test_reachability_does_not_move_the_rung() -> None:
-    """Reachable or not, a passing baseline grades the same."""
-    reached = grade.grade_from_sens(baseline=True, sens=["a"], reachable=True)
-    unreached = grade.grade_from_sens(baseline=True, sens=["a"], reachable=False)
-    That(reached).equals(unreached)
+def test_the_baseline_members_are_the_baseline_axis_words() -> None:
+    """Each `Baseline` member's value is a key of `BASELINE_C`, and every key has a member."""
+    That({member.value for member in grade.Baseline}).equals(set(grade.BASELINE_C))
+    That(grade.Baseline.UNREACHABLE.value).equals("unreachable")
+    That(grade.Baseline.REFUTED.value).equals("refuted")
+    That(grade.Baseline.ESTABLISHED.value).equals("established")
+
+
+def test_the_two_failed_baselines_grade_alike_and_differ_only_in_their_words() -> None:
+    """Refuted and unreachable are both `broken`; the axis word and the why are what differ."""
+    refuted = grade.grade_from_sens(grade.Baseline.REFUTED, sens=["a"])
+    unreachable = grade.grade_from_sens(grade.Baseline.UNREACHABLE, sens=["a"])
+    That(refuted["grade"]).equals(unreachable["grade"])
+    That(refuted["tests"]).equals(unreachable["tests"])
+    needed(refuted["baseline"] != unreachable["baseline"])
+    needed(refuted["why"] != unreachable["why"])
 
 
 def test_content_sensitivity_marks_only_behavioral_records_flipped_by_content() -> None:

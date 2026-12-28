@@ -23,11 +23,26 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from mikemol.grade.grade import Record, grade_from_sens
+from mikemol.grade.grade import Baseline, Record, grade_from_sens
 from mikemol.gradekit.cli import UsageError, report
 from mikemol.gradekit.jsonio import RecordError, as_list, as_record, field, read_json
 
 USAGE = "usage: mikemol-read-grade <calc.json>"
+
+
+def _baseline(calc: Record, where: str) -> Baseline:
+    """Read the record's `baseline` and `reachable` fields as the one baseline tristate.
+
+    Returns:
+        `ESTABLISHED` when the baseline passed, else `REFUTED` when the check could run, else
+        `UNREACHABLE`; an absent `reachable` means it could run.
+
+    """
+    if bool(field(calc, "baseline", where)):
+        return Baseline.ESTABLISHED
+    if bool(calc.get("reachable", True)):
+        return Baseline.REFUTED
+    return Baseline.UNREACHABLE
 
 
 def reading(calc: Record, where: str) -> Record:
@@ -39,9 +54,8 @@ def reading(calc: Record, where: str) -> Record:
 
     """
     result = grade_from_sens(
-        bool(field(calc, "baseline", where)),
+        _baseline(calc, where),
         as_list(field(calc, "sens", where), f"{where}.sens"),
-        reachable=bool(calc.get("reachable", True)),
     )
     return {
         "claim": field(calc, "claim", where),

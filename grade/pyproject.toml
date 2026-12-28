@@ -92,8 +92,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 [tool.ruff.lint.per-file-ignores]
 # ⚑ NO `tests/*` ENTRY: the tests state their checks through `mikemol.expect` (W4102), which raises
 # `AssertionError` itself, so no module needs the `assert` exemption.
-# boolean-type-hint-positional-argument and boolean-default-value-positional-argument:
-# `rungs(descending)`, `grade_from_sens(baseline, ..., reachable)` and `_rank`-style boolean
-# parameters are positional in paperkit's callers (`grade_from_sens(False, [], reachable=True)`);
-# keeping the signature is the port's contract.
-"src/mikemol/grade/grade.py" = ["boolean-type-hint-positional-argument", "boolean-default-value-positional-argument"]
+# NO `grade.py` ENTRY (W4863): `rungs()` has one order and `grade_from_sens` takes a `Baseline`, so
+# no function here has a boolean parameter. paperkit calls `grade_from_sens(False, [],
+# reachable=True)` and moves to `Baseline.REFUTED` when it repins.

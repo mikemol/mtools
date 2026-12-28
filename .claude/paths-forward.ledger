@@ -13969,3 +13969,30 @@
 2026-12-28T06:52:35Z  interrupt W4865 minted    -         "Send paperkit's inbox the letter naming grade's new signatures, the landed sha and its four call sites"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4863
 2026-12-28T06:52:56Z  status W4865 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-28T06:53:01Z  status W4863 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T07:21:30Z  interrupt W4866 minted    -         "Refresh the nine hooks bar-fires warrant claims whose test docstrings drifted, by mikemol-gen-warrants --refresh --write"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4336
+2026-12-28T07:25:12Z  interrupt W4867 minted    -         "Answer luthen-observability:W4688: the stack lander prints the BuildBuddy invocation id for every gate run and repeats it beside REFUSED"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4688
+2026-12-28T07:33:01Z  status W4867 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T07:33:45Z  interrupt W4868 minted    -         "The lander files its off-round retro card, or refuses to admit off-round, when it cannot find the writer"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4867
+2026-12-28T07:34:31Z  status W4868 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T07:43:35Z  interrupt W4869 minted    -         "Backfill one retro card per off-round admission whose retro was lost, from the submit outputs, by a tool and not by hand"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4868
+2026-12-28T08:18:44Z  interrupt W4870 minted    -         "Answer luthen-observability:W4691: mikemol-fence sweeps the empty per-run cgroups it left, by their pid and epoch stamp, at its next start"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4691
+2026-12-28T08:28:23Z  interrupt W4871 minted    -         "The writer stores witness_id beside a card's witness, in the same write that sets, changes or clears it, with a dry-run bulk fill"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W1764
+2026-12-28T08:45:53Z  status W4188 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T08:45:53Z  status W4277 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T08:45:55Z  status W4806 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T08:45:56Z  status W4064 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T08:45:56Z  status W4145 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T09:08:09Z  status W4871 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T09:33:12Z  interrupt W4872 minted    -         "test_bar_fires reports cannot-run when no pinned ruff is found, instead of judging the ruff on PATH"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4868
+2026-12-28T09:51:47Z  interrupt W4873 minted    -         "Answer luthen-observability:W4701: ratchet value_of counts a debt JSON file by its scalar leaves"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4701
+2026-12-28T09:51:48Z  interrupt W4874 minted    -         "nemik_refresh stores each root's result apart and a failed run never replaces a Fresh one taken under the same queues"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3257
+2026-12-28T10:59:28Z  status W4856 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T11:00:11Z  interrupt W4875 minted    -         "siblingpath refuses a stack whose sibling gained a third-party dependency its consumer's venv does not hold, naming it, since sibling sources first cannot supply one"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4846
+2026-12-28T11:26:02Z  status W4188 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T12:31:19Z  interrupt W4876 minted    -         "mikemol-commit --plan prints one line per submit and gate check, naming for each dist a stack touches its cheap leg and hermetic bazel targets and whether it ran"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4643
+2026-12-28T12:33:52Z  interrupt W4877 minted    -         "importdag's graph.json records each test's sibling imports and hooks/BUILD takes //expect:expect from them, so the hand list _EXPECT_TESTS goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4868
+2026-12-28T13:34:05Z  status W4814 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T13:37:03Z  status W2379 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T13:37:57Z  interrupt W4878 minted    -         "test_bar_fires' two population walks read the expect spelling holds(not NAME), so hooks' converted tests still feed them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4336
+2026-12-28T13:38:22Z  status W4878 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T14:07:32Z  interrupt W4879 minted    -         "A cheap-leg sweep compares reds by failing case id and prints each red case's first assertion line, so a red in both forms cannot pass as the same red"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4846

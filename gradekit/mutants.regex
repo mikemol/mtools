@@ -41,8 +41,8 @@ src/mikemol/gradekit/effective.py|claims-unsorted|sorted\(clamped, key=key_of\)|
 src/mikemol/gradekit/effective.py|project-name-not-falling-back| or str\(project_dir\)||def=run
 
 # read_grade.py: absent `reachable` means reachable, and the justification travels with the rung.
-src/mikemol/gradekit/read_grade.py|absent-reachable-means-unreachable|calc\.get\("reachable", True\)|calc.get("reachable", False)|def=reading
-src/mikemol/gradekit/read_grade.py|baseline-always-true|bool\(field\(calc, "baseline", where\)\)|True|def=reading
+src/mikemol/gradekit/read_grade.py|absent-reachable-means-unreachable|calc\.get\("reachable", True\)|calc.get("reachable", False)|def=_baseline
+src/mikemol/gradekit/read_grade.py|baseline-always-true|bool\(field\(calc, "baseline", where\)\)|True|def=_baseline
 src/mikemol/gradekit/read_grade.py|flip-set-dropped|result\.get\("tests", \[\]\)|[]|def=reading
 src/mikemol/gradekit/read_grade.py|not-lower-reason-dropped|result\.get\("not_lower", ""\)|""|def=reading
 src/mikemol/gradekit/read_grade.py|extra-arguments-accepted|if len\(words\) != 1:|if len(words) < 1:|def=run

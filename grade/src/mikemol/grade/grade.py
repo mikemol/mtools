@@ -13,6 +13,7 @@ lazily from paperkit's `bib`; they are now `SCOPES` here, so nothing is imported
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 # ⚑ CODON EXCEPTION, SCOPED TO THIS ALIAS (W1430): Codon cannot express a self-referential alias,
@@ -85,13 +86,25 @@ DECISIONS_C = {"unasserted": 0, "asserted": 1}
 RESOLUTION_C = {"truncated": 0, "resolved": 1}
 
 # Baseline: the same distinction once more. `broken` is not a weak rung: `grade_from_sens` emits
-# it on `not baseline`, i.e. the check never ESTABLISHED anything. But a baseline can fail for two
-# categorically different reasons: a FAIL ("the claim is false") or an UNAVAILABLE ("I could not
-# REACH the thing"). A check killed by its memory cap used to grade `broken` with "repo is not
-# green", about a green repo. The fix is NOT a rung below `broken` (the ladder is a positive cone)
-# but this axis: it NEVER lowers a grade, it names WHY no grade was established. `unreachable` is
-# not worse than `refuted`: it is a different kind of statement.
+# it unless the baseline is established, i.e. the check never ESTABLISHED anything. But a baseline
+# can fail for two categorically different reasons: a FAIL ("the claim is false") or an
+# UNAVAILABLE ("I could not REACH the thing"). A check killed by its memory cap used to grade
+# `broken` with "repo is not green", about a green repo. The fix is NOT a rung below `broken` (the
+# ladder is a positive cone) but this axis: it NEVER lowers a grade, it names WHY no grade was
+# established. `unreachable` is not worse than `refuted`: it is a different kind of statement.
 BASELINE_C = {"unreachable": 0, "refuted": 1, "established": 2}
+
+
+class Baseline(StrEnum):
+    """What a check's baseline run said: the one argument `grade_from_sens` reads.
+
+    The values are the keys of `BASELINE_C`, so the record's `baseline` word is the member's value.
+    """
+
+    UNREACHABLE = "unreachable"
+    REFUTED = "refuted"
+    ESTABLISHED = "established"
+
 
 # Scope: how much of its claim a check actually reaches. A check may be perfectly falsifiable
 # about a PART of what its sentence asserts, so falsifiability and scope are independent: an axis,
@@ -173,17 +186,17 @@ def _edge_name(delegation: Record) -> str:
     return f"{delegation.get('owner')}#{delegation.get('claim')}"
 
 
-def rungs(descending: bool = True) -> list[str]:
-    """Return every grade the ladder defines, in rank order: the display order for any summary.
+def rungs() -> list[str]:
+    """Return every grade the ladder defines, highest first: the display order for any summary.
 
     Listing rungs by hand is how a report comes to omit one and quietly under-count its own
-    population.
+    population. The ascending order is `reversed(rungs())`, so there is one order and no flag.
 
     Returns:
-        The grade names sorted by rank, highest first when `descending`.
+        The grade names sorted by rank, highest first.
 
     """
-    return sorted(RANK_C, key=RANK_C.__getitem__, reverse=descending)
+    return sorted(RANK_C, key=RANK_C.__getitem__, reverse=True)
 
 
 def below(floor: str) -> list[str]:
@@ -197,35 +210,36 @@ def below(floor: str) -> list[str]:
         The grades ranked strictly under `floor`, lowest first.
 
     """
-    return [g for g in rungs(descending=False) if RANK_C[g] < RANK_C[floor]]
+    return [g for g in reversed(rungs()) if RANK_C[g] < RANK_C[floor]]
 
 
-def grade_from_sens(baseline: bool, sens: Sequence[Json], reachable: bool = True) -> Record:
-    """Return the cmd/custom verdict as a pure function of (baseline-passes, flip-set).
+def grade_from_sens(baseline: Baseline, sens: Sequence[Json]) -> Record:
+    """Return the cmd/custom verdict as a pure function of (baseline, flip-set).
 
     Was paperkit's private `_grade_from_sens`; public here because three paperkit tools import it.
-    `reachable` carries the resolver's tristate the last hop: a caller that reads `.passed`
-    collapses UNAVAILABLE onto FAIL and both arrive here as `baseline=False`; passing
-    `reachable=False` says WHICH, so the record stops asserting "repo is not green" about a repo
+    `baseline` carries the resolver's tristate the whole way: a caller that reads `.passed`
+    collapses UNAVAILABLE onto FAIL, and passing `Baseline.UNREACHABLE` rather than
+    `Baseline.REFUTED` says WHICH, so the record stops asserting "repo is not green" about a repo
     whose check merely could not run. The GRADE is unchanged either way: the axis names the gap,
     it does not move the rung (see `BASELINE_C`).
 
     Returns:
-        The grade record: `broken` when the baseline fails, `behavioral` when some mutation flips
-        the check, else `indeterminate`.
+        The grade record: `broken` when the baseline is not established, `behavioral` when some
+        mutation flips the check, else `indeterminate`.
 
     """
-    if not baseline:
+    if baseline is not Baseline.ESTABLISHED:
+        unreachable = baseline is Baseline.UNREACHABLE
         return {
             "grade": "broken",
             "tests": [],
-            "baseline": "unreachable" if not reachable else "refuted",
+            "baseline": baseline.value,
             "why": (
                 "check could not be REACHED in a pristine sandbox — its toolchain or a "
                 "resource it needs was unavailable, so nothing was established about "
                 "the claim (this is NOT a statement that the repo is red)"
             )
-            if not reachable
+            if unreachable
             else "check does not pass in a pristine sandbox — repo is not green",
             "not_higher": "—",
             "not_lower": "—",

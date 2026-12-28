@@ -14,12 +14,15 @@ src/mikemol/grade/grade.py|clamp-takes-the-strongest-premise|if dg < best:|if dg
 # floor itself passes.
 src/mikemol/grade/grade.py|below-includes-the-floor|RANK_C\[g\] < RANK_C\[floor\]|RANK_C[g] <= RANK_C[floor]|def=below
 
-# The display order lists every rung, highest first when asked.
-src/mikemol/grade/grade.py|rungs-order-inverted|reverse=descending|reverse=not descending|def=rungs
+# The display order lists every rung, highest first.
+src/mikemol/grade/grade.py|rungs-order-inverted|reverse=True|reverse=False|def=rungs
 
 # A baseline that could not be REACHED is `unreachable` and one that FAILED is `refuted`; the axis
 # names why no grade was established, and swapped it says "repo is not green" about a green repo.
-src/mikemol/grade/grade.py|baseline-axis-swapped|"unreachable" if not reachable else "refuted"|"refuted" if not reachable else "unreachable"|def=grade_from_sens
+# The record carries the member's own word, so a record that always said `refuted` would hide the
+# unreachable case from every reader of the axis.
+src/mikemol/grade/grade.py|baseline-axis-swapped|unreachable = baseline is Baseline.UNREACHABLE|unreachable = baseline is Baseline.REFUTED|def=grade_from_sens
+src/mikemol/grade/grade.py|baseline-word-always-refuted|"baseline": baseline.value,|"baseline": "refuted",|def=grade_from_sens
 
 # A flip-set that is non-empty is `behavioral`; the rung is the claim that a mutation flips it.
 src/mikemol/grade/grade.py|flipped-check-graded-indeterminate|"grade": "behavioral",|"grade": "indeterminate",|def=grade_from_sens

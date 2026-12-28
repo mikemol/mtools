@@ -22,8 +22,8 @@
 
 @misc{grade-ladder-rungs-is-the-ladder-in-display-order,
   section = {ladder},
-  title  = {Descending by default, ascending on request},
-  claim  = {Descending by default, ascending on request.},
+  title  = {Highest first, and the ascending order is its reverse},
+  claim  = {Highest first, and the ascending order is its reverse.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_ladder.py -k test_rungs_is_the_ladder_in_display_order},
 }
 
@@ -67,13 +67,6 @@
   title  = {No mutation flips it: indeterminate, no tests, and the record names no baseline},
   claim  = {No mutation flips it: indeterminate, no tests, and the record names no baseline.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_ladder.py -k test_an_empty_flip_set_grades_indeterminate_without_a_baseline_value},
-}
-
-@misc{grade-ladder-reachability-does-not-move-the-rung,
-  section = {ladder},
-  title  = {Reachable or not, a passing baseline grades the same},
-  claim  = {Reachable or not, a passing baseline grades the same.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ladder.py -k test_reachability_does_not_move_the_rung},
 }
 
 @misc{grade-ladder-content-sensitivity-marks-only-behavioral-records-flipped-by-content,
@@ -312,4 +305,18 @@
   title  = {The lowest of owner and premises wins, and the pin names the one that won},
   claim  = {The lowest of owner and premises wins, and the pin names the one that won.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_verify.py -k test_a_premise_pins_a_hop_past_its_delegation},
+}
+
+@misc{grade-ladder-baseline-members-are-the-baseline-axis-words,
+  section = {ladder},
+  title  = {Each `Baseline` member's value is a key of `BASELINE_C`, and every key has a member},
+  claim  = {Each `Baseline` member's value is a key of `BASELINE_C`, and every key has a member.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ladder.py -k test_the_baseline_members_are_the_baseline_axis_words},
+}
+
+@misc{grade-ladder-two-failed-baselines-grade-alike-and-differ-only-in-their-words,
+  section = {ladder},
+  title  = {Refuted and unreachable are both `broken`; the axis word and the why are what differ},
+  claim  = {Refuted and unreachable are both `broken`; the axis word and the why are what differ.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ladder.py -k test_the_two_failed_baselines_grade_alike_and_differ_only_in_their_words},
 }
