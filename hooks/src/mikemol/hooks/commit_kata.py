@@ -1286,7 +1286,9 @@ def submit_problem(
     (W2055; last, because it runs bazel and the others cost nothing).
 
     ⚑ THE ROUND REFUSES NOTHING (W3314, the operator on github:W371): a stack nothing else
-    refuses is shown its off-round note and files its retro card, then waits like any other.
+    refuses is shown its off-round note and files its retro card, then waits like any other. A
+    stack whose retro card could not be filed is refused with that cause (W4868): the retro is
+    what the round asks in place of a block, so an admission without it is not one.
 
     Returns:
         the findings, or None when the stack may wait.
@@ -1308,7 +1310,7 @@ def submit_problem(
         or _directory_tests(source, stack_file, env)
     )
     if problem is None:
-        _round_retro(root, stack_cards(stack_file))
+        return _round_retro(root, stack_cards(stack_file))
     return problem
 
 

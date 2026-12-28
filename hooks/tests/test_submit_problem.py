@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.hooks import commit_kata
 from mikemol.hooks.stackfreeze import SNAP_ENV
@@ -105,10 +106,10 @@ def test_an_entry_that_changes_nothing_is_the_stacks_problem_after_the_imports(
     assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) == "imports"
 
 
-def test_an_off_round_stack_is_never_refused_and_its_retro_is_filed_only_once_it_may_wait(
+def test_an_off_round_stack_is_not_refused_by_the_round_and_its_retro_is_filed_once_it_may_wait(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """W3314: the round files its retro for a stack nothing else refuses, and refuses none."""
+    """W3314: the round files its retro for a stack nothing else refuses, and blocks none."""
     asked: list[tuple[Path, frozenset[str]]] = []
 
     def retro(root: Path, cards: frozenset[str]) -> None:
@@ -121,6 +122,17 @@ def test_an_off_round_stack_is_never_refused_and_its_retro_is_filed_only_once_it
     monkeypatch.setattr(commit_kata, "_shard_refusal", _says(None))
     assert commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT) is None
     assert asked == [(_ROOT, frozenset())]
+
+
+def test_a_stack_whose_retro_card_was_not_filed_is_refused_with_the_cause(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """W4868: an admission that owes a retro and cannot file it is refused, not printed past."""
+    _set(monkeypatch, None, None, None)
+    monkeypatch.setattr(commit_kata, "_round_retro", _says("retro card NOT filed: no writer"))
+    That(commit_kata.submit_problem(_ROOT, _STACK, _ENV, _ROOT)).equals(
+        "retro card NOT filed: no writer"
+    )
 
 
 def test_the_paydown_pace_is_asked_after_the_grid_and_before_the_test_run(

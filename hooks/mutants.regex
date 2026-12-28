@@ -935,7 +935,7 @@ src/mikemol/hooks/tick_stop.py|round-checked-on-a-repeat-stop|    if idle is Non
 src/mikemol/hooks/tick_stop.py|round-never-consulted|        idle = round_reason\(payload_dir\(payload\), now\)|        idle = None|def=idle_block
 src/mikemol/hooks/tick_stop.py|running-reviewer-ignored|    if reviewer_running\(payload, now\):|    if False:|def=idle_block
 src/mikemol/hooks/tick_stop.py|reviewer-folder-read-from-the-wrong-place|    folder = transcript\.with_suffix\(""\) / "subagents"|    folder = transcript.parent / "subagents"|def=reviewer_running
-src/mikemol/hooks/commit_kata.py|round-not-asked-at-submit|        _round_retro\(root, stack_cards\(stack_file\)\)|        pass|def=submit_problem
+src/mikemol/hooks/commit_kata.py|round-not-asked-at-submit|        return _round_retro\(root, stack_cards\(stack_file\)\)|        return None|def=submit_problem
 src/mikemol/hooks/round_wire.py|wall-clock-judgement-never-refuses|    return round_reason\(directory, datetime\.now\(UTC\), None, stack=stack\)|    return None|def=now_reason
 src/mikemol/hooks/commitments_emit.py|open-count-always-zero|            value = held\[repo\]\[layer\]|            value = 0|def=rows_of
 src/mikemol/hooks/commitments_emit.py|uncounted-layer-counted|        if layer in layers:|        if True:|def=rows_of
@@ -1317,8 +1317,8 @@ src/mikemol/hooks/round_retro.py|an-unranked-status-is-not-named|    if status n
 src/mikemol/hooks/round_retro.py|a-done-retro-card-blocks-the-next|card\.get\(\"status\"\) != \"done\" for card|card.get("status") for card|def=_minted
 src/mikemol/hooks/round_retro.py|a-writer-that-failed-reads-as-filed|    if done\.returncode != 0:|    if done.returncode < 0:|def=_mint
 src/mikemol/hooks/round_retro.py|an-on-round-stack-files-a-retro|    if found is None:|    if found == 0:|def=retro
-src/mikemol/hooks/round_retro.py|the-retro-never-reaches-stderr|    if note is not None:|    if note is None:|def=admit
-src/mikemol/hooks/commit_kata.py|a-refused-stack-files-a-retro-too|    if problem is None:\n        _round_retro|    if True:\n        _round_retro|def=submit_problem
+src/mikemol/hooks/round_retro.py|the-retro-never-reaches-stderr|    sys\.stderr\.write\(f"mikemol-commit: \{note\}\\n"\)|    pass|def=admit
+src/mikemol/hooks/commit_kata.py|a-refused-stack-files-a-retro-too|    if problem is None:\n        return _round_retro|    if True:\n        return _round_retro|def=submit_problem
 src/mikemol/hooks/round_wake.py|a-stale-round-is-read|or now - stamp > STALE:|or now > stamp and False:|def=reading
 src/mikemol/hooks/round_wake.py|a-ready-card-counts-as-worked|if v == .working.\}|if v}|def=reading
 src/mikemol/hooks/round_wake.py|any-ranked-card-is-the-head|for s in held if s in ready\)|for s in held)|def=reading
@@ -1518,3 +1518,6 @@ src/mikemol/hooks/stackfreeze.py|fallback-freezes-every-entry-from-the-tip|     
 src/mikemol/hooks/stackfreeze.py|a-refused-fallback-is-ignored|        if isinstance\(sources, Refused\):|        if False:|def=with_files
 src/mikemol/hooks/stackfreeze.py|submit-freezes-every-entry-from-the-tip|    sources = entry_sources\(root, items, run\)|    sources = [root] * len(items)|def=at_submit
 src/mikemol/hooks/commit_kata.py|a-refused-run-freeze-is-not-said|    if isinstance\(framed, Refused\):|    if False:|def=run_stack_mode
+src/mikemol/hooks/tick_release.py|writer-beside-the-interpreter-never-tried|        str\(Path\(sys\.executable\)\.parent / WRITER_NAME\),|        "",|def=find_writer
+src/mikemol/hooks/round_retro.py|admit-never-refuses-an-unfiled-retro|    return note if NOT_FILED in note else None|    return None|def=admit
+src/mikemol/hooks/commit_kata.py|submit-drops-the-retro-refusal|        return _round_retro\(root, stack_cards\(stack_file\)\)|        _round_retro(root, stack_cards(stack_file))|def=submit_problem

@@ -19231,13 +19231,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_wake.py -k test_a_queue_change_under_the_same_publication_is_not_compared},
 }
 
-@misc{hooks-submit-problem-off-round-stack-is-never-refused-and-its-retro-is-filed-only-once-it-may-wait,
-  section = {shardgate},
-  title  = {W3314: the round files its retro for a stack nothing else refuses, and refuses none},
-  claim  = {W3314: the round files its retro for a stack nothing else refuses, and refuses none.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit_problem.py -k test_an_off_round_stack_is_never_refused_and_its_retro_is_filed_only_once_it_may_wait},
-}
-
 @misc{hooks-submit-problem-paydown-pace-is-asked-after-the-grid-and-before-the-test-run,
   section = {shardgate},
   title  = {W1920: a behind repository's stack that lowers nothing is refused before bazel runs},
@@ -22739,4 +22732,32 @@
   title  = {The pure reading: the last id wins; a text with no id gets the stated absence},
   claim  = {The pure reading: the last id wins; a text with no id gets the stated absence.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackrun.py -k test_invocation_note_reads_the_last_id_and_names_none_for_none},
+}
+
+@misc{hooks-submit-problem-off-round-stack-is-not-refused-by-the-round-and-its-retro-is-filed-once-it-may-wait,
+  section = {shardgate},
+  title  = {W3314: the round files its retro for a stack nothing else refuses, and blocks none},
+  claim  = {W3314: the round files its retro for a stack nothing else refuses, and blocks none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit_problem.py -k test_an_off_round_stack_is_not_refused_by_the_round_and_its_retro_is_filed_once_it_may_wait},
+}
+
+@misc{hooks-submit-problem-stack-whose-retro-card-was-not-filed-is-refused-with-the-cause,
+  section = {shardgate},
+  title  = {W4868: an admission that owes a retro and cannot file it is refused, not printed past},
+  claim  = {W4868: an admission that owes a retro and cannot file it is refused, not printed past.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit_problem.py -k test_a_stack_whose_retro_card_was_not_filed_is_refused_with_the_cause},
+}
+
+@misc{hooks-round-retro-admit-hands-back-a-retro-that-was-not-filed-and-nothing-when-it-was,
+  section = {round_retro},
+  title  = {W4868: a missing or failing writer comes back as the refusal; a filed card as None},
+  claim  = {W4868: a missing or failing writer comes back as the refusal; a filed card as None.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_round_retro.py -k test_admit_hands_back_a_retro_that_was_not_filed_and_nothing_when_it_was},
+}
+
+@misc{hooks-tick-release-writer-beside-the-running-interpreter-beats-the-variable-and-path,
+  section = {tick-release},
+  title  = {W4868: a pinned install's own bin wins over the override, the repo venv and PATH},
+  claim  = {W4868: a pinned install's own bin wins over the override, the repo venv and PATH.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_tick_release.py -k test_the_writer_beside_the_running_interpreter_beats_the_variable_and_path},
 }

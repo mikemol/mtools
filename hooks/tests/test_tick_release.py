@@ -10,6 +10,8 @@ import sys
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.hooks import entry, hook_argv, tick_release
 
 if TYPE_CHECKING:
@@ -84,6 +86,27 @@ def test_the_writer_named_by_the_environment_is_found_first(
     _writer(venv_bin / "mikemol-paths-forward", record)
     monkeypatch.setenv("PATHS_FORWARD_BIN", str(named))
     assert tick_release.find_writer(tmp_path) == named
+
+
+def test_the_writer_beside_the_running_interpreter_beats_the_variable_and_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4868: a pinned install's own bin wins over the override, the repo venv and PATH."""
+    record = tmp_path / "record"
+    pinned_bin = tmp_path / "pinned" / "bin"
+    pinned_bin.mkdir(parents=True)
+    beside = _writer(pinned_bin / "mikemol-paths-forward", record)
+    named = _writer(tmp_path / "named", record)
+    monkeypatch.setenv("PATHS_FORWARD_BIN", str(named))
+    monkeypatch.setattr(sys, "executable", str(pinned_bin / "python"))
+    That(tick_release.find_writer(tmp_path)).equals(beside)
+    monkeypatch.delenv("PATHS_FORWARD_BIN")
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    That(tick_release.find_writer(tmp_path)).equals(beside)
+    beside.unlink()
+    That(tick_release.find_writer(tmp_path)).is_same(None)
+    monkeypatch.setenv("PATHS_FORWARD_BIN", str(named))
+    That(tick_release.find_writer(tmp_path)).equals(named)
 
 
 def test_the_projects_own_venv_is_next_and_path_is_last(

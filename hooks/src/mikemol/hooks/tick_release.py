@@ -51,12 +51,19 @@ RELEASE_TIMEOUT_S = 1.0
 def find_writer(directory: Path) -> Path | None:
     """Find the queue's one writer, in the fixed order.
 
+    ⚑ THE WRITER BESIDE THE RUNNING INTERPRETER COMES FIRST (W4868): a tool launched from the
+    pinned install has its writer in the same `bin`, and a PATH lookup can find an unpinned copy
+    that follows a working tree, or none at all (23 off-round admissions printed `no
+    mikemol-paths-forward was found` and filed no retro because the submitting shell's PATH did
+    not carry the pinned directory). $PATHS_FORWARD_BIN is the first fallback after it.
+
     Returns:
-        the first executable file among $PATHS_FORWARD_BIN, `<directory>/.venv/bin/<name>` and
-        PATH; None when there is none.
+        the first executable file among the one beside `sys.executable`, $PATHS_FORWARD_BIN,
+        `<directory>/.venv/bin/<name>` and PATH; None when there is none.
 
     """
     candidates = [
+        str(Path(sys.executable).parent / WRITER_NAME),
         os.environ.get(WRITER_ENV, ""),
         str(directory / ".venv" / "bin" / WRITER_NAME),
         shutil.which(WRITER_NAME) or "",

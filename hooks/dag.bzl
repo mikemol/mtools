@@ -3725,7 +3725,9 @@ GRAPH = {
         "src/mikemol/hooks/tick_release.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_round_wake.py": {
@@ -4266,7 +4268,9 @@ GRAPH = {
         "src/mikemol/hooks/stackfreeze.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_suppressions.py": {
@@ -4329,7 +4333,9 @@ GRAPH = {
         "src/mikemol/hooks/tick_release.py"
       ],
       "reads": [],
-      "siblings": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
       "typing_only": []
     },
     "tests/test_tick_stop.py": {

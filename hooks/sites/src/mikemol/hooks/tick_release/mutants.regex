@@ -2,3 +2,4 @@
 # module's rows only, as the master has them.
 # REGENERATE: python3 check_mutants/mutants_gen.py --dist hooks --write
 src/mikemol/hooks/tick_release.py|a-hung-writer-raises-past-session-end|    except \(OSError, runproc\.TimeoutExpired\):|    except OSError:|def=release_with_writer
+src/mikemol/hooks/tick_release.py|writer-beside-the-interpreter-never-tried|        str\(Path\(sys\.executable\)\.parent / WRITER_NAME\),|        "",|def=find_writer

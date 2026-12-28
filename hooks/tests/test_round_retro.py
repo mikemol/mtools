@@ -8,6 +8,8 @@ import json
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having
+
 from mikemol.hooks import round_retro, round_wire
 from mikemol.hooks.tick_release import WRITER_ENV
 
@@ -169,6 +171,23 @@ def test_a_writer_that_fails_or_is_missing_is_said_and_nothing_raises(
     monkeypatch.setenv("PATH", str(tmp_path / "nowhere"))
     note = str(round_retro.retro(checkout, frozenset({"W7"})))
     assert "NOT filed: no mikemol-paths-forward was found" in note
+
+
+def test_admit_hands_back_a_retro_that_was_not_filed_and_nothing_when_it_was(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4868: a missing or failing writer comes back as the refusal; a filed card as None."""
+    checkout, _log = _checkout(tmp_path, monkeypatch, _card("W1", "ready"), _card("W7", "ready"))
+    monkeypatch.setenv(WRITER_ENV, "")
+    monkeypatch.setenv("PATH", str(tmp_path / "nowhere"))
+    refused = round_retro.admit(checkout, frozenset({"W7"}))
+    Having(str(refused)).contains(f"{round_retro.NOT_FILED}: no mikemol-paths-forward was found")
+    writer = tmp_path / "writer"
+    writer.write_text("#!/bin/sh\necho no such flag >&2\nexit 3\n", encoding="utf-8")
+    writer.chmod(0o755)
+    monkeypatch.setenv(WRITER_ENV, str(writer))
+    failed = round_retro.admit(checkout, frozenset({"W7"}))
+    Having(str(failed)).contains(f"{round_retro.NOT_FILED}: the writer exited 3")
 
 
 def test_inputs_gone_after_the_judgement_are_said(

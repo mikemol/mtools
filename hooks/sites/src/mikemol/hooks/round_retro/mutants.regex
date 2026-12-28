@@ -8,9 +8,10 @@ src/mikemol/hooks/round_retro.py|an-unranked-status-is-not-named|    if status n
 src/mikemol/hooks/round_retro.py|a-done-retro-card-blocks-the-next|card\.get\(\"status\"\) != \"done\" for card|card.get("status") for card|def=_minted
 src/mikemol/hooks/round_retro.py|a-writer-that-failed-reads-as-filed|    if done\.returncode != 0:|    if done.returncode < 0:|def=_mint
 src/mikemol/hooks/round_retro.py|an-on-round-stack-files-a-retro|    if found is None:|    if found == 0:|def=retro
-src/mikemol/hooks/round_retro.py|the-retro-never-reaches-stderr|    if note is not None:|    if note is None:|def=admit
+src/mikemol/hooks/round_retro.py|the-retro-never-reaches-stderr|    sys\.stderr\.write\(f"mikemol-commit: \{note\}\\n"\)|    pass|def=admit
 src/mikemol/hooks/round_retro.py|a-republished-round-still-files|    if not outside:|    if outside is None:|def=retro
 src/mikemol/hooks/round_retro.py|a-writer-that-cannot-start-raises|except \(OSError, UnicodeDecodeError\)|except UnicodeDecodeError|def=_mint
 src/mikemol/hooks/round_retro.py|a-writer-speaking-no-utf8-raises|except \(OSError, UnicodeDecodeError\)|except OSError|def=_mint
 src/mikemol/hooks/round_retro.py|a-qualified-blocker-is-another-card|waits = \{edge\.removeprefix\(mine\) for edge|waits = {edge for edge|def=cause
 src/mikemol/hooks/round_retro.py|a-qualified-enabler-is-unseen|symbol in \{edge\.removeprefix\(mine\) for|symbol in {edge for|def=cause
+src/mikemol/hooks/round_retro.py|admit-never-refuses-an-unfiled-retro|    return note if NOT_FILED in note else None|    return None|def=admit

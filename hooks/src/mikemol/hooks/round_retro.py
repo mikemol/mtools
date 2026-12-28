@@ -16,8 +16,9 @@ A card neither test explains is said to be unexplained by the queue, with the re
 ⚑ ONE CARD PER SET OF OUTSIDE CARDS: a stack is resubmitted after a red gate, so an open card of
 the same title is not minted again.
 
-⚑ NOTHING HERE REFUSES. A missing writer or a writer that fails is said on stderr, and the stack
-still waits for its gate.
+⚑ THE ROUND REFUSES NOTHING, BUT AN ADMISSION WITHOUT ITS RETRO IS REFUSED (W4868). A missing
+writer or a writer that fails is said on stderr and `admit` hands the note back as the refusal,
+so the stack is not admitted on a retro that was never filed.
 """
 
 import json
@@ -32,6 +33,7 @@ from mikemol.hooks.round_wire import CO_LANDER, now_reason, round_path
 from mikemol.hooks.tick_release import find_writer
 
 _QUEUE = ".claude/paths-forward.json"
+NOT_FILED = "retro card NOT filed"
 _RANKED = ("ready", "working")
 _UNEXPLAINED = (
     "the queue does not say why: ranked below the round's width, a fruit-class member behind its "
@@ -91,14 +93,14 @@ def _minted(queue: object, title: str) -> bool:
 def _mint(directory: Path, argv: Sequence[str]) -> str:
     writer = find_writer(directory)
     if writer is None:
-        return "retro card NOT filed: no mikemol-paths-forward was found"
+        return f"{NOT_FILED}: no mikemol-paths-forward was found"
     # R912: a retro that cannot be filed is said; it never ends the submit.
     try:
         done = runproc.run([str(writer), "--state", str(directory / _QUEUE), *argv])
     except (OSError, UnicodeDecodeError) as caught:
-        return f"retro card NOT filed: the writer could not be run: {caught}"
+        return f"{NOT_FILED}: the writer could not be run: {caught}"
     if done.returncode != 0:
-        return f"retro card NOT filed: the writer exited {done.returncode}: {done.stderr.strip()}"
+        return f"{NOT_FILED}: the writer exited {done.returncode}: {done.stderr.strip()}"
     return f"retro card filed: {done.stdout.strip()}"
 
 
@@ -117,7 +119,7 @@ def retro(directory: Path, stack: frozenset[str]) -> str | None:
         text = round_path().read_text(encoding="utf-8")
         queue: object = json.loads((directory / _QUEUE).read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return f"off-round stack admitted; retro card NOT filed, inputs unreadable: {found}"
+        return f"off-round stack admitted; {NOT_FILED}, inputs unreadable: {found}"
     held = round_symbols(text, directory.name)
     outside = sorted(((stack - {CO_LANDER}) or stack) - set(held))
     # R912: the round may be republished between the judgement and this read; a stack the new
@@ -140,8 +142,19 @@ def retro(directory: Path, stack: frozenset[str]) -> str | None:
     return f"{said}. {filed}"
 
 
-def admit(directory: Path, stack: frozenset[str]) -> None:
-    """Show the retro note of an off-round stack on stderr; the stack is never refused."""
+def admit(directory: Path, stack: frozenset[str]) -> str | None:
+    """Show the retro note of an off-round stack on stderr; refuse it when no retro was filed.
+
+    ⚑ AN OFF-ROUND ADMISSION OWES ITS RETRO (W4868): the operator's ruling is that the round does
+    not block but triggers a retro, so a stack whose retro card could not be filed is not admitted
+    on a printed line (23 admissions went through that way). The refusal names the cause.
+
+    Returns:
+        the note when the retro card was not filed, else None.
+
+    """
     note = retro(directory, stack)
-    if note is not None:
-        sys.stderr.write(f"mikemol-commit: {note}\n")
+    if note is None:
+        return None
+    sys.stderr.write(f"mikemol-commit: {note}\n")
+    return note if NOT_FILED in note else None
