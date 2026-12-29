@@ -14051,3 +14051,28 @@
 2026-12-28T22:58:27Z  interrupt W4896 minted    -         "Kill three hooks mutation survivors, vlogwatch pid_alive and kill_group and work_claims_hook read_stat, with tests that run the real function"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4272
 2026-12-28T22:58:41Z  status W4896 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-28T23:34:39Z  status W4885 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T01:49:19Z  status W4245 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T01:49:21Z  status W4246 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T01:59:13Z  interrupt W4897 minted    -         "hooks commit_kata.common_dir and work_claims_hook.read_stat return a value or None, maybe-results the 2026-11-14 ruling forbids"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4272
+2026-12-29T02:24:16Z  interrupt W4898 minted    -         "A one-file edit to hooks reruns a third of its 3032 mutation cells: measure it per file as a series and cut the hub edges that cause it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4893
+2026-12-29T02:52:31Z  interrupt W4899 minted    -         "A stack entry's cards are read from the frozen tree's queue: --check-guards prints a cards line and lander_lint names any card stored blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3288
+2026-12-29T03:09:17Z  status W4899 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T03:11:52Z  interrupt W4900 minted    -         "The submit marks each stored-blocked stacked card working through the writer and names the change on its cards line"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4899
+2026-12-29T03:12:03Z  status W4900 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T03:23:33Z  status W4816 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T03:44:07Z  interrupt W4901 minted    -         "check_mutants/test_mutate_runner.py: a test that spawns a suite under the runner holds its own outer CPU bound and kills its group at teardown"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W523
+2026-12-29T03:44:08Z  interrupt W4902 minted    -         "mutate_runner starts each suite child so its death follows the runner's, and removes the stage dir on every exit path"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W523
+2026-12-29T04:05:42Z  interrupt W4903 minted    -         "A pure venv-drift reader names the first installed file of a directory dependency that differs from its source"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4836
+2026-12-29T04:05:42Z  interrupt W4904 minted    -         "A venv sync verb runs uv sync then reinstalls exactly the packages venvdrift names, and refuses naming the file when one still differs"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4836
+2026-12-29T04:05:54Z  status W4904 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T04:06:00Z  status W4836 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T04:10:02Z  status W4903 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T04:28:12Z  interrupt W4905 minted    -         "A pure AST counter lists the functions that return a one-element list literal and also return an empty list literal"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4880
+2026-12-29T04:28:16Z  interrupt W4906 minted    -         "The maybe-list count is a ratchet: baseline file that may only fall, a rebaselines entry at birth, wired into the gate"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4880
+2026-12-29T04:28:25Z  status W4906 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T04:28:29Z  status W4880 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T04:50:20Z  status W2485 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T04:50:28Z  status W2485 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T04:55:17Z  interrupt W4907 minted    -         "round_retro.cause says a stacked card was marked working after the round was published, with the seconds, not that the queue does not say why"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4900
+2026-12-29T04:55:26Z  status W4907 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T05:05:25Z  interrupt W4908 minted    -         "The lander names the entry that changed a generator's inputs when a follow-the-graph check refuses on files the stack does not carry"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4650

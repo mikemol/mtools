@@ -6,11 +6,9 @@ survived src/mikemol/hooks/checkers.py::shadow-without-existing-file
 survived src/mikemol/hooks/codon_probe.py::download
 survived src/mikemol/hooks/commit_kata.py::_witness.<locals>.head
 survived src/mikemol/hooks/commit_kata.py::_witness.<locals>.since
-survived src/mikemol/hooks/commit_kata.py::common_dir
 survived src/mikemol/hooks/entry.py::work_claims_main
 survived src/mikemol/hooks/gatetrend_cli.py::fetch_json
 survived src/mikemol/hooks/githook_pre_push.py::_stdin_bytes
-survived src/mikemol/hooks/idle_stop.py::failed-git-names-cards
 survived src/mikemol/hooks/no_verify.py::_command_from_stdin
 survived src/mikemol/hooks/no_verify.py::main
 survived src/mikemol/hooks/presubmit.py::_find
@@ -26,6 +24,3 @@ survived src/mikemol/hooks/requeue.py::world_of
 survived src/mikemol/hooks/round_wire.py::ready-card-in-the-gate-still-demanded
 survived src/mikemol/hooks/traindrive.py::_raced
 survived src/mikemol/hooks/vlogcli.py::_follow.<locals>.pause
-survived src/mikemol/hooks/vlogwatch.py::kill_group
-survived src/mikemol/hooks/vlogwatch.py::pid_alive
-survived src/mikemol/hooks/work_claims_hook.py::read_stat

@@ -86,11 +86,9 @@ mutant_site(
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -176,11 +174,9 @@ mutant_site(
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -266,11 +262,9 @@ mutant_site(
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -356,11 +350,9 @@ mutant_site(
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -446,11 +438,9 @@ mutant_site(
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -536,11 +526,9 @@ mutant_site(
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -626,11 +614,9 @@ mutant_site(
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -716,11 +702,9 @@ mutant_site(
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -806,11 +790,9 @@ mutant_site(
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -897,12 +879,10 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
     declared = "sites/src/mikemol/hooks/work_claims_hook/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -989,12 +969,10 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
     declared = "sites/src/mikemol/hooks/work_claims_hook/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1081,12 +1059,10 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
     declared = "sites/src/mikemol/hooks/work_claims_hook/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1173,12 +1149,10 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
     declared = "sites/src/mikemol/hooks/work_claims_hook/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1265,12 +1239,10 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
     declared = "sites/src/mikemol/hooks/work_claims_hook/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1357,12 +1329,10 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
     declared = "sites/src/mikemol/hooks/work_claims_hook/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1449,12 +1419,10 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
     declared = "sites/src/mikemol/hooks/work_claims_hook/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1541,12 +1509,10 @@ mutant_site(
         "//hooks:tests/test_tick_stop.py",
         "//hooks:tests/test_work_claims_fixture.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
         "//hooks:tests/fixtures/queue/alpha/paths-forward.json",
     ],
     declared = "sites/src/mikemol/hooks/work_claims_hook/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/work_claims_hook/mutants-baseline.txt",
 )
 
 test_suite(
