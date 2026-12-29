@@ -130,6 +130,9 @@ BLAME_PHRASES: tuple[str, ...] = (
 )
 
 
+HANDOFF_SHAPE = "it needs a block with an instrument, a channel and an operator of self or other"
+
+
 def _blame_refusals(retro: Json) -> list[str]:
     # A retro names what the system allowed, never who failed: self-reproach in `delta` or the
     # cause is the affect the ritual replaces with a gate (W2162), so each hit names field + phrase.
@@ -150,9 +153,9 @@ def retro_refusals(retro: Json) -> list[str]:
 
     Returns:
         the refusals, empty when the record has a findings list and only schema keys, the layer
-        and handoff operator are in their vocabularies, a reviewed record (one with a layer) has
-        a trigger and a distinct root, no delta or cause blames a person, and every finding
-        passes `finding_refusals`.
+        and handoff operator are in their vocabularies, a handoff that is present is a block
+        (W4816), a reviewed record (one with a layer) has a trigger and a distinct root, no delta
+        or cause blames a person, and every finding passes `finding_refusals`.
 
     """
     refused = _shape_refusals(retro) + _blame_refusals(retro)
@@ -162,8 +165,11 @@ def retro_refusals(retro: Json) -> list[str]:
     if layer is not None and layer not in LAYERS:
         refused.append(f"enforcement_layer {layer!r} is not one of {', '.join(LAYERS)}")
     handoff = retro.get("handoff")
-    if isinstance(handoff, dict) and cast("Json", handoff).get("operator") not in OPERATORS:
-        refused.append(f"handoff operator is not one of {', '.join(OPERATORS)}")
+    if isinstance(handoff, dict):
+        if cast("Json", handoff).get("operator") not in OPERATORS:
+            refused.append(f"handoff operator is not one of {', '.join(OPERATORS)}")
+    elif "handoff" in retro:
+        refused.append(f"handoff is not a block: {HANDOFF_SHAPE}")
     findings = retro.get("findings")
     if isinstance(findings, list):
         refused.extend(_finding_lines(cast("list[object]", findings)))

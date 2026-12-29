@@ -95,6 +95,25 @@ def test_the_layer_and_the_handoff_operator_are_held_to_their_vocabularies() -> 
     assert len(retros.retro_refusals(both)) == len(["layer", "operator"])
 
 
+@pytest.mark.parametrize("handoff", ["the reviewer will read it", "", 3, ["self"], None])
+def test_a_handoff_that_is_present_and_not_a_block_is_refused_by_name(handoff: object) -> None:
+    """W4816: a text, empty, numeric, list or null handoff passed unrefused; it is named now."""
+    cause: Json = {"trigger": "a gate stalled", "root": "a leaked descriptor", "findings": []}
+    row: Json = {"handoff": handoff, **cause}
+    said = retros.retro_refusals(row)
+    assert said == [f"handoff is not a block: {retros.HANDOFF_SHAPE}"]
+
+
+def test_a_retro_with_no_handoff_key_and_a_dict_handoff_are_still_accepted() -> None:
+    """W4816 controls: an absent key stays accepted (524 on record), a dict goes by its operator."""
+    cause: Json = {"trigger": "a gate stalled", "root": "a leaked descriptor", "findings": []}
+    assert retros.retro_refusals(cause) == []
+    assert retros.retro_refusals({"handoff": {"operator": "other"}, **cause}) == []
+    assert retros.retro_refusals({"handoff": {}, **cause}) == [
+        f"handoff operator is not one of {', '.join(retros.OPERATORS)}"
+    ]
+
+
 def test_a_reviewed_retro_needs_a_trigger_and_a_root_that_differ() -> None:
     """W1935: a layer marks a finished review; it must name trigger and root, and not the same."""
     base: Json = {"enforcement_layer": "gate", "findings": []}

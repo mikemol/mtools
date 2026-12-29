@@ -9183,3 +9183,18 @@
             instead.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_dry_runs_write_nothing.py -k test_a_state_file_that_is_not_utf8_is_replaced_and_not_raised_on},
 }
+
+@misc{pathsforward-retros-handoff-that-is-present-and-not-a-block-is-refused-by-name,
+  section = {retros},
+  title  = {W4816: a text, empty, numeric, list or null handoff passed unrefused; it is named now},
+  claim  = {W4816: a text, empty, numeric, list or null handoff passed unrefused; it is named now.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_a_handoff_that_is_present_and_not_a_block_is_refused_by_name},
+}
+
+@misc{pathsforward-retros-retro-with-no-handoff-key-and-a-dict-handoff-are-still-accepted,
+  section = {retros},
+  title  = {W4816 controls: an absent key stays accepted (524 on record), a dict goes by its operator},
+  claim  = {W4816 controls: an absent key stays accepted (524 on record), a dict goes by its
+            operator.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_a_retro_with_no_handoff_key_and_a_dict_handoff_are_still_accepted},
+}
