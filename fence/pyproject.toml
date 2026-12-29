@@ -180,19 +180,9 @@ known-third-party = ["mikemol.procrun", "mikemol.expect"]
 # ⚑ NO `no-self-use` ENTRY (W4805): the tests are module-level functions, so the rule has nothing
 # to fire on, in `tests/` or in `src/`.
 
-# ⚑⚑⚑ ONE FILE REACHES A PRIVATE NAME DELIBERATELY, AND THE CROSSING IS THE SUBJECT. `_Args` is
-# the NARROWED view of argparse's `Namespace`, and `test_cli.py`'s own comment block says why it
-# tests through that rather than through `parse_args`: the raw `Namespace` types as `Any`, so a
-# test reading it would assert against untyped values and check nothing the type system can see.
-# Testing the narrowing requires naming the narrowed type.
-# ⚑⚑ THE ALTERNATIVE IS WORSE AND WAS CONSIDERED: promoting `_Args` to a public name would make an
-# internal parsing detail part of this distribution's API to satisfy a linter, which is the tail
-# wagging the dog. The sibling `hooks` distribution declares `private-member-access` for
-# `test_grade.py` on exactly this reasoning — testing a boundary requires crossing it, and the
-# declaration says so at the one file that does.
-# ⚑ SCOPED TO THE ONE FILE, never to `tests/*`: a second test reaching into internals is a finding
-# to argue about, not an inheritance.
-"tests/test_cli.py" = ["import-private-name"]
+# ⚑ NO `import-private-name` ENTRY (W4913): `tests/test_cli.py` reaches the command line through
+# `main` with an argv, reading the exit code, the two streams and what `core` is handed, so no
+# private name of `cli` is imported and none is promoted to public to satisfy a linter.
 
 # ⚑⚑ RUNNING THE COMMAND IT GUARDS IS THE GUARD LAUNCHER'S WHOLE JOB (W921): `guard_cli` starts the
 # argv it was handed as a child, watches beside it and passes its exit status on. An argv list, no
