@@ -131,6 +131,29 @@ def test_commit_cards_reads_the_waypoint_trailers_since_the_turn_began(tmp_path:
     That(idle_stop.commit_cards(tmp_path / "absent", past)).equals(frozenset())
 
 
+def test_a_git_that_fails_names_no_cards_even_when_its_account_carries_a_trailer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failed `git log` reads as nothing, though what it said parses as a trailer (W4272 class).
+
+    A failure keeps its standard error after the output (runproc), so a log that failed on a
+    message carrying `Waypoint: W9` would name W9 if the exit code were not checked first. The
+    stand-in answers exit 1 with such a line; a successful answer with the same text names W9.
+    """
+
+    def failing(_argv: list[str], _cwd: Path | None = None) -> tuple[int, str]:
+        return 1, "fatal: bad object\nWaypoint: W9\n"
+
+    def succeeding(_argv: list[str], _cwd: Path | None = None) -> tuple[int, str]:
+        return 0, "a commit\n\nWaypoint: W9\n"
+
+    past = datetime(2020, 1, 1, tzinfo=UTC)
+    monkeypatch.setattr(idle_stop, "run_process", succeeding)
+    That(idle_stop.commit_cards(tmp_path, past)).equals(frozenset({"W9"}))
+    monkeypatch.setattr(idle_stop, "run_process", failing)
+    That(idle_stop.commit_cards(tmp_path, past)).equals(frozenset())
+
+
 def test_the_stop_hook_blocks_an_idle_end_even_when_a_block_already_happened(
     tmp_path: Path,
 ) -> None:

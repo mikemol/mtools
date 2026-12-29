@@ -23037,3 +23037,44 @@
   claim  = {The count of refusals does not rise: REFUSALS.tsv is byte-identical after the stop.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_precommit_cheap_only.py -k test_a_requested_stop_is_recorded_in_its_own_file_and_the_refusal_record_is_untouched},
 }
+
+@misc{hooks-commit-kata-repository-and-its-worktree-share-one-common-directory-and-a-plain-directory-has-none,
+  section = {commit-kata},
+  title  = {The git common directory is absolute and shared with a worktree; no repository gives None},
+  claim  = {The git common directory is absolute and shared with a worktree; no repository gives
+            None.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_kata.py -k test_a_repository_and_its_worktree_share_one_common_directory_and_a_plain_directory_has_none},
+}
+
+@misc{hooks-vlogwatch-live-pid-is-alive-a-missing-one-is-not-and-one-not-ours-to-signal-still-is,
+  section = {vlogwatch},
+  title  = {`pid_alive` reads the answer to signal 0: no such process is dead, denied is live},
+  claim  = {`pid_alive` reads the answer to signal 0: no such process is dead, denied is live.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_vlogwatch.py -k test_a_live_pid_is_alive_a_missing_one_is_not_and_one_not_ours_to_signal_still_is},
+}
+
+@misc{hooks-vlogwatch-holders-whole-group-is-sent-term-and-a-vanished-or-foreign-group-is-left-alone,
+  section = {vlogwatch},
+  title  = {`kill_group` sends SIGTERM to the holder's group; lookup and permission errors end it},
+  claim  = {`kill_group` sends SIGTERM to the holder's group; lookup and permission errors end it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_vlogwatch.py -k test_a_holders_whole_group_is_sent_term_and_a_vanished_or_foreign_group_is_left_alone},
+}
+
+@misc{hooks-work-claims-hook-real-stat-reader-reads-this-process-and-answers-none-for-a-missing-one,
+  section = {work_claims_hook},
+  title  = {`read_stat` reads /proc for a live pid, whose line opens with the pid, and None for none},
+  claim  = {`read_stat` reads /proc for a live pid, whose line opens with the pid, and None for
+            none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_work_claims_hook.py -k test_the_real_stat_reader_reads_this_process_and_answers_none_for_a_missing_one},
+}
+
+@misc{hooks-idle-stop-git-that-fails-names-no-cards-even-when-its-account-carries-a-trailer,
+  section = {idle_stop},
+  title  = {A failed `git log` reads as nothing, though what it said parses as a trailer (W4272 class)},
+  claim  = {A failed `git log` reads as nothing, though what it said parses as a trailer (W4272
+            class). A failure keeps its standard error after the output (runproc), so a
+            log that failed on a message carrying `Waypoint: W9` would name W9 if the
+            exit code were not checked first. The stand-in answers exit 1 with such a
+            line; a successful answer with the same text names W9.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_idle_stop.py -k test_a_git_that_fails_names_no_cards_even_when_its_account_carries_a_trailer},
+}

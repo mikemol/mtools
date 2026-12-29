@@ -14,7 +14,7 @@ import json
 import os
 from typing import TYPE_CHECKING
 
-from mikemol.expect import Having, That, holds, needed
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import work_claims_hook
 
@@ -249,3 +249,10 @@ def test_an_event_it_does_not_serve_and_a_bad_payload_say_nothing(
         monkeypatch.setattr("sys.stdin", io.StringIO(raw))
         That(work_claims_hook.main()).equals(0)
     holds(not capsys.readouterr().out)
+
+
+def test_the_real_stat_reader_reads_this_process_and_answers_none_for_a_missing_one() -> None:
+    """`read_stat` reads /proc for a live pid, whose line opens with the pid, and None for none."""
+    mine = present(work_claims_hook.read_stat(os.getpid()))
+    holds(mine.startswith(f"{os.getpid()} ("))
+    That(work_claims_hook.read_stat(-1)).is_same(None)

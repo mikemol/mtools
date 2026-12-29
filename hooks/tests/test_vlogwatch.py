@@ -11,6 +11,8 @@ observations pass. ⚑ NO PROCESS IS ENDED: `kill` and `alive` are recording fak
 from __future__ import annotations
 
 import fcntl
+import os
+import signal
 from typing import TYPE_CHECKING
 
 from mikemol.expect import That, holds, needed
@@ -20,6 +22,8 @@ from mikemol.hooks import vlogrecord, vlogship, vlogwatch
 if TYPE_CHECKING:
     from collections.abc import Sequence
     from pathlib import Path
+
+    import pytest
 
 _PID = 4242
 _THREE = 3
@@ -141,3 +145,50 @@ def test_a_busy_spool_in_drain_all_is_an_observation_and_a_stalled_holder_is_end
     That(killed).equals([_PID])
     needed(all(reason.startswith("busy: another drainer holds it") for reason in reasons))
     needed(reasons[-1].endswith("(killed)"))
+
+
+def test_a_live_pid_is_alive_a_missing_one_is_not_and_one_not_ours_to_signal_still_is(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`pid_alive` reads the answer to signal 0: no such process is dead, denied is live."""
+
+    def missing(_pid: int, _sig: int) -> None:
+        raise ProcessLookupError
+
+    def denied(_pid: int, _sig: int) -> None:
+        raise PermissionError
+
+    holds(vlogwatch.pid_alive(os.getpid()))
+    monkeypatch.setattr(os, "kill", missing)
+    holds(not vlogwatch.pid_alive(_PID))
+    monkeypatch.setattr(os, "kill", denied)
+    holds(vlogwatch.pid_alive(_PID))
+
+
+def test_a_holders_whole_group_is_sent_term_and_a_vanished_or_foreign_group_is_left_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`kill_group` sends SIGTERM to the holder's group; lookup and permission errors end it."""
+    sent: list[tuple[int, int]] = []
+    group = 777
+
+    def killed(pgid: int, sig: int) -> None:
+        sent.append((pgid, sig))
+
+    def vanished(_pgid: int, _sig: int) -> None:
+        raise ProcessLookupError
+
+    def foreign(_pgid: int, _sig: int) -> None:
+        raise PermissionError
+
+    def group_of(_pid: int) -> int:
+        return group
+
+    monkeypatch.setattr(os, "getpgid", group_of)
+    monkeypatch.setattr(os, "killpg", killed)
+    vlogwatch.kill_group(_PID)
+    That(sent).equals([(group, signal.SIGTERM)])
+    for refusal in (vanished, foreign):
+        monkeypatch.setattr(os, "killpg", refusal)
+        vlogwatch.kill_group(_PID)
+    That(sent).equals([(group, signal.SIGTERM)])

@@ -432,3 +432,20 @@ def test_a_submit_time_refusal_emits_a_not_committed_verdict(
     code = commit_kata.unordered(tmp_path / "repo", None, "k", {}, "first finding\nsecond finding")
     That(code).equals(commit_kata.EXIT_NOT_COMMITTED)
     That(seen).equals(["NOT COMMITTED repo: refused at submit: first finding\n"])
+
+
+def test_a_repository_and_its_worktree_share_one_common_directory_and_a_plain_directory_has_none(
+    tmp_path: Path,
+) -> None:
+    """The git common directory is absolute and shared with a worktree; no repository gives None."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _repo(repo)
+    tree = tmp_path / "tree"
+    _git(repo, "worktree", "add", "-q", "-b", "side", str(tree))
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    shared = commit_kata.common_dir(repo)
+    That(shared).equals((repo / ".git").resolve())
+    That(commit_kata.common_dir(tree)).equals(shared)
+    That(commit_kata.common_dir(plain)).is_same(None)
