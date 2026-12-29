@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4942,
+  "counter": 4946,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -34203,11 +34203,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "In the guarding hooks' launchers, stop exec-ing the hook: run it, keep its output and exit code, pass its own deny through, and turn a non-zero exit or a traceback into a deny JSON that names the entry and the first traceback line. Keep a narrow repair exemption like the existing venv-build one (git checkout HEAD -- of the crashing hook file, and the bazel venv build), or a broken guard blocks its own repair; test with a hook stub that raises ImportError.",
-      "evidence": "",
+      "evidence": "2026-12-29T23:18:20Z: 2026-12-29 the case in the wild, host-ruled under github:W539: every launcher whose hook crashed on ImportError (mikemol.hooks standing, entry.py line 17) exited 1, which the harness reads as carry on, so the guards were silently skipped for two days (2026-12-26 to 12-29). The fix this card names, a crash becoming a deny by JSON decision or exit 2 whichever the event honours, would have stopped the session loudly. Dated earlier instances from the host transcript: 2026-12-15 (hook said modules do not import from an older interpreter), 2026-12-27 18:25Z and 21:48Z (the operator pasted the same ImportError through the user-level inbound-asks line).",
       "issued_at": "2026-10-18T17:30:25Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-12-13T16:03:51Z",
+      "last_worked": "2026-12-29T23:18:20Z",
       "ticks_blocked": 1,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:H/A:L/X:N/S:C/F:K/W:N",
@@ -34898,23 +34898,27 @@
     {
       "symbol": "W1607",
       "title": "A fleet sweep with --scan-literal counts the queues that already carry a home-directory path",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [],
-      "blocked_on": [
-        "W1667"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Parked behind W1667, whose step is to give each released card a manifest (the files it touches) in rank order and return it to ready; the work is then: A fleet sweep with --scan-literal counts the queues that already carry a home-directory path",
-      "evidence": "2026-10-18: 2026-10-18 sweep, scan-literal on the home-directory prefix: mtools 25 hits (evidence, next steps, ledger and mirror lines), nemik 16, luthen-observability 49, amr-skills 0; the other queues are not yet read. Not counted by scan-literal: each warrant stores the transcript as a file URL and its reader command with the absolute home path, so every warrant in every queue carries one (W1605)",
+      "evidence": "2026-10-18: 2026-10-18 sweep, scan-literal on the home-directory prefix: mtools 25 hits (evidence, next steps, ledger and mirror lines), nemik 16, luthen-observability 49, amr-skills 0; the other queues are not yet read. Not counted by scan-literal: each warrant stores the transcript as a file URL and its reader command with the absolute home path, so every warrant in every queue carries one (W1605) | 2026-12-29T22:50:40Z: 2026-12-29 released from W1667: manifest is the --scan-literal handler in cli.py, redact.scan and its tests; the work is a fleet sweep that counts the queues carrying a home-directory path. Its line leaves .claude/unmanifested-baseline.txt in the stack that carries mtools:W4932.",
       "issued_at": "2026-10-18T19:36:22Z",
       "minted_during": "interrupt",
       "caused_by": "W1557",
-      "last_worked": "2026-11-17T22:09:25Z",
-      "ticks_blocked": 256,
+      "last_worked": "2026-12-29T22:50:40Z",
+      "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:T/E:N/C:L/I:N/A:N/X:N/S:U/F:U/W:N",
-      "vector_source": "signal"
+      "vector_source": "signal",
+      "manifest": [
+        "pathsforward/src/mikemol/pathsforward/cli.py",
+        "pathsforward/src/mikemol/pathsforward/redact.py",
+        "pathsforward/tests/test_redact.py"
+      ],
+      "size_class": "medium"
     },
     {
       "symbol": "W1608",
@@ -91183,11 +91187,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Add the sibling-bytes comparison to the venv-against-lock check (W4715), then no hand sync is needed.",
-      "evidence": "2026-12-21T09:47:47Z: Second birth-order refusal of the class: the live converge venv lacked mikemol-expect, the dev dependency the stack's own converge lock adds, so converge pytest failed at collection. The pre-slot check must compare each touched dist venv against its tip lock, not only test that ruff, mypy and python3 exist. | 2026-12-21T09:50:23Z: Host 2026-12-21: the presence check let the converge dev-dependency miss through; the interim check is the rung rehearsal. | 2026-12-27T12:33:16Z: 2026-12-27 THIRD INSTANCE of the class (converge, grade, now pytestspec): the W4797 stack's fall entry adds the mikemol-expect dev edge to pytestspec and the live pytestspec venv lacked it, so that dist's rung failed with 8 collection errors until the venv was synced by hand from the tip lock (uv sync frozen offline inexact no-install-project, which added mikemol-expect 0.1.0 alone and replaced procrun's install from a scratch path, restored by a second sync from the live path). Each of the three cost a held slot and a hand sync. Host 2026-12-27: this card and the check of each venv against the stack's own lock at the guard check are what end these hand syncs; rank raised, now enables W4731 (the fall-supply card, whose stacks each carry a dev edge). | 2026-12-27T15:47:00Z: 2026-12-27 FOURTH INSTANCE, a different shape: W4278 changes procrun's CODE (a new function) that katas already depends on at runtime, with no edge change. The live katas venv carries a non-editable procrun copy, so the pre-commit rung over the tip fails collection (ImportError spawn_detached, 8 files) although the stack's tree is right. So the check W4124 wants (each venv against the stack tip's own lock) must also compare the sibling BYTES a venv installed, not only its lock edges: a path-sourced sibling that changed in the stack makes every dependent's live venv stale.",
+      "evidence": "2026-12-21T09:47:47Z: Second birth-order refusal of the class: the live converge venv lacked mikemol-expect, the dev dependency the stack's own converge lock adds, so converge pytest failed at collection. The pre-slot check must compare each touched dist venv against its tip lock, not only test that ruff, mypy and python3 exist. | 2026-12-21T09:50:23Z: Host 2026-12-21: the presence check let the converge dev-dependency miss through; the interim check is the rung rehearsal. | 2026-12-27T12:33:16Z: 2026-12-27 THIRD INSTANCE of the class (converge, grade, now pytestspec): the W4797 stack's fall entry adds the mikemol-expect dev edge to pytestspec and the live pytestspec venv lacked it, so that dist's rung failed with 8 collection errors until the venv was synced by hand from the tip lock (uv sync frozen offline inexact no-install-project, which added mikemol-expect 0.1.0 alone and replaced procrun's install from a scratch path, restored by a second sync from the live path). Each of the three cost a held slot and a hand sync. Host 2026-12-27: this card and the check of each venv against the stack's own lock at the guard check are what end these hand syncs; rank raised, now enables W4731 (the fall-supply card, whose stacks each carry a dev edge). | 2026-12-27T15:47:00Z: 2026-12-27 FOURTH INSTANCE, a different shape: W4278 changes procrun's CODE (a new function) that katas already depends on at runtime, with no edge change. The live katas venv carries a non-editable procrun copy, so the pre-commit rung over the tip fails collection (ImportError spawn_detached, 8 files) although the stack's tree is right. So the check W4124 wants (each venv against the stack tip's own lock) must also compare the sibling BYTES a venv installed, not only its lock edges: a path-sourced sibling that changed in the stack makes every dependent's live venv stale. | 2026-12-29T23:06:58Z: 2026-12-29 FIFTH INSTANCE, in the wild: mtools:W4945. The live gradekit venv holds an older mikemol-grade than landed main 887f04300, so main itself fails the pre-commit pytest rung for gradekit at collection (ImportError Baseline), and every stack touching gradekit would fail until a hand sync; the same tree passes 86 of 86 in a venv made by uv sync --frozen from its own lock.",
       "issued_at": "2026-12-21T09:34:09Z",
       "minted_during": "interrupt",
       "caused_by": "github:W120",
-      "last_worked": "2026-12-27T15:47:00Z",
+      "last_worked": "2026-12-29T23:06:58Z",
       "ticks_blocked": 0
     },
     {
@@ -105379,8 +105383,10 @@
     {
       "symbol": "W4842",
       "title": "mtools settings.json runs the inbound-asks hook from the checkout's bazel-bin venv, which fails whenever that build is older than main, instead of the pinned launcher",
-      "status": "ready",
-      "enables": [],
+      "status": "working",
+      "enables": [
+        "W4946"
+      ],
       "touches": [
         "hooks",
         "file:.claude/settings.json"
@@ -105388,12 +105394,13 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read how the github project settings spell the pinned live/nemik/bin command for this hook; repoint .claude/settings.json lines 138 and 161 (both entries naming hooks/bin/mikemol-hook-inbound-asks) the same way; witness: the hook returns its context with bazel-bin/hooks/.venv stale (it has standing_facts.py and no standing.py today), and a planted arm that the old spelling fails; then decide whether hooks/bin/mikemol-hook-inbound-asks stays for peers or goes",
-      "evidence": "",
+      "evidence": "2026-12-29T23:13:06Z: 2026-12-29 widened by the operator ruling github:W539: every hook entry in .claude/settings.json is repointed at the pinned live/nemik/bin program, not only inbound-asks; the bazel-bin hooks venv has had no standing.py link since W4426 (2cfd25baf, Dec 26 21:17) and every hook through entry.py failed open for two days. Class card W1916. Gaps the pinned bundle leaves: no mikemol-hook-standing-stop (that Stop entry keeps its launcher), no mikemol-debtplan or mikemol-buildlog (the two advisory hooks lose their helper env var). | 2026-12-29T23:18:25Z: 2026-12-29 cards for this event: W4946 (the frozen name list, enables W4124), W1583 (fail-closed launcher: a crash is a deny), W1916 (the class), W4427 working, W2998, W4296 and W4579 (the pinned build carries mikemol-hook-standing-stop; this entry keeps the one tracked launcher for the Stop entry until it does). Alert side, not mtools: nemik refusing a hook command outside a pinned root, and a luthen per-session hook-success freshness alert; neither has a card in this queue.",
       "issued_at": "2026-12-27T22:23:54Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W4646",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-29T23:18:25Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4843",
@@ -106997,7 +107004,7 @@
     {
       "symbol": "W4924",
       "title": "The ratchet census and the pace guard's counted() do not count a JSON ratchet file's top-level documentation key as entries",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "ratchet",
@@ -107005,13 +107012,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read ratchet.kinds._weight and hooks ratchet_pace.counted (does it call _weight or keep its own leaf rule); make a top-level key named underscore weigh nothing in one place both use; tests: a file holding only an underscore string and an empty list counts zero, the same file with one real entry counts one, and an underscore key below the top level still counts; declared mutants for the skip. Settle first whether the key is named in ratchets.json or fixed as underscore.",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-29T22:12:28Z: Landed 887f04300 with mtools:W4930, which made the top-level underscore key weigh nothing in the census (ratchet.kinds.entry_trails) and in the pace guard's counted(), and left a nested underscore counted, as this card asked.",
       "issued_at": "2026-12-29T14:51:11Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W4804",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-29T22:12:28Z",
+      "ticks_blocked": 0,
+      "completed": "20261229T221228Z"
     },
     {
       "symbol": "W4925",
@@ -107118,7 +107126,7 @@
     {
       "symbol": "W4930",
       "title": "Answer luthen-observability:W4818: the pace guard owes no fall for a dict-shaped JSON ratchet that holds no entries, so an empty baseline is not charged",
-      "status": "working",
+      "status": "done",
       "enables": [
         "luthen-observability:W4818"
       ],
@@ -107129,14 +107137,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "After J4 lands: in a hooks extract, make the count of a dict ratchet its declared entry list length in entries_in and in the census weight it shares (find where counted calls it), never the underscore key or prose leaves. Pin it with a fleet test over each repo's ratchets.json dict ratchets (count equals entry list length, an edited underscore key changes nothing) and luthen's two empty baselines (held 0 not owed). Close W4924 with the same sha. Answer luthen-observability:W4818 and github:W529.",
-      "evidence": "2026-12-29T18:17:58Z: Operator priority via host 2026-12-29 (github:W529): next card after J4 lands, ahead of W4927. Rule: the pace guard counts only a dict baseline's declared entry lists (admitted, admitted_without, or what the ratchet declares), never the underscore documentation key. luthen exposition_baseline.json (11 note lines, admitted empty) and metric_freshness_baseline.json (1 note line, admitted_without empty) hold zero entries, so held 0 means not owed; pin it with those two files as the case. Same decision as W4924, settle both in one change. | 2026-12-29T18:39:35Z: Wider than two files, per the host's stale-witness survey (github:W530, figures are the survey's not mine): counted() uses the census weight, which counts the underscore doc key and prose leaves across luthen's dict ratchets: vlogs_replayed reads 8 for 3 rules, portage_inert 3 for 2, known_holes 3 for 1 row, metric_record_rows 2 for 1, inline_debt 42 for 6 rows. Required test shape: a fleet test over every dict ratchet in each repo's ratchets.json, the count equals its entry list length, and editing the underscore key changes nothing, so a shortened doc string is never a fall. Read both entries_in and the census weight in one change.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-29T18:17:58Z: Operator priority via host 2026-12-29 (github:W529): next card after J4 lands, ahead of W4927. Rule: the pace guard counts only a dict baseline's declared entry lists (admitted, admitted_without, or what the ratchet declares), never the underscore documentation key. luthen exposition_baseline.json (11 note lines, admitted empty) and metric_freshness_baseline.json (1 note line, admitted_without empty) hold zero entries, so held 0 means not owed; pin it with those two files as the case. Same decision as W4924, settle both in one change. | 2026-12-29T18:39:35Z: Wider than two files, per the host's stale-witness survey (github:W530, figures are the survey's not mine): counted() uses the census weight, which counts the underscore doc key and prose leaves across luthen's dict ratchets: vlogs_replayed reads 8 for 3 rules, portage_inert 3 for 2, known_holes 3 for 1 row, metric_record_rows 2 for 1, inline_debt 42 for 6 rows. Required test shape: a fleet test over every dict ratchet in each repo's ratchets.json, the count equals its entry list length, and editing the underscore key changes nothing, so a shortened doc string is never a fall. Read both entries_in and the census weight in one change. | 2026-12-29T22:12:23Z: Landed 887f04300 in stack K2 (gate: Executed 1080 out of 2294 tests, 2294 tests pass); entry tree differs from the reviewed e2fc56bc only in the queue files. A JSON ratchet counts its entries: the top-level underscore key and a row's fields are not debt. Paydown: W1680 closed and its baseline line deleted (98 to 97). Re-baselines for luthen's eleven files are nemik:W3331 (mtools:W4939); the sweep is nemik:W3332 (mtools:W4941).",
       "issued_at": "2026-12-29T18:07:35Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W4818",
-      "last_worked": "2026-12-29T19:01:46Z",
+      "last_worked": "2026-12-29T22:12:23Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261229T221223Z"
     },
     {
       "symbol": "W4931",
@@ -107286,30 +107294,32 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read mikemol-hook-work-claims first: it is the fence claim hook (membudget), not this check, so no mode exists today. Design the check as a new hooks mode reading the repo's queue through the pinned writer or the queue file: refuse Edit and Write when no card is working, naming the card to mark; allow when any card is working. Never refuse the mark itself (the host's 2026-12-29 reconciliation under github:W531: the Stop hook asks for the mark before a ref exists). Arm through the rendered settings. Tests: refused with none working, allowed with one, an unreadable queue is a refusal naming that, and a declared mutant per branch. Reply to mikemol.github.io with the arming command.",
-      "evidence": "",
+      "evidence": "2026-12-29T23:06:03Z: 2026-12-29 mikemol.github.io:W11 waits on this card: message the session GitHub onboarding (W533) when it lands.",
       "issued_at": "2026-12-29T19:50:38Z",
       "minted_during": "interrupt",
       "caused_by": "mikemol.github.io:W11",
-      "last_worked": null,
+      "last_worked": "2026-12-29T23:06:03Z",
       "ticks_blocked": 0
     },
     {
       "symbol": "W4939",
       "title": "Luthen's eleven recounted JSON ratchets are declared as re-baselines in nemik's rebaselines table before luthen repins to W4930, so the recount reads as no fall",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [
         "ratchet",
         "pace"
       ],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "nemik:W3331"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "nemik owns the table (nemik src/nemik/rebaselines.py DECLARED, tuple repo ratchet before after reason, nemik:W1046), so mtools hands it the eleven rows and nemik declares them before luthen repins past the W4930 landing. Rows (luthen-observability, path, before, after): bounds_debt.json 15 9; checks/bazel_glob_baseline.json 17 11; checks/known_holes.json 3 1; checks/portage_inert_baseline.json 3 2; checks/resolve_root_debt.json 26 12; checks/vlogs_replayed_baseline.json 8 3; exposition_baseline.json 11 0; metric_freshness_baseline.json 1 0; metric_record_rows_baseline.json 2 1; terraform/inline_debt.json 42 6; textfile_writers_baseline.json 39 26. Reason for each: the census no longer counts the top-level underscore documentation key or the fields of a list row (mtools:W4930), no entry was fixed. Witness: luthen's first pace reading after the repin shows no fall and its requirement stays at its floor; exposition and metric_freshness held at 0 owe nothing and portage_inert's real 2 is still owed. Send the rows to nemik, then record their symbol here.",
-      "evidence": "",
+      "evidence": "2026-12-29T20:18:45Z: 2026-12-29 nemik carded the declaration as nemik:W3331. Its count at luthen origin/main 2e881915 by the rule's words: nine of my eleven rows agree; resolve_root_debt is now 24 to 11 (I had 26 to 12) and vlogs_replayed 7 to 2 (I had 8 to 3), because luthen paid in each since my reading. The table matches the exact step, so nemik fills the rows from the parent of luthen's repin, with nothing paid in these files between that reading and the repin. My figures are indicative. The landed sha of mtools:W4930 goes to nemik. | 2026-12-29T22:15:44Z: 2026-12-29 nemik's count of the eleven at luthen 2e881915 under the landed rule: 15 to 9, 17 to 11, 3 to 1, 3 to 2, 24 to 11, 7 to 2, 11 to 0, 1 to 0, 2 to 1, 42 to 6, 39 to 26 (known_holes and portage_inert are the 3 to 1 and 3 to 2). It counts once more at the parent of luthen's repin; the declaration stays nemik:W3331.",
       "issued_at": "2026-12-29T20:08:35Z",
       "minted_during": "interrupt",
       "caused_by": "github:W530",
-      "last_worked": null,
+      "last_worked": "2026-12-29T22:15:44Z",
       "ticks_blocked": 0
     },
     {
@@ -107334,20 +107344,21 @@
     {
       "symbol": "W4941",
       "title": "Ask nemik's census for the per-repo sweep: every dict ratchet in each repo's ratchets.json counts its declared entry list and an edited underscore key changes nothing",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "ratchet"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "mtools tests cannot read sibling trees, so the fleet sweep belongs to nemik's census (github:W530, mtools:W4930's rule). Send nemik the rule (top-level underscore key skipped, a list row counts once, entry trails equal the value) and the six luthen fixtures in ratchet/tests/test_kinds.py, ask for the sweep as a census check, and record nemik's symbol here.",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-29T20:18:50Z: 2026-12-29 nemik carded the sweep as nemik:W3332 and will count apart from mtools' code so the check is not the census against itself. It needs the landed sha of mtools:W4930. | 2026-12-29T22:15:36Z: 2026-12-29 nemik:W3332 done: nemik counted 23 JSON ratchets that have a pace row, at each repo's published main, apart from this repo's code and compared with kinds._weight read out of 887f04300: the two agree on all 23, only luthen's eleven change, and in the 21 object files an edited top-level underscore key moves no count. Not read: this repo's debt-ledger.json (not committed; reads 0 and the rule can only lower a count). Not covered: a ratchet declared but with no pace row.",
       "issued_at": "2026-12-29T20:08:42Z",
       "minted_during": "interrupt",
       "caused_by": "github:W530",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-29T22:15:36Z",
+      "ticks_blocked": 0,
+      "completed": "20261229T221536Z"
     },
     {
       "symbol": "W4942",
@@ -107365,6 +107376,83 @@
       "issued_at": "2026-12-29T20:08:46Z",
       "minted_during": "interrupt",
       "caused_by": "github:W535",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4943",
+      "title": "The privacy audit's cannot-judge failure names the policy path it could not load and reads opa's stdout, not an empty reason",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "file:hooks/src/mikemol/hooks/privacy_audit.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "hooks/src/mikemol/hooks/privacy_audit.py line 242 and privacy_shipped.py line 99 write a message from judge()'s err.strip()[:200]; opa eval --format json puts its load error on stdout, so with MIKEMOL_PRIVACY_POLICY unset the line reads 'opa exited 2: ' with nothing after the colon (luthen read, 2026-12-29, fail closed so no tree reads clean). Name the policy path in the failure, and read stdout when stderr is empty. Tests: an unset or missing policy gives a reason naming the path and the variable; a real opa error still shows its text. Applies before and after mtools:W1212 ships the policy as package data. Answer luthen-observability-df with the symbol.",
+      "evidence": "",
+      "issued_at": "2026-12-29T20:19:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W1212",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4944",
+      "title": "pathsforward's test_ledger_appends_a_structured_line passes only with its conftest, so --noconftest reads red on a clean parent",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "On an archive of 435466e30 pytest tests/test_cli.py with --noconftest fails test_ledger_appends_a_structured_line (assert (0, False) == (0, True)) while the default run passes 1626. Find what the conftest supplies that the test needs (an environment value or fixture), make the test state it itself, and run both modes green.",
+      "evidence": "",
+      "issued_at": "2026-12-29T22:35:04Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W4932",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4945",
+      "title": "The live gradekit venv holds an older mikemol-grade than landed main, so every stack touching gradekit fails its pytest rung until it is synced",
+      "status": "ready",
+      "enables": [
+        "mtools:W4124"
+      ],
+      "touches": [
+        "gradekit"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "On 887f04300 (pristine landed main) gradekit tests collect with ImportError: cannot import name Baseline from mikemol.grade.grade, run with the live gradekit venv (non-editable grade copy from an older sync); the same tree passes 86 of 86 in a venv made by uv sync --frozen from its own lock. Sync the live gradekit venv from main's committed lock (the host runs it), then close this when W4124's lock-and-sibling-bytes check makes the sync unneeded.",
+      "evidence": "",
+      "issued_at": "2026-12-29T23:06:51Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W4124",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4946",
+      "title": "A venv built from a package's sources fails its build check when the tree holds a module the venv has no link for, so a frozen name list cannot serve a newer tree",
+      "status": "ready",
+      "enables": [
+        "mtools:W4124"
+      ],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "The bazel-bin hooks venv is a directory of symlinks into the checkout whose NAME list is frozen at its last build (2026-12-25) while their content is live; W4426 (2cfd25baf) added standing.py and entry.py imports it, so every hook through entry.py raised ImportError and exited 1 (carry on) for two days, 2026-12-26 to 12-29. Add the check beside W4124's venv-against-lock check (W4715): compare the set of module files a package's tree holds with the set the venv links, refuse on a missing one, and say which. Planted arm: a venv missing one link of a tracked module is refused naming it.",
+      "evidence": "",
+      "issued_at": "2026-12-29T23:18:10Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W4842",
       "last_worked": null,
       "ticks_blocked": 0
     }

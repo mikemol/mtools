@@ -57,6 +57,7 @@ from mikemol.pathsforward import (
     ops,
     outcomes,
     promptwatch,
+    ratchetpaths,
     readyolder,
     refusal_record,
     regressions,
@@ -2419,6 +2420,19 @@ def _armed(ctx: Ctx) -> int:
     return _mutate(ctx, edit)
 
 
+def _qualified_touches(ctx: Ctx, tags: Sequence[str]) -> tuple[str, ...]:
+    """Respell a bare tag that names a declared ratchet as a `file:` tag, and say so (W4932).
+
+    Returns:
+        the tags to store.
+
+    """
+    done = ratchetpaths.qualify(tags, ratchetpaths.declared(ctx.path.parent.parent))
+    for raw, stored in done.changed:
+        _say(f"--touches {raw!r} is a declared ratchet path: stored as {stored!r}")
+    return done.tags
+
+
 def _fields_of(ctx: Ctx) -> ops.Update:
     """Read the field flags of an `--update` or `--update-many` into one Update.
 
@@ -2452,7 +2466,7 @@ def _fields_of(ctx: Ctx) -> ops.Update:
         add_enables=ctx.many("add_enables"),
         add_blocker=ctx.get("add_blocker"),
         weight=ctx.number("weight"),
-        touches=ctx.many("touches"),
+        touches=None if tags is None else _qualified_touches(ctx, tags),
         witness=ctx.get("witness"),
         witness_lang=ctx.get("witness_lang"),
         vector=ctx.get("vector"),
@@ -2699,7 +2713,7 @@ def _add(ctx: Ctx) -> int:
         ctx.get("add") or "",
         ctx.get("next") or "",
         ctx.many("enables") or (),
-        ctx.many("touches") or (),
+        _qualified_touches(ctx, tags),
         ctx.get("caused_by") or "",
         ctx.get("witness") or "",
         ctx.get("witness_lang") or "",

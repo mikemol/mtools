@@ -545,3 +545,13 @@ src/mikemol/pathsforward/namespaces.py|the-prefix-cache-is-read-every-time|    i
 src/mikemol/pathsforward/store.py|a-failed-write-leaves-its-temp|        temp\.unlink\(missing_ok=True\)|        pass|def=write_atomic
 src/mikemol/pathsforward/store.py|the-temp-is-renamed-unflushed|            fh\.flush\(\)|            pass|def=write_atomic
 src/mikemol/pathsforward/retros.py|a-new-retro-needs-no-handoff-shape|        refused\.extend\(handoff_refusals\(cast\("Json", handoff\)\)\)|        pass|def=retro_refusals
+
+# W4932: a bare tag is respelled `file:<path>` only when it IS a declared ratchet path. Respelling
+# every bare tag turns topics into files; respelling a prefixed tag doubles its prefix; a list that
+# does not parse must read as none, not as a crash; a row with no string path names nothing.
+src/mikemol/pathsforward/ratchetpaths.py|every-bare-tag-respelled|raw in paths:|True:|def=qualify
+src/mikemol/pathsforward/ratchetpaths.py|prefixed-tag-respelled|parse_tag\(raw\)\.grain == "topic" and |True and |def=qualify
+src/mikemol/pathsforward/ratchetpaths.py|malformed-list-crashes|    except \(OSError, ValueError\):|    except OSError:|def=declared
+src/mikemol/pathsforward/ratchetpaths.py|non-list-rows-iterated|    if not isinstance\(rows, list\):|    if False:|def=declared
+src/mikemol/pathsforward/ratchetpaths.py|non-string-path-named|isinstance\(p, str\)\)|True)|def=declared
+

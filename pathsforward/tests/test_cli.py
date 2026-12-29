@@ -13,7 +13,7 @@ from typing import cast
 import pytest
 
 from mikemol import pathsforward
-from mikemol.pathsforward import cli, lock
+from mikemol.pathsforward import cli, lock, ratchetpaths
 from mikemol.pathsforward.digest import legacy_digests, v2
 
 Rec = dict[str, object]
@@ -1128,3 +1128,71 @@ def test_a_second_embargo_on_one_path_is_refused(tmp_path: Path) -> None:
     path = _file(tmp_path)
     _run(path, "--embargo", _EMBARGOED, "held")
     assert _code(path, "--embargo", _EMBARGOED, "again") == _REFUSED
+
+
+def _declared_repo(tmp_path: Path, paths: list[str]) -> Path:
+    """Lay out a repo whose `ratchets.json` declares `paths`, its state in `.claude`.
+
+    Returns:
+        the state path.
+
+    """
+    rows: list[Rec] = [{"path": p, "kind": "baseline"} for p in paths]
+    body: Rec = {"ratchets": rows}
+    (tmp_path / ratchetpaths.FILE).write_text(json.dumps(body), encoding="utf-8")
+    claude = tmp_path / ".claude"
+    claude.mkdir()
+    return _file(claude)
+
+
+def test_a_bare_touches_tag_naming_a_declared_ratchet_is_stored_as_a_file_tag(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W4932: `--update --touches` respells a declared ratchet path and says so; others stay."""
+    path = _declared_repo(tmp_path, ["checks/x_baseline.txt"])
+    code = _run(path, "--update", "W1", "--touches", "checks/x_baseline.txt", "hooks", "file:a.py")
+    out = capsys.readouterr().out
+    assert (code, _first(path)["touches"]) == (
+        _OK,
+        ["file:checks/x_baseline.txt", "hooks", "file:a.py"],
+    )
+    assert "stored as 'file:checks/x_baseline.txt'" in out
+
+
+def test_a_minted_card_stores_a_declared_ratchet_path_as_a_file_tag(tmp_path: Path) -> None:
+    """W4932: `--add --touches` spells it the way the paydown guard reads it."""
+    path = _declared_repo(tmp_path, ["a/b.json"])
+    assert _run(path, "--add", "pay it", "--next", "s", "--touches", "a/b.json") == _OK
+    minted = cast("list[Rec]", _doc(path)["waypoints"])[-1]
+    assert minted["touches"] == ["file:a/b.json"]
+
+
+def test_with_no_ratchets_file_every_bare_tag_stays_a_topic(tmp_path: Path) -> None:
+    """An absent or malformed list means none: a path is respelled only by a list that parses."""
+    claude = tmp_path / ".claude"
+    claude.mkdir()
+    path = _file(claude)
+    assert _run(path, "--update", "W1", "--touches", "a/b.json") == _OK
+    assert _first(path)["touches"] == ["a/b.json"]
+    (tmp_path / ratchetpaths.FILE).write_text("{", encoding="utf-8")
+    assert _run(path, "--update", "W1", "--touches", "a/b.json") == _OK
+    assert _first(path)["touches"] == ["a/b.json"]
+
+
+def test_qualify_respells_only_an_exact_declared_topic() -> None:
+    """A prefixed tag, a near miss and a word that is not a path are left as written."""
+    declared = frozenset({"a/b.json", "hooks.json", "file:c.py"})
+    tags = ["a/b.json", "a/b.json2", "mod:a/b.json", "hooks", "file:c.py"]
+    done = ratchetpaths.qualify(tags, declared)
+    assert done.tags == ("file:a/b.json", "a/b.json2", "mod:a/b.json", "hooks", "file:c.py")
+    assert done.changed == (("a/b.json", "file:a/b.json"),)
+
+
+def test_declared_reads_the_ratchets_rows_and_nothing_else(tmp_path: Path) -> None:
+    """Rows that lack a string path, and a file of another shape, name nothing."""
+    rows: list[object] = [{"path": "x"}, {"kind": "debt"}, {"path": 3}, "y"]
+    body: Rec = {"ratchets": rows}
+    (tmp_path / ratchetpaths.FILE).write_text(json.dumps(body), encoding="utf-8")
+    assert ratchetpaths.declared(tmp_path) == frozenset({"x"})
+    (tmp_path / ratchetpaths.FILE).write_text("[]", encoding="utf-8")
+    assert ratchetpaths.declared(tmp_path) == frozenset()

@@ -9236,3 +9236,38 @@
             once.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_a_superseding_rows_handoff_refusal_is_said_once_by_the_one_predicate},
 }
+
+@misc{pathsforward-cli-bare-touches-tag-naming-a-declared-ratchet-is-stored-as-a-file-tag,
+  section = {cli},
+  title  = {W4932: `--update --touches` respells a declared ratchet path and says so; others stay},
+  claim  = {W4932: `--update --touches` respells a declared ratchet path and says so; others stay.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_bare_touches_tag_naming_a_declared_ratchet_is_stored_as_a_file_tag},
+}
+
+@misc{pathsforward-cli-minted-card-stores-a-declared-ratchet-path-as-a-file-tag,
+  section = {cli},
+  title  = {W4932: `--add --touches` spells it the way the paydown guard reads it},
+  claim  = {W4932: `--add --touches` spells it the way the paydown guard reads it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_minted_card_stores_a_declared_ratchet_path_as_a_file_tag},
+}
+
+@misc{pathsforward-cli-with-no-ratchets-file-every-bare-tag-stays-a-topic,
+  section = {cli},
+  title  = {An absent or malformed list means none: a path is respelled only by a list that parses},
+  claim  = {An absent or malformed list means none: a path is respelled only by a list that parses.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_with_no_ratchets_file_every_bare_tag_stays_a_topic},
+}
+
+@misc{pathsforward-cli-qualify-respells-only-an-exact-declared-topic,
+  section = {cli},
+  title  = {A prefixed tag, a near miss and a word that is not a path are left as written},
+  claim  = {A prefixed tag, a near miss and a word that is not a path are left as written.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_qualify_respells_only_an_exact_declared_topic},
+}
+
+@misc{pathsforward-cli-declared-reads-the-ratchets-rows-and-nothing-else,
+  section = {cli},
+  title  = {Rows that lack a string path, and a file of another shape, name nothing},
+  claim  = {Rows that lack a string path, and a file of another shape, name nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_declared_reads_the_ratchets_rows_and_nothing_else},
+}

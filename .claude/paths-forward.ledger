@@ -14191,3 +14191,14 @@
 2026-12-29T20:08:39Z  interrupt W4940 minted    -         "The cheap phase's whole-dist hooks run is green: test_bar_fires pins ruff 0.16.6 and an extract run reads the host venv's 0.16.10"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W531
 2026-12-29T20:08:42Z  interrupt W4941 minted    -         "Ask nemik's census for the per-repo sweep: every dict ratchet in each repo's ratchets.json counts its declared entry list and an edited underscore key changes nothing"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W530
 2026-12-29T20:08:46Z  interrupt W4942 minted    -         "A pycheck rule beside none_union flags a function that returns int or str with a literal -1 or empty string on one path and a computed value on another"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W535
+2026-12-29T20:18:45Z  status W4939 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T20:18:50Z  status W4941 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T20:19:16Z  interrupt W4943 minted    -         "The privacy audit's cannot-judge failure names the policy path it could not load and reads opa's stdout, not an empty reason"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W1212
+2026-12-29T22:12:23Z  status W4930 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T22:12:28Z  status W4924 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T22:15:36Z  status W4941 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T22:35:04Z  interrupt W4944 minted    -         "pathsforward's test_ledger_appends_a_structured_line passes only with its conftest, so --noconftest reads red on a clean parent"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4932
+2026-12-29T22:50:40Z  status W1607 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T23:06:51Z  interrupt W4945 minted    -         "The live gradekit venv holds an older mikemol-grade than landed main, so every stack touching gradekit fails its pytest rung until it is synced"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4124
+2026-12-29T23:13:06Z  status W4842 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T23:18:10Z  interrupt W4946 minted    -         "A venv built from a package's sources fails its build check when the tree holds a module the venv has no link for, so a frozen name list cannot serve a newer tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4842
