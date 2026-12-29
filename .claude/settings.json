@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-beat\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-beat\""
           }
         ]
       },
@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "STANDING_HOOK_BLOCK=1 \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-standing\""
+            "command": "STANDING_HOOK_BLOCK=1 \"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-standing\""
           }
         ]
       },
@@ -34,7 +34,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "READGUARD_HOOK_BLOCK=1 \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-read-guard\""
+            "command": "READGUARD_HOOK_BLOCK=1 \"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-read-guard\""
           }
         ]
       },
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-subagent-guard\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-subagent-guard\""
           }
         ]
       },
@@ -52,19 +52,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "STRUCT_HOOK_BLOCK=1 \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-structural-query\""
+            "command": "STRUCT_HOOK_BLOCK=1 \"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-structural-query\""
           },
           {
             "type": "command",
-            "command": "NOCHAIN_HOOK_BLOCK=1 \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-no-chaining\""
+            "command": "NOCHAIN_HOOK_BLOCK=1 \"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-no-chaining\""
           },
           {
             "type": "command",
-            "command": "NOVERIFY_HOOK_BLOCK=1 \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-no-verify\""
+            "command": "NOVERIFY_HOOK_BLOCK=1 \"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-no-verify\""
           },
           {
             "type": "command",
-            "command": "SHELLCHECK_HOOK_BLOCK=1 \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-shellcheck\""
+            "command": "SHELLCHECK_HOOK_BLOCK=1 \"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-shellcheck\""
           }
         ]
       },
@@ -73,11 +73,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "SHELLCHECK_HOOK_BLOCK=1 \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-shellcheck\""
+            "command": "SHELLCHECK_HOOK_BLOCK=1 \"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-shellcheck\""
           },
           {
             "type": "command",
-            "command": "PYCHECK_HOOK_BLOCK=1 \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-pycheck\""
+            "command": "PYCHECK_HOOK_BLOCK=1 \"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-pycheck\""
           }
         ]
       }
@@ -88,7 +88,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "DEBTPLAN_BIN=\"$CLAUDE_PROJECT_DIR/debtplan/.venv/bin/mikemol-debtplan\" \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-pycheck-advise\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-pycheck-advise\""
           }
         ]
       },
@@ -96,7 +96,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-beat\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-beat\""
           }
         ]
       }
@@ -107,7 +107,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "BUILDLOG_BIN=\"$CLAUDE_PROJECT_DIR/bazel-bin/buildtel/.venv/bin/mikemol-buildlog\" \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-build-failure\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-build-failure\""
           }
         ]
       },
@@ -115,7 +115,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-beat\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-beat\""
           }
         ]
       }
@@ -125,7 +125,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "PRECOMPACT_HOOK_BLOCK=1 \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-precompact\""
+            "command": "PRECOMPACT_HOOK_BLOCK=1 \"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-precompact\""
           }
         ]
       }
@@ -135,11 +135,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-inbound-asks\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-inbound-asks\""
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-nemik-check\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-nemik-check\""
           }
         ]
       },
@@ -148,7 +148,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-after-compaction\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-after-compaction\""
           }
         ]
       }
@@ -158,19 +158,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-inbound-asks\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-inbound-asks\""
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-nemik-check\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-nemik-check\""
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-tick-gate\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-tick-gate\""
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-work-claims\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-work-claims\""
           }
         ]
       }
@@ -184,7 +184,7 @@
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-tick-stop\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-tick-stop\""
           }
         ]
       }
@@ -194,11 +194,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-work-claims\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-work-claims\""
           },
           {
             "type": "command",
-            "command": "PATHS_FORWARD_BIN=\"$CLAUDE_PROJECT_DIR/pathsforward/.venv/bin/mikemol-paths-forward\" \"$CLAUDE_PROJECT_DIR/hooks/bin/mikemol-hook-tick-release\""
+            "command": "\"$HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-tick-release\""
           }
         ]
       }
