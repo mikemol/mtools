@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from mikemol.expect import Having, That
 from mikemol.gradekit.cli import USAGE_STATUS, UsageError
 from mikemol.gradekit.effective import (
     COLUMNS,
@@ -102,15 +103,15 @@ def _claims(report: Record) -> dict[str, Record]:
 
 def test_delegation_reads_the_edge_a_crossing_check_names() -> None:
     """A concept check delegates to the library, a result check to a project and claim."""
-    assert delegation("concept:lib-claim") == {
-        "owner": "library",
-        "claim": "lib-claim",
-        "verb": "concept",
-    }
-    assert delegation("result:proj#claim") == {"owner": "proj", "claim": "claim", "verb": "result"}
-    assert delegation("result:proj") == {"owner": "proj", "claim": None, "verb": "result"}
-    assert delegation("cmd:true") is None
-    assert delegation("") is None
+    That(delegation("concept:lib-claim")).equals(
+        {"owner": "library", "claim": "lib-claim", "verb": "concept"}
+    )
+    That(delegation("result:proj#claim")).equals(
+        {"owner": "proj", "claim": "claim", "verb": "result"}
+    )
+    That(delegation("result:proj")).equals({"owner": "proj", "claim": None, "verb": "result"})
+    That(delegation("cmd:true")).is_same(None)
+    That(delegation("")).is_same(None)
 
 
 def test_records_join_grade_files_to_the_edges_of_the_bibs(tmp_path: Path) -> None:
@@ -118,25 +119,21 @@ def test_records_join_grade_files_to_the_edges_of_the_bibs(tmp_path: Path) -> No
     project = _project(tmp_path / "p")
     files = _grades(tmp_path, {"top": "behavioral", "mid": "existence", "far": "imported"})
     got = {str(r["key"]): r for r in records(project, files)}
-    assert got["top"] == {"key": "top", "grade": "behavioral", "rests-on": ["base", "mid"]}
-    assert got["mid"]["rests-on"] == ["base"]
-    assert got["mid"]["delegates_to"] == {
-        "owner": "library",
-        "claim": "lib-claim",
-        "verb": "concept",
-    }
-    assert got["far"]["delegates_to"] == {
-        "owner": "other",
-        "claim": "their-claim",
-        "verb": "result",
-    }
+    That(got["top"]).equals({"key": "top", "grade": "behavioral", "rests-on": ["base", "mid"]})
+    That(got["mid"]["rests-on"]).equals(["base"])
+    That(got["mid"]["delegates_to"]).equals(
+        {"owner": "library", "claim": "lib-claim", "verb": "concept"}
+    )
+    That(got["far"]["delegates_to"]).equals(
+        {"owner": "other", "claim": "their-claim", "verb": "result"}
+    )
 
 
 def test_records_keep_a_claim_the_bibs_do_not_name_resting_on_nothing(tmp_path: Path) -> None:
     """A grade file for an unknown claim is kept, with no edges and no delegation."""
     project = _project(tmp_path / "p")
     got = records(project, _grades(tmp_path, {"ghost": "vacuous"}))
-    assert got == [{"key": "ghost", "grade": "vacuous", "rests-on": []}]
+    That(got).equals([{"key": "ghost", "grade": "vacuous", "rests-on": []}])
 
 
 def test_owner_grades_carry_the_pair_and_what_clamped_it(tmp_path: Path) -> None:
@@ -154,29 +151,23 @@ def test_owner_grades_carry_the_pair_and_what_clamped_it(tmp_path: Path) -> None
         {"claims": [{"key": "x", "grade": "imported", "effective_grade": "imported"}]},
     )
     got = owner_grades([f"library={owner}", f"other={other}"])
-    assert got["library", "x"] == {
-        "grade": "behavioral",
-        "effective_grade": "vacuous",
-        "clamped_by": "y",
-    }
-    assert got["library", "z"] == {
-        "grade": "existence",
-        "effective_grade": "existence",
-        "clamped_by": None,
-    }
-    assert got["other", "x"] == {
-        "grade": "imported",
-        "effective_grade": "imported",
-        "clamped_by": None,
-    }
-    assert sorted(got) == [("library", "x"), ("library", "z"), ("other", "x")]
+    That(got["library", "x"]).equals(
+        {"grade": "behavioral", "effective_grade": "vacuous", "clamped_by": "y"}
+    )
+    That(got["library", "z"]).equals(
+        {"grade": "existence", "effective_grade": "existence", "clamped_by": None}
+    )
+    That(got["other", "x"]).equals(
+        {"grade": "imported", "effective_grade": "imported", "clamped_by": None}
+    )
+    That(sorted(got)).equals([("library", "x"), ("library", "z"), ("other", "x")])
 
 
 def test_owner_grades_refuse_a_spec_without_an_equals_sign_and_a_bad_file(tmp_path: Path) -> None:
     """A spec must be project=file, and its file must hold a claims list of full rows."""
     with pytest.raises(UsageError, match=r"owner spec 'nofile' is not <project>=<file>"):
         owner_grades(["nofile"])
-    assert owner_grades([]) == {}
+    That(owner_grades([])).equals({})
     bad = _write(tmp_path / "bad.json", {"claims": [{"key": "x", "grade": "vacuous"}]})
     with pytest.raises(RecordError, match="missing the field 'effective_grade'"):
         owner_grades([f"p={bad}"])
@@ -186,23 +177,17 @@ def test_owner_grades_refuse_a_spec_without_an_equals_sign_and_a_bad_file(tmp_pa
 
 def test_split_owners_cuts_at_the_first_option() -> None:
     """Words before the option stay; everything after it is a spec."""
-    assert split_owners(["p", "g1", "--owners", "a=b", "c=d"]) == (["p", "g1"], ["a=b", "c=d"])
-    assert split_owners(["p", "g1"]) == (["p", "g1"], [])
-    assert split_owners(["--owners"]) == ([], [])
-    assert split_owners(["p", "--owners", "--owners", "x"]) == (["p"], ["--owners", "x"])
+    That(split_owners(["p", "g1", "--owners", "a=b", "c=d"])).equals((["p", "g1"], ["a=b", "c=d"]))
+    That(split_owners(["p", "g1"])).equals((["p", "g1"], []))
+    That(split_owners(["--owners"])).equals(([], []))
+    That(split_owners(["p", "--owners", "--owners", "x"])).equals((["p"], ["--owners", "x"]))
 
 
 def test_key_of_reads_the_key_and_the_columns_are_the_documented_seven() -> None:
     """The sort key is the record's key; the report prints seven named columns."""
-    assert key_of({"key": "k", "grade": "vacuous"}) == "k"
-    assert COLUMNS == (
-        "key",
-        "grade",
-        "effective_grade",
-        "clamp",
-        "clamped_by",
-        "clamp_path",
-        "unresolved",
+    That(key_of({"key": "k", "grade": "vacuous"})).equals("k")
+    That(COLUMNS).equals(
+        ("key", "grade", "effective_grade", "clamp", "clamped_by", "clamp_path", "unresolved")
     )
 
 
@@ -212,18 +197,18 @@ def test_run_clamps_each_claim_by_what_it_rests_on(tmp_path: Path) -> None:
     files = _grades(tmp_path, {"top": "behavioral", "base": "vacuous", "mid": "behavioral"})
     text = run([str(project), *files])
     report = _parsed(text)
-    assert report["project"] == "proj"
-    assert text == json.dumps(report, indent=2) + "\n"
+    That(report["project"]).equals("proj")
+    That(text).equals(json.dumps(report, indent=2) + "\n")
     claims = _claims(report)
-    assert list(claims) == ["base", "mid", "top"]
-    assert list(claims["top"]) == list(COLUMNS)
-    assert claims["top"]["grade"] == "behavioral"
-    assert claims["top"]["effective_grade"] == "vacuous"
-    assert claims["top"]["clamped_by"] == "base"
-    assert claims["base"]["clamp"] == 0
+    That(list(claims)).equals(["base", "mid", "top"])
+    That(list(claims["top"])).equals(list(COLUMNS))
+    That(claims["top"]["grade"]).equals("behavioral")
+    That(claims["top"]["effective_grade"]).equals("vacuous")
+    That(claims["top"]["clamped_by"]).equals("base")
+    That(claims["base"]["clamp"]).equals(0)
     rungs_dropped = 3  # behavioral to vacuous, by the ladder's ranks 3 and 0
-    assert claims["top"]["clamp"] == rungs_dropped
-    assert claims["top"]["unresolved"] == []
+    That(claims["top"]["clamp"]).equals(rungs_dropped)
+    That(claims["top"]["unresolved"]).equals([])
 
 
 def test_run_clamps_a_delegating_claim_by_the_owners_effective_grade(tmp_path: Path) -> None:
@@ -236,9 +221,9 @@ def test_run_clamps_a_delegating_claim_by_the_owners_effective_grade(tmp_path: P
     )
     without = _claims(_parsed(run([str(project), *files])))
     with_owner = _claims(_parsed(run([str(project), *files, "--owners", f"library={owner}"])))
-    assert without["mid"]["effective_grade"] == "behavioral"
-    assert with_owner["mid"]["effective_grade"] == "existence"
-    assert with_owner["mid"]["clamp"] == 1
+    That(without["mid"]["effective_grade"]).equals("behavioral")
+    That(with_owner["mid"]["effective_grade"]).equals("existence")
+    That(with_owner["mid"]["clamp"]).equals(1)
 
 
 def test_run_names_the_current_directory_when_the_project_has_no_name(
@@ -249,7 +234,7 @@ def test_run_names_the_current_directory_when_the_project_has_no_name(
     project = _project(tmp_path / "proj")
     grade_files = _grades(tmp_path, {"base": "vacuous"})
     monkeypatch.chdir(project)
-    assert _parsed(run([".", *grade_files]))["project"] == "."
+    That(_parsed(run([".", *grade_files]))["project"]).equals(".")
 
 
 def test_run_wants_a_project_directory(tmp_path: Path) -> None:
@@ -268,8 +253,8 @@ def test_main_prints_the_report(
     project = _project(tmp_path / "proj")
     status = main([str(project), *_grades(tmp_path, {"base": "vacuous"})])
     captured = capsys.readouterr()
-    assert (status, captured.err) == (0, "")
-    assert list(_claims(_parsed(captured.out))) == ["base"]
+    That((status, captured.err)).equals((0, ""))
+    That(list(_claims(_parsed(captured.out)))).equals(["base"])
 
 
 def test_main_reports_the_bibparse_failures_and_bad_input_as_status_two(
@@ -294,13 +279,13 @@ def test_main_reports_the_bibparse_failures_and_bad_input_as_status_two(
     statuses = [main(words) for words in cases]
     lines = capsys.readouterr().err.splitlines()
     errors = [line for line in lines if line.startswith("mikemol-effective: ")]
-    assert statuses == [USAGE_STATUS] * len(cases)
-    assert len(errors) == len(cases)
-    assert "no paper.toml" in errors[0]
-    assert "defined TWICE" in errors[1]
-    assert "warrants.bib" in errors[2]
-    assert "absent.json" in errors[3]
-    assert "missing the field 'claim'" in errors[4]
+    That(statuses).equals([USAGE_STATUS] * len(cases))
+    That(len(errors)).equals(len(cases))
+    Having(errors[0]).contains("no paper.toml")
+    Having(errors[1]).contains("defined TWICE")
+    Having(errors[2]).contains("warrants.bib")
+    Having(errors[3]).contains("absent.json")
+    Having(errors[4]).contains("missing the field 'claim'")
 
 
 def test_main_without_arguments_reads_sys_argv_and_the_guard_exits_with_it(
@@ -312,10 +297,10 @@ def test_main_without_arguments_reads_sys_argv_and_the_guard_exits_with_it(
     project = _project(tmp_path / "proj")
     words = [str(project), *_grades(tmp_path, {"base": "vacuous"})]
     monkeypatch.setattr(sys, "argv", ["prog", *words])
-    assert main() == 0
-    assert list(_claims(_parsed(capsys.readouterr().out))) == ["base"]
+    That(main()).equals(0)
+    That(list(_claims(_parsed(capsys.readouterr().out)))).equals(["base"])
     monkeypatch.delitem(sys.modules, "mikemol.gradekit.effective")
     with pytest.raises(SystemExit) as exited:
         cast("object", runpy.run_module("mikemol.gradekit.effective", run_name="__main__"))
-    assert exited.value.code == 0
-    assert list(_claims(_parsed(capsys.readouterr().out))) == ["base"]
+    That(exited.value.code).equals(0)
+    That(list(_claims(_parsed(capsys.readouterr().out)))).equals(["base"])

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from mikemol.expect import That
 from mikemol.gradekit.jsonio import (
     RecordError,
     as_list,
@@ -26,11 +27,11 @@ if TYPE_CHECKING:
 
 def test_check_json_returns_every_allowed_type_unchanged() -> None:
     """Strings, integers, booleans, null, lists and objects come back equal."""
-    scalars: list[object] = [None, True, False, 0, 7, "", "s"]
+    scalars: list[Json] = [None, True, False, 0, 7, "", "s"]
     for scalar in scalars:
-        assert check_json(scalar, "w") is scalar
-    nested: object = {"a": [1, True, None, "s", {"b": []}]}
-    assert check_json(nested, "w") == nested
+        That(check_json(scalar, "w")).is_same(scalar)
+    nested: Json = {"a": [1, True, None, "s", {"b": []}]}
+    That(check_json(nested, "w")).equals(nested)
 
 
 def test_check_json_refuses_a_float_naming_the_path_to_it() -> None:
@@ -51,7 +52,7 @@ def test_read_json_reads_a_document(tmp_path: Path) -> None:
     """A valid file is read, as UTF-8, into its value."""
     path = tmp_path / "r.json"
     path.write_text('{"k": "é"}', encoding="utf-8")
-    assert read_json(path) == {"k": "é"}
+    That(read_json(path)).equals({"k": "é"})
 
 
 def test_read_json_names_the_file_when_the_json_is_invalid(tmp_path: Path) -> None:
@@ -74,9 +75,9 @@ def test_narrowing_helpers_return_the_value_or_name_the_mismatch() -> None:
     """Each helper passes the right type through and refuses another by name and type."""
     obj: Json = {"a": 1}
     items: Json = [1]
-    assert as_record(obj, "w") == {"a": 1}
-    assert as_list(items, "w") == [1]
-    assert as_text("t", "w") == "t"
+    That(as_record(obj, "w")).equals({"a": 1})
+    That(as_list(items, "w")).equals([1])
+    That(as_text("t", "w")).equals("t")
     with pytest.raises(RecordError, match=r"w: expected an object, got list"):
         as_record(items, "w")
     with pytest.raises(RecordError, match=r"w: expected a list, got str"):
@@ -87,6 +88,6 @@ def test_narrowing_helpers_return_the_value_or_name_the_mismatch() -> None:
 
 def test_field_returns_a_present_field_and_names_a_missing_one() -> None:
     """A present field is returned even when falsy; an absent one is refused by name."""
-    assert field({"a": 0}, "a", "w") == 0
+    That(field({"a": 0}, "a", "w")).equals(0)
     with pytest.raises(RecordError, match=r"w: missing the field 'b'"):
         field({"a": 0}, "b", "w")

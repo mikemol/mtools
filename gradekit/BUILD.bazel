@@ -66,6 +66,7 @@ py_library(
             ":gradekit",
             dev_requirement("pytest"),
             dev_requirement("mypy"),
+            "//expect:expect",
         ] + SIBLINGS,
         imports = ["src"],
         # SIBLING (3): two source roots plus legacy implicit `__init__.py` files would turn
@@ -191,6 +192,7 @@ py_binary(
     deps = [
         dev_requirement("mypy"),
         dev_requirement("pytest"),
+        "//expect:expect",
     ] + SIBLINGS,
 )
 
@@ -224,7 +226,7 @@ venv_from_hub(
     python_version = "3.13.13",
     python_version_short = "3.13",
     # SIBLING (5): the dev venv carries them, so the mutation gate imports them.
-    srcs = glob(["src/mikemol/gradekit/**"]) + SIBLINGS,
+    srcs = glob(["src/mikemol/gradekit/**"]) + SIBLINGS + ["//expect:expect"],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

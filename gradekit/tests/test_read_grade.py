@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from mikemol.expect import Having, That, needed
 from mikemol.gradekit.cli import USAGE_STATUS, UsageError
 from mikemol.gradekit.jsonio import RecordError, as_record, check_json
 from mikemol.gradekit.read_grade import main, reading, run
@@ -47,37 +48,36 @@ def _parsed(text: str) -> Record:
 def test_a_flipped_baseline_reads_behavioral_and_carries_every_justification() -> None:
     """The rung, the flipping tests, the baseline word and the reasons all travel."""
     got = reading({"claim": "k", "baseline": True, "sens": ["t1", "t2"]}, "w")
-    assert list(got) == ["claim", "grade", "tests", "baseline", "why", "not_higher", "not_lower"]
-    assert (got["claim"], got["grade"], got["tests"], got["baseline"]) == (
-        "k",
-        "behavioral",
-        ["t1", "t2"],
-        "established",
+    That(list(got)).equals(
+        ["claim", "grade", "tests", "baseline", "why", "not_higher", "not_lower"]
     )
-    assert got["why"] == "falsifiable — corrupting 2 input(s) flips it red"
-    assert "top tier" in str(got["not_higher"])
-    assert "sensitive to 2 input(s)" in str(got["not_lower"])
+    That((got["claim"], got["grade"], got["tests"], got["baseline"])).equals(
+        ("k", "behavioral", ["t1", "t2"], "established")
+    )
+    That(got["why"]).equals("falsifiable — corrupting 2 input(s) flips it red")
+    Having(str(got["not_higher"])).contains("top tier")
+    Having(str(got["not_lower"])).contains("sensitive to 2 input(s)")
 
 
 def test_a_baseline_that_holds_with_no_flip_reads_indeterminate_with_empty_baseline() -> None:
     """The indeterminate branch has no baseline word, so it reads as empty text."""
     got = reading({"claim": "k", "baseline": 1, "sens": []}, "w")
-    assert (got["grade"], got["tests"], got["baseline"]) == ("indeterminate", [], "")
-    assert "counter-fixture" in str(got["why"])
-    assert "counter-fixture" in str(got["not_higher"])
-    assert "not provably vacuous" in str(got["not_lower"])
+    That((got["grade"], got["tests"], got["baseline"])).equals(("indeterminate", [], ""))
+    Having(str(got["why"])).contains("counter-fixture")
+    Having(str(got["not_higher"])).contains("counter-fixture")
+    Having(str(got["not_lower"])).contains("not provably vacuous")
 
 
 def test_a_failed_baseline_reads_broken_refuted_unless_it_was_unreachable() -> None:
     """The reachable field turns a refuted baseline into an unreachable one."""
     refuted = reading({"claim": "k", "baseline": False, "sens": []}, "w")
-    assert (refuted["grade"], refuted["baseline"]) == ("broken", "refuted")
-    assert "repo is not green" in str(refuted["why"])
+    That((refuted["grade"], refuted["baseline"])).equals(("broken", "refuted"))
+    Having(str(refuted["why"])).contains("repo is not green")
     unreachable = reading({"claim": "k", "baseline": 0, "sens": [], "reachable": False}, "w")
-    assert (unreachable["grade"], unreachable["baseline"]) == ("broken", "unreachable")
-    assert "could not be REACHED" in str(unreachable["why"])
+    That((unreachable["grade"], unreachable["baseline"])).equals(("broken", "unreachable"))
+    Having(str(unreachable["why"])).contains("could not be REACHED")
     reachable = reading({"claim": "k", "baseline": 0, "sens": [], "reachable": True}, "w")
-    assert reachable["baseline"] == "refuted"
+    That(reachable["baseline"]).equals("refuted")
 
 
 def test_a_record_missing_a_field_is_refused_by_name() -> None:
@@ -95,9 +95,9 @@ def test_run_renders_one_line_of_default_spaced_json(tmp_path: Path) -> None:
     """The output is the record as one JSON line with the default separators."""
     path = _calc(tmp_path, {"claim": "k", "baseline": True, "sens": ["t"]})
     text = run([path])
-    assert text.endswith("\n")
-    assert text.count("\n") == 1
-    assert text.startswith('{"claim": "k", "grade": "behavioral", "tests": ["t"]')
+    needed(text.endswith("\n"))
+    That(text.count("\n")).equals(1)
+    needed(text.startswith('{"claim": "k", "grade": "behavioral", "tests": ["t"]'))
 
 
 def test_run_wants_exactly_one_path(tmp_path: Path) -> None:
@@ -117,8 +117,8 @@ def test_main_prints_the_record_and_returns_zero(
     path = _calc(tmp_path, {"claim": "k", "baseline": True, "sens": ["t"]})
     status = main([path])
     captured = capsys.readouterr()
-    assert (status, captured.err) == (0, "")
-    assert _parsed(captured.out)["grade"] == "behavioral"
+    That((status, captured.err)).equals((0, ""))
+    That(_parsed(captured.out)["grade"]).equals("behavioral")
 
 
 def test_main_reports_each_expected_failure_as_one_line_and_status_two(
@@ -132,9 +132,9 @@ def test_main_reports_each_expected_failure_as_one_line_and_status_two(
         main([_calc(tmp_path, {"claim": "k"})]),
     ]
     errors = capsys.readouterr().err.splitlines()
-    assert statuses == [USAGE_STATUS] * 3
-    assert [line.startswith("mikemol-read-grade: ") for line in errors] == [True] * 3
-    assert "missing the field 'baseline'" in errors[2]
+    That(statuses).equals([USAGE_STATUS] * 3)
+    That([line.startswith("mikemol-read-grade: ") for line in errors]).equals([True] * 3)
+    Having(errors[2]).contains("missing the field 'baseline'")
 
 
 def test_main_without_arguments_reads_the_process_arguments_and_the_module_guard_runs_it(
@@ -145,10 +145,10 @@ def test_main_without_arguments_reads_the_process_arguments_and_the_module_guard
     """With no argv given, main reads sys.argv; running the module as a script exits with it."""
     path = _calc(tmp_path, {"claim": "k", "baseline": True, "sens": []})
     monkeypatch.setattr(sys, "argv", ["prog", path])
-    assert main() == 0
-    assert _parsed(capsys.readouterr().out)["grade"] == "indeterminate"
+    That(main()).equals(0)
+    That(_parsed(capsys.readouterr().out)["grade"]).equals("indeterminate")
     monkeypatch.delitem(sys.modules, "mikemol.gradekit.read_grade")
     with pytest.raises(SystemExit) as exited:
         cast("object", runpy.run_module("mikemol.gradekit.read_grade", run_name="__main__"))
-    assert exited.value.code == 0
-    assert _parsed(capsys.readouterr().out)["claim"] == "k"
+    That(exited.value.code).equals(0)
+    That(_parsed(capsys.readouterr().out)["claim"]).equals("k")

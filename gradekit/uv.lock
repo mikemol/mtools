@@ -137,6 +137,7 @@ source = { directory = "../atomicwrite" }
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mikemol-expect", directory = "../expect" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },
@@ -146,6 +147,21 @@ dev = [
 name = "mikemol-bibparse"
 version = "0.1.0"
 source = { directory = "../bibparse" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mikemol-expect", directory = "../expect" },
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff", specifier = "==0.16.6" },
+]
+
+[[package]]
+name = "mikemol-expect"
+version = "0.1.0"
+source = { directory = "../expect" }
 
 [package.metadata]
 
@@ -183,6 +199,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "mikemol-expect" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
@@ -198,6 +215,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mikemol-expect", directory = "../expect" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },
@@ -212,6 +230,7 @@ source = { directory = "../procrun" }
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mikemol-expect", directory = "../expect" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },
