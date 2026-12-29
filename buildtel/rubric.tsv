@@ -18,3 +18,4 @@ shardplan	The Shard Plan:A Grid Whose Slowest Shard Took Over Half Its Size Defa
 proc	The Child Process: A Real Child's Status and Output Become Exactly What the Callers Read
 expunge	The Expunge: Only a Bazel Output Base Whose Workspace Is Gone and Whose Server Is Not Running Is Removed, Largest Exclusive Bytes First, Dry by Default, Read-Only Trees Included, and Never a Path Outside the Output Root
 bb_result	One target's result and its test counts
+writesampler	The Write Sampler: A Gate's Writes Are Attributed to the Class of Process That Made Them From Its Own Proc Counters, the Last Reading of Each Process Is Kept, and the Device's Total Is Pushed Beside Them So Coverage Is Read, Not Assumed

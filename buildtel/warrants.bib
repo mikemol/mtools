@@ -1611,3 +1611,208 @@
   claim  = {A run that only measures writes to no store.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_cachebytes.py -k test_main_sends_only_when_asked},
 }
+
+@misc{buildtel-writesampler-each-command-is-one-class-by-its-argv,
+  section = {writesampler},
+  title  = {The bazel server by its title, a sandbox by its tool, the runner by its script, a suite},
+  claim  = {The bazel server by its title, a sandbox by its tool, the runner by its script, a suite.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_each_command_is_one_class_by_its_argv},
+}
+
+@misc{buildtel-writesampler-suite-of-the-runners-own-tests-is-a-suite-and-a-bazel-main-is-too,
+  section = {writesampler},
+  title  = {The runner is named by its script's exact name, so a test module that shares it is not it},
+  claim  = {The runner is named by its script's exact name, so a test module that shares it is not
+            it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_a_suite_of_the_runners_own_tests_is_a_suite_and_a_bazel_main_is_too},
+}
+
+@misc{buildtel-writesampler-empty-argv-is-other-not-an-error,
+  section = {writesampler},
+  title  = {A process whose command line is unreadable still has a class},
+  claim  = {A process whose command line is unreadable still has a class.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_an_empty_argv_is_other_not_an_error},
+}
+
+@misc{buildtel-writesampler-latest-reading-of-a-process-is-kept-and-a-lower-one-is-not,
+  section = {writesampler},
+  title  = {Counters only grow, so a smaller number is a stale read of the same process},
+  claim  = {Counters only grow, so a smaller number is a stale read of the same process.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_the_latest_reading_of_a_process_is_kept_and_a_lower_one_is_not},
+}
+
+@misc{buildtel-writesampler-reused-pid-with-another-start-time-is-another-process,
+  section = {writesampler},
+  title  = {A pid is reused; its start time is not, so the first holder's bytes are not overwritten},
+  claim  = {A pid is reused; its start time is not, so the first holder's bytes are not overwritten.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_a_reused_pid_with_another_start_time_is_another_process},
+}
+
+@misc{buildtel-writesampler-totals-add-up-per-class-and-every-class-is-present,
+  section = {writesampler},
+  title  = {A class that saw nothing reads zero, so a series never lacks a class},
+  claim  = {A class that saw nothing reads zero, so a series never lacks a class.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_totals_add_up_per_class_and_every_class_is_present},
+}
+
+@misc{buildtel-writesampler-start-time-is-counted-from-the-last-parenthesis,
+  section = {writesampler},
+  title  = {A command name may hold spaces and parentheses, so fields count from the last `)`},
+  claim  = {A command name may hold spaces and parentheses, so fields count from the last `)`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_the_start_time_is_counted_from_the_last_parenthesis},
+}
+
+@misc{buildtel-writesampler-scan-reads-this-uids-processes-and-skips-what-is-unreadable,
+  section = {writesampler},
+  title  = {A non-numeric entry and a process that ended mid-read are skipped without an error},
+  claim  = {A non-numeric entry and a process that ended mid-read are skipped without an error.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_a_scan_reads_this_uids_processes_and_skips_what_is_unreadable},
+}
+
+@misc{buildtel-writesampler-scan-never-opens-another-users-process,
+  section = {writesampler},
+  title  = {Only entries owned by the asked uid are read: an entry of another uid yields nothing},
+  claim  = {Only entries owned by the asked uid are read: an entry of another uid yields nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_a_scan_never_opens_another_users_process},
+}
+
+@misc{buildtel-writesampler-sampling-reads-until-the-pid-is-gone-and-once-more-and-paces-between,
+  section = {writesampler},
+  title  = {The stop is the process's exit, not a timer: three live looks, then the last one},
+  claim  = {The stop is the process's exit, not a timer: three live looks, then the last one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_sampling_reads_until_the_pid_is_gone_and_once_more_and_paces_between},
+}
+
+@misc{buildtel-writesampler-device-writes-are-read-per-device-and-a-line-without-them-is-skipped,
+  section = {writesampler},
+  title  = {`wbytes` is read from each device line of a cgroup's `io.stat`},
+  claim  = {`wbytes` is read from each device line of a cgroup's `io.stat`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_device_writes_are_read_per_device_and_a_line_without_them_is_skipped},
+}
+
+@misc{buildtel-writesampler-lines-carry-each-class-three-ways-and-the-device-bytes,
+  section = {writesampler},
+  title  = {Three samples per class and one for the device, each with the stack and a class field},
+  claim  = {Three samples per class and one for the device, each with the stack and a class field.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_the_lines_carry_each_class_three_ways_and_the_device_bytes},
+}
+
+@misc{buildtel-writesampler-main-pushes-each-class-and-the-devices-delta-after-limiting-its-own-cpu,
+  section = {writesampler},
+  title  = {The CPU limit is set before the first read; the device figure is the end minus the start},
+  claim  = {The CPU limit is set before the first read; the device figure is the end minus the
+            start.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_main_pushes_each_class_and_the_devices_delta_after_limiting_its_own_cpu},
+}
+
+@misc{buildtel-writesampler-main-says-so-and-returns-three-when-the-send-is-refused,
+  section = {writesampler},
+  title  = {A refused push is named on stderr and is not a silent success},
+  claim  = {A refused push is named on stderr and is not a silent success.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_main_says_so_and_returns_three_when_the_send_is_refused},
+}
+
+@misc{buildtel-writesampler-main-says-so-and-returns-three-with-no-emitter,
+  section = {writesampler},
+  title  = {With no mikemol-otlp anywhere the totals are not sent, and the run says it},
+  claim  = {With no mikemol-otlp anywhere the totals are not sent, and the run says it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_main_says_so_and_returns_three_with_no_emitter},
+}
+
+@misc{buildtel-writesampler-bad-command-line-is-a-usage-error-and-nothing-is-read,
+  section = {writesampler},
+  title  = {The pid and the stack are required, flags come in known pairs, and numbers are numbers},
+  claim  = {The pid and the stack are required, flags come in known pairs, and numbers are numbers.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_a_bad_command_line_is_a_usage_error_and_nothing_is_read},
+}
+
+@misc{buildtel-writesampler-options-default-the-device-the-interval-and-the-cpu-limit,
+  section = {writesampler},
+  title  = {Only the pid and the stack are required; the rest have the defaults the docstring names},
+  claim  = {Only the pid and the stack are required; the rest have the defaults the docstring names.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_the_options_default_the_device_the_interval_and_the_cpu_limit},
+}
+
+@misc{buildtel-writesampler-live-pid-is-alive-and-one-with-no-entry-is-not,
+  section = {writesampler},
+  title  = {The stop condition is the entry under /proc: this process has one, a huge pid has none},
+  claim  = {The stop condition is the entry under /proc: this process has one, a huge pid has none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_a_live_pid_is_alive_and_one_with_no_entry_is_not},
+}
+
+@misc{buildtel-writesampler-real-scan-reads-this-process-among-the-users,
+  section = {writesampler},
+  title  = {Against the real table, the sampler's own process is there, with its argv and a start},
+  claim  = {Against the real table, the sampler's own process is there, with its argv and a start.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_the_real_scan_reads_this_process_among_the_users},
+}
+
+@misc{buildtel-writesampler-cpu-limit-sets-both-the-soft-and-the-hard-cap,
+  section = {writesampler},
+  title  = {A stuck sampler ends itself: the CPU limit is set soft and hard to the same seconds},
+  claim  = {A stuck sampler ends itself: the CPU limit is set soft and hard to the same seconds.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_the_cpu_limit_sets_both_the_soft_and_the_hard_cap},
+}
+
+@misc{buildtel-writesampler-process-already-running-at-the-first-read-counts-only-what-it-wrote-after,
+  section = {writesampler},
+  title  = {Last minus first: a long-lived process's lifetime bytes are not the gate's},
+  claim  = {Last minus first: a long-lived process's lifetime bytes are not the gate's.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_a_process_already_running_at_the_first_read_counts_only_what_it_wrote_after},
+}
+
+@misc{buildtel-writesampler-io-body-gives-bytes-and-calls,
+  section = {writesampler},
+  title  = {`write_bytes` and `syscw` are read by name},
+  claim  = {`write_bytes` and `syscw` are read by name.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_the_io_body_gives_bytes_and_calls},
+}
+
+@misc{buildtel-writesampler-io-body-missing-a-field-is-refused-not-read-as-zero,
+  section = {writesampler},
+  title  = {A body without `write_bytes` or without `syscw` is no reading: the process is skipped},
+  claim  = {A body without `write_bytes` or without `syscw` is no reading: the process is skipped.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_an_io_body_missing_a_field_is_refused_not_read_as_zero},
+}
+
+@misc{buildtel-writesampler-stat-line-too-short-or-with-a-bad-start-is-refused-not-read-as-zero,
+  section = {writesampler},
+  title  = {No start time is no identity: the line is refused, naming the start time},
+  claim  = {No start time is no identity: the line is refused, naming the start time.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_a_stat_line_too_short_or_with_a_bad_start_is_refused_not_read_as_zero},
+}
+
+@misc{buildtel-writesampler-with-no-device-figure-no-device-line-is-written,
+  section = {writesampler},
+  title  = {A missing figure is not a zero: the class lines stand alone, with no device line},
+  claim  = {A missing figure is not a zero: the class lines stand alone, with no device line.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_with_no_device_figure_no_device_line_is_written},
+}
+
+@misc{buildtel-writesampler-main-sends-the-classes-but-no-device-line-and-says-why-when-io-stat-is-unreadable,
+  section = {writesampler},
+  title  = {No reading of io.stat is no zero: the classes go, the device line does not, exit 4},
+  claim  = {No reading of io.stat is no zero: the classes go, the device line does not, exit 4.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_main_sends_the_classes_but_no_device_line_and_says_why_when_io_stat_is_unreadable},
+}
+
+@misc{buildtel-writesampler-main-says-the-device-has-no-line-when-io-stat-lacks-it,
+  section = {writesampler},
+  title  = {A device that io.stat does not list is named as absent, not pushed as 0 bytes},
+  claim  = {A device that io.stat does not list is named as absent, not pushed as 0 bytes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_main_says_the_device_has_no_line_when_io_stat_lacks_it},
+}
+
+@misc{buildtel-writesampler-device-delta-is-the-end-minus-the-start-or-the-reason-there-is-none,
+  section = {writesampler},
+  title  = {Either reading unreadable, or the device missing from either, is a reason, never a 0},
+  claim  = {Either reading unreadable, or the device missing from either, is a reason, never a 0.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_a_device_delta_is_the_end_minus_the_start_or_the_reason_there_is_none},
+}
+
+@misc{buildtel-writesampler-own-cgroup-stat-is-found-through-the-cgroup-file-and-unreadable-when-it-is-not,
+  section = {writesampler},
+  title  = {The cgroup file names a path under the mount; no file, or an empty one, is no reading},
+  claim  = {The cgroup file names a path under the mount; no file, or an empty one, is no reading.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writesampler.py -k test_the_own_cgroup_stat_is_found_through_the_cgroup_file_and_unreadable_when_it_is_not},
+}
