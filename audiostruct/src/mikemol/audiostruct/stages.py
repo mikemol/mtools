@@ -96,10 +96,22 @@ def _message(stage: str, label: str, exc: BaseException) -> str:
 _EVERY = "every source"
 
 
+def _items(
+    labels: Sequence[str], firsts: Sequence[object], seconds: Sequence[object]
+) -> list[tuple[str, object, object]]:
+    """Pair every source's label with the two arguments its step takes; unequal lengths refuse.
+
+    Returns:
+        one `(label, first, second)` per source, in order; a sequence of another length ends the
+        run with the zip's own error, so no source is dropped.
+
+    """
+    return list(zip(labels, firsts, seconds, strict=True))
+
+
 def _each(
     stage: str,
-    labels: Sequence[str],
-    pairs: Sequence[tuple[object, object]],
+    items: Sequence[tuple[str, object, object]],
     step: Callable[[object, object], object],
 ) -> list[object]:
     """Run one stage's step over every source, in order.
@@ -112,7 +124,7 @@ def _each(
 
     """
     out: list[object] = []
-    for label, (first, second) in zip(labels, pairs, strict=True):
+    for label, first, second in items:
         try:
             out.append(step(first, second))
         except Exception as exc:
@@ -122,8 +134,7 @@ def _each(
 
 def _stage[M](
     stage: str,
-    labels: Sequence[str],
-    pairs: Sequence[tuple[object, object]],
+    items: Sequence[tuple[str, object, object]],
     load: Callable[[], M],
     step: Callable[[M, object, object], object],
 ) -> list[object]:
@@ -143,7 +154,7 @@ def _stage[M](
         model = load()
     except Exception as exc:
         raise StageError(_message(stage, _EVERY, exc)) from None
-    return _each(stage, labels, pairs, partial(step, model))
+    return _each(stage, items, partial(step, model))
 
 
 def _load_audio(pipeline: Pipeline, path: object, _: object) -> object:
@@ -200,23 +211,21 @@ def run_stage(
         msg = f"{stage}: previous results do not fit this stage"
         raise ValueError(msg)
     labels = [label for label, _ in sources]
-    paths: list[tuple[object, object]] = [(path, None) for _, path in sources]
-    clips = _each("load", labels, paths, partial(_load_audio, pipeline))
+    paths: list[tuple[str, object, object]] = [(label, path, None) for label, path in sources]
+    clips = _each("load", paths, partial(_load_audio, pipeline))
 
     if stage == "transcribe":
         results = _stage(
-            stage, labels, [(c, None) for c in clips], pipeline.transcriber, _transcribe
+            stage, _items(labels, clips, [None] * len(clips)), pipeline.transcriber, _transcribe
         )
     elif stage == "align":
-        results = _stage(
-            stage, labels, list(zip(clips, previous, strict=True)), pipeline.aligner, _align
-        )
+        results = _stage(stage, _items(labels, clips, previous), pipeline.aligner, _align)
     else:
         # ⚑ THE TOKEN IS READ HERE AND NOWHERE ELSE, and only the factory ever holds it.
         def diarizer() -> Diarizer:
             return pipeline.diarizer(pipeline.token())
 
-        results = _stage(stage, labels, list(zip(clips, previous, strict=True)), diarizer, _diarize)
+        results = _stage(stage, _items(labels, clips, previous), diarizer, _diarize)
     pipeline.release()
     return results
 
@@ -231,7 +240,7 @@ def records(
 
     """
     labels = [label for label, _ in sources]
-    read = _each("read", labels, [(r, None) for r in results], _read)
+    read = _each("read", _items(labels, results, [None] * len(results)), _read)
     return [
         (label, normalize(label, cast("list[object]", segments)))
         for label, segments in zip(labels, read, strict=True)

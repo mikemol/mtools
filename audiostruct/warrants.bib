@@ -437,3 +437,13 @@
             the exit code is read at the same time.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_main.py -k test_the_default_runner_leaves_the_childs_streams_where_the_parent_has_them},
 }
+
+@misc{audiostruct-stages-previous-results-shorter-than-the-sources-are-refused-not-truncated,
+  section = {stages},
+  title  = {Align and diarize pair each clip with its previous result, and a short list drops no source},
+  claim  = {Align and diarize pair each clip with its previous result, and a short list drops no
+            source. Nothing after the pairing counts the results, so the length rule
+            `_items` states is the only thing between a truncated `previous` and a run
+            that quietly returns fewer sources.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stages.py -k test_previous_results_shorter_than_the_sources_are_refused_not_truncated},
+}

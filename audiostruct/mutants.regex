@@ -57,7 +57,6 @@ src/mikemol/audiostruct/stages.py|file-name-unquoted|\{filename!r\}|{filename}|d
 src/mikemol/audiostruct/stages.py|step-error-keeps-its-cause|\) from None|) from exc|def=_each
 src/mikemol/audiostruct/stages.py|load-error-keeps-its-cause|\) from None|) from exc|def=_stage
 src/mikemol/audiostruct/stages.py|load-failure-names-one-source|_message\(stage, _EVERY, exc\)|_message(stage, "source", exc)|def=_stage
-src/mikemol/audiostruct/stages.py|short-results-truncated|zip\(labels, pairs, strict=True\)|zip(labels, pairs, strict=False)|def=_each
 
 # stages.py `run_stage`: a stage is known, takes results only after transcribe, and is released; the
 # token reaches only the diarizer factory.
@@ -65,7 +64,7 @@ src/mikemol/audiostruct/stages.py|unknown-stage-run|if stage not in STAGES:|if F
 src/mikemol/audiostruct/stages.py|stage-fit-unchecked|if \(stage == "transcribe"\) != \(not previous\):|if False:|def=run_stage
 src/mikemol/audiostruct/stages.py|transcribe-wants-results|\) != \(not previous\):|) == (not previous):|def=run_stage
 src/mikemol/audiostruct/stages.py|model-not-released|pipeline\.release\(\)|pass|def=run_stage
-src/mikemol/audiostruct/stages.py|aligner-gets-no-transcript|list\(zip\(clips, previous, strict=True\)\), pipeline\.aligner|[(c, None) for c in clips], pipeline.aligner|def=run_stage
+src/mikemol/audiostruct/stages.py|aligner-gets-no-transcript|_items\(labels, clips, previous\), pipeline\.aligner|_items(labels, clips, [None] * len(clips)), pipeline.aligner|def=run_stage
 src/mikemol/audiostruct/stages.py|token-not-given-to-the-diarizer|return pipeline\.diarizer\(pipeline\.token\(\)\)|return pipeline.diarizer("")|def=run_stage.diarizer
 
 # stages.py `run`: each stage is handed the stage before's results.
@@ -76,3 +75,4 @@ src/mikemol/audiostruct/stages.py|previous-results-dropped|run_stage\(stage, pip
 src/mikemol/audiostruct/main.py|runner-discards-child-output|    with proc\.spawn\(argv, env=\{\*\*os\.environ, \*\*env\}\) as child:|    with proc.spawn(argv, env={**os.environ, **env}, output="discard") as child:|def=_run
 src/mikemol/audiostruct/main.py|runner-drops-the-inherited-environment|    with proc\.spawn\(argv, env=\{\*\*os\.environ, \*\*env\}\) as child:|    with proc.spawn(argv, env=dict(env)) as child:|def=_run
 src/mikemol/audiostruct/main.py|runner-returns-no-exit-code|        return child\.wait\(\)|        return 0|def=_run
+src/mikemol/audiostruct/stages.py|_items-not-strict|zip\(labels, firsts, seconds, strict=True\)|zip(labels, firsts, seconds, strict=False)|def=_items

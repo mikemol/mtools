@@ -14138,3 +14138,28 @@
 2026-12-29T10:37:09Z  status W4841 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-29T12:13:52Z  interrupt W4918 minted    -         "The cheap phase loads exactly the support set the mutation sites load: the hooks suite also runs with no conftest, and the generator stages none either"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4911
 2026-12-29T12:36:57Z  interrupt W4919 minted    -         "mikemol-watchdog --status prints one JSON line (alive with pid, dead with why, unreadable with why) and exits by state, so luthen stops reading private files"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4795
+2026-12-29T13:25:37Z  interrupt W4920 minted    -         "--add-retro refuses a new retro whose handoff operator is other and whose self_probe is not executed-and-failed, naming the field"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W121
+2026-12-29T13:25:47Z  interrupt W4921 minted    -         "The stack lander builds a stack's commit chain off-branch and moves main once, so main is never an intermediate entry"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4799
+2026-12-29T13:56:23Z  status W4841 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T13:56:32Z  status W4911 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T13:56:41Z  status W4912 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T13:56:48Z  status W4901 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T13:58:09Z  status W4920 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T13:59:19Z  status W3165 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T13:59:27Z  status W3199 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T13:59:35Z  status W4397 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T13:59:42Z  status W4415 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T13:59:50Z  status W4202 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T13:59:58Z  status W4386 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T14:00:06Z  status W4385 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T14:00:15Z  status W3332 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T14:00:23Z  status W4400 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T14:05:01Z  interrupt W4922 minted    -         "The writer's --update-many takes one evidence line per card from a file, so one judgment over nine cards is one pass"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4918
+2026-12-29T14:14:14Z  interrupt W4923 minted    -         "Pay down audiostruct/mutants-baseline.txt's last cell by real work: the stage runner pairs labels once, so the redundant zip leaves"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2447
+2026-12-29T14:14:22Z  status W4923 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T14:25:17Z  status W4921 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T14:45:19Z  status W2141 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T14:51:11Z  interrupt W4924 minted    -         "The ratchet census and the pace guard's counted() do not count a JSON ratchet file's top-level documentation key as entries"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4804
+2026-12-29T15:09:07Z  status W2141 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T15:28:48Z  interrupt W4925 minted    -         "A tracked command runs every declared mutant of every edited module on a cut tip and prints N of N killed with its CPU seconds, recorded as a series"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4918
+2026-12-29T15:41:58Z  interrupt W4926 minted    -         "Name the processes and paths behind this session scope's 2.09 TB a day of writes to md127, and what one gate run writes, from the per-cgroup io series"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W528

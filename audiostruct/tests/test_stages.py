@@ -334,6 +334,18 @@ def test_run_stage_refuses_results_that_do_not_fit_the_stage(
     assert harness.log == []
 
 
+@pytest.mark.parametrize("stage", ["align", "diarize"])
+def test_previous_results_shorter_than_the_sources_are_refused_not_truncated(stage: str) -> None:
+    """Align and diarize pair each clip with its previous result, and a short list drops no source.
+
+    Nothing after the pairing counts the results, so the length rule `_items` states is the only
+    thing between a truncated `previous` and a run that quietly returns fewer sources.
+    """
+    harness = _Harness()
+    with pytest.raises(ValueError, match="shorter"):
+        run_stage(stage, harness.pipeline(), _SOURCES, [{"segments": []}])
+
+
 def test_an_unknown_stage_is_named_as_unknown_not_as_misfitting() -> None:
     """`summarize` is refused for being no stage, before the previous-results check can speak."""
     with pytest.raises(ValueError, match="unknown stage 'summarize'"):
