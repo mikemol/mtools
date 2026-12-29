@@ -4,17 +4,37 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from mikemol.expect import That
+from mikemol.expect import That, holds, present
 
-from mikemol.ratchet import kinds
+from mikemol.ratchet import entries, kinds
 
 if TYPE_CHECKING:
+    from collections.abc import Sized
+
     import pytest
 
 _RUFF_ENTRIES = 3
+_SIX_FIELDS: dict[str, int] = {"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6}
+# The shapes of luthen-observability's dict ratchets as shipped (W4818, github:W529), each a
+# documentation key under `_` beside its declared entry list: name -> (declared key, file body).
+LUTHEN_SHAPES: dict[str, tuple[str, dict[str, object]]] = {
+    "exposition_baseline.json": ("admitted", {"_": ["n1", "n2", "n3"], "admitted": []}),
+    "metric_freshness_baseline.json": (
+        "admitted_without",
+        {"_": "one long note", "admitted_without": []},
+    ),
+    "vlogs_replayed_baseline.json": (
+        "rules",
+        {"_": ["n1", "n2", "n3", "n4", "n5"], "rules": {"r1": 1, "r2": 1, "r3": 1}},
+    ),
+    "known_holes.json": ("holes", {"_": "note", "holes": [_SIX_FIELDS]}),
+    "portage_inert_baseline.json": ("inert", {"_": "note", "inert": ["a", "b"]}),
+    "inline_debt.json": ("inline_debt", {"_": ["n1", "n2"], "inline_debt": [_SIX_FIELDS] * 6}),
+}
 
 
 def _a_link(_path: Path) -> bool:
@@ -134,3 +154,57 @@ def test_an_empty_object_baseline_sums_to_zero_so_its_series_keeps_emitting(
     ledger.write_text("{}", encoding="utf-8")
     That(kinds.sum_of(ledger)).is_same(None)
     That(kinds.value_of(ledger)).equals(0)
+
+
+def test_a_dict_ratchet_counts_its_declared_entry_list_whatever_its_documentation_key_says(
+    tmp_path: Path,
+) -> None:
+    """W4930: luthen's six shapes count the length of their entry list, and `_` changes nothing."""
+    for name, (key, body) in LUTHEN_SHAPES.items():
+        path = tmp_path / name
+        declared = len(cast("Sized", body[key]))
+        notes: list[object] = [body["_"], "", [], ["a much longer note", "of three", "lines"]]
+        for note in notes:
+            noted: dict[str, object] = {**body, "_": note}
+            path.write_text(json.dumps(noted), encoding="utf-8")
+            That(kinds.value_of(path)).equals(declared, name)
+        bare: dict[str, object] = {key: body[key]}
+        path.write_text(json.dumps(bare), encoding="utf-8")
+        That(kinds.value_of(path)).equals(declared, name)
+
+
+def test_an_underscore_key_below_the_top_level_is_data_and_still_counts(tmp_path: Path) -> None:
+    """Only the top-level documentation key is skipped (W4924): a nested `_` is an entry."""
+    nested = tmp_path / "debt-ledger.json"
+    nested.write_text('{"_": "note", "a": {"_": "x", "b": "y"}}', encoding="utf-8")
+    That(kinds.value_of(nested)).equals(len(["x", "y"]))
+    bare = tmp_path / "bare-baseline.json"
+    bare.write_text('["_", "z"]', encoding="utf-8")
+    That(kinds.value_of(bare)).equals(len(["_", "z"]))
+
+
+def test_a_list_item_that_is_an_object_is_one_entry_whatever_its_fields(tmp_path: Path) -> None:
+    """W4930: a six-field row read 6 and is one row; a scalar item and a nested list still sum."""
+    rows = tmp_path / "rows-baseline.json"
+    body: dict[str, object] = {"rows": [_SIX_FIELDS, _SIX_FIELDS], "ids": ["a", ["b", "c"]]}
+    rows.write_text(json.dumps(body), encoding="utf-8")
+    That(kinds.value_of(rows)).equals(len([1, 2]) + len(["a", "b", "c"]))
+
+
+def test_a_dict_ratchets_entries_skip_the_documentation_key_and_list_a_row_once(
+    tmp_path: Path,
+) -> None:
+    """W4930: the list agrees with the census for luthen's shapes, rows keyed by position."""
+    for name, (_key, body) in LUTHEN_SHAPES.items():
+        path = tmp_path / name
+        path.write_text(json.dumps(body), encoding="utf-8")
+        listed = present(entries.entries_of(path), name)
+        That(len(listed)).equals(present(kinds.value_of(path), name), name)
+        holds(all(not entry.key.startswith("_") for entry in listed), name)
+    rows = tmp_path / "rows-baseline.json"
+    first: dict[str, int] = {"a": 1, "b": 2}
+    second: dict[str, int] = {"a": 3}
+    two_rows: dict[str, object] = {"_": "n", "inline_debt": [first, second]}
+    rows.write_text(json.dumps(two_rows), encoding="utf-8")
+    keys = [entry.key for entry in present(entries.entries_of(rows), "rows")]
+    That(keys).equals(["inline_debt/0", "inline_debt/1"])

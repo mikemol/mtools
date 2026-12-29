@@ -23408,3 +23408,10 @@
   claim  = {The real stdin read takes UTF-8, survives an undecodable byte, and leaves the fd open.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_build_failure.py -k test_the_shell_mode_reads_the_descriptor_replacing_a_bad_byte_and_closes_nothing},
 }
+
+@misc{hooks-ratchet-pace-fall-dict-ratchet-counts-its-entries-not-its-documentation-key-or-a-rows-fields,
+  section = {ratchet_pace},
+  title  = {W4930: luthen's empty baselines read 0 (held 0 is not owed), rows and rules by length},
+  claim  = {W4930: luthen's empty baselines read 0 (held 0 is not owed), rows and rules by length.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_fall.py -k test_a_dict_ratchet_counts_its_entries_not_its_documentation_key_or_a_rows_fields},
+}

@@ -6,9 +6,10 @@ The census (`kinds.value_of`) says HOW MANY entries a file records; this says WH
 the contract: for every file the census reads, the number of entries listed here equals its value,
 because a list that disagreed with the census would pay down debt the census still counts.
 
-⚑ AN ENTRY'S KEY IS ITS IDENTITY IN THE FILE. A JSON file is read by its leaves exactly as the
-census reads them (a scalar is one entry, an empty string and false are none), and the key is the
-path of object keys and list positions down to the leaf, joined with `/`. In a `file -> rule ->
+⚑ AN ENTRY'S KEY IS ITS IDENTITY IN THE FILE. A JSON file is read by its entries exactly as the
+census reads them (`kinds.entry_trails`: a scalar is one entry, an empty string and false are none,
+a list item that is an object is one entry, the top-level `_` key holds none), and the key is the
+path of object keys and list positions down to the entry, joined with `/`. In a `file -> rule ->
 count` baseline the first two keys are also given as `file` and `rule`. A text file's key is the
 line itself; a `.tsv` file's header line is not an entry. A file that cannot be read has no list,
 never an empty one: None, the same UNREAD the census answers.
@@ -23,7 +24,7 @@ long as the census value.
 """
 
 import json
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 from typing import NamedTuple, cast
 
@@ -32,7 +33,6 @@ from mikemol.ratchet import exemptions, expression, kinds
 EXEMPTION_KIND = "exemption"
 _SEP = "/"
 _FILE_AND_RULE = 2
-_SCALARS: frozenset[type] = frozenset({str, int, float, bool})
 
 
 class Entry(NamedTuple):
@@ -41,20 +41,6 @@ class Entry(NamedTuple):
     key: str
     file: str | None
     rule: str | None
-
-
-def _leaves(node: object, trail: tuple[str, ...]) -> Iterator[tuple[str, ...]]:
-    # The trail to every counted leaf, by the census's own rule (kinds._weight).
-    if node is False or (isinstance(node, str) and not node):
-        return
-    if type(node) in _SCALARS:
-        yield trail
-    elif isinstance(node, list):
-        for where, item in enumerate(cast("list[object]", node)):
-            yield from _leaves(item, (*trail, str(where)))
-    elif isinstance(node, dict):
-        for name, item in cast("dict[str, object]", node).items():
-            yield from _leaves(item, (*trail, name))
 
 
 def _from_trail(trail: tuple[str, ...]) -> Entry:
@@ -82,7 +68,7 @@ def entries_of(path: Path) -> list[Entry] | None:
             parsed: object = json.loads(text)
         except ValueError:
             return None
-        return [_from_trail(trail) for trail in _leaves(parsed, ())]
+        return [_from_trail(trail) for trail in kinds.entry_trails(parsed)]
     lines = [line.strip() for line in text.splitlines()]
     kept = [line for line in lines if line and not line.startswith("#")]
     rows = kept[1:] if path.suffix == ".tsv" and kept else kept

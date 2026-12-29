@@ -178,3 +178,28 @@ def test_the_landing_refuses_a_touch_that_lowers_nothing_and_admits_a_fall(tmp_p
     That(ratchet_pace.landing_refusal(root, land("a 1\nb 2\n"), env, [])).is_same(None)
     needed(ratchet_pace.needs_admission(root, land("a 1\nb 2\nc 3\n"), env))
     holds(not ratchet_pace.needs_admission(root, land("a 1\n"), env))
+
+
+def test_a_dict_ratchet_counts_its_entries_not_its_documentation_key_or_a_rows_fields() -> None:
+    """W4930: luthen's empty baselines read 0 (held 0 is not owed), rows and rules by length."""
+    note = ["n1", "n2", "n3"]
+    row: dict[str, int] = {"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6}
+    shapes: dict[str, tuple[dict[str, object], int]] = {
+        "exposition_baseline.json": ({"_": note, "admitted": []}, 0),
+        "metric_freshness_baseline.json": ({"_": "one note", "admitted_without": []}, 0),
+        "vlogs_replayed_baseline.json": ({"_": note, "rules": {"r1": 1, "r2": 1, "r3": 1}}, 3),
+        "known_holes.json": ({"_": "note", "holes": [row]}, 1),
+        "inline_debt.json": ({"_": note, "inline_debt": [row] * 6}, 6),
+    }
+    for name, (body, entries) in shapes.items():
+        That(ratchet_pace.counted(name, json.dumps(body))).equals(entries, name)
+        longer = {**body, "_": [*note, "n4", "n5"]}
+        That(ratchet_pace.counted(name, json.dumps(longer))).equals(entries, name)
+    inner: dict[str, str] = {"_": "x", "b": "y"}
+    doc: dict[str, object] = {"_": "note", "a": inner}
+    nested = json.dumps(doc)
+    That(ratchet_pace.counted("debt-ledger.json", nested)).equals(len(["x", "y"]))
+    That(ratchet_pace.counted("x-baseline.json", '["_", "z"]')).equals(len(["_", "z"]))
+    both: dict[str, object] = {"ids": ["a", ["b", "c"]], "rows": [row, row]}
+    mixed = json.dumps(both)
+    That(ratchet_pace.counted("rows-baseline.json", mixed)).equals(len(["a", "b", "c", 1, 2]))

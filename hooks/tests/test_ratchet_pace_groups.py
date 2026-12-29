@@ -90,9 +90,12 @@ def _frozen(root: Path, bodies: Mapping[str, str]) -> list[stacksnap.Frozen]:
 
 
 def test_a_json_baseline_is_counted_by_the_censuss_own_leaves() -> None:
-    """A scalar is one entry; null, an empty string and false are none; a numeric 0 still counts."""
+    """A scalar is one entry; null, an empty string and false are none; a numeric 0 still counts.
+
+    The top-level `_` key is the file's documentation and holds none (W4930), so `why` is not one.
+    """
     body = '{"admitted": ["a", "", false, null, 0], "_": ["why"]}'
-    That(ratchet_pace.counted("x.json", body)).equals(3)
+    That(ratchet_pace.counted("x.json", body)).equals(len(["a", 0]))
     That(ratchet_pace.counted("x.json", "{")).is_same(None)
     That(ratchet_pace.counted("x.json", "{}")).equals(0)
 

@@ -185,17 +185,30 @@ def _per_file_rules(text: str) -> int | None:
 
 
 def _weight(node: object) -> int:
-    # The census's own count of a parsed JSON node (ratchet.kinds._weight): every scalar leaf is one
-    # entry, null is none, and so is an empty string or false; a numeric 0 still counts.
+    # The census's own count of a parsed JSON node (ratchet.kinds._trails): every scalar leaf is one
+    # entry, null is none, and so is an empty string or false; a numeric 0 still counts. A list
+    # item that is an object is ONE entry, whatever its fields (W4930).
     if node is False or (isinstance(node, str) and not node):
         return 0
     if type(node) in _SCALARS:
         return 1
     if isinstance(node, list):
-        return sum(_weight(item) for item in cast("list[object]", node))
+        return sum(
+            1 if isinstance(item, dict) else _weight(item) for item in cast("list[object]", node)
+        )
     if isinstance(node, dict):
         return sum(_weight(item) for item in cast("dict[str, object]", node).values())
     return 0
+
+
+def _file_weight(parsed: object) -> int:
+    # The census's count of a whole parsed ratchet file (ratchet.kinds.entry_trails): the top-level
+    # `_` key is the file's own documentation and holds no entry, and only there (W4930, W4924).
+    if isinstance(parsed, dict):
+        return sum(
+            _weight(item) for name, item in cast("dict[str, object]", parsed).items() if name != "_"
+        )
+    return _weight(parsed)
 
 
 def counted(ratchet: str, text: str) -> int | None:
@@ -215,7 +228,7 @@ def counted(ratchet: str, text: str) -> int | None:
             parsed: object = json.loads(text)
         except ValueError:
             return None
-        return _weight(parsed)
+        return _file_weight(parsed)
     if suffix in _COUNTED:
         return sum(1 for line in text.splitlines() if line.strip() and not line.startswith("#"))
     return None

@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4929,
+  "counter": 4942,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -36783,21 +36783,19 @@
     {
       "symbol": "W1680",
       "title": "mikemol-commit finds the fence wherever it is installed, or refuses the commit, and never skips the repo-mutation lease",
-      "status": "blocked",
+      "status": "done",
       "enables": [],
       "touches": [],
-      "blocked_on": [
-        "W1667"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Just before the stack B submit: set done with the two shas in evidence.",
-      "evidence": "2026-12-25T20:50:03Z: 2026-12-25 READ IN THE TREE: the work is already landed. commit_kata.fence_of names the launcher variable, then the interpreter's own bin, the sibling bazel venv and the shared resolver (W1714, commit 9cd7e1b20), and commit_kata refuses with no commit lock plus the pin when none is found (commit 031c8ecef, W1654); no unlocked path or opt-out remains. So the parking on W1667 was never a dependency. Its baseline line is removed by refs/wip/sb-w1680 (stack B's paydown, cut on W4571 r3). THE CARD STAYS BLOCKED UNTIL JUST BEFORE STACK B SUBMITS, then it closes done with those two shas (the baseline-equals-parked check would fail the gate if the card left the parked set early).",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-25T20:50:03Z: 2026-12-25 READ IN THE TREE: the work is already landed. commit_kata.fence_of names the launcher variable, then the interpreter's own bin, the sibling bazel venv and the shared resolver (W1714, commit 9cd7e1b20), and commit_kata refuses with no commit lock plus the pin when none is found (commit 031c8ecef, W1654); no unlocked path or opt-out remains. So the parking on W1667 was never a dependency. Its baseline line is removed by refs/wip/sb-w1680 (stack B's paydown, cut on W4571 r3). THE CARD STAYS BLOCKED UNTIL JUST BEFORE STACK B SUBMITS, then it closes done with those two shas (the baseline-equals-parked check would fail the gate if the card left the parked set early). | 2026-12-29T19:48:32Z: 2026-12-29 closed with the shas that landed the work: 9cd7e1b20 (W1714: commit_kata.fence_of names the launcher variable, the interpreter's own bin, the sibling bazel venv and the shared resolver) and 031c8ecef (W1654: the commit refuses with no commit lock plus the pin when no fence is found). The parking on W1667 was never a dependency. Its line in the unmanifested baseline is deleted in the stack that lands W4930, as that file asks.",
       "issued_at": "2026-10-19T07:49:56Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-12-25T20:50:03Z",
-      "ticks_blocked": 256,
-      "completed": null,
+      "last_worked": "2026-12-29T19:48:32Z",
+      "ticks_blocked": 0,
+      "completed": "20261229T194832Z",
       "vector": "WV:1/R:H/E:N/C:N/I:H/A:N/X:N/S:U/F:K/W:N",
       "vector_source": "agent"
     },
@@ -80226,26 +80224,24 @@
     {
       "symbol": "W3540",
       "title": "re-measure the largest per-test CPU of test_bar_fires and six hooks and audiostruct targets at low load, with the W3524 method",
-      "status": "blocked",
+      "status": "done",
       "enables": [],
       "touches": [
         "rules_py",
         "hooks"
       ],
-      "blocked_on": [
-        "nemik-witnesses"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "When the witness holds (node_load1 under 8 for 10 m), run the plugin with ceiling 0 over test_bar_fires and the six others in their dist venvs and replace the 58.2 s row of pytest_main.ceiling_from's table with the low-load figure",
-      "evidence": "2026-12-14T14:53:59Z: 2026-12-14: the gate that landed W3524 (3ff39adab, tip 61b15f282) ran //hooks:test_bar_fires, //hooks:test_import_cycles and //audiostruct:test_whisperx_site green under the raised ceiling at kine 0.0017 s; the gate's stdout carries no per-target CPU lines (0 matches for cpu=), so no figure is recorded from this run. The CPU figures need the per-target emit read from the store or the BES log by the W3540 method.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-14T14:53:59Z: 2026-12-14: the gate that landed W3524 (3ff39adab, tip 61b15f282) ran //hooks:test_bar_fires, //hooks:test_import_cycles and //audiostruct:test_whisperx_site green under the raised ceiling at kine 0.0017 s; the gate's stdout carries no per-target CPU lines (0 matches for cpu=), so no figure is recorded from this run. The CPU figures need the per-target emit read from the store or the BES log by the W3540 method. | 2026-12-29T18:40:33Z: 2026-12-29 restated per the host's stale-witness survey (github:W530): the old witness load under 8 never held in 14 days (lowest 10 m peak 14.5, the survey's figure). Purpose: the 58.2 s row of pytest_main.ceiling_from's table was measured under load, and a re-measure at the host's quietest reaches the least contention. The unit is CPU seconds, so load matters only through cache and SMT contention. New bar is under 15, which the host has reached. | 2026-12-29T18:41:27Z: 2026-12-29 witness restated again on the host's note: a fixed 15 is fitted to one 14-day minimum. Now the current 10 m peak is at or below the 14-day p10 of 10 m peaks (subquery), so it means the host's quietest tenth whatever the load does. Read against the store: the series exists and the filter is empty now, so it does not hold at this moment. | 2026-12-29T19:48:04Z: witness held at 2026-12-29T19:48:04Z: {\"promql\": {\"max_over_time(node_load1[10m]) <= quantile_over_time(0.1, max_over_time(node_load1[10m])[14d:10m])\": {\"empty\": false, \"values\": [20.53]}}}",
       "issued_at": "2026-12-14T08:46:15Z",
       "minted_during": "interrupt",
       "caused_by": "W3524",
-      "last_worked": "2026-12-17T04:57:29Z",
+      "last_worked": "2026-12-29T19:48:04Z",
       "ticks_blocked": 0,
-      "witness": "max_over_time(node_load1[10m]) < 8",
+      "witness": "max_over_time(node_load1[10m]) <= quantile_over_time(0.1, max_over_time(node_load1[10m])[14d:10m])",
       "witness_lang": "promql",
-      "completed": null
+      "completed": "20261229T194804Z"
     },
     {
       "symbol": "W3541",
@@ -100237,18 +100233,20 @@
       "symbol": "W4578",
       "title": "hooks: nemik_refresh.find_fence looks in the bin beside its own interpreter after MIKEMOL_FENCE and before PATH",
       "status": "ready",
-      "enables": [],
+      "enables": [
+        "nemik:W3330"
+      ],
       "touches": [
         "nemik-refresh"
       ],
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "In hooks/src/mikemol/hooks/nemik_refresh.py find_fence: env, then the directory of sys.executable, then PATH, with tests for each order and a mutant row. Same install is not a sibling checkout, so the 2026-10-19 ruling holds; a pinned bin holds both the hook and mikemol-fence.",
-      "evidence": "",
+      "evidence": "2026-12-29T19:28:28Z: 2026-12-29 nemik asks the same (github:W534, nemik:W3330 part a): 17 wirings of the nemik-check hook, only github names MIKEMOL_FENCE and the other 16 rely on PATH. Host: finding the fence beside the hook's own program mends all of them at once.",
       "issued_at": "2026-12-25T19:04:04Z",
       "minted_during": "interrupt",
       "caused_by": "W4342",
-      "last_worked": null,
+      "last_worked": "2026-12-29T19:28:28Z",
       "ticks_blocked": 0
     },
     {
@@ -105973,19 +105971,21 @@
       "symbol": "W4874",
       "title": "nemik_refresh stores each root's result apart and a failed run never replaces a Fresh one taken under the same queues",
       "status": "ready",
-      "enables": [],
+      "enables": [
+        "nemik:W3330"
+      ],
       "touches": [
         "hooks",
         "nemik_refresh"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "In nemik_store key the stored result by its root (two roots never share a file); for one root keep the Fresh result when a later run Failed and say both in the prompt; never store a result with no queue keyed as Fresh. Tests: a run over another root leaves the first root's result as it was; a run with no fence leaves the Fresh one and is still said; a root holding no queue stores no Fresh",
-      "evidence": "2026-12-28T10:01:16Z: 2026-12-28 nemik measured a third case: the hook of 2fd3e2d2 run over a frozen fleet copy with a worktree project stored kind fresh with 0 queues keyed and 0 repos judged, and the next prompt said nothing, because nemik-check passes a root with no queue as clean. So a Failed-never-replaces-Fresh rule is not enough alone: a result with no queue keyed is never stored as Fresh. nemik looks at whether nemik-check should refuse a queue-less root.",
+      "next_bounded_step": "In nemik_store key the result by root. For one root keep the Fresh result when a later run Failed and print: its as_of, the writing session's name, stale past a declared bound, and the failure under the failing session's name beside it. Never store a result with no queue keyed as Fresh. Tests: another root leaves the first as it was; a failed run keeps Fresh with age and both session names; past the bound it reads stale; the failure is still recorded.",
+      "evidence": "2026-12-28T10:01:16Z: 2026-12-28 nemik measured a third case: the hook of 2fd3e2d2 run over a frozen fleet copy with a worktree project stored kind fresh with 0 queues keyed and 0 repos judged, and the next prompt said nothing, because nemik-check passes a root with no queue as clean. So a Failed-never-replaces-Fresh rule is not enough alone: a result with no queue keyed is never stored as Fresh. nemik looks at whether nemik-check should refuse a queue-less root. | 2026-12-29T19:28:32Z: 2026-12-29 nemik asks the same (github:W534, nemik:W3330 part b), with the host's condition: a kept Fresh result is shown with its as_of and the identity of the session that wrote it, and marked stale past a bound; the failing session's failure is recorded beside it under that session's name, never dropped (a kept result with no age is the stale-witness class of github:W530, and a dropped failure hides the session that has no fence).",
       "issued_at": "2026-12-28T09:51:48Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W3257",
-      "last_worked": "2026-12-28T10:01:16Z",
+      "last_worked": "2026-12-29T19:28:32Z",
       "ticks_blocked": 0
     },
     {
@@ -107076,7 +107076,7 @@
     {
       "symbol": "W4928",
       "title": "A tracked write sampler reads own-uid proc io through a gate and pushes bytes and ops per argv class through mikemol-otlp, under its own CPU limit, ending with the gate",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "check_mutants",
@@ -107085,19 +107085,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Host terms 2026-12-29: gated Python in the repo, not an inline script; reads only proc of this uid; classes are mutation cell, bazel sandbox setup, venv copy, test body, other; pushes series per class through mikemol-otlp; runs under RLIMIT_CPU; ends when the gate's lander pid ends. It is not a bazel client. Must land before the next full-grid gate to split W4926's unsplit share.",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-29T19:01:29Z: Landed fffbf8596 in stack J4 (gate: Executed 990 out of 2294 tests, 2294 tests pass); entry tree 3343af79 equals the reviewed ws-r3 tree. First to last, tagged device figure and coverage note per the host's three points. The sampler is RUN only beside a later gate on the host's word, with --until-pid naming that lander.",
       "issued_at": "2026-12-29T17:15:59Z",
       "minted_during": "interrupt",
       "caused_by": "W4926",
-      "last_worked": "2026-12-29T17:19:01Z",
+      "last_worked": "2026-12-29T19:01:29Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261229T190129Z"
     },
     {
       "symbol": "W4929",
       "title": "Kill the surviving hooks cell build_failure.py::_stdin_text with a test of the real descriptor read, and drop its line from hooks/mutants-baseline.txt",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks",
@@ -107106,11 +107106,265 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Test _stdin_text on a pipe: bytes with a UTF-8 character and an undecodable byte read back as that character plus the replacement, and the descriptor is still open after (closefd False). Run MUTATE_SITE for the cell to killed, regenerate the baseline with --write-baseline over that run's log so only that line leaves, run the hooks whole suite default and noconftest, warrants and pairing.",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-29T19:01:33Z: Landed 435466e30 in stack J4; entry tree 97b99f06 equals the reviewed hk-r2 tree (git diff 92b99600 435466e30 empty). The hooks cell _stdin_text is killed and its baseline line is gone.",
       "issued_at": "2026-12-29T17:28:54Z",
       "minted_during": "interrupt",
       "caused_by": "W4928",
+      "last_worked": "2026-12-29T19:01:33Z",
+      "ticks_blocked": 0,
+      "completed": "20261229T190133Z"
+    },
+    {
+      "symbol": "W4930",
+      "title": "Answer luthen-observability:W4818: the pace guard owes no fall for a dict-shaped JSON ratchet that holds no entries, so an empty baseline is not charged",
+      "status": "working",
+      "enables": [
+        "luthen-observability:W4818"
+      ],
+      "touches": [
+        "hooks",
+        "file:hooks/src/mikemol/hooks/ratchet_pace.py",
+        "gate-repair"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "After J4 lands: in a hooks extract, make the count of a dict ratchet its declared entry list length in entries_in and in the census weight it shares (find where counted calls it), never the underscore key or prose leaves. Pin it with a fleet test over each repo's ratchets.json dict ratchets (count equals entry list length, an edited underscore key changes nothing) and luthen's two empty baselines (held 0 not owed). Close W4924 with the same sha. Answer luthen-observability:W4818 and github:W529.",
+      "evidence": "2026-12-29T18:17:58Z: Operator priority via host 2026-12-29 (github:W529): next card after J4 lands, ahead of W4927. Rule: the pace guard counts only a dict baseline's declared entry lists (admitted, admitted_without, or what the ratchet declares), never the underscore documentation key. luthen exposition_baseline.json (11 note lines, admitted empty) and metric_freshness_baseline.json (1 note line, admitted_without empty) hold zero entries, so held 0 means not owed; pin it with those two files as the case. Same decision as W4924, settle both in one change. | 2026-12-29T18:39:35Z: Wider than two files, per the host's stale-witness survey (github:W530, figures are the survey's not mine): counted() uses the census weight, which counts the underscore doc key and prose leaves across luthen's dict ratchets: vlogs_replayed reads 8 for 3 rules, portage_inert 3 for 2, known_holes 3 for 1 row, metric_record_rows 2 for 1, inline_debt 42 for 6 rows. Required test shape: a fleet test over every dict ratchet in each repo's ratchets.json, the count equals its entry list length, and editing the underscore key changes nothing, so a shortened doc string is never a fall. Read both entries_in and the census weight in one change.",
+      "issued_at": "2026-12-29T18:07:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W4818",
+      "last_worked": "2026-12-29T19:01:46Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4931",
+      "title": "The writer refuses --status done on a card with a witness unless nemik-witnesses read it true or the close is recorded as an override with a reason",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward",
+        "file:pathsforward/src/mikemol/pathsforward/cli.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read how the writer closes a card with a witness (pathsforward cli and ops) and what W2542 already refuses for image landings, then add the refusal: a done on a card whose witness is set needs the witness read true by nemik-witnesses or an override reason stored in the card's evidence and the ledger line. Motivating case luthen W3137, closed by hand on reads of its parts while its witness as written can never fire. Test with a fixture card carrying a witness: refused plain, admitted with the override, admitted when the witness read true.",
+      "evidence": "",
+      "issued_at": "2026-12-29T18:39:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W530",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4932",
+      "title": "The writer stores a bare path in --touches as file:<path> when it equals a declared ratchet path, or refuses with that hint, so paydown_cards finds the card",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "pathsforward",
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "After W4930 lands: read paydown_cards, operator_held and nemik BehindWithoutPaydownShape (they match touches only as file:<path>) and the writer's --add and --update --touches code in pathsforward. Normalize or refuse a bare path that equals a declared ratchet path. Witness case: luthen-observability W4824 stores the bare path, so the guard reads no paydown card named. Test: a bare declared path is stored as file:<path> or refused naming the hint, any other tag is unchanged.",
+      "evidence": "",
+      "issued_at": "2026-12-29T18:40:11Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W531",
+      "last_worked": "2026-12-29T20:05:54Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4933",
+      "title": "A ratchet declaration row carries as_of and a source command or grounded_by card, judged by marks.py's lapse rule, so a capture that outlives its fact is owed",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "ratchet",
+        "pathsforward",
+        "file:ratchet/src/mikemol/ratchet/declaration.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "After W4930 and the touches card land: read ratchet/declaration.py Declared (path, kind, expression, columns, no source or as_of) and pathsforward marks.py (MAX_AGE, policy digest). Add as_of plus a source command or grounded_by <repo>:W<n> to Declared, judge a lapse with the same rule, and count the stack that re-reads the row as its fall. This is the mtools half of luthen-observability:W4825. Coordinate with W1962 (declaration metric metadata) so the two schema changes land as one. Do not cut the widened operator_held of github:W529 until the operator rules.",
+      "evidence": "",
+      "issued_at": "2026-12-29T18:40:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W531",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4934",
+      "title": "The writer lints a promql witness at --witness time: an empty join, a series with no sample in 30 days and a bound outside the 14-day range are refused or warned",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward",
+        "file:pathsforward/src/mikemol/pathsforward/cli.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "After W4931: read W3117 (selectors matching no series) and W3560 and fold them in, and share one implementation with nemik:W3322's dry run rather than writing two. Checks: empty join, no sample over 30 d, bound outside the series' 14 d range. Test over the three shapes with a fake store reader.",
+      "evidence": "",
+      "issued_at": "2026-12-29T18:42:37Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W530",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4935",
+      "title": "At tick-open a working card with no ref on a merge path and past the learned bound returns to ready with a ledger line",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Cut as lapse-only. At tick-open a working card past the learned bound since its mark, with no refs/wip or refs/review ref carrying commits off main (card number is the ref's last component, refs/wip/unmapped* not read) and no running process (nemik:W2681's criterion), returns to ready. Each lapse writes a ledger line naming the card, its mark time and the bound. Count lapses per repo as a series so it feeds nemik:W3327's falling count. Never refuse at mark time. Test on a fixture of refs and a process list: lapsed, kept by ref, kept by process, kept inside the bound, and a mark is never refused.",
+      "evidence": "2026-12-29T18:45:38Z: 2026-12-29 host read nemik:W2681 (done 2026-11-28): keep working exactly the cards named by a refs/wip/* or refs/review/* ref carrying commits not on main (the card number is the ref's last component), or by a process running now. refs/wip/unmapped* are protection snapshots, not claims, and are not read. Everything else goes to ready. It released 43 of 128 with the before-set saved on that card, one hand exception (a half-done revert). Read of nemik's queue: nemik:W2683 (the mtools Stop-hook ask) is in nemik residue, withdrawn by github-82 under github:W309 with the reason that marking and moving on is the session's defect so no request to mtools that a mark lapse or be refused without a ref. No mtools card claims it and it cannot be enabled (dropped). That reason conflicts with this card, so the host reconciles it before the cut. | 2026-12-29T18:46:37Z: 2026-12-29 reconciled by the host (github:W531): nemik:W2683's withdrawal was the host's own judgment on 11-28 and covered two halves. Refusing a working mark no ref backs stays withdrawn, because the Stop hook asks for the mark at the start of work before a ref can exist, so never refuse at mark time. The lapse half is superseded by the operator's ruling of 2026-12-29 that blocked marks need mechanical witnesses, since a working mark with nothing behind it misdirects every reader (luthen shows 347). The session's duty to work what it marks stands and the lapse records it.",
+      "issued_at": "2026-12-29T18:42:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W531",
+      "last_worked": "2026-12-29T18:46:37Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4936",
+      "title": "A close names the card's done-when or the title's claim beside the evidence line that meets it, so a close that proves a different claim is reviewable",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward",
+        "file:pathsforward/src/mikemol/pathsforward/cli.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "After W4931 (same close path): the writer cannot judge prose, so --status done takes the claim it meets and the evidence line that meets it and stores both. Cases: nemik W712 titled turn the wait weight on in the ranking, closed on evidence for the flow audit (now nemik:W3325), and W393 at W503. Test: a done with no claim is refused, one with claim and line is stored and shown by --show.",
+      "evidence": "",
+      "issued_at": "2026-12-29T18:42:53Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W531",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4937",
+      "title": "mtools publishes, beside each mikemol-hook-* guard, the one input it must refuse: name, event, tool, JSON input and what counts as a refusal, and a test runs the list",
+      "status": "ready",
+      "enables": [
+        "nemik:W3329"
+      ],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "List the PreToolUse guards (mikemol-hook-* entry points in hooks/pyproject.toml). For each record name, event, tool, the JSON input it must refuse and the refusal form (exit 2 or a deny in the JSON) in one tracked data file beside the guards, in the shape skills' scripts/check_struct_guard.py at d06b900 uses for one guard (read it first). Add a test that runs every row against its guard and fails when a guard lets it through or a guard has no row. Answer nemik:W3329 and github:W534 with the file path.",
+      "evidence": "",
+      "issued_at": "2026-12-29T19:28:36Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W534",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4938",
+      "title": "Answer mikemol.github.io:W11: a PreToolUse hook refuses Edit and Write while this repo's queue has no working card",
+      "status": "ready",
+      "enables": [
+        "mikemol.github.io:W11"
+      ],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read mikemol-hook-work-claims first: it is the fence claim hook (membudget), not this check, so no mode exists today. Design the check as a new hooks mode reading the repo's queue through the pinned writer or the queue file: refuse Edit and Write when no card is working, naming the card to mark; allow when any card is working. Never refuse the mark itself (the host's 2026-12-29 reconciliation under github:W531: the Stop hook asks for the mark before a ref exists). Arm through the rendered settings. Tests: refused with none working, allowed with one, an unreadable queue is a refusal naming that, and a declared mutant per branch. Reply to mikemol.github.io with the arming command.",
+      "evidence": "",
+      "issued_at": "2026-12-29T19:50:38Z",
+      "minted_during": "interrupt",
+      "caused_by": "mikemol.github.io:W11",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4939",
+      "title": "Luthen's eleven recounted JSON ratchets are declared as re-baselines in nemik's rebaselines table before luthen repins to W4930, so the recount reads as no fall",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "ratchet",
+        "pace"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "nemik owns the table (nemik src/nemik/rebaselines.py DECLARED, tuple repo ratchet before after reason, nemik:W1046), so mtools hands it the eleven rows and nemik declares them before luthen repins past the W4930 landing. Rows (luthen-observability, path, before, after): bounds_debt.json 15 9; checks/bazel_glob_baseline.json 17 11; checks/known_holes.json 3 1; checks/portage_inert_baseline.json 3 2; checks/resolve_root_debt.json 26 12; checks/vlogs_replayed_baseline.json 8 3; exposition_baseline.json 11 0; metric_freshness_baseline.json 1 0; metric_record_rows_baseline.json 2 1; terraform/inline_debt.json 42 6; textfile_writers_baseline.json 39 26. Reason for each: the census no longer counts the top-level underscore documentation key or the fields of a list row (mtools:W4930), no entry was fixed. Witness: luthen's first pace reading after the repin shows no fall and its requirement stays at its floor; exposition and metric_freshness held at 0 owe nothing and portage_inert's real 2 is still owed. Send the rows to nemik, then record their symbol here.",
+      "evidence": "",
+      "issued_at": "2026-12-29T20:08:35Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W530",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4940",
+      "title": "The cheap phase's whole-dist hooks run is green: test_bar_fires pins ruff 0.16.6 and an extract run reads the host venv's 0.16.10",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "gate-feature"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Parent 435466e30 fails tests/test_bar_fires.py::test_the_checker_that_runs_is_the_one_the_lock_pins the same way in default and --noconftest: actual 0.16.10, expected 0.16.6 (the pin), so it is an extract artefact of the host venv ruff, not a stack defect, and passes under bazel (J4 gate 2294 of 2294). A test that fails outside the gate is a hole in the cheap phase: make the test read the interpreter it runs under the pin or skip it with a named reason when the venv is not the pinned one, or give the cheap phase the pinned ruff. Test: the cheap phase is green on a parent archive.",
+      "evidence": "",
+      "issued_at": "2026-12-29T20:08:39Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W531",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4941",
+      "title": "Ask nemik's census for the per-repo sweep: every dict ratchet in each repo's ratchets.json counts its declared entry list and an edited underscore key changes nothing",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "ratchet"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "mtools tests cannot read sibling trees, so the fleet sweep belongs to nemik's census (github:W530, mtools:W4930's rule). Send nemik the rule (top-level underscore key skipped, a list row counts once, entry trails equal the value) and the six luthen fixtures in ratchet/tests/test_kinds.py, ask for the sweep as a census check, and record nemik's symbol here.",
+      "evidence": "",
+      "issued_at": "2026-12-29T20:08:42Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W530",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4942",
+      "title": "A pycheck rule beside none_union flags a function that returns int or str with a literal -1 or empty string on one path and a computed value on another",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pycheck",
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read the none_union rule in pycheck and the 2026-11-14 no-maybe ruling (a -1 sentinel, an empty string, a zero-or-one list and null are a maybe in another spelling). First form: the literal return plus a docstring naming it (or -1 when). Witness cases: luthen ba514384 local_port and luthen seed_owner before a4515db3 are refused and their fixes pass; also mtools buildtel ws-r2's empty device and a get(device, 0) false zero. Expect legitimate hits such as an exit code: give them a reviewed allowance, ratcheted, not a waiver. Read both luthen revisions by git object, never by sibling path.",
+      "evidence": "",
+      "issued_at": "2026-12-29T20:08:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W535",
       "last_worked": null,
       "ticks_blocked": 0
     }

@@ -10,7 +10,10 @@ ratchet state, and what number each one holds.
 ⚑ A VALUE IS THE COUNT OF RECORDED DEBT. A baseline records what is still owed, so its value is how
 many entries it holds and its floor is 0. A JSON file is read by its leaves: a number, a string or
 a boolean is one entry, a list or an object is the sum of its parts, null is nothing, so an empty
-`{}` is 0. A NUMBER IS NOT ITS VALUE: a ruff baseline's `file -> rule -> count` keeps the count
+`{}` is 0. TWO THINGS ARE NOT LEAVES (W4930): the top-level `_` key, which is the file's own
+documentation (luthen's `exposition_baseline.json` held 11 note lines and no entry, and read 11),
+and the fields of a row, since a list item that is an object is ONE entry (a six-field row read 6).
+A NUMBER IS NOT ITS VALUE: a ruff baseline's `file -> rule -> count` keeps the count
 out of the key on purpose (two instances of a rule in a file are one debt), and a line number or a
 hash in another shape would inflate the sum into nonsense (a first reading of gabion's baselines
 summed to 799,536). A text file is read by its lines: every non-blank line that is not a `#`
@@ -26,6 +29,7 @@ the green-over-nothing shape this distribution exists to refuse (state.BaselineS
 
 import json
 import re
+from collections.abc import Iterator
 from pathlib import Path
 from typing import cast
 
@@ -56,20 +60,49 @@ def kind_of(name: str) -> str | None:
 
 
 _LEAVES: frozenset[type] = frozenset({str, int, float, bool})
+DOC_KEY = "_"  # the top-level key a ratchet file keeps its own documentation under
 
 
-def _weight(node: object) -> int:
-    # The entry count of a parsed JSON node: every scalar leaf is one entry, null is none, and so is
-    # an empty string or false (W1979: a baseline's empty means no debt; a numeric 0 still counts).
+def _trails(node: object, trail: tuple[str, ...]) -> Iterator[tuple[str, ...]]:
+    # The trail to every counted entry of a parsed JSON node: every scalar leaf is one, null is
+    # none, and so is an empty string or false (W1979: a baseline's empty means no debt; a numeric
+    # 0 still counts). A list item that is an object is ONE entry, named by its position (W4930).
     if node is False or (isinstance(node, str) and not node):
-        return 0
+        return
     if type(node) in _LEAVES:
-        return 1
-    if isinstance(node, list):
-        return sum(_weight(item) for item in cast("list[object]", node))
-    if isinstance(node, dict):
-        return sum(_weight(item) for item in cast("dict[str, object]", node).values())
-    return 0
+        yield trail
+    elif isinstance(node, list):
+        for where, item in enumerate(cast("list[object]", node)):
+            if isinstance(item, dict):
+                yield (*trail, str(where))
+            else:
+                yield from _trails(item, (*trail, str(where)))
+    elif isinstance(node, dict):
+        for name, item in cast("dict[str, object]", node).items():
+            yield from _trails(item, (*trail, name))
+
+
+def entry_trails(parsed: object) -> Iterator[tuple[str, ...]]:
+    """Walk a parsed JSON ratchet file's entries, the trail to each one.
+
+    ⚑ THE TOP-LEVEL `_` KEY IS SKIPPED, ONLY THERE (W4930, W4924): an `_` below the top level is
+    data and still counts. A file that is not an object is walked whole.
+
+    Yields:
+        the keys and list positions down to each counted entry.
+
+    """
+    if isinstance(parsed, dict):
+        for name, item in cast("dict[str, object]", parsed).items():
+            if name != DOC_KEY:
+                yield from _trails(item, (name,))
+    else:
+        yield from _trails(parsed, ())
+
+
+def _weight(parsed: object) -> int:
+    # The entry count of a parsed JSON ratchet file, the length of its entry trails.
+    return sum(1 for _trail in entry_trails(parsed))
 
 
 KIND_NAMES = tuple(name for name, _pattern in _KINDS)

@@ -316,6 +316,7 @@ GRAPH = {
     },
     "tests/test_kinds.py": {
       "imports": [
+        "src/mikemol/ratchet/entries.py",
         "src/mikemol/ratchet/kinds.py"
       ],
       "reads": [],

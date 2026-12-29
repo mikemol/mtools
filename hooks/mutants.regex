@@ -1551,6 +1551,8 @@ src/mikemol/hooks/ratchet_pace.py|a-rise-in-the-group-is-not-netted|    return i
 src/mikemol/hooks/ratchet_pace.py|an-unknown-rise-is-read-as-none|    return isinstance\(moved, Rise\) and before - after > moved\.amount|    return before - after > (moved.amount if isinstance(moved, Rise) else 0)|def=falls
 src/mikemol/hooks/ratchet_pace.py|a-fall-equal-to-the-rise-is-a-fall|before - after > moved\.amount|before - after >= moved.amount|def=falls
 src/mikemol/hooks/ratchet_pace.py|a-false-leaf-is-counted|    if node is False or \(isinstance\(node, str\) and not node\):|    if False:|def=_weight
+src/mikemol/hooks/ratchet_pace.py|a-documentation-key-is-counted|if name != "_"|if True|def=_file_weight
+src/mikemol/hooks/ratchet_pace.py|a-rows-fields-are-counted|1 if isinstance\(item, dict\) else _weight\(item\)|_weight(item)|def=_weight
 src/mikemol/hooks/ratchet_pace.py|a-group-of-one-key-is-accepted|    if len\(members\) < _GROUP_MIN:|    if False:|def=_group_of
 src/mikemol/hooks/ratchet_pace.py|a-key-no-declaration-names-is-accepted|    if stray:|    if False:|def=_group_of
 src/mikemol/hooks/ratchet_pace.py|an-untrusted-declaration-is-no-problem|    if isinstance\(groups, Unusable\):|    if False:|def=_group_rise

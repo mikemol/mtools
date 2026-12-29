@@ -8,7 +8,6 @@
 # outgrow. Order: the cards luthen and nemik wait on first (W1388, W1389, W1415, W1613, W1657).
 W1682
 W1681
-W1680
 W1679
 W1678
 W1675

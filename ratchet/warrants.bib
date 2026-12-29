@@ -2155,3 +2155,32 @@
   claim  = {The revision is required: an empty one does not fall back to listing the index.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_expanded_exemptions.py -k test_an_empty_revision_is_an_error_and_never_the_index},
 }
+
+@misc{ratchet-kinds-dict-ratchet-counts-its-declared-entry-list-whatever-its-documentation-key-says,
+  section = {kinds},
+  title  = {W4930: luthen's six shapes count the length of their entry list, and `_` changes nothing},
+  claim  = {W4930: luthen's six shapes count the length of their entry list, and `_` changes
+            nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_kinds.py -k test_a_dict_ratchet_counts_its_declared_entry_list_whatever_its_documentation_key_says},
+}
+
+@misc{ratchet-kinds-underscore-key-below-the-top-level-is-data-and-still-counts,
+  section = {kinds},
+  title  = {Only the top-level documentation key is skipped (W4924): a nested `_` is an entry},
+  claim  = {Only the top-level documentation key is skipped (W4924): a nested `_` is an entry.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_kinds.py -k test_an_underscore_key_below_the_top_level_is_data_and_still_counts},
+}
+
+@misc{ratchet-kinds-list-item-that-is-an-object-is-one-entry-whatever-its-fields,
+  section = {kinds},
+  title  = {W4930: a six-field row read 6 and is one row; a scalar item and a nested list still sum},
+  claim  = {W4930: a six-field row read 6 and is one row; a scalar item and a nested list still sum.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_kinds.py -k test_a_list_item_that_is_an_object_is_one_entry_whatever_its_fields},
+}
+
+@misc{ratchet-kinds-dict-ratchets-entries-skip-the-documentation-key-and-list-a-row-once,
+  section = {kinds},
+  title  = {W4930: the list agrees with the census for luthen's shapes, rows keyed by position},
+  claim  = {W4930: the list agrees with the census for luthen's shapes, rows keyed by position.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_kinds.py -k test_a_dict_ratchets_entries_skip_the_documentation_key_and_list_a_row_once},
+}
