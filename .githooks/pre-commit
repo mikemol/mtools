@@ -129,6 +129,13 @@ $(sed 's/^/      /' "$2")"
 }
 say() { printf 'pre-commit: %s\n' "$1" >&2; }
 
+# ⚑ W4887: succeeds, after saying so, when the submission asked for the cheap phase alone. The caller
+# then exits 1: the commit is refused on purpose, so nothing is made and nothing is pushed.
+cheap_only_requested() {
+  [ -n "${MIKEMOL_PRECOMMIT_CHEAP_ONLY:-}" ] || return 1
+  say "CHEAP PHASE CLEAN — every check before the suite passed; stopped before the suite because the submission asked for it (MIKEMOL_PRECOMMIT_CHEAP_ONLY); nothing is committed"
+}
+
 # ⚑ A PHASE MARK (W1575, github-8f 2026-10-18, after the operator asked "What's the actual breakdown?"):
 # one line `pre-commit: phase <name> <epoch ns>` at the start of each stage, in the grammar
 # hooks/src/mikemol/hooks/gatephase.py reads, so the commit's spans carry a `commit.gating.<name>` child
@@ -225,6 +232,7 @@ if [ -r "$(git rev-parse --show-toplevel)/refusal_record.sh" ]; then
     . "$(git rev-parse --show-toplevel)/refusal_record.sh"
 else
     record_refusal() { :; }
+    record_requested_stop() { :; }
 fi
 # ⚑⚑ UNLIKE THE RECORDER, NO INERT FALLBACK: a stub `git_scrubbed` would launch every suite with
 # the hook's `GIT_*`, the defect it exists to prevent. `$root` is the cwd here (`cd` above).
@@ -912,6 +920,20 @@ if [ "$fail" -ne 0 ]; then
   record_refusal pre-commit "$failed_checks" "${failed_detail:-}"
   say "REFUSED before the suite — a cheap check failed, the suite is not started:${failed_checks:-}"
   say "the failing check(s) said:${failed_detail:-}"
+  exit 1
+fi
+# ⚑⚑ A SUBMISSION CAN ASK FOR THE CHEAP PHASE ALONE (W4887, host ruling 2026-12-28): the run before the
+# slot has to BE this hook's cheap phase over the population it derives, not a list a person copies.
+# `MIKEMOL_PRECOMMIT_CHEAP_ONLY=1` on a submit stops the hook here, after every check above has
+# passed, and REFUSES the commit (exit 1, never 0: a zero would let git make the commit and the lander
+# push it) with a verdict line that says nothing failed and nothing was committed. It is recorded as a
+# REQUESTED STOP, in its own file beside the refusal record, because every exit 1 in this hook leaves
+# a record (test_bar_fires counts them) and no count of refusals should rise for a run where nothing
+# failed. The variable
+# reaches this hook because gateenv keeps it through the gate's scrub (W1448). The prebuild above runs
+# bazel, so this mode still needs the host's slot; it spares the suite, not the prebuild.
+if cheap_only_requested; then
+  record_requested_stop pre-commit "cheap phase only, as the submission requested"
   exit 1
 fi
 phase bazel_test

@@ -72,6 +72,12 @@ def test_scrubbing_keeps_the_gates_own_variables_and_everything_outside_the_name
     That(sorted(gateenv.scrubbed(env))).equals(kept)
 
 
+def test_a_request_for_the_cheap_phase_alone_reaches_the_gate() -> None:
+    """W4887: the variable that stops the hook before the suite is kept, its neighbours are not."""
+    env = {"MIKEMOL_PRECOMMIT_CHEAP_ONLY": "1", "MIKEMOL_PRECOMMIT_SOMETHING_ELSE": "1"}
+    That(sorted(gateenv.scrubbed(env))).equals(["MIKEMOL_PRECOMMIT_CHEAP_ONLY"])
+
+
 def test_the_withdraw_marker_path_reaches_the_gate_and_the_submit_time_does_not() -> None:
     """W1705: the gate reads the marker's path, and nothing else of the submission's identity."""
     env = {

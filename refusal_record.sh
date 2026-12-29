@@ -51,3 +51,29 @@ record_refusal() {
             > "$_rr_logs/refusal-$(date -u +%Y%m%dT%H%M%SZ)-detail.log" 2>/dev/null || true
     fi
 }
+
+# record_requested_stop <hook> <label>
+#
+# ⚑⚑ A STOP THE SUBMISSION ASKED FOR IS NOT A REFUSAL, AND IT IS RECORDED BESIDE THEM, NOT AMONG THEM
+# (W4887, host ruling 2026-12-28). `MIKEMOL_PRECOMMIT_CHEAP_ONLY` ends the hook after a clean cheap
+# phase with exit 1, so git makes no commit; every count of refusals that read this directory's
+# `REFUSALS.tsv` would otherwise rise for a run where nothing failed. The row goes to its OWN file,
+# `REQUESTED_STOPS.tsv`, with the same columns and the same header-once rule, so the stop is still
+# recorded (the census in test_bar_fires wants every `exit 1` to leave a record, and names both
+# recorders) and no reader of the refusal record sees it. A reader that wants both joins the files.
+record_requested_stop() {
+    mkdir -p "$_rr_logs" 2>/dev/null || return 0
+    _rs_log="$_rr_logs/REQUESTED_STOPS.tsv"
+    if [ ! -s "$_rs_log" ]; then
+        printf '%s\t%s\t%s\t%s\t%s\n' \
+            'utc' 'session' 'committer' 'hook' 'label' \
+            >> "$_rs_log" 2>/dev/null || true
+    fi
+    printf '%s\t%s\t%s\t%s\t%s\n' \
+        "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+        "${CLAUDE_CODE_SESSION_ID:-unknown-session}" \
+        "$(git config user.email 2>/dev/null || echo unknown)" \
+        "$1" \
+        "$(printf '%s' "$2" | tr '\n' ' ' | sed 's/  */ /g')" \
+        >> "$_rs_log" 2>/dev/null || true
+}

@@ -14030,3 +14030,24 @@
 2026-12-28T20:12:27Z  status W4866 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-28T20:12:29Z  status W4882 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-28T20:14:52Z  status W1595 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T20:39:31Z  interrupt W4889 minted    -         "The pace guard reads committed ratchets only: .claude/debt-ledger.json is gitignored and rewritten by live-tree census runs, yet it appears as an owed key"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4549
+2026-12-28T20:39:32Z  interrupt W4890 minted    -         "witness: warrant_integrity.read returns a two-variant Read(integrity) or Unreadable(why), not tuple[Integrity | None, str | None]"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4549
+2026-12-28T21:04:05Z  status W4887 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T22:01:48Z  status W4883 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T22:01:49Z  status W4549 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T22:08:00Z  interrupt W4891 minted    -         "Ask luthen-observability: publish the gate namespace once in the host config the fleet reads by name, and check its bazel base roots file against it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4248
+2026-12-28T22:08:09Z  status W4248 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T22:11:44Z  status W4891 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T22:13:39Z  interrupt W4892 minted    -         "Decide whether mikemol-hooks takes mikemol-procrun at runtime so hooks' runproc and procrun's seam become one module, by a ruling and not by drift"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4245
+2026-12-28T22:21:19Z  status W4245 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T22:21:20Z  status W4246 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T22:36:03Z  interrupt W4893 minted    -         "The lander names a requested cheap-phase stop in its verdict line and span, not REFUSED, so no change-failure count rises for a run where nothing failed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4887
+2026-12-28T22:51:43Z  status W4819 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T22:51:44Z  interrupt W4894 minted    -         "Birth the one-seam baseline file listing the 29 files that execute outside the seams, with its rebaselines entry and a paydown card touching it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4819
+2026-12-28T22:51:45Z  interrupt W4895 minted    -         "The lander's cheap phase refuses a stack tip whose tree has a new execution site outside the seams or a stale one-seam baseline line"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4819
+2026-12-28T22:51:53Z  status W4895 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T22:51:54Z  status W4894 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T22:55:08Z  status W4272 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T22:58:27Z  interrupt W4896 minted    -         "Kill three hooks mutation survivors, vlogwatch pid_alive and kill_group and work_claims_hook read_stat, with tests that run the real function"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4272
+2026-12-28T22:58:41Z  status W4896 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-28T23:34:39Z  status W4885 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

@@ -3018,9 +3018,11 @@ def test_every_refusal_path_records_not_only_the_verdict_one() -> None:
         prev = 0
         for i in exits:
             block = "\n".join(lines[prev:i])
-            Having(block).contains(
-                "record_refusal",
-                (f"{name} line {i + 1}: an exit 1 with no record_refusal since the previous one"),
+            # ⚑ TWO RECORDERS, NAMED: a refusal, and a stop the submission asked for (W4887), kept
+            # in its own file so no count of refusals rises for a run that failed nothing.
+            holds(
+                "record_refusal" in block or "record_requested_stop" in block,
+                f"{name} line {i + 1}: an exit 1 with no record since the previous one",
             )
             prev = i
 

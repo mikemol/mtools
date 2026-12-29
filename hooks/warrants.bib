@@ -23000,3 +23000,40 @@
   claim  = {The control with nothing stubbed: the child's own output comes from the replacement.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_exec.py -k test_a_real_exec_replaces_the_process_and_hands_it_the_environment_given},
 }
+
+@misc{hooks-gateenv-request-for-the-cheap-phase-alone-reaches-the-gate,
+  section = {gateenv},
+  title  = {W4887: the variable that stops the hook before the suite is kept, its neighbours are not},
+  claim  = {W4887: the variable that stops the hook before the suite is kept, its neighbours are
+            not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gateenv.py -k test_a_request_for_the_cheap_phase_alone_reaches_the_gate},
+}
+
+@misc{hooks-precommit-cheap-only-call-the-gate-makes-is-the-one-tested,
+  section = {gateenv},
+  title  = {The tested call is spelled in the hook verbatim, so a changed call fails here first},
+  claim  = {The tested call is spelled in the hook verbatim, so a changed call fails here first.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_precommit_cheap_only.py -k test_the_call_the_gate_makes_is_the_one_tested},
+}
+
+@misc{hooks-precommit-cheap-only-no-request-lets-the-hook-carry-on-to-the-suite-silently,
+  section = {gateenv},
+  title  = {The control: with the variable absent or empty the call does nothing and the hook goes on},
+  claim  = {The control: with the variable absent or empty the call does nothing and the hook goes
+            on.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_precommit_cheap_only.py -k test_no_request_lets_the_hook_carry_on_to_the_suite_silently},
+}
+
+@misc{hooks-precommit-cheap-only-request-for-the-cheap-phase-alone-stops-the-hook-as-a-stop-and-not-a-refusal,
+  section = {gateenv},
+  title  = {With the variable set the hook exits 1, saying nothing failed, recorded as a stop},
+  claim  = {With the variable set the hook exits 1, saying nothing failed, recorded as a stop.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_precommit_cheap_only.py -k test_a_request_for_the_cheap_phase_alone_stops_the_hook_as_a_stop_and_not_a_refusal},
+}
+
+@misc{hooks-precommit-cheap-only-requested-stop-is-recorded-in-its-own-file-and-the-refusal-record-is-untouched,
+  section = {gateenv},
+  title  = {The count of refusals does not rise: REFUSALS.tsv is byte-identical after the stop},
+  claim  = {The count of refusals does not rise: REFUSALS.tsv is byte-identical after the stop.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_precommit_cheap_only.py -k test_a_requested_stop_is_recorded_in_its_own_file_and_the_refusal_record_is_untouched},
+}

@@ -3485,6 +3485,16 @@ GRAPH = {
       ],
       "typing_only": []
     },
+    "tests/test_precommit_cheap_only.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
+      "typing_only": []
+    },
     "tests/test_preflight_lint.py": {
       "imports": [],
       "reads": [],
