@@ -10,11 +10,12 @@ the console script and the suite, and a consumer that imports every module (summ
 it. A module this one imports nothing of the package, so no module can reach it through a cycle.
 """
 
+import os
 import subprocess
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TextIO, cast
+from typing import NoReturn, TextIO, cast
 
 # The exception a child that outlasts its `timeout` raises, re-exported so a caller can name it
 # without importing the subprocess module itself.
@@ -341,6 +342,25 @@ def run_through(argv: Sequence[str], stdin: bytes) -> int:
         return subprocess.run(list(argv), input=stdin, check=False).returncode
     except FileNotFoundError:
         return MISSING_PROGRAM
+
+
+def exec_replace(program: str, argv: Sequence[str], env: Mapping[str, str]) -> NoReturn:
+    """Replace this process with `program`, run as `argv` in `env`; it does not return (W4245).
+
+    ⚑ THE ONE EXEC SEAM OF THIS DISTRIBUTION, AND NO WRAPPER PROCESS SITS ABOVE THE PROGRAM (host
+    ruling 2026-12-28, on the operator's 2026-12-20 ruling that an exemption which cannot honestly
+    fall needs a redesign). Two modules each exec by design: `bazel_admit` so no wrapper holds a
+    build's signals (W836), and `commit_kata` so the claim holder replaces the process that waited
+    (W910). Each carried its own exemption for the same call; now both call this, and this file's
+    one `start-process-with-no-shell` entry is the declared boundary. `procrun` is the fleet's
+    other seam; hooks does not depend on it, so the two stay apart until a ruling joins them.
+
+    ⚑ A REFUSED EXEC RAISES, UNCHANGED: `os.execve` raises the `OSError` for a missing or
+    unrunnable program, and each caller keeps what it did with that (the admission wrapper says it
+    and returns 127; the claim re-exec lets it propagate).
+
+    """
+    os.execve(program, list(argv), dict(env))
 
 
 def run_attached(argv: Sequence[str], env: Mapping[str, str]) -> int:

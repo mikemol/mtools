@@ -393,22 +393,20 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # planner IS the module's responsibility. MEASURED: the argv is the planner's own found path (an env
 # var, the project's venv, PATH), a fixed `plan` subcommand, the root and a throwaway ledger path;
 # never a shell, bounded by a 20-second timeout.
-# ⚑ THE COMMIT KATA RUNS GIT (W832): committing IS the module's responsibility. MEASURED: the argv is
-# git's own resolved path, fixed subcommands, the repository path and the committer's own paths and
-# message as separate arguments; never a shell, bounded by a 3000 s timeout (a gate waits inside).
-# ⚑ THE BAZEL ADMISSION WRAPPER EXECS THE REAL BAZEL (W836): replacing this process with it, so no
-# wrapper process sits above a build and holds its signals, IS the module's responsibility. MEASURED:
-# the argv is the real client's path (BAZEL_REAL, from bazel itself) and its own arguments, or
-# `mikemol-membudget run MB -- <real> <args>`; never a shell.
-"src/mikemol/hooks/bazel_admit.py" = ["start-process-with-no-shell"]
-# ⚑ W910: the commit re-execs itself under the repository's fence claim (`os.execve`, as bazel_admit
-# execs its client): the argv is fence's path, the verb, a claim label built from the git directory,
-# and this process's own argv; never a shell.
-"src/mikemol/hooks/commit_kata.py" = ["start-process-with-no-shell"]
+# ⚑ THE ONE EXEC SEAM IS `runproc.exec_replace` (W4245, W4246; host ruling 2026-12-28): the bazel
+# admission wrapper replaces this process with the real client (W836, so no wrapper holds a build's
+# signals) and the commit re-execs itself under the repository's fence claim (W910), and both call
+# it. Their two exemptions became this file's one: the argv is the real client's own path and
+# arguments, or fence's path, the verb and this process's own argv; never a shell. `procrun` is the
+# fleet's other seam, kept apart by hooks' dependency cone (W4892).
 # The snapshot asks git and runs its command through `runproc` (W4048), so it spells no subprocess;
 # its fixed namespaced path under /var/tmp is the operator's ruling (2026-10-06), not an accident: a
 # hardcoded temp path is the point.
-"src/mikemol/hooks/runproc.py" = ["suspicious-subprocess-import", "subprocess-without-shell-equals-true"]
+"src/mikemol/hooks/runproc.py" = [
+    "suspicious-subprocess-import",
+    "subprocess-without-shell-equals-true",
+    "start-process-with-no-shell",
+]
 "src/mikemol/hooks/snapshot.py" = ["hardcoded-temp-file"]
 
 # ⚑ W830: `test_build_failure_note.py` drives the failure hook with a recording runner: no process.

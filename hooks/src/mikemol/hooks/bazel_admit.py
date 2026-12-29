@@ -485,7 +485,7 @@ def _exec(argv: Sequence[str], env: Mapping[str, str]) -> int:
     """
     program = shutil.which(argv[0]) or argv[0]
     try:
-        os.execve(program, list(argv), dict(env))
+        runproc.exec_replace(program, argv, env)
     except OSError as problem:
         sys.stderr.write(f"bazel-admit: cannot run {argv[0]}: {problem}\n")
         return 127

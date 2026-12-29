@@ -4227,6 +4227,16 @@ GRAPH = {
       ],
       "typing_only": []
     },
+    "tests/test_runproc_exec.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
+      "typing_only": []
+    },
     "tests/test_runproc_files.py": {
       "imports": [
         "src/mikemol/hooks/runproc.py"

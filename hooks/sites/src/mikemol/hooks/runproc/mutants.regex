@@ -38,3 +38,5 @@ src/mikemol/hooks/runproc.py|an-in-child-loses-its-status|    return subprocess\
 src/mikemol/hooks/runproc.py|an-in-child-has-its-output-captured|    return subprocess\.run\(list\(argv\), cwd=cwd, check=False\)\.returncode|    return subprocess.run(list(argv), cwd=cwd, capture_output=True, check=False).returncode|def=run_in
 src/mikemol/hooks/runproc.py|an-in-child-gets-an-empty-environment|    return subprocess\.run\(list\(argv\), cwd=cwd, check=False\)\.returncode|    return subprocess.run(list(argv), cwd=cwd, env={}, check=False).returncode|def=run_in
 src/mikemol/hooks/runproc.py|an-in-missing-program-is-swallowed|    return subprocess\.run\(list\(argv\), cwd=cwd, check=False\)\.returncode|    return subprocess.run(["true"], cwd=cwd, check=False).returncode|def=run_in
+src/mikemol/hooks/runproc.py|exec-replace-drops-the-environment|    os\.execve\(program, list\(argv\), dict\(env\)\)|    os.execve(program, list(argv), {})|def=exec_replace
+src/mikemol/hooks/runproc.py|exec-replace-runs-the-wrong-program|    os\.execve\(program, list\(argv\), dict\(env\)\)|    os.execve(argv[0], list(argv), dict(env))|def=exec_replace

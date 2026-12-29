@@ -22978,3 +22978,25 @@
   claim  = {Too few arguments is a usage error, never a silent no-op.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_gauge.py -k test_the_watcher_wants_a_ledger_and_a_key},
 }
+
+@misc{hooks-runproc-exec-program-the-argv-and-the-environment-reach-execve-unchanged,
+  section = {runproc},
+  title  = {The seam is the call itself: each argument arrives as the caller gave it, as plain copies},
+  claim  = {The seam is the call itself: each argument arrives as the caller gave it, as plain
+            copies.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_exec.py -k test_the_program_the_argv_and_the_environment_reach_execve_unchanged},
+}
+
+@misc{hooks-runproc-exec-program-that-cannot-be-started-raises-its-oserror-to-the-caller,
+  section = {runproc},
+  title  = {The process is still running after a refused exec, and each caller keeps its own answer},
+  claim  = {The process is still running after a refused exec, and each caller keeps its own answer.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_exec.py -k test_a_program_that_cannot_be_started_raises_its_oserror_to_the_caller},
+}
+
+@misc{hooks-runproc-exec-real-exec-replaces-the-process-and-hands-it-the-environment-given,
+  section = {runproc},
+  title  = {The control with nothing stubbed: the child's own output comes from the replacement},
+  claim  = {The control with nothing stubbed: the child's own output comes from the replacement.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_runproc_exec.py -k test_a_real_exec_replaces_the_process_and_hands_it_the_environment_given},
+}

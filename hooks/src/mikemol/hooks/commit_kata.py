@@ -92,7 +92,7 @@ from mikemol.hooks.rootdrop import drop as _drop
 from mikemol.hooks.rootdrop import invoker_home as _invoker_home
 from mikemol.hooks.rootdrop import owner_of as _owner_of
 from mikemol.hooks.round_retro import admit as _round_retro
-from mikemol.hooks.runproc import Result, start_to_files
+from mikemol.hooks.runproc import Result, exec_replace, start_to_files
 from mikemol.hooks.shardgate import refusal as _shard_refusal
 from mikemol.hooks.snapshot import DEFAULT_NAMESPACE, NAMESPACE_ENV
 from mikemol.hooks.stackahead import unbuilt_on as _unbuilt_on
@@ -1455,7 +1455,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return joined.code
     claim = claim_of(root, env, [sys.executable, sys.argv[0], *args])
     if isinstance(claim, Claim):
-        os.execve(claim.argv[0], claim.argv, claim.env)
+        exec_replace(claim.argv[0], claim.argv, claim.env)
     if claim:
         # ⚑ W1696: A COMMIT THAT CANNOT TAKE THE LEASE DOES NOT RUN WITHOUT IT (operator 2026-10-09,
         # 695f3e0a line 46901: block-until-held is the model). The fence is a second pin, so no

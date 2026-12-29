@@ -1531,3 +1531,5 @@ src/mikemol/hooks/commit_counts.py|beat-reports-every-key-held|        return Be
 src/mikemol/hooks/commit_gauge.py|watch-stops-after-the-first-push|        if not seen.held:|        if True:|def=watch
 src/mikemol/hooks/commit_gauge.py|watch-never-sleeps|        sleep\(INTERVAL_SECONDS\)|        pass|def=watch
 src/mikemol/hooks/commit_gauge.py|watcher-started-at-every-transition|    if state == commit_counts.INFLIGHT:|    if True:|def=note
+src/mikemol/hooks/runproc.py|exec-replace-drops-the-environment|    os\.execve\(program, list\(argv\), dict\(env\)\)|    os.execve(program, list(argv), {})|def=exec_replace
+src/mikemol/hooks/runproc.py|exec-replace-runs-the-wrong-program|    os\.execve\(program, list\(argv\), dict\(env\)\)|    os.execve(argv[0], list(argv), dict(env))|def=exec_replace
