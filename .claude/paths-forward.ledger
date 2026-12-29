@@ -14163,3 +14163,12 @@
 2026-12-29T15:09:07Z  status W2141 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-29T15:28:48Z  interrupt W4925 minted    -         "A tracked command runs every declared mutant of every edited module on a cut tip and prints N of N killed with its CPU seconds, recorded as a series"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4918
 2026-12-29T15:41:58Z  interrupt W4926 minted    -         "Name the processes and paths behind this session scope's 2.09 TB a day of writes to md127, and what one gate run writes, from the per-cgroup io series"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W528
+2026-12-29T17:03:01Z  status W4920 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T17:03:13Z  status W4923 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T17:03:28Z  status W2447 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T17:04:08Z  status W4926 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T17:15:00Z  interrupt W4927 minted    -         "A mutation worker builds its dist tree and sibling link farm once and swaps only the mutated file per cell, so a cell creates two files, not thousands"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4926
+2026-12-29T17:15:28Z  status W4927 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T17:15:59Z  interrupt W4928 minted    -         "A tracked write sampler reads own-uid proc io through a gate and pushes bytes and ops per argv class through mikemol-otlp, under its own CPU limit, ending with the gate"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4926
+2026-12-29T17:19:01Z  status W4928 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T17:28:54Z  interrupt W4929 minted    -         "Kill the surviving hooks cell build_failure.py::_stdin_text with a test of the real descriptor read, and drop its line from hooks/mutants-baseline.txt"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4928

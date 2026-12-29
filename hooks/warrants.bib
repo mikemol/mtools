@@ -23401,3 +23401,10 @@
   claim  = {A row is spent only when needed, and an unfrozen member touch makes the fall unknown.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_the_trailer_row_is_spent_by_a_stack_whose_fall_is_a_moved_member},
 }
+
+@misc{hooks-build-failure-shell-mode-reads-the-descriptor-replacing-a-bad-byte-and-closes-nothing,
+  section = {build-failure},
+  title  = {The real stdin read takes UTF-8, survives an undecodable byte, and leaves the fd open},
+  claim  = {The real stdin read takes UTF-8, survives an undecodable byte, and leaves the fd open.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_build_failure.py -k test_the_shell_mode_reads_the_descriptor_replacing_a_bad_byte_and_closes_nothing},
+}

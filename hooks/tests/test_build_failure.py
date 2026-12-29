@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 from typing import TYPE_CHECKING
 
@@ -278,3 +279,21 @@ def test_the_console_entry_refuses_an_argument_before_reading_stdin(
     monkeypatch.setattr(sys, "argv", ["mikemol-hook-build-failure", "--help"])
     That(entry.build_failure_main()).equals(hook_argv.EXIT_REFUSED)
     Having(capsys.readouterr().err).contains("mikemol-hook-build-failure")
+
+
+def test_the_shell_mode_reads_the_descriptor_replacing_a_bad_byte_and_closes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The real stdin read takes UTF-8, survives an undecodable byte, and leaves the fd open."""
+    monkeypatch.setenv(build_failure.BUILDLOG_ENV, str(_fake_reader(tmp_path, "runfiles refusal")))
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
+    read_end, write_end = os.pipe()
+    try:
+        os.write(write_end, b"\xff caf\xc3\xa9\n" + FAILED_OUTPUT.encode())
+        os.close(write_end)
+        monkeypatch.setattr(build_failure, "STDIN_FD", read_end)
+        That(build_failure.report_main([])).equals(0)
+        holds(os.fstat(read_end).st_size >= 0)
+    finally:
+        os.close(read_end)
+    Having(capsys.readouterr().out).contains("runfiles refusal")

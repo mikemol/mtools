@@ -227,10 +227,8 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -457,10 +455,8 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -687,10 +683,8 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -917,10 +911,8 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1147,10 +1139,8 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1377,10 +1367,8 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1607,10 +1595,8 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1837,10 +1823,8 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -2067,10 +2051,8 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -2297,10 +2279,8 @@ mutant_site(
         "//hooks:tests/test_worktreereap_remove.py",
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -2528,11 +2508,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
     declared = "sites/src/mikemol/hooks/build_failure/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -2760,11 +2738,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
     declared = "sites/src/mikemol/hooks/build_failure/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -2992,11 +2968,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
     declared = "sites/src/mikemol/hooks/build_failure/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -3224,11 +3198,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
     declared = "sites/src/mikemol/hooks/build_failure/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -3456,11 +3428,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
     declared = "sites/src/mikemol/hooks/build_failure/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -3688,11 +3658,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
     declared = "sites/src/mikemol/hooks/build_failure/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -3920,11 +3888,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
     declared = "sites/src/mikemol/hooks/build_failure/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -4152,11 +4118,9 @@ mutant_site(
         "//hooks:tests/test_worktreereap_save.py",
         "//hooks:tests/test_worktreereap_stable.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
     declared = "sites/src/mikemol/hooks/build_failure/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/build_failure/mutants-baseline.txt",
 )
 
 test_suite(
