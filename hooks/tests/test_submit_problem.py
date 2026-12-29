@@ -14,6 +14,8 @@ from mikemol.hooks.stackfreeze import SNAP_ENV
 _ROOT = Path("/repo")
 _STACK = Path("/repo/stack.json")
 _ENV = {SNAP_ENV: "snap"}
+_QUIET_PACE = '{"as_of": "2999-01-01T00:00:00Z"}\n'
+_PACE_ENV = "MIKEMOL_PACE_FILE"
 
 
 def _says(text: str | None) -> object:
@@ -251,5 +253,8 @@ def test_the_round_retro_is_handed_the_waypoints_the_stack_carries(
     _set(monkeypatch, None, None, None)
     monkeypatch.setattr(commit_kata, "_round_retro", retro)
     stack.write_text(json.dumps(entries), encoding="utf-8")
-    That(commit_kata.submit_problem(_ROOT, stack, _ENV, _ROOT)).is_same(None)
+    pace = tmp_path / "pace.json"
+    pace.write_text(_QUIET_PACE, encoding="utf-8")
+    env = {**_ENV, _PACE_ENV: str(pace)}
+    That(commit_kata.submit_problem(_ROOT, stack, env, _ROOT)).is_same(None)
     That(asked).equals([frozenset({"W1", "W2"})])

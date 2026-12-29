@@ -34,6 +34,8 @@ _GATE = (
     'if grep -rq bad --exclude-dir=.git .; then echo "found bad" >&2; exit 1; fi\n'
 )
 _PUSH = "#!/bin/sh\ngit push origin HEAD:main\n"
+_QUIET_PACE = '{"as_of": "2999-01-01T00:00:00Z"}\n'
+_PACE_ENV = "MIKEMOL_PACE_FILE"
 _LEADER_FILE = "a.txt"
 _FOLLOWER_FILES = ("b.txt", "c.txt")
 _LEADER, _SECOND, _THIRD = "100", "200", "300"
@@ -47,7 +49,10 @@ def _git(root: Path, *args: str) -> str:
 def _repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, bad: str = "") -> Path:
     for name in [name for name in os.environ if name.startswith("GIT_")]:
         monkeypatch.delenv(name)
+    pace = tmp_path / "pace.json"
+    pace.write_text(_QUIET_PACE, encoding="utf-8")
     for key, value in {
+        _PACE_ENV: str(pace),
         "GIT_CEILING_DIRECTORIES": str(tmp_path),
         "GIT_AUTHOR_NAME": "t",
         "GIT_AUTHOR_EMAIL": "t@example.invalid",

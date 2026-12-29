@@ -15257,13 +15257,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_reason.py -k test_a_stack_touching_the_ratchet_or_holding_queue_files_alone_is_admitted},
 }
 
-@misc{hooks-ratchet-pace-reason-no-fresh-pace-and-no-payable-debt-refuse-nothing,
-  section = {ratchet_pace},
-  title  = {Absent, stale and unpayable (required above the entries the file holds) are all quiet},
-  claim  = {Absent, stale and unpayable (required above the entries the file holds) are all quiet.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_reason.py -k test_no_fresh_pace_and_no_payable_debt_refuse_nothing},
-}
-
 @misc{hooks-ratchet-pace-path-named-file-wins-and-the-default-is-the-export-tree,
   section = {ratchet_pace},
   title  = {The variable names the file; unset, it is `ratchet-pace.json` under luthen's export tree},
@@ -23229,4 +23222,182 @@
   title  = {The two outcomes sit side by side, in package-name order, each package once},
   claim  = {The two outcomes sit side by side, in package-name order, each package once.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_venvdrift.py -k test_a_package_not_judged_does_not_hide_another_package_that_drifts},
+}
+
+@misc{hooks-ratchet-pace-reason-unread-pace-holds-the-stack-and-names-the-file-and-the-reason,
+  section = {ratchet_pace},
+  title  = {W4911: an absent or stale pace is an unknown, so the stack is held and says what it read},
+  claim  = {W4911: an absent or stale pace is an unknown, so the stack is held and says what it
+            read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_reason.py -k test_an_unread_pace_holds_the_stack_and_names_the_file_and_the_reason},
+}
+
+@misc{hooks-ratchet-pace-reason-queue-state-stack-passes-over-an-unread-pace,
+  section = {ratchet_pace},
+  title  = {The one exception: a stack of queue files alone may be the commit that repairs the read},
+  claim  = {The one exception: a stack of queue files alone may be the commit that repairs the read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_reason.py -k test_a_queue_state_stack_passes_over_an_unread_pace},
+}
+
+@misc{hooks-ratchet-pace-reason-queue-is-read-only-once-the-repository-owes-something,
+  section = {ratchet_pace},
+  title  = {A repository with nothing behind and no queue file is not held; once behind, it is},
+  claim  = {A repository with nothing behind and no queue file is not held; once behind, it is.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_reason.py -k test_a_queue_is_read_only_once_the_repository_owes_something},
+}
+
+@misc{hooks-ratchet-pace-reason-no-payable-debt-refuses-nothing,
+  section = {ratchet_pace},
+  title  = {A fresh pace whose requirement exceeds the entries the file holds asks for nothing},
+  claim  = {A fresh pace whose requirement exceeds the entries the file holds asks for nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_reason.py -k test_no_payable_debt_refuses_nothing},
+}
+
+@misc{hooks-ratchet-pace-groups-json-baseline-is-counted-by-the-censuss-own-leaves,
+  section = {ratchet_pace},
+  title  = {A scalar is one entry; null, an empty string and false are none; a numeric 0 still counts},
+  claim  = {A scalar is one entry; null, an empty string and false are none; a numeric 0 still
+            counts.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_a_json_baseline_is_counted_by_the_censuss_own_leaves},
+}
+
+@misc{hooks-ratchet-pace-groups-json-baseline-falls-only-when-its-leaves-do,
+  section = {ratchet_pace},
+  title  = {The ungrouped control: 3 leaves to 2 falls, 3 to 3 is a touch, and so is 3 to 4},
+  claim  = {The ungrouped control: 3 leaves to 2 falls, 3 to 3 is a touch, and so is 3 to 4.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_a_json_baseline_falls_only_when_its_leaves_do},
+}
+
+@misc{hooks-ratchet-pace-groups-debt-moved-inside-a-group-is-no-fall,
+  section = {ratchet_pace},
+  title  = {Luthen's case: one baseline falls by 1 while its sibling view of the class rises by 1},
+  claim  = {Luthen's case: one baseline falls by 1 while its sibling view of the class rises by 1.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_debt_moved_inside_a_group_is_no_fall},
+}
+
+@misc{hooks-ratchet-pace-groups-same-stack-is-a-fall-when-no-group-declares-the-pair,
+  section = {ratchet_pace},
+  title  = {The control: without the declaration the old reading stands, so the group is the change},
+  claim  = {The control: without the declaration the old reading stands, so the group is the change.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_the_same_stack_is_a_fall_when_no_group_declares_the_pair},
+}
+
+@misc{hooks-ratchet-pace-groups-fall-larger-than-the-rise-is-a-fall-net-of-it,
+  section = {ratchet_pace},
+  title  = {3 to 1 beside a rise of 1 pays 1; a fall of 1 beside a sibling left alone pays 1},
+  claim  = {3 to 1 beside a rise of 1 pays 1; a fall of 1 beside a sibling left alone pays 1.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_a_fall_larger_than_the_rise_is_a_fall_net_of_it},
+}
+
+@misc{hooks-ratchet-pace-groups-stack-cannot-declare-its-own-offset,
+  section = {ratchet_pace},
+  title  = {The declaration is HEAD's: a frozen copy that drops the group makes the move no fall},
+  claim  = {The declaration is HEAD's: a frozen copy that drops the group makes the move no fall.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_a_stack_cannot_declare_its_own_offset},
+}
+
+@misc{hooks-ratchet-pace-groups-group-naming-a-file-the-declaration-lacks-is-refused-at-read,
+  section = {ratchet_pace},
+  title  = {A pairing that names no declared ratchet is a refusal, never silently ignored},
+  claim  = {A pairing that names no declared ratchet is a refusal, never silently ignored.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_a_group_naming_a_file_the_declaration_lacks_is_refused_at_read},
+}
+
+@misc{hooks-ratchet-pace-groups-group-must-name-two-distinct-keys,
+  section = {ratchet_pace},
+  title  = {One key is no class of views, and a key twice is one key},
+  claim  = {One key is no class of views, and a key twice is one key.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_a_group_must_name_two_distinct_keys},
+}
+
+@misc{hooks-ratchet-pace-groups-member-the-stack-freezes-with-no-count-makes-the-fall-unknown,
+  section = {ratchet_pace},
+  title  = {A member whose rise cannot be read is not assumed to be zero},
+  claim  = {A member whose rise cannot be read is not assumed to be zero.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_a_member_the_stack_freezes_with_no_count_makes_the_fall_unknown},
+}
+
+@misc{hooks-ratchet-pace-groups-repository-with-no-declaration-has-no-groups,
+  section = {ratchet_pace},
+  title  = {The control for read: no file at HEAD is no group and no problem},
+  claim  = {The control for read: no file at HEAD is no group and no problem.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_a_repository_with_no_declaration_has_no_groups},
+}
+
+@misc{hooks-ratchet-pace-groups-refusal-says-when-the-group-declaration-cannot-be-used,
+  section = {ratchet_pace},
+  title  = {A bad declaration makes every fall no fall, so the refusal names why and is not mute},
+  claim  = {A bad declaration makes every fall no fall, so the refusal names why and is not mute.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_a_refusal_says_when_the_group_declaration_cannot_be_used},
+}
+
+@misc{hooks-guardcheck-absent-pace-file-holds-the-stack-and-the-check-says-the-submits-word,
+  section = {guardcheck},
+  title  = {The stack the real pace refuses is held, never clear, in the check and at the submit},
+  claim  = {The stack the real pace refuses is held, never clear, in the check and at the submit.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_an_absent_pace_file_holds_the_stack_and_the_check_says_the_submits_word},
+}
+
+@misc{hooks-guardcheck-stale-pace-file-holds-the-stack-and-names-when-it-was-published,
+  section = {guardcheck},
+  title  = {A pace older than the round's bound is no reading, and the line says which stamp},
+  claim  = {A pace older than the round's bound is no reading, and the line says which stamp.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_stale_pace_file_holds_the_stack_and_names_when_it_was_published},
+}
+
+@misc{hooks-guardcheck-pace-file-with-no-stamp-holds-the-stack,
+  section = {guardcheck},
+  title  = {A head line with no `as_of` cannot be dated, so it cannot be trusted as current},
+  claim  = {A head line with no `as_of` cannot be dated, so it cannot be trusted as current.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_pace_file_with_no_stamp_holds_the_stack},
+}
+
+@misc{hooks-guardcheck-pace-read-from-the-default-place-names-that-place-when-absent,
+  section = {guardcheck},
+  title  = {The cause W4911 was found by: HOME moved, so the default file was absent and read clear},
+  claim  = {The cause W4911 was found by: HOME moved, so the default file was absent and read clear.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_pace_read_from_the_default_place_names_that_place_when_absent},
+}
+
+@misc{hooks-guardcheck-pace-that-was-read-is-judged-exactly-as-before,
+  section = {guardcheck},
+  title  = {The control: a fresh file reads as before, so the held word is only the unread case},
+  claim  = {The control: a fresh file reads as before, so the held word is only the unread case.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_pace_that_was_read_is_judged_exactly_as_before},
+}
+
+@misc{hooks-ratchet-pace-groups-member-the-stack-touches-without-freezing-makes-the-fall-unknown,
+  section = {ratchet_pace},
+  title  = {A directory touch can raise a sibling unseen, so that move is no fall; untouched is zero},
+  claim  = {A directory touch can raise a sibling unseen, so that move is no fall; untouched is
+            zero.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_a_member_the_stack_touches_without_freezing_makes_the_fall_unknown},
+}
+
+@misc{hooks-ratchet-pace-groups-stacks-own-paths-reach-the-fall-check-as-what-it-touches,
+  section = {ratchet_pace},
+  title  = {Through the submit's refusal: an unfrozen touch of a group member holds the baseline},
+  claim  = {Through the submit's refusal: an unfrozen touch of a group member holds the baseline.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_the_stacks_own_paths_reach_the_fall_check_as_what_it_touches},
+}
+
+@misc{hooks-ratchet-pace-groups-landing-holds-a-lowered-baseline-beside-an-unfrozen-member-touch,
+  section = {ratchet_pace},
+  title  = {The land-time check reads the items' own paths as touched, as the submit's does},
+  claim  = {The land-time check reads the items' own paths as touched, as the submit's does.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_the_landing_holds_a_lowered_baseline_beside_an_unfrozen_member_touch},
+}
+
+@misc{hooks-ratchet-pace-groups-stack-that-needs-admission-includes-an-unfrozen-member-touch,
+  section = {ratchet_pace},
+  title  = {The train's question reads the items' own paths as touched, so this stack needs a row},
+  claim  = {The train's question reads the items' own paths as touched, so this stack needs a row.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_a_stack_that_needs_admission_includes_an_unfrozen_member_touch},
+}
+
+@misc{hooks-ratchet-pace-groups-trailer-row-is-spent-by-a-stack-whose-fall-is-a-moved-member,
+  section = {ratchet_pace},
+  title  = {A row is spent only when needed, and an unfrozen member touch makes the fall unknown},
+  claim  = {A row is spent only when needed, and an unfrozen member touch makes the fall unknown.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_ratchet_pace_groups.py -k test_the_trailer_row_is_spent_by_a_stack_whose_fall_is_a_moved_member},
 }

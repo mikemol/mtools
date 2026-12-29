@@ -79,9 +79,9 @@ src/mikemol/hooks/ratchet_pace.py|a-paydown-writes-the-trailer|    if stack_reas
 src/mikemol/hooks/ratchet_pace.py|the-landing-reads-no-frozen-files|    frozen = \[file for item in items for file in item\.files or \(\)\]|    frozen = []|def=admitted_ident
 src/mikemol/hooks/ratchet_pace.py|the-trailer-names-the-wrong-row|    return row\.ident\(\)|    return "x"|def=admitted_ident
 src/mikemol/hooks/admission.py|a-row-with-no-path-admits-a-queue-stack|    if not row\.blobs:|    if False:|def=_row_problem
-src/mikemol/hooks/ratchet_pace.py|a-row-check-admits-whatever-it-is-asked|    if admitted is not None and admitted\(\):|    if admitted is not None:|def=stack_reason
-src/mikemol/hooks/ratchet_pace.py|the-rows-are-never-asked|    if admitted is not None and admitted\(\):|    if False:|def=stack_reason
-src/mikemol/hooks/ratchet_pace.py|a-paydown-spends-a-row-check|    if paid:|    if False:|def=stack_reason
+src/mikemol/hooks/ratchet_pace.py|a-row-check-admits-whatever-it-is-asked|    if paid or \(admitted is not None and admitted\(\)\):|    if paid or admitted is not None:|def=stack_reason
+src/mikemol/hooks/ratchet_pace.py|the-rows-are-never-asked|    if paid or \(admitted is not None and admitted\(\)\):|    if paid:|def=stack_reason
+src/mikemol/hooks/ratchet_pace.py|a-paydown-spends-a-row-check|    if paid or \(admitted is not None and admitted\(\)\):|    if (admitted is not None and admitted()) or paid:|def=stack_reason
 src/mikemol/hooks/ratchet_pace.py|a-missing-snapshot-is-read-as-files|        if frozen is None:|        if False:|def=_admitted_by
 src/mikemol/hooks/ratchet_pace.py|a-matching-row-reads-as-not-admitting|        if row is not None:|        if row is None:|def=_admitted_by
 src/mikemol/hooks/admission.py|another-card-is-admitted|        if named == \{row\.card\}|        if bool(named)|def=refusal
@@ -918,9 +918,9 @@ src/mikemol/hooks/commit_span.py|wait-read-to-the-verdict|    wait = max\(moment
 src/mikemol/hooks/commit_span.py|run-time-not-clamped|    run = max\(moments\.end_ns - moments\.lease_ns, 0\) / NS_PER_S|    run = (moments.end_ns - moments.lease_ns) / NS_PER_S|def=gate_series
 src/mikemol/hooks/ratchet_pace.py|debt-with-no-card-held|    return bool\(open_cards\) and all\(|    return all(|def=operator_held
 src/mikemol/hooks/ratchet_pace.py|one-human-card-holds-a-payable-debt|    return bool\(open_cards\) and all\(|    return bool(open_cards) and any(|def=operator_held
-src/mikemol/hooks/ratchet_pace.py|held-row-still-refused|        o for o in owed\(rows, directory\.name, directory\) if not operator_held\(queue, o\.ratchet\)|        o for o in owed(rows, directory.name, directory) if True|def=stack_reason
+src/mikemol/hooks/ratchet_pace.py|held-row-still-refused|    behind = \[o for o in owing if not operator_held\(queue, o\.ratchet\)\]|    behind = [o for o in owing if True]|def=stack_reason
 src/mikemol/hooks/commit_kata.py|pace-refusal-never-asked|        or _pace_refusal\(root, stack_file, env\)||def=submit_problem
-src/mikemol/hooks/ratchet_pace.py|named-pace-file-ignored|Path\(named\) if named else None|None|def=refusal
+src/mikemol/hooks/ratchet_pace.py|named-pace-file-ignored|    return Path\(named\) if named else pace_path\(\)|    return pace_path()|def=pace_in
 src/mikemol/hooks/ratchet_pace.py|per-module-file-not-the-paydown|        p == ratchet or ratchet\.startswith\(p\.rstrip\("/"\) \+ "/"\) or p\.startswith\(parts\)|        p == ratchet or ratchet.startswith(p.rstrip("/") + "/")|def=_touches
 src/mikemol/hooks/ratchet_pace.py|split-dir-drops-the-directory-part|    return f"\{head\}/\{stem\}\.d/" if head else f"\{stem\}\.d/"|    return f"{stem}.d/"|def=split_dir
 src/mikemol/hooks/stacksnap.py|heads-files-not-listed-under-a-directory|        held = run\(\[\*_HELD, path\], _LITERAL, root\)|        held = run([*_GONE, path], _LITERAL, root)|def=_expand
@@ -1342,7 +1342,7 @@ src/mikemol/hooks/ratchet_pace.py|a-mixed-list-is-skipped-instead-of-capped|    
 src/mikemol/hooks/ratchet_pace.py|foreign-ids-are-counted-as-own|sum\(1 for i in ids if _owner\(i\) in \{"", repo\}\)|len(ids)|def=entries_in
 src/mikemol/hooks/ratchet_pace.py|an-unprefixed-id-is-not-the-repos-own|if _owner\(i\) in \{"", repo\}\)|if _owner(i) == repo)|def=entries_in
 src/mikemol/hooks/ratchet_pace.py|a-touch-alone-is-the-paydown|_touches\(paths, o\.ratchet\) and \(falling is None or falling\(o\.ratchet\)\)|_touches(paths, o.ratchet)|def=stack_reason
-src/mikemol/hooks/ratchet_pace.py|a-count-that-stays-is-a-fall|    return before is not None and after is not None and after < before|    return before is not None and after is not None and after <= before|def=falls
+src/mikemol/hooks/ratchet_pace.py|a-count-that-stays-is-a-fall|    return isinstance\(moved, Rise\) and before - after > moved\.amount|    return isinstance(moved, Rise) and before - after >= moved.amount|def=falls
 src/mikemol/hooks/ratchet_pace.py|the-frozen-blob-is-never-read|    if ratchet not in last:|    if True:|def=falls
 src/mikemol/hooks/ratchet_pace.py|an-uncountable-ratchet-is-never-admitted|    if before is None and after is None:|    if False:|def=falls
 src/mikemol/hooks/ratchet_pace.py|a-rule-list-counts-as-one|    return sum\(len\(cast\("list\[object\]", rules\)\) for rules in table\.values\(\)\)|    return len(table)|def=_per_file_rules
@@ -1543,3 +1543,21 @@ src/mikemol/hooks/venvdrift.py|a-dependency-with-no-source-file-reads-clean|    
 src/mikemol/hooks/venvdrift.py|a-dependency-with-no-src-directory-reads-clean|    if not root\.is_dir\(\):|    if False:|def=_sources
 src/mikemol/hooks/venvdrift.py|a-missing-dependency-directory-reads-clean|    if not directory\.is_dir\(\):|    if False:|def=_sources
 src/mikemol/hooks/venvdrift.py|a-package-not-judged-is-dropped|verdicts\.append\(NotJudged\(name, str\(error\)\)\)|pass|def=drift
+src/mikemol/hooks/ratchet_pace.py|a-stale-pace-file-is-read-as-current|    if now - stamp > STALE:|    if False:|def=read_pace
+src/mikemol/hooks/ratchet_pace.py|an-absent-pace-file-reads-as-a-pace|return NotRead\(pace_file, "no readable pace file"\)|return Pace("")|def=read_pace
+src/mikemol/hooks/ratchet_pace.py|an-unread-pace-lets-every-stack-pass|        return None if queue_only else _held\(directory, read\)|        return None|def=stack_reason
+src/mikemol/hooks/ratchet_pace.py|a-queue-state-stack-is-held-on-an-unread-pace|    queue_only = bool\(paths\) and all\(p in _QUEUE_FILES for p in paths\)|    queue_only = False|def=stack_reason
+src/mikemol/hooks/ratchet_pace.py|a-rise-in-the-group-is-not-netted|    return isinstance\(moved, Rise\) and before - after > moved\.amount|    return isinstance(moved, Rise)|def=falls
+src/mikemol/hooks/ratchet_pace.py|an-unknown-rise-is-read-as-none|    return isinstance\(moved, Rise\) and before - after > moved\.amount|    return before - after > (moved.amount if isinstance(moved, Rise) else 0)|def=falls
+src/mikemol/hooks/ratchet_pace.py|a-fall-equal-to-the-rise-is-a-fall|before - after > moved\.amount|before - after >= moved.amount|def=falls
+src/mikemol/hooks/ratchet_pace.py|a-false-leaf-is-counted|    if node is False or \(isinstance\(node, str\) and not node\):|    if False:|def=_weight
+src/mikemol/hooks/ratchet_pace.py|a-group-of-one-key-is-accepted|    if len\(members\) < _GROUP_MIN:|    if False:|def=_group_of
+src/mikemol/hooks/ratchet_pace.py|a-key-no-declaration-names-is-accepted|    if stray:|    if False:|def=_group_of
+src/mikemol/hooks/ratchet_pace.py|an-untrusted-declaration-is-no-problem|    if isinstance\(groups, Unusable\):|    if False:|def=_group_rise
+src/mikemol/hooks/ratchet_pace.py|a-member-with-no-count-is-read-as-zero|    if before is None or after is None:|    if False:|def=_member_rise
+src/mikemol/hooks/ratchet_pace.py|a-repo-with-nothing-behind-is-held-for-its-queue|    if not owing:|    if False:|def=stack_reason
+src/mikemol/hooks/ratchet_pace.py|a-touched-member-the-stack-does-not-freeze-is-read-as-zero|Unknown\(\) if _touches\(touched, member\) else Rise\(0\)|Rise(0)|def=_member_rise
+src/mikemol/hooks/ratchet_pace.py|the-stacks-paths-are-not-handed-to-the-fall-check|partial\(falls, root, frozen, touched=paths\)|partial(falls, root, frozen)|def=refusal
+src/mikemol/hooks/ratchet_pace.py|the-trailer-fall-check-is-not-handed-the-stacks-paths|    falling = partial\(falls, root, frozen, touched=paths\)|    falling = partial(falls, root, frozen, touched=())|def=admitted_ident
+src/mikemol/hooks/ratchet_pace.py|the-landing-fall-check-is-not-handed-the-stacks-paths|    falling = partial\(falls, root, frozen, touched=paths\)|    falling = partial(falls, root, frozen, touched=())|def=landing_refusal
+src/mikemol/hooks/ratchet_pace.py|the-trains-fall-check-is-not-handed-the-stacks-paths|    falling = partial\(falls, root, frozen, touched=paths\)|    falling = partial(falls, root, frozen, touched=())|def=needs_admission

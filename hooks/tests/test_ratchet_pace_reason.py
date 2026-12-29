@@ -95,14 +95,48 @@ def test_a_file_of_the_ratchets_per_module_directory_is_the_paydown_and_a_lookal
         present(ratchet_pace.stack_reason(root, [other], _NOW, pace))
 
 
-def test_no_fresh_pace_and_no_payable_debt_refuse_nothing(tmp_path: Path) -> None:
-    """Absent, stale and unpayable (required above the entries the file holds) are all quiet."""
+def test_an_unread_pace_holds_the_stack_and_names_the_file_and_the_reason(tmp_path: Path) -> None:
+    """W4911: an absent or stale pace is an unknown, so the stack is held and says what it read."""
     root, pace = _repo(tmp_path)
-    That(ratchet_pace.stack_reason(root, ["x.py"], _NOW, tmp_path / "absent.json")).is_same(None)
+    absent = tmp_path / "absent.json"
+    gone = present(ratchet_pace.stack_reason(root, ["x.py"], _NOW, absent))
+    That(gone).equals(
+        f"{root.name}: the paydown pace was not read, so this stack is held, not cleared "
+        f"(no readable pace file: {absent})"
+    )
     stale = (_NOW - timedelta(hours=4)).strftime("%Y-%m-%dT%H:%M:%SZ")
     _, old = _repo(tmp_path / "s", stale)
-    That(ratchet_pace.stack_reason(root, ["x.py"], _NOW, old)).is_same(None)
+    old_reason = present(ratchet_pace.stack_reason(root, ["x.py"], _NOW, old))
+    Having(old_reason).contains("the pace file is stale, published 2026-10-26T10:00:00+00:00")
+    Having(old_reason).contains(str(old))
     present(ratchet_pace.stack_reason(root, ["x.py"], _NOW, pace))
+
+
+def test_a_queue_state_stack_passes_over_an_unread_pace(tmp_path: Path) -> None:
+    """The one exception: a stack of queue files alone may be the commit that repairs the read."""
+    root, _ = _repo(tmp_path)
+    queue = [".claude/paths-forward.json", ".claude/paths-forward.ledger"]
+    That(ratchet_pace.stack_reason(root, queue, _NOW, tmp_path / "absent.json")).is_same(None)
+
+
+def test_a_queue_is_read_only_once_the_repository_owes_something(tmp_path: Path) -> None:
+    """A repository with nothing behind and no queue file is not held; once behind, it is."""
+    root, pace = _repo(tmp_path)
+    queue = root / ".claude" / "paths-forward.json"
+    queue.unlink()
+    held = present(ratchet_pace.stack_reason(root, ["x.py"], _NOW, pace))
+    That(held).equals(
+        f"{root.name}: the paydown pace was not read, so this stack is held, not cleared "
+        f"(the queue could not be read: {queue})"
+    )
+    head = pace.read_text(encoding="utf-8").splitlines()[0]
+    pace.write_text(head + "\n", encoding="utf-8")
+    That(ratchet_pace.stack_reason(root, ["x.py"], _NOW, pace)).is_same(None)
+
+
+def test_no_payable_debt_refuses_nothing(tmp_path: Path) -> None:
+    """A fresh pace whose requirement exceeds the entries the file holds asks for nothing."""
+    root, _ = _repo(tmp_path)
     _, unpayable = _repo(tmp_path / "u", required=9)
     That(ratchet_pace.stack_reason(root, ["x.py"], _NOW, unpayable)).is_same(None)
 

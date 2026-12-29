@@ -44,6 +44,9 @@ _GLOB = "*?["
 _QUEUE_FILES = QUEUE_FILES
 _QUEUE = ".claude/paths-forward.json"
 _OPEN = ("ready", "working", "blocked")
+_GROUP_MIN = 2
+DECLARATION = "ratchets.json"
+_SCALARS: frozenset[type] = frozenset({str, int, float, bool})
 
 
 @dataclass(frozen=True, slots=True)
@@ -181,23 +184,189 @@ def _per_file_rules(text: str) -> int | None:
     return sum(len(cast("list[object]", rules)) for rules in table.values())
 
 
+def _weight(node: object) -> int:
+    # The census's own count of a parsed JSON node (ratchet.kinds._weight): every scalar leaf is one
+    # entry, null is none, and so is an empty string or false; a numeric 0 still counts.
+    if node is False or (isinstance(node, str) and not node):
+        return 0
+    if type(node) in _SCALARS:
+        return 1
+    if isinstance(node, list):
+        return sum(_weight(item) for item in cast("list[object]", node))
+    if isinstance(node, dict):
+        return sum(_weight(item) for item in cast("dict[str, object]", node).values())
+    return 0
+
+
 def counted(ratchet: str, text: str) -> int | None:
     """Count what a ratchet file's text holds, the number the census holds it to.
 
     Returns:
         the per-file-ignores rules of a `.toml`; the non-blank, non-comment lines of a `.txt` or
-        `.tsv`; None for any other kind or a text that does not parse (the count is then unknown).
+        `.tsv`; the scalar leaves of a `.json` by the census's own rule (W4912); None for any other
+        kind or a text that does not parse (the count is then unknown).
 
     """
     suffix = Path(ratchet).suffix
     if suffix == ".toml":
         return _per_file_rules(text)
+    if suffix == ".json":
+        try:
+            parsed: object = json.loads(text)
+        except ValueError:
+            return None
+        return _weight(parsed)
     if suffix in _COUNTED:
         return sum(1 for line in text.splitlines() if line.strip() and not line.startswith("#"))
     return None
 
 
-def falls(root: Path, files: Sequence[stacksnap.Frozen], ratchet: str) -> bool:
+@dataclass(frozen=True, slots=True)
+class Groups:
+    """The debt classes a repository declares at HEAD: each a list of ratchet keys."""
+
+    classes: tuple[tuple[str, ...], ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Unusable:
+    """A group declaration that cannot be trusted, and why."""
+
+    why: str
+
+
+@dataclass(frozen=True, slots=True)
+class Rise:
+    """How much the other members of a ratchet's groups rise in a stack."""
+
+    amount: int
+
+
+@dataclass(frozen=True, slots=True)
+class Unknown:
+    """A rise that cannot be read, so no fall can be netted against it."""
+
+
+def _declared_paths(fields: Mapping[str, object]) -> set[str]:
+    # The ratchet paths `ratchets.json` declares, so a group cannot name a file that is no ratchet.
+    listed = fields.get("ratchets", [])
+    rows = cast("list[object]", listed) if isinstance(listed, list) else []
+    paths: set[str] = set()
+    for row in rows:
+        if isinstance(row, dict):
+            path = cast("dict[str, object]", row).get("path")
+            if isinstance(path, str):
+                paths.add(path)
+    return paths
+
+
+def _group_of(item: object, declared: set[str], where: int) -> tuple[tuple[str, ...], str]:
+    # One declared group and what is wrong with it: a list of at least two distinct declared keys.
+    if not isinstance(item, list):
+        return (), f"group {where} is not a list"
+    members = [m for m in cast("list[object]", item) if isinstance(m, str)]
+    if len(members) != len(item) or len(set(members)) != len(members):
+        return (), f"group {where} is not a list of distinct ratchet keys"
+    if len(members) < _GROUP_MIN:
+        return (), f"group {where} names fewer than {_GROUP_MIN} ratchets"
+    stray = sorted(set(members) - declared)
+    if stray:
+        return (), f"group {where} names {stray[0]}, which {DECLARATION} does not declare"
+    return tuple(members), ""
+
+
+def read_groups(root: Path) -> Groups | Unusable:
+    """Read the groups a repository declares at HEAD (W4912).
+
+    ⚑ HEAD'S COPY, NEVER THE STACK'S: a stack that could rewrite `groups` could declare the offset
+    that nets its own fall to nothing, or to a fall. A change to a group is a reviewed change that
+    takes effect once it is on HEAD, like any ratchet declaration.
+
+    Returns:
+        the groups in file order; no groups when HEAD holds no declaration or it names none; an
+        Unusable naming why when a group is not a list of at least two distinct declared keys.
+
+    """
+    text = _git_text(root, ["show", f"HEAD:{DECLARATION}"])
+    if text is None:
+        return Groups(())
+    try:
+        doc: object = json.loads(text)
+    except ValueError:
+        return Unusable(f"{DECLARATION} does not parse")
+    if not isinstance(doc, dict):
+        return Groups(())
+    fields = cast("dict[str, object]", doc)
+    listed = fields.get("groups", [])
+    if not isinstance(listed, list):
+        return Unusable("groups is not a list")
+    declared = _declared_paths(fields)
+    found: list[tuple[str, ...]] = []
+    for where, item in enumerate(cast("list[object]", listed), start=1):
+        members, problem = _group_of(item, declared, where)
+        if problem:
+            return Unusable(problem)
+        found.append(members)
+    return Groups(tuple(found))
+
+
+def groups_note(root: Path) -> str:
+    """Say in a refusal that the repository's group declaration cannot be used, when it cannot.
+
+    Returns:
+        a parenthesised note naming the problem; empty when the declaration reads.
+
+    """
+    found = read_groups(root)
+    if isinstance(found, Unusable):
+        return f" ({DECLARATION} groups unusable, so no fall is netted: {found.why})"
+    return ""
+
+
+def _member_rise(
+    root: Path, last: Mapping[str, str], touched: Sequence[str], member: str
+) -> Rise | Unknown:
+    # How much one member rises in the stack. A member the stack does not touch rises by none; one
+    # it touches without freezing (a directory or a per-module part) can rise unseen, so it is
+    # unknown, as is one whose count cannot be read.
+    if member not in last:
+        return Unknown() if _touches(touched, member) else Rise(0)
+    head = _git_text(root, ["show", f"HEAD:{member}"])
+    blob = last[member]
+    new = _git_text(root, ["cat-file", "blob", blob]) if blob else ""
+    if head is None or new is None:
+        return Unknown()
+    before, after = counted(member, head), counted(member, new)
+    if before is None or after is None:
+        return Unknown()
+    return Rise(max(0, after - before))
+
+
+def _group_rise(
+    root: Path, last: Mapping[str, str], touched: Sequence[str], ratchet: str
+) -> Rise | Unknown:
+    # The rises of the other members of every group `ratchet` is in; unknown when one is unreadable
+    # or the declaration cannot be trusted.
+    groups = read_groups(root)
+    if isinstance(groups, Unusable):
+        return Unknown()
+    total = 0
+    for members in groups.classes:
+        if ratchet not in members:
+            continue
+        for member in members:
+            if member == ratchet:
+                continue
+            rise = _member_rise(root, last, touched, member)
+            if isinstance(rise, Unknown):
+                return rise
+            total += rise.amount
+    return Rise(total)
+
+
+def falls(
+    root: Path, files: Sequence[stacksnap.Frozen], ratchet: str, touched: Sequence[str]
+) -> bool:
     """Say whether a stack's frozen file lowers a ratchet's counted value below HEAD's (W3654).
 
     ⚑ A TOUCH IS NOT A PAYDOWN: a stack that rewrites a ratchet file and lowers its count by
@@ -207,6 +376,13 @@ def falls(root: Path, files: Sequence[stacksnap.Frozen], ratchet: str) -> bool:
     ⚑ FAILS CLOSED: a blob or a HEAD text git cannot read is no fall, and so is a ratchet new at
     HEAD (a birth row judges that). A ratchet the stack does not freeze (touched as a directory or
     a per-module part), and one of a kind nobody counts, keep the touch they had.
+    ⚑ A FALL COUNTS NET OF ITS GROUP'S RISES (W4912, luthen-observability:W4780): the repository's
+    `ratchets.json` at HEAD may declare `groups`, each a list of ratchet keys that are views of one
+    debt class, and a stack that lowers one by 1 while raising another by 1 moved debt and paid
+    none. The declaration is read from HEAD and never from the stack's own frozen copy, so a stack
+    cannot declare its own offset; a member whose count cannot be read, a member the stack touches
+    (`touched`, the stack's paths) without freezing it, which can rise unseen, or a declaration that
+    cannot be trusted, is no fall. A member the stack does not touch at all rises by none.
 
     Returns:
         True when the ratchet's count falls, or when no count can be compared by kind.
@@ -223,7 +399,10 @@ def falls(root: Path, files: Sequence[stacksnap.Frozen], ratchet: str) -> bool:
     before, after = counted(ratchet, head), counted(ratchet, new)
     if before is None and after is None:
         return True
-    return before is not None and after is not None and after < before
+    if before is None or after is None or after >= before:
+        return False
+    moved = _group_rise(root, last, touched, ratchet)
+    return isinstance(moved, Rise) and before - after > moved.amount
 
 
 def foreign_owners(root: Path, ratchet: str, repo: str) -> list[str]:
@@ -395,6 +574,84 @@ def _foreign_note(rows: Iterable[Row], directory: Path) -> str:
 
 
 @dataclass(frozen=True, slots=True)
+class Pace:
+    """What the pace guard read from a fresh pace file: its text."""
+
+    text: str
+
+
+@dataclass(frozen=True, slots=True)
+class Queue:
+    """What the pace guard read of the repository's queue: the parsed document."""
+
+    document: object
+
+
+@dataclass(frozen=True, slots=True)
+class NotRead:
+    """Why the pace could not be read: the file it looked at and what stopped it (W4911)."""
+
+    source: Path
+    why: str
+
+
+def pace_in(env: Mapping[str, str]) -> Path:
+    """Name the pace file a guard reads for `env`: the variable's file, else the default.
+
+    Returns:
+        the path MIKEMOL_PACE_FILE names in `env`, else `pace_path()`.
+
+    """
+    named = env.get(ENV)
+    return Path(named) if named else pace_path()
+
+
+def read_pace(pace_file: Path, now: datetime) -> Pace | NotRead:
+    """Read the pace file a pace verdict needs, or say why it cannot.
+
+    ⚑ THE ONE READING (W4911): the submit's guard and `--check-guards` both ask this, so they cannot
+    disagree about whether the pace was read. The submit still lets a stack wait when the answer is
+    `NotRead` (a guard that refuses on a missing input traps a turn on something the session cannot
+    fix); the pre-check says NOT READ and is not clear, because a pre-check that calls an unread
+    pace clear is a false negative the submit then contradicts.
+
+    Returns:
+        the Pace read from a fresh file; else a NotRead naming the file and the reason: no readable
+        pace file, no publish stamp, or a stamp older than the round's bound.
+
+    """
+    try:
+        text = pace_file.read_text(encoding="utf-8")
+    except OSError:
+        return NotRead(pace_file, "no readable pace file")
+    stamp = published_at(text)
+    if stamp is None:
+        return NotRead(pace_file, "the pace file carries no publish stamp")
+    if now - stamp > STALE:
+        return NotRead(pace_file, f"the pace file is stale, published {stamp.isoformat()}")
+    return Pace(text)
+
+
+def read_queue(directory: Path) -> Queue | NotRead:
+    """Read the repository's queue, which a repository that owes paydown is judged against.
+
+    ⚑ READ ONLY ONCE THE REPOSITORY OWES SOMETHING: the queue says which owed ratchets wait on an
+    operator and which cards pay them, so a repository with nothing behind needs none, and a
+    repository with no queue file is not held for lacking one until it is behind.
+
+    Returns:
+        the parsed queue; else a NotRead naming the queue file.
+
+    """
+    queue_file = directory / _QUEUE
+    try:
+        document: object = json.loads(queue_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return NotRead(queue_file, "the queue could not be read")
+    return Queue(document)
+
+
+@dataclass(frozen=True, slots=True)
 class Clearance:
     """What can clear a stack beyond its paths: the row check and the count compare (W3654)."""
 
@@ -402,56 +659,16 @@ class Clearance:
     falling: Callable[[str], bool] | None = None
 
 
-def stack_reason(
-    directory: Path,
-    stack_paths: Iterable[str],
-    now: datetime,
-    pace_file: Path | None = None,
-    clearance: Clearance | None = None,
-) -> str | None:
-    """Judge a submitted stack against the repository's paydown pace.
+def _held(directory: Path, unread: NotRead) -> str:
+    # The refusal for a pace or queue that could not be read: the file and why, and that it holds.
+    return (
+        f"{directory.name}: the paydown pace was not read, so this stack is held, not cleared "
+        f"({unread.why}: {unread.source})"
+    )
 
-    ⚑ NO PACE MEANS NO REFUSAL, in every way the pace can be absent: no file, an unreadable file or
-    queue, a stamp missing or older than the round's staleness bound, no rows behind for this repo,
-    or only rows nobody can pay. A guard that refuses on a missing input traps a turn on something
-    the session cannot fix.
-    ⚑ A STACK OF QUEUE FILES ALONE IS ADMITTED (a queue-state commit), and so is any stack that
-    touches a ratchet this repository owes AND whose `falling` answers that its counted value
-    falls (W3654): a touch that lowers nothing is no paydown. Without `falling` (a caller that
-    holds paths only) the touch stands as it was.
-    ⚑ A PINNED ROW IS ASKED LAST (W2301), only for a stack that would otherwise be refused, so an
-    honest paydown never spends one: `admitted` answers whether a row in `admission.ROWS` is
-    exactly this change. It forgives no debt; the row is spent by its trailer at landing.
 
-    Returns:
-        the reason to refuse, naming each owed ratchet, its required and observed fall and the
-        paydown cards to take; None when the stack may wait.
-
-    """
-    admitted = clearance.admitted if clearance is not None else None
-    falling = clearance.falling if clearance is not None else None
-    try:
-        text = (pace_file or pace_path()).read_text(encoding="utf-8")
-        queue: object = json.loads((directory / _QUEUE).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    stamp = published_at(text)
-    if stamp is None or now - stamp > STALE:
-        return None
-    rows, _ = read_rows(text)
-    behind = [
-        o for o in owed(rows, directory.name, directory) if not operator_held(queue, o.ratchet)
-    ]
-    paths = list(stack_paths)
-    if not behind or (paths and all(p in _QUEUE_FILES for p in paths)):
-        return None
-    paid = [
-        o for o in behind if _touches(paths, o.ratchet) and (falling is None or falling(o.ratchet))
-    ]
-    if paid:
-        return None
-    if admitted is not None and admitted():
-        return None
+def _behind_reason(directory: Path, rows: Sequence[Row], queue: object, behind: list[Owed]) -> str:
+    # The refusal for a repository behind its paydown: each owed ratchet, its fall and its cards.
     lines = []
     for o in behind:
         cards = ", ".join(paydown_cards(queue, o.ratchet)) or "none named: add one touching it"
@@ -467,11 +684,66 @@ def stack_reason(
         }
     )
     note = f" (UNMATCHABLE, not owed: {', '.join(skipped)})" if skipped else ""
-    note += _foreign_note(rows, directory)
+    note += _foreign_note(rows, directory) + groups_note(directory)
     return (
         f"{directory.name} is behind its ratchet paydown and this stack lowers none of the "
         f"ratchets it owes ({'; '.join(lines)}): land a stack that touches one{note}"
     )
+
+
+def stack_reason(
+    directory: Path,
+    stack_paths: Iterable[str],
+    now: datetime,
+    pace_file: Path | None = None,
+    clearance: Clearance | None = None,
+) -> str | None:
+    """Judge a submitted stack against the repository's paydown pace.
+
+    ⚑ AN UNREAD PACE HOLDS THE STACK (W4911, host ruling 2026-12-29): no file, an unreadable file
+    or queue, a stamp missing or older than the round's staleness bound is an UNKNOWN, and an
+    unknown is not clear. The refusal names the file and why it could not be read, and
+    `--check-guards` prints this same word, because it asks this same function. Only a stack of
+    queue files alone passes over an unread pace (a queue-state commit may be the one that repairs
+    it). A repository with no rows behind, or only rows nobody can pay, still owes nothing.
+    ⚑ A STACK OF QUEUE FILES ALONE IS ADMITTED (a queue-state commit), and so is any stack that
+    touches a ratchet this repository owes AND whose `falling` answers that its counted value
+    falls (W3654): a touch that lowers nothing is no paydown. Without `falling` (a caller that
+    holds paths only) the touch stands as it was.
+    ⚑ A PINNED ROW IS ASKED LAST (W2301), only for a stack that would otherwise be refused, so an
+    honest paydown never spends one: `admitted` answers whether a row in `admission.ROWS` is
+    exactly this change. It forgives no debt; the row is spent by its trailer at landing.
+
+    Returns:
+        the reason to refuse, naming each owed ratchet, its required and observed fall and the
+        paydown cards to take, or the file the pace could not be read from and why; None when the
+        stack may wait.
+
+    """
+    admitted = clearance.admitted if clearance is not None else None
+    falling = clearance.falling if clearance is not None else None
+    paths = list(stack_paths)
+    queue_only = bool(paths) and all(p in _QUEUE_FILES for p in paths)
+    read = read_pace(pace_file or pace_path(), now)
+    if isinstance(read, NotRead):
+        return None if queue_only else _held(directory, read)
+    rows, _ = read_rows(read.text)
+    owing = owed(rows, directory.name, directory)
+    if not owing:
+        return None
+    held = read_queue(directory)
+    if isinstance(held, NotRead):
+        return None if queue_only else _held(directory, held)
+    queue = held.document
+    behind = [o for o in owing if not operator_held(queue, o.ratchet)]
+    if not behind or queue_only:
+        return None
+    paid = [
+        o for o in behind if _touches(paths, o.ratchet) and (falling is None or falling(o.ratchet))
+    ]
+    if paid or (admitted is not None and admitted()):
+        return None
+    return _behind_reason(directory, rows, queue, behind)
 
 
 REBASELINES = "rebaselines.json"
@@ -618,11 +890,10 @@ def admitted_ident(
         the row's `<repo>/<card>` id, or None when the pace asks nothing or no row is this stack.
 
     """
-    named = env.get(ENV)
     paths = [path for item in items for path in item.paths]
-    pace = Path(named) if named else None
+    pace = pace_in(env)
     frozen = [file for item in items for file in item.files or ()]
-    falling = partial(falls, root, frozen)
+    falling = partial(falls, root, frozen, touched=paths)
     clearance = Clearance(falling=falling)
     if stack_reason(root, paths, now or datetime.now(UTC), pace, clearance) is None:
         return None
@@ -653,11 +924,10 @@ def landing_refusal(
         what `stack_reason` says when it refuses and no row clears it; None otherwise.
 
     """
-    named = env.get(ENV)
     paths = [path for item in items for path in item.paths]
-    pace = Path(named) if named else None
+    pace = pace_in(env)
     frozen = [file for item in items for file in item.files or ()]
-    falling = partial(falls, root, frozen)
+    falling = partial(falls, root, frozen, touched=paths)
     reason = stack_reason(root, paths, now or datetime.now(UTC), pace, Clearance(falling=falling))
     if reason is None:
         return None
@@ -688,11 +958,10 @@ def needs_admission(
         True when `stack_reason` refuses the items' paths on their own.
 
     """
-    named = env.get(ENV)
     paths = [path for item in items for path in item.paths]
-    pace = Path(named) if named else None
+    pace = pace_in(env)
     frozen = [file for item in items for file in item.files or ()]
-    falling = partial(falls, root, frozen)
+    falling = partial(falls, root, frozen, touched=paths)
     clearance = Clearance(falling=falling)
     return stack_reason(root, paths, now or datetime.now(UTC), pace, clearance) is not None
 
@@ -714,7 +983,6 @@ def refusal(
     items = items_of(stack_file)
     if isinstance(items, str):
         return None
-    named = env.get(ENV)
     paths = [path for item in items for path in item.paths]
     admitted = _admitted_by(root, [item.waypoint for item in items], env, rows)
     held = env.get(SNAP_ENV, "")
@@ -724,6 +992,6 @@ def refusal(
         root,
         paths,
         datetime.now(UTC),
-        Path(named) if named else None,
-        Clearance(admitted, partial(falls, root, frozen)),
+        pace_in(env),
+        Clearance(admitted, partial(falls, root, frozen, touched=paths)),
     )

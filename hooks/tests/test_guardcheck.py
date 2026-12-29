@@ -199,7 +199,9 @@ def test_a_clone_with_no_queue_file_is_not_judged_and_the_committed_queue_is_not
     (repo.root / ".claude" / "paths-forward.json").unlink()
     found = repo.verdicts(repo.stack("fall", _RATCHET), repo.falls)
     That(found.lines[2]).equals(f"cards: {stackcards.NOT_JUDGED}")
-    needed(found.clear)
+    Having(found.lines[0]).contains("the paydown pace was not read")
+    Having(found.lines[0]).contains("the queue could not be read")
+    holds(not found.clear)
     repo.live(("W1", "blocked"))
     _git(repo.root, "add", "-A")
     _git(repo.root, "commit", "-q", "-m", "queue")
@@ -218,7 +220,8 @@ def test_a_queue_that_cannot_be_read_is_named_on_the_cards_line_and_is_not_clear
     found = repo.verdicts(repo.stack("fall", _RATCHET), repo.falls)
     Having(found.lines[2]).contains("the queue could not be read")
     Having(found.lines[2]).lacks(guardcheck.NONE)
-    That(found.lines[0]).equals(f"pace: {guardcheck.NONE}")
+    Having(found.lines[0]).contains("the paydown pace was not read")
+    Having(found.lines[0]).contains("the queue could not be read")
     holds(not found.clear)
 
 
@@ -276,3 +279,81 @@ def test_main_routes_the_flag_to_the_check(
     args = [str(repo.root), "--stack", str(stack), "--freeze-ref", repo.falls, "--check-guards"]
     That(commit_kata.main(args)).equals(0)
     needed(capsys.readouterr().out.startswith("pace: "))
+
+
+# ⚑⚑⚑ W4911: AN UNREAD PACE IS NOT CLEAR, AND THE SUBMIT AGREES. The pre-check used to print the
+# guard's silence as `no refusal` when the pace file could not be read, so a stack the real pace
+# file refused read clear whenever the check ran with another HOME. The guard now holds a stack on
+# an unread pace and says so, and the pre-check prints that same word, because it asks the same
+# function. Each arm plants the pace the guard could not read and compares the two.
+
+_STALE_STAMP = "2020-01-01T00:00:00Z"
+_HELD = "r: the paydown pace was not read, so this stack is held, not cleared"
+
+
+def _pace_with(path: Path, head: str) -> None:
+    row = {"repo": "r", "ratchet": _RATCHET, "state": "behind", "observed": "0", "required": "1"}
+    path.write_text(f"{head}\n{json.dumps(row)}\n", encoding="utf-8")
+
+
+def test_an_absent_pace_file_holds_the_stack_and_the_check_says_the_submits_word(
+    tmp_path: Path,
+) -> None:
+    """The stack the real pace refuses is held, never clear, in the check and at the submit."""
+    repo = _Repo(tmp_path)
+    repo.pace.unlink()
+    stack = repo.stack("touch", _RATCHET)
+    found = repo.verdicts(stack, repo.raises)
+    reason = f"{_HELD} (no readable pace file: {repo.pace})"
+    That(found.lines[0]).equals(f"pace: {reason}")
+    holds(not found.clear)
+    That(ratchet_pace.refusal(repo.root, stack, repo.env)).equals(reason)
+
+
+def test_a_stale_pace_file_holds_the_stack_and_names_when_it_was_published(tmp_path: Path) -> None:
+    """A pace older than the round's bound is no reading, and the line says which stamp."""
+    repo = _Repo(tmp_path)
+    _pace_with(repo.pace, f'{{"as_of": "{_STALE_STAMP}", "window": "10"}}')
+    found = repo.verdicts(repo.stack("touch", _RATCHET), repo.raises)
+    That(found.lines[0]).equals(
+        f"pace: {_HELD} (the pace file is stale, published 2020-01-01T00:00:00+00:00: {repo.pace})"
+    )
+    holds(not found.clear)
+
+
+def test_a_pace_file_with_no_stamp_holds_the_stack(tmp_path: Path) -> None:
+    """A head line with no `as_of` cannot be dated, so it cannot be trusted as current."""
+    repo = _Repo(tmp_path)
+    _pace_with(repo.pace, '{"window": "10"}')
+    found = repo.verdicts(repo.stack("touch", _RATCHET), repo.raises)
+    That(found.lines[0]).equals(
+        f"pace: {_HELD} (the pace file carries no publish stamp: {repo.pace})"
+    )
+    holds(not found.clear)
+
+
+def test_a_pace_read_from_the_default_place_names_that_place_when_absent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The cause W4911 was found by: HOME moved, so the default file was absent and read clear."""
+    repo = _Repo(tmp_path)
+    monkeypatch.setenv("HOME", str(tmp_path / "elsewhere"))
+    monkeypatch.delenv(ratchet_pace.ENV, raising=False)
+    source = stacksnap.Commit(repo.root, repo.raises)
+    found = guardcheck.verdicts(
+        repo.root, repo.stack("touch", _RATCHET), source, {}, commit_kata.run_git_in
+    )
+    default = tmp_path / "elsewhere" / ".local/share/luthen/nemik-export/ratchet-pace.json"
+    That(found.lines[0]).equals(f"pace: {_HELD} (no readable pace file: {default})")
+    holds(not found.clear)
+
+
+def test_a_pace_that_was_read_is_judged_exactly_as_before(tmp_path: Path) -> None:
+    """The control: a fresh file reads as before, so the held word is only the unread case."""
+    repo = _Repo(tmp_path)
+    refused = repo.verdicts(repo.stack("touch", _RATCHET), repo.raises)
+    Having(refused.lines[0]).lacks("was not read")
+    holds(not refused.clear)
+    paid = repo.verdicts(repo.stack("fall", _RATCHET), repo.falls)
+    That(paid.lines[0]).equals(f"pace: {guardcheck.NONE}")
+    needed(paid.clear)

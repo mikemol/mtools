@@ -31,6 +31,10 @@ KEY = "1792000000000000001"
 LEADER_CODE = 7
 
 
+_QUIET_PACE = '{"as_of": "2999-01-01T00:00:00Z"}\n'
+_PACE_ENV = "MIKEMOL_PACE_FILE"
+
+
 def _git(root: Path, *args: str) -> str:
     return ck.run_git_in(list(args), {}, root).stdout
 
@@ -49,7 +53,10 @@ def _repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
     for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", ck.HELD_ENV):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(ck, "claim_of", _no_claim)
+    pace = tmp_path / "pace.json"
+    pace.write_text(_QUIET_PACE, encoding="utf-8")
     for key, value in {
+        _PACE_ENV: str(pace),
         "GIT_CEILING_DIRECTORIES": str(tmp_path),
         "GIT_AUTHOR_NAME": "t",
         "GIT_AUTHOR_EMAIL": "t@example.invalid",

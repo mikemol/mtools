@@ -3896,6 +3896,21 @@
       ],
       "typing_only": []
     },
+    "tests/test_ratchet_pace_groups.py": {
+      "imports": [
+        "src/mikemol/hooks/admission.py",
+        "src/mikemol/hooks/ratchet_pace.py",
+        "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/stackfreeze.py",
+        "src/mikemol/hooks/stackrun.py",
+        "src/mikemol/hooks/stacksnap.py"
+      ],
+      "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
+      "typing_only": []
+    },
     "tests/test_ratchet_pace_held.py": {
       "imports": [
         "src/mikemol/hooks/ratchet_pace.py"

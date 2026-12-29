@@ -51,6 +51,8 @@ _STAND_IN = textwrap.dedent(
 # test_commit_lease_wait (MEASURED: the gate's first run died on `cannot import name
 # 'commit_kata'`). Importing the module here would stage it too, but would also put this test in
 # the mutation sites of every module in its closure.
+_QUIET_PACE = '{"as_of": "2999-01-01T00:00:00Z"}\n'
+_PACE_ENV = "MIKEMOL_PACE_FILE"
 _RUNNER = "from mikemol.hooks import commit_kata\nraise SystemExit(commit_kata.main())\n"
 _NAMING_HOOK = '#!/bin/sh\n# names MIKEMOL_REAL_ROOT\n: "${MIKEMOL_REAL_ROOT:-}"\nexit 0\n'
 _PLAIN_HOOK = "#!/bin/sh\nexit 0\n"
@@ -80,7 +82,7 @@ def _environment(tmp_path: Path) -> dict[str, str]:
 
     Returns:
         an environment with no inherited GIT_ or MIKEMOL_ variable, a stand-in fence, a snapshot
-        root and a pace file that does not exist.
+        root and a pace file that is read and asks nothing.
 
     """
     prefixes = ("GIT_", "MIKEMOL_", "MEMBUDGET")
@@ -90,6 +92,8 @@ def _environment(tmp_path: Path) -> dict[str, str]:
     launcher = tmp_path / "fence"
     launcher.write_text(f'#!/bin/sh\nexec {sys.executable} {stand_in} "$@"\n', encoding="utf-8")
     launcher.chmod(_EXECUTABLE)
+    pace = tmp_path / "pace.json"
+    pace.write_text(_QUIET_PACE, encoding="utf-8")
     return {
         **base,
         **_IDENTITY,
@@ -98,7 +102,7 @@ def _environment(tmp_path: Path) -> dict[str, str]:
         "PYTHONPATH": os.pathsep.join(sys.path),
         "MIKEMOL_FENCE_BIN": str(launcher),
         "MIKEMOL_SNAPSHOT_ROOT": str(tmp_path / "snap"),
-        "MIKEMOL_PACE_FILE": str(tmp_path / "no-pace.json"),
+        _PACE_ENV: str(pace),
         "STAND_IN_LOCK": str(tmp_path / "claim.lock"),
     }
 
