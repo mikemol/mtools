@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Mike Mol
-"""W4382: the submit's pace and shard verdicts for a stack file, read before it is submitted.
+"""W4382: the submit's pace, shard and cards verdicts for a stack file, read before it is submitted.
 
 `mikemol-commit REPO --stack FILE --freeze-ref REF --check-guards` freezes the stack as a submit
 would, names that snapshot to the two guards the way the submit does (`SNAP_ENV`), and prints what
@@ -22,13 +22,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from mikemol.hooks import ratchet_pace, shardgate, stacksnap
+from mikemol.hooks import ratchet_pace, shardgate, stackcards, stacksnap
 from mikemol.hooks.isolated import EnvRunner
 from mikemol.hooks.stackfreeze import SNAP_ENV
 from mikemol.hooks.stackrun import items_of
 
 CHECK_FLAG = "--check-guards"
-NONE = "no refusal"
+NONE = stackcards.NONE
 """What a guard that says nothing is printed as: it refused nothing it could read."""
 
 
@@ -49,9 +49,12 @@ def verdicts(
 ) -> Verdicts:
     """Freeze a stack from `source` and ask the pace and the shard guard what a submit would.
 
+    A third line, `cards:`, names each entry's card the live queue stores blocked or does not
+    hold (W4899); a stack with one is not clear.
+
     Returns:
-        the guards' words, pace first; a stack file the entries reader rejects is one line saying
-        so, and is not clear.
+        the guards' words, pace first, then shard, then cards; a stack file the entries reader
+        rejects is one line saying so, and is not clear.
 
     """
     items = items_of(stack_file)
@@ -64,5 +67,10 @@ def verdicts(
         held = {**env, SNAP_ENV: str(snap)}
         pace = ratchet_pace.refusal(root, stack_file, held)
         shard = shardgate.refusal(root, stack_file, held)
-    lines = (f"pace: {pace or NONE}", f"shard: {shard or NONE}")
-    return Verdicts(lines, clear=pace is None and shard is None)
+    carried = [
+        (place, stackcards.cards_of(item.waypoint, item.cards, item.subject))
+        for place, item in enumerate(items, start=1)
+    ]
+    cards = stackcards.report(stackcards.read_queue(root), carried)
+    lines = (f"pace: {pace or NONE}", f"shard: {shard or NONE}", f"cards: {cards.text}")
+    return Verdicts(lines, clear=pace is None and shard is None and cards.clear)

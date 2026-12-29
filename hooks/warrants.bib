@@ -23078,3 +23078,155 @@
             line; a successful answer with the same text names W9.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_idle_stop.py -k test_a_git_that_fails_names_no_cards_even_when_its_account_carries_a_trailer},
 }
+
+@misc{hooks-stackrun-entry-carries-its-cards-as-a-list-and-the-single-waypoint-still-parses,
+  section = {stackland},
+  title  = {W4899: a folded entry lists its cards; a file without the key reads as the empty list},
+  claim  = {W4899: a folded entry lists its cards; a file without the key reads as the empty list.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackrun.py -k test_an_entry_carries_its_cards_as_a_list_and_the_single_waypoint_still_parses},
+}
+
+@misc{hooks-stackcards-symbols-are-read-from-the-subject-head-before-its-first-colon-only,
+  section = {guardcheck},
+  title  = {A folded subject names its cards before the colon; a symbol in the body is not a card},
+  claim  = {A folded subject names its cards before the colon; a symbol in the body is not a card.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackcards.py -k test_the_symbols_are_read_from_the_subject_head_before_its_first_colon_only},
+}
+
+@misc{hooks-stackcards-subject-with-no-colon-or-no-symbol-before-it-names-no-card,
+  section = {guardcheck},
+  title  = {The control: without a colon head nothing is read, nor words that merely look like one},
+  claim  = {The control: without a colon head nothing is read, nor words that merely look like one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackcards.py -k test_a_subject_with_no_colon_or_no_symbol_before_it_names_no_card},
+}
+
+@misc{hooks-stackcards-entrys-cards-are-its-waypoint-then-its-list-then-its-head-each-once,
+  section = {guardcheck},
+  title  = {The ordered union: the waypoint stays first and a card named twice is read once},
+  claim  = {The ordered union: the waypoint stays first and a card named twice is read once.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackcards.py -k test_an_entrys_cards_are_its_waypoint_then_its_list_then_its_head_each_once},
+}
+
+@misc{hooks-stackcards-queue-read-whole-is-read-a-missing-file-is-missing-and-nothing-else-is,
+  section = {guardcheck},
+  title  = {W4899: three states: read, missing (no file at all), unreadable (anything else)},
+  claim  = {W4899: three states: read, missing (no file at all), unreadable (anything else).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackcards.py -k test_a_queue_read_whole_is_read_a_missing_file_is_missing_and_nothing_else_is},
+}
+
+@misc{hooks-stackcards-queue-that-cannot-be-read-is-unreadable-with-its-reason-never-missing,
+  section = {guardcheck},
+  title  = {The first cut failed open: a torn file, a directory, non-text bytes and no list all count},
+  claim  = {The first cut failed open: a torn file, a directory, non-text bytes and no list all
+            count.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackcards.py -k test_a_queue_that_cannot_be_read_is_unreadable_with_its_reason_never_missing},
+}
+
+@misc{hooks-stackcards-report-prints-no-refusal-only-for-a-queue-that-was-read,
+  section = {guardcheck},
+  title  = {W4899: missing is not judged and clear, unreadable names its error and is not clear},
+  claim  = {W4899: missing is not judged and clear, unreadable names its error and is not clear.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackcards.py -k test_the_report_prints_no_refusal_only_for_a_queue_that_was_read},
+}
+
+@misc{hooks-stackcards-blocked-card-with-no-blocker-says-so-and-a-read-queue-is-judged-by-its-cards,
+  section = {guardcheck},
+  title  = {A blocked card whose blocked_on is empty is still named, with the entry's place},
+  claim  = {A blocked card whose blocked_on is empty is still named, with the entry's place.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackcards.py -k test_a_blocked_card_with_no_blocker_says_so_and_a_read_queue_is_judged_by_its_cards},
+}
+
+@misc{hooks-guardcheck-card-the-live-queue-stores-blocked-is-named-with-its-blocker-and-is-not-clear,
+  section = {guardcheck},
+  title  = {W4899: the cards line names the entry, the card and its blocked_on; the pace is untouched},
+  claim  = {W4899: the cards line names the entry, the card and its blocked_on; the pace is
+            untouched.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_card_the_live_queue_stores_blocked_is_named_with_its_blocker_and_is_not_clear},
+}
+
+@misc{hooks-guardcheck-card-the-queue-does-not-hold-is-named-and-is-not-clear,
+  section = {guardcheck},
+  title  = {A stack whose waypoint is no card of the queue is as off the round as a blocked one},
+  claim  = {A stack whose waypoint is no card of the queue is as off the round as a blocked one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_card_the_queue_does_not_hold_is_named_and_is_not_clear},
+}
+
+@misc{hooks-guardcheck-folded-entrys-other-cards-are-read-from-its-list-and-its-subject-head,
+  section = {guardcheck},
+  title  = {W4899: the waypoint field checked one card of four; the list and the subject add three},
+  claim  = {W4899: the waypoint field checked one card of four; the list and the subject add three.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_folded_entrys_other_cards_are_read_from_its_list_and_its_subject_head},
+}
+
+@misc{hooks-guardcheck-clone-with-no-queue-file-is-not-judged-and-the-committed-queue-is-not-read,
+  section = {guardcheck},
+  title  = {The controls: no queue is no verdict; a card committed blocked but live working is clear},
+  claim  = {The controls: no queue is no verdict; a card committed blocked but live working is
+            clear.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_clone_with_no_queue_file_is_not_judged_and_the_committed_queue_is_not_read},
+}
+
+@misc{hooks-guardcheck-queue-that-cannot-be-read-is-named-on-the-cards-line-and-is-not-clear,
+  section = {guardcheck},
+  title  = {W4899: torn JSON must not print no refusal, which says the cards were read and were fine},
+  claim  = {W4899: torn JSON must not print no refusal, which says the cards were read and were
+            fine.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_queue_that_cannot_be_read_is_named_on_the_cards_line_and_is_not_clear},
+}
+
+@misc{hooks-venvdrift-only-the-packages-with-a-directory-source-are-read-and-the-path-is-normalised,
+  section = {venvdrift},
+  title  = {The editable project and a registry package are not compared: their version is identity},
+  claim  = {The editable project and a registry package are not compared: their version is identity.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_venvdrift.py -k test_only_the_packages_with_a_directory_source_are_read_and_the_path_is_normalised},
+}
+
+@misc{hooks-venvdrift-install-that-matches-its-source-is-not-drift-and-extra-installed-files-do-not-count,
+  section = {venvdrift},
+  title  = {The control: identical bytes pass, and the dist-info the wheel added is no difference},
+  claim  = {The control: identical bytes pass, and the dist-info the wheel added is no difference.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_venvdrift.py -k test_an_install_that_matches_its_source_is_not_drift_and_extra_installed_files_do_not_count},
+}
+
+@misc{hooks-venvdrift-source-changed-at-an-unchanged-version-is-named-by-package-and-file,
+  section = {venvdrift},
+  title  = {The 2026-12-27 find: the lock and version are unmoved, one source file is not installed},
+  claim  = {The 2026-12-27 find: the lock and version are unmoved, one source file is not installed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_venvdrift.py -k test_a_source_changed_at_an_unchanged_version_is_named_by_package_and_file},
+}
+
+@misc{hooks-venvdrift-source-file-missing-from-the-install-differs-and-bytecode-is-never-compared,
+  section = {venvdrift},
+  title  = {A new module absent from the install is named; bytecode and egg-info are not},
+  claim  = {A new module absent from the install is named; bytecode and egg-info are not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_venvdrift.py -k test_a_source_file_missing_from_the_install_differs_and_bytecode_is_never_compared},
+}
+
+@misc{hooks-venvdrift-lock-naming-a-directory-that-is-not-there-is-not-judged-not-clean,
+  section = {venvdrift},
+  title  = {A directory moved or deleted, or a lock path that no longer resolves, reads as no source},
+  claim  = {A directory moved or deleted, or a lock path that no longer resolves, reads as no
+            source.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_venvdrift.py -k test_a_lock_naming_a_directory_that_is_not_there_is_not_judged_not_clean},
+}
+
+@misc{hooks-venvdrift-flat-layout-dependency-with-no-src-directory-is-not-judged-not-clean,
+  section = {venvdrift},
+  title  = {The package sits at the directory's top, so the compare finds no src to read},
+  claim  = {The package sits at the directory's top, so the compare finds no src to read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_venvdrift.py -k test_a_flat_layout_dependency_with_no_src_directory_is_not_judged_not_clean},
+}
+
+@misc{hooks-venvdrift-src-directory-with-no-source-file-is-not-judged-not-clean,
+  section = {venvdrift},
+  title  = {Only bytecode and build output under src leaves nothing to compare},
+  claim  = {Only bytecode and build output under src leaves nothing to compare.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_venvdrift.py -k test_a_src_directory_with_no_source_file_is_not_judged_not_clean},
+}
+
+@misc{hooks-venvdrift-package-not-judged-does-not-hide-another-package-that-drifts,
+  section = {venvdrift},
+  title  = {The two outcomes sit side by side, in package-name order, each package once},
+  claim  = {The two outcomes sit side by side, in package-name order, each package once.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_venvdrift.py -k test_a_package_not_judged_does_not_hide_another_package_that_drifts},
+}

@@ -305,6 +305,28 @@ def test_a_stack_file_is_read_and_a_malformed_one_is_named(tmp_path: Path) -> No
     Having(str(stackrun.items_of(bad))).contains("entry 1 needs")
 
 
+def test_an_entry_carries_its_cards_as_a_list_and_the_single_waypoint_still_parses(
+    tmp_path: Path,
+) -> None:
+    """W4899: a folded entry lists its cards; a file without the key reads as the empty list."""
+    path = tmp_path / "stack.json"
+    base: dict[str, object] = {"waypoint": "W1", "subject": "s", "paths": ["a"]}
+
+    def read(**extra: object) -> list[stackrun.Item] | str:
+        entries: list[dict[str, object]] = [{**base, **extra}]
+        path.write_text(json.dumps(entries), encoding="utf-8")
+        return stackrun.items_of(path)
+
+    listed = read(cards=["W2", "W3"])
+    plain = read()
+    instance(listed, list)
+    instance(plain, list)
+    That([item.cards for item in listed] if isinstance(listed, list) else []).equals([("W2", "W3")])
+    That([item.cards for item in plain] if isinstance(plain, list) else []).equals([()])
+    Having(str(read(cards="W2"))).contains("a list of string cards")
+    Having(str(read(cards=[2]))).contains("a list of string cards")
+
+
 def test_an_entry_whose_body_carries_a_tool_trailer_is_named_with_its_place(
     tmp_path: Path,
 ) -> None:

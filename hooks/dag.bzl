@@ -523,6 +523,7 @@ GRAPH = {
         "src/mikemol/hooks/isolated.py",
         "src/mikemol/hooks/ratchet_pace.py",
         "src/mikemol/hooks/shardgate.py",
+        "src/mikemol/hooks/stackcards.py",
         "src/mikemol/hooks/stackfreeze.py",
         "src/mikemol/hooks/stackrun.py",
         "src/mikemol/hooks/stacksnap.py"
@@ -1287,6 +1288,14 @@ GRAPH = {
       "siblings": [],
       "typing_only": []
     },
+    "src/mikemol/hooks/stackcards.py": {
+      "imports": [
+        "src/mikemol/hooks/payload.py"
+      ],
+      "reads": [],
+      "siblings": [],
+      "typing_only": []
+    },
     "src/mikemol/hooks/stackdrift.py": {
       "imports": [
         "src/mikemol/hooks/stackrun.py"
@@ -1652,6 +1661,14 @@ GRAPH = {
     "src/mikemol/hooks/trainverdict.py": {
       "imports": [
         "src/mikemol/hooks/traindrive.py"
+      ],
+      "reads": [],
+      "siblings": [],
+      "typing_only": []
+    },
+    "src/mikemol/hooks/venvdrift.py": {
+      "imports": [
+        "src/mikemol/hooks/payload.py"
       ],
       "reads": [],
       "siblings": [],
@@ -3088,6 +3105,7 @@ GRAPH = {
         "src/mikemol/hooks/guardcheck.py",
         "src/mikemol/hooks/ratchet_pace.py",
         "src/mikemol/hooks/runproc.py",
+        "src/mikemol/hooks/stackcards.py",
         "src/mikemol/hooks/stacksnap.py"
       ],
       "reads": [],
@@ -4501,6 +4519,16 @@ GRAPH = {
       ],
       "typing_only": []
     },
+    "tests/test_stackcards.py": {
+      "imports": [
+        "src/mikemol/hooks/stackcards.py"
+      ],
+      "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
+      "typing_only": []
+    },
     "tests/test_stackdrift.py": {
       "imports": [
         "src/mikemol/hooks/stackdrift.py",
@@ -5086,6 +5114,16 @@ GRAPH = {
     "tests/test_venv_artifact.py": {
       "imports": [
         "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
+      "typing_only": []
+    },
+    "tests/test_venvdrift.py": {
+      "imports": [
+        "src/mikemol/hooks/venvdrift.py"
       ],
       "reads": [],
       "siblings": [

@@ -4,4 +4,5 @@
 src/mikemol/hooks/guardcheck.py|snapshot-not-named-to-the-guards|held = \{\*\*env, SNAP_ENV: str\(snap\)\}|held = {**env}|def=verdicts
 src/mikemol/hooks/guardcheck.py|shard-never-read|clear=pace is None and shard is None|clear=pace is None|def=verdicts
 src/mikemol/hooks/guardcheck.py|unreadable-stack-reads-clear|Verdicts\(\(f"stack: \{items\}",\), clear=False\)|Verdicts((f"stack: {items}",), clear=True)|def=verdicts
+src/mikemol/hooks/guardcheck.py|cards-never-make-a-stack-unclear|clear=pace is None and shard is None and cards\.clear|clear=pace is None and shard is None|def=verdicts
 src/mikemol/hooks/guardcheck.py|pace-line-hides-the-refusal|f"pace: \{pace or NONE\}"|f"pace: {NONE}"|def=verdicts

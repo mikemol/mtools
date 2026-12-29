@@ -343,6 +343,9 @@ src/mikemol/hooks/gatejobs.py|cpu-count-ignores-the-affinity-mask|os\.process_cp
 src/mikemol/hooks/guardcheck.py|snapshot-not-named-to-the-guards|held = \{\*\*env, SNAP_ENV: str\(snap\)\}|held = {**env}|def=verdicts
 src/mikemol/hooks/guardcheck.py|shard-never-read|clear=pace is None and shard is None|clear=pace is None|def=verdicts
 src/mikemol/hooks/guardcheck.py|unreadable-stack-reads-clear|Verdicts\(\(f"stack: \{items\}",\), clear=False\)|Verdicts((f"stack: {items}",), clear=True)|def=verdicts
+src/mikemol/hooks/guardcheck.py|cards-never-make-a-stack-unclear|clear=pace is None and shard is None and cards\.clear|clear=pace is None and shard is None|def=verdicts
+src/mikemol/hooks/stackcards.py|unreadable-queue-folded-into-missing|    except FileNotFoundError:|    except OSError:|def=read_queue
+src/mikemol/hooks/stackcards.py|unreadable-queue-reported-clear|\{queue\.error\}", clear=False\)|{queue.error}", clear=True)|def=report
 src/mikemol/hooks/guardcheck.py|pace-line-hides-the-refusal|f"pace: \{pace or NONE\}"|f"pace: {NONE}"|def=verdicts
 src/mikemol/hooks/commit_kata.py|check-exit-ignores-the-verdict|return 0 if found\.clear else EXIT_NOT_COMMITTED|return 0|def=check_guards_cmd
 src/mikemol/hooks/commit_kata.py|check-flag-not-routed|if CHECK_GUARDS_FLAG in args:|if False:|def=admin_mode
@@ -1533,3 +1536,10 @@ src/mikemol/hooks/commit_gauge.py|watch-never-sleeps|        sleep\(INTERVAL_SEC
 src/mikemol/hooks/commit_gauge.py|watcher-started-at-every-transition|    if state == commit_counts.INFLIGHT:|    if True:|def=note
 src/mikemol/hooks/runproc.py|exec-replace-drops-the-environment|    os\.execve\(program, list\(argv\), dict\(env\)\)|    os.execve(program, list(argv), {})|def=exec_replace
 src/mikemol/hooks/runproc.py|exec-replace-runs-the-wrong-program|    os\.execve\(program, list\(argv\), dict\(env\)\)|    os.execve(argv[0], list(argv), dict(env))|def=exec_replace
+src/mikemol/hooks/venvdrift.py|a-differing-installed-file-is-not-named|_digest\(installed\) != _digest\(source\)|False|def=differing
+src/mikemol/hooks/venvdrift.py|a-missing-installed-file-is-not-named|not installed\.is_file\(\) or|False or|def=differing
+src/mikemol/hooks/venvdrift.py|build-output-is-compared|and not _is_build_output\(source\.relative_to\(root\)\)|and True|def=_sources
+src/mikemol/hooks/venvdrift.py|a-dependency-with-no-source-file-reads-clean|    if not found:|    if False:|def=_sources
+src/mikemol/hooks/venvdrift.py|a-dependency-with-no-src-directory-reads-clean|    if not root\.is_dir\(\):|    if False:|def=_sources
+src/mikemol/hooks/venvdrift.py|a-missing-dependency-directory-reads-clean|    if not directory\.is_dir\(\):|    if False:|def=_sources
+src/mikemol/hooks/venvdrift.py|a-package-not-judged-is-dropped|verdicts\.append\(NotJudged\(name, str\(error\)\)\)|pass|def=drift

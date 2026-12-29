@@ -57,7 +57,9 @@ History = Mapping[str, tuple[bool, ...]]
 class Item:
     """One commit asked for: its waypoint, subject, body and the paths it takes.
 
-    `files` are those paths frozen at submit (W1447), when the caller froze them.
+    `files` are those paths frozen at submit (W1447), when the caller froze them. `cards` are the
+    further cards a folded entry carries, as its stack file lists them (W4899); `waypoint` stays
+    the first.
     """
 
     waypoint: str
@@ -65,6 +67,7 @@ class Item:
     body: str
     paths: tuple[str, ...]
     files: tuple[Frozen, ...] | None = None
+    cards: tuple[str, ...] = ()
 
 
 def no_history(_repo: str) -> History | None:
@@ -182,7 +185,16 @@ def _item_of(entry: object) -> Item | None:
         return None
     if not (isinstance(paths, list) and paths and all(isinstance(p, str) for p in paths)):
         return None
-    return Item(str(waypoint), str(subject), str(body), tuple(str(p) for p in paths))
+    cards = fields.get("cards", [])
+    if not (isinstance(cards, list) and all(isinstance(c, str) for c in cards)):
+        return None
+    return Item(
+        str(waypoint),
+        str(subject),
+        str(body),
+        tuple(str(p) for p in paths),
+        cards=tuple(str(c) for c in cards),
+    )
 
 
 def items_of(path: Path) -> list[Item] | str:
@@ -205,7 +217,10 @@ def items_of(path: Path) -> list[Item] | str:
     for place, entry in enumerate(cast("list[object]", raw), start=1):
         item = _item_of(entry)
         if item is None:
-            return f"{path}: entry {place} needs string waypoint and subject and a list of paths"
+            return (
+                f"{path}: entry {place} needs string waypoint and subject, a list of paths and, "
+                "if given, a list of string cards"
+            )
         # ⚑ THE TRAILERS ARE THE TOOL'S (W1273): a body carrying either would have it twice.
         reason = (
             WAYPOINT_CHECK(item.waypoint) or SUBJECT_CHECK(item.subject) or BODY_CHECK(item.body)
