@@ -782,3 +782,66 @@
   claim  = {The program run is the resolved path, not the bare name looked up again by the start.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_hook_index.py -k test_the_path_git_was_resolved_to_is_the_one_started},
 }
+
+@misc{gatecheck-bepprobe-service-and-the-side-are-what-the-query-is-handed,
+  section = {bepprobe},
+  title  = {The query is asked for grpc-bes, host side, and its answer is the address},
+  claim  = {The query is asked for grpc-bes, host side, and its answer is the address.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bepprobe.py -k test_the_service_and_the_side_are_what_the_query_is_handed},
+}
+
+@misc{gatecheck-bepprobe-directory-that-cannot-answer-is-its-own-outcome,
+  section = {bepprobe},
+  title  = {A failure, non-JSON, a non-object or a wrong shape each come back as Unanswered, named},
+  claim  = {A failure, non-JSON, a non-object or a wrong shape each come back as Unanswered, named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bepprobe.py -k test_a_directory_that_cannot_answer_is_its_own_outcome},
+}
+
+@misc{gatecheck-bepprobe-absent-query-program-is-unanswered-not-a-crash,
+  section = {bepprobe},
+  title  = {A checkout that is not there is the directory failing to answer},
+  claim  = {A checkout that is not there is the directory failing to answer.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bepprobe.py -k test_an_absent_query_program_is_unanswered_not_a_crash},
+}
+
+@misc{gatecheck-bepprobe-query-that-times-out-is-unanswered,
+  section = {bepprobe},
+  title  = {The bound on the query is procrun's TimeoutExpired, and it too is the directory silent},
+  claim  = {The bound on the query is procrun's TimeoutExpired, and it too is the directory silent.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bepprobe.py -k test_a_query_that_times_out_is_unanswered},
+}
+
+@misc{gatecheck-bepprobe-listening-port-is-accepts-and-says-where-the-address-came-from,
+  section = {bepprobe},
+  title  = {A stated HOST:PORT that listens exits 0 and says it was stated on the command line},
+  claim  = {A stated HOST:PORT that listens exits 0 and says it was stated on the command line.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bepprobe.py -k test_a_listening_port_is_accepts_and_says_where_the_address_came_from},
+}
+
+@misc{gatecheck-bepprobe-closed-port-is-refused,
+  section = {bepprobe},
+  title  = {A port that was bound and closed exits 1: nothing is listening on it},
+  claim  = {A port that was bound and closed exits 1: nothing is listening on it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bepprobe.py -k test_a_closed_port_is_refused},
+}
+
+@misc{gatecheck-bepprobe-name-that-cannot-resolve-is-unreachable-not-refused,
+  section = {bepprobe},
+  title  = {Any other socket error exits 2 and says the route, not the listener, is the subject},
+  claim  = {Any other socket error exits 2 and says the route, not the listener, is the subject.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bepprobe.py -k test_a_name_that_cannot_resolve_is_unreachable_not_refused},
+}
+
+@misc{gatecheck-bepprobe-directory-address-is-the-one-probed-when-none-is-stated,
+  section = {bepprobe},
+  title  = {With no argument the probe asks the directory, then connects to what it answered},
+  claim  = {With no argument the probe asks the directory, then connects to what it answered.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bepprobe.py -k test_the_directory_address_is_the_one_probed_when_none_is_stated},
+}
+
+@misc{gatecheck-bepprobe-directory-that-cannot-answer-is-unmeasured-and-names-why,
+  section = {bepprobe},
+  title  = {With no argument and no answer the exit is 3, the reason is printed, never a refusal},
+  claim  = {With no argument and no answer the exit is 3, the reason is printed, never a refusal.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bepprobe.py -k test_a_directory_that_cannot_answer_is_unmeasured_and_names_why},
+}

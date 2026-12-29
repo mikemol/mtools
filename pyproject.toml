@@ -98,12 +98,8 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
     "subprocess-without-shell-equals-true",
     "suspicious-subprocess-import",
 ]
-# ⚑ ASKING LUTHEN'S ENDPOINT DIRECTORY IS HALF OF THE BEP PROBE'S JOB (the address is asked for at
-# probe time, never written here — its docstring says why). A fixed argv into a sibling checkout.
-"bep_probe.py" = [
-    "subprocess-without-shell-equals-true",
-    "suspicious-subprocess-import",
-]
+# ⚑ `bep_probe.py` HAS NO ENTRY (W4841): it is a launcher, and the directory query it used to run
+# through `subprocess` is `mikemol.gatecheck.bepprobe`, which starts it through `mikemol.procrun`.
 # ⚑ RUNNING THE VENV IS THE VENV CHECK'S WHOLE JOB (W341): it starts the interpreter, imports the
 # package, and runs each console script through /bin/sh, with argv lists built from paths.
 "venv_check.py" = [

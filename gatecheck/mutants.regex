@@ -59,3 +59,9 @@ src/mikemol/gatecheck/rungate.py|capture-ignores-the-directory|    done = captur
 src/mikemol/gatecheck/rungate.py|passthrough-captures-output|spawn\(cmd, cwd=cwd\)|spawn(cmd, cwd=cwd, output="discard")|def=run_passthrough
 
 src/mikemol/gatecheck/rungate.py|passthrough-reports-success|        return Outcome\(child\.wait\(\)\)|        return Outcome(0)|def=run_passthrough
+
+# bepprobe.py (W4841): the BEP probe names four outcomes and narrows the directory's answer.
+src/mikemol/gatecheck/bepprobe.py|a-refused-port-is-read-as-unreachable|        return REFUSED|        return UNREACHABLE|def=main
+src/mikemol/gatecheck/bepprobe.py|a-failed-query-is-read-as-an-answer|    if done.returncode != 0:|    if False:|def=directory_address
+src/mikemol/gatecheck/bepprobe.py|a-wrong-shape-answer-is-read-as-an-address|    if not isinstance\(host, str\) or not isinstance\(port, int\):|    if False:|def=directory_address
+src/mikemol/gatecheck/bepprobe.py|the-query-is-asked-without-the-side|\[\*query, SERVICE, "--side", "host"\]|[*query, SERVICE]|def=directory_address
