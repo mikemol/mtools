@@ -367,7 +367,6 @@ src/mikemol/pathsforward/foreign.py|root-ref-read-below-the-root|    repo_dir = 
 src/mikemol/pathsforward/regressions.py|vanished-retro-not-named|        if ident not in after:|        if False:|def=lost_retros
 src/mikemol/pathsforward/regressions.py|lost-finding-not-named|            if finding not in after\[ident\]|            if False|def=lost_retros
 src/mikemol/pathsforward/retros.py|superseded-retro-supersedable|    if taken:|    if False:|def=_supersede_refusals
-src/mikemol/pathsforward/retros.py|superseding-row-needs-no-handoff|    return handoff_refusals\(cast\("Json", handoff\)\)|    return []|def=_supersede_refusals
 src/mikemol/pathsforward/retros.py|a-failed-probe-is-never-asked-for-its-citation|            refused\.extend\(_citation_refusals\(handoff\)\)|            pass|def=handoff_refusals
 src/mikemol/pathsforward/retros.py|a-citation-may-carry-an-extra-key|        for key in sorted\(set\(fields\) - CITATION_KEYS\)|        for key in []|def=_citation_refusals
 src/mikemol/pathsforward/retros.py|a-boolean-line-is-a-line|    if not \(isinstance\(line, int\) and not isinstance\(line, bool\) and line > 0\):|    if not (isinstance(line, int) and line > 0):|def=_citation_refusals
@@ -545,3 +544,4 @@ src/mikemol/pathsforward/namespaces.py|the-prefix-cache-is-read-every-time|    i
 # flush before the rename is what lets a reader open the new file and read the whole body.
 src/mikemol/pathsforward/store.py|a-failed-write-leaves-its-temp|        temp\.unlink\(missing_ok=True\)|        pass|def=write_atomic
 src/mikemol/pathsforward/store.py|the-temp-is-renamed-unflushed|            fh\.flush\(\)|            pass|def=write_atomic
+src/mikemol/pathsforward/retros.py|a-new-retro-needs-no-handoff-shape|        refused\.extend\(handoff_refusals\(cast\("Json", handoff\)\)\)|        pass|def=retro_refusals

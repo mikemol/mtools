@@ -9198,3 +9198,41 @@
             operator.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_a_retro_with_no_handoff_key_and_a_dict_handoff_are_still_accepted},
 }
+
+@misc{pathsforward-retros-new-retro-whose-handoff-is-other-without-a-failed-probe-is-refused-by-field,
+  section = {retros},
+  title  = {W4920 arm 1: operator other needs self_probe executed-and-failed, and the refusal says so},
+  claim  = {W4920 arm 1: operator other needs self_probe executed-and-failed, and the refusal says
+            so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_a_new_retro_whose_handoff_is_other_without_a_failed_probe_is_refused_by_field},
+}
+
+@misc{pathsforward-retros-new-retro-whose-handoff-is-other-with-a-cited-failed-probe-is-accepted,
+  section = {retros},
+  title  = {W4920 arm 2: the probe and the record of its failed run are what admit an other handoff},
+  claim  = {W4920 arm 2: the probe and the record of its failed run are what admit an other handoff.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_a_new_retro_whose_handoff_is_other_with_a_cited_failed_probe_is_accepted},
+}
+
+@misc{pathsforward-retros-new-retro-whose-handoff-is-self-needs-no-probe-but-its-instrument-and-channel,
+  section = {retros},
+  title  = {W4920 arm 3: self carries no self_probe, and an instrument and a channel are still slots},
+  claim  = {W4920 arm 3: self carries no self_probe, and an instrument and a channel are still
+            slots.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_a_new_retro_whose_handoff_is_self_needs_no_probe_but_its_instrument_and_channel},
+}
+
+@misc{pathsforward-retros-new-retro-and-a-supersede-with-the-same-handoff-get-the-same-verdict,
+  section = {retros},
+  title  = {W4920: one admission, one predicate, over every case of nemik's shared handoff fixture},
+  claim  = {W4920: one admission, one predicate, over every case of nemik's shared handoff fixture.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_a_new_retro_and_a_supersede_with_the_same_handoff_get_the_same_verdict},
+}
+
+@misc{pathsforward-retros-superseding-rows-handoff-refusal-is-said-once-by-the-one-predicate,
+  section = {retros},
+  title  = {W4920: the handoff shape is judged in retro_refusals alone, so a supersede names it once},
+  claim  = {W4920: the handoff shape is judged in retro_refusals alone, so a supersede names it
+            once.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_a_superseding_rows_handoff_refusal_is_said_once_by_the_one_predicate},
+}

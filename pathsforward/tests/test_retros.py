@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -89,9 +90,10 @@ def test_a_finding_key_the_printer_never_shows_is_refused_by_name_and_stores_not
 def test_the_layer_and_the_handoff_operator_are_held_to_their_vocabularies() -> None:
     """The layers run memory to gate; the handoff operator is self or other."""
     cause: Json = {"trigger": "a gate stalled", "root": "a leaked descriptor", "findings": []}
-    good: Json = {"enforcement_layer": "gate", "handoff": {"operator": "self"}, **cause}
+    good: Json = {"enforcement_layer": "gate", "handoff": _HANDOFF, **cause}
     assert retros.retro_refusals(good) == []
-    both: Json = {"enforcement_layer": "vibes", "handoff": {"operator": "us"}, **cause}
+    odd: Json = {**_HANDOFF, "operator": "us"}
+    both: Json = {"enforcement_layer": "vibes", "handoff": odd, **cause}
     assert len(retros.retro_refusals(both)) == len(["layer", "operator"])
 
 
@@ -105,12 +107,14 @@ def test_a_handoff_that_is_present_and_not_a_block_is_refused_by_name(handoff: o
 
 
 def test_a_retro_with_no_handoff_key_and_a_dict_handoff_are_still_accepted() -> None:
-    """W4816 controls: an absent key stays accepted (524 on record), a dict goes by its operator."""
+    """W4816 controls: an absent key stays accepted (524 on record), a dict goes by its shape."""
     cause: Json = {"trigger": "a gate stalled", "root": "a leaked descriptor", "findings": []}
     assert retros.retro_refusals(cause) == []
-    assert retros.retro_refusals({"handoff": {"operator": "other"}, **cause}) == []
+    assert retros.retro_refusals({"handoff": _HANDOFF, **cause}) == []
     assert retros.retro_refusals({"handoff": {}, **cause}) == [
-        f"handoff operator is not one of {', '.join(retros.OPERATORS)}"
+        "handoff has no instrument",
+        "handoff has no channel",
+        f"handoff operator is not one of {', '.join(retros.OPERATORS)}",
     ]
 
 
@@ -252,6 +256,71 @@ def test_a_citation_on_a_self_handoff_is_ignored_even_when_malformed() -> None:
     """The operator self carries no probe, so nothing about a stray citation is judged."""
     handoff = {**_HANDOFF, "probe_citation": {"record": "x", "line": -1, "extra": 1}}
     assert retros.handoff_refusals(handoff) == []
+
+
+_BARE: Json = {"findings": []}
+_CITED: Json = {**_OTHER, "probe_citation": {"record": _RECORD, "line": 9}}
+
+
+def test_a_new_retro_whose_handoff_is_other_without_a_failed_probe_is_refused_by_field() -> None:
+    """W4920 arm 1: operator other needs self_probe executed-and-failed, and the refusal says so."""
+    weak = {**_HANDOFF, "operator": "other"}
+    [said] = retros.retro_refusals({**_BARE, "handoff": weak})
+    assert "self_probe" in said
+    tried = {**weak, "self_probe": "not tried"}
+    [again] = retros.retro_refusals({**_BARE, "handoff": tried})
+    assert "self_probe" in again
+
+
+def test_a_new_retro_whose_handoff_is_other_with_a_cited_failed_probe_is_accepted() -> None:
+    """W4920 arm 2: the probe and the record of its failed run are what admit an other handoff."""
+    assert retros.retro_refusals({**_BARE, "handoff": _CITED}) == []
+    [uncited] = retros.retro_refusals({**_BARE, "handoff": _OTHER})
+    assert "probe_citation" in uncited
+
+
+def test_a_new_retro_whose_handoff_is_self_needs_no_probe_but_its_instrument_and_channel() -> None:
+    """W4920 arm 3: self carries no self_probe, and an instrument and a channel are still slots."""
+    assert retros.retro_refusals({**_BARE, "handoff": _HANDOFF}) == []
+    no_channel = {key: value for key, value in _HANDOFF.items() if key != "channel"}
+    assert retros.retro_refusals({**_BARE, "handoff": no_channel}) == ["handoff has no channel"]
+    no_instrument = {key: value for key, value in _HANDOFF.items() if key != "instrument"}
+    assert retros.retro_refusals({**_BARE, "handoff": no_instrument}) == [
+        "handoff has no instrument"
+    ]
+
+
+def _said(doc: Json, row: Json) -> str:
+    # What adding `row` to `doc` says: the empty string when it is admitted.
+    try:
+        retros.add_retro(doc, "mtools", row)
+    except ValueError as refused:
+        return str(refused)
+    return ""
+
+
+def test_a_new_retro_and_a_supersede_with_the_same_handoff_get_the_same_verdict() -> None:
+    """W4920: one admission, one predicate, over every case of nemik's shared handoff fixture."""
+    cases = cast("list[Json]", _fixture("retro-handoff-blocks.json")["cases"])
+    base: Json = {"waypoints": []}
+    first = retros.add_retro(base, "mtools", {"trigger": "t", "findings": []})
+    for case in cases:
+        handoff = cast("Json", case["handoff"])
+        wanted = "; ".join(retros.handoff_refusals(handoff))
+        fresh = copy.deepcopy(base)
+        assert _said(fresh, {**_BARE, "handoff": handoff}) == wanted, case["name"]
+        later = copy.deepcopy(base)
+        row = {**_BARE, "supersedes": first, "handoff": handoff}
+        assert _said(later, row) == wanted, case["name"]
+
+
+def test_a_superseding_rows_handoff_refusal_is_said_once_by_the_one_predicate() -> None:
+    """W4920: the handoff shape is judged in retro_refusals alone, so a supersede names it once."""
+    doc: Json = {"waypoints": []}
+    first = retros.add_retro(doc, "mtools", {"trigger": "t", "findings": []})
+    row = {**_BARE, "supersedes": first, "handoff": {**_HANDOFF, "operator": "other"}}
+    said = _said(doc, row)
+    assert said.count("needs self_probe") == 1
 
 
 def test_a_superseding_row_failing_the_handoff_shape_is_refused_and_changes_nothing() -> None:

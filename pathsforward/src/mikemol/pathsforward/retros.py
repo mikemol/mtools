@@ -154,8 +154,9 @@ def retro_refusals(retro: Json) -> list[str]:
     Returns:
         the refusals, empty when the record has a findings list and only schema keys, the layer
         and handoff operator are in their vocabularies, a handoff that is present is a block
-        (W4816), a reviewed record (one with a layer) has a trigger and a distinct root, no delta
-        or cause blames a person, and every finding passes `finding_refusals`.
+        (W4816) that passes `handoff_refusals` as a superseding row's does (W4920), a reviewed
+        record (one with a layer) has a trigger and a distinct root, no delta or cause blames a
+        person, and every finding passes `finding_refusals`.
 
     """
     refused = _shape_refusals(retro) + _blame_refusals(retro)
@@ -166,8 +167,7 @@ def retro_refusals(retro: Json) -> list[str]:
         refused.append(f"enforcement_layer {layer!r} is not one of {', '.join(LAYERS)}")
     handoff = retro.get("handoff")
     if isinstance(handoff, dict):
-        if cast("Json", handoff).get("operator") not in OPERATORS:
-            refused.append(f"handoff operator is not one of {', '.join(OPERATORS)}")
+        refused.extend(handoff_refusals(cast("Json", handoff)))
     elif "handoff" in retro:
         refused.append(f"handoff is not a block: {HANDOFF_SHAPE}")
     findings = retro.get("findings")
@@ -379,10 +379,10 @@ def _supersede_refusals(doc: Json, repo: str, retro: Json) -> list[str]:
     taken = [str(row.get("id")) for row in rows if row.get("supersedes") == target]
     if taken:
         return [f"supersedes {target}: already superseded by {taken[0]}"]
-    handoff = retro.get("handoff")
-    if not isinstance(handoff, dict):
+    # The block's shape is `retro_refusals`' (W4920): a new retro and a supersede run one predicate.
+    if not isinstance(retro.get("handoff"), dict):
         return ["a superseding row has no handoff block"]
-    return handoff_refusals(cast("Json", handoff))
+    return []
 
 
 def add_retro(doc: Json, repo: str, retro: Json) -> str:
