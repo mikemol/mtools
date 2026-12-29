@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import ast
 import concurrent.futures
+import contextlib
 import json
 import os
 import pathlib
@@ -22,6 +23,7 @@ import signal
 import subprocess
 import sys
 import threading
+from typing import TYPE_CHECKING
 
 import mutants_gen
 import mutate_runner
@@ -29,7 +31,41 @@ import pytest
 from mikemol.mutation.declarations import Declared
 from mikemol.mutation.regexop import RegexSpec
 
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
 _MUTANT = "raise AssertionError('mutant')"
+
+
+def _started_groups() -> list[int]:
+    """List the process groups this test process started: its children, each its own session.
+
+    Returns:
+        the pid of every live child of this process, read from /proc, which is also the process
+        group id of each one the runner started (its suite runs in a session of its own).
+
+    """
+    found: list[int] = []
+    for children in pathlib.Path("/proc/self/task").glob("*/children"):
+        found.extend(int(pid) for pid in children.read_text(encoding="utf-8").split())
+    return found
+
+
+@pytest.fixture()
+def reaped() -> Iterator[None]:
+    """End, when the test is over, every suite the runner started for it (W4901).
+
+    ⚑ A TEST THAT RUNS THE RUNNER ON A WORKER THREAD CAN LEAVE ITS SUITE BEHIND. A planted mutant
+    that drops the runner's own CPU cap or patience leaves the suite unbounded by construction: the
+    test's join fails it (the mutant is killed) and nothing kills the child, which runs in a session
+    of its own, so six spinning suites outlived the run that planted them (github:W523). The group
+    is killed here whichever way the test ended, and a group already gone is no error.
+    """
+    yield
+    for group in _started_groups():
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(group, signal.SIGKILL)
+
 
 _TWO_CLASSES = """\
 class First:
@@ -241,6 +277,7 @@ def test_waits_for_f() -> None:
 """
 
 
+@pytest.mark.usefixtures("reaped")
 def test_a_mutant_that_makes_a_wait_unbounded_is_killed_as_hung(
     tmp_path: pathlib.Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -287,6 +324,7 @@ def test_spins_for_f() -> None:
 """
 
 
+@pytest.mark.usefixtures("reaped")
 def test_a_mutant_that_turns_the_wait_into_a_busy_loop_is_killed_by_the_cpu_limit(
     tmp_path: pathlib.Path,
     monkeypatch: pytest.MonkeyPatch,

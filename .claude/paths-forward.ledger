@@ -14125,3 +14125,16 @@
 2026-12-29T09:02:18Z  status W4816 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-29T09:02:22Z  status W4913 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-29T09:02:27Z  status W4914 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T10:31:51Z  status W4899 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T10:31:51Z  status W4900 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T10:31:51Z  status W4907 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T10:31:55Z  status W4903 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T10:31:55Z  status W4904 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T10:31:58Z  status W4816 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T10:32:02Z  status W4913 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T10:32:07Z  status W4914 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T10:32:17Z  interrupt W4916 minted    -         "Collapse plant row P4c into P4b in the worktreereap remove table with a tombstone and move its citation, since both run one plant"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4914
+2026-12-29T10:32:21Z  interrupt W4917 minted    -         "The worktreereap remove run test imports the plant table's blob pin instead of holding a second copy, so the next edit of the device moves one line"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4914
+2026-12-29T10:37:09Z  status W4841 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T12:13:52Z  interrupt W4918 minted    -         "The cheap phase loads exactly the support set the mutation sites load: the hooks suite also runs with no conftest, and the generator stages none either"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4911
+2026-12-29T12:36:57Z  interrupt W4919 minted    -         "mikemol-watchdog --status prints one JSON line (alive with pid, dead with why, unreadable with why) and exits by state, so luthen stops reading private files"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4795
