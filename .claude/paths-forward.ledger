@@ -14076,3 +14076,52 @@
 2026-12-29T04:55:17Z  interrupt W4907 minted    -         "round_retro.cause says a stacked card was marked working after the round was published, with the seconds, not that the queue does not say why"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4900
 2026-12-29T04:55:26Z  status W4907 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-29T05:05:25Z  interrupt W4908 minted    -         "The lander names the entry that changed a generator's inputs when a follow-the-graph check refuses on files the stack does not carry"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4650
+2026-12-29T05:50:49Z  status W4185 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T05:50:49Z  status W4272 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T05:50:54Z  status W4896 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T05:51:10Z  status W4185 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T05:51:56Z  interrupt W4909 minted    -         "A tracked cut-tip check runs every generator check the pre-commit names on a stack entry's own archived tree and prints one verdict line per check"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4908
+2026-12-29T06:04:57Z  interrupt W4910 minted    -         "The writer's status ledger line names the blockers and a change of blocked_on on a card that stays blocked writes a line of its own"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:25:34Z  status W4905 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:28:48Z  status W4899 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:28:52Z  status W4903 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:28:56Z  status W4816 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:29:04Z  status W4899 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:29:07Z  status W4903 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:29:11Z  status W4816 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:32:19Z  interrupt W4911 minted    -         "--check-guards' pace line reads a missing pace file as no refusal while the submit's guard refuses, so a pre-check disagrees with what it predicts"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4382
+2026-12-29T06:36:14Z  interrupt W4912 minted    -         "ratchet_pace.falls credits a fall only net of a rise in a sibling baseline the repo declares paired with it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4778
+2026-12-29T06:38:31Z  interrupt W4913 minted    -         "fence's cli names Args, report_ratchet and sweep_payload are public and tests/test_cli.py's import-private-name exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4911
+2026-12-29T06:47:50Z  status W4913 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:50:54Z  status W4899 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:51:00Z  status W4903 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:51:05Z  status W4816 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:51:10Z  status W4913 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T06:51:31Z  status W4911 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T07:10:01Z  status W4912 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T07:14:46Z  status W4901 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T07:45:57Z  status W4899 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T07:46:01Z  status W4903 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T07:46:05Z  status W4816 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T07:46:09Z  status W4913 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T08:42:51Z  interrupt W4914 minted    -         "Name the cause of the ERRORED worktreereap every-class-saved cell in hooks mutants_513 from three isolated runs on the F3 tip, fence cgroup memory.events read after each"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4913
+2026-12-29T08:43:08Z  status W4913 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T08:43:13Z  status W4899 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T08:43:16Z  status W4903 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T08:43:20Z  status W4816 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T08:43:36Z  status W4914 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T08:49:02Z  interrupt W4915 minted    -         "Before a submit, list this session's own live processes by background task id and stop or name each, so nothing of mine runs into a gate unseen"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4914
+2026-12-29T09:00:37Z  status W4899 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:00:42Z  status W4903 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:00:46Z  status W4816 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:00:51Z  status W4913 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:01:00Z  status W4899 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:01:05Z  status W4903 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:01:10Z  status W4816 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:01:15Z  status W4913 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:01:19Z  status W4914 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:02:10Z  status W4899 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:02:14Z  status W4903 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:02:18Z  status W4816 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:02:22Z  status W4913 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-29T09:02:27Z  status W4914 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

@@ -35,7 +35,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
-PINNED_BLOB: Final = "8f840ae84a54b05322d17da40529a40a6efc52bf"
+PINNED_BLOB: Final = "87b36d5e28ea0285297f59d5a311b10e624f7e51"
 
 KILLED: Final = "KILLED"
 SURVIVED: Final = "SURVIVED"
@@ -76,15 +76,15 @@ _HOLD_SPIN: Final = (
     "        while not (signalled := {fileno for fileno, _event in poller.poll(0)}):\n"
     "            os.sched_yield()\n"
 )
-_STRAGGLER: Final = '_STRAGGLER = "(sleep 3001 < /dev/null > /dev/null 2>&1 &)\\n"'
-_STRAGGLER_SETSID: Final = _STRAGGLER.replace("(sleep", "(setsid sleep")
-_STRAGGLER_FAMILY: Final = (
-    "_STRAGGLER = \"(sh -c 'sleep 3001 & wait' < /dev/null > /dev/null 2>&1 &)\\n\""
+_STRAGGLER: Final = (
+    '    "(sh -c \'echo up > \\"{up}\\"; exec sleep 3001 < /dev/null > /dev/null 2>&1\' &)"\n'
 )
-_STRAGGLER_FORCED: Final = (
-    "_STRAGGLER = \"(sh -c 'sleep 3001 & : > .git/s.started; wait' "
-    "< /dev/null > /dev/null 2>&1 &)\\n"
-    'while [ ! -e .git/s.started ]; do :; done\\n"'
+_STRAGGLER_SETSID: Final = _STRAGGLER.replace("(sh -c", "(setsid sh -c")
+# ⚑ THE CHILD OF ITS OWN IS FORCED BY THE LINE'S OWN BARRIER (W4914): the shell writes `up` after
+# the fork of its child, and the hook reads it before it signals ready, so the older forced form
+# (a marker file and a spin in the hook) is the base line's own mechanism now and is not planted.
+_STRAGGLER_FAMILY: Final = (
+    '    "(sh -c \'sleep 3001 < /dev/null > /dev/null 2>&1 & echo up > \\"{up}\\"; wait\' &)"\n'
 )
 _SUBREAPER: Final = "        _set_subreaper(1)\n        self.root"
 _COMMIT_ONE: Final = '        git(root, "commit", "-m", "one")\n        held'
@@ -208,7 +208,7 @@ ROWS: Final = (
     Row(
         "P4c straggler with a child of its own, forced",
         KILLED,
-        ((_STRAGGLER, _STRAGGLER_FORCED),),
+        ((_STRAGGLER, _STRAGGLER_FAMILY),),
         cited=True,
     ),
     Row(

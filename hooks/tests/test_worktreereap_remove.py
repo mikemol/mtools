@@ -594,7 +594,18 @@ _HOOK = (
     "{after}"
     "exit 1\n"
 )
-_STRAGGLER = "(sleep 3001 < /dev/null > /dev/null 2>&1 &)\n"
+# ⚑ EACH HOOK LINE WAITS FOR THE PROCESS IT PLANTS TO EXIST (W4914): the line is started in the
+# background and the hook signals ready at once, so on a busy host the sweep's last scan could come
+# before the shell had forked the sleeper (or its child), and the sweep found fewer processes than
+# the test counts. The planted shell writes `up` to a fifo AFTER its fork returned, and the hook
+# reads it before it signals ready, so ready means the family exists: an event, no clock. The
+# fifo is the barrier's own (`{up}`, filled by `_barrier`), opened read-write so no open blocks.
+_UP = "{up}"
+_STRAGGLER = (
+    "(sh -c 'echo up > \"{up}\"; exec sleep 3001 < /dev/null > /dev/null 2>&1' &)"
+    " > /dev/null 2>&1\n"
+    'read up <> "{up}"\n'
+)
 _PR_SET_CHILD_SUBREAPER = 36
 _SYS_PIDFD_OPEN = 434
 _AFTER_COMM = 2
@@ -633,11 +644,15 @@ def _barrier(root: Path, tmp_path: Path, extra: str, after: str = "") -> tuple[i
     _setup_git(root, "config", "gc.autoPackLimit", "1")
     _setup_git(root, "config", "maintenance.strategy", "gc")
     ready, gate, mark = tmp_path / "ready.fifo", tmp_path / "gate.fifo", tmp_path / "first.mark"
+    up = tmp_path / "up.fifo"
     os.mkfifo(ready)
     os.mkfifo(gate)
+    os.mkfifo(up)
     hook = root / ".git" / "hooks" / "pre-auto-gc"
     hook.parent.mkdir(exist_ok=True)
-    text = _HOOK.format(mark=mark, ready=ready, gate=gate, extra=extra, after=after)
+    text = _HOOK.format(
+        mark=mark, ready=ready, gate=gate, extra=extra.replace(_UP, str(up)), after=after
+    )
     hook.write_text(text, encoding="utf-8")
     hook.chmod(_EXECUTABLE)
     return os.open(gate, os.O_RDWR), os.open(ready, os.O_RDONLY | os.O_NONBLOCK)
@@ -960,7 +975,11 @@ class _Device:
         return left
 
 
-_FAMILY = '(sh -c "sleep 3002 < /dev/null > /dev/null 2>&1 & exec sleep 3001" &) > /dev/null 2>&1\n'
+_FAMILY = (
+    "(sh -c 'sleep 3002 < /dev/null > /dev/null 2>&1 & echo up > \"{up}\"; exec sleep 3001' &)"
+    " > /dev/null 2>&1\n"
+    'read up <> "{up}"\n'
+)
 
 
 def _forced_copy(
