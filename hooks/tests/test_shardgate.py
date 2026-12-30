@@ -4,6 +4,7 @@
 
 from pathlib import Path
 
+import pytest
 from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import commit_span, shardgate, stacksnap
@@ -365,3 +366,127 @@ def test_a_new_target_carries_the_smallest_removed_value_not_the_largest(tmp_pat
     said = present(said)
     Having(said).contains("shards of c from 10 to 20 (carries the smallest removed value)")
     That(_judged(tmp_path, "a/BUILD.bazel", old, _build_of({"c": 10}))).is_same(None)
+
+
+# ⚑⚑ W4962: NO READING IS SAID, NEVER REFUSED. A repo whose gates sent no per-target CPU printed the
+# same `no refusal` as one whose grids were read and fine; the gap is its own word.
+
+_THREE_DAYS_ON = 1000.0 + 72 * 3600
+
+
+def _clock() -> float:
+    return _THREE_DAYS_ON
+
+
+def _answers(newest: str) -> shardgate.Run:
+    # The store holds no sample in the window and answers the wide query with `newest`.
+    def run(argv: list[str], _cwd: Path) -> tuple[int, str]:
+        if argv[0] == "git":
+            return 0, f"{int(_BUILD_BEFORE)}\n"
+        return 0, newest if f"[{shardgate.WIDE}]" in argv[-1] else ""
+
+    return run
+
+
+def _silent(_argv: list[str], _cwd: Path) -> tuple[int, str]:
+    return 1, ""
+
+
+def test_a_touched_grid_with_no_sample_is_said_with_the_age_of_the_newest_and_not_refused(
+    tmp_path: Path,
+) -> None:
+    """The nemik case: the window holds nothing for the dist, an older sample is 72 hours old."""
+    root, stack = _stack(tmp_path)
+    run = _answers(_SAMPLE % (_SHARD, "1000"))
+    said = shardgate.judge(root, stack, _ENV, run, _clock)
+    That(said.refusal).equals("")
+    That(said.gap).equals("no reading (repo, newest 72 h): hooks has no sample in the last 3d")
+    That(shardgate.refusal(root, stack, _ENV, run)).is_same(None)
+
+
+def test_a_repo_with_no_sample_in_the_wide_range_either_says_so() -> None:
+    """With no newest sample the age is the absence, in the wide range's own name."""
+    That(shardgate.gap_line("r", ["a", "b"], {}, 0.0)).equals(
+        "no reading (r, newest none in 30d): a, b has no sample in the last 3d"
+    )
+    That(shardgate.gap_line("r", [], {"t": 1.0}, 0.0)).equals("")
+
+
+def test_a_dist_the_store_has_a_sample_for_is_not_named(tmp_path: Path) -> None:
+    """The control: the store answers a hooks shard, so hooks is read and no gap is said."""
+    root, stack = _stack(tmp_path)
+    said = shardgate.judge(root, stack, _ENV, _store, _clock)
+    That(said.gap).equals("")
+    needed(said.refusal)
+
+
+def test_a_store_that_does_not_answer_says_so_and_refuses_nothing(tmp_path: Path) -> None:
+    """A reader and a store are named and the query fails: the store is what did not answer."""
+    root, stack = _stack(tmp_path)
+    expected = "no reading (repo, the store did not answer): hooks"
+    That(shardgate.judge(root, stack, _ENV, _silent, _clock)).equals(shardgate.Judged("", expected))
+
+
+def test_no_store_named_is_said_as_that_and_not_as_a_store_that_did_not_answer(
+    tmp_path: Path,
+) -> None:
+    """W4962 (host review): a reader and no endpoint is the environment's gap, not Victoria's."""
+    root, stack = _stack(tmp_path)
+    bare = {commit_span.BIN_ENV: "/opt/x"}
+    said = shardgate.judge(root, stack, bare, _silent, _clock)
+    That(said).equals(shardgate.Judged("", "no reading (repo, no store named): hooks"))
+
+
+def test_no_reader_is_said_as_that(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A store named and no `mikemol-otlp` anywhere (env, PATH, the checkout under HOME)."""
+    monkeypatch.setenv("HOME", str(tmp_path / "nohome"))
+    monkeypatch.setenv("PATH", "")
+    root, stack = _stack(tmp_path)
+    env = {commit_span.ENDPOINTS_ENV: "/host/e.json"}
+    said = shardgate.judge(root, stack, env, _silent, _clock)
+    That(said).equals(shardgate.Judged("", "no reading (repo, no mikemol-otlp): hooks"))
+
+
+def _rebuilt(argv: list[str], cwd: Path) -> tuple[int, str]:
+    # Every sample is the one `_store` answers, at 2000; the BUILD file changed at 3000, after it.
+    if argv[0] == "git":
+        return 0, f"{int(_BUILD_AFTER)}\n"
+    return _store(argv, cwd)
+
+
+def test_a_dist_whose_only_samples_predate_its_build_change_is_said_and_not_judged(
+    tmp_path: Path,
+) -> None:
+    """W4962 (host review): findings skips such a reading, so it must not count as one seen."""
+    root, stack = _stack(tmp_path)
+    said = shardgate.judge(root, stack, _ENV, _rebuilt, _clock)
+    stale = "no reading (repo): hooks has only samples older than its BUILD file's last change"
+    That(said).equals(shardgate.Judged("", stale))
+    That(shardgate.stale_line("r", [])).equals("")
+
+
+def test_a_dist_with_no_sharded_grid_or_a_carried_build_file_has_nothing_to_read(
+    tmp_path: Path,
+) -> None:
+    """A touched dist with no BUILD grid, and a repair that carries its own BUILD, say nothing."""
+    root, _ = _stack(tmp_path)
+    run = _answers("")
+    plain = _stack_of(tmp_path, "docs/x.txt", "pathsforward/src/a.py")
+    That(shardgate.judge(root, plain, _ENV, run, _clock).gap).equals("")
+    repair = _stack_of(tmp_path, "hooks/src/a.py", "hooks/BUILD.bazel")
+    That(shardgate.judge(root, repair, _ENV, run, _clock).gap).equals("")
+    That(shardgate.judge(root, repair, _ENV, _silent, _clock).gap).equals("")
+
+
+def test_the_unread_dists_are_those_with_no_label_in_the_readings() -> None:
+    """A label of another dist, or of a target that is not a mutants shard, reads no dist."""
+    read = {"//a:mutants_0": (1.0, 2.0), "//b:other_0": (1.0, 2.0)}
+    That(shardgate.unread(["a", "b", "c"], read, _unknown_build)).equals((["b", "c"], []))
+
+
+def test_a_dist_is_stale_when_its_newest_sample_is_not_after_its_build_change() -> None:
+    """The edge is `findings`' own: a sample at the change time is not after it, so not read."""
+    read = {"//a:mutants_0": (1.0, 2.0), "//d:mutants_1": (1.0, 5.0), "//e:mutants_1": (1.0, 5.0)}
+    changed = {"a": 1.0, "d": 9.0, "e": 5.0}
+    got = shardgate.unread(["a", "d", "e"], read, changed.get)
+    That(got).equals(([], ["d", "e"]))

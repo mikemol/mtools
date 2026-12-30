@@ -172,8 +172,8 @@ src/mikemol/hooks/new_dist.py|install-count-not-bumped|int\(count\.group\(1\)\) 
 src/mikemol/hooks/commitprogress.py|looks-override-ignored|raw\.isdecimal\(\) and int\(raw\) > 0 else|False else|def=looks_from
 src/mikemol/hooks/commitprogress.py|zero-looks-means-no-bound|int\(raw\) > 0|int(raw) >= 0|def=looks_from
 src/mikemol/hooks/commitprogress.py|period-override-ignored|    return value if value > 0 else DEFAULT_PERIOD_S|    return DEFAULT_PERIOD_S|def=period_from
-src/mikemol/hooks/shardgate.py|carried-build-file-not-excused|    carried = \{path\.removesuffix\("/BUILD\.bazel"\) for path in paths if path\.endswith\("/BUILD\.bazel"\)\}|    carried = set()|def=refusal
-src/mikemol/hooks/shardgate.py|every-build-file-excuses-every-dist|    dists = \[dist for dist in dists_of\(paths\) if dist not in carried\]|    dists = []|def=refusal
+src/mikemol/hooks/shardgate.py|carried-build-file-not-excused|    carried = \{path\.removesuffix\("/BUILD\.bazel"\) for path in paths if path\.endswith\("/BUILD\.bazel"\)\}|    carried = set()|def=_touched
+src/mikemol/hooks/shardgate.py|every-build-file-excuses-every-dist|    dists = \[dist for dist in dists_of\(paths\) if dist not in carried\]|    dists = []|def=_touched
 src/mikemol/hooks/gateclass.py|no-history-read-as-new|    if not window:|    if False:|def=classify
 src/mikemol/hooks/gateclass.py|never-failed-not-recognised|    if failures == 0:|    if False:|def=classify
 src/mikemol/hooks/gateclass.py|every-red-round-read-as-intermittent|    return BROKEN if failures == len\(window\) else INTERMITTENT|    return INTERMITTENT|def=classify
@@ -341,9 +341,9 @@ src/mikemol/hooks/gatejobs.py|explain-misstates-the-build-width|gate build jobs=
 src/mikemol/hooks/gatejobs.py|cpu-count-ignores-the-affinity-mask|os\.process_cpu_count\(\)|os.cpu_count()|def=main
 # W4382: the pre-submit check reads the guards over the frozen snapshot, as a submit does.
 src/mikemol/hooks/guardcheck.py|snapshot-not-named-to-the-guards|held = \{\*\*env, SNAP_ENV: str\(snap\)\}|held = {**env}|def=verdicts
-src/mikemol/hooks/guardcheck.py|shard-never-read|clear=pace is None and shard is None|clear=pace is None|def=verdicts
+src/mikemol/hooks/guardcheck.py|shard-never-read|clear=pace is None and not shard\.refusal and cards\.clear|clear=pace is None|def=verdicts
 src/mikemol/hooks/guardcheck.py|unreadable-stack-reads-clear|Verdicts\(\(f"stack: \{items\}",\), clear=False\)|Verdicts((f"stack: {items}",), clear=True)|def=verdicts
-src/mikemol/hooks/guardcheck.py|cards-never-make-a-stack-unclear|clear=pace is None and shard is None and cards\.clear|clear=pace is None and shard is None|def=verdicts
+src/mikemol/hooks/guardcheck.py|cards-never-make-a-stack-unclear|clear=pace is None and not shard\.refusal and cards\.clear|clear=pace is None and not shard.refusal|def=verdicts
 src/mikemol/hooks/stackcards.py|unreadable-queue-folded-into-missing|    except FileNotFoundError:|    except OSError:|def=read_queue
 src/mikemol/hooks/stackcards.py|unreadable-queue-reported-clear|\{queue\.error\}", clear=False\)|{queue.error}", clear=True)|def=report
 src/mikemol/hooks/guardcheck.py|pace-line-hides-the-refusal|f"pace: \{pace or NONE\}"|f"pace: {NONE}"|def=verdicts
@@ -859,7 +859,7 @@ src/mikemol/hooks/stackland.py|unnamed-tip-crashes|    return \(found\.group\(1\
 src/mikemol/hooks/traindrive.py|prefix-lands-with-the-whole-chains-stamps|    if ends\[-1\] < len\(rnd\.stack\.commits\):|    if False:|def=_land_prefix
 src/mikemol/hooks/shardgate.py|stale-reading-judged|        current = dist in dists and \(changed is None or at > changed\)|        current = dist in dists and (changed is None or at < changed)|def=findings
 src/mikemol/hooks/shardgate.py|under-half-named|        if not budget or not shards or cpu <= FRACTION \* budget:|        if not budget or not shards:|def=findings
-src/mikemol/hooks/shardgate.py|failed-store-query-refuses|    if cpu_status != 0 or time_status != 0:|    if False:|def=refusal
+src/mikemol/hooks/shardgate.py|failed-store-query-refuses|    if cpu_status != 0 or time_status != 0:|    if False:|def=_stored
 src/mikemol/hooks/commit_kata.py|shard-check-not-called|        or _shard_refusal\(root, stack_file, env\)|        or None|def=submit_problem
 src/mikemol/hooks/pyratchet.py|rise-exits-clean|        return EXIT_RISE, \[head, \*worse\]|        return 0, [head, *worse]|def=verdict
 src/mikemol/hooks/pycheck_ratchet.py|one-missing-baseline-judges-the-other|if ruff_base is None or mypy_base is None:|if ruff_base is None and mypy_base is None:|def=ratchet
@@ -1566,3 +1566,18 @@ src/mikemol/hooks/ratchet_pace.py|the-trains-fall-check-is-not-handed-the-stacks
 src/mikemol/hooks/nemik_refresh.py|the-interpreters-bin-is-not-searched-for-the-reader-or-fence|    if is_runnable\(beside\):|    if False:|def=_locate
 src/mikemol/hooks/nemik_refresh.py|the-interpreters-bin-is-searched-by-the-env-name|    beside = Path\(sys\.executable\)\.parent / program|    beside = Path(sys.executable).parent / env_name|def=_locate
 src/mikemol/hooks/inbound_asks.py|the-interpreters-bin-is-not-searched-for-the-reader|    if beside\.is_file\(\) and os\.access\(beside, os\.X_OK\):|    if False:|def=find_reader
+src/mikemol/hooks/shardgate.py|a-gap-is-a-refusal|\(raises, \*found\) if line\), gap\)|(raises, *found, gap) if line), gap)|def=judge
+src/mikemol/hooks/shardgate.py|a-missing-grid-is-not-said|    gap = _gap\(root, program, unseen, timing\) if unseen\[0\] or unseen\[1\] else ""|    gap = ""|def=_read_stored
+src/mikemol/hooks/shardgate.py|a-grid-with-a-sample-is-unread|    absent = sorted\(dist for dist in owed if dist not in times\)|    absent = sorted(dist for dist in owed if dist in times)|def=unread
+src/mikemol/hooks/shardgate.py|the-age-is-not-in-hours|\) / 3600:|) / 60:|def=gap_line
+src/mikemol/hooks/shardgate.py|an-empty-wide-range-has-an-age|if newest else f"none in \{WIDE\}"|if True else f"none in {WIDE}"|def=gap_line
+src/mikemol/hooks/shardgate.py|an-unanswering-store-names-an-empty-gap|    if not missing:|    if False:|def=silent_line
+src/mikemol/hooks/shardgate.py|a-dist-with-no-grid-is-owed-a-reading|if parsed_targets\(text_of\(dist\) or ""\)\]|if True]|def=_touched
+src/mikemol/hooks/shardgate.py|a-stale-reading-counts-as-read|        and max\(times\[dist\]\) <= changed|        and False|def=unread
+src/mikemol/hooks/shardgate.py|a-sample-at-the-change-time-is-read|        and max\(times\[dist\]\) <= changed|        and max(times[dist]) < changed|def=unread
+src/mikemol/hooks/shardgate.py|the-stale-line-is-not-said|    if stale:|    if False:|def=_gap
+src/mikemol/hooks/shardgate.py|an-absent-dist-is-not-said|    if absent:|    if False:|def=_gap
+src/mikemol/hooks/shardgate.py|no-store-named-is-an-unanswering-store|        return Judged\(raises, silent_line\(root\.name, owed, NO_STORE\)\)|        return Judged(raises, silent_line(root.name, owed, NO_ANSWER))|def=judge
+src/mikemol/hooks/shardgate.py|no-reader-is-no-store-named|        return Judged\(raises, silent_line\(root\.name, owed, NO_READER\)\)|        return Judged(raises, silent_line(root.name, owed, NO_STORE))|def=judge
+src/mikemol/hooks/shardgate.py|an-unanswering-store-is-no-reader|        return Judged\(raises, silent_line\(root\.name, owed, NO_ANSWER\)\)|        return Judged(raises, silent_line(root.name, owed, NO_READER))|def=judge
+src/mikemol/hooks/guardcheck.py|the-gap-is-not-printed|    said = shard\.refusal or shard\.gap or NONE|    said = shard.refusal or NONE|def=verdicts

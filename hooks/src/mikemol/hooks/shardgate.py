@@ -18,8 +18,14 @@ this every stack touching the dist would be refused until a gate ran, which a re
 make happen. The reading's time (`tlast_over_time`, seconds) is compared with the commit time of
 the dist's BUILD file, and an older reading is not judged.
 
-⚑ NO READING IS NOT A REFUSAL. With no store, no `mikemol-otlp`, or an unreadable answer, nothing is
-refused and nothing is said: this gate stops a known-slow grid, it does not guess at an unknown one.
+⚑ NO READING IS NOT A REFUSAL, BUT IT IS SAID (W4962). With no store, no `mikemol-otlp`, or an
+unreadable answer, nothing is refused: this gate stops a known-slow grid, it does not guess at an
+unknown one. What it did not read is a second answer, `Judged.gap`, which `--check-guards` prints as
+`shard: no reading (<repo>, newest <age>)` in place of `no refusal`: the two printed alike once, and
+every `shard: no refusal` quoted for a repo whose gates sent no per-target CPU (nemik, since
+2026-12-27) rested on readings older than that, or on none, and could not have seen a target that
+grew slow. The gap is said and quoted and never refuses; refusing waits until every repo's sender
+is proven.
 
 ⚑ THE ANSWER NAMES A UNIT, NEVER A COUNT (W2804; operator 2026-11-20, host L198296, L198664 and
 L201494, relayed by github-82): "shard" means decompose along the cone, and the unit is a module or
@@ -40,7 +46,9 @@ CONSUMED BY: `commit_kata.submit_problem`, at submit, beside the import and buil
 
 import json
 import re
+import time
 from collections.abc import Callable, Collection, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
@@ -52,6 +60,16 @@ from mikemol.hooks.stackfreeze import SNAP_ENV
 from mikemol.hooks.stackrun import items_of
 
 FRACTION = 0.5
+WINDOW = "3d"
+"""The range every reading is asked over; a shard with no sample in it has no reading."""
+WIDE = "30d"
+"""The range the newest reading of a repo is looked for in, to say how old it is."""
+NO_READER = "no mikemol-otlp"
+"""Why nothing was asked: no `mikemol-otlp` is named, on PATH or in the checkout."""
+NO_STORE = "no store named"
+"""Why nothing was asked: a reader exists but no store endpoint is named here."""
+NO_ANSWER = "the store did not answer"
+"""Why nothing was read: the store was asked and a query exited nonzero."""
 SERIES = "mikemol.gate.target.cpu.seconds"
 CELL_SERIES = "mikemol.gate.cell.cpu.seconds"
 _LABEL = re.compile(r"^//(?P<dist>[^:]+):mutants_[0-9]+$")
@@ -67,6 +85,15 @@ type Cells = Mapping[str, Mapping[str, float]]
 ReadBuild = Callable[[str], str | None]
 ChangedAt = Callable[[str], float | None]
 Run = Callable[[list[str], Path], tuple[int, str]]
+Clock = Callable[[], float]
+
+
+@dataclass(frozen=True, slots=True)
+class Judged:
+    """What the shard guard says of a stack: the refusal it holds and the gap in what it read."""
+
+    refusal: str
+    gap: str
 
 
 def query(repo: str, function: str = "last_over_time") -> str:
@@ -76,7 +103,17 @@ def query(repo: str, function: str = "last_over_time") -> str:
         the query text: the latest value by default, `tlast_over_time` for the sample's time.
 
     """
-    return f'{function}({SERIES}{{kind="mutants",repo="{repo}"}}[3d])'
+    return f'{function}({SERIES}{{kind="mutants",repo="{repo}"}}[{WINDOW}])'
+
+
+def newest_query(repo: str) -> str:
+    """Build the PromQL for the time of the newest sample of every mutants shard of a repo.
+
+    Returns:
+        the query text over the wide range, so a repo whose sender went quiet still has an age.
+
+    """
+    return f'tlast_over_time({SERIES}{{kind="mutants",repo="{repo}"}}[{WIDE}])'
 
 
 def cell_query(repo: str) -> str:
@@ -86,7 +123,7 @@ def cell_query(repo: str) -> str:
         the query text over `mikemol.gate.cell.cpu.seconds`.
 
     """
-    return f'last_over_time({CELL_SERIES}{{kind="mutants",repo="{repo}"}}[3d])'
+    return f'last_over_time({CELL_SERIES}{{kind="mutants",repo="{repo}"}}[{WINDOW}])'
 
 
 def samples(text: str) -> dict[str, float]:
@@ -280,6 +317,77 @@ def findings(
     return lines
 
 
+def unread(
+    owed: Collection[str], read: Mapping[str, Reading], changed_at: ChangedAt
+) -> tuple[list[str], list[str]]:
+    """Name the dists that carry a sharded grid and have no reading of it that `findings` can judge.
+
+    ⚑ A READING OLDER THAN THE DIST'S LAST BUILD CHANGE IS NOT A READING OF IT (W4962, host review):
+    `findings` skips it as about a grid that is gone, so counting it as seen would leave a dist
+    whose only samples predate its BUILD change neither judged nor named, the silence fixed here.
+
+    Returns:
+        the dists with no sample in the window, and the dists whose samples are all older than their
+        BUILD file's last change; each sorted.
+
+    """
+    times: dict[str, list[float]] = {}
+    for label, (_cpu, at) in read.items():
+        if matched := _LABEL.match(label):
+            times.setdefault(matched.group("dist"), []).append(at)
+    absent = sorted(dist for dist in owed if dist not in times)
+    stale = sorted(
+        dist
+        for dist in owed
+        if dist in times
+        and (changed := changed_at(dist)) is not None
+        and max(times[dist]) <= changed
+    )
+    return absent, stale
+
+
+def gap_line(repo: str, missing: Collection[str], newest: Mapping[str, float], now: float) -> str:
+    """Say that a repo's touched grids have no reading, and how old its newest one is.
+
+    Returns:
+        `no reading (<repo>, newest <age>): <dists>`, the age in hours or `none in <range>`; empty
+        when `missing` is empty.
+
+    """
+    if not missing:
+        return ""
+    age = f"{(now - max(newest.values())) / 3600:.0f} h" if newest else f"none in {WIDE}"
+    named = ", ".join(sorted(missing))
+    return f"no reading ({repo}, newest {age}): {named} has no sample in the last {WINDOW}"
+
+
+def stale_line(repo: str, stale: Collection[str]) -> str:
+    """Say that a repo's touched grids have only readings older than their BUILD change.
+
+    Returns:
+        `no reading (<repo>): <dists> has only samples older than its BUILD change`; empty when
+        `stale` is empty.
+
+    """
+    if not stale:
+        return ""
+    named = ", ".join(sorted(stale))
+    return f"no reading ({repo}): {named} has only samples older than its BUILD file's last change"
+
+
+def silent_line(repo: str, missing: Collection[str], cause: str) -> str:
+    """Say that nothing could be read, and which of the three silences it was.
+
+    Returns:
+        `no reading (<repo>, <cause>): <dists>`, the cause one of `NO_READER`, `NO_STORE` and
+        `NO_ANSWER`; empty when `missing` is empty.
+
+    """
+    if not missing:
+        return ""
+    return f"no reading ({repo}, {cause}): {', '.join(sorted(missing))}"
+
+
 def raises_in(path: str, old: str | None, new: str | None) -> list[str]:
     """Say which sharded targets of a BUILD file raise their `shards` over the committed file's.
 
@@ -358,6 +466,69 @@ def _raises(root: Path, paths: list[str], env: Mapping[str, str], run: Run) -> l
     return found
 
 
+@dataclass(frozen=True, slots=True)
+class Stored:
+    """What the store answered: whether it did, the readings, and the per-cell CPU of the shards."""
+
+    answered: bool
+    read: Mapping[str, Reading]
+    cells: Cells
+
+
+def _touched(root: Path, paths: list[str]) -> tuple[list[str], list[str]]:
+    # The dists the stack changes without carrying their BUILD file (a carried one is the repair),
+    # and of those the ones that hold a sharded grid, which are the ones that need a reading.
+    carried = {path.removesuffix("/BUILD.bazel") for path in paths if path.endswith("/BUILD.bazel")}
+    dists = [dist for dist in dists_of(paths) if dist not in carried]
+    text_of = _text_of(root)
+    return dists, [dist for dist in dists if parsed_targets(text_of(dist) or "")]
+
+
+def _stored(root: Path, program: str, run: Run) -> Stored:
+    cpu_status, cpu = run([program, "query-metrics", query(root.name)], root)
+    time_status, when = run([program, "query-metrics", query(root.name, "tlast_over_time")], root)
+    if cpu_status != 0 or time_status != 0:
+        return Stored(answered=False, read={}, cells={})
+    cell_status, cell_text = run([program, "query-metrics", cell_query(root.name)], root)
+    held = cell_samples(cell_text) if cell_status == 0 else {}
+    return Stored(answered=True, read=readings(cpu, when), cells=held)
+
+
+def _gap(
+    root: Path, program: str, unseen: tuple[list[str], list[str]], timing: tuple[Run, Clock]
+) -> str:
+    # The newest sample's age is asked only when some dist has no sample at all, and the line for
+    # dists with only older samples follows it.
+    absent, stale = unseen
+    run, clock = timing
+    lines: list[str] = []
+    if absent:
+        status, newest = run([program, "query-metrics", newest_query(root.name)], root)
+        lines.append(gap_line(root.name, absent, samples(newest) if status == 0 else {}, clock()))
+    if stale:
+        lines.append(stale_line(root.name, stale))
+    return "; ".join(lines)
+
+
+def _read_stored(
+    root: Path,
+    program: str,
+    touched: tuple[list[str], list[str]],
+    stored: Stored,
+    timing: tuple[Run, Clock],
+) -> tuple[list[str], str]:
+    # ⚑ A STACK THAT CARRIES THE DIST'S BUILD FILE IS THE REPAIR AND ITS READING IS NOT JUDGED
+    # (found by the first real refusal, 2026-10-22): the reading is about the grid as committed,
+    # while the shard count is read from the tree this stack changes, so a proposal came out
+    # against the wrong count (80 measured, 102 set, 130 demanded). A RAISE IN IT IS REFUSED ABOVE.
+    dists, owed = touched
+    builds = (_text_of(root), _changed_at(root, timing[0]))
+    found = findings(stored.read, dists, builds, stored.cells)
+    unseen = unread(owed, stored.read, builds[1])
+    gap = _gap(root, program, unseen, timing) if unseen[0] or unseen[1] else ""
+    return found, gap
+
+
 def refusal(
     root: Path, stack_file: Path, env: Mapping[str, str], run: Run = run_process
 ) -> str | None:
@@ -369,26 +540,36 @@ def refusal(
         answer). A raise is judged from the snapshot and git alone, whatever the store says.
 
     """
+    return judge(root, stack_file, env, run).refusal or None
+
+
+def judge(
+    root: Path,
+    stack_file: Path,
+    env: Mapping[str, str],
+    run: Run = run_process,
+    clock: Clock = time.time,
+) -> Judged:
+    """Judge a stack as `refusal` does and say what the store did not let the guard read.
+
+    Returns:
+        the refusal text (empty when none) and the gap line (empty when every touched grid has a
+        sample in the window or none is touched); the gap is never a refusal.
+
+    """
     items = items_of(stack_file)
     if isinstance(items, str):
-        return None
+        return Judged("", "")
     paths = [path for item in items for path in item.paths]
-    raises = _raises(root, paths, env, run)
+    raises = "\n".join(_raises(root, paths, env, run))
+    dists, owed = _touched(root, paths)
     program = binary(env)
-    if program is None or not store_named(env):
-        return "\n".join(raises) if raises else None
-    cpu_status, cpu = run([program, "query-metrics", query(root.name)], root)
-    time_status, when = run([program, "query-metrics", query(root.name, "tlast_over_time")], root)
-    if cpu_status != 0 or time_status != 0:
-        return "\n".join(raises) if raises else None
-    cell_status, cell_text = run([program, "query-metrics", cell_query(root.name)], root)
-    held = cell_samples(cell_text) if cell_status == 0 else {}
-    # ⚑ A STACK THAT CARRIES THE DIST'S BUILD FILE IS THE REPAIR AND ITS READING IS NOT JUDGED
-    # (found by the first real refusal, 2026-10-22): the reading is about the grid as committed,
-    # while the shard count is read from the tree this stack changes, so a proposal came out
-    # against the wrong count (80 measured, 102 set, 130 demanded). A RAISE IN IT IS REFUSED ABOVE.
-    carried = {path.removesuffix("/BUILD.bazel") for path in paths if path.endswith("/BUILD.bazel")}
-    dists = [dist for dist in dists_of(paths) if dist not in carried]
-    found = findings(readings(cpu, when), dists, (_text_of(root), _changed_at(root, run)), held)
-    both = [*raises, *found]
-    return "\n".join(both) if both else None
+    if program is None:
+        return Judged(raises, silent_line(root.name, owed, NO_READER))
+    if not store_named(env):
+        return Judged(raises, silent_line(root.name, owed, NO_STORE))
+    stored = _stored(root, program, run)
+    if not stored.answered:
+        return Judged(raises, silent_line(root.name, owed, NO_ANSWER))
+    found, gap = _read_stored(root, program, (dists, owed), stored, (run, clock))
+    return Judged("\n".join(line for line in (raises, *found) if line), gap)

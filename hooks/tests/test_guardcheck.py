@@ -21,6 +21,7 @@ from mikemol.expect import Having, That, holds, needed
 
 from mikemol.hooks import (
     commit_kata,
+    commit_span,
     guardcheck,
     ratchet_pace,
     runproc,
@@ -36,6 +37,7 @@ if TYPE_CHECKING:
 
 _RATCHET = "corpus/exit-baseline.txt"
 _BUILD = "d/BUILD.bazel"
+_MODULE = "d/mod.py"
 _USAGE = 2
 _REFUSED = 1
 
@@ -150,6 +152,20 @@ def test_a_shards_raise_is_refused_by_the_shard_line_alone(tmp_path: Path) -> No
     needed(shard.startswith("shard: "))
     Having(shard).lacks(guardcheck.NONE)
     holds(not found.clear)
+
+
+def test_a_touched_grid_the_store_gave_no_reading_for_is_said_and_does_not_make_it_unclear(
+    tmp_path: Path,
+) -> None:
+    """W4962: `no refusal` and `nothing to judge` printed alike; the shard line tells them apart."""
+    repo = _Repo(tmp_path)
+    repo.env[commit_span.BIN_ENV] = "/opt/mikemol-otlp"
+    found = repo.verdicts(repo.stack("gap", _RATCHET, _MODULE), repo.falls)
+    That(found.lines[1]).equals("shard: no reading (r, no store named): d")
+    That(found.lines[0]).equals(f"pace: {guardcheck.NONE}")
+    needed(found.clear)
+    plain = repo.verdicts(repo.stack("plain", _RATCHET), repo.falls)
+    That(plain.lines[1]).equals(f"shard: {guardcheck.NONE}")
 
 
 def test_a_card_the_live_queue_stores_blocked_is_named_with_its_blocker_and_is_not_clear(

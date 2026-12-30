@@ -2,7 +2,8 @@
 # module's rows only, as the master has them.
 # REGENERATE: python3 check_mutants/mutants_gen.py --dist hooks --write
 src/mikemol/hooks/guardcheck.py|snapshot-not-named-to-the-guards|held = \{\*\*env, SNAP_ENV: str\(snap\)\}|held = {**env}|def=verdicts
-src/mikemol/hooks/guardcheck.py|shard-never-read|clear=pace is None and shard is None|clear=pace is None|def=verdicts
+src/mikemol/hooks/guardcheck.py|shard-never-read|clear=pace is None and not shard\.refusal and cards\.clear|clear=pace is None|def=verdicts
 src/mikemol/hooks/guardcheck.py|unreadable-stack-reads-clear|Verdicts\(\(f"stack: \{items\}",\), clear=False\)|Verdicts((f"stack: {items}",), clear=True)|def=verdicts
-src/mikemol/hooks/guardcheck.py|cards-never-make-a-stack-unclear|clear=pace is None and shard is None and cards\.clear|clear=pace is None and shard is None|def=verdicts
+src/mikemol/hooks/guardcheck.py|cards-never-make-a-stack-unclear|clear=pace is None and not shard\.refusal and cards\.clear|clear=pace is None and not shard.refusal|def=verdicts
 src/mikemol/hooks/guardcheck.py|pace-line-hides-the-refusal|f"pace: \{pace or NONE\}"|f"pace: {NONE}"|def=verdicts
+src/mikemol/hooks/guardcheck.py|the-gap-is-not-printed|    said = shard\.refusal or shard\.gap or NONE|    said = shard.refusal or NONE|def=verdicts

@@ -3102,6 +3102,7 @@ GRAPH = {
     "tests/test_guardcheck.py": {
       "imports": [
         "src/mikemol/hooks/commit_kata.py",
+        "src/mikemol/hooks/commit_span.py",
         "src/mikemol/hooks/guardcheck.py",
         "src/mikemol/hooks/ratchet_pace.py",
         "src/mikemol/hooks/runproc.py",

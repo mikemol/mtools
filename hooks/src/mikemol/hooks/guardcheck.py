@@ -50,7 +50,9 @@ def verdicts(
     """Freeze a stack from `source` and ask the pace and the shard guard what a submit would.
 
     A third line, `cards:`, names each entry's card the live queue stores blocked or does not
-    hold (W4899); a stack with one is not clear.
+    hold (W4899); a stack with one is not clear. The shard line says `no reading (...)` when the
+    store gave the guard nothing to judge a touched grid by (W4962): said, never a refusal, so it
+    does not make a stack unclear.
 
     Returns:
         the guards' words, pace first, then shard, then cards; a stack file the entries reader
@@ -66,11 +68,12 @@ def verdicts(
         stacksnap.dump(snap, entries)
         held = {**env, SNAP_ENV: str(snap)}
         pace = ratchet_pace.refusal(root, stack_file, held)
-        shard = shardgate.refusal(root, stack_file, held)
+        shard = shardgate.judge(root, stack_file, held)
     carried = [
         (place, stackcards.cards_of(item.waypoint, item.cards, item.subject))
         for place, item in enumerate(items, start=1)
     ]
     cards = stackcards.report(stackcards.read_queue(root), carried)
-    lines = (f"pace: {pace or NONE}", f"shard: {shard or NONE}", f"cards: {cards.text}")
-    return Verdicts(lines, clear=pace is None and shard is None and cards.clear)
+    said = shard.refusal or shard.gap or NONE
+    lines = (f"pace: {pace or NONE}", f"shard: {said}", f"cards: {cards.text}")
+    return Verdicts(lines, clear=pace is None and not shard.refusal and cards.clear)
