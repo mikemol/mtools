@@ -12,6 +12,7 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
 from mikemol.procrun import proc
 
 from mikemol.pkgbuild import privacycheck
@@ -43,24 +44,24 @@ def test_a_judge_that_passes_is_ok_and_is_given_every_artifact_in_order(tmp_path
     """Exit 0 is `ok`, and the arguments are the artifact paths, sdist first."""
     stub = _stub(tmp_path, "print(' '.join(sys.argv[1:]))")
     state, text = privacycheck.check([tmp_path / "a.tar.gz", tmp_path / "b.whl"], tool=stub)
-    assert state == "ok"
-    assert text == f"{tmp_path / 'a.tar.gz'} {tmp_path / 'b.whl'}"
+    That(state).equals("ok")
+    That(text).equals(f"{tmp_path / 'a.tar.gz'} {tmp_path / 'b.whl'}")
 
 
 def test_a_judge_that_finds_something_is_failed_with_its_output(tmp_path: Path) -> None:
     """Exit 1 is `failed` and the finding lines reach the row."""
     body = 'print(\'{"rule": "env-file"}\')\nsys.exit(1)'
     state, text = privacycheck.check([tmp_path / "a.whl"], tool=_stub(tmp_path, body))
-    assert state == "failed"
-    assert "env-file" in text
+    That(state).equals("failed")
+    Having(text).contains("env-file")
 
 
 def test_a_judge_that_has_no_opa_is_unavailable_not_failed_and_not_ok(tmp_path: Path) -> None:
     """The control: exit 2 is the judge saying it could not judge, which is not a verdict."""
     stub = _stub(tmp_path, f"sys.stderr.write('usage\\n')\nsys.exit({_USAGE})")
     state, text = privacycheck.check([tmp_path / "a.whl"], tool=stub)
-    assert state == "unavailable"
-    assert "usage" in text
+    That(state).equals("unavailable")
+    Having(text).contains("usage")
 
 
 def test_no_tool_named_and_a_missing_tool_are_unavailable(
@@ -69,11 +70,11 @@ def test_no_tool_named_and_a_missing_tool_are_unavailable(
     """The environment names nothing, or names a path that is no program."""
     monkeypatch.delenv(privacycheck.TOOL_ENV, raising=False)
     state, text = privacycheck.check([tmp_path / "a.whl"])
-    assert state == "unavailable"
-    assert privacycheck.TOOL_ENV in text
+    That(state).equals("unavailable")
+    Having(text).contains(privacycheck.TOOL_ENV)
     state, text = privacycheck.check([tmp_path / "a.whl"], tool=str(tmp_path / "absent"))
-    assert state == "unavailable"
-    assert "absent" in text
+    That(state).equals("unavailable")
+    Having(text).contains("absent")
 
 
 def test_the_tool_is_read_from_the_environment_when_not_passed(
@@ -81,7 +82,7 @@ def test_the_tool_is_read_from_the_environment_when_not_passed(
 ) -> None:
     """`MIKEMOL_PRIVACY_SHIPPED` is the tool when no parameter is given."""
     monkeypatch.setenv(privacycheck.TOOL_ENV, _stub(tmp_path, "print('seen')"))
-    assert privacycheck.check([tmp_path / "a.whl"]) == ("ok", "seen")
+    That(privacycheck.check([tmp_path / "a.whl"])).equals(("ok", "seen"))
 
 
 def test_the_child_is_started_through_the_procrun_seam(
@@ -101,6 +102,6 @@ def test_the_child_is_started_through_the_procrun_seam(
 
     monkeypatch.setattr(proc, "capture", capture)
     state, text = privacycheck.check([tmp_path / "a.whl"], tool="the-judge")
-    assert asked == [["the-judge", str(tmp_path / "a.whl")]]
-    assert state == "failed"
-    assert text == "finding\nrule env-file"
+    That(asked).equals([["the-judge", str(tmp_path / "a.whl")]])
+    That(state).equals("failed")
+    That(text).equals("finding\nrule env-file")
