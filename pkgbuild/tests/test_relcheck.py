@@ -19,6 +19,7 @@ import sys
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed
 from mikemol.procrun import proc
 
 from mikemol.pkgbuild import privacycheck, relcheck, wheel
@@ -70,7 +71,7 @@ def _git(root: Path, *args: str) -> str:
     if git is None:
         pytest.skip("git is not installed")
     done = proc.capture([git, "-C", str(root), *args])
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout.strip()
 
 
@@ -131,14 +132,14 @@ def test_every_dist_at_the_sha_is_built_and_both_artifacts_pass(
     root = _repo(tmp_path, monkeypatch, {"demo-b": "0.0.2", "demo-a": "0.0.1"})
     sha = _git(root, "rev-parse", "HEAD")
     rows = relcheck.release_check(root, sha, tmp_path / "out")
-    assert [r["dist"] for r in rows] == ["demo-a", "demo-b"]
+    That([r["dist"] for r in rows]).equals(["demo-a", "demo-b"])
     for row in rows:
-        assert row["ok"] is True, row
-        assert row["build"] == "ok"
-        assert row["sha"] == sha
-        assert isinstance(row["artifacts"], list)
-        assert len(row["artifacts"]) == _TWO
-    assert any(p.suffix == ".whl" for p in (tmp_path / "out" / "demo-a").iterdir())
+        holds(row["ok"] is True, str(row))
+        That(row["build"]).equals("ok")
+        That(row["sha"]).equals(sha)
+        artifacts = instance(row["artifacts"], list)
+        That(len(artifacts)).equals(_TWO)
+    needed(any(p.suffix == ".whl" for p in (tmp_path / "out" / "demo-a").iterdir()))
 
 
 def test_a_sha_git_cannot_archive_is_refused_naming_the_sha_and_what_git_said(
@@ -152,9 +153,9 @@ def test_a_sha_git_cannot_archive_is_refused_naming_the_sha_and_what_git_said(
     with pytest.raises(OSError, match=gone) as refused:
         relcheck.checkout(root, gone, dest)
     # git's own message names the sha too, so the refusal's own words are what is pinned.
-    assert str(refused.value).startswith(f"git archive {gone} failed: ")
-    assert "fatal" in str(refused.value)
-    assert list(dest.iterdir()) == []
+    needed(str(refused.value).startswith(f"git archive {gone} failed: "))
+    Having(str(refused.value)).contains("fatal")
+    That(list(dest.iterdir())).equals([])
 
 
 def test_an_uncommitted_edit_does_not_change_what_the_sha_builds(
@@ -167,7 +168,7 @@ def test_an_uncommitted_edit_does_not_change_what_the_sha_builds(
         _PYPROJECT.format(name="demo-a", version="0.0.1+dirty"), encoding="utf-8"
     )
     rows = relcheck.release_check(root, sha, tmp_path / "out")
-    assert rows[0]["ok"] is True, rows
+    holds(rows[0]["ok"] is True, str(rows))
 
 
 def test_a_committed_local_version_is_refused_and_the_command_exits_one(
@@ -176,12 +177,12 @@ def test_a_committed_local_version_is_refused_and_the_command_exits_one(
     """The bad dist is `ok` false with the reason in its artifacts, the good one still passes."""
     root = _repo(tmp_path, monkeypatch, {"demo-a": "0.0.1", "demo-bad": "0.0.1+g0acbc18"})
     sha = _git(root, "rev-parse", "HEAD")
-    assert wheel.main(["release-check", str(root), sha, str(tmp_path / "out")]) == 1
+    That(wheel.main(["release-check", str(root), sha, str(tmp_path / "out")])).equals(1)
     rows = [cast("dict[str, object]", json.loads(x)) for x in capsys.readouterr().out.splitlines()]
     by_name = {str(r["dist"]): r for r in rows}
-    assert by_name["demo-a"]["ok"] is True
-    assert by_name["demo-bad"]["ok"] is False
-    assert "local part" in json.dumps(by_name["demo-bad"]["artifacts"])
+    holds(by_name["demo-a"]["ok"] is True)
+    holds(by_name["demo-bad"]["ok"] is False)
+    Having(json.dumps(by_name["demo-bad"]["artifacts"])).contains("local part")
 
 
 def test_a_dist_that_cannot_be_built_is_a_row_with_the_reason_beside_the_good_one(
@@ -194,9 +195,9 @@ def test_a_dist_that_cannot_be_built_is_a_row_with_the_reason_beside_the_good_on
     _git(root, "commit", "--quiet", "-m", "break one")
     rows = relcheck.release_check(root, _git(root, "rev-parse", "HEAD"), tmp_path / "out")
     by_name = {str(r["dist"]): r for r in rows}
-    assert by_name["demo-a"]["ok"] is True
-    assert by_name["demo-broken"]["ok"] is False
-    assert by_name["demo-broken"]["build"] != "ok"
+    holds(by_name["demo-a"]["ok"] is True)
+    holds(by_name["demo-broken"]["ok"] is False)
+    That(by_name["demo-broken"]["build"]).not_equals("ok")
 
 
 def test_the_commands_stdout_is_json_only_and_the_build_noise_goes_to_stderr(
@@ -213,10 +214,10 @@ def test_the_commands_stdout_is_json_only_and_the_build_noise_goes_to_stderr(
     env = {**os.environ, "PYTHONPATH": PATHS}
     command = [PYTHON, "-m", "mikemol.pkgbuild.wheel", "release-check", str(root), sha]
     done = proc.capture([*command, str(tmp_path / "out")], env=env)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     rows = [cast("dict[str, object]", json.loads(line)) for line in done.stdout.splitlines()]
-    assert [r["dist"] for r in rows] == ["demo-a"]
-    assert "running sdist" in done.stderr
+    That([r["dist"] for r in rows]).equals(["demo-a"])
+    Having(done.stderr).contains("running sdist")
 
 
 def test_a_tracked_test_file_the_sdist_drops_fails_the_row_until_the_manifest_grafts_it(
@@ -230,16 +231,16 @@ def test_a_tracked_test_file_the_sdist_drops_fails_the_row_until_the_manifest_gr
     _git(root, "add", ".")
     _git(root, "commit", "--quiet", "-m", "tests")
     (failed,) = relcheck.release_check(root, _git(root, "rev-parse", "HEAD"), tmp_path / "o1")
-    assert failed["ok"] is False
-    assert failed["tests"] == "failed"
-    assert "tests/conftest.py" in str(failed["tests_detail"])
-    assert "tests/test_a.py" not in str(failed["tests_detail"])
+    holds(failed["ok"] is False)
+    That(failed["tests"]).equals("failed")
+    Having(str(failed["tests_detail"])).contains("tests/conftest.py")
+    Having(str(failed["tests_detail"])).lacks("tests/test_a.py")
     (root / "demo-a" / "MANIFEST.in").write_text("graft tests\n", encoding="utf-8")
     _git(root, "add", ".")
     _git(root, "commit", "--quiet", "-m", "manifest")
     (fixed,) = relcheck.release_check(root, _git(root, "rev-parse", "HEAD"), tmp_path / "o2")
-    assert fixed["ok"] is True, fixed
-    assert fixed["tests"] == "ok"
+    holds(fixed["ok"] is True, str(fixed))
+    That(fixed["tests"]).equals("ok")
 
 
 def test_a_stale_install_guide_fails_the_release_beside_good_dists(
@@ -254,18 +255,18 @@ def test_a_stale_install_guide_fails_the_release_beside_good_dists(
     _git(root, "add", ".")
     _git(root, "commit", "--quiet", "-m", "stale guide")
     rows = relcheck.release_check(root, _git(root, "rev-parse", "HEAD"), tmp_path / "o1")
-    assert [r["dist"] for r in rows] == ["demo-a", "INSTALL.md"]
-    assert rows[0]["ok"] is True
-    assert rows[1]["ok"] is False
-    assert "count" in str(rows[1]["guide"])
+    That([r["dist"] for r in rows]).equals(["demo-a", "INSTALL.md"])
+    holds(rows[0]["ok"] is True)
+    holds(rows[1]["ok"] is False)
+    Having(str(rows[1]["guide"])).contains("count")
     guide.write_text(
         "There are 1 of them.\n- `demo-a` (`demo-a`): x. A library, no scripts.\n", "utf-8"
     )
     _git(root, "add", ".")
     _git(root, "commit", "--quiet", "-m", "fixed guide")
     rows = relcheck.release_check(root, _git(root, "rev-parse", "HEAD"), tmp_path / "o2")
-    assert rows[1]["ok"] is True
-    assert rows[1]["guide"] == []
+    holds(rows[1]["ok"] is True)
+    That(rows[1]["guide"]).equals([])
 
 
 def test_a_release_version_is_stamped_into_the_build_and_not_into_the_commit(
@@ -275,19 +276,19 @@ def test_a_release_version_is_stamped_into_the_build_and_not_into_the_commit(
     root = _repo(tmp_path, monkeypatch, {"demo-a": "0.0.1"})
     sha = _git(root, "rev-parse", "HEAD")
     (row,) = relcheck.release_check(root, sha, tmp_path / "out", "0.0.7")
-    assert row["ok"] is True, row
+    holds(row["ok"] is True, str(row))
     built = sorted(p.name for p in (tmp_path / "out" / "demo-a").iterdir())
-    assert all("0.0.7" in name for name in built)
-    assert 'version = "0.0.1"' in (root / "demo-a" / "pyproject.toml").read_text("utf-8")
+    needed(all("0.0.7" in name for name in built))
+    Having((root / "demo-a" / "pyproject.toml").read_text("utf-8")).contains('version = "0.0.1"')
 
 
 def test_the_version_flag_must_be_a_plain_release_segment(tmp_path: Path) -> None:
     """A local version, a missing value and a letter are usage errors; nothing is built."""
     base = [str(tmp_path), "deadbeef", str(tmp_path / "out")]
-    assert relcheck.run([*base, "--version", "0.0.1+gabc"]) == _TWO
-    assert relcheck.run([*base, "--version"]) == _TWO
-    assert relcheck.run([*base, "--version", "v1"]) == _TWO
-    assert not (tmp_path / "out").exists()
+    That(relcheck.run([*base, "--version", "0.0.1+gabc"])).equals(_TWO)
+    That(relcheck.run([*base, "--version"])).equals(_TWO)
+    That(relcheck.run([*base, "--version", "v1"])).equals(_TWO)
+    holds(not (tmp_path / "out").exists())
 
 
 def test_a_dist_with_no_static_version_is_a_failing_row_beside_the_stamped_one(
@@ -305,9 +306,9 @@ def test_a_dist_with_no_static_version_is_a_failing_row_beside_the_stamped_one(
     _git(root, "commit", "--quiet", "-m", "dynamic")
     sha = _git(root, "rev-parse", "HEAD")
     good, odd = relcheck.release_check(root, sha, tmp_path / "out", "0.0.7")
-    assert (good["dist"], good["ok"]) == ("demo-a", True)
-    assert (odd["dist"], odd["ok"]) == ("demo-b", False)
-    assert "no static" in str(odd["build"])
+    That((good["dist"], good["ok"])).equals(("demo-a", True))
+    That((odd["dist"], odd["ok"])).equals(("demo-b", False))
+    Having(str(odd["build"])).contains("no static")
 
 
 def test_a_readme_the_renderer_refuses_fails_the_row_though_the_metadata_is_clean(
@@ -321,13 +322,13 @@ def test_a_readme_the_renderer_refuses_fails_the_row_though_the_metadata_is_clea
     root = _repo(tmp_path, monkeypatch, {"demo-a": "0.0.1", "demo-rst": "0.0.1"})
     sha = _git(root, "rev-parse", "HEAD")
     by_name = {str(r["dist"]): r for r in relcheck.release_check(root, sha, tmp_path / "out")}
-    assert by_name["demo-a"]["ok"] is True
-    assert by_name["demo-a"]["twine"] == "ok"
+    holds(by_name["demo-a"]["ok"] is True)
+    That(by_name["demo-a"]["twine"]).equals("ok")
     bad = by_name["demo-rst"]
-    assert all(v["ok"] for v in cast("list[dict[str, object]]", bad["artifacts"]))
-    assert bad["twine"] == "failed"
-    assert bad["ok"] is False
-    assert "render" in str(bad["twine_detail"]).lower()
+    needed(all(v["ok"] for v in cast("list[dict[str, object]]", bad["artifacts"])))
+    That(bad["twine"]).equals("failed")
+    holds(bad["ok"] is False)
+    Having(str(bad["twine_detail"]).lower()).contains("render")
 
 
 def test_a_privacy_finding_fails_the_row_with_the_judge_output_beside_it(
@@ -343,10 +344,10 @@ def test_a_privacy_finding_fails_the_row_with_the_judge_output_beside_it(
     _judge(_tool(tmp_path / "stubs", "privacy-found", 1, finding), monkeypatch)
     sha = _git(root, "rev-parse", "HEAD")
     row = relcheck.release_check(root, sha, tmp_path / "out")[0]
-    assert row["twine"] == "ok"
-    assert row["privacy"] == "failed"
-    assert row["ok"] is False
-    assert "env-file" in str(row["privacy_detail"])
+    That(row["twine"]).equals("ok")
+    That(row["privacy"]).equals("failed")
+    holds(row["ok"] is False)
+    Having(str(row["privacy_detail"])).contains("env-file")
 
 
 def test_a_missing_or_failing_judge_is_unavailable_and_never_a_pass(
@@ -357,14 +358,14 @@ def test_a_missing_or_failing_judge_is_unavailable_and_never_a_pass(
     sha = _git(root, "rev-parse", "HEAD")
     monkeypatch.delenv(privacycheck.TOOL_ENV)
     row = relcheck.release_check(root, sha, tmp_path / "out")[0]
-    assert row["privacy"] == "unavailable"
-    assert row["ok"] is False
+    That(row["privacy"]).equals("unavailable")
+    holds(row["ok"] is False)
     _judge(_tool(tmp_path / "stubs", "privacy-nojudge", 2, "usage\n"), monkeypatch)
     row = relcheck.release_check(root, sha, tmp_path / "out2")[0]
-    assert row["privacy"] == "unavailable"
-    assert row["ok"] is False
+    That(row["privacy"]).equals("unavailable")
+    holds(row["ok"] is False)
 
 
 def test_the_wrong_number_of_arguments_is_a_usage_error(tmp_path: Path) -> None:
     """`release-check ROOT` alone exits 2 and builds nothing."""
-    assert relcheck.run([str(tmp_path)]) == _TWO
+    That(relcheck.run([str(tmp_path)])).equals(_TWO)

@@ -121,7 +121,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # `mikemol.expect` and their lines are gone. The four below still hold an `assert` the verb cannot
 # move by itself (a narrowed member read, an `object`-typed value, a loader that may be None); each
 # line goes when that file is converted by hand.
-"tests/test_relcheck.py" = ["assert"]
 "tests/test_repos.py" = ["assert"]
 # ⚑ NO MODULE HAS AN ENTRY (W4062, W4067 to W4070): every child starts through `procrun`, as
 # `capture_bytes` for relcheck's `git archive` and `capture` for twinecheck, privacycheck, sdisttests
