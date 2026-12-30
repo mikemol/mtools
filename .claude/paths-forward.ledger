@@ -14221,3 +14221,14 @@
 2026-12-30T01:32:29Z  status W4950 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-30T01:33:33Z  interrupt W4951 minted    -         "The queue writer stops storing an absolute project_root: init writes none, check accepts its absence, a migrating verb drops the stored value, so a committed queue carries no home-directory path"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W1607
 2026-12-30T01:33:40Z  interrupt W4952 minted    -         "inbound_asks.find_reader returns a tagged answer, Found or NotFound, in place of a str or None, as nemik_refresh.find_reader does"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4947
+2026-12-30T02:28:46Z  status W1657 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T02:28:55Z  status W3464 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T02:28:59Z  status W4947 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T02:28:59Z  status W4950 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T02:29:44Z  interrupt W4953 minted    -         "A gate check compares test files with test targets both ways, so a hand-named root atom test file or a tests subfolder file cannot go unrun"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3337
+2026-12-30T02:29:51Z  interrupt W4954 minted    -         "The writer refuses a home-directory path in every text field (title, next, evidence, standing rules, blocked_on) at --add, --update, --evidence-append and init"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4951
+2026-12-30T02:31:28Z  status W4400 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T02:45:02Z  interrupt W4955 minted    -         "Answer mikemol.github.io:W36: mikemol-commit prints the next landing step from the repo's declared path (direct push or pull request), or none"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mikemol.github.io:W36
+2026-12-30T03:00:47Z  interrupt W4956 minted    -         "audiostruct declares its GPU set in pyproject as an extra or dependency group with its own lock entries, so uv sync --frozen keeps it and its venv is fully declared"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4209
+2026-12-30T03:02:21Z  interrupt W4957 minted    -         "Correct the W4378 bridge text: the gate's per-dist pytest rung puts the tip's sibling sources first (W4846), so a stack needs no installed mikemol-expect in a live venv"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4209
+2026-12-30T04:07:55Z  status W2379 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

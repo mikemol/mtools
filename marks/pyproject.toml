@@ -22,6 +22,9 @@ classifiers = [
 # third-party package. It arrives with the module that imports it, and `records` alone needs none.
 dependencies = ["mikemol-procrun"]
 
+[project.scripts]
+mikemol-marks = "mikemol.marks.cli:entry"
+
 [project.urls]
 Homepage = "https://github.com/mikemol/mtools"
 

@@ -234,3 +234,94 @@
   claim  = {W4768: the environment forces auto-maintenance on, and the fixture's commit starts none.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_the_fixture_repos_start_no_background_work_even_when_maintenance_is_forced_on},
 }
+
+@misc{marks-cli-verb-with-one-state-flag-is-understood-in-both-spellings,
+  section = {cli},
+  title  = {W4400: `--state PATH` and `--state=PATH` both name the queue file},
+  claim  = {W4400: `--state PATH` and `--state=PATH` both name the queue file.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_the_verb_with_one_state_flag_is_understood_in_both_spellings},
+}
+
+@misc{marks-cli-anything-but-the-verb-and-one-state-flag-says-what-was-wrong,
+  section = {cli},
+  title  = {W4400: a malformed call is a Usage naming the one thing wrong, never a bare None},
+  claim  = {W4400: a malformed call is a Usage naming the one thing wrong, never a bare None.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_anything_but_the_verb_and_one_state_flag_says_what_was_wrong},
+}
+
+@misc{marks-cli-usage-error-names-what-was-wrong-is-exit-two-and-writes-nothing,
+  section = {cli},
+  title  = {W4400: usage is its own status, apart from NotWritten, with the reason and no ref},
+  claim  = {W4400: usage is its own status, apart from NotWritten, with the reason and no ref.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_usage_error_names_what_was_wrong_is_exit_two_and_writes_nothing},
+}
+
+@misc{marks-cli-record-is-written-to-the-repo-it-names-and-answered-with-the-ref-and-commit,
+  section = {cli},
+  title  = {W4400: exit 0, one line `Written <ref> <commit>`, and the ref holds that commit},
+  claim  = {W4400: exit 0, one line `Written <ref> <commit>`, and the ref holds that commit.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_record_is_written_to_the_repo_it_names_and_answered_with_the_ref_and_commit},
+}
+
+@misc{marks-cli-host-repository-is-not-written-when-a-record-names-another-repo,
+  section = {cli},
+  title  = {W4400: the queue file names where the repos are, not where the mark goes},
+  claim  = {W4400: the queue file names where the repos are, not where the mark goes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_the_host_repository_is_not_written_when_a_record_names_another_repo},
+}
+
+@misc{marks-cli-queue-file-names-the-repos-whatever-the-working-directory,
+  section = {cli},
+  title  = {W4400: the command resolves the file's own directory, so a call from elsewhere agrees},
+  claim  = {W4400: the command resolves the file's own directory, so a call from elsewhere agrees.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_the_queue_file_names_the_repos_whatever_the_working_directory},
+}
+
+@misc{marks-cli-record-that-does-not-parse-is-not-written-and-says-which-field,
+  section = {cli},
+  title  = {W4400: a refused record is exit 1, `NotWritten`, and never reads as written},
+  claim  = {W4400: a refused record is exit 1, `NotWritten`, and never reads as written.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_record_that_does_not_parse_is_not_written_and_says_which_field},
+}
+
+@misc{marks-cli-queue-file-in-no-repository-is-not-written,
+  section = {cli},
+  title  = {W4400: with no git top to read, the command names that and writes nothing},
+  claim  = {W4400: with no git top to read, the command names that and writes nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_queue_file_in_no_repository_is_not_written},
+}
+
+@misc{marks-cli-repo-that-is-not-there-is-not-written-and-creates-nothing,
+  section = {cli},
+  title  = {W4400: the writer's own refusal comes through as NotWritten, and no directory appears},
+  claim  = {W4400: the writer's own refusal comes through as NotWritten, and no directory appears.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_repo_that_is_not_there_is_not_written_and_creates_nothing},
+}
+
+@misc{marks-cli-exit-codes-are-three-distinct-answers,
+  section = {cli},
+  title  = {W4400: a caller that checks only the status tells written, not written and misuse apart},
+  claim  = {W4400: a caller that checks only the status tells written, not written and misuse apart.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_the_exit_codes_are_three_distinct_answers},
+}
+
+@misc{marks-cli-main-reads-the-record-from-standard-input,
+  section = {cli},
+  title  = {W4400: the entry point takes the argument list and standard input the way a shell gives},
+  claim  = {W4400: the entry point takes the argument list and standard input the way a shell gives.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_main_reads_the_record_from_standard_input},
+}
+
+@misc{marks-cli-main-does-not-wait-on-standard-input-for-a-call-it-does-not-understand,
+  section = {cli},
+  title  = {W4400: a usage error returns before the first read, so a typo never hangs on its pipe},
+  claim  = {W4400: a usage error returns before the first read, so a typo never hangs on its pipe.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_main_does_not_wait_on_standard_input_for_a_call_it_does_not_understand},
+}
+
+@misc{marks-cli-entry-passes-the-process-arguments-without-the-program-name,
+  section = {cli},
+  title  = {W4400: the console script's entry hands main sys.argv after the program name},
+  claim  = {W4400: the console script's entry hands main sys.argv after the program name.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_the_entry_passes_the_process_arguments_without_the_program_name},
+}

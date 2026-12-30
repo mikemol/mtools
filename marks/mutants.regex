@@ -33,3 +33,18 @@ src/mikemol/marks/writer.py|word-subject-without-its-card|f"\{WORD\} \{record\.r
 src/mikemol/marks/records.py|unknown-member-field-accepted|    if extra:|    if False:|def=_member
 src/mikemol/marks/records.py|entry-sha-not-shaped|_full\(item, "sha", f"entry \{place\} sha"\)|_text(item, "sha", f"entry {place} sha")|def=_entries
 src/mikemol/marks/records.py|tip-is-the-first-entry|return self\.entries\[-1\]|return self.entries[0]|def=Word.tip
+src/mikemol/marks/cli.py|another-verb-is-the-write-verb|    if args\[0\] != VERB:|    if False:|def=state_of
+src/mikemol/marks/cli.py|no-verb-is-read-as-a-verb|    if not args:|    if False:|def=state_of
+src/mikemol/marks/cli.py|a-missing-flag-is-read-as-a-path|    if not rest:|    if False:|def=_value_of
+src/mikemol/marks/cli.py|a-flag-with-no-value-is-read-as-a-path|        if not tail:|        if False:|def=_value_of
+src/mikemol/marks/cli.py|a-word-that-is-not-the-flag-is-the-flag|    elif head == STATE_FLAG:|    elif True:|def=_value_of
+src/mikemol/marks/cli.py|an-empty-state-path-is-a-queue|    if not value:|    if False:|def=_value_of
+src/mikemol/marks/cli.py|an-extra-argument-is-ignored|    if extra:|    if False:|def=_value_of
+src/mikemol/marks/cli.py|the-entry-passes-the-program-name-too|main\(sys\.argv\[1:\]\)|main(sys.argv)|def=entry
+src/mikemol/marks/cli.py|the-working-directory-names-the-host|folder = state\.resolve\(\)\.parent|folder = Path.cwd()|def=root_of
+src/mikemol/marks/cli.py|a-queue-outside-a-repository-is-resolved|if found\.returncode != 0 or not found\.stdout\.strip\(\):|if False:|def=root_of
+src/mikemol/marks/cli.py|the-git-top-is-the-directory-of-repositories|return Path\(found\.stdout\.strip\(\)\)\.parent|return Path(found.stdout.strip())|def=root_of
+src/mikemol/marks/cli.py|a-refused-record-is-written|if isinstance\(record, Refused\):|if False:|def=run_command
+src/mikemol/marks/cli.py|a-failed-write-answers-written|if isinstance\(answer, writer\.NotWritten\):|if False:|def=run_command
+src/mikemol/marks/cli.py|the-answer-names-neither-ref-nor-commit|out\.write\(f"Written \{answer\.ref\} \{answer\.commit\}\\n"\)|out.write("Written\\n")|def=run_command
+src/mikemol/marks/cli.py|a-usage-error-waits-on-standard-input|    if isinstance\(state, Usage\):|    if False:|def=main

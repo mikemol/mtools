@@ -68,7 +68,7 @@ with no scripts is a library that other distributions import.
   commit's bookkeeping. Script: `mikemol-katas`.
 - `ledger` (`mikemol-ledger`): a findings ledger whose rows are witnessed by commands. A library, no
   scripts.
-- `marks` (`mikemol-marks`): Typed host marks: reviews, rulings and slot words as records committed to a ref per repo, written and read through one schema. A library, no scripts.
+- `marks` (`mikemol-marks`): Typed host marks: reviews, rulings and slot words as records committed to a ref per repo, written and read through one schema. Script: `mikemol-marks`.
 - `mdstruct` (`mikemol-mdstruct`): structural reading and writing of markdown. Script: `mdstruct`.
 - `memres` (`mikemol-memres`): memory reservation tools. Scripts: `mikemol-mem-project`,
   `mikemol-mem-harvest`, `mikemol-sweep-budget`, `mikemol-cpuweight`, `mikemol-cpu-census`,
