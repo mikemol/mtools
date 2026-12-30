@@ -119,7 +119,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # ⚑ THE `tests/*` GLOB, SPELLED AS THE 18 FILES IT MATCHED (W4714, the glob-to-literal swap the ratchet
 # admits while its expanded count does not rise): a test module added later gets no `assert`
 # exemption, and each line goes when that file states its checks through `mikemol.expect`.
-"tests/test_checklist.py" = ["assert"]
 "tests/test_environments.py" = ["assert"]
 "tests/test_installguide.py" = ["assert"]
 "tests/test_licenses.py" = ["assert"]

@@ -13,6 +13,8 @@ from __future__ import annotations
 import hashlib
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pkgbuild import checklist
 
 if TYPE_CHECKING:
@@ -33,9 +35,9 @@ def _wheel(tmp_path: Path) -> Path:
 def test_the_name_is_normalized_from_the_file_name(tmp_path: Path) -> None:
     """Underscores become hyphens and the case is folded; a name that is no wheel's is None."""
     folded = checklist.dist_of(tmp_path / "Mikemol_Demo.Tool-0.1.0-py3-none-any.whl")
-    assert folded == "mikemol-demo-tool"
-    assert checklist.dist_of(tmp_path / "mikemol_demo-0.1.0.tar.gz") is None
-    assert checklist.dist_of(tmp_path / "mikemol_demo-0.1.0.whl") is None
+    That(folded).equals("mikemol-demo-tool")
+    That(checklist.dist_of(tmp_path / "mikemol_demo-0.1.0.tar.gz")).is_same(None)
+    That(checklist.dist_of(tmp_path / "mikemol_demo-0.1.0.whl")).is_same(None)
 
 
 def test_the_three_steps_carry_the_real_hash_the_absolute_path_and_the_hub(tmp_path: Path) -> None:
@@ -43,10 +45,10 @@ def test_the_three_steps_carry_the_real_hash_the_absolute_path_and_the_hub(tmp_p
     wheel = _wheel(tmp_path)
     lines = checklist.checklist(wheel, dict(checklist.DEFAULTS, **{"--hub": "checks_pip"}))
     text = "\n".join(lines)
-    assert f"mikemol-demo-tool @ file://{wheel.absolute()}" in text
-    assert f"--hash=sha256:{hashlib.sha256(b'wheel bytes').hexdigest()}" in text
-    assert "uv pip compile --offline --generate-hashes --python-version 3.13" in text
-    assert '"@checks_pip//mikemol_demo_tool"' in text
+    Having(text).contains(f"mikemol-demo-tool @ file://{wheel.absolute()}")
+    Having(text).contains(f"--hash=sha256:{hashlib.sha256(b'wheel bytes').hexdigest()}")
+    Having(text).contains("uv pip compile --offline --generate-hashes --python-version 3.13")
+    Having(text).contains('"@checks_pip//mikemol_demo_tool"')
 
 
 def test_the_command_prints_the_steps_with_the_given_flags(
@@ -55,10 +57,10 @@ def test_the_command_prints_the_steps_with_the_given_flags(
     """Flags change the file names and the Python version in the printed command."""
     wheel = _wheel(tmp_path)
     flags = ["--in", "a.in", "--out", "a.lock", "--python", "3.14"]
-    assert checklist.run([str(wheel), *flags]) == 0
+    That(checklist.run([str(wheel), *flags])).equals(0)
     out = capsys.readouterr().out
-    assert "add to a.in:" in out
-    assert "--python-version 3.14 a.in -o a.lock" in out
+    Having(out).contains("add to a.in:")
+    Having(out).contains("--python-version 3.14 a.in -o a.lock")
 
 
 def test_a_non_wheel_a_missing_file_a_dangling_flag_and_an_extra_operand_are_usage_errors(
@@ -66,9 +68,9 @@ def test_a_non_wheel_a_missing_file_a_dangling_flag_and_an_extra_operand_are_usa
 ) -> None:
     """Each exits 2 and writes nothing to standard output."""
     wheel = _wheel(tmp_path)
-    assert checklist.run([str(tmp_path / "pkg-0.1.0.tar.gz")]) == _USAGE
-    assert checklist.run([str(tmp_path / "mikemol_x-0.1.0-py3-none-any.whl")]) == _USAGE
-    assert checklist.run([str(wheel), "--hub"]) == _USAGE
-    assert checklist.run([str(wheel), str(wheel)]) == _USAGE
-    assert checklist.run([]) == _USAGE
-    assert not capsys.readouterr().out
+    That(checklist.run([str(tmp_path / "pkg-0.1.0.tar.gz")])).equals(_USAGE)
+    That(checklist.run([str(tmp_path / "mikemol_x-0.1.0-py3-none-any.whl")])).equals(_USAGE)
+    That(checklist.run([str(wheel), "--hub"])).equals(_USAGE)
+    That(checklist.run([str(wheel), str(wheel)])).equals(_USAGE)
+    That(checklist.run([])).equals(_USAGE)
+    holds(not capsys.readouterr().out)
