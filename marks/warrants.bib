@@ -325,3 +325,45 @@
   claim  = {W4400: the console script's entry hands main sys.argv after the program name.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_the_entry_passes_the_process_arguments_without_the_program_name},
 }
+
+@misc{marks-records-each-role-may-say-only-its-own-words,
+  section = {records},
+  title  = {W3283: a warm-merge may say LAND and a host may not; every role may say REVISE},
+  claim  = {W3283: a warm-merge may say LAND and a host may not; every role may say REVISE.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_each_role_may_say_only_its_own_words},
+}
+
+@misc{marks-records-unknown-role-is-refused-naming-it-and-the-known-ones,
+  section = {records},
+  title  = {W3283: the role set is closed, so a spelling the table does not know says so},
+  claim  = {W3283: the role set is closed, so a spelling the table does not know says so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_an_unknown_role_is_refused_naming_it_and_the_known_ones},
+}
+
+@misc{marks-records-required-rows-is-a-count-a-revise-needs-and-no-other-word-carries,
+  section = {records},
+  title  = {W3283: a REVISE needs 1 to its findings; PASS and LAND carry none; a bool is no count},
+  claim  = {W3283: a REVISE needs 1 to its findings; PASS and LAND carry none; a bool is no count.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_required_rows_is_a_count_a_revise_needs_and_no_other_word_carries},
+}
+
+@misc{marks-records-reviewed-is-a-review-plus-where-the-reviewers-file-is-and-renders-back,
+  section = {records},
+  title  = {W3283: one object with the retro id, the file and its sha256, none of them optional},
+  claim  = {W3283: one object with the retro id, the file and its sha256, none of them optional.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_reviewed_is_a_review_plus_where_the_reviewers_file_is_and_renders_back},
+}
+
+@misc{marks-records-reviewed-that-lacks-or-misshapes-its-filing-is-refused-naming-the-field,
+  section = {records},
+  title  = {W3283: a retro id, a relative .json name and 64 lowercase hex digits, each named},
+  claim  = {W3283: a retro id, a relative .json name and 64 lowercase hex digits, each named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_reviewed_that_lacks_or_misshapes_its_filing_is_refused_naming_the_field},
+}
+
+@misc{marks-writer-reviewed-is-committed-under-its-own-kind-and-the-card-it-reviews,
+  section = {writer},
+  title  = {W3283: the subject names the kind, repo and card; the bytes are the canonical text},
+  claim  = {W3283: the subject names the kind, repo and card; the bytes are the canonical text.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_reviewed_is_committed_under_its_own_kind_and_the_card_it_reviews},
+}

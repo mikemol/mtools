@@ -44,7 +44,18 @@ from pathlib import Path
 
 from mikemol.procrun.proc import Completed, capture
 
-from mikemol.marks.records import REVIEW, RULING, WORD, Record, Review, Ruling, Word, render
+from mikemol.marks.records import (
+    REVIEW,
+    REVIEWED,
+    RULING,
+    WORD,
+    Record,
+    Review,
+    Reviewed,
+    Ruling,
+    Word,
+    render,
+)
 
 REF = "refs/host/marks"
 FILE = "record.json"
@@ -112,6 +123,8 @@ def _subject(record: Record) -> str:
     match record:
         case Review():
             return f"{REVIEW} {record.repo} {record.card}"
+        case Reviewed():
+            return f"{REVIEWED} {record.review.repo} {record.review.card}"
         case Word():
             return f"{WORD} {record.repo} {record.card}"
         case Ruling():

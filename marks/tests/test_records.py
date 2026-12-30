@@ -24,8 +24,21 @@ def _review(verdict: str = "REVISE", **changed: object) -> dict[str, object]:
         "ref": "refs/wip/w2965-r1",
         "sha": _SHA,
         "tree": _TREE,
+        "role": "host",
         "verdict": verdict,
+        "required_rows": 2,
         "findings": [{"number": 1, "text": "a sentinel"}, {"number": 2, "text": "a cast"}],
+    }
+    return {**fields, **changed}
+
+
+def _reviewed(**changed: object) -> dict[str, object]:
+    fields: dict[str, object] = {
+        **_review("REVISE", role="cold"),
+        "kind": "REVIEWED",
+        "retro": "mtools:R412",
+        "file": "change-mtools-W2965-1-cold.json",
+        "file_sha256": "ab" * 32,
     }
     return {**fields, **changed}
 
@@ -72,7 +85,8 @@ def test_a_review_parses_into_its_fields_and_renders_back_to_the_same_record() -
 
 def test_a_pass_may_carry_no_findings_and_a_revise_may_not() -> None:
     """W4383: a PASS with none is a record; a REVISE with none says nothing to revise."""
-    passed = instance(records.parse(json.dumps(_review("PASS", findings=[]))), records.Review)
+    doc = _review("PASS", required_rows=0, findings=[])
+    passed = instance(records.parse(json.dumps(doc)), records.Review)
     That(passed.findings).equals(())
     Having(_refused(_review("REVISE", findings=[]))).contains("at least one finding")
 
@@ -214,3 +228,67 @@ def test_an_unknown_kind_an_unknown_field_and_text_that_is_not_an_object_are_ref
     That(instance(records.parse("[1]"), records.Refused).why).equals(
         "the text is not a JSON object"
     )
+
+
+def test_each_role_may_say_only_its_own_words() -> None:
+    """W3283: a warm-merge may say LAND and a host may not; every role may say REVISE."""
+    landed = _review("LAND", role="warm-merge", required_rows=0, findings=[])
+    That(instance(records.parse(json.dumps(landed)), records.Review).verdict).equals("LAND")
+    Having(_refused(_review("LAND", role="host", required_rows=0, findings=[]))).contains(
+        "not one of PASS, REVISE for a host"
+    )
+    Having(_refused(_review("PASS", role="warm-merge", required_rows=0, findings=[]))).contains(
+        "not one of LAND, REVISE for a warm-merge"
+    )
+    for role in records.ROLES:
+        got = records.parse(json.dumps(_review("REVISE", role=role)))
+        That(instance(got, records.Review).role).equals(role)
+
+
+def test_an_unknown_role_is_refused_naming_it_and_the_known_ones() -> None:
+    """W3283: the role set is closed, so a spelling the table does not know says so."""
+    Having(_refused(_review(role="reviewer"))).contains("role is 'reviewer'")
+    Having(_refused(_review(role="reviewer"))).contains("host, warm, cold, warm-merge")
+    Having(_refused({k: v for k, v in _review().items() if k != "role"})).contains(
+        "role is missing"
+    )
+
+
+def test_required_rows_is_a_count_a_revise_needs_and_no_other_word_carries() -> None:
+    """W3283: a REVISE needs 1 to its findings; PASS and LAND carry none; a bool is no count."""
+    Having(_refused(_review("REVISE", required_rows=0))).contains("from 1 to its 2 findings, not 0")
+    Having(_refused(_review("REVISE", required_rows=3))).contains("from 1 to its 2 findings, not 3")
+    Having(_refused(_review("PASS", required_rows=1, findings=[]))).contains(
+        "PASS carries no required rows, not 1"
+    )
+    Having(_refused(_review("REVISE", required_rows=True))).contains("not a whole number")
+    Having(_refused({k: v for k, v in _review().items() if k != "required_rows"})).contains(
+        "required_rows is missing"
+    )
+    one = instance(records.parse(json.dumps(_review("REVISE", required_rows=1))), records.Review)
+    That(one.required_rows).equals(1)
+
+
+def test_a_reviewed_is_a_review_plus_where_the_reviewers_file_is_and_renders_back() -> None:
+    """W3283: one object with the retro id, the file and its sha256, none of them optional."""
+    got = instance(records.parse(json.dumps(_reviewed())), records.Reviewed)
+    That(got.review.role).equals("cold")
+    That((got.retro, got.file, got.repo, got.card)).equals(
+        ("mtools:R412", "change-mtools-W2965-1-cold.json", "mtools", "W2965")
+    )
+    That(got.file_sha256).equals("ab" * 32)
+    That(records.parse(records.render(got))).equals(got)
+
+
+def test_a_reviewed_that_lacks_or_misshapes_its_filing_is_refused_naming_the_field() -> None:
+    """W3283: a retro id, a relative .json name and 64 lowercase hex digits, each named."""
+    for field in ("retro", "file", "file_sha256"):
+        Having(_refused({k: v for k, v in _reviewed().items() if k != field})).contains(
+            f"{field} is missing"
+        )
+    Having(_refused(_reviewed(retro="R412"))).contains("retro is 'R412', not <repo>:R<n>")
+    Having(_refused(_reviewed(file="/abs/change.json"))).contains("not one relative .json name")
+    Having(_refused(_reviewed(file="change.txt"))).contains("not one relative .json name")
+    Having(_refused(_reviewed(file_sha256="AB" * 32))).contains("not 64 lowercase hex digits")
+    Having(_refused(_review(role="cold", retro="mtools:R1"))).contains("unknown fields: retro")
+    Having(_refused(_reviewed(extra="x"))).contains("unknown fields: extra")

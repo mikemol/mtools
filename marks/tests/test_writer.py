@@ -88,7 +88,9 @@ def _ruling(
 
 def _review() -> records.Review:
     finding = records.Finding(1, "a sentinel")
-    return records.Review("mtools", "W2965", "refs/wip/w2965-r1", _SHA, _TREE, "REVISE", (finding,))
+    return records.Review(
+        "mtools", "W2965", "refs/wip/w2965-r1", _SHA, _TREE, "host", "REVISE", 1, (finding,)
+    )
 
 
 def _word() -> records.Word:
@@ -102,6 +104,15 @@ def _word() -> records.Word:
         entries=(records.Entry("W2965", _SHA),),
         runs=("pre_gate", "gate"),
         guards=tuple(records.Guard(name, "clear") for name in records.GUARDS),
+    )
+
+
+def _reviewed() -> records.Reviewed:
+    return records.Reviewed(
+        review=_review(),
+        retro="mtools:R412",
+        file="change-mtools-W2965-1-cold.json",
+        file_sha256="ab" * 32,
     )
 
 
@@ -142,6 +153,18 @@ def test_each_record_is_a_new_commit_on_the_previous_one_newest_first(tmp_path: 
     )
     That(_git(mtools, "log", "--format=%s", third.ref).splitlines()).equals(
         ["WORD mtools W2965", "REVIEW mtools W2965", "RULING mtools github:W454"]
+    )
+
+
+def test_a_reviewed_is_committed_under_its_own_kind_and_the_card_it_reviews(tmp_path: Path) -> None:
+    """W3283: the subject names the kind, repo and card; the bytes are the canonical text."""
+    mtools = _repo(tmp_path, "mtools")
+    written = instance(writer.write(tmp_path, _reviewed()), writer.Written)
+    That(_git(mtools, "log", "--format=%s", written.ref).splitlines()).equals(
+        ["REVIEWED mtools W2965"]
+    )
+    That(_git(mtools, "cat-file", "-p", f"{written.ref}:record.json")).equals(
+        records.render(_reviewed())
     )
 
 

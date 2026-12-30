@@ -13,8 +13,8 @@ src/mikemol/marks/records.py|finding-gap-accepted|        if isinstance\(number,
 src/mikemol/marks/records.py|boolean-finding-number-accepted|        if isinstance\(number, bool\) or number != place:|        if number != place:|def=_findings
 src/mikemol/marks/records.py|partial-guard-set-accepted|    if named != GUARDS:|    if False:|def=_guards
 src/mikemol/marks/records.py|unknown-field-ignored|    if extra:|    if False:|def=_closed
-src/mikemol/marks/records.py|unknown-verdict-accepted|    if verdict not in VERDICTS:|    if False:|def=_review
-src/mikemol/marks/records.py|revise-without-findings-accepted|    if verdict == REVISE and not findings:|    if False:|def=_review
+src/mikemol/marks/records.py|word-of-another-role-accepted|    if verdict not in WORDS\[role\]:|    if False:|def=_review_fields
+src/mikemol/marks/records.py|revise-without-findings-accepted|    if verdict == REVISE and not findings:|    if False:|def=_review_fields
 src/mikemol/marks/records.py|render-keys-unsorted|sort_keys=True|sort_keys=False|def=render
 src/mikemol/marks/records.py|empty-entries-accepted|    if not items:|    if False:|def=_entries
 src/mikemol/marks/records.py|empty-runs-accepted|    if not items:|    if False:|def=_runs
@@ -48,3 +48,12 @@ src/mikemol/marks/cli.py|a-refused-record-is-written|if isinstance\(record, Refu
 src/mikemol/marks/cli.py|a-failed-write-answers-written|if isinstance\(answer, writer\.NotWritten\):|if False:|def=run_command
 src/mikemol/marks/cli.py|the-answer-names-neither-ref-nor-commit|out\.write\(f"Written \{answer\.ref\} \{answer\.commit\}\\n"\)|out.write("Written\\n")|def=run_command
 src/mikemol/marks/cli.py|a-usage-error-waits-on-standard-input|    if isinstance\(state, Usage\):|    if False:|def=main
+src/mikemol/marks/records.py|unknown-role-accepted|    if role not in ROLES:|    if False:|def=_review_fields
+src/mikemol/marks/records.py|revise-with-no-required-rows-accepted|    if verdict == REVISE and not 1 <= rows <= found:|    if False:|def=_rows
+src/mikemol/marks/records.py|required-rows-on-a-pass-accepted|    if verdict != REVISE and rows:|    if False:|def=_rows
+src/mikemol/marks/records.py|boolean-required-rows-accepted|    if isinstance\(rows, bool\) or not isinstance\(rows, int\):|    if not isinstance(rows, int):|def=_rows
+src/mikemol/marks/records.py|reviewed-retro-not-shaped|retro=_shaped\(doc, "retro", _RETRO, "<repo>:R<n>"\),|retro=_text(doc, "retro"),|def=_reviewed
+src/mikemol/marks/records.py|reviewed-file-not-a-relative-json-name|file=_shaped\(doc, "file", _FILE, "one relative \.json name"\),|file=_text(doc, "file"),|def=_reviewed
+src/mikemol/marks/records.py|reviewed-file-digest-not-shaped|file_sha256=_shaped\(doc, "file_sha256", _SHA256, "64 lowercase hex digits"\),|file_sha256=_text(doc, "file_sha256"),|def=_reviewed
+src/mikemol/marks/records.py|reviewed-fields-not-closed|    _closed\(doc, \(\*_REVIEW_FIELDS, "retro", "file", "file_sha256"\)\)|    pass|def=_reviewed
+src/mikemol/marks/writer.py|reviewed-subject-without-its-card|f"\{REVIEWED\} \{record\.review\.repo\} \{record\.review\.card\}"|f"{REVIEWED} {record.review.repo}"|def=_subject

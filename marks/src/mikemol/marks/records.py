@@ -44,13 +44,27 @@ from typing import NoReturn
 type Json = bool | int | float | str | list[Json] | dict[str, Json] | None
 
 REVIEW = "REVIEW"
+REVIEWED = "REVIEWED"
 WORD = "WORD"
 RULING = "RULING"
-KINDS = (REVIEW, WORD, RULING)
+KINDS = (REVIEW, REVIEWED, WORD, RULING)
 
 APPROVED = "PASS"
 REVISE = "REVISE"
-VERDICTS = (APPROVED, REVISE)
+LAND = "LAND"
+
+# ⚑ THE ROLES A VERDICT IS GIVEN IN, AND THE WORDS EACH ROLE MAY SAY (W3283). DECLARED, NOT DERIVED:
+# the 713 verdict files of the host-durable directory spell one word many ways (PASS, PASS-SUBMIT,
+# SUBMIT, APPROVE; REVISE, REQUIRED-CHANGES, REJECT) and carry 516 different key sets, so no
+# vocabulary can be read back out of them. A backfill maps the old spellings through a table it
+# prints and names every file it cannot map.
+ROLES = ("host", "warm", "cold", "warm-merge")
+WORDS = {
+    "host": (APPROVED, REVISE),
+    "warm": (APPROVED, REVISE),
+    "cold": (APPROVED, REVISE),
+    "warm-merge": (LAND, REVISE),
+}
 
 # ⚑ THE GUARDS THE WRITER READS ITSELF AT A WORD (github:W454), in the order a reader sees them.
 GUARDS = ("bazel_processes", "in_gate", "kine_p99", "origin_main", "ref_equals_sha")
@@ -59,6 +73,9 @@ _HEX = re.compile(r"[0-9a-f]{40}")
 _REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 _CARD = re.compile(r"(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?W[0-9]+")
 _REF = re.compile(r"refs/\S+")
+_RETRO = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*:R[0-9]+")
+_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*\.json")
+_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 @dataclass(frozen=True)
@@ -99,7 +116,10 @@ class Review:
         ref: the ref the commit was read from.
         sha: the commit judged, in full.
         tree: its tree, in full.
-        verdict: `PASS` or `REVISE`.
+        role: who judged it, one of `ROLES`.
+        verdict: a word of that role in `WORDS`.
+        required_rows: how many of the findings must be met before the verdict can change; a
+            `REVISE` needs at least one and no other word carries any.
         findings: the numbered findings; `REVISE` carries at least one.
 
     """
@@ -109,8 +129,42 @@ class Review:
     ref: str
     sha: str
     tree: str
+    role: str
     verdict: str
+    required_rows: int
     findings: tuple[Finding, ...]
+
+
+@dataclass(frozen=True)
+class Reviewed:
+    """A reviewer's verdict on one commit, with where its full text was filed (W3283).
+
+    ⚑ THE SAME OBJECT AS A HOST REVIEW (host ruling 2026-12-29, github:W347): a verdict by a role on
+    one cut. It is not a second record kind with its own fields repeated; it IS a `Review` plus the
+    three facts that locate the reviewer's file, none of them optional.
+
+    Attributes:
+        review: the verdict on the cut.
+        retro: the retro record the reviewer's hand-back added, as `<repo>:R<n>`.
+        file: the verdict file's path under the host-durable directory, one relative name.
+        file_sha256: the sha256 of that file's bytes, 64 lowercase hex digits.
+
+    """
+
+    review: Review
+    retro: str
+    file: str
+    file_sha256: str
+
+    @property
+    def repo(self) -> str:
+        """The repository the reviewed card belongs to, as every record names it."""
+        return self.review.repo
+
+    @property
+    def card(self) -> str:
+        """The reviewed card, as every record names it."""
+        return self.review.card
 
 
 @dataclass(frozen=True)
@@ -182,7 +236,7 @@ class Ruling:
     text: str
 
 
-type Record = Review | Word | Ruling
+type Record = Review | Reviewed | Word | Ruling
 
 
 @dataclass(frozen=True)
@@ -324,11 +378,37 @@ def _runs(doc: dict[str, Json]) -> tuple[str, ...]:
     return tuple(found)
 
 
-def _review(doc: dict[str, Json]) -> Review:
-    _closed(doc, ("repo", "card", "ref", "sha", "tree", "verdict", "findings"))
+def _rows(doc: dict[str, Json], verdict: str, found: int) -> int:
+    rows = doc.get("required_rows")
+    if isinstance(rows, bool) or not isinstance(rows, int):
+        _bad("required_rows is missing or not a whole number")
+    if verdict == REVISE and not 1 <= rows <= found:
+        _bad(f"a REVISE needs required_rows from 1 to its {found} findings, not {rows}")
+    if verdict != REVISE and rows:
+        _bad(f"{verdict} carries no required rows, not {rows}")
+    return rows
+
+
+_REVIEW_FIELDS = (
+    "repo",
+    "card",
+    "ref",
+    "sha",
+    "tree",
+    "role",
+    "verdict",
+    "required_rows",
+    "findings",
+)
+
+
+def _review_fields(doc: dict[str, Json]) -> Review:
+    role = _text(doc, "role")
+    if role not in ROLES:
+        _bad(f"role is {role!r}, not one of {', '.join(ROLES)}")
     verdict = _text(doc, "verdict")
-    if verdict not in VERDICTS:
-        _bad(f"verdict is {verdict!r}, not one of {', '.join(VERDICTS)}")
+    if verdict not in WORDS[role]:
+        _bad(f"verdict is {verdict!r}, not one of {', '.join(WORDS[role])} for a {role}")
     findings = _findings(doc)
     if verdict == REVISE and not findings:
         _bad("a REVISE carries at least one finding")
@@ -338,8 +418,25 @@ def _review(doc: dict[str, Json]) -> Review:
         ref=_shaped(doc, "ref", _REF, "a ref under refs/"),
         sha=_full(doc, "sha"),
         tree=_full(doc, "tree"),
+        role=role,
         verdict=verdict,
+        required_rows=_rows(doc, verdict, len(findings)),
         findings=findings,
+    )
+
+
+def _review(doc: dict[str, Json]) -> Review:
+    _closed(doc, _REVIEW_FIELDS)
+    return _review_fields(doc)
+
+
+def _reviewed(doc: dict[str, Json]) -> Reviewed:
+    _closed(doc, (*_REVIEW_FIELDS, "retro", "file", "file_sha256"))
+    return Reviewed(
+        review=_review_fields(doc),
+        retro=_shaped(doc, "retro", _RETRO, "<repo>:R<n>"),
+        file=_shaped(doc, "file", _FILE, "one relative .json name"),
+        file_sha256=_shaped(doc, "file_sha256", _SHA256, "64 lowercase hex digits"),
     )
 
 
@@ -381,6 +478,8 @@ def _record(doc: dict[str, Json]) -> Record:
     kind = _text(doc, "kind")
     if kind == REVIEW:
         return _review(doc)
+    if kind == REVIEWED:
+        return _reviewed(doc)
     if kind == WORD:
         return _word(doc)
     if kind == RULING:
@@ -402,19 +501,32 @@ def parse(text: str) -> Record | Refused:
         return Refused(caught.why)
 
 
+def _review_json(record: Review) -> dict[str, Json]:
+    numbered: list[Json] = [{"number": f.number, "text": f.text} for f in record.findings]
+    return {
+        "repo": record.repo,
+        "card": record.card,
+        "ref": record.ref,
+        "sha": record.sha,
+        "tree": record.tree,
+        "role": record.role,
+        "verdict": record.verdict,
+        "required_rows": record.required_rows,
+        "findings": numbered,
+    }
+
+
 def _fields(record: Record) -> dict[str, Json]:
     match record:
         case Review():
-            numbered: list[Json] = [{"number": f.number, "text": f.text} for f in record.findings]
+            return {"kind": REVIEW, **_review_json(record)}
+        case Reviewed():
             return {
-                "kind": REVIEW,
-                "repo": record.repo,
-                "card": record.card,
-                "ref": record.ref,
-                "sha": record.sha,
-                "tree": record.tree,
-                "verdict": record.verdict,
-                "findings": numbered,
+                "kind": REVIEWED,
+                **_review_json(record.review),
+                "retro": record.retro,
+                "file": record.file,
+                "file_sha256": record.file_sha256,
             }
         case Word():
             readings: list[Json] = [{"name": g.name, "reading": g.reading} for g in record.guards]
