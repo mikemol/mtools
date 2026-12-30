@@ -57,6 +57,7 @@ py_library(
             ":gatecheck",
             "//importdag:importdag",
             "//procrun:procrun",  # W2212: the tests start their children through procrun.capture
+            "//expect:expect",  # W4102: the tests' assertion vocabulary, dev-only
             dev_requirement("pytest"),
             dev_requirement("mypy"),
         ],
@@ -191,6 +192,7 @@ py_binary(
         # ⚑ How mypy sees the sibling inside the sandbox (the runner cannot see pip-installed siblings).
         "//importdag:importdag",
         "//procrun:procrun",  # W2212: the tests import it, so mypy must resolve it
+        "//expect:expect",  # W4102: the tests import it, so mypy must resolve it
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -234,6 +236,7 @@ venv_from_hub(
         "//importdag:importdag",
         "//atomicwrite:atomicwrite",
         "//procrun:procrun",
+        "//expect:expect",  # W4102: the dev venv carries it, so the mutation gate sees it too
     ],
 )
 

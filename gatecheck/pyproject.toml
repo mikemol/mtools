@@ -51,7 +51,9 @@ Homepage = "https://github.com/mikemol/mtools"
 [dependency-groups]
 # ⚑ THE SAME THREE AS THE SIBLINGS (see ratchet/pyproject.toml). `mikemol-procrun` (W2212) is a
 # runtime dependency now (above), so the tests that start a child reach it through that edge.
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ `mikemol-expect` (W4102), DEV-ONLY: the tests' assertion vocabulary, written by the assert-expect
+# verb; the shipped module's runtime dependencies are unchanged.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -67,6 +69,7 @@ environments = ["sys_platform == 'linux'"]
 [tool.uv.sources]
 mikemol-importdag = { path = "../importdag" }
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -114,7 +117,8 @@ known-third-party = ["mikemol.procrun"]
 
 # ⚑⚑ PER FILE, NEVER A GLOB. Each line below is one module that needs it.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
+# ⚑ NO `tests/*` ENTRY: the tests state their checks through `mikemol.expect` (W4102), written by
+# the assert-expect verb, so the `assert` rule has nothing to fire on there (W3464, 1 counted to 0).
 # ⚑ NO MODULE OF THIS DISTRIBUTION NAMES `subprocess` ANY MORE (W3464, W4094, and the pace paydown
 # of 2026-12-25): hook_index, siblingpin, witness_reach and now rungate start their child through
 # `mikemol.procrun.proc`, so the two per-file subprocess exemptions rungate carried are gone.

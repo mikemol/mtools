@@ -7,6 +7,8 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.gatecheck import lint_bzl
 
 if TYPE_CHECKING:
@@ -35,28 +37,28 @@ def _names(path: str) -> list[tuple[int, str]]:
 def test_a_bare_python3_script_or_dash_c_is_found_with_its_line_number(tmp_path: Path) -> None:
     """`python3 <script>.py` and `python3 -c` are bare invocations, reported by 1-based line."""
     path = _bzl(tmp_path, _CLEAN, _BARE_SCRIPT, _BARE_DASH_C)
-    assert _names(path) == [(2, "bare-python3"), (3, "bare-python3")]
+    That(_names(path)).equals([(2, "bare-python3"), (3, "bare-python3")])
 
 
 def test_the_command_v_resolution_is_not_flagged(tmp_path: Path) -> None:
     """`python3` followed by `)` is the sanctioned form."""
-    assert _names(_bzl(tmp_path, _SANCTIONED)) == []
+    That(_names(_bzl(tmp_path, _SANCTIONED))).equals([])
 
 
 def test_printf_building_json_is_found(tmp_path: Path) -> None:
     """A JSON record built with printf is the data-construction-in-shell defect."""
-    assert _names(_bzl(tmp_path, _PRINTF_JSON)) == [(1, "printf-json")]
+    That(_names(_bzl(tmp_path, _PRINTF_JSON))).equals([(1, "printf-json")])
 
 
 def test_grep_reading_a_json_field_is_found(tmp_path: Path) -> None:
     """A grep for a quoted JSON field name followed by a colon is fragile and is refused."""
-    assert _names(_bzl(tmp_path, _GREP_JSON)) == [(1, "grep-json")]
+    That(_names(_bzl(tmp_path, _GREP_JSON))).equals([(1, "grep-json")])
 
 
 def test_a_finding_carries_the_path_and_the_stripped_line(tmp_path: Path) -> None:
     """The record is `(path, line, pattern, stripped text)`."""
     path = _bzl(tmp_path, _CLEAN, _BARE_SCRIPT)
-    assert lint_bzl.findings([path]) == [(path, 2, "bare-python3", _BARE_SCRIPT.strip())]
+    That(lint_bzl.findings([path])).equals([(path, 2, "bare-python3", _BARE_SCRIPT.strip())])
 
 
 def test_several_files_are_scanned_in_argument_order(tmp_path: Path) -> None:
@@ -64,17 +66,17 @@ def test_several_files_are_scanned_in_argument_order(tmp_path: Path) -> None:
     first = _bzl(tmp_path, _CLEAN, _GREP_JSON, name="a.bzl")
     second = _bzl(tmp_path, _BARE_SCRIPT, name="b.bzl")
     got = [(p, n, name) for p, n, name, _t in lint_bzl.findings([second, first])]
-    assert got == [(second, 1, "bare-python3"), (first, 2, "grep-json")]
+    That(got).equals([(second, 1, "bare-python3"), (first, 2, "grep-json")])
 
 
 def test_a_clean_file_exits_zero_and_says_nothing(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """No pattern: exit 0, no output."""
-    assert lint_bzl.main([_bzl(tmp_path, _CLEAN, _SANCTIONED)]) == 0
+    That(lint_bzl.main([_bzl(tmp_path, _CLEAN, _SANCTIONED)])).equals(0)
     captured = capsys.readouterr()
-    assert not captured.out
-    assert not captured.err
+    holds(not captured.out)
+    holds(not captured.err)
 
 
 def test_a_dirty_file_exits_one_and_names_each_finding(
@@ -82,12 +84,12 @@ def test_a_dirty_file_exits_one_and_names_each_finding(
 ) -> None:
     """Each finding is `path:line: Ξ·lint [name] text`, then a count and the remedy."""
     path = _bzl(tmp_path, _BARE_SCRIPT, _PRINTF_JSON)
-    assert lint_bzl.main([path]) == 1
+    That(lint_bzl.main([path])).equals(1)
     err = capsys.readouterr().err
-    assert f"{path}:1: Ξ·lint [bare-python3] {_BARE_SCRIPT.strip()}\n" in err
-    assert f"{path}:2: Ξ·lint [printf-json] " in err
-    assert "Ξ·lint: 2 forbidden pattern(s)" in err
-    assert "resolve python via `command -v`" in err
+    Having(err).contains(f"{path}:1: Ξ·lint [bare-python3] {_BARE_SCRIPT.strip()}\n")
+    Having(err).contains(f"{path}:2: Ξ·lint [printf-json] ")
+    Having(err).contains("Ξ·lint: 2 forbidden pattern(s)")
+    Having(err).contains("resolve python via `command -v`")
 
 
 def test_main_reads_the_process_argv_when_given_none(
@@ -95,4 +97,4 @@ def test_main_reads_the_process_argv_when_given_none(
 ) -> None:
     """With no argument the files come from `sys.argv[1:]`, as a console script runs."""
     monkeypatch.setattr(sys, "argv", ["mikemol-lint-bzl", _bzl(tmp_path, _BARE_SCRIPT)])
-    assert lint_bzl.main() == 1
+    That(lint_bzl.main()).equals(1)

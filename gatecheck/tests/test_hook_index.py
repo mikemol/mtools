@@ -13,6 +13,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 from mikemol.procrun.proc import capture
 
 from mikemol.gatecheck import hook_index, outcome
@@ -24,7 +25,7 @@ if TYPE_CHECKING:
 def _git(root: Path, *args: str) -> None:
     argv = ["git", "-c", "user.name=decoy", "-c", "user.email=decoy@invalid", *args]
     done = capture(argv, cwd=root)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 @pytest.fixture()
@@ -54,11 +55,11 @@ def _fake(returncode: int, stdout: str = "", stderr: str = "") -> outcome.Outcom
 
 def test_git_status_reads_the_live_porcelain_of_the_cwd(decoy: Path) -> None:
     """The default seam runs `git status --porcelain=v1 -z` where the process stands."""
-    assert not hook_index.git_status().stdout
+    holds(not hook_index.git_status().stdout)
     (decoy / "new.py").write_text("Y = 2\n", encoding="utf-8")
     proc = hook_index.git_status()
-    assert proc.returncode == 0
-    assert proc.stdout == "?? new.py\0"
+    That(proc.returncode).equals(0)
+    That(proc.stdout).equals("?? new.py\0")
 
 
 def test_git_status_reports_a_failure_of_git_itself(
@@ -70,9 +71,9 @@ def test_git_status_reports_a_failure_of_git_itself(
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
     monkeypatch.chdir(tmp_path)
     proc = hook_index.git_status()
-    assert proc.returncode != 0
-    assert proc.stderr.strip()
-    assert not proc.stdout
+    That(proc.returncode).not_equals(0)
+    needed(proc.stderr.strip())
+    holds(not proc.stdout)
 
 
 def test_no_git_on_the_path_is_a_failure_the_hook_refuses_on(
@@ -80,9 +81,9 @@ def test_no_git_on_the_path_is_a_failure_the_hook_refuses_on(
 ) -> None:
     """With no git to find, the seam answers 127 and says so, and main refuses, not passes."""
     monkeypatch.setenv("PATH", "")
-    assert hook_index.git_status() == outcome.Outcome(127, "", "git is not installed")
-    assert hook_index.main() == 1
-    assert "git status failed — git is not installed" in capsys.readouterr().err
+    That(hook_index.git_status()).equals(outcome.Outcome(127, "", "git is not installed"))
+    That(hook_index.main()).equals(1)
+    Having(capsys.readouterr().err).contains("git status failed — git is not installed")
 
 
 def test_the_path_git_was_resolved_to_is_the_one_started(
@@ -98,18 +99,18 @@ def test_the_path_git_was_resolved_to_is_the_one_started(
 
     monkeypatch.setattr("shutil.which", which)
     monkeypatch.setenv("PATH", "")
-    assert hook_index.git_status() == outcome.Outcome(0, "status --porcelain=v1 -z\n", "")
+    That(hook_index.git_status()).equals(outcome.Outcome(0, "status --porcelain=v1 -z\n", ""))
 
 
 def test_a_clean_tree_is_equivalent_and_passes(
     decoy: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Nothing diverges: exit 0 and the hook's verdict is declared the commit's."""
-    assert decoy.is_dir()
-    assert hook_index.main() == 0
+    needed(decoy.is_dir())
+    That(hook_index.main()).equals(0)
     captured = capsys.readouterr()
-    assert "worktree ≡ index" in captured.out
-    assert not captured.err
+    Having(captured.out).contains("worktree ≡ index")
+    holds(not captured.err)
 
 
 def test_an_untracked_and_an_unstaged_path_are_refused_by_name(
@@ -118,13 +119,13 @@ def test_an_untracked_and_an_unstaged_path_are_refused_by_name(
     """Both dirt kinds make exit 1, each path is named, and both remedies are stated."""
     (decoy / "untracked.py").write_text("Z = 3\n", encoding="utf-8")
     (decoy / "base.py").write_text("X = 2\n", encoding="utf-8")
-    assert hook_index.main() == 1
+    That(hook_index.main()).equals(1)
     err = capsys.readouterr().err
-    assert "hook-index: REFUSED" in err
-    assert "  base.py\n" in err
-    assert "  untracked.py\n" in err
-    assert "git add <path>" in err
-    assert "PK_HOOK_ALLOW_DIRTY=1" in err
+    Having(err).contains("hook-index: REFUSED")
+    Having(err).contains("  base.py\n")
+    Having(err).contains("  untracked.py\n")
+    Having(err).contains("git add <path>")
+    Having(err).contains("PK_HOOK_ALLOW_DIRTY=1")
 
 
 def test_a_staged_change_is_not_a_divergence(
@@ -133,8 +134,8 @@ def test_a_staged_change_is_not_a_divergence(
     """A change staged in full leaves worktree == index, so the hook passes."""
     (decoy / "base.py").write_text("X = 2\n", encoding="utf-8")
     _git(decoy, "add", "base.py")
-    assert hook_index.main() == 0
-    assert "worktree ≡ index" in capsys.readouterr().out
+    That(hook_index.main()).equals(0)
+    Having(capsys.readouterr().out).contains("worktree ≡ index")
 
 
 def test_allow_dirty_downgrades_the_refusal_to_an_advisory(
@@ -143,11 +144,11 @@ def test_allow_dirty_downgrades_the_refusal_to_an_advisory(
     """`PK_HOOK_ALLOW_DIRTY=1`: exit 0, still names the paths, no remedy line."""
     (decoy / "untracked.py").write_text("Z = 3\n", encoding="utf-8")
     monkeypatch.setenv("PK_HOOK_ALLOW_DIRTY", "1")
-    assert hook_index.main() == 0
+    That(hook_index.main()).equals(0)
     err = capsys.readouterr().err
-    assert "hook-index: ADVISORY" in err
-    assert "  untracked.py\n" in err
-    assert "git add" not in err
+    Having(err).contains("hook-index: ADVISORY")
+    Having(err).contains("  untracked.py\n")
+    Having(err).lacks("git add")
 
 
 def test_only_the_value_one_selects_the_advisory(
@@ -155,14 +156,14 @@ def test_only_the_value_one_selects_the_advisory(
 ) -> None:
     """Any other value of the variable is still a refusal."""
     monkeypatch.setenv("PK_HOOK_ALLOW_DIRTY", "yes")
-    assert hook_index.main(status=lambda: _fake(0, "?? x.py\0")) == 1
-    assert "hook-index: REFUSED" in capsys.readouterr().err
+    That(hook_index.main(status=lambda: _fake(0, "?? x.py\0"))).equals(1)
+    Having(capsys.readouterr().err).contains("hook-index: REFUSED")
 
 
 def test_a_failing_git_status_is_reported_and_refuses(capsys: pytest.CaptureFixture[str]) -> None:
     """A non-zero `git status` exits 1 and quotes git's own stderr."""
-    assert hook_index.main(status=lambda: _fake(128, stderr="fatal: not a repo\n")) == 1
-    assert "git status failed — fatal: not a repo" in capsys.readouterr().err
+    That(hook_index.main(status=lambda: _fake(128, stderr="fatal: not a repo\n"))).equals(1)
+    Having(capsys.readouterr().err).contains("git status failed — fatal: not a repo")
 
 
 def _always_clean(_porcelain: str, _allow: tuple[str, ...] = ()) -> list[str]:
@@ -180,9 +181,9 @@ def test_an_unsound_parser_refuses_before_reading_git(
         asked.append("git")
         return _fake(0)
 
-    assert hook_index.main(status=spy) == 1
-    assert "SELF-PROOF FAIL" in capsys.readouterr().err
-    assert not asked
+    That(hook_index.main(status=spy)).equals(1)
+    Having(capsys.readouterr().err).contains("SELF-PROOF FAIL")
+    holds(not asked)
 
 
 _REFUSED = 2
@@ -201,8 +202,8 @@ def test_an_argument_is_refused_by_name_before_git_is_read(
         msg = "git was read before the argument was refused"
         raise AssertionError(msg)
 
-    assert hook_index.main(["--help"], status=spy) == _REFUSED
-    assert "'--help'" in capsys.readouterr().err
+    That(hook_index.main(["--help"], status=spy)).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("'--help'")
 
 
 def test_the_console_entry_hands_main_the_real_argv(
@@ -210,5 +211,5 @@ def test_the_console_entry_hands_main_the_real_argv(
 ) -> None:
     """`cli` passes `sys.argv[1:]` to `main`, so a flag on the command line is refused."""
     monkeypatch.setattr("sys.argv", ["mikemol-hook-index", "--allow-dirty"])
-    assert hook_index.cli() == _REFUSED
-    assert "'--allow-dirty'" in capsys.readouterr().err
+    That(hook_index.cli()).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("'--allow-dirty'")

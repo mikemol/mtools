@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, instance, needed
 from mikemol.procrun.proc import TimeoutExpired
 
 from mikemol.gatecheck import bepprobe
@@ -56,7 +57,7 @@ def _listener() -> socket.socket:
 def test_the_service_and_the_side_are_what_the_query_is_handed(tmp_path: Path) -> None:
     """The query is asked for grpc-bes, host side, and its answer is the address."""
     found = bepprobe.directory_address(_query(tmp_path, _ECHO_ARGS))
-    assert found == bepprobe.Address("grpc-bes,--side,host", _PORT)
+    That(found).equals(bepprobe.Address("grpc-bes,--side,host", _PORT))
 
 
 @pytest.mark.parametrize(
@@ -75,14 +76,14 @@ def test_a_directory_that_cannot_answer_is_its_own_outcome(
 ) -> None:
     """A failure, non-JSON, a non-object or a wrong shape each come back as Unanswered, named."""
     found = bepprobe.directory_address(_answering(tmp_path, answer, code))
-    assert found == bepprobe.Unanswered(why)
+    That(found).equals(bepprobe.Unanswered(why))
 
 
 def test_an_absent_query_program_is_unanswered_not_a_crash(tmp_path: Path) -> None:
     """A checkout that is not there is the directory failing to answer."""
     found = bepprobe.directory_address([str(tmp_path / "no-such-program")])
-    assert isinstance(found, bepprobe.Unanswered)
-    assert found.why.startswith("the query could not run: ")
+    found = instance(found, bepprobe.Unanswered)
+    needed(found.why.startswith("the query could not run: "))
 
 
 def test_a_query_that_times_out_is_unanswered(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -93,8 +94,8 @@ def test_a_query_that_times_out_is_unanswered(monkeypatch: pytest.MonkeyPatch) -
 
     monkeypatch.setattr(bepprobe, "capture", slow)
     found = bepprobe.directory_address(["q"])
-    assert isinstance(found, bepprobe.Unanswered)
-    assert found.why.startswith("the query could not run: ")
+    found = instance(found, bepprobe.Unanswered)
+    needed(found.why.startswith("the query could not run: "))
 
 
 def test_a_listening_port_is_accepts_and_says_where_the_address_came_from(
@@ -103,27 +104,27 @@ def test_a_listening_port_is_accepts_and_says_where_the_address_came_from(
     """A stated HOST:PORT that listens exits 0 and says it was stated on the command line."""
     with _listener() as server:
         port = _port(server)
-        assert bepprobe.main(["probe", f"127.0.0.1:{port}"]) == bepprobe.ACCEPTS
+        That(bepprobe.main(["probe", f"127.0.0.1:{port}"])).equals(bepprobe.ACCEPTS)
     said = capsys.readouterr().out
-    assert f"BEP sink 127.0.0.1:{port} ACCEPTS (stated on the command line)" in said
+    Having(said).contains(f"BEP sink 127.0.0.1:{port} ACCEPTS (stated on the command line)")
 
 
 def test_a_closed_port_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
     """A port that was bound and closed exits 1: nothing is listening on it."""
     with _listener() as server:
         port = _port(server)
-    assert bepprobe.main(["probe", f"127.0.0.1:{port}"]) == bepprobe.REFUSED
-    assert "REFUSED (stated on the command line)" in capsys.readouterr().out
+    That(bepprobe.main(["probe", f"127.0.0.1:{port}"])).equals(bepprobe.REFUSED)
+    Having(capsys.readouterr().out).contains("REFUSED (stated on the command line)")
 
 
 def test_a_name_that_cannot_resolve_is_unreachable_not_refused(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Any other socket error exits 2 and says the route, not the listener, is the subject."""
-    assert bepprobe.main(["probe", "256.256.256.256:1"]) == bepprobe.UNREACHABLE
+    That(bepprobe.main(["probe", "256.256.256.256:1"])).equals(bepprobe.UNREACHABLE)
     said = capsys.readouterr().out
-    assert "UNREACHABLE (stated on the command line)" in said
-    assert "not a refusal; the route is the subject" in said
+    Having(said).contains("UNREACHABLE (stated on the command line)")
+    Having(said).contains("not a refusal; the route is the subject")
 
 
 def test_the_directory_address_is_the_one_probed_when_none_is_stated(
@@ -133,8 +134,8 @@ def test_the_directory_address_is_the_one_probed_when_none_is_stated(
     with _listener() as server:
         port = _port(server)
         query = _answering(tmp_path, f"{{'host': '127.0.0.1', 'port': {port}}}")
-        assert bepprobe.main(["probe"], query) == bepprobe.ACCEPTS
-    assert "ACCEPTS (from luthen's endpoint directory)" in capsys.readouterr().out
+        That(bepprobe.main(["probe"], query)).equals(bepprobe.ACCEPTS)
+    Having(capsys.readouterr().out).contains("ACCEPTS (from luthen's endpoint directory)")
 
 
 def test_a_directory_that_cannot_answer_is_unmeasured_and_names_why(
@@ -142,8 +143,8 @@ def test_a_directory_that_cannot_answer_is_unmeasured_and_names_why(
 ) -> None:
     """With no argument and no answer the exit is 3, the reason is printed, never a refusal."""
     query = _answering(tmp_path, "None", _FAILED)
-    assert bepprobe.main(["probe"], query) == bepprobe.UNMEASURED
+    That(bepprobe.main(["probe"], query)).equals(bepprobe.UNMEASURED)
     said = capsys.readouterr().out
-    assert "BEP sink UNMEASURED" in said
-    assert f"the query exited {_FAILED}" in said
-    assert "REFUSED" not in said
+    Having(said).contains("BEP sink UNMEASURED")
+    Having(said).contains(f"the query exited {_FAILED}")
+    Having(said).lacks("REFUSED")
