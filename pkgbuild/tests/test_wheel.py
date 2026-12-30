@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.pkgbuild import wheel
 
@@ -59,19 +60,19 @@ def test_build_wheel_names_the_planted_package_and_its_dist_info(tmp_path: Path)
     """The built wheel carries the declared package and one dist-info, and nothing else."""
     with zipfile.ZipFile(_built(tmp_path)) as z:
         names = set(z.namelist())
-    assert "demo/__init__.py" in names
-    assert "demo_dist-0.0.1.dist-info/METADATA" in names
-    assert "demo_dist-0.0.1.dist-info/WHEEL" in names
-    assert not any(n.startswith("ignored") for n in names)
-    assert {n.split("/")[0] for n in names} == {"demo", "demo_dist-0.0.1.dist-info"}
+    Having(names).contains("demo/__init__.py")
+    Having(names).contains("demo_dist-0.0.1.dist-info/METADATA")
+    Having(names).contains("demo_dist-0.0.1.dist-info/WHEEL")
+    holds(not any(n.startswith("ignored") for n in names))
+    That({n.split("/")[0] for n in names}).equals({"demo", "demo_dist-0.0.1.dist-info"})
 
 
 def test_build_leaves_no_build_dir_and_restores_the_cwd(tmp_path: Path) -> None:
     """The build removes setuptools' `build/` at both ends and puts the cwd back."""
     before = Path.cwd()
     _built(tmp_path)
-    assert Path.cwd() == before
-    assert not (tmp_path / "src" / "build").exists()
+    That(Path.cwd()).equals(before)
+    holds(not (tmp_path / "src" / "build").exists())
 
 
 def test_build_removes_a_stale_build_dir_so_a_removed_package_cannot_ride_along(
@@ -85,7 +86,7 @@ def test_build_removes_a_stale_build_dir_so_a_removed_package_cannot_ride_along(
     out = tmp_path / "out.whl"
     wheel.build(str(out), str(pyproject))
     with zipfile.ZipFile(out) as z:
-        assert not any(n.startswith("ghost") for n in z.namelist())
+        holds(not any(n.startswith("ghost") for n in z.namelist()))
 
 
 def test_install_copies_the_wheel_into_a_venv_and_marks_it_complete(tmp_path: Path) -> None:
@@ -93,13 +94,13 @@ def test_install_copies_the_wheel_into_a_venv_and_marks_it_complete(tmp_path: Pa
     whl = _built(tmp_path)
     venv_dir = tmp_path / "cellvenv"
     python = wheel.install(str(venv_dir), str(whl))
-    assert python == str(venv_dir.resolve() / "bin" / "python")
-    assert (venv_dir / ".pk-complete").is_file()
+    That(python).equals(str(venv_dir.resolve() / "bin" / "python"))
+    needed((venv_dir / ".pk-complete").is_file())
     sites = list(venv_dir.glob("lib/python*/site-packages"))
-    assert len(sites) == 1
+    That(len(sites)).equals(1)
     installed = sites[0] / "demo" / "__init__.py"
-    assert installed.read_text(encoding="utf-8") == "VALUE = 1\n"
-    assert not installed.is_symlink()
+    That(installed.read_text(encoding="utf-8")).equals("VALUE = 1\n")
+    holds(not installed.is_symlink())
 
 
 def test_install_reuses_a_complete_venv_instead_of_rebuilding_it(tmp_path: Path) -> None:
@@ -110,7 +111,7 @@ def test_install_reuses_a_complete_venv_instead_of_rebuilding_it(tmp_path: Path)
     sentinel = venv_dir / "sentinel"
     sentinel.write_text("kept", encoding="utf-8")
     wheel.install(str(venv_dir), str(whl))
-    assert sentinel.read_text(encoding="utf-8") == "kept"
+    That(sentinel.read_text(encoding="utf-8")).equals("kept")
 
 
 def test_install_names_each_staged_dependency_root_once_in_a_pth(tmp_path: Path) -> None:
@@ -127,15 +128,15 @@ def test_install_names_each_staged_dependency_root_once_in_a_pth(tmp_path: Path)
         str(tmp_path / "not-a-staged-root.py"),
     )
     pth = next(venv_dir.glob("lib/python*/site-packages/_pydeps.pth"))
-    assert pth.read_text(encoding="utf-8") == f"{dep.resolve()}\n"
+    That(pth.read_text(encoding="utf-8")).equals(f"{dep.resolve()}\n")
 
 
 def test_main_build_writes_the_wheel(tmp_path: Path) -> None:
     """`main(["build", out, pyproject])` is the CLI spelling of `build` and returns 0."""
     pyproject = _plant(tmp_path / "src")
     out = tmp_path / "cli.whl"
-    assert wheel.main(["build", str(out), str(pyproject)]) == 0
-    assert zipfile.is_zipfile(out)
+    That(wheel.main(["build", str(out), str(pyproject)])).equals(0)
+    needed(zipfile.is_zipfile(out))
 
 
 def test_main_install_prints_the_python_path(
@@ -145,8 +146,8 @@ def test_main_install_prints_the_python_path(
     """`main(["install", ...])` writes the venv's python path and a newline to stdout."""
     whl = _built(tmp_path)
     venv_dir = tmp_path / "cellvenv"
-    assert wheel.main(["install", str(venv_dir), str(whl)]) == 0
-    assert capsys.readouterr().out == f"{venv_dir.resolve() / 'bin' / 'python'}\n"
+    That(wheel.main(["install", str(venv_dir), str(whl)])).equals(0)
+    That(capsys.readouterr().out).equals(f"{venv_dir.resolve() / 'bin' / 'python'}\n")
 
 
 @pytest.mark.parametrize("count", [0, 2])
@@ -167,7 +168,9 @@ def test_install_refuses_a_venv_with_zero_or_many_site_packages_naming_its_cardi
         wheel.install(str(venv_dir), str(tmp_path / "absent.whl"))
     planted = venv_dir.with_name(f"cellvenv.{os.getpid()}.tmp")
     found = sorted(planted.glob("lib/python*/site-packages"))
-    assert str(refused.value) == f"expected exactly one site-packages dir, found {count}: {found}"
+    That(str(refused.value)).equals(
+        f"expected exactly one site-packages dir, found {count}: {found}"
+    )
 
 
 def test_install_links_the_interpreter_and_writes_no_pth_without_dependencies(
@@ -177,8 +180,8 @@ def test_install_links_the_interpreter_and_writes_no_pth_without_dependencies(
     whl = _built(tmp_path)
     venv_dir = tmp_path / "cellvenv"
     python = wheel.install(str(venv_dir), str(whl))
-    assert Path(python).is_symlink()
-    assert not list(venv_dir.glob("lib/python*/site-packages/_pydeps.pth"))
+    needed(Path(python).is_symlink())
+    holds(not list(venv_dir.glob("lib/python*/site-packages/_pydeps.pth")))
 
 
 @pytest.mark.parametrize(
@@ -196,4 +199,4 @@ def test_main_refuses_arguments_that_fit_no_command(argv: list[str]) -> None:
     """Wrong or missing arguments end in SystemExit carrying the usage text."""
     with pytest.raises(SystemExit) as refused:
         wheel.main(argv)
-    assert "Usage:" in str(refused.value)
+    Having(str(refused.value)).contains("Usage:")
