@@ -98,6 +98,23 @@ def test_mypy_is_given_the_tempfile_as_its_subject() -> None:
     Having(_argv_for("mypy")).contains(str(_TMP))
 
 
+def test_a_file_on_disk_is_shadowed_and_one_not_yet_there_keeps_the_staged_copy(
+    tmp_path: Path,
+) -> None:
+    """Check `--shadow-file` is asked only for a real path that exists.
+
+    ⚑ IT NEEDS THE REAL PATH TO EXIST: a file the edit is creating has none, and naming it anyway
+    hands mypy a shadow of nothing. The control is the same call on a file that is there.
+    """
+    real = tmp_path / "thing.py"
+    real.write_text("x = 1\n", encoding="utf-8")
+    absent = tmp_path / "new.py"
+    shadowed = ["--shadow-file", str(real), str(_TMP), str(real)]
+    That(checkers.mypy_subject(_TMP, str(real))).equals(shadowed)
+    That(checkers.mypy_subject(_TMP, str(absent))).equals([str(_TMP)])
+    That(checkers.mypy_subject(_TMP, "")).equals([str(_TMP)])
+
+
 def test_mypy_renders_the_source_line() -> None:
     """Check `--pretty` is present.
 

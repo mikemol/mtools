@@ -23542,3 +23542,13 @@
             and exits 0 is the sha refusal.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_repin_cli.py -k test_write_with_the_scope_named_but_no_sha_is_refused_by_name},
 }
+
+@misc{hooks-checkers-file-on-disk-is-shadowed-and-one-not-yet-there-keeps-the-staged-copy,
+  section = {checkers},
+  title  = {Check `--shadow-file` is asked only for a real path that exists},
+  claim  = {Check `--shadow-file` is asked only for a real path that exists. IT NEEDS THE REAL PATH
+            TO EXIST: a file the edit is creating has none, and naming it anyway hands
+            mypy a shadow of nothing. The control is the same call on a file that is
+            there.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_checkers.py -k test_a_file_on_disk_is_shadowed_and_one_not_yet_there_keeps_the_staged_copy},
+}
