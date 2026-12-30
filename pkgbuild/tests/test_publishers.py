@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pkgbuild import publishers
 
 if TYPE_CHECKING:
@@ -48,16 +50,18 @@ def test_each_dist_gets_the_five_form_values_with_a_normalized_name(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Name normalized, owner and repository fixed, the workflow file, the index's environment."""
-    assert publishers.run([str(_root(tmp_path))]) == 0
+    That(publishers.run([str(_root(tmp_path))])).equals(0)
     rows = _rows(capsys)
-    assert [r["PyPI Project Name"] for r in rows] == ["mikemol-alpha", "mikemol-beta"]
-    assert rows[0] == {
-        "PyPI Project Name": "mikemol-alpha",
-        "Owner": "mikemol",
-        "Repository name": "mtools",
-        "Workflow name": "publish.yml",
-        "Environment name": "pypi",
-    }
+    That([r["PyPI Project Name"] for r in rows]).equals(["mikemol-alpha", "mikemol-beta"])
+    That(rows[0]).equals(
+        {
+            "PyPI Project Name": "mikemol-alpha",
+            "Owner": "mikemol",
+            "Repository name": "mtools",
+            "Workflow name": "publish.yml",
+            "Environment name": "pypi",
+        }
+    )
 
 
 def test_a_layout_file_gives_each_dist_its_own_owner_and_repository(
@@ -66,10 +70,10 @@ def test_a_layout_file_gives_each_dist_its_own_owner_and_repository(
     """W1221: two orgs in one file; the dist it names moves, the other keeps the default."""
     layout = tmp_path / "repos.toml"
     layout.write_text('[dist.alpha]\nowner = "mikemol-tools"\nrepo = "alpha"\n', encoding="utf-8")
-    assert publishers.run([str(_root(tmp_path)), "--repos", str(layout)]) == 0
+    That(publishers.run([str(_root(tmp_path)), "--repos", str(layout)])).equals(0)
     first, second = _rows(capsys)
-    assert (first["Owner"], first["Repository name"]) == ("mikemol-tools", "alpha")
-    assert (second["Owner"], second["Repository name"]) == ("mikemol", "mtools")
+    That((first["Owner"], first["Repository name"])).equals(("mikemol-tools", "alpha"))
+    That((second["Owner"], second["Repository name"])).equals(("mikemol", "mtools"))
 
 
 def test_a_malformed_or_missing_layout_file_exits_two_and_names_the_reason(
@@ -78,17 +82,19 @@ def test_a_malformed_or_missing_layout_file_exits_two_and_names_the_reason(
     """The control: a bad layout is never read as the default, which would aim a form wrongly."""
     bad = tmp_path / "repos.toml"
     bad.write_text("[default]\nowner = 'x'\n", encoding="utf-8")
-    assert publishers.run([str(_root(tmp_path)), "--repos", str(bad)]) == _USAGE
-    assert publishers.run([str(_root(tmp_path / "b")), "--repos", str(tmp_path / "no")]) == _USAGE
-    assert "needs a non-empty owner and repo" in capsys.readouterr().err
+    That(publishers.run([str(_root(tmp_path)), "--repos", str(bad)])).equals(_USAGE)
+    That(publishers.run([str(_root(tmp_path / "b")), "--repos", str(tmp_path / "no")])).equals(
+        _USAGE
+    )
+    Having(capsys.readouterr().err).contains("needs a non-empty owner and repo")
 
 
 def test_the_testpypi_index_changes_only_the_environment(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The control: the same dists on `--index testpypi` differ in the environment alone."""
-    assert publishers.run([str(_root(tmp_path)), "--index", "testpypi"]) == 0
-    assert {r["Environment name"] for r in _rows(capsys)} == {"testpypi"}
+    That(publishers.run([str(_root(tmp_path)), "--index", "testpypi"])).equals(0)
+    That({r["Environment name"] for r in _rows(capsys)}).equals({"testpypi"})
 
 
 def test_the_worksheet_has_a_copy_button_per_value_and_a_remembered_box_per_row(
@@ -96,13 +102,13 @@ def test_the_worksheet_has_a_copy_button_per_value_and_a_remembered_box_per_row(
 ) -> None:
     """Five copy buttons and one checkbox per dist, the index's form link, and a done count."""
     page = tmp_path / "sheet.html"
-    assert publishers.run([str(_root(tmp_path)), "--html", str(page)]) == 0
+    That(publishers.run([str(_root(tmp_path)), "--html", str(page)])).equals(0)
     text = page.read_text(encoding="utf-8")
-    assert text.count("data-copy=") == len(publishers.FIELDS) * _TWO
-    assert text.count('data-key="pypi:mikemol-') == _TWO
-    assert "https://pypi.org/manage/account/publishing/" in text
-    assert 'id="count"' in text
-    assert "localStorage" in text
+    That(text.count("data-copy=")).equals(len(publishers.FIELDS) * _TWO)
+    That(text.count('data-key="pypi:mikemol-')).equals(_TWO)
+    Having(text).contains("https://pypi.org/manage/account/publishing/")
+    Having(text).contains('id="count"')
+    Having(text).contains("localStorage")
 
 
 def test_a_value_is_escaped_in_the_page(tmp_path: Path) -> None:
@@ -110,10 +116,10 @@ def test_a_value_is_escaped_in_the_page(tmp_path: Path) -> None:
     root = _root(tmp_path)
     (root / "alpha" / "pyproject.toml").write_text('[project]\nname = "a<i>c"\n', encoding="utf-8")
     page = tmp_path / "sheet.html"
-    assert publishers.run([str(root), "--html", str(page)]) == 0
+    That(publishers.run([str(root), "--html", str(page)])).equals(0)
     text = page.read_text(encoding="utf-8")
-    assert "<i>" not in text
-    assert "&lt;i&gt;" in text
+    Having(text).lacks("<i>")
+    Having(text).contains("&lt;i&gt;")
 
 
 def test_a_missing_workflow_an_unknown_index_no_dist_and_a_dangling_flag_exit_two(
@@ -122,11 +128,11 @@ def test_a_missing_workflow_an_unknown_index_no_dist_and_a_dangling_flag_exit_tw
     """Each refusal exits 2 and writes no worksheet."""
     page = tmp_path / "sheet.html"
     bare = _root(tmp_path / "a", workflow=False)
-    assert publishers.run([str(bare), "--html", str(page)]) == _USAGE
-    assert publishers.run([str(_root(tmp_path / "b")), "--index", "elsewhere"]) == _USAGE
+    That(publishers.run([str(bare), "--html", str(page)])).equals(_USAGE)
+    That(publishers.run([str(_root(tmp_path / "b")), "--index", "elsewhere"])).equals(_USAGE)
     empty = tmp_path / "empty"
     (empty / ".github" / "workflows").mkdir(parents=True)
     (empty / ".github" / "workflows" / "publish.yml").write_text("x: 1\n", encoding="utf-8")
-    assert publishers.run([str(empty)]) == _USAGE
-    assert publishers.run([str(_root(tmp_path / "c")), "--html"]) == _USAGE
-    assert not page.exists()
+    That(publishers.run([str(empty)])).equals(_USAGE)
+    That(publishers.run([str(_root(tmp_path / "c")), "--html"])).equals(_USAGE)
+    holds(not page.exists())
