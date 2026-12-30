@@ -14297,3 +14297,68 @@
 2026-12-30T13:04:22Z  status W3365 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-30T13:27:02Z  status W4955 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-30T13:31:08Z  interrupt W4971 minted    -         "Pace declaration: a key with no history (.claude/debt-ledger.json, observed -54) reads behind instead of starting at its count"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W544
+2026-12-30T15:08:32Z  status W4970 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:08:41Z  status W3836 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:08:52Z  status W3283 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:08:52Z  status W3332 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:08:52Z  status W3363 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:08:52Z  status W3364 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:08:52Z  status W3365 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:08:52Z  status W3780 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:08:52Z  status W3781 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:08:52Z  status W4955 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:09:14Z  interrupt W4972 minted    -         "Queue churn must not change a reviewed stack entry: the queue files leave the reviewed entry and the lander copies live ones at submit"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W547
+2026-12-30T15:09:23Z  interrupt W4973 minted    -         "A warrant stores a transcript id that spells the home layout: store uuid and line with an opaque project id"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mikemol.github.io:W84
+2026-12-30T15:16:03Z  interrupt W4974 minted    -         "hooks/mutants-baseline.txt: a test kills checkers' shadow-without-existing-file, the baseline falls 21 to 20"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:17:45Z  status W4974 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:20:23Z  status W3283 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:26:20Z  status W3364 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:26:28Z  status W3365 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T15:45:53Z  interrupt W4975 minted    -         "Answer mikemol.github.io:W72: what mtools gives a small repo so a PR cannot weaken the check that judges it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mikemol.github.io:W72
+2026-12-30T15:49:05Z  interrupt W4976 minted    -         "Declared mutant rows per dist and the pre-commit's checked-step list become ratchets read against HEAD"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W550
+2026-12-30T15:53:24Z  status W3332 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T16:17:12Z  interrupt W4977 minted    -         "round_retro cause(): when the queue does not say why a card is off the round, name a ready card that holds a refs/review ref as the cause"  session=32b6fca1-5965-419c-ab2d-ad38acfc8587  evidence=luthen-observability:W4890
+2026-12-30T16:27:40Z  interrupt W4978 minted    -         "Writer mode: classify working cards by merge path (building now, cut and waiting on a verdict or slot, parked) from git cherry and the refs, replacing a scratch shell script"  session=32b6fca1-5965-419c-ab2d-ad38acfc8587  evidence=luthen-observability:W4893
+2026-12-30T16:32:33Z  status W4935 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T16:50:54Z  status W3363 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T17:04:22Z  interrupt W4979 minted    -         "fleet_root takes a repo for the fleet when a bazel link or dot folder holds a queue, so nemik-check fails and replaces every session's result"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T17:04:40Z  interrupt W4980 minted    -         "A host tick-close hook commits the host repo's queue, ledger and host-durable files with git commit -F whenever they differ from HEAD"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T17:17:38Z  status W1681 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T17:17:50Z  status W1682 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T18:15:17Z  status W1681 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T18:15:46Z  status W4979 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T18:21:53Z  status W1682 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T18:24:54Z  interrupt W4981 minted    -         "audiostruct: measure in a scratch copy whether a gpu dependency group lands in uv.lock and reaches the audiostruct_dev bazel hub"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4956
+2026-12-30T18:24:54Z  interrupt W4982 minted    -         "audiostruct: design how tool.uv expresses the CUDA 13 torch overrides and the whisperx install so uv sync --frozen keeps the GPU set"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4956
+2026-12-30T18:24:54Z  interrupt W4983 minted    -         "audiostruct: declare the GPU set in pyproject.toml and uv.lock and retire the out-of-band uv pip install comment"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4956
+2026-12-30T18:24:54Z  interrupt W4984 minted    -         "audiostruct: test_stub_authority witnesses the declared GPU set and the audiostruct_gpu hub follows it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4956
+2026-12-30T18:25:21Z  status W4983 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T18:25:26Z  status W4984 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:00:00Z  status W3929 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:02:10Z  interrupt W4985 minted    -         "A pinned tool takes a ref and a dist, extracts the ref's whole tree, runs the dist's tests under the standing-13 wrapper, and prints the result line"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3369
+2026-12-30T19:02:17Z  status W3369 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:16:05Z  status W1960 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:22:12Z  status W3371 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:23:04Z  interrupt W4986 minted    -         "Answer summit:W202 on routes: which host route facts a gate reads, as declared inputs or a ratcheted hole with an owner"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3372
+2026-12-30T19:23:04Z  interrupt W4987 minted    -         "Answer summit:W202 on the interpreter: which host python a check reads, declared as an input or a ratcheted hole with an owner"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3372
+2026-12-30T19:23:04Z  interrupt W4988 minted    -         "Answer summit:W202 on tempfiles: which host temp paths a check reads or writes, declared as inputs or a ratcheted hole with an owner"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3372
+2026-12-30T19:23:04Z  interrupt W4989 minted    -         "Answer summit:W202 on pycheck under MIKEMOL_REAL_ROOT: say what it reads from the real root, as a declared input or a ratcheted hole"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3372
+2026-12-30T19:25:54Z  interrupt W4990 minted    -         "W4955: lift landingpath.py, its tests and the commit_kata edit out of the mixed scratch tree onto main as one wip ref"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4955
+2026-12-30T19:25:54Z  interrupt W4991 minted    -         "W4955: regenerate the landingpath import graph and site package, and its warrants through gen_warrants"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4955
+2026-12-30T19:25:54Z  interrupt W4992 minted    -         "W4955: run the hooks whole suite and predgate over the landingpath cut and send it to the host for review"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4955
+2026-12-30T19:25:54Z  interrupt W4993 minted    -         "W4955: reply to the mikemol.github.io peer naming the declaration place, sent when the cut has landed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4955
+2026-12-30T19:26:09Z  status W4991 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:26:12Z  status W4992 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:26:15Z  status W4993 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:29:36Z  interrupt W4994 minted    -         "Move snapshot.DEFAULT_NAMESPACE off /var/tmp to the root luthen-observability:W4749 declares, at a fixed path, the move of W1681"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1681
+2026-12-30T19:29:44Z  interrupt W4995 minted    -         "Point mtools' bazel disk cache and the gate's staged tree at the declared persistent root, with the disk cache sized by W1657's bounded GC, the move of W1682"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1682
+2026-12-30T19:29:56Z  status W4994 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:29:59Z  status W4995 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:30:34Z  status W1681 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:30:54Z  status W1682 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:34:01Z  interrupt W4996 minted    -         "Retro: off-round stack W1681, W1682 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1681
+2026-12-30T19:52:49Z  interrupt W4997 minted    -         "mikemol-commit --check-guards runs the pre-commit cheap phase over the frozen tip and refuses on a finding, so a refusal costs seconds, not a slot"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:55:24Z  status W1681 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:56:05Z  status W1682 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T19:58:58Z  interrupt W4998 minted    -         "mikemol-commit freezes each stack entry's non-queue paths from that entry's own commit, so landed commit k equals reviewed commit k"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T20:03:23Z  status W3373 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
