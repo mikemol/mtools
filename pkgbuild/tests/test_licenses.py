@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pkgbuild import licenses
 
 if TYPE_CHECKING:
@@ -73,14 +75,14 @@ def test_a_dry_run_names_what_is_missing_changes_nothing_and_exits_one(
     root = _root(tmp_path)
     bare = _dist(root, "bare", backend="setuptools>=68")
     stale = _dist(root, "stale", text="old\n", files=True)
-    assert licenses.run([str(root)]) == 1
+    That(licenses.run([str(root)])).equals(1)
     rows = _rows(capsys)
-    assert _states(rows["bare"]) == ("missing", "missing", "old")
-    assert _states(rows["stale"]) == ("differs", "ok", "ok")
-    assert not (bare / "LICENSE").exists()
-    assert "license-files" not in (bare / "pyproject.toml").read_text(encoding="utf-8")
-    assert "setuptools>=68" in (bare / "pyproject.toml").read_text(encoding="utf-8")
-    assert (stale / "LICENSE").read_text(encoding="utf-8") == "old\n"
+    That(_states(rows["bare"])).equals(("missing", "missing", "old"))
+    That(_states(rows["stale"])).equals(("differs", "ok", "ok"))
+    holds(not (bare / "LICENSE").exists())
+    Having((bare / "pyproject.toml").read_text(encoding="utf-8")).lacks("license-files")
+    Having((bare / "pyproject.toml").read_text(encoding="utf-8")).contains("setuptools>=68")
+    That((stale / "LICENSE").read_text(encoding="utf-8")).equals("old\n")
 
 
 def test_write_copies_the_license_adds_the_line_and_raises_the_backend(
@@ -90,25 +92,25 @@ def test_write_copies_the_license_adds_the_line_and_raises_the_backend(
     root = _root(tmp_path)
     bare = _dist(root, "bare", backend="setuptools>=68")
     stale = _dist(root, "stale", text="old\n", files=True)
-    assert licenses.run([str(root), "--write"]) == 0
+    That(licenses.run([str(root), "--write"])).equals(0)
     rows = _rows(capsys)
-    assert rows["bare"]["written"] is True
-    assert (bare / "LICENSE").read_text(encoding="utf-8") == _TEXT
-    assert (stale / "LICENSE").read_text(encoding="utf-8") == _TEXT
+    holds(rows["bare"]["written"] is True, "the bare dist's license was written")
+    That((bare / "LICENSE").read_text(encoding="utf-8")).equals(_TEXT)
+    That((stale / "LICENSE").read_text(encoding="utf-8")).equals(_TEXT)
     project = (bare / "pyproject.toml").read_text(encoding="utf-8")
     lines = project.splitlines()
-    assert lines[lines.index('license = "Apache-2.0"') + 1] == _FILES.strip()
-    assert 'requires = ["setuptools>=77", "wheel"]' in lines
-    assert "# also built with setuptools>=82 in CI" in lines
-    assert licenses.run([str(root)]) == 0
+    That(lines[lines.index('license = "Apache-2.0"') + 1]).equals(_FILES.strip())
+    Having(lines).contains('requires = ["setuptools>=77", "wheel"]')
+    Having(lines).contains("# also built with setuptools>=82 in CI")
+    That(licenses.run([str(root)])).equals(0)
 
 
 def test_a_backend_at_or_above_the_floor_is_left_alone(tmp_path: Path) -> None:
     """The control for the raise: `setuptools>=82` is not lowered to 77."""
     root = _root(tmp_path)
     dist = _dist(root, "newer", text=_TEXT, files=True, backend="setuptools>=82")
-    assert licenses.run([str(root), "--write"]) == 0
-    assert "setuptools>=82" in (dist / "pyproject.toml").read_text(encoding="utf-8")
+    That(licenses.run([str(root), "--write"])).equals(0)
+    Having((dist / "pyproject.toml").read_text(encoding="utf-8")).contains("setuptools>=82")
 
 
 def test_an_already_right_dist_is_ok_and_not_rewritten(
@@ -117,10 +119,10 @@ def test_an_already_right_dist_is_ok_and_not_rewritten(
     """The control: the file, the line and the backend are right, so nothing is written."""
     root = _root(tmp_path)
     _dist(root, "fine", text=_TEXT, files=True)
-    assert licenses.run([str(root), "--write"]) == 0
+    That(licenses.run([str(root), "--write"])).equals(0)
     row = _rows(capsys)["fine"]
-    assert _states(row) == ("ok", "ok", "ok")
-    assert row["written"] is False
+    That(_states(row)).equals(("ok", "ok", "ok"))
+    holds(row["written"] is False, "the right dist was not touched")
 
 
 def test_a_symlinked_license_is_reported_and_never_written_through(
@@ -132,9 +134,9 @@ def test_a_symlinked_license_is_reported_and_never_written_through(
     target = tmp_path / "elsewhere"
     target.write_text("keep\n", encoding="utf-8")
     (dist / "LICENSE").symlink_to(target)
-    assert licenses.run([str(root), "--write"]) == 1
-    assert _rows(capsys)["linked"]["license"] == "link"
-    assert target.read_text(encoding="utf-8") == "keep\n"
+    That(licenses.run([str(root), "--write"])).equals(1)
+    That(_rows(capsys)["linked"]["license"]).equals("link")
+    That(target.read_text(encoding="utf-8")).equals("keep\n")
 
 
 def test_a_symlinked_directory_is_not_a_dist(
@@ -144,11 +146,11 @@ def test_a_symlinked_directory_is_not_a_dist(
     root = _root(tmp_path)
     real = _dist(root, "real", text=_TEXT, files=True)
     (root / "bazel-root").symlink_to(real, target_is_directory=True)
-    assert licenses.run([str(root), "--write"]) == 0
-    assert list(_rows(capsys)) == ["real"]
+    That(licenses.run([str(root), "--write"])).equals(0)
+    That(list(_rows(capsys))).equals(["real"])
 
 
 def test_a_root_without_a_license_or_the_wrong_arguments_is_a_usage_error(tmp_path: Path) -> None:
     """Nothing to copy from, and no root at all, each exit 2."""
-    assert licenses.run([str(tmp_path)]) == _USAGE
-    assert licenses.run([]) == _USAGE
+    That(licenses.run([str(tmp_path)])).equals(_USAGE)
+    That(licenses.run([])).equals(_USAGE)
