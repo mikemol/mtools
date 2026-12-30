@@ -559,4 +559,9 @@ src/mikemol/pathsforward/model.py|a-relative-state-path-gives-a-relative-root|  
 src/mikemol/pathsforward/check.py|a-tilde-in-the-key-is-not-expanded|    if attach\.project_path\(value\) == state\.root:|    if value == str(state.root):|def=root
 src/mikemol/pathsforward/check.py|a-disagreeing-key-is-clean|    if attach\.project_path\(value\) == state\.root:|    if True:|def=root
 src/mikemol/pathsforward/check.py|an-absent-project-root-is-found|    if "project_root" not in state\.doc:|    if False:|def=root
-
+# --add-retro --dry-run judges a retro as the add would and saves nothing (W2866).
+src/mikemol/pathsforward/cli.py|add-retro-dry-run-refused-as-a-stray-flag|    "add_retro": frozenset\(\{"dry_run"\}\),|    "add_retro": frozenset(),|
+src/mikemol/pathsforward/cli.py|add-retro-dry-run-adds-for-real|    if ctx\.opts\.get\("dry_run"\):|    if False:|def=_add_retro
+src/mikemol/pathsforward/cli.py|add-retro-dry-run-refusal-not-caught|    except ValueError as refusal:|    except KeyError as refusal:|def=_check_retro
+src/mikemol/pathsforward/cli.py|add-retro-dry-run-says-no-id|    _say\(f"--add-retro --dry-run: would add \{ident\}; nothing saved"\)|    _say("--add-retro --dry-run: would add nothing; nothing saved")|def=_check_retro
+src/mikemol/pathsforward/cli.py|add-retro-dry-run-judges-a-fixed-repo|        ident = retros\.add_retro\(store\.load\(ctx\.path\)\.doc, repo, retro\)|        ident = retros.add_retro(store.load(ctx.path).doc, "mtools", retro)|def=_check_retro

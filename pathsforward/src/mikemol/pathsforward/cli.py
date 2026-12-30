@@ -771,7 +771,7 @@ _APPLIES: dict[str, frozenset[str]] = {
     "block_matching": frozenset({"on", "write"}),
     "freeze": frozenset({"write", "verbose"}),
     "manifests_from": frozenset({"write"}),
-    "add_retro": frozenset(),
+    "add_retro": frozenset({"dry_run"}),
     "retro_scaffold": frozenset(),
     "retros": frozenset(),
     "migrate_retros": frozenset({"write"}),
@@ -1172,7 +1172,8 @@ def _add_realizable_fields(ap: argparse.ArgumentParser) -> None:
         action="store_true",
         default=None,
         help="W1860: --warrant: verify the cited record and print what would be attached, "
-        "saving nothing",
+        "saving nothing; --add-retro: judge the retro as the add would, say the id it would "
+        "mint, and save nothing",
     )
     ap.add_argument(
         "--json",
@@ -3595,12 +3596,35 @@ def _regressions(ctx: Ctx) -> int:
     return EXIT_REFUSED if found else EXIT_OK
 
 
+def _check_retro(ctx: Ctx, repo: str, retro: dict[str, object]) -> int:
+    """Judge a retro exactly as `--add-retro` would, saving nothing (W2866).
+
+    ⚑ ONE RULE, NOT A SECOND COPY OF IT (github:W142): a reviewer checks its own file against the
+    same `retros.add_retro` that refuses it at add time, with the same `repo` the add takes from the
+    state file's path, so the two cannot drift. The queue is parsed afresh and never saved: its
+    bytes, inode and mtime stay as they were, and no retro counter moves. Only the id the add WOULD
+    mint is said, and it is the next one only while nobody adds a retro between the two runs.
+
+    Returns:
+        EXIT_OK, saying the id the add would mint; EXIT_REFUSED with the add's own message.
+
+    """
+    try:
+        ident = retros.add_retro(store.load(ctx.path).doc, repo, retro)
+    except ValueError as refusal:
+        _warn(f"--add-retro refused: {refusal}")
+        return EXIT_REFUSED
+    _say(f"--add-retro --dry-run: would add {ident}; nothing saved")
+    return EXIT_OK
+
+
 def _add_retro(ctx: Ctx) -> int:
     """Add one retro record from a JSON file, minting its id (W1918, nemik:W982).
 
     Returns:
         EXIT_OK; EXIT_REFUSED when the file is not one object or the record fails
-        `retros.retro_refusals`, which is said on stderr and changes nothing.
+        `retros.retro_refusals`, which is said on stderr and changes nothing. With `--dry-run`
+        the same judgement is made and nothing is saved either way (`_check_retro`).
 
     """
     raw = _json_file(Path(ctx.get("add_retro") or ""))
@@ -3609,6 +3633,8 @@ def _add_retro(ctx: Ctx) -> int:
         return EXIT_REFUSED
     retro = cast("dict[str, object]", raw)
     repo = inbound.repo_name(ctx.path)
+    if ctx.opts.get("dry_run"):
+        return _check_retro(ctx, repo, retro)
 
     def edit(state: State) -> int:
         try:

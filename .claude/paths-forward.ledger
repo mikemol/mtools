@@ -14269,3 +14269,31 @@
 2026-12-30T09:28:09Z  interrupt W4969 minted    -         "waldo's generated mutation-site lists are not tracked at main, so mutants_gen --dist waldo --check lists all 47 files stale"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W2767
 2026-12-30T09:36:29Z  status W4722 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-30T09:36:36Z  status W4723 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:04:15Z  status W2766 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:04:15Z  status W2767 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:04:18Z  status W4722 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:04:21Z  status W4723 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:04:21Z  status W4724 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:04:24Z  status W4714 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:04:24Z  status W4724 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:04:37Z  status W2772 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:04:37Z  status W4714 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:04:59Z  status W3836 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:15:32Z  status W2491 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:16:53Z  status W2486 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:16:53Z  status W2491 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:39:22Z  interrupt W4970 minted    -         "hooks/mutants-baseline.txt: a test kills repin_cli's write-without-sha-admitted, the baseline falls 22 to 21"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:39:32Z  status W4970 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T10:43:23Z  status W2486 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T11:28:09Z  status W2766 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T11:29:21Z  status W2772 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T11:51:45Z  status W3118 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T11:58:28Z  status W3165 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T12:16:51Z  status W3199 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T12:21:51Z  status W3283 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T12:24:47Z  status W3332 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T12:35:18Z  status W3363 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T12:59:21Z  status W3364 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T13:04:22Z  status W3365 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T13:27:02Z  status W4955 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T13:31:08Z  interrupt W4971 minted    -         "Pace declaration: a key with no history (.claude/debt-ledger.json, observed -54) reads behind instead of starting at its count"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W544

@@ -9314,3 +9314,37 @@
   claim  = {W4951: `.claude/paths-forward.json` alone would give `.`, so the path is made absolute.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_model.py -k test_a_relative_state_path_gives_an_absolute_root},
 }
+
+@misc{pathsforward-retros-add-retro-dry-run-says-the-id-it-would-mint-and-leaves-the-queue-identical,
+  section = {retros},
+  title  = {W2866: sha256, inode and mtime stay; the said id is the one the real add then mints},
+  claim  = {W2866: sha256, inode and mtime stay; the said id is the one the real add then mints. The
+            control is the same file added for real: it moves all three and stores the
+            said id.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_add_retro_dry_run_says_the_id_it_would_mint_and_leaves_the_queue_identical},
+}
+
+@misc{pathsforward-retros-add-retro-dry-run-after-an-add-says-the-next-id-not-the-first,
+  section = {retros},
+  title  = {W2866: the id comes from the queue's own counter, so a second draft is said as R2},
+  claim  = {W2866: the id comes from the queue's own counter, so a second draft is said as R2.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_add_retro_dry_run_after_an_add_says_the_next_id_not_the_first},
+}
+
+@misc{pathsforward-retros-add-retro-dry-run-refuses-what-the-add-refuses-with-the-same-message,
+  section = {retros},
+  title  = {W2866: the supersede checks run in a dry run; the refusal text equals the add's own},
+  claim  = {W2866: the supersede checks run in a dry run; the refusal text equals the add's own. The
+            queue is unchanged by either run, and the refusal names the repo the add
+            would use.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_add_retro_dry_run_refuses_what_the_add_refuses_with_the_same_message},
+}
+
+@misc{pathsforward-retros-add-retro-dry-run-takes-the-repo-from-the-state-file-it-was-given,
+  section = {retros},
+  title  = {W2866: a queue under another directory name judges a supersede for that name, as the add},
+  claim  = {W2866: a queue under another directory name judges a supersede for that name, as the
+            add. The same draft naming the first directory's repo is refused in the
+            second, dry or not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_add_retro_dry_run_takes_the_repo_from_the_state_file_it_was_given},
+}

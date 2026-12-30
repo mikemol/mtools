@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -514,3 +515,128 @@ def test_a_causal_statement_without_blame_is_accepted() -> None:
     cause = "the lock file was left by a process that exited without releasing it"
     fine: Json = {"findings": [], "delta": "the close now releases the lock", "root": cause}
     assert retros.retro_refusals(fine) == []
+
+
+_STAMP_NS = 1_000_000_000
+
+
+def _identity(path: Path) -> tuple[str, int, int]:
+    # What a watcher of the queue file can see: its sha256, inode and mtime in nanoseconds.
+    seen = path.stat()
+    return hashlib.sha256(path.read_bytes()).hexdigest(), seen.st_ino, seen.st_mtime_ns
+
+
+def _stamped_project(tmp_path: Path) -> Path:
+    queue = _project(tmp_path)
+    os.utime(queue, ns=(_STAMP_NS, _STAMP_NS))
+    return queue
+
+
+def test_add_retro_dry_run_says_the_id_it_would_mint_and_leaves_the_queue_identical(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W2866: sha256, inode and mtime stay; the said id is the one the real add then mints.
+
+    The control is the same file added for real: it moves all three and stores the said id.
+    """
+    queue = _stamped_project(tmp_path)
+    good = _file(tmp_path, "good.json", {"trigger": "t", "findings": [_CARD]})
+    before = _identity(queue)
+    assert cli.main(["--state", str(queue), "--add-retro", str(good), "--dry-run"]) == cli.EXIT_OK
+    said = capsys.readouterr().out
+    would = f"{tmp_path.name}:R1"
+    assert f"would add {would}; nothing saved" in said
+    assert _identity(queue) == before
+    assert cli.main(["--state", str(queue), "--add-retro", str(good)]) == cli.EXIT_OK
+    assert [a != b for a, b in zip(_identity(queue), before, strict=True)] == [True, True, True]
+    [stored] = cast("list[Json]", _saved(queue)["retros"])
+    assert stored["id"] == would
+
+
+def test_add_retro_dry_run_after_an_add_says_the_next_id_not_the_first(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W2866: the id comes from the queue's own counter, so a second draft is said as R2."""
+    queue = _stamped_project(tmp_path)
+    good = _file(tmp_path, "good.json", {"trigger": "t", "findings": [_CARD]})
+    assert cli.main(["--state", str(queue), "--add-retro", str(good)]) == cli.EXIT_OK
+    capsys.readouterr()
+    before = _identity(queue)
+    assert cli.main(["--state", str(queue), "--add-retro", str(good), "--dry-run"]) == cli.EXIT_OK
+    assert f"would add {tmp_path.name}:R2; nothing saved" in capsys.readouterr().out
+    assert _identity(queue) == before
+
+
+def _two_deep(tmp_path: Path) -> Path:
+    # A queue holding R1 and R2, where R2 supersedes R1, so R1 is spent and R2 is the live row.
+    queue = _stamped_project(tmp_path)
+    repo = tmp_path.name
+    first = _file(tmp_path, "r1.json", {"trigger": "t", "findings": []})
+    assert cli.main(["--state", str(queue), "--add-retro", str(first)]) == cli.EXIT_OK
+    row: Json = {"supersedes": f"{repo}:R1", "handoff": _HANDOFF, "findings": []}
+    second = _file(tmp_path, "r2.json", row)
+    assert cli.main(["--state", str(queue), "--add-retro", str(second)]) == cli.EXIT_OK
+    os.utime(queue, ns=(_STAMP_NS, _STAMP_NS))
+    return queue
+
+
+@pytest.mark.parametrize(
+    ("record", "why"),
+    [
+        ({"findings": [{"finding_card": "x"}]}, "a card-finding has no"),
+        ({"supersedes": "{repo}:R9", "handoff": _HANDOFF, "findings": []}, "no such retro"),
+        ({"supersedes": "{repo}:R1", "handoff": _HANDOFF, "findings": []}, "already superseded"),
+        ({"supersedes": "nemik:R1", "handoff": _HANDOFF, "findings": []}, "is not a retro id of"),
+        ({"supersedes": "{repo}:R2", "findings": []}, "no handoff block"),
+    ],
+    ids=["bad-finding", "no-such-retro", "already-superseded", "foreign-retro", "no-handoff"],
+)
+def test_add_retro_dry_run_refuses_what_the_add_refuses_with_the_same_message(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], record: Json, why: str
+) -> None:
+    """W2866: the supersede checks run in a dry run; the refusal text equals the add's own.
+
+    The queue is unchanged by either run, and the refusal names the repo the add would use.
+    """
+    queue = _two_deep(tmp_path)
+    repo = tmp_path.name
+    text = json.dumps(record).replace("{repo}", repo)
+    draft = tmp_path / "draft.json"
+    draft.write_text(text, encoding="utf-8")
+    before = _identity(queue)
+    capsys.readouterr()
+    assert (
+        cli.main(["--state", str(queue), "--add-retro", str(draft), "--dry-run"])
+        == cli.EXIT_REFUSED
+    )
+    dry = capsys.readouterr().err
+    assert why in dry
+    assert _identity(queue) == before
+    assert cli.main(["--state", str(queue), "--add-retro", str(draft)]) == cli.EXIT_REFUSED
+    assert capsys.readouterr().err == dry
+    assert _identity(queue) == before
+
+
+def test_add_retro_dry_run_takes_the_repo_from_the_state_file_it_was_given(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W2866: a queue under another directory name judges a supersede for that name, as the add.
+
+    The same draft naming the first directory's repo is refused in the second, dry or not.
+    """
+    here, there = tmp_path / "here", tmp_path / "there"
+    here.mkdir()
+    there.mkdir()
+    queue = _two_deep(here)
+    other = _project(there)
+    spent: Json = {"supersedes": "here:R1", "handoff": _HANDOFF, "findings": []}
+    draft = _file(tmp_path, "draft.json", spent)
+    capsys.readouterr()
+    for state in (queue, other):
+        before = _identity(state)
+        code = cli.main(["--state", str(state), "--add-retro", str(draft), "--dry-run"])
+        assert code == cli.EXIT_REFUSED
+        assert _identity(state) == before
+    said = capsys.readouterr().err.splitlines()
+    assert "already superseded by here:R2" in said[0]
+    assert "is not a retro id of there" in said[1]
