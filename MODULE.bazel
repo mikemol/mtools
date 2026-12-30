@@ -68,6 +68,18 @@ bazel_dep(name = "platforms", version = "0.0.10")
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
 python.toolchain(python_version = "3.13", is_default = True)
 
+# ⚑⚑ NO TARGET OF THIS MODULE CREATES AN IMPLICIT `__init__.py`. Every distribution is one PEP 420
+# namespace (`mikemol`) split across source roots, where an implicit `__init__.py` is never wanted:
+# at best it does nothing, at worst it shadows the namespace and a second root's import fails
+# (`//audiostruct:test_stub_authority`, REFUSED 2026-12-30: `No module named 'mikemol.expect'`).
+# The setting is keyed on this ROOT module (rules_python 2.3.3, python/extensions/config.bzl
+# lines 69-72, read, and py_executable.bzl `_should_create_init_files`), so it reaches mtools' own
+# targets and leaves rules_py, the check_* tools and third-party targets as they are; the global
+# `--incompatible_default_to_explicit_init_py` would change those too. A target's own
+# `legacy_create_init` still wins, so the per-target `= 0` lines stay until a later card removes them.
+rules_python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
+rules_python_config.explicit_init_py(default = True)
+
 # ⚑⚑ THE DEPENDENCY SET IS DECLARED, NOT INHERITED FROM A VENV. `pip.parse` resolves each
 # distribution's requirements into Bazel repos, so a wheel is a STAGED INPUT with a content hash —
 # not a directory the action happens to find on the host. This is what makes a `sandbox`-tier

@@ -14245,3 +14245,17 @@
 2026-12-30T06:00:13Z  status W2379 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-30T06:00:42Z  interrupt W4961 minted    -         "MODULE.bazel sets rules_python's explicit_init_py for the root module, so no py target gets an implicit __init__.py that shadows the mikemol namespace"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4209
 2026-12-30T06:09:58Z  interrupt W4962 minted    -         "--check-guards answers shard in three values, refusal, no refusal and no reading, naming the newest reading's age for each repo it judged"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2534
+2026-12-30T07:08:01Z  status W4283 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T07:08:10Z  status W4284 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T07:08:10Z  status W4285 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T07:08:17Z  status W4191 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T07:08:17Z  status W4285 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T07:08:23Z  status W4191 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T07:08:40Z  interrupt W4963 minted    -         "A queue verb drops a stored project_root that agrees with the derived root, run on mtools, nemik, luthen-observability and the other live queues"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4951
+2026-12-30T07:08:47Z  status W4951 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T07:09:00Z  interrupt W4964 minted    -         "mikemol.expect gains a float-closeness form that names both numbers and the tolerance on a failure, so the memres _near helpers go"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4284
+2026-12-30T07:10:15Z  status W4962 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T07:32:57Z  interrupt W4965 minted    -         "transcriptstruct's tests state their checks through mikemol.expect by the assert-expect verb and its tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3645
+2026-12-30T07:33:03Z  status W4965 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T07:54:35Z  status W2491 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T08:10:21Z  interrupt W4966 minted    -         "mikemol-commit --pre-gate-only runs every check the lander runs before the gate on a frozen stack and prints each verdict, without submitting"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4962

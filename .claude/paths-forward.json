@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4962,
+  "counter": 4966,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -57017,19 +57017,21 @@
     {
       "symbol": "W2491",
       "title": "Witness: rerun the operator's fsync-by-comm trace during a pathsforward test run and expect near zero fsyncs from pytest",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W2486"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W4962"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "when W2487 (atomicwrite stops fsyncing) lands, rerun the operator's fsync-by-comm trace during a pathsforward test run and expect near zero fsyncs from pytest; needs the operator's trace tool or a bpftrace read",
-      "evidence": "2026-12-18T09:26:44Z: 2026-12-18: the card named W2488, now dropped as moot; the host ruled atomicwrite stops fsyncing outright (W2487 re-cut wip/mtools-W2487-s2), so the witness now waits on W2487's landing and no macro.",
+      "evidence": "2026-12-18T09:26:44Z: 2026-12-18: the card named W2488, now dropped as moot; the host ruled atomicwrite stops fsyncing outright (W2487 re-cut wip/mtools-W2487-s2), so the witness now waits on W2487's landing and no macro. | 2026-12-30T07:54:35Z: 2026-12-30: blocked, not started. Its next step, rerunning the fsync-by-comm trace during a pathsforward test run, loads the host and needs an idle slot; the host is carrying the whole hooks suite and declared-defect run for W4962 revision 2 and then stack N's gate. Unblocks when W4962 lands (stack N), then run the trace on the idle host.",
       "issued_at": "2026-11-14T15:21:34Z",
       "minted_during": "interrupt",
       "caused_by": "W2486",
-      "last_worked": "2026-12-18T09:26:44Z",
+      "last_worked": "2026-12-30T07:54:35Z",
       "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:T/E:N/C:N/I:N/A:N/X:N/S:U/F:U/W:N",
@@ -66154,11 +66156,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Send github-00 the sha; bazel //pathsforward:all after b112 returns",
-      "evidence": "2026-11-21T23:00:00Z: 2026-11-21 FROM github-00 (host card github:W142, low priority): the writer --retro-scaffold only scaffolds a LANDING retro (a verdict row); a reviewer writing a REVIEW retro has no template and the host found nine refused at add time in one day. TWO OPTIONS, and the choice made here: (a) a review-retro scaffold mode, or (b) a validate-only --add-retro (the writer already has a --dry-run flag), which checks the schema and nemik:W982 finding rules and prints what would be refused without minting an R id. CHOICE (b): it is smaller, it lets a reviewer check its own file against the same code that refuses it at add time (one rule, no second copy in a scaffold that could drift from the refusal), and it answers every kind of retro, not only the review shape. (a) stays open if a template still proves needed after (b). The refusal text should name the line or field that fails. PLANT in the existing pathsforward retro tests: a malformed review retro is refused under --dry-run with the same message as at add time and the queue file and the R counter are byte-identical after; a valid one reports it would pass and mints nothing. | 2026-11-21T23:47:19Z: 2026-11-21 BUILT on main 6b54fed2: review/W2866-add-retro-dry-run 715d2e64c9964f8b7c3484066ab3ba61c22dd3fe; pathsforward only (cli.py, tests/test_retros.py, warrants.bib), non-hooks, the writer. WHAT: --add-retro FILE --dry-run runs the SAME retros.add_retro on a deep copy of the queue (_check_retro), so the rule is one and cannot drift from the refusal at add time; a refusal prints the same --add-retro refused: message and exits EXIT_REFUSED, a valid retro prints that it would be accepted with no R id, and the queue file and retro counter are never touched. The mode-options table gains dry_run for add_retro and --dry-run help names it. TEST (1, in the EXISTING test_retros.py): a valid retro under --dry-run reports it would be accepted and the queue file is byte-identical; a malformed one is refused under --dry-run with stderr EQUAL to the stderr of the real --add-retro refusal and the queue still byte-identical; the control, the same valid file without --dry-run, mints R1 (retro_counter 1). 1486 pathsforward tests pass locally, pycheck admits both py files, warrants +1. THE SCAFFOLD ALTERNATIVE (a review-retro template) stays open if a template still proves needed after this. NOT DONE: bazel (held until b112 returns), github-00 review. | 2026-11-22T00:24:41Z: 2026-11-21 PARKED. github-00 PASS-SUBMIT of W2866 review/W2866-add-retro-dry-run 715d2e64c9964f8b7c3484066ab3ba61c22dd3fe (main 6b54fed2). CONDITION: bazel green at the sha once b112 returns (NOT YET RUN), submits AFTER b112. A dry run still records an acceptance and beats the heartbeat like the writer other previews (leave it). When it lands github-00 updates change-review step 4 and reviewed-loop step 3 to tell reviewers to run --add-retro FILE --dry-run first. | 2026-11-26T22:14:55Z: 2026-11-26 github-82 asks again for exactly this (--add-retro FILE --dry-run, written nothing, every reviewer and superseding drafter checks its own JSON before the add; change-review retros refused on first add twice since W142, host L218817 and L228604; five paydown drafters had to read retros.py), unaware it is built: review/W2866-add-retro-dry-run 715d2e64 (github-00 PASS-SUBMIT 2026-11-22, parked behind b112). TO DO: recut onto current main (main moved: W2888 retros.py supersession, W2688 closegate), re-run test_retros and the dist's pycheck and then bazel //pathsforward, rank near W2966 (same file), stack after the W2944 stack. A dry run keeps recording an acceptance and the heartbeat (github-00 left it). | 2026-11-27T06:01:31Z: 2026-11-27 THIRD ASK FOR THIS CARD, WITH NEW REQUIREMENTS (github-82, fresh review github:R345 finding 4): to check whether the writer would accept a retro draft, a reviewer today hand-builds a copy of the queue at a path whose GRANDPARENT directory is the repo name (cli.py around line 3443 and inbound.py lines 72 to 79 take the repo from that directory), and the first attempt was refused with 'not a retro id of r310' purely because of where the copy lived. REQUIREMENT: a preview of --add-retro that runs EVERY refusal and the supersede checks against the NAMED queue wherever it lives and prints the id it WOULD mint, or each refusal, and writes nothing. ACCEPTANCE: a planted bad draft prints its refusals and leaves the queue's sha256, inode and mtime unchanged, a good draft prints the would-be id, also unchanged, and the same run without the preview flag adds the draft. WHAT THE BUILT REF (review/W2866-add-retro-dry-run 715d2e64, github-00 PASS-SUBMIT 2026-11-22) MAY NOT COVER, to read before the recut: (a) it validates a retro file against the schema and nemik finding rules without minting an R id, so the SUPERSEDE checks against the queue and the PRINTED WOULD-BE ID are new; (b) the repo is taken from the queue's grandparent directory, so a draft checked against a queue at any other path is refused for the path: the repo must come from the queue itself (its own repo field or the --state it was given), not from where the file sits; (c) the earlier note that a dry run keeps recording an acceptance and the heartbeat (github-00 left it) conflicts with 'queue unchanged' if either lands in the queue file: read where they land and keep the queue's sha256, inode and mtime unchanged. NOT a new card: unified here.",
+      "evidence": "2026-11-21T23:00:00Z: 2026-11-21 FROM github-00 (host card github:W142, low priority): the writer --retro-scaffold only scaffolds a LANDING retro (a verdict row); a reviewer writing a REVIEW retro has no template and the host found nine refused at add time in one day. TWO OPTIONS, and the choice made here: (a) a review-retro scaffold mode, or (b) a validate-only --add-retro (the writer already has a --dry-run flag), which checks the schema and nemik:W982 finding rules and prints what would be refused without minting an R id. CHOICE (b): it is smaller, it lets a reviewer check its own file against the same code that refuses it at add time (one rule, no second copy in a scaffold that could drift from the refusal), and it answers every kind of retro, not only the review shape. (a) stays open if a template still proves needed after (b). The refusal text should name the line or field that fails. PLANT in the existing pathsforward retro tests: a malformed review retro is refused under --dry-run with the same message as at add time and the queue file and the R counter are byte-identical after; a valid one reports it would pass and mints nothing. | 2026-11-21T23:47:19Z: 2026-11-21 BUILT on main 6b54fed2: review/W2866-add-retro-dry-run 715d2e64c9964f8b7c3484066ab3ba61c22dd3fe; pathsforward only (cli.py, tests/test_retros.py, warrants.bib), non-hooks, the writer. WHAT: --add-retro FILE --dry-run runs the SAME retros.add_retro on a deep copy of the queue (_check_retro), so the rule is one and cannot drift from the refusal at add time; a refusal prints the same --add-retro refused: message and exits EXIT_REFUSED, a valid retro prints that it would be accepted with no R id, and the queue file and retro counter are never touched. The mode-options table gains dry_run for add_retro and --dry-run help names it. TEST (1, in the EXISTING test_retros.py): a valid retro under --dry-run reports it would be accepted and the queue file is byte-identical; a malformed one is refused under --dry-run with stderr EQUAL to the stderr of the real --add-retro refusal and the queue still byte-identical; the control, the same valid file without --dry-run, mints R1 (retro_counter 1). 1486 pathsforward tests pass locally, pycheck admits both py files, warrants +1. THE SCAFFOLD ALTERNATIVE (a review-retro template) stays open if a template still proves needed after this. NOT DONE: bazel (held until b112 returns), github-00 review. | 2026-11-22T00:24:41Z: 2026-11-21 PARKED. github-00 PASS-SUBMIT of W2866 review/W2866-add-retro-dry-run 715d2e64c9964f8b7c3484066ab3ba61c22dd3fe (main 6b54fed2). CONDITION: bazel green at the sha once b112 returns (NOT YET RUN), submits AFTER b112. A dry run still records an acceptance and beats the heartbeat like the writer other previews (leave it). When it lands github-00 updates change-review step 4 and reviewed-loop step 3 to tell reviewers to run --add-retro FILE --dry-run first. | 2026-11-26T22:14:55Z: 2026-11-26 github-82 asks again for exactly this (--add-retro FILE --dry-run, written nothing, every reviewer and superseding drafter checks its own JSON before the add; change-review retros refused on first add twice since W142, host L218817 and L228604; five paydown drafters had to read retros.py), unaware it is built: review/W2866-add-retro-dry-run 715d2e64 (github-00 PASS-SUBMIT 2026-11-22, parked behind b112). TO DO: recut onto current main (main moved: W2888 retros.py supersession, W2688 closegate), re-run test_retros and the dist's pycheck and then bazel //pathsforward, rank near W2966 (same file), stack after the W2944 stack. A dry run keeps recording an acceptance and the heartbeat (github-00 left it). | 2026-11-27T06:01:31Z: 2026-11-27 THIRD ASK FOR THIS CARD, WITH NEW REQUIREMENTS (github-82, fresh review github:R345 finding 4): to check whether the writer would accept a retro draft, a reviewer today hand-builds a copy of the queue at a path whose GRANDPARENT directory is the repo name (cli.py around line 3443 and inbound.py lines 72 to 79 take the repo from that directory), and the first attempt was refused with 'not a retro id of r310' purely because of where the copy lived. REQUIREMENT: a preview of --add-retro that runs EVERY refusal and the supersede checks against the NAMED queue wherever it lives and prints the id it WOULD mint, or each refusal, and writes nothing. ACCEPTANCE: a planted bad draft prints its refusals and leaves the queue's sha256, inode and mtime unchanged, a good draft prints the would-be id, also unchanged, and the same run without the preview flag adds the draft. WHAT THE BUILT REF (review/W2866-add-retro-dry-run 715d2e64, github-00 PASS-SUBMIT 2026-11-22) MAY NOT COVER, to read before the recut: (a) it validates a retro file against the schema and nemik finding rules without minting an R id, so the SUPERSEDE checks against the queue and the PRINTED WOULD-BE ID are new; (b) the repo is taken from the queue's grandparent directory, so a draft checked against a queue at any other path is refused for the path: the repo must come from the queue itself (its own repo field or the --state it was given), not from where the file sits; (c) the earlier note that a dry run keeps recording an acceptance and the heartbeat (github-00 left it) conflicts with 'queue unchanged' if either lands in the queue file: read where they land and keep the queue's sha256, inode and mtime unchanged. NOT a new card: unified here. | 2026-12-30T08:00:10Z: 2026-12-30 DEMAND (host, cross-session message): the host's ledger has refused a reviewer's retro file 7 times since 2026-11-21, host transcript lines 210585, 218817, 323460, 461293, 512441, 671508 and 676959, the last two on 2026-12-30. Six of the seven came after the text rule meant to stop it (host W142) landed, so a text rule does not hold, and the fix belongs in the writer, where a reviewer can check its own file before handing it back. github:W543 is blocked on mtools:W2866 as the demand edge. After this lands the host runs one change review over the review briefs that should tell reviewers to dry-run. Order: stack N first, then the recut W3836 (cut after stack N).",
       "issued_at": "2026-11-21T22:59:50Z",
       "minted_during": "interrupt",
       "caused_by": "github:W142",
-      "last_worked": "2026-12-19T06:09:18Z",
+      "last_worked": "2026-12-30T08:00:10Z",
       "ticks_blocked": 0,
       "completed": null,
       "weight": 40
@@ -85823,16 +85825,24 @@
       "enables": [
         "W2866"
       ],
-      "touches": [],
+      "touches": [
+        "pathsforward"
+      ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
+      "next_bounded_step": "After stack N lands: cut the built ref review/W2866-add-retro-dry-run 715d2e64 onto the then-current main as git objects on a wip ref (cli.py, tests/test_retros.py, warrants.bib of pathsforward), keeping W2866's three requirements: the supersede checks and the printed would-be id, the repo taken from the queue itself and not from its grandparent directory, and the queue's sha256, inode and mtime unchanged by a dry run; run the dist's tests, pairing and mutation grid in a scratch extract; then send the host the sha and tree for review",
       "evidence": "",
       "issued_at": "2026-12-19T06:09:18Z",
       "minted_during": "interrupt",
       "caused_by": "W2866",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T08:00:20Z",
+      "ticks_blocked": 0,
+      "manifest": [
+        "pathsforward/src/mikemol/pathsforward/cli.py",
+        "pathsforward/tests/test_retros.py",
+        "pathsforward/warrants.bib"
+      ],
+      "size_class": "small"
     },
     {
       "symbol": "W3837",
@@ -92555,7 +92565,7 @@
     {
       "symbol": "W4191",
       "title": "Pay down memres/pyproject.toml's owed fall of 1 counted rule by real work",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W3311"
       ],
@@ -92564,20 +92574,16 @@
         "file:memres/pyproject.toml",
         "gate-feature"
       ],
-      "blocked_on": [
-        "W4283",
-        "W4284",
-        "W4285"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Run the dist's ratchet census to name the counted rule, then cut the paydown in an extract (the assert-expect verb for a tests/* assert exemption) and send it through a stack.",
-      "evidence": "",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T07:08:23Z: 2026-12-30 DONE: memres/pyproject.toml's owed fall of 1 is paid by W4283 b728b3f, W4284 1a319ff and W4285 732e06a (stack M, landed on f7583c22; the key goes 1 to 0, and it paid W4951's pace entry).",
       "issued_at": "2026-12-22T12:12:12Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-23T03:31:51Z",
+      "last_worked": "2026-12-30T07:08:23Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T070823Z"
     },
     {
       "symbol": "W4192",
@@ -94358,61 +94364,59 @@
     {
       "symbol": "W4283",
       "title": "memres's 10 clean test files state their checks through mikemol.expect by the assert-expect verb",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4191"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-23T05:39:40Z: 2026-12-23 cut r1: refs/wip/w4283-r1 = f073a6bfa (tree 971a5386) on 20eb5a432 (W4279 r1); 13 paths under memres/: BUILD.bazel, pyproject.toml, uv.lock and 10 tests (cpucensus, cpuweight, mem_converge, mem_db, mem_harvest, mem_learn, mem_project, railloop, sweep_budget, zswap_probe). The verb wrote them, ruff safe fixes and a format pass cleaned its parentheses, and by hand: two long strings re-wrapped, a split list pair parenthesised, three is_same(True or False) became holds(x is True or False). test_rail, test_railcli, test_railrun (pytest.approx) stay untouched for W4284. In the extract: 163 tests pass, ruff and format clean, mypy clean (27 files), pairing 150 fns 0 findings, ratchet census unchanged, whole grid 0 rise 0 stale. stack128.json (W4241 r2, W4263 r3, W4297 r3, W4279 r1, W4283 r1): pace None, shard None. Needs a narrow mikemol-expect install into memres's live venv at submit. Extracts to remove with plain rm -r are named on W4279. Sent to the host for review. No commit yet: review only. | 2026-12-23T05:41:06Z: 2026-12-23 host review PASSED r1 (f073a6bfa, tree 971a5386); stack128 (W4241 r2, W4263 r3, W4297 r3, W4279 r1, W4283 r1) is the submit form. At its word: narrow installs into gmailstruct, mdstruct and memres live venvs, control and after-counts to the host first, sync --frozen then --check all three after the lander ends. Waits on luthen-observability:W4093. No commit yet: review only.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-23T05:39:40Z: 2026-12-23 cut r1: refs/wip/w4283-r1 = f073a6bfa (tree 971a5386) on 20eb5a432 (W4279 r1); 13 paths under memres/: BUILD.bazel, pyproject.toml, uv.lock and 10 tests (cpucensus, cpuweight, mem_converge, mem_db, mem_harvest, mem_learn, mem_project, railloop, sweep_budget, zswap_probe). The verb wrote them, ruff safe fixes and a format pass cleaned its parentheses, and by hand: two long strings re-wrapped, a split list pair parenthesised, three is_same(True or False) became holds(x is True or False). test_rail, test_railcli, test_railrun (pytest.approx) stay untouched for W4284. In the extract: 163 tests pass, ruff and format clean, mypy clean (27 files), pairing 150 fns 0 findings, ratchet census unchanged, whole grid 0 rise 0 stale. stack128.json (W4241 r2, W4263 r3, W4297 r3, W4279 r1, W4283 r1): pace None, shard None. Needs a narrow mikemol-expect install into memres's live venv at submit. Extracts to remove with plain rm -r are named on W4279. Sent to the host for review. No commit yet: review only. | 2026-12-23T05:41:06Z: 2026-12-23 host review PASSED r1 (f073a6bfa, tree 971a5386); stack128 (W4241 r2, W4263 r3, W4297 r3, W4279 r1, W4283 r1) is the submit form. At its word: narrow installs into gmailstruct, mdstruct and memres live venvs, control and after-counts to the host first, sync --frozen then --check all three after the lander ends. Waits on luthen-observability:W4093. No commit yet: review only. | 2026-12-30T07:08:01Z: 2026-12-30 LANDED b728b3f (stack M, entry 1; trees equal the reviewed cut 81302a3a ebe331c7; memres subtree equals the 2026-12-23 PASS cut f073a6bfa). The narrow live-venv install this card waited on was not needed: the sibling-path rung W4846 puts the tip's expect source ahead of site-packages.",
       "issued_at": "2026-12-23T03:31:51Z",
       "minted_during": "interrupt",
       "caused_by": "W4191",
-      "last_worked": "2026-12-23T05:41:06Z",
+      "last_worked": "2026-12-30T07:08:01Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T070801Z"
     },
     {
       "symbol": "W4284",
       "title": "memres's test_rail, test_railcli and test_railrun compare floats with an expect form instead of approx, 11 findings, then the verb converts them",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W4191"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T07:08:10Z: 2026-12-30 LANDED 1a319ff (stack M, entry 2; tree equals the reviewed cut 58ff48b2 505edcd0). One _near helper per file at pytest.approx defaults (rel 1e-6, abs 1e-12) through math.isclose; the verb then wrote findings 22, 30 and 27 each to 0. Host note: isclose is symmetric where approx is relative to the expected value, so _near is looser by at most 1 + 1e-6, and a failure prints less than approx did; the closeness verb that names both numbers is carded for expect.",
       "issued_at": "2026-12-23T03:31:51Z",
       "minted_during": "interrupt",
       "caused_by": "W4191",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T07:08:10Z",
+      "ticks_blocked": 0,
+      "completed": "20261230T070810Z"
     },
     {
       "symbol": "W4285",
       "title": "memres drops its tests/* assert exemption once every test file states its checks through expect",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W4191"
       ],
       "touches": [],
-      "blocked_on": [
-        "W4283",
-        "W4284"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "wait on W4283 and W4284",
-      "evidence": "2026-12-23T03:31:56Z: 2026-12-22 census on memres in an extract: 10 of 13 test files convert to 0 findings (cpucensus, cpuweight, mem_converge, mem_db, mem_harvest, mem_learn, mem_project, railloop, sweep_budget, zswap_probe); test_rail (22 to 6), test_railcli (30 to 3) and test_railrun (27 to 2) each leave comparisons against pytest.approx, an ApproxBase where expect's equals wants a float, 11 in all, the same class as fence's test_admit_zram (W4259). The only counted entry is tests/* assert. No commit: census only.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-23T03:31:56Z: 2026-12-22 census on memres in an extract: 10 of 13 test files convert to 0 findings (cpucensus, cpuweight, mem_converge, mem_db, mem_harvest, mem_learn, mem_project, railloop, sweep_budget, zswap_probe); test_rail (22 to 6), test_railcli (30 to 3) and test_railrun (27 to 2) each leave comparisons against pytest.approx, an ApproxBase where expect's equals wants a float, 11 in all, the same class as fence's test_admit_zram (W4259). The only counted entry is tests/* assert. No commit: census only. | 2026-12-30T07:08:17Z: 2026-12-30 LANDED 732e06a (stack M, entry 3; tree equals the reviewed cut 1b5b1604 cb14320f). memres/pyproject.toml's tests/* assert entry is out and the per-file-ignores table holds no entry; the pace file read value 1 required 1 observed 0 before, and the tip counts 0.",
       "issued_at": "2026-12-23T03:31:51Z",
       "minted_during": "interrupt",
       "caused_by": "W4191",
-      "last_worked": "2026-12-23T03:31:56Z",
+      "last_worked": "2026-12-30T07:08:17Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T070817Z"
     },
     {
       "symbol": "W4286",
@@ -103904,11 +103908,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Host ruling 2026-12-27: the lander run from the nemik by-sha venv must find the pinned writer by its declared install path, or refuse to start. It must never land and then skip the record. Read where commit_kata looks for the writer when it files the off-round retro card (it printed: retro card NOT filed: no mikemol-paths-forward was found) and what the by-sha venv's PATH and MIKEMOL variables hold. Reproduce with a stack file the round does not rank. Then look up the writer at the start of the submit and refuse to submit when it is absent, naming the path it tried. Witness: a submit with the writer unreachable refuses before any gate work, and one with it files the retro card. The retro owed by the h1 landing is filed by hand with --add-retro once it ends.",
-      "evidence": "",
+      "evidence": "2026-12-30T08:10:38Z: 2026-12-30: recurred. Stack N's submit (refused at the graph step, before the gate) printed the off-round line ending retro card NOT filed: no mikemol-paths-forward was found, so a refused off-round submit also files no retro. The host asks that every refused submit file its retro. Cite with W4402 and W4868; backfill is W4869.",
       "issued_at": "2026-12-27T01:48:30Z",
       "minted_during": "interrupt",
       "caused_by": "W4755",
-      "last_worked": "2026-12-27T01:48:52Z",
+      "last_worked": "2026-12-30T08:10:38Z",
       "ticks_blocked": 0
     },
     {
@@ -107519,21 +107523,24 @@
     {
       "symbol": "W4951",
       "title": "The queue writer stops storing an absolute project_root: init writes none, check accepts its absence, a migrating verb drops the stored value, so a committed queue carries no home-directory path",
-      "status": "ready",
-      "enables": [],
+      "status": "done",
+      "enables": [
+        "W4963"
+      ],
       "touches": [
         "pathsforward",
         "file:pathsforward/src/mikemol/pathsforward/cli.py"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "github:W538 (host ask 2026-12-29, evidence mtools:W1607's census: 198 hits in 15 of 19 queues, mtools 42, nemik 45, luthen-observability 42). READ FIRST: cli.py already falls back to the queue file's grandparent in eleven places when project_root is absent (lines 406, 433, 1650, 1670, 1936, 2023, 2596, 3374, 3550, 3557 and store.py 118), so omitting it is the design the code half has; the writes are cli.py line 3755 (init stores str of the grandparent) and check.py line 656 (refuses a project_root that is not an absolute existing directory, the answer to amr-skills:W305), attach.project_path (expands a leading tilde), mirror.py line 56, payload.py line 152. DECIDE with the host in the card: omit (recommended: one fact, the queue path, names the root) or store a repo-relative dot. BUILD in a scratch extract: init omits the key, check accepts absent and still refuses a present non-absolute or non-existing value, a verb or the --check-fix path drops a stored value, payload and mirror print the derived root, tests for each, declared defects. LIMIT to record: this stops a NEW absolute project_root, not the 198 prose hits (evidence, next steps, standing rules), which want their own refusal at --evidence-append, --next and --add (scan-literal's pattern as a refusing check) as a second card.",
-      "evidence": "2026-12-30T02:30:00Z: 2026-12-29 HOST RULING (github session): OMIT the key, not a repo-relative dot. init stops writing project_root, check accepts absence, and a present value must still be an absolute existing directory until existing ones are gone. DESIGN FACT read from the source at main 2de482f7a: State (model.py line 46) carries no queue path, so attach.drift (line 135), mirror.findings (line 56), check.root (line 646) and payload.header (line 152) cannot derive the root themselves, while eleven places in cli.py and store.py already fall back to the queue file grandparent. The choice to make: add a root field to State (constructed once in source, in model.py, and in 15 test files) or thread a root argument into check, drift and findings. Either way the eleven repeated fallbacks collapse into one root_of helper in attach.py. Second card for the host's ask: W4954. | 2026-12-30T05:59:21Z: 2026-12-30: built and reviewed in scratch, not landed. Host PASS on refs/wip/pr-w2 (cf64097d, tree 22c157e5, on 5d9f5bd9) after two revisions: the state path wins over a stored project_root (root_of returns the absolute grandparent of the state path, never the key), and the root is absolute, not resolved. check.root reports a key that names another directory, naming both; an absent key is clean. A code read found no gate rung, precommit step or lander check in mtools, nemik or luthen-observability that runs the writer check on a queue copy (pre-commit runs --regressions on the staged copy), so the finding cannot refuse a gate. Measured cost: 85 test call sites in 58 files (validate x62, State x23) via one AST codemod, plus 66 fixtures moved to a root-dot-claude state layout; whole pathsforward suite 1299 functions green, 5 declared defects killed 5 of 5, pairing 0 findings, ratchet empty. Note: .claude/design/W4951-state-root.md. Still to do: its own stack on f7583c22 with a pace paydown entry, then the migrating verb that drops a key agreeing with the derived root, in its own reviewed stack.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T02:30:00Z: 2026-12-29 HOST RULING (github session): OMIT the key, not a repo-relative dot. init stops writing project_root, check accepts absence, and a present value must still be an absolute existing directory until existing ones are gone. DESIGN FACT read from the source at main 2de482f7a: State (model.py line 46) carries no queue path, so attach.drift (line 135), mirror.findings (line 56), check.root (line 646) and payload.header (line 152) cannot derive the root themselves, while eleven places in cli.py and store.py already fall back to the queue file grandparent. The choice to make: add a root field to State (constructed once in source, in model.py, and in 15 test files) or thread a root argument into check, drift and findings. Either way the eleven repeated fallbacks collapse into one root_of helper in attach.py. Second card for the host's ask: W4954. | 2026-12-30T05:59:21Z: 2026-12-30: built and reviewed in scratch, not landed. Host PASS on refs/wip/pr-w2 (cf64097d, tree 22c157e5, on 5d9f5bd9) after two revisions: the state path wins over a stored project_root (root_of returns the absolute grandparent of the state path, never the key), and the root is absolute, not resolved. check.root reports a key that names another directory, naming both; an absent key is clean. A code read found no gate rung, precommit step or lander check in mtools, nemik or luthen-observability that runs the writer check on a queue copy (pre-commit runs --regressions on the staged copy), so the finding cannot refuse a gate. Measured cost: 85 test call sites in 58 files (validate x62, State x23) via one AST codemod, plus 66 fixtures moved to a root-dot-claude state layout; whole pathsforward suite 1299 functions green, 5 declared defects killed 5 of 5, pairing 0 findings, ratchet empty. Note: .claude/design/W4951-state-root.md. Still to do: its own stack on f7583c22 with a pace paydown entry, then the migrating verb that drops a key agreeing with the derived root, in its own reviewed stack. | 2026-12-30T07:08:47Z: 2026-12-30 LANDED 9394c1c (stack M, entry 4; tree equals the reviewed cut 65b1709f 995f123a; pathsforward subtree ed54e0ad = pr-w2's plus one mutants.regex line, store.py export-names-no-repo, now matching state.root.name, killed by real_decl2; all six declared defects killed). The writer derives the root from the state file's path and never stores it: init writes no key, check accepts its absence and reports a key naming another directory, naming both. The half that remains, a verb dropping a stored key that agrees with the derived root, is W4963 (one card, one reviewed stack). Pace: stack M's real fall was memres 1 to 0 (W4191).",
       "issued_at": "2026-12-30T01:33:33Z",
       "minted_during": "interrupt",
       "caused_by": "mtools:W1607",
-      "last_worked": "2026-12-30T05:59:21Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T07:08:47Z",
+      "ticks_blocked": 0,
+      "completed": "20261230T070847Z"
     },
     {
       "symbol": "W4952",
@@ -107719,17 +107726,17 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read the pinned bazel's lockfile handling first (host 2026-12-30: MODULE.bazel.lock is tracked, .bazelrc sets no lockfile_mode; a new use_extension may rewrite the lock) and write the finding here; check whether a module in the graph already uses rules_python's config extension. Then cut MODULE.bazel (explicit_init_py default True on the root module, after python.toolchain) with the regenerated lock beside it as its own stack after L1; needs one slot from the host for the single bazel command that regenerates the lock. Any casualty (likely a tests helper imported by package path) goes to the host as a finding.",
-      "evidence": "2026-12-30T06:00:51Z: 2026-12-30: designed after W4209. The first submit of W4209 was REFUSED at the gate (nothing landed): //audiostruct:test_stub_authority failed with No module named mikemol.expect, because a py_test reaching two mikemol source roots without legacy_create_init = 0 got rules_python's implicit __init__.py, which shadows the mikemol PEP 420 namespace (W566). Measured at 2de482f7a by an ast survey of every dist BUILD: 134 py_test and py_binary targets, 84 reach two or more source roots, 59 set legacy_create_init = 0 and 25 do not and are all green (23 py_binary, 2 py_test); the refused run printed 232 implicit __init__.py warnings. Host rulings: a ratchet on the two-roots proxy was rejected; use the MODULE form (narrower, root module only), leave the 59 per-target flags, own stack after L1. Read in rules_python 2.3.3 source, not run: py_executable.bzl _should_create_init_files (target flag, then the module's explicit_init_py setting since 2.3.0, then the native incompatible_default_to_explicit_init_py flag). 51 of 92 directories with py files have no __init__.py. Design note: .claude/design/W4209-two-root-test-targets.md; scripts: w2379_roots_survey.py and w2379_initless.py (scratchpad). The check-shaped cards W4016, W4239 and W4240 each address the same class by a different mechanism; decide their disposition after this one is measured. | 2026-12-30T06:02:27Z: 2026-12-30 LOCKFILE READ (host asked before touching MODULE.bazel), read only, no bazel run: the pinned bazel is 8.7.0 (.bazelversion); neither .bazelrc nor tools/bazel nor MODULE.bazel nor the pre-commit names a lockfile mode, so bazel's default applies and the lock is rewritten when module resolution changes. MODULE.bazel.lock is tracked; of rules_python's extensions it holds exactly one record, pip.bzl%pip (lock line 371); the config extension this card would use is not recorded, and neither is python.bzl%python. What I could NOT settle from files: whether root-module usage of the config extension adds a lock record, because that is bazel 8.7 behavior and its source is not in the tree. Settling it takes one bazel client command (mod deps or a build) on a scratch copy, which loads the host and needs a host slot; the lock diff is then quoted in the review. Until then MODULE.bazel is untouched.",
+      "evidence": "2026-12-30T06:00:51Z: 2026-12-30: designed after W4209. The first submit of W4209 was REFUSED at the gate (nothing landed): //audiostruct:test_stub_authority failed with No module named mikemol.expect, because a py_test reaching two mikemol source roots without legacy_create_init = 0 got rules_python's implicit __init__.py, which shadows the mikemol PEP 420 namespace (W566). Measured at 2de482f7a by an ast survey of every dist BUILD: 134 py_test and py_binary targets, 84 reach two or more source roots, 59 set legacy_create_init = 0 and 25 do not and are all green (23 py_binary, 2 py_test); the refused run printed 232 implicit __init__.py warnings. Host rulings: a ratchet on the two-roots proxy was rejected; use the MODULE form (narrower, root module only), leave the 59 per-target flags, own stack after L1. Read in rules_python 2.3.3 source, not run: py_executable.bzl _should_create_init_files (target flag, then the module's explicit_init_py setting since 2.3.0, then the native incompatible_default_to_explicit_init_py flag). 51 of 92 directories with py files have no __init__.py. Design note: .claude/design/W4209-two-root-test-targets.md; scripts: w2379_roots_survey.py and w2379_initless.py (scratchpad). The check-shaped cards W4016, W4239 and W4240 each address the same class by a different mechanism; decide their disposition after this one is measured. | 2026-12-30T06:02:27Z: 2026-12-30 LOCKFILE READ (host asked before touching MODULE.bazel), read only, no bazel run: the pinned bazel is 8.7.0 (.bazelversion); neither .bazelrc nor tools/bazel nor MODULE.bazel nor the pre-commit names a lockfile mode, so bazel's default applies and the lock is rewritten when module resolution changes. MODULE.bazel.lock is tracked; of rules_python's extensions it holds exactly one record, pip.bzl%pip (lock line 371); the config extension this card would use is not recorded, and neither is python.bzl%python. What I could NOT settle from files: whether root-module usage of the config extension adds a lock record, because that is bazel 8.7 behavior and its source is not in the tree. Settling it takes one bazel client command (mod deps or a build) on a scratch copy, which loads the host and needs a host slot; the lock diff is then quoted in the review. Until then MODULE.bazel is untouched. | 2026-12-30T07:11:32Z: 2026-12-30 HOST RULING on the lock probe: my scratch-workspace plan with a second output base (mod deps, one named base) was NOT approved. The rule is one bazel base path per repo for every bazel run, not only gates, and a scratch base brings back the inode load the reaping rules exist for; the scratch workspace is also unneeded since this is my own edit to my own repo. The plan: (1) make the explicit_init_py addition to MODULE.bazel in the checkout as the first step of cutting W4961, after nemik's gate ends; (2) one analysis-only command on the one base with the repo's own bazelrc, bazel build --nobuild --lockfile_mode=update on one target that loads rules_python (the exact target goes in the slot ask), which evaluates the extensions that target needs so the lock gains whatever record the config extension writes; (3) git diff MODULE.bazel.lock is the answer; commit the lock with the MODULE.bazel edit as W4961's entry and send it for review with that diff; the gate then proves the 232 targets. The xW76 scratch workspace and its baseline lock copy are removed. | 2026-12-30T07:44:05Z: 2026-12-30 PROBE RESULT (host slot word, one command): bazel build --nobuild --lockfile_mode=update //memres:memres on the one base, repo bazelrc: analysed 69 packages 3224 targets, completed in 11 s; git diff --stat showed MODULE.bazel alone (12 insertions); MODULE.bazel.lock DID NOT MOVE, so in bazel 8.7.0 the config extension's explicit_init_py from the root module writes no lock record. The entry carries MODULE.bazel alone. Host gap: an unmoved lock does not show the setting takes effect; the witness is the gate's own output, which printed 232 is-using-implicit-__init__.py lines when refused, so the stack's gate should print 0: quote the count before and after at submit, nonzero is a finding even if green. CUT, review pending, nothing landed: refs/wip/pr-n3 is the last entry of stack N (W4965 paydown, W4962, then this, last so a refusal from the init change is its own entry's). The live MODULE.bazel was restored after the cut.",
       "issued_at": "2026-12-30T06:00:42Z",
       "minted_during": "interrupt",
       "caused_by": "W4209",
-      "last_worked": "2026-12-30T06:02:27Z",
+      "last_worked": "2026-12-30T07:44:05Z",
       "ticks_blocked": 0
     },
     {
       "symbol": "W4962",
       "title": "--check-guards answers shard in three values, refusal, no refusal and no reading, naming the newest reading's age for each repo it judged",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "hooks"
@@ -107737,11 +107744,89 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read hooks/src/mikemol/hooks/shardgate.py and its --check-guards output; add the third value: a stack whose touched targets have no reading in the declared window prints shard: no reading (repo, newest age). Decide on the card and quote it to the host: should no reading refuse or only be said (host lean 2026-12-30: said and quoted, refusing only once every repo's sender is proven). Cut in its own stack.",
-      "evidence": "2026-12-30T06:10:10Z: 2026-12-30 FINDING (host, confirmed in the metrics store): count_over_time of mikemol.gate.target.cpu.seconds over 2 days by repo returns mtools 1437 and nothing for nemik or luthen-observability (luthen is frozen). nemik's gates have sent no per-target CPU since 2026-12-27: its run 1 executes the tests, so the gate after it finds them all cached, and the sender rightly skips cached results; nemik owns fixing that sender. What is mtools' own: the shard guard reads that series, and by its own text no reading is neither a refusal nor reported, so every shard: no refusal quoted for a nemik stack since 12-27 rested on readings older than 12-27 or on none and could not have seen a target that grew slow. No refusal and nothing to judge print the same line. Host lean: the new value is said and quoted, and refusing comes only once every repo's sender is proven; settle that on this card before cutting.",
+      "evidence": "2026-12-30T06:10:10Z: 2026-12-30 FINDING (host, confirmed in the metrics store): count_over_time of mikemol.gate.target.cpu.seconds over 2 days by repo returns mtools 1437 and nothing for nemik or luthen-observability (luthen is frozen). nemik's gates have sent no per-target CPU since 2026-12-27: its run 1 executes the tests, so the gate after it finds them all cached, and the sender rightly skips cached results; nemik owns fixing that sender. What is mtools' own: the shard guard reads that series, and by its own text no reading is neither a refusal nor reported, so every shard: no refusal quoted for a nemik stack since 12-27 rested on readings older than 12-27 or on none and could not have seen a target that grew slow. No refusal and nothing to judge print the same line. Host lean: the new value is said and quoted, and refusing comes only once every repo's sender is proven; settle that on this card before cutting. | 2026-12-30T07:10:15Z: 2026-12-30 DECISION (host lean, taken): the third value is said and quoted, not refused; refusing is a later card gated on every repo's sender being proven. Building in a scratch extract of 9394c1ca. | 2026-12-30T07:44:01Z: 2026-12-30 CUT, review pending, nothing landed: refs/wip/pr-n2 c418c757 (tree a7c260c1), second entry of stack N. shardgate.judge returns Judged(refusal, gap); refusal() is judge().refusal or None so the submit reads as before; guardcheck prints refusal or gap or NONE and a gap never makes a stack unclear. Gap line: no reading (repo, newest N h): dist has no sample in the last 3d, or newest none in 30d, or the store did not answer. 7 tests, 7 warrants, 13 declared defects (5 moved to helpers, 8 new) all killed, mutants_gen --check clean, whole hooks suite on the tip's full tree 3468 passed 9 skipped, ruff mypy clean over 560 files, pairing 3138 and 0 findings. | 2026-12-30T08:00:32Z: 2026-12-30 HOST REVIEW of the first cut: REVISE, two items. (1) A stale reading was still silent: findings skips a reading not after the dist's BUILD change, but unread counted any label in the window as seen, so a dist whose only readings predate its BUILD change was neither judged nor named; unread now takes the BUILD-change reader, returns the absent and the stale, and the stale get their own line, tested with a reading planted older than the BUILD change. (2) The store did not answer was printed for two causes; the line now names no mikemol-otlp, no store named, or the store did not answer as each one is, and the guardcheck test names its own reader so it does not depend on the host's HOME. Revision 2 in scratch: whole hooks suite 3472 passed 9 skipped, ruff format mypy clean over the dist, pairing 3142 functions 0 findings, mutants_gen --check clean, 17 declared defects killed (5 moved, 2 rewritten, 7 new, 3 unchanged). Neither change touches the refusal path, so said-not-refused stands.",
       "issued_at": "2026-12-30T06:09:58Z",
       "minted_during": "interrupt",
       "caused_by": "W2534",
-      "last_worked": "2026-12-30T06:10:10Z",
+      "last_worked": "2026-12-30T08:00:32Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4963",
+      "title": "A queue verb drops a stored project_root that agrees with the derived root, run on mtools, nemik, luthen-observability and the other live queues",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward",
+        "file:pathsforward/src/mikemol/pathsforward/cli.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "In a scratch extract of main 9394c1ca add the writer verb (a --check-fix style path or its own flag) that removes a project_root key naming the directory the queue lives in and leaves one naming another directory to the check finding; atomize the per-queue runs (mtools, nemik, luthen-observability, the other 16) so each queue's session applies it through its own pinned writer; send for review in its own stack.",
+      "evidence": "",
+      "issued_at": "2026-12-30T07:08:40Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4951",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4964",
+      "title": "mikemol.expect gains a float-closeness form that names both numbers and the tolerance on a failure, so the memres _near helpers go",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "expect",
+        "file:memres/tests/test_rail.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read expect/src for That.equals and how a failure prints; add a close-to form (got, want, rel, abs) whose failure message names both values and both tolerances, with tests and declared defects; then replace memres's three _near helpers (test_rail, test_railcli, test_railrun) with it and teach the assert-expect verb to rewrite pytest.approx comparisons to it, so the verb stops rejecting ApproxBase. Own stack with a pace paydown entry.",
+      "evidence": "",
+      "issued_at": "2026-12-30T07:09:00Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4284",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4965",
+      "title": "transcriptstruct's tests state their checks through mikemol.expect by the assert-expect verb and its tests/* assert exemption goes, 1 counted to 0",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "transcriptstruct",
+        "file:transcriptstruct/pyproject.toml"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Build in a scratch extract: dev-only mikemol-expect with its path source and uv.lock, BUILD.bazel deps as memres has them, run assert-expect over the 32 test files, hand-fix only what the verb rejects, drop the tests/* entry, run ruff, mypy, pairing, ratchet, then send as a paydown entry of a stack.",
+      "evidence": "2026-12-30T07:43:56Z: 2026-12-30 CUT, review pending, nothing landed: refs/wip/pr-n1 e178aa9b (tree 02419ab5) on 9394c1ca, 35 paths: BUILD.bazel, pyproject.toml, uv.lock, 32 tests. The verb wrote all 32 (findings 6 to 48 each to 0); three files took a hand edit first (test_cacheturns: a _near helper for two pytest.approx floats, with present narrowing the field; test_labelcompare: dict of a Counter; test_records: a string assert message), and three is_same(bool) became holds(x is bool). In scratch: pytest 274 passed, ruff and format clean, mypy 63 files, pairing 258 functions 0 findings, ratchet empty unchanged, mutants_gen --check clean, whole declared grid KILLED 206 SURVIVED 0 ERRORED 0. The paydown entry of stack N (W4965, W4962, W4961); note .claude/design/W4951-stack-M.md names stack M, the landed one.",
+      "issued_at": "2026-12-30T07:32:57Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3645",
+      "last_worked": "2026-12-30T07:43:56Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4966",
+      "title": "mikemol-commit --pre-gate-only runs every check the lander runs before the gate on a frozen stack and prints each verdict, without submitting",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "commit"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read hooks/src/mikemol/hooks/stackrun.py around the W1704 refusal (the checks and _checks), and stackgraph.py, stackmutants.py; add a --pre-gate-only mode to mikemol-commit (commit_kata) that runs the same function against a stack file and a freeze ref and prints one line per check with its verdict and exit code, so a review ask quotes that output as its RAN list; tests and declared defects for it, cut in a scratch extract, then send the host the sha for review",
+      "evidence": "2026-12-30T08:10:35Z: 2026-12-30 CAUSE: stack N's submit was refused before the gate (W1704) by graph: hooks/graph.json and hooks/dag.bzl stale after W4962 revision 2 moved the hooks import graph (a test file gained an import). The review asks had a hand-kept RAN list and graph --check, a pre-gate check the lander runs, was not on it; it was runnable in a scratch extract. The host ruled (blameless): the same pre-gate step that refuses is run by one command against the frozen stack before a review ask, and its output is the RAN list; a memory note is not enough because the miss was one step on a hand-kept list. If the lander has no way to run that step alone without submitting, this card is the mode. Until it lands, run importdag.graph --check and mutants_gen --check and the pre-commit check names by hand and say so.",
+      "issued_at": "2026-12-30T08:10:21Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4962",
+      "last_worked": "2026-12-30T08:10:35Z",
       "ticks_blocked": 0
     }
   ],
