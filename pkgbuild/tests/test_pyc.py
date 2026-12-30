@@ -9,6 +9,7 @@ import py_compile
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, holds, present
 
 from mikemol.pkgbuild import pyc
 
@@ -30,7 +31,7 @@ def _compile(tmp_path: Path, source: str) -> Path:
     src = tmp_path / "planted.py"
     src.write_text(source, encoding="utf-8")
     out = tmp_path / "planted.pyc"
-    assert pyc.main([str(src), str(out)]) == 0
+    That(pyc.main([str(src), str(out)])).equals(0)
     return out
 
 
@@ -42,17 +43,17 @@ def test_compiled_pyc_loads_and_runs_the_planted_source(tmp_path: Path) -> None:
         f"import pathlib\npathlib.Path({str(witness)!r}).write_text('ran', encoding='utf-8')\n",
     )
     spec = importlib.util.spec_from_file_location("planted_from_pyc", out)
-    assert spec is not None
-    assert spec.loader is not None
-    spec.loader.exec_module(importlib.util.module_from_spec(spec))
-    assert witness.read_text(encoding="utf-8") == "ran"
+    spec = present(spec)
+    loader = present(spec.loader)
+    loader.exec_module(importlib.util.module_from_spec(spec))
+    That(witness.read_text(encoding="utf-8")).equals("ran")
 
 
 def test_pyc_is_unchecked_hash_so_the_runtime_never_rechecks_the_source(tmp_path: Path) -> None:
     """The header flags say hash-based with check_source clear (PEP 552 UNCHECKED_HASH)."""
     header = _compile(tmp_path, "X = 1\n").read_bytes()
     flags = int.from_bytes(header[_FLAGS_OFFSET:_FLAGS_END], "little")
-    assert flags == _UNCHECKED_HASH_FLAGS
+    That(flags).equals(_UNCHECKED_HASH_FLAGS)
 
 
 def test_pyc_is_byte_deterministic_across_a_source_mtime_change(tmp_path: Path) -> None:
@@ -60,7 +61,7 @@ def test_pyc_is_byte_deterministic_across_a_source_mtime_change(tmp_path: Path) 
     first = _compile(tmp_path, "X = 1\n").read_bytes()
     (tmp_path / "planted.py").touch()
     second = _compile(tmp_path, "X = 1\n").read_bytes()
-    assert first == second
+    That(first).equals(second)
 
 
 def test_pyc_refuses_a_source_that_does_not_compile(tmp_path: Path) -> None:
@@ -70,4 +71,4 @@ def test_pyc_refuses_a_source_that_does_not_compile(tmp_path: Path) -> None:
     out = tmp_path / "broken.pyc"
     with pytest.raises(py_compile.PyCompileError):
         pyc.main([str(src), str(out)])
-    assert not out.exists()
+    holds(not out.exists())
