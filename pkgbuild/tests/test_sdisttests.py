@@ -17,6 +17,7 @@ import tarfile
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
 from mikemol.procrun import proc
 
 from mikemol.pkgbuild import sdisttests
@@ -75,10 +76,10 @@ def _rows(capsys: pytest.CaptureFixture[str]) -> dict[str, Row]:
 
 def test_pytest_counts_are_read_from_the_last_lines() -> None:
     """passed, failed, error(s) and skipped are each found; text before them is ignored."""
-    assert sdisttests.counts_of("noise\n16 passed in 0.14s") == {"passed": _PASSED}
+    That(sdisttests.counts_of("noise\n16 passed in 0.14s")).equals({"passed": _PASSED})
     got = sdisttests.counts_of("x\n3 failed, 5 passed, 2 skipped in 1s")
-    assert got == {"failed": 3, "passed": 5, "skipped": 2}
-    assert sdisttests.counts_of("1 error in 0.1s") == {"error": 1}
+    That(got).equals({"failed": 3, "passed": 5, "skipped": 2})
+    That(sdisttests.counts_of("1 error in 0.1s")).equals({"error": 1})
 
 
 def test_a_dist_installs_its_wheel_beside_the_sibling_wheels_and_runs_its_extracted_tests(
@@ -89,20 +90,19 @@ def test_a_dist_installs_its_wheel_beside_the_sibling_wheels_and_runs_its_extrac
     _folder(out, "alpha")
     _folder(out, "beta")
     fake = _Fake()
-    assert sdisttests.run([str(out), "alpha"], fake) == 0
+    That(sdisttests.run([str(out), "alpha"], fake)).equals(0)
     row = _rows(capsys)["alpha"]
-    assert (row["ok"], row["passed"]) == (True, _PASSED)
-    assert fake.linked == [
-        "mikemol_alpha-0.1.0-py3-none-any.whl",
-        "mikemol_beta-0.1.0-py3-none-any.whl",
-    ]
+    That((row["ok"], row["passed"])).equals((True, _PASSED))
+    That(fake.linked).equals(
+        ["mikemol_alpha-0.1.0-py3-none-any.whl", "mikemol_beta-0.1.0-py3-none-any.whl"]
+    )
     venv, pip, tests = (call for call, _ in fake.calls)
-    assert venv[1:3] == ["-m", "venv"]
-    assert pip[-1] == "pytest"
-    assert pip[-2].endswith("mikemol_alpha-0.1.0-py3-none-any.whl")
-    assert "tests" in tests
-    assert "faulthandler_timeout=60" in tests
-    assert fake.calls[2][1].name == "mikemol_alpha-0.1.0"
+    That(venv[1:3]).equals(["-m", "venv"])
+    That(pip[-1]).equals("pytest")
+    needed(pip[-2].endswith("mikemol_alpha-0.1.0-py3-none-any.whl"))
+    Having(tests).contains("tests")
+    Having(tests).contains("faulthandler_timeout=60")
+    That(fake.calls[2][1].name).equals("mikemol_alpha-0.1.0")
 
 
 def test_an_install_that_fails_is_reported_as_the_install_stage_and_no_test_runs(
@@ -112,10 +112,10 @@ def test_an_install_that_fails_is_reported_as_the_install_stage_and_no_test_runs
     out = tmp_path / "out"
     _folder(out, "alpha")
     fake = _Fake(pip=1)
-    assert sdisttests.run([str(out)], fake) == 1
+    That(sdisttests.run([str(out)], fake)).equals(1)
     row = _rows(capsys)["alpha"]
-    assert (row["ok"], row["stage"], row["detail"]) == (False, "install", "pip said no")
-    assert len(fake.calls) == _USAGE
+    That((row["ok"], row["stage"], row["detail"])).equals((False, "install", "pip said no"))
+    That(len(fake.calls)).equals(_USAGE)
 
 
 def test_failing_tests_make_the_run_exit_one_with_their_tail(
@@ -124,10 +124,10 @@ def test_failing_tests_make_the_run_exit_one_with_their_tail(
     """A red suite is `ok` false with the counts and the tail of its output."""
     out = tmp_path / "out"
     _folder(out, "alpha")
-    assert sdisttests.run([str(out)], _Fake(tests=(1, "boom\n2 failed, 4 passed in 1s"))) == 1
+    That(sdisttests.run([str(out)], _Fake(tests=(1, "boom\n2 failed, 4 passed in 1s")))).equals(1)
     row = _rows(capsys)["alpha"]
-    assert (row["ok"], row["failed"], row["passed"]) == (False, _USAGE, 4)
-    assert "boom" in str(row["detail"])
+    That((row["ok"], row["failed"], row["passed"])).equals((False, _USAGE, 4))
+    Having(str(row["detail"])).contains("boom")
 
 
 def test_a_dist_without_tests_is_not_a_failure_and_a_malformed_folder_is(
@@ -138,11 +138,11 @@ def test_a_dist_without_tests_is_not_a_failure_and_a_malformed_folder_is(
     _folder(out, "plain", tests=False)
     twice = _folder(out, "twice")
     (twice / "extra-0.2.tar.gz").write_bytes(b"x")
-    assert sdisttests.run([str(out)], _Fake()) == 1
+    That(sdisttests.run([str(out)], _Fake())).equals(1)
     rows = _rows(capsys)
-    assert rows["plain"]["ok"] is True
-    assert rows["plain"]["detail"] == "no tests directory"
-    assert rows["twice"]["ok"] is False
+    holds(rows["plain"]["ok"] is True, "a dist with no tests directory is not a failure")
+    That(rows["plain"]["detail"]).equals("no tests directory")
+    holds(rows["twice"]["ok"] is False, "a folder with two sdists fails")
 
 
 _DEV = '[dependency-groups]\ndev = ["pytest", "mypy", "ruff==0.16.6", "setuptools>=77", "twine"]\n'
@@ -153,10 +153,12 @@ def test_the_declared_dev_group_is_read_without_the_lint_tools(tmp_path: Path) -
     tree = tmp_path / "tree"
     tree.mkdir()
     (tree / "pyproject.toml").write_text(_DEV, encoding="utf-8")
-    assert sdisttests.dev_requirements(tree) == ["mypy", "ruff==0.16.6", "setuptools>=77", "twine"]
+    That(sdisttests.dev_requirements(tree)).equals(
+        ["mypy", "ruff==0.16.6", "setuptools>=77", "twine"]
+    )
     (tree / "pyproject.toml").write_text("[[[", encoding="utf-8")
-    assert sdisttests.dev_requirements(tree) == []
-    assert sdisttests.dev_requirements(tmp_path / "absent") == []
+    That(sdisttests.dev_requirements(tree)).equals([])
+    That(sdisttests.dev_requirements(tmp_path / "absent")).equals([])
 
 
 def test_pip_is_given_the_dev_needs_the_sdist_declares(tmp_path: Path) -> None:
@@ -164,9 +166,9 @@ def test_pip_is_given_the_dev_needs_the_sdist_declares(tmp_path: Path) -> None:
     out = tmp_path / "out"
     _folder(out, "alpha", project=_DEV)
     fake = _Fake()
-    assert sdisttests.run([str(out)], fake) == 0
+    That(sdisttests.run([str(out)], fake)).equals(0)
     pip = next(call for call, _ in fake.calls if "pip" in call)
-    assert pip[-5:] == ["pytest", "mypy", "ruff==0.16.6", "setuptools>=77", "twine"]
+    That(pip[-5:]).equals(["pytest", "mypy", "ruff==0.16.6", "setuptools>=77", "twine"])
 
 
 def test_tail_sets_how_much_of_a_failure_is_kept_and_a_dangling_tail_is_usage(
@@ -176,10 +178,10 @@ def test_tail_sets_how_much_of_a_failure_is_kept_and_a_dangling_tail_is_usage(
     out = tmp_path / "out"
     _folder(out, "alpha")
     fake = _Fake(tests=(1, "0123456789 1 failed"))
-    assert sdisttests.run([str(out), "--tail", "5"], fake) == 1
-    assert _rows(capsys)["alpha"]["detail"] == "ailed"
-    assert sdisttests.run([str(out), "--tail"], fake) == _USAGE
-    assert sdisttests.run([str(out), "--tail", "x"], fake) == _USAGE
+    That(sdisttests.run([str(out), "--tail", "5"], fake)).equals(1)
+    That(_rows(capsys)["alpha"]["detail"]).equals("ailed")
+    That(sdisttests.run([str(out), "--tail"], fake)).equals(_USAGE)
+    That(sdisttests.run([str(out), "--tail", "x"], fake)).equals(_USAGE)
 
 
 def test_a_symlinked_folder_is_not_a_dist(
@@ -189,8 +191,8 @@ def test_a_symlinked_folder_is_not_a_dist(
     out = tmp_path / "out"
     real = _folder(out, "alpha")
     (out / "link").symlink_to(real, target_is_directory=True)
-    assert sdisttests.run([str(out)], _Fake()) == 0
-    assert list(_rows(capsys)) == ["alpha"]
+    That(sdisttests.run([str(out)], _Fake())).equals(0)
+    That(list(_rows(capsys))).equals(["alpha"])
 
 
 def test_the_real_runner_returns_status_and_output_and_a_status_when_it_cannot_start(
@@ -199,12 +201,12 @@ def test_the_real_runner_returns_status_and_output_and_a_status_when_it_cannot_s
     """The one seam the fakes replace: a real command's output and status, and a missing program."""
     shell = ["/bin/sh", "-c", "echo out; echo err >&2; exit 3"]
     status, said = sdisttests.run_command(shell, tmp_path)
-    assert status == _THREE
-    assert "out" in said
-    assert "err" in said
+    That(status).equals(_THREE)
+    Having(said).contains("out")
+    Having(said).contains("err")
     status, said = sdisttests.run_command([str(tmp_path / "absent")], tmp_path)
-    assert status == sdisttests.NOT_FOUND
-    assert "Error" in said
+    That(status).equals(sdisttests.NOT_FOUND)
+    Having(said).contains("Error")
 
 
 def test_the_child_is_started_through_the_procrun_seam(
@@ -223,14 +225,14 @@ def test_the_child_is_started_through_the_procrun_seam(
         return proc.Completed(list(argv), _THREE, "out\n", "err\n")
 
     monkeypatch.setattr(proc, "capture", capture)
-    assert sdisttests.run_command(["the-tool", "x"], tmp_path) == (_THREE, "out\nerr\n")
-    assert asked == [(["the-tool", "x"], tmp_path)]
+    That(sdisttests.run_command(["the-tool", "x"], tmp_path)).equals((_THREE, "out\nerr\n"))
+    That(asked).equals([(["the-tool", "x"], tmp_path)])
 
 
 def test_a_missing_directory_or_no_such_dist_is_a_usage_error(tmp_path: Path) -> None:
     """No argument, a path that is no directory, and a name that matches no folder exit 2."""
     out = tmp_path / "out"
     _folder(out, "alpha")
-    assert sdisttests.run([], _Fake()) == _USAGE
-    assert sdisttests.run([str(tmp_path / "absent")], _Fake()) == _USAGE
-    assert sdisttests.run([str(out), "nope"], _Fake()) == _USAGE
+    That(sdisttests.run([], _Fake())).equals(_USAGE)
+    That(sdisttests.run([str(tmp_path / "absent")], _Fake())).equals(_USAGE)
+    That(sdisttests.run([str(out), "nope"], _Fake())).equals(_USAGE)
