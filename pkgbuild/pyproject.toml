@@ -41,7 +41,9 @@ Homepage = "https://github.com/mikemol/mtools"
 # tests drive the real backend.
 # ⚑ `mikemol-procrun` (W3468) IS IN THE DEV GROUP TOO, though W4062 made it a runtime dependency: the
 # release-check tests that start git or a real child reach it through the same stdlib-only seam.
-dev = ["pytest", "mypy", "ruff==0.16.6", "setuptools>=77", "twine", "mikemol-procrun"]
+# ⚑ `mikemol-expect` (W4102, W4714), DEV-ONLY: the tests' assertion vocabulary, written by the
+# assert-expect verb; the shipped module's runtime dependencies are unchanged.
+dev = ["pytest", "mypy", "ruff==0.16.6", "setuptools>=77", "twine", "mikemol-procrun", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -56,6 +58,7 @@ environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -100,7 +103,7 @@ ignore = [
 # ⚑ THE SIBLING IS ANOTHER DISTRIBUTION, SO IT SORTS AS THIRD PARTY IN EVERY ENVIRONMENT (see
 # pycodemod/pyproject.toml): a host checkout and the bazel sandbox otherwise disagree.
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.procrun"]
+known-third-party = ["mikemol.procrun", "mikemol.expect"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
@@ -126,7 +129,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 "tests/test_publishers.py" = ["assert"]
 "tests/test_publishplan.py" = ["assert"]
 "tests/test_pyc.py" = ["assert"]
-"tests/test_pyinfo.py" = ["assert"]
 "tests/test_relcheck.py" = ["assert"]
 "tests/test_repos.py" = ["assert"]
 "tests/test_sdistcomplete.py" = ["assert"]

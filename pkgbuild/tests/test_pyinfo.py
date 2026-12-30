@@ -7,6 +7,8 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.pkgbuild import pyinfo
 
 if TYPE_CHECKING:
@@ -17,6 +19,6 @@ def test_pyinfo_prints_sys_executable_and_the_version_number(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Output is exactly the `executable:` and `version:` lines, paperkit's spelling."""
-    assert pyinfo.main() == 0
+    That(pyinfo.main()).equals(0)
     expected = f"executable: {sys.executable!r}\nversion: {sys.version.split()[0]}\n"
-    assert capsys.readouterr().out == expected
+    That(capsys.readouterr().out).equals(expected)
