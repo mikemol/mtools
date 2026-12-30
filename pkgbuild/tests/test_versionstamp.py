@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.pkgbuild import versionstamp
 
 if TYPE_CHECKING:
@@ -25,30 +27,32 @@ _TEXT = (
 
 def test_only_a_plain_release_segment_is_a_valid_version() -> None:
     """Digits and dots pass; a local part, a suffix, an empty string and a letter do not."""
-    assert versionstamp.valid("0.0.1234")
-    assert versionstamp.valid("1")
-    assert not versionstamp.valid("0.0.1+gabc")
-    assert not versionstamp.valid("0.0.1rc1")
-    assert not versionstamp.valid("")
-    assert not versionstamp.valid("v1.2")
+    needed(versionstamp.valid("0.0.1234"))
+    needed(versionstamp.valid("1"))
+    holds(not versionstamp.valid("0.0.1+gabc"))
+    holds(not versionstamp.valid("0.0.1rc1"))
+    holds(not versionstamp.valid(""))
+    holds(not versionstamp.valid("v1.2"))
 
 
 def test_the_project_version_is_replaced_and_another_tables_is_not() -> None:
     """The [project] line changes; the [tool.other] version keeps its value."""
     new = versionstamp.stamped(_TEXT, "0.0.7")
-    assert new is not None
-    assert 'version = "0.0.7"' in new
-    assert 'version = "9.9.9"' in new
-    assert 'version = "0.1.0"' not in new
-    assert new.count("version =") == _TWO
+    new = present(new)
+    Having(new).contains('version = "0.0.7"')
+    Having(new).contains('version = "9.9.9"')
+    Having(new).lacks('version = "0.1.0"')
+    That(new.count("version =")).equals(_TWO)
 
 
 def test_a_pyproject_without_a_static_project_version_is_left_alone() -> None:
     """No [project], or [project] with no version line (a dynamic one), gives None."""
-    assert versionstamp.stamped('[tool.other]\nversion = "1"\n', "0.0.7") is None
-    assert versionstamp.stamped('[project]\nname = "x"\ndynamic = ["version"]\n', "0.0.7") is None
+    That(versionstamp.stamped('[tool.other]\nversion = "1"\n', "0.0.7")).is_same(None)
+    That(versionstamp.stamped('[project]\nname = "x"\ndynamic = ["version"]\n', "0.0.7")).is_same(
+        None
+    )
     after_table = '[project]\nname = "x"\n[tool.other]\nversion = "1"\n'
-    assert versionstamp.stamped(after_table, "0.0.7") is None
+    That(versionstamp.stamped(after_table, "0.0.7")).is_same(None)
 
 
 def test_a_tree_is_stamped_in_place_and_the_unstampable_are_named(tmp_path: Path) -> None:
@@ -57,6 +61,6 @@ def test_a_tree_is_stamped_in_place_and_the_unstampable_are_named(tmp_path: Path
     for folder, text in ((good, _TEXT), (odd, '[project]\nname = "o"\ndynamic = ["version"]\n')):
         folder.mkdir()
         (folder / "pyproject.toml").write_text(text, encoding="utf-8")
-    assert versionstamp.stamp_tree([good, odd], "0.0.9") == ["odd"]
-    assert 'version = "0.0.9"' in (good / "pyproject.toml").read_text(encoding="utf-8")
-    assert "0.0.9" not in (odd / "pyproject.toml").read_text(encoding="utf-8")
+    That(versionstamp.stamp_tree([good, odd], "0.0.9")).equals(["odd"])
+    Having((good / "pyproject.toml").read_text(encoding="utf-8")).contains('version = "0.0.9"')
+    Having((odd / "pyproject.toml").read_text(encoding="utf-8")).lacks("0.0.9")
