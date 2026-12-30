@@ -120,7 +120,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # admits while its expanded count does not rise): a test module added later gets no `assert`
 # exemption, and each line goes when that file states its checks through `mikemol.expect`.
 "tests/test_metacheck.py" = ["assert"]
-"tests/test_names.py" = ["assert"]
 "tests/test_privacycheck.py" = ["assert"]
 "tests/test_publishers.py" = ["assert"]
 "tests/test_publishplan.py" = ["assert"]

@@ -15,6 +15,8 @@ import json
 import threading
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That, needed
+
 from mikemol.pkgbuild import names
 
 if TYPE_CHECKING:
@@ -64,7 +66,7 @@ def _rows(capsys: pytest.CaptureFixture[str]) -> dict[str, Row]:
 
 def test_a_name_is_normalized_like_an_index_before_it_is_asked() -> None:
     """Runs of `-`, `_` and `.` become one dash and case is dropped (PEP 503)."""
-    assert names.normalized("Mikemol_Hooks..Extra--Bits") == "mikemol-hooks-extra-bits"
+    That(names.normalized("Mikemol_Hooks..Extra--Bits")).equals("mikemol-hooks-extra-bits")
 
 
 def test_each_dist_is_asked_by_its_normalized_name_and_the_worst_state_sets_the_exit(
@@ -76,16 +78,16 @@ def test_each_dist_is_asked_by_its_normalized_name_and_the_worst_state_sets_the_
     _dist(tmp_path, "c", "boom")
     asked: list[str] = []
     fetch = _fake({"taken-one": 200}, asked)
-    assert names.run([str(tmp_path), "--index", "https://idx.example/pypi/"], fetch) == 1
+    That(names.run([str(tmp_path), "--index", "https://idx.example/pypi/"], fetch)).equals(1)
     rows = _rows(capsys)
-    assert rows["a"]["state"] == "free"
-    assert rows["b"]["state"] == "taken"
-    assert str(rows["c"]["state"]).startswith("error: OSError")
-    assert asked[0] == "https://idx.example/pypi/free-one/json"
+    That(rows["a"]["state"]).equals("free")
+    That(rows["b"]["state"]).equals("taken")
+    needed(str(rows["c"]["state"]).startswith("error: OSError"))
+    That(asked[0]).equals("https://idx.example/pypi/free-one/json")
     only = tmp_path / "only"
     only.mkdir()
     _dist(only, "x", "Free_One")
-    assert names.run([str(only)], fetch) == 0
+    That(names.run([str(only)], fetch)).equals(0)
 
 
 def test_an_unexpected_status_is_an_error_not_a_pass(
@@ -93,8 +95,8 @@ def test_an_unexpected_status_is_an_error_not_a_pass(
 ) -> None:
     """A 503 is neither free nor taken: it is reported with its status and fails the run."""
     _dist(tmp_path, "a", "flaky")
-    assert names.run([str(tmp_path)], _fake({"flaky": 503}, [])) == 1
-    assert _rows(capsys)["a"]["state"] == "error: HTTP 503"
+    That(names.run([str(tmp_path)], _fake({"flaky": 503}, []))).equals(1)
+    That(_rows(capsys)["a"]["state"]).equals("error: HTTP 503")
 
 
 def test_a_symlinked_directory_is_not_a_dist_and_a_nameless_pyproject_is_an_error_row(
@@ -107,11 +109,11 @@ def test_a_symlinked_directory_is_not_a_dist_and_a_nameless_pyproject_is_an_erro
     _dist(root, "bare", None)
     (root / "link").symlink_to(root / "real", target_is_directory=True)
     asked: list[str] = []
-    assert names.run([str(root)], _fake({}, asked)) == 1
+    That(names.run([str(root)], _fake({}, asked))).equals(1)
     rows = _rows(capsys)
-    assert sorted(rows) == ["bare", "real"]
-    assert rows["bare"]["state"] == "error: no [project].name"
-    assert len(asked) == 1
+    That(sorted(rows)).equals(["bare", "real"])
+    That(rows["bare"]["state"]).equals("error: no [project].name")
+    That(len(asked)).equals(1)
 
 
 def test_the_request_function_reads_the_status_from_a_real_server() -> None:
@@ -121,9 +123,9 @@ def test_the_request_function_reads_the_status_from_a_real_server() -> None:
     thread.start()
     try:
         base = f"http://127.0.0.1:{server.server_address[1]}/pypi"
-        assert names.http_status(f"{base}/free-one/json") == names.FREE
-        assert names.http_status(f"{base}/taken-one/json") == names.TAKEN
-        assert names.http_status(f"{base}/other/json") == _OTHER
+        That(names.http_status(f"{base}/free-one/json")).equals(names.FREE)
+        That(names.http_status(f"{base}/taken-one/json")).equals(names.TAKEN)
+        That(names.http_status(f"{base}/other/json")).equals(_OTHER)
     finally:
         server.shutdown()
         thread.join()
@@ -132,6 +134,6 @@ def test_the_request_function_reads_the_status_from_a_real_server() -> None:
 
 def test_a_missing_root_or_a_dangling_index_flag_is_a_usage_error(tmp_path: Path) -> None:
     """No root, a root that is no directory, and `--index` with nothing after it exit 2."""
-    assert names.run([]) == _USAGE
-    assert names.run([str(tmp_path / "absent")]) == _USAGE
-    assert names.run([str(tmp_path), "--index"]) == _USAGE
+    That(names.run([])).equals(_USAGE)
+    That(names.run([str(tmp_path / "absent")])).equals(_USAGE)
+    That(names.run([str(tmp_path), "--index"])).equals(_USAGE)
