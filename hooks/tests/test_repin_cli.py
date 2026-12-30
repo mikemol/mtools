@@ -249,3 +249,22 @@ def test_usage_refusals_exit_two_and_write_nothing(
         That(repin_cli.main(argv, _Runner())).equals(repin_cli.EXIT_USAGE)
     holds(not capsys.readouterr().out)
     That((root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")).equals(before)
+
+
+def test_write_with_the_scope_named_but_no_sha_is_refused_by_name(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`--fleet --write` with no `--sha` is refused for the sha, and said by name.
+
+    The test above passes `--write` with no scope either, so the scope refusal exits 2 by itself
+    and the cell `write-without-sha-admitted` survived. Here the scope is named, so the only thing
+    between this argv and a survey that writes nothing and exits 0 is the sha refusal.
+    """
+    root = _tree(tmp_path)
+    before = (root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")
+    code = repin_cli.main(["--root", str(root), "--fleet", "--write"], _Runner())
+    That(code).equals(repin_cli.EXIT_USAGE)
+    seen = capsys.readouterr()
+    Having(seen.err).contains("--write needs --sha")
+    holds(not seen.out)
+    That((root / "alpha" / "pyproject.toml").read_text(encoding="utf-8")).equals(before)

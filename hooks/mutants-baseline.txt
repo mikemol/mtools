@@ -18,7 +18,6 @@ survived src/mikemol/hooks/privacy_shipped.py::shipped-decodes-a-binary
 survived src/mikemol/hooks/pycheck_ratchet_run.py::mypy_json
 survived src/mikemol/hooks/pycheck_ratchet_run.py::ruff_json
 survived src/mikemol/hooks/pycheck_ratchet_write.py::one-missing-baseline-lowers-the-other
-survived src/mikemol/hooks/repin_cli.py::write-without-sha-admitted
 survived src/mikemol/hooks/requeue.py::world_of
 survived src/mikemol/hooks/round_wire.py::ready-card-in-the-gate-still-demanded
 survived src/mikemol/hooks/traindrive.py::_raced

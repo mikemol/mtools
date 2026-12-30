@@ -23531,3 +23531,14 @@
   claim  = {The edge is `findings`' own: a sample at the change time is not after it, so not read.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_shardgate.py -k test_a_dist_is_stale_when_its_newest_sample_is_not_after_its_build_change},
 }
+
+@misc{hooks-repin-cli-write-with-the-scope-named-but-no-sha-is-refused-by-name,
+  section = {repin_cli},
+  title  = {`--fleet --write` with no `--sha` is refused for the sha, and said by name},
+  claim  = {`--fleet --write` with no `--sha` is refused for the sha, and said by name. The test
+            above passes `--write` with no scope either, so the scope refusal exits 2 by
+            itself and the cell `write-without-sha-admitted` survived. Here the scope is
+            named, so the only thing between this argv and a survey that writes nothing
+            and exits 0 is the sha refusal.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_repin_cli.py -k test_write_with_the_scope_named_but_no_sha_is_refused_by_name},
+}
