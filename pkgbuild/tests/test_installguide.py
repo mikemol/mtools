@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That
+
 from mikemol.pkgbuild import installguide
 
 if TYPE_CHECKING:
@@ -49,9 +51,9 @@ _GUIDE = (
 def test_a_guide_that_matches_the_tree_has_no_finding(tmp_path: Path) -> None:
     """Scripts continued on a second line and in another order still match; a library has none."""
     root = _tree(tmp_path)
-    assert installguide.findings(_GUIDE, root) == []
+    That(installguide.findings(_GUIDE, root)).equals([])
     (root / "INSTALL.md").write_text(_GUIDE, encoding="utf-8")
-    assert installguide.run([str(root)]) == 0
+    That(installguide.run([str(root)])).equals(0)
 
 
 def test_each_kind_of_drift_is_its_own_finding(tmp_path: Path) -> None:
@@ -65,20 +67,22 @@ def test_each_kind_of_drift_is_its_own_finding(tmp_path: Path) -> None:
         "- `delta` (`mikemol-delta`): z. A library, no scripts.\n"
     )
     kinds = {(f["kind"], f.get("dist")) for f in installguide.findings(drifted, root)}
-    assert kinds == {
-        ("not-listed", "gamma"),
-        ("listed-but-absent", "delta"),
-        ("name", "beta"),
-        ("scripts", "alpha"),
-        ("count", None),
-    }
+    That(kinds).equals(
+        {
+            ("not-listed", "gamma"),
+            ("listed-but-absent", "delta"),
+            ("name", "beta"),
+            ("scripts", "alpha"),
+            ("count", None),
+        }
+    )
 
 
 def test_a_missing_count_sentence_is_a_finding(tmp_path: Path) -> None:
     """The guide must say how many there are."""
     root = _tree(tmp_path)
     found = installguide.findings(_GUIDE.replace("There are 2 of them", "Several"), root)
-    assert [f["kind"] for f in found] == ["count"]
+    That([f["kind"] for f in found]).equals(["count"])
 
 
 def test_the_command_prints_one_json_line_per_finding_and_exits_one(
@@ -88,15 +92,15 @@ def test_the_command_prints_one_json_line_per_finding_and_exits_one(
     root = _tree(tmp_path)
     guide = tmp_path / "guide.md"
     guide.write_text(_GUIDE.replace("`mikemol-beta`", "`mikemol-betta`"), encoding="utf-8")
-    assert installguide.run([str(root), str(guide)]) == 1
+    That(installguide.run([str(root), str(guide)])).equals(1)
     lines = capsys.readouterr().out.splitlines()
-    assert len(lines) == 1
-    assert cast("dict[str, str]", json.loads(lines[0]))["kind"] == "name"
+    That(len(lines)).equals(1)
+    That(cast("dict[str, str]", json.loads(lines[0]))["kind"]).equals("name")
 
 
 def test_a_missing_root_or_guide_is_a_usage_error(tmp_path: Path) -> None:
     """The controls: no arguments, a root that is no directory, and a guide that cannot be read."""
-    assert installguide.run([]) == _USAGE
-    assert installguide.run([str(tmp_path / "nowhere")]) == _USAGE
-    assert installguide.run([str(_tree(tmp_path))]) == _USAGE
-    assert installguide.run(["a", "b", "c"]) == _USAGE
+    That(installguide.run([])).equals(_USAGE)
+    That(installguide.run([str(tmp_path / "nowhere")])).equals(_USAGE)
+    That(installguide.run([str(_tree(tmp_path))])).equals(_USAGE)
+    That(installguide.run(["a", "b", "c"])).equals(_USAGE)
