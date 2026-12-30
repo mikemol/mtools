@@ -321,12 +321,34 @@ def judged_plan(seams: Seams, tofu: Path, root: Path, planfile: Path, doc: Json)
 
 
 @dataclass(frozen=True, slots=True)
+class Apply:
+    """How one apply was asked for: under whose run id, and whether a human is replaced (W2767).
+
+    ⚑ THE ID IS AN ARGUMENT OF THE APPLY PATH, NOT A FIELD OF `Seams`: the consumer builds `Seams`
+    before argv exists, so a `Seams` field could only be a default or a sentinel. `run_id` has no
+    default here, and the boundary has already refused an empty or malformed one.
+    """
+
+    run_id: str
+    assume_yes: bool
+
+
+@dataclass(frozen=True, slots=True)
+class Applying:
+    """What `after_apply` takes of the apply it follows: the state before it and its run id."""
+
+    prior: Prior
+    run_id: str
+
+
+@dataclass(frozen=True, slots=True)
 class Applied:
-    """What one apply produced: its exit, its witness, and the moment it began."""
+    """What one apply produced: its exit, its witness, the moment it began and its run id."""
 
     rc: int
     witness: Json
     started: str
+    run_id: str
 
 
 def ledger_entry(seams: Seams, root: Path, doc: Json, applied: Applied) -> Json:
@@ -337,6 +359,11 @@ def ledger_entry(seams: Seams, root: Path, doc: Json, applied: Applied) -> Json:
     supplies one through `run_fields`, is the consumer's own stamp in its own format, so no
     ordering of `started` against `ts` is claimed here: the consumer that owns `ts` states it.
 
+    ⚑ THE CALLER'S RUN ID IS WRITTEN AFTER `run_fields`, SO IT OVERWRITES (W2767, REV 4 clause B):
+    a consumer whose own fields carry a `run_id` has it replaced by the id the caller passed, never
+    compared with it, because luthen's `fields()` mints a fresh id on every call and a refusal on
+    presence or difference would refuse every luthen apply.
+
     Returns:
         who, when it began, when it was written, what, under which policy, witnessed.
 
@@ -345,6 +372,7 @@ def ledger_entry(seams: Seams, root: Path, doc: Json, applied: Applied) -> Json:
         "started": applied.started,
         "when": seams.now(),
         **seams.run_fields(),
+        "run_id": applied.run_id,
         **current_applier(),
         "root": root.name,
         "planfile_sha256": doc.get("sha256"),
@@ -358,7 +386,7 @@ def ledger_entry(seams: Seams, root: Path, doc: Json, applied: Applied) -> Json:
     }
 
 
-def after_apply(seams: Seams, root: Path, doc: Json, apply_rc: int, prior: Prior) -> int:
+def after_apply(seams: Seams, root: Path, doc: Json, apply_rc: int, applying: Applying) -> int:
     """Witness, then write the ledger entry.
 
     A failed apply is DENY, no witness runs (nothing to witness), and the ledger still records the
@@ -372,9 +400,9 @@ def after_apply(seams: Seams, root: Path, doc: Json, apply_rc: int, prior: Prior
     config, out = seams.config, seams.out
     witness: Json = {"status": "not-run", "why": "the apply failed"}
     if apply_rc == 0:
-        witness = run_witness(seams.tools, config, root.name, seams.now(), prior)
+        witness = run_witness(seams.tools, config, root.name, seams.now(), applying.prior)
         store_witness(config, root.name, str(doc["sha256"]), witness)
-    applied = Applied(apply_rc, witness, prior.started)
+    applied = Applied(apply_rc, witness, applying.prior.started, applying.run_id)
     try:
         where = append_ledger(config, root.name, ledger_entry(seams, root, doc, applied))
     except OSError as exc:
@@ -406,13 +434,12 @@ def _confirmed(seams: Seams) -> int | None:
     return None
 
 
-def confirm_and_apply(
-    seams: Seams, tofu: Path, root: Path, planfile: Path, *, assume_yes: bool = False
-) -> int:
+def confirm_and_apply(seams: Seams, tofu: Path, root: Path, planfile: Path, how: Apply) -> int:
     """Apply exactly an admitted planfile: THE ONLY CALL SITE OF `tofu apply`.
 
     Verdict 0 for these bytes and this root, the judged resource set unchanged, every precondition
-    proven, then (unless `assume_yes`) one y/N on a terminal.
+    proven, then (unless `how.assume_yes`) one y/N on a terminal. The row it writes carries
+    `how.run_id`.
 
     Returns:
         the process exit code.
@@ -437,7 +464,7 @@ def confirm_and_apply(
     if not judged.has_work:
         seams.out("opa_plan --apply: nothing to apply\n")
         return EXIT_OK
-    stopped = None if assume_yes else _confirmed(seams)
+    stopped = None if how.assume_yes else _confirmed(seams)
     if stopped is not None:
         return stopped
     changes = [str(c) for c in list_at(doc, "changes")]
@@ -450,7 +477,7 @@ def confirm_and_apply(
     with seams.guard():
         done = seams.tools.run(tofu, f"-chdir={root}", "apply", "-no-color", str(planfile))
         seams.out(done.stdout + done.stderr)
-        return after_apply(seams, root, doc, done.returncode, prior)
+        return after_apply(seams, root, doc, done.returncode, Applying(prior, how.run_id))
 
 
 def preflight(seams: Seams, root: Path) -> tuple[Path, Path] | int:

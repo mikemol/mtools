@@ -22,6 +22,7 @@ from mikemol.waldo import planflow, planinterlock, planjson, planledger, planver
 from mikemol.waldo.planconfig import PlanConfig
 
 _NOW = "2026-10-23T12:00:00Z"
+RUN_ID = "caller-run-7"
 _TOOLS = {"tofu", "opa", "git", "probe", "reader"}
 _GONE = "tty gone"
 
@@ -176,10 +177,9 @@ class _World:
         flags = ((), (), excludes)
         return planflow.judge(self.seams(), self.binaries(), self.root, self.plan, flags)
 
-    def apply(self, *, yes: bool = True) -> int:
-        return planflow.confirm_and_apply(
-            self.seams(), self.tofu, self.root, self.plan, assume_yes=yes
-        )
+    def apply(self, *, yes: bool = True, run_id: str = RUN_ID) -> int:
+        how = planflow.Apply(run_id, yes)
+        return planflow.confirm_and_apply(self.seams(), self.tofu, self.root, self.plan, how)
 
     def declare_witness(self, entry: dict[str, object] | None = None) -> None:
         folder = self.tmp / "policy" / "witnesses"
@@ -431,7 +431,8 @@ def test_an_entry_records_when_the_apply_began_before_when_it_was_written(tmp_pa
     world.declare_witness()
     world.judge()
     seams, stamps = _stepping_seams(world)
-    code = planflow.confirm_and_apply(seams, world.tofu, world.root, world.plan, assume_yes=True)
+    how = planflow.Apply(RUN_ID, assume_yes=True)
+    code = planflow.confirm_and_apply(seams, world.tofu, world.root, world.plan, how)
     That(code).equals(planflow.EXIT_OK)
     ledger = planledger.ledger_path(world.config, "stage2")
     entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
@@ -446,7 +447,8 @@ def test_a_failed_apply_records_when_it_began_too(tmp_path: Path) -> None:
     world.declare_witness()
     world.judge()
     seams, stamps = _stepping_seams(world)
-    code = planflow.confirm_and_apply(seams, world.tofu, world.root, world.plan, assume_yes=True)
+    how = planflow.Apply(RUN_ID, assume_yes=True)
+    code = planflow.confirm_and_apply(seams, world.tofu, world.root, world.plan, how)
     That(code).equals(planflow.EXIT_DENY)
     ledger = planledger.ledger_path(world.config, "stage2")
     entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
@@ -465,6 +467,34 @@ def test_a_failed_apply_is_exit_one_recorded_with_no_witness_run(tmp_path: Path)
     entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
     That(entry["apply_exit"]).equals(1)
     That(planjson.as_object(entry["witness"])["status"]).equals("not-run")
+
+
+@pytest.mark.parametrize(("exit_code", "mine"), [(0, "caller-ok"), (1, "caller-failed")])
+def test_the_row_carries_the_run_id_the_caller_passed_applied_or_failed(
+    tmp_path: Path, exit_code: int, mine: str
+) -> None:
+    """W2767: the id rides the apply path into the row, for a success and for a failed apply."""
+    world = _world(tmp_path, _Host(apply_exit=exit_code))
+    world.declare_witness()
+    world.judge()
+    world.apply(run_id=mine)
+    ledger = planledger.ledger_path(world.config, "stage2")
+    entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
+    That(entry["run_id"]).equals(mine)
+
+
+def test_the_callers_id_overwrites_one_the_consumers_own_fields_carry(tmp_path: Path) -> None:
+    """W2767, REV 4 clause B: written after `run_fields`, never compared with it, one key once."""
+    world = _world(tmp_path)
+    world.declare_witness()
+    world.fields = {"run_id": "minted-by-the-consumer", "kind": "kept"}
+    world.judge()
+    world.apply(run_id="the-callers")
+    ledger = planledger.ledger_path(world.config, "stage2")
+    text = ledger.read_text(encoding="utf-8")
+    entry = planjson.parse_object(text) or {}
+    That((entry["run_id"], entry["kind"])).equals(("the-callers", "kept"))
+    Having(text).lacks("minted-by-the-consumer")
 
 
 def test_an_unwritable_ledger_is_loud_after_a_success(tmp_path: Path) -> None:
@@ -486,7 +516,8 @@ def test_no_verdict_or_another_roots_verdict_never_reaches_the_apply(tmp_path: P
     world.judge()
     other = world.tmp / "terraform" / "other"
     (other / ".terraform").mkdir(parents=True)
-    got = planflow.confirm_and_apply(world.seams(), world.tofu, other, world.plan, assume_yes=True)
+    how = planflow.Apply(RUN_ID, assume_yes=True)
+    got = planflow.confirm_and_apply(world.seams(), world.tofu, other, world.plan, how)
     That(got).equals(planflow.EXIT_STOPPED)
     Having(world.text()).contains("judged for root 'stage2', not 'other'")
     That(world.host.applied).equals(0)

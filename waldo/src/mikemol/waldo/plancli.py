@@ -21,6 +21,7 @@ tofu survives too (luthen W353). The consumer passes it as `Seams.guard`.
 """
 
 import argparse
+import re
 import signal
 import tempfile
 from collections.abc import Iterator
@@ -31,6 +32,7 @@ from typing import cast
 from mikemol.waldo.planconfig import PlanConfig
 from mikemol.waldo.planflow import (
     EXIT_OK,
+    Apply,
     Seams,
     confirm_and_apply,
     judge,
@@ -41,6 +43,13 @@ from mikemol.waldo.planverdict import load_verdict
 SURVIVE_HINT = (
     "run it under `screen` or `systemd-run --user --scope` so a dropped ssh cannot cut the apply"
 )
+# ⚑ THE ID'S ALPHABET IS THE STRICTEST CONSUMER'S (W2767): the RFC 3986 unreserved set, because
+# nemik mints an IRI path segment from it. A shell metacharacter is outside it, so a placeholder
+# that reaches the tool unquoted-by-mistake is refused as an id, never taken for one.
+RUN_ID = re.compile(r"[A-Za-z0-9._~-]{1,128}")
+# The printed line's id when no id exists yet: QUOTED and LAST, so a pasted line is neither a
+# shell redirection nor followed by anything a redirection could take.
+PLACEHOLDER = "'<ID>'"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -57,6 +66,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--apply", action="store_true", help="plan, verify, confirm, apply")
     parser.add_argument("--apply-plan", type=Path, help="apply an already admitted planfile")
     parser.add_argument("--yes", action="store_true", help="do not ask; the verdict still gates")
+    parser.add_argument(
+        "--run-id",
+        default="",
+        help="the caller's id for this apply, written to its ledger row; required to apply",
+    )
     parser.add_argument(
         "--replace", action="append", default=None, help="resource address to replace (repeatable)"
     )
@@ -101,16 +115,46 @@ def pick_planfile(config: PlanConfig, given: Path | None) -> Path | str:
     return given
 
 
-def apply_line(config: PlanConfig, root: Path, planfile: Path, command: str) -> str:
+def apply_line(config: PlanConfig, root: Path, planfile: Path, command: str, run_id: str) -> str:
     """Spell the ONE apply command this tool prints: the verified form.
 
+    `run_id` is the text of the flag's argument: the id of an apply that was asked for, or
+    `PLACEHOLDER` where none exists yet. It is last, so nothing follows it.
+
     Returns:
-        `[sudo ]<command>[ --root R] --apply-plan PLANFILE`, with sudo for a root-planned root.
+        `[sudo ]<command>[ --root R] --apply-plan PLANFILE --run-id ID`, with sudo for a
+        root-planned root.
 
     """
     sudo = "sudo " if (config.root_custody and root.name in config.root_planned) else ""
     sub = f" --root {root.name}" if root != config.terraform else ""
-    return f"{sudo}{command}{sub} --apply-plan {planfile}"
+    return f"{sudo}{command}{sub} --apply-plan {planfile} --run-id {run_id}"
+
+
+def run_id_refusal(args: argparse.Namespace) -> str:
+    """Judge the run id the command line carries, once, before any work (W2767, REV 4).
+
+    ⚑ AN APPLY REQUIRES THE CALLER'S ID AND NOTHING ELSE TAKES ONE: `--apply` and `--apply-plan`
+    refuse a missing, empty or malformed id; a plan-only run and `--verify` write no row, so an id
+    given to either is refused (line 192984's CALL 2, kept). The id is the caller's: waldo never
+    mints one, and a hand-typed one is accepted.
+
+    Returns:
+        the refusal, or an empty string when the command line is fine.
+
+    """
+    given = cast("str", args.run_id)
+    applying = cast("bool", args.apply) or cast("Path | None", args.apply_plan) is not None
+    if not applying:
+        return (
+            "opa_plan: REFUSED -- --run-id is for an apply, which this run is not" if given else ""
+        )
+    if RUN_ID.fullmatch(given):
+        return ""
+    return (
+        "opa_plan --apply: REFUSED -- an apply needs --run-id with 1 to 128 characters of "
+        "A-Z a-z 0-9 . _ ~ -, the caller's own id for the ledger row"
+    )
 
 
 def verify(seams: Seams, planfile: Path) -> int:
@@ -151,11 +195,14 @@ def plan_flow(seams: Seams, args: argparse.Namespace, root: Path, command: str) 
     code = judge(seams, pre, root, planfile, (replace, targets, excludes))
     if code != EXIT_OK:
         return code
+    asked = cast("bool", args.apply)
+    spelled = cast("str", args.run_id) if asked else PLACEHOLDER
     seams.out("opa_plan: ADMITTED -- apply exactly this plan:\n")
-    seams.out(f"  {apply_line(seams.config, root, planfile, command)}\n")
+    seams.out(f"  {apply_line(seams.config, root, planfile, command, spelled)}\n")
     seams.out(f"  {SURVIVE_HINT}\n")
-    if cast("bool", args.apply):
-        return confirm_and_apply(seams, pre[0], root, planfile, assume_yes=cast("bool", args.yes))
+    if asked:
+        how = Apply(cast("str", args.run_id), cast("bool", args.yes))
+        return confirm_and_apply(seams, pre[0], root, planfile, how)
     return code
 
 
@@ -169,9 +216,8 @@ def apply_existing(seams: Seams, args: argparse.Namespace, root: Path) -> int:
     tools = preflight(seams, root)
     if isinstance(tools, int):
         return tools
-    return confirm_and_apply(
-        seams, tools[0], root, cast("Path", args.apply_plan), assume_yes=cast("bool", args.yes)
-    )
+    how = Apply(cast("str", args.run_id), cast("bool", args.yes))
+    return confirm_and_apply(seams, tools[0], root, cast("Path", args.apply_plan), how)
 
 
 def main(argv: list[str] | None, seams: Seams, command: str) -> int:
@@ -182,6 +228,10 @@ def main(argv: list[str] | None, seams: Seams, command: str) -> int:
 
     """
     args = build_parser().parse_args(argv)
+    refused = run_id_refusal(args)
+    if refused:
+        seams.out(refused + "\n")
+        return seams.exits.stopped
     config = seams.config
     name = cast("str", args.root)
     root = config.terraform / name if name else config.terraform

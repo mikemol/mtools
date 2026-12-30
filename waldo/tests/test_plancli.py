@@ -9,19 +9,22 @@ never overwritten. The commands themselves are driven end to end through `main` 
 
 import json
 import os
+import shlex
 import signal
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import cast
 
+import pytest
 from mikemol.expect import Having, That, holds, instance, needed
 
-from mikemol.waldo import plancli, planflow
+from mikemol.waldo import plancli, planflow, planjson, planledger
 from mikemol.waldo.planconfig import PlanConfig
 
 _NOW = "2026-10-23T12:00:00Z"
 _TOOLS = {"tofu", "opa", "git", "probe"}
 _COMMAND = "python -m the.tool"
+_ID = "caller-run-9"
 
 
 def _plan_text() -> str:
@@ -139,6 +142,8 @@ def test_the_parser_reads_every_flag_the_operator_types() -> None:
     args = plancli.build_parser().parse_args(
         ["--apply", "--yes", "--replace", "a", "--replace", "b", "--target", "c", "--root", "s2"]
     )
+    That(cast("str", plancli.build_parser().parse_args(["--run-id", "r"]).run_id)).equals("r")
+    That(cast("str", plancli.build_parser().parse_args([]).run_id)).equals("")
     needed(cast("bool", args.apply))
     needed(cast("bool", args.yes))
     That(cast("list[str]", args.replace)).equals(["a", "b"])
@@ -159,20 +164,16 @@ def test_the_apply_line_is_the_verified_form_with_sudo_only_for_a_root_planned_r
     config = _World(tmp_path).config
     plan = Path("/x/p.tfplan")
     main_root = config.terraform
-    That(plancli.apply_line(config, main_root, plan, _COMMAND)).equals(
-        f"{_COMMAND} --apply-plan /x/p.tfplan"
+    That(plancli.apply_line(config, main_root, plan, _COMMAND, _ID)).equals(
+        f"{_COMMAND} --apply-plan /x/p.tfplan --run-id {_ID}"
     )
-    That(plancli.apply_line(config, config.terraform / "stage2", plan, _COMMAND)).equals(
-        f"{_COMMAND} --root stage2 --apply-plan /x/p.tfplan"
-    )
-    host = plancli.apply_line(config, config.terraform / "host", plan, _COMMAND)
-    That(host).equals(f"sudo {_COMMAND} --root host --apply-plan /x/p.tfplan")
+    stage2 = plancli.apply_line(config, config.terraform / "stage2", plan, _COMMAND, _ID)
+    That(stage2).equals(f"{_COMMAND} --root stage2 --apply-plan /x/p.tfplan --run-id {_ID}")
+    host = plancli.apply_line(config, config.terraform / "host", plan, _COMMAND, _ID)
+    That(host).equals(f"sudo {_COMMAND} --root host --apply-plan /x/p.tfplan --run-id {_ID}")
     open_config = replace(config, root_custody=False)
-    holds(
-        not plancli.apply_line(open_config, open_config.terraform / "host", plan, "x").startswith(
-            "sudo"
-        )
-    )
+    spelled = plancli.apply_line(open_config, open_config.terraform / "host", plan, "x", _ID)
+    holds(not spelled.startswith("sudo"))
 
 
 def test_an_existing_plan_is_never_overwritten_and_a_fresh_name_is_fine(tmp_path: Path) -> None:
@@ -208,7 +209,7 @@ def test_a_plan_is_admitted_and_the_verified_apply_line_is_printed(tmp_path: Pat
     That(world.main("--root", "stage2", "--planfile", str(plan))).equals(planflow.EXIT_OK)
     text = world.text()
     Having(text).contains("opa_plan: ADMITTED -- apply exactly this plan:")
-    Having(text).contains(f"{_COMMAND} --root stage2 --apply-plan {plan}")
+    Having(text).contains(f"{_COMMAND} --root stage2 --apply-plan {plan} --run-id '<ID>'\n")
     Having(text).contains(plancli.SURVIVE_HINT)
     That(world.host.applied).equals(0)
 
@@ -282,7 +283,7 @@ def test_apply_plan_applies_an_admitted_plan_and_verify_confirms_it(tmp_path: Pa
     world.main("--root", "stage2", "--planfile", str(plan))
     That(world.main("--verify", str(plan))).equals(planflow.EXIT_OK)
     Having(world.text()).contains("admitted and unchanged")
-    world.main("--root", "stage2", "--apply-plan", str(plan), "--yes")
+    world.main("--root", "stage2", "--apply-plan", str(plan), "--yes", "--run-id", _ID)
     That(world.host.applied).equals(1)
 
 
@@ -300,5 +301,94 @@ def test_apply_plans_then_applies_in_one_command(tmp_path: Path) -> None:
     """--apply --yes is plan, verify, apply: one command, the same gates."""
     world = _World(tmp_path)
     plan = tmp_path / "p.tfplan"
-    world.main("--root", "stage2", "--planfile", str(plan), "--apply", "--yes")
+    world.main("--root", "stage2", "--planfile", str(plan), "--apply", "--yes", "--run-id", _ID)
     That(world.host.applied).equals(1)
+    ledger = planledger.ledger_path(world.config, "stage2")
+    entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
+    That(entry["run_id"]).equals(_ID)
+    Having(world.text()).contains(f"--apply-plan {plan} --run-id {_ID}\n")
+
+
+@pytest.mark.parametrize("flags", [["--apply"], ["--apply-plan", "P"]])
+@pytest.mark.parametrize(
+    "bad",
+    ["", " ", "a b", "x;y", "a/b", "'<ID>'", "<ID>", "id\n", "é", "a" * 129],
+)
+def test_an_apply_without_a_well_formed_id_is_refused_before_anything_runs(
+    tmp_path: Path, flags: list[str], bad: str
+) -> None:
+    """W2767: nothing is planned, applied or recorded, and the refusal says what an id is."""
+    world = _World(tmp_path)
+    plan = tmp_path / "p.tfplan"
+    world.main("--root", "stage2", "--planfile", str(plan))
+    before = len(world.host.planned_flags)
+    argv = [str(plan) if flag == "P" else flag for flag in flags]
+    code = world.main("--root", "stage2", *argv, "--yes", "--run-id", bad)
+    That(code).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("an apply needs --run-id")
+    That((world.host.applied, len(world.host.planned_flags))).equals((0, before))
+    holds(not planledger.ledger_path(world.config, "stage2").exists())
+
+
+def test_an_apply_with_no_id_flag_at_all_is_refused_the_same_way(tmp_path: Path) -> None:
+    """The flag absent is the empty id: the apply path has no default."""
+    world = _World(tmp_path)
+    plan = tmp_path / "p.tfplan"
+    world.main("--root", "stage2", "--planfile", str(plan))
+    That(world.main("--root", "stage2", "--apply-plan", str(plan), "--yes")).equals(
+        planflow.EXIT_STOPPED
+    )
+    That(world.host.applied).equals(0)
+
+
+@pytest.mark.parametrize("good", ["a", "A-z_0.9~", "1234567890" * 12 + "12345678"])
+def test_an_id_in_the_alphabet_is_taken_as_given(tmp_path: Path, good: str) -> None:
+    """1 to 128 characters of A-Z a-z 0-9 . _ ~ -: the strictest consumer's set, nothing minted."""
+    world = _World(tmp_path)
+    plan = tmp_path / "p.tfplan"
+    world.main("--root", "stage2", "--planfile", str(plan))
+    world.main("--root", "stage2", "--apply-plan", str(plan), "--yes", "--run-id", good)
+    ledger = planledger.ledger_path(world.config, "stage2")
+    entry = planjson.parse_object(ledger.read_text(encoding="utf-8")) or {}
+    That(entry["run_id"]).equals(good)
+
+
+@pytest.mark.parametrize("flags", [[], ["--planfile", "P"], ["--verify", "P"]])
+def test_an_id_given_to_a_run_that_applies_nothing_is_refused(
+    tmp_path: Path, flags: list[str]
+) -> None:
+    """W2767, CALL 2: plan-only and --verify write no row, so an id there is a usage refusal."""
+    world = _World(tmp_path)
+    plan = tmp_path / "p.tfplan"
+    argv = [str(plan) if flag == "P" else flag for flag in flags]
+    code = world.main(*argv, "--run-id", _ID)
+    That(code).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("--run-id is for an apply")
+    That(world.host.planned_flags).equals([])
+    holds(not plan.exists())
+
+
+def test_the_printed_placeholder_line_lexes_as_one_quoted_last_argument_the_tool_refuses(
+    tmp_path: Path,
+) -> None:
+    """W2767, host fold (a): the printed line, lexed as a shell lexes it, ends in ONE argument.
+
+    The placeholder is quoted and last, so a shell takes `<ID>` as one word and makes no
+    redirection (an unquoted `<ID>` lexes as `<`, `ID`, `>`); fed back as the argv the tool
+    receives, it is refused as an id and nothing is applied. `shlex` in its shell mode lexes the
+    line: no subprocess is run, so this does not claim what `sh` itself does.
+    """
+    world = _World(tmp_path)
+    plan = tmp_path / "p.tfplan"
+    world.main("--root", "stage2", "--planfile", str(plan))
+    line = next(row for row in world.text().splitlines() if "--apply-plan" in row).strip()
+    lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    words = list(lexer)
+    That(words[-1]).equals("<ID>")
+    holds(not any(set(word) <= set("<>|&;()") for word in words))
+    argv = words[len(shlex.split(_COMMAND)) :]
+    code = world.main(*argv)
+    That(code).equals(planflow.EXIT_STOPPED)
+    Having(world.text()).contains("an apply needs --run-id")
+    That(world.host.applied).equals(0)

@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4966,
+  "counter": 4969,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -57017,15 +57017,13 @@
     {
       "symbol": "W2491",
       "title": "Witness: rerun the operator's fsync-by-comm trace during a pathsforward test run and expect near zero fsyncs from pytest",
-      "status": "blocked",
+      "status": "ready",
       "enables": [
         "W2486"
       ],
       "touches": [],
-      "blocked_on": [
-        "W4962"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "when W2487 (atomicwrite stops fsyncing) lands, rerun the operator's fsync-by-comm trace during a pathsforward test run and expect near zero fsyncs from pytest; needs the operator's trace tool or a bpftrace read",
       "evidence": "2026-12-18T09:26:44Z: 2026-12-18: the card named W2488, now dropped as moot; the host ruled atomicwrite stops fsyncing outright (W2487 re-cut wip/mtools-W2487-s2), so the witness now waits on W2487's landing and no macro. | 2026-12-30T07:54:35Z: 2026-12-30: blocked, not started. Its next step, rerunning the fsync-by-comm trace during a pathsforward test run, loads the host and needs an idle slot; the host is carrying the whole hooks suite and declared-defect run for W4962 revision 2 and then stack N's gate. Unblocks when W4962 lands (stack N), then run the trace on the idle host.",
       "issued_at": "2026-11-14T15:21:34Z",
@@ -63970,49 +63968,24 @@
     {
       "symbol": "W2767",
       "title": "Answer luthen-observability:W2769: waldo opa_plan takes a required --run-id and writes it into the apply-ledger row",
-      "status": "ready",
-      "enables": [
-        "W2768"
-      ],
+      "status": "working",
+      "enables": [],
       "touches": [
         "waldo"
       ],
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read REV 4 whole, search every builder of Seams and caller of plancli.main across the sibling repos, then write the design answers as a note for review before any cut",
-      "evidence": "2026-11-19T14:06:47Z: 2026-11-19: read waldo plancli.py and planflow.py: waldo mints no run id; ledger_entry spreads seams.run_fields() (luthen's seam). Design sent to github-00 (flag validated once, Seams.run_id typed field, key written only when given, conflict with run_fields refused, verify refuses the flag, no mint, not mandatory pending ruling); waiting on the design review (github:W120). Builds after W2765 lands (same files). | 2026-11-19T14:08:19Z: github-00 ACCEPTED the design with rulings: (1) mandatory, staged: this entry is INTERIM (Seams.run_id optional, labelled INTERIM in the field docstring and the row-writer, naming W2768 as the card that ends it); W2768 makes it required after luthen-observability:W2769 lands. (2) --run-id on --verify or a plan-only run is a usage error, exit 2 with the reason (not stopped). Validation once before any work, conflict with run_fields refusing, planted tests through the real main, three mutant rows stand. Entry off the landed W2765, ref and sha to github-00. Blocked on W2765 landing (same files). | 2026-11-27T22:55:03Z: 2026-11-27 BUILT in scratch mtools-W2767-run-id (named branch wip/W2767-run-id off main 4048d08f; W2765 has landed so no wait): planflow.Seams.run_id (INTERIM, optional, labelled and naming W2768 as the card that ends it), ledger_entry writes run_id after the consumer's run_fields only when given; plancli --run-id, EXIT_USAGE 2, run_id_problem (validated ONCE, before any work: an apply only so --verify and a plan-only run are a usage error; 1 to 128 visible characters, no blanks or control characters; limits are MY choice, flagged for review) and with_run_id (refuses when run_fields already writes run_id). 4 new tests through the real main (row has it when given and not otherwise; verify and plan-only refused with nothing planned or applied; four bad ids refused before planning; a conflicting run_fields refused), 16 of 16 test_plancli pass. 6 declared mutant rows added (run-id-never-written, empty-run-id-written, run-id-accepted-where-no-row-is-written, empty-or-over-long-run-id-accepted, blank-or-control-run-id-accepted, conflicting-run-id-accepted), MUTATE_LINT clean; 4 warrants appended by gen-warrants; mutants_gen --check ok (the 24 waldo/sites files are UNTRACKED on main, so they stay out of the cut, as with katas and otlp). bazel //waldo:all running. NOT DONE: run the six rows alone and quote them, bazel result, the cut off main with the tracked paths only, review ref to github-82. | 2026-11-27T22:57:49Z: 2026-11-27 CUT: review/W2767-waldo-run-id 7ed79894c08002719a717bf9869fc000020de331 (parent main 4048d08f, 5 tracked paths: mutants.regex, plancli.py, planflow.py, test_plancli.py, warrants.bib; waldo/sites left out, untracked on main). bazel //waldo:all 36 of 36, BES 8738c011-fe72-4948-9fbe-5d656b30e9e5. Six declared rows planted alone in a copy: all six KILLED by one named test each (w2767_plants.py). Sent to github-82 with one ruling asked: the run-id limits (1 to 128 visible characters, no blanks or control characters) are my choice. W2768 ends the INTERIM default. | 2026-11-27T23:00:48Z: 2026-11-27 github-82: the W2767 review is card github:W244; the run-id limits are judged in that review against how run_id is consumed downstream, not ruled by hand. Runs in rank order, one subagent at a time. | 2026-11-28T00:39:04Z: 2026-11-27 github-82 R519 (warm of 7ed79894): REVISE (32 rows: 14 CONSISTENT, 6 CONTRADICTS, 10 UNWARRANTED, 2 UNVERIFIED; host-durable change-mtools-W2767-warm.json). ROOT quoted: luthen's Seams.run_fields (checks/waldo_plan.py:93-95 and :158) returns run_row.run_fields(run_row.new_run_id()) = {ts, run_id, trigger} on EVERY call, so every luthen --run-id is refused by with_run_id, exit 2. DESIGN QUESTION github-82 owns: ALWAYS-PRESENT (the flag's id when given, else the consumer's; the flag overrides) would remove the absent branch, the conflict refusal and the interim gap; it reverses the 2026-11-19 'conflict refused' ruling, so it is github:W257 (warm and scoped cold first); do NOT change conflict-versus-override until then. r2 CUT against everything not depending on W257: review/W2767-waldo-run-id-r2 33813862fa70229741586df14933eafc4f59c7c9 (parent main 4048d08f, 5 paths), alphabet [A-Za-z0-9._~-]{1,128} pinned at every edge, apply-plan path, verify and plan-only separately, literal exit 2, INTERIM label on the row-writer, docstring says shape not rows, 2 = STOPPED under LUTHEN named, witness ownership said in the message; bazel //waldo:all 36 of 36 BES e9e93af7-c741-49c3-b259-59e8d3039dc4; six rows re-planted alone, each KILLED. Not done: the optional title fix (C-W2767-title). Sent to github-82. | 2026-11-28T00:40:35Z: 2026-11-27 github-82: the r2 review is card github:W258, in rank order; the reviewer reruns R519's planted population (P01 to P22) on r2. Holding conflict-versus-override for github:W257 and saying plainly that r2 does not answer luthen-observability:W2769 is right. | 2026-11-28T01:28:03Z: 2026-11-28 HOLD (github-82 relaying the operator's line at host L266799, read by me in the transcript: 'why is _anything_ happening before W3141? I've watched luthen, nemik and mtools all doing things all evening.'): the world update is the priority and only luthen can land its cuts. Until luthen's chain cuts are out, mtools works ONLY on cards luthen's update chain waits on (nemik-critical --card luthen-observability:W2551); everything else pauses: this card included. No new review refs unless on that chain (every ref takes the one review slot the chain needs), and no bazel run that shares the host with luthen's gate. State kept: nothing lost, all work is on named branches. My bazel run for W2778 r2 was stopped, not finished. | 2026-11-29T17:43:41Z: 2026-11-29 github-82: a HOST RULING on the run id (github:W257) is in force after warm and cold review, and the 2026-11-28 hold on this card is void (the host's misreading; operator line 273709 as relayed: 'get rid of that pause'). The ruling is the section '## REV 4' alone of the host's host-durable file ruling-github-W257-run-id-always-present.md; NOT YET READ BY ME. As excerpted: A. required, not staged: an applying invocation requires the caller's run id, no optional interim (the flagless-apply refusal is the host's inference). B. overwrite, not refuse: where a consumer's run fields also carry a run_id, the caller's id is the one written (the built presence-refusal at plancli.py 87 to 88 refuses every luthen apply). C. no maybe: no empty-string, None or defaulted run id on the path that writes a row; the carrier is my design. Kept: call 2, validation once before any work, the caller passes an id explicitly and waldo never mints. MY DESIGN ANSWERS OWED (the file's questions 2 to 6 and 11): the carrier under the five-parameter limit, what plancli.apply_line prints with no id yet, controls for plan-only, --verify and a failed apply's row, a repeated id, the interactive y/N path, and who else builds Seams or calls plancli.main outside mtools, luthen and nemik (unsearched). W2768's fate is mine. Proposed by github-82: the design goes to review as a design before any cut, with luthen-observability:W2769 designed against it. | 2026-12-27T23:23:14Z: 2026-12-27: not waiting on github-82. The host ruling github:W257 (REV 4: required, overwrite, no maybe) has been in force since 2026-11-29 and the hold is void, so the next move is mine: read REV 4 whole, search every builder of Seams and caller of plancli.main outside mtools, luthen and nemik, write the design answers as a note for review before any cut, with luthen-observability:W2769 designed against it. no commit: nothing landed.",
+      "evidence": "2026-11-19T14:06:47Z: 2026-11-19: read waldo plancli.py and planflow.py: waldo mints no run id; ledger_entry spreads seams.run_fields() (luthen's seam). Design sent to github-00 (flag validated once, Seams.run_id typed field, key written only when given, conflict with run_fields refused, verify refuses the flag, no mint, not mandatory pending ruling); waiting on the design review (github:W120). Builds after W2765 lands (same files). | 2026-11-19T14:08:19Z: github-00 ACCEPTED the design with rulings: (1) mandatory, staged: this entry is INTERIM (Seams.run_id optional, labelled INTERIM in the field docstring and the row-writer, naming W2768 as the card that ends it); W2768 makes it required after luthen-observability:W2769 lands. (2) --run-id on --verify or a plan-only run is a usage error, exit 2 with the reason (not stopped). Validation once before any work, conflict with run_fields refusing, planted tests through the real main, three mutant rows stand. Entry off the landed W2765, ref and sha to github-00. Blocked on W2765 landing (same files). | 2026-11-27T22:55:03Z: 2026-11-27 BUILT in scratch mtools-W2767-run-id (named branch wip/W2767-run-id off main 4048d08f; W2765 has landed so no wait): planflow.Seams.run_id (INTERIM, optional, labelled and naming W2768 as the card that ends it), ledger_entry writes run_id after the consumer's run_fields only when given; plancli --run-id, EXIT_USAGE 2, run_id_problem (validated ONCE, before any work: an apply only so --verify and a plan-only run are a usage error; 1 to 128 visible characters, no blanks or control characters; limits are MY choice, flagged for review) and with_run_id (refuses when run_fields already writes run_id). 4 new tests through the real main (row has it when given and not otherwise; verify and plan-only refused with nothing planned or applied; four bad ids refused before planning; a conflicting run_fields refused), 16 of 16 test_plancli pass. 6 declared mutant rows added (run-id-never-written, empty-run-id-written, run-id-accepted-where-no-row-is-written, empty-or-over-long-run-id-accepted, blank-or-control-run-id-accepted, conflicting-run-id-accepted), MUTATE_LINT clean; 4 warrants appended by gen-warrants; mutants_gen --check ok (the 24 waldo/sites files are UNTRACKED on main, so they stay out of the cut, as with katas and otlp). bazel //waldo:all running. NOT DONE: run the six rows alone and quote them, bazel result, the cut off main with the tracked paths only, review ref to github-82. | 2026-11-27T22:57:49Z: 2026-11-27 CUT: review/W2767-waldo-run-id 7ed79894c08002719a717bf9869fc000020de331 (parent main 4048d08f, 5 tracked paths: mutants.regex, plancli.py, planflow.py, test_plancli.py, warrants.bib; waldo/sites left out, untracked on main). bazel //waldo:all 36 of 36, BES 8738c011-fe72-4948-9fbe-5d656b30e9e5. Six declared rows planted alone in a copy: all six KILLED by one named test each (w2767_plants.py). Sent to github-82 with one ruling asked: the run-id limits (1 to 128 visible characters, no blanks or control characters) are my choice. W2768 ends the INTERIM default. | 2026-11-27T23:00:48Z: 2026-11-27 github-82: the W2767 review is card github:W244; the run-id limits are judged in that review against how run_id is consumed downstream, not ruled by hand. Runs in rank order, one subagent at a time. | 2026-11-28T00:39:04Z: 2026-11-27 github-82 R519 (warm of 7ed79894): REVISE (32 rows: 14 CONSISTENT, 6 CONTRADICTS, 10 UNWARRANTED, 2 UNVERIFIED; host-durable change-mtools-W2767-warm.json). ROOT quoted: luthen's Seams.run_fields (checks/waldo_plan.py:93-95 and :158) returns run_row.run_fields(run_row.new_run_id()) = {ts, run_id, trigger} on EVERY call, so every luthen --run-id is refused by with_run_id, exit 2. DESIGN QUESTION github-82 owns: ALWAYS-PRESENT (the flag's id when given, else the consumer's; the flag overrides) would remove the absent branch, the conflict refusal and the interim gap; it reverses the 2026-11-19 'conflict refused' ruling, so it is github:W257 (warm and scoped cold first); do NOT change conflict-versus-override until then. r2 CUT against everything not depending on W257: review/W2767-waldo-run-id-r2 33813862fa70229741586df14933eafc4f59c7c9 (parent main 4048d08f, 5 paths), alphabet [A-Za-z0-9._~-]{1,128} pinned at every edge, apply-plan path, verify and plan-only separately, literal exit 2, INTERIM label on the row-writer, docstring says shape not rows, 2 = STOPPED under LUTHEN named, witness ownership said in the message; bazel //waldo:all 36 of 36 BES e9e93af7-c741-49c3-b259-59e8d3039dc4; six rows re-planted alone, each KILLED. Not done: the optional title fix (C-W2767-title). Sent to github-82. | 2026-11-28T00:40:35Z: 2026-11-27 github-82: the r2 review is card github:W258, in rank order; the reviewer reruns R519's planted population (P01 to P22) on r2. Holding conflict-versus-override for github:W257 and saying plainly that r2 does not answer luthen-observability:W2769 is right. | 2026-11-28T01:28:03Z: 2026-11-28 HOLD (github-82 relaying the operator's line at host L266799, read by me in the transcript: 'why is _anything_ happening before W3141? I've watched luthen, nemik and mtools all doing things all evening.'): the world update is the priority and only luthen can land its cuts. Until luthen's chain cuts are out, mtools works ONLY on cards luthen's update chain waits on (nemik-critical --card luthen-observability:W2551); everything else pauses: this card included. No new review refs unless on that chain (every ref takes the one review slot the chain needs), and no bazel run that shares the host with luthen's gate. State kept: nothing lost, all work is on named branches. My bazel run for W2778 r2 was stopped, not finished. | 2026-11-29T17:43:41Z: 2026-11-29 github-82: a HOST RULING on the run id (github:W257) is in force after warm and cold review, and the 2026-11-28 hold on this card is void (the host's misreading; operator line 273709 as relayed: 'get rid of that pause'). The ruling is the section '## REV 4' alone of the host's host-durable file ruling-github-W257-run-id-always-present.md; NOT YET READ BY ME. As excerpted: A. required, not staged: an applying invocation requires the caller's run id, no optional interim (the flagless-apply refusal is the host's inference). B. overwrite, not refuse: where a consumer's run fields also carry a run_id, the caller's id is the one written (the built presence-refusal at plancli.py 87 to 88 refuses every luthen apply). C. no maybe: no empty-string, None or defaulted run id on the path that writes a row; the carrier is my design. Kept: call 2, validation once before any work, the caller passes an id explicitly and waldo never mints. MY DESIGN ANSWERS OWED (the file's questions 2 to 6 and 11): the carrier under the five-parameter limit, what plancli.apply_line prints with no id yet, controls for plan-only, --verify and a failed apply's row, a repeated id, the interactive y/N path, and who else builds Seams or calls plancli.main outside mtools, luthen and nemik (unsearched). W2768's fate is mine. Proposed by github-82: the design goes to review as a design before any cut, with luthen-observability:W2769 designed against it. | 2026-12-27T23:23:14Z: 2026-12-27: not waiting on github-82. The host ruling github:W257 (REV 4: required, overwrite, no maybe) has been in force since 2026-11-29 and the hold is void, so the next move is mine: read REV 4 whole, search every builder of Seams and caller of plancli.main outside mtools, luthen and nemik, write the design answers as a note for review before any cut, with luthen-observability:W2769 designed against it. no commit: nothing landed. | 2026-12-30T09:14:47Z: 2026-12-30: design PASSED by the host (github:W544, REV 4 of github:W257) with two folds done; design note is the untracked W2767-run-id-design.md under .claude/design. Cut built in a scratch extract on 9394c1ca: planflow Apply/Applying, plancli --run-id, tests; ruff, format, mypy clean; pytest, declared-defect grid and predgate still to run, then review.",
       "issued_at": "2026-11-19T13:51:49Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W2769",
-      "last_worked": "2026-12-27T23:23:14Z",
+      "last_worked": "2026-12-30T09:14:47Z",
       "ticks_blocked": 0,
       "vector": "WV:1/R:L/E:N/C:N/I:L/A:L/X:N/S:U/F:K/W:Y",
       "vector_source": "agent",
       "completed": null,
       "prior_status": "ready"
-    },
-    {
-      "symbol": "W2768",
-      "title": "waldo --run-id becomes required for --apply and --apply-plan: Seams.run_id is str, the not-None branch and absent-key case are deleted, a missing flag is a usage refusal (exit 2)",
-      "status": "blocked",
-      "enables": [],
-      "touches": [
-        "waldo"
-      ],
-      "blocked_on": [
-        "luthen-observability:W2769"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "After luthen's apply_set mints and passes the id (W2769 landed), W2767 landed and github:W257's ruling on conflict-versus-override and always-present is relayed: make --run-id required on --apply and --apply-plan (a missing flag is a usage refusal, exit 2, nothing planned or applied), Seams.run_id str, delete the not-None branch and the absent-key test; name any by-hand apply path (it passes an id explicitly). WITNESS THAT CAN FAIL (R519 C-W2768-witness): a test through the real main that runs --apply --yes and --apply-plan --yes with NO --run-id and asserts exit 2 and host.applied == 0 (it FAILS on W2767's interim code, where the apply proceeds and the row has no run_id), plus the existing id-given test staying green; a grep that something is gone is NOT the witness",
-      "evidence": "2026-11-19T14:08:18Z: github-00 ruling 2026-11-19 on W2767: mandatory staged; this is step (iii); no waldo mint ever. | 2026-11-28T00:34:36Z: 2026-11-27 github-82 R519 (the W2767 warm): C-W2768-witness: the card's witness 'grep for run_id: str | None and the absent-key test are both gone' cannot fail (a grep for an absence passes when the thing never existed). Replaced above by a behavioural test that fails today. Also a design question held by github-82 as github:W257: ALWAYS-PRESENT (the row always carries a run_id, the flag's when given and otherwise the consumer's, the flag overriding instead of conflicting) would remove the absent branch, the conflict refusal and the interim gap at once; it reverses the 2026-11-19 'conflict refused' ruling, so do NOT change conflict-versus-override until W257 is relayed.",
-      "issued_at": "2026-11-19T14:08:12Z",
-      "minted_during": "interrupt",
-      "caused_by": "W2767",
-      "last_worked": "2026-11-28T00:34:36Z",
-      "ticks_blocked": 1,
-      "completed": null,
-      "vector": "WV:1/R:L/E:N/C:N/I:L/A:L/X:N/S:U/F:K/W:Y",
-      "vector_source": "agent"
     },
     {
       "symbol": "W2769",
@@ -103020,7 +102993,7 @@
     {
       "symbol": "W4722",
       "title": "pkgbuild: the tests/* assert glob is spelled as the 18 test files it matched, plain 1 to 18 and expanded 18 to 18 (w4714-r1)",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W4714"
       ],
@@ -103028,17 +103001,18 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Find the real fall for the stack that carries this and W4723, replant r1 on its base, send the cut, then submit on the host's slot word after the per-dist rehearsal",
-      "evidence": "2026-12-26T16:56:28Z: 2026-12-26 cut and host-accepted: refs/wip/w4714-r1 3b7f509654661d89b0bda5d5d5bb4a162466c1cc, tree e5dfd8f370ec0a3e2f55d6ab191a1e407ecc502a, one path pkgbuild/pyproject.toml. Not a fall by the pace guard. Lands beside a real fall from outside pkgbuild together with W4723.",
+      "evidence": "2026-12-26T16:56:28Z: 2026-12-26 cut and host-accepted: refs/wip/w4714-r1 3b7f509654661d89b0bda5d5d5bb4a162466c1cc, tree e5dfd8f370ec0a3e2f55d6ab191a1e407ecc502a, one path pkgbuild/pyproject.toml. Not a fall by the pace guard. Lands beside a real fall from outside pkgbuild together with W4723. | 2026-12-30T09:36:29Z: 2026-12-30: chain replanted onto main 7181ae2d (pkgbuild unchanged since its old base): refs/wip/pk-01 to pk-15 are this card (glob spelled as the 18 files), W4723 (test_pyinfo, mikemol-expect dev dependency and lock) and the 13 module commits; pk-15 pkgbuild tree 5ff1d133 equals the old w4714s-13. The four modules the verb rejected (W4718 metacheck, W4719 pyc, W4720 relcheck, W4721 repos) were finished by hand from the planner's candidate and mypy's 11 remaining messages: refs/wip/pkh-1 to pkh-4, the last reworks the comment. pkgbuild suite 127 passed, ruff, format, mypy 38 files clean, gen_warrants dry-run 0 would drop, pace count 1 to 0. Entries 1 to 19 of the stack that carries W2767 as entry 20 (refs/wip/pks-w2767); predgate over all 27 paths: no refusal. mutants_gen --dist pkgbuild --check lists every site stale because pkgbuild/sites is untracked at main (as waldo's, W4969). | 2026-12-30T09:37:18Z: 2026-12-30 correction: the four hand conversions are refs/wip/pkj-1 to pkj-4 under W4714 (not the verb cards W4718 to W4721, which stay open: they are the verb's defects, and this stack finishes the files by hand instead). Final stack: pk-01 to pk-15, pkj-1 to pkj-4, then W2767.",
       "issued_at": "2026-12-26T16:56:15Z",
       "minted_during": "interrupt",
       "caused_by": "W4714",
-      "last_worked": "2026-12-26T16:56:28Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T09:37:18Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4723",
       "title": "pkgbuild: mikemol-expect becomes a dev dependency and test_pyinfo.py states its checks through it, 18 counted to 17 (w4714-r2)",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W4714"
       ],
@@ -103046,12 +103020,13 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Ride with W4722 beside a real fall, rehearse every per-dist rung over the tip extract with pkgbuild synced from the tip lock, and quote the exit codes to the host",
-      "evidence": "2026-12-26T16:56:31Z: 2026-12-26 cut: refs/wip/w4714-r2 9a94b116b4d3cdb01be33f875f75acb7d479ba54, tree 368dde0933d205c284b4e9111b4fcd29a5178dea, parent w4714-r1, 4 pkgbuild paths (test_pyinfo.py, pyproject.toml, uv.lock, BUILD.bazel). Adds a dev edge pkgbuild to expect, so the host's standing rule requires the per-dist rung rehearsal over the tip extract with pkgbuild's live venv synced from the tip's uv.lock before a slot word. The bazel dev hub reads pkgbuild/uv.lock.",
+      "evidence": "2026-12-26T16:56:31Z: 2026-12-26 cut: refs/wip/w4714-r2 9a94b116b4d3cdb01be33f875f75acb7d479ba54, tree 368dde0933d205c284b4e9111b4fcd29a5178dea, parent w4714-r1, 4 pkgbuild paths (test_pyinfo.py, pyproject.toml, uv.lock, BUILD.bazel). Adds a dev edge pkgbuild to expect, so the host's standing rule requires the per-dist rung rehearsal over the tip extract with pkgbuild's live venv synced from the tip's uv.lock before a slot word. The bazel dev hub reads pkgbuild/uv.lock. | 2026-12-30T09:36:36Z: 2026-12-30: replanted as refs/wip/pk-02 (see W4722), in the stack that carries W2767.",
       "issued_at": "2026-12-26T16:56:15Z",
       "minted_during": "interrupt",
       "caused_by": "W4714",
-      "last_worked": "2026-12-26T16:56:31Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T09:36:36Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4724",
@@ -107718,39 +107693,40 @@
     {
       "symbol": "W4961",
       "title": "MODULE.bazel sets rules_python's explicit_init_py for the root module, so no py target gets an implicit __init__.py that shadows the mikemol namespace",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "file:MODULE.bazel"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read the pinned bazel's lockfile handling first (host 2026-12-30: MODULE.bazel.lock is tracked, .bazelrc sets no lockfile_mode; a new use_extension may rewrite the lock) and write the finding here; check whether a module in the graph already uses rules_python's config extension. Then cut MODULE.bazel (explicit_init_py default True on the root module, after python.toolchain) with the regenerated lock beside it as its own stack after L1; needs one slot from the host for the single bazel command that regenerates the lock. Any casualty (likely a tests helper imported by package path) goes to the host as a finding.",
-      "evidence": "2026-12-30T06:00:51Z: 2026-12-30: designed after W4209. The first submit of W4209 was REFUSED at the gate (nothing landed): //audiostruct:test_stub_authority failed with No module named mikemol.expect, because a py_test reaching two mikemol source roots without legacy_create_init = 0 got rules_python's implicit __init__.py, which shadows the mikemol PEP 420 namespace (W566). Measured at 2de482f7a by an ast survey of every dist BUILD: 134 py_test and py_binary targets, 84 reach two or more source roots, 59 set legacy_create_init = 0 and 25 do not and are all green (23 py_binary, 2 py_test); the refused run printed 232 implicit __init__.py warnings. Host rulings: a ratchet on the two-roots proxy was rejected; use the MODULE form (narrower, root module only), leave the 59 per-target flags, own stack after L1. Read in rules_python 2.3.3 source, not run: py_executable.bzl _should_create_init_files (target flag, then the module's explicit_init_py setting since 2.3.0, then the native incompatible_default_to_explicit_init_py flag). 51 of 92 directories with py files have no __init__.py. Design note: .claude/design/W4209-two-root-test-targets.md; scripts: w2379_roots_survey.py and w2379_initless.py (scratchpad). The check-shaped cards W4016, W4239 and W4240 each address the same class by a different mechanism; decide their disposition after this one is measured. | 2026-12-30T06:02:27Z: 2026-12-30 LOCKFILE READ (host asked before touching MODULE.bazel), read only, no bazel run: the pinned bazel is 8.7.0 (.bazelversion); neither .bazelrc nor tools/bazel nor MODULE.bazel nor the pre-commit names a lockfile mode, so bazel's default applies and the lock is rewritten when module resolution changes. MODULE.bazel.lock is tracked; of rules_python's extensions it holds exactly one record, pip.bzl%pip (lock line 371); the config extension this card would use is not recorded, and neither is python.bzl%python. What I could NOT settle from files: whether root-module usage of the config extension adds a lock record, because that is bazel 8.7 behavior and its source is not in the tree. Settling it takes one bazel client command (mod deps or a build) on a scratch copy, which loads the host and needs a host slot; the lock diff is then quoted in the review. Until then MODULE.bazel is untouched. | 2026-12-30T07:11:32Z: 2026-12-30 HOST RULING on the lock probe: my scratch-workspace plan with a second output base (mod deps, one named base) was NOT approved. The rule is one bazel base path per repo for every bazel run, not only gates, and a scratch base brings back the inode load the reaping rules exist for; the scratch workspace is also unneeded since this is my own edit to my own repo. The plan: (1) make the explicit_init_py addition to MODULE.bazel in the checkout as the first step of cutting W4961, after nemik's gate ends; (2) one analysis-only command on the one base with the repo's own bazelrc, bazel build --nobuild --lockfile_mode=update on one target that loads rules_python (the exact target goes in the slot ask), which evaluates the extensions that target needs so the lock gains whatever record the config extension writes; (3) git diff MODULE.bazel.lock is the answer; commit the lock with the MODULE.bazel edit as W4961's entry and send it for review with that diff; the gate then proves the 232 targets. The xW76 scratch workspace and its baseline lock copy are removed. | 2026-12-30T07:44:05Z: 2026-12-30 PROBE RESULT (host slot word, one command): bazel build --nobuild --lockfile_mode=update //memres:memres on the one base, repo bazelrc: analysed 69 packages 3224 targets, completed in 11 s; git diff --stat showed MODULE.bazel alone (12 insertions); MODULE.bazel.lock DID NOT MOVE, so in bazel 8.7.0 the config extension's explicit_init_py from the root module writes no lock record. The entry carries MODULE.bazel alone. Host gap: an unmoved lock does not show the setting takes effect; the witness is the gate's own output, which printed 232 is-using-implicit-__init__.py lines when refused, so the stack's gate should print 0: quote the count before and after at submit, nonzero is a finding even if green. CUT, review pending, nothing landed: refs/wip/pr-n3 is the last entry of stack N (W4965 paydown, W4962, then this, last so a refusal from the init change is its own entry's). The live MODULE.bazel was restored after the cut.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T06:00:51Z: 2026-12-30: designed after W4209. The first submit of W4209 was REFUSED at the gate (nothing landed): //audiostruct:test_stub_authority failed with No module named mikemol.expect, because a py_test reaching two mikemol source roots without legacy_create_init = 0 got rules_python's implicit __init__.py, which shadows the mikemol PEP 420 namespace (W566). Measured at 2de482f7a by an ast survey of every dist BUILD: 134 py_test and py_binary targets, 84 reach two or more source roots, 59 set legacy_create_init = 0 and 25 do not and are all green (23 py_binary, 2 py_test); the refused run printed 232 implicit __init__.py warnings. Host rulings: a ratchet on the two-roots proxy was rejected; use the MODULE form (narrower, root module only), leave the 59 per-target flags, own stack after L1. Read in rules_python 2.3.3 source, not run: py_executable.bzl _should_create_init_files (target flag, then the module's explicit_init_py setting since 2.3.0, then the native incompatible_default_to_explicit_init_py flag). 51 of 92 directories with py files have no __init__.py. Design note: .claude/design/W4209-two-root-test-targets.md; scripts: w2379_roots_survey.py and w2379_initless.py (scratchpad). The check-shaped cards W4016, W4239 and W4240 each address the same class by a different mechanism; decide their disposition after this one is measured. | 2026-12-30T06:02:27Z: 2026-12-30 LOCKFILE READ (host asked before touching MODULE.bazel), read only, no bazel run: the pinned bazel is 8.7.0 (.bazelversion); neither .bazelrc nor tools/bazel nor MODULE.bazel nor the pre-commit names a lockfile mode, so bazel's default applies and the lock is rewritten when module resolution changes. MODULE.bazel.lock is tracked; of rules_python's extensions it holds exactly one record, pip.bzl%pip (lock line 371); the config extension this card would use is not recorded, and neither is python.bzl%python. What I could NOT settle from files: whether root-module usage of the config extension adds a lock record, because that is bazel 8.7 behavior and its source is not in the tree. Settling it takes one bazel client command (mod deps or a build) on a scratch copy, which loads the host and needs a host slot; the lock diff is then quoted in the review. Until then MODULE.bazel is untouched. | 2026-12-30T07:11:32Z: 2026-12-30 HOST RULING on the lock probe: my scratch-workspace plan with a second output base (mod deps, one named base) was NOT approved. The rule is one bazel base path per repo for every bazel run, not only gates, and a scratch base brings back the inode load the reaping rules exist for; the scratch workspace is also unneeded since this is my own edit to my own repo. The plan: (1) make the explicit_init_py addition to MODULE.bazel in the checkout as the first step of cutting W4961, after nemik's gate ends; (2) one analysis-only command on the one base with the repo's own bazelrc, bazel build --nobuild --lockfile_mode=update on one target that loads rules_python (the exact target goes in the slot ask), which evaluates the extensions that target needs so the lock gains whatever record the config extension writes; (3) git diff MODULE.bazel.lock is the answer; commit the lock with the MODULE.bazel edit as W4961's entry and send it for review with that diff; the gate then proves the 232 targets. The xW76 scratch workspace and its baseline lock copy are removed. | 2026-12-30T07:44:05Z: 2026-12-30 PROBE RESULT (host slot word, one command): bazel build --nobuild --lockfile_mode=update //memres:memres on the one base, repo bazelrc: analysed 69 packages 3224 targets, completed in 11 s; git diff --stat showed MODULE.bazel alone (12 insertions); MODULE.bazel.lock DID NOT MOVE, so in bazel 8.7.0 the config extension's explicit_init_py from the root module writes no lock record. The entry carries MODULE.bazel alone. Host gap: an unmoved lock does not show the setting takes effect; the witness is the gate's own output, which printed 232 is-using-implicit-__init__.py lines when refused, so the stack's gate should print 0: quote the count before and after at submit, nonzero is a finding even if green. CUT, review pending, nothing landed: refs/wip/pr-n3 is the last entry of stack N (W4965 paydown, W4962, then this, last so a refusal from the init change is its own entry's). The live MODULE.bazel was restored after the cut. | 2026-12-30T09:14:39Z: Landed 2026-12-30 as 7181ae2d09c5fcd8db1bc91843db4428c5294ee7 (tree e6e20111), stack N entry 3, host PASS. Witness: 0 lines of is using implicit __init__.py creation in the same gate output, against 232 when stack V was refused; 2295 tests analyzed, 1270 executed, all pass. Witness file is the submit output of stack N r3.",
       "issued_at": "2026-12-30T06:00:42Z",
       "minted_during": "interrupt",
       "caused_by": "W4209",
-      "last_worked": "2026-12-30T07:44:05Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T09:14:39Z",
+      "ticks_blocked": 0,
+      "completed": "20261230T091439Z"
     },
     {
       "symbol": "W4962",
       "title": "--check-guards answers shard in three values, refusal, no refusal and no reading, naming the newest reading's age for each repo it judged",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read hooks/src/mikemol/hooks/shardgate.py and its --check-guards output; add the third value: a stack whose touched targets have no reading in the declared window prints shard: no reading (repo, newest age). Decide on the card and quote it to the host: should no reading refuse or only be said (host lean 2026-12-30: said and quoted, refusing only once every repo's sender is proven). Cut in its own stack.",
-      "evidence": "2026-12-30T06:10:10Z: 2026-12-30 FINDING (host, confirmed in the metrics store): count_over_time of mikemol.gate.target.cpu.seconds over 2 days by repo returns mtools 1437 and nothing for nemik or luthen-observability (luthen is frozen). nemik's gates have sent no per-target CPU since 2026-12-27: its run 1 executes the tests, so the gate after it finds them all cached, and the sender rightly skips cached results; nemik owns fixing that sender. What is mtools' own: the shard guard reads that series, and by its own text no reading is neither a refusal nor reported, so every shard: no refusal quoted for a nemik stack since 12-27 rested on readings older than 12-27 or on none and could not have seen a target that grew slow. No refusal and nothing to judge print the same line. Host lean: the new value is said and quoted, and refusing comes only once every repo's sender is proven; settle that on this card before cutting. | 2026-12-30T07:10:15Z: 2026-12-30 DECISION (host lean, taken): the third value is said and quoted, not refused; refusing is a later card gated on every repo's sender being proven. Building in a scratch extract of 9394c1ca. | 2026-12-30T07:44:01Z: 2026-12-30 CUT, review pending, nothing landed: refs/wip/pr-n2 c418c757 (tree a7c260c1), second entry of stack N. shardgate.judge returns Judged(refusal, gap); refusal() is judge().refusal or None so the submit reads as before; guardcheck prints refusal or gap or NONE and a gap never makes a stack unclear. Gap line: no reading (repo, newest N h): dist has no sample in the last 3d, or newest none in 30d, or the store did not answer. 7 tests, 7 warrants, 13 declared defects (5 moved to helpers, 8 new) all killed, mutants_gen --check clean, whole hooks suite on the tip's full tree 3468 passed 9 skipped, ruff mypy clean over 560 files, pairing 3138 and 0 findings. | 2026-12-30T08:00:32Z: 2026-12-30 HOST REVIEW of the first cut: REVISE, two items. (1) A stale reading was still silent: findings skips a reading not after the dist's BUILD change, but unread counted any label in the window as seen, so a dist whose only readings predate its BUILD change was neither judged nor named; unread now takes the BUILD-change reader, returns the absent and the stale, and the stale get their own line, tested with a reading planted older than the BUILD change. (2) The store did not answer was printed for two causes; the line now names no mikemol-otlp, no store named, or the store did not answer as each one is, and the guardcheck test names its own reader so it does not depend on the host's HOME. Revision 2 in scratch: whole hooks suite 3472 passed 9 skipped, ruff format mypy clean over the dist, pairing 3142 functions 0 findings, mutants_gen --check clean, 17 declared defects killed (5 moved, 2 rewritten, 7 new, 3 unchanged). Neither change touches the refusal path, so said-not-refused stands.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T06:10:10Z: 2026-12-30 FINDING (host, confirmed in the metrics store): count_over_time of mikemol.gate.target.cpu.seconds over 2 days by repo returns mtools 1437 and nothing for nemik or luthen-observability (luthen is frozen). nemik's gates have sent no per-target CPU since 2026-12-27: its run 1 executes the tests, so the gate after it finds them all cached, and the sender rightly skips cached results; nemik owns fixing that sender. What is mtools' own: the shard guard reads that series, and by its own text no reading is neither a refusal nor reported, so every shard: no refusal quoted for a nemik stack since 12-27 rested on readings older than 12-27 or on none and could not have seen a target that grew slow. No refusal and nothing to judge print the same line. Host lean: the new value is said and quoted, and refusing comes only once every repo's sender is proven; settle that on this card before cutting. | 2026-12-30T07:10:15Z: 2026-12-30 DECISION (host lean, taken): the third value is said and quoted, not refused; refusing is a later card gated on every repo's sender being proven. Building in a scratch extract of 9394c1ca. | 2026-12-30T07:44:01Z: 2026-12-30 CUT, review pending, nothing landed: refs/wip/pr-n2 c418c757 (tree a7c260c1), second entry of stack N. shardgate.judge returns Judged(refusal, gap); refusal() is judge().refusal or None so the submit reads as before; guardcheck prints refusal or gap or NONE and a gap never makes a stack unclear. Gap line: no reading (repo, newest N h): dist has no sample in the last 3d, or newest none in 30d, or the store did not answer. 7 tests, 7 warrants, 13 declared defects (5 moved to helpers, 8 new) all killed, mutants_gen --check clean, whole hooks suite on the tip's full tree 3468 passed 9 skipped, ruff mypy clean over 560 files, pairing 3138 and 0 findings. | 2026-12-30T08:00:32Z: 2026-12-30 HOST REVIEW of the first cut: REVISE, two items. (1) A stale reading was still silent: findings skips a reading not after the dist's BUILD change, but unread counted any label in the window as seen, so a dist whose only readings predate its BUILD change was neither judged nor named; unread now takes the BUILD-change reader, returns the absent and the stale, and the stale get their own line, tested with a reading planted older than the BUILD change. (2) The store did not answer was printed for two causes; the line now names no mikemol-otlp, no store named, or the store did not answer as each one is, and the guardcheck test names its own reader so it does not depend on the host's HOME. Revision 2 in scratch: whole hooks suite 3472 passed 9 skipped, ruff format mypy clean over the dist, pairing 3142 functions 0 findings, mutants_gen --check clean, 17 declared defects killed (5 moved, 2 rewritten, 7 new, 3 unchanged). Neither change touches the refusal path, so said-not-refused stands. | 2026-12-30T09:14:32Z: Landed 2026-12-30 as 0774aac055c44615ac8e483cbfc4d3b167a15ec7 (tree 1949e0ff), stack N entry 2, host PASS at rev 3; gate 2295 tests pass. The pinned code still prints the old shard line until a repin; W4966 cards the pre-gate-only mode.",
       "issued_at": "2026-12-30T06:09:58Z",
       "minted_during": "interrupt",
       "caused_by": "W2534",
-      "last_worked": "2026-12-30T08:00:32Z",
+      "last_worked": "2026-12-30T09:14:32Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T091432Z"
     },
     {
       "symbol": "W4963",
@@ -107793,7 +107769,7 @@
     {
       "symbol": "W4965",
       "title": "transcriptstruct's tests state their checks through mikemol.expect by the assert-expect verb and its tests/* assert exemption goes, 1 counted to 0",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "transcriptstruct",
@@ -107801,14 +107777,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Build in a scratch extract: dev-only mikemol-expect with its path source and uv.lock, BUILD.bazel deps as memres has them, run assert-expect over the 32 test files, hand-fix only what the verb rejects, drop the tests/* entry, run ruff, mypy, pairing, ratchet, then send as a paydown entry of a stack.",
-      "evidence": "2026-12-30T07:43:56Z: 2026-12-30 CUT, review pending, nothing landed: refs/wip/pr-n1 e178aa9b (tree 02419ab5) on 9394c1ca, 35 paths: BUILD.bazel, pyproject.toml, uv.lock, 32 tests. The verb wrote all 32 (findings 6 to 48 each to 0); three files took a hand edit first (test_cacheturns: a _near helper for two pytest.approx floats, with present narrowing the field; test_labelcompare: dict of a Counter; test_records: a string assert message), and three is_same(bool) became holds(x is bool). In scratch: pytest 274 passed, ruff and format clean, mypy 63 files, pairing 258 functions 0 findings, ratchet empty unchanged, mutants_gen --check clean, whole declared grid KILLED 206 SURVIVED 0 ERRORED 0. The paydown entry of stack N (W4965, W4962, W4961); note .claude/design/W4951-stack-M.md names stack M, the landed one.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T07:43:56Z: 2026-12-30 CUT, review pending, nothing landed: refs/wip/pr-n1 e178aa9b (tree 02419ab5) on 9394c1ca, 35 paths: BUILD.bazel, pyproject.toml, uv.lock, 32 tests. The verb wrote all 32 (findings 6 to 48 each to 0); three files took a hand edit first (test_cacheturns: a _near helper for two pytest.approx floats, with present narrowing the field; test_labelcompare: dict of a Counter; test_records: a string assert message), and three is_same(bool) became holds(x is bool). In scratch: pytest 274 passed, ruff and format clean, mypy 63 files, pairing 258 functions 0 findings, ratchet empty unchanged, mutants_gen --check clean, whole declared grid KILLED 206 SURVIVED 0 ERRORED 0. The paydown entry of stack N (W4965, W4962, W4961); note .claude/design/W4951-stack-M.md names stack M, the landed one. | 2026-12-30T09:14:19Z: Landed 2026-12-30 as 9fc8c4f202a755e966c40ef391252690a3e97ee7 (tree 02419ab5), stack N entry 1, host PASS; gate 2295 tests pass; tests/* assert exemption 1 to 0.",
       "issued_at": "2026-12-30T07:32:57Z",
       "minted_during": "interrupt",
       "caused_by": "W3645",
-      "last_worked": "2026-12-30T07:43:56Z",
+      "last_worked": "2026-12-30T09:14:19Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T091419Z"
     },
     {
       "symbol": "W4966",
@@ -107827,6 +107803,63 @@
       "minted_during": "interrupt",
       "caused_by": "W4962",
       "last_worked": "2026-12-30T08:10:35Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4967",
+      "title": "mdstruct grep over a checkout root: refuse as not a git repository today, so one call cannot cover the fleet",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "mdstruct",
+        "mod:mdstruct"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "In mdstruct/src/mikemol/mdstruct/cli.py add a mode or operand that walks every git repository directly under a root and runs the grep in each, naming each repository; positive control: luthen-observability docs hit plancli. Cut with tests, warrants and declared defects as its own stack.",
+      "evidence": "",
+      "issued_at": "2026-12-30T09:16:54Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W2767",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4968",
+      "title": "mdstruct grep prints one no-match paragraph per file, 100 to 190 KB of negatives around the hits: no matches-only mode",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "mdstruct",
+        "mod:mdstruct"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "In mdstruct/src/mikemol/mdstruct/cli.py add a matches-only flag to the grep mode (and a count line) that prints hits and one summary of files searched; keep the default output, since a per-file negative carries its own denominator. Tests, warrants, declared defects, own stack.",
+      "evidence": "",
+      "issued_at": "2026-12-30T09:16:58Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W2767",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4969",
+      "title": "waldo's generated mutation-site lists are not tracked at main, so mutants_gen --dist waldo --check lists all 47 files stale",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "waldo",
+        "mutants"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Measured 2026-12-30 at 7181ae2d: waldo has no sites directory in the tree, and mutants_gen --dist waldo --check names 47 stale files (the sites BUILD plus a BUILD and mutants.regex per module). Decide with the host whether waldo's declared defects run through per-module sites like hooks, then generate and track them in their own stack with the BUILD wiring the other dists have, or record why waldo is exempt.",
+      "evidence": "",
+      "issued_at": "2026-12-30T09:28:09Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W2767",
+      "last_worked": null,
       "ticks_blocked": 0
     }
   ],
@@ -108611,6 +108644,13 @@
       "title": "audiostruct stages.py and witness warrant_integrity.py catch the exceptions they mean, so two blind-except exemptions go",
       "dropped_at": "2026-12-28T16:52:16Z",
       "reason": "read 2026-12-28: both blind-except sites are deliberate boundaries over an open set of foreign exceptions (model libraries in audiostruct, the engine in witness); narrowing them would couple each to exception classes it does not own, so the two exemptions stay declared and counted. Not a paydown.",
+      "recoverable": true
+    },
+    {
+      "symbol": "W2768",
+      "title": "waldo --run-id becomes required for --apply and --apply-plan: Seams.run_id is str, the not-None branch and absent-key case are deleted, a missing flag is a usage refusal (exit 2)",
+      "dropped_at": "2026-12-30T09:15:03Z",
+      "reason": "Superseded by host ruling github:W257 REV 4 (run id always present, caller-supplied, required on every applying invocation): W2767 carries the requirement itself via Apply(run_id, assume_yes) and CALL 2, so no separate later step remains; the Seams.run_id shape this card named is the one REV 4 rejected.",
       "recoverable": true
     }
   ],
@@ -114974,7 +115014,36 @@
         }
       ],
       "id": "mtools:R18"
+    },
+    {
+      "title": "Stack N refused before the gate by graph: a changed import needs importdag --check at cut time",
+      "card": "W4965, W4962, W4961",
+      "trigger": "REFUSED (W1704) before the gate by graph: hooks/graph.json and hooks/dag.bzl were stale, because test_guardcheck gained an import of commit_span in W4962 revision 2 (verdict row reconstructed by hand from the lander's output; the lander filed no retro, W4767)",
+      "root": "The cut-time RAN list covered the dist's own checks (tests, ruff, mypy, pairing, mutants) but not the lander's pre-gate chain (mutants, types, graph), so a changed import in a test left the generated graph stale and nothing the cut ran could say so; the same class as the 2026-12-27 fold-2 omission (new-test-file-needs-graph-and-sites-check).",
+      "contributing": "importdag --check is a separate command from the dist's suite; the pre-gate chain has no single invocation against a frozen stack (W4966); a revision that adds an import to an existing file does not look like a graph change.",
+      "precommit": "W4965: Build in a scratch extract: dev-only mikemol-expect with its path source and uv.lock, run assert-expect over the test files, hand-fix only what the verb rejects, drop the tests/* entry, then send as a stack entry. W4962: add the shard guard's third value and cut in its own stack. W4961: cut MODULE.bazel explicit_init_py as its own entry.",
+      "frozen_timeline": "e96ab8b056ebc79faa7336627781aeefa23c4cd5",
+      "delta": "verdict REFUSED, rc 1, before any bazel action: nothing landed, HEAD stayed 9394c1ca; recut as -r3 with the two regenerated files, host PASS, landed 7181ae2d with 2295 tests passing.",
+      "sustain": "predgate.py now runs the lander's own pre-gate chain on a cut tip, with a positive control (it refuses the old tip by graph and passes the recut); every cut quotes it as part of RAN.",
+      "enforcement_layer": "gate",
+      "recurring": true,
+      "one_off": false,
+      "handoff": {
+        "instrument": "mikemol-commit --pre-gate-only against the frozen stack (W4966), whose output is the RAN list",
+        "channel": "the host's review message for every stack, citing the printed verdict line",
+        "operator": "self",
+        "self_probe": "before sending any cut for review, run the pre-gate chain on the tip and quote its verdict line; a cut message without that line is not sent"
+      },
+      "findings": [
+        {
+          "finding_card": "mtools:W4966",
+          "finding_owner": "mtools",
+          "due": "2027-01-15",
+          "finding_witness": "mikemol-commit --pre-gate-only exits 0 on a stack whose graph is fresh and refuses by graph on the stack that stack N first submitted"
+        }
+      ],
+      "id": "mtools:R19"
     }
   ],
-  "retro_counter": 18
+  "retro_counter": 19
 }
