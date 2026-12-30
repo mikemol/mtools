@@ -150,10 +150,12 @@ def test_the_record_form_fields_frozen_timeline_recurring_and_one_off_are_accept
     doc_form: Json = {
         "trigger": "t",
         "frozen_timeline": "sha256:abc",
-        "recurring": True,
+        "recurring": False,
         "one_off": False,
         "findings": [],
     }
+    # W3365: a recurring record must name its layer or call itself a one-off, so this form
+    # keeps the flags false; test_retro_enforcement holds the recurring cases.
     assert retros.retro_refusals(doc_form) == []
     for key in ("frozen_timeline", "recurring", "one_off"):
         assert key in retros.RETRO_FIELDS

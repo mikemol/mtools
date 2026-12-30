@@ -148,6 +148,30 @@ def _blame_refusals(retro: Json) -> list[str]:
     return refused
 
 
+LOW_LAYERS: tuple[str, ...] = ("memory", "instructions", "trigger")
+BELOW_HOOK = (
+    "a recurring failure class is fixed below the hook layer (memory, instructions or trigger): "
+    "move the fix to a hook or a gate, or declare the failure a one-off (oneOff true)"
+)
+UNSTATED = (
+    "a recurring failure class with nothing said of what stops it: name the enforcement_layer, "
+    "or the ruling that retired it (retired_by), or call it a one-off"
+)
+
+
+def _enforcement_refusals(retro: Json) -> list[str]:
+    # ⚑ NEMIK'S RetroEnforcementShape, IN NEMIK'S WORDS (W3365): a recurring failure is refused
+    # when its fix is a reminder (memory, instructions, trigger) or says nothing of what stops it,
+    # unless the record declares it a one-off. `retired_by` is no writer field yet, so a record
+    # that would be retired by a ruling declares a layer or a one-off here.
+    if retro.get("recurring") is not True or retro.get("one_off") is True:
+        return []
+    layer = retro.get("enforcement_layer")
+    if layer is None:
+        return [UNSTATED]
+    return [BELOW_HOOK] if layer in LOW_LAYERS else []
+
+
 def retro_refusals(retro: Json) -> list[str]:
     """Say what is wrong with a retro record.
 
@@ -159,7 +183,7 @@ def retro_refusals(retro: Json) -> list[str]:
         person, and every finding passes `finding_refusals`.
 
     """
-    refused = _shape_refusals(retro) + _blame_refusals(retro)
+    refused = _shape_refusals(retro) + _blame_refusals(retro) + _enforcement_refusals(retro)
     layer = retro.get("enforcement_layer")
     if layer is not None:
         refused.extend(_cause_refusals(retro))

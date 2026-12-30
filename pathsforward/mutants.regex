@@ -569,3 +569,9 @@ src/mikemol/pathsforward/cli.py|add-retro-dry-run-judges-a-fixed-repo|        id
 # W3364: a bulk update (--update-many) is not work on a card, so it stamps no last_worked.
 src/mikemol/pathsforward/ops.py|a-bulk-update-stamps-last-worked|    if upd\.bulk:|    if False:|def=_is_work
 src/mikemol/pathsforward/cli.py|update-many-is-not-marked-bulk|ops\.update\(state, sym, replace\(upd, bulk=True\), ctx\.stamp\(\)\)|ops.update(state, sym, upd, ctx.stamp())|def=_update_many
+
+# W3365: a recurring failure must name a fix at the hook layer or above, or declare itself one-off.
+src/mikemol/pathsforward/retros.py|a-recurring-fix-below-the-hook-layer-admitted|    return \[BELOW_HOOK\] if layer in LOW_LAYERS else \[\]|    return []|def=_enforcement_refusals
+src/mikemol/pathsforward/retros.py|a-recurring-failure-with-no-layer-admitted|        return \[UNSTATED\]|        return []|def=_enforcement_refusals
+src/mikemol/pathsforward/retros.py|a-declared-one-off-still-refused|    if retro\.get\("recurring"\) is not True or retro\.get\("one_off"\) is True:|    if retro.get("recurring") is not True:|def=_enforcement_refusals
+src/mikemol/pathsforward/retros.py|the-enforcement-rule-is-not-asked-of-a-new-retro|refused = _shape_refusals\(retro\) \+ _blame_refusals\(retro\) \+ _enforcement_refusals\(retro\)|refused = _shape_refusals(retro) + _blame_refusals(retro)|def=retro_refusals

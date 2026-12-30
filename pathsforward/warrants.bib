@@ -9362,3 +9362,38 @@
   claim  = {A bulk release writes W2 and W3 to ready; it is not work on either, so no stamp moves.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bulk_last_worked.py -k test_update_many_changes_the_status_and_leaves_every_stamp_byte_identical},
 }
+
+@misc{pathsforward-retro-enforcement-recurring-failure-fixed-below-the-hook-layer-is-refused-in-nemiks-words,
+  section = {retros},
+  title  = {Shape A: a reminder is what failed the first time, so these three layers are refused},
+  claim  = {Shape A: a reminder is what failed the first time, so these three layers are refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retro_enforcement.py -k test_a_recurring_failure_fixed_below_the_hook_layer_is_refused_in_nemiks_words},
+}
+
+@misc{pathsforward-retro-enforcement-recurring-failure-fixed-at-a-hook-or-a-gate-is-admitted,
+  section = {retros},
+  title  = {Shape A control: the same record at the hook layer or above has nothing to refuse},
+  claim  = {Shape A control: the same record at the hook layer or above has nothing to refuse.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retro_enforcement.py -k test_a_recurring_failure_fixed_at_a_hook_or_a_gate_is_admitted},
+}
+
+@misc{pathsforward-retro-enforcement-declaring-the-failure-a-one-off-admits-a-low-layer-fix,
+  section = {retros},
+  title  = {Shape A control: one_off true is the declared way out, and only true is},
+  claim  = {Shape A control: one_off true is the declared way out, and only true is.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retro_enforcement.py -k test_declaring_the_failure_a_one_off_admits_a_low_layer_fix},
+}
+
+@misc{pathsforward-retro-enforcement-failure-that-has-not-recurred-is-not-judged-by-its-layer,
+  section = {retros},
+  title  = {Shape A control: recurring false or absent leaves a memory-layer fix alone},
+  claim  = {Shape A control: recurring false or absent leaves a memory-layer fix alone.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retro_enforcement.py -k test_a_failure_that_has_not_recurred_is_not_judged_by_its_layer},
+}
+
+@misc{pathsforward-retro-enforcement-recurring-failure-with-nothing-said-of-what-stops-it-is-refused,
+  section = {retros},
+  title  = {Shape B: no layer and no one-off says nothing; one_off true is the way out},
+  claim  = {Shape B: no layer and no one-off says nothing; one_off true is the way out.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_retro_enforcement.py -k test_a_recurring_failure_with_nothing_said_of_what_stops_it_is_refused},
+}
