@@ -23425,3 +23425,31 @@
             session's.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bar_fires.py -k test_the_harness_hooks_run_the_pinned_programs},
 }
+
+@misc{hooks-nemik-refresh-reader-and-the-fence-are-found-beside-the-interpreter-with-a-bare-path,
+  section = {nemik-refresh},
+  title  = {W4947: a pinned hook finds both in its own bin when PATH and the env name neither},
+  claim  = {W4947: a pinned hook finds both in its own bin when PATH and the env name neither.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_the_reader_and_the_fence_are_found_beside_the_interpreter_with_a_bare_path},
+}
+
+@misc{hooks-nemik-refresh-tool-beside-the-interpreter-wins-over-the-env-name-and-path,
+  section = {nemik-refresh},
+  title  = {W4947: the order is beside the interpreter, the env var, PATH; each falls to the next},
+  claim  = {W4947: the order is beside the interpreter, the env var, PATH; each falls to the next.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_refresh.py -k test_the_tool_beside_the_interpreter_wins_over_the_env_name_and_path},
+}
+
+@misc{hooks-inbound-asks-find-reader-looks-beside-the-interpreter-before-the-venv-and-path,
+  section = {inbound-asks},
+  title  = {W4947: a pinned hook finds its reader in its own bin, whatever PATH and the venv hold},
+  claim  = {W4947: a pinned hook finds its reader in its own bin, whatever PATH and the venv hold.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_inbound_asks.py -k test_find_reader_looks_beside_the_interpreter_before_the_venv_and_path},
+}
+
+@misc{hooks-inbound-asks-find-reader-beside-a-bin-without-one-falls-back-to-the-venv-then-none,
+  section = {inbound-asks},
+  title  = {W4947: a bin with no reader changes nothing: the venv still answers, else None},
+  claim  = {W4947: a bin with no reader changes nothing: the venv still answers, else None.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_inbound_asks.py -k test_find_reader_beside_a_bin_without_one_falls_back_to_the_venv_then_none},
+}

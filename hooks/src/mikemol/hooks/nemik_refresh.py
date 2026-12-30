@@ -140,19 +140,31 @@ def is_runnable(path: Path) -> bool:
 
 
 def _locate(env_name: str, program: str, install: str) -> Located:
-    """Find a tool: the env var naming it, then PATH, and nothing else.
+    """Find a tool: beside the running interpreter, the env var naming it, then PATH.
+
+    ⚑ BESIDE THE INTERPRETER COMES FIRST (W4947, github:W539): a hook run from the pinned install
+    has its reader and its fence in the same `bin`, and a PATH lookup finds neither when the
+    harness hands the hook a bare PATH. Every session on pinned hooks ran without its queue check,
+    and the hook said so at every prompt (`mikemol-fence is not named by MIKEMOL_FENCE and not on
+    PATH`). It is the order `tick_release.find_writer` has used since W4868. No sibling checkout
+    is looked at: the directory is the one the running interpreter itself lives in.
 
     Returns:
         where it is, or what names it and where it was not found.
 
     """
+    beside = Path(sys.executable).parent / program
+    if is_runnable(beside):
+        return Found(str(beside))
     named = os.environ.get(env_name, "")
     if named and is_runnable(Path(named)):
         return Found(named)
     on_path = shutil.which(program)
     if on_path is not None:
         return Found(on_path)
-    return NotFound(f"{program} is not named by {env_name} and not on PATH{install}")
+    return NotFound(
+        f"{program} is not beside the interpreter, not named by {env_name} and not on PATH{install}"
+    )
 
 
 def find_reader() -> Located:

@@ -4,3 +4,4 @@
 src/mikemol/hooks/inbound_asks.py|check-exit-never-fails|return 0 if ok else 1|return 0|def=check_main
 src/mikemol/hooks/inbound_asks.py|a-missing-reader-reads-as-a-nonzero-exit|        return None, f"could not start: \{reader\} not found"|        return None, "exited 127"|def=run_reader
 src/mikemol/hooks/inbound_asks.py|a-missing-reader-reads-as-too-old|        return False, f"`\{reader\} --help` could not start: \{reader\} not found"|        return False, "is too old"|def=reader_knows_inbound
+src/mikemol/hooks/inbound_asks.py|the-interpreters-bin-is-not-searched-for-the-reader|    if beside\.is_file\(\) and os\.access\(beside, os\.X_OK\):|    if False:|def=find_reader

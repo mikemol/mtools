@@ -1563,3 +1563,6 @@ src/mikemol/hooks/ratchet_pace.py|the-stacks-paths-are-not-handed-to-the-fall-ch
 src/mikemol/hooks/ratchet_pace.py|the-trailer-fall-check-is-not-handed-the-stacks-paths|    falling = partial\(falls, root, frozen, touched=paths\)|    falling = partial(falls, root, frozen, touched=())|def=admitted_ident
 src/mikemol/hooks/ratchet_pace.py|the-landing-fall-check-is-not-handed-the-stacks-paths|    falling = partial\(falls, root, frozen, touched=paths\)|    falling = partial(falls, root, frozen, touched=())|def=landing_refusal
 src/mikemol/hooks/ratchet_pace.py|the-trains-fall-check-is-not-handed-the-stacks-paths|    falling = partial\(falls, root, frozen, touched=paths\)|    falling = partial(falls, root, frozen, touched=())|def=needs_admission
+src/mikemol/hooks/nemik_refresh.py|the-interpreters-bin-is-not-searched-for-the-reader-or-fence|    if is_runnable\(beside\):|    if False:|def=_locate
+src/mikemol/hooks/nemik_refresh.py|the-interpreters-bin-is-searched-by-the-env-name|    beside = Path\(sys\.executable\)\.parent / program|    beside = Path(sys.executable).parent / env_name|def=_locate
+src/mikemol/hooks/inbound_asks.py|the-interpreters-bin-is-not-searched-for-the-reader|    if beside\.is_file\(\) and os\.access\(beside, os\.X_OK\):|    if False:|def=find_reader

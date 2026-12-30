@@ -77,12 +77,20 @@ def project_dir() -> Path:
 
 
 def find_reader(project: Path) -> str | None:
-    """Find the reader: the project venv first, then PATH.
+    """Find the reader: beside the running interpreter, the project venv, then PATH.
+
+    ⚑ BESIDE THE INTERPRETER COMES FIRST (W4947, github:W539): a hook run from the pinned install
+    has the reader in its own `bin`, and neither the project venv nor a bare PATH holds one (the
+    census printed `COULD NOT RUN` at every prompt of every session on pinned hooks). The order
+    `tick_release.find_writer` has used since W4868.
 
     Returns:
-        the reader path, or None when neither holds one.
+        the reader path, or None when none of the three holds one.
 
     """
+    beside = Path(sys.executable).parent / READER
+    if beside.is_file() and os.access(beside, os.X_OK):
+        return str(beside)
     local = project / ".venv" / "bin" / READER
     if local.is_file() and os.access(local, os.X_OK):
         return str(local)

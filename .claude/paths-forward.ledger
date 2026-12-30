@@ -14202,3 +14202,22 @@
 2026-12-29T23:06:51Z  interrupt W4945 minted    -         "The live gradekit venv holds an older mikemol-grade than landed main, so every stack touching gradekit fails its pytest rung until it is synced"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4124
 2026-12-29T23:13:06Z  status W4842 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-29T23:18:10Z  interrupt W4946 minted    -         "A venv built from a package's sources fails its build check when the tree holds a module the venv has no link for, so a frozen name list cannot serve a newer tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4842
+2026-12-30T00:54:16Z  status W4270 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T00:54:28Z  status W4268 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T00:54:28Z  status W4269 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T00:54:28Z  status W4395 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T00:54:31Z  status W4184 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T00:54:31Z  status W4269 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T00:54:35Z  status W4842 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T00:54:44Z  interrupt W4947 minted    -         "The pinned inbound-asks and nemik-check hooks find the queue writer and the fence beside their own interpreter, not on a checkout's PATH"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4842
+2026-12-30T00:54:52Z  status W4932 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T00:54:56Z  status W4184 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T00:56:51Z  interrupt W4948 minted    -         "The three literal home-directory paths in .claude/settings.json's permissions allow list are spelled with HOME, and the one that names bazel-bin goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4842
+2026-12-30T00:56:58Z  status W4947 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T01:27:19Z  status W1607 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T01:29:44Z  status W1607 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T01:32:19Z  interrupt W4949 minted    -         "gatecheck's generated mutation-site lists are stale in 17 files at main, so mutants_gen --dist gatecheck --check fails where hooks reads clean"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W3464
+2026-12-30T01:32:22Z  interrupt W4950 minted    -         "After luthen repins the bundle past the W4947 landing, each pinned hook program run with PATH stripped to /usr/bin finds its reader, writer and fence"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4947
+2026-12-30T01:32:29Z  status W4950 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T01:33:33Z  interrupt W4951 minted    -         "The queue writer stops storing an absolute project_root: init writes none, check accepts its absence, a migrating verb drops the stored value, so a committed queue carries no home-directory path"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W1607
+2026-12-30T01:33:40Z  interrupt W4952 minted    -         "inbound_asks.find_reader returns a tagged answer, Found or NotFound, in place of a str or None, as nemik_refresh.find_reader does"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=mtools:W4947

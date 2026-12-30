@@ -156,6 +156,43 @@ def test_find_fence_prefers_env_then_path_then_says_the_reader_is_never_run_unfe
     Having(missing.why).contains("never run unfenced")
 
 
+def test_the_reader_and_the_fence_are_found_beside_the_interpreter_with_a_bare_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4947: a pinned hook finds both in its own bin when PATH and the env name neither."""
+    pinned = tmp_path / "pinned" / "bin"
+    reader = _script(pinned / "nemik-check", "exit 0\n")
+    fence = _script(pinned / "mikemol-fence", "exit 0\n")
+    monkeypatch.setattr("sys.executable", str(pinned / "python"))
+    monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
+    monkeypatch.delenv("NEMIK_CHECK", raising=False)
+    monkeypatch.delenv("MIKEMOL_FENCE", raising=False)
+    That(nemik_refresh.find_reader()).equals(nemik_refresh.Found(str(reader)))
+    That(nemik_refresh.find_fence()).equals(nemik_refresh.Found(str(fence)))
+
+
+def test_the_tool_beside_the_interpreter_wins_over_the_env_name_and_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4947: the order is beside the interpreter, the env var, PATH; each falls to the next."""
+    pinned = tmp_path / "pinned" / "bin"
+    beside = _script(pinned / "mikemol-fence", "exit 0\n")
+    named = _script(tmp_path / "named", "exit 0\n")
+    on_path = _script(tmp_path / "pathbin" / "mikemol-fence", "exit 0\n")
+    monkeypatch.setattr("sys.executable", str(pinned / "python"))
+    monkeypatch.setenv("PATH", str(on_path.parent))
+    monkeypatch.setenv("MIKEMOL_FENCE", str(named))
+    That(nemik_refresh.find_fence()).equals(nemik_refresh.Found(str(beside)))
+    beside.unlink()
+    That(nemik_refresh.find_fence()).equals(nemik_refresh.Found(str(named)))
+    monkeypatch.delenv("MIKEMOL_FENCE")
+    That(nemik_refresh.find_fence()).equals(nemik_refresh.Found(str(on_path)))
+    monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
+    missing = instance(nemik_refresh.find_fence(), nemik_refresh.NotFound)
+    Having(missing.why).contains("not beside the interpreter")
+    Having(missing.why).contains("never run unfenced")
+
+
 def test_reader_argv_is_constants_plus_the_root_as_one_word(tmp_path: Path) -> None:
     """The argv is a list, the root is one element, and nothing is shell-joined."""
     root = tmp_path / "a b"

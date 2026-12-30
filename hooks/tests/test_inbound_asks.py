@@ -279,6 +279,47 @@ def test_find_reader_prefers_the_venv_then_path_then_none(
     That(inbound_asks.find_reader(bare)).is_same(None)
 
 
+def _pinned_interpreter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, reader: bool) -> Path:
+    """Make `sys.executable` live in a pinned `bin` that holds the reader, or does not.
+
+    Returns:
+        the pinned bin directory.
+
+    """
+    pinned = tmp_path / "pinned" / "bin"
+    pinned.mkdir(parents=True)
+    monkeypatch.setattr(sys, "executable", str(pinned / "python"))
+    if reader:
+        found = pinned / inbound_asks.READER
+        found.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        found.chmod(0o755)
+    return pinned
+
+
+def test_find_reader_looks_beside_the_interpreter_before_the_venv_and_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4947: a pinned hook finds its reader in its own bin, whatever PATH and the venv hold."""
+    pinned = _pinned_interpreter(tmp_path, monkeypatch, reader=True)
+    project = _project(tmp_path, "exit 0\n")
+    monkeypatch.setenv("PATH", "/usr/bin")
+    That(inbound_asks.find_reader(project)).equals(str(pinned / inbound_asks.READER))
+    That(inbound_asks.find_reader(_project(tmp_path / "bare", None))).equals(
+        str(pinned / inbound_asks.READER)
+    )
+
+
+def test_find_reader_beside_a_bin_without_one_falls_back_to_the_venv_then_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4947: a bin with no reader changes nothing: the venv still answers, else None."""
+    _pinned_interpreter(tmp_path, monkeypatch, reader=False)
+    project = _project(tmp_path, "exit 0\n")
+    monkeypatch.setenv("PATH", str(tmp_path / "nothing"))
+    That(inbound_asks.find_reader(project)).equals(str(_reader_of(project)))
+    That(inbound_asks.find_reader(_project(tmp_path / "bare", None))).is_same(None)
+
+
 def test_find_reader_skips_a_non_executable_venv_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

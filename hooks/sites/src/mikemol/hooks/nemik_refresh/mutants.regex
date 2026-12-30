@@ -14,3 +14,5 @@ src/mikemol/hooks/nemik_refresh.py|the-cost-is-said-ok-on-failure|        emit_m
 src/mikemol/hooks/nemik_refresh.py|swap-is-allowed-under-the-memory-cap|    wrapped = \[fence, "--mem", MEM_CAP, "--swap", "0", "--", \*inner\]|    wrapped = [fence, "--mem", MEM_CAP, "--swap", "max", "--", *inner]|def=bounded_argv
 src/mikemol/hooks/nemik_refresh.py|the-cpu-cap-is-not-set|    limiter\(resource\.RLIMIT_CPU, \(CPU_LIMIT_S, CPU_LIMIT_S\)\)|    pass|def=apply_limits
 src/mikemol/hooks/nemik_refresh.py|core-files-are-allowed|    limiter\(resource\.RLIMIT_CORE, \(0, 0\)\)|    pass|def=apply_limits
+src/mikemol/hooks/nemik_refresh.py|the-interpreters-bin-is-not-searched-for-the-reader-or-fence|    if is_runnable\(beside\):|    if False:|def=_locate
+src/mikemol/hooks/nemik_refresh.py|the-interpreters-bin-is-searched-by-the-env-name|    beside = Path\(sys\.executable\)\.parent / program|    beside = Path(sys.executable).parent / env_name|def=_locate

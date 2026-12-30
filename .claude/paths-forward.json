@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4946,
+  "counter": 4952,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -34898,19 +34898,19 @@
     {
       "symbol": "W1607",
       "title": "A fleet sweep with --scan-literal counts the queues that already carry a home-directory path",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Parked behind W1667, whose step is to give each released card a manifest (the files it touches) in rank order and return it to ready; the work is then: A fleet sweep with --scan-literal counts the queues that already carry a home-directory path",
-      "evidence": "2026-10-18: 2026-10-18 sweep, scan-literal on the home-directory prefix: mtools 25 hits (evidence, next steps, ledger and mirror lines), nemik 16, luthen-observability 49, amr-skills 0; the other queues are not yet read. Not counted by scan-literal: each warrant stores the transcript as a file URL and its reader command with the absolute home path, so every warrant in every queue carries one (W1605) | 2026-12-29T22:50:40Z: 2026-12-29 released from W1667: manifest is the --scan-literal handler in cli.py, redact.scan and its tests; the work is a fleet sweep that counts the queues carrying a home-directory path. Its line leaves .claude/unmanifested-baseline.txt in the stack that carries mtools:W4932.",
+      "next_bounded_step": null,
+      "evidence": "2026-10-18: 2026-10-18 sweep, scan-literal on the home-directory prefix: mtools 25 hits (evidence, next steps, ledger and mirror lines), nemik 16, luthen-observability 49, amr-skills 0; the other queues are not yet read. Not counted by scan-literal: each warrant stores the transcript as a file URL and its reader command with the absolute home path, so every warrant in every queue carries one (W1605) | 2026-12-29T22:50:40Z: 2026-12-29 released from W1667: manifest is the --scan-literal handler in cli.py, redact.scan and its tests; the work is a fleet sweep that counts the queues carrying a home-directory path. Its line leaves .claude/unmanifested-baseline.txt in the stack that carries mtools:W4932. | 2026-12-30T01:29:34Z: 2026-12-29 FLEET SWEEP RAN (read-only, the pinned writer's --scan-literal on the home-directory prefix, one literal call per queue, 19 queues under the fleet root, digest sha256:a37cd1006145 on every run). Hits per queue: aeternum 2, amr-skills 0, el-openglo 9, estate 3, gabion 1, gcalculus 5, life 3, linux-sources 12, luthen-observability 42, mikemol.github.io 1, mtools 42, nemik 45, paperkit 10, resumes 0, rosettapkg 5, skills 0, storychaos 0, substrate 12, summit 6. TOTAL 198 hits in 15 queues, 4 queues clean. Compare 2026-10-18: mtools 25 to 42, nemik 16 to 45, luthen-observability 49 to 42, amr-skills 0 to 0, so the count grows where cards are worked and shrinks nowhere: nothing stops a card from carrying the prefix. Hit lines are evidence, next-step and ledger lines, standing rules and the mirror; the scan does not count warrant file URLs (W1605). Feeds the host's ask for the queue writer to refuse an absolute home-directory project_root and card text carrying the prefix (github:W538); the census is the baseline a refusing writer lowers. Output files are in the session scratch directory.",
       "issued_at": "2026-10-18T19:36:22Z",
       "minted_during": "interrupt",
       "caused_by": "W1557",
-      "last_worked": "2026-12-29T22:50:40Z",
+      "last_worked": "2026-12-30T01:29:44Z",
       "ticks_blocked": 0,
-      "completed": null,
+      "completed": "20261230T012944Z",
       "vector": "WV:1/R:T/E:N/C:L/I:N/A:N/X:N/S:U/F:U/W:N",
       "vector_source": "signal",
       "manifest": [
@@ -78738,11 +78738,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read the shard guard on stack78, run the rungate grid in x411, then send the host sha and tree and ask for a slot word after the trio; then uv sync the live gatecheck venv just before the submit.",
-      "evidence": "2026-12-17T10:39:10Z: 2026-12-17: census: 8 subprocess exemptions over 4 modules, 4 owed. procrun is dev-only in gatecheck today. paperkit takes gatecheck from git at 754dcf978 (pyproject.toml line 366), so a runtime procrun edge changes what paperkit installs. | 2026-12-17T11:58:54Z: 2026-12-17 vendoring check: paperkit takes gatecheck and atomicwrite from git at 754dcf978 and no wheel; gatecheck's path source for a sibling is in the same git tree, so I expect uv to resolve procrun at the same sha (not tried). One slice is enough for the owed fall, so no further split. Blocked because the lock and BUILD edits are only proved by the gate. | 2026-12-19T17:51:55Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: four modules hold the subprocess pair (hook_index runs git status, rungate runs the sweep budget and the gate, witness_reach one child interpreter per witness, siblingpin git in a sibling checkout), 4 counted pairs; gatecheck already has one runtime edge (mikemol-importdag, path source) and procrun only in dev. Dists that depend on mikemol-gatecheck: paperkit (git-pinned) and mtools. A procrun runtime edge follows importdag's pattern; the cost is paperkit's repin (the same W3495 the importdag card waits on). FAILURE MODE: a stale wheel keeps working; paperkit repinning without procrun fails at uv lock, loudly. rungate is on the gate's own path, so that module is a live path and needs the behaviour-preservation argument the commit_kata move needed (process options, timeouts). (2) ALTERNATIVE: none without a spawn; each module needs a child. (3) Cost is four modules, so more than one stack; ask rides with W3462's paperkit repin. | 2026-12-21T03:56:35Z: 2026-12-20: W4094 landed (89a7f552f) with procrun a runtime dependency of gatecheck and hook_index, siblingpin, witness_reach moved; rungate is the one module left naming subprocess (two run calls at lines 86 and 97) and its per-file entry (two rules) is the slice this card has left. Beginning it in a new extract x306 at 89a7f552f. It is the named fall for W4093's ratchet stack, which has none of its own. | 2026-12-21T04:00:10Z: x306 (git archive of 89a7f552f: gatecheck, importdag, atomicwrite, procrun, fence, mutation, check_mutants): rungate.py now starts both children through procrun, capture_output through proc.capture(cmd, cwd=cwd) and run_passthrough through with proc.spawn(cmd, cwd=cwd) as child: return Outcome(child.wait()); import subprocess is gone; budget's local variable proc is renamed answer so it does not shadow the module. gatecheck/pyproject.toml loses the rungate per-file entry (two rules) and its comment, the vendoring comment now names rungate beside the three. Tests: 3 added (cwd of the passthrough, OSError from both runners for a missing program, both runners through procrun with argv and cwd recorded); the procrun one is red at main (rungate has no proc), the other two are green at main and witness preserved behaviour; whole gatecheck suite 118 passed; ruff check and format clean, mypy strict clean over rungate.py and test_rungate.py. MYPY NOTE: the gatecheck venv's installed copy of mikemol-procrun has no spawn (site-packages proc.py, 0 matches), so mypy in that venv says Module has no attribute spawn; I ran mypy with the audiostruct venv, whose procrun has it, and MYPYPATH naming src and the importdag, atomicwrite and procrun src trees; the gate builds procrun from source. Declared rows: capture-returns-bytes, capture-raises-on-failure and passthrough-captures-output moved onto the new code, three added (capture-runs-in-the-wrong-directory, passthrough-runs-in-the-wrong-directory, passthrough-reads-no-status), budget-failure-ignored and budget-not-stripped renamed to answer; MUTATE_LINT silent. Grid over ten rungate rows running in the background. Not run: any bazel target (no BUILD edit; the library already depends on //procrun:procrun). | 2026-12-21T04:03:19Z: 2026-12-20: rungate slice BUILT and graded (stack62 entry 2, wip/w3464 7b226c5cc): gatecheck suite 118 passed, grid 10 killed, warrants 3, ratchet_pace.counted gatecheck/pyproject.toml 3 to 1. But the pace guard no longer lists gatecheck/pyproject.toml as owed (W4094's landing satisfied it), so this fall earns no pace credit on its own, and it cannot carry W4093 past the guard. It is a sound cleanup held as cut; it needs a counted owed fall beside it to land, and W4045 (hooks, three snapshot rules) is the one in progress. | 2026-12-21T11:54:44Z: 2026-12-21 watchdog wake named this card for atomizing; no split is needed, the rungate slice is already built and held as cut (wip/w3464 7b226c5cc). Its own blocker is the pace guard: gatecheck/pyproject.toml is no longer owed, and the partner it was waiting on, W4045, landed 2026-12-21 (90b777bea, d856b66bd, fd05b0dda). The gate is serial and stack66 (W4106 + W4103) is in flight, so the next step is after it lands: re-read pace_guard_stack for a stack of this entry alone; if it still refuses, pair it with the next owed fall or card the policy. Blocked on W4106 only as the in-flight gate run. | 2026-12-21T12:50:57Z: 2026-12-21 wake: W4106 landed, so the block I set is gone and the card is ready again. The rungate slice is cut (wip/w3464 7b226c5cc, on 89a7f552f), so it needs a re-cut onto the landed tip. Plan: carry it as an extra entry of stack68 beside the W4127 and W4128 falls (the pace guard reads the whole stack, and those entries lower owed keys); re-cut after stack67r2 lands, with the gatecheck suite, grid and warrants re-run on the new base. | 2026-12-22T01:19:57Z: 2026-12-21 re-cut onto c0dbf9e66: refs/wip/w3464-r2 = 497265d5630aa197119ceaf63659f174388599a1, tree 940887764bf070c0dba5eb795265d6689e88202e, by merge-tree from the held slice 7b226c5cc (clean; the gatecheck, procrun, importdag, fence, mutation and check_mutants paths did not move between its parent cb8b64236 and the tip). It differs from the tip in five gatecheck files only (mutants.regex, pyproject.toml, rungate.py, tests/test_rungate.py, warrants.bib), message unchanged. The witness in the message was run at 89a7f552f over the same bytes, so it carries; a re-run in a scratch extract is still owed before review. GATE PRECONDITION: the live gatecheck venv is out of date with its lock (uv sync --offline --frozen --check says it would reinstall gatecheck, importdag and procrun) and its installed procrun has no spawn, so the spawn test fails there; a normal uv sync in live gatecheck is needed before the gate, not a narrow install. Not touched yet because a gate run (W4133) is in flight. | 2026-12-22T01:40:01Z: 2026-12-21 extract witness for refs/wip/w3464-r2 (497265d56, tree 940887764), extract x411 of the cut's gatecheck, importdag, atomicwrite, procrun, fence, mutation and check_mutants (I remove x411 and its tar with plain rm -r when done): gatecheck suite 118 passed; ruff check and format clean over src and tests; mypy strict clean over rungate.py and test_rungate.py (run in the audiostruct venv whose procrun has spawn, with MYPYPATH over the four src trees); the three pre-gate lints (mutants, types, graph, run as commit_kata chains them, scratch runner w4141_run.py) over the tip: CLEAN. stack78/stack.json (one entry): pace guard prints None, so this entry now clears the pace guard on its own (the ratchet key it lowers is counted again, 3 to 1 for gatecheck/pyproject.toml as the message says). NOT RUN: the ten-row rungate grid (it was ten killed at 89a7f552f over the same bytes) and the shard guard. GATE PRECONDITION: normal uv sync in the live gatecheck venv, which is out of date with its lock.",
+      "evidence": "2026-12-17T10:39:10Z: 2026-12-17: census: 8 subprocess exemptions over 4 modules, 4 owed. procrun is dev-only in gatecheck today. paperkit takes gatecheck from git at 754dcf978 (pyproject.toml line 366), so a runtime procrun edge changes what paperkit installs. | 2026-12-17T11:58:54Z: 2026-12-17 vendoring check: paperkit takes gatecheck and atomicwrite from git at 754dcf978 and no wheel; gatecheck's path source for a sibling is in the same git tree, so I expect uv to resolve procrun at the same sha (not tried). One slice is enough for the owed fall, so no further split. Blocked because the lock and BUILD edits are only proved by the gate. | 2026-12-19T17:51:55Z: 2026-12-19 WEIGHING (host ask). (1) EDGE: four modules hold the subprocess pair (hook_index runs git status, rungate runs the sweep budget and the gate, witness_reach one child interpreter per witness, siblingpin git in a sibling checkout), 4 counted pairs; gatecheck already has one runtime edge (mikemol-importdag, path source) and procrun only in dev. Dists that depend on mikemol-gatecheck: paperkit (git-pinned) and mtools. A procrun runtime edge follows importdag's pattern; the cost is paperkit's repin (the same W3495 the importdag card waits on). FAILURE MODE: a stale wheel keeps working; paperkit repinning without procrun fails at uv lock, loudly. rungate is on the gate's own path, so that module is a live path and needs the behaviour-preservation argument the commit_kata move needed (process options, timeouts). (2) ALTERNATIVE: none without a spawn; each module needs a child. (3) Cost is four modules, so more than one stack; ask rides with W3462's paperkit repin. | 2026-12-21T03:56:35Z: 2026-12-20: W4094 landed (89a7f552f) with procrun a runtime dependency of gatecheck and hook_index, siblingpin, witness_reach moved; rungate is the one module left naming subprocess (two run calls at lines 86 and 97) and its per-file entry (two rules) is the slice this card has left. Beginning it in a new extract x306 at 89a7f552f. It is the named fall for W4093's ratchet stack, which has none of its own. | 2026-12-21T04:00:10Z: x306 (git archive of 89a7f552f: gatecheck, importdag, atomicwrite, procrun, fence, mutation, check_mutants): rungate.py now starts both children through procrun, capture_output through proc.capture(cmd, cwd=cwd) and run_passthrough through with proc.spawn(cmd, cwd=cwd) as child: return Outcome(child.wait()); import subprocess is gone; budget's local variable proc is renamed answer so it does not shadow the module. gatecheck/pyproject.toml loses the rungate per-file entry (two rules) and its comment, the vendoring comment now names rungate beside the three. Tests: 3 added (cwd of the passthrough, OSError from both runners for a missing program, both runners through procrun with argv and cwd recorded); the procrun one is red at main (rungate has no proc), the other two are green at main and witness preserved behaviour; whole gatecheck suite 118 passed; ruff check and format clean, mypy strict clean over rungate.py and test_rungate.py. MYPY NOTE: the gatecheck venv's installed copy of mikemol-procrun has no spawn (site-packages proc.py, 0 matches), so mypy in that venv says Module has no attribute spawn; I ran mypy with the audiostruct venv, whose procrun has it, and MYPYPATH naming src and the importdag, atomicwrite and procrun src trees; the gate builds procrun from source. Declared rows: capture-returns-bytes, capture-raises-on-failure and passthrough-captures-output moved onto the new code, three added (capture-runs-in-the-wrong-directory, passthrough-runs-in-the-wrong-directory, passthrough-reads-no-status), budget-failure-ignored and budget-not-stripped renamed to answer; MUTATE_LINT silent. Grid over ten rungate rows running in the background. Not run: any bazel target (no BUILD edit; the library already depends on //procrun:procrun). | 2026-12-21T04:03:19Z: 2026-12-20: rungate slice BUILT and graded (stack62 entry 2, wip/w3464 7b226c5cc): gatecheck suite 118 passed, grid 10 killed, warrants 3, ratchet_pace.counted gatecheck/pyproject.toml 3 to 1. But the pace guard no longer lists gatecheck/pyproject.toml as owed (W4094's landing satisfied it), so this fall earns no pace credit on its own, and it cannot carry W4093 past the guard. It is a sound cleanup held as cut; it needs a counted owed fall beside it to land, and W4045 (hooks, three snapshot rules) is the one in progress. | 2026-12-21T11:54:44Z: 2026-12-21 watchdog wake named this card for atomizing; no split is needed, the rungate slice is already built and held as cut (wip/w3464 7b226c5cc). Its own blocker is the pace guard: gatecheck/pyproject.toml is no longer owed, and the partner it was waiting on, W4045, landed 2026-12-21 (90b777bea, d856b66bd, fd05b0dda). The gate is serial and stack66 (W4106 + W4103) is in flight, so the next step is after it lands: re-read pace_guard_stack for a stack of this entry alone; if it still refuses, pair it with the next owed fall or card the policy. Blocked on W4106 only as the in-flight gate run. | 2026-12-21T12:50:57Z: 2026-12-21 wake: W4106 landed, so the block I set is gone and the card is ready again. The rungate slice is cut (wip/w3464 7b226c5cc, on 89a7f552f), so it needs a re-cut onto the landed tip. Plan: carry it as an extra entry of stack68 beside the W4127 and W4128 falls (the pace guard reads the whole stack, and those entries lower owed keys); re-cut after stack67r2 lands, with the gatecheck suite, grid and warrants re-run on the new base. | 2026-12-22T01:19:57Z: 2026-12-21 re-cut onto c0dbf9e66: refs/wip/w3464-r2 = 497265d5630aa197119ceaf63659f174388599a1, tree 940887764bf070c0dba5eb795265d6689e88202e, by merge-tree from the held slice 7b226c5cc (clean; the gatecheck, procrun, importdag, fence, mutation and check_mutants paths did not move between its parent cb8b64236 and the tip). It differs from the tip in five gatecheck files only (mutants.regex, pyproject.toml, rungate.py, tests/test_rungate.py, warrants.bib), message unchanged. The witness in the message was run at 89a7f552f over the same bytes, so it carries; a re-run in a scratch extract is still owed before review. GATE PRECONDITION: the live gatecheck venv is out of date with its lock (uv sync --offline --frozen --check says it would reinstall gatecheck, importdag and procrun) and its installed procrun has no spawn, so the spawn test fails there; a normal uv sync in live gatecheck is needed before the gate, not a narrow install. Not touched yet because a gate run (W4133) is in flight. | 2026-12-22T01:40:01Z: 2026-12-21 extract witness for refs/wip/w3464-r2 (497265d56, tree 940887764), extract x411 of the cut's gatecheck, importdag, atomicwrite, procrun, fence, mutation and check_mutants (I remove x411 and its tar with plain rm -r when done): gatecheck suite 118 passed; ruff check and format clean over src and tests; mypy strict clean over rungate.py and test_rungate.py (run in the audiostruct venv whose procrun has spawn, with MYPYPATH over the four src trees); the three pre-gate lints (mutants, types, graph, run as commit_kata chains them, scratch runner w4141_run.py) over the tip: CLEAN. stack78/stack.json (one entry): pace guard prints None, so this entry now clears the pace guard on its own (the ratchet key it lowers is counted again, 3 to 1 for gatecheck/pyproject.toml as the message says). NOT RUN: the ten-row rungate grid (it was ten killed at 89a7f552f over the same bytes) and the shard guard. GATE PRECONDITION: normal uv sync in the live gatecheck venv, which is out of date with its lock. | 2026-12-30T01:17:26Z: 2026-12-29 PAYDOWN for stack K6 (the pace guard names this card for gatecheck/pyproject.toml, owed fall 1): the last counted rule is the tests/* assert entry. CUT refs/wip/pr-t2 = ac5dbea3ed72ce10aacbcbf55991d80d202b8450, tree 6d35c239e776d7e69e50ea395b68400f2d2ca048, parent da1795893, 14 paths (BUILD.bazel, pyproject.toml, uv.lock, eleven test files). The assert-expect verb took all eleven files, findings 20/19/54/34/3/5/15/26/11/34/38 each to 0; one hand edit (two is_same bool calls in test_siblingpin, the boolean-positional-value-in-call key the ratchet refused). MEASURED in a scratch extract with its own venv from the extract lock: pytest 129 passed, ruff check and format clean, mypy 22 files clean, pairing 120 functions 0 findings, ratchet baseline EMPTY 0 key(s) unchanged, whole grid 47 killed 0 survived 0 errored 31 declared planted 0 baseline rises. NOT RUN: any bazel target (BUILD names //expect:expect in the per-test deps, the mypy runner and the dev venv srcs, as gradekit's landed BUILD does).",
       "issued_at": "2026-12-06T01:49:47Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-22T01:40:01Z",
+      "last_worked": "2026-12-30T01:17:26Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -91187,11 +91187,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Add the sibling-bytes comparison to the venv-against-lock check (W4715), then no hand sync is needed.",
-      "evidence": "2026-12-21T09:47:47Z: Second birth-order refusal of the class: the live converge venv lacked mikemol-expect, the dev dependency the stack's own converge lock adds, so converge pytest failed at collection. The pre-slot check must compare each touched dist venv against its tip lock, not only test that ruff, mypy and python3 exist. | 2026-12-21T09:50:23Z: Host 2026-12-21: the presence check let the converge dev-dependency miss through; the interim check is the rung rehearsal. | 2026-12-27T12:33:16Z: 2026-12-27 THIRD INSTANCE of the class (converge, grade, now pytestspec): the W4797 stack's fall entry adds the mikemol-expect dev edge to pytestspec and the live pytestspec venv lacked it, so that dist's rung failed with 8 collection errors until the venv was synced by hand from the tip lock (uv sync frozen offline inexact no-install-project, which added mikemol-expect 0.1.0 alone and replaced procrun's install from a scratch path, restored by a second sync from the live path). Each of the three cost a held slot and a hand sync. Host 2026-12-27: this card and the check of each venv against the stack's own lock at the guard check are what end these hand syncs; rank raised, now enables W4731 (the fall-supply card, whose stacks each carry a dev edge). | 2026-12-27T15:47:00Z: 2026-12-27 FOURTH INSTANCE, a different shape: W4278 changes procrun's CODE (a new function) that katas already depends on at runtime, with no edge change. The live katas venv carries a non-editable procrun copy, so the pre-commit rung over the tip fails collection (ImportError spawn_detached, 8 files) although the stack's tree is right. So the check W4124 wants (each venv against the stack tip's own lock) must also compare the sibling BYTES a venv installed, not only its lock edges: a path-sourced sibling that changed in the stack makes every dependent's live venv stale. | 2026-12-29T23:06:58Z: 2026-12-29 FIFTH INSTANCE, in the wild: mtools:W4945. The live gradekit venv holds an older mikemol-grade than landed main 887f04300, so main itself fails the pre-commit pytest rung for gradekit at collection (ImportError Baseline), and every stack touching gradekit would fail until a hand sync; the same tree passes 86 of 86 in a venv made by uv sync --frozen from its own lock.",
+      "evidence": "2026-12-21T09:47:47Z: Second birth-order refusal of the class: the live converge venv lacked mikemol-expect, the dev dependency the stack's own converge lock adds, so converge pytest failed at collection. The pre-slot check must compare each touched dist venv against its tip lock, not only test that ruff, mypy and python3 exist. | 2026-12-21T09:50:23Z: Host 2026-12-21: the presence check let the converge dev-dependency miss through; the interim check is the rung rehearsal. | 2026-12-27T12:33:16Z: 2026-12-27 THIRD INSTANCE of the class (converge, grade, now pytestspec): the W4797 stack's fall entry adds the mikemol-expect dev edge to pytestspec and the live pytestspec venv lacked it, so that dist's rung failed with 8 collection errors until the venv was synced by hand from the tip lock (uv sync frozen offline inexact no-install-project, which added mikemol-expect 0.1.0 alone and replaced procrun's install from a scratch path, restored by a second sync from the live path). Each of the three cost a held slot and a hand sync. Host 2026-12-27: this card and the check of each venv against the stack's own lock at the guard check are what end these hand syncs; rank raised, now enables W4731 (the fall-supply card, whose stacks each carry a dev edge). | 2026-12-27T15:47:00Z: 2026-12-27 FOURTH INSTANCE, a different shape: W4278 changes procrun's CODE (a new function) that katas already depends on at runtime, with no edge change. The live katas venv carries a non-editable procrun copy, so the pre-commit rung over the tip fails collection (ImportError spawn_detached, 8 files) although the stack's tree is right. So the check W4124 wants (each venv against the stack tip's own lock) must also compare the sibling BYTES a venv installed, not only its lock edges: a path-sourced sibling that changed in the stack makes every dependent's live venv stale. | 2026-12-29T23:06:58Z: 2026-12-29 FIFTH INSTANCE, in the wild: mtools:W4945. The live gradekit venv holds an older mikemol-grade than landed main 887f04300, so main itself fails the pre-commit pytest rung for gradekit at collection (ImportError Baseline), and every stack touching gradekit would fail until a hand sync; the same tree passes 86 of 86 in a venv made by uv sync --frozen from its own lock. | 2026-12-30T00:55:12Z: 2026-12-29 sixth hand-sync incident: a session ran uv sync --frozen --no-install-project against the live gradekit venv from the stack tip's archive to give the gate's rung the tip's lock; it uninstalled the project and left scratch provenance; repaired by a second hand sync from the checkout after the land (mtools:W4945). The sync is a derivation of the stack tree's lock and belongs to the gate.",
       "issued_at": "2026-12-21T09:34:09Z",
       "minted_during": "interrupt",
       "caused_by": "github:W120",
-      "last_worked": "2026-12-29T23:06:58Z",
+      "last_worked": "2026-12-30T00:55:12Z",
       "ticks_blocked": 0
     },
     {
@@ -92385,7 +92385,7 @@
     {
       "symbol": "W4184",
       "title": "Pay down gradekit/pyproject.toml's owed fall of 1 counted rule by real work",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W3311"
       ],
@@ -92394,20 +92394,16 @@
         "file:gradekit/pyproject.toml",
         "gate-feature"
       ],
-      "blocked_on": [
-        "W4268",
-        "W4269",
-        "W4270"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Run the dist's ratchet census to name the counted rule, then cut the paydown in an extract (the assert-expect verb for a tests/* assert exemption) and send it through a stack.",
-      "evidence": "",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T00:54:56Z: Paid by 67c1bc925 (W4270): gradekit's tests/* assert exemption is deleted, so gradekit/pyproject.toml's counted rules fall from 1 to 0; the ratchet reads baseline EMPTY: 0 key(s) for gradekit.",
       "issued_at": "2026-12-22T12:11:48Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-23T01:23:18Z",
+      "last_worked": "2026-12-30T00:54:56Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T005456Z"
     },
     {
       "symbol": "W4185",
@@ -94076,64 +94072,59 @@
     {
       "symbol": "W4268",
       "title": "gradekit's 4 clean test files (cli, effective, grades_rec, read_grade) state their checks through mikemol.expect by the assert-expect verb",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4184"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-23T05:44:44Z: 2026-12-23 cut r1: refs/wip/w4268-r1 = feb00ac52 (tree 9ef18022) on f073a6bfa (W4283 r1); 7 paths under gradekit/: BUILD.bazel, pyproject.toml, uv.lock and tests test_cli, test_effective, test_grades_rec, test_read_grade (verb output, ruff check and format left them unchanged). test_jsonio and test_verdict untouched (W4269). In the extract: 86 tests pass, ruff and format clean, mypy clean (13 files), pairing 86 fns 0 findings, ratchet census unchanged, whole grid 0 rise 0 stale. stack129.json (W4241, W4263, W4297, W4279, W4283, W4268): pace None, shard None. Needs a narrow mikemol-expect install into gradekit's live venv at submit. Sent to the host for review. No commit yet: review only.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-23T05:44:44Z: 2026-12-23 cut r1: refs/wip/w4268-r1 = feb00ac52 (tree 9ef18022) on f073a6bfa (W4283 r1); 7 paths under gradekit/: BUILD.bazel, pyproject.toml, uv.lock and tests test_cli, test_effective, test_grades_rec, test_read_grade (verb output, ruff check and format left them unchanged). test_jsonio and test_verdict untouched (W4269). In the extract: 86 tests pass, ruff and format clean, mypy clean (13 files), pairing 86 fns 0 findings, ratchet census unchanged, whole grid 0 rise 0 stale. stack129.json (W4241, W4263, W4297, W4279, W4283, W4268): pace None, shard None. Needs a narrow mikemol-expect install into gradekit's live venv at submit. Sent to the host for review. No commit yet: review only. | 2026-12-30T00:54:28Z: Landed with W4270 as 67c1bc925: the four clean gradekit test files state their checks through mikemol.expect.",
       "issued_at": "2026-12-23T01:23:18Z",
       "minted_during": "interrupt",
       "caused_by": "W4184",
-      "last_worked": "2026-12-23T05:44:44Z",
+      "last_worked": "2026-12-30T00:54:28Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T005428Z"
     },
     {
       "symbol": "W4269",
       "title": "gradekit's tests/test_jsonio.py and tests/test_verdict.py carry 3 hand aliases, then the verb converts them",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W4184"
       ],
       "touches": [],
-      "blocked_on": [
-        "W4268"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "After pf3 lands: replay W3052 r2 and the pair onto it, cut the freeze tip, build the three-entry stack file, send the host",
-      "evidence": "2026-12-24T04:47:34Z: 2026-12-24 BUILT in extract x973 (git archive of refs/wip/w4268-r1), not yet cut: the two hand edits found in the W4397 manual run (jsonio: two object annotations to Json; verdict: one capsys comparison split into out and err) then the verb wrote both (7 to 0, 64 to 0); the planner's drop_assert removed the tests/* assert entry from W4268's pyproject (diff is the entry and the note only). 86 tests pass, ruff format and check clean with no assert exemption, mypy 13 files clean; whole grid running (the same dist content passed 40 cells and 24 declared, 0 survived, in x972). Needs W4268 to land first (it owns the dev dependency, source and BUILD labels), then a recut onto origin; pairs with W4395 as its paydown, files disjoint. Cut waits for the grid. | 2026-12-24T04:49:28Z: 2026-12-24 CUT refs/wip/w4269-r1 6c00ef8de (tree 3454fa656023) on refs/wip/w4268-r1 feb00ac52, 3 paths: gradekit pyproject.toml, tests test_jsonio.py, tests test_verdict.py. Counted gradekit/pyproject.toml HEAD 1 to tree 0, falls=True (count_falls). Checks in extract x973: 86 tests, ruff format and check clean with the exemption gone, mypy 13 files clean, whole grid 40 cells and 24 declared killed 0 survived. Hand edits (jsonio annotations, verdict out/err split) are the only lines I wrote; the verb wrote the rest. Blocked on W4268 landing (it owns the dev dependency, source and BUILD labels); then recut onto origin by merge-tree and stack with W4395 as its paydown. DISCLOSURE: the verb's judge needed .venv/bin/mypy and ruff wrappers inside the extract. | 2026-12-24T04:50:59Z: 2026-12-24 host REVIEW r1 6c00ef8d: PASS. The pyproject change is drop_assert's own output, counted 1 to 0; the jsonio edits retype two object annotations to Json (house-rule debt paid, is_same keeps the old identity check); the verdict split compares out and err each to the empty text. Order accepted: W4268 lands first, then W4269 recut onto origin as the paydown for W4395 r2 once r2 passes. Peer verdict, not operator approval. | 2026-12-24T04:57:23Z: 2026-12-24 host: W4395 r2 with W4269 as its paydown is HELD for the pin (nemik:W3089), W4269 touches gradekit tests that import expect, same W4378 reason; the wait is W4399's witness plus W4268 landing, then the recut onto origin. | 2026-12-24T18:55:44Z: 2026-12-24 REPLAYED onto main 0da25a7b with its parent W4268: refs/wip/w4269-r2 3e750ee5cea1bc77845f2c98066fbbbbaf2d69ad (the pair, range-diff equal to r1 for both commits: W4268 28cb6b07d, W4269 3e750ee5c). Nine gradekit paths in total: BUILD.bazel, pyproject.toml, uv.lock and the six test files. Proposed to the host as W3052's paydown partner (the host said none of grade, gradekit, memres or webpage is spoken for); this supersedes nothing on the W4395 plan, which still needs its own partner or the pin (nemik:W3089), so the host decides which stack takes the pair. | 2026-12-24T18:57:07Z: 2026-12-24 HOST RULING (peer verdict, not operator approval): the gradekit pair W4268 plus W4269, refs/wip/w4269-r2 3e750ee5cea1bc77845f2c98066fbbbbaf2d69ad, is accepted as W3052's paydown partner (both commits read equal to r1, paths disjoint). A paydown landing now beats one held behind a pin, so W4268 and W4269 ride with W3052 in a three-entry stack (W3052, W4268, W4269), in line after pf3 and replayed onto that landing. The gradekit expect bridge is taken at submit under the W4378 terms. W4395 r2 no longer rides on this pair and takes a new partner when nemik:W3089 frees it. | 2026-12-26T00:10:09Z: 2026-12-25: replayed onto refs/wip/w4443-r2 as refs/wip/w4443-g2 e6523f9b7 (W4268 as refs/wip/w4443-g1 624158af9), range-diff equal to the reviewed pair, gradekit tree identical to refs/wip/w4269-r3. Proposed to the host as the paydown of the W4443 stack in place of riding with W3052 (W3052 is not in the host's current gate order and has no stack file). Not landed; the host decides which stack takes the pair.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-24T04:47:34Z: 2026-12-24 BUILT in extract x973 (git archive of refs/wip/w4268-r1), not yet cut: the two hand edits found in the W4397 manual run (jsonio: two object annotations to Json; verdict: one capsys comparison split into out and err) then the verb wrote both (7 to 0, 64 to 0); the planner's drop_assert removed the tests/* assert entry from W4268's pyproject (diff is the entry and the note only). 86 tests pass, ruff format and check clean with no assert exemption, mypy 13 files clean; whole grid running (the same dist content passed 40 cells and 24 declared, 0 survived, in x972). Needs W4268 to land first (it owns the dev dependency, source and BUILD labels), then a recut onto origin; pairs with W4395 as its paydown, files disjoint. Cut waits for the grid. | 2026-12-24T04:49:28Z: 2026-12-24 CUT refs/wip/w4269-r1 6c00ef8de (tree 3454fa656023) on refs/wip/w4268-r1 feb00ac52, 3 paths: gradekit pyproject.toml, tests test_jsonio.py, tests test_verdict.py. Counted gradekit/pyproject.toml HEAD 1 to tree 0, falls=True (count_falls). Checks in extract x973: 86 tests, ruff format and check clean with the exemption gone, mypy 13 files clean, whole grid 40 cells and 24 declared killed 0 survived. Hand edits (jsonio annotations, verdict out/err split) are the only lines I wrote; the verb wrote the rest. Blocked on W4268 landing (it owns the dev dependency, source and BUILD labels); then recut onto origin by merge-tree and stack with W4395 as its paydown. DISCLOSURE: the verb's judge needed .venv/bin/mypy and ruff wrappers inside the extract. | 2026-12-24T04:50:59Z: 2026-12-24 host REVIEW r1 6c00ef8d: PASS. The pyproject change is drop_assert's own output, counted 1 to 0; the jsonio edits retype two object annotations to Json (house-rule debt paid, is_same keeps the old identity check); the verdict split compares out and err each to the empty text. Order accepted: W4268 lands first, then W4269 recut onto origin as the paydown for W4395 r2 once r2 passes. Peer verdict, not operator approval. | 2026-12-24T04:57:23Z: 2026-12-24 host: W4395 r2 with W4269 as its paydown is HELD for the pin (nemik:W3089), W4269 touches gradekit tests that import expect, same W4378 reason; the wait is W4399's witness plus W4268 landing, then the recut onto origin. | 2026-12-24T18:55:44Z: 2026-12-24 REPLAYED onto main 0da25a7b with its parent W4268: refs/wip/w4269-r2 3e750ee5cea1bc77845f2c98066fbbbbaf2d69ad (the pair, range-diff equal to r1 for both commits: W4268 28cb6b07d, W4269 3e750ee5c). Nine gradekit paths in total: BUILD.bazel, pyproject.toml, uv.lock and the six test files. Proposed to the host as W3052's paydown partner (the host said none of grade, gradekit, memres or webpage is spoken for); this supersedes nothing on the W4395 plan, which still needs its own partner or the pin (nemik:W3089), so the host decides which stack takes the pair. | 2026-12-24T18:57:07Z: 2026-12-24 HOST RULING (peer verdict, not operator approval): the gradekit pair W4268 plus W4269, refs/wip/w4269-r2 3e750ee5cea1bc77845f2c98066fbbbbaf2d69ad, is accepted as W3052's paydown partner (both commits read equal to r1, paths disjoint). A paydown landing now beats one held behind a pin, so W4268 and W4269 ride with W3052 in a three-entry stack (W3052, W4268, W4269), in line after pf3 and replayed onto that landing. The gradekit expect bridge is taken at submit under the W4378 terms. W4395 r2 no longer rides on this pair and takes a new partner when nemik:W3089 frees it. | 2026-12-26T00:10:09Z: 2026-12-25: replayed onto refs/wip/w4443-r2 as refs/wip/w4443-g2 e6523f9b7 (W4268 as refs/wip/w4443-g1 624158af9), range-diff equal to the reviewed pair, gradekit tree identical to refs/wip/w4269-r3. Proposed to the host as the paydown of the W4443 stack in place of riding with W3052 (W3052 is not in the host's current gate order and has no stack file). Not landed; the host decides which stack takes the pair. | 2026-12-30T00:54:31Z: Landed with W4270 as 67c1bc925: test_jsonio and test_verdict state their checks through mikemol.expect after their hand aliases.",
       "issued_at": "2026-12-23T01:23:18Z",
       "minted_during": "interrupt",
       "caused_by": "W4184",
-      "last_worked": "2026-12-26T00:10:09Z",
+      "last_worked": "2026-12-30T00:54:31Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T005431Z"
     },
     {
       "symbol": "W4270",
       "title": "gradekit drops its tests/* assert exemption once every test file states its checks through expect",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W4184"
       ],
       "touches": [],
-      "blocked_on": [
-        "W4268",
-        "W4269"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "",
-      "evidence": "2026-12-23T01:23:23Z: 2026-12-22 census on gradekit in an extract: test_cli 6, test_effective 48, test_grades_rec 39, test_read_grade 26 convert to 0 findings; test_jsonio (7 to 2: an object-typed argument to equals and is_same against the Json union) and test_verdict (63 to 1: a tuple[str, str] against CaptureResult[str]) each need a hand alias before the verb converts them. The only counted entry is tests/* assert. No commit: census only.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-23T01:23:23Z: 2026-12-22 census on gradekit in an extract: test_cli 6, test_effective 48, test_grades_rec 39, test_read_grade 26 convert to 0 findings; test_jsonio (7 to 2: an object-typed argument to equals and is_same against the Json union) and test_verdict (63 to 1: a tuple[str, str] against CaptureResult[str]) each need a hand alias before the verb converts them. The only counted entry is tests/* assert. No commit: census only. | 2026-12-30T00:54:16Z: Landed 67c1bc925 in stack K5 (gate: Executed 1174 out of 2294 tests, 2294 tests pass; entry trees equal the reviewed ones). gradekit's tests/* assert exemption is gone, 1 counted to 0; the live gradekit venv was re-synced from the checkout after the land (uv sync --frozen: mikemol-gradekit editable from the checkout, dependency copies from the checkout).",
       "issued_at": "2026-12-23T01:23:18Z",
       "minted_during": "interrupt",
       "caused_by": "W4184",
-      "last_worked": "2026-12-23T01:23:23Z",
+      "last_worked": "2026-12-30T00:54:16Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T005416Z"
     },
     {
       "symbol": "W4271",
@@ -96636,7 +96627,7 @@
     {
       "symbol": "W4395",
       "title": "assert sweep: a pyproject planner adds the expect dev dep and uv source and drops the tests assert entry, or refuses naming the shape it did not know",
-      "status": "blocked",
+      "status": "ready",
       "enables": [
         "github:W455"
       ],
@@ -96644,10 +96635,8 @@
         "ratchet-sweep",
         "gate-feature"
       ],
-      "blocked_on": [
-        "W4268"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "When nemik:W3089 frees the pin: pick a new paydown partner disjoint from pycodemod, replay r2, send the host",
       "evidence": "2026-12-24T04:17:26Z: 2026-12-24 built in extract x971 (git archive of 777a9fc4) with scratch dir w4395: sweepconfig.py plans a pyproject: add_expect, drop_assert, plan_pyproject answer Planned or Refused over a closed set of one-line shapes, read back by parse; 12 tests red first for the missing module; types clean (mypy in this dist), ruff and format clean, pairing 1038/0, 12 warrants and rubric row written, 8 declared mutants lint clean; mutation grid per site running. pycodemod itself takes the expect dev dep (pyproject lines are the planner's own output, BUILD three places edited in place, lock regenerated offline): DISCLOSURE non-Python files edited in place in the extract. Cut and counted reading still to do: pycodemod pyproject has a tests/* assert entry, so its own count stays and falls only when the verb converts its tests. | 2026-12-24T04:37:36Z: 2026-12-24 CUT refs/wip/w4395-r1 83f1195d6 (tree b175ddee2748, parent 777a9fc4 = origin main), 8 paths: pycodemod BUILD.bazel, mutants.regex, pyproject.toml, rubric.tsv, uv.lock, warrants.bib, src sweepconfig.py (new), tests test_sweepconfig.py (new). Checks on final bytes in extract x971: 13 tests (red first for the missing module), mypy and ruff and format clean, pairing 1038 to 1039 pairs with 0 findings, 13 warrants and 1 rubric row, 8 declared mutants lint clean and each KILLED (one SURVIVED the first run, the include-group test killed it), 17 def-site cells KILLED, whole dist suite 1178 passed. Counted pycodemod/pyproject.toml tests/* entry 1 to 1: pays nothing, needs a paydown partner whose files do not overlap, the first dist the sweep converts (W4397 manual run); it cannot share a stack with W4396 (same mutants.regex, warrants.bib, BUILD, pyproject, uv.lock). DISCLOSURE: BUILD (three labels), mutants.regex and the lock were edited in place in the extract; the pyproject edit is the planner's own output over the file. Sent to host. | 2026-12-24T04:44:01Z: 2026-12-24 host REVIEW r1 83f1195d: REVISE, two findings. F1: object and Any in the parse (_Doc.root object, _record, _at): replace with a recursive TOML alias and typed accessors answering the value or a Refused naming the missing key; note the alias on W4369 (done). F2: fail open: _assert_dropped checked only the edited text, so a tests/* line under another table was deleted and answered Planned; parse the input, require assert at exactly tool.ruff.lint.per-file-ignores tests/* before, require it gone after; plant the case as a test and a declared mutant. Line-level editing with a parse-back check accepted as the method. r2 BUILT in x971 (not yet cut): type Toml alias, _read answers dict or Refused, _at(root, path) answers Toml or Refused naming the key, _exempts_assert before the edit, _assert_dropped(text, rest) after; 15 tests (4 new: other-table line, foreign table, decoy deleted while the real entry stays alone and with other rules, quoted dev key), 11 declared mutants lint clean, mypy ruff format clean, warrants 15; per-site grid running. Peer verdict, not operator approval. | 2026-12-24T04:55:12Z: 2026-12-24 r2 CUT refs/wip/w4395-r2 467a2b558 (tree f7a33ad7d5ac, parent 777a9fc4 origin main), same 8 paths as r1. F1 closed: type Toml recursive alias, _read answers dict or Refused, _at answers Toml or Refused naming the missing key; no object, no Any in the module. F2 closed: _exempts_assert parses the input and requires assert at tool.ruff.lint.per-file-ignores tests/* before the edit; _assert_dropped(text, rest) requires the entry gone or the other rules alone after; _tests_entry no longer checks assert itself (the parse does). Planted: tests line under an older ruff table, under a foreign table, a decoy deleted while the real entry (single-quoted key) stays, alone and with other rules, a quoted dev key, a sources table lacking expect; declared mutants now 11, each KILLED; 17 def-site cells KILLED; 15 tests; mypy ruff format clean; pairing 1041 fns 0 findings; whole dist 1180 passed. Alias noted on W4369. Paydown: W4269 r1 (PASS, 6c00ef8d) after W4268 lands and a recut onto origin; counted pycodemod/pyproject.toml 1 to 1. Sent to host. | 2026-12-24T04:57:21Z: 2026-12-24 host verdict PASS on r2 467a2b55 (tree f7a33ad7): F1 closed (recursive Toml alias, _at answers the value or a Refused naming the key, no object, Any or {} sentinel left), F2 closed (assert read at the exact ruff path before, other rules alone or absence after; older-table, foreign-table and single-quoted decoy planted, each a declared mutant). CORRECTION from host: no venv bridge was wrong. pycodemod takes mikemol-expect as a dev dependency and its tests import it, so the pinned stacktypes (runs pycodemod/.venv/bin/mypy from the checkout) hits W4378 as treeio did. HOLD W4395 plus W4269 for the pin (nemik:W3089, full gate in flight), blocked on W4399's witness, not on a bridge; also on W4268 landing and W4269 recut onto origin. Do not create .venv writes in the checkout. Peer verdict, not operator approval. | 2026-12-24T18:57:49Z: 2026-12-24 HOST RULING (peer verdict, not operator approval): a paydown landing now beats one held behind a pin, so the gradekit pair W4268 plus W4269 (refs/wip/w4269-r2 3e750ee5) rides with W3052 in a three-entry stack after pf3, and W4395 r2 no longer has W4269 as its paydown. It takes a new partner when nemik:W3089 frees the pin (W4378, pycodemod's tests import expect so the pinned stacktypes hits it as treeio did). Still held for the pin and W4399's witness; W4268 landing now comes with W3052's stack.",
       "issued_at": "2026-12-24T03:27:16Z",
@@ -105383,7 +105372,7 @@
     {
       "symbol": "W4842",
       "title": "mtools settings.json runs the inbound-asks hook from the checkout's bazel-bin venv, which fails whenever that build is older than main, instead of the pinned launcher",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4946"
       ],
@@ -105393,14 +105382,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read how the github project settings spell the pinned live/nemik/bin command for this hook; repoint .claude/settings.json lines 138 and 161 (both entries naming hooks/bin/mikemol-hook-inbound-asks) the same way; witness: the hook returns its context with bazel-bin/hooks/.venv stale (it has standing_facts.py and no standing.py today), and a planted arm that the old spelling fails; then decide whether hooks/bin/mikemol-hook-inbound-asks stays for peers or goes",
-      "evidence": "2026-12-29T23:13:06Z: 2026-12-29 widened by the operator ruling github:W539: every hook entry in .claude/settings.json is repointed at the pinned live/nemik/bin program, not only inbound-asks; the bazel-bin hooks venv has had no standing.py link since W4426 (2cfd25baf, Dec 26 21:17) and every hook through entry.py failed open for two days. Class card W1916. Gaps the pinned bundle leaves: no mikemol-hook-standing-stop (that Stop entry keeps its launcher), no mikemol-debtplan or mikemol-buildlog (the two advisory hooks lose their helper env var). | 2026-12-29T23:18:25Z: 2026-12-29 cards for this event: W4946 (the frozen name list, enables W4124), W1583 (fail-closed launcher: a crash is a deny), W1916 (the class), W4427 working, W2998, W4296 and W4579 (the pinned build carries mikemol-hook-standing-stop; this entry keeps the one tracked launcher for the Stop entry until it does). Alert side, not mtools: nemik refusing a hook command outside a pinned root, and a luthen per-session hook-success freshness alert; neither has a card in this queue.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-29T23:13:06Z: 2026-12-29 widened by the operator ruling github:W539: every hook entry in .claude/settings.json is repointed at the pinned live/nemik/bin program, not only inbound-asks; the bazel-bin hooks venv has had no standing.py link since W4426 (2cfd25baf, Dec 26 21:17) and every hook through entry.py failed open for two days. Class card W1916. Gaps the pinned bundle leaves: no mikemol-hook-standing-stop (that Stop entry keeps its launcher), no mikemol-debtplan or mikemol-buildlog (the two advisory hooks lose their helper env var). | 2026-12-29T23:18:25Z: 2026-12-29 cards for this event: W4946 (the frozen name list, enables W4124), W1583 (fail-closed launcher: a crash is a deny), W1916 (the class), W4427 working, W2998, W4296 and W4579 (the pinned build carries mikemol-hook-standing-stop; this entry keeps the one tracked launcher for the Stop entry until it does). Alert side, not mtools: nemik refusing a hook command outside a pinned root, and a luthen per-session hook-success freshness alert; neither has a card in this queue. | 2026-12-30T00:54:35Z: Landed f2b323036 in stack K5. 25 of 26 hook entries in .claude/settings.json now run $HOME/.local/share/luthen-tools/live/nemik/bin/mikemol-hook-<name>; the Stop entry for mikemol-hook-standing-stop keeps its tracked launcher (no pinned program yet: W2998, W4296, W4427, W4579). Witness, 2026-12-29 after the land: the pinned no-chaining hook denied a compound Bash call in this session, and the UserPromptSubmit hooks ran. FOUND AFTER THE LAND: two of them reported that they could not run, inbound-asks (mikemol-paths-forward neither in .venv/bin nor on PATH) and nemik-check (mikemol-fence not named by MIKEMOL_FENCE and not on PATH); the launchers had put the checkout venv bins on PATH and the repoint dropped that. Follow-up card W4947.",
       "issued_at": "2026-12-27T22:23:54Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W4646",
-      "last_worked": "2026-12-29T23:18:25Z",
+      "last_worked": "2026-12-30T00:54:35Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T005435Z"
     },
     {
       "symbol": "W4843",
@@ -107168,7 +107157,7 @@
     {
       "symbol": "W4932",
       "title": "The writer stores a bare path in --touches as file:<path> when it equals a declared ratchet path, or refuses with that hint, so paydown_cards finds the card",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "pathsforward",
@@ -107176,14 +107165,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "After W4930 lands: read paydown_cards, operator_held and nemik BehindWithoutPaydownShape (they match touches only as file:<path>) and the writer's --add and --update --touches code in pathsforward. Normalize or refuse a bare path that equals a declared ratchet path. Witness case: luthen-observability W4824 stores the bare path, so the guard reads no paydown card named. Test: a bare declared path is stored as file:<path> or refused naming the hint, any other tag is unchanged.",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T00:54:52Z: Landed da1795893 in stack K5 (gate: Executed 1174 out of 2294 tests, 2294 tests pass; the landed tree equals the reviewed tip 44a2f044). pathsforward's new ratchetpaths module reads the repo's ratchets.json and --add and --update --touches store a bare tag equal to a declared ratchet path as file:<path>, saying so. Limit: a repo with no ratchets.json (mtools itself) is not covered. The stack's paydown was gradekit's assert exemption (67c1bc925) and W1607's release (96 baseline lines).",
       "issued_at": "2026-12-29T18:40:11Z",
       "minted_during": "interrupt",
       "caused_by": "github:W531",
-      "last_worked": "2026-12-29T20:05:54Z",
+      "last_worked": "2026-12-30T00:54:52Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T005452Z"
     },
     {
       "symbol": "W4933",
@@ -107429,11 +107418,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "On 887f04300 (pristine landed main) gradekit tests collect with ImportError: cannot import name Baseline from mikemol.grade.grade, run with the live gradekit venv (non-editable grade copy from an older sync); the same tree passes 86 of 86 in a venv made by uv sync --frozen from its own lock. Sync the live gradekit venv from main's committed lock (the host runs it), then close this when W4124's lock-and-sibling-bytes check makes the sync unneeded.",
-      "evidence": "",
+      "evidence": "2026-12-30T00:55:03Z: 2026-12-29 SIXTH HAND-SYNC INCIDENT, mine: syncing the live gradekit venv from the tip's lock with uv sync --frozen --no-install-project run from a scratch archive uninstalled mikemol-gradekit itself (an exact sync removes the project it is told not to install) and left the dependency copies recording scratch paths. The gate rung still passed against it (rc 0, 86 passed, siblings on PYTHONPATH). Restored after the land by uv sync --frozen in the live checkout's gradekit directory: mikemol-gradekit editable from the checkout, all five dependency copies from the checkout paths. Under github:W540 a venv sync is a derivation, not a session's hand work: mtools:W4124 ends this class.",
       "issued_at": "2026-12-29T23:06:51Z",
       "minted_during": "interrupt",
       "caused_by": "mtools:W4124",
-      "last_worked": null,
+      "last_worked": "2026-12-30T00:55:03Z",
       "ticks_blocked": 0
     },
     {
@@ -107453,6 +107442,122 @@
       "issued_at": "2026-12-29T23:18:10Z",
       "minted_during": "interrupt",
       "caused_by": "mtools:W4842",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4947",
+      "title": "The pinned inbound-asks and nemik-check hooks find the queue writer and the fence beside their own interpreter, not on a checkout's PATH",
+      "status": "working",
+      "enables": [
+        "mtools:W4842"
+      ],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "After f2b323036 landed, the UserPromptSubmit hooks in this session print that the inbound census could not run (mikemol-paths-forward is neither in .venv/bin nor on PATH) and that the nemik-check could not run (mikemol-fence is not named by MIKEMOL_FENCE and not on PATH). The tracked launchers had put the checkout venv bins on PATH; the repoint to the pinned programs dropped that. Make each hook look first beside sys.executable (the way tick_release finds the writer, tick_release.py lines 58 to 61), then at its environment variable, and refuse loudly when none is found; planted arm: a hook run with a bare PATH finds the pinned writer and fence. Read inbound_asks.find_reader first (also mtools:W4843) and nemik-check's fence lookup.",
+      "evidence": "2026-12-30T00:56:58Z: 2026-12-29 host-ordered next, ahead of W538, citing github:W539. Wider than the repoint: every session on pinned hooks has run without its nemik-check queue check (the host session's too). Test asked for: each pinned hook program run with PATH stripped to /usr/bin finds its writer and fence. | 2026-12-30T01:17:30Z: 2026-12-29 BUILT in scratch extract: nemik_refresh._locate and inbound_asks.find_reader look beside the running interpreter first. MEASURED: the two test files 65 passed (4 new), 3 declared mutants killed, ruff and format and mypy clean on the four files, pairing hooks 3131/0, 4 warrants. NOT COVERED: the host's asked test of each pinned hook program run with PATH stripped to /usr/bin: the bundle runs its own copy of the code, so it reads right only after luthen repins past the landing; carded as the witness once landed. Cut after the gatecheck paydown (W3464) in stack K6.",
+      "issued_at": "2026-12-30T00:54:44Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W4842",
+      "last_worked": "2026-12-30T01:17:30Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W4948",
+      "title": "The three literal home-directory paths in .claude/settings.json's permissions allow list are spelled with HOME, and the one that names bazel-bin goes",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "file:.claude/settings.json"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Lines 4 to 6 of .claude/settings.json allow Bash(rm -rf /home/mikemol/github/mtools/*/src/mikemol/*/__pycache__), Bash(/home/mikemol/github/mtools/audiostruct/.venv/bin/mikemol-audio *) and Bash(/home/mikemol/github/mtools/bazel-bin/hooks/.venv/bin/mikemol-presubmit *). All three write the home directory into a tracked, published file (github:W538 is the same class in the queue files) and the last names bazel-bin and a checkout venv, which the operator ruling github:W539 retires. Respell the first two with the harness's path variable if the permission syntax expands one, else with a relative pattern; point the third at the pinned mikemol-presubmit or drop it with a reason. Planted arm in test_the_harness_hooks_run_the_pinned_programs' neighbour: no literal /home/ anywhere in settings.json.",
+      "evidence": "",
+      "issued_at": "2026-12-30T00:56:51Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W4842",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4949",
+      "title": "gatecheck's generated mutation-site lists are stale in 17 files at main, so mutants_gen --dist gatecheck --check fails where hooks reads clean",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "gatecheck"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Measured 2026-12-29 on the landed tree: mutants_gen --dist gatecheck --check lists 17 stale files under gatecheck/sites (the sites BUILD and the BUILD of each module, plus the mutants.regex of bepprobe, hook_index, outcome, rungate, siblingpin and witness_reach), identical at the landed head and at the K6 tip, so no stack of mine made them. Run --write in a scratch extract, read why they drifted (a declared defect row moved a def, or the generator changed), cut the regenerated files as one entry, and find which check the gate runs for this dist so it cannot drift again.",
+      "evidence": "",
+      "issued_at": "2026-12-30T01:32:19Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W3464",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4950",
+      "title": "After luthen repins the bundle past the W4947 landing, each pinned hook program run with PATH stripped to /usr/bin finds its reader, writer and fence",
+      "status": "blocked",
+      "enables": [],
+      "touches": [
+        "hooks"
+      ],
+      "blocked_on": [
+        "W4947"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "Witness for github:W539 and mtools:W4947: run mikemol-hook-inbound-asks and mikemol-hook-nemik-check from the pinned live/nemik/bin with PATH=/usr/bin and read that neither prints COULD NOT RUN; quote both outputs on this card. Blocked on the luthen repin past the landing sha; cite its card here when known. A test inside the dist cannot do this, because the bundle runs its own copy of the code.",
+      "evidence": "",
+      "issued_at": "2026-12-30T01:32:22Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W4947",
+      "last_worked": "2026-12-30T01:32:29Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4951",
+      "title": "The queue writer stops storing an absolute project_root: init writes none, check accepts its absence, a migrating verb drops the stored value, so a committed queue carries no home-directory path",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pathsforward",
+        "file:pathsforward/src/mikemol/pathsforward/cli.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "github:W538 (host ask 2026-12-29, evidence mtools:W1607's census: 198 hits in 15 of 19 queues, mtools 42, nemik 45, luthen-observability 42). READ FIRST: cli.py already falls back to the queue file's grandparent in eleven places when project_root is absent (lines 406, 433, 1650, 1670, 1936, 2023, 2596, 3374, 3550, 3557 and store.py 118), so omitting it is the design the code half has; the writes are cli.py line 3755 (init stores str of the grandparent) and check.py line 656 (refuses a project_root that is not an absolute existing directory, the answer to amr-skills:W305), attach.project_path (expands a leading tilde), mirror.py line 56, payload.py line 152. DECIDE with the host in the card: omit (recommended: one fact, the queue path, names the root) or store a repo-relative dot. BUILD in a scratch extract: init omits the key, check accepts absent and still refuses a present non-absolute or non-existing value, a verb or the --check-fix path drops a stored value, payload and mirror print the derived root, tests for each, declared defects. LIMIT to record: this stops a NEW absolute project_root, not the 198 prose hits (evidence, next steps, standing rules), which want their own refusal at --evidence-append, --next and --add (scan-literal's pattern as a refusing check) as a second card.",
+      "evidence": "",
+      "issued_at": "2026-12-30T01:33:33Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W1607",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W4952",
+      "title": "inbound_asks.find_reader returns a tagged answer, Found or NotFound, in place of a str or None, as nemik_refresh.find_reader does",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "file:hooks/src/mikemol/hooks/inbound_asks.py"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Host review of K6 (2026-12-29): find_reader's str-or-None return is a pre-existing maybe-result and W4947 gives it one more branch. nemik_refresh's Found | NotFound with a why is the model. READ inbound_asks.find_reader, its callers (build_context and the reader_knows_inbound path) and the three tests that assert None; BUILD a Found/NotFound pair naming the places looked at (beside the interpreter, the project venv, PATH), update the callers so the could-not-run line carries that why, tests and declared defects, ride after W4947 lands. Cite mtools:W4843 (find_reader order).",
+      "evidence": "",
+      "issued_at": "2026-12-30T01:33:40Z",
+      "minted_during": "interrupt",
+      "caused_by": "mtools:W4947",
       "last_worked": null,
       "ticks_blocked": 0
     }
