@@ -41,7 +41,9 @@ Homepage = "https://github.com/mikemol/mtools"
 # ⚑ THE SAME THREE AS THE SIBLINGS, for the same reasons (see ratchet/pyproject.toml): mypy and
 # pytest are staged by the bazel mypy action, and `.githooks/pre-commit` refuses without ruff.
 # `mikemol-procrun` is a runtime dependency (W3645) and so comes with every dev install.
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ `mikemol-expect` (W4102), DEV-ONLY: the tests' assertion vocabulary, written by the assert-expect
+# verb; the one runtime dependency stays `mikemol-procrun`.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -56,6 +58,7 @@ environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -101,7 +104,7 @@ ignore = [
 fixture-parentheses = true
 
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.procrun"]
+known-third-party = ["mikemol.procrun", "mikemol.expect"]
 
 # ⚑⚑ COPIED FROM ratchet/pyproject.toml, which carries the P/F arms this pattern was measured by.
 # A TOML literal string: in a basic string `\.` is an invalid escape.
@@ -113,4 +116,5 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 [tool.ruff.lint.per-file-ignores]
 # ⚑ `gitlog` (W1934) asks git for the commit log through `procrun.capture` (W3645), so no module
 # carries a subprocess entry.
-"tests/*" = ["assert"]
+# ⚑ NO `tests/*` ENTRY: the tests state their checks through `mikemol.expect` (W4102), written by
+# the assert-expect verb, so the `assert` rule has nothing to fire on there (W4965, 1 counted to 0).

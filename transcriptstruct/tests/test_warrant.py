@@ -14,6 +14,8 @@ import io
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.transcriptstruct.cli import main
 from mikemol.transcriptstruct.records import parse_lines
 from mikemol.transcriptstruct.warrant import verify
@@ -46,42 +48,42 @@ LINES = [
 def test_a_genuine_human_record_holds_and_carries_its_line_and_stamp() -> None:
     """The control: the operator's own record is found, stamped, and kind human."""
     got = verify(parse_lines(LINES), HUMAN, claim="operator", line=1)
-    assert got.ok
-    assert (got.line, got.timestamp, got.kind) == (1, STAMP, "human")
+    needed(got.ok)
+    That((got.line, got.timestamp, got.kind)).equals((1, STAMP, "human"))
 
 
 def test_a_peer_message_claimed_as_the_operator_is_refused() -> None:
     """The forgery: it wears the user role, but its provenance is peer."""
     got = verify(parse_lines(LINES), PEER, claim="operator")
-    assert not got.ok
-    assert got.kind == "peer"
-    assert "not human" in got.reason
+    holds(not got.ok)
+    That(got.kind).equals("peer")
+    Having(got.reason).contains("not human")
 
 
 def test_the_same_peer_record_is_fine_when_no_operator_is_claimed() -> None:
     """The refusal is about the claim, not the record: an unclaimed peer citation holds."""
-    assert verify(parse_lines(LINES), PEER).ok
+    needed(verify(parse_lines(LINES), PEER).ok)
 
 
 def test_an_unknown_uuid_is_refused_by_name() -> None:
     """A uuid that names no record says so."""
     got = verify(parse_lines(LINES), "u-missing", claim="operator")
-    assert not got.ok
-    assert "u-missing" in got.reason
+    holds(not got.ok)
+    Having(got.reason).contains("u-missing")
 
 
 def test_a_right_uuid_on_the_wrong_line_is_refused() -> None:
     """The cited line must be the record's line."""
     got = verify(parse_lines(LINES), HUMAN, line=3)
-    assert not got.ok
-    assert "line 1, not line 3" in got.reason
+    holds(not got.ok)
+    Having(got.reason).contains("line 1, not line 3")
 
 
 def test_a_record_without_a_timestamp_is_refused() -> None:
     """The shape needs generatedAtTime, so a record without one cannot be cited."""
     got = verify(parse_lines(LINES), BARE)
-    assert not got.ok
-    assert "no timestamp" in got.reason
+    holds(not got.ok)
+    Having(got.reason).contains("no timestamp")
 
 
 def test_the_cli_verifies_a_citation_and_exits_one_on_a_forgery(tmp_path: Path) -> None:
@@ -89,9 +91,9 @@ def test_the_cli_verifies_a_citation_and_exits_one_on_a_forgery(tmp_path: Path) 
     path = tmp_path / "t.jsonl"
     path.write_text("\n".join(LINES) + "\n", encoding="utf-8")
     good, bad = io.StringIO(), io.StringIO()
-    assert main([str(path), "--verify", HUMAN, "--claim", "operator", "--line", "1"], good) == 0
-    assert cast("dict[str, object]", json.loads(good.getvalue()))["ok"] is True
-    assert main([str(path), "--verify", PEER, "--claim", "operator"], bad) == _REFUSED
+    That(main([str(path), "--verify", HUMAN, "--claim", "operator", "--line", "1"], good)).equals(0)
+    holds(cast("dict[str, object]", json.loads(good.getvalue()))["ok"] is True)
+    That(main([str(path), "--verify", PEER, "--claim", "operator"], bad)).equals(_REFUSED)
     forged = cast("dict[str, object]", json.loads(bad.getvalue()))
-    assert forged["ok"] is False
-    assert "not human" in str(forged["reason"])
+    holds(forged["ok"] is False)
+    Having(str(forged["reason"])).contains("not human")

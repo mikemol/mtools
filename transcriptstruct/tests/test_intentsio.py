@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 from typing import cast
 
+from mikemol.expect import That
+
 from mikemol.transcriptstruct import intents
 from mikemol.transcriptstruct.cli import main
 from mikemol.transcriptstruct.intents import Card, Trailer
@@ -38,13 +40,12 @@ def test_cards_are_read_with_status_and_stamp_and_a_bad_document_reads_as_none()
     ready: Doc = {"symbol": "W8", "status": "ready"}
     nameless: Doc = {"status": "ready"}
     doc = _queue(done, ready, nameless, "not a card")
-    assert cards_of(doc) == {
-        "W7": Card("done", "2026-10-30T10:00:00Z"),
-        "W8": Card("ready", ""),
-    }
-    assert cards_of("not json") == {}
-    assert cards_of('{"waypoints": 3}') == {}
-    assert cards_of("[1, 2]") == {}
+    That(cards_of(doc)).equals(
+        {"W7": Card("done", "2026-10-30T10:00:00Z"), "W8": Card("ready", "")}
+    )
+    That(cards_of("not json")).equals({})
+    That(cards_of('{"waypoints": 3}')).equals({})
+    That(cards_of("[1, 2]")).equals({})
 
 
 def test_trailers_are_read_per_record_and_prose_and_torn_records_are_not_trailers() -> None:
@@ -52,12 +53,14 @@ def test_trailers_are_read_per_record_and_prose_and_torn_records_are_not_trailer
     new = f"bbb{_US}2026-10-30T12:00:00Z{_US}subject\n\nWaypoint: W1\nWaypoint: W2\n{_RS}"
     old = f"aaa{_US}2026-10-29T08:00:00Z{_US}says Waypoint: W9 inline\n\nWaypoint: W1\n{_RS}"
     torn = f"ccc{_US}2026-10-28T08:00:00Z{_RS}"
-    assert trailers_of(new + old + torn) == [
-        Trailer("W1", "2026-10-30T12:00:00Z"),
-        Trailer("W2", "2026-10-30T12:00:00Z"),
-        Trailer("W1", "2026-10-29T08:00:00Z"),
-    ]
-    assert trailers_of("") == []
+    That(trailers_of(new + old + torn)).equals(
+        [
+            Trailer("W1", "2026-10-30T12:00:00Z"),
+            Trailer("W2", "2026-10-30T12:00:00Z"),
+            Trailer("W1", "2026-10-29T08:00:00Z"),
+        ]
+    )
+    That(trailers_of("")).equals([])
 
 
 def test_the_command_prints_each_intents_outcome_and_how_many_diverged(tmp_path: Path) -> None:
@@ -78,8 +81,8 @@ def test_the_command_prints_each_intents_outcome_and_how_many_diverged(tmp_path:
     log.write_text(f"aaa{_US}2026-10-30T09:00:00Z{_US}x\n\nWaypoint: W7\n{_RS}", encoding="utf-8")
     out = io.StringIO()
     args = [str(transcript), "--intents", "--queue", str(queue), "--git-log", str(log)]
-    assert main([*args, "--bound", "2026-10-30T12:00:00Z"], out) == 0
+    That(main([*args, "--bound", "2026-10-30T12:00:00Z"], out)).equals(0)
     *rows, count = out.getvalue().splitlines()
     states = [cast("Doc", json.loads(r))["state"] for r in rows]
-    assert states == [intents.LANDED, intents.MISSED]
-    assert count == "# 2 intent(s), 1 diverged"
+    That(states).equals([intents.LANDED, intents.MISSED])
+    That(count).equals("# 2 intent(s), 1 diverged")

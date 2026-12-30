@@ -16,6 +16,8 @@ import io
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, needed
+
 from mikemol.transcriptstruct.cli import main
 from mikemol.transcriptstruct.rulings import SEEN_SUFFIX, append, harvest_tree, known, transcripts
 
@@ -49,8 +51,8 @@ def test_a_ledger_line_with_a_line_separator_in_its_text_is_read_whole(tmp_path:
     """What `append` wrote with a raw separator, `known` reads back as one IRI (W1864)."""
     ledger = tmp_path / "rulings.jsonl"
     entity: dict[str, object] = {"@id": "file:///t.jsonl#odd", "x": f"a{chr(0x2028)}b{chr(0x85)}c"}
-    assert append(ledger, [entity]) == 1
-    assert known(ledger) == {"file:///t.jsonl#odd"}
+    That(append(ledger, [entity])).equals(1)
+    That(known(ledger)).equals({"file:///t.jsonl#odd"})
 
 
 def test_a_second_harvest_of_the_same_tree_adds_nothing_and_reads_nothing(tmp_path: Path) -> None:
@@ -58,11 +60,11 @@ def test_a_second_harvest_of_the_same_tree_adds_nothing_and_reads_nothing(tmp_pa
     _transcript(tmp_path, "a.jsonl", _line("u1", "first ruling"))
     ledger = tmp_path / "rulings.jsonl"
     first = harvest_tree(tmp_path / "proj", ledger)
-    assert (first.read, first.spared, first.added) == (1, 0, 1)
+    That((first.read, first.spared, first.added)).equals((1, 0, 1))
     before = ledger.read_text(encoding="utf-8")
     second = harvest_tree(tmp_path / "proj", ledger)
-    assert (second.read, second.spared, second.added) == (0, 1, 0)
-    assert ledger.read_text(encoding="utf-8") == before
+    That((second.read, second.spared, second.added)).equals((0, 1, 0))
+    That(ledger.read_text(encoding="utf-8")).equals(before)
 
 
 def test_a_transcript_that_grew_adds_only_its_new_utterance(tmp_path: Path) -> None:
@@ -73,9 +75,9 @@ def test_a_transcript_that_grew_adds_only_its_new_utterance(tmp_path: Path) -> N
     old = ledger.read_text(encoding="utf-8")
     path.write_text(path.read_text(encoding="utf-8") + _line("u2", "second ruling") + "\n", "utf-8")
     grown = harvest_tree(tmp_path / "proj", ledger)
-    assert grown.added == 1
-    assert ledger.read_text(encoding="utf-8").startswith(old)
-    assert len(known(ledger)) == _TWO
+    That(grown.added).equals(1)
+    needed(ledger.read_text(encoding="utf-8").startswith(old))
+    That(len(known(ledger))).equals(_TWO)
 
 
 def test_deleting_the_spare_record_costs_a_slow_run_and_loses_nothing(tmp_path: Path) -> None:
@@ -85,7 +87,7 @@ def test_deleting_the_spare_record_costs_a_slow_run_and_loses_nothing(tmp_path: 
     harvest_tree(tmp_path / "proj", ledger)
     ledger.with_name(ledger.name + SEEN_SUFFIX).unlink()
     again = harvest_tree(tmp_path / "proj", ledger)
-    assert (again.read, again.added) == (1, 0)
+    That((again.read, again.added)).equals((1, 0))
 
 
 def test_append_skips_a_known_iri_and_the_walk_lists_transcripts_in_path_order(
@@ -94,12 +96,12 @@ def test_append_skips_a_known_iri_and_the_walk_lists_transcripts_in_path_order(
     """Direct: a repeated entity is refused; the walk lists only `.jsonl` files, sorted."""
     ledger = tmp_path / "rulings.jsonl"
     entity: dict[str, object] = {"@id": "file:///x.jsonl#u1"}
-    assert append(ledger, [entity]) == 1
-    assert append(ledger, [entity]) == 0
+    That(append(ledger, [entity])).equals(1)
+    That(append(ledger, [entity])).equals(0)
     second = _transcript(tmp_path, "b.jsonl", _line("u1", "ruling"))
     first = _transcript(tmp_path, "a.jsonl", _line("u2", "ruling"))
     (tmp_path / "proj" / "notes.txt").write_text("not a transcript", encoding="utf-8")
-    assert transcripts(tmp_path / "proj") == [first, second]
+    That(transcripts(tmp_path / "proj")).equals([first, second])
 
 
 def test_the_cli_walks_a_tree_into_a_ledger_and_reports_its_counts(tmp_path: Path) -> None:
@@ -107,8 +109,7 @@ def test_the_cli_walks_a_tree_into_a_ledger_and_reports_its_counts(tmp_path: Pat
     _transcript(tmp_path, "a.jsonl", _line("u1", "first ruling"))
     ledger = tmp_path / "rulings.jsonl"
     out = io.StringIO()
-    assert main([str(tmp_path / "proj"), "--harvest-tree", str(ledger)], out) == 0
-    assert (
-        out.getvalue()
-        == "# read 1 file(s), spared 0, added 1 line(s), 0 human utterance(s) uncitable\n"
+    That(main([str(tmp_path / "proj"), "--harvest-tree", str(ledger)], out)).equals(0)
+    That(out.getvalue()).equals(
+        "# read 1 file(s), spared 0, added 1 line(s), 0 human utterance(s) uncitable\n"
     )

@@ -18,6 +18,7 @@ import json
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.transcriptstruct import peerturns
 from mikemol.transcriptstruct.cli import main
@@ -65,7 +66,7 @@ def _idle(lines: list[str]) -> list[peerturns.IdleTurn]:
 def test_a_peer_turn_that_replies_then_stops_with_ready_cards_is_counted() -> None:
     """The red arm: peer message at line 1, reply, Stop block, and the turn's last record is 3."""
     lines = [_user(_PEER), _call("SendMessage"), _user(_STOP)]
-    assert _idle(lines) == [peerturns.IdleTurn(_FIRST, _THIRD)]
+    That(_idle(lines)).equals([peerturns.IdleTurn(_FIRST, _THIRD)])
 
 
 @pytest.mark.parametrize(
@@ -86,7 +87,7 @@ def test_a_peer_turn_that_replies_then_stops_with_ready_cards_is_counted() -> No
 )
 def test_work_after_the_reply_makes_the_turn_green(work: str) -> None:
     """A queue write (by any flag not a known reader), a commit and a file write each discharge."""
-    assert _idle([_user(_PEER), _call("SendMessage"), work, _user(_STOP)]) == []
+    That(_idle([_user(_PEER), _call("SendMessage"), work, _user(_STOP)])).equals([])
 
 
 @pytest.mark.parametrize(
@@ -103,34 +104,34 @@ def test_work_after_the_reply_makes_the_turn_green(work: str) -> None:
 def test_a_read_only_call_or_a_mere_mention_is_not_work(command: str) -> None:
     """Showing a card changes nothing, and a command that only names a tool is not a call of it."""
     lines = [_user(_PEER), _call("SendMessage"), _call("Bash", command), _user(_STOP)]
-    assert _idle(lines) == [peerturns.IdleTurn(_FIRST, _FOURTH)]
+    That(_idle(lines)).equals([peerturns.IdleTurn(_FIRST, _FOURTH)])
 
 
 def test_work_before_the_reply_does_not_discharge_the_turn() -> None:
     """The question is what the turn did once it had answered."""
     lines = [_user(_PEER), _call("Write"), _call("SendMessage"), _user(_STOP)]
-    assert _idle(lines) == [peerturns.IdleTurn(_FIRST, _FOURTH)]
+    That(_idle(lines)).equals([peerturns.IdleTurn(_FIRST, _FOURTH)])
 
 
 def test_a_turn_the_stop_hook_never_blocked_is_not_counted() -> None:
     """Nothing in the transcript says cards were ready, so a reply alone is not an idle end."""
-    assert _idle([_user(_PEER), _call("SendMessage")]) == []
+    That(_idle([_user(_PEER), _call("SendMessage")])).equals([])
 
 
 def test_a_peer_turn_with_no_reply_is_not_counted() -> None:
     """The habit is answering and stopping: a turn that never replied is some other failure."""
-    assert _idle([_user(_PEER), _call("Bash", _SHOW), _user(_STOP)]) == []
+    That(_idle([_user(_PEER), _call("Bash", _SHOW), _user(_STOP)])).equals([])
 
 
 def test_a_turn_woken_by_a_human_is_not_judged() -> None:
     """Only a peer wake is the habit this counts."""
-    assert _idle([_user(_HUMAN), _call("SendMessage"), _user(_STOP)]) == []
+    That(_idle([_user(_HUMAN), _call("SendMessage"), _user(_STOP)])).equals([])
 
 
 def test_a_subagents_work_is_not_the_turns() -> None:
     """A sidechain write after the reply leaves the main turn idle."""
     lines = [_user(_PEER), _call("SendMessage"), _call("Write", sidechain=True), _user(_STOP)]
-    assert _idle(lines) == [peerturns.IdleTurn(_FIRST, _FOURTH)]
+    That(_idle(lines)).equals([peerturns.IdleTurn(_FIRST, _FOURTH)])
 
 
 def test_each_peer_turn_is_judged_alone_in_transcript_order() -> None:
@@ -144,7 +145,7 @@ def test_each_peer_turn_is_judged_alone_in_transcript_order() -> None:
         _call("Write"),
         _user(_STOP),
     ]
-    assert _idle(lines) == [peerturns.IdleTurn(_FIRST, _THIRD)]
+    That(_idle(lines)).equals([peerturns.IdleTurn(_FIRST, _THIRD)])
 
 
 def test_the_idle_peer_turns_mode_prints_one_line_per_turn_and_the_count(tmp_path: Path) -> None:
@@ -152,8 +153,8 @@ def test_the_idle_peer_turns_mode_prints_one_line_per_turn_and_the_count(tmp_pat
     log = tmp_path / "t.jsonl"
     log.write_text("\n".join([_user(_PEER), _call("SendMessage"), _user(_STOP)]), encoding="utf-8")
     out = io.StringIO()
-    assert main([str(log), "--idle-peer-turns"], out) == 0
-    assert out.getvalue() == '{"peer_line": 1, "end_line": 3}\n# 1 idle peer turn(s)\n'
+    That(main([str(log), "--idle-peer-turns"], out)).equals(0)
+    That(out.getvalue()).equals('{"peer_line": 1, "end_line": 3}\n# 1 idle peer turn(s)\n')
 
 
 def test_the_idle_peer_turns_mode_with_none_prints_only_the_count(tmp_path: Path) -> None:
@@ -161,5 +162,5 @@ def test_the_idle_peer_turns_mode_with_none_prints_only_the_count(tmp_path: Path
     log = tmp_path / "t.jsonl"
     log.write_text("\n".join([_user(_HUMAN), _call("SendMessage")]), encoding="utf-8")
     out = io.StringIO()
-    assert main([str(log), "--idle-peer-turns"], out) == 0
-    assert out.getvalue() == "# 0 idle peer turn(s)\n"
+    That(main([str(log), "--idle-peer-turns"], out)).equals(0)
+    That(out.getvalue()).equals("# 0 idle peer turn(s)\n")

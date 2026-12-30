@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 
+from mikemol.expect import Having, That
+
 from mikemol.transcriptstruct.provenance import Provenance, classify
 from mikemol.transcriptstruct.records import parse_line
 
@@ -44,25 +46,27 @@ def _queued(origin: str | None, prompt: str) -> str:
 
 def test_plain_user_prose_is_human() -> None:
     """Text the operator typed, with nothing wrapped around it, is `human`."""
-    assert classify(parse_line(_user("drain the tier"), 1)) == Provenance("human", "drain the tier")
+    That(classify(parse_line(_user("drain the tier"), 1))).equals(
+        Provenance("human", "drain the tier")
+    )
 
 
 def test_a_system_reminder_is_stripped_and_what_remains_is_human() -> None:
     """A reminder injected around the operator's words is removed; the words stay `human`."""
     text = "<system-reminder>be careful</system-reminder>go ahead"
-    assert classify(parse_line(_user(text), 1)) == Provenance("human", "go ahead")
+    That(classify(parse_line(_user(text), 1))).equals(Provenance("human", "go ahead"))
 
 
 def test_text_that_is_only_harness_plumbing_is_harness() -> None:
     """A task notification alone leaves nothing typed: `harness`, with no text to search."""
     text = "<task-notification><task-id>x</task-id><status>done</status></task-notification>"
-    assert classify(parse_line(_user(text), 1)) == Provenance("harness", "")
+    That(classify(parse_line(_user(text), 1))).equals(Provenance("harness", ""))
 
 
 def test_tool_output_wearing_the_user_role_is_tool_result() -> None:
     """User-role content made only of tool_result blocks is `tool_result`, never the operator."""
     content = [{"type": "tool_result", "content": "ls output"}]
-    assert classify(parse_line(_user(content), 1)).kind == "tool_result"
+    That(classify(parse_line(_user(content), 1)).kind).equals("tool_result")
 
 
 _ANSWER = 'Your questions have been answered: "May it?"="No, shard finer only". Continue.'
@@ -95,10 +99,10 @@ def test_an_answered_question_is_the_operator_speaking_and_only_the_answers_are_
         "answers": {"Shall the zebra be ruled?": "No, shard finer only", "Which?": ["a", " b "]},
     }
     found = classify(parse_line(_answered(result), 1))
-    assert found == Provenance("human", "No, shard finer only\na\nb")
-    assert "zebra" not in found.text
+    That(found).equals(Provenance("human", "No, shard finer only\na\nb"))
+    Having(found.text).lacks("zebra")
     plain = [{"type": "tool_result", "content": _ANSWER, "tool_use_id": "t1"}]
-    assert classify(parse_line(_user(plain), 1)).kind == "tool_result"
+    That(classify(parse_line(_user(plain), 1)).kind).equals("tool_result")
 
 
 def test_a_tool_use_result_with_no_answered_question_or_no_answer_stays_tool_result() -> None:
@@ -117,13 +121,13 @@ def test_a_tool_use_result_with_no_answered_question_or_no_answer_stays_tool_res
         {**ask, "answers": {"Q?": 3}},
     ]
     for result in [*results, None]:
-        assert classify(parse_line(_answered(result), 1)).kind == "tool_result"
+        That(classify(parse_line(_answered(result), 1)).kind).equals("tool_result")
 
 
 def test_a_compaction_summary_is_its_own_kind() -> None:
     """An isCompactSummary envelope is `compact_summary`: a gloss, not the operator speaking."""
     line = _user("summary of earlier turns", isCompactSummary=True)
-    assert classify(parse_line(line, 1)).kind == "compact_summary"
+    That(classify(parse_line(line, 1)).kind).equals("compact_summary")
 
 
 def test_a_queued_attachment_takes_its_nested_origin() -> None:
@@ -132,24 +136,24 @@ def test_a_queued_attachment_takes_its_nested_origin() -> None:
     ⚑ Measured on a real transcript, 287 queued commands carried an origin and the old reader
     judged 0 of them human, so an operator's mid-turn directive did not exist to a search.
     """
-    assert classify(parse_line(_queued("human", "stop"), 1)) == Provenance("human", "stop")
-    assert classify(parse_line(_queued("peer", "hello"), 1)) == Provenance("peer", "hello")
+    That(classify(parse_line(_queued("human", "stop"), 1))).equals(Provenance("human", "stop"))
+    That(classify(parse_line(_queued("peer", "hello"), 1))).equals(Provenance("peer", "hello"))
 
 
 def test_an_attachment_without_an_origin_is_harness() -> None:
     """A queued attachment with no origin was put there by the harness itself."""
-    assert classify(parse_line(_queued(None, "resume"), 1)).kind == "harness"
+    That(classify(parse_line(_queued(None, "resume"), 1)).kind).equals("harness")
 
 
 def test_an_unlisted_origin_kind_is_unknown_not_human() -> None:
     """An origin kind this module does not know is `unknown`: guessing `human` would over-count."""
-    assert classify(parse_line(_queued("robot", "x"), 1)).kind == "unknown"
+    That(classify(parse_line(_queued("robot", "x"), 1)).kind).equals("unknown")
 
 
 def test_a_cross_session_message_in_user_text_is_peer() -> None:
     """A `<cross-session-message>` wrapper as user text is another session speaking: `peer`."""
     text = '<cross-session-message from="s">hi</cross-session-message>'
-    assert classify(parse_line(_user(text), 1)).kind == "peer"
+    That(classify(parse_line(_user(text), 1)).kind).equals("peer")
 
 
 def test_a_declared_scheduled_prefix_is_scheduled_and_undeclared_stays_human() -> None:
@@ -159,11 +163,11 @@ def test_a_declared_scheduled_prefix_is_scheduled_and_undeclared_stays_human() -
     `scheduled`; undeclared, it is `human`, which is the old behaviour and is not guessed away.
     """
     record = parse_line(_user(f"{_TICK} run one tick"), 1)
-    assert classify(record, scheduled=[_TICK]).kind == "scheduled"
-    assert classify(record).kind == "human"
+    That(classify(record, scheduled=[_TICK]).kind).equals("scheduled")
+    That(classify(record).kind).equals("human")
 
 
 def test_unknown_and_malformed_lines_are_unknown() -> None:
     """A record stage 1 could not decode has no speaker: `unknown`, never dropped."""
-    assert classify(parse_line('{"type": "summary"}', 1)).kind == "unknown"
-    assert classify(parse_line("{not json", 1)).kind == "unknown"
+    That(classify(parse_line('{"type": "summary"}', 1)).kind).equals("unknown")
+    That(classify(parse_line("{not json", 1)).kind).equals("unknown")

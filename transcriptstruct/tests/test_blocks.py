@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 
+from mikemol.expect import Having, That, holds, instance, needed
+
 from mikemol.transcriptstruct.blocks import Block, blocks
 from mikemol.transcriptstruct.records import AssistantRecord, parse_line
 from mikemol.transcriptstruct.walk import strings
@@ -46,15 +48,17 @@ def _assistant(content: object) -> str:
 def test_a_string_content_is_one_text_block() -> None:
     """A bare string `content` is one decoded text block at `message.content`."""
     expected = (Block("text", "hello", _CONTENT, decoded=True),)
-    assert blocks(parse_line(_user("hello"), 1)) == expected
+    That(blocks(parse_line(_user("hello"), 1))).equals(expected)
 
 
 def test_text_and_thinking_blocks_decode_at_their_field_paths() -> None:
     """Typed text and thinking blocks decode to their text, at `[i].thinking` and `[i].text`."""
     content = [{"type": "thinking", "thinking": "t"}, {"type": "text", "text": "x"}]
-    assert blocks(parse_line(_assistant(content), 1)) == (
-        Block("thinking", "t", (*_CONTENT, 0, "thinking"), decoded=True),
-        Block("text", "x", (*_CONTENT, 1, "text"), decoded=True),
+    That(blocks(parse_line(_assistant(content), 1))).equals(
+        (
+            Block("thinking", "t", (*_CONTENT, 0, "thinking"), decoded=True),
+            Block("text", "x", (*_CONTENT, 1, "text"), decoded=True),
+        )
     )
 
 
@@ -63,8 +67,8 @@ def test_a_queued_command_prompt_decodes_as_content() -> None:
     attachment = {"type": "queued_command", "prompt": [{"type": "text", "text": "drain it"}]}
     envelope: dict[str, object] = {"type": "attachment", "message": None, "attachment": attachment}
     line = json.dumps(envelope)
-    assert blocks(parse_line(line, 1)) == (
-        Block("text", "drain it", ("attachment", "prompt", 0, "text"), decoded=True),
+    That(blocks(parse_line(line, 1))).equals(
+        (Block("text", "drain it", ("attachment", "prompt", 0, "text"), decoded=True),)
     )
 
 
@@ -77,42 +81,44 @@ def test_a_long_tool_use_input_is_not_truncated() -> None:
     tail = "the finding at the very end"
     content = [{"type": "tool_use", "input": {"command": "x" * _OLD_TOOL_USE_CAP + tail}}]
     (block,) = blocks(parse_line(_assistant(content), 1))
-    assert block.kind == "tool_use"
-    assert tail in block.text
+    That(block.kind).equals("tool_use")
+    Having(block.text).contains(tail)
 
 
 def test_an_unknown_block_is_kept_whole_and_marked_undecoded() -> None:
     """A block type nobody decodes is kept whole with `decoded=False`, not cut to 4,000."""
     big = "y" * (_OLD_UNKNOWN_CAP + 10)
     (block,) = blocks(parse_line(_user([{"type": "image_note", "note": big}]), 1))
-    assert block.kind == "image_note"
-    assert not block.decoded
-    assert big in block.text
+    That(block.kind).equals("image_note")
+    holds(not block.decoded)
+    Having(block.text).contains(big)
 
 
 def test_tool_result_text_sub_blocks_decode_and_others_are_undecoded() -> None:
     """A tool_result list decodes its text parts; an image part is undecoded."""
     parts = [{"type": "text", "text": "out"}, {"type": "image", "source": {}}]
     text, image = blocks(parse_line(_user([{"type": "tool_result", "content": parts}]), 1))
-    assert text == Block("tool_result", "out", (*_CONTENT, 0, "content", 0, "text"), decoded=True)
-    assert image.kind == "tool_result:image"
-    assert not image.decoded
+    That(text).equals(
+        Block("tool_result", "out", (*_CONTENT, 0, "content", 0, "text"), decoded=True)
+    )
+    That(image.kind).equals("tool_result:image")
+    holds(not image.decoded)
 
 
 def test_every_decoded_path_is_a_string_path_the_walk_finds() -> None:
     """Each decoded block's path is one of the walk's leaf paths, so a later stage can subtract."""
     content = [{"type": "text", "text": "a"}, {"type": "tool_result", "content": "b"}]
     record = parse_line(_assistant(content), 1)
-    assert isinstance(record, AssistantRecord)
+    record = instance(record, AssistantRecord)
     walked = {leaf.path for leaf in strings(record.raw)}
     decoded = [block for block in blocks(record) if block.decoded]
-    assert len(decoded) == len(content)
-    assert all(block.path in walked for block in decoded)
+    That(len(decoded)).equals(len(content))
+    needed(all(block.path in walked for block in decoded))
 
 
 def test_an_unknown_record_has_no_blocks() -> None:
     """A record this package does not decode yields no blocks; the walk still sees its strings."""
-    assert blocks(parse_line('{"type": "summary", "summary": "s"}', 1)) == ()
+    That(blocks(parse_line('{"type": "summary", "summary": "s"}', 1))).equals(())
 
 
 def test_a_tool_reference_decodes_to_its_tool_name() -> None:
@@ -125,7 +131,7 @@ def test_a_tool_reference_decodes_to_its_tool_name() -> None:
     parts = [{"type": "tool_reference", "tool_name": "CronCreate"}]
     (block,) = blocks(parse_line(_user([{"type": "tool_result", "content": parts}]), 1))
     where = (*_CONTENT, 0, "content", 0, "tool_name")
-    assert block == Block("tool_result:tool_reference", "CronCreate", where, decoded=True)
+    That(block).equals(Block("tool_result:tool_reference", "CronCreate", where, decoded=True))
 
 
 def _reference_beside_good(bad: dict[str, object]) -> tuple[Block, Block]:
@@ -144,18 +150,20 @@ def _reference_beside_good(bad: dict[str, object]) -> tuple[Block, Block]:
 def _assert_good_neighbour_decodes(good: Block) -> None:
     """Assert the well-formed neighbour decoded to its tool name, untouched by the bad part."""
     where = (*_CONTENT, 0, "content", 1, "tool_name")
-    assert good == Block("tool_result:tool_reference", "CronCreate", where, decoded=True)
+    That(good).equals(Block("tool_result:tool_reference", "CronCreate", where, decoded=True))
 
 
 def test_a_tool_reference_without_a_tool_name_is_undecoded_and_kept_whole() -> None:
     """A tool_reference with no `tool_name` is undecoded and keeps its whole JSON."""
     bad: dict[str, object] = {"type": "tool_reference", "other": "x"}
     first, good = _reference_beside_good(bad)
-    assert first == Block(
-        "tool_result:tool_reference",
-        json.dumps(bad),
-        (*_CONTENT, 0, "content", 0),
-        decoded=False,
+    That(first).equals(
+        Block(
+            "tool_result:tool_reference",
+            json.dumps(bad),
+            (*_CONTENT, 0, "content", 0),
+            decoded=False,
+        )
     )
     _assert_good_neighbour_decodes(good)
 
@@ -164,11 +172,13 @@ def test_a_tool_reference_with_a_numeric_tool_name_is_undecoded_and_kept_whole()
     """A tool_reference whose `tool_name` is a number is undecoded with its whole JSON."""
     bad: dict[str, object] = {"type": "tool_reference", "tool_name": 7}
     first, good = _reference_beside_good(bad)
-    assert first == Block(
-        "tool_result:tool_reference",
-        json.dumps(bad),
-        (*_CONTENT, 0, "content", 0),
-        decoded=False,
+    That(first).equals(
+        Block(
+            "tool_result:tool_reference",
+            json.dumps(bad),
+            (*_CONTENT, 0, "content", 0),
+            decoded=False,
+        )
     )
     _assert_good_neighbour_decodes(good)
 
@@ -182,5 +192,5 @@ def test_a_tool_reference_with_an_empty_tool_name_decodes_as_an_empty_string() -
     bad: dict[str, object] = {"type": "tool_reference", "tool_name": ""}
     first, good = _reference_beside_good(bad)
     where = (*_CONTENT, 0, "content", 0, "tool_name")
-    assert first == Block("tool_result:tool_reference", "", where, decoded=True)
+    That(first).equals(Block("tool_result:tool_reference", "", where, decoded=True))
     _assert_good_neighbour_decodes(good)

@@ -52,6 +52,7 @@ py_library(
         size = "small",
         deps = [
             ":transcriptstruct",
+            "//expect:expect",
             dev_requirement("pytest"),
         ],
         imports = ["src"],
@@ -144,6 +145,7 @@ py_binary(
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
         "//procrun:procrun",  # W3645: gitlog imports it, so mypy must resolve it
+        "//expect:expect",
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -179,7 +181,7 @@ venv_from_hub(
     python_version = "3.13.13",
     python_version_short = "3.13",
     # The dev venv also carries procrun (W3645), which gitlog imports, so the mutation gate does too.
-    srcs = glob(["src/mikemol/transcriptstruct/**"]) + ["//procrun:procrun"],
+    srcs = glob(["src/mikemol/transcriptstruct/**"]) + ["//procrun:procrun", "//expect:expect"],
 )
 
 # ⚑ W4352: THE THIRD-PARTY DEPENDENCIES AND procrun ONLY, for the per-site mutation targets under
@@ -192,7 +194,7 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    srcs = ["//procrun:procrun"],
+    srcs = ["//procrun:procrun", "//expect:expect"],
     visibility = ["//transcriptstruct/sites:__subpackages__"],
 )
 

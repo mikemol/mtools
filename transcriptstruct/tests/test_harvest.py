@@ -14,6 +14,8 @@ import io
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That, needed
+
 from mikemol.transcriptstruct.cli import main
 from mikemol.transcriptstruct.harvest import OPERATOR_AGENT, harvest
 from mikemol.transcriptstruct.records import parse_lines
@@ -55,22 +57,22 @@ LINES = [
 def test_only_the_operators_own_utterance_becomes_an_entity(tmp_path: Path) -> None:
     """The genuine line is harvested with its PROV-O parts; peer, harness and assistant are not."""
     found = harvest(parse_lines(LINES), tmp_path / "t.jsonl")
-    assert len(found.entities) == 1
+    That(len(found.entities)).equals(1)
     entity = found.entities[0]
-    assert str(entity["@id"]).endswith("/t.jsonl#h1")
-    assert entity["mtools:needle"] == "please drain the tier"
-    assert entity["mtools:line"] == 1
-    assert entity["mtools:session"] == "s-1"
+    needed(str(entity["@id"]).endswith("/t.jsonl#h1"))
+    That(entity["mtools:needle"]).equals("please drain the tier")
+    That(entity["mtools:line"]).equals(1)
+    That(entity["mtools:session"]).equals("s-1")
     agent = cast("dict[str, object]", entity["prov:wasAttributedTo"])
-    assert agent["@id"] == OPERATOR_AGENT
+    That(agent["@id"]).equals(OPERATOR_AGENT)
     stamp = cast("dict[str, object]", entity["prov:generatedAtTime"])
-    assert (stamp["@value"], stamp["@type"]) == (STAMP, "xsd:dateTime")
+    That((stamp["@value"], stamp["@type"])).equals((STAMP, "xsd:dateTime"))
 
 
 def test_a_human_utterance_with_no_uuid_is_counted_not_silently_dropped(tmp_path: Path) -> None:
     """The line cannot be cited, so it is no entity, but the count says it existed."""
     found = harvest(parse_lines(LINES), tmp_path / "t.jsonl")
-    assert found.uncitable == 1
+    That(found.uncitable).equals(1)
 
 
 def test_the_cli_prints_json_lines_then_the_denominator(tmp_path: Path) -> None:
@@ -78,8 +80,8 @@ def test_the_cli_prints_json_lines_then_the_denominator(tmp_path: Path) -> None:
     path = tmp_path / "t.jsonl"
     path.write_text("\n".join(LINES) + "\n", encoding="utf-8")
     out = io.StringIO()
-    assert main([str(path), "--harvest"], out) == 0
+    That(main([str(path), "--harvest"], out)).equals(0)
     lines = out.getvalue().splitlines()
     first = cast("dict[str, object]", json.loads(lines[0]))
-    assert first["mtools:needle"] == "please drain the tier"
-    assert lines[-1] == "# 1 entity(ies), 1 human utterance(s) uncitable"
+    That(first["mtools:needle"]).equals("please drain the tier")
+    That(lines[-1]).equals("# 1 entity(ies), 1 human utterance(s) uncitable")

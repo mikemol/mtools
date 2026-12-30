@@ -13,6 +13,7 @@ import json
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.transcriptstruct.cli import main
 
@@ -69,7 +70,7 @@ def _run(*argv: str) -> list[str]:
 
     """
     out = io.StringIO()
-    assert main(list(argv), out=out) == 0
+    That(main(list(argv), out=out)).equals(0)
     return out.getvalue().splitlines()
 
 
@@ -81,30 +82,29 @@ def test_an_unknown_flag_is_refused_not_ignored(tmp_path: Path) -> None:
     """
     with pytest.raises(SystemExit) as refused:
         main([str(_transcript(tmp_path)), "--timestamps"], out=io.StringIO())
-    assert refused.value.code == _USAGE_ERROR
+    That(refused.value.code).equals(_USAGE_ERROR)
 
 
 def test_the_bare_invocation_is_the_stats_read(tmp_path: Path) -> None:
     """With no mode, the CLI prints one JSON line of population counts, never a dump."""
     (line,) = _run(str(_transcript(tmp_path)))
     counts = _object(line)
-    assert (counts["total"], counts["malformed"]) == (3, 1)
+    That((counts["total"], counts["malformed"])).equals((3, 1))
 
 
 def test_human_search_prints_hits_and_the_denominator_line(tmp_path: Path) -> None:
     """`--human` finds the operator's words, not the reminder, and ends with its n-of-m line."""
     *hits, footer = _run(str(_transcript(tmp_path)), "--human", "drain")
-    assert [_object(hit)["line"] for hit in hits] == [1]
-    assert footer == "# 1 hit(s) in 2 searched of 3 record(s), 1 malformed"
+    That([_object(hit)["line"] for hit in hits]).equals([1])
+    That(footer).equals("# 1 hit(s) in 2 searched of 3 record(s), 1 malformed")
 
 
 def test_extract_prints_null_for_a_missing_line(tmp_path: Path) -> None:
     """`--extract` prints every requested line, with null blocks where no record exists."""
     printed = [_object(line) for line in _run(str(_transcript(tmp_path)), "--extract", "1", "9")]
-    assert [(entry["line"], entry["blocks"] is None) for entry in printed] == [
-        (1, False),
-        (9, True),
-    ]
+    That([(entry["line"], entry["blocks"] is None) for entry in printed]).equals(
+        [(1, False), (9, True)]
+    )
 
 
 def _tool(command: str) -> str:
@@ -134,11 +134,11 @@ def test_since_last_starts_after_the_last_matching_tool_use(tmp_path: Path) -> N
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     grep = ("--grep", "about [0-9]{2}:[0-9]", "--kinds", "tool_use")
     *every, _ = _run(str(path), *grep)
-    assert [_object(hit)["line"] for hit in every] == [2, 4]
+    That([_object(hit)["line"] for hit in every]).equals([2, 4])
     *since, _ = _run(str(path), "--since-last", "--tick-close github-42", *grep)
-    assert [_object(hit)["line"] for hit in since] == [4]
+    That([_object(hit)["line"] for hit in since]).equals([4])
     *none, _ = _run(str(path), "--since-last", "no such close", *grep)
-    assert [_object(hit)["line"] for hit in none] == [2, 4]
+    That([_object(hit)["line"] for hit in none]).equals([2, 4])
 
 
 def test_since_last_nth_skips_the_probes_own_record_that_matches_its_regex(tmp_path: Path) -> None:
@@ -158,17 +158,17 @@ def test_since_last_nth_skips_the_probes_own_record_that_matches_its_regex(tmp_p
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     grep = ("--grep", "about [0-9]{2}:[0-9]", "--kinds", "tool_use")
     *last, _ = _run(str(path), "--since-last", "tick-open", *grep)
-    assert [_object(hit)["line"] for hit in last] == []
+    That([_object(hit)["line"] for hit in last]).equals([])
     *second, _ = _run(str(path), "--since-last", "tick-open", "--nth", "2", *grep)
-    assert [_object(hit)["line"] for hit in second] == [4]
+    That([_object(hit)["line"] for hit in second]).equals([4])
     *third, _ = _run(str(path), "--since-last", "tick-open", "--nth", "3", *grep)
-    assert [_object(hit)["line"] for hit in third] == [2, 4]
+    That([_object(hit)["line"] for hit in third]).equals([2, 4])
     *beyond, _ = _run(str(path), "--since-last", "tick-open", "--nth", "9", *grep)
-    assert [_object(hit)["line"] for hit in beyond] == [2, 4]
+    That([_object(hit)["line"] for hit in beyond]).equals([2, 4])
 
 
 def test_raw_prints_whole_records_of_a_type(tmp_path: Path) -> None:
     """`--raw user` prints each user record whole, then the denominator line."""
     *hits, footer = _run(str(_transcript(tmp_path)), "--raw", "user")
-    assert [_object(hit)["kind"] for hit in hits] == ["user", "user"]
-    assert footer == "# 2 hit(s) in 2 searched of 3 record(s), 1 malformed"
+    That([_object(hit)["kind"] for hit in hits]).equals(["user", "user"])
+    That(footer).equals("# 2 hit(s) in 2 searched of 3 record(s), 1 malformed")

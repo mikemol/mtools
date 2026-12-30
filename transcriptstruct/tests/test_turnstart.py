@@ -13,6 +13,8 @@ import io
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That, present
+
 from mikemol.transcriptstruct import turnstart
 from mikemol.transcriptstruct.cli import main
 from mikemol.transcriptstruct.records import parse_lines
@@ -45,7 +47,7 @@ def test_the_turn_begins_at_the_last_prompt_not_at_a_tool_result_after_it() -> N
         _user("a task-notification arrived", "2026-10-24T11:00:00Z"),
         _user("ok", "2026-10-24T11:05:00Z", result=True),
     )
-    assert found == turnstart.TurnStart(_TWO, "2026-10-24T11:00:00Z", 0)
+    That(found).equals(turnstart.TurnStart(_TWO, "2026-10-24T11:00:00Z", 0))
 
 
 def test_each_stop_block_after_the_start_is_counted_and_a_new_turn_resets_the_count() -> None:
@@ -56,21 +58,21 @@ def test_each_stop_block_after_the_start_is_counted_and_a_new_turn_resets_the_co
         _user("Stop hook feedback: work W9", "2026-10-24T11:02:00Z"),
     ]
     found = _start(*blocked)
-    assert found is not None
-    assert found.blocks == _TWO
+    found = present(found)
+    That(found.blocks).equals(_TWO)
     again = _start(*blocked, _user("a fresh prompt", "2026-10-24T12:00:00Z"))
-    assert again is not None
-    assert (again.at, again.blocks) == ("2026-10-24T12:00:00Z", 0)
+    again = present(again)
+    That((again.at, again.blocks)).equals(("2026-10-24T12:00:00Z", 0))
 
 
 def test_no_turn_starting_record_answers_none_and_the_command_prints_null(tmp_path: Path) -> None:
     """A transcript of only tool results has no start: never a guessed time."""
-    assert _start(_user("ok", "2026-10-24T11:05:00Z", result=True)) is None
+    That(_start(_user("ok", "2026-10-24T11:05:00Z", result=True))).is_same(None)
     log = tmp_path / "t.jsonl"
     log.write_text(_user("ok", "2026-10-24T11:05:00Z", result=True) + "\n", encoding="utf-8")
     out = io.StringIO()
-    assert main([str(log), "--turn-start"], out) == 0
-    assert out.getvalue() == "null\n"
+    That(main([str(log), "--turn-start"], out)).equals(0)
+    That(out.getvalue()).equals("null\n")
 
 
 def test_the_command_prints_the_start_and_its_blocks_as_one_json_line(tmp_path: Path) -> None:
@@ -79,6 +81,6 @@ def test_the_command_prints_the_start_and_its_blocks_as_one_json_line(tmp_path: 
     rows = [_user("a prompt", "2026-10-24T11:00:00Z"), _user("Stop hook x", "2026-10-24T11:01:00Z")]
     log.write_text("\n".join(rows) + "\n", encoding="utf-8")
     out = io.StringIO()
-    assert main([str(log), "--turn-start"], out) == 0
+    That(main([str(log), "--turn-start"], out)).equals(0)
     said = cast("dict[str, object]", json.loads(out.getvalue()))
-    assert said == {"line": 1, "at": "2026-10-24T11:00:00Z", "blocks": 1}
+    That(said).equals({"line": 1, "at": "2026-10-24T11:00:00Z", "blocks": 1})

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import NoReturn, cast
 
 import pytest
+from mikemol.expect import Having, That
 from mikemol.procrun.proc import TimeoutExpired
 
 from mikemol.transcriptstruct import cli, gitlog, intents
@@ -30,15 +31,15 @@ def test_the_question_names_the_repo_utc_iso_stamps_and_the_trailer_records(
 ) -> None:
     """The argv holds the repository and the format; the environment is UTC."""
     argv = gitlog.command("/usr/bin/git", tmp_path)
-    assert argv[:3] == ["/usr/bin/git", "-C", str(tmp_path)]
-    assert "--format=%H%x1f%cd%x1f%B%x1e" in argv
-    assert "--date=format-local:%Y-%m-%dT%H:%M:%SZ" in argv
-    assert gitlog.child_env()["TZ"] == "UTC"
+    That(argv[:3]).equals(["/usr/bin/git", "-C", str(tmp_path)])
+    Having(argv).contains("--format=%H%x1f%cd%x1f%B%x1e")
+    Having(argv).contains("--date=format-local:%Y-%m-%dT%H:%M:%SZ")
+    That(gitlog.child_env()["TZ"]).equals("UTC")
 
 
 def test_a_path_that_is_no_repository_reads_as_no_log(tmp_path: Path) -> None:
     """Asking git about a path that is no repository gives None, never a partial log."""
-    assert gitlog.read(tmp_path / "absent") is None
+    That(gitlog.read(tmp_path / "absent")).is_same(None)
 
 
 @pytest.mark.parametrize(
@@ -61,8 +62,8 @@ def test_a_git_that_cannot_run_or_outlasts_its_limit_reads_as_no_log(
 
     monkeypatch.setattr(shutil, "which", found)
     monkeypatch.setattr(gitlog, "capture", broken)
-    assert gitlog.read(tmp_path) is None
-    assert len(calls) == _ONE_CALL
+    That(gitlog.read(tmp_path)).is_same(None)
+    That(len(calls)).equals(_ONE_CALL)
 
 
 def _state_of(text: str) -> object:
@@ -100,12 +101,12 @@ def test_git_repo_feeds_the_intents_mode_and_a_log_file_wins_over_it(
     queue.write_text(json.dumps(doc), encoding="utf-8")
     args = [str(transcript), "--intents", "--queue", str(queue), "--bound", "2026-10-30T12:00:00Z"]
     out = io.StringIO()
-    assert cli.main([*args, "--git-repo", str(tmp_path)], out) == 0
-    assert asked == [tmp_path]
-    assert _state_of(out.getvalue()) == intents.LANDED
+    That(cli.main([*args, "--git-repo", str(tmp_path)], out)).equals(0)
+    That(asked).equals([tmp_path])
+    That(_state_of(out.getvalue())).equals(intents.LANDED)
     empty = tmp_path / "empty.log"
     empty.write_text("", encoding="utf-8")
     out = io.StringIO()
-    assert cli.main([*args, "--git-repo", str(tmp_path), "--git-log", str(empty)], out) == 0
-    assert asked == [tmp_path]
-    assert _state_of(out.getvalue()) == intents.MISSED
+    That(cli.main([*args, "--git-repo", str(tmp_path), "--git-log", str(empty)], out)).equals(0)
+    That(asked).equals([tmp_path])
+    That(_state_of(out.getvalue())).equals(intents.MISSED)

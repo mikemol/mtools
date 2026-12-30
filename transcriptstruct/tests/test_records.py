@@ -12,6 +12,8 @@ import json
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, instance, needed
+
 from mikemol.transcriptstruct import records
 from mikemol.transcriptstruct.records import (
     AssistantRecord,
@@ -69,17 +71,17 @@ def _queued(prompt: object, origin: object) -> dict[str, object]:
 def test_shape1_a_queued_command_with_null_message_is_an_attachment_record() -> None:
     """Shape 1: an attachment with `message: null` decodes, and its prompt text is kept."""
     rec = parse_line(_line(_queued(_DIRECTIVE, {"kind": "human"})), _ATTACHMENT_AT)
-    assert isinstance(rec, AttachmentRecord)
-    assert rec.line == _ATTACHMENT_AT
-    assert rec.attachment_type == "queued_command"
-    assert rec.prompt == _DIRECTIVE
+    rec = instance(rec, AttachmentRecord)
+    That(rec.line).equals(_ATTACHMENT_AT)
+    That(rec.attachment_type).equals("queued_command")
+    That(rec.prompt).equals(_DIRECTIVE)
 
 
 def test_shape2_origin_is_read_where_it_is_nested() -> None:
     """Shape 2: `origin.kind` is read from inside `attachment`, where the harness puts it."""
     rec = parse_line(_line(_queued(_PEER, {"kind": "peer"})), 1)
-    assert isinstance(rec, AttachmentRecord)
-    assert rec.origin_kind == "peer"
+    rec = instance(rec, AttachmentRecord)
+    That(rec.origin_kind).equals("peer")
 
 
 def test_shape2_a_top_level_origin_is_not_mistaken_for_the_nested_one() -> None:
@@ -87,25 +89,25 @@ def test_shape2_a_top_level_origin_is_not_mistaken_for_the_nested_one() -> None:
     env = _queued(_DIRECTIVE, None)
     env["origin"] = {"kind": "human"}
     rec = parse_line(_line(env), 1)
-    assert isinstance(rec, AttachmentRecord)
-    assert rec.origin_kind is None
+    rec = instance(rec, AttachmentRecord)
+    That(rec.origin_kind).is_same(None)
 
 
 def test_shape3_a_list_prompt_decodes_to_its_blocks() -> None:
     """Shape 3: a LIST prompt is kept as its blocks, so the text is content, not a dict repr."""
     blocks = [{"type": "text", "text": _DIRECTIVE}]
     rec = parse_line(_line(_queued(blocks, {"kind": "human"})), 1)
-    assert isinstance(rec, AttachmentRecord)
-    assert rec.prompt == ({"type": "text", "text": _DIRECTIVE},)
+    rec = instance(rec, AttachmentRecord)
+    That(rec.prompt).equals(({"type": "text", "text": _DIRECTIVE},))
 
 
 def test_an_attachment_without_a_prompt_decodes_with_prompt_none() -> None:
     """An attachment of another kind, with no prompt, still decodes rather than vanishing."""
     env: dict[str, object] = {"type": "attachment", "attachment": {"type": "hook_output"}}
     rec = parse_line(_line(env), 1)
-    assert isinstance(rec, AttachmentRecord)
-    assert rec.prompt is None
-    assert rec.attachment_type == "hook_output"
+    rec = instance(rec, AttachmentRecord)
+    That(rec.prompt).is_same(None)
+    That(rec.attachment_type).equals("hook_output")
 
 
 def test_a_user_record_keeps_tool_result_blocks_as_content() -> None:
@@ -113,8 +115,8 @@ def test_a_user_record_keeps_tool_result_blocks_as_content() -> None:
     block = {"type": "tool_result", "tool_use_id": "t1", "content": "ok"}
     env: dict[str, object] = {"type": "user", "message": {"role": "user", "content": [block]}}
     rec = parse_line(_line(env), 1)
-    assert isinstance(rec, UserRecord)
-    assert rec.content == (block,)
+    rec = instance(rec, UserRecord)
+    That(rec.content).equals((block,))
 
 
 def test_a_compact_summary_is_flagged() -> None:
@@ -125,9 +127,9 @@ def test_a_compact_summary_is_flagged() -> None:
         "message": {"role": "user", "content": "summary text"},
     }
     rec = parse_line(_line(env), 1)
-    assert isinstance(rec, UserRecord)
-    assert rec.is_compact_summary
-    assert rec.content == "summary text"
+    rec = instance(rec, UserRecord)
+    needed(rec.is_compact_summary)
+    That(rec.content).equals("summary text")
 
 
 def test_an_assistant_record_keeps_tool_use_interiors() -> None:
@@ -140,40 +142,40 @@ def test_an_assistant_record_keeps_tool_use_interiors() -> None:
         "message": {"role": "assistant", "content": [block]},
     }
     rec = parse_line(_line(env), 1)
-    assert isinstance(rec, AssistantRecord)
-    assert rec.is_sidechain
-    assert rec.content == (block,)
+    rec = instance(rec, AssistantRecord)
+    needed(rec.is_sidechain)
+    That(rec.content).equals((block,))
 
 
 def test_an_unknown_type_yields_an_unknown_record() -> None:
     """An undecoded `type` becomes an explicit UnknownRecord carrying the type and the envelope."""
     env: dict[str, object] = {"type": "file-history-snapshot", "snapshot": {}}
     rec = parse_line(_line(env), _UNKNOWN_AT)
-    assert isinstance(rec, UnknownRecord)
-    assert rec.type == "file-history-snapshot"
-    assert rec.line == _UNKNOWN_AT
-    assert rec.raw == env
+    rec = instance(rec, UnknownRecord)
+    That(rec.type).equals("file-history-snapshot")
+    That(rec.line).equals(_UNKNOWN_AT)
+    That(rec.raw).equals(env)
 
 
 def test_a_missing_type_and_a_non_object_are_unknown() -> None:
     """A line with no `type`, and a JSON value that is not an object, are Unknown, not dropped."""
     no_type = decode({"message": None}, 1)
     array = decode([1, 2], 2)
-    assert isinstance(no_type, UnknownRecord)
-    assert no_type.type is None
-    assert isinstance(array, UnknownRecord)
-    assert array.raw == [1, 2]
+    no_type = instance(no_type, UnknownRecord)
+    That(no_type.type).is_same(None)
+    array = instance(array, UnknownRecord)
+    That(array.raw).equals([1, 2])
 
 
 def test_a_known_type_with_a_wrong_shape_is_unknown_with_the_reason() -> None:
     """A user record whose `message` is null is Unknown with a reason, not a silent empty user."""
     rec = decode({"type": "user", "message": None}, 1)
     bad_att = decode({"type": "attachment", "attachment": {"prompt": 5}}, 2)
-    assert isinstance(rec, UnknownRecord)
-    assert rec.type == "user"
-    assert "message" in rec.reason
-    assert isinstance(bad_att, UnknownRecord)
-    assert "attachment.prompt" in bad_att.reason
+    rec = instance(rec, UnknownRecord)
+    That(rec.type).equals("user")
+    Having(rec.reason).contains("message")
+    bad_att = instance(bad_att, UnknownRecord)
+    Having(bad_att.reason).contains("attachment.prompt")
 
 
 def test_malformed_json_is_reported_with_its_line_number() -> None:
@@ -181,18 +183,18 @@ def test_malformed_json_is_reported_with_its_line_number() -> None:
     good = _line(_queued(_DIRECTIVE, {"kind": "human"}))
     torn = good[: len(good) // 2]
     records = list(parse_lines([good + "\n", torn + "\n", good + "\n"]))
-    assert [type(r) for r in records] == [AttachmentRecord, MalformedLine, AttachmentRecord]
+    That([type(r) for r in records]).equals([AttachmentRecord, MalformedLine, AttachmentRecord])
     bad = records[1]
-    assert isinstance(bad, MalformedLine)
-    assert bad.line == _TORN_AT
-    assert bad.text == torn
-    assert bad.error
+    bad = instance(bad, MalformedLine)
+    That(bad.line).equals(_TORN_AT)
+    That(bad.text).equals(torn)
+    needed(bad.error)
 
 
 def test_a_blank_line_is_malformed_not_skipped() -> None:
     """A blank line is counted as malformed, so output count equals input line count."""
     records = list(parse_lines(["\n"]))
-    assert [type(r) for r in records] == [MalformedLine]
+    That([type(r) for r in records]).equals([MalformedLine])
 
 
 def test_every_line_of_a_file_yields_exactly_one_record(tmp_path: Path) -> None:
@@ -207,14 +209,10 @@ def test_every_line_of_a_file_yields_exactly_one_record(tmp_path: Path) -> None:
     path = tmp_path / "t.jsonl"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     records = list(read_path(path))
-    assert [r.line for r in records] == list(range(1, len(lines) + 1))
-    assert [type(r) for r in records] == [
-        UserRecord,
-        AttachmentRecord,
-        MalformedLine,
-        UnknownRecord,
-        AssistantRecord,
-    ]
+    That([r.line for r in records]).equals(list(range(1, len(lines) + 1)))
+    That([type(r) for r in records]).equals(
+        [UserRecord, AttachmentRecord, MalformedLine, UnknownRecord, AssistantRecord]
+    )
 
 
 def test_an_undecodable_line_is_reported_not_replaced(tmp_path: Path) -> None:
@@ -228,11 +226,11 @@ def test_an_undecodable_line_is_reported_not_replaced(tmp_path: Path) -> None:
     path = tmp_path / "t.jsonl"
     path.write_bytes(b"\n".join([good, torn, good]) + b"\n")
     records = list(read_path(path))
-    assert [type(r) for r in records] == [UserRecord, MalformedLine, UserRecord]
+    That([type(r) for r in records]).equals([UserRecord, MalformedLine, UserRecord])
     torn_record = records[1]
-    assert isinstance(torn_record, MalformedLine)
-    assert torn_record.line == _TORN_AT
-    assert "invalid UTF-8 at byte" in torn_record.error
+    torn_record = instance(torn_record, MalformedLine)
+    That(torn_record.line).equals(_TORN_AT)
+    Having(torn_record.error).contains("invalid UTF-8 at byte")
 
 
 _USER = b'{"type": "user", "message": {"role": "user", "content": "hi"}}'
@@ -268,11 +266,11 @@ def test_reading_backwards_is_reading_forwards_reversed_whatever_the_chunk(
         for shape, data in _SHAPES.items():
             path.write_bytes(data)
             forward = _flat(read_path(path))
-            assert _flat(read_path_reversed(path)) == forward[::-1], (chunk, shape)
+            That(_flat(read_path_reversed(path))).equals(forward[::-1], f"{chunk} {shape}")
 
 
 def test_a_backward_reading_numbers_lines_from_the_end(tmp_path: Path) -> None:
     """W4341: the last line is -1 and the one before it -2, since the start is not known."""
     path = tmp_path / "t.jsonl"
     path.write_bytes(b'{"a": 1}\n{"b": 2}\n{"c": 3}\n')
-    assert [record.line for record in read_path_reversed(path)] == [-1, -2, -_THREE]
+    That([record.line for record in read_path_reversed(path)]).equals([-1, -2, -_THREE])

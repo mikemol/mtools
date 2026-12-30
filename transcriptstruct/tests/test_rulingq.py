@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.transcriptstruct.rulingq import rulings
 
 if TYPE_CHECKING:
@@ -72,8 +74,8 @@ def test_a_line_separator_inside_a_needle_does_not_split_its_ledger_line(tmp_pat
         + "\n",
         encoding="utf-8",
     )
-    assert [r.iri.rsplit("#", 1)[1] for r in rulings(path, "here")] == ["odd"]
-    assert [r.iri.rsplit("#", 1)[1] for r in rulings(path, "after")] == ["next"]
+    That([r.iri.rsplit("#", 1)[1] for r in rulings(path, "here")]).equals(["odd"])
+    That([r.iri.rsplit("#", 1)[1] for r in rulings(path, "after")]).equals(["next"])
 
 
 def test_an_entity_with_no_stamp_is_a_ruling_of_unknown_time_listed_last(tmp_path: Path) -> None:
@@ -96,17 +98,17 @@ def test_an_entity_with_no_stamp_is_a_ruling_of_unknown_time_listed_last(tmp_pat
         encoding="utf-8",
     )
     got = [r.iri.rsplit("#", 1)[1] for r in rulings(path, "gabion")]
-    assert got[0] == "dated"
-    assert sorted(got) == ["bare", "broken", "dated"]
-    assert {r.said_at for r in rulings(path, "gabion")[1:]} == {""}
+    That(got[0]).equals("dated")
+    That(sorted(got)).equals(["bare", "broken", "dated"])
+    That({r.said_at for r in rulings(path, "gabion")[1:]}).equals({""})
 
 
 def test_matching_rulings_come_newest_first_with_their_citation(tmp_path: Path) -> None:
     """The later word leads; each carries the IRI a warrant cites and its line."""
     got = rulings(_ledger(tmp_path), "gabion")
-    assert [r.iri.rsplit("#", 1)[1] for r in got] == ["new", "old"]
-    assert got[0].said_at == "2026-10-16T10:00:00.000Z"
-    assert got[0].line == 1
+    That([r.iri.rsplit("#", 1)[1] for r in got]).equals(["new", "old"])
+    That(got[0].said_at).equals("2026-10-16T10:00:00.000Z")
+    That(got[0].line).equals(1)
 
 
 def test_the_match_is_case_insensitive_over_the_needle_and_a_card_symbol_works(
@@ -114,8 +116,8 @@ def test_the_match_is_case_insensitive_over_the_needle_and_a_card_symbol_works(
 ) -> None:
     """`FREEZE` finds the lowercase text; a card symbol is just a pattern."""
     ledger = _ledger(tmp_path)
-    assert len(rulings(ledger, "FREEZE")) == _BOTH
-    assert [r.needle for r in rulings(ledger, "W1386")] == ["Atomize W1386 into steps"]
+    That(len(rulings(ledger, "FREEZE"))).equals(_BOTH)
+    That([r.needle for r in rulings(ledger, "W1386")]).equals(["Atomize W1386 into steps"])
 
 
 def test_a_limit_keeps_the_newest_and_nothing_matching_is_empty_not_an_error(
@@ -123,6 +125,6 @@ def test_a_limit_keeps_the_newest_and_nothing_matching_is_empty_not_an_error(
 ) -> None:
     """The limit cuts the oldest; an unmatched pattern and an absent ledger are empty lists."""
     ledger = _ledger(tmp_path)
-    assert [r.iri.rsplit("#", 1)[1] for r in rulings(ledger, "gabion", limit=1)] == ["new"]
-    assert rulings(ledger, "no such topic") == []
-    assert rulings(tmp_path / "absent.jsonl", "gabion") == []
+    That([r.iri.rsplit("#", 1)[1] for r in rulings(ledger, "gabion", limit=1)]).equals(["new"])
+    That(rulings(ledger, "no such topic")).equals([])
+    That(rulings(tmp_path / "absent.jsonl", "gabion")).equals([])

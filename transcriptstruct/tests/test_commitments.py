@@ -14,6 +14,8 @@ import io
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That
+
 from mikemol.transcriptstruct import commitments
 from mikemol.transcriptstruct.cli import main
 from mikemol.transcriptstruct.records import parse_lines
@@ -48,15 +50,13 @@ def test_the_canonical_form_and_the_measured_variants_are_found_with_what_they_n
         _assistant("I haven't yet told estate-dd that the interlock landed."),
         _assistant("The rest of W1918 is still to do: the check rules."),
     )
-    assert [(r.family, r.names) for r in rows] == [
-        ("canonical", ("W1931",)),
-        ("not-yet", ()),
-        ("still-to-do", ("W1918",)),
-    ]
+    That([(r.family, r.names) for r in rows]).equals(
+        [("canonical", ("W1931",)), ("not-yet", ()), ("still-to-do", ("W1918",))]
+    )
     first = rows[0]
-    assert first.text == "I still need to attach the warrant, W1931."
-    assert (first.line, first.uuid, first.session) == (1, "u1", "sess")
-    assert first.repo == "mtools"
+    That(first.text).equals("I still need to attach the warrant, W1931.")
+    That((first.line, first.uuid, first.session)).equals((1, "u1", "sess"))
+    That(first.repo).equals("mtools")
 
 
 def test_a_user_record_a_status_report_and_a_quoted_peer_message_are_not_commitments() -> None:
@@ -66,7 +66,7 @@ def test_a_user_record_a_status_report_and_a_quoted_peer_message_are_not_commitm
         _assistant("None of it is built yet, nothing is wired."),
         _assistant("The peer wrote <cross-session-message> I haven't yet added the note."),
     )
-    assert rows == []
+    That(rows).equals([])
 
 
 def test_a_status_report_a_now_not_later_and_a_quoted_phrase_are_not_commitments() -> None:
@@ -78,19 +78,19 @@ def test_a_status_report_a_now_not_later_and_a_quoted_phrase_are_not_commitments
         _assistant('New rule: say "I still need to X" out loud.'),
         _assistant("Say `next I will X` when you mean it."),
     )
-    assert rows == []
+    That(rows).equals([])
 
 
 def test_a_later_promise_is_still_found() -> None:
     """The lookbehind drops only 'not later'; a plain deferral stays a row."""
     rows = _rows(_assistant("I'll wire the hook later, W1942."))
-    assert [(r.family, r.names) for r in rows] == [("next-step", ("W1942",))]
+    That([(r.family, r.names) for r in rows]).equals([("next-step", ("W1942",))])
 
 
 def test_a_file_a_card_and_a_cross_repo_cite_are_all_names() -> None:
     """Names are card cites, repo:W cites and repo-relative files, once each, in order."""
     rows = _rows(_assistant("I still need to edit hooks/src/x.py for nemik:W42 and W7, W7."))
-    assert rows[0].names == ("nemik:W42", "W7", "hooks/src/x.py")
+    That(rows[0].names).equals(("nemik:W42", "W7", "hooks/src/x.py"))
 
 
 def test_the_command_prints_one_json_line_per_statement_then_the_count(tmp_path: Path) -> None:
@@ -100,20 +100,22 @@ def test_the_command_prints_one_json_line_per_statement_then_the_count(tmp_path:
     log = project / "abc.jsonl"
     log.write_text(_assistant("I still need to wire W7.") + "\n", encoding="utf-8")
     out = io.StringIO()
-    assert main([str(log), "--commitments"], out) == 0
+    That(main([str(log), "--commitments"], out)).equals(0)
     first, count = out.getvalue().splitlines()
     said = cast("dict[str, object]", json.loads(first))
-    assert said == {
-        "line": 1,
-        "uuid": "u1",
-        "at": "",
-        "session": "abc",
-        "repo": "mtools",
-        "family": "canonical",
-        "text": "I still need to wire W7.",
-        "names": ["W7"],
-    }
-    assert count == "# 1 commitment(s)"
+    That(said).equals(
+        {
+            "line": 1,
+            "uuid": "u1",
+            "at": "",
+            "session": "abc",
+            "repo": "mtools",
+            "family": "canonical",
+            "text": "I still need to wire W7.",
+            "names": ["W7"],
+        }
+    )
+    That(count).equals("# 1 commitment(s)")
 
 
 def test_the_command_honours_since_and_until(tmp_path: Path) -> None:
@@ -125,5 +127,5 @@ def test_the_command_honours_since_and_until(tmp_path: Path) -> None:
     log.write_text("\n".join(lines) + "\n", encoding="utf-8")
     for window, wanted in (([], 3), (["--since", "2"], 2), (["--since", "2", "--until", "2"], 1)):
         out = io.StringIO()
-        assert main([str(log), "--commitments", *window], out) == 0
-        assert out.getvalue().splitlines()[-1] == f"# {wanted} commitment(s)"
+        That(main([str(log), "--commitments", *window], out)).equals(0)
+        That(out.getvalue().splitlines()[-1]).equals(f"# {wanted} commitment(s)")

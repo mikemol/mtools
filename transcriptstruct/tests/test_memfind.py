@@ -2,6 +2,8 @@
 # Copyright (c) 2026 Mike Mol
 """A claimed quote is found in the operator's utterances or reported unwarranted (W1544)."""
 
+from mikemol.expect import That
+
 from mikemol.transcriptstruct.memclaims import Claim
 from mikemol.transcriptstruct.memfind import (
     DATED,
@@ -26,25 +28,25 @@ _SINCE = "2026-10-04T00:00:00Z"
 def test_a_quote_is_found_whatever_its_case_and_spacing() -> None:
     """The earliest utterance carrying the words is the record, with where it sits."""
     found = warrant_for(_QUOTE, [_LATER, _THEN])
-    assert found.status == WARRANTED
-    assert found.record == _THEN
+    That(found.status).equals(WARRANTED)
+    That(found.record).equals(_THEN)
 
 
 def test_a_quote_no_utterance_carries_is_unwarranted_and_a_ruling_is_never_matched() -> None:
     """Nothing is guessed: no substring, no record, and a dated ruling has no words to match."""
-    assert warrant_for(_QUOTE, [_LATER]).status == UNWARRANTED
+    That(warrant_for(_QUOTE, [_LATER]).status).equals(UNWARRANTED)
     ruling = Claim(3, "ruling", "operator ruling 2026-10-02")
-    assert warrant_for(ruling, [_THEN]).record is None
+    That(warrant_for(ruling, [_THEN]).record).is_same(None)
 
 
 def test_a_ruling_is_dated_and_an_unfound_relay_is_relayed_not_unwarranted() -> None:
     """Three different answers for three different claims, so a reviewer reads them apart."""
     ruling = Claim(3, "ruling", "operator ruling 2026-10-02")
     relay = Claim(9, "relayed", "a passage nobody typed into this transcript")
-    assert warrant_for(ruling, [_THEN]).status == DATED
-    assert warrant_for(relay, [_THEN]).status == RELAYED
+    That(warrant_for(ruling, [_THEN]).status).equals(DATED)
+    That(warrant_for(relay, [_THEN]).status).equals(RELAYED)
     said = Claim(9, "relayed", _QUOTE.text)
-    assert warrant_for(said, [_THEN]).status == WARRANTED
+    That(warrant_for(said, [_THEN]).status).equals(WARRANTED)
 
 
 def test_a_quote_is_found_across_curly_marks_backticks_newlines_and_edge_punctuation() -> None:
@@ -53,10 +55,10 @@ def test_a_quote_is_found_across_curly_marks_backticks_newlines_and_edge_punctua
     curly = f"Shouldn{right}t every `timeseries`\nhave a {left}no new data{right}?"
     said = Utterance("t.jsonl", 7, "u7", "2026-10-02T09:00:00Z", curly)
     claim = Claim(4, "quote", "Shouldn't every timeseries have a 'no new data'?.")
-    assert warrant_for(claim, [said]).record == said
+    That(warrant_for(claim, [said]).record).equals(said)
     bare = Utterance("t.jsonl", 8, "u8", "2026-10-02T09:01:00Z", "Please avoid wall-clock timeouts")
     stop = Claim(5, "quote", "Please avoid wall-clock timeouts.")
-    assert warrant_for(stop, [bare]).record == bare
+    That(warrant_for(stop, [bare]).record).equals(bare)
 
 
 def test_nested_quote_kinds_and_apostrophes_do_not_break_a_match() -> None:
@@ -73,7 +75,7 @@ def test_nested_quote_kinds_and_apostrophes_do_not_break_a_match() -> None:
     )
     said = Utterance("t.jsonl", 77941, "55e12520", "2026-10-18T09:41:22Z", typed)
     found = warrant_for(note, [said])
-    assert (found.status, found.record, found.approximate) == (WARRANTED, said, False)
+    That((found.status, found.record, found.approximate)).equals((WARRANTED, said, False))
 
 
 def test_a_typo_in_the_operators_message_still_finds_a_long_quote_marked_approximate() -> None:
@@ -82,7 +84,7 @@ def test_a_typo_in_the_operators_message_still_finds_a_long_quote_marked_approxi
     said = Utterance("t.jsonl", 73631, "e8b73388", "2026-10-17T08:19:50Z", typed)
     note = Claim(17, "quote", "you need to be poking and prodding more consistently")
     found = warrant_for(note, [said])
-    assert (found.status, found.record, found.approximate) == (WARRANTED, said, True)
+    That((found.status, found.record, found.approximate)).equals((WARRANTED, said, True))
 
 
 def test_two_typos_are_forgiven_only_by_the_near_match_not_by_the_exact_share() -> None:
@@ -91,23 +93,25 @@ def test_two_typos_are_forgiven_only_by_the_near_match_not_by_the_exact_share() 
     said = Utterance("t.jsonl", 5, "u5", "2026-10-17T08:30:00Z", typed)
     claim = Claim(5, "quote", "you need to be prodding and pokeing more")
     found = warrant_for(claim, [said])
-    assert (found.status, found.approximate) == (WARRANTED, True)
+    That((found.status, found.approximate)).equals((WARRANTED, True))
 
 
 def test_the_fuzzy_pass_does_not_guess_for_a_short_quote_or_an_unrelated_message() -> None:
     """Under six words, or with most words absent, a miss stays a miss."""
     short = Utterance("t.jsonl", 1, "u1", "2026-10-17T08:00:00Z", "poking and proding it")
-    assert warrant_for(Claim(1, "quote", "poking and prodding it"), [short]).status == UNWARRANTED
+    That(warrant_for(Claim(1, "quote", "poking and prodding it"), [short]).status).equals(
+        UNWARRANTED
+    )
     other = Utterance("t.jsonl", 2, "u2", "2026-10-17T08:01:00Z", "an entirely different message")
     long_claim = Claim(2, "quote", "you need to be poking and prodding more consistently")
-    assert warrant_for(long_claim, [other]).status == UNWARRANTED
+    That(warrant_for(long_claim, [other]).status).equals(UNWARRANTED)
 
 
 def test_normal_and_terms_read_the_text_without_stop_words() -> None:
     """Whitespace collapses, case folds, and short or stop words are not key terms."""
-    assert normal("  A   B\nc ") == "a b c"
+    That(normal("  A   B\nc ")).equals("a b c")
     kept = terms("The operator never swarm-allowed those anything")
-    assert kept == frozenset({"swarm", "allowed", "anything"})
+    That(kept).equals(frozenset({"swarm", "allowed", "anything"}))
 
 
 def test_a_later_utterance_sharing_enough_terms_is_listed_newest_first() -> None:
@@ -115,7 +119,7 @@ def test_a_later_utterance_sharing_enough_terms_is_listed_newest_first() -> None
     near = Utterance("t.jsonl", 120, "u3", "2026-10-18T09:00:00Z", "Swarm anything actionable? No.")
     other = Utterance("t.jsonl", 130, "u4", "2026-10-18T10:00:00Z", "Unrelated words entirely.")
     found = superseded_by(_NOTE_TERMS, _SINCE, [_THEN, _LATER, near, other])
-    assert found == [near, _LATER]
+    That(found).equals([near, _LATER])
 
 
 def test_a_pasted_or_huge_record_that_contains_every_term_is_skipped() -> None:
@@ -130,12 +134,12 @@ def test_a_pasted_or_huge_record_that_contains_every_term_is_skipped() -> None:
     huge = Utterance(
         "t.jsonl", 210, "u6", "2026-10-18T12:00:00Z", "swarm anything actionable " * 200
     )
-    assert superseded_by(_NOTE_TERMS, _SINCE, [pasted, huge]) == []
+    That(superseded_by(_NOTE_TERMS, _SINCE, [pasted, huge])).equals([])
 
 
 def test_an_utterance_must_share_enough_of_a_large_notes_terms() -> None:
     """Three shared terms out of a dozen are 25%, below the share bar, so no row."""
     big = frozenset(f"term{chr(97 + i)}{chr(97 + i)}{chr(97 + i)}" for i in range(12)) | _NOTE_TERMS
-    assert superseded_by(big, _SINCE, [_LATER]) == []
-    assert superseded_by(_NOTE_TERMS, _SINCE, [_LATER]) == [_LATER]
-    assert superseded_by(frozenset(), _SINCE, [_LATER]) == []
+    That(superseded_by(big, _SINCE, [_LATER])).equals([])
+    That(superseded_by(_NOTE_TERMS, _SINCE, [_LATER])).equals([_LATER])
+    That(superseded_by(frozenset(), _SINCE, [_LATER])).equals([])

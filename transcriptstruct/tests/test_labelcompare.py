@@ -12,6 +12,7 @@ from itertools import starmap
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.transcriptstruct import labelcompare
 
@@ -32,8 +33,8 @@ def _lines(labels: dict[str, str]) -> str:
 def test_a_label_file_is_read_by_id_and_a_torn_or_foreign_line_is_skipped() -> None:
     """Ids come back as text; a line that is not an object with both keys is left out."""
     text = '{"id": 7, "label": "status"}\n{nope\n{"id": 8}\n["x"]\n'
-    assert labelcompare.read_labels(text) == {"7": "status"}
-    assert labelcompare.read_ids("3 5\n9\n") == {"3", "5", "9"}
+    That(labelcompare.read_labels(text)).equals({"7": "status"})
+    That(labelcompare.read_ids("3 5\n9\n")).equals({"3", "5", "9"})
 
 
 def test_the_confusion_counts_only_ids_both_carry_and_not_the_excluded() -> None:
@@ -41,21 +42,23 @@ def test_the_confusion_counts_only_ids_both_carry_and_not_the_excluded() -> None
     mine = {**_MINE, "6": "done"}
     theirs = {**_THEIRS, "7": "status"}
     pairs = labelcompare.confusion(mine, theirs, {"5"})
-    assert pairs == {
-        ("commitment", "commitment"): 1,
-        ("commitment", "other"): 1,
-        ("announce", "announce"): 1,
-        ("status", "commitment"): 1,
-    }
+    That(dict(pairs)).equals(
+        {
+            ("commitment", "commitment"): 1,
+            ("commitment", "other"): 1,
+            ("announce", "announce"): 1,
+            ("status", "commitment"): 1,
+        }
+    )
 
 
 def test_recall_is_over_my_rows_and_precision_over_theirs_as_counts() -> None:
     """Commitment: I gave it to 2, they to 2, both to 1; each figure is `k of n`."""
     pairs = labelcompare.confusion(_MINE, _THEIRS, {"5"})
-    assert labelcompare.kind_line(pairs, "commitment") == (
+    That(labelcompare.kind_line(pairs, "commitment")).equals(
         "commitment: mine 2, theirs 2, both 1; recall 1 of 2, precision 1 of 2"
     )
-    assert labelcompare.kind_line(pairs, "announce") == (
+    That(labelcompare.kind_line(pairs, "announce")).equals(
         "announce: mine 1, theirs 1, both 1; recall 1 of 1, precision 1 of 1"
     )
 
@@ -63,7 +66,7 @@ def test_recall_is_over_my_rows_and_precision_over_theirs_as_counts() -> None:
 def test_recall_and_precision_are_not_interchangeable() -> None:
     """I gave commitment to 3 rows, they to 1, both to 1: recall 1 of 3, precision 1 of 1."""
     pairs = {("commitment", "commitment"): 1, ("commitment", "other"): 2}
-    assert labelcompare.kind_line(pairs, "commitment") == (
+    That(labelcompare.kind_line(pairs, "commitment")).equals(
         "commitment: mine 3, theirs 1, both 1; recall 1 of 3, precision 1 of 1"
     )
 
@@ -71,14 +74,14 @@ def test_recall_and_precision_are_not_interchangeable() -> None:
 def test_a_kind_nobody_used_scores_zero_of_zero_not_a_division() -> None:
     """No rows of the kind: `0 of 0`, never a ratio that raises or reads as 100 percent."""
     pairs = labelcompare.confusion(_MINE, _THEIRS, set())
-    assert labelcompare.kind_line(pairs, "mention").endswith("recall 0 of 0, precision 0 of 0")
+    needed(labelcompare.kind_line(pairs, "mention").endswith("recall 0 of 0, precision 0 of 0"))
 
 
 def test_a_word_only_one_side_uses_stays_in_the_confusion() -> None:
     """Their `other` has no counterpart in my words: it is a cell, not folded into status."""
     lines = labelcompare.render(labelcompare.confusion(_MINE, _THEIRS, set()), ("commitment",))
-    assert any("theirs=other" in line for line in lines)
-    assert lines[0] == "rows compared: 5"
+    needed(any("theirs=other" in line for line in lines))
+    That(lines[0]).equals("rows compared: 5")
 
 
 def test_the_command_reads_two_files_and_an_exclude_list(
@@ -90,18 +93,18 @@ def test_the_command_reads_two_files_and_an_exclude_list(
     theirs.write_text(_lines(_THEIRS), encoding="utf-8")
     skip.write_text("5\n", encoding="utf-8")
     argv = [str(mine), str(theirs), "--exclude", str(skip)]
-    assert labelcompare.main(argv) == 0
+    That(labelcompare.main(argv)).equals(0)
     said = capsys.readouterr().out
-    assert "rows compared: 4" in said
-    assert "commitment: mine 2, theirs 2, both 1" in said
-    assert "announce: mine 1, theirs 1, both 1" in said
+    Having(said).contains("rows compared: 4")
+    Having(said).contains("commitment: mine 2, theirs 2, both 1")
+    Having(said).contains("announce: mine 1, theirs 1, both 1")
 
 
 def test_an_unreadable_file_is_exit_two_with_a_line_on_stderr(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """A missing label file is a usage failure and prints nothing on stdout."""
-    assert labelcompare.main([str(tmp_path / "gone"), str(tmp_path / "gone2")]) == _USAGE
+    That(labelcompare.main([str(tmp_path / "gone"), str(tmp_path / "gone2")])).equals(_USAGE)
     captured = capsys.readouterr()
-    assert not captured.out
-    assert "labelcompare:" in captured.err
+    holds(not captured.out)
+    Having(captured.err).contains("labelcompare:")

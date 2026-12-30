@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.transcriptstruct import memaudit
 from mikemol.transcriptstruct.cli import main
 
@@ -53,23 +55,23 @@ def test_each_claimed_quote_is_warranted_by_its_record_or_reported_unwarranted(
     """The quote that was said names its uuid; the invented one is UNWARRANTED."""
     rows = memaudit.audit(_project(tmp_path))
     by_status = {(r.status, r.detail.split("uuid=")[-1]) for r in rows if "uuid=" in r.detail}
-    assert ("WARRANTED", "u-said") in by_status
-    assert any(r.status == "UNWARRANTED" and "nobody ever said" in r.detail for r in rows)
+    Having(by_status).contains(("WARRANTED", "u-said"))
+    needed(any(r.status == "UNWARRANTED" and "nobody ever said" in r.detail for r in rows))
 
 
 def test_a_line_that_grants_is_flagged_and_the_index_is_skipped(tmp_path: Path) -> None:
     """The grant words come out as one row for the line, and MEMORY.md is never audited."""
     rows = memaudit.audit(_project(tmp_path))
-    assert any(r.status == "GRANT" and "swarm" in r.detail and "may" in r.detail for r in rows)
-    assert {r.note for r in rows} == {"no-symlinks.md"}
+    needed(any(r.status == "GRANT" and "swarm" in r.detail and "may" in r.detail for r in rows))
+    That({r.note for r in rows}).equals({"no-symlinks.md"})
 
 
 def test_a_later_utterance_on_the_same_subject_is_possibly_superseded(tmp_path: Path) -> None:
     """The newer record shares three or more of the note's terms, so it is shown, with its uuid."""
     rows = memaudit.audit(_project(tmp_path))
     later = [r for r in rows if r.status == memaudit.SUPERSEDED]
-    assert len(later) == 1
-    assert "u-later" in later[0].detail
+    That(len(later)).equals(1)
+    Having(later[0].detail).contains("u-later")
 
 
 def _linked_notes(tmp_path: Path) -> Path:
@@ -95,7 +97,7 @@ def test_a_newer_linked_note_that_shares_the_subject_is_reported_from_the_older(
     """The author's own link names a note modified later on the same subject: LINKED-NEWER."""
     rows = memaudit.audit(_linked_notes(tmp_path))
     linked = [(r.note, r.detail) for r in rows if r.status == memaudit.LINKED_NEWER]
-    assert linked == [("old.md", "new.md modified 2026-10-16T00:00:00Z")]
+    That(linked).equals([("old.md", "new.md modified 2026-10-16T00:00:00Z")])
 
 
 def test_a_quote_given_in_another_project_is_elsewhere_not_unwarranted(tmp_path: Path) -> None:
@@ -108,16 +110,16 @@ def test_a_quote_given_in_another_project_is_elsewhere_not_unwarranted(tmp_path:
     (other / "t.jsonl").write_text(line + "\n", encoding="utf-8")
     rows = memaudit.audit(memory)
     found = [r for r in rows if r.status == memaudit.ELSEWHERE]
-    assert len(found) == 1
-    assert "u-else" in found[0].detail
-    assert str(other) in found[0].detail
-    assert not any(r.status == "UNWARRANTED" for r in rows)
+    That(len(found)).equals(1)
+    Having(found[0].detail).contains("u-else")
+    Having(found[0].detail).contains(str(other))
+    holds(not any(r.status == "UNWARRANTED" for r in rows))
 
 
 def test_a_quote_no_project_carries_stays_unwarranted(tmp_path: Path) -> None:
     """Searching the siblings is not a way to excuse a quote: a miss everywhere is still a miss."""
     rows = memaudit.audit(_project(tmp_path))
-    assert any(r.status == "UNWARRANTED" and "nobody ever said" in r.detail for r in rows)
+    needed(any(r.status == "UNWARRANTED" and "nobody ever said" in r.detail for r in rows))
 
 
 def _memory(tmp_path: Path, index: str | None, *names: str) -> Path:
@@ -137,8 +139,8 @@ def test_a_note_no_index_line_points_at_is_unindexed_and_an_indexed_one_is_not(
     """The el-openglo shape: a note with no MEMORY.md line never loads, so it is reported."""
     memory = _memory(tmp_path, "- [Seen](seen.md) - indexed\n", "seen.md", "hidden.md")
     rows = [r for r in memaudit.audit(memory) if r.status == memaudit.UNINDEXED]
-    assert [(r.note, r.line) for r in rows] == [("hidden.md", 0)]
-    assert "MEMORY.md" in rows[0].detail
+    That([(r.note, r.line) for r in rows]).equals([("hidden.md", 0)])
+    Having(rows[0].detail).contains("MEMORY.md")
 
 
 def test_an_index_line_whose_file_is_missing_is_dangling_on_the_index(tmp_path: Path) -> None:
@@ -147,21 +149,21 @@ def test_an_index_line_whose_file_is_missing_is_dangling_on_the_index(tmp_path: 
     memory = _memory(tmp_path, index, "seen.md")
     rows = memaudit.audit(memory)
     dangling = [(r.note, r.line, r.detail) for r in rows if r.status == memaudit.DANGLING]
-    assert dangling == [("MEMORY.md", 2, "gone.md is not in the directory")]
-    assert not any(r.status == memaudit.UNINDEXED for r in rows)
+    That(dangling).equals([("MEMORY.md", 2, "gone.md is not in the directory")])
+    holds(not any(r.status == memaudit.UNINDEXED for r in rows))
 
 
 def test_a_directory_with_no_index_has_every_note_unindexed(tmp_path: Path) -> None:
     """With no MEMORY.md nothing loads at all."""
     memory = _memory(tmp_path, None, "a.md", "b.md")
     rows = [r for r in memaudit.audit(memory) if r.status == memaudit.UNINDEXED]
-    assert [r.note for r in rows] == ["a.md", "b.md"]
+    That([r.note for r in rows]).equals(["a.md", "b.md"])
 
 
 def test_the_index_reader_maps_each_target_to_its_first_line_and_reads_several_per_line() -> None:
     """A note linked twice reports the earlier line; two links on one line are both read."""
     text = "- [A](a.md) and [B](b.md)\n- [A again](a.md)\n- [not a note](page.html)\n"
-    assert memaudit.indexed(text) == {"a.md": 1, "b.md": 1}
+    That(memaudit.indexed(text)).equals({"a.md": 1, "b.md": 1})
 
 
 def _swarm_pair(tmp_path: Path, grant_at: str, ruling_at: str) -> Path:
@@ -191,18 +193,18 @@ def test_an_unindexed_note_newer_than_an_indexed_grant_on_its_subject_ranks_firs
 ) -> None:
     """The el-openglo shape: the withdrawing ruling was never indexed, so it leads the report."""
     rows = memaudit.audit(_swarm_pair(tmp_path, "2026-10-03T00:00:00Z", "2026-10-18T00:00:00Z"))
-    assert (rows[0].note, rows[0].status) == ("ruling.md", memaudit.UNINDEXED)
-    assert "newer than grant.md (GRANT)" in rows[0].detail
+    That((rows[0].note, rows[0].status)).equals(("ruling.md", memaudit.UNINDEXED))
+    Having(rows[0].detail).contains("newer than grant.md (GRANT)")
     other = next(r for r in rows if r.note == "other.md" and r.status == memaudit.UNINDEXED)
-    assert "may supersede" not in other.detail
-    assert rows.index(other) > 0
+    Having(other.detail).lacks("may supersede")
+    holds(rows.index(other) > 0)
 
 
 def test_an_unindexed_note_older_than_the_grant_is_not_ranked_ahead(tmp_path: Path) -> None:
     """An older note cannot have withdrawn a newer grant: it is reported, in place."""
     rows = memaudit.audit(_swarm_pair(tmp_path, "2026-10-18T00:00:00Z", "2026-10-03T00:00:00Z"))
     ruling = next(r for r in rows if r.note == "ruling.md" and r.status == memaudit.UNINDEXED)
-    assert "may supersede" not in ruling.detail
+    Having(ruling.detail).lacks("may supersede")
 
 
 def test_without_modified_stamps_the_file_times_decide_which_note_is_newer(tmp_path: Path) -> None:
@@ -212,7 +214,7 @@ def test_without_modified_stamps_the_file_times_decide_which_note_is_newer(tmp_p
     os.utime(memory / "grant.md", ns=(older, older))
     os.utime(memory / "ruling.md", ns=(newer, newer))
     rows = memaudit.audit(memory)
-    assert (rows[0].note, rows[0].status) == ("ruling.md", memaudit.UNINDEXED)
+    That((rows[0].note, rows[0].status)).equals(("ruling.md", memaudit.UNINDEXED))
 
 
 def test_without_modified_stamps_an_older_file_is_not_ranked_ahead(tmp_path: Path) -> None:
@@ -222,7 +224,7 @@ def test_without_modified_stamps_an_older_file_is_not_ranked_ahead(tmp_path: Pat
     os.utime(memory / "grant.md", ns=(newer, newer))
     os.utime(memory / "ruling.md", ns=(older, older))
     ruling = next(r for r in memaudit.audit(memory) if r.note == "ruling.md")
-    assert "may supersede" not in ruling.detail
+    Having(ruling.detail).lacks("may supersede")
 
 
 def test_an_indexed_note_with_no_grant_row_does_not_make_an_unindexed_note_urgent(
@@ -235,7 +237,7 @@ def test_an_indexed_note_with_no_grant_row_does_not_make_an_unindexed_note_urgen
     (memory / "grant.md").write_text(plain, encoding="utf-8")
     rows = memaudit.audit(memory)
     ruling = next(r for r in rows if r.note == "ruling.md" and r.status == memaudit.UNINDEXED)
-    assert "may supersede" not in ruling.detail
+    Having(ruling.detail).lacks("may supersede")
 
 
 def test_the_mode_prints_one_row_per_line_and_writes_nothing(tmp_path: Path) -> None:
@@ -243,6 +245,6 @@ def test_the_mode_prints_one_row_per_line_and_writes_nothing(tmp_path: Path) -> 
     memory = _project(tmp_path)
     before = (memory / "no-symlinks.md").read_text(encoding="utf-8")
     out = io.StringIO()
-    assert main(["--audit-memory", str(memory)], out=out) == 0
-    assert out.getvalue().count("\n") == len(memaudit.audit(memory))
-    assert (memory / "no-symlinks.md").read_text(encoding="utf-8") == before
+    That(main(["--audit-memory", str(memory)], out=out)).equals(0)
+    That(out.getvalue().count("\n")).equals(len(memaudit.audit(memory)))
+    That((memory / "no-symlinks.md").read_text(encoding="utf-8")).equals(before)

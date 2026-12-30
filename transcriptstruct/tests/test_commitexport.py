@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 from typing import cast
 
+from mikemol.expect import Having, That
+
 from mikemol.transcriptstruct import commitexport
 from mikemol.transcriptstruct.cli import main
 
@@ -59,13 +61,13 @@ def test_the_export_holds_only_the_ruled_keys_and_none_of_the_sentence(tmp_path:
     projects, root = _tree(tmp_path)
     document, unread = commitexport.export(projects, root, "2026-10-26T12:00:00Z")
     rows = cast("list[dict[str, object]]", document["rows"])
-    assert unread == []
-    assert len(rows) == _ROWS
-    assert tuple(rows[0]) == commitexport.EXPORT_KEYS
-    assert rows[0]["repo"] == _REPO
-    assert rows[0]["session"] == "abc"
-    assert "SENTINEL-WORDS" not in json.dumps(document)
-    assert document["as_of"] == "2026-10-26T12:00:00Z"
+    That(unread).equals([])
+    That(len(rows)).equals(_ROWS)
+    That(tuple(rows[0])).equals(commitexport.EXPORT_KEYS)
+    That(rows[0]["repo"]).equals(_REPO)
+    That(rows[0]["session"]).equals("abc")
+    Having(json.dumps(document)).lacks("SENTINEL-WORDS")
+    That(document["as_of"]).equals("2026-10-26T12:00:00Z")
 
 
 def test_a_directory_outside_the_root_or_without_a_queue_is_skipped_and_a_bad_queue_named(
@@ -73,13 +75,13 @@ def test_a_directory_outside_the_root_or_without_a_queue_is_skipped_and_a_bad_qu
 ) -> None:
     """Skipped quietly are the strangers; an unreadable queue is listed as unread."""
     projects, root = _tree(tmp_path, queue=None)
-    assert commitexport.export(projects, root, "t")[0]["rows"] == []
+    That(commitexport.export(projects, root, "t")[0]["rows"]).equals([])
     (projects / "-elsewhere-x").mkdir()
-    assert commitexport.repo_of("-elsewhere-x", root) is None
+    That(commitexport.repo_of("-elsewhere-x", root)).is_same(None)
     projects, root = _tree(tmp_path / "again", queue="{not json")
     document, unread = commitexport.export(projects, root, "t")
-    assert document["rows"] == []
-    assert unread == [f"{str(root).replace('/', '-')}-{_REPO}/paths-forward.json"]
+    That(document["rows"]).equals([])
+    That(unread).equals([f"{str(root).replace('/', '-')}-{_REPO}/paths-forward.json"])
 
 
 def test_the_mode_writes_whole_and_leaves_no_temp_file(tmp_path: Path) -> None:
@@ -88,8 +90,8 @@ def test_the_mode_writes_whole_and_leaves_no_temp_file(tmp_path: Path) -> None:
     target = tmp_path / "export" / "commitments.json"
     out = io.StringIO()
     args = [str(projects), "--commitments-tree", "--root", str(root), "--out", str(target)]
-    assert main(args, out) == 0
-    assert out.getvalue() == "# 1 row(s); 0 unread\n"
+    That(main(args, out)).equals(0)
+    That(out.getvalue()).equals("# 1 row(s); 0 unread\n")
     written = cast("dict[str, list[dict[str, object]]]", json.loads(target.read_text("utf-8")))
-    assert written["rows"][0]["repo"] == _REPO
-    assert [p.name for p in target.parent.iterdir()] == ["commitments.json"]
+    That(written["rows"][0]["repo"]).equals(_REPO)
+    That([p.name for p in target.parent.iterdir()]).equals(["commitments.json"])
