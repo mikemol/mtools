@@ -116,12 +116,11 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
 # nobody chose for it; each line below is one module that needs it.
 [tool.ruff.lint.per-file-ignores]
-# ⚑ THE `tests/*` GLOB WAS SPELLED AS THE 18 FILES IT MATCHED (W4714, the glob-to-literal swap the
-# ratchet admits while its expanded count does not rise); 14 of them now state their checks through
-# `mikemol.expect` and their lines are gone. The four below still hold an `assert` the verb cannot
-# move by itself (a narrowed member read, an `object`-typed value, a loader that may be None); each
-# line goes when that file is converted by hand.
-"tests/test_repos.py" = ["assert"]
+# ⚑ NO `tests/*` ENTRY: the tests state their checks through `mikemol.expect` (W4102), which raises
+# `AssertionError` itself, so no test module needs the `assert` exemption (W4714). The glob was
+# spelled as the 18 files it matched, then each file's line went as it was converted; the last four
+# (metacheck, pyc, relcheck, repos) were finished by hand where the verb could not move an `object`
+# value, a narrowed member read or a loader that may be None.
 # ⚑ NO MODULE HAS AN ENTRY (W4062, W4067 to W4070): every child starts through `procrun`, as
 # `capture_bytes` for relcheck's `git archive` and `capture` for twinecheck, privacycheck, sdisttests
 # and environments. The next module that spells `subprocess` fails ruff and is moved, not listed.
