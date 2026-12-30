@@ -123,7 +123,6 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 "tests/test_pyc.py" = ["assert"]
 "tests/test_relcheck.py" = ["assert"]
 "tests/test_repos.py" = ["assert"]
-"tests/test_twinecheck.py" = ["assert"]
 "tests/test_versionstamp.py" = ["assert"]
 "tests/test_wheel.py" = ["assert"]
 # ⚑ NO MODULE HAS AN ENTRY (W4062, W4067 to W4070): every child starts through `procrun`, as

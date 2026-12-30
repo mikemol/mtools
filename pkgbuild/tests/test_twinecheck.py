@@ -13,6 +13,7 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
 from mikemol.procrun import proc
 
 from mikemol.pkgbuild import twinecheck
@@ -45,25 +46,25 @@ def test_an_interpreter_that_passes_is_ok_and_gets_the_strict_check_over_every_p
     """Exit 0 is `ok`, and the command is `-m twine check --strict` then the paths in order."""
     stub = _stub(tmp_path, "print(' '.join(sys.argv[1:]))")
     state, text = twinecheck.check([tmp_path / "a.tar.gz", tmp_path / "b.whl"], python=stub)
-    assert state == "ok"
-    assert text == f"-m twine check --strict {tmp_path / 'a.tar.gz'} {tmp_path / 'b.whl'}"
+    That(state).equals("ok")
+    That(text).equals(f"-m twine check --strict {tmp_path / 'a.tar.gz'} {tmp_path / 'b.whl'}")
 
 
 def test_an_interpreter_that_refuses_is_failed_with_its_output(tmp_path: Path) -> None:
     """Exit 1 is `failed`, and both streams are in the detail so the reason reaches the row."""
     body = "print('out line')\nsys.stderr.write('syntax errors in markup\\n')\nsys.exit(1)"
     state, text = twinecheck.check([tmp_path / "a.whl"], python=_stub(tmp_path, body))
-    assert state == "failed"
-    assert "out line" in text
-    assert "syntax errors" in text
+    That(state).equals("failed")
+    Having(text).contains("out line")
+    Having(text).contains("syntax errors")
 
 
 def test_an_interpreter_without_twine_is_unavailable_not_failed_and_not_ok(tmp_path: Path) -> None:
     """The control: absence is its own state, so the caller cannot read it as a pass."""
     stub = _stub(tmp_path, "sys.stderr.write('No module named twine\\n')\nsys.exit(1)")
     state, text = twinecheck.check([tmp_path / "a.whl"], python=stub)
-    assert state == "unavailable"
-    assert twinecheck.NOT_INSTALLED in text
+    That(state).equals("unavailable")
+    Having(text).contains(twinecheck.NOT_INSTALLED)
 
 
 def test_the_child_is_started_through_the_procrun_seam(
@@ -83,13 +84,15 @@ def test_the_child_is_started_through_the_procrun_seam(
 
     monkeypatch.setattr(proc, "capture", capture)
     state, text = twinecheck.check([tmp_path / "a.whl"], python="the-python")
-    assert asked == [["the-python", "-m", "twine", "check", "--strict", str(tmp_path / "a.whl")]]
-    assert state == "failed"
-    assert text == "out line\nbad markup"
+    That(asked).equals(
+        [["the-python", "-m", "twine", "check", "--strict", str(tmp_path / "a.whl")]]
+    )
+    That(state).equals("failed")
+    That(text).equals("out line\nbad markup")
 
 
 def test_a_missing_interpreter_is_unavailable(tmp_path: Path) -> None:
     """A path that is no program is an OSError, and also `unavailable`."""
     state, text = twinecheck.check([tmp_path / "a.whl"], python=str(tmp_path / "absent"))
-    assert state == "unavailable"
-    assert "absent" in text
+    That(state).equals("unavailable")
+    Having(text).contains("absent")
