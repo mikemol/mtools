@@ -2552,7 +2552,7 @@ def _update_many(ctx: Ctx) -> int:
             _say(f"EXCLUDED {sym}" + (f" ({reason})" if reason else ""))
         for sym in chosen:
             REFUSE_LANDED(state, sym, _named_blockers(upd), _root(ctx))
-            ops.update(state, sym, upd, ctx.stamp())
+            ops.update(state, sym, replace(upd, bulk=True), ctx.stamp())
             if upd.status is not None or _named_blockers(upd):
                 refuse_open(state, sym)
         verb = "UPDATED" if write else "WOULD UPDATE"

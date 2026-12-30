@@ -220,6 +220,10 @@ class Update:
     # export, false (or absent) publishes it. A card is never scrubbed, so the flag is the only
     # control and the export carries a withheld card as a bare ref.
     withheld: bool | None = None
+    # ⚑ A BULK WRITE IS NOT WORK ON ANY ONE CARD (W3364): `--update-many` applies one set of
+    # fields to many cards, so stamping `last_worked` on each read one bulk release of 130
+    # cards as 130 cards advanced (the note in `landed`). True leaves the stamp alone.
+    bulk: bool = False
 
 
 @dataclass(frozen=True)
@@ -596,12 +600,15 @@ def _is_work(upd: Update) -> bool:
     rewrote `last_worked` on 49 of 49 items, erasing the age-since-worked that the loop and the
     nudge backoff read. So `weight`, `title`, `enables`, `touches`, `witness` and `ticks_blocked`
     (bookkeeping the loop itself keeps) leave the stamp alone. Status, blockers, the next step
-    and evidence are the fields a tick writes BECAUSE it worked the item.
+    and evidence are the fields a tick writes BECAUSE it worked the item. A bulk update
+    (`bulk`, W3364) is no work on any one card, whatever fields it gives.
 
     Returns:
-        True when any work field is given.
+        True when any work field is given and the update is not a bulk one.
 
     """
+    if upd.bulk:
+        return False
     given = (
         upd.status,
         upd.blocked_on,

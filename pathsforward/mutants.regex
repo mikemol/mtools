@@ -565,3 +565,7 @@ src/mikemol/pathsforward/cli.py|add-retro-dry-run-adds-for-real|    if ctx\.opts
 src/mikemol/pathsforward/cli.py|add-retro-dry-run-refusal-not-caught|    except ValueError as refusal:|    except KeyError as refusal:|def=_check_retro
 src/mikemol/pathsforward/cli.py|add-retro-dry-run-says-no-id|    _say\(f"--add-retro --dry-run: would add \{ident\}; nothing saved"\)|    _say("--add-retro --dry-run: would add nothing; nothing saved")|def=_check_retro
 src/mikemol/pathsforward/cli.py|add-retro-dry-run-judges-a-fixed-repo|        ident = retros\.add_retro\(store\.load\(ctx\.path\)\.doc, repo, retro\)|        ident = retros.add_retro(store.load(ctx.path).doc, "mtools", retro)|def=_check_retro
+
+# W3364: a bulk update (--update-many) is not work on a card, so it stamps no last_worked.
+src/mikemol/pathsforward/ops.py|a-bulk-update-stamps-last-worked|    if upd\.bulk:|    if False:|def=_is_work
+src/mikemol/pathsforward/cli.py|update-many-is-not-marked-bulk|ops\.update\(state, sym, replace\(upd, bulk=True\), ctx\.stamp\(\)\)|ops.update(state, sym, upd, ctx.stamp())|def=_update_many

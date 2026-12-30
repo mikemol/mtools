@@ -9348,3 +9348,17 @@
             second, dry or not.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_retros.py -k test_add_retro_dry_run_takes_the_repo_from_the_state_file_it_was_given},
 }
+
+@misc{pathsforward-bulk-last-worked-one-update-moves-exactly-that-cards-stamp,
+  section = {ops},
+  title  = {The control: work on W1 stamps W1 and no other card},
+  claim  = {The control: work on W1 stamps W1 and no other card.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bulk_last_worked.py -k test_one_update_moves_exactly_that_cards_stamp},
+}
+
+@misc{pathsforward-bulk-last-worked-update-many-changes-the-status-and-leaves-every-stamp-byte-identical,
+  section = {ops},
+  title  = {A bulk release writes W2 and W3 to ready; it is not work on either, so no stamp moves},
+  claim  = {A bulk release writes W2 and W3 to ready; it is not work on either, so no stamp moves.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bulk_last_worked.py -k test_update_many_changes_the_status_and_leaves_every_stamp_byte_identical},
+}
