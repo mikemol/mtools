@@ -7,6 +7,8 @@ from __future__ import annotations
 from contextlib import closing
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That, holds
+
 from mikemol.memres import mem_db, mem_harvest
 
 if TYPE_CHECKING:
@@ -59,11 +61,13 @@ def test_peaks_for_reads_only_this_projects_readable_measurements(tmp_path: Path
     _peak(mine, "zero__calc.peak", "0")
     _peak(tmp_path / "bazel-out" / "paperkit_other", "z__calc.peak", str(9 * _MB))
     (mine / "dir__calc.peak").mkdir()
-    assert mem_harvest.peaks_for("proj", tmp_path / "bazel-out") == {
-        ("file", "a", "a__calc"): 100.0,
-        ("def", "b", "b__dcalc"): 300.0,
-        ("def", "c", "c__site1"): 50.0,
-    }
+    That(mem_harvest.peaks_for("proj", tmp_path / "bazel-out")).equals(
+        {
+            ("file", "a", "a__calc"): 100.0,
+            ("def", "b", "b__dcalc"): 300.0,
+            ("def", "c", "c__site1"): 50.0,
+        }
+    )
 
 
 def test_peaks_for_keeps_the_worst_reading_of_one_cell(tmp_path: Path) -> None:
@@ -72,15 +76,15 @@ def test_peaks_for_keeps_the_worst_reading_of_one_cell(tmp_path: Path) -> None:
     _peak(tree / "one" / "paperkit_proj", "a__calc.peak", str(100 * _MB))
     _peak(tree / "two" / "paperkit_proj", "a__calc.peak", str(200 * _MB))
     _peak(tree / "three" / "paperkit_proj", "a__calc.peak", str(50 * _MB))
-    assert mem_harvest.peaks_for("proj", tree) == {("file", "a", "a__calc"): 200.0}
+    That(mem_harvest.peaks_for("proj", tree)).equals({("file", "a", "a__calc"): 200.0})
 
 
 def test_deposit_records_observations_and_never_lowers_a_stored_peak(tmp_path: Path) -> None:
     """The store gets one row per cell, tagged with the run; a smaller later deposit is a no-op."""
     db = tmp_path / "mem.sqlite"
-    assert mem_harvest.deposit(db, "p", {("file", "a", "a__calc"): 100.0}, run="r1") == 1
-    assert mem_harvest.deposit(db, "p", {("file", "a", "a__calc"): 40.0}, run="r2") == 1
-    assert _rows(db) == [("p", "file", "a", "a__calc", 100 * _MB, "r1")]
+    That(mem_harvest.deposit(db, "p", {("file", "a", "a__calc"): 100.0}, run="r1")).equals(1)
+    That(mem_harvest.deposit(db, "p", {("file", "a", "a__calc"): 40.0}, run="r2")).equals(1)
+    That(_rows(db)).equals([("p", "file", "a", "a__calc", 100 * _MB, "r1")])
 
 
 def test_main_harvests_into_the_default_store_and_reports_what_it_deposited(
@@ -93,12 +97,14 @@ def test_main_harvests_into_the_default_store_and_reports_what_it_deposited(
     tree = tmp_path / "repo" / "bazel-out" / "paperkit_proj"
     _peak(tree, "a__calc.peak", str(100 * _MB))
     _peak(tree, "b__dcalc.peak", str(300 * _MB))
-    assert mem_harvest.main([str(project_dir)]) == 0
-    assert _rows(tmp_path / "repo" / "mem.sqlite") == [
-        ("proj", "file", "a", "a__calc", 100 * _MB, ""),
-        ("proj", "def", "b", "b__dcalc", 300 * _MB, ""),
-    ]
-    assert capsys.readouterr().err == (
+    That(mem_harvest.main([str(project_dir)])).equals(0)
+    That(_rows(tmp_path / "repo" / "mem.sqlite")).equals(
+        [
+            ("proj", "file", "a", "a__calc", 100 * _MB, ""),
+            ("proj", "def", "b", "b__dcalc", 300 * _MB, ""),
+        ]
+    )
+    That(capsys.readouterr().err).equals(
         f"mem-harvest: proj: 2 observation(s) over ['def', 'file'] -> "
         f"{tmp_path / 'repo' / 'mem.sqlite'}\n"
     )
@@ -112,9 +118,9 @@ def test_main_takes_the_tree_store_and_run_from_its_options(tmp_path: Path) -> N
     _peak(tree / "paperkit_proj", "a__calc.peak", str(100 * _MB))
     db = tmp_path / "custom.sqlite"
     argv = [str(project_dir), "--bazel-out", str(tree), "--db", str(db), "--run", "r9"]
-    assert mem_harvest.main(argv) == 0
-    assert _rows(db) == [("proj", "file", "a", "a__calc", 100 * _MB, "r9")]
-    assert not (tmp_path / "repo" / "mem.sqlite").exists()
+    That(mem_harvest.main(argv)).equals(0)
+    That(_rows(db)).equals([("proj", "file", "a", "a__calc", 100 * _MB, "r9")])
+    holds(not (tmp_path / "repo" / "mem.sqlite").exists())
 
 
 def test_main_ignores_an_option_given_without_a_value(tmp_path: Path) -> None:
@@ -122,8 +128,8 @@ def test_main_ignores_an_option_given_without_a_value(tmp_path: Path) -> None:
     project_dir = tmp_path / "repo" / "proj"
     project_dir.mkdir(parents=True)
     _peak(tmp_path / "repo" / "bazel-out" / "paperkit_proj", "a__calc.peak", str(100 * _MB))
-    assert mem_harvest.main([str(project_dir), "--bazel-out"]) == 0
-    assert len(_rows(tmp_path / "repo" / "mem.sqlite")) == 1
+    That(mem_harvest.main([str(project_dir), "--bazel-out"])).equals(0)
+    That(len(_rows(tmp_path / "repo" / "mem.sqlite"))).equals(1)
 
 
 def test_main_names_the_paperkit_directory_root_and_harvests_beside_itself(
@@ -132,8 +138,10 @@ def test_main_names_the_paperkit_directory_root_and_harvests_beside_itself(
     """A project dir named `paperkit` is project `root`, with the tree and store inside it."""
     project_dir = tmp_path / "paperkit"
     _peak(project_dir / "bazel-out" / "paperkit_root", "a__calc.peak", str(100 * _MB))
-    assert mem_harvest.main([str(project_dir)]) == 0
-    assert _rows(project_dir / "mem.sqlite") == [("root", "file", "a", "a__calc", 100 * _MB, "")]
+    That(mem_harvest.main([str(project_dir)])).equals(0)
+    That(_rows(project_dir / "mem.sqlite")).equals(
+        [("root", "file", "a", "a__calc", 100 * _MB, "")]
+    )
 
 
 def test_main_without_a_tree_or_without_peaks_is_not_an_error(
@@ -143,23 +151,23 @@ def test_main_without_a_tree_or_without_peaks_is_not_an_error(
     """Absent measurement exits 0 and says why, and writes no store."""
     project_dir = tmp_path / "repo" / "proj"
     project_dir.mkdir(parents=True)
-    assert mem_harvest.main([str(project_dir)]) == 0
-    assert capsys.readouterr().err == (
+    That(mem_harvest.main([str(project_dir)])).equals(0)
+    That(capsys.readouterr().err).equals(
         f"mem-harvest: no output tree at {tmp_path / 'repo' / 'bazel-out'} - nothing to harvest\n"
     )
     (tmp_path / "repo" / "bazel-out").mkdir()
-    assert mem_harvest.main([str(project_dir)]) == 0
-    assert capsys.readouterr().err == (
+    That(mem_harvest.main([str(project_dir)])).equals(0)
+    That(capsys.readouterr().err).equals(
         "mem-harvest: proj: no readable peaks (run under --config=memobserve first)\n"
     )
-    assert not (tmp_path / "repo" / "mem.sqlite").exists()
+    holds(not (tmp_path / "repo" / "mem.sqlite").exists())
 
 
 def test_main_refuses_no_project_dir_with_a_usage_line(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """No arguments is exit 2 with usage on stderr."""
-    assert mem_harvest.main([]) == _USAGE
-    assert capsys.readouterr().err == (
+    That(mem_harvest.main([])).equals(_USAGE)
+    That(capsys.readouterr().err).equals(
         "usage: mikemol-mem-harvest <project-dir> [--db FILE] [--bazel-out DIR] [--run ID]\n"
     )

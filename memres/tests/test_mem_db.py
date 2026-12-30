@@ -9,6 +9,8 @@ import time
 from contextlib import closing
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, instance, needed
+
 from mikemol.memres import mem_db
 
 if TYPE_CHECKING:
@@ -50,10 +52,10 @@ def test_connect_creates_the_directory_the_schema_and_wal_mode(tmp_path: Path) -
     """The store appears with its `peak` table, in WAL mode, under a directory made on demand."""
     db = tmp_path / "a" / "b" / "mem.sqlite"
     with closing(mem_db.connect(db)) as conn:
-        assert _scalar(conn, "SELECT name FROM sqlite_master WHERE type='table'") == "peak"
-        assert _scalar(conn, "PRAGMA journal_mode") == "wal"
-        assert _scalar(conn, "SELECT count(*) FROM peak") == 0
-    assert db.is_file()
+        That(_scalar(conn, "SELECT name FROM sqlite_master WHERE type='table'")).equals("peak")
+        That(_scalar(conn, "PRAGMA journal_mode")).equals("wal")
+        That(_scalar(conn, "SELECT count(*) FROM peak")).equals(0)
+    needed(db.is_file())
 
 
 def test_record_returns_the_rows_offered_and_stores_them(tmp_path: Path) -> None:
@@ -64,9 +66,9 @@ def test_record_returns_the_rows_offered_and_stores_them(tmp_path: Path) -> None
         ("p", "def", "a", "a__s1", 20 * _MB),
     ]
     with closing(mem_db.connect(db)) as conn:
-        assert mem_db.record(conn, rows, run="r1") == len(rows)
-        assert _scalar(conn, "SELECT count(*) FROM peak WHERE run='r1'") == len(rows)
-        assert _scalar(conn, "SELECT bytes FROM peak WHERE cell='a__s1'") == 20 * _MB
+        That(mem_db.record(conn, rows, run="r1")).equals(len(rows))
+        That(_scalar(conn, "SELECT count(*) FROM peak WHERE run='r1'")).equals(len(rows))
+        That(_scalar(conn, "SELECT bytes FROM peak WHERE cell='a__s1'")).equals(20 * _MB)
 
 
 def test_record_raises_a_peak_but_never_lowers_it(tmp_path: Path) -> None:
@@ -76,12 +78,12 @@ def test_record_raises_a_peak_but_never_lowers_it(tmp_path: Path) -> None:
     with closing(mem_db.connect(db)) as conn:
         mem_db.record(conn, [cell], run="r1")
         mem_db.record(conn, [("p", "file", "a", "a__calc", 50 * _MB)], run="r2")
-        assert _scalar(conn, "SELECT bytes FROM peak") == 100 * _MB
-        assert _scalar(conn, "SELECT run FROM peak") == "r1"
+        That(_scalar(conn, "SELECT bytes FROM peak")).equals(100 * _MB)
+        That(_scalar(conn, "SELECT run FROM peak")).equals("r1")
         mem_db.record(conn, [("p", "file", "a", "a__calc", 200 * _MB)], run="r3")
-        assert _scalar(conn, "SELECT bytes FROM peak") == 200 * _MB
-        assert _scalar(conn, "SELECT run FROM peak") == "r3"
-        assert _scalar(conn, "SELECT count(*) FROM peak") == 1
+        That(_scalar(conn, "SELECT bytes FROM peak")).equals(200 * _MB)
+        That(_scalar(conn, "SELECT run FROM peak")).equals("r3")
+        That(_scalar(conn, "SELECT count(*) FROM peak")).equals(1)
 
 
 def test_manifest_is_the_pow2_default_per_resolution_plus_the_overrides(tmp_path: Path) -> None:
@@ -97,15 +99,15 @@ def test_manifest_is_the_pow2_default_per_resolution_plus_the_overrides(tmp_path
         ],
     )
     with closing(mem_db.connect(db)) as conn:
-        assert mem_db.manifest(conn, "p") == {"file": 128, "def": 4096, "claims": {"b": 16}}
-        assert mem_db.manifest(conn, "other") == {"file": 4096, "claims": {}}
+        That(mem_db.manifest(conn, "p")).equals({"file": 128, "def": 4096, "claims": {"b": 16}})
+        That(mem_db.manifest(conn, "other")).equals({"file": 4096, "claims": {}})
 
 
 def test_manifest_of_a_project_with_no_observations_has_empty_claims(tmp_path: Path) -> None:
     """No rows means exactly a claims object that is itself empty."""
     db = _store(tmp_path, [("p", "file", "a", "a__calc", _MB)])
     with closing(mem_db.connect(db)) as conn:
-        assert mem_db.manifest(conn, "nobody") == {"claims": {}}
+        That(mem_db.manifest(conn, "nobody")).equals({"claims": {}})
 
 
 def test_provenance_says_what_the_bucket_rests_on(tmp_path: Path) -> None:
@@ -120,9 +122,9 @@ def test_provenance_says_what_the_bucket_rests_on(tmp_path: Path) -> None:
         mem_db.record(conn, [("p", "def", "c", "c__s1", 5 * _MB + _MB // 2)], run="r2")
         found = mem_db.provenance(conn, "p")
     measured_at = found.pop("measured_at")
-    assert found == {"cells": 3, "min_mb": 5.5, "max_mb": 30.0, "runs": 2}
-    assert isinstance(measured_at, int)
-    assert before <= measured_at <= int(time.time())
+    That(found).equals({"cells": 3, "min_mb": 5.5, "max_mb": 30.0, "runs": 2})
+    measured_at = instance(measured_at, int)
+    holds(before <= measured_at <= int(time.time()))
 
 
 def test_provenance_reports_the_latest_measurement_time_not_the_earliest(
@@ -135,20 +137,16 @@ def test_provenance_reports_the_latest_measurement_time_not_the_earliest(
         mem_db.record(conn, [("p", "file", "a", "a__calc", _MB)])
         monkeypatch.setattr(time, "time", lambda: float(_LATER))
         mem_db.record(conn, [("p", "file", "b", "b__calc", _MB)])
-        assert mem_db.provenance(conn, "p")["measured_at"] == _LATER
+        That(mem_db.provenance(conn, "p")["measured_at"]).equals(_LATER)
 
 
 def test_provenance_of_an_unknown_project_is_all_zero_and_unmeasured(tmp_path: Path) -> None:
     """With no rows the counts are 0 and `measured_at` is None, never a fabricated time."""
     db = _store(tmp_path, [])
     with closing(mem_db.connect(db)) as conn:
-        assert mem_db.provenance(conn, "p") == {
-            "cells": 0,
-            "min_mb": 0.0,
-            "max_mb": 0.0,
-            "measured_at": None,
-            "runs": 0,
-        }
+        That(mem_db.provenance(conn, "p")).equals(
+            {"cells": 0, "min_mb": 0.0, "max_mb": 0.0, "measured_at": None, "runs": 0}
+        )
 
 
 def test_main_prints_the_manifest_or_the_provenance_as_sorted_json(
@@ -157,23 +155,25 @@ def test_main_prints_the_manifest_or_the_provenance_as_sorted_json(
 ) -> None:
     """`manifest` prints the manifest; any other verb prints the provenance."""
     db = _store(tmp_path, [("p", "file", "a", "a__calc", 100 * _MB)], run="r1")
-    assert mem_db.main([str(db), "manifest", "p"]) == 0
+    That(mem_db.main([str(db), "manifest", "p"])).equals(0)
     expected: dict[str, object] = {"claims": {}, "file": 128}
-    assert capsys.readouterr().out == json.dumps(expected, indent=2, sort_keys=True) + "\n"
-    assert mem_db.main([str(db), "provenance", "p"]) == 0
+    That(capsys.readouterr().out).equals(json.dumps(expected, indent=2, sort_keys=True) + "\n")
+    That(mem_db.main([str(db), "provenance", "p"])).equals(0)
     printed = capsys.readouterr().out
-    assert '"cells": 1' in printed
-    assert '"max_mb": 100.0' in printed
-    assert '"runs": 1' in printed
+    Having(printed).contains('"cells": 1')
+    Having(printed).contains('"max_mb": 100.0')
+    Having(printed).contains('"runs": 1')
 
 
 def test_main_refuses_too_few_arguments_with_a_usage_line(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Fewer than `<db> <verb> <project>` is exit 2 with usage on stderr and nothing on stdout."""
-    assert mem_db.main([]) == _USAGE
-    assert mem_db.main(["only-a-db"]) == _USAGE
-    assert mem_db.main(["a-db", "manifest"]) == _USAGE
+    That(mem_db.main([])).equals(_USAGE)
+    That(mem_db.main(["only-a-db"])).equals(_USAGE)
+    That(mem_db.main(["a-db", "manifest"])).equals(_USAGE)
     captured = capsys.readouterr()
-    assert not captured.out
-    assert captured.err.count("usage: mem_db.py <db> {manifest|provenance} <project>") == _USAGE + 1
+    holds(not captured.out)
+    That(captured.err.count("usage: mem_db.py <db> {manifest|provenance} <project>")).equals(
+        _USAGE + 1
+    )

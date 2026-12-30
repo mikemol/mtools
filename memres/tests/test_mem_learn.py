@@ -8,6 +8,7 @@ import json
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.memres import mem_learn
 
@@ -38,7 +39,7 @@ def test_pow2_rounds_up_to_the_next_power_of_two_inside_four_to_4096(
     bucket: int,
 ) -> None:
     """The bucket is the smallest power of two from 4 holding the reading, never above 4096."""
-    assert mem_learn.pow2(mb) == bucket
+    That(mem_learn.pow2(mb)).equals(bucket)
 
 
 @pytest.mark.parametrize(
@@ -55,7 +56,7 @@ def test_resolution_names_the_resolution_and_claim_of_a_peak_stem(
     expected: tuple[str | None, str],
 ) -> None:
     """A dcalc stem or a grid cell is DEF, a calc stem is FILE, anything else is not ours."""
-    assert mem_learn.resolution(stem) == expected
+    That(mem_learn.resolution(stem)).equals(expected)
 
 
 def test_read_peaks_keeps_measurements_and_names_unavailable_ones(tmp_path: Path) -> None:
@@ -70,19 +71,19 @@ def test_read_peaks_keeps_measurements_and_names_unavailable_ones(tmp_path: Path
         _plant(tmp_path, "foreign.peak", str(7 * _MB)),
     ]
     peaks, unavailable = mem_learn.read_peaks(paths)
-    assert peaks == {"file": {"a": 100.0}, "def": {"b": 300.0}}
-    assert unavailable == {"absent": ["gone"]}
+    That(peaks).equals({"file": {"a": 100.0}, "def": {"b": 300.0}})
+    That(unavailable).equals({"absent": ["gone"]})
 
 
 def test_build_manifest_records_the_default_and_only_the_overrides() -> None:
     """Each resolution carries its pow2 max; `claims` holds only claims off that default."""
     manifest = mem_learn.build_manifest({"file": {"a": 100.0, "b": 200.0}, "def": {"c": 10.0}})
-    assert manifest == {"file": 256, "def": 16, "claims": {"a": 128}}
+    That(manifest).equals({"file": 256, "def": 16, "claims": {"a": 128}})
 
 
 def test_build_manifest_of_no_peaks_is_an_empty_claims_manifest() -> None:
     """With no measurement the manifest is exactly a claims object that is itself empty."""
-    assert mem_learn.build_manifest({}) == {"claims": {}}
+    That(mem_learn.build_manifest({})).equals({"claims": {}})
 
 
 def test_main_prints_the_manifest_json_and_reports_unavailable_claims_on_stderr(
@@ -97,11 +98,11 @@ def test_main_prints_the_manifest_json_and_reports_unavailable_claims_on_stderr(
     args += [
         str(_plant(tmp_path, f"gone{n}__calc.peak", "unavailable:unreadable")) for n in range(5)
     ]
-    assert mem_learn.main(args) == 0
+    That(mem_learn.main(args)).equals(0)
     captured = capsys.readouterr()
     expected = {"file": 128, "claims": {"b": 16}}
-    assert captured.out == json.dumps(expected, indent=2, sort_keys=True) + "\n"
-    assert captured.err == (
+    That(captured.out).equals(json.dumps(expected, indent=2, sort_keys=True) + "\n")
+    That(captured.err).equals(
         "mem_learn: 5 claim(s) UNAVAILABLE (unreadable) - not measured this run, "
         "not a zero: ['gone0', 'gone1', 'gone2', 'gone3']...\n"
     )
@@ -113,10 +114,10 @@ def test_main_is_silent_on_stderr_without_unavailable_claims_and_shows_few_in_fu
 ) -> None:
     """A clean run writes nothing to stderr; four or fewer unavailable claims show no ellipsis."""
     path = _plant(tmp_path, "a__calc.peak", str(100 * _MB))
-    assert mem_learn.main([str(path)]) == 0
-    assert not capsys.readouterr().err
+    That(mem_learn.main([str(path)])).equals(0)
+    holds(not capsys.readouterr().err)
     gone = _plant(tmp_path, "g__calc.peak", "unavailable:absent")
-    assert mem_learn.main([str(gone)]) == 0
-    assert capsys.readouterr().err == (
+    That(mem_learn.main([str(gone)])).equals(0)
+    That(capsys.readouterr().err).equals(
         "mem_learn: 1 claim(s) UNAVAILABLE (absent) - not measured this run, not a zero: ['g']\n"
     )
