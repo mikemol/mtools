@@ -17,6 +17,8 @@ import tarfile
 import zipfile
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.pkgbuild import metacheck, wheel
 
 if TYPE_CHECKING:
@@ -88,9 +90,9 @@ def test_a_clean_wheel_and_a_clean_sdist_both_pass(tmp_path: Path) -> None:
     """The positive control: the same good metadata in each container has no problems."""
     for made in (_wheel(tmp_path, _metadata()), _sdist(tmp_path, _metadata())):
         result = metacheck.verdict(made)
-        assert result["ok"] is True, result
-        assert _problems(result) == []
-        assert (result["name"], result["version"]) == ("mikemol-demo", "0.0.1187")
+        holds(result["ok"] is True, str(result))
+        That(_problems(result)).equals([])
+        That((result["name"], result["version"])).equals(("mikemol-demo", "0.0.1187"))
 
 
 def test_each_single_change_is_refused_for_that_property_alone(tmp_path: Path) -> None:
@@ -112,9 +114,9 @@ def test_each_single_change_is_refused_for_that_property_alone(tmp_path: Path) -
     for label, (text, wanted) in rows.items():
         result = metacheck.verdict(_wheel(tmp_path, text))
         problems = _problems(result)
-        assert result["ok"] is False, label
-        assert len(problems) == 1, (label, problems)
-        assert wanted in problems[0], (label, problems)
+        holds(result["ok"] is False, label)
+        That(len(problems)).equals(1, f"{label}: {problems}")
+        Having(problems[0]).contains(wanted, f"{label}: {problems}")
 
 
 def test_a_direct_url_dependency_is_refused_and_a_named_one_is_not(tmp_path: Path) -> None:
@@ -123,26 +125,26 @@ def test_a_direct_url_dependency_is_refused_and_a_named_one_is_not(tmp_path: Pat
     bad = f"{head}\nRequires-Dist: paperkit @ git+https://example.invalid/paperkit\n\n{rest}"
     ok = f"{head}\nRequires-Dist: paperkit>=1; python_version >= '3'\n\n{rest}"
     problems = _problems(metacheck.verdict(_wheel(tmp_path, bad)))
-    assert len(problems) == 1
-    assert "direct URL" in problems[0]
-    assert _problems(metacheck.verdict(_wheel(tmp_path, ok))) == []
+    That(len(problems)).equals(1)
+    Having(problems[0]).contains("direct URL")
+    That(_problems(metacheck.verdict(_wheel(tmp_path, ok)))).equals([])
 
 
 def test_a_missing_long_description_is_refused(tmp_path: Path) -> None:
     """Headers only, no body: the description is missing even though the type is declared."""
     head = "".join(f"{k}: {v}\n" for k, v in _GOOD.items())
     result = metacheck.verdict(_wheel(tmp_path, head))
-    assert result["ok"] is False
-    assert "long description is missing" in " ".join(_problems(result))
+    holds(result["ok"] is False)
+    Having(" ".join(_problems(result))).contains("long description is missing")
 
 
 def test_no_license_at_all_is_two_problems_the_name_and_the_text(tmp_path: Path) -> None:
     """Neither an expression nor a file: the license is missing AND its text is not shipped."""
     text = _metadata(**{"License-Expression": None, "License-File": None})
     problems = _problems(metacheck.verdict(_wheel(tmp_path, text)))
-    assert len(problems) == _TWO
-    assert any("no license:" in p for p in problems)
-    assert any("no License-File" in p for p in problems)
+    That(len(problems)).equals(_TWO)
+    needed(any("no license:" in p for p in problems))
+    needed(any("no License-File" in p for p in problems))
 
 
 def test_a_declared_license_file_the_artifact_does_not_carry_is_refused(tmp_path: Path) -> None:
@@ -152,14 +154,14 @@ def test_a_declared_license_file_the_artifact_does_not_carry_is_refused(tmp_path
         _sdist(tmp_path, _metadata(), licensed=False),
     ):
         problems = _problems(metacheck.verdict(made))
-        assert len(problems) == 1, (made.name, problems)
-        assert "does not carry it" in problems[0]
+        That(len(problems)).equals(1, f"{made.name}: {problems}")
+        Having(problems[0]).contains("does not carry it")
 
 
 def test_a_license_file_alone_satisfies_the_license_check(tmp_path: Path) -> None:
     """`License-File` stands in for the expression: the license rule is any of the three."""
     text = _metadata(**{"License-Expression": None})
-    assert metacheck.verdict(_wheel(tmp_path, text))["ok"] is True
+    holds(metacheck.verdict(_wheel(tmp_path, text))["ok"] is True)
 
 
 def test_an_unreadable_artifact_is_one_problem_not_an_exception(tmp_path: Path) -> None:
@@ -170,8 +172,8 @@ def test_an_unreadable_artifact_is_one_problem_not_an_exception(tmp_path: Path) 
     odd.write_text("x", encoding="utf-8")
     for path in (broken, odd, tmp_path / "absent.whl"):
         result = metacheck.verdict(path)
-        assert result["ok"] is False
-        assert len(_problems(result)) == 1
+        holds(result["ok"] is False)
+        That(len(_problems(result))).equals(1)
 
 
 def test_the_command_prints_one_json_line_per_artifact_and_exits_by_the_worst(
@@ -182,10 +184,10 @@ def test_the_command_prints_one_json_line_per_artifact_and_exits_by_the_worst(
     bad_dir = tmp_path / "bad"
     bad_dir.mkdir()
     bad = _wheel(bad_dir, _metadata(Version="0.0.1+local"))
-    assert wheel.main(["check", str(good), str(bad)]) == 1
+    That(wheel.main(["check", str(good), str(bad)])).equals(1)
     lines = capsys.readouterr().out.splitlines()
-    assert len(lines) == _TWO
+    That(len(lines)).equals(_TWO)
     first = cast("dict[str, object]", json.loads(lines[0]))
     second = cast("dict[str, object]", json.loads(lines[1]))
-    assert (first["ok"], second["ok"]) == (True, False)
-    assert wheel.main(["check", str(good)]) == 0
+    That((first["ok"], second["ok"])).equals((True, False))
+    That(wheel.main(["check", str(good)])).equals(0)
