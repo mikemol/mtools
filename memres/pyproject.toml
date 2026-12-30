@@ -114,7 +114,8 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
 # nobody chose for it; each line below is one module that needs it.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
+# ⚑ NO `tests/*` ENTRY: the tests state their checks through `mikemol.expect` (W4102), written by
+# the assert-expect verb, so the `assert` rule has nothing to fire on there (W4191, 1 counted to 0).
 # ⚑ THE ONE MODULE THAT RUNS A PROGRAM, THROUGH `procrun.capture` (W2239): `mikemol-membudget`,
 # resolved to an absolute path by `shutil.which` first and called with an argv list, never a
 # shell and never untrusted input, so no subprocess exemption is needed here.
