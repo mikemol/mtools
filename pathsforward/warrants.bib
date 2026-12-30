@@ -9397,3 +9397,323 @@
   claim  = {Shape B: no layer and no one-off says nothing; one_off true is the way out.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_retro_enforcement.py -k test_a_recurring_failure_with_nothing_said_of_what_stops_it_is_refused},
 }
+
+@misc{pathsforward-keptworking-ref-names-the-cards-in-its-last-component,
+  section = {keptworking},
+  title  = {`pr-w3332` and `w4427-r1` name one card each; a ref that names two names both},
+  claim  = {`pr-w3332` and `w4427-r1` name one card each; a ref that names two names both.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_ref_names_the_cards_in_its_last_component},
+}
+
+@misc{pathsforward-keptworking-snapshot-a-foreign-ref-and-a-longer-token-name-nothing,
+  section = {keptworking},
+  title  = {The controls: unmapped snapshots, a ref outside the work roots, `arrow3` and a bare `w`},
+  claim  = {The controls: unmapped snapshots, a ref outside the work roots, `arrow3` and a bare `w`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_snapshot_a_foreign_ref_and_a_longer_token_name_nothing},
+}
+
+@misc{pathsforward-keptworking-candidates-are-the-refs-with-commits-off-main-newest-first,
+  section = {keptworking},
+  title  = {W2's ref is level with main, W3's is a snapshot, a row that does not read is skipped},
+  claim  = {W2's ref is level with main, W3's is a snapshot, a row that does not read is skipped.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_candidates_are_the_refs_with_commits_off_main_newest_first},
+}
+
+@misc{pathsforward-keptworking-patch-line-with-a-plus-is-work-and-all-minus-is-landed-by-content,
+  section = {keptworking},
+  title  = {`git cherry` marks a commit main lacks with `+` and one it holds, rebuilt, with `-`},
+  claim  = {`git cherry` marks a commit main lacks with `+` and one it holds, rebuilt, with `-`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_patch_line_with_a_plus_is_work_and_all_minus_is_landed_by_content},
+}
+
+@misc{pathsforward-keptworking-ref-replayed-and-landed-under-other-shas-backs-nothing,
+  section = {keptworking},
+  title  = {Ahead of main by ancestry, but every patch is already on main: not kept},
+  claim  = {Ahead of main by ancestry, but every patch is already on main: not kept.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_ref_replayed_and_landed_under_other_shas_backs_nothing},
+}
+
+@misc{pathsforward-keptworking-ref-with-one-landed-commit-and-one-new-one-is-kept,
+  section = {keptworking},
+  title  = {One `+` among the `-`: the new commit is still work},
+  claim  = {One `+` among the `-`: the new commit is still work.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_ref_with_one_landed_commit_and_one_new_one_is_kept},
+}
+
+@misc{pathsforward-keptworking-older-ref-with-unlanded-work-keeps-a-card-whose-newest-ref-landed,
+  section = {keptworking},
+  title  = {Newest first, each tried until one has a `+`: here the second, so both were asked},
+  claim  = {Newest first, each tried until one has a `+`: here the second, so both were asked.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_an_older_ref_with_unlanded_work_keeps_a_card_whose_newest_ref_landed},
+}
+
+@misc{pathsforward-keptworking-live-newest-ref-costs-one-cherry-and-stops,
+  section = {keptworking},
+  title  = {The common case: the newest ref has a `+`, so the older one is never asked},
+  claim  = {The common case: the newest ref has a `+`, so the older one is never asked.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_live_newest_ref_costs_one_cherry_and_stops},
+}
+
+@misc{pathsforward-keptworking-only-wanted-cards-and-refs-ahead-of-main-are-ever-tried,
+  section = {keptworking},
+  title  = {W2 is level with main (ahead 0) and W9 is not working: neither costs a `git cherry`},
+  claim  = {W2 is level with main (ahead 0) and W9 is not working: neither costs a `git cherry`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_only_wanted_cards_and_refs_ahead_of_main_are_ever_tried},
+}
+
+@misc{pathsforward-keptworking-ref-naming-two-cards-is-tried-once-and-backs-both,
+  section = {keptworking},
+  title  = {One `git cherry` serves every card the ref names},
+  claim  = {One `git cherry` serves every card the ref names.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_ref_naming_two_cards_is_tried_once_and_backs_both},
+}
+
+@misc{pathsforward-keptworking-cherry-that-cannot-answer-is-none-and-not-no-refs,
+  section = {keptworking},
+  title  = {A failed `git cherry` says nothing was read; an empty map would lapse the card},
+  claim  = {A failed `git cherry` says nothing was read; an empty map would lapse the card.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_cherry_that_cannot_answer_is_none_and_not_no_refs},
+}
+
+@misc{pathsforward-keptworking-listing-asks-for-both-work-roots-the-distance-and-the-date,
+  section = {keptworking},
+  title  = {One `for-each-ref` over the two roots, then `cherry` against main for each ref tried},
+  claim  = {One `for-each-ref` over the two roots, then `cherry` against main for each ref tried.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_the_listing_asks_for_both_work_roots_the_distance_and_the_date},
+}
+
+@misc{pathsforward-keptworking-running-process-names-the-cards-in-its-argv,
+  section = {keptworking},
+  title  = {The writer, this process, a non-process entry and an unreadable one back nothing},
+  claim  = {The writer, this process, a non-process entry and an unreadable one back nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_running_process_names_the_cards_in_its_argv},
+}
+
+@misc{pathsforward-keptworking-arms-join-with-a-ref-winning-over-a-stack-over-a-process,
+  section = {keptworking},
+  title  = {One card named by all three reads as its ref; the stack beats the process},
+  claim  = {One card named by all three reads as its ref; the stack beats the process.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_the_arms_join_with_a_ref_winning_over_a_stack_over_a_process},
+}
+
+@misc{pathsforward-keptworking-mark-is-the-newest-line-where-status-went-to-working,
+  section = {keptworking},
+  title  = {A move away from working is not a mark; a second mark replaces the first},
+  claim  = {A move away from working is not a mark; a second mark replaces the first.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_mark_is_the_newest_line_where_status_went_to_working},
+}
+
+@misc{pathsforward-keptworking-mark-with-no-kept-line-since-is-owed-one,
+  section = {keptworking},
+  title  = {W1 re-marked after its kept line owes another; W2 never had one},
+  claim  = {W1 re-marked after its kept line owes another; W2 never had one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_mark_with_no_kept_line_since_is_owed_one},
+}
+
+@misc{pathsforward-keptworking-lag-is-the-time-from-the-mark-to-the-first-ref-inside-the-window,
+  section = {keptworking},
+  title  = {Two hours inside the window counts; a month-old pair and a kept line with no mark do not},
+  claim  = {Two hours inside the window counts; a month-old pair and a kept line with no mark do
+            not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_lag_is_the_time_from_the_mark_to_the_first_ref_inside_the_window},
+}
+
+@misc{pathsforward-keptworking-too-few-samples-use-the-declared-default-and-say-so,
+  section = {keptworking},
+  title  = {Four marks that gained a ref are too few to learn from},
+  claim  = {Four marks that gained a ref are too few to learn from.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_too_few_samples_use_the_declared_default_and_say_so},
+}
+
+@misc{pathsforward-keptworking-bound-is-the-90th-percentile-by-nearest-rank,
+  section = {keptworking},
+  title  = {Ten samples 1 to 10: the ninth, which is 9},
+  claim  = {Ten samples 1 to 10: the ninth, which is 9.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_the_bound_is_the_90th_percentile_by_nearest_rank},
+}
+
+@misc{pathsforward-keptworking-one-huge-outlier-does-not-move-the-bound,
+  section = {keptworking},
+  title  = {Twenty marks that took an hour: adding one that took forty days leaves the bound an hour},
+  claim  = {Twenty marks that took an hour: adding one that took forty days leaves the bound an
+            hour.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_one_huge_outlier_does_not_move_the_bound},
+}
+
+@misc{pathsforward-lapse-card-nothing-backs-lapses-only-once-its-mark-outlasts-the-bound,
+  section = {lapse},
+  title  = {W1 is 5 d unbacked; W2 is inside 48 h; W3 is old but a ref backs it. Dry: no write},
+  claim  = {W1 is 5 d unbacked; W2 is inside 48 h; W3 is old but a ref backs it. Dry: no write.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_a_card_nothing_backs_lapses_only_once_its_mark_outlasts_the_bound},
+}
+
+@misc{pathsforward-lapse-write-returns-the-card-and-hands-back-the-ledger-lines,
+  section = {lapse},
+  title  = {W1 goes ready with the reason in its evidence; W3's first ref and W1's lapse are ledgered},
+  claim  = {W1 goes ready with the reason in its evidence; W3's first ref and W1's lapse are
+            ledgered.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_a_write_returns_the_card_and_hands_back_the_ledger_lines},
+}
+
+@misc{pathsforward-lapse-ledgers-mark-sets-the-age-and-last-worked-is-only-the-fallback,
+  section = {lapse},
+  title  = {Annotated an hour ago but marked 5 d ago lapses; with no ledger line it stays},
+  claim  = {Annotated an hour ago but marked 5 d ago lapses; with no ledger line it stays.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_the_ledgers_mark_sets_the_age_and_last_worked_is_only_the_fallback},
+}
+
+@misc{pathsforward-lapse-card-with-an-open-blocker-goes-to-blocked-and-not-ready,
+  section = {lapse},
+  title  = {The reconciler's own proposal: a card that still waits on an open card is blocked},
+  claim  = {The reconciler's own proposal: a card that still waits on an open card is blocked.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_a_card_with_an_open_blocker_goes_to_blocked_and_not_ready},
+}
+
+@misc{pathsforward-lapse-card-with-no-readable-stamp-lapses-because-unknown-is-not-fresh,
+  section = {lapse},
+  title  = {No ledger line and no stamp that reads: the age is unknown, which is past any bound},
+  claim  = {No ledger line and no stamp that reads: the age is unknown, which is past any bound.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_a_card_with_no_readable_stamp_lapses_because_unknown_is_not_fresh},
+}
+
+@misc{pathsforward-lapse-listing-and-the-lapse-name-the-same-cards,
+  section = {lapse},
+  title  = {One criterion: over one fixture `--working-stale` and the lapse list W1 and W4 alike},
+  claim  = {One criterion: over one fixture `--working-stale` and the lapse list W1 and W4 alike.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_the_listing_and_the_lapse_name_the_same_cards},
+}
+
+@misc{pathsforward-lapse-git-that-cannot-say-which-refs-exist-refuses-the-whole-reading,
+  section = {lapse},
+  title  = {None is not no refs: reading it as none would lapse every working card},
+  claim  = {None is not no refs: reading it as none would lapse every working card.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_git_that_cannot_say_which_refs_exist_refuses_the_whole_reading},
+}
+
+@misc{pathsforward-lapse-backing-joins-a-ref-a-live-stack-and-a-process,
+  section = {lapse},
+  title  = {Each arm backs its own card},
+  claim  = {Each arm backs its own card.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_the_backing_joins_a_ref_a_live_stack_and_a_process},
+}
+
+@misc{pathsforward-lapse-backed-card-is-kept-before-a-landed-commit-can-close-it,
+  section = {lapse},
+  title  = {The control reads LANDED; with a ref behind it the same card stays working},
+  claim  = {The control reads LANDED; with a ref behind it the same card stays working.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_a_backed_card_is_kept_before_a_landed_commit_can_close_it},
+}
+
+@misc{pathsforward-lapse-card-in-the-gate-is-gating-even-when-a-ref-backs-it,
+  section = {lapse},
+  title  = {The gate is the freshest fact: GATING still wins over KEPT},
+  claim  = {The gate is the freshest fact: GATING still wins over KEPT.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_a_card_in_the_gate_is_gating_even_when_a_ref_backs_it},
+}
+
+@misc{pathsforward-lapse-plan-line-for-a-kept-card-says-it-stays-working,
+  section = {lapse},
+  title  = {No `WOULD SET`: a kept card is left alone},
+  claim  = {No `WOULD SET`: a kept card is left alone.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_the_plan_line_for_a_kept_card_says_it_stays_working},
+}
+
+@misc{pathsforward-lapse-tick-open-lapse-is-dry-until-the-host-arms-it,
+  section = {lapse},
+  title  = {Unarmed, the open says what it would do and the card stays working},
+  claim  = {Unarmed, the open says what it would do and the card stays working.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_the_tick_open_lapse_is_dry_until_the_host_arms_it},
+}
+
+@misc{pathsforward-lapse-armed-tick-open-returns-the-card-and-ledgers-the-lapse,
+  section = {lapse},
+  title  = {Armed, W1 goes ready; the ledger holds the writer's status line and the lapse line},
+  claim  = {Armed, W1 goes ready; the ledger holds the writer's status line and the lapse line.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_an_armed_tick_open_returns_the_card_and_ledgers_the_lapse},
+}
+
+@misc{pathsforward-lapse-mark-is-never-refused-for-want-of-a-ref,
+  section = {lapse},
+  title  = {The Stop hook asks for the mark before a ref can exist: nothing backs W2 and it is marked},
+  claim  = {The Stop hook asks for the mark before a ref can exist: nothing backs W2 and it is
+            marked.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_a_mark_is_never_refused_for_want_of_a_ref},
+}
+
+@misc{pathsforward-keptworking-process-in-another-directory-or-one-that-cannot-be-placed-keeps-nothing,
+  section = {keptworking},
+  title  = {A `claude --bg` named for W533 and a scratchpad path holding w197 keep no card here},
+  claim  = {A `claude --bg` named for W533 and a scratchpad path holding w197 keep no card here.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_process_in_another_directory_or_one_that_cannot_be_placed_keeps_nothing},
+}
+
+@misc{pathsforward-keptworking-real-reader-places-a-process-by-its-cwd-entry-and-none-when-it-cannot,
+  section = {keptworking},
+  title  = {`/proc/self` runs where this test does; a folder with no `cwd` entry cannot be placed},
+  claim  = {`/proc/self` runs where this test does; a folder with no `cwd` entry cannot be placed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_the_real_reader_places_a_process_by_its_cwd_entry_and_none_when_it_cannot},
+}
+
+@misc{pathsforward-keptworking-ref-whose-newest-commit-is-inside-the-bound-is-active-and-older-is-parked,
+  section = {keptworking},
+  title  = {The bound itself is still active; one second past it is parked (host, 2026-12-30)},
+  claim  = {The bound itself is still active; one second past it is parked (host, 2026-12-30).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_ref_whose_newest_commit_is_inside_the_bound_is_active_and_older_is_parked},
+}
+
+@misc{pathsforward-lapse-ref-gone-quiet-past-the-bound-is-parked-and-the-card-lapses-naming-it,
+  section = {lapse},
+  title  = {A `+` ref alone no longer keeps a card: its newest commit is 14 d old, bound 48 h},
+  claim  = {A `+` ref alone no longer keeps a card: its newest commit is 14 d old, bound 48 h.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_a_ref_gone_quiet_past_the_bound_is_parked_and_the_card_lapses_naming_it},
+}
+
+@misc{pathsforward-lapse-same-quiet-ref-inside-a-live-stack-keeps-the-card,
+  section = {lapse},
+  title  = {The stack keeps a card whatever the ref's age, so no lapse and no parked row lapses it},
+  claim  = {The stack keeps a card whatever the ref's age, so no lapse and no parked row lapses it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_the_same_quiet_ref_inside_a_live_stack_keeps_the_card},
+}
+
+@misc{pathsforward-lapse-quiet-ref-with-a-fresh-mark-still-has-its-grace,
+  section = {lapse},
+  title  = {Marked an hour ago: the mark is inside the bound, so even a parked ref lapses nothing yet},
+  claim  = {Marked an hour ago: the mark is inside the bound, so even a parked ref lapses nothing
+            yet.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_a_quiet_ref_with_a_fresh_mark_still_has_its_grace},
+}
+
+@misc{pathsforward-keptworking-directory-belongs-to-the-nearest-queue-above-it,
+  section = {keptworking},
+  title  = {The fleet root owns a folder with no queue of its own; a repo with a queue owns itself},
+  claim  = {The fleet root owns a folder with no queue of its own; a repo with a queue owns itself.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_directory_belongs_to_the_nearest_queue_above_it},
+}
+
+@misc{pathsforward-keptworking-directory-with-no-queue-above-it-and-a-fake-queue-entry-belong-to-none,
+  section = {keptworking},
+  title  = {A folder named like the queue file is not a queue; nothing above means None},
+  claim  = {A folder named like the queue file is not a queue; nothing above means None.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_a_directory_with_no_queue_above_it_and_a_fake_queue_entry_belong_to_none},
+}
+
+@misc{pathsforward-keptworking-real-owner-reads-the-cwd-and-places-it-and-none-when-it-cannot,
+  section = {keptworking},
+  title  = {`/proc/self` is placed by where this test runs; an unreadable entry owns nothing},
+  claim  = {`/proc/self` is placed by where this test runs; an unreadable entry owns nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_keptworking.py -k test_the_real_owner_reads_the_cwd_and_places_it_and_none_when_it_cannot},
+}
+
+@misc{pathsforward-lapse-lapse-ships-armed-after-the-host-read-the-dry-listing,
+  section = {lapse},
+  title  = {The host read the first dry listing on 2026-12-30 and approved arming},
+  claim  = {The host read the first dry listing on 2026-12-30 and approved arming.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lapse.py -k test_the_lapse_ships_armed_after_the_host_read_the_dry_listing},
+}
+
+@misc{pathsforward-workingstale-card-whose-only-ref-went-quiet-is-listed-with-that-ref-and-its-date,
+  section = {workingstale},
+  title  = {W2 has a ref last touched 2026-10-10: it is a row, marked `parked`, and counted so},
+  claim  = {W2 has a ref last touched 2026-10-10: it is a row, marked `parked`, and counted so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_workingstale.py -k test_a_card_whose_only_ref_went_quiet_is_listed_with_that_ref_and_its_date},
+}

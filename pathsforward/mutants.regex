@@ -267,7 +267,7 @@ src/mikemol/pathsforward/homepath.py|rootless-home-refuses-everything|    return
 src/mikemol/pathsforward/homepath.py|bare-prefix-is-a-path|f"\{parent\}/" in text|parent in text|def=names_home
 src/mikemol/pathsforward/landed.py|agreeable-tool-read-as-refusing|    if done\.returncode == 0:|    if False:|def=read_tool
 src/mikemol/pathsforward/reconcilecmd.py|refusal-always-blamed-on-path|    return f"no commit gate for \{root\.name\} \(\{refused\}\)" if refused else GATING_NOTE|    return GATING_NOTE|def=gating_note
-src/mikemol/pathsforward/reconcilecmd.py|no-map-judged-anyway|    if gating is None:|    if False:|def=run
+src/mikemol/pathsforward/reconcilecmd.py|no-map-judged-anyway|    if gating is None:|    if False:|def=judge
 src/mikemol/pathsforward/reconcilecmd.py|landed-proposal-applied|        if verdict\.proposal == LANDED_PROPOSAL:|        if False:|def=apply
 src/mikemol/pathsforward/reconcilecmd.py|dry-run-writes|    changed = apply\(state, found, now\) if write else \[\]|    changed = apply(state, found, now)|def=run
 src/mikemol/pathsforward/reconcilecmd.py|malformed-record-kept|        if len\(parts\) == _FIELDS and parts\[0\]\.strip\(\):|        if True:|def=parse_log
@@ -296,7 +296,7 @@ src/mikemol/pathsforward/cli.py|saved-edit-ships-nothing|            SHIP_MUTATI
 src/mikemol/pathsforward/cli.py|unknown-kind-sent|    if kind not in INTERVENTIONS:|    if False:|def=_intervention
 src/mikemol/pathsforward/mutations_ship.py|kind-and-note-swapped|mutations\.Event\(STATION, kind, "", note\)|mutations.Event(STATION, note, "", kind)|def=ship_intervention
 src/mikemol/pathsforward/cli.py|freed-card-named-after-the-blocker-list|    code = max\(code, _prune_landed\(held\)\)|    pass|def=_tick_open
-src/mikemol/pathsforward/cli.py|open-writes-the-reconciliation|opts=\{\*\*held\.opts, "write": False\}|opts={**held.opts, "write": True}|def=_tick_open
+src/mikemol/pathsforward/cli.py|open-writes-the-reconciliation|\("reconcile", _reconcile, False\)|("reconcile", _reconcile, True)|def=_open_reconcile
 src/mikemol/pathsforward/cli.py|roll-writes-the-reconciliation|opts=\{\*\*ctx\.opts, "write": False\}|opts={**ctx.opts, "write": True}|def=_chronic_reconcile
 src/mikemol/pathsforward/cli.py|undecided-cards-not-named|working = \[text\(w, "symbol"\) for w in cards if text\(w, "status"\) == "working"\]|working = []|def=_chronic_reconcile
 src/mikemol/pathsforward/closeumbrellas.py|absent-manifest-file-ignored|    if absent:|    if False:|def=_own_work
@@ -464,11 +464,11 @@ src/mikemol/pathsforward/closegate.py|live-stack-card-counted-as-untouched|touch
 src/mikemol/pathsforward/closegate.py|live-cards-never-read|    return frozenset\(\) if ledger is None else inflight\.read\(ledger\.parent\.parent\)|    return frozenset()|def=_live
 src/mikemol/pathsforward/cli.py|raw-flag-ignored|    shown = standing\.rules\(doc\) if ctx\.opts\.get\("raw"\) is True else standing\.lines\(doc\)|    shown = standing.lines(doc)|def=_standing
 src/mikemol/pathsforward/cli.py|raw-is-the-default|    shown = standing\.rules\(doc\) if ctx\.opts\.get\("raw"\) is True else standing\.lines\(doc\)|    shown = standing.rules(doc)|def=_standing
-src/mikemol/pathsforward/workingstale.py|live-card-listed|        if text\(w, "status"\) != "working" or symbol in live:|        if text(w, "status") != "working":|def=report
-src/mikemol/pathsforward/workingstale.py|ready-card-listed|        if text\(w, "status"\) != "working" or symbol in live:|        if symbol in live:|def=report
+src/mikemol/pathsforward/workingstale.py|live-card-listed|        if text\(w, "status"\) != "working" or symbol in backs\.held:|        if text(w, "status") != "working":|def=report
+src/mikemol/pathsforward/workingstale.py|ready-card-listed|        if text\(w, "status"\) != "working" or symbol in backs\.held:|        if symbol in backs.held:|def=report
 src/mikemol/pathsforward/workingstale.py|card-at-the-bound-listed|        if age > days:|        if age >= days:|def=report
-src/mikemol/pathsforward/workingstale.py|unreadable-stamp-read-as-fresh|        return _UNKNOWN|        return 0.0|def=_age
-src/mikemol/pathsforward/workingstale.py|never-worked-card-ignores-its-issue-stamp|        age = _age\(text\(w, "last_worked"\) or text\(w, "issued_at"\), now\)|        age = _age(text(w, "last_worked"), now)|def=report
+src/mikemol/pathsforward/lapse.py|unreadable-stamp-read-as-fresh|    return \(\(now - worked\)\.total_seconds\(\) if worked else _UNKNOWN\), \"last_worked\"|    return ((now - worked).total_seconds() if worked else 0.0), "last_worked"|def=age_of
+src/mikemol/pathsforward/lapse.py|never-worked-card-ignores-its-issue-stamp|        return datetime\.fromisoformat\(text\(card, "last_worked"\) or text\(card, "issued_at"\)\)|        return datetime.fromisoformat(text(card, "last_worked"))|def=_worked
 src/mikemol/pathsforward/closegate.py|live-card-called-idle|    named = \[symbol for symbol in idle if symbol not in _live\(ledger\)\]|    named = list(idle)|def=idle_note
 src/mikemol/pathsforward/closegate.py|idle-note-without-a-ledger|    if ledger is None:|    if False:|def=idle_note
 src/mikemol/pathsforward/closegate.py|empty-idle-note-still-printed|, '\.join\(named\)\}" if named else ""|, '.join(named)}"|def=idle_note
@@ -575,3 +575,39 @@ src/mikemol/pathsforward/retros.py|a-recurring-fix-below-the-hook-layer-admitted
 src/mikemol/pathsforward/retros.py|a-recurring-failure-with-no-layer-admitted|        return \[UNSTATED\]|        return []|def=_enforcement_refusals
 src/mikemol/pathsforward/retros.py|a-declared-one-off-still-refused|    if retro\.get\("recurring"\) is not True or retro\.get\("one_off"\) is True:|    if retro.get("recurring") is not True:|def=_enforcement_refusals
 src/mikemol/pathsforward/retros.py|the-enforcement-rule-is-not-asked-of-a-new-retro|refused = _shape_refusals\(retro\) \+ _blame_refusals\(retro\) \+ _enforcement_refusals\(retro\)|refused = _shape_refusals(retro) + _blame_refusals(retro)|def=retro_refusals
+# W4935: what backs a working card, the learned bound, and the lapse.
+src/mikemol/pathsforward/keptworking.py|a-snapshot-ref-claims-its-card|    if any\(part\.startswith\(SNAPSHOT\) for part in parts\):|    if False:|def=ref_cards
+src/mikemol/pathsforward/keptworking.py|a-ref-level-with-main-is-a-candidate|        if ahead > 0:|        if ahead >= 0:|def=candidates
+src/mikemol/pathsforward/keptworking.py|the-oldest-ref-is-tried-first|    return -row\[0\], row\[1\]|    return row[0], row[1]|def=_newest_first
+src/mikemol/pathsforward/keptworking.py|every-patch-line-is-work|    return any\(line\.startswith\("\+"\) for line in patches\.splitlines\(\)\)|    return bool(patches)|def=is_live
+src/mikemol/pathsforward/keptworking.py|a-ref-landed-by-content-still-backs|            if live\[tip\.ref\]:|            if True:|def=read_refs
+src/mikemol/pathsforward/keptworking.py|an-unwanted-card-is-tried|        if card not in wanted:|        if False:|def=read_refs
+src/mikemol/pathsforward/keptworking.py|a-failed-cherry-reads-as-landed|                if patches is None:|                if False:|def=read_refs
+src/mikemol/pathsforward/keptworking.py|this-process-names-a-card|        if pid == own:|        if False:|def=running
+src/mikemol/pathsforward/keptworking.py|the-writer-names-a-card|        if any\(_WRITER in word for word in argv\):|        if False:|def=running
+src/mikemol/pathsforward/keptworking.py|a-ref-does-not-beat-a-stack|    out\.update\(refs\)|    out.update({})|def=backed
+src/mikemol/pathsforward/keptworking.py|the-first-mark-wins|            if sym not in found or at >= found\[sym\]:|            if sym not in found:|def=marks
+src/mikemol/pathsforward/keptworking.py|a-kept-line-before-a-new-mark-counts|    return \{sym for sym, at in marked\.items\(\) if sym not in noted or noted\[sym\] < at\}|    return {sym for sym, at in marked.items() if sym not in noted}|def=unnoted
+src/mikemol/pathsforward/keptworking.py|a-lag-outside-the-window-counts|            and at >= max\(since, marked\[entry\.symbol\]\)|            and at >= marked[entry.symbol]|def=lags
+src/mikemol/pathsforward/keptworking.py|too-few-samples-are-learned-from|    if len\(samples\) < MIN_SAMPLES:|    if len(samples) < 0:|def=bound
+src/mikemol/pathsforward/keptworking.py|the-bound-is-the-maximum|    rank = math\.ceil\(QUANTILE \* len\(ordered\)\)|    rank = len(ordered)|def=bound
+src/mikemol/pathsforward/lapse.py|no-refs-reads-as-no-backing|    if tips is None:|    if False:|def=backing
+src/mikemol/pathsforward/lapse.py|the-ledger-mark-is-ignored|    if at is not None:|    if False:|def=age_of
+src/mikemol/pathsforward/lapse.py|a-kept-card-lapses|        if verdict\.kind != reconcile\.STALE or card is None:|        if card is None:|def=plan
+src/mikemol/pathsforward/lapse.py|a-mark-inside-the-bound-lapses|        if age > limit:|        if True:|def=plan
+src/mikemol/pathsforward/lapse.py|an-unarmed-open-learns-nothing|    entries_out: list\[Entry\] = first_refs\(state, entries, marked, held\)|    entries_out: list[Entry] = []|def=run
+src/mikemol/pathsforward/reconcile.py|a-backed-card-is-judged-stale|        if backed is not None and symbol in backed:|        if False:|def=verdicts
+src/mikemol/pathsforward/reconcilecmd.py|a-kept-card-would-be-set|    if verdict\.kind in \{reconcile\.GATING, reconcile\.KEPT\}:|    if verdict.kind == reconcile.GATING:|def=plan_line
+# W4935 revision: a quiet ref keeps no card, a process counts only in this repository.
+src/mikemol/pathsforward/keptworking.py|a-ref-at-the-bound-is-parked|        if now_s - tip\.at <= limit:|        if now_s - tip.at < limit:|def=split_active
+src/mikemol/pathsforward/keptworking.py|a-quiet-ref-keeps-its-card|        if now_s - tip\.at <= limit:|        if True:|def=split_active
+src/mikemol/pathsforward/keptworking.py|a-process-elsewhere-keeps-a-card|        if owner_of\(proc / str\(pid\)\) != root:|        if False:|def=running
+src/mikemol/pathsforward/keptworking.py|an-unplaceable-process-keeps-a-card|        if owner_of\(proc / str\(pid\)\) != root:|        if owner_of(proc / str(pid)) not in {None, root}:|def=running
+src/mikemol/pathsforward/lapse.py|the-bound-is-ignored-by-the-ref-arm|    active, parked = keptworking\.split_active\(tips, now\.timestamp\(\), bound\.seconds\)|    active, parked = keptworking.split_active(tips, now.timestamp(), float("inf"))|def=backing
+src/mikemol/pathsforward/lapse.py|a-parked-ref-is-not-named|                Lapse\(verdict\.symbol, verdict\.proposal, age, source, _quiet\(tip\) if tip else ""\)|                Lapse(verdict.symbol, verdict.proposal, age, source, "")|def=plan
+src/mikemol/pathsforward/lapse.py|a-parked-lapse-reads-as-no-ref|    if lapse\.parked:|    if False:|def=reason
+src/mikemol/pathsforward/workingstale.py|a-parked-card-is-listed-as-no-ref|                if tip|                if False|def=report
+# W4935 r2: a process belongs to the nearest queue above its cwd.
+src/mikemol/pathsforward/keptworking.py|a-farther-queue-owns-the-process|    for folder in \(here, \*here\.parents\):|    for folder in reversed((here, *here.parents)):|def=queue_root
+src/mikemol/pathsforward/keptworking.py|a-directory-named-like-the-queue-is-one|        if stat\.S_ISREG\(mode\):|        if True:|def=queue_root
+src/mikemol/pathsforward/keptworking.py|a-cwd-with-no-queue-is-owned-by-itself|    return None$|    return here|def=queue_root

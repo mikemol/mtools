@@ -47,8 +47,9 @@ from mikemol.pathsforward import (
     ghosts,
     idle,
     inbound,
-    inflight,
+    keptworking,
     landed,
+    lapse,
     lease,
     lock,
     manifest,
@@ -59,6 +60,7 @@ from mikemol.pathsforward import (
     promptwatch,
     ratchetpaths,
     readyolder,
+    reconcilecmd,
     refusal_record,
     regressions,
     render,
@@ -152,6 +154,7 @@ CAPTURE_OPEN = capture_open
 OPEN_DOCUMENT = open_document
 UTC_STAMP = utc_stamp
 RECONCILE = reconcile_run
+LAPSE_READS = lapse.host_reads
 PRUNE_EDGES = edges_of
 PRUNE_REMOVED = removed
 PRUNE_SAID = pruned_said
@@ -415,6 +418,48 @@ def _close_umbrellas(ctx: "Ctx") -> int:
         return EXIT_OK
 
     return _mutate(ctx, edit)
+
+
+def _lapse(ctx: "Ctx") -> int:
+    """Return the working cards nothing backs to ready once their mark outlasts the bound (W4935).
+
+    ⚑ DRY UNLESS `ctx.opts["write"]`, WHICH THE TICK-OPEN SETS FROM `lapse.ARMED`: the same
+    selection as `--working-stale`, through the reconciler's one criterion. It NEVER refuses a
+    mark; it only runs at open, after the mark exists.
+
+    Returns:
+        EXIT_OK.
+
+    """
+    write = bool(ctx.opts.get("write"))
+    pending: list[Entry] = []
+
+    def edit(state: State) -> int:
+        entries = keptworking.read_ledger(store.sibling(ctx.path, store.LEDGER))
+        backs = lapse.backing(
+            state.root,
+            LAPSE_READS(),
+            lapse.working(state),
+            bound=lapse.bound_of(entries, ctx.now),
+            now=ctx.now,
+        )
+        found = reconcilecmd.judge(state, state.root, backed=backs.held)
+        judged = lapse.Judged(found, backs.held, backs.parked)
+        lines, owed = lapse.run(state, entries, ctx.now, judged, write=write)
+        for said in lines:
+            _say(said)
+        pending.extend(owed)
+        return EXIT_OK
+
+    def after(_state: State) -> None:
+        ledger_path = store.sibling(ctx.path, store.LEDGER)
+        try:
+            for entry in pending:
+                append(ledger_path, own_line(entry, ctx.stamp()))
+        except (OSError, MalformedEntryError) as exc:
+            _warn(f"lapse lines not ledgered: {exc}")
+
+    return _mutate(ctx, edit, after)
 
 
 def _reconcile(ctx: "Ctx") -> int:
@@ -2132,6 +2177,26 @@ def _open_lock(held: Ctx) -> int:
     return EXIT_REFUSED
 
 
+def _open_reconcile(held: Ctx) -> int:
+    """Run the lapse, then the dry reconciler, at tick-open, each saying a refusal and going on.
+
+    ⚑ THE LAPSE RUNS FIRST, so the dry plan no longer lists a card it has just returned (W4935).
+    A refusal (git cannot say which refs exist, or no gate map) is said, never a failure: it must
+    not stop a tick from starting.
+
+    Returns:
+        the larger of the two exit codes.
+
+    """
+    code = EXIT_OK
+    for name, step, write in (("lapse", _lapse, lapse.ARMED), ("reconcile", _reconcile, False)):
+        try:
+            code = max(code, step(replace(held, opts={**held.opts, "write": write})))
+        except ops.RefusedError as refused:
+            _say(f"{name}: not run ({refused})")
+    return code
+
+
 def _tick_open(ctx: Ctx) -> int:
     """Open a tick as HOLDER in one verb: take the lock, bump blocked, inbound, check (W1078).
 
@@ -2173,10 +2238,7 @@ def _tick_open(ctx: Ctx) -> int:
     # tick does not begin on a card the log already finished. Never written from the open.
     # A reconciler that cannot read the gate map REFUSES (its own rule, W1639); at open that is said
     # and the open goes on, because a refusal here must not stop a tick from starting.
-    try:
-        code = max(code, _reconcile(replace(held, opts={**held.opts, "write": False})))
-    except ops.RefusedError as refused:
-        _say(f"reconcile: not run ({refused})")
+    code = max(code, _open_reconcile(held))
     for said in _hook_lines(ctx, root):
         _say(said)
     for said in standing.lines(store.load(ctx.path).doc):
@@ -3263,8 +3325,23 @@ def _working_stale(ctx: Ctx) -> int:
     if days is None:
         _warn(f"REFUSED: --working-stale wants a number of days, not {given!r}")
         return EXIT_REFUSED
-    live = inflight.read(ctx.path.parent.parent)
-    for found in workingstale.report(store.load(ctx.path), days, ctx.now, live):
+    # ⚑ THE LAPSE'S OWN CRITERION AND AGE (W4935): what backs a card (a ref, a live stack, a
+    # process) and when the ledger says it went working, so the listing and the lapse agree.
+    queue = store.load(ctx.path)
+    entries = keptworking.read_ledger(store.sibling(ctx.path, store.LEDGER))
+    try:
+        backs = lapse.backing(
+            ctx.path.parent.parent,
+            LAPSE_READS(),
+            lapse.working(queue),
+            bound=lapse.bound_of(entries, ctx.now),
+            now=ctx.now,
+        )
+    except RefusedError as refused:
+        _warn(f"REFUSED: {refused}")
+        return EXIT_REFUSED
+    marked = keptworking.marks(entries)
+    for found in workingstale.report(queue, days, ctx.now, backs, marked):
         _say(found)
     return EXIT_OK
 

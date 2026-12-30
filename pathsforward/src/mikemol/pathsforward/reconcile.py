@@ -15,6 +15,9 @@ gate, and says for each working card what is true of it and what to do about it.
                      outside git's trailer block. A card that ships as a deployment is proposed
                      `landed`, not done (a commit is not a deploy, operator 2026-10-18); one whose
                      next step is empty is proposed done; any other is proposed ready.
+  KEPT <why>         `keptworking.backed` names it: a ref off main, a live stack or a process
+                     (W4935); left working, and before LANDED so a card whose ref goes on is
+                     not closed by an earlier entry's landing.
   STALE              neither; proposed ready, or blocked when it still waits on an open card.
 Nothing here writes.
 """
@@ -29,6 +32,7 @@ from mikemol.pathsforward.model import Json, State, strlist, text
 GATING = "GATING"
 LANDED = "LANDED"
 STALE = "STALE"
+KEPT = "KEPT"
 
 
 @dataclass(frozen=True)
@@ -101,6 +105,8 @@ def verdicts(
     commits: Sequence[Commit],
     gating: Mapping[str, str],
     working_since: Mapping[str, str],
+    *,
+    backed: Mapping[str, str] | None = None,
 ) -> list[Verdict]:
     """Judge every working card of the queue.
 
@@ -118,6 +124,9 @@ def verdicts(
         symbol = text(card, "symbol")
         if symbol in gating:
             out.append(Verdict(symbol, GATING, gating[symbol], ""))
+            continue
+        if backed is not None and symbol in backed:
+            out.append(Verdict(symbol, KEPT, backed[symbol], ""))
             continue
         since = working_since.get(symbol) or text(card, "issued_at")
         landed = _landing(symbol, since, commits)

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from mikemol.pathsforward import cli, model, workingstale
+from mikemol.pathsforward import cli, inflight, keptworking, lapse, model, workingstale
 
 _STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
@@ -55,20 +55,33 @@ def _doc() -> Rec:
 def test_stale_working_cards_are_listed_oldest_first_and_the_controls_are_not() -> None:
     """Bound 2: W6 (unreadable) first, then W5 (10 d from issue), W2 (5 d); W3 is live."""
     state = model.validate(_doc(), _STATE_PATH)
-    assert workingstale.report(state, 2.0, _NOW, frozenset({"W3"})) == [
-        "W6 ?d step of W6",
-        "W5 10.0d step of W5",
-        "W2 5.0d step of W2",
-        "# 3 working, none in flight, older than 2d",
+    backs = lapse.Backing({"W3": "refs/wip/w3"}, {})
+    assert workingstale.report(state, 2.0, _NOW, backs) == [
+        "W6 ?d [no ref] step of W6",
+        "W5 10.0d [no ref] step of W5",
+        "W2 5.0d [no ref] step of W2",
+        "# 3 working, none backed, older than 2d (3 no ref, 0 parked)",
     ]
 
 
 def test_a_card_exactly_at_the_bound_is_not_stale() -> None:
     """W7 was worked 2 d ago: bound 2 leaves it out."""
     state = model.validate(_doc(), _STATE_PATH)
-    rows = workingstale.report(state, 2.0, _NOW, frozenset())
+    rows = workingstale.report(state, 2.0, _NOW, lapse.Backing({}, {}))
     assert not any(row.startswith("W7 ") for row in rows)
     assert any(row.startswith("W3 ") for row in rows)
+
+
+def test_a_card_whose_only_ref_went_quiet_is_listed_with_that_ref_and_its_date() -> None:
+    """W2 has a ref last touched 2026-10-10: it is a row, marked `parked`, and counted so."""
+    state = model.validate(_doc(), _STATE_PATH)
+    at = int(datetime(2026, 10, 10, tzinfo=UTC).timestamp())
+    parked = {"W2": keptworking.Tip("refs/review/w2-r1", at)}
+    backs = lapse.Backing({"W3": "refs/wip/w3"}, parked)
+    rows = workingstale.report(state, 2.0, _NOW, backs)
+    assert "W2 5.0d [parked refs/review/w2-r1 2026-10-10] step of W2" in rows
+    assert "W5 10.0d [no ref] step of W5" in rows
+    assert rows[-1] == "# 3 working, none backed, older than 2d (2 no ref, 1 parked)"
 
 
 def _project(tmp_path: Path, live: str) -> Path:
@@ -89,10 +102,12 @@ def _project(tmp_path: Path, live: str) -> Path:
 
 
 def test_the_mode_reads_the_live_map_leaves_no_beat_and_refuses_a_bad_bound(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A card the count file names is not a row; no heartbeat is written; `abc` is refused."""
     state = _project(tmp_path, "W2")
+    reads = lapse.Reads(refs=lambda _root, _wanted: {}, live=inflight.read, procs=lambda _root: {})
+    monkeypatch.setattr(cli, "LAPSE_READS", lambda: reads)
     assert cli.main(["--state", str(state), "--working-stale", "2"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert not any(line.startswith("W2 ") for line in lines)

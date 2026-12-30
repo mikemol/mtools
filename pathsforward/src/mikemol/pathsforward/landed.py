@@ -81,6 +81,16 @@ Run = Callable[[list[str]], str | None]
 _SHORT = 8
 
 
+def run_git(argv: list[str]) -> str | None:
+    """Run one git command in the fixed environment this module reads history in.
+
+    Returns:
+        its output when it exited 0; None when git is absent, refused or timed out.
+
+    """
+    return _run(argv, {"TZ": "UTC", "PATH": "/usr/bin:/bin"})
+
+
 def _tip_lines(git: str, root: Path, before: str, tip: str, run: Run) -> list[str]:
     # What the move from the stored tip to this one means, as the lines a tick open prints.
     if not before:

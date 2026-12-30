@@ -18,12 +18,12 @@ The reads are seams (`reads`) so a test hands in text and never runs git.
 """
 
 import json
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
-from mikemol.pathsforward import landed, reconcile
+from mikemol.pathsforward import keptworking, landed, lapse, reconcile, store
 from mikemol.pathsforward.model import Json, RefusedError, State, text
 
 GATING_NOTE = "the live-commit map could not be read (is mikemol-commit on PATH?)"
@@ -81,7 +81,7 @@ def plan_line(verdict: reconcile.Verdict, *, write: bool) -> str:
 
     """
     head = f"{verdict.symbol} {verdict.kind}"
-    if verdict.kind == reconcile.GATING:
+    if verdict.kind in {reconcile.GATING, reconcile.KEPT}:
         return f"{head} {verdict.detail}: left working"
     detail = f" {verdict.detail}" if verdict.detail else ""
     if verdict.proposal == LANDED_PROPOSAL:
@@ -125,15 +125,19 @@ def gating_note(refused: str, root: Path) -> str:
     return f"no commit gate for {root.name} ({refused})" if refused else GATING_NOTE
 
 
-def run(
-    state: State, root: Path, *, write: bool, reads: tuple[Log, Gate] | None = None
-) -> list[str]:
-    """Judge the working cards and return the plan lines, writing the verdicts when asked.
+def judge(
+    state: State,
+    root: Path,
+    *,
+    reads: tuple[Log, Gate] | None = None,
+    backed: Mapping[str, str] | None = None,
+) -> list[reconcile.Verdict]:
+    """Give every working card its verdict, with `backed` naming what keeps a card (W4935).
 
     `reads` is the pair (git log, live-commit map), each a seam; none means the real ones.
 
     Returns:
-        one line per working card, then a count line.
+        one verdict per working card, in queue order.
 
     Raises:
         RefusedError: when the gate map or the git log cannot be read.
@@ -153,8 +157,40 @@ def run(
     if raw is None:
         msg = "git log could not be read"
         raise RefusedError(msg)
+    # ⚑ READ LAST: a gate map or a log that cannot be read refuses first, as it always did, and
+    # only real reads ask what backs a card (a test that hands in reads hands in `backed` too).
+    if backed is None and reads is None:
+        now = datetime.now(UTC)
+        queue = root / ".claude" / "paths-forward.json"
+        entries = keptworking.read_ledger(store.sibling(queue, store.LEDGER))
+        backed = lapse.backing(
+            root,
+            lapse.host_reads(),
+            lapse.working(state),
+            bound=lapse.bound_of(entries, now),
+            now=now,
+        ).held
+    return reconcile.verdicts(state, parse_log(raw), gating, {}, backed=backed)
+
+
+def run(
+    state: State,
+    root: Path,
+    *,
+    write: bool,
+    reads: tuple[Log, Gate] | None = None,
+    backed: Mapping[str, str] | None = None,
+) -> list[str]:
+    """Judge the working cards and return the plan lines, writing the verdicts when asked.
+
+    A refusal from the gate map, the git log or the work refs passes through.
+
+    Returns:
+        one line per working card, then a count line.
+
+    """
+    found = judge(state, root, reads=reads, backed=backed)
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    found = reconcile.verdicts(state, parse_log(raw), gating, {})
     lines = [plan_line(v, write=write) for v in found]
     changed = apply(state, found, now) if write else []
     lines.append(f"{len(found)} working; {len(changed)} changed" + ("" if write else " (dry run)"))
