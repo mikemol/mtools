@@ -12,6 +12,8 @@ import io
 import tarfile
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, needed
+
 from mikemol.pkgbuild import sdistcomplete
 
 if TYPE_CHECKING:
@@ -47,32 +49,32 @@ def test_tracked_test_files_exclude_caches_and_a_missing_directory_is_empty(tmp_
         tmp_path,
         ["tests/conftest.py", "tests/data/a.txt", "tests/__pycache__/x.pyc", "src/mod.py"],
     )
-    assert sdistcomplete.tracked_tests(dist) == ["tests/conftest.py", "tests/data/a.txt"]
-    assert sdistcomplete.tracked_tests(tmp_path / "nowhere") == []
+    That(sdistcomplete.tracked_tests(dist)).equals(["tests/conftest.py", "tests/data/a.txt"])
+    That(sdistcomplete.tracked_tests(tmp_path / "nowhere")).equals([])
 
 
 def test_members_are_read_relative_to_the_single_top_directory(tmp_path: Path) -> None:
     """The leading name-version directory is removed from each member."""
     sdist = _sdist(tmp_path, ["pyproject.toml", "tests/test_a.py"])
-    assert sdistcomplete.sdist_members(sdist) == {"pyproject.toml", "tests/test_a.py"}
+    That(sdistcomplete.sdist_members(sdist)).equals({"pyproject.toml", "tests/test_a.py"})
 
 
 def test_missing_names_the_tracked_test_files_the_sdist_lacks(tmp_path: Path) -> None:
     """conftest.py is absent from the sdist and named; an extra member is not a finding."""
     dist = _tree(tmp_path, ["tests/conftest.py", "tests/test_a.py"])
     sdist = _sdist(tmp_path, ["tests/test_a.py", "tests/extra.py"])
-    assert sdistcomplete.missing(dist, sdist) == ["tests/conftest.py"]
+    That(sdistcomplete.missing(dist, sdist)).equals(["tests/conftest.py"])
 
 
 def test_the_verdict_passes_when_nothing_is_missing_and_cuts_a_long_list(tmp_path: Path) -> None:
     """A complete sdist is ok with no detail; a bare one names a count, eight files and the fix."""
     names = [f"tests/data/{n:02d}.txt" for n in range(_MANY)]
     dist = _tree(tmp_path, names)
-    assert sdistcomplete.verdict(dist, _sdist(tmp_path, names)) == ("ok", "")
+    That(sdistcomplete.verdict(dist, _sdist(tmp_path, names))).equals(("ok", ""))
     state, why = sdistcomplete.verdict(dist, _sdist(tmp_path, []))
-    assert state == "failed"
-    assert why.startswith(f"{_MANY} test file(s)")
-    assert names[_SHOWN - 1] in why
-    assert names[_SHOWN] not in why
-    assert " ..." in why
-    assert "graft tests" in why
+    That(state).equals("failed")
+    needed(why.startswith(f"{_MANY} test file(s)"))
+    Having(why).contains(names[_SHOWN - 1])
+    Having(why).lacks(names[_SHOWN])
+    Having(why).contains(" ...")
+    Having(why).contains("graft tests")
