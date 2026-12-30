@@ -14,6 +14,8 @@ import pytest
 
 from mikemol.pathsforward import cli, deadenables, model, store
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 Rec = dict[str, object]
 
 
@@ -48,12 +50,12 @@ def _doc() -> Rec:
 
 def test_only_a_local_open_target_that_does_not_wait_on_the_source_is_dead() -> None:
     """W1 to W2 is dead; W1 to W3 stays (W3 waits on W1), peer:W9 is not judged, W4 and W6 skip."""
-    assert deadenables.plan(model.validate(_doc())) == [("W1", "W2")]
+    assert deadenables.plan(model.validate(_doc(), _STATE_PATH)) == [("W1", "W2")]
 
 
 def test_apply_drops_the_dead_edge_and_keeps_the_others_in_order() -> None:
     """W1 keeps W3 then peer:W9; nothing becomes blocked."""
-    state = model.validate(_doc())
+    state = model.validate(_doc(), _STATE_PATH)
     deadenables.apply(state, deadenables.plan(state))
     first = next(w for w in state.waypoints if w["symbol"] == "W1")
     assert first["enables"] == ["W3", "peer:W9"]

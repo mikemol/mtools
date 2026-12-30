@@ -4,10 +4,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from mikemol.pathsforward import gate
 from mikemol.pathsforward.model import RefusedError, State, strlist, text, validate
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 Rec = dict[str, object]
 
@@ -55,7 +59,7 @@ def _state() -> State:
         ],
         "residue": [],
     }
-    return validate(doc)
+    return validate(doc, _STATE_PATH)
 
 
 def _by(state: State, sym: str) -> Rec:

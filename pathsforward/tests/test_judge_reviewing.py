@@ -6,8 +6,12 @@
 refused too, and a queue with nothing ready needs no wait named.
 """
 
+from pathlib import Path
+
 from mikemol.pathsforward import model
 from mikemol.pathsforward.closegate import judge_reviewing
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 Rec = dict[str, object]
 
@@ -29,7 +33,7 @@ def _card(symbol: str, status: str) -> Rec:
 
 def _state(cards: list[Rec]) -> model.State:
     doc: Rec = {"counter": len(cards), "project_root": "/x", "waypoints": cards, "residue": []}
-    return model.validate(doc)
+    return model.validate(doc, _STATE_PATH)
 
 
 def test_a_running_reviewer_lets_a_close_with_ready_cards_idle() -> None:

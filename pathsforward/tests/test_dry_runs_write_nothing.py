@@ -14,15 +14,15 @@ from __future__ import annotations
 
 import hashlib
 import os
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 
 from mikemol.pathsforward import cli, store
 from mikemol.pathsforward.model import validate
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 
 Rec = dict[str, object]
 
@@ -63,7 +63,7 @@ def _project(tmp_path: Path) -> Path:
         "waypoints": [_card("W1", "ready", ["W2"], []), _card("W2", "ready", [], [])],
         "residue": [],
     }
-    store.save(state, validate(doc))
+    store.save(state, validate(doc, _STATE_PATH))
     os.utime(state, ns=(_STAMP_NS, _STAMP_NS))
     return state
 

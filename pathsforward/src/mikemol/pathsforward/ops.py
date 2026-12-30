@@ -1155,7 +1155,9 @@ def atomize(
         if given[0]:
             blocker = Update(blocked_on=given[0], blocked_kind=given[1] or "agent")
             update(current, sym, blocker, now)
-        current = State(state.doc, state.waypoints, state.residue, symbol_number(sym) or 0)
+        current = State(
+            state.doc, state.waypoints, state.residue, symbol_number(sym) or 0, state.root
+        )
     blockers = (*strlist(find(state, parent), "blocked_on"), *children)
     block = Update(status="blocked", blocked_kind="agent", blocked_on=blockers)
     update(state, parent, block, now)

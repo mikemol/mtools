@@ -7,10 +7,14 @@ card comes back ready when the review closes (3). The controls: a second add kee
 remembered status, an add of a blocker already present adds nothing, and a done card is refused.
 """
 
+from pathlib import Path
+
 import pytest
 
 from mikemol.pathsforward import ops
 from mikemol.pathsforward.model import RefusedError, State, validate
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 Rec = dict[str, object]
 
@@ -34,7 +38,7 @@ def _card(sym: str, status: str, blocked_on: list[str] | None = None) -> Rec:
 
 def _state(*cards: Rec) -> State:
     doc: Rec = {"counter": 20, "project_root": "/x", "waypoints": list(cards), "residue": []}
-    return validate(doc)
+    return validate(doc, _STATE_PATH)
 
 
 def test_adding_a_blocker_to_a_working_card_keeps_its_old_blockers_and_remembers_the_status() -> (

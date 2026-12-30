@@ -14,6 +14,8 @@ import pytest
 from mikemol.pathsforward import closegate
 from mikemol.pathsforward.model import Json, State
 
+_ROOT = Path("/repo")
+
 _DAY = 86400.0
 _BASE = 1_700_000_000.0
 _COUNT = 50
@@ -31,7 +33,7 @@ def _state() -> State:
         _card("W3", "ready", "2026-10-01T14:00:00Z"),
         _card("W4", "working", "2026-10-08T14:00:00Z"),
     ]
-    return State({}, cards, [], _COUNT)
+    return State({}, cards, [], _COUNT, _ROOT)
 
 
 def _times(argv: list[str], env: dict[str, str] | None = None) -> str | None:

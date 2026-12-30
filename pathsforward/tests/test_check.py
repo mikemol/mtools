@@ -8,15 +8,15 @@ that asserts a finding is absent cannot be told from a check that reports nothin
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 
 from mikemol.pathsforward import check as chk
 from mikemol.pathsforward.model import State, validate
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 
 Rec = dict[str, object]
 
@@ -82,7 +82,8 @@ def _state(
             "project_root": str(root),
             "waypoints": [_wp("W1"), _wp("W2")] if waypoints is None else waypoints,
             "residue": [_res("W3")] if residue is None else residue,
-        }
+        },
+        root / ".claude" / "paths-forward.json",
     )
 
 
@@ -203,15 +204,28 @@ def test_a_bare_string_list_field_is_found(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("root", ["relative/path", ""])
 def test_a_relative_or_empty_root_is_found(tmp_path: Path, root: str) -> None:
-    """A project_root that is relative or empty is found."""
+    """A project_root that is relative or empty disagrees with the derived root, so it is found."""
     state = _state(tmp_path)
     state.doc["project_root"] = root
     assert len(chk.root(state)) == 1
 
 
-def test_a_missing_root_is_found(tmp_path: Path) -> None:
-    """A project_root that does not exist is found."""
-    assert len(chk.root(_state(tmp_path / "absent"))) == 1
+def test_a_root_naming_another_directory_is_found_naming_both(tmp_path: Path) -> None:
+    """W4951: the path wins, and a key that disagrees is one finding naming the key and the root."""
+    other = tmp_path / "other"
+    state = _state(tmp_path)
+    state.doc["project_root"] = str(other)
+    assert chk.root(state) == [
+        f"project_root {str(other)!r}: not the directory this queue lives in, {str(tmp_path)!r}"
+    ]
+
+
+def test_an_absent_project_root_is_clean_and_an_agreeing_one_is_too(tmp_path: Path) -> None:
+    """W4951: the root comes from the state path, so a queue without the key has none to judge."""
+    state = _state(tmp_path)
+    assert chk.root(state) == []
+    del state.doc["project_root"]
+    assert chk.root(state) == []
 
 
 def test_a_root_that_names_the_home_directory_with_a_tilde_is_judged_where_it_points(
@@ -219,8 +233,7 @@ def test_a_root_that_names_the_home_directory_with_a_tilde_is_judged_where_it_po
 ) -> None:
     """amr-skills:W305: `~/repo` keeps the host's user name out of a committed queue."""
     monkeypatch.setenv("HOME", str(tmp_path))
-    (tmp_path / "repo").mkdir()
-    state = _state(tmp_path)
+    state = _state(tmp_path / "repo")
     state.doc["project_root"] = "~/repo"
     assert chk.root(state) == []
     state.doc["project_root"] = "~/absent"
@@ -436,7 +449,8 @@ def test_a_resolving_or_foreign_cause_is_not_found(tmp_path: Path) -> None:
     """The control: a live, a residue and a foreign cause are silent (the foreign is nemik's)."""
     wps = [_wp("W1", caused_by="W2"), _wp("W2", caused_by="W3"), _wp("W4", caused_by="nemik:W9")]
     state = validate(
-        {"counter": 4, "project_root": str(tmp_path), "waypoints": wps, "residue": [_res("W3")]}
+        {"counter": 4, "project_root": str(tmp_path), "waypoints": wps, "residue": [_res("W3")]},
+        tmp_path / ".claude" / "paths-forward.json",
     )
     assert chk.check(state) == []
 

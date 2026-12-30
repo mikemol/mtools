@@ -66,7 +66,8 @@ def _file(tmp_path: Path) -> Path:
         "waypoints": cards,
         "residue": gone,
     }
-    path = tmp_path / "paths-forward.json"
+    path = tmp_path / "somerepo" / ".claude" / "paths-forward.json"
+    path.parent.mkdir(parents=True)
     path.write_text(json.dumps(doc), encoding="utf-8")
     return path
 

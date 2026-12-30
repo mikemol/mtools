@@ -644,20 +644,23 @@ def unscored(state: State) -> int:
 
 
 def root(state: State) -> list[str]:
-    """Report a `project_root` that is not an absolute, existing directory.
+    """Report a `project_root` key that names a directory other than the one the queue lives in.
 
-    A leading `~` is expanded first, so a committed queue can name `~/github/<repo>` (amr-skills
-    :W305) and be judged on the directory it stands for.
+    ⚑ THE PATH WINS, SO A KEY IS JUDGED AGAINST IT (W4951): the root is derived from where the
+    state file sits, and a stored key is a copy of that fact that can go stale. A leading `~` is
+    expanded first (amr-skills:W305), so a committed `~/github/<repo>` that stands for the derived
+    root agrees. An absent key is clean, and the migrating verb removes the keys that agree.
 
     Returns:
-        [] or one finding.
+        [] or one finding naming the key and the derived root.
 
     """
-    value = text(state.doc, "project_root")
-    path = attach.project_path(value)
-    if value and path.is_absolute() and path.is_dir():
+    if "project_root" not in state.doc:
         return []
-    return [f"project_root {value!r}: not an absolute existing directory"]
+    value = text(state.doc, "project_root")
+    if attach.project_path(value) == state.root:
+        return []
+    return [f"project_root {value!r}: not the directory this queue lives in, {str(state.root)!r}"]
 
 
 def check(state: State) -> list[str]:

@@ -4,8 +4,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from mikemol.pathsforward import reconcile
 from mikemol.pathsforward.model import Json, State
+
+_ROOT = Path("/repo")
 
 _EARLY = "2026-10-18T10:00:00Z"
 _LATE = "2026-10-18T12:00:00Z"
@@ -28,7 +32,7 @@ def _card(symbol: str, status: str = "working", **fields: object) -> Json:
 
 
 def _state(*cards: Json) -> State:
-    return State({}, list(cards), [], len(cards))
+    return State({}, list(cards), [], len(cards), _ROOT)
 
 
 def _commit(sha: str, stamp: str, waypoint: str) -> reconcile.Commit:

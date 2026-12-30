@@ -9,9 +9,12 @@ The wall-clock window was a typed timeout against the avoid-wall-clock-timeouts 
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from mikemol.pathsforward import lock, session
 from mikemol.pathsforward.model import State, validate
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 _NOW = datetime(2026, 10, 15, 12, 0, 0, tzinfo=UTC)
 _DAY = timedelta(days=1)
@@ -37,7 +40,7 @@ def _state(taken: datetime, recorded: session.Session | None) -> State:
     lk: dict[str, object] = {"holder": "A", "taken_at": lock.stamp(taken)}
     if recorded is not None:
         lk["pid"], lk["start"] = recorded.pid, recorded.start
-    return validate({"counter": 0, "waypoints": [], "residue": [], "lock": lk})
+    return validate({"counter": 0, "waypoints": [], "residue": [], "lock": lk}, _STATE_PATH)
 
 
 def test_a_live_session_holds_the_lock_however_old_it_is() -> None:

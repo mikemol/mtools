@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING
 from mikemol.pathsforward import attach, check
 from mikemol.pathsforward.model import validate
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -52,7 +54,8 @@ def _state(root: Path) -> State:
                 }
             ],
             "residue": [],
-        }
+        },
+        root / ".claude" / "paths-forward.json",
     )
 
 

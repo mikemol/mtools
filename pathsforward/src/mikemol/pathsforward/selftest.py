@@ -44,7 +44,8 @@ def _state(heartbeat: str = "t0", status: str = "ready", counter: int = 1) -> St
                     "ticks_blocked": 0,
                 }
             ],
-        }
+        },
+        Path(_ROOT) / ".claude" / "paths-forward.json",
     )
 
 

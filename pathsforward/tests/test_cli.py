@@ -71,7 +71,8 @@ def _file(tmp_path: Path, waypoints: list[Rec] | None = None, **top: object) -> 
         "residue": [{"symbol": "W3", "reason": "why"}],
     }
     doc.update(top)
-    path = tmp_path / "paths-forward.json"
+    path = tmp_path / ".claude" / "paths-forward.json"
+    path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(doc), encoding="utf-8")
     return path
 
@@ -155,9 +156,9 @@ def test_the_bare_call_reads_and_writes_nothing(
 ) -> None:
     """The bare call prints a summary and leaves the directory byte-for-byte as it was."""
     path = _file(tmp_path)
-    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    before = {p.name: p.read_bytes() for p in path.parent.iterdir()}
     code = _run(path)
-    after = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    after = {p.name: p.read_bytes() for p in path.parent.iterdir()}
     assert (code, after == before, f"counter={_COUNTER}" in capsys.readouterr().out) == (
         _OK,
         True,
@@ -430,7 +431,8 @@ def test_the_ledger_kind_still_defaults_to_tick(tmp_path: Path) -> None:
     path = _file(tmp_path)
     assert _code(path, "--ledger", "W1", "idle", "sweep", "n") == _OK
     assert _code(path, "--ledger", "W1", "idle", "sweep", "n", "--kind", "note") == _OK
-    kinds = [ln.split()[1] for ln in (tmp_path / "paths-forward.ledger").read_text().splitlines()]
+    ledger = tmp_path / ".claude" / "paths-forward.ledger"
+    kinds = [ln.split()[1] for ln in ledger.read_text().splitlines()]
     assert kinds == ["tick", "note"]
 
 
@@ -672,6 +674,13 @@ def test_init_creates_an_empty_state_file(tmp_path: Path) -> None:
     path = tmp_path / "paths-forward.json"
     assert (_run(path, "--init"), _doc(path)["counter"]) == (_OK, 0)
     assert _doc(path)["waypoints"] == []
+
+
+def test_init_writes_no_project_root_because_the_root_is_derived(tmp_path: Path) -> None:
+    """W4951: a fresh queue names no root; it is read from where the file lives."""
+    path = tmp_path / "paths-forward.json"
+    assert _run(path, "--init") == _OK
+    assert "project_root" not in _doc(path)
 
 
 def test_init_never_overwrites_a_live_state(tmp_path: Path) -> None:
@@ -1140,9 +1149,7 @@ def _declared_repo(tmp_path: Path, paths: list[str]) -> Path:
     rows: list[Rec] = [{"path": p, "kind": "baseline"} for p in paths]
     body: Rec = {"ratchets": rows}
     (tmp_path / ratchetpaths.FILE).write_text(json.dumps(body), encoding="utf-8")
-    claude = tmp_path / ".claude"
-    claude.mkdir()
-    return _file(claude)
+    return _file(tmp_path)
 
 
 def test_a_bare_touches_tag_naming_a_declared_ratchet_is_stored_as_a_file_tag(
@@ -1169,9 +1176,7 @@ def test_a_minted_card_stores_a_declared_ratchet_path_as_a_file_tag(tmp_path: Pa
 
 def test_with_no_ratchets_file_every_bare_tag_stays_a_topic(tmp_path: Path) -> None:
     """An absent or malformed list means none: a path is respelled only by a list that parses."""
-    claude = tmp_path / ".claude"
-    claude.mkdir()
-    path = _file(claude)
+    path = _file(tmp_path)
     assert _run(path, "--update", "W1", "--touches", "a/b.json") == _OK
     assert _first(path)["touches"] == ["a/b.json"]
     (tmp_path / ratchetpaths.FILE).write_text("{", encoding="utf-8")

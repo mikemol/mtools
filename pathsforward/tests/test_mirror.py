@@ -9,14 +9,14 @@ finding is not a check that always reports one.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 from mikemol.pathsforward import check as chk
 from mikemol.pathsforward import mirror
 from mikemol.pathsforward.model import State, validate
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 
 Rec = dict[str, object]
 
@@ -55,7 +55,8 @@ def _state(root: Path, waypoints: list[Rec]) -> State:
 
     """
     return validate(
-        {"counter": _COUNTER, "project_root": str(root), "waypoints": waypoints, "residue": []}
+        {"counter": _COUNTER, "project_root": str(root), "waypoints": waypoints, "residue": []},
+        root / ".claude" / "paths-forward.json",
     )
 
 

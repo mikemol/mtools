@@ -14232,3 +14232,16 @@
 2026-12-30T03:00:47Z  interrupt W4956 minted    -         "audiostruct declares its GPU set in pyproject as an extra or dependency group with its own lock entries, so uv sync --frozen keeps it and its venv is fully declared"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4209
 2026-12-30T03:02:21Z  interrupt W4957 minted    -         "Correct the W4378 bridge text: the gate's per-dist pytest rung puts the tip's sibling sources first (W4846), so a stack needs no installed mikemol-expect in a live venv"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4209
 2026-12-30T04:07:55Z  status W2379 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T05:57:50Z  status W2489 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T05:58:00Z  status W4209 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T05:58:03Z  status W3283 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T05:58:03Z  status W4400 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T05:58:30Z  status W4434 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T05:59:12Z  status W4957 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T05:59:43Z  interrupt W4958 minted    -         "commit_kata hands the claimed fence down as MEMBUDGET_BIN, so the gate's bazel finds mikemol-membudget instead of running ungated"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2379
+2026-12-30T05:59:50Z  interrupt W4959 minted    -         "The lander records each heavy verb's admission and prints admitted or NOT ADMITTED in its verdict line, carrying the child's own words up"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2379
+2026-12-30T05:59:57Z  interrupt W4960 minted    -         "A missing or too-old mikemol-membudget refuses the heavy verb with exit 7 and starts no bazel; exit 75 only for a probe that could not be asked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2379
+2026-12-30T06:00:04Z  status W4960 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T06:00:13Z  status W2379 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T06:00:42Z  interrupt W4961 minted    -         "MODULE.bazel sets rules_python's explicit_init_py for the root module, so no py target gets an implicit __init__.py that shadows the mikemol namespace"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4209
+2026-12-30T06:09:58Z  interrupt W4962 minted    -         "--check-guards answers shard in three values, refusal, no refusal and no reading, naming the newest reading's age for each repo it judged"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2534

@@ -8,8 +8,12 @@ status change in every queue would write a null field and churn the file.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from mikemol.pathsforward import ops
 from mikemol.pathsforward.model import State, validate
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 _FIRST = "2026-10-22T08:00:00Z"
 _SECOND = "2026-10-23T09:30:00Z"
@@ -27,7 +31,7 @@ def _state() -> State:
         "evidence": "",
         "ticks_blocked": 0,
     }
-    return validate({"counter": 1, "waypoints": [card], "residue": []})
+    return validate({"counter": 1, "waypoints": [card], "residue": []}, _STATE_PATH)
 
 
 def test_landing_stamps_landed_at_once_and_a_second_landing_keeps_it() -> None:

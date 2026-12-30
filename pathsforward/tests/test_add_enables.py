@@ -4,10 +4,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from mikemol.pathsforward import ops
 from mikemol.pathsforward.model import State, validate
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 Rec = dict[str, object]
 
@@ -32,7 +36,7 @@ def _state(enables: list[str]) -> State:
         "ticks_blocked": 0,
         "enables": enables,
     }
-    return validate({"counter": 1, "waypoints": [w], "residue": []})
+    return validate({"counter": 1, "waypoints": [w], "residue": []}, _STATE_PATH)
 
 
 def test_an_added_edge_keeps_the_edges_already_there() -> None:

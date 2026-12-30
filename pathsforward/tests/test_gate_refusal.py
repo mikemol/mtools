@@ -10,15 +10,15 @@ the map and the refusal line come from the same child, never from two (github-cb
 from __future__ import annotations
 
 import stat
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 
 from mikemol.pathsforward import landed, reconcilecmd
 from mikemol.pathsforward.model import RefusedError, State
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_ROOT = Path("/repo")
+
 
 CAUSE = "git cannot name its directory"
 
@@ -103,5 +103,5 @@ def test_reconcile_starts_the_gate_tool_once_even_when_it_refuses(
 
     monkeypatch.setattr(landed, "find_gate_tool", named)
     with pytest.raises(RefusedError, match=CAUSE):
-        reconcilecmd.run(State({}, [], [], 0), tmp_path, write=False)
+        reconcilecmd.run(State({}, [], [], 0, _ROOT), tmp_path, write=False)
     assert (tmp_path / "ran").read_text(encoding="utf-8").count("x") == 1

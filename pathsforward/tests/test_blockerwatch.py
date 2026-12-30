@@ -5,14 +5,15 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from mikemol.pathsforward import blockerwatch, cli
 from mikemol.pathsforward.model import Json, State
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_ROOT = Path("/repo")
 
+if TYPE_CHECKING:
     import pytest
 
 
@@ -30,7 +31,7 @@ def _card(symbol: str, status: str, blocked_on: list[str] | None = None) -> Json
 
 
 def _state(*cards: Json) -> State:
-    return State({}, list(cards), [], len(cards))
+    return State({}, list(cards), [], len(cards), _ROOT)
 
 
 def _write(queue: Path, *cards: Json) -> None:
@@ -75,7 +76,7 @@ def test_an_unreadable_peer_and_a_gone_symbol_read_as_such_and_nothing_raises(
 def test_a_blocker_that_only_residue_holds_reads_dropped(tmp_path: Path) -> None:
     """A dropped card lives in residue; that is a landing the card waiting on it must hear of."""
     waiting = _card("W1", "blocked", ["W7"])
-    state = State({}, [waiting], [{"symbol": "W7", "title": "gone", "reason": "r"}], 7)
+    state = State({}, [waiting], [{"symbol": "W7", "title": "gone", "reason": "r"}], 7, _ROOT)
     assert blockerwatch.states_of(state, tmp_path) == {"W1 <- W7": "dropped"}
 
 

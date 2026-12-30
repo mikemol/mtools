@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import cast
 
 from mikemol.pathsforward import export, ownership
-from mikemol.pathsforward.model import MalformedStateError, State, text, validate
+from mikemol.pathsforward.model import MalformedStateError, State, validate
 
 MIRROR = ".md"
 LEDGER = ".ledger"
@@ -56,7 +56,7 @@ def load(path: Path) -> State:
 
     """
     try:
-        return validate(cast("object", json.loads(path.read_text(encoding="utf-8"))))
+        return validate(cast("object", json.loads(path.read_text(encoding="utf-8"))), path)
     except Exception as exc:
         if not isinstance(
             exc, (OSError, UnicodeDecodeError, json.JSONDecodeError, MalformedStateError)
@@ -115,7 +115,7 @@ def write_export(path: Path, state: State) -> dict[str, object]:
         the export that was built, written or not.
 
     """
-    repo = Path(text(state.doc, "project_root") or str(path.parent.parent)).name
+    repo = state.root.name
     cards = [*state.waypoints, *state.residue]
     built = export.build(repo, export.stamp_of(cards), cards)
     target = path.with_suffix(EXPORT)

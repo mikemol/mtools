@@ -5,11 +5,14 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from mikemol.pathsforward.model import validate
 from mikemol.pathsforward.vtimezone import transitions, vtimezone
 from mikemol.pathsforward.vtodo import calendar
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 _EDT = timedelta(hours=-4)
 _EST = timedelta(hours=-5)
@@ -79,7 +82,8 @@ def test_the_calendar_carries_one_vtimezone_per_tzid_used() -> None:
                 _w("W2", "TZID=America/Detroit:20261201T090000"),
                 _w("W3", "20261001T120000Z"),
             ],
-        }
+        },
+        _STATE_PATH,
     )
     lines = calendar(state, repo="life", host="box", stamp="20261001T000000Z").split("\r\n")
     zones = [line for line in lines if line.startswith("TZID:")]

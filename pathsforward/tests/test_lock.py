@@ -21,6 +21,8 @@ from mikemol import pathsforward
 from mikemol.pathsforward import lock
 from mikemol.pathsforward.model import State, validate
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 _NOW = datetime(2026, 9, 23, 12, 0, 0, tzinfo=UTC)
 _FRESH = timedelta(minutes=10)
 _STALE = timedelta(minutes=31)
@@ -39,7 +41,7 @@ def _state(holder: str | None = None, taken_at: str = "") -> State:
 
     """
     lk = {"holder": holder, "taken_at": taken_at} if holder else None
-    return validate({"counter": 0, "waypoints": [], "residue": [], "lock": lk})
+    return validate({"counter": 0, "waypoints": [], "residue": [], "lock": lk}, _STATE_PATH)
 
 
 def test_an_unlocked_state_is_acquired() -> None:

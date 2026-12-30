@@ -5,14 +5,15 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from mikemol.pathsforward import cli, strands
 from mikemol.pathsforward.model import State, validate
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
+if TYPE_CHECKING:
     import pytest
 
 Rec = dict[str, object]
@@ -41,7 +42,7 @@ def _doc(*cards: Rec) -> Rec:
 
 
 def _state(*cards: Rec) -> State:
-    return validate(_doc(*cards))
+    return validate(_doc(*cards), _STATE_PATH)
 
 
 def test_blocking_a_choice_card_that_enables_three_worked_cards_is_refused_and_unsaved(

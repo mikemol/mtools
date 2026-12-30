@@ -5,14 +5,15 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from mikemol.pathsforward import cli, ledger, pruned
 from mikemol.pathsforward.model import Json, State
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_ROOT = Path("/repo")
 
+if TYPE_CHECKING:
     import pytest
 
 _STAMP = "2026-10-18T12:00:00Z"
@@ -45,10 +46,10 @@ def test_the_edges_of_a_queue_and_the_ones_a_change_removes() -> None:
     """Every blocker of every card is an edge; the removed ones are the difference, sorted."""
     first = _card("W1", "blocked", ["W2", "W3"])
     second = _card("W4", "blocked", ["W2"])
-    before = pruned.edges_of(State({}, [first, second], [], _FOUR))
+    before = pruned.edges_of(State({}, [first, second], [], _FOUR, _ROOT))
     assert before == {("W1", "W2"), ("W1", "W3"), ("W4", "W2")}
     kept = [_card("W1", "blocked", ["W3"]), _card("W4", "ready")]
-    assert pruned.removed(before, State({}, kept, [], _FOUR)) == [("W1", "W2"), ("W4", "W2")]
+    assert pruned.removed(before, State({}, kept, [], _FOUR, _ROOT)) == [("W1", "W2"), ("W4", "W2")]
 
 
 def test_the_line_and_the_ledger_entry_name_the_card_and_the_blocker() -> None:

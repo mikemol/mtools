@@ -5,15 +5,16 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, cast
+from pathlib import Path
+from typing import cast
 
 import pytest
 
 from mikemol.pathsforward import cli, closure, opa_eval, store
 from mikemol.pathsforward.model import RefusedError, validate
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 
 Rec = dict[str, object]
 
@@ -96,7 +97,8 @@ def test_an_existing_card_is_found_by_cause_and_title_prefix() -> None:
                 {**_WAYPOINT, "symbol": "W4", "caused_by": "W1", "title": "W1 observable: z"},
             ],
             "residue": [],
-        }
+        },
+        _STATE_PATH,
     )
     assert closure.existing(state, "W1", "coverable") == "W2"
     assert closure.existing(state, "W1", "observable") == "W4"

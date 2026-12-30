@@ -21,6 +21,8 @@ from pathlib import Path
 from mikemol.pathsforward.model import State, validate
 from mikemol.pathsforward.vtodo import calendar
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 GOLDEN = Path(__file__).parent / "golden" / "queue.ics"
 _STAMP = "20261001T090000Z"
 _ASK = "operator: act apply the settings change"
@@ -72,7 +74,8 @@ def _state() -> State:
                 _wp("W6", "working", weight=5),
             ],
             "residue": [{"symbol": "W7", "reason": "why", "dropped_at": "d"}],
-        }
+        },
+        _STATE_PATH,
     )
 
 

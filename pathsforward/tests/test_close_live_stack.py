@@ -12,6 +12,8 @@ import pytest
 
 from mikemol.pathsforward import closegate, model
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 Rec = dict[str, object]
 
 _SINCE = "2026-10-30T00:00:00Z"
@@ -41,7 +43,7 @@ def _state() -> model.State:
         "waypoints": [_card("W1"), _card("W2")],
         "residue": [],
     }
-    return model.validate(doc)
+    return model.validate(doc, _STATE_PATH)
 
 
 def _no_landings(_root: Path, _since: str) -> set[str]:

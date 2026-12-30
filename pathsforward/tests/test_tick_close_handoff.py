@@ -39,7 +39,8 @@ def _state(tmp_path: Path) -> Path:
         "ticks_blocked": 0,
     }
     doc: Json = {"counter": 1, "project_root": str(tmp_path), "waypoints": [card], "residue": []}
-    path = tmp_path / "paths-forward.json"
+    path = tmp_path / ".claude" / "paths-forward.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc), encoding="utf-8")
     return path
 
@@ -63,9 +64,9 @@ def test_a_close_ends_on_the_handoff_line_carrying_the_ledger_lines_own_time(
     found = _HANDOFF.match(_last_line(out))
     assert found is not None, out
     repo, symbol, closed, _session = cast("tuple[str, str, str, str]", found.groups())
-    ledger = (tmp_path / "paths-forward.ledger").read_text(encoding="utf-8")
+    ledger = (tmp_path / ".claude" / "paths-forward.ledger").read_text(encoding="utf-8")
     ticks = [line for line in ledger.splitlines() if line.split()[1:2] == ["tick"]]
-    assert (repo, symbol, closed) == (tmp_path.parent.name, "W1", ticks[-1].split()[0])
+    assert (repo, symbol, closed) == (tmp_path.name, "W1", ticks[-1].split()[0])
 
 
 def test_a_refused_close_prints_no_handoff_line(

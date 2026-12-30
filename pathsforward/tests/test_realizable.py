@@ -4,10 +4,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from mikemol.pathsforward import ops
 from mikemol.pathsforward.model import State, validate
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 _NOW = "2026-10-08T12:00:00Z"
 _BOUND = 12
@@ -52,7 +56,8 @@ def _state() -> State:
                 }
             ],
             "residue": [],
-        }
+        },
+        _STATE_PATH,
     )
 
 

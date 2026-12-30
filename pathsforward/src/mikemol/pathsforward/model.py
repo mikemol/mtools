@@ -13,6 +13,7 @@ malformed symbol parses to `None` and every caller decides what that means.
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import cast
 
 Json = dict[str, object]
@@ -48,12 +49,18 @@ class State:
 
     Mutating `waypoints` or `residue` mutates `doc`, so a save writes what was changed and every
     top-level key a repo added (`goal`, `cadence`, `standing`, ...) survives the round trip.
+
+    ⚑ `root` IS DERIVED AT LOAD AND NEVER SERIALIZED (W4951): the directory the queue lives in,
+    so the queue knows where it is without a key that spells a host's home directory into a file
+    that is published. It is the directory above the state file's own directory, whatever a
+    leftover `project_root` key says; `doc` is not touched.
     """
 
     doc: Json
     waypoints: list[Json]
     residue: list[Json]
     counter: int
+    root: Path
 
 
 def symbol_number(sym: object) -> int | None:
@@ -140,7 +147,26 @@ def _records(doc: Json, key: str) -> list[Json]:
     return cast("list[Json]", records)
 
 
-def validate(raw: object) -> State:
+def root_of(state_path: Path) -> Path:
+    """Name the directory a queue lives in: the grandparent of its state file.
+
+    ⚑ THE ONE PLACE THE ROOT IS SPELLED, AND THE PATH WINS (W4951): a state file sits in
+    `<repo>/.claude/`, so the directory above its own is the repository. A stored `project_root`
+    is a copy of that fact and goes stale in a copied queue, a fixture, an export or a moved
+    checkout, so it is never read here; `check.root` reports a key that disagrees.
+
+    ⚑ ABSOLUTE, NOT RESOLVED: `Path(".claude/paths-forward.json").parent.parent` is `.`, so the
+    path is made absolute first. `resolve()` would follow links, and a symlinked checkout keeps
+    the name it was opened by.
+
+    Returns:
+        the absolute root directory.
+
+    """
+    return state_path.absolute().parent.parent
+
+
+def validate(raw: object, state_path: Path) -> State:
     """Refuse anything that is not structurally a state document.
 
     An absent `residue` is created empty, because the skill's schema carries it and a drop
@@ -163,7 +189,13 @@ def validate(raw: object) -> State:
     if not isinstance(counter, int) or isinstance(counter, bool) or counter < 0:
         msg = f"`counter` is {counter!r}, not a non-negative integer"
         raise MalformedStateError(msg)
-    return State(doc, _records(doc, "waypoints"), _records(doc, "residue"), counter)
+    return State(
+        doc,
+        _records(doc, "waypoints"),
+        _records(doc, "residue"),
+        counter,
+        root_of(state_path),
+    )
 
 
 def text(rec: Json, key: str) -> str:

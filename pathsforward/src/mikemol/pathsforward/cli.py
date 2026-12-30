@@ -403,7 +403,7 @@ def _close_umbrellas(ctx: "Ctx") -> int:
     write = bool(ctx.opts.get("write"))
 
     def edit(state: State) -> int:
-        repo = attach.project_path(text(state.doc, "project_root") or str(ctx.path.parent.parent))
+        repo = state.root
         found = close_plan(state, repo)
         verb = "CLOSED" if write else "WOULD CLOSE"
         for sym, kids in found.closed:
@@ -430,7 +430,7 @@ def _reconcile(ctx: "Ctx") -> int:
     write = bool(ctx.opts.get("write"))
 
     def edit(state: State) -> int:
-        root = attach.project_path(text(state.doc, "project_root") or str(ctx.path.parent.parent))
+        root = state.root
         for line in RECONCILE(state, root, write=write):
             _say(line)
         return EXIT_OK
@@ -1647,7 +1647,7 @@ def _claimant(ctx: Ctx, state: State) -> lease.Claimant:
 
     """
     held = lock.current(state)
-    root = attach.project_path(text(state.doc, "project_root") or str(ctx.path.parent.parent))
+    root = state.root
     return lease.Claimant(held[0] if held else _UNLOCKED, _head_sha(root), ctx.now)
 
 
@@ -1667,7 +1667,7 @@ def _lease_for_status(ctx: Ctx, state: State, sym: str, status: str | None) -> i
         return EXIT_OK
     touches = ops.find(state, sym).get("touches")
     tags = [str(t) for t in cast("list[object]", touches)] if isinstance(touches, list) else []
-    root = attach.project_path(text(state.doc, "project_root") or str(ctx.path.parent.parent))
+    root = state.root
     # ⚑ A GENERATED FILE IS NOT AN EXCLUSIVE WRITE (W1468): the repo's list leaves them out.
     tags = generated.leased(tags, generated.paths(root))
     conflicts = lease.take(state, sym, tags, _claimant(ctx, state))
@@ -1933,7 +1933,7 @@ def _ics(ctx: Ctx) -> int:
 
     """
     state = store.load(ctx.path)
-    repo = Path(text(state.doc, "project_root") or str(ctx.path.parent.parent)).name
+    repo = state.root.name
     stamp = ctx.stamp().replace("-", "").replace(":", "")
     sys.stdout.write(vtodo.calendar(state, repo=repo, host=socket.gethostname(), stamp=stamp))
     return EXIT_OK
@@ -2020,7 +2020,7 @@ def _tend_leases(ctx: Ctx, state: State, holder: str) -> None:
     the record, so a stuck lapse does not repeat every tick. A `MOVED` line names each renewed
     tag whose base commit is no longer HEAD: reported, never refused.
     """
-    root = attach.project_path(text(state.doc, "project_root") or str(ctx.path.parent.parent))
+    root = state.root
     for tag in lease.renew(state, holder, _head_sha(root), ctx.now):
         _say(f"MOVED {tag}: base is not HEAD; re-read before writing")
     for x in lease.lapsed(state, ctx.now):
@@ -2593,7 +2593,7 @@ def _update(ctx: Ctx) -> int:
 
     def edit(state: State) -> int:
         sym = ctx.get("update") or ""
-        root = attach.project_path(text(state.doc, "project_root") or str(ctx.path.parent.parent))
+        root = state.root
         pinned = _pinned(upd, root, ctx.get("attach"))
         manifest.check(upd.manifest or (), root)
         REFUSE_LANDED(state, sym, _named_blockers(upd), _root(ctx))
@@ -3371,7 +3371,7 @@ def _ghosts(ctx: Ctx) -> int:
 
     """
     state = store.load(ctx.path)
-    root = attach.project_path(text(state.doc, "project_root") or str(ctx.path.parent.parent))
+    root = state.root
     try:
         lines = ghosts.report(state, root)
     except RefusedError as caught:
@@ -3547,14 +3547,14 @@ def _manifests_from(ctx: Ctx) -> int:
     entries = manifestsfile.parse(_json_file(Path(ctx.get("manifests_from") or "")))
     if not ctx.opts.get("write"):
         state = store.load(ctx.path)
-        root = attach.project_path(text(state.doc, "project_root") or str(ctx.path.parent.parent))
+        root = state.root
         for line in manifestsfile.plan(state, entries, root):
             _say(line)
         _say(f"dry run: {len(entries)} manifest(s) would be stored; add --write to store them")
         return EXIT_OK
 
     def edit(state: State) -> int:
-        root = attach.project_path(text(state.doc, "project_root") or str(ctx.path.parent.parent))
+        root = state.root
         count = manifestsfile.store(state, entries, root, ctx.stamp())
         _say(f"manifests set: {count}; state_hash={v2(state.waypoints)}")
         return EXIT_OK
@@ -3752,7 +3752,6 @@ def _init(ctx: Ctx) -> int:
             return EXIT_REFUSED
         doc: Json = {
             "version": 1,
-            "project_root": str(ctx.path.parent.parent),
             "counter": 0,
             "waypoints": [],
             "residue": [],

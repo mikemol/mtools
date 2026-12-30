@@ -5,15 +5,15 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 
 from mikemol.pathsforward import cli, ops, store
 from mikemol.pathsforward.model import State, validate
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 
 Rec = dict[str, object]
 
@@ -39,7 +39,7 @@ def _parent(**fields: object) -> Rec:
 
 def _state(**fields: object) -> State:
     doc: Rec = {"counter": 1, "waypoints": [_parent(**fields)], "residue": []}
-    return validate(doc)
+    return validate(doc, _STATE_PATH)
 
 
 def test_each_title_becomes_a_ready_child_that_enables_and_is_caused_by_the_parent() -> None:

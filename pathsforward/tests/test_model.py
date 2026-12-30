@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from mikemol.pathsforward.model import (
@@ -14,6 +16,7 @@ from mikemol.pathsforward.model import (
     is_reference,
     leverage,
     ordered,
+    root_of,
     strlist,
     symbol_number,
     text,
@@ -22,6 +25,8 @@ from mikemol.pathsforward.model import (
     weight,
     workable,
 )
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 _SEVEN = 7
 _THREE = 3
@@ -124,49 +129,78 @@ def test_a_malformed_symbol_parses_to_none(bad: object) -> None:
 def test_validate_accepts_a_minimal_document() -> None:
     """A minimal document validates, and its lists are the document's own."""
     doc = _doc()
-    state = validate(doc)
+    state = validate(doc, _STATE_PATH)
     assert isinstance(state, State)
     state.waypoints.append({"symbol": "W2"})
     assert doc["waypoints"] is state.waypoints
+
+
+def test_the_root_is_two_directories_above_the_state_file() -> None:
+    """W4951: the queue lives at <root>/.claude/paths-forward.json, so the root is derived."""
+    assert root_of(_STATE_PATH) == Path("/repo")
+    assert validate(_doc(), _STATE_PATH).root == Path("/repo")
+
+
+def test_the_path_wins_over_a_project_root_the_document_still_names() -> None:
+    """W4951: where the file sits is the truth; a stored key is a copy that can go stale."""
+    named = _doc()
+    named["project_root"] = "/elsewhere/checkout"
+    assert validate(named, _STATE_PATH).root == Path("/repo")
+
+
+def test_a_relative_state_path_gives_an_absolute_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4951: `.claude/paths-forward.json` alone would give `.`, so the path is made absolute."""
+    monkeypatch.chdir(tmp_path)
+    found = root_of(Path(".claude/paths-forward.json"))
+    assert (found.is_absolute(), found) == (True, tmp_path)
+
+
+def test_the_root_is_never_written_back_into_the_document() -> None:
+    """W4951: the derived root is a field of the loaded state, not a key the queue stores."""
+    doc = _doc()
+    validate(doc, _STATE_PATH)
+    assert "project_root" not in doc
 
 
 def test_validate_creates_an_absent_residue() -> None:
     """An absent residue is created empty."""
     doc = _doc()
     del doc["residue"]
-    assert validate(doc).residue == []
+    assert validate(doc, _STATE_PATH).residue == []
 
 
 @pytest.mark.parametrize("raw", [[], "x", None])
 def test_validate_refuses_a_non_object(raw: object) -> None:
     """A document that is not an object is refused."""
     with pytest.raises(MalformedStateError, match="not a JSON object"):
-        validate(raw)
+        validate(raw, _STATE_PATH)
 
 
 def test_validate_refuses_non_list_waypoints() -> None:
     """A `waypoints` that is not a list is refused (summit's `_waypoints`)."""
     with pytest.raises(MalformedStateError, match="`waypoints` is not a list"):
-        validate(_doc(waypoints="not a list"))
+        validate(_doc(waypoints="not a list"), _STATE_PATH)
 
 
 def test_validate_refuses_a_non_object_record() -> None:
     """A record that is not an object is refused."""
     with pytest.raises(MalformedStateError, match=r"`residue\[0\]` is not an object"):
-        validate(_doc(residue=["W3"]))
+        validate(_doc(residue=["W3"]), _STATE_PATH)
 
 
 def test_validate_refuses_a_record_without_a_string_symbol() -> None:
     """A record whose symbol is not a string is refused."""
     with pytest.raises(MalformedStateError, match="no string `symbol`"):
-        validate(_doc(waypoints=[{"symbol": 1}]))
+        validate(_doc(waypoints=[{"symbol": 1}]), _STATE_PATH)
 
 
 @pytest.mark.parametrize("counter", [True, -1, "3", None])
 def test_validate_refuses_a_bad_counter(counter: object) -> None:
     """A counter that is not a non-negative integer is refused; a bool is not an integer here."""
     with pytest.raises(MalformedStateError, match="`counter`"):
-        validate(_doc(counter=counter))
+        validate(_doc(counter=counter), _STATE_PATH)
 
 
 def test_text_reads_absent_and_null_as_empty() -> None:

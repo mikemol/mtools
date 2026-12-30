@@ -50,7 +50,8 @@ def _state(tmp_path: Path, cards: list[Rec]) -> Path:
         "waypoints": cards,
         "residue": [],
     }
-    path = tmp_path / "paths-forward.json"
+    path = tmp_path / ".claude" / "paths-forward.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc), encoding="utf-8")
     assert cli.main(["--state", str(path), "--lock", _HOLDER]) == _OK
     return path
@@ -68,7 +69,7 @@ def _locked(path: Path) -> bool:
 
 
 def _ledger(tmp_path: Path) -> str:
-    ledger = tmp_path / "paths-forward.ledger"
+    ledger = tmp_path / ".claude" / "paths-forward.ledger"
     return ledger.read_text(encoding="utf-8") if ledger.exists() else ""
 
 
@@ -138,7 +139,7 @@ def test_close_gate_says_the_verdict_and_writes_nothing(
     assert cli.main([*gate, "--reason", "waiting on W3"]) == _OK
     assert cli.main([*gate, "--blocked-by", "W1"]) == _OK
     assert path.read_text(encoding="utf-8") == before
-    assert not (tmp_path / "paths-forward.ledger").exists()
+    assert not (tmp_path / ".claude" / "paths-forward.ledger").exists()
 
 
 def test_a_reason_citing_the_card_just_worked_is_refused_and_a_peers_card_is_not(
@@ -241,7 +242,7 @@ def test_cards_worked_before_a_close_time_lock_count_from_the_last_tick_line(
     doc["residue"] = [{"symbol": "W3", "title": "t", "dropped_at": "2026-10-15T11:00:00Z"}]
     doc["lock"] = {"holder": _HOLDER, "taken_at": "2026-10-15T12:00:00Z"}
     path.write_text(json.dumps(doc), encoding="utf-8")
-    ledger = tmp_path / "paths-forward.ledger"
+    ledger = tmp_path / ".claude" / "paths-forward.ledger"
     older = '2026-10-15T08:00:00Z  tick  W8  advanced  unblock  "older"\n'
     previous = '2026-10-15T10:00:00Z  tick  W9  advanced  unblock  "before"\n'
     minted = '2026-10-15T11:59:00Z  tick  W7  minted  -  "a card minted late in this tick"\n'

@@ -11,6 +11,8 @@ from mikemol.pathsforward import closeumbrellas
 from mikemol.pathsforward.closeumbrellas import Evidence
 from mikemol.pathsforward.model import Json, State
 
+_ROOT = Path("/repo")
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -38,7 +40,7 @@ def _card(symbol: str, status: str = "ready", *, manifest: list[str] | None = No
 def _umbrella(manifest: list[str] | None) -> State:
     child = _card("W2", "done")
     child["enables"] = ["W1"]
-    return State({}, [_card("W1", manifest=manifest), child], [], 2)
+    return State({}, [_card("W1", manifest=manifest), child], [], 2, _ROOT)
 
 
 def _reading(evidence: Evidence) -> Callable[[Path], Evidence]:

@@ -8,12 +8,15 @@ found cannot be told from a check that reports every entry.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 
 from mikemol.pathsforward import attach, check
 from mikemol.pathsforward.model import validate
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 if TYPE_CHECKING:
     from mikemol.pathsforward.model import State
@@ -47,7 +50,8 @@ def _state(value: object) -> State:
                 }
             ],
             "residue": [],
-        }
+        },
+        _STATE_PATH,
     )
 
 

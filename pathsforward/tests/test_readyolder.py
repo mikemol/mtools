@@ -14,6 +14,8 @@ import pytest
 
 from mikemol.pathsforward import cli, model, readyolder
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 Rec = dict[str, object]
 
 _NOW = datetime(2026, 10, 30, 12, 0, tzinfo=UTC)
@@ -51,7 +53,7 @@ def _doc() -> Rec:
 
 def test_older_ready_cards_are_listed_oldest_first_with_age_and_next_step() -> None:
     """Bound 2.2: W1 (29.5 d) then W2 (2.5 d); W3 is newer, W4 works, W5 is witnessed."""
-    state = model.validate(_doc())
+    state = model.validate(_doc(), _STATE_PATH)
     assert readyolder.report(state, 2.2, _NOW) == [
         "W1 29.5d step of W1",
         "W2 2.5d step of W2",
@@ -61,7 +63,7 @@ def test_older_ready_cards_are_listed_oldest_first_with_age_and_next_step() -> N
 
 def test_a_card_exactly_at_the_bound_is_not_older_than_it() -> None:
     """W2 is 2.5 d old: bound 2.5 leaves it out, so only W1 is a row."""
-    state = model.validate(_doc())
+    state = model.validate(_doc(), _STATE_PATH)
     assert readyolder.report(state, 2.5, _NOW) == [
         "W1 29.5d step of W1",
         "# 1 ready older than 2.5d",

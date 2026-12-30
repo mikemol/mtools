@@ -5,15 +5,14 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 
 from mikemol.pathsforward import check, cli, openblock
 from mikemol.pathsforward.model import Json, RefusedError, State
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_ROOT = Path("/repo")
 
 
 def _card(symbol: str, status: str, blocked_on: list[str] | None = None) -> Json:
@@ -31,7 +30,7 @@ def _card(symbol: str, status: str, blocked_on: list[str] | None = None) -> Json
 
 def _state(*cards: Json) -> State:
     residue: list[Json] = [{"symbol": "W9", "title": "gone", "reason": "r"}]
-    return State({}, list(cards), residue, len(cards))
+    return State({}, list(cards), residue, len(cards), _ROOT)
 
 
 def _file(tmp_path: Path) -> Path:

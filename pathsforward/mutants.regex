@@ -316,7 +316,7 @@ src/mikemol/pathsforward/export.py|published-card-also-cited-as-withheld|       
 src/mikemol/pathsforward/export.py|card-with-no-symbol-cited|        if ref is not None:|        if True:|def=build
 src/mikemol/pathsforward/export.py|builder-forgets-the-flag|        if card\.get\("withheld"\) is not True:|        if True:|def=build
 src/mikemol/pathsforward/cli.py|export-overwrites-the-state|    target = ctx\.path\.with_suffix\(EXPORT_SUFFIX\)|    target = ctx.path|def=_export
-src/mikemol/pathsforward/store.py|export-names-no-repo|    repo = Path\(text\(state\.doc, "project_root"\) or str\(path\.parent\.parent\)\)\.name|    repo = ""|def=write_export
+src/mikemol/pathsforward/store.py|export-names-no-repo|    repo = state\.root\.name|    repo = ""|def=write_export
 src/mikemol/pathsforward/store.py|export-rewrites-an-unchanged-file|    if _differs\(target, body\):|    if True:|def=write_export
 src/mikemol/pathsforward/store.py|export-leaves-residue-out|    cards = \[\*state\.waypoints, \*state\.residue\]|    cards = [*state.waypoints]|def=write_export
 src/mikemol/pathsforward/store.py|save-rewrites-the-bytes-already-there|    if _differs\(path, body\):|    if True:|def=save
@@ -554,4 +554,9 @@ src/mikemol/pathsforward/ratchetpaths.py|prefixed-tag-respelled|parse_tag\(raw\)
 src/mikemol/pathsforward/ratchetpaths.py|malformed-list-crashes|    except \(OSError, ValueError\):|    except OSError:|def=declared
 src/mikemol/pathsforward/ratchetpaths.py|non-list-rows-iterated|    if not isinstance\(rows, list\):|    if False:|def=declared
 src/mikemol/pathsforward/ratchetpaths.py|non-string-path-named|isinstance\(p, str\)\)|True)|def=declared
+src/mikemol/pathsforward/model.py|the-root-is-the-state-files-own-directory|    return state_path\.absolute\(\)\.parent\.parent|    return state_path.absolute().parent|def=root_of
+src/mikemol/pathsforward/model.py|a-relative-state-path-gives-a-relative-root|    return state_path\.absolute\(\)\.parent\.parent|    return state_path.parent.parent|def=root_of
+src/mikemol/pathsforward/check.py|a-tilde-in-the-key-is-not-expanded|    if attach\.project_path\(value\) == state\.root:|    if value == str(state.root):|def=root
+src/mikemol/pathsforward/check.py|a-disagreeing-key-is-clean|    if attach\.project_path\(value\) == state\.root:|    if True:|def=root
+src/mikemol/pathsforward/check.py|an-absent-project-root-is-found|    if "project_root" not in state\.doc:|    if False:|def=root
 

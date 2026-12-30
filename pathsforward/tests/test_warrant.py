@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import stat
 import sys
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -20,9 +21,10 @@ import pytest
 from mikemol.pathsforward import cli, warrant
 from mikemol.pathsforward.model import RefusedError, State
 
+_ROOT = Path("/repo")
+
 if TYPE_CHECKING:
     from collections.abc import Sequence
-    from pathlib import Path
 
 Rec = dict[str, object]
 
@@ -156,7 +158,7 @@ def _card(symbol: str) -> Rec:
 def test_attach_is_idempotent_per_record_and_refuses_an_unknown_card(tmp_path: Path) -> None:
     """The second attach of one record changes nothing; a symbol outside the queue is refused."""
     cards = [_card("W1")]
-    state = State({"waypoints": cards}, cards, [], 1)
+    state = State({"waypoints": cards}, cards, [], 1, _ROOT)
     built = warrant.build("urn:nemik:r/W1", _cited(tmp_path), GOOD, ["reader"])
     assert warrant.attach(state, "W1", built)
     assert not warrant.attach(state, "W1", built)

@@ -5,10 +5,13 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from mikemol.pathsforward import lease
 from mikemol.pathsforward.lock import stamp
 from mikemol.pathsforward.model import State, validate
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 _NOW = datetime(2026, 9, 28, 12, 0, 0, tzinfo=UTC)
 _LATER = _NOW + timedelta(minutes=10)
@@ -24,7 +27,7 @@ def _state() -> State:
         the state.
 
     """
-    return validate({"counter": 0, "waypoints": [], "residue": []})
+    return validate({"counter": 0, "waypoints": [], "residue": []}, _STATE_PATH)
 
 
 def test_only_artifact_writes_are_leased() -> None:

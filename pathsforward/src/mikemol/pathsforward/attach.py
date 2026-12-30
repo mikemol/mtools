@@ -132,7 +132,7 @@ def drift(state: State) -> list[str]:
         one finding per drifted attachment, naming the waypoint and the path.
 
     """
-    root = project_path(text(state.doc, "project_root"))
+    root = state.root
     found: list[str] = []
     for w in state.waypoints:
         for path, digest in entries(w):

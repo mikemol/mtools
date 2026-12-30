@@ -4,8 +4,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from mikemol.pathsforward import mutations
 from mikemol.pathsforward.model import Json, State
+
+_ROOT = Path("/repo")
 
 
 def _card(symbol: str, **fields: object) -> Json:
@@ -15,7 +19,7 @@ def _card(symbol: str, **fields: object) -> Json:
 
 
 def _state(*cards: Json) -> State:
-    return State({}, list(cards), [], len(cards))
+    return State({}, list(cards), [], len(cards), _ROOT)
 
 
 def test_a_changed_status_is_one_event_carrying_the_old_and_the_new_value() -> None:

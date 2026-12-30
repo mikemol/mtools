@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -12,9 +13,9 @@ import pytest
 from mikemol.pathsforward import cli, ops
 from mikemol.pathsforward.model import validate
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
+if TYPE_CHECKING:
     from mikemol.pathsforward.model import State
 
 Rec = dict[str, object]
@@ -29,7 +30,9 @@ def _state() -> State:
         the state.
 
     """
-    return validate({"counter": 0, "waypoints": [], "residue": [], "standing": list(_OLD)})
+    return validate(
+        {"counter": 0, "waypoints": [], "residue": [], "standing": list(_OLD)}, _STATE_PATH
+    )
 
 
 def test_the_list_is_replaced_whole_and_blank_lines_are_not_rules() -> None:

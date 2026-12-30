@@ -5,15 +5,16 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, cast
+from pathlib import Path
+from typing import cast
 
 import pytest
 
 from mikemol.pathsforward import cli, ops
 from mikemol.pathsforward.model import validate
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 
 Rec = dict[str, object]
 
@@ -52,7 +53,8 @@ def _queue(tmp_path: Path) -> Path:
         its path.
 
     """
-    path = tmp_path / "paths-forward.json"
+    path = tmp_path / ".claude" / "paths-forward.json"
+    path.parent.mkdir(exist_ok=True)
     doc: Rec = {**_doc(), "project_root": str(tmp_path)}
     path.write_text(json.dumps(doc), encoding="utf-8")
     return path
@@ -60,7 +62,7 @@ def _queue(tmp_path: Path) -> Path:
 
 def test_a_gap_is_filed_in_residue_with_its_reason_and_marked_skipped() -> None:
     """The symbol resolves afterwards, and nothing is claimed about what it once was."""
-    state = validate(_doc())
+    state = validate(_doc(), _STATE_PATH)
     ops.skip(state, "W3", "the counter skipped it once", _NOW)
     entry = state.residue[-1]
     assert (entry["symbol"], entry["reason"], entry["skipped"]) == (
@@ -86,7 +88,7 @@ def test_only_a_real_gap_is_skipped_and_a_refusal_changes_nothing(
     sym: str, reason: str, match: str
 ) -> None:
     """Existing symbols are --drop's, unissued ones would collide with a later --add."""
-    state = validate(_doc())
+    state = validate(_doc(), _STATE_PATH)
     before = len(state.residue)
     with pytest.raises(ops.RefusedError, match=match):
         ops.skip(state, sym, reason, _NOW)

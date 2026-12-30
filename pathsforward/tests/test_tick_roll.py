@@ -43,7 +43,8 @@ def _state(tmp_path: Path) -> Path:
         "waypoints": waypoints,
         "residue": [],
     }
-    path = tmp_path / "paths-forward.json"
+    path = tmp_path / ".claude" / "paths-forward.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc), encoding="utf-8")
     return path
 
@@ -80,7 +81,7 @@ def test_a_roll_writes_its_ledger_line_with_how_many_cards_it_advanced(tmp_path:
     """A roll that advanced nothing says `advanced 0`, so rolling cannot hide a stalled session."""
     path = _state(tmp_path)
     assert _roll(path) == _OK
-    ledger = (tmp_path / "paths-forward.ledger").read_text(encoding="utf-8")
+    ledger = (tmp_path / ".claude" / "paths-forward.ledger").read_text(encoding="utf-8")
     assert "the note" in ledger
     assert "[rolled; advanced 0]" in ledger
 
@@ -100,4 +101,4 @@ def test_a_roll_while_another_holder_has_the_lock_is_refused_and_writes_nothing(
     assert _run(path, "--lock", _OTHER) == _OK
     assert _roll(path) == _LOCKED
     assert _holder(path) == _OTHER
-    assert not (tmp_path / "paths-forward.ledger").exists()
+    assert not (tmp_path / ".claude" / "paths-forward.ledger").exists()

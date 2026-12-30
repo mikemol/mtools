@@ -11,6 +11,8 @@ import pytest
 from mikemol.pathsforward import reconcilecmd
 from mikemol.pathsforward.model import Json, RefusedError, State
 
+_ROOT = Path("/repo")
+
 _ROOT = Path()
 _US, _RS = "\x1f", "\x1e"
 _LOG = f"abc{_US}2026-10-18T12:00:00Z{_US}subject\n\nWaypoint: W2\n{_RS}\n"
@@ -35,7 +37,7 @@ def _card(symbol: str, **fields: object) -> Json:
 
 def _state() -> State:
     cards = [_card("W1"), _card("W2"), _card("W3", next_bounded_step="more")]
-    return State({}, cards, [], len(cards))
+    return State({}, cards, [], len(cards), _ROOT)
 
 
 def _log(_root: Path) -> str | None:
@@ -84,7 +86,7 @@ def test_a_write_sets_the_proposals_and_records_the_verdict_in_evidence() -> Non
 def test_a_landed_proposal_is_printed_and_never_applied() -> None:
     """A card that deploys is proposed landed; the writer cannot take that, so it stays working."""
     cards = [_card("W2", deploys="True")]
-    state = State({}, cards, [], 1)
+    state = State({}, cards, [], 1, _ROOT)
     lines = reconcilecmd.run(state, _ROOT, write=True, reads=_reads())
     assert "proposes landed" in lines[0]
     assert _status(state, "W2") == "working"

@@ -8,8 +8,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from mikemol.pathsforward import triage
 from mikemol.pathsforward.model import State, validate
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 _NOW = "2026-10-22T08:00:00Z"
 _TITLE = "Gate the typed subset of every module with a ratchet baseline per repo"
@@ -34,7 +38,7 @@ def _card(symbol: str, **extra: object) -> dict[str, object]:
 
 
 def _state(*cards: dict[str, object]) -> State:
-    return validate({"counter": 99, "waypoints": list(cards), "residue": []})
+    return validate({"counter": 99, "waypoints": list(cards), "residue": []}, _STATE_PATH)
 
 
 def _kinds(state: State) -> list[tuple[str, str]]:

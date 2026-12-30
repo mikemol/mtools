@@ -54,7 +54,8 @@ def _file(tmp_path: Path) -> Path:
         "waypoints": [_wp("W1"), {**_wp("W2"), "next_bounded_step": "s", "evidence": ""}],
         "residue": [{"symbol": "W3", "reason": "why"}],
     }
-    path = tmp_path / "paths-forward.json"
+    path = tmp_path / ".claude" / "paths-forward.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc), encoding="utf-8")
     return path
 
@@ -132,7 +133,7 @@ def test_the_cli_redacts_ledgers_the_hash_and_the_scan_then_comes_back_clean(
     path = _file(tmp_path)
     assert _run(path, "--scan-literal", _LITERAL) == cli.EXIT_FAILED
     assert _run(path, "--update", "W1", "--evidence-redact", _LITERAL) == cli.EXIT_OK
-    ledger = (tmp_path / "paths-forward.ledger").read_text(encoding="utf-8")
+    ledger = (tmp_path / ".claude" / "paths-forward.ledger").read_text(encoding="utf-8")
     assert f"{redact.digest(_LITERAL)} n={_TWICE}" in ledger
     assert _LITERAL not in ledger
     assert _run(path, "--render") == cli.EXIT_OK
@@ -153,7 +154,8 @@ def test_the_scan_finds_a_literal_held_only_by_a_standing_rule(
         "residue": [],
         "standing": ["keep this clean", f"never point at {_LITERAL}"],
     }
-    path = tmp_path / "paths-forward.json"
+    path = tmp_path / ".claude" / "paths-forward.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc), encoding="utf-8")
     assert _run(path, "--scan-literal", _LITERAL) == cli.EXIT_FAILED
     out = capsys.readouterr().out
@@ -168,7 +170,7 @@ def test_a_refused_redaction_writes_neither_state_nor_ledger(tmp_path: Path) -> 
     before = path.read_bytes()
     assert _run(path, "--update", "W1", "--evidence-redact", "192.0.2.99") == cli.EXIT_REFUSED
     assert path.read_bytes() == before
-    assert not (tmp_path / "paths-forward.ledger").exists()
+    assert not (tmp_path / ".claude" / "paths-forward.ledger").exists()
 
 
 @pytest.mark.parametrize(

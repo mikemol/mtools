@@ -46,7 +46,8 @@ def _state(tmp_path: Path, shared: str) -> Path:
         "waypoints": [_card("W1", [shared]), _card("W2", [shared])],
         "residue": [],
     }
-    path = tmp_path / "paths-forward.json"
+    path = tmp_path / ".claude" / "paths-forward.json"
+    path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(doc), encoding="utf-8")
     assert cli.main(["--state", str(path), "--lock", _HOLDER]) == _OK
     return path

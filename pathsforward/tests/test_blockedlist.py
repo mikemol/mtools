@@ -14,6 +14,8 @@ import pytest
 
 from mikemol.pathsforward import blockedlist, cli, model
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 Rec = dict[str, object]
 
 _NOW = datetime(2026, 10, 30, 12, 0, tzinfo=UTC)
@@ -49,7 +51,7 @@ def _doc() -> Rec:
 
 
 def _state() -> model.State:
-    return model.validate(_doc())
+    return model.validate(_doc(), _STATE_PATH)
 
 
 def test_exact_local_blockers_are_listed_newest_first_with_age_touches_and_title() -> None:

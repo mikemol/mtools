@@ -17,7 +17,6 @@ census already reports it UNREAD.
 import re
 from pathlib import Path
 
-from mikemol.pathsforward import attach
 from mikemol.pathsforward.model import State, strlist, text
 
 _DIR = ".claude"
@@ -53,7 +52,7 @@ def findings(state: State) -> list[str]:
         symbol listed that is no longer blocked on it; empty when the repository has no mirror.
 
     """
-    root = attach.project_path(text(state.doc, "project_root"))
+    root = state.root
     found: list[str] = []
     for path in sorted((root / _DIR).glob(_PATTERN)):
         read = _read(path)

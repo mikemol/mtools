@@ -275,13 +275,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_check.py -k test_a_relative_or_empty_root_is_found},
 }
 
-@misc{pathsforward-check-missing-root-is-found,
-  section = {check},
-  title  = {A project_root that does not exist is found},
-  claim  = {A project_root that does not exist is found.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_check.py -k test_a_missing_root_is_found},
-}
-
 @misc{pathsforward-check-evidence-naming-a-missing-path-is-found,
   section = {check},
   title  = {An evidence path that does not exist is found; one that exists is not (positive control)},
@@ -9270,4 +9263,54 @@
   title  = {Rows that lack a string path, and a file of another shape, name nothing},
   claim  = {Rows that lack a string path, and a file of another shape, name nothing.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_declared_reads_the_ratchets_rows_and_nothing_else},
+}
+
+@misc{pathsforward-cli-init-writes-no-project-root-because-the-root-is-derived,
+  section = {cli},
+  title  = {W4951: a fresh queue names no root; it is read from where the file lives},
+  claim  = {W4951: a fresh queue names no root; it is read from where the file lives.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_init_writes_no_project_root_because_the_root_is_derived},
+}
+
+@misc{pathsforward-model-root-is-never-written-back-into-the-document,
+  section = {model},
+  title  = {W4951: the derived root is a field of the loaded state, not a key the queue stores},
+  claim  = {W4951: the derived root is a field of the loaded state, not a key the queue stores.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_model.py -k test_the_root_is_never_written_back_into_the_document},
+}
+
+@misc{pathsforward-check-root-naming-another-directory-is-found-naming-both,
+  section = {check},
+  title  = {W4951: the path wins, and a key that disagrees is one finding naming the key and the root},
+  claim  = {W4951: the path wins, and a key that disagrees is one finding naming the key and the
+            root.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_check.py -k test_a_root_naming_another_directory_is_found_naming_both},
+}
+
+@misc{pathsforward-check-absent-project-root-is-clean-and-an-agreeing-one-is-too,
+  section = {check},
+  title  = {W4951: the root comes from the state path, so a queue without the key has none to judge},
+  claim  = {W4951: the root comes from the state path, so a queue without the key has none to judge.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_check.py -k test_an_absent_project_root_is_clean_and_an_agreeing_one_is_too},
+}
+
+@misc{pathsforward-model-root-is-two-directories-above-the-state-file,
+  section = {model},
+  title  = {W4951: the queue lives at <root>/.claude/paths-forward.json, so the root is derived},
+  claim  = {W4951: the queue lives at <root>/.claude/paths-forward.json, so the root is derived.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_model.py -k test_the_root_is_two_directories_above_the_state_file},
+}
+
+@misc{pathsforward-model-path-wins-over-a-project-root-the-document-still-names,
+  section = {model},
+  title  = {W4951: where the file sits is the truth; a stored key is a copy that can go stale},
+  claim  = {W4951: where the file sits is the truth; a stored key is a copy that can go stale.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_model.py -k test_the_path_wins_over_a_project_root_the_document_still_names},
+}
+
+@misc{pathsforward-model-relative-state-path-gives-an-absolute-root,
+  section = {model},
+  title  = {W4951: `.claude/paths-forward.json` alone would give `.`, so the path is made absolute},
+  claim  = {W4951: `.claude/paths-forward.json` alone would give `.`, so the path is made absolute.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_model.py -k test_a_relative_state_path_gives_an_absolute_root},
 }

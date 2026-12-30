@@ -6,11 +6,14 @@ from __future__ import annotations
 
 import copy
 import re
+from pathlib import Path
 
 import pytest
 
 from mikemol.pathsforward import ops
 from mikemol.pathsforward.model import State, validate
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 Rec = dict[str, object]
 
@@ -68,7 +71,8 @@ def _state(*waypoints: Rec) -> State:
             "heartbeat": "h0",
             "waypoints": list(waypoints) or [_wp("W1"), _wp("W2")],
             "residue": [{"symbol": "W3", "reason": "why", "dropped_at": "d"}],
-        }
+        },
+        _STATE_PATH,
     )
 
 

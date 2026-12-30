@@ -5,15 +5,16 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, cast
+from pathlib import Path
+from typing import cast
 
 import pytest
 
 from mikemol.pathsforward import check, cli, ledger, namespaces, ops, store
 from mikemol.pathsforward.model import State, declared_symbol
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_ROOT = Path("/repo")
+
 
 _ROW = {"prefix": "W", "kind": "work", "counter": "counter", "ranked": True}
 
@@ -106,7 +107,7 @@ def _queue(counter: int = _WORK) -> State:
 
     """
     doc: dict[str, object] = {"counter": counter, "waypoints": [], "residue": []}
-    return State(doc, cast("list[dict[str, object]]", doc["waypoints"]), [], counter)
+    return State(doc, cast("list[dict[str, object]]", doc["waypoints"]), [], counter, _ROOT)
 
 
 def test_a_work_card_is_still_minted_from_the_work_counter() -> None:
@@ -147,7 +148,7 @@ def _held_queue(symbols: list[str], counters: object) -> State:
         "waypoints": [{"symbol": sym} for sym in symbols],
         "residue": [],
     }
-    return State(doc, cast("list[dict[str, object]]", doc["waypoints"]), [], _CHECKED)
+    return State(doc, cast("list[dict[str, object]]", doc["waypoints"]), [], _CHECKED, _ROOT)
 
 
 def test_a_declared_occurrence_symbol_is_not_malformed_and_an_undeclared_one_is() -> None:
@@ -189,7 +190,7 @@ def _queue_of(records: list[dict[str, object]]) -> State:
         "waypoints": records,
         "residue": [],
     }
-    return State(doc, records, [], _CHECKED)
+    return State(doc, records, [], _CHECKED, _ROOT)
 
 
 def test_an_edge_to_an_occurrence_that_exists_resolves_and_one_that_does_not_dangles() -> None:
@@ -343,7 +344,9 @@ def test_one_episode_key_under_two_kinds_is_two_cards() -> None:
     occurrence = ops.Draft("The gate is down", kind="occurrence", episode="shared-key")
 
     def fresh() -> State:
-        return State(state.doc, state.waypoints, state.residue, cast("int", state.doc["counter"]))
+        return State(
+            state.doc, state.waypoints, state.residue, cast("int", state.doc["counter"]), _ROOT
+        )
 
     assert ops.add(fresh(), work, now) == "W6"
     assert ops.add(fresh(), occurrence, now) == "A1"

@@ -5,15 +5,15 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 
 from mikemol.pathsforward import cli, delivered
 from mikemol.pathsforward.model import validate
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 
 Rec = dict[str, object]
 
@@ -62,7 +62,8 @@ def test_the_version_is_the_highest_done_number() -> None:
             _wp("W15", "ready"),
             _wp("W16", "working"),
             _wp("W17", "blocked"),
-        )
+        ),
+        _STATE_PATH,
     )
     assert delivered.highest(state) == _HIGHEST
     assert delivered.version(state) == f"0.0.{_HIGHEST}"
@@ -70,7 +71,7 @@ def test_the_version_is_the_highest_done_number() -> None:
 
 def test_a_queue_with_nothing_done_is_zero() -> None:
     """No done waypoint delivers nothing: 0.0.0, a valid PEP 440 version."""
-    state = validate(_doc(_wp("W3", "ready"), _wp("W4", "blocked")))
+    state = validate(_doc(_wp("W3", "ready"), _wp("W4", "blocked")), _STATE_PATH)
     assert delivered.highest(state) == 0
     assert delivered.version(state) == "0.0.0"
 
@@ -78,7 +79,7 @@ def test_a_queue_with_nothing_done_is_zero() -> None:
 @pytest.mark.parametrize(("done", "expected"), [(["W2"], "0.0.2"), (["W2", "W10"], "0.0.10")])
 def test_the_version_orders_numerically_not_as_text(done: list[str], expected: str) -> None:
     """W10 outranks W9: the component is an integer, which is what makes it monotone."""
-    state = validate(_doc(*(_wp(sym, "done") for sym in done), _wp("W9", "ready")))
+    state = validate(_doc(*(_wp(sym, "done") for sym in done), _wp("W9", "ready")), _STATE_PATH)
     assert delivered.version(state) == expected
 
 

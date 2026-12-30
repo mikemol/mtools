@@ -6,8 +6,12 @@
 velocity-tagged card carries the mark (W2038).
 """
 
+from pathlib import Path
+
 from mikemol.pathsforward import model
 from mikemol.pathsforward.closegate import open_line
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 Rec = dict[str, object]
 
@@ -32,7 +36,7 @@ def _card(symbol: str, status: str, touches: list[str] | None = None) -> Rec:
 
 def _line(cards: list[Rec]) -> str:
     doc: Rec = {"counter": len(cards), "project_root": "/x", "waypoints": cards, "residue": []}
-    return open_line(model.validate(doc))
+    return open_line(model.validate(doc, _STATE_PATH))
 
 
 def test_ready_cards_are_counted_and_the_top_three_named_with_velocity_marked() -> None:

@@ -14,6 +14,8 @@ from pathlib import Path
 
 from mikemol.pathsforward import cli, model, store, subagents
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 Rec = dict[str, object]
 
 
@@ -56,7 +58,7 @@ def _ready_state() -> model.State:
         "ticks_blocked": 0,
     }
     doc: Rec = {"counter": 1, "project_root": "/x", "waypoints": [card], "residue": []}
-    return model.validate(doc)
+    return model.validate(doc, _STATE_PATH)
 
 
 def test_a_close_idles_for_a_reviewer_only_when_the_transcript_lists_it_as_running(

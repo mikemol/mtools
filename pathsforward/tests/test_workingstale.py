@@ -15,6 +15,8 @@ import pytest
 
 from mikemol.pathsforward import cli, model, workingstale
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 Rec = dict[str, object]
 
 _NOW = datetime(2026, 10, 31, 12, 0, tzinfo=UTC)
@@ -52,7 +54,7 @@ def _doc() -> Rec:
 
 def test_stale_working_cards_are_listed_oldest_first_and_the_controls_are_not() -> None:
     """Bound 2: W6 (unreadable) first, then W5 (10 d from issue), W2 (5 d); W3 is live."""
-    state = model.validate(_doc())
+    state = model.validate(_doc(), _STATE_PATH)
     assert workingstale.report(state, 2.0, _NOW, frozenset({"W3"})) == [
         "W6 ?d step of W6",
         "W5 10.0d step of W5",
@@ -63,7 +65,7 @@ def test_stale_working_cards_are_listed_oldest_first_and_the_controls_are_not() 
 
 def test_a_card_exactly_at_the_bound_is_not_stale() -> None:
     """W7 was worked 2 d ago: bound 2 leaves it out."""
-    state = model.validate(_doc())
+    state = model.validate(_doc(), _STATE_PATH)
     rows = workingstale.report(state, 2.0, _NOW, frozenset())
     assert not any(row.startswith("W7 ") for row in rows)
     assert any(row.startswith("W3 ") for row in rows)

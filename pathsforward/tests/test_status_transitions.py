@@ -5,14 +5,15 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from mikemol.pathsforward import cli, ledger, transitions
 from mikemol.pathsforward.model import Json, State
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_ROOT = Path("/repo")
 
+if TYPE_CHECKING:
     import pytest
 
 _STAMP = "2026-10-18T12:00:00Z"
@@ -32,7 +33,7 @@ def _card(symbol: str, status: str, blocked_on: list[str] | None = None) -> Json
 
 
 def _state(*cards: Json) -> State:
-    return State({}, list(cards), [], len(cards))
+    return State({}, list(cards), [], len(cards), _ROOT)
 
 
 def _queue(tmp_path: Path, *cards: Json) -> Path:

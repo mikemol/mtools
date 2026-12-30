@@ -9,14 +9,15 @@ that deploys nothing in the stored file, so a flag that was never given writes n
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, cast
+from pathlib import Path
+from typing import cast
 
 from mikemol.pathsforward import check as chk
 from mikemol.pathsforward import cli
 from mikemol.pathsforward.model import State, validate
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 
 Rec = dict[str, object]
 _OK = cli.EXIT_OK
@@ -58,7 +59,8 @@ def _waypoints(path: Path) -> list[Rec]:
 
 def _state(root: Path, *cards: Rec) -> State:
     return validate(
-        {"counter": len(cards), "project_root": str(root), "waypoints": list(cards), "residue": []}
+        {"counter": len(cards), "project_root": str(root), "waypoints": list(cards), "residue": []},
+        _STATE_PATH,
     )
 
 

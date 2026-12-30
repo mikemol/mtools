@@ -10,6 +10,8 @@ import pytest
 from mikemol.pathsforward import cli, idle
 from mikemol.pathsforward.model import validate
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 
 def _card(symbol: str, status: str, witness: str = "") -> dict[str, object]:
     card: dict[str, object] = {"symbol": symbol, "title": symbol, "status": status}
@@ -31,12 +33,14 @@ def test_only_ready_cards_without_a_witness_count() -> None:
         ],
         "residue": [],
     }
-    assert idle.ready_count(validate(doc)) == len(("W1", "W2"))
+    assert idle.ready_count(validate(doc, _STATE_PATH)) == len(("W1", "W2"))
 
 
 def test_an_empty_queue_has_no_ready_cards() -> None:
     """Nothing to start means the session is not stalled for lack of effort."""
-    assert idle.ready_count(validate({"counter": 0, "waypoints": [], "residue": []})) == 0
+    assert (
+        idle.ready_count(validate({"counter": 0, "waypoints": [], "residue": []}, _STATE_PATH)) == 0
+    )
 
 
 def test_the_ready_count_mode_prints_the_number(

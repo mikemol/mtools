@@ -149,7 +149,7 @@ def header(req: Request) -> list[str]:
     return [
         "[paths-forward tick] Invoke the paths-forward-loop skill and run ONE tick (section 4).",
         f"state_path={path}",
-        f"project_root={text(state.doc, 'project_root')}",
+        f"project_root={state.root}",
         f"counter={state.counter} state_hash={v2(state.waypoints)} generated_at={req.generated_at}",
         (
             f"Reconcile first: `{req.command} --state {path} --verify <state_hash>`; "

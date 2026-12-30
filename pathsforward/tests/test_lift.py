@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import copy
 import json
+from pathlib import Path
 from typing import cast
 
 import pytest
@@ -21,6 +22,8 @@ from mikemol.procrun.proc import capture
 
 from mikemol.pathsforward import lift, opa_eval, ops
 from mikemol.pathsforward.model import RefusedError, State, validate
+
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
 
 _NOW = "2026-10-15T12:00:00Z"
 _TIME = "2026-10-15T11:59:00Z"
@@ -107,7 +110,8 @@ def _state() -> State:
                 _wp("W4", "blocked", "agent", ("W2",)),
             ],
             "residue": [],
-        }
+        },
+        _STATE_PATH,
     )
 
 

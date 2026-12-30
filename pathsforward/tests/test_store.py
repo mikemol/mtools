@@ -21,6 +21,8 @@ from mikemol import pathsforward
 from mikemol.pathsforward import store
 from mikemol.pathsforward.model import validate
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 _BLOCKED_S = 1.0
 _WAIT_S = 60.0
 _WRITES = 200
@@ -103,7 +105,7 @@ def test_a_write_replaces_rather_than_truncates(tmp_path: Path) -> None:
     """A write lands as a new inode (temp then replace) and leaves no temp file behind."""
     path = _write(tmp_path / "s.json", _doc())
     before = path.stat().st_ino
-    store.save(path, validate(_doc()))
+    store.save(path, validate(_doc(), _STATE_PATH))
     assert (path.stat().st_ino != before, sorted(p.name for p in tmp_path.iterdir())) == (
         True,
         ["s.json"],
@@ -129,7 +131,7 @@ def _canonical(tmp_path: Path) -> Path:
 
     """
     path = tmp_path / "s.json"
-    store.save(path, validate(_doc()))
+    store.save(path, validate(_doc(), _STATE_PATH))
     return path
 
 
@@ -169,7 +171,7 @@ def test_a_save_of_the_bytes_already_there_still_refreshes_an_existing_export(
 def test_a_save_creates_the_file_when_there_is_none(tmp_path: Path) -> None:
     """No file is not 'the same bytes': the first save writes it."""
     path = tmp_path / "new.json"
-    store.save(path, validate(_doc()))
+    store.save(path, validate(_doc(), _STATE_PATH))
     assert path.is_file()
 
 

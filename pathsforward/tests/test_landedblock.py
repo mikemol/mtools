@@ -5,15 +5,15 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, cast
+from pathlib import Path
+from typing import cast
 
 import pytest
 
 from mikemol.pathsforward import cli, landedblock
 from mikemol.pathsforward.model import Json, RefusedError, State
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_ROOT = Path("/repo")
 
 
 def _card(symbol: str, status: str, blocked_on: list[str] | None = None) -> Json:
@@ -43,7 +43,7 @@ def _write(queue: Path, *cards: Json) -> None:
 
 def _state(*cards: Json) -> State:
     residue: list[Json] = [{"symbol": "W9", "title": "gone", "reason": "r"}]
-    return State({}, list(cards), residue, len(cards))
+    return State({}, list(cards), residue, len(cards), _ROOT)
 
 
 def test_marking_done_with_no_commit_warns_and_still_writes(

@@ -38,7 +38,8 @@ def _state(tmp_path: Path) -> Path:
         "ticks_blocked": 0,
     }
     doc: Rec = {"counter": 1, "project_root": str(tmp_path), "waypoints": [card], "residue": []}
-    path = tmp_path / "paths-forward.json"
+    path = tmp_path / ".claude" / "paths-forward.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc), encoding="utf-8")
     return path
 
@@ -62,10 +63,10 @@ def test_a_close_writes_the_ledger_renders_and_releases_the_lock(tmp_path: Path)
     path = _state(tmp_path)
     assert _run(path, "--lock", _HOLDER) == _OK
     assert _close(path, _ADVANCED) == _OK
-    ledger = (tmp_path / "paths-forward.ledger").read_text(encoding="utf-8")
+    ledger = (tmp_path / ".claude" / "paths-forward.ledger").read_text(encoding="utf-8")
     assert "W1" in ledger
     assert "the note" in ledger
-    assert (tmp_path / "paths-forward.md").exists()
+    assert (tmp_path / ".claude" / "paths-forward.md").exists()
     assert not _locked(path)
 
 
@@ -76,4 +77,6 @@ def test_a_refused_ledger_line_still_releases_the_lock(tmp_path: Path) -> None:
     assert _run(path, "--lock", _HOLDER) == _OK
     assert _close(path, "nonsense") == _REFUSED
     assert not _locked(path)
-    assert "the note" not in (tmp_path / "paths-forward.ledger").read_text(encoding="utf-8")
+    assert "the note" not in (tmp_path / ".claude" / "paths-forward.ledger").read_text(
+        encoding="utf-8"
+    )

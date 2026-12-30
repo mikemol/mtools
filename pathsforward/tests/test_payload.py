@@ -12,6 +12,8 @@ from mikemol.pathsforward import payload as pl
 from mikemol.pathsforward.digest import v2
 from mikemol.pathsforward.model import State, validate
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 Rec = dict[str, object]
 
 _COPY = Path("/scratch/copy/paths-forward.json")
@@ -81,7 +83,7 @@ def _state(waypoints: list[Rec], **top: object) -> State:
         "residue": [{"symbol": f"W{len(waypoints) + 1}", "reason": "gone for good"}],
     }
     doc.update(top)
-    return validate(doc)
+    return validate(doc, _STATE_PATH)
 
 
 def _build(state: State, budget: int = pl.PAYLOAD_BUDGET) -> str:

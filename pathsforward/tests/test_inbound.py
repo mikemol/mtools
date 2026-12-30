@@ -13,6 +13,8 @@ from mikemol.pathsforward import cli, inbound, store
 from mikemol.pathsforward import payload as pl
 from mikemol.pathsforward.model import validate
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 if TYPE_CHECKING:
     import pytest
 
@@ -410,7 +412,7 @@ def _state_with_done(count: int) -> State:
         "waypoints": waypoints,
         "residue": [],
     }
-    return validate(doc)
+    return validate(doc, _STATE_PATH)
 
 
 def test_an_over_budget_payload_drops_the_inbound_rows_last_and_says_so() -> None:

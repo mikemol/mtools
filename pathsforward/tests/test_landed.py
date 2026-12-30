@@ -10,6 +10,8 @@ import pytest
 from mikemol.pathsforward import closegate, landed
 from mikemol.pathsforward.model import Json, State
 
+_ROOT = Path("/repo")
+
 _DAY = 86_400.0
 _NOW = datetime(2026, 10, 29, 14, 0, tzinfo=UTC)
 _SINCE = "2026-10-18T08:00:00Z"
@@ -21,7 +23,7 @@ _THREE = 3
 
 def _state(*symbols: str) -> State:
     cards: list[Json] = [{"symbol": s, "status": "ready", "last_worked": _STAMP} for s in symbols]
-    return State({}, cards, [], len(symbols))
+    return State({}, cards, [], len(symbols), _ROOT)
 
 
 def _log(root: Path, since: str) -> str:
@@ -156,7 +158,7 @@ def test_a_working_card_idle_past_the_bound_is_named_and_a_fresh_one_is_not() ->
     fresh = _worked("W2", "working", "2026-10-29T13:00:00Z")
     ready = _worked("W3", "ready", "2026-10-01T14:00:00Z")
     blank = _worked("W4", "working", "")
-    state = State({}, [old, fresh, ready, blank], [], _THREE)
+    state = State({}, [old, fresh, ready, blank], [], _THREE, _ROOT)
     assert closegate.idle_cards(state, _NOW, _DAY) == ["W1"]
 
 
@@ -187,7 +189,7 @@ def test_landing_times_are_read_newest_first_and_none_when_git_refuses(
 def test_with_no_learned_bound_no_card_is_called_idle() -> None:
     """W2047: fewer than two known landings leave nothing to judge against."""
     old = _worked("W1", "working", "2026-09-01T14:00:00Z")
-    assert closegate.idle_cards(State({}, [old], [], 1), _NOW, None) == []
+    assert closegate.idle_cards(State({}, [old], [], 1, _ROOT), _NOW, None) == []
 
 
 _OLD_TIP = "a" * 40

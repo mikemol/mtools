@@ -5,14 +5,15 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from mikemol.pathsforward import homepath, warrant
 from mikemol.pathsforward.model import Json, State
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_ROOT = Path("/repo")
 
+if TYPE_CHECKING:
     import pytest
 
 _UUID = "0f3c-uuid"
@@ -107,7 +108,7 @@ def test_a_warrant_held_in_the_old_form_is_not_attached_again_in_the_new(tmp_pat
     record["@id"] = f"file:///srv/people/alice/.claude/projects/-d/sess1.jsonl#{_UUID}"
     card = _card()
     card["warrants"] = [old]
-    state = State({"waypoints": [card]}, [card], [], 1)
+    state = State({"waypoints": [card]}, [card], [], 1, _ROOT)
     new_form = warrant.build("urn:nemik:r/W1", cited, _HUMAN, ["reader"])
     drifted = cast("Json", new_form["prov:wasDerivedFrom"])
     drifted["@id"] = f"urn:claude:transcript:-d/sess1#{_UUID}"

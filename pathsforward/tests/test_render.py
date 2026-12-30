@@ -12,6 +12,8 @@ from mikemol.pathsforward import render
 from mikemol.pathsforward.digest import v2
 from mikemol.pathsforward.model import State, validate
 
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 _PATH = Path("/scratch/paths-forward.json")
 _NOW = "2026-09-23T00:00:00Z"
 _BLOCKED = "blocked"
@@ -65,7 +67,8 @@ def _hostile() -> State:
                 },
             ],
             "residue": [{"symbol": "W2", "reason": f"{_LONG} <n>", "title": "t"}],
-        }
+        },
+        _STATE_PATH,
     )
 
 
@@ -86,7 +89,8 @@ def _state(residue: list[dict[str, object]]) -> State:
                 {"symbol": "W1", "title": "t", "status": "blocked", "blocked_on": ["mikemol"]},
             ],
             "residue": residue,
-        }
+        },
+        _STATE_PATH,
     )
 
 
@@ -113,7 +117,8 @@ def _mixed() -> State:
                 for sym, status in _FILE_ORDER
             ],
             "residue": [],
-        }
+        },
+        _STATE_PATH,
     )
 
 
@@ -280,6 +285,6 @@ def test_the_mirror_renders_retros_only_when_the_document_has_them() -> None:
     }
     doc = dict(plain.doc)
     doc["retros"] = [retro, "not a retro"]
-    body = render.mirror(validate(doc), _PATH)
+    body = render.mirror(validate(doc, _STATE_PATH), _PATH)
     assert "## retros" in body
     assert "- **mtools:R1** (gate) a late catch: root a gate nobody ran; 2 finding(s)" in body

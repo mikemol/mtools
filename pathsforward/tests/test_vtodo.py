@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import pytest
 
@@ -13,8 +13,8 @@ from mikemol.pathsforward import cli
 from mikemol.pathsforward.model import State, validate
 from mikemol.pathsforward.vtodo import calendar, overrides, todo
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_STATE_PATH = Path("/repo/.claude/paths-forward.json")
+
 
 Rec = dict[str, object]
 _STAMP = "20261001T090000Z"
@@ -197,7 +197,8 @@ def _state() -> State:
             "heartbeat": "h0",
             "waypoints": [_wp("W1"), _wp("W2", "done")],
             "residue": [{"symbol": "W3", "reason": "why", "dropped_at": "d"}],
-        }
+        },
+        _STATE_PATH,
     )
 
 
@@ -221,8 +222,9 @@ def test_ics_mode_prints_the_calendar_and_writes_nothing(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """⚑ --ics is READ-ONLY: the state file is byte-identical after it runs."""
-    path = tmp_path / "paths-forward.json"
-    doc: Rec = {"project_root": "/x/life", "counter": 1, "waypoints": [_wp("W1")]}
+    path = tmp_path / "life" / ".claude" / "paths-forward.json"
+    path.parent.mkdir(parents=True)
+    doc: Rec = {"counter": 1, "waypoints": [_wp("W1")]}
     path.write_text(json.dumps(doc), encoding="utf-8")
     before = path.read_bytes()
     assert cli.main(["--state", str(path), "--ics"]) == cli.EXIT_OK
