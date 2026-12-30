@@ -54,6 +54,7 @@ py_library(
         size = "small",
         deps = [
             ":audiostruct",
+            "//expect:expect",  # W4209: the tests state their checks through mikemol.expect
             dev_requirement("pytest"),
         ],
         imports = ["src"],
@@ -121,9 +122,15 @@ py_test(
     deps = [
         ":gpu_set",
         "//procrun:procrun",  # W4084: the stubtest child starts through procrun.capture
+        "//expect:expect",  # W4209: the test states its checks through mikemol.expect
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
+    # ⚑ TWO MIKEMOL SOURCE ROOTS (procrun and expect): a legacy implicit `__init__.py` would shadow
+    # the `mikemol` namespace (W566) and `from mikemol.expect import That` failed to import at the
+    # first gate of W4209's stack (REFUSED, 2026-12-30), as test_main's and test_whisperx_site's
+    # `legacy_create_init = 0` already say.
+    legacy_create_init = 0,
 )
 
 # ⚑ The entry point's witness (W286) imports main, which imports whisperx_site: the gpu hub too.
@@ -147,6 +154,7 @@ py_test(
     deps = [
         ":audiostruct",
         ":gpu_set",
+        "//expect:expect",  # W4209: the test states its checks through mikemol.expect
         dev_requirement("pytest"),
     ],
     imports = ["src"],
@@ -193,6 +201,7 @@ py_test(
         ":audiostruct",
         ":gpu_set",
         "//procrun:procrun",  # W4084: the probe children start through procrun.capture
+        "//expect:expect",  # W4209: the test states its checks through mikemol.expect
         dev_requirement("pytest"),
     ],
     imports = ["src"],
@@ -223,6 +232,7 @@ py_test(
     tags = ["exclusive"],  # W518: GPU set; serial to fit /dev/shm quota
     deps = [
         ":gpu_set",
+        "//expect:expect",  # W4209: the test states its checks through mikemol.expect
         dev_requirement("pytest"),
     ],
 )
@@ -296,6 +306,7 @@ py_binary(
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
         "//procrun:procrun",  # W4084: the tests import it, so mypy must resolve it
+        "//expect:expect",  # W4209: the tests import it too
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -334,8 +345,9 @@ venv_from_hub(
     hub_requirements = dev_all_requirements + gpu_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    # The dev venv also carries procrun (W4084), which two tests import, as //corpus's does (W2228).
-    srcs = glob(["src/mikemol/audiostruct/**"]) + ["//procrun:procrun"],
+    # The dev venv also carries procrun (W4084), which two tests import, as //corpus's does (W2228),
+    # and expect (W4209), which every test module imports, so the mutation gate does too.
+    srcs = glob(["src/mikemol/audiostruct/**"]) + ["//procrun:procrun", "//expect:expect"],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

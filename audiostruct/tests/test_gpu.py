@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.audiostruct.gpu import aligner, diarizer, release, transcriber
 
@@ -34,10 +35,10 @@ def test_transcriber_loads_once_and_passes_the_batch_size() -> None:
         return transcribe
 
     model = transcriber(load, 4)
-    assert model("a") is _RESULT
-    assert model("b") is _RESULT
-    assert loads == ["load"]
-    assert calls == [("a", 4), ("b", 4)]
+    That(model("a")).is_same(_RESULT)
+    That(model("b")).is_same(_RESULT)
+    That(loads).equals(["load"])
+    That(calls).equals([("a", 4), ("b", 4)])
 
 
 def test_aligner_binds_model_metadata_and_device_into_every_call() -> None:
@@ -57,8 +58,8 @@ def test_aligner_binds_model_metadata_and_device_into_every_call() -> None:
 
     model = aligner(lambda: ("wav2vec", metadata), align, "cuda")
     segments: list[object] = [{"text": "x"}]
-    assert model(segments, "clip") is _RESULT
-    assert seen == [(segments, "wav2vec", metadata, "clip", "cuda")]
+    That(model(segments, "clip")).is_same(_RESULT)
+    That(seen).equals([(segments, "wav2vec", metadata, "clip", "cuda")])
 
 
 def test_diarizer_hands_the_token_to_the_builder_and_runs_both_calls_in_order() -> None:
@@ -80,8 +81,8 @@ def test_diarizer_hands_the_token_to_the_builder_and_runs_both_calls_in_order() 
         return _RESULT
 
     model = diarizer(make, assign, "hf_token")
-    assert model("clip", aligned) is _RESULT
-    assert log == [("make", "hf_token"), ("table", "clip"), ("assign", "table", True)]
+    That(model("clip", aligned)).is_same(_RESULT)
+    That(log).equals([("make", "hf_token"), ("table", "clip"), ("assign", "table", True)])
 
 
 def test_diarizer_refuses_an_aligned_result_that_is_not_an_object() -> None:
@@ -99,7 +100,7 @@ def test_diarizer_refuses_an_aligned_result_that_is_not_an_object() -> None:
     model = diarizer(lambda _token: table, assign, "hf_token")
     with pytest.raises(TypeError):
         model("clip", ["not", "an", "object"])
-    assert ran == []
+    That(ran).equals([])
 
 
 def test_release_collects_before_emptying_the_cache() -> None:
@@ -114,4 +115,4 @@ def test_release_collects_before_emptying_the_cache() -> None:
         order.append("empty")
 
     release(collect, empty)
-    assert order == ["collect", "empty"]
+    That(order).equals(["collect", "empty"])

@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.audiostruct.cli import LEDGER_ENV
 from mikemol.audiostruct.main import main, parse_sources
 from mikemol.audiostruct.stages import Pipeline
@@ -48,7 +50,7 @@ def _fake(settings: Settings) -> Pipeline:
         the fake pipeline.
 
     """
-    assert settings.batch_size == _BATCH
+    That(settings.batch_size).equals(_BATCH)
     return Pipeline(
         load_audio=lambda path: f"clip:{path}",
         transcriber=lambda: _result,
@@ -94,26 +96,24 @@ def test_the_parent_runs_three_children_and_writes_one_transcript_per_label(
     programs: list[str] = []
 
     def run(argv: list[str], _env: Mapping[str, str]) -> int:
-        assert argv[:3] == [_MEMBUDGET, "hold", "1"]
+        That(argv[:3]).equals([_MEMBUDGET, "hold", "1"])
         held.append(argv[3])
         programs.append(argv[5])
         return main(argv[6:], make=_fake)
 
     argv = _argv(tmp_path, "call a=a.wav", "call b=b.wav")
-    assert main(argv, run=run, make=_fake, program="/opt/audio/bin/mikemol-audio") == 0
-    assert held == ["audiostruct-transcribe", "audiostruct-align", "audiostruct-diarize"]
+    That(main(argv, run=run, make=_fake, program="/opt/audio/bin/mikemol-audio")).equals(0)
+    That(held).equals(["audiostruct-transcribe", "audiostruct-align", "audiostruct-diarize"])
     # ⚑ W295: every child is the parent's own program by absolute path, never a bare name.
-    assert programs == ["/opt/audio/bin/mikemol-audio"] * 3
-    assert sorted(p.name for p in (tmp_path / "work").iterdir()) == [
-        "align.json",
-        "diarize.json",
-        "transcribe.json",
-    ]
+    That(programs).equals(["/opt/audio/bin/mikemol-audio"] * 3)
+    That(sorted(p.name for p in (tmp_path / "work").iterdir())).equals(
+        ["align.json", "diarize.json", "transcribe.json"]
+    )
     for label in ("call a", "call b"):
         text = (tmp_path / "out" / f"{label}.md").read_text(encoding="utf-8")
-        assert text.startswith(f"# Transcript: {label}\n")
-        assert "SPEAKER_00" in text
-        assert "hello" in text
+        needed(text.startswith(f"# Transcript: {label}\n"))
+        Having(text).contains("SPEAKER_00")
+        Having(text).contains("hello")
 
 
 def test_the_default_program_is_this_process_by_absolute_path(tmp_path: Path) -> None:
@@ -129,9 +129,9 @@ def test_the_default_program_is_this_process_by_absolute_path(tmp_path: Path) ->
         programs.append(argv[5])
         return main(argv[6:], make=_fake)
 
-    assert main(_argv(tmp_path, "a=a.wav"), run=run, make=_fake) == 0
-    assert programs
-    assert all(Path(p).is_absolute() and p == programs[0] for p in programs)
+    That(main(_argv(tmp_path, "a=a.wav"), run=run, make=_fake)).equals(0)
+    programs = needed(programs)
+    needed(all(Path(p).is_absolute() and p == programs[0] for p in programs))
 
 
 def test_a_failing_stage_writes_no_transcript(tmp_path: Path) -> None:
@@ -141,8 +141,8 @@ def test_a_failing_stage_writes_no_transcript(tmp_path: Path) -> None:
     def run(argv: list[str], _env: Mapping[str, str]) -> int:
         return _REFUSED if argv[3] == "audiostruct-align" else main(argv[6:], make=_fake)
 
-    assert main(_argv(tmp_path, "call a=a.wav"), run=run, make=_fake) == _REFUSED
-    assert not (tmp_path / "out").exists()
+    That(main(_argv(tmp_path, "call a=a.wav"), run=run, make=_fake)).equals(_REFUSED)
+    holds(not (tmp_path / "out").exists())
 
 
 def test_bad_sources_exit_2_before_any_stage(tmp_path: Path) -> None:
@@ -153,9 +153,9 @@ def test_bad_sources_exit_2_before_any_stage(tmp_path: Path) -> None:
         ran.append(argv)
         return 0
 
-    assert main(_argv(tmp_path, "a.wav"), run=run, make=_fake) == _USAGE
-    assert main(_argv(tmp_path, "x=a.wav", "x=b.wav"), run=run, make=_fake) == _USAGE
-    assert ran == []
+    That(main(_argv(tmp_path, "a.wav"), run=run, make=_fake)).equals(_USAGE)
+    That(main(_argv(tmp_path, "x=a.wav", "x=b.wav"), run=run, make=_fake)).equals(_USAGE)
+    That(ran).equals([])
 
 
 def test_a_membudget_that_cannot_run_is_refused_before_any_stage(tmp_path: Path) -> None:
@@ -171,8 +171,8 @@ def test_a_membudget_that_cannot_run_is_refused_before_any_stage(tmp_path: Path)
         return 0
 
     absent = str(tmp_path / "no-such-membudget")
-    assert main(_argv(tmp_path, "a=a.wav", membudget=absent), run=run, make=_fake) == _USAGE
-    assert ran == []
+    That(main(_argv(tmp_path, "a=a.wav", membudget=absent), run=run, make=_fake)).equals(_USAGE)
+    That(ran).equals([])
 
 
 def test_a_missing_workdir_is_created_before_any_stage(tmp_path: Path) -> None:
@@ -186,9 +186,9 @@ def test_a_missing_workdir_is_created_before_any_stage(tmp_path: Path) -> None:
     def run(argv: list[str], _env: Mapping[str, str]) -> int:
         return main(argv[6:], make=_fake)
 
-    assert not (tmp_path / "work").exists()
-    assert main(_argv(tmp_path, "a=a.wav"), run=run, make=_fake) == 0
-    assert (tmp_path / "work" / "diarize.json").is_file()
+    holds(not (tmp_path / "work").exists())
+    That(main(_argv(tmp_path, "a=a.wav"), run=run, make=_fake)).equals(0)
+    needed((tmp_path / "work" / "diarize.json").is_file())
 
 
 def test_the_default_runner_adds_the_ledger_to_the_environment_and_returns_the_exit_code(
@@ -211,7 +211,7 @@ def test_the_default_runner_adds_the_ledger_to_the_environment_and_returns_the_e
     monkeypatch.setenv("AUDIOSTRUCT_INHERITED", "yes")
 
     argv = _argv(tmp_path, "a=a.wav", membudget=str(membudget))
-    assert main(argv, make=_fake) == _SCRIPT_EXIT
+    That(main(argv, make=_fake)).equals(_SCRIPT_EXIT)
 
 
 def test_the_default_runner_leaves_the_childs_streams_where_the_parent_has_them(
@@ -232,12 +232,12 @@ def test_the_default_runner_leaves_the_childs_streams_where_the_parent_has_them(
     membudget.chmod(0o700)
 
     argv = _argv(tmp_path, "a=a.wav", membudget=str(membudget))
-    assert main(argv, make=_fake) == _SCRIPT_EXIT
+    That(main(argv, make=_fake)).equals(_SCRIPT_EXIT)
     seen = capfd.readouterr()
-    assert "from-the-child-out" in seen.out
-    assert "from-the-child-err" in seen.err
+    Having(seen.out).contains("from-the-child-out")
+    Having(seen.err).contains("from-the-child-err")
 
 
 def test_sources_keep_their_order_and_their_labels() -> None:
     """LABEL=PATH pairs come back in order, a path's own '=' kept."""
-    assert parse_sources(["b=2.wav", "a=x=y.wav"]) == [("b", "2.wav"), ("a", "x=y.wav")]
+    That(parse_sources(["b=2.wav", "a=x=y.wav"])).equals([("b", "2.wav"), ("a", "x=y.wav")])

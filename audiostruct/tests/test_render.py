@@ -8,6 +8,7 @@ Every record is synthetic, built here or by `normalize` over an inline WhisperX-
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.audiostruct.records import Segment, Unplaced, normalize
 from mikemol.audiostruct.render import UNATTRIBUTED, line, markdown, stamp
@@ -27,7 +28,7 @@ def _segment(start: float, speaker: str | None, text: str) -> Segment:
 
 def test_segment_line_carries_time_speaker_and_text() -> None:
     """A segment is its start, its speaker and its text, stripped of WhisperX's leading space."""
-    assert line(_segment(75.9, "SPEAKER_01", " Synthetic hello. ")) == (
+    That(line(_segment(75.9, "SPEAKER_01", " Synthetic hello. "))).equals(
         "**[1:15] SPEAKER_01:** Synthetic hello.  "
     )
 
@@ -35,8 +36,8 @@ def test_segment_line_carries_time_speaker_and_text() -> None:
 def test_unattributed_segment_is_not_a_stand_in_speaker() -> None:
     """A segment with no speaker says `unattributed`, never UNKNOWN, which reads as a speaker."""
     rendered = line(_segment(0.0, None, "x"))
-    assert rendered == f"**[0:00] {UNATTRIBUTED}:** x  "
-    assert "UNKNOWN" not in rendered
+    That(rendered).equals(f"**[0:00] {UNATTRIBUTED}:** x  ")
+    Having(rendered).lacks("UNKNOWN")
 
 
 def test_unplaced_segment_is_marked_and_has_no_time() -> None:
@@ -45,8 +46,8 @@ def test_unplaced_segment_is_marked_and_has_no_time() -> None:
     ⚑ The baseline printed a segment with no timing as `[00:00]`, exactly like a real one.
     """
     rendered = line(Unplaced(_SOURCE, 4, "{}", "no start"))
-    assert rendered == "**[! unplaced segment 4]** no start  "
-    assert "0:00" not in rendered
+    That(rendered).equals("**[! unplaced segment 4]** no start  ")
+    Having(rendered).lacks("0:00")
 
 
 def test_a_transcript_ends_with_one_newline_and_an_empty_one_is_just_its_heading() -> None:
@@ -57,9 +58,9 @@ def test_a_transcript_ends_with_one_newline_and_an_empty_one_is_just_its_heading
     """
     records = normalize(_SOURCE, [{"start": 0, "end": 1, "text": "a"}])
     rendered = markdown("T", records)
-    assert rendered.endswith("a  \n")
-    assert not rendered.endswith("\n\n")
-    assert markdown("T", []) == "# Transcript: T\n\n"
+    needed(rendered.endswith("a  \n"))
+    holds(not rendered.endswith("\n\n"))
+    That(markdown("T", [])).equals("# Transcript: T\n\n")
 
 
 def test_transcript_has_one_line_per_record_in_order() -> None:
@@ -72,13 +73,15 @@ def test_transcript_has_one_line_per_record_in_order() -> None:
             {"start": 2, "end": 3, "text": "c"},
         ],
     )
-    assert markdown("A synthetic call", records).splitlines() == [
-        "# Transcript: A synthetic call",
-        "",
-        f"**[0:00] {UNATTRIBUTED}:** a  ",
-        "**[! unplaced segment 1]** no start  ",
-        f"**[0:02] {UNATTRIBUTED}:** c  ",
-    ]
+    That(markdown("A synthetic call", records).splitlines()).equals(
+        [
+            "# Transcript: A synthetic call",
+            "",
+            f"**[0:00] {UNATTRIBUTED}:** a  ",
+            "**[! unplaced segment 1]** no start  ",
+            f"**[0:02] {UNATTRIBUTED}:** c  ",
+        ]
+    )
 
 
 @pytest.mark.parametrize(
@@ -87,4 +90,4 @@ def test_transcript_has_one_line_per_record_in_order() -> None:
 )
 def test_stamp_truncates_and_grows_hours(seconds: float, shown: str) -> None:
     """Offsets truncate to the second and gain an hours field from one hour on."""
-    assert stamp(seconds) == shown
+    That(stamp(seconds)).equals(shown)

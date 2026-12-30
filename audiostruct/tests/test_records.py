@@ -13,6 +13,7 @@ import math
 from typing import cast
 
 import pytest
+from mikemol.expect import That, instance
 
 from mikemol.audiostruct.records import Segment, Unplaced, Word, normalize
 
@@ -38,13 +39,10 @@ def test_one_record_per_segment_in_order() -> None:
     """
     given: list[object] = [_GOOD, {"end": 1.0, "text": "no start"}, _GOOD, "not a segment"]
     records = normalize(_SOURCE, given)
-    assert [(type(r), r.index) for r in records] == [
-        (Segment, 0),
-        (Unplaced, 1),
-        (Segment, 2),
-        (Unplaced, 3),
-    ]
-    assert {r.source for r in records} == {_SOURCE}
+    That([(type(r), r.index) for r in records]).equals(
+        [(Segment, 0), (Unplaced, 1), (Segment, 2), (Unplaced, 3)]
+    )
+    That({r.source for r in records}).equals({_SOURCE})
 
 
 def test_well_formed_segment_keeps_every_field() -> None:
@@ -53,17 +51,19 @@ def test_well_formed_segment_keeps_every_field() -> None:
     ⚑ WhisperX's aligner leaves digits and symbols untimed; the baseline would have read 0.0.
     """
     (record,) = normalize(_SOURCE, [_GOOD])
-    assert record == Segment(
-        source=_SOURCE,
-        index=0,
-        start=1.5,
-        end=3.25,
-        speaker="SPEAKER_00",
-        text=" Synthetic hello.",
-        words=(
-            Word(text="Synthetic", start=1.5, end=2.0, score=0.9, speaker=None),
-            Word(text="42", start=None, end=None, score=None, speaker="SPEAKER_00"),
-        ),
+    That(record).equals(
+        Segment(
+            source=_SOURCE,
+            index=0,
+            start=1.5,
+            end=3.25,
+            speaker="SPEAKER_00",
+            text=" Synthetic hello.",
+            words=(
+                Word(text="Synthetic", start=1.5, end=2.0, score=0.9, speaker=None),
+                Word(text="42", start=None, end=None, score=None, speaker="SPEAKER_00"),
+            ),
+        )
     )
 
 
@@ -87,23 +87,23 @@ def test_a_real_whisperx_segment_is_placed() -> None:
         "speaker": "SPEAKER_00",
     }
     (record,) = normalize("jfk", [real])
-    assert isinstance(record, Segment)
-    assert [w.text for w in record.words] == ["And", "so,", "my"]
-    assert record.speaker == "SPEAKER_00"
+    record = instance(record, Segment)
+    That([w.text for w in record.words]).equals(["And", "so,", "my"])
+    That(record.speaker).equals("SPEAKER_00")
 
 
 def test_undiarized_segment_has_no_speaker() -> None:
     """A segment diarization assigned no one is `speaker=None`, never a stand-in like UNKNOWN."""
     (record,) = normalize(_SOURCE, [{"start": 0, "end": 1, "text": "x"}])
-    assert isinstance(record, Segment)
-    assert (record.speaker, record.words, record.start) == (None, (), 0.0)
+    record = instance(record, Segment)
+    That((record.speaker, record.words, record.start)).equals((None, (), 0.0))
 
 
 def test_a_zero_length_segment_is_placed_not_refused() -> None:
     """A segment ending where it starts is placed: only an end BEFORE the start is refused."""
     (record,) = normalize(_SOURCE, [{"start": 1.0, "end": 1.0, "text": "x"}])
-    assert isinstance(record, Segment)
-    assert (record.start, record.end) == (1.0, 1.0)
+    record = instance(record, Segment)
+    That((record.start, record.end)).equals((1.0, 1.0))
 
 
 @pytest.mark.parametrize(
@@ -137,15 +137,15 @@ def test_a_zero_length_segment_is_placed_not_refused() -> None:
 def test_unplaceable_segment_is_carried_with_its_reason(segment: object, reason: str) -> None:
     """Each shape the baseline would have defaulted is an `Unplaced` record naming what is wrong."""
     (record,) = normalize(_SOURCE, [segment])
-    assert isinstance(record, Unplaced)
-    assert record.reason == reason
+    record = instance(record, Unplaced)
+    That(record.reason).equals(reason)
 
 
 def test_unplaced_raw_is_the_segment_verbatim() -> None:
     """`raw` is the segment's JSON with keys sorted, so it parses back to exactly the input."""
     segment: dict[str, object] = {"text": "x", "end": 1.0, "extra": [1, 2]}
     (record,) = normalize(_SOURCE, [segment])
-    assert isinstance(record, Unplaced)
+    record = instance(record, Unplaced)
     # ⚑ cast, as //transcriptstruct's records does: json.loads is typed Any.
-    assert cast("object", json.loads(record.raw)) == segment
-    assert record.raw == json.dumps(segment, sort_keys=True)
+    That(cast("object", json.loads(record.raw))).equals(segment)
+    That(record.raw).equals(json.dumps(segment, sort_keys=True))

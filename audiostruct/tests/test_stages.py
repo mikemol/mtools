@@ -14,6 +14,7 @@ import weakref
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, instance
 
 from mikemol.audiostruct.records import Segment, Unplaced
 from mikemol.audiostruct.stages import STAGES, Pipeline, StageError, records, run, run_stage
@@ -62,7 +63,7 @@ class _Model:
             the fake result.
 
         """
-        assert len(segments) == len(("good", "untimed"))
+        That(len(segments)).equals(len(("good", "untimed")))
         return self._step("align", audio)
 
     def diarize(self, audio: object, aligned: object) -> object:
@@ -72,7 +73,7 @@ class _Model:
             the fake result.
 
         """
-        assert isinstance(aligned, dict)
+        instance(aligned, dict)
         return self._step("diarize", audio)
 
 
@@ -105,7 +106,7 @@ class _Harness:
             the model's bound `diarize`.
 
         """
-        assert token == _PLANTED
+        That(token).equals(_PLANTED)
         return self._load("diarizer").diarize
 
     def _token(self) -> str:
@@ -152,21 +153,23 @@ def test_stages_run_in_order_one_model_at_a_time() -> None:
     """
     harness = _Harness()
     run(harness.pipeline(), _SOURCES)
-    assert harness.log == [
-        "load transcriber",
-        "transcribe clip:a.wav",
-        "transcribe clip:b.wav",
-        "release",
-        "load aligner",
-        "align clip:a.wav",
-        "align clip:b.wav",
-        "release",
-        "token",
-        "load diarizer",
-        "diarize clip:a.wav",
-        "diarize clip:b.wav",
-        "release",
-    ]
+    That(harness.log).equals(
+        [
+            "load transcriber",
+            "transcribe clip:a.wav",
+            "transcribe clip:b.wav",
+            "release",
+            "load aligner",
+            "align clip:a.wav",
+            "align clip:b.wav",
+            "release",
+            "token",
+            "load diarizer",
+            "diarize clip:a.wav",
+            "diarize clip:b.wav",
+            "release",
+        ]
+    )
 
 
 def test_release_follows_the_drop_of_the_last_reference() -> None:
@@ -176,16 +179,16 @@ def test_release_follows_the_drop_of_the_last_reference() -> None:
     """
     harness = _Harness()
     run(harness.pipeline(), _SOURCES)
-    assert harness.alive_at_release == [False, False, False]
+    That(harness.alive_at_release).equals([False, False, False])
 
 
 def test_every_source_comes_back_as_records_in_order() -> None:
     """Each label returns with one record per diarized segment, the untimed one Unplaced."""
     labelled = run(_Harness().pipeline(), _SOURCES)
-    assert [label for label, _ in labelled] == ["call a", "call b"]
+    That([label for label, _ in labelled]).equals(["call a", "call b"])
     for label, found in labelled:
-        assert [type(r) for r in found] == [Segment, Unplaced]
-        assert {r.source for r in found} == {label}
+        That([type(r) for r in found]).equals([Segment, Unplaced])
+        That({r.source for r in found}).equals({label})
 
 
 @pytest.mark.parametrize(
@@ -203,8 +206,8 @@ def test_failing_step_names_stage_and_label_and_stops(
     harness = _Harness(stage, clip)
     with pytest.raises(StageError) as caught:
         run(harness.pipeline(), _SOURCES)
-    assert str(caught.value) == message
-    assert harness.log[-1] == last
+    That(str(caught.value)).equals(message)
+    That(harness.log[-1]).equals(last)
 
 
 def test_planted_token_reaches_no_error_text() -> None:
@@ -217,9 +220,9 @@ def test_planted_token_reaches_no_error_text() -> None:
     with pytest.raises(StageError) as caught:
         run(harness.pipeline(), _SOURCES)
     printed = "".join(traceback.format_exception(caught.value))
-    assert _PLANTED not in printed
-    assert _PLANTED not in repr(caught.value)
-    assert caught.value.__cause__ is None
+    Having(printed).lacks(_PLANTED)
+    Having(repr(caught.value)).lacks(_PLANTED)
+    That(caught.value.__cause__).is_same(None)
 
 
 def test_model_that_fails_to_load_is_named_for_every_source() -> None:
@@ -240,8 +243,8 @@ def test_model_that_fails_to_load_is_named_for_every_source() -> None:
     )
     with pytest.raises(StageError) as caught:
         run(broken, _SOURCES)
-    assert str(caught.value) == "diarize: every source: PermissionError"
-    assert _PLANTED not in "".join(traceback.format_exception(caught.value))
+    That(str(caught.value)).equals("diarize: every source: PermissionError")
+    Having("".join(traceback.format_exception(caught.value))).lacks(_PLANTED)
 
 
 def test_a_missing_file_is_named_and_the_message_still_is_not() -> None:
@@ -265,8 +268,8 @@ def test_a_missing_file_is_named_and_the_message_still_is_not() -> None:
     )
     with pytest.raises(StageError) as caught:
         run(broken, _SOURCES)
-    assert str(caught.value) == "diarize: every source: FileNotFoundError '/models/config.yaml'"
-    assert _PLANTED not in "".join(traceback.format_exception(caught.value))
+    That(str(caught.value)).equals("diarize: every source: FileNotFoundError '/models/config.yaml'")
+    Having("".join(traceback.format_exception(caught.value))).lacks(_PLANTED)
 
 
 def test_result_without_segments_is_a_stage_error() -> None:
@@ -296,7 +299,7 @@ def test_result_without_segments_is_a_stage_error() -> None:
     )
     with pytest.raises(StageError) as caught:
         run(broken, _SOURCES)
-    assert str(caught.value) == "align: call a: TypeError"
+    That(str(caught.value)).equals("align: call a: TypeError")
 
 
 def test_stages_chained_through_json_equal_the_in_process_run() -> None:
@@ -311,8 +314,8 @@ def test_stages_chained_through_json_equal_the_in_process_run() -> None:
     for stage in STAGES:
         handoff = json.dumps(run_stage(stage, harness.pipeline(), _SOURCES, results))
         results = cast("list[object]", json.loads(handoff))
-    assert records(_SOURCES, results) == expected
-    assert harness.alive_at_release == [False, False, False]
+    That(records(_SOURCES, results)).equals(expected)
+    That(harness.alive_at_release).equals([False, False, False])
 
 
 @pytest.mark.parametrize(
@@ -331,7 +334,7 @@ def test_run_stage_refuses_results_that_do_not_fit_the_stage(
     harness = _Harness()
     with pytest.raises(ValueError, match=stage):
         run_stage(stage, harness.pipeline(), _SOURCES, previous)
-    assert harness.log == []
+    That(harness.log).equals([])
 
 
 @pytest.mark.parametrize("stage", ["align", "diarize"])

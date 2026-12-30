@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 from importlib import metadata
 
+from mikemol.expect import That, holds
 from packaging.requirements import Requirement
 
 
@@ -39,7 +40,7 @@ def _cuda_toolkit_requirement() -> Requirement:
         for req in map(Requirement, metadata.requires("torch") or [])
         if _norm(req.name) == "cuda-toolkit"
     ]
-    assert len(found) == 1, found
+    That(len(found)).equals(1, repr(found))
     return found[0]
 
 
@@ -69,6 +70,6 @@ def test_every_wheel_torch_cuda_extras_require_is_staged() -> None:
     toolkit = _cuda_toolkit_requirement()
     wanted = _wheels_for(set(toolkit.extras))
     present = {_norm(d.metadata["Name"]) for d in metadata.distributions()}
-    assert toolkit.extras
-    assert wanted
-    assert sorted(wanted - present) == []
+    holds(bool(toolkit.extras))
+    holds(bool(wanted))
+    That(sorted(wanted - present)).equals([])

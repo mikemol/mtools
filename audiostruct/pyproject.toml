@@ -57,7 +57,9 @@ Homepage = "https://github.com/mikemol/mtools"
 # ⚑ `mikemol-procrun` IS NO LONGER HERE (W4088): it is a runtime dependency above, so the dev
 # environment gets it from the project, and the two test modules that start a child interpreter
 # (W4084) still reach it through the seam.
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ AND `mikemol-expect` (W4102), the tests' assertion vocabulary, dev-only: the module itself is
+# standard library only and ships no runtime dependency.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -72,6 +74,7 @@ environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -111,18 +114,20 @@ ignore = ["incorrect-blank-line-before-class", "multi-line-summary-second-line",
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
 
+# ⚑ `mikemol.expect` is named third-party beside procrun: ruff classifies a sibling by detection,
+# and the venv and the sandbox detect it differently (W857).
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.procrun"]
+known-third-party = ["mikemol.procrun", "mikemol.expect"]
 
 # ⚑⚑ COPIED FROM ratchet/pyproject.toml, which carries the P/F arms this pattern was measured by.
 # A TOML literal string: in a basic string `\.` is an invalid escape.
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
-# nobody chose for it; each line below is one module that needs it.
+# ⚑⚑ PER FILE, NEVER A GLOB. THE TESTS STATE THEIR CHECKS THROUGH `mikemol.expect` (W4102), which
+# raises `AssertionError` itself, so no test module needs the `assert` exemption (W4075); each line
+# below is one module that needs one.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
 # ⚑ NO MODULE OF THIS DIST HAS A SUBPROCESS ENTRY (W4084, W4089): the two test modules that start a
 # child interpreter do it through `procrun.proc.capture`, and main.py, whose RESPONSIBILITY is
 # starting each stage as a process (design note D3/O1), does it through `procrun.proc.spawn`; its

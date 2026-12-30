@@ -15,6 +15,7 @@ import sys
 import warnings
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
 from mikemol.procrun import proc
 
 from mikemol.audiostruct import whisperx_site
@@ -77,8 +78,8 @@ def test_building_the_pipeline_loads_no_model_and_reads_no_token(
     monkeypatch.setattr(alignment, "load_align_model", load_align_model)
     monkeypatch.setattr(diarize, "DiarizationPipeline", make_diarizer)
     built = pipeline(_settings(str(tmp_path / "absent")))
-    assert log == []
-    assert built.load_audio is audio.load_audio
+    That(log).equals([])
+    That(built.load_audio).is_same(audio.load_audio)
 
 
 def test_each_factory_reaches_its_whisperx_call_with_the_settings(
@@ -112,12 +113,14 @@ def test_each_factory_reaches_its_whisperx_call_with_the_settings(
     built.transcriber()("clip")
     built.aligner()
     built.diarizer(built.token())
-    assert log == [
-        ("load_model", "large-v3", "cuda", {"compute_type": "float16", "language": "en"}),
-        ("transcribe", "clip", 4),
-        ("load_align", "en", "cuda"),
-        ("diarizer", {"token": "hf_value", "device": "cuda"}),
-    ]
+    That(log).equals(
+        [
+            ("load_model", "large-v3", "cuda", {"compute_type": "float16", "language": "en"}),
+            ("transcribe", "clip", 4),
+            ("load_align", "en", "cuda"),
+            ("diarizer", {"token": "hf_value", "device": "cuda"}),
+        ]
+    )
 
 
 def test_the_token_is_read_from_its_file_only_when_asked(tmp_path: Path) -> None:
@@ -125,8 +128,8 @@ def test_the_token_is_read_from_its_file_only_when_asked(tmp_path: Path) -> None
     token_file = tmp_path / "token"
     built = pipeline(_settings(str(token_file)))
     token_file.write_text("  hf_later \n", encoding="utf-8")
-    assert built.token() == "hf_later"
-    assert whisperx_site.Settings is Settings
+    That(built.token()).equals("hf_later")
+    That(whisperx_site.Settings).is_same(Settings)
 
 
 def test_importing_the_site_makes_cublas12_resolvable_by_soname() -> None:
@@ -142,7 +145,7 @@ def test_importing_the_site_makes_cublas12_resolvable_by_soname() -> None:
     loaded = [
         ctypes.CDLL(name, mode=os.RTLD_NOLOAD | os.RTLD_GLOBAL) for name in whisperx_site.CUBLAS12
     ]
-    assert len(loaded) == len(whisperx_site.CUBLAS12)
+    That(len(loaded)).equals(len(whisperx_site.CUBLAS12))
 
 
 # A fresh interpreter imports the site (this process has it cached), then raises an unrelated
@@ -173,9 +176,9 @@ def test_importing_the_site_prints_no_torchcodec_warning_and_silences_nothing_el
     `catch_warnings`, so the probe after it must still reach stderr.
     """
     code, stderr = _run_child(_PROBE)
-    assert code == 0, stderr
-    assert "torchcodec" not in stderr
-    assert "w298-probe-still-prints" in stderr
+    That(code).equals(0, stderr)
+    Having(stderr).lacks("torchcodec")
+    Having(stderr).contains("w298-probe-still-prints")
 
 
 # Linux: the probe sets the soft and the hard limit equal, so the kernel kills the child with
@@ -218,13 +221,13 @@ def test_the_probe_prelude_stops_a_child_that_spends_its_cpu_limit() -> None:
     SIGXCPU, so the two bounds are told apart; the limits stand BEFORE the import in the probe, and
     a child that never spins reports the CPU and core limits the prelude set.
     """
-    assert _PROBE.index("RLIMIT_CPU") < _PROBE.index("import mikemol")
-    assert _PROBE.index("RLIMIT_CORE") < _PROBE.index("import mikemol")
-    assert _run_child(_ONE_SECOND + "while True:\n    pass\n")[0] == -_SIGKILL
-    assert _run_child(_SPIN_BACKSTOP + "while True:\n    pass\n")[0] == _BACKSTOP_EXIT
+    holds(_PROBE.index("RLIMIT_CPU") < _PROBE.index("import mikemol"))
+    holds(_PROBE.index("RLIMIT_CORE") < _PROBE.index("import mikemol"))
+    That(_run_child(_ONE_SECOND + "while True:\n    pass\n")[0]).equals(-_SIGKILL)
+    That(_run_child(_SPIN_BACKSTOP + "while True:\n    pass\n")[0]).equals(_BACKSTOP_EXIT)
     report = _ONE_SECOND + (
         "import sys\n"
         "sys.stderr.write(repr((resource.getrlimit(resource.RLIMIT_CPU),"
         " resource.getrlimit(resource.RLIMIT_CORE))))\n"
     )
-    assert _run_child(report) == (0, "((1, 1), (0, 0))")
+    That(_run_child(report)).equals((0, "((1, 1), (0, 0))"))

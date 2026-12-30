@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, needed
+
 from mikemol.audiostruct.cli import LEDGER_ENV, MAXLOAD_ENV, Plan, orchestrate
 
 if TYPE_CHECKING:
@@ -39,24 +41,26 @@ def test_each_stage_holds_one_context_on_the_named_ledger() -> None:
         ran.append((argv, dict(env)))
         return 0
 
-    assert orchestrate(_PLAN, run) == 0
-    assert [argv for argv, _ in ran] == [
+    That(orchestrate(_PLAN, run)).equals(0)
+    That([argv for argv, _ in ran]).equals(
         [
-            "/opt/fence/bin/mikemol-membudget",
-            "hold",
-            "1",
-            f"audiostruct-{stage}",
-            "--",
-            "mikemol-audio",
-            "--stage",
-            stage,
-            "--workdir",
-            "/work",
-            "a.wav",
+            [
+                "/opt/fence/bin/mikemol-membudget",
+                "hold",
+                "1",
+                f"audiostruct-{stage}",
+                "--",
+                "mikemol-audio",
+                "--stage",
+                stage,
+                "--workdir",
+                "/work",
+                "a.wav",
+            ]
+            for stage in ("transcribe", "align", "diarize")
         ]
-        for stage in ("transcribe", "align", "diarize")
-    ]
-    assert all(env == {LEDGER_ENV: "/gpu.ledger", MAXLOAD_ENV: "0"} for _, env in ran)
+    )
+    needed(all(env == {LEDGER_ENV: "/gpu.ledger", MAXLOAD_ENV: "0"} for _, env in ran))
 
 
 def test_the_first_failing_stage_stops_the_run() -> None:
@@ -67,5 +71,5 @@ def test_the_first_failing_stage_stops_the_run() -> None:
         labels.append(argv[3])
         return _REFUSED if argv[3] == "audiostruct-align" else 0
 
-    assert orchestrate(_PLAN, run) == _REFUSED
-    assert labels == ["audiostruct-transcribe", "audiostruct-align"]
+    That(orchestrate(_PLAN, run)).equals(_REFUSED)
+    That(labels).equals(["audiostruct-transcribe", "audiostruct-align"])
