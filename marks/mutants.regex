@@ -97,3 +97,11 @@ src/mikemol/marks/lease.py|an-unparsed-mark-above-the-word-is-skipped|        if
 src/mikemol/marks/lease.py|a-mark-that-is-no-word-is-a-lease|        if isinstance\(mark\.record, Word\):|        if True:|def=_newest_word
 src/mikemol/marks/lease.py|a-cut-scan-says-there-is-no-word-at-all|if cut else "no word at all"|if False else "no word at all"|def=_newest_word
 src/mikemol/marks/lease.py|a-repo-with-no-marks-ref-is-read-as-having-a-word|    if isinstance\(read, reader\.NoMarks\):|    if False:|def=check
+src/mikemol/marks/lease.py|an-unparsed-mark-after-the-word-is-read-as-no-run|        if isinstance\(mark, reader\.Unparsed\):|        if False:|def=_states
+src/mikemol/marks/lease.py|a-run-mark-of-another-word-counts|mark\.record\.word == word|True|def=_states
+src/mikemol/marks/lease.py|the-oldest-status-wins-over-the-newest|states\[mark\.record\.run\] = mark\.record\.status|states.setdefault(mark.record.run, mark.record.status)|def=_states
+src/mikemol/marks/lease.py|a-run-may-start-again|    if name in states:|    if False:|def=_blocked
+src/mikemol/marks/lease.py|a-later-run-is-admitted-before-the-previous-passed|    if states\.get\(before\) != PASSED:|    if False:|def=_blocked
+src/mikemol/marks/lease.py|a-run-the-word-does-not-name-is-admitted|    if name not in names:|    if False:|def=admit
+src/mikemol/marks/lease.py|a-cut-window-is-read-as-complete|    if isinstance\(read, reader\.Truncated\):|    if False:|def=admit
+src/mikemol/marks/lease.py|an-unreadable-window-is-read-as-no-runs|    if isinstance\(read, reader\.Unreadable |    if isinstance(read, reader.Truncated |def=admit

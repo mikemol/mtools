@@ -194,3 +194,126 @@ def test_checking_a_lease_changes_no_ref(tmp_path: Path) -> None:
     second = lease.check(tmp_path, "mtools", _submit(word))
     That(second).equals(first)
     That(_git(where, "for-each-ref", "--format=%(refname) %(objectname)")).equals(before)
+
+
+def _leased(root: Path) -> lease.Leased:
+    word = _word()
+    return lease.Leased(_put(root, word), word)
+
+
+def _mark_run(root: Path, leased: lease.Leased, name: str, status: str) -> str:
+    return _put(root, records.RunMark("mtools", leased.commit, name, (_SHA,), status))
+
+
+def _refused(answer: lease.Admitted | lease.Refused) -> lease.Refused:
+    return instance(answer, lease.Refused)
+
+
+def test_the_first_run_of_a_fresh_word_is_admitted(tmp_path: Path) -> None:
+    """W4565: no run mark exists after the word, so its first run may start."""
+    _repo(tmp_path)
+    leased = _leased(tmp_path)
+    admitted = instance(lease.admit(tmp_path, "mtools", leased, "pre_gate"), lease.Admitted)
+    That((admitted.word, admitted.run)).equals((leased.commit, "pre_gate"))
+
+
+def test_a_run_the_word_does_not_name_is_refused_naming_the_run(tmp_path: Path) -> None:
+    """W4565: a word admits only its own runs, in its own order."""
+    _repo(tmp_path)
+    refused = _refused(lease.admit(tmp_path, "mtools", _leased(tmp_path), "deploy"))
+    That(refused.field).equals("run")
+    Having(refused.why).contains("is not one of the word's runs")
+
+
+def test_a_later_run_waits_for_the_previous_one_to_have_passed(tmp_path: Path) -> None:
+    """W4565: the gate run is refused until pre_gate's newest mark is passed."""
+    _repo(tmp_path)
+    leased = _leased(tmp_path)
+    never = _refused(lease.admit(tmp_path, "mtools", leased, "gate"))
+    That(never.field).equals("previous")
+    Having(never.why).contains("not started")
+    for status in ("started", "failed"):
+        _mark_run(tmp_path, leased, "pre_gate", status)
+        stuck = _refused(lease.admit(tmp_path, "mtools", leased, "gate"))
+        That(stuck.field).equals("previous")
+        Having(stuck.why).contains(f"is {status}, not passed")
+
+
+def test_a_later_run_is_admitted_once_the_previous_one_newest_mark_is_passed(
+    tmp_path: Path,
+) -> None:
+    """W4565: started then passed, oldest first, leaves passed, which admits the next run."""
+    _repo(tmp_path)
+    leased = _leased(tmp_path)
+    _mark_run(tmp_path, leased, "pre_gate", "started")
+    _mark_run(tmp_path, leased, "pre_gate", "passed")
+    instance(lease.admit(tmp_path, "mtools", leased, "gate"), lease.Admitted)
+
+
+def test_a_run_starts_once_whatever_became_of_it(tmp_path: Path) -> None:
+    """W4565: started, passed and failed each refuse a second start, so no run repeats."""
+    _repo(tmp_path)
+    leased = _leased(tmp_path)
+    for status in ("started", "passed", "failed"):
+        _mark_run(tmp_path, leased, "pre_gate", status)
+        again = _refused(lease.admit(tmp_path, "mtools", leased, "pre_gate"))
+        That(again.field).equals("run")
+        Having(again.why).contains(f"already {status}")
+
+
+def test_run_marks_of_another_word_do_not_count_for_this_one(tmp_path: Path) -> None:
+    """W4565: a run of an older word is not this word's run, so it neither blocks nor admits."""
+    _repo(tmp_path)
+    leased = _leased(tmp_path)
+    elsewhere = records.RunMark("mtools", _OTHER, "pre_gate", (_SHA,), "passed")
+    _put(tmp_path, elsewhere)
+    instance(lease.admit(tmp_path, "mtools", leased, "pre_gate"), lease.Admitted)
+    That(_refused(lease.admit(tmp_path, "mtools", leased, "gate")).field).equals("previous")
+
+
+def test_an_unparsed_commit_after_the_word_refuses_admission(tmp_path: Path) -> None:
+    """W4565: a commit the reader could not parse may be a run mark, so it is not skipped."""
+    where = _repo(tmp_path)
+    leased = _leased(tmp_path)
+    planted = _plant(where, "this is not json")
+    refused = _refused(lease.admit(tmp_path, "mtools", leased, "pre_gate"))
+    Having(refused.why).contains(planted)
+
+
+def test_more_marks_than_the_scan_since_the_word_refuse_admission(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4565: a cut window could hide a run mark, so it is told as a refusal, not as clear."""
+    _repo(tmp_path)
+    leased = _leased(tmp_path)
+    for number in range(_TWO + 1):
+        _put(tmp_path, _ruling(str(number)))
+    monkeypatch.setattr(lease, "SCAN", _TWO)
+    refused = _refused(lease.admit(tmp_path, "mtools", leased, "pre_gate"))
+    Having(refused.why).contains(f"more than {_TWO} marks since the word")
+
+
+def test_marks_that_cannot_be_read_refuse_admission_and_a_rewritten_ref_too(
+    tmp_path: Path,
+) -> None:
+    """W4565: no repository, or a ref rewritten since the word, is not an empty list of runs."""
+    nowhere = lease.Leased(_SHA, _word())
+    Having(_refused(lease.admit(tmp_path, "mtools", nowhere, "pre_gate")).why).contains(
+        "the marks cannot be read"
+    )
+    where = _repo(tmp_path)
+    leased = _leased(tmp_path)
+    _git(where, "update-ref", "-d", _REF)
+    _put(tmp_path, _ruling())
+    Having(_refused(lease.admit(tmp_path, "mtools", leased, "pre_gate")).why).contains(
+        "the marks cannot be read"
+    )
+
+
+def test_admission_changes_no_ref(tmp_path: Path) -> None:
+    """W4565: admit reads; the submit's write of started is what claims the run."""
+    where = _repo(tmp_path)
+    leased = _leased(tmp_path)
+    before = _git(where, "for-each-ref", "--format=%(refname) %(objectname)")
+    lease.admit(tmp_path, "mtools", leased, "pre_gate")
+    That(_git(where, "for-each-ref", "--format=%(refname) %(objectname)")).equals(before)

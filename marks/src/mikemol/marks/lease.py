@@ -24,8 +24,15 @@ decides that no other repository is gating. That is the guard readings a word ca
 process, `--in-gate` empty for every queue repo), which the lander RE-READS at submit and compares,
 and never trusts from the mark; they are W4385's and the submit's (W4564), not this check's.
 
-⚑ THIS DOES NOT SPEND THE WORD (W4563 is the Spent record, W4564 the submit that writes it): it
-reads, and answering `Leased` twice for one word is what the spent mark will end.
+⚑ `check` DOES NOT SPEND THE WORD: it reads, and answering `Leased` twice for one word is what the
+run marks end. A word is spent run by run (W4563, host ruling 2026-12-25): `admit` reads the
+`RunMark`s written after the word and says whether one named run may START now, and the submit
+(W4564) writes `started` before any bazel. A run starts once, whatever its status; a later run only
+after the previous run's newest mark is `passed`; a refused or crashed run needs a new word.
+
+⚑ `admit` READS, THE SUBMIT'S WRITE IS WHAT CLAIMS: two submits can both be admitted from the same
+reading, and the one that writes `started` second loses the compare-and-swap on the marks ref (the
+writer's update-ref carries the tip it read) and is refused, then reads the first's mark.
 
 CONSUMED BY: mikemol-commit's submit (W4564).
 """
@@ -35,7 +42,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from mikemol.marks import reader
-from mikemol.marks.records import Entry, Word
+from mikemol.marks.records import PASSED, Entry, RunMark, Word
 from mikemol.marks.writer import Run, default_run
 
 SCAN = 64
@@ -45,6 +52,10 @@ SCAN = 64
 @dataclass(frozen=True)
 class Leased:
     """The submit matches the newest slot word.
+
+    ⚑ THIS IS NOT ADMISSION. `check` alone does not let a submit land: admission is `check` plus the
+    run state (`admit`, W4565) plus the guard readings re-read at submit, composed by W4564, and a
+    caller that stops at `Leased` has asked a third of the question.
 
     Attributes:
         commit: the commit of the word mark that grants it.
@@ -133,3 +144,67 @@ def check(root: Path, repo: str, submit: Submit, run: Run = default_run) -> Leas
     if isinstance(found, Refused):
         return found
     return _differs(found.word, submit) or found
+
+
+@dataclass(frozen=True)
+class Admitted:
+    """A run of the word may start now.
+
+    Attributes:
+        word: the commit of the word mark whose run it is.
+        run: the run's name.
+
+    """
+
+    word: str
+    run: str
+
+
+def _states(marks: Sequence[reader.Mark | reader.Unparsed], word: str) -> dict[str, str] | Refused:
+    # Each run of this word with its newest status; marks arrive oldest first, so the last wins.
+    states: dict[str, str] = {}
+    for mark in marks:
+        if isinstance(mark, reader.Unparsed):
+            return Refused("run", f"an unparsed mark {mark.commit} after the word may be a run")
+        if isinstance(mark.record, RunMark) and mark.record.word == word:
+            states[mark.record.run] = mark.record.status
+    return states
+
+
+def _blocked(states: dict[str, str], names: Sequence[str], name: str) -> Refused | None:
+    # A run starts once, whatever became of it, and only after the run before it passed.
+    if name in states:
+        return Refused("run", f"run {name!r} of this word is already {states[name]}")
+    place = names.index(name)
+    if place == 0:
+        return None
+    before = names[place - 1]
+    if states.get(before) != PASSED:
+        said = states.get(before, "not started")
+        return Refused("previous", f"run {before!r} is {said}, not passed")
+    return None
+
+
+def admit(
+    root: Path, repo: str, leased: Leased, name: str, run: Run = default_run
+) -> Admitted | Refused:
+    """Say whether one run of a leased word may start now.
+
+    Returns:
+        `Admitted` for the run, or `Refused` naming `run` (not one of the word's runs, already
+        started, the marks cannot be read, or more marks than the scan since the word) or
+        `previous` (the run before it has not passed).
+
+    """
+    names = leased.word.runs
+    if name not in names:
+        return Refused("run", f"{name!r} is not one of the word's runs {list(names)}")
+    read = reader.read(root, repo, SCAN, reader.After(leased.commit), run=run)
+    if isinstance(read, reader.Unreadable | reader.NoMarks):
+        return Refused("run", f"the marks cannot be read: {read}")
+    if isinstance(read, reader.Truncated):
+        return Refused("run", f"more than {SCAN} marks since the word: read them first")
+    states = _states(read.marks, leased.commit)
+    if isinstance(states, Refused):
+        return states
+    return _blocked(states, names, name) or Admitted(leased.commit, name)

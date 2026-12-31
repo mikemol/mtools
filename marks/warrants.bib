@@ -699,3 +699,73 @@
   claim  = {W4563: a run is a record like the others, and its commit names the run and its status.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_run_mark_is_committed_with_its_run_and_status_in_the_subject},
 }
+
+@misc{marks-lease-first-run-of-a-fresh-word-is-admitted,
+  section = {lease},
+  title  = {W4565: no run mark exists after the word, so its first run may start},
+  claim  = {W4565: no run mark exists after the word, so its first run may start.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_the_first_run_of_a_fresh_word_is_admitted},
+}
+
+@misc{marks-lease-run-the-word-does-not-name-is-refused-naming-the-run,
+  section = {lease},
+  title  = {W4565: a word admits only its own runs, in its own order},
+  claim  = {W4565: a word admits only its own runs, in its own order.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_a_run_the_word_does_not_name_is_refused_naming_the_run},
+}
+
+@misc{marks-lease-later-run-waits-for-the-previous-one-to-have-passed,
+  section = {lease},
+  title  = {W4565: the gate run is refused until pre_gate's newest mark is passed},
+  claim  = {W4565: the gate run is refused until pre_gate's newest mark is passed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_a_later_run_waits_for_the_previous_one_to_have_passed},
+}
+
+@misc{marks-lease-later-run-is-admitted-once-the-previous-one-newest-mark-is-passed,
+  section = {lease},
+  title  = {W4565: started then passed, oldest first, leaves passed, which admits the next run},
+  claim  = {W4565: started then passed, oldest first, leaves passed, which admits the next run.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_a_later_run_is_admitted_once_the_previous_one_newest_mark_is_passed},
+}
+
+@misc{marks-lease-run-starts-once-whatever-became-of-it,
+  section = {lease},
+  title  = {W4565: started, passed and failed each refuse a second start, so no run repeats},
+  claim  = {W4565: started, passed and failed each refuse a second start, so no run repeats.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_a_run_starts_once_whatever_became_of_it},
+}
+
+@misc{marks-lease-run-marks-of-another-word-do-not-count-for-this-one,
+  section = {lease},
+  title  = {W4565: a run of an older word is not this word's run, so it neither blocks nor admits},
+  claim  = {W4565: a run of an older word is not this word's run, so it neither blocks nor admits.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_run_marks_of_another_word_do_not_count_for_this_one},
+}
+
+@misc{marks-lease-unparsed-commit-after-the-word-refuses-admission,
+  section = {lease},
+  title  = {W4565: a commit the reader could not parse may be a run mark, so it is not skipped},
+  claim  = {W4565: a commit the reader could not parse may be a run mark, so it is not skipped.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_an_unparsed_commit_after_the_word_refuses_admission},
+}
+
+@misc{marks-lease-more-marks-than-the-scan-since-the-word-refuse-admission,
+  section = {lease},
+  title  = {W4565: a cut window could hide a run mark, so it is told as a refusal, not as clear},
+  claim  = {W4565: a cut window could hide a run mark, so it is told as a refusal, not as clear.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_more_marks_than_the_scan_since_the_word_refuse_admission},
+}
+
+@misc{marks-lease-marks-that-cannot-be-read-refuse-admission-and-a-rewritten-ref-too,
+  section = {lease},
+  title  = {W4565: no repository, or a ref rewritten since the word, is not an empty list of runs},
+  claim  = {W4565: no repository, or a ref rewritten since the word, is not an empty list of runs.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_marks_that_cannot_be_read_refuse_admission_and_a_rewritten_ref_too},
+}
+
+@misc{marks-lease-admission-changes-no-ref,
+  section = {lease},
+  title  = {W4565: admit reads; the submit's write of started is what claims the run},
+  claim  = {W4565: admit reads; the submit's write of started is what claims the run.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_admission_changes_no_ref},
+}
