@@ -445,3 +445,57 @@ def test_main_sends_the_gate_wall_time_beside_the_target_rows(
     Having(last).contains(f'"name": "{gatetargets.RUN_SECONDS}"')
     Having(last).contains(f'"value": {_RUN_S}')
     Having(last).contains('"fields": {"repo": "mtools"}')
+
+
+_SHORT_MS = 3000
+_LONG_MS = 9000
+_LONG_S = 9.0
+_FAILED = "FAILED"
+
+
+def _shard_event(
+    label: str,
+    shard: int,
+    *,
+    wall_ms: int = _WALL_MS,
+    status: str | None = gatetargets.PASSED,
+    cached: bool = False,
+) -> str:
+    # The same event as `_event`, from shard number `shard` (bazel sends one event a shard).
+    made = _event(label, cached=cached, wall_ms=wall_ms, status=status)
+    return made.replace('"shard": 1', f'"shard": {shard}')
+
+
+def test_the_shards_of_one_target_are_one_result_with_the_longest_wall_and_any_failure() -> None:
+    """W4328: a failed shard before a passing one is still a failure, and the wall is the max."""
+    lines = [
+        _shard_event(_PYTEST, 1, wall_ms=_SHORT_MS, status=_FAILED),
+        _shard_event(_PYTEST, 2, wall_ms=_LONG_MS),
+        _shard_event(_PYTEST, 3, wall_ms=_RETRY_WALL_MS),
+    ]
+    [result] = gatetargets.results_of(lines)
+    That(result.wall_s).equals(_LONG_S)
+    That(result.status).equals(_FAILED)
+    That(result.finished_ns).equals((_START_MS + _LONG_MS) * gatetargets.MILLIS)
+    holds(not result.cached)
+
+
+def test_a_target_passes_and_is_cached_only_when_every_one_of_its_shards_does() -> None:
+    """W4328: the merge reads all shards, so a passing last shard cannot stand for the target."""
+    [passed] = gatetargets.results_of([_shard_event(_PYTEST, 1), _shard_event(_PYTEST, 2)])
+    That(passed.status).equals(gatetargets.PASSED)
+    mixed = [_shard_event(_PYTEST, 1, cached=True), _shard_event(_PYTEST, 2)]
+    holds(not gatetargets.results_of(mixed)[0].cached)
+    both = [_shard_event(_PYTEST, 1, cached=True), _shard_event(_PYTEST, 2, cached=True)]
+    needed(gatetargets.results_of(both)[0].cached)
+
+
+def test_a_retried_shard_is_one_attempt_and_its_siblings_still_count() -> None:
+    """W4328: the last attempt of a SHARD wins; another shard is neither replaced nor dropped."""
+    lines = [
+        _shard_event(_PYTEST, 1, wall_ms=1000),
+        _shard_event(_PYTEST, 2, wall_ms=_SHORT_MS),
+        _shard_event(_PYTEST, 1, wall_ms=_RETRY_WALL_MS),
+    ]
+    [result] = gatetargets.results_of(lines)
+    That(result.wall_s).equals(_SHORT_MS / 1000.0)

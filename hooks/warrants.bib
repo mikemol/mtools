@@ -23992,3 +23992,24 @@
   claim  = {W3284: a `test.log` from before the target was sharded is not read again.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_shard_directory_wins_over_a_leftover_top_level_log},
 }
+
+@misc{hooks-gatetargets-shards-of-one-target-are-one-result-with-the-longest-wall-and-any-failure,
+  section = {gatetargets},
+  title  = {W4328: a failed shard before a passing one is still a failure, and the wall is the max},
+  claim  = {W4328: a failed shard before a passing one is still a failure, and the wall is the max.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_the_shards_of_one_target_are_one_result_with_the_longest_wall_and_any_failure},
+}
+
+@misc{hooks-gatetargets-target-passes-and-is-cached-only-when-every-one-of-its-shards-does,
+  section = {gatetargets},
+  title  = {W4328: the merge reads all shards, so a passing last shard cannot stand for the target},
+  claim  = {W4328: the merge reads all shards, so a passing last shard cannot stand for the target.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_target_passes_and_is_cached_only_when_every_one_of_its_shards_does},
+}
+
+@misc{hooks-gatetargets-retried-shard-is-one-attempt-and-its-siblings-still-count,
+  section = {gatetargets},
+  title  = {W4328: the last attempt of a SHARD wins; another shard is neither replaced nor dropped},
+  claim  = {W4328: the last attempt of a SHARD wins; another shard is neither replaced nor dropped.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_retried_shard_is_one_attempt_and_its_siblings_still_count},
+}

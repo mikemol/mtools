@@ -23,6 +23,10 @@ would put a measurement from an earlier run at today's time. Only a result that 
 invocation is a sample. The count of those, including zero, is `mikemol.gate.run.emitted`, so a
 fully cached gate, a day with no gate and a dead emitter are three different readings.
 
+⚑ A SHARDED TARGET IS ONE RESULT (W4328): bazel sends one testResult event per shard, so the
+target's wall time is its longest shard's, its status is the first shard that did not pass (a
+failed shard before a later passing one is still a failure), and it ran fresh when any shard did.
+
 ⚑ THE BUILD EVENTS GIVE THE LABEL, STATUS, WALL TIME AND WHEN; THE LOG GIVES THE CPU. The BEP's log
 URIs are remote `bytestream://` blobs, not local files, so the shard line (`shard cpu=S children=K
 idle_wall=W`, W1769) is read from the local testlogs directory, which `bazel info bazel-testlogs`
@@ -84,6 +88,7 @@ class Result:
     cached: bool
     finished_ns: int
     status: str = ""
+    shard: int = 0
 
 
 def _result_of(event: object) -> Result | None:
@@ -111,24 +116,54 @@ def _result_of(event: object) -> Result | None:
     remote = isinstance(info, dict) and bool(info.get("cachedRemotely"))
     cached = bool(body.get("cachedLocally")) or remote
     status = body.get("status")
+    shard = key.get("shard") if isinstance(key, dict) else None
     finished_ns = (start_ms + wall_ms) * MILLIS
     return Result(
-        label, wall_ms / 1000.0, cached, finished_ns, status if isinstance(status, str) else ""
+        label,
+        wall_ms / 1000.0,
+        cached,
+        finished_ns,
+        status if isinstance(status, str) else "",
+        shard if isinstance(shard, int) else 0,
+    )
+
+
+def merged(shards: Sequence[Result]) -> Result:
+    """Merge one target's shard results into the target's result (W4328).
+
+    ⚑ THE SHARDS RUN TOGETHER, SO THE TARGET'S WALL TIME IS THE LONGEST SHARD'S, NOT THE LAST
+    EVENT'S, and a shard that failed before a later one passed is a failure: the status is the
+    first shard's that did not pass, and PASSED only when every shard did. The target is cached
+    only when every shard was, and finished when the last shard did.
+
+    Returns:
+        the one Result of the target (the shard itself when there is one).
+
+    """
+    unpassed = [each.status for each in shards if each.status != PASSED]
+    return Result(
+        shards[0].label,
+        max(each.wall_s for each in shards),
+        all(each.cached for each in shards),
+        max(each.finished_ns for each in shards),
+        unpassed[0] if unpassed else PASSED,
+        0,
     )
 
 
 def results_of(lines: Iterable[str]) -> list[Result]:
     """Read the test results out of a build-event JSON file, one per target.
 
-    ⚑ THE LAST ATTEMPT OF A TARGET WINS (a retried flaky test is one measurement, its final one),
+    ⚑ THE LAST ATTEMPT OF A SHARD WINS (a retried flaky test is one measurement, its final one),
     and a line that is not JSON, or an event that is not a test result, is skipped: the file is
-    bazel's, and a gate must not fail because it is read.
+    bazel's, and a gate must not fail because it is read. A target's shards are then ONE result
+    (`merged`), because bazel sends one event a shard (W4328).
 
     Returns:
         one Result per target, in first-seen order.
 
     """
-    found: dict[str, Result] = {}
+    found: dict[tuple[str, int], Result] = {}
     for line in lines:
         try:
             event: object = json.loads(line)
@@ -136,8 +171,11 @@ def results_of(lines: Iterable[str]) -> list[Result]:
             continue
         made = _result_of(event)
         if made is not None:
-            found[made.label] = made
-    return list(found.values())
+            found[made.label, made.shard] = made
+    grouped: dict[str, list[Result]] = {}
+    for each in found.values():
+        grouped.setdefault(each.label, []).append(each)
+    return [merged(group) for group in grouped.values()]
 
 
 def _millis(event: object, section: str, field: str) -> int | None:

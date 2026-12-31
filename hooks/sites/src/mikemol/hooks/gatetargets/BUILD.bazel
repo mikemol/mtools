@@ -27,6 +27,29 @@ mutant_site(
 )
 
 mutant_site(
+    name = "merged",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::merged",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+    ],
+)
+
+mutant_site(
     name = "results_of",
     dist = "hooks",
     site = "src/mikemol/hooks/gatetargets.py::results_of",
@@ -742,10 +765,111 @@ mutant_site(
     declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
 )
 
+mutant_site(
+    name = "declared_a-sharded-targets-wall-is-its-shortest-shard",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::a-sharded-targets-wall-is-its-shortest-shard",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
+)
+
+mutant_site(
+    name = "declared_the-last-shard-stands-for-a-targets-status",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::the-last-shard-stands-for-a-targets-status",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
+)
+
+mutant_site(
+    name = "declared_a-target-is-cached-when-any-shard-is",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::a-target-is-cached-when-any-shard-is",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
+)
+
+mutant_site(
+    name = "declared_a-retried-shard-replaces-its-siblings",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::a-retried-shard-replaces-its-siblings",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
+)
+
 test_suite(
     name = "suite",
     tests = [
         ":_result_of",
+        ":merged",
         ":results_of",
         ":_millis",
         ":run_seconds",
@@ -776,6 +900,10 @@ test_suite(
         ":declared_a-partial-shard-set-is-summed",
         ":declared_a-stale-shard-set-overwrites-a-current-one-by-number",
         ":declared_a-leftover-top-level-log-wins-over-the-shards",
+        ":declared_a-sharded-targets-wall-is-its-shortest-shard",
+        ":declared_the-last-shard-stands-for-a-targets-status",
+        ":declared_a-target-is-cached-when-any-shard-is",
+        ":declared_a-retried-shard-replaces-its-siblings",
     ],
     tags = ["manual"],
     visibility = ["//hooks/sites:__pkg__"],
