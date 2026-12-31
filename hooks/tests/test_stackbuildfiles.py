@@ -121,6 +121,38 @@ def test_a_literal_path_inside_a_glob_is_optional_and_never_a_finding() -> None:
     That(stackbuildfiles.named_sources(optional + 'x = "real.py"\n')).equals(["real.py"])
 
 
+_DOCSTRING_EXAMPLE = (
+    '"""A gate.\n\n    stages = {"census": ("scripts/census.py", ["--quiet"])}\n"""\n'
+    'srcs = ["real.py"]\n'
+)
+_MEMBERSHIP_TEST = (
+    'if "paperkit/gate.py" not in engine_files:\n    fail("no gate")\n'
+    'if "other/gate.py" in engine_files:\n    pass\nsrcs = ["real.py"]\n'
+)
+
+
+def test_a_quoted_name_in_a_docstring_is_an_example_and_never_a_named_source() -> None:
+    """A triple-quoted example is not a file the stack must carry, as gate.bzl's docstring shows."""
+    That(stackbuildfiles.named_sources(_DOCSTRING_EXAMPLE)).equals(["real.py"])
+    entries = [("W1", [_frozen("rules_py/gate.bzl", "b1")])]
+    flagged = stackbuildfiles.findings(entries, _blobs(b1=_DOCSTRING_EXAMPLE), _never)
+    That(len(flagged)).equals(1)
+    holds("names real.py," in flagged[0])
+
+
+def test_a_name_tested_with_in_is_a_file_of_another_repository_and_never_a_named_source() -> None:
+    """A pinned engine's file list is checked with `in`: its names are not sources here."""
+    That(stackbuildfiles.named_sources(_MEMBERSHIP_TEST)).equals(["real.py"])
+
+
+def test_a_name_in_a_call_argument_is_still_a_named_source_beside_docstrings() -> None:
+    """Narrowing keeps the refusal: a missing test source passed to a rule is still found."""
+    call = 'py_test(name = "t", srcs = ["tests/test_x.py"])\n'
+    That(stackbuildfiles.named_sources(_DOCSTRING_EXAMPLE + call)).equals(
+        ["real.py", "tests/test_x.py"]
+    )
+
+
 def test_a_blob_that_cannot_be_read_is_skipped() -> None:
     """The gate says why; the check never refuses on what it cannot read."""
     entries = [("W1", [_frozen(_BZL, "gone")])]

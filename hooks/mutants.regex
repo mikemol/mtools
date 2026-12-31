@@ -683,6 +683,8 @@ src/mikemol/hooks/trainjoin.py|stale-snapshot-joined|    if isinstance\(items, s
 src/mikemol/hooks/stackfreeze.py|items-copy-not-written|        path\.with_suffix\("\.items\.json"\)\.write_text\(|        path.with_suffix(".bak").write_text(|def=at_submit
 src/mikemol/hooks/stackfreeze.py|items-copy-not-forgotten|        Path\(named\)\.with_suffix\("\.items\.json"\)\.unlink\(missing_ok=True\)|        pass|def=forget
 src/mikemol/hooks/stackbuildfiles.py|glob-paths-counted-as-named|    text = re\.sub\(r"\\bglob\\s\*\\\(\[\^\)\]\*\\\)", "", text\)|    text = text|def=named_sources
+src/mikemol/hooks/stackbuildfiles.py|docstring-example-counted-as-named|    text = _MEMBERSHIP\.sub\("", _DOCSTRING\.sub\("", text\)\)|    text = _MEMBERSHIP.sub("", text)|def=named_sources
+src/mikemol/hooks/stackbuildfiles.py|membership-test-counted-as-named|    text = _MEMBERSHIP\.sub\("", _DOCSTRING\.sub\("", text\)\)|    text = _DOCSTRING.sub("", text)|def=named_sources
 src/mikemol/hooks/traindrive.py|green-tip-bisected-anyway|        if self\.green\(last\):|        if False:|def=_Round.first_bad
 src/mikemol/hooks/traindrive.py|empty-prefix-lands-something|    if not groups:|    if False:|def=_land_prefix
 src/mikemol/hooks/traindrive.py|refused-stack-gets-no-verdict|        verdicts\.append\(|        pass; (|def=drive

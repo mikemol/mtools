@@ -6,5 +6,7 @@ src/mikemol/hooks/stackbuildfiles.py|root-spelling-not-a-base|bases = \{str\(bas
 src/mikemol/hooks/stackbuildfiles.py|head-names-always-asked|        if self\.head_names is None:|        if False:|def=_Known.name
 src/mikemol/hooks/stackbuildfiles.py|bzl-not-a-build-file|return name in _BUILD_NAMES or name\.endswith\("\.bzl"\)|return name in _BUILD_NAMES|def=is_build_file
 src/mikemol/hooks/stackbuildfiles.py|glob-paths-counted-as-named|    text = re\.sub\(r"\\bglob\\s\*\\\(\[\^\)\]\*\\\)", "", text\)|    text = text|def=named_sources
+src/mikemol/hooks/stackbuildfiles.py|docstring-example-counted-as-named|    text = _MEMBERSHIP\.sub\("", _DOCSTRING\.sub\("", text\)\)|    text = _MEMBERSHIP.sub("", text)|def=named_sources
+src/mikemol/hooks/stackbuildfiles.py|membership-test-counted-as-named|    text = _MEMBERSHIP\.sub\("", _DOCSTRING\.sub\("", text\)\)|    text = _DOCSTRING.sub("", text)|def=named_sources
 src/mikemol/hooks/stackbuildfiles.py|ahead-files-ignored|    known = _Known\(set\(ahead\), in_head, head_names\)|    known = _Known(set(), in_head, head_names)|def=findings
 src/mikemol/hooks/stackbuildfiles.py|refusal-never-asks-what-is-ahead|head_names, ahead_paths\(snap\)\)|head_names, ())|def=refusal

@@ -42,6 +42,8 @@ ReadBlob = Callable[[str], str | None]
 InHead = Callable[[str], bool]
 HeadNames = Callable[[], frozenset[str]]
 _QUOTED_PY = re.compile(r"""["']([A-Za-z0-9_][A-Za-z0-9_./-]*\.py)["']""")
+_DOCSTRING = re.compile(r'"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'')
+_MEMBERSHIP = re.compile(r"""["'][A-Za-z0-9_./-]+\.py["']\s+(?:not\s+)?in\b""")
 _BUILD_NAMES = frozenset({"BUILD", "BUILD.bazel"})
 
 
@@ -59,11 +61,17 @@ def is_build_file(path: str) -> bool:
 def named_sources(text: str) -> list[str]:
     """List the quoted `.py` paths a build file names, in order, once each.
 
+    ⚑ A NAME IS A SOURCE ONLY WHERE A RULE TAKES IT AS ONE (W5019). A quoted path in a triple-quoted
+    docstring is an example, and one tested with `in` or `not in` is a file of some other repository
+    (a pinned engine's list), so neither is a source this stack must carry. `rules_py/gate.bzl`
+    quotes both, and the guard refused the first stack that froze it (T, 2026-12-31).
+
     Returns:
-        paths with no wildcard and no label syntax.
+        paths with no wildcard and no label syntax, outside docstrings and membership tests.
 
     """
     found: list[str] = []
+    text = _MEMBERSHIP.sub("", _DOCSTRING.sub("", text))
     # ⚑ A PATH INSIDE glob(...) IS OPTIONAL, NEVER NAMED (found at the W1604 wiring, 2026-10-19:
     # buildtel's glob(["tests/conftest.py"], allow_empty = True) refused every stack carrying that
     # BUILD file): bazel takes a glob to match nothing, so what it lists is not a missing source.

@@ -23857,3 +23857,25 @@
   claim  = {One judgment, not two: a problem of the finder is a problem of the test, verbatim.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam_tree.py -k test_the_runner_judges_with_the_findings_of_the_lint},
 }
+@misc{hooks-stackbuildfiles-quoted-name-in-a-docstring-is-an-example-and-never-a-named-source,
+  section = {stackbuildfiles},
+  title  = {A triple-quoted example is not a file the stack must carry, as gate.bzl's docstring shows},
+  claim  = {A triple-quoted example is not a file the stack must carry, as gate.bzl's docstring
+            shows.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackbuildfiles.py -k test_a_quoted_name_in_a_docstring_is_an_example_and_never_a_named_source},
+}
+
+@misc{hooks-stackbuildfiles-name-tested-with-in-is-a-file-of-another-repository-and-never-a-named-source,
+  section = {stackbuildfiles},
+  title  = {A pinned engine's file list is checked with `in`: its names are not sources here},
+  claim  = {A pinned engine's file list is checked with `in`: its names are not sources here.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackbuildfiles.py -k test_a_name_tested_with_in_is_a_file_of_another_repository_and_never_a_named_source},
+}
+
+@misc{hooks-stackbuildfiles-name-in-a-call-argument-is-still-a-named-source-beside-docstrings,
+  section = {stackbuildfiles},
+  title  = {Narrowing keeps the refusal: a missing test source passed to a rule is still found},
+  claim  = {Narrowing keeps the refusal: a missing test source passed to a rule is still found.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackbuildfiles.py -k test_a_name_in_a_call_argument_is_still_a_named_source_beside_docstrings},
+}
+
