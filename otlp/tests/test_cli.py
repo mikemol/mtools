@@ -161,7 +161,7 @@ def test_the_named_endpoint_resolves_through_the_hosts_file_and_the_full_url_sti
 def test_a_protocol_other_than_http_protobuf_is_refused_before_anything_is_sent(
     capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """W1960: the refusal names the variable; the signal's own variable overrides the general one."""
+    """W1960: the refusal names the variable; a signal's own setting overrides the general one."""
     for name in ("OTEL_EXPORTER_OTLP_PROTOCOL", "OTEL_EXPORTER_OTLP_LOGS_PROTOCOL"):
         monkeypatch.delenv(name, raising=False)
     with _endpoint() as (url, bodies):
