@@ -598,6 +598,12 @@ GRAPH = {
       "siblings": [],
       "typing_only": []
     },
+    "src/mikemol/hooks/idlewakes.py": {
+      "imports": [],
+      "reads": [],
+      "siblings": [],
+      "typing_only": []
+    },
     "src/mikemol/hooks/inbound_asks.py": {
       "imports": [
         "src/mikemol/hooks/payload.py",
@@ -3251,6 +3257,16 @@ GRAPH = {
         "src/mikemol/hooks/idle_stop.py",
         "src/mikemol/hooks/scratch.py",
         "src/mikemol/hooks/tick_stop.py"
+      ],
+      "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
+      "typing_only": []
+    },
+    "tests/test_idlewakes.py": {
+      "imports": [
+        "src/mikemol/hooks/idlewakes.py"
       ],
       "reads": [],
       "siblings": [

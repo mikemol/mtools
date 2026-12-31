@@ -1619,3 +1619,8 @@ src/mikemol/hooks/oneseam_tree.py|a-line-outside-the-population-is-not-named|   
 src/mikemol/hooks/oneseam_tree.py|a-line-outside-the-population-is-called-stale|baseline & sources\.keys\(\)\)\]|baseline)]|def=problems
 src/mikemol/hooks/oneseam_tree.py|a-problem-exits-zero|    return 1 if found else 0|    return 0|def=main
 src/mikemol/hooks/oneseam_tree.py|the-baseline-is-not-read|    text = Path\(baseline\)\.read_text\(encoding="utf-8"\) if baseline else ""|    text = ""|def=main
+src/mikemol/hooks/idlewakes.py|an-advanced-ledger-does-not-reset-the-count|    if ledger_advanced or ready <= 0:|    if ready <= 0:|def=next_count
+src/mikemol/hooks/idlewakes.py|a-ready-card-does-not-count-as-work|    if ledger_advanced or ready <= 0:|    if ledger_advanced:|def=next_count
+src/mikemol/hooks/idlewakes.py|an-idle-wake-adds-nothing|    return count \+ 1|    return count|def=next_count
+src/mikemol/hooks/idlewakes.py|a-threshold-below-one-alerts|    return threshold >= 1 and count >= threshold|    return count >= threshold|def=alert
+src/mikemol/hooks/idlewakes.py|the-alert-waits-one-wake-past-the-threshold|count >= threshold|count > threshold|def=alert

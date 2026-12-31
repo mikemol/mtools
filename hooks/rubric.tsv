@@ -255,3 +255,4 @@ venvdrift	Venv drift (W4903)
 oneseam	The one-seam finder names every execution site outside the two seams and holds a baseline that can only fall
 stackseam	One-seam lint at submit
 oneseam_tree	One-seam test in the gate
+idlewakes	Idle wakes with ready work, counted

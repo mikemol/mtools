@@ -23914,3 +23914,45 @@
   claim  = {The negative control: the plain shard line gives no memory sample, never a zero.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_log_without_a_peak_gets_no_peak_row_and_the_old_rows_are_unchanged},
 }
+
+@misc{hooks-idlewakes-count-rises-over-idle-wakes-with-the-ledger-unchanged,
+  section = {idlewakes},
+  title  = {Three wakes with ready work and no advanced line count one, two, three},
+  claim  = {Three wakes with ready work and no advanced line count one, two, three.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_idlewakes.py -k test_the_count_rises_over_idle_wakes_with_the_ledger_unchanged},
+}
+
+@misc{hooks-idlewakes-advanced-ledger-line-resets-the-count,
+  section = {idlewakes},
+  title  = {Progress since the last wake sets the count back to zero},
+  claim  = {Progress since the last wake sets the count back to zero.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_idlewakes.py -k test_an_advanced_ledger_line_resets_the_count},
+}
+
+@misc{hooks-idlewakes-no-ready-card-resets-the-count,
+  section = {idlewakes},
+  title  = {With nothing ready there is nothing to be idle about},
+  claim  = {With nothing ready there is nothing to be idle about.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_idlewakes.py -k test_no_ready_card_resets_the_count},
+}
+
+@misc{hooks-idlewakes-negative-ready-count-is-nothing-ready,
+  section = {idlewakes},
+  title  = {A reader that returns a negative count has not found ready work},
+  claim  = {A reader that returns a negative count has not found ready work.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_idlewakes.py -k test_a_negative_ready_count_is_nothing_ready},
+}
+
+@misc{hooks-idlewakes-alert-fires-at-the-threshold-and-not-under-it,
+  section = {idlewakes},
+  title  = {Two wakes under a threshold of three do not alert, the third does},
+  claim  = {Two wakes under a threshold of three do not alert, the third does.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_idlewakes.py -k test_the_alert_fires_at_the_threshold_and_not_under_it},
+}
+
+@misc{hooks-idlewakes-threshold-below-one-never-alerts,
+  section = {idlewakes},
+  title  = {A zero or negative setting cannot make every wake an alert},
+  claim  = {A zero or negative setting cannot make every wake an alert.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_idlewakes.py -k test_a_threshold_below_one_never_alerts},
+}
