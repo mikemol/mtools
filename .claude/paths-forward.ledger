@@ -14469,3 +14469,20 @@
 2026-12-31T09:40:56Z  status W5035 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-31T09:49:37Z  status W3400 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-31T10:32:27Z  status W4282 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T11:18:33Z  status W3405 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T11:25:31Z  status W3407 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T11:42:13Z  interrupt W5038 minted    -         "katas flush waits on each repo's commit lease, with a forced-ordering witness (W2164 (a) point 2)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3407
+2026-12-31T11:47:05Z  status W3408 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T11:50:06Z  status W4238 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T11:50:20Z  status W4282 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T12:02:32Z  status W1678 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T12:02:59Z  status W1674 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T12:13:41Z  status W5032 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T12:13:57Z  interrupt W5039 minted    -         "--check-guards prints a gate line from the fleet read and a stack is unclear while any repo's gate state is unreadable"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5032
+2026-12-31T12:35:40Z  status W1674 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T12:43:29Z  interrupt W5040 minted    -         "mikemol-scratch checkpoint runs at every mikemol-commit submit and at --tick-open, for each open scratch worktree of the repo"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1674
+2026-12-31T12:47:37Z  status W1678 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T13:17:43Z  status W3410 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T13:27:07Z  status W3411 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T13:54:13Z  status W3413 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T14:03:21Z  interrupt W5041 minted    -         "The pre-commit's mdstruct heading check runs from a content-addressed build, so the gate of a change to mdstruct's calls exercises them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4282

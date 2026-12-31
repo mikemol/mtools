@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 5037,
+  "counter": 5041,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -36649,23 +36649,27 @@
     {
       "symbol": "W1674",
       "title": "mikemol-scratch worktrees checkpoint their working state to refs/mtools/scratch/<name> at every submit and tick-open, so scratch work is recoverable from the object store",
-      "status": "blocked",
+      "status": "working",
       "enables": [],
       "touches": [],
-      "blocked_on": [
-        "W1667"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "From el-openglo's 2026-10-19 loss of the closure-stack work: commit-tree the working state without touching the index or HEAD, on submit and --tick-open at least, then on the beat hook interval",
-      "evidence": "2026-10-19: 2026-10-19 github-8f: the scratch-root default and the zram refusal are split out as W1678, so this card stays the checkpoint rail",
+      "evidence": "2026-10-19: 2026-10-19 github-8f: the scratch-root default and the zram refusal are split out as W1678, so this card stays the checkpoint rail | 2026-12-31T12:02:59Z: 2026-12-31 MANIFESTED AND RELEASED (the W1667 ratchet's own paydown, .claude/unmanifested-baseline.txt): the checkpoint is new (git grep finds no checkpoint in scratch.py at 4e7c63ed7), so it lands in the scratch module (scratch.py), its command line (scratch_cli.py, the submit and tick-open call) and its witnesses (test_scratch.py); all three exist on main. Medium: commit-tree of the working state into refs/mtools/scratch/NAME without the index or HEAD, plus the two call sites. | 2026-12-31T12:35:40Z: 2026-12-31 begun in scratch extract xW5032 (base 4e7c63ed7): slice 1 = scratch.checkpoint (commit-tree of the worktree's whole working state through a private index into refs/mtools/scratch/NAME, HEAD and the real index untouched) plus the mikemol-scratch checkpoint verb, tests first; the submit and tick-open call sites follow as child cards. | 2026-12-31T12:43:48Z: SLICE 1 BUILT in extract xW5032 (base 4e7c63ed7), not yet cut: scratch.checkpoint(repo, root, symbol, git) commits the worktree state (edits, untracked files; ignored left out) through a private index to refs/mtools/scratch/SYMBOL with HEAD and the previous checkpoint as parents, an unchanged state makes no commit (Checkpoint(ref, sha, made)); git_indexed seam; mikemol-scratch checkpoint verb prints 'sha ref made|unchanged'. RAN: 13 tests pass, 6 new ones red on the unedited source first; ruff check+format clean; strict mypy clean; MUTATE_LINT silent; 10 mutant rows each KILLED by hand-planting; gen_warrants 6 appended; mutants_gen --write. ONLY AT THE GATE: bazel suite, mutation grid. Call sites (submit and tick-open) are W5040.",
       "issued_at": "2026-10-19T06:26:07Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-10-19T07:03:36Z",
-      "ticks_blocked": 256,
+      "last_worked": "2026-12-31T12:43:48Z",
+      "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:N",
-      "vector_source": "signal"
+      "vector_source": "signal",
+      "manifest": [
+        "hooks/src/mikemol/hooks/scratch.py",
+        "hooks/src/mikemol/hooks/scratch_cli.py",
+        "hooks/tests/test_scratch.py"
+      ],
+      "size_class": "medium"
     },
     {
       "symbol": "W1675",
@@ -36745,23 +36749,27 @@
     {
       "symbol": "W1678",
       "title": "mikemol-scratch defaults MIKEMOL_SCRATCH_ROOT to a declared root on persistent disk and refuses a root on zram or tmpfs",
-      "status": "blocked",
+      "status": "working",
       "enables": [],
       "touches": [],
-      "blocked_on": [
-        "W1667"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "From el-openglo 2026-10-19: MIKEMOL_SCRATCH_ROOT was unset so it chose /home/mikemol/scratch itself; never /tmp, /var/tmp or a session scratchpad (zram or ephemeral); the closure-work loss happened in a zram-backed scratchpad. Read the root's filesystem type and refuse zram and tmpfs by name; related to W1674 (checkpoint refs)",
-      "evidence": "",
+      "evidence": "2026-12-31T12:02:32Z: 2026-12-31 MANIFESTED AND RELEASED (the W1667 ratchet's own paydown, .claude/unmanifested-baseline.txt): scratch.py reads and applies MIKEMOL_SCRATCH_ROOT (git grep at 4e7c63ed7 also finds it in scratch_cli.py and, only as a variable, in test_tick_stop.py), scratch_cli.py is its command line and test_scratch.py its witnesses; all three exist on main. Size small: a filesystem-type read and two refusals by name. | 2026-12-31T12:47:37Z: 2026-12-31 begun in extract xW5032: scratch.require_persistent reads the mount table (/proc/self/mountinfo, or the file MIKEMOL_SCRATCH_MOUNTINFO names for tests), finds the deepest mount holding the root and refuses tmpfs, ramfs and any /dev/zram source (this host's /tmp is ext4 on /dev/zram1, so the type alone would pass it); an unreadable table is a refusal; open calls it. The 'default root' half of the title is NOT built: the module's own rule is no default (declared, never guessed). | 2026-12-31T13:51:14Z: BUILT in extract xW5032 (base 4e7c63ed7), not yet cut: scratch.require_persistent refuses a root whose deepest mount is tmpfs, ramfs or a /dev/zram source (mount_of reads the mountinfo table, longest mount point wins, a later line wins a tie, octal escapes read), an unreadable table is a refusal; mikemol-scratch open calls it; MIKEMOL_SCRATCH_MOUNTINFO names a stand-in table for tests. RAN: 19 scratch tests pass, the 4 reachable new ones red on the unedited source; ruff check+format clean; strict mypy clean (lambdas replaced by named functions); MUTATE_LINT silent; 9 declared rows each KILLED by hand-planting; gen_warrants 6 appended; mutants_gen --write. ONLY AT THE GATE: bazel suite and the mutation grid. The title's 'defaults the root' half is not built: scratch.py's own rule is no default, and the root stays declared.",
       "issued_at": "2026-10-19T07:03:31Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-10-19T07:03:35Z",
-      "ticks_blocked": 256,
+      "last_worked": "2026-12-31T13:51:14Z",
+      "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:L/A:N/X:N/S:U/F:K/W:N",
-      "vector_source": "signal"
+      "vector_source": "signal",
+      "manifest": [
+        "hooks/src/mikemol/hooks/scratch.py",
+        "hooks/src/mikemol/hooks/scratch_cli.py",
+        "hooks/tests/test_scratch.py"
+      ],
+      "size_class": "small"
     },
     {
       "symbol": "W1679",
@@ -77355,12 +77363,12 @@
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Add the reader: gatetargets parses peak_rss_mb into the per-target record, then size a resources:memory capacity from the series and draft for github-20. Rides a later stack.",
-      "evidence": "2026-12-04T02:02:08Z: 2026-12-03 READS. Operator ask carried as github:W402. Exclusive tags: audiostruct/BUILD.bazel at five targets plus dist_checks(venv_tags); reason given only as W518 (done 2026-10-03): concurrent CUDA 13 sandboxes exceeded the sandbox quota. Sandboxes were then on /dev/shm; the home rc moved sandbox_base off it on 2026-10-12 and to md127 on 2026-11-11, where inputs hardlink and copy nothing, so the stated resource no longer applies. The GPU is not used by the tests (synthetic inputs; a bounded grep of tests and src found no device use). Candidate real resource: memory, each shard running 6 suites (cpus=6) that import torch. Fleet blocking lease: mikemol-membudget hold N LABEL -- CMD (fence membudget_cli.cmd_hold; ledger MEMBUDGET_FILE). Host nproc 24, gate local_test_jobs=6. | 2026-12-04T07:25:33Z: 2026-12-04 source read: no peak-memory figure is recorded for any shard (rules_py/pytest_main.py:192 prints cpu and idle_wall only), so a resources:memory capacity cannot be sized from a series today; bazel's cpu:K tag is already used by check_mutants/defs.bzl:69 and mutate_runner.py:1944 notes its limit under load. | 2026-12-31T03:31:25Z: 2026-12-31: cut as refs/wip/pr-w3385 ce4483d31 (tree 240c8c77, parent u9 b6d9bd2bc, 2 files). cpu_line now ends peak_rss_mb=M, the larger of own and children ru_maxrss in whole megabytes; gatetargets._SHARD is an unanchored prefix match so the existing reader ignores it. RAN in an extract: pytest_main suite 16 passed, ruff clean. NOT RUN: bazel, a reader for the series. Not part of stack T. | 2026-12-31T08:19:44Z: 2026-12-31 READER BUILT in a scratch extract of main 8d7133d51 (not yet a wip ref): hooks gatetargets adds PEAK_RSS (mikemol.gate.target.peak.rss.mb), peak_rss_lines (a list of zero or one, so a mutants line with no peak reads as absent, never a zero) and one row per target whose shard line ends peak_rss_mb=M, labelled like the CPU row. Plant first: the three new test_gatetargets tests went RED (3 failed, 21 passed) against the unedited source, then 24 passed with the edit; ruff check and format clean under the dist config; 3 warrants generated; two mutation rows (peak-lines-never-read, peak-row-loses-its-target-fields) added to hooks mutants.regex, sites regenerated (6 paths changed in all), MUTATE_LINT silent, both planted by hand and KILLED (2 failed, 1 failed). NOT RUN: mypy, importdag --check, the whole hooks suite, the bazel grid. LEFT: rebase pr-w3385m onto main for the rules_py entry, one real paydown entry lowering a pace key, review by the host, then a stack. The slice freezes no bzl text, so the pinned lander's old build-files refusal cannot fire on it.",
+      "next_bounded_step": "Read the peak_rss_mb series the gate now emits for the audiostruct shards, size a resources:memory capacity from it, and draft the declaration for github-20 (a message, not a BUILD edit).",
+      "evidence": "2026-12-04T02:02:08Z: 2026-12-03 READS. Operator ask carried as github:W402. Exclusive tags: audiostruct/BUILD.bazel at five targets plus dist_checks(venv_tags); reason given only as W518 (done 2026-10-03): concurrent CUDA 13 sandboxes exceeded the sandbox quota. Sandboxes were then on /dev/shm; the home rc moved sandbox_base off it on 2026-10-12 and to md127 on 2026-11-11, where inputs hardlink and copy nothing, so the stated resource no longer applies. The GPU is not used by the tests (synthetic inputs; a bounded grep of tests and src found no device use). Candidate real resource: memory, each shard running 6 suites (cpus=6) that import torch. Fleet blocking lease: mikemol-membudget hold N LABEL -- CMD (fence membudget_cli.cmd_hold; ledger MEMBUDGET_FILE). Host nproc 24, gate local_test_jobs=6. | 2026-12-04T07:25:33Z: 2026-12-04 source read: no peak-memory figure is recorded for any shard (rules_py/pytest_main.py:192 prints cpu and idle_wall only), so a resources:memory capacity cannot be sized from a series today; bazel's cpu:K tag is already used by check_mutants/defs.bzl:69 and mutate_runner.py:1944 notes its limit under load. | 2026-12-31T03:31:25Z: 2026-12-31: cut as refs/wip/pr-w3385 ce4483d31 (tree 240c8c77, parent u9 b6d9bd2bc, 2 files). cpu_line now ends peak_rss_mb=M, the larger of own and children ru_maxrss in whole megabytes; gatetargets._SHARD is an unanchored prefix match so the existing reader ignores it. RAN in an extract: pytest_main suite 16 passed, ruff clean. NOT RUN: bazel, a reader for the series. Not part of stack T. | 2026-12-31T08:19:44Z: 2026-12-31 READER BUILT in a scratch extract of main 8d7133d51 (not yet a wip ref): hooks gatetargets adds PEAK_RSS (mikemol.gate.target.peak.rss.mb), peak_rss_lines (a list of zero or one, so a mutants line with no peak reads as absent, never a zero) and one row per target whose shard line ends peak_rss_mb=M, labelled like the CPU row. Plant first: the three new test_gatetargets tests went RED (3 failed, 21 passed) against the unedited source, then 24 passed with the edit; ruff check and format clean under the dist config; 3 warrants generated; two mutation rows (peak-lines-never-read, peak-row-loses-its-target-fields) added to hooks mutants.regex, sites regenerated (6 paths changed in all), MUTATE_LINT silent, both planted by hand and KILLED (2 failed, 1 failed). NOT RUN: mypy, importdag --check, the whole hooks suite, the bazel grid. LEFT: rebase pr-w3385m onto main for the rules_py entry, one real paydown entry lowering a pace key, review by the host, then a stack. The slice freezes no bzl text, so the pinned lander's old build-files refusal cannot fire on it. | 2026-12-31T11:50:32Z: 2026-12-31 READER SLICE LANDED: 254f1b575 (rules_py/pytest_main.py prints peak_rss_mb=M on a py_test's shard line, with its test) and a3b808ee3 (gatetargets peak_rss_lines emits it as a series, with tests, mutants, sites, warrants), both on main at 4e7c63ed7. Remaining: size a resources:memory capacity from the series and draft the declaration for github-20; the exclusive tag is still in place.",
       "issued_at": "2026-12-04T02:01:39Z",
       "minted_during": "interrupt",
       "caused_by": "github:W402",
-      "last_worked": "2026-12-31T08:19:44Z",
+      "last_worked": "2026-12-31T11:50:32Z",
       "ticks_blocked": 0,
       "completed": null,
       "manifest": [
@@ -77671,20 +77679,21 @@
     {
       "symbol": "W3405",
       "title": "katas flush skips a repo whose heartbeat file shows an armed watchdog: a held reason in liveness.held",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W2164"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": "Flush output names each skipped repo and its reason (held by a fresh lock, a red gate card, a fresh beat, or a FUTURE-DATED beat named as such, in_flight, running commit, no queue pending); then it rides a stack with a real paydown entry.",
+      "evidence": "2026-12-31T11:18:33Z: 2026-12-31 BUILT in a scratch extract of main 8d7133d51 (katas, not cut, no wip ref yet): liveness.beat_is_fresh(git_dir, now_ns, bound_s) reads the repo's mtools/heartbeat file under its git directory by katas' own tolerant parse (no import of hooks.heartbeat), and liveness.held now also holds a repo whose beat is within BEAT_BOUND_S 900 s whether or not its queue reads. Ported from the preserved wip/mtools-W2164 branch onto main's liveness.py and expect-style tests (that branch predates the start_of and expect changes, so only the beat parts came over). Six new tests were RED against the unedited source (6 failed, 6 passed) and the whole katas suite is 199 passed on the edit. Three declared mutants (a-stale-beat-counts-as-fresh, a-boolean-at-ns-is-a-time, the-beat-is-not-asked-by-held) hand-planted are each KILLED (3, 1 and 2 tests failing). MUTATE_LINT silent, ruff check and format clean under the dist config, six warrants generated; katas has no sites dir on main so none was written. NOT DONE: the flush output naming each skipped repo and its reason, a real paydown entry to ride beside it (the pace guard), the cut and the review. | 2026-12-31T12:12:36Z: 2026-12-31 CUT as entry 1 of stack X (refs/wip/pr-x1-w3405, 439268844 on main 4e7c63ed7); host review PASS. Host's non-blocking nit, to land with the open step: a beat stamped far in the future (a corrupt or skewed at_ns) holds that repo's flush forever and silently, since beat_is_fresh counts a future-dated beat fresh by design; the flush output that names each skipped repo must name a future-dated beat as such, so a permanent hold can be seen.",
       "issued_at": "2026-12-04T09:28:05Z",
       "minted_during": "interrupt",
       "caused_by": "W2164",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T12:12:36Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3406",
@@ -77708,25 +77717,26 @@
     {
       "symbol": "W3407",
       "title": "katas gets the close verb of W2164 part (a)",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W2164"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": "Build test-first in a scratch extract of main: (1) katas close verb releases the writer's tick lock and katas's own lock together and commits nothing in any repo; (2) any flush stays its own explicit verb and takes each repo's blocking commit lease before writing that repo. Witnesses: (a) close with dirty queue files in two fixture repos makes no commit in either and leaves both locks free; (b) flush with one repo's lease held by a stand-in lander waits for that repo, proved by forced ordering and not timing, and writes the other; (c) a mutant restoring the old path (releasing katas's lock flushes) fails (a).",
+      "evidence": "2026-12-31T11:23:24Z: 2026-12-31 READ, no code: katas/cli.py COMMANDS at main 8d7133d51 has no close verb, and the three W2164 commits (44a6fc997, 9f5b03ca6, f13e0abbe) each list 'the close verb' as NOT DONE with no definition of it. Building it now would be guessing the spec; the question goes to the author of github:R132 (W2164's cause) before any code. | 2026-12-31T11:25:31Z: 2026-12-31 SPEC FROM THE RECORD (host, from github:R132 delta (3) and finding 2 on github:W59, and instance 1 of github:W79): on 2026-10-29 the katas flush started commits in 5 repos, two mid-gate, because releasing katas's tick lock flushed and the writer's tick-close did not release that lock; the flush committed live sessions' queue files with no lease and held index.lock in nemik and luthen for more than 13 minutes. The measure: one close verb that releases both locks with no flush, and any flush takes each repo's blocking lease. So W2164 part (a) is that verb. Marked working: next is the test-first build in a scratch extract. | 2026-12-31T11:42:02Z: 2026-12-31 BUILT test-first in a scratch extract of main 8d7133d51 (katas, not cut, no wip ref): hosttick.close(queue) is one --unlock HOLDER and nothing else; hosttick.end no longer takes a flush callback and ends with close; cli gains the close verb and tick end flushes nothing; fleet.flush stays the one explicit starter of queue commits (README names the three verbs). On main the queue's tick lock is the only lock katas touches (cli.py and hosttick.py read; liveness reads the queue's lock field and index.lock), so 'both locks' is the one --unlock. Witnesses: (a) close with dirty queue files in two fixture repos: status 0, --unlock recorded, no commit call, no detach log, both repos still at 1 commit; (c) tick end with two dirty repos starts nothing (no commit call, no log), and five declared mutants (close-releases-nothing, end-leaves-the-lock-held, close-verb-releases-nothing, close-verb-flushes-the-fleet, tick-end-flushes-again) plus the re-pointed end-unlocks-the-wrong-holder are each KILLED by hand-planting; the retired end-skips-the-flush row is removed; a third test keeps flush as the verb that starts the commits. Red before: 8 failed, 23 passed against the unedited source; green after: whole katas suite 197 passed; ruff check and format clean; strict mypy 17 files clean; MUTATE_LINT silent; gen_warrants 6 appended then 2 stale dropped (the two renamed end tests). NOT DONE: witness (b), carded separately; a real paydown entry beside it (pace); the cut and the review.",
       "issued_at": "2026-12-04T09:28:05Z",
       "minted_during": "interrupt",
       "caused_by": "W2164",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T11:42:02Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3408",
       "title": "hooks: land the idlewakes leaf (next_count, alert) from scratch mtools-W1899 with its registries",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W1899"
       ],
@@ -77734,12 +77744,13 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read the idlewakes leaf in the scratch tree mtools-W1899 (read only), list its next_count and alert functions with their tests and registries, then cut them onto the current base by git objects with gen-warrants and the three-lint chain.",
-      "evidence": "",
+      "evidence": "2026-12-31T11:47:05Z: 2026-12-31 READ (read only, the scratch tree's two UNTRACKED files; branch scratch/W1899 holds neither): hooks/src/mikemol/hooks/idlewakes.py is pure, 40 lines: NO_WAKES = 0; next_count(count, *, ledger_advanced, ready) returns NO_WAKES when the ledger advanced or ready <= 0, else count + 1; alert(count, threshold) is threshold >= 1 and count >= threshold. hooks/tests/test_idlewakes.py has five tests with plain asserts. Neither is on main (git grep finds no idlewakes in hooks at 8d7133d51); W3409 (the watchdog's gauges) is the consumer and waits on this. Building in a scratch extract of main: the module with a CONSUMED BY line naming W3409, the tests rewritten on mikemol.expect (the plain-assert form is the pathsforward assert-expect ratchet's own debt), then the registries: warrants, import graph, per-site mutants and declared mutants. | 2026-12-31T11:59:23Z: 2026-12-31 BUILT in a scratch extract of landed main 4e7c63ed7 (not cut, no wip ref, not in a stack): hooks/src/mikemol/hooks/idlewakes.py (next_count, alert, NO_WAKES; the scratch leaf's text with a CONSUMED BY line naming W3409), hooks/tests/test_idlewakes.py (six tests on mikemol.expect: the scratch leaf's five plain-assert tests converted, plus a negative ready count), five declared mutants in hooks/mutants.regex, and the registries: 6 warrants and 1 rubric row (gen_warrants with --title), graph.json and dag.bzl (importdag --write), per-site BUILD and mutants lists (mutants_gen --write then --check clean: sites/BUILD.bazel plus the new idlewakes site). Ten paths in all against main. CHECKS RAN: the six tests pass; each of the five rows hand-planted is KILLED (1, 2, 1, 1, 1 failing tests); MUTATE_LINT silent; ruff check and format clean on the two new files; pairing_all 0 findings in every dist. ONLY AT THE GATE: the hooks suites, mypy, the mutation grid. NOT DONE: a real paydown entry beside it (pace) and the cut and review.",
       "issued_at": "2026-12-04T09:52:17Z",
       "minted_during": "interrupt",
       "caused_by": "W1899",
-      "last_worked": "2026-12-22T10:18:12Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T11:59:23Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3409",
@@ -77765,7 +77776,7 @@
     {
       "symbol": "W3410",
       "title": "katas: land stack_entry from scratch mtools-W1428 with warrants and declared mutants",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W1428"
       ],
@@ -77773,30 +77784,34 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read stack_entry in the scratch tree mtools-W1428 (read only) with its tests, then cut it into katas on the current base by git objects with gen-warrants and its declared mutants, and run the katas dist grid.",
-      "evidence": "",
+      "evidence": "2026-12-31T13:17:43Z: 2026-12-31 begun (the gate's bazel client was running, so build() had fixed the stack's queue bytes: the host's rule lets a queue write follow). Source: scratch tree mtools-W1428, katas/src/mikemol/katas/stackable.py (+28 lines, modified) and katas/tests/test_stack_entry.py (untracked); read only, to be cut into katas on the current base. | 2026-12-31T13:25:24Z: BUILT in extract xW5032 (katas files; base 4e7c63ed7), not yet cut: stack_entry (28 lines, ported from mtools-W1428 stackable.py) and test_stack_entry.py (5 tests on mikemol.expect, fixture manifest unsorted). RAN: 11 katas tests pass, the 5 new ones red on the unedited katas; ruff check+format clean; strict mypy clean; MUTATE_LINT silent; 6 declared rows each KILLED by hand-planting (the reorder row SURVIVED until the fixture manifest was made unsorted); gen_warrants 5 appended. GAP FOUND, not built: the entry carries waypoint, subject and paths only, while the stack files the lander reads carry body and precommit too, so a caller must add them. Cut after stack X lands (katas/mutants.regex and warrants.bib are shared with it): re-derive the rows on the landed head.",
       "issued_at": "2026-12-04T10:15:32Z",
       "minted_during": "interrupt",
       "caused_by": "W1428",
-      "last_worked": "2026-12-22T10:18:15Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T13:25:24Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3411",
       "title": "katas: open a scratch worktree per stackable card and submit each to mikemol-commit --stack as it goes green",
-      "status": "ready",
+      "status": "blocked",
       "enables": [
         "W1428"
       ],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W3410"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "After W3410 lands, read the stackable module and the worktree-per-card flow it implies; note that scratch worktrees are not allowed by the operator's 2026-12-11 ruling, so first decide the git-object form of this step and record it.",
-      "evidence": "",
+      "evidence": "2026-12-31T13:27:07Z: 2026-12-31 blocked on W3410 by its own next step ('After W3410 lands'): W3410's port is built in extract xW5032 and waits on stack X landing before its cut. When it lands, first record the git-object form of this step (the 2026-12-11 ruling bars scratch worktrees).",
       "issued_at": "2026-12-04T10:15:32Z",
       "minted_during": "interrupt",
       "caused_by": "W1428",
-      "last_worked": "2026-12-22T10:18:16Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T13:27:07Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3412",
@@ -77823,18 +77838,19 @@
     {
       "symbol": "W3413",
       "title": "A check refuses a ruff per-file ignore that suppresses nothing, so the stale-exemption pool cannot refill",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Run ruff with its unused-noqa style check for per-file ignores over each dist's pyproject, list every per-file ignore that suppresses nothing, and write the check's red test with one such planted entry.",
-      "evidence": "",
+      "evidence": "2026-12-31T13:54:13Z: 2026-12-31 begun. Plan: ruff has no unused-per-file-ignore rule (RUF100 covers noqa comments only), so measure it directly: per dist, one ruff run with the dist's per-file-ignores emptied reports every diagnostic with its code and file; an entry (glob, code) suppresses nothing when no diagnostic of that code sits in a file the glob matches. First step is a read-only measurement over main's tree in a scratch tool, then the check's red test with one planted dead entry. | 2026-12-31T13:57:04Z: MEASURED over main 4e7c63ed7 (scratch tool w3413_measure.py, read only): 13 pyprojects hold per-file-ignores, 55 (glob, rule) entries; one ruff run per dist with lint.per-file-ignores emptied through the inline override '--config lint.per-file-ignores = {}' (works: fence's two entries then show 2 diagnostics, S404 and S603), diagnostics matched on a rule's code prefix OR its name (this repo's configs name rules, ruff's json carries both) and the glob against the dist-relative path. RESULT: 0 entries dead, so the pool is empty today and the check is preventive. First pass matched on code only and read all 55 as dead: the config names rules, the output's code field is the legacy code, and a check that reads one against the other refuses every entry. Next: the pure core (dead entries from a table and a diagnostic list) with its red test on one planted dead entry, then the shell that runs ruff per dist, then its BUILD data.",
       "issued_at": "2026-12-04T12:23:27Z",
       "minted_during": "interrupt",
       "caused_by": "W3412",
-      "last_worked": "2026-12-22T10:16:05Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T13:57:04Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3414",
@@ -92344,8 +92360,7 @@
       ],
       "blocked_on": [
         "W4236",
-        "W4237",
-        "W4238"
+        "W4237"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Groom W4237 and W4238 (touches file:corpus/pyproject.toml, next step: read the call site, then the vendoring check of the six consumers); rebuild W4236 on the current main as the 1 reachable fall.",
@@ -92636,8 +92651,7 @@
       "blocked_on": [
         "W4279",
         "W4280",
-        "W4281",
-        "W4282"
+        "W4281"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Read mdstruct/src/mikemol/mdstruct/__init__.py and its importers, then card the move that empties it; finish W4280 and W4281 for the assert exemption.",
@@ -93575,7 +93589,7 @@
     {
       "symbol": "W4238",
       "title": "corpus suite_discovery.py asks git what it ignores through procrun, so its subprocess exemption pair goes",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4178"
       ],
@@ -93585,14 +93599,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Same edge question as W4237 (one vendoring check serves both): READ suite_discovery.py's git call and its test, then swap to procrun.capture and drop the two rules once the runtime procrun edge is cleared for corpus.",
-      "evidence": "2026-12-28T22:07:41Z: 2026-12-28 HOST RULING (cross-session message, source): yes, corpus takes a runtime mikemol-procrun edge. Step one is the vendoring check per consumer: which of the six repos names corpus or mdstruct, and can each lock with the extra edge; each consumer's repin is a reviewed software update; W4025 first. | 2026-12-31T08:48:59Z: 2026-12-31 BUILT in a scratch extract of main 8d7133d51 and cut as the third entry of stack W (wip ref pr-w3-w4238): suite_discovery._ignored calls procrun.capture with input_text and no timeout (the 30 s wall timeout goes, a clock deciding), catches OSError only; the ruff exemption pair of suite_discovery.py in corpus/pyproject.toml goes (ruff check clean without it) and its one-seam baseline line goes (24 to 23, scratch census 23 offenders 23 baseline none stale); corpus suite 81 passed. corpus has no import graph files on main, so none are added.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-28T22:07:41Z: 2026-12-28 HOST RULING (cross-session message, source): yes, corpus takes a runtime mikemol-procrun edge. Step one is the vendoring check per consumer: which of the six repos names corpus or mdstruct, and can each lock with the extra edge; each consumer's repin is a reviewed software update; W4025 first. | 2026-12-31T08:48:59Z: 2026-12-31 BUILT in a scratch extract of main 8d7133d51 and cut as the third entry of stack W (wip ref pr-w3-w4238): suite_discovery._ignored calls procrun.capture with input_text and no timeout (the 30 s wall timeout goes, a clock deciding), catches OSError only; the ruff exemption pair of suite_discovery.py in corpus/pyproject.toml goes (ruff check clean without it) and its one-seam baseline line goes (24 to 23, scratch census 23 offenders 23 baseline none stale); corpus suite 81 passed. corpus has no import graph files on main, so none are added. | 2026-12-31T11:50:06Z: 2026-12-31 LANDED 37ee0aef3 on main (stack of four, gate BuildBuddy invocation 4347155f-cc7e-4d04-a39b-01927548796a, pre-commit ok): corpus suite_discovery asks git what it ignores through procrun.capture, corpus/pyproject.toml's subprocess pair is gone and the one-seam baseline fell 24 to 23 there; host-reviewed PASS; landed tree differs from the reviewed one only in the two queue files, which are read from the live tree at build.",
       "issued_at": "2026-12-22T19:00:22Z",
       "minted_during": "interrupt",
       "caused_by": "W4178",
-      "last_worked": "2026-12-31T08:48:59Z",
+      "last_worked": "2026-12-31T11:50:06Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T115006Z"
     },
     {
       "symbol": "W4239",
@@ -94433,21 +94447,21 @@
     {
       "symbol": "W4282",
       "title": "mdstruct pandoc.py runs pandoc through mikemol.procrun and its 2 subprocess exemptions go",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4190"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-31T10:32:27Z: 2026-12-31 BUILT as entry 4 of stack W (wip ref pr-w4-w4282, sha 9a43e62f6): mdstruct pandoc.py calls procrun.proc.capture with input_text; its subprocess pair and its one-seam baseline line go; procrun moves from the dev group to dependencies (pathwalk already requires it at runtime, so no wheel is added); uv.lock regenerated offline. Census before 4 (expanded 23), after 2 (expanded 21). mdstruct suite 241 passed, ruff and strict mypy clean, one-seam 22 of 22, --check-guards pace no refusal. Waits on the host's review and slot word.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-31T10:32:27Z: 2026-12-31 BUILT as entry 4 of stack W (wip ref pr-w4-w4282, sha 9a43e62f6): mdstruct pandoc.py calls procrun.proc.capture with input_text; its subprocess pair and its one-seam baseline line go; procrun moves from the dev group to dependencies (pathwalk already requires it at runtime, so no wheel is added); uv.lock regenerated offline. Census before 4 (expanded 23), after 2 (expanded 21). mdstruct suite 241 passed, ruff and strict mypy clean, one-seam 22 of 22, --check-guards pace no refusal. Waits on the host's review and slot word. | 2026-12-31T11:50:20Z: 2026-12-31 LANDED 4e7c63ed7 on main (same gate, invocation 4347155f-cc7e-4d04-a39b-01927548796a): mdstruct pandoc.py runs pandoc through procrun.capture (procrun declared as a runtime dependency in mdstruct/pyproject.toml and the BUILD deps, uv.lock regenerated with the stale-lock extras named), the per-file pandoc pair is gone: census exemption value 4 to 2 and expanded 23 to 21, one-seam baseline 23 to 22. The tree equals the reviewed b987670f; host verified git diff --stat 25d70ad87 main empty.",
       "issued_at": "2026-12-23T03:07:58Z",
       "minted_during": "interrupt",
       "caused_by": "W4190",
-      "last_worked": "2026-12-31T10:32:27Z",
+      "last_worked": "2026-12-31T11:50:20Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T115020Z"
     },
     {
       "symbol": "W4283",
@@ -109190,11 +109204,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Design picks: (a) the lander takes the queue files at submit from the live bytes then, so reviewed entries carry no queue bytes and range-diff ignores them (host lean), or (b) the Stop hook counts a card whose stack is under review (a ref on a merge path) as moved. Evidence: three queue-only recuts of stack V entry 3 in about an hour (37887db2, 270f227d, 932018b3). Plant first: a cut whose live queue changes after the cut and a submit that must carry the live bytes.",
-      "evidence": "",
+      "evidence": "2026-12-31T11:19:17Z: 2026-12-31 READ in source at main 8d7133d51, host-ruled the same day: NARROWED INTERIM RULE, no queue write between the submit and build(), in place of no queue write during the gate. (1) The queue files are read from the live working tree exactly once, at build, before the gate: stackrun.py:407 build() calls stackland._place (stackland.py:113-119), which adds live_paths(entry.paths) from the tree into the private index; they are never frozen (stacksnap.py:173-192, freeze() skips them at :209); carry() (stackrun.py:395, queuecarry.py:44-56) adds a differing queue file to the last entry when no entry names it; stackrun.py:427 gate_tip judges the tree built from those bytes. A write after the build cannot change what is gated or lands. (2) After the gate the land never rewrites queue content but does compare the live copy: stacklanding.py:104 is a compare-and-swap of the ref only; :118 refresh_index resets the index for the committed files; :121 refresh_tree (isolated.py:175-220) judges each landed file by what its working copy equals: the new HEAD, nothing; the start commit, restored (isolated.py:195-197, :205); anything else, left alone and named; :125 stale_tree (isolated.py:223-251) applies the same rule after the post-commit hook, which is the push. (3) So a card update during the gate is neither lost nor overwritten (the live bytes then equal neither HEAD nor start, and a card update cannot recreate the start commit's exact bytes); the landing output names the queue files as differing and left, which is expected, and the next stack's carry() takes the delta. Landed bytes are the build-time bytes. OPEN, this card's to measure: how long submit-to-build() takes; if build() runs before the lander returns from the submit, the window is nothing a session can hit and the rule is mechanical.",
       "issued_at": "2026-12-31T06:27:59Z",
       "minted_during": "interrupt",
       "caused_by": "W5020",
-      "last_worked": null,
+      "last_worked": "2026-12-31T11:19:17Z",
       "ticks_blocked": 0
     },
     {
@@ -109293,7 +109307,7 @@
     {
       "symbol": "W5032",
       "title": "mikemol-commit --in-gate reads every repo with a queue in one JSON list keyed by repo, and --check-guards runs it and refuses an unreadable state",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "commit_kata",
@@ -109302,13 +109316,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Plant first as the first test: a stub lander entry in a fourth repo's commit.counts makes the fleet read non-empty, and a repo whose map cannot be read gives unknown and a refusal, never []. Then add a fleet mode to commit_kata.in_gate (it takes only the first named repo today and commit_counts._load reads a torn or unreadable map as empty, which is the unknown-as-empty the ask names), and print its line in guardcheck.verdicts so --check-guards covers every submitter.",
-      "evidence": "",
+      "next_bounded_step": "Plant the tests first (a stub lander entry in a fourth repo's map reads non-empty; a torn map is read false with a why and never []; an absent map is read true and empty; a directory without a queue is not a row; the ROOT is an argument), then commit_counts.reading, gatefleet and the --fleet flag, then the registries.",
+      "evidence": "2026-12-31T11:19:55Z: 2026-12-31 SECOND CONSUMER, nemik:W2511 (nemik-W438, host asked it be added to this card): each nemik-check run that finds a changed fleet asks every repo's gate itself, 20 children of mikemol-commit REPO --in-gate --json, 8.9 to 10.4 CPU-seconds in all (three measurements, about 0.45 each, of about 46 for the run); the prompt hook's refresh completed 276 such runs in 24 h, about 2500 CPU-seconds a day; one fleet call would cost about one child. WHAT IT NEEDS OF THE ANSWER: per repo, the list --in-gate gives today (it reads only waypoints); a repo whose state could not be read told apart from an empty one (never read as []); and the ROOT AS AN ARGUMENT, because it also runs against a root other than the real fleet's in its tests. nemik will use it under nemik:W2511 and files no second ask. Ranks after stack W per the host. | 2026-12-31T12:13:41Z: 2026-12-31 BUILD BEGUN (stack X holds the gate queue after luthen's S2; scratch only). READ at main 4e7c63ed7: commit_kata.in_gate (:1138) takes the first non-flag word and reads one repo's ledger/commit.counts through commit_counts.live; commit_counts._load (:86) returns {} for a missing, unreadable, torn or non-object file, so an unreadable map reads as an empty gate; round_wire.queue_readable (:199) already has the right predicate (absent is readable, a non-object or unreadable map is not) but only as a bool beside in_gate. PLAN: commit_counts.reading(path) returns a sum, Read(rows) or Unread(why), absent meaning Read(()), sharing one parse with live; a new gatefleet module lists every directory under a ROOT with .claude/paths-forward.json and answers one JSON list of {repo, read, entries|why}; commit_kata.in_gate takes --fleet ROOT; round_wire.queue_readable becomes a call to commit_counts.reading (one predicate, not two). The guardcheck line is split out as its own card. | 2026-12-31T12:29:42Z: BUILT in extract xW5032 (base 4e7c63ed7), not yet cut: commit_counts.reading -> Read(rows)|Unread(why) (absent map = Read(()); torn, non-object, unreadable = Unread), live shares one parse via _rows_of; new gatefleet.py (row_of, read_fleet, fleet_json; symlinks and dirs without a queue skipped; unlistable root raises OSError); commit_kata --in-gate --fleet ROOT (missing root usage 2, unlistable root EXIT_NOT_COMMITTED, nothing on stdout); round_wire.queue_readable now one predicate via reading. RAN: 64 tests (test_gatefleet 7, test_commit_counts, test_in_gate, test_round_wire) pass; red first (gatefleet import error on pristine); ruff check+format clean; strict mypy 4 modules clean; MUTATE_LINT silent; 11 mutant rows (3 round_wire rows retired, dead-entry re-pointed to _rows_of) each KILLED by hand-planting; gen_warrants 13 appended; importdag --write and mutants_gen --write then --check clean; pairing_all 0 findings every dist. Whole hooks suite running. ONLY AT THE GATE: bazel suites, mutation grid, one_seam. W5039 follows once the pinned install carries it.",
       "issued_at": "2026-12-31T08:37:57Z",
       "minted_during": "interrupt",
       "caused_by": "github:W563",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T12:29:42Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W5033",
@@ -109399,6 +109414,82 @@
       "minted_during": "interrupt",
       "caused_by": "W3399",
       "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5038",
+      "title": "katas flush waits on each repo's commit lease, with a forced-ordering witness (W2164 (a) point 2)",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "katas"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read how the detached mikemol-commit takes its repo lease (commit_kata.py lease at the 1462 comment, W1696) and whether the katas flush can wait on it or only start the child; then write witness (b): a stand-in lander holds one repo's lease, the flush waits for that repo (proved by forced ordering, not timing) and writes the other. If the child already takes the lease, the witness is a test over fleet.flush with a stand-in commit tool, and the finding goes on W3407.",
+      "evidence": "2026-12-31T11:42:39Z: 2026-12-31 READ at main 8d7133d51: the flush starts one detached mikemol-commit per repo (fleet.py flush, detach.start) through that repo's pinned tool; the lease is taken INSIDE each child, not by katas: commit_kata.py:1458-1469 claim_of, then block-until-held under the operator's W1696 ruling (no lease, no run: 'REFUSED, no commit lock'), and run_held at :1473 runs only once Held. So the old harm (2026-10-29: queue files committed with no lease) belongs to the tool that ran then; the katas side owes only that a flush never writes a repo itself and that one repo's held lease cannot stall another's start. The witness (b) at the katas layer is therefore: a stand-in commit tool for repo A that cannot finish until repo B's stand-in has run, so a flush that serialized on A would never start B; ordering forced by a file the second child writes and the first reads, bounded by RLIMIT_CPU or a no-progress witness, never a timer. Not built: the shell-wait inside a stand-in needs a no-sleep design first.",
+      "issued_at": "2026-12-31T11:42:13Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3407",
+      "last_worked": "2026-12-31T11:42:39Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5039",
+      "title": "--check-guards prints a gate line from the fleet read and a stack is unclear while any repo's gate state is unreadable",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "guardcheck",
+        "commit_kata"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "After W5032's fleet reader lands in the pinned install: guardcheck.verdicts adds a gate: line (every repo's live submissions by repo, or the unreadable ones named) and clear is false while one is unreadable; read the submitter's fleet at the moment of the check, so the four-repo in-gate read the host asks for is the lander's own.",
+      "evidence": "",
+      "issued_at": "2026-12-31T12:13:57Z",
+      "minted_during": "interrupt",
+      "caused_by": "W5032",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5040",
+      "title": "mikemol-scratch checkpoint runs at every mikemol-commit submit and at --tick-open, for each open scratch worktree of the repo",
+      "status": "ready",
+      "enables": [
+        "W1674"
+      ],
+      "touches": [
+        "scratch"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Slice 1 built (scratch.checkpoint and the checkpoint verb): add the call at the submit and --tick-open sites, with the repo's worktrees listed from git worktree list, test first.",
+      "evidence": "",
+      "issued_at": "2026-12-31T12:43:29Z",
+      "minted_during": "interrupt",
+      "caused_by": "W1674",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5041",
+      "title": "The pre-commit's mdstruct heading check runs from a content-addressed build, so the gate of a change to mdstruct's calls exercises them",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "mdstruct",
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "W4282 (procrun.capture in mdstruct pandoc.py) passed its gate, then refused stack X's README edit (invocation 3c90b689) because the check imports mdstruct/.venv, a working-tree venv a landing does not rebuild. Run mdstruct from a bazel target or the pinned install, and plant a stack that moves a procrun call mdstruct uses: it must be refused at its own gate.",
+      "evidence": "2026-12-31T14:04:16Z: 2026-12-31 measured and repaired for mdstruct only: mdstruct/.venv held a non-editable procrun whose capture() lacked input_text (source has it since 9b0c3f7aa), so the pre-commit heading check raised TypeError (invocation 3c90b689-2fd4-4ebe-9616-b6b4bafa3e69, refusing stack X's katas/README.md). mdstruct/uv.lock names procrun and pathwalk by directory; uv sync --frozen in mdstruct/ rebuilt those two and mdstruct, and the probe then read input_text. CENSUS TO DO (host's addition): every dist venv a check runs from, one row each with (a) the interpreter version, since mdstruct's runs under python3.13 below the 3.14 floor, and (b) each sibling copy's signature against the source, since a working-tree venv is rebuilt by nobody on a landing.",
+      "issued_at": "2026-12-31T14:03:21Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4282",
+      "last_worked": "2026-12-31T14:04:16Z",
       "ticks_blocked": 0
     }
   ],
