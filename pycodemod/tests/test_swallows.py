@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pycodemod import swallows as sw
 
 if TYPE_CHECKING:
@@ -69,37 +71,35 @@ def _rows(tmp_path: Path) -> list[tuple[int, str, str, bool]]:
 
 def test_every_kind_and_every_silent_exit_is_found(tmp_path: Path) -> None:
     """⚑⚑ A tuple holding `Exception` is broad; a dotted BaseException is base; five exits."""
-    assert [(line, kind, exit_) for line, kind, exit_, _ in _rows(tmp_path)] == [
-        (6, "narrow", "continue"),
-        (10, "broad", "pass"),
-        (14, "broad", "return"),
-        (19, "base", "return"),
-        (24, "bare-except", "break"),
-    ]
+    That([(line, kind, exit_) for line, kind, exit_, _ in _rows(tmp_path)]).equals(
+        [
+            (6, "narrow", "continue"),
+            (10, "broad", "pass"),
+            (14, "broad", "return"),
+            (19, "base", "return"),
+            (24, "bare-except", "break"),
+        ]
+    )
 
 
 def test_feeds_is_a_later_read_in_the_same_scope(tmp_path: Path) -> None:
     """⚑⚑ An accumulator and a later-read target feed; output, scaffolding, other scopes do not."""
-    assert [(line, feeds) for line, _, _, feeds in _rows(tmp_path)] == [
-        (6, True),
-        (10, False),
-        (14, True),
-        (19, False),
-        (24, False),
-    ]
+    That([(line, feeds) for line, _, _, feeds in _rows(tmp_path)]).equals(
+        [(6, True), (10, False), (14, True), (19, False), (24, False)]
+    )
 
 
 def test_a_handler_that_does_anything_else_is_not_a_swallow(tmp_path: Path) -> None:
     """`log(); pass` accounts for the failure: that module-level handler is not reported."""
     lines = [line for line, _, _, _ in _rows(tmp_path)]
-    assert _ACCOUNTED_LINE not in lines
+    Having(lines).lacks(_ACCOUNTED_LINE)
 
 
 def test_an_except_star_handler_is_read(tmp_path: Path) -> None:
     """An exception-group handler discards as silently as a plain one."""
     path = _write(tmp_path, "g.py", "try:\n    pass\nexcept* ValueError:\n    pass\n")
     got = sw.swallows([path])
-    assert [(r.line, r.kind, r.exit) for r in got.rows] == [(3, "narrow", "pass")]
+    That([(r.line, r.kind, r.exit) for r in got.rows]).equals([(3, "narrow", "pass")])
 
 
 def test_the_census_reports_every_file_it_could_not_read(tmp_path: Path) -> None:
@@ -109,9 +109,7 @@ def test_the_census_reports_every_file_it_could_not_read(tmp_path: Path) -> None
     bad = _write(tmp_path, "bad.py", "def (:\n")
     missing = str(tmp_path / "absent.py")
     got = sw.swallows([str(latin), bad, missing])
-    assert [(s.path, s.why) for s in got.skipped] == [
-        (str(latin), "undecodable"),
-        (bad, "unparseable"),
-        (missing, "unreadable"),
-    ]
-    assert got.rows == []
+    That([(s.path, s.why) for s in got.skipped]).equals(
+        [(str(latin), "undecodable"), (bad, "unparseable"), (missing, "unreadable")]
+    )
+    That(got.rows).equals([])

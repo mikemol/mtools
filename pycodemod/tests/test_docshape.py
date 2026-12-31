@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import ast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.pycodemod import docshape
 
 _NARROW = 60
@@ -40,14 +42,14 @@ def _split(source: str) -> str:
 
     """
     planned = docshape.plan(source)
-    assert _words(planned.text) == _words(source)
+    That(_words(planned.text)).equals(_words(source))
     return planned.text
 
 
 def test_a_two_line_paragraph_splits_at_its_first_sentence_end() -> None:
     """The summary takes the first sentence; the rest follows a blank line."""
     source = 'def f() -> None:\n    """Do the thing here.\n    Then the other thing too.\n    """\n'
-    assert _split(source) == (
+    That(_split(source)).equals(
         'def f() -> None:\n    """Do the thing here.\n\n    Then the other thing too.\n    """\n'
     )
 
@@ -55,19 +57,19 @@ def test_a_two_line_paragraph_splits_at_its_first_sentence_end() -> None:
 def test_a_summary_on_the_second_line_is_split_in_place() -> None:
     """A docstring that opens with a bare quote keeps its opening line."""
     source = 'def f() -> None:\n    """\n    One. Two\n    three.\n    """\n'
-    assert _split(source) == 'def f() -> None:\n    """\n    One.\n\n    Two three.\n    """\n'
+    That(_split(source)).equals('def f() -> None:\n    """\n    One.\n\n    Two three.\n    """\n')
 
 
 def test_a_closing_quote_after_the_last_word_stays_there() -> None:
     """The remainder's last line takes the closing quote when the paragraph ended the docstring."""
     source = 'def f() -> None:\n    """First.\n    Second."""\n'
-    assert _split(source) == 'def f() -> None:\n    """First.\n\n    Second."""\n'
+    That(_split(source)).equals('def f() -> None:\n    """First.\n\n    Second."""\n')
 
 
 def test_later_paragraphs_are_untouched() -> None:
     """Only the first paragraph changes; what follows the blank line is byte-for-byte."""
     source = 'def f() -> None:\n    """A. B\n    c.\n\n    Returns:\n        nothing.\n\n    """\n'
-    assert _split(source).endswith(_TAIL + "\n")
+    needed(_split(source).endswith(_TAIL + "\n"))
 
 
 def test_a_correct_docstring_is_left_alone_and_nothing_is_counted() -> None:
@@ -77,7 +79,7 @@ def test_a_correct_docstring_is_left_alone_and_nothing_is_counted() -> None:
         'def g() -> None:\n    """One."""\n'
     )
     planned = docshape.plan(source)
-    assert (planned.text, planned.changes, planned.worklist) == (source, 0, ())
+    That((planned.text, planned.changes, planned.worklist)).equals((source, 0, ()))
 
 
 def test_the_remainder_is_wrapped_at_the_width() -> None:
@@ -85,18 +87,18 @@ def test_the_remainder_is_wrapped_at_the_width() -> None:
     words = " ".join(["word"] * 40)
     source = f'def f() -> None:\n    """Head.\n    {words}\n    """\n'
     planned = docshape.plan(source, _NARROW)
-    assert planned.changes == 1
-    assert all(len(line) <= _NARROW for line in planned.text.splitlines())
-    assert _words(planned.text) == _words(source)
+    That(planned.changes).equals(1)
+    needed(all(len(line) <= _NARROW for line in planned.text.splitlines()))
+    That(_words(planned.text)).equals(_words(source))
 
 
 def test_a_backslash_refuses_the_paragraph() -> None:
     """Joining lines around a backslash could change meaning, so it is a worklist row."""
     source = 'def f() -> None:\n    """Head \\\n    tail. More.\n    """\n'
     planned = docshape.plan(source)
-    assert (planned.text, planned.changes) == (source, 0)
-    assert planned.worklist[0][1] == "f"
-    assert "backslash" in planned.worklist[0][2]
+    That((planned.text, planned.changes)).equals((source, 0))
+    That(planned.worklist[0][1]).equals("f")
+    Having(planned.worklist[0][2]).contains("backslash")
 
 
 def test_an_indented_or_bulleted_continuation_refuses() -> None:
@@ -105,16 +107,16 @@ def test_an_indented_or_bulleted_continuation_refuses() -> None:
     indented = 'def g() -> None:\n    """Head line\n        code here\n    """\n'
     for source in (bullet, indented):
         planned = docshape.plan(source)
-        assert (planned.text, planned.changes) == (source, 0)
-        assert "indented or opens a bullet" in planned.worklist[0][2]
+        That((planned.text, planned.changes)).equals((source, 0))
+        Having(planned.worklist[0][2]).contains("indented or opens a bullet")
 
 
 def test_a_paragraph_with_no_split_point_is_a_worklist_row() -> None:
     """One sentence over two lines, with no colon, has nowhere to split."""
     source = 'def f() -> None:\n    """A single sentence\n    over two lines.\n    """\n'
     planned = docshape.plan(source)
-    assert (planned.text, planned.changes) == (source, 0)
-    assert "no sentence end" in planned.worklist[0][2]
+    That((planned.text, planned.changes)).equals((source, 0))
+    Having(planned.worklist[0][2]).contains("no sentence end")
 
 
 def test_a_colon_is_the_fallback_split_point_and_a_dash_is_not() -> None:
@@ -122,8 +124,8 @@ def test_a_colon_is_the_fallback_split_point_and_a_dash_is_not() -> None:
     dash = 'def f() -> None:\n    """Name - what it does\n    and more.\n    """\n'
     colon = 'def g() -> None:\n    """Name: what it does\n    and more.\n    """\n'
     split_colon = 'def g() -> None:\n    """Name:\n\n    what it does and more.\n    """\n'
-    assert _split(colon) == split_colon
-    assert docshape.plan(dash).changes == 0
+    That(_split(colon)).equals(split_colon)
+    That(docshape.plan(dash).changes).equals(0)
 
 
 def test_a_summary_wider_than_the_width_is_refused() -> None:
@@ -131,8 +133,8 @@ def test_a_summary_wider_than_the_width_is_refused() -> None:
     sentence = " ".join(["long"] * 30) + "."
     source = f'def f() -> None:\n    """{sentence}\n    More text.\n    """\n'
     planned = docshape.plan(source, _NARROW)
-    assert (planned.text, planned.changes) == (source, 0)
-    assert "over" in planned.worklist[0][2]
+    That((planned.text, planned.changes)).equals((source, 0))
+    Having(planned.worklist[0][2]).contains("over")
 
 
 def test_methods_classes_and_the_module_are_all_planned_bottom_up() -> None:
@@ -143,9 +145,9 @@ def test_methods_classes_and_the_module_are_all_planned_bottom_up() -> None:
         '    def m(self) -> None:\n        """Method head.\n        More method.\n        """\n'
     )
     planned = docshape.plan(source)
-    assert planned.changes == _DOCSTRINGS_IN_THE_FILE
-    assert _words(planned.text) == _words(source)
-    assert planned.text.count("\n\n") > source.count("\n\n")
+    That(planned.changes).equals(_DOCSTRINGS_IN_THE_FILE)
+    That(_words(planned.text)).equals(_words(source))
+    holds(planned.text.count("\n\n") > source.count("\n\n"))
 
 
 def test_a_second_pass_changes_nothing() -> None:
@@ -153,20 +155,18 @@ def test_a_second_pass_changes_nothing() -> None:
     source = 'def f() -> None:\n    """Head.\n    Tail words.\n    """\n'
     once = docshape.plan(source).text
     again = docshape.plan(once)
-    assert (again.text, again.changes) == (once, 0)
+    That((again.text, again.changes)).equals((once, 0))
 
 
 def test_a_file_that_does_not_parse_is_returned_with_a_row() -> None:
     """A syntax error is a worklist row, never a traceback."""
     planned = docshape.plan("def (:\n")
-    assert (planned.text, planned.changes, planned.worklist) == (
-        "def (:\n",
-        0,
-        ((0, "<file>", "does not parse"),),
+    That((planned.text, planned.changes, planned.worklist)).equals(
+        ("def (:\n", 0, ((0, "<file>", "does not parse"),))
     )
 
 
 def test_a_raw_prefix_and_single_quotes_are_kept() -> None:
     """The opening prefix and quote style are carried through unchanged."""
     source = "def f() -> None:\n    r'''Head.\n    Tail.\n    '''\n"
-    assert _split(source) == "def f() -> None:\n    r'''Head.\n\n    Tail.\n    '''\n"
+    That(_split(source)).equals("def f() -> None:\n    r'''Head.\n\n    Tail.\n    '''\n")

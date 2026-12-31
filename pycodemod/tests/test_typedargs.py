@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import libcst as cst
+from mikemol.expect import Having, That, holds, instance
 
 from mikemol.pycodemod import typedargs
 
@@ -67,22 +68,22 @@ def _function(body: str) -> str:
 
 def _field(expression: str) -> typedargs.Field | str:
     call = cst.parse_expression(expression)
-    assert isinstance(call, cst.Call)
+    call = instance(call, cst.Call)
     return typedargs.field_of(call)
 
 
 def test_a_parser_in_one_function_gets_a_typed_namespace() -> None:
     """⚑ Class above the function, `namespace=` on parse_args, the cast and its import gone."""
     got = typedargs.plan(SOURCE)
-    assert got.text == TYPED
-    assert got.parsers == 1
-    assert got.refusals == []
+    That(got.text).equals(TYPED)
+    That(got.parsers).equals(1)
+    That(got.refusals).equals([])
 
 
 def test_parse_args_with_no_arguments_gets_the_keyword_alone() -> None:
     """⚑ `parse_args()` becomes `parse_args(namespace=...)`, with no stray comma."""
     got = typedargs.plan(_function('parser.add_argument("--x")\nargs = parser.parse_args()'))
-    assert "args = parser.parse_args(namespace=MainArgs())" in got.text
+    Having(got.text).contains("args = parser.parse_args(namespace=MainArgs())")
 
 
 def test_each_add_argument_shape_declares_its_type() -> None:
@@ -104,8 +105,8 @@ def test_each_add_argument_shape_declares_its_type() -> None:
     }
     for expression, want in cases.items():
         got = _field(expression)
-        assert isinstance(got, typedargs.Field), (expression, got)
-        assert got.annotation == want, (expression, got.annotation, want)
+        got = instance(got, typedargs.Field, str((expression, got)))
+        That(got.annotation).equals(want, str((expression, got.annotation, want)))
 
 
 def test_the_destination_follows_argparse_naming() -> None:
@@ -118,8 +119,8 @@ def test_the_destination_follows_argparse_naming() -> None:
     }
     for expression, want in cases.items():
         got = _field(expression)
-        assert isinstance(got, typedargs.Field), (expression, got)
-        assert got.dest == want, (expression, got.dest, want)
+        got = instance(got, typedargs.Field, str((expression, got)))
+        That(got.dest).equals(want, str((expression, got.dest, want)))
 
 
 def test_what_cannot_be_derived_is_refused_with_its_reason() -> None:
@@ -132,8 +133,8 @@ def test_what_cannot_be_derived_is_refused_with_its_reason() -> None:
     }
     for expression, why in cases.items():
         got = _field(expression)
-        assert isinstance(got, str), (expression, got)
-        assert why in got, (expression, got)
+        got = instance(got, str, str((expression, got)))
+        Having(got).contains(why, str((expression, got)))
 
 
 def test_a_parser_used_beyond_add_argument_and_parse_args_is_refused() -> None:
@@ -141,19 +142,19 @@ def test_a_parser_used_beyond_add_argument_and_parse_args_is_refused() -> None:
     for extra in ("sub = parser.add_subparsers()", "parser.set_defaults(x=1)", "run(parser)"):
         src = _function(f'parser.add_argument("--x")\n{extra}\nargs = parser.parse_args()')
         got = typedargs.plan(src)
-        assert got.text == src, extra
-        assert got.parsers == 0, extra
-        assert [r.function for r in got.refusals] == ["main"], extra
-        assert "used beyond" in got.refusals[0].why, extra
+        That(got.text).equals(src, extra)
+        That(got.parsers).equals(0, extra)
+        That([r.function for r in got.refusals]).equals(["main"], extra)
+        Having(got.refusals[0].why).contains("used beyond", extra)
 
 
 def test_parser_error_calls_are_not_a_use_that_blocks_typing() -> None:
     """⚑ `parser.error(...)` exits and touches no field: nested in an `if`, it still types."""
     body = 'parser.add_argument("--x")\nargs = parser.parse_args()\n'
     got = typedargs.plan(_function(body + 'if not args.x:\n    parser.error("x")'))
-    assert got.parsers == 1
-    assert got.refusals == []
-    assert "namespace=MainArgs()" in got.text
+    That(got.parsers).equals(1)
+    That(got.refusals).equals([])
+    Having(got.text).contains("namespace=MainArgs()")
 
 
 def test_a_mutually_exclusive_group_contributes_its_fields() -> None:
@@ -166,10 +167,10 @@ def test_a_mutually_exclusive_group_contributes_its_fields() -> None:
         "args = parser.parse_args()"
     )
     got = typedargs.plan(_function(body))
-    assert got.parsers == 1
-    assert got.refusals == []
+    That(got.parsers).equals(1)
+    That(got.refusals).equals([])
     for field in ("a: bool", "b: int | None", "c: bool"):
-        assert field in got.text, field
+        Having(got.text).contains(field, field)
 
 
 def test_a_group_used_beyond_add_argument_is_refused() -> None:
@@ -181,8 +182,8 @@ def test_a_group_used_beyond_add_argument_is_refused() -> None:
         "args = parser.parse_args()"
     )
     got = typedargs.plan(_function(body))
-    assert got.parsers == 0
-    assert "group mode is used beyond add_argument" in got.refusals[0].why
+    That(got.parsers).equals(0)
+    Having(got.refusals[0].why).contains("group mode is used beyond add_argument")
 
 
 def test_other_unfit_shapes_are_refused_with_their_reason() -> None:
@@ -196,9 +197,9 @@ def test_other_unfit_shapes_are_refused_with_their_reason() -> None:
     for body, why in cases.items():
         src = _function(body)
         got = typedargs.plan(src)
-        assert got.text == src, body
-        assert len(got.refusals) == 1, (body, got.refusals)
-        assert why in got.refusals[0].why, (body, got.refusals[0].why)
+        That(got.text).equals(src, body)
+        That(len(got.refusals)).equals(1, str((body, got.refusals)))
+        Having(got.refusals[0].why).contains(why, str((body, got.refusals[0].why)))
 
 
 def test_a_module_that_cannot_take_the_class_is_refused() -> None:
@@ -208,50 +209,50 @@ def test_a_module_that_cannot_take_the_class_is_refused() -> None:
     taken = _function(body).replace("\n\ndef main", "\n\nclass MainArgs:\n    pass\n\n\ndef main")
     for src, why in ((no_future, "lacks `from __future__"), (taken, "already defines")):
         got = typedargs.plan(src)
-        assert got.text == src, why
-        assert why in got.refusals[0].why, (why, got.refusals)
+        That(got.text).equals(src, why)
+        Having(got.refusals[0].why).contains(why, str((why, got.refusals)))
 
 
 def test_running_it_again_is_a_no_op() -> None:
     """⚑ A parser that already has a namespace is not a refusal and not an edit."""
     again = typedargs.plan(TYPED)
-    assert again.text == TYPED
-    assert again.parsers == 0
-    assert again.refusals == []
+    That(again.text).equals(TYPED)
+    That(again.parsers).equals(0)
+    That(again.refusals).equals([])
 
 
 def test_a_file_without_a_parser_is_left_alone() -> None:
     """⚑ Nothing to do is not a refusal."""
     src = "def f() -> int:\n    return 1\n"
     got = typedargs.plan(src)
-    assert got.text == src
-    assert got.parsers == 0
-    assert got.refusals == []
+    That(got.text).equals(src)
+    That(got.parsers).equals(0)
+    That(got.refusals).equals([])
 
 
 def test_a_file_that_does_not_parse_is_refused_whole() -> None:
     """⚑ A syntax error is reported at line 0 and the text is returned unchanged."""
     got = typedargs.plan("def f(:\n")
-    assert got.text == "def f(:\n"
-    assert got.refusals[0].line == 0
-    assert "does not parse" in got.refusals[0].why
+    That(got.text).equals("def f(:\n")
+    That(got.refusals[0].line).equals(0)
+    Having(got.refusals[0].why).contains("does not parse")
 
 
 def test_the_class_goes_above_a_decorator() -> None:
     """⚑ The function's start is its first decorator, so the class never splits them."""
     src = SOURCE.replace("def main", "@decorate\ndef main")
     got = typedargs.plan(src)
-    assert got.parsers == 1
-    assert got.text.index("class MainArgs") < got.text.index("@decorate")
+    That(got.parsers).equals(1)
+    holds(got.text.index("class MainArgs") < got.text.index("@decorate"))
 
 
 def test_a_cast_to_another_type_and_its_import_stay() -> None:
     """⚑ Only a cast equal to the declared type is dropped; `cast` stays imported for the rest."""
     src = SOURCE.replace('cast("Path | None", args.out)', 'cast("str", args.count)')
     got = typedargs.plan(src)
-    assert 'cast("str", args.count)' in got.text
-    assert "from typing import cast" in got.text
-    assert got.parsers == 1
+    Having(got.text).contains('cast("str", args.count)')
+    Having(got.text).contains("from typing import cast")
+    That(got.parsers).equals(1)
 
 
 def test_two_functions_each_get_their_own_class() -> None:
@@ -259,6 +260,6 @@ def test_two_functions_each_get_their_own_class() -> None:
     second = SOURCE.split("\n\n\n", 1)[1].replace("def main", "def other")
     src = SOURCE + "\n\n" + second
     got = typedargs.plan(src)
-    assert got.parsers == TWO
-    assert "class MainArgs" in got.text
-    assert "class OtherArgs" in got.text
+    That(got.parsers).equals(TWO)
+    Having(got.text).contains("class MainArgs")
+    Having(got.text).contains("class OtherArgs")

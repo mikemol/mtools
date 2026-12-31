@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pycodemod import aliases as al
 
@@ -61,15 +62,17 @@ def test_each_import_is_graded_by_form(tmp_path: Path) -> None:
 
     `import pkg.sub` binds `pkg`, not `pkg.sub`; the package directory is a local head.
     """
-    assert _rows(tmp_path)[:7] == [
-        (1, "BARE", "helper", ("helper",), "module"),
-        (2, "AS-MOD", "helper", ("h",), "module"),
-        (3, "FROM", "helper", ("a", "b"), "module"),
-        (4, "FROM-AS", "helper", ("a as z",), "module"),
-        (5, "FROM-STAR", "helper", ("*",), "module"),
-        (6, "RELATIVE", ".", ("x",), "module"),
-        (8, "BARE", "pkg.sub", ("pkg",), "module"),
-    ]
+    That(_rows(tmp_path)[:7]).equals(
+        [
+            (1, "BARE", "helper", ("helper",), "module"),
+            (2, "AS-MOD", "helper", ("h",), "module"),
+            (3, "FROM", "helper", ("a", "b"), "module"),
+            (4, "FROM-AS", "helper", ("a as z",), "module"),
+            (5, "FROM-STAR", "helper", ("*",), "module"),
+            (6, "RELATIVE", ".", ("x",), "module"),
+            (8, "BARE", "pkg.sub", ("pkg",), "module"),
+        ]
+    )
 
 
 def test_scope_is_the_innermost_def_or_class(tmp_path: Path) -> None:
@@ -77,46 +80,39 @@ def test_scope_is_the_innermost_def_or_class(tmp_path: Path) -> None:
 
     The origin marked only defs, so a class-body import read `module`.
     """
-    assert [(r[0], r[4]) for r in _rows(tmp_path)[7:]] == [
-        (12, "func"),
-        (16, "func"),
-        (20, "class"),
-        (23, "func"),
-    ]
+    That([(r[0], r[4]) for r in _rows(tmp_path)[7:]]).equals(
+        [(12, "func"), (16, "func"), (20, "class"), (23, "func")]
+    )
 
 
 def test_foreign_modules_are_left_out_unless_asked(tmp_path: Path) -> None:
     """`import json` is foreign by default and reported with local_only off."""
-    assert "json" not in [r[2] for r in _rows(tmp_path)]
-    assert "json" in [r[2] for r in _rows(tmp_path, local_only=False)]
+    Having([r[2] for r in _rows(tmp_path)]).lacks("json")
+    Having([r[2] for r in _rows(tmp_path, local_only=False)]).contains("json")
 
 
 def test_the_caller_can_add_local_heads(tmp_path: Path) -> None:
     """A head the neighbourhood cannot see, such as a namespace package, is the caller's to add."""
     path = tmp_path / "t.py"
     path.write_text("from mikemol.pycodemod import sites\n", encoding="utf-8")
-    assert al.aliases([str(path)]).rows == []
+    That(al.aliases([str(path)]).rows).equals([])
     got = al.aliases([str(path)], extra_local=["mikemol"]).rows
-    assert [(r.form, r.module) for r in got] == [("FROM", "mikemol.pycodemod")]
+    That([(r.form, r.module) for r in got]).equals([("FROM", "mikemol.pycodemod")])
 
 
 def test_violations_are_every_non_bare_form(tmp_path: Path) -> None:
     """Only BARE is compliant; everything else is a violation, wherever it sits."""
     got = al.aliases([_tree(tmp_path)])
-    assert {r.form for r in got.violations()} == {
-        "AS-MOD",
-        "FROM",
-        "FROM-AS",
-        "FROM-STAR",
-        "RELATIVE",
-    }
+    That({r.form for r in got.violations()}).equals(
+        {"AS-MOD", "FROM", "FROM-AS", "FROM-STAR", "RELATIVE"}
+    )
 
 
 def test_siblings_are_the_py_files_beside_a_path(tmp_path: Path) -> None:
     """The neighbourhood is the `.py` files in the same directory; a missing one lists nothing."""
     tool = _tree(tmp_path)
-    assert sorted(p.name for p in al.sibling_modules(tool)) == ["helper.py", "tool.py"]
-    assert al.sibling_modules(str(tmp_path / "gone" / "x.py")) == []
+    That(sorted(p.name for p in al.sibling_modules(tool))).equals(["helper.py", "tool.py"])
+    That(al.sibling_modules(str(tmp_path / "gone" / "x.py"))).equals([])
 
 
 @pytest.mark.parametrize(
@@ -134,4 +130,4 @@ def test_an_unread_file_is_reported(tmp_path: Path, content: bytes | None, why: 
         path.write_bytes(content)
     got = al.aliases([str(path)])
     whys: list[str] = [s.why for s in got.skipped]
-    assert (len(got.rows), whys) == (0, [why])
+    That((len(got.rows), whys)).equals((0, [why]))

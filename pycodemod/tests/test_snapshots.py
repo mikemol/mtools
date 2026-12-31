@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pycodemod import snapshots as sn
 from mikemol.pycodemod import storeflow as sf
 from mikemol.pycodemod.core import Skip
@@ -81,52 +83,51 @@ def _write(tmp_path: Path, text: str, name: str = "case.py") -> str:
 def test_two_reads_in_one_expression_is_composed(tmp_path: Path) -> None:
     """Two round trips in one returned tuple are a composed site with two trips."""
     rows = sn.snapshot_sites([_write(tmp_path, _SRC)], _VOCAB).rows
-    assert [(r.fn, r.kind, r.trips) for r in rows if r.fn == "four_snapshots"] == [
-        ("four_snapshots", "composed", 2),
-        ("four_snapshots", "sequential", 2),
-    ]
+    That([(r.fn, r.kind, r.trips) for r in rows if r.fn == "four_snapshots"]).equals(
+        [("four_snapshots", "composed", 2), ("four_snapshots", "sequential", 2)]
+    )
 
 
 def test_a_chained_fetch_is_one_trip(tmp_path: Path) -> None:
     """`execute(...).fetchall()` is one round trip, so it is not composed."""
-    assert ("one_trip", "composed") not in _keys(_write(tmp_path, _SRC))
+    Having(_keys(_write(tmp_path, _SRC))).lacks(("one_trip", "composed"))
 
 
 def test_a_conditional_between_two_spellings_is_one_trip(tmp_path: Path) -> None:
     """An `IfExp` runs one branch, so its branches are maxed rather than summed."""
-    assert ("branch_is_one_trip", "composed") not in _keys(_write(tmp_path, _SRC))
+    Having(_keys(_write(tmp_path, _SRC))).lacks(("branch_is_one_trip", "composed"))
 
 
 def test_a_read_inside_a_comprehension_is_iterated(tmp_path: Path) -> None:
     """One call site run per key is its own kind, not composed."""
     keys = _keys(_write(tmp_path, _SRC))
-    assert ("per_key", "iterated") in keys
-    assert ("per_key", "composed") not in keys
+    Having(keys).contains(("per_key", "iterated"))
+    Having(keys).lacks(("per_key", "composed"))
 
 
 def test_a_per_item_loop_read_is_not_composed(tmp_path: Path) -> None:
     """A loop reading once per item is correct and is not reported as composed."""
-    assert ("loop_is_fine", "composed") not in _keys(_write(tmp_path, _SRC))
+    Having(_keys(_write(tmp_path, _SRC))).lacks(("loop_is_fine", "composed"))
 
 
 def test_two_reads_in_different_statements_are_a_sequential_signal(tmp_path: Path) -> None:
     """Authored fresh: separate statements are sequential, never composed."""
-    assert _keys(_write(tmp_path, _SEQUENTIAL)) == {("f", "sequential")}
+    That(_keys(_write(tmp_path, _SEQUENTIAL))).equals({("f", "sequential")})
 
 
 def test_a_read_in_a_nested_def_is_not_attributed_to_the_outer_function(tmp_path: Path) -> None:
     """Authored fresh: only direct reads count towards the outer function's sequential."""
-    assert _keys(_write(tmp_path, _NESTED)) == set()
+    That(_keys(_write(tmp_path, _NESTED))).equals(set())
 
 
 def test_a_branch_condition_is_an_evaluation_point_of_its_own(tmp_path: Path) -> None:
     """Authored fresh: two reads in an `if` test compose."""
-    assert ("f", "composed") in _keys(_write(tmp_path, _CONDITION))
+    Having(_keys(_write(tmp_path, _CONDITION))).contains(("f", "composed"))
 
 
 def test_the_vocabulary_is_an_operand_and_empty_recognises_nothing(tmp_path: Path) -> None:
     """Authored fresh: no default vocabulary, so the fixture reports nothing."""
-    assert sn.snapshot_sites([_write(tmp_path, _SRC)], _EMPTY).rows == []
+    That(sn.snapshot_sites([_write(tmp_path, _SRC)], _EMPTY).rows).equals([])
 
 
 def test_an_unreadable_or_unparseable_file_is_returned_as_a_skip(tmp_path: Path) -> None:
@@ -134,15 +135,14 @@ def test_an_unreadable_or_unparseable_file_is_returned_as_a_skip(tmp_path: Path)
     bad = _write(tmp_path, "def (:\n", "bad.py")
     missing = str(tmp_path / "missing.py")
     result = sn.snapshot_sites([bad, missing], _VOCAB)
-    assert result.rows == []
-    assert result.skipped == [
-        Skip(bad, "unparseable", "SyntaxError"),
-        Skip(missing, "unreadable", "FileNotFoundError"),
-    ]
+    That(result.rows).equals([])
+    That(result.skipped).equals(
+        [Skip(bad, "unparseable", "SyntaxError"), Skip(missing, "unreadable", "FileNotFoundError")]
+    )
 
 
 def test_rows_are_ordered_by_kind(tmp_path: Path) -> None:
     """Authored fresh: composed sorts before iterated."""
     kinds = [r.kind for r in sn.snapshot_sites([_write(tmp_path, _SRC)], _VOCAB).rows]
-    assert kinds == sorted(kinds)
-    assert kinds[0] == "composed"
+    That(kinds).equals(sorted(kinds))
+    That(kinds[0]).equals("composed")

@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pycodemod.cli_annotate import AnnotateFlags, print_annotate
 
 if TYPE_CHECKING:
@@ -45,10 +47,10 @@ def test_a_dry_run_writes_nothing_and_write_lands_the_improvement(tmp_path: Path
     target = tmp_path / "mod.py"
     target.write_text(SOURCE, encoding="utf-8")
     seen = _seen(tmp_path, str(target), "int")
-    assert print_annotate([str(target)], _flags(tmp_path, seen, write=False), _run) == 0
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert print_annotate([str(target)], _flags(tmp_path, seen, write=True), _run) == 0
-    assert "x: int" in target.read_text(encoding="utf-8")
+    That(print_annotate([str(target)], _flags(tmp_path, seen, write=False), _run)).equals(0)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    That(print_annotate([str(target)], _flags(tmp_path, seen, write=True), _run)).equals(0)
+    Having(target.read_text(encoding="utf-8")).contains("x: int")
 
 
 def test_a_file_whose_count_does_not_fall_is_never_touched(tmp_path: Path) -> None:
@@ -56,8 +58,8 @@ def test_a_file_whose_count_does_not_fall_is_never_touched(tmp_path: Path) -> No
     target = tmp_path / "mod.py"
     target.write_text(SOURCE, encoding="utf-8")
     seen = _seen(tmp_path, str(target), "str")
-    assert print_annotate([str(target)], _flags(tmp_path, seen, write=True), _run) == WORKLIST
-    assert target.read_text(encoding="utf-8") == SOURCE
+    That(print_annotate([str(target)], _flags(tmp_path, seen, write=True), _run)).equals(WORKLIST)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
 
 
 def test_observations_that_cannot_be_read_are_exit_two(tmp_path: Path) -> None:
@@ -65,7 +67,7 @@ def test_observations_that_cannot_be_read_are_exit_two(tmp_path: Path) -> None:
     target = tmp_path / "mod.py"
     target.write_text(SOURCE, encoding="utf-8")
     gone = tmp_path / "gone.json"
-    assert print_annotate([str(target)], _flags(tmp_path, gone, write=True), _run) == UNREAD
+    That(print_annotate([str(target)], _flags(tmp_path, gone, write=True), _run)).equals(UNREAD)
     listing = tmp_path / "list.json"
     listing.write_text("[]", encoding="utf-8")
-    assert print_annotate([str(target)], _flags(tmp_path, listing, write=True), _run) == UNREAD
+    That(print_annotate([str(target)], _flags(tmp_path, listing, write=True), _run)).equals(UNREAD)

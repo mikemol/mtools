@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pycodemod import cli
 
@@ -36,8 +37,8 @@ def test_a_missing_file_inside_the_project_is_an_error_row_for_each_file_mode(
 ) -> None:
     """The handler runs, the judge cannot read the file, and the mode says so and exits 2."""
     code = cli.main([*mode, "--root", str(tmp_path), str(tmp_path / "absent.py")])
-    assert code == _TWO
-    assert f"{mode[0]} error" in capsys.readouterr().out
+    That(code).equals(_TWO)
+    Having(capsys.readouterr().out).contains(f"{mode[0]} error")
 
 
 @pytest.mark.parametrize("mode", _TREE_MODES)
@@ -45,8 +46,8 @@ def test_a_project_without_a_venv_is_skipped_by_each_tree_mode(
     mode: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The tree handler gets the root whole, finds no venv, names the skip and exits clean."""
-    assert cli.main([mode, str(tmp_path)]) == 0
-    assert "skipped" in capsys.readouterr().out
+    That(cli.main([mode, str(tmp_path)])).equals(0)
+    Having(capsys.readouterr().out).contains("skipped")
 
 
 def test_annotate_reaches_its_handler_and_refuses_a_file_outside_the_project(
@@ -58,18 +59,18 @@ def test_annotate_reaches_its_handler_and_refuses_a_file_outside_the_project(
     root = tmp_path / "proj"
     root.mkdir()
     argv = ["annotate", "--root", str(root), "--seen", str(seen), str(tmp_path / "outside.py")]
-    assert cli.main(argv) == _TWO
+    That(cli.main(argv)).equals(_TWO)
     out = capsys.readouterr().out
-    assert "annotate error" in out
-    assert "not under" in out
+    Having(out).contains("annotate error")
+    Having(out).contains("not under")
 
 
 def test_by_path_runs_reaches_its_handler_and_reports_an_unread_file_as_a_broken_query(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The handler runs the scan; a file it cannot read is exit 1 and a banner, not no runs."""
-    assert cli.main(["by-path-runs", "--package", "pkg", str(tmp_path / "absent.sh")]) == 1
-    assert "INCOMPLETE SCAN" in capsys.readouterr().out
+    That(cli.main(["by-path-runs", "--package", "pkg", str(tmp_path / "absent.sh")])).equals(1)
+    Having(capsys.readouterr().out).contains("INCOMPLETE SCAN")
 
 
 def test_atomize_imports_reaches_its_handler_and_reports_an_unread_file_as_a_broken_query(
@@ -84,5 +85,5 @@ def test_atomize_imports_reaches_its_handler_and_reports_an_unread_file_as_a_bro
         str(tmp_path),
         str(tmp_path / "absent.py"),
     ]
-    assert cli.main(argv) == 1
-    assert "INCOMPLETE SCAN" in capsys.readouterr().out
+    That(cli.main(argv)).equals(1)
+    Having(capsys.readouterr().out).contains("INCOMPLETE SCAN")

@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pycodemod import deps
 
@@ -60,27 +61,29 @@ def test_each_import_gets_one_verdict(tmp_path: Path, monkeypatch: pytest.Monkey
     (site / "undeclared_pkg").mkdir(parents=True)
     (site / "undeclared_pkg" / "__init__.py").write_text("", encoding="utf-8")
     monkeypatch.syspath_prepend(str(site))
-    assert _verdicts(tmp_path) == {
-        "os": "STDLIB",
-        "libcst": "DECLARED",
-        "sqlalchemy": "DECLARED",
-        "pytest": "DECLARED",
-        "undeclared_pkg": "UNDECLARED",
-        "no_such_module_anywhere": "MISSING",
-        "helper": "FIRST-PARTY",
-    }
+    That(_verdicts(tmp_path)).equals(
+        {
+            "os": "STDLIB",
+            "libcst": "DECLARED",
+            "sqlalchemy": "DECLARED",
+            "pytest": "DECLARED",
+            "undeclared_pkg": "UNDECLARED",
+            "no_such_module_anywhere": "MISSING",
+            "helper": "FIRST-PARTY",
+        }
+    )
 
 
 def test_vendored_is_the_callers_path_fragment(tmp_path: Path) -> None:
     """⚑ A first-party module used under a caller-named vendored path is VENDORED."""
-    assert _verdicts(tmp_path, ("/vendor/",))["helper"] == "VENDORED"
+    That(_verdicts(tmp_path, ("/vendor/",))["helper"]).equals("VENDORED")
 
 
 def test_a_row_counts_files_and_names_one(tmp_path: Path) -> None:
     """Each row carries how many files import the module and the first of them."""
     paths, manifest = _tree(tmp_path)
     rows = {r.module: r for r in deps.import_census(paths, manifest).rows}
-    assert (rows["helper"].files, rows["helper"].example) == (2, min(paths[0], paths[2]))
+    That((rows["helper"].files, rows["helper"].example)).equals((2, min(paths[0], paths[2])))
 
 
 def test_the_declared_match_ignores_case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -94,7 +97,7 @@ def test_the_declared_match_ignores_case(tmp_path: Path, monkeypatch: pytest.Mon
     tool = tmp_path / "t.py"
     tool.write_text("import CapMod\n", encoding="utf-8")
     rows = deps.import_census([str(tool)], manifest).rows
-    assert [(r.module, r.verdict) for r in rows] == [("CapMod", "DECLARED")]
+    That([(r.module, r.verdict) for r in rows]).equals([("CapMod", "DECLARED")])
 
 
 @pytest.mark.parametrize("content", [None, "not = [valid toml", "\xff"])
@@ -125,4 +128,4 @@ def test_an_unread_file_is_reported(tmp_path: Path, content: bytes | None, why: 
         path.write_bytes(content)
     got = deps.import_census([str(path)], manifest)
     whys: list[str] = [s.why for s in got.skipped]
-    assert (got.rows, whys) == ([], [why])
+    That((got.rows, whys)).equals(([], [why]))

@@ -4,6 +4,8 @@
 
 import ast
 
+from mikemol.expect import That
+
 from mikemol.pycodemod import benchgrade
 
 _BEFORE = """
@@ -37,21 +39,17 @@ def e(x: int): ...
 def test_each_hand_annotation_is_graded_against_the_form_narrowing_names() -> None:
     """Exact, a named Protocol as exact, none for an operand, exact for Sized and Callable."""
     graded = benchgrade.grade(_BEFORE, _AFTER)
-    assert graded == {
-        "a.text": "exact",
-        "b.sink": "exact",
-        "c.n": "none",
-        "d.table": "exact",
-        "K.m.fn": "exact",
-    }
+    That(graded).equals(
+        {"a.text": "exact", "b.sink": "exact", "c.n": "none", "d.table": "exact", "K.m.fn": "exact"}
+    )
 
 
 def test_a_concrete_class_over_a_protocol_is_narrower_and_a_mismatch_differs() -> None:
     """`sink: str` beats the Protocol (narrower); `text: int` is not a str (differ)."""
     after = "def b(sink: str): ...\ndef a(text: int): ...\n"
     graded = benchgrade.grade(_BEFORE, after)
-    assert graded == {"b.sink": "narrower", "a.text": "differ"}
-    assert benchgrade.totals(graded) == {"exact": 0, "narrower": 1, "none": 0, "differ": 1}
+    That(graded).equals({"b.sink": "narrower", "a.text": "differ"})
+    That(benchgrade.totals(graded)).equals({"exact": 0, "narrower": 1, "none": 0, "differ": 1})
 
 
 def test_head_reads_subscripts_strings_and_attributes() -> None:
@@ -60,4 +58,4 @@ def test_head_reads_subscripts_strings_and_attributes() -> None:
         benchgrade.head(ast.parse(text, mode="eval").body)
         for text in ("NDArray[float]", '"Sink"', "np.ndarray", "3")
     ]
-    assert heads == ["NDArray", "Sink", "ndarray", ""]
+    That(heads).equals(["NDArray", "Sink", "ndarray", ""])

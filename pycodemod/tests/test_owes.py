@@ -13,6 +13,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, holds
 from mikemol.procrun.proc import capture
 
 from mikemol.pycodemod import owes
@@ -32,7 +33,7 @@ def _git(root: Path, *args: str) -> None:
     done = capture(
         ["git", "-c", "user.name=decoy", "-c", "user.email=decoy@invalid", *args], cwd=root
     )
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 @pytest.fixture()
@@ -74,15 +75,17 @@ def test_an_uncommitted_widening_owes_every_untouched_caller(decoy: Path) -> Non
     """
     _widen(decoy)
     got = owes.fix_owes_callers("load", owes.WORKING, _paths(decoy), str(decoy))
-    assert _names(got) == [
-        ("caller_a.py", 2, "call"),
-        ("caller_a.py", 1, "ref"),
-        ("caller_b.py", 2, "call"),
-        ("caller_b.py", 1, "ref"),
-        ("handoff.py", 1, "ref"),
-        ("handoff.py", 2, "ref"),
-    ]
-    assert (got.defs, got.defs_changed, got.covered) == (1, 1, 0)
+    That(_names(got)).equals(
+        [
+            ("caller_a.py", 2, "call"),
+            ("caller_a.py", 1, "ref"),
+            ("caller_b.py", 2, "call"),
+            ("caller_b.py", 1, "ref"),
+            ("handoff.py", 1, "ref"),
+            ("handoff.py", 2, "ref"),
+        ]
+    )
+    That((got.defs, got.defs_changed, got.covered)).equals((1, 1, 0))
 
 
 def test_a_caller_the_change_also_touched_is_covered_not_owed(decoy: Path) -> None:
@@ -92,8 +95,8 @@ def test_a_caller_the_change_also_touched_is_covered_not_owed(decoy: Path) -> No
         "from store import load\na, b, c, d = load(1)\n", encoding="utf-8"
     )
     got = owes.fix_owes_callers("load", owes.WORKING, _paths(decoy), str(decoy))
-    assert sorted({n for n, _l, _k in _names(got)}) == ["caller_b.py", "handoff.py"]
-    assert got.covered == len(["import", "call"])
+    That(sorted({n for n, _l, _k in _names(got)})).equals(["caller_b.py", "handoff.py"])
+    That(got.covered).equals(len(["import", "call"]))
 
 
 def test_a_committed_range_is_read_from_git(decoy: Path) -> None:
@@ -101,15 +104,17 @@ def test_a_committed_range_is_read_from_git(decoy: Path) -> None:
     _widen(decoy)
     _git(decoy, "commit", "-q", "-am", "widen")
     got = owes.fix_owes_callers("load", "HEAD~1", _paths(decoy), str(decoy))
-    assert sorted({n for n, _l, _k in _names(got)}) == ["caller_a.py", "caller_b.py", "handoff.py"]
-    assert got.change.desc == "git diff --name-only HEAD~1"
+    That(sorted({n for n, _l, _k in _names(got)})).equals(
+        ["caller_a.py", "caller_b.py", "handoff.py"]
+    )
+    That(got.change.desc).equals("git diff --name-only HEAD~1")
 
 
 def test_a_change_without_the_def_has_no_referent(decoy: Path) -> None:
     """Only caller_a edited: no def of the name is in the change, and defs_changed says so."""
     (decoy / "caller_a.py").write_text("from store import load\nload(9)\n", encoding="utf-8")
     got = owes.fix_owes_callers("load", owes.WORKING, _paths(decoy), str(decoy))
-    assert (got.defs, got.defs_changed) == (1, 0)
+    That((got.defs, got.defs_changed)).equals((1, 0))
 
 
 def test_a_bad_revision_raises_with_gits_words_not_an_empty_change(decoy: Path) -> None:
@@ -122,26 +127,26 @@ def test_a_revision_shaped_like_an_option_is_refused(decoy: Path) -> None:
     """A revision starting with a dash never reaches git, where it would be read as an option."""
     with pytest.raises(owes.GitRefusedError, match="as an option"):
         owes.changed_files("--output=x", str(decoy))
-    assert not (decoy / "x").exists()
+    holds(not (decoy / "x").exists())
 
 
 def test_a_clean_tree_is_an_empty_change_not_a_refusal(decoy: Path) -> None:
     """Nothing edited, WORKING: the change is empty, and no refusal is raised."""
     got = owes.changed_files(owes.WORKING, str(decoy))
-    assert got.files == frozenset()
+    That(got.files).equals(frozenset())
 
 
 def test_git_show_reads_a_path_at_the_revision(decoy: Path) -> None:
     """`git_show` returns a committed file's text at the revision, not the working copy's."""
     _widen(decoy)
     show = owes.git_show("HEAD", str(decoy))
-    assert show("store.py") == _FILES["store.py"]
+    That(show("store.py")).equals(_FILES["store.py"])
 
 
 def test_git_show_answers_none_for_a_path_the_revision_lacks(decoy: Path) -> None:
     """A path absent at a good revision is None: a new sibling, not a refusal."""
     show = owes.git_show("HEAD", str(decoy))
-    assert show("new_sibling.py") is None
+    That(show("new_sibling.py")).is_same(None)
 
 
 def test_git_show_refuses_a_bad_revision_up_front(decoy: Path) -> None:

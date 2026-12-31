@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import ast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.pycodemod import control_roster as cr
 from mikemol.pycodemod.storeflow import StoreVocab
 
@@ -36,24 +38,24 @@ def _expr(src: str) -> ast.expr:
 
 def test_all_eight_construct_groups_are_represented() -> None:
     """The roster is reported in eight groups a reader can subtract."""
-    assert len(cr.CONSTRUCT_GROUPS) == _GROUPS
+    That(len(cr.CONSTRUCT_GROUPS)).equals(_GROUPS)
 
 
 def test_the_roster_holds_thirty_six_constructs_with_no_duplicate() -> None:
     """AUTHORED: the headline count (the plan said 41; the origin's roster sums to 36)."""
-    assert len(cr.CONSTRUCTS) == _CONSTRUCTS
-    assert len(set(cr.CONSTRUCTS)) == _CONSTRUCTS
+    That(len(cr.CONSTRUCTS)).equals(_CONSTRUCTS)
+    That(len(set(cr.CONSTRUCTS))).equals(_CONSTRUCTS)
 
 
 def test_every_sql_form_key_names_a_roster_construct_and_a_declared_kind() -> None:
     """AUTHORED: a table key outside the roster is a form no census can ever emit."""
     constructs = {construct for construct, _kind in cr.SQL_FORM}
     kinds = {kind for _construct, kind in cr.SQL_FORM}
-    assert constructs <= set(cr.CONSTRUCTS)
-    assert kinds <= set(cr.CONTROL_KINDS)
-    assert set(cr.SQL_FORM_EXIT_ROW) == set(cr.EARLY_EXIT_CONSTRUCTS)
-    assert set(cr.EARLY_EXIT_CONSTRUCTS) <= set(cr.CONSTRUCTS)
-    assert set(cr.LOOP_CONSTRUCTS) <= set(cr.CONSTRUCTS)
+    holds(constructs <= set(cr.CONSTRUCTS))
+    holds(kinds <= set(cr.CONTROL_KINDS))
+    That(set(cr.SQL_FORM_EXIT_ROW)).equals(set(cr.EARLY_EXIT_CONSTRUCTS))
+    holds(set(cr.EARLY_EXIT_CONSTRUCTS) <= set(cr.CONSTRUCTS))
+    holds(set(cr.LOOP_CONSTRUCTS) <= set(cr.CONSTRUCTS))
 
 
 def test_an_unclassified_site_never_claims_a_relational_form() -> None:
@@ -63,14 +65,14 @@ def test_an_unclassified_site_never_claims_a_relational_form() -> None:
         for construct in cr.CONSTRUCTS
         for row in (True, False)
     }
-    assert forms == {"unknown"}
+    That(forms).equals({"unknown"})
 
 
 def test_an_early_break_over_rows_is_limit_one_exists() -> None:
     """The three early exits each carry a form when the loop iterates rows."""
-    assert cr.sql_form("break", "early-exit", loop_is_row=True) == "LIMIT 1 / EXISTS"
-    assert cr.sql_form("continue", "early-exit", loop_is_row=True) == "WHERE NOT (...)"
-    assert cr.sql_form("return-in-loop", "early-exit", loop_is_row=True) == "LIMIT 1"
+    That(cr.sql_form("break", "early-exit", loop_is_row=True)).equals("LIMIT 1 / EXISTS")
+    That(cr.sql_form("continue", "early-exit", loop_is_row=True)).equals("WHERE NOT (...)")
+    That(cr.sql_form("return-in-loop", "early-exit", loop_is_row=True)).equals("LIMIT 1")
 
 
 def test_an_early_exit_outside_a_row_loop_is_unknown() -> None:
@@ -79,38 +81,38 @@ def test_an_early_exit_outside_a_row_loop_is_unknown() -> None:
         cr.sql_form(construct, "early-exit", loop_is_row=False)
         for construct in cr.EARLY_EXIT_CONSTRUCTS
     }
-    assert forms == {"unknown"}
-    assert cr.sql_form("raise", "early-exit", loop_is_row=True) == "unknown"
+    That(forms).equals({"unknown"})
+    That(cr.sql_form("raise", "early-exit", loop_is_row=True)).equals("unknown")
 
 
 def test_external_and_mode_kinds_carry_their_fixed_forms_whatever_the_construct() -> None:
     """AUTHORED: those two kinds are decided by kind alone."""
     external = {cr.sql_form(c, "external", loop_is_row=False) for c in cr.CONSTRUCTS}
     mode = {cr.sql_form(c, "mode-branch", loop_is_row=True) for c in cr.CONSTRUCTS}
-    assert external == {cr.EXTERNAL_FORM}
-    assert mode == {cr.MODE_FORM}
+    That(external).equals({cr.EXTERNAL_FORM})
+    That(mode).equals({cr.MODE_FORM})
 
 
 def test_a_row_branch_and_a_row_iteration_take_their_table_forms() -> None:
     """A pair in the table gets its form; a pair outside it is unknown."""
-    assert cr.sql_form("if", "row-branch", loop_is_row=False) == "WHERE"
-    assert cr.sql_form("for", "row-iteration", loop_is_row=True).startswith("the SELECT itself")
-    assert cr.sql_form("if", "row-iteration", loop_is_row=True) == "unknown"
+    That(cr.sql_form("if", "row-branch", loop_is_row=False)).equals("WHERE")
+    needed(cr.sql_form("for", "row-iteration", loop_is_row=True).startswith("the SELECT itself"))
+    That(cr.sql_form("if", "row-iteration", loop_is_row=True)).equals("unknown")
 
 
 def test_the_python_boundary_keeps_os_environ_as_configuration() -> None:
     """AUTHORED: `os` is an external root, and `os.environ` is still configuration."""
     boundary = cr.PYTHON_BOUNDARY
-    assert "os" in boundary.roots
-    assert ("os", "environ") in boundary.mode_dotted
-    assert ("sys", "argv") in boundary.mode_dotted
-    assert "OSError" in boundary.exceptions
+    Having(boundary.roots).contains("os")
+    Having(boundary.mode_dotted).contains(("os", "environ"))
+    Having(boundary.mode_dotted).contains(("sys", "argv"))
+    Having(boundary.exceptions).contains("OSError")
 
 
 def test_content_addressing_is_not_an_external_root() -> None:
     """AUTHORED: external is a claim about reachability, not purity."""
-    assert not {"hashlib", "random", "uuid"} & cr.PYTHON_BOUNDARY.roots
-    assert {"open", "print"} <= cr.PYTHON_BOUNDARY.names
+    holds(not {"hashlib", "random", "uuid"} & cr.PYTHON_BOUNDARY.roots)
+    holds({"open", "print"} <= cr.PYTHON_BOUNDARY.names)
 
 
 def test_a_boundary_is_an_explicit_operand_that_can_be_empty() -> None:
@@ -123,28 +125,28 @@ def test_a_boundary_is_an_explicit_operand_that_can_be_empty() -> None:
         mode_dotted=frozenset(),
         mode_names=frozenset(),
     )
-    assert empty != cr.PYTHON_BOUNDARY
-    assert not empty.roots
-    assert not empty.mode_dotted
+    That(empty).not_equals(cr.PYTHON_BOUNDARY)
+    holds(not empty.roots)
+    holds(not empty.mode_dotted)
 
 
 def test_a_loop_over_a_store_read_is_a_row_loop() -> None:
     """A direct read, a row name and a one-hop helper each make the iterable rows."""
-    assert cr.is_row_loop(_expr("con.execute('SELECT 1')"), set(), set(), _VOCAB)
-    assert cr.is_row_loop(_expr("rows"), {"rows"}, set(), _VOCAB)
-    assert cr.is_row_loop(_expr("helper(x)"), set(), {"helper"}, _VOCAB)
-    assert not cr.is_row_loop(_expr("xs"), set(), set(), _VOCAB)
-    assert not cr.is_row_loop(None, {"rows"}, {"helper"}, _VOCAB)
+    needed(cr.is_row_loop(_expr("con.execute('SELECT 1')"), set(), set(), _VOCAB))
+    needed(cr.is_row_loop(_expr("rows"), {"rows"}, set(), _VOCAB))
+    needed(cr.is_row_loop(_expr("helper(x)"), set(), {"helper"}, _VOCAB))
+    holds(not cr.is_row_loop(_expr("xs"), set(), set(), _VOCAB))
+    holds(not cr.is_row_loop(None, {"rows"}, {"helper"}, _VOCAB))
 
 
 def test_an_empty_vocabulary_makes_no_loop_a_row_loop_and_every_early_exit_unknown() -> None:
     """AUTHORED: the degenerate census claims no row kinds, and says so as `unknown`."""
     loop = _expr(_READ)
-    assert cr.is_row_loop(loop, set(), set(), _VOCAB)
+    needed(cr.is_row_loop(loop, set(), set(), _VOCAB))
     row = cr.is_row_loop(loop, set(), set(), _EMPTY)
-    assert not row
+    holds(not row)
     forms = {
         cr.sql_form(construct, "early-exit", loop_is_row=row)
         for construct in cr.EARLY_EXIT_CONSTRUCTS
     }
-    assert forms == {"unknown"}
+    That(forms).equals({"unknown"})

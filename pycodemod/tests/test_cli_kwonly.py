@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pycodemod.cli_kwonly import print_kwonly
 from mikemol.pycodemod.cli_typedargs import TypedArgsFlags
 
@@ -37,8 +39,8 @@ def test_a_flattenable_signature_is_written_when_the_marker_count_falls(tmp_path
     """The marker goes; the judge saw the count go from one to none."""
     target = tmp_path / NAME
     target.write_text(FLATTENABLE, encoding="utf-8")
-    assert print_kwonly([str(target)], _flags(tmp_path, write=True), _ruff) == 0
-    assert "def run(path, write):" in target.read_text(encoding="utf-8")
+    That(print_kwonly([str(target)], _flags(tmp_path, write=True), _ruff)).equals(0)
+    Having(target.read_text(encoding="utf-8")).contains("def run(path, write):")
 
 
 def test_a_signature_the_planner_cannot_flatten_is_a_worklist_row_and_nothing_is_written(
@@ -47,6 +49,6 @@ def test_a_signature_the_planner_cannot_flatten_is_a_worklist_row_and_nothing_is
     """The row names the line; the file is untouched and the exit is 1."""
     target = tmp_path / NAME
     target.write_text(STUCK, encoding="utf-8")
-    assert print_kwonly([str(target)], _flags(tmp_path, write=True), _ruff) == 1
-    assert target.read_text(encoding="utf-8") == STUCK
-    assert f"{target}:1 def" in capsys.readouterr().out
+    That(print_kwonly([str(target)], _flags(tmp_path, write=True), _ruff)).equals(1)
+    That(target.read_text(encoding="utf-8")).equals(STUCK)
+    Having(capsys.readouterr().out).contains(f"{target}:1 def")

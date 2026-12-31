@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pycodemod import layout as lo
 
@@ -44,24 +45,26 @@ def _rows(tmp_path: Path) -> list[tuple[int, int, str, str, int]]:
 
 def test_every_top_level_group_is_a_row_in_source_order(tmp_path: Path) -> None:
     """Each top-level statement is one row: first and last line, kind, name, code lines."""
-    assert _rows(tmp_path) == [
-        (1, 1, "stmt", "docstring", 0),
-        (2, 2, "stmt", "import", 1),
-        (3, 3, "stmt", "CONST", 1),
-        (4, 4, "stmt", "TABLE", 1),
-        (5, 6, "if", "TYPE_CHECKING", 2),
-        (7, 12, "def", "f", 3),
-        (13, 14, "def", "g", 2),
-        (15, 16, "class", "C", 2),
-        (17, 18, "if", "__main__ guard", 2),
-        (19, 19, "stmt", "-", 1),
-    ]
+    That(_rows(tmp_path)).equals(
+        [
+            (1, 1, "stmt", "docstring", 0),
+            (2, 2, "stmt", "import", 1),
+            (3, 3, "stmt", "CONST", 1),
+            (4, 4, "stmt", "TABLE", 1),
+            (5, 6, "if", "TYPE_CHECKING", 2),
+            (7, 12, "def", "f", 3),
+            (13, 14, "def", "g", 2),
+            (15, 16, "class", "C", 2),
+            (17, 18, "if", "__main__ guard", 2),
+            (19, 19, "stmt", "-", 1),
+        ]
+    )
 
 
 def test_an_if_is_named_by_its_test(tmp_path: Path) -> None:
     """⚑⚑⚑ `if TYPE_CHECKING:` is not a `__main__` guard; the origin labelled every `if` one."""
     names = {r[3] for r in _rows(tmp_path) if r[2] == "if"}
-    assert names == {"TYPE_CHECKING", "__main__ guard"}
+    That(names).equals({"TYPE_CHECKING", "__main__ guard"})
 
 
 def test_a_docstring_is_not_a_code_line(tmp_path: Path) -> None:
@@ -69,7 +72,7 @@ def test_a_docstring_is_not_a_code_line(tmp_path: Path) -> None:
 
     The decorator, the def line and the return count; the origin counted the docstring too.
     """
-    assert next(r for r in _rows(tmp_path) if r[3] == "f")[4] == len(("@", "def", "return"))
+    That(next(r for r in _rows(tmp_path) if r[3] == "f")[4]).equals(len(("@", "def", "return")))
 
 
 @pytest.mark.parametrize(
@@ -87,4 +90,4 @@ def test_an_unread_file_is_reported(tmp_path: Path, content: bytes | None, why: 
         path.write_bytes(content)
     got = lo.layout([str(path)])
     whys: list[str] = [s.why for s in got.skipped]
-    assert (got.rows, whys) == ([], [why])
+    That((got.rows, whys)).equals(([], [why]))

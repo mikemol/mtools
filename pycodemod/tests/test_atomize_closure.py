@@ -13,6 +13,8 @@ from __future__ import annotations
 import ast
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pycodemod import atomize
 
 if TYPE_CHECKING:
@@ -65,14 +67,14 @@ def test_a_dispatch_table_module_gains_no_module_level_import(tmp_path: Path) ->
         "def a():\n    import bib\n    return other.X + bib.Y\n\n\n"
         "def b():\n    return middle.PATH\n"
     )
-    assert _module_level_imports(_rewritten(tmp_path, src)) == {"pk.other", "pk.middle"}
+    That(_module_level_imports(_rewritten(tmp_path, src))).equals({"pk.other", "pk.middle"})
 
 
 def test_the_originals_module_level_imports_are_the_same_modules(tmp_path: Path) -> None:
     """Control: the original's own module-level imports name the same two modules."""
     src = "import other\nimport middle\n\n\ndef b():\n    return middle.PATH\n"
-    assert _module_level_imports(src) == {"other", "middle"}
-    assert _module_level_imports(_rewritten(tmp_path, src)) == {"pk.other", "pk.middle"}
+    That(_module_level_imports(src)).equals({"other", "middle"})
+    That(_module_level_imports(_rewritten(tmp_path, src))).equals({"pk.other", "pk.middle"})
 
 
 def test_a_function_import_of_a_module_nobody_imports_at_module_level_stays_in_the_function(
@@ -80,4 +82,4 @@ def test_a_function_import_of_a_module_nobody_imports_at_module_level_stays_in_t
 ) -> None:
     """A lazy path stays lazy: the module is imported by the function and by no one else."""
     src = "import other\n\n\ndef f():\n    import bib\n    return other.X + bib.Y\n"
-    assert "pk.bib" not in _module_level_imports(_rewritten(tmp_path, src))
+    Having(_module_level_imports(_rewritten(tmp_path, src))).lacks("pk.bib")

@@ -9,6 +9,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pycodemod import funcnames as fn
 
@@ -52,13 +53,15 @@ def test_each_func_call_is_graded_by_the_real_registry(tmp_path: Path) -> None:
 
     Measured on the origin: string_agg and an invented name share one bucket, verbatim.
     """
-    assert _rows(tmp_path) == [
-        (3, "<module>", "count", "generic"),
-        (7, "sync_q", "COUNT", "generic"),
-        (7, "sync_q", "group_concat", "verbatim"),
-        (11, "async_q", "string_agg", "verbatim"),
-        (17, "method", "Coalesce", "generic"),
-    ]
+    That(_rows(tmp_path)).equals(
+        [
+            (3, "<module>", "count", "generic"),
+            (7, "sync_q", "COUNT", "generic"),
+            (7, "sync_q", "group_concat", "verbatim"),
+            (11, "async_q", "string_agg", "verbatim"),
+            (17, "method", "Coalesce", "generic"),
+        ]
+    )
 
 
 def test_the_lookup_ignores_case_as_sqlalchemy_does(tmp_path: Path) -> None:
@@ -67,26 +70,26 @@ def test_the_lookup_ignores_case_as_sqlalchemy_does(tmp_path: Path) -> None:
     The origin compared the exact spelling and graded both verbatim.
     """
     kinds = {name: kind for _, _, name, kind in _rows(tmp_path)}
-    assert (kinds["COUNT"], kinds["Coalesce"]) == ("generic", "generic")
+    That((kinds["COUNT"], kinds["Coalesce"])).equals(("generic", "generic"))
 
 
 def test_an_async_def_is_its_own_caller(tmp_path: Path) -> None:
     """⚑ A call inside an async def is attributed to it, not to an outer function or the module."""
     callers = {name: caller for _, caller, name, _ in _rows(tmp_path)}
-    assert callers["string_agg"] == "async_q"
+    That(callers["string_agg"]).equals("async_q")
 
 
 def test_only_the_name_func_is_a_receiver(tmp_path: Path) -> None:
     """⚑ `node.func(...)` and `sa.func.count(...)` are not SQLAlchemy's bare `func` receiver."""
     path = _write(tmp_path, "r.py", "node.func(1)\nsa.func.count(1)\nfunc(1)\n")
-    assert fn.funcnames([path], frozenset({"count"})).rows == []
+    That(fn.funcnames([path], frozenset({"count"})).rows).equals([])
 
 
 def test_a_given_registry_is_used_instead_of_asking(tmp_path: Path) -> None:
     """A caller may pass the generic names; then only those are generic."""
     path = _write(tmp_path, "g.py", "func.count(1)\nfunc.max(1)\n")
     got = fn.funcnames([path], frozenset({"max"}))
-    assert [(r.name, r.kind) for r in got.rows] == [("count", "verbatim"), ("max", "generic")]
+    That([(r.name, r.kind) for r in got.rows]).equals([("count", "verbatim"), ("max", "generic")])
 
 
 @pytest.mark.parametrize("registry", [{}, {"_default": {}}, {"other": {"count": object}}])
@@ -98,7 +101,7 @@ def test_an_empty_or_moved_registry_refuses(registry: dict[str, dict[str, object
 
 def test_the_generic_names_are_lowercased() -> None:
     """The asked names are lowercased so the lookup is case-insensitive."""
-    assert fn.generic_names({"_default": {"Count": object}}) == frozenset({"count"})
+    That(fn.generic_names({"_default": {"Count": object}})).equals(frozenset({"count"}))
 
 
 def test_without_sqlalchemy_the_module_refuses_at_import(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -126,4 +129,4 @@ def test_an_unread_file_is_reported_as_skipped(
         path.write_bytes(content)
     got = fn.funcnames([str(path)], frozenset({"count"}))
     whys: list[str] = [s.why for s in got.skipped]
-    assert (len(got.rows), whys) == (0, [why])
+    That((len(got.rows), whys)).equals((0, [why]))

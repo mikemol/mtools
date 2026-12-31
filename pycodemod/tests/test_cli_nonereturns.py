@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pycodemod import cli
 from mikemol.pycodemod.cli_nonereturns import print_none_returns
 from mikemol.pycodemod.cli_typedargs import TypedArgsFlags
@@ -48,8 +50,8 @@ def test_write_lands_the_annotation_the_judge_accepts(tmp_path: Path) -> None:
     """The control: the def takes `-> None` and the file is rewritten."""
     target = tmp_path / NAME
     target.write_text(SOURCE, encoding="utf-8")
-    assert print_none_returns([str(target)], _flags(tmp_path, write=True), _Mypy()) == 0
-    assert "def f(x) -> None:" in target.read_text(encoding="utf-8")
+    That(print_none_returns([str(target)], _flags(tmp_path, write=True), _Mypy())).equals(0)
+    Having(target.read_text(encoding="utf-8")).contains("def f(x) -> None:")
 
 
 def test_a_dry_run_reports_and_writes_nothing(
@@ -58,9 +60,9 @@ def test_a_dry_run_reports_and_writes_nothing(
     """The default is a plan under the label none-returns: judged, said, untouched."""
     target = tmp_path / NAME
     target.write_text(SOURCE, encoding="utf-8")
-    assert print_none_returns([str(target)], _flags(tmp_path, write=False), _Mypy()) == 0
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "none-returns would-write" in capsys.readouterr().out
+    That(print_none_returns([str(target)], _flags(tmp_path, write=False), _Mypy())).equals(0)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("none-returns would-write")
 
 
 def test_a_judge_that_sees_no_drop_rejects_and_the_file_is_untouched(
@@ -70,9 +72,9 @@ def test_a_judge_that_sees_no_drop_rejects_and_the_file_is_untouched(
     target = tmp_path / NAME
     target.write_text(SOURCE, encoding="utf-8")
     code = print_none_returns([str(target)], _flags(tmp_path, write=True), _Mypy(fewer=False))
-    assert code == 1
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "none-returns rejected" in capsys.readouterr().out
+    That(code).equals(1)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("none-returns rejected")
 
 
 def test_a_def_left_alone_is_a_worklist_row_with_its_line_and_reason(
@@ -83,9 +85,9 @@ def test_a_def_left_alone_is_a_worklist_row_with_its_line_and_reason(
     target.write_text(WITH_VALUE, encoding="utf-8")
     code = print_none_returns([str(target)], _flags(tmp_path, write=True), _Mypy())
     out = capsys.readouterr().out
-    assert code == 1
-    assert f"none-returns refused {target}:1 g: returns a value" in out
-    assert "def f(x) -> None:" in target.read_text(encoding="utf-8")
+    That(code).equals(1)
+    Having(out).contains(f"none-returns refused {target}:1 g: returns a value")
+    Having(target.read_text(encoding="utf-8")).contains("def f(x) -> None:")
 
 
 def test_the_driver_routes_the_mode_to_the_judged_planner(
@@ -94,5 +96,5 @@ def test_the_driver_routes_the_mode_to_the_judged_planner(
     """Through `main`: a def that returns a value is a worklist row and exit 1, no judge run."""
     target = tmp_path / NAME
     target.write_text("def g():\n    return 1\n", encoding="utf-8")
-    assert cli.main(["none-returns", "--root", str(tmp_path), str(target)]) == 1
-    assert f"none-returns refused {target}:1 g: returns a value" in capsys.readouterr().out
+    That(cli.main(["none-returns", "--root", str(tmp_path), str(target)])).equals(1)
+    Having(capsys.readouterr().out).contains(f"none-returns refused {target}:1 g: returns a value")

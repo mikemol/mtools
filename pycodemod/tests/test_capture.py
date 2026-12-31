@@ -9,6 +9,8 @@ a refusal cannot be shown without something to refuse.
 
 from pathlib import Path
 
+from mikemol.expect import Having, That
+
 from differential.capture import REFUSED, snapshot
 
 
@@ -24,10 +26,10 @@ def test_a_symlink_in_a_snapshotted_tree_is_refused_not_followed(tmp_path: Path)
     (tmp_path / "bazel-proj").symlink_to(tmp_path / "out")
     (tmp_path / "alias.py").symlink_to(tmp_path / "a.py")
     got = snapshot(str(tmp_path))
-    assert got[f"{tmp_path}//bazel-proj"] == REFUSED
-    assert got[f"{tmp_path}//alias.py"] == REFUSED
-    assert got[f"{tmp_path}//a.py"] == "y = 2\n"
-    assert f"{tmp_path}//bazel-proj/gen.py" not in got, "the directory link was descended"
+    That(got[f"{tmp_path}//bazel-proj"]).equals(REFUSED)
+    That(got[f"{tmp_path}//alias.py"]).equals(REFUSED)
+    That(got[f"{tmp_path}//a.py"]).equals("y = 2\n")
+    Having(got).lacks(f"{tmp_path}//bazel-proj/gen.py", "the directory link was descended")
 
 
 def test_a_symlink_named_as_an_operand_is_refused_not_read(tmp_path: Path) -> None:
@@ -36,5 +38,5 @@ def test_a_symlink_named_as_an_operand_is_refused_not_read(tmp_path: Path) -> No
     link = tmp_path / "link.py"
     link.symlink_to(tmp_path / "secret.txt")
     got = snapshot(str(link))
-    assert got[str(link)] == REFUSED
-    assert "not for the snapshot\n" not in got.values()
+    That(got[str(link)]).equals(REFUSED)
+    Having(got.values()).lacks("not for the snapshot\n")

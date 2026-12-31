@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pycodemod import crossings as cx
 
@@ -100,18 +101,20 @@ def _rows(tmp_path: Path, authorities: tuple[str, ...] = ()) -> dict[str, tuple[
 def test_each_function_is_classed_by_what_sizes_its_container(tmp_path: Path) -> None:
     """⚑⚑ corpus, derived, unfold, unattr and yields, each by what the container is built from."""
     got = _rows(tmp_path)
-    assert (got["files"], got["invert"], got["closure"], got["empty"], got["gen"]) == (
-        ("corpus", "out"),
-        ("derived", "r"),
-        ("unfold", "seen"),
-        ("unattr", "x"),
-        ("yields", "generator"),
+    That((got["files"], got["invert"], got["closure"], got["empty"], got["gen"])).equals(
+        (
+            ("corpus", "out"),
+            ("derived", "r"),
+            ("unfold", "seen"),
+            ("unattr", "x"),
+            ("yields", "generator"),
+        )
     )
 
 
 def test_an_annotated_local_is_built(tmp_path: Path) -> None:
     """⚑⚑ `out: list[str] = []` crosses; the origin read only plain assignments and missed it."""
-    assert _rows(tmp_path)["annotated"] == ("derived", "out")
+    That(_rows(tmp_path)["annotated"]).equals(("derived", "out"))
 
 
 def test_a_nested_generator_is_not_its_parents(tmp_path: Path) -> None:
@@ -120,12 +123,12 @@ def test_a_nested_generator_is_not_its_parents(tmp_path: Path) -> None:
     Measured on the origin: the outer function read as a generator.
     """
     got = _rows(tmp_path)
-    assert (got["outer"], got["inner"]) == (("derived", "acc"), ("yields", "generator"))
+    That((got["outer"], got["inner"])).equals((("derived", "acc"), ("yields", "generator")))
 
 
 def test_a_method_calling_itself_through_self_unfolds(tmp_path: Path) -> None:
     """⚑⚑ `self.walk_nodes(k)` inside `walk_nodes` is recursion; the origin read it as derived."""
-    assert _rows(tmp_path)["walk_nodes"] == ("unfold", "seen")
+    That(_rows(tmp_path)["walk_nodes"]).equals(("unfold", "seen"))
 
 
 def test_a_tuple_return_keeps_its_written_order(tmp_path: Path) -> None:
@@ -133,19 +136,18 @@ def test_a_tuple_return_keeps_its_written_order(tmp_path: Path) -> None:
 
     The comprehension iterates its argument, so the class is derived.
     """
-    assert _rows(tmp_path)["pair"] == ("derived", "disk", "deps")
+    That(_rows(tmp_path)["pair"]).equals(("derived", "disk", "deps"))
 
 
 def test_a_wrapper_does_not_hide_the_crossing(tmp_path: Path) -> None:
     """`return sorted(out)` still hands `out` over."""
-    assert _rows(tmp_path)["wrapped"] == ("derived", "out")
+    That(_rows(tmp_path)["wrapped"]).equals(("derived", "out"))
 
 
 def test_the_corpus_authorities_are_the_callers_to_extend(tmp_path: Path) -> None:
     """⚑ A repo's own enumeration authority is an operand, not built in."""
-    assert (_rows(tmp_path)["mine"], _rows(tmp_path, ("py_files",))["mine"]) == (
-        ("derived", "out"),
-        ("corpus", "out"),
+    That((_rows(tmp_path)["mine"], _rows(tmp_path, ("py_files",))["mine"])).equals(
+        (("derived", "out"), ("corpus", "out"))
     )
 
 
@@ -164,4 +166,4 @@ def test_an_unread_file_is_reported(tmp_path: Path, content: bytes | None, why: 
         path.write_bytes(content)
     got = cx.crossings([str(path)])
     whys: list[str] = [s.why for s in got.skipped]
-    assert (got.rows, whys) == ([], [why])
+    That((got.rows, whys)).equals(([], [why]))

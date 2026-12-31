@@ -9,6 +9,8 @@ feature is kept, and a module without the import comes back byte for byte.
 
 from __future__ import annotations
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.pycodemod import futureimport
 
 _FUTURE = "from __future__ import annotations\n"
@@ -20,10 +22,10 @@ def test_the_import_is_removed_and_a_later_class_in_an_annotation_is_quoted() ->
     """`Later` is defined below the def that names it, so it becomes a string; `int` is not."""
     source = _FUTURE + "def f(x: Later, n: int) -> Later:\n    return x\n" + _LATER
     planned = futureimport.plan(source)
-    assert planned.removed
-    assert "__future__" not in planned.text
-    assert 'def f(x: "Later", n: int) -> "Later":' in planned.text
-    assert planned.quoted == _TWO
+    needed(planned.removed)
+    Having(planned.text).lacks("__future__")
+    Having(planned.text).contains('def f(x: "Later", n: int) -> "Later":')
+    That(planned.quoted).equals(_TWO)
 
 
 def test_a_class_naming_itself_is_quoted_and_one_already_defined_is_not() -> None:
@@ -34,28 +36,28 @@ def test_a_class_naming_itself_is_quoted_and_one_already_defined_is_not() -> Non
         + "def g(a: A) -> A:\n    return a\n"
     )
     planned = futureimport.plan(source)
-    assert 'def me(self) -> "A":' in planned.text
-    assert "def g(a: A) -> A:" in planned.text
-    assert planned.quoted == 1
+    Having(planned.text).contains('def me(self) -> "A":')
+    Having(planned.text).contains("def g(a: A) -> A:")
+    That(planned.quoted).equals(1)
 
 
 def test_a_pending_name_in_base_position_quotes_the_whole_annotation() -> None:
     """`Later.Inner` and `Later[int] | None` become one string each; nothing is left over."""
     source = _FUTURE + "def f(x: Later.Inner, y: Later[int] | None) -> None:\n    pass\n" + _LATER
     planned = futureimport.plan(source)
-    assert 'x: "Later.Inner"' in planned.text
-    assert 'y: "Later[int] | None"' in planned.text
-    assert planned.quoted == _TWO
-    assert not planned.unhandled
+    Having(planned.text).contains('x: "Later.Inner"')
+    Having(planned.text).contains('y: "Later[int] | None"')
+    That(planned.quoted).equals(_TWO)
+    holds(not planned.unhandled)
 
 
 def test_an_annotation_holding_a_quote_is_listed_with_its_line_and_left_alone() -> None:
     """A string inside the annotation would need escapes; it is named for the caller instead."""
     source = _FUTURE + 'def f(x: Literal["a"] | Later) -> None:\n    pass\n' + _LATER
     planned = futureimport.plan(source)
-    assert planned.unhandled == ((2, 'Literal["a"] | Later'),)
-    assert planned.quoted == 0
-    assert 'x: Literal["a"] | Later' in planned.text
+    That(planned.unhandled).equals(((2, 'Literal["a"] | Later'),))
+    That(planned.quoted).equals(0)
+    Having(planned.text).contains('x: Literal["a"] | Later')
 
 
 def test_a_name_imported_only_under_type_checking_is_quoted_and_a_real_import_is_not() -> None:
@@ -68,16 +70,16 @@ def test_a_name_imported_only_under_type_checking_is_quoted_and_a_real_import_is
         + "def f(a: Seq[int], b: Path, c: numpy.ndarray) -> None:\n    pass\n"
     )
     planned = futureimport.plan(source)
-    assert 'a: "Seq[int]"' in planned.text
-    assert "b: Path" in planned.text
-    assert 'c: "numpy.ndarray"' in planned.text
-    assert not planned.unhandled
+    Having(planned.text).contains('a: "Seq[int]"')
+    Having(planned.text).contains("b: Path")
+    Having(planned.text).contains('c: "numpy.ndarray"')
+    holds(not planned.unhandled)
 
 
 def test_an_import_naming_another_feature_and_a_module_without_one_are_left_alone() -> None:
     """Only the sole `annotations` import goes; no import means the text is returned unchanged."""
     mixed = "from __future__ import annotations, division\nx = 1\n"
     plain = "x = 1\n"
-    assert not futureimport.plan(mixed).removed
-    assert futureimport.plan(mixed).text == mixed
-    assert futureimport.plan(plain).text == plain
+    holds(not futureimport.plan(mixed).removed)
+    That(futureimport.plan(mixed).text).equals(mixed)
+    That(futureimport.plan(plain).text).equals(plain)

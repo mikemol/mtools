@@ -15,6 +15,8 @@ import asyncio
 import sys
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.pycodemod import split
 
 if TYPE_CHECKING:
@@ -57,7 +59,7 @@ async def _printed(script: Path) -> str:
         stdout=asyncio.subprocess.PIPE,
     )
     out, _ = await proc.communicate()
-    assert proc.returncode == 0
+    That(proc.returncode).equals(0)
     return out.decode("utf-8")
 
 
@@ -75,9 +77,9 @@ def test_a_split_entry_module_behaves_as_the_original_in_a_fresh_interpreter(
     probe.write_text(_PROBE, encoding="utf-8")
     before = asyncio.run(_printed(probe))
     p = split.plan(str(path), split.Options(max_defs=1))
-    assert len(p.parts) > 1
+    holds(len(p.parts) > 1)
     split.apply(p, write=True)
-    assert (tmp_path / "live_00.py").exists()
+    needed((tmp_path / "live_00.py").exists())
     after = asyncio.run(_printed(probe))
-    assert before.splitlines()[0] == "True"
-    assert after == before
+    That(before.splitlines()[0]).equals("True")
+    That(after).equals(before)

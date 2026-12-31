@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pycodemod.cli_typedargs import TypedArgsFlags
 from mikemol.pycodemod.cli_typingblocks import print_typing_blocks, print_typing_blocks_tree
 
@@ -55,10 +57,10 @@ def test_a_hoist_that_drops_the_guard_count_is_written_when_the_tests_pass(tmp_p
     target = tmp_path / NAME
     target.write_text(SOURCE, encoding="utf-8")
     flags = _flags(tmp_path, write=True, selftest=_SELFTEST)
-    assert print_typing_blocks([str(target)], flags, _runner()) == 0
+    That(print_typing_blocks([str(target)], flags, _runner())).equals(0)
     written = target.read_text(encoding="utf-8")
-    assert "TYPE_CHECKING" not in written
-    assert "from a import B" in written
+    Having(written).lacks("TYPE_CHECKING")
+    Having(written).contains("from a import B")
 
 
 def test_a_failing_selftest_refuses_the_file_and_leaves_it(
@@ -68,9 +70,9 @@ def test_a_failing_selftest_refuses_the_file_and_leaves_it(
     target = tmp_path / NAME
     target.write_text(SOURCE, encoding="utf-8")
     flags = _flags(tmp_path, write=True, selftest=_SELFTEST)
-    assert print_typing_blocks([str(target)], flags, _runner(selftest_exit=1)) == 1
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "selftest failed" in capsys.readouterr().out
+    That(print_typing_blocks([str(target)], flags, _runner(selftest_exit=1))).equals(1)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("selftest failed")
 
 
 def test_failing_dist_tests_after_a_write_restore_every_file_and_are_exit_two(
@@ -83,9 +85,9 @@ def test_failing_dist_tests_after_a_write_restore_every_file_and_are_exit_two(
     (root / ".venv" / "bin" / "python").write_text("", encoding="utf-8")
     target = root / "src" / NAME
     target.write_text(SOURCE, encoding="utf-8")
-    assert print_typing_blocks_tree([str(root)], write=True, run=_runner(tests_exit=1)) == _TWO
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "every file restored" in capsys.readouterr().out
+    That(print_typing_blocks_tree([str(root)], write=True, run=_runner(tests_exit=1))).equals(_TWO)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("every file restored")
 
 
 def test_the_tree_driver_runs_each_project_with_its_own_tests_and_skips_one_without(
@@ -99,7 +101,7 @@ def test_the_tree_driver_runs_each_project_with_its_own_tests_and_skips_one_with
     (good / "src" / NAME).write_text(SOURCE, encoding="utf-8")
     bare = tmp_path / "bare"
     bare.mkdir()
-    assert print_typing_blocks_tree([str(good), str(bare)], write=False, run=_runner()) == 0
+    That(print_typing_blocks_tree([str(good), str(bare)], write=False, run=_runner())).equals(0)
     out = capsys.readouterr().out
-    assert f"would-write {good / 'src' / NAME}" in out
-    assert f"skipped {bare}" in out
+    Having(out).contains(f"would-write {good / 'src' / NAME}")
+    Having(out).contains(f"skipped {bare}")

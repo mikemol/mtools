@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from differential import split_replay as replay
 from mikemol.pycodemod import split
@@ -38,9 +39,9 @@ def _planned(tmp_path: Path) -> split.Plan:
 
 def test_the_cases_file_loads_every_origin_case() -> None:
     """The adapter reads all 28 cases, each with a check text and at least one call."""
-    assert len(_CASES) == _COUNT
-    assert all(c.check and c.calls for c in _CASES)
-    assert _CASES[0].number == "307"
+    That(len(_CASES)).equals(_COUNT)
+    needed(all(c.check and c.calls for c in _CASES))
+    That(_CASES[0].number).equals("307")
 
 
 @pytest.mark.parametrize("case", _CASES, ids=[c.number for c in _CASES])
@@ -49,9 +50,9 @@ def test_a_split_case_replays_without_an_undeclared_difference(
 ) -> None:
     """Each case passes its origin check, and differs from the origin's plan only as declared."""
     got = replay.judge(case, tmp_path)
-    assert got.failures == ()
-    assert [d for d in got.differences if not d.declared] == []
-    assert got.status in {"pass", "declared"}
+    That(got.failures).equals(())
+    That([d for d in got.differences if not d.declared]).equals([])
+    Having({"pass", "declared"}).contains(got.status)
 
 
 def test_the_replay_declares_the_part_00_and_the_noqa_on_the_cases_that_carry_a_plan(
@@ -63,18 +64,18 @@ def test_the_replay_declares_the_part_00_and_the_noqa_on_the_cases_that_carry_a_
         for c in _CASES
         if any("p" in call.args for call in c.calls)
     }
-    assert kinds
-    assert all(k == {"empty-part-00", "noqa-to-all"} for k in kinds.values())
-    assert set(replay.DECLARED) == {"empty-part-00", "noqa-to-all"}
+    kinds = needed(kinds)
+    needed(all(k == {"empty-part-00", "noqa-to-all"} for k in kinds.values()))
+    That(set(replay.DECLARED)).equals({"empty-part-00", "noqa-to-all"})
 
 
 def test_an_unlisted_difference_is_undeclared_and_fails_the_status(tmp_path: Path) -> None:
     """A partition the origin did not make is not declared, so the outcome reads `differs`."""
     p = _planned(tmp_path)
     found = replay.compare(_origin([[0, 1]], {"two.py": ""}), p)
-    assert [d.kind for d in found] == ["partition"]
-    assert not found[0].declared
-    assert replay.Outcome("x", (), found).status == "differs"
+    That([d.kind for d in found]).equals(["partition"])
+    holds(not found[0].declared)
+    That(replay.Outcome("x", (), found).status).equals("differs")
 
 
 def test_an_imports_only_part_and_a_suppression_comment_are_declared(tmp_path: Path) -> None:
@@ -82,15 +83,15 @@ def test_an_imports_only_part_and_a_suppression_comment_are_declared(tmp_path: P
     p = _planned(tmp_path)
     origin = _origin([[9], [0], [1]], {"two.py": "import two_00  # noqa: F401\n"})
     found = replay.compare(origin, p)
-    assert {d.kind for d in found} == {"empty-part-00", "noqa-to-all"}
-    assert all(d.declared for d in found)
-    assert replay.Outcome("x", (), found).status == "declared"
+    That({d.kind for d in found}).equals({"empty-part-00", "noqa-to-all"})
+    needed(all(d.declared for d in found))
+    That(replay.Outcome("x", (), found).status).equals("declared")
 
 
 def test_a_failed_check_makes_the_outcome_differ_even_without_a_difference() -> None:
     """A failure of the origin's own check is `differs`; no failure and no difference is `pass`."""
-    assert replay.Outcome("x", ("boom",), ()).status == "differs"
-    assert replay.Outcome("x", (), ()).status == "pass"
+    That(replay.Outcome("x", ("boom",), ()).status).equals("differs")
+    That(replay.Outcome("x", (), ()).status).equals("pass")
 
 
 def test_a_case_with_no_registered_check_is_refused(tmp_path: Path) -> None:

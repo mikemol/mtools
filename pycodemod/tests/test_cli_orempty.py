@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pycodemod import cli
 from mikemol.pycodemod.cli_orempty import OrEmptyFlags, print_orempty
 
@@ -47,26 +49,26 @@ def test_a_dry_run_reports_and_writes_nothing(
     """⚑ The default is a plan under the label or-empty: judged, said, untouched."""
     target = tmp_path / NAME
     target.write_text(SOURCE, encoding="utf-8")
-    assert print_orempty([str(target)], _flags(tmp_path, write=False), _runner) == 0
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "or-empty would-write" in capsys.readouterr().out
+    That(print_orempty([str(target)], _flags(tmp_path, write=False), _runner)).equals(0)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("or-empty would-write")
 
 
 def test_write_lands_the_rewrite_the_judge_accepts(tmp_path: Path) -> None:
     """⚑ `--write` applies the candidate: the cast is a helper call and the import is there."""
     target = tmp_path / NAME
     target.write_text(SOURCE, encoding="utf-8")
-    assert print_orempty([str(target)], _flags(tmp_path, write=True), _runner) == 0
+    That(print_orempty([str(target)], _flags(tmp_path, write=True), _runner)).equals(0)
     text = target.read_text(encoding="utf-8")
-    assert "x = as_object(a)" in text
-    assert "from checks.jsonio import as_object" in text
+    Having(text).contains("x = as_object(a)")
+    Having(text).contains("from checks.jsonio import as_object")
 
 
 def test_a_file_with_no_site_is_not_judged(tmp_path: Path) -> None:
     """⚑ Nothing to rewrite means no tool is started."""
     target = tmp_path / NAME
     target.write_text(NO_SITE, encoding="utf-8")
-    assert print_orempty([str(target)], _flags(tmp_path, write=True), _exploding) == 0
+    That(print_orempty([str(target)], _flags(tmp_path, write=True), _exploding)).equals(0)
 
 
 def test_the_driver_routes_the_mode_to_the_or_empty_planner(tmp_path: Path) -> None:
@@ -74,5 +76,5 @@ def test_the_driver_routes_the_mode_to_the_or_empty_planner(tmp_path: Path) -> N
     target = tmp_path / NAME
     target.write_text(NO_SITE, encoding="utf-8")
     argv = ["or-empty", "--root", str(tmp_path), "--module", "checks.jsonio", str(target)]
-    assert cli.main(argv) == 0
-    assert target.read_text(encoding="utf-8") == NO_SITE
+    That(cli.main(argv)).equals(0)
+    That(target.read_text(encoding="utf-8")).equals(NO_SITE)

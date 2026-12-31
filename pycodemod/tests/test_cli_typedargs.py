@@ -8,6 +8,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pycodemod.cli_typedargs import PROBE_PREFIX, TypedArgsFlags, print_typedargs, run_tool
 
@@ -70,7 +71,7 @@ def test_the_default_runner_returns_the_childs_code_and_both_streams_from_the_gi
     """⚑ `run_tool` is procrun's one seam: (exit code, stdout, stderr), run in the asked cwd."""
     child = "import os, sys; sys.stdout.write(os.getcwd()); sys.stderr.write('err'); sys.exit(3)"
     code, out, err = run_tool([sys.executable, "-c", child], tmp_path)
-    assert (code, out, err) == (THREE, str(tmp_path.resolve()), "err")
+    That((code, out, err)).equals((THREE, str(tmp_path.resolve()), "err"))
 
 
 def test_a_dry_run_says_what_it_would_write_and_writes_nothing(
@@ -79,19 +80,19 @@ def test_a_dry_run_says_what_it_would_write_and_writes_nothing(
     """⚑ The default is a plan: the judge ran, the verdict printed, the file untouched."""
     target = _project(tmp_path, SOURCE)
     run = _runner(["a", "b"], ["a"])
-    assert print_typedargs([str(target)], _flags(tmp_path, write=False), run) == 0
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "would-write" in capsys.readouterr().out
-    assert _leftovers(tmp_path) == []
+    That(print_typedargs([str(target)], _flags(tmp_path, write=False), run)).equals(0)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("would-write")
+    That(_leftovers(tmp_path)).equals([])
 
 
 def test_write_applies_a_candidate_the_judge_accepts(tmp_path: Path) -> None:
     """⚑ `--write` lands the formatted candidate when its findings are a strict subset."""
     target = _project(tmp_path, SOURCE)
     run = _runner(["a", "b"], ["a"])
-    assert print_typedargs([str(target)], _flags(tmp_path, write=True), run) == 0
-    assert "namespace=MainArgs()" in target.read_text(encoding="utf-8")
-    assert _leftovers(tmp_path) == []
+    That(print_typedargs([str(target)], _flags(tmp_path, write=True), run)).equals(0)
+    Having(target.read_text(encoding="utf-8")).contains("namespace=MainArgs()")
+    That(_leftovers(tmp_path)).equals([])
 
 
 def test_a_new_message_is_refused_even_when_the_count_drops(
@@ -100,27 +101,27 @@ def test_a_new_message_is_refused_even_when_the_count_drops(
     """⚑ A set, not a count: two findings traded for one NEW one is a regression, named."""
     target = _project(tmp_path, SOURCE)
     run = _runner(["a", "b"], ["fresh"])
-    assert print_typedargs([str(target)], _flags(tmp_path, write=True), run) == 1
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "fresh" in capsys.readouterr().out
+    That(print_typedargs([str(target)], _flags(tmp_path, write=True), run)).equals(1)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("fresh")
 
 
 def test_no_fewer_findings_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """⚑ Equal is not better: a candidate that fixes nothing is not written."""
     target = _project(tmp_path, SOURCE)
     run = _runner(["a"], ["a"])
-    assert print_typedargs([str(target)], _flags(tmp_path, write=True), run) == 1
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "no fewer findings" in capsys.readouterr().out
+    That(print_typedargs([str(target)], _flags(tmp_path, write=True), run)).equals(1)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("no fewer findings")
 
 
 def test_a_tool_that_cannot_run_is_exit_two_never_a_pass(tmp_path: Path) -> None:
     """⚑ mypy exiting 2 is not a clean bill: nothing is written and the exit says so."""
     target = _project(tmp_path, SOURCE)
     run = _runner([], [], mypy_exit=TWO)
-    assert print_typedargs([str(target)], _flags(tmp_path, write=True), run) == TWO
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert _leftovers(tmp_path) == []
+    That(print_typedargs([str(target)], _flags(tmp_path, write=True), run)).equals(TWO)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    That(_leftovers(tmp_path)).equals([])
 
 
 def test_the_probe_is_removed_when_a_tool_raises(tmp_path: Path) -> None:
@@ -128,7 +129,7 @@ def test_the_probe_is_removed_when_a_tool_raises(tmp_path: Path) -> None:
     target = _project(tmp_path, SOURCE)
     with pytest.raises(RuntimeError, match=STARTED):
         print_typedargs([str(target)], _flags(tmp_path, write=True), _exploding)
-    assert _leftovers(tmp_path) == []
+    That(_leftovers(tmp_path)).equals([])
 
 
 def test_a_file_outside_the_root_is_exit_two(tmp_path: Path) -> None:
@@ -136,17 +137,17 @@ def test_a_file_outside_the_root_is_exit_two(tmp_path: Path) -> None:
     inside = tmp_path / "project"
     inside.mkdir()
     target = _project(tmp_path, SOURCE)
-    assert print_typedargs([str(target)], _flags(inside, write=True), _exploding) == TWO
+    That(print_typedargs([str(target)], _flags(inside, write=True), _exploding)).equals(TWO)
 
 
 def test_a_file_without_a_parser_is_not_judged(tmp_path: Path) -> None:
     """⚑ Nothing to plan means no tool is started and the file counts as done."""
     target = _project(tmp_path, NO_PARSER)
-    assert print_typedargs([str(target)], _flags(tmp_path, write=True), _exploding) == 0
+    That(print_typedargs([str(target)], _flags(tmp_path, write=True), _exploding)).equals(0)
 
 
 def test_a_refusal_goes_to_the_worklist(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """⚑ What the planner cannot prove is printed with its reason and exits 1."""
     target = _project(tmp_path, UNPARSEABLE)
-    assert print_typedargs([str(target)], _flags(tmp_path, write=True), _exploding) == 1
-    assert "does not parse" in capsys.readouterr().out
+    That(print_typedargs([str(target)], _flags(tmp_path, write=True), _exploding)).equals(1)
+    Having(capsys.readouterr().out).contains("does not parse")

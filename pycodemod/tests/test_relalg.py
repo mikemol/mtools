@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pycodemod import relalg as ra
 from mikemol.pycodemod.core import Skip
@@ -84,17 +85,17 @@ def _found(
 
 def test_a_dict_keyed_off_rows_then_probed_is_a_join(tmp_path: Path) -> None:
     """Origin arm. The dict-build side and the probe side are the two halves of one join."""
-    assert ("withheld", "join") in _found(tmp_path, _ORIGIN)
+    Having(_found(tmp_path, _ORIGIN)).contains(("withheld", "join"))
 
 
 def test_a_guard_continue_over_query_rows_is_a_withheld_where(tmp_path: Path) -> None:
     """Origin arm. A guard-continue is a WHERE, the cheapest thing to migrate."""
-    assert ("withheld", "filter") in _found(tmp_path, _ORIGIN)
+    Having(_found(tmp_path, _ORIGIN)).contains(("withheld", "filter"))
 
 
 def test_sorted_over_row_derived_rows_is_a_withheld_order_by(tmp_path: Path) -> None:
     """Origin arm. The rows reach `sorted` through an accumulator, one hop on."""
-    assert ("withheld", "sort") in _found(tmp_path, _ORIGIN)
+    Having(_found(tmp_path, _ORIGIN)).contains(("withheld", "sort"))
 
 
 def test_per_key_accumulation_is_group_by(tmp_path: Path) -> None:
@@ -105,31 +106,31 @@ def test_per_key_accumulation_is_group_by(tmp_path: Path) -> None:
     residue is kept, not asserted away.
     """
     got = ra.relalg_sites([_write(tmp_path, _ORIGIN)], _VOCAB, _ALL)
-    assert [(s.line, s.kind) for s in got.rows if s.fn == "counted" and s.kind == "group-by"] == [
-        (16, "group-by")
-    ]
+    That([(s.line, s.kind) for s in got.rows if s.fn == "counted" and s.kind == "group-by"]).equals(
+        [(16, "group-by")]
+    )
 
 
 def test_a_set_built_to_dedupe_rows_is_a_withheld_distinct(tmp_path: Path) -> None:
     """Origin arm. A `set` over a comprehension that reads the store is a DISTINCT."""
-    assert ("deduped", "distinct") in _found(tmp_path, _ORIGIN)
+    Having(_found(tmp_path, _ORIGIN)).contains(("deduped", "distinct"))
 
 
 def test_a_set_difference_between_two_reading_helpers_is_a_set_op(tmp_path: Path) -> None:
     """Origin arm. Both operands are plain calls to helpers that read; the defect is one hop out."""
-    assert ("reflects", "set-op") in _found(tmp_path, _ORIGIN)
+    Having(_found(tmp_path, _ORIGIN)).contains(("reflects", "set-op"))
 
 
 def test_algebra_over_a_non_store_argument_is_not_reported(tmp_path: Path) -> None:
     """Origin arm. Identical algebra over an in-memory argument is withheld from no engine."""
-    assert [fn for fn, _kind in _found(tmp_path, _ORIGIN) if fn == "pure_helper"] == []
+    That([fn for fn, _kind in _found(tmp_path, _ORIGIN) if fn == "pure_helper"]).equals([])
 
 
 def test_the_kinds_operand_selects_what_is_reported(tmp_path: Path) -> None:
     """AUTHORED FRESH. A kind outside the operand is not reported, and no kinds reports nothing."""
     only_sort = _found(tmp_path, _ORIGIN, kinds=frozenset({"sort"}))
-    assert only_sort == {("withheld", "sort")}
-    assert _found(tmp_path, _ORIGIN, kinds=frozenset()) == set()
+    That(only_sort).equals({("withheld", "sort")})
+    That(_found(tmp_path, _ORIGIN, kinds=frozenset())).equals(set())
 
 
 def test_an_unknown_kind_is_refused_by_name(tmp_path: Path) -> None:
@@ -141,21 +142,21 @@ def test_an_unknown_kind_is_refused_by_name(tmp_path: Path) -> None:
 def test_an_empty_vocabulary_finds_no_withheld_algebra(tmp_path: Path) -> None:
     """AUTHORED FRESH. No default vocabulary: nothing named means nothing is a store read."""
     empty = StoreVocab(frozenset(), frozenset(), frozenset())
-    assert _found(tmp_path, _ORIGIN, vocab=empty) == set()
+    That(_found(tmp_path, _ORIGIN, vocab=empty)).equals(set())
 
 
 def test_a_receiver_the_vocabulary_does_not_name_is_not_a_store(tmp_path: Path) -> None:
     """AUTHORED FRESH. The same source over `db` is silent until `db` is a named receiver."""
     src = _ORIGIN.replace("con", "db")
-    assert _found(tmp_path, src) == set()
+    That(_found(tmp_path, src)).equals(set())
     named = StoreVocab(_VOCAB.readers, frozenset({"db"}), frozenset())
-    assert ("withheld", "join") in _found(tmp_path, src, vocab=named)
+    Having(_found(tmp_path, src, vocab=named)).contains(("withheld", "join"))
 
 
 def test_an_async_function_that_reads_is_censused(tmp_path: Path) -> None:
     """AUTHORED FRESH. An `async def` is a function that reads the store like any other."""
     src = "async def f(con):\n    rows = con.execute('x')\n    return sorted(rows)\n"
-    assert _found(tmp_path, src) == {("f", "sort")}
+    That(_found(tmp_path, src)).equals({("f", "sort")})
 
 
 def test_group_by_has_four_spellings(tmp_path: Path) -> None:
@@ -168,7 +169,7 @@ def test_group_by_has_four_spellings(tmp_path: Path) -> None:
         "def d(con):\n    rows = con.execute('x')\n    return collections.defaultdict(rows)\n"
     )
     found = _found(tmp_path, src, kinds=frozenset({"group-by"}))
-    assert found == {(fn, "group-by") for fn in "abcd"}
+    That(found).equals({(fn, "group-by") for fn in "abcd"})
 
 
 def test_a_dict_get_probe_and_a_subscript_probe_are_the_join(tmp_path: Path) -> None:
@@ -178,7 +179,7 @@ def test_a_dict_get_probe_and_a_subscript_probe_are_the_join(tmp_path: Path) -> 
         "    for a, c in con.execute('y'):\n        print(left.get(a))\n"
     )
     got = ra.relalg_sites([_write(tmp_path, src)], _VOCAB, frozenset({"join"}))
-    assert [(site.line, site.kind) for site in got.rows] == [(4, "join"), (6, "join")]
+    That([(site.line, site.kind) for site in got.rows]).equals([(4, "join"), (6, "join")])
 
 
 def test_a_set_method_and_a_set_comprehension_are_a_set_op_and_a_distinct(tmp_path: Path) -> None:
@@ -187,14 +188,14 @@ def test_a_set_method_and_a_set_comprehension_are_a_set_op_and_a_distinct(tmp_pa
         "def f(con):\n    a = con.execute('x')\n    b = con.execute('y')\n    return a.union(b)\n"
         "def g(con):\n    return {r for r in con.execute('x')}\n"
     )
-    assert _found(tmp_path, src) == {("f", "set-op"), ("g", "distinct")}
+    That(_found(tmp_path, src)).equals({("f", "set-op"), ("g", "distinct")})
 
 
 def test_a_comprehension_condition_over_a_read_is_a_filter(tmp_path: Path) -> None:
     """AUTHORED FRESH. The `if` of a comprehension over a store read is a WHERE."""
     src = "def f(con):\n    return [r for r in con.execute('x') if r[0]]\n"
     got = ra.relalg_sites([_write(tmp_path, src)], _VOCAB, frozenset({"filter"}))
-    assert [(site.fn, site.line, site.snippet) for site in got.rows] == [("f", 2, "r[0]")]
+    That([(site.fn, site.line, site.snippet) for site in got.rows]).equals([("f", 2, "r[0]")])
 
 
 def test_a_list_sort_on_row_data_is_a_sort(tmp_path: Path) -> None:
@@ -204,7 +205,7 @@ def test_a_list_sort_on_row_data_is_a_sort(tmp_path: Path) -> None:
         "    out.sort()\n"
     )
     got = ra.relalg_sites([_write(tmp_path, src)], _VOCAB, frozenset({"sort"}))
-    assert [(site.fn, site.line) for site in got.rows] == [("f", 5)]
+    That([(site.fn, site.line) for site in got.rows]).equals([("f", 5)])
 
 
 def test_sites_carry_their_path_and_come_back_sorted(tmp_path: Path) -> None:
@@ -213,8 +214,8 @@ def test_sites_carry_their_path_and_come_back_sorted(tmp_path: Path) -> None:
     first = _write(tmp_path, body.format("f", repr("x" * 200)), "b.py")
     second = _write(tmp_path, body.format("g", "None"), "a.py")
     got = ra.relalg_sites([first, second], _VOCAB, _ALL)
-    assert [(site.path, site.fn) for site in got.rows] == [(second, "g"), (first, "f")]
-    assert [len(site.snippet) for site in got.rows] == [len("sorted(rows, key=None)"), 78]
+    That([(site.path, site.fn) for site in got.rows]).equals([(second, "g"), (first, "f")])
+    That([len(site.snippet) for site in got.rows]).equals([len("sorted(rows, key=None)"), 78])
 
 
 def test_every_unreadable_file_is_skipped_not_silently_empty(tmp_path: Path) -> None:
@@ -224,9 +225,11 @@ def test_every_unreadable_file_is_skipped_not_silently_empty(tmp_path: Path) -> 
     bad = _write(tmp_path, "def (:\n", "bad.py")
     missing = str(tmp_path / "absent.py")
     got = ra.relalg_sites([str(latin), bad, missing], _VOCAB, _ALL)
-    assert got.skipped == [
-        Skip(str(latin), "undecodable", "UnicodeDecodeError"),
-        Skip(bad, "unparseable", "SyntaxError"),
-        Skip(missing, "unreadable", "FileNotFoundError"),
-    ]
-    assert got.rows == []
+    That(got.skipped).equals(
+        [
+            Skip(str(latin), "undecodable", "UnicodeDecodeError"),
+            Skip(bad, "unparseable", "SyntaxError"),
+            Skip(missing, "unreadable", "FileNotFoundError"),
+        ]
+    )
+    That(got.rows).equals([])

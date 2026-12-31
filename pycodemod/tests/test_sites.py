@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 import libcst as cst
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.pycodemod import core, sites
 
@@ -71,8 +72,8 @@ def test_a_dotted_target_matches_the_whole_receiver_exactly(tmp_path: Path) -> N
     """⚑⚑ `store.connect` is not `sqlite3.connect` on the same line, nor `x.store.connect`."""
     path = _write(tmp_path, "m.py", _PROBE)
     got = sites.scan([path], "store.connect")
-    assert _calls(got) == [(2, 0), (5, 20), (9, 4)]
-    assert {s.kind for s in got.rows} == {"call"}
+    That(_calls(got)).equals([(2, 0), (5, 20), (9, 4)])
+    That({s.kind for s in got.rows}).equals({"call"})
 
 
 def test_a_multi_link_dotted_target_matches_at_module_level_and_in_a_function(
@@ -86,12 +87,12 @@ def test_a_multi_link_dotted_target_matches_at_module_level_and_in_a_function(
     )
     path = _write(tmp_path, "p.py", src)
     full = sites.scan([path], "sys.path.insert")
-    assert [(s.kind, s.line) for s in full.rows] == [("call", 2), ("call", 6)]
-    assert [f.context for f in full.at(path, 6)] == ["f"]
-    assert sites.scan([path], "path.insert").rows == []
+    That([(s.kind, s.line) for s in full.rows]).equals([("call", 2), ("call", 6)])
+    That([f.context for f in full.at(path, 6)]).equals(["f"])
+    That(sites.scan([path], "path.insert").rows).equals([])
     bare = sites.scan([path], "insert")
-    assert [(s.kind, s.line) for s in bare.rows] == [("call", n) for n in (2, 6, 7, 8, 11)]
-    assert {f.receiver for f in bare.facts.values()} == {"sys.path", "items", "[]", None}
+    That([(s.kind, s.line) for s in bare.rows]).equals([("call", n) for n in (2, 6, 7, 8, 11)])
+    That({f.receiver for f in bare.facts.values()}).equals({"sys.path", "items", "[]", None})
 
 
 def test_two_calls_on_one_line_keep_their_own_facts(tmp_path: Path) -> None:
@@ -99,48 +100,44 @@ def test_two_calls_on_one_line_keep_their_own_facts(tmp_path: Path) -> None:
     path = _write(tmp_path, "m.py", _PROBE)
     got = sites.scan([path], "connect")
     left, right = got.at(path, 5)
-    assert (left.receiver, left.keywords, left.positions) == ("sqlite3", frozenset(), {0: 1})
-    assert (right.receiver, right.keywords) == ("store", frozenset({"b"}))
-    assert got.at(path, 4)[0].receiver == "x.store"
-    assert got.at(path, 3) == []
+    That((left.receiver, left.keywords, left.positions)).equals(("sqlite3", frozenset(), {0: 1}))
+    That((right.receiver, right.keywords)).equals(("store", frozenset({"b"})))
+    That(got.at(path, 4)[0].receiver).equals("x.store")
+    That(got.at(path, 3)).equals([])
 
 
 def test_nested_calls_sharing_a_start_keep_their_own_facts(tmp_path: Path) -> None:
     """⚑⚑ `a().b()`: inner and outer start at one column; the span tells them apart."""
     path = _write(tmp_path, "n.py", "a().b()\n")
     got = sites.scan([path])
-    assert [(f.name, f.receiver) for f in got.at(path, 1)] == [("a", None), ("b", "a()")]
+    That([(f.name, f.receiver) for f in got.at(path, 1)]).equals([("a", None), ("b", "a()")])
 
 
 def test_a_called_attribute_is_not_also_a_reference(tmp_path: Path) -> None:
     """⚑⚑ Five calls of `connect`, and not one of them doubles as a ref."""
     path = _write(tmp_path, "m.py", _PROBE)
     got = sites.scan([path], "connect")
-    assert [s.kind for s in got.rows] == ["call"] * 5
+    That([s.kind for s in got.rows]).equals(["call"] * 5)
 
 
 def test_an_else_is_guarded_by_the_negated_test(tmp_path: Path) -> None:
     """⚑⚑ The body carries the test, the else carries `not (test)`, and an elif chain composes."""
     probe = _write(tmp_path, "m.py", _PROBE)
-    assert sites.scan([probe], "connect").at(probe, 9)[0].conds == ("not (c)",)
+    That(sites.scan([probe], "connect").at(probe, 9)[0].conds).equals(("not (c)",))
     chain = _write(tmp_path, "chain.py", _CHAIN)
     got = sites.scan([chain], "f")
-    assert [got.at(chain, line)[0].conds for line in (2, 4, 6)] == [
-        ("a",),
-        ("not (a)", "b"),
-        ("not (a)", "not (b)"),
-    ]
+    That([got.at(chain, line)[0].conds for line in (2, 4, 6)]).equals(
+        [("a",), ("not (a)", "b"), ("not (a)", "not (b)")]
+    )
 
 
 def test_the_context_is_the_qualified_enclosing_scope(tmp_path: Path) -> None:
     """⚑ A method reads `K.m`, a nested def `K.m.inner`, module level `<module>`."""
     path = _write(tmp_path, "s.py", _SCOPES)
     got = sites.scan([path], "g")
-    assert [got.at(path, line)[0].context for line in (1, 4, 6)] == [
-        "<module>",
-        "K.m",
-        "K.m.inner",
-    ]
+    That([got.at(path, line)[0].context for line in (1, 4, 6)]).equals(
+        ["<module>", "K.m", "K.m.inner"]
+    )
 
 
 def test_bindings_and_labels_are_not_uses(tmp_path: Path) -> None:
@@ -150,12 +147,9 @@ def test_bindings_and_labels_are_not_uses(tmp_path: Path) -> None:
     """
     path = _write(tmp_path, "l.py", _LABELS)
     got = sites.scan([path], "a")
-    assert [(s.kind, s.line) for s in got.rows] == [
-        ("def", 7),
-        ("ref", 4),
-        ("ref", 5),
-        ("ref", 7),
-    ]
+    That([(s.kind, s.line) for s in got.rows]).equals(
+        [("def", 7), ("ref", 4), ("ref", 5), ("ref", 7)]
+    )
 
 
 def test_call_facts_carry_every_reading(tmp_path: Path) -> None:
@@ -163,12 +157,12 @@ def test_call_facts_carry_every_reading(tmp_path: Path) -> None:
     path = _write(tmp_path, "h.py", 'h(x, "w", k=1, j=y)\n')
     got = sites.scan([path])
     (facts,) = got.at(path, 1)
-    assert facts.keywords == {"k", "j"}
-    assert facts.shapes == {"k": "literal", "j": "computed"}
-    assert facts.constants == {"k": 1, "j": core.UNKNOWN}
-    assert facts.positions == {0: core.UNKNOWN, 1: "w"}
-    assert facts.possrc == {0: "x", 1: '"w"'}
-    assert (facts.receiver, facts.context, facts.conds) == (None, "<module>", ())
+    That(facts.keywords).equals(frozenset({"k", "j"}))
+    That(facts.shapes).equals({"k": "literal", "j": "computed"})
+    That(facts.constants).equals({"k": 1, "j": core.UNKNOWN})
+    That(facts.positions).equals({0: core.UNKNOWN, 1: "w"})
+    That(facts.possrc).equals({0: "x", 1: '"w"'})
+    That((facts.receiver, facts.context, facts.conds)).equals((None, "<module>", ()))
 
 
 def test_a_double_star_is_a_splat_not_a_positional(tmp_path: Path) -> None:
@@ -176,8 +170,8 @@ def test_a_double_star_is_a_splat_not_a_positional(tmp_path: Path) -> None:
     path = _write(tmp_path, "s.py", "f(x, *rest, **cfg)\ng(k=1)\n")
     got = sites.scan([path])
     (splatted,) = got.at(path, 1)
-    assert (splatted.splat, splatted.possrc) == (True, {0: "x", 1: "rest"})
-    assert got.at(path, 2)[0].splat is False
+    That((splatted.splat, splatted.possrc)).equals((True, {0: "x", 1: "rest"}))
+    holds(got.at(path, 2)[0].splat is False)
 
 
 def test_the_result_carries_its_query_and_reports_every_skip(tmp_path: Path) -> None:
@@ -192,13 +186,15 @@ def test_the_result_carries_its_query_and_reports_every_skip(tmp_path: Path) -> 
     missing = str(tmp_path / "absent.py")
     paths = [str(latin), bad, clean, missing]
     got = sites.scan(paths, "f")
-    assert (got.target, got.population) == ("f", tuple(paths))
-    assert got.skipped == [
-        core.Skip(str(latin), "undecodable", "UnicodeDecodeError"),
-        core.Skip(bad, "unparseable", "ParserSyntaxError"),
-        core.Skip(missing, "unreadable", "FileNotFoundError"),
-    ]
-    assert got.rows == []
+    That((got.target, got.population)).equals(("f", tuple(paths)))
+    That(got.skipped).equals(
+        [
+            core.Skip(str(latin), "undecodable", "UnicodeDecodeError"),
+            core.Skip(bad, "unparseable", "ParserSyntaxError"),
+            core.Skip(missing, "unreadable", "FileNotFoundError"),
+        ]
+    )
+    That(got.rows).equals([])
 
 
 def test_a_visitor_bug_raises_rather_than_emptying_the_query(
@@ -217,6 +213,6 @@ def test_a_visitor_bug_raises_rather_than_emptying_the_query(
 
 def test_dotted_spells_only_name_and_attribute_chains() -> None:
     """`a.b.c` is spelled; anything with a call or subscript in the chain is not."""
-    assert sites.dotted(cst.parse_expression("a.b.c")) == "a.b.c"
-    assert sites.dotted(cst.parse_expression("a")) == "a"
-    assert sites.dotted(cst.parse_expression("a().b")) is None
+    That(sites.dotted(cst.parse_expression("a.b.c"))).equals("a.b.c")
+    That(sites.dotted(cst.parse_expression("a"))).equals("a")
+    That(sites.dotted(cst.parse_expression("a().b"))).is_same(None)

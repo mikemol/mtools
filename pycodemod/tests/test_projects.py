@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pycodemod.projects import OUTSIDE, Foreign, Project, paperkit_projects
 
 if TYPE_CHECKING:
@@ -66,12 +68,12 @@ def _by_directory(root: Path) -> dict[str, Project]:
 def test_a_project_is_found_per_manifest_in_sorted_order(tmp_path: Path) -> None:
     """One project per `paper.toml`, the corpus root named `.`."""
     found = paperkit_projects(_corpus(tmp_path), _resolve, include_worktrees=True)
-    assert [p.directory for p in found.projects] == [".", "child", "importer", "solo"]
+    That([p.directory for p in found.projects]).equals([".", "child", "importer", "solo"])
 
 
 def test_a_project_with_only_a_local_bib_has_no_foreign_import(tmp_path: Path) -> None:
     """The control: a local-only project reports nothing foreign."""
-    assert _by_directory(_corpus(tmp_path))["solo"].foreign == ()
+    That(_by_directory(_corpus(tmp_path))["solo"].foreign).equals(())
 
 
 def test_a_token_that_escapes_the_project_is_foreign_and_names_the_resolved_path(
@@ -79,34 +81,34 @@ def test_a_token_that_escapes_the_project_is_foreign_and_names_the_resolved_path
 ) -> None:
     """`../shared/common.bib` is foreign though it is no label; the row gives where it lands."""
     imp = _by_directory(_corpus(tmp_path))["importer"]
-    assert imp.foreign == (Foreign("../shared/common.bib", "shared/common.bib", "."),)
+    That(imp.foreign).equals((Foreign("../shared/common.bib", "shared/common.bib", "."),))
 
 
 def test_a_label_that_resolves_inside_the_project_is_not_foreign(tmp_path: Path) -> None:
     """`//local:own.bib` is spelled like an import and lives in the project, so it is local."""
     imp = _by_directory(_corpus(tmp_path))["importer"]
     spelled = {f.token for f in imp.foreign}
-    assert "//local:own.bib" in imp.warrants
-    assert "//local:own.bib" not in spelled
+    Having(imp.warrants).contains("//local:own.bib")
+    Having(spelled).lacks("//local:own.bib")
 
 
 def test_a_nested_childs_bib_is_foreign_to_its_parent_by_ownership(tmp_path: Path) -> None:
     """The root contains `child/`, so a containment test calls this local; ownership does not."""
     root = _by_directory(_corpus(tmp_path))["."]
-    assert root.foreign == (Foreign("//child:owned.bib", "child/owned.bib", "child"),)
+    That(root.foreign).equals((Foreign("//child:owned.bib", "child/owned.bib", "child"),))
 
 
 def test_the_child_owns_its_own_bib(tmp_path: Path) -> None:
     """The nearest enclosing project of `child/owned.bib` is the child itself."""
-    assert _by_directory(_corpus(tmp_path))["child"].foreign == ()
+    That(_by_directory(_corpus(tmp_path))["child"].foreign).equals(())
 
 
 def test_a_project_with_no_warrants_list_gets_the_default(tmp_path: Path) -> None:
     """No `warrants` key means `warrants.bib`, which the project owns."""
     _write(tmp_path, "plain", '[paper]\ntitle = "Plain"\n')
     plain = _by_directory(tmp_path)["plain"]
-    assert plain.warrants == ("warrants.bib",)
-    assert plain.foreign == ()
+    That(plain.warrants).equals(("warrants.bib",))
+    That(plain.foreign).equals(())
 
 
 def test_a_malformed_manifest_is_a_skip_and_not_a_project(tmp_path: Path) -> None:
@@ -116,12 +118,10 @@ def test_a_malformed_manifest_is_a_skip_and_not_a_project(tmp_path: Path) -> Non
     _write(tmp_path, "mixed", '[paper]\nwarrants = [1, "a.bib"]\n')
     _write(tmp_path, "fine", "[paper]\n")
     found = paperkit_projects(tmp_path, _resolve, include_worktrees=True)
-    assert [p.directory for p in found.projects] == ["fine"]
-    assert sorted((s.path.rsplit("/", 2)[-2], s.why) for s in found.skipped) == [
-        ("broken", "unreadable"),
-        ("mixed", "malformed"),
-        ("wrong", "malformed"),
-    ]
+    That([p.directory for p in found.projects]).equals(["fine"])
+    That(sorted((s.path.rsplit("/", 2)[-2], s.why) for s in found.skipped)).equals(
+        [("broken", "unreadable"), ("mixed", "malformed"), ("wrong", "malformed")]
+    )
 
 
 def test_a_directory_named_by_exclude_is_not_walked(tmp_path: Path) -> None:
@@ -129,11 +129,11 @@ def test_a_directory_named_by_exclude_is_not_walked(tmp_path: Path) -> None:
     _write(tmp_path, "keep", "[paper]\n")
     _write(tmp_path, "build/inside", "[paper]\n")
     found = paperkit_projects(tmp_path, _resolve, ["build"], include_worktrees=True)
-    assert [p.directory for p in found.projects] == ["keep"]
+    That([p.directory for p in found.projects]).equals(["keep"])
 
 
 def test_a_bib_outside_every_project_is_foreign_to_nobody_in_particular(tmp_path: Path) -> None:
     """A token that lands where no project lives has the placeholder owner."""
     _write(tmp_path, "lone", '[paper]\nwarrants = ["../elsewhere/x.bib"]\n')
     lone = _by_directory(tmp_path)["lone"]
-    assert [(f.token, f.owner) for f in lone.foreign] == [("../elsewhere/x.bib", OUTSIDE)]
+    That([(f.token, f.owner) for f in lone.foreign]).equals([("../elsewhere/x.bib", OUTSIDE)])

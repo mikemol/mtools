@@ -11,6 +11,8 @@ from __future__ import annotations
 import ast
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, instance
+
 from mikemol.pycodemod import ambient as amb
 
 if TYPE_CHECKING:
@@ -67,8 +69,8 @@ def _expr(src: str) -> ast.expr:
 
 def test_subtrees_are_discovered_from_the_tree_alone(tmp_path: Path) -> None:
     """⚑⚑ Visible directories only; no frozen fallback; an unlistable tree is empty."""
-    assert amb.repo_subtrees(_tree(tmp_path)) == {"scratch", "docs"}
-    assert amb.repo_subtrees(tmp_path / "absent") == frozenset()
+    That(amb.repo_subtrees(_tree(tmp_path))).equals(frozenset({"scratch", "docs"}))
+    That(amb.repo_subtrees(tmp_path / "absent")).equals(frozenset())
 
 
 def test_the_census_classifies_every_unanchored_call(tmp_path: Path) -> None:
@@ -77,28 +79,30 @@ def test_the_census_classifies_every_unanchored_call(tmp_path: Path) -> None:
     mod = root / "mod.py"
     mod.write_text(_MOD, encoding="utf-8")
     got = amb.ambient([str(mod)], root)
-    assert [(r.line, r.kind, r.verdict, r.shown, r.context) for r in got.rows] == [
-        (9, "os.path:exists", "REPO", "scratch/x.py", "reader"),
-        (10, "builtin:open", "SCOPED", "where", "reader"),
-        (12, "builtin:open", "UNKNOWN", "agda/y", "reader"),
-        (13, "builtin:open", "UNKNOWN", "name", "reader"),
-        (14, "getcwd", "SCOPED", "os.getcwd()", "reader"),
-        (16, "proc:run", "REPO", "scratch/tool.py", "reader"),
-        (17, "os:listdir", "SCOPED", "head", "reader"),
-        (19, "pathlib:Path", "REPO", "docs/", "reader"),
-        (21, "chdir", "MUTATES", "os.chdir('/tmp')", "reader"),
-        (22, "builtin:open", "REPO", "docs", "reader"),
-        (23, "builtin:open", "SCOPED", "rest", "reader"),
-        (24, "builtin:open", "SCOPED", "opts", "reader"),
-        (26, "builtin:open", "REPO", "scratch", "reader"),
-        (27, "builtin:open", "SCOPED", "os.getcwd()", "reader"),
-        (27, "getcwd", "SCOPED", "os.getcwd()", "reader"),
-        (28, "builtin:open", "UNKNOWN", "x", "reader"),
-        (30, "builtin:open", "SCOPED", "where", "reader.inner"),
-        (34, "builtin:open", "UNKNOWN", "<computed>", "K.m"),
-    ]
-    assert got.population == 1
-    assert got.skipped == []
+    That([(r.line, r.kind, r.verdict, r.shown, r.context) for r in got.rows]).equals(
+        [
+            (9, "os.path:exists", "REPO", "scratch/x.py", "reader"),
+            (10, "builtin:open", "SCOPED", "where", "reader"),
+            (12, "builtin:open", "UNKNOWN", "agda/y", "reader"),
+            (13, "builtin:open", "UNKNOWN", "name", "reader"),
+            (14, "getcwd", "SCOPED", "os.getcwd()", "reader"),
+            (16, "proc:run", "REPO", "scratch/tool.py", "reader"),
+            (17, "os:listdir", "SCOPED", "head", "reader"),
+            (19, "pathlib:Path", "REPO", "docs/", "reader"),
+            (21, "chdir", "MUTATES", "os.chdir('/tmp')", "reader"),
+            (22, "builtin:open", "REPO", "docs", "reader"),
+            (23, "builtin:open", "SCOPED", "rest", "reader"),
+            (24, "builtin:open", "SCOPED", "opts", "reader"),
+            (26, "builtin:open", "REPO", "scratch", "reader"),
+            (27, "builtin:open", "SCOPED", "os.getcwd()", "reader"),
+            (27, "getcwd", "SCOPED", "os.getcwd()", "reader"),
+            (28, "builtin:open", "UNKNOWN", "x", "reader"),
+            (30, "builtin:open", "SCOPED", "where", "reader.inner"),
+            (34, "builtin:open", "UNKNOWN", "<computed>", "K.m"),
+        ]
+    )
+    That(got.population).equals(1)
+    That(got.skipped).equals([])
 
 
 def test_the_census_reports_what_it_could_not_read(tmp_path: Path) -> None:
@@ -112,13 +116,15 @@ def test_the_census_reports_what_it_could_not_read(tmp_path: Path) -> None:
     missing = str(tmp_path / "absent.py")
     paths = [str(latin), str(bad), str(good), missing]
     got = amb.ambient(paths, tmp_path)
-    assert got.skipped == [
-        amb.Skip(str(latin), "undecodable", "UnicodeDecodeError"),
-        amb.Skip(str(bad), "unparseable", "SyntaxError"),
-        amb.Skip(missing, "unreadable", "FileNotFoundError"),
-    ]
-    assert got.population == len(paths)
-    assert [(r.verdict, r.shown, r.context) for r in got.rows] == [("UNKNOWN", "x", "<module>")]
+    That(got.skipped).equals(
+        [
+            amb.Skip(str(latin), "undecodable", "UnicodeDecodeError"),
+            amb.Skip(str(bad), "unparseable", "SyntaxError"),
+            amb.Skip(missing, "unreadable", "FileNotFoundError"),
+        ]
+    )
+    That(got.population).equals(len(paths))
+    That([(r.verdict, r.shown, r.context) for r in got.rows]).equals([("UNKNOWN", "x", "<module>")])
 
 
 def test_anchoring_follows_the_head_of_the_expression() -> None:
@@ -147,8 +153,8 @@ def test_anchoring_follows_the_head_of_the_expression() -> None:
         "3",
         "fns[0]",
     ]
-    assert [src for src in anchored if not amb.anchored(_expr(src))] == []
-    assert [src for src in loose if amb.anchored(_expr(src))] == []
+    That([src for src in anchored if not amb.anchored(_expr(src))]).equals([])
+    That([src for src in loose if amb.anchored(_expr(src))]).equals([])
 
 
 def test_path_arg_reads_the_argv_head_and_the_path_keywords() -> None:
@@ -156,16 +162,16 @@ def test_path_arg_reads_the_argv_head_and_the_path_keywords() -> None:
 
     def head(src: str) -> str | None:
         call = _expr(src)
-        assert isinstance(call, ast.Call)
+        call = instance(call, ast.Call)
         got = amb.path_arg(call)
         return None if got is None else ast.unparse(got)
 
-    assert head("run(['a/b', 'c'])") == "'a/b'"
-    assert head("run(('a/b',))") == "'a/b'"
-    assert head("run([])") is None
-    assert head("open(p, 'r')") == "p"
-    assert head("walk(top=t)") == "t"
-    assert head("open(mode='r')") is None
+    That(head("run(['a/b', 'c'])")).equals("'a/b'")
+    That(head("run(('a/b',))")).equals("'a/b'")
+    That(head("run([])")).is_same(None)
+    That(head("open(p, 'r')")).equals("p")
+    That(head("walk(top=t)")).equals("t")
+    That(head("open(mode='r')")).is_same(None)
 
 
 def test_callee_name_is_unqualified() -> None:
@@ -173,11 +179,11 @@ def test_callee_name_is_unqualified() -> None:
     names = []
     for src in ("os.path.exists(p)", "exists(p)", "fns[0](p)"):
         call = _expr(src)
-        assert isinstance(call, ast.Call)
+        call = instance(call, ast.Call)
         names.append(amb.callee_name(call))
-    assert names == ["exists", "exists", None]
+    That(names).equals(["exists", "exists", None])
 
 
 def test_known_misses_are_declared() -> None:
     """The census states its blind spots, keyed, rather than reading a zero as a fact."""
-    assert {key for key, _ in amb.KNOWN_MISSES} >= {"alias", "argv", "subprocess-argv"}
+    holds({key for key, _ in amb.KNOWN_MISSES} >= {"alias", "argv", "subprocess-argv"})

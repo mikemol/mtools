@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pycodemod import shapes
 
@@ -34,12 +35,12 @@ def _lines(tmp_path: Path, pattern: str, *, in_code_only: bool = True) -> list[i
 
 def test_only_code_lines_match_by_default(tmp_path: Path) -> None:
     """⚑⚑ Prose describing a shape does not match; the code line with a trailing note does."""
-    assert _lines(tmp_path, r"or None") == [4]
+    That(_lines(tmp_path, r"or None")).equals([4])
 
 
 def test_prose_matches_when_asked(tmp_path: Path) -> None:
     """With in_code_only off, every mention is reported, docstring and comment included."""
-    assert _lines(tmp_path, r"or None", in_code_only=False) == [1, 3, 4]
+    That(_lines(tmp_path, r"or None", in_code_only=False)).equals([1, 3, 4])
 
 
 @pytest.mark.parametrize("pattern", [r"\Aimport", r"^import", r"os$"])
@@ -49,19 +50,19 @@ def test_an_anchored_pattern_is_never_a_false_zero(tmp_path: Path, pattern: str)
     Measured on the origin: its whole-file pre-filter made the start-of-string anchor return
     nothing over this file, whose import is on line 2.
     """
-    assert _lines(tmp_path, pattern) == [2]
+    That(_lines(tmp_path, pattern)).equals([2])
 
 
 def test_a_row_carries_the_stripped_text(tmp_path: Path) -> None:
     """Each row is path, line and the stripped line text."""
     got = shapes.shape_sites(r"or None", [_write(tmp_path, _SRC)]).rows
-    assert [r.text for r in got] == ["y = x or None  # and a trailing note"]
+    That([r.text for r in got]).equals(["y = x or None  # and a trailing note"])
 
 
 def test_a_file_with_no_match_is_neither_a_row_nor_a_skip(tmp_path: Path) -> None:
     """A clean file yields nothing, and is not tokenized at all."""
     got = shapes.shape_sites(r"never", [_write(tmp_path, '"""unclosed\n')])
-    assert (got.rows, got.skipped) == ([], [])
+    That((got.rows, got.skipped)).equals(([], []))
 
 
 @pytest.mark.parametrize(
@@ -81,4 +82,4 @@ def test_an_unread_file_is_skipped_not_matched(
         path.write_bytes(content)
     got = shapes.shape_sites(r"import", [str(path)])
     whys: list[str] = [s.why for s in got.skipped]
-    assert (got.rows, whys) == ([], [why])
+    That((got.rows, whys)).equals(([], [why]))

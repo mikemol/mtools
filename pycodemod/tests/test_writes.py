@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pycodemod import writes
 
@@ -46,52 +47,52 @@ def _verdicts(
 
 def test_a_write_through_a_joined_path_is_a_write(tmp_path: Path) -> None:
     """⚑⚑⚑ `open(os.path.join(x, y), "w")` writes; the origin's line regex saw no write call."""
-    assert _verdicts(tmp_path)["joined.py"] == (True, "unguarded write at line 2")
+    That(_verdicts(tmp_path)["joined.py"]).equals((True, "unguarded write at line 2"))
 
 
 def test_a_path_method_write_is_a_write(tmp_path: Path) -> None:
     """⚑⚑ `Path.write_text` and `Path.open(mode="a")` write; the origin saw neither."""
     got = _verdicts(tmp_path)
-    assert (got["pathwrite.py"], got["method_open.py"]) == (
-        (True, "unguarded write at line 2"),
-        (True, "unguarded write at line 2"),
+    That((got["pathwrite.py"], got["method_open.py"])).equals(
+        ((True, "unguarded write at line 2"), (True, "unguarded write at line 2"))
     )
 
 
 def test_a_read_is_not_a_write(tmp_path: Path) -> None:
     """An `open` with no mode or a read mode writes nothing."""
-    assert _verdicts(tmp_path)["reader.py"] == (False, "no write call")
+    That(_verdicts(tmp_path)["reader.py"]).equals((False, "no write call"))
 
 
 def test_a_mode_that_is_not_a_literal_is_a_write(tmp_path: Path) -> None:
     """⚑ Conservative: a mode this cannot read counts as a write."""
-    assert _verdicts(tmp_path)["dyn_mode.py"] == (True, "unguarded write at line 2")
+    That(_verdicts(tmp_path)["dyn_mode.py"]).equals((True, "unguarded write at line 2"))
 
 
 def test_a_tempfile_target_is_inert_through_its_bindings(tmp_path: Path) -> None:
     """A path bound from mkdtemp, even through a join, is a tempfile: inert."""
-    assert _verdicts(tmp_path)["tempfile.py"] == (False, "writes only fixtures or tempfiles")
+    That(_verdicts(tmp_path)["tempfile.py"]).equals((False, "writes only fixtures or tempfiles"))
 
 
 def test_a_fixture_function_is_the_callers_to_name(tmp_path: Path) -> None:
     """⚑ A write inside a named fixture function is inert; unnamed, it is a live write."""
-    assert (
-        _verdicts(tmp_path)["fixture.py"][0],
-        _verdicts(tmp_path, fixtures=("check_self",))["fixture.py"][0],
-    ) == (True, False)
+    That(
+        (
+            _verdicts(tmp_path)["fixture.py"][0],
+            _verdicts(tmp_path, fixtures=("check_self",))["fixture.py"][0],
+        )
+    ).equals((True, False))
 
 
 def test_a_gate_mentioned_in_a_docstring_does_not_gate(tmp_path: Path) -> None:
     """⚑⚑ A gate flag in a docstring is prose; the origin read it as gating the write."""
-    assert _verdicts(tmp_path)["doc_gate.py"] == (True, "unguarded write at line 2")
+    That(_verdicts(tmp_path)["doc_gate.py"]).equals((True, "unguarded write at line 2"))
 
 
 def test_a_gate_flag_in_code_gates(tmp_path: Path) -> None:
     """A gate flag tested in code gates the file; with no gate flags given, nothing gates."""
-    assert (
-        _verdicts(tmp_path)["code_gate.py"],
-        _verdicts(tmp_path, gates=())["code_gate.py"],
-    ) == ((False, "gated on --apply"), (True, "unguarded write at line 3"))
+    That(
+        (_verdicts(tmp_path)["code_gate.py"], _verdicts(tmp_path, gates=())["code_gate.py"])
+    ).equals(((False, "gated on --apply"), (True, "unguarded write at line 3")))
 
 
 @pytest.mark.parametrize(
@@ -109,4 +110,4 @@ def test_an_unread_file_is_reported(tmp_path: Path, content: bytes | None, why: 
         path.write_bytes(content)
     got = writes.writes_by_default([str(path)])
     whys: list[str] = [s.why for s in got.skipped]
-    assert (got.rows, whys) == ([], [why])
+    That((got.rows, whys)).equals(([], [why]))

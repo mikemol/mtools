@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Protocol, cast
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.pycodemod import observed
 
@@ -88,8 +89,8 @@ def test_the_types_each_call_passed_and_returned_are_collected_per_parameter(
         fn.add(1, _TWO)
         fn.add("x", "y")
     add = _only(seen.observed(), "add")
-    assert add.params == {"a": {"int", "str"}, "b": {"int", "str"}}
-    assert add.returns == {"int", "str"}
+    That(add.params).equals({"a": {"int", "str"}, "b": {"int", "str"}})
+    That(add.returns).equals({"int", "str"})
 
 
 def test_a_traceback_is_named_through_types_not_by_the_bare_interpreter_name() -> None:
@@ -101,8 +102,8 @@ def test_a_traceback_is_named_through_types_not_by_the_bare_interpreter_name() -
     """
     with pytest.raises(ValueError, match="invalid literal") as caught:
         int("x")
-    assert observed.type_of(caught.tb) == "types.TracebackType"
-    assert observed.type_of(1) == "int"
+    That(observed.type_of(caught.tb)).equals("types.TracebackType")
+    That(observed.type_of(1)).equals("int")
 
 
 def test_a_container_is_spelled_with_its_element_types(tmp_path: Path) -> None:
@@ -112,7 +113,7 @@ def test_a_container_is_spelled_with_its_element_types(tmp_path: Path) -> None:
         for value in ([1, _TWO], {"k": 1.5}, (1, "a"), [], [[1]]):
             fn.head(value)
     got = _only(seen.observed(), "head").params["xs"]
-    assert got == {"list[int]", "dict[str, float]", "tuple[int, str]", "list", "list[list]"}
+    That(got).equals({"list[int]", "dict[str, float]", "tuple[int, str]", "list", "list[list]"})
 
 
 def test_none_a_method_and_varargs_are_named(tmp_path: Path) -> None:
@@ -122,10 +123,10 @@ def test_none_a_method_and_varargs_are_named(tmp_path: Path) -> None:
         fn.box().put(1)
         fn.many(1, _TWO, flag=True)
     signatures = seen.observed()
-    assert _only(signatures, "Box.put").returns == {"None"}
-    assert _only(signatures, "Box.put").params == {"item": {"int"}}
+    That(_only(signatures, "Box.put").returns).equals({"None"})
+    That(_only(signatures, "Box.put").params).equals({"item": {"int"}})
     many = _only(signatures, "many")
-    assert many.params == {"args": {"tuple[int, int]"}, "kw": {"dict[str, bool]"}}
+    That(many.params).equals({"args": {"tuple[int, int]"}, "kw": {"dict[str, bool]"}})
 
 
 def test_self_is_skipped_and_code_outside_the_root_is_never_recorded(tmp_path: Path) -> None:
@@ -135,15 +136,15 @@ def test_self_is_skipped_and_code_outside_the_root_is_never_recorded(tmp_path: P
         fn.box().put(1)
         json.dumps("a")
     keys = list(seen.observed())
-    assert all(key.startswith(str(tmp_path.resolve())) for key in keys)
-    assert "self" not in _only(seen.observed(), "Box.put").params
+    needed(all(key.startswith(str(tmp_path.resolve())) for key in keys))
+    Having(_only(seen.observed(), "Box.put").params).lacks("self")
 
 
 def test_observe_runs_a_call_and_returns_what_it_saw(tmp_path: Path) -> None:
     """The one-call form gives the same signatures as the context manager."""
     fn = _functions(tmp_path)
     got = observed.observe(tmp_path, lambda: fn.add(_THREE, _THREE))
-    assert _only(got, "add").returns == {"int"}
+    That(_only(got, "add").returns).equals({"int"})
 
 
 def test_a_held_tool_id_is_refused_by_name_and_the_id_is_freed_after_a_raise(
@@ -161,4 +162,4 @@ def test_a_held_tool_id_is_refused_by_name_and_the_id_is_freed_after_a_raise(
             sys.monitoring.free_tool_id(tool)
     with pytest.raises(ZeroDivisionError), observed.Observer(tmp_path):
         _ = 1 / 0
-    assert _free_ids() == before
+    That(_free_ids()).equals(before)

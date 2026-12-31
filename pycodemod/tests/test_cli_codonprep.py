@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, needed
+
 from mikemol.pycodemod.cli_codonprep import Refusal, print_codon_prep_tree
 
 if TYPE_CHECKING:
@@ -61,12 +63,12 @@ def _project(tmp_path: Path) -> Path:
 def test_both_verbs_land_and_nothing_is_left_to_quote(tmp_path: Path) -> None:
     """The guard and the future import are gone, the import is real, the annotation is bare."""
     root = _project(tmp_path)
-    assert print_codon_prep_tree([str(root)], write=True, run=_runner()) == 0
+    That(print_codon_prep_tree([str(root)], write=True, run=_runner())).equals(0)
     written = (root / "src" / NAME).read_text(encoding="utf-8")
-    assert "TYPE_CHECKING" not in written
-    assert "__future__" not in written
-    assert "from a import B" in written
-    assert "def f(x: B)" in written
+    Having(written).lacks("TYPE_CHECKING")
+    Having(written).lacks("__future__")
+    Having(written).contains("from a import B")
+    Having(written).contains("def f(x: B)")
 
 
 def test_a_file_the_bar_refuses_restores_the_project(
@@ -74,9 +76,9 @@ def test_a_file_the_bar_refuses_restores_the_project(
 ) -> None:
     """Both verbs accepted it, the bar did not: exit 2, the source as it was."""
     root = _project(tmp_path)
-    assert print_codon_prep_tree([str(root)], write=True, run=_runner(bar_exit=1)) == _TWO
-    assert (root / "src" / NAME).read_text(encoding="utf-8") == SOURCE
-    assert "fails the bar" in capsys.readouterr().out
+    That(print_codon_prep_tree([str(root)], write=True, run=_runner(bar_exit=1))).equals(_TWO)
+    That((root / "src" / NAME).read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("fails the bar")
 
 
 def test_keep_leaves_the_rewrite_in_place_when_the_bar_refuses_it(
@@ -84,18 +86,18 @@ def test_keep_leaves_the_rewrite_in_place_when_the_bar_refuses_it(
 ) -> None:
     """The diagnosis route: exit 2 as before, but the written source stays for reproduction."""
     root = _project(tmp_path)
-    assert (
-        print_codon_prep_tree([str(root)], write=True, run=_runner(bar_exit=1), keep=True) == _TWO
+    That(print_codon_prep_tree([str(root)], write=True, run=_runner(bar_exit=1), keep=True)).equals(
+        _TWO
     )
-    assert (root / "src" / NAME).read_text(encoding="utf-8") != SOURCE
-    assert "LEFT IN PLACE" in capsys.readouterr().out
+    That((root / "src" / NAME).read_text(encoding="utf-8")).not_equals(SOURCE)
+    Having(capsys.readouterr().out).contains("LEFT IN PLACE")
 
 
 def test_failing_project_tests_restore_the_project_too(tmp_path: Path) -> None:
     """The bar passed and the tests did not: exit 2, the source as it was."""
     root = _project(tmp_path)
-    assert print_codon_prep_tree([str(root)], write=True, run=_runner(tests_exit=1)) == _TWO
-    assert (root / "src" / NAME).read_text(encoding="utf-8") == SOURCE
+    That(print_codon_prep_tree([str(root)], write=True, run=_runner(tests_exit=1))).equals(_TWO)
+    That((root / "src" / NAME).read_text(encoding="utf-8")).equals(SOURCE)
 
 
 def test_a_relative_root_reaches_the_bar_by_an_absolute_path(
@@ -112,9 +114,9 @@ def test_a_relative_root_reaches_the_bar_by_an_absolute_path(
             seen.append(argv[0])
         return inner(argv, cwd)
 
-    assert print_codon_prep_tree(["proj"], write=True, run=run) == 0
-    assert seen
-    assert all(path.startswith("/") for path in seen)
+    That(print_codon_prep_tree(["proj"], write=True, run=run)).equals(0)
+    seen = needed(seen)
+    needed(all(path.startswith("/") for path in seen))
 
 
 def test_a_declared_mutant_the_rewrite_made_stale_restores_the_project(
@@ -126,9 +128,9 @@ def test_a_declared_mutant_the_rewrite_made_stale_restores_the_project(
         f"src/{NAME}|keeps-the-future-import|from __future__ import annotations|x|def=f\n",
         encoding="utf-8",
     )
-    assert print_codon_prep_tree([str(root)], write=True, run=_runner()) == _TWO
-    assert (root / "src" / NAME).read_text(encoding="utf-8") == SOURCE
-    assert "keeps-the-future-import" in capsys.readouterr().out
+    That(print_codon_prep_tree([str(root)], write=True, run=_runner())).equals(_TWO)
+    That((root / "src" / NAME).read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("keeps-the-future-import")
 
 
 def test_a_declaration_stale_before_the_run_is_not_charged_to_it(tmp_path: Path) -> None:
@@ -137,7 +139,7 @@ def test_a_declaration_stale_before_the_run_is_not_charged_to_it(tmp_path: Path)
     (root / "mutants.regex").write_text(
         f"src/{NAME}|never-matched|no such text|x|def=f\n", encoding="utf-8"
     )
-    assert print_codon_prep_tree([str(root)], write=True, run=_runner()) == 0
+    That(print_codon_prep_tree([str(root)], write=True, run=_runner())).equals(0)
 
 
 def test_a_dry_run_changes_nothing_and_a_project_without_a_venv_is_skipped(
@@ -147,9 +149,9 @@ def test_a_dry_run_changes_nothing_and_a_project_without_a_venv_is_skipped(
     root = _project(tmp_path)
     bare = tmp_path / "bare"
     bare.mkdir()
-    assert print_codon_prep_tree([str(root), str(bare)], write=False, run=_runner()) == 0
-    assert (root / "src" / NAME).read_text(encoding="utf-8") == SOURCE
-    assert f"skipped {bare}" in capsys.readouterr().out
+    That(print_codon_prep_tree([str(root), str(bare)], write=False, run=_runner())).equals(0)
+    That((root / "src" / NAME).read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains(f"skipped {bare}")
 
 
 _BOOL_RULE = "boolean-type-hint-positional-argument"
@@ -175,10 +177,10 @@ def test_a_refusal_that_is_only_a_rule_the_rewrite_contradicts_is_switched_off_n
     """The bar refuses on the boolean rule; the dist's pyproject gains it and the project stays."""
     root = _project(tmp_path)
     (root / "pyproject.toml").write_text(_PYPROJECT, encoding="utf-8")
-    assert print_codon_prep_tree([str(root)], write=True, run=_rule_bar(_BOOL_RULE)) == 0
-    assert f'"{_BOOL_RULE}"' in (root / "pyproject.toml").read_text(encoding="utf-8")
-    assert "TYPE_CHECKING" not in (root / "src" / NAME).read_text(encoding="utf-8")
-    assert "ruff rules switched off" in capsys.readouterr().out
+    That(print_codon_prep_tree([str(root)], write=True, run=_rule_bar(_BOOL_RULE))).equals(0)
+    Having((root / "pyproject.toml").read_text(encoding="utf-8")).contains(f'"{_BOOL_RULE}"')
+    Having((root / "src" / NAME).read_text(encoding="utf-8")).lacks("TYPE_CHECKING")
+    Having(capsys.readouterr().out).contains("ruff rules switched off")
 
 
 def test_a_dist_with_a_per_file_table_gets_the_rule_for_the_file_not_the_global_list(
@@ -188,18 +190,18 @@ def test_a_dist_with_a_per_file_table_gets_the_rule_for_the_file_not_the_global_
     root = _project(tmp_path)
     pyproject = _PYPROJECT + '\n[tool.ruff.lint.per-file-ignores]\n"tests/*" = ["assert"]\n'
     (root / "pyproject.toml").write_text(pyproject, encoding="utf-8")
-    assert print_codon_prep_tree([str(root)], write=True, run=_rule_bar(_BOOL_RULE)) == 0
+    That(print_codon_prep_tree([str(root)], write=True, run=_rule_bar(_BOOL_RULE))).equals(0)
     written = (root / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'ignore = ["a"]' in written
-    assert f'"src/{NAME}" = ["{_BOOL_RULE}"]' in written
+    Having(written).contains('ignore = ["a"]')
+    Having(written).contains(f'"src/{NAME}" = ["{_BOOL_RULE}"]')
 
 
 def test_ruffs_help_lines_are_not_read_as_rules() -> None:
     """The control: `help: ...` reads like `rule: message` and must not make a refusal unfixable."""
     output = f"--- ruff ---\n{_BOOL_RULE}: a boolean\n   --> f.py:1:1\nhelp: make it keyword-only\n"
     refusal = Refusal("f.py", 4, output)
-    assert refusal.rules == {_BOOL_RULE}
-    assert refusal.self_fixable
+    That(refusal.rules).equals(frozenset({_BOOL_RULE}))
+    needed(refusal.self_fixable)
 
 
 def test_a_refusal_for_any_other_rule_restores_the_project_and_the_pyproject(
@@ -209,6 +211,6 @@ def test_a_refusal_for_any_other_rule_restores_the_project_and_the_pyproject(
     root = _project(tmp_path)
     (root / "pyproject.toml").write_text(_PYPROJECT, encoding="utf-8")
     other = _rule_bar("complex-structure")
-    assert print_codon_prep_tree([str(root)], write=True, run=other) == _TWO
-    assert (root / "src" / NAME).read_text(encoding="utf-8") == SOURCE
-    assert (root / "pyproject.toml").read_text(encoding="utf-8") == _PYPROJECT
+    That(print_codon_prep_tree([str(root)], write=True, run=other)).equals(_TWO)
+    That((root / "src" / NAME).read_text(encoding="utf-8")).equals(SOURCE)
+    That((root / "pyproject.toml").read_text(encoding="utf-8")).equals(_PYPROJECT)

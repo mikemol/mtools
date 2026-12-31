@@ -12,6 +12,8 @@ from __future__ import annotations
 import tomllib
 from typing import cast
 
+from mikemol.expect import Having, That, present
+
 from mikemol.pycodemod import ruffignore
 
 _REASON = "Codon has no bare star marker."
@@ -41,26 +43,26 @@ def _ignored(text: str) -> list[str]:
 def test_a_single_line_list_becomes_a_list_with_the_new_rules_and_the_old_ones() -> None:
     """Both old entries stay in order, the new rules follow under the reason, other tables stay."""
     grown = ruffignore.add(_SINGLE, [_RULE, _OTHER], _REASON)
-    assert grown is not None
-    assert _ignored(grown) == ["a", "b", _RULE, _OTHER]
-    assert f"# {_REASON}" in grown
-    assert _table(grown, "tool", "ruff", "lint", "isort") == {"known-third-party": ["x"]}
+    grown = present(grown)
+    That(_ignored(grown)).equals(["a", "b", _RULE, _OTHER])
+    Having(grown).contains(f"# {_REASON}")
+    That(_table(grown, "tool", "ruff", "lint", "isort")).equals({"known-third-party": ["x"]})
 
 
 def test_a_multi_line_list_keeps_its_comments_and_gains_the_rules_at_the_end() -> None:
     """The existing comment survives; the new entries are appended before the closing bracket."""
     grown = ruffignore.add(_MULTI, [_RULE], _REASON)
-    assert grown is not None
-    assert _ignored(grown) == ["a", "b", _RULE]
-    assert "    # why\n" in grown
+    grown = present(grown)
+    That(_ignored(grown)).equals(["a", "b", _RULE])
+    Having(grown).contains("    # why\n")
 
 
 def test_a_rule_already_listed_is_not_added_twice_and_the_text_is_unchanged() -> None:
     """Idempotent: adding the same rule again returns the same text."""
     once = ruffignore.add(_SINGLE, [_RULE], _REASON)
-    assert once is not None
-    assert ruffignore.add(once, [_RULE], _REASON) == once
-    assert _ignored(once).count(_RULE) == 1
+    once = present(once)
+    That(ruffignore.add(once, [_RULE], _REASON)).equals(once)
+    That(_ignored(once).count(_RULE)).equals(1)
 
 
 _PERFILE = (
@@ -79,21 +81,21 @@ def _per_file(text: str) -> dict[str, list[str]]:
 def test_a_new_file_gets_its_own_per_file_entry_and_the_global_list_is_untouched() -> None:
     """The route for a dist that pins its global list: one file, the rules, the reason above."""
     grown = ruffignore.add_for_file(_PERFILE, _PATH, [_RULE], _REASON)
-    assert grown is not None
-    assert _per_file(grown) == {"tests/*": ["assert"], _PATH: [_RULE]}
-    assert _ignored(grown) == ["a"]
-    assert f"# {_REASON}" in grown
-    assert _table(grown, "tool", "ruff", "lint", "isort") == {"known-third-party": ["x"]}
+    grown = present(grown)
+    That(_per_file(grown)).equals({"tests/*": ["assert"], _PATH: [_RULE]})
+    That(_ignored(grown)).equals(["a"])
+    Having(grown).contains(f"# {_REASON}")
+    That(_table(grown, "tool", "ruff", "lint", "isort")).equals({"known-third-party": ["x"]})
 
 
 def test_a_listed_file_is_extended_in_place_and_a_repeat_changes_nothing() -> None:
     """Idempotent per file: the second rule joins the first; adding it again is a no-op."""
     once = ruffignore.add_for_file(_PERFILE, _PATH, [_RULE], _REASON)
-    assert once is not None
+    once = present(once)
     twice = ruffignore.add_for_file(once, _PATH, [_OTHER], _REASON)
-    assert twice is not None
-    assert _per_file(twice)[_PATH] == [_RULE, _OTHER]
-    assert ruffignore.add_for_file(twice, _PATH, [_RULE, _OTHER], _REASON) == twice
+    twice = present(twice)
+    That(_per_file(twice)[_PATH]).equals([_RULE, _OTHER])
+    That(ruffignore.add_for_file(twice, _PATH, [_RULE, _OTHER], _REASON)).equals(twice)
 
 
 _MULTIFILE = (
@@ -106,18 +108,18 @@ _MULTIFILE = (
 def test_a_file_listed_over_several_lines_is_extended_and_never_given_a_second_key() -> None:
     """The hooks regression: a duplicate key is invalid TOML and blinds every checker."""
     grown = ruffignore.add_for_file(_MULTIFILE, _PATH, [_RULE], _REASON)
-    assert grown is not None
-    assert grown.count(f'"{_PATH}" =') == 1
-    assert _per_file(grown)[_PATH] == ["assert", "other", _RULE]
-    assert ruffignore.add_for_file(grown, _PATH, [_RULE], _REASON) == grown
+    grown = present(grown)
+    That(grown.count(f'"{_PATH}" =')).equals(1)
+    That(_per_file(grown)[_PATH]).equals(["assert", "other", _RULE])
+    That(ruffignore.add_for_file(grown, _PATH, [_RULE], _REASON)).equals(grown)
 
 
 def test_no_per_file_table_is_none_so_the_caller_falls_back_to_the_global_list() -> None:
     """The control: without the table there is nowhere narrower to put it."""
-    assert ruffignore.add_for_file(_SINGLE, _PATH, [_RULE], _REASON) is None
+    That(ruffignore.add_for_file(_SINGLE, _PATH, [_RULE], _REASON)).is_same(None)
 
 
 def test_a_file_with_no_lint_table_or_no_ignore_list_is_none() -> None:
     """Nowhere to put the entry means no answer, not a guess."""
-    assert ruffignore.add("[tool.ruff]\nline-length = 100\n", [_RULE], _REASON) is None
-    assert ruffignore.add('[tool.ruff.lint]\nselect = ["ALL"]\n', [_RULE], _REASON) is None
+    That(ruffignore.add("[tool.ruff]\nline-length = 100\n", [_RULE], _REASON)).is_same(None)
+    That(ruffignore.add('[tool.ruff.lint]\nselect = ["ALL"]\n', [_RULE], _REASON)).is_same(None)

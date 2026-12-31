@@ -12,6 +12,8 @@ from __future__ import annotations
 from collections import Counter
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pycodemod.cli_futureimport import (
     IMPORT_LINE,
     measure,
@@ -57,20 +59,20 @@ def test_a_dry_run_names_the_write_and_changes_nothing(
     """The import goes and `Later` is quoted, so the judge accepts; the dry run leaves the file."""
     target = tmp_path / NAME
     target.write_text(QUOTABLE, encoding="utf-8")
-    assert print_future_import([str(target)], _flags(tmp_path, write=False), _ruff) == 0
-    assert target.read_text(encoding="utf-8") == QUOTABLE
-    assert "would-write" in capsys.readouterr().out
-    assert not list(tmp_path.glob(f"{PROBE_PREFIX}*"))
+    That(print_future_import([str(target)], _flags(tmp_path, write=False), _ruff)).equals(0)
+    That(target.read_text(encoding="utf-8")).equals(QUOTABLE)
+    Having(capsys.readouterr().out).contains("would-write")
+    holds(not list(tmp_path.glob(f"{PROBE_PREFIX}*")))
 
 
 def test_write_removes_the_import_and_quotes_the_forward_name(tmp_path: Path) -> None:
     """`--write` lands the candidate: no future import, `Later` as a string."""
     target = tmp_path / NAME
     target.write_text(QUOTABLE, encoding="utf-8")
-    assert print_future_import([str(target)], _flags(tmp_path, write=True), _ruff) == 0
+    That(print_future_import([str(target)], _flags(tmp_path, write=True), _ruff)).equals(0)
     written = target.read_text(encoding="utf-8")
-    assert "__future__" not in written
-    assert 'x: "Later"' in written
+    Having(written).lacks("__future__")
+    Having(written).contains('x: "Later"')
 
 
 def test_a_name_the_planner_cannot_quote_is_refused_and_listed(
@@ -79,10 +81,10 @@ def test_a_name_the_planner_cannot_quote_is_refused_and_listed(
     """Base position stays unquoted; ruff's undefined name makes the judge refuse the file."""
     target = tmp_path / NAME
     target.write_text(BASE, encoding="utf-8")
-    assert print_future_import([str(target)], _flags(tmp_path, write=True), _ruff) == 1
-    assert target.read_text(encoding="utf-8") == BASE
+    That(print_future_import([str(target)], _flags(tmp_path, write=True), _ruff)).equals(1)
+    That(target.read_text(encoding="utf-8")).equals(BASE)
     out = capsys.readouterr().out
-    assert f'{target}:3 Lit["a"] | Later: an annotation holding a quote' in out
+    Having(out).contains(f'{target}:3 Lit["a"] | Later: an annotation holding a quote')
 
 
 def test_the_tree_driver_judges_each_project_by_its_own_venv_and_skips_one_without(
@@ -96,11 +98,11 @@ def test_the_tree_driver_judges_each_project_by_its_own_venv_and_skips_one_witho
     (good / "src" / NAME).write_text(QUOTABLE, encoding="utf-8")
     bare = tmp_path / "bare"
     bare.mkdir()
-    assert print_future_import_tree([str(good), str(bare)], write=False, run=_ruff) == 0
+    That(print_future_import_tree([str(good), str(bare)], write=False, run=_ruff)).equals(0)
     out = capsys.readouterr().out
-    assert f"would-write {good / 'src' / NAME}" in out
-    assert f"project {good} exit 0" in out
-    assert f"skipped {bare}" in out
+    Having(out).contains(f"would-write {good / 'src' / NAME}")
+    Having(out).contains(f"project {good} exit 0")
+    Having(out).contains(f"skipped {bare}")
 
 
 def test_a_string_that_spells_the_import_is_not_the_import(tmp_path: Path) -> None:
@@ -108,11 +110,11 @@ def test_a_string_that_spells_the_import_is_not_the_import(tmp_path: Path) -> No
     spelled = 'TEMPLATE = "from __future__ import annotations\\n"\n'
     (tmp_path / NAME).write_text(spelled, encoding="utf-8")
     counted = measure(tmp_path, tmp_path.joinpath(NAME).relative_to(tmp_path), _ruff)
-    assert counted == Counter()
+    That(counted).equals(Counter())
 
 
 def test_the_measure_counts_the_import_line_as_a_finding(tmp_path: Path) -> None:
     """With the import present the measure holds one finding."""
     (tmp_path / NAME).write_text(QUOTABLE, encoding="utf-8")
     counted = measure(tmp_path, tmp_path.joinpath(NAME).relative_to(tmp_path), _ruff)
-    assert counted == Counter({IMPORT_LINE: 1})
+    That(counted).equals(Counter({IMPORT_LINE: 1}))

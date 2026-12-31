@@ -53,7 +53,9 @@ mikemol-pycodemod = "mikemol.pycodemod.cli:_console"
 # ⚑ THE SAME THREE AS THE SIBLINGS, for the same reasons (see ratchet/pyproject.toml).
 # ⚑ PLUS sqlalchemy, so `funcnames` is type-checked and tested against the real registry: the dev
 # hub (pycodemod_dev) is built from uv.lock's dev group, not from the extra.
-dev = ["pytest", "mypy", "ruff==0.16.6", "sqlalchemy"]
+# ⚑ AND `mikemol-expect` (W4102), the tests' assertion vocabulary, dev-only: the module itself
+# is standard library only and ships no runtime dependency.
+dev = ["pytest", "mypy", "ruff==0.16.6", "sqlalchemy", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -69,6 +71,7 @@ environments = ["sys_platform == 'linux'"]
 [tool.uv.sources]
 mikemol-pathwalk = { path = "../pathwalk" }
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -116,7 +119,7 @@ ignore = [
 # the namespace) and third-party in the bazel sandbox (where only this dist's sources are staged):
 # the same import block was sorted in one and unsorted in the other (measured, //pycodemod:ratchet).
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.pathwalk", "mikemol.procrun"]
+known-third-party = ["mikemol.pathwalk", "mikemol.procrun", "mikemol.expect"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
@@ -124,9 +127,10 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB: each line is one module that needs it.
+# ⚑⚑ PER FILE, NEVER A GLOB: each line is one module that needs it. THE TESTS STATE THEIR CHECKS
+# THROUGH `mikemol.expect` (W4102), which raises `AssertionError` itself, so no test module
+# needs the `assert` exemption (W4075).
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
 # ⚑ ONE FILE, ONE RESPONSIBILITY: funcnames exists to ASK SQLAlchemy's private `_registry` which
 # names Core translates (no public API answers it, and a roster here would go stale). The private
 # read is the module's job, and an empty or moved registry refuses loudly (RegistryMovedError).

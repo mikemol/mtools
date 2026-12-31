@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.pycodemod import definitions as defs
 
 if TYPE_CHECKING:
@@ -56,24 +58,26 @@ def test_every_binding_is_live_over_its_own_scope(tmp_path: Path) -> None:
     """⚑⚑ Comprehension, global and def each live where Python binds them; except and match bind."""
     path = _write(tmp_path, "b.py", _BINDS)
     got = defs.bindings([path], "x")
-    assert [(r.line, r.kind, r.qualname, r.live) for r in got.rows] == [
-        (1, "import", "x", (1, 19)),
-        (2, "param", "f.x", (2, 3)),
-        (3, "assign", "f.x", (3, 3)),
-        (6, "assign", "x", (1, 19)),
-        (11, "except", "K.m.x", (8, 17)),
-        (14, "match", "K.m.x", (8, 17)),
-        (16, "match", "K.m.x", (8, 17)),
-        (18, "def", "x", (1, 19)),
-    ]
+    That([(r.line, r.kind, r.qualname, r.live) for r in got.rows]).equals(
+        [
+            (1, "import", "x", (1, 19)),
+            (2, "param", "f.x", (2, 3)),
+            (3, "assign", "f.x", (3, 3)),
+            (6, "assign", "x", (1, 19)),
+            (11, "except", "K.m.x", (8, 17)),
+            (14, "match", "K.m.x", (8, 17)),
+            (16, "match", "K.m.x", (8, 17)),
+            (18, "def", "x", (1, 19)),
+        ]
+    )
 
 
 def test_source_starts_at_the_first_decorator(tmp_path: Path) -> None:
     """⚑ A decorated def's source includes its decorators; a method carries its class."""
     path = _write(tmp_path, "s.py", _SOURCES)
     got = defs.source_of([path], "run")
-    assert [(r.start, r.end, r.qualname) for r in got.rows] == [(1, 4, "run"), (6, 7, "K.run")]
-    assert got.rows[0].text == "@dec\n@other(1)\ndef run():\n    pass"
+    That([(r.start, r.end, r.qualname) for r in got.rows]).equals([(1, 4, "run"), (6, 7, "K.run")])
+    That(got.rows[0].text).equals("@dec\n@other(1)\ndef run():\n    pass")
 
 
 def test_a_failure_is_a_skip_never_a_row(tmp_path: Path) -> None:
@@ -84,9 +88,7 @@ def test_a_failure_is_a_skip_never_a_row(tmp_path: Path) -> None:
     missing = str(tmp_path / "absent.py")
     paths = [str(latin), bad, missing]
     for got in (defs.bindings(paths, "x"), defs.source_of(paths, "x")):
-        assert [(s.path, s.why) for s in got.skipped] == [
-            (str(latin), "undecodable"),
-            (bad, "unparseable"),
-            (missing, "unreadable"),
-        ]
-        assert got.rows == []
+        That([(s.path, s.why) for s in got.skipped]).equals(
+            [(str(latin), "undecodable"), (bad, "unparseable"), (missing, "unreadable")]
+        )
+        That(got.rows).equals([])

@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pycodemod import discards as dc
 
@@ -39,31 +40,31 @@ def test_a_dotted_query_finds_its_discards(tmp_path: Path) -> None:
 
     Measured on the origin: the dotted query's discarded list was empty.
     """
-    assert _split(tmp_path, "ratchet.check_argv") == ([(3, 5)], [(2, 0)])
+    That(_split(tmp_path, "ratchet.check_argv")).equals(([(3, 5)], [(2, 0)]))
 
 
 def test_an_awaited_bare_call_discards(tmp_path: Path) -> None:
     """⚑⚑ `await check(3)` as a statement drops the value; `x = await check(4)` uses it."""
     using, dropped = _split(tmp_path, "check")
-    assert ((5, 10) in dropped, (6, 14) in using) == (True, True)
+    That(((5, 10) in dropped, (6, 14) in using)).equals((True, True))
 
 
 def test_two_calls_on_one_line_are_two_calls(tmp_path: Path) -> None:
     """⚑⚑ In `check(5); y = check(6)` one discards and one uses; the origin lost the using one."""
     using, dropped = _split(tmp_path, "check")
-    assert ((7, 0) in dropped, (7, 14) in using) == (True, True)
+    That(((7, 0) in dropped, (7, 14) in using)).equals((True, True))
 
 
 def test_a_tested_or_passed_value_is_used(tmp_path: Path) -> None:
     """A value tested by `if` or passed to another call is used."""
     using, _ = _split(tmp_path, "check")
-    assert ((8, 3) in using, (10, 6) in using) == (True, True)
+    That(((8, 3) in using, (10, 6) in using)).equals((True, True))
 
 
 def test_every_call_lands_on_exactly_one_side(tmp_path: Path) -> None:
     """Both sides together are the whole population: four uses and two drops of `check`."""
     using, dropped = _split(tmp_path, "check")
-    assert (len(using), len(dropped), set(using) & set(dropped)) == (4, 2, set())
+    That((len(using), len(dropped), set(using) & set(dropped))).equals((4, 2, set()))
 
 
 @pytest.mark.parametrize(
@@ -81,4 +82,4 @@ def test_an_unread_file_is_reported(tmp_path: Path, content: bytes | None, why: 
         path.write_bytes(content)
     got = dc.discards("check", [str(path)])
     whys: list[str] = [s.why for s in got.skipped]
-    assert (got.using, got.dropped, whys) == ([], [], [why])
+    That((got.using, got.dropped, whys)).equals(([], [], [why]))

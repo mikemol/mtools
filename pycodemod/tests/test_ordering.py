@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.pycodemod import ordering
 
 if TYPE_CHECKING:
@@ -71,16 +73,18 @@ def test_reifies_finds_every_shape_and_not_an_integer_counter(tmp_path: Path) ->
     """⚑⚑ Literals, comprehensions, builders and accumulators are found; `n += 1` is not one."""
     prod = _write(tmp_path, "prod.py", _PRODUCERS)
     got = ordering.reifies([prod])
-    assert [(r.line, r.name, r.kind, r.why) for r in got.rows] == [
-        (3, "names", "sorted", "returns-sorted"),
-        (5, "lit", "set", "returns-literal"),
-        (7, "comp", "list", "returns-comp"),
-        (12, "acc", "accum", "returns-accum"),
-        (21, "union", "accum", "returns-accum"),
-        (23, "counter", "dict", "returns-call"),
-        (26, "K.keys", "sorted", "returns-sorted"),
-        (30, "later", "sorted", "returns-sorted"),
-    ]
+    That([(r.line, r.name, r.kind, r.why) for r in got.rows]).equals(
+        [
+            (3, "names", "sorted", "returns-sorted"),
+            (5, "lit", "set", "returns-literal"),
+            (7, "comp", "list", "returns-comp"),
+            (12, "acc", "accum", "returns-accum"),
+            (21, "union", "accum", "returns-accum"),
+            (23, "counter", "dict", "returns-call"),
+            (26, "K.keys", "sorted", "returns-sorted"),
+            (30, "later", "sorted", "returns-sorted"),
+        ]
+    )
 
 
 def test_resorts_pair_a_consumer_with_its_producer(tmp_path: Path) -> None:
@@ -88,13 +92,15 @@ def test_resorts_pair_a_consumer_with_its_producer(tmp_path: Path) -> None:
     prod = _write(tmp_path, "prod.py", _PRODUCERS)
     cons = _write(tmp_path, "cons.py", _CONSUMERS)
     got = ordering.resorts([cons], ordering.reifies([prod, cons]))
-    assert [(r.line, r.caller, r.callee, r.why, r.producers) for r in got.rows] == [
-        (2, "use", "names", "resort-of-sorted", ((prod, 3),)),
-        (3, "use", "names", "resort-rekeyed", ((prod, 3),)),
-        (4, "use", "keys", "resort-of-sorted", ((prod, 26),)),
-        (9, "C.m", "names", "resort-of-sorted", ((prod, 3),)),
-        (11, "a", "later", "resort-of-sorted", ((prod, 30),)),
-    ]
+    That([(r.line, r.caller, r.callee, r.why, r.producers) for r in got.rows]).equals(
+        [
+            (2, "use", "names", "resort-of-sorted", ((prod, 3),)),
+            (3, "use", "names", "resort-rekeyed", ((prod, 3),)),
+            (4, "use", "keys", "resort-of-sorted", ((prod, 26),)),
+            (9, "C.m", "names", "resort-of-sorted", ((prod, 3),)),
+            (11, "a", "later", "resort-of-sorted", ((prod, 30),)),
+        ]
+    )
 
 
 def test_both_censuses_report_every_file_they_could_not_read(tmp_path: Path) -> None:
@@ -106,8 +112,6 @@ def test_both_censuses_report_every_file_they_could_not_read(tmp_path: Path) -> 
     paths = [str(latin), bad, missing]
     reified = ordering.reifies(paths)
     for got in (reified.skipped, ordering.resorts(paths, reified).skipped):
-        assert [(s.path, s.why) for s in got] == [
-            (str(latin), "undecodable"),
-            (bad, "unparseable"),
-            (missing, "unreadable"),
-        ]
+        That([(s.path, s.why) for s in got]).equals(
+            [(str(latin), "undecodable"), (bad, "unparseable"), (missing, "unreadable")]
+        )

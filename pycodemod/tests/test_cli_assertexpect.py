@@ -13,6 +13,8 @@ import json
 from collections import Counter
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pycodemod.cli_assertexpect import measure, print_assert_expect
 from mikemol.pycodemod.cli_typedargs import PROBE_PREFIX, TypedArgsFlags
 
@@ -62,10 +64,10 @@ def test_a_dry_run_names_the_write_and_changes_nothing(
     target = tmp_path / NAME
     target.write_text(SOURCE, encoding="utf-8")
     code = print_assert_expect([str(target)], _flags(tmp_path, write=False), _tools(None))
-    assert code == 0
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "would-write" in capsys.readouterr().out
-    assert not list(tmp_path.glob(f"{PROBE_PREFIX}*"))
+    That(code).equals(0)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("would-write")
+    holds(not list(tmp_path.glob(f"{PROBE_PREFIX}*")))
 
 
 def test_write_lands_the_call_and_its_import(tmp_path: Path) -> None:
@@ -74,10 +76,10 @@ def test_write_lands_the_call_and_its_import(tmp_path: Path) -> None:
     target.write_text(SOURCE, encoding="utf-8")
     code = print_assert_expect([str(target)], _flags(tmp_path, write=True), _tools(None))
     written = target.read_text(encoding="utf-8")
-    assert code == 0
-    assert "That(1 + 1).equals(2)" in written
-    assert "from mikemol.expect import That" in written
-    assert "assert " not in written
+    That(code).equals(0)
+    Having(written).contains("That(1 + 1).equals(2)")
+    Having(written).contains("from mikemol.expect import That")
+    Having(written).lacks("assert ")
 
 
 def test_a_rewrite_that_reads_as_a_new_type_error_is_refused_and_named(
@@ -87,9 +89,9 @@ def test_a_rewrite_that_reads_as_a_new_type_error_is_refused_and_named(
     target = tmp_path / NAME
     target.write_text(SOURCE, encoding="utf-8")
     code = print_assert_expect([str(target)], _flags(tmp_path, write=True), _tools(TYPE_ERROR))
-    assert code == 1
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert f"rejected {target}" in capsys.readouterr().out
+    That(code).equals(1)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains(f"rejected {target}")
 
 
 def test_a_member_expression_read_again_is_written_and_listed(
@@ -99,16 +101,18 @@ def test_a_member_expression_read_again_is_written_and_listed(
     target = tmp_path / NAME
     target.write_text(MEMBER, encoding="utf-8")
     code = print_assert_expect([str(target)], _flags(tmp_path, write=True), _tools(None))
-    assert code == 1
-    assert "holds(a.b is not None)" in target.read_text(encoding="utf-8")
-    assert f"refused {target}:2 test_b: a member expression read again" in capsys.readouterr().out
+    That(code).equals(1)
+    Having(target.read_text(encoding="utf-8")).contains("holds(a.b is not None)")
+    Having(capsys.readouterr().out).contains(
+        f"refused {target}:2 test_b: a member expression read again"
+    )
 
 
 def test_the_measure_sums_mypy_messages_and_the_assert_findings(tmp_path: Path) -> None:
     """Both tools are asked and their messages add, the assert by its ruff message."""
     (tmp_path / NAME).write_text("x = That(1)\nassert x\n", encoding="utf-8")
     counted = measure(tmp_path, tmp_path.joinpath(NAME).relative_to(tmp_path), _tools(TYPE_ERROR))
-    assert counted == Counter({TYPE_ERROR: 1, f"S101: {ASSERT_MESSAGE}": 1})
+    That(counted).equals(Counter({TYPE_ERROR: 1, f"S101: {ASSERT_MESSAGE}": 1}))
 
 
 def test_a_tool_that_cannot_run_is_an_error_and_never_a_clean_bill(
@@ -123,6 +127,6 @@ def test_a_tool_that_cannot_run_is_an_error_and_never_a_clean_bill(
         return _UNRUN, "", "boom"
 
     code = print_assert_expect([str(target)], _flags(tmp_path, write=True), broken)
-    assert code == _UNRUN
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "mypy could not run (exit 2): boom" in capsys.readouterr().out
+    That(code).equals(_UNRUN)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("mypy could not run (exit 2): boom")

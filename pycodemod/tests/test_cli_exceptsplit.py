@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pycodemod.cli_exceptsplit import print_except_split
 from mikemol.pycodemod.cli_typedargs import TypedArgsFlags
 
@@ -37,10 +39,10 @@ def test_a_splittable_tuple_is_written_when_the_count_falls(tmp_path: Path) -> N
     """One guarded clause where there was a tuple; the judge saw the count go from one to none."""
     target = tmp_path / NAME
     target.write_text(SPLITTABLE, encoding="utf-8")
-    assert print_except_split([str(target)], _flags(tmp_path, write=True), _ruff) == 0
+    That(print_except_split([str(target)], _flags(tmp_path, write=True), _ruff)).equals(0)
     written = target.read_text(encoding="utf-8")
-    assert "except Exception as caught:" in written
-    assert "isinstance(caught, (OSError, ValueError))" in written
+    Having(written).contains("except Exception as caught:")
+    Having(written).contains("isinstance(caught, (OSError, ValueError))")
 
 
 def test_a_tuple_the_planner_cannot_split_is_a_worklist_row_and_nothing_is_written(
@@ -49,6 +51,6 @@ def test_a_tuple_the_planner_cannot_split_is_a_worklist_row_and_nothing_is_writt
     """The row names the line; the file is untouched and the exit is 1."""
     target = tmp_path / NAME
     target.write_text(STUCK, encoding="utf-8")
-    assert print_except_split([str(target)], _flags(tmp_path, write=True), _ruff) == 1
-    assert target.read_text(encoding="utf-8") == STUCK
-    assert f"{target}:3 except" in capsys.readouterr().out
+    That(print_except_split([str(target)], _flags(tmp_path, write=True), _ruff)).equals(1)
+    That(target.read_text(encoding="utf-8")).equals(STUCK)
+    Having(capsys.readouterr().out).contains(f"{target}:3 except")

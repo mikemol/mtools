@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.pycodemod import graph, sites
 
@@ -77,24 +78,24 @@ def _graph(tmp_path: Path) -> tuple[graph.Graph, str, str]:
 def test_a_caller_is_its_file_and_qualified_scope(tmp_path: Path) -> None:
     """⚑⚑⚑ Same-stem files and same-named methods are distinct callers."""
     got, a, b = _graph(tmp_path)
-    assert got == {
-        (a, "f"): {"g"},
-        (a, "g"): {"h"},
-        (a, "h"): {"write"},
-        (a, "K.m"): {"one"},
-        (a, "J.m"): {"two"},
-        (b, "f"): {"other"},
-    }
+    That(got).equals(
+        {
+            (a, "f"): {"g"},
+            (a, "g"): {"h"},
+            (a, "h"): {"write"},
+            (a, "K.m"): {"one"},
+            (a, "J.m"): {"two"},
+            (b, "f"): {"other"},
+        }
+    )
 
 
 def test_reach_follows_same_file_hops_to_a_target(tmp_path: Path) -> None:
     """`f` reaches `write` through `g` and `h`, and the walk finished inside the bound."""
     got, a, _ = _graph(tmp_path)
     reach = graph.reaches(got, (a, "f"), {"write"})
-    assert (reach.found, reach.exhausted, reach.known_start) == (
-        {"write": ["f", "g", "h", "write"]},
-        False,
-        True,
+    That((reach.found, reach.exhausted, reach.known_start)).equals(
+        ({"write": ["f", "g", "h", "write"]}, False, True)
     )
 
 
@@ -102,13 +103,13 @@ def test_reach_says_when_the_bound_stopped_it(tmp_path: Path) -> None:
     """⚑⚑ At depth 1 `write` is not found AND the walk says it stopped — not "unreachable"."""
     got, a, _ = _graph(tmp_path)
     reach = graph.reaches(got, (a, "f"), {"write"}, depth=1)
-    assert (reach.found, reach.exhausted) == ({}, True)
+    That((reach.found, reach.exhausted)).equals(({}, True))
 
 
 def test_an_unknown_start_is_not_a_start_that_reaches_nothing(tmp_path: Path) -> None:
     """⚑⚑ The origin returned an empty dict for both; the reach says which."""
     got, a, _ = _graph(tmp_path)
-    assert graph.reaches(got, (a, "nope"), {"write"}).known_start is False
+    holds(graph.reaches(got, (a, "nope"), {"write"}).known_start is False)
 
 
 def test_callgraph_refuses_a_narrowed_scan(tmp_path: Path) -> None:
@@ -123,13 +124,15 @@ def test_verdict_returners_keep_every_file_and_read_exit_codes(tmp_path: Path) -
     v = _write(tmp_path, "v.py", _VERDICTS)
     w = _write(tmp_path, "w.py", _OK_TWICE)
     got = graph.verdict_returners([v, w])
-    assert [(r.path, r.line, r.name, r.kinds) for r in got.rows] == [
-        (v, 1, "ok", ("bool", "clear")),
-        (v, 5, "code", ("clear", "code")),
-        (v, 9, "neg", ("clear", "code")),
-        (v, 20, "C.check", ("bool", "code")),
-        (w, 1, "ok", ("bool",)),
-    ]
+    That([(r.path, r.line, r.name, r.kinds) for r in got.rows]).equals(
+        [
+            (v, 1, "ok", ("bool", "clear")),
+            (v, 5, "code", ("clear", "code")),
+            (v, 9, "neg", ("clear", "code")),
+            (v, 20, "C.check", ("bool", "code")),
+            (w, 1, "ok", ("bool",)),
+        ]
+    )
 
 
 def test_verdict_returners_report_every_file_they_could_not_read(tmp_path: Path) -> None:
@@ -139,8 +142,6 @@ def test_verdict_returners_report_every_file_they_could_not_read(tmp_path: Path)
     bad = _write(tmp_path, "bad.py", "def (:\n")
     missing = str(tmp_path / "absent.py")
     got = graph.verdict_returners([str(latin), bad, missing])
-    assert [(s.path, s.why) for s in got.skipped] == [
-        (str(latin), "undecodable"),
-        (bad, "unparseable"),
-        (missing, "unreadable"),
-    ]
+    That([(s.path, s.why) for s in got.skipped]).equals(
+        [(str(latin), "undecodable"), (bad, "unparseable"), (missing, "unreadable")]
+    )

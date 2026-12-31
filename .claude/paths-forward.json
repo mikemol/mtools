@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 5051,
+  "counter": 5054,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -64798,22 +64798,20 @@
     {
       "symbol": "W2807",
       "title": "mutation runner shard line: rename children= to workers= (it is the pool width, not a count of children)",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [
         "check_mutants"
       ],
-      "blocked_on": [
-        "W3284"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Rename children= to workers= in ONE hooks stack carrying hooks/BUILD.bazel (shard guard): check_mutants/mutate_runner.py:1886 cpu_line, check_mutants/test_mutate_runner.py:1278-1279, rules_py/pytest_main.py:192 and its test:145-146, hooks gatetargets.py:25,63 and hooks/tests/test_gatetargets.py:32 (the _SHARD regex reads children=(\\d+)); plant first: a line reading workers=N parses and children= no longer does",
       "evidence": "2026-11-20T10:58:18Z: 2026-11-20: ASKED BY github-00 (no hurry): the shard line 'shard cpu=<s>s children=<n> idle_wall=<s>s' prints the worker POOL WIDTH (pool_size: cells run at once) under the name children=, and both github-00 and I read it as a count of suites (24 against 40 cells). Rename it workers=. HELD ON W2805, A REAL DEPENDENCY: it edits the same cpu_line in check_mutants/mutate_runner.py and the same test file, and its readers (hooks gatetargets.py, rules_py/pytest_main.py, which parse the shard line; read by grep only, not opened) may need the same change in the same stack. ESTIMATE as_of 2026-11-20, basis guess: own cost ~1 attempt and ~600 CPU-s (a runner edit, readers, their tests); effect on CPU-s per landing: 0 (a label); effect on escapes: removes a misreading two readers made; if a hooks reader parses the token the stack touches hooks and meets the shard guard. | 2026-11-20T14:23:41Z: 2026-11-20: W2805 landed; held behind W2809 by order (gate repair first, velocity-first rule), not by code. | 2026-11-23T07:04:54Z: 2026-11-23 CENSUS DONE (grep over py, bzl, bazel): the token children= is EMITTED at mutate_runner.py:1886 and rules_py/pytest_main.py:192, READ by hooks/src/mikemol/hooks/gatetargets.py:63 (_SHARD regex, a hooks reader: the rename touches hooks, so it meets the shard guard and rides a hooks stack with that reader changed together), asserted by check_mutants/test_mutate_runner.py:1278-1279, rules_py/test_pytest_main.py:145-146 and hooks/tests/test_gatetargets.py:32; docstrings at mutate_runner.py:963, gatetargets.py:25, pytest_main.py:180. No other reader in py, bzl or bazel files. Held behind W2839 (one stack at a time). | 2026-11-24T02:21:09Z: 2026-11-24 PARKED (github-82 relaying the operator's park order): nothing new starts. Held behind W2872 (b116 in the gate); on landing it stays held until the operator unparks. | 2026-11-29T20:00:14Z: 2026-11-29 The park of 2026-11-24 is lifted (the operator's pause ended 2026-11-28). BLOCKED ON W3284, a real dependency in code: this rename changes the shard line's token, and its one reader in hooks is gatetargets (the _SHARD regex and shard_line); W3284 rewrites that same reader today (a sharded target's logs sit one directory lower, per shard, so the reader must read and sum several shard lines). Two changes to the same parse in two stacks would conflict and need two hooks grids; the rename rides W3284's stack or follows it. The census of 2026-11-23 stands (emitted at mutate_runner.py 1886 and rules_py/pytest_main.py 192, read at gatetargets.py 63, asserted in three test files).",
       "issued_at": "2026-11-20T10:58:12Z",
       "minted_during": "interrupt",
       "caused_by": "W2805",
       "last_worked": "2026-11-29T20:00:14Z",
-      "ticks_blocked": 1,
+      "ticks_blocked": 0,
       "completed": null
     },
     {
@@ -75183,7 +75181,7 @@
     {
       "symbol": "W3284",
       "title": "The gate's per-target CPU series reads one constant for a sharded target (nemik //:test_salience 30.1, 196 times): find what gatetargets reads for a sharded target and fix it",
-      "status": "working",
+      "status": "done",
       "enables": [
         "nemik:W2753"
       ],
@@ -75193,14 +75191,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Extract the root files into x936, regenerate hooks site BUILD files with mutants_gen, run gatetargets cells, recut onto the stack143 parent, send host.",
-      "evidence": "2026-11-29T18:17:03Z: 2026-11-29 nemik-25 (nemik:W2753), read from the metrics store over 30 days through nemik-witnesses --lang promql, for target //:test_salience, repo nemik: mikemol.gate.target.cpu.seconds has count 196 and min, median and max ALL 30.1; mikemol.gate.target.wall.seconds has count 310, min 7.286, median 34.69, max 179.78. So wall varies as a measurement and CPU is one value 196 times, with a different sample count. The target is sharded 3 ways and its three shard logs each carry their own CPU line (12.0, 16.5, 11.8 s in one local run nemik read). nemik's GUESS, stated as a guess: a sharded target's log path is not where the reader looks and something stale is read. NOT CHECKED by nemik or me: other sharded targets, unsharded ones, the code that picks the log. Why it matters: nemik:W1244 wants a test's 300 s kill read against CPU, and the shard guard (W3271, W3273) reads this same family of series. | 2026-11-29T18:19:41Z: 2026-11-29 nemik-25's two controls (same store and 30 day window, repo nemik): //:test_salience (3 shards) cpu count 196, all 30.1, wall count 310; //:test_keymap (3 shards) NO cpu series at all, wall count 310; //:test_rank (1 shard) cpu count 310 varying 1.5 to 2.8, wall count 310. nemik:W2753 is blocked on this card. READ IN SOURCE at main 4048d08f (gatetargets.log_reader, lines 212 to 230): the reader opens exactly testlogs/PACKAGE/NAME/test.log and nothing else. A test sharded by bazel's shard_count writes its logs one directory lower, per shard (as I recall the layout, shard_N_of_M under the target's directory; NOT verified against a real testlogs directory today), so for a sharded target that one path is ABSENT (no CPU row: test_keymap's shape) or is a LEFTOVER from before the target was sharded, read again on every run that finds it (one value repeated with fewer samples than wall: test_salience's shape, and nemik notes it was sharded at nemik:W1140). That is a HYPOTHESIS that fits all three rows and the code; it is not shown. TO SHOW IT: list a real testlogs directory of a sharded nemik target, and a range query of the 30.1 samples' times against the date of W1140. THE CURE it points at, not built: read every shard's log of a target and sum the shard lines, and never read a log older than the run that names it. | 2026-11-29T18:22:38Z: 2026-11-29 nemik-25 LISTED (names and modification times) testlogs/test_salience in all 16 bazel output bases on this host that hold one: every one holds exactly shard_1_of_3, shard_2_of_3 and shard_3_of_3 and NO test.log at the top level; a shard directory holds test.log, test.xml, test.shard and the rest. So the FIRST HALF IS SHOWN: a sharded target's log is one directory lower, per shard, and the single path log_reader opens does not exist (the test_keymap row). THE LEFTOVER HALF IS NOT SHOWN AND NOT REFUTED: no base that exists today has a top-level file (the oldest of the 16 dates from 2026-11-12). One more reading: tlast_over_time of test_salience's cpu.seconds over 30 days is about 2026-11-10 or 11, so its CPU samples STOPPED then while wall goes on; that fits a leftover in an output base since removed and equally fits the target being sharded about then. Either way the cure is the same: read each shard's log and sum, and a target whose shard logs are absent gets no CPU row. Not checked by nemik: other users' or hosts' bases, which base is the commit gate's. | 2026-12-23T11:15:29Z: 2026-12-23: no commit yet. Cut as refs/wip/w3284-r2 312cc2dd9, tree 3956e76a, parent 50e916944 (the w4195-r2 tip); over main it is 38e962288 (range-diff =). 5 hooks paths: mutants.regex, the gatetargets site BUILD, gatetargets.py, test_gatetargets.py, warrants.bib. log_reader reads shard_K_of_N logs (full set only, a shard dir beats a leftover test.log), shard_line sums every line. Extract x931: 25 tests pass, ruff, format, mypy clean, pairing 2892/0, ratchet EMPTY, MUTATE_LINT clean, three new declared mutants and the _shard_logs def-site killed. stack140 file (W4194, W4195, W3284): pace None, shard None. Sent to host. Open, not fixed here: results_of keeps only the last testResult per label, so a sharded target's WALL row is the last shard's, not the target's; to card. Waits on the gate word, which waits on luthen-observability:W4093. | 2026-12-23T17:55:47Z: 2026-12-23 host verdict part 2 (peer message, not operator approval): REVISE r2 312cc2dd9 (tree 3956e76a). F1: _shard_logs' mixed-set check depends on iterdir order. held is keyed by shard number alone, so after a shard count of 3 goes to 2 a stale shard_1..3_of_3 set can read as current. Fix: collect (number, count) pairs, refuse duplicates or more than one count, then require exactly 1..N. Plant both sets, with a mutant that keys by number alone. F2: _shard_logs returns list[Path] or None, a new maybe-result. Use a closed sum (Unsharded, Shards, Partial) or a typed error. No commit. | 2026-12-23T18:22:59Z: 2026-12-23 REVISE work in progress, paused for the host's priority on W4341 and W4342 (operator: fix the slow hooks first). Built in extract x936 (archive of refs/wip/w3284-r2, pristine copy x937): F1 _shard_logs keeps (number, count, path) triples and refuses duplicates or two counts, F2 its result is a closed sum Unsharded, Shards, Partial; new test plants the stale _of_3 set beside _of_2 and reads in both listing orders via a patched iterdir; mutants.regex rows re-pointed (partial-set, stale-set-overwrites-by-number, leftover-wins); one warrant appended; ruff, format and mypy clean on the two files, test_gatetargets 26 passed before the last docstring edit, pairing 2893/0, MUTATE_LINT clean. STILL TO DO: regenerate hooks/sites BUILD with mutants_gen --write (root files extracted to x936 from the same ref), run the gatetargets cells, rerun the file's tests, cut with cut_dir against x937 onto parent refs/wip/w4195-r2, guards, send the host. Scratch: scratchpad dirs x936, x937, w3284r3, tars x936.tar and x936b.tar. No commit. | 2026-12-23T19:01:06Z: r3 cut: refs/wip/w3284-r3 04c8b025d0163a1688e3929f0ee2fb0a8f2a2646 tree af42e4a667f3 parent 50e916944 (w4195-r2). F1: _shard_logs keeps (number, count, path), typed answers Unsharded, Shards, Partial; a stale set beside a current one reads Partial in both iterdir orders. F2: closed sum type via isinstance on the three. 26 gatetargets tests pass, ruff and mutants_gen --check clean, 13 gatetargets cells all killed with 0 survived. 5 paths. Not yet sent to host. | 2026-12-23T19:07:41Z: Host verdict PASS on r3 04c8b025 (parent 50e91694); F1 and F2 closed. W3284 and W3286 both touch hooks/warrants.bib, so they never share a stack. Recut onto origin main after W4341's stack lands. | 2026-12-31T16:04:30Z: paths: hooks/src/mikemol/hooks/gatetargets.py",
+      "next_bounded_step": null,
+      "evidence": "2026-11-29T18:17:03Z: 2026-11-29 nemik-25 (nemik:W2753), read from the metrics store over 30 days through nemik-witnesses --lang promql, for target //:test_salience, repo nemik: mikemol.gate.target.cpu.seconds has count 196 and min, median and max ALL 30.1; mikemol.gate.target.wall.seconds has count 310, min 7.286, median 34.69, max 179.78. So wall varies as a measurement and CPU is one value 196 times, with a different sample count. The target is sharded 3 ways and its three shard logs each carry their own CPU line (12.0, 16.5, 11.8 s in one local run nemik read). nemik's GUESS, stated as a guess: a sharded target's log path is not where the reader looks and something stale is read. NOT CHECKED by nemik or me: other sharded targets, unsharded ones, the code that picks the log. Why it matters: nemik:W1244 wants a test's 300 s kill read against CPU, and the shard guard (W3271, W3273) reads this same family of series. | 2026-11-29T18:19:41Z: 2026-11-29 nemik-25's two controls (same store and 30 day window, repo nemik): //:test_salience (3 shards) cpu count 196, all 30.1, wall count 310; //:test_keymap (3 shards) NO cpu series at all, wall count 310; //:test_rank (1 shard) cpu count 310 varying 1.5 to 2.8, wall count 310. nemik:W2753 is blocked on this card. READ IN SOURCE at main 4048d08f (gatetargets.log_reader, lines 212 to 230): the reader opens exactly testlogs/PACKAGE/NAME/test.log and nothing else. A test sharded by bazel's shard_count writes its logs one directory lower, per shard (as I recall the layout, shard_N_of_M under the target's directory; NOT verified against a real testlogs directory today), so for a sharded target that one path is ABSENT (no CPU row: test_keymap's shape) or is a LEFTOVER from before the target was sharded, read again on every run that finds it (one value repeated with fewer samples than wall: test_salience's shape, and nemik notes it was sharded at nemik:W1140). That is a HYPOTHESIS that fits all three rows and the code; it is not shown. TO SHOW IT: list a real testlogs directory of a sharded nemik target, and a range query of the 30.1 samples' times against the date of W1140. THE CURE it points at, not built: read every shard's log of a target and sum the shard lines, and never read a log older than the run that names it. | 2026-11-29T18:22:38Z: 2026-11-29 nemik-25 LISTED (names and modification times) testlogs/test_salience in all 16 bazel output bases on this host that hold one: every one holds exactly shard_1_of_3, shard_2_of_3 and shard_3_of_3 and NO test.log at the top level; a shard directory holds test.log, test.xml, test.shard and the rest. So the FIRST HALF IS SHOWN: a sharded target's log is one directory lower, per shard, and the single path log_reader opens does not exist (the test_keymap row). THE LEFTOVER HALF IS NOT SHOWN AND NOT REFUTED: no base that exists today has a top-level file (the oldest of the 16 dates from 2026-11-12). One more reading: tlast_over_time of test_salience's cpu.seconds over 30 days is about 2026-11-10 or 11, so its CPU samples STOPPED then while wall goes on; that fits a leftover in an output base since removed and equally fits the target being sharded about then. Either way the cure is the same: read each shard's log and sum, and a target whose shard logs are absent gets no CPU row. Not checked by nemik: other users' or hosts' bases, which base is the commit gate's. | 2026-12-23T11:15:29Z: 2026-12-23: no commit yet. Cut as refs/wip/w3284-r2 312cc2dd9, tree 3956e76a, parent 50e916944 (the w4195-r2 tip); over main it is 38e962288 (range-diff =). 5 hooks paths: mutants.regex, the gatetargets site BUILD, gatetargets.py, test_gatetargets.py, warrants.bib. log_reader reads shard_K_of_N logs (full set only, a shard dir beats a leftover test.log), shard_line sums every line. Extract x931: 25 tests pass, ruff, format, mypy clean, pairing 2892/0, ratchet EMPTY, MUTATE_LINT clean, three new declared mutants and the _shard_logs def-site killed. stack140 file (W4194, W4195, W3284): pace None, shard None. Sent to host. Open, not fixed here: results_of keeps only the last testResult per label, so a sharded target's WALL row is the last shard's, not the target's; to card. Waits on the gate word, which waits on luthen-observability:W4093. | 2026-12-23T17:55:47Z: 2026-12-23 host verdict part 2 (peer message, not operator approval): REVISE r2 312cc2dd9 (tree 3956e76a). F1: _shard_logs' mixed-set check depends on iterdir order. held is keyed by shard number alone, so after a shard count of 3 goes to 2 a stale shard_1..3_of_3 set can read as current. Fix: collect (number, count) pairs, refuse duplicates or more than one count, then require exactly 1..N. Plant both sets, with a mutant that keys by number alone. F2: _shard_logs returns list[Path] or None, a new maybe-result. Use a closed sum (Unsharded, Shards, Partial) or a typed error. No commit. | 2026-12-23T18:22:59Z: 2026-12-23 REVISE work in progress, paused for the host's priority on W4341 and W4342 (operator: fix the slow hooks first). Built in extract x936 (archive of refs/wip/w3284-r2, pristine copy x937): F1 _shard_logs keeps (number, count, path) triples and refuses duplicates or two counts, F2 its result is a closed sum Unsharded, Shards, Partial; new test plants the stale _of_3 set beside _of_2 and reads in both listing orders via a patched iterdir; mutants.regex rows re-pointed (partial-set, stale-set-overwrites-by-number, leftover-wins); one warrant appended; ruff, format and mypy clean on the two files, test_gatetargets 26 passed before the last docstring edit, pairing 2893/0, MUTATE_LINT clean. STILL TO DO: regenerate hooks/sites BUILD with mutants_gen --write (root files extracted to x936 from the same ref), run the gatetargets cells, rerun the file's tests, cut with cut_dir against x937 onto parent refs/wip/w4195-r2, guards, send the host. Scratch: scratchpad dirs x936, x937, w3284r3, tars x936.tar and x936b.tar. No commit. | 2026-12-23T19:01:06Z: r3 cut: refs/wip/w3284-r3 04c8b025d0163a1688e3929f0ee2fb0a8f2a2646 tree af42e4a667f3 parent 50e916944 (w4195-r2). F1: _shard_logs keeps (number, count, path), typed answers Unsharded, Shards, Partial; a stale set beside a current one reads Partial in both iterdir orders. F2: closed sum type via isinstance on the three. 26 gatetargets tests pass, ruff and mutants_gen --check clean, 13 gatetargets cells all killed with 0 survived. 5 paths. Not yet sent to host. | 2026-12-23T19:07:41Z: Host verdict PASS on r3 04c8b025 (parent 50e91694); F1 and F2 closed. W3284 and W3286 both touch hooks/warrants.bib, so they never share a stack. Recut onto origin main after W4341's stack lands. | 2026-12-31T16:04:30Z: paths: hooks/src/mikemol/hooks/gatetargets.py | 2026-12-31T19:14:35Z: 2026-12-31 LANDED as 067ca578a on origin/main, tip of stack G f05ea5969 (host r1 PASS; gate verdict COMMITTED, PUSHED). Entry tree 66e61c61b identical to the reviewed g1.",
       "issued_at": "2026-11-29T18:16:32Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W2753",
-      "last_worked": "2026-12-31T16:04:30Z",
+      "last_worked": "2026-12-31T19:14:35Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T191435Z"
     },
     {
       "symbol": "W3285",
@@ -95394,7 +95392,7 @@
     {
       "symbol": "W4328",
       "title": "gatetargets.results_of keeps the last testResult per label, so a sharded target's wall row is its last shard's, not the target's",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks",
@@ -95402,13 +95400,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read results_of and a real build event file of a sharded target; state what the wall row should be (longest shard or sum), plant a three-shard event list as the test",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2026-12-31T19:14:51Z: 2026-12-31 LANDED as eb6afffcb on origin/main, stack G tip f05ea5969 (host r1 PASS; gate verdict COMMITTED, PUSHED). Entry tree 3ce141fb0 identical to the reviewed g2.",
       "issued_at": "2026-12-23T11:15:34Z",
       "minted_during": "interrupt",
       "caused_by": "W3284",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T19:14:51Z",
+      "ticks_blocked": 0,
+      "completed": "20261231T191451Z"
     },
     {
       "symbol": "W4329",
@@ -100181,7 +100180,7 @@
     {
       "symbol": "W4571",
       "title": "mikemol-commit grant verb: write a slot word through marks.grant.grant with the fence p99 reader and policy limit, so a submit that requires a word can get one",
-      "status": "blocked",
+      "status": "working",
       "enables": [
         "W4569"
       ],
@@ -100189,16 +100188,14 @@
         "hooks",
         "marks"
       ],
-      "blocked_on": [
-        "W4573"
-      ],
+      "blocked_on": [],
       "blocked_kind": "agent",
-      "next_bounded_step": "Wait for marks3 to land; then replant the six onto the new main with range-diffs and cut the stack B file.",
-      "evidence": "2026-12-25T18:35:53Z: 2026-12-25 host order: W4570, then this grant verb, then W4569; the repin that carries W4569 carries this verb in the same pinned set. The word's runs are presubmit and gate, or presubmit only. | 2026-12-25T18:38:07Z: 2026-12-25 the grant verb lives in the marksctl CLI beside start and finish (host ruling B own dist); blocked on W4573, the CLI's first verbs. | 2026-12-25T20:00:04Z: 2026-12-25 refs/wip/w4571-r1 408c60d24ec1918d7e3051a5329c938f7c65bb42 tree cc51219afbcd18593823cad1ffb7c6bfb5a0e1f9 on W4573 r3: mikemol-marksctl grant, one shared tip reader, draft judged by records.parse of records.render before any guard is taken. 5 paths, 18 tests, 49 cells killed, ruff/format/mypy clean, MUTATE_LINT silent, pairing 18/0, checkdist clean. Sent to host. | 2026-12-25T20:00:15Z: Correction to the line above: 4 paths changed, not 5 (mutants.regex, cli.py, test_cli.py, warrants.bib); rubric.tsv is unchanged. | 2026-12-25T20:05:49Z: 2026-12-25 r1 408c60d24 got REVISE: the readability check belongs in writer.write (parse of render equals the record, NotWritten naming the field), not in the CLI. r2 is in progress and PARKED for operator-priority W3025: masters in the scratchpad w4571m (cli, test_cli, writer, test_writer, grant), extract y4573 holds the edits (marks 125 tests, ruff and mypy clean; the marks MUTATE_LINT run still to be redone with the fence src on PYTHONPATH, grid cells for the three new writer rows, then warrants, pairing, cut as r2 on W4573 r3, checkdist). _judged and its two rows are removed from the CLI. | 2026-12-25T20:16:38Z: 2026-12-25 r2 cut: refs/wip/w4571-r2 1d3eca7af7502c429ac8ade55c91daa7376e3ef6 tree daa6f5783b920b6ddde439e3fe033067cfb86c7b on W4573 r3 5c88f3c6, nine paths (marks mutants.regex, warrants.bib, writer.py, grant.py, tests/test_writer.py; marksctl mutants.regex, warrants.bib, cli.py, tests/test_cli.py). writer.write refuses any record unless parse of render equals the record (NotWritten naming the field or saying it would read back as another record) before any git step; _judged and its two rows are gone from the CLI. Reads: marks 125 tests pass, ruff and mypy clean; marksctl 18 pass, ruff and mypy clean; MUTATE_LINT silent on both; writer grid 3 rows and 2 defs killed; marksctl grid 31 rows and 15 defs killed; pairing marks 120/0 and marksctl 18/0; checkdist on both dists: no committed sites, no graph, pairing clean. Sent to the host for review; rides stack B fifth with W3077b sixth. | 2026-12-25T20:18:08Z: 2026-12-25 host review of r2 1d3eca7a: PASS. One nit, fold only if the file is touched again: writer._unreadable returns Readable when the record IS readable, so _readback reads truer. Stack B order from the host: W4385 r2 c6beb119, W4568 r4 e5aae9b3, W4572 r4 5278bc6c, W4573 r3 5c88f3c6, W4571 r2 1d3eca7a, W3077b replanted on top as sixth; cut the stack file when marks3 lands, on the new main, with range-diffs; the freeze tip must hold all six.",
+      "next_bounded_step": "Stack H (j1-j6 on f05ea5969, W5046 as the paydown entry) awaits host review; on landing close W4385 W4568 W4572 W4573 W4571 W5046 with shas, then W4388 (word lease at submit), W5042, W4574, W4570, W3077b.",
+      "evidence": "2026-12-25T18:35:53Z: 2026-12-25 host order: W4570, then this grant verb, then W4569; the repin that carries W4569 carries this verb in the same pinned set. The word's runs are presubmit and gate, or presubmit only. | 2026-12-25T18:38:07Z: 2026-12-25 the grant verb lives in the marksctl CLI beside start and finish (host ruling B own dist); blocked on W4573, the CLI's first verbs. | 2026-12-25T20:00:04Z: 2026-12-25 refs/wip/w4571-r1 408c60d24ec1918d7e3051a5329c938f7c65bb42 tree cc51219afbcd18593823cad1ffb7c6bfb5a0e1f9 on W4573 r3: mikemol-marksctl grant, one shared tip reader, draft judged by records.parse of records.render before any guard is taken. 5 paths, 18 tests, 49 cells killed, ruff/format/mypy clean, MUTATE_LINT silent, pairing 18/0, checkdist clean. Sent to host. | 2026-12-25T20:00:15Z: Correction to the line above: 4 paths changed, not 5 (mutants.regex, cli.py, test_cli.py, warrants.bib); rubric.tsv is unchanged. | 2026-12-25T20:05:49Z: 2026-12-25 r1 408c60d24 got REVISE: the readability check belongs in writer.write (parse of render equals the record, NotWritten naming the field), not in the CLI. r2 is in progress and PARKED for operator-priority W3025: masters in the scratchpad w4571m (cli, test_cli, writer, test_writer, grant), extract y4573 holds the edits (marks 125 tests, ruff and mypy clean; the marks MUTATE_LINT run still to be redone with the fence src on PYTHONPATH, grid cells for the three new writer rows, then warrants, pairing, cut as r2 on W4573 r3, checkdist). _judged and its two rows are removed from the CLI. | 2026-12-25T20:16:38Z: 2026-12-25 r2 cut: refs/wip/w4571-r2 1d3eca7af7502c429ac8ade55c91daa7376e3ef6 tree daa6f5783b920b6ddde439e3fe033067cfb86c7b on W4573 r3 5c88f3c6, nine paths (marks mutants.regex, warrants.bib, writer.py, grant.py, tests/test_writer.py; marksctl mutants.regex, warrants.bib, cli.py, tests/test_cli.py). writer.write refuses any record unless parse of render equals the record (NotWritten naming the field or saying it would read back as another record) before any git step; _judged and its two rows are gone from the CLI. Reads: marks 125 tests pass, ruff and mypy clean; marksctl 18 pass, ruff and mypy clean; MUTATE_LINT silent on both; writer grid 3 rows and 2 defs killed; marksctl grid 31 rows and 15 defs killed; pairing marks 120/0 and marksctl 18/0; checkdist on both dists: no committed sites, no graph, pairing clean. Sent to the host for review; rides stack B fifth with W3077b sixth. | 2026-12-25T20:18:08Z: 2026-12-25 host review of r2 1d3eca7a: PASS. One nit, fold only if the file is touched again: writer._unreadable returns Readable when the record IS readable, so _readback reads truer. Stack B order from the host: W4385 r2 c6beb119, W4568 r4 e5aae9b3, W4572 r4 5278bc6c, W4573 r3 5c88f3c6, W4571 r2 1d3eca7a, W3077b replanted on top as sixth; cut the stack file when marks3 lands, on the new main, with range-diffs; the freeze tip must hold all six. | 2026-12-31T19:23:08Z: 2026-12-31 block on W4573 lifted: W4573 rides ahead of this card in stack H (entry 4 of 6), so the lander's cards guard (which refused entry 5: W4571 stored blocked on W4573) has nothing to wait for.",
       "issued_at": "2026-12-25T18:33:58Z",
       "minted_during": "interrupt",
       "caused_by": "W4564",
-      "last_worked": "2026-12-25T20:18:08Z",
+      "last_worked": "2026-12-31T19:23:08Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -109524,7 +109521,7 @@
     {
       "symbol": "W5044",
       "title": "gatetargets refuses a test.log older than the run's start by name, and sends one run record, so fresh less measured is what was not read",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks",
@@ -109532,18 +109529,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Plan on W3284's reviewed r3 (refs/wip/w3284-r3 04c8b025, shard logs summed): a log whose mtime precedes the invocation start is refused and counted, never sent; a planted old top log beside fresh shard logs gives the shards' sum; an old log alone sends no value and counts one refusal; one record per run (invocation, targets fresh, measured, refused) as a log line or run-level gauges, no run id as a label; results_of keys by label and shard (W4328).",
-      "evidence": "2026-12-31T16:07:25Z: 2026-12-31 host: add a per-sample label naming the invocation so a copied sample cannot pass a freshness check, and the sharded-target sum (the shard_N_of_M logs summed). nemik cautioned that a run id as a label makes new series each run (about 690 targets by four metrics for nemik alone) and gatetargets' docstring keeps run ids out of labels; the design must settle that against the host's ask: a label on a bounded set, or the run record carrying the invocation. Decide with the host before building. | 2026-12-31T16:26:11Z: 2026-12-31 host: W3284 is a dropped landing (reviewed PASS as w3284-r3, never landed); the stale 1468.6 for test_codon_census stood 14 days. | 2026-12-31T18:06:05Z: 2026-12-31 host REVISE on g3: started_ns returned 0 for an event file with no started event, so every log read as this run's (the 14-day class at its edge). Revised as option (a): started_ns returns Undated (a type, no None, no 0), LogReader refuses every log of an undated run and counts it in refused and in undated, run_record sends measured, refused and undated, main prints each label with its reason. _bounds and its None-union are gone (run_seconds is its own loop again). Tests: an undated run refuses every log and counts it apart, and main on an event file with no started event plus an old log. Rows: an-unknown-start-reads-as-a-known-one, an-undated-run-reads-its-logs, an-undated-log-is-not-counted-apart added, four old rows repointed to LogReader._read after the refusal moved to one site. 39 tests, all 7 W5044 rows and the r3 row KILLED by planting. Recut as refs/wip/g3-w5044 6bae3bd65 (the first cut was b96b2b442).",
+      "next_bounded_step": null,
+      "evidence": "2026-12-31T16:07:25Z: 2026-12-31 host: add a per-sample label naming the invocation so a copied sample cannot pass a freshness check, and the sharded-target sum (the shard_N_of_M logs summed). nemik cautioned that a run id as a label makes new series each run (about 690 targets by four metrics for nemik alone) and gatetargets' docstring keeps run ids out of labels; the design must settle that against the host's ask: a label on a bounded set, or the run record carrying the invocation. Decide with the host before building. | 2026-12-31T16:26:11Z: 2026-12-31 host: W3284 is a dropped landing (reviewed PASS as w3284-r3, never landed); the stale 1468.6 for test_codon_census stood 14 days. | 2026-12-31T18:06:05Z: 2026-12-31 host REVISE on g3: started_ns returned 0 for an event file with no started event, so every log read as this run's (the 14-day class at its edge). Revised as option (a): started_ns returns Undated (a type, no None, no 0), LogReader refuses every log of an undated run and counts it in refused and in undated, run_record sends measured, refused and undated, main prints each label with its reason. _bounds and its None-union are gone (run_seconds is its own loop again). Tests: an undated run refuses every log and counts it apart, and main on an event file with no started event plus an old log. Rows: an-unknown-start-reads-as-a-known-one, an-undated-run-reads-its-logs, an-undated-log-is-not-counted-apart added, four old rows repointed to LogReader._read after the refusal moved to one site. 39 tests, all 7 W5044 rows and the r3 row KILLED by planting. Recut as refs/wip/g3-w5044 6bae3bd65 (the first cut was b96b2b442). | 2026-12-31T19:15:08Z: 2026-12-31 LANDED as bf1a3f522 on origin/main, stack G tip f05ea5969 (host REVISE then r1 PASS; gate verdict COMMITTED, PUSHED). Entry tree dbe247a88 identical to the reviewed g3. Follow-up the host named: make LogReader's and log_reader's not_before_ns required (drop the default 0) so no caller switches freshness off by omission; carded separately.",
       "issued_at": "2026-12-31T16:04:03Z",
       "minted_during": "interrupt",
       "caused_by": "W3284",
-      "last_worked": "2026-12-31T18:06:05Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T19:15:08Z",
+      "ticks_blocked": 0,
+      "completed": "20261231T191508Z"
     },
     {
       "symbol": "W5045",
       "title": "importdag's tests state their checks through mikemol.expect and its tests/* assert exemption goes, with the dev edge to expect",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "importdag",
@@ -109551,14 +109549,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "In a scratch extract run mikemol-pycodemod assert-expect --write over importdag/tests (256 tests), settle rejected files by hand, drop the tests/* entry from importdag/pyproject.toml, add mikemol-expect to the dev group, BUILD deps and uv.lock as W4859 did for pathsforward (y6-w4859 24dca9022); ride stack 2 (z1-z4) as its paydown entry; rehearse the dev edge alone in its own slot.",
-      "evidence": "2026-12-31T17:17:33Z: 2026-12-31 built on main 6a488205f as refs/wip/z6-w5045 53eb62af7 (tree e5539d67d): assert-expect verb over 16 modules, 3 settled by hand (33 frozenset wraps, 3 approx holds), tests/* assert entry removed (1 to 0), mikemol-expect dev edge in pyproject, BUILD (test deps, mypy runner, venv srcs) and uv.lock. RAN in extract: suite 260 passed (260 before), ruff check and format clean, strict mypy src+tests clean, pairing 256 functions 0 findings, MUTATE_LINT silent. ONLY AT THE GATE: importdag mutation grid, bazel targets. Not yet replayed on Y1's landed head and not yet stacked with z1-z4. | 2026-12-31T18:05:54Z: 2026-12-31 REHEARSAL EXPECTATIONS, written before the gate runs it (host ruling: the gate's own run is the rehearsal, as for Y1). Edge: mikemol-expect becomes an importdag DEV dependency (pyproject dev group, uv source path ../expect, known-third-party), //expect:expect joins the test targets' deps, the mypy runner's deps and the venv_from_hub srcs in importdag/BUILD.bazel; uv.lock gains the expect package only; no runtime dependency, so no consumer's lock moves (paperkit and aeternum pin importdag's wheel, whose runtime list is unchanged). R1 RAN: importdag suite 260 passed in the extract with the live importdag venv and the extract's sibling source roots, 260 before. R2 expected: //importdag:.venv builds with expect among its srcs; a red names a missing //expect label in a BUILD list and is fixed in the importdag entry only. R3 expected: //importdag:mypy passes (expect source on its path via //expect:expect); a red means a settled-by-hand line (frozenset wrap or holds over approx) in test_cost, test_resolve or test_resolve_init. R4 expected: every importdag test target passes, 260 tests; a red is a conversion defect in one module. R5 expected: //importdag:mutants_* all KILLED, the declared rows unchanged by this entry. Not expected: any change to the mutants baseline (importdag has none to move), graph or site files (importdag commits none; checked).",
+      "next_bounded_step": null,
+      "evidence": "2026-12-31T17:17:33Z: 2026-12-31 built on main 6a488205f as refs/wip/z6-w5045 53eb62af7 (tree e5539d67d): assert-expect verb over 16 modules, 3 settled by hand (33 frozenset wraps, 3 approx holds), tests/* assert entry removed (1 to 0), mikemol-expect dev edge in pyproject, BUILD (test deps, mypy runner, venv srcs) and uv.lock. RAN in extract: suite 260 passed (260 before), ruff check and format clean, strict mypy src+tests clean, pairing 256 functions 0 findings, MUTATE_LINT silent. ONLY AT THE GATE: importdag mutation grid, bazel targets. Not yet replayed on Y1's landed head and not yet stacked with z1-z4. | 2026-12-31T18:05:54Z: 2026-12-31 REHEARSAL EXPECTATIONS, written before the gate runs it (host ruling: the gate's own run is the rehearsal, as for Y1). Edge: mikemol-expect becomes an importdag DEV dependency (pyproject dev group, uv source path ../expect, known-third-party), //expect:expect joins the test targets' deps, the mypy runner's deps and the venv_from_hub srcs in importdag/BUILD.bazel; uv.lock gains the expect package only; no runtime dependency, so no consumer's lock moves (paperkit and aeternum pin importdag's wheel, whose runtime list is unchanged). R1 RAN: importdag suite 260 passed in the extract with the live importdag venv and the extract's sibling source roots, 260 before. R2 expected: //importdag:.venv builds with expect among its srcs; a red names a missing //expect label in a BUILD list and is fixed in the importdag entry only. R3 expected: //importdag:mypy passes (expect source on its path via //expect:expect); a red means a settled-by-hand line (frozenset wrap or holds over approx) in test_cost, test_resolve or test_resolve_init. R4 expected: every importdag test target passes, 260 tests; a red is a conversion defect in one module. R5 expected: //importdag:mutants_* all KILLED, the declared rows unchanged by this entry. Not expected: any change to the mutants baseline (importdag has none to move), graph or site files (importdag commits none; checked). | 2026-12-31T19:15:25Z: 2026-12-31 LANDED as f05ea5969 on origin/main (stack G tip; host r1 PASS; gate verdict COMMITTED, PUSHED). Entry tree differs from the reviewed g4 (41970c9cf) only in the two queue files. REHEARSAL R2-R5 passed at the gate: the importdag expect dev edge built and every importdag target ran green, with no label gap fixed after the fact.",
       "issued_at": "2026-12-31T16:19:03Z",
       "minted_during": "interrupt",
       "caused_by": "W3462",
-      "last_worked": "2026-12-31T18:05:54Z",
+      "last_worked": "2026-12-31T19:15:25Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T191525Z"
     },
     {
       "symbol": "W5046",
@@ -109572,11 +109570,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Same shape as W4859 over pycodemod/tests (1026 tests): the verb's own judge needs a venv with mypy and ruff wrappers in the extract; settle rejected files by hand, drop tests/* from pycodemod/pyproject.toml, add the dev edge in pyproject, BUILD and uv.lock; ride stack 3 (z5) as its paydown entry; rehearse the edge alone in its own slot.",
-      "evidence": "2026-12-31T18:16:45Z: 2026-12-31 host approved: the h-stack (h1-h5, replanted clean on c3bcda155) carries W5046 as its one paydown and goes after stack G. Building in extract yQ on c3bcda155: the assert-expect verb ran over pycodemod's tests/test_*.py with extract-only mypy and ruff wrappers; most modules written, about a dozen rejected or refused by the judge (frozenset wraps, Optional narrowing, tuple why arguments, member-expression aliases) and settled by hand next, as for pathsforward and importdag.",
+      "evidence": "2026-12-31T18:16:45Z: 2026-12-31 host approved: the h-stack (h1-h5, replanted clean on c3bcda155) carries W5046 as its one paydown and goes after stack G. Building in extract yQ on c3bcda155: the assert-expect verb ran over pycodemod's tests/test_*.py with extract-only mypy and ruff wrappers; most modules written, about a dozen rejected or refused by the judge (frozenset wraps, Optional narrowing, tuple why arguments, member-expression aliases) and settled by hand next, as for pathsforward and importdag. | 2026-12-31T19:03:37Z: 2026-12-31 BUILT as refs/wip/h6-w5046 on h5 (tree built from h5, 92 files: 89 test modules, pyproject, BUILD, uv.lock). RAN in extract yQ (c3bcda155 + change): pycodemod suite 1165 passed, 1165 before; ruff check and format clean under the dist config with the exemption gone; strict mypy over tests clean (90 files); checkdist: no sites, no graph, pairing 1026 functions 0 findings. ONLY AT THE GATE: pycodemod mutation grid, bazel targets. REHEARSAL EXPECTATIONS, written before the gate runs it: Edge: mikemol-expect becomes a pycodemod DEV dependency (pyproject dev group, uv source path ../expect, known-third-party), //expect:expect joins the test targets' deps, the mypy runner's deps and the venv_from_hub srcs in pycodemod/BUILD.bazel; uv.lock gains the expect package and its dev-group edges only; no runtime dependency, so no consumer's lock moves. R2 expected: //pycodemod:.venv builds with expect among its srcs; a red names a missing //expect label in a BUILD list, fixed in this entry only. R3 expected: //pycodemod:mypy passes; a red means a settled-by-hand line in one of the 12 hand-settled modules. R4 expected: every pycodemod test target passes, 1165 tests; a red is a conversion defect in one module. R5 expected: //pycodemod:mutants_* all KILLED, declared rows unchanged by this entry. Not expected: any change to a baseline, graph or site file (pycodemod commits none; checked).",
       "issued_at": "2026-12-31T16:19:20Z",
       "minted_during": "interrupt",
       "caused_by": "W3463",
-      "last_worked": "2026-12-31T18:16:45Z",
+      "last_worked": "2026-12-31T19:03:37Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -109670,6 +109668,59 @@
       "issued_at": "2026-12-31T18:26:27Z",
       "minted_during": "interrupt",
       "caused_by": "W4328",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5052",
+      "title": "Make LogReader's and log_reader's not_before_ns a required parameter so no caller can switch freshness off by omission",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "gatetargets"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "In hooks gatetargets.py drop the default 0 on LogReader.__init__ and log_reader, pass 0 explicitly in tests/test_gatetargets.py where the default was relied on, plant a row that a missing bound is a type error",
+      "evidence": "",
+      "issued_at": "2026-12-31T19:15:37Z",
+      "minted_during": "interrupt",
+      "caused_by": "W5044",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5053",
+      "title": "Name each dist's venv_from_hub source files instead of globbing src/mikemol/<dist>/**, as the inputs-named rule asks",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "bazel"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "List every venv_from_hub in */BUILD.bazel whose srcs holds a glob, then name the files (or a generated list with a freshness check) for one dist and measure that //<dist>:.venv still builds; pycodemod is the first (host review of W5046, 2026-12-31, nit)",
+      "evidence": "",
+      "issued_at": "2026-12-31T19:31:36Z",
+      "minted_during": "interrupt",
+      "caused_by": "W5046",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5054",
+      "title": "Retro: off-round stack W4385, W4568 left the published round",
+      "status": "ready",
+      "enables": [],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Answer with a retro root: the graph defect that kept the card out of the round, or the reason for leaving the rank. off-round stack admitted. Outside the round: W4385: the queue does not say why: ranked below the round's width, a fruit-class member behind its stand-in, or taken after the round was published; W4568: the queue does not say why: ranked below the round's width, a fruit-class member behind its stand-in, or taken after the round was published. Round cards passed over: W4926, W2141, W4174, W2531, W3165, W3332, W4927, W2433, W1415, W3118, W4857, W4858, W1388, W1657, W2474, W3244, W1334, W1336, W1328, W1443, W1454, W1457, W1466, W1674, W1678, W2432, W2462, W2485, W4871, W3245, W3405, W3082, W3084, W3087, W3371, W4427, W2984, W3376, W4443, W3341, W3009, W3144, W3386, W3203, W3409, W3388, W3373, W2772, W3343, W2965, W3325, W3326, W3029, W5032, W3134, W3268, W3336, W2974, W3101, W3330, W4540, W4541, W4542, W4543, W3295, W3104, W4831, W2973, W3287, W4523, W2986, W3019, W3020, W3052, W3168, W3305, W3339, W3345, W3346, W3347, W3363, W3561, W3265, W4782, W3328, W4546, W4547, W3511, W3031, W1960, W3059, W3288, W4408, W4884, W4885, W3699, W3038, W4784, W4785, W4786, W4466, W2979, W3410, W4410, W4887, W4905, W4525, W4744, W4790, W4791, W2957, W3145, W3387, W3413, W4279, W4417, W4514, W4703, W4213, W3321, W3317, W3318, W4516, W4532, W4534, W4535, W4462, W4739, W3189, W3190, W3191, W3192, W3193, W3194, W3195, W4520, W4529, W5035, W4241, W3043, W4441, W4479, W2766, W2948, W2969, W2970, W2975, W2976, W2977, W2978, W2987, W2990, W2997, W2999, W3000, W3001, W3017, W3023, W3024, W3025, W3030, W3035, W3045, W3047, W3048, W3074, W3076, W3077, W3091, W3095, W3096, W3146, W3150, W3177, W3197, W3200, W3294, W3297, W3334, W3335, W3355, W3382, W3385, W3394, W3398, W3400, W3652, W4380, W4474, W4528, W4653, W4731, W4746, W4747, W4748, W4749, W4755, W4832, W4979, W2623. Round file: round.json. Filed at submit, before the gate: the stack may not have landed.",
+      "evidence": "",
+      "issued_at": "2026-12-31T19:36:38Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4385",
       "last_worked": null,
       "ticks_blocked": 0
     }

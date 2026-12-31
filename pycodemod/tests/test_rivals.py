@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pycodemod import rivals as rv
 
@@ -81,34 +82,35 @@ def test_a_one_line_wrapper_delegates_and_a_body_reimplements(tmp_path: Path) ->
     """
     a, b = _pair(tmp_path)
     got = rv.rivals("files", [a, b]).rows
-    assert [(r.path, r.line, r.verdict, r.callee, r.statements) for r in got] == [
-        (a, 1, "DELEGATES", "lex.files", 1),
-        (a, 11, "REIMPLEMENTS", "", 3),
-        (b, 1, "DELEGATES", "sorted", 1),
-    ]
+    That([(r.path, r.line, r.verdict, r.callee, r.statements) for r in got]).equals(
+        [
+            (a, 1, "DELEGATES", "lex.files", 1),
+            (a, 11, "REIMPLEMENTS", "", 3),
+            (b, 1, "DELEGATES", "sorted", 1),
+        ]
+    )
 
 
 def test_an_awaited_call_delegates(tmp_path: Path) -> None:
     """⚑⚑ `return await f(...)` delegates; the origin read an async wrapper as reimplementing."""
     a, b = _pair(tmp_path)
     got = rv.rivals("fetch", [a, b]).rows
-    assert [(r.verdict, r.callee) for r in got] == [
-        ("DELEGATES", "client.get"),
-        ("REIMPLEMENTS", ""),
-    ]
+    That([(r.verdict, r.callee) for r in got]).equals(
+        [("DELEGATES", "client.get"), ("REIMPLEMENTS", "")]
+    )
 
 
 def test_a_def_with_two_spaces_is_still_found(tmp_path: Path) -> None:
     """⚑ The origin's substring prefilter missed `def  spaced`; the parse does not."""
     a, _ = _pair(tmp_path)
-    assert [r.line for r in rv.rivals("spaced", [a]).rows] == [18]
+    That([r.line for r in rv.rivals("spaced", [a]).rows]).equals([18])
 
 
 def test_a_prose_only_body_reimplements_with_no_statements(tmp_path: Path) -> None:
     """A def holding only a docstring adds no delegation: REIMPLEMENTS, zero statements."""
     _, b = _pair(tmp_path)
     got = rv.rivals("empty", [b]).rows
-    assert [(r.verdict, r.statements) for r in got] == [("REIMPLEMENTS", 0)]
+    That([(r.verdict, r.statements) for r in got]).equals([("REIMPLEMENTS", 0)])
 
 
 def test_collisions_are_public_names_with_two_reimplementing_bodies(tmp_path: Path) -> None:
@@ -120,7 +122,7 @@ def test_collisions_are_public_names_with_two_reimplementing_bodies(tmp_path: Pa
     a, b = _pair(tmp_path)
     c = _write(tmp_path, "c.py", _C)
     got = rv.collisions([a, b, c])
-    assert [(x.name, x.sites) for x in got.rows] == [("fetch", ((b, 5), (c, 1)))]
+    That([(x.name, x.sites) for x in got.rows]).equals([("fetch", ((b, 5), (c, 1)))])
 
 
 @pytest.mark.parametrize(
@@ -138,4 +140,4 @@ def test_an_unread_file_is_skipped_by_both(tmp_path: Path, content: bytes | None
         path.write_bytes(content)
     rival_whys: list[str] = [s.why for s in rv.rivals("f", [str(path)]).skipped]
     collision_whys: list[str] = [s.why for s in rv.collisions([str(path)]).skipped]
-    assert (rival_whys, collision_whys) == ([why], [why])
+    That((rival_whys, collision_whys)).equals(([why], [why]))

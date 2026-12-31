@@ -14514,3 +14514,12 @@
 2026-12-31T18:10:26Z  status W3409 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-31T18:16:45Z  status W5046 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-31T18:26:27Z  interrupt W5051 minted    -         "Retro: off-round stack W4328, W5044 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4328
+2026-12-31T19:14:35Z  status W2807 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T19:14:35Z  status W3284 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T19:14:51Z  status W4328 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T19:15:08Z  status W5044 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T19:15:25Z  status W5045 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T19:15:37Z  interrupt W5052 minted    -         "Make LogReader's and log_reader's not_before_ns a required parameter so no caller can switch freshness off by omission"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5044
+2026-12-31T19:22:49Z  status W4571 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T19:31:36Z  interrupt W5053 minted    -         "Name each dist's venv_from_hub source files instead of globbing src/mikemol/<dist>/**, as the inputs-named rule asks"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5046
+2026-12-31T19:36:38Z  interrupt W5054 minted    -         "Retro: off-round stack W4385, W4568 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4385

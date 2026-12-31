@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.pycodemod.cli_judgedfix import (
     JudgedFixFlags,
     changed_lines,
@@ -80,11 +82,11 @@ def test_write_lands_the_fix_the_judge_accepts(tmp_path: Path) -> None:
     """The control: the copy is fixed, mypy finds fewer, and the real file takes the candidate."""
     target = _target(tmp_path)
     tools = _Tools()
-    assert print_judged_fix([str(target)], _flags(tmp_path, write=True), tools) == 0
-    assert target.read_text(encoding="utf-8") == FIXED
+    That(print_judged_fix([str(target)], _flags(tmp_path, write=True), tools)).equals(0)
+    That(target.read_text(encoding="utf-8")).equals(FIXED)
     call = tools.planner_call()
-    assert call[call.index("--select") + 1] == "ANN,FA"
-    assert "--unsafe-fixes" not in call
+    That(call[call.index("--select") + 1]).equals("ANN,FA")
+    Having(call).lacks("--unsafe-fixes")
 
 
 def test_a_dry_run_reports_and_writes_nothing(
@@ -92,9 +94,9 @@ def test_a_dry_run_reports_and_writes_nothing(
 ) -> None:
     """The default is a plan under the label judged-fix: judged, said, untouched."""
     target = _target(tmp_path)
-    assert print_judged_fix([str(target)], _flags(tmp_path, write=False), _Tools()) == 0
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "judged-fix would-write" in capsys.readouterr().out
+    That(print_judged_fix([str(target)], _flags(tmp_path, write=False), _Tools())).equals(0)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("judged-fix would-write")
 
 
 def test_unsafe_adds_the_unsafe_fixes_flag_and_the_fix_runs_isolated_on_a_copy(
@@ -104,8 +106,8 @@ def test_unsafe_adds_the_unsafe_fixes_flag_and_the_fix_runs_isolated_on_a_copy(
     target = _target(tmp_path)
     tools = _Tools()
     print_judged_fix([str(target)], _flags(tmp_path, write=False, unsafe=True), tools)
-    assert "--unsafe-fixes" in tools.planner_call()
-    assert not (tmp_path / "probe.py").exists()
+    Having(tools.planner_call()).contains("--unsafe-fixes")
+    holds(not (tmp_path / "probe.py").exists())
 
 
 def test_a_fix_the_judge_rejects_is_not_written(
@@ -113,9 +115,11 @@ def test_a_fix_the_judge_rejects_is_not_written(
 ) -> None:
     """Mypy finds no fewer: exit 1, the file keeps its text, the rejection is named."""
     target = _target(tmp_path)
-    assert print_judged_fix([str(target)], _flags(tmp_path, write=True), _Tools(fewer=False)) == 1
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "judged-fix rejected" in capsys.readouterr().out
+    That(print_judged_fix([str(target)], _flags(tmp_path, write=True), _Tools(fewer=False))).equals(
+        1
+    )
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("judged-fix rejected")
 
 
 def test_a_ruff_that_cannot_run_is_a_worklist_row_and_no_write(
@@ -124,9 +128,9 @@ def test_a_ruff_that_cannot_run_is_a_worklist_row_and_no_write(
     """Exit 2 from ruff is never a clean bill: the row says so and the file is untouched."""
     target = _target(tmp_path)
     tools = _Tools(ruff_code=FAILED_RUFF)
-    assert print_judged_fix([str(target)], _flags(tmp_path, write=True), tools) == 1
-    assert target.read_text(encoding="utf-8") == SOURCE
-    assert "ruff could not run (exit 2)" in capsys.readouterr().out
+    That(print_judged_fix([str(target)], _flags(tmp_path, write=True), tools)).equals(1)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
+    Having(capsys.readouterr().out).contains("ruff could not run (exit 2)")
 
 
 def test_a_selftest_that_passes_sees_the_candidate_and_the_fix_lands(tmp_path: Path) -> None:
@@ -134,9 +138,9 @@ def test_a_selftest_that_passes_sees_the_candidate_and_the_fix_lands(tmp_path: P
     target = _target(tmp_path)
     tools = _Tools()
     flags = _flags(tmp_path, write=True, selftest=SELFTEST)
-    assert print_judged_fix([str(target)], flags, tools) == 0
-    assert tools.held == [FIXED]
-    assert target.read_text(encoding="utf-8") == FIXED
+    That(print_judged_fix([str(target)], flags, tools)).equals(0)
+    That(tools.held).equals([FIXED])
+    That(target.read_text(encoding="utf-8")).equals(FIXED)
 
 
 def test_a_fix_mypy_accepts_but_the_selftest_refuses_is_not_written(
@@ -146,23 +150,23 @@ def test_a_fix_mypy_accepts_but_the_selftest_refuses_is_not_written(
     target = _target(tmp_path)
     tools = _Tools(selftest_code=SELFTEST_CRASH)
     flags = _flags(tmp_path, write=True, selftest=f"{SELFTEST} --check")
-    assert print_judged_fix([str(target)], flags, tools) == 1
-    assert target.read_text(encoding="utf-8") == SOURCE
+    That(print_judged_fix([str(target)], flags, tools)).equals(1)
+    That(target.read_text(encoding="utf-8")).equals(SOURCE)
     said = capsys.readouterr().out
-    assert "selftest failed (exit 3): crashed in parse" in said
-    assert "judged-fix written" not in said
+    Having(said).contains("selftest failed (exit 3): crashed in parse")
+    Having(said).lacks("judged-fix written")
 
 
 def test_a_rule_selection_must_be_a_comma_list_of_codes() -> None:
     """Anything that could smuggle another ruff option is refused by name."""
-    assert check_select("ANN,FA") is None
-    assert check_select("ANN001") is None
-    assert all(check_select(bad) for bad in ("", "ANN,", "ANN --fix", "--unsafe-fixes", "A N"))
+    That(check_select("ANN,FA")).is_same(None)
+    That(check_select("ANN001")).is_same(None)
+    needed(all(check_select(bad) for bad in ("", "ANN,", "ANN --fix", "--unsafe-fixes", "A N")))
 
 
 def test_changed_lines_counts_every_differing_line() -> None:
     """A changed, an added and a removed line each count once."""
-    assert changed_lines("a\nb\n", "a\nc\n") == 1
-    assert changed_lines("a\n", "a\nb\nc\n") == TWO_ADDED
-    assert changed_lines("a\nb\n", "a\n") == 1
-    assert changed_lines("a\n", "a\n") == 0
+    That(changed_lines("a\nb\n", "a\nc\n")).equals(1)
+    That(changed_lines("a\n", "a\nb\nc\n")).equals(TWO_ADDED)
+    That(changed_lines("a\nb\n", "a\n")).equals(1)
+    That(changed_lines("a\n", "a\n")).equals(0)

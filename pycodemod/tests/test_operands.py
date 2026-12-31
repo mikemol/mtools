@@ -14,6 +14,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 from mikemol.procrun.proc import capture
 
 from mikemol.pycodemod import cli
@@ -32,7 +33,7 @@ def _git(root: Path, *args: str) -> None:
     done = capture(
         ["git", "-c", "user.name=decoy", "-c", "user.email=decoy@invalid", *args], cwd=root
     )
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 def _isolate(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -73,12 +74,12 @@ def test_a_directory_operand_skips_a_registered_worktree_and_says_so(
 ) -> None:
     """Default: the importer outside the worktree is found, the one inside is not, skip printed."""
     code, out = _run(capsys, str(repo))
-    assert code == 0
-    assert f"{repo / _MAIN}:1" in out
-    assert _WT_ONLY not in out
-    assert "skipped 1 registered worktrees" in out
-    assert "skipped 0 virtualenvs" in out
-    assert "refused 0 symlinks (not followed)" in out
+    That(code).equals(0)
+    Having(out).contains(f"{repo / _MAIN}:1")
+    Having(out).lacks(_WT_ONLY)
+    Having(out).contains("skipped 1 registered worktrees")
+    Having(out).contains("skipped 0 virtualenvs")
+    Having(out).contains("refused 0 symlinks (not followed)")
 
 
 def test_include_worktrees_reads_the_worktree_and_reports_zero_skipped(
@@ -86,9 +87,9 @@ def test_include_worktrees_reads_the_worktree_and_reports_zero_skipped(
 ) -> None:
     """With --include-worktrees both importers are found and the skip line says zero."""
     code, out = _run(capsys, "--include-worktrees", str(repo))
-    assert code == 0
-    assert f"{repo / '.claude' / 'worktrees' / 'wt' / _WT_ONLY}:1" in out
-    assert "skipped 0 registered worktrees" in out
+    That(code).equals(0)
+    Having(out).contains(f"{repo / '.claude' / 'worktrees' / 'wt' / _WT_ONLY}:1")
+    Having(out).contains("skipped 0 registered worktrees")
 
 
 def test_require_hits_on_a_directory_counts_the_worktree_files_searched(
@@ -100,15 +101,15 @@ def test_require_hits_on_a_directory_counts_the_worktree_files_searched(
     """
     code = cli.main(["importers", "--require-hits", "nobody", str(repo)])
     out = capsys.readouterr().out
-    assert code == 1
-    assert "skipped 1 registered worktrees" in out
-    assert "importers: searched 1 file(s), found none" in out
+    That(code).equals(1)
+    Having(out).contains("skipped 1 registered worktrees")
+    Having(out).contains("importers: searched 1 file(s), found none")
     wide = ["importers", "--require-hits", "--include-worktrees", "nobody", str(repo)]
     code = cli.main(wide)
     out = capsys.readouterr().out
-    assert code == 1
-    assert "skipped 0 registered worktrees" in out
-    assert "importers: searched 3 file(s), found none" in out
+    That(code).equals(1)
+    Having(out).contains("skipped 0 registered worktrees")
+    Having(out).contains("importers: searched 3 file(s), found none")
 
 
 def test_require_hits_on_a_directory_with_a_worktree_hit_exits_zero(
@@ -117,13 +118,13 @@ def test_require_hits_on_a_directory_with_a_worktree_hit_exits_zero(
     """A hit found only through --include-worktrees is a hit: exit 0, no found-none line."""
     (repo / _MAIN).write_text("x = 1\n", encoding="utf-8")
     code = cli.main(["importers", "--require-hits", "target_mod", str(repo)])
-    assert code == 1
-    assert "found none" in capsys.readouterr().out
+    That(code).equals(1)
+    Having(capsys.readouterr().out).contains("found none")
     code = cli.main(["importers", "--require-hits", "--include-worktrees", "target_mod", str(repo)])
     out = capsys.readouterr().out
-    assert code == 0
-    assert _WT_ONLY in out
-    assert "found none" not in out
+    That(code).equals(0)
+    Having(out).contains(_WT_ONLY)
+    Having(out).lacks("found none")
 
 
 def test_a_venv_is_pruned_and_printed(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -133,18 +134,18 @@ def test_a_venv_is_pruned_and_printed(repo: Path, capsys: pytest.CaptureFixture[
     (venv / _THIRD_PARTY).write_text(_IMPORTER, encoding="utf-8")
     (venv / "pyvenv.cfg").write_text("home = /usr/bin\n", encoding="utf-8")
     code, out = _run(capsys, str(repo))
-    assert code == 0
-    assert _THIRD_PARTY not in out
-    assert "skipped 1 virtualenvs" in out
+    That(code).equals(0)
+    Having(out).lacks(_THIRD_PARTY)
+    Having(out).contains("skipped 1 virtualenvs")
 
 
 def test_a_symlink_is_counted_and_printed(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """A linked file is not read, and the driver prints the refused count."""
     (repo / "linked_file.py").symlink_to(repo / _MAIN)
     code, out = _run(capsys, str(repo))
-    assert code == 0
-    assert "refused 1 symlinks (not followed)" in out
-    assert "linked_file.py" not in out
+    That(code).equals(0)
+    Having(out).contains("refused 1 symlinks (not followed)")
+    Having(out).lacks("linked_file.py")
 
 
 def test_a_refused_walk_exits_two_and_names_why(
@@ -153,17 +154,17 @@ def test_a_refused_walk_exits_two_and_names_why(
     """A symlink given AS the directory operand refuses (exit 2) with the walk's message."""
     (tmp_path / "front").symlink_to(repo, target_is_directory=True)
     code, out = _run(capsys, str(tmp_path / "front"))
-    assert code == _REFUSED
-    assert "is a symlink to a directory" in out
-    assert "skipped" not in out
+    That(code).equals(_REFUSED)
+    Having(out).contains("is a symlink to a directory")
+    Having(out).lacks("skipped")
 
 
 def test_file_operands_print_no_skip_line(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Explicit files are read as given, with no skip line."""
     code, out = _run(capsys, str(repo / _MAIN))
-    assert code == 0
-    assert f"{repo / _MAIN}:1" in out
-    assert "skipped" not in out
+    That(code).equals(0)
+    Having(out).contains(f"{repo / _MAIN}:1")
+    Having(out).lacks("skipped")
 
 
 _GEN = "generated_importer.py"
@@ -182,10 +183,10 @@ def test_exclude_prunes_a_named_directory_and_counts_it(
     """W658: `--exclude build` drops build/ by its name, keeps builder/, and prints the count."""
     _generated(repo, "build", "builder")
     code, out = _run(capsys, "--exclude", "build", str(repo))
-    assert code == 0
-    assert str(repo / "build" / _GEN) not in out
-    assert str(repo / "builder" / _GEN) in out
-    assert "skipped 1 excluded directories" in out
+    That(code).equals(0)
+    Having(out).lacks(str(repo / "build" / _GEN))
+    Having(out).contains(str(repo / "builder" / _GEN))
+    Having(out).contains("skipped 1 excluded directories")
 
 
 def test_without_exclude_nothing_is_pruned_and_the_count_is_zero(
@@ -194,9 +195,9 @@ def test_without_exclude_nothing_is_pruned_and_the_count_is_zero(
     """W658: no default list: build/ is read unless the caller names it, and the count says zero."""
     _generated(repo, "build")
     code, out = _run(capsys, str(repo))
-    assert code == 0
-    assert str(repo / "build" / _GEN) in out
-    assert "skipped 0 excluded directories" in out
+    That(code).equals(0)
+    Having(out).contains(str(repo / "build" / _GEN))
+    Having(out).contains("skipped 0 excluded directories")
 
 
 def test_exclude_is_repeatable_takes_a_glob_and_binds_both_spellings(
@@ -205,11 +206,11 @@ def test_exclude_is_repeatable_takes_a_glob_and_binds_both_spellings(
     """W658: a spaced entry and an `=` entry both bind, and `bazel-*` prunes by glob."""
     _generated(repo, "build", "bazel-bin", "src")
     code, out = _run(capsys, "--exclude", "build", "--exclude=bazel-*", str(repo))
-    assert code == 0
-    assert str(repo / "build" / _GEN) not in out
-    assert str(repo / "bazel-bin" / _GEN) not in out
-    assert str(repo / "src" / _GEN) in out
-    assert "skipped 2 excluded directories" in out
+    That(code).equals(0)
+    Having(out).lacks(str(repo / "build" / _GEN))
+    Having(out).lacks(str(repo / "bazel-bin" / _GEN))
+    Having(out).contains(str(repo / "src" / _GEN))
+    Having(out).contains("skipped 2 excluded directories")
 
 
 @pytest.mark.parametrize("entry", ["", "a/b"])
@@ -218,8 +219,8 @@ def test_a_bad_exclude_entry_is_refused_by_name(
 ) -> None:
     """W658: an empty or path-shaped entry is exit 2 and the refusal quotes the entry."""
     code, out = _run(capsys, "--exclude", entry, str(repo))
-    assert code == _REFUSED
-    assert f"exclude {entry!r}" in out
+    That(code).equals(_REFUSED)
+    Having(out).contains(f"exclude {entry!r}")
 
 
 def test_exclude_with_a_file_operand_prints_no_count_line(
@@ -227,5 +228,5 @@ def test_exclude_with_a_file_operand_prints_no_count_line(
 ) -> None:
     """W658: file operands are read as given; no directory was expanded, so no count line."""
     code, out = _run(capsys, "--exclude", "build", str(repo / _MAIN))
-    assert code == 0
-    assert "excluded directories" not in out
+    That(code).equals(0)
+    Having(out).lacks("excluded directories")

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pycodemod import relations
 from mikemol.pycodemod.sql import SqlConfig, sql_sites
 
@@ -53,44 +55,44 @@ def _grades(tmp_path: Path, ident: str, config: SqlConfig = _ROSTER) -> list[tup
 
 def test_a_prose_label_starting_with_a_keyword_is_not_a_site(tmp_path: Path) -> None:
     """`WITH RECURSIVE +` clears a head test; the engine's parser is what rejects it."""
-    assert _grades(tmp_path, "RECURSIVE") == []
+    That(_grades(tmp_path, "RECURSIVE")).equals([])
 
 
 def test_a_real_statement_is_a_site_and_carries_its_style(tmp_path: Path) -> None:
     """A schema constant is `literal`; the same relation run by an executor is `raw`."""
-    assert _grades(tmp_path, "modedges") == [("literal", "CREATE"), ("raw", "SELECT")]
+    That(_grades(tmp_path, "modedges")).equals([("literal", "CREATE"), ("raw", "SELECT")])
 
 
 def test_a_builder_call_holding_sql_is_graded_builder(tmp_path: Path) -> None:
     """The origin's builder arm asserted nothing (the call held no SQL); this literal is SQL."""
-    assert _grades(tmp_path, "builtq") == [("builder", "SELECT")]
+    That(_grades(tmp_path, "builtq")).equals([("builder", "SELECT")])
 
 
 def test_a_builder_grade_needs_the_builder_roster(tmp_path: Path) -> None:
     """With no builders named the same call is a plain `literal`, so the grade is the roster's."""
     config = SqlConfig(executors=frozenset({"execute"}), builders=frozenset())
-    assert _grades(tmp_path, "builtq", config) == [("literal", "SELECT")]
+    That(_grades(tmp_path, "builtq", config)).equals([("literal", "SELECT")])
 
 
 def test_an_executor_nested_in_a_builder_wins(tmp_path: Path) -> None:
     """A statement handed to both a builder and an executor is run raw."""
-    assert _grades(tmp_path, "nestq") == [("raw", "SELECT")]
+    That(_grades(tmp_path, "nestq")).equals([("raw", "SELECT")])
 
 
 def test_a_call_outside_both_rosters_leaves_a_literal(tmp_path: Path) -> None:
     """`other("SELECT ...")` is neither run raw nor built."""
-    assert _grades(tmp_path, "plainq") == [("literal", "SELECT")]
+    That(_grades(tmp_path, "plainq")).equals([("literal", "SELECT")])
 
 
 def test_a_percent_parameterised_statement_is_a_site_and_raw(tmp_path: Path) -> None:
     """`"... %s" % ph()` is a BinOp inside the argument; `%` is not modulo, the literal is raw."""
-    assert _grades(tmp_path, "drainq") == [("raw", "DELETE"), ("raw", "SELECT")]
+    That(_grades(tmp_path, "drainq")).equals([("raw", "DELETE"), ("raw", "SELECT")])
 
 
 def test_an_empty_roster_grades_everything_literal(tmp_path: Path) -> None:
     """The roster is an operand: no executors named means nothing is raw."""
     grades = {style for style, _head in _grades(tmp_path, "", _EMPTY)}
-    assert grades == {"literal"}
+    That(grades).equals({"literal"})
 
 
 def test_a_statement_sqlite_refuses_needs_a_caller_oracle(tmp_path: Path) -> None:
@@ -102,25 +104,25 @@ def test_a_statement_sqlite_refuses_needs_a_caller_oracle(tmp_path: Path) -> Non
         return "ON CONFLICT" in candidate
 
     config = SqlConfig(executors=_ROSTER.executors, builders=frozenset(), oracles=(accepts,))
-    assert _grades(tmp_path, "evq") == []
-    assert _grades(tmp_path, "evq", config) == [("raw", "DELETE")]
-    assert "DELETE FROM evq e WHERE e.n = 1 ON CONFLICT" in asked
-    assert "SELECT a FROM modedges" not in asked
+    That(_grades(tmp_path, "evq")).equals([])
+    That(_grades(tmp_path, "evq", config)).equals([("raw", "DELETE")])
+    Having(asked).contains("DELETE FROM evq e WHERE e.n = 1 ON CONFLICT")
+    Having(asked).lacks("SELECT a FROM modedges")
 
 
 def test_a_rejecting_oracle_changes_nothing(tmp_path: Path) -> None:
     """An oracle that says no leaves prose and invalid statements out."""
     config = SqlConfig(executors=_ROSTER.executors, builders=frozenset(), oracles=(str.isdigit,))
-    assert _grades(tmp_path, "evq", config) == []
+    That(_grades(tmp_path, "evq", config)).equals([])
 
 
 def test_the_statement_is_whole_and_whitespace_collapsed(tmp_path: Path) -> None:
     """The full text is kept, not an excerpt; a line break inside it is one space."""
     text = 'Q = """SELECT x\n   FROM wide_relation_name\n   WHERE x > 1"""\n'
     found = sql_sites([_file(tmp_path, text)], "wide", _EMPTY)
-    assert [(s.line, s.sql) for s in found.rows] == [
-        (1, "SELECT x FROM wide_relation_name WHERE x > 1")
-    ]
+    That([(s.line, s.sql) for s in found.rows]).equals(
+        [(1, "SELECT x FROM wide_relation_name WHERE x > 1")]
+    )
 
 
 def test_an_unreadable_file_is_returned_not_dropped(tmp_path: Path) -> None:
@@ -128,11 +130,11 @@ def test_an_unreadable_file_is_returned_not_dropped(tmp_path: Path) -> None:
     bad = tmp_path / "bad.py"
     bad.write_text("def (:\n", encoding="utf-8")
     found = sql_sites([str(bad), _file(tmp_path)], "modedges", _ROSTER)
-    assert [skip.path for skip in found.skipped] == [str(bad)]
-    assert [site.style for site in found.rows] == ["literal", "raw"]
+    That([skip.path for skip in found.skipped]).equals([str(bad)])
+    That([site.style for site in found.rows]).equals(["literal", "raw"])
 
 
 def test_statement_text_offers_engines_the_placeholder_free_form() -> None:
     """The shared normaliser: `%s` and `:name` become NULL, a non-head word yields None."""
-    assert relations.statement_text("(SELECT %s, :x FROM t)") == "SELECT NULL, NULL FROM t)"
-    assert relations.statement_text("hello world") is None
+    That(relations.statement_text("(SELECT %s, :x FROM t)")).equals("SELECT NULL, NULL FROM t)")
+    That(relations.statement_text("hello world")).is_same(None)

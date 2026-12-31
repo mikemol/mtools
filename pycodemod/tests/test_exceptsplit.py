@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import ast
 
+from mikemol.expect import Having, That, instance, needed
+
 from mikemol.pycodemod import exceptsplit
 
 _TWO = 2
@@ -29,12 +31,14 @@ def test_the_last_tuple_handler_becomes_one_clause_with_the_test_moved_inside() 
     """`except Exception as exc:` guards the tuple, re-raises the rest, and keeps the body once."""
     source = _TRY + "except (OSError, ValueError) as exc:\n    log(exc)\n"
     planned = exceptsplit.plan(source)
-    assert planned.split == 1
-    assert planned.text.endswith(
-        "except Exception as exc:\n"
-        "    if not isinstance(exc, (OSError, ValueError)):\n"
-        "        raise\n"
-        "    log(exc)\n"
+    That(planned.split).equals(1)
+    needed(
+        planned.text.endswith(
+            "except Exception as exc:\n"
+            "    if not isinstance(exc, (OSError, ValueError)):\n"
+            "        raise\n"
+            "    log(exc)\n"
+        )
     )
 
 
@@ -42,25 +46,25 @@ def test_a_tuple_with_a_later_sibling_is_split_into_clauses_so_the_sibling_still
     """`json.JSONDecodeError` splits; the later `OSError` clause keeps its place and its reach."""
     source = _TRY + "except (json.JSONDecodeError, KeyError):\n    a()\nexcept OSError:\n    b()\n"
     planned = exceptsplit.plan(source)
-    assert planned.split == 1
+    That(planned.split).equals(1)
     order = [line for line in planned.text.splitlines() if line.startswith("except")]
-    assert order == ["except json.JSONDecodeError:", "except KeyError:", "except OSError:"]
-    assert "Exception" not in planned.text
+    That(order).equals(["except json.JSONDecodeError:", "except KeyError:", "except OSError:"])
+    Having(planned.text).lacks("Exception")
 
 
 def test_a_base_exception_name_widens_the_one_clause_form_to_base_exception() -> None:
     """A tuple naming `KeyboardInterrupt` is not narrowed to `Exception`; no `as` gets a name."""
     planned = exceptsplit.plan(_TRY + "except (KeyboardInterrupt, OSError):\n    a()\n")
-    assert "except BaseException as caught:" in planned.text
-    assert "isinstance(caught, (KeyboardInterrupt, OSError))" in planned.text
+    Having(planned.text).contains("except BaseException as caught:")
+    Having(planned.text).contains("isinstance(caught, (KeyboardInterrupt, OSError))")
 
 
 def test_a_single_clause_and_a_bare_except_are_left_alone() -> None:
     """Already the target spelling: nothing is rewritten, the text comes back byte for byte."""
     source = _TRY + "except OSError:\n    a()\nexcept:\n    b()\n"
     planned = exceptsplit.plan(source)
-    assert planned.split == 0
-    assert planned.text == source
+    That(planned.split).equals(0)
+    That(planned.text).equals(source)
 
 
 def test_a_tuple_with_a_call_or_a_starred_element_is_listed_and_left() -> None:
@@ -69,9 +73,9 @@ def test_a_tuple_with_a_call_or_a_starred_element_is_listed_and_left() -> None:
     starred = _TRY + "except (*errors, ValueError):\n    a()\n"
     for source in (called, starred):
         planned = exceptsplit.plan(source)
-        assert planned.split == 0
-        assert planned.text == source
-        assert [line for line, _ in planned.kept] == [_THREE]
+        That(planned.split).equals(0)
+        That(planned.text).equals(source)
+        That([line for line, _ in planned.kept]).equals([_THREE])
 
 
 def test_the_one_clause_tree_keeps_the_body_after_a_bare_reraise_guard() -> None:
@@ -79,22 +83,20 @@ def test_the_one_clause_tree_keeps_the_body_after_a_bare_reraise_guard() -> None
     handlers = _handlers(
         exceptsplit.plan(_TRY + "except (OSError, ValueError):\n    caught_it = 1\n").text
     )
-    assert len(handlers) == 1
+    That(len(handlers)).equals(1)
     guard, body = handlers[0].body
-    assert isinstance(guard, ast.If)
-    assert isinstance(guard.body[0], ast.Raise)
-    assert guard.body[0].exc is None
-    assert ast.unparse(body) == "caught_it = 1"
+    guard = instance(guard, ast.If)
+    raised = instance(guard.body[0], ast.Raise)
+    That(raised.exc).is_same(None)
+    That(ast.unparse(body)).equals("caught_it = 1")
 
 
 def test_the_clause_form_tree_has_the_same_body_under_each_exception_in_order() -> None:
     """Read from the parsed tree: two clauses where there was a tuple, each with the one body."""
     source = _TRY + "except (OSError, ValueError):\n    caught_it = 1\nexcept KeyError:\n    pass\n"
     after = _handlers(exceptsplit.plan(source).text)
-    assert [ast.unparse(h.type) for h in after if h.type] == [
-        "OSError",
-        "ValueError",
-        "KeyError",
-    ]
+    That([ast.unparse(h.type) for h in after if h.type]).equals(
+        ["OSError", "ValueError", "KeyError"]
+    )
     bodies = [ast.unparse(h.body[0]) for h in after[:_TWO]]
-    assert bodies == ["caught_it = 1", "caught_it = 1"]
+    That(bodies).equals(["caught_it = 1", "caught_it = 1"])
