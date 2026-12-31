@@ -138,7 +138,12 @@ def test_a_stack_that_lowers_the_owed_count_is_clear(tmp_path: Path) -> None:
     repo = _Repo(tmp_path)
     found = repo.verdicts(repo.stack("fall", _RATCHET), repo.falls)
     That(found.lines).equals(
-        (f"pace: {guardcheck.NONE}", f"shard: {guardcheck.NONE}", f"cards: {guardcheck.NONE}")
+        (
+            f"pace: {guardcheck.NONE}",
+            f"shard: {guardcheck.NONE}",
+            f"cards: {guardcheck.NONE}",
+            f"build: {guardcheck.NONE}",
+        )
     )
     needed(found.clear)
 
@@ -147,7 +152,7 @@ def test_a_shards_raise_is_refused_by_the_shard_line_alone(tmp_path: Path) -> No
     """The shard guard's word is read too: a fall in the pace does not clear a raised count."""
     repo = _Repo(tmp_path)
     found = repo.verdicts(repo.stack("shards", _RATCHET, _BUILD), repo.shards)
-    pace, shard, _cards = found.lines
+    pace, shard, _cards, _build_line = found.lines
     That(pace).equals(f"pace: {guardcheck.NONE}")
     needed(shard.startswith("shard: "))
     Having(shard).lacks(guardcheck.NONE)
@@ -241,6 +246,34 @@ def test_a_queue_that_cannot_be_read_is_named_on_the_cards_line_and_is_not_clear
     holds(not found.clear)
 
 
+def test_a_build_file_naming_a_source_no_entry_carries_is_named_and_is_not_clear(
+    tmp_path: Path,
+) -> None:
+    """W4643: the submit refuses it at submit, so the check names it ahead, as stack T showed."""
+    repo = _Repo(tmp_path)
+    gone = {_RATCHET: "a 1\n", _BUILD: 'py_test(name = "t", srcs = ["tests/gone.py"])\n'}
+    names = _commit(repo.root, "names", gone)
+    _git(repo.root, "reset", "-q", "--hard", "HEAD~1")
+    found = repo.verdicts(repo.stack("names", _RATCHET, _BUILD), names)
+    needed(found.lines[3].startswith("build: W1: d/BUILD.bazel names tests/gone.py"))
+    That(found.lines[0]).equals(f"pace: {guardcheck.NONE}")
+    holds(not found.clear)
+
+
+def test_a_build_file_whose_named_source_the_entry_carries_prints_no_refusal(
+    tmp_path: Path,
+) -> None:
+    """The control: the same file with its source carried in the entry is clear."""
+    repo = _Repo(tmp_path)
+    build = 'py_test(name = "t", srcs = ["tests/here.py"])\n'
+    carried = {_RATCHET: "a 1\n", _BUILD: build, "d/tests/here.py": "x\n"}
+    sha = _commit(repo.root, "carried", carried)
+    _git(repo.root, "reset", "-q", "--hard", "HEAD~1")
+    found = repo.verdicts(repo.stack("carried", _RATCHET, _BUILD, "d/tests/here.py"), sha)
+    That(found.lines[3]).equals(f"build: {guardcheck.NONE}")
+    needed(found.clear)
+
+
 def test_a_stack_file_the_reader_rejects_is_not_clear(tmp_path: Path) -> None:
     """An unreadable stack says why and is never read as clear."""
     repo = _Repo(tmp_path)
@@ -258,7 +291,9 @@ def test_the_command_exits_by_the_verdict_and_prints_both_lines(tmp_path: Path) 
     That((code, text.splitlines()[0])).equals((0, f"pace: {guardcheck.NONE}"))
     code, text = repo.command(repo.stack("touch", _RATCHET), repo.raises)
     That(code).equals(_REFUSED)
-    That([line.split(":")[0] for line in text.splitlines()]).equals(["pace", "shard", "cards"])
+    That([line.split(":")[0] for line in text.splitlines()]).equals(
+        ["pace", "shard", "cards", "build"]
+    )
 
 
 def test_the_command_queues_nothing_and_leaves_no_snapshot(tmp_path: Path) -> None:

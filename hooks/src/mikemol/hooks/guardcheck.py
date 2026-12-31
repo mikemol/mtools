@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Mike Mol
-"""W4382: the submit's pace, shard and cards verdicts for a stack file, read before it is submitted.
+"""W4382: the submit's pace, shard, cards and build-files verdicts, read before a stack is sent.
 
 `mikemol-commit REPO --stack FILE --freeze-ref REF --check-guards` freezes the stack as a submit
 would, names that snapshot to the two guards the way the submit does (`SNAP_ENV`), and prints what
@@ -22,7 +22,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from mikemol.hooks import ratchet_pace, shardgate, stackcards, stacksnap
+from mikemol.hooks import ratchet_pace, shardgate, stackbuildfiles, stackcards, stacksnap
 from mikemol.hooks.isolated import EnvRunner
 from mikemol.hooks.stackfreeze import SNAP_ENV
 from mikemol.hooks.stackrun import items_of
@@ -52,10 +52,12 @@ def verdicts(
     A third line, `cards:`, names each entry's card the live queue stores blocked or does not
     hold (W4899); a stack with one is not clear. The shard line says `no reading (...)` when the
     store gave the guard nothing to judge a touched grid by (W4962): said, never a refusal, so it
-    does not make a stack unclear.
+    does not make a stack unclear. A fourth line, `build:`, is the build-files refusal the submit
+    raises for a frozen BUILD or .bzl file naming a source nothing carries (W4643): a stack the
+    submit would refuse for it is not clear here either.
 
     Returns:
-        the guards' words, pace first, then shard, then cards; a stack file the entries reader
+        the guards' words, pace first, then shard, cards and build; a stack file the entries reader
         rejects is one line saying so, and is not clear.
 
     """
@@ -69,11 +71,18 @@ def verdicts(
         held = {**env, SNAP_ENV: str(snap)}
         pace = ratchet_pace.refusal(root, stack_file, held)
         shard = shardgate.judge(root, stack_file, held)
+        build = stackbuildfiles.refusal(root, stack_file, str(snap), run)
     carried = [
         (place, stackcards.cards_of(item.waypoint, item.cards, item.subject))
         for place, item in enumerate(items, start=1)
     ]
     cards = stackcards.report(stackcards.read_queue(root), carried)
     said = shard.refusal or shard.gap or NONE
-    lines = (f"pace: {pace or NONE}", f"shard: {said}", f"cards: {cards.text}")
-    return Verdicts(lines, clear=pace is None and not shard.refusal and cards.clear)
+    lines = (
+        f"pace: {pace or NONE}",
+        f"shard: {said}",
+        f"cards: {cards.text}",
+        f"build: {build or NONE}",
+    )
+    clear = pace is None and not shard.refusal and cards.clear and build is None
+    return Verdicts(lines, clear=clear)

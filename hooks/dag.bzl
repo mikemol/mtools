@@ -524,6 +524,7 @@ GRAPH = {
         "src/mikemol/hooks/isolated.py",
         "src/mikemol/hooks/ratchet_pace.py",
         "src/mikemol/hooks/shardgate.py",
+        "src/mikemol/hooks/stackbuildfiles.py",
         "src/mikemol/hooks/stackcards.py",
         "src/mikemol/hooks/stackfreeze.py",
         "src/mikemol/hooks/stackrun.py",

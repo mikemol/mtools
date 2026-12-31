@@ -208,8 +208,8 @@ USAGE = (
     "       mikemol-commit REPO --stack FILE\n"
     "       mikemol-commit REPO --stack FILE --freeze-from DIR   (files frozen from DIR)\n"
     "       mikemol-commit REPO --stack FILE --freeze-ref REF    (files frozen from commit REF)\n"
-    "       mikemol-commit REPO --stack FILE --freeze-ref REF --check-guards   (the pace and\n"
-    "  shard verdicts a submit would give that stack, over the snapshot it would freeze)\n"
+    "       mikemol-commit REPO --stack FILE --freeze-ref REF --check-guards   (the pace, shard,\n"
+    "  cards and build-files verdicts a submit would give that stack, over its snapshot)\n"
     "       mikemol-commit REPO --withdraw KEY   (a queued submission leaves the queue)\n"
     "       mikemol-commit REPO --in-gate [--json]   (who is in flight and who is queued: key,\n"
     "  state, waypoints, began_ns; the queue depth is the length of the list)\n"
@@ -1210,14 +1210,14 @@ def withdraw_cmd(args: Sequence[str], env: Mapping[str, str], out: TextIO) -> in
 
 
 def check_guards_cmd(args: Sequence[str], env: Mapping[str, str], out: TextIO) -> int:
-    """Print the pace and shard verdicts a submit would give a stack, and queue nothing (W4382).
+    """Print the pace, shard, cards and build-files verdicts a submit would give a stack (W4382).
 
     ⚑ THE SUBMIT'S OWN READING, NOT A TOUCH TEST: the stack is frozen from the source its arguments
     name and the snapshot is handed to the guards as a submit hands it, so a stack that touches an
     owed ratchet and lowers its count is refused here as it would be there.
 
     Returns:
-        0 when neither guard refuses; EXIT_NOT_COMMITTED when one does or the stack file cannot be
+        0 when no guard refuses; EXIT_NOT_COMMITTED when one does or the stack file cannot be
         read; EXIT_USAGE when the arguments are not `REPO --stack FILE [--freeze-ref REF]`.
 
     """

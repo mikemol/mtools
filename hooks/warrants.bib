@@ -23857,6 +23857,7 @@
   claim  = {One judgment, not two: a problem of the finder is a problem of the test, verbatim.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam_tree.py -k test_the_runner_judges_with_the_findings_of_the_lint},
 }
+
 @misc{hooks-stackbuildfiles-quoted-name-in-a-docstring-is-an-example-and-never-a-named-source,
   section = {stackbuildfiles},
   title  = {A triple-quoted example is not a file the stack must carry, as gate.bzl's docstring shows},
@@ -23879,3 +23880,16 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackbuildfiles.py -k test_a_name_in_a_call_argument_is_still_a_named_source_beside_docstrings},
 }
 
+@misc{hooks-guardcheck-build-file-naming-a-source-no-entry-carries-is-named-and-is-not-clear,
+  section = {guardcheck},
+  title  = {W4643: the submit refuses it at submit, so the check names it ahead, as stack T showed},
+  claim  = {W4643: the submit refuses it at submit, so the check names it ahead, as stack T showed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_build_file_naming_a_source_no_entry_carries_is_named_and_is_not_clear},
+}
+
+@misc{hooks-guardcheck-build-file-whose-named-source-the-entry-carries-prints-no-refusal,
+  section = {guardcheck},
+  title  = {The control: the same file with its source carried in the entry is clear},
+  claim  = {The control: the same file with its source carried in the entry is clear.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_build_file_whose_named_source_the_entry_carries_prints_no_refusal},
+}
