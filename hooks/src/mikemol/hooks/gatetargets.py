@@ -41,6 +41,7 @@ import sys
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from operator import itemgetter
 from pathlib import Path
 
 from mikemol.hooks.commit_span import binary, store_named
@@ -67,6 +68,7 @@ _LABEL = re.compile(r"//[A-Za-z0-9_./-]*:[A-Za-z0-9_.+/-]+")
 _SHARD = re.compile(r"shard cpu=([0-9.]+)s children=(\d+) idle_wall=[0-9.]+s")
 _PEAK = re.compile(r"shard cpu=[0-9.]+s children=\d+ idle_wall=[0-9.]+s peak_rss_mb=(\d+)")
 _CELL = re.compile(r"^cell cpu=([0-9.]+)s (\S+)", re.MULTILINE)
+_SHARD_DIR = re.compile(r"^shard_([0-9]+)_of_([0-9]+)$")
 
 type Row = dict[str, object]
 type Spawn = Callable[[Sequence[str], str], None]
@@ -189,14 +191,23 @@ def kind_of(label: str) -> str:
 
 
 def shard_line(text: str) -> tuple[float, int] | None:
-    """Read the runner's CPU line out of a test log (W1769).
+    """Read the runner's CPU line out of a test log (W1769), summed over every such line (W3284).
+
+    ⚑ A SHARDED TARGET'S TEXT CARRIES ONE LINE PER SHARD (`log_reader` joins the shard logs), and
+    the target's CPU is their sum: reading the first alone made a three-shard target report one
+    shard's CPU, or a constant.
 
     Returns:
-        (CPU seconds, children), or None when the log carries no such line.
+        (CPU seconds, children) summed over the log's lines, or None when it carries no such line.
 
     """
-    found = _SHARD.search(text)
-    return (float(found.group(1)), int(found.group(2))) if found else None
+    found = list(_SHARD.finditer(text))
+    if not found:
+        return None
+    return (
+        sum(float(line.group(1)) for line in found),
+        sum(int(line.group(2)) for line in found),
+    )
 
 
 def peak_rss_lines(text: str) -> list[float]:
@@ -226,20 +237,80 @@ def cell_lines(text: str) -> list[tuple[str, float]]:
     return [(found.group(2), float(found.group(1))) for found in _CELL.finditer(text)]
 
 
-def log_reader(testlogs: Path) -> Reader:
-    """Build the reader of a target's `test.log` under a testlogs directory.
+@dataclass(frozen=True, slots=True)
+class Unsharded:
+    """A target's folder that holds no shard directory: its own `test.log` is the log."""
+
+
+@dataclass(frozen=True, slots=True)
+class Shards:
+    """A whole set of shard directories, shard_1_of_N to shard_N_of_N for one N."""
+
+    logs: tuple[Path, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Partial:
+    """Shard directories that are not one whole set: missing, repeated or of two shard counts."""
+
+
+type ShardSet = Unsharded | Shards | Partial
+
+
+def _shard_logs(folder: Path) -> ShardSet:
+    """Sort a target's folder into no shards, one whole set of shards, or a set that is not whole.
+
+    ⚑ A PARTIAL SET IS REFUSED: the directories must be shard_1_of_N to shard_N_of_N for one N, or
+    the target gets no CPU row rather than a sum that misses a shard.
+
+    ⚑ EVERY DIRECTORY IS KEPT AS A (NUMBER, COUNT) PAIR, NEVER KEYED BY NUMBER ALONE: after a
+    target's shard count goes from 3 to 2 a stale `shard_1_of_3` to `shard_3_of_3` can sit beside
+    the new `shard_1_of_2` and `shard_2_of_2`. Keyed by number, the second set overwrote the first
+    by listing order, and which set read as current depended on the filesystem. Two counts, or one
+    number twice, is a Partial set whatever order the directory lists in.
 
     Returns:
-        a function from a label to the log's text, or None when the log is unreadable.
+        Unsharded when the folder holds no shard directory, Partial when what it holds is not one
+        whole set, else Shards with each shard's `test.log` in shard order.
+
+    """
+    found: list[tuple[int, int, Path]] = []
+    for entry in folder.iterdir():
+        named = _SHARD_DIR.match(entry.name)
+        if named:
+            found.append((int(named.group(1)), int(named.group(2)), entry))
+    if not found:
+        return Unsharded()
+    counts = {count for _, count, _ in found}
+    numbers = sorted(number for number, _, _ in found)
+    if len(counts) != 1 or numbers != list(range(1, next(iter(counts)) + 1)):
+        return Partial()
+    ordered = sorted(found, key=itemgetter(0))
+    return Shards(tuple(entry / "test.log" for _, _, entry in ordered))
+
+
+def log_reader(testlogs: Path) -> Reader:
+    """Build the reader of a target's log under a testlogs directory.
+
+    ⚑ A SHARDED TARGET HAS NO `test.log` OF ITS OWN (nemik:W2753, W3284): its logs sit in
+    `shard_K_of_N` directories, and a top-level file there is a leftover from before it was sharded,
+    so a shard directory wins over it.
+
+    Returns:
+        a function from a label to the log's text (a sharded target's shard logs joined), or None
+        when the log is unreadable or the shard set is partial.
 
     """
 
     def read(label: str) -> str | None:
         package, _, name = label.removeprefix("//").partition(":")
+        folder = testlogs / package / name
         try:
-            return (testlogs / package / name / "test.log").read_text(
-                encoding="utf-8", errors="replace"
-            )
+            shards = _shard_logs(folder)
+            if isinstance(shards, Partial):
+                return None
+            logs = shards.logs if isinstance(shards, Shards) else (folder / "test.log",)
+            return "\n".join(log.read_text(encoding="utf-8", errors="replace") for log in logs)
         except OSError:
             return None
 

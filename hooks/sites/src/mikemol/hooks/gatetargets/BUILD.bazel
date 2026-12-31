@@ -188,6 +188,29 @@ mutant_site(
 )
 
 mutant_site(
+    name = "_shard_logs",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::_shard_logs",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+    ],
+)
+
+mutant_site(
     name = "log_reader",
     dist = "hooks",
     site = "src/mikemol/hooks/gatetargets.py::log_reader",
@@ -619,6 +642,106 @@ mutant_site(
     declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
 )
 
+mutant_site(
+    name = "declared_a-sharded-targets-cpu-is-the-first-shards",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::a-sharded-targets-cpu-is-the-first-shards",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
+)
+
+mutant_site(
+    name = "declared_a-partial-shard-set-is-summed",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::a-partial-shard-set-is-summed",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
+)
+
+mutant_site(
+    name = "declared_a-stale-shard-set-overwrites-a-current-one-by-number",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::a-stale-shard-set-overwrites-a-current-one-by-number",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
+)
+
+mutant_site(
+    name = "declared_a-leftover-top-level-log-wins-over-the-shards",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::a-leftover-top-level-log-wins-over-the-shards",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
+)
+
 test_suite(
     name = "suite",
     tests = [
@@ -630,6 +753,7 @@ test_suite(
         ":shard_line",
         ":peak_rss_lines",
         ":cell_lines",
+        ":_shard_logs",
         ":log_reader",
         ":log_reader._locals_.read",
         ":_row",
@@ -648,6 +772,10 @@ test_suite(
         ":declared_a-cell-id-carries-the-run-time",
         ":declared_peak-lines-never-read",
         ":declared_peak-row-loses-its-target-fields",
+        ":declared_a-sharded-targets-cpu-is-the-first-shards",
+        ":declared_a-partial-shard-set-is-summed",
+        ":declared_a-stale-shard-set-overwrites-a-current-one-by-number",
+        ":declared_a-leftover-top-level-log-wins-over-the-shards",
     ],
     tags = ["manual"],
     visibility = ["//hooks/sites:__pkg__"],

@@ -12,6 +12,7 @@ so nothing here starts a process or reaches a store.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from mikemol.expect import Having, That, holds, needed
@@ -19,8 +20,7 @@ from mikemol.expect import Having, That, holds, needed
 from mikemol.hooks import commit_span, gatetargets
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-    from pathlib import Path
+    from collections.abc import Callable, Iterator, Sequence
 
     import pytest
 
@@ -42,6 +42,8 @@ _RETRY_WALL_S = 2.0
 _STARTED_EVENT = '{"id": {"started": {}}}'
 _ONE = 1
 _TWO = 2
+_SUMMED_CPU_S = 40.3
+_SUMMED_CHILDREN = 6
 
 
 def _event(
@@ -154,6 +156,70 @@ def test_a_log_is_read_from_the_package_and_target_directory(tmp_path: Path) -> 
     read = gatetargets.log_reader(tmp_path)
     That(read(_MUTANT)).equals(_LOG)
     That(read("//hooks:absent")).is_same(None)
+
+
+def _shard_log(tmp_path: Path, name: str, text: str) -> None:
+    folder = tmp_path / "hooks" / "test_gatejobs" / name
+    folder.mkdir(parents=True)
+    (folder / "test.log").write_text(text, encoding="utf-8")
+
+
+def _line(cpu: str, children: int) -> str:
+    return f"shard cpu={cpu}s children={children} idle_wall=1.0s\n"
+
+
+def test_the_shard_line_of_a_sharded_text_is_the_sum_over_its_lines() -> None:
+    """W3284: three shards' lines are one target's CPU and children, not the first line's."""
+    text = _line("12.0", 1) + _line("16.5", 2) + _line("11.8", 3)
+    summed = needed(gatetargets.shard_line(text))
+    That((round(summed[0], 1), summed[1])).equals((_SUMMED_CPU_S, _SUMMED_CHILDREN))
+
+
+def test_a_sharded_target_reads_its_shard_logs_in_shard_order(tmp_path: Path) -> None:
+    """W3284: no top-level `test.log`; the shard logs are joined, whatever the listing order."""
+    for number in (3, 1, 2):
+        _shard_log(tmp_path, f"shard_{number}_of_3", f"log {number}\n")
+    read = gatetargets.log_reader(tmp_path)(_PYTEST)
+    That(read).equals("log 1\n\nlog 2\n\nlog 3\n")
+
+
+def test_a_partial_or_mixed_set_of_shard_logs_reads_as_none(tmp_path: Path) -> None:
+    """W3284: a sum that misses a shard is worse than no row, so two of three reads as None."""
+    _shard_log(tmp_path, "shard_1_of_3", "a\n")
+    _shard_log(tmp_path, "shard_3_of_3", "c\n")
+    That(gatetargets.log_reader(tmp_path)(_PYTEST)).is_same(None)
+    _shard_log(tmp_path, "shard_2_of_2", "b\n")
+    That(gatetargets.log_reader(tmp_path)(_PYTEST)).is_same(None)
+
+
+def test_a_stale_shard_set_beside_a_new_one_reads_as_none_whatever_the_listing_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3284: three shards gone to two leave `_of_3` beside `_of_2`; neither is the current set."""
+    for number in (1, 2, 3):
+        _shard_log(tmp_path, f"shard_{number}_of_3", f"old {number}\n")
+    for number in (1, 2):
+        _shard_log(tmp_path, f"shard_{number}_of_2", f"new {number}\n")
+    listing = Path.iterdir
+    for backwards in (False, True):
+
+        def ordered(
+            self: Path,
+            *,
+            backwards: bool = backwards,
+            listing: Callable[[Path], Iterator[Path]] = listing,
+        ) -> Iterator[Path]:
+            return iter(sorted(listing(self), reverse=backwards))
+
+        monkeypatch.setattr(Path, "iterdir", ordered)
+        That(gatetargets.log_reader(tmp_path)(_PYTEST)).is_same(None)
+
+
+def test_a_shard_directory_wins_over_a_leftover_top_level_log(tmp_path: Path) -> None:
+    """W3284: a `test.log` from before the target was sharded is not read again."""
+    _shard_log(tmp_path, "shard_1_of_1", "fresh\n")
+    (tmp_path / "hooks" / "test_gatejobs" / "test.log").write_text("stale\n", encoding="utf-8")
+    That(gatetargets.log_reader(tmp_path)(_PYTEST)).equals("fresh\n")
 
 
 def test_a_fresh_mutants_target_gives_wall_cpu_and_children_rows_at_its_finish_time() -> None:

@@ -23956,3 +23956,39 @@
   claim  = {A zero or negative setting cannot make every wake an alert.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_idlewakes.py -k test_a_threshold_below_one_never_alerts},
 }
+
+@misc{hooks-gatetargets-shard-line-of-a-sharded-text-is-the-sum-over-its-lines,
+  section = {gatetargets},
+  title  = {W3284: three shards' lines are one target's CPU and children, not the first line's},
+  claim  = {W3284: three shards' lines are one target's CPU and children, not the first line's.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_the_shard_line_of_a_sharded_text_is_the_sum_over_its_lines},
+}
+
+@misc{hooks-gatetargets-sharded-target-reads-its-shard-logs-in-shard-order,
+  section = {gatetargets},
+  title  = {W3284: no top-level `test.log`; the shard logs are joined, whatever the listing order},
+  claim  = {W3284: no top-level `test.log`; the shard logs are joined, whatever the listing order.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_sharded_target_reads_its_shard_logs_in_shard_order},
+}
+
+@misc{hooks-gatetargets-partial-or-mixed-set-of-shard-logs-reads-as-none,
+  section = {gatetargets},
+  title  = {W3284: a sum that misses a shard is worse than no row, so two of three reads as None},
+  claim  = {W3284: a sum that misses a shard is worse than no row, so two of three reads as None.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_partial_or_mixed_set_of_shard_logs_reads_as_none},
+}
+
+@misc{hooks-gatetargets-stale-shard-set-beside-a-new-one-reads-as-none-whatever-the-listing-order,
+  section = {gatetargets},
+  title  = {W3284: three shards gone to two leave `_of_3` beside `_of_2`; neither is the current set},
+  claim  = {W3284: three shards gone to two leave `_of_3` beside `_of_2`; neither is the current
+            set.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_stale_shard_set_beside_a_new_one_reads_as_none_whatever_the_listing_order},
+}
+
+@misc{hooks-gatetargets-shard-directory-wins-over-a-leftover-top-level-log,
+  section = {gatetargets},
+  title  = {W3284: a `test.log` from before the target was sharded is not read again},
+  claim  = {W3284: a `test.log` from before the target was sharded is not read again.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_shard_directory_wins_over_a_leftover_top_level_log},
+}
