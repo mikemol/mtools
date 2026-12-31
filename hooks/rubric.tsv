@@ -252,3 +252,4 @@ output_bases	The Output Bases: Each Base's Workspace Read From Its Marker, Count
 standing	Standing rules hook (W4426): the PreToolUse policy as an installed console script that fails closed
 guardcheck	Pre-submit guard verdicts (W4382): the pace and shard guards read over the snapshot a submit freezes, so a touch is not read as a paydown
 venvdrift	Venv drift (W4903)
+oneseam	The one-seam finder names every execution site outside the two seams and holds a baseline that can only fall

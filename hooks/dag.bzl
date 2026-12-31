@@ -714,6 +714,12 @@ GRAPH = {
       "siblings": [],
       "typing_only": []
     },
+    "src/mikemol/hooks/oneseam.py": {
+      "imports": [],
+      "reads": [],
+      "siblings": [],
+      "typing_only": []
+    },
     "src/mikemol/hooks/output_bases.py": {
       "imports": [],
       "reads": [],
@@ -3447,6 +3453,16 @@ GRAPH = {
       "imports": [
         "src/mikemol/hooks/no_verify.py",
         "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
+      "typing_only": []
+    },
+    "tests/test_oneseam.py": {
+      "imports": [
+        "src/mikemol/hooks/oneseam.py"
       ],
       "reads": [],
       "siblings": [

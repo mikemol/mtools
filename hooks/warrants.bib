@@ -23682,3 +23682,66 @@
   claim  = {The notice is for a loop that waits: a pipe's refusal stays about the pipe.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_no_chaining.py -k test_a_refused_pipe_does_not_carry_the_wait_notice},
 }
+
+@misc{hooks-oneseam-import-and-a-from-import-of-subprocess-are-sites,
+  section = {oneseam},
+  title  = {Both spellings of reaching subprocess are named, each by its own form},
+  claim  = {Both spellings of reaching subprocess are named, each by its own form.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam.py -k test_an_import_and_a_from_import_of_subprocess_are_sites},
+}
+
+@misc{hooks-oneseam-each-os-call-that-starts-a-program-is-a-site,
+  section = {oneseam},
+  title  = {system, popen, the exec and spawn families and posix_spawn are the same act},
+  claim  = {system, popen, the exec and spawn families and posix_spawn are the same act.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam.py -k test_each_os_call_that_starts_a_program_is_a_site},
+}
+
+@misc{hooks-oneseam-docstring-a-comment-and-other-os-calls-are-not-sites,
+  section = {oneseam},
+  title  = {The walk reads nodes, not spellings: mentions, os.path and shutil.which stay clean},
+  claim  = {The walk reads nodes, not spellings: mentions, os.path and shutil.which stay clean.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam.py -k test_a_docstring_a_comment_and_other_os_calls_are_not_sites},
+}
+
+@misc{hooks-oneseam-source-that-does-not-parse-has-no-sites,
+  section = {oneseam},
+  title  = {A file the parser refuses names nothing; the lint that reads it says the rest},
+  claim  = {A file the parser refuses names nothing; the lint that reads it says the rest.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam.py -k test_source_that_does_not_parse_has_no_sites},
+}
+
+@misc{hooks-oneseam-two-seams-are-not-offenders-and-any-other-file-is,
+  section = {oneseam},
+  title  = {The seam modules pass with their import; the same text elsewhere is named with its path},
+  claim  = {The seam modules pass with their import; the same text elsewhere is named with its path.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam.py -k test_the_two_seams_are_not_offenders_and_any_other_file_is},
+}
+
+@misc{hooks-oneseam-new-offender-is-a-finding-that-names-its-sites-and-the-way-out,
+  section = {oneseam},
+  title  = {A file with a site and no baseline line is refused, saying which seam to use},
+  claim  = {A file with a site and no baseline line is refused, saying which seam to use.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam.py -k test_a_new_offender_is_a_finding_that_names_its_sites_and_the_way_out},
+}
+
+@misc{hooks-oneseam-baselined-offender-passes-and-a-stale-baseline-line-is-refused,
+  section = {oneseam},
+  title  = {The baseline admits what it names, and a name with no site left must be deleted},
+  claim  = {The baseline admits what it names, and a name with no site left must be deleted.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam.py -k test_a_baselined_offender_passes_and_a_stale_baseline_line_is_refused},
+}
+
+@misc{hooks-oneseam-baseline-reads-one-path-per-line-with-blanks-and-comments-free,
+  section = {oneseam},
+  title  = {Comment lines, blank lines and surrounding spaces are not paths},
+  claim  = {Comment lines, blank lines and surrounding spaces are not paths.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam.py -k test_a_baseline_reads_one_path_per_line_with_blanks_and_comments_free},
+}
+
+@misc{hooks-oneseam-only-python-paths-are-picked-from-a-tree,
+  section = {oneseam},
+  title  = {The population is the files ending in .py, in order},
+  claim  = {The population is the files ending in .py, in order.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam.py -k test_only_python_paths_are_picked_from_a_tree},
+}

@@ -1593,3 +1593,8 @@ src/mikemol/hooks/shardgate.py|no-reader-is-no-store-named|        return Judged
 src/mikemol/hooks/shardgate.py|an-unanswering-store-is-no-reader|        return Judged\(raises, silent_line\(root\.name, owed, NO_ANSWER\)\)|        return Judged(raises, silent_line(root.name, owed, NO_READER))|def=judge
 src/mikemol/hooks/guardcheck.py|the-gap-is-not-printed|    said = shard\.refusal or shard\.gap or NONE|    said = shard.refusal or NONE|def=verdicts
 src/mikemol/hooks/no_chaining.py|a-wait-loop-is-not-told-the-sanctioned-waits|    if any\(tok in _WAIT_TOKENS for tok, _ in found\):|    if False:|def=refusal
+src/mikemol/hooks/oneseam.py|os-sites-ignore-the-module-name|            and node\.value\.id == "os"|            and node.value.id != "os"|def=sites
+src/mikemol/hooks/oneseam.py|from-import-needs-no-subprocess|        elif isinstance\(node, ast\.ImportFrom\) and node\.module in EXEC_MODULES:|        elif isinstance(node, ast.ImportFrom):|def=sites
+src/mikemol/hooks/oneseam.py|seam-files-are-judged-too|if path not in SEAMS\}|if path in files}|def=offenders
+src/mikemol/hooks/oneseam.py|baselined-files-are-still-new|        if path not in baseline|        if path in baseline|def=findings
+src/mikemol/hooks/oneseam.py|comment-lines-are-paths|if line and not line\.startswith\("#"\)\)|if line)|def=baseline_paths

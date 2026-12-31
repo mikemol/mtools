@@ -86,6 +86,7 @@ test_suite(
         "//hooks/sites/src/mikemol/hooks/new_dist_cli:suite",
         "//hooks/sites/src/mikemol/hooks/no_chaining:suite",
         "//hooks/sites/src/mikemol/hooks/no_verify:suite",
+        "//hooks/sites/src/mikemol/hooks/oneseam:suite",
         "//hooks/sites/src/mikemol/hooks/output_bases:suite",
         "//hooks/sites/src/mikemol/hooks/payload:suite",
         "//hooks/sites/src/mikemol/hooks/presubmit:suite",
