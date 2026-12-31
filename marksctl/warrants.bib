@@ -5,3 +5,81 @@
   claim  = {The scaffold compiles, imports and documents itself.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_smoke.py -k test_the_package_imports_and_carries_its_docstring},
 }
+
+@misc{marksctl-cli-start-writes-the-started-mark-and-prints-it-as-one-json-line,
+  section = {cli},
+  title  = {W4573: every check clear writes started for the word and run, answered as JSON, exit 0},
+  claim  = {W4573: every check clear writes started for the word and run, answered as JSON, exit 0.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_start_writes_the_started_mark_and_prints_it_as_one_json_line},
+}
+
+@misc{marksctl-cli-tree-and-base-are-read-from-git-so-a-wrong-ref-or-a-missing-origin-refuses,
+  section = {cli},
+  title  = {W4573: a ref with no tree and a repository with no origin are refusals naming submit},
+  claim  = {W4573: a ref with no tree and a repository with no origin are refusals naming submit.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_the_tree_and_base_are_read_from_git_so_a_wrong_ref_or_a_missing_origin_refuses},
+}
+
+@misc{marksctl-cli-policy-that-is-absent-wrong-or-without-a-kine-row-refuses-naming-policy,
+  section = {cli},
+  title  = {W4573: the p99 guard is never off: three bad policies are refused and nothing is written},
+  claim  = {W4573: the p99 guard is never off: three bad policies are refused and nothing is
+            written.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_policy_that_is_absent_wrong_or_without_a_kine_row_refuses_naming_policy},
+}
+
+@misc{marksctl-cli-policy-comes-from-the-flag-or-else-the-environment,
+  section = {cli},
+  title  = {W4573: with no --policy the file named by the guard environment variable is read},
+  claim  = {W4573: with no --policy the file named by the guard environment variable is read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_the_policy_comes_from_the_flag_or_else_the_environment},
+}
+
+@misc{marksctl-cli-policy-flag-beats-the-host-default-file,
+  section = {cli},
+  title  = {W4573: the flag file says 4.0 and the home default says 1.0; a p99 of 2.0 starts},
+  claim  = {W4573: the flag file says 4.0 and the home default says 1.0; a p99 of 2.0 starts.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_the_policy_flag_beats_the_host_default_file},
+}
+
+@misc{marksctl-cli-limit-is-the-policy-row-above-and-a-p99-at-it-holds-the-start,
+  section = {cli},
+  title  = {W4573: the policy says 4.0; a p99 of 9.0 or exactly 4.0 refuses, just under starts},
+  claim  = {W4573: the policy says 4.0; a p99 of 9.0 or exactly 4.0 refuses, just under starts.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_the_limit_is_the_policy_row_above_and_a_p99_at_it_holds_the_start},
+}
+
+@misc{marksctl-cli-policy-row-with-another-limit-moves-the-limit,
+  section = {cli},
+  title  = {W4573: the limit is read from the row, never typed here: above = 1.0 refuses 2.0},
+  claim  = {W4573: the limit is read from the row, never typed here: above = 1.0 refuses 2.0.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_policy_row_with_another_limit_moves_the_limit},
+}
+
+@misc{marksctl-cli-finish-writes-passed-and-a-second-finish-is-refused,
+  section = {cli},
+  title  = {W4573: finish prints the written commit, and a run already finished is refused},
+  claim  = {W4573: finish prints the written commit, and a run already finished is refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_finish_writes_passed_and_a_second_finish_is_refused},
+}
+
+@misc{marksctl-cli-finish-with-a-bad-status-or-no-start-is-refused,
+  section = {cli},
+  title  = {W4573: only passed or failed, and only for a started run, both as refusals with exit 3},
+  claim  = {W4573: only passed or failed, and only for a started run, both as refusals with exit 3.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_finish_with_a_bad_status_or_no_start_is_refused},
+}
+
+@misc{marksctl-cli-bad-command-line-is-a-message-on-stderr-and-exit-two,
+  section = {cli},
+  title  = {W4573: no verb, a wrong verb, an unknown option, a missing value or flag, a bad entry},
+  claim  = {W4573: no verb, a wrong verb, an unknown option, a missing value or flag, a bad entry.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_bad_command_line_is_a_message_on_stderr_and_exit_two},
+}
+
+@misc{marksctl-cli-start-names-every-missing-flag,
+  section = {cli},
+  title  = {W4573: the message lists each missing required flag and the missing entry together},
+  claim  = {W4573: the message lists each missing required flag and the missing entry together.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_start_names_every_missing_flag},
+}

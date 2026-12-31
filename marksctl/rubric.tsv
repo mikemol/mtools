@@ -2,3 +2,4 @@
 # in document order.
 # key <TAB> heading title
 smoke	Smoke test
+cli	Command line

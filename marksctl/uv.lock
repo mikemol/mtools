@@ -146,17 +146,77 @@ dev = [
 ]
 
 [[package]]
+name = "mikemol-fence"
+version = "0.1.0"
+source = { directory = "../fence" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mikemol-expect", directory = "../expect" },
+    { name = "mikemol-procrun", directory = "../procrun" },
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff", specifier = "==0.16.6" },
+]
+
+[[package]]
+name = "mikemol-marks"
+version = "0.1.0"
+source = { directory = "../marks" }
+dependencies = [
+    { name = "mikemol-procrun" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "mikemol-procrun", directory = "../procrun" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mikemol-expect", directory = "../expect" },
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff", specifier = "==0.16.6" },
+]
+
+[[package]]
 name = "mikemol-marksctl"
 version = "0.1.0"
 source = { editable = "." }
+dependencies = [
+    { name = "mikemol-fence" },
+    { name = "mikemol-marks" },
+]
 
 [package.dev-dependencies]
 dev = [
     { name = "mikemol-expect" },
+    { name = "mikemol-procrun" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
 ]
+
+[package.metadata]
+requires-dist = [
+    { name = "mikemol-fence", directory = "../fence" },
+    { name = "mikemol-marks", directory = "../marks" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mikemol-expect", directory = "../expect" },
+    { name = "mikemol-procrun", directory = "../procrun" },
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff", specifier = "==0.16.6" },
+]
+
+[[package]]
+name = "mikemol-procrun"
+version = "0.1.0"
+source = { directory = "../procrun" }
 
 [package.metadata]
 

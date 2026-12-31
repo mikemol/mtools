@@ -17,18 +17,22 @@ classifiers = [
     "Typing :: Typed",
 ]
 
-# ⚑ NO RUNTIME DEPENDENCY, ON PURPOSE (W4572): a dependency belongs iff the build fails without it,
-# and the scaffold imports nothing. `mikemol-marks` and `mikemol-fence` arrive with the CLI module
-# that imports them (W4573).
-dependencies = []
+# ⚑ TWO RUNTIME DEPENDENCIES, `mikemol-marks` AND `mikemol-fence` (W4573): the CLI is the one place
+# that imports both, so `mikemol.marks` stays a leaf (its reader runs in every repo's watchdog path)
+# and hooks imports neither (it runs this as a subprocess). Marks brings `mikemol-procrun` with it.
+dependencies = ["mikemol-marks", "mikemol-fence"]
+
+# ⚑ ONE CONSOLE SCRIPT, the host's one structured command: start and finish a run of a slot word.
+[project.scripts]
+mikemol-marksctl = "mikemol.marksctl.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/mikemol/mtools"
 
 [dependency-groups]
-# ⚑ `mikemol-expect` (W4102), the tests' assertion vocabulary, dev-only: the scaffold itself is
-# standard library only and ships no runtime dependency.
-dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
+# ⚑ `mikemol-expect` (W4102), the tests' assertion vocabulary, and `mikemol-procrun` (W2222), which
+# the tests start git through, are dev-only here: the module itself reaches git through marks.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect", "mikemol-procrun"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -42,6 +46,9 @@ include = ["mikemol.*"]
 environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
+mikemol-marks = { path = "../marks" }
+mikemol-fence = { path = "../fence" }
+mikemol-procrun = { path = "../procrun" }
 mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
@@ -93,10 +100,10 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑ `mikemol.expect` is named third-party: ruff classifies a sibling by detection, and the venv and
-# the sandbox detect it differently (W857).
+# ⚑ The siblings are named third-party: ruff classifies a sibling by detection, and the venv and the
+# sandbox detect it differently (W857).
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.expect"]
+known-third-party = ["mikemol.marks", "mikemol.fence", "mikemol.procrun", "mikemol.expect"]
 
 # ⚑⚑ NO PER-FILE ENTRY, FROM THE FIRST COMMIT. The tests state their checks through
 # `mikemol.expect` (W4102), which raises `AssertionError` itself, so no test module needs the

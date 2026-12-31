@@ -16,11 +16,12 @@ exports_files([
     "uv.lock",
 ])
 
-# ⚑ NO `deps`, ON PURPOSE (W4572): the shipping hub is empty and the scaffold imports nothing. The
-# marks and fence siblings arrive with the module that imports them (W4573).
+# ⚑ TWO `deps` ENTRIES, marks and fence (W4573): the shipping hub is empty on purpose, and this CLI
+# is the one place that imports both, so marks stays a leaf and hooks imports neither.
 py_library(
     name = "marksctl",
     srcs = glob(["src/mikemol/marksctl/**/*.py"]),
+    deps = ["//marks:marks", "//fence:fence"],
     data = glob(["src/mikemol/marksctl/py.typed"], allow_empty = True),
     imports = ["src"],
     visibility = ["//visibility:public"],
@@ -46,6 +47,7 @@ py_library(
         size = "small",
         deps = [
             ":marksctl",
+            "//procrun:procrun",  # W2222: the tests start git through procrun.capture
             "//expect:expect",  # W4102: the tests state their checks through mikemol.expect
             dev_requirement("pytest"),
             dev_requirement("mypy"),
@@ -117,7 +119,10 @@ py_binary(
     srcs = ["@mikemol_check_mypy//:mypy_runner.py"],
     main = "@mikemol_check_mypy//:mypy_runner.py",
     deps = [
-        "//expect:expect",  # W4102: the tests import it, so mypy must resolve it
+        "//marks:marks",  # W4573: the CLI and its tests import it, so mypy must resolve it
+        "//fence:fence",  # W4573: the CLI imports it too
+        "//procrun:procrun",  # W2222: the tests import it
+        "//expect:expect",  # W4102: the tests import it too
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -142,14 +147,21 @@ sh_test(
 
 venv_from_hub(
     name = ".venv",
-    # ⚑ A LIBRARY: no console scripts, matching pyproject's absent [project.scripts].
-    console_scripts = {},
+    # ⚑ THE SAME ENTRY AS pyproject's [project.scripts]: the host's one structured command.
+    console_scripts = {
+        "mikemol-marksctl": "mikemol.marksctl.cli:main",
+    },
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    # The dev venv also carries expect (W4102), which the tests import, so the mutation gate does
-    # too.
-    srcs = glob(["src/mikemol/marksctl/**"]) + ["//expect:expect"],
+    # The venv carries marks and fence (W4573), which the CLI imports, and procrun (W2222) and
+    # expect (W4102), which the tests import, so the mutation gate does too.
+    srcs = glob(["src/mikemol/marksctl/**"]) + [
+        "//marks:marks",
+        "//fence:fence",
+        "//procrun:procrun",
+        "//expect:expect",
+    ],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

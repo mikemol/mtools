@@ -4,3 +4,28 @@
 # The defect classes this distribution DECLARES (mtools:W629), planted one at a time by the
 # `:mutants` runner: <module>|<name>|<pattern>|<replacement>|<scope>. A line that stops
 # matching is a STALE declaration and fails the grid as UNAPPLIED.
+src/mikemol/marksctl/cli.py|an-unknown-option-is-read|        if name not in flags and name not in repeated:|        if False:|def=options
+src/mikemol/marksctl/cli.py|an-option-with-no-value-is-read|        if place \+ 1 >= len\(rest\):|        if False:|def=options
+src/mikemol/marksctl/cli.py|a-repeated-option-keeps-only-the-last|got\.many\.setdefault\(name, \[\]\)\.append\(rest\[place \+ 1\]\)|got.many[name] = [rest[place + 1]]|def=options
+src/mikemol/marksctl/cli.py|a-missing-entry-is-not-named|    unfilled = \[name for name in repeated if not got\.many\.get\(name\)\]|    unfilled = []|def=_missing
+src/mikemol/marksctl/cli.py|a-missing-flag-is-not-named|    absent = \[name for name in required if name not in got\.single\]|    absent = []|def=_missing
+src/mikemol/marksctl/cli.py|an-entry-with-no-sha-is-kept|sep and card and sha|sep and card|def=_entry
+src/mikemol/marksctl/cli.py|an-entry-with-no-card-is-kept|sep and card and sha|sep and sha|def=_entry
+src/mikemol/marksctl/cli.py|a-bad-entry-is-dropped-quietly|        if isinstance\(entry, Malformed\):|        if False:|def=parse_start
+src/mikemol/marksctl/cli.py|a-bad-entry-is-not-named|\{entry\.text!r\}|{entry.text}|def=parse_start
+src/mikemol/marksctl/cli.py|a-missing-policy-file-is-read-as-empty|    if not path\.is_file\(\):|    if False:|def=tools_of
+src/mikemol/marksctl/cli.py|any-row-is-taken-for-the-kine-row|spec\.row\.name == KINE|True|def=tools_of
+src/mikemol/marksctl/cli.py|the-limit-is-typed-not-read|read, spec\.row\.above\)|read, 4.0)|def=tools_of
+src/mikemol/marksctl/cli.py|the-policy-flag-is-ignored|policy_path\(flag or None, environ\)|policy_path(None, environ)|def=tools_of
+src/mikemol/marksctl/cli.py|a-ref-with-no-tree-is-read|    if tree\.returncode != 0 or not tree\.stdout\.strip\(\):|    if False:|def=_read_submit
+src/mikemol/marksctl/cli.py|an-origin-with-no-main-is-read|    if origin\.returncode != 0 or not words:|    if False:|def=_read_submit
+src/mikemol/marksctl/cli.py|the-base-is-not-the-origin-sha|lease\.Submit\(args\.repo, words\[0\]|lease.Submit(args.repo, words[-1]|def=_read_submit
+src/mikemol/marksctl/cli.py|a-refused-policy-is-started-anyway|    if isinstance\(tools, lease\.Refused\):|    if False:|def=_start
+src/mikemol/marksctl/cli.py|a-refused-submit-is-started-anyway|    if isinstance\(asked, lease\.Refused\):|    if False:|def=_start
+src/mikemol/marksctl/cli.py|a-refused-start-is-reported-as-started|    if isinstance\(started, lease\.Refused\):|    if False:|def=_start
+src/mikemol/marksctl/cli.py|the-started-answer-drops-the-commits|"submit": list\(started\.submit\),|"submit": [],|def=_start
+src/mikemol/marksctl/cli.py|a-refused-finish-is-reported-as-written|    if isinstance\(written, lease\.Refused\):|    if False:|def=_finish
+src/mikemol/marksctl/cli.py|a-refusal-exits-zero|    return EXIT_REFUSED|    return EXIT_OK|def=_refuse
+src/mikemol/marksctl/cli.py|a-bad-command-line-exits-zero|    return EXIT_USAGE|    return EXIT_OK|def=main
+src/mikemol/marksctl/cli.py|the-start-verb-is-unknown|    if verb == "start":|    if False:|def=main
+src/mikemol/marksctl/cli.py|the-finish-verb-is-unknown|    if verb == "finish":|    if False:|def=main
