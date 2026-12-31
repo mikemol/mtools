@@ -601,3 +601,10 @@
   claim  = {Zero may mean no bound at the store, so it is not sent.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_logquery.py -k test_a_limit_below_one_is_a_usage_refusal},
 }
+
+@misc{otlp-cli-protocol-other-than-http-protobuf-is-refused-before-anything-is-sent,
+  section = {cli},
+  title  = {W1960: the refusal names the variable; a signal's own setting overrides the general one},
+  claim  = {W1960: the refusal names the variable; a signal's own setting overrides the general one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_protocol_other_than_http_protobuf_is_refused_before_anything_is_sent},
+}
