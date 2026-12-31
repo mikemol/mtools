@@ -43,6 +43,21 @@ class _StoppedError(Exception):
     """A child reached the CPU bound, alone or with its children, or was killed short of it."""
 
 
+def _cpu_bound() -> int:
+    """Bound a child by `_CPU_S`, held under any hard limit this process inherited.
+
+    `ulimit -t N` sets the soft and the hard limit, and a process may not raise its hard limit.
+    A checker that a gate wrapper started under a lower `prlimit --cpu` would therefore fail
+    every child with `cannot modify limit` before it ran (W3375, github's R6).
+
+    Returns:
+        `_CPU_S`, or the inherited hard limit when that is lower.
+
+    """
+    _, hard = resource.getrlimit(resource.RLIMIT_CPU)
+    return _CPU_S if hard == resource.RLIM_INFINITY else min(_CPU_S, hard)
+
+
 def _children_cpu_s() -> float:
     used = resource.getrusage(resource.RUSAGE_CHILDREN)
     return used.ru_utime + used.ru_stime
@@ -68,9 +83,10 @@ def _run(
         _StoppedError: when the sum reached the bound, or the child was killed.
 
     """
+    bound = _cpu_bound()
     before = _children_cpu_s()
     proc = subprocess.run(
-        ["/bin/sh", "-c", 'ulimit -t "$0" && exec "$@"', str(_CPU_S), *argv],
+        ["/bin/sh", "-c", 'ulimit -t "$0" && exec "$@"', str(bound), *argv],
         capture_output=True,
         text=True,
         check=False,
@@ -80,12 +96,12 @@ def _run(
     )
     spent = _children_cpu_s() - before
     killed = proc.returncode in {-signal.SIGXCPU, -signal.SIGKILL}
-    if spent >= _CPU_S or (killed and spent >= _NEAR * _CPU_S):
-        msg = f"spent {spent:.1f} CPU s against the CPU bound {_CPU_S} s (rc={proc.returncode})"
+    if spent >= bound or (killed and spent >= _NEAR * bound):
+        msg = f"spent {spent:.1f} CPU s against the CPU bound {bound} s (rc={proc.returncode})"
         raise _StoppedError(msg)
     if killed:
         number = -proc.returncode
-        msg = f"killed by signal {number} after {spent:.1f} CPU s, short of its {_CPU_S} s budget"
+        msg = f"killed by signal {number} after {spent:.1f} CPU s, short of its {bound} s budget"
         raise _StoppedError(msg)
     return proc
 

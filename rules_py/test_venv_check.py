@@ -12,10 +12,14 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 
 import pytest
 import venv_check
 from mikemol.expect import Having, That, needed
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 _DIST = "fakedist"
 _USAGE_EXIT = 2
@@ -142,6 +146,20 @@ def test_no_child_is_given_a_wall_timeout(venv: Path, monkeypatch: pytest.Monkey
     Having(seen).lacks("timeout")
 
 
+def _limit_of(seconds: int) -> Callable[[int], tuple[int, int]]:
+    """Build a stand-in for getrlimit that answers one limit for every resource.
+
+    Returns:
+        a function taking the resource number and giving (soft, hard) as that limit.
+
+    """
+
+    def getrlimit(_which: int) -> tuple[int, int]:
+        return (seconds, seconds)
+
+    return getrlimit
+
+
 # A burner nothing bounds exits 0 after 5 CPU s, so a lost bound fails a test and never hangs it,
 # and only an inherited limit can kill it.
 _BUSY = "import time\nwhile time.process_time() < 5:\n    pass\n"
@@ -155,6 +173,27 @@ def test_an_entry_over_its_cpu_bound_is_killed(venv: Path, monkeypatch: pytest.M
     Having(finding).contains("mikemol-fake")
     Having(finding).contains("CPU bound 1 s")
     Having(finding).contains("(rc=-")
+
+
+def test_an_inherited_hard_limit_below_the_bound_is_the_bound(
+    venv: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A checker started under a lower hard CPU limit bounds its children by that limit."""
+    monkeypatch.setattr("resource.getrlimit", _limit_of(2))
+    _entry(venv, _BUSY)
+    [finding] = venv_check.check_entries(venv, _DIST)
+    Having(finding).contains("CPU bound 2 s")
+
+
+def test_an_inherited_hard_limit_above_the_bound_leaves_the_bound(
+    venv: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A hard limit above the declared bound does not raise the bound."""
+    monkeypatch.setattr("resource.getrlimit", _limit_of(500))
+    monkeypatch.setattr(venv_check, "_CPU_S", 1)
+    _entry(venv, _BUSY)
+    [finding] = venv_check.check_entries(venv, _DIST)
+    Having(finding).contains("CPU bound 1 s")
 
 
 def test_a_kill_short_of_the_bound_is_not_called_cpu(venv: Path) -> None:

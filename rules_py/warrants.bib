@@ -431,3 +431,17 @@
   claim  = {A check is excluded by being a negation, not by its line: one beside a negative counts.},
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_suite_check.py -k test_a_check_sharing_the_negatives_line_still_guards_it},
 }
+
+@misc{root-venv-check-inherited-hard-limit-below-the-bound-is-the-bound,
+  section = {venv_check},
+  title  = {A checker started under a lower hard CPU limit bounds its children by that limit},
+  claim  = {A checker started under a lower hard CPU limit bounds its children by that limit.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_venv_check.py -k test_an_inherited_hard_limit_below_the_bound_is_the_bound},
+}
+
+@misc{root-venv-check-inherited-hard-limit-above-the-bound-leaves-the-bound,
+  section = {venv_check},
+  title  = {A hard limit above the declared bound does not raise the bound},
+  claim  = {A hard limit above the declared bound does not raise the bound.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_venv_check.py -k test_an_inherited_hard_limit_above_the_bound_leaves_the_bound},
+}
