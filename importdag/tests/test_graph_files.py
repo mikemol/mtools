@@ -10,6 +10,7 @@ and the conftest come from the listed names, not the disk.
 
 from pathlib import Path
 
+from mikemol.expect import That
 from mikemol.procrun.proc import capture
 
 from mikemol.importdag import graph, trackednames
@@ -22,7 +23,7 @@ _NO_GIT = 2
 def _git(cwd: Path, *args: str) -> None:
     """Run git in `cwd`, failing the test with git's own stderr on a non-zero exit."""
     done = capture(["git", *args], cwd=cwd)
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 def _repo(tmp_path: Path) -> Path:
@@ -51,39 +52,38 @@ def test_the_listed_names_pick_modules_and_tests_and_nothing_else() -> None:
         "tests/helper.py",
         "README.md",
     ]
-    assert graph.listed_modules(names, _PACKAGE) == [
-        "src/mikemol/demo/__init__.py",
-        "src/mikemol/demo/alpha.py",
-    ]
-    assert graph.listed_tests(names) == ["tests/test_alpha.py"]
+    That(graph.listed_modules(names, _PACKAGE)).equals(
+        ["src/mikemol/demo/__init__.py", "src/mikemol/demo/alpha.py"]
+    )
+    That(graph.listed_tests(names)).equals(["tests/test_alpha.py"])
 
 
 def test_a_tracked_module_the_graph_does_not_name_is_stale_and_named(tmp_path: Path) -> None:
     """A staged new module fails the --files check before any gate would."""
     dist = _repo(tmp_path)
-    assert graph.main(_args(dist, "--write", "--files")) == 0
-    assert graph.main(_args(dist, "--check", "--files")) == 0
+    That(graph.main(_args(dist, "--write", "--files"))).equals(0)
+    That(graph.main(_args(dist, "--check", "--files"))).equals(0)
     new = dist / "src" / "mikemol" / "demo" / "gamma.py"
     new.write_text("Y = 2\n", encoding="utf-8")
     _git(tmp_path, "add", "-A")
-    assert graph.main(_args(dist, "--check", "--files")) == _STALE
+    That(graph.main(_args(dist, "--check", "--files"))).equals(_STALE)
 
 
 def test_an_untracked_module_is_not_in_the_graph_the_sandbox_cannot_see(tmp_path: Path) -> None:
     """On disk but not tracked: the --files graph ignores it, the directory walk does not."""
     dist = _repo(tmp_path)
-    assert graph.main(_args(dist, "--write", "--files")) == 0
+    That(graph.main(_args(dist, "--write", "--files"))).equals(0)
     (dist / "src" / "mikemol" / "demo" / "ghost.py").write_text("Z = 3\n", encoding="utf-8")
-    assert graph.main(_args(dist, "--check", "--files")) == 0
-    assert graph.main(_args(dist, "--check")) == _STALE
+    That(graph.main(_args(dist, "--check", "--files"))).equals(0)
+    That(graph.main(_args(dist, "--check"))).equals(_STALE)
 
 
 def test_git_that_cannot_answer_is_exit_two_and_not_an_empty_list(tmp_path: Path) -> None:
     """A directory outside any repository has no tracked files to list."""
     loose = tmp_path / "loose"
     (loose / "src").mkdir(parents=True)
-    assert trackednames.of(loose) is None
-    assert graph.main(_args(loose, "--check", "--files")) == _NO_GIT
+    That(trackednames.of(loose)).is_same(None)
+    That(graph.main(_args(loose, "--check", "--files"))).equals(_NO_GIT)
 
 
 def test_the_tracked_names_are_sorted_dist_relative_and_include_staged_files(
@@ -92,4 +92,4 @@ def test_the_tracked_names_are_sorted_dist_relative_and_include_staged_files(
     """`git ls-files` for the directory: a staged new file counts."""
     dist = _repo(tmp_path)
     got = trackednames.of(dist)
-    assert got == ["src/mikemol/demo/alpha.py", "tests/test_alpha.py"]
+    That(got).equals(["src/mikemol/demo/alpha.py", "tests/test_alpha.py"])

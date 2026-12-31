@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 5049,
+  "counter": 5051,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -67141,7 +67141,6 @@
       ],
       "blocked_on": [
         "W3928",
-        "W3929",
         "W3930",
         "W3931",
         "W3932"
@@ -77753,19 +77752,19 @@
     {
       "symbol": "W3409",
       "title": "watchdog emits the idle-wake count and idle-with-ready gauges on each idle exit, reset when a card moves",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W1899"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-22T10:18:14Z: 2026-12-22: walk lane 2. grep of hooks/src for idle_wake, idlewakes and next_count finds nothing, so the leaf W3408 has not landed; the watchdog gauges read next_count and alert from it, so this waits on W3408 (same file family, hooks watchdog).",
+      "next_bounded_step": "Slice 1: hooks/idlestate.py keeps the count and the ledger size seen at the last idle wake in .git/mtools (Seen, read, keep, wake over idlewakes.next_count and alert); slice 2: a gauge publisher beside armed_publisher and the main wiring on a quiet exit 8 only (not a round wake) sending session_idle_wakes and session_idle_with_ready",
+      "evidence": "2026-12-22T10:18:14Z: 2026-12-22: walk lane 2. grep of hooks/src for idle_wake, idlewakes and next_count finds nothing, so the leaf W3408 has not landed; the watchdog gauges read next_count and alert from it, so this waits on W3408 (same file family, hooks watchdog). | 2026-12-31T18:10:26Z: 2026-12-31 read: idlewakes.next_count/alert (W3408, landed) are pure and nothing calls them; watchdog.main has the one place (after watch returns EXIT_IDLE, rounds.said empty); armed_publisher is the detached mikemol-otlp metric sender to copy; remember_exit shows the .git/mtools state-file pattern. The ledger is the queue's .ledger beside the state file; advanced = its size grew since the last wake. Building slice 1 in an extract on c3bcda155.",
       "issued_at": "2026-12-04T09:52:17Z",
       "minted_during": "interrupt",
       "caused_by": "W1899",
-      "last_worked": "2026-12-22T10:18:14Z",
+      "last_worked": "2026-12-31T18:10:26Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -87590,21 +87589,21 @@
     {
       "symbol": "W3929",
       "title": "Add paperkit_gate imports passed to paperkit_gate_main and appended to PYTHONPATH after the engine checkout",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W2911"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Ride Y1 as an extra entry: refs/wip/pr-u8-w3929 6af137f39 on 6a488205f (tree 8398b4ea9); send its diff to the host with the Y1 ask.",
-      "evidence": "2026-12-30T19:00:00Z: 2026-12-30: built. refs/wip/pr-w3929 85bbf504 (tree f20e04bf) on main 13cf460c, 5 paths. paperkit_gate takes imports, passed as --import=DIR; paperkit_gate_main reads each (engine_env.take_all), refuses with exit 2 and runs nothing when one is not a directory among the inputs; engine_env appends them to PYTHONPATH after the engine checkout, in order, so a consumer cannot shadow paperkit; none given leaves PYTHONPATH as before. RAN: ruff format and check under the root config, test_engine_env.py and test_engine_stage_main.py 14 passed (4 new tests, 4 new warrants through gen_warrants --layout atom). ONLY AT THE GATE: the gate.bzl macro line (no bazel run), predgate, pace rider. No mutation grid exists for rules_py. | 2026-12-31T03:45:21Z: 2026-12-31 T's submit was refused by stackbuildfiles on rules_py/gate.bzl (quoted names in a docstring example and in a pinned engine's file list, none new in this change). Host ruling: drop W3929 from T, do not reword the names to pass the guard; the fix is W5019 (plant, narrow named_sources to call arguments, mutant, repin). The cut stays at refs/wip/pr-u8-w3929 6b196c98e. | 2026-12-31T08:07:17Z: 2026-12-31 W5019 landed as 518c90cc7 (landed head 8d7133d51), but the lander every repo submits through is built from nemik's vendored mtools wheels, so the denylist reaches it only when nemik re-vendors: nemik:W3373 (6db592e7 to 8d7133d51). The recut waits on that card. | 2026-12-31T15:59:25Z: 2026-12-31: unblocked. nemik:W3373 landed as 42751d46 (vendored wheels at 8d7133d5, W5019 denylist); live/nemik runs ee8e9a92 (host message). Recut onto landed head 6a488205f by object-level merge-tree, no conflicts: 6af137f39 (tree 8398b4ea9), refs/wip/pr-u8-w3929 moved from 6b196c98e; git range-diff of 6a488205f..6b196c98e against 6a488205f..6af137f39 shows the one commit equal (=). Build-files refusal ahead (t_buildfiles.py over a one-entry stack file, the frozen tip blobs): no refusal on rules_py/gate.bzl with no rewording, run under both the checkout hooks venv and the pinned live/nemik python.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T19:00:00Z: 2026-12-30: built. refs/wip/pr-w3929 85bbf504 (tree f20e04bf) on main 13cf460c, 5 paths. paperkit_gate takes imports, passed as --import=DIR; paperkit_gate_main reads each (engine_env.take_all), refuses with exit 2 and runs nothing when one is not a directory among the inputs; engine_env appends them to PYTHONPATH after the engine checkout, in order, so a consumer cannot shadow paperkit; none given leaves PYTHONPATH as before. RAN: ruff format and check under the root config, test_engine_env.py and test_engine_stage_main.py 14 passed (4 new tests, 4 new warrants through gen_warrants --layout atom). ONLY AT THE GATE: the gate.bzl macro line (no bazel run), predgate, pace rider. No mutation grid exists for rules_py. | 2026-12-31T03:45:21Z: 2026-12-31 T's submit was refused by stackbuildfiles on rules_py/gate.bzl (quoted names in a docstring example and in a pinned engine's file list, none new in this change). Host ruling: drop W3929 from T, do not reword the names to pass the guard; the fix is W5019 (plant, narrow named_sources to call arguments, mutant, repin). The cut stays at refs/wip/pr-u8-w3929 6b196c98e. | 2026-12-31T08:07:17Z: 2026-12-31 W5019 landed as 518c90cc7 (landed head 8d7133d51), but the lander every repo submits through is built from nemik's vendored mtools wheels, so the denylist reaches it only when nemik re-vendors: nemik:W3373 (6db592e7 to 8d7133d51). The recut waits on that card. | 2026-12-31T15:59:25Z: 2026-12-31: unblocked. nemik:W3373 landed as 42751d46 (vendored wheels at 8d7133d5, W5019 denylist); live/nemik runs ee8e9a92 (host message). Recut onto landed head 6a488205f by object-level merge-tree, no conflicts: 6af137f39 (tree 8398b4ea9), refs/wip/pr-u8-w3929 moved from 6b196c98e; git range-diff of 6a488205f..6b196c98e against 6a488205f..6af137f39 shows the one commit equal (=). Build-files refusal ahead (t_buildfiles.py over a one-entry stack file, the frozen tip blobs): no refusal on rules_py/gate.bzl with no rewording, run under both the checkout hooks venv and the pinned live/nemik python. | 2026-12-31T17:20:32Z: LANDED 2026-12-31 as c3bcda155 (entry 7 of Y1). Landed tree differs from reviewed y7 c5b67854e only in the two queue files.",
       "issued_at": "2026-12-19T15:25:42Z",
       "minted_during": "interrupt",
       "caused_by": "W2911",
-      "last_worked": "2026-12-31T15:59:25Z",
+      "last_worked": "2026-12-31T17:20:32Z",
       "ticks_blocked": 0,
-      "completed": null,
+      "completed": "20261231T172032Z",
       "manifest": [
         "rules_py/engine_env.py",
         "rules_py/paperkit_gate_main.py",
@@ -96519,7 +96518,7 @@
     {
       "symbol": "W4386",
       "title": "marks: a reader lists the records addressed to one repo, newest first, from refs/host/marks/<repo>",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "github:W454"
       ],
@@ -96529,19 +96528,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Host reviews r1; then W4387 (watchdog wake through nemik's git_ref observer, read it first) and W4388 (lease check at submit) on this tip; each needs its paydown, gate placement after marks3.",
-      "evidence": "2026-12-25T16:45:13Z: 2026-12-25 host ask (github:W454): cut W4386 first because W4387 reads through it. Cut refs/wip/w4386-r1 b7dfdcad6e805aba50e1ff9c135f965258975a26 tree 6d2aca9a1a211e60d71c049efb7398998968d482 on W4384 r4 3920d67be (marks3's tip). reader.read(host, repo, limit) answers Listed, NoMarks or Unreadable (closed; a refused or misaddressed commit is an Unparsed entry, never dropped); writer's top_of, tip_of, refused and the Top, Tip, Fresh results made public, records.names_a_repo added. 45 tests (13 new), ruff, format and mypy strict clean, MUTATE_LINT silent, pairing 45/0, checkdist no sites no graph; local runner: 10 new declared rows and 5 renamed rows and the 8 def cells killed (23 cells). Not bazel. W4384's blocker is dropped since the dependency is met by chaining the cut. | 2026-12-25T16:45:24Z: Correction to the line above: it is W4386's own blocker on W4384 that was dropped, not W4384's. | 2026-12-25T17:01:19Z: 2026-12-25 r1 b7dfdcad REVISE (host F1: a silent cap is a false clean). r2 refs/wip/w4386-r2 b304025e0632ab142001bf44ae7fae71246298b3 tree 37ef30bb8d90c2b81074b876619e4130f7bd735e on W4384 r5 a9066d638 (the addressed-repo retarget). read(root, repo, limit, window): Listed, Truncated (one more than limit is read), NoMarks, Unreadable; After(commit) reads commit..ref, a non-ancestor, a failed ancestor check, a non-id and a ref gone since seen are Unreadable. 54 tests, ruff/format/mypy clean, MUTATE_LINT silent, pairing 54/0, checkdist clean; 35 cells run by the local runner, one SURVIVED (commit-id prefix match) and was killed by a trailing-text case. Not bazel. | 2026-12-25T17:06:33Z: 2026-12-25 r2 b304025e REVISE point (host): under After a cut must keep the OLDEST limit so a stepped cursor drains every mark once. r3 refs/wip/w4386-r3 d1f5810275047951816a459f669f68f691ba8f2b tree da2049199f0e72358873c7e031566774dc7a4784 on W4384 r5: After walks commit..ref with --reverse and keeps the first limit (Truncated = read again from the last one); Start unchanged (newest first). Drain test: limit+2 marks read twice advancing the cursor yields each once, in order. 55 tests, ruff/format/mypy clean, MUTATE_LINT silent, pairing 55/0, checkdist clean, 37 local cells killed incl. a new row for the newest-not-oldest defect. | 2026-12-29T13:59:58Z: Eased to ready 2026-12-29: no ref names this card and it was last worked 3.9 days ago (writer --working-stale 1). The operator ruled on 2026-11-24 that a card is working only where its ref is on a mechanical path to completion, and on 2026-11-28 that sessions work what they mark working. The next step is unchanged.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-25T16:45:13Z: 2026-12-25 host ask (github:W454): cut W4386 first because W4387 reads through it. Cut refs/wip/w4386-r1 b7dfdcad6e805aba50e1ff9c135f965258975a26 tree 6d2aca9a1a211e60d71c049efb7398998968d482 on W4384 r4 3920d67be (marks3's tip). reader.read(host, repo, limit) answers Listed, NoMarks or Unreadable (closed; a refused or misaddressed commit is an Unparsed entry, never dropped); writer's top_of, tip_of, refused and the Top, Tip, Fresh results made public, records.names_a_repo added. 45 tests (13 new), ruff, format and mypy strict clean, MUTATE_LINT silent, pairing 45/0, checkdist no sites no graph; local runner: 10 new declared rows and 5 renamed rows and the 8 def cells killed (23 cells). Not bazel. W4384's blocker is dropped since the dependency is met by chaining the cut. | 2026-12-25T16:45:24Z: Correction to the line above: it is W4386's own blocker on W4384 that was dropped, not W4384's. | 2026-12-25T17:01:19Z: 2026-12-25 r1 b7dfdcad REVISE (host F1: a silent cap is a false clean). r2 refs/wip/w4386-r2 b304025e0632ab142001bf44ae7fae71246298b3 tree 37ef30bb8d90c2b81074b876619e4130f7bd735e on W4384 r5 a9066d638 (the addressed-repo retarget). read(root, repo, limit, window): Listed, Truncated (one more than limit is read), NoMarks, Unreadable; After(commit) reads commit..ref, a non-ancestor, a failed ancestor check, a non-id and a ref gone since seen are Unreadable. 54 tests, ruff/format/mypy clean, MUTATE_LINT silent, pairing 54/0, checkdist clean; 35 cells run by the local runner, one SURVIVED (commit-id prefix match) and was killed by a trailing-text case. Not bazel. | 2026-12-25T17:06:33Z: 2026-12-25 r2 b304025e REVISE point (host): under After a cut must keep the OLDEST limit so a stepped cursor drains every mark once. r3 refs/wip/w4386-r3 d1f5810275047951816a459f669f68f691ba8f2b tree da2049199f0e72358873c7e031566774dc7a4784 on W4384 r5: After walks commit..ref with --reverse and keeps the first limit (Truncated = read again from the last one); Start unchanged (newest first). Drain test: limit+2 marks read twice advancing the cursor yields each once, in order. 55 tests, ruff/format/mypy clean, MUTATE_LINT silent, pairing 55/0, checkdist clean, 37 local cells killed incl. a new row for the newest-not-oldest defect. | 2026-12-29T13:59:58Z: Eased to ready 2026-12-29: no ref names this card and it was last worked 3.9 days ago (writer --working-stale 1). The operator ruled on 2026-11-24 that a card is working only where its ref is on a mechanical path to completion, and on 2026-11-28 that sessions work what they mark working. The next step is unchanged. | 2026-12-31T17:20:49Z: LANDED 2026-12-31 as 0c4f5e972 (entry 1 of Y1, tree identical to reviewed).",
       "issued_at": "2026-12-24T03:06:40Z",
       "minted_during": "interrupt",
       "caused_by": "github:W454",
-      "last_worked": "2026-12-29T13:59:58Z",
+      "last_worked": "2026-12-31T17:20:49Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T172049Z"
     },
     {
       "symbol": "W4387",
       "title": "marks: a witness query a review-wait card carries wakes on a new mark addressed to this repo, read through nemik's git_ref observer",
-      "status": "working",
+      "status": "done",
       "enables": [
         "github:W454"
       ],
@@ -96550,15 +96549,15 @@
         "watchdog"
       ],
       "blocked_on": [],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Host reviews r1; then W4388 (lease check at submit) on this tip, W4385 first (guard readings); each with its own paydown.",
-      "evidence": "2026-12-25T17:10:01Z: 2026-12-25 host ruling: witness route, no Exits.wake source, no hooks edge to marks. Cut refs/wip/w4387-r1 822ae85c8c6bbd8f158aacebb598580fbd9aeeb8 tree 8d58c6a50658bda2cca0341a1f76a9bf8f29f2e4 on W4386 r3 d1f581027. marks.wake.watch(root, repo) builds the two-expression Rego query on input.git_ref[repo@refs/host/marks] (exists and sha != newest seen, empty seen when no ref), Unwatchable for an unreadable repo or a ref listing no commit; observer rules cited from nemik witnesses.py _git_ref and witnessreads FIELDS as read. 63 tests (8 new), ruff/format/mypy clean, MUTATE_LINT silent, pairing 63/0, checkdist clean, 11 cells killed locally. Not bazel, not opa. | 2026-12-25T17:12:11Z: 2026-12-25 host reading: evaluate the query with the consumer's own path. Ran nemik.witnesses.facts and nemik.witnesses.evaluate (its pinned opa, opa_json) over planted fact documents for key mtools@refs/host/marks, scratch script w4387_opa.py: (1) exists true, sha differs from seen: true; (2) exists true, sha equals seen: false; (3) exists false, sha empty, seen a sha: false; (4) first mark, seen empty, exists true: true; (5) no mark yet, seen empty, exists false: false. All five are true or false, none undefined, so opa ran. Gate test carded as W4561.",
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-25T17:10:01Z: 2026-12-25 host ruling: witness route, no Exits.wake source, no hooks edge to marks. Cut refs/wip/w4387-r1 822ae85c8c6bbd8f158aacebb598580fbd9aeeb8 tree 8d58c6a50658bda2cca0341a1f76a9bf8f29f2e4 on W4386 r3 d1f581027. marks.wake.watch(root, repo) builds the two-expression Rego query on input.git_ref[repo@refs/host/marks] (exists and sha != newest seen, empty seen when no ref), Unwatchable for an unreadable repo or a ref listing no commit; observer rules cited from nemik witnesses.py _git_ref and witnessreads FIELDS as read. 63 tests (8 new), ruff/format/mypy clean, MUTATE_LINT silent, pairing 63/0, checkdist clean, 11 cells killed locally. Not bazel, not opa. | 2026-12-25T17:12:11Z: 2026-12-25 host reading: evaluate the query with the consumer's own path. Ran nemik.witnesses.facts and nemik.witnesses.evaluate (its pinned opa, opa_json) over planted fact documents for key mtools@refs/host/marks, scratch script w4387_opa.py: (1) exists true, sha differs from seen: true; (2) exists true, sha equals seen: false; (3) exists false, sha empty, seen a sha: false; (4) first mark, seen empty, exists true: true; (5) no mark yet, seen empty, exists false: false. All five are true or false, none undefined, so opa ran. Gate test carded as W4561. | 2026-12-31T17:21:05Z: LANDED 2026-12-31 as b4965453b (entry 2 of Y1, tree identical to reviewed).",
       "issued_at": "2026-12-24T03:06:43Z",
       "minted_during": "interrupt",
       "caused_by": "github:W454",
-      "last_worked": "2026-12-25T17:12:11Z",
+      "last_worked": "2026-12-31T17:21:05Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T172105Z"
     },
     {
       "symbol": "W4388",
@@ -96572,10 +96571,7 @@
         "commit-gate"
       ],
       "blocked_on": [
-        "W4386",
         "W4385",
-        "W4562",
-        "W4563",
         "W4564"
       ],
       "blocked_kind": "agent",
@@ -99996,40 +99992,40 @@
     {
       "symbol": "W4562",
       "title": "marks: a lease check compares the newest WORD mark's holder, base, ref, tree and entries with a submit's, naming the field it refuses on",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4388"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Host reviews r1; then W4563 (Spent record naming the run, written at the start of that run) and W4564 (submit wiring, hooks dependency, bridge); W4385 for the guards re-read at submit.",
-      "evidence": "2026-12-25T17:16:52Z: 2026-12-25 refs/wip/w4562-r1 e653056a2038d03d9f6f17559bd5b7d276adc5cc tree 08a3bdede7eb57749070e95ebd68329c4928299e on W4387 r1 822ae85c8. marks.lease.check(root, repo, submit): newest WORD of the repo via the reader, compared on holder, base, ref, tree, entries; Leased or Refused naming the field; unreadable, no ref, no word, an unparsed commit above the word and a scan cut before a word all refuse with a reason. Holder is the repo directory name; host-wide exclusivity is the guard readings the lander re-reads (said in the docstring). 79 tests, ruff/format/mypy clean, MUTATE_LINT silent, pairing 74/0, checkdist clean, 12 cells killed locally. Not bazel. | 2026-12-25T18:14:52Z: 2026-12-25 host PASS on r1 e653056a2. Docstring note (Leased from check alone is not admission) lands in W4565 r2.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-25T17:16:52Z: 2026-12-25 refs/wip/w4562-r1 e653056a2038d03d9f6f17559bd5b7d276adc5cc tree 08a3bdede7eb57749070e95ebd68329c4928299e on W4387 r1 822ae85c8. marks.lease.check(root, repo, submit): newest WORD of the repo via the reader, compared on holder, base, ref, tree, entries; Leased or Refused naming the field; unreadable, no ref, no word, an unparsed commit above the word and a scan cut before a word all refuse with a reason. Holder is the repo directory name; host-wide exclusivity is the guard readings the lander re-reads (said in the docstring). 79 tests, ruff/format/mypy clean, MUTATE_LINT silent, pairing 74/0, checkdist clean, 12 cells killed locally. Not bazel. | 2026-12-25T18:14:52Z: 2026-12-25 host PASS on r1 e653056a2. Docstring note (Leased from check alone is not admission) lands in W4565 r2. | 2026-12-31T17:21:22Z: LANDED 2026-12-31 as 08144e5e1 (entry 3 of Y1, tree identical to reviewed).",
       "issued_at": "2026-12-25T17:12:19Z",
       "minted_during": "interrupt",
       "caused_by": "W4388",
-      "last_worked": "2026-12-25T18:14:52Z",
+      "last_worked": "2026-12-31T17:21:22Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T172122Z"
     },
     {
       "symbol": "W4563",
       "title": "marks: a Run record kind states a WORD's run started, passed or failed, so a run starts once and the next is admitted only after a pass",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4388"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Host reviews r1; then W4565 (admission rule over Run marks), W4564 (submit wiring).",
-      "evidence": "2026-12-25T17:17:07Z: 2026-12-25 host Q1 ruling: Spent names the RUN it consumes, written at the start of that run before any bazel; the next run of the same word is admitted only if the previous run's record exists and passed, so a refused or crashed run needs a new word. Smaller form chosen: ONE kind Run(repo, word, run, submit, status) with status started, passed or failed, newest mark per (word, run) is its state; against a second closing kind. Crash after started leaves started, which wastes the word, the safe side. | 2026-12-25T17:21:36Z: 2026-12-25 refs/wip/w4563-r1 99b844bbaba56b536765750e90c588d9a7ec40f3 tree 4de63b50c7afc6a8a79d12c5f90118b0749e5ff6 on W4562 r1 e653056a2. records.RunMark(repo, word, run, submit, status started|passed|failed) as a fourth record kind RUN; writer subject RUN repo run status. 84 tests, ruff/format/mypy clean, MUTATE_LINT silent, pairing 79/0, checkdist clean, 8 cells killed locally. The admission rule is W4565. | 2026-12-25T18:14:55Z: 2026-12-25 host PASS on r1 99b844bba; one kind with closed status confirmed.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-25T17:17:07Z: 2026-12-25 host Q1 ruling: Spent names the RUN it consumes, written at the start of that run before any bazel; the next run of the same word is admitted only if the previous run's record exists and passed, so a refused or crashed run needs a new word. Smaller form chosen: ONE kind Run(repo, word, run, submit, status) with status started, passed or failed, newest mark per (word, run) is its state; against a second closing kind. Crash after started leaves started, which wastes the word, the safe side. | 2026-12-25T17:21:36Z: 2026-12-25 refs/wip/w4563-r1 99b844bbaba56b536765750e90c588d9a7ec40f3 tree 4de63b50c7afc6a8a79d12c5f90118b0749e5ff6 on W4562 r1 e653056a2. records.RunMark(repo, word, run, submit, status started|passed|failed) as a fourth record kind RUN; writer subject RUN repo run status. 84 tests, ruff/format/mypy clean, MUTATE_LINT silent, pairing 79/0, checkdist clean, 8 cells killed locally. The admission rule is W4565. | 2026-12-25T18:14:55Z: 2026-12-25 host PASS on r1 99b844bba; one kind with closed status confirmed. | 2026-12-31T17:21:36Z: LANDED 2026-12-31 as 802f0ee0e (entry 4 of Y1, tree identical to reviewed).",
       "issued_at": "2026-12-25T17:12:19Z",
       "minted_during": "interrupt",
       "caused_by": "W4388",
-      "last_worked": "2026-12-25T18:14:55Z",
+      "last_worked": "2026-12-31T17:21:36Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T172136Z"
     },
     {
       "symbol": "W4564",
@@ -100057,7 +100053,7 @@
     {
       "symbol": "W4565",
       "title": "marks: run admission reads a word's Run marks and admits a run once, only after the previous run's newest mark passed",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W4564"
       ],
@@ -100066,14 +100062,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Host reviews r1; then W4564 (submit wiring, marks as a hooks dependency with its bridge) and W4385.",
-      "evidence": "2026-12-25T17:28:11Z: 2026-12-25 refs/wip/w4565-r1 4cfb21ab02961a9bd944d4b5c039e1aed5103803 tree 635669b4e91db4495c425a04e3b96739c4e5e9b6 on W4563 r1 99b844bba. marks.lease.admit reads RunMarks after the word and refuses a second start of a run and a later run before the previous passed. 94 tests in the dist, ruff/format/mypy clean, MUTATE_LINT silent, pairing 89/0, 11 cells killed locally. Not measured: gate grid, bazel. | 2026-12-25T18:14:49Z: 2026-12-25 host PASS on r1 4cfb21ab. r2 refs/wip/w4565-r2 5f69e6c336bebbc9f08733c6a4eff472475b97aa tree f204ad401a9b73019688cdab745c2e7cdb105b03 on W4563 r1: r1 plus a 4-line docstring on Leased saying check alone is not admission (the host's W4562 note). Started with no newer mark is never read as passed, pinned by the later-run test for started, failed and no mark. Supersedes r1 in the stack. | 2026-12-25T18:16:27Z: 2026-12-25 host PASS on r2 5f69e6c33 (docstring lines only read; the later-run test with the != PASSED mutant is the pin asked for).",
+      "next_bounded_step": null,
+      "evidence": "2026-12-25T17:28:11Z: 2026-12-25 refs/wip/w4565-r1 4cfb21ab02961a9bd944d4b5c039e1aed5103803 tree 635669b4e91db4495c425a04e3b96739c4e5e9b6 on W4563 r1 99b844bba. marks.lease.admit reads RunMarks after the word and refuses a second start of a run and a later run before the previous passed. 94 tests in the dist, ruff/format/mypy clean, MUTATE_LINT silent, pairing 89/0, 11 cells killed locally. Not measured: gate grid, bazel. | 2026-12-25T18:14:49Z: 2026-12-25 host PASS on r1 4cfb21ab. r2 refs/wip/w4565-r2 5f69e6c336bebbc9f08733c6a4eff472475b97aa tree f204ad401a9b73019688cdab745c2e7cdb105b03 on W4563 r1: r1 plus a 4-line docstring on Leased saying check alone is not admission (the host's W4562 note). Started with no newer mark is never read as passed, pinned by the later-run test for started, failed and no mark. Supersedes r1 in the stack. | 2026-12-25T18:16:27Z: 2026-12-25 host PASS on r2 5f69e6c33 (docstring lines only read; the later-run test with the != PASSED mutant is the pin asked for). | 2026-12-31T17:21:52Z: LANDED 2026-12-31 as 307c5b5fa (entry 5 of Y1, tree identical to reviewed).",
       "issued_at": "2026-12-25T17:21:25Z",
       "minted_during": "interrupt",
       "caused_by": "W4563",
-      "last_worked": "2026-12-25T18:16:27Z",
+      "last_worked": "2026-12-31T17:21:52Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T172152Z"
     },
     {
       "symbol": "W4566",
@@ -104842,8 +104838,7 @@
       ],
       "blocked_on": [
         "W4857",
-        "W4858",
-        "W4859"
+        "W4858"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Umbrella: work W4857, then W4858, then W4859, and close this card with the landing shas.",
@@ -105840,22 +105835,22 @@
     {
       "symbol": "W4859",
       "title": "pathsforward's tests/* assert exemption goes, 1 counted to 0, and the dev edge to expect lands with it",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "pathsforward",
         "file:pathsforward/pyproject.toml"
       ],
       "blocked_on": [],
-      "blocked_kind": "agent",
-      "next_bounded_step": "After the 143 mechanical and 13 hand files are converted, delete the tests/* assert entry from pathsforward/pyproject.toml, add mikemol-expect as a dev dependency with its lock, and cut the one stack entry: the stack adding a dist or dev edge takes no slot word until the host's per-dist rehearsal (W4102). Fall: pathsforward/pyproject.toml, required 4, 1 of them here.",
-      "evidence": "2026-12-31T16:18:38Z: RAN on the Y1 tip: marks 123 passed, rules_py engine tests 14 passed, pathsforward 1695 passed, whole hooks suite 3527 passed 11 skipped 2 failed: test_bar_fires ruff-version test (extract has no venv ruff: PATH ruff 0.16.10 vs pinned 0.16.6, environmental, not Y1) and test_worktreereap_remove device-wait test (passes alone, 186 passed with the other, failed beside two other pytest runs: a load flake). stale_refusal None, build-files no refusal, lander_lint no refusal, predgate (178 paths, tree bb3c74da) no refusal, pairing 0 findings pathsforward/marks/rules_py, checkdist: no committed sites or graph in those dists. | 2026-12-31T16:26:27Z: 2026-12-31 host ruling (a): no route builds named targets over a frozen tip (no scratch worktree, one base per repo, the lander the only snapshot reader), so the gate's own run of Y1 (tip a3daefa3f on 6a488205f, PASSED review) is the W4102 rehearsal; R2-R5 above are a subset of what it judges. A red is named against the expectation, fixed in y6 only, and sent to the host before any resubmit. The tooling gap is W5048.",
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-31T16:18:38Z: RAN on the Y1 tip: marks 123 passed, rules_py engine tests 14 passed, pathsforward 1695 passed, whole hooks suite 3527 passed 11 skipped 2 failed: test_bar_fires ruff-version test (extract has no venv ruff: PATH ruff 0.16.10 vs pinned 0.16.6, environmental, not Y1) and test_worktreereap_remove device-wait test (passes alone, 186 passed with the other, failed beside two other pytest runs: a load flake). stale_refusal None, build-files no refusal, lander_lint no refusal, predgate (178 paths, tree bb3c74da) no refusal, pairing 0 findings pathsforward/marks/rules_py, checkdist: no committed sites or graph in those dists. | 2026-12-31T16:26:27Z: 2026-12-31 host ruling (a): no route builds named targets over a frozen tip (no scratch worktree, one base per repo, the lander the only snapshot reader), so the gate's own run of Y1 (tip a3daefa3f on 6a488205f, PASSED review) is the W4102 rehearsal; R2-R5 above are a subset of what it judges. A red is named against the expectation, fixed in y6 only, and sent to the host before any resubmit. The tooling gap is W5048. | 2026-12-31T17:20:14Z: LANDED 2026-12-31 as e74b774b3 (entry 6 of Y1, tip c3bcda155 on origin/main; tree a4c608663 identical to reviewed y6). The gate's own run of the stack was the W4102 rehearsal and passed: pathsforward mutants, venv, mypy and test targets green with the mikemol-expect dev edge.",
       "issued_at": "2026-12-28T04:04:14Z",
       "minted_during": "interrupt",
       "caused_by": "W4808",
-      "last_worked": "2026-12-31T16:26:27Z",
+      "last_worked": "2026-12-31T17:20:14Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T172014Z"
     },
     {
       "symbol": "W4860",
@@ -109538,17 +109533,17 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Plan on W3284's reviewed r3 (refs/wip/w3284-r3 04c8b025, shard logs summed): a log whose mtime precedes the invocation start is refused and counted, never sent; a planted old top log beside fresh shard logs gives the shards' sum; an old log alone sends no value and counts one refusal; one record per run (invocation, targets fresh, measured, refused) as a log line or run-level gauges, no run id as a label; results_of keys by label and shard (W4328).",
-      "evidence": "2026-12-31T16:07:25Z: 2026-12-31 host: add a per-sample label naming the invocation so a copied sample cannot pass a freshness check, and the sharded-target sum (the shard_N_of_M logs summed). nemik cautioned that a run id as a label makes new series each run (about 690 targets by four metrics for nemik alone) and gatetargets' docstring keeps run ids out of labels; the design must settle that against the host's ask: a label on a bounded set, or the run record carrying the invocation. Decide with the host before building. | 2026-12-31T16:26:11Z: 2026-12-31 host: W3284 is a dropped landing (reviewed PASS as w3284-r3, never landed); the stale 1468.6 for test_codon_census stood 14 days.",
+      "evidence": "2026-12-31T16:07:25Z: 2026-12-31 host: add a per-sample label naming the invocation so a copied sample cannot pass a freshness check, and the sharded-target sum (the shard_N_of_M logs summed). nemik cautioned that a run id as a label makes new series each run (about 690 targets by four metrics for nemik alone) and gatetargets' docstring keeps run ids out of labels; the design must settle that against the host's ask: a label on a bounded set, or the run record carrying the invocation. Decide with the host before building. | 2026-12-31T16:26:11Z: 2026-12-31 host: W3284 is a dropped landing (reviewed PASS as w3284-r3, never landed); the stale 1468.6 for test_codon_census stood 14 days. | 2026-12-31T18:06:05Z: 2026-12-31 host REVISE on g3: started_ns returned 0 for an event file with no started event, so every log read as this run's (the 14-day class at its edge). Revised as option (a): started_ns returns Undated (a type, no None, no 0), LogReader refuses every log of an undated run and counts it in refused and in undated, run_record sends measured, refused and undated, main prints each label with its reason. _bounds and its None-union are gone (run_seconds is its own loop again). Tests: an undated run refuses every log and counts it apart, and main on an event file with no started event plus an old log. Rows: an-unknown-start-reads-as-a-known-one, an-undated-run-reads-its-logs, an-undated-log-is-not-counted-apart added, four old rows repointed to LogReader._read after the refusal moved to one site. 39 tests, all 7 W5044 rows and the r3 row KILLED by planting. Recut as refs/wip/g3-w5044 6bae3bd65 (the first cut was b96b2b442).",
       "issued_at": "2026-12-31T16:04:03Z",
       "minted_during": "interrupt",
       "caused_by": "W3284",
-      "last_worked": "2026-12-31T16:26:11Z",
+      "last_worked": "2026-12-31T18:06:05Z",
       "ticks_blocked": 0
     },
     {
       "symbol": "W5045",
       "title": "importdag's tests state their checks through mikemol.expect and its tests/* assert exemption goes, with the dev edge to expect",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "importdag",
@@ -109557,17 +109552,18 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "In a scratch extract run mikemol-pycodemod assert-expect --write over importdag/tests (256 tests), settle rejected files by hand, drop the tests/* entry from importdag/pyproject.toml, add mikemol-expect to the dev group, BUILD deps and uv.lock as W4859 did for pathsforward (y6-w4859 24dca9022); ride stack 2 (z1-z4) as its paydown entry; rehearse the dev edge alone in its own slot.",
-      "evidence": "",
+      "evidence": "2026-12-31T17:17:33Z: 2026-12-31 built on main 6a488205f as refs/wip/z6-w5045 53eb62af7 (tree e5539d67d): assert-expect verb over 16 modules, 3 settled by hand (33 frozenset wraps, 3 approx holds), tests/* assert entry removed (1 to 0), mikemol-expect dev edge in pyproject, BUILD (test deps, mypy runner, venv srcs) and uv.lock. RAN in extract: suite 260 passed (260 before), ruff check and format clean, strict mypy src+tests clean, pairing 256 functions 0 findings, MUTATE_LINT silent. ONLY AT THE GATE: importdag mutation grid, bazel targets. Not yet replayed on Y1's landed head and not yet stacked with z1-z4. | 2026-12-31T18:05:54Z: 2026-12-31 REHEARSAL EXPECTATIONS, written before the gate runs it (host ruling: the gate's own run is the rehearsal, as for Y1). Edge: mikemol-expect becomes an importdag DEV dependency (pyproject dev group, uv source path ../expect, known-third-party), //expect:expect joins the test targets' deps, the mypy runner's deps and the venv_from_hub srcs in importdag/BUILD.bazel; uv.lock gains the expect package only; no runtime dependency, so no consumer's lock moves (paperkit and aeternum pin importdag's wheel, whose runtime list is unchanged). R1 RAN: importdag suite 260 passed in the extract with the live importdag venv and the extract's sibling source roots, 260 before. R2 expected: //importdag:.venv builds with expect among its srcs; a red names a missing //expect label in a BUILD list and is fixed in the importdag entry only. R3 expected: //importdag:mypy passes (expect source on its path via //expect:expect); a red means a settled-by-hand line (frozenset wrap or holds over approx) in test_cost, test_resolve or test_resolve_init. R4 expected: every importdag test target passes, 260 tests; a red is a conversion defect in one module. R5 expected: //importdag:mutants_* all KILLED, the declared rows unchanged by this entry. Not expected: any change to the mutants baseline (importdag has none to move), graph or site files (importdag commits none; checked).",
       "issued_at": "2026-12-31T16:19:03Z",
       "minted_during": "interrupt",
       "caused_by": "W3462",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T18:05:54Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W5046",
       "title": "pycodemod's tests state their checks through mikemol.expect and its tests/* assert exemption goes, with the dev edge to expect",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "pycodemod",
@@ -109576,12 +109572,13 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Same shape as W4859 over pycodemod/tests (1026 tests): the verb's own judge needs a venv with mypy and ruff wrappers in the extract; settle rejected files by hand, drop tests/* from pycodemod/pyproject.toml, add the dev edge in pyproject, BUILD and uv.lock; ride stack 3 (z5) as its paydown entry; rehearse the edge alone in its own slot.",
-      "evidence": "",
+      "evidence": "2026-12-31T18:16:45Z: 2026-12-31 host approved: the h-stack (h1-h5, replanted clean on c3bcda155) carries W5046 as its one paydown and goes after stack G. Building in extract yQ on c3bcda155: the assert-expect verb ran over pycodemod's tests/test_*.py with extract-only mypy and ruff wrappers; most modules written, about a dozen rejected or refused by the judge (frozenset wraps, Optional narrowing, tuple why arguments, member-expression aliases) and settled by hand next, as for pathsforward and importdag.",
       "issued_at": "2026-12-31T16:19:20Z",
       "minted_during": "interrupt",
       "caused_by": "W3463",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T18:16:45Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W5047",
@@ -109636,6 +109633,43 @@
       "issued_at": "2026-12-31T16:33:27Z",
       "minted_during": "interrupt",
       "caused_by": "W3929",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5050",
+      "title": "Reconcile the unlanded refs/wip tips against the queue: 70 cards with PASS in their evidence, 436 refs landed by subject to delete",
+      "status": "ready",
+      "enables": [
+        "W3088"
+      ],
+      "touches": [
+        "paydown",
+        "hooks"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Run scratchpad y_wip_census.py (read-only): 876 refs/wip, 0 ancestors of main, 436 whose commit subject is on main (delete candidates, by old sha, one card at a time), 320 unlanded with a card not done over 143 subject prefixes, 70 of those cards with PASS in the evidence (an upper bound: PASSED counts too). Per PASS card read the verdict, then land it in a stack, drop it with a reason, or mark it superseded. Start with W3284 (host, 2026-12-31: reviewed PASS as w3284-r3, never landed).",
+      "evidence": "2026-12-31T17:01:24Z: 2026-12-31 host ruling: for each of the 70 PASS cards say one of landed under another sha, superseded (name by what), or still owed (rank it). The 436 refs whose subject is on main are CANDIDATES only: a recut can keep a subject and change the tree. Deletion goes through the destructive path: a dry-run set listing each ref, its sha and the main commit it matched, compared by tree or patch-id and not subject; the old shas recorded as tombstones in a committed file so any can be recreated; the deletion run as a reviewed tool, never by hand. Nothing is deleted before that set is reviewed. Correction of my message: the 70 are listed by scratchpad y_wip_census.py; no card W3948 is among them. | 2026-12-31T17:53:19Z: 2026-12-31 DRY RUN (read-only, scratchpad y_wip_dry.py): of 876 refs/wip, 450 have a tip whose subject is a subject on origin/main (the earlier 436 count was by subject alone against an older main). Compared by CONTENT: 75 have a tip tree equal to the matched main commit's tree, 62 have the same stable patch-id on another base, 313 match on subject only and differ in tree and patch (recuts or revised entries: KEEP, review as unlanded). So the deletion candidates are at most 137, not 436. Not deleted. Next: a committed tombstone file (ref, sha, class, main sha) written by a reviewed tool, then a reviewed delete mode over the 137 only, after the host reads the set.",
+      "issued_at": "2026-12-31T16:59:56Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3284",
+      "last_worked": "2026-12-31T17:53:19Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5051",
+      "title": "Retro: off-round stack W4328, W5044 left the published round",
+      "status": "ready",
+      "enables": [],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Answer with a retro root: the graph defect that kept the card out of the round, or the reason for leaving the rank. off-round stack admitted. Outside the round: W4328: the queue does not say why: ranked below the round's width, a fruit-class member behind its stand-in, or taken after the round was published; W5044: the queue does not say why: ranked below the round's width, a fruit-class member behind its stand-in, or taken after the round was published. Round cards passed over: W4926, W2141, W4573, W4174, W4572, W2531, W3165, W3332, W4927, W2433, W1415, W3118, W4857, W4858, W1388, W1657, W2474, W3244, W1334, W1336, W1328, W1443, W1454, W1457, W1466, W1674, W1678, W2432, W2462, W2485, W4871, W3245, W3405, W3082, W3084, W3087, W3371, W4427, W2984, W3376, W4443, W3341, W3009, W3144, W3386, W3203, W3409, W3388, W3373, W2772, W3343, W2965, W3325, W3326, W3029, W5032, W3134, W3268, W3336, W2974, W3101, W3330, W4540, W4541, W4542, W4543, W3295, W3104, W4831, W2973, W3287, W4523, W2986, W3019, W3020, W3052, W3168, W3305, W3339, W3345, W3346, W3347, W3363, W3561, W3265, W4782, W3328, W4546, W4547, W3511, W3031, W1960, W3059, W3288, W4408, W4884, W4885, W3699, W3038, W4784, W4785, W4786, W4466, W2979, W3410, W4410, W4887, W4905, W4525, W4744, W4790, W4791, W2957, W3145, W3387, W3413, W4279, W4417, W4514, W4703, W4213, W3321, W3317, W3318, W4516, W4532, W4534, W4535, W4462, W4739, W3189, W3190, W3191, W3192, W3193, W3194, W3195, W4520, W4529, W5035, W4241, W3043, W4441, W4479, W2766, W2948, W2969, W2970, W2975, W2976, W2977, W2978, W2987, W2990, W2997, W2999, W3000, W3001, W3017, W3023, W3024, W3025, W3030, W3035, W3045, W3047, W3048, W3074, W3076, W3077, W3091, W3095, W3096, W3146, W3150, W3177, W3197, W3200, W3294, W3297, W3334, W3335, W3355, W3382, W3385, W3394, W3398, W3400, W3652, W4380, W4474, W4528, W4653, W4731, W4746, W4747, W4748, W4749, W4755, W4832, W4979, W5046, W2623. Round file: round.json. Filed at submit, before the gate: the stack may not have landed.",
+      "evidence": "",
+      "issued_at": "2026-12-31T18:26:27Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4328",
       "last_worked": null,
       "ticks_blocked": 0
     }

@@ -8,6 +8,7 @@ data file, and test_g is itself a manifest path.
 """
 
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.importdag import cost
 
@@ -38,31 +39,31 @@ _FEWEST = 3
 
 def test_a_change_reaches_the_tests_through_a_chain_of_imports() -> None:
     """Gamma is two edges below test_a, so a change to it reruns test_a and not test_b."""
-    assert cost.affected(_DOC, ["m/gamma.py"]) == {"t/test_a.py"}
-    assert cost.affected(_DOC, ["m/alpha.py"]) == {"t/test_a.py"}
+    That(cost.affected(_DOC, ["m/gamma.py"])).equals(frozenset({"t/test_a.py"}))
+    That(cost.affected(_DOC, ["m/alpha.py"])).equals(frozenset({"t/test_a.py"}))
 
 
 def test_a_declared_read_and_a_manifest_test_are_reached() -> None:
     """A test that reads a changed file, and a changed test itself, are both rerun."""
-    assert cost.affected(_DOC, ["data/gamma.txt"]) == {"t/test_c.py"}
-    assert cost.affected(_DOC, ["t/test_g.py"]) == {"t/test_g.py"}
+    That(cost.affected(_DOC, ["data/gamma.txt"])).equals(frozenset({"t/test_c.py"}))
+    That(cost.affected(_DOC, ["t/test_g.py"])).equals(frozenset({"t/test_g.py"}))
 
 
 def test_a_path_the_graph_does_not_name_is_reported_not_read_as_nothing() -> None:
     """The caller learns the set is a floor: the unnamed path comes back."""
-    assert cost.unnamed(_DOC, ["m/gamma.py", "m/new.py", "a.md"]) == ("a.md", "m/new.py")
-    assert cost.affected(_DOC, ["m/new.py"]) == frozenset()
+    That(cost.unnamed(_DOC, ["m/gamma.py", "m/new.py", "a.md"])).equals(("a.md", "m/new.py"))
+    That(cost.affected(_DOC, ["m/new.py"])).equals(frozenset())
 
 
 def test_the_price_adds_the_measured_and_names_the_rest() -> None:
     """Sums over the measured tests, the smallest sample count, and the unmeasured ones listed."""
     got = cost.price(["t/test_a.py", "t/test_c.py", "t/test_g.py"], _TABLE)
-    assert got.median_s == pytest.approx(_A_AND_C_MEDIAN)
-    assert got.p90_s == pytest.approx(_A_AND_C_P90)
-    assert got.fewest == _FEWEST
-    assert got.unknown == ("t/test_g.py",)
+    holds(got.median_s == pytest.approx(_A_AND_C_MEDIAN))
+    holds(got.p90_s == pytest.approx(_A_AND_C_P90))
+    That(got.fewest).equals(_FEWEST)
+    That(got.unknown).equals(("t/test_g.py",))
     nothing = cost.price(["t/test_g.py"], _TABLE)
-    assert (nothing.median_s, nothing.fewest, nothing.unknown) == (0, None, ("t/test_g.py",))
+    That((nothing.median_s, nothing.fewest, nothing.unknown)).equals((0, None, ("t/test_g.py",)))
 
 
 def test_two_cards_count_an_overlap_once_and_a_card_after_its_enabler_pays_the_rest() -> None:
@@ -70,9 +71,9 @@ def test_two_cards_count_an_overlap_once_and_a_card_after_its_enabler_pays_the_r
     first = cost.affected(_DOC, ["m/gamma.py"])
     second = cost.affected(_DOC, ["m/alpha.py", "m/other.py"])
     both = cost.together(first, second)
-    assert both == {"t/test_a.py", "t/test_b.py"}
-    assert cost.price(both, _TABLE).median_s == pytest.approx(_A_AND_B_MEDIAN)
-    assert cost.after(first, second) == {"t/test_b.py"}
+    That(both).equals(frozenset({"t/test_a.py", "t/test_b.py"}))
+    holds(cost.price(both, _TABLE).median_s == pytest.approx(_A_AND_B_MEDIAN))
+    That(cost.after(first, second)).equals(frozenset({"t/test_b.py"}))
 
 
 def test_a_test_is_never_its_own_neighbour() -> None:
@@ -82,4 +83,4 @@ def test_a_test_is_never_its_own_neighbour() -> None:
         path: cost.Measured(100.0, 100.0, 1),
         "t/test_ratchet_pace.py": cost.Measured(4.0, 5.0, 1),
     }
-    assert cost.neighbour(path, table) == (4.0, 1)
+    That(cost.neighbour(path, table)).equals((4.0, 1))

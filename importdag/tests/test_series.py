@@ -6,6 +6,8 @@
 each left out, never filled in.
 """
 
+from mikemol.expect import That
+
 from mikemol.importdag import series
 from mikemol.importdag.cost import Measured
 
@@ -41,7 +43,7 @@ def test_three_series_join_into_measured_by_test_path() -> None:
         _resp([_row("mtools", t, "4.0")]),
         _resp([_row("mtools", t, "9")]),
     )
-    assert got == {"tests/test_watchdog.py": Measured(1.5, 4.0, 9)}
+    That(got).equals({"tests/test_watchdog.py": Measured(1.5, 4.0, 9)})
 
 
 def test_missing_series_other_repo_non_test_and_torn_rows_are_left_out() -> None:
@@ -49,7 +51,9 @@ def test_missing_series_other_repo_non_test_and_torn_rows_are_left_out() -> None
     torn: dict[str, object] = {"metric": {"repo": "mtools", "target": "//hooks:test_c"}}
     med = _resp([*_trio("1"), {**torn, "value": [1.0]}])
     both = _resp([*_trio("2"), {**torn, "value": [1.0, "2"]}])
-    assert series.table("mtools", med, both, _resp([])) == {}
+    That(series.table("mtools", med, both, _resp([]))).equals({})
     count = _resp([*_trio("3"), {**torn, "value": [1.0, "3"]}])
-    assert series.table("mtools", med, both, count) == {"tests/test_a.py": Measured(1.0, 2.0, 3)}
-    assert series.table("mtools", {}, {}, {}) == {}
+    That(series.table("mtools", med, both, count)).equals(
+        {"tests/test_a.py": Measured(1.0, 2.0, 3)}
+    )
+    That(series.table("mtools", {}, {}, {})).equals({})

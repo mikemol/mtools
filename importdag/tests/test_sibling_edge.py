@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from mikemol.atomicwrite.durable import write_atomic
+from mikemol.expect import That
 
 from mikemol.importdag import dagderive
 
@@ -18,9 +19,9 @@ def test_the_sibling_write_helper_is_importable_beside_this_distribution(tmp_pat
     """Both namespace roots resolve and the sibling's helper writes a file atomically."""
     target = tmp_path / "out.txt"
     write_atomic(target, "payload")
-    assert target.read_text(encoding="utf-8") == "payload"
+    That(target.read_text(encoding="utf-8")).equals("payload")
 
 
 def test_this_distribution_still_resolves_beside_its_sibling() -> None:
     """The namespace package merges: importing the sibling does not shadow mikemol.importdag."""
-    assert dagderive.__name__ == "mikemol.importdag.dagderive"
+    That(dagderive.__name__).equals("mikemol.importdag.dagderive")

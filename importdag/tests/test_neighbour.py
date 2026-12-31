@@ -7,6 +7,8 @@ averaged with a distant one), a cut never goes below two words, a test is not it
 word boundary is respected, and no neighbour is None, never zero.
 """
 
+from mikemol.expect import That, present
+
 from mikemol.importdag import cost
 from mikemol.importdag.cost import Measured
 
@@ -23,17 +25,17 @@ _WIDE = (2.0 + 4.0 + 100.0) / 3
 
 def test_the_nearest_cut_with_a_measured_sibling_answers() -> None:
     """test_ratchet_pace_held is near the two test_ratchet_pace tests, not test_ratchet."""
-    assert cost.neighbour("tests/test_ratchet_pace_held.py", _TABLE) == (3.0, _PAIR)
+    That(cost.neighbour("tests/test_ratchet_pace_held.py", _TABLE)).equals((3.0, _PAIR))
 
 
 def test_a_wider_cut_answers_only_when_no_closer_sibling_exists() -> None:
     """test_ratchet_zzz has no closer sibling, so test_ratchet answers; test_ratchetx is none."""
     got = cost.neighbour("tests/test_ratchet_zzz.py", _TABLE)
-    assert got is not None
-    assert got[0] == _WIDE
+    got = present(got)
+    That(got[0]).equals(_WIDE)
 
 
 def test_nothing_in_common_beyond_test_is_no_projection() -> None:
     """A test sharing only `test_` is None; so is a test whose only match is itself."""
-    assert cost.neighbour("tests/test_unrelated_thing.py", _TABLE) is None
-    assert cost.neighbour("tests/test_other.py", _TABLE) is None
+    That(cost.neighbour("tests/test_unrelated_thing.py", _TABLE)).is_same(None)
+    That(cost.neighbour("tests/test_other.py", _TABLE)).is_same(None)

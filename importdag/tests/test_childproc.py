@@ -11,6 +11,8 @@ import sys
 from types import ModuleType
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That, holds, needed
+
 import mikemol.importdag
 from mikemol.importdag import childproc
 
@@ -41,9 +43,9 @@ def test_capture_returns_the_childs_status_and_both_streams_and_never_raises_on_
 ) -> None:
     """A child that exits 4 gives its status, its stdout and its stderr, and no exception."""
     done = childproc.capture([sys.executable, "-c", _SCRIPT], cwd=tmp_path, env={"W3493": "yes"})
-    assert done.returncode == _EXIT_FOUR
-    assert done.stdout == f"out:{tmp_path.name}:yes"
-    assert done.stderr == "err"
+    That(done.returncode).equals(_EXIT_FOUR)
+    That(done.stdout).equals(f"out:{tmp_path.name}:yes")
+    That(done.stderr).equals("err")
 
 
 def test_capture_hands_the_argv_cwd_env_and_timeout_to_the_child_as_given(
@@ -63,15 +65,17 @@ def test_capture_hands_the_argv_cwd_env_and_timeout_to_the_child_as_given(
 
     monkeypatch.setattr("subprocess.run", spy)
     childproc.capture(("git", "status"), cwd=tmp_path, env={"A": "b"}, timeout=7.0)
-    assert seen == {
-        "argv": ["git", "status"],
-        "cwd": tmp_path,
-        "env": {"A": "b"},
-        "capture_output": True,
-        "text": True,
-        "timeout": 7.0,
-        "check": False,
-    }
+    That(seen).equals(
+        {
+            "argv": ["git", "status"],
+            "cwd": tmp_path,
+            "env": {"A": "b"},
+            "capture_output": True,
+            "text": True,
+            "timeout": 7.0,
+            "check": False,
+        }
+    )
 
 
 def test_capture_with_no_cwd_env_or_timeout_leaves_each_to_the_standard_library(
@@ -86,14 +90,14 @@ def test_capture_with_no_cwd_env_or_timeout_leaves_each_to_the_standard_library(
 
     monkeypatch.setattr("subprocess.run", spy)
     childproc.capture(["x"])
-    assert (seen["cwd"], seen["env"], seen["timeout"]) == (None, None, None)
+    That((seen["cwd"], seen["env"], seen["timeout"])).equals((None, None, None))
 
 
 def test_the_timeout_error_callers_catch_is_the_standard_librarys() -> None:
     """`childproc.TimedOut` is the library's timeout error, so a caller needs no import of it."""
-    assert issubclass(childproc.TimedOut, Exception)
-    assert childproc.TimedOut.__module__ == "subprocess"
-    assert childproc.TimedOut.__name__ == "TimeoutExpired"
+    needed(issubclass(childproc.TimedOut, Exception))
+    That(childproc.TimedOut.__module__).equals("subprocess")
+    That(childproc.TimedOut.__name__).equals("TimeoutExpired")
 
 
 def test_no_module_of_the_package_but_the_adapter_holds_subprocess() -> None:
@@ -113,4 +117,4 @@ def test_no_module_of_the_package_but_the_adapter_holds_subprocess() -> None:
             origin = value if isinstance(value, ModuleType) else inspect.getmodule(value)
             if origin is not None and origin.__name__ == "subprocess":
                 holders.append(f"{info.name}.{name}")
-    assert not holders
+    holds(not holders)

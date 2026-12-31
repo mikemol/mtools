@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, needed
 from mikemol.procrun.proc import capture
 
 from mikemol.importdag import dagnames
@@ -62,57 +63,57 @@ def test_literal_reads_the_named_dict_only(tmp_path: Path) -> None:
     """The dict bound to the name is read, with a non-list value dropped."""
     eng = _engine(tmp_path)
     got = literal(eng / "components.bzl", "COMPONENTS")
-    assert got == {"core": ["a.py", "tools/sub.py"], "tests": ["t.py"]}
+    That(got).equals({"core": ["a.py", "tools/sub.py"], "tests": ["t.py"]})
 
 
 def test_engine_srcs_is_every_component_path_sorted_and_not_a_glob(tmp_path: Path) -> None:
     """Every path of every component, sorted; an unplaced file on disk is not included."""
     eng = _engine(tmp_path)
     (eng / "unplaced.py").write_text("VALUE = 1\n", encoding="utf-8")
-    assert engine_srcs(eng) == ["a.py", "t.py", "tools/sub.py"]
+    That(engine_srcs(eng)).equals(["a.py", "t.py", "tools/sub.py"])
 
 
 def test_split_engine_defaults_to_paperkit_and_keeps_the_rest() -> None:
     """With no option the engine is `paperkit`, and every word stays in order."""
-    assert split_engine(["--write", "x.py"]) == (Path("paperkit"), ["--write", "x.py"])
+    That(split_engine(["--write", "x.py"])).equals((Path("paperkit"), ["--write", "x.py"]))
 
 
 def test_split_engine_takes_the_option_from_anywhere_and_the_last_wins() -> None:
     """`--engine DIR` is removed wherever it stands; a later one replaces an earlier one."""
     argv = ["--engine", "a", "--check", "--engine", "b/c"]
-    assert split_engine(argv) == (Path("b/c"), ["--check"])
+    That(split_engine(argv)).equals((Path("b/c"), ["--check"]))
 
 
 def test_split_engine_leaves_a_dangling_option_for_the_caller() -> None:
     """An `--engine` with no value after it is kept in the rest, not swallowed."""
-    assert split_engine(["--write", "--engine"]) == (Path("paperkit"), ["--write", "--engine"])
+    That(split_engine(["--write", "--engine"])).equals((Path("paperkit"), ["--write", "--engine"]))
 
 
 def test_literal_of_a_non_dict_is_empty(tmp_path: Path) -> None:
     """A binding that is not a dict yields an empty mapping."""
     path = tmp_path / "x.bzl"
     path.write_text("NAME = {\n1, 2\n}\n", encoding="utf-8")
-    assert literal(path, "NAME") == {}
+    That(literal(path, "NAME")).equals({})
 
 
 def test_to_module_dots_the_path() -> None:
     """A path becomes the dotted name, `.py` removed."""
-    assert to_module("bib.py") == "bib"
-    assert to_module("tools/vfs.py") == "tools.vfs"
+    That(to_module("bib.py")).equals("bib")
+    That(to_module("tools/vfs.py")).equals("tools.vfs")
 
 
 def test_to_module_qualifies_a_subpackage_only() -> None:
     """`pkg` qualifies a subpackage name and leaves a top-level name bare."""
-    assert to_module("tools/vfs.py", "paperkit") == "paperkit.tools.vfs"
-    assert to_module("bib.py", "paperkit") == "bib"
+    That(to_module("tools/vfs.py", "paperkit")).equals("paperkit.tools.vfs")
+    That(to_module("bib.py", "paperkit")).equals("bib")
 
 
 def test_module_names_are_sorted_and_skippable(tmp_path: Path) -> None:
     """Every component's modules are named; `skip` drops whole components."""
     eng = _engine(tmp_path)
-    assert module_names(eng) == ["a", "t", "tools.sub"]
-    assert module_names(eng, skip=("tests",)) == ["a", "tools.sub"]
-    assert module_names(eng, skip=("tests",), pkg="eng") == ["a", "eng.tools.sub"]
+    That(module_names(eng)).equals(["a", "t", "tools.sub"])
+    That(module_names(eng, skip=("tests",))).equals(["a", "tools.sub"])
+    That(module_names(eng, skip=("tests",), pkg="eng")).equals(["a", "eng.tools.sub"])
 
 
 def test_child_env_orders_the_roots(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -120,7 +121,7 @@ def test_child_env_orders_the_roots(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     monkeypatch.setenv("PYTHONPATH", "inherited")
     eng = tmp_path / "eng"
     want = os.pathsep.join([str(eng), str(tmp_path), str(PACKAGE_ROOT), "inherited"])
-    assert child_env(eng)["PYTHONPATH"] == want
+    That(child_env(eng)["PYTHONPATH"]).equals(want)
 
 
 def test_child_env_without_an_inherited_path(
@@ -131,29 +132,29 @@ def test_child_env_without_an_inherited_path(
     monkeypatch.setenv("IMPORTDAG_MARK", "kept")
     eng = tmp_path / "eng"
     env = child_env(eng)
-    assert env["PYTHONPATH"] == os.pathsep.join([str(eng), str(tmp_path), str(PACKAGE_ROOT)])
-    assert env["IMPORTDAG_MARK"] == "kept"
+    That(env["PYTHONPATH"]).equals(os.pathsep.join([str(eng), str(tmp_path), str(PACKAGE_ROOT)]))
+    That(env["IMPORTDAG_MARK"]).equals("kept")
 
 
 def test_prelude_mutates_no_path() -> None:
     """The child imports this module by its package name and edits no `sys.path`."""
-    assert "sys.path" not in CHILD_PRELUDE
-    assert "import mikemol.importdag.dagnames" in CHILD_PRELUDE
-    assert dagnames.__name__ == "mikemol.importdag.dagnames"
+    Having(CHILD_PRELUDE).lacks("sys.path")
+    Having(CHILD_PRELUDE).contains("import mikemol.importdag.dagnames")
+    That(dagnames.__name__).equals("mikemol.importdag.dagnames")
 
 
 def test_unresolvable_passes_importable_names(tmp_path: Path) -> None:
     """Each real child imports its name, so nothing is reported."""
     eng = _engine(tmp_path)
-    assert unresolvable(["a", "eng.tools.sub", "t"], eng) == []
+    That(unresolvable(["a", "eng.tools.sub", "t"], eng)).equals([])
 
 
 def test_unresolvable_reports_the_failing_name_and_why(tmp_path: Path) -> None:
     """Only the name that does not import is reported, with its child's last line."""
     eng = _engine(tmp_path)
     got = unresolvable(["a", "missing"], eng)
-    assert [n for n, _ in got] == ["missing"]
-    assert got[0][1].startswith("ModuleNotFoundError: No module named 'missing'")
+    That([n for n, _ in got]).equals(["missing"])
+    needed(got[0][1].startswith("ModuleNotFoundError: No module named 'missing'"))
 
 
 def test_unresolvable_cuts_the_reason_at_96_characters(tmp_path: Path) -> None:
@@ -161,14 +162,14 @@ def test_unresolvable_cuts_the_reason_at_96_characters(tmp_path: Path) -> None:
     eng = _engine(tmp_path)
     (eng / "long.py").write_text(f"raise RuntimeError({'x' * 200!r})\n", encoding="utf-8")
     ((_, why),) = unresolvable(["long"], eng)
-    assert why == "RuntimeError: " + "x" * 82
+    That(why).equals("RuntimeError: " + "x" * 82)
 
 
 def test_unresolvable_reports_an_empty_reason_for_a_silent_exit(tmp_path: Path) -> None:
     """A child that exits non-zero without output is reported with an empty reason."""
     eng = _engine(tmp_path)
     (eng / "quiet.py").write_text("import sys\nsys.exit(3)\n", encoding="utf-8")
-    assert unresolvable(["quiet"], eng) == [("quiet", "")]
+    That(unresolvable(["quiet"], eng)).equals([("quiet", "")])
 
 
 def test_child_binds_this_module_through_the_environment(tmp_path: Path) -> None:
@@ -182,7 +183,7 @@ def test_child_binds_this_module_through_the_environment(tmp_path: Path) -> None
     )
     (eng / "probe.py").write_text(probe, encoding="utf-8")
     ((_, why),) = unresolvable(["probe"], eng)
-    assert why == "RuntimeError: bound=True env=True"
+    That(why).equals("RuntimeError: bound=True env=True")
 
 
 def test_unresolvable_runs_the_child_in_root(tmp_path: Path) -> None:
@@ -191,34 +192,36 @@ def test_unresolvable_runs_the_child_in_root(tmp_path: Path) -> None:
     (eng / "where.py").write_text("import os\nraise RuntimeError(os.getcwd())\n", encoding="utf-8")
     other = tmp_path / "other"
     other.mkdir()
-    assert unresolvable(["where"], eng, other) == [("where", f"RuntimeError: {other.resolve()}")]
-    assert unresolvable(["where"], eng) == [("where", f"RuntimeError: {tmp_path.resolve()}")]
+    That(unresolvable(["where"], eng, other)).equals(
+        [("where", f"RuntimeError: {other.resolve()}")]
+    )
+    That(unresolvable(["where"], eng)).equals([("where", f"RuntimeError: {tmp_path.resolve()}")])
 
 
 def test_options_default_to_the_paperkit_engine() -> None:
     """With nothing asked for, the engine is `paperkit`, nothing is skipped or verified."""
-    assert Options() == Options(engine=Path("paperkit"), skip=(), pkg="", verify=False)
+    That(Options()).equals(Options(engine=Path("paperkit"), skip=(), pkg="", verify=False))
 
 
 def test_parse_args_reads_every_option() -> None:
     """Each option takes the next word, and `--verify` is a flag."""
     argv = ["--skip", "tests,docs", "--pkg", "paperkit", "--engine", "e", "--verify"]
-    assert parse_args(argv) == Options(
-        engine=Path("e"), skip=("tests", "docs"), pkg="paperkit", verify=True
+    That(parse_args(argv)).equals(
+        Options(engine=Path("e"), skip=("tests", "docs"), pkg="paperkit", verify=True)
     )
 
 
 def test_parse_args_stops_at_an_unknown_word() -> None:
     """The first unknown word ends the options, and a dangling option is ignored."""
-    assert parse_args(["--bogus", "x", "--pkg", "p"]) == Options()
-    assert parse_args(["--pkg"]) == Options()
+    That(parse_args(["--bogus", "x", "--pkg", "p"])).equals(Options())
+    That(parse_args(["--pkg"])).equals(Options())
 
 
 def test_main_prints_the_names(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Without `--verify` the names are printed one per line and the exit code is 0."""
     eng = _engine(tmp_path)
-    assert main(["--engine", str(eng), "--skip", "tests"]) == 0
-    assert capsys.readouterr().out == "a\ntools.sub\n"
+    That(main(["--engine", str(eng), "--skip", "tests"])).equals(0)
+    That(capsys.readouterr().out).equals("a\ntools.sub\n")
 
 
 def test_main_verify_counts_what_imports(
@@ -227,8 +230,8 @@ def test_main_verify_counts_what_imports(
     """With `--verify` and every name importable, the count line is printed and the code is 0."""
     eng = _engine(tmp_path)
     argv = ["--engine", str(eng), "--skip", "tests", "--pkg", "eng", "--verify"]
-    assert main(argv) == 0
-    assert capsys.readouterr().out == "\n2 of 2 engine modules import by name\n"
+    That(main(argv)).equals(0)
+    That(capsys.readouterr().out).equals("\n2 of 2 engine modules import by name\n")
 
 
 def test_main_verify_fails_on_a_bad_name(
@@ -237,12 +240,12 @@ def test_main_verify_fails_on_a_bad_name(
     """A name that does not import is listed, the warning is printed and the code is 1."""
     eng = _engine(tmp_path)
     (eng / "t.py").write_text("raise ImportError('boom')\n", encoding="utf-8")
-    assert main(["--engine", str(eng), "--verify"]) == 1
+    That(main(["--engine", str(eng), "--verify"])).equals(1)
     out = capsys.readouterr().out
-    assert "  XX t " in out
-    assert "ImportError: boom" in out
-    assert "2 of 3 engine modules import by name" in out
-    assert "a ModuleNotFoundError in every consumer" in out
+    Having(out).contains("  XX t ")
+    Having(out).contains("ImportError: boom")
+    Having(out).contains("2 of 3 engine modules import by name")
+    Having(out).contains("a ModuleNotFoundError in every consumer")
 
 
 def test_main_reads_sys_argv_when_not_given_argv(
@@ -251,8 +254,8 @@ def test_main_reads_sys_argv_when_not_given_argv(
     """With no argv, the process arguments after the program name are used."""
     eng = _engine(tmp_path)
     monkeypatch.setattr(sys, "argv", ["dagnames", "--engine", str(eng), "--skip", "tests"])
-    assert main() == 0
-    assert capsys.readouterr().out == "a\ntools.sub\n"
+    That(main()).equals(0)
+    That(capsys.readouterr().out).equals("a\ntools.sub\n")
 
 
 def test_module_path_import_from_a_fresh_interpreter(tmp_path: Path) -> None:
@@ -268,7 +271,7 @@ def test_module_path_import_from_a_fresh_interpreter(tmp_path: Path) -> None:
         "print(unresolvable(module_names(eng, ('tests',), 'eng'), eng))\n"
     )
     r = capture([sys.executable, "-c", code], cwd=tmp_path)
-    assert (r.returncode, r.stdout.strip()) == (0, "[]")
+    That((r.returncode, r.stdout.strip())).equals((0, "[]"))
 
 
 def test_runs_as_a_module(tmp_path: Path) -> None:
@@ -278,4 +281,4 @@ def test_runs_as_a_module(tmp_path: Path) -> None:
         [sys.executable, "-m", "mikemol.importdag.dagnames", "--engine", str(eng)],
         cwd=tmp_path,
     )
-    assert (r.returncode, r.stdout) == (0, "a\nt\ntools.sub\n")
+    That((r.returncode, r.stdout)).equals((0, "a\nt\ntools.sub\n"))

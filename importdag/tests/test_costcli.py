@@ -13,6 +13,8 @@ import sys
 from itertools import starmap
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.importdag import costcli
 
 _USAGE = 2
@@ -47,20 +49,20 @@ def _silent(_promql: str) -> str:
 def test_the_report_prices_the_measured_and_names_the_unmeasured() -> None:
     """test_x is measured (2.5 s, 4.0 s, 7 samples); test_y is not and is listed."""
     lines = costcli.report(_GRAPH, ["src/x.py"], "r", _query)
-    assert lines[0] == "tests rerun: 2"
-    assert "median 2.5 s, p90 4.0 s over 1 measured" in lines[1]
-    assert "fewest samples 7" in lines[1]
-    assert lines[2] == "unmeasured (1): tests/test_y.py"
+    That(lines[0]).equals("tests rerun: 2")
+    Having(lines[1]).contains("median 2.5 s, p90 4.0 s over 1 measured")
+    Having(lines[1]).contains("fewest samples 7")
+    That(lines[2]).equals("unmeasured (1): tests/test_y.py")
 
 
 def test_a_store_that_answers_nothing_prices_nothing_and_lists_every_test() -> None:
     """No series means every test is unmeasured and the sums are 0, not an invented average."""
     lines = costcli.report(_GRAPH, ["src/x.py", "src/nowhere.py"], "r", _silent)
-    assert lines[0] == "tests rerun: 2"
-    assert lines[1] == "not in the graph (the count is a floor): src/nowhere.py"
-    assert "median 0.0 s, p90 0.0 s over 0 measured" in lines[2]
-    assert "fewest samples none" in lines[2]
-    assert "unmeasured (2)" in lines[3]
+    That(lines[0]).equals("tests rerun: 2")
+    That(lines[1]).equals("not in the graph (the count is a floor): src/nowhere.py")
+    Having(lines[2]).contains("median 0.0 s, p90 0.0 s over 0 measured")
+    Having(lines[2]).contains("fewest samples none")
+    Having(lines[3]).contains("unmeasured (2)")
 
 
 def test_the_command_reads_the_dists_graph_and_strips_the_dist_prefix(tmp_path: Path) -> None:
@@ -69,16 +71,16 @@ def test_the_command_reads_the_dists_graph_and_strips_the_dist_prefix(tmp_path: 
     (tmp_path / "d" / "graph.json").write_text(json.dumps(_GRAPH), encoding="utf-8")
     out = io.StringIO()
     argv = ["--dist", "d", "--repo", "r", "--root", str(tmp_path), "d/src/x.py", "other/z.py"]
-    assert costcli.main(argv, out, _query) == 0
-    assert out.getvalue().startswith("tests rerun: 2\n")
+    That(costcli.main(argv, out, _query)).equals(0)
+    needed(out.getvalue().startswith("tests rerun: 2\n"))
 
 
 def test_an_unreadable_graph_is_a_usage_failure_that_prints_nothing(tmp_path: Path) -> None:
     """No graph.json is exit 2 and nothing on stdout."""
     out = io.StringIO()
     argv = ["--dist", "d", "--repo", "r", "--root", str(tmp_path), "d/src/x.py"]
-    assert costcli.main(argv, out, _silent) == _USAGE
-    assert not out.getvalue()
+    That(costcli.main(argv, out, _silent)).equals(_USAGE)
+    holds(not out.getvalue())
 
 
 def _program(path: Path, body: str) -> str:
@@ -94,7 +96,7 @@ def test_a_query_returns_the_programs_answer_only_when_it_succeeds(tmp_path: Pat
     tests unmeasured instead of pricing from a broken store.
     """
     answers = _program(tmp_path / "answers", "print(' '.join(sys.argv[1:]))\n")
-    assert costcli.run_query(answers)("up") == "query-metrics up\n"
+    That(costcli.run_query(answers)("up")).equals("query-metrics up\n")
     fails = _program(tmp_path / "fails", "print('partial')\nsys.exit(3)\n")
-    assert not costcli.run_query(fails)("up")
-    assert not costcli.run_query(str(tmp_path / "absent"))("up")
+    holds(not costcli.run_query(fails)("up"))
+    holds(not costcli.run_query(str(tmp_path / "absent"))("up"))

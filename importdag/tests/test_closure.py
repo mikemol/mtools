@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 from mikemol.procrun.proc import capture
 
 from mikemol.importdag.closure import (
@@ -136,51 +137,51 @@ def _witness(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Witness:
 
 def test_const_str_reads_only_string_constants() -> None:
     """A string constant yields its text; any other node yields None."""
-    assert const_str(_expr("'abc'")) == "abc"
-    assert const_str(_expr("7")) is None
-    assert const_str(_expr("name")) is None
+    That(const_str(_expr("'abc'"))).equals("abc")
+    That(const_str(_expr("7"))).is_same(None)
+    That(const_str(_expr("name"))).is_same(None)
 
 
 def test_const_int_reads_only_integer_constants() -> None:
     """An integer constant yields its value; any other node yields None."""
-    assert const_int(_expr("7")) == SEVEN
-    assert const_int(_expr("'7'")) is None
-    assert const_int(_expr("name")) is None
+    That(const_int(_expr("7"))).equals(SEVEN)
+    That(const_int(_expr("'7'"))).is_same(None)
+    That(const_int(_expr("name"))).is_same(None)
 
 
 def test_div_literal_splits_a_division_by_a_string() -> None:
     """`LEFT / "text"` yields the left node and the text; other shapes yield None."""
     got = div_literal(_expr("base / 'sub'"))
-    assert got is not None
-    assert ast.unparse(got[0]) == "base"
-    assert got[1] == "sub"
-    assert div_literal(_expr("base / other")) is None
-    assert div_literal(_expr("base * 'sub'")) is None
-    assert div_literal(_expr("base")) is None
+    got = present(got)
+    That(ast.unparse(got[0])).equals("base")
+    That(got[1]).equals("sub")
+    That(div_literal(_expr("base / other"))).is_same(None)
+    That(div_literal(_expr("base * 'sub'"))).is_same(None)
+    That(div_literal(_expr("base"))).is_same(None)
 
 
 def test_reads_finds_py_constants_naming_an_engine_stem() -> None:
     """Only a string ending in `.py` whose stem is an engine name counts, with any directory."""
     tree = ast.parse("a = 'gate.py'\nb = 'x/bib.py'\nc = 'other.py'\nd = 'bib'\ne = 7\n")
-    assert reads(tree, {"gate", "bib", "bibparse"}) == {"gate", "bib"}
+    That(reads(tree, {"gate", "bib", "bibparse"})).equals({"gate", "bib"})
 
 
 def test_parents_prefix_drops_n_plus_one_components() -> None:
     """`parents[N]` of the check path drops N+1 trailing components."""
     chain = "Path(__file__).resolve().parents[{}]"
-    assert parents_prefix(_expr(chain.format(0)), PARTS) == "paper/checks"
-    assert parents_prefix(_expr(chain.format(1)), PARTS) == "paper"
+    That(parents_prefix(_expr(chain.format(0)), PARTS)).equals("paper/checks")
+    That(parents_prefix(_expr(chain.format(1)), PARTS)).equals("paper")
     root = parents_prefix(_expr(chain.format(2)), PARTS)
-    assert root is not None
-    assert not root
+    root = present(root)
+    holds(not root)
 
 
 def test_parents_prefix_needs_file_and_a_constant_index() -> None:
     """Without `__file__`, or with a non-constant index, or off a non-subscript: None."""
-    assert parents_prefix(_expr("Path(x).parents[1]"), PARTS) is None
-    assert parents_prefix(_expr("Path(__file__).parents[i]"), PARTS) is None
-    assert parents_prefix(_expr("Path(__file__).parents"), PARTS) is None
-    assert parents_prefix(_expr("Path(__file__).other[1]"), PARTS) is None
+    That(parents_prefix(_expr("Path(x).parents[1]"), PARTS)).is_same(None)
+    That(parents_prefix(_expr("Path(__file__).parents[i]"), PARTS)).is_same(None)
+    That(parents_prefix(_expr("Path(__file__).parents"), PARTS)).is_same(None)
+    That(parents_prefix(_expr("Path(__file__).other[1]"), PARTS)).is_same(None)
 
 
 def test_dir_consts_extends_known_prefixes_and_copies_its_input() -> None:
@@ -197,32 +198,28 @@ def test_dir_consts_extends_known_prefixes_and_copies_its_input() -> None:
     )
     given = {"EXTRA": "e"}
     got = dir_consts("paper/checks/claims.py", ast.parse(src).body, given)
-    assert got == {
-        "EXTRA": "e",
-        "ROOT": "paper",
-        "ENGINE": "paper/paperkit",
-        "TOP": "",
-        "UNDER": "x",
-    }
-    assert given == {"EXTRA": "e"}
+    That(got).equals(
+        {"EXTRA": "e", "ROOT": "paper", "ENGINE": "paper/paperkit", "TOP": "", "UNDER": "x"}
+    )
+    That(given).equals({"EXTRA": "e"})
 
 
 def test_dir_consts_without_a_starting_mapping() -> None:
     """With no mapping given the result starts empty."""
-    assert dir_consts("a/b.py", ast.parse("X = 1\n").body) == {}
+    That(dir_consts("a/b.py", ast.parse("X = 1\n").body)).equals({})
 
 
 def test_resolve_path_handles_chains_names_and_nested_divisions() -> None:
     """An inline chain, a known name and nested divisions resolve; anything else is None."""
     pref = {"ROOT": "paper"}
-    assert resolve_path(_expr("Path(__file__).parents[1]"), pref, PARTS) == "paper"
-    assert resolve_path(_expr("ROOT"), pref, PARTS) == "paper"
-    assert resolve_path(_expr("ROOT / 'a' / 'b.py'"), pref, PARTS) == "paper/a/b.py"
-    assert resolve_path(_expr("Path(__file__).parents[2] / 'a'"), pref, PARTS) == "a"
-    assert resolve_path(_expr("UNKNOWN"), pref, PARTS) is None
-    assert resolve_path(_expr("UNKNOWN / 'a'"), pref, PARTS) is None
-    assert resolve_path(_expr("ROOT / name"), pref, PARTS) is None
-    assert resolve_path(_expr("f(ROOT)"), pref, PARTS) is None
+    That(resolve_path(_expr("Path(__file__).parents[1]"), pref, PARTS)).equals("paper")
+    That(resolve_path(_expr("ROOT"), pref, PARTS)).equals("paper")
+    That(resolve_path(_expr("ROOT / 'a' / 'b.py'"), pref, PARTS)).equals("paper/a/b.py")
+    That(resolve_path(_expr("Path(__file__).parents[2] / 'a'"), pref, PARTS)).equals("a")
+    That(resolve_path(_expr("UNKNOWN"), pref, PARTS)).is_same(None)
+    That(resolve_path(_expr("UNKNOWN / 'a'"), pref, PARTS)).is_same(None)
+    That(resolve_path(_expr("ROOT / name"), pref, PARTS)).is_same(None)
+    That(resolve_path(_expr("f(ROOT)"), pref, PARTS)).is_same(None)
 
 
 def test_exists_paths_collects_resolvable_exists_calls_only() -> None:
@@ -235,17 +232,17 @@ def test_exists_paths_collects_resolvable_exists_calls_only() -> None:
         "    (UNKNOWN / 'c.txt').exists()\n"
         "    plain()\n"
     )
-    assert exists_paths(ast.parse(src), pref, PARTS) == {"paper/a.txt"}
+    That(exists_paths(ast.parse(src), pref, PARTS)).equals({"paper/a.txt"})
 
 
 def test_read_text_target_returns_the_receiver() -> None:
     """A `X.read_text()` call yields X; other calls and nodes yield None."""
     got = read_text_target(_expr("(ROOT / 'a').read_text()"))
-    assert got is not None
-    assert ast.unparse(got) == "ROOT / 'a'"
-    assert read_text_target(_expr("(ROOT / 'a').read_bytes()")) is None
-    assert read_text_target(_expr("read_text()")) is None
-    assert read_text_target(_expr("name")) is None
+    got = present(got)
+    That(ast.unparse(got)).equals("ROOT / 'a'")
+    That(read_text_target(_expr("(ROOT / 'a').read_bytes()"))).is_same(None)
+    That(read_text_target(_expr("read_text()"))).is_same(None)
+    That(read_text_target(_expr("name"))).is_same(None)
 
 
 def test_local_reads_binds_names_to_resolved_paths() -> None:
@@ -259,16 +256,16 @@ def test_local_reads_binds_names_to_resolved_paths() -> None:
         "    other = (ROOT / 'i.py').read_bytes()\n"
         "    (x, y) = (ROOT / 'j.py').read_text()\n"
     )
-    assert local_reads(ast.parse(src), pref, PARTS) == {"gen": "paper/g.py"}
+    That(local_reads(ast.parse(src), pref, PARTS)).equals({"gen": "paper/g.py"})
 
 
 def test_membership_literal_reads_a_single_in_test() -> None:
     """`"S" in X` yields S; other comparisons and non-literal lefts yield None."""
-    assert membership_literal(_expr("'s' in text")) == "s"
-    assert membership_literal(_expr("'s' not in text")) is None
-    assert membership_literal(_expr("'s' in a in b")) is None
-    assert membership_literal(_expr("name in text")) is None
-    assert membership_literal(_expr("'s'")) is None
+    That(membership_literal(_expr("'s' in text"))).equals("s")
+    That(membership_literal(_expr("'s' not in text"))).is_same(None)
+    That(membership_literal(_expr("'s' in a in b"))).is_same(None)
+    That(membership_literal(_expr("name in text"))).is_same(None)
+    That(membership_literal(_expr("'s'"))).is_same(None)
 
 
 def test_content_edges_resolves_inline_and_local_comparators() -> None:
@@ -281,18 +278,17 @@ def test_content_edges_resolves_inline_and_local_comparators() -> None:
         "            'three' in unbound, 'four' in (NOPE / 'x').read_text(), name in gen,\n"
         "            'five' in [1])\n"
     )
-    assert content_edges(ast.parse(src), pref, PARTS) == {
-        ("paper/g.py", "one"),
-        ("paper/h.py", "two"),
-    }
+    That(content_edges(ast.parse(src), pref, PARTS)).equals(
+        {("paper/g.py", "one"), ("paper/h.py", "two")}
+    )
 
 
 def test_engine_cone_is_transitive_and_includes_the_seed() -> None:
     """The cone follows every hop, survives a cycle, and tolerates a stem with no edges."""
     graph = {"a": {"b"}, "b": {"c", "a"}, "d": {"a"}}
-    assert engine_cone(graph, {"a"}) == {"a", "b", "c"}
-    assert engine_cone(graph, {"z"}) == {"z"}
-    assert engine_cone(graph, set()) == set()
+    That(engine_cone(graph, {"a"})).equals({"a", "b", "c"})
+    That(engine_cone(graph, {"z"})).equals({"z"})
+    That(engine_cone(graph, set())).equals(set())
 
 
 def test_dispatch_claims_reads_any_of_the_table_spellings() -> None:
@@ -307,7 +303,7 @@ def test_dispatch_claims_reads_any_of_the_table_spellings() -> None:
         "CLAIMS = [1]\n"
     )
     got = dispatch_claims(ast.parse(src))
-    assert got == {"a": "fa", "3": "fc", "c": "fd", "w": "fw"}
+    That(got).equals({"a": "fa", "3": "fc", "c": "fd", "w": "fw"})
 
 
 def test_load_builds_names_graph_functions_and_claims(
@@ -315,13 +311,13 @@ def test_load_builds_names_graph_functions_and_claims(
 ) -> None:
     """The witness holds stem to path, the flat import graph, the functions and the claims."""
     w = _witness(tmp_path, monkeypatch)
-    assert w.names["bib"] == "paperkit/bib.py"
-    assert w.igraph["gate"] == {"bib"}
-    assert w.igraph["bib"] == {"bibparse"}
-    assert set(w.funcs) == {"helper", "alpha", "beta", "gamma"}
-    assert w.claims == {"alpha": "alpha", "beta": "beta", "gamma": "gamma"}
-    assert w.relpath == "paper/checks/claims.py"
-    assert w.check == Path("paper/checks/claims.py")
+    That(w.names["bib"]).equals("paperkit/bib.py")
+    That(w.igraph["gate"]).equals({"bib"})
+    That(w.igraph["bib"]).equals({"bibparse"})
+    That(set(w.funcs)).equals({"helper", "alpha", "beta", "gamma"})
+    That(w.claims).equals({"alpha": "alpha", "beta": "beta", "gamma": "gamma"})
+    That(w.relpath).equals("paper/checks/claims.py")
+    That(w.check).equals(Path("paper/checks/claims.py"))
 
 
 def test_load_keeps_the_last_path_of_a_repeated_stem(
@@ -333,7 +329,7 @@ def test_load_keeps_the_last_path_of_a_repeated_stem(
     (tmp_path / "paperkit" / "sub" / "bib.py").write_text("VALUE = 5\n", encoding="utf-8")
     engine = [*ENGINE, "paperkit/sub/bib.py"]
     w = load(Path("paper/checks/claims.py"), "paper/checks/claims.py", engine)
-    assert w.names["bib"] == "paperkit/sub/bib.py"
+    That(w.names["bib"]).equals("paperkit/sub/bib.py")
 
 
 def test_module_roots_split_imports_from_reads(
@@ -341,15 +337,15 @@ def test_module_roots_split_imports_from_reads(
 ) -> None:
     """Top-level imports and `.py` reads are the shared roots; function bodies are not."""
     w = _witness(tmp_path, monkeypatch)
-    assert module_roots(w) == ({"model"}, {"gate"})
+    That(module_roots(w)).equals(({"model"}, {"gate"}))
 
 
 def test_roots_follow_local_calls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A witness inherits the imports of the local helper it calls."""
     w = _witness(tmp_path, monkeypatch)
-    assert roots(w, "alpha", set()) == ({"bib"}, set())
-    assert roots(w, "gamma", set()) == ({"resolver"}, set())
-    assert roots(w, "helper", set()) == ({"bib"}, set())
+    That(roots(w, "alpha", set())).equals(({"bib"}, set()))
+    That(roots(w, "gamma", set())).equals(({"resolver"}, set()))
+    That(roots(w, "helper", set())).equals(({"bib"}, set()))
 
 
 def test_roots_of_an_unknown_or_seen_function_are_empty(
@@ -357,8 +353,8 @@ def test_roots_of_an_unknown_or_seen_function_are_empty(
 ) -> None:
     """A name that is not a function, or one already walked, contributes nothing."""
     w = _witness(tmp_path, monkeypatch)
-    assert roots(w, "nowhere", set()) == (set(), set())
-    assert roots(w, "alpha", {"alpha"}) == (set(), set())
+    That(roots(w, "nowhere", set())).equals((set(), set()))
+    That(roots(w, "alpha", {"alpha"})).equals((set(), set()))
 
 
 def test_roots_include_reads_and_terminate_on_mutual_calls(tmp_path: Path) -> None:
@@ -375,7 +371,7 @@ def test_roots_include_reads_and_terminate_on_mutual_calls(tmp_path: Path) -> No
         funcs=funcs,
         claims={},
     )
-    assert roots(w, "a", set()) == ({"bib"}, {"gate"})
+    That(roots(w, "a", set())).equals(({"bib"}, {"gate"}))
 
 
 def test_concept_keys_name_registered_claims_only(
@@ -383,9 +379,9 @@ def test_concept_keys_name_registered_claims_only(
 ) -> None:
     """A `concept:` constant counts only when its key is a registered claim."""
     w = _witness(tmp_path, monkeypatch)
-    assert concept_keys(w.funcs["beta"], w.claims) == {"gamma"}
-    assert concept_keys(w.funcs["alpha"], w.claims) == set()
-    assert concept_keys(_expr("'gamma'"), w.claims) == set()
+    That(concept_keys(w.funcs["beta"], w.claims)).equals({"gamma"})
+    That(concept_keys(w.funcs["alpha"], w.claims)).equals(set())
+    That(concept_keys(_expr("'gamma'"), w.claims)).equals(set())
 
 
 def test_resolved_roots_follow_keys_transitively_and_stop_on_a_seen_key(
@@ -393,9 +389,9 @@ def test_resolved_roots_follow_keys_transitively_and_stop_on_a_seen_key(
 ) -> None:
     """A resolved key brings its witness's roots and those of the keys it resolves in turn."""
     w = _witness(tmp_path, monkeypatch)
-    assert resolved_roots(w, "gamma", {"beta"}) == ({"resolver"}, set())
-    assert resolved_roots(w, "gamma", {"gamma"}) == (set(), set())
-    assert resolved_roots(w, "nowhere", set()) == (set(), set())
+    That(resolved_roots(w, "gamma", {"beta"})).equals(({"resolver"}, set()))
+    That(resolved_roots(w, "gamma", {"gamma"})).equals((set(), set()))
+    That(resolved_roots(w, "nowhere", set())).equals((set(), set()))
     chained = ast.parse("def p():\n    import bib\n\n\ndef q():\n    return 'concept:p'\n")
     funcs: dict[str, FuncDef] = {f.name: f for f in chained.body if isinstance(f, ast.FunctionDef)}
     chain = Witness(
@@ -407,8 +403,8 @@ def test_resolved_roots_follow_keys_transitively_and_stop_on_a_seen_key(
         funcs=funcs,
         claims={"kp": "p", "kq": "q"},
     )
-    assert resolved_roots(chain, "kq", set()) == (set(), set())
-    assert resolved_roots(chain, "kp", set()) == ({"bib"}, set())
+    That(resolved_roots(chain, "kq", set())).equals((set(), set()))
+    That(resolved_roots(chain, "kp", set())).equals(({"bib"}, set()))
 
 
 def test_script_roots_read_sibling_scripts_and_skip_the_check_and_broken_ones(
@@ -416,8 +412,8 @@ def test_script_roots_read_sibling_scripts_and_skip_the_check_and_broken_ones(
 ) -> None:
     """A named sibling script seeds its imports; the check itself and a syntax error do not."""
     w = _witness(tmp_path, monkeypatch)
-    assert script_roots(w, w.funcs["gamma"]) == {"proj"}
-    assert script_roots(w, w.funcs["alpha"]) == set()
+    That(script_roots(w, w.funcs["gamma"])).equals({"proj"})
+    That(script_roots(w, w.funcs["alpha"])).equals(set())
 
 
 def test_toggle_rows_decide_polarity_from_the_working_directory(
@@ -425,12 +421,11 @@ def test_toggle_rows_decide_polarity_from_the_working_directory(
 ) -> None:
     """An absent file is injected, a present one dropped, a directory skipped."""
     w = _witness(tmp_path, monkeypatch)
-    assert toggle_rows("alpha", w.funcs["alpha"], w) == ["alpha\tfile+:paper/report/gen.py"]
-    assert toggle_rows("gamma", w.funcs["gamma"], w) == ["gamma\tfile-:paper/checks/claims.py"]
-    assert toggle_rows("beta", w.funcs["beta"], w) == [
-        "beta\tcontent-\tpaper/README.md\tneedle",
-        "beta\tcontent+\tpaper/README.md\tother",
-    ]
+    That(toggle_rows("alpha", w.funcs["alpha"], w)).equals(["alpha\tfile+:paper/report/gen.py"])
+    That(toggle_rows("gamma", w.funcs["gamma"], w)).equals(["gamma\tfile-:paper/checks/claims.py"])
+    That(toggle_rows("beta", w.funcs["beta"], w)).equals(
+        ["beta\tcontent-\tpaper/README.md\tneedle", "beta\tcontent+\tpaper/README.md\tother"]
+    )
 
 
 def test_toggle_rows_inject_a_substring_into_a_missing_file(
@@ -439,10 +434,9 @@ def test_toggle_rows_inject_a_substring_into_a_missing_file(
     """A substring tested against a file that does not exist is an injection."""
     w = _witness(tmp_path, monkeypatch)
     (tmp_path / "paper" / "README.md").unlink()
-    assert toggle_rows("beta", w.funcs["beta"], w) == [
-        "beta\tcontent+\tpaper/README.md\tneedle",
-        "beta\tcontent+\tpaper/README.md\tother",
-    ]
+    That(toggle_rows("beta", w.funcs["beta"], w)).equals(
+        ["beta\tcontent+\tpaper/README.md\tneedle", "beta\tcontent+\tpaper/README.md\tother"]
+    )
 
 
 def test_claim_rows_emit_cone_reads_files_and_contents_in_order(
@@ -451,27 +445,33 @@ def test_claim_rows_emit_cone_reads_files_and_contents_in_order(
     """The cone is expanded, a pure read follows it, then the file and content toggles."""
     w = _witness(tmp_path, monkeypatch)
     base = module_roots(w)
-    assert claim_rows(w, "alpha", base) == [
-        "alpha\tpaperkit/bib.py",
-        "alpha\tpaperkit/bibparse.py",
-        "alpha\tpaperkit/model.py",
-        "alpha\tread:paperkit/gate.py",
-        "alpha\tfile+:paper/report/gen.py",
-    ]
-    assert claim_rows(w, "beta", base) == [
-        "beta\tpaperkit/model.py",
-        "beta\tpaperkit/resolver.py",
-        "beta\tread:paperkit/gate.py",
-        "beta\tcontent-\tpaper/README.md\tneedle",
-        "beta\tcontent+\tpaper/README.md\tother",
-    ]
-    assert claim_rows(w, "gamma", base) == [
-        "gamma\tpaperkit/model.py",
-        "gamma\tpaperkit/proj.py",
-        "gamma\tpaperkit/resolver.py",
-        "gamma\tread:paperkit/gate.py",
-        "gamma\tfile-:paper/checks/claims.py",
-    ]
+    That(claim_rows(w, "alpha", base)).equals(
+        [
+            "alpha\tpaperkit/bib.py",
+            "alpha\tpaperkit/bibparse.py",
+            "alpha\tpaperkit/model.py",
+            "alpha\tread:paperkit/gate.py",
+            "alpha\tfile+:paper/report/gen.py",
+        ]
+    )
+    That(claim_rows(w, "beta", base)).equals(
+        [
+            "beta\tpaperkit/model.py",
+            "beta\tpaperkit/resolver.py",
+            "beta\tread:paperkit/gate.py",
+            "beta\tcontent-\tpaper/README.md\tneedle",
+            "beta\tcontent+\tpaper/README.md\tother",
+        ]
+    )
+    That(claim_rows(w, "gamma", base)).equals(
+        [
+            "gamma\tpaperkit/model.py",
+            "gamma\tpaperkit/proj.py",
+            "gamma\tpaperkit/resolver.py",
+            "gamma\tread:paperkit/gate.py",
+            "gamma\tfile-:paper/checks/claims.py",
+        ]
+    )
 
 
 def test_an_import_wins_over_a_read_of_the_same_module(
@@ -480,41 +480,41 @@ def test_an_import_wins_over_a_read_of_the_same_module(
     """A module both imported and read is in the cone, so it is not also a read root."""
     w = _witness(tmp_path, monkeypatch)
     rows = claim_rows(w, "alpha", ({"model", "gate"}, {"gate"}))
-    assert "alpha\tpaperkit/gate.py" in rows
-    assert "alpha\tread:paperkit/gate.py" not in rows
+    Having(rows).contains("alpha\tpaperkit/gate.py")
+    Having(rows).lacks("alpha\tread:paperkit/gate.py")
 
 
 def test_parse_args_types_the_namespace_and_defaults_relpath() -> None:
     """The check, the engine paths and an empty default relpath are read."""
     a = parse_args(["--check", "c.py", "e1.py", "e2.py"])
-    assert (a.check, a.relpath, a.engine) == ("c.py", "", ["e1.py", "e2.py"])
+    That((a.check, a.relpath, a.engine)).equals(("c.py", "", ["e1.py", "e2.py"]))
 
 
 def test_parse_args_keeps_argparse_abbreviations_and_the_relpath_option() -> None:
     """An unambiguous abbreviation of an option still works, as it did under argparse."""
     a = parse_args(["--ch", "c.py", "--rel", "p/c.py", "e.py"])
-    assert (a.check, a.relpath, a.engine) == ("c.py", "p/c.py", ["e.py"])
+    That((a.check, a.relpath, a.engine)).equals(("c.py", "p/c.py", ["e.py"]))
 
 
 def test_parse_args_requires_the_check_and_an_engine_module() -> None:
     """A missing `--check` or an empty engine list is a usage error, exit 2."""
     with pytest.raises(SystemExit) as no_check:
         parse_args(["e.py"])
-    assert no_check.value.code == USAGE_ERROR
+    That(no_check.value.code).equals(USAGE_ERROR)
     with pytest.raises(SystemExit) as no_engine:
         parse_args(["--check", "c.py"])
-    assert no_engine.value.code == USAGE_ERROR
+    That(no_engine.value.code).equals(USAGE_ERROR)
 
 
 def test_help_describes_the_tool(capsys: pytest.CaptureFixture[str]) -> None:
     """`--help` survives the move to a typed namespace: it prints the usage and exits 0."""
     with pytest.raises(SystemExit) as ex:
         parse_args(["--help"])
-    assert ex.value.code == 0
+    That(ex.value.code).equals(0)
     out = capsys.readouterr().out
-    assert out.startswith("usage: closure ")
-    assert "--relpath" in out
-    assert "closure roots" in out
+    needed(out.startswith("usage: closure "))
+    Having(out).contains("--relpath")
+    Having(out).contains("closure roots")
 
 
 def test_main_prints_every_claim_in_key_order(
@@ -522,12 +522,12 @@ def test_main_prints_every_claim_in_key_order(
 ) -> None:
     """Rows come out claim by claim, sorted by key, one per line."""
     _project(tmp_path, monkeypatch)
-    assert main(["--check", "paper/checks/claims.py", *ENGINE]) == 0
+    That(main(["--check", "paper/checks/claims.py", *ENGINE])).equals(0)
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0] == "alpha\tpaperkit/bib.py"
-    assert [ln.split("\t")[0] for ln in lines] == sorted(ln.split("\t")[0] for ln in lines)
-    assert "gamma\tfile-:paper/checks/claims.py" in lines
-    assert len(lines) == ROW_COUNT
+    That(lines[0]).equals("alpha\tpaperkit/bib.py")
+    That([ln.split("\t")[0] for ln in lines]).equals(sorted(ln.split("\t")[0] for ln in lines))
+    Having(lines).contains("gamma\tfile-:paper/checks/claims.py")
+    That(len(lines)).equals(ROW_COUNT)
 
 
 def test_main_uses_relpath_to_resolve_parents(
@@ -536,8 +536,8 @@ def test_main_uses_relpath_to_resolve_parents(
     """The repository-relative path decides what `parents[N]` means, not the file's location."""
     _project(tmp_path, monkeypatch)
     check = ["--check", "paper/checks/claims.py", "--relpath", "deep/er/checks/claims.py"]
-    assert main([*check, *ENGINE]) == 0
-    assert "alpha\tfile+:deep/er/report/gen.py" in capsys.readouterr().out.splitlines()
+    That(main([*check, *ENGINE])).equals(0)
+    Having(capsys.readouterr().out.splitlines()).contains("alpha\tfile+:deep/er/report/gen.py")
 
 
 def test_main_reads_sys_argv_when_not_given_argv(
@@ -546,8 +546,8 @@ def test_main_reads_sys_argv_when_not_given_argv(
     """With no argv the process arguments are used."""
     _project(tmp_path, monkeypatch)
     monkeypatch.setattr(sys, "argv", ["closure", "--check", "paper/checks/claims.py", *ENGINE])
-    assert main() == 0
-    assert capsys.readouterr().out.startswith("alpha\t")
+    That(main()).equals(0)
+    needed(capsys.readouterr().out.startswith("alpha\t"))
 
 
 def test_runs_as_a_module(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -564,5 +564,5 @@ def test_runs_as_a_module(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
         ],
         cwd=tmp_path,
     )
-    assert r.returncode == 0
-    assert r.stdout.startswith("alpha\tpaperkit/bib.py\n")
+    That(r.returncode).equals(0)
+    needed(r.stdout.startswith("alpha\tpaperkit/bib.py\n"))

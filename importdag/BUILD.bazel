@@ -54,6 +54,7 @@ py_library(
             ":importdag",
             "//atomicwrite:atomicwrite",
             "//procrun:procrun",  # W2216: the tests start their children through procrun.capture
+            "//expect:expect",  # W5045: the tests state their checks through mikemol.expect
             dev_requirement("pytest"),
             dev_requirement("mypy"),
         ],
@@ -195,6 +196,7 @@ py_binary(
         # ⚑ How mypy sees the sibling inside the sandbox (the runner cannot see pip-installed siblings).
         "//atomicwrite:atomicwrite",
         "//procrun:procrun",  # W2216: the tests import it, so mypy must resolve it
+        "//expect:expect",  # W5045: the tests import it too
         dev_requirement("mypy"),
         dev_requirement("pytest"),
     ],
@@ -232,8 +234,10 @@ venv_from_hub(
     hub_requirements = dev_all_requirements,
     python_version = "3.13.13",
     python_version_short = "3.13",
-    # The dev venv also carries procrun (W2216), which the tests import, so the mutation gate does too.
-    srcs = glob(["src/mikemol/importdag/**"]) + ["//atomicwrite:atomicwrite", "//procrun:procrun"],
+    # The dev venv also carries procrun (W2216) and expect (W5045), which the tests import, so the
+    # mutation gate does too.
+    srcs = glob(["src/mikemol/importdag/**"])
+    + ["//atomicwrite:atomicwrite", "//procrun:procrun", "//expect:expect"],
 )
 
 # W376: this distribution's :venv (W342) and :suite (W362), declared together.

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.importdag import atomize
 
@@ -35,27 +36,29 @@ DOC: dict[str, object] = {
 def test_rows_count_each_modules_reverse_cone_coarsest_first() -> None:
     """Core is reached by a, b and d through mid; leaf by c alone."""
     measured = atomize.rows(DOC)
-    assert [(r.module, r.reruns, r.total) for r in measured] == [
-        ("src/core.py", CORE_RERUNS, TESTS),
-        ("src/mid.py", MID_RERUNS, TESTS),
-        ("src/leaf.py", 1, TESTS),
-    ]
-    assert measured[0].percent == CORE_PERCENT
+    That([(r.module, r.reruns, r.total) for r in measured]).equals(
+        [
+            ("src/core.py", CORE_RERUNS, TESTS),
+            ("src/mid.py", MID_RERUNS, TESTS),
+            ("src/leaf.py", 1, TESTS),
+        ]
+    )
+    That(measured[0].percent).equals(CORE_PERCENT)
 
 
 def test_cards_name_only_modules_at_or_above_the_floor() -> None:
     """The default floor of one half keeps core and mid, and leaves leaf."""
     titles = atomize.cards(atomize.rows(DOC))
-    assert len(titles) == COARSE_MODULES
-    assert titles[0].startswith("Split src/core.py: a change reruns 3 of 4 tests (75%)")
-    assert all("leaf" not in title for title in titles)
+    That(len(titles)).equals(COARSE_MODULES)
+    needed(titles[0].startswith("Split src/core.py: a change reruns 3 of 4 tests (75%)"))
+    needed(all("leaf" not in title for title in titles))
 
 
 def test_the_median_percent_and_an_empty_graph() -> None:
     """The median of 75, 50 and 25 percent is 50; no modules reads 0."""
-    assert atomize.median_percent(atomize.rows(DOC)) == MEDIAN
-    assert atomize.median_percent(atomize.rows({})) == 0
-    assert atomize.rows({}) == []
+    That(atomize.median_percent(atomize.rows(DOC))).equals(MEDIAN)
+    That(atomize.median_percent(atomize.rows({}))).equals(0)
+    That(atomize.rows({})).equals([])
 
 
 def test_report_prints_the_share_and_cards_and_writes_no_file(tmp_path: Path) -> None:
@@ -64,24 +67,24 @@ def test_report_prints_the_share_and_cards_and_writes_no_file(tmp_path: Path) ->
     graph.write_text(json.dumps(DOC), encoding="utf-8")
     before = graph.read_bytes()
     out = io.StringIO()
-    assert atomize.report(DOC, MEDIAN, out) == COARSE_MODULES
-    assert out.getvalue().startswith("rerun share (median over 3 modules): 50%")
-    assert atomize.main([str(graph)]) == 0
-    assert graph.read_bytes() == before
-    assert [p.name for p in tmp_path.iterdir()] == ["graph.json"]
+    That(atomize.report(DOC, MEDIAN, out)).equals(COARSE_MODULES)
+    needed(out.getvalue().startswith("rerun share (median over 3 modules): 50%"))
+    That(atomize.main([str(graph)])).equals(0)
+    That(graph.read_bytes()).equals(before)
+    That([p.name for p in tmp_path.iterdir()]).equals(["graph.json"])
 
 
 def test_a_dist_with_no_tests_reads_zero_percent_and_never_divides_by_zero() -> None:
     """An empty test set is zero percent for every module, not a ZeroDivisionError."""
-    assert atomize.Row("src/core.py", 0, 0).percent == 0
+    That(atomize.Row("src/core.py", 0, 0).percent).equals(0)
     empty: dict[str, object] = {"modules": {"src/core.py": {"imports": []}}, "tests": {}}
-    assert atomize.median_percent(atomize.rows(empty)) == 0
-    assert [row.percent for row in atomize.rows(empty)] == [0]
+    That(atomize.median_percent(atomize.rows(empty))).equals(0)
+    That([row.percent for row in atomize.rows(empty)]).equals([0])
 
 
 def test_an_unreadable_graph_is_refused_with_two(tmp_path: Path) -> None:
     """A missing file gives exit 2, not a traceback."""
-    assert atomize.main([str(tmp_path / "nope.json")]) == atomize.UNREADABLE
+    That(atomize.main([str(tmp_path / "nope.json")])).equals(atomize.UNREADABLE)
 
 
 def test_a_module_every_test_loads_or_none_reaches_reruns_the_whole_dist() -> None:
@@ -100,15 +103,19 @@ def test_a_module_every_test_loads_or_none_reaches_reruns_the_whole_dist() -> No
         },
     }
     measured = {row.module: (row.reruns, row.untested) for row in atomize.rows(doc)}
-    assert measured == {
-        "src/tied.py": (2, False),
-        "src/under.py": (2, False),
-        "src/lonely.py": (2, True),
-        "src/one.py": (1, False),
-    }
+    That(measured).equals(
+        {
+            "src/tied.py": (2, False),
+            "src/under.py": (2, False),
+            "src/lonely.py": (2, True),
+            "src/one.py": (1, False),
+        }
+    )
     titles = atomize.cards(atomize.rows(doc), atomize.PERCENT)
-    assert "Test src/lonely.py: no test reaches it, so a change reruns all 2 tests" in titles
-    assert any(title.startswith("Split src/tied.py: a change reruns 2 of 2") for title in titles)
+    Having(titles).contains(
+        "Test src/lonely.py: no test reaches it, so a change reruns all 2 tests"
+    )
+    needed(any(title.startswith("Split src/tied.py: a change reruns 2 of 2") for title in titles))
 
 
 def test_the_command_prints_the_plan_for_the_floor_it_is_given(
@@ -117,14 +124,16 @@ def test_the_command_prints_the_plan_for_the_floor_it_is_given(
     """A floor of 75 leaves one card on stdout."""
     graph = tmp_path / "graph.json"
     graph.write_text(json.dumps(DOC), encoding="utf-8")
-    assert atomize.main([str(graph), "--floor", str(CORE_PERCENT)]) == 0
-    assert capsys.readouterr().out.splitlines() == [
-        "rerun share (median over 3 modules): 50%",
-        (
-            "card: Split src/core.py: a change reruns 3 of 4 tests (75%); "
-            "divide it along its importers' needs"
-        ),
-    ]
+    That(atomize.main([str(graph), "--floor", str(CORE_PERCENT)])).equals(0)
+    That(capsys.readouterr().out.splitlines()).equals(
+        [
+            "rerun share (median over 3 modules): 50%",
+            (
+                "card: Split src/core.py: a change reruns 3 of 4 tests (75%); "
+                "divide it along its importers' needs"
+            ),
+        ]
+    )
 
 
 @pytest.mark.parametrize("body", ["{}", "[1]", '{"modules": {}, "tests": []}'])
@@ -132,7 +141,7 @@ def test_a_file_that_is_not_a_graph_is_refused_with_two(tmp_path: Path, body: st
     """An empty object, a list and a list of tests are refused, not read as an empty plan."""
     graph = tmp_path / "graph.json"
     graph.write_text(body, encoding="utf-8")
-    assert atomize.main([str(graph)]) == atomize.UNREADABLE
+    That(atomize.main([str(graph)])).equals(atomize.UNREADABLE)
 
 
 def test_emit_prints_one_self_describing_row_for_the_dist_and_no_plan(
@@ -141,16 +150,16 @@ def test_emit_prints_one_self_describing_row_for_the_dist_and_no_plan(
     """The row carries the median, the dist as an attribute, a unit and an owner; no card text."""
     graph = tmp_path / "graph.json"
     graph.write_text(json.dumps(DOC), encoding="utf-8")
-    assert atomize.main([str(graph), "--emit", "demo"]) == 0
+    That(atomize.main([str(graph), "--emit", "demo"])).equals(0)
     lines = capsys.readouterr().out.splitlines()
-    assert len(lines) == 1
+    That(len(lines)).equals(1)
     row = cast("dict[str, object]", json.loads(lines[0]))
-    assert row["name"] == atomize.METRIC
-    assert row["value"] == MEDIAN
-    assert row["fields"] == {"dist": "demo"}
-    assert (row["unit"], row["owner"]) == ("percent", atomize.OWNER)
-    assert row["description"] == atomize.DESCRIBES
-    assert "freshness_class" not in row
+    That(row["name"]).equals(atomize.METRIC)
+    That(row["value"]).equals(MEDIAN)
+    That(row["fields"]).equals({"dist": "demo"})
+    That((row["unit"], row["owner"])).equals(("percent", atomize.OWNER))
+    That(row["description"]).equals(atomize.DESCRIBES)
+    Having(row).lacks("freshness_class")
 
 
 def test_a_companion_makes_the_row_event_driven_and_is_refused_without_emit(
@@ -159,11 +168,11 @@ def test_a_companion_makes_the_row_event_driven_and_is_refused_without_emit(
     """The companion names the vouching series; given alone it is a usage refusal, no output."""
     graph = tmp_path / "graph.json"
     graph.write_text(json.dumps(DOC), encoding="utf-8")
-    assert atomize.main([str(graph), "--emit", "demo", "--companion", "a.b"]) == 0
+    That(atomize.main([str(graph), "--emit", "demo", "--companion", "a.b"])).equals(0)
     row = cast("dict[str, object]", json.loads(capsys.readouterr().out))
-    assert (row["freshness_class"], row["freshness_companion"]) == ("event_driven", "a.b")
-    assert atomize.main([str(graph), "--companion", "a.b"]) == atomize.USAGE
-    assert not capsys.readouterr().out
+    That((row["freshness_class"], row["freshness_companion"])).equals(("event_driven", "a.b"))
+    That(atomize.main([str(graph), "--companion", "a.b"])).equals(atomize.USAGE)
+    holds(not capsys.readouterr().out)
 
 
 @pytest.mark.parametrize(
@@ -180,10 +189,10 @@ def test_options_that_cannot_be_combined_are_a_usage_refusal_with_no_output(
     """An empty value is not an absent option, and a floor beside --emit is not ignored (W3640)."""
     graph = tmp_path / "graph.json"
     graph.write_text(json.dumps(DOC), encoding="utf-8")
-    assert atomize.main([str(graph), *args]) == atomize.USAGE
+    That(atomize.main([str(graph), *args])).equals(atomize.USAGE)
     seen = capsys.readouterr()
-    assert not seen.out
-    assert seen.err.startswith("mikemol-atomize: ")
+    holds(not seen.out)
+    needed(seen.err.startswith("mikemol-atomize: "))
 
 
 def test_without_a_floor_the_default_floor_chooses_the_cards(
@@ -192,5 +201,5 @@ def test_without_a_floor_the_default_floor_chooses_the_cards(
     """No --floor keeps the half: core and mid are carded, leaf is not."""
     graph = tmp_path / "graph.json"
     graph.write_text(json.dumps(DOC), encoding="utf-8")
-    assert atomize.main([str(graph)]) == 0
-    assert len(capsys.readouterr().out.splitlines()) == 1 + COARSE_MODULES
+    That(atomize.main([str(graph)])).equals(0)
+    That(len(capsys.readouterr().out.splitlines())).equals(1 + COARSE_MODULES)

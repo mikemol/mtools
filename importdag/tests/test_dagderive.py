@@ -8,6 +8,7 @@ import ast
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.importdag.dagderive import (
     cone,
@@ -26,74 +27,74 @@ NAMES = {"bib", "bibparse", "vfs", "_fixture_model"}
 
 def test_flat_import_is_an_edge() -> None:
     """`import bib` yields the stem."""
-    assert imports("import bib\n", NAMES) == {"bib"}
+    That(imports("import bib\n", NAMES)).equals({"bib"})
 
 
 def test_package_import_is_the_same_edge() -> None:
     """`from paperkit import bibparse` yields the stem, not the package."""
-    assert imports("from paperkit import bibparse\n", NAMES) == {"bibparse"}
+    That(imports("from paperkit import bibparse\n", NAMES)).equals({"bibparse"})
 
 
 def test_subpackage_import_is_the_same_edge() -> None:
     """`from paperkit.tools import vfs` yields the stem."""
-    assert imports("from paperkit.tools import vfs\n", NAMES) == {"vfs"}
+    That(imports("from paperkit.tools import vfs\n", NAMES)).equals({"vfs"})
 
 
 def test_flat_from_import_is_an_edge() -> None:
     """`from _fixture_model import fx` yields the module, not the imported name."""
-    assert imports("from _fixture_model import fx\n", NAMES) == {"_fixture_model"}
+    That(imports("from _fixture_model import fx\n", NAMES)).equals({"_fixture_model"})
 
 
 def test_names_restrict_the_result() -> None:
     """A name outside `names` is not an edge, in either spelling."""
     text = "import os\nfrom paperkit import other\nimport bib\n"
-    assert imports(text, NAMES) == {"bib"}
+    That(imports(text, NAMES)).equals({"bib"})
 
 
 def test_pkg_names_the_engine_package() -> None:
     """A from-import of a package other than `pkg` is read only when it is an engine stem."""
-    assert imports("from elsewhere import bib\n", NAMES) == set()
-    assert imports("from elsewhere import bib\n", NAMES, pkg="elsewhere") == {"bib"}
+    That(imports("from elsewhere import bib\n", NAMES)).equals(set())
+    That(imports("from elsewhere import bib\n", NAMES, pkg="elsewhere")).equals({"bib"})
 
 
 def test_a_name_in_a_comment_or_string_is_not_an_edge() -> None:
     """The syntax tree is read, not the text."""
-    assert imports('# import bib\nx = "import vfs"\n', NAMES) == set()
+    That(imports('# import bib\nx = "import vfs"\n', NAMES)).equals(set())
 
 
 def test_unparseable_text_has_no_edges() -> None:
     """A syntax error yields the empty set rather than raising."""
-    assert imports("def (:\n", NAMES) == set()
+    That(imports("def (:\n", NAMES)).equals(set())
 
 
 def test_flat_reader_misses_the_package_spelling_the_qualified_reader_reads() -> None:
     """The two readers differ on exactly `from paperkit import x`, which is why both exist."""
     text = "from paperkit import bibparse\nimport bib\nfrom vfs import x\n"
-    assert flat_imports(text, NAMES) == {"bib", "vfs"}
-    assert imports(text, NAMES) == {"bib", "bibparse", "vfs"}
+    That(flat_imports(text, NAMES)).equals({"bib", "vfs"})
+    That(imports(text, NAMES)).equals({"bib", "bibparse", "vfs"})
 
 
 def test_flat_imports_of_unparseable_text_is_empty() -> None:
     """A syntax error yields the empty set rather than raising."""
-    assert flat_imports("def (:\n", NAMES) == set()
+    That(flat_imports("def (:\n", NAMES)).equals(set())
 
 
 def test_node_imports_reads_under_any_node_including_a_function_body() -> None:
     """A lazy import inside a function counts, and a name outside `names` does not."""
     tree = ast.parse("def f():\n    import bib\n    import os\n    from gate import y\n")
-    assert node_imports(tree, {"bib", "gate"}) == {"bib", "gate"}
-    assert node_imports(tree.body[0], {"bib"}) == {"bib"}
+    That(node_imports(tree, {"bib", "gate"})).equals({"bib", "gate"})
+    That(node_imports(tree.body[0], {"bib"})).equals({"bib"})
 
 
 def test_stem_index_maps_stem_to_path() -> None:
     """Each stem names its one path."""
     got = stem_index(["a.py", "tests/b.py"])
-    assert got == {"a": "a.py", "b": "tests/b.py"}
+    That(got).equals({"a": "a.py", "b": "tests/b.py"})
 
 
 def test_stem_index_exempts_package_markers() -> None:
     """Two `__init__.py` do not collide and are not indexed."""
-    assert stem_index(["__init__.py", "tests/__init__.py", "a.py"]) == {"a": "a.py"}
+    That(stem_index(["__init__.py", "tests/__init__.py", "a.py"])).equals({"a": "a.py"})
 
 
 def test_stem_index_refuses_an_ambiguous_stem() -> None:
@@ -115,7 +116,7 @@ def test_edges_record_paths_on_both_sides(tmp_path: Path) -> None:
     _write(tmp_path, "b.py", "x = 1\n")
     _write(tmp_path, "tests/c.py", "import b\n")
     got = edges(tmp_path, ["a.py", "b.py", "tests/c.py"])
-    assert got == [("a.py", "b.py"), ("a.py", "tests/c.py"), ("tests/c.py", "b.py")]
+    That(got).equals([("a.py", "b.py"), ("a.py", "tests/c.py"), ("tests/c.py", "b.py")])
 
 
 def test_edges_refuse_an_ambiguous_stem(tmp_path: Path) -> None:
@@ -129,9 +130,9 @@ def test_edges_refuse_an_ambiguous_stem(tmp_path: Path) -> None:
 def test_cone_is_transitive_and_includes_start() -> None:
     """The walk follows every hop, handles a cycle, and returns the start."""
     graph = {"a.py": ["b.py"], "b.py": ["c.py", "a.py"], "c.py": [], "d.py": ["a.py"]}
-    assert cone("a.py", graph) == {"a.py", "b.py", "c.py"}
+    That(cone("a.py", graph)).equals({"a.py", "b.py", "c.py"})
 
 
 def test_cone_of_an_unknown_module_is_itself() -> None:
     """A module with no recorded edges has the cone of just itself."""
-    assert cone("z.py", {}) == {"z.py"}
+    That(cone("z.py", {})).equals({"z.py"})

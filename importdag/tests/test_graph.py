@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.importdag import graph
 
@@ -38,14 +39,14 @@ def test_all_three_spellings_of_a_package_import_are_edges(tmp_path: Path) -> No
     """A plain import, a from-package import and a from-module import each name the module."""
     mods = _modules(graph.build(_dist(tmp_path), _PKG))
     alpha = mods["src/demo/pkg/alpha.py"]["imports"]
-    assert alpha == [_BETA, "src/demo/pkg/gamma.py"]
-    assert mods[_BETA]["imports"] == ["src/demo/pkg/gamma.py"]
+    That(alpha).equals([_BETA, "src/demo/pkg/gamma.py"])
+    That(mods[_BETA]["imports"]).equals(["src/demo/pkg/gamma.py"])
 
 
 def test_a_module_outside_the_package_is_not_an_edge(tmp_path: Path) -> None:
     """The standard library and third parties are not this graph's nodes."""
     mods = _modules(graph.build(_dist(tmp_path), _PKG))
-    assert mods["src/demo/pkg/gamma.py"]["imports"] == []
+    That(mods["src/demo/pkg/gamma.py"]["imports"]).equals([])
 
 
 def test_a_module_that_names_itself_has_no_edge_to_itself(tmp_path: Path) -> None:
@@ -54,7 +55,7 @@ def test_a_module_that_names_itself_has_no_edge_to_itself(tmp_path: Path) -> Non
     own = dist / "src" / "demo" / "pkg" / "gamma.py"
     own.write_text("import demo.pkg.gamma\n", encoding="utf-8")
     mods = _modules(graph.build(dist, _PKG))
-    assert mods["src/demo/pkg/gamma.py"]["imports"] == []
+    That(mods["src/demo/pkg/gamma.py"]["imports"]).equals([])
 
 
 def _typed(dist: Path, body: str) -> graph.Entry:
@@ -66,10 +67,10 @@ def test_an_import_only_under_type_checking_is_marked_typing_only(tmp_path: Path
     """The edge stays in imports, and typing_only names it, in both spellings of the guard."""
     guard = "if TYPE_CHECKING:\n    from demo.pkg import beta\n"
     plain = _typed(_dist(tmp_path / "a"), "from typing import TYPE_CHECKING\n" + guard)
-    assert plain["imports"] == [_BETA]
-    assert plain["typing_only"] == [_BETA]
+    That(plain["imports"]).equals([_BETA])
+    That(plain["typing_only"]).equals([_BETA])
     dotted = "import typing\nif typing.TYPE_CHECKING:\n    from demo.pkg import beta\n"
-    assert _typed(_dist(tmp_path / "b"), dotted)["typing_only"] == [_BETA]
+    That(_typed(_dist(tmp_path / "b"), dotted)["typing_only"]).equals([_BETA])
 
 
 def test_an_import_also_made_outside_the_guard_is_not_typing_only(tmp_path: Path) -> None:
@@ -80,26 +81,26 @@ def test_an_import_also_made_outside_the_guard_is_not_typing_only(tmp_path: Path
         "if TYPE_CHECKING:\n    from demo.pkg import beta, gamma\n"
     )
     entry = _typed(_dist(tmp_path), body)
-    assert entry["imports"] == [_BETA, "src/demo/pkg/gamma.py"]
-    assert entry["typing_only"] == ["src/demo/pkg/gamma.py"]
+    That(entry["imports"]).equals([_BETA, "src/demo/pkg/gamma.py"])
+    That(entry["typing_only"]).equals(["src/demo/pkg/gamma.py"])
 
 
 def test_the_conftest_is_support_with_its_own_edges_and_never_a_test(tmp_path: Path) -> None:
     """Every test loads it, so its imports are held; it is not under tests, and absent is empty."""
     dist = _dist(tmp_path)
-    assert graph.build(dist, _PKG)["support"] == {}
+    That(graph.build(dist, _PKG)["support"]).equals({})
     (dist / "tests" / "conftest.py").write_text("from demo.pkg import beta\n", encoding="utf-8")
     doc = graph.build(dist, _PKG)
     support = cast("dict[str, graph.Entry]", doc["support"])
-    assert support["tests/conftest.py"]["imports"] == [_BETA]
-    assert "tests/conftest.py" not in cast("dict[str, graph.Entry]", doc["tests"])
+    That(support["tests/conftest.py"]["imports"]).equals([_BETA])
+    Having(cast("dict[str, graph.Entry]", doc["tests"])).lacks("tests/conftest.py")
 
 
 def test_a_test_lists_the_modules_it_imports(tmp_path: Path) -> None:
     """The graph covers tests as well as modules, since a test is what a change must rerun."""
     doc = graph.build(_dist(tmp_path), _PKG)
     tests = cast("dict[str, graph.Entry]", doc["tests"])
-    assert tests["tests/test_alpha.py"]["imports"] == ["src/demo/pkg/alpha.py"]
+    That(tests["tests/test_alpha.py"]["imports"]).equals(["src/demo/pkg/alpha.py"])
 
 
 def test_a_declared_read_is_carried_beside_the_import_edges(tmp_path: Path) -> None:
@@ -108,8 +109,8 @@ def test_a_declared_read_is_carried_beside_the_import_edges(tmp_path: Path) -> N
     (dist / "shapes.ttl").write_text("", encoding="utf-8")
     _declare(dist, {_BETA: ["shapes.ttl"]})
     mods = _modules(graph.build(dist, _PKG))
-    assert mods[_BETA]["reads"] == ["shapes.ttl"]
-    assert mods["src/demo/pkg/alpha.py"]["reads"] == []
+    That(mods[_BETA]["reads"]).equals(["shapes.ttl"])
+    That(mods["src/demo/pkg/alpha.py"]["reads"]).equals([])
 
 
 def test_a_declared_read_of_a_file_that_is_not_there_is_refused(tmp_path: Path) -> None:
@@ -132,21 +133,21 @@ def test_check_is_stale_until_written_and_fresh_after(tmp_path: Path) -> None:
     """The generated file is byte-compared, as dag.bzl is."""
     dist = _dist(tmp_path)
     args = ["--dist", str(dist), "--package", _PKG]
-    assert graph.main([*args, "--check"]) == graph.EXIT_STALE
-    assert graph.main([*args, "--write"]) == 0
-    assert graph.main([*args, "--check"]) == 0
+    That(graph.main([*args, "--check"])).equals(graph.EXIT_STALE)
+    That(graph.main([*args, "--write"])).equals(0)
+    That(graph.main([*args, "--check"])).equals(0)
     (dist / "src" / "demo" / "pkg" / "gamma.py").write_text("import demo.pkg.beta\n", "utf-8")
-    assert graph.main([*args, "--check"]) == graph.EXIT_STALE
+    That(graph.main([*args, "--check"])).equals(graph.EXIT_STALE)
 
 
 def test_the_same_graph_is_written_as_a_file_a_build_file_can_load(tmp_path: Path) -> None:
     """dag.bzl is the header plus GRAPH = the document, so the two files cannot disagree."""
     dist = _dist(tmp_path)
     args = ["--dist", str(dist), "--package", _PKG]
-    assert graph.main([*args, "--write"]) == 0
+    That(graph.main([*args, "--write"])).equals(0)
     bzl = (dist / graph.BZL_FILE).read_text(encoding="utf-8")
-    assert bzl.startswith("# GENERATED by mikemol.importdag.graph")
-    assert bzl.endswith("GRAPH = " + (dist / graph.GRAPH_FILE).read_text(encoding="utf-8"))
+    needed(bzl.startswith("# GENERATED by mikemol.importdag.graph"))
+    needed(bzl.endswith("GRAPH = " + (dist / graph.GRAPH_FILE).read_text(encoding="utf-8")))
 
 
 def test_a_missing_dag_file_makes_the_check_stale_alone(tmp_path: Path) -> None:
@@ -155,14 +156,14 @@ def test_a_missing_dag_file_makes_the_check_stale_alone(tmp_path: Path) -> None:
     args = ["--dist", str(dist), "--package", _PKG]
     graph.main([*args, "--write"])
     (dist / graph.BZL_FILE).unlink()
-    assert graph.main([*args, "--check"]) == graph.EXIT_STALE
+    That(graph.main([*args, "--check"])).equals(graph.EXIT_STALE)
 
 
 def test_a_rendering_is_byte_stable(tmp_path: Path) -> None:
     """Sorted keys and a closing newline, so a regeneration changes nothing."""
     doc = graph.build(_dist(tmp_path), _PKG)
-    assert graph.render(doc) == graph.render(graph.build(tmp_path, _PKG))
-    assert graph.render(doc).endswith("}\n")
+    That(graph.render(doc)).equals(graph.render(graph.build(tmp_path, _PKG)))
+    needed(graph.render(doc).endswith("}\n"))
 
 
 def test_an_input_mutant_is_named_for_each_test_and_each_import_or_read() -> None:
@@ -172,33 +173,33 @@ def test_an_input_mutant_is_named_for_each_test_and_each_import_or_read() -> Non
         "tests/test_a.py": {"imports": ["src/m/x.py"], "reads": [], "typing_only": ["src/m/x.py"]},
         "tests/test_c.py": {"imports": [], "reads": []},
     }
-    assert graph.input_mutants(tests) == [
-        ("tests/test_a.py", "src/m/x.py"),
-        ("tests/test_b.py", "data/f.txt"),
-        ("tests/test_b.py", "src/m/x.py"),
-        ("tests/test_b.py", "src/m/y.py"),
-    ]
+    That(graph.input_mutants(tests)).equals(
+        [
+            ("tests/test_a.py", "src/m/x.py"),
+            ("tests/test_b.py", "data/f.txt"),
+            ("tests/test_b.py", "src/m/x.py"),
+            ("tests/test_b.py", "src/m/y.py"),
+        ]
+    )
 
 
 def test_a_file_names_the_sibling_distributions_it_imports_in_all_three_spellings() -> None:
     """A plain import, a from-namespace import and a from-module import each name the root."""
     text = "import mikemol.expect\nfrom mikemol import procrun\nfrom mikemol.fence.core import x\n"
-    assert graph.sibling_imports(text, "mikemol.hooks") == [
-        "mikemol.expect",
-        "mikemol.fence",
-        "mikemol.procrun",
-    ]
+    That(graph.sibling_imports(text, "mikemol.hooks")).equals(
+        ["mikemol.expect", "mikemol.fence", "mikemol.procrun"]
+    )
 
 
 def test_a_files_own_package_and_other_roots_are_not_siblings() -> None:
     """The package itself, a third-party root, a relative import and the bare root are left out."""
     text = "from mikemol.hooks import a\nimport pytest\nfrom . import b\nimport mikemol\n"
-    assert graph.sibling_imports(text, "mikemol.hooks") == []
+    That(graph.sibling_imports(text, "mikemol.hooks")).equals([])
 
 
 def test_a_file_that_does_not_parse_names_no_sibling() -> None:
     """A syntax error yields the empty list, as the package-import reader's does."""
-    assert graph.sibling_imports("import mikemol.expect(", "mikemol.hooks") == []
+    That(graph.sibling_imports("import mikemol.expect(", "mikemol.hooks")).equals([])
 
 
 def test_every_test_entry_records_its_siblings(tmp_path: Path) -> None:
@@ -208,4 +209,4 @@ def test_every_test_entry_records_its_siblings(tmp_path: Path) -> None:
         "from demo.pkg import alpha\nfrom mikemol.expect import That\n", encoding="utf-8"
     )
     tests = cast("dict[str, graph.Entry]", graph.build(dist, _PKG)["tests"])
-    assert tests["tests/test_alpha.py"]["siblings"] == ["mikemol.expect"]
+    That(tests["tests/test_alpha.py"]["siblings"]).equals(["mikemol.expect"])

@@ -44,7 +44,9 @@ Homepage = "https://github.com/mikemol/mtools"
 # ⚑ AND `mikemol-procrun` (W2216) IN THE DEV GROUP ONLY: the tests that start a child (git, a module
 # as a script) reach it through the one stdlib-only seam instead of each spelling the subprocess
 # rules in a per-file exemption. The runtime list above is unchanged.
-dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-procrun"]
+# ⚑ AND `mikemol-expect` (W4102), the tests' assertion vocabulary, dev-only: the module itself is
+# standard library only and ships no runtime dependency.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-procrun", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -60,6 +62,7 @@ environments = ["sys_platform == 'linux'"]
 [tool.uv.sources]
 mikemol-atomicwrite = { path = "../atomicwrite" }
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -99,7 +102,7 @@ ignore = ["incorrect-blank-line-before-class", "missing-trailing-comma"]
 # package's own imports, while the sandbox (no venv) puts it in its own block: the ratchet and the
 # per-edit hook then demand opposite layouts of the same file (mtools:W547).
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.atomicwrite", "mikemol.procrun"]
+known-third-party = ["mikemol.atomicwrite", "mikemol.procrun", "mikemol.expect"]
 
 [tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = true
@@ -109,10 +112,10 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB. A `tests/*` entry would grant the next test module an exemption
-# nobody chose for it; each line below is one module that needs it.
+# ⚑⚑ PER FILE, NEVER A GLOB. THE TESTS STATE THEIR CHECKS THROUGH `mikemol.expect` (W4102), which
+# raises `AssertionError` itself, so no test module needs the `assert` exemption (W4075); each
+# line below is one module that needs one.
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]
 # ⚑ THE TESTS THAT RUN A CHILD (git in a decoy repository, a module as a script) DO IT THROUGH
 # `procrun.capture` (W2216), so no test carries a subprocess entry.
 # ⚑ THE ONE ADAPTER (W3493): `graph --files` (git), `mikemol-landing-cost` (the metrics store), the
