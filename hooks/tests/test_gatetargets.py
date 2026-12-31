@@ -12,10 +12,11 @@ so nothing here starts a process or reaches a store.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from mikemol.expect import Having, That, holds, needed
+from mikemol.expect import Having, That, holds, instance, needed
 
 from mikemol.hooks import commit_span, gatetargets
 
@@ -450,7 +451,10 @@ def test_main_sends_the_gate_wall_time_beside_the_target_rows(
 _SHORT_MS = 3000
 _LONG_MS = 9000
 _LONG_S = 9.0
+_OLD_NS = 1_000_000_000
+_RUN_NS = 5_000_000_000
 _FAILED = "FAILED"
+_REFUSALS = 1
 
 
 def _shard_event(
@@ -464,6 +468,10 @@ def _shard_event(
     # The same event as `_event`, from shard number `shard` (bazel sends one event a shard).
     made = _event(label, cached=cached, wall_ms=wall_ms, status=status)
     return made.replace('"shard": 1', f'"shard": {shard}')
+
+
+def _aged(log: Path, ns: int) -> None:
+    os.utime(log, ns=(ns, ns))
 
 
 def test_the_shards_of_one_target_are_one_result_with_the_longest_wall_and_any_failure() -> None:
@@ -499,3 +507,128 @@ def test_a_retried_shard_is_one_attempt_and_its_siblings_still_count() -> None:
     ]
     [result] = gatetargets.results_of(lines)
     That(result.wall_s).equals(_SHORT_MS / 1000.0)
+
+
+def test_a_log_older_than_the_run_is_refused_by_name_and_never_read(tmp_path: Path) -> None:
+    """W5044: the mtime before the run's start sends no value and names the label."""
+    folder = tmp_path / "hooks" / "test_gatejobs"
+    folder.mkdir(parents=True)
+    (folder / "test.log").write_text(_LOG, encoding="utf-8")
+    _aged(folder / "test.log", _OLD_NS)
+    read = gatetargets.log_reader(tmp_path, _RUN_NS)
+    That(read(_PYTEST)).is_same(None)
+    That(read.refused).equals([_PYTEST])
+    unbounded = gatetargets.log_reader(tmp_path)
+    That(unbounded(_PYTEST)).equals(_LOG)
+    That(unbounded.refused).equals([])
+    _aged(folder / "test.log", _RUN_NS)
+    fresh = gatetargets.log_reader(tmp_path, _RUN_NS)
+    That(fresh(_PYTEST)).equals(_LOG)
+    That(fresh.refused).equals([])
+
+
+def test_an_old_top_log_beside_fresh_shard_logs_gives_the_shards_and_an_old_shard_refuses(
+    tmp_path: Path,
+) -> None:
+    """W5044: the leftover is never read; one stale shard log refuses the whole target."""
+    for number in (1, 2):
+        _shard_log(tmp_path, f"shard_{number}_of_2", f"fresh {number}\n")
+    top = tmp_path / "hooks" / "test_gatejobs" / "test.log"
+    top.write_text("stale\n", encoding="utf-8")
+    _aged(top, _OLD_NS)
+    read = gatetargets.log_reader(tmp_path, _RUN_NS)
+    That(read(_PYTEST)).equals("fresh 1\n\nfresh 2\n")
+    That(read.refused).equals([])
+    _aged(tmp_path / "hooks" / "test_gatejobs" / "shard_2_of_2" / "test.log", _OLD_NS)
+    That(read(_PYTEST)).is_same(None)
+    That(read.refused).equals([_PYTEST])
+
+
+def test_the_run_starts_when_the_started_event_says_and_is_unknown_without_one() -> None:
+    """W5044: no started event is `Undated`, not a start of 0 that every log is newer than."""
+    That(gatetargets.started_ns(_build_events("1000", "91000"))).equals(1000 * gatetargets.MILLIS)
+    instance(gatetargets.started_ns([_event(_PYTEST)]), gatetargets.Undated)
+    instance(gatetargets.started_ns(["not json"]), gatetargets.Undated)
+
+
+def test_the_run_record_counts_the_targets_with_a_cpu_row_and_the_logs_refused() -> None:
+    """W5044: `measured` is the CPU rows, `refused` the named logs; no run id in either's labels."""
+    rows = gatetargets.rows_of(
+        gatetargets.results_of([_event(_PYTEST), _event(_MUTANT)]),
+        _reader({_PYTEST: _LOG}),
+        _NOW_NS,
+    )
+    record = gatetargets.run_record(rows, [_MUTANT], [], _NOW_NS)
+    That([row["name"] for row in record]).equals(
+        [gatetargets.MEASURED, gatetargets.REFUSED, gatetargets.UNDATED]
+    )
+    That([row["value"] for row in record]).equals([_ONE, _ONE, 0])
+    That([row["fields"] for row in record]).equals([{}, {}, {}])
+
+
+def test_main_refuses_an_old_log_by_name_and_sends_the_run_record(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5044: one fresh target with a stale log sends measured 0 and refused 1, and says so."""
+    bep = tmp_path / "bep.json"
+    bep.write_text("\n".join([*_build_events("1000", "91000"), _event(_PYTEST)]), encoding="utf-8")
+    folder = tmp_path / "hooks" / "test_gatejobs"
+    folder.mkdir(parents=True)
+    (folder / "test.log").write_text(_LOG, encoding="utf-8")
+    _aged(folder / "test.log", 0)
+    monkeypatch.setenv(commit_span.BIN_ENV, "/bin/otlp")
+    monkeypatch.setenv(commit_span.ENDPOINTS_ENV, "x")
+    sent: list[str] = []
+
+    def record(argv: Sequence[str], text: str) -> None:
+        del argv
+        sent.append(text)
+
+    holds(not gatetargets.main(["mtools", str(bep), str(tmp_path)], record))
+    body = "".join(sent)
+    Having(body).lacks(f'"name": "{gatetargets.CPU}"')
+    Having(body).contains(f'"name": "{gatetargets.REFUSED}", "value": {_REFUSALS}')
+    Having(body).contains(f'"name": "{gatetargets.MEASURED}", "value": 0')
+    Having(capsys.readouterr().out).contains(f"refused {_PYTEST}: its log is older than this run")
+
+
+def test_an_undated_run_refuses_every_log_and_counts_it_apart(tmp_path: Path) -> None:
+    """W5044: no started event, so even a fresh-looking log is refused by name as undatable."""
+    folder = tmp_path / "hooks" / "test_gatejobs"
+    folder.mkdir(parents=True)
+    (folder / "test.log").write_text(_LOG, encoding="utf-8")
+    _aged(folder / "test.log", _RUN_NS)
+    read = gatetargets.log_reader(tmp_path, gatetargets.Undated())
+    That(read(_PYTEST)).is_same(None)
+    That(read.refused).equals([_PYTEST])
+    That(read.undated).equals([_PYTEST])
+    That(read("//hooks:absent")).is_same(None)
+    That(read.refused).equals([_PYTEST])
+
+
+def test_main_with_no_started_event_refuses_an_old_log_and_says_the_start_is_unknown(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5044: a truncated event file plus a leftover log sends no CPU, `undated` 1, and names it."""
+    bep = tmp_path / "bep.json"
+    bep.write_text(_event(_PYTEST), encoding="utf-8")
+    folder = tmp_path / "hooks" / "test_gatejobs"
+    folder.mkdir(parents=True)
+    (folder / "test.log").write_text(_LOG, encoding="utf-8")
+    _aged(folder / "test.log", _OLD_NS)
+    monkeypatch.setenv(commit_span.BIN_ENV, "/bin/otlp")
+    monkeypatch.setenv(commit_span.ENDPOINTS_ENV, "x")
+    sent: list[str] = []
+
+    def record(argv: Sequence[str], text: str) -> None:
+        del argv
+        sent.append(text)
+
+    holds(not gatetargets.main(["mtools", str(bep), str(tmp_path)], record))
+    body = "".join(sent)
+    Having(body).lacks(f'"name": "{gatetargets.CPU}"')
+    Having(body).contains(f'"name": "{gatetargets.UNDATED}", "value": {_REFUSALS}')
+    Having(body).contains(f'"name": "{gatetargets.REFUSED}", "value": {_REFUSALS}')
+    Having(capsys.readouterr().out).contains(
+        f"refused {_PYTEST}: its log is undatable: the run's start is unknown"
+    )

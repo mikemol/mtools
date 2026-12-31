@@ -1333,11 +1333,18 @@ src/mikemol/hooks/gatetargets.py|peak-row-loses-its-target-fields|            _r
 src/mikemol/hooks/gatetargets.py|a-sharded-targets-cpu-is-the-first-shards|    found = list\(_SHARD\.finditer\(text\)\)|    found = list(_SHARD.finditer(text))[:1]|def=shard_line
 src/mikemol/hooks/gatetargets.py|a-partial-shard-set-is-summed|    if len\(counts\) != 1 or numbers != list\(range\(1, next\(iter\(counts\)\) \+ 1\)\):|    if False:|def=_shard_logs
 src/mikemol/hooks/gatetargets.py|a-stale-shard-set-overwrites-a-current-one-by-number|            found\.append\(\(int\(named\.group\(1\)\), int\(named\.group\(2\)\), entry\)\)|            found[:] = [s for s in found if s[0] != int(named.group(1))] + [(int(named.group(1)), int(named.group(2)), entry)]|def=_shard_logs
-src/mikemol/hooks/gatetargets.py|a-leftover-top-level-log-wins-over-the-shards|            logs = shards\.logs if isinstance\(shards, Shards\) else \(folder / "test\.log",\)|            logs = (folder / "test.log",)|def=log_reader
+src/mikemol/hooks/gatetargets.py|a-leftover-top-level-log-wins-over-the-shards|            logs = shards\.logs if isinstance\(shards, Shards\) else \(folder / "test\.log",\)|            logs = (folder / "test.log",)|def=LogReader.__call__
 src/mikemol/hooks/gatetargets.py|a-sharded-targets-wall-is-its-shortest-shard|        max\(each\.wall_s for each in shards\),|        min(each.wall_s for each in shards),|def=merged
 src/mikemol/hooks/gatetargets.py|the-last-shard-stands-for-a-targets-status|    unpassed = \[each\.status for each in shards if each\.status != PASSED\]|    unpassed = [each.status for each in shards[-1:] if each.status != PASSED]|def=merged
 src/mikemol/hooks/gatetargets.py|a-target-is-cached-when-any-shard-is|        all\(each\.cached for each in shards\),|        any(each.cached for each in shards),|def=merged
 src/mikemol/hooks/gatetargets.py|a-retried-shard-replaces-its-siblings|            found\[made\.label, made\.shard\] = made|            found[made.label, 0] = made|def=results_of
+src/mikemol/hooks/gatetargets.py|an-old-log-is-read-as-the-runs|        elif not any\(stamp < bound for stamp in stamps\):|        elif True:|def=LogReader._read
+src/mikemol/hooks/gatetargets.py|a-log-made-at-the-runs-start-is-old|stamp < bound for stamp in stamps|stamp <= bound for stamp in stamps|def=LogReader._read
+src/mikemol/hooks/gatetargets.py|a-refused-log-is-not-named|        self\.refused\.append\(label\)|        pass|def=LogReader._read
+src/mikemol/hooks/gatetargets.py|measured-counts-every-row|    measured = sum\(1 for row in rows if row\["name"\] == CPU\)|    measured = len(rows)|def=run_record
+src/mikemol/hooks/gatetargets.py|an-unknown-start-reads-as-a-known-one|    return Undated\(\) if start is None else start \* MILLIS|    return 0 if start is None else start * MILLIS|def=started_ns
+src/mikemol/hooks/gatetargets.py|an-undated-run-reads-its-logs|        if isinstance\(bound, Undated\):|        if False:|def=LogReader._read
+src/mikemol/hooks/gatetargets.py|an-undated-log-is-not-counted-apart|            self\.undated\.append\(label\)|            pass|def=LogReader._read
 src/mikemol/hooks/round_retro.py|the-cards-of-a-queue-are-unread|    return \[as_record\(card\) for card in raw\] if|    return [] if|def=_cards
 src/mikemol/hooks/round_retro.py|an-edge-list-is-read-as-empty|    return \[text_of\(item\) for item in raw\] if|    return [] if|def=_listed
 src/mikemol/hooks/round_retro.py|a-done-feeder-still-makes-an-umbrella|if other\.get\(.status.\) != .done.\n|if other is not None\n|def=cause

@@ -24013,3 +24013,54 @@
   claim  = {W4328: the last attempt of a SHARD wins; another shard is neither replaced nor dropped.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_retried_shard_is_one_attempt_and_its_siblings_still_count},
 }
+
+@misc{hooks-gatetargets-log-older-than-the-run-is-refused-by-name-and-never-read,
+  section = {gatetargets},
+  title  = {W5044: the mtime before the run's start sends no value and names the label},
+  claim  = {W5044: the mtime before the run's start sends no value and names the label.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_log_older_than_the_run_is_refused_by_name_and_never_read},
+}
+
+@misc{hooks-gatetargets-old-top-log-beside-fresh-shard-logs-gives-the-shards-and-an-old-shard-refuses,
+  section = {gatetargets},
+  title  = {W5044: the leftover is never read; one stale shard log refuses the whole target},
+  claim  = {W5044: the leftover is never read; one stale shard log refuses the whole target.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_an_old_top_log_beside_fresh_shard_logs_gives_the_shards_and_an_old_shard_refuses},
+}
+
+@misc{hooks-gatetargets-run-starts-when-the-started-event-says-and-is-unknown-without-one,
+  section = {gatetargets},
+  title  = {W5044: no started event, no bound: nothing is refused as old when the start is unknown},
+  claim  = {W5044: no started event, no bound: nothing is refused as old when the start is unknown.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_the_run_starts_when_the_started_event_says_and_is_unknown_without_one},
+}
+
+@misc{hooks-gatetargets-run-record-counts-the-targets-with-a-cpu-row-and-the-logs-refused,
+  section = {gatetargets},
+  title  = {W5044: `measured` is the CPU rows, `refused` the named logs; no run id in either's labels},
+  claim  = {W5044: `measured` is the CPU rows, `refused` the named logs; no run id in either's
+            labels.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_the_run_record_counts_the_targets_with_a_cpu_row_and_the_logs_refused},
+}
+
+@misc{hooks-gatetargets-main-refuses-an-old-log-by-name-and-sends-the-run-record,
+  section = {gatetargets},
+  title  = {W5044: one fresh target with a stale log sends measured 0 and refused 1, and says so},
+  claim  = {W5044: one fresh target with a stale log sends measured 0 and refused 1, and says so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_main_refuses_an_old_log_by_name_and_sends_the_run_record},
+}
+
+@misc{hooks-gatetargets-undated-run-refuses-every-log-and-counts-it-apart,
+  section = {gatetargets},
+  title  = {W5044: no started event, so even a fresh-looking log is refused by name as undatable},
+  claim  = {W5044: no started event, so even a fresh-looking log is refused by name as undatable.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_an_undated_run_refuses_every_log_and_counts_it_apart},
+}
+
+@misc{hooks-gatetargets-main-with-no-started-event-refuses-an-old-log-and-says-the-start-is-unknown,
+  section = {gatetargets},
+  title  = {W5044: a truncated event file plus a leftover log sends no CPU, `undated` 1, and names it},
+  claim  = {W5044: a truncated event file plus a leftover log sends no CPU, `undated` 1, and names
+            it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_main_with_no_started_event_refuses_an_old_log_and_says_the_start_is_unknown},
+}

@@ -11,6 +11,9 @@ series. This is mtools' side, the emit, to the contract luthen fixed on luthen-o
         (`.peak.rss.mb` only when the shard line ends `peak_rss_mb=M`, W3385)
     mikemol.gate.cell.cpu.seconds {target, kind=mutants, cell, repo}   one per mutants cell (W2804)
     mikemol.gate.run.emitted{repo}   the number of targets emitted in this run, 0 when all cached
+    mikemol.gate.run.measured{repo}  how many of those had a CPU row, from a log this run wrote
+    mikemol.gate.run.refused{repo}   how many of their logs were never read, for either reason below
+    mikemol.gate.run.undated{repo}   of those, how many because the run's start was unknown
     mikemol.gate.target.failed {target, kind, repo}   1 when the final attempt did not pass, else 0
 
 ⚑ THE FAILED SAMPLE IS THE TARGET HALF OF A FAILURE HISTORY (W1800, W1719): a target's record over
@@ -22,6 +25,16 @@ ones as 0, because a history with only the failures in it cannot say whether the
 would put a measurement from an earlier run at today's time. Only a result that ran in this
 invocation is a sample. The count of those, including zero, is `mikemol.gate.run.emitted`, so a
 fully cached gate, a day with no gate and a dead emitter are three different readings.
+
+⚑ A LOG OLDER THAN THE RUN IS REFUSED BY NAME (W5044): a leftover `test.log` from before a target
+was sharded was read as today's for 14 days (nemik's test_codon_census, 1468.6), and every sample
+passed a freshness check because freshness was judged by when a sample was SENT, not by which run
+made it. A log whose mtime precedes the invocation's start sends no value and is counted and
+named. A build-event file with NO started event gives no start to date a log against, so every
+log of that run is refused too, and counted apart as `undated`: a truncated file or a killed
+client must not read a leftover as fresh. The run record is the class check, with no run id in
+any label (a run id would make new series each run): `emitted` less `measured` less `refused`
+is what was not read at all.
 
 ⚑ A SHARDED TARGET IS ONE RESULT (W4328): bazel sends one testResult event per shard, so the
 target's wall time is its longest shard's, its status is the first shard that did not pass (a
@@ -61,6 +74,9 @@ CELL_CPU = "mikemol.gate.cell.cpu.seconds"
 RUN_SECONDS = "mikemol.gate.run.seconds"
 PASSED = "PASSED"
 EMITTED = "mikemol.gate.run.emitted"
+MEASURED = "mikemol.gate.run.measured"
+REFUSED = "mikemol.gate.run.refused"
+UNDATED = "mikemol.gate.run.undated"
 MUTANTS = "mutants"
 PYTEST = "pytest"
 OTHER = "other"
@@ -188,6 +204,29 @@ def _millis(event: object, section: str, field: str) -> int | None:
         return int(raw) if isinstance(raw, str | int) else None
     except ValueError:
         return None
+
+
+@dataclass(frozen=True, slots=True)
+class Undated:
+    """A run whose build-event file has no started event, so no log can be dated against it."""
+
+
+def started_ns(lines: Iterable[str]) -> int | Undated:
+    """Read when the build began, the line before which no test log is this run's (W5044).
+
+    Returns:
+        the started event's time in nanoseconds, or `Undated` when the file has no started event:
+        a log cannot be dated against a start nobody knows, so the reader refuses every log then.
+
+    """
+    start = None
+    for line in lines:
+        try:
+            event: object = json.loads(line)
+        except ValueError:
+            continue
+        start = _millis(event, "started", "startTimeMillis") or start
+    return Undated() if start is None else start * MILLIS
 
 
 def run_seconds(lines: Iterable[str]) -> float | None:
@@ -327,32 +366,66 @@ def _shard_logs(folder: Path) -> ShardSet:
     return Shards(tuple(entry / "test.log" for _, _, entry in ordered))
 
 
-def log_reader(testlogs: Path) -> Reader:
-    """Build the reader of a target's log under a testlogs directory.
+class LogReader:
+    """The reader of a target's log under a testlogs directory, which names the logs it refuses.
 
     ⚑ A SHARDED TARGET HAS NO `test.log` OF ITS OWN (nemik:W2753, W3284): its logs sit in
     `shard_K_of_N` directories, and a top-level file there is a leftover from before it was sharded,
     so a shard directory wins over it.
 
-    Returns:
-        a function from a label to the log's text (a sharded target's shard logs joined), or None
-        when the log is unreadable or the shard set is partial.
-
+    ⚑ A LOG OLDER THAN THE RUN IS NOT THIS RUN'S (W5044): one whose mtime precedes `not_before_ns`
+    is never read. Its label goes to `refused`, in the order asked, and the target gets no CPU row.
+    With no start at all (`Undated`) no log can be dated, so every log is refused, and its label
+    also goes to `undated`.
     """
 
-    def read(label: str) -> str | None:
+    def __init__(self, testlogs: Path, not_before_ns: int | Undated = 0) -> None:
+        """Read logs under `testlogs`, none of which may predate `not_before_ns` (0: no bound)."""
+        self._testlogs = testlogs
+        self._not_before_ns = not_before_ns
+        self.refused: list[str] = []
+        self.undated: list[str] = []
+
+    def __call__(self, label: str) -> str | None:
+        """Read one target's log.
+
+        Returns:
+            the log's text (a sharded target's shard logs joined), or None when the log is
+            unreadable, the shard set is partial, a log predates the run or the run is undated
+            (then named in `refused`, and in `undated` for the second).
+
+        """
         package, _, name = label.removeprefix("//").partition(":")
-        folder = testlogs / package / name
+        folder = self._testlogs / package / name
         try:
             shards = _shard_logs(folder)
             if isinstance(shards, Partial):
                 return None
             logs = shards.logs if isinstance(shards, Shards) else (folder / "test.log",)
-            return "\n".join(log.read_text(encoding="utf-8", errors="replace") for log in logs)
+            return self._read(label, logs)
         except OSError:
             return None
 
-    return read
+    def _read(self, label: str, logs: Sequence[Path]) -> str | None:
+        # The logs' text, or None (naming `label`) when the run's start cannot date them as fresh.
+        stamps = [log.stat().st_mtime_ns for log in logs]
+        bound = self._not_before_ns
+        if isinstance(bound, Undated):
+            self.undated.append(label)
+        elif not any(stamp < bound for stamp in stamps):
+            return "\n".join(log.read_text(encoding="utf-8", errors="replace") for log in logs)
+        self.refused.append(label)
+        return None
+
+
+def log_reader(testlogs: Path, not_before_ns: int | Undated = 0) -> LogReader:
+    """Build the reader of a target's log under a testlogs directory (see `LogReader`).
+
+    Returns:
+        the reader, a function from a label to the log's text or None.
+
+    """
+    return LogReader(testlogs, not_before_ns)
 
 
 def _row(name: str, value: float, time_ns: int, fields: Mapping[str, str]) -> Row:
@@ -408,6 +481,27 @@ def rows_of(results: Iterable[Result], read: Reader, now_ns: int) -> list[Row]:
     for result in fresh:
         rows.extend(_rows_of_result(result, read))
     return rows
+
+
+def run_record(
+    rows: Sequence[Row], refused: Sequence[str], undated: Sequence[str], now_ns: int
+) -> list[Row]:
+    """State what the run read: the targets with a CPU row and the logs refused (W5044).
+
+    ⚑ THE CLASS CHECK, WITH NO RUN ID IN A LABEL: `emitted` less `measured` less `refused` is the
+    number of fresh targets whose log was not read at all (unreadable, partial or absent), so a
+    run that measures nothing of a third of its CPU shows on its first day.
+
+    Returns:
+        the `run.measured`, `run.refused` and `run.undated` rows.
+
+    """
+    measured = sum(1 for row in rows if row["name"] == CPU)
+    return [
+        _row(MEASURED, measured, now_ns, {}),
+        _row(REFUSED, len(refused), now_ns, {}),
+        _row(UNDATED, len(undated), now_ns, {}),
+    ]
 
 
 def plan(program: str, repo: str, rows: Sequence[Row]) -> list[tuple[list[str], str]]:
@@ -474,12 +568,21 @@ def main(argv: Sequence[str] | None = None, spawn: Spawn = spawn_with_stdin) -> 
         return EXIT_USAGE
     results = results_of(lines)
     now_ns = time.time_ns()
-    rows = rows_of(results, log_reader(Path(testlogs)), now_ns)
+    reader = log_reader(Path(testlogs), started_ns(lines))
+    rows = rows_of(results, reader, now_ns)
+    rows.extend(run_record(rows, reader.refused, reader.undated, now_ns))
     elapsed = run_seconds(lines)
     if elapsed is not None:
         rows.append(_row(RUN_SECONDS, elapsed, now_ns, {}))
     sent = emit(repo, rows, os.environ, spawn)
     sys.stdout.write(f"gate targets: {rows[0]['value']} fresh of {len(results)}, sent={sent}\n")
+    for label in reader.refused:
+        why = (
+            "undatable: the run's start is unknown"
+            if label in reader.undated
+            else "older than this run"
+        )
+        sys.stdout.write(f"gate targets: refused {label}: its log is {why}\n")
     return 0
 
 
