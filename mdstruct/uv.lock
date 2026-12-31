@@ -143,12 +143,12 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "mikemol-pathwalk" },
+    { name = "mikemol-procrun" },
     { name = "panflute" },
 ]
 
 [package.dev-dependencies]
 dev = [
-    { name = "mikemol-procrun" },
     { name = "mypy" },
     { name = "paperkit" },
     { name = "pytest" },
@@ -158,12 +158,12 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "mikemol-pathwalk", directory = "../pathwalk" },
+    { name = "mikemol-procrun", directory = "../procrun" },
     { name = "panflute" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "mikemol-procrun", directory = "../procrun" },
     { name = "mypy" },
     { name = "paperkit", git = "https://github.com/mikemol/paperkit" },
     { name = "pytest" },
@@ -183,6 +183,7 @@ requires-dist = [{ name = "mikemol-procrun", directory = "../procrun" }]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mikemol-expect", directory = "../expect" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },
@@ -197,6 +198,7 @@ source = { directory = "../procrun" }
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mikemol-expect", directory = "../expect" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff", specifier = "==0.16.6" },

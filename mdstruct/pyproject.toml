@@ -34,7 +34,10 @@ classifiers = [
 # finder hook on the path that mypy cannot resolve); Bazel carries the same edge as a py_library
 # dependency in BUILD.bazel. The pip hubs do not resolve it and requirements.txt is deliberately NOT
 # regenerated (a path source writes a bare relative line that breaks the pip extension for every dist).
-dependencies = ["panflute", "mikemol-pathwalk"]
+# ⚑ AND `mikemol-procrun` (W4282), DECLARED WHERE IT IS IMPORTED: `pandoc.py` starts pandoc through
+# `procrun.proc.capture`. It was already in every install, because `mikemol-pathwalk` requires it at
+# runtime (W3467), so no wheel is added; the line only names what this dist's own code imports.
+dependencies = ["panflute", "mikemol-pathwalk", "mikemol-procrun"]
 
 [project.urls]
 Homepage = "https://github.com/mikemol/mtools"
@@ -77,10 +80,7 @@ dev = [
     "pytest",
     "mypy",
     "ruff==0.16.6",
-    # ⚑ `mikemol-procrun` (W2215), DEV-ONLY: the witnesses that start the CLI, stubtest or git as a
-    # child reach it through the one stdlib-only seam instead of each spelling the subprocess rules
-    # in a per-file exemption.
-    "mikemol-procrun",
+    # ⚑ `mikemol-procrun` is a RUNTIME dependency now (W4282), so it is not repeated here.
     # ⚑⚑⚑ A GIT URL IS A DECLARED, RESOLVABLE INPUT — WHICH IS THE WHOLE POINT, not a workaround
     # for an unpublished package. As a bare name `paperkit` was unresolvable: `uv pip compile
     # --group dev` exited *requirements are unsatisfiable* and produced NO lock, so this
@@ -374,20 +374,10 @@ fixture-parentheses = true
 # exemption is scoped to the file rather than to `tests/*`, so a future test that shells out
 # is a finding rather than an inheritance.
 
-# ⚑ RUNNING PANDOC IS ONE MODULE'S ONE RESPONSIBILITY. The `S603` exemption a subprocess needs is
-# granted per FILE, so a module that also parsed or rendered would extend it over those concerns
-# too — which is precisely why this package is one module per concern. The argv is `pandoc` plus
+# ⚑ `pandoc.py` HAS NO ENTRY (W4282): it starts pandoc through `mikemol.procrun.proc.capture`, the
+# one seam, so neither subprocess rule has a module here to excuse. The argv is `pandoc` plus
 # format names from a fixed vocabulary; the document travels on stdin as data and never becomes a
 # word in the command.
-# ⚑⚑ AND `suspicious-subprocess-import` JOINS IT, SURFACED BY ARMING PREVIEW RATHER THAN BY NEW
-# CODE. It is preview-only, so `import subprocess` here was invisible to the gate until
-# `preview = true` was set above; the import predates the arming and nothing about it changed. The
-# two rules are one responsibility seen twice — one objects to the import, the other to the call —
-# and the sibling entry above already grants both to `test_stub_authority.py` for the same reason.
-"src/mikemol/mdstruct/pandoc.py" = [
-    "subprocess-without-shell-equals-true",
-    "suspicious-subprocess-import",
-]
 
 # ⚑⚑⚑ THE OUTPUT-CLEANLINESS ARMS RUN THE CLI AS A SUBPROCESS, AND THAT IS THE ONLY WAY TO SEE
 # WHAT THEY MEASURE. Their subject is what a FRESH INTERPRETER writes to stderr and stdout on

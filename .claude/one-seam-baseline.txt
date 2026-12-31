@@ -18,7 +18,6 @@ fence/tests/test_claims.py
 fence/tests/test_membudget_cli.py
 hooks/tests/test_worktreereap_remove.py
 importdag/src/mikemol/importdag/childproc.py
-mdstruct/src/mikemol/mdstruct/pandoc.py
 memres/src/mikemol/memres/cpuweight.py
 pathsforward/src/mikemol/pathsforward/landed.py
 pathsforward/src/mikemol/pathsforward/opa_eval.py

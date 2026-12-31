@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Mike Mol
-"""Run pandoc — the ONE conversion point, and the only subprocess in this package.
+"""Run pandoc — the ONE conversion point, and the only child process in this package.
 
-⚑⚑ THIS IS ITS OWN MODULE BECAUSE RUNNING PANDOC IS ONE RESPONSIBILITY. The `S603` exemption a
-subprocess needs is granted per FILE, so a module that also parsed, or read sections, or rendered
-results would extend that exemption over every one of them. The argv here is `pandoc` plus format
+⚑⚑ THIS IS ITS OWN MODULE BECAUSE RUNNING PANDOC IS ONE RESPONSIBILITY, and it starts the child
+through `mikemol.procrun.proc.capture`, the fleet's one seam (W4282), so no ruff exemption for a
+subprocess is granted to this file or to any other module here. The argv is `pandoc` plus format
 names from a fixed vocabulary — the document travels on stdin as data and never becomes a word in
 the command.
 
@@ -26,9 +26,9 @@ silently, and this module raises rather than returning an empty string.
 """
 
 import os
-import subprocess
 
 from mikemol.mdstruct import frontmatter
+from mikemol.procrun.proc import capture
 
 # ⚑ THE WRITERS THAT READ BACK AS MARKDOWN — the predicate this re-attaches on. A PREFIX tuple,
 # not an equality set: callers pass a bare family name, but pandoc accepts `markdown_strict`,
@@ -85,7 +85,7 @@ def convert(src: str, to: str, frm: str = "markdown") -> str:
     # already refuses for editable installs, one layer down.
     binary = os.environ.get("PANDOC_BIN") or "pandoc"
     cmd = [binary, "-f", frm, "-t", parts[0], *parts[1:]]
-    proc = subprocess.run(cmd, input=body, capture_output=True, text=True, check=False)
+    proc = capture(cmd, input_text=body)
     if proc.returncode:
         raise RuntimeError(proc.stderr.strip()[:_ERR_CHARS])
     stdout: str = proc.stdout

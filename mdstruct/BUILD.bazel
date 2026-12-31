@@ -36,6 +36,7 @@ py_library(
     # requirements file breaks the pip extension for EVERY dist). Kept in step with pyproject by hand.
     deps = [
         "//pathwalk:pathwalk",
+        "//procrun:procrun",  # W4282: pandoc.py starts pandoc through procrun.capture
         requirement("panflute"),
     ],
     visibility = ["//visibility:public"],
