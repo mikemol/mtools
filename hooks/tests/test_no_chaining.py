@@ -277,6 +277,30 @@ def test_the_refusal_names_find_the_tool_and_its_search_order() -> None:
     needed(text[: text.index(start)].endswith(".claude/skills/struct-tools/SKILL.md, "))
 
 
+def test_a_refused_until_loop_names_the_three_sanctioned_waits() -> None:
+    """W3377: the poll is told what to wait with, so it does not write a polling program.
+
+    The three are the background command's notification, `nemik-witnesses --wait` run as a
+    background command, and a card with a `--witness` query.
+    """
+    text = no_chaining.refusal(no_chaining.analyze("until test -e f; do sleep 1; done"))
+    Having(text).contains("completion notification")
+    Having(text).contains("`nemik-witnesses --wait`")
+    Having(text).contains("`--witness` query")
+
+
+def test_a_refused_while_loop_names_the_sanctioned_waits_too() -> None:
+    """`while` is the other wait loop, so it gets the same notice as `until`."""
+    text = no_chaining.refusal(no_chaining.analyze("while ! test -e f; do sleep 1; done"))
+    Having(text).contains("`nemik-witnesses --wait`")
+
+
+def test_a_refused_pipe_does_not_carry_the_wait_notice() -> None:
+    """The notice is for a loop that waits: a pipe's refusal stays about the pipe."""
+    text = no_chaining.refusal(no_chaining.analyze("make | tail -5"))
+    Having(text).lacks("nemik-witnesses")
+
+
 def test_the_refusal_names_the_discarded_exit_status() -> None:
     """The message names the rc-swallowing mechanism, not only the judgement one.
 

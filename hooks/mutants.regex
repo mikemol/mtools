@@ -1592,3 +1592,4 @@ src/mikemol/hooks/shardgate.py|no-store-named-is-an-unanswering-store|        re
 src/mikemol/hooks/shardgate.py|no-reader-is-no-store-named|        return Judged\(raises, silent_line\(root\.name, owed, NO_READER\)\)|        return Judged(raises, silent_line(root.name, owed, NO_STORE))|def=judge
 src/mikemol/hooks/shardgate.py|an-unanswering-store-is-no-reader|        return Judged\(raises, silent_line\(root\.name, owed, NO_ANSWER\)\)|        return Judged(raises, silent_line(root.name, owed, NO_READER))|def=judge
 src/mikemol/hooks/guardcheck.py|the-gap-is-not-printed|    said = shard\.refusal or shard\.gap or NONE|    said = shard.refusal or NONE|def=verdicts
+src/mikemol/hooks/no_chaining.py|a-wait-loop-is-not-told-the-sanctioned-waits|    if any\(tok in _WAIT_TOKENS for tok, _ in found\):|    if False:|def=refusal

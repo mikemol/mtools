@@ -145,6 +145,17 @@ _SEE_SKILL = (
     "     for its modes; if none answers, card the missing mode)"
 )
 
+# ⚑ A REFUSED WAIT LOOP IS TOLD THE THREE SANCTIONED WAITS (W3377): a session that polls in a shell
+# loop is waiting on something the harness or the queue can wait on for it, and the refusal that
+# only says "a loop belongs in a program" sends it to write a polling program instead.
+_WAIT_TOKENS = frozenset({"while", "until"})
+_WAIT = (
+    "  ⚑ a loop that waits is a poll, and there are three sanctioned waits instead:\n"
+    "     (1) a background command's own completion notification;\n"
+    "     (2) `nemik-witnesses --wait`, run as a background command, for an outside condition;\n"
+    "     (3) a card with a `--witness` query, which waits across sessions."
+)
+
 # A finding: the token that composed, and why that is judgement-in-the-turn.
 Finding = tuple[str, str]
 
@@ -390,6 +401,8 @@ def refusal(found: list[Finding]) -> str:
     """
     lines = ["no-chaining: this command COMPOSES where one tool call belongs."]
     lines.extend(f"  `{tok}`  {why}" for tok, why in found)
+    if any(tok in _WAIT_TOKENS for tok, _ in found):
+        lines.append(_WAIT)
     # ⚑ THE TAILS ARE MODULE CONSTANTS, NOT INLINE LITERALS, AND THE FIRST FIX WAS WRONG.
     # `repeated-append` correctly objected to four `.append` calls; rewriting them as one
     # `extend` over a tuple of implicitly-concatenated strings traded one preview key for

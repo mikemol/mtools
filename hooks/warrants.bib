@@ -23659,3 +23659,26 @@
             result.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_nemik_store.py -k test_a_malformed_kept_failure_is_dropped_and_the_finished_result_still_reads},
 }
+
+@misc{hooks-no-chaining-refused-until-loop-names-the-three-sanctioned-waits,
+  section = {no_chaining},
+  title  = {W3377: the poll is told what to wait with, so it does not write a polling program},
+  claim  = {W3377: the poll is told what to wait with, so it does not write a polling program. The
+            three are the background command's notification, `nemik-witnesses --wait`
+            run as a background command, and a card with a `--witness` query.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_no_chaining.py -k test_a_refused_until_loop_names_the_three_sanctioned_waits},
+}
+
+@misc{hooks-no-chaining-refused-while-loop-names-the-sanctioned-waits-too,
+  section = {no_chaining},
+  title  = {`while` is the other wait loop, so it gets the same notice as `until`},
+  claim  = {`while` is the other wait loop, so it gets the same notice as `until`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_no_chaining.py -k test_a_refused_while_loop_names_the_sanctioned_waits_too},
+}
+
+@misc{hooks-no-chaining-refused-pipe-does-not-carry-the-wait-notice,
+  section = {no_chaining},
+  title  = {The notice is for a loop that waits: a pipe's refusal stays about the pipe},
+  claim  = {The notice is for a loop that waits: a pipe's refusal stays about the pipe.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_no_chaining.py -k test_a_refused_pipe_does_not_carry_the_wait_notice},
+}

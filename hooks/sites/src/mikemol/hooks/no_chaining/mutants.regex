@@ -5,3 +5,4 @@ src/mikemol/hooks/no_chaining.py|write-findings-dropped|    found\.extend\(FILE_
 src/mikemol/hooks/no_chaining.py|project-root-ignored|    found = analyze\(cmd, root, cwd\)|    found = analyze(cmd)|def=main
 src/mikemol/hooks/no_chaining.py|find-the-tool-pointer-dropped|    lines\.extend\(\(_WHY_TURN, _WHY_RC, _WHAT_TO_DO, _SEE_SKILL\)\)|    lines.extend((_WHY_TURN, _WHY_RC, _WHAT_TO_DO))|def=refusal
 src/mikemol/hooks/no_chaining.py|find-the-tool-steps-swapped|    "     \(list the pinned bin, ask summit for the capability, read the tool's source\\n"|    "     (ask summit for the capability, list the pinned bin, read the tool's source\\n"|
+src/mikemol/hooks/no_chaining.py|a-wait-loop-is-not-told-the-sanctioned-waits|    if any\(tok in _WAIT_TOKENS for tok, _ in found\):|    if False:|def=refusal
