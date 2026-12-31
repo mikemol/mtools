@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 5031,
+  "counter": 5037,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -77356,11 +77356,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Add the reader: gatetargets parses peak_rss_mb into the per-target record, then size a resources:memory capacity from the series and draft for github-20. Rides a later stack.",
-      "evidence": "2026-12-04T02:02:08Z: 2026-12-03 READS. Operator ask carried as github:W402. Exclusive tags: audiostruct/BUILD.bazel at five targets plus dist_checks(venv_tags); reason given only as W518 (done 2026-10-03): concurrent CUDA 13 sandboxes exceeded the sandbox quota. Sandboxes were then on /dev/shm; the home rc moved sandbox_base off it on 2026-10-12 and to md127 on 2026-11-11, where inputs hardlink and copy nothing, so the stated resource no longer applies. The GPU is not used by the tests (synthetic inputs; a bounded grep of tests and src found no device use). Candidate real resource: memory, each shard running 6 suites (cpus=6) that import torch. Fleet blocking lease: mikemol-membudget hold N LABEL -- CMD (fence membudget_cli.cmd_hold; ledger MEMBUDGET_FILE). Host nproc 24, gate local_test_jobs=6. | 2026-12-04T07:25:33Z: 2026-12-04 source read: no peak-memory figure is recorded for any shard (rules_py/pytest_main.py:192 prints cpu and idle_wall only), so a resources:memory capacity cannot be sized from a series today; bazel's cpu:K tag is already used by check_mutants/defs.bzl:69 and mutate_runner.py:1944 notes its limit under load. | 2026-12-31T03:31:25Z: 2026-12-31: cut as refs/wip/pr-w3385 ce4483d31 (tree 240c8c77, parent u9 b6d9bd2bc, 2 files). cpu_line now ends peak_rss_mb=M, the larger of own and children ru_maxrss in whole megabytes; gatetargets._SHARD is an unanchored prefix match so the existing reader ignores it. RAN in an extract: pytest_main suite 16 passed, ruff clean. NOT RUN: bazel, a reader for the series. Not part of stack T.",
+      "evidence": "2026-12-04T02:02:08Z: 2026-12-03 READS. Operator ask carried as github:W402. Exclusive tags: audiostruct/BUILD.bazel at five targets plus dist_checks(venv_tags); reason given only as W518 (done 2026-10-03): concurrent CUDA 13 sandboxes exceeded the sandbox quota. Sandboxes were then on /dev/shm; the home rc moved sandbox_base off it on 2026-10-12 and to md127 on 2026-11-11, where inputs hardlink and copy nothing, so the stated resource no longer applies. The GPU is not used by the tests (synthetic inputs; a bounded grep of tests and src found no device use). Candidate real resource: memory, each shard running 6 suites (cpus=6) that import torch. Fleet blocking lease: mikemol-membudget hold N LABEL -- CMD (fence membudget_cli.cmd_hold; ledger MEMBUDGET_FILE). Host nproc 24, gate local_test_jobs=6. | 2026-12-04T07:25:33Z: 2026-12-04 source read: no peak-memory figure is recorded for any shard (rules_py/pytest_main.py:192 prints cpu and idle_wall only), so a resources:memory capacity cannot be sized from a series today; bazel's cpu:K tag is already used by check_mutants/defs.bzl:69 and mutate_runner.py:1944 notes its limit under load. | 2026-12-31T03:31:25Z: 2026-12-31: cut as refs/wip/pr-w3385 ce4483d31 (tree 240c8c77, parent u9 b6d9bd2bc, 2 files). cpu_line now ends peak_rss_mb=M, the larger of own and children ru_maxrss in whole megabytes; gatetargets._SHARD is an unanchored prefix match so the existing reader ignores it. RAN in an extract: pytest_main suite 16 passed, ruff clean. NOT RUN: bazel, a reader for the series. Not part of stack T. | 2026-12-31T08:19:44Z: 2026-12-31 READER BUILT in a scratch extract of main 8d7133d51 (not yet a wip ref): hooks gatetargets adds PEAK_RSS (mikemol.gate.target.peak.rss.mb), peak_rss_lines (a list of zero or one, so a mutants line with no peak reads as absent, never a zero) and one row per target whose shard line ends peak_rss_mb=M, labelled like the CPU row. Plant first: the three new test_gatetargets tests went RED (3 failed, 21 passed) against the unedited source, then 24 passed with the edit; ruff check and format clean under the dist config; 3 warrants generated; two mutation rows (peak-lines-never-read, peak-row-loses-its-target-fields) added to hooks mutants.regex, sites regenerated (6 paths changed in all), MUTATE_LINT silent, both planted by hand and KILLED (2 failed, 1 failed). NOT RUN: mypy, importdag --check, the whole hooks suite, the bazel grid. LEFT: rebase pr-w3385m onto main for the rules_py entry, one real paydown entry lowering a pace key, review by the host, then a stack. The slice freezes no bzl text, so the pinned lander's old build-files refusal cannot fire on it.",
       "issued_at": "2026-12-04T02:01:39Z",
       "minted_during": "interrupt",
       "caused_by": "github:W402",
-      "last_worked": "2026-12-31T03:31:25Z",
+      "last_worked": "2026-12-31T08:19:44Z",
       "ticks_blocked": 0,
       "completed": null,
       "manifest": [
@@ -77542,18 +77542,21 @@
     {
       "symbol": "W3394",
       "title": "waldo's 0644 verdict record stores deny messages that can quote plan values, such as a container's shell argv",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
+      "blocked_on": [
+        "luthen-observability:W4940"
+      ],
       "blocked_kind": null,
       "next_bounded_step": "Measure on fake plans which luthen deny rules interpolate a value (D10 argv, D3 cluster_ip, D5 requests); decide whether the record is 0600 or the messages are redacted; ask luthen who reads the record.",
-      "evidence": "",
+      "evidence": "2026-12-31T08:03:05Z: 2026-12-31 MEASURED with opa eval over fake plans (policy read from git objects, no tree touched): D10 message carries the whole argv incl. a marker secret arg; D3 carries planned and declared cluster_ip. luthen: the one stored place is the verdict record (mode 0644 in a 0755 dir), stdout also prints each message; luthen-observability:W4940 takes the D10 shape-only message first, the 0600 record second behind its reader check. Note in the design directory of this repo, W3394-deny-message-values.",
       "issued_at": "2026-12-04T08:21:52Z",
       "minted_during": "interrupt",
       "caused_by": "W3393",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T08:03:05Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3395",
@@ -77575,82 +77578,95 @@
     {
       "symbol": "W3396",
       "title": "waldo R918 residue: plaintext plan copies written before W3395 are never cleaned up",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "blocked_on": [
+        "luthen-observability:W4944"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "Ask luthen-observability for the planfile directories its roots use and whether any plan or eval json copy still sits beside one (list, never delete from mtools: the files are the consumer's host state). Then decide a one-shot removal run by its owner or a waldo mode that lists and removes only a json named after an existing planfile, planted first on a scratch directory.",
+      "evidence": "2026-12-31T08:54:58Z: 2026-12-31 READ: before commit 22b1b3044 (W3393/W3395) planplan wrote the plan's JSON as the planfile path with a .json suffix, beside each planfile, with default file mode, and it was removed on no path. Since W3395 nothing writes it, so every such file written by an older waldo run is residue on the consumer's host, outside any tree mtools owns. mtools cannot list or remove them from here: deleting host files is the consumer's act, and the directories are luthen's roots. Asked luthen-observability-df for the directories. | 2026-12-31T09:03:22Z: 2026-12-31 LISTED by luthen-observability-df as a user (names only, no file bodies): the default planfile is mkstemp luthen.*.tfplan in the temp dir and the apply loop plans to apply_set.plan in a temp dir its caller removes; under /tmp and /var/tmp to depth 4 there are two real planfiles and no luthen.*.json beside either, no apply_set.json. The other 82 planfile names are hermetic-test temp dirs with fake tools and a p.json, host.json or s2.json beside (contents not read). NOT listed: root units' PrivateTmp dirs and the root apply loop's state (planplan.state_dir), which need a root-side listing through the runner. Carded as luthen-observability:W4944.",
       "issued_at": "2026-12-04T08:32:24Z",
       "minted_during": "interrupt",
       "caused_by": "W3393",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T09:03:22Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3397",
       "title": "waldo R918 residue: an interrupted judging SIGKILLs its running tofu child (subprocess.run), so tofu cannot release its state lock",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "blocked_on": [
+        "luthen-observability:W4943"
+      ],
+      "blocked_kind": "agent",
+      "next_bounded_step": "Ask luthen-observability to make its run_tool seam end an interrupted child by terminate then wait (procrun.Child.terminate/wait) before it re-raises, planted by a fake tofu that holds a lock file until SIGTERM. Then state that contract in waldo's Tools.run docstring and block this card on luthen's card by symbol.",
+      "evidence": "2026-12-31T08:57:56Z: 2026-12-31 READ: waldo never starts a process. Every tofu call (planplan.py lines 110, 224, 238, planflow.py lines 307, 462, 478) goes through the injected Tools.run in plantools.py, a Protocol whose implementation is luthen's checks/run_tool.py (plantools.py header, lines 5-9). So the SIGKILL on an interrupt is in the consumer's seam, not in a file mtools owns; what mtools owns is the Protocol's contract, which today says nothing about interruption. The consumer's runner source was not read here. Asked luthen-observability-df. | 2026-12-31T09:03:09Z: 2026-12-31 ANSWERED by luthen-observability-df from source: checks/run_tool.py run_tool and run_tool_bounded end in subprocess.run, which on any exception out of communicate (KeyboardInterrupt included) kills the child with SIGKILL, so tofu cannot release its state lock. Not read by them: waldo main's SIGTERM handler, what systemd sends on stop, whether the child shares the process group. Carded as luthen-observability:W4943 (one seam in run_tool.py, SIGTERM to the group, wait, re-raise, a fake tofu that holds a lock). After it lands, mtools states the interruption contract in Tools.run's docstring.",
       "issued_at": "2026-12-04T08:32:26Z",
       "minted_during": "interrupt",
       "caused_by": "W3393",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T09:03:09Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3398",
-      "title": "waldo plan failure text: opa parse errors can quote plan input, and a plan without format_version is refused with a poor message",
-      "status": "ready",
+      "title": "waldo plan failure text: a plan without format_version is refused with a poor message",
+      "status": "working",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-31T09:09:59Z: 2026-12-31 ATOMIZED: the card bundled two findings. The opa-quotes-plan-input half is W5034 (two malformed stdin inputs measured, both gave yaml errors without quoting; not reproduced). THIS card is the format_version half: opa prints an empty object when the proof query is undefined, and a held plan with it now says the plan has no format_version. BUILT in a scratch extract of main 8d7133d51: planeval.NO_FORMAT_VERSION, returned only for a held plan and an empty-object output; a test plants it (red on the unedited source: 2 failed, 12 passed; then 374 passed over the whole waldo suite); two mutation rows both KILLED (2 failed, 1 failed); MUTATE_LINT silent; warrants generated; ruff clean; the existing test for an empty held plan changed its expected words on purpose. NOT RUN: mypy, bazel, the grid. Rides a later stack.",
       "issued_at": "2026-12-04T08:42:50Z",
       "minted_during": "interrupt",
       "caused_by": "W3393",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T09:09:59Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3399",
       "title": "waldo canary spy is blind to a child's writes, argv and env, a held fd, and write-then-delete of an allowed path",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W5035",
+        "W5036",
+        "W5037"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-31T09:16:47Z: 2026-12-31 ATOMIZED into one card per blind spot, each with its plant first: W5035 write-then-delete of an allowed path (the spy hears opens only), W5036 the plan text in a Tools.run argv or environment, W5037 a real child's writes and a descriptor opened before the spy listens (an audit hook is per interpreter and cannot hear a child at all). The spy is the _Spy class and its audit hook in waldo's test_planflow, read at main 8d7133d51. This card is the umbrella and closes when the three are done.",
       "issued_at": "2026-12-04T08:42:58Z",
       "minted_during": "interrupt",
       "caused_by": "W3393",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T09:16:47Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3400",
       "title": "waldo has no test that kills a mutant printing the plan or opa's stdout",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-31T09:49:37Z: 2026-12-31 BUILT in the scratch extract of main 8d7133d51 (waldo, rides a later stack): a test feeds the judging a canary in opa's stdout (failed run, empty object, odd output, and a clean judged run) and in the held plan text, and asserts no returned reason and nothing on the process's own stdout or stderr carries it; three rows (a-failed-opa-reason-prints-its-stdout, opas-stdout-is-printed, the-no-version-reason-prints-the-plan) planted by hand are each KILLED by the new tests (opas-stdout-is-printed by the new test alone; the other two overlap an existing equality test). Whole waldo suite 376 passed, MUTATE_LINT silent, ruff clean, warrants generated. The card's premise that no test kills a printing mutant was true only for a print or log call, not for a reason that appends stdout.",
       "issued_at": "2026-12-04T08:43:00Z",
       "minted_during": "interrupt",
       "caused_by": "W3393",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T09:49:37Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3405",
@@ -87565,15 +87581,15 @@
       ],
       "touches": [],
       "blocked_on": [
-        "W5019"
+        "nemik:W3373"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "After W5019 lands and the lander is repinned: recut refs/wip/pr-u8-w3929 onto the landed head, confirm the build-files refusal passes on gate.bzl, and ride the next stack with a paydown entry.",
-      "evidence": "2026-12-30T19:00:00Z: 2026-12-30: built. refs/wip/pr-w3929 85bbf504 (tree f20e04bf) on main 13cf460c, 5 paths. paperkit_gate takes imports, passed as --import=DIR; paperkit_gate_main reads each (engine_env.take_all), refuses with exit 2 and runs nothing when one is not a directory among the inputs; engine_env appends them to PYTHONPATH after the engine checkout, in order, so a consumer cannot shadow paperkit; none given leaves PYTHONPATH as before. RAN: ruff format and check under the root config, test_engine_env.py and test_engine_stage_main.py 14 passed (4 new tests, 4 new warrants through gen_warrants --layout atom). ONLY AT THE GATE: the gate.bzl macro line (no bazel run), predgate, pace rider. No mutation grid exists for rules_py. | 2026-12-31T03:45:21Z: 2026-12-31 T's submit was refused by stackbuildfiles on rules_py/gate.bzl (quoted names in a docstring example and in a pinned engine's file list, none new in this change). Host ruling: drop W3929 from T, do not reword the names to pass the guard; the fix is W5019 (plant, narrow named_sources to call arguments, mutant, repin). The cut stays at refs/wip/pr-u8-w3929 6b196c98e.",
+      "evidence": "2026-12-30T19:00:00Z: 2026-12-30: built. refs/wip/pr-w3929 85bbf504 (tree f20e04bf) on main 13cf460c, 5 paths. paperkit_gate takes imports, passed as --import=DIR; paperkit_gate_main reads each (engine_env.take_all), refuses with exit 2 and runs nothing when one is not a directory among the inputs; engine_env appends them to PYTHONPATH after the engine checkout, in order, so a consumer cannot shadow paperkit; none given leaves PYTHONPATH as before. RAN: ruff format and check under the root config, test_engine_env.py and test_engine_stage_main.py 14 passed (4 new tests, 4 new warrants through gen_warrants --layout atom). ONLY AT THE GATE: the gate.bzl macro line (no bazel run), predgate, pace rider. No mutation grid exists for rules_py. | 2026-12-31T03:45:21Z: 2026-12-31 T's submit was refused by stackbuildfiles on rules_py/gate.bzl (quoted names in a docstring example and in a pinned engine's file list, none new in this change). Host ruling: drop W3929 from T, do not reword the names to pass the guard; the fix is W5019 (plant, narrow named_sources to call arguments, mutant, repin). The cut stays at refs/wip/pr-u8-w3929 6b196c98e. | 2026-12-31T08:07:17Z: 2026-12-31 W5019 landed as 518c90cc7 (landed head 8d7133d51), but the lander every repo submits through is built from nemik's vendored mtools wheels, so the denylist reaches it only when nemik re-vendors: nemik:W3373 (6db592e7 to 8d7133d51). The recut waits on that card.",
       "issued_at": "2026-12-19T15:25:42Z",
       "minted_during": "interrupt",
       "caused_by": "W2911",
-      "last_worked": "2026-12-31T03:45:21Z",
+      "last_worked": "2026-12-31T08:07:17Z",
       "ticks_blocked": 0,
       "completed": null,
       "manifest": [
@@ -93559,7 +93575,7 @@
     {
       "symbol": "W4238",
       "title": "corpus suite_discovery.py asks git what it ignores through procrun, so its subprocess exemption pair goes",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W4178"
       ],
@@ -93570,12 +93586,13 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Same edge question as W4237 (one vendoring check serves both): READ suite_discovery.py's git call and its test, then swap to procrun.capture and drop the two rules once the runtime procrun edge is cleared for corpus.",
-      "evidence": "2026-12-28T22:07:41Z: 2026-12-28 HOST RULING (cross-session message, source): yes, corpus takes a runtime mikemol-procrun edge. Step one is the vendoring check per consumer: which of the six repos names corpus or mdstruct, and can each lock with the extra edge; each consumer's repin is a reviewed software update; W4025 first.",
+      "evidence": "2026-12-28T22:07:41Z: 2026-12-28 HOST RULING (cross-session message, source): yes, corpus takes a runtime mikemol-procrun edge. Step one is the vendoring check per consumer: which of the six repos names corpus or mdstruct, and can each lock with the extra edge; each consumer's repin is a reviewed software update; W4025 first. | 2026-12-31T08:48:59Z: 2026-12-31 BUILT in a scratch extract of main 8d7133d51 and cut as the third entry of stack W (wip ref pr-w3-w4238): suite_discovery._ignored calls procrun.capture with input_text and no timeout (the 30 s wall timeout goes, a clock deciding), catches OSError only; the ruff exemption pair of suite_discovery.py in corpus/pyproject.toml goes (ruff check clean without it) and its one-seam baseline line goes (24 to 23, scratch census 23 offenders 23 baseline none stale); corpus suite 81 passed. corpus has no import graph files on main, so none are added.",
       "issued_at": "2026-12-22T19:00:22Z",
       "minted_during": "interrupt",
       "caused_by": "W4178",
-      "last_worked": "2026-12-28T22:07:41Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T08:48:59Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4239",
@@ -94416,7 +94433,7 @@
     {
       "symbol": "W4282",
       "title": "mdstruct pandoc.py runs pandoc through mikemol.procrun and its 2 subprocess exemptions go",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W4190"
       ],
@@ -94424,12 +94441,13 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-31T10:32:27Z: 2026-12-31 BUILT as entry 4 of stack W (wip ref pr-w4-w4282, sha 9a43e62f6): mdstruct pandoc.py calls procrun.proc.capture with input_text; its subprocess pair and its one-seam baseline line go; procrun moves from the dev group to dependencies (pathwalk already requires it at runtime, so no wheel is added); uv.lock regenerated offline. Census before 4 (expanded 23), after 2 (expanded 21). mdstruct suite 241 passed, ruff and strict mypy clean, one-seam 22 of 22, --check-guards pace no refusal. Waits on the host's review and slot word.",
       "issued_at": "2026-12-23T03:07:58Z",
       "minted_during": "interrupt",
       "caused_by": "W4190",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T10:32:27Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4283",
@@ -101595,21 +101613,21 @@
     {
       "symbol": "W4643",
       "title": "mikemol-commit --check-guards runs every pre-gate refusal the submit runs (graph, sites, pairing, build files, pace, shard) from the same code",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read commit_kata.submit_problem and the stack refusals it calls (the W1704 graph check, stackbuildfiles, stackimports, shardgate, ratchet_pace), then have guardcheck.verdicts call the same functions over the frozen snapshot and print one line each; plant the stale graph that refused W4596+W4271 as the red case.",
-      "evidence": "2026-12-26T04:14:50Z: 2026-12-26 SECOND RED CASE (host ruling relayed as testimony: a stack-file path assignment is invisible to range-diff and caught only at submit): the r3 hooks stack, submitted on the host's slot word, was refused at submit by stackbuildfiles: W4599 hooks/dag.bzl names src/mikemol/hooks/output_bases.py and tests/test_output_bases.py, which only W4601 adds, because the stack file listed the generated aggregates (dag.bzl, graph.json, rubric.tsv, sites/BUILD.bazel) under the first entry. First red case: the stale graph that refused W4596+W4271. Offline reproduction: stackbuildfiles.findings over the freeze ref's blobs for each entry's paths reproduces the refusal exactly (scratchpad probe_buildfiles.py) and gives no findings on the corrected file; the test for this card can use the same call. The corrected stack (stack_hooks_w4599_r5.json) was then submitted, lander pid 768869. | 2026-12-27T01:25:44Z: 2026-12-27 found by a refused submit: the h1 stack (W4426 W4249 W4594 W4382 W4755) was refused at submit by the build-file check because hooks/dag.bzl and graph.json were listed in entry 1 under a freeze from the tip, so entry 1's frozen dag.bzl named guardcheck.py, which only entry 4 carries. --check-guards ran only pace and shard and did not find it. The offline replay is a 30-line script over stackbuildfiles.findings with the frozen blobs read from the freeze ref (session scratch, sim_buildfiles.py): it reproduces the refusal on the old stack file and gives none on the variant. | 2026-12-28T00:53:57Z: 2026-12-27 MISS THAT THIS CARD WOULD HAVE CAUGHT: the W4145 fold (fold-2, a33b1931) adds hooks/tests/test_stackfreeze_chain.py and was cut and lander-linted clean without hooks/graph.json, hooks/dag.bzl or the 85 site lists that follow the graph, so graph_fresh would have failed at the gate. Found only because a real-runner pass over its declared mutants read 18 of 34 as survived (the stale graph left the chain test out of every site's list). Today --check-guards printed pace and shard only, and the lander lint never looks at the graph. Re-cut as fold-3 (5e3df436). The same omission is in the W4846 cut, which also adds a test file. | 2026-12-28T00:55:06Z: 2026-12-27 HOST ASK (github:R1465 via the host session): raise this card to the top of the tier after stack C, since it turns the second miss in two days (B4's sibling under a live copy, then graph_fresh) into a refusal at cut time. Until it lands, any entry that adds or removes a test file also runs importdag.graph --check and mutants_gen --dist DIST --check on the freeze, and the host asks it at every slot word next to the sibling question. | 2026-12-28T12:31:20Z: 2026-12-28 host ask (github:W520): a --plan mode that lists every check a submit and its gate run, each line saying whether it can run before the slot; carded as a child of this card; this card keeps the pre-gate refusals (graph, sites, pairing, build files, pace, shard). Today's two L refusals and the expect-list refusal were all gate legs no pre-slot check named. | 2026-12-31T03:45:33Z: 2026-12-31 PARITY GAP SEEN AT T'S SUBMIT: --check-guards printed pace, shard and cards 'no refusal', and the submit then refused the stack at the build-files refusal (stackbuildfiles: W3929's rules_py/gate.bzl names scripts/noqa_census.py, scripts/census.py and paperkit/gate.py, quoted in a docstring example and an engine file list). A refusal the pinned submit raises was not visible ahead. --check-guards must run the build-files refusal (and any other submit-time refusal) so the three printed lines are the whole submit verdict. Plant for the card: a stack freezing rules_py/gate.bzl must print the build-files refusal under --check-guards. Related false positive: W5019. | 2026-12-31T05:47:30Z: 2026-12-31 stack V entry 2 cut on refs/wip/pr-v2-w4643: guardcheck.verdicts asks stackbuildfiles.refusal over the same snapshot and prints a fourth build line; a missing carried source makes the stack not clear; two tests (refused and its carried control) and four mutant rows (shard, cards, build clear, build line) each planted and killed; test_guardcheck 23 passed.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-26T04:14:50Z: 2026-12-26 SECOND RED CASE (host ruling relayed as testimony: a stack-file path assignment is invisible to range-diff and caught only at submit): the r3 hooks stack, submitted on the host's slot word, was refused at submit by stackbuildfiles: W4599 hooks/dag.bzl names src/mikemol/hooks/output_bases.py and tests/test_output_bases.py, which only W4601 adds, because the stack file listed the generated aggregates (dag.bzl, graph.json, rubric.tsv, sites/BUILD.bazel) under the first entry. First red case: the stale graph that refused W4596+W4271. Offline reproduction: stackbuildfiles.findings over the freeze ref's blobs for each entry's paths reproduces the refusal exactly (scratchpad probe_buildfiles.py) and gives no findings on the corrected file; the test for this card can use the same call. The corrected stack (stack_hooks_w4599_r5.json) was then submitted, lander pid 768869. | 2026-12-27T01:25:44Z: 2026-12-27 found by a refused submit: the h1 stack (W4426 W4249 W4594 W4382 W4755) was refused at submit by the build-file check because hooks/dag.bzl and graph.json were listed in entry 1 under a freeze from the tip, so entry 1's frozen dag.bzl named guardcheck.py, which only entry 4 carries. --check-guards ran only pace and shard and did not find it. The offline replay is a 30-line script over stackbuildfiles.findings with the frozen blobs read from the freeze ref (session scratch, sim_buildfiles.py): it reproduces the refusal on the old stack file and gives none on the variant. | 2026-12-28T00:53:57Z: 2026-12-27 MISS THAT THIS CARD WOULD HAVE CAUGHT: the W4145 fold (fold-2, a33b1931) adds hooks/tests/test_stackfreeze_chain.py and was cut and lander-linted clean without hooks/graph.json, hooks/dag.bzl or the 85 site lists that follow the graph, so graph_fresh would have failed at the gate. Found only because a real-runner pass over its declared mutants read 18 of 34 as survived (the stale graph left the chain test out of every site's list). Today --check-guards printed pace and shard only, and the lander lint never looks at the graph. Re-cut as fold-3 (5e3df436). The same omission is in the W4846 cut, which also adds a test file. | 2026-12-28T00:55:06Z: 2026-12-27 HOST ASK (github:R1465 via the host session): raise this card to the top of the tier after stack C, since it turns the second miss in two days (B4's sibling under a live copy, then graph_fresh) into a refusal at cut time. Until it lands, any entry that adds or removes a test file also runs importdag.graph --check and mutants_gen --dist DIST --check on the freeze, and the host asks it at every slot word next to the sibling question. | 2026-12-28T12:31:20Z: 2026-12-28 host ask (github:W520): a --plan mode that lists every check a submit and its gate run, each line saying whether it can run before the slot; carded as a child of this card; this card keeps the pre-gate refusals (graph, sites, pairing, build files, pace, shard). Today's two L refusals and the expect-list refusal were all gate legs no pre-slot check named. | 2026-12-31T03:45:33Z: 2026-12-31 PARITY GAP SEEN AT T'S SUBMIT: --check-guards printed pace, shard and cards 'no refusal', and the submit then refused the stack at the build-files refusal (stackbuildfiles: W3929's rules_py/gate.bzl names scripts/noqa_census.py, scripts/census.py and paperkit/gate.py, quoted in a docstring example and an engine file list). A refusal the pinned submit raises was not visible ahead. --check-guards must run the build-files refusal (and any other submit-time refusal) so the three printed lines are the whole submit verdict. Plant for the card: a stack freezing rules_py/gate.bzl must print the build-files refusal under --check-guards. Related false positive: W5019. | 2026-12-31T05:47:30Z: 2026-12-31 stack V entry 2 cut on refs/wip/pr-v2-w4643: guardcheck.verdicts asks stackbuildfiles.refusal over the same snapshot and prints a fourth build line; a missing carried source makes the stack not clear; two tests (refused and its carried control) and four mutant rows (shard, cards, build clear, build line) each planted and killed; test_guardcheck 23 passed. | 2026-12-31T08:02:33Z: 2026-12-31 LANDED commit d6268727b on main (stack V entry 2, gate invocation 54de8b17-0c14-4291-9856-ac291900ef59); tree 204db68b equals the reviewed tree. check-guards prints the build line from this commit; the pinned lander has no build line until the repin.",
       "issued_at": "2026-12-26T01:56:42Z",
       "minted_during": "interrupt",
       "caused_by": "W4382",
-      "last_worked": "2026-12-31T05:47:30Z",
+      "last_worked": "2026-12-31T08:02:33Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T080233Z"
     },
     {
       "symbol": "W4644",
@@ -109032,7 +109050,7 @@
     {
       "symbol": "W5019",
       "title": "stackbuildfiles refuses quoted .py names in a docstring example and in a pinned engine's file list, so gate.bzl cannot be frozen",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks",
@@ -109041,14 +109059,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Plant first: a .bzl whose docstring quotes scripts/x.py as an example and whose code tests a quoted engine path in a list (the shape of rules_py/gate.bzl lines 15, 16, 73, 125) must NOT be refused; a quoted .py path in a call's srcs or data argument that is nowhere MUST be. Read the guard's named_sources: it scans every quoted .py in the text, so narrow it to string arguments of calls, outside triple-quoted docstrings and comparisons, and declare the mutants. Then repin so the lander runs it; W3929 waits on it. Found at T's submit 2026-12-31: refused naming scripts/noqa_census.py, scripts/census.py and paperkit/gate.py in rules_py/gate.bzl.",
-      "evidence": "2026-12-31T05:47:15Z: 2026-12-31 stack V entry 1 cut on refs/wip/pr-v1-w5019: named_sources removes triple-quoted strings and names tested with in or not in before it collects; three tests (docstring example, membership test, call argument still found) and two declared mutants each planted and killed; test_stackbuildfiles and test_stackbuildfiles_wired 21 passed; whole hooks suite 3517 passed, 3 failed of which test_bar_fires lock-pin failed only in the extract (ruff version of its resolver) and passed in the live tree, and the two worktreereap kernel-wait tests passed on rerun alone. | 2026-12-31T06:02:32Z: 2026-12-31 host review of stack V entry 1: tree PASSES, message did not: the change is a denylist (triple-quoted strings and in or not-in matches deleted, then the same regex), not a read of call arguments, so a .py in a comment, a dict key or a select branch is still taken. Message recut, tree unchanged; the true form is W5022. Flakes of the full run are W5023 and W5024, the extract's ruff mismatch is W5025.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-31T05:47:15Z: 2026-12-31 stack V entry 1 cut on refs/wip/pr-v1-w5019: named_sources removes triple-quoted strings and names tested with in or not in before it collects; three tests (docstring example, membership test, call argument still found) and two declared mutants each planted and killed; test_stackbuildfiles and test_stackbuildfiles_wired 21 passed; whole hooks suite 3517 passed, 3 failed of which test_bar_fires lock-pin failed only in the extract (ruff version of its resolver) and passed in the live tree, and the two worktreereap kernel-wait tests passed on rerun alone. | 2026-12-31T06:02:32Z: 2026-12-31 host review of stack V entry 1: tree PASSES, message did not: the change is a denylist (triple-quoted strings and in or not-in matches deleted, then the same regex), not a read of call arguments, so a .py in a comment, a dict key or a select branch is still taken. Message recut, tree unchanged; the true form is W5022. Flakes of the full run are W5023 and W5024, the extract's ruff mismatch is W5025. | 2026-12-31T08:02:17Z: 2026-12-31 LANDED commit 518c90cc7 on main (stack V entry 1, gate invocation 54de8b17-0c14-4291-9856-ac291900ef59, landed head 8d7133d51); tree 43542f05 equals the reviewed tree. The lander in use is the pinned install until its repin, so the denylist takes effect for submits only after the repin. True call-argument form stays on W5022.",
       "issued_at": "2026-12-31T03:43:42Z",
       "minted_during": "interrupt",
       "caused_by": "W3929",
-      "last_worked": "2026-12-31T06:02:32Z",
+      "last_worked": "2026-12-31T08:02:17Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T080217Z"
     },
     {
       "symbol": "W5020",
@@ -109070,7 +109088,7 @@
     {
       "symbol": "W5021",
       "title": "One-seam paydown: hooks test_commit_waiter starts its child through runproc.start and its baseline line goes",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "file:.claude/one-seam-baseline.txt",
@@ -109078,14 +109096,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Land the waiter test's runproc.start child and drop its line from the one-seam baseline, 24 left; next the two posix_spawn bystanders in hooks test_worktreereap_remove.",
-      "evidence": "2026-12-31T05:47:43Z: 2026-12-31 stack V entry 3 cut on refs/wip/pr-v3-w5021: the waiter test starts its child through runproc.start, test_commit_waiter 3 passed, and the one-seam baseline drops its line (offenders 24, baseline 24, none stale, none unbaselined by a scratch read of the extract).",
+      "next_bounded_step": null,
+      "evidence": "2026-12-31T05:47:43Z: 2026-12-31 stack V entry 3 cut on refs/wip/pr-v3-w5021: the waiter test starts its child through runproc.start, test_commit_waiter 3 passed, and the one-seam baseline drops its line (offenders 24, baseline 24, none stale, none unbaselined by a scratch read of the extract). | 2026-12-31T08:02:50Z: 2026-12-31 LANDED commit 8d7133d51 on main (stack V entry 3, gate invocation 54de8b17-0c14-4291-9856-ac291900ef59); tree c3dab37b equals the reviewed tree; one-seam baseline 25 to 24 lines.",
       "issued_at": "2026-12-31T05:27:58Z",
       "minted_during": "interrupt",
       "caused_by": "W4894",
-      "last_worked": "2026-12-31T05:47:43Z",
+      "last_worked": "2026-12-31T08:02:50Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261231T080250Z"
     },
     {
       "symbol": "W5022",
@@ -109269,6 +109287,117 @@
       "issued_at": "2026-12-31T06:40:08Z",
       "minted_during": "interrupt",
       "caused_by": "W3392",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5032",
+      "title": "mikemol-commit --in-gate reads every repo with a queue in one JSON list keyed by repo, and --check-guards runs it and refuses an unreadable state",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "commit_kata",
+        "commit_counts",
+        "guardcheck"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Plant first as the first test: a stub lander entry in a fourth repo's commit.counts makes the fleet read non-empty, and a repo whose map cannot be read gives unknown and a refusal, never []. Then add a fleet mode to commit_kata.in_gate (it takes only the first named repo today and commit_counts._load reads a torn or unreadable map as empty, which is the unknown-as-empty the ask names), and print its line in guardcheck.verdicts so --check-guards covers every submitter.",
+      "evidence": "",
+      "issued_at": "2026-12-31T08:37:57Z",
+      "minted_during": "interrupt",
+      "caused_by": "github:W563",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5033",
+      "title": "gatetargets builds _PEAK from _SHARD's own pattern so the shard line's shape is stated once",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "gatetargets"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write the plant first: a test that changes the shard line's idle_wall spelling in one fixture and expects both readers to follow. Then compose _PEAK from _SHARD.pattern plus the peak field, so the shard line's prefix is one source (host review of stack W entry 2, 2026-12-31).",
+      "evidence": "",
+      "issued_at": "2026-12-31T08:53:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3385",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5034",
+      "title": "waldo's opa failure text keeps only the exit status and a fixed cause, so an opa error can never quote plan input",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "waldo"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Reproduce first: find an opa input error or a rego runtime error whose last stderr line contains a value from the stdin plan (two malformed JSON inputs gave yaml errors with no quote, measured 2026-12-31). If one exists, plant it as the first test and replace judged_sets' last-line text for held plans with exit status plus the line only when it contains no substring of the plan text. If none exists, record that and close with the two measurements.",
+      "evidence": "",
+      "issued_at": "2026-12-31T09:09:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3398",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5035",
+      "title": "waldo canary spy reads a file's bytes before os.remove or rename, so write-then-delete of an allowed path is seen",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "waldo"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Plant first: a fake host whose tofu writes the canary into the planfile and removes it must make test_no_file_the_judging_writes_holds_anything_of_the_plan go red. Then have _Spy.hear read the file on the os.remove, os.rename and os.replace audit events and record any hit of the canary (an audit hook runs before the call, so the bytes are still there).",
+      "evidence": "2026-12-31T09:40:56Z: 2026-12-31 BUILT in the scratch extract of main 8d7133d51 (waldo tests only): the canary spy reads a path's bytes on the os.remove, os.rename and os.replace audit events and records a hit; a new test makes the fake tofu write the canary into the planfile (an allowed path) and unlink it, and expects the spy to name that path and the tree to hold no canary afterwards. Plant: with the read blinded the new test goes RED (1 failed, 42 passed); with it, test_planflow is 43 passed; ruff clean. The five existing parametrized paths now also assert no leak was heard.",
+      "issued_at": "2026-12-31T09:15:59Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3399",
+      "last_worked": "2026-12-31T09:40:56Z",
+      "ticks_blocked": 0,
+      "completed": null
+    },
+    {
+      "symbol": "W5036",
+      "title": "waldo canary test asserts the plan text appears in no argv and no environment a Tools.run call carries",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "waldo"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Plant first: a fake host that passes the canary as an argument to tools.run must go red. Then assert over the host's recorded calls that no argument holds the canary; the environment has no carrier in Tools.run today, so state that in the test as the reason it is not checked.",
+      "evidence": "",
+      "issued_at": "2026-12-31T09:16:16Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3399",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5037",
+      "title": "waldo canary spy hears a real child's writes and a descriptor opened before it listens, through a real child process",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "waldo"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read first whether an audit hook can hear a subprocess child at all (it cannot: the hook is per interpreter), then choose the instrument: a strace-free walk of every file under the tree after a real tools.run child, or a check at the Tools seam. Plant first with a child that writes the canary to a file the spy never opens.",
+      "evidence": "",
+      "issued_at": "2026-12-31T09:16:30Z",
+      "minted_during": "interrupt",
+      "caused_by": "W3399",
       "last_worked": null,
       "ticks_blocked": 0
     }

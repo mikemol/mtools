@@ -14447,3 +14447,25 @@
 2026-12-31T06:39:57Z  interrupt W5030 minted    -         "The half pairing in dist.bzl and the case statement in venv_check.sh have no test that fails when either is wrong"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3392
 2026-12-31T06:40:08Z  interrupt W5031 minted    -         "A dist's venv check carries two 900 s allowances and stages the venv twice, once per half"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3392
 2026-12-31T06:40:38Z  status W3392 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T08:02:17Z  status W3929 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T08:02:17Z  status W5019 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T08:02:33Z  status W4643 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T08:02:50Z  status W5021 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T08:03:05Z  status W3394 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T08:07:17Z  status W3929 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T08:37:57Z  interrupt W5032 minted    -         "mikemol-commit --in-gate reads every repo with a queue in one JSON list keyed by repo, and --check-guards runs it and refuses an unreadable state"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W563
+2026-12-31T08:48:59Z  status W4238 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T08:53:43Z  interrupt W5033 minted    -         "gatetargets builds _PEAK from _SHARD's own pattern so the shard line's shape is stated once"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3385
+2026-12-31T08:54:58Z  status W3396 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T08:57:56Z  status W3397 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T09:03:09Z  status W3397 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T09:03:22Z  status W3396 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T09:09:43Z  interrupt W5034 minted    -         "waldo's opa failure text keeps only the exit status and a fixed cause, so an opa error can never quote plan input"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3398
+2026-12-31T09:09:59Z  status W3398 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T09:15:59Z  interrupt W5035 minted    -         "waldo canary spy reads a file's bytes before os.remove or rename, so write-then-delete of an allowed path is seen"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3399
+2026-12-31T09:16:16Z  interrupt W5036 minted    -         "waldo canary test asserts the plan text appears in no argv and no environment a Tools.run call carries"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3399
+2026-12-31T09:16:30Z  interrupt W5037 minted    -         "waldo canary spy hears a real child's writes and a descriptor opened before it listens, through a real child process"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3399
+2026-12-31T09:16:47Z  status W3399 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T09:40:56Z  status W5035 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T09:49:37Z  status W3400 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T10:32:27Z  status W4282 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0

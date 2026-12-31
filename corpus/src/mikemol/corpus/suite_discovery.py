@@ -22,8 +22,9 @@ never *which files are suites*. Only nested noise a top-level walk cannot see st
 import os
 import re
 import shutil
-import subprocess
 from pathlib import Path
+
+from mikemol.procrun.proc import capture
 
 # Vendored and venv noise, and editor snapshot copies: a backup of a suite is not a second one.
 SKIP_DIRS = frozenset({".venv", "__pycache__", ".edit-snapshots", "node_modules", ".git"})
@@ -42,16 +43,15 @@ HANDLES_SELFTEST = re.compile(r"--selftest")
 # ⚑ NOT required alongside the dispatch: a split module keeps the body in a sibling.
 HAS_SELFTEST = re.compile(r"^def _selftest\s*\(", re.MULTILINE)
 
-# How long git may take to answer before the walk proceeds without it.
-_GIT_TIMEOUT_S = 30
-
 
 def _ignored(root: Path, names: list[str]) -> frozenset[str]:
     """Ask git which of `names` it ignores in `root`, rather than restating .gitignore.
 
     ⚑ A GIT THAT CANNOT ANSWER IGNORES NOTHING: outside a repo, or with git absent, the dotfile
     rule still applies. That is substrate's recorded degradation, so a fixture in a temp
-    directory still runs.
+    directory still runs. The call goes through `procrun.capture`, the one seam (W4238), and
+    carries no wall timeout: the 30 second one this replaced was a clock deciding, and a git
+    that never answers is a hung child the caller sees, not a silent empty answer.
 
     Returns:
         the ignored names; empty when git cannot answer.
@@ -61,17 +61,10 @@ def _ignored(root: Path, names: list[str]) -> frozenset[str]:
     if not names or git is None:
         return frozenset()
     try:
-        done = subprocess.run(
-            [git, "-C", str(root), "check-ignore", "--stdin"],
-            input="\n".join(names),
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=_GIT_TIMEOUT_S,
+        done = capture(
+            [git, "-C", str(root), "check-ignore", "--stdin"], input_text="\n".join(names)
         )
-    except Exception as caught:
-        if not isinstance(caught, (OSError, subprocess.SubprocessError)):
-            raise
+    except OSError:
         return frozenset()
     return frozenset(line.strip() for line in done.stdout.splitlines() if line.strip())
 
