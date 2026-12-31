@@ -412,20 +412,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_hosttick.py -k test_begin_takes_the_lock_under_the_holders_name},
 }
 
-@misc{katas-hosttick-end-runs-arm-ledger-evidence-flush-and-unlock-in-that-order,
-  section = {hosttick},
-  title  = {The flush callback sits between the evidence and the unlock, observed in one record},
-  claim  = {The flush callback sits between the evidence and the unlock, observed in one record.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hosttick.py -k test_end_runs_arm_ledger_evidence_flush_and_unlock_in_that_order},
-}
-
-@misc{katas-hosttick-end-without-a-note-only-flushes-and-unlocks,
-  section = {hosttick},
-  title  = {No ledger and no evidence when there is nothing to say},
-  claim  = {No ledger and no evidence when there is nothing to say.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hosttick.py -k test_end_without_a_note_only_flushes_and_unlocks},
-}
-
 @misc{katas-hosttick-end-without-a-next-step-leaves-the-next-step-alone,
   section = {hosttick},
   title  = {`--next` is passed only when the caller gave one},
@@ -1516,6 +1502,50 @@
             the bumped count and the host looks unreadable; with the `syscall` read
             between them the marks differ, and the 0 is no proof.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_task_woken_and_asleep_again_after_the_syscall_read_is_no_unreadable_host},
+}
+
+@misc{katas-hosttick-end-runs-arm-ledger-evidence-and-unlock-in-that-order,
+  section = {hosttick},
+  title  = {The four steps, observed in one record, with nothing between the evidence and the unlock},
+  claim  = {The four steps, observed in one record, with nothing between the evidence and the
+            unlock.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hosttick.py -k test_end_runs_arm_ledger_evidence_and_unlock_in_that_order},
+}
+
+@misc{katas-hosttick-end-without-a-note-only-unlocks,
+  section = {hosttick},
+  title  = {No ledger and no evidence when there is nothing to say},
+  claim  = {No ledger and no evidence when there is nothing to say.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hosttick.py -k test_end_without_a_note_only_unlocks},
+}
+
+@misc{katas-hosttick-close-releases-the-lock-and-writes-nothing-else,
+  section = {hosttick},
+  title  = {The close verb is one `--unlock HOLDER` and no ledger, evidence or arming (W2164 (a))},
+  claim  = {The close verb is one `--unlock HOLDER` and no ledger, evidence or arming (W2164 (a)).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_hosttick.py -k test_close_releases_the_lock_and_writes_nothing_else},
+}
+
+@misc{katas-cli-close-releases-the-lock-and-commits-nothing-in-any-repo,
+  section = {cli},
+  title  = {Two repos with dirty queue files: the lock is released and nothing commits (W3407)},
+  claim  = {Two repos with dirty queue files: the lock is released and nothing commits (W3407).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_close_releases_the_lock_and_commits_nothing_in_any_repo},
+}
+
+@misc{katas-cli-tick-end-no-longer-flushes-the-repos,
+  section = {cli},
+  title  = {Releasing the tick lock starts no commit: the flush is its own verb (github:R132, W3407)},
+  claim  = {Releasing the tick lock starts no commit: the flush is its own verb (github:R132,
+            W3407).},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_tick_end_no_longer_flushes_the_repos},
+}
+
+@misc{katas-cli-flush-remains-the-verb-that-starts-the-commits,
+  section = {cli},
+  title  = {The dirty repos are started by `flush` and only by it, so the split loses no function},
+  claim  = {The dirty repos are started by `flush` and only by it, so the split loses no function.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_flush_remains_the_verb_that_starts_the_commits},
 }
 
 @misc{katas-liveness-beat-younger-than-the-bound-is-fresh-and-an-older-one-is-not,

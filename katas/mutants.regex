@@ -120,10 +120,9 @@ src/mikemol/katas/pulse.py|pulse-empty-section|\*\(shown or \[NONE_SHOWN\]\)|*sh
 src/mikemol/katas/pulse.py|pulse-ranking-uncut|\[:RANK_ROWS\],|[:1],|def=pulse
 
 # W877: a tick closes in order and releases the lock to the holder; the flush runs before the unlock.
-src/mikemol/katas/hosttick.py|end-skips-the-flush|    flush\(\)|    pass|def=end
 src/mikemol/katas/hosttick.py|end-always-passes-next|if closing\.next_step:|if True:|def=end
 src/mikemol/katas/hosttick.py|end-arms-without-a-job-file|if job is not None and job\.exists\(\):|if job is not None:|def=end
-src/mikemol/katas/hosttick.py|end-unlocks-the-wrong-holder|"--unlock", queue\.holder|"--unlock", "nobody"|def=end
+src/mikemol/katas/hosttick.py|end-unlocks-the-wrong-holder|"--unlock", queue\.holder|"--unlock", "nobody"|def=close
 
 # W878: the policy file. A blank value is a gap, an optional list defaults to nothing, XDG wins.
 src/mikemol/katas/policy.py|blank-value-accepted| or not value\.strip\(\)||def=_text
@@ -166,6 +165,11 @@ src/mikemol/katas/hosttick.py|gate-drops-the-blocker|args \+= \["--blocked-by", 
 src/mikemol/katas/hosttick.py|gate-drops-the-reason|args \+= \["--reason", reason\]|pass|def=gate
 src/mikemol/katas/cli.py|tick-end-closes-through-a-refusal|if status != 0:|if False:|def=_tick
 src/mikemol/katas/cli.py|tick-end-forgets-the-named-block|if named and note:|if False:|def=_tick
+src/mikemol/katas/hosttick.py|close-releases-nothing|return _call\(queue, "--unlock", queue\.holder\)|return ""|def=close
+src/mikemol/katas/hosttick.py|end-leaves-the-lock-held|lines\.append\(close\(queue\)\)|pass|def=end
+src/mikemol/katas/cli.py|close-verb-releases-nothing|ctx\.say\(hosttick\.close\(_queue\(ctx\)\)\)|ctx.say("")|def=_close
+src/mikemol/katas/cli.py|close-verb-flushes-the-fleet|ctx\.say\(hosttick\.close\(_queue\(ctx\)\)\)|ctx.say(str(fleet.flush(ctx.fleet(), ctx.policy.commit_tool)) + hosttick.close(_queue(ctx)))|def=_close
+src/mikemol/katas/cli.py|tick-end-flushes-again|for line in hosttick\.end\(_queue\(ctx\), closing\):|for line in [*fleet.flush(ctx.fleet(), ctx.policy.commit_tool), *hosttick.end(_queue(ctx), closing)]:|def=_tick
 # The commit verb runs the repo's own pinned tool; the lock is judged against the table it is given.
 src/mikemol/katas/cli.py|commit-ignores-the-pin|        tool = fleet\.pinned_commit\(ctx\.fleet\(\), ctx\.args\[0\], tool\)|        pass|def=_commit
 src/mikemol/katas/fleet.py|in-flight-ignores-the-given-proc|    return liveness\.lock_is_live\(fleet\.root / repo / "\.git", proc\)|    return liveness.lock_is_live(fleet.root / repo / ".git")|def=in_flight

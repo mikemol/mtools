@@ -232,11 +232,22 @@ def _tick(ctx: Context) -> int:
     if named and note:
         note = f"{note} [closed on a named block: {named}]"
     closing = hosttick.Closing(ctx.today, note, given.get("--next", ""), ctx.policy.job_file)
-    host = ctx.fleet()
-    for line in hosttick.end(
-        _queue(ctx), closing, lambda: fleet.flush(host, ctx.policy.commit_tool)
-    ):
+    for line in hosttick.end(_queue(ctx), closing):
         ctx.say(line)
+    return 0
+
+
+def _close(ctx: Context) -> int:
+    """Release the host queue's tick lock and commit nothing in any repo (W2164 (a)).
+
+    ⚑ THE FLUSH IS NOT HERE (github:R132 delta 3): releasing the lock once flushed the fleet's queue
+    files, which started commits in repos with a live session. `flush` is its own verb.
+
+    Returns:
+        0.
+
+    """
+    ctx.say(hosttick.close(_queue(ctx)))
     return 0
 
 
@@ -268,6 +279,7 @@ COMMANDS: dict[str, Callable[[Context], int]] = {
     "precommit": _precommit,
     "bazelize": _bazelize,
     "tick": _tick,
+    "close": _close,
     "commit": _commit,
 }
 """The subcommands this CLI runs itself."""

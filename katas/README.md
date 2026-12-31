@@ -10,8 +10,13 @@ it calls those tools (`mikemol-commit`, `mikemol-pycheck --census`, `mikemol-pat
 --gate-red`) for the rest.
 
 `mikemol-katas [--policy FILE] SUBCOMMAND ...` has the host katas' subcommand names:
-`status | pulse | flush | probe | archive | precommit | bazelize | tick | commit`. The ones an mtools
-tool now does (`wp gate typing mypy ship visit`) print the exact command to run instead and exit 2.
+`status | pulse | flush | probe | archive | precommit | bazelize | tick | close | commit`. The ones an
+mtools tool now does (`wp gate typing mypy ship visit`) print the exact command to run instead and
+exit 2.
+
+`close` releases the host queue's tick lock and commits nothing in any repo; `tick end` records its
+note and releases the lock, and commits nothing either. Only `flush` starts queue commits, by
+name (github:R132, W2164 (a)).
 
 Every host value (the root, the skip list, the tool paths, the lock holder, the bazel version, the
 standing nemik warnings) is read from a TOML policy file, `~/.config/mikemol/katas.toml` or

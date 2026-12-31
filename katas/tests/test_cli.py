@@ -259,6 +259,62 @@ def test_tick_end_with_a_named_block_closes_and_the_note_carries_it(tmp_path: Pa
     Having(calls).contains("--unlock github-b3")
 
 
+def _dirty_repos(tmp_path: Path) -> list[Path]:
+    """Make two fixture repos whose queue files differ from HEAD.
+
+    Returns:
+        the two repos' directories.
+
+    """
+    repos = [_repo(tmp_path, name) for name in ("alpha", "beta")]
+    for repo in repos:
+        (repo / ".claude" / "paths-forward.json").write_text('{"x": 1}\n', encoding="utf-8")
+    return repos
+
+
+def _commits_in(repo: Path) -> int:
+    """Count the commits a fixture repo holds.
+
+    Returns:
+        the number of commits reachable from HEAD.
+
+    """
+    done = capture(("git", "-C", str(repo), "rev-list", "--count", "HEAD"))
+    return int(done.stdout.strip())
+
+
+def test_close_releases_the_lock_and_commits_nothing_in_any_repo(tmp_path: Path) -> None:
+    """Two repos with dirty queue files: the lock is released and nothing commits (W3407)."""
+    policy_file, record = _setup(tmp_path)
+    repos = _dirty_repos(tmp_path)
+    status, _text = _run(policy_file, "close")
+    calls = record.read_text(encoding="utf-8")
+    That(status).equals(0)
+    Having(calls).contains("--unlock github-b3")
+    Having(calls).lacks("commit ")
+    holds(not (tmp_path / "logs").exists() or not list((tmp_path / "logs").rglob("*")))
+    That([_commits_in(repo) for repo in repos]).equals([1, 1])
+
+
+def test_tick_end_no_longer_flushes_the_repos(tmp_path: Path) -> None:
+    """Releasing the tick lock starts no commit: the flush is its own verb (github:R132, W3407)."""
+    policy_file, record = _setup(tmp_path)
+    _dirty_repos(tmp_path)
+    status, _text = _run(policy_file, "tick", "end", "--note", "did it")
+    That(status).equals(0)
+    Having(record.read_text(encoding="utf-8")).lacks("commit ")
+    holds(not (tmp_path / "logs").exists() or not list((tmp_path / "logs").rglob("*")))
+
+
+def test_flush_remains_the_verb_that_starts_the_commits(tmp_path: Path) -> None:
+    """The dirty repos are started by `flush` and only by it, so the split loses no function."""
+    policy_file, _record = _setup(tmp_path)
+    _dirty_repos(tmp_path)
+    status, text = _run(policy_file, "flush")
+    That(status).equals(0)
+    Having(text).lacks("nothing to start")
+
+
 def test_tick_without_begin_or_end_is_a_usage_error(tmp_path: Path) -> None:
     """Neither word is not a default."""
     policy_file, _ = _setup(tmp_path)
