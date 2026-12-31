@@ -23,7 +23,12 @@ src/mikemol/otlp/metriccmd.py|complete-url-ignored|    return url or base\.rstri
 src/mikemol/otlp/cli.py|standard-variables-ignored|    if standard:|    if False:|def=_metrics_where
 src/mikemol/otlp/cli.py|logs-standard-endpoint-ignored|    standard = endpoints\.otel_url\("logs", environ\)|    standard = None|def=_destination
 src/mikemol/otlp/cli.py|traces-standard-endpoint-ignored|    standard = "" if given else endpoints\.otel_url\("traces", environ\) or ""|    standard = ""|def=_trace
-src/mikemol/otlp/cli.py|unsupported-protocol-sends-anyway|    if refused:|    if False:|def=main
-src/mikemol/otlp/cli.py|general-protocol-beats-the-signals-own|    if not env\.get\(name\):|    if True:|def=_protocol_refusal
+src/mikemol/otlp/cli.py|unsupported-protocol-sends-anyway|    if isinstance\(first, Refusal\):|    if False:|def=_gates
+src/mikemol/otlp/cli.py|refusal-ignored-by-main|    if isinstance\(gated, Refusal\):|    if False:|def=main
+src/mikemol/otlp/cli.py|general-protocol-beats-the-signals-own|    if not env\.get\(name\):|    if True:|def=_protocol_gate
 src/mikemol/otlp/tracecmd.py|span-posted-to-the-base-not-the-url|    target = req\.url or base \+ sender\.TRACES_PATH|    target = base + sender.TRACES_PATH|def=run
 src/mikemol/otlp/tracecmd.py|readback-without-a-base-sends-first|    if req\.readback and not base:|    if False:|def=run
+src/mikemol/otlp/endpoints.py|service-name-variable-ignored|    if named:|    if False:|def=resource_identity
+src/mikemol/otlp/endpoints.py|attribute-values-not-decoded|pairs\[key\.strip\(\)\] = unquote\(value\.strip\(\)\)|pairs[key.strip()] = value.strip()|def=resource_identity
+src/mikemol/otlp/cli.py|environment-beats-the-flag|_text\(opts, field\) or standard\.get\(field, ""\)|standard.get(field, "") or _text(opts, field)|def=_speaker_gate
+src/mikemol/otlp/cli.py|unnamed-speaker-sent-anyway|            return Refusal\(f"mikemol-otlp: need --\{field\} or \{variable\}"\)|            return Proceed(opts)|def=_speaker_gate

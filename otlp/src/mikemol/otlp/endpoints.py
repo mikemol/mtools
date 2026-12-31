@@ -13,12 +13,18 @@ the two together.
 """
 
 from collections.abc import Mapping
+from urllib.parse import unquote
 
 from mikemol.endpoints.resolve import ENV, base_url
 
-__all__ = ["ENV", "base_url", "otel_url", "url_for"]
+__all__ = ["ENV", "base_url", "otel_url", "resource_identity", "url_for"]
 
 _SIGNAL_PATHS = {"metrics": "/v1/metrics", "logs": "/v1/logs", "traces": "/v1/traces"}
+_IDENTITY = {
+    "service": "service.name",
+    "namespace": "service.namespace",
+    "version": "service.version",
+}
 
 
 def url_for(name: str, path: str, environ: Mapping[str, str]) -> str | None:
@@ -51,3 +57,28 @@ def otel_url(signal: str, environ: Mapping[str, str]) -> str | None:
         return specific
     general = environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "").strip()
     return general.rstrip("/") + _SIGNAL_PATHS[signal] if general else None
+
+
+def resource_identity(environ: Mapping[str, str]) -> dict[str, str]:
+    """Read the standard resource variables into this tool's three resource fields (W1960).
+
+    ⚑ `OTEL_SERVICE_NAME` BEATS `service.name` IN `OTEL_RESOURCE_ATTRIBUTES`, as the specification
+    orders them. The attributes are comma-separated `key=value` pairs whose values are
+    percent-decoded; a pair with no `=` or no key is skipped, as the specification discards an
+    invalid pair. Only the service's name, namespace and version are read: the resource this tool
+    sends has no other slot, and `host.name` is always the machine's own. A flag still wins over
+    all of it, which the caller decides.
+
+    Returns:
+        `service`, `namespace` and `version`, each present only when set to something.
+
+    """
+    pairs: dict[str, str] = {}
+    for part in environ.get("OTEL_RESOURCE_ATTRIBUTES", "").split(","):
+        key, found, value = part.partition("=")
+        if found and key.strip():
+            pairs[key.strip()] = unquote(value.strip())
+    named = environ.get("OTEL_SERVICE_NAME", "").strip()
+    if named:
+        pairs["service.name"] = named
+    return {field: pairs[key] for field, key in _IDENTITY.items() if pairs.get(key)}

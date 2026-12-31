@@ -215,3 +215,50 @@ def test_an_unreachable_endpoint_is_exit_one_naming_the_reason_and_the_count_sen
     code = cli.main(["log", "--service", "s", "--namespace", "n", "--url", url], io.StringIO("x\n"))
     That(code).equals(_FAILED)
     Having(capsys.readouterr().err).contains("0 sent before it")
+
+
+def _speaker(body: bytes) -> dict[str, str]:
+    # The service.* resource attributes of one sent log request, by key.
+    doc = MessageToDict(ExportLogsServiceRequest.FromString(body))
+    resource = cast("Doc", cast("list[Doc]", doc["resourceLogs"])[0]["resource"])
+    pairs = cast("list[Doc]", resource["attributes"])
+    return {
+        str(a["key"]): str(cast("Doc", a["value"])["stringValue"])
+        for a in pairs
+        if str(a["key"]).startswith("service.")
+    }
+
+
+def test_the_standard_resource_variables_fill_the_speaker_and_a_flag_wins(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """W1960: the standard variables name who speaks, and each flag beats them."""
+    monkeypatch.delenv(cli.URL_ENV, raising=False)
+    monkeypatch.setenv("OTEL_SERVICE_NAME", "from-env")
+    monkeypatch.setenv("OTEL_RESOURCE_ATTRIBUTES", "service.namespace=repo%2Fx,service.version=v9")
+    with _endpoint() as (url, bodies):
+        That(cli.main(["log", "--url", url], io.StringIO("a\n"))).equals(cli.EXIT_SENT)
+        flagged = ["log", "--url", url, "--service", "flag", "--namespace", "flagns"]
+        That(cli.main(flagged, io.StringIO("b\n"))).equals(cli.EXIT_SENT)
+    first, second = (_speaker(b) for b in bodies)
+    That(first).equals(
+        {"service.name": "from-env", "service.namespace": "repo/x", "service.version": "v9"}
+    )
+    That(second).equals(
+        {"service.name": "flag", "service.namespace": "flagns", "service.version": "v9"}
+    )
+
+
+def test_no_flag_and_no_standard_variable_is_a_usage_refusal_naming_both(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W1960: a missing service or namespace names the flag and the variable; nothing is sent."""
+    for name in ("OTEL_SERVICE_NAME", "OTEL_RESOURCE_ATTRIBUTES"):
+        monkeypatch.delenv(name, raising=False)
+    with _endpoint() as (url, bodies):
+        That(cli.main(["log", "--url", url, "--namespace", "n"], io.StringIO("x\n"))).equals(_USAGE)
+        That(cli.main(["log", "--url", url, "--service", "s"], io.StringIO("x\n"))).equals(_USAGE)
+    err = capsys.readouterr().err
+    Having(err).contains("need --service or OTEL_SERVICE_NAME")
+    Having(err).contains("need --namespace or service.namespace in OTEL_RESOURCE_ATTRIBUTES")
+    That(bodies).equals([])

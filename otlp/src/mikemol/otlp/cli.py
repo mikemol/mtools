@@ -35,6 +35,7 @@ import secrets
 import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from typing import TextIO, cast
 
 from mikemol.otlp import (
@@ -63,9 +64,29 @@ PROTOCOL = "http/protobuf"
 # ⚑ THE VERBS THAT EXPORT, BY THE SIGNAL THE STANDARD VARIABLES NAME (W1960); a query sends no
 # telemetry, so an exporter setting does not stop it.
 _SIGNALS = {"log": "LOGS", "metric": "METRICS", "metrics": "METRICS", "trace": "TRACES"}
+# ⚑ WHAT NAMES THE SPEAKER WHEN A FLAG DOES NOT (W1960), spelled for the refusal that says so.
+_FIELDS = ("service", "namespace", "version")
+_IDENTITY_VARIABLES = {
+    "service": "OTEL_SERVICE_NAME",
+    "namespace": "service.namespace in OTEL_RESOURCE_ATTRIBUTES",
+}
 
 
-def _protocol_refusal(verb: str, env: Mapping[str, str]) -> str:
+@dataclass(frozen=True, slots=True)
+class Refusal:
+    """A usage refusal: the exporter will not go ahead, and `why` is what stderr says."""
+
+    why: str
+
+
+@dataclass(frozen=True, slots=True)
+class Proceed:
+    """The exporter may go ahead with `opts`, resolved from the flags and the environment."""
+
+    opts: dict[str, object]
+
+
+def _protocol_gate(opts: dict[str, object], env: Mapping[str, str]) -> Refusal | Proceed:
     """Refuse a standard protocol setting this exporter cannot honour.
 
     ⚑ THE SIGNAL'S OWN VARIABLE OVERRIDES THE GENERAL ONE, as the OTel specification orders them.
@@ -73,20 +94,56 @@ def _protocol_refusal(verb: str, env: Mapping[str, str]) -> str:
     something else, and the caller would believe the variable had been obeyed.
 
     Returns:
-        the refusal naming the variable and its value; empty for a verb that exports nothing, an
-        unset variable or `http/protobuf`.
+        a Refusal naming the variable and its value; otherwise Proceed with the options unchanged
+        (a verb that exports nothing, an unset variable or `http/protobuf`).
 
     """
-    signal = _SIGNALS.get(verb)
+    signal = _SIGNALS.get(_text(opts, "verb"))
     if signal is None:
-        return ""
+        return Proceed(opts)
     name = f"OTEL_EXPORTER_OTLP_{signal}_PROTOCOL"
     if not env.get(name):
         name = "OTEL_EXPORTER_OTLP_PROTOCOL"
     value = env.get(name, "")
     if value in {"", PROTOCOL}:
-        return ""
-    return f"mikemol-otlp: {name}={value}: only {PROTOCOL} is sent"
+        return Proceed(opts)
+    return Refusal(f"mikemol-otlp: {name}={value}: only {PROTOCOL} is sent")
+
+
+def _speaker_gate(opts: dict[str, object], env: Mapping[str, str]) -> Refusal | Proceed:
+    """Name the speaker from a flag, else from the standard variables (W1960).
+
+    ⚑ A FLAG WINS OVER THE ENVIRONMENT, as it does for the endpoint: `OTEL_SERVICE_NAME` and the
+    `service.*` pairs of `OTEL_RESOURCE_ATTRIBUTES` only fill what `--service`, `--namespace` and
+    `--version` left empty. A verb that exports nothing is not asked who is speaking. The options
+    handed in are not written to: the speaker comes back in a new mapping.
+
+    Returns:
+        a Refusal naming the flag and the variable that could have named the speaker; otherwise
+        Proceed with the options and the resolved service, namespace and version.
+
+    """
+    if _text(opts, "verb") not in _SIGNALS:
+        return Proceed(opts)
+    standard = endpoints.resource_identity(env)
+    named = {field: _text(opts, field) or standard.get(field, "") for field in _FIELDS}
+    for field, variable in _IDENTITY_VARIABLES.items():
+        if not named[field]:
+            return Refusal(f"mikemol-otlp: need --{field} or {variable}")
+    return Proceed({**opts, **named})
+
+
+def _gates(opts: dict[str, object], env: Mapping[str, str]) -> Refusal | Proceed:
+    """Run the protocol gate, then the speaker gate on what it let through.
+
+    Returns:
+        the first Refusal, or the Proceed of the speaker gate.
+
+    """
+    first = _protocol_gate(opts, env)
+    if isinstance(first, Refusal):
+        return first
+    return _speaker_gate(first.opts, env)
 
 
 def _add_query_traces(verbs: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
@@ -116,15 +173,29 @@ def _parser() -> argparse.ArgumentParser:
     verbs = parser.add_subparsers(dest="verb", required=True)
     log = verbs.add_parser("log", help="send each stdin line as an OTLP log record")
     log.add_argument("--url", help=f"the logs endpoint URL (default: ${URL_ENV})")
-    log.add_argument("--service", required=True, help="service.name")
-    log.add_argument("--namespace", required=True, help="service.namespace, the owning repo")
+    log.add_argument("--service", default="", help="service.name (default: $OTEL_SERVICE_NAME)")
+    log.add_argument(
+        "--namespace",
+        default="",
+        help=(
+            "service.namespace, the owning repo "
+            "(default: service.namespace in $OTEL_RESOURCE_ATTRIBUTES)"
+        ),
+    )
     log.add_argument("--version", default="", help="service.version, the commit it runs")
     log.add_argument("--severity", default="INFO", choices=_LEVELS)
     log.add_argument("--field", action="append", metavar="KEY=VALUE")
     trace = verbs.add_parser("trace", help="send one span and optionally read it back")
     trace.add_argument("--url", help=f"the traces base URL (default: ${endpoints.ENV} name)")
-    trace.add_argument("--service", required=True, help="service.name")
-    trace.add_argument("--namespace", required=True, help="service.namespace, the owning repo")
+    trace.add_argument("--service", default="", help="service.name (default: $OTEL_SERVICE_NAME)")
+    trace.add_argument(
+        "--namespace",
+        default="",
+        help=(
+            "service.namespace, the owning repo "
+            "(default: service.namespace in $OTEL_RESOURCE_ATTRIBUTES)"
+        ),
+    )
     trace.add_argument("--version", default="", help="service.version, the commit it runs")
     trace.add_argument("--name", required=True, help="the span's name")
     trace.add_argument("--status", default="UNSET", choices=("ERROR", "OK", "UNSET"))
@@ -138,8 +209,15 @@ def _parser() -> argparse.ArgumentParser:
     trace.add_argument("--parent-id", dest="parent_id", default="", help="16 hex digits")
     metric = verbs.add_parser("metric", help="send one gauge or up-down sample")
     metric.add_argument("--url", help=f"the metrics base URL (default: ${endpoints.ENV} name)")
-    metric.add_argument("--service", required=True, help="service.name")
-    metric.add_argument("--namespace", required=True, help="service.namespace, the owning repo")
+    metric.add_argument("--service", default="", help="service.name (default: $OTEL_SERVICE_NAME)")
+    metric.add_argument(
+        "--namespace",
+        default="",
+        help=(
+            "service.namespace, the owning repo "
+            "(default: service.namespace in $OTEL_RESOURCE_ATTRIBUTES)"
+        ),
+    )
     metric.add_argument("--version", default="", help="service.version, the commit it runs")
     metric.add_argument("--name", required=True, help="the metric's name")
     metric.add_argument("--value", required=True, type=float, help="the sample's value")
@@ -148,8 +226,15 @@ def _parser() -> argparse.ArgumentParser:
     metric.add_argument("--field", action="append", metavar="KEY=VALUE")
     batch = verbs.add_parser("metrics", help="send stdin JSON lines as gauge samples, one request")
     batch.add_argument("--url", help=f"the metrics base URL (default: ${endpoints.ENV} name)")
-    batch.add_argument("--service", required=True, help="service.name")
-    batch.add_argument("--namespace", required=True, help="service.namespace, the owning repo")
+    batch.add_argument("--service", default="", help="service.name (default: $OTEL_SERVICE_NAME)")
+    batch.add_argument(
+        "--namespace",
+        default="",
+        help=(
+            "service.namespace, the owning repo "
+            "(default: service.namespace in $OTEL_RESOURCE_ATTRIBUTES)"
+        ),
+    )
     batch.add_argument("--version", default="", help="service.version, the commit it runs")
     query = verbs.add_parser("query-metrics", help="run a PromQL query, print JSON lines")
     query.add_argument("promql", help="the PromQL expression")
@@ -373,10 +458,11 @@ def main(argv: Sequence[str] | None = None, stdin: TextIO | None = None) -> int:
     warning = staleness.notice()
     if warning:
         sys.stderr.write(f"{warning}\n")
-    refused = _protocol_refusal(_text(opts, "verb"), os.environ)
-    if refused:
-        sys.stderr.write(f"{refused}\n")
+    gated = _gates(opts, os.environ)
+    if isinstance(gated, Refusal):
+        sys.stderr.write(f"{gated.why}\n")
         return EXIT_USAGE
+    opts = gated.opts
     handler = _VERBS.get(_text(opts, "verb"))
     if handler is not None:
         return handler(opts, os.environ)

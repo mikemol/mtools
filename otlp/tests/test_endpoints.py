@@ -72,3 +72,28 @@ def test_unset_or_blank_standard_variables_say_none() -> None:
     That(endpoints.otel_url("metrics", {})).is_same(None)
     blank = {"OTEL_EXPORTER_OTLP_METRICS_ENDPOINT": "  ", "OTEL_EXPORTER_OTLP_ENDPOINT": ""}
     That(endpoints.otel_url("metrics", blank)).is_same(None)
+
+
+def test_the_service_name_variable_beats_the_attribute_and_values_are_percent_decoded() -> None:
+    """W1960: OTEL_SERVICE_NAME outranks service.name; values are decoded and trimmed."""
+    env = {
+        "OTEL_SERVICE_NAME": "named",
+        "OTEL_RESOURCE_ATTRIBUTES": (
+            "service.name=attr, service.namespace=a%2Fb ,service.version=1,x=y"
+        ),
+    }
+    That(endpoints.resource_identity(env)).equals(
+        {"service": "named", "namespace": "a/b", "version": "1"}
+    )
+    attributes_only = {"OTEL_RESOURCE_ATTRIBUTES": env["OTEL_RESOURCE_ATTRIBUTES"]}
+    That(endpoints.resource_identity(attributes_only)["service"]).equals("attr")
+
+
+def test_unset_blank_or_malformed_resource_variables_name_nobody() -> None:
+    """W1960: no variable, blank ones and pairs with no `=` or key or value give nothing."""
+    That(endpoints.resource_identity({})).equals({})
+    blank = {
+        "OTEL_SERVICE_NAME": "  ",
+        "OTEL_RESOURCE_ATTRIBUTES": "noequals,=novalue,service.name=,",
+    }
+    That(endpoints.resource_identity(blank)).equals({})

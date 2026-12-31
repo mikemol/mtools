@@ -615,3 +615,31 @@
   claim  = {W1960: trace, metric and metrics each honour their own signal's variable.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_every_exporting_verb_refuses_its_own_signals_protocol_setting},
 }
+
+@misc{otlp-cli-standard-resource-variables-fill-the-speaker-and-a-flag-wins,
+  section = {cli},
+  title  = {W1960: the standard variables name who speaks, and each flag beats them},
+  claim  = {W1960: the standard variables name who speaks, and each flag beats them.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_the_standard_resource_variables_fill_the_speaker_and_a_flag_wins},
+}
+
+@misc{otlp-cli-no-flag-and-no-standard-variable-is-a-usage-refusal-naming-both,
+  section = {cli},
+  title  = {W1960: a missing service or namespace names the flag and the variable; nothing is sent},
+  claim  = {W1960: a missing service or namespace names the flag and the variable; nothing is sent.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_no_flag_and_no_standard_variable_is_a_usage_refusal_naming_both},
+}
+
+@misc{otlp-endpoints-service-name-variable-beats-the-attribute-and-values-are-percent-decoded,
+  section = {endpoints},
+  title  = {W1960: OTEL_SERVICE_NAME outranks service.name; values are decoded and trimmed},
+  claim  = {W1960: OTEL_SERVICE_NAME outranks service.name; values are decoded and trimmed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_endpoints.py -k test_the_service_name_variable_beats_the_attribute_and_values_are_percent_decoded},
+}
+
+@misc{otlp-endpoints-unset-blank-or-malformed-resource-variables-name-nobody,
+  section = {endpoints},
+  title  = {W1960: no variable, blank ones and pairs with no `=` or key or value give nothing},
+  claim  = {W1960: no variable, blank ones and pairs with no `=` or key or value give nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_endpoints.py -k test_unset_blank_or_malformed_resource_variables_name_nobody},
+}

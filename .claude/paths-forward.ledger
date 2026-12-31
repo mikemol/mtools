@@ -14395,3 +14395,29 @@
 2026-12-30T23:15:55Z  status W4833 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-31T00:12:19Z  interrupt W5008 minted    -         "The pre-submit judges the atoms too: rules_py and each check_* atom has its own mypy.ini and no dist, so predgate and pairing never read it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4999
 2026-12-31T00:44:14Z  interrupt W5009 minted    -         "A root //:one_seam test judges the one-seam baseline against the sources in the gate, failing on a new site or a stale line"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4895
+2026-12-31T01:47:49Z  status W3375 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T01:48:11Z  status W4833 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T01:48:41Z  status W1960 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T01:49:40Z  status W3382 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T01:55:11Z  status W3956 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T01:56:46Z  interrupt W5010 minted    -         "counted() refuses or skips a JSON ratchet file's string-valued documentation key that is not the reserved underscore key, so a paid ratchet owes no fall"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4923
+2026-12-31T01:57:15Z  interrupt W5011 minted    -         "Surface a peer cut that has waited for review past a learned bound with no host review record, as W3929 did, at tick-open"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W561
+2026-12-31T01:57:31Z  interrupt W5012 minted    -         "A conservative shell finder for process starts: docker, podman, nerdctl, buildah, buildctl, cmake and bare bazel at command position, UNREAD for the rest"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3357
+2026-12-31T02:14:31Z  interrupt W5013 minted    -         "Ship standing-stop, debtplan and buildlog as console scripts in the pinned install, and have the standing hooks read the pinned policy, not a checkout"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W560
+2026-12-31T02:20:36Z  interrupt W5014 minted    -         "mikemol-hook-nemik-check sometimes prints that mikemol-fence is not named by MIKEMOL_FENCE and not on PATH though the hook command sets it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W560
+2026-12-31T02:36:19Z  status W1960 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T02:44:34Z  interrupt W5015 minted    -         "otlp's cli parses the argparse Namespace once into typed per-verb options, so the handlers and Proceed carry fields, not dict of object"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1960
+2026-12-31T02:45:36Z  status W3383 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T03:04:42Z  status W4812 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T03:04:42Z  status W4817 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T03:05:16Z  status W4812 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T03:10:00Z  status W3384 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T03:21:50Z  interrupt W5016 minted    -         "Five changed files have no bazel target: each is declared an input of the check that reads it, or shown read by nothing"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T03:22:29Z  interrupt W5017 minted    -         "A hooks source change fans out to 2213 per-site mutant targets: name the shared modules every site stages and atomize them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2032
+2026-12-31T03:28:13Z  interrupt W5018 minted    -         "No bazel check reads a dist's pyproject dependencies against what its source imports, so a dropped runtime edge passes every corpus target"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4820
+2026-12-31T03:31:25Z  status W3385 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T03:38:45Z  status W4894 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T03:39:00Z  status W4895 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T03:43:42Z  interrupt W5019 minted    -         "stackbuildfiles refuses quoted .py names in a docstring example and in a pinned engine's file list, so gate.bzl cannot be frozen"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3929
+2026-12-31T03:45:21Z  status W3929 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T03:54:19Z  interrupt W5020 minted    -         "Retro: off-round stack W4820, W5009 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4820
