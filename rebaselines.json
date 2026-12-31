@@ -13,6 +13,13 @@
       "new": 128,
       "reason": "operator: the 128 cards parked behind W1667 are modeled as a ratchet so the backlog has a number that must fall; a birth at the true count, each card paid by a manifest and a release (W1667)",
       "warrant": "596b66c6-99e0-40d1-921b-495a10fb0c65:465723"
+    },
+    {
+      "ratchet": ".claude/one-seam-baseline.txt",
+      "old": 0,
+      "new": 26,
+      "reason": "operator: new classes of debt start at their current count, and then count down; the 26 python files outside the two seams that execute a program, counted by oneseam.offenders on the parent tree; the W4661 ruling is the cause of the class (W4894)",
+      "warrant": "695f3e0a-d36f-4080-9c67-7548978cd99e:632438"
     }
   ]
 }

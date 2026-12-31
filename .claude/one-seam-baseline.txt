@@ -1,0 +1,33 @@
+# One-seam baseline (W4894): the python files that execute a program outside the two seams
+# (hooks runproc.py and procrun proc.py), one path per line, each line one entry of debt.
+# Census: mikemol.hooks.oneseam.offenders over every tracked python file of the tree this
+# change is parented on (26 files), reproducible by running it there.
+# A file with no line here holds zero: a new file that brings a site is refused by the
+# lander, never added here. W4820 pays the files down, one dist per entry; a line whose site
+# is gone is refused as stale, so the number can only fall.
+buildtel/src/mikemol/buildtel/proc.py
+check_mutants/mutate_runner.py
+check_mutants/test_mutate_runner.py
+check_ratchet/refusal_check.py
+check_ruff/selector_check.py
+check_ruff/suppression_check.py
+corpus/src/mikemol/corpus/codoncensus.py
+corpus/src/mikemol/corpus/suite_discovery.py
+fence/src/mikemol/fence/core.py
+fence/src/mikemol/fence/guard_cli.py
+fence/src/mikemol/fence/membudget_cli.py
+fence/tests/test_claims.py
+fence/tests/test_membudget_cli.py
+hooks/tests/test_commit_waiter.py
+hooks/tests/test_worktreereap_remove.py
+importdag/src/mikemol/importdag/childproc.py
+mdstruct/src/mikemol/mdstruct/pandoc.py
+memres/src/mikemol/memres/cpuweight.py
+pathsforward/src/mikemol/pathsforward/landed.py
+pathsforward/src/mikemol/pathsforward/opa_eval.py
+pathsforward/src/mikemol/pathsforward/refusal_record.py
+pathsforward/src/mikemol/pathsforward/tickhooks.py
+pathsforward/src/mikemol/pathsforward/warrant.py
+rules_py/engine_stage_main.py
+rules_py/paperkit_gate_main.py
+rules_py/venv_check.py
