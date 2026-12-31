@@ -608,3 +608,10 @@
   claim  = {W1960: the refusal names the variable; a signal's own setting overrides the general one.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_protocol_other_than_http_protobuf_is_refused_before_anything_is_sent},
 }
+
+@misc{otlp-cli-every-exporting-verb-refuses-its-own-signals-protocol-setting,
+  section = {cli},
+  title  = {W1960: trace, metric and metrics each honour their own signal's variable},
+  claim  = {W1960: trace, metric and metrics each honour their own signal's variable.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_every_exporting_verb_refuses_its_own_signals_protocol_setting},
+}
