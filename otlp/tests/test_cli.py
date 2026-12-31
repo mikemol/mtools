@@ -158,6 +158,29 @@ def test_the_named_endpoint_resolves_through_the_hosts_file_and_the_full_url_sti
         That(len(bodies)).equals(_TWO)
 
 
+def test_a_protocol_other_than_http_protobuf_is_refused_before_anything_is_sent(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W1960: the refusal names the variable; the signal's own variable overrides the general one."""
+    for name in ("OTEL_EXPORTER_OTLP_PROTOCOL", "OTEL_EXPORTER_OTLP_LOGS_PROTOCOL"):
+        monkeypatch.delenv(name, raising=False)
+    with _endpoint() as (url, bodies):
+        argv = ["log", "--service", "s", "--namespace", "n", "--url", url]
+        monkeypatch.setenv("OTEL_EXPORTER_OTLP_PROTOCOL", "grpc")
+        assert cli.main(argv, io.StringIO("x\n")) == cli.EXIT_USAGE
+        assert bodies == []
+        assert "OTEL_EXPORTER_OTLP_PROTOCOL=grpc" in capsys.readouterr().err
+
+        monkeypatch.setenv("OTEL_EXPORTER_OTLP_LOGS_PROTOCOL", "http/protobuf")
+        assert cli.main(argv, io.StringIO("the signal's own wins\n")) == cli.EXIT_SENT
+
+        monkeypatch.setenv("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf")
+        monkeypatch.setenv("OTEL_EXPORTER_OTLP_LOGS_PROTOCOL", "http/json")
+        assert cli.main(argv, io.StringIO("x\n")) == cli.EXIT_USAGE
+        assert "OTEL_EXPORTER_OTLP_LOGS_PROTOCOL=http/json" in capsys.readouterr().err
+    assert len(bodies) == 1
+
+
 def test_an_unreachable_endpoint_is_exit_one_naming_the_reason_and_the_count_sent(
     capsys: pytest.CaptureFixture[str],
 ) -> None:

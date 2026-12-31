@@ -59,6 +59,34 @@ EXIT_USAGE = 2
 _NS_PER_US = 1000
 _DAY_US = 86_400_000_000
 _LEVELS = ("ERROR", "INFO", "WARN")
+PROTOCOL = "http/protobuf"
+# ⚑ THE VERBS THAT EXPORT, BY THE SIGNAL THE STANDARD VARIABLES NAME (W1960); a query sends no
+# telemetry, so an exporter setting does not stop it.
+_SIGNALS = {"log": "LOGS", "metric": "METRICS", "metrics": "METRICS", "trace": "TRACES"}
+
+
+def _protocol_refusal(verb: str, env: Mapping[str, str]) -> str:
+    """Refuse a standard protocol setting this exporter cannot honour.
+
+    ⚑ THE SIGNAL'S OWN VARIABLE OVERRIDES THE GENERAL ONE, as the OTel specification orders them.
+    A setting of `grpc` that was ignored would send protobuf over HTTP to a port that expects
+    something else, and the caller would believe the variable had been obeyed.
+
+    Returns:
+        the refusal naming the variable and its value; empty for a verb that exports nothing, an
+        unset variable or `http/protobuf`.
+
+    """
+    signal = _SIGNALS.get(verb)
+    if signal is None:
+        return ""
+    name = f"OTEL_EXPORTER_OTLP_{signal}_PROTOCOL"
+    if not env.get(name):
+        name = "OTEL_EXPORTER_OTLP_PROTOCOL"
+    value = env.get(name, "")
+    if value in {"", PROTOCOL}:
+        return ""
+    return f"mikemol-otlp: {name}={value}: only {PROTOCOL} is sent"
 
 
 def _add_query_traces(verbs: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
@@ -345,6 +373,10 @@ def main(argv: Sequence[str] | None = None, stdin: TextIO | None = None) -> int:
     warning = staleness.notice()
     if warning:
         sys.stderr.write(f"{warning}\n")
+    refused = _protocol_refusal(_text(opts, "verb"), os.environ)
+    if refused:
+        sys.stderr.write(f"{refused}\n")
+        return EXIT_USAGE
     handler = _VERBS.get(_text(opts, "verb"))
     if handler is not None:
         return handler(opts, os.environ)
