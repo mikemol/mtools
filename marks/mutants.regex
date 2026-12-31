@@ -99,12 +99,14 @@ src/mikemol/marks/lease.py|a-cut-scan-says-there-is-no-word-at-all|if cut else "
 src/mikemol/marks/lease.py|a-repo-with-no-marks-ref-is-read-as-having-a-word|    if isinstance\(read, reader\.NoMarks\):|    if False:|def=check
 src/mikemol/marks/lease.py|an-unparsed-mark-after-the-word-is-read-as-no-run|        if isinstance\(mark, reader\.Unparsed\):|        if False:|def=_states
 src/mikemol/marks/lease.py|a-run-mark-of-another-word-counts|mark\.record\.word == word|True|def=_states
-src/mikemol/marks/lease.py|the-oldest-status-wins-over-the-newest|states\[mark\.record\.run\] = mark\.record\.status|states.setdefault(mark.record.run, mark.record.status)|def=_states
-src/mikemol/marks/lease.py|a-run-may-start-again|    if name in states:|    if False:|def=_blocked
-src/mikemol/marks/lease.py|a-later-run-is-admitted-before-the-previous-passed|    if states\.get\(before\) != PASSED:|    if False:|def=_blocked
+src/mikemol/marks/lease.py|the-oldest-status-wins-over-the-newest|states\[mark\.record\.run\] = mark\.record|states.setdefault(mark.record.run, mark.record)|def=_states
+src/mikemol/marks/lease.py|a-run-may-start-again|    if name in states:|    if False:|def=_admission
+src/mikemol/marks/lease.py|a-later-run-is-admitted-before-the-previous-passed|    if found is None or found\.status != PASSED:|    if False:|def=_admission
 src/mikemol/marks/lease.py|a-run-the-word-does-not-name-is-admitted|    if name not in names:|    if False:|def=admit
-src/mikemol/marks/lease.py|a-cut-window-is-read-as-complete|    if isinstance\(read, reader\.Truncated\):|    if False:|def=admit
-src/mikemol/marks/lease.py|an-unreadable-window-is-read-as-no-runs|    if isinstance\(read, reader\.Unreadable |    if isinstance(read, reader.Truncated |def=admit
+src/mikemol/marks/lease.py|a-cut-window-is-read-as-complete|    if isinstance\(read, reader\.Truncated\):|    if False:|def=_window
+src/mikemol/marks/lease.py|an-unreadable-window-is-read-as-no-runs|    if isinstance\(read, reader\.Unreadable |    if isinstance(read, reader.Truncated |def=_window
+src/mikemol/marks/lease.py|a-latest-mark-is-read-from-no-run|    found = states\.get\(name\)|    found = None|def=latest
+src/mikemol/marks/lease.py|a-refused-window-is-read-as-a-mark|    if isinstance\(states, Refused\):|    if False:|def=latest
 src/mikemol/marks/guards.py|a-pgrep-no-match-is-not-clear|    if done\.returncode == NOT_MATCHED:|    if done.returncode != NOT_MATCHED:|def=_bazel
 src/mikemol/marks/guards.py|a-pgrep-match-is-not-held|    if done\.returncode == 0:|    if done.returncode != 0:|def=_bazel
 src/mikemol/marks/guards.py|any-directory-is-a-queue-repository|\(path / QUEUE\)\.is_file\(\)|path.is_dir()|def=_queues
@@ -122,3 +124,18 @@ src/mikemol/marks/guards.py|a-held-guard-is-read-past|    if isinstance\(answer,
 src/mikemol/marks/grant.py|an-empty-draft-is-read-for-its-tip|    if not draft\.entries:|    if False:|def=grant
 src/mikemol/marks/grant.py|a-held-guard-still-writes-the-word|    if isinstance\(taken, guards\.Held\):|    if False:|def=grant
 src/mikemol/marks/grant.py|the-want-reads-the-first-entry-not-the-tip|draft\.entries\[-1\]\.sha|draft.entries[0].sha|def=grant
+src/mikemol/marks/submit.py|a-lease-refusal-is-written-through|    if isinstance\(leased, lease\.Refused\):|    if False:|def=_attempt
+src/mikemol/marks/submit.py|a-held-guard-does-not-stop-the-start|    if isinstance\(taken, guards\.Held\):|    if False:|def=_attempt
+src/mikemol/marks/submit.py|a-refused-admission-does-not-stop-the-start|    if isinstance\(admitted, lease\.Refused\):|    if False:|def=_attempt
+src/mikemol/marks/submit.py|a-started-mark-is-written-as-passed|leased\.commit, ask\.name, began, STARTED\)|leased.commit, ask.name, began, PASSED)|def=_attempt
+src/mikemol/marks/submit.py|a-refusal-is-written-as-a-mark|        if isinstance\(mark, lease\.Refused\):|        if False:|def=start
+src/mikemol/marks/submit.py|a-lost-write-is-reported-as-started|        if isinstance\(written, Written\):|        if True:|def=start
+src/mikemol/marks/submit.py|the-tries-are-one|    for _ in range\(tries\):|    for _ in range(1):|def=start
+src/mikemol/marks/submit.py|the-last-failure-is-not-said|        last = written\.why|        last = ""|def=start
+src/mikemol/marks/submit.py|finish-accepts-any-status|    if status not in \{PASSED, FAILED\}:|    if False:|def=finish
+src/mikemol/marks/submit.py|finish-writes-passed-whatever-the-status|current\.submit, status\)|current.submit, PASSED)|def=finish
+src/mikemol/marks/submit.py|finish-records-no-commits|current\.submit, status\)|(), status)|def=finish
+src/mikemol/marks/submit.py|finish-writes-over-a-run-that-is-not-started|        if isinstance\(current, lease\.Unmarked\) or current\.status != STARTED:|        if False:|def=finish
+src/mikemol/marks/submit.py|finish-tries-once|    for _ in range\(tries\):|    for _ in range(1):|def=finish
+src/mikemol/marks/submit.py|a-lost-finish-is-reported-as-written|        if isinstance\(written, Written\):|        if True:|def=finish
+src/mikemol/marks/submit.py|the-last-finish-failure-is-not-said|        last = written\.why|        last = ""|def=finish

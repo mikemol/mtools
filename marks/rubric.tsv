@@ -9,3 +9,4 @@ reader	Host mark reader
 wake	Host mark wake
 lease	Host mark lease
 guards	Host mark guards
+submit	Host mark submit

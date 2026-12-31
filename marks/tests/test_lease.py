@@ -310,6 +310,40 @@ def test_marks_that_cannot_be_read_refuse_admission_and_a_rewritten_ref_too(
     )
 
 
+def test_the_latest_mark_of_a_run_is_its_newest_or_unmarked_and_another_word_does_not_count(
+    tmp_path: Path,
+) -> None:
+    """W4565: no mark is Unmarked, the newest of a word's marks wins, a rival word's is ignored."""
+    _repo(tmp_path)
+    leased = _leased(tmp_path)
+    none = lease.Unmarked("pre_gate")
+    That(lease.latest(tmp_path, "mtools", leased.commit, "pre_gate")).equals(none)
+    _put(tmp_path, records.RunMark("mtools", _OTHER, "pre_gate", (_SHA,), "passed"))
+    That(lease.latest(tmp_path, "mtools", leased.commit, "pre_gate")).equals(none)
+    for status in ("started", "passed"):
+        _mark_run(tmp_path, leased, "pre_gate", status)
+        found = lease.latest(tmp_path, "mtools", leased.commit, "pre_gate")
+        That(found).equals(records.RunMark("mtools", leased.commit, "pre_gate", (_SHA,), status))
+    That(lease.latest(tmp_path, "mtools", leased.commit, "gate")).equals(lease.Unmarked("gate"))
+
+
+def test_the_latest_mark_of_a_run_refuses_what_admission_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4565: unreadable, cut or unparsed marks are a refusal naming run, never a None."""
+    nowhere = lease.latest(tmp_path, "mtools", _SHA, "pre_gate")
+    Having(instance(nowhere, lease.Refused).why).contains("the marks cannot be read")
+    where = _repo(tmp_path)
+    leased = _leased(tmp_path)
+    planted = _plant(where, "this is not json")
+    unparsed = instance(lease.latest(tmp_path, "mtools", leased.commit, "pre_gate"), lease.Refused)
+    Having(unparsed.why).contains(planted)
+    _put(tmp_path, _ruling())
+    monkeypatch.setattr(lease, "SCAN", _TWO)
+    cut = instance(lease.latest(tmp_path, "mtools", leased.commit, "pre_gate"), lease.Refused)
+    That(cut.field).equals("run")
+
+
 def test_admission_changes_no_ref(tmp_path: Path) -> None:
     """W4565: admit reads; the submit's write of started is what claims the run."""
     where = _repo(tmp_path)

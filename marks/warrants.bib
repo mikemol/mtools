@@ -854,3 +854,117 @@
   claim  = {W4385: under the limit is clear, at it and above it hold, and no sample is no reading.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_the_kine_p99_must_be_strictly_under_the_limit_and_a_missing_sample_holds},
 }
+
+@misc{marks-submit-run-starts-with-one-started-mark-naming-the-word-the-run-and-the-commits,
+  section = {submit},
+  title  = {W4568: every check clear writes started for this word, run and submit, before any bazel},
+  claim  = {W4568: every check clear writes started for this word, run and submit, before any bazel.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_run_starts_with_one_started_mark_naming_the_word_the_run_and_the_commits},
+}
+
+@misc{marks-submit-run-starts-once-and-the-second-start-is-refused-as-already-started,
+  section = {submit},
+  title  = {W4568: the next submit of the same word and run reads started and is refused},
+  claim  = {W4568: the next submit of the same word and run reads started and is refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_run_starts_once_and_the_second_start_is_refused_as_already_started},
+}
+
+@misc{marks-submit-submit-that-is-not-what-the-word-granted-writes-no-mark,
+  section = {submit},
+  title  = {W4568: the lease check refuses first, naming the field, and the marks are unchanged},
+  claim  = {W4568: the lease check refuses first, naming the field, and the marks are unchanged.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_submit_that_is_not_what_the_word_granted_writes_no_mark},
+}
+
+@misc{marks-submit-guard-held-writes-no-mark-and-names-the-guard,
+  section = {submit},
+  title  = {W4568: a bazel process refuses the start as guard bazel_processes},
+  claim  = {W4568: a bazel process refuses the start as guard bazel_processes.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_guard_held_writes_no_mark_and_names_the_guard},
+}
+
+@misc{marks-submit-later-run-waits-for-the-previous-pass-and-finish-writes-the-result,
+  section = {submit},
+  title  = {W4568: gate is refused as previous until pre_gate has passed, then it starts},
+  claim  = {W4568: gate is refused as previous until pre_gate has passed, then it starts.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_later_run_waits_for_the_previous_pass_and_finish_writes_the_result},
+}
+
+@misc{marks-submit-failed-run-leaves-the-word-spent-and-a-status-outside-the-two-is-refused,
+  section = {submit},
+  title  = {W4568: failed does not admit the next run, and finish accepts only passed or failed},
+  claim  = {W4568: failed does not admit the next run, and finish accepts only passed or failed.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_failed_run_leaves_the_word_spent_and_a_status_outside_the_two_is_refused},
+}
+
+@misc{marks-submit-lost-swap-is-read-again-and-written-once-more,
+  section = {submit},
+  title  = {W4568: an unrelated newer mark makes the swap lose; the retry re-reads and lands},
+  claim  = {W4568: an unrelated newer mark makes the swap lose; the retry re-reads and lands.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_lost_swap_is_read_again_and_written_once_more},
+}
+
+@misc{marks-submit-rival-started-that-wins-the-swap-refuses-the-retry,
+  section = {submit},
+  title  = {W4568: the rival's started is read on the retry, so this run is refused, not doubled},
+  claim  = {W4568: the rival's started is read on the retry, so this run is refused, not doubled.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_rival_started_that_wins_the_swap_refuses_the_retry},
+}
+
+@misc{marks-submit-write-that-always-fails-is-tried-a-count-of-times-and-then-refused,
+  section = {submit},
+  title  = {W4568: three attempts, then a refusal saying so and why, never a wait},
+  claim  = {W4568: three attempts, then a refusal saying so and why, never a wait.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_write_that_always_fails_is_tried_a_count_of_times_and_then_refused},
+}
+
+@misc{marks-submit-finish-with-no-start-is-refused-naming-the-run-and-writes-no-mark,
+  section = {submit},
+  title  = {W4568: a run that never started has no newest started mark, so finish refuses it},
+  claim  = {W4568: a run that never started has no newest started mark, so finish refuses it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_finish_with_no_start_is_refused_naming_the_run_and_writes_no_mark},
+}
+
+@misc{marks-submit-second-finish-is-refused-because-the-newest-mark-is-no-longer-started,
+  section = {submit},
+  title  = {W4568: a double finish cannot turn failed into passed, and it names the run},
+  claim  = {W4568: a double finish cannot turn failed into passed, and it names the run.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_second_finish_is_refused_because_the_newest_mark_is_no_longer_started},
+}
+
+@misc{marks-submit-finish-that-loses-the-swap-reads-again-and-writes-once-more,
+  section = {submit},
+  title  = {W4568: an unrelated newer mark makes the passed write lose; the retry lands it},
+  claim  = {W4568: an unrelated newer mark makes the passed write lose; the retry lands it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_finish_that_loses_the_swap_reads_again_and_writes_once_more},
+}
+
+@misc{marks-submit-finish-whose-write-always-fails-is-tried-a-count-of-times-then-refused,
+  section = {submit},
+  title  = {W4568: three attempts, then a refusal naming the run, the status and why, never a wait},
+  claim  = {W4568: three attempts, then a refusal naming the run, the status and why, never a wait.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_a_finish_whose_write_always_fails_is_tried_a_count_of_times_then_refused},
+}
+
+@misc{marks-lease-latest-mark-of-a-run-refuses-what-admission-refuses,
+  section = {lease},
+  title  = {W4565: unreadable, cut or unparsed marks are a refusal naming run, never a None},
+  claim  = {W4565: unreadable, cut or unparsed marks are a refusal naming run, never a None.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_the_latest_mark_of_a_run_refuses_what_admission_refuses},
+}
+
+@misc{marks-submit-finish-records-the-commits-the-started-mark-recorded-not-any-the-caller-names,
+  section = {submit},
+  title  = {W4568: the result mark carries the started mark's commits; a Target has no field for them},
+  claim  = {W4568: the result mark carries the started mark's commits; a Target has no field for
+            them.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_submit.py -k test_finish_records_the_commits_the_started_mark_recorded_not_any_the_caller_names},
+}
+
+@misc{marks-lease-latest-mark-of-a-run-is-its-newest-or-unmarked-and-another-word-does-not-count,
+  section = {lease},
+  title  = {W4565: no mark is Unmarked, the newest of a word's marks wins, a rival word's is ignored},
+  claim  = {W4565: no mark is Unmarked, the newest of a word's marks wins, a rival word's is
+            ignored.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_the_latest_mark_of_a_run_is_its_newest_or_unmarked_and_another_word_does_not_count},
+}

@@ -160,29 +160,45 @@ class Admitted:
     run: str
 
 
-def _states(marks: Sequence[reader.Mark | reader.Unparsed], word: str) -> dict[str, str] | Refused:
-    # Each run of this word with its newest status; marks arrive oldest first, so the last wins.
-    states: dict[str, str] = {}
+def _states(
+    marks: Sequence[reader.Mark | reader.Unparsed], word: str
+) -> dict[str, RunMark] | Refused:
+    # Each run of this word with its newest mark; marks arrive oldest first, so the last wins.
+    states: dict[str, RunMark] = {}
     for mark in marks:
         if isinstance(mark, reader.Unparsed):
             return Refused("run", f"an unparsed mark {mark.commit} after the word may be a run")
         if isinstance(mark.record, RunMark) and mark.record.word == word:
-            states[mark.record.run] = mark.record.status
+            states[mark.record.run] = mark.record
     return states
 
 
-def _blocked(states: dict[str, str], names: Sequence[str], name: str) -> Refused | None:
+def _admission(
+    states: dict[str, RunMark], names: Sequence[str], leased: Leased, name: str
+) -> Admitted | Refused:
     # A run starts once, whatever became of it, and only after the run before it passed.
     if name in states:
-        return Refused("run", f"run {name!r} of this word is already {states[name]}")
+        return Refused("run", f"run {name!r} of this word is already {states[name].status}")
     place = names.index(name)
     if place == 0:
-        return None
+        return Admitted(leased.commit, name)
     before = names[place - 1]
-    if states.get(before) != PASSED:
-        said = states.get(before, "not started")
+    found = states.get(before)
+    if found is None or found.status != PASSED:
+        said = "not started" if found is None else found.status
         return Refused("previous", f"run {before!r} is {said}, not passed")
-    return None
+    return Admitted(leased.commit, name)
+
+
+def _window(root: Path, repo: str, word: str, run: Run) -> dict[str, RunMark] | Refused:
+    # Every run of the word with its newest mark, read after the word's own commit; a window
+    # that is unreadable, cut at the scan or holds an unparsed commit is a refusal, never empty.
+    read = reader.read(root, repo, SCAN, reader.After(word), run=run)
+    if isinstance(read, reader.Unreadable | reader.NoMarks):
+        return Refused("run", f"the marks cannot be read: {read}")
+    if isinstance(read, reader.Truncated):
+        return Refused("run", f"more than {SCAN} marks since the word: read them first")
+    return _states(read.marks, word)
 
 
 def admit(
@@ -199,12 +215,38 @@ def admit(
     names = leased.word.runs
     if name not in names:
         return Refused("run", f"{name!r} is not one of the word's runs {list(names)}")
-    read = reader.read(root, repo, SCAN, reader.After(leased.commit), run=run)
-    if isinstance(read, reader.Unreadable | reader.NoMarks):
-        return Refused("run", f"the marks cannot be read: {read}")
-    if isinstance(read, reader.Truncated):
-        return Refused("run", f"more than {SCAN} marks since the word: read them first")
-    states = _states(read.marks, leased.commit)
+    states = _window(root, repo, leased.commit, run)
     if isinstance(states, Refused):
         return states
-    return _blocked(states, names, name) or Admitted(leased.commit, name)
+    return _admission(states, names, leased, name)
+
+
+@dataclass(frozen=True)
+class Unmarked:
+    """A run of the word has no mark yet.
+
+    Attributes:
+        run: the run's name.
+
+    """
+
+    run: str
+
+
+def latest(
+    root: Path, repo: str, word: str, name: str, run: Run = default_run
+) -> RunMark | Unmarked | Refused:
+    """Read the newest mark of one run of a word.
+
+    Returns:
+        the run's newest `RunMark` (its `status` is `started`, `passed` or `failed`, and its
+        `submit` the commits the run began over), `Unmarked` when the run has no mark, or
+        `Refused` naming `run` when the marks cannot be read, are cut at the scan or hold an
+        unparsed commit.
+
+    """
+    states = _window(root, repo, word, run)
+    if isinstance(states, Refused):
+        return states
+    found = states.get(name)
+    return Unmarked(name) if found is None else found
