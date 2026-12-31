@@ -23745,3 +23745,59 @@
   claim  = {The population is the files ending in .py, in order.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam.py -k test_only_python_paths_are_picked_from_a_tree},
 }
+
+@misc{hooks-stackseam-baselined-site-and-a-seam-pass,
+  section = {stackseam},
+  title  = {The positive control: a seam, a baselined offender and a clean file read as no problem},
+  claim  = {The positive control: a seam, a baselined offender and a clean file read as no problem.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackseam.py -k test_a_baselined_site_and_a_seam_pass},
+}
+
+@misc{hooks-stackseam-new-site-is-refused-by-name,
+  section = {stackseam},
+  title  = {A file outside the seams that starts a process and is not baselined is named},
+  claim  = {A file outside the seams that starts a process and is not baselined is named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackseam.py -k test_a_new_site_is_refused_by_name},
+}
+
+@misc{hooks-stackseam-stale-baseline-line-is-refused-by-name,
+  section = {stackseam},
+  title  = {A baseline line whose file has no site left is named, so the baseline can only fall},
+  claim  = {A baseline line whose file has no site left is named, so the baseline can only fall.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackseam.py -k test_a_stale_baseline_line_is_refused_by_name},
+}
+
+@misc{hooks-stackseam-missing-baseline-is-named-and-every-site-reads-as-new,
+  section = {stackseam},
+  title  = {Deleting the baseline hides nothing: the file is named and the offender is new},
+  claim  = {Deleting the baseline hides nothing: the file is named and the offender is new.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackseam.py -k test_a_missing_baseline_is_named_and_every_site_reads_as_new},
+}
+
+@misc{hooks-stackseam-whole-tree-is-judged-whatever-dists-are-named,
+  section = {stackseam},
+  title  = {A site in a dist the stack did not touch is still refused: the dists are not a filter},
+  claim  = {A site in a dist the stack did not touch is still refused: the dists are not a filter.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackseam.py -k test_the_whole_tree_is_judged_whatever_dists_are_named},
+}
+
+@misc{hooks-stackseam-venv-and-a-directory-named-like-python-are-not-read,
+  section = {stackseam},
+  title  = {Files under .venv are not the tree's, and a directory called x.py is not a file},
+  claim  = {Files under .venv are not the tree's, and a directory called x.py is not a file.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackseam.py -k test_a_venv_and_a_directory_named_like_python_are_not_read},
+}
+
+@misc{hooks-stackseam-seam-check-is-named-among-the-refusing-checks,
+  section = {stackseam},
+  title  = {A refusal line that carries the seam prefix names the seam check as its source},
+  claim  = {A refusal line that carries the seam prefix names the seam check as its source.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackseam.py -k test_the_seam_check_is_named_among_the_refusing_checks},
+}
+
+@misc{hooks-stackseam-repository-without-the-finder-is-not-judged,
+  section = {stackseam},
+  title  = {A repository that never carried oneseam.py has no baseline to miss and is not refused},
+  claim  = {A repository that never carried oneseam.py has no baseline to miss and is not refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackseam.py -k test_a_repository_without_the_finder_is_not_judged},
+}

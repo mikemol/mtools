@@ -253,3 +253,4 @@ standing	Standing rules hook (W4426): the PreToolUse policy as an installed cons
 guardcheck	Pre-submit guard verdicts (W4382): the pace and shard guards read over the snapshot a submit freezes, so a touch is not read as a paydown
 venvdrift	Venv drift (W4903)
 oneseam	The one-seam finder names every execution site outside the two seams and holds a baseline that can only fall
+stackseam	One-seam lint at submit

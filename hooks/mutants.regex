@@ -1598,3 +1598,9 @@ src/mikemol/hooks/oneseam.py|from-import-needs-no-subprocess|        elif isinst
 src/mikemol/hooks/oneseam.py|seam-files-are-judged-too|if path not in SEAMS\}|if path in files}|def=offenders
 src/mikemol/hooks/oneseam.py|baselined-files-are-still-new|        if path not in baseline|        if path in baseline|def=findings
 src/mikemol/hooks/oneseam.py|comment-lines-are-paths|if line and not line\.startswith\("#"\)\)|if line)|def=baseline_paths
+src/mikemol/hooks/stackseam.py|a-venv-is-read-as-the-tree|        if _SKIPPED & set\(relative\.parts\) or not path\.is_file\(\):|        if not path.is_file():|def=python_sources
+src/mikemol/hooks/stackseam.py|a-directory-named-py-is-read-as-a-file|        if _SKIPPED & set\(relative\.parts\) or not path\.is_file\(\):|        if _SKIPPED & set(relative.parts):|def=python_sources
+src/mikemol/hooks/stackseam.py|the-baseline-text-is-ignored|        text = baseline\.read_text\(encoding="utf-8"\) if present else ""|        text = ""|def=real_seam
+src/mikemol/hooks/stackseam.py|a-missing-baseline-is-not-named|        missing = \[\] if present else \[_MISSING\]|        missing = []|def=real_seam
+src/mikemol/hooks/stackseam.py|every-file-is-baselined|        return \[\*missing, \*oneseam\.findings\(files, oneseam\.baseline_paths\(text\)\)\]|        return [*missing, *oneseam.findings(files, frozenset(files))]|def=real_seam
+src/mikemol/hooks/stackseam.py|a-repository-without-the-finder-is-refused|        if not \(snapshot / FINDER_FILE\)\.is_file\(\):|        if False:|def=real_seam

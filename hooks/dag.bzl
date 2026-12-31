@@ -202,6 +202,7 @@ GRAPH = {
         "src/mikemol/hooks/stackmutants.py",
         "src/mikemol/hooks/stackpin.py",
         "src/mikemol/hooks/stackrun.py",
+        "src/mikemol/hooks/stackseam.py",
         "src/mikemol/hooks/stacksnap.py",
         "src/mikemol/hooks/stacktypes.py",
         "src/mikemol/hooks/strayworktree.py",
@@ -1411,6 +1412,15 @@ GRAPH = {
         "src/mikemol/hooks/stacklanding.py",
         "src/mikemol/hooks/stackmutants.py",
         "src/mikemol/hooks/stacksnap.py"
+      ],
+      "reads": [],
+      "siblings": [],
+      "typing_only": []
+    },
+    "src/mikemol/hooks/stackseam.py": {
+      "imports": [
+        "src/mikemol/hooks/oneseam.py",
+        "src/mikemol/hooks/stackmutants.py"
       ],
       "reads": [],
       "siblings": [],
@@ -4734,6 +4744,17 @@ GRAPH = {
     "tests/test_stackrun_flaked.py": {
       "imports": [
         "src/mikemol/hooks/stackrun.py"
+      ],
+      "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
+      "typing_only": []
+    },
+    "tests/test_stackseam.py": {
+      "imports": [
+        "src/mikemol/hooks/stackmutants.py",
+        "src/mikemol/hooks/stackseam.py"
       ],
       "reads": [],
       "siblings": [

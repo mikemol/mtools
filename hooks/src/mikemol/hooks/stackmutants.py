@@ -31,7 +31,7 @@ from mikemol.hooks.snapshot import Snapshot
 
 LINT_MODULE = "mikemol.mutation.lint"
 DECLARATION_FILE = "mutants.regex"
-CHECKS = ("mutants", "types", "graph")
+CHECKS = ("mutants", "types", "graph", "seam")
 Lint = Callable[[Path, Sequence[str]], list[str]]
 
 

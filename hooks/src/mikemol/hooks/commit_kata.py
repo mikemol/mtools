@@ -123,6 +123,7 @@ from mikemol.hooks.stackrun import Item as _Item
 from mikemol.hooks.stackrun import Seams as _Seams
 from mikemol.hooks.stackrun import items_of as _items_of
 from mikemol.hooks.stackrun import run_stack as _run_stack
+from mikemol.hooks.stackseam import real_seam as _real_seam
 from mikemol.hooks.stacksnap import QUEUE_FILES, Commit, Source, source_of
 from mikemol.hooks.stacktypes import real_types as _real_types
 from mikemol.hooks.strayworktree import repair as _repair_worktree
@@ -977,6 +978,7 @@ def stack_seams(root: Path, env: Mapping[str, str], trailer: str) -> StackSeams:
             _named_lint("mutants", _real_lint(root)),
             _named_lint("types", _real_types()),
             _named_lint("graph", _real_graph()),
+            _named_lint("seam", _real_seam()),
         ),
         flaked=lambda git_dir: _emit_flakes(git_dir, root.name, env),
         admission=lambda planned: _admitted_ident(root, planned, env),

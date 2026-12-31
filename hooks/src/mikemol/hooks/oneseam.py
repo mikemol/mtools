@@ -20,7 +20,8 @@ named in a committed baseline, one path per line. A file outside the seams that 
 NEW finding; a line naming a file with no site left is STALE and is refused too, so the baseline
 can only fall (the file to delete the line from is named).
 
-CONSUMED BY: nothing yet (the lander's cheap phase, in the stack after this module lands).
+CONSUMED BY: `stackseam.real_seam`, the lander's cheap phase (W4895), which judges a stack's
+tip tree against the baseline.
 """
 
 import ast

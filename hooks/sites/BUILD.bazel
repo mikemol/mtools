@@ -163,6 +163,7 @@ test_suite(
         "//hooks/sites/src/mikemol/hooks/stackmutants:suite",
         "//hooks/sites/src/mikemol/hooks/stackpin:suite",
         "//hooks/sites/src/mikemol/hooks/stackrun:suite",
+        "//hooks/sites/src/mikemol/hooks/stackseam:suite",
         "//hooks/sites/src/mikemol/hooks/stacksnap:suite",
         "//hooks/sites/src/mikemol/hooks/stacktree:suite",
         "//hooks/sites/src/mikemol/hooks/stacktypes:suite",
