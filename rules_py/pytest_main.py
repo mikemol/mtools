@@ -204,22 +204,29 @@ def xml_args(environ: Mapping[str, str]) -> list[str]:
     return [f"--junitxml={path}"] if path else []
 
 
+_KB_PER_MB = 1024
+
+
 def cpu_line(wall_s: float) -> str:
     """Say how much CPU this run used, in the line the gate's per-target emit already reads.
 
     ⚑ THE MUTANTS RUNNER PRINTS THIS SHAPE (`shard cpu=S children=K idle_wall=W`, W1769) AND
     `mikemol-gate-targets` PARSES IT, so a py_test that prints it too gets a CPU series of its own
     (W1798): the per-target figure a CPU budget is derived from. Wall seconds are a measurement
-    here, not a bound.
+    here, not a bound. The trailing `peak_rss_mb=` is the larger of this process's and its
+    children's peak resident set (W3385), the series a memory capacity is sized from; the gate's
+    reader matches the prefix and ignores it.
 
     Returns:
-        the line; CPU is this process plus its waited-for children.
+        the line; CPU is this process plus its waited-for children, and the peak is in whole
+        megabytes (Linux reports `ru_maxrss` in kilobytes).
 
     """
     own = resource.getrusage(resource.RUSAGE_SELF)
     kids = resource.getrusage(resource.RUSAGE_CHILDREN)
     cpu = own.ru_utime + own.ru_stime + kids.ru_utime + kids.ru_stime
-    return f"shard cpu={cpu:.1f}s children=1 idle_wall={wall_s:.1f}s"
+    peak_mb = max(own.ru_maxrss, kids.ru_maxrss) // _KB_PER_MB
+    return f"shard cpu={cpu:.1f}s children=1 idle_wall={wall_s:.1f}s peak_rss_mb={peak_mb}"
 
 
 def main(argv: list[str], ceiling: float | None = None, budget: int | None = None) -> int:

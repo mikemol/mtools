@@ -169,8 +169,11 @@ def test_the_cpu_line_has_the_shape_the_gates_per_target_emit_reads() -> None:
     head, _, tail = pytest_main.cpu_line(2.34).partition(" children=")
     needed(head.startswith("shard cpu="))
     needed(head.endswith("s"))
-    That(tail).equals("1 idle_wall=2.3s")
+    idle, _, peak = tail.partition(" peak_rss_mb=")
+    That(idle).equals("1 idle_wall=2.3s")
     holds(float(head.removeprefix("shard cpu=").removesuffix("s")) >= 0.0)
+    holds(peak.isdigit())
+    holds(int(peak) > 0)
 
 
 def test_a_declared_budget_that_is_not_a_positive_whole_number_is_ignored() -> None:
