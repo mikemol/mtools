@@ -586,3 +586,80 @@
   claim  = {W4387: the query is built only from a directory name and a full commit id.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_wake.py -k test_a_name_or_a_sha_that_could_end_the_rego_string_is_refused},
 }
+
+@misc{marks-lease-submit-that-repeats-the-newest-word-is-leased-with-that-word,
+  section = {lease},
+  title  = {W4562: holder, base, ref, tree and entries all agree, so the word's commit is the lease},
+  claim  = {W4562: holder, base, ref, tree and entries all agree, so the word's commit is the lease.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_a_submit_that_repeats_the_newest_word_is_leased_with_that_word},
+}
+
+@misc{marks-lease-submit-that-differs-in-one-field-is-refused-naming-that-field,
+  section = {lease},
+  title  = {W4562: each of the five fields is compared, so a stack the word never named is refused},
+  claim  = {W4562: each of the five fields is compared, so a stack the word never named is refused.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_a_submit_that_differs_in_one_field_is_refused_naming_that_field},
+}
+
+@misc{marks-lease-first-differing-field-is-the-one-named,
+  section = {lease},
+  title  = {W4562: holder is read before base, so a submit wrong in both says holder},
+  claim  = {W4562: holder is read before base, so a submit wrong in both says holder.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_the_first_differing_field_is_the_one_named},
+}
+
+@misc{marks-lease-newest-of-two-words-is-the-lease-not-the-older,
+  section = {lease},
+  title  = {W4562: an old word that matches does not lease a submit the newest word does not},
+  claim  = {W4562: an old word that matches does not lease a submit the newest word does not.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_the_newest_of_two_words_is_the_lease_not_the_older},
+}
+
+@misc{marks-lease-review-or-ruling-newer-than-the-word-does-not-end-its-lease,
+  section = {lease},
+  title  = {W4562: only a word is read as the lease; other marks above it are passed over},
+  claim  = {W4562: only a word is read as the lease; other marks above it are passed over.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_a_review_or_ruling_newer_than_the_word_does_not_end_its_lease},
+}
+
+@misc{marks-lease-unparsed-commit-newer-than-the-word-refuses-the-lease,
+  section = {lease},
+  title  = {W4562: a commit the reader could not parse may be a newer word, so it is not skipped},
+  claim  = {W4562: a commit the reader could not parse may be a newer word, so it is not skipped.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_an_unparsed_commit_newer_than_the_word_refuses_the_lease},
+}
+
+@misc{marks-lease-repo-with-no-marks-ref-has-no-lease,
+  section = {lease},
+  title  = {W4562: no ref means no word was granted, and that is a refusal, not a pass},
+  claim  = {W4562: no ref means no word was granted, and that is a refusal, not a pass.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_a_repo_with_no_marks_ref_has_no_lease},
+}
+
+@misc{marks-lease-marks-that-cannot-be-read-are-a-refusal-naming-why,
+  section = {lease},
+  title  = {W4562: a directory that is no repository is not read as a repository with no word},
+  claim  = {W4562: a directory that is no repository is not read as a repository with no word.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_marks_that_cannot_be_read_are_a_refusal_naming_why},
+}
+
+@misc{marks-lease-ref-with-marks-but-no-word-is-a-refusal,
+  section = {lease},
+  title  = {W4562: rulings and reviews alone grant nothing},
+  claim  = {W4562: rulings and reviews alone grant nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_a_ref_with_marks_but_no_word_is_a_refusal},
+}
+
+@misc{marks-lease-scan-that-was-cut-before-a-word-says-so-not-that-there-is-none,
+  section = {lease},
+  title  = {W4562: more marks than the scan with no word among the newest is not 'no word at all'},
+  claim  = {W4562: more marks than the scan with no word among the newest is not 'no word at all'.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_a_scan_that_was_cut_before_a_word_says_so_not_that_there_is_none},
+}
+
+@misc{marks-lease-checking-a-lease-changes-no-ref,
+  section = {lease},
+  title  = {W4562: the check reads, so answering twice for one word is what the spent mark will end},
+  claim  = {W4562: the check reads, so answering twice for one word is what the spent mark will end.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_checking_a_lease_changes_no_ref},
+}

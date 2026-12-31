@@ -7,3 +7,4 @@ writer	Host mark writer
 cli	Host mark command
 reader	Host mark reader
 wake	Host mark wake
+lease	Host mark lease

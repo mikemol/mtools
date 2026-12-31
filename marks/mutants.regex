@@ -83,3 +83,12 @@ src/mikemol/marks/wake.py|a-seen-that-is-no-commit-id-is-spliced-into-the-query|
 src/mikemol/marks/wake.py|a-repo-with-no-marks-is-unwatchable|            return query_of\(repo, ""\)|            return Unwatchable("no marks")|def=watch
 src/mikemol/marks/wake.py|an-unreadable-repo-is-read-as-no-marks|            return Unwatchable\(why\)|            return query_of(repo, "")|def=watch
 src/mikemol/marks/wake.py|a-ref-listing-no-commit-is-read-as-no-marks|            return Unwatchable\("the marks ref lists no commit"\)|            return query_of(repo, "")|def=watch
+src/mikemol/marks/lease.py|the-holder-is-not-compared|\("holder", word\.holder, submit\.holder\)|("holder", word.holder, word.holder)|def=_differs
+src/mikemol/marks/lease.py|the-base-is-not-compared|\("base", word\.base, submit\.base\)|("base", word.base, word.base)|def=_differs
+src/mikemol/marks/lease.py|the-ref-is-not-compared|\("ref", word\.ref, submit\.ref\)|("ref", word.ref, word.ref)|def=_differs
+src/mikemol/marks/lease.py|the-tree-is-not-compared|\("tree", word\.tree, submit\.tree\)|("tree", word.tree, word.tree)|def=_differs
+src/mikemol/marks/lease.py|the-entries-are-not-compared|\("entries", tuple\(word\.entries\), tuple\(submit\.entries\)\)|("entries", word.entries, word.entries)|def=_differs
+src/mikemol/marks/lease.py|an-unparsed-mark-above-the-word-is-skipped|        if isinstance\(mark, reader\.Unparsed\):|        if False:|def=_newest_word
+src/mikemol/marks/lease.py|a-mark-that-is-no-word-is-a-lease|        if isinstance\(mark\.record, Word\):|        if True:|def=_newest_word
+src/mikemol/marks/lease.py|a-cut-scan-says-there-is-no-word-at-all|if cut else "no word at all"|if False else "no word at all"|def=_newest_word
+src/mikemol/marks/lease.py|a-repo-with-no-marks-ref-is-read-as-having-a-word|    if isinstance\(read, reader\.NoMarks\):|    if False:|def=check
