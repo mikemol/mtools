@@ -1517,3 +1517,45 @@
             between them the marks differ, and the 0 is no proof.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_waiter_hang.py -k test_a_task_woken_and_asleep_again_after_the_syscall_read_is_no_unreadable_host},
 }
+
+@misc{katas-liveness-beat-younger-than-the-bound-is-fresh-and-an-older-one-is-not,
+  section = {liveness},
+  title  = {W3405: a live session leaves <git dir>/mtools/heartbeat; its age decides},
+  claim  = {W3405: a live session leaves <git dir>/mtools/heartbeat; its age decides.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_liveness.py -k test_a_beat_younger_than_the_bound_is_fresh_and_an_older_one_is_not},
+}
+
+@misc{katas-liveness-beat-at-the-bound-is-fresh-and-one-nanosecond-past-it-is-not,
+  section = {liveness},
+  title  = {The boundary belongs to fresh, as the tick lock's window does},
+  claim  = {The boundary belongs to fresh, as the tick lock's window does.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_liveness.py -k test_a_beat_at_the_bound_is_fresh_and_one_nanosecond_past_it_is_not},
+}
+
+@misc{katas-liveness-missing-unreadable-or-malformed-beat-is-not-fresh,
+  section = {liveness},
+  title  = {No file, not JSON, not an object, no at_ns and a non-integer at_ns are no claim},
+  claim  = {No file, not JSON, not an object, no at_ns and a non-integer at_ns are no claim.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_liveness.py -k test_a_missing_unreadable_or_malformed_beat_is_not_fresh},
+}
+
+@misc{katas-liveness-future-dated-beat-reads-as-fresh,
+  section = {liveness},
+  title  = {Clock skew must not release a repo whose session is beating},
+  claim  = {Clock skew must not release a repo whose session is beating.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_liveness.py -k test_a_future_dated_beat_reads_as_fresh},
+}
+
+@misc{katas-liveness-fresh-beat-holds-a-lockless-repo-and-a-stale-one-does-not,
+  section = {liveness},
+  title  = {The positive control is the repo beside it with the same quiet queue and an old beat},
+  claim  = {The positive control is the repo beside it with the same quiet queue and an old beat.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_liveness.py -k test_a_fresh_beat_holds_a_lockless_repo_and_a_stale_one_does_not},
+}
+
+@misc{katas-liveness-beating-repo-with-no-readable-queue-is-still-held,
+  section = {liveness},
+  title  = {The beat is its own record: a repo with no queue file is held while its session beats},
+  claim  = {The beat is its own record: a repo with no queue file is held while its session beats.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_liveness.py -k test_a_beating_repo_with_no_readable_queue_is_still_held},
+}

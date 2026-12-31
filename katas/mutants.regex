@@ -70,6 +70,9 @@ src/mikemol/katas/liveness.py|lock-never-goes-stale|now - taken <= LOCK_WINDOW|T
 src/mikemol/katas/liveness.py|holderless-lock-is-live|not holder or not isinstance\(stamp, str\)|not isinstance(stamp, str)|def=_taken
 src/mikemol/katas/liveness.py|closed-gate-card-still-holds|card\.get\("status"\) not in _CLOSED|True|def=is_red
 src/mikemol/katas/liveness.py|lock-never-holds|taken is not None and|False and|def=is_live
+src/mikemol/katas/liveness.py|a-stale-beat-counts-as-fresh|    return now_ns - stamp <= bound_s \* _NS_PER_S|    return True|def=beat_is_fresh
+src/mikemol/katas/liveness.py|a-boolean-at-ns-is-a-time|    if not isinstance\(stamp, int\) or isinstance\(stamp, bool\):|    if not isinstance(stamp, int):|def=beat_is_fresh
+src/mikemol/katas/liveness.py|the-beat-is-not-asked-by-held|        if beating or \(queue is not None|        if False or (queue is not None|def=held
 
 # W1105: only a passing child leaves seconds; the flag sets the limit; a bad value is the default.
 src/mikemol/katas/waiter.py|seconds-left-by-a-failure|if status == 0:|if True:|def=run

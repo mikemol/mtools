@@ -12,7 +12,7 @@ import json
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from mikemol.expect import That
+from mikemol.expect import That, holds
 
 from mikemol.katas import liveness
 
@@ -81,3 +81,82 @@ def test_a_missing_or_malformed_queue_holds_nothing(tmp_path: Path) -> None:
     path.write_text("[1]", encoding="utf-8")
     _queue(tmp_path, "odd", {"lock": "x", "waypoints": "y"})
     That(_held(tmp_path, "bare", "array", "odd")).equals(frozenset())
+
+
+_NOW_NS = int(_NOW.timestamp() * 1e9)
+_BOUND_S = 900.0
+
+
+def _beat(git_dir: Path, text: str) -> None:
+    path = git_dir / "mtools" / "heartbeat"
+    path.parent.mkdir(parents=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _stamped(*, at_ns: object) -> str:
+    body: dict[str, object] = {"tool": "Bash", "at_ns": at_ns}
+    return json.dumps(body)
+
+
+def _beat_at(seconds_before: float) -> str:
+    return _stamped(at_ns=_NOW_NS - int(seconds_before * 1e9))
+
+
+def _fresh(git_dir: Path, now_ns: int = _NOW_NS) -> bool:
+    return liveness.beat_is_fresh(git_dir, now_ns, _BOUND_S)
+
+
+def test_a_beat_younger_than_the_bound_is_fresh_and_an_older_one_is_not(tmp_path: Path) -> None:
+    """W3405: a live session leaves <git dir>/mtools/heartbeat; its age decides."""
+    _beat(tmp_path / "fresh", _beat_at(100))
+    _beat(tmp_path / "stale", _beat_at(2000))
+    holds(_fresh(tmp_path / "fresh"))
+    holds(not _fresh(tmp_path / "stale"))
+
+
+def test_a_beat_at_the_bound_is_fresh_and_one_nanosecond_past_it_is_not(tmp_path: Path) -> None:
+    """The boundary belongs to fresh, as the tick lock's window does."""
+    _beat(tmp_path / "edge", _beat_at(_BOUND_S))
+    _beat(tmp_path / "past", _stamped(at_ns=_NOW_NS - int(_BOUND_S * 1e9) - 1))
+    holds(_fresh(tmp_path / "edge"))
+    holds(not _fresh(tmp_path / "past"))
+
+
+def test_a_missing_unreadable_or_malformed_beat_is_not_fresh(tmp_path: Path) -> None:
+    """No file, not JSON, not an object, no at_ns and a non-integer at_ns are no claim."""
+    (tmp_path / "none").mkdir()
+    cases = {
+        "junk": "not json",
+        "array": "[1]",
+        "absent": '{"tool": "Bash"}',
+        "text": _stamped(at_ns="soon"),
+        "flag": _stamped(at_ns=True),
+    }
+    for name, text in cases.items():
+        _beat(tmp_path / name, text)
+    for name in ("none", *cases):
+        holds(not _fresh(tmp_path / name))
+    # A boolean is an int in Python: at `now` one nanosecond after the epoch, `true` would read
+    # as a beat taken this instant, so only the explicit refusal keeps it out.
+    holds(not _fresh(tmp_path / "flag", 1))
+
+
+def test_a_future_dated_beat_reads_as_fresh(tmp_path: Path) -> None:
+    """Clock skew must not release a repo whose session is beating."""
+    _beat(tmp_path / "skew", _beat_at(-300))
+    holds(_fresh(tmp_path / "skew"))
+
+
+def test_a_fresh_beat_holds_a_lockless_repo_and_a_stale_one_does_not(tmp_path: Path) -> None:
+    """The positive control is the repo beside it with the same quiet queue and an old beat."""
+    _queue(tmp_path, "beating", {"lock": None, "waypoints": []})
+    _queue(tmp_path, "idle", {"lock": None, "waypoints": []})
+    _beat(tmp_path / "beating" / ".git", _beat_at(60))
+    _beat(tmp_path / "idle" / ".git", _beat_at(5000))
+    That(_held(tmp_path, "beating", "idle")).equals(frozenset({"beating"}))
+
+
+def test_a_beating_repo_with_no_readable_queue_is_still_held(tmp_path: Path) -> None:
+    """The beat is its own record: a repo with no queue file is held while its session beats."""
+    _beat(tmp_path / "noqueue" / ".git", _beat_at(10))
+    That(_held(tmp_path, "noqueue")).equals(frozenset({"noqueue"}))

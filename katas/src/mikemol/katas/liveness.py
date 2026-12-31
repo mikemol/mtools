@@ -10,7 +10,9 @@ Two repos should never get one:
 - a repo whose queue carries a FRESH tick lock (`lock.holder` set, `taken_at` inside the window):
   a session is working there, and its own commit will carry the queue;
 - a repo whose queue carries an open "commit gate is red" card (`pathsforward.gate`): the commit
-  would run a gate already known to fail.
+  would run a gate already known to fail;
+- a repo whose git directory holds a FRESH session heartbeat (W3405): a session is beating there,
+  whether or not its queue reads.
 
 ⚑ BOTH ARE READ FROM THE QUEUE FILE, which is the only record every session writes through one
 writer. A missing, unreadable or malformed queue is NOT live and NOT red: it gives the flush
@@ -200,16 +202,55 @@ def lock_is_live(git_dir: Path, proc: Path = PROC) -> bool:
     return _inflight_commit(git_dir, proc) or _git_in(git_dir.parent, proc)
 
 
-def held(root: Path, repos: Iterable[str], now: datetime) -> frozenset[str]:
-    """Name the repos a flush must leave alone, live or red.
+BEAT_BOUND_S = 900.0
+"""How old a session's heartbeat may be and still mean it is working: the watchdog's own bound."""
+
+_NS_PER_S = 1e9
+
+
+def beat_is_fresh(git_dir: Path, now_ns: int, bound_s: float) -> bool:
+    """Say whether a live session has beaten in this repo no longer ago than `bound_s` (W3405).
+
+    ⚑ KATAS IS A SEPARATE DIST, SO THIS READS THE FILE ITSELF and does not import `hooks.heartbeat`
+    (census-kit B4: record the second reader, do not glue). A live session replaces
+    `<git dir>/mtools/heartbeat` whole on each beat: a JSON object with an integer `at_ns`.
+
+    ⚑ A FILE THAT CANNOT BE READ AS THAT IS NO CLAIM: missing, unreadable, not JSON, not an object,
+    no integer `at_ns` (a boolean is not one) all read as not fresh, so a flush is never held by
+    a guess. A beat dated after `now_ns` reads as fresh: clock skew must not release a repo whose
+    session is beating.
 
     Returns:
-        the repos whose queue shows a fresh tick lock or an open gate-red card.
+        True when the beat's age is at most `bound_s`.
 
     """
+    try:
+        value = _parsed((git_dir / "mtools" / "heartbeat").read_text(encoding="utf-8"))
+    except Exception as caught:
+        if not isinstance(caught, (OSError, ValueError)):
+            raise
+        return False
+    if not isinstance(value, dict):
+        return False
+    stamp = cast("dict[str, object]", value).get("at_ns")
+    if not isinstance(stamp, int) or isinstance(stamp, bool):
+        return False
+    return now_ns - stamp <= bound_s * _NS_PER_S
+
+
+def held(root: Path, repos: Iterable[str], now: datetime) -> frozenset[str]:
+    """Name the repos a flush must leave alone: a fresh tick lock or heartbeat, or a red gate.
+
+    Returns:
+        the repos whose queue shows a fresh tick lock or an open gate-red card, or whose git
+        directory holds a fresh session heartbeat.
+
+    """
+    now_ns = int(now.timestamp() * _NS_PER_S)
     out: set[str] = set()
     for repo in repos:
         queue = _queue(root, repo)
-        if queue is not None and (is_live(queue, now) or is_red(queue)):
+        beating = beat_is_fresh(root / repo / ".git", now_ns, BEAT_BOUND_S)
+        if beating or (queue is not None and (is_live(queue, now) or is_red(queue))):
             out.add(repo)
     return frozenset(out)
