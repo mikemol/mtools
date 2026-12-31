@@ -17,7 +17,6 @@ fence/src/mikemol/fence/guard_cli.py
 fence/src/mikemol/fence/membudget_cli.py
 fence/tests/test_claims.py
 fence/tests/test_membudget_cli.py
-hooks/tests/test_commit_waiter.py
 hooks/tests/test_worktreereap_remove.py
 importdag/src/mikemol/importdag/childproc.py
 mdstruct/src/mikemol/mdstruct/pandoc.py

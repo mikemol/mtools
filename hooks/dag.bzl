@@ -2627,7 +2627,8 @@ GRAPH = {
     },
     "tests/test_commit_waiter.py": {
       "imports": [
-        "src/mikemol/hooks/commit_kata.py"
+        "src/mikemol/hooks/commit_kata.py",
+        "src/mikemol/hooks/runproc.py"
       ],
       "reads": [],
       "siblings": [

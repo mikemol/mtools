@@ -2,9 +2,10 @@
 # Copyright (c) 2026 Mike Mol
 """The commit gate's waiter sleeps on an event, not a `wait(timeout)` polling loop (W2035).
 
-⚑ THE CHILDREN ARE REAL PROCESSES started with `os.posix_spawn`, wrapped in the one member the
-waiter touches (`wait`), so no test imports the subprocess module. A slice that runs on must read
-as None, an exit as its code, and no look may ever make a timed wait: that is the polling loop.
+⚑ THE CHILDREN ARE REAL PROCESSES started through `runproc.start`, the seam, and wrapped in the
+one member the waiter touches (`wait`), so no test starts a process outside the seam. A slice that
+runs on must read as None, an exit as its code, and no look may ever make a timed wait: that is
+the polling loop.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ import signal
 
 from mikemol.expect import That
 
-from mikemol.hooks import commit_kata
+from mikemol.hooks import commit_kata, runproc
 
 _SH = "/bin/sh"
 _SLICE = 0.05
@@ -27,7 +28,8 @@ class _Child:
     """A spawned process shaped like the part of `Popen` the waiter uses."""
 
     def __init__(self, script: str) -> None:
-        self.pid = os.posix_spawn(_SH, [_SH, "-c", script], dict(os.environ))
+        self._handle = runproc.start([_SH, "-c", script])
+        self.pid = self._handle.pid
         self.timed_waits = 0
         self.code: int | None = None
 
@@ -35,8 +37,7 @@ class _Child:
         if timeout is not None:
             self.timed_waits += 1
         if self.code is None:
-            _pid, status = os.waitpid(self.pid, 0)
-            self.code = os.waitstatus_to_exitcode(status)
+            self.code = self._handle.wait().returncode
         return self.code
 
 

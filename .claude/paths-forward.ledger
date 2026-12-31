@@ -14421,3 +14421,29 @@
 2026-12-31T03:43:42Z  interrupt W5019 minted    -         "stackbuildfiles refuses quoted .py names in a docstring example and in a pinned engine's file list, so gate.bzl cannot be frozen"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3929
 2026-12-31T03:45:21Z  status W3929 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-31T03:54:19Z  interrupt W5020 minted    -         "Retro: off-round stack W4820, W5009 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4820
+2026-12-31T04:47:39Z  status W4874 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T04:47:50Z  status W3377 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T04:48:02Z  status W4819 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T04:48:18Z  status W4894 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T04:48:31Z  status W4895 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T04:48:46Z  status W5009 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T04:51:12Z  status W4820 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T04:54:26Z  status W5020 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T05:27:58Z  interrupt W5021 minted    -         "One-seam paydown: hooks test_commit_waiter starts its child through runproc.start and its baseline line goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4894
+2026-12-31T05:47:15Z  status W5019 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T05:47:30Z  status W4643 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T05:47:43Z  status W5021 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T05:59:14Z  interrupt W5022 minted    -         "stackbuildfiles reads the string arguments of rule calls by parsing the BUILD or bzl text, not by removing docstrings and in-tests from a regex"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5019
+2026-12-31T05:59:35Z  interrupt W5023 minted    -         "Flake: test_each_wait_of_the_device_is_seen_blocked_in_the_kernel fails in a full hooks run (device close returns a leftover pid) and passes alone"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5021
+2026-12-31T05:59:54Z  interrupt W5024 minted    -         "Flake: test_a_hold_wait_that_polls_with_no_timeout_in_a_loop_is_never_seen_blocked[False] fails in a full hooks run the same way and passes alone"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5023
+2026-12-31T06:00:10Z  interrupt W5025 minted    -         "A pre-gate extract resolves ruff 0.16.10 where the lock pins 0.16.6, so test_bar_fires lock pin fails there and every pre-gate run is weaker than the gate"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5021
+2026-12-31T06:08:36Z  status W3386 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T06:27:59Z  interrupt W5026 minted    -         "A cut stack freezes the queue files while the Stop hook demands a moved card each turn, so every review wait stales the cut and forces a queue-only recut"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5020
+2026-12-31T06:28:18Z  status W3387 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T06:37:45Z  status W3388 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T06:39:25Z  interrupt W5027 minted    -         "venv_check: a multi-script dist's child process line reads sh -c exec, so the failing script is not named"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3392
+2026-12-31T06:39:36Z  interrupt W5028 minted    -         "venv_check: both halves of a dist's check print the same success line, venv holds every check, so a half cannot be told from the other in a log"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3392
+2026-12-31T06:39:46Z  interrupt W5029 minted    -         "venv_check accepts a namespace package such as nvidia/cublas as holding a check, and an empty omit list as a pass"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3392
+2026-12-31T06:39:57Z  interrupt W5030 minted    -         "The half pairing in dist.bzl and the case statement in venv_check.sh have no test that fails when either is wrong"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3392
+2026-12-31T06:40:08Z  interrupt W5031 minted    -         "A dist's venv check carries two 900 s allowances and stages the venv twice, once per half"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3392
+2026-12-31T06:40:38Z  status W3392 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
