@@ -3,6 +3,9 @@
 # REGENERATE: python3 check_mutants/mutants_gen.py --dist hooks --write
 src/mikemol/hooks/nemik_refresh.py|a-missing-nemik-reader-reads-as-a-nonzero-exit|        return NotRun\(f"could not start: \{argv\[0\]\} not found"\)|        return NotRun("exited 127")|def=run_reader
 src/mikemol/hooks/nemik_refresh.py|first-stderr-lines-not-last|" / "\.join\(lines\[-STDERR_LINES:\]\)|" / ".join(lines[:STDERR_LINES])|def=run_reader
+src/mikemol/hooks/nemik_refresh.py|a-queueless-run-is-stored-fresh|    if outcome\.status in \{READER_CLEAN, READER_FINDINGS\} and not queues:|    if outcome.status in {READER_CLEAN, READER_FINDINGS} and False:|def=judge
+src/mikemol/hooks/nemik_refresh.py|a-failed-run-replaces-the-finished-result|    if isinstance\(result, nemik_store\.Failed\) and isinstance\(previous, nemik_store\.Fresh\):|    if isinstance(result, nemik_store.Failed) and False:|def=kept
+src/mikemol/hooks/nemik_refresh.py|the-session-id-is-not-on-the-argv|    return \[\*argv, "--caller", caller\] if caller else argv|    return argv|def=refresh_argv
 src/mikemol/hooks/nemik_refresh.py|the-fence-is-optional|    if isinstance\(fence, NotFound\):|    if False:|def=_run
 src/mikemol/hooks/nemik_refresh.py|the-lock-is-not-taken|        if not _take\(lock\.fileno\(\)\):|        if False:|def=refresh
 src/mikemol/hooks/nemik_refresh.py|a-nonzero-exit-is-a-finished-run|    if outcome\.status in \{READER_CLEAN, READER_FINDINGS\}:|    if outcome.status >= 0:|def=judge

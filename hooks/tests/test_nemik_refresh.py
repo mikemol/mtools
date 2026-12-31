@@ -273,7 +273,7 @@ def test_only_the_readers_clean_and_findings_statuses_are_a_finished_run() -> No
     """Statuses 0 and 1 keep the output; every other status, signals included, is a failure."""
     That((nemik_refresh.READER_CLEAN, nemik_refresh.READER_FINDINGS)).equals((0, 1))
     for status in (0, 1):
-        got = nemik_refresh.judge(nemik_refresh.Ran(REPORT, status, ""), {}, COST)
+        got = nemik_refresh.judge(nemik_refresh.Ran(REPORT, status, ""), {"r": [1, 2, 3]}, COST)
         got = instance(got, nemik_store.Fresh, str(status))
         That(got.output).equals(REPORT)
         That(got.cpu_s).equals(COST)
@@ -312,7 +312,7 @@ def test_a_refresh_stores_the_reader_output_and_the_queue_signature_it_read(
     """The result carries the whole output, the signature of the root, and a non-negative cost."""
     root = _setup(tmp_path, monkeypatch, _print(REPORT))
     That(nemik_refresh.refresh(root, spawn=_nothing)).equals(0)
-    stored = nemik_store.read_stored()
+    stored = nemik_store.read_stored(root)
     stored = instance(stored, nemik_store.Fresh)
     That(stored.output).equals(REPORT)
     That(stored.queues).equals(_signature(root))
@@ -329,7 +329,7 @@ def test_the_signature_is_taken_before_the_reader_so_a_write_during_the_run_read
     root = _setup(tmp_path, monkeypatch, body)
     before = _signature(root)
     nemik_refresh.refresh(root, spawn=_nothing)
-    stored = nemik_store.read_stored()
+    stored = nemik_store.read_stored(root)
     stored = instance(stored, nemik_store.Fresh)
     That(stored.queues).equals(before)
     holds(not nemik_store.is_current(stored, _signature(root)))
@@ -356,7 +356,7 @@ def test_a_held_lock_means_the_refresh_runs_nothing_and_stores_nothing(
         fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
         That(nemik_refresh.refresh(root, spawn=_nothing)).equals(0)
     holds(not ran.exists())
-    instance(nemik_store.read_stored(), nemik_store.NoResult)
+    instance(nemik_store.read_stored(root), nemik_store.NoResult)
 
 
 def test_a_refresh_releases_the_lock_when_it_ends(
@@ -369,13 +369,62 @@ def test_a_refresh_releases_the_lock_when_it_ends(
         fcntl.flock(later, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
 
+def test_a_finished_run_over_a_root_with_no_queue_is_a_failure_and_never_fresh(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4874: the reader passes a queue-less root as clean; that is not stored as Fresh."""
+    root = _setup(tmp_path, monkeypatch, _print(REPORT))
+    (root / REPO / ".claude" / "paths-forward.json").unlink()
+    That(nemik_refresh.refresh(root, spawn=_nothing)).equals(0)
+    stored = instance(nemik_store.read_stored(root), nemik_store.Failed)
+    That(stored.why).equals(nemik_refresh.NO_QUEUE_WHY)
+
+
+def test_a_failed_run_over_a_stored_finished_result_keeps_it_and_records_the_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4874: the later failure rides on the earlier Fresh under the failing session's id."""
+    root = _setup(tmp_path, monkeypatch, _print(REPORT))
+    nemik_refresh.refresh(root, spawn=_nothing, caller="sess-a")
+    monkeypatch.delenv("MIKEMOL_FENCE")
+    nemik_refresh.refresh(root, spawn=_nothing, caller="sess-b")
+    stored = instance(nemik_store.read_stored(root), nemik_store.Fresh)
+    That(stored.output).equals(REPORT)
+    That(stored.caller).equals("sess-a")
+    failure = instance(stored.failure, nemik_store.Failure)
+    That(failure.caller).equals("sess-b")
+    Having(failure.why).contains("unfenced")
+
+
+def test_a_later_finished_run_replaces_the_result_and_clears_the_kept_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4874: a success is the new truth; the failure it followed is not carried forward."""
+    root = _setup(tmp_path, monkeypatch, _print(REPORT))
+    nemik_refresh.refresh(root, spawn=_nothing, caller="sess-a")
+    monkeypatch.delenv("MIKEMOL_FENCE")
+    nemik_refresh.refresh(root, spawn=_nothing, caller="sess-b")
+    monkeypatch.setenv("MIKEMOL_FENCE", str(_script(tmp_path / "fence", FENCE_BODY)))
+    nemik_refresh.refresh(root, spawn=_nothing, caller="sess-c")
+    stored = instance(nemik_store.read_stored(root), nemik_store.Fresh)
+    That(stored.caller).equals("sess-c")
+    That(stored.failure).equals(nemik_store.NoFailure())
+
+
+def test_the_session_id_is_on_the_argv_only_when_there_is_one(tmp_path: Path) -> None:
+    """The refresh the prompt starts carries the asking session's id; none given adds no flag."""
+    argv = nemik_refresh.refresh_argv(tmp_path, "sess-1")
+    That(argv[-2:]).equals(["--caller", "sess-1"])
+    holds("--caller" not in nemik_refresh.refresh_argv(tmp_path))
+
+
 def test_no_reader_is_a_stored_failure_that_does_not_claim_clean(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """With no reader named and none on PATH the stored result is a failure saying so."""
     root = _setup(tmp_path, monkeypatch, None)
     nemik_refresh.refresh(root, spawn=_nothing)
-    stored = nemik_store.read_stored()
+    stored = nemik_store.read_stored(root)
     stored = instance(stored, nemik_store.Failed)
     Having(stored.why).contains("not on PATH")
 
@@ -388,7 +437,7 @@ def test_no_fence_is_a_stored_failure_and_the_reader_is_never_run_unfenced(
     root = _setup(tmp_path, monkeypatch, f"echo x >> '{ran}'\n" + _print(REPORT))
     monkeypatch.delenv("MIKEMOL_FENCE")
     nemik_refresh.refresh(root, spawn=_nothing)
-    stored = nemik_store.read_stored()
+    stored = nemik_store.read_stored(root)
     stored = instance(stored, nemik_store.Failed)
     Having(stored.why).contains("never run unfenced")
     holds(not ran.exists())
@@ -400,7 +449,7 @@ def test_exit_one_with_blocks_is_output_because_the_reader_says_findings_that_wa
     """The reader exits 1 when some repo violates; that is a result, not a failure."""
     root = _setup(tmp_path, monkeypatch, _print(REPORT, code=1))
     nemik_refresh.refresh(root, spawn=_nothing)
-    stored = nemik_store.read_stored()
+    stored = nemik_store.read_stored(root)
     stored = instance(stored, nemik_store.Fresh)
     That(stored.output).equals(REPORT)
 
@@ -412,7 +461,7 @@ def test_a_reader_killed_by_the_cpu_cap_after_printing_a_block_is_a_failure_not_
     body = f"/bin/echo 'OK        alpha'\nkill -{int(signal.SIGXCPU)} $$\nsleep 5\n"
     root = _setup(tmp_path, monkeypatch, body)
     nemik_refresh.refresh(root, spawn=_nothing)
-    stored = nemik_store.read_stored()
+    stored = nemik_store.read_stored(root)
     stored = instance(stored, nemik_store.Failed)
     needed(stored.why.startswith("killed by SIGXCPU"))
     Having(stored.why).contains(f"{CPU_LIMIT} CPU-s per process")
@@ -424,7 +473,7 @@ def test_a_nonzero_exit_that_printed_blocks_is_still_a_failure(
     """Exit 3 is a crash whatever came out before it; the text does not decide."""
     root = _setup(tmp_path, monkeypatch, _print(REPORT, code=RC_THREE))
     nemik_refresh.refresh(root, spawn=_nothing)
-    stored = nemik_store.read_stored()
+    stored = nemik_store.read_stored(root)
     stored = instance(stored, nemik_store.Failed)
     needed(stored.why.startswith("exited 3"))
 
@@ -441,7 +490,7 @@ def test_an_unreadable_key_runs_no_reader_and_stores_a_failure_that_says_so(
         That(nemik_refresh.refresh(root, spawn=_nothing)).equals(0)
     finally:
         sealed.chmod(0o755)
-    stored = nemik_store.read_stored()
+    stored = nemik_store.read_stored(root)
     stored = instance(stored, nemik_store.Failed)
     needed(stored.why.startswith("the queues could not be read:"))
     holds(not ran.exists())
@@ -454,7 +503,7 @@ def test_a_refresh_with_an_unwritable_store_says_so_in_its_status(
     root = _setup(tmp_path, monkeypatch, _print(REPORT))
     store = tmp_path / "state" / "mikemol" / "nemik-check"
     store.mkdir(parents=True)
-    (store / "fleet.json").mkdir()
+    nemik_store.result_path(root).mkdir()
     That(nemik_refresh.refresh(root, spawn=_nothing)).equals(1)
 
 
@@ -547,7 +596,7 @@ def test_main_applies_the_limits_then_refreshes_the_named_root(
     monkeypatch.setattr(nemik_refresh, "apply_limits", lambda: order.append("limits"))
     That(nemik_refresh.main(["--root", str(root)])).equals(0)
     That(order).equals(["limits"])
-    stored = nemik_store.read_stored()
+    stored = nemik_store.read_stored(root)
     stored = instance(stored, nemik_store.Fresh)
     That(stored.output).equals(REPORT)
 

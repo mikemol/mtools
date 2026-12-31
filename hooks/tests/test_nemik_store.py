@@ -8,7 +8,9 @@ writes the developer's real stored result.
 
 from __future__ import annotations
 
+import json
 import os
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from mikemol.expect import Having, That, holds, instance, needed
@@ -134,6 +136,45 @@ def test_a_file_among_the_repos_holds_no_queue_and_is_not_an_error(tmp_path: Pat
     That(list(_signature(tmp_path))).equals(["alpha"])
 
 
+@dataclass(frozen=True)
+class _Child:
+    """A listed child of the fleet root, as `os.scandir` would hand it over."""
+
+    name: str
+    link: bool
+
+    def is_symlink(self) -> bool:
+        """Say whether the listing reports a link.
+
+        Returns:
+            the flag the test set.
+
+        """
+        return self.link
+
+
+def test_a_child_listed_as_a_link_holding_a_queue_is_left_out_of_the_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4979: a bazel link reaches a queue it does not own; the listing is faked."""
+    _queue(tmp_path, "alpha")
+    _queue(tmp_path, "bazel-alpha")
+    children = [_Child("alpha", link=False), _Child("bazel-alpha", link=True)]
+
+    def listing(_root: object) -> list[_Child]:
+        return children
+
+    monkeypatch.setattr("os.scandir", listing)
+    That(list(_signature(tmp_path))).equals(["alpha"])
+
+
+def test_a_dot_named_child_holding_a_queue_is_left_out_of_the_key(tmp_path: Path) -> None:
+    """W4979: a stacks or worktree folder holds a queue by reach: it is no workstream."""
+    _queue(tmp_path, "alpha")
+    _queue(tmp_path, ".nemik-stacks")
+    That(list(_signature(tmp_path))).equals(["alpha"])
+
+
 def test_a_queue_that_cannot_be_statted_makes_the_key_unreadable_and_not_a_shorter_one(
     tmp_path: Path,
 ) -> None:
@@ -164,13 +205,77 @@ def test_a_result_round_trips_through_the_store(
 ) -> None:
     """What is written is what is read, for both variants, and nothing is read before a write."""
     _state(tmp_path, monkeypatch)
-    That(nemik_store.read_stored()).equals(nemik_store.NoResult("no result has been stored"))
+    That(nemik_store.read_stored(tmp_path)).equals(
+        nemik_store.NoResult("no result has been stored")
+    )
     fresh = _fresh({"r": [1, 2, 3]}, "OK        r\n  Warning   W1     x\n")
-    needed(nemik_store.write_stored(fresh))
-    That(nemik_store.read_stored()).equals(fresh)
+    needed(nemik_store.write_stored(fresh, tmp_path))
+    That(nemik_store.read_stored(tmp_path)).equals(fresh)
     failed = nemik_store.Failed(T0, {"r": [1, 2, 3]}, "exited 3", cpu_s=0.5)
-    needed(nemik_store.write_stored(failed))
-    That(nemik_store.read_stored()).equals(failed)
+    needed(nemik_store.write_stored(failed, tmp_path))
+    That(nemik_store.read_stored(tmp_path)).equals(failed)
+
+
+def test_a_result_for_another_root_leaves_the_first_roots_result_as_it_was(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4874: a refresh over a repo taken for the fleet writes its own file, not the fleet's."""
+    _state(tmp_path, monkeypatch)
+    fleet, repo = tmp_path / "fleet", tmp_path / "fleet" / "nemik"
+    repo.mkdir(parents=True)
+    first = _fresh({"alpha": [1, 2, 3]}, "OK        alpha\n")
+    needed(nemik_store.write_stored(first, fleet))
+    needed(nemik_store.write_stored(nemik_store.Failed(T0, {}, "exited 3", cpu_s=0.5), repo))
+    That(nemik_store.read_stored(fleet)).equals(first)
+    That(nemik_store.result_path(repo)).not_equals(nemik_store.result_path(fleet))
+
+
+def test_one_root_spelled_two_ways_is_one_key(tmp_path: Path) -> None:
+    """W4874, the host's condition: the key is the RESOLVED root, so a spelling splits nothing."""
+    (tmp_path / "sub").mkdir()
+    That(nemik_store.result_path(tmp_path / "sub" / "..")).equals(nemik_store.result_path(tmp_path))
+
+
+def test_the_record_names_the_root_it_was_read_over(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4874: the stored record carries the resolved root beside its digest."""
+    _state(tmp_path, monkeypatch)
+    needed(nemik_store.write_stored(_fresh({}), tmp_path))
+    record: object = json.loads(nemik_store.result_path(tmp_path).read_text(encoding="utf-8"))
+    That(str(instance(record, dict)["root"])).equals(str(tmp_path.resolve()))
+
+
+def test_a_kept_failure_and_the_session_id_round_trip_with_the_finished_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4874: the failure rides on the Fresh it did not replace, and a result names its caller."""
+    _state(tmp_path, monkeypatch)
+    failure = nemik_store.Failure(T0 + 5, "sess-2", "exited 3")
+    kept = nemik_store.Fresh(T0, {"r": [1, 2, 3]}, "o", cpu_s=0.5, caller="sess-1", failure=failure)
+    needed(nemik_store.write_stored(kept, tmp_path))
+    That(nemik_store.read_stored(tmp_path)).equals(kept)
+    failed = nemik_store.Failed(T0, {}, "w", cpu_s=0.5, caller="sess-3")
+    needed(nemik_store.write_stored(failed, tmp_path))
+    That(nemik_store.read_stored(tmp_path)).equals(failed)
+
+
+def test_a_malformed_kept_failure_is_dropped_and_the_finished_result_still_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failure record that is not one reads as none; it never turns the result into no result."""
+    _state(tmp_path, monkeypatch)
+    path = nemik_store.result_path(tmp_path)
+    path.parent.mkdir(parents=True)
+    good = '"as_of": 1, "cpu_s": 0, "queues": {}, "kind": "fresh", "output": "o"'
+    for kept in (
+        '"failure": 3',
+        '"failure": {"as_of": "x", "caller": "", "why": "w"}',
+        '"failure": {}',
+    ):
+        path.write_text("{" + good + ", " + kept + "}", encoding="utf-8")
+        got = instance(nemik_store.read_stored(tmp_path), nemik_store.Fresh, kept)
+        That(got.failure).equals(nemik_store.NoFailure())
 
 
 def test_a_malformed_stored_result_is_no_result(
@@ -178,7 +283,7 @@ def test_a_malformed_stored_result_is_no_result(
 ) -> None:
     """Every way the file can be wrong reads as no result, never as a clean or failed one."""
     _state(tmp_path, monkeypatch)
-    path = nemik_store.result_path()
+    path = nemik_store.result_path(tmp_path)
     path.parent.mkdir(parents=True)
     good = '"as_of": 1, "cpu_s": 0, "queues": {"r": [1, 2, 3]}'
     for body in (
@@ -198,11 +303,13 @@ def test_a_malformed_stored_result_is_no_result(
         '{"as_of": 1, "cpu_s": "x", "kind": "fresh", "output": "", "queues": {}}',
     ):
         path.write_text(body, encoding="utf-8")
-        instance(nemik_store.read_stored(), nemik_store.NoResult, body)
+        instance(nemik_store.read_stored(tmp_path), nemik_store.NoResult, body)
     path.write_text("{" + good + ', "kind": "fresh", "output": "o"}', encoding="utf-8")
-    That(nemik_store.read_stored()).equals(nemik_store.Fresh(1.0, {"r": [1, 2, 3]}, "o", cpu_s=0.0))
+    That(nemik_store.read_stored(tmp_path)).equals(
+        nemik_store.Fresh(1.0, {"r": [1, 2, 3]}, "o", cpu_s=0.0)
+    )
     path.write_text("{" + good + ', "kind": "failed", "why": "w"}', encoding="utf-8")
-    That(nemik_store.read_stored()).equals(
+    That(nemik_store.read_stored(tmp_path)).equals(
         nemik_store.Failed(1.0, {"r": [1, 2, 3]}, "w", cpu_s=0.0)
     )
 
@@ -212,12 +319,14 @@ def test_a_write_replaces_atomically_and_leaves_no_scratch_file(
 ) -> None:
     """The second write replaces the first, and only the result file is left in the store."""
     _state(tmp_path, monkeypatch)
-    needed(nemik_store.write_stored(_fresh({}, "first")))
-    needed(nemik_store.write_stored(_fresh({}, "second")))
-    stored = nemik_store.read_stored()
+    needed(nemik_store.write_stored(_fresh({}, "first"), tmp_path))
+    needed(nemik_store.write_stored(_fresh({}, "second"), tmp_path))
+    stored = nemik_store.read_stored(tmp_path)
     stored = instance(stored, nemik_store.Fresh)
     That(stored.output).equals("second")
-    That([path.name for path in nemik_store.store_dir().iterdir()]).equals([nemik_store.RESULT])
+    That([path.name for path in nemik_store.store_dir().iterdir()]).equals(
+        [nemik_store.result_path(tmp_path).name]
+    )
 
 
 def test_an_unwritable_store_reports_false_and_raises_nothing(
@@ -227,8 +336,8 @@ def test_an_unwritable_store_reports_false_and_raises_nothing(
     blocker = tmp_path / "file"
     blocker.write_text("x", encoding="utf-8")
     monkeypatch.setenv("XDG_STATE_HOME", str(blocker))
-    holds(not nemik_store.write_stored(_fresh({})))
-    instance(nemik_store.read_stored(), nemik_store.NoResult)
+    holds(not nemik_store.write_stored(_fresh({}), tmp_path))
+    instance(nemik_store.read_stored(tmp_path), nemik_store.NoResult)
 
 
 def test_the_store_and_lock_sit_in_one_directory_under_the_state_directory(
@@ -238,7 +347,8 @@ def test_the_store_and_lock_sit_in_one_directory_under_the_state_directory(
     _state(tmp_path, monkeypatch)
     home = tmp_path / "state" / "mikemol" / "nemik-check"
     That(nemik_store.store_dir()).equals(home)
-    That(nemik_store.result_path()).equals(home / "fleet.json")
+    That(nemik_store.result_path(tmp_path).parent).equals(home)
+    Having(nemik_store.result_path(tmp_path).name).contains("fleet-")
     That(nemik_store.lock_path()).equals(home / "fleet.lock")
 
 
@@ -250,7 +360,9 @@ def test_two_sessions_with_different_temp_directories_share_one_store(
     paths = []
     for name in ("session-a", "session-b"):
         monkeypatch.setenv("TMPDIR", str(tmp_path / name))
-        paths.append((nemik_store.store_dir(), nemik_store.result_path(), nemik_store.lock_path()))
+        paths.append(
+            (nemik_store.store_dir(), nemik_store.result_path(tmp_path), nemik_store.lock_path())
+        )
     That(paths[0]).equals(paths[1])
     Having(str(paths[0])).lacks("session-a")
 

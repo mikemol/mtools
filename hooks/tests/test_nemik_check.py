@@ -18,6 +18,7 @@ import os
 import sys
 import tempfile
 import threading
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from mikemol.expect import Having, That, holds, instance, needed
@@ -110,7 +111,7 @@ def _store(project: Path, output: str = REPORT, *, why: str = "", stale: bool = 
         stored = nemik_store.Failed(T0, queues, why, cpu_s=2.0)
     else:
         stored = nemik_store.Fresh(T0, queues, output, cpu_s=2.0)
-    needed(nemik_store.write_stored(stored))
+    needed(nemik_store.write_stored(stored, project.parent))
 
 
 def _run(
@@ -222,7 +223,7 @@ def test_no_stored_result_is_said_as_unknown_and_starts_one_detached_refresh(
     Having(context).contains("a background run was started")
     Having(context).contains("(no result has been stored)")
     That(err).equals(context + "\n")
-    That(starts.argvs).equals([nemik_refresh.refresh_argv(project.parent)])
+    That(starts.argvs).equals([nemik_refresh.refresh_argv(project.parent, "sess-1")])
 
 
 def test_a_project_inside_the_fleet_reads_its_parent_as_the_root(tmp_path: Path) -> None:
@@ -233,6 +234,80 @@ def test_a_project_inside_the_fleet_reads_its_parent_as_the_root(tmp_path: Path)
     own.parent.mkdir()
     own.write_text("{}", encoding="utf-8")
     That(nemik_check.fleet_root(project)).equals(nemik_check.Root(project.parent))
+
+
+@dataclass(frozen=True)
+class _Listed:
+    """A listed child of a project, as `os.scandir` would hand it over."""
+
+    name: str
+    link: bool
+
+    def is_symlink(self) -> bool:
+        """Say whether the listing reports a link.
+
+        Returns:
+            the flag the test set.
+
+        """
+        return self.link
+
+
+def test_a_repo_with_a_bazel_link_holding_a_queue_still_reads_its_parent_as_the_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W4979, nemik's fault: a `bazel-<repo>` link reached a queue and made a repo a fleet."""
+    project = tmp_path / "fleet" / REPO
+    for held in (project, project / f"bazel-{REPO}"):
+        (held / ".claude").mkdir(parents=True)
+        (held / ".claude" / "paths-forward.json").write_text("{}", encoding="utf-8")
+    children = [_Listed(".claude", link=False), _Listed(f"bazel-{REPO}", link=True)]
+
+    def listing(_root: object) -> list[_Listed]:
+        return children
+
+    monkeypatch.setattr("os.scandir", listing)
+    That(nemik_check.fleet_root(project)).equals(nemik_check.Root(project.parent))
+
+
+def test_a_repo_with_a_dot_folder_holding_a_queue_still_reads_its_parent_as_the_root(
+    tmp_path: Path,
+) -> None:
+    """W4979: a dot folder under a repo holds a queue by reach, so it makes no fleet of the repo."""
+    project = tmp_path / "fleet" / REPO
+    for held in (project, project / ".worktrees"):
+        (held / ".claude").mkdir(parents=True)
+        (held / ".claude" / "paths-forward.json").write_text("{}", encoding="utf-8")
+    That(nemik_check.fleet_root(project)).equals(nemik_check.Root(project.parent))
+
+
+def test_a_finished_result_with_a_later_failure_is_quoted_with_the_failure_beside_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W4874: an older finished result is not read as clean while a later run failed over it."""
+    project = _setup(tmp_path, monkeypatch)
+    queues: nemik_store.Signature = instance(nemik_store.queue_signature(project.parent), dict)
+    failure = nemik_store.Failure(T0 + 60, "sess-9", "exited 3")
+    kept = nemik_store.Fresh(T0, queues, REPORT, cpu_s=2.0, failure=failure)
+    needed(nemik_store.write_stored(kept, project.parent))
+    context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", _Starts())[1])
+    Having(context).contains(WARN)
+    Having(context).contains("a later run by session sess-9 FAILED at ")
+    Having(context).contains("exited 3")
+
+
+def test_a_finished_result_with_a_later_failure_and_no_rows_for_this_repo_is_not_silent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W4874: the failure is said even when the kept result has nothing to say about this repo."""
+    project = _setup(tmp_path, monkeypatch)
+    queues: nemik_store.Signature = instance(nemik_store.queue_signature(project.parent), dict)
+    failure = nemik_store.Failure(T0 + 60, "", "killed by SIGXCPU")
+    kept = nemik_store.Fresh(T0, queues, f"OK        {REPO}\n", cpu_s=2.0, failure=failure)
+    needed(nemik_store.write_stored(kept, project.parent))
+    context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", _Starts())[1])
+    Having(context).contains("a later run FAILED at ")
+    Having(context).contains("killed by SIGXCPU")
 
 
 def test_a_project_that_cannot_be_listed_is_undecided_and_not_a_guessed_parent(
@@ -269,10 +344,10 @@ def test_a_project_that_is_the_fleet_root_reads_itself_and_its_own_block(
     That(nemik_check.fleet_root(fleet)).equals(nemik_check.Root(fleet))
     starts = _Starts()
     _run(monkeypatch, capsys, "SessionStart", starts)
-    That(starts.argvs).equals([nemik_refresh.refresh_argv(fleet)])
+    That(starts.argvs).equals([nemik_refresh.refresh_argv(fleet, "sess-1")])
     queues: nemik_store.Signature = instance(nemik_store.queue_signature(fleet), dict)
     output = f"OK        {REPO}\n{OTHER_ROW}\nVIOLATES  github\n{VIOL}\n"
-    needed(nemik_store.write_stored(nemik_store.Fresh(T0, queues, output, cpu_s=2.0)))
+    needed(nemik_store.write_stored(nemik_store.Fresh(T0, queues, output, cpu_s=2.0), fleet))
     context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", _Starts(), "sess-2")[1])
     Having(context).contains(VIOL)
     Having(context).lacks(OTHER_ROW)
@@ -293,14 +368,18 @@ def test_a_change_to_the_fleet_roots_own_queue_makes_the_stored_result_stale(
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
     queues: nemik_store.Signature = instance(nemik_store.queue_signature(fleet), dict)
     Having(queues).contains(nemik_store.OWN)
-    needed(nemik_store.write_stored(nemik_store.Fresh(T0, queues, "OK        github\n", cpu_s=2.0)))
+    needed(
+        nemik_store.write_stored(
+            nemik_store.Fresh(T0, queues, "OK        github\n", cpu_s=2.0), fleet
+        )
+    )
     quiet = _Starts()
     _run(monkeypatch, capsys, "UserPromptSubmit", quiet)
     That(quiet.argvs).equals([])
     own.write_text('{"waypoints": []}', encoding="utf-8")
     moved = _Starts()
     context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", moved, "sess-2")[1])
-    That(moved.argvs).equals([nemik_refresh.refresh_argv(fleet)])
+    That(moved.argvs).equals([nemik_refresh.refresh_argv(fleet, "sess-2")])
     Having(context).contains("STALE")
 
 
@@ -318,9 +397,9 @@ def test_a_malformed_stored_result_reads_as_none_and_starts_a_refresh(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """A store that cannot be read is no result, never a clean one."""
-    _setup(tmp_path, monkeypatch)
-    nemik_store.result_path().parent.mkdir(parents=True)
-    nemik_store.result_path().write_text("{", encoding="utf-8")
+    root = _setup(tmp_path, monkeypatch).parent
+    nemik_store.result_path(root).parent.mkdir(parents=True)
+    nemik_store.result_path(root).write_text("{", encoding="utf-8")
     starts = _Starts()
     context = _context(_run(monkeypatch, capsys, "SessionStart", starts)[1])
     Having(context).contains("UNKNOWN, not clean")
@@ -352,7 +431,7 @@ def test_a_result_behind_the_queues_is_quoted_marked_stale_and_starts_a_refresh(
     context = _context(_run(monkeypatch, capsys, "UserPromptSubmit", starts)[1])
     Having(context).contains(WARN)
     Having(context).contains("a queue has changed or cannot be read since: STALE, a refresh runs")
-    That(starts.argvs).equals([nemik_refresh.refresh_argv(project.parent)])
+    That(starts.argvs).equals([nemik_refresh.refresh_argv(project.parent, "sess-1")])
 
 
 def test_a_queue_that_cannot_be_read_makes_the_result_stale_and_starts_a_refresh(
@@ -525,7 +604,7 @@ def test_the_prompt_returns_while_a_reader_is_still_held_and_the_refresh_stores_
         refresher.join()
         os.close(up_fd)
         os.close(go_fd)
-    stored = nemik_store.read_stored()
+    stored = nemik_store.read_stored(project.parent)
     stored = instance(stored, nemik_store.Fresh)
     That(stored.output).equals(REPORT)
 

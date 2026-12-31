@@ -40,7 +40,7 @@ import signal
 import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import cast
 
@@ -262,11 +262,19 @@ def _ended(status: int) -> str:
         return f"killed by signal {-status}"
 
 
-def judge(outcome: Outcome, queues: nemik_store.Signature, cpu_s: float) -> nemik_store.Result:
+NO_QUEUE_WHY = "the root holds no queue, so there is no fleet to judge"
+
+
+def judge(
+    outcome: Outcome, queues: nemik_store.Signature, cpu_s: float, caller: str = ""
+) -> nemik_store.Result:
     """Turn what the reader did into the result to store.
 
     ⚑ BY THE EXIT, NEVER BY THE TEXT: statuses 0 and 1 are a finished run and keep the output;
     every other status, a signal death included, is a failure with no output.
+
+    ⚑ A RUN OVER A ROOT WITH NO QUEUE IS NEVER FRESH (W4874): the reader passes such a root as
+    clean, and a stored clean reading of nothing would be quoted to every session as the fleet's.
 
     Returns:
         a `Fresh` result for a finished run, otherwise a `Failed` one saying why.
@@ -274,12 +282,14 @@ def judge(outcome: Outcome, queues: nemik_store.Signature, cpu_s: float) -> nemi
     """
     now = time.time()
     if isinstance(outcome, NotRun):
-        return nemik_store.Failed(now, queues, outcome.why, cpu_s)
+        return nemik_store.Failed(now, queues, outcome.why, cpu_s, caller)
+    if outcome.status in {READER_CLEAN, READER_FINDINGS} and not queues:
+        return nemik_store.Failed(now, queues, NO_QUEUE_WHY, cpu_s, caller)
     if outcome.status in {READER_CLEAN, READER_FINDINGS}:
-        return nemik_store.Fresh(now, queues, outcome.stdout, cpu_s)
+        return nemik_store.Fresh(now, queues, outcome.stdout, cpu_s, caller)
     why = _ended(outcome.status) + (f": {outcome.detail}" if outcome.detail else "")
     why += f" (caps: {CPU_LIMIT_S} CPU-s per process, {MEM_CAP} memory with no swap)"
-    return nemik_store.Failed(now, queues, why, cpu_s)
+    return nemik_store.Failed(now, queues, why, cpu_s, caller)
 
 
 def children_cpu() -> float:
@@ -327,7 +337,26 @@ def emit_metric(env: Mapping[str, str], cpu_s: float, outcome: str, spawn: Spawn
     return True
 
 
-def refresh(root: Path, spawn: Spawn = spawn_detached) -> int:
+def kept(
+    result: nemik_store.Result, previous: nemik_store.Result | nemik_store.NoResult
+) -> nemik_store.Result:
+    """Choose what to store: a failure over a finished result is kept beside it.
+
+    ⚑ A FAILED RUN NEVER REPLACES A FINISHED RESULT (W4874): the stored `Fresh` stays, and the
+    failure is recorded on it under the session that started the failed run.
+
+    Returns:
+        the previous `Fresh` carrying the failure when this run failed over one, otherwise the
+        run's own result.
+
+    """
+    if isinstance(result, nemik_store.Failed) and isinstance(previous, nemik_store.Fresh):
+        failure = nemik_store.Failure(result.as_of, result.caller, result.why)
+        return replace(previous, failure=failure)
+    return result
+
+
+def refresh(root: Path, spawn: Spawn = spawn_detached, caller: str = "") -> int:
     """Run the reader over the fleet and store what it printed.
 
     ⚑ AN UNREADABLE KEY RUNS NO READER: with nothing to key a result by, the run stores a failure
@@ -345,11 +374,11 @@ def refresh(root: Path, spawn: Spawn = spawn_detached) -> int:
         queues = nemik_store.queue_signature(root)
         before = children_cpu()
         if isinstance(queues, nemik_store.Unreadable):
-            result = judge(NotRun(f"the queues could not be read: {queues.why}"), {}, 0.0)
+            result = judge(NotRun(f"the queues could not be read: {queues.why}"), {}, 0.0, caller)
         else:
             outcome = _run(root, find_reader(), find_fence())
-            result = judge(outcome, queues, children_cpu() - before)
-        written = nemik_store.write_stored(result)
+            result = judge(outcome, queues, children_cpu() - before, caller)
+        written = nemik_store.write_stored(kept(result, nemik_store.read_stored(root)), root)
         emit_metric(os.environ, result.cpu_s, _outcome_of(result), spawn)
     return 0 if written else 1
 
@@ -392,14 +421,16 @@ def _take(fd: int) -> bool:
     return True
 
 
-def refresh_argv(root: Path) -> list[str]:
+def refresh_argv(root: Path, caller: str = "") -> list[str]:
     """Spell the command the prompt hook starts detached.
 
     Returns:
-        the interpreter, `-m`, this module and the fleet root.
+        the interpreter, `-m`, this module, the fleet root, and the session id that asked
+        when there is one.
 
     """
-    return [sys.executable, "-m", "mikemol.hooks.nemik_refresh", "--root", str(root)]
+    argv = [sys.executable, "-m", "mikemol.hooks.nemik_refresh", "--root", str(root)]
+    return [*argv, "--caller", caller] if caller else argv
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -411,9 +442,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(prog="nemik_refresh")
     parser.add_argument("--root", required=True)
-    root = cast("str", parser.parse_args(argv).root)
+    parser.add_argument("--caller", default="")
+    parsed = parser.parse_args(argv)
     apply_limits()
-    return refresh(Path(root))
+    return refresh(Path(cast("str", parsed.root)), caller=cast("str", parsed.caller))
 
 
 if __name__ == "__main__":

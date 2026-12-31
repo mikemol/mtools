@@ -8,7 +8,10 @@ it on the prompt path timed out at its bound on nearly every prompt. A detached 
 (`nemik_refresh`) runs it and stores the answer HERE; the prompt hook (`nemik_check`) only reads
 what is stored and says how old it is.
 
-⚑ ONE FLEET RESULT, NOT ONE PER REPO, AND ONE PLACE EVERY SESSION RESOLVES THE SAME WAY. The reader
+⚑ ONE RESULT PER ROOT, NEVER ONE PER REPO (W4874): a result is stored under the root it was
+taken over, so a refresh over some other root (a repo taken for the fleet) writes its own file and
+cannot replace the fleet's. The record names its root. ⚑ ONE FLEET RESULT, NOT ONE PER REPO, AND
+ONE PLACE EVERY SESSION RESOLVES THE SAME WAY. The reader
 prints one block per repo, so one run holds every repo's slice; five sessions share one file and
 one lock where per-repo results would start five runs after one card write. The place is under
 `XDG_STATE_HOME` (else `~/.local/state`), never the temp directory: each Claude session runs with
@@ -28,6 +31,11 @@ a workstream (`github`), and the host session's project IS the root, so a change
 name no repo has), and it is a function of the root alone, so a repo's session and the host's read
 one key over one root.
 
+⚑ A LATER FAILURE NEVER REPLACES A FINISHED RESULT, AND NEVER HIDES BEHIND IT (W4874): a run that
+failed over a stored `Fresh` leaves it in place and is recorded BESIDE it (`Failure`: when, the
+session id that started the run, and why), and the prompt says both. A `Fresh` older than a
+failure is not read as clean on its own. Every result records the session id that started its run.
+
 ⚑ A KEY THAT CANNOT BE READ IS NOT A KEY. Only a path that cannot hold a queue (no such file, or a
 parent that is not a directory) means "no queue here". Any other error on a stat, and a root that
 cannot be listed, is `Unreadable`: it matches no stored result, so the result reads as stale and a
@@ -42,6 +50,7 @@ CONSUMED BY: `nemik_check` (the prompt hook) and `nemik_refresh` (the detached r
 
 import contextlib
 import errno
+import hashlib
 import json
 import os
 import time
@@ -52,17 +61,40 @@ from typing import cast
 STATE_ENV = "XDG_STATE_HOME"
 STATE_PARENT = "mikemol"
 STORE = "nemik-check"
-RESULT = "fleet.json"
+RESULT_PREFIX = "fleet-"
+DIGEST_CHARS = 16
 LOCK = "fleet.lock"
 QUEUE_RELATIVE = Path(".claude") / "paths-forward.json"
 OWN = "."
 """The signature's key for the root's own queue: no repo directory is named by a dot."""
 FRESH = "fresh"
 FAILED = "failed"
+FAILURE = "failure"
 _CANNOT_HOLD_A_QUEUE = {errno.ENOENT, errno.ENOTDIR}
 SECONDS_PER_MINUTE = 60
 MINUTES_PER_HOUR = 60
 Signature = dict[str, list[int]]
+
+
+@dataclass(frozen=True)
+class Failure:
+    """A later run that failed, kept beside the finished result it did not replace.
+
+    Attributes:
+        as_of: seconds since the epoch when the failed run finished.
+        caller: the session id that started it.
+        why: what stopped it, in words a prompt can show.
+
+    """
+
+    as_of: float
+    caller: str
+    why: str
+
+
+@dataclass(frozen=True)
+class NoFailure:
+    """No later run has failed over this result: the sum's other arm, never a None."""
 
 
 @dataclass(frozen=True)
@@ -74,6 +106,8 @@ class Fresh:
         queues: each queue's [size, mtime_ns, inode] read before the run began.
         output: the reader's whole stdout, every repo's block.
         cpu_s: CPU seconds the reader and its wrappers used.
+        caller: the session id that started the run; empty when none was named.
+        failure: a later run that failed over this result, kept beside it.
 
     """
 
@@ -81,6 +115,8 @@ class Fresh:
     queues: Signature
     output: str
     cpu_s: float
+    caller: str = ""
+    failure: Failure | NoFailure = NoFailure()
 
 
 @dataclass(frozen=True)
@@ -93,6 +129,7 @@ class Failed:
             itself could not be read.
         why: what stopped it, in words a prompt can show.
         cpu_s: CPU seconds the reader and its wrappers used.
+        caller: the session id that started the run; empty when none was named.
 
     """
 
@@ -100,6 +137,7 @@ class Failed:
     queues: Signature
     why: str
     cpu_s: float
+    caller: str = ""
 
 
 @dataclass(frozen=True)
@@ -144,14 +182,16 @@ def store_dir() -> Path:
     return state / STATE_PARENT / STORE
 
 
-def result_path() -> Path:
-    """Locate the stored fleet result.
+def result_path(root: Path) -> Path:
+    """Locate the stored result for one root.
 
     Returns:
-        the path of the JSON file.
+        the path of the JSON file, named by a digest of the RESOLVED root, so the fleet root
+        spelled through a link and spelled directly are one key.
 
     """
-    return store_dir() / RESULT
+    digest = hashlib.sha256(str(root.resolve()).encode("utf-8")).hexdigest()[:DIGEST_CHARS]
+    return store_dir() / f"{RESULT_PREFIX}{digest}.json"
 
 
 def lock_path() -> Path:
@@ -164,8 +204,25 @@ def lock_path() -> Path:
     return store_dir() / LOCK
 
 
+def _is_no_workstream(entry: os.DirEntry[str]) -> bool:
+    """Say whether a child of the fleet root is no workstream of its own.
+
+    ⚑ A BAZEL LINK OR A DOT FOLDER HOLDS A QUEUE BY REACH, NOT BY OWNERSHIP (W4979): `bazel-nemik`
+    is a link whose target holds the repo's own `.claude`, and a dot folder such as a stacks or
+    worktree folder holds a copy. Counted, either made a repo read as a fleet root. The test is the
+    entry's own mode (`is_symlink` follows nothing) and its name.
+
+    Returns:
+        True for a link or a dot-named child.
+
+    """
+    return entry.name.startswith(".") or entry.is_symlink()
+
+
 def queue_signature(root: Path) -> Signature | Unreadable:
     """Stat every repo's queue under the fleet root; read nothing.
+
+    A link or a dot-named child is left out (`_is_no_workstream`).
 
     Returns:
         repo name to [size, mtime_ns, inode] for each repo that has a queue file; `Unreadable` when
@@ -174,7 +231,7 @@ def queue_signature(root: Path) -> Signature | Unreadable:
     """
     found: Signature = {}
     try:
-        names = sorted(entry.name for entry in os.scandir(root))
+        names = sorted(entry.name for entry in os.scandir(root) if not _is_no_workstream(entry))
     except OSError as err:
         return Unreadable(f"{root}: {err.strerror or err}")
     for name in [OWN, *names]:
@@ -221,6 +278,22 @@ def _signature_of(raw: object) -> Signature | Unreadable:
     return found
 
 
+def _failure_of(raw: object) -> Failure | NoFailure:
+    """Narrow a decoded JSON value to a kept failure.
+
+    Returns:
+        the failure, or `NoFailure` when the value is not one.
+
+    """
+    if not isinstance(raw, dict):
+        return NoFailure()
+    record = cast("dict[str, object]", raw)
+    as_of, caller, why = record.get("as_of"), record.get("caller"), record.get("why")
+    if not isinstance(as_of, (int, float)) or not isinstance(caller, str):
+        return NoFailure()
+    return Failure(float(as_of), caller, why) if isinstance(why, str) else NoFailure()
+
+
 def _decode(raw: object) -> Result | NoResult:
     """Narrow a decoded JSON value to a stored result.
 
@@ -239,22 +312,25 @@ def _decode(raw: object) -> Result | NoResult:
     if not isinstance(as_of, (int, float)) or not isinstance(cpu, (int, float)):
         return bad
     kind, output, why = record.get("kind"), record.get("output"), record.get("why")
+    caller = record.get("caller")
+    who = caller if isinstance(caller, str) else ""
     if kind == FRESH and isinstance(output, str):
-        return Fresh(float(as_of), queues, output, float(cpu))
+        kept = _failure_of(record.get(FAILURE))
+        return Fresh(float(as_of), queues, output, float(cpu), who, kept)
     if kind == FAILED and isinstance(why, str):
-        return Failed(float(as_of), queues, why, float(cpu))
+        return Failed(float(as_of), queues, why, float(cpu), who)
     return bad
 
 
-def read_stored() -> Result | NoResult:
-    """Read the stored result.
+def read_stored(root: Path) -> Result | NoResult:
+    """Read the stored result for one root.
 
     Returns:
         the result, or `NoResult` when there is none or the file is unreadable or malformed (a
         result that cannot be read is no result, never a clean one).
 
     """
-    path = result_path()
+    path = result_path(root)
     try:
         raw: object = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -266,19 +342,27 @@ def read_stored() -> Result | NoResult:
     return _decode(raw)
 
 
-def write_stored(result: Result) -> bool:
-    """Store a result, replacing the previous one atomically.
+def write_stored(result: Result, root: Path) -> bool:
+    """Store a result under its root, replacing that root's previous one atomically.
 
     Returns:
         True when it was written; False when the directory could not be written (the next prompt
         then finds no result and says so).
 
     """
-    path = result_path()
+    path = result_path(root)
     record: dict[str, object] = {"as_of": result.as_of, "queues": result.queues}
+    record["root"] = str(root.resolve())
     record["cpu_s"] = result.cpu_s
+    record["caller"] = result.caller
     if isinstance(result, Fresh):
         record.update({"kind": FRESH, "output": result.output})
+        if isinstance(result.failure, Failure):
+            record[FAILURE] = {
+                "as_of": result.failure.as_of,
+                "caller": result.failure.caller,
+                "why": result.failure.why,
+            }
     else:
         record.update({"kind": FAILED, "why": result.why})
     body = json.dumps(record)

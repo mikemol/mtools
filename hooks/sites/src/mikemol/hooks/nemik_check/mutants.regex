@@ -8,4 +8,6 @@ src/mikemol/hooks/nemik_check.py|a-stored-failure-reads-as-clean|    if isinstan
 src/mikemol/hooks/nemik_check.py|a-fleet-root-project-reads-its-parent|    return Root\(project\)$|    return Root(project.parent)|def=fleet_root
 src/mikemol/hooks/nemik_check.py|an-unlistable-project-guesses-its-parent|        return Undecided\(f"cannot tell which fleet this project is in: \{held\.why\}"\)|        return Root(project.parent)|def=fleet_root
 src/mikemol/hooks/nemik_check.py|a-roots-own-queue-counts-as-a-child-queue|any\(name != nemik_store\.OWN for name in held\)|any(True for name in held)|def=fleet_root
+src/mikemol/hooks/nemik_check.py|a-kept-failure-is-never-said|    if isinstance\(failure, nemik_store\.NoFailure\):|    if True:|def=kept_failure_line
+src/mikemol/hooks/nemik_check.py|a-kept-failure-is-silent-when-the-repo-has-no-rows|        return \(f"kept \{later\}", said, True\) if later else \("", "", False\)|        return "", "", False|def=build_context
 src/mikemol/hooks/nemik_check.py|the-flood-guard-is-off|    repeated = unchanged_since_last\(event, session, key\)|    repeated = False|def=main

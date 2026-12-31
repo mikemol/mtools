@@ -724,6 +724,17 @@ src/mikemol/hooks/nemik_check.py|a-fleet-root-project-reads-its-parent|    retur
 src/mikemol/hooks/nemik_check.py|an-unlistable-project-guesses-its-parent|        return Undecided\(f"cannot tell which fleet this project is in: \{held\.why\}"\)|        return Root(project.parent)|def=fleet_root
 src/mikemol/hooks/nemik_check.py|a-roots-own-queue-counts-as-a-child-queue|any\(name != nemik_store\.OWN for name in held\)|any(True for name in held)|def=fleet_root
 src/mikemol/hooks/nemik_store.py|the-roots-own-queue-is-not-in-the-signature|    for name in \[OWN, \*names\]:|    for name in names:|def=queue_signature
+src/mikemol/hooks/nemik_store.py|a-dot-named-child-is-counted|    return entry\.name\.startswith\("\."\) or entry\.is_symlink\(\)|    return entry.is_symlink()|def=_is_no_workstream
+src/mikemol/hooks/nemik_refresh.py|a-queueless-run-is-stored-fresh|    if outcome\.status in \{READER_CLEAN, READER_FINDINGS\} and not queues:|    if outcome.status in {READER_CLEAN, READER_FINDINGS} and False:|def=judge
+src/mikemol/hooks/nemik_store.py|the-key-is-the-unresolved-root|str\(root\.resolve\(\)\)\.encode|str(root).encode|def=result_path
+src/mikemol/hooks/nemik_store.py|the-key-ignores-the-root|str\(root\.resolve\(\)\)\.encode|"".encode|def=result_path
+src/mikemol/hooks/nemik_store.py|the-record-names-no-root|    record\["root"\] = str\(root\.resolve\(\)\)|    record["root"] = ""|def=write_stored
+src/mikemol/hooks/nemik_refresh.py|a-failed-run-replaces-the-finished-result|    if isinstance\(result, nemik_store\.Failed\) and isinstance\(previous, nemik_store\.Fresh\):|    if isinstance(result, nemik_store.Failed) and False:|def=kept
+src/mikemol/hooks/nemik_refresh.py|the-session-id-is-not-on-the-argv|    return \[\*argv, "--caller", caller\] if caller else argv|    return argv|def=refresh_argv
+src/mikemol/hooks/nemik_check.py|a-kept-failure-is-never-said|    if isinstance\(failure, nemik_store\.NoFailure\):|    if True:|def=kept_failure_line
+src/mikemol/hooks/nemik_check.py|a-kept-failure-is-silent-when-the-repo-has-no-rows|        return \(f"kept \{later\}", said, True\) if later else \("", "", False\)|        return "", "", False|def=build_context
+src/mikemol/hooks/nemik_store.py|a-kept-failure-is-not-stored|        if isinstance\(result\.failure, Failure\):|        if False:|def=write_stored
+src/mikemol/hooks/nemik_store.py|a-link-child-is-counted|    return entry\.name\.startswith\("\."\) or entry\.is_symlink\(\)|    return entry.name.startswith(".")|def=_is_no_workstream
 src/mikemol/hooks/nemik_check.py|the-flood-guard-is-off|    repeated = unchanged_since_last\(event, session, key\)|    repeated = False|def=main
 src/mikemol/hooks/nemik_refresh.py|the-fence-is-optional|    if isinstance\(fence, NotFound\):|    if False:|def=_run
 src/mikemol/hooks/nemik_refresh.py|the-lock-is-not-taken|        if not _take\(lock\.fileno\(\)\):|        if False:|def=refresh

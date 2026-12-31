@@ -2,6 +2,12 @@
 # module's rows only, as the master has them.
 # REGENERATE: python3 check_mutants/mutants_gen.py --dist hooks --write
 src/mikemol/hooks/nemik_store.py|the-roots-own-queue-is-not-in-the-signature|    for name in \[OWN, \*names\]:|    for name in names:|def=queue_signature
+src/mikemol/hooks/nemik_store.py|a-dot-named-child-is-counted|    return entry\.name\.startswith\("\."\) or entry\.is_symlink\(\)|    return entry.is_symlink()|def=_is_no_workstream
+src/mikemol/hooks/nemik_store.py|the-key-is-the-unresolved-root|str\(root\.resolve\(\)\)\.encode|str(root).encode|def=result_path
+src/mikemol/hooks/nemik_store.py|the-key-ignores-the-root|str\(root\.resolve\(\)\)\.encode|"".encode|def=result_path
+src/mikemol/hooks/nemik_store.py|the-record-names-no-root|    record\["root"\] = str\(root\.resolve\(\)\)|    record["root"] = ""|def=write_stored
+src/mikemol/hooks/nemik_store.py|a-kept-failure-is-not-stored|        if isinstance\(result\.failure, Failure\):|        if False:|def=write_stored
+src/mikemol/hooks/nemik_store.py|a-link-child-is-counted|    return entry\.name\.startswith\("\."\) or entry\.is_symlink\(\)|    return entry.name.startswith(".")|def=_is_no_workstream
 src/mikemol/hooks/nemik_store.py|the-signature-ignores-the-inode|        found\[name\] = \[info\.st_size, info\.st_mtime_ns, info\.st_ino\]|        found[name] = [info.st_size, info.st_mtime_ns, 0]|def=queue_signature
 src/mikemol/hooks/nemik_store.py|a-write-is-not-replaced-into-place|        scratch\.replace\(path\)|        pass|def=write_stored
 src/mikemol/hooks/nemik_store.py|an-unknown-kind-is-read-as-output|    if kind == FRESH and isinstance\(output, str\):|    if kind != FAILED and isinstance(output, str):|def=_decode

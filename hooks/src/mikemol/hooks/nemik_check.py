@@ -209,7 +209,32 @@ def age_line(result: nemik_store.Result, now: float, *, current: bool) -> str:
     )
 
 
-def build_context(project: Path, now: float, spawn: Spawn) -> tuple[str, str, bool]:
+def kept_failure_line(result: nemik_store.Result) -> str:
+    """Say that a later run failed over a kept result, and which session started it.
+
+    ⚑ A FINISHED RESULT OLDER THAN A FAILURE IS NOT READ AS CLEAN ON ITS OWN (W4874): if the reader
+    is broken for this root, an ever-older `Fresh` would otherwise say nothing while it ages.
+
+    Returns:
+        the line, or the empty string when the result holds no failure.
+
+    """
+    if not isinstance(result, nemik_store.Fresh):
+        return ""
+    failure = result.failure
+    if isinstance(failure, nemik_store.NoFailure):
+        return ""
+    by = f" by session {failure.caller}" if failure.caller else ""
+    return (
+        f"nemik: a later run{by} FAILED at {nemik_store.stamp(failure.as_of)}: {failure.why}. "
+        "The result above is the last one that finished, so a clean reading in it may be "
+        "older than that failure."
+    )
+
+
+def build_context(
+    project: Path, now: float, spawn: Spawn, session: str = ""
+) -> tuple[str, str, bool]:
     """Decide what the session should be told for this project, and start a refresh when due.
 
     ⚑ NOTHING HERE RUNS THE READER. The one side effect is `spawn`, which starts the detached
@@ -225,26 +250,28 @@ def build_context(project: Path, now: float, spawn: Spawn) -> tuple[str, str, bo
     if isinstance(decided, Undecided):
         return f"undecided {decided.why}", failure_notice(decided.why), True
     root = decided.path
-    stored = nemik_store.read_stored()
+    stored = nemik_store.read_stored(root)
     signature = nemik_store.queue_signature(root)
     if isinstance(stored, nemik_store.NoResult):
-        started = _start(root, spawn)
+        started = _start(root, spawn, session)
         return "missing", missing_notice(stored.why, started=started), True
     current = nemik_store.is_current(stored, signature)
     if not current:
-        _start(root, spawn)
+        _start(root, spawn, session)
     age = age_line(stored, now, current=current)
     if isinstance(stored, nemik_store.Failed):
         return f"failed {stored.why}", f"{failure_notice(stored.why)}\n{age}", True
     block = repo_block(stored.output, project.name)
+    later = kept_failure_line(stored)
+    said = f"{age}\n{later}" if later else age
     if block is None or (not block[1] and current):
-        return "", "", False
+        return (f"kept {later}", said, True) if later else ("", "", False)
     if not block[1]:
-        return "stale-none", f"nemik: no finding for this repo was stored. {age}", False
-    return "\n".join(block[1]), f"{context_for(project.name, *block)}\n{age}", False
+        return f"stale-none {later}", f"nemik: no finding for this repo was stored. {said}", False
+    return "\n".join([*block[1], later]), f"{context_for(project.name, *block)}\n{said}", False
 
 
-def _start(root: Path, spawn: Spawn) -> bool:
+def _start(root: Path, spawn: Spawn, session: str = "") -> bool:
     """Start the detached refresh.
 
     Returns:
@@ -252,7 +279,7 @@ def _start(root: Path, spawn: Spawn) -> bool:
 
     """
     try:
-        spawn(nemik_refresh.refresh_argv(root))
+        spawn(nemik_refresh.refresh_argv(root, session))
     except OSError:
         return False
     return True
@@ -333,7 +360,7 @@ def main(spawn: Spawn = spawn_detached) -> int:
     if event not in EVENTS:
         return 0
     session = text_of(payload.get("session_id"))
-    key, text, failed = build_context(project_dir(), time.time(), spawn)
+    key, text, failed = build_context(project_dir(), time.time(), spawn, session)
     # ⚑ THE DIGEST IS RECORDED EVEN WHEN NOTHING IS SAID, so a notice that goes away and comes back
     # is a new emission and not a repeat of the one before the quiet.
     repeated = unchanged_since_last(event, session, key)
