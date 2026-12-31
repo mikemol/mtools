@@ -23801,3 +23801,59 @@
   claim  = {A repository that never carried oneseam.py has no baseline to miss and is not refused.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackseam.py -k test_a_repository_without_the_finder_is_not_judged},
 }
+
+@misc{hooks-oneseam-tree-arguments-split-into-baseline-atoms-and-files,
+  section = {oneseam_tree},
+  title  = {The baseline flag, the atom pairs and the staged files each land where they belong},
+  claim  = {The baseline flag, the atom pairs and the staged files each land where they belong.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam_tree.py -k test_arguments_split_into_baseline_atoms_and_files},
+}
+
+@misc{hooks-oneseam-tree-atom-file-is-keyed-by-its-repository-path,
+  section = {oneseam_tree},
+  title  = {A staged atom file takes the path the baseline names; any other file keeps its own},
+  claim  = {A staged atom file takes the path the baseline names; any other file keeps its own.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam_tree.py -k test_an_atom_file_is_keyed_by_its_repository_path},
+}
+
+@misc{hooks-oneseam-tree-baselined-offender-and-the-seams-pass,
+  section = {oneseam_tree},
+  title  = {The positive control: both seams, one baselined offender and a clean file read as clean},
+  claim  = {The positive control: both seams, one baselined offender and a clean file read as clean.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam_tree.py -k test_a_baselined_offender_and_the_seams_pass},
+}
+
+@misc{hooks-oneseam-tree-new-site-is-named,
+  section = {oneseam_tree},
+  title  = {A file outside the seams that executes a program and is not baselined is named},
+  claim  = {A file outside the seams that executes a program and is not baselined is named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam_tree.py -k test_a_new_site_is_named},
+}
+
+@misc{hooks-oneseam-tree-stale-line-is-named-and-a-line-outside-the-population-is-not-called-stale,
+  section = {oneseam_tree},
+  title  = {A paid file's line is stale; a line for a file the test never read is a different fault},
+  claim  = {A paid file's line is stale; a line for a file the test never read is a different fault.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam_tree.py -k test_a_stale_line_is_named_and_a_line_outside_the_population_is_not_called_stale},
+}
+
+@misc{hooks-oneseam-tree-population-without-a-seam-or-without-files-is-refused,
+  section = {oneseam_tree},
+  title  = {A population that holds neither seam read the wrong tree; an empty one read nothing},
+  claim  = {A population that holds neither seam read the wrong tree; an empty one read nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam_tree.py -k test_a_population_without_a_seam_or_without_files_is_refused},
+}
+
+@misc{hooks-oneseam-tree-main-exits-zero-when-clean-and-one-naming-the-file-otherwise,
+  section = {oneseam_tree},
+  title  = {The entry point reads the files and exits by the judgment, printing each problem},
+  claim  = {The entry point reads the files and exits by the judgment, printing each problem.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam_tree.py -k test_main_exits_zero_when_clean_and_one_naming_the_file_otherwise},
+}
+
+@misc{hooks-oneseam-tree-runner-judges-with-the-findings-of-the-lint,
+  section = {oneseam_tree},
+  title  = {One judgment, not two: a problem of the finder is a problem of the test, verbatim},
+  claim  = {One judgment, not two: a problem of the finder is a problem of the test, verbatim.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_oneseam_tree.py -k test_the_runner_judges_with_the_findings_of_the_lint},
+}

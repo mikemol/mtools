@@ -1604,3 +1604,12 @@ src/mikemol/hooks/stackseam.py|the-baseline-text-is-ignored|        text = basel
 src/mikemol/hooks/stackseam.py|a-missing-baseline-is-not-named|        missing = \[\] if present else \[_MISSING\]|        missing = []|def=real_seam
 src/mikemol/hooks/stackseam.py|every-file-is-baselined|        return \[\*missing, \*oneseam\.findings\(files, oneseam\.baseline_paths\(text\)\)\]|        return [*missing, *oneseam.findings(files, frozenset(files))]|def=real_seam
 src/mikemol/hooks/stackseam.py|a-repository-without-the-finder-is-refused|        if not \(snapshot / FINDER_FILE\)\.is_file\(\):|        if False:|def=real_seam
+src/mikemol/hooks/oneseam_tree.py|the-baseline-flag-is-ignored|        if arg\.startswith\(BASELINE_FLAG\):|        if False:|def=parse
+src/mikemol/hooks/oneseam_tree.py|an-atom-pair-is-read-as-a-file|        elif arg\.startswith\(ATOM_FLAG\):|        elif False:|def=parse
+src/mikemol/hooks/oneseam_tree.py|an-atom-file-keeps-its-staged-path|    return \{atoms\.get\(staged, staged\): staged for staged in files\}|    return {staged: staged for staged in files}|def=repository_paths
+src/mikemol/hooks/oneseam_tree.py|an-empty-population-is-judged|    if not sources:|    if False:|def=problems
+src/mikemol/hooks/oneseam_tree.py|a-missing-seam-is-not-named|        for seam in sorted\(oneseam\.SEAMS - sources\.keys\(\)\)|        for seam in []|def=problems
+src/mikemol/hooks/oneseam_tree.py|a-line-outside-the-population-is-not-named|        for path in sorted\(baseline - sources\.keys\(\)\)|        for path in []|def=problems
+src/mikemol/hooks/oneseam_tree.py|a-line-outside-the-population-is-called-stale|baseline & sources\.keys\(\)\)\]|baseline)]|def=problems
+src/mikemol/hooks/oneseam_tree.py|a-problem-exits-zero|    return 1 if found else 0|    return 0|def=main
+src/mikemol/hooks/oneseam_tree.py|the-baseline-is-not-read|    text = Path\(baseline\)\.read_text\(encoding="utf-8"\) if baseline else ""|    text = ""|def=main

@@ -141,6 +141,7 @@ exports_files(glob(
     ".bazelversion",
     "count_test_functions.py",
     ".claude/settings.json",
+    ".claude/one-seam-baseline.txt",
     ".claude/skills/struct-tools/SKILL.md",
     "findings/CENSUS-BRIEF.md",
 ])
@@ -588,13 +589,13 @@ _VACUITY_FLOOR = 10
 # directory, so a worktree's differs from the main checkout's; it is never a distribution.
 _NOT_DISTRIBUTIONS = ["bazel-*", "patches", "rbe"]
 
-_DIST_TESTS = [
-    "//%s:test_modules" % d
-    for d in subpackages(
-        include = ["*"],
-        exclude = [a for a, _ in _ATOM_SCRIPTS] + _NOT_DISTRIBUTIONS,
-    )
-]
+_DISTS = subpackages(
+    include = ["*"],
+    exclude = [a for a, _ in _ATOM_SCRIPTS] + _NOT_DISTRIBUTIONS,
+)
+
+_DIST_TESTS = ["//%s:test_modules" % d for d in _DISTS]
+_DIST_PY = ["//%s:py_sources" % d for d in _DISTS]
 
 py_test(
     name = "vacuity_floor",
@@ -605,5 +606,34 @@ py_test(
     main = "@mikemol_rules_py//:vacuity_floor.py",
     args = [str(_VACUITY_FLOOR)] + ["$(locations %s)" % t for t in _DIST_TESTS],
     data = _DIST_TESTS,
+    size = "small",
+)
+
+# W5009 (W4661): THE ONE-SEAM BASELINE JUDGED AGAINST THE SOURCES IN THE GATE. The lander lint
+# (hooks `stackseam`) refuses a stack tip with a new execution site outside the two seams or a
+# stale line of `.claude/one-seam-baseline.txt`, but the lander that runs is the pinned one and
+# carries it only after a repin. This is the same two refusals as a test, by `oneseam.findings`,
+# the lint's own function, so a stack that skips the lint is still refused here.
+# ⚑ THE POPULATION IS WHAT BAZEL CAN NAME: every distribution's `:py_sources` (the glob its ruff
+# checks already read), the root scripts and the atoms' scripts (`_ATOM_PY`, the same list ruff
+# reads). Python outside those is not seen here; the lander lint reads the whole tree. A baseline
+# line naming a file outside them is named as outside, never as stale.
+# ⚑ AN ATOM'S FILE IS KEYED BY ITS REPOSITORY PATH (`<atom>/<file>`), as the baseline names it:
+# `--atom=<staged path>=<repository path>`, one pair per atom file, derived from its label.
+# ⚑ THE RUNNER IS HOOKS' OWN MODULE, exported by hooks (every module is), so it is tested and
+# mutated there and this target only stages the inputs.
+py_test(
+    name = "one_seam",
+    srcs = ["//hooks:src/mikemol/hooks/oneseam_tree.py"],
+    main = "//hooks:src/mikemol/hooks/oneseam_tree.py",
+    args = ["--baseline=$(rootpath :.claude/one-seam-baseline.txt)"] + [
+        "--atom=$(rootpath %s)=%s" % (f, "%s/%s" % (
+            f.split("//:")[0].removeprefix("@mikemol_"),
+            f.split("//:")[1],
+        ))
+        for f in _ATOM_PY
+    ] + ["$(rootpaths %s)" % t for t in _ROOT_PY + _ATOM_PY + _DIST_PY],
+    data = [":.claude/one-seam-baseline.txt"] + _ROOT_PY + _ATOM_PY + _DIST_PY,
+    deps = ["//hooks:hooks"],
     size = "small",
 )

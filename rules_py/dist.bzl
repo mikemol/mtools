@@ -50,6 +50,16 @@ def dist_checks(venv_data = [], venv_tags = []):
         tags = venv_tags,
     )
 
+    # W5009: THIS DISTRIBUTION'S PYTHON, DECLARED ONCE. The glob that `ruff_suppression` and
+    # `ratchet_refusal` each carried is lifted here, so the three consumers (those two and the root
+    # `//:one_seam`) read one population and the day the glob becomes an enumeration all three move
+    # at once. ⚑ src/ AND tests/, never `**`: a source-tree `.venv` would be swept as the package.
+    native.filegroup(
+        name = "py_sources",
+        srcs = native.glob(["src/**/*.py", "tests/**/*.py"], allow_empty = True),
+        visibility = ["//:__pkg__"],
+    )
+
     # W386: the ruff atom's two config checks (W384, W385), run over this distribution with the
     # pinned ruff. They were test_bar_fires arms walking every distribution from the root, and
     # the suppression arm read hooks/tests alone.
@@ -69,11 +79,11 @@ def dist_checks(venv_data = [], venv_tags = []):
         srcs = ["@mikemol_check_ruff//:suppression_check.py"],
         main = "@mikemol_check_ruff//:suppression_check.py",
         args = ["$(location @mikemol_check_ruff//:bin)", dist],
-        # ⚑ src/ AND tests/, never `**`: a source-tree `.venv` would be swept as the package.
         data = [
             "pyproject.toml",
             "@mikemol_check_ruff//:bin",
-        ] + native.glob(["src/**/*.py", "tests/**/*.py"], allow_empty = True),
+            ":py_sources",
+        ],
         size = "small",
     )
 
@@ -94,7 +104,8 @@ def dist_checks(venv_data = [], venv_tags = []):
             "ratchet-preview.txt",
             "//ratchet:ratchet_cli",
             "@mikemol_check_ruff//:bin",
-        ] + native.glob(["src/**/*.py", "tests/**/*.py"], allow_empty = True),
+            ":py_sources",
+        ],
         size = "small",
         # ⚑ The ratchet_cli it runs now carries a sibling (atomicwrite, W857): two source roots plus
         # legacy implicit `__init__.py` files make `mikemol` a regular package from the first root
