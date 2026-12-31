@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 
 import paperkit_gate_main
-from engine_env import ENGINE, SCRATCH, TEMP, engine_env
+from engine_env import ENGINE, SCRATCH, TEMP, engine_env, take_all
 from mikemol.expect import Having, That
 
 _RECORD = "ENGINE_PROBE_RECORD"
@@ -110,3 +110,66 @@ def test_a_missing_flag_or_an_undeclared_input_is_a_refusal(tmp_path: Path) -> N
     That(paperkit_gate_main.main([f"--project={toml}"])).equals(_REFUSED)
     missing = tmp_path / "nowhere" / "gate.py"
     That(paperkit_gate_main.main([f"--engine={missing}", f"--project={toml}"])).equals(_REFUSED)
+
+
+def test_imports_come_after_the_checkout_in_the_order_given() -> None:
+    """A consumer's directory can add modules and never shadow the engine's own package."""
+    env = engine_env(Path("/e/checkout/paperkit/gate.py"), {}, [Path("/a"), Path("/b")])
+    That(env["PYTHONPATH"]).equals(os.pathsep.join(["/e/checkout", "/a", "/b"]))
+
+
+def test_take_all_returns_every_value_in_order_and_the_rest() -> None:
+    """A repeatable flag is read whole, and nothing of it is left among the other arguments."""
+    values, rest = take_all(["--import=x", "--safe", "--import=y", "--other=z"], "--import=")
+    That(values).equals(["x", "y"])
+    That(rest).equals(["--safe", "--other=z"])
+
+
+def test_the_runner_puts_each_import_after_the_checkout_and_keeps_it_off_the_flags(
+    tmp_path: Path,
+) -> None:
+    """The stand-in gate sees the checkout then the imports, and no `--import=` among its flags."""
+    gate, toml = _tree(tmp_path)
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    first.mkdir()
+    second.mkdir()
+    record = tmp_path / "record.txt"
+    os.environ[_RECORD] = str(record)
+    try:
+        code = paperkit_gate_main.main(
+            [
+                f"--engine={gate}",
+                f"--project={toml}",
+                f"--import={first}",
+                "--safe",
+                f"--import={second}",
+            ]
+        )
+    finally:
+        del os.environ[_RECORD]
+    _cwd, _engine, pythonpath, *argv = record.read_text(encoding="utf-8").split("\n")
+    That(code).equals(0)
+    That(argv).equals(["--safe", str(toml.parent)])
+    That(pythonpath).equals(os.pathsep.join([str(gate.parent.parent), str(first), str(second)]))
+
+
+def test_an_import_that_is_not_a_directory_is_a_refusal_and_nothing_runs(
+    tmp_path: Path,
+) -> None:
+    """Exit 2 and the gate unrun, when a named import is not among the declared inputs."""
+    gate, toml = _tree(tmp_path)
+    record = tmp_path / "record.txt"
+    os.environ[_RECORD] = str(record)
+    try:
+        code = paperkit_gate_main.main(
+            [
+                f"--engine={gate}",
+                f"--project={toml}",
+                f"--import={tmp_path / 'nowhere'}",
+            ]
+        )
+    finally:
+        del os.environ[_RECORD]
+    That(code).equals(_REFUSED)
+    Having(set(tmp_path.iterdir())).lacks(record)

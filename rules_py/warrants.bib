@@ -445,3 +445,32 @@
   claim  = {A hard limit above the declared bound does not raise the bound.},
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_venv_check.py -k test_an_inherited_hard_limit_above_the_bound_leaves_the_bound},
 }
+
+@misc{root-engine-env-imports-come-after-the-checkout-in-the-order-given,
+  section = {engine_env},
+  title  = {A consumer's directory can add modules and never shadow the engine's own package},
+  claim  = {A consumer's directory can add modules and never shadow the engine's own package.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_engine_env.py -k test_imports_come_after_the_checkout_in_the_order_given},
+}
+
+@misc{root-engine-env-take-all-returns-every-value-in-order-and-the-rest,
+  section = {engine_env},
+  title  = {A repeatable flag is read whole, and nothing of it is left among the other arguments},
+  claim  = {A repeatable flag is read whole, and nothing of it is left among the other arguments.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_engine_env.py -k test_take_all_returns_every_value_in_order_and_the_rest},
+}
+
+@misc{root-engine-env-runner-puts-each-import-after-the-checkout-and-keeps-it-off-the-flags,
+  section = {engine_env},
+  title  = {The stand-in gate sees the checkout then the imports, and no `--import=` among its flags},
+  claim  = {The stand-in gate sees the checkout then the imports, and no `--import=` among its
+            flags.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_engine_env.py -k test_the_runner_puts_each_import_after_the_checkout_and_keeps_it_off_the_flags},
+}
+
+@misc{root-engine-env-import-that-is-not-a-directory-is-a-refusal-and-nothing-runs,
+  section = {engine_env},
+  title  = {Exit 2 and the gate unrun, when a named import is not among the declared inputs},
+  claim  = {Exit 2 and the gate unrun, when a named import is not among the declared inputs.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_engine_env.py -k test_an_import_that_is_not_a_directory_is_a_refusal_and_nothing_runs},
+}

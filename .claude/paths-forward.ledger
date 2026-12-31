@@ -14486,3 +14486,19 @@
 2026-12-31T13:27:07Z  status W3411 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-31T13:54:13Z  status W3413 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-31T14:03:21Z  interrupt W5041 minted    -         "The pre-commit's mdstruct heading check runs from a content-addressed build, so the gate of a change to mdstruct's calls exercises them"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4282
+2026-12-31T14:29:36Z  status W3408 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T14:29:36Z  status W3409 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T14:29:48Z  status W3407 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T14:30:15Z  status W3414 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T14:37:52Z  interrupt W5042 minted    -         "marks.lease reads the newest REVIEW mark on a stack's freeze tip, so a submit refuses one the host has not passed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2598
+2026-12-31T15:10:12Z  interrupt W5043 minted    -         "fence guard_cli starts the guarded command through a seam fence may own, since procrun stays dev-only and the two subprocess rules are owed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5041
+2026-12-31T15:30:53Z  status W4857 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T15:59:25Z  status W3929 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T16:04:03Z  interrupt W5044 minted    -         "gatetargets refuses a test.log older than the run's start by name, and sends one run record, so fresh less measured is what was not read"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3284
+2026-12-31T16:19:03Z  interrupt W5045 minted    -         "importdag's tests state their checks through mikemol.expect and its tests/* assert exemption goes, with the dev edge to expect"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3462
+2026-12-31T16:19:20Z  interrupt W5046 minted    -         "pycodemod's tests state their checks through mikemol.expect and its tests/* assert exemption goes, with the dev edge to expect"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3463
+2026-12-31T16:19:55Z  status W4858 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T16:25:24Z  interrupt W5047 minted    -         "test_worktreereap_remove device-wait test failed once beside two other pytest runs: prove which child the device sweep found, and force that interleaving"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3251
+2026-12-31T16:25:52Z  interrupt W5048 minted    -         "mikemol-commit builds named targets over a frozen tip with the one output base and no submit, so a new dev edge is proven against its rungs"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4859
+2026-12-31T16:26:27Z  status W4859 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T16:33:27Z  interrupt W5049 minted    -         "Retro: off-round stack W3929, W4386 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3929

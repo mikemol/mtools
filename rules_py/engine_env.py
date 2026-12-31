@@ -21,10 +21,11 @@ forbids writing elsewhere still lets the engine copy its sandboxes.
 
 from __future__ import annotations
 
+import os
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
     from pathlib import Path
 
 ENGINE = "PAPERKIT_ENGINE"
@@ -32,18 +33,23 @@ SCRATCH = "PAPERKIT_SCRATCH"
 TEMP = "TEST_TMPDIR"
 
 
-def engine_env(engine: Path, environ: Mapping[str, str]) -> dict[str, str]:
+def engine_env(
+    engine: Path, environ: Mapping[str, str], imports: Sequence[Path] = ()
+) -> dict[str, str]:
     """Build the environment for running anything under the engine whose `gate.py` is `engine`.
 
+    ⚑ THE CALLER'S IMPORTS COME AFTER THE ENGINE'S CHECKOUT (W3929), so a directory a consumer
+    names can add modules and never shadow the engine's own `paperkit` package.
+
     Returns:
-        a copy of `environ` with PYTHONPATH set to the checkout above the engine package,
-        PAPERKIT_ENGINE to the package directory, and PAPERKIT_SCRATCH to TEST_TMPDIR when that is
-        set and the scratch is not.
+        a copy of `environ` with PYTHONPATH set to the checkout above the engine package and then
+        each of `imports`, PAPERKIT_ENGINE to the package directory, and PAPERKIT_SCRATCH to
+        TEST_TMPDIR when that is set and the scratch is not.
 
     """
     package_dir = engine.parent
     env = dict(environ)
-    env["PYTHONPATH"] = str(package_dir.parent)
+    env["PYTHONPATH"] = os.pathsep.join([str(package_dir.parent), *map(str, imports)])
     env[ENGINE] = str(package_dir)
     if TEMP in env:
         env.setdefault(SCRATCH, env[TEMP])
@@ -59,3 +65,14 @@ def take(argv: list[str], flag: str) -> tuple[str | None, list[str]]:
     """
     value = next((a[len(flag) :] for a in argv if a.startswith(flag)), None)
     return value, [a for a in argv if not a.startswith(flag)]
+
+
+def take_all(argv: list[str], flag: str) -> tuple[list[str], list[str]]:
+    """Split `argv` into every value of a repeatable `--flag=` and the rest.
+
+    Returns:
+        the values in the order given, and the arguments without them.
+
+    """
+    values = [a[len(flag) :] for a in argv if a.startswith(flag)]
+    return values, [a for a in argv if not a.startswith(flag)]

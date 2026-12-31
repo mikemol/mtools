@@ -30,7 +30,7 @@ to run. substrate:W300's hook is thirty-odd more of the same shape. This is that
 
 load("@rules_python//python:py_test.bzl", "py_test")
 
-def paperkit_gate(name, project, engine_repo, engine_files, data, flags = [], env = {}):
+def paperkit_gate(name, project, engine_repo, engine_files, data, flags = [], env = {}, imports = []):
     """Declare one test that runs the paperkit gate over `project` with the engine pinned (mtools:W843).
 
     The engine is the files of a `pinned_files` repository, so the verdict is about a recorded commit
@@ -52,6 +52,10 @@ def paperkit_gate(name, project, engine_repo, engine_files, data, flags = [], en
         flags: extra flags for `paperkit.gate` (for example `--safe`).
         env: extra environment for the gate. paperkit's clean_env carries only `PAPERKIT_*` names into
             a check, so a variable a check must see is spelled that way (`PAPERKIT_TIER = "commit"`).
+        imports: workspace-relative directories put on the gate's PYTHONPATH AFTER the engine's
+            checkout, so a check can import a consumer's module and never shadow `paperkit`
+            (W3929). Their files must be among `data`: the runner refuses a directory that is not
+            there.
 
     Returns:
         The test's label.
@@ -77,7 +81,7 @@ def paperkit_gate(name, project, engine_repo, engine_files, data, flags = [], en
         args = [
             "--engine=$(rootpath @%s//:paperkit/gate.py)" % engine_repo,
             "--project=$(rootpath %s)" % toml,
-        ] + flags,
+        ] + ["--import=" + path for path in imports] + flags,
         data = data + ["@%s//:%s" % (engine_repo, p) for p in engine_files],
         env = env,
         legacy_create_init = 0,
