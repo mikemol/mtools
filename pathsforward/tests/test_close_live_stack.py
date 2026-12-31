@@ -9,6 +9,7 @@ with a queued stack naming one of them the figure is one, with no count file it 
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having
 
 from mikemol.pathsforward import closegate, model
 
@@ -62,9 +63,9 @@ def test_a_card_with_a_queued_stack_is_left_out_of_the_untouched_figure(
     monkeypatch.setattr(closegate, "tick_start", _tick_began)
     ledger = tmp_path / ".claude" / "paths-forward.ledger"
     quiet = closegate.judge(_state(), ledger=ledger)
-    assert "2 more touched, named by no landed commit" in quiet.lines[0]
+    Having(quiet.lines[0]).contains("2 more touched, named by no landed commit")
     folder = tmp_path / ".git" / "mtools"
     folder.mkdir(parents=True)
     (folder / "commit.counts").write_text(_COUNTS, encoding="utf-8")
     live = closegate.judge(_state(), ledger=ledger)
-    assert "1 more touched, named by no landed commit" in live.lines[0]
+    Having(live.lines[0]).contains("1 more touched, named by no landed commit")

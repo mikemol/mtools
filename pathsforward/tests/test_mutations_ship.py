@@ -10,6 +10,8 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.pathsforward import cli, mutations_ship, refusal_record
 from mikemol.pathsforward.ledger import SESSION_ENV
 
@@ -71,17 +73,17 @@ def _lines(sent: Sent) -> list[dict[str, object]]:
 
 def test_an_actor_is_automation_for_an_unattended_mode_whatever_holds_the_lock() -> None:
     """The control: a prune is automation even under a held tick lock; a plain edit is not."""
-    assert mutations_ship.actor_of("prune_landed", held=True) == "automation"
-    assert mutations_ship.actor_of("update", held=True) == "agent"
-    assert mutations_ship.actor_of("update", held=False) == "unattributed"
+    That(mutations_ship.actor_of("prune_landed", held=True)).equals("automation")
+    That(mutations_ship.actor_of("update", held=True)).equals("agent")
+    That(mutations_ship.actor_of("update", held=False)).equals("unattributed")
 
 
 def test_the_context_carries_the_flag_the_clock_the_session_and_a_shared_id() -> None:
     """One command, one mutation id; the via is the writer flag the command ran."""
     meta = mutations_ship.meta_of("tick_close", NOW, {SESSION_ENV: SESSION}, held=True)
-    assert (meta.via, meta.actor, meta.session) == ("--tick-close", "agent", SESSION)
-    assert meta.at_ms == AT_MS
-    assert meta.mutation == f"{AT_MS}-{os.getpid()}"
+    That((meta.via, meta.actor, meta.session)).equals(("--tick-close", "agent", SESSION))
+    That(meta.at_ms).equals(AT_MS)
+    That(meta.mutation).equals(f"{AT_MS}-{os.getpid()}")
 
 
 def test_an_update_ships_one_log_line_per_changed_field_through_the_save_point(
@@ -90,11 +92,13 @@ def test_an_update_ships_one_log_line_per_changed_field_through_the_save_point(
     """Through the CLI: marking a card working leaves its station, old and new, and the flag."""
     sent = _record(monkeypatch)
     queue = _queue(tmp_path, _card("W1", "ready"))
-    assert cli.main(["--state", str(queue), "--update", "W1", "--status", "working"]) == cli.EXIT_OK
+    That(cli.main(["--state", str(queue), "--update", "W1", "--status", "working"])).equals(
+        cli.EXIT_OK
+    )
     [row] = [r for r in _lines(sent) if r["field"] == "status"]
-    assert row["station"] == f"{tmp_path.name}:W1"
-    assert (row["old"], row["new"], row["via"]) == ("ready", "working", "--update")
-    assert row["actor"] == "unattributed"
+    That(row["station"]).equals(f"{tmp_path.name}:W1")
+    That((row["old"], row["new"], row["via"])).equals(("ready", "working", "--update"))
+    That(row["actor"]).equals("unattributed")
 
 
 def test_an_unattended_mode_is_shipped_as_automation(
@@ -103,11 +107,11 @@ def test_an_unattended_mode_is_shipped_as_automation(
     """The prune that frees a card ships its change with the actor the writer can know."""
     sent = _record(monkeypatch)
     queue = _queue(tmp_path, _card("W1", "blocked", ["W2"]), _card("W2", "done"))
-    assert cli.main(["--state", str(queue), "--prune-landed"]) == cli.EXIT_OK
+    That(cli.main(["--state", str(queue), "--prune-landed"])).equals(cli.EXIT_OK)
     rows = [r for r in _lines(sent) if r["station"] == f"{tmp_path.name}:W1"]
-    assert rows
-    assert {r["actor"] for r in rows} == {"automation"}
-    assert {r["via"] for r in rows} == {"--prune-landed"}
+    rows = needed(rows)
+    That({r["actor"] for r in rows}).equals({"automation"})
+    That({r["via"] for r in rows}).equals({"--prune-landed"})
 
 
 def test_a_send_that_cannot_start_never_fails_the_edit(
@@ -121,9 +125,11 @@ def test_a_send_that_cannot_start_never_fails_the_edit(
 
     monkeypatch.setattr(refusal_record, "spawn", failing)
     queue = _queue(tmp_path, _card("W1", "ready"))
-    assert cli.main(["--state", str(queue), "--update", "W1", "--status", "working"]) == cli.EXIT_OK
+    That(cli.main(["--state", str(queue), "--update", "W1", "--status", "working"])).equals(
+        cli.EXIT_OK
+    )
     saved = cast("dict[str, list[dict[str, object]]]", json.loads(queue.read_text("utf-8")))
-    assert saved["waypoints"][0]["status"] == "working"
+    That(saved["waypoints"][0]["status"]).equals("working")
 
 
 def test_an_intervention_ships_a_card_less_event_and_changes_no_card(
@@ -134,12 +140,12 @@ def test_an_intervention_ships_a_card_less_event_and_changes_no_card(
     queue = _queue(tmp_path, _card("W1", "ready"))
     before = queue.read_text("utf-8")
     argv = ["--state", str(queue), "--intervention", "atomize", "split W1 in two"]
-    assert cli.main(argv) == cli.EXIT_OK
+    That(cli.main(argv)).equals(cli.EXIT_OK)
     [row] = _lines(sent)
-    assert row["station"] == f"{tmp_path.name}:fleet:intervention"
-    assert (row["field"], row["new"]) == ("atomize", "split W1 in two")
-    assert row["via"] == "--intervention"
-    assert queue.read_text("utf-8") == before
+    That(row["station"]).equals(f"{tmp_path.name}:fleet:intervention")
+    That((row["field"], row["new"])).equals(("atomize", "split W1 in two"))
+    That(row["via"]).equals("--intervention")
+    That(queue.read_text("utf-8")).equals(before)
 
 
 def test_an_intervention_is_in_the_ledger_whether_or_not_the_send_started(
@@ -149,20 +155,20 @@ def test_an_intervention_is_in_the_ledger_whether_or_not_the_send_started(
     _record(monkeypatch)
     queue = _queue(tmp_path, _card("W1", "ready"))
     ledger = queue.with_suffix(".ledger")
-    assert cli.main(["--state", str(queue), "--intervention", "repin", "bumped the pins"]) == 0
-    assert "intervention repin started" in capsys.readouterr().out
+    That(cli.main(["--state", str(queue), "--intervention", "repin", "bumped the pins"])).equals(0)
+    Having(capsys.readouterr().out).contains("intervention repin started")
     first = ledger.read_text("utf-8")
-    assert "intervention" in first
-    assert "repin" in first
-    assert "bumped the pins" in first
+    Having(first).contains("intervention")
+    Having(first).contains("repin")
+    Having(first).contains("bumped the pins")
 
     def failing(_argv: Sequence[str], _line: str) -> None:
         raise OSError
 
     monkeypatch.setattr(refusal_record, "spawn", failing)
-    assert cli.main(["--state", str(queue), "--intervention", "stack", "second one"]) == 0
-    assert "not sent (no binary or store)" in capsys.readouterr().out
-    assert "second one" in ledger.read_text("utf-8")
+    That(cli.main(["--state", str(queue), "--intervention", "stack", "second one"])).equals(0)
+    Having(capsys.readouterr().out).contains("not sent (no binary or store)")
+    Having(ledger.read_text("utf-8")).contains("second one")
 
 
 def test_an_intervention_kind_outside_the_fixed_set_is_refused_and_sends_nothing(
@@ -172,5 +178,5 @@ def test_an_intervention_kind_outside_the_fixed_set_is_refused_and_sends_nothing
     sent = _record(monkeypatch)
     queue = _queue(tmp_path, _card("W1", "ready"))
     argv = ["--state", str(queue), "--intervention", "whatever I like", "note"]
-    assert cli.main(argv) == cli.EXIT_REFUSED
-    assert not sent
+    That(cli.main(argv)).equals(cli.EXIT_REFUSED)
+    holds(not sent)

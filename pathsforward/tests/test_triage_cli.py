@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -53,16 +55,16 @@ def test_a_dry_run_proposes_and_saves_nothing(
 ) -> None:
     """W2 is stored ready while waiting on W1: the line is printed and the card stays ready."""
     path = _file(tmp_path)
-    assert cli.main(["--state", str(path), "--triage"]) == 0
+    That(cli.main(["--state", str(path), "--triage"])).equals(0)
     out = capsys.readouterr().out
-    assert "WOULD BLOCK W2 (stored ready, still waits on W1)" in out
-    assert "advice: 1 proposed" in out
-    assert _status(path, "W2") == "ready"
+    Having(out).contains("WOULD BLOCK W2 (stored ready, still waits on W1)")
+    Having(out).contains("advice: 1 proposed")
+    That(_status(path, "W2")).equals("ready")
 
 
 def test_write_applies_the_proposal(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """With --write the card is stored blocked and the line says it was done."""
     path = _file(tmp_path)
-    assert cli.main(["--state", str(path), "--triage", "--write"]) == 0
-    assert "DONE BLOCK W2" in capsys.readouterr().out
-    assert _status(path, "W2") == "blocked"
+    That(cli.main(["--state", str(path), "--triage", "--write"])).equals(0)
+    Having(capsys.readouterr().out).contains("DONE BLOCK W2")
+    That(_status(path, "W2")).equals("blocked")

@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, present
+
 from mikemol.pathsforward import cli, regressions
 
 if TYPE_CHECKING:
@@ -41,33 +43,33 @@ def test_a_done_card_reopened_in_the_staged_queue_is_a_reversion() -> None:
     """The stale-blob overwrite: HEAD has W1 done, the staged copy has it working again."""
     head = _doc(_card("W1", "done"), _card("W2", "ready"))
     staged = _doc(_card("W1", "working"), _card("W2", "ready"))
-    assert regressions.lost(head, staged) == [_REOPENED]
+    That(regressions.lost(head, staged)).equals([_REOPENED])
 
 
 def test_a_done_card_that_vanished_is_a_reversion_unless_it_moved_to_residue() -> None:
     """Absent with no residue entry lost it; absent with residue is a recorded drop or merge."""
     head = _doc(_card("W1", "done"))
-    assert regressions.lost(head, _doc()) == [_REOPENED]
+    That(regressions.lost(head, _doc())).equals([_REOPENED])
     moved = _doc(residue=[{"symbol": "W1"}])
-    assert regressions.lost(head, moved) == []
+    That(regressions.lost(head, moved)).equals([])
 
 
 def test_a_card_in_residue_at_head_must_stay_there() -> None:
     """A dropped card does not come back by omission."""
     head = _doc(residue=[{"symbol": "W9"}])
-    assert regressions.lost(head, _doc()) == [_DROPPED]
-    assert regressions.lost(head, head) == []
+    That(regressions.lost(head, _doc())).equals([_DROPPED])
+    That(regressions.lost(head, head)).equals([])
 
 
 def test_evidence_only_grows_except_by_an_explicit_redaction() -> None:
     """Shorter or empty evidence is lost; a [redacted] marker admits the shrink; growth is fine."""
     head = _doc(_card("W1", "ready", "a long note about the card"))
     shrunk = _doc(_card("W1", "ready", ""))
-    assert regressions.lost(head, shrunk) == [_SHRUNK]
+    That(regressions.lost(head, shrunk)).equals([_SHRUNK])
     redacted = _doc(_card("W1", "ready", "a [redacted] note"))
-    assert regressions.lost(head, redacted) == []
+    That(regressions.lost(head, redacted)).equals([])
     grown = _doc(_card("W1", "ready", "a long note about the card, and more"))
-    assert regressions.lost(head, grown) == []
+    That(regressions.lost(head, grown)).equals([])
 
 
 def test_a_retro_or_finding_present_at_head_may_not_vanish_or_change() -> None:
@@ -76,30 +78,30 @@ def test_a_retro_or_finding_present_at_head_may_not_vanish_or_change() -> None:
     two: Json = {"certify_change": "b"}
     head: Json = {"retros": [{"id": "r:R1", "cause": "x", "findings": [one, two]}]}
     kept: Json = {"retros": [{"id": "r:R1", "root": "x", "findings": [two, one, {"x": 1}]}]}
-    assert regressions.lost(head, kept) == []
-    assert regressions.lost(head, {"retros": []}) == [
-        "r:R1 was a retro at HEAD and is gone: retros are append-only"
-    ]
+    That(regressions.lost(head, kept)).equals([])
+    That(regressions.lost(head, {"retros": []})).equals(
+        ["r:R1 was a retro at HEAD and is gone: retros are append-only"]
+    )
     edited: Json = {"retros": [{"id": "r:R1", "findings": [one, {"certify_change": "c"}]}]}
-    assert regressions.lost(head, edited) == [
-        "r:R1 lost finding 2 of its HEAD record: a finding is write-once"
-    ]
-    assert regressions.lost({"retros": [{"id": "r:R2"}]}, {"retros": [{"id": "r:R2"}]}) == []
+    That(regressions.lost(head, edited)).equals(
+        ["r:R1 lost finding 2 of its HEAD record: a finding is write-once"]
+    )
+    That(regressions.lost({"retros": [{"id": "r:R2"}]}, {"retros": [{"id": "r:R2"}]})).equals([])
 
 
 def test_a_counter_lag_beyond_the_bound_warns() -> None:
     """W1938: the lag is judged against the bound passed in; unreadable counters say nothing."""
-    assert regressions.counter_lag({"counter": 1496}, {"counter": 1936}, 100) is not None
-    assert regressions.counter_lag({"counter": 1496}, {"counter": 1596}, 100) is None
-    assert regressions.counter_lag({}, {"counter": 1936}, 100) is None
-    assert regressions.counter_lag({"counter": True}, {"counter": 1936}, 100) is None
+    present(regressions.counter_lag({"counter": 1496}, {"counter": 1936}, 100))
+    That(regressions.counter_lag({"counter": 1496}, {"counter": 1596}, 100)).is_same(None)
+    That(regressions.counter_lag({}, {"counter": 1936}, 100)).is_same(None)
+    That(regressions.counter_lag({"counter": True}, {"counter": 1936}, 100)).is_same(None)
 
 
 def test_an_unreadable_document_loses_nothing() -> None:
     """Structure is the loader's to refuse: a missing list or a card without a symbol is skipped."""
-    assert regressions.lost({}, {}) == []
+    That(regressions.lost({}, {})).equals([])
     odd: Json = {"waypoints": [{"status": "done"}, "x"], "residue": "no"}
-    assert regressions.lost(odd, {}) == []
+    That(regressions.lost(odd, {})).equals([])
 
 
 def test_the_command_refuses_a_queue_that_reopens_a_done_card_and_passes_one_that_does_not(
@@ -113,6 +115,6 @@ def test_the_command_refuses_a_queue_that_reopens_a_done_card_and_passes_one_tha
     queue.write_text(json.dumps(staged), encoding="utf-8")
     head = tmp_path / "head.json"
     head.write_text(json.dumps(_doc(_card("W1", "done"))), encoding="utf-8")
-    assert cli.main(["--state", str(queue), "--regressions", str(head)]) == cli.EXIT_REFUSED
+    That(cli.main(["--state", str(queue), "--regressions", str(head)])).equals(cli.EXIT_REFUSED)
     head.write_text(json.dumps(_doc(_card("W1", "working"))), encoding="utf-8")
-    assert cli.main(["--state", str(queue), "--regressions", str(head)]) == cli.EXIT_OK
+    That(cli.main(["--state", str(queue), "--regressions", str(head)])).equals(cli.EXIT_OK)

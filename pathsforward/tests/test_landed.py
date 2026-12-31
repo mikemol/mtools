@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.pathsforward import closegate, landed
 from mikemol.pathsforward.model import Json, State
@@ -42,8 +43,8 @@ def _only_w1(root: Path, since: str) -> set[str]:
 
 def test_the_waypoint_trailers_of_a_log_name_the_cards_it_landed() -> None:
     """Only a line that is exactly a trailer counts: prose naming a card does not."""
-    assert landed.trailer_cards(_LOG) == {"W1", "W2"}
-    assert landed.trailer_cards("W3: subject that says Waypoint: W3 inline\n") == set()
+    That(landed.trailer_cards(_LOG)).equals({"W1", "W2"})
+    That(landed.trailer_cards("W3: subject that says Waypoint: W3 inline\n")).equals(set())
 
 
 def test_a_cards_landing_stamp_is_its_newest_commit_and_a_torn_record_is_skipped() -> None:
@@ -52,23 +53,23 @@ def test_a_cards_landing_stamp_is_its_newest_commit_and_a_torn_record_is_skipped
     old = "aaa\x1f2026-10-29T08:00:00Z\x1fsubject one\n\nWaypoint: W1\n\x1e"
     torn = "ccc\x1f2026-10-28T08:00:00Z\x1e"
     found = landed.stamps_of(new + old + torn)
-    assert found == {"W1": "2026-10-30T12:00:00Z", "W2": "2026-10-30T12:00:00Z"}
-    assert landed.stamps_of("") == {}
+    That(found).equals({"W1": "2026-10-30T12:00:00Z", "W2": "2026-10-30T12:00:00Z"})
+    That(landed.stamps_of("")).equals({})
 
 
 def test_no_answer_is_none_and_never_an_empty_set(tmp_path: Path) -> None:
     """A tick that could not look must not report that nothing landed."""
-    assert landed.landed_since(tmp_path, "", _log) is None
-    assert landed.landed_since(tmp_path, _SINCE, _no_log) is None
-    assert landed.landed_since(tmp_path, _SINCE, _log) == {"W1", "W2"}
+    That(landed.landed_since(tmp_path, "", _log)).is_same(None)
+    That(landed.landed_since(tmp_path, _SINCE, _no_log)).is_same(None)
+    That(landed.landed_since(tmp_path, _SINCE, _log)).equals({"W1", "W2"})
 
 
 def test_only_a_touched_card_a_commit_carries_is_advanced() -> None:
     """Three cards were edited, one landed: one advanced, and the old count is kept without git."""
     state = _state("W1", "W2", "W3")
-    assert closegate.advanced(state, _SINCE, {"W1", "W9"}) == 1
-    assert closegate.advanced(state, _SINCE, None) == _THREE
-    assert closegate.advanced(state, _SINCE, set()) == 0
+    That(closegate.advanced(state, _SINCE, {"W1", "W9"})).equals(1)
+    That(closegate.advanced(state, _SINCE, None)).equals(_THREE)
+    That(closegate.advanced(state, _SINCE, set())).equals(0)
 
 
 def test_the_close_says_how_many_edits_landed_nothing(
@@ -80,7 +81,9 @@ def test_the_close_says_how_many_edits_landed_nothing(
     ledger.parent.mkdir()
     ledger.write_text(_START, encoding="utf-8")
     verdict = closegate.judge(_state("W1", "W2", "W3"), ledger=ledger)
-    assert "this tick advanced 1; 2 more touched, named by no landed commit" in verdict.lines[0]
+    Having(verdict.lines[0]).contains(
+        "this tick advanced 1; 2 more touched, named by no landed commit"
+    )
 
 
 def test_a_roll_note_carries_the_count_of_cards_a_landed_commit_carried(
@@ -91,8 +94,8 @@ def test_a_roll_note_carries_the_count_of_cards_a_landed_commit_carried(
     ledger = tmp_path / ".claude" / "paths-forward.ledger"
     ledger.parent.mkdir()
     ledger.write_text(_START, encoding="utf-8")
-    assert closegate.roll_note(_state("W1", "W2", "W3"), ledger) == "rolled; advanced 1"
-    assert closegate.roll_note(_state("W2", "W3"), ledger) == "rolled; advanced 0"
+    That(closegate.roll_note(_state("W1", "W2", "W3"), ledger)).equals("rolled; advanced 1")
+    That(closegate.roll_note(_state("W2", "W3"), ledger)).equals("rolled; advanced 0")
 
 
 def test_the_commit_tool_is_found_beside_the_writer_before_path(tmp_path: Path) -> None:
@@ -109,14 +112,14 @@ def test_the_commit_tool_is_found_beside_the_writer_before_path(tmp_path: Path) 
     own = tmp_path / "hooks" / ".venv" / "bin"
     own.mkdir(parents=True)
     decoy = "/sibling/.venv/bin/mikemol-commit"
-    assert landed.gate_tool(tmp_path, beside, None) is None
-    assert landed.gate_tool(tmp_path, beside, decoy) == decoy
+    That(landed.gate_tool(tmp_path, beside, None)).is_same(None)
+    That(landed.gate_tool(tmp_path, beside, decoy)).equals(decoy)
     (own / "mikemol-commit").write_text("", encoding="utf-8")
-    assert landed.gate_tool(tmp_path, beside, decoy) == str(own / "mikemol-commit")
+    That(landed.gate_tool(tmp_path, beside, decoy)).equals(str(own / "mikemol-commit"))
     (interpreter_bin / "mikemol-commit").write_text("", encoding="utf-8")
-    assert landed.gate_tool(tmp_path, beside, decoy) == str(interpreter_bin / "mikemol-commit")
+    That(landed.gate_tool(tmp_path, beside, decoy)).equals(str(interpreter_bin / "mikemol-commit"))
     (writer_bin / "mikemol-commit").write_text("", encoding="utf-8")
-    assert landed.gate_tool(tmp_path, beside, decoy) == str(writer_bin / "mikemol-commit")
+    That(landed.gate_tool(tmp_path, beside, decoy)).equals(str(writer_bin / "mikemol-commit"))
 
 
 def test_the_handoff_line_carries_the_last_tick_lines_own_time_and_session() -> None:
@@ -128,17 +131,17 @@ def test_the_handoff_line_carries_the_last_tick_lines_own_time_and_session() -> 
         '2026-10-29T12:50:01Z  status W9 ready>blocked writer    "y"  session=zzz\n'
     )
     got = closegate.handoff_line(ledger, "mtools")
-    assert got == "G1-HANDOFF mtools W2154 closed=2026-10-29T12:50:00Z session=abc-1"
+    That(got).equals("G1-HANDOFF mtools W2154 closed=2026-10-29T12:50:00Z session=abc-1")
 
 
 def test_the_handoff_line_is_absent_without_a_tick_line_and_dashes_a_missing_session() -> None:
     """A ledger with no tick line prints nothing; a tick line with no session names `-`."""
     status = "2026-10-29T12:39:55Z  status W1 a>b writer  x\n"
-    assert not closegate.handoff_line("", "mtools")
-    assert not closegate.handoff_line(status, "m")
+    holds(not closegate.handoff_line("", "mtools"))
+    holds(not closegate.handoff_line(status, "m"))
     bare = '2026-10-29T12:50:00Z  tick  W7 advanced  unblock  "b"\n'
     want = "G1-HANDOFF m W7 closed=2026-10-29T12:50:00Z session=-"
-    assert closegate.handoff_line(bare, "m") == want
+    That(closegate.handoff_line(bare, "m")).equals(want)
 
 
 def _worked(symbol: str, status: str, stamp: str) -> Json:
@@ -147,9 +150,9 @@ def _worked(symbol: str, status: str, stamp: str) -> Json:
 
 def test_the_landing_bound_is_the_largest_gap_between_consecutive_landings() -> None:
     """W2047: no typed threshold; two landings are the least that name a gap."""
-    assert closegate.landing_bound([100.0, 40.0, 70.0, 400.0]) == pytest.approx(300.0)
-    assert closegate.landing_bound([5.0]) is None
-    assert closegate.landing_bound([]) is None
+    holds(closegate.landing_bound([100.0, 40.0, 70.0, 400.0]) == pytest.approx(300.0))
+    That(closegate.landing_bound([5.0])).is_same(None)
+    That(closegate.landing_bound([])).is_same(None)
 
 
 def test_a_working_card_idle_past_the_bound_is_named_and_a_fresh_one_is_not() -> None:
@@ -159,7 +162,7 @@ def test_a_working_card_idle_past_the_bound_is_named_and_a_fresh_one_is_not() ->
     ready = _worked("W3", "ready", "2026-10-01T14:00:00Z")
     blank = _worked("W4", "working", "")
     state = State({}, [old, fresh, ready, blank], [], _THREE, _ROOT)
-    assert closegate.idle_cards(state, _NOW, _DAY) == ["W1"]
+    That(closegate.idle_cards(state, _NOW, _DAY)).equals(["W1"])
 
 
 def test_landing_times_are_read_newest_first_and_none_when_git_refuses(
@@ -179,17 +182,17 @@ def test_landing_times_are_read_newest_first_and_none_when_git_refuses(
 
     monkeypatch.setattr("mikemol.pathsforward.landed._run", answers)
     got = landed.landing_times(tmp_path, _THREE)
-    assert got is not None
-    assert [int(t) for t in got] == [300, 200, 100]
-    assert "-n3" in asked[0]
+    got = present(got)
+    That([int(t) for t in got]).equals([300, 200, 100])
+    Having(asked[0]).contains("-n3")
     monkeypatch.setattr("mikemol.pathsforward.landed._run", refuses)
-    assert landed.landing_times(tmp_path, _THREE) is None
+    That(landed.landing_times(tmp_path, _THREE)).is_same(None)
 
 
 def test_with_no_learned_bound_no_card_is_called_idle() -> None:
     """W2047: fewer than two known landings leave nothing to judge against."""
     old = _worked("W1", "working", "2026-09-01T14:00:00Z")
-    assert closegate.idle_cards(State({}, [old], [], 1, _ROOT), _NOW, None) == []
+    That(closegate.idle_cards(State({}, [old], [], 1, _ROOT), _NOW, None)).equals([])
 
 
 _OLD_TIP = "a" * 40
@@ -218,15 +221,15 @@ def test_the_first_look_stores_the_tip_and_says_there_is_no_range_yet(tmp_path: 
     """With no stored tip there is nothing to compare: the tip is stored and said."""
     seen = _seen(tmp_path)
     got = landed.landing_tips(tmp_path, seen, _git_says(_NEW_TIP))
-    assert got == [f"landings: first look, tip {_NEW_TIP[:8]}"]
-    assert seen.read_text(encoding="utf-8").strip() == _NEW_TIP
+    That(got).equals([f"landings: first look, tip {_NEW_TIP[:8]}"])
+    That(seen.read_text(encoding="utf-8").strip()).equals(_NEW_TIP)
 
 
 def test_an_unmoved_tip_says_nothing_landed(tmp_path: Path) -> None:
     """The control: the same tip as last time is no landings, not a range."""
     seen = _seen(tmp_path, _NEW_TIP)
     got = landed.landing_tips(tmp_path, seen, _git_says(_NEW_TIP))
-    assert got == ["landings: none since the last tick open"]
+    That(got).equals(["landings: none since the last tick open"])
 
 
 def test_a_tip_that_descends_from_the_stored_one_lists_the_commits_between(
@@ -236,12 +239,14 @@ def test_a_tip_that_descends_from_the_stored_one_lists_the_commits_between(
     seen = _seen(tmp_path, _OLD_TIP)
     run = _git_says(_NEW_TIP, base=_OLD_TIP, log="2222222 second\n1111111 first\n")
     got = landed.landing_tips(tmp_path, seen, run)
-    assert got == [
-        f"landings since the last tick open ({_OLD_TIP[:8]}..{_NEW_TIP[:8]}):",
-        "  2222222 second",
-        "  1111111 first",
-    ]
-    assert seen.read_text(encoding="utf-8").strip() == _NEW_TIP
+    That(got).equals(
+        [
+            f"landings since the last tick open ({_OLD_TIP[:8]}..{_NEW_TIP[:8]}):",
+            "  2222222 second",
+            "  1111111 first",
+        ]
+    )
+    That(seen.read_text(encoding="utf-8").strip()).equals(_NEW_TIP)
 
 
 def test_a_stored_tip_that_is_not_an_ancestor_is_a_history_rewrite(tmp_path: Path) -> None:
@@ -250,8 +255,8 @@ def test_a_stored_tip_that_is_not_an_ancestor_is_a_history_rewrite(tmp_path: Pat
     other = "c" * 40
     for base in (other, None):
         got = landed.landing_tips(tmp_path, seen, _git_says(_NEW_TIP, base=base))
-        assert len(got) == 1
-        assert got[0].startswith("landings: HISTORY REWRITE")
+        That(len(got)).equals(1)
+        needed(got[0].startswith("landings: HISTORY REWRITE"))
         seen.write_text(f"{_OLD_TIP}\n", encoding="utf-8")
 
 
@@ -259,19 +264,19 @@ def test_an_unreadable_log_still_names_the_range(tmp_path: Path) -> None:
     """The range is real even when its listing cannot be read: say so, do not invent landings."""
     seen = _seen(tmp_path, _OLD_TIP)
     got = landed.landing_tips(tmp_path, seen, _git_says(_NEW_TIP, base=_OLD_TIP, log=None))
-    assert got == [f"landings: {_OLD_TIP[:8]}..{_NEW_TIP[:8]} (the log could not be read)"]
+    That(got).equals([f"landings: {_OLD_TIP[:8]}..{_NEW_TIP[:8]} (the log could not be read)"])
 
 
 def test_a_tip_git_cannot_name_prints_nothing_and_stores_nothing(tmp_path: Path) -> None:
     """No answer is not an empty range: nothing is said and the stored tip stays."""
     seen = _seen(tmp_path, _OLD_TIP)
-    assert landed.landing_tips(tmp_path, seen, _git_says(None)) == []
-    assert seen.read_text(encoding="utf-8").strip() == _OLD_TIP
+    That(landed.landing_tips(tmp_path, seen, _git_says(None))).equals([])
+    That(seen.read_text(encoding="utf-8").strip()).equals(_OLD_TIP)
 
 
 def test_the_tip_is_not_stored_where_its_directory_does_not_exist(tmp_path: Path) -> None:
     """With no `.git/mtools` the lines print and nothing is written."""
     seen = tmp_path / ".git" / "mtools" / "branch.tip"
     got = landed.landing_tips(tmp_path, seen, _git_says(_NEW_TIP))
-    assert got == [f"landings: first look, tip {_NEW_TIP[:8]}"]
-    assert not seen.exists()
+    That(got).equals([f"landings: first look, tip {_NEW_TIP[:8]}"])
+    holds(not seen.exists())

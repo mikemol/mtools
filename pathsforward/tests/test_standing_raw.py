@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pathsforward import cli, standing, store
 
@@ -30,10 +31,10 @@ def test_raw_prints_the_bare_rules_and_the_default_stays_numbered(
 ) -> None:
     """`--raw` has no `standing N:` prefix; without it the numbered lines are as before."""
     state = _project(tmp_path)
-    assert cli.main(["--state", str(state), "--standing", "--raw"]) == 0
-    assert capsys.readouterr().out.splitlines() == _RULES
-    assert cli.main(["--state", str(state), "--standing"]) == 0
-    assert capsys.readouterr().out.splitlines()[0] == f"standing 1: {_RULES[0]}"
+    That(cli.main(["--state", str(state), "--standing", "--raw"])).equals(0)
+    That(capsys.readouterr().out.splitlines()).equals(_RULES)
+    That(cli.main(["--state", str(state), "--standing"])).equals(0)
+    That(capsys.readouterr().out.splitlines()[0]).equals(f"standing 1: {_RULES[0]}")
 
 
 def test_setting_from_the_raw_output_changes_nothing_and_an_edit_changes_one_rule(
@@ -41,13 +42,13 @@ def test_setting_from_the_raw_output_changes_nothing_and_an_edit_changes_one_rul
 ) -> None:
     """Round trip: the raw output as the file keeps the list; one edited line changes one rule."""
     state = _project(tmp_path)
-    assert cli.main(["--state", str(state), "--standing", "--raw"]) == 0
+    That(cli.main(["--state", str(state), "--standing", "--raw"])).equals(0)
     raw = tmp_path / "raw.txt"
     raw.write_text(capsys.readouterr().out, encoding="utf-8")
-    assert cli.main(["--state", str(state), "--standing-set", str(raw)]) == 0
-    assert standing.rules(store.load(state).doc) == _RULES
+    That(cli.main(["--state", str(state), "--standing-set", str(raw)])).equals(0)
+    That(standing.rules(store.load(state).doc)).equals(_RULES)
     edited = [_RULES[0], "do not widen the baseline", _RULES[2]]
     declared = f"# replaces: {_RULES[1]}"
     raw.write_text("\n".join([*edited, declared]) + "\n", encoding="utf-8")
-    assert cli.main(["--state", str(state), "--standing-set", str(raw)]) == 0
-    assert standing.rules(store.load(state).doc) == edited
+    That(cli.main(["--state", str(state), "--standing-set", str(raw)])).equals(0)
+    That(standing.rules(store.load(state).doc)).equals(edited)

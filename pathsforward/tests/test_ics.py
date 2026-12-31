@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.pathsforward.ics import content_line, escape, fold, serialize
 
@@ -33,7 +34,7 @@ def _unescaped(match: re.Match[str]) -> str:
 def test_escaping_reads_back_as_the_original(text: str) -> None:
     """Commas, semicolons, backslashes and newlines escape and read back unchanged (3.3.11)."""
     escaped = escape(text)
-    assert (_UNESCAPE.sub(_unescaped, escaped), "\n" in escaped) == (text, False)
+    That((_UNESCAPE.sub(_unescaped, escaped), "\n" in escaped)).equals((text, False))
 
 
 @pytest.mark.parametrize(
@@ -51,24 +52,25 @@ def test_folded_lines_are_75_octets_and_unfold_to_the_original(line: str) -> Non
     A fold counts octets, not characters: "é" is two and "€" is three.
     """
     parts = fold(line)
-    assert max(len(part.encode()) for part in parts) <= _OCTETS
-    assert all(part.startswith(" ") for part in parts[1:])
-    assert "".join(part.removeprefix(" ") if i else part for i, part in enumerate(parts)) == line
+    holds(max(len(part.encode()) for part in parts) <= _OCTETS)
+    needed(all(part.startswith(" ") for part in parts[1:]))
+    That("".join(part.removeprefix(" ") if i else part for i, part in enumerate(parts))).equals(
+        line
+    )
 
 
 def test_a_content_line_carries_its_params_and_leaves_the_value_alone() -> None:
     """Params are joined as ;KEY=VALUE, and a value is not escaped here: an RRULE keeps its ';'."""
     line = content_line("RRULE", "FREQ=MONTHLY;BYMONTHDAY=1")
     with_param = content_line("DTSTART", "20261001T163000", [("TZID", "America/Detroit")])
-    assert (line, with_param) == (
-        "RRULE:FREQ=MONTHLY;BYMONTHDAY=1",
-        "DTSTART;TZID=America/Detroit:20261001T163000",
+    That((line, with_param)).equals(
+        ("RRULE:FREQ=MONTHLY;BYMONTHDAY=1", "DTSTART;TZID=America/Detroit:20261001T163000")
     )
 
 
 def test_serialize_ends_every_physical_line_in_crlf() -> None:
     """Every line, including the last and every continuation, ends in CRLF and nothing else."""
     text = serialize(["BEGIN:VCALENDAR", "SUMMARY:" + "x" * 100, "END:VCALENDAR"])
-    assert text.endswith("END:VCALENDAR\r\n")
-    assert text.count("\r\n") == _PHYSICAL_LINES
-    assert "\n" not in text.replace("\r\n", "")
+    needed(text.endswith("END:VCALENDAR\r\n"))
+    That(text.count("\r\n")).equals(_PHYSICAL_LINES)
+    Having(text.replace("\r\n", "")).lacks("\n")

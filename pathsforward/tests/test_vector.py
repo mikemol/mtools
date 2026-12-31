@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pathsforward import vector
 from mikemol.pathsforward.ops import RefusedError
@@ -16,7 +17,7 @@ _GOOD = "WV:1/R:H/E:N/C:H/I:H/A:N/X:N/S:C/F:K/W:N"
 def test_a_complete_vector_parses_in_order() -> None:
     """The W218 example parses to every metric, in the grammar's fixed order."""
     got = vector.parse(_GOOD)
-    assert "".join(f"{k}{v}" for k, v in got.items()) == "RHENCHIHANXNSCFKWN"
+    That("".join(f"{k}{v}" for k, v in got.items())).equals("RHENCHIHANXNSCFKWN")
 
 
 def test_a_cvss_prefix_is_refused() -> None:

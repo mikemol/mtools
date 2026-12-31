@@ -16,6 +16,8 @@ import os
 import sys
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed, present
+
 from mikemol.pathsforward import cli, refusal_record
 
 if TYPE_CHECKING:
@@ -39,19 +41,19 @@ def _state(tmp_path: Path) -> Path:
 def test_the_rule_text_drops_the_prefix_and_replaces_every_quoted_value() -> None:
     """A path or token inside quotes never reaches the record; the rule's own words do."""
     said = "REFUSED: W9 is not a card; got 'secret-token' and \"/home/x/y\""
-    assert refusal_record.rule_of(said) == "W9 is not a card; got <value> and <value>"
+    That(refusal_record.rule_of(said)).equals("W9 is not a card; got <value> and <value>")
 
 
 def test_an_unquoted_absolute_path_is_replaced_too() -> None:
     """The first real record carried the whole --state path unquoted; now it is `<path>`."""
     said = "REFUSED: /home/u/repo/.claude/paths-forward.json: [Errno 2] No such file"
-    assert refusal_record.rule_of(said) == "<path>: [Errno 2] No such file"
+    That(refusal_record.rule_of(said)).equals("<path>: [Errno 2] No such file")
 
 
 def test_flags_are_names_without_their_values() -> None:
     """The argv shape is the flag names: `--update W1 --next=do it` ships `--update --next`."""
     shape = refusal_record.flags_of(["--update", "W1", "--next=do it", "--status", "ready"])
-    assert shape == "--update --next --status"
+    That(shape).equals("--update --next --status")
 
 
 def test_nothing_starts_without_a_url(tmp_path: Path) -> None:
@@ -63,8 +65,8 @@ def test_nothing_starts_without_a_url(tmp_path: Path) -> None:
         started.append(line)
 
     no_url = {refusal_record.BIN_ENV: "/bin/true"}
-    assert not refusal_record.emit("REFUSED: x", [], _state(tmp_path), no_url, start)
-    assert not started
+    holds(not refusal_record.emit("REFUSED: x", [], _state(tmp_path), no_url, start))
+    holds(not started)
 
 
 def test_a_configured_host_starts_the_child_with_shapes_the_repo_and_the_caller(
@@ -81,15 +83,17 @@ def test_a_configured_host_starts_the_child_with_shapes_the_repo_and_the_caller(
         refusal_record.BIN_ENV: "/opt/mikemol-otlp",
         refusal_record.CALLER_ENV: "mtools-tick",
     }
-    assert refusal_record.emit("REFUSED: bad 'v'", ["--update", "W1"], _state(tmp_path), env, start)
+    needed(
+        refusal_record.emit("REFUSED: bad 'v'", ["--update", "W1"], _state(tmp_path), env, start)
+    )
     argv, line = seen[0]
-    assert argv[:2] == ["/opt/mikemol-otlp", "log"]
-    assert argv[argv.index("--namespace") + 1] == "myrepo"
-    assert argv[argv.index("--url") + 1] == "http://sink/logs"
-    assert "flags=--update" in argv
-    assert "caller=mtools-tick" in argv
-    assert f"rule={refusal_record.rule_id("REFUSED: bad 'v'")}" in argv
-    assert line == "bad <value>"
+    That(argv[:2]).equals(["/opt/mikemol-otlp", "log"])
+    That(argv[argv.index("--namespace") + 1]).equals("myrepo")
+    That(argv[argv.index("--url") + 1]).equals("http://sink/logs")
+    Having(argv).contains("flags=--update")
+    Having(argv).contains("caller=mtools-tick")
+    Having(argv).contains(f"rule={refusal_record.rule_id("REFUSED: bad 'v'")}")
+    That(line).equals("bad <value>")
 
 
 def test_one_rule_keeps_one_id_whatever_values_it_quotes_and_another_rule_differs() -> None:
@@ -97,9 +101,9 @@ def test_one_rule_keeps_one_id_whatever_values_it_quotes_and_another_rule_differ
     first = refusal_record.rule_id("REFUSED: W9 is not a card; got 'a'")
     again = refusal_record.rule_id("REFUSED: W9 is not a card; got 'other'")
     other = refusal_record.rule_id("REFUSED: title is too long")
-    assert first == again
-    assert first != other
-    assert len(first) == _ID_LENGTH
+    That(first).equals(again)
+    That(first).not_equals(other)
+    That(len(first)).equals(_ID_LENGTH)
 
 
 def test_with_only_the_endpoints_file_set_the_child_starts_without_a_url(tmp_path: Path) -> None:
@@ -111,8 +115,8 @@ def test_with_only_the_endpoints_file_set_the_child_starts_without_a_url(tmp_pat
         seen.append(list(argv) if isinstance(argv, list) else [])
 
     env = {refusal_record.ENDPOINTS_ENV: "/host/endpoints.json", refusal_record.BIN_ENV: "/o/bin"}
-    assert refusal_record.emit("REFUSED: x", [], _state(tmp_path), env, start)
-    assert "--url" not in seen[0]
+    needed(refusal_record.emit("REFUSED: x", [], _state(tmp_path), env, start))
+    Having(seen[0]).lacks("--url")
 
 
 def test_the_hosts_file_under_home_configures_it_when_the_variable_is_unset(tmp_path: Path) -> None:
@@ -127,8 +131,8 @@ def test_the_hosts_file_under_home_configures_it_when_the_variable_is_unset(tmp_
     (home / refusal_record.HOME_FILE).parent.mkdir(parents=True)
     (home / refusal_record.HOME_FILE).write_text("{}", encoding="utf-8")
     env = {"HOME": str(home), refusal_record.BIN_ENV: "/o/bin"}
-    assert refusal_record.emit("REFUSED: x", [], _state(tmp_path), env, start)
-    assert "--url" not in seen[0]
+    needed(refusal_record.emit("REFUSED: x", [], _state(tmp_path), env, start))
+    Having(seen[0]).lacks("--url")
 
 
 def test_a_home_without_the_hosts_file_and_no_variable_ships_nothing(tmp_path: Path) -> None:
@@ -140,8 +144,8 @@ def test_a_home_without_the_hosts_file_and_no_variable_ships_nothing(tmp_path: P
         started.append(line)
 
     env = {"HOME": str(tmp_path), refusal_record.BIN_ENV: "/o/bin"}
-    assert not refusal_record.emit("REFUSED: x", [], _state(tmp_path), env, start)
-    assert not started
+    holds(not refusal_record.emit("REFUSED: x", [], _state(tmp_path), env, start))
+    holds(not started)
 
 
 def test_a_child_that_cannot_start_leaves_the_refusal_untouched(
@@ -157,8 +161,8 @@ def test_a_child_that_cannot_start_leaves_the_refusal_untouched(
     monkeypatch.setenv(refusal_record.BIN_ENV, "/opt/mikemol-otlp")
     monkeypatch.setattr(refusal_record, "spawn", broken)
     code = cli.main(["--state", str(_state(tmp_path)), "--update", "W9", "--status", "ready"])
-    assert code == _REFUSED
-    assert "REFUSED:" in capsys.readouterr().err
+    That(code).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("REFUSED:")
 
 
 def test_an_accepted_call_ships_the_same_shape_with_verdict_accepted_and_no_rule(
@@ -175,25 +179,27 @@ def test_an_accepted_call_ships_the_same_shape_with_verdict_accepted_and_no_rule
         refusal_record.BIN_ENV: "/opt/mikemol-otlp",
         refusal_record.CALLER_ENV: "mtools-tick",
     }
-    assert refusal_record.emit_accepted(
-        "tick_open", ["--tick-open", "h"], _state(tmp_path), env, start
+    needed(
+        refusal_record.emit_accepted(
+            "tick_open", ["--tick-open", "h"], _state(tmp_path), env, start
+        )
     )
     argv, line = seen[0]
-    assert argv[argv.index("--severity") + 1] == "INFO"
-    assert "verdict=ACCEPTED" in argv
-    assert "rule=" in argv
-    assert "flags=--tick-open" in argv
-    assert "caller=mtools-tick" in argv
-    assert line == "accepted --tick-open"
+    That(argv[argv.index("--severity") + 1]).equals("INFO")
+    Having(argv).contains("verdict=ACCEPTED")
+    Having(argv).contains("rule=")
+    Having(argv).contains("flags=--tick-open")
+    Having(argv).contains("caller=mtools-tick")
+    That(line).equals("accepted --tick-open")
 
 
 def test_the_caller_falls_back_to_the_parent_command_and_repo_never_a_pid() -> None:
     """With no MIKEMOL_CALLER: `<parent comm>@<repo>`, and the explicit value wins when set."""
     explicit = refusal_record.caller_of({refusal_record.CALLER_ENV: "me"}, "repo")
-    assert explicit == "me"
+    That(explicit).equals("me")
     fallback = refusal_record.caller_of({}, "repo")
-    assert fallback.endswith("@repo") or not fallback
-    assert not any(part.isdigit() for part in fallback.split("@"))
+    needed(fallback.endswith("@repo") or not fallback)
+    holds(not any(part.isdigit() for part in fallback.split("@")))
 
 
 def test_a_successful_invocation_ships_one_accepted_record(
@@ -209,8 +215,8 @@ def test_a_successful_invocation_ships_one_accepted_record(
     monkeypatch.setenv(refusal_record.URL_ENV, "http://sink/logs")
     monkeypatch.setenv(refusal_record.BIN_ENV, "/opt/mikemol-otlp")
     monkeypatch.setattr(refusal_record, "spawn", spawned)
-    assert cli.main(["--state", str(_state(tmp_path)), "--hash"]) == 0
-    assert lines == ["accepted --hash"]
+    That(cli.main(["--state", str(_state(tmp_path)), "--hash"])).equals(0)
+    That(lines).equals(["accepted --hash"])
 
 
 def _unpatched_spawn(monkeypatch: pytest.MonkeyPatch) -> Callable[[Sequence[str], str], None]:
@@ -222,12 +228,12 @@ def _unpatched_spawn(monkeypatch: pytest.MonkeyPatch) -> Callable[[Sequence[str]
     """
     name = "refusal_record_unpatched"
     spec = importlib.util.spec_from_file_location(name, refusal_record.__file__)
-    assert spec is not None
-    assert spec.loader is not None
+    spec = present(spec)
+    loader = present(spec.loader)
     module = importlib.util.module_from_spec(spec)
     # ⚑ A dataclass in the module looks its own module up by name while it is built.
     monkeypatch.setitem(sys.modules, name, module)
-    spec.loader.exec_module(module)
+    loader.exec_module(module)
     return cast("Callable[[Sequence[str], str], None]", module.spawn)
 
 
@@ -246,4 +252,4 @@ def test_the_real_spawn_hands_the_detached_child_the_line_on_its_stdin(
     os.mkfifo(report)
     code = "import sys; open(sys.argv[1], 'w').write(sys.stdin.read())"
     _unpatched_spawn(monkeypatch)([sys.executable, "-c", code, str(report)], "shipped")
-    assert report.read_text(encoding="utf-8") == "shipped\n"
+    That(report.read_text(encoding="utf-8")).equals("shipped\n")

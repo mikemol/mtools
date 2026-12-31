@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.pathsforward import cli, store
 from mikemol.pathsforward.model import text
 
@@ -70,9 +72,9 @@ def test_a_note_lands_on_the_open_gate_card(
     cli.main(["--state", str(path), "--gate-red", "hook fails", "--next", "fix it"])
     capsys.readouterr()
     code = cli.main(["--state", str(path), "--gate-note", "FAILED //x:y"])
-    assert code == cli.EXIT_OK
-    assert f"{_CARD} evidence appended" in capsys.readouterr().out
-    assert "FAILED //x:y" in text(_by_symbol(path)[_CARD], "evidence")
+    That(code).equals(cli.EXIT_OK)
+    Having(capsys.readouterr().out).contains(f"{_CARD} evidence appended")
+    Having(text(_by_symbol(path)[_CARD], "evidence")).contains("FAILED //x:y")
 
 
 def test_a_note_with_no_open_card_mints_nothing(
@@ -82,9 +84,9 @@ def test_a_note_with_no_open_card_mints_nothing(
     path = _queue(tmp_path)
     before = store.load(path).waypoints
     code = cli.main(["--state", str(path), "--gate-note", "FAILED //x:y"])
-    assert code == cli.EXIT_OK
-    assert "no open gate card" in capsys.readouterr().out
-    assert store.load(path).waypoints == before
+    That(code).equals(cli.EXIT_OK)
+    Having(capsys.readouterr().out).contains("no open gate card")
+    That(store.load(path).waypoints).equals(before)
 
 
 def test_a_note_blocks_no_waypoint(tmp_path: Path) -> None:
@@ -92,8 +94,8 @@ def test_a_note_blocks_no_waypoint(tmp_path: Path) -> None:
     path = _queue(tmp_path)
     cli.main(["--state", str(path), "--gate-note", "FAILED //x:y"])
     found = _by_symbol(path)
-    assert text(found["W1"], "status") == "ready"
-    assert text(found["W2"], "status") == "ready"
+    That(text(found["W1"], "status")).equals("ready")
+    That(text(found["W2"], "status")).equals("ready")
 
 
 def test_a_second_note_adds_to_the_first(tmp_path: Path) -> None:
@@ -103,5 +105,5 @@ def test_a_second_note_adds_to_the_first(tmp_path: Path) -> None:
     cli.main(["--state", str(path), "--gate-note", "first report"])
     cli.main(["--state", str(path), "--gate-note", "second report"])
     evidence = text(_by_symbol(path)[_CARD], "evidence")
-    assert "first report" in evidence
-    assert "second report" in evidence
+    Having(evidence).contains("first report")
+    Having(evidence).contains("second report")

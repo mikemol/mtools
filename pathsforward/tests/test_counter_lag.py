@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, present
+
 from mikemol.pathsforward import cli, landed, regressions
 
 if TYPE_CHECKING:
@@ -37,14 +39,14 @@ def _history(counters: list[int]) -> Callable[[Path, str, int], list[int]]:
 
 def test_the_bound_is_the_tolerated_commits_times_the_median_rise() -> None:
     """Counters newest first: rises 10, 10, 40 have median 10, so the bound is 2 x 10."""
-    assert regressions.cadence_bound([100, 90, 80, 40]) == regressions.TOLERATED_COMMITS * 10
-    assert regressions.cadence_bound([100, 98, 96]) == regressions.TOLERATED_COMMITS * 2
+    That(regressions.cadence_bound([100, 90, 80, 40])).equals(regressions.TOLERATED_COMMITS * 10)
+    That(regressions.cadence_bound([100, 98, 96])).equals(regressions.TOLERATED_COMMITS * 2)
 
 
 def test_a_history_with_no_rise_gives_the_minimum_not_a_pass() -> None:
     """No cadence yet means strict: an empty list, one counter or a flat one is MIN_BOUND."""
     for counters in ([], [5], [7, 7, 7]):
-        assert regressions.cadence_bound(counters) == regressions.MIN_BOUND
+        That(regressions.cadence_bound(counters)).equals(regressions.MIN_BOUND)
 
 
 def test_a_faster_queue_is_allowed_a_bigger_lag() -> None:
@@ -53,8 +55,8 @@ def test_a_faster_queue_is_allowed_a_bigger_lag() -> None:
     staged: dict[str, object] = {"counter": 130}
     slow = regressions.cadence_bound([100, 98, 96, 94])
     fast = regressions.cadence_bound([100, 80, 60, 40])
-    assert regressions.counter_lag(head, staged, slow) is not None
-    assert regressions.counter_lag(head, staged, fast) is None
+    present(regressions.counter_lag(head, staged, slow))
+    That(regressions.counter_lag(head, staged, fast)).is_same(None)
 
 
 def test_the_counters_are_read_from_each_commit_of_the_queue_file(tmp_path: Path) -> None:
@@ -67,7 +69,7 @@ def test_the_counters_are_read_from_each_commit_of_the_queue_file(tmp_path: Path
         return shown[argv[-1].split(":")[0]]
 
     got = landed.queue_counters(tmp_path, ".claude/paths-forward.json", 3, run)
-    assert got == [30, 10]
+    That(got).equals([30, 10])
 
 
 def test_only_the_top_level_counter_is_read_whatever_the_key_order_or_a_card_field(
@@ -82,7 +84,7 @@ def test_only_the_top_level_counter_is_read_whatever_the_key_order_or_a_card_fie
             return "a\nb\n"
         return shown[argv[-1].split(":")[0]]
 
-    assert landed.queue_counters(tmp_path, "q.json", 2, run) == [5, 7]
+    That(landed.queue_counters(tmp_path, "q.json", 2, run)).equals([5, 7])
 
 
 def test_a_copy_that_is_not_an_object_or_has_no_integer_counter_is_skipped(tmp_path: Path) -> None:
@@ -100,7 +102,7 @@ def test_a_copy_that_is_not_an_object_or_has_no_integer_counter_is_skipped(tmp_p
             return "a\nb\nc\nd\ne\n"
         return shown[argv[-1].split(":")[0]]
 
-    assert landed.queue_counters(tmp_path, "q.json", 5, run) == [8]
+    That(landed.queue_counters(tmp_path, "q.json", 5, run)).equals([8])
 
 
 def test_the_command_warns_about_a_lag_and_still_exits_clean(
@@ -113,9 +115,9 @@ def test_the_command_warns_about_a_lag_and_still_exits_clean(
     head = tmp_path / "head.json"
     head.write_text(_queue_text(100), encoding="utf-8")
     monkeypatch.setattr(landed, "queue_counters", _history([100, 98, 96, 94]))
-    assert cli.main(["--state", str(queue), "--regressions", str(head)]) == cli.EXIT_OK
+    That(cli.main(["--state", str(queue), "--regressions", str(head)])).equals(cli.EXIT_OK)
     said = capsys.readouterr().err
-    assert "the committed queue counter (100) trails the working queue's (130)" in said
+    Having(said).contains("the committed queue counter (100) trails the working queue's (130)")
     monkeypatch.setattr(landed, "queue_counters", _history([100, 80, 60, 40]))
-    assert cli.main(["--state", str(queue), "--regressions", str(head)]) == cli.EXIT_OK
-    assert "trails" not in capsys.readouterr().err
+    That(cli.main(["--state", str(queue), "--regressions", str(head)])).equals(cli.EXIT_OK)
+    Having(capsys.readouterr().err).lacks("trails")

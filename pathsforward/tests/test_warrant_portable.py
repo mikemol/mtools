@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.pathsforward import homepath, warrant
 from mikemol.pathsforward.model import Json, State
 
@@ -41,7 +43,7 @@ def _card() -> Json:
 
 def test_a_transcript_is_named_by_its_project_directory_and_session(tmp_path: Path) -> None:
     """Two words of the path are the citation; the rest is this host's."""
-    assert warrant.transcript_name(_transcript(tmp_path)) == _NAMED
+    That(warrant.transcript_name(_transcript(tmp_path))).equals(_NAMED)
 
 
 def _subagent_transcript(root: Path) -> Path:
@@ -52,15 +54,14 @@ def _subagent_transcript(root: Path) -> Path:
 def test_a_subagent_transcript_keeps_its_project_and_session(tmp_path: Path) -> None:
     """The subagent's name carries project, session and agent, so a reader can find it (W4432)."""
     got = warrant.transcript_name(_subagent_transcript(tmp_path).with_suffix(".jsonl"))
-    assert got == "-srv-people-alice-repo/sess1/subagents/agent-aff5c"
+    That(got).equals("-srv-people-alice-repo/sess1/subagents/agent-aff5c")
 
 
 def test_a_session_transcript_keeps_the_name_it_always_had(tmp_path: Path) -> None:
     """The control: a session file, even one named like an agent's, is still two words."""
     odd = tmp_path / "p" / "agent-x.jsonl"
-    assert (warrant.transcript_name(_transcript(tmp_path)), warrant.transcript_name(odd)) == (
-        _NAMED,
-        "p/agent-x",
+    That((warrant.transcript_name(_transcript(tmp_path)), warrant.transcript_name(odd))).equals(
+        (_NAMED, "p/agent-x")
     )
 
 
@@ -68,14 +69,14 @@ def test_a_subagent_record_reduces_to_the_key_its_old_form_had() -> None:
     """The subagent urn and its old file URL name one record, as for a session."""
     old = f"file:///srv/people/alice/.claude/projects/-d/sess1/subagents/agent-1.jsonl#{_UUID}"
     new = f"urn:claude:transcript:-d/sess1/subagents/agent-1#{_UUID}"
-    assert warrant.record_key(old) == warrant.record_key(new) == f"agent-1#{_UUID}"
+    holds(warrant.record_key(old) == warrant.record_key(new) == f"agent-1#{_UUID}")
 
 
 def test_both_forms_of_one_record_reduce_to_one_key() -> None:
     """The old file URL and the new urn name the same session and record."""
     old = f"file:///srv/people/alice/.claude/projects/-d/sess1.jsonl#{_UUID}"
     new = f"urn:claude:transcript:-d/sess1#{_UUID}"
-    assert warrant.record_key(old) == warrant.record_key(new) == f"sess1#{_UUID}"
+    holds(warrant.record_key(old) == warrant.record_key(new) == f"sess1#{_UUID}")
 
 
 def test_the_reader_command_keeps_its_name_and_the_transcript_by_symbol(tmp_path: Path) -> None:
@@ -83,7 +84,7 @@ def test_the_reader_command_keeps_its_name_and_the_transcript_by_symbol(tmp_path
     transcript = _transcript(tmp_path)
     argv = ["/opt/bin/mikemol-transcriptstruct", str(transcript), "--verify", _UUID]
     got = warrant.portable_reader(argv, transcript)
-    assert got == f"mikemol-transcriptstruct claude:transcript:{_NAMED} --verify {_UUID}"
+    That(got).equals(f"mikemol-transcriptstruct claude:transcript:{_NAMED} --verify {_UUID}")
 
 
 def test_a_built_warrant_names_no_path_under_the_hosts_home(
@@ -95,8 +96,8 @@ def test_a_built_warrant_names_no_path_under_the_hosts_home(
     cited = warrant.Citation(transcript, _UUID, claim="operator", line=7)
     argv = ["/opt/bin/reader", str(transcript), "--verify", _UUID]
     built = warrant.build("urn:nemik:r/W1", cited, _HUMAN, argv)
-    assert not homepath.names_home(json.dumps(built))
-    assert homepath.names_home(transcript.resolve().as_uri())
+    holds(not homepath.names_home(json.dumps(built)))
+    needed(homepath.names_home(transcript.resolve().as_uri()))
 
 
 def test_a_warrant_held_in_the_old_form_is_not_attached_again_in_the_new(tmp_path: Path) -> None:
@@ -112,5 +113,5 @@ def test_a_warrant_held_in_the_old_form_is_not_attached_again_in_the_new(tmp_pat
     new_form = warrant.build("urn:nemik:r/W1", cited, _HUMAN, ["reader"])
     drifted = cast("Json", new_form["prov:wasDerivedFrom"])
     drifted["@id"] = f"urn:claude:transcript:-d/sess1#{_UUID}"
-    assert not warrant.attach(state, "W1", new_form)
-    assert len(cast("list[Json]", card["warrants"])) == 1
+    holds(not warrant.attach(state, "W1", new_form))
+    That(len(cast("list[Json]", card["warrants"]))).equals(1)

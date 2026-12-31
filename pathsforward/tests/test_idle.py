@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pathsforward import cli, idle
 from mikemol.pathsforward.model import validate
@@ -33,14 +34,14 @@ def test_only_ready_cards_without_a_witness_count() -> None:
         ],
         "residue": [],
     }
-    assert idle.ready_count(validate(doc, _STATE_PATH)) == len(("W1", "W2"))
+    That(idle.ready_count(validate(doc, _STATE_PATH))).equals(len(("W1", "W2")))
 
 
 def test_an_empty_queue_has_no_ready_cards() -> None:
     """Nothing to start means the session is not stalled for lack of effort."""
-    assert (
-        idle.ready_count(validate({"counter": 0, "waypoints": [], "residue": []}, _STATE_PATH)) == 0
-    )
+    That(
+        idle.ready_count(validate({"counter": 0, "waypoints": [], "residue": []}, _STATE_PATH))
+    ).equals(0)
 
 
 def test_the_ready_count_mode_prints_the_number(
@@ -54,5 +55,5 @@ def test_the_ready_count_mode_prints_the_number(
         "residue": [],
     }
     state.write_text(json.dumps(doc), encoding="utf-8")
-    assert cli.main(["--state", str(state), "--ready-count"]) == 0
-    assert capsys.readouterr().out.strip() == "1"
+    That(cli.main(["--state", str(state), "--ready-count"])).equals(0)
+    That(capsys.readouterr().out.strip()).equals("1")

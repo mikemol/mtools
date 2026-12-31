@@ -7,6 +7,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pathsforward import payload as pl
 from mikemol.pathsforward import render
 from mikemol.pathsforward.digest import v2
@@ -155,112 +157,110 @@ def _payload_symbols(state: State) -> list[str]:
 
 def test_the_mirror_says_it_is_derived() -> None:
     """The mirror's first line says it is derived and must not be edited."""
-    assert render.mirror(_state([]), _PATH).splitlines()[0] == render.DERIVED
+    That(render.mirror(_state([]), _PATH).splitlines()[0]).equals(render.DERIVED)
 
 
 def test_the_mirror_carries_the_v2_hash() -> None:
     """The mirror carries the same v2 hash the payload does."""
     state = _state([])
-    assert f"hash `{v2(state.waypoints)}`" in render.mirror(state, _PATH)
+    Having(render.mirror(state, _PATH)).contains(f"hash `{v2(state.waypoints)}`")
 
 
 def test_the_mirror_names_its_state_file_from_the_project_not_the_host() -> None:
     """amr-skills:W305: the header says `.claude/paths-forward.json`, never the home directory."""
     state_path = Path("/home/someone/github/repo/.claude/paths-forward.json")
     body = render.mirror(_state([]), state_path)
-    assert "`.claude/paths-forward.json`" in body
-    assert "/home/someone" not in body
+    Having(body).contains("`.claude/paths-forward.json`")
+    Having(body).lacks("/home/someone")
 
 
 def test_a_pipe_in_a_title_does_not_break_the_table() -> None:
     """A pipe in a title never reaches the table, so no row can gain a cell."""
-    assert _table_widths(render.mirror(_state([]), _PATH)) == {3}
+    That(_table_widths(render.mirror(_state([]), _PATH))).equals({3})
 
 
 def test_a_pipe_in_a_cell_is_escaped() -> None:
     """The cell helper escapes a pipe and flattens a newline."""
-    assert render.cell("a | b\nc") == "a \\| b c"
+    That(render.cell("a | b\nc")).equals("a \\| b c")
 
 
 def test_an_empty_cell_is_a_dash() -> None:
     """An empty cell renders as an em dash."""
-    assert render.cell("") == "\u2014"
+    That(render.cell("")).equals("\u2014")
 
 
 def test_no_line_is_over_the_width() -> None:
     """Long title, next step, blocked-on and residue wrap at the width."""
     lines = render.mirror(_hostile(), _PATH).splitlines()
-    assert max(len(ln) for ln in lines) <= render.WIDTH
+    holds(max(len(ln) for ln in lines) <= render.WIDTH)
 
 
 def test_wrapping_drops_no_word() -> None:
     """Every word of a long title survives the wrap, in order."""
     flat = " ".join(render.mirror(_hostile(), _PATH).split())
-    assert " ".join(_LONG.split()) in flat
+    Having(flat).contains(" ".join(_LONG.split()))
 
 
 def test_no_raw_tag_outside_backticks() -> None:
     """A `<field>` word is backticked, so no raw `<` plus a letter remains outside code."""
     body = render.mirror(_hostile(), _PATH)
     outside = "".join(render.SPAN.split(body.split("\n", 1)[1])[0::2])
-    assert (_TAGISH.search(outside), "`<field>`" in body) == (None, True)
+    That((_TAGISH.search(outside), "`<field>`" in body)).equals((None, True))
 
 
 def test_safe_leaves_a_code_span_alone() -> None:
     """A tag already inside backticks is not wrapped a second time."""
-    assert render.safe("a `<x>` and <y>") == "a `<x>` and `<y>`"
+    That(render.safe("a `<x>` and <y>")).equals("a `<x>` and `<y>`")
 
 
 def test_a_continuation_that_opens_a_list_is_escaped() -> None:
     """A wrapped line must not begin with a list marker that would change the structure."""
     lines = render.wrap("head", "x" * 114 + " - tail", "  ")
-    assert lines == ["head " + "x" * 114, "  \\- tail"]
+    That(lines).equals(["head " + "x" * 114, "  \\- tail"])
 
 
 def test_wrap_of_a_short_value_is_one_line() -> None:
     """A value that fits stays on its head line."""
-    assert render.wrap("- a", "b c", "  ") == ["- a b c"]
+    That(render.wrap("- a", "b c", "  ")).equals(["- a b c"])
 
 
 def test_the_table_rows_all_have_the_declared_cells() -> None:
     """Every table row has as many cells as the header declares."""
-    assert _table_widths(render.mirror(_hostile(), _PATH)) == {3}
+    That(_table_widths(render.mirror(_hostile(), _PATH))).equals({3})
 
 
 def test_the_hostile_mirror_still_says_it_is_derived() -> None:
     """The first line stays the derived marker."""
-    assert render.mirror(_hostile(), _PATH).splitlines()[0] == render.DERIVED
+    That(render.mirror(_hostile(), _PATH).splitlines()[0]).equals(render.DERIVED)
 
 
 def test_the_hostile_mirror_keeps_the_pipe_title_text() -> None:
     """The pipe title is present in the detail list, unescaped."""
-    assert "a | b" in render.mirror(_hostile(), _PATH)
+    Having(render.mirror(_hostile(), _PATH)).contains("a | b")
 
 
 def test_an_empty_residue_says_none() -> None:
     """An empty residue renders as (none); a populated one lists its reasons."""
     full = render.mirror(_state([{"symbol": "W3", "reason": "why", "title": "x"}]), _PATH)
-    assert ("- (none)" in render.mirror(_state([]), _PATH), "x: why" in full) == (True, True)
+    That(("- (none)" in render.mirror(_state([]), _PATH), "x: why" in full)).equals((True, True))
 
 
 def test_the_queue_is_numbered_in_array_order() -> None:
     """The queue numbers its rows and carries each waypoint's rank reason."""
     rows = render.queue(_state([])).splitlines()
-    assert (rows[0].split()[:2], rows[1].split()[:2], rows[0].endswith("unblocks W1")) == (
-        ["1.", "W2"],
-        ["2.", "W1"],
-        True,
+    That((rows[0].split()[:2], rows[1].split()[:2], rows[0].endswith("unblocks W1"))).equals(
+        (["1.", "W2"], ["2.", "W1"], True)
     )
 
 
 def test_the_queue_lists_working_then_ready_then_blocked() -> None:
     """--queue lists working, ready, blocked, then done, each group in file order."""
-    assert _queue_symbols(_mixed()) == list(_RANKED)
+    That(_queue_symbols(_mixed())).equals(list(_RANKED))
 
 
 def test_the_mirror_lists_working_then_ready_then_blocked() -> None:
     """The mirror's table lists working, ready, blocked, then done, each group in file order."""
-    assert _mirror_symbols(_mixed()) == list(_RANKED)
+    That(_mirror_symbols(_mixed())).equals(list(_RANKED))
 
 
 def test_queue_mirror_and_payload_agree_on_order() -> None:
@@ -269,13 +269,13 @@ def test_queue_mirror_and_payload_agree_on_order() -> None:
     done = {sym for sym, status in _FILE_ORDER if status == _DONE}
     queue = [sym for sym in _queue_symbols(state) if sym not in done]
     mirror = [sym for sym in _mirror_symbols(state) if sym not in done]
-    assert (queue, mirror) == (_payload_symbols(state), _payload_symbols(state))
+    That((queue, mirror)).equals((_payload_symbols(state), _payload_symbols(state)))
 
 
 def test_the_mirror_renders_retros_only_when_the_document_has_them() -> None:
     """A document with a retro gets a retros section; one without renders as it always did."""
     plain = _state([])
-    assert "## retros" not in render.mirror(plain, _PATH)
+    Having(render.mirror(plain, _PATH)).lacks("## retros")
     retro: dict[str, object] = {
         "id": "mtools:R1",
         "trigger": "a late catch",
@@ -286,5 +286,7 @@ def test_the_mirror_renders_retros_only_when_the_document_has_them() -> None:
     doc = dict(plain.doc)
     doc["retros"] = [retro, "not a retro"]
     body = render.mirror(validate(doc, _STATE_PATH), _PATH)
-    assert "## retros" in body
-    assert "- **mtools:R1** (gate) a late catch: root a gate nobody ran; 2 finding(s)" in body
+    Having(body).contains("## retros")
+    Having(body).contains(
+        "- **mtools:R1** (gate) a late catch: root a gate nobody ran; 2 finding(s)"
+    )

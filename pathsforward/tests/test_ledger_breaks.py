@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed
 
 from mikemol.pathsforward.ledger import Entry, MalformedEntryError, Parsed, line, parse
 
@@ -33,9 +34,9 @@ def _entry(**fields: str) -> Entry:
 
 def test_derived_set_has_positive_controls() -> None:
     """The derived boundary set is non-empty and holds at least CR and U+2028."""
-    assert _BREAKS
-    assert chr(0x0D) in _BREAKS
-    assert chr(0x2028) in _BREAKS
+    holds(bool(_BREAKS))
+    Having(_BREAKS).contains(chr(0x0D))
+    Having(_BREAKS).contains(chr(0x2028))
 
 
 @pytest.mark.parametrize("ch", _BREAKS)
@@ -55,7 +56,7 @@ def test_evidence_refuses_every_boundary(ch: str) -> None:
 @pytest.mark.parametrize("ch", _BREAKS)
 def test_token_columns_refuse_every_boundary(ch: str) -> None:
     """Every boundary is whitespace to `isspace()`, so each token column already refuses it."""
-    assert ch.isspace()
+    needed(ch.isspace())
     for field in ("kind", "outcome", "mechanism"):
         with pytest.raises(MalformedEntryError):
             line(_entry(**{field: f"a{ch}b"}), _STAMP)
@@ -67,13 +68,13 @@ def test_tab_and_unicode_round_trip() -> None:
     """A note with a tab and unicode text but no boundary is accepted and parses back."""
     entry = _entry(note="tab\there → café ok", evidence="e\tv")
     parsed = parse(line(entry, _STAMP))
-    assert isinstance(parsed, Parsed)
-    assert parsed.entry == entry
+    parsed = instance(parsed, Parsed)
+    That(parsed.entry).equals(entry)
 
 
 def test_trailing_backslash_round_trips() -> None:
     """A note ending in a backslash still round-trips."""
     entry = _entry(note="ends with \\")
     parsed = parse(line(entry, _STAMP))
-    assert isinstance(parsed, Parsed)
-    assert parsed.entry == entry
+    parsed = instance(parsed, Parsed)
+    That(parsed.entry).equals(entry)

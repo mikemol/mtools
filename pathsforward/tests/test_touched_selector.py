@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pathsforward import bulkblock, cli, ledger
 from mikemol.pathsforward.model import RefusedError
@@ -40,7 +41,7 @@ def _status(state: Path) -> dict[str, str]:
 def _touch(state: Path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
     monkeypatch.setenv(ledger.SESSION_ENV, _MINE)
     argv = ["--state", str(state), "--update-many", "touched", *_BLOCK]
-    assert cli.main(argv) == 0
+    That(cli.main(argv)).equals(0)
     return [s for s, status in _status(state).items() if status == "blocked"]
 
 
@@ -55,7 +56,7 @@ def test_a_tick_that_wrote_three_cards_selects_exactly_those_three(
         _row("update", "W2", _MINE, 4),
         _row("interrupt", "W3", _MINE, 5),
     ]
-    assert _touch(_queue(tmp_path, rows), monkeypatch) == ["W1", "W2", "W3"]
+    That(_touch(_queue(tmp_path, rows), monkeypatch)).equals(["W1", "W2", "W3"])
 
 
 def test_a_tick_that_wrote_no_card_selects_none(
@@ -63,7 +64,7 @@ def test_a_tick_that_wrote_no_card_selects_none(
 ) -> None:
     """A tick line is the last line: nothing was touched since it, so nothing is selected."""
     rows = [_row("status", "W1", _MINE, 1), _row("tick", "W1", _MINE, 2)]
-    assert _touch(_queue(tmp_path, rows), monkeypatch) == []
+    That(_touch(_queue(tmp_path, rows), monkeypatch)).equals([])
 
 
 def test_cards_written_before_the_sessions_last_tick_line_are_not_selected() -> None:
@@ -76,7 +77,7 @@ def test_cards_written_before_the_sessions_last_tick_line_are_not_selected() -> 
         _row("status", "W4", _MINE, 5),
     ]
     got = bulkblock.touched_by([ledger.parse(r) for r in rows], _MINE)
-    assert got == ("W4",)
+    That(got).equals(("W4",))
 
 
 def test_a_peers_lines_neither_count_nor_end_the_window() -> None:
@@ -88,7 +89,7 @@ def test_a_peers_lines_neither_count_nor_end_the_window() -> None:
         _row("status", "W2", _MINE, 4),
     ]
     got = bulkblock.touched_by([ledger.parse(r) for r in rows], _MINE)
-    assert got == ("W1", "W2")
+    That(got).equals(("W1", "W2"))
 
 
 def test_with_no_session_touched_refuses_and_names_why() -> None:
@@ -111,27 +112,27 @@ def test_with_no_session_in_the_environment_the_write_changes_nothing(
     before = (state.read_bytes(), ledger_file.read_bytes())
     monkeypatch.delenv(ledger.SESSION_ENV, raising=False)
     argv = ["--state", str(state), "--update-many", "touched", *_BLOCK]
-    assert cli.main(argv) == cli.EXIT_REFUSED
-    assert (state.read_bytes(), ledger_file.read_bytes()) == before
+    That(cli.main(argv)).equals(cli.EXIT_REFUSED)
+    That((state.read_bytes(), ledger_file.read_bytes())).equals(before)
 
 
 def test_a_card_written_twice_is_named_once_in_the_order_first_seen() -> None:
     """Two lines for W2 and one for W1: each card once, W2 first as the ledger names it."""
     rows = [_row("status", "W2", _MINE, 1), _row("update", "W1", _MINE, 2)]
     rows.append(_row("update", "W2", _MINE, 3))
-    assert bulkblock.touched_by([ledger.parse(r) for r in rows], _MINE) == ("W2", "W1")
+    That(bulkblock.touched_by([ledger.parse(r) for r in rows], _MINE)).equals(("W2", "W1"))
 
 
 def test_a_line_naming_no_card_or_another_repo_is_not_a_card() -> None:
     """The no-symbol marker and a cited repo:W<n> are not cards of this queue."""
     rows = [_row("note", "--", _MINE, 1), _row("note", "other:W7", _MINE, 2)]
-    assert bulkblock.touched_by([ledger.parse(r) for r in rows], _MINE) == ()
+    That(bulkblock.touched_by([ledger.parse(r) for r in rows], _MINE)).equals(())
 
 
 def test_a_legacy_line_that_does_not_parse_is_skipped() -> None:
     """An unparsed line is data and names no card."""
     rows = [ledger.parse("free text with no columns"), ledger.parse(_row("status", "W1", _MINE, 1))]
-    assert bulkblock.touched_by(rows, _MINE) == ("W1",)
+    That(bulkblock.touched_by(rows, _MINE)).equals(("W1",))
 
 
 def test_a_touched_card_that_left_the_queue_is_dropped_from_the_selection(
@@ -139,7 +140,7 @@ def test_a_touched_card_that_left_the_queue_is_dropped_from_the_selection(
 ) -> None:
     """The selector expands to cards the queue still holds, W77 having been dropped."""
     rows = [_row("status", "W77", _MINE, 1), _row("status", "W1", _MINE, 2)]
-    assert _touch(_queue(tmp_path, rows), monkeypatch) == ["W1"]
+    That(_touch(_queue(tmp_path, rows), monkeypatch)).equals(["W1"])
 
 
 def test_the_call_leaves_a_peers_cards_alone(
@@ -147,7 +148,7 @@ def test_the_call_leaves_a_peers_cards_alone(
 ) -> None:
     """Through the CLI: the session id of the environment filters the ledger's lines."""
     rows = [_row("status", "W1", _MINE, 1), _row("status", "W2", _PEER, 2)]
-    assert _touch(_queue(tmp_path, rows), monkeypatch) == ["W1"]
+    That(_touch(_queue(tmp_path, rows), monkeypatch)).equals(["W1"])
 
 
 def test_a_queue_with_no_ledger_has_touched_nothing(
@@ -156,4 +157,4 @@ def test_a_queue_with_no_ledger_has_touched_nothing(
     """No ledger file: the selector is empty and the call still succeeds."""
     state = _queue(tmp_path, [_row("status", "W1", _MINE, 1)])
     state.with_suffix(".ledger").unlink()
-    assert _touch(state, monkeypatch) == []
+    That(_touch(state, monkeypatch)).equals([])

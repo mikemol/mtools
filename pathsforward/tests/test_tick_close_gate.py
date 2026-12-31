@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -53,7 +55,7 @@ def _state(tmp_path: Path, cards: list[Rec]) -> Path:
     path = tmp_path / ".claude" / "paths-forward.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc), encoding="utf-8")
-    assert cli.main(["--state", str(path), "--lock", _HOLDER]) == _OK
+    That(cli.main(["--state", str(path), "--lock", _HOLDER])).equals(_OK)
     return path
 
 
@@ -78,12 +80,12 @@ def test_a_ready_unblocked_card_refuses_the_close_and_the_lock_stays_held(
 ) -> None:
     """Two ready cards and a bare close: refused, nothing ledgered, the lock kept, count shown."""
     path = _state(tmp_path, [_card("W1", "working"), _card("W2", "ready"), _card("W3", "ready")])
-    assert _close(path) == _REFUSED
+    That(_close(path)).equals(_REFUSED)
     out = capsys.readouterr().out
-    assert "ready and unblocked: 2; top: W2, W3" in out
-    assert "a tick is a loop cycle" in out
-    assert _locked(path)
-    assert "the note" not in _ledger(tmp_path)
+    Having(out).contains("ready and unblocked: 2; top: W2, W3")
+    Having(out).contains("a tick is a loop cycle")
+    needed(_locked(path))
+    Having(_ledger(tmp_path)).lacks("the note")
 
 
 def test_the_top_three_are_shown_of_many(
@@ -92,38 +94,38 @@ def test_the_top_three_are_shown_of_many(
     """Five ready cards: the count is five and only the first three are named."""
     cards = [_card("W1", "working"), *[_card(f"W{n}", "ready") for n in range(2, 7)]]
     path = _state(tmp_path, cards)
-    assert _close(path) == _REFUSED
-    assert "ready and unblocked: 5; top: W2, W3, W4" in capsys.readouterr().out
+    That(_close(path)).equals(_REFUSED)
+    Having(capsys.readouterr().out).contains("ready and unblocked: 5; top: W2, W3, W4")
 
 
 def test_an_all_blocked_queue_closes_as_before(tmp_path: Path) -> None:
     """The control: nothing ready, so the close is unchanged and the lock is released."""
     path = _state(tmp_path, [_card("W1", "working"), _card("W2", "blocked")])
-    assert _close(path) == _OK
-    assert not _locked(path)
-    assert "the note" in _ledger(tmp_path)
+    That(_close(path)).equals(_OK)
+    holds(not _locked(path))
+    Having(_ledger(tmp_path)).contains("the note")
 
 
 def test_a_ready_card_behind_an_open_enabler_is_not_counted(tmp_path: Path) -> None:
     """The control: W2 is ready but W1 (open) enables it, so no tick can work it yet."""
     path = _state(tmp_path, [_card("W1", "working", ["W2"]), _card("W2", "ready")])
-    assert _close(path) == _OK
-    assert not _locked(path)
+    That(_close(path)).equals(_OK)
+    holds(not _locked(path))
 
 
 def test_blocked_by_a_live_card_closes_and_is_ledgered(tmp_path: Path) -> None:
     """`--blocked-by W2` (not done) lets the close through, and the ledger carries it."""
     path = _state(tmp_path, [_card("W1", "working"), _card("W2", "blocked"), _card("W3", "ready")])
-    assert _close(path, "--blocked-by", "W2") == _OK
-    assert not _locked(path)
-    assert "blocked by W2" in _ledger(tmp_path)
+    That(_close(path, "--blocked-by", "W2")).equals(_OK)
+    holds(not _locked(path))
+    Having(_ledger(tmp_path)).contains("blocked by W2")
 
 
 def test_a_reason_citing_a_card_of_the_queue_closes_and_is_ledgered(tmp_path: Path) -> None:
     """`--reason` that names W2 lets it through, and the reason is in the ledger line."""
     path = _state(tmp_path, [_card("W1", "working"), _card("W2", "blocked"), _card("W3", "ready")])
-    assert _close(path, "--reason", "waiting on W2 to land") == _OK
-    assert "waiting on W2 to land" in _ledger(tmp_path)
+    That(_close(path, "--reason", "waiting on W2 to land")).equals(_OK)
+    Having(_ledger(tmp_path)).contains("waiting on W2 to land")
 
 
 def test_close_gate_says_the_verdict_and_writes_nothing(
@@ -133,13 +135,13 @@ def test_close_gate_says_the_verdict_and_writes_nothing(
     path = _state(tmp_path, [_card("W1", "working"), _card("W2", "ready"), _card("W3", "blocked")])
     before = path.read_text(encoding="utf-8")
     gate = ["--state", str(path), "--close-gate"]
-    assert cli.main(gate) == _REFUSED
-    assert "ready and unblocked: 1; top: W2" in capsys.readouterr().out
-    assert cli.main([*gate, "--reason", "waiting on W2"]) == _REFUSED
-    assert cli.main([*gate, "--reason", "waiting on W3"]) == _OK
-    assert cli.main([*gate, "--blocked-by", "W1"]) == _OK
-    assert path.read_text(encoding="utf-8") == before
-    assert not (tmp_path / ".claude" / "paths-forward.ledger").exists()
+    That(cli.main(gate)).equals(_REFUSED)
+    Having(capsys.readouterr().out).contains("ready and unblocked: 1; top: W2")
+    That(cli.main([*gate, "--reason", "waiting on W2"])).equals(_REFUSED)
+    That(cli.main([*gate, "--reason", "waiting on W3"])).equals(_OK)
+    That(cli.main([*gate, "--blocked-by", "W1"])).equals(_OK)
+    That(path.read_text(encoding="utf-8")).equals(before)
+    holds(not (tmp_path / ".claude" / "paths-forward.ledger").exists())
 
 
 def test_a_reason_citing_the_card_just_worked_is_refused_and_a_peers_card_is_not(
@@ -151,18 +153,20 @@ def test_a_reason_citing_the_card_just_worked_is_refused_and_a_peers_card_is_not
     gate-running prose reason does not do.
     """
     path = _state(tmp_path, [_card("W1", "working"), _card("W2", "ready"), _card("W3", "blocked")])
-    assert _close(path, "--reason", "the suite is running and the W1 commit follows it") == _REFUSED
-    assert _close(path, "--blocked-by", "W1") == _REFUSED
-    assert _locked(path)
-    assert _close(path, "--reason", "waiting on luthen:W9 to land") == _OK
-    assert not _locked(path)
+    That(_close(path, "--reason", "the suite is running and the W1 commit follows it")).equals(
+        _REFUSED
+    )
+    That(_close(path, "--blocked-by", "W1")).equals(_REFUSED)
+    needed(_locked(path))
+    That(_close(path, "--reason", "waiting on luthen:W9 to land")).equals(_OK)
+    holds(not _locked(path))
 
 
 def test_a_done_card_is_no_block_even_when_it_is_not_the_one_worked(tmp_path: Path) -> None:
     """The worked card is W1; W2 is done, so `--blocked-by W2` names nothing that is waiting."""
     path = _state(tmp_path, [_card("W1", "working"), _card("W2", "done"), _card("W3", "ready")])
-    assert _close(path, "--blocked-by", "W2") == _REFUSED
-    assert _locked(path)
+    That(_close(path, "--blocked-by", "W2")).equals(_REFUSED)
+    needed(_locked(path))
 
 
 def test_a_reason_naming_an_open_card_other_than_the_one_worked_still_closes(
@@ -170,17 +174,17 @@ def test_a_reason_naming_an_open_card_other_than_the_one_worked_still_closes(
 ) -> None:
     """The control: W3 is open and not the card worked, so citing it alongside W1 is accepted."""
     path = _state(tmp_path, [_card("W1", "working"), _card("W2", "ready"), _card("W3", "blocked")])
-    assert _close(path, "--reason", "W1 gate runs; the rest waits on W3") == _OK
+    That(_close(path, "--reason", "W1 gate runs; the rest waits on W3")).equals(_OK)
 
 
 def test_a_reason_or_blocker_that_names_no_card_of_the_queue_is_refused(tmp_path: Path) -> None:
     """The control for the escape hatch: prose, a missing card and a done one all stay refused."""
     path = _state(tmp_path, [_card("W1", "done"), _card("W2", "ready")])
-    assert _close(path, "--reason", "I am tired") == _REFUSED
-    assert _close(path, "--reason", "waiting on W99") == _REFUSED
-    assert _close(path, "--blocked-by", "W99") == _REFUSED
-    assert _close(path, "--blocked-by", "W1") == _REFUSED
-    assert _locked(path)
+    That(_close(path, "--reason", "I am tired")).equals(_REFUSED)
+    That(_close(path, "--reason", "waiting on W99")).equals(_REFUSED)
+    That(_close(path, "--blocked-by", "W99")).equals(_REFUSED)
+    That(_close(path, "--blocked-by", "W1")).equals(_REFUSED)
+    needed(_locked(path))
 
 
 def test_a_reason_saying_a_card_needs_a_fresh_session_is_refused_with_atomize(
@@ -192,12 +196,12 @@ def test_a_reason_saying_a_card_needs_a_fresh_session_is_refused_with_atomize(
     close with prose that names no such need.
     """
     path = _state(tmp_path, [_card("W1", "working"), _card("W2", "ready"), _card("W3", "blocked")])
-    assert _close(path, "--reason", "W2 needs a fresh session; waits on W3") == _REFUSED
-    assert "atomize W1" in capsys.readouterr().out
-    assert _close(path, "--reason", "more context is needed for W2 after W3") == _REFUSED
-    assert _locked(path)
-    assert _close(path, "--reason", "the rest waits on W3") == _OK
-    assert not _locked(path)
+    That(_close(path, "--reason", "W2 needs a fresh session; waits on W3")).equals(_REFUSED)
+    Having(capsys.readouterr().out).contains("atomize W1")
+    That(_close(path, "--reason", "more context is needed for W2 after W3")).equals(_REFUSED)
+    needed(_locked(path))
+    That(_close(path, "--reason", "the rest waits on W3")).equals(_OK)
+    holds(not _locked(path))
 
 
 def test_the_close_says_how_many_cards_the_tick_advanced(
@@ -217,12 +221,12 @@ def test_the_close_says_how_many_cards_the_tick_advanced(
     doc["lock"] = {"holder": _HOLDER, "taken_at": "2026-10-15T09:00:00Z"}
     path.write_text(json.dumps(doc), encoding="utf-8")
     gate = ["--state", str(path), "--close-gate"]
-    assert cli.main(gate) == _REFUSED
-    assert "this tick advanced 2" in capsys.readouterr().out
+    That(cli.main(gate)).equals(_REFUSED)
+    Having(capsys.readouterr().out).contains("this tick advanced 2")
     doc["lock"] = {"holder": _HOLDER, "taken_at": "2026-10-15T11:00:00Z"}
     path.write_text(json.dumps(doc), encoding="utf-8")
-    assert cli.main(gate) == _REFUSED
-    assert "this tick advanced 1" in capsys.readouterr().out
+    That(cli.main(gate)).equals(_REFUSED)
+    Having(capsys.readouterr().out).contains("this tick advanced 1")
 
 
 def test_cards_worked_before_a_close_time_lock_count_from_the_last_tick_line(
@@ -247,5 +251,5 @@ def test_cards_worked_before_a_close_time_lock_count_from_the_last_tick_line(
     previous = '2026-10-15T10:00:00Z  tick  W9  advanced  unblock  "before"\n'
     minted = '2026-10-15T11:59:00Z  tick  W7  minted  -  "a card minted late in this tick"\n'
     ledger.write_text(older + previous + minted, encoding="utf-8")
-    assert cli.main(["--state", str(path), "--close-gate"]) == _REFUSED
-    assert "this tick advanced 2" in capsys.readouterr().out
+    That(cli.main(["--state", str(path), "--close-gate"])).equals(_REFUSED)
+    Having(capsys.readouterr().out).contains("this tick advanced 2")

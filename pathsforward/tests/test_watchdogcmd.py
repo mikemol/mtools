@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.pathsforward import cli, watchdogcmd
 
@@ -26,7 +27,7 @@ def _own_bin(root: Path) -> Path:
 def test_a_watchdog_on_path_is_used_and_names_the_state_and_the_writer() -> None:
     """The writer that printed the command is the one the watchdog asks."""
     got = watchdogcmd.command(_STATE, _WRITER, lambda _n: "/usr/bin/mikemol-watchdog")
-    assert got == f"/usr/bin/mikemol-watchdog --state {_STATE} --writer {_WRITER}"
+    That(got).equals(f"/usr/bin/mikemol-watchdog --state {_STATE} --writer {_WRITER}")
 
 
 def test_the_watchdog_beside_the_writer_beats_a_sibling_repos_copy_on_path(tmp_path: Path) -> None:
@@ -39,12 +40,12 @@ def test_the_watchdog_beside_the_writer_beats_a_sibling_repos_copy_on_path(tmp_p
     bin_dir.mkdir(parents=True)
     writer = str(bin_dir / "mikemol-paths-forward")
     decoy = "/sibling/.venv/bin/mikemol-watchdog"
-    assert watchdogcmd.command(_STATE, writer, lambda _n: decoy) == (
+    That(watchdogcmd.command(_STATE, writer, lambda _n: decoy)).equals(
         f"{decoy} --state {_STATE} --writer {writer}"
     )
     own = bin_dir / "mikemol-watchdog"
     own.write_text("", encoding="utf-8")
-    assert watchdogcmd.command(_STATE, writer, lambda _n: decoy) == (
+    That(watchdogcmd.command(_STATE, writer, lambda _n: decoy)).equals(
         f"{own} --state {_STATE} --writer {writer}"
     )
 
@@ -55,7 +56,7 @@ def test_the_installed_script_in_this_repos_own_venv_comes_next(tmp_path: Path) 
     script = _own_bin(tmp_path / "repo") / "mikemol-watchdog"
     script.write_text("", encoding="utf-8")
     got = watchdogcmd.command(state, _WRITER, _none)
-    assert got == f"{script} --state {state} --writer {_WRITER}"
+    That(got).equals(f"{script} --state {state} --writer {_WRITER}")
 
 
 def test_this_repos_interpreter_runs_the_module_before_a_venv_is_rebuilt(tmp_path: Path) -> None:
@@ -64,7 +65,7 @@ def test_this_repos_interpreter_runs_the_module_before_a_venv_is_rebuilt(tmp_pat
     python = _own_bin(tmp_path / "repo") / "python"
     python.write_text("", encoding="utf-8")
     got = watchdogcmd.command(state, _WRITER, _none)
-    assert got == f"{python} -m mikemol.hooks.watchdog --state {state} --writer {_WRITER}"
+    That(got).equals(f"{python} -m mikemol.hooks.watchdog --state {state} --writer {_WRITER}")
 
 
 def test_another_repos_command_never_reaches_into_a_checkout_under_the_home_directory(
@@ -82,42 +83,46 @@ def test_another_repos_command_never_reaches_into_a_checkout_under_the_home_dire
         (decoy / name).write_text("", encoding="utf-8")
     monkeypatch.setenv("HOME", str(home))
     state = tmp_path / "other" / ".claude" / "paths-forward.json"
-    assert watchdogcmd.command(state, _WRITER, _none) is None
-    assert str(home) not in watchdogcmd.tick_line(state, _WRITER, _none)
+    That(watchdogcmd.command(state, _WRITER, _none)).is_same(None)
+    Having(watchdogcmd.tick_line(state, _WRITER, _none)).lacks(str(home))
     own = _own_bin(tmp_path / "other") / "mikemol-watchdog"
     own.write_text("", encoding="utf-8")
-    assert watchdogcmd.command(state, _WRITER, _none) == f"{own} --state {state} --writer {_WRITER}"
+    That(watchdogcmd.command(state, _WRITER, _none)).equals(
+        f"{own} --state {state} --writer {_WRITER}"
+    )
 
 
 def test_no_watchdog_anywhere_prints_no_command() -> None:
     """A command that cannot run is worse than none."""
-    assert watchdogcmd.command(_STATE, _WRITER, _none) is None
+    That(watchdogcmd.command(_STATE, _WRITER, _none)).is_same(None)
 
 
 def test_the_tick_line_names_the_running_writer_by_the_path_it_was_run_as() -> None:
     """The watchdog asks the copy that printed the line, a relative path made absolute."""
     line = watchdogcmd.tick_line(_STATE, "relative/writer", lambda _n: "/bin/wd")
-    assert line.startswith("watchdog: start it in the background: /bin/wd --state ")
-    assert f"--writer {Path.cwd() / 'relative' / 'writer'}" in line
+    needed(line.startswith("watchdog: start it in the background: /bin/wd --state "))
+    Having(line).contains(f"--writer {Path.cwd() / 'relative' / 'writer'}")
 
 
 def test_the_writer_path_is_not_resolved_so_a_rebuilt_tree_cannot_swap_it() -> None:
     """A path through `..` stays as typed: resolving would follow links into a bazel output tree."""
     typed = "/repo/.venv/../.venv/bin/mikemol-paths-forward"
-    assert watchdogcmd.writer_named(typed, _none) == typed
-    assert str(Path(typed).resolve()) != typed
+    That(watchdogcmd.writer_named(typed, _none)).equals(typed)
+    That(str(Path(typed).resolve())).not_equals(typed)
 
 
 def test_a_bare_writer_name_is_looked_up_on_path_and_kept_when_it_is_not_found() -> None:
     """A name with no slash has no path of its own: PATH answers, else it stays as typed."""
-    assert watchdogcmd.writer_named("mikemol-paths-forward", lambda _n: "/p/writer") == "/p/writer"
-    assert watchdogcmd.writer_named("mikemol-paths-forward", _none) == "mikemol-paths-forward"
+    That(watchdogcmd.writer_named("mikemol-paths-forward", lambda _n: "/p/writer")).equals(
+        "/p/writer"
+    )
+    That(watchdogcmd.writer_named("mikemol-paths-forward", _none)).equals("mikemol-paths-forward")
 
 
 def test_the_tick_line_says_so_when_no_watchdog_is_found() -> None:
     """A missing watchdog shows up in the opening output instead of hiding."""
     line = watchdogcmd.tick_line(_STATE, "w", _none)
-    assert line.startswith("watchdog: none found")
+    needed(line.startswith("watchdog: none found"))
 
 
 def test_tick_open_prints_the_watchdog_line_before_its_closing_line(
@@ -129,7 +134,7 @@ def test_tick_open_prints_the_watchdog_line_before_its_closing_line(
     root = str(state.parent.parent)
     doc: dict[str, object] = {"counter": 0, "waypoints": [], "project_root": root}
     state.write_text(json.dumps(doc), encoding="utf-8")
-    assert cli.main(["--state", str(state), "--tick-open", "tester"]) == 0
+    That(cli.main(["--state", str(state), "--tick-open", "tester"])).equals(0)
     said = capsys.readouterr().out.splitlines()
-    assert any(line.startswith("watchdog: ") for line in said)
-    assert said[-1].startswith("tick open as tester")
+    needed(any(line.startswith("watchdog: ") for line in said))
+    needed(said[-1].startswith("tick open as tester"))

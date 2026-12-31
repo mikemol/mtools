@@ -10,6 +10,7 @@ remembered status, an add of a blocker already present adds nothing, and a done 
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pathsforward import ops
 from mikemol.pathsforward.model import RefusedError, State, validate
@@ -47,10 +48,10 @@ def test_adding_a_blocker_to_a_working_card_keeps_its_old_blockers_and_remembers
     """W1 working with an old blocker W5 is held behind W9: both stay, prior status working."""
     state = _state(_card("W1", "working", ["W5"]), _card("W5", "ready"), _card("W9", "ready"))
     w = ops.update(state, "W1", ops.Update(add_blocker="W9", blocked_kind="human"), _NOW)
-    assert w["status"] == "blocked"
-    assert w["blocked_on"] == ["W5", "W9"]
-    assert w["blocked_kind"] == "human"
-    assert w["prior_status"] == "working"
+    That(w["status"]).equals("blocked")
+    That(w["blocked_on"]).equals(["W5", "W9"])
+    That(w["blocked_kind"]).equals("human")
+    That(w["prior_status"]).equals("working")
 
 
 def test_a_second_blocker_keeps_the_first_remembered_status_and_a_repeat_adds_nothing() -> None:
@@ -59,8 +60,8 @@ def test_a_second_blocker_keeps_the_first_remembered_status_and_a_repeat_adds_no
     ops.update(state, "W1", ops.Update(add_blocker="W8"), _NOW)
     ops.update(state, "W1", ops.Update(add_blocker="W9"), _NOW)
     w = ops.update(state, "W1", ops.Update(add_blocker="W9"), _NOW)
-    assert w["blocked_on"] == ["W8", "W9"]
-    assert w["prior_status"] == "working"
+    That(w["blocked_on"]).equals(["W8", "W9"])
+    That(w["prior_status"]).equals("working")
 
 
 def test_the_last_blocker_going_returns_the_card_to_its_remembered_status() -> None:
@@ -68,15 +69,15 @@ def test_the_last_blocker_going_returns_the_card_to_its_remembered_status() -> N
     state = _state(_card("W1", "working"), _card("W8", "done"), _card("W9", "ready"))
     ops.update(state, "W1", ops.Update(add_blocker="W8"), _NOW)
     ops.update(state, "W1", ops.Update(add_blocker="W9"), _NOW)
-    assert ops.prune_done(state) == []
+    That(ops.prune_done(state)).equals([])
     held = next(w for w in state.waypoints if w["symbol"] == "W1")
-    assert (held["status"], held["blocked_on"]) == ("blocked", ["W9"])
+    That((held["status"], held["blocked_on"])).equals(("blocked", ["W9"]))
     nine = next(w for w in state.waypoints if w["symbol"] == "W9")
     nine["status"] = "done"
-    assert ops.prune_done(state) == ["W1"]
-    assert held["status"] == "working"
-    assert held["blocked_on"] == []
-    assert "prior_status" not in held
+    That(ops.prune_done(state)).equals(["W1"])
+    That(held["status"]).equals("working")
+    That(held["blocked_on"]).equals([])
+    Having(held).lacks("prior_status")
 
 
 def test_a_human_ask_stays_human_when_an_agent_blocker_is_added_beside_it() -> None:
@@ -85,12 +86,12 @@ def test_a_human_ask_stays_human_when_an_agent_blocker_is_added_beside_it() -> N
     ask["blocked_kind"] = "human"
     state = _state(ask, _card("W2", "blocked", ["W9"]), _card("W9", "ready"))
     held = ops.update(state, "W1", ops.Update(add_blocker="W9", blocked_kind="agent"), _NOW)
-    assert held["blocked_kind"] == "human"
-    assert held["blocked_on"] == ["operator: decide x", "W9"]
+    That(held["blocked_kind"]).equals("human")
+    That(held["blocked_on"]).equals(["operator: decide x", "W9"])
     plain = ops.update(state, "W2", ops.Update(add_blocker="W8"), _NOW)
-    assert plain["blocked_kind"] == "agent"
+    That(plain["blocked_kind"]).equals("agent")
     lifted = ops.update(state, "W2", ops.Update(add_blocker="W7", blocked_kind="human"), _NOW)
-    assert lifted["blocked_kind"] == "human"
+    That(lifted["blocked_kind"]).equals("human")
 
 
 def test_a_done_card_and_a_blank_blocker_are_refused() -> None:

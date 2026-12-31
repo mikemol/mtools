@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -61,22 +63,22 @@ def _locked(path: Path) -> bool:
 def test_a_close_writes_the_ledger_renders_and_releases_the_lock(tmp_path: Path) -> None:
     """The positive control: one verb leaves a ledger line, the mirror, and no lock."""
     path = _state(tmp_path)
-    assert _run(path, "--lock", _HOLDER) == _OK
-    assert _close(path, _ADVANCED) == _OK
+    That(_run(path, "--lock", _HOLDER)).equals(_OK)
+    That(_close(path, _ADVANCED)).equals(_OK)
     ledger = (tmp_path / ".claude" / "paths-forward.ledger").read_text(encoding="utf-8")
-    assert "W1" in ledger
-    assert "the note" in ledger
-    assert (tmp_path / ".claude" / "paths-forward.md").exists()
-    assert not _locked(path)
+    Having(ledger).contains("W1")
+    Having(ledger).contains("the note")
+    needed((tmp_path / ".claude" / "paths-forward.md").exists())
+    holds(not _locked(path))
 
 
 def test_a_refused_ledger_line_still_releases_the_lock(tmp_path: Path) -> None:
     """An outcome outside the declared set is refused (status 2) and the lock is released anyway."""
     path = _state(tmp_path)
-    assert _run(path, "--outcomes-set", _ADVANCED, "blocked") == _OK
-    assert _run(path, "--lock", _HOLDER) == _OK
-    assert _close(path, "nonsense") == _REFUSED
-    assert not _locked(path)
-    assert "the note" not in (tmp_path / ".claude" / "paths-forward.ledger").read_text(
-        encoding="utf-8"
+    That(_run(path, "--outcomes-set", _ADVANCED, "blocked")).equals(_OK)
+    That(_run(path, "--lock", _HOLDER)).equals(_OK)
+    That(_close(path, "nonsense")).equals(_REFUSED)
+    holds(not _locked(path))
+    Having((tmp_path / ".claude" / "paths-forward.ledger").read_text(encoding="utf-8")).lacks(
+        "the note"
     )

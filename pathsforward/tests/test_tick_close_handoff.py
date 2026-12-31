@@ -14,6 +14,8 @@ import json
 import re
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, present
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -54,19 +56,19 @@ def test_a_close_ends_on_the_handoff_line_carrying_the_ledger_lines_own_time(
 ) -> None:
     """The last line names this repo, the card and the timestamp the ledger line begins with."""
     path = _state(tmp_path)
-    assert cli.main(["--state", str(path), "--lock", _HOLDER]) == cli.EXIT_OK
+    That(cli.main(["--state", str(path), "--lock", _HOLDER])).equals(cli.EXIT_OK)
     capsys.readouterr()
     code = cli.main(
         ["--state", str(path), "--tick-close", _HOLDER, "W1", "advanced", "unblock", "the note"]
     )
     out = capsys.readouterr().out
-    assert code == cli.EXIT_OK
+    That(code).equals(cli.EXIT_OK)
     found = _HANDOFF.match(_last_line(out))
-    assert found is not None, out
+    found = present(found, out)
     repo, symbol, closed, _session = cast("tuple[str, str, str, str]", found.groups())
     ledger = (tmp_path / ".claude" / "paths-forward.ledger").read_text(encoding="utf-8")
     ticks = [line for line in ledger.splitlines() if line.split()[1:2] == ["tick"]]
-    assert (repo, symbol, closed) == (tmp_path.name, "W1", ticks[-1].split()[0])
+    That((repo, symbol, closed)).equals((tmp_path.name, "W1", ticks[-1].split()[0]))
 
 
 def test_a_refused_close_prints_no_handoff_line(
@@ -74,12 +76,14 @@ def test_a_refused_close_prints_no_handoff_line(
 ) -> None:
     """The negative control: an outcome outside the declared set writes no tick line to name."""
     path = _state(tmp_path)
-    assert cli.main(["--state", str(path), "--outcomes-set", "advanced", "blocked"]) == cli.EXIT_OK
-    assert cli.main(["--state", str(path), "--lock", _HOLDER]) == cli.EXIT_OK
+    That(cli.main(["--state", str(path), "--outcomes-set", "advanced", "blocked"])).equals(
+        cli.EXIT_OK
+    )
+    That(cli.main(["--state", str(path), "--lock", _HOLDER])).equals(cli.EXIT_OK)
     capsys.readouterr()
     code = cli.main(
         ["--state", str(path), "--tick-close", _HOLDER, "W1", "nonsense", "unblock", "the note"]
     )
     out = capsys.readouterr().out
-    assert code == cli.EXIT_REFUSED
-    assert "G1-HANDOFF" not in out
+    That(code).equals(cli.EXIT_REFUSED)
+    Having(out).lacks("G1-HANDOFF")

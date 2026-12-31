@@ -13,6 +13,8 @@ import hashlib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.pathsforward import attach, check
 from mikemol.pathsforward.model import validate
 
@@ -76,23 +78,27 @@ def _is_link(linked: Path) -> Callable[[Path], bool]:
 def test_an_unchanged_attachment_is_not_found(tmp_path: Path) -> None:
     """The positive control: the bytes still hash alike, so nothing is reported."""
     state = _state(tmp_path)
-    assert attach.drift(state) == []
-    assert not any(_LETTER in f for f in check.check(state))
+    That(attach.drift(state)).equals([])
+    holds(not any(_LETTER in f for f in check.check(state)))
 
 
 def test_an_edited_attachment_is_found(tmp_path: Path) -> None:
     """The file changed after it was cited."""
     state = _state(tmp_path)
     (tmp_path / _LETTER).write_bytes(b"edited later\n")
-    assert attach.drift(state) == [f"W1: attachments: {_LETTER!r} changed since it was attached"]
-    assert any("changed since" in f for f in check.check(state))
+    That(attach.drift(state)).equals(
+        [f"W1: attachments: {_LETTER!r} changed since it was attached"]
+    )
+    needed(any("changed since" in f for f in check.check(state)))
 
 
 def test_a_missing_attachment_is_found(tmp_path: Path) -> None:
     """The file is gone."""
     state = _state(tmp_path)
     (tmp_path / _LETTER).unlink()
-    assert attach.drift(state) == [f"W1: attachments: {_LETTER!r} is missing or not a plain file"]
+    That(attach.drift(state)).equals(
+        [f"W1: attachments: {_LETTER!r} is missing or not a plain file"]
+    )
 
 
 def test_a_directory_in_its_place_is_found(tmp_path: Path) -> None:
@@ -100,11 +106,13 @@ def test_a_directory_in_its_place_is_found(tmp_path: Path) -> None:
     state = _state(tmp_path)
     (tmp_path / _LETTER).unlink()
     (tmp_path / _LETTER).mkdir()
-    assert len(attach.drift(state)) == 1
+    That(len(attach.drift(state))).equals(1)
 
 
 def test_a_link_is_reported_and_never_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A path that answers as a link is missing as far as the pin goes; none exists on disk."""
     state = _state(tmp_path)
     monkeypatch.setattr(Path, "is_symlink", _is_link(tmp_path / _LETTER))
-    assert attach.drift(state) == [f"W1: attachments: {_LETTER!r} is missing or not a plain file"]
+    That(attach.drift(state)).equals(
+        [f"W1: attachments: {_LETTER!r} is missing or not a plain file"]
+    )

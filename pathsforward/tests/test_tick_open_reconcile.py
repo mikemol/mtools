@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pathsforward import cli, ops
 
 if TYPE_CHECKING:
@@ -62,11 +64,11 @@ def test_the_plan_for_a_working_card_whose_commit_landed_is_printed_at_open(
         return [PLAN]
 
     monkeypatch.setattr(cli, "RECONCILE", plan)
-    assert _open(_queue(tmp_path), tmp_path) == cli.EXIT_OK
+    That(_open(_queue(tmp_path), tmp_path)).equals(cli.EXIT_OK)
     out = capsys.readouterr().out
-    assert PLAN in out
-    assert out.index(PLAN) < out.index("tick open as tester")
-    assert asked == [False]
+    Having(out).contains(PLAN)
+    holds(out.index(PLAN) < out.index("tick open as tester"))
+    That(asked).equals([False])
 
 
 def test_a_reconciler_that_refuses_is_said_and_the_open_goes_on(
@@ -79,7 +81,7 @@ def test_a_reconciler_that_refuses_is_said_and_the_open_goes_on(
         raise ops.RefusedError(message)
 
     monkeypatch.setattr(cli, "RECONCILE", refuse)
-    assert _open(_queue(tmp_path), tmp_path) == cli.EXIT_OK
+    That(_open(_queue(tmp_path), tmp_path)).equals(cli.EXIT_OK)
     out = capsys.readouterr().out
-    assert "reconcile: not run (the live-commit map could not be read" in out
-    assert "tick open as tester" in out
+    Having(out).contains("reconcile: not run (the live-commit map could not be read")
+    Having(out).contains("tick open as tester")

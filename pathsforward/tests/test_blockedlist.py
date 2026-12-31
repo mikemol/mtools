@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.pathsforward import blockedlist, cli, model
 
@@ -56,20 +57,21 @@ def _state() -> model.State:
 
 def test_exact_local_blockers_are_listed_newest_first_with_age_touches_and_title() -> None:
     """W2 (issued later) precedes W1; foreign, done and other-symbol cards are not rows."""
-    assert blockedlist.report(_state(), "W9", _NOW) == [
-        "W2 blocked age=2d touches=x,y :: title of W2",
-        "W1 blocked age=29d touches=x,y :: title of W1",
-        "# 2 blocked on W9",
-    ]
+    That(blockedlist.report(_state(), "W9", _NOW)).equals(
+        [
+            "W2 blocked age=2d touches=x,y :: title of W2",
+            "W1 blocked age=29d touches=x,y :: title of W1",
+            "# 2 blocked on W9",
+        ]
+    )
 
 
 def test_a_bounded_list_counts_the_cards_it_left_out_and_none_blocked_says_zero() -> None:
     """Limit 1 shows the newest row and still counts both; an unblocked symbol counts none."""
-    assert blockedlist.report(_state(), "W9", _NOW, 1) == [
-        "W2 blocked age=2d touches=x,y :: title of W2",
-        "# 2 blocked on W9",
-    ]
-    assert blockedlist.report(_state(), "W77", _NOW) == ["# 0 blocked on W77"]
+    That(blockedlist.report(_state(), "W9", _NOW, 1)).equals(
+        ["W2 blocked age=2d touches=x,y :: title of W2", "# 2 blocked on W9"]
+    )
+    That(blockedlist.report(_state(), "W77", _NOW)).equals(["# 0 blocked on W77"])
 
 
 def test_the_mode_prints_the_rows_and_the_count_for_the_named_symbol(
@@ -78,11 +80,11 @@ def test_the_mode_prints_the_rows_and_the_count_for_the_named_symbol(
     """`--blocked-on-list W9` prints the two rows and the count, and exits clean."""
     state = tmp_path / "paths-forward.json"
     state.write_text(json.dumps(_doc()), encoding="utf-8")
-    assert cli.main(["--state", str(state), "--blocked-on-list", "W9"]) == 0
+    That(cli.main(["--state", str(state), "--blocked-on-list", "W9"])).equals(0)
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].startswith("W2 blocked age=")
-    assert lines[1].startswith("W1 blocked age=")
-    assert lines[2] == "# 2 blocked on W9"
+    needed(lines[0].startswith("W2 blocked age="))
+    needed(lines[1].startswith("W1 blocked age="))
+    That(lines[2]).equals("# 2 blocked on W9")
 
 
 def _project(tmp_path: Path, doc: Rec) -> Path:
@@ -103,10 +105,10 @@ def test_the_mode_leaves_no_heartbeat_where_a_writing_mode_leaves_one(tmp_path: 
     """A reading is not a sign of life: `--blocked-on-list` writes none, `--check` does."""
     state = _project(tmp_path, _doc())
     beat = tmp_path / ".git" / "mtools" / "heartbeat"
-    assert cli.main(["--state", str(state), "--blocked-on-list", "W9"]) == 0
-    assert not beat.exists()
+    That(cli.main(["--state", str(state), "--blocked-on-list", "W9"])).equals(0)
+    holds(not beat.exists())
     cli.main(["--state", str(state), "--check"])
-    assert beat.exists()
+    needed(beat.exists())
 
 
 def test_all_lifts_the_bound_and_the_default_stops_at_fifty_rows(
@@ -117,9 +119,9 @@ def test_all_lifts_the_bound_and_the_default_stops_at_fifty_rows(
     doc = _doc()
     doc["waypoints"] = [*many, _card("W9", "ready", [], "2026-09-01T00:00:00Z")]
     state = _project(tmp_path, doc)
-    assert cli.main(["--state", str(state), "--blocked-on-list", "W9"]) == 0
+    That(cli.main(["--state", str(state), "--blocked-on-list", "W9"])).equals(0)
     bounded = capsys.readouterr().out.splitlines()
-    assert len(bounded) == blockedlist.LIMIT + 1
-    assert bounded[-1] == "# 60 blocked on W9"
-    assert cli.main(["--state", str(state), "--blocked-on-list", "W9", "--all"]) == 0
-    assert len(capsys.readouterr().out.splitlines()) == len(many) + 1
+    That(len(bounded)).equals(blockedlist.LIMIT + 1)
+    That(bounded[-1]).equals("# 60 blocked on W9")
+    That(cli.main(["--state", str(state), "--blocked-on-list", "W9", "--all"])).equals(0)
+    That(len(capsys.readouterr().out.splitlines())).equals(len(many) + 1)

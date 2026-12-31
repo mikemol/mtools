@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pathsforward import cli, ops
 from mikemol.pathsforward.model import validate
@@ -39,8 +40,8 @@ def test_the_list_is_replaced_whole_and_blank_lines_are_not_rules() -> None:
     """A rule left out of the file is retired; surrounding blanks and indentation are dropped."""
     state = _state()
     stored = ops.set_standing(state, ["", "  first rule  ", "", "second rule", "   "])
-    assert stored == len(("first rule", "second rule"))
-    assert state.doc["standing"] == ["first rule", "second rule"]
+    That(stored).equals(len(("first rule", "second rule")))
+    That(state.doc["standing"]).equals(["first rule", "second rule"])
 
 
 @pytest.mark.parametrize("lines", [[], [""], ["   ", "\t"]])
@@ -49,7 +50,7 @@ def test_a_file_with_no_rule_is_refused_and_leaves_the_list_alone(lines: list[st
     state = _state()
     with pytest.raises(ops.RefusedError, match="0 non-blank lines"):
         ops.set_standing(state, lines)
-    assert state.doc["standing"] == _OLD
+    That(state.doc["standing"]).equals(_OLD)
 
 
 def test_the_cli_reads_a_file_stores_it_and_the_payload_emits_it(
@@ -68,14 +69,14 @@ def test_the_cli_reads_a_file_stores_it_and_the_payload_emits_it(
     rules = tmp_path / "rules.txt"
     retired = "# retires: run the old script\n# retires: never do the other thing\n"
     rules.write_text(retired + "keep this rule\n\nand this one\n", encoding="utf-8")
-    assert cli.main(["--state", str(path), "--standing-set", str(rules)]) == cli.EXIT_OK
-    assert "standing set: 2 rule(s)" in capsys.readouterr().out
+    That(cli.main(["--state", str(path), "--standing-set", str(rules)])).equals(cli.EXIT_OK)
+    Having(capsys.readouterr().out).contains("standing set: 2 rule(s)")
     stored = cast("Rec", json.loads(path.read_text(encoding="utf-8")))["standing"]
-    assert stored == ["keep this rule", "and this one"]
-    assert cli.main(["--state", str(path), "--payload", "--root", str(tmp_path)]) == cli.EXIT_OK
+    That(stored).equals(["keep this rule", "and this one"])
+    That(cli.main(["--state", str(path), "--payload", "--root", str(tmp_path)])).equals(cli.EXIT_OK)
     payload = capsys.readouterr().out
-    assert "  - keep this rule\n  - and this one\n" in payload
-    assert "run the old script" not in payload
+    Having(payload).contains("  - keep this rule\n  - and this one\n")
+    Having(payload).lacks("run the old script")
 
 
 def test_the_cli_refuses_an_empty_file_and_changes_nothing(
@@ -88,6 +89,6 @@ def test_the_cli_refuses_an_empty_file_and_changes_nothing(
     before = path.read_text(encoding="utf-8")
     empty = tmp_path / "empty.txt"
     empty.write_text("\n  \n", encoding="utf-8")
-    assert cli.main(["--state", str(path), "--standing-set", str(empty)]) == cli.EXIT_REFUSED
-    assert "0 non-blank lines" in capsys.readouterr().err
-    assert path.read_text(encoding="utf-8") == before
+    That(cli.main(["--state", str(path), "--standing-set", str(empty)])).equals(cli.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("0 non-blank lines")
+    That(path.read_text(encoding="utf-8")).equals(before)

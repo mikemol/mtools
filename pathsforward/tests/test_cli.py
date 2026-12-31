@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol import pathsforward
 from mikemol.pathsforward import cli, lock, ratchetpaths
@@ -134,7 +135,7 @@ def _home_literals(source: str) -> list[str]:
 
 def test_there_is_no_default_root(capsys: pytest.CaptureFixture[str]) -> None:
     """Without --state the CLI refuses and names why (sre and gabion hardcoded a root)."""
-    assert (cli.main([]), "no default root" in capsys.readouterr().err) == (_REFUSED, True)
+    That((cli.main([]), "no default root" in capsys.readouterr().err)).equals((_REFUSED, True))
 
 
 def test_no_module_hardcodes_a_home_path() -> None:
@@ -145,9 +146,8 @@ def test_no_module_hardcodes_a_home_path() -> None:
         for mod in sorted(package.glob("*.py"))
         for lit in _home_literals(mod.read_text(encoding="utf-8"))
     ]
-    assert (found, _home_literals('ROOT = "/home/someone/github/x"')) == (
-        [],
-        ['"/home/someone/github/x"'],
+    That((found, _home_literals('ROOT = "/home/someone/github/x"'))).equals(
+        ([], ['"/home/someone/github/x"'])
     )
 
 
@@ -159,58 +159,55 @@ def test_the_bare_call_reads_and_writes_nothing(
     before = {p.name: p.read_bytes() for p in path.parent.iterdir()}
     code = _run(path)
     after = {p.name: p.read_bytes() for p in path.parent.iterdir()}
-    assert (code, after == before, f"counter={_COUNTER}" in capsys.readouterr().out) == (
-        _OK,
-        True,
-        True,
+    That((code, after == before, f"counter={_COUNTER}" in capsys.readouterr().out)).equals(
+        (_OK, True, True)
     )
 
 
 def test_selftest_needs_no_state(capsys: pytest.CaptureFixture[str]) -> None:
     """The selftest runs without --state and reports every arm holding."""
-    assert (cli.main(["--selftest"]), "7 of 7" in capsys.readouterr().out) == (_OK, True)
+    That((cli.main(["--selftest"]), "7 of 7" in capsys.readouterr().out)).equals((_OK, True))
 
 
 def test_hash_prints_v2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """--hash prints the v2 hash."""
     path = _file(tmp_path)
     _run(path, "--hash")
-    assert capsys.readouterr().out.strip() == v2(cast("list[Rec]", _doc(path)["waypoints"]))
+    That(capsys.readouterr().out.strip()).equals(v2(cast("list[Rec]", _doc(path)["waypoints"])))
 
 
 def test_verify_matches_v2(tmp_path: Path) -> None:
     """--verify on the current v2 matches and ledgers nothing."""
     path = _file(tmp_path)
     claimed = v2([_wp("W1"), _wp("W2")])
-    assert (_run(path, "--verify", claimed), _ledger(path)) == (_OK, "")
+    That((_run(path, "--verify", claimed), _ledger(path))).equals((_OK, ""))
 
 
 def test_verify_accepts_a_legacy_hash_as_a_transition(tmp_path: Path) -> None:
     """A legacy C/U prefix (mtools' form) exits 0 and is ledgered as a transition."""
     path = _file(tmp_path)
     claimed = legacy_digests([_wp("W1"), _wp("W2")])["C/U"][:_LEGACY_WIDTH]
-    assert (_run(path, "--verify", claimed), "transition" in _ledger(path)) == (_OK, True)
+    That((_run(path, "--verify", claimed), "transition" in _ledger(path))).equals((_OK, True))
 
 
 def test_verify_diverges_on_a_foreign_hash(tmp_path: Path) -> None:
     """A foreign hash exits 4 and is ledgered as a divergence the file wins."""
     path = _file(tmp_path)
-    assert (_run(path, "--verify", "f" * _LEGACY_WIDTH), "FILE wins" in _ledger(path)) == (
-        _DIVERGED,
-        True,
+    That((_run(path, "--verify", "f" * _LEGACY_WIDTH), "FILE wins" in _ledger(path))).equals(
+        (_DIVERGED, True)
     )
 
 
 def test_verify_refuses_a_malformed_hash(tmp_path: Path) -> None:
     """A malformed claim is refused."""
-    assert _run(_file(tmp_path), "--verify", "nope") == _REFUSED
+    That(_run(_file(tmp_path), "--verify", "nope")).equals(_REFUSED)
 
 
 def test_render_writes_the_mirror_beside_the_copy(tmp_path: Path) -> None:
     """--render writes the mirror beside the state copy."""
     path = _file(tmp_path)
     _run(path, "--render")
-    assert path.with_suffix(".md").read_text(encoding="utf-8").startswith("<!-- DERIVED")
+    needed(path.with_suffix(".md").read_text(encoding="utf-8").startswith("<!-- DERIVED"))
 
 
 def test_payload_names_the_copy(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -218,7 +215,7 @@ def test_payload_names_the_copy(tmp_path: Path, capsys: pytest.CaptureFixture[st
     path = _file(tmp_path)
     code = _run(path, "--payload")
     out = capsys.readouterr().out
-    assert (code, f"state_path={path}" in out, "/elsewhere/live" in out) == (_OK, True, False)
+    That((code, f"state_path={path}" in out, "/elsewhere/live" in out)).equals((_OK, True, False))
 
 
 def test_an_oversize_payload_exits_1_and_prints_nothing(
@@ -228,23 +225,23 @@ def test_an_oversize_payload_exits_1_and_prints_nothing(
     path = _file(tmp_path, [_wp("W1", next_bounded_step="x" * _HUGE_STEP), _wp("W2")])
     code = _run(path, "--payload")
     got = capsys.readouterr()
-    assert (code, got.out, "PayloadOverBudget" in got.err) == (_FAILED, "", True)
+    That((code, got.out, "PayloadOverBudget" in got.err)).equals((_FAILED, "", True))
 
 
 def test_queue_lists_the_waypoints(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """--queue lists each waypoint."""
     _run(_file(tmp_path), "--queue")
-    assert len(capsys.readouterr().out.splitlines()) == len(("W1", "W2"))
+    That(len(capsys.readouterr().out.splitlines())).equals(len(("W1", "W2")))
 
 
 def test_check_passes_a_clean_copy(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """--check exits 0 on a clean state (the positive control for the refusals below)."""
-    assert (_run(_file(tmp_path), "--check"), "OK" in capsys.readouterr().out) == (_OK, True)
+    That((_run(_file(tmp_path), "--check"), "OK" in capsys.readouterr().out)).equals((_OK, True))
 
 
 def test_check_refuses_a_malformed_symbol_without_crashing(tmp_path: Path) -> None:
     """`Wx` is refused with exit 2 (gabion crashed with rc 1 on it)."""
-    assert _run(_file(tmp_path, [_wp("W1"), _wp("W2"), _wp("Wx")]), "--check") == _REFUSED
+    That(_run(_file(tmp_path, [_wp("W1"), _wp("W2"), _wp("Wx")]), "--check")).equals(_REFUSED)
 
 
 def test_check_admits_a_historical_residue_name_and_show_resolves_it(
@@ -253,27 +250,27 @@ def test_check_admits_a_historical_residue_name_and_show_resolves_it(
     """A residue `W50b` with a reason passes --check, and --show resolves it with its reason."""
     residue = [{"symbol": "W3", "reason": "why"}, {"symbol": "W50b", "reason": "historical"}]
     path = _file(tmp_path, residue=residue)
-    assert (_run(path, "--check"), _run(path, "--show", "W50b")) == (_OK, _OK)
-    assert '"reason": "historical"' in capsys.readouterr().out
+    That((_run(path, "--check"), _run(path, "--show", "W50b"))).equals((_OK, _OK))
+    Having(capsys.readouterr().out).contains('"reason": "historical"')
 
 
 def test_check_refuses_a_duplicate(tmp_path: Path) -> None:
     """A duplicate symbol is refused (el-openglo passed it)."""
-    assert _run(_file(tmp_path, [_wp("W1"), _wp("W1"), _wp("W2")]), "--check") == _REFUSED
+    That(_run(_file(tmp_path, [_wp("W1"), _wp("W1"), _wp("W2")]), "--check")).equals(_REFUSED)
 
 
 def test_evidence_is_read_only_when_asked(tmp_path: Path) -> None:
     """--check passes a missing evidence path; --check-evidence refuses it."""
     path = _file(tmp_path, [_wp("W1", evidence=f"{tmp_path}/gone"), _wp("W2")])
-    assert (_run(path, "--check"), _run(path, "--check-evidence")) == (_OK, _REFUSED)
+    That((_run(path, "--check"), _run(path, "--check-evidence"))).equals((_OK, _REFUSED))
 
 
 def test_lock_is_taken_and_then_held(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """A lock is taken, then held against another holder with exit 3."""
     path = _file(tmp_path)
-    assert (_run(path, "--lock", "A"), _run(path, "--lock", "B")) == (_OK, _LOCKED)
+    That((_run(path, "--lock", "A"), _run(path, "--lock", "B"))).equals((_OK, _LOCKED))
     # W3604: an edit that did not succeed still says why on stdout.
-    assert "skip this tick" in capsys.readouterr().out
+    Having(capsys.readouterr().out).contains("skip this tick")
 
 
 def test_a_takeover_is_ledgered(tmp_path: Path) -> None:
@@ -282,10 +279,8 @@ def test_a_takeover_is_ledgered(tmp_path: Path) -> None:
     path = _file(tmp_path, lock={"holder": "dead", "taken_at": stale})
     code = _run(path, "--lock", "B")
     held = _doc(path)["lock"]
-    assert (code, "takeover" in _ledger(path), isinstance(held, dict) and held["holder"]) == (
-        _OK,
-        True,
-        "B",
+    That((code, "takeover" in _ledger(path), isinstance(held, dict) and held["holder"])).equals(
+        (_OK, True, "B")
     )
 
 
@@ -293,17 +288,15 @@ def test_unlock_by_the_holder_and_not_by_another(tmp_path: Path) -> None:
     """Only the holder unlocks; another gets exit 3 and the lock stays."""
     path = _file(tmp_path)
     _run(path, "--lock", "A")
-    assert (_run(path, "--unlock", "B"), _run(path, "--unlock", "A"), _doc(path)["lock"]) == (
-        _LOCKED,
-        _OK,
-        None,
+    That((_run(path, "--unlock", "B"), _run(path, "--unlock", "A"), _doc(path)["lock"])).equals(
+        (_LOCKED, _OK, None)
     )
 
 
 def test_armed_records_the_job(tmp_path: Path) -> None:
     """--armed records the job id."""
     path = _file(tmp_path)
-    assert (_run(path, "--armed", "job-2"), _doc(path)["job_id"]) == (_OK, "job-2")
+    That((_run(path, "--armed", "job-2"), _doc(path)["job_id"])).equals((_OK, "job-2"))
 
 
 def test_a_bogus_status_is_refused_before_anything_is_read(tmp_path: Path) -> None:
@@ -312,7 +305,7 @@ def test_a_bogus_status_is_refused_before_anything_is_read(tmp_path: Path) -> No
     before = path.read_bytes()
     with pytest.raises(SystemExit) as exc:
         _run(path, "--update", "W1", "--status", "bogus")
-    assert (exc.value.code, path.read_bytes() == before) == (_USAGE, True)
+    That((exc.value.code, path.read_bytes() == before)).equals((_USAGE, True))
 
 
 def test_update_sets_typed_fields(tmp_path: Path) -> None:
@@ -335,16 +328,15 @@ def test_update_sets_typed_fields(tmp_path: Path) -> None:
         "--ticks-blocked",
         "0",
     )
-    assert (code, _first(path)["blocked_on"]) == (_OK, ["mikemol"])
+    That((code, _first(path)["blocked_on"])).equals((_OK, ["mikemol"]))
 
 
 def test_a_refused_update_exits_2_and_saves_nothing(tmp_path: Path) -> None:
     """Blocking without a party is refused with exit 2 and nothing saved."""
     path = _file(tmp_path)
     before = path.read_bytes()
-    assert (_run(path, "--update", "W1", "--status", "blocked"), path.read_bytes() == before) == (
-        _REFUSED,
-        True,
+    That((_run(path, "--update", "W1", "--status", "blocked"), path.read_bytes() == before)).equals(
+        (_REFUSED, True)
     )
 
 
@@ -367,9 +359,8 @@ def test_update_sets_enables(tmp_path: Path) -> None:
     Measured by nemik on a scratch copy at 2293751: el-openglo's comma-joined edges had no repair.
     """
     path = _file(tmp_path)
-    assert (_code(path, "--update", "W1", "--enables", "W2", "W3"), _first(path)["enables"]) == (
-        _OK,
-        ["W2", "W3"],
+    That((_code(path, "--update", "W1", "--enables", "W2", "W3"), _first(path)["enables"])).equals(
+        (_OK, ["W2", "W3"])
     )
 
 
@@ -381,7 +372,7 @@ def test_update_clears_enables(tmp_path: Path) -> None:
     """
     path = _file(tmp_path)
     _run(path, "--update", "W1", "--enables", "W2", "W3")
-    assert (_run(path, "--update", "W1", "--enables"), _first(path)["enables"]) == (_OK, [])
+    That((_run(path, "--update", "W1", "--enables"), _first(path)["enables"])).equals((_OK, []))
 
 
 def test_alarm_takes_a_before_duration_as_written(tmp_path: Path) -> None:
@@ -395,8 +386,8 @@ def test_alarm_takes_a_before_duration_as_written(tmp_path: Path) -> None:
     code = _run(
         path, "--update", "W1", "--alarm", *alarms, "--due", "20261002", "--dtstart", "20261001"
     )
-    assert (code, _first(path)["alarms"]) == (_OK, list(alarms))
-    assert (_run(path, "--update", "W1", "--alarm"), _first(path)["alarms"]) == (_OK, None)
+    That((code, _first(path)["alarms"])).equals((_OK, list(alarms)))
+    That((_run(path, "--update", "W1", "--alarm"), _first(path)["alarms"])).equals((_OK, None))
 
 
 def test_update_refuses_a_malformed_edge(tmp_path: Path) -> None:
@@ -404,7 +395,7 @@ def test_update_refuses_a_malformed_edge(tmp_path: Path) -> None:
     path = _file(tmp_path)
     before = path.read_bytes()
     code = _code(path, "--update", "W1", "--enables", "W46,W35")
-    assert (code, path.read_bytes() == before) == (_REFUSED, True)
+    That((code, path.read_bytes() == before)).equals((_REFUSED, True))
 
 
 @pytest.mark.parametrize(
@@ -423,17 +414,17 @@ def test_a_flag_the_mode_does_not_apply_is_refused(tmp_path: Path, args: tuple[s
     """⚑⚑ A flag the mode never reads exits 2 and saves nothing; it was accepted in silence."""
     path = _file(tmp_path)
     before = path.read_bytes()
-    assert (_code(path, *args), path.read_bytes() == before) == (_REFUSED, True)
+    That((_code(path, *args), path.read_bytes() == before)).equals((_REFUSED, True))
 
 
 def test_the_ledger_kind_still_defaults_to_tick(tmp_path: Path) -> None:
     """A ledger line with no --kind is a tick line, and --kind still names another kind."""
     path = _file(tmp_path)
-    assert _code(path, "--ledger", "W1", "idle", "sweep", "n") == _OK
-    assert _code(path, "--ledger", "W1", "idle", "sweep", "n", "--kind", "note") == _OK
+    That(_code(path, "--ledger", "W1", "idle", "sweep", "n")).equals(_OK)
+    That(_code(path, "--ledger", "W1", "idle", "sweep", "n", "--kind", "note")).equals(_OK)
     ledger = tmp_path / ".claude" / "paths-forward.ledger"
     kinds = [ln.split()[1] for ln in ledger.read_text().splitlines()]
-    assert kinds == ["tick", "note"]
+    That(kinds).equals(["tick", "note"])
 
 
 def test_update_replaces_a_stale_title(tmp_path: Path) -> None:
@@ -441,11 +432,8 @@ def test_update_replaces_a_stale_title(tmp_path: Path) -> None:
     path = _file(tmp_path)
     code = _code(path, "--update", "W1", "--title", _NEW_TITLE)
     w = _first(path)
-    assert (code, w["title"], w["next_bounded_step"], "last_worked" in w) == (
-        _OK,
-        _NEW_TITLE,
-        "s",
-        False,
+    That((code, w["title"], w["next_bounded_step"], "last_worked" in w)).equals(
+        (_OK, _NEW_TITLE, "s", False)
     )
 
 
@@ -455,14 +443,14 @@ def test_update_vector_lands_in_the_state_a_reader_loads(tmp_path: Path) -> None
     vec = "WV:1/R:C/E:N/C:L/I:L/A:N/X:P/S:U/F:K/W:Y"
     code = _code(path, "--update", "W1", "--vector", vec, "--vector-source", "signal")
     w = _first(path)
-    assert (code, w.get("vector"), w.get("vector_source")) == (_OK, vec, "signal")
+    That((code, w.get("vector"), w.get("vector_source"))).equals((_OK, vec, "signal"))
 
 
 def test_update_vector_refuses_a_malformed_one_and_writes_nothing(tmp_path: Path) -> None:
     """A malformed --vector exits refused and leaves the file without a vector."""
     path = _file(tmp_path)
     code = _code(path, "--update", "W1", "--vector", "WV:1/R:H", "--vector-source", "agent")
-    assert (code, "vector" in _first(path)) == (_REFUSED, False)
+    That((code, "vector" in _first(path))).equals((_REFUSED, False))
 
 
 def test_overlaps_prints_shared_tags_and_exits_ok(
@@ -471,34 +459,34 @@ def test_overlaps_prints_shared_tags_and_exits_ok(
     """--overlaps prints one grep-stable line per shared tag, and an overlap is not a failure."""
     path = _file(tmp_path, [_wp("W1", touches=["a"]), _wp("W2", touches=["a", "b"])])
     code = _run(path, "--overlaps")
-    assert (code, capsys.readouterr().out.splitlines()) == (_OK, ["OVERLAP a: W1,W2"])
+    That((code, capsys.readouterr().out.splitlines())).equals((_OK, ["OVERLAP a: W1,W2"]))
 
 
 def test_update_replaces_touches_whole(tmp_path: Path) -> None:
     """--update --touches sets the whole tag list, so a comma-joined tag can be split."""
     path = _file(tmp_path)
-    assert _code(path, "--update", "W1", "--touches", "adapter,cleanup") == _OK
+    That(_code(path, "--update", "W1", "--touches", "adapter,cleanup")).equals(_OK)
     code = _code(path, "--update", "W1", "--touches", "adapter", "cleanup")
     w = _first(path)
-    assert (code, w["touches"], "last_worked" in w) == (_OK, ["adapter", "cleanup"], False)
+    That((code, w["touches"], "last_worked" in w)).equals((_OK, ["adapter", "cleanup"], False))
 
 
 def test_a_repeated_touches_flag_accumulates_instead_of_keeping_the_last(tmp_path: Path) -> None:
     """W995: `--touches a --touches b` stores both; it once stored [b] and said nothing."""
     path = _file(tmp_path)
-    assert _code(path, "--update", "W1", "--touches", "hooks", "--touches", "locks") == _OK
-    assert _first(path)["touches"] == ["hooks", "locks"]
-    assert _code(path, "--update", "W1", "--touches", "x", "y", "--touches", "z") == _OK
-    assert _first(path)["touches"] == ["x", "y", "z"]
+    That(_code(path, "--update", "W1", "--touches", "hooks", "--touches", "locks")).equals(_OK)
+    That(_first(path)["touches"]).equals(["hooks", "locks"])
+    That(_code(path, "--update", "W1", "--touches", "x", "y", "--touches", "z")).equals(_OK)
+    That(_first(path)["touches"]).equals(["x", "y", "z"])
 
 
 def test_a_repeated_enables_flag_accumulates_and_a_bare_one_still_clears(tmp_path: Path) -> None:
     """The extend action must not break `--enables` with no value, which empties the edges."""
     path = _file(tmp_path, [_wp("W1"), _wp("W2"), _wp("W3")])
-    assert _code(path, "--update", "W1", "--enables", "W2", "--enables", "W3") == _OK
-    assert _first(path)["enables"] == ["W2", "W3"]
-    assert _code(path, "--update", "W1", "--enables") == _OK
-    assert _first(path)["enables"] == []
+    That(_code(path, "--update", "W1", "--enables", "W2", "--enables", "W3")).equals(_OK)
+    That(_first(path)["enables"]).equals(["W2", "W3"])
+    That(_code(path, "--update", "W1", "--enables")).equals(_OK)
+    That(_first(path)["enables"]).equals([])
 
 
 @pytest.mark.parametrize("title", _BAD_TITLES)
@@ -510,14 +498,16 @@ def test_a_blank_or_multiline_title_is_refused(
     before = path.read_bytes()
     code = _code(path, "--update", "W1", "--title", title)
     err = capsys.readouterr().err
-    assert (code, path.read_bytes() == before, "REFUSED: title" in err) == (_REFUSED, True, True)
+    That((code, path.read_bytes() == before, "REFUSED: title" in err)).equals(
+        (_REFUSED, True, True)
+    )
 
 
 def test_add_mints_and_saves(tmp_path: Path) -> None:
     """--add mints the next symbol and saves the counter."""
     path = _file(tmp_path)
     code = _run(path, "--add", "new", "--next", "go", "--enables", "W1", "--touches", "x")
-    assert (code, _doc(path)["counter"]) == (_OK, _COUNTER + 1)
+    That((code, _doc(path)["counter"])).equals((_OK, _COUNTER + 1))
 
 
 def test_drop_moves_to_residue(tmp_path: Path) -> None:
@@ -526,15 +516,14 @@ def test_drop_moves_to_residue(tmp_path: Path) -> None:
     residue = _doc(path)["residue"]
     code = _run(path, "--drop", "W1", "superseded")
     after = _doc(path)["residue"]
-    assert (
-        code,
-        isinstance(after, list) and isinstance(residue, list) and len(after) - len(residue),
-    ) == (_OK, 1)
+    That(
+        (code, isinstance(after, list) and isinstance(residue, list) and len(after) - len(residue))
+    ).equals((_OK, 1))
 
 
 def test_drop_without_a_reason_is_refused(tmp_path: Path) -> None:
     """--drop with a blank reason exits 2."""
-    assert _run(_file(tmp_path), "--drop", "W1", " ") == _REFUSED
+    That(_run(_file(tmp_path), "--drop", "W1", " ")).equals(_REFUSED)
 
 
 def test_bump_blocked_says_who_is_owed(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -543,10 +532,8 @@ def test_bump_blocked_says_who_is_owed(tmp_path: Path, capsys: pytest.CaptureFix
     path = _file(tmp_path, [_wp("W1", "blocked", **blocked), _wp("W2", "blocked", **blocked)])
     code = _run(path, "--bump-blocked", "--count-tick", "--verbose", "--except", "W2")
     out = capsys.readouterr().out
-    assert (code, "W1 ticks_blocked=1 on=agent-2(agent)  NUDGE" in out, "W2" in out) == (
-        _OK,
-        True,
-        False,
+    That((code, "W1 ticks_blocked=1 on=agent-2(agent)  NUDGE" in out, "W2" in out)).equals(
+        (_OK, True, False)
     )
 
 
@@ -568,8 +555,8 @@ def test_bump_blocked_without_count_tick_prunes_and_counts_nothing(
     code = _run(path, "--bump-blocked")
     cards = {str(w["symbol"]): w for w in cast("list[Rec]", _doc(path)["waypoints"])}
     said = capsys.readouterr().out
-    assert (code, "UNBLOCKED W1" in said, "no tick was counted" in said) == (_OK, True, True)
-    assert (cards["W1"]["status"], cards["W2"]["ticks_blocked"]) == ("ready", _FOUR)
+    That((code, "UNBLOCKED W1" in said, "no tick was counted" in said)).equals((_OK, True, True))
+    That((cards["W1"]["status"], cards["W2"]["ticks_blocked"])).equals(("ready", _FOUR))
 
 
 def test_prune_landed_frees_a_card_and_counts_no_tick(
@@ -589,12 +576,14 @@ def test_prune_landed_frees_a_card_and_counts_no_tick(
     )
     code = _run(path, "--prune-landed")
     cards = {str(w["symbol"]): w for w in cast("list[Rec]", _doc(path)["waypoints"])}
-    assert (
-        code,
-        "UNBLOCKED W1" in capsys.readouterr().out,
-        cards["W1"]["status"],
-        cards["W2"]["ticks_blocked"],
-    ) == (_OK, True, "ready", _FOUR)
+    That(
+        (
+            code,
+            "UNBLOCKED W1" in capsys.readouterr().out,
+            cards["W1"]["status"],
+            cards["W2"]["ticks_blocked"],
+        )
+    ).equals((_OK, True, "ready", _FOUR))
 
 
 def test_prune_landed_twice_changes_nothing(tmp_path: Path) -> None:
@@ -603,24 +592,24 @@ def test_prune_landed_twice_changes_nothing(tmp_path: Path) -> None:
     path = _file(tmp_path, [_wp("W1", "blocked", **waiting), _wp("W2", "done")])
     _run(path, "--prune-landed")
     once = path.read_bytes()
-    assert (_run(path, "--prune-landed"), path.read_bytes() == once) == (_OK, True)
+    That((_run(path, "--prune-landed"), path.read_bytes() == once)).equals((_OK, True))
 
 
 def test_prune_landed_refuses_a_field_flag_it_does_not_read(tmp_path: Path) -> None:
     """--prune-landed takes no --except: the counter it never touches has nothing to exclude."""
-    assert _run(_file(tmp_path), "--prune-landed", "--except", "W2") == _REFUSED
+    That(_run(_file(tmp_path), "--prune-landed", "--except", "W2")).equals(_REFUSED)
 
 
 def test_ledger_appends_a_structured_line(tmp_path: Path) -> None:
     """--ledger appends a structured line with evidence."""
     path = _file(tmp_path)
     code = _run(path, "--ledger", "W1", "advanced", "unblock", "did it", "--evidence", "c1")
-    assert (code, _ledger(path).rstrip().endswith('"did it"  evidence=c1')) == (_OK, True)
+    That((code, _ledger(path).rstrip().endswith('"did it"  evidence=c1'))).equals((_OK, True))
 
 
 def test_a_malformed_ledger_line_is_refused(tmp_path: Path) -> None:
     """A ledger line with a spaced column exits 2."""
-    assert _run(_file(tmp_path), "--ledger", "W1", "two words", "sweep", "n") == _REFUSED
+    That(_run(_file(tmp_path), "--ledger", "W1", "two words", "sweep", "n")).equals(_REFUSED)
 
 
 def test_ledger_dash_writes_the_queue_level_symbol(tmp_path: Path) -> None:
@@ -631,17 +620,15 @@ def test_ledger_dash_writes_the_queue_level_symbol(tmp_path: Path) -> None:
     """
     path = _file(tmp_path)
     code = _run(path, "--ledger", "-", "swept", "sweep", "queue note")
-    assert (code, "  --   " in _ledger(path)) == (_OK, True)
+    That((code, "  --   " in _ledger(path))).equals((_OK, True))
 
 
 def test_show_resolves_live_and_residue(tmp_path: Path) -> None:
     """--show resolves a live symbol and a residue one, and refuses an unissued one."""
     path = _file(tmp_path)
-    assert (_run(path, "--show", "W1"), _run(path, "--show", "W3"), _run(path, "--show", "W9")) == (
-        _OK,
-        _OK,
-        _REFUSED,
-    )
+    That(
+        (_run(path, "--show", "W1"), _run(path, "--show", "W3"), _run(path, "--show", "W9"))
+    ).equals((_OK, _OK, _REFUSED))
 
 
 def test_the_preamble_is_set_and_cleared(tmp_path: Path) -> None:
@@ -650,10 +637,8 @@ def test_the_preamble_is_set_and_cleared(tmp_path: Path) -> None:
     rules = tmp_path / "rules.txt"
     rules.write_text("rule one\nrule two\n", encoding="utf-8")
     first = (_run(path, "--preamble-set", str(rules)), _doc(path).get("preamble"))
-    assert (first, _run(path, "--preamble-clear"), "preamble" in _doc(path)) == (
-        (_OK, ["rule one", "rule two"]),
-        _OK,
-        False,
+    That((first, _run(path, "--preamble-clear"), "preamble" in _doc(path))).equals(
+        ((_OK, ["rule one", "rule two"]), _OK, False)
     )
 
 
@@ -661,58 +646,58 @@ def test_a_blank_preamble_file_is_refused(tmp_path: Path) -> None:
     """A preamble file of blank lines exits 2."""
     rules = tmp_path / "rules.txt"
     rules.write_text("\n\n", encoding="utf-8")
-    assert _run(_file(tmp_path), "--preamble-set", str(rules)) == _REFUSED
+    That(_run(_file(tmp_path), "--preamble-set", str(rules))).equals(_REFUSED)
 
 
 def test_an_unreadable_state_is_refused(tmp_path: Path) -> None:
     """A missing state file exits 2 rather than raising."""
-    assert _run(tmp_path / "absent.json", "--hash") == _REFUSED
+    That(_run(tmp_path / "absent.json", "--hash")).equals(_REFUSED)
 
 
 def test_init_creates_an_empty_state_file(tmp_path: Path) -> None:
     """--init over a missing path writes a fresh, valid, empty state."""
     path = tmp_path / "paths-forward.json"
-    assert (_run(path, "--init"), _doc(path)["counter"]) == (_OK, 0)
-    assert _doc(path)["waypoints"] == []
+    That((_run(path, "--init"), _doc(path)["counter"])).equals((_OK, 0))
+    That(_doc(path)["waypoints"]).equals([])
 
 
 def test_init_writes_no_project_root_because_the_root_is_derived(tmp_path: Path) -> None:
     """W4951: a fresh queue names no root; it is read from where the file lives."""
     path = tmp_path / "paths-forward.json"
-    assert _run(path, "--init") == _OK
-    assert "project_root" not in _doc(path)
+    That(_run(path, "--init")).equals(_OK)
+    Having(_doc(path)).lacks("project_root")
 
 
 def test_init_never_overwrites_a_live_state(tmp_path: Path) -> None:
     """--init over an existing state file is refused, and the file is untouched."""
     path = _file(tmp_path)
     before = path.read_bytes()
-    assert (_run(path, "--init"), path.read_bytes() == before) == (_REFUSED, True)
+    That((_run(path, "--init"), path.read_bytes() == before)).equals((_REFUSED, True))
 
 
 def test_init_refuses_a_field_flag(tmp_path: Path) -> None:
     """--init reads no field flags at all: even --status is a stray."""
     path = tmp_path / "paths-forward.json"
-    assert (_run(path, "--init", "--status", "ready"), path.exists()) == (_REFUSED, False)
+    That((_run(path, "--init", "--status", "ready"), path.exists())).equals((_REFUSED, False))
 
 
 def test_an_unknown_flag_is_refused(tmp_path: Path) -> None:
     """An unknown flag beside a valid mode exits 2, not run."""
     with pytest.raises(SystemExit) as exc:
         _run(_file(tmp_path), "--hash", "--queit")
-    assert exc.value.code == _USAGE
+    That(exc.value.code).equals(_USAGE)
 
 
 def test_main_reads_sys_argv(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The console script reads sys.argv when called with no arguments."""
     monkeypatch.setattr("sys.argv", ["mikemol-paths-forward", "--state", str(_file(tmp_path))])
-    assert cli.main() == _OK
+    That(cli.main()).equals(_OK)
 
 
 def test_the_mode_defaults_to_the_summary() -> None:
     """With no mode the summary is selected; a flag or a value selects its mode."""
     got = (cli.mode_of({}), cli.mode_of({"hash": True}), cli.mode_of({"verify": "x"}))
-    assert got == ("summary", "hash", "verify")
+    That(got).equals(("summary", "hash", "verify"))
 
 
 _ADVANCED = '2026-09-27T12:00:00Z  tick  W1   advanced  unblock   "step one"\n'
@@ -735,8 +720,8 @@ def test_check_prints_atomize_for_an_advanced_top(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """--check names the owed split on its own line, and the exit code stays the check's own."""
-    assert _run(_advanced(tmp_path), "--check") == _OK
-    assert _OWED in capsys.readouterr().out.splitlines()
+    That(_run(_advanced(tmp_path), "--check")).equals(_OK)
+    Having(capsys.readouterr().out.splitlines()).contains(_OWED)
 
 
 def test_check_evidence_prints_atomize_too(
@@ -744,13 +729,13 @@ def test_check_evidence_prints_atomize_too(
 ) -> None:
     """The evidence check is the same report, so it carries the same advisory."""
     _run(_advanced(tmp_path), "--check-evidence")
-    assert _OWED in capsys.readouterr().out.splitlines()
+    Having(capsys.readouterr().out.splitlines()).contains(_OWED)
 
 
 def test_payload_carries_atomize(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """The payload a tick reads first names the split, so the tick's unit is the split."""
-    assert _run(_advanced(tmp_path), "--payload") == _OK
-    assert _OWED in capsys.readouterr().out
+    That(_run(_advanced(tmp_path), "--payload")).equals(_OK)
+    Having(capsys.readouterr().out).contains(_OWED)
 
 
 def test_no_ledger_means_no_atomize(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -758,7 +743,7 @@ def test_no_ledger_means_no_atomize(tmp_path: Path, capsys: pytest.CaptureFixtur
     path = _file(tmp_path)
     _run(path, "--check")
     _run(path, "--payload")
-    assert "ATOMIZE" not in capsys.readouterr().out
+    Having(capsys.readouterr().out).lacks("ATOMIZE")
 
 
 def test_update_weight_stores_it_and_reorders_the_queue(
@@ -766,17 +751,17 @@ def test_update_weight_stores_it_and_reorders_the_queue(
 ) -> None:
     """--update W2 --weight 5 stores the integer, and --queue then lists W2 above W1."""
     path = _file(tmp_path)
-    assert _run(path, "--update", "W2", "--weight", "5") == _OK
-    assert cast("list[Rec]", _doc(path)["waypoints"])[1]["weight"] == _FIVE
+    That(_run(path, "--update", "W2", "--weight", "5")).equals(_OK)
+    That(cast("list[Rec]", _doc(path)["waypoints"])[1]["weight"]).equals(_FIVE)
     capsys.readouterr()
     _run(path, "--queue")
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].split()[1] == "W2"
+    That(lines[0].split()[1]).equals("W2")
 
 
 def test_weight_is_refused_outside_update(tmp_path: Path) -> None:
     """--weight on --add is a stray flag: accepted in silence it would be a write that never was."""
-    assert _run(_file(tmp_path), "--add", "t", "--weight", "1") != _OK
+    That(_run(_file(tmp_path), "--add", "t", "--weight", "1")).not_equals(_OK)
 
 
 def test_weights_from_sets_them_in_one_call(tmp_path: Path) -> None:
@@ -784,8 +769,8 @@ def test_weights_from_sets_them_in_one_call(tmp_path: Path) -> None:
     path = _file(tmp_path)
     src = tmp_path / "w.json"
     src.write_text('[{"symbol": "W2", "weight": 3}, {"symbol": "W1", "weight": 1}]')
-    assert _run(path, "--weights-from", str(src)) == _OK
-    assert [w.get("weight") for w in cast("list[Rec]", _doc(path)["waypoints"])] == [1, 3]
+    That(_run(path, "--weights-from", str(src))).equals(_OK)
+    That([w.get("weight") for w in cast("list[Rec]", _doc(path)["waypoints"])]).equals([1, 3])
 
 
 @pytest.mark.parametrize(
@@ -797,8 +782,8 @@ def test_a_refused_weights_file_leaves_the_state_byte_identical(tmp_path: Path, 
     before = path.read_bytes()
     src = tmp_path / "w.json"
     src.write_text(body)
-    assert _run(path, "--weights-from", str(src)) == _REFUSED
-    assert path.read_bytes() == before
+    That(_run(path, "--weights-from", str(src))).equals(_REFUSED)
+    That(path.read_bytes()).equals(before)
 
 
 _VEC_A = "WV:1/R:H/E:N/C:H/I:H/A:N/X:N/S:C/F:K/W:N"
@@ -838,12 +823,12 @@ def test_vectors_from_sets_each_vector_and_source_in_one_call(tmp_path: Path) ->
     path = _file(tmp_path)
     src = tmp_path / "v.json"
     src.write_text(_vecs(_vec("W1", _VEC_A), _vec("W2", _VEC_B, "signal")))
-    assert _run(path, "--vectors-from", str(src)) == _OK
+    That(_run(path, "--vectors-from", str(src))).equals(_OK)
     got = [
         (w.get("vector"), w.get("vector_source"))
         for w in cast("list[Rec]", _doc(path)["waypoints"])
     ]
-    assert got == [(_VEC_A, "agent"), (_VEC_B, "signal")]
+    That(got).equals([(_VEC_A, "agent"), (_VEC_B, "signal")])
 
 
 @pytest.mark.parametrize(
@@ -867,8 +852,8 @@ def test_a_refused_vectors_file_leaves_the_state_byte_identical(tmp_path: Path, 
     before = path.read_bytes()
     src = tmp_path / "v.json"
     src.write_text(body)
-    assert _run(path, "--vectors-from", str(src)) == _REFUSED
-    assert path.read_bytes() == before
+    That(_run(path, "--vectors-from", str(src))).equals(_REFUSED)
+    That(path.read_bytes()).equals(before)
 
 
 def test_repair_counter_raises_a_lagging_counter_and_ledgers_it(tmp_path: Path) -> None:
@@ -880,14 +865,14 @@ def test_repair_counter_raises_a_lagging_counter_and_ledgers_it(tmp_path: Path) 
     """
     residue = [{"symbol": "W3", "reason": "r"}, {"symbol": f"W{_CLAIMED}", "reason": "r"}]
     path = _file(tmp_path, residue=residue)
-    assert _run(path, "--add", "x") == _REFUSED
-    assert _run(path, "--repair-counter", "D8 recovery") == _OK
-    assert _doc(path)["counter"] == _CLAIMED
+    That(_run(path, "--add", "x")).equals(_REFUSED)
+    That(_run(path, "--repair-counter", "D8 recovery")).equals(_OK)
+    That(_doc(path)["counter"]).equals(_CLAIMED)
     ledger = path.with_suffix(".ledger").read_text(encoding="utf-8")
-    assert f"{_COUNTER}->{_CLAIMED}" in ledger
-    assert "D8 recovery" in ledger
-    assert _run(path, "--add", "x") == _OK
-    assert _doc(path)["counter"] == _CLAIMED + 1
+    Having(ledger).contains(f"{_COUNTER}->{_CLAIMED}")
+    Having(ledger).contains("D8 recovery")
+    That(_run(path, "--add", "x")).equals(_OK)
+    That(_doc(path)["counter"]).equals(_CLAIMED + 1)
 
 
 def test_repair_counter_never_lowers_and_refuses_when_nothing_lags(tmp_path: Path) -> None:
@@ -898,9 +883,9 @@ def test_repair_counter_never_lowers_and_refuses_when_nothing_lags(tmp_path: Pat
     """
     path = _file(tmp_path, counter=_CLAIMED + 2)
     before = path.read_bytes()
-    assert _run(path, "--repair-counter", "why") == _REFUSED
-    assert path.read_bytes() == before
-    assert not path.with_suffix(".ledger").exists()
+    That(_run(path, "--repair-counter", "why")).equals(_REFUSED)
+    That(path.read_bytes()).equals(before)
+    holds(not path.with_suffix(".ledger").exists())
 
 
 _LEASED = "file:a.py!w"
@@ -933,9 +918,9 @@ def test_working_takes_a_lease_naming_the_lock_holder(tmp_path: Path) -> None:
     (tmp_path / ".git" / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
     (tmp_path / ".git" / "refs" / "heads" / "main").write_text("abc123\n", encoding="utf-8")
     _run(path, "--lock", "tick-a")
-    assert _run(path, "--update", "W1", "--status", "working") == _OK
+    That(_run(path, "--update", "W1", "--status", "working")).equals(_OK)
     got = [(x["tag"], x["waypoint"], x["holder"], x["base_sha"]) for x in _leases(path)]
-    assert got == [(_LEASED, "W1", "tick-a", "abc123")]
+    That(got).equals([(_LEASED, "W1", "tick-a", "abc123")])
 
 
 def test_a_conflicting_lease_refuses_and_saves_nothing(
@@ -943,26 +928,26 @@ def test_a_conflicting_lease_refuses_and_saves_nothing(
 ) -> None:
     """W2 cannot go working while W1 holds its file: exit 2, the holder named, bytes unchanged."""
     path = _leasing(tmp_path)
-    assert _run(path, "--update", "W1", "--status", "working") == _OK
+    That(_run(path, "--update", "W1", "--status", "working")).equals(_OK)
     before = path.read_bytes()
-    assert _run(path, "--update", "W2", "--status", "working") == _REFUSED
-    assert "W1 holds it" in capsys.readouterr().err
-    assert path.read_bytes() == before
+    That(_run(path, "--update", "W2", "--status", "working")).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("W1 holds it")
+    That(path.read_bytes()).equals(before)
 
 
 def test_leaving_working_releases_the_lease(tmp_path: Path) -> None:
     """Any other status drops the waypoint's leases, so the next taker is admitted."""
     path = _leasing(tmp_path)
     _run(path, "--update", "W1", "--status", "working")
-    assert _run(path, "--update", "W1", "--status", "ready") == _OK
-    assert (_leases(path), _run(path, "--update", "W2", "--status", "working")) == ([], _OK)
+    That(_run(path, "--update", "W1", "--status", "ready")).equals(_OK)
+    That((_leases(path), _run(path, "--update", "W2", "--status", "working"))).equals(([], _OK))
 
 
 def test_no_git_reads_as_unknown(tmp_path: Path) -> None:
     """Without a readable HEAD the base is `unknown`, never a guess."""
     path = _leasing(tmp_path)
     _run(path, "--update", "W1", "--status", "working")
-    assert _leases(path)[0]["base_sha"] == "unknown"
+    That(_leases(path)[0]["base_sha"]).equals("unknown")
 
 
 def test_check_lists_a_lapsed_lease(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -977,8 +962,8 @@ def test_check_lists_a_lapsed_lease(tmp_path: Path, capsys: pytest.CaptureFixtur
         "expires_at": "2026-01-01T00:30:00Z",
     }
     path = _file(tmp_path, leases=[gone])
-    assert _run(path, "--check") == _OK
-    assert f"LAPSED W1 {_LEASED} holder=dead-tick base=abc" in capsys.readouterr().out
+    That(_run(path, "--check")).equals(_OK)
+    Having(capsys.readouterr().out).contains(f"LAPSED W1 {_LEASED} holder=dead-tick base=abc")
 
 
 def _gone(holder: str = "dead-tick") -> Rec:
@@ -1005,7 +990,7 @@ def test_lock_ledgers_a_lapse_once_and_keeps_the_lease(tmp_path: Path) -> None:
     _run(path, "--lock", "A")
     _run(path, "--unlock", "A")
     _run(path, "--lock", "A")
-    assert (len(_ledger(path).splitlines()), len(_leases(path))) == (1, 1)
+    That((len(_ledger(path).splitlines()), len(_leases(path)))).equals((1, 1))
 
 
 def test_lock_renews_the_holders_lease_and_reports_a_moved_tree(
@@ -1013,9 +998,11 @@ def test_lock_renews_the_holders_lease_and_reports_a_moved_tree(
 ) -> None:
     """The holder's own lapsed lease is renewed, and a base that is not HEAD prints MOVED."""
     path = _file(tmp_path, leases=[_gone("A")])
-    assert _run(path, "--lock", "A") == _OK
-    assert f"MOVED {_LEASED}" in capsys.readouterr().out
-    assert (_leases(path)[0]["renewed_at"] != "2026-01-01T00:00:00Z", _ledger(path)) == (True, "")
+    That(_run(path, "--lock", "A")).equals(_OK)
+    Having(capsys.readouterr().out).contains(f"MOVED {_LEASED}")
+    That((_leases(path)[0]["renewed_at"] != "2026-01-01T00:00:00Z", _ledger(path))).equals(
+        (True, "")
+    )
 
 
 def test_update_appends_the_l2_fields_and_show_prints_them(
@@ -1029,23 +1016,25 @@ def test_update_appends_the_l2_fields_and_show_prints_them(
         ("--consumers", "nemik"),
         ("--consumers", "the commit hook"),
     ):
-        assert _run(path, "--update", "W1", flag, value) == _OK
+        That(_run(path, "--update", "W1", flag, value)).equals(_OK)
     first = _first(path)
-    assert (first["unchanged"], first["rejected"], first["consumers"], first["evidence"]) == (
-        ["the ledger format"],
-        ["a free-text section in evidence"],
-        ["nemik", "the commit hook"],
-        "",
+    That((first["unchanged"], first["rejected"], first["consumers"], first["evidence"])).equals(
+        (
+            ["the ledger format"],
+            ["a free-text section in evidence"],
+            ["nemik", "the commit hook"],
+            "",
+        )
     )
     capsys.readouterr()
-    assert _run(path, "--show", "W1") == _OK
+    That(_run(path, "--show", "W1")).equals(_OK)
     shown = cast("Rec", json.loads(capsys.readouterr().out))
-    assert shown["consumers"] == ["nemik", "the commit hook"]
+    That(shown["consumers"]).equals(["nemik", "the commit hook"])
 
 
 def test_the_l2_flags_are_refused_outside_update(tmp_path: Path) -> None:
     """W492: --add does not read --rejected, so it is refused rather than dropped in silence."""
-    assert _run(_file(tmp_path), "--add", "x", "--rejected", "r") == _REFUSED
+    That(_run(_file(tmp_path), "--add", "x", "--rejected", "r")).equals(_REFUSED)
 
 
 def test_commit_message_drafts_from_the_waypoint(
@@ -1062,13 +1051,15 @@ def test_commit_message_drafts_from_the_waypoint(
         consumers=["nemik"],
     )
     path = _file(tmp_path, [fixture])
-    assert _run(path, "--commit-message", "W7") == _OK
+    That(_run(path, "--commit-message", "W7")).equals(_OK)
     out = capsys.readouterr().out
     lines = out.splitlines()
-    assert (lines[0], lines[1], lines[-1]) == ("pathsforward: the subject line", "", "Waypoint: W7")
+    That((lines[0], lines[1], lines[-1])).equals(
+        ("pathsforward: the subject line", "", "Waypoint: W7")
+    )
     for want in ("nemik:W12", "the latest entry", "the ledger", "a second flag", "nemik"):
-        assert want in out
-    assert ("older" in out, "# thin" in out) == (False, False)
+        Having(out).contains(want)
+    That(("older" in out, "# thin" in out)).equals((False, False))
 
 
 def test_commit_message_names_each_missing_l2_field(
@@ -1076,17 +1067,16 @@ def test_commit_message_names_each_missing_l2_field(
 ) -> None:
     """W493: a waypoint with no L2 fields prints one '# thin: no <field>' line for each."""
     path = _file(tmp_path, [_wp("W1", unchanged=["kept"])])
-    assert _run(path, "--commit-message", "W1") == _OK
+    That(_run(path, "--commit-message", "W1")).equals(_OK)
     out = capsys.readouterr().out.splitlines()
-    assert [ln for ln in out if ln.startswith("# thin")] == [
-        "# thin: no rejected",
-        "# thin: no consumers",
-    ]
+    That([ln for ln in out if ln.startswith("# thin")]).equals(
+        ["# thin: no rejected", "# thin: no consumers"]
+    )
 
 
 def test_commit_message_refuses_an_unknown_symbol(tmp_path: Path) -> None:
     """W493: a symbol that is not live is refused, and nothing is printed as a draft."""
-    assert _run(_file(tmp_path), "--commit-message", "W9") == _REFUSED
+    That(_run(_file(tmp_path), "--commit-message", "W9")).equals(_REFUSED)
 
 
 _EMBARGOED = "findings/CENSUS-deps-build-ANALYSIS.md"
@@ -1095,12 +1085,12 @@ _EMBARGOED = "findings/CENSUS-deps-build-ANALYSIS.md"
 def test_embargo_records_a_path_with_its_reason_and_ledgers_it(tmp_path: Path) -> None:
     """W511: --embargo PATH REASON stores path, reason and since under `embargoes`, ledgered."""
     path = _file(tmp_path)
-    assert _run(path, "--embargo", _EMBARGOED, "paperkit-use freeze held") == _OK
+    That(_run(path, "--embargo", _EMBARGOED, "paperkit-use freeze held")).equals(_OK)
     rows = cast("list[Rec]", _doc(path)["embargoes"])
-    assert [(r["path"], r["reason"], bool(r["since"])) for r in rows] == [
-        (_EMBARGOED, "paperkit-use freeze held", True)
-    ]
-    assert _EMBARGOED in _ledger(path)
+    That([(r["path"], r["reason"], bool(r["since"])) for r in rows]).equals(
+        [(_EMBARGOED, "paperkit-use freeze held", True)]
+    )
+    Having(_ledger(path)).contains(_EMBARGOED)
 
 
 def test_lift_embargo_removes_the_record_and_the_last_lift_removes_the_field(
@@ -1109,7 +1099,7 @@ def test_lift_embargo_removes_the_record_and_the_last_lift_removes_the_field(
     """W511: --lift-embargo PATH removes it; with none left the field is gone, not empty."""
     path = _file(tmp_path)
     _run(path, "--embargo", _EMBARGOED, "held")
-    assert (_run(path, "--lift-embargo", _EMBARGOED), "embargoes" in _doc(path)) == (_OK, False)
+    That((_run(path, "--lift-embargo", _EMBARGOED), "embargoes" in _doc(path))).equals((_OK, False))
 
 
 @pytest.mark.parametrize(
@@ -1129,14 +1119,14 @@ def test_a_malformed_embargo_or_lift_is_refused_and_saves_nothing(
     """W511: blank reason, absolute or escaping path, unknown lift, stray flag: exit 2, unsaved."""
     path = _file(tmp_path)
     before = path.read_bytes()
-    assert (_code(path, *args), path.read_bytes() == before) == (_REFUSED, True)
+    That((_code(path, *args), path.read_bytes() == before)).equals((_REFUSED, True))
 
 
 def test_a_second_embargo_on_one_path_is_refused(tmp_path: Path) -> None:
     """W511: one record per path; re-embargoing is refused rather than silently replaced."""
     path = _file(tmp_path)
     _run(path, "--embargo", _EMBARGOED, "held")
-    assert _code(path, "--embargo", _EMBARGOED, "again") == _REFUSED
+    That(_code(path, "--embargo", _EMBARGOED, "again")).equals(_REFUSED)
 
 
 def _declared_repo(tmp_path: Path, paths: list[str]) -> Path:
@@ -1159,29 +1149,28 @@ def test_a_bare_touches_tag_naming_a_declared_ratchet_is_stored_as_a_file_tag(
     path = _declared_repo(tmp_path, ["checks/x_baseline.txt"])
     code = _run(path, "--update", "W1", "--touches", "checks/x_baseline.txt", "hooks", "file:a.py")
     out = capsys.readouterr().out
-    assert (code, _first(path)["touches"]) == (
-        _OK,
-        ["file:checks/x_baseline.txt", "hooks", "file:a.py"],
+    That((code, _first(path)["touches"])).equals(
+        (_OK, ["file:checks/x_baseline.txt", "hooks", "file:a.py"])
     )
-    assert "stored as 'file:checks/x_baseline.txt'" in out
+    Having(out).contains("stored as 'file:checks/x_baseline.txt'")
 
 
 def test_a_minted_card_stores_a_declared_ratchet_path_as_a_file_tag(tmp_path: Path) -> None:
     """W4932: `--add --touches` spells it the way the paydown guard reads it."""
     path = _declared_repo(tmp_path, ["a/b.json"])
-    assert _run(path, "--add", "pay it", "--next", "s", "--touches", "a/b.json") == _OK
+    That(_run(path, "--add", "pay it", "--next", "s", "--touches", "a/b.json")).equals(_OK)
     minted = cast("list[Rec]", _doc(path)["waypoints"])[-1]
-    assert minted["touches"] == ["file:a/b.json"]
+    That(minted["touches"]).equals(["file:a/b.json"])
 
 
 def test_with_no_ratchets_file_every_bare_tag_stays_a_topic(tmp_path: Path) -> None:
     """An absent or malformed list means none: a path is respelled only by a list that parses."""
     path = _file(tmp_path)
-    assert _run(path, "--update", "W1", "--touches", "a/b.json") == _OK
-    assert _first(path)["touches"] == ["a/b.json"]
+    That(_run(path, "--update", "W1", "--touches", "a/b.json")).equals(_OK)
+    That(_first(path)["touches"]).equals(["a/b.json"])
     (tmp_path / ratchetpaths.FILE).write_text("{", encoding="utf-8")
-    assert _run(path, "--update", "W1", "--touches", "a/b.json") == _OK
-    assert _first(path)["touches"] == ["a/b.json"]
+    That(_run(path, "--update", "W1", "--touches", "a/b.json")).equals(_OK)
+    That(_first(path)["touches"]).equals(["a/b.json"])
 
 
 def test_qualify_respells_only_an_exact_declared_topic() -> None:
@@ -1189,8 +1178,8 @@ def test_qualify_respells_only_an_exact_declared_topic() -> None:
     declared = frozenset({"a/b.json", "hooks.json", "file:c.py"})
     tags = ["a/b.json", "a/b.json2", "mod:a/b.json", "hooks", "file:c.py"]
     done = ratchetpaths.qualify(tags, declared)
-    assert done.tags == ("file:a/b.json", "a/b.json2", "mod:a/b.json", "hooks", "file:c.py")
-    assert done.changed == (("a/b.json", "file:a/b.json"),)
+    That(done.tags).equals(("file:a/b.json", "a/b.json2", "mod:a/b.json", "hooks", "file:c.py"))
+    That(done.changed).equals((("a/b.json", "file:a/b.json"),))
 
 
 def test_declared_reads_the_ratchets_rows_and_nothing_else(tmp_path: Path) -> None:
@@ -1198,6 +1187,6 @@ def test_declared_reads_the_ratchets_rows_and_nothing_else(tmp_path: Path) -> No
     rows: list[object] = [{"path": "x"}, {"kind": "debt"}, {"path": 3}, "y"]
     body: Rec = {"ratchets": rows}
     (tmp_path / ratchetpaths.FILE).write_text(json.dumps(body), encoding="utf-8")
-    assert ratchetpaths.declared(tmp_path) == frozenset({"x"})
+    That(ratchetpaths.declared(tmp_path)).equals(frozenset({"x"}))
     (tmp_path / ratchetpaths.FILE).write_text("[]", encoding="utf-8")
-    assert ratchetpaths.declared(tmp_path) == frozenset()
+    That(ratchetpaths.declared(tmp_path)).equals(frozenset())

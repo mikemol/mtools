@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pathsforward import cli, strands
 from mikemol.pathsforward.model import State, validate
 
@@ -57,12 +59,12 @@ def test_blocking_a_choice_card_that_enables_three_worked_cards_is_refused_and_u
     args = ["--state", str(path), "--update", "W4", "--status", "blocked"]
     code = cli.main([*args, "--blocked-on", "operator: decide", "--blocked-kind", "human"])
     said = capsys.readouterr()
-    assert code != 0
-    assert "W4 -> W1, W4 -> W2, W4 -> W3" in said.err
-    assert "leaves the round" in said.err
+    That(code).not_equals(0)
+    Having(said.err).contains("W4 -> W1, W4 -> W2, W4 -> W3")
+    Having(said.err).contains("leaves the round")
     # W3604: a write that saved nothing claims nothing.
-    assert "W4 updated" not in said.out
-    assert path.read_text(encoding="utf-8") == before
+    Having(said.out).lacks("W4 updated")
+    That(path.read_text(encoding="utf-8")).equals(before)
 
 
 def test_a_block_with_no_edge_onto_a_held_card_is_written(
@@ -73,8 +75,8 @@ def test_a_block_with_no_edge_onto_a_held_card_is_written(
     path = tmp_path / "paths-forward.json"
     path.write_text(json.dumps(_doc(*cards)), encoding="utf-8")
     args = ["--state", str(path), "--update", "W4", "--status", "blocked"]
-    assert cli.main([*args, "--blocked-on", "operator: decide", "--blocked-kind", "human"]) == 0
-    assert "W4 updated" in capsys.readouterr().out
+    That(cli.main([*args, "--blocked-on", "operator: decide", "--blocked-kind", "human"])).equals(0)
+    Having(capsys.readouterr().out).contains("W4 updated")
 
 
 def test_held_cards_are_the_worked_ones_and_ready_non_leaf_umbrella_children() -> None:
@@ -91,7 +93,7 @@ def test_held_cards_are_the_worked_ones_and_ready_non_leaf_umbrella_children() -
         _card("W9", "ready", enables=("W8",), blocked_on=("W3",)),
         _card("W10", "blocked", enables=("W1",), blocked_on=("W3",)),
     )
-    assert strands.held(state, "mtools") == frozenset({"W2", "W4", "W7"})
+    That(strands.held(state, "mtools")).equals(frozenset({"W2", "W4", "W7"}))
 
 
 def test_only_a_new_pair_is_refused_and_it_is_judged_by_pair_not_by_card() -> None:
@@ -100,14 +102,14 @@ def test_only_a_new_pair_is_refused_and_it_is_judged_by_pair_not_by_card() -> No
         _card("W1", "working"), _card("W2", "working"), _card("W4", "blocked", enables=("W1",))
     )
     found = strands.blocked_edges(before, "mtools")
-    assert not strands.refusal(found, before, "mtools")
+    holds(not strands.refusal(found, before, "mtools"))
     after = _state(
         _card("W1", "working"),
         _card("W2", "working"),
         _card("W4", "blocked", enables=("W1", "mtools:W2")),
     )
     said = strands.refusal(found, after, "mtools")
-    assert "(W4 -> W2)" in said
+    Having(said).contains("(W4 -> W2)")
 
 
 def test_a_write_that_holds_the_target_or_waits_on_it_is_not_refused() -> None:
@@ -117,11 +119,11 @@ def test_a_write_that_holds_the_target_or_waits_on_it_is_not_refused() -> None:
         _card("W4", "blocked", enables=("W1",), blocked_on=("W9",)),
         _card("W9", "ready"),
     )
-    assert not strands.refusal(frozenset(), gone, "mtools")
+    holds(not strands.refusal(frozenset(), gone, "mtools"))
     frozen = _state(
         _card("W9", "working"), _card("W4", "blocked", enables=("W9",), blocked_on=("W9",))
     )
-    assert not strands.refusal(frozenset(), frozen, "mtools")
+    holds(not strands.refusal(frozenset(), frozen, "mtools"))
 
 
 def _written(tmp_path: Path, *cards: Rec) -> Path:
@@ -139,8 +141,8 @@ def test_a_qualified_edge_added_to_a_blocked_card_is_refused(
         tmp_path, _card("W1", "working"), _card("W4", "blocked", blocked_on=("operator: act",))
     )
     code = cli.main(["--state", str(path), "--update", "W4", "--add-enables", "mtools:W1"])
-    assert code != 0
-    assert "W4 -> W1" in capsys.readouterr().err
+    That(code).not_equals(0)
+    Having(capsys.readouterr().err).contains("W4 -> W1")
 
 
 def test_the_dry_runs_refuse_where_the_write_would(
@@ -158,11 +160,11 @@ def test_the_dry_runs_refuse_where_the_write_would(
     base = ["--state", str(path)]
     many = [*base, "--update-many", "W4", "--status", "blocked"]
     many += ["--blocked-on", "operator: act", "--blocked-kind", "human"]
-    assert cli.main(many) != 0
-    assert "W4 -> W1" in capsys.readouterr().err
-    assert cli.main([*base, "--drop", "W6", "merged", "--on", "W1"]) != 0
-    assert "W5 -> W1" in capsys.readouterr().err
-    assert path.read_text(encoding="utf-8") == before
+    That(cli.main(many)).not_equals(0)
+    Having(capsys.readouterr().err).contains("W4 -> W1")
+    That(cli.main([*base, "--drop", "W6", "merged", "--on", "W1"])).not_equals(0)
+    Having(capsys.readouterr().err).contains("W5 -> W1")
+    That(path.read_text(encoding="utf-8")).equals(before)
 
 
 def test_gate_red_and_freeze_are_saved_when_they_block_a_feeder_of_a_card_kept_working(
@@ -172,11 +174,11 @@ def test_gate_red_and_freeze_are_saved_when_they_block_a_feeder_of_a_card_kept_w
     path = _written(tmp_path, _card("W1", "working"), _card("W4", "ready", enables=("W1",)))
     before = path.read_text(encoding="utf-8")
     red = ["--state", str(path), "--gate-red", "broken", "--next", "repair", "--except", "W1"]
-    assert cli.main(red) == 0
-    assert path.read_text(encoding="utf-8") != before
+    That(cli.main(red)).equals(0)
+    That(path.read_text(encoding="utf-8")).not_equals(before)
     path.write_text(before, encoding="utf-8")
-    assert cli.main(["--state", str(path), "--freeze", "W1", "--write"]) == 0
-    assert path.read_text(encoding="utf-8") != before
+    That(cli.main(["--state", str(path), "--freeze", "W1", "--write"])).equals(0)
+    That(path.read_text(encoding="utf-8")).not_equals(before)
 
 
 def test_a_qualified_edge_makes_a_ready_card_a_held_umbrella_child(
@@ -190,5 +192,5 @@ def test_a_qualified_edge_makes_a_ready_card_a_held_umbrella_child(
         _card("W3", "blocked", blocked_on=("operator: act",)),
     )
     code = cli.main(["--state", str(path), "--update", "W3", "--add-enables", "mtools:W2"])
-    assert code != 0
-    assert "W3 -> W2" in capsys.readouterr().err
+    That(code).not_equals(0)
+    Having(capsys.readouterr().err).contains("W3 -> W2")

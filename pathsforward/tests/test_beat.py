@@ -7,6 +7,8 @@ import time
 from pathlib import Path
 from typing import cast
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.pathsforward import beat, cli
 
 _FIRST = 1_000_000_000
@@ -30,10 +32,10 @@ def _record(state: Path) -> dict[str, object]:
 def test_a_beat_names_the_writer_and_keeps_the_gap_since_the_last(tmp_path: Path) -> None:
     """The record is the one the reading side parses: tool, time, and the gaps between beats."""
     state = _repo(tmp_path)
-    assert beat.try_beat(state, _FIRST)
-    assert beat.try_beat(state, _SECOND)
+    needed(beat.try_beat(state, _FIRST))
+    needed(beat.try_beat(state, _SECOND))
     want: dict[str, object] = {"tool": beat.TOOL, "at_ns": _SECOND, "gaps_ns": [_SECOND - _FIRST]}
-    assert _record(state) == want
+    That(_record(state)).equals(want)
 
 
 def test_a_gap_that_is_not_positive_is_not_kept(tmp_path: Path) -> None:
@@ -41,7 +43,7 @@ def test_a_gap_that_is_not_positive_is_not_kept(tmp_path: Path) -> None:
     state = _repo(tmp_path)
     beat.try_beat(state, _FIRST)
     beat.try_beat(state, _FIRST)
-    assert _record(state)["gaps_ns"] == []
+    That(_record(state)["gaps_ns"]).equals([])
 
 
 def test_only_the_last_gaps_are_kept(tmp_path: Path) -> None:
@@ -50,7 +52,7 @@ def test_only_the_last_gaps_are_kept(tmp_path: Path) -> None:
     for step in range(beat.KEEP + 5):
         beat.try_beat(state, _FIRST + step * _FIRST)
     gaps = cast("list[int]", _record(state)["gaps_ns"])
-    assert len(gaps) == beat.KEEP
+    That(len(gaps)).equals(beat.KEEP)
 
 
 def test_a_record_that_does_not_parse_starts_a_fresh_history(tmp_path: Path) -> None:
@@ -59,8 +61,8 @@ def test_a_record_that_does_not_parse_starts_a_fresh_history(tmp_path: Path) -> 
     stamp = beat.path_of(state.parent.parent / ".git")
     stamp.parent.mkdir(parents=True)
     stamp.write_text("{not json", encoding="utf-8")
-    assert beat.try_beat(state, _FIRST)
-    assert _record(state)["gaps_ns"] == []
+    needed(beat.try_beat(state, _FIRST))
+    That(_record(state)["gaps_ns"]).equals([])
 
 
 def test_a_checkout_without_a_git_directory_is_skipped(tmp_path: Path) -> None:
@@ -68,15 +70,15 @@ def test_a_checkout_without_a_git_directory_is_skipped(tmp_path: Path) -> None:
     state = tmp_path / "wt" / ".claude" / "paths-forward.json"
     state.parent.mkdir(parents=True)
     (tmp_path / "wt" / ".git").write_text("gitdir: elsewhere", encoding="utf-8")
-    assert not beat.try_beat(state, _FIRST)
+    holds(not beat.try_beat(state, _FIRST))
 
 
 def test_a_checkout_with_no_git_entry_at_all_is_skipped_and_gets_none_made(tmp_path: Path) -> None:
     """The control for the worktree case: nothing is a repository, so no `.git` is created."""
     state = tmp_path / "plain" / ".claude" / "paths-forward.json"
     state.parent.mkdir(parents=True)
-    assert not beat.try_beat(state, _FIRST)
-    assert not (tmp_path / "plain" / ".git").exists()
+    holds(not beat.try_beat(state, _FIRST))
+    holds(not (tmp_path / "plain" / ".git").exists())
 
 
 def test_a_git_directory_that_will_not_take_the_file_raises_nothing(tmp_path: Path) -> None:
@@ -84,14 +86,14 @@ def test_a_git_directory_that_will_not_take_the_file_raises_nothing(tmp_path: Pa
     state = _repo(tmp_path)
     blocker = state.parent.parent / ".git" / "mtools"
     blocker.write_text("a file, not a directory", encoding="utf-8")
-    assert not beat.try_beat(state, _FIRST)
+    holds(not beat.try_beat(state, _FIRST))
 
 
 def test_the_ready_count_question_is_not_a_beat(tmp_path: Path) -> None:
     """The watchdog asks it, and asking must not reset the silence the watchdog measures."""
     state = _repo(tmp_path)
     cli.main(["--state", str(state), "--ready-count"])
-    assert not beat.path_of(state.parent.parent / ".git").exists()
+    holds(not beat.path_of(state.parent.parent / ".git").exists())
 
 
 def test_reading_a_card_with_show_is_not_a_beat(tmp_path: Path) -> None:
@@ -101,7 +103,7 @@ def test_reading_a_card_with_show_is_not_a_beat(tmp_path: Path) -> None:
     """
     state = _repo(tmp_path)
     cli.main(["--state", str(state), "--show", "W1"])
-    assert not beat.path_of(state.parent.parent / ".git").exists()
+    holds(not beat.path_of(state.parent.parent / ".git").exists())
 
 
 def test_every_writer_call_beats(tmp_path: Path) -> None:
@@ -109,4 +111,4 @@ def test_every_writer_call_beats(tmp_path: Path) -> None:
     state = _repo(tmp_path)
     before = time.time_ns()
     cli.main(["--state", str(state), "--hash"])
-    assert cast("int", _record(state)["at_ns"]) >= before
+    holds(cast("int", _record(state)["at_ns"]) >= before)

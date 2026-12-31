@@ -13,6 +13,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, instance
+
 from mikemol.pathsforward import model, render
 
 _STATE_PATH = Path("/repo/.claude/paths-forward.json")
@@ -54,15 +56,15 @@ def test_the_index_agrees_with_leverage_on_every_waypoint() -> None:
     for w in waypoints:
         sym = str(w["symbol"])
         enables = w["enables"]
-        assert isinstance(enables, list)
-        assert len(enables) + len(index.get(sym, [])) == model.leverage(w, waypoints)
+        enables = instance(enables, list)
+        That(len(enables) + len(index.get(sym, []))).equals(model.leverage(w, waypoints))
 
 
 def test_a_blocker_named_twice_counts_once_and_an_empty_symbol_counts_nothing() -> None:
     """W2 names W1 twice; the empty blocker and the empty symbol are not edges."""
     index = model.blocker_index(_tricky())
-    assert index["W1"].count("W2") == 1
-    assert "" not in index
+    That(index["W1"].count("W2")).equals(1)
+    Having(index).lacks("")
 
 
 def test_ordering_reads_each_cards_blockers_a_constant_number_of_times(
@@ -78,8 +80,8 @@ def test_ordering_reads_each_cards_blockers_a_constant_number_of_times(
 
     monkeypatch.setattr(model, "strlist", counting)
     waypoints = [_w(f"W{n}", ["W1"] if n else []) for n in range(_MANY)]
-    assert len(model.ordered(waypoints)) == _MANY
-    assert reads["n"] < _READS_PER_CARD * _MANY
+    That(len(model.ordered(waypoints))).equals(_MANY)
+    holds(reads["n"] < _READS_PER_CARD * _MANY)
 
 
 def _described(waypoints: list[Rec]) -> list[str]:
@@ -90,7 +92,7 @@ def _described(waypoints: list[Rec]) -> list[str]:
 def test_a_description_from_the_index_equals_the_scanned_one() -> None:
     """W977: passing the index changes how the answer is found, never what it is."""
     waypoints = _tricky()
-    assert _described(waypoints) == [model.describe_rank(w, waypoints) for w in waypoints]
+    That(_described(waypoints)).equals([model.describe_rank(w, waypoints) for w in waypoints])
 
 
 def test_the_queue_view_reads_blockers_a_constant_number_of_times_per_card(
@@ -108,5 +110,5 @@ def test_the_queue_view_reads_blockers_a_constant_number_of_times_per_card(
     waypoints = [_w(f"W{n}", ["W1"] if n else []) for n in range(_MANY)]
     doc: Rec = {"counter": _MANY, "project_root": "/p", "waypoints": waypoints, "residue": []}
     lines = render.queue(model.validate(doc, _STATE_PATH)).splitlines()
-    assert len(lines) == _MANY
-    assert reads["n"] < _QUEUE_READS_PER_CARD * _MANY
+    That(len(lines)).equals(_MANY)
+    holds(reads["n"] < _QUEUE_READS_PER_CARD * _MANY)

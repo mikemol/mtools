@@ -11,6 +11,8 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from mikemol.expect import That
+
 from mikemol.pathsforward import lock, session
 from mikemol.pathsforward.model import State, validate
 
@@ -47,29 +49,29 @@ def test_a_live_session_holds_the_lock_however_old_it_is() -> None:
     """A day-old lock whose process exists is HELD: age alone is not staleness."""
     state = _state(_NOW - _DAY, _HELD)
     result = lock.acquire(state, "B", _NOW, _MINE, _alive)
-    assert result.outcome is lock.Outcome.HELD
-    assert lock.current(state) == ("A", lock.stamp(_NOW - _DAY))
+    That(result.outcome).is_same(lock.Outcome.HELD)
+    That(lock.current(state)).equals(("A", lock.stamp(_NOW - _DAY)))
 
 
 def test_a_dead_session_is_taken_over_at_once_however_young_the_lock_is() -> None:
     """A one-minute-old lock whose process is gone is a TAKEOVER; the new session is recorded."""
     state = _state(_NOW - timedelta(minutes=1), _HELD)
     result = lock.acquire(state, "B", _NOW, _MINE, _dead)
-    assert result.outcome is lock.Outcome.TAKEOVER
-    assert lock.holder_session(state) == _MINE
+    That(result.outcome).is_same(lock.Outcome.TAKEOVER)
+    That(lock.holder_session(state)).equals(_MINE)
 
 
 def test_a_lock_with_no_session_keeps_the_old_window() -> None:
     """The control: no recorded session means age decides, so the day-old lock is taken over."""
     state = _state(_NOW - _DAY, None)
-    assert lock.acquire(state, "B", _NOW, _MINE, _alive).outcome is lock.Outcome.TAKEOVER
+    That(lock.acquire(state, "B", _NOW, _MINE, _alive).outcome).is_same(lock.Outcome.TAKEOVER)
     young = _state(_NOW - timedelta(minutes=1), None)
-    assert lock.acquire(young, "B", _NOW, _MINE, _dead).outcome is lock.Outcome.HELD
+    That(lock.acquire(young, "B", _NOW, _MINE, _dead).outcome).is_same(lock.Outcome.HELD)
 
 
 def test_the_session_is_written_only_when_there_is_one() -> None:
     """A caller with no session (cron, a test) writes the old two-field lock."""
     state = _state(_NOW - _DAY, None)
     lock.acquire(state, "B", _NOW, None, _dead)
-    assert lock.holder_session(state) is None
-    assert lock.current(state) == ("B", lock.stamp(_NOW))
+    That(lock.holder_session(state)).is_same(None)
+    That(lock.current(state)).equals(("B", lock.stamp(_NOW)))

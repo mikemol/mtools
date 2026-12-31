@@ -13,6 +13,8 @@ import json
 import os
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -73,7 +75,7 @@ def _file(tmp_path: Path) -> Path:
 
 
 def _export(path: Path) -> Path:
-    assert cli.main(["--state", str(path), "--export"]) == _OK
+    That(cli.main(["--state", str(path), "--export"])).equals(_OK)
     return path.with_suffix(cli.EXPORT_SUFFIX)
 
 
@@ -82,16 +84,16 @@ def test_the_export_holds_only_what_may_leave_residue_included(tmp_path: Path) -
     path = _file(tmp_path)
     written = _export(path).read_text(encoding="utf-8")
     doc = cast("Rec", json.loads(written))
-    assert (doc["version"], doc["repo"]) == (2, "somerepo")
-    assert [c["symbol"] for c in cast("list[Rec]", doc["cards"])] == ["W1", "W3"]
-    assert doc["withheld"] == ["somerepo:W2", "somerepo:W4"]
-    assert _MARKER not in written
+    That((doc["version"], doc["repo"])).equals((2, "somerepo"))
+    That([c["symbol"] for c in cast("list[Rec]", doc["cards"])]).equals(["W1", "W3"])
+    That(doc["withheld"]).equals(["somerepo:W2", "somerepo:W4"])
+    Having(written).lacks(_MARKER)
 
 
 def test_the_time_is_the_states_newest_stamp_not_the_run_clock(tmp_path: Path) -> None:
     """The newest last_worked or dropped_at, so it moves only when the queue does."""
     doc = cast("Rec", json.loads(_export(_file(tmp_path)).read_text(encoding="utf-8")))
-    assert doc["as_of"] == _DROPPED
+    That(doc["as_of"]).equals(_DROPPED)
 
 
 def test_an_unchanged_queue_leaves_the_file_alone_and_a_changed_one_rewrites_it(
@@ -102,31 +104,31 @@ def test_an_unchanged_queue_leaves_the_file_alone_and_a_changed_one_rewrites_it(
     target = _export(path)
     os.utime(target, (_OLD, _OLD))
     first = target.read_bytes()
-    assert _export(path) == target
-    assert (target.read_bytes(), int(target.stat().st_mtime)) == (first, _OLD)
-    assert cli.main(["--state", str(path), "--update", "W1", "--withheld", "true"]) == _OK
+    That(_export(path)).equals(target)
+    That((target.read_bytes(), int(target.stat().st_mtime))).equals((first, _OLD))
+    That(cli.main(["--state", str(path), "--update", "W1", "--withheld", "true"])).equals(_OK)
     _export(path)
-    assert target.read_bytes() != first
-    assert int(target.stat().st_mtime) != _OLD
+    That(target.read_bytes()).not_equals(first)
+    That(int(target.stat().st_mtime)).not_equals(_OLD)
 
 
 def test_an_existing_export_follows_every_state_write_without_asking(tmp_path: Path) -> None:
     """Flagging a card refreshes the export at once, so no flag waits on a stale file (W1841)."""
     path = _file(tmp_path)
     target = _export(path)
-    assert cli.main(["--state", str(path), "--update", "W1", "--withheld", "true"]) == _OK
+    That(cli.main(["--state", str(path), "--update", "W1", "--withheld", "true"])).equals(_OK)
     doc = cast("Rec", json.loads(target.read_text(encoding="utf-8")))
-    assert "somerepo:W1" in cast("list[str]", doc["withheld"])
-    assert cli.main(["--state", str(path), "--drop", "W2", "gone"]) == _OK
+    Having(cast("list[str]", doc["withheld"])).contains("somerepo:W1")
+    That(cli.main(["--state", str(path), "--drop", "W2", "gone"])).equals(_OK)
     dropped = cast("Rec", json.loads(target.read_text(encoding="utf-8")))
-    assert "somerepo:W2" in cast("list[str]", dropped["withheld"])
+    Having(cast("list[str]", dropped["withheld"])).contains("somerepo:W2")
 
 
 def test_a_repo_that_never_exported_gets_no_export_file_from_a_write(tmp_path: Path) -> None:
     """The refresh is opt-in by having exported once: a plain update creates nothing."""
     path = _file(tmp_path)
-    assert cli.main(["--state", str(path), "--update", "W1", "--next", "later"]) == _OK
-    assert not path.with_suffix(cli.EXPORT_SUFFIX).exists()
+    That(cli.main(["--state", str(path), "--update", "W1", "--next", "later"])).equals(_OK)
+    holds(not path.with_suffix(cli.EXPORT_SUFFIX).exists())
 
 
 def test_the_export_line_names_the_file_it_wrote(
@@ -136,8 +138,8 @@ def test_the_export_line_names_the_file_it_wrote(
     path = _file(tmp_path)
     target = _export(path)
     line = capsys.readouterr().out
-    assert f"exported {target}: 2 card(s), 2 withheld" in line
-    assert target != path
+    Having(line).contains(f"exported {target}: 2 card(s), 2 withheld")
+    That(target).not_equals(path)
 
 
 def test_the_mode_leaves_the_state_file_untouched(tmp_path: Path) -> None:
@@ -145,4 +147,4 @@ def test_the_mode_leaves_the_state_file_untouched(tmp_path: Path) -> None:
     path = _file(tmp_path)
     before = path.read_bytes()
     _export(path)
-    assert path.read_bytes() == before
+    That(path.read_bytes()).equals(before)

@@ -14,6 +14,7 @@ import json
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pathsforward import cli, manifest
 from mikemol.pathsforward.ops import RefusedError
@@ -31,7 +32,7 @@ def _repo(tmp_path: Path) -> tuple[Path, Path]:
     state.parent.mkdir(parents=True)
     doc: Doc = {"counter": 1, "waypoints": [], "project_root": str(root)}
     state.write_text(json.dumps(doc), encoding="utf-8")
-    assert cli.main(["--state", str(state), "--add", "a card"]) == cli.EXIT_OK
+    That(cli.main(["--state", str(state), "--add", "a card"])).equals(cli.EXIT_OK)
     return state, root
 
 
@@ -45,21 +46,21 @@ def test_exact_new_and_existing_files_pass_and_the_list_is_set_whole(tmp_path: P
     state, root = _repo(tmp_path)
     (root / "old.py").write_text("x", encoding="utf-8")
     base = ["--state", str(state), "--update", "W2"]
-    assert cli.main([*base, "--manifest", "old.py", "new/mod.py", "--size", "small"]) == 0
-    assert _card(state)["manifest"] == ["old.py", "new/mod.py"]
-    assert _card(state)["size_class"] == "small"
-    assert cli.main([*base, "--manifest", "other.py"]) == 0
-    assert _card(state)["manifest"] == ["other.py"]
+    That(cli.main([*base, "--manifest", "old.py", "new/mod.py", "--size", "small"])).equals(0)
+    That(_card(state)["manifest"]).equals(["old.py", "new/mod.py"])
+    That(_card(state)["size_class"]).equals("small")
+    That(cli.main([*base, "--manifest", "other.py"])).equals(0)
+    That(_card(state)["manifest"]).equals(["other.py"])
 
 
 def test_a_bare_manifest_and_an_empty_size_clear_them(tmp_path: Path) -> None:
     """The way to withdraw a claim: bare --manifest empties the list, --size '' drops the class."""
     state, _ = _repo(tmp_path)
     base = ["--state", str(state), "--update", "W2"]
-    assert cli.main([*base, "--manifest", "a.py", "--size", "medium"]) == 0
-    assert cli.main([*base, "--manifest", "--size", ""]) == 0
-    assert _card(state)["manifest"] is None
-    assert _card(state)["size_class"] is None
+    That(cli.main([*base, "--manifest", "a.py", "--size", "medium"])).equals(0)
+    That(cli.main([*base, "--manifest", "--size", ""])).equals(0)
+    That(_card(state)["manifest"]).is_same(None)
+    That(_card(state)["size_class"]).is_same(None)
 
 
 def test_a_directory_through_the_command_is_refused_and_the_old_manifest_stays(
@@ -69,10 +70,10 @@ def test_a_directory_through_the_command_is_refused_and_the_old_manifest_stays(
     state, root = _repo(tmp_path)
     (root / "src").mkdir()
     base = ["--state", str(state), "--update", "W2"]
-    assert cli.main([*base, "--manifest", "kept.py"]) == 0
-    assert cli.main([*base, "--manifest", "src"]) == cli.EXIT_REFUSED
-    assert "'src' is a directory" in capsys.readouterr().err
-    assert _card(state)["manifest"] == ["kept.py"]
+    That(cli.main([*base, "--manifest", "kept.py"])).equals(0)
+    That(cli.main([*base, "--manifest", "src"])).equals(cli.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("'src' is a directory")
+    That(_card(state)["manifest"]).equals(["kept.py"])
 
 
 @pytest.mark.parametrize(

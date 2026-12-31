@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.pathsforward import cli, ledger
 from mikemol.pathsforward.atomize import advances
 from mikemol.pathsforward.ledger import Parsed
@@ -59,21 +61,19 @@ def test_add_appends_exactly_one_minted_line(tmp_path: Path) -> None:
     before = _entries(path)
     code = cli.main(["--state", str(path), "--add", _TITLE, "--caused-by", "repo:W9"])
     new = _entries(path)[len(before) :]
-    assert code == cli.EXIT_OK
-    assert len(new) == 1
-    assert (new[0].entry.symbol, new[0].entry.outcome, new[0].entry.mechanism) == (
-        _NEW,
-        "minted",
-        "-",
+    That(code).equals(cli.EXIT_OK)
+    That(len(new)).equals(1)
+    That((new[0].entry.symbol, new[0].entry.outcome, new[0].entry.mechanism)).equals(
+        (_NEW, "minted", "-")
     )
-    assert (new[0].entry.note, new[0].entry.evidence) == (_TITLE, "repo:W9")
+    That((new[0].entry.note, new[0].entry.evidence)).equals((_TITLE, "repo:W9"))
 
 
 def test_a_minted_line_is_not_an_advance(tmp_path: Path) -> None:
     """The atomize reader counts no advance for a symbol whose only ledger line is its mint."""
     path = _state(tmp_path, locked=False)
     cli.main(["--state", str(path), "--add", _TITLE])
-    assert advances(_NEW, list(_entries(path))) == 0
+    That(advances(_NEW, list(_entries(path)))).equals(0)
 
 
 def test_a_multiline_title_is_refused_and_changes_nothing(tmp_path: Path) -> None:
@@ -82,9 +82,9 @@ def test_a_multiline_title_is_refused_and_changes_nothing(tmp_path: Path) -> Non
     state_before = path.read_bytes()
     entries_before = _entries(path)
     code = cli.main(["--state", str(path), "--add", "first\nsecond"])
-    assert code == cli.EXIT_REFUSED
-    assert path.read_bytes() == state_before
-    assert _entries(path) == entries_before
+    That(code).equals(cli.EXIT_REFUSED)
+    That(path.read_bytes()).equals(state_before)
+    That(_entries(path)).equals(entries_before)
 
 
 def test_the_kind_follows_minted_during(tmp_path: Path) -> None:
@@ -93,5 +93,5 @@ def test_the_kind_follows_minted_during(tmp_path: Path) -> None:
     locked = _state(tmp_path / "l", locked=True)
     cli.main(["--state", str(unlocked), "--add", _TITLE])
     cli.main(["--state", str(locked), "--add", _TITLE])
-    assert _entries(unlocked)[-1].entry.kind == "interrupt"
-    assert _entries(locked)[-1].entry.kind == "tick"
+    That(_entries(unlocked)[-1].entry.kind).equals("interrupt")
+    That(_entries(locked)[-1].entry.kind).equals("tick")

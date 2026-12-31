@@ -8,6 +8,7 @@ import hashlib
 import json
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pathsforward.digest import (
     FULL_HEX,
@@ -47,13 +48,13 @@ def _independent(separators: tuple[str, str], *, ensure_ascii: bool) -> str:
 def test_v2_is_tagged_compact_ascii_sixteen_hex() -> None:
     """v2 is `v2:` plus the first 16 hex of the compact, ASCII-escaped serialisation (D1)."""
     expected = TAG + _independent((",", ":"), ensure_ascii=True)[:V2_HEX]
-    assert v2(_WAYPOINTS) == expected
+    That(v2(_WAYPOINTS)).equals(expected)
 
 
 def test_the_four_legacy_forms_are_four_digests_on_non_ascii() -> None:
     """On non-ASCII waypoints the four forms are four distinct digests (the grid is real)."""
     digests = legacy_digests(_WAYPOINTS)
-    assert len(set(digests.values())) == _FORM_COUNT
+    That(len(set(digests.values()))).equals(_FORM_COUNT)
 
 
 def test_the_legacy_forms_match_an_independent_computation() -> None:
@@ -62,24 +63,24 @@ def test_the_legacy_forms_match_an_independent_computation() -> None:
         name: _independent(seps, ensure_ascii=ascii_only)
         for name, (seps, ascii_only) in LEGACY_FORMS.items()
     }
-    assert legacy_digests(_WAYPOINTS) == expected
+    That(legacy_digests(_WAYPOINTS)).equals(expected)
 
 
 def test_ascii_waypoints_collapse_the_ascii_axis() -> None:
     """On pure-ASCII waypoints C/A and C/U coincide, as the survey measured on gabion."""
     digests = legacy_digests(_ASCII)
-    assert digests["C/A"] == digests["C/U"]
+    That(digests["C/A"]).equals(digests["C/U"])
 
 
 def test_an_exact_v2_matches() -> None:
     """The file's own v2 value is a match."""
-    assert verify(_WAYPOINTS, v2(_WAYPOINTS)).outcome is Outcome.MATCH
+    That(verify(_WAYPOINTS, v2(_WAYPOINTS)).outcome).is_same(Outcome.MATCH)
 
 
 def test_a_different_v2_diverges() -> None:
     """A different tagged value is a divergence; a tagged value is never prefix-matched."""
     short = v2(_WAYPOINTS)[: len(TAG) + _SRE_PREFIX]
-    assert verify(_WAYPOINTS, short).outcome is Outcome.DIVERGENCE
+    That(verify(_WAYPOINTS, short).outcome).is_same(Outcome.DIVERGENCE)
 
 
 @pytest.mark.parametrize("form", list(LEGACY_FORMS))
@@ -88,21 +89,21 @@ def test_every_legacy_prefix_is_a_transition(form: str, width: int) -> None:
     """Every legacy form at 12, 16 or 64 hex is a transition naming that form, not a divergence."""
     claimed = legacy_digests(_WAYPOINTS)[form][:width]
     verdict = verify(_WAYPOINTS, claimed)
-    assert (verdict.outcome, verdict.forms) == (Outcome.TRANSITION, (form,))
+    That((verdict.outcome, verdict.forms)).equals((Outcome.TRANSITION, (form,)))
 
 
 def test_a_foreign_hex_diverges() -> None:
     """Hex that no form explains is a divergence, and names no form."""
     verdict = verify(_WAYPOINTS, _FOREIGN)
-    assert (verdict.outcome, verdict.forms) == (Outcome.DIVERGENCE, ())
+    That((verdict.outcome, verdict.forms)).equals((Outcome.DIVERGENCE, ()))
 
 
 @pytest.mark.parametrize("claimed", ["a" * _TOO_SHORT, "A" * _OTHERS_PREFIX, "xyz", ""])
 def test_a_malformed_claim_is_malformed(claimed: str) -> None:
     """Under 12 hex, uppercase, or not hex at all is malformed rather than a divergence."""
-    assert verify(_WAYPOINTS, claimed).outcome is Outcome.MALFORMED
+    That(verify(_WAYPOINTS, claimed).outcome).is_same(Outcome.MALFORMED)
 
 
 def test_the_verdict_carries_the_current_hash() -> None:
     """Whatever the outcome, the verdict names the file's current v2 value."""
-    assert verify(_WAYPOINTS, _FOREIGN).current == v2(_WAYPOINTS)
+    That(verify(_WAYPOINTS, _FOREIGN).current).equals(v2(_WAYPOINTS))

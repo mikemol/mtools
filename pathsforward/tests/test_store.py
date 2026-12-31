@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, needed
 from mikemol.procrun.proc import TimeoutExpired, spawn
 
 from mikemol import pathsforward
@@ -98,7 +99,7 @@ def test_a_save_round_trips_every_key(tmp_path: Path) -> None:
     """A save keeps keys the tool does not know, and writes UTF-8 rather than escapes."""
     path = _write(tmp_path / "s.json", _doc())
     store.save(path, store.load(path))
-    assert (store.load(path).doc, "café" in path.read_text(encoding="utf-8")) == (_doc(), True)
+    That((store.load(path).doc, "café" in path.read_text(encoding="utf-8"))).equals((_doc(), True))
 
 
 def test_a_write_replaces_rather_than_truncates(tmp_path: Path) -> None:
@@ -106,9 +107,8 @@ def test_a_write_replaces_rather_than_truncates(tmp_path: Path) -> None:
     path = _write(tmp_path / "s.json", _doc())
     before = path.stat().st_ino
     store.save(path, validate(_doc(), _STATE_PATH))
-    assert (path.stat().st_ino != before, sorted(p.name for p in tmp_path.iterdir())) == (
-        True,
-        ["s.json"],
+    That((path.stat().st_ino != before, sorted(p.name for p in tmp_path.iterdir()))).equals(
+        (True, ["s.json"])
     )
 
 
@@ -141,7 +141,7 @@ def test_a_save_of_the_bytes_already_there_leaves_the_file_alone(tmp_path: Path)
     os.utime(path, ns=(1_000_000_000, 1_000_000_000))
     before = _identity(path)
     store.save(path, store.load(path))
-    assert _identity(path) == before
+    That(_identity(path)).equals(before)
 
 
 def test_a_save_that_changes_the_state_replaces_the_file(tmp_path: Path) -> None:
@@ -153,7 +153,7 @@ def test_a_save_that_changes_the_state_replaces_the_file(tmp_path: Path) -> None
     state.doc["counter"] = 2
     store.save(path, state)
     after = _identity(path)
-    assert [a != b for a, b in zip(after, before, strict=True)] == [True, True, True]
+    That([a != b for a, b in zip(after, before, strict=True)]).equals([True, True, True])
 
 
 def test_a_save_of_the_bytes_already_there_still_refreshes_an_existing_export(
@@ -165,21 +165,21 @@ def test_a_save_of_the_bytes_already_there_still_refreshes_an_existing_export(
     export.write_text("stale\n", encoding="utf-8")
     before = _identity(path)
     store.save(path, store.load(path))
-    assert (_identity(path), export.read_text(encoding="utf-8") != "stale\n") == (before, True)
+    That((_identity(path), export.read_text(encoding="utf-8") != "stale\n")).equals((before, True))
 
 
 def test_a_save_creates_the_file_when_there_is_none(tmp_path: Path) -> None:
     """No file is not 'the same bytes': the first save writes it."""
     path = tmp_path / "new.json"
     store.save(path, validate(_doc(), _STATE_PATH))
-    assert path.is_file()
+    needed(path.is_file())
 
 
 def test_the_siblings_follow_the_state_path(tmp_path: Path) -> None:
     """The mirror, ledger and flock sidecar sit beside the state file."""
     path = tmp_path / "paths-forward.json"
     got = [store.sibling(path, s).name for s in (store.MIRROR, store.LEDGER, store.FLOCK)]
-    assert got == ["paths-forward.md", "paths-forward.ledger", "paths-forward.flock"]
+    That(got).equals(["paths-forward.md", "paths-forward.ledger", "paths-forward.flock"])
 
 
 def test_the_flock_excludes_another_process(tmp_path: Path) -> None:
@@ -193,7 +193,7 @@ def test_the_flock_excludes_another_process(tmp_path: Path) -> None:
         )
         with pytest.raises(TimeoutExpired):
             child.wait(timeout=_BLOCKED_S)
-    assert child.wait(timeout=_WAIT_S) == _OK
+    That(child.wait(timeout=_WAIT_S)).equals(_OK)
 
 
 def test_a_reader_never_sees_a_torn_write(tmp_path: Path) -> None:
@@ -207,4 +207,4 @@ def test_a_reader_never_sees_a_torn_write(tmp_path: Path) -> None:
         except store.UnreadableStateError:
             torn += 1
         reads += 1
-    assert (writer.wait(timeout=_WAIT_S), torn, reads > 0) == (_OK, 0, True)
+    That((writer.wait(timeout=_WAIT_S), torn, reads > 0)).equals((_OK, 0, True))

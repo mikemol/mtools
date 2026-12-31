@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import That
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -56,30 +58,30 @@ def test_a_ready_card_with_a_landed_local_blocker_loses_it_and_stays_ready(tmp_p
     """The W1371 shape: ready, blocked_on a done card; the dead entry goes, the status stays."""
     cards = [_card("W1", "done"), _card("W2", "ready", ["W1"], "agent")]
     path = _queue(tmp_path, "me", cards)
-    assert cli.main(["--state", str(path), "--prune-landed"]) == _OK
+    That(cli.main(["--state", str(path), "--prune-landed"])).equals(_OK)
     healed = _card_of(path, "W2")
-    assert healed["status"] == "ready"
-    assert healed["blocked_on"] == []
-    assert healed["blocked_kind"] is None
+    That(healed["status"]).equals("ready")
+    That(healed["blocked_on"]).equals([])
+    That(healed["blocked_kind"]).is_same(None)
 
 
 def test_a_working_card_is_cleaned_too_and_an_unlanded_blocker_stays(tmp_path: Path) -> None:
     """Working loses only the landed entry; W3 is open, so the entry naming it is kept."""
     cards = [_card("W1", "done"), _card("W3"), _card("W2", "working", ["W1", "W3"], "agent")]
     path = _queue(tmp_path, "me", cards)
-    assert cli.main(["--state", str(path), "--prune-landed"]) == _OK
+    That(cli.main(["--state", str(path), "--prune-landed"])).equals(_OK)
     held = _card_of(path, "W2")
-    assert held["status"] == "working"
-    assert held["blocked_on"] == ["W3"]
-    assert held["blocked_kind"] == "agent"
+    That(held["status"]).equals("working")
+    That(held["blocked_on"]).equals(["W3"])
+    That(held["blocked_kind"]).equals("agent")
 
 
 def test_a_done_card_is_history_and_is_left_alone(tmp_path: Path) -> None:
     """The control: a done card that still names a done blocker keeps its record as written."""
     done = _card("W2", "done", ["W1"])
     path = _queue(tmp_path, "me", [_card("W1", "done"), done])
-    assert cli.main(["--state", str(path), "--prune-landed"]) == _OK
-    assert _card_of(path, "W2")["blocked_on"] == ["W1"]
+    That(cli.main(["--state", str(path), "--prune-landed"])).equals(_OK)
+    That(_card_of(path, "W2")["blocked_on"]).equals(["W1"])
 
 
 def test_bump_blocked_with_a_root_frees_a_card_blocked_on_a_landed_foreign_card(
@@ -88,10 +90,10 @@ def test_bump_blocked_with_a_root_frees_a_card_blocked_on_a_landed_foreign_card(
     """One verb: --bump-blocked --root reads the other repo's queue, as --prune-landed does."""
     _queue(tmp_path, "other", [_card("W7", "done")])
     path = _queue(tmp_path, "me", [_card("W1", "blocked", ["other:W7"], "agent")])
-    assert cli.main(["--state", str(path), "--bump-blocked", "--root", str(tmp_path)]) == _OK
+    That(cli.main(["--state", str(path), "--bump-blocked", "--root", str(tmp_path)])).equals(_OK)
     freed = _card_of(path, "W1")
-    assert freed["status"] == "ready"
-    assert freed["blocked_on"] == []
+    That(freed["status"]).equals("ready")
+    That(freed["blocked_on"]).equals([])
 
 
 def test_a_ready_card_with_a_landed_foreign_blocker_is_cleaned_by_prune_landed(
@@ -100,5 +102,5 @@ def test_a_ready_card_with_a_landed_foreign_blocker_is_cleaned_by_prune_landed(
     """The foreign half of the any-status rule, through --prune-landed."""
     _queue(tmp_path, "other", [_card("W7", "done")])
     path = _queue(tmp_path, "me", [_card("W1", "ready", ["other:W7"], "agent")])
-    assert cli.main(["--state", str(path), "--prune-landed", "--root", str(tmp_path)]) == _OK
-    assert _card_of(path, "W1")["blocked_on"] == []
+    That(cli.main(["--state", str(path), "--prune-landed", "--root", str(tmp_path)])).equals(_OK)
+    That(_card_of(path, "W1")["blocked_on"]).equals([])

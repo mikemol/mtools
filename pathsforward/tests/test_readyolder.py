@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.pathsforward import cli, model, readyolder
 
@@ -54,30 +55,27 @@ def _doc() -> Rec:
 def test_older_ready_cards_are_listed_oldest_first_with_age_and_next_step() -> None:
     """Bound 2.2: W1 (29.5 d) then W2 (2.5 d); W3 is newer, W4 works, W5 is witnessed."""
     state = model.validate(_doc(), _STATE_PATH)
-    assert readyolder.report(state, 2.2, _NOW) == [
-        "W1 29.5d step of W1",
-        "W2 2.5d step of W2",
-        "# 2 ready older than 2.2d",
-    ]
+    That(readyolder.report(state, 2.2, _NOW)).equals(
+        ["W1 29.5d step of W1", "W2 2.5d step of W2", "# 2 ready older than 2.2d"]
+    )
 
 
 def test_a_card_exactly_at_the_bound_is_not_older_than_it() -> None:
     """W2 is 2.5 d old: bound 2.5 leaves it out, so only W1 is a row."""
     state = model.validate(_doc(), _STATE_PATH)
-    assert readyolder.report(state, 2.5, _NOW) == [
-        "W1 29.5d step of W1",
-        "# 1 ready older than 2.5d",
-    ]
+    That(readyolder.report(state, 2.5, _NOW)).equals(
+        ["W1 29.5d step of W1", "# 1 ready older than 2.5d"]
+    )
 
 
 def test_the_bound_reads_an_integer_or_a_decimal_and_refuses_anything_else() -> None:
     """`2`, `2.2` and `0` read; `abc`, an empty string and `-1` do not."""
-    assert readyolder.parse_days("2") == pytest.approx(2.0)
-    assert readyolder.parse_days("2.2") == pytest.approx(2.2)
-    assert readyolder.parse_days("0") == pytest.approx(0.0)
-    assert readyolder.parse_days("abc") is None
-    assert readyolder.parse_days("") is None
-    assert readyolder.parse_days("-1") is None
+    holds(readyolder.parse_days("2") == pytest.approx(2.0))
+    holds(readyolder.parse_days("2.2") == pytest.approx(2.2))
+    holds(readyolder.parse_days("0") == pytest.approx(0.0))
+    That(readyolder.parse_days("abc")).is_same(None)
+    That(readyolder.parse_days("")).is_same(None)
+    That(readyolder.parse_days("-1")).is_same(None)
 
 
 def _project(tmp_path: Path) -> Path:
@@ -100,8 +98,8 @@ def test_the_mode_prints_the_count_leaves_no_beat_and_refuses_a_bad_bound(
     """A huge bound lists none and says 0; a reading writes no heartbeat; `abc` is refused."""
     state = _project(tmp_path)
     beat = tmp_path / ".git" / "mtools" / "heartbeat"
-    assert cli.main(["--state", str(state), "--ready-older-than", "9999"]) == 0
-    assert capsys.readouterr().out.splitlines() == ["# 0 ready older than 9999d"]
-    assert not beat.exists()
-    assert cli.main(["--state", str(state), "--ready-older-than", "abc"]) != 0
-    assert "wants a number of days" in capsys.readouterr().err
+    That(cli.main(["--state", str(state), "--ready-older-than", "9999"])).equals(0)
+    That(capsys.readouterr().out.splitlines()).equals(["# 0 ready older than 9999d"])
+    holds(not beat.exists())
+    That(cli.main(["--state", str(state), "--ready-older-than", "abc"])).not_equals(0)
+    Having(capsys.readouterr().err).contains("wants a number of days")

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.pathsforward import cli, landed, retros
 
@@ -49,14 +50,10 @@ def test_committed_text_asks_git_for_the_file_at_head(tmp_path: Path) -> None:
         asked.append(argv)
         return "held\n"
 
-    assert landed.committed_text(tmp_path, ".claude/paths-forward.json", run) == "held\n"
-    assert asked[0][1:] == [
-        "-C",
-        str(tmp_path),
-        "show",
-        "--end-of-options",
-        "HEAD:.claude/paths-forward.json",
-    ]
+    That(landed.committed_text(tmp_path, ".claude/paths-forward.json", run)).equals("held\n")
+    That(asked[0][1:]).equals(
+        ["-C", str(tmp_path), "show", "--end-of-options", "HEAD:.claude/paths-forward.json"]
+    )
 
 
 def test_committed_text_is_none_when_git_gives_no_answer(tmp_path: Path) -> None:
@@ -65,7 +62,7 @@ def test_committed_text_is_none_when_git_gives_no_answer(tmp_path: Path) -> None
     def refuses(_argv: list[str]) -> str | None:
         return None
 
-    assert landed.committed_text(tmp_path, "x", refuses) is None
+    That(landed.committed_text(tmp_path, "x", refuses)).is_same(None)
 
 
 def test_the_scaffold_reads_its_precommit_from_heads_copy_not_the_working_queue(
@@ -74,11 +71,11 @@ def test_the_scaffold_reads_its_precommit_from_heads_copy_not_the_working_queue(
     """The card's step as HEAD held it is the precommit; the working copy has moved on."""
     state, event = _setup(tmp_path)
     monkeypatch.setattr(cli, "_committed_text", _head_copy)
-    assert cli.main(["--state", str(state), "--retro-scaffold", str(event)]) == cli.EXIT_OK
+    That(cli.main(["--state", str(state), "--retro-scaffold", str(event)])).equals(cli.EXIT_OK)
     made: dict[str, object] = json.loads(capsys.readouterr().out)
-    assert made["precommit"] == f"W1: {_HEAD_STEP}"
-    assert made["trigger"] == "REFUSED: a check failed"
-    assert retros.retro_refusals(made) == []
+    That(made["precommit"]).equals(f"W1: {_HEAD_STEP}")
+    That(made["trigger"]).equals("REFUSED: a check failed")
+    That(retros.retro_refusals(made)).equals([])
 
 
 def test_an_unreadable_head_copy_falls_back_to_the_working_queue_and_says_so(
@@ -87,11 +84,11 @@ def test_an_unreadable_head_copy_falls_back_to_the_working_queue_and_says_so(
     """The fallback is announced on stderr, and the working step is used."""
     state, event = _setup(tmp_path)
     monkeypatch.setattr(cli, "_committed_text", _no_head_copy)
-    assert cli.main(["--state", str(state), "--retro-scaffold", str(event)]) == cli.EXIT_OK
+    That(cli.main(["--state", str(state), "--retro-scaffold", str(event)])).equals(cli.EXIT_OK)
     shown = capsys.readouterr()
     made: dict[str, object] = json.loads(shown.out)
-    assert made["precommit"] == f"W1: {_NOW_STEP}"
-    assert "using the working queue" in shown.err
+    That(made["precommit"]).equals(f"W1: {_NOW_STEP}")
+    Having(shown.err).contains("using the working queue")
 
 
 def test_a_file_that_is_not_one_json_object_is_refused(
@@ -100,7 +97,7 @@ def test_a_file_that_is_not_one_json_object_is_refused(
     """A list is not a verdict row: usage refusal, nothing printed."""
     state, event = _setup(tmp_path)
     event.write_text("[1, 2]", encoding="utf-8")
-    assert cli.main(["--state", str(state), "--retro-scaffold", str(event)]) == cli.EXIT_REFUSED
+    That(cli.main(["--state", str(state), "--retro-scaffold", str(event)])).equals(cli.EXIT_REFUSED)
     shown = capsys.readouterr()
-    assert not shown.out
-    assert "holds one verdict row" in shown.err
+    holds(not shown.out)
+    Having(shown.err).contains("holds one verdict row")

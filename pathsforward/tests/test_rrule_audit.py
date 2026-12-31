@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.pathsforward import rrule_audit
 
 if TYPE_CHECKING:
@@ -39,7 +41,7 @@ def test_agreement_is_silent_and_each_disagreement_is_named_with_its_repo_and_ca
     _repo(tmp_path, "b", {"W2": _ONLY_OURS})
     _repo(tmp_path, "a", {"W1": _GOOD})
     got = rrule_audit.audit(tmp_path, _oracle({_GOOD}))
-    assert got == [f"b:W2 {_ONLY_OURS!r}: we accept, the reference rejects"]
+    That(got).equals([f"b:W2 {_ONLY_OURS!r}: we accept, the reference rejects"])
 
 
 def test_a_missing_or_torn_queue_adds_nothing_and_the_audit_writes_nothing(tmp_path: Path) -> None:
@@ -49,5 +51,5 @@ def test_a_missing_or_torn_queue_adds_nothing_and_the_audit_writes_nothing(tmp_p
     torn.mkdir(parents=True)
     (torn / "paths-forward.json").write_text("{", encoding="utf-8")
     before = sorted(str(p) for p in tmp_path.rglob("*"))
-    assert rrule_audit.audit(tmp_path, _oracle(set())) == []
-    assert sorted(str(p) for p in tmp_path.rglob("*")) == before
+    That(rrule_audit.audit(tmp_path, _oracle(set()))).equals([])
+    That(sorted(str(p) for p in tmp_path.rglob("*"))).equals(before)

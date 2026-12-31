@@ -8,6 +8,7 @@ import json
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.pathsforward import foreign
 from mikemol.pathsforward.model import foreign_symbol, is_reference
@@ -41,13 +42,13 @@ def _nested(root: Path, repo: str, done: str = "W1") -> None:
 
 def test_a_flat_citation_is_unchanged() -> None:
     """Existing citations keep their meaning."""
-    assert foreign_symbol("luthen-observability:W55") == ("luthen-observability", 55)
+    That(foreign_symbol("luthen-observability:W55")).equals(("luthen-observability", 55))
 
 
 def test_a_nested_citation_names_its_path() -> None:
     """The repo part is the whole path, segments joined by a slash."""
-    assert foreign_symbol("parent/child:W3") == ("parent/child", _THREE)
-    assert foreign_symbol("a/b/c:W7") == ("a/b/c", _SEVEN)
+    That(foreign_symbol("parent/child:W3")).equals(("parent/child", _THREE))
+    That(foreign_symbol("a/b/c:W7")).equals(("a/b/c", _SEVEN))
 
 
 @pytest.mark.parametrize(
@@ -67,30 +68,30 @@ def test_a_nested_citation_names_its_path() -> None:
 )
 def test_a_citation_with_an_empty_dot_led_or_malformed_part_is_not_one(ref: str) -> None:
     """Each segment is shaped like a repo name, so none can be empty, `..` or dot-led."""
-    assert foreign_symbol(ref) is None
-    assert not is_reference(ref)
+    That(foreign_symbol(ref)).is_same(None)
+    holds(not is_reference(ref))
 
 
 def test_a_nested_citation_is_a_reference() -> None:
     """The reference check accepts it wherever a flat one is accepted."""
-    assert is_reference("parent/child:W3")
+    needed(is_reference("parent/child:W3"))
 
 
 def test_a_nested_queue_is_read_at_its_path(tmp_path: Path) -> None:
     """`parent/child` resolves to `<root>/parent/child/.claude/paths-forward.json`."""
     _nested(tmp_path, "parent/child")
     landed, why = foreign.landed(tmp_path, "parent/child", "W1")
-    assert landed
-    assert why.startswith("W1 is done in ")
-    assert why.endswith("parent/child/.claude/paths-forward.json")
+    needed(landed)
+    needed(why.startswith("W1 is done in "))
+    needed(why.endswith("parent/child/.claude/paths-forward.json"))
 
 
 def test_a_segment_that_leaves_the_root_is_refused_by_name(tmp_path: Path) -> None:
     """A `..` segment is refused before any read, however deep."""
     _nested(tmp_path, "parent/child")
     landed, why = foreign.landed(tmp_path, "parent/../parent/child", "W1")
-    assert not landed
-    assert "refused" in why
+    holds(not landed)
+    Having(why).contains("refused")
 
 
 def test_an_empty_or_dot_led_segment_is_refused(tmp_path: Path) -> None:
@@ -98,8 +99,8 @@ def test_an_empty_or_dot_led_segment_is_refused(tmp_path: Path) -> None:
     _nested(tmp_path, "parent")
     for name in ("parent/", "parent//child", "/parent", "parent/.hidden", ".parent/child"):
         landed, why = foreign.landed(tmp_path, name, "W1")
-        assert not landed
-        assert "refused" in why
+        holds(not landed)
+        Having(why).contains("refused")
 
 
 def test_a_ref_named_for_the_root_directory_is_the_root_s_own_queue(tmp_path: Path) -> None:
@@ -108,15 +109,15 @@ def test_a_ref_named_for_the_root_directory_is_the_root_s_own_queue(tmp_path: Pa
     root.mkdir()
     _nested(root, "")
     landed, why = foreign.landed(root, "github", "W1")
-    assert landed
-    assert why.endswith("github/.claude/paths-forward.json")
+    needed(landed)
+    needed(why.endswith("github/.claude/paths-forward.json"))
     other, said = foreign.landed(root, "elsewhere", "W1")
-    assert not other
-    assert "no queue file" in said
+    holds(not other)
+    Having(said).contains("no queue file")
 
 
 def test_a_nested_name_with_no_queue_says_so(tmp_path: Path) -> None:
     """Absent is absent: named, not refused."""
     landed, why = foreign.landed(tmp_path, "parent/child", "W1")
-    assert not landed
-    assert "no queue file" in why
+    holds(not landed)
+    Having(why).contains("no queue file")

@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.pathsforward import closegate
 from mikemol.pathsforward.model import Json, State
@@ -58,7 +59,9 @@ def test_a_card_idle_past_the_landing_gap_is_named_beside_the_count(
     """W1 and W4 are old working cards; W2 is fresh and W3 is ready, so neither is named."""
     monkeypatch.setattr("mikemol.pathsforward.landed._run", _times)
     ledger = tmp_path / ".claude" / "paths-forward.ledger"
-    assert closegate.idle_note(_state(), ledger) == "; idle working past the landing gap: W1, W4"
+    That(closegate.idle_note(_state(), ledger)).equals(
+        "; idle working past the landing gap: W1, W4"
+    )
 
 
 def test_a_card_a_live_stack_names_is_not_idle(
@@ -68,14 +71,14 @@ def test_a_card_a_live_stack_names_is_not_idle(
     monkeypatch.setattr("mikemol.pathsforward.landed._run", _times)
     monkeypatch.setattr(closegate, "_live", _w4_is_live)
     ledger = tmp_path / ".claude" / "paths-forward.ledger"
-    assert closegate.idle_note(_state(), ledger) == "; idle working past the landing gap: W1"
+    That(closegate.idle_note(_state(), ledger)).equals("; idle working past the landing gap: W1")
 
 
 def test_no_ledger_and_unreadable_history_say_nothing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """No answer is not an empty history: nothing is called idle."""
-    assert not closegate.idle_note(_state(), None)
+    holds(not closegate.idle_note(_state(), None))
     monkeypatch.setattr("mikemol.pathsforward.landed._run", _none)
     ledger = tmp_path / ".claude" / "paths-forward.ledger"
-    assert not closegate.idle_note(_state(), ledger)
+    holds(not closegate.idle_note(_state(), ledger))

@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mikemol.expect import That
+
 from mikemol.pathsforward import triage
 from mikemol.pathsforward.model import State, validate
 
@@ -48,13 +50,13 @@ def _kinds(state: State) -> list[tuple[str, str]]:
 def test_a_ready_card_waiting_on_a_landed_card_is_still_waiting() -> None:
     """Landed is open: its witness has not closed it, so the waiter is proposed blocked."""
     state = _state(_card("W1", status="landed"), _card("W2", blocked_on=["W1"]))
-    assert _kinds(state) == [("W2", "ready-with-blocker")]
+    That(_kinds(state)).equals([("W2", "ready-with-blocker")])
 
 
 def test_a_ready_card_waiting_on_a_done_card_is_not_waiting() -> None:
     """The control: done is closed, so the same shape proposes nothing."""
     state = _state(_card("W1", status="done"), _card("W2", blocked_on=["W1"]))
-    assert _kinds(state) == []
+    That(_kinds(state)).equals([])
 
 
 def test_a_landed_card_can_be_the_older_half_of_a_duplicate_pair() -> None:
@@ -64,7 +66,7 @@ def test_a_landed_card_can_be_the_older_half_of_a_duplicate_pair() -> None:
         _card("W1", status="landed", title=_TITLE, touches=tags),
         _card("W2", title=_TITLE, touches=tags),
     )
-    assert _kinds(state) == [("W2", "duplicate")]
+    That(_kinds(state)).equals([("W2", "duplicate")])
 
 
 def test_a_done_card_is_not_a_duplicate_candidate() -> None:
@@ -74,4 +76,4 @@ def test_a_done_card_is_not_a_duplicate_candidate() -> None:
         _card("W1", status="done", title=_TITLE, touches=tags),
         _card("W2", title=_TITLE, touches=tags),
     )
-    assert _kinds(state) == []
+    That(_kinds(state)).equals([])

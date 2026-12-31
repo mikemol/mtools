@@ -8,6 +8,7 @@ import json
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pathsforward import cli, ops
 
@@ -69,7 +70,7 @@ def test_a_long_single_clause_title_is_allowed() -> None:
 def test_a_title_at_the_limit_with_a_mark_is_allowed() -> None:
     """The limit is exclusive: exactly 150 characters with a semicolon still passes."""
     title = _pad("first; second", _LIMIT)
-    assert len(title) == _LIMIT
+    That(len(title)).equals(_LIMIT)
     ops.refuse_bundled(title)
 
 
@@ -84,8 +85,8 @@ def test_add_refuses_a_bundled_title_and_changes_nothing(tmp_path: Path) -> None
     before = path.read_bytes()
     title = _pad("first step", _LIMIT) + "; then a second"
     code = cli.main(["--state", str(path), "--add", title])
-    assert code == cli.EXIT_REFUSED
-    assert path.read_bytes() == before
+    That(code).equals(cli.EXIT_REFUSED)
+    That(path.read_bytes()).equals(before)
 
 
 def test_update_refuses_to_retitle_into_a_bundle(tmp_path: Path) -> None:
@@ -95,5 +96,5 @@ def test_update_refuses_to_retitle_into_a_bundle(tmp_path: Path) -> None:
     before = path.read_bytes()
     title = _pad("first step", _LIMIT) + "; then a second"
     code = cli.main(["--state", str(path), "--update", "W2", "--title", title])
-    assert code == cli.EXIT_REFUSED
-    assert path.read_bytes() == before
+    That(code).equals(cli.EXIT_REFUSED)
+    That(path.read_bytes()).equals(before)

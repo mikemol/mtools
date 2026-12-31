@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mikemol.expect import That
+
 from mikemol.pathsforward import reconcile
 from mikemol.pathsforward.model import Json, State
 
@@ -43,7 +45,7 @@ def test_only_working_cards_are_judged_and_each_gets_one_verdict() -> None:
     """A ready card and a done card get none; a working card gets exactly one."""
     state = _state(_card("W1"), _card("W2", "ready"), _card("W3", "done"))
     got = reconcile.verdicts(state, [], {}, {})
-    assert [(v.symbol, v.kind) for v in got] == [("W1", reconcile.STALE)]
+    That([(v.symbol, v.kind) for v in got]).equals([("W1", reconcile.STALE)])
 
 
 def test_a_card_in_a_queued_stack_is_gating_and_names_the_stack() -> None:
@@ -51,7 +53,7 @@ def test_a_card_in_a_queued_stack_is_gating_and_names_the_stack() -> None:
     state = _state(_card("W1"))
     commits = [_commit("aaa", _LATE, "W1")]
     got = reconcile.verdicts(state, commits, {"W1": "177000"}, {})
-    assert got == [reconcile.Verdict("W1", reconcile.GATING, "177000", "")]
+    That(got).equals([reconcile.Verdict("W1", reconcile.GATING, "177000", "")])
 
 
 def test_a_commit_naming_the_card_since_it_went_working_is_landed_with_its_sha() -> None:
@@ -59,7 +61,7 @@ def test_a_commit_naming_the_card_since_it_went_working_is_landed_with_its_sha()
     state = _state(_card("W1", next_bounded_step=None))
     commits = [_commit("new", _LATE, "W1"), _commit("old", _EARLY, "W1")]
     got = reconcile.verdicts(state, commits, {}, {"W1": _EARLY})
-    assert got == [reconcile.Verdict("W1", reconcile.LANDED, "new", "done")]
+    That(got).equals([reconcile.Verdict("W1", reconcile.LANDED, "new", "done")])
 
 
 def test_the_newest_naming_commit_wins_whatever_order_the_log_lists_them_in() -> None:
@@ -67,46 +69,46 @@ def test_the_newest_naming_commit_wins_whatever_order_the_log_lists_them_in() ->
     state = _state(_card("W1", next_bounded_step=None))
     commits = [_commit("old", _EARLY, "W1"), _commit("new", _LATE, "W1")]
     got = reconcile.verdicts(state, commits, {}, {"W1": _EARLY})
-    assert got == [reconcile.Verdict("W1", reconcile.LANDED, "new", "done")]
+    That(got).equals([reconcile.Verdict("W1", reconcile.LANDED, "new", "done")])
 
 
 def test_a_commit_before_the_card_went_working_does_not_land_it() -> None:
     """The window starts when the card went working, so an earlier commit is another story."""
     state = _state(_card("W1"))
     got = reconcile.verdicts(state, [_commit("old", _EARLY, "W1")], {}, {"W1": _LATE})
-    assert got[0].kind == reconcile.STALE
+    That(got[0].kind).equals(reconcile.STALE)
 
 
 def test_a_landed_card_with_a_next_step_is_proposed_ready_for_the_next_part() -> None:
     """A multi-part card is not done by one landing."""
     state = _state(_card("W1"))
     got = reconcile.verdicts(state, [_commit("abc", _LATE, "W1")], {}, {})
-    assert got[0].proposal == "ready"
+    That(got[0].proposal).equals("ready")
 
 
 def test_a_card_that_deploys_is_proposed_landed_not_done() -> None:
     """A commit is not a deploy: the verdict proposes the landed state."""
     state = _state(_card("W1", deploys=True, next_bounded_step=None))
     got = reconcile.verdicts(state, [_commit("abc", _LATE, "W1")], {}, {})
-    assert got[0].proposal == "landed"
+    That(got[0].proposal).equals("landed")
 
 
 def test_a_commit_naming_only_another_card_does_not_land_this_one() -> None:
     """The match is the exact Waypoint line, not a substring: W12 does not land W1."""
     state = _state(_card("W1"))
     got = reconcile.verdicts(state, [_commit("abc", _LATE, "W12")], {}, {})
-    assert got[0].kind == reconcile.STALE
+    That(got[0].kind).equals(reconcile.STALE)
 
 
 def test_a_stale_card_is_proposed_ready_or_blocked_by_its_open_blockers() -> None:
     """With an open blocker it should be blocked; with none it should be ready."""
     state = _state(_card("W1", blocked_on=["W2"]), _card("W2", "ready"), _card("W3"))
     got = {v.symbol: v.proposal for v in reconcile.verdicts(state, [], {}, {})}
-    assert got == {"W1": "blocked", "W3": "ready"}
+    That(got).equals({"W1": "blocked", "W3": "ready"})
 
 
 def test_the_gate_map_is_read_from_the_live_commit_entries() -> None:
     """Each entry's waypoints name their key; the first entry that names one keeps it."""
     counts = {"1": {"waypoints": ["W1", "W2"]}, "2": {"waypoints": ["W2"]}, "3": {"state": "x"}}
-    assert reconcile.gating_of(counts) == {"W1": "1", "W2": "1"}
-    assert reconcile.gating_of("not a map") == {}
+    That(reconcile.gating_of(counts)).equals({"W1": "1", "W2": "1"})
+    That(reconcile.gating_of("not a map")).equals({})

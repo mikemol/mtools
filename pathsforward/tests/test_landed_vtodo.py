@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, holds
+
 from mikemol.pathsforward import vtodo
 
 if TYPE_CHECKING:
@@ -26,19 +28,19 @@ def _lines(status: str) -> list[str]:
 def test_a_landed_card_is_in_process_and_not_completed() -> None:
     """The task app still shows it open: STATUS:IN-PROCESS, no completion mark."""
     lines = _lines("landed")
-    assert "STATUS:IN-PROCESS" in lines
-    assert "STATUS:COMPLETED" not in lines
-    assert not any(line.startswith(("PERCENT-COMPLETE", "COMPLETED")) for line in lines)
+    Having(lines).contains("STATUS:IN-PROCESS")
+    Having(lines).lacks("STATUS:COMPLETED")
+    holds(not any(line.startswith(("PERCENT-COMPLETE", "COMPLETED")) for line in lines))
 
 
 def test_a_done_card_is_completed_with_its_percentage() -> None:
     """The control: done is COMPLETED at 100 percent, so the arm above is not a blanket."""
     lines = _lines("done")
-    assert "STATUS:COMPLETED" in lines
-    assert "PERCENT-COMPLETE:100" in lines
+    Having(lines).contains("STATUS:COMPLETED")
+    Having(lines).contains("PERCENT-COMPLETE:100")
 
 
 def test_a_working_card_is_in_process_too_and_a_ready_one_needs_action() -> None:
     """Landed shares working's task status; ready stays NEEDS-ACTION."""
-    assert "STATUS:IN-PROCESS" in _lines("working")
-    assert "STATUS:NEEDS-ACTION" in _lines("ready")
+    Having(_lines("working")).contains("STATUS:IN-PROCESS")
+    Having(_lines("ready")).contains("STATUS:NEEDS-ACTION")

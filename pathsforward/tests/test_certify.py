@@ -8,6 +8,7 @@ import json
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.pathsforward import certify, cli, opa_eval, store
 from mikemol.pathsforward.model import RefusedError
@@ -113,24 +114,22 @@ def test_items_carry_the_waypoint_the_ref_the_clock_and_the_local_graph(tmp_path
     """Live and landed are this queue's own symbols; enables keeps only local edges."""
     path = _home(tmp_path)
     (item,) = certify.items(store.load(path), ["W1"], certify.Where(_REPO, tmp_path), _NOW)
-    assert (item["ref"], item["now"], item["waypoint"]) == (f"{_REPO}:W1", _NOW, _CLEAN)
-    assert item["facts"] == {}
+    That((item["ref"], item["now"], item["waypoint"])).equals((f"{_REPO}:W1", _NOW, _CLEAN))
+    That(item["facts"]).equals({})
     graph = cast("Rec", item["graph"])
-    assert graph["live"] == ["W1", "W2", "W5"]
-    assert graph["landed"] == ["W3", "W4"]
-    assert cast("Rec", graph["enables"])["W1"] == ["W2"]
-    assert graph["known"] == ["peer:W9"]
+    That(graph["live"]).equals(["W1", "W2", "W5"])
+    That(graph["landed"]).equals(["W3", "W4"])
+    That(cast("Rec", graph["enables"])["W1"]).equals(["W2"])
+    That(graph["known"]).equals(["peer:W9"])
 
 
 def test_a_foreign_reference_resolves_only_when_its_owner_holds_it(tmp_path: Path) -> None:
     """peer:W9 is live there, peer:W8 is its residue; peer:W7 and gone:W1 resolve to nothing."""
     path = _home(tmp_path)
     refs = ["peer:W9", "peer:W8", "peer:W7", "gone:W1", "W2", f"{_REPO}:W2"]
-    assert certify.known(tmp_path, _REPO, store.load(path), refs) == [
-        f"{_REPO}:W2",
-        "peer:W8",
-        "peer:W9",
-    ]
+    That(certify.known(tmp_path, _REPO, store.load(path), refs)).equals(
+        [f"{_REPO}:W2", "peer:W8", "peer:W9"]
+    )
 
 
 @pytest.mark.parametrize("sym", ["W3", "W77"])
@@ -164,7 +163,7 @@ def test_a_fact_defaults_to_observable_and_an_unreadable_one_needs_no_clock() ->
     got = certify.parse_facts(
         {"a": {"as_of": _NOW, "waypoints": ["W1"]}, "b": {"unreadable": True, "waypoints": ["W2"]}}
     )
-    assert (got["a"]["gate"], got["b"]["gate"]) == ("observable", "observable")
+    That((got["a"]["gate"], got["b"]["gate"])).equals(("observable", "observable"))
 
 
 def test_each_item_carries_only_the_facts_that_name_its_waypoint(tmp_path: Path) -> None:
@@ -177,9 +176,8 @@ def test_each_item_carries_only_the_facts_that_name_its_waypoint(tmp_path: Path)
     )
     where = certify.Where(_REPO, tmp_path)
     one, two = certify.items(store.load(_home(tmp_path)), ["W1", "W2"], where, _NOW, facts)
-    assert (sorted(cast("Rec", one["facts"])), sorted(cast("Rec", two["facts"]))) == (
-        ["free"],
-        ["free", "md0"],
+    That((sorted(cast("Rec", one["facts"])), sorted(cast("Rec", two["facts"])))).equals(
+        (["free"], ["free", "md0"])
     )
 
 
@@ -202,10 +200,10 @@ def test_a_stale_fact_floors_its_gate_through_the_real_policy(
     old: Rec = {"as_of": "2020-01-01T00:00:00Z", "waypoints": ["W1"], "gate": "reachable"}
     facts = _facts_file(tmp_path, {"md0_who": old})
     argv = ["--state", str(_home(tmp_path)), "--certify", "W1", "W2", "--root", str(tmp_path)]
-    assert cli.main([*argv, "--facts", str(facts)]) == cli.EXIT_FAILED
+    That(cli.main([*argv, "--facts", str(facts)])).equals(cli.EXIT_FAILED)
     w1, w2 = (_verdict(ln) for ln in capsys.readouterr().out.splitlines())
-    assert (w1["level"], w2["level"]) == ("constructible", "coverable")
-    assert "md0_who" in json.dumps(w1["residue"])
+    That((w1["level"], w2["level"])).equals(("constructible", "coverable"))
+    Having(json.dumps(w1["residue"])).contains("md0_who")
 
 
 def test_an_unreadable_fact_floors_its_gate_and_a_bad_facts_file_is_not_certified(
@@ -215,11 +213,11 @@ def test_an_unreadable_fact_floors_its_gate_and_a_bad_facts_file_is_not_certifie
     unreadable: Rec = {"unreadable": True, "waypoints": ["W1"]}
     facts = _facts_file(tmp_path, {"f": unreadable})
     argv = ["--state", str(_home(tmp_path)), "--certify", "W1", "--root", str(tmp_path)]
-    assert cli.main([*argv, "--facts", str(facts)]) == cli.EXIT_FAILED
-    assert _verdict(capsys.readouterr().out)["level"] == "reachable"
+    That(cli.main([*argv, "--facts", str(facts)])).equals(cli.EXIT_FAILED)
+    That(_verdict(capsys.readouterr().out)["level"]).equals("reachable")
     facts.write_text("[1]", encoding="utf-8")
-    assert cli.main([*argv, "--facts", str(facts)]) == cli.EXIT_REFUSED
-    assert cli.main([*argv, "--facts", str(tmp_path / "absent.json")]) == cli.EXIT_REFUSED
+    That(cli.main([*argv, "--facts", str(facts)])).equals(cli.EXIT_REFUSED)
+    That(cli.main([*argv, "--facts", str(tmp_path / "absent.json")])).equals(cli.EXIT_REFUSED)
 
 
 @pytest.mark.parametrize(
@@ -237,13 +235,13 @@ def test_an_unreadable_fact_floors_its_gate_and_a_bad_facts_file_is_not_certifie
 )
 def test_an_undefined_or_malformed_result_yields_no_verdicts(doc: object) -> None:
     """Anything but a list under result[0].expressions[0].value is no verdict at all."""
-    assert not opa_eval.verdicts_in(doc)
+    holds(not opa_eval.verdicts_in(doc))
 
 
 def test_a_result_keeps_only_object_verdicts() -> None:
     """The list is read in order, and a non-object entry is dropped rather than trusted."""
     doc = {"result": [{"expressions": [{"value": [{"ref": "a"}, 1, {"ref": "b"}]}]}]}
-    assert opa_eval.verdicts_in(doc) == [{"ref": "a"}, {"ref": "b"}]
+    That(opa_eval.verdicts_in(doc)).equals([{"ref": "a"}, {"ref": "b"}])
 
 
 def test_no_opa_is_unavailable_never_clean(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -267,7 +265,7 @@ def test_an_opa_that_is_not_the_pin_is_refused(tmp_path: Path, body: str) -> Non
 def test_the_pinned_opa_named_by_the_environment_is_used(tmp_path: Path) -> None:
     """OPA_BIN wins over PATH, and the pin is read from `opa version`'s own Version line."""
     fake = _fake_opa(tmp_path, f"echo 'Version: {opa_eval.PINNED}'")
-    assert opa_eval.resolve({opa_eval.OPA_ENV: fake}) == fake
+    That(opa_eval.resolve({opa_eval.OPA_ENV: fake})).equals(fake)
 
 
 def test_a_failing_eval_raises_with_its_account(tmp_path: Path) -> None:
@@ -288,24 +286,21 @@ def test_certify_prints_one_runtime_valid_verdict_and_exits_ok(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The real policy under the pinned opa: a fully declared waypoint is runtime-valid."""
-    assert _certify(_home(tmp_path), tmp_path, "W1") == cli.EXIT_OK
+    That(_certify(_home(tmp_path), tmp_path, "W1")).equals(cli.EXIT_OK)
     (line,) = capsys.readouterr().out.splitlines()
-    assert _verdict(line) == {
-        "level": "coverable",
-        "ref": f"{_REPO}:W1",
-        "reference_arm": "host:luthen",
-        "residue": [],
-    }
+    That(_verdict(line)).equals(
+        {"level": "coverable", "ref": f"{_REPO}:W1", "reference_arm": "host:luthen", "residue": []}
+    )
 
 
 def test_certify_exits_failed_when_any_verdict_carries_residue(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """An unbounded population stops W5 at observable, so the set is not all runtime-valid."""
-    assert _certify(_home(tmp_path), tmp_path, "W1", "W5") == cli.EXIT_FAILED
+    That(_certify(_home(tmp_path), tmp_path, "W1", "W5")).equals(cli.EXIT_FAILED)
     got = capsys.readouterr()
-    assert [_verdict(ln)["level"] for ln in got.out.splitlines()] == ["coverable", "observable"]
-    assert "1 runtime-valid, 1 residue" in got.err
+    That([_verdict(ln)["level"] for ln in got.out.splitlines()]).equals(["coverable", "observable"])
+    Having(got.err).contains("1 runtime-valid, 1 residue")
 
 
 def test_certify_refuses_when_nothing_could_be_judged(
@@ -313,9 +308,9 @@ def test_certify_refuses_when_nothing_could_be_judged(
 ) -> None:
     """A symbol not live here, or no pinned opa, is exit 2 and prints no verdict."""
     path = _home(tmp_path)
-    assert _certify(path, tmp_path, "W3") == cli.EXIT_REFUSED
+    That(_certify(path, tmp_path, "W3")).equals(cli.EXIT_REFUSED)
     monkeypatch.setenv(opa_eval.OPA_ENV, str(tmp_path / "absent"))
-    assert _certify(path, tmp_path, "W1") == cli.EXIT_REFUSED
+    That(_certify(path, tmp_path, "W1")).equals(cli.EXIT_REFUSED)
     got = capsys.readouterr()
     refusals = [ln for ln in got.err.splitlines() if ln.startswith("not certified: ")]
-    assert (got.out, len(refusals)) == ("", len(("W3", "no opa")))
+    That((got.out, len(refusals))).equals(("", len(("W3", "no opa"))))

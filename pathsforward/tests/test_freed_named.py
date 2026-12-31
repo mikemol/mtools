@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -49,16 +51,16 @@ def test_the_freed_card_is_named_before_the_blocker_changes_and_the_rest_of_the_
     queue = tmp_path / ".claude" / "paths-forward.json"
     argv = ["--state", str(queue), "--root", str(tmp_path), "--tick-open", "tester"]
     _write(queue, _card("W1", "blocked", ["W2"]), _card("W2", "working"))
-    assert cli.main(argv) == cli.EXIT_OK
+    That(cli.main(argv)).equals(cli.EXIT_OK)
     capsys.readouterr()
-    assert cli.main(["--state", str(queue), "--unlock", "tester"]) == cli.EXIT_OK
+    That(cli.main(["--state", str(queue), "--unlock", "tester"])).equals(cli.EXIT_OK)
     _write(queue, _card("W1", "blocked", ["W2"]), _card("W2", "done"))
-    assert cli.main(argv) == cli.EXIT_OK
+    That(cli.main(argv)).equals(cli.EXIT_OK)
     out = capsys.readouterr().out
     freed = out.index("UNBLOCKED W1")
-    assert freed < out.index("BLOCKER W1 <- W2 working -> done")
-    assert freed < out.index("bumped ")
-    assert freed < out.index("tick open as tester")
+    holds(freed < out.index("BLOCKER W1 <- W2 working -> done"))
+    holds(freed < out.index("bumped "))
+    holds(freed < out.index("tick open as tester"))
 
 
 def test_a_queue_that_frees_nothing_opens_as_before(
@@ -68,7 +70,7 @@ def test_a_queue_that_frees_nothing_opens_as_before(
     queue = tmp_path / ".claude" / "paths-forward.json"
     _write(queue, _card("W1", "blocked", ["W2"]), _card("W2", "working"))
     argv = ["--state", str(queue), "--root", str(tmp_path), "--tick-open", "tester"]
-    assert cli.main(argv) == cli.EXIT_OK
+    That(cli.main(argv)).equals(cli.EXIT_OK)
     out = capsys.readouterr().out
-    assert "UNBLOCKED" not in out
-    assert "tick open as tester" in out
+    Having(out).lacks("UNBLOCKED")
+    Having(out).contains("tick open as tester")

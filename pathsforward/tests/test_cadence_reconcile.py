@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That
+
 from mikemol.pathsforward import cli, ops
 
 if TYPE_CHECKING:
@@ -62,10 +64,10 @@ def test_a_roll_prints_the_reconcilers_plan_dry(
         return [PLAN]
 
     monkeypatch.setattr(cli, "RECONCILE", plan)
-    assert _roll(_queue(tmp_path)) == cli.EXIT_OK
+    That(_roll(_queue(tmp_path))).equals(cli.EXIT_OK)
     out = capsys.readouterr().out
-    assert PLAN in out
-    assert asked == [False]
+    Having(out).contains(PLAN)
+    That(asked).equals([False])
 
 
 def test_a_reconciler_that_cannot_read_the_gate_names_every_working_card_it_left_undecided(
@@ -78,7 +80,7 @@ def test_a_reconciler_that_cannot_read_the_gate_names_every_working_card_it_left
         raise ops.RefusedError(message)
 
     monkeypatch.setattr(cli, "RECONCILE", refuse)
-    assert _roll(_queue(tmp_path)) == cli.EXIT_OK
+    That(_roll(_queue(tmp_path))).equals(cli.EXIT_OK)
     out = capsys.readouterr().out
-    assert "reconcile: cannot decide W1, W2 (the live-commit map could not be read" in out
-    assert "rolled: tester keeps the lock" in out
+    Having(out).contains("reconcile: cannot decide W1, W2 (the live-commit map could not be read")
+    Having(out).contains("rolled: tester keeps the lock")

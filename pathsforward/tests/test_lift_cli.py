@@ -14,6 +14,7 @@ import base64
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That
 from mikemol.procrun.proc import capture
 
 from mikemol.pathsforward import cli, lift, opa_eval
@@ -60,7 +61,7 @@ def _sign(card: str, secret: bytes, public: bytes) -> str:
     key = json.dumps(private)
     query = f"io.jwt.encode_sign_raw({json.dumps(header)}, {json.dumps(body)}, {json.dumps(key)})"
     done = capture([opa_eval.resolve(), "eval", "--format", "raw", query])
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     return done.stdout.strip()
 
 
@@ -109,10 +110,10 @@ def test_a_valid_ruling_lifts_the_held_row_from_the_command_line(
     path = _state(tmp_path)
     before = _row(path, "W2")
     jws = _sign("W1", _SECRET_ONE, _PUBLIC_ONE)
-    assert _lift(path, jws, "--jwk", str(_jwk_file(tmp_path, _PUBLIC_ONE))) == _OK
-    assert "LIFTED W1" in capsys.readouterr().out
-    assert _row(path, "W1")["status"] == "done"
-    assert _row(path, "W2") == before
+    That(_lift(path, jws, "--jwk", str(_jwk_file(tmp_path, _PUBLIC_ONE)))).equals(_OK)
+    Having(capsys.readouterr().out).contains("LIFTED W1")
+    That(_row(path, "W1")["status"]).equals("done")
+    That(_row(path, "W2")).equals(before)
 
 
 def test_a_ruling_signed_by_another_key_is_refused_and_the_queue_is_unchanged(
@@ -122,9 +123,9 @@ def test_a_ruling_signed_by_another_key_is_refused_and_the_queue_is_unchanged(
     path = _state(tmp_path)
     saved = path.read_bytes()
     jws = _sign("W1", _SECRET_TWO, _PUBLIC_TWO)
-    assert _lift(path, jws, "--jwk", str(_jwk_file(tmp_path, _PUBLIC_ONE))) == _REFUSED
-    assert "does not verify" in capsys.readouterr().err
-    assert path.read_bytes() == saved
+    That(_lift(path, jws, "--jwk", str(_jwk_file(tmp_path, _PUBLIC_ONE)))).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("does not verify")
+    That(path.read_bytes()).equals(saved)
 
 
 def test_a_row_that_is_not_held_is_refused_even_under_a_valid_signature(
@@ -134,9 +135,9 @@ def test_a_row_that_is_not_held_is_refused_even_under_a_valid_signature(
     path = _state(tmp_path)
     saved = path.read_bytes()
     jws = _sign("W2", _SECRET_ONE, _PUBLIC_ONE)
-    assert _lift(path, jws, "--jwk", str(_jwk_file(tmp_path, _PUBLIC_ONE))) == _REFUSED
-    assert "is not held on the operator" in capsys.readouterr().err
-    assert path.read_bytes() == saved
+    That(_lift(path, jws, "--jwk", str(_jwk_file(tmp_path, _PUBLIC_ONE)))).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("is not held on the operator")
+    That(path.read_bytes()).equals(saved)
 
 
 def test_a_missing_key_a_key_that_is_not_a_file_and_an_opa_that_cannot_run_are_refusals(
@@ -146,14 +147,14 @@ def test_a_missing_key_a_key_that_is_not_a_file_and_an_opa_that_cannot_run_are_r
     path = _state(tmp_path)
     saved = path.read_bytes()
     jws = _sign("W1", _SECRET_ONE, _PUBLIC_ONE)
-    assert _lift(path, jws) == _REFUSED
-    assert "needs --jwk" in capsys.readouterr().err
-    assert _lift(path, jws, "--jwk", str(tmp_path)) == _REFUSED
-    assert "not a regular file" in capsys.readouterr().err
+    That(_lift(path, jws)).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("needs --jwk")
+    That(_lift(path, jws, "--jwk", str(tmp_path))).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("not a regular file")
     monkeypatch.setenv(opa_eval.OPA_ENV, str(tmp_path / "no-opa"))
-    assert _lift(path, jws, "--jwk", str(_jwk_file(tmp_path, _PUBLIC_ONE))) == _REFUSED
-    assert "opa not found" in capsys.readouterr().err
-    assert path.read_bytes() == saved
+    That(_lift(path, jws, "--jwk", str(_jwk_file(tmp_path, _PUBLIC_ONE)))).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("opa not found")
+    That(path.read_bytes()).equals(saved)
 
 
 def test_jwk_without_lift_and_lift_with_a_stray_flag_are_refused(
@@ -163,8 +164,8 @@ def test_jwk_without_lift_and_lift_with_a_stray_flag_are_refused(
     path = _state(tmp_path)
     jws = _sign("W1", _SECRET_ONE, _PUBLIC_ONE)
     key = str(_jwk_file(tmp_path, _PUBLIC_ONE))
-    assert _lift(path, jws, "--jwk", key, "--weight", "1") == _REFUSED
-    assert "does not apply to --lift" in capsys.readouterr().err
+    That(_lift(path, jws, "--jwk", key, "--weight", "1")).equals(_REFUSED)
+    Having(capsys.readouterr().err).contains("does not apply to --lift")
 
 
 def _status_lines(tmp_path: Path) -> list[str]:
@@ -178,13 +179,13 @@ def test_a_lift_ledgers_its_status_change_as_the_operators_and_a_plain_edit_does
     """W1790 (nemik:W770): `actor=operator` follows a verified lift, and no other status line."""
     path = _state(tmp_path)
     jws = _sign("W1", _SECRET_ONE, _PUBLIC_ONE)
-    assert _lift(path, jws, "--jwk", str(_jwk_file(tmp_path, _PUBLIC_ONE))) == _OK
+    That(_lift(path, jws, "--jwk", str(_jwk_file(tmp_path, _PUBLIC_ONE)))).equals(_OK)
     [lifted] = _status_lines(tmp_path)
-    assert " W1 " in lifted
-    assert "actor=operator" in lifted
+    Having(lifted).contains(" W1 ")
+    Having(lifted).contains("actor=operator")
     plain = ["--state", str(path), "--update", "W2", "--status", "blocked"]
     held = ["--blocked-on", "operator: act y", "--blocked-kind", "human"]
-    assert cli.main([*plain, *held]) == _OK
+    That(cli.main([*plain, *held])).equals(_OK)
     last = _status_lines(tmp_path)[-1]
-    assert " W2 " in last
-    assert "actor=" not in last
+    Having(last).contains(" W2 ")
+    Having(last).lacks("actor=")

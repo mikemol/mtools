@@ -12,6 +12,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That
+
 from mikemol.pathsforward import advice, cli
 
 if TYPE_CHECKING:
@@ -58,17 +60,14 @@ def test_one_command_rejects_every_open_row_of_the_tool_and_rule(
 ) -> None:
     """W1 and W2 are rejected with the reason; another rule and another tool are untouched."""
     path = _queue(tmp_path)
-    assert _run(path, _TOOL, _RULE, "they wait on W9's sweep") == 0
-    assert "rejected 2 piece(s)" in capsys.readouterr().out
+    That(_run(path, _TOOL, _RULE, "they wait on W9's sweep")).equals(0)
+    Having(capsys.readouterr().out).contains("rejected 2 piece(s)")
     status = {str(r["subject"]): r["status"] for r in _rows(path)}
-    assert status == {
-        "W1": advice.REJECTED,
-        "W2": advice.REJECTED,
-        "W3": advice.OPEN,
-        "W4": advice.OPEN,
-    }
+    That(status).equals(
+        {"W1": advice.REJECTED, "W2": advice.REJECTED, "W3": advice.OPEN, "W4": advice.OPEN}
+    )
     reasons = {r["reason"] for r in _rows(path) if r["status"] == advice.REJECTED}
-    assert reasons == {"they wait on W9's sweep"}
+    That(reasons).equals({"they wait on W9's sweep"})
 
 
 def test_an_empty_reason_or_nothing_open_is_refused_and_changes_nothing(
@@ -77,16 +76,16 @@ def test_an_empty_reason_or_nothing_open_is_refused_and_changes_nothing(
     """The file is byte-identical after a blank reason and after a selector with no open row."""
     path = _queue(tmp_path)
     before = path.read_bytes()
-    assert _run(path, _TOOL, _RULE, "   ") == _REFUSED
-    assert _run(path, "nosuchtool", "no-such-rule", "reason") == _REFUSED
-    assert path.read_bytes() == before
-    assert "needs a reason" in capsys.readouterr().err
+    That(_run(path, _TOOL, _RULE, "   ")).equals(_REFUSED)
+    That(_run(path, "nosuchtool", "no-such-rule", "reason")).equals(_REFUSED)
+    That(path.read_bytes()).equals(before)
+    Having(capsys.readouterr().err).contains("needs a reason")
 
 
 def test_a_second_rejection_of_the_same_selector_finds_nothing_open(tmp_path: Path) -> None:
     """Rejecting twice is refused the second time: the rows are already rejected, not open."""
     path = _queue(tmp_path)
-    assert _run(path, _TOOL, _RULE, "first") == 0
-    assert _run(path, _TOOL, _RULE, "second") == _REFUSED
+    That(_run(path, _TOOL, _RULE, "first")).equals(0)
+    That(_run(path, _TOOL, _RULE, "second")).equals(_REFUSED)
     reasons = {r["reason"] for r in _rows(path) if r["status"] == advice.REJECTED}
-    assert reasons == {"first"}
+    That(reasons).equals({"first"})

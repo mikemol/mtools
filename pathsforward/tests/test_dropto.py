@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -60,11 +62,11 @@ def test_a_dry_run_names_each_repoint_and_drops_nothing(
     """W3 waits on W1: the line says WOULD REPOINT onto W2, and W1 is still in the file."""
     path = _file(tmp_path, _card("W1", enables=["W9"]), _card("W2"), _blocked("W3", ["W1"]))
     argv = ["--state", str(path), _DROP, "W1", "duplicate of W2", "--on", "W2"]
-    assert cli.main(argv) == 0
+    That(cli.main(argv)).equals(0)
     out = capsys.readouterr().out
-    assert "WOULD REPOINT W3 blocked_on: W1 -> W2" in out
-    assert "WOULD DROP W1 onto W2" in out
-    assert "W1" in _cards(path)
+    Having(out).contains("WOULD REPOINT W3 blocked_on: W1 -> W2")
+    Having(out).contains("WOULD DROP W1 onto W2")
+    Having(_cards(path)).contains("W1")
 
 
 def test_write_repoints_both_lists_and_drops_the_card(tmp_path: Path) -> None:
@@ -77,20 +79,20 @@ def test_write_repoints_both_lists_and_drops_the_card(tmp_path: Path) -> None:
         _card("W4", enables=["W1", "W5"]),
     )
     argv = ["--state", str(path), _DROP, "W1", "duplicate of W2", "--on", "W2", "--write"]
-    assert cli.main(argv) == 0
+    That(cli.main(argv)).equals(0)
     cards = _cards(path)
-    assert "W1" not in cards
-    assert cards["W3"]["blocked_on"] == ["W2", "W9"]
-    assert cards["W4"]["enables"] == ["W2", "W5"]
-    assert cards["W2"]["enables"] == []
+    Having(cards).lacks("W1")
+    That(cards["W3"]["blocked_on"]).equals(["W2", "W9"])
+    That(cards["W4"]["enables"]).equals(["W2", "W5"])
+    That(cards["W2"]["enables"]).equals([])
 
 
 def test_a_survivor_already_named_is_not_listed_twice(tmp_path: Path) -> None:
     """W3 waits on both: after the drop it waits on W2 once."""
     path = _file(tmp_path, _card("W1"), _card("W2"), _blocked("W3", ["W1", "W2"]))
     argv = ["--state", str(path), _DROP, "W1", "duplicate of W2", "--on", "W2", "--write"]
-    assert cli.main(argv) == 0
-    assert _cards(path)["W3"]["blocked_on"] == ["W2"]
+    That(cli.main(argv)).equals(0)
+    That(_cards(path)["W3"]["blocked_on"]).equals(["W2"])
 
 
 def test_a_survivor_that_is_dropped_closed_or_absent_is_refused(tmp_path: Path) -> None:
@@ -99,15 +101,15 @@ def test_a_survivor_that_is_dropped_closed_or_absent_is_refused(tmp_path: Path) 
     before = path.read_text(encoding="utf-8")
     for survivor in ("W1", "W2", "W9"):
         argv = ["--state", str(path), _DROP, "W1", "dup", "--on", survivor, "--write"]
-        assert cli.main(argv) == _REFUSED
-    assert path.read_text(encoding="utf-8") == before
+        That(cli.main(argv)).equals(_REFUSED)
+    That(path.read_text(encoding="utf-8")).equals(before)
 
 
 def test_write_without_a_survivor_is_refused(tmp_path: Path) -> None:
     """A plain drop is already written, so --write there would be accepted in silence."""
     path = _file(tmp_path, _card("W1"))
-    assert cli.main(["--state", str(path), _DROP, "W1", "reason", "--write"]) == _REFUSED
-    assert "W1" in _cards(path)
+    That(cli.main(["--state", str(path), _DROP, "W1", "reason", "--write"])).equals(_REFUSED)
+    Having(_cards(path)).contains("W1")
 
 
 def test_a_plain_drop_takes_the_card_out_of_blocked_on_and_readies_what_it_alone_held(
@@ -117,13 +119,13 @@ def test_a_plain_drop_takes_the_card_out_of_blocked_on_and_readies_what_it_alone
     path = _file(
         tmp_path, _card("W1"), _blocked("W3", ["W1"]), _blocked("W4", ["W1", "W9"]), _card("W9")
     )
-    assert cli.main(["--state", str(path), _DROP, "W1", "gone"]) == 0
+    That(cli.main(["--state", str(path), _DROP, "W1", "gone"])).equals(0)
     cards = _cards(path)
-    assert "W1" not in cards
-    assert (cards["W3"]["blocked_on"], cards["W3"]["status"]) == ([], "ready")
-    assert cards["W3"]["blocked_kind"] is None
-    assert (cards["W4"]["blocked_on"], cards["W4"]["status"]) == (["W9"], "blocked")
-    assert "W1 removed from the blocked_on of W3, W4" in capsys.readouterr().out
+    Having(cards).lacks("W1")
+    That((cards["W3"]["blocked_on"], cards["W3"]["status"])).equals(([], "ready"))
+    That(cards["W3"]["blocked_kind"]).is_same(None)
+    That((cards["W4"]["blocked_on"], cards["W4"]["status"])).equals((["W9"], "blocked"))
+    Having(capsys.readouterr().out).contains("W1 removed from the blocked_on of W3, W4")
 
 
 def _lease(waypoint: str, tag: str) -> Rec:
@@ -153,13 +155,13 @@ def test_a_drop_releases_the_leases_the_card_held_and_no_other_cards(tmp_path: P
         _lease("W2", "file:c.py!w"),
     ]
     path.write_text(json.dumps(doc), encoding="utf-8")
-    assert _held(path) == ["W1", "W1", "W2"]
-    assert cli.main(["--state", str(path), _DROP, "W1", "gone"]) == 0
-    assert _held(path) == ["W2"]
+    That(_held(path)).equals(["W1", "W1", "W2"])
+    That(cli.main(["--state", str(path), _DROP, "W1", "gone"])).equals(0)
+    That(_held(path)).equals(["W2"])
 
 
 def test_a_plain_drop_leaves_the_enables_edges_alone(tmp_path: Path) -> None:
     """Only blocked_on is released: a card the dropped one enabled keeps its own edge list."""
     path = _file(tmp_path, _card("W1"), _card("W2", enables=["W1"]))
-    assert cli.main(["--state", str(path), _DROP, "W1", "gone"]) == 0
-    assert _cards(path)["W2"]["enables"] == ["W1"]
+    That(cli.main(["--state", str(path), _DROP, "W1", "gone"])).equals(0)
+    That(_cards(path)["W2"]["enables"]).equals(["W1"])

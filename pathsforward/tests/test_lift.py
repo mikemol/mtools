@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, holds
 from mikemol.procrun.proc import capture
 
 from mikemol.pathsforward import lift, opa_eval, ops
@@ -66,9 +67,9 @@ def _sign(signing: str, secret: bytes, public: bytes) -> str:
     key = json.dumps(private)
     query = f"io.jwt.encode_sign_raw({json.dumps(header)}, {json.dumps(body)}, {json.dumps(key)})"
     done = capture([_opa(), "eval", "--format", "raw", query])
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     jws = done.stdout.strip()
-    assert jws.rsplit(".", 1)[0] == signing
+    That(jws.rsplit(".", 1)[0]).equals(signing)
     return jws
 
 
@@ -123,11 +124,11 @@ def test_a_valid_ruling_lifts_exactly_the_named_held_row_and_records_it() -> Non
     """W1 goes done with the ruling in its evidence; W2, W3 and W4 are untouched."""
     state = _state()
     others = copy.deepcopy([w for w in state.waypoints if w["symbol"] != "W1"])
-    assert _lift(state, _ruling()) == "W1"
+    That(_lift(state, _ruling())).equals("W1")
     row = ops.find(state, "W1")
-    assert row["status"] == "done"
-    assert f"operator ruling {_TIME} (signature verified): Close it" in str(row["evidence"])
-    assert [w for w in state.waypoints if w["symbol"] != "W1"] == others
+    That(row["status"]).equals("done")
+    Having(str(row["evidence"])).contains(f"operator ruling {_TIME} (signature verified): Close it")
+    That([w for w in state.waypoints if w["symbol"] != "W1"]).equals(others)
 
 
 def test_a_ruling_can_reblock_the_row_on_a_named_card_as_an_agent_block() -> None:
@@ -135,7 +136,9 @@ def test_a_ruling_can_reblock_the_row_on_a_named_card_as_an_agent_block() -> Non
     state = _state()
     _lift(state, _ruling("W3", "blocked", ("W2",)))
     row = ops.find(state, "W3")
-    assert (row["status"], row["blocked_on"], row["blocked_kind"]) == ("blocked", ["W2"], "agent")
+    That((row["status"], row["blocked_on"], row["blocked_kind"])).equals(
+        ("blocked", ["W2"], "agent")
+    )
 
 
 def test_a_signature_cannot_be_moved_to_another_card_or_another_outcome() -> None:
@@ -149,7 +152,7 @@ def test_a_signature_cannot_be_moved_to_another_card_or_another_outcome() -> Non
         forged = f"{header}.{_b64(json.dumps(edited, sort_keys=True).encode())}.{signature}"
         with pytest.raises(RefusedError, match="does not verify"):
             _lift(state, forged)
-    assert state.waypoints == before
+    That(state.waypoints).equals(before)
 
 
 def test_a_ruling_signed_by_another_key_or_with_no_signature_is_refused() -> None:
@@ -161,7 +164,7 @@ def test_a_ruling_signed_by_another_key_or_with_no_signature_is_refused() -> Non
     for token in (stranger, f"{signing}.", f"{signing}.{_b64(bytes(64))}"):
         with pytest.raises(RefusedError, match=r"does not verify|three parts"):
             _lift(state, token)
-    assert state.waypoints == before
+    That(state.waypoints).equals(before)
 
 
 def test_a_valid_ruling_cannot_lift_a_row_that_is_not_held() -> None:
@@ -173,7 +176,7 @@ def test_a_valid_ruling_cannot_lift_a_row_that_is_not_held() -> None:
             _lift(state, _ruling(card))
     with pytest.raises(RefusedError, match="W9"):
         _lift(state, _ruling("W9"))
-    assert state.waypoints == before
+    That(state.waypoints).equals(before)
 
 
 def test_a_ruling_lifts_a_row_once_even_if_it_is_held_again() -> None:
@@ -222,16 +225,16 @@ def test_the_payload_must_have_the_right_types_outcome_and_blocked_on() -> None:
         with pytest.raises(RefusedError, match=fragment):
             lift.payload_of(token)
     ok = f"{_b64(lift.HEADER.encode())}.{_b64(json.dumps(base).encode())}.x"
-    assert lift.payload_of(ok) == base
+    holds(lift.payload_of(ok) == base)
 
 
 def test_the_signing_input_is_canonical_and_reads_back_as_the_same_payload() -> None:
     """Sorted keys, no spaces: one ruling, one byte string; and payload_of reads it back."""
     signing = lift.signing_input("W1", "Close it", _TIME, "blocked", ("W2", "W3"))
     header, body = signing.split(".")
-    assert _unb64(header) == lift.HEADER
-    assert _unb64(body) == (
+    That(_unb64(header)).equals(lift.HEADER)
+    That(_unb64(body)).equals(
         '{"blocked_on":["W2","W3"],"card":"W1","ruling":"Close it",'
         f'"time":"{_TIME}","to":"blocked"}}'
     )
-    assert lift.payload_of(f"{signing}.x")["blocked_on"] == ["W2", "W3"]
+    That(lift.payload_of(f"{signing}.x")["blocked_on"]).equals(["W2", "W3"])

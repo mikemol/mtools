@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pathsforward import cli
 
@@ -26,6 +27,6 @@ def test_tick_open_prints_the_landing_lines_and_names_the_tip_file(
     root = tmp_path / "myrepo"
     doc: dict[str, object] = {"counter": 0, "waypoints": [], "project_root": str(root)}
     state.write_text(json.dumps(doc), encoding="utf-8")
-    assert cli.main(["--state", str(state), "--tick-open", "tester"]) == 0
-    assert "landings: a canned line" in capsys.readouterr().out
-    assert asked == [(root, root / ".git" / "mtools" / "branch.tip")]
+    That(cli.main(["--state", str(state), "--tick-open", "tester"])).equals(0)
+    Having(capsys.readouterr().out).contains("landings: a canned line")
+    That(asked).equals([(root, root / ".git" / "mtools" / "branch.tip")])

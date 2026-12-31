@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -66,31 +68,31 @@ def _holder(path: Path) -> str:
 def test_a_roll_with_ready_cards_and_no_named_block_is_allowed(tmp_path: Path) -> None:
     """The refusal exists to stop a stop; a roll is a boundary, so it needs no block."""
     path = _state(tmp_path)
-    assert _roll(path) == _OK
+    That(_roll(path)).equals(_OK)
 
 
 def test_the_same_state_still_refuses_a_close(tmp_path: Path) -> None:
     """--tick-close keeps today's refusal while ready cards exist, so the verb split is real."""
     path = _state(tmp_path)
-    assert _run(path, "--lock", _HOLDER) == _OK
+    That(_run(path, "--lock", _HOLDER)).equals(_OK)
     closed = _run(path, "--tick-close", _HOLDER, "W1", "advanced", "unblock", "the note")
-    assert closed == _REFUSED
+    That(closed).equals(_REFUSED)
 
 
 def test_a_roll_writes_its_ledger_line_with_how_many_cards_it_advanced(tmp_path: Path) -> None:
     """A roll that advanced nothing says `advanced 0`, so rolling cannot hide a stalled session."""
     path = _state(tmp_path)
-    assert _roll(path) == _OK
+    That(_roll(path)).equals(_OK)
     ledger = (tmp_path / ".claude" / "paths-forward.ledger").read_text(encoding="utf-8")
-    assert "the note" in ledger
-    assert "[rolled; advanced 0]" in ledger
+    Having(ledger).contains("the note")
+    Having(ledger).contains("[rolled; advanced 0]")
 
 
 def test_a_roll_keeps_the_lock_for_the_same_holder(tmp_path: Path) -> None:
     """The next tick has begun when the roll returns, so the lock is still held, by the roller."""
     path = _state(tmp_path)
-    assert _roll(path) == _OK
-    assert _holder(path) == _HOLDER
+    That(_roll(path)).equals(_OK)
+    That(_holder(path)).equals(_HOLDER)
 
 
 def test_a_roll_while_another_holder_has_the_lock_is_refused_and_writes_nothing(
@@ -98,7 +100,7 @@ def test_a_roll_while_another_holder_has_the_lock_is_refused_and_writes_nothing(
 ) -> None:
     """Only the holder rolls its tick: a live foreign lock refuses it before any ledger line."""
     path = _state(tmp_path)
-    assert _run(path, "--lock", _OTHER) == _OK
-    assert _roll(path) == _LOCKED
-    assert _holder(path) == _OTHER
-    assert not (tmp_path / ".claude" / "paths-forward.ledger").exists()
+    That(_run(path, "--lock", _OTHER)).equals(_OK)
+    That(_roll(path)).equals(_LOCKED)
+    That(_holder(path)).equals(_OTHER)
+    holds(not (tmp_path / ".claude" / "paths-forward.ledger").exists())

@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, needed
+
 from mikemol.pathsforward import cli, foreign
 
 if TYPE_CHECKING:
@@ -109,32 +111,33 @@ def test_a_landed_foreign_blocker_frees_the_card_and_an_open_one_is_named(
 ) -> None:
     """B's card on a done A:W1 or a residue A:W3 goes ready; one on an open A:W2 stays, named."""
     _, b = _two_repos(tmp_path)
-    assert _prune(b, tmp_path) == cli.EXIT_OK
+    That(_prune(b, tmp_path)).equals(cli.EXIT_OK)
     cards = _cards(b)
     out = capsys.readouterr().out
-    assert (cards["W1"]["status"], cards["W1"]["blocked_on"]) == ("ready", [])
-    assert (cards["W3"]["status"], cards["W3"]["blocked_kind"]) == ("ready", None)
-    assert (cards["W2"]["status"], cards["W2"]["blocked_on"]) == ("blocked", ["A:W2"])
-    assert "UNBLOCKED W1" in out
-    assert "KEPT W2 blocked on A:W2: W2 is ready" in out
+    That((cards["W1"]["status"], cards["W1"]["blocked_on"])).equals(("ready", []))
+    That((cards["W3"]["status"], cards["W3"]["blocked_kind"])).equals(("ready", None))
+    That((cards["W2"]["status"], cards["W2"]["blocked_on"])).equals(("blocked", ["A:W2"]))
+    Having(out).contains("UNBLOCKED W1")
+    Having(out).contains("KEPT W2 blocked on A:W2: W2 is ready")
 
 
 def test_a_shrinking_list_restarts_ticks_and_stays_blocked(tmp_path: Path) -> None:
     """A card blocked on a landed and an open foreign symbol keeps the open one, ticks reset."""
     _, b = _two_repos(tmp_path)
-    assert _prune(b, tmp_path) == cli.EXIT_OK
+    That(_prune(b, tmp_path)).equals(cli.EXIT_OK)
     card = _cards(b)["W4"]
-    assert (card["status"], card["blocked_on"], card["ticks_blocked"]) == ("blocked", ["A:W2"], 0)
+    That((card["status"], card["blocked_on"], card["ticks_blocked"])).equals(
+        ("blocked", ["A:W2"], 0)
+    )
 
 
 def test_the_peer_queue_is_not_written(tmp_path: Path) -> None:
     """Reading A's queue leaves its bytes, and any lock sidecar, untouched."""
     a, b = _two_repos(tmp_path)
     before = a.read_bytes()
-    assert _prune(b, tmp_path) == cli.EXIT_OK
-    assert (a.read_bytes(), sorted(p.name for p in a.parent.iterdir())) == (
-        before,
-        ["paths-forward.json"],
+    That(_prune(b, tmp_path)).equals(cli.EXIT_OK)
+    That((a.read_bytes(), sorted(p.name for p in a.parent.iterdir()))).equals(
+        (before, ["paths-forward.json"])
     )
 
 
@@ -147,15 +150,15 @@ def test_every_unresolvable_foreign_blocker_is_kept_and_named(
     _queue(tmp_path, "A", [_wp("W1", "done")])
     refs = ["nope:W1", "bad:W1", "A:W9", "../x:W1", "a/../b:W1", "a/b:W1"]
     b = _queue(tmp_path, "B", [_wp("W1", on=refs)])
-    assert _prune(b, tmp_path) == cli.EXIT_OK
+    That(_prune(b, tmp_path)).equals(cli.EXIT_OK)
     out = capsys.readouterr().out.splitlines()
-    assert _cards(b)["W1"]["blocked_on"] == refs
-    assert len(out) == len(refs)
-    assert "has no queue file" in out[0]
-    assert "unreadable" in out[1]
-    assert "A:W9: W9 is not in" in out[2]
-    assert all("refused" in line for line in out[3:5])
-    assert "has no queue file" in out[5]
+    That(_cards(b)["W1"]["blocked_on"]).equals(refs)
+    That(len(out)).equals(len(refs))
+    Having(out[0]).contains("has no queue file")
+    Having(out[1]).contains("unreadable")
+    Having(out[2]).contains("A:W9: W9 is not in")
+    needed(all("refused" in line for line in out[3:5]))
+    Having(out[5]).contains("has no queue file")
 
 
 def test_a_linked_repo_is_refused_as_data(tmp_path: Path) -> None:
@@ -163,11 +166,11 @@ def test_a_linked_repo_is_refused_as_data(tmp_path: Path) -> None:
     real = tmp_path / "real"
     real.mkdir()
     ok, why = foreign.landed(tmp_path, "gone", "W1")
-    assert (ok, "no queue file" in why) == (False, True)
+    That((ok, "no queue file" in why)).equals((False, True))
     link = tmp_path / "L"
     link.symlink_to(real)
     ok, why = foreign.landed(tmp_path, "L", "W1")
-    assert (ok, "link" in why) == (False, True)
+    That((ok, "link" in why)).equals((False, True))
 
 
 def test_with_no_foreign_blocker_nothing_changes(
@@ -176,11 +179,11 @@ def test_with_no_foreign_blocker_nothing_changes(
     """A queue with only local blockers prunes as before, prints no KEPT line, ignores --root."""
     waypoints = [_wp("W1", "done"), _wp("W2", on=["W1"]), _wp("W3", on=["operator"])]
     one = _queue(tmp_path, "one", waypoints)
-    assert _prune(one, tmp_path / "missing-root") == cli.EXIT_OK
+    That(_prune(one, tmp_path / "missing-root")).equals(cli.EXIT_OK)
     out = capsys.readouterr().out
     cards = _cards(one)
-    assert out == "UNBLOCKED W2 (every local blocker is done)\nPRUNED W2 <- W1\n"
-    assert (cards["W2"]["status"], cards["W3"]["blocked_on"]) == ("ready", ["operator"])
+    That(out).equals("UNBLOCKED W2 (every local blocker is done)\nPRUNED W2 <- W1\n")
+    That((cards["W2"]["status"], cards["W3"]["blocked_on"])).equals(("ready", ["operator"]))
 
 
 def test_the_default_root_comes_from_the_home_directory(
@@ -188,19 +191,21 @@ def test_the_default_root_comes_from_the_home_directory(
 ) -> None:
     """With no --root the repos are read from ~/github, resolved at runtime."""
     monkeypatch.setenv("HOME", str(tmp_path))
-    assert foreign.default_root() == tmp_path / "github"
+    That(foreign.default_root()).equals(tmp_path / "github")
 
 
 def test_root_is_refused_by_a_mode_that_does_not_read_it(tmp_path: Path) -> None:
     """`--root` on another mode is a stray flag, refused rather than accepted in silence."""
     one = _queue(tmp_path, "one", [_wp("W1")])
-    assert cli.main(["--state", str(one), "--hash", "--root", str(tmp_path)]) == cli.EXIT_REFUSED
+    That(cli.main(["--state", str(one), "--hash", "--root", str(tmp_path)])).equals(
+        cli.EXIT_REFUSED
+    )
 
 
 def test_split_reads_a_declared_prefix_symbol_and_nothing_undeclared() -> None:
     """`repo:A3` is a foreign symbol (A is declared); `repo:Z3` is not, and `repo:W3` still is."""
-    assert foreign.split("repo:W3") == ("repo", "W3")
-    assert foreign.split("repo:A3") == ("repo", "A3")
-    assert foreign.split("repo:Z3") is None
-    assert foreign.split("repo:3") is None
-    assert foreign.split("A3") is None
+    That(foreign.split("repo:W3")).equals(("repo", "W3"))
+    That(foreign.split("repo:A3")).equals(("repo", "A3"))
+    That(foreign.split("repo:Z3")).is_same(None)
+    That(foreign.split("repo:3")).is_same(None)
+    That(foreign.split("A3")).is_same(None)

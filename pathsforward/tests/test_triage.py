@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mikemol.expect import Having, That
+
 from mikemol.pathsforward import triage
 from mikemol.pathsforward.model import State, validate
 
@@ -44,19 +46,19 @@ def _kinds(state: State) -> list[tuple[str, str]]:
 def test_a_ready_card_that_still_waits_on_an_open_card_is_proposed_blocked() -> None:
     """W2 stored ready with W1 (open) in blocked_on: it is waiting, and says it is not."""
     state = _state(_card("W1"), _card("W2", blocked_on=["W1"]))
-    assert _kinds(state) == [("W2", "ready-with-blocker")]
+    That(_kinds(state)).equals([("W2", "ready-with-blocker")])
 
 
 def test_a_blocker_that_is_closed_or_absent_is_left_to_the_prune() -> None:
     """The control: W1 is done and W9 is nothing here, so there is nothing to block on."""
     state = _state(_card("W1", status="done"), _card("W2", blocked_on=["W1", "W9"]))
-    assert _kinds(state) == []
+    That(_kinds(state)).equals([])
 
 
 def test_a_bare_operator_entry_with_no_colon_is_a_wait_too() -> None:
     """`operator` alone names no repo and no ask; only its own prefix test finds it waiting."""
     state = _state(_card("W1", blocked_on=["operator"]))
-    assert _kinds(state) == [("W1", "ready-with-blocker")]
+    That(_kinds(state)).equals([("W1", "ready-with-blocker")])
 
 
 def test_a_foreign_card_or_an_operator_ask_is_a_wait_too() -> None:
@@ -65,7 +67,7 @@ def test_a_foreign_card_or_an_operator_ask_is_a_wait_too() -> None:
         _card("W1", blocked_on=["luthen-observability:W5"]),
         _card("W2", blocked_on=["operator: decide the route"]),
     )
-    assert _kinds(state) == [("W1", "ready-with-blocker"), ("W2", "ready-with-blocker")]
+    That(_kinds(state)).equals([("W1", "ready-with-blocker"), ("W2", "ready-with-blocker")])
 
 
 def test_applying_a_block_keeps_the_blocker_and_names_the_kind() -> None:
@@ -77,8 +79,8 @@ def test_applying_a_block_keeps_the_blocker_and_names_the_kind() -> None:
     )
     triage.apply(state, triage.plan(state), _NOW)
     kinds = {w["symbol"]: (w["status"], w["blocked_kind"]) for w in state.waypoints}
-    assert kinds["W1"] == ("blocked", "human")
-    assert kinds["W2"] == ("blocked", "agent")
+    That(kinds["W1"]).equals(("blocked", "human"))
+    That(kinds["W2"]).equals(("blocked", "agent"))
 
 
 def test_an_umbrella_that_enables_the_child_it_waits_on_is_flipped() -> None:
@@ -87,11 +89,11 @@ def test_an_umbrella_that_enables_the_child_it_waits_on_is_flipped() -> None:
         _card("W1", enables=["W2"], blocked_on=["W2"], status="blocked", blocked_kind="agent"),
         _card("W2"),
     )
-    assert _kinds(state) == [("W1", "inverted-umbrella")]
+    That(_kinds(state)).equals([("W1", "inverted-umbrella")])
     triage.apply(state, triage.plan(state), _NOW)
     cards = {w["symbol"]: w for w in state.waypoints}
-    assert cards["W1"]["enables"] == []
-    assert cards["W2"]["enables"] == ["W1"]
+    That(cards["W1"]["enables"]).equals([])
+    That(cards["W2"]["enables"]).equals(["W1"])
 
 
 def test_a_follow_on_minted_by_its_predecessor_is_not_flipped() -> None:
@@ -100,7 +102,7 @@ def test_a_follow_on_minted_by_its_predecessor_is_not_flipped() -> None:
     A follow-on card is minted by the card it follows, and W1 enabling it is a true prerequisite.
     """
     state = _state(_card("W1", enables=["W2"]), _card("W2", caused_by="W1"))
-    assert _kinds(state) == []
+    That(_kinds(state)).equals([])
 
 
 def test_two_open_cards_with_the_same_touches_and_title_are_one_card() -> None:
@@ -109,10 +111,10 @@ def test_two_open_cards_with_the_same_touches_and_title_are_one_card() -> None:
         _card("W1", title=_TITLE, touches=["websubset"]),
         _card("W2", title=_TITLE + " too", touches=["websubset"]),
     )
-    assert _kinds(state) == [("W2", "duplicate")]
+    That(_kinds(state)).equals([("W2", "duplicate")])
     triage.apply(state, triage.plan(state), _NOW)
-    assert [w["symbol"] for w in state.waypoints] == ["W1"]
-    assert "duplicate of W1" in str(state.residue[0]["reason"])
+    That([w["symbol"] for w in state.waypoints]).equals(["W1"])
+    Having(str(state.residue[0]["reason"])).contains("duplicate of W1")
 
 
 def test_different_titles_under_the_same_touches_are_not_duplicates() -> None:
@@ -122,7 +124,7 @@ def test_different_titles_under_the_same_touches_are_not_duplicates() -> None:
         _card("W1", title=_TITLE, touches=["websubset"]),
         _card("W2", title=other, touches=["websubset"]),
     )
-    assert _kinds(state) == []
+    That(_kinds(state)).equals([])
 
 
 def test_a_series_that_differs_only_in_the_file_it_names_is_not_a_duplicate() -> None:
@@ -135,18 +137,18 @@ def test_a_series_that_differs_only_in_the_file_it_names_is_not_a_duplicate() ->
         _card("W1", title="gabion debt: src/a/reach.py (2 findings)", touches=["debt"]),
         _card("W2", title="gabion debt: src/a/decision.py (2 findings)", touches=["debt"]),
     )
-    assert _kinds(state) == []
+    That(_kinds(state)).equals([])
     same = _state(
         _card("W1", title="gabion debt: src/a/reach.py (2 findings)", touches=["debt"]),
         _card("W2", title="gabion debt: src/a/reach.py (2 findings) again", touches=["debt"]),
     )
-    assert _kinds(same) == [("W2", "duplicate")]
+    That(_kinds(same)).equals([("W2", "duplicate")])
 
 
 def test_cards_with_no_touches_are_never_duplicates_of_each_other() -> None:
     """Two untagged cards with one title have only the words in common, which is not enough."""
     state = _state(_card("W1", title=_TITLE), _card("W2", title=_TITLE))
-    assert _kinds(state) == []
+    That(_kinds(state)).equals([])
 
 
 def test_similar_titles_under_different_touches_or_too_short_are_not_duplicates() -> None:
@@ -159,5 +161,5 @@ def test_similar_titles_under_different_touches_or_too_short_are_not_duplicates(
         _card("W1", title="Fix it", touches=["x"]),
         _card("W2", title="Fix it", touches=["x"]),
     )
-    assert _kinds(apart) == []
-    assert _kinds(short) == []
+    That(_kinds(apart)).equals([])
+    That(_kinds(short)).equals([])

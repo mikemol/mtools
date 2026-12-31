@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pathsforward import attach, cli, store
 
@@ -90,8 +91,8 @@ def test_attaching_a_file_stores_its_path_and_hash(tmp_path: Path) -> None:
     """The positive control: the stored digest is the sha256 of the file's bytes."""
     path = _queue(tmp_path)
     code = cli.main(["--state", str(path), "--update", "W1", "--attach", _LETTER])
-    assert code == cli.EXIT_OK
-    assert _attached(path) == [(_LETTER, hashlib.sha256(_BODY).hexdigest())]
+    That(code).equals(cli.EXIT_OK)
+    That(_attached(path)).equals([(_LETTER, hashlib.sha256(_BODY).hexdigest())])
 
 
 def test_a_second_file_is_added_and_a_changed_file_replaces_its_entry(tmp_path: Path) -> None:
@@ -102,10 +103,12 @@ def test_a_second_file_is_added_and_a_changed_file_replaces_its_entry(tmp_path: 
     cli.main(["--state", str(path), "--update", "W1", "--attach", _OTHER])
     (root / _LETTER).write_bytes(b"edited\n")
     cli.main(["--state", str(path), "--update", "W1", "--attach", _LETTER])
-    assert _attached(path) == [
-        (_OTHER, hashlib.sha256(b"other\n").hexdigest()),
-        (_LETTER, hashlib.sha256(b"edited\n").hexdigest()),
-    ]
+    That(_attached(path)).equals(
+        [
+            (_OTHER, hashlib.sha256(b"other\n").hexdigest()),
+            (_LETTER, hashlib.sha256(b"edited\n").hexdigest()),
+        ]
+    )
 
 
 @pytest.mark.parametrize(
@@ -118,8 +121,8 @@ def test_an_absolute_climbing_missing_or_directory_path_is_refused(
     """Exit 2 and nothing stored."""
     path = _queue(tmp_path)
     code = cli.main(["--state", str(path), "--update", "W1", "--attach", bad])
-    assert code == cli.EXIT_REFUSED
-    assert attach.KEY not in store.load(path).waypoints[0]
+    That(code).equals(cli.EXIT_REFUSED)
+    Having(store.load(path).waypoints[0]).lacks(attach.KEY)
 
 
 def test_a_link_anywhere_along_the_path_is_refused(
@@ -131,5 +134,5 @@ def test_a_link_anywhere_along_the_path_is_refused(
     for linked in (root / _LETTER, root / ".claude"):
         monkeypatch.setattr(Path, "is_symlink", _is_link(linked))
         code = cli.main(["--state", str(path), "--update", "W1", "--attach", _LETTER])
-        assert code == cli.EXIT_REFUSED
-    assert _attached(path) == []
+        That(code).equals(cli.EXIT_REFUSED)
+    That(_attached(path)).equals([])

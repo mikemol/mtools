@@ -12,6 +12,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -64,14 +66,12 @@ def test_one_update_moves_exactly_that_cards_stamp(tmp_path: Path) -> None:
     """The control: work on W1 stamps W1 and no other card."""
     path = _state(tmp_path)
     argv = ["--state", str(path), "--update", "W1", "--evidence-append", "worked on it"]
-    assert cli.main(argv) == 0
+    That(cli.main(argv)).equals(0)
     stamps = _stamps(path)
-    assert stamps["W1"] != _THEN
-    assert {sym: stamp for sym, stamp in stamps.items() if sym != "W1"} == {
-        "W2": _THEN,
-        "W3": _THEN,
-        "W4": _THEN,
-    }
+    That(stamps["W1"]).not_equals(_THEN)
+    That({sym: stamp for sym, stamp in stamps.items() if sym != "W1"}).equals(
+        {"W2": _THEN, "W3": _THEN, "W4": _THEN}
+    )
 
 
 def test_update_many_changes_the_status_and_leaves_every_stamp_byte_identical(
@@ -80,6 +80,6 @@ def test_update_many_changes_the_status_and_leaves_every_stamp_byte_identical(
     """A bulk release writes W2 and W3 to ready; it is not work on either, so no stamp moves."""
     path = _state(tmp_path)
     argv = ["--state", str(path), "--update-many", "W2", "W3", "--status", "ready", "--write"]
-    assert cli.main(argv) == 0
-    assert _statuses(path) == {"W1": "ready", "W2": "ready", "W3": "ready", "W4": "ready"}
-    assert _stamps(path) == {"W1": _THEN, "W2": _THEN, "W3": _THEN, "W4": _THEN}
+    That(cli.main(argv)).equals(0)
+    That(_statuses(path)).equals({"W1": "ready", "W2": "ready", "W3": "ready", "W4": "ready"})
+    That(_stamps(path)).equals({"W1": _THEN, "W2": _THEN, "W3": _THEN, "W4": _THEN})

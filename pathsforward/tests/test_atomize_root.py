@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, present
+
 from mikemol.pathsforward.atomize import atomize
 from mikemol.pathsforward.ledger import Entry, Parsed, Unparsed
 
@@ -37,7 +39,7 @@ def test_a_root_reads_the_landings_from_there_and_an_unreadable_repository_skips
 
     entries = _advance_at("2026-10-30T02:00:00Z")
     monkeypatch.setattr("mikemol.pathsforward.atomize.landings_of", landings)
-    assert atomize(_WAYPOINTS, entries, root=tmp_path) is None
-    assert asked == [tmp_path]
+    That(atomize(_WAYPOINTS, entries, root=tmp_path)).is_same(None)
+    That(asked).equals([tmp_path])
     monkeypatch.setattr("mikemol.pathsforward.atomize.landings_of", _unreadable)
-    assert atomize(_WAYPOINTS, entries, root=tmp_path) is not None
+    present(atomize(_WAYPOINTS, entries, root=tmp_path))

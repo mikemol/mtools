@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed
 
 from mikemol.pathsforward.ledger import (
     OPERATOR,
@@ -37,18 +38,18 @@ _LEGACY = (
 def test_a_line_carries_the_mechanism_column() -> None:
     """The line is stamp, kind, symbol, outcome, mechanism, quoted note (summit's columns)."""
     got = line(Entry("tick", "W7", "advanced", "unblock", "skeleton written"), _STAMP)
-    assert got.split() == [_STAMP, "tick", "W7", "advanced", "unblock", '"skeleton', 'written"']
+    That(got.split()).equals([_STAMP, "tick", "W7", "advanced", "unblock", '"skeleton', 'written"'])
 
 
 def test_evidence_is_appended_as_a_column() -> None:
     """Evidence, when given, is the last column."""
     got = line(Entry("tick", "W7", "advanced", "unblock", "n", "shapes/x.ttl@4f2a"), _STAMP)
-    assert got.endswith("  evidence=shapes/x.ttl@4f2a")
+    needed(got.endswith("  evidence=shapes/x.ttl@4f2a"))
 
 
 def test_a_quote_in_the_note_is_escaped() -> None:
     """A double quote inside the note is escaped, so the note stays one quoted column."""
-    assert line(Entry("tick", "--", "idle", "--", 'say "hi"'), _STAMP).endswith('"say \\"hi\\""')
+    needed(line(Entry("tick", "--", "idle", "--", 'say "hi"'), _STAMP).endswith('"say \\"hi\\""'))
 
 
 def test_a_backslash_in_the_note_is_escaped() -> None:
@@ -57,7 +58,7 @@ def test_a_backslash_in_the_note_is_escaped() -> None:
     Measured on HEAD 2026-09-25: the note was written with a single trailing backslash before
     the closing quote, which no reader can tell from an escaped quote.
     """
-    assert line(Entry("tick", "--", "idle", "--", "a\\"), _STAMP).endswith('"a\\\\"')
+    needed(line(Entry("tick", "--", "idle", "--", "a\\"), _STAMP).endswith('"a\\\\"'))
 
 
 @pytest.mark.parametrize(
@@ -87,7 +88,7 @@ def test_an_entry_that_would_shift_columns_is_refused(entry: Entry) -> None:
 )
 def test_parse_reads_back_exactly_what_line_wrote(entry: Entry) -> None:
     """⚑⚑ `parse` inverts `line`: quotes, backslashes and spaced evidence round-trip exactly."""
-    assert parse(line(entry, _STAMP)) == Parsed(_STAMP, entry)
+    That(parse(line(entry, _STAMP))).equals(Parsed(_STAMP, entry))
 
 
 _UNREADABLE_STAMPS = ("2026-09-24T", "2026-09-24", "2026-09-24T12:00:00")
@@ -113,8 +114,8 @@ def test_a_line_with_a_bad_stamp_reads_back_unparsed(stamp: str) -> None:
     A numeric offset is readable (W1506, el-openglo 2026-10-17) and the writer still refuses it.
     """
     got = parse(f'{stamp}  tick  W7  advanced  unblock  "n"')
-    assert isinstance(got, Unparsed)
-    assert stamp in got.why
+    got = instance(got, Unparsed)
+    Having(got.why).contains(stamp)
 
 
 @pytest.mark.parametrize(
@@ -128,9 +129,9 @@ def test_a_line_with_a_bad_stamp_reads_back_unparsed(stamp: str) -> None:
 def test_a_line_that_is_not_an_entry_comes_back_unparsed(text: str, why: str) -> None:
     """⚑ A legacy or malformed line comes back whole as `Unparsed` with its reason, never raised."""
     got = parse(text)
-    assert isinstance(got, Unparsed)
-    assert got.raw == text
-    assert why in got.why
+    got = instance(got, Unparsed)
+    That(got.raw).equals(text)
+    Having(got.why).contains(why)
 
 
 def test_read_parses_every_line_in_order(tmp_path: Path) -> None:
@@ -139,8 +140,8 @@ def test_read_parses_every_line_in_order(tmp_path: Path) -> None:
     entry = Entry("tick", "W7", "advanced", "unblock", "n")
     path.write_text(f"{_LEGACY}\n\n{line(entry, _STAMP)}\n", encoding="utf-8")
     got = read(path)
-    assert [type(g).__name__ for g in got] == ["Unparsed", "Parsed"]
-    assert got[1] == Parsed(_STAMP, entry)
+    That([type(g).__name__ for g in got]).equals(["Unparsed", "Parsed"])
+    That(got[1]).equals(Parsed(_STAMP, entry))
 
 
 def test_append_only_appends(tmp_path: Path) -> None:
@@ -148,7 +149,7 @@ def test_append_only_appends(tmp_path: Path) -> None:
     path = tmp_path / "paths-forward.ledger"
     append(path, "one")
     append(path, "two")
-    assert path.read_text(encoding="utf-8").splitlines() == ["one", "two"]
+    That(path.read_text(encoding="utf-8").splitlines()).equals(["one", "two"])
 
 
 _SESSION = "0709aae6-1dba-4fe5-bfbe-24d21edd31e0"
@@ -158,17 +159,17 @@ def test_an_actor_sits_between_the_session_and_the_evidence_and_reads_back() -> 
     """W1790 (nemik:W770): the operator is named only by `actor=operator`, in its column."""
     entry = Entry("status", "W1", "blocked>done", "writer", "n", "ev", _SESSION, OPERATOR)
     got = line(entry, _STAMP)
-    assert got.endswith(f"  session={_SESSION}  actor=operator  evidence=ev")
-    assert parse(got) == Parsed(_STAMP, entry)
+    needed(got.endswith(f"  session={_SESSION}  actor=operator  evidence=ev"))
+    That(parse(got)).equals(Parsed(_STAMP, entry))
 
 
 def test_a_line_with_no_actor_reads_as_none_and_one_with_no_session_still_parses() -> None:
     """The control: the old shape is unchanged, and an actor needs no session beside it."""
     old = Entry("tick", "W7", "advanced", "unblock", "n", "", _SESSION)
-    assert "actor=" not in line(old, _STAMP)
-    assert parse(line(old, _STAMP)) == Parsed(_STAMP, old)
+    Having(line(old, _STAMP)).lacks("actor=")
+    That(parse(line(old, _STAMP))).equals(Parsed(_STAMP, old))
     bare = Entry("status", "W1", "blocked>done", "writer", "n", actor=OPERATOR)
-    assert parse(line(bare, _STAMP)) == Parsed(_STAMP, bare)
+    That(parse(line(bare, _STAMP))).equals(Parsed(_STAMP, bare))
 
 
 @pytest.mark.parametrize("actor", ["Operator", "two words", "9x", "op=erator"])
@@ -180,6 +181,6 @@ def test_an_actor_that_is_not_a_lower_case_word_is_refused(actor: str) -> None:
 
 def test_only_a_lift_is_the_operators_act() -> None:
     """The writer names the operator for a signed lift and for nothing else."""
-    assert actor_of({"lift": "token"}) == OPERATOR
-    assert not actor_of({"update": "W1"})
-    assert not actor_of({"lift": None})
+    That(actor_of({"lift": "token"})).equals(OPERATOR)
+    holds(not actor_of({"update": "W1"}))
+    holds(not actor_of({"lift": None}))

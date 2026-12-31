@@ -12,6 +12,7 @@ import json
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pathsforward import cli
 
@@ -74,21 +75,20 @@ def test_a_dry_run_lists_and_records_advice_but_changes_no_card(
     """WOULD BLOCK lines and KEPT reasons print; the waypoints are untouched; two advice rows."""
     path = _queue(tmp_path)
     before = _doc(path)["waypoints"]
-    assert _run(path, "--on", "W7") == 0
+    That(_run(path, "--on", "W7")).equals(0)
     out = capsys.readouterr().out
-    assert "WOULD BLOCK W1 on W7" in out
-    assert "WOULD BLOCK W2 on W7" in out
-    assert "KEPT W3 (blocked on W9)" in out
-    assert "KEPT W4 (working)" in out
-    assert "advice: 2 proposed, 0 rejected, 2 new" in out
-    assert "W5" not in out
-    assert "W6" not in out
+    Having(out).contains("WOULD BLOCK W1 on W7")
+    Having(out).contains("WOULD BLOCK W2 on W7")
+    Having(out).contains("KEPT W3 (blocked on W9)")
+    Having(out).contains("KEPT W4 (working)")
+    Having(out).contains("advice: 2 proposed, 0 rejected, 2 new")
+    Having(out).lacks("W5")
+    Having(out).lacks("W6")
     after = _doc(path)
-    assert after["waypoints"] == before
-    assert [(r["subject"], r["status"]) for r in after["advice"]] == [
-        ("W1", "open"),
-        ("W2", "open"),
-    ]
+    That(after["waypoints"]).equals(before)
+    That([(r["subject"], r["status"]) for r in after["advice"]]).equals(
+        [("W1", "open"), ("W2", "open")]
+    )
 
 
 def test_a_second_dry_run_is_seen_and_a_rejection_replaces_the_line(
@@ -96,46 +96,48 @@ def test_a_second_dry_run_is_seen_and_a_rejection_replaces_the_line(
 ) -> None:
     """The same advice twice is 0 new; after --reject-advice it is not proposed again."""
     path = _queue(tmp_path)
-    assert _run(path, "--on", "W7") == 0
+    That(_run(path, "--on", "W7")).equals(0)
     capsys.readouterr()
-    assert _run(path, "--on", "W7") == 0
-    assert "advice: 2 proposed, 0 rejected, 0 new" in capsys.readouterr().out
+    That(_run(path, "--on", "W7")).equals(0)
+    Having(capsys.readouterr().out).contains("advice: 2 proposed, 0 rejected, 0 new")
     rule = f"touches:{_TAG}"
-    assert cli.main(["--state", str(path), "--reject-advice", "block-matching", rule, "later"]) == 0
+    That(
+        cli.main(["--state", str(path), "--reject-advice", "block-matching", rule, "later"])
+    ).equals(0)
     capsys.readouterr()
-    assert _run(path, "--on", "W7") == 0
+    That(_run(path, "--on", "W7")).equals(0)
     out = capsys.readouterr().out
-    assert "WOULD BLOCK" not in out
-    assert "REJECTED W1: later" in out
-    assert "advice: 0 proposed, 2 rejected, 0 new" in out
+    Having(out).lacks("WOULD BLOCK")
+    Having(out).contains("REJECTED W1: later")
+    Having(out).contains("advice: 0 proposed, 2 rejected, 0 new")
 
 
 def test_write_marks_the_applied_advice_closed(tmp_path: Path) -> None:
     """A dry run opens the rows; the write that applies them closes them as applied."""
     path = _queue(tmp_path)
-    assert _run(path, "--on", "W7") == 0
-    assert _run(path, "--on", "W7", "--write") == 0
-    assert {r["status"] for r in _doc(path)["advice"]} == {"applied"}
+    That(_run(path, "--on", "W7")).equals(0)
+    That(_run(path, "--on", "W7", "--write")).equals(0)
+    That({r["status"] for r in _doc(path)["advice"]}).equals({"applied"})
 
 
 def test_write_blocks_the_ready_matches_and_only_those(tmp_path: Path) -> None:
     """Ready matches wait on the target; a blocked, working, done or unrelated card is untouched."""
     path = _queue(tmp_path)
-    assert _run(path, "--on", "W7", "--write") == 0
-    assert _status(path, "W1") == ("blocked", ["W7"], 0)
-    assert _status(path, "W2") == ("blocked", ["W7"], 0)
-    assert _status(path, "W3") == ("blocked", ["W9"], _COUNTED)
-    assert _status(path, "W4")[0] == "working"
-    assert _status(path, "W5")[0] == "done"
-    assert _status(path, "W6")[0] == "ready"
-    assert _status(path, "W7")[0] == "ready"
+    That(_run(path, "--on", "W7", "--write")).equals(0)
+    That(_status(path, "W1")).equals(("blocked", ["W7"], 0))
+    That(_status(path, "W2")).equals(("blocked", ["W7"], 0))
+    That(_status(path, "W3")).equals(("blocked", ["W9"], _COUNTED))
+    That(_status(path, "W4")[0]).equals("working")
+    That(_status(path, "W5")[0]).equals("done")
+    That(_status(path, "W6")[0]).equals("ready")
+    That(_status(path, "W7")[0]).equals("ready")
 
 
 def test_a_foreign_target_is_accepted(tmp_path: Path) -> None:
     """Another repo's card, cited as repo:W<n>, is a legal blocker."""
     path = _queue(tmp_path)
-    assert _run(path, "--on", "paperkit:W305", "--write") == 0
-    assert _status(path, "W1") == ("blocked", ["paperkit:W305"], 0)
+    That(_run(path, "--on", "paperkit:W305", "--write")).equals(0)
+    That(_status(path, "W1")).equals(("blocked", ["paperkit:W305"], 0))
 
 
 @pytest.mark.parametrize("rest", [["--on", "W5"], ["--on", "W99"], [], ["--write"]])
@@ -145,18 +147,18 @@ def test_a_missing_or_closed_target_is_refused_and_saves_nothing(
     """Done, unknown and absent targets are refused; so is --write with no --on."""
     path = _queue(tmp_path)
     before = path.read_bytes()
-    assert _run(path, *rest) == cli.EXIT_REFUSED
-    assert path.read_bytes() == before
+    That(_run(path, *rest)).equals(cli.EXIT_REFUSED)
+    That(path.read_bytes()).equals(before)
 
 
 def test_a_tag_nothing_carries_is_refused(tmp_path: Path) -> None:
     """A typo in the tag must not read as a successful empty block."""
     path = _queue(tmp_path)
     argv = ["--state", str(path), "--block-matching", "nosuch", "--on", "W7"]
-    assert cli.main(argv) == cli.EXIT_REFUSED
+    That(cli.main(argv)).equals(cli.EXIT_REFUSED)
 
 
 def test_on_without_the_mode_is_a_stray_flag(tmp_path: Path) -> None:
     """--on is read only by --block-matching; elsewhere it is refused, not ignored."""
     path = _queue(tmp_path)
-    assert cli.main(["--state", str(path), "--on", "W7"]) == cli.EXIT_REFUSED
+    That(cli.main(["--state", str(path), "--on", "W7"])).equals(cli.EXIT_REFUSED)

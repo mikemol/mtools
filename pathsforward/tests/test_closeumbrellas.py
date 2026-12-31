@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -79,12 +81,12 @@ def test_an_umbrella_whose_children_are_all_done_is_closed_with_them_named(
         _card("W5"),
     ]
     path = _state(tmp_path, cards)
-    assert _run(path, "--write") == _OK
+    That(_run(path, "--write")).equals(_OK)
     closed = _card_of(path, "W3")
-    assert closed["status"] == "done"
-    assert "all children done: W1, W2" in str(closed["evidence"])
-    assert closed["completed"]
-    assert _card_of(path, "W5")["status"] == "ready"
+    That(closed["status"]).equals("done")
+    Having(str(closed["evidence"])).contains("all children done: W1, W2")
+    needed(closed["completed"])
+    That(_card_of(path, "W5")["status"]).equals("ready")
 
 
 def test_a_dry_run_saves_nothing_and_a_second_run_closes_nothing_more(
@@ -92,13 +94,13 @@ def test_a_dry_run_saves_nothing_and_a_second_run_closes_nothing_more(
 ) -> None:
     """The dry run says WOULD CLOSE and leaves W2 ready; after --write the rerun is silent."""
     path = _state(tmp_path, [_card("W1", "done", ["W2"]), _card("W2")])
-    assert _run(path) == _OK
-    assert "WOULD CLOSE W2 (all children done: W1)" in capsys.readouterr().out
-    assert _card_of(path, "W2")["status"] == "ready"
-    assert _run(path, "--write") == _OK
-    assert "CLOSED W2" in capsys.readouterr().out
-    assert _run(path, "--write") == _OK
-    assert not capsys.readouterr().out
+    That(_run(path)).equals(_OK)
+    Having(capsys.readouterr().out).contains("WOULD CLOSE W2 (all children done: W1)")
+    That(_card_of(path, "W2")["status"]).equals("ready")
+    That(_run(path, "--write")).equals(_OK)
+    Having(capsys.readouterr().out).contains("CLOSED W2")
+    That(_run(path, "--write")).equals(_OK)
+    holds(not capsys.readouterr().out)
 
 
 def test_a_dropped_child_keeps_the_umbrella_open_and_says_so(
@@ -107,9 +109,9 @@ def test_a_dropped_child_keeps_the_umbrella_open_and_says_so(
     """A residue child enabling W2 is dropped work: W2 is kept, not closed."""
     cards = [_card("W1", "done", ["W2"]), _card("W2")]
     path = _state(tmp_path, cards, [_card("W9", "dropped", ["W2"])])
-    assert _run(path, "--write") == _OK
-    assert "KEPT W2 (child W9 was dropped, not done)" in capsys.readouterr().out
-    assert _card_of(path, "W2")["status"] == "ready"
+    That(_run(path, "--write")).equals(_OK)
+    Having(capsys.readouterr().out).contains("KEPT W2 (child W9 was dropped, not done)")
+    That(_card_of(path, "W2")["status"]).equals("ready")
 
 
 def test_an_umbrella_with_its_own_next_step_is_kept(
@@ -117,9 +119,9 @@ def test_an_umbrella_with_its_own_next_step_is_kept(
 ) -> None:
     """A recorded next step says work remains beyond the children."""
     path = _state(tmp_path, [_card("W1", "done", ["W2"]), _card("W2", step="more to do")])
-    assert _run(path, "--write") == _OK
-    assert "KEPT W2 (has its own next step)" in capsys.readouterr().out
-    assert _card_of(path, "W2")["status"] == "ready"
+    That(_run(path, "--write")).equals(_OK)
+    Having(capsys.readouterr().out).contains("KEPT W2 (has its own next step)")
+    That(_card_of(path, "W2")["status"]).equals("ready")
 
 
 def test_a_working_umbrella_and_one_blocked_outside_the_queue_are_kept(
@@ -133,11 +135,11 @@ def test_a_working_umbrella_and_one_blocked_outside_the_queue_are_kept(
         _card("W4", "blocked", blocked_on=["W1"]),
     ]
     path = _state(tmp_path, cards)
-    assert _run(path, "--write") == _OK
+    That(_run(path, "--write")).equals(_OK)
     said = capsys.readouterr().out
-    assert "KEPT W2 (working)" in said
-    assert "KEPT W3 (blocked on other:W7, outside this queue)" in said
-    assert _card_of(path, "W4")["status"] == "done"
+    Having(said).contains("KEPT W2 (working)")
+    Having(said).contains("KEPT W3 (blocked on other:W7, outside this queue)")
+    That(_card_of(path, "W4")["status"]).equals("done")
 
 
 def test_an_umbrella_still_blocked_on_an_open_local_card_is_kept(
@@ -150,13 +152,13 @@ def test_an_umbrella_still_blocked_on_an_open_local_card_is_kept(
         _card("W3"),
     ]
     path = _state(tmp_path, cards)
-    assert _run(path, "--write") == _OK
-    assert "KEPT W1 (still blocked on open W3)" in capsys.readouterr().out
-    assert _card_of(path, "W1")["status"] == "blocked"
+    That(_run(path, "--write")).equals(_OK)
+    Having(capsys.readouterr().out).contains("KEPT W1 (still blocked on open W3)")
+    That(_card_of(path, "W1")["status"]).equals("blocked")
 
 
 def test_a_card_with_no_children_is_left_alone(tmp_path: Path) -> None:
     """An umbrella needs at least one child; W1 enables nothing and stays ready."""
     path = _state(tmp_path, [_card("W1")])
-    assert _run(path, "--write") == _OK
-    assert _card_of(path, "W1")["status"] == "ready"
+    That(_run(path, "--write")).equals(_OK)
+    That(_card_of(path, "W1")["status"]).equals("ready")

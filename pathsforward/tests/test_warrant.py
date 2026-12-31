@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.pathsforward import cli, warrant
 from mikemol.pathsforward.model import RefusedError, State
@@ -54,17 +55,19 @@ def _cited(tmp_path: Path) -> warrant.Citation:
 def test_an_accepted_record_returns_its_verdict_and_the_exact_command(tmp_path: Path) -> None:
     """The control: ok verdict back, with the claim and the line on the command it ran."""
     got, argv = warrant.read(_cited(tmp_path), run=_stub(0, GOOD))
-    assert got["timestamp"] == STAMP
-    assert argv == [
-        warrant.READER,
-        str(tmp_path / "s.jsonl"),
-        "--verify",
-        UUID,
-        "--claim",
-        "operator",
-        "--line",
-        "7",
-    ]
+    That(got["timestamp"]).equals(STAMP)
+    That(argv).equals(
+        [
+            warrant.READER,
+            str(tmp_path / "s.jsonl"),
+            "--verify",
+            UUID,
+            "--claim",
+            "operator",
+            "--line",
+            "7",
+        ]
+    )
 
 
 def test_a_refused_record_raises_with_the_readers_own_reason(tmp_path: Path) -> None:
@@ -90,12 +93,12 @@ def test_the_built_warrant_is_the_prov_shape_nemik_publishes(tmp_path: Path) -> 
     """The card derives from a record with time, agent and activity; a human is the operator."""
     built = warrant.build("urn:nemik:r/W1", _cited(tmp_path), GOOD, ["reader", "x"])
     record = cast("Rec", built["prov:wasDerivedFrom"])
-    assert built["@id"] == "urn:nemik:r/W1"
-    assert record["@id"] == f"urn:claude:transcript:{tmp_path.name}/s#{UUID}"
-    assert cast("Rec", record["prov:wasAttributedTo"])["@id"] == warrant.OPERATOR_AGENT
-    assert cast("Rec", record["prov:generatedAtTime"])["@type"] == "xsd:dateTime"
-    assert cast("Rec", record["prov:wasGeneratedBy"])["@type"] == "prov:Activity"
-    assert record["mtools:reader"] == "reader x"
+    That(built["@id"]).equals("urn:nemik:r/W1")
+    That(record["@id"]).equals(f"urn:claude:transcript:{tmp_path.name}/s#{UUID}")
+    That(cast("Rec", record["prov:wasAttributedTo"])["@id"]).equals(warrant.OPERATOR_AGENT)
+    That(cast("Rec", record["prov:generatedAtTime"])["@type"]).equals("xsd:dateTime")
+    That(cast("Rec", record["prov:wasGeneratedBy"])["@type"]).equals("prov:Activity")
+    That(record["mtools:reader"]).equals("reader x")
 
 
 def test_a_peer_record_is_attributed_to_a_speaker_not_the_operator(tmp_path: Path) -> None:
@@ -103,7 +106,7 @@ def test_a_peer_record_is_attributed_to_a_speaker_not_the_operator(tmp_path: Pat
     peer = {**GOOD, "kind": "peer"}
     built = warrant.build("urn:nemik:r/W1", _cited(tmp_path), peer, ["reader"])
     agent = cast("Rec", cast("Rec", built["prov:wasDerivedFrom"])["prov:wasAttributedTo"])
-    assert agent["@id"] == "urn:nemik:speaker/peer"
+    That(agent["@id"]).equals("urn:nemik:speaker/peer")
 
 
 def _checkout_reader(root: Path) -> Path:
@@ -120,15 +123,15 @@ def test_the_reader_is_found_in_the_order_named_env_path_checkout(
     """Each rung wins over the ones below it; the checkout is the last resort."""
     monkeypatch.setenv("PATH", "")
     checkout = _checkout_reader(tmp_path)
-    assert warrant.resolve(None, tmp_path, {}) == str(checkout)
+    That(warrant.resolve(None, tmp_path, {})).equals(str(checkout))
     on_path = tmp_path / "bin"
     on_path.mkdir()
     (on_path / warrant.READER).write_text("", encoding="utf-8")
     (on_path / warrant.READER).chmod(0o755)
     monkeypatch.setenv("PATH", str(on_path))
-    assert warrant.resolve(None, tmp_path, {}) == str(on_path / warrant.READER)
-    assert warrant.resolve(None, tmp_path, {warrant.READER_ENV: "from-env"}) == "from-env"
-    assert warrant.resolve("named", tmp_path, {warrant.READER_ENV: "from-env"}) == "named"
+    That(warrant.resolve(None, tmp_path, {})).equals(str(on_path / warrant.READER))
+    That(warrant.resolve(None, tmp_path, {warrant.READER_ENV: "from-env"})).equals("from-env")
+    That(warrant.resolve("named", tmp_path, {warrant.READER_ENV: "from-env"})).equals("named")
 
 
 def test_no_reader_anywhere_is_a_refusal_naming_the_variable_and_the_checkout_path(
@@ -138,7 +141,7 @@ def test_no_reader_anywhere_is_a_refusal_naming_the_variable_and_the_checkout_pa
     monkeypatch.setenv("PATH", "")
     with pytest.raises(RefusedError, match=warrant.READER_ENV) as raised:
         warrant.resolve(None, tmp_path, {})
-    assert str(tmp_path / "mtools") in str(raised.value)
+    Having(str(raised.value)).contains(str(tmp_path / "mtools"))
 
 
 def _card(symbol: str) -> Rec:
@@ -160,9 +163,9 @@ def test_attach_is_idempotent_per_record_and_refuses_an_unknown_card(tmp_path: P
     cards = [_card("W1")]
     state = State({"waypoints": cards}, cards, [], 1, _ROOT)
     built = warrant.build("urn:nemik:r/W1", _cited(tmp_path), GOOD, ["reader"])
-    assert warrant.attach(state, "W1", built)
-    assert not warrant.attach(state, "W1", built)
-    assert len(cast("list[Rec]", state.waypoints[0]["warrants"])) == 1
+    needed(warrant.attach(state, "W1", built))
+    holds(not warrant.attach(state, "W1", built))
+    That(len(cast("list[Rec]", state.waypoints[0]["warrants"]))).equals(1)
     with pytest.raises(RefusedError, match="W9"):
         warrant.attach(state, "W9", built)
 
@@ -204,12 +207,12 @@ def test_the_cli_attaches_a_verified_warrant_once_and_check_stays_green(
     """Through a real reader process: attached, then 'already on', and --check passes."""
     path = _state(tmp_path)
     reader = _reader_script(tmp_path, GOOD, 0)
-    assert _run(path, reader, "--claim", "operator") == _OK
-    assert "WARRANT attached to W1" in capsys.readouterr().out
-    assert _run(path, reader, "--claim", "operator") == _OK
-    assert "WARRANT already on W1" in capsys.readouterr().out
-    assert len(_warrants(path)) == 1
-    assert cli.main(["--state", str(path), "--check"]) == _OK
+    That(_run(path, reader, "--claim", "operator")).equals(_OK)
+    Having(capsys.readouterr().out).contains("WARRANT attached to W1")
+    That(_run(path, reader, "--claim", "operator")).equals(_OK)
+    Having(capsys.readouterr().out).contains("WARRANT already on W1")
+    That(len(_warrants(path))).equals(1)
+    That(cli.main(["--state", str(path), "--check"])).equals(_OK)
 
 
 def test_a_reason_is_printed_and_stored_beside_the_verified_record(
@@ -219,9 +222,9 @@ def test_a_reason_is_printed_and_stored_beside_the_verified_record(
     path = _state(tmp_path)
     reader = _reader_script(tmp_path, GOOD, 0)
     said = "the operator's ruling on the allow rule"
-    assert _run(path, reader, "--claim", "operator", "--reason", said) == _OK
-    assert f"WARRANT attached to W1 ({said})" in capsys.readouterr().out
-    assert _warrants(path)[0]["mtools:reason"] == said
+    That(_run(path, reader, "--claim", "operator", "--reason", said)).equals(_OK)
+    Having(capsys.readouterr().out).contains(f"WARRANT attached to W1 ({said})")
+    That(_warrants(path)[0]["mtools:reason"]).equals(said)
 
 
 def test_a_dry_run_verifies_and_says_what_it_would_attach_without_saving(
@@ -233,23 +236,25 @@ def test_a_dry_run_verifies_and_says_what_it_would_attach_without_saving(
     """
     path = _state(tmp_path)
     reader = _reader_script(tmp_path, GOOD, 0)
-    assert _run(path, reader, "--claim", "operator", "--reason", "why", "--dry-run") == _OK
+    That(_run(path, reader, "--claim", "operator", "--reason", "why", "--dry-run")).equals(_OK)
     out = capsys.readouterr().out
-    assert f"WOULD ATTACH to W1: record {UUID}, speaker human, line 7, at {STAMP} (why)" in out
-    assert not _warrants(path)
+    Having(out).contains(
+        f"WOULD ATTACH to W1: record {UUID}, speaker human, line 7, at {STAMP} (why)"
+    )
+    holds(not _warrants(path))
     refusing = _reader_script(tmp_path, BAD, 1)
-    assert _run(path, refusing, "--claim", "operator", "--dry-run") == _REFUSED
-    assert not _warrants(path)
+    That(_run(path, refusing, "--claim", "operator", "--dry-run")).equals(_REFUSED)
+    holds(not _warrants(path))
 
 
 def test_a_citation_without_a_claim_is_refused_before_the_reader_runs(tmp_path: Path) -> None:
     """A warrant states whose words it rests on: no --claim is refused, even for a good record."""
     path = _state(tmp_path)
     reader = _reader_script(tmp_path, GOOD, 0)
-    assert _run(path, reader) == _REFUSED
-    assert _run(path, reader, "--dry-run") == _REFUSED
-    assert not _warrants(path)
-    assert _run(path, reader, "--claim", "operator") == _OK
+    That(_run(path, reader)).equals(_REFUSED)
+    That(_run(path, reader, "--dry-run")).equals(_REFUSED)
+    holds(not _warrants(path))
+    That(_run(path, reader, "--claim", "operator")).equals(_OK)
 
 
 def test_the_cli_leaves_the_card_alone_when_the_reader_refuses_or_the_citation_is_short(
@@ -258,8 +263,8 @@ def test_the_cli_leaves_the_card_alone_when_the_reader_refuses_or_the_citation_i
     """A refusing reader and a missing --uuid each exit refused with no warrant written."""
     path = _state(tmp_path)
     refusing = _reader_script(tmp_path, BAD, 1)
-    assert _run(path, refusing, "--claim", "operator") == _REFUSED
-    assert not _warrants(path)
+    That(_run(path, refusing, "--claim", "operator")).equals(_REFUSED)
+    holds(not _warrants(path))
     short = cli.main(["--state", str(path), "--warrant", "W1", "--transcript", "x"])
-    assert short == _REFUSED
-    assert not _warrants(path)
+    That(short).equals(_REFUSED)
+    holds(not _warrants(path))

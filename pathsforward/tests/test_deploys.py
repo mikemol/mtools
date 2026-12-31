@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 from typing import cast
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pathsforward import check as chk
 from mikemol.pathsforward import cli
 from mikemol.pathsforward.model import State, validate
@@ -69,11 +71,11 @@ def test_update_stores_deploys_true_and_false_and_a_card_never_given_it_has_no_k
 ) -> None:
     """The flag takes the words true and false; an untouched card grows no field."""
     path = _file(tmp_path)
-    assert cli.main(["--state", str(path), "--update", "W1", "--deploys", "true"]) == _OK
-    assert _waypoints(path)[0]["deploys"] is True
-    assert cli.main(["--state", str(path), "--update", "W1", "--deploys", "false"]) == _OK
-    assert _waypoints(path)[0]["deploys"] is False
-    assert "deploys" not in _waypoints(path)[1]
+    That(cli.main(["--state", str(path), "--update", "W1", "--deploys", "true"])).equals(_OK)
+    holds(_waypoints(path)[0]["deploys"] is True)
+    That(cli.main(["--state", str(path), "--update", "W1", "--deploys", "false"])).equals(_OK)
+    holds(_waypoints(path)[0]["deploys"] is False)
+    Having(_waypoints(path)[1]).lacks("deploys")
 
 
 def test_a_landed_card_must_declare_deploys_true(tmp_path: Path) -> None:
@@ -84,8 +86,8 @@ def test_a_landed_card_must_declare_deploys_true(tmp_path: Path) -> None:
         _wp("W3", "landed", witness=_QUERY),
     )
     found = chk.deploys_rules(_state(tmp_path, *cards))
-    assert [f.split(":")[0] for f in found] == ["W2", "W3"]
-    assert "landed without deploys true" in found[0]
+    That([f.split(":")[0] for f in found]).equals(["W2", "W3"])
+    Having(found[0]).contains("landed without deploys true")
 
 
 def test_a_done_card_that_deploys_needs_its_witness_and_its_language(tmp_path: Path) -> None:
@@ -96,10 +98,10 @@ def test_a_done_card_that_deploys_needs_its_witness_and_its_language(tmp_path: P
         _wp("W3", "done", deploys=True, witness=_QUERY, witness_lang="rego"),
     )
     found = chk.deploys_rules(_state(tmp_path, *cards))
-    assert [f.split(":")[0] for f in found] == ["W1", "W2"]
+    That([f.split(":")[0] for f in found]).equals(["W1", "W2"])
 
 
 def test_a_done_card_that_deploys_nothing_and_a_ready_card_raise_nothing(tmp_path: Path) -> None:
     """The controls: done with deploys false or absent, and any non-landed card, are clean."""
     cards = (_wp("W1", "done"), _wp("W2", "done", deploys=False), _wp("W3", deploys=True))
-    assert chk.deploys_rules(_state(tmp_path, *cards)) == []
+    That(chk.deploys_rules(_state(tmp_path, *cards))).equals([])

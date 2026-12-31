@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pathsforward.model import RefusedError
 from mikemol.pathsforward.recurrence import check, disagreements, rules_of
@@ -28,7 +29,7 @@ if TYPE_CHECKING:
 )
 def test_a_rule_a_reader_can_expand_is_accepted_unchanged(rule: str) -> None:
     """Monthly, weekly, ending by UNTIL or COUNT, and BY* parts all pass as written (W309)."""
-    assert check(rule) == rule
+    That(check(rule)).equals(rule)
 
 
 @pytest.mark.parametrize(
@@ -71,16 +72,18 @@ def _oracle(accepted: set[str]) -> Callable[[str], bool]:
 
 def test_rules_both_readers_accept_or_both_reject_are_no_disagreement() -> None:
     """The controls: agreement in both directions reports nothing."""
-    assert disagreements([_GOOD, _BAD], _oracle({_GOOD})) == []
+    That(disagreements([_GOOD, _BAD], _oracle({_GOOD}))).equals([])
 
 
 def test_a_rule_only_we_accept_and_a_rule_only_the_reference_accepts_are_each_named() -> None:
     """Each direction of disagreement is one line saying which reader accepts."""
     found = disagreements([_ONLY_OURS, _BAD], _oracle({_BAD}))
-    assert found == [
-        f"{_ONLY_OURS!r}: we accept, the reference rejects",
-        f"{_BAD!r}: the reference accepts, we reject",
-    ]
+    That(found).equals(
+        [
+            f"{_ONLY_OURS!r}: we accept, the reference rejects",
+            f"{_BAD!r}: the reference accepts, we reject",
+        ]
+    )
 
 
 def test_the_stored_rules_of_a_queue_are_read_in_order_and_junk_reads_as_none() -> None:
@@ -95,6 +98,6 @@ def test_the_stored_rules_of_a_queue_are_read_in_order_and_junk_reads_as_none() 
             {"symbol": "W5", "rrule": _BAD},
         ]
     }
-    assert rules_of(document) == [("W1", _GOOD), ("W5", _BAD)]
-    assert rules_of([]) == []
-    assert rules_of({"waypoints": "x"}) == []
+    That(rules_of(document)).equals([("W1", _GOOD), ("W5", _BAD)])
+    That(rules_of([])).equals([])
+    That(rules_of({"waypoints": "x"})).equals([])

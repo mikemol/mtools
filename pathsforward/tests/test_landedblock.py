@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pathsforward import cli, landedblock
 from mikemol.pathsforward.model import Json, RefusedError, State
@@ -53,11 +54,11 @@ def test_marking_done_with_no_commit_warns_and_still_writes(
     queue = tmp_path / ".claude" / "paths-forward.json"
     _write(queue, _card("W1", "ready"), _card("W2", "ready"))
     argv = ["--state", str(queue), "--root", str(tmp_path), "--update"]
-    assert cli.main([*argv, "W1", "--status", "done"]) == cli.EXIT_OK
-    assert "W1 is done with no commit sha" in capsys.readouterr().err
+    That(cli.main([*argv, "W1", "--status", "done"])).equals(cli.EXIT_OK)
+    Having(capsys.readouterr().err).contains("W1 is done with no commit sha")
     cited = [*argv, "W2", "--status", "done", "--evidence-append", "landed as ed818b68"]
-    assert cli.main(cited) == cli.EXIT_OK
-    assert "no commit sha" not in capsys.readouterr().err
+    That(cli.main(cited)).equals(cli.EXIT_OK)
+    Having(capsys.readouterr().err).lacks("no commit sha")
 
 
 def test_a_done_local_blocker_is_refused_and_says_why(tmp_path: Path) -> None:
@@ -107,8 +108,8 @@ def test_update_refuses_a_landed_blocker_and_writes_nothing(tmp_path: Path) -> N
     before = queue.read_text(encoding="utf-8")
     argv = ["--state", str(queue), "--root", str(tmp_path), "--update", "W1"]
     blocked = [*argv, "--status", "blocked", "--blocked-on", "W2", "--blocked-kind", "agent"]
-    assert cli.main(blocked) == cli.EXIT_REFUSED
-    assert queue.read_text(encoding="utf-8") == before
+    That(cli.main(blocked)).equals(cli.EXIT_REFUSED)
+    That(queue.read_text(encoding="utf-8")).equals(before)
 
 
 def test_update_many_refuses_one_landed_blocker_for_all_or_none(tmp_path: Path) -> None:
@@ -118,8 +119,8 @@ def test_update_many_refuses_one_landed_blocker_for_all_or_none(tmp_path: Path) 
     before = queue.read_text(encoding="utf-8")
     argv = ["--state", str(queue), "--update-many", "W1", "W3"]
     argv += ["--status", "blocked", "--blocked-on", "W2", "--blocked-kind", "agent", "--write"]
-    assert cli.main(argv) == cli.EXIT_REFUSED
-    assert queue.read_text(encoding="utf-8") == before
+    That(cli.main(argv)).equals(cli.EXIT_REFUSED)
+    That(queue.read_text(encoding="utf-8")).equals(before)
 
 
 def test_update_refuses_ready_over_an_open_own_blocker_and_an_unrelated_edit_passes(
@@ -130,12 +131,12 @@ def test_update_refuses_ready_over_an_open_own_blocker_and_an_unrelated_edit_pas
     _write(queue, _card("W1", "ready"), _card("W2", "ready"))
     before = queue.read_text(encoding="utf-8")
     argv = ["--state", str(queue), "--root", str(tmp_path), "--update", "W1"]
-    assert cli.main([*argv, "--status", "ready", "--blocked-on", "W2"]) == cli.EXIT_REFUSED
-    assert queue.read_text(encoding="utf-8") == before
-    assert cli.main([*argv, "--next", "step"]) == cli.EXIT_OK
+    That(cli.main([*argv, "--status", "ready", "--blocked-on", "W2"])).equals(cli.EXIT_REFUSED)
+    That(queue.read_text(encoding="utf-8")).equals(before)
+    That(cli.main([*argv, "--next", "step"])).equals(cli.EXIT_OK)
     # W2380: a bare --blocked-on no longer leaves the card ready, so it is blocked, not refused.
-    assert cli.main([*argv, "--blocked-on", "W2"]) == cli.EXIT_OK
-    assert '"status": "blocked"' in queue.read_text(encoding="utf-8")
+    That(cli.main([*argv, "--blocked-on", "W2"])).equals(cli.EXIT_OK)
+    Having(queue.read_text(encoding="utf-8")).contains('"status": "blocked"')
 
 
 def test_update_many_refuses_ready_over_an_open_own_blocker_for_all_or_none(
@@ -147,7 +148,7 @@ def test_update_many_refuses_ready_over_an_open_own_blocker_for_all_or_none(
     before = queue.read_text(encoding="utf-8")
     argv = ["--state", str(queue), "--update-many", "W1", "W3"]
     refused = [*argv, "--status", "ready", "--blocked-on", "W2", "--blocked-kind", "agent"]
-    assert cli.main([*refused, "--write"]) == cli.EXIT_REFUSED
-    assert queue.read_text(encoding="utf-8") == before
+    That(cli.main([*refused, "--write"])).equals(cli.EXIT_REFUSED)
+    That(queue.read_text(encoding="utf-8")).equals(before)
     blocked = [*argv, "--status", "blocked", "--blocked-on", "W2", "--blocked-kind", "agent"]
-    assert cli.main([*blocked, "--write"]) == cli.EXIT_OK
+    That(cli.main([*blocked, "--write"])).equals(cli.EXIT_OK)

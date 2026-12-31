@@ -12,6 +12,8 @@ by a reading that did not happen.
 
 from pathlib import Path
 
+from mikemol.expect import That, present
+
 from mikemol.pathsforward import inflight
 from mikemol.pathsforward.atomize import atomize
 from mikemol.pathsforward.ledger import Entry, Parsed, Unparsed
@@ -40,17 +42,17 @@ def _project(tmp_path: Path, counts: str) -> Path:
 
 def test_the_cards_of_an_inflight_and_a_queued_submission_are_named_and_no_others() -> None:
     """In flight and queued count; a withdrawn submission does not."""
-    assert inflight.cards_of(_COUNTS) == {"W2185", "W2038", "W2106"}
+    That(inflight.cards_of(_COUNTS)).equals(frozenset({"W2185", "W2038", "W2106"}))
 
 
 def test_a_missing_or_torn_file_names_no_card(tmp_path: Path) -> None:
     """No file, torn JSON, a non-object and an empty file each read as nothing."""
-    assert inflight.read(tmp_path) == frozenset()
-    assert inflight.cards_of('{"1": ') == frozenset()
-    assert inflight.cards_of("[1, 2]") == frozenset()
-    assert inflight.cards_of(_TAB_SHAPE) == frozenset()
-    assert inflight.cards_of("") == frozenset()
-    assert inflight.read(_project(tmp_path, _COUNTS)) == {"W2185", "W2038", "W2106"}
+    That(inflight.read(tmp_path)).equals(frozenset())
+    That(inflight.cards_of('{"1": ')).equals(frozenset())
+    That(inflight.cards_of("[1, 2]")).equals(frozenset())
+    That(inflight.cards_of(_TAB_SHAPE)).equals(frozenset())
+    That(inflight.cards_of("")).equals(frozenset())
+    That(inflight.read(_project(tmp_path, _COUNTS))).equals(frozenset({"W2185", "W2038", "W2106"}))
 
 
 def test_atomize_says_nothing_for_a_top_card_with_a_live_stack_and_otherwise_still_speaks(
@@ -62,6 +64,6 @@ def test_atomize_says_nothing_for_a_top_card_with_a_live_stack_and_otherwise_sti
         Parsed("2026-10-30T02:00:00Z", Entry("tick", "W2185", "advanced", "unblock", "n"))
     ]
     live = _project(tmp_path / "live", _COUNTS)
-    assert atomize(waypoints, entries, root=live) is None
+    That(atomize(waypoints, entries, root=live)).is_same(None)
     quiet = _project(tmp_path / "quiet", "")
-    assert atomize(waypoints, entries, root=quiet) is not None
+    present(atomize(waypoints, entries, root=quiet))

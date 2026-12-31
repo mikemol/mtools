@@ -15,6 +15,7 @@ from itertools import starmap
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.pathsforward import cli
 
@@ -55,7 +56,7 @@ def _state(tmp_path: Path) -> Path:
     path = tmp_path / ".claude" / "paths-forward.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(doc), encoding="utf-8")
-    assert cli.main(["--state", str(path), "--lock", _HOLDER]) == _OK
+    That(cli.main(["--state", str(path), "--lock", _HOLDER])).equals(_OK)
     return path
 
 
@@ -84,8 +85,8 @@ def _locked(state: Path) -> bool:
 def test_without_a_rank_file_a_named_block_closes_as_before(tmp_path: Path) -> None:
     """The control: this exact close passes, so the refusals below are the rank file's doing."""
     state = _state(tmp_path)
-    assert _close(state, "--blocked-by", "W2") == _OK
-    assert not _locked(state)
+    That(_close(state, "--blocked-by", "W2")).equals(_OK)
+    holds(not _locked(state))
 
 
 def test_a_skipped_top_card_refuses_the_close_and_names_it(
@@ -94,11 +95,11 @@ def test_a_skipped_top_card_refuses_the_close_and_names_it(
     """W4 is top, ready, not worked and not named: refused, lock kept, the reason to give shown."""
     state = _state(tmp_path)
     rank = _rank(tmp_path, _top("W4"))
-    assert _close(state, "--blocked-by", "W2", "--rank-from", rank) == _REFUSED
+    That(_close(state, "--blocked-by", "W2", "--rank-from", rank)).equals(_REFUSED)
     out = capsys.readouterr().out
-    assert "the top card by nemik rank is W4" in out
-    assert '--reason "W4: <why it waits>"' in out
-    assert _locked(state)
+    Having(out).contains("the top card by nemik rank is W4")
+    Having(out).contains('--reason "W4: <why it waits>"')
+    needed(_locked(state))
 
 
 @pytest.mark.parametrize(
@@ -112,8 +113,8 @@ def test_naming_the_top_card_lets_the_close_through(tmp_path: Path, extra: tuple
     """A --blocked-by of the top card, or a --reason that cites it beside a real block, accounts."""
     state = _state(tmp_path)
     rank = _rank(tmp_path, _top("W4"))
-    assert _close(state, *extra, "--rank-from", rank) == _OK
-    assert not _locked(state)
+    That(_close(state, *extra, "--rank-from", rank)).equals(_OK)
+    holds(not _locked(state))
 
 
 @pytest.mark.parametrize("reason", ["W4 waits on the gate", "W1 waits on the gate", "W3 and W4"])
@@ -123,30 +124,30 @@ def test_a_reason_that_cites_only_the_worked_or_a_ready_card_is_not_a_block(
     """W2688: W1 is the card worked and W3, W4 are ready: none of them blocks the close."""
     state = _state(tmp_path)
     rank = _rank(tmp_path, _top("W4"))
-    assert _close(state, "--reason", reason, "--rank-from", rank) == _REFUSED
+    That(_close(state, "--reason", reason, "--rank-from", rank)).equals(_REFUSED)
     out = capsys.readouterr().out
-    assert "a reason that cites the card it is about is not a block" in out
-    assert _locked(state)
+    Having(out).contains("a reason that cites the card it is about is not a block")
+    needed(_locked(state))
 
 
 def test_the_worked_card_being_top_is_not_a_skip(tmp_path: Path) -> None:
     """Top is W1, the card this tick worked: nothing was passed over."""
     state = _state(tmp_path)
     rank = _rank(tmp_path, _top("W1"))
-    assert _close(state, "--blocked-by", "W2", "--rank-from", rank) == _OK
+    That(_close(state, "--blocked-by", "W2", "--rank-from", rank)).equals(_OK)
 
 
 def test_a_blocked_top_card_is_not_a_skip(tmp_path: Path) -> None:
     """Top is W2, which is blocked: it could not have been worked, so the close passes."""
     state = _state(tmp_path)
     rank = _rank(tmp_path, _top("W2"))
-    assert _close(state, "--blocked-by", "W2", "--rank-from", rank) == _OK
+    That(_close(state, "--blocked-by", "W2", "--rank-from", rank)).equals(_OK)
 
 
 def test_an_empty_rank_list_adds_no_refusal(tmp_path: Path) -> None:
     """No ranked card, no new refusal."""
     state = _state(tmp_path)
-    assert _close(state, "--blocked-by", "W2", "--rank-from", _rank(tmp_path, "[]")) == _OK
+    That(_close(state, "--blocked-by", "W2", "--rank-from", _rank(tmp_path, "[]"))).equals(_OK)
 
 
 @pytest.mark.parametrize("body", ["not json", '{"symbol": "W4"}', '[{"title": "x"}]', "[7]"])
@@ -154,8 +155,8 @@ def test_a_rank_file_that_is_not_a_ranked_list_refuses_the_close(tmp_path: Path,
     """Data we were asked to read and cannot is a refusal, and the lock stays held."""
     state = _state(tmp_path)
     rank = _rank(tmp_path, body)
-    assert _close(state, "--blocked-by", "W2", "--rank-from", rank) == _REFUSED
-    assert _locked(state)
+    That(_close(state, "--blocked-by", "W2", "--rank-from", rank)).equals(_REFUSED)
+    needed(_locked(state))
 
 
 def test_close_gate_applies_the_same_rule_and_writes_nothing(
@@ -166,6 +167,6 @@ def test_close_gate_applies_the_same_rule_and_writes_nothing(
     before = state.read_bytes()
     rank = _rank(tmp_path, _top("W4"))
     gate = ["--state", str(state), "--close-gate", "--blocked-by", "W2", "--rank-from", rank]
-    assert cli.main(gate) == _REFUSED
-    assert "the top card by nemik rank is W4" in capsys.readouterr().out
-    assert state.read_bytes() == before
+    That(cli.main(gate)).equals(_REFUSED)
+    Having(capsys.readouterr().out).contains("the top card by nemik rank is W4")
+    That(state.read_bytes()).equals(before)

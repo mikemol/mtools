@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pathsforward import cli
 
@@ -49,11 +50,11 @@ def _cards(state: Path) -> dict[str, Rec]:
 def test_update_with_add_blocker_holds_the_card_and_remembers_its_status(tmp_path: Path) -> None:
     """`--update W1 --add-blocker W9` blocks W1 on W9 and keeps `working` to come back to."""
     state = _queue(tmp_path)
-    assert cli.main(["--state", str(state), "--update", "W1", "--add-blocker", "W9"]) == 0
+    That(cli.main(["--state", str(state), "--update", "W1", "--add-blocker", "W9"])).equals(0)
     held = _cards(state)["W1"]
-    assert held["status"] == "blocked"
-    assert held["blocked_on"] == ["W9"]
-    assert held["prior_status"] == "working"
+    That(held["status"]).equals("blocked")
+    That(held["blocked_on"]).equals(["W9"])
+    That(held["prior_status"]).equals("working")
 
 
 def test_update_many_applies_it_to_every_named_card_only_with_write(
@@ -62,10 +63,10 @@ def test_update_many_applies_it_to_every_named_card_only_with_write(
     """A dry run changes nothing and says WOULD UPDATE; `--write` holds both cards."""
     state = _queue(tmp_path)
     args = ["--state", str(state), "--update-many", "W1", "W2", "--add-blocker", "W9"]
-    assert cli.main(args) == 0
-    assert "WOULD UPDATE W1" in capsys.readouterr().out
-    assert _cards(state)["W1"]["status"] == "working"
-    assert cli.main([*args, "--write"]) == 0
+    That(cli.main(args)).equals(0)
+    Having(capsys.readouterr().out).contains("WOULD UPDATE W1")
+    That(_cards(state)["W1"]["status"]).equals("working")
+    That(cli.main([*args, "--write"])).equals(0)
     cards = _cards(state)
-    assert [cards[s]["status"] for s in ("W1", "W2")] == ["blocked", "blocked"]
-    assert [cards[s]["prior_status"] for s in ("W1", "W2")] == ["working", "ready"]
+    That([cards[s]["status"] for s in ("W1", "W2")]).equals(["blocked", "blocked"])
+    That([cards[s]["prior_status"] for s in ("W1", "W2")]).equals(["working", "ready"])

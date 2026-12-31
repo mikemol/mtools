@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -68,23 +70,23 @@ def test_it_takes_the_lock_as_the_holder_and_prints_the_matching_close(
 ) -> None:
     """The lock is held by the given name, a blocked card is bumped, and the close names it."""
     path = _state(tmp_path)
-    assert _open(path, "mtools-tick-opus") == _OK
+    That(_open(path, "mtools-tick-opus")).equals(_OK)
     lock = cast("Rec", _doc(path)["lock"])
-    assert lock["holder"] == "mtools-tick-opus"
-    assert _ticks(path) == 1
+    That(lock["holder"]).equals("mtools-tick-opus")
+    That(_ticks(path)).equals(1)
     out = capsys.readouterr().out
-    assert "--unlock mtools-tick-opus" in out
-    assert "inbound: no unclaimed asks" in out
+    Having(out).contains("--unlock mtools-tick-opus")
+    Having(out).contains("inbound: no unclaimed asks")
     root = str(path.parent / "x")
-    assert cli.main(["--state", str(path), "--inbound", "--root", root]) == _OK
-    assert not capsys.readouterr().out
+    That(cli.main(["--state", str(path), "--inbound", "--root", root])).equals(_OK)
+    holds(not capsys.readouterr().out)
 
 
 def test_a_second_open_while_held_stops_before_any_other_step(tmp_path: Path) -> None:
     """Another holder: exit 3, the lock unchanged, and the blocked card is not bumped."""
     path = _state(tmp_path)
-    assert _open(path, "first") == _OK
+    That(_open(path, "first")).equals(_OK)
     before = _ticks(path)
-    assert _open(path, "second") == _LOCKED
-    assert cast("Rec", _doc(path)["lock"])["holder"] == "first"
-    assert _ticks(path) == before
+    That(_open(path, "second")).equals(_LOCKED)
+    That(cast("Rec", _doc(path)["lock"])["holder"]).equals("first")
+    That(_ticks(path)).equals(before)

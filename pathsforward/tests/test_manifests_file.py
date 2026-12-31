@@ -12,6 +12,7 @@ import json
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pathsforward import cli
 
@@ -76,23 +77,23 @@ def test_a_dry_run_prints_each_change_and_stores_nothing(
     """Without --write the plan is printed, one line per card, and the file is byte-identical."""
     state = _state(tmp_path)
     before = state.read_bytes()
-    assert _run(state, "--manifests-from", str(_drafts(tmp_path, GOOD))) == _OK
+    That(_run(state, "--manifests-from", str(_drafts(tmp_path, GOOD)))).equals(_OK)
     out = capsys.readouterr().out
-    assert "W1: manifest [a.py, b.py] size small" in out
-    assert "W2: manifest [c.py] size medium" in out
-    assert "dry run: 2 manifest(s) would be stored" in out
-    assert state.read_bytes() == before
+    Having(out).contains("W1: manifest [a.py, b.py] size small")
+    Having(out).contains("W2: manifest [c.py] size medium")
+    Having(out).contains("dry run: 2 manifest(s) would be stored")
+    That(state.read_bytes()).equals(before)
 
 
 def test_write_stores_every_manifest_and_size_together(tmp_path: Path) -> None:
     """With --write every card in the file gets its manifest and size class in one call."""
     state = _state(tmp_path)
-    assert _run(state, "--manifests-from", str(_drafts(tmp_path, GOOD)), "--write") == _OK
+    That(_run(state, "--manifests-from", str(_drafts(tmp_path, GOOD)), "--write")).equals(_OK)
     first, second = _cards(state)
-    assert first["manifest"] == ["a.py", "b.py"]
-    assert first["size_class"] == "small"
-    assert second["manifest"] == ["c.py"]
-    assert second["size_class"] == "medium"
+    That(first["manifest"]).equals(["a.py", "b.py"])
+    That(first["size_class"]).equals("small")
+    That(second["manifest"]).equals(["c.py"])
+    That(second["size_class"]).equals("medium")
 
 
 @pytest.mark.parametrize(
@@ -113,8 +114,8 @@ def test_a_refused_file_leaves_the_state_byte_identical_even_with_write(
     """The control: one bad card refuses the whole file, so the good ones are not stored either."""
     state = _state(tmp_path)
     before = state.read_bytes()
-    assert _run(state, "--manifests-from", str(_drafts(tmp_path, body)), "--write") == _REFUSED
-    assert state.read_bytes() == before
+    That(_run(state, "--manifests-from", str(_drafts(tmp_path, body)), "--write")).equals(_REFUSED)
+    That(state.read_bytes()).equals(before)
 
 
 def test_a_refusal_names_every_fault_at_once(
@@ -123,7 +124,7 @@ def test_a_refusal_names_every_fault_at_once(
     """An unknown symbol and a glob are both named, so the review fixes them in one pass."""
     state = _state(tmp_path)
     body = '[{"symbol": "W9", "manifest": ["a.py"]}, {"symbol": "W1", "manifest": ["*.py"]}]'
-    assert _run(state, "--manifests-from", str(_drafts(tmp_path, body))) == _REFUSED
+    That(_run(state, "--manifests-from", str(_drafts(tmp_path, body)))).equals(_REFUSED)
     err = capsys.readouterr().err
-    assert "W9" in err
-    assert "glob" in err
+    Having(err).contains("W9")
+    Having(err).contains("glob")

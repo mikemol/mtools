@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.pathsforward import cli, ops
 from mikemol.pathsforward.model import validate
@@ -65,13 +66,11 @@ def test_a_gap_is_filed_in_residue_with_its_reason_and_marked_skipped() -> None:
     state = validate(_doc(), _STATE_PATH)
     ops.skip(state, "W3", "the counter skipped it once", _NOW)
     entry = state.residue[-1]
-    assert (entry["symbol"], entry["reason"], entry["skipped"]) == (
-        "W3",
-        "the counter skipped it once",
-        True,
+    That((entry["symbol"], entry["reason"], entry["skipped"])).equals(
+        ("W3", "the counter skipped it once", True)
     )
-    assert entry["recoverable"] is False
-    assert entry["dropped_at"] == _NOW
+    holds(not entry["recoverable"])
+    That(entry["dropped_at"]).equals(_NOW)
 
 
 @pytest.mark.parametrize(
@@ -92,7 +91,7 @@ def test_only_a_real_gap_is_skipped_and_a_refusal_changes_nothing(
     before = len(state.residue)
     with pytest.raises(ops.RefusedError, match=match):
         ops.skip(state, sym, reason, _NOW)
-    assert len(state.residue) == before
+    That(len(state.residue)).equals(before)
 
 
 def test_the_cli_skips_a_gap_and_the_queue_checks_clean_afterwards(
@@ -100,14 +99,16 @@ def test_the_cli_skips_a_gap_and_the_queue_checks_clean_afterwards(
 ) -> None:
     """The gcalculus case: counter above a hole, `--check` red until the hole is recorded."""
     path = _queue(tmp_path)
-    assert cli.main(["--state", str(path), "--check"]) == cli.EXIT_REFUSED
-    assert "W3: issued (counter=5) but in neither waypoints nor residue" in capsys.readouterr().out
-    assert cli.main(["--state", str(path), "--skip", "W3", "a counter gap"]) == cli.EXIT_OK
-    assert cli.main(["--state", str(path), "--skip", "W5", "a counter gap"]) == cli.EXIT_OK
+    That(cli.main(["--state", str(path), "--check"])).equals(cli.EXIT_REFUSED)
+    Having(capsys.readouterr().out).contains(
+        "W3: issued (counter=5) but in neither waypoints nor residue"
+    )
+    That(cli.main(["--state", str(path), "--skip", "W3", "a counter gap"])).equals(cli.EXIT_OK)
+    That(cli.main(["--state", str(path), "--skip", "W5", "a counter gap"])).equals(cli.EXIT_OK)
     capsys.readouterr()
-    assert cli.main(["--state", str(path), "--check"]) == cli.EXIT_OK
+    That(cli.main(["--state", str(path), "--check"])).equals(cli.EXIT_OK)
     residue = cast("list[Rec]", cast("Rec", json.loads(path.read_text("utf-8")))["residue"])
-    assert [r["symbol"] for r in residue] == ["W4", "W3", "W5"]
+    That([r["symbol"] for r in residue]).equals(["W4", "W3", "W5"])
 
 
 def test_the_cli_refuses_a_live_symbol_and_leaves_the_file_alone(
@@ -116,6 +117,6 @@ def test_the_cli_refuses_a_live_symbol_and_leaves_the_file_alone(
     """Skipping W1 is exit 2, with the message pointing at --drop, and nothing is written."""
     path = _queue(tmp_path)
     before = path.read_text(encoding="utf-8")
-    assert cli.main(["--state", str(path), "--skip", "W1", "why"]) == cli.EXIT_REFUSED
-    assert "use --drop" in capsys.readouterr().err
-    assert path.read_text(encoding="utf-8") == before
+    That(cli.main(["--state", str(path), "--skip", "W1", "why"])).equals(cli.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("use --drop")
+    That(path.read_text(encoding="utf-8")).equals(before)

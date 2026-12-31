@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.pathsforward import ops
 from mikemol.pathsforward.model import State, validate
@@ -72,27 +73,27 @@ def test_the_fields_are_stored_as_given_and_an_update_of_them_is_not_work() -> N
     )
     ops.update(state, "W1", upd, _NOW)
     w1 = ops.find(state, "W1")
-    assert w1["reference_arm"] == "operator"
-    assert w1["command"] == "mikemol-x --apply"
-    assert w1["population"] == {"source": "the tracked .py files under hooks/", "bound": _BOUND}
-    assert w1["deferred"] == [{**_PARSED, "closes_ref": "nemik:W9"}]
-    assert "last_worked" not in w1
+    That(w1["reference_arm"]).equals("operator")
+    That(w1["command"]).equals("mikemol-x --apply")
+    That(w1["population"]).equals({"source": "the tracked .py files under hooks/", "bound": _BOUND})
+    That(w1["deferred"]).equals([{**_PARSED, "closes_ref": "nemik:W9"}])
+    Having(w1).lacks("last_worked")
 
 
 def test_a_population_with_no_bound_is_unbounded() -> None:
     """A source alone, or the word `unbounded`, stores a null bound: not finite, so residue."""
     state = _state()
     ops.update(state, "W1", ops.Update(population=("all of them",)), _NOW)
-    assert ops.find(state, "W1")["population"] == {"source": "all of them", "bound": None}
+    That(ops.find(state, "W1")["population"]).equals({"source": "all of them", "bound": None})
     ops.update(state, "W1", ops.Update(population=("a source", "unbounded")), _NOW)
-    assert ops.find(state, "W1")["population"] == {"source": "a source", "bound": None}
+    That(ops.find(state, "W1")["population"]).equals({"source": "a source", "bound": None})
 
 
 def test_a_deferred_entry_without_a_ref_carries_no_closes_ref_key() -> None:
     """The structured ref is optional, so an absent one is absent and never an empty string."""
     state = _state()
     ops.update(state, "W1", ops.Update(deferred=(_ENTRY,)), _NOW)
-    assert ops.find(state, "W1")["deferred"] == [_PARSED]
+    That(ops.find(state, "W1")["deferred"]).equals([_PARSED])
 
 
 def test_deferred_is_set_not_merged_and_empty_clears() -> None:
@@ -100,9 +101,9 @@ def test_deferred_is_set_not_merged_and_empty_clears() -> None:
     state = _state()
     ops.update(state, "W1", ops.Update(deferred=(_ENTRY,)), _NOW)
     ops.update(state, "W1", ops.Update(deferred=(_OTHER,)), _NOW)
-    assert ops.find(state, "W1")["deferred"] == [_OTHER_PARSED]
+    That(ops.find(state, "W1")["deferred"]).equals([_OTHER_PARSED])
     ops.update(state, "W1", ops.Update(deferred=()), _NOW)
-    assert ops.find(state, "W1")["deferred"] is None
+    That(ops.find(state, "W1")["deferred"]).is_same(None)
 
 
 def test_blank_text_and_a_bare_population_clear_their_fields() -> None:
@@ -112,7 +113,7 @@ def test_blank_text_and_a_bare_population_clear_their_fields() -> None:
     ops.update(state, "W1", upd, _NOW)
     ops.update(state, "W1", ops.Update(reference_arm="", command="", population=()), _NOW)
     w1 = ops.find(state, "W1")
-    assert (w1["reference_arm"], w1["command"], w1["population"]) == (None, None, None)
+    That((w1["reference_arm"], w1["command"], w1["population"])).equals((None, None, None))
 
 
 @pytest.mark.parametrize(
@@ -132,4 +133,4 @@ def test_a_malformed_field_is_refused_and_nothing_is_stored(upd: ops.Update, mat
     state = _state()
     with pytest.raises(ops.RefusedError, match=match):
         ops.update(state, "W1", upd, _NOW)
-    assert not _FIELDS & set(ops.find(state, "W1"))
+    holds(not _FIELDS & set(ops.find(state, "W1")))

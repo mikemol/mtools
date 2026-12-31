@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That
 
 from mikemol.pathsforward import cli, tickhooks
 
@@ -38,16 +39,16 @@ def _stored(state: Path) -> object:
 
 def test_a_line_present_before_and_absent_after_is_dropped() -> None:
     """The pure check: the lines the new text loses, in stored order."""
-    assert tickhooks.dropped(["a", "b", "c"], "a\nc\n") == ["b"]
-    assert tickhooks.dropped(["a"], "a\nb\n") == []
-    assert tickhooks.dropped([], "a\n") == []
+    That(tickhooks.dropped(["a", "b", "c"], "a\nc\n")).equals(["b"])
+    That(tickhooks.dropped(["a"], "a\nb\n")).equals([])
+    That(tickhooks.dropped([], "a\n")).equals([])
 
 
 def test_a_declared_replacement_or_retirement_is_not_a_drop() -> None:
     """`# replaces: b` and `# retires: b` name the line gone on purpose."""
-    assert tickhooks.dropped(["a", "b"], "a\n# replaces: b\nb2\n") == []
-    assert tickhooks.dropped(["a", "b"], "a\n# retires: b\n") == []
-    assert tickhooks.dropped(["a", "b"], "a\n# replaces: other\n") == ["b"]
+    That(tickhooks.dropped(["a", "b"], "a\n# replaces: b\nb2\n")).equals([])
+    That(tickhooks.dropped(["a", "b"], "a\n# retires: b\n")).equals([])
+    That(tickhooks.dropped(["a", "b"], "a\n# replaces: other\n")).equals(["b"])
 
 
 def test_the_command_refuses_a_drop_names_it_and_leaves_the_list_alone(
@@ -55,16 +56,16 @@ def test_the_command_refuses_a_drop_names_it_and_leaves_the_list_alone(
 ) -> None:
     """The witness: a file missing a current line exits non-zero and names it."""
     state, source = _repo(tmp_path), tmp_path / "hooks.txt"
-    assert _set(state, source, "echo landings\necho pace\n") == 0
+    That(_set(state, source, "echo landings\necho pace\n")).equals(0)
     capsys.readouterr()
-    assert _set(state, source, "echo pace\necho widened\n") == cli.EXIT_REFUSED
-    assert "echo landings" in capsys.readouterr().err
-    assert _stored(state) == ["echo landings", "echo pace"]
+    That(_set(state, source, "echo pace\necho widened\n")).equals(cli.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("echo landings")
+    That(_stored(state)).equals(["echo landings", "echo pace"])
 
 
 def test_the_command_admits_a_declared_replacement_and_a_first_set(tmp_path: Path) -> None:
     """Nothing stored is admitted; so is a drop the file declares."""
     state, source = _repo(tmp_path), tmp_path / "hooks.txt"
-    assert _set(state, source, "echo landings\n") == 0
-    assert _set(state, source, "# replaces: echo landings\necho landings per repo\n") == 0
-    assert _stored(state) == ["echo landings per repo"]
+    That(_set(state, source, "echo landings\n")).equals(0)
+    That(_set(state, source, "# replaces: echo landings\necho landings per repo\n")).equals(0)
+    That(_stored(state)).equals(["echo landings per repo"])

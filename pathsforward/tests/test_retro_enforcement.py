@@ -10,6 +10,7 @@ same text, and the corrected form of each is admitted beside it as the positive 
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pathsforward import retros
 
@@ -32,34 +33,34 @@ def test_a_recurring_failure_fixed_below_the_hook_layer_is_refused_in_nemiks_wor
 ) -> None:
     """Shape A: a reminder is what failed the first time, so these three layers are refused."""
     row: Json = {**_CAUSE, "recurring": True, "enforcement_layer": layer}
-    assert retros.retro_refusals(row) == [_BELOW_HOOK]
+    That(retros.retro_refusals(row)).equals([_BELOW_HOOK])
 
 
 @pytest.mark.parametrize("layer", ["hook", "gate"])
 def test_a_recurring_failure_fixed_at_a_hook_or_a_gate_is_admitted(layer: str) -> None:
     """Shape A control: the same record at the hook layer or above has nothing to refuse."""
     row: Json = {**_CAUSE, "recurring": True, "enforcement_layer": layer}
-    assert retros.retro_refusals(row) == []
+    That(retros.retro_refusals(row)).equals([])
 
 
 def test_declaring_the_failure_a_one_off_admits_a_low_layer_fix() -> None:
     """Shape A control: one_off true is the declared way out, and only true is."""
     low: Json = {**_CAUSE, "recurring": True, "enforcement_layer": "memory"}
-    assert retros.retro_refusals({**low, "one_off": True}) == []
-    assert retros.retro_refusals({**low, "one_off": False}) == [_BELOW_HOOK]
+    That(retros.retro_refusals({**low, "one_off": True})).equals([])
+    That(retros.retro_refusals({**low, "one_off": False})).equals([_BELOW_HOOK])
 
 
 def test_a_failure_that_has_not_recurred_is_not_judged_by_its_layer() -> None:
     """Shape A control: recurring false or absent leaves a memory-layer fix alone."""
     low: Json = {**_CAUSE, "enforcement_layer": "memory"}
-    assert retros.retro_refusals(low) == []
-    assert retros.retro_refusals({**low, "recurring": False}) == []
+    That(retros.retro_refusals(low)).equals([])
+    That(retros.retro_refusals({**low, "recurring": False})).equals([])
 
 
 def test_a_recurring_failure_with_nothing_said_of_what_stops_it_is_refused() -> None:
     """Shape B: no layer and no one-off says nothing; one_off true is the way out."""
     row: Json = {"trigger": "a gate stalled", "findings": [], "recurring": True}
-    assert retros.retro_refusals(row) == [_UNSTATED]
-    assert retros.retro_refusals({**row, "one_off": True}) == []
-    assert retros.retro_refusals({**row, "one_off": False}) == [_UNSTATED]
-    assert retros.retro_refusals({"findings": [], "recurring": False}) == []
+    That(retros.retro_refusals(row)).equals([_UNSTATED])
+    That(retros.retro_refusals({**row, "one_off": True})).equals([])
+    That(retros.retro_refusals({**row, "one_off": False})).equals([_UNSTATED])
+    That(retros.retro_refusals({"findings": [], "recurring": False})).equals([])

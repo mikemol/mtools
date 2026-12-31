@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mikemol.expect import Having, That
+
 from mikemol.pathsforward.model import State, validate
 from mikemol.pathsforward.vtodo import calendar
 
@@ -91,9 +93,12 @@ def render() -> str:
 
 def test_the_calendar_for_the_golden_queue_matches_the_tracked_file_byte_for_byte() -> None:
     """Any change to the writer's output for a full queue is a diff of `tests/golden/queue.ics`."""
-    assert GOLDEN.read_bytes() == render().encode("utf-8"), (
-        f"the calendar no longer matches {GOLDEN}; if the change is deliberate, run this module "
-        "directly and review the diff of the golden"
+    That(GOLDEN.read_bytes()).equals(
+        render().encode("utf-8"),
+        (
+            f"the calendar no longer matches {GOLDEN}; if the change is deliberate, "
+            "run this module directly and review the diff of the golden"
+        ),
     )
 
 
@@ -110,8 +115,8 @@ def test_the_golden_queue_exercises_every_projection_it_claims_to() -> None:
         "STATUS:COMPLETED",
         "RELATED-TO",
     ):
-        assert needle in text
-    assert "W7" not in text
+        Having(text).contains(needle)
+    Having(text).lacks("W7")
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pathsforward import cli, store
 from mikemol.pathsforward.model import validate
@@ -100,8 +101,8 @@ def test_a_bare_dry_run_leaves_the_state_file_untouched(
     monkeypatch.setattr(cli, "RECONCILE", _nothing_to_reconcile)
     state = _project(tmp_path)
     before = _identity(state)
-    assert cli.main(["--state", str(state), mode]) == 0
-    assert _identity(state) == before
+    That(cli.main(["--state", str(state), mode])).equals(0)
+    That(_identity(state)).equals(before)
 
 
 def test_a_state_file_that_is_not_utf8_is_replaced_and_not_raised_on(tmp_path: Path) -> None:
@@ -114,13 +115,13 @@ def test_a_state_file_that_is_not_utf8_is_replaced_and_not_raised_on(tmp_path: P
     good = state.read_bytes()
     state.write_bytes(b"\xff\xfe not utf-8")
     store.save(state, loaded)
-    assert state.read_bytes() == good
+    That(state.read_bytes()).equals(good)
 
 
 def test_a_real_write_run_changes_the_file_and_is_the_control(tmp_path: Path) -> None:
     """`--clear-dead-enables --write` drops the dead edge: sha256, inode and mtime all move."""
     state = _project(tmp_path)
     before = _identity(state)
-    assert cli.main(["--state", str(state), "--clear-dead-enables", "--write"]) == 0
+    That(cli.main(["--state", str(state), "--clear-dead-enables", "--write"])).equals(0)
     after = _identity(state)
-    assert [a != b for a, b in zip(after, before, strict=True)] == [True, True, True]
+    That([a != b for a, b in zip(after, before, strict=True)]).equals([True, True, True])

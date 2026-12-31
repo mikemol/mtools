@@ -12,6 +12,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -69,13 +71,13 @@ def _queue(tmp_path: Path) -> Path:
 def test_ready_and_working_cards_wait_on_the_ask_and_the_ask_is_untouched(tmp_path: Path) -> None:
     """W2 and W3 are blocked on W1 as agent waits; the ask W1 keeps its operator block."""
     path = _queue(tmp_path)
-    assert _run(path, "--write") == _OK
+    That(_run(path, "--write")).equals(_OK)
     for symbol in ("W2", "W3"):
         moved = _card_of(path, symbol)
-        assert moved["status"] == "blocked"
-        assert moved["blocked_on"] == ["W1"]
-        assert moved["blocked_kind"] == "agent"
-    assert _card_of(path, "W1")["blocked_on"] == ["operator: decide unfreeze"]
+        That(moved["status"]).equals("blocked")
+        That(moved["blocked_on"]).equals(["W1"])
+        That(moved["blocked_kind"]).equals("agent")
+    That(_card_of(path, "W1")["blocked_on"]).equals(["operator: decide unfreeze"])
 
 
 def test_a_blocked_card_keeps_its_blocker_and_a_done_card_is_left_done(
@@ -83,12 +85,12 @@ def test_a_blocked_card_keeps_its_blocker_and_a_done_card_is_left_done(
 ) -> None:
     """The control: W4 keeps other:W7 and is listed; W5 is not open and is not mentioned."""
     path = _queue(tmp_path)
-    assert _run(path, "--write", "--verbose") == _OK
+    That(_run(path, "--write", "--verbose")).equals(_OK)
     said = capsys.readouterr().out
-    assert "KEPT W4 (blocked on other:W7)" in said
-    assert "W5" not in said
-    assert _card_of(path, "W4")["blocked_on"] == ["other:W7"]
-    assert _card_of(path, "W5")["status"] == "done"
+    Having(said).contains("KEPT W4 (blocked on other:W7)")
+    Having(said).lacks("W5")
+    That(_card_of(path, "W4")["blocked_on"]).equals(["other:W7"])
+    That(_card_of(path, "W5")["status"]).equals("done")
 
 
 def test_by_default_the_kept_cards_are_one_count_line_not_one_row_each(
@@ -96,10 +98,10 @@ def test_by_default_the_kept_cards_are_one_count_line_not_one_row_each(
 ) -> None:
     """The cost control: one `KEPT 1` line stands for W4, whose row appears only under --verbose."""
     path = _queue(tmp_path)
-    assert _run(path, "--write") == _OK
+    That(_run(path, "--write")).equals(_OK)
     said = capsys.readouterr().out
-    assert "KEPT 1 (already blocked" in said
-    assert "KEPT W4" not in said
+    Having(said).contains("KEPT 1 (already blocked")
+    Having(said).lacks("KEPT W4")
 
 
 def test_a_dry_run_saves_nothing_and_a_second_run_moves_nothing_more(
@@ -107,18 +109,18 @@ def test_a_dry_run_saves_nothing_and_a_second_run_moves_nothing_more(
 ) -> None:
     """The dry run says WOULD BLOCK and leaves W2 ready; after --write the rerun is silent on W2."""
     path = _queue(tmp_path)
-    assert _run(path) == _OK
-    assert "WOULD BLOCK W2 on W1" in capsys.readouterr().out
-    assert _card_of(path, "W2")["status"] == "ready"
-    assert _run(path, "--write") == _OK
+    That(_run(path)).equals(_OK)
+    Having(capsys.readouterr().out).contains("WOULD BLOCK W2 on W1")
+    That(_card_of(path, "W2")["status"]).equals("ready")
+    That(_run(path, "--write")).equals(_OK)
     capsys.readouterr()
-    assert _run(path, "--write") == _OK
-    assert "BLOCKED W2" not in capsys.readouterr().out
+    That(_run(path, "--write")).equals(_OK)
+    Having(capsys.readouterr().out).lacks("BLOCKED W2")
 
 
 def test_an_ask_that_is_not_an_open_card_is_refused_and_nothing_moves(tmp_path: Path) -> None:
     """A typo or a done ask would freeze nothing useful: refused, W2 still ready."""
     path = _queue(tmp_path)
-    assert cli.main(["--state", str(path), "--freeze", "W5", "--write"]) == _REFUSED
-    assert cli.main(["--state", str(path), "--freeze", "W99", "--write"]) == _REFUSED
-    assert _card_of(path, "W2")["status"] == "ready"
+    That(cli.main(["--state", str(path), "--freeze", "W5", "--write"])).equals(_REFUSED)
+    That(cli.main(["--state", str(path), "--freeze", "W99", "--write"])).equals(_REFUSED)
+    That(_card_of(path, "W2")["status"]).equals("ready")

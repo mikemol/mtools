@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.pathsforward import cli, outcomes, store
 
 if TYPE_CHECKING:
@@ -84,79 +86,79 @@ def test_unlisted_tick_word_refused_naming_both_sets(
 ) -> None:
     """A declared queue refuses an unlisted tick OUTCOME and names both sets."""
     path = _state(tmp_path, ledger_outcomes=_DECLARED)
-    assert _tick(path, "filed") == _REFUSED
+    That(_tick(path, "filed")).equals(_REFUSED)
     err = capsys.readouterr().err
-    assert "filed" in err
-    assert "landed" in err
-    assert "idle" in err
+    Having(err).contains("filed")
+    Having(err).contains("landed")
+    Having(err).contains("idle")
 
 
 def test_listed_words_accepted(tmp_path: Path) -> None:
     """A listed advance word and a listed other word are both written."""
     path = _state(tmp_path, ledger_outcomes=_DECLARED)
-    assert _tick(path, "landed") == _OK
-    assert _tick(path, "idle") == _OK
-    assert _ledger_bytes(path).count(b"\n") == len(_DECLARED)
+    That(_tick(path, "landed")).equals(_OK)
+    That(_tick(path, "idle")).equals(_OK)
+    That(_ledger_bytes(path).count(b"\n")).equals(len(_DECLARED))
 
 
 def test_interrupt_kind_is_gated_too(tmp_path: Path) -> None:
     """An interrupt line with an unlisted word is refused."""
     path = _state(tmp_path, ledger_outcomes=_DECLARED)
-    assert _tick(path, "filed", "--kind", "interrupt") == _REFUSED
+    That(_tick(path, "filed", "--kind", "interrupt")).equals(_REFUSED)
 
 
 def test_other_kinds_stay_free(tmp_path: Path) -> None:
     """A non-tick kind accepts an unlisted word even when sets are declared."""
     path = _state(tmp_path, ledger_outcomes=_DECLARED)
-    assert _tick(path, "filed", "--kind", "msg") == _OK
-    assert _tick(path, "filed", "--kind", "note") == _OK
+    That(_tick(path, "filed", "--kind", "msg")).equals(_OK)
+    That(_tick(path, "filed", "--kind", "note")).equals(_OK)
 
 
 def test_no_field_means_any_word_accepted(tmp_path: Path) -> None:
     """Without the field any tick word is accepted and the state is untouched."""
     path = _state(tmp_path)
     before = path.read_bytes()
-    assert _tick(path, "filed") == _OK
-    assert _tick(path, "whatever-else") == _OK
-    assert path.read_bytes() == before
-    assert b"filed" in _ledger_bytes(path)
-    assert "ledger_outcomes" not in _doc(path)
+    That(_tick(path, "filed")).equals(_OK)
+    That(_tick(path, "whatever-else")).equals(_OK)
+    That(path.read_bytes()).equals(before)
+    holds(b"filed" in _ledger_bytes(path))
+    Having(_doc(path)).lacks("ledger_outcomes")
 
 
 def test_refused_ledger_leaves_file_byte_identical(tmp_path: Path) -> None:
     """A refused --ledger writes nothing: ledger and state bytes are unchanged."""
     path = _state(tmp_path, ledger_outcomes=_DECLARED)
-    assert _tick(path, "landed") == _OK
+    That(_tick(path, "landed")).equals(_OK)
     ledger_before = _ledger_bytes(path)
     state_before = path.read_bytes()
-    assert _tick(path, "filed") == _REFUSED
-    assert _ledger_bytes(path) == ledger_before
-    assert path.read_bytes() == state_before
+    That(_tick(path, "filed")).equals(_REFUSED)
+    That(_ledger_bytes(path)).equals(ledger_before)
+    That(path.read_bytes()).equals(state_before)
 
 
 def test_outcomes_set_stores_and_ledgers(tmp_path: Path) -> None:
     """--outcomes-set stores the field and ledgers its own action."""
     path = _state(tmp_path)
-    assert _run(path, "--outcomes-set", "landed, minted", "idle") == _OK
-    assert _doc(path)["ledger_outcomes"] == {"advance": ["landed", "minted"], "other": ["idle"]}
-    assert b"outcomes" in _ledger_bytes(path)
+    That(_run(path, "--outcomes-set", "landed, minted", "idle")).equals(_OK)
+    That(_doc(path)["ledger_outcomes"]).equals({"advance": ["landed", "minted"], "other": ["idle"]})
+    holds(b"outcomes" in _ledger_bytes(path))
 
 
 def test_outcomes_set_refusals(tmp_path: Path) -> None:
     """--outcomes-set refuses a whitespace word, an empty advance set and an overlap."""
     path = _state(tmp_path)
-    assert _run(path, "--outcomes-set", "two\twords", "idle") == _REFUSED
-    assert _run(path, "--outcomes-set", "", "idle") == _REFUSED
-    assert _run(path, "--outcomes-set", "a,b", "b,c") == _REFUSED
-    assert "ledger_outcomes" not in _doc(path)
+    That(_run(path, "--outcomes-set", "two\twords", "idle")).equals(_REFUSED)
+    That(_run(path, "--outcomes-set", "", "idle")).equals(_REFUSED)
+    That(_run(path, "--outcomes-set", "a,b", "b,c")).equals(_REFUSED)
+    Having(_doc(path)).lacks("ledger_outcomes")
 
 
 def test_outcomes_clear_removes_the_field(tmp_path: Path) -> None:
     """--outcomes-clear removes the field entirely, never leaving an empty object."""
     path = _state(tmp_path, ledger_outcomes=_DECLARED)
-    assert _run(path, "--outcomes-clear") == _OK
-    assert "ledger_outcomes" not in _doc(path)
-    assert _tick(path, "filed") == _OK
+    That(_run(path, "--outcomes-clear")).equals(_OK)
+    Having(_doc(path)).lacks("ledger_outcomes")
+    That(_tick(path, "filed")).equals(_OK)
 
 
 def test_problems_name_each_malformed_shape() -> None:
@@ -168,8 +170,8 @@ def test_problems_name_each_malformed_shape() -> None:
         {"advance": ["a"], "other": ["a"]},
     ]
     for raw in bad:
-        assert outcomes.problems(raw)
-    assert not outcomes.problems(_DECLARED)
+        needed(outcomes.problems(raw))
+    holds(not outcomes.problems(_DECLARED))
 
 
 def test_check_mode_names_a_malformed_field(
@@ -177,6 +179,6 @@ def test_check_mode_names_a_malformed_field(
 ) -> None:
     """The --check mode exits refused and names ledger_outcomes for a malformed field."""
     path = _state(tmp_path, ledger_outcomes={"advance": ["a"], "other": ["a"]})
-    assert _run(path, "--check") == _REFUSED
+    That(_run(path, "--check")).equals(_REFUSED)
     captured = capsys.readouterr()
-    assert "ledger_outcomes" in captured.out + captured.err
+    Having(captured.out + captured.err).contains("ledger_outcomes")

@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.pathsforward import ops
 from mikemol.pathsforward.model import State, validate
@@ -78,7 +79,7 @@ def _state(*waypoints: Rec) -> State:
 
 def test_find_resolves_a_live_symbol() -> None:
     """A live symbol resolves to its waypoint."""
-    assert ops.find(_state(), "W2")["symbol"] == "W2"
+    That(ops.find(_state(), "W2")["symbol"]).equals("W2")
 
 
 def test_find_names_the_residue_reason() -> None:
@@ -103,7 +104,7 @@ def test_an_out_of_enum_update_is_refused_and_changes_nothing(upd: ops.Update) -
     before = copy.deepcopy(state.doc)
     with pytest.raises(ops.RefusedError, match=r"is not one of|is negative"):
         ops.update(state, "W1", upd, _NOW)
-    assert state.doc == before
+    That(state.doc).equals(before)
 
 
 def test_blocking_without_a_party_is_refused_whole() -> None:
@@ -111,7 +112,7 @@ def test_blocking_without_a_party_is_refused_whole() -> None:
     state = _state()
     with pytest.raises(ops.RefusedError, match="blocked needs"):
         ops.update(state, "W1", ops.Update(status="blocked", next_step="new"), _NOW)
-    assert state.waypoints[0]["next_bounded_step"] == "step"
+    That(state.waypoints[0]["next_bounded_step"]).equals("step")
 
 
 def test_the_blocked_refusal_names_the_umbrella_spelling() -> None:
@@ -125,28 +126,28 @@ def test_the_blocked_refusal_names_the_umbrella_spelling() -> None:
 def test_ready_clears_the_block() -> None:
     """Moving to ready clears blocked_on and blocked_kind, and resets the count."""
     w = ops.update(_state(_blocked("W1", _OLD_TICKS)), "W1", ops.Update(status="ready"), _NOW)
-    assert (w["blocked_on"], w["blocked_kind"], w["ticks_blocked"]) == ([], None, 0)
+    That((w["blocked_on"], w["blocked_kind"], w["ticks_blocked"])).equals(([], None, 0))
 
 
 def test_a_done_card_lacks_a_commit_unless_it_holds_a_sha_or_says_why() -> None:
     """W2393: a 7 to 40 hex token or `no commit:` is the proof; only a done card can lack it."""
     bare = _wp("W1", "done", evidence="2026-11-13T00:00:00Z: answered the peer")
-    assert ops.lacks_commit(bare)
+    needed(ops.lacks_commit(bare))
     for evidence in (
         "landed as ed818b68",
         "landed as ed818b68c0ffee00112233445566778899aabbcc",
         "No commit: the proof is a message to nemik-b5",
     ):
-        assert not ops.lacks_commit(_wp("W1", "done", evidence=evidence))
-    assert not ops.lacks_commit(_wp("W1", "ready", evidence="nothing"))
+        holds(not ops.lacks_commit(_wp("W1", "done", evidence=evidence)))
+    holds(not ops.lacks_commit(_wp("W1", "ready", evidence="nothing")))
     too_long = _wp("W1", "done", evidence="word " + "a" * 41)
-    assert ops.lacks_commit(too_long)
+    needed(ops.lacks_commit(too_long))
 
 
 def test_done_clears_the_next_step() -> None:
     """Moving to done clears the next step to null, the absence a reader can test for."""
     w = ops.update(_state(), "W1", ops.Update(status="done"), _NOW)
-    assert (w["status"], w["next_bounded_step"]) == ("done", None)
+    That((w["status"], w["next_bounded_step"])).equals(("done", None))
 
 
 def test_empty_next_is_null() -> None:
@@ -156,7 +157,7 @@ def test_empty_next_is_null() -> None:
     refuses on a done waypoint; each occurrence was patched by hand in the JSON.
     """
     w = ops.update(_state(), "W1", ops.Update(status="done", next_step=""), _NOW)
-    assert w["next_bounded_step"] is None
+    That(w["next_bounded_step"]).is_same(None)
 
 
 _VECTOR = "WV:1/R:T/E:Y/C:H/I:N/A:N/X:N/S:C/F:K/W:N"
@@ -165,7 +166,7 @@ _VECTOR = "WV:1/R:T/E:Y/C:H/I:N/A:N/X:N/S:C/F:K/W:N"
 def test_a_vector_and_its_source_are_stored_as_plain_fields() -> None:
     """A valid vector and its source land as plain fields a reader loads directly (nemik:W107)."""
     w = ops.update(_state(), "W1", ops.Update(vector=_VECTOR, vector_source="agent"), _NOW)
-    assert (w.get("vector"), w.get("vector_source")) == (_VECTOR, "agent")
+    That((w.get("vector"), w.get("vector_source"))).equals((_VECTOR, "agent"))
 
 
 def test_a_malformed_vector_is_refused_and_nothing_changes() -> None:
@@ -173,7 +174,7 @@ def test_a_malformed_vector_is_refused_and_nothing_changes() -> None:
     state = _state()
     with pytest.raises(ops.RefusedError, match="must start with WV:1"):
         ops.update(state, "W1", ops.Update(vector="CVSS:4.0/AV:N", vector_source="agent"), _NOW)
-    assert "vector" not in state.waypoints[0]
+    Having(state.waypoints[0]).lacks("vector")
 
 
 def test_a_vector_without_its_source_is_refused() -> None:
@@ -186,7 +187,7 @@ def test_empty_next_on_a_blocked_waypoint_is_null() -> None:
     """Clearing the step of a card that is neither ready nor working is the same absence."""
     block = ops.Update(status="blocked", blocked_on=("W9",), blocked_kind="agent", next_step="")
     w = ops.update(_state(), "W1", block, _NOW)
-    assert (w["status"], w["next_bounded_step"]) == ("blocked", None)
+    That((w["status"], w["next_bounded_step"])).equals(("blocked", None))
 
 
 def test_a_ready_or_working_card_is_refused_an_empty_or_self_symbol_next_step() -> None:
@@ -195,48 +196,50 @@ def test_a_ready_or_working_card_is_refused_an_empty_or_self_symbol_next_step() 
         with pytest.raises(ops.RefusedError, match="needs a next step"):
             ops.update(_state(), "W1", ops.Update(next_step=blank), _NOW)
     w = ops.update(_state(), "W1", ops.Update(next_step="read the writer"), _NOW)
-    assert w["next_bounded_step"] == "read the writer"
+    That(w["next_bounded_step"]).equals("read the writer")
 
 
 def test_blocking_resets_the_count() -> None:
     """Blocking a waypoint resets ticks_blocked (sre never reset it)."""
     upd = ops.Update(status="blocked", blocked_on=("agent-2",), blocked_kind="agent")
     w = ops.update(_state(_wp("W1", ticks_blocked=_OLD_TICKS)), "W1", upd, _NOW)
-    assert (w["ticks_blocked"], w["blocked_on"]) == (0, ["agent-2"])
+    That((w["ticks_blocked"], w["blocked_on"])).equals((0, ["agent-2"]))
 
 
 def test_a_new_party_resets_the_count() -> None:
     """Changing who a block is on resets the count; something about it changed."""
     upd = ops.Update(blocked_on=("agent-9",))
     w = ops.update(_state(_blocked("W1", _OLD_TICKS)), "W1", upd, _NOW)
-    assert w["ticks_blocked"] == 0
+    That(w["ticks_blocked"]).equals(0)
 
 
 def test_naming_a_blocker_alone_blocks_a_ready_card_with_the_kind_it_had_or_agent() -> None:
     """W2380 (nemik:W2100): `--blocked-on X` alone left the card `ready`, so it read pickable."""
     w = ops.update(_state(), "W1", ops.Update(blocked_on=("agent-9",)), _NOW)
-    assert (w["status"], w["blocked_on"], w["blocked_kind"]) == ("blocked", ["agent-9"], "agent")
+    That((w["status"], w["blocked_on"], w["blocked_kind"])).equals(
+        ("blocked", ["agent-9"], "agent")
+    )
     human = ops.Update(blocked_on=("operator: act x",), blocked_kind="human")
-    assert ops.update(_state(), "W1", human, _NOW)["blocked_kind"] == "human"
+    That(ops.update(_state(), "W1", human, _NOW)["blocked_kind"]).equals("human")
 
 
 def test_a_stated_status_beats_the_named_blocker_and_no_blocker_changes_nothing() -> None:
     """`--status ready` stays ready beside a blocker, and an empty blocker list does not block."""
     stated = ops.update(_state(), "W1", ops.Update(status="ready", blocked_on=("x",)), _NOW)
-    assert stated["status"] == "ready"
-    assert ops.update(_state(), "W1", ops.Update(blocked_on=()), _NOW)["status"] == "ready"
+    That(stated["status"]).equals("ready")
+    That(ops.update(_state(), "W1", ops.Update(blocked_on=()), _NOW)["status"]).equals("ready")
 
 
 def test_an_unrelated_edit_keeps_the_count() -> None:
     """An edit that does not touch the block keeps the count (positive control for the reset)."""
     w = ops.update(_state(_blocked("W1", _OLD_TICKS)), "W1", ops.Update(next_step="n"), _NOW)
-    assert (w["ticks_blocked"], w["next_bounded_step"]) == (_OLD_TICKS, "n")
+    That((w["ticks_blocked"], w["next_bounded_step"])).equals((_OLD_TICKS, "n"))
 
 
 def test_an_explicit_count_wins() -> None:
     """An explicit ticks_blocked is set after any reset."""
     w = ops.update(_state(_blocked("W1")), "W1", ops.Update(ticks_blocked=_SET_TICKS), _NOW)
-    assert w["ticks_blocked"] == _SET_TICKS
+    That(w["ticks_blocked"]).equals(_SET_TICKS)
 
 
 def test_evidence_is_appended_with_its_date() -> None:
@@ -244,7 +247,7 @@ def test_evidence_is_appended_with_its_date() -> None:
     state = _state()
     ops.update(state, "W1", ops.Update(evidence_append="a"), _NOW)
     w = ops.update(state, "W1", ops.Update(evidence_append="b"), _NOW)
-    assert w["evidence"] == f"{_NOW}: a | {_NOW}: b"
+    That(w["evidence"]).equals(f"{_NOW}: a | {_NOW}: b")
 
 
 @pytest.mark.parametrize(
@@ -258,7 +261,7 @@ def test_evidence_is_appended_with_its_date() -> None:
 )
 def test_a_work_update_stamps_last_worked(upd: ops.Update) -> None:
     """Status, blockers, the next step or evidence record work, so they stamp last_worked."""
-    assert ops.update(_state(), "W1", upd, _NOW)["last_worked"] == _NOW
+    That(ops.update(_state(), "W1", upd, _NOW)["last_worked"]).equals(_NOW)
 
 
 @pytest.mark.parametrize(
@@ -274,17 +277,15 @@ def test_a_work_update_stamps_last_worked(upd: ops.Update) -> None:
 )
 def test_a_metadata_update_leaves_last_worked_alone(upd: ops.Update) -> None:
     """A weight, title, edge or counter write is not work: luthen's 49/49 sync rewrote it."""
-    assert "last_worked" not in ops.update(_state(), "W1", upd, _NOW)
+    Having(ops.update(_state(), "W1", upd, _NOW)).lacks("last_worked")
 
 
 def test_add_mints_the_next_symbol() -> None:
     """Adding mints W<counter+1> as ready and advances the counter."""
     state = _state()
     sym = ops.add(state, ops.Draft("new", "first step", ("W1",), ("tag",)), _NOW)
-    assert (sym, state.doc["counter"], state.waypoints[-1]["enables"]) == (
-        f"W{_MINTED}",
-        _MINTED,
-        ["W1"],
+    That((sym, state.doc["counter"], state.waypoints[-1]["enables"])).equals(
+        (f"W{_MINTED}", _MINTED, ["W1"])
     )
 
 
@@ -306,9 +307,8 @@ def test_add_stamps_minted_during_from_the_lock(lock: Rec | None, during: str) -
     if lock is not None:
         state.doc["lock"] = lock
     ops.add(state, ops.Draft("new"), _NOW)
-    assert (state.waypoints[-1]["minted_during"], state.waypoints[-1]["issued_at"]) == (
-        during,
-        _NOW,
+    That((state.waypoints[-1]["minted_during"], state.waypoints[-1]["issued_at"])).equals(
+        (during, _NOW)
     )
 
 
@@ -317,7 +317,7 @@ def test_add_records_caused_by(ref: str, stored: str | None) -> None:
     """⚑ The optional cause is recorded on the minted waypoint; absent, it is null."""
     state = _state()
     ops.add(state, ops.Draft("new", caused_by=ref), _NOW)
-    assert state.waypoints[-1]["caused_by"] == stored
+    That(state.waypoints[-1]["caused_by"]).equals(stored)
 
 
 @pytest.mark.parametrize(
@@ -333,7 +333,7 @@ def test_update_corrects_caused_by_in_place(ref: str, stored: str | None) -> Non
     ops.add(state, ops.Draft("new", caused_by="luthen:W185"), _NOW)
     sym = state.waypoints[-1]["symbol"]
     ops.update(state, str(sym), ops.Update(caused_by=ref), _NOW)
-    assert (state.waypoints[-1]["symbol"], state.waypoints[-1]["caused_by"]) == (sym, stored)
+    That((state.waypoints[-1]["symbol"], state.waypoints[-1]["caused_by"])).equals((sym, stored))
 
 
 def test_update_refuses_a_caused_by_that_is_not_one_token() -> None:
@@ -343,7 +343,7 @@ def test_update_refuses_a_caused_by_that_is_not_one_token() -> None:
     before = dict(state.waypoints[-1])
     with pytest.raises(ops.RefusedError, match="not one token"):
         ops.update(state, str(before["symbol"]), ops.Update(caused_by="two words"), _NOW)
-    assert state.waypoints[-1] == before
+    That(state.waypoints[-1]).equals(before)
 
 
 def test_correcting_caused_by_is_not_work() -> None:
@@ -354,7 +354,7 @@ def test_correcting_caused_by_is_not_work() -> None:
     ops.update(
         state, sym, ops.Update(caused_by="luthen-observability:W185"), "2026-10-01T00:00:00Z"
     )
-    assert state.waypoints[-1]["last_worked"] is None
+    That(state.waypoints[-1]["last_worked"]).is_same(None)
 
 
 def test_update_stores_rfc5545_times_as_written_and_clears_them() -> None:
@@ -365,9 +365,9 @@ def test_update_stores_rfc5545_times_as_written_and_clears_them() -> None:
     state = _state()
     at = "TZID=America/New_York:20261001T163000"
     ops.update(state, "W1", ops.Update(dtstart=at, due="20261001"), _NOW)
-    assert (state.waypoints[0]["dtstart"], state.waypoints[0]["due"]) == (at, "20261001")
+    That((state.waypoints[0]["dtstart"], state.waypoints[0]["due"])).equals((at, "20261001"))
     ops.update(state, "W1", ops.Update(dtstart="", due=""), _NOW)
-    assert (state.waypoints[0]["dtstart"], state.waypoints[0]["due"]) == (None, None)
+    That((state.waypoints[0]["dtstart"], state.waypoints[0]["due"])).equals((None, None))
 
 
 @pytest.mark.parametrize(
@@ -383,7 +383,7 @@ def test_update_refuses_a_floating_time_and_stores_nothing(field: str, upd: ops.
     before = dict(state.waypoints[0])
     with pytest.raises(ops.RefusedError, match=f"{field} .*floating time"):
         ops.update(state, "W1", upd, _NOW)
-    assert state.waypoints[0] == before
+    That(state.waypoints[0]).equals(before)
 
 
 def test_update_stores_a_recurrence_as_written_and_clears_it() -> None:
@@ -392,9 +392,9 @@ def test_update_stores_a_recurrence_as_written_and_clears_it() -> None:
     rule = "FREQ=MONTHLY;BYMONTHDAY=1"
     upd = ops.Update(dtstart="20261101", rrule=rule, exdates=("20261201",))
     ops.update(state, "W1", upd, _NOW)
-    assert (state.waypoints[0]["rrule"], state.waypoints[0]["exdates"]) == (rule, ["20261201"])
+    That((state.waypoints[0]["rrule"], state.waypoints[0]["exdates"])).equals((rule, ["20261201"]))
     ops.update(state, "W1", ops.Update(rrule="", exdates=()), _NOW)
-    assert (state.waypoints[0]["rrule"], state.waypoints[0]["exdates"]) == (None, None)
+    That((state.waypoints[0]["rrule"], state.waypoints[0]["exdates"])).equals((None, None))
 
 
 @pytest.mark.parametrize(
@@ -421,7 +421,7 @@ def test_a_recurrence_the_waypoint_cannot_expand_is_refused(
     before = dict(state.waypoints[0])
     with pytest.raises(ops.RefusedError, match=f"W1: .*{why}"):
         ops.update(state, "W1", upd, _NOW)
-    assert state.waypoints[0] == before
+    That(state.waypoints[0]).equals(before)
 
 
 def _monthly() -> State:
@@ -446,9 +446,9 @@ def test_completing_one_occurrence_records_it_and_the_missed_one_stays_absent() 
     ops.update(state, "W1", ops.Update(complete_occurrence="20261201"), _NOW)
     ops.update(state, "W1", ops.Update(complete_occurrence="20261201"), "2026-12-02T09:00:00Z")
     w = state.waypoints[0]
-    assert (w["occurrences"], w["status"]) == ({"20261201": "20260923T120000Z"}, "ready")
+    That((w["occurrences"], w["status"])).equals(({"20261201": "20260923T120000Z"}, "ready"))
     ops.update(state, "W1", ops.Update(reopen_occurrence="20261201"), _NOW)
-    assert state.waypoints[0]["occurrences"] is None
+    That(state.waypoints[0]["occurrences"]).is_same(None)
 
 
 @pytest.mark.parametrize(
@@ -467,7 +467,7 @@ def test_an_occurrence_no_expansion_could_produce_is_refused(upd: ops.Update, wh
     before = dict(state.waypoints[0])
     with pytest.raises(ops.RefusedError, match=f"W1: occurrence .*{why}"):
         ops.update(state, "W1", upd, _NOW)
-    assert state.waypoints[0] == before
+    That(state.waypoints[0]).equals(before)
 
 
 def test_a_rule_with_completed_occurrences_cannot_be_cleared() -> None:
@@ -482,11 +482,11 @@ def test_done_stamps_completed_once_and_reopening_clears_it() -> None:
     """COMPLETED is a UTC DATE-TIME stamped at the transition to done, never rewritten (W301)."""
     state = _state()
     ops.update(state, "W1", ops.Update(status="done"), _NOW)
-    assert state.waypoints[0]["completed"] == "20260923T120000Z"
+    That(state.waypoints[0]["completed"]).equals("20260923T120000Z")
     ops.update(state, "W1", ops.Update(status="done"), "2026-09-24T08:00:00Z")
-    assert state.waypoints[0]["completed"] == "20260923T120000Z"
+    That(state.waypoints[0]["completed"]).equals("20260923T120000Z")
     ops.update(state, "W1", ops.Update(status="ready"), _NOW)
-    assert state.waypoints[0]["completed"] is None
+    That(state.waypoints[0]["completed"]).is_same(None)
 
 
 def test_update_sets_the_whole_alarm_list_and_a_bare_flag_clears_it() -> None:
@@ -495,11 +495,11 @@ def test_update_sets_the_whole_alarm_list_and_a_bare_flag_clears_it() -> None:
     both = ("-PT15M", "RELATED=END:-PT2H")
     timed = ops.Update(dtstart="20261001T200000Z", due="20261001", alarms=both)
     ops.update(state, "W1", timed, _NOW)
-    assert state.waypoints[0]["alarms"] == list(both)
+    That(state.waypoints[0]["alarms"]).equals(list(both))
     ops.update(state, "W1", ops.Update(alarms=("VALUE=DATE-TIME:20261001T190000Z",)), _NOW)
-    assert state.waypoints[0]["alarms"] == ["VALUE=DATE-TIME:20261001T190000Z"]
+    That(state.waypoints[0]["alarms"]).equals(["VALUE=DATE-TIME:20261001T190000Z"])
     ops.update(state, "W1", ops.Update(alarms=()), _NOW)
-    assert state.waypoints[0]["alarms"] is None
+    That(state.waypoints[0]["alarms"]).is_same(None)
 
 
 @pytest.mark.parametrize(
@@ -525,7 +525,7 @@ def test_an_alarm_the_waypoint_cannot_place_is_refused(
     before = dict(state.waypoints[0])
     with pytest.raises(ops.RefusedError, match=f"W1: alarm .*{why}"):
         ops.update(state, "W1", upd, _NOW)
-    assert state.waypoints[0] == before
+    That(state.waypoints[0]).equals(before)
 
 
 @pytest.mark.parametrize(
@@ -544,9 +544,8 @@ def test_a_refused_add_mints_nothing(draft: ops.Draft) -> None:
     state = _state()
     with pytest.raises(ops.RefusedError, match="nothing minted"):
         ops.add(state, draft, _NOW)
-    assert (state.doc["counter"], [w["symbol"] for w in state.waypoints]) == (
-        _COUNTER,
-        ["W1", "W2"],
+    That((state.doc["counter"], [w["symbol"] for w in state.waypoints])).equals(
+        (_COUNTER, ["W1", "W2"])
     )
 
 
@@ -566,16 +565,15 @@ def test_add_never_re_mints_a_claimed_symbol(where: str) -> None:
     before = copy.deepcopy(state.doc)
     with pytest.raises(ops.RefusedError, match=rf"nothing minted.*{claimed}.*--check"):
         ops.add(state, ops.Draft("new"), _NOW)
-    assert state.doc == before
+    That(state.doc).equals(before)
 
 
 def test_drop_moves_to_residue_with_the_reason() -> None:
     """Dropping moves a waypoint to residue with its reason."""
     state = _state()
     ops.drop(state, "W1", "superseded", _NOW)
-    assert ([w["symbol"] for w in state.waypoints], state.residue[-1]["reason"]) == (
-        ["W2"],
-        "superseded",
+    That(([w["symbol"] for w in state.waypoints], state.residue[-1]["reason"])).equals(
+        (["W2"], "superseded")
     )
 
 
@@ -594,42 +592,44 @@ def test_drop_refuses_residue() -> None:
 @pytest.mark.parametrize("count", ops.NUDGE_TICKS)
 def test_the_backoff_ticks_nudge(count: int) -> None:
     """Ticks 1, 2, 4 and 8 nudge."""
-    assert ops.action_for(count) is ops.Action.NUDGE
+    That(ops.action_for(count)).is_same(ops.Action.NUDGE)
 
 
 def test_tick_sixteen_escalates() -> None:
     """Tick 16 escalates, once."""
-    assert ops.action_for(_ESCALATE) is ops.Action.ESCALATE
+    That(ops.action_for(_ESCALATE)).is_same(ops.Action.ESCALATE)
 
 
 @pytest.mark.parametrize("count", _QUIET)
 def test_other_ticks_are_quiet(count: int) -> None:
     """Every other tick is quiet, including after the escalation."""
-    assert ops.action_for(count) is ops.Action.QUIET
+    That(ops.action_for(count)).is_same(ops.Action.QUIET)
 
 
 def test_bump_counts_only_blocked_and_not_excluded() -> None:
     """Bumping counts every blocked waypoint not excluded, and nothing else."""
     state = _state(_blocked("W1"), _blocked("W2"), _wp("W4"))
     nudges = ops.bump_blocked(state, frozenset({"W2"}))
-    assert (
-        [(n.symbol, n.ticks, n.action) for n in nudges],
-        [w["ticks_blocked"] for w in state.waypoints],
-    ) == ([("W1", 1, ops.Action.NUDGE)], [1, 0, 0])
+    That(
+        (
+            [(n.symbol, n.ticks, n.action) for n in nudges],
+            [w["ticks_blocked"] for w in state.waypoints],
+        )
+    ).equals(([("W1", 1, ops.Action.NUDGE)], [1, 0, 0]))
 
 
 def test_bump_does_not_touch_the_heartbeat() -> None:
     """Bumping leaves heartbeat alone (sre rewrote it)."""
     state = _state(_blocked("W1"))
     ops.bump_blocked(state, frozenset())
-    assert state.doc["heartbeat"] == "h0"
+    That(state.doc["heartbeat"]).equals("h0")
 
 
 def test_arm_records_job_and_heartbeat() -> None:
     """Arming records the job id and the heartbeat."""
     state = _state()
     ops.arm(state, "job-9", _NOW)
-    assert (state.doc["job_id"], state.doc["heartbeat"]) == ("job-9", _NOW)
+    That((state.doc["job_id"], state.doc["heartbeat"])).equals(("job-9", _NOW))
 
 
 def test_arm_keeps_the_outgoing_job_as_predecessor() -> None:
@@ -638,7 +638,7 @@ def test_arm_keeps_the_outgoing_job_as_predecessor() -> None:
     state = _state()
     state.doc["job_id"] = old
     ops.arm(state, new, _NOW)
-    assert (state.doc.get("predecessor_job_id"), state.doc["job_id"]) == (old, new)
+    That((state.doc.get("predecessor_job_id"), state.doc["job_id"])).equals((old, new))
 
 
 def test_arm_refuses_an_empty_job() -> None:
@@ -652,7 +652,9 @@ def test_the_preamble_is_set_and_cleared() -> None:
     state = _state()
     ops.set_preamble(state, ["a", "b"])
     stored = state.doc["preamble"]
-    assert (stored, ops.clear_preamble(state), "preamble" in state.doc) == (["a", "b"], 2, False)
+    That((stored, ops.clear_preamble(state), "preamble" in state.doc)).equals(
+        (["a", "b"], 2, False)
+    )
 
 
 def test_a_blank_preamble_is_refused() -> None:
@@ -669,9 +671,8 @@ def test_an_edge_may_name_another_repos_waypoint() -> None:
     state = _state()
     ops.add(state, ops.Draft("new", enables=("W1", _FOREIGN_EDGE)), _NOW)
     ops.update(state, "W2", ops.Update(enables=(_FOREIGN_EDGE,)), _NOW)
-    assert (state.waypoints[-1]["enables"], state.waypoints[1]["enables"]) == (
-        ["W1", _FOREIGN_EDGE],
-        [_FOREIGN_EDGE],
+    That((state.waypoints[-1]["enables"], state.waypoints[1]["enables"])).equals(
+        (["W1", _FOREIGN_EDGE], [_FOREIGN_EDGE])
     )
 
 
@@ -708,15 +709,15 @@ def test_set_weights_writes_nothing_when_one_symbol_is_unknown() -> None:
     before = copy.deepcopy(state.waypoints)
     with pytest.raises(ops.RefusedError, match="W9"):
         ops.set_weights(state, [("W1", 5), ("W9", 1)], _NOW)
-    assert state.waypoints == before
+    That(state.waypoints).equals(before)
 
 
 def test_set_weights_stores_every_weight_and_is_not_work() -> None:
     """Every named waypoint gets its weight, and none is stamped as worked (W117)."""
     state = _state()
-    assert ops.set_weights(state, [("W1", 5), ("W2", -1)], _NOW) == _TWO_WEIGHTS
+    That(ops.set_weights(state, [("W1", 5), ("W2", -1)], _NOW)).equals(_TWO_WEIGHTS)
     stored = {str(w["symbol"]): (w.get("weight"), "last_worked" in w) for w in state.waypoints}
-    assert stored == {"W1": (5, False), "W2": (-1, False)}
+    That(stored).equals({"W1": (5, False), "W2": (-1, False)})
 
 
 def test_prune_done_frees_a_parent_whose_local_blockers_are_all_done() -> None:
@@ -725,13 +726,10 @@ def test_prune_done_frees_a_parent_whose_local_blockers_are_all_done() -> None:
         _wp("W4", "done"),
         _wp("W5", "blocked", blocked_on=["W4"], blocked_kind="agent", ticks_blocked=_OLD_TICKS),
     )
-    assert ops.prune_done(state) == ["W5"]
+    That(ops.prune_done(state)).equals(["W5"])
     w5 = state.waypoints[-1]
-    assert (w5["status"], w5["blocked_on"], w5["blocked_kind"], w5["ticks_blocked"]) == (
-        "ready",
-        [],
-        None,
-        0,
+    That((w5["status"], w5["blocked_on"], w5["blocked_kind"], w5["ticks_blocked"])).equals(
+        ("ready", [], None, 0)
     )
 
 
@@ -739,9 +737,9 @@ def test_prune_done_keeps_live_foreign_and_agent_blockers() -> None:
     """Only a done LOCAL symbol is pruned; the rest keep the item blocked (W125)."""
     on = ["W1", "W4", "nemik:W4", "nemik-45"]
     state = _state(_wp("W4", "done"), _wp("W5", "blocked", blocked_on=on, blocked_kind="agent"))
-    assert ops.prune_done(state) == []
+    That(ops.prune_done(state)).equals([])
     w5 = state.waypoints[-1]
-    assert (w5["status"], w5["blocked_on"]) == ("blocked", ["W1", "nemik:W4", "nemik-45"])
+    That((w5["status"], w5["blocked_on"])).equals(("blocked", ["W1", "nemik:W4", "nemik-45"]))
 
 
 def test_witness_is_stored_verbatim_and_is_not_work() -> None:
@@ -751,8 +749,8 @@ def test_witness_is_stored_verbatim_and_is_not_work() -> None:
     sym = ops.add(state, ops.Draft("t", witness=query, witness_lang="rego"), _NOW)
     ops.update(state, "W1", ops.Update(witness=query, witness_lang="rego"), _NOW)
     added, w1 = ops.find(state, sym), ops.find(state, "W1")
-    assert (added["witness"], w1["witness"], "last_worked" in w1) == (query, query, False)
-    assert (added["witness_lang"], w1["witness_lang"]) == ("rego", "rego")
+    That((added["witness"], w1["witness"], "last_worked" in w1)).equals((query, query, False))
+    That((added["witness_lang"], w1["witness_lang"])).equals(("rego", "rego"))
 
 
 def test_a_witness_needs_its_declared_language_and_a_language_needs_its_witness() -> None:
@@ -766,7 +764,7 @@ def test_a_witness_needs_its_declared_language_and_a_language_needs_its_witness(
         ops.update(state, "W1", ops.Update(witness_lang="promql"), _NOW)
     with pytest.raises(ops.RefusedError, match="needs its language"):
         ops.add(state, ops.Draft("t", witness="up == 1"), _NOW)
-    assert "witness" not in ops.find(state, "W1")
+    Having(ops.find(state, "W1")).lacks("witness")
 
 
 def test_each_declared_language_is_stored_as_given() -> None:
@@ -774,8 +772,8 @@ def test_each_declared_language_is_stored_as_given() -> None:
     state = _state()
     ops.update(state, "W1", ops.Update(witness="up == 1", witness_lang="promql"), _NOW)
     other = ops.add(state, ops.Draft("t"), _NOW)
-    assert ops.find(state, "W1")["witness_lang"] == "promql"
-    assert "witness_lang" not in ops.find(state, other)
+    That(ops.find(state, "W1")["witness_lang"]).equals("promql")
+    Having(ops.find(state, other)).lacks("witness_lang")
 
 
 @pytest.mark.parametrize("query", ["", "  ", "a\nb"])

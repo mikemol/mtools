@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, needed
 
 from mikemol.pathsforward import check, cli, openblock
 from mikemol.pathsforward.model import Json, RefusedError, State
@@ -63,10 +64,10 @@ def test_a_working_card_is_refused_as_well() -> None:
 def test_the_check_warns_on_a_card_already_in_the_queue_over_an_open_entry() -> None:
     """The warning, from the same list the refusal uses."""
     state = _state(_card("W1", "ready", ["W2"]), _card("W2", "ready"))
-    assert openblock.findings(state) == [
-        "W1: ready but its own blocked_on names open W2; it is blocked until they land"
-    ]
-    assert any("W1: ready but its own blocked_on" in line for line in check.check(state))
+    That(openblock.findings(state)).equals(
+        ["W1: ready but its own blocked_on names open W2; it is blocked until they land"]
+    )
+    needed(any("W1: ready but its own blocked_on" in line for line in check.check(state)))
 
 
 def test_a_ready_blocker_that_other_cards_name_stays_legal() -> None:
@@ -75,7 +76,7 @@ def test_a_ready_blocker_that_other_cards_name_stays_legal() -> None:
         _card("W1", "ready"), _card("W2", "blocked", ["W1"]), _card("W3", "blocked", ["W1"])
     )
     openblock.refuse_open(state, "W1")
-    assert openblock.findings(state) == []
+    That(openblock.findings(state)).equals([])
 
 
 def test_a_blocked_card_and_a_landed_dropped_or_unknown_entry_are_not_judged() -> None:
@@ -84,7 +85,7 @@ def test_a_blocked_card_and_a_landed_dropped_or_unknown_entry_are_not_judged() -
     openblock.refuse_open(blocked, "W1")
     landed = _state(_card("W1", "ready", ["W2", "W9", "W404", "luthen:W5"]), _card("W2", "done"))
     openblock.refuse_open(landed, "W1")
-    assert openblock.findings(landed) == []
+    That(openblock.findings(landed)).equals([])
 
 
 def test_a_refused_update_writes_nothing(tmp_path: Path) -> None:
@@ -93,7 +94,7 @@ def test_a_refused_update_writes_nothing(tmp_path: Path) -> None:
     before = path.read_bytes()
     argv = ["--state", str(path), "--update", "W1", "--status", "ready", "--blocked-on", "W2"]
     code = cli.main([*argv, "--blocked-kind", "agent"])
-    assert (code != 0, path.read_bytes() == before) == (True, True)
+    That((code != 0, path.read_bytes() == before)).equals((True, True))
 
 
 def test_a_refused_update_many_writes_nothing(tmp_path: Path) -> None:
@@ -102,4 +103,4 @@ def test_a_refused_update_many_writes_nothing(tmp_path: Path) -> None:
     before = path.read_bytes()
     argv = ["--state", str(path), "--update-many", "W1", "--status", "ready", "--write"]
     code = cli.main([*argv, "--blocked-on", "W2", "--blocked-kind", "agent"])
-    assert (code != 0, path.read_bytes() == before) == (True, True)
+    That((code != 0, path.read_bytes() == before)).equals((True, True))

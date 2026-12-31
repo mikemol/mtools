@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.pathsforward import cli, tickhooks
 from mikemol.pathsforward.model import RefusedError
@@ -53,8 +54,8 @@ def _doc(state: Path) -> Doc:
 def test_blank_and_comment_lines_are_skipped_and_the_rest_kept_in_order() -> None:
     """Only commands survive, stripped, in the order written."""
     text = "# the hooks\n\n  git pull  \nnemik-inbound nemik\n   # not this\n"
-    assert tickhooks.lines_of(text) == ["git pull", "nemik-inbound nemik"]
-    assert tickhooks.lines_of("") == []
+    That(tickhooks.lines_of(text)).equals(["git pull", "nemik-inbound nemik"])
+    That(tickhooks.lines_of("")).equals([])
 
 
 def test_an_unbalanced_quote_is_refused_when_stored_not_mid_tick() -> None:
@@ -65,19 +66,19 @@ def test_an_unbalanced_quote_is_refused_when_stored_not_mid_tick() -> None:
 
 def test_stored_reads_only_a_list_of_strings() -> None:
     """Absent, a string, or a list with a number reads as what it validly holds."""
-    assert tickhooks.stored({}) == []
-    assert tickhooks.stored({tickhooks.KEY: "git pull"}) == []
-    assert tickhooks.stored({tickhooks.KEY: ["git pull", 3, "x"]}) == ["git pull", "x"]
+    That(tickhooks.stored({})).equals([])
+    That(tickhooks.stored({tickhooks.KEY: "git pull"})).equals([])
+    That(tickhooks.stored({tickhooks.KEY: ["git pull", 3, "x"]})).equals(["git pull", "x"])
 
 
 def test_a_failing_hook_is_reported_and_the_next_still_runs() -> None:
     """The control: `b` exits 3, `c` runs anyway, and each result line names its status."""
     run, seen = _runner({"b": 3})
     said = tickhooks.run_all(["a x", "b", "c"], HERE, run)
-    assert seen == ["a", "b", "c"]
-    assert said[:3] == ["HOOK a x exit 0", "HOOK b exit 3", "HOOK c exit 0"]
-    assert len(said) == len(["a x", "b", "c"]) + 1
-    assert said[-1].startswith("slowest: ")
+    That(seen).equals(["a", "b", "c"])
+    That(said[:3]).equals(["HOOK a x exit 0", "HOOK b exit 3", "HOOK c exit 0"])
+    That(len(said)).equals(len(["a x", "b", "c"]) + 1)
+    needed(said[-1].startswith("slowest: "))
 
 
 def _meter(readings: list[tuple[float, float]]) -> tickhooks.Meter:
@@ -94,25 +95,27 @@ def test_records_keep_each_hooks_exit_output_and_its_own_read_time() -> None:
     ticks = iter(["2026-10-30T00:00:01Z", "2026-10-30T00:00:09Z"])
     meter = _meter([(0.0, 0.0), (1.5, 0.25), (1.5, 0.25), (4.0, 3.0)])
     found = tickhooks.records(["a x", "b"], HERE, lambda: next(ticks), run, meter)
-    assert found == [
-        {
-            "command": "a x",
-            "exit": 0,
-            "read_at": "2026-10-30T00:00:01Z",
-            "output": "one\ntwo\n",
-            "wall_s": 1.5,
-            "cpu_s": 0.25,
-        },
-        {
-            "command": "b",
-            "exit": 3,
-            "read_at": "2026-10-30T00:00:09Z",
-            "output": "one\ntwo\n",
-            "wall_s": 2.5,
-            "cpu_s": 2.75,
-        },
-    ]
-    assert tickhooks.records([], HERE, lambda: "unused", run) == []
+    That(found).equals(
+        [
+            {
+                "command": "a x",
+                "exit": 0,
+                "read_at": "2026-10-30T00:00:01Z",
+                "output": "one\ntwo\n",
+                "wall_s": 1.5,
+                "cpu_s": 0.25,
+            },
+            {
+                "command": "b",
+                "exit": 3,
+                "read_at": "2026-10-30T00:00:09Z",
+                "output": "one\ntwo\n",
+                "wall_s": 2.5,
+                "cpu_s": 2.75,
+            },
+        ]
+    )
+    That(tickhooks.records([], HERE, lambda: "unused", run)).equals([])
 
 
 def test_the_slowest_line_names_the_hook_with_the_largest_wall_time() -> None:
@@ -122,28 +125,28 @@ def test_the_slowest_line_names_the_hook_with_the_largest_wall_time() -> None:
         {"command": "b", "wall_s": 5.0, "cpu_s": 0.1},
         {"command": "c", "wall_s": 2.0, "cpu_s": 9.0},
     ]
-    assert tickhooks.slowest(found) == "slowest: b wall 5.0s cpu 0.1s"
-    assert not tickhooks.slowest([{"command": "old", "exit": 0}])
-    assert not tickhooks.slowest([])
+    That(tickhooks.slowest(found)).equals("slowest: b wall 5.0s cpu 0.1s")
+    holds(not tickhooks.slowest([{"command": "old", "exit": 0}]))
+    holds(not tickhooks.slowest([]))
 
 
 def test_long_output_is_capped_with_a_count_of_the_rest() -> None:
     """Twenty-five lines show twenty indented and say how many were left out."""
     run, _ = _runner({}, "".join(f"line {n}\n" for n in range(OVER)))
     said = tickhooks.run_all(["noisy"], HERE, run)
-    assert said[0] == "HOOK noisy exit 0"
-    assert len(said) == 1 + tickhooks.SHOWN + 1 + 1
-    assert said[1] == "  line 0"
-    assert said[-2] == f"  ... {OVER - tickhooks.SHOWN} more line(s)"
-    assert said[-1].startswith("slowest: noisy wall ")
+    That(said[0]).equals("HOOK noisy exit 0")
+    That(len(said)).equals(1 + tickhooks.SHOWN + 1 + 1)
+    That(said[1]).equals("  line 0")
+    That(said[-2]).equals(f"  ... {OVER - tickhooks.SHOWN} more line(s)")
+    needed(said[-1].startswith("slowest: noisy wall "))
 
 
 def test_the_real_runner_captures_output_and_reports_a_missing_command(tmp_path: Path) -> None:
     """Echo answers with its words; a command that is not there is 127 with the reason."""
-    assert tickhooks.run_process(["echo", "hi"], tmp_path) == (0, "hi\n")
+    That(tickhooks.run_process(["echo", "hi"], tmp_path)).equals((0, "hi\n"))
     code, why = tickhooks.run_process(["no-such-tick-hook-command"], tmp_path)
-    assert code == tickhooks.NOT_FOUND
-    assert "no-such-tick-hook-command" in why
+    That(code).equals(tickhooks.NOT_FOUND)
+    Having(why).contains("no-such-tick-hook-command")
 
 
 def test_set_stores_whole_and_an_empty_file_clears(tmp_path: Path) -> None:
@@ -151,11 +154,11 @@ def test_set_stores_whole_and_an_empty_file_clears(tmp_path: Path) -> None:
     state = _repo(tmp_path)
     source = tmp_path / "hooks.txt"
     source.write_text("echo one\n# c\necho two\n", encoding="utf-8")
-    assert cli.main(["--state", str(state), "--tick-hooks-set", str(source)]) == 0
-    assert _doc(state)[tickhooks.KEY] == ["echo one", "echo two"]
+    That(cli.main(["--state", str(state), "--tick-hooks-set", str(source)])).equals(0)
+    That(_doc(state)[tickhooks.KEY]).equals(["echo one", "echo two"])
     source.write_text("# retires: echo one\n# retires: echo two\n", encoding="utf-8")
-    assert cli.main(["--state", str(state), "--tick-hooks-set", str(source)]) == 0
-    assert _doc(state)[tickhooks.KEY] == []
+    That(cli.main(["--state", str(state), "--tick-hooks-set", str(source)])).equals(0)
+    That(_doc(state)[tickhooks.KEY]).equals([])
 
 
 def test_tick_open_runs_the_stored_hooks_and_a_failing_one_changes_nothing(
@@ -165,16 +168,16 @@ def test_tick_open_runs_the_stored_hooks_and_a_failing_one_changes_nothing(
     state = _repo(tmp_path)
     source = tmp_path / "hooks.txt"
     source.write_text("echo hello\nfalse\necho after\n", encoding="utf-8")
-    assert cli.main(["--state", str(state), "--tick-hooks-set", str(source)]) == 0
+    That(cli.main(["--state", str(state), "--tick-hooks-set", str(source)])).equals(0)
     capsys.readouterr()
-    assert cli.main(["--state", str(state), "--tick-open", "tester"]) == 0
+    That(cli.main(["--state", str(state), "--tick-open", "tester"])).equals(0)
     said = capsys.readouterr().out.splitlines()
-    assert "HOOK echo hello exit 0" in said
-    assert "  hello" in said
-    assert "HOOK false exit 1" in said
-    assert "HOOK echo after exit 0" in said
-    assert said[-1].startswith("tick open as tester")
-    assert _doc(state)["lock"]
+    Having(said).contains("HOOK echo hello exit 0")
+    Having(said).contains("  hello")
+    Having(said).contains("HOOK false exit 1")
+    Having(said).contains("HOOK echo after exit 0")
+    needed(said[-1].startswith("tick open as tester"))
+    needed(_doc(state)["lock"])
 
 
 def test_tick_open_json_prints_one_document_with_each_hooks_utc_record(
@@ -184,22 +187,22 @@ def test_tick_open_json_prints_one_document_with_each_hooks_utc_record(
     state = _repo(tmp_path)
     source = tmp_path / "hooks.txt"
     source.write_text("echo hello\nfalse\n", encoding="utf-8")
-    assert cli.main(["--state", str(state), "--tick-hooks-set", str(source)]) == 0
+    That(cli.main(["--state", str(state), "--tick-hooks-set", str(source)])).equals(0)
     capsys.readouterr()
-    assert cli.main(["--state", str(state), "--tick-open", "tester", "--json"]) == 0
+    That(cli.main(["--state", str(state), "--tick-open", "tester", "--json"])).equals(0)
     document = cast("Doc", json.loads(capsys.readouterr().out))
-    assert document["holder"] == "tester"
-    assert document["exit"] == 0
+    That(document["holder"]).equals("tester")
+    That(document["exit"]).equals(0)
     hooks = cast("list[Doc]", document["hooks"])
-    assert [(h["command"], h["exit"]) for h in hooks] == [("echo hello", 0), ("false", 1)]
-    assert hooks[0]["output"] == "hello\n"
+    That([(h["command"], h["exit"]) for h in hooks]).equals([("echo hello", 0), ("false", 1)])
+    That(hooks[0]["output"]).equals("hello\n")
     stamp = "2026-10-30T00:00:00Z"
     for hook in hooks:
         read_at = str(hook["read_at"])
-        assert len(read_at) == len(stamp)
-        assert read_at.endswith("Z")
-        assert read_at[4] == "-"
-        assert read_at[10] == "T"
+        That(len(read_at)).equals(len(stamp))
+        needed(read_at.endswith("Z"))
+        That(read_at[4]).equals("-")
+        That(read_at[10]).equals("T")
     lines = cast("list[str]", document["lines"])
-    assert "HOOK echo hello exit 0" in lines
-    assert lines[-1].startswith("tick open as tester")
+    Having(lines).contains("HOOK echo hello exit 0")
+    needed(lines[-1].startswith("tick open as tester"))

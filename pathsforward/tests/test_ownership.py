@@ -13,6 +13,8 @@ import os
 import stat
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That, needed
+
 from mikemol.pathsforward import ledger, ownership, store
 
 if TYPE_CHECKING:
@@ -53,14 +55,14 @@ def test_a_replaced_file_keeps_its_mode(tmp_path: Path) -> None:
     target.write_text("{}\n", encoding="utf-8")
     target.chmod(_PRIVATE)
     store.write_atomic(target, "{}\n")
-    assert stat.S_IMODE(target.stat().st_mode) == _PRIVATE
+    That(stat.S_IMODE(target.stat().st_mode)).equals(_PRIVATE)
 
 
 def test_a_new_file_gets_the_default_mode(tmp_path: Path) -> None:
     """Readable by the group and others, as the files this writer makes always were."""
     target = tmp_path / "q.json"
     store.write_atomic(target, "{}\n")
-    assert stat.S_IMODE(target.stat().st_mode) == ownership.NEW_MODE
+    That(stat.S_IMODE(target.stat().st_mode)).equals(ownership.NEW_MODE)
 
 
 def test_an_unprivileged_write_never_asks_to_change_an_owner(
@@ -70,7 +72,7 @@ def test_an_unprivileged_write_never_asks_to_change_an_owner(
     calls = _claim_other_owner(monkeypatch)
     monkeypatch.setattr(ownership, "privileged", lambda: False)
     store.write_atomic(tmp_path / "q.json", "{}\n")
-    assert calls == []
+    That(calls).equals([])
 
 
 def test_a_privileged_write_gives_the_replacement_the_owner_it_replaces(
@@ -82,8 +84,8 @@ def test_a_privileged_write_gives_the_replacement_the_owner_it_replaces(
     target.write_text("{}\n", encoding="utf-8")
     store.write_atomic(target, "{}\n")
     [(name, user, group)] = calls
-    assert name.startswith(".q.json.")
-    assert (user, group) == (_OTHER_UID, _OTHER_GID)
+    needed(name.startswith(".q.json."))
+    That((user, group)).equals((_OTHER_UID, _OTHER_GID))
 
 
 def test_a_privileged_append_creates_the_file_as_its_directory_owner(
@@ -94,8 +96,8 @@ def test_a_privileged_append_creates_the_file_as_its_directory_owner(
     path = tmp_path / "q.ledger"
     ledger.append(path, "first")
     ledger.append(path, "second")
-    assert calls == [("q.ledger", _OTHER_UID, _OTHER_GID)]
-    assert path.read_text(encoding="utf-8") == "first\nsecond\n"
+    That(calls).equals([("q.ledger", _OTHER_UID, _OTHER_GID)])
+    That(path.read_text(encoding="utf-8")).equals("first\nsecond\n")
 
 
 def test_the_flock_sidecar_is_made_as_its_directory_owner(
@@ -105,4 +107,6 @@ def test_the_flock_sidecar_is_made_as_its_directory_owner(
     calls = _claim_other_owner(monkeypatch)
     with store.exclusive(tmp_path / "q.json"):
         pass
-    assert [name for name, _, _ in calls] == [store.sibling(tmp_path / "q.json", store.FLOCK).name]
+    That([name for name, _, _ in calls]).equals(
+        [store.sibling(tmp_path / "q.json", store.FLOCK).name]
+    )

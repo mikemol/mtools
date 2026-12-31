@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from typing import cast
 
+from mikemol.expect import Having, That
+
 from mikemol.pathsforward import cli
 
 _REFS = ("nemik:W339", "W5")
@@ -40,41 +42,41 @@ def test_suppliers_and_want_are_stored_on_the_card(tmp_path: Path) -> None:
     """Both fields are written as given, the suppliers as a list of citations."""
     state = _queue(tmp_path)
     flags = ("--acceptable-suppliers", *_REFS, "--want", "the el-openglo W72 asset")
-    assert _update(state, "W1", *flags) == 0
+    That(_update(state, "W1", *flags)).equals(0)
     card = _card(state, "W1")
-    assert card["acceptable_suppliers"] == list(_REFS)
-    assert card["want"] == "the el-openglo W72 asset"
+    That(card["acceptable_suppliers"]).equals(list(_REFS))
+    That(card["want"]).equals("the el-openglo W72 asset")
 
 
 def test_the_fields_never_change_status_or_the_block(tmp_path: Path) -> None:
     """A fallback is not a second block: a blocked card stays blocked on blocked_on alone."""
     state = _queue(tmp_path)
-    assert _update(state, "W1", "--acceptable-suppliers", *_REFS) == 0
-    assert _update(state, "W2", "--acceptable-suppliers", *_REFS) == 0
+    That(_update(state, "W1", "--acceptable-suppliers", *_REFS)).equals(0)
+    That(_update(state, "W2", "--acceptable-suppliers", *_REFS)).equals(0)
     waiting = _card(state, "W1")
-    assert (waiting["status"], waiting["blocked_on"]) == ("blocked", ["nemik:W339"])
-    assert _card(state, "W2")["status"] == "ready"
+    That((waiting["status"], waiting["blocked_on"])).equals(("blocked", ["nemik:W339"]))
+    That(_card(state, "W2")["status"]).equals("ready")
 
 
 def test_a_supplier_that_is_not_a_citation_is_refused_and_nothing_is_stored(tmp_path: Path) -> None:
     """A bare repo name names no waypoint, so it is refused as blocked_on's form is."""
     state = _queue(tmp_path)
-    assert _update(state, "W1", "--acceptable-suppliers", "nemik") != 0
-    assert "acceptable_suppliers" not in _card(state, "W1")
+    That(_update(state, "W1", "--acceptable-suppliers", "nemik")).not_equals(0)
+    Having(_card(state, "W1")).lacks("acceptable_suppliers")
 
 
 def test_a_want_of_more_than_one_line_is_refused(tmp_path: Path) -> None:
     """The want is a label for the asset, one line, never a place for prose."""
     state = _queue(tmp_path)
-    assert _update(state, "W1", "--want", "first\nsecond") != 0
-    assert "want" not in _card(state, "W1")
+    That(_update(state, "W1", "--want", "first\nsecond")).not_equals(0)
+    Having(_card(state, "W1")).lacks("want")
 
 
 def test_a_bare_flag_and_an_empty_want_clear_the_fields(tmp_path: Path) -> None:
     """Set, not merged: the bare list flag and '' remove what was stored."""
     state = _queue(tmp_path)
     _update(state, "W1", "--acceptable-suppliers", *_REFS, "--want", "an asset")
-    assert _update(state, "W1", "--acceptable-suppliers", "--want", "") == 0
+    That(_update(state, "W1", "--acceptable-suppliers", "--want", "")).equals(0)
     card = _card(state, "W1")
-    assert card.get("acceptable_suppliers") is None
-    assert card.get("want") is None
+    That(card.get("acceptable_suppliers")).is_same(None)
+    That(card.get("want")).is_same(None)

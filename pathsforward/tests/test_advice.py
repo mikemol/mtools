@@ -11,6 +11,7 @@ refused; and the list lives beside the waypoints without touching them.
 from __future__ import annotations
 
 import pytest
+from mikemol.expect import That
 
 from mikemol.pathsforward import advice
 from mikemol.pathsforward.model import Json, MalformedStateError
@@ -30,18 +31,18 @@ def _doc() -> Json:
 def test_the_same_advice_seen_again_updates_last_run_and_adds_no_row() -> None:
     """First sight is new; the second run of the same advice is seen and moves only last_run."""
     doc = _doc()
-    assert advice.upsert(doc, _A, "run-1") == advice.NEW
-    assert advice.upsert(doc, _A, "run-2") == advice.SEEN
+    That(advice.upsert(doc, _A, "run-1")).equals(advice.NEW)
+    That(advice.upsert(doc, _A, "run-2")).equals(advice.SEEN)
     (row,) = advice.rows(doc)
-    assert (row["first_run"], row["last_run"], row["status"]) == ("run-1", "run-2", advice.OPEN)
+    That((row["first_run"], row["last_run"], row["status"])).equals(("run-1", "run-2", advice.OPEN))
 
 
 def test_advice_differing_in_any_key_field_is_its_own_row() -> None:
     """Another subject, another rule, another action is another row."""
     doc = _doc()
     for item in (_A, _B, _OTHER_RULE, _OTHER_ACTION):
-        assert advice.upsert(doc, item, "r") == advice.NEW
-    assert len(advice.rows(doc)) == _FOUR
+        That(advice.upsert(doc, item, "r")).equals(advice.NEW)
+    That(len(advice.rows(doc))).equals(_FOUR)
 
 
 def test_a_rejection_needs_a_reason_and_holds_for_the_whole_selector() -> None:
@@ -49,10 +50,12 @@ def test_a_rejection_needs_a_reason_and_holds_for_the_whole_selector() -> None:
     doc = _doc()
     for item in (_A, _B, _OTHER_RULE):
         advice.upsert(doc, item, "r1")
-    assert advice.reject(doc, "--block-matching", "blocks-on", "they wait on W5's sweep") == _TWO
-    assert advice.reason_for(doc, _A) == "they wait on W5's sweep"
-    assert advice.reason_for(doc, _OTHER_RULE) is None
-    assert advice.upsert(doc, _A, "r2") == advice.REJECTED
+    That(advice.reject(doc, "--block-matching", "blocks-on", "they wait on W5's sweep")).equals(
+        _TWO
+    )
+    That(advice.reason_for(doc, _A)).equals("they wait on W5's sweep")
+    That(advice.reason_for(doc, _OTHER_RULE)).is_same(None)
+    That(advice.upsert(doc, _A, "r2")).equals(advice.REJECTED)
     with pytest.raises(ValueError, match="needs a reason"):
         advice.reject(doc, "--block-matching", "other", "   ")
 
@@ -62,9 +65,9 @@ def test_a_rejection_can_name_one_subject() -> None:
     doc = _doc()
     advice.upsert(doc, _A, "r")
     advice.upsert(doc, _B, "r")
-    assert advice.reject(doc, "--block-matching", "blocks-on", "no", subject="W11") == 1
-    assert advice.reason_for(doc, _B) == "no"
-    assert advice.reason_for(doc, _A) is None
+    That(advice.reject(doc, "--block-matching", "blocks-on", "no", subject="W11")).equals(1)
+    That(advice.reason_for(doc, _B)).equals("no")
+    That(advice.reason_for(doc, _A)).is_same(None)
 
 
 def test_an_open_row_closes_as_applied_when_its_subject_is_no_longer_indicated() -> None:
@@ -73,10 +76,10 @@ def test_an_open_row_closes_as_applied_when_its_subject_is_no_longer_indicated()
     for item in (_A, _B):
         advice.upsert(doc, item, "r")
     advice.reject(doc, "--block-matching", "blocks-on", "no", subject="W11")
-    assert advice.close_applied(doc, "--block-matching", "blocks-on", {"W10"}) == 0
-    assert advice.close_applied(doc, "--block-matching", "blocks-on", set()) == 1
+    That(advice.close_applied(doc, "--block-matching", "blocks-on", {"W10"})).equals(0)
+    That(advice.close_applied(doc, "--block-matching", "blocks-on", set())).equals(1)
     status = {r["subject"]: r["status"] for r in advice.rows(doc)}
-    assert status == {"W10": advice.APPLIED, "W11": advice.REJECTED}
+    That(status).equals({"W10": advice.APPLIED, "W11": advice.REJECTED})
 
 
 def test_the_subjects_a_write_applied_are_marked_applied_and_the_rest_stay_open() -> None:
@@ -84,22 +87,22 @@ def test_the_subjects_a_write_applied_are_marked_applied_and_the_rest_stay_open(
     doc = _doc()
     for item in (_A, _B):
         advice.upsert(doc, item, "r")
-    assert advice.mark_applied(doc, "--block-matching", "blocks-on", {"W10"}) == 1
+    That(advice.mark_applied(doc, "--block-matching", "blocks-on", {"W10"})).equals(1)
     status = {r["subject"]: r["status"] for r in advice.rows(doc)}
-    assert status == {"W10": advice.APPLIED, "W11": advice.OPEN}
-    assert advice.mark_applied(doc, "--block-matching", "blocks-on", {"W10"}) == 0
+    That(status).equals({"W10": advice.APPLIED, "W11": advice.OPEN})
+    That(advice.mark_applied(doc, "--block-matching", "blocks-on", {"W10"})).equals(0)
 
 
 def test_an_exclusion_is_a_rejection_written_before_the_advice_was_made() -> None:
     """The row is created rejected with its reason; an existing open row is turned rejected."""
     doc = _doc()
     advice.exclude(doc, _A, "held on W5", "r1")
-    assert advice.reason_for(doc, _A) == "held on W5"
-    assert advice.upsert(doc, _A, "r2") == advice.REJECTED
+    That(advice.reason_for(doc, _A)).equals("held on W5")
+    That(advice.upsert(doc, _A, "r2")).equals(advice.REJECTED)
     advice.upsert(doc, _B, "r1")
     advice.exclude(doc, _B, "  later  ", "r2")
-    assert advice.reason_for(doc, _B) == "later"
-    assert len(advice.rows(doc)) == _TWO
+    That(advice.reason_for(doc, _B)).equals("later")
+    That(len(advice.rows(doc))).equals(_TWO)
     with pytest.raises(ValueError, match="needs a reason"):
         advice.exclude(doc, _OTHER_RULE, "", "r3")
 
@@ -107,8 +110,8 @@ def test_an_exclusion_is_a_rejection_written_before_the_advice_was_made() -> Non
 def test_the_counts_split_proposed_rejected_and_new() -> None:
     """Proposed is new plus seen; rejected is suppressed; new is first-time."""
     outcomes = [advice.NEW, advice.NEW, advice.SEEN, advice.REJECTED]
-    assert advice.counts(outcomes) == (3, 1, 2)
-    assert advice.counts([]) == (0, 0, 0)
+    That(advice.counts(outcomes)).equals((3, 1, 2))
+    That(advice.counts([])).equals((0, 0, 0))
 
 
 def test_a_malformed_list_is_refused_and_the_waypoints_are_left_alone() -> None:
@@ -121,4 +124,4 @@ def test_a_malformed_list_is_refused_and_the_waypoints_are_left_alone() -> None:
         advice.rows(broken)
     doc = _doc()
     advice.upsert(doc, _A, "r")
-    assert doc["waypoints"] == []
+    That(doc["waypoints"]).equals([])

@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds
 
 from mikemol.pathsforward import gate
 from mikemol.pathsforward.model import RefusedError, State, strlist, text, validate
@@ -76,20 +77,20 @@ def test_red_mints_one_card_and_blocks_the_open_ledger_behind_it() -> None:
     """Every open waypoint ends up waiting on the card; the done one is left alone."""
     state = _state()
     out = gate.red(state, _REPO, gate.Red("hook fails", _STEP), _NOW)
-    assert out.card == _CARD
-    assert text(_by(state, _CARD), "title") == "fx commit gate is red: hook fails"
-    assert strlist(_by(state, "W1"), "blocked_on") == [_CARD]
-    assert text(_by(state, "W1"), "status") == "blocked"
-    assert strlist(_by(state, "W2"), "blocked_on") == ["W1", _CARD]
-    assert text(_by(state, "W3"), "status") == "done"
-    assert out.blocked == _OPEN_BEHIND_CARD
+    That(out.card).equals(_CARD)
+    That(text(_by(state, _CARD), "title")).equals("fx commit gate is red: hook fails")
+    That(strlist(_by(state, "W1"), "blocked_on")).equals([_CARD])
+    That(text(_by(state, "W1"), "status")).equals("blocked")
+    That(strlist(_by(state, "W2"), "blocked_on")).equals(["W1", _CARD])
+    That(text(_by(state, "W3"), "status")).equals("done")
+    That(out.blocked).equals(_OPEN_BEHIND_CARD)
 
 
 def test_the_card_blocks_by_blocked_on_never_by_an_enables_list() -> None:
     """An enables list on the card made nemik flag a peer's citation as an umbrella."""
     state = _state()
     gate.red(state, _REPO, gate.Red("hook fails", _STEP), _NOW)
-    assert strlist(_by(state, _CARD), "enables") == []
+    That(strlist(_by(state, _CARD), "enables")).equals([])
 
 
 def test_a_second_red_reuses_the_card_and_blocks_nothing_twice() -> None:
@@ -98,11 +99,11 @@ def test_a_second_red_reuses_the_card_and_blocks_nothing_twice() -> None:
     gate.red(state, _REPO, gate.Red("hook fails", _STEP), _NOW)
     counter = state.counter
     again = gate.red(state, _REPO, gate.Red("hook still fails", "retry"), _NOW)
-    assert again.card == _CARD
-    assert not again.blocked
-    assert state.counter == counter
-    assert text(_by(state, _CARD), "title") == "fx commit gate is red: hook still fails"
-    assert strlist(_by(state, "W1"), "blocked_on") == [_CARD]
+    That(again.card).equals(_CARD)
+    holds(not again.blocked)
+    That(state.counter).equals(counter)
+    That(text(_by(state, _CARD), "title")).equals("fx commit gate is red: hook still fails")
+    That(strlist(_by(state, "W1"), "blocked_on")).equals([_CARD])
 
 
 def test_a_repair_enables_the_card_and_keeps_its_other_edges() -> None:
@@ -111,9 +112,9 @@ def test_a_repair_enables_the_card_and_keeps_its_other_edges() -> None:
     state.waypoints[0]["enables"] = ["W2"]
     gate.red(state, _REPO, gate.Red("hook fails", _STEP, repairs=("W1",)), _NOW)
     repair = _by(state, "W1")
-    assert strlist(repair, "enables") == ["W2", _CARD]
-    assert not strlist(repair, "blocked_on")
-    assert text(repair, "status") == "ready"
+    That(strlist(repair, "enables")).equals(["W2", _CARD])
+    holds(not strlist(repair, "blocked_on"))
+    That(text(repair, "status")).equals("ready")
 
 
 def test_a_human_ask_blocks_the_card_on_the_operator() -> None:
@@ -122,9 +123,9 @@ def test_a_human_ask_blocks_the_card_on_the_operator() -> None:
     ask = "operator: act add the key"
     gate.red(state, _REPO, gate.Red("needs a key", _STEP, human=ask), _NOW)
     card = _by(state, _CARD)
-    assert text(card, "status") == "blocked"
-    assert text(card, "blocked_kind") == "human"
-    assert strlist(card, "blocked_on") == [ask]
+    That(text(card, "status")).equals("blocked")
+    That(text(card, "blocked_kind")).equals("human")
+    That(strlist(card, "blocked_on")).equals([ask])
 
 
 def test_a_blank_reason_or_step_is_refused_and_writes_nothing() -> None:
@@ -134,7 +135,7 @@ def test_a_blank_reason_or_step_is_refused_and_writes_nothing() -> None:
         gate.red(state, _REPO, gate.Red("  ", _STEP), _NOW)
     with pytest.raises(RefusedError, match="required"):
         gate.red(state, _REPO, gate.Red("hook fails", ""), _NOW)
-    assert state.counter == _COUNTER
+    That(state.counter).equals(_COUNTER)
 
 
 def test_a_repair_that_is_not_a_live_waypoint_is_refused_before_anything_is_minted() -> None:
@@ -142,7 +143,7 @@ def test_a_repair_that_is_not_a_live_waypoint_is_refused_before_anything_is_mint
     state = _state()
     with pytest.raises(RefusedError, match="W99"):
         gate.red(state, _REPO, gate.Red("hook fails", _STEP, repairs=("W99",)), _NOW)
-    assert state.counter == _COUNTER
+    That(state.counter).equals(_COUNTER)
 
 
 def test_a_bundled_reason_is_refused() -> None:
@@ -151,7 +152,7 @@ def test_a_bundled_reason_is_refused() -> None:
     reason = "x" * 160 + "; and another thing"
     with pytest.raises(RefusedError, match="bundled"):
         gate.red(state, _REPO, gate.Red(reason, _STEP), _NOW)
-    assert state.counter == _COUNTER
+    That(state.counter).equals(_COUNTER)
 
 
 def test_green_marks_the_card_done_and_frees_what_waited_only_on_it() -> None:
@@ -159,27 +160,27 @@ def test_green_marks_the_card_done_and_frees_what_waited_only_on_it() -> None:
     state = _state()
     gate.red(state, _REPO, gate.Red("hook fails", _STEP), _NOW)
     card, freed = gate.green(state, _REPO, "commit landed", _NOW)
-    assert card == _CARD
-    assert text(_by(state, _CARD), "status") == "done"
-    assert "W1" in freed
-    assert text(_by(state, "W1"), "status") == "ready"
-    assert strlist(_by(state, "W2"), "blocked_on") == ["W1"]
-    assert "commit landed" in text(_by(state, _CARD), "evidence")
+    That(card).equals(_CARD)
+    That(text(_by(state, _CARD), "status")).equals("done")
+    Having(freed).contains("W1")
+    That(text(_by(state, "W1"), "status")).equals("ready")
+    That(strlist(_by(state, "W2"), "blocked_on")).equals(["W1"])
+    Having(text(_by(state, _CARD), "evidence")).contains("commit landed")
 
 
 def test_green_with_no_open_card_is_a_quiet_no_op() -> None:
     """A gate that was never red has nothing to lift."""
     state = _state()
-    assert gate.green(state, _REPO, "fine", _NOW) == ("", ())
-    assert text(_by(state, "W1"), "status") == "ready"
+    That(gate.green(state, _REPO, "fine", _NOW)).equals(("", ()))
+    That(text(_by(state, "W1"), "status")).equals("ready")
 
 
 def test_the_card_is_found_by_repo_so_another_repos_card_is_left_alone() -> None:
     """A card titled for a different repo is not this repo's gate."""
     state = _state()
     gate.red(state, "other", gate.Red("hook fails", _STEP), _NOW)
-    assert gate.green(state, _REPO, "fine", _NOW) == ("", ())
-    assert text(_by(state, _CARD), "status") == "ready"
+    That(gate.green(state, _REPO, "fine", _NOW)).equals(("", ()))
+    That(text(_by(state, _CARD), "status")).equals("ready")
 
 
 def test_red_leaves_a_landed_card_as_it_is_and_green_keeps_it() -> None:
@@ -194,9 +195,9 @@ def test_red_leaves_a_landed_card_as_it_is_and_green_keeps_it() -> None:
     state.waypoints[0].update(shipped)
     before = dict(_by(state, "W1"))
     gate.red(state, _REPO, gate.Red("hook fails", _STEP), _NOW)
-    assert _by(state, "W1") == before
+    That(_by(state, "W1")).equals(before)
     gate.green(state, _REPO, "commit landed", _NOW)
-    assert _by(state, "W1") == before
+    That(_by(state, "W1")).equals(before)
 
 
 def test_green_returns_a_working_card_to_working() -> None:
@@ -204,6 +205,6 @@ def test_green_returns_a_working_card_to_working() -> None:
     state = _state()
     state.waypoints[0]["status"] = "working"
     gate.red(state, _REPO, gate.Red("hook fails", _STEP), _NOW)
-    assert text(_by(state, "W1"), "status") == "blocked"
+    That(text(_by(state, "W1"), "status")).equals("blocked")
     gate.green(state, _REPO, "commit landed", _NOW)
-    assert text(_by(state, "W1"), "status") == "working"
+    That(text(_by(state, "W1"), "status")).equals("working")

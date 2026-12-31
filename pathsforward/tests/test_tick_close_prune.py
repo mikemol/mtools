@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -61,7 +63,7 @@ def _status_of(path: Path, symbol: str) -> object:
 def test_the_plain_check_refuses_the_stale_blocker(tmp_path: Path) -> None:
     """The control: W2 waits on a done W1, and the check says so."""
     path = _state(tmp_path)
-    assert cli.main(["--state", str(path), "--check"]) != _OK
+    That(cli.main(["--state", str(path), "--check"])).not_equals(_OK)
 
 
 def test_marking_a_card_done_frees_its_dependent_in_the_same_write(
@@ -76,12 +78,12 @@ def test_marking_a_card_done_frees_its_dependent_in_the_same_write(
     cards = cast("list[Rec]", doc["waypoints"])
     cards[0]["status"] = "ready"
     path.write_text(json.dumps(doc), encoding="utf-8")
-    assert cli.main(["--state", str(path), "--update", "W1", "--title", "renamed"]) == _OK
-    assert _status_of(path, "W2") == "blocked"
+    That(cli.main(["--state", str(path), "--update", "W1", "--title", "renamed"])).equals(_OK)
+    That(_status_of(path, "W2")).equals("blocked")
     capsys.readouterr()
-    assert cli.main(["--state", str(path), "--update", "W1", "--status", "done"]) == _OK
-    assert _status_of(path, "W2") == "ready"
-    assert "UNBLOCKED W2" in capsys.readouterr().out
+    That(cli.main(["--state", str(path), "--update", "W1", "--status", "done"])).equals(_OK)
+    That(_status_of(path, "W2")).equals("ready")
+    Having(capsys.readouterr().out).contains("UNBLOCKED W2")
 
 
 def test_the_close_frees_the_dependent_and_the_check_is_clean(
@@ -90,7 +92,7 @@ def test_the_close_frees_the_dependent_and_the_check_is_clean(
     """Closing after W1 is done frees W2, says so, and the same close ends clean."""
     path = _state(tmp_path)
     close = ["--tick-close", _HOLDER, "W1", "advanced", "unblock", "n"]
-    assert cli.main(["--state", str(path), "--lock", _HOLDER]) == _OK
-    assert cli.main(["--state", str(path), *close]) == _OK
-    assert _status_of(path, "W2") == "ready"
-    assert "UNBLOCKED W2" in capsys.readouterr().out
+    That(cli.main(["--state", str(path), "--lock", _HOLDER])).equals(_OK)
+    That(cli.main(["--state", str(path), *close])).equals(_OK)
+    That(_status_of(path, "W2")).equals("ready")
+    Having(capsys.readouterr().out).contains("UNBLOCKED W2")

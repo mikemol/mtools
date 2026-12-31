@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 
 import pytest
+from mikemol.expect import That, holds
 
 from mikemol.pathsforward import ownership, store
 
@@ -44,8 +45,8 @@ def test_the_write_never_asks_the_disk_to_sync(
     for name in _SYNCS:
         monkeypatch.setattr(os, name, refuse)
     store.write_atomic(target, _NEW)
-    assert target.read_text(encoding="utf-8") == _NEW
-    assert not _strays(tmp_path)
+    That(target.read_text(encoding="utf-8")).equals(_NEW)
+    holds(not _strays(tmp_path))
 
 
 def test_the_temp_holds_the_whole_body_when_it_is_renamed(
@@ -62,7 +63,7 @@ def test_the_temp_holds_the_whole_body_when_it_is_renamed(
 
     monkeypatch.setattr(Path, "replace", spy)
     store.write_atomic(target, _NEW)
-    assert seen == [_NEW]
+    That(seen).equals([_NEW])
 
 
 def test_a_failure_before_the_rename_keeps_the_old_file_and_leaves_no_temp(
@@ -78,8 +79,8 @@ def test_a_failure_before_the_rename_keeps_the_old_file_and_leaves_no_temp(
     monkeypatch.setattr(ownership, "adopt", fail)
     with pytest.raises(OSError, match="adopt failed"):
         store.write_atomic(target, _NEW)
-    assert target.read_text(encoding="utf-8") == _OLD
-    assert not _strays(tmp_path)
+    That(target.read_text(encoding="utf-8")).equals(_OLD)
+    holds(not _strays(tmp_path))
 
 
 def test_an_unencodable_body_keeps_the_old_file_and_leaves_no_temp(tmp_path: Path) -> None:
@@ -87,5 +88,5 @@ def test_an_unencodable_body_keeps_the_old_file_and_leaves_no_temp(tmp_path: Pat
     target = _target(tmp_path)
     with pytest.raises(UnicodeEncodeError):
         store.write_atomic(target, "\ud800")
-    assert target.read_text(encoding="utf-8") == _OLD
-    assert not _strays(tmp_path)
+    That(target.read_text(encoding="utf-8")).equals(_OLD)
+    holds(not _strays(tmp_path))

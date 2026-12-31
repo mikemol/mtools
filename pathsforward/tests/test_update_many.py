@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -65,8 +67,8 @@ def test_write_applies_the_flags_to_every_named_symbol(tmp_path: Path) -> None:
     """The control: W1 and W5 both get the vector and its source in one call."""
     path = _state(tmp_path)
     argv = ["--update-many", "W1", "W5", "--vector", _VEC, "--vector-source", "signal", "--write"]
-    assert _run(path, *argv) == 0
-    assert _vectors(path) == {"W1": _VEC, "W2": None, "W3": None, "W4": _OLD, "W5": _VEC}
+    That(_run(path, *argv)).equals(0)
+    That(_vectors(path)).equals({"W1": _VEC, "W2": None, "W3": None, "W4": _OLD, "W5": _VEC})
 
 
 def test_a_dry_run_names_what_would_change_and_saves_nothing(
@@ -76,15 +78,13 @@ def test_a_dry_run_names_what_would_change_and_saves_nothing(
     path = _state(tmp_path)
     before = _vectors(path)
     argv = ["--update-many", "W1", "W5", "--vector", _VEC, "--vector-source", "signal"]
-    assert _run(path, *argv) == 0
-    assert capsys.readouterr().out.splitlines() == [
-        "WOULD UPDATE W1",
-        "WOULD UPDATE W5",
-        "advice: 2 proposed, 0 rejected, 2 new",
-    ]
-    assert _vectors(path) == before
+    That(_run(path, *argv)).equals(0)
+    That(capsys.readouterr().out.splitlines()).equals(
+        ["WOULD UPDATE W1", "WOULD UPDATE W5", "advice: 2 proposed, 0 rejected, 2 new"]
+    )
+    That(_vectors(path)).equals(before)
     doc: dict[str, list[Rec]] = json.loads(path.read_text(encoding="utf-8"))
-    assert [r["subject"] for r in doc["advice"]] == ["W1", "W5"]
+    That([r["subject"] for r in doc["advice"]]).equals(["W1", "W5"])
 
 
 def test_the_unscored_selector_takes_every_live_card_without_a_vector(
@@ -93,9 +93,9 @@ def test_the_unscored_selector_takes_every_live_card_without_a_vector(
     """Not W3 (done) and not W4 (already scored); W2 is live and unscored, so it is taken."""
     path = _state(tmp_path)
     argv = ["--update-many", "unscored", "--vector", _VEC, "--vector-source", "default", "--write"]
-    assert _run(path, *argv) == 0
-    assert capsys.readouterr().out.splitlines() == ["UPDATED W1", "UPDATED W2", "UPDATED W5"]
-    assert _vectors(path)["W4"] == _OLD
+    That(_run(path, *argv)).equals(0)
+    That(capsys.readouterr().out.splitlines()).equals(["UPDATED W1", "UPDATED W2", "UPDATED W5"])
+    That(_vectors(path)["W4"]).equals(_OLD)
 
 
 def test_an_unknown_operand_refuses_the_whole_call_and_changes_nothing(
@@ -113,18 +113,18 @@ def test_an_unknown_operand_refuses_the_whole_call_and_changes_nothing(
     before = path.read_bytes()
     argv = ["--update-many", "W1", "W99", "--vector", _VEC, "--vector-source", "agent", "--write"]
     argv += ["--except", "W5=later"]
-    assert _run(path, *argv) == cli.EXIT_REFUSED
-    assert path.read_bytes() == before
+    That(_run(path, *argv)).equals(cli.EXIT_REFUSED)
+    That(path.read_bytes()).equals(before)
     said = capsys.readouterr()
-    assert not said.out
-    assert "W99 is neither a waypoint of this queue nor a selector" in said.err
+    holds(not said.out)
+    Having(said.err).contains("W99 is neither a waypoint of this queue nor a selector")
 
 
 def test_a_flag_the_mode_does_not_read_is_refused(tmp_path: Path) -> None:
     """--status takes a lease per card and --attach pins one file; neither applies in bulk."""
     path = _state(tmp_path)
-    assert _run(path, "--update-many", "W1", "--status", "working") == cli.EXIT_REFUSED
-    assert _run(path, "--update-many", "W1", "--attach", "x") == cli.EXIT_REFUSED
+    That(_run(path, "--update-many", "W1", "--status", "working")).equals(cli.EXIT_REFUSED)
+    That(_run(path, "--update-many", "W1", "--attach", "x")).equals(cli.EXIT_REFUSED)
 
 
 def test_a_malformed_vector_refuses_and_writes_nothing(tmp_path: Path) -> None:
@@ -132,8 +132,8 @@ def test_a_malformed_vector_refuses_and_writes_nothing(tmp_path: Path) -> None:
     path = _state(tmp_path)
     before = path.read_bytes()
     argv = ["--update-many", "W1", "W5", "--vector", "WV:1/R:H", "--vector-source", "agent"]
-    assert _run(path, *argv, "--write") == cli.EXIT_REFUSED
-    assert path.read_bytes() == before
+    That(_run(path, *argv, "--write")).equals(cli.EXIT_REFUSED)
+    That(path.read_bytes()).equals(before)
 
 
 def test_the_open_selector_takes_every_card_not_done_less_the_excluded_with_their_reasons(
@@ -145,14 +145,11 @@ def test_the_open_selector_takes_every_card_not_done_less_the_excluded_with_thei
     """
     path = _state(tmp_path)
     argv = ["--update-many", "open", "--except", "W2=held on W1", "--vector", _VEC]
-    assert _run(path, *argv, "--vector-source", "signal", "--write") == 0
-    assert capsys.readouterr().out.splitlines() == [
-        "EXCLUDED W2 (held on W1)",
-        "UPDATED W1",
-        "UPDATED W4",
-        "UPDATED W5",
-    ]
-    assert _vectors(path) == {"W1": _VEC, "W2": None, "W3": None, "W4": _VEC, "W5": _VEC}
+    That(_run(path, *argv, "--vector-source", "signal", "--write")).equals(0)
+    That(capsys.readouterr().out.splitlines()).equals(
+        ["EXCLUDED W2 (held on W1)", "UPDATED W1", "UPDATED W4", "UPDATED W5"]
+    )
+    That(_vectors(path)).equals({"W1": _VEC, "W2": None, "W3": None, "W4": _VEC, "W5": _VEC})
 
 
 def test_an_except_is_remembered_and_a_later_dry_run_prints_the_reason_not_the_proposal(
@@ -165,27 +162,27 @@ def test_an_except_is_remembered_and_a_later_dry_run_prints_the_reason_not_the_p
     """
     path = _state(tmp_path)
     flags = ["--vector", _VEC, "--vector-source", "signal"]
-    assert _run(path, "--update-many", "open", "--except", "W2=held on W1", *flags) == 0
+    That(_run(path, "--update-many", "open", "--except", "W2=held on W1", *flags)).equals(0)
     capsys.readouterr()
-    assert _run(path, "--update-many", "open", *flags) == 0
+    That(_run(path, "--update-many", "open", *flags)).equals(0)
     out = capsys.readouterr().out.splitlines()
-    assert "EXCLUDED W2: held on W1" in out
-    assert "WOULD UPDATE W2" not in out
-    assert "WOULD UPDATE W1" in out
-    assert out[-1] == "advice: 3 proposed, 1 rejected, 0 new"
+    Having(out).contains("EXCLUDED W2: held on W1")
+    Having(out).lacks("WOULD UPDATE W2")
+    Having(out).contains("WOULD UPDATE W1")
+    That(out[-1]).equals("advice: 3 proposed, 1 rejected, 0 new")
     doc: dict[str, list[Rec]] = json.loads(path.read_text(encoding="utf-8"))
-    assert [(r["subject"], r["status"]) for r in doc["advice"] if r["status"] == "rejected"] == [
-        ("W2", "rejected")
-    ]
+    That([(r["subject"], r["status"]) for r in doc["advice"] if r["status"] == "rejected"]).equals(
+        [("W2", "rejected")]
+    )
 
 
 def test_an_except_with_no_reason_is_not_stored(tmp_path: Path) -> None:
     """The control: `--except W5` (no `=reason`) leaves the advice list without a rejected row."""
     path = _state(tmp_path)
     flags = ["--vector", _VEC, "--vector-source", "signal"]
-    assert _run(path, "--update-many", "open", "--except", "W5", *flags) == 0
+    That(_run(path, "--update-many", "open", "--except", "W5", *flags)).equals(0)
     doc: dict[str, list[Rec]] = json.loads(path.read_text(encoding="utf-8"))
-    assert all(r["status"] != "rejected" for r in doc["advice"])
+    needed(all(r["status"] != "rejected" for r in doc["advice"]))
 
 
 def test_an_excluded_symbol_that_is_no_card_refuses_and_changes_nothing(
@@ -195,6 +192,6 @@ def test_an_excluded_symbol_that_is_no_card_refuses_and_changes_nothing(
     path = _state(tmp_path)
     before = path.read_bytes()
     argv = ["--update-many", "open", "--except", "W99=typo", "--vector", _VEC]
-    assert _run(path, *argv, "--vector-source", "signal", "--write") == cli.EXIT_REFUSED
-    assert path.read_bytes() == before
-    assert not capsys.readouterr().out
+    That(_run(path, *argv, "--vector-source", "signal", "--write")).equals(cli.EXIT_REFUSED)
+    That(path.read_bytes()).equals(before)
+    holds(not capsys.readouterr().out)

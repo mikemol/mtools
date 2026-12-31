@@ -8,6 +8,8 @@ import json
 import re
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That, needed
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -63,8 +65,8 @@ def test_several_symbols_print_in_the_order_given(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Live cards and a residue entry, asked for out of queue order, print in that order."""
-    assert cli.main(["--state", str(_file(tmp_path)), _SHOW, "W3", "W4", "W1"]) == 0
-    assert _printed(capsys.readouterr().out) == ["W3", "W4", "W1"]
+    That(cli.main(["--state", str(_file(tmp_path)), _SHOW, "W3", "W4", "W1"])).equals(0)
+    That(_printed(capsys.readouterr().out)).equals(["W3", "W4", "W1"])
 
 
 def test_an_unknown_symbol_is_named_the_rest_still_print_and_the_exit_refuses(
@@ -72,17 +74,17 @@ def test_an_unknown_symbol_is_named_the_rest_still_print_and_the_exit_refuses(
 ) -> None:
     """W9 was never issued: W1 and W2 print, W9 is named on stderr, and the exit is a refusal."""
     argv = ["--state", str(_file(tmp_path)), _SHOW, "W1", "W9", "W2"]
-    assert cli.main(argv) == _REFUSED
+    That(cli.main(argv)).equals(_REFUSED)
     shown = capsys.readouterr()
-    assert _printed(shown.out) == ["W1", "W2"]
-    assert "W9: in neither waypoints nor residue" in shown.err
+    That(_printed(shown.out)).equals(["W1", "W2"])
+    Having(shown.err).contains("W9: in neither waypoints nor residue")
 
 
 def test_one_symbol_prints_as_it_always_did(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The control: a single symbol is one indented record and a zero exit."""
-    assert cli.main(["--state", str(_file(tmp_path)), _SHOW, "W2"]) == 0
+    That(cli.main(["--state", str(_file(tmp_path)), _SHOW, "W2"])).equals(0)
     out = capsys.readouterr().out
-    assert _printed(out) == ["W2"]
-    assert out.startswith('{\n  "symbol": "W2"')
+    That(_printed(out)).equals(["W2"])
+    needed(out.startswith('{\n  "symbol": "W2"'))

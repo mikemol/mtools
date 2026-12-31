@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That
+
 from mikemol.pathsforward import cli
 
 if TYPE_CHECKING:
@@ -65,30 +67,28 @@ def test_a_ready_card_with_an_open_enabler_is_blocked_behind_it_and_a_free_one_i
 ) -> None:
     """W2 is enabled by open W1 and is blocked on it; W3, enabled by no one, stays ready."""
     path = _state(tmp_path, [_card("W1", enables=["W2"]), _card("W2"), _card("W3")])
-    assert _run(path, "--write") == _OK
+    That(_run(path, "--write")).equals(_OK)
     blocked = _card_of(path, "W2")
-    assert (blocked["status"], blocked["blocked_on"], blocked["blocked_kind"]) == (
-        "blocked",
-        ["W1"],
-        "agent",
+    That((blocked["status"], blocked["blocked_on"], blocked["blocked_kind"])).equals(
+        ("blocked", ["W1"], "agent")
     )
-    assert _card_of(path, "W3")["status"] == "ready"
-    assert _card_of(path, "W1")["status"] == "ready"
+    That(_card_of(path, "W3")["status"]).equals("ready")
+    That(_card_of(path, "W1")["status"]).equals("ready")
 
 
 def test_an_umbrella_is_blocked_on_every_open_child(tmp_path: Path) -> None:
     """Two children enable the umbrella: it waits for both, in queue order."""
     cards = [_card("W1", enables=["W3"]), _card("W2", enables=["W3"]), _card("W3")]
     path = _state(tmp_path, cards)
-    assert _run(path, "--write") == _OK
-    assert _card_of(path, "W3")["blocked_on"] == ["W1", "W2"]
+    That(_run(path, "--write")).equals(_OK)
+    That(_card_of(path, "W3")["blocked_on"]).equals(["W1", "W2"])
 
 
 def test_a_done_enabler_is_no_enabler(tmp_path: Path) -> None:
     """Only OPEN cards enable: W1 is done, so W2 stays ready."""
     path = _state(tmp_path, [_card("W1", "done", enables=["W2"]), _card("W2")])
-    assert _run(path, "--write") == _OK
-    assert _card_of(path, "W2")["status"] == "ready"
+    That(_run(path, "--write")).equals(_OK)
+    That(_card_of(path, "W2")["status"]).equals("ready")
 
 
 def test_a_working_card_is_listed_and_left(
@@ -96,9 +96,9 @@ def test_a_working_card_is_listed_and_left(
 ) -> None:
     """The card being done is KEPT with its enablers named, and its status is unchanged."""
     path = _state(tmp_path, [_card("W1", enables=["W2"]), _card("W2", "working")])
-    assert _run(path, "--write") == _OK
-    assert _card_of(path, "W2")["status"] == "working"
-    assert "KEPT W2 (working, behind W1)" in capsys.readouterr().out
+    That(_run(path, "--write")).equals(_OK)
+    That(_card_of(path, "W2")["status"]).equals("working")
+    Having(capsys.readouterr().out).contains("KEPT W2 (working, behind W1)")
 
 
 def test_a_mutual_pair_is_named_and_left_not_deadlocked(
@@ -106,17 +106,17 @@ def test_a_mutual_pair_is_named_and_left_not_deadlocked(
 ) -> None:
     """W1 enables W2 and W2 enables W1: neither is blocked on the other."""
     path = _state(tmp_path, [_card("W1", enables=["W2"]), _card("W2", enables=["W1"])])
-    assert _run(path, "--write") == _OK
-    assert {_card_of(path, s)["status"] for s in ("W1", "W2")} == {"ready"}
-    assert "on an enabling cycle, through" in capsys.readouterr().out
+    That(_run(path, "--write")).equals(_OK)
+    That({_card_of(path, s)["status"] for s in ("W1", "W2")}).equals({"ready"})
+    Having(capsys.readouterr().out).contains("on an enabling cycle, through")
 
 
 def test_a_ring_of_three_is_left_alone_too_not_deadlocked(tmp_path: Path) -> None:
     """The first version caught only a pair: W1, W2 and W3 enabling one another in a ring."""
     ring = [_card("W1", enables=["W2"]), _card("W2", enables=["W3"]), _card("W3", enables=["W1"])]
     path = _state(tmp_path, ring)
-    assert _run(path, "--write") == _OK
-    assert {_card_of(path, s)["status"] for s in ("W1", "W2", "W3")} == {"ready"}
+    That(_run(path, "--write")).equals(_OK)
+    That({_card_of(path, s)["status"] for s in ("W1", "W2", "W3")}).equals({"ready"})
 
 
 def test_a_ring_member_the_walk_names_in_no_cycle_is_left_alone_too(tmp_path: Path) -> None:
@@ -132,8 +132,8 @@ def test_a_ring_member_the_walk_names_in_no_cycle_is_left_alone_too(tmp_path: Pa
         _card("W4", enables=["W3"]),
     ]
     path = _state(tmp_path, cards)
-    assert _run(path, "--write") == _OK
-    assert {_card_of(path, s)["status"] for s in ("W1", "W2", "W3", "W4")} == {"ready"}
+    That(_run(path, "--write")).equals(_OK)
+    That({_card_of(path, s)["status"] for s in ("W1", "W2", "W3", "W4")}).equals({"ready"})
 
 
 def test_a_card_hanging_off_a_ring_is_blocked_but_the_ring_is_not(tmp_path: Path) -> None:
@@ -144,9 +144,9 @@ def test_a_card_hanging_off_a_ring_is_blocked_but_the_ring_is_not(tmp_path: Path
         _card("W3", enables=["W1"]),
     ]
     path = _state(tmp_path, [*ring, _card("W4")])
-    assert _run(path, "--write") == _OK
-    assert _card_of(path, "W4")["blocked_on"] == ["W1"]
-    assert _card_of(path, "W1")["status"] == "ready"
+    That(_run(path, "--write")).equals(_OK)
+    That(_card_of(path, "W4")["blocked_on"]).equals(["W1"])
+    That(_card_of(path, "W1")["status"]).equals("ready")
 
 
 def test_a_blocker_the_card_already_had_is_kept_and_the_enabler_is_added(tmp_path: Path) -> None:
@@ -154,8 +154,8 @@ def test_a_blocker_the_card_already_had_is_kept_and_the_enabler_is_added(tmp_pat
     waiting = _card("W2")
     waiting["blocked_on"] = ["W9", "W1"]
     path = _state(tmp_path, [_card("W1", enables=["W2"]), waiting])
-    assert _run(path, "--write") == _OK
-    assert _card_of(path, "W2")["blocked_on"] == ["W9", "W1"]
+    That(_run(path, "--write")).equals(_OK)
+    That(_card_of(path, "W2")["blocked_on"]).equals(["W9", "W1"])
 
 
 def test_without_write_it_says_would_block_and_saves_nothing(
@@ -164,19 +164,19 @@ def test_without_write_it_says_would_block_and_saves_nothing(
     """The dry run prints WOULD BLOCK, changes no card, and records the advice once."""
     path = _state(tmp_path, [_card("W1", enables=["W2"]), _card("W2")])
     before = cast("Rec", json.loads(path.read_text(encoding="utf-8")))["waypoints"]
-    assert _run(path) == _OK
+    That(_run(path)).equals(_OK)
     out = capsys.readouterr().out
-    assert "WOULD BLOCK W2 on W1" in out
-    assert "advice: 1 proposed, 0 rejected, 1 new" in out
+    Having(out).contains("WOULD BLOCK W2 on W1")
+    Having(out).contains("advice: 1 proposed, 0 rejected, 1 new")
     after = cast("Rec", json.loads(path.read_text(encoding="utf-8")))
-    assert after["waypoints"] == before
-    assert [r["subject"] for r in cast("list[Rec]", after["advice"])] == ["W2"]
+    That(after["waypoints"]).equals(before)
+    That([r["subject"] for r in cast("list[Rec]", after["advice"])]).equals(["W2"])
 
 
 def test_the_prune_returns_the_card_to_ready_when_the_enabler_lands(tmp_path: Path) -> None:
     """The way back is the existing prune: W1 done, W2 is ready again."""
     path = _state(tmp_path, [_card("W1", enables=["W2"]), _card("W2")])
-    assert _run(path, "--write") == _OK
-    assert cli.main(["--state", str(path), "--update", "W1", "--status", "done"]) == _OK
-    assert cli.main(["--state", str(path), "--prune-landed"]) == _OK
-    assert _card_of(path, "W2")["status"] == "ready"
+    That(_run(path, "--write")).equals(_OK)
+    That(cli.main(["--state", str(path), "--update", "W1", "--status", "done"])).equals(_OK)
+    That(cli.main(["--state", str(path), "--prune-landed"])).equals(_OK)
+    That(_card_of(path, "W2")["status"]).equals("ready")

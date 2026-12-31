@@ -8,6 +8,8 @@ velocity-tagged card carries the mark (W2038).
 
 from pathlib import Path
 
+from mikemol.expect import That, needed
+
 from mikemol.pathsforward import model
 from mikemol.pathsforward.closegate import open_line
 
@@ -44,10 +46,10 @@ def test_ready_cards_are_counted_and_the_top_three_named_with_velocity_marked() 
     cards = [
         _card(f"W{n}", "ready", ["velocity"] if f"W{n}" == _VELOCITY else None) for n in range(1, 6)
     ]
-    assert _line(cards) == "ready 5; take them: W1, W2*, W3 (* velocity)"
+    That(_line(cards)).equals("ready 5; take them: W1, W2*, W3 (* velocity)")
 
 
 def test_blocked_and_done_cards_are_not_counted_and_none_ready_says_zero() -> None:
     """Only a ready card counts; a queue with none says `ready 0`."""
-    assert _line([_card("W1", "blocked"), _card("W2", "done")]) == "ready 0"
-    assert _line([_card("W1", "blocked"), _card("W2", "ready")]).startswith("ready 1;")
+    That(_line([_card("W1", "blocked"), _card("W2", "done")])).equals("ready 0")
+    needed(_line([_card("W1", "blocked"), _card("W2", "ready")]).startswith("ready 1;"))

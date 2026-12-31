@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.pathsforward import cli, closure, opa_eval, store
 from mikemol.pathsforward.model import RefusedError, validate
@@ -69,19 +70,19 @@ def _live(path: Path) -> list[Rec]:
 
 def test_the_title_starts_with_the_symbol_and_gate_and_is_clipped() -> None:
     """The prefix is the idempotency key, and a long closes_by stays under the bundled limit."""
-    assert closure.prefix("W9", "observable") == "W9 observable: "
+    That(closure.prefix("W9", "observable")).equals("W9 observable: ")
     short = closure.title_for("W9", "coverable", "name a\n finite  source")
-    assert short == "W9 coverable: name a finite source"
+    That(short).equals("W9 coverable: name a finite source")
     long = closure.title_for("W9", "coverable", "x" * 500)
-    assert len(long) == closure.TITLE_CHARS
-    assert long.startswith("W9 coverable: ")
-    assert long.endswith("…")
+    That(len(long)).equals(closure.TITLE_CHARS)
+    needed(long.startswith("W9 coverable: "))
+    needed(long.endswith("…"))
 
 
 def test_the_entry_at_a_gate_is_found_and_a_missing_one_is_refused() -> None:
     """Only a gate the verdict has residue at can be minted for."""
     residue: list[Rec] = [{"gate": "observable", "closes_by": "a"}, {"gate": "coverable"}]
-    assert closure.entry_at(residue, "coverable") == {"gate": "coverable"}
+    That(closure.entry_at(residue, "coverable")).equals({"gate": "coverable"})
     with pytest.raises(RefusedError, match="no residue at reachable"):
         closure.entry_at(residue, "reachable")
 
@@ -100,9 +101,9 @@ def test_an_existing_card_is_found_by_cause_and_title_prefix() -> None:
         },
         _STATE_PATH,
     )
-    assert closure.existing(state, "W1", "coverable") == "W2"
-    assert closure.existing(state, "W1", "observable") == "W4"
-    assert closure.existing(state, "W1", "reachable") is None
+    That(closure.existing(state, "W1", "coverable")).equals("W2")
+    That(closure.existing(state, "W1", "observable")).equals("W4")
+    That(closure.existing(state, "W1", "reachable")).is_same(None)
 
 
 def test_minting_creates_one_claimable_card_caused_by_the_waypoint(
@@ -110,17 +111,17 @@ def test_minting_creates_one_claimable_card_caused_by_the_waypoint(
 ) -> None:
     """The real policy's closes_by becomes the card's title and next step, with the touches."""
     path = _queue(tmp_path)
-    assert _mint(path, tmp_path, "W1", "coverable") == cli.EXIT_OK
-    assert "W1 coverable: minting a card for:" in capsys.readouterr().out
+    That(_mint(path, tmp_path, "W1", "coverable")).equals(cli.EXIT_OK)
+    Having(capsys.readouterr().out).contains("W1 coverable: minting a card for:")
     card = _live(path)[-1]
-    assert card["symbol"] == "W2"
-    assert card["title"] == f"W1 coverable: {_CLOSES}"
-    assert (card["next_bounded_step"], card["caused_by"]) == (_CLOSES, "W1")
-    assert card["touches"] == ["pin", "gate"]
-    assert card["status"] == "ready"
+    That(card["symbol"]).equals("W2")
+    That(card["title"]).equals(f"W1 coverable: {_CLOSES}")
+    That((card["next_bounded_step"], card["caused_by"])).equals((_CLOSES, "W1"))
+    That(card["touches"]).equals(["pin", "gate"])
+    That(card["status"]).equals("ready")
     ledger = store.sibling(path, store.LEDGER).read_text(encoding="utf-8")
-    assert "W2" in ledger
-    assert "minted" in ledger
+    Having(ledger).contains("W2")
+    Having(ledger).contains("minted")
 
 
 def test_a_rerun_finds_the_card_and_mints_nothing(
@@ -128,12 +129,12 @@ def test_a_rerun_finds_the_card_and_mints_nothing(
 ) -> None:
     """One card per waypoint and gate: the second call names the first and changes nothing."""
     path = _queue(tmp_path)
-    assert _mint(path, tmp_path, "W1", "coverable") == cli.EXIT_OK
+    That(_mint(path, tmp_path, "W1", "coverable")).equals(cli.EXIT_OK)
     capsys.readouterr()
     before = path.read_text(encoding="utf-8")
-    assert _mint(path, tmp_path, "W1", "coverable") == cli.EXIT_OK
-    assert "already minted as W2" in capsys.readouterr().out
-    assert path.read_text(encoding="utf-8") == before
+    That(_mint(path, tmp_path, "W1", "coverable")).equals(cli.EXIT_OK)
+    Having(capsys.readouterr().out).contains("already minted as W2")
+    That(path.read_text(encoding="utf-8")).equals(before)
 
 
 def test_an_entry_that_names_a_closes_ref_mints_nothing(
@@ -150,9 +151,9 @@ def test_an_entry_that_names_a_closes_ref_mints_nothing(
     # W5 has no population, so the policy derives its own coverable entry too: the cited card
     # closes the gap for both, and the derived entry does not draw a duplicate.
     path = _queue(tmp_path, {**_WAYPOINT, "symbol": "W2", "deferred": [deferral]})
-    assert _mint(path, tmp_path, "W2", "coverable") == cli.EXIT_OK
-    assert "closes_ref W9 already names the card" in capsys.readouterr().out
-    assert len(_live(path)) == len(("W1", "W2"))
+    That(_mint(path, tmp_path, "W2", "coverable")).equals(cli.EXIT_OK)
+    Having(capsys.readouterr().out).contains("closes_ref W9 already names the card")
+    That(len(_live(path))).equals(len(("W1", "W2")))
 
 
 def test_no_residue_at_the_gate_or_a_symbol_not_live_is_refused(
@@ -160,10 +161,10 @@ def test_no_residue_at_the_gate_or_a_symbol_not_live_is_refused(
 ) -> None:
     """Nothing is minted for a gate the waypoint has no gap at, or for an unknown waypoint."""
     path = _queue(tmp_path)
-    assert _mint(path, tmp_path, "W1", "reachable") == cli.EXIT_REFUSED
-    assert _mint(path, tmp_path, "W77", "coverable") == cli.EXIT_REFUSED
-    assert len(_live(path)) == 1
-    assert capsys.readouterr().err.count("not minted") == len(("gate", "symbol"))
+    That(_mint(path, tmp_path, "W1", "reachable")).equals(cli.EXIT_REFUSED)
+    That(_mint(path, tmp_path, "W77", "coverable")).equals(cli.EXIT_REFUSED)
+    That(len(_live(path))).equals(1)
+    That(capsys.readouterr().err.count("not minted")).equals(len(("gate", "symbol")))
 
 
 def test_nothing_is_minted_unjudged(
@@ -172,6 +173,6 @@ def test_nothing_is_minted_unjudged(
     """Without the pinned opa the residue cannot be known, so the command is exit 2."""
     path = _queue(tmp_path)
     monkeypatch.setenv(opa_eval.OPA_ENV, str(tmp_path / "absent"))
-    assert _mint(path, tmp_path, "W1", "coverable") == cli.EXIT_REFUSED
-    assert "not minted" in capsys.readouterr().err
-    assert len(_live(path)) == 1
+    That(_mint(path, tmp_path, "W1", "coverable")).equals(cli.EXIT_REFUSED)
+    Having(capsys.readouterr().err).contains("not minted")
+    That(len(_live(path))).equals(1)

@@ -12,6 +12,8 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from mikemol.expect import That, holds, needed
+
 from mikemol.pathsforward import cli, model, store, subagents
 
 _STATE_PATH = Path("/repo/.claude/paths-forward.json")
@@ -36,8 +38,8 @@ def test_a_fresh_unfinished_agent_is_running_and_an_ended_or_stale_one_is_not(
     _agent(session, "live", [{"type": "assistant"}], 10)
     _agent(session, "done", [{"toolEndsTurn": True}], 10)
     _agent(session, "dead", [{"type": "assistant"}], subagents.LIVE_S + 60)
-    assert subagents.running(session, time.time()) == ["agent-live"]
-    assert subagents.running(tmp_path / "none.jsonl", time.time()) == []
+    That(subagents.running(session, time.time())).equals(["agent-live"])
+    That(subagents.running(tmp_path / "none.jsonl", time.time())).equals([])
 
 
 def _ctx(tmp_path: Path, opts: Rec) -> cli.Ctx:
@@ -67,16 +69,16 @@ def test_a_close_idles_for_a_reviewer_only_when_the_transcript_lists_it_as_runni
     """A listed reviewer accepts the refused close; an unlisted one or no transcript does not."""
     state = _ready_state()
     refused = cli.CLOSE_JUDGE(state, None, None, "W1", store.sibling(tmp_path / "x", store.LEDGER))
-    assert refused.refused
+    needed(refused.refused)
     session = tmp_path / "s1.jsonl"
     _agent(session, "rev", [{"type": "assistant"}], 1)
     opts: Rec = {"reviewing": "agent-rev", "transcript": str(session)}
     accepted = cli.review_wait(_ctx(tmp_path, opts), state, refused)
-    assert not accepted.refused
-    assert accepted.note == "reviewing agent-rev"
+    holds(not accepted.refused)
+    That(accepted.note).equals("reviewing agent-rev")
     other: Rec = {"reviewing": "agent-zzz", "transcript": str(session)}
-    assert cli.review_wait(_ctx(tmp_path, other), state, refused).refused
+    needed(cli.review_wait(_ctx(tmp_path, other), state, refused).refused)
     bare: Rec = {"reviewing": "agent-rev"}
-    assert cli.review_wait(_ctx(tmp_path, bare), state, refused).refused
+    needed(cli.review_wait(_ctx(tmp_path, bare), state, refused).refused)
     unnamed: Rec = {"transcript": str(session)}
-    assert cli.review_wait(_ctx(tmp_path, unnamed), state, refused).refused
+    needed(cli.review_wait(_ctx(tmp_path, unnamed), state, refused).refused)

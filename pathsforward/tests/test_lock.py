@@ -15,6 +15,7 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from mikemol.expect import That, holds
 from mikemol.procrun.proc import spawn
 
 from mikemol import pathsforward
@@ -48,17 +49,17 @@ def test_an_unlocked_state_is_acquired() -> None:
     """An unlocked state is acquired and the field names the holder."""
     state = _state()
     result = lock.acquire(state, "A", _NOW)
-    assert (result.outcome, lock.current(state)) == (lock.Outcome.ACQUIRED, ("A", lock.stamp(_NOW)))
+    That((result.outcome, lock.current(state))).equals(
+        (lock.Outcome.ACQUIRED, ("A", lock.stamp(_NOW)))
+    )
 
 
 def test_a_fresh_lock_is_held() -> None:
     """Another holder's lock under 30 minutes old is held, and nothing is written."""
     state = _state("A", lock.stamp(_NOW - _FRESH))
     result = lock.acquire(state, "B", _NOW)
-    assert (result.outcome, result.previous, lock.current(state)) == (
-        lock.Outcome.HELD,
-        "A",
-        ("A", lock.stamp(_NOW - _FRESH)),
+    That((result.outcome, result.previous, lock.current(state))).equals(
+        (lock.Outcome.HELD, "A", ("A", lock.stamp(_NOW - _FRESH)))
     )
 
 
@@ -66,61 +67,57 @@ def test_a_stale_lock_is_taken_over() -> None:
     """Another holder's lock over 30 minutes old is taken over, naming the previous holder."""
     state = _state("A", lock.stamp(_NOW - _STALE))
     result = lock.acquire(state, "B", _NOW)
-    assert (result.outcome, result.previous, result.age_s) == (
-        lock.Outcome.TAKEOVER,
-        "A",
-        _STALE.total_seconds(),
+    That((result.outcome, result.previous, result.age_s)).equals(
+        (lock.Outcome.TAKEOVER, "A", _STALE.total_seconds())
     )
 
 
 def test_an_unparseable_stamp_is_stale() -> None:
     """A lock whose stamp cannot be read is stale, not eternal."""
-    assert lock.acquire(_state("A", "yesterday"), "B", _NOW).outcome is lock.Outcome.TAKEOVER
+    That(lock.acquire(_state("A", "yesterday"), "B", _NOW).outcome).is_same(lock.Outcome.TAKEOVER)
 
 
 def test_the_same_holder_refreshes() -> None:
     """The holder re-acquiring its own lock refreshes it."""
     state = _state("A", lock.stamp(_NOW - _FRESH))
-    assert (lock.acquire(state, "A", _NOW).outcome, lock.current(state)) == (
-        lock.Outcome.ACQUIRED,
-        ("A", lock.stamp(_NOW)),
+    That((lock.acquire(state, "A", _NOW).outcome, lock.current(state))).equals(
+        (lock.Outcome.ACQUIRED, ("A", lock.stamp(_NOW)))
     )
 
 
 def test_the_holder_releases() -> None:
     """The holder releases, and the field is cleared."""
     state = _state("A", lock.stamp(_NOW))
-    assert (lock.release(state, "A").outcome, lock.current(state)) == (lock.Outcome.RELEASED, None)
+    That((lock.release(state, "A").outcome, lock.current(state))).equals(
+        (lock.Outcome.RELEASED, None)
+    )
 
 
 def test_another_cannot_release() -> None:
     """Another holder cannot release, and the field is kept."""
     state = _state("A", lock.stamp(_NOW))
     result = lock.release(state, "B")
-    assert (result.outcome, result.previous, lock.current(state)) == (
-        lock.Outcome.NOT_HOLDER,
-        "A",
-        ("A", lock.stamp(_NOW)),
+    That((result.outcome, result.previous, lock.current(state))).equals(
+        (lock.Outcome.NOT_HOLDER, "A", ("A", lock.stamp(_NOW)))
     )
 
 
 def test_releasing_an_unlocked_state_is_released() -> None:
     """Releasing when nobody holds the lock is a release."""
-    assert lock.release(_state(), "A").outcome is lock.Outcome.RELEASED
+    That(lock.release(_state(), "A").outcome).is_same(lock.Outcome.RELEASED)
 
 
 def test_a_stamp_round_trips() -> None:
     """A stamp parses back to the time it formatted, with `Z` and with `+00:00`."""
     stamped = lock.stamp(_NOW)
-    assert (lock.parse_time(stamped), lock.parse_time(stamped.replace("Z", "+00:00"))) == (
-        _NOW,
-        _NOW,
+    That((lock.parse_time(stamped), lock.parse_time(stamped.replace("Z", "+00:00")))).equals(
+        (_NOW, _NOW)
     )
 
 
 def test_a_naive_or_garbage_stamp_is_unparseable() -> None:
     """A naive time or garbage parses to None."""
-    assert (lock.parse_time("2026-09-23T12:00:00"), lock.parse_time("soon")) == (None, None)
+    That((lock.parse_time("2026-09-23T12:00:00"), lock.parse_time("soon"))).equals((None, None))
 
 
 def _env() -> dict[str, str]:
@@ -170,6 +167,6 @@ def test_racing_lockers_never_double_acquire(tmp_path: Path) -> None:
     for _ in range(_TRIALS):
         path.write_text(json.dumps(empty), encoding="utf-8")
         codes = _race(path)
-        assert set(codes) <= {_OK, _LOCKED}
+        holds(set(codes) <= {_OK, _LOCKED})
         acquired.append(codes.count(_OK))
-    assert acquired == [1] * _TRIALS
+    That(acquired).equals([1] * _TRIALS)

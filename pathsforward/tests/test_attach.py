@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, needed
 
 from mikemol.pathsforward import attach, check
 from mikemol.pathsforward.model import validate
@@ -58,8 +59,8 @@ def _state(value: object) -> State:
 def test_a_clean_attachment_is_not_found_and_is_read_back() -> None:
     """The positive control: a repo-relative path and 64 hex digits yield no finding."""
     state = _state([_GOOD])
-    assert attach.findings(state) == []
-    assert attach.entries(state.waypoints[0]) == [(".claude/letters/x.md", _DIGEST)]
+    That(attach.findings(state)).equals([])
+    That(attach.entries(state.waypoints[0])).equals([(".claude/letters/x.md", _DIGEST)])
 
 
 @pytest.mark.parametrize(
@@ -79,16 +80,16 @@ def test_a_clean_attachment_is_not_found_and_is_read_back() -> None:
 def test_a_malformed_entry_is_found_and_not_read_back(entry: object) -> None:
     """An absolute or climbing path, a bad digest, a missing key or a bare string is refused."""
     state = _state([_GOOD, entry])
-    assert len(attach.findings(state)) == 1
-    assert attach.entries(state.waypoints[0]) == [(".claude/letters/x.md", _DIGEST)]
+    That(len(attach.findings(state))).equals(1)
+    That(attach.entries(state.waypoints[0])).equals([(".claude/letters/x.md", _DIGEST)])
 
 
 def test_a_field_that_is_not_a_list_is_found() -> None:
     """A bare string would otherwise read as a list of characters."""
-    assert attach.findings(_state("x.md")) == ["W1: attachments is str, not a list"]
+    That(attach.findings(_state("x.md"))).equals(["W1: attachments is str, not a list"])
 
 
 def test_an_absent_field_is_fine_and_the_check_runs_the_property() -> None:
     """No attachments means no finding; the whole check reports a malformed one."""
-    assert attach.findings(_state(None)) == []
-    assert any("attachments" in f for f in check.check(_state(["x.md"])))
+    That(attach.findings(_state(None))).equals([])
+    needed(any("attachments" in f for f in check.check(_state(["x.md"]))))

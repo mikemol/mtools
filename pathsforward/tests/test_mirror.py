@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mikemol.expect import That, needed
+
 from mikemol.pathsforward import check as chk
 from mikemol.pathsforward import mirror
 from mikemol.pathsforward.model import State, validate
@@ -78,20 +80,20 @@ def _parked(*symbols: str) -> list[Rec]:
 
 def test_a_repository_with_no_baseline_has_no_finding(tmp_path: Path) -> None:
     """The positive control: no `.claude/` directory at all."""
-    assert mirror.findings(_state(tmp_path, _parked("W2"))) == []
+    That(mirror.findings(_state(tmp_path, _parked("W2")))).equals([])
 
 
 def test_a_mirror_that_lists_exactly_the_parked_cards_is_clean(tmp_path: Path) -> None:
     """Every blocked card is listed and nothing else is: no finding."""
     _file(tmp_path, f"{_HEADER}W2\nW3\n")
-    assert mirror.findings(_state(tmp_path, _parked("W2", "W3"))) == []
+    That(mirror.findings(_state(tmp_path, _parked("W2", "W3")))).equals([])
 
 
 def test_a_parked_card_missing_from_the_file_is_found(tmp_path: Path) -> None:
     """A card blocked on the named card and absent from the file hides from the ratchet."""
     _file(tmp_path, f"{_HEADER}W2\n")
     found = mirror.findings(_state(tmp_path, _parked("W2", "W3")))
-    assert found == [_NAME + _UNCOUNTED.format("W3")]
+    That(found).equals([_NAME + _UNCOUNTED.format("W3")])
 
 
 def test_a_released_card_still_listed_is_found(tmp_path: Path) -> None:
@@ -99,7 +101,7 @@ def test_a_released_card_still_listed_is_found(tmp_path: Path) -> None:
     _file(tmp_path, f"{_HEADER}W2\nW3\n")
     waypoints = [*_parked("W2"), _wp("W3", "ready")]
     found = mirror.findings(_state(tmp_path, waypoints))
-    assert found == [_NAME + _STALE.format("W3")]
+    That(found).equals([_NAME + _STALE.format("W3")])
 
 
 def test_a_done_card_is_not_parked_and_a_listed_one_is_found(tmp_path: Path) -> None:
@@ -107,23 +109,23 @@ def test_a_done_card_is_not_parked_and_a_listed_one_is_found(tmp_path: Path) -> 
     _file(tmp_path, f"{_HEADER}W2\n")
     waypoints = [_wp("W1"), _wp("W2", "done", ["W1"])]
     found = mirror.findings(_state(tmp_path, waypoints))
-    assert found == [_NAME + _STALE.format("W2")]
+    That(found).equals([_NAME + _STALE.format("W2")])
 
 
 def test_a_baseline_without_the_header_is_not_a_mirror(tmp_path: Path) -> None:
     """Only a file that names its card is judged, so an ordinary baseline is never refused."""
     _file(tmp_path, "W2\n", "mypy-baseline.txt")
-    assert mirror.findings(_state(tmp_path, _parked("W2", "W3"))) == []
+    That(mirror.findings(_state(tmp_path, _parked("W2", "W3")))).equals([])
 
 
 def test_comments_and_blank_lines_are_not_entries(tmp_path: Path) -> None:
     """The header, prose comments and blank lines do not count as listed symbols."""
     _file(tmp_path, f"{_HEADER}# prose that mentions W9\n\nW2\n")
-    assert mirror.findings(_state(tmp_path, _parked("W2"))) == []
+    That(mirror.findings(_state(tmp_path, _parked("W2")))).equals([])
 
 
 def test_the_whole_check_carries_the_mirror_findings(tmp_path: Path) -> None:
     """`check` runs the mirror, so a stale line fails `--check` and not only this module."""
     _file(tmp_path, f"{_HEADER}W2\n")
     found = chk.check(_state(tmp_path, _parked()))
-    assert any(_STALE.format("W2") in line for line in found)
+    needed(any(_STALE.format("W2") in line for line in found))

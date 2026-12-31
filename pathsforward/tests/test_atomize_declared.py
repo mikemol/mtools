@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.pathsforward import cli
 from mikemol.pathsforward.atomize import advances, atomize
 from mikemol.pathsforward.ledger import Entry, Parsed, line
@@ -61,34 +63,33 @@ def _queue(root: Path, **top: object) -> Path:
 def test_an_undeclared_queue_counts_any_word_but_the_deny_list() -> None:
     """With no declared set, `filed` counts as an advance, exactly as before this change."""
     entries = [_tick("W1", "filed"), _tick("W1", "minted"), _tick("W1", "advanced")]
-    assert advances("W1", list(entries)) == _TWICE
+    That(advances("W1", list(entries))).equals(_TWICE)
 
 
 def test_a_declared_advance_set_ignores_a_word_outside_it() -> None:
     """El-openglo's `tick W98 filed` read as an advance; under a declared set it does not."""
     entries = [_tick("W1", "filed"), _tick("W1", "advanced")]
-    assert advances("W1", list(entries), _ADVANCE) == 1
+    That(advances("W1", list(entries), _ADVANCE)).equals(1)
 
 
 def test_a_declared_set_counts_only_what_it_names() -> None:
     """A word in the declared advance set counts once per line, on tick and interrupt kinds."""
     entries = [_tick("W1", "advanced"), _tick("W1", "advanced", "interrupt")]
-    assert advances("W1", list(entries), _ADVANCE) == _TWICE
+    That(advances("W1", list(entries), _ADVANCE)).equals(_TWICE)
 
 
 def test_the_split_still_resets_the_count_under_a_declared_set() -> None:
     """`atomized` zeroes the count whether or not the queue declared its sets."""
     entries = [_tick("W1", "advanced"), _tick("W1", "atomized"), _tick("W1", "advanced")]
-    assert advances("W1", list(entries), _ADVANCE) == 1
+    That(advances("W1", list(entries), _ADVANCE)).equals(1)
 
 
 def test_a_false_atomize_from_a_filed_line_disappears_under_a_declared_set() -> None:
     """The top ready waypoint is flagged by a `filed` line only when the queue did not declare."""
     top: list[dict[str, object]] = [{"symbol": "W1", "title": "t", "status": "ready"}]
     entries = [_tick("W1", "filed")]
-    assert (atomize(top, list(entries)), atomize(top, list(entries), _ADVANCE)) == (
-        "ATOMIZE W1 (advanced 1 times without landing)",
-        None,
+    That((atomize(top, list(entries)), atomize(top, list(entries), _ADVANCE))).equals(
+        ("ATOMIZE W1 (advanced 1 times without landing)", None)
     )
 
 
@@ -104,4 +105,4 @@ def test_the_cli_wires_the_declared_set_into_the_atomize_line(
     undeclared = capsys.readouterr().out
     cli.main(["--state", str(_queue(tmp_path / "declared", ledger_outcomes=_DECLARED)), "--check"])
     declared = capsys.readouterr().out
-    assert ("ATOMIZE W1" in undeclared, "ATOMIZE W1" in declared) == (True, False)
+    That(("ATOMIZE W1" in undeclared, "ATOMIZE W1" in declared)).equals((True, False))

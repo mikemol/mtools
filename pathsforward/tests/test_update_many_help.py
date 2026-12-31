@@ -3,6 +3,7 @@
 """The --update-many help names every selector the writer accepts, so no session builds a list."""
 
 import pytest
+from mikemol.expect import Having
 
 from mikemol.pathsforward import bulkblock, cli
 
@@ -15,4 +16,4 @@ def test_the_help_names_each_selector_the_writer_accepts(
         cli.main(["--help"])
     flat = " ".join(capsys.readouterr().out.split())
     for selector in (bulkblock.UNSCORED, bulkblock.UNMANIFESTED, bulkblock.OPEN):
-        assert f"`{selector}`" in flat
+        Having(flat).contains(f"`{selector}`")

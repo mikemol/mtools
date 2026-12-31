@@ -8,6 +8,7 @@ from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
+from mikemol.expect import That, instance, present
 
 from mikemol.pathsforward.model import RefusedError
 from mikemol.pathsforward.timevalue import Trigger, duration, fires_at, parse, parse_trigger
@@ -26,7 +27,7 @@ _DETROIT = ZoneInfo("America/Detroit")
 )
 def test_a_duration_is_a_signed_span(text: str, span: timedelta) -> None:
     """A dur-value reads as its signed span; "M" after T is minutes (W308)."""
-    assert duration(text) == span
+    That(duration(text)).equals(span)
 
 
 @pytest.mark.parametrize(
@@ -45,13 +46,13 @@ def test_a_trigger_fires_at_one_utc_instant(
 ) -> None:
     """Every alarm resolves to one UTC instant; nemik:W146 drops its own arithmetic for this."""
     when = fires_at(trigger, dtstart, due, day_zone=_DETROIT)
-    assert when is not None
-    assert when.isoformat() == fires
+    when = present(when)
+    That(when.isoformat()).equals(fires)
 
 
 def test_a_relative_trigger_without_its_anchor_fires_nowhere() -> None:
     """A hand-edited queue can hold an unanchored alarm; it resolves to None, not a guess."""
-    assert fires_at("RELATED=END:-PT1H", "20261001T000000Z", "", day_zone=_DETROIT) is None
+    That(fires_at("RELATED=END:-PT1H", "20261001T000000Z", "", day_zone=_DETROIT)).is_same(None)
 
 
 @pytest.mark.parametrize(
@@ -66,7 +67,7 @@ def test_a_relative_trigger_without_its_anchor_fires_nowhere() -> None:
 )
 def test_a_trigger_names_its_anchor(text: str, related: str | None) -> None:
     """A relative TRIGGER counts from DTSTART by default, or DUE under RELATED=END (W279)."""
-    assert parse_trigger(text) == Trigger(text, related)
+    That(parse_trigger(text)).equals(Trigger(text, related))
 
 
 @pytest.mark.parametrize(
@@ -88,22 +89,22 @@ def test_a_malformed_trigger_is_refused(text: str, reason: str) -> None:
 def test_a_date_is_a_day_with_no_time() -> None:
     """`20261001` is the day itself, with no time of day attached."""
     value = parse("20261001")
-    assert (value.text, value.when) == ("20261001", date(2026, 10, 1))
+    That((value.text, value.when)).equals(("20261001", date(2026, 10, 1)))
 
 
 def test_a_utc_time_is_an_instant_in_utc() -> None:
     """`...Z` is one instant, read in UTC."""
     value = parse("20261001T203000Z")
-    assert value.when == datetime(2026, 10, 1, 20, 30, tzinfo=UTC)
+    That(value.when).equals(datetime(2026, 10, 1, 20, 30, tzinfo=UTC))
 
 
 def test_a_tzid_time_is_the_same_instant_on_every_host() -> None:
     """The life:W9 time (Thu 2026-10-01, 4:30 PM Eastern) is 20:30 UTC, wherever it is read."""
     value = parse("TZID=America/New_York:20261001T163000")
-    assert isinstance(value.when, datetime)
-    assert value.when == datetime(2026, 10, 1, 16, 30, tzinfo=ZoneInfo("America/New_York"))
-    assert value.when.astimezone(UTC) == datetime(2026, 10, 1, 20, 30, tzinfo=UTC)
-    assert value.text == "TZID=America/New_York:20261001T163000"
+    when = instance(value.when, datetime)
+    That(when).equals(datetime(2026, 10, 1, 16, 30, tzinfo=ZoneInfo("America/New_York")))
+    That(when.astimezone(UTC)).equals(datetime(2026, 10, 1, 20, 30, tzinfo=UTC))
+    That(value.text).equals("TZID=America/New_York:20261001T163000")
 
 
 @pytest.mark.parametrize(
