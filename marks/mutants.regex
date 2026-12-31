@@ -75,3 +75,11 @@ src/mikemol/marks/reader.py|a-rewritten-ref-reads-as-no-new-marks|    if inside\
 src/mikemol/marks/reader.py|a-failed-ancestor-check-reads-as-an-empty-window|    if inside\.returncode != 0:|    if False:|def=_span
 src/mikemol/marks/reader.py|a-last-seen-that-is-no-id-reaches-git|    if not names_a_commit\(window\.commit\):|    if False:|def=_span
 src/mikemol/marks/reader.py|a-ref-gone-since-a-mark-was-seen-reads-as-no-marks|isinstance\(stopped, NoMarks\) and isinstance\(window, After\)|False|def=_stop
+src/mikemol/marks/wake.py|the-key-drops-the-ref|return f"\{repo\}@\{REF\}"|return f"{repo}@"|def=key_of
+src/mikemol/marks/wake.py|a-failed-read-can-wake-the-card|\{fact\}\.exists; \{fact\}\.sha|{fact}.sha|def=query_of
+src/mikemol/marks/wake.py|a-mark-is-the-sha-that-was-seen|\.sha != "|.sha == "|def=query_of
+src/mikemol/marks/wake.py|a-path-like-repo-is-spliced-into-the-query|    if not names_a_repo\(repo\):|    if False:|def=query_of
+src/mikemol/marks/wake.py|a-seen-that-is-no-commit-id-is-spliced-into-the-query|    if seen and not names_a_commit\(seen\):|    if False:|def=query_of
+src/mikemol/marks/wake.py|a-repo-with-no-marks-is-unwatchable|            return query_of\(repo, ""\)|            return Unwatchable("no marks")|def=watch
+src/mikemol/marks/wake.py|an-unreadable-repo-is-read-as-no-marks|            return Unwatchable\(why\)|            return query_of(repo, "")|def=watch
+src/mikemol/marks/wake.py|a-ref-listing-no-commit-is-read-as-no-marks|            return Unwatchable\("the marks ref lists no commit"\)|            return query_of(repo, "")|def=watch

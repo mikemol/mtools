@@ -530,3 +530,59 @@
   claim  = {W4386: a revision range is built from it, so a name, an option or a short id is no id.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_commit_id_is_forty_lowercase_hex_digits_and_nothing_git_would_resolve},
 }
+
+@misc{marks-wake-key-is-the-repo-and-the-marks-ref-the-way-nemiks-observer-reads-it,
+  section = {wake},
+  title  = {W4387: the observer splits at the first at-sign and reads the repo as a directory name},
+  claim  = {W4387: the observer splits at the first at-sign and reads the repo as a directory name.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_wake.py -k test_the_key_is_the_repo_and_the_marks_ref_the_way_nemiks_observer_reads_it},
+}
+
+@misc{marks-wake-query-holds-while-the-ref-exists-and-its-sha-differs-from-the-one-seen,
+  section = {wake},
+  title  = {W4387: both expressions are stated, so a failed read that leaves sha empty cannot wake},
+  claim  = {W4387: both expressions are stated, so a failed read that leaves sha empty cannot wake.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_wake.py -k test_a_query_holds_while_the_ref_exists_and_its_sha_differs_from_the_one_seen},
+}
+
+@misc{marks-wake-repo-with-no-marks-waits-for-the-first-one-with-an-empty-seen-sha,
+  section = {wake},
+  title  = {W4387: no ref reads sha empty at the observer, so exists alone fires on the first mark},
+  claim  = {W4387: no ref reads sha empty at the observer, so exists alone fires on the first mark.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_wake.py -k test_a_repo_with_no_marks_waits_for_the_first_one_with_an_empty_seen_sha},
+}
+
+@misc{marks-wake-seen-sha-is-the-newest-mark-and-is-what-git-rev-parse-names,
+  section = {wake},
+  title  = {W4387: the sha compared is the observer's own value, git's answer for the ref},
+  claim  = {W4387: the sha compared is the observer's own value, git's answer for the ref.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_wake.py -k test_the_seen_sha_is_the_newest_mark_and_is_what_git_rev_parse_names},
+}
+
+@misc{marks-wake-mark-that-arrives-after-the-wait-began-is-not-the-seen-sha,
+  section = {wake},
+  title  = {W4387: the wait names the sha at its start, so a later mark makes the query hold},
+  claim  = {W4387: the wait names the sha at its start, so a later mark makes the query hold.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_wake.py -k test_a_mark_that_arrives_after_the_wait_began_is_not_the_seen_sha},
+}
+
+@misc{marks-wake-repository-the-reader-cannot-open-is-unwatchable-never-an-empty-seen-sha,
+  section = {wake},
+  title  = {W4387: an unreadable repo read as no marks would wake on a mark that was already there},
+  claim  = {W4387: an unreadable repo read as no marks would wake on a mark that was already there.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_wake.py -k test_a_repository_the_reader_cannot_open_is_unwatchable_never_an_empty_seen_sha},
+}
+
+@misc{marks-wake-ref-that-lists-no-commit-is-unwatchable,
+  section = {wake},
+  title  = {W4387: an existing ref with nothing to compare is not read as having no marks},
+  claim  = {W4387: an existing ref with nothing to compare is not read as having no marks.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_wake.py -k test_a_ref_that_lists_no_commit_is_unwatchable},
+}
+
+@misc{marks-wake-name-or-a-sha-that-could-end-the-rego-string-is-refused,
+  section = {wake},
+  title  = {W4387: the query is built only from a directory name and a full commit id},
+  claim  = {W4387: the query is built only from a directory name and a full commit id.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_wake.py -k test_a_name_or_a_sha_that_could_end_the_rego_string_is_refused},
+}

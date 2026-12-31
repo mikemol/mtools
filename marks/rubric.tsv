@@ -6,3 +6,4 @@ records	Host mark records
 writer	Host mark writer
 cli	Host mark command
 reader	Host mark reader
+wake	Host mark wake
