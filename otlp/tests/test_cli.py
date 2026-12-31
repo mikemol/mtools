@@ -181,6 +181,31 @@ def test_a_protocol_other_than_http_protobuf_is_refused_before_anything_is_sent(
     assert len(bodies) == 1
 
 
+def test_every_exporting_verb_refuses_its_own_signals_protocol_setting(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W1960: trace, metric and metrics each honour their own signal's variable."""
+    cases = (
+        ("trace", "TRACES", ["--name", "x"]),
+        ("metric", "METRICS", ["--name", "m", "--value", "1"]),
+        ("metrics", "METRICS", []),
+    )
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_PROTOCOL", raising=False)
+    for _, signal, _ in cases:
+        monkeypatch.delenv(f"OTEL_EXPORTER_OTLP_{signal}_PROTOCOL", raising=False)
+    with _endpoint() as (url, bodies):
+        base = url.removesuffix(sender.LOGS_PATH)
+        for verb, signal, extra in cases:
+            name = f"OTEL_EXPORTER_OTLP_{signal}_PROTOCOL"
+            argv = [verb, "--service", "s", "--namespace", "n", "--url", base, *extra]
+            monkeypatch.setattr("sys.stdin", io.StringIO('{"name": "m", "value": 1}\n'))
+            with monkeypatch.context() as scoped:
+                scoped.setenv(name, "grpc")
+                assert cli.main(argv) == cli.EXIT_USAGE, verb
+            assert f"{name}=grpc" in capsys.readouterr().err, verb
+    assert bodies == []
+
+
 def test_an_unreachable_endpoint_is_exit_one_naming_the_reason_and_the_count_sent(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
