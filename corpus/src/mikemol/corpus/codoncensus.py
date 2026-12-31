@@ -24,13 +24,14 @@ small file and ends by itself.
 """
 
 import re
-import subprocess
 import sys
 import tempfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
+
+from mikemol.procrun.proc import capture
 
 Runner = Callable[[Sequence[str], Path], tuple[int, str]]
 
@@ -76,7 +77,7 @@ def run_process(argv: Sequence[str], cwd: Path) -> tuple[int, str]:
         (exit status, stdout and stderr together).
 
     """
-    done = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, check=False)
+    done = capture(argv, cwd=cwd)
     return done.returncode, done.stdout + done.stderr
 
 

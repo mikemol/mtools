@@ -10,4 +10,5 @@ with the move: substrate found its root from the module's own location, which, i
 virtualenv. Here every function that walks a tree takes that tree as an argument, with no
 default, so an installed copy cannot silently census itself.
 
-Stdlib only; no runtime dependencies.
+Standard library only, plus one runtime dependency: `mikemol-procrun`, the seam through which
+`codoncensus` starts the pinned compiler (W4820).
