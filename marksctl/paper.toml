@@ -1,0 +1,11 @@
+[paper]
+title = "mikemol.marksctl: The host's one structured command for slot words and runs: grant, start and finish, over marks with fence's p99 reader."
+subtitle = "The witnesses behind mikemol.marksctl."
+warrants = ["warrants.bib"]
+rubric = "rubric.tsv"
+out = "MARKSCTL.md"
+numbered = false
+references = false
+
+[checks.cmd]
+cmd = "{target}"
