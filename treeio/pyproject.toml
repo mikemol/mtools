@@ -77,9 +77,7 @@ warn_unused_ignores = true
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 files = ["src", "tests"]
-# ⚑ `stubs` IS THE THIRD-PARTY SURFACE (as in mdstruct): the bazel mypy runner cannot see runtime
-# dependencies, so pygit2 would otherwise be import-not-found and Any under disallow_any_expr.
-mypy_path = "src:stubs"
+mypy_path = "src"
 explicit_package_bases = true
 
 [tool.ruff]
@@ -124,6 +122,3 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 # ⚑ NO `glob` ENTRY (W4806): the working-tree branch of `listdir` is `glob.translate` over
 # `os.walk(followlinks=False)`, which answers as `glob.glob` did on a tree with no links and does
 # not read through a link (the standing no-symlinks ruling), so the pathlib rule has no call to fire on.
-# ⚑ THE STUB MIRRORS pygit2's OWN NAMES: `Repository.TreeBuilder` and `pygit2.hash` are the real
-# spellings, so renaming them to satisfy a naming rule would make the stub lie about the library.
-"stubs/pygit2/__init__.pyi" = ["invalid-function-name", "builtin-variable-shadowing"]

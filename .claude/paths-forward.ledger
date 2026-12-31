@@ -14362,3 +14362,36 @@
 2026-12-30T19:56:05Z  status W1682 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-30T19:58:58Z  interrupt W4998 minted    -         "mikemol-commit freezes each stack entry's non-queue paths from that entry's own commit, so landed commit k equals reviewed commit k"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-30T20:03:23Z  status W3373 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:33:46Z  status W4974 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:33:54Z  status W3283 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:34:03Z  status W3364 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:34:13Z  status W3365 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:34:21Z  status W4935 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:34:31Z  status W1681 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:34:35Z  status W1682 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:35:38Z  interrupt W4999 minted    -         "mikemol-commit's pre-submit runs the tests that import each changed module, so a neighbour test's refusal costs a minute before the slot, not the slot"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:36:41Z  status W3375 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:36:45Z  interrupt W5000 minted    -         "Answer nemik:W3354: a stack entry takes a waypoints list and --in-gate lists every card of a joined entry"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3354
+2026-12-30T21:36:52Z  interrupt W5001 minted    -         "Answer nemik:W3355: one mikemol-commit --in-gate call takes several repos or a fleet root and answers by repo"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3355
+2026-12-30T21:40:41Z  status W1609 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:45:09Z  status W3619 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:45:19Z  status W3618 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:45:47Z  status W3340 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:46:32Z  status W4998 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:54:11Z  interrupt W5002 minted    -         "Read presubmit.py and W1612's tree export, and name the entry point where an entry's changed test targets could run on its exported tree"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1609
+2026-12-30T21:54:11Z  interrupt W5003 minted    -         "A stack whose changed test target fails under the gate's own bazel flags is refused by the pre-submit with that target's name, test first"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1609
+2026-12-30T21:54:11Z  interrupt W5004 minted    -         "The pre-submit's changed-target run reuses the gate's action environment and remote cache, so its hits match the gate's"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1609
+2026-12-30T21:55:09Z  status W5002 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:56:09Z  status W4306 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:56:31Z  status W4192 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:56:31Z  status W4307 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:57:02Z  status W4192 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T21:57:25Z  interrupt W5005 minted    -         "The pace file's .claude/debt-ledger.json row names a file absent from main, required fall 1, observed -72, no paydown card: ask nemik to correct its export"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T22:18:21Z  status W4874 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T22:26:38Z  interrupt W5006 minted    -         "A PreToolUse Bash hook says, at the moment of a command, when a session itself starts docker, buildctl, cmake, a bare bazel or a downloaded program, and names the fleet tool that does it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=nemik:W3357
+2026-12-30T22:39:59Z  interrupt W5007 minted    -         "Design for warm and cold review: lift gmailstruct's auth and consent into a Google auth piece parameterized by scope, with a read-only GCP reader as its second consumer"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W271
+2026-12-30T22:51:26Z  status W3376 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T23:00:47Z  status W3377 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-30T23:15:55Z  status W4833 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T00:12:19Z  interrupt W5008 minted    -         "The pre-submit judges the atoms too: rules_py and each check_* atom has its own mypy.ini and no dist, so predgate and pairing never read it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4999
+2026-12-31T00:44:14Z  interrupt W5009 minted    -         "A root //:one_seam test judges the one-seam baseline against the sources in the gate, failing on a new site or a stale line"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4895

@@ -167,6 +167,7 @@ py_binary(
         "//expect:expect",
         dev_requirement("mypy"),
         dev_requirement("pytest"),
+        requirement("pygit2"),
     ] + SIBLINGS,
 )
 

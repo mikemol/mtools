@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 4998,
+  "counter": 5009,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -23851,12 +23851,12 @@
         "W1667"
       ],
       "blocked_kind": "agent",
-      "next_bounded_step": "Extend W1104's guide: run the documented steps in a clean container, record the output, and fix every step that names this host",
-      "evidence": "2026-10-15: 2026-10-15: INSTALL.md followed against the tree by a new mode (mikemol-wheel install-guide ROOT): it found 3 dists unlisted (debtplan katas procrun), script lists stale for buildtel hooks memres, and the count 31 (tree 34); INSTALL.md corrected, the mode now exits 0. No host path or private remote appears in INSTALL.md (read it whole). NOT DONE: running the documented steps in a clean container from the index (the dists are not on the index yet, W1153 held), and the sentence about sibling path sources in each pyproject needs rewording once releases exist. Commit in flight.",
+      "next_bounded_step": "Extend W1104's guide: run the documented steps through luthen's checks.oci_runner (a throwaway container, a command, stdout, stderr and status back), record the output, and fix every step that names this host. If the install shape needs something the runner lacks, name it to luthen as an addition to luthen-observability:W4907, not a workaround.",
+      "evidence": "2026-10-15: 2026-10-15: INSTALL.md followed against the tree by a new mode (mikemol-wheel install-guide ROOT): it found 3 dists unlisted (debtplan katas procrun), script lists stale for buildtel hooks memres, and the count 31 (tree 34); INSTALL.md corrected, the mode now exits 0. No host path or private remote appears in INSTALL.md (read it whole). NOT DONE: running the documented steps in a clean container from the index (the dists are not on the index yet, W1153 held), and the sentence about sibling path sources in each pyproject needs rewording once releases exist. Commit in flight. | 2026-12-30T22:08:48Z: 2026-12-30 host disposition under the operator's 2026-12-30 ruling: ADOPT checks.oci_runner for the clean-container run; stays behind W1667.",
       "issued_at": "2026-10-13T22:35:17Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-10-19T06:00:06Z",
+      "last_worked": "2026-12-30T22:08:48Z",
       "ticks_blocked": 256,
       "completed": null,
       "vector": "WV:1/R:T/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:N",
@@ -25881,12 +25881,12 @@
         "W1667"
       ],
       "blocked_kind": "agent",
-      "next_bounded_step": "After W1152 (TestPyPI upload and install check): add the pip or uv add lines by distribution name, reword the paragraph about sibling path sources, run the documented steps in a clean container from TestPyPI and record the output.",
-      "evidence": "",
+      "next_bounded_step": "After W1152 (TestPyPI upload and install check): add the pip or uv add lines by distribution name, reword the paragraph about sibling path sources, and run the documented steps through luthen's checks.oci_runner (a throwaway container, a command, stdout, stderr and status back). A need the runner lacks goes to luthen as an addition to luthen-observability:W4907, not a workaround.",
+      "evidence": "2026-12-30T22:09:00Z: 2026-12-30 host disposition under the operator's 2026-12-30 ruling: ADOPT checks.oci_runner for the clean-container run; stays behind W1667.",
       "issued_at": "2026-10-15T02:41:59Z",
       "minted_during": "tick",
       "caused_by": "W1146",
-      "last_worked": "2026-10-19T06:00:06Z",
+      "last_worked": "2026-12-30T22:09:00Z",
       "ticks_blocked": 256,
       "completed": null,
       "vector": "WV:1/R:L/E:Y/C:N/I:N/A:N/X:N/S:U/F:K/W:N",
@@ -34950,16 +34950,17 @@
         "hooks"
       ],
       "blocked_on": [
-        "W1667"
+        "W5003",
+        "W5004"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Export the entry's tree sha (W1612) and run its changed test targets on that exact tree with the gate's own bazel flags, --action_env set and remote cache, refusing on UndeclaredError or any failure; what must match for the gate's cache hits is the flags, the action environment, the toolchain and output_base-independent paths.",
-      "evidence": "",
+      "evidence": "2026-12-30T21:40:41Z: 2026-12-30: manifest named and the W1667 park released as a paydown of .claude/unmanifested-baseline.txt (95 to 93 after this and W1610's sibling is not touched): the pre-submit lives in presubmit.py, which already runs the pre-suite cheap checks (W2976), and W4999 is its neighbour-test sibling, so the changed-target run sits beside both. Next step unchanged. | 2026-12-30T21:40:49Z: Correction to the line above: its parenthesis is garbled. The baseline stands at 94 cards after stack R; releasing this one card takes it to 93, and no other card is touched.",
       "issued_at": "2026-10-18T20:05:30Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f:W1488",
-      "last_worked": "2026-10-21T08:22:07Z",
-      "ticks_blocked": 254,
+      "last_worked": "2026-12-30T21:54:11Z",
+      "ticks_blocked": 0,
       "warrants": [
         {
           "@context": {
@@ -35016,7 +35017,12 @@
       ],
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:L/A:N/X:N/S:U/F:K/W:N",
-      "vector_source": "signal"
+      "vector_source": "signal",
+      "manifest": [
+        "hooks/src/mikemol/hooks/presubmit.py",
+        "hooks/tests/test_presubmit.py"
+      ],
+      "size_class": "medium"
     },
     {
       "symbol": "W1610",
@@ -36806,19 +36812,19 @@
     {
       "symbol": "W1681",
       "title": "The gate and presubmit snapshots default to a declared persistent root, not /var/tmp, at a fixed path",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Stack R entry 6 lands this card's manifest release; on the landed sha, close it with that sha. The DEFAULT_NAMESPACE move is W4994.",
-      "evidence": "2026-12-30T17:17:38Z: 2026-12-30: released from the unmanifested baseline with the files its next step names: the snapshot module whose DEFAULT_NAMESPACE is the fixed path, and its test. The move waits on the host's ruling the next step already names (a declared config source for the namespace, or revisiting the 2026-10-06 ruling), so building it starts there; the manifest is what the ratchet asks of it. | 2026-12-30T18:15:17Z: 2026-12-30: blocked on W4248, the card that waits on the same decision. Moving the snapshot default off /var/tmp is the one literal W4248 asks about, and its next step names the two ways out: a declared config source for the snapshot namespace (luthen-observability:W4749) or revisiting the 2026-10-06 ruling, which is the operator's, so no second ask is minted here. Host review note (2026-12-30, stack R entry 6): entry 6's own tree deletes this card's baseline line while the manifest and release arrive in entry 7's queue files, so the landed entry-6 commit briefly holds a baseline line gone for a card still unmanifested in that same tree. Harmless at the tip, which is what the gate judges; no recut. | 2026-12-30T18:18:32Z: 2026-12-30, host ruling on W4248 (a): the snapshot root is declared, never a literal, and luthen-observability:W4749 declares it. This card moves the default out of code into that declared source, so it waits on W4749 directly, not on W4248. | 2026-12-30T19:30:34Z: 2026-12-30: SPLIT. The operator answered github:W554 in the host session (relayed by the host, verbatim): Yes, mtools can split W1681 and W1682. That's basic backlog grooming. The DEFAULT_NAMESPACE move this card named is now W4994, blocked on luthen-observability:W4749 (host ruling on W4248, option a). This card is what stack R entry 6 lands: the unmanifested baseline line goes 96 to 95 because the card holds its manifest, so it returns to ready for the landing and closes on the landed sha. W4248 names neither card, so no edge moved. | 2026-12-30T19:55:24Z: 2026-12-30: in stack R as entry 6, refs/wip/pr-w1681 eb84391c (tree f28e09b4), recut over entry 5's warrant fix; its range-diff against the reviewed entry reads equal. The first gate run was refused by the pairing check on entry 5, not on this entry. Waits on the host's slot word; closes on the landed sha.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T17:17:38Z: 2026-12-30: released from the unmanifested baseline with the files its next step names: the snapshot module whose DEFAULT_NAMESPACE is the fixed path, and its test. The move waits on the host's ruling the next step already names (a declared config source for the namespace, or revisiting the 2026-10-06 ruling), so building it starts there; the manifest is what the ratchet asks of it. | 2026-12-30T18:15:17Z: 2026-12-30: blocked on W4248, the card that waits on the same decision. Moving the snapshot default off /var/tmp is the one literal W4248 asks about, and its next step names the two ways out: a declared config source for the snapshot namespace (luthen-observability:W4749) or revisiting the 2026-10-06 ruling, which is the operator's, so no second ask is minted here. Host review note (2026-12-30, stack R entry 6): entry 6's own tree deletes this card's baseline line while the manifest and release arrive in entry 7's queue files, so the landed entry-6 commit briefly holds a baseline line gone for a card still unmanifested in that same tree. Harmless at the tip, which is what the gate judges; no recut. | 2026-12-30T18:18:32Z: 2026-12-30, host ruling on W4248 (a): the snapshot root is declared, never a literal, and luthen-observability:W4749 declares it. This card moves the default out of code into that declared source, so it waits on W4749 directly, not on W4248. | 2026-12-30T19:30:34Z: 2026-12-30: SPLIT. The operator answered github:W554 in the host session (relayed by the host, verbatim): Yes, mtools can split W1681 and W1682. That's basic backlog grooming. The DEFAULT_NAMESPACE move this card named is now W4994, blocked on luthen-observability:W4749 (host ruling on W4248, option a). This card is what stack R entry 6 lands: the unmanifested baseline line goes 96 to 95 because the card holds its manifest, so it returns to ready for the landing and closes on the landed sha. W4248 names neither card, so no edge moved. | 2026-12-30T19:55:24Z: 2026-12-30: in stack R as entry 6, refs/wip/pr-w1681 eb84391c (tree f28e09b4), recut over entry 5's warrant fix; its range-diff against the reviewed entry reads equal. The first gate run was refused by the pairing check on entry 5, not on this entry. Waits on the host's slot word; closes on the landed sha. | 2026-12-30T21:34:31Z: 2026-12-30: the manifest release landed in stack R as 3f9d993 on main (11cb905 head), gate invocation 668d33fb: the unmanifested-baseline's W1681 line goes, 96 counted to 95. Entry tree equals the reviewed tree f28e09b4, and the landed baseline blob equals the reviewed one, so the lander did not leak entry 7's removal into entry 6. The DEFAULT_NAMESPACE move is W4994, blocked on luthen-observability:W4749.",
       "issued_at": "2026-10-19T07:53:04Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-12-30T19:55:24Z",
+      "last_worked": "2026-12-30T21:34:31Z",
       "ticks_blocked": 0,
-      "completed": null,
+      "completed": "20261230T213431Z",
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:N",
       "vector_source": "signal",
       "manifest": [
@@ -36830,19 +36836,19 @@
     {
       "symbol": "W1682",
       "title": "mtools' bazel disk cache and the gate's staged tree move off /var/tmp to a declared persistent root",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Stack R entry 7 lands this card's manifest release; on the landed sha, close it with that sha. The cache and staging move is W4995.",
-      "evidence": "2026-12-30T17:17:50Z: 2026-12-30: released from the unmanifested baseline with the files its next step names: the bazel config that sets the disk cache path and the pre-commit that stages under the temp directory. The move touches the gate's own settings, so it is cut and reviewed like any gate change, with the bounded GC of W1657 sized first. | 2026-12-30T18:21:53Z: 2026-12-30: blocked on W1657, the bounded disk-cache GC this card's own next step names: the disk cache is sized with it before it moves, so the move does not fill the btrfs disk. W1657 is working (its own gauges and sizing). The root the cache and the staging directory move to follows the host's 2026-12-30 ruling on W4248, option (a): a declared root, never a literal, which luthen-observability:W4749 declares for the snapshot namespace; this card takes the same declared root for the bazelrc and the pre-commit when W4749 has one. | 2026-12-30T19:30:54Z: 2026-12-30: SPLIT. The operator answered github:W554 in the host session (relayed by the host, verbatim): Yes, mtools can split W1681 and W1682. That's basic backlog grooming. The cache and staging move this card named is now W4995, blocked on W1657 and taking the root luthen-observability:W4749 declares. This card is what stack R entry 7 lands: the unmanifested baseline line goes 95 to 94 because the card holds its manifest, so it returns to ready for the landing and closes on the landed sha. | 2026-12-30T19:56:05Z: 2026-12-30: in stack R as entry 7, refs/wip/pr-w1682 7250df8b (tree e625d06b), the entry that carries the queue files and is re-taken fresh at the slot word. Passed by the host after the warrant recut. Waits on the slot word; closes on the landed sha.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T17:17:50Z: 2026-12-30: released from the unmanifested baseline with the files its next step names: the bazel config that sets the disk cache path and the pre-commit that stages under the temp directory. The move touches the gate's own settings, so it is cut and reviewed like any gate change, with the bounded GC of W1657 sized first. | 2026-12-30T18:21:53Z: 2026-12-30: blocked on W1657, the bounded disk-cache GC this card's own next step names: the disk cache is sized with it before it moves, so the move does not fill the btrfs disk. W1657 is working (its own gauges and sizing). The root the cache and the staging directory move to follows the host's 2026-12-30 ruling on W4248, option (a): a declared root, never a literal, which luthen-observability:W4749 declares for the snapshot namespace; this card takes the same declared root for the bazelrc and the pre-commit when W4749 has one. | 2026-12-30T19:30:54Z: 2026-12-30: SPLIT. The operator answered github:W554 in the host session (relayed by the host, verbatim): Yes, mtools can split W1681 and W1682. That's basic backlog grooming. The cache and staging move this card named is now W4995, blocked on W1657 and taking the root luthen-observability:W4749 declares. This card is what stack R entry 7 lands: the unmanifested baseline line goes 95 to 94 because the card holds its manifest, so it returns to ready for the landing and closes on the landed sha. | 2026-12-30T19:56:05Z: 2026-12-30: in stack R as entry 7, refs/wip/pr-w1682 7250df8b (tree e625d06b), the entry that carries the queue files and is re-taken fresh at the slot word. Passed by the host after the warrant recut. Waits on the slot word; closes on the landed sha. | 2026-12-30T21:34:35Z: 2026-12-30: the manifest release landed in stack R as 11cb905 on main (head), gate invocation 668d33fb: the unmanifested-baseline's W1682 line goes, 95 counted to 94. Entry tree equals the reviewed tree 476cc790. The bazel cache and staging move is W4995, blocked on W1657.",
       "issued_at": "2026-10-19T07:53:05Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-12-30T19:56:05Z",
+      "last_worked": "2026-12-30T21:34:35Z",
       "ticks_blocked": 0,
-      "completed": null,
+      "completed": "20261230T213435Z",
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:N",
       "vector_source": "signal",
       "manifest": [
@@ -75150,7 +75156,7 @@
     {
       "symbol": "W3283",
       "title": "marks: the Review record gains role, a per-role word vocabulary, required_rows and a reviewer-role variant, and a backfill writes the old verdicts as marks",
-      "status": "working",
+      "status": "done",
       "enables": [
         "github:W347"
       ],
@@ -75160,14 +75166,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Add role (host, warm, cold, warm-merge), the word vocabulary checked per role and required_rows to W4383's Review, and a reviewer variant carrying the retro id and the verdict file path and sha256 (no None-union). Then the one-time backfill through W4400 over the existing verdict files, listing rows a file cannot fill instead of inventing them.",
-      "evidence": "2026-11-29T18:11:16Z: 2026-11-29 github-82 (github:W347, which luthen-observability:W3300 waits on): WANTED a declared index of the host's review verdicts, review-index.jsonl in the host state repo's host-durable directory, one row per review with named fields: repo, card, cut, ref, sha, role (warm, cold, warm-merge), word (PASS, REVISE, LAND, SOUND, NOT SOUND), required_rows, time, the verdict file's path and sha256, the retro id. Today luthen's reader parses file names (change-REPO-CARD-N-ROLE.json) from git objects and calls an unparsed name could-not-classify. THE QUESTION, mine to decide: (a) a writer mode beside --add-retro that takes a verdict file and appends the row (it knows the retro id and refuses bad shapes), or (b) a small pinned reader that derives rows from the verdict files, with backfill over about sixty existing ones. The verdict files have no single shape, so (b) alone would guess; github-82 reads (a) with a declared verdict header as the one that cannot drift, with backfill a one-time (b). INTERIM in force from the host's next dispatch: each reviewer appends its own row at hand-back; the host writes no rows. Ranked by github-82 behind the W3242 recut. NOT read by me: the verdict files' shapes, --add-retro's source. | 2026-12-30T02:30:04Z: 2026-12-29 HOST RULING re-scoping this card (cites github:W347): reviewer verdicts go INTO marks as the same object, not a second record kind, since both are a verdict by a role on one cut (repo, card, ref, sha, tree) and the host verdict is a review whose role is host. W4386's reader then answers github:W347 and luthen-observability:W3300 reads marks instead of parsing file names. Read by me: marks records.py Review (repo, card, ref, sha, tree, verdict, findings); not read: the verdict files' shapes or retros.py. | 2026-12-30T12:21:51Z: 2026-12-30: first measurement for this card, over the host-durable directory with a scratch census script (read-only): 713 change-star json files parse as objects and 189 do not parse as JSON objects at all; their role is the file-name suffix and takes the values cold, warm, merge, review, verify, 2, 3 (plus cold.retro and warm.retro retro files), and the word field is free text: the same verdict is spelled REVISE, REQUIRED-CHANGES, CHANGES REQUIRED, REQUEST_CHANGES, REJECT; PASS, PASS-SUBMIT, SUBMIT, APPROVE, ACCEPT, LAND; NOT SOUND, NOT PASS, and sentences that begin with a word (REVISE. All four of cold). There are 516 distinct top-level key sets over the 713 files. So github-82's about sixty files and the vocabulary PASS REVISE LAND SOUND are both too small: a per-role vocabulary cannot be derived from the files, it has to be DECLARED for new records, and the backfill (W4400) must map by an explicit table and LIST every file whose word or role it cannot map, not guess. Design decision for the Review variant: add role (host, warm, cold, warm-merge, a closed set) and required_rows as an integer, and a separate reviewer record kind carrying retro id, verdict file path and sha256 with no optional fields. Next: build it in a scratch extract of marks with tests of literal expectations; not cut. | 2026-12-30T12:34:09Z: 2026-12-30: BUILT IN SCRATCH ONLY (a marks extract of main a4f6dc15 with its own venv from uv sync frozen offline; nothing cut, no ref, no live-tree edit). records.py: Review gains role (closed set host, warm, cold, warm-merge) and required_rows (an int; a REVISE needs 1 to its finding count, any other word carries 0, a bool is refused); WORDS maps each role to its words (host, warm, cold: PASS or REVISE; warm-merge: LAND or REVISE), declared not derived because the host-durable census found no usable vocabulary; new Reviewed record kind = a Review plus retro id, verdict file name and file sha256, none optional, same parse and render path (_review_fields shared), repo and card as properties; writer subject REVIEWED repo card. RAN: marks whole suite 60 passed (5 new records tests, 1 new writer test, 2 old tests updated for the new fields); ruff check and format and mypy over src and tests clean; the 11 moved or new mutants.regex rows (2 moved from _review to _review_fields, 9 new) each KILLED by the named test with the mutation runner run per label. NOT RUN: gen_warrants for the new tests, the full marks grid, importdag and sites on a full tree, predgate, bazel targets. Not yet decided: the pace rider for the stack this joins, and whether the marks cut rides stack R with W4415, W2766, W2772 and W3165. Next: the W4400 backfill design (a mapping table from the observed word spellings to the closed set, listing every file it cannot map) once the host rules on stack Q. | 2026-12-30T15:20:23Z: 2026-12-30: CUT refs/wip/pr-w3283 bbc324be081221b633e6f52d38293c4433687b13, tree 8ca0dcf7ea34499abd6117f503b11c6cf1ca8bda, parent refs/wip/pr-w4974 500539ae (stack R entry 2 over the W4974 rider), 6 paths: marks records.py, writer.py, tests/test_records.py, tests/test_writer.py, mutants.regex, warrants.bib (6 warrants by gen_warrants). marks has no sites tree on main, so mutants_gen output for it was discarded. RAN: marks suite 61 passed on the extract of main plus the change; predgate over the 11 paths of the chain: no refusal; the 11 declared defects each killed earlier in the scratch dist. NOT RUN: marks whole mutation grid, whole-dist hooks suite on the chain's tip, bazel, host review.",
+      "next_bounded_step": null,
+      "evidence": "2026-11-29T18:11:16Z: 2026-11-29 github-82 (github:W347, which luthen-observability:W3300 waits on): WANTED a declared index of the host's review verdicts, review-index.jsonl in the host state repo's host-durable directory, one row per review with named fields: repo, card, cut, ref, sha, role (warm, cold, warm-merge), word (PASS, REVISE, LAND, SOUND, NOT SOUND), required_rows, time, the verdict file's path and sha256, the retro id. Today luthen's reader parses file names (change-REPO-CARD-N-ROLE.json) from git objects and calls an unparsed name could-not-classify. THE QUESTION, mine to decide: (a) a writer mode beside --add-retro that takes a verdict file and appends the row (it knows the retro id and refuses bad shapes), or (b) a small pinned reader that derives rows from the verdict files, with backfill over about sixty existing ones. The verdict files have no single shape, so (b) alone would guess; github-82 reads (a) with a declared verdict header as the one that cannot drift, with backfill a one-time (b). INTERIM in force from the host's next dispatch: each reviewer appends its own row at hand-back; the host writes no rows. Ranked by github-82 behind the W3242 recut. NOT read by me: the verdict files' shapes, --add-retro's source. | 2026-12-30T02:30:04Z: 2026-12-29 HOST RULING re-scoping this card (cites github:W347): reviewer verdicts go INTO marks as the same object, not a second record kind, since both are a verdict by a role on one cut (repo, card, ref, sha, tree) and the host verdict is a review whose role is host. W4386's reader then answers github:W347 and luthen-observability:W3300 reads marks instead of parsing file names. Read by me: marks records.py Review (repo, card, ref, sha, tree, verdict, findings); not read: the verdict files' shapes or retros.py. | 2026-12-30T12:21:51Z: 2026-12-30: first measurement for this card, over the host-durable directory with a scratch census script (read-only): 713 change-star json files parse as objects and 189 do not parse as JSON objects at all; their role is the file-name suffix and takes the values cold, warm, merge, review, verify, 2, 3 (plus cold.retro and warm.retro retro files), and the word field is free text: the same verdict is spelled REVISE, REQUIRED-CHANGES, CHANGES REQUIRED, REQUEST_CHANGES, REJECT; PASS, PASS-SUBMIT, SUBMIT, APPROVE, ACCEPT, LAND; NOT SOUND, NOT PASS, and sentences that begin with a word (REVISE. All four of cold). There are 516 distinct top-level key sets over the 713 files. So github-82's about sixty files and the vocabulary PASS REVISE LAND SOUND are both too small: a per-role vocabulary cannot be derived from the files, it has to be DECLARED for new records, and the backfill (W4400) must map by an explicit table and LIST every file whose word or role it cannot map, not guess. Design decision for the Review variant: add role (host, warm, cold, warm-merge, a closed set) and required_rows as an integer, and a separate reviewer record kind carrying retro id, verdict file path and sha256 with no optional fields. Next: build it in a scratch extract of marks with tests of literal expectations; not cut. | 2026-12-30T12:34:09Z: 2026-12-30: BUILT IN SCRATCH ONLY (a marks extract of main a4f6dc15 with its own venv from uv sync frozen offline; nothing cut, no ref, no live-tree edit). records.py: Review gains role (closed set host, warm, cold, warm-merge) and required_rows (an int; a REVISE needs 1 to its finding count, any other word carries 0, a bool is refused); WORDS maps each role to its words (host, warm, cold: PASS or REVISE; warm-merge: LAND or REVISE), declared not derived because the host-durable census found no usable vocabulary; new Reviewed record kind = a Review plus retro id, verdict file name and file sha256, none optional, same parse and render path (_review_fields shared), repo and card as properties; writer subject REVIEWED repo card. RAN: marks whole suite 60 passed (5 new records tests, 1 new writer test, 2 old tests updated for the new fields); ruff check and format and mypy over src and tests clean; the 11 moved or new mutants.regex rows (2 moved from _review to _review_fields, 9 new) each KILLED by the named test with the mutation runner run per label. NOT RUN: gen_warrants for the new tests, the full marks grid, importdag and sites on a full tree, predgate, bazel targets. Not yet decided: the pace rider for the stack this joins, and whether the marks cut rides stack R with W4415, W2766, W2772 and W3165. Next: the W4400 backfill design (a mapping table from the observed word spellings to the closed set, listing every file it cannot map) once the host rules on stack Q. | 2026-12-30T15:20:23Z: 2026-12-30: CUT refs/wip/pr-w3283 bbc324be081221b633e6f52d38293c4433687b13, tree 8ca0dcf7ea34499abd6117f503b11c6cf1ca8bda, parent refs/wip/pr-w4974 500539ae (stack R entry 2 over the W4974 rider), 6 paths: marks records.py, writer.py, tests/test_records.py, tests/test_writer.py, mutants.regex, warrants.bib (6 warrants by gen_warrants). marks has no sites tree on main, so mutants_gen output for it was discarded. RAN: marks suite 61 passed on the extract of main plus the change; predgate over the 11 paths of the chain: no refusal; the 11 declared defects each killed earlier in the scratch dist. NOT RUN: marks whole mutation grid, whole-dist hooks suite on the chain's tip, bazel, host review. | 2026-12-30T21:33:54Z: 2026-12-30: landed in stack R as 8834d6e on main (11cb905 head), gate invocation 668d33fb. Entry tree equals the reviewed tree 8ca0dcf7.",
       "issued_at": "2026-11-29T18:11:04Z",
       "minted_during": "interrupt",
       "caused_by": "github:W347",
-      "last_worked": "2026-12-30T15:20:23Z",
+      "last_worked": "2026-12-30T21:33:54Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T213354Z"
     },
     {
       "symbol": "W3284",
@@ -76341,24 +76347,22 @@
     {
       "symbol": "W3340",
       "title": "mtools is PARKED by the operator ('Park mtools', relayed by github-82): no new gate or submit until unpark",
-      "status": "blocked",
+      "status": "done",
       "enables": [],
       "touches": [
         "hooks",
         "park"
       ],
-      "blocked_on": [
-        "operator: act unpark mtools (the operator parked it; github:W372 holds the open asks)"
-      ],
-      "blocked_kind": "human",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": null,
-      "evidence": "2026-11-30T10:54:00Z: 2026-11-30 PARKED: wip/mtools-parked-2026-11-30 holds the working tree and queue files (snapshot by plumbing over main 1bc856a7); nothing deleted, no guard lowered, no push (no private remote wired from this session). | 2026-12-03T20:29:27Z: ANSWERED: the operator typed unpark (transcript line 710662, uuid 74d99702-a111-4007-bf12-cc6540300bc8, 2026-12-03T13:43:04Z). The record does not name W3340, so the warrant lift does not apply. | 2026-12-03T20:29:53Z: HOLD RESTORED 2026-12-03: mtools marked this done with no warrant; the standing 5 rule did not see the command because the writer was called through a shell variable. The ask IS answered: the operator typed unpark (transcript line 710662, uuid 74d99702-a111-4007-bf12-cc6540300bc8, 2026-12-03T13:43:04Z). The record does not name W3340, so the warrant lift does not apply and the card stays held until the writer or rule offers a sanctioned way.",
+      "evidence": "2026-11-30T10:54:00Z: 2026-11-30 PARKED: wip/mtools-parked-2026-11-30 holds the working tree and queue files (snapshot by plumbing over main 1bc856a7); nothing deleted, no guard lowered, no push (no private remote wired from this session). | 2026-12-03T20:29:27Z: ANSWERED: the operator typed unpark (transcript line 710662, uuid 74d99702-a111-4007-bf12-cc6540300bc8, 2026-12-03T13:43:04Z). The record does not name W3340, so the warrant lift does not apply. | 2026-12-03T20:29:53Z: HOLD RESTORED 2026-12-03: mtools marked this done with no warrant; the standing 5 rule did not see the command because the writer was called through a shell variable. The ask IS answered: the operator typed unpark (transcript line 710662, uuid 74d99702-a111-4007-bf12-cc6540300bc8, 2026-12-03T13:43:04Z). The record does not name W3340, so the warrant lift does not apply and the card stays held until the writer or rule offers a sanctioned way. | 2026-12-30T21:45:47Z: 2026-12-30: mtools is not parked now. Observed: stack R was submitted under the gate and landed (11cb905, 2026-12-30, gate invocation 668d33fb) and the --in-gate and guard checks ran; the host (2026-12-30) reads the card as stale. The ask was an operator act, and the state it asked for holds. Basis is that observation, not a read of a park record: if a park record exists and says otherwise, reopen.",
       "issued_at": "2026-11-30T10:53:53Z",
       "minted_during": "interrupt",
       "caused_by": "github-82",
-      "last_worked": "2026-12-03T20:29:53Z",
-      "ticks_blocked": 1,
-      "completed": null
+      "last_worked": "2026-12-30T21:45:47Z",
+      "ticks_blocked": 0,
+      "completed": "20261230T214547Z"
     },
     {
       "symbol": "W3341",
@@ -76897,7 +76901,7 @@
     {
       "symbol": "W3364",
       "title": "A bulk writer mode never changes a card's last_worked; only work on that card does",
-      "status": "working",
+      "status": "done",
       "enables": [
         "github:W397"
       ],
@@ -76906,19 +76910,19 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Red test: run each bulk mode over a queue and require every last_worked byte-identical, then one --update changes exactly that card",
-      "evidence": "2026-12-30T12:59:21Z: 2026-12-30: READ at main a4f6dc15. ops._is_work (ops.py 592-613) treats status, blocked_on, add_blocker, blocked_kind, next_step and evidence_append as work and ops.update stamps last_worked when any is given (ops.py 720-721). Two bulk callers go through ops.update with those fields and so stamp every card they touch: cli._update_many (cli.py 2552-2554, --update-many sets status ready or blocked and blocked_on) and closeumbrellas (closeumbrellas.py 183, status done with evidence). manifestsfile (manifest, a metadata field) does not stamp. landed.py 5-7 and closegate.py 181 already DOCUMENT the defect ('one bulk call that unblocked 130 cards read as 165 cards advanced') and route around it by reading landed commits instead of fixing the stamp. Plan: ops.update takes worked: bool = True; the two bulk callers pass False; red tests first in a scratch extract of pathsforward: --update-many --write leaves every last_worked byte-identical, closeumbrellas likewise, and one --update changes exactly that card. The other bulk modes (bump-blocked, prune-landed, block-behind-open, block-matching, clear-dead-enables, reconcile) to be censused by the same test, each mode named in the test or excluded with a reason. Not built yet. | 2026-12-30T13:02:25Z: 2026-12-30: FIRST SLICE BUILT IN SCRATCH ONLY (a pathsforward extract of main a4f6dc15 with its own venv; nothing cut). RED THEN GREEN: tests/test_bulk_last_worked.py (new, 2 tests): the control, one --update --evidence-append moves exactly that card's last_worked and no other; and --update-many W2 W3 --status ready --write changes both statuses and leaves all four last_worked byte-identical. Against main the control passed and the bulk test FAILED (W2 and W3 stamped with the run time). Fix: ops.Update gains bulk: bool = False; _is_work returns False for a bulk update; cli._update_many passes replace(upd, bulk=True). Two declared rows (a-bulk-update-stamps-last-worked, update-many-is-not-marked-bulk) each KILLED. RAN: pathsforward whole suite 1633 passed 1 skipped; ruff check, format and mypy over src and the new test clean. NOT DONE: closeumbrellas.apply (closeumbrellas.py 183) stamps a closed umbrella on purpose ('stamping it as any done card') so I left it, and the card's other bulk modes (bump-blocked, prune-landed, block-behind-open, block-matching, clear-dead-enables, reconcile, atomize) are not yet read for a stamp: each needs its own read and a test row or a stated exclusion. landed.py and closegate.py still carry their workaround notes; with the stamp fixed the landed-commit read stays correct but its rationale paragraph is out of date. Not cut; rides a pathsforward cut after stack Q (which also edits this dist, so it recuts on the landed base). | 2026-12-30T15:26:20Z: 2026-12-30: CUT refs/wip/pr-w3364 90b0d59c9080143ea534d7988d8b8dfe5679bb11, tree fffce25b, stack R entry 3 (parent refs/wip/pr-w3283): ops.py, cli.py (the one _update_many line), tests/test_bulk_last_worked.py, mutants.regex (2 rows), warrants.bib (2 warrants). Replanted onto main 13cf460c, three-way merged with stack Q's cli.py, test_retros.py and mutants.regex edits (git merge-file, one conflict at the end of mutants.regex resolved by keeping both). RAN: pathsforward whole suite 1650 passed on the merged extract (both Q's dry-run tests and mine); the test is red against main for the bulk case; the two declared rows each killed earlier in scratch; predgate over the 19 paths of the four-entry chain: no refusal. pathsforward has no sites tree or graph on main, so none was generated. NOT RUN: bazel, plant shards, host review.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T12:59:21Z: 2026-12-30: READ at main a4f6dc15. ops._is_work (ops.py 592-613) treats status, blocked_on, add_blocker, blocked_kind, next_step and evidence_append as work and ops.update stamps last_worked when any is given (ops.py 720-721). Two bulk callers go through ops.update with those fields and so stamp every card they touch: cli._update_many (cli.py 2552-2554, --update-many sets status ready or blocked and blocked_on) and closeumbrellas (closeumbrellas.py 183, status done with evidence). manifestsfile (manifest, a metadata field) does not stamp. landed.py 5-7 and closegate.py 181 already DOCUMENT the defect ('one bulk call that unblocked 130 cards read as 165 cards advanced') and route around it by reading landed commits instead of fixing the stamp. Plan: ops.update takes worked: bool = True; the two bulk callers pass False; red tests first in a scratch extract of pathsforward: --update-many --write leaves every last_worked byte-identical, closeumbrellas likewise, and one --update changes exactly that card. The other bulk modes (bump-blocked, prune-landed, block-behind-open, block-matching, clear-dead-enables, reconcile) to be censused by the same test, each mode named in the test or excluded with a reason. Not built yet. | 2026-12-30T13:02:25Z: 2026-12-30: FIRST SLICE BUILT IN SCRATCH ONLY (a pathsforward extract of main a4f6dc15 with its own venv; nothing cut). RED THEN GREEN: tests/test_bulk_last_worked.py (new, 2 tests): the control, one --update --evidence-append moves exactly that card's last_worked and no other; and --update-many W2 W3 --status ready --write changes both statuses and leaves all four last_worked byte-identical. Against main the control passed and the bulk test FAILED (W2 and W3 stamped with the run time). Fix: ops.Update gains bulk: bool = False; _is_work returns False for a bulk update; cli._update_many passes replace(upd, bulk=True). Two declared rows (a-bulk-update-stamps-last-worked, update-many-is-not-marked-bulk) each KILLED. RAN: pathsforward whole suite 1633 passed 1 skipped; ruff check, format and mypy over src and the new test clean. NOT DONE: closeumbrellas.apply (closeumbrellas.py 183) stamps a closed umbrella on purpose ('stamping it as any done card') so I left it, and the card's other bulk modes (bump-blocked, prune-landed, block-behind-open, block-matching, clear-dead-enables, reconcile, atomize) are not yet read for a stamp: each needs its own read and a test row or a stated exclusion. landed.py and closegate.py still carry their workaround notes; with the stamp fixed the landed-commit read stays correct but its rationale paragraph is out of date. Not cut; rides a pathsforward cut after stack Q (which also edits this dist, so it recuts on the landed base). | 2026-12-30T15:26:20Z: 2026-12-30: CUT refs/wip/pr-w3364 90b0d59c9080143ea534d7988d8b8dfe5679bb11, tree fffce25b, stack R entry 3 (parent refs/wip/pr-w3283): ops.py, cli.py (the one _update_many line), tests/test_bulk_last_worked.py, mutants.regex (2 rows), warrants.bib (2 warrants). Replanted onto main 13cf460c, three-way merged with stack Q's cli.py, test_retros.py and mutants.regex edits (git merge-file, one conflict at the end of mutants.regex resolved by keeping both). RAN: pathsforward whole suite 1650 passed on the merged extract (both Q's dry-run tests and mine); the test is red against main for the bulk case; the two declared rows each killed earlier in scratch; predgate over the 19 paths of the four-entry chain: no refusal. pathsforward has no sites tree or graph on main, so none was generated. NOT RUN: bazel, plant shards, host review. | 2026-12-30T21:34:03Z: 2026-12-30: landed in stack R as 88e4a30 on main (11cb905 head), gate invocation 668d33fb. Entry tree equals the reviewed tree fffce25b.",
       "issued_at": "2026-12-03T20:40:45Z",
       "minted_during": "interrupt",
       "caused_by": "github:W397",
-      "last_worked": "2026-12-30T15:26:20Z",
+      "last_worked": "2026-12-30T21:34:03Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T213403Z"
     },
     {
       "symbol": "W3365",
       "title": "--add-retro refuses any retro nemik-check would flag, from one shared shape, with write-once retro violations baselined to only fall",
-      "status": "working",
+      "status": "done",
       "enables": [
         "github:W399"
       ],
@@ -76928,14 +76932,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Find the two retro shapes (writer's add-retro check, nemik's shapes); red test: a handoff without instrument and channel is refused",
-      "evidence": "2026-12-03T21:33:04Z: github-20 2026-12-03 (operator's chart, github about 955 violations, rising about 2 per retro): nemik-check --warnings --repo github shows retros R1 to R892 with (a) 'a retro must name its trigger and its root' and (b) 'a retro handoff must name its instrument, its channel and its operator', the latter on retros --add-retro accepted. Also covers (c) 'a recurring failure class fixed below the hook layer'. Witness: adding a retro whose handoff lacks instrument and channel is refused; the chart count equals the baseline after. nemik owns the shapes and is parked. github has fixed host-durable/retro-skeleton.json. | 2026-12-03T21:34:12Z: github-20 2026-12-03, order and properties: nemik's shape files are readable in the pinned install (nemik 2449eb3f) and as git objects; no nemik edit assumed. (1) first, the red: a cross-check in the writer's dist running nemik-check's retro shape over a planted retro --add-retro accepts (handoff without instrument and channel); (2) then one source: the writer calls the shape (say which dependency direction the install allows) or the shape is vendored into a dist both read, with a test its hash equals nemik's at the pinned sha; if neither works without a nemik change, record the lines here and github carries a letter; (3) the legacy baseline is independent and can land first. Read both shapes before choosing. | 2026-12-28T11:03:46Z: 2026-12-28 host (github session) ranks this HIGH as prevention, with nemik's measurement from git: 257 host retros, R259 to R1173, were written after the self-probe handoff rule stood (nemik 09d28000, 2026-11-19) and the writer took every one; only nemik-check refuses them, and the host's check read the wrong root until today, so nothing told the writing session. Same class as gradekit's two legs: two judges of one record that disagree. Required: --add-retro refuses at write what nemik-check refuses by calling the same rule (nemik's retro shapes or one shared module, not a copy that can drift). Tests: a retro the check refuses is refused by the writer with the same message, and one the check passes is admitted. After the L-double-prime and B3 landings it can ride with a fall. Related open cards W3268, W4816, W4587. | 2026-12-30T13:04:22Z: 2026-12-30: READ at main a4f6dc15 and in the pinned nemik install (shapes.ttl, lines 735-846; the install, not nemik's checkout). THE HANDOFF HALF IS ALREADY BUILT: retros.handoff_refusals holds the instrument, channel, operator and self-probe rule, byte-pinned to nemik's shared fixture tests/corpus/retro-handoff-blocks.json (W2888, W4816, W4920 landed). THE SECOND SHAPE IS NOT: nemik's RetroEnforcementShape refuses a live retro with (A) recurring true, an enforcement_layer of memory, instructions or trigger, and no one_off true (message: a recurring failure class is fixed below the hook layer (memory, instructions or trigger): move the fix to a hook or a gate, or declare the failure a one-off (oneOff true)); and (B) recurring true with no enforcement_layer, no retired_by and no one_off true (message: a recurring failure class with nothing said of what stops it: name the enforcement_layer, or the ruling that retired it (retired_by), or call it a one-off). retros.retro_refusals checks recurring and one_off are booleans and the layer vocabulary, but neither A nor B, so --add-retro admits what nemik-check then flags as Violation (this queue's R5 and R10 are the A shape). Plan: red tests that --add-retro refuses A and B with nemik's own message text and admits the corrected forms (layer hook, one_off true), then one _enforcement_refusals in retros.py. retired_by is not a writer field today (an unknown key is refused), so B is judged without it and that gap is recorded for the host. Building in the pathsforward scratch extract; not cut. | 2026-12-30T13:06:27Z: 2026-12-30: SECOND SHAPE BUILT IN SCRATCH ONLY (pathsforward extract of main a4f6dc15; nothing cut). RED THEN GREEN: tests/test_retro_enforcement.py (new, 8 cases): against main 5 failed (shape A for memory, instructions, trigger; A with one_off false; B) and 3 controls passed (hook and gate layers admitted; a not-recurring memory-layer fix admitted). Fix: retros._enforcement_refusals, called first from retro_refusals, returns nemik's own message text (BELOW_HOOK, UNSTATED constants, equal to the pinned shapes.ttl lines 775 and 801) for a recurring-true record whose one_off is not true and whose layer is memory, instructions or trigger (A) or absent (B). One existing test changed: test_the_record_form_fields_frozen_timeline_recurring_and_one_off_are_accepted had recurring True with no layer and one_off False, which is exactly shape B, so the form now uses recurring False and says why; nothing else in the suite broke. Four declared rows (a-recurring-fix-below-the-hook-layer-admitted, a-recurring-failure-with-no-layer-admitted, a-declared-one-off-still-refused, the-enforcement-rule-is-not-asked-of-a-new-retro) each KILLED. RAN: pathsforward whole suite 1641 passed 1 skipped before the one-test edit and 56 passed in the two retro files after; ruff check and format and mypy clean. CONSEQUENCE for sessions: a reviewer's retro JSON with recurring true and a memory, instructions or trigger layer and no one_off is now refused at --add-retro with nemik's words (the intended pressure). GAPS RECORDED: retired_by is not a writer field, so nemik's third exit (a ruling that retired the failure) cannot be written through --add-retro; a superseding row retiring an older row is judged only by the writer's own rules, not by nemik's supersession exemptions; and the messages are copied text, equal today by reading, with no hash pin to the install's shapes.ttl (the handoff fixture has one): a drift test against a shared fixture needs nemik to publish one. Not cut; rides a pathsforward stack after stack Q. | 2026-12-30T15:26:28Z: 2026-12-30: CUT refs/wip/pr-w3365 11f748b56cd5f24d96910c2016e7dad9f77a9c09, tree 83f8a27d, stack R entry 4 (parent refs/wip/pr-w3364): retros.py, tests/test_retro_enforcement.py (8 tests, 5 red on main), tests/test_retros.py (the one record-form test now says recurring false, with the reason), mutants.regex (4 rows), warrants.bib (5 warrants). RAN: pathsforward whole suite 1650 passed on the merged extract; predgate over the 19 paths of the four-entry chain: no refusal; the four declared rows each killed earlier in scratch. The chain tip's mutants.regex and warrants.bib blobs equal the extract's. NOT RUN: bazel, plant shards, host review. | 2026-12-30T18:15:29Z: 2026-12-30, host review of stack R entry 4: PASS with one nit. The commit body says the new enforcement refusal runs first in retro_refusals, but it is appended after the shape and blame refusals, so it only changes the order of the messages, not the verdict. No recut; the body's wording is corrected here.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-03T21:33:04Z: github-20 2026-12-03 (operator's chart, github about 955 violations, rising about 2 per retro): nemik-check --warnings --repo github shows retros R1 to R892 with (a) 'a retro must name its trigger and its root' and (b) 'a retro handoff must name its instrument, its channel and its operator', the latter on retros --add-retro accepted. Also covers (c) 'a recurring failure class fixed below the hook layer'. Witness: adding a retro whose handoff lacks instrument and channel is refused; the chart count equals the baseline after. nemik owns the shapes and is parked. github has fixed host-durable/retro-skeleton.json. | 2026-12-03T21:34:12Z: github-20 2026-12-03, order and properties: nemik's shape files are readable in the pinned install (nemik 2449eb3f) and as git objects; no nemik edit assumed. (1) first, the red: a cross-check in the writer's dist running nemik-check's retro shape over a planted retro --add-retro accepts (handoff without instrument and channel); (2) then one source: the writer calls the shape (say which dependency direction the install allows) or the shape is vendored into a dist both read, with a test its hash equals nemik's at the pinned sha; if neither works without a nemik change, record the lines here and github carries a letter; (3) the legacy baseline is independent and can land first. Read both shapes before choosing. | 2026-12-28T11:03:46Z: 2026-12-28 host (github session) ranks this HIGH as prevention, with nemik's measurement from git: 257 host retros, R259 to R1173, were written after the self-probe handoff rule stood (nemik 09d28000, 2026-11-19) and the writer took every one; only nemik-check refuses them, and the host's check read the wrong root until today, so nothing told the writing session. Same class as gradekit's two legs: two judges of one record that disagree. Required: --add-retro refuses at write what nemik-check refuses by calling the same rule (nemik's retro shapes or one shared module, not a copy that can drift). Tests: a retro the check refuses is refused by the writer with the same message, and one the check passes is admitted. After the L-double-prime and B3 landings it can ride with a fall. Related open cards W3268, W4816, W4587. | 2026-12-30T13:04:22Z: 2026-12-30: READ at main a4f6dc15 and in the pinned nemik install (shapes.ttl, lines 735-846; the install, not nemik's checkout). THE HANDOFF HALF IS ALREADY BUILT: retros.handoff_refusals holds the instrument, channel, operator and self-probe rule, byte-pinned to nemik's shared fixture tests/corpus/retro-handoff-blocks.json (W2888, W4816, W4920 landed). THE SECOND SHAPE IS NOT: nemik's RetroEnforcementShape refuses a live retro with (A) recurring true, an enforcement_layer of memory, instructions or trigger, and no one_off true (message: a recurring failure class is fixed below the hook layer (memory, instructions or trigger): move the fix to a hook or a gate, or declare the failure a one-off (oneOff true)); and (B) recurring true with no enforcement_layer, no retired_by and no one_off true (message: a recurring failure class with nothing said of what stops it: name the enforcement_layer, or the ruling that retired it (retired_by), or call it a one-off). retros.retro_refusals checks recurring and one_off are booleans and the layer vocabulary, but neither A nor B, so --add-retro admits what nemik-check then flags as Violation (this queue's R5 and R10 are the A shape). Plan: red tests that --add-retro refuses A and B with nemik's own message text and admits the corrected forms (layer hook, one_off true), then one _enforcement_refusals in retros.py. retired_by is not a writer field today (an unknown key is refused), so B is judged without it and that gap is recorded for the host. Building in the pathsforward scratch extract; not cut. | 2026-12-30T13:06:27Z: 2026-12-30: SECOND SHAPE BUILT IN SCRATCH ONLY (pathsforward extract of main a4f6dc15; nothing cut). RED THEN GREEN: tests/test_retro_enforcement.py (new, 8 cases): against main 5 failed (shape A for memory, instructions, trigger; A with one_off false; B) and 3 controls passed (hook and gate layers admitted; a not-recurring memory-layer fix admitted). Fix: retros._enforcement_refusals, called first from retro_refusals, returns nemik's own message text (BELOW_HOOK, UNSTATED constants, equal to the pinned shapes.ttl lines 775 and 801) for a recurring-true record whose one_off is not true and whose layer is memory, instructions or trigger (A) or absent (B). One existing test changed: test_the_record_form_fields_frozen_timeline_recurring_and_one_off_are_accepted had recurring True with no layer and one_off False, which is exactly shape B, so the form now uses recurring False and says why; nothing else in the suite broke. Four declared rows (a-recurring-fix-below-the-hook-layer-admitted, a-recurring-failure-with-no-layer-admitted, a-declared-one-off-still-refused, the-enforcement-rule-is-not-asked-of-a-new-retro) each KILLED. RAN: pathsforward whole suite 1641 passed 1 skipped before the one-test edit and 56 passed in the two retro files after; ruff check and format and mypy clean. CONSEQUENCE for sessions: a reviewer's retro JSON with recurring true and a memory, instructions or trigger layer and no one_off is now refused at --add-retro with nemik's words (the intended pressure). GAPS RECORDED: retired_by is not a writer field, so nemik's third exit (a ruling that retired the failure) cannot be written through --add-retro; a superseding row retiring an older row is judged only by the writer's own rules, not by nemik's supersession exemptions; and the messages are copied text, equal today by reading, with no hash pin to the install's shapes.ttl (the handoff fixture has one): a drift test against a shared fixture needs nemik to publish one. Not cut; rides a pathsforward stack after stack Q. | 2026-12-30T15:26:28Z: 2026-12-30: CUT refs/wip/pr-w3365 11f748b56cd5f24d96910c2016e7dad9f77a9c09, tree 83f8a27d, stack R entry 4 (parent refs/wip/pr-w3364): retros.py, tests/test_retro_enforcement.py (8 tests, 5 red on main), tests/test_retros.py (the one record-form test now says recurring false, with the reason), mutants.regex (4 rows), warrants.bib (5 warrants). RAN: pathsforward whole suite 1650 passed on the merged extract; predgate over the 19 paths of the four-entry chain: no refusal; the four declared rows each killed earlier in scratch. The chain tip's mutants.regex and warrants.bib blobs equal the extract's. NOT RUN: bazel, plant shards, host review. | 2026-12-30T18:15:29Z: 2026-12-30, host review of stack R entry 4: PASS with one nit. The commit body says the new enforcement refusal runs first in retro_refusals, but it is appended after the shape and blame refusals, so it only changes the order of the messages, not the verdict. No recut; the body's wording is corrected here. | 2026-12-30T21:34:13Z: 2026-12-30: landed in stack R as c68149b on main (11cb905 head), gate invocation 668d33fb. Entry tree equals the reviewed tree 83f8a27d.",
       "issued_at": "2026-12-03T21:32:59Z",
       "minted_during": "interrupt",
       "caused_by": "github:W399",
-      "last_worked": "2026-12-30T18:15:29Z",
+      "last_worked": "2026-12-30T21:34:13Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T213413Z"
     },
     {
       "symbol": "W3366",
@@ -77131,25 +77135,26 @@
     {
       "symbol": "W3375",
       "title": "venv_check names a lower inherited hard RLIMIT_CPU as such instead of failing every child with a misleading text",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "rules-py-venv-check"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Red test with an inherited hard limit below _CPU_S; github's R6, accepted residue for the W3374 cut",
-      "evidence": "",
+      "next_bounded_step": "refs/wip/pr-w3375 b83ac681 passed the host's read; stack it after R's landing with its own paydown (re-parent on 11cb9058, range-diff reads equal), predgate and shards run, then ask the slot.",
+      "evidence": "2026-12-30T21:36:41Z: 2026-12-30: built, refs/wip/pr-w3375 b83ac681 (tree 5c33a505), three paths: rules_py/venv_check.py (_cpu_bound holds _CPU_S under the inherited hard RLIMIT_CPU; the ulimit argument, the spent test and both messages read it), rules_py/test_venv_check.py (two tests), rules_py/warrants.bib (two warrants). Measured: under prlimit --cpu=5:5 the wrapper ulimit -t 120 exits 1 with cannot modify limit and the child never runs. RAN: ruff clean; test_venv_check.py 19 passed; the below-bound test RED on main source; pairing check 65 test functions 0 findings. Host read: PASS. NOT RUN: predgate, plant shard, bazel. | 2026-12-31T00:06:24Z: 2026-12-30 REFUSED at the gate (stack S, invocation d83937ba-01da-4520-b168-58259c42b049, rung //:mypy_rules_py, the run aborted at its first failure under nokeep_going): test_venv_check.py:164 and :174 error: Module venv_check does not explicitly export attribute resource [attr-defined], and Expression type contains Any (Callable[[Any], tuple[int, int]]) from the two lambdas patched onto venv_check.resource.getrlimit. CAUSE IN S, in this card's entry: the two new tests. Reproduced locally first (positive control, mypy with rules_py/mypy.ini over venv_check.py and test_venv_check.py: the same 4 errors), then fixed: the tests patch the name resource.getrlimit with a typed stand-in function (a Callable[[int], tuple[int, int]] built by a helper, imported under TYPE_CHECKING), mypy then reads Success: no issues found in 2 source files, the whole file 19 passed. WHY MY CHECKS MISSED IT: predgate and the pairing and lander lint run over dists; rules_py is an atom with its own mypy.ini and no dist, so no check I ran executed mypy on its test file; the only first reading was the gate. Next time run mypy with the atom's own mypy.ini for every atom a stack touches (rules_py, check_*), which the S list had no row for. Rebuilt as refs/wip/pr-w3375s e4f49c825, entries 2 to 8 re-parented clean (each differs from its old entry by that one test file only). | 2026-12-31T01:15:43Z: S2 pre-resubmit window run 2026-12-31 on the staged tree of the S2 tip ca5a435fb: rdeps over S's changed sources filtered to tests gave 94 targets (43 dist :venv checks, 3 mutation grids, otlp and treeio rungs, root mypy_rules_py ruff test_venv_check vacuity_floor); one bazel test with keep_going over all 94 exited 0, 'Executed 87 out of 94 tests: 94 tests pass', invocation 9f7be539-34a1-4f8a-8b1b-1d615b476712, elapsed 1050.9 s, critical path 501.2 s (audiostruct venv). The rung that refused S, //:mypy_rules_py, passes. No cap bound; admission line 'mikemol-membudget not found' printed again.",
       "issued_at": "2026-12-03T22:18:42Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-31T01:15:43Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3376",
       "title": "List per compaction the last file read, the last tool run and the token weight of every read and tool output before it",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "github:W400"
       ],
@@ -77160,17 +77165,29 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Check what mikemol-transcriptstruct and the compaction records already give; red test over a fixture transcript with one compaction",
-      "evidence": "2026-12-03T22:44:23Z: Operator idea, relayed by github-20 2026-12-03: flag the file last read before a compaction for atomization, and the tool last run for output atomization. Host's shape (mtools may change it): a reader over transcripts and compaction records, a weight list (the last item alone is noisy since the window is cumulative), then a ratchet over repeat offenders (the same file or tool tipping twice is a candidate card). Output atomization read as a mode returning a bounded slice instead of a dump. Example: luthen read checks/portage_dryrun.py (23902 bytes) in four slices, then compacted.",
+      "evidence": "2026-12-03T22:44:23Z: Operator idea, relayed by github-20 2026-12-03: flag the file last read before a compaction for atomization, and the tool last run for output atomization. Host's shape (mtools may change it): a reader over transcripts and compaction records, a weight list (the last item alone is noisy since the window is cumulative), then a ratchet over repeat offenders (the same file or tool tipping twice is a candidate card). Output atomization read as a mode returning a bounded slice instead of a dump. Example: luthen read checks/portage_dryrun.py (23902 bytes) in four slices, then compacted. | 2026-12-30T22:32:11Z: 2026-12-30 READ at main 11cb905 (the card's own first step): transcriptstruct already has the compaction MARKER and no reader over it. records.py line 41 holds is_compact_summary (set from the envelope's isCompactSummary), provenance.py classifies such a record as compact_summary, cacheturns.py reads cache turns after a compaction. It has NO mode that returns, per compaction, the last file read or the last tool run before it, and no weight list. So the card's reader is a NEW mode over records the package already decodes: for each record with is_compact_summary, take the tool_use blocks before it (Read file_path with the result's byte size; any tool with its result size) and rank them by result bytes inside the window. Shape for the red test: a fixture transcript with one compaction, a Read of a 24000-byte file in four slices before it, and one small Bash; the mode must name the file with its summed bytes first. The repeat-offender ratchet (the same file or tool twice) is a second card. Not started in code; this card has no manifest yet: transcriptstruct/src/mikemol/transcriptstruct (a new module and its CLI mode), transcriptstruct/tests, warrants.bib. | 2026-12-30T22:51:26Z: 2026-12-30: reader built and cut on main 11cb905 as refs/wip/pr-w3376 81f12033 (tree b7ce7d4d), 38 paths: transcriptstruct compactload.py (windows(records) returns one Window per compaction summary: loads ranked by result bytes, keyed by file for a Read and by tool plus first command word otherwise, the final call beside them, side-chain left out, reset at each summary), test_compactload.py (7 tests), six declared mutants in mutants.regex and the new per-site pair, warrants.bib (7) and a rubric row, and the 31 generated site BUILD.bazel files (each lists every module and test, so adding one rewrites them all; mutants_gen --write). RAN: the 7 new tests pass; ruff check and format clean; pairing check over transcriptstruct 265 test functions 0 findings; predgate (mutants, types, graph) no refusal after it first REFUSED my test envelopes by types (dict[Any, Any]), fixed by explicit types. NOT RUN: the whole transcriptstruct suite (my extract lacks procrun on its path), the declared mutants grid and the plant shard (bazel, gate only), the CLI mode, a read over a real transcript. Left to later entries: a --compaction-loads CLI mode and the repeat-offender ratchet. | 2026-12-30T23:26:42Z: 2026-12-30 RECUT after the host REVISE: refs/wip/pr-w3376 a47a8d66 (tree a9018150, 38 paths): Final or NoCall sum replaces the 0-or-1 tuple; a result after a compaction summary for a call made before it is counted in the next window (call count 0, bytes kept); a non-text tool name is skipped. 10 tests in test_compactload pass, ruff clean, per-site mutants regenerated (60 files), 3 warrants appended, pairing transcriptstruct 268 functions 0 findings, predgate no refusal, lander_lint no refusal. Real-transcript top-three quote still owed before sending to the host.",
       "issued_at": "2026-12-03T22:44:18Z",
       "minted_during": "interrupt",
       "caused_by": "github:W400",
-      "last_worked": "2026-12-03T22:44:23Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T23:26:42Z",
+      "ticks_blocked": 0,
+      "completed": null,
+      "manifest": [
+        "transcriptstruct/src/mikemol/transcriptstruct/compactload.py",
+        "transcriptstruct/tests/test_compactload.py",
+        "transcriptstruct/mutants.regex",
+        "transcriptstruct/warrants.bib",
+        "transcriptstruct/rubric.tsv",
+        "transcriptstruct/sites/BUILD.bazel",
+        "transcriptstruct/sites/src/mikemol/transcriptstruct/compactload/BUILD.bazel",
+        "transcriptstruct/sites/src/mikemol/transcriptstruct/compactload/mutants.regex"
+      ],
+      "size_class": "medium"
     },
     {
       "symbol": "W3377",
       "title": "A refused wait loop names the three sanctioned waits in the no-chaining notice, and a test holds the text to the rule",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "github:W401"
       ],
@@ -77180,12 +77197,22 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Red test: plant an until-loop and require the notification, nemik-witnesses --wait and a --witness card in the refusal; build on W2852's no_chaining text once it lands",
-      "evidence": "",
+      "evidence": "2026-12-30T23:00:47Z: 2026-12-30: built and cut on main 11cb905 as refs/wip/pr-w3377 6ce2aed6 (tree 04fab2d0), 6 paths. no_chaining.refusal adds one block (_WAIT) after the findings when a finding is a while or until token: the three sanctioned waits (a background command's completion notification, nemik-witnesses --wait run as a background command, a card with a --witness query). It sits BEFORE the fixed tail so the existing find-the-tool pointer test (the pointer is the end of the text) is untouched, and the existing declared mutant on the extend line still applies. Three new tests (until loop, while loop, and a refused pipe must NOT carry it), one declared mutant (a-wait-loop-is-not-told-the-sanctioned-waits), 3 warrants, the regenerated per-site BUILD for no_chaining (mutants_gen --write over hooks in an extract with the repo-root files its tests name; only the one site file changed). RAN: test_no_chaining.py 63 passed; ruff clean; pairing check over hooks 3147 test functions 0 findings; predgate no refusal. NOT RUN: whole hooks suite, mutation grid and plant shard (bazel, gate). It touches hooks/warrants.bib and mutants.regex like W4874, so whichever stacks second regenerates the bib.",
       "issued_at": "2026-12-03T22:47:37Z",
       "minted_during": "interrupt",
       "caused_by": "github:W401",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T23:00:47Z",
+      "ticks_blocked": 0,
+      "completed": null,
+      "manifest": [
+        "hooks/src/mikemol/hooks/no_chaining.py",
+        "hooks/tests/test_no_chaining.py",
+        "hooks/mutants.regex",
+        "hooks/warrants.bib",
+        "hooks/sites/src/mikemol/hooks/no_chaining/BUILD.bazel",
+        "hooks/sites/src/mikemol/hooks/no_chaining/mutants.regex"
+      ],
+      "size_class": "small"
     },
     {
       "symbol": "W3378",
@@ -81723,48 +81750,44 @@
     {
       "symbol": "W3618",
       "title": "Operator ask: how does mtools gate a review ref, with scratch worktrees barred and no run-at tool?",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W2780"
       ],
       "touches": [
         "commit-kata"
       ],
-      "blocked_on": [
-        "operator: decide how mtools gates a review ref: (1) allow one mikemol-scratch worktree per gate, or (2) name a session that may run mtools gates"
-      ],
-      "blocked_kind": "human",
-      "next_bounded_step": "Get the operator's choice: allow one gate worktree, or name who runs mtools gates; then gate the passed refs as one stack",
-      "evidence": "2026-12-17T20:07:39Z: A stack entry takes bytes from the live tree or from --freeze-from a worktree of this repository (freezefrom.py). Live tree input is barred by operator 2026-11-19, worktrees by operator 2026-12-11. W2780 (run-at) would land through the same gate, so it cannot free itself. | 2026-12-17T20:14:20Z: 2026-12-17 host: putting the decision to the operator. Passed and waiting for a gate: W3613 b12c4791, W3614 3c1d0700, W3612 2134eab2, W2123 35a76224 (do not close on landing), W3463 63024dd2 (fix the subject: it is not a procrun dependency), W3609 c29131ed, W1861 01c855e05, W1960 a4b47f63 (after W1652 ad746a850), plus W1870, W1963, W2259, W2447, W3555, W3389, W3313, W3239, W2266. Re-reading: W3506 dep3, W3604-2, W1443-2. | 2026-12-17T20:17:40Z: Also passed: W3604 7eabb4a6 tree 2f1ec913. | 2026-12-17T20:18:51Z: Also passed: W1443 97cfb4a3 tree 0ddb52be (card stays open: land --close still owed). | 2026-12-17T20:20:16Z: Also passed: W3506 80d345e6 tree 19b8ccfa (nothing built: run //hooks:test_runproc_parity, //hooks:mutants and //hooks/sites/src/mikemol/hooks/runproc:suite before it counts) and W1415 f4b50467 tree ff0404ca. Every ref sent for review has passed except W3278 and W3279, which wait on W3548. | 2026-12-17T20:46:16Z: Also passed: W3591 bb98ded9 tree 1eae5418 (checks: //hooks:test_snapshot, mutants, ratchet, mypy, ruff, graph_fresh, //hooks/sites/src/mikemol/hooks/snapshot:suite). | 2026-12-17T21:03:18Z: 2026-12-17: the ask in the blocker is superseded; do not grant a worktree per gate. stackgate already materializes at one fixed snapshot path; the missing commit freeze source is W3619 (review/W3619-freeze-ref). The only open question is how W3619 itself lands: (1) its own mikemol-commit run once from a scratch extract with --freeze-ref on itself, recommended; (2) its files written into the live tree and committed; (3) one scratch worktree. Sent to the host session to put to the operator.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-17T20:07:39Z: A stack entry takes bytes from the live tree or from --freeze-from a worktree of this repository (freezefrom.py). Live tree input is barred by operator 2026-11-19, worktrees by operator 2026-12-11. W2780 (run-at) would land through the same gate, so it cannot free itself. | 2026-12-17T20:14:20Z: 2026-12-17 host: putting the decision to the operator. Passed and waiting for a gate: W3613 b12c4791, W3614 3c1d0700, W3612 2134eab2, W2123 35a76224 (do not close on landing), W3463 63024dd2 (fix the subject: it is not a procrun dependency), W3609 c29131ed, W1861 01c855e05, W1960 a4b47f63 (after W1652 ad746a850), plus W1870, W1963, W2259, W2447, W3555, W3389, W3313, W3239, W2266. Re-reading: W3506 dep3, W3604-2, W1443-2. | 2026-12-17T20:17:40Z: Also passed: W3604 7eabb4a6 tree 2f1ec913. | 2026-12-17T20:18:51Z: Also passed: W1443 97cfb4a3 tree 0ddb52be (card stays open: land --close still owed). | 2026-12-17T20:20:16Z: Also passed: W3506 80d345e6 tree 19b8ccfa (nothing built: run //hooks:test_runproc_parity, //hooks:mutants and //hooks/sites/src/mikemol/hooks/runproc:suite before it counts) and W1415 f4b50467 tree ff0404ca. Every ref sent for review has passed except W3278 and W3279, which wait on W3548. | 2026-12-17T20:46:16Z: Also passed: W3591 bb98ded9 tree 1eae5418 (checks: //hooks:test_snapshot, mutants, ratchet, mypy, ruff, graph_fresh, //hooks/sites/src/mikemol/hooks/snapshot:suite). | 2026-12-17T21:03:18Z: 2026-12-17: the ask in the blocker is superseded; do not grant a worktree per gate. stackgate already materializes at one fixed snapshot path; the missing commit freeze source is W3619 (review/W3619-freeze-ref). The only open question is how W3619 itself lands: (1) its own mikemol-commit run once from a scratch extract with --freeze-ref on itself, recommended; (2) its files written into the live tree and committed; (3) one scratch worktree. Sent to the host session to put to the operator. | 2026-12-30T21:45:19Z: 2026-12-30: no longer an open decision. The question was how mtools gates a review ref with scratch worktrees barred and no run-at tool; mikemol-commit --freeze-ref REF (W3619, 01efabf) takes a stack's bytes from a commit's git objects with no directory, and stack R (seven entries, tip a wip ref) was gated and landed that way on 2026-12-30 as 11cb905 with no operator step and no scratch worktree (gate invocation 668d33fb). Neither option (a gate worktree, or a named session) is needed.",
       "issued_at": "2026-12-17T20:07:33Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-17T21:03:18Z",
+      "last_worked": "2026-12-30T21:45:19Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T214519Z"
     },
     {
       "symbol": "W3619",
       "title": "mikemol-commit --freeze-ref REF takes a stack's file bytes from a commit's git objects, with no directory",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W3618"
       ],
       "touches": [
         "commit-kata"
       ],
-      "blocked_on": [
-        "operator: act run the one-time landing command shown in the mtools session, or approve it there so the session can run it"
-      ],
-      "blocked_kind": "human",
-      "next_bounded_step": "operator approves the two-entry landing from review/W3619-with-W2447; then run it once",
-      "evidence": "2026-12-17T21:03:11Z: review/W3619-freeze-ref d962d51ac14edf5583f18626139bd36ddf26f16d tree 3eeb8de4db86237ad2fc8c99c924f8a5d339083d, on origin/main c811ffac3. Local runs, not the gate: ruff and mypy clean on changed files; graph check fresh; pairing 0 findings; MUTATE_LINT clean; 8 new or retargeted mutants killed; tests -k commit/stack/freeze/train/repinonto/shard 745 passed, 4 failed in test_bar_fires for root shell files absent from the extract. No bazel run. Not covered by a test: the skip of the stack's own tests under a commit source. Extract x75 in the session scratchpad, removed after this note. | 2026-12-17T21:12:52Z: REVISE on d962d51a answered in review/W3619-freeze-ref2 a825b3019895176494b9d8cd81886bd8cfc64eb3 tree 0449ffe5280553bb58523c3c6870151d5f6fc0b9: (1) submit_problem moved-HEAD test and mutant; (2) guard compares (mode, blob); (3) guard re-run in run_stack_mode under the lease, and a commit-sourced stack writes no items copy so no leader joins it; (4) skip branch tested. Local runs, not the gate: tests -k commit/stack/freeze/train/repinonto/shard/submit without test_bar_fires 774 passed; ruff, mypy, graph, pairing 0, MUTATE_LINT clean; 6 guard mutants killed; no bazel. Not fixed, for any self-landing: commit_kata.py has no __main__ guard and the lease re-exec uses sys.argv[0], so python -m could exit 0 with nothing committed; the live checkout is on w3511-audiostruct-sites, so that branch is what moves. Extract x76 in the session scratchpad, removed after this note. | 2026-12-17T21:17:26Z: REVIEW PASS a825b3019895176494b9d8cd81886bd8cfc64eb3 tree 0449ffe5 from the host; not permission to run. Conditions if the operator allows it (review-mtools-W3619-2-warm.json): unset MIKEMOL_COMMIT_LOCK_HELD, MIKEMOL_STACK_SNAPSHOT, MIKEMOL_STACK_REF; a wrapper that puts the extract's hooks/src first and calls sys.exit(main()), never -m; pass the sha and the repository's absolute path; the stack names exactly the 21 files of git diff --name-status c811ffac3 a825b3019; no other commit or branch switch in mtools during the run. | 2026-12-17T21:21:43Z: 2026-12-17: the operator approved one run (host transcript line 525458, read by me). NOT RUN, approval unused: read-only preflight of ratchet_pace.refusal refuses the 21-file stack (mtools is behind its paydown, the stack lowers no owed ratchet, admission.ROWS is empty). Proposed: review/W3619-with-W2447 085b376120ebfed0644c49f900fba4e06e5dee19 tree 30197f9bbdd074da34b37f377b5adb4c79dfd5f2 = a825b3019 plus the passed W2447 paydown (3 audiostruct files); the same preflight admits it. It exceeds the approved scope, so it needs a new word. | 2026-12-17T21:22:59Z: Host REVIEW PASS 085b376120ebfed0644c49f900fba4e06e5dee19 tree 30197f9b; the 24-file scope is outside the approval, the host is putting it to the operator, and the gate slot word is released. Not run. | 2026-12-17T21:35:55Z: 2026-12-17: operator approval at host line 525609 read and matched. All submit refusals returned none with 085b37612's own code. The launch was then denied by the auto mode classifier (Destructive or Unwanted Actions); nothing ran and the one attempt is unused. Not retried by any other route. Wrapper, stack file and extract x77 are kept in the session scratchpad. | 2026-12-17T22:10:20Z: 2026-12-17: the approved run was made once (the user allowed the command in the mtools session) and REFUSED: invocation 41e3de37-ceb6-42ea-9a1a-6aa75f3d0363, //hooks:ruff, ruff format --check on freezefrom.py pin(); nothing landed, HEAD c811ffa; 1539 tests skipped after the failure. My miss: ruff check without ruff format --check. Fixed on review/W3619-with-W2447-fmt fef1d16d1ca3e9e8487735b4ebfe1366a557d326 tree d5e46d10. Local, not the gate: hooks format, lint, mypy, pairing clean; 789 commit path tests passed, 4 extract-only test_bar_fires failures; audiostruct test_main 8 passed. Not run: bazel, other hooks tests, mutant shards. The blocker's command is spent; the open ask is one more run from that ref. Extracts x77, x78 removed. | 2026-12-17T23:48:51Z: 2026-12-17 LANDED 01efabfdf77c500ee86cf5d240946d64f65fc568, pushed to origin/main through the gate: 2138 tests pass, BES 82fb5a62-a619-4aec-a050-d064ae42c8e5, run once from fef1d16d1ca3e9e8487735b4ebfe1366a557d326 with the operator's approval. The held ask is spent; the row waits for the operator to lift it and mark it done. | 2026-12-17T23:49:04Z: 2026-12-17 removed the landing extract scratchpad x79 and x79.tar (noted after the removal, not before as the rule asks).",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-17T21:03:11Z: review/W3619-freeze-ref d962d51ac14edf5583f18626139bd36ddf26f16d tree 3eeb8de4db86237ad2fc8c99c924f8a5d339083d, on origin/main c811ffac3. Local runs, not the gate: ruff and mypy clean on changed files; graph check fresh; pairing 0 findings; MUTATE_LINT clean; 8 new or retargeted mutants killed; tests -k commit/stack/freeze/train/repinonto/shard 745 passed, 4 failed in test_bar_fires for root shell files absent from the extract. No bazel run. Not covered by a test: the skip of the stack's own tests under a commit source. Extract x75 in the session scratchpad, removed after this note. | 2026-12-17T21:12:52Z: REVISE on d962d51a answered in review/W3619-freeze-ref2 a825b3019895176494b9d8cd81886bd8cfc64eb3 tree 0449ffe5280553bb58523c3c6870151d5f6fc0b9: (1) submit_problem moved-HEAD test and mutant; (2) guard compares (mode, blob); (3) guard re-run in run_stack_mode under the lease, and a commit-sourced stack writes no items copy so no leader joins it; (4) skip branch tested. Local runs, not the gate: tests -k commit/stack/freeze/train/repinonto/shard/submit without test_bar_fires 774 passed; ruff, mypy, graph, pairing 0, MUTATE_LINT clean; 6 guard mutants killed; no bazel. Not fixed, for any self-landing: commit_kata.py has no __main__ guard and the lease re-exec uses sys.argv[0], so python -m could exit 0 with nothing committed; the live checkout is on w3511-audiostruct-sites, so that branch is what moves. Extract x76 in the session scratchpad, removed after this note. | 2026-12-17T21:17:26Z: REVIEW PASS a825b3019895176494b9d8cd81886bd8cfc64eb3 tree 0449ffe5 from the host; not permission to run. Conditions if the operator allows it (review-mtools-W3619-2-warm.json): unset MIKEMOL_COMMIT_LOCK_HELD, MIKEMOL_STACK_SNAPSHOT, MIKEMOL_STACK_REF; a wrapper that puts the extract's hooks/src first and calls sys.exit(main()), never -m; pass the sha and the repository's absolute path; the stack names exactly the 21 files of git diff --name-status c811ffac3 a825b3019; no other commit or branch switch in mtools during the run. | 2026-12-17T21:21:43Z: 2026-12-17: the operator approved one run (host transcript line 525458, read by me). NOT RUN, approval unused: read-only preflight of ratchet_pace.refusal refuses the 21-file stack (mtools is behind its paydown, the stack lowers no owed ratchet, admission.ROWS is empty). Proposed: review/W3619-with-W2447 085b376120ebfed0644c49f900fba4e06e5dee19 tree 30197f9bbdd074da34b37f377b5adb4c79dfd5f2 = a825b3019 plus the passed W2447 paydown (3 audiostruct files); the same preflight admits it. It exceeds the approved scope, so it needs a new word. | 2026-12-17T21:22:59Z: Host REVIEW PASS 085b376120ebfed0644c49f900fba4e06e5dee19 tree 30197f9b; the 24-file scope is outside the approval, the host is putting it to the operator, and the gate slot word is released. Not run. | 2026-12-17T21:35:55Z: 2026-12-17: operator approval at host line 525609 read and matched. All submit refusals returned none with 085b37612's own code. The launch was then denied by the auto mode classifier (Destructive or Unwanted Actions); nothing ran and the one attempt is unused. Not retried by any other route. Wrapper, stack file and extract x77 are kept in the session scratchpad. | 2026-12-17T22:10:20Z: 2026-12-17: the approved run was made once (the user allowed the command in the mtools session) and REFUSED: invocation 41e3de37-ceb6-42ea-9a1a-6aa75f3d0363, //hooks:ruff, ruff format --check on freezefrom.py pin(); nothing landed, HEAD c811ffa; 1539 tests skipped after the failure. My miss: ruff check without ruff format --check. Fixed on review/W3619-with-W2447-fmt fef1d16d1ca3e9e8487735b4ebfe1366a557d326 tree d5e46d10. Local, not the gate: hooks format, lint, mypy, pairing clean; 789 commit path tests passed, 4 extract-only test_bar_fires failures; audiostruct test_main 8 passed. Not run: bazel, other hooks tests, mutant shards. The blocker's command is spent; the open ask is one more run from that ref. Extracts x77, x78 removed. | 2026-12-17T23:48:51Z: 2026-12-17 LANDED 01efabfdf77c500ee86cf5d240946d64f65fc568, pushed to origin/main through the gate: 2138 tests pass, BES 82fb5a62-a619-4aec-a050-d064ae42c8e5, run once from fef1d16d1ca3e9e8487735b4ebfe1366a557d326 with the operator's approval. The held ask is spent; the row waits for the operator to lift it and mark it done. | 2026-12-17T23:49:04Z: 2026-12-17 removed the landing extract scratchpad x79 and x79.tar (noted after the removal, not before as the rule asks). | 2026-12-30T21:45:09Z: 2026-12-30: landed 2026-12-17 as 01efabf (mikemol-commit --freeze-ref REF freezes a stack from a commit's blobs), an ancestor of main 11cb905, with the operator's approval (BES 82fb5a62): the held ask is spent, so the operator block is cleared with the close. Operator's words relayed 2026-12-30: no operator-run landing commands in future; a landing goes through mtools' own lander and anything host-side through luthen's declared apply.",
       "issued_at": "2026-12-17T20:53:07Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-17T23:49:04Z",
+      "last_worked": "2026-12-30T21:45:09Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T214509Z"
     },
     {
       "symbol": "W3620",
@@ -92607,16 +92630,15 @@
         "gate-feature"
       ],
       "blocked_on": [
-        "W4306",
-        "W4307"
+        "W4834"
       ],
       "blocked_kind": "agent",
-      "next_bounded_step": "Run the dist's ratchet census to name the counted rule, then cut the paydown in an extract (the assert-expect verb for a tests/* assert exemption) and send it through a stack.",
-      "evidence": "2026-12-23T05:43:30Z: 2026-12-23 census read: the counted rule is otlp/pyproject.toml's tests/* assert exemption (line 108). The assert-expect verb run in an extract wrote 12 of the 13 test files whole (cli, endpoints, logquery, logs, metriccmd, query_metrics, sender, smoke, spans, staleness, tracecmd, tracequery) and rejected test_metrics.py (1 finding: list[tuple[str, dict[str, str]]] against list[tuple[str, object]]). Atomized: W4306 (the 12), W4307 (test_metrics by hand), W4308 (the drop, blocked on both). No commit: census and atomization.",
+      "next_bounded_step": "The assert-exemption children are done; the pace file still owes otlp/pyproject.toml a fall of 1, and what is left to fall is the five stub per-file-ignores, which W4834 (a typed protobuf seam) carries. Work W4834, then close this card with its landed sha.",
+      "evidence": "2026-12-23T05:43:30Z: 2026-12-23 census read: the counted rule is otlp/pyproject.toml's tests/* assert exemption (line 108). The assert-expect verb run in an extract wrote 12 of the 13 test files whole (cli, endpoints, logquery, logs, metriccmd, query_metrics, sender, smoke, spans, staleness, tracecmd, tracequery) and rejected test_metrics.py (1 finding: list[tuple[str, dict[str, str]]] against list[tuple[str, object]]). Atomized: W4306 (the 12), W4307 (test_metrics by hand), W4308 (the drop, blocked on both). No commit: census and atomization. | 2026-12-30T21:57:02Z: 2026-12-30: W4306 and W4307 read as already done (no bare assert in otlp/tests at 11cb905, no tests/* exemption). Not closed: the pace row still names otlp (required fall 1, observed 0) and the only counted rules left are the five stub ignores, so the paydown is W4834's, not complete.",
       "issued_at": "2026-12-22T12:12:16Z",
       "minted_during": "interrupt",
       "caused_by": "W3311",
-      "last_worked": "2026-12-23T05:43:30Z",
+      "last_worked": "2026-12-30T21:57:02Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -94860,38 +94882,40 @@
     {
       "symbol": "W4306",
       "title": "otlp's 12 clean test files state their checks through mikemol.expect by the assert-expect verb",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W4192"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-23T05:56:57Z: no commit yet: landed in the same cut as W4308 (refs/wip/w4306-r1 be4702457); all 13 test files converted by the verb, 92 tests pass.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-23T05:56:57Z: no commit yet: landed in the same cut as W4308 (refs/wip/w4306-r1 be4702457); all 13 test files converted by the verb, 92 tests pass. | 2026-12-30T21:56:09Z: 2026-12-30: already done, read at main 11cb905: no bare assert statement is left in otlp/tests (git grep for an indented assert counts none) and otlp/pyproject.toml's per-file-ignores holds only the five stub entries, no tests/* assert exemption (its own comment says so, W4102). The conversion landed earlier; this card was never closed.",
       "issued_at": "2026-12-23T05:43:23Z",
       "minted_during": "interrupt",
       "caused_by": "W4192",
-      "last_worked": "2026-12-23T05:56:57Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T21:56:09Z",
+      "ticks_blocked": 0,
+      "completed": "20261230T215609Z"
     },
     {
       "symbol": "W4307",
       "title": "otlp's tests/test_metrics.py types its list of tuples so the verb's equals accepts it, then states its checks through mikemol.expect",
-      "status": "ready",
+      "status": "done",
       "enables": [
         "W4192"
       ],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "2026-12-23T05:56:59Z: no commit yet: in the same cut as W4308 (refs/wip/w4306-r1 be4702457); test_metrics written after annotating expected as list[tuple[str, object]], findings 21 to 0.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-23T05:56:59Z: no commit yet: in the same cut as W4308 (refs/wip/w4306-r1 be4702457); test_metrics written after annotating expected as list[tuple[str, object]], findings 21 to 0. | 2026-12-30T21:56:31Z: 2026-12-30: already done, read at main 11cb905: no bare assert is left in otlp/tests (including test_metrics.py) and otlp/pyproject.toml holds no tests/* assert exemption, only the five stub entries. The conversion landed earlier; the card was never closed.",
       "issued_at": "2026-12-23T05:43:23Z",
       "minted_during": "interrupt",
       "caused_by": "W4192",
-      "last_worked": "2026-12-23T05:56:59Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T21:56:31Z",
+      "ticks_blocked": 0,
+      "completed": "20261230T215631Z"
     },
     {
       "symbol": "W4308",
@@ -95596,12 +95620,12 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": "Write a design note (a file under .claude/design, notes only) for warm and cold review before any cut: should the subagent hook accept only mikemol-fence as the bound prefix and drop systemd-run and prlimit as hand bounds? Name what breaks if it does (each caller that bounds with prlimit directly, among them standing-13's wrapper form and procrun.capture_bounded, and every systemd-run use) and what the fence gives that they do not.",
+      "evidence": "2026-12-30T22:09:41Z: 2026-12-30 host disposition under the operator's 2026-12-30 ruling: a DESIGN card. The hook names systemd-run and prlimit beside the fence as acceptable bounds; the provided bound is mikemol-fence.",
       "issued_at": "2026-12-23T18:31:54Z",
       "minted_during": "interrupt",
       "caused_by": "github:W447",
-      "last_worked": null,
+      "last_worked": "2026-12-30T22:09:41Z",
       "ticks_blocked": 0
     },
     {
@@ -95970,11 +95994,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read the --working-stale code in pathsforward, add a ref-keyed variant beside it that reads for-each-ref names, write the red test over a toy repo with one working card named by a ref and one named by none.",
-      "evidence": "",
+      "evidence": "2026-12-30T21:35:35Z: 2026-12-30: stack R landed W4935 (86264d0), which makes the --working-stale listing, the reconciler and the lapse share one criterion over refs (cli.py, lapse.py, reconcile.py at 11cb905). Whether that listing is the ref-keyed mode this card asks for is NOT yet read: compare this card's red test (one working card named by a ref, one named by none) with the landed listing's tests, then close it with 86264d0 or name what is left.",
       "issued_at": "2026-12-23T22:24:09Z",
       "minted_during": "interrupt",
       "caused_by": "W3309",
-      "last_worked": null,
+      "last_worked": "2026-12-30T21:35:35Z",
       "ticks_blocked": 0
     },
     {
@@ -100202,13 +100226,42 @@
       ],
       "blocked_kind": "human",
       "next_bounded_step": "Ask luthen to pin the hooks dist (the pinned installs hold no mikemol-hook-* script today), then the operator repoints the host project hook commands in settings; github:W453 holds the ask.",
-      "evidence": "2026-12-25T19:02:13Z: 2026-12-25 W4342 landed 38c90a72a and the built hooks venv kept the old files: it held nemik_check.py (new, imports nemik_refresh) and no nemik_refresh.py, so every host hook failed with an ImportError and failed open. bazel build //hooks:.venv in this checkout rebuilt it (77 actions, 39 s); the venv now holds nemik_refresh.py and nemik_store.py and the nemik-check and no-chaining hook entries start without the ImportError. //hooks:.venv srcs glob src/mikemol/hooks/** so the target was right and the venv was only stale: no W4342 defect. The class: a host hook reads a checkout's bazel-bin, so any land outruns it until someone rebuilds. The pinned installs under luthen-tools/live hold no mikemol-hook-* script, so the move needs the hooks dist pinned first. | 2026-12-25T19:04:13Z: 2026-12-25 host correction: the pinned nemik bin already holds the mikemol-hook-* scripts except standing and standing-stop (carded as W4579), and settings change through luthen's user apply set after warm and cold review (operator rulings 2026-10-18 and 2026-10-29), so this should be blocked on github:W459, kind agent, not an operator act. Standing rule 5 refused me re-filing the human hold from here (the hook text: a hold on a human is lifted by the operator), so it stays blocked kind human until the operator lifts it; the asked-of is luthen via github:W459.",
+      "evidence": "2026-12-25T19:02:13Z: 2026-12-25 W4342 landed 38c90a72a and the built hooks venv kept the old files: it held nemik_check.py (new, imports nemik_refresh) and no nemik_refresh.py, so every host hook failed with an ImportError and failed open. bazel build //hooks:.venv in this checkout rebuilt it (77 actions, 39 s); the venv now holds nemik_refresh.py and nemik_store.py and the nemik-check and no-chaining hook entries start without the ImportError. //hooks:.venv srcs glob src/mikemol/hooks/** so the target was right and the venv was only stale: no W4342 defect. The class: a host hook reads a checkout's bazel-bin, so any land outruns it until someone rebuilds. The pinned installs under luthen-tools/live hold no mikemol-hook-* script, so the move needs the hooks dist pinned first. | 2026-12-25T19:04:13Z: 2026-12-25 host correction: the pinned nemik bin already holds the mikemol-hook-* scripts except standing and standing-stop (carded as W4579), and settings change through luthen's user apply set after warm and cold review (operator rulings 2026-10-18 and 2026-10-29), so this should be blocked on github:W459, kind agent, not an operator act. Standing rule 5 refused me re-filing the human hold from here (the hook text: a hold on a human is lifted by the operator), so it stays blocked kind human until the operator lifts it; the asked-of is luthen via github:W459. | 2026-12-30T21:46:06Z: 2026-12-30: the host reads this ask as stale under the 2026-12-30 ruling that hook-command repoints are mtools' adoption with luthen's declared apply, not an operator act (github:W439 holds the census; W4581 and W4582 ask luthen for the buildlog and debtplan pinned rows). The block is still stored kind human: standing rule 5 says a hold on a human is lifted by the operator, and nothing in this session is the operator's lifting of it, so it is left as stored and the question is put to the host in a message. Not closed, not re-filed.",
       "issued_at": "2026-12-25T19:02:05Z",
       "minted_during": "interrupt",
       "caused_by": "W4342",
-      "last_worked": "2026-12-25T19:04:13Z",
+      "last_worked": "2026-12-30T21:46:06Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": null,
+      "warrants": [
+        {
+          "@context": {
+            "prov": "http://www.w3.org/ns/prov#",
+            "xsd": "http://www.w3.org/2001/XMLSchema#",
+            "mtools": "urn:mtools:warrant#"
+          },
+          "@id": "urn:nemik:mtools/W4576",
+          "prov:wasDerivedFrom": {
+            "@id": "urn:claude:transcript:-home-mikemol-github-nemik/dcec3f38-c9b7-43c8-a81b-e02e91a41465#66bb8510-e590-4894-8b29-7bc8d8523e46",
+            "@type": "prov:Entity",
+            "prov:generatedAtTime": {
+              "@value": "2026-12-30T14:21:31.014Z",
+              "@type": "xsd:dateTime"
+            },
+            "prov:wasAttributedTo": {
+              "@id": "urn:nemik:operator",
+              "@type": "prov:Agent"
+            },
+            "prov:wasGeneratedBy": {
+              "@id": "urn:nemik:utterance/66bb8510-e590-4894-8b29-7bc8d8523e46",
+              "@type": "prov:Activity"
+            },
+            "mtools:line": 149970,
+            "mtools:reader": "mikemol-transcriptstruct claude:transcript:-home-mikemol-github-nemik/dcec3f38-c9b7-43c8-a81b-e02e91a41465 --verify 66bb8510-e590-4894-8b29-7bc8d8523e46 --claim operator --line 149970"
+          },
+          "mtools:reason": "Operator 2026-12-30: all hooks run from the pinned install, adopted and cleaned up by mtools; sanctions mtools' adoption of the hook-command repoint with luthen's declared apply, in place of an operator act"
+        }
+      ]
     },
     {
       "symbol": "W4577",
@@ -100311,11 +100364,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "2026-12-29T00:02:18Z: 2026-12-28 luthen-observability answered: the row is luthen-observability:W2937 (mikemol-buildlog with the standing hooks and debtplan, rows in user/tools.json through the declared user apply), blocked on its own W2941, W2942, W2943 and W2947; it needs the pin sha and entry point. Sent: dist buildtel, entry point mikemol.buildtel.bb_log:main (script mikemol-buildlog), no runtime dependency (dependencies is empty, standard library only, so no vendoring edge), pin the landed head c0d9b9920e6230f57dadfae609dfa442ad665fd9 with subdirectory buildtel. An apply lands only at the host's slot.",
+      "evidence": "2026-12-29T00:02:18Z: 2026-12-28 luthen-observability answered: the row is luthen-observability:W2937 (mikemol-buildlog with the standing hooks and debtplan, rows in user/tools.json through the declared user apply), blocked on its own W2941, W2942, W2943 and W2947; it needs the pin sha and entry point. Sent: dist buildtel, entry point mikemol.buildtel.bb_log:main (script mikemol-buildlog), no runtime dependency (dependencies is empty, standard library only, so no vendoring edge), pin the landed head c0d9b9920e6230f57dadfae609dfa442ad665fd9 with subdirectory buildtel. An apply lands only at the host's slot. | 2026-12-30T21:36:07Z: 2026-12-30: the host asks for this (github:W439): two host hook lines, settings L97 BUILDLOG_BIN, still name an mtools-checkout bin because no pinned copy exists. This card and W4582 are the right existing cards, with W2864, W3231, W3954, W4302 and W2890 as the older blocked forms; no new card minted.",
       "issued_at": "2026-12-25T19:43:42Z",
       "minted_during": "interrupt",
       "caused_by": "W4580",
-      "last_worked": "2026-12-29T00:02:18Z",
+      "last_worked": "2026-12-30T21:36:07Z",
       "ticks_blocked": 0
     },
     {
@@ -100329,11 +100382,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "",
-      "evidence": "",
+      "evidence": "2026-12-30T21:36:11Z: 2026-12-30: the host asks for this (github:W439): the host hook line settings L77 DEBTPLAN_BIN still names an mtools-checkout bin because no pinned copy exists. This card and W4581 are the right existing cards, with W2890 and W4302 as the older blocked forms; no new card minted.",
       "issued_at": "2026-12-25T19:43:42Z",
       "minted_during": "interrupt",
       "caused_by": "W4580",
-      "last_worked": null,
+      "last_worked": "2026-12-30T21:36:11Z",
       "ticks_blocked": 0
     },
     {
@@ -104934,15 +104987,18 @@
       "enables": [
         "W4661"
       ],
-      "touches": [],
+      "touches": [
+        "file:.claude/one-seam-baseline.txt",
+        "procrun"
+      ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "",
-      "evidence": "",
+      "next_bounded_step": "Per dist, one entry each after its runtime-edge check: swap the file's subprocess use for procrun.capture and delete its line from .claude/one-seam-baseline.txt in the same entry (the ratchet shows the fall where it happens). First row: corpus/src/mikemol/corpus/codoncensus.py (one call, run_process); corpus holds procrun dev-only today, so it needs the runtime edge (pyproject dependencies, uv.lock, requirements.txt, //procrun on :corpus) and a single-dist bazel proof with a control. 26 files at birth, listed in the baseline.",
+      "evidence": "2026-12-31T01:17:56Z: Host ruling 2026-12-31: entry 6 goes on corpus codoncensus, and the runtime mikemol-procrun edge in corpus is the intended shape (fleet code through the one seam). Consumers' cost, to be sent as one letter each at the land: luthen-observability vendors a corpus wheel, so its next relock needs a procrun wheel (the vendoring-check class, the relock is luthen-observability's card); substrate pins corpus by git sha and is asleep until stable, so nothing breaks until its repin and its cost is a note on its next repin card. Corpus gets the single-dist bazel proof: tests, mypy and the venv check of the new runtime edge, plus a control with the dep removed going red, sharing the 5b window after S2 lands. Entry 5 predgate on its prefix: no refusal (tree 80868f72); entry 5b predgate on its prefix: no refusal over 13 paths (tree a2c3409b).",
       "issued_at": "2026-12-27T17:01:32Z",
       "minted_during": "interrupt",
       "caused_by": "W4661",
-      "last_worked": null,
+      "last_worked": "2026-12-31T01:17:56Z",
       "ticks_blocked": 0
     },
     {
@@ -105198,7 +105254,7 @@
     {
       "symbol": "W4833",
       "title": "treeio's mypy target names pygit2 as its own runtime requirement, the runner prepends only what a target names to MYPYPATH, and treeio's hand pygit2 stub pair goes",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "W4817"
       ],
@@ -105212,12 +105268,13 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "HOST RULING 2026-12-27 on W4817: do this for treeio now as its own card with a bazel proof; do NOT add requirement(pygit2) to the shared mypy_runner py_binary (every dist mypy action would take pygit2 as an input and a bump would miss the cache for all of them; an input belongs iff the build fails without it). Give each dist mypy target its own runtime requirements: the sh_test names them (data and an args list), the runner prepends only those directories to MYPYPATH before mypy runs; treeio names pygit2, the rest name nothing and stay cached. READ first: how rules_python lays a requirement under runfiles (the directory to prepend) and how mypy_check.sh passes args. BUILD the change in a scratch extract, then the PROOF as bazel targets (a host-slotted run, not the live checkout): (1) treeio mypy green with stubs/ gone, (2) a planted control with the requirement removed fails (import-not-found or Any under disallow_any_expr), (3) a second dist mypy action key is unchanged by the edit (compare the action digests of another dist before and after, for example with aquery on its mypy test). Then remove treeio/stubs and its per-file-ignore entry (a fall: treeio 2 to 1 after W4806, note the order with W4806 r2, both edit treeio/pyproject.toml, so one lands after the other rebased). Declared mutants and warrants for the runner change where the check atom has a test. Not before the W3350 stack lands (bazel).",
-      "evidence": "",
+      "evidence": "2026-12-30T22:03:55Z: 2026-12-30: chosen by the host as stack S's paydown (the key: treeio/pyproject.toml, the stubs/pygit2 per-file ignore and mypy_path stubs). READ at main 11cb905: treeio/BUILD.bazel carries its OWN py_binary mypy_runner (deps expect, mypy, pytest, SIBLINGS, no pygit2) and sh_test mypy (data globs stubs/**); pyproject line 80-82 says the bazel mypy runner cannot see runtime dependencies, so mypy_path is src:stubs; pygit2 1.20.0 ships py.typed and _pygit2.pyi (read in treeio's own venv), so the hand stub is removable once mypy can reach the wheel. NOT KNOWN without a bazel run: where rules_python lays pygit2 under runfiles for the mypy action and whether a plain dep is enough; the ruling's mechanism (the sh_test names the requirement, the runner prepends only those directories to MYPYPATH) assumes it is not. So the first step is a measurement under one bazel client, no gate running: build treeio:mypy_runner with pygit2 added and print the runfiles directory holding pygit2, then the edit, the planted control (requirement removed fails) and the action-key compare for another dist. | 2026-12-30T23:15:55Z: 2026-12-30 MEASURED under one bazel client (invocation 9091492a-3bca-4f0f-bd4c-ac3cafd93730, exit 0, 6 of 6 tests pass) on refs/wip/pr-w4833m 35826f9e (S tip 99804d20 plus one commit: treeio/BUILD.bazel mypy_runner deps gain requirement(pygit2); treeio/stubs/pygit2 deleted; pyproject mypy_path src and the stubs per-file-ignore gone). //treeio:mypy is GREEN. The requirement ALONE is enough: this corrects the 2026-12-27 assumption that the runner must prepend MYPYPATH. pygit2 sits in the runner's runfiles under the rules_python pip repo for treeio_deps, site-packages/pygit2 with __init__.py, _pygit2.pyi and py.typed (runfiles manifest lines 80, 84, 132). NOT measured: the planted control (requirement removed must fail) and another dist's mypy action digest unchanged. Next: cut the paydown entry for stack S (treeio 2 to 1) with the queue files last. | 2026-12-30T23:18:35Z: 2026-12-30 CONTROL: same tree minus requirement(pygit2) in treeio's mypy_runner deps, //treeio:mypy FAILS (invocation 370fd99b-ab0e-417f-84c0-215f32640709, exit 3): sources.py:22 error: Cannot find implementation or library stub for module named pygit2 [import-not-found], and the same at read.py:19, listing.py:39 and five test files, then the Any cascade under disallow_any_expr. So the green run of invocation 9091492a was not a silenced import. Proof 3 (another dist's mypy digest unchanged) skipped on the host's word, since only treeio files change and the gate measures the rest. | 2026-12-30T23:24:27Z: 2026-12-30 CUT as entry 9 of stack S: refs/wip/pr-w4833 096fdaff on pr-w1960s-7 (tree d8abc809): treeio BUILD dep, stubs deleted, mypy_path src, stubs ignore gone. Checks run: predgate no refusal, lander_lint no refusal, stale_refusal None, pairing 0 findings over 43 dists, check-guards pace/shard/cards no refusal. Sent to the host for review. Owed at landing: close with the landed sha; delete pr-w4833, pr-w4833m.",
       "issued_at": "2026-12-27T20:19:15Z",
       "minted_during": "interrupt",
       "caused_by": "W4817",
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T23:24:27Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4834",
@@ -105232,11 +105289,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "In an extract with otlp's locked wheels installed, run mypy strict with the stubs dir removed for opentelemetry.proto only; list the errors per file. Then write the one typed wrapper module for json_format, switch logs.py metrics.py spans.py to it, delete the stub files and their five per-file ignore entries, and cut as its own stack",
-      "evidence": "2026-12-28T22:11:47Z: 2026-12-28 DESIGN READ (the option choice): opentelemetry-proto 1.45.1's wheel ships 10 .pyi files under opentelemetry/proto in the uv cache, so the hand stubs for opentelemetry.proto are probably redundant; the protobuf wheel ships NO py.typed and no json_format.pyi, so google.protobuf.json_format needs types-protobuf (not in the uv cache, so offline it is not installable) or one typed seam. The otlp modules touching protobuf are only logs.py, metrics.py and spans.py. DECISION: option (b), one typed module (a narrow wrapper over json_format) in otlp for the one untyped import, and delete the opentelemetry.proto stubs once a mypy run against the real wheel typing shows they are redundant; a types-protobuf dev edge needs a lock and the per-target mechanism from W4817. Unverified: that the shipped opentelemetry pyi satisfy disallow_any_expr in strict mode; that is the first measurement in an extract with the wheel installed.",
+      "evidence": "2026-12-28T22:11:47Z: 2026-12-28 DESIGN READ (the option choice): opentelemetry-proto 1.45.1's wheel ships 10 .pyi files under opentelemetry/proto in the uv cache, so the hand stubs for opentelemetry.proto are probably redundant; the protobuf wheel ships NO py.typed and no json_format.pyi, so google.protobuf.json_format needs types-protobuf (not in the uv cache, so offline it is not installable) or one typed seam. The otlp modules touching protobuf are only logs.py, metrics.py and spans.py. DECISION: option (b), one typed module (a narrow wrapper over json_format) in otlp for the one untyped import, and delete the opentelemetry.proto stubs once a mypy run against the real wheel typing shows they are redundant; a types-protobuf dev edge needs a lock and the per-target mechanism from W4817. Unverified: that the shipped opentelemetry pyi satisfy disallow_any_expr in strict mode; that is the first measurement in an extract with the wheel installed. | 2026-12-31T00:07:03Z: 2026-12-30 MEASURED (a probe, no commit): otlp's four opentelemetry stub entries could go if the wheel's own types replace the hand stubs (the opentelemetry-proto wheel ships py.typed and the pb2 type files). In a copy of the S-tip otlp dist with stubs/opentelemetry deleted, mypy of the live otlp venv gives 24 errors: Argument code to Status has incompatible type int, expected ValueType at spans.py:112, the same for severity_number at logs.py:65, and Expression has type Any under disallow_any_expr at 22 sites in src and tests. So the real types need source rewrites to the enum types and a typed answer for the Any sites, not only the requirement; the protobuf json_format stub stays (protobuf ships no types). Not a paydown for a stack today; the host agreed (2026-12-30).",
       "issued_at": "2026-12-27T20:19:19Z",
       "minted_during": "interrupt",
       "caused_by": "W4817",
-      "last_worked": "2026-12-28T22:11:47Z",
+      "last_worked": "2026-12-31T00:07:03Z",
       "ticks_blocked": 0
     },
     {
@@ -105970,7 +106027,7 @@
     {
       "symbol": "W4874",
       "title": "nemik_refresh stores each root's result apart and a failed run never replaces a Fresh one taken under the same queues",
-      "status": "ready",
+      "status": "working",
       "enables": [
         "nemik:W3330"
       ],
@@ -105981,12 +106038,13 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "In nemik_store key the result by root. For one root keep the Fresh result when a later run Failed and print: its as_of, the writing session's name, stale past a declared bound, and the failure under the failing session's name beside it. Never store a result with no queue keyed as Fresh. Tests: another root leaves the first as it was; a failed run keeps Fresh with age and both session names; past the bound it reads stale; the failure is still recorded.",
-      "evidence": "2026-12-28T10:01:16Z: 2026-12-28 nemik measured a third case: the hook of 2fd3e2d2 run over a frozen fleet copy with a worktree project stored kind fresh with 0 queues keyed and 0 repos judged, and the next prompt said nothing, because nemik-check passes a root with no queue as clean. So a Failed-never-replaces-Fresh rule is not enough alone: a result with no queue keyed is never stored as Fresh. nemik looks at whether nemik-check should refuse a queue-less root. | 2026-12-29T19:28:32Z: 2026-12-29 nemik asks the same (github:W534, nemik:W3330 part b), with the host's condition: a kept Fresh result is shown with its as_of and the identity of the session that wrote it, and marked stale past a bound; the failing session's failure is recorded beside it under that session's name, never dropped (a kept result with no age is the stale-witness class of github:W530, and a dropped failure hides the session that has no fence). | 2026-12-30T17:04:52Z: 2026-12-30, host: fired twice in five minutes (16:53:19Z and 16:57:36Z); both times the stored result read exited 3 (nemik's RootUnprovenError) with fleet.json queues {., bazel-nemik} of one signature, so a refresh ran with the nemik checkout as root and every session's prompt hook, the host's included, said COULD NOT RUN for the whole fleet. Requirements added: record the root and the caller in the stored result, and never let a non-fleet root overwrite the fleet's result. nemik owns finding the caller that passes the repo as the root (nemik:W3275 is its instrument). Ordered in the stack after R, beside W4979 (the fleet_root cause). | 2026-12-30T18:16:01Z: 2026-12-30: built in the same scratch extract as W4979 (xW102) as two entries on top of it, on the host's three conditions. (1) The stored result is keyed by the RESOLVED root (digest in the file name, resolved root recorded in the record; a test pins sub/.. and the root as one key), so a refresh over some other root writes its own file and cannot replace the fleet's. (2) A failed run over a stored Fresh keeps the Fresh and records Failure(as_of, session id, why) on it; the prompt line adds that a later run by that session FAILED at that time and why, and says so even when the kept result has no rows for the asking repo (that case was silent); a later finished run clears it; a finished run over a root with no queue is stored as Failed, never Fresh. (3) No time bound was added: staleness stays the queue-signature test, and the failure line answers an ever-older Fresh. The refresh argv carries --caller, the session id from the hook payload, recorded on every result. Declared rows: a-queueless-run-is-stored-fresh, the-key-is-the-unresolved-root, the-key-ignores-the-root, the-record-names-no-root, a-failed-run-replaces-the-finished-result, the-session-id-is-not-on-the-argv, a-kept-failure-is-never-said, a-kept-failure-is-silent-when-the-repo-has-no-rows, a-kept-failure-is-not-stored, all killed. Hooks suite 3484 passed, 1 failed (the local ruff-version test only). Still owed: when it runs live, read one real prompt line from a session whose refresh fails and quote it here (host condition).",
+      "evidence": "2026-12-28T10:01:16Z: 2026-12-28 nemik measured a third case: the hook of 2fd3e2d2 run over a frozen fleet copy with a worktree project stored kind fresh with 0 queues keyed and 0 repos judged, and the next prompt said nothing, because nemik-check passes a root with no queue as clean. So a Failed-never-replaces-Fresh rule is not enough alone: a result with no queue keyed is never stored as Fresh. nemik looks at whether nemik-check should refuse a queue-less root. | 2026-12-29T19:28:32Z: 2026-12-29 nemik asks the same (github:W534, nemik:W3330 part b), with the host's condition: a kept Fresh result is shown with its as_of and the identity of the session that wrote it, and marked stale past a bound; the failing session's failure is recorded beside it under that session's name, never dropped (a kept result with no age is the stale-witness class of github:W530, and a dropped failure hides the session that has no fence). | 2026-12-30T17:04:52Z: 2026-12-30, host: fired twice in five minutes (16:53:19Z and 16:57:36Z); both times the stored result read exited 3 (nemik's RootUnprovenError) with fleet.json queues {., bazel-nemik} of one signature, so a refresh ran with the nemik checkout as root and every session's prompt hook, the host's included, said COULD NOT RUN for the whole fleet. Requirements added: record the root and the caller in the stored result, and never let a non-fleet root overwrite the fleet's result. nemik owns finding the caller that passes the repo as the root (nemik:W3275 is its instrument). Ordered in the stack after R, beside W4979 (the fleet_root cause). | 2026-12-30T18:16:01Z: 2026-12-30: built in the same scratch extract as W4979 (xW102) as two entries on top of it, on the host's three conditions. (1) The stored result is keyed by the RESOLVED root (digest in the file name, resolved root recorded in the record; a test pins sub/.. and the root as one key), so a refresh over some other root writes its own file and cannot replace the fleet's. (2) A failed run over a stored Fresh keeps the Fresh and records Failure(as_of, session id, why) on it; the prompt line adds that a later run by that session FAILED at that time and why, and says so even when the kept result has no rows for the asking repo (that case was silent); a later finished run clears it; a finished run over a root with no queue is stored as Failed, never Fresh. (3) No time bound was added: staleness stays the queue-signature test, and the failure line answers an ever-older Fresh. The refresh argv carries --caller, the session id from the hook payload, recorded on every result. Declared rows: a-queueless-run-is-stored-fresh, the-key-is-the-unresolved-root, the-key-ignores-the-root, the-record-names-no-root, a-failed-run-replaces-the-finished-result, the-session-id-is-not-on-the-argv, a-kept-failure-is-never-said, a-kept-failure-is-silent-when-the-repo-has-no-rows, a-kept-failure-is-not-stored, all killed. Hooks suite 3484 passed, 1 failed (the local ruff-version test only). Still owed: when it runs live, read one real prompt line from a session whose refresh fails and quote it here (host condition). | 2026-12-30T22:18:21Z: 2026-12-30: cut on landed main 11cb905 together with W4979 as refs/wip/pr-w4874 7e165b8a (tree d6d67644), 14 paths: hooks nemik_check.py, nemik_refresh.py, nemik_store.py, their three test files, the three per-site BUILD.bazel and mutants.regex pairs, hooks/mutants.regex and hooks/warrants.bib. The warrants were REGENERATED on the landed bib (gen_warrants --write over nemik_check, nemik_refresh, nemik_store as sections nemik-check, nemik-refresh, nemik-store: 15 appended), since R changed the same bib and the three-way merge conflicted there. RAN: 100 tests passed in the three nemik files on the extract; ruff clean; pairing check over hooks 3159 test functions, 0 findings; predgate (mutants, types, graph) no refusal after it first REFUSED by types on five findings in my own tests (nemik_store.os not exported, lambda Any, That[Any]), fixed by a typed listing function patched at os.scandir and a str() around the record's root. Owed at landing: one real failing-refresh prompt line quoted here. | 2026-12-30T22:27:38Z: 2026-12-30: host review REVISE (one item): Fresh.failure was a None-union default and _failure_of returned Failure | None, maybe-results under the house rule. REVISED to a sum: Failure | NoFailure with a frozen NoFailure() default, _failure_of -> Failure | NoFailure, write_stored and kept_failure_line branch on isinstance. One kept failure, not a tuple, because the line names the LATEST failing run and a success clears it (the test of that is unchanged); a tuple would grow with every failed prompt over a broken reader and nothing reads the older ones. The two declared mutants naming the old test lines (a-kept-failure-is-never-said, a-kept-failure-is-not-stored) were re-pointed in hooks/mutants.regex and the per-site files. RAN: ruff check and format clean, 100 passed in the three nemik files, predgate no refusal on the recut refs/wip/pr-w4874 2c244aa4 tree 7898286e. Whole hooks suite on the landed tree is running. | 2026-12-30T22:34:03Z: 2026-12-30: whole hooks suite, partial extract (hooks plus sibling src dirs only): cut 210 failed, 3277 passed, 11 skipped; pristine 11cb905 in the same recipe 210 failed, 3262 passed, 11 skipped; the failing sets are identical, so the cut adds 15 passing tests and no failure. NOT a clean suite: the 210 read repo-root files the extract lacks. Host review PASS on 2c244aa4 is conditional on this line.",
       "issued_at": "2026-12-28T09:51:48Z",
       "minted_during": "interrupt",
       "caused_by": "nemik:W3257",
-      "last_worked": "2026-12-30T18:16:01Z",
-      "ticks_blocked": 0
+      "last_worked": "2026-12-30T22:34:03Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W4875",
@@ -106396,11 +106454,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Write .claude/one-seam-baseline.txt (one path per line, from oneseam.offenders over the tracked tree at the landed head, 29 files measured on c0d9b9920), add the rebaselines.json birth entry 0 to N (a warrant is needed for the rise: ask the host which citable ruling carries it, the 2026-12-28 W4661 ruling being the candidate), and mint the paydown card touching file:.claude/one-seam-baseline.txt (W4820 pays the files dist by dist).",
-      "evidence": "2026-12-28T22:52:33Z: 2026-12-28 host answer on the birth warrant: cite the operator's own line, host transcript line 632438, uuid 5b649c25-7b33-44aa-a3ca-46aa27c95736, 2026-12-27: New classes of debt start at their current count, and then count down. New files start at zero. The W4661 ruling (7) is the cause of the class, cited beside it, not as the warrant. The second sentence binds the shape: rows per file, a file with no row holds zero, a new file that brings a site is refused and never added at birth. The 29 are the files outside the two seams on census commit c0d9b9920 (name it in the entry so the birth is reproducible).",
+      "evidence": "2026-12-28T22:52:33Z: 2026-12-28 host answer on the birth warrant: cite the operator's own line, host transcript line 632438, uuid 5b649c25-7b33-44aa-a3ca-46aa27c95736, 2026-12-27: New classes of debt start at their current count, and then count down. New files start at zero. The W4661 ruling (7) is the cause of the class, cited beside it, not as the warrant. The second sentence binds the shape: rows per file, a file with no row holds zero, a new file that brings a site is refused and never added at birth. The 29 are the files outside the two seams on census commit c0d9b9920 (name it in the entry so the birth is reproducible). | 2026-12-31T00:21:10Z: 2026-12-30 CUT as entry 4 of stack T: refs/wip/pr-t4-w4894 b78942908 (tree 827890c4), on the rebased W4819 (pr-t3-w4819 d74fa747). .claude/one-seam-baseline.txt names 26 files (the census on the current tree, not the 29 of c0d9b992: W4841 and later landed), rebaselines.json birth 0 to 26 with warrant 695f3e0a-d36f-4080-9c67-7548978cd99e:632438, the operator line verified first-hand (--verify ok, 2026-12-27T18:24:37Z, kind human). predgate over its own prefix: no refusal. W4820 now touches file:.claude/one-seam-baseline.txt.",
       "issued_at": "2026-12-28T22:51:44Z",
       "minted_during": "interrupt",
       "caused_by": "W4819",
-      "last_worked": "2026-12-28T22:52:33Z",
+      "last_worked": "2026-12-31T00:21:10Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -106420,11 +106478,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "After the baseline lands: read how stackmutants refusals are wired through Seams.lint in stackrun and commit_kata, add the one-seam findings over the tip tree's python files read through the snapshot, with a test that a new offender refuses the stack and a baselined one does not, and a declared mutant for the wiring. A live-lander change: its own review.",
-      "evidence": "",
+      "evidence": "2026-12-31T00:37:06Z: Entry 5 of stack T cut as refs/wip/pr-t5-w4895 99f18d423 (tree 80868f72, parent b7894290 = entry 4): hooks stackseam.real_seam judges the whole tip snapshot against .claude/one-seam-baseline.txt via oneseam.findings; wired as named seam after graph in commit_kata and in stackmutants.CHECKS; a repository without hooks oneseam.py is not judged (the first draft refused test_commit_stack's temporary repo, caught by the stack-and-kata subset: 795 passed after the finder condition); 8 tests in test_stackseam, 6 declared mutants, per-site files regenerated (mutants_gen --check silent), gen_warrants 8 appended then 0 missing, graph --check fresh, pairing hooks 3179 tests 0 findings, ruff clean. Predgate on the prefix running.",
       "issued_at": "2026-12-28T22:51:45Z",
       "minted_during": "interrupt",
       "caused_by": "W4819",
-      "last_worked": "2026-12-28T22:51:53Z",
+      "last_worked": "2026-12-31T00:37:06Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -107220,21 +107278,21 @@
     {
       "symbol": "W4935",
       "title": "At tick-open a working card with no ref on a merge path and past the learned bound returns to ready with a ledger line",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "pathsforward"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Build in scratch on the stack R chain tip: keptworking.py (kept, mark time from the ledger with a named fallback, first-ref-lag bound as a p90 over 30 days with a declared default), workingstale and reconcile through it, the tick-open lapse writing a ledger line each, tests incl. the outlier plant, mutants rows, warrants; read W2681's process rule first.",
-      "evidence": "2026-12-29T18:45:38Z: 2026-12-29 host read nemik:W2681 (done 2026-11-28): keep working exactly the cards named by a refs/wip/* or refs/review/* ref carrying commits not on main (the card number is the ref's last component), or by a process running now. refs/wip/unmapped* are protection snapshots, not claims, and are not read. Everything else goes to ready. It released 43 of 128 with the before-set saved on that card, one hand exception (a half-done revert). Read of nemik's queue: nemik:W2683 (the mtools Stop-hook ask) is in nemik residue, withdrawn by github-82 under github:W309 with the reason that marking and moving on is the session's defect so no request to mtools that a mark lapse or be refused without a ref. No mtools card claims it and it cannot be enabled (dropped). That reason conflicts with this card, so the host reconciles it before the cut. | 2026-12-29T18:46:37Z: 2026-12-29 reconciled by the host (github:W531): nemik:W2683's withdrawal was the host's own judgment on 11-28 and covered two halves. Refusing a working mark no ref backs stays withdrawn, because the Stop hook asks for the mark at the start of work before a ref can exist, so never refuse at mark time. The lapse half is superseded by the operator's ruling of 2026-12-29 that blocked marks need mechanical witnesses, since a working mark with nothing behind it misdirects every reader (luthen shows 347). The session's duty to work what it marks stands and the lapse records it. | 2026-12-30T16:06:38Z: 2026-12-30 host PASS on the design (kept() one criterion shared by --working-stale, reconcile STALE and the lapse; lapse beside the dry --reconcile which keeps LANDED; open blocker goes to blocked; one ledger line per lapse; never refuse a mark; fixture tests incl. a ref with no commits off main not kept and listing/lapse agree; a dry first listing shown to the host before the write is armed; W4362 closes on the same landing). TWO CHANGES: (1) the bound is NOT closegate.landing_bound (the largest landing gap only grows; one freeze sets it for good). It is learned from how long a mark takes to gain its first ref: the time from the working mark to the first commit off main on a ref naming the card, a high quantile (p90) over a recent window (30 days), declared default and said so when history is too thin, and a plant where one huge outlier does not move it. (2) mark time is read from the ledger line where status went to working, never last_worked (it moves on any evidence append); name the fallback for older marks. Process rule (b): read nemik:W2681's from the pinned install first (its 11-28 run kept a card for a full-suite gate process running for a ref, W2673, which inflight may not cover); if it differs kept() takes W2681's rule. Ledger is the carrier for nemik:W3327 for now. | 2026-12-30T16:24:54Z: 2026-12-30 THIRD CHANGE (host, from luthen's stopgap sweep, luthen-observability:W4893: ancestry kept 311 of 389 working cards, 3207 unmerged refs mostly replays of landed trains): a ref keeps its card only if git cherry main REF prints at least one plus line. Decided: refs of a card are tried newest first and the first with a plus backs it, so the common case is one cherry and a card whose newest ref is landed but whose older cut still has a plus is KEPT (an older unlanded cut is still work); a ref is tried once however many cards it names; only working cards' refs and refs ahead of main by ancestry are tried; a cherry git cannot answer refuses the whole reading, never reads as none. BUILT IN SCRATCH on the stack R chain tip, not cut: keptworking.py, lapse.py, reconcile KEPT verdict (after GATING, before LANDED), reconcilecmd.judge, workingstale through the shared criterion and the ledger mark, tick-open lapse dry until lapse.ARMED, the first-ref ledger line the bound is learned from. RAN: whole pathsforward suite 1684 passed; ruff and mypy clean over the changed modules; 23 declared rows written, grid running. NOT YET: grid verdicts, warrants, predgate, a wip ref, the host's dry first listing before ARMED flips. | 2026-12-30T16:32:33Z: 2026-12-30: cut as refs/wip/pr-w4935 (b7a57b60c, tree fe3b1413, 13 paths) on the stack R chain tip pr-w3365. RAN: predgate over 29 paths from main 13cf460c reports no refusal; whole pathsforward suite 1684 passed; ruff and mypy clean; all 23 declared rows plus the six re-aimed older rows killed in the dist grid; 34 warrants written. ARMED is False in the cut. NOT RUN: bazel, plant shards, lander_lint and stale_refusal on the full chain, host review. | 2026-12-30T16:53:45Z: 2026-12-30 FIRST DRY LISTING (revised criterion: a ref keeps a card only while its newest commit is inside the bound; extract code read against the live queue, nothing written, lapse.ARMED False): working 190: kept 12, landed 6 (closed by reconcile, not the lapse), stale 172; of the stale, inside the 48h grace 10, would lapse 162 = no ref 80 + parked ref 82 | KEPT: W1657 refs/wip/w1657-r2, W3283 refs/wip/pr-w3283, W3332 refs/wip/pr-w3332, W3363 refs/wip/pr-w3363, W3364 refs/wip/pr-w3364, W3365 refs/wip/pr-w3365, W4819 refs/wip/w4819-r1, W4884 refs/wip/d-w4884-pf, W4885 refs/wip/w4885-r1, W4887 refs/wip/z-w4887b, W4935 refs/wip/pr-w4935, W4974 refs/wip/pr-w4974 | LANDED: W1454, W1457, W2485, W3077, W4731, W4755 | IN GRACE: W2141, W2766, W2772, W3118, W3165, W4831, W4832, W4905, W4926, W4927 | W3511 19.4d no ref | W3561 14.6d no ref | W1328 14.0d no ref | W1334 13.7d no ref | W1336 13.7d no ref | W1388 13.6d no ref | W1415 13.5d no ref | W1443 13.4d no ref | W2433 12.6d no ref | W2462 12.4d no ref | W2474 12.4d no ref | W3652 12.3d no ref | W3699 12.0d no ref | W3031 10.3d no ref | W3059 10.1d no ref | W3091 9.9d no ref | W3134 9.2d parked refs/wip/w3134-draft 2026-12-21 | W3145 9.1d parked refs/wip/w3145-draft 2026-12-21 | W3144 9.1d parked refs/wip/w3144-draft 2026-12-21 | W3146 8.9d parked refs/wip/w3146-draft 2026-12-21 | W3150 8.8d parked refs/wip/w3150-draft 2026-12-21 | W3168 8.6d no ref | W3177 8.4d parked refs/wip/w3177-r1 2026-12-22 | W3200 8.2d parked refs/wip/w3200-r1 2026-12-22 | W3197 8.2d parked refs/wip/w3197-r2 2026-12-22 | W4174 8.2d parked refs/wip/w4174-r2 2026-12-22 | W3203 8.1d no ref | W4213 8.0d parked refs/wip/w4213-r1 2026-12-22 | W4241 7.9d parked refs/wip/w4241-r2 2026-12-23 | W3244 7.7d no ref | W3245 7.7d no ref | W4279 7.5d parked refs/wip/w4279-r2 2026-12-27 | W3265 7.4d no ref | W3288 7.1d no ref | W3295 7.0d no ref | W3287 7.0d parked refs/wip/w3287-r2 2026-12-23 | W3297 7.0d no ref | W3268 6.9d parked refs/wip/w3268-r2 2026-12-23 | W3284 6.9d parked refs/wip/w3284-r3 2026-12-23 | W3305 6.8d no ref | W2623 6.7d no ref | W2948 6.6d no ref | W2970 6.4d no ref | W2978 6.4d no ref | W2987 6.4d no ref | W2975 6.4d no ref | W2977 6.4d no ref | W2973 6.4d no ref | W2984 6.4d no ref | W4408 6.4d parked refs/wip/w4408-r1 2026-12-24 | W2969 6.4d no ref | W2976 6.4d no ref | W2986 6.4d no ref | W4410 6.4d no ref | W2979 6.4d no ref | W2974 6.4d no ref | W3000 6.3d no ref | W4417 6.3d no ref | W2990 6.3d no ref | W2999 6.3d no ref | W2997 6.3d no ref | W3001 6.3d no ref | W2965 6.2d parked refs/wip/w2965-r3 2026-12-24 | W2432 6.2d parked refs/wip/w2432-r1 2026-12-24 | W3009 6.2d parked refs/wip/w3009-r2 2026-12-24 | W4441 6.2d parked refs/wip/w4441-r1 2026-12-24 | W3023 6.1d parked refs/wip/w3023-r1 2026-12-24 | W3024 6.1d parked refs/wip/w3024-r1 2026-12-24 | W3017 6.1d no ref | W3025 6.1d parked refs/review/w3025-probe-instruments 2026-12-25 | W3019 6.1d parked refs/wip/w3019-r2 2026-12-24 | W3020 6.1d parked refs/wip/w3020-r1 2026-12-24 | W2957 6.0d parked refs/wip/w2957-w4209-tip 2026-12-25 | W3038 6.0d parked refs/wip/w3038-r3 2026-12-25 | W3035 6.0d no ref | W3030 6.0d no ref | W3029 6.0d no ref | W3052 5.9d parked refs/wip/w3052-r3 2026-12-25 | W4474 5.8d parked refs/wip/w4474-r7 2026-12-25 | W4462 5.8d parked refs/wip/w4462-r15 2026-12-25 | W4466 5.8d parked refs/wip/w4466-r3 2026-12-25 | W4479 5.7d parked refs/wip/w4479-r4 2026-12-25 | W3048 5.4d parked refs/wip/w3048-r3 2026-12-25 | W4516 5.4d parked refs/wip/w4516-r2 2026-12-25 | W4520 5.4d parked refs/wip/w4520-r1 2026-12-25 | W3045 5.4d parked refs/wip/w3045-r3 2026-12-25 | W4523 5.4d parked refs/wip/w4523-r2 2026-12-25 | W4514 5.4d parked refs/wip/w4514-r2 2026-12-25 | W3047 5.4d parked refs/wip/w3047-r2 2026-12-25 | W3043 5.4d parked refs/wip/w3043-r2 2026-12-25 | W4534 5.3d parked refs/wip/w4534-r1 2026-12-25 | W3076 5.3d parked refs/wip/w3076-r3 2026-12-25 | W3074 5.3d parked refs/wip/w3074-r2 2026-12-25 | W4529 5.3d parked refs/wip/w4529-r1 2026-12-25 | W4525 5.3d parked refs/wip/w4525-r2 2026-12-25 | W4532 5.3d parked refs/wip/w4532-r1 2026-12-25 | W3082 5.2d parked refs/wip/w3082-r1 2026-12-25 | W3084 5.2d parked refs/wip/w3084-r3 2026-12-25 | W3087 5.2d parked refs/wip/w3087-r1 2026-12-25 | W4540 5.2d parked refs/wip/w4540-r1 2026-12-25 | W4535 5.2d parked refs/wip/w4535-r1 2026-12-25 | W3095 5.1d parked refs/wip/w3095-r2 2026-12-25 | W4542 5.1d parked refs/wip/w4542-r1 2026-12-25 | W3101 5.1d parked refs/wip/w3101-r1 2026-12-25 | W3096 5.1d parked refs/wip/w3096-r1 2026-12-25 | W4546 5.1d parked refs/wip/w4546-r1 2026-12-25 | W4541 5.1d parked refs/wip/w4541-r1 2026-12-25 | W4543 5.1d parked refs/wip/w4543-r1 2026-12-25 | W3104 5.1d parked refs/wip/w3104-r1 2026-12-25 | W4547 5.1d parked refs/wip/w4547-r1 2026-12-25 | W4387 5.0d parked refs/wip/sa-w4387 2026-12-25 | W4565 5.0d parked refs/wip/sa-w4565 2026-12-25 | W4562 5.0d parked refs/wip/sa-w4562 2026-12-25 | W4563 5.0d parked refs/wip/sa-w4563 2026-12-25 | W4572 4.9d parked refs/wip/sb-w4572 2026-12-25 | W4573 4.9d parked refs/wip/sb-w4573 2026-12-25 | W1466 4.7d no ref | W4443 4.7d parked refs/wip/w4443-r2 2026-12-25 | W4427 4.7d parked refs/wip/w4427-r1 2026-12-26 | W3294 4.6d parked refs/wip/w3294-r1 2026-12-26 | W3191 4.5d no ref | W3190 4.5d no ref | W3189 4.5d no ref | W3193 4.4d no ref | W3192 4.4d no ref | W3195 4.4d no ref | W3194 4.4d no ref | W3317 4.2d parked refs/wip/w3317-r1 2026-12-26 | W4703 4.1d parked refs/wip/w4703-r1 2026-12-26 | W3318 4.1d parked refs/wip/w3318-r2 2026-12-26 | W3321 4.1d parked refs/wip/w3321-r2 2026-12-26 | W3326 4.0d no ref | W3325 4.0d no ref | W4653 3.9d parked refs/wip/w4653-r2 2026-12-26 | W3330 3.9d no ref | W3339 3.9d parked refs/wip/w3339-r2 2026-12-26 | W3335 3.9d no ref | W3328 3.9d no ref | W3334 3.9d no ref | W4528 3.9d parked refs/wip/w4528-r2 2026-12-26 | W3336 3.9d parked refs/wip/w3336-r2 2026-12-27 | W4380 3.9d parked refs/wip/w4380-r1 2026-12-26 | W4747 3.8d no ref | W4739 3.8d parked refs/wip/w4739-r1 2026-12-26 | W4746 3.8d no ref | W4749 3.8d no ref | W4748 3.8d no ref | W4744 3.8d parked refs/wip/w4744-r1 2026-12-26 | W2531 3.7d no ref | W3347 3.6d no ref | W3346 3.6d no ref | W3345 3.6d no ref | W3343 3.6d no ref | W3341 3.6d no ref | W4790 3.5d no ref | W4791 3.5d no ref | W3355 3.5d no ref | W4782 3.5d parked refs/wip/w4782-r1 2026-12-27 | W4786 3.4d no ref | W4784 3.4d no ref | W4785 3.4d no ref | W4871 2.3d parked refs/wip/m-w4871 2026-12-28",
+      "next_bounded_step": null,
+      "evidence": "2026-12-29T18:45:38Z: 2026-12-29 host read nemik:W2681 (done 2026-11-28): keep working exactly the cards named by a refs/wip/* or refs/review/* ref carrying commits not on main (the card number is the ref's last component), or by a process running now. refs/wip/unmapped* are protection snapshots, not claims, and are not read. Everything else goes to ready. It released 43 of 128 with the before-set saved on that card, one hand exception (a half-done revert). Read of nemik's queue: nemik:W2683 (the mtools Stop-hook ask) is in nemik residue, withdrawn by github-82 under github:W309 with the reason that marking and moving on is the session's defect so no request to mtools that a mark lapse or be refused without a ref. No mtools card claims it and it cannot be enabled (dropped). That reason conflicts with this card, so the host reconciles it before the cut. | 2026-12-29T18:46:37Z: 2026-12-29 reconciled by the host (github:W531): nemik:W2683's withdrawal was the host's own judgment on 11-28 and covered two halves. Refusing a working mark no ref backs stays withdrawn, because the Stop hook asks for the mark at the start of work before a ref can exist, so never refuse at mark time. The lapse half is superseded by the operator's ruling of 2026-12-29 that blocked marks need mechanical witnesses, since a working mark with nothing behind it misdirects every reader (luthen shows 347). The session's duty to work what it marks stands and the lapse records it. | 2026-12-30T16:06:38Z: 2026-12-30 host PASS on the design (kept() one criterion shared by --working-stale, reconcile STALE and the lapse; lapse beside the dry --reconcile which keeps LANDED; open blocker goes to blocked; one ledger line per lapse; never refuse a mark; fixture tests incl. a ref with no commits off main not kept and listing/lapse agree; a dry first listing shown to the host before the write is armed; W4362 closes on the same landing). TWO CHANGES: (1) the bound is NOT closegate.landing_bound (the largest landing gap only grows; one freeze sets it for good). It is learned from how long a mark takes to gain its first ref: the time from the working mark to the first commit off main on a ref naming the card, a high quantile (p90) over a recent window (30 days), declared default and said so when history is too thin, and a plant where one huge outlier does not move it. (2) mark time is read from the ledger line where status went to working, never last_worked (it moves on any evidence append); name the fallback for older marks. Process rule (b): read nemik:W2681's from the pinned install first (its 11-28 run kept a card for a full-suite gate process running for a ref, W2673, which inflight may not cover); if it differs kept() takes W2681's rule. Ledger is the carrier for nemik:W3327 for now. | 2026-12-30T16:24:54Z: 2026-12-30 THIRD CHANGE (host, from luthen's stopgap sweep, luthen-observability:W4893: ancestry kept 311 of 389 working cards, 3207 unmerged refs mostly replays of landed trains): a ref keeps its card only if git cherry main REF prints at least one plus line. Decided: refs of a card are tried newest first and the first with a plus backs it, so the common case is one cherry and a card whose newest ref is landed but whose older cut still has a plus is KEPT (an older unlanded cut is still work); a ref is tried once however many cards it names; only working cards' refs and refs ahead of main by ancestry are tried; a cherry git cannot answer refuses the whole reading, never reads as none. BUILT IN SCRATCH on the stack R chain tip, not cut: keptworking.py, lapse.py, reconcile KEPT verdict (after GATING, before LANDED), reconcilecmd.judge, workingstale through the shared criterion and the ledger mark, tick-open lapse dry until lapse.ARMED, the first-ref ledger line the bound is learned from. RAN: whole pathsforward suite 1684 passed; ruff and mypy clean over the changed modules; 23 declared rows written, grid running. NOT YET: grid verdicts, warrants, predgate, a wip ref, the host's dry first listing before ARMED flips. | 2026-12-30T16:32:33Z: 2026-12-30: cut as refs/wip/pr-w4935 (b7a57b60c, tree fe3b1413, 13 paths) on the stack R chain tip pr-w3365. RAN: predgate over 29 paths from main 13cf460c reports no refusal; whole pathsforward suite 1684 passed; ruff and mypy clean; all 23 declared rows plus the six re-aimed older rows killed in the dist grid; 34 warrants written. ARMED is False in the cut. NOT RUN: bazel, plant shards, lander_lint and stale_refusal on the full chain, host review. | 2026-12-30T16:53:45Z: 2026-12-30 FIRST DRY LISTING (revised criterion: a ref keeps a card only while its newest commit is inside the bound; extract code read against the live queue, nothing written, lapse.ARMED False): working 190: kept 12, landed 6 (closed by reconcile, not the lapse), stale 172; of the stale, inside the 48h grace 10, would lapse 162 = no ref 80 + parked ref 82 | KEPT: W1657 refs/wip/w1657-r2, W3283 refs/wip/pr-w3283, W3332 refs/wip/pr-w3332, W3363 refs/wip/pr-w3363, W3364 refs/wip/pr-w3364, W3365 refs/wip/pr-w3365, W4819 refs/wip/w4819-r1, W4884 refs/wip/d-w4884-pf, W4885 refs/wip/w4885-r1, W4887 refs/wip/z-w4887b, W4935 refs/wip/pr-w4935, W4974 refs/wip/pr-w4974 | LANDED: W1454, W1457, W2485, W3077, W4731, W4755 | IN GRACE: W2141, W2766, W2772, W3118, W3165, W4831, W4832, W4905, W4926, W4927 | W3511 19.4d no ref | W3561 14.6d no ref | W1328 14.0d no ref | W1334 13.7d no ref | W1336 13.7d no ref | W1388 13.6d no ref | W1415 13.5d no ref | W1443 13.4d no ref | W2433 12.6d no ref | W2462 12.4d no ref | W2474 12.4d no ref | W3652 12.3d no ref | W3699 12.0d no ref | W3031 10.3d no ref | W3059 10.1d no ref | W3091 9.9d no ref | W3134 9.2d parked refs/wip/w3134-draft 2026-12-21 | W3145 9.1d parked refs/wip/w3145-draft 2026-12-21 | W3144 9.1d parked refs/wip/w3144-draft 2026-12-21 | W3146 8.9d parked refs/wip/w3146-draft 2026-12-21 | W3150 8.8d parked refs/wip/w3150-draft 2026-12-21 | W3168 8.6d no ref | W3177 8.4d parked refs/wip/w3177-r1 2026-12-22 | W3200 8.2d parked refs/wip/w3200-r1 2026-12-22 | W3197 8.2d parked refs/wip/w3197-r2 2026-12-22 | W4174 8.2d parked refs/wip/w4174-r2 2026-12-22 | W3203 8.1d no ref | W4213 8.0d parked refs/wip/w4213-r1 2026-12-22 | W4241 7.9d parked refs/wip/w4241-r2 2026-12-23 | W3244 7.7d no ref | W3245 7.7d no ref | W4279 7.5d parked refs/wip/w4279-r2 2026-12-27 | W3265 7.4d no ref | W3288 7.1d no ref | W3295 7.0d no ref | W3287 7.0d parked refs/wip/w3287-r2 2026-12-23 | W3297 7.0d no ref | W3268 6.9d parked refs/wip/w3268-r2 2026-12-23 | W3284 6.9d parked refs/wip/w3284-r3 2026-12-23 | W3305 6.8d no ref | W2623 6.7d no ref | W2948 6.6d no ref | W2970 6.4d no ref | W2978 6.4d no ref | W2987 6.4d no ref | W2975 6.4d no ref | W2977 6.4d no ref | W2973 6.4d no ref | W2984 6.4d no ref | W4408 6.4d parked refs/wip/w4408-r1 2026-12-24 | W2969 6.4d no ref | W2976 6.4d no ref | W2986 6.4d no ref | W4410 6.4d no ref | W2979 6.4d no ref | W2974 6.4d no ref | W3000 6.3d no ref | W4417 6.3d no ref | W2990 6.3d no ref | W2999 6.3d no ref | W2997 6.3d no ref | W3001 6.3d no ref | W2965 6.2d parked refs/wip/w2965-r3 2026-12-24 | W2432 6.2d parked refs/wip/w2432-r1 2026-12-24 | W3009 6.2d parked refs/wip/w3009-r2 2026-12-24 | W4441 6.2d parked refs/wip/w4441-r1 2026-12-24 | W3023 6.1d parked refs/wip/w3023-r1 2026-12-24 | W3024 6.1d parked refs/wip/w3024-r1 2026-12-24 | W3017 6.1d no ref | W3025 6.1d parked refs/review/w3025-probe-instruments 2026-12-25 | W3019 6.1d parked refs/wip/w3019-r2 2026-12-24 | W3020 6.1d parked refs/wip/w3020-r1 2026-12-24 | W2957 6.0d parked refs/wip/w2957-w4209-tip 2026-12-25 | W3038 6.0d parked refs/wip/w3038-r3 2026-12-25 | W3035 6.0d no ref | W3030 6.0d no ref | W3029 6.0d no ref | W3052 5.9d parked refs/wip/w3052-r3 2026-12-25 | W4474 5.8d parked refs/wip/w4474-r7 2026-12-25 | W4462 5.8d parked refs/wip/w4462-r15 2026-12-25 | W4466 5.8d parked refs/wip/w4466-r3 2026-12-25 | W4479 5.7d parked refs/wip/w4479-r4 2026-12-25 | W3048 5.4d parked refs/wip/w3048-r3 2026-12-25 | W4516 5.4d parked refs/wip/w4516-r2 2026-12-25 | W4520 5.4d parked refs/wip/w4520-r1 2026-12-25 | W3045 5.4d parked refs/wip/w3045-r3 2026-12-25 | W4523 5.4d parked refs/wip/w4523-r2 2026-12-25 | W4514 5.4d parked refs/wip/w4514-r2 2026-12-25 | W3047 5.4d parked refs/wip/w3047-r2 2026-12-25 | W3043 5.4d parked refs/wip/w3043-r2 2026-12-25 | W4534 5.3d parked refs/wip/w4534-r1 2026-12-25 | W3076 5.3d parked refs/wip/w3076-r3 2026-12-25 | W3074 5.3d parked refs/wip/w3074-r2 2026-12-25 | W4529 5.3d parked refs/wip/w4529-r1 2026-12-25 | W4525 5.3d parked refs/wip/w4525-r2 2026-12-25 | W4532 5.3d parked refs/wip/w4532-r1 2026-12-25 | W3082 5.2d parked refs/wip/w3082-r1 2026-12-25 | W3084 5.2d parked refs/wip/w3084-r3 2026-12-25 | W3087 5.2d parked refs/wip/w3087-r1 2026-12-25 | W4540 5.2d parked refs/wip/w4540-r1 2026-12-25 | W4535 5.2d parked refs/wip/w4535-r1 2026-12-25 | W3095 5.1d parked refs/wip/w3095-r2 2026-12-25 | W4542 5.1d parked refs/wip/w4542-r1 2026-12-25 | W3101 5.1d parked refs/wip/w3101-r1 2026-12-25 | W3096 5.1d parked refs/wip/w3096-r1 2026-12-25 | W4546 5.1d parked refs/wip/w4546-r1 2026-12-25 | W4541 5.1d parked refs/wip/w4541-r1 2026-12-25 | W4543 5.1d parked refs/wip/w4543-r1 2026-12-25 | W3104 5.1d parked refs/wip/w3104-r1 2026-12-25 | W4547 5.1d parked refs/wip/w4547-r1 2026-12-25 | W4387 5.0d parked refs/wip/sa-w4387 2026-12-25 | W4565 5.0d parked refs/wip/sa-w4565 2026-12-25 | W4562 5.0d parked refs/wip/sa-w4562 2026-12-25 | W4563 5.0d parked refs/wip/sa-w4563 2026-12-25 | W4572 4.9d parked refs/wip/sb-w4572 2026-12-25 | W4573 4.9d parked refs/wip/sb-w4573 2026-12-25 | W1466 4.7d no ref | W4443 4.7d parked refs/wip/w4443-r2 2026-12-25 | W4427 4.7d parked refs/wip/w4427-r1 2026-12-26 | W3294 4.6d parked refs/wip/w3294-r1 2026-12-26 | W3191 4.5d no ref | W3190 4.5d no ref | W3189 4.5d no ref | W3193 4.4d no ref | W3192 4.4d no ref | W3195 4.4d no ref | W3194 4.4d no ref | W3317 4.2d parked refs/wip/w3317-r1 2026-12-26 | W4703 4.1d parked refs/wip/w4703-r1 2026-12-26 | W3318 4.1d parked refs/wip/w3318-r2 2026-12-26 | W3321 4.1d parked refs/wip/w3321-r2 2026-12-26 | W3326 4.0d no ref | W3325 4.0d no ref | W4653 3.9d parked refs/wip/w4653-r2 2026-12-26 | W3330 3.9d no ref | W3339 3.9d parked refs/wip/w3339-r2 2026-12-26 | W3335 3.9d no ref | W3328 3.9d no ref | W3334 3.9d no ref | W4528 3.9d parked refs/wip/w4528-r2 2026-12-26 | W3336 3.9d parked refs/wip/w3336-r2 2026-12-27 | W4380 3.9d parked refs/wip/w4380-r1 2026-12-26 | W4747 3.8d no ref | W4739 3.8d parked refs/wip/w4739-r1 2026-12-26 | W4746 3.8d no ref | W4749 3.8d no ref | W4748 3.8d no ref | W4744 3.8d parked refs/wip/w4744-r1 2026-12-26 | W2531 3.7d no ref | W3347 3.6d no ref | W3346 3.6d no ref | W3345 3.6d no ref | W3343 3.6d no ref | W3341 3.6d no ref | W4790 3.5d no ref | W4791 3.5d no ref | W3355 3.5d no ref | W4782 3.5d parked refs/wip/w4782-r1 2026-12-27 | W4786 3.4d no ref | W4784 3.4d no ref | W4785 3.4d no ref | W4871 2.3d parked refs/wip/m-w4871 2026-12-28 | 2026-12-30T21:34:21Z: 2026-12-30: landed in stack R as 86264d0 on main (11cb905 head), gate invocation 668d33fb. Entry tree equals the reviewed tree ee1fe136 (the recut with the workingstale warrant). Owed: the first armed tick-open's released marks by reason against the dry listing 162.",
       "issued_at": "2026-12-29T18:42:46Z",
       "minted_during": "interrupt",
       "caused_by": "github:W531",
-      "last_worked": "2026-12-30T16:53:45Z",
+      "last_worked": "2026-12-30T21:34:21Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T213421Z"
     },
     {
       "symbol": "W4936",
@@ -107726,11 +107784,11 @@
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Built in the W2379 scratch: bazel_admit EXIT_NO_GATE 7, Tooling record, tool_path beside dirs, tests flipped from warn-and-run to refusal, declared defects. Also remove the wrapper's final fail-open exec (the bootstrap exec goes too, host ruling 2026-12-29); a caller with neither tool gets its own design card, never an opt-out. Cut only after W4958, W4959, nemik moves its mtools pin and luthen moves live/nemik, and one proof gate reads admitted.",
-      "evidence": "",
+      "evidence": "2026-12-30T23:18:20Z: 2026-12-30 second measured case, from a session shell and not the lander: a hand-run bazel test client for the W4833 measurement (invocation 9091492a-3bca-4f0f-bd4c-ac3cafd93730, and the control 370fd99b-ab0e-417f-84c0-215f32640709) printed as its first line: bazel-admit: mikemol-membudget not found; running without admission or a zram gate. So any session client run through the wrapper without MEMBUDGET_BIN on its path runs unadmitted, a hole in the one-client rule's enforcement; the refusal must cover the session shell as well as the gate and the lander. | 2026-12-31T01:15:58Z: Third measured admission miss: the S2 window client (2026-12-31, invocation 9f7be539-34a1-4f8a-8b1b-1d615b476712) printed 'bazel-admit: mikemol-membudget not found; running without admission or a zram gate' and ran 94 test targets, 24 actions at peak, no cap bound. | 2026-12-31T01:18:14Z: Host ruling 2026-12-31: three hand-run clients without admission is a pattern, so this card ranks above the census follow-ups (the rank vector is nemik's to sync from nemik-rank).",
       "issued_at": "2026-12-30T05:59:57Z",
       "minted_during": "interrupt",
       "caused_by": "W2379",
-      "last_worked": "2026-12-30T06:00:04Z",
+      "last_worked": "2026-12-31T01:18:14Z",
       "ticks_blocked": 0
     },
     {
@@ -107996,7 +108054,7 @@
     {
       "symbol": "W4974",
       "title": "hooks/mutants-baseline.txt: a test kills checkers' shadow-without-existing-file, the baseline falls 21 to 20",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "file:hooks/mutants-baseline.txt",
@@ -108004,14 +108062,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Built in scratch (extract of main 13cf460c): test_a_file_on_disk_is_shadowed_and_one_not_yet_there_keeps_the_staged_copy in hooks/tests/test_checkers.py; cell SURVIVED on main's tests and KILLED with it; baseline regenerated by --write-baseline, site package by mutants_gen, warrant by gen_warrants. Rides stack R as its pace rider: cut, predgate, host review, then close with the sha.",
-      "evidence": "2026-12-30T15:17:45Z: 2026-12-30: CUT refs/wip/pr-w4974 500539aed1d9b968e6894338dacdb49c93d7a90c, tree 491f327fcdcd1ac58116a592ce2ab7e00ba5e39a, parent main 13cf460c, 5 paths: hooks/tests/test_checkers.py, hooks/mutants-baseline.txt (21 to 20), hooks/warrants.bib (one warrant by gen_warrants), the checkers site BUILD.bazel and the deletion of its mutants-baseline.txt (mutants_gen --dist hooks --write, 415 files, only those two differ from main). RAN: the cell shadow-without-existing-file SURVIVED on main's tests and is KILLED with the new test (unmutated control passed); baseline regenerated by mutate_runner --write-baseline from that cell's own report (21 cells to 20); predgate over 5 paths no refusal; tests/test_checkers.py 10 passed at the cut tip. NOT RUN: whole hooks suite on the tip archive (another session's bazel gate_snapshot was running at the time), plant shards, bazel, the host's review. Rider for stack R (pace key hooks/mutants-baseline.txt).",
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T15:17:45Z: 2026-12-30: CUT refs/wip/pr-w4974 500539aed1d9b968e6894338dacdb49c93d7a90c, tree 491f327fcdcd1ac58116a592ce2ab7e00ba5e39a, parent main 13cf460c, 5 paths: hooks/tests/test_checkers.py, hooks/mutants-baseline.txt (21 to 20), hooks/warrants.bib (one warrant by gen_warrants), the checkers site BUILD.bazel and the deletion of its mutants-baseline.txt (mutants_gen --dist hooks --write, 415 files, only those two differ from main). RAN: the cell shadow-without-existing-file SURVIVED on main's tests and is KILLED with the new test (unmutated control passed); baseline regenerated by mutate_runner --write-baseline from that cell's own report (21 cells to 20); predgate over 5 paths no refusal; tests/test_checkers.py 10 passed at the cut tip. NOT RUN: whole hooks suite on the tip archive (another session's bazel gate_snapshot was running at the time), plant shards, bazel, the host's review. Rider for stack R (pace key hooks/mutants-baseline.txt). | 2026-12-30T21:33:46Z: 2026-12-30: landed in stack R as 86623a2 on main (11cb905 head), gate invocation 668d33fb. Entry tree equals the reviewed tree 491f327f. hooks/mutants-baseline.txt 24 lines to 23 (21 cells to 20).",
       "issued_at": "2026-12-30T15:16:03Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-30T15:17:45Z",
+      "last_worked": "2026-12-30T21:33:46Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20261230T213346Z"
     },
     {
       "symbol": "W4975",
@@ -108103,11 +108161,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "In hooks nemik_store.queue_signature (read by nemik_check.fleet_root) do not count a child that is a symlink or whose name starts with a dot, and leave dot-named worktrees out of the fleet key. Plants first: a repo with a bazel-<repo> link to a folder with its own .claude reads its parent, a repo with an unreadable dot folder reads its parent, the host root still reads itself, a dot worktree does not change the key. Then warrants and declared mutants, in the same stack as W4874.",
-      "evidence": "2026-12-30T17:04:32Z: 2026-12-30, nemik-W438 (ask, session message): fleet_root returns the project itself when a child of it holds a queue; bazel-<repo> links to the execroot where bazel links the repo's own .claude, so the repo's own queue looks like a child's. nemik-check then refuses that root (exit 3, RootUnprovenError) and the store keeps the failure for all sessions. SEEN: fleet.json as_of 1798649856, queues . and bazel-nemik with one inode, kind failed. MEASURED by nemik with live/nemik 9d0e5343 over the 29 folders holding a queue: 13 wrong (the project taken for the fleet: aeternum, estate, linux-sources, mtools, nemik, rosettapkg, skills, substrate, summit, three gate worktrees; luthen-observability Undecided because its dot folder .kube is permission denied). nemik_check.py and nemik_store.py do not differ between 9d0e5343 and main, so nemik's repin does not cure it. SUGGESTED RULE (judge before building): skip children that are symlinks or dot-named when asking whether a project is the fleet; nemik's own queuefiles.workstream_files leaves dot folders out too. SMALLER: the fleet key counts the 10 dot worktrees nemik-check never reads, so a worktree checkout starts a fleet run of about 70 CPU-seconds for nothing. nemik blocks on this card. W4874 stays needed beside it (keeps one failure from replacing the good result). Ranked after stack R per the host. | 2026-12-30T18:15:46Z: 2026-12-30: built and tested in a scratch extract of the session scratchpad (xW102, off main 13cf460c; cut on stack R's landed head with W4874). Source: nemik_store.queue_signature leaves out a child that is a link or dot-named (_is_no_workstream; is_symlink on the DirEntry, nothing followed). fleet_root reads that same listing, so one rule covers both. Plants: a dot-named child holding a queue (store and check tests) and a link child with a faked listing in both, so no link is created. Declared rows a-dot-named-child-is-counted and a-link-child-is-counted both killed. Witness, read-only: fleet_root over the 30 queue folders under the fleet root, old behaviour 17 right and 13 wrong, new code 30 right and 0 wrong, the 13 being the set nemik measured plus luthen-observability. The witness script is w4979_witness.py in the session scratchpad, sha256 545145c40fdd900c2ad46a032f170015634babfdebb0b2085e5cd3b83312a49e; its output is quoted here because a scratchpad script is not a preserved instrument, and the faked-link fleet_root test in the cut is the preserved one. Hooks suite on the extract: 3484 passed, 1 failed (the local ruff-version test only). Host review: witness accepted 2026-12-30.",
+      "evidence": "2026-12-30T17:04:32Z: 2026-12-30, nemik-W438 (ask, session message): fleet_root returns the project itself when a child of it holds a queue; bazel-<repo> links to the execroot where bazel links the repo's own .claude, so the repo's own queue looks like a child's. nemik-check then refuses that root (exit 3, RootUnprovenError) and the store keeps the failure for all sessions. SEEN: fleet.json as_of 1798649856, queues . and bazel-nemik with one inode, kind failed. MEASURED by nemik with live/nemik 9d0e5343 over the 29 folders holding a queue: 13 wrong (the project taken for the fleet: aeternum, estate, linux-sources, mtools, nemik, rosettapkg, skills, substrate, summit, three gate worktrees; luthen-observability Undecided because its dot folder .kube is permission denied). nemik_check.py and nemik_store.py do not differ between 9d0e5343 and main, so nemik's repin does not cure it. SUGGESTED RULE (judge before building): skip children that are symlinks or dot-named when asking whether a project is the fleet; nemik's own queuefiles.workstream_files leaves dot folders out too. SMALLER: the fleet key counts the 10 dot worktrees nemik-check never reads, so a worktree checkout starts a fleet run of about 70 CPU-seconds for nothing. nemik blocks on this card. W4874 stays needed beside it (keeps one failure from replacing the good result). Ranked after stack R per the host. | 2026-12-30T18:15:46Z: 2026-12-30: built and tested in a scratch extract of the session scratchpad (xW102, off main 13cf460c; cut on stack R's landed head with W4874). Source: nemik_store.queue_signature leaves out a child that is a link or dot-named (_is_no_workstream; is_symlink on the DirEntry, nothing followed). fleet_root reads that same listing, so one rule covers both. Plants: a dot-named child holding a queue (store and check tests) and a link child with a faked listing in both, so no link is created. Declared rows a-dot-named-child-is-counted and a-link-child-is-counted both killed. Witness, read-only: fleet_root over the 30 queue folders under the fleet root, old behaviour 17 right and 13 wrong, new code 30 right and 0 wrong, the 13 being the set nemik measured plus luthen-observability. The witness script is w4979_witness.py in the session scratchpad, sha256 545145c40fdd900c2ad46a032f170015634babfdebb0b2085e5cd3b83312a49e; its output is quoted here because a scratchpad script is not a preserved instrument, and the faked-link fleet_root test in the cut is the preserved one. Hooks suite on the extract: 3484 passed, 1 failed (the local ruff-version test only). Host review: witness accepted 2026-12-30. | 2026-12-30T22:18:38Z: 2026-12-30: rides the same cut as W4874, refs/wip/pr-w4874 7e165b8a (tree d6d67644), joined because both change nemik_store, nemik_check and their tests. Witness script w4979_witness.py (sha256 545145c40fdd900c2ad46a032f170015634babfdebb0b2085e5cd3b83312a49e): the old census read 17 right and 13 wrong over the real root, the new one 30 and 0. Owed at landing: send the sha to nemik-W438 (nemik:W3349 waits). | 2026-12-30T22:29:14Z: 2026-12-30 host: DELIVERY PATH (read by the host in its settings lines 120 and 181): the prompt-path nemik check runs live/nemik/bin/mikemol-hook-nemik-check with NEMIK_CHECK and MIKEMOL_FENCE from the same pinned bin, i.e. the PINNED install through nemik's vendored mtools wheels. So: this lands, then nemik repins its vendored hooks wheel to a commit carrying it (nemik:W3343 is the like repin), then luthen's user apply moves live/nemik. The bazel-bin rows W4576 names are other hooks. Tell nemik when it lands so the repin is its next stack. Host review PASS of refs/wip/pr-w4874 2c244aa4, conditional on the whole-hooks-suite result line. Old fleet.json: left, inert, no card.",
       "issued_at": "2026-12-30T17:04:22Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-30T18:15:46Z",
+      "last_worked": "2026-12-30T22:29:14Z",
       "ticks_blocked": 0,
       "size_class": "small",
       "completed": null
@@ -108228,7 +108286,7 @@
     },
     {
       "symbol": "W4985",
-      "title": "A pinned tool takes a ref and a dist, extracts the ref's whole tree, runs the dist's tests under the standing-13 wrapper, and prints the result line",
+      "title": "Design for warm and cold review: a review ref's dist tests run as that dist's bazel test targets from the ref's git objects on the shared cache",
       "status": "ready",
       "enables": [],
       "touches": [
@@ -108236,12 +108294,12 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read W4397's runner (it extracts one dist from a git ref) and run_dist_suite.py in session scratch, then decide whether this is a mode of W4397's runner or its own tool in the hooks dist; write the test first (a stand-in ref with one passing and one failing test, the result line and exit code asserted), HOME scratched and MIKEMOL_* removed, then build.",
-      "evidence": "",
+      "next_bounded_step": "Write the design note (a file under .claude/design, notes only) for warm and cold review before any cut. It must answer the real constraint: one bazel client per repo and none beside a running gate, so say whether such runs queue as gate-shaped jobs, share the gate's base path when it is idle, or get a declared second lane. It replaces pytest in an extract (run_dist_suite over a ref's archive), the practice this card first proposed to tool; read W4397 for the nearest existing mode.",
+      "evidence": "2026-12-30T22:09:30Z: 2026-12-30 host disposition under the operator's 2026-12-30 ruling: restated as a DESIGN card. The first form (a pinned tool running the dist's pytest in an extract under the standing-13 wrapper) is the workaround class the ruling names; the provided route is the dist's bazel test targets from the ref's objects (--freeze-ref) on the shared cache. | 2026-12-30T22:27:21Z: 2026-12-30 nemik-W438 (nemik:W3348 now waits on this card; its own runner is a stopgap): the design must give COUNTS BEFORE A SLOT (per target the change reaches, for a ref and its base: passed, failed, or not run and why); run at LOW PRIORITY beside a running gate or as a queue behind it (their look is 40 to 90 minutes at nice 19 over about 680 modules); NEVER JUDGE ANOTHER TREE (show which tree each started program loads, with a control that fails when it is the wrong one; nemik:R803: an installed program ran main's code from the checkout's venv, all green, and the gate found the red); run in THE SAME ENVIRONMENT as the gate (three modules failed only for an editable install on another Python patch release); LABEL itself no verdict where it differs from the gate, saying in what; and look at a repin with the ref's own wheels. | 2026-12-30T22:34:24Z: 2026-12-30 host: a MEASURED CASE of an extract misjudging main: the hooks suite run in a partial extract (hooks plus sibling src dirs at 11cb905) fails 210 tests on PRISTINE main, identically with and without the W4874 cut: test_siblingpath, test_sites_gate, test_warrant_crosscheck, test_routing_table, test_shell_pipefail_race, test_standing_stop_launcher among them (they read repo-root files the extract lacks); passed 3262 on main, 3277 with the cut. The host declined a fuller-extract rerun: the gate is the whole-tree judge, and another extract run is the workaround this design replaces. | 2026-12-30T23:11:47Z: 2026-12-30 FIRST WORKED CASE (host accepted it for the W4833 measurement window): the recipe was (1) three --in-gate reads, [] for mtools, nemik, luthen-observability, plus no bazel client by pgrep and origin main equal to the base; (2) build the tree as a commit by plumbing on the stack tip (git read-tree into a scratch index, hash-object and update-index for edited files, update-index --force-remove for deleted ones, write-tree, commit-tree), kept as a wip ref; (3) remove the gate's staged directory (the lander recreates it each run), recreate it empty, and extract git archive of the ref into it; (4) ONE bazel client from that directory, so it is mtools' one base path, with ui_event_filters and show_result trimmed and keep_going so one red target hides no other. The design must make this a tool with a LEASE so the lander cannot start under it (the lease is the part this recipe lacked: it relied on three reads and the host holding the gate), and say what happens to a lander that arrives mid-run. Also from the host: check_ruff and check_ratchet were W4839 and W4840's targets, not stack S's. | 2026-12-31T00:12:47Z: 2026-12-30 second worked case need: after stack S's refusal on //:mypy_rules_py (invocation d83937ba-01da-4520-b168-58259c42b049) the one-client window must run the targets chosen by a bazel query of the reverse dependencies of the stack's changed source files, filtered to tests and the mypy rungs, as one test invocation, so a refusal is not an abort at the next rung (the gate runs nokeep_going and the abort hid every rung after the first failure). The atom half of the pre-submit gap is carded as W5008.",
       "issued_at": "2026-12-30T19:02:10Z",
       "minted_during": "interrupt",
       "caused_by": "W3369",
-      "last_worked": null,
+      "last_worked": "2026-12-31T00:12:47Z",
       "ticks_blocked": 0
     },
     {
@@ -108500,6 +108558,27 @@
     {
       "symbol": "W4998",
       "title": "mikemol-commit freezes each stack entry's non-queue paths from that entry's own commit, so landed commit k equals reviewed commit k",
+      "status": "done",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "commit"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T19:59:08Z: 2026-12-30, witness from the host (luthen's lift stack, entries W1152 4923ccb0 and W4498-6 6c75de6f, frozen at 6c75de6f): both entries edit checks/unit_tests.bzl, entry 1 adding two data labels and entry 2 removing the two held-test data lines. The lander froze each entry's files from the TIP's blobs, so the landed W1152 commit carried entry 2's removal while host/files.json at that commit still held the row held, and that commit alone would fail checks.host_held_inputs_test. The tip is right, but the intermediate commit is one nobody reviewed, and a bisect to it misleads. Ranked below stack R and W4979 plus W4874 by the host. Same shape in stack R: entries 6 and 7 both edit the unmanifested baseline, so the landed entry 6 may carry entry 7's line removal; to be read from the landed commits. | 2026-12-30T21:34:48Z: 2026-12-30, second witness read from stack R's landing: the landed entry 6 (3f9d993) holds .claude/unmanifested-baseline.txt blob cfeaaab7, equal to the reviewed entry 6's blob (eb84391c), while the tip (11cb905) holds 10b5adc5. Entry 6 did NOT carry entry 7's removal, and every entry's landed tree equals its reviewed tree (7 of 7). So in R the lander froze each entry from its own commit; the luthen lift stack's overlap on checks/unit_tests.bzl is the one witness of the defect, and the difference between the two needs reading: R's entries 6 and 7 touch the baseline in different entries' own files, luthen's entries both edit one file under a shared freeze ref. Next: read the freeze code with that difference in hand before the test. | 2026-12-30T21:34:58Z: Correction to the line above: the reason it gives for R and luthen differing is a guess, not a reading. What was measured is only this: R's entries 6 and 7 both edit the one baseline file and the landed entry 6 kept its own blob, so R does not reproduce the defect; luthen's stack, edited on one file in two entries, did. The cause is to be found in the freeze code, not assumed. | 2026-12-30T21:46:32Z: 2026-12-30: NOT A DEFECT, closed on three negatives. (1) luthen's lift stack W1152-5 9841ec0f then W4498-7 a5a14887 landed as d0bddfb4 and ba65820a: git diff 9841ec0f d0bddfb4 is empty outside the queue files, entry 1 landed as reviewed (the entries touched disjoint files). (2) stack R's entries 6 and 7 BOTH edited .claude/unmanifested-baseline.txt, the case that could show the defect, and the landed entry 6 (3f9d993) holds the reviewed entry's blob cfeaaab7, not the tip's 10b5adc5. (3) R's seven landed trees equal their seven reviewed trees. The original witness was luthen's reading of the lander, not a landed blob. If a landed intermediate commit ever differs from its reviewed entry outside the queue files, reopen with that pair of shas.",
+      "issued_at": "2026-12-30T19:58:58Z",
+      "minted_during": "interrupt",
+      "caused_by": null,
+      "last_worked": "2026-12-30T21:46:32Z",
+      "ticks_blocked": 0,
+      "size_class": "medium",
+      "completed": "20261230T214632Z"
+    },
+    {
+      "symbol": "W4999",
+      "title": "mikemol-commit's pre-submit runs the tests that import each changed module, so a neighbour test's refusal costs a minute before the slot, not the slot",
       "status": "ready",
       "enables": [],
       "touches": [
@@ -108508,14 +108587,223 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Write the test first: a two-entry stack where both entries edit one file, and the landed first commit's blob for that file equals the first entry's own, not the tip's. Read the lander's freeze code for where it takes blobs from the tip, then take each entry's paths from that entry's reviewed commit as the stack file names it. If a design reason forces tip blobs (the queue files), limit it to those and refuse a stack whose other paths overlap across entries, naming the path.",
-      "evidence": "2026-12-30T19:59:08Z: 2026-12-30, witness from the host (luthen's lift stack, entries W1152 4923ccb0 and W4498-6 6c75de6f, frozen at 6c75de6f): both entries edit checks/unit_tests.bzl, entry 1 adding two data labels and entry 2 removing the two held-test data lines. The lander froze each entry's files from the TIP's blobs, so the landed W1152 commit carried entry 2's removal while host/files.json at that commit still held the row held, and that commit alone would fail checks.host_held_inputs_test. The tip is right, but the intermediate commit is one nobody reviewed, and a bisect to it misleads. Ranked below stack R and W4979 plus W4874 by the host. Same shape in stack R: entries 6 and 7 both edit the unmanifested baseline, so the landed entry 6 may carry entry 7's line removal; to be read from the landed commits.",
-      "issued_at": "2026-12-30T19:58:58Z",
+      "next_bounded_step": "Write the test first: a stack changing module M, where test T imports M and is not M's own test, runs T before submit, and T's failure refuses with T's name. Map a changed module to the tests importing it from importdag's per-dist import graph (hooks/graph.json, already read by W2011, W2426 and W1502), not from bazel query rdeps: luthen-observability's checks/BUILD.bazel gives every test one checks_lib library, so rdeps returns them all. Search pycodemod and importdag for an existing reverse-edge walk before writing one.",
+      "evidence": "2026-12-30T21:35:46Z: 2026-12-30, witness from the host: luthen-observability's lift stack refused with FAIL //checks:cgroup_memory_test, a test of a module the stack did not name that drives the changed cgroup_io.main. Design input from luthen-observability:W4905: checks/BUILD.bazel gives every test the one checks_lib py_library, so bazel query rdeps on a changed file returns every test; the map has to come from the Python import graph. Sibling of W4997 (the cheap phase) and W2976 (the pre-suite cheap checks over the stack); neighbour W2185 (stale sites, warrants, registries). | 2026-12-31T00:12:37Z: 2026-12-30 fourth neighbour escape of the day: stack S refused on //:mypy_rules_py (invocation d83937ba-01da-4520-b168-58259c42b049), a test of rules_py/test_venv_check.py that no pre-submit check typed, since predgate, lander_lint and pairing judge dists and rules_py is an atom with its own mypy.ini. The atom half of the class is carded as W5008. The rdeps query for a stack's changed files, as the host asked, is run by hand once in the next bazel window and its target count is quoted there.",
+      "issued_at": "2026-12-30T21:35:38Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2026-12-30T19:59:08Z",
+      "last_worked": "2026-12-31T00:12:37Z",
       "ticks_blocked": 0,
       "size_class": "medium"
+    },
+    {
+      "symbol": "W5000",
+      "title": "Answer nemik:W3354: a stack entry takes a waypoints list and --in-gate lists every card of a joined entry",
+      "status": "ready",
+      "enables": [
+        "nemik:W3354"
+      ],
+      "touches": [
+        "hooks",
+        "commit"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Test first: a stack entry whose key carries waypoints [A, B] is listed by --in-gate with both cards, and an entry with only today's waypoint key still lists one. Read where commit_kata builds the --in-gate record from the entry, add the list key beside the old one, then decide whether the commit's Waypoint trailers name each card (a separate commit-message change if so). Neighbours W2151, W2141, W2246 add fields to the same record: land them in one shape.",
+      "evidence": "",
+      "issued_at": "2026-12-30T21:36:45Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W3354",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5001",
+      "title": "Answer nemik:W3355: one mikemol-commit --in-gate call takes several repos or a fleet root and answers by repo",
+      "status": "ready",
+      "enables": [
+        "nemik:W3355"
+      ],
+      "touches": [
+        "hooks",
+        "commit"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Test first: a call naming two repos, one readable and one not, prints one answer per repo and names the unreadable one instead of leaving it out. Read where --in-gate resolves one repo's live entry (the rule is ours, nemik will not read the state files), then take a repeated repo argument or a fleet root and loop it inside one process. nemik measured the per-clone form today at 20 processes, 5.1 CPU-seconds and 6 s wall. Neighbours W3573 and W4323 list non-gate holders in the same output.",
+      "evidence": "",
+      "issued_at": "2026-12-30T21:36:52Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W3355",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5002",
+      "title": "Read presubmit.py and W1612's tree export, and name the entry point where an entry's changed test targets could run on its exported tree",
+      "status": "done",
+      "enables": [
+        "W1609"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2026-12-30T21:55:09Z: 2026-12-30, read at main 11cb905 (a reading, no change): hooks/src/mikemol/hooks/presubmit.py names the entry point. plan(repo, targets, root, snapshot) builds the Plan; dists_of(paths) maps a stack's paths to dists; pytest_steps(repo, paths, exists) returns one pytest argv per dist the paths touch, from each dist's own tests; paths_of(stack_text) reads the stack file's paths; main runs each step through _run. So an entry's changed test targets belong in pytest_steps' neighbour (a bazel-flag step over the exported tree), and W4999's neighbour tests belong in pytest_steps itself, which today selects by dist and not by importer. W1612's tree export is not named in this file: it is not read yet and W5003 starts by reading it.",
+      "issued_at": "2026-12-30T21:54:11Z",
+      "minted_during": "interrupt",
+      "caused_by": "W1609",
+      "last_worked": "2026-12-30T21:55:09Z",
+      "ticks_blocked": 0,
+      "completed": "20261230T215509Z",
+      "manifest": [
+        "hooks/src/mikemol/hooks/presubmit.py"
+      ],
+      "size_class": "small"
+    },
+    {
+      "symbol": "W5003",
+      "title": "A stack whose changed test target fails under the gate's own bazel flags is refused by the pre-submit with that target's name, test first",
+      "status": "ready",
+      "enables": [
+        "W1609"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read W1612's tree export (grep the symbol in the queue and commit_kata), then write the red test in test_presubmit.py: a stack file whose entry changes a test that fails, planned by presubmit.plan, yields a step that runs that target under the gate's bazel flags, and the pre-submit's refusal names the target. The run itself is bazel and runs only on a host slot word; the planning half is testable without it.",
+      "evidence": "",
+      "issued_at": "2026-12-30T21:54:11Z",
+      "minted_during": "interrupt",
+      "caused_by": "W1609",
+      "last_worked": "2026-12-30T21:55:31Z",
+      "ticks_blocked": 0,
+      "manifest": [
+        "hooks/src/mikemol/hooks/presubmit.py",
+        "hooks/tests/test_presubmit.py"
+      ],
+      "size_class": "medium"
+    },
+    {
+      "symbol": "W5004",
+      "title": "The pre-submit's changed-target run reuses the gate's action environment and remote cache, so its hits match the gate's",
+      "status": "ready",
+      "enables": [
+        "W1609"
+      ],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "",
+      "evidence": "",
+      "issued_at": "2026-12-30T21:54:11Z",
+      "minted_during": "interrupt",
+      "caused_by": "W1609",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5005",
+      "title": "The pace file's .claude/debt-ledger.json row names a file absent from main, required fall 1, observed -72, no paydown card: ask nemik to correct its export",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "pace"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Re-read the pace file's row and git ls-tree at main for .claude/debt-ledger.json (absent at 11cb905 as of 2026-12-30), then send nemik a letter citing mtools:W<this card> and the row's three figures, asking whether the row is stale or the file should exist. Not ours to edit: ratchet-pace.json is nemik's export.",
+      "evidence": "2026-12-30T22:07:50Z: 2026-12-30: the letter is in nemik's inbox (2026-12-30-mtools-pace-row-names-an-absent-file.md), nemik being mid-gate; the host asked for a letter it reads after the land. Waits on nemik's answer: stale row, or the file should exist.",
+      "issued_at": "2026-12-30T21:57:25Z",
+      "minted_during": "interrupt",
+      "caused_by": null,
+      "last_worked": "2026-12-30T22:07:50Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5006",
+      "title": "A PreToolUse Bash hook says, at the moment of a command, when a session itself starts docker, buildctl, cmake, a bare bazel or a downloaded program, and names the fleet tool that does it",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "bazel-admit",
+        "provided-tooling"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write a design note (a file under .claude/design, notes only) for warm and cold review: ONE table of tools (command pattern to the fleet tool: the runner, checks.oci_runner, mikemol-bazel-admit, luthen's declared apply) that this hook and nemik:W3357 (the same check over cards and committed code, which cannot see a command) both read. Read W2891 (the nearest hook: a fleet tool run from a checkout path) and W4343 first, and say what the hook does on a match: deny, or say-and-allow.",
+      "evidence": "2026-12-30T22:26:53Z: 2026-12-30: asked by nemik-W438 under the host's github:W557 rulings of the day: at the moment of a command, say when a session starts docker, buildctl, cmake, a bare bazel or a downloaded program itself and name the fleet tool (the runner, checks.oci_runner, mikemol-bazel-admit, luthen's apply). Neighbours: W2891 (a fleet tool run from a checkout path), W4343 (the subagent bound-prefix hook, now a design card), W4985 (design for review-ref tests as bazel targets). | 2026-12-30T22:27:09Z: 2026-12-30: correction: my previous update passed a stray --touches value that replaced the card's tags; restored to hooks, bazel-admit, provided-tooling. No other field changed.",
+      "issued_at": "2026-12-30T22:26:38Z",
+      "minted_during": "interrupt",
+      "caused_by": "nemik:W3357",
+      "last_worked": "2026-12-30T22:27:09Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5007",
+      "title": "Design for warm and cold review: lift gmailstruct's auth and consent into a Google auth piece parameterized by scope, with a read-only GCP reader as its second consumer",
+      "status": "ready",
+      "enables": [
+        "luthen-observability:W955"
+      ],
+      "touches": [
+        "gmailstruct",
+        "google-auth",
+        "provided-tooling"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write the design note (a file under .claude/design, notes only) before any cut. Read gmailstruct auth.py (the refresh token kept only as an age file to the YubiKey PIV recipient, decrypted to a pipe and never written in the clear; exchange(), the RFC 6749 refresh grant against oauth2.googleapis.com, in memory) and consent.py (loopback consent; SCOPE at line 33 is the one Gmail-specific part). Name: the scope for Resource Manager projects:search and Artifact Registry repositories.list per location (cloud-platform.read-only, or narrower per-API read scopes if they exist, READ FROM GOOGLES DOCS not recall); where the scoped token's age file lives; that the consent run (a browser login plus a YubiKey touch) is the operator's one credential act; whether gmailstruct's OAuth client can carry the extra scope or a second client is needed. RULE: no token, client secret or account email in any message, card or log.",
+      "evidence": "2026-12-30T22:40:13Z: 2026-12-30 host relayed the operator (host session, after luthen found gcloud not installed): you do not need gcloud, you have python and the API, and mtools may already have something for this. READ BY THE HOST, not yet by me: gmailstruct/src/mikemol/gmailstruct/auth.py holds the age-file refresh token, exchange() and consent.py's loopback consent. Ranks behind stack S and W4874. Neighbour: W4079 (gmailstruct planted test tokens). Design is warm and cold review first, no cut before it.",
+      "issued_at": "2026-12-30T22:39:59Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W271",
+      "last_worked": "2026-12-30T22:40:13Z",
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5008",
+      "title": "The pre-submit judges the atoms too: rules_py and each check_* atom has its own mypy.ini and no dist, so predgate and pairing never read it",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "hooks",
+        "rules_py",
+        "gate"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Read how predgate (stackmutants and stackgraph) lists the dists it types and where an atom's mypy.ini is named (root BUILD _ATOM_SCRIPTS); make the pre-submit run each touched atom's mypy with its own mypy.ini (rules_py, check_mypy, check_mutants, check_ruff, check_ratchet) over the changed files, with a test that a typed-error in rules_py/test_venv_check.py refuses the stack naming //:mypy_rules_py, and a declared mutant for the atom list. Measured case 2026-12-30: stack S refused on //:mypy_rules_py (invocation d83937ba) for two lambdas patched onto venv_check.resource, the fourth neighbour escape of the day after W1152, R's warrant and W1145.",
+      "evidence": "",
+      "issued_at": "2026-12-31T00:12:19Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4999",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5009",
+      "title": "A root //:one_seam test judges the one-seam baseline against the sources in the gate, failing on a new site or a stale line",
+      "status": "ready",
+      "enables": [
+        "W4820"
+      ],
+      "touches": [
+        "hooks",
+        "rules_py",
+        "gate",
+        "file:.claude/one-seam-baseline.txt"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Lift ruff_suppression's glob in rules_py/dist.bzl into one :py_sources filegroup that ruff_suppression, ratchet_refusal and a root //:one_seam py_test (shape of vacuity_floor) all consume, share oneseam.findings with the lander lint, test the runner under pytest, then one bazel window with a planted-site control; glob count must not rise",
+      "evidence": "2026-12-31T01:00:32Z: Entry 5b cut as refs/wip/pr-t6-w5009 94f2a1e12 (tree a2c3409b, parent 99f18d42 = entry 5), 13 paths: hooks oneseam_tree.py and test_oneseam_tree.py (8 tests, mypy strict clean under the hooks config, ruff clean), 9 declared mutants with per-site files, warrants, graph and dag regenerated (graph --check fresh, mutants_gen --check silent, gen_warrants 8 appended then none missing, pairing hooks 3187 tests 0 findings), rules_py dist.bzl lifts the src and tests glob into one :py_sources filegroup that ruff_suppression, ratchet_refusal and the new root //:one_seam consume (dist.bzl glob lines 5 to 4, root BUILD 7 to 7, hooks BUILD 10 to 10), root BUILD adds the one_seam py_test (population = every dist's :py_sources, root scripts, _ATOM_PY, baseline exported from the root package; atom files keyed by repository path). NOT yet proven by bazel: the one_seam target and its planted-site control wait for the host's second window; predgate on the prefix waits for S2's window to end.",
+      "issued_at": "2026-12-31T00:44:14Z",
+      "minted_during": "interrupt",
+      "caused_by": "W4895",
+      "last_worked": "2026-12-31T01:00:32Z",
+      "ticks_blocked": 0
     }
   ],
   "residue": [
