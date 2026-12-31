@@ -30,6 +30,9 @@ src/mikemol/marks/writer.py|previous-tip-not-the-parent|parents = \["-p", tip\.s
 src/mikemol/marks/writer.py|committer-from-the-host-config|\*git, \*IDENTITY, "commit-tree"|*git, "commit-tree"|def=_commit
 src/mikemol/marks/writer.py|ref-moved-without-the-tip-compared|\[\*git, "update-ref", REF, commit, expected\]|[*git, "update-ref", REF, commit]|def=write
 src/mikemol/marks/writer.py|word-subject-without-its-card|f"\{WORD\} \{record\.repo\} \{record\.card\}"|f"{WORD} {record.repo}"|def=_subject
+src/mikemol/marks/writer.py|an-unreadable-record-is-written|    if isinstance\(parsed, Refused\):|    if False:|def=_readback
+src/mikemol/marks/writer.py|a-record-that-reads-back-as-another-is-written|    if parsed != record:|    if False:|def=_readback
+src/mikemol/marks/writer.py|the-readability-check-is-not-asked|    if isinstance\(unread, NotWritten\):|    if False:|def=write
 src/mikemol/marks/records.py|unknown-member-field-accepted|    if extra:|    if False:|def=_member
 src/mikemol/marks/records.py|entry-sha-not-shaped|_full\(item, "sha", f"entry \{place\} sha"\)|_text(item, "sha", f"entry {place} sha")|def=_entries
 src/mikemol/marks/records.py|tip-is-the-first-entry|return self\.entries\[-1\]|return self.entries[0]|def=Word.tip

@@ -31,6 +31,14 @@ address in it, is never written into a ref other sessions read. The child's envi
 `GIT_*` variable removed: a hook that runs this carries `GIT_DIR` and `GIT_INDEX_FILE`, which would
 send the write to the repository that hook is running in.
 
+⚑ A RECORD IS WRITTEN ONLY IF THE READER WOULD READ IT BACK AS ITSELF (host review of W4571).
+`write` parses the text it is about to commit with the record's own parser and compares the result
+with the record, before it runs any git step. A text field that breaks the format (a newline in a
+free-text field or in a guard reading, a short sha, a backtick) is a `NotWritten` naming the field,
+because a mark the reader cannot parse is an unparsed mark newer than any word, which refuses every
+later lease check until someone repairs the ref. This is one schema for every record kind and every
+caller, so no command re-checks its own draft.
+
 ⚑ THE ANSWER IS `Written` OR `NotWritten`, and a `NotWritten` names the git step and its own line.
 
 CONSUMED BY: the writer command (W4400), the guard readings a word takes (W4385), the reader
@@ -51,11 +59,13 @@ from mikemol.marks.records import (
     RUN,
     WORD,
     Record,
+    Refused,
     Review,
     Reviewed,
     Ruling,
     RunMark,
     Word,
+    parse,
     render,
 )
 
@@ -214,14 +224,33 @@ def _commit(run: Run, git: Sequence[str], record: Record, tip: Tip | Fresh) -> s
     return _step(run, argv, "commit-tree", "")
 
 
+@dataclass(frozen=True)
+class Readable:
+    """The record reads back as itself."""
+
+
+def _readback(record: Record) -> Readable | NotWritten:
+    # The text that would be committed, read by the one parser; a refusal names the field, and a
+    # record that parses to something else is a refusal too, never a quiet change on the way in.
+    parsed = parse(render(record))
+    if isinstance(parsed, Refused):
+        return NotWritten(f"the record would not read back: {parsed.why}")
+    if parsed != record:
+        return NotWritten("the record would read back as another record")
+    return Readable()
+
+
 def write(root: Path, record: Record, run: Run = default_run) -> Written | NotWritten:
     """Commit one record to the marks ref of the repository it names, under `root`.
 
     Returns:
-        `Written` with the ref and the new commit, or `NotWritten` naming the step that stopped
-        it; the ref is unchanged then.
+        `Written` with the ref and the new commit, or `NotWritten` naming the field the reader
+        would refuse or the step that stopped it; the ref is unchanged then.
 
     """
+    unread = _readback(record)
+    if isinstance(unread, NotWritten):
+        return unread
     top = top_of(run, root / record.repo)
     if isinstance(top, NotWritten):
         return top

@@ -8,7 +8,8 @@ five guards itself (`guards.take`), so a word's readings are what the host showe
 never what the requester wrote. A guard that is not clear writes nothing, and the answer says which
 and why.
 
-⚑ HONEST LIMIT: `writer.write` still accepts any `Word`, because the writer is the record's own
+⚑ HONEST LIMIT: `writer.write` refuses a word the reader would not read back as itself (the guard
+readings included), but accepts any well-formed `Word`, because the writer is the record's own
 module and every caller is the same user. This closes the path a requester would take, not the
 store: the lease check at submit (W4562) and the guards read again then (W4564) bind.
 

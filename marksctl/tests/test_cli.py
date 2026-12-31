@@ -66,7 +66,12 @@ class _World:
     env: Mapping[str, str]
 
 
-def _world(tmp_path: Path, name: str = "kine-latency", origin_remote: bool = True) -> _World:
+def _world(
+    tmp_path: Path,
+    name: str = "kine-latency",
+    origin_remote: bool = True,
+    with_word: bool = True,
+) -> _World:
     origin = tmp_path / "origin.git"
     origin.mkdir()
     _git(origin, "init", "--bare", "-b", "main")
@@ -86,14 +91,16 @@ def _world(tmp_path: Path, name: str = "kine-latency", origin_remote: bool = Tru
         "mtools", "W4573", "refs/heads/main", tree, "mtools", base, entries, ("pre_gate", "gate")
     )
     tools = guards.Tools(_COMMIT, lambda: _LOW, _LIMIT)
-    granted = instance(grant.grant(root, draft, tools, _host), writer.Written)
+    word = (
+        instance(grant.grant(root, draft, tools, _host), writer.Written).commit if with_word else ""
+    )
     if not origin_remote:
         _git(repo, "remote", "remove", "origin")
     policy = tmp_path / "guards.toml"
     policy.write_text(_ROW.replace("NAME", name))
     endpoints = tmp_path / "endpoints.json"
     endpoints.write_text('{"vmsingle-http": "http://127.0.0.1:1"}')
-    return _World(root, base, granted.commit, policy, {"MIKEMOL_ENDPOINTS": str(endpoints)})
+    return _World(root, base, word, policy, {"MIKEMOL_ENDPOINTS": str(endpoints)})
 
 
 def _start_argv(world: _World, run: str = "pre_gate", ref: str = "refs/heads/main") -> list[str]:
@@ -110,6 +117,16 @@ def _finish_argv(world: _World, status: str, run: str = "pre_gate") -> list[str]
         "finish",
         *("--root", str(world.root), "--repo", "mtools", "--run", run),
         *("--word", world.word, "--status", status),
+    ]
+
+
+def _grant_argv(world: _World, *runs: str, ref: str = "refs/heads/main") -> list[str]:
+    return [
+        "grant",
+        *("--root", str(world.root), "--repo", "mtools", "--card", "W4571"),
+        *("--ref", ref, "--commit", _COMMIT, "--policy", str(world.policy)),
+        *("--entry", f"W4571={world.base}"),
+        *(arg for run in runs for arg in ("--run", run)),
     ]
 
 
@@ -281,7 +298,7 @@ def test_a_bad_command_line_is_a_message_on_stderr_and_exit_two(
     world = _world(tmp_path)
     full = _start_argv(world)
     cases = [
-        ("the verbs are start and finish", []),
+        ("the verbs are start, finish and grant", []),
         ("not 'stop'", ["stop"]),
         ("unknown option --nope", ["start", "--nope", "1"]),
         ("--repo has no value", ["start", "--repo"]),
@@ -291,11 +308,132 @@ def test_a_bad_command_line_is_a_message_on_stderr_and_exit_two(
         ("--entry is CARD=SHA, not '=abc'", [*full, "--entry", "=abc"]),
         ("finish needs --status", _finish_argv(world, "passed")[:-2]),
         ("unknown option --submit", [*_finish_argv(world, "passed"), "--submit", world.base]),
+        ("grant needs --root", ["grant", "--repo", "mtools"]),
+        ("unknown option --word", [*_grant_argv(world, "gate"), "--word", world.word]),
+        ("--entry is CARD=SHA, not 'W2'", [*_grant_argv(world, "gate"), "--entry", "W2"]),
     ]
     for message, argv in cases:
         That(_main(argv, world)).equals(_USAGE)
         Having(capsys.readouterr().err).contains(message)
     That(_runs(world)).equals([])
+
+
+def _granted_words(world: _World) -> list[records.Word]:
+    read = instance(reader.read(world.root, "mtools", 64), reader.Listed)
+    found = [mark.record for mark in read.marks if isinstance(mark, reader.Mark)]
+    return [m for m in found if isinstance(m, records.Word)]
+
+
+def test_grant_writes_a_word_whose_tree_and_base_are_read_from_git(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W4571: every guard clear writes the word, answered as granted, exit 0, with git's values."""
+    world = _world(tmp_path, with_word=False)
+    That(_main(_grant_argv(world, "pre_gate", "gate"), world)).equals(0)
+    granted = _answer(capsys)["granted"]
+    holds(isinstance(granted, str) and len(granted) == len(world.base), "a full commit id")
+    tree = _git(world.root / "mtools", "rev-parse", "refs/heads/main^{tree}")
+    [word] = _granted_words(world)
+    That(word.tree).equals(tree)
+    That(word.base).equals(world.base)
+    That(word.holder).equals("mtools")
+    That(word.card).equals("W4571")
+    That(tuple(word.entries)).equals((records.Entry("W4571", world.base),))
+    That(tuple(word.runs)).equals(("pre_gate", "gate"))
+
+
+def test_a_word_granted_by_the_verb_admits_a_start_of_the_same_submit(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W4571: grant then start over the same ref and entries reads the word back and starts."""
+    world = _world(tmp_path, with_word=False)
+    That(_main(_grant_argv(world, "pre_gate", "gate"), world)).equals(0)
+    capsys.readouterr()
+    ask = [
+        *_start_argv(world)[:-4],
+        "--entry",
+        f"W4571={world.base}",
+        "--policy",
+        str(world.policy),
+    ]
+    That(_main(ask, world)).equals(0)
+    started = cast("dict[str, dict[str, object]]", _answer(capsys))["started"]
+    That(started["run"]).equals("pre_gate")
+    That(started["word"]).equals(_granted_commit(world))
+
+
+def _granted_commit(world: _World) -> str:
+    read = instance(reader.read(world.root, "mtools", 64), reader.Listed)
+    commits = [
+        mark.commit
+        for mark in read.marks
+        if isinstance(mark, reader.Mark) and isinstance(mark.record, records.Word)
+    ]
+    return commits[0]
+
+
+def test_a_guard_that_is_not_clear_refuses_the_grant_and_writes_no_word(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W4571: a p99 at the policy limit refuses naming the guard; nothing is written."""
+    world = _world(tmp_path, with_word=False)
+    That(_main(_grant_argv(world, "gate"), world, _LIMIT)).equals(_REFUSED)
+    refused = _refusal(capsys)
+    That(refused["field"]).equals("guard kine_p99")
+    holds(
+        isinstance(reader.read(world.root, "mtools", 64), reader.NoMarks),
+        "no marks ref after a held guard",
+    )
+
+
+def test_a_grant_that_cannot_read_git_or_the_policy_or_the_record_is_a_refusal(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W4571: a ref with no tree, a missing policy and a bad run name refuse and write nothing."""
+    world = _world(tmp_path, with_word=False)
+    That(_main(_grant_argv(world, "gate", ref="refs/heads/nothing"), world)).equals(_REFUSED)
+    Having(_refusal(capsys)["why"]).contains("has no tree to read")
+    That(_main(_grant_argv(world, "bad\nname"), world)).equals(_REFUSED)
+    That(_refusal(capsys)["field"]).equals("word")
+    world.policy.unlink()
+    That(_main(_grant_argv(world, "gate"), world)).equals(_REFUSED)
+    That(_refusal(capsys)["field"]).equals("policy")
+    holds(
+        isinstance(reader.read(world.root, "mtools", 64), reader.NoMarks),
+        "no marks ref after refusals",
+    )
+
+
+def _host_that_cannot_move_a_ref(argv: Sequence[str], input_text: str) -> Completed:
+    if "update-ref" in argv:
+        return Completed(list(argv), 1, "", "fatal: cannot lock ref")
+    return _host(argv, input_text)
+
+
+def test_a_word_the_writer_cannot_land_is_a_refusal_naming_the_step(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W4571: when the ref cannot move the answer is a refusal naming word and the git step."""
+    world = _world(tmp_path, with_word=False)
+    fetch = _fetcher(_LOW)
+    That(
+        cli.main(_grant_argv(world, "gate"), world.env, fetch, _host_that_cannot_move_a_ref)
+    ).equals(_REFUSED)
+    refused = _refusal(capsys)
+    That(refused["field"]).equals("word")
+    Having(refused["why"]).contains("update-ref")
+
+
+def test_a_grant_names_every_missing_flag_and_keeps_runs_in_order() -> None:
+    """W4571: the message lists each missing flag; repeated runs and entries keep their order."""
+    parsed = cli.parse_grant(["--root", "r"])
+    Having(instance(parsed, str)).contains("--repo, --card, --ref, --commit, --entry, --run")
+    line = "--root r --repo a --card W9 --ref c --commit d --entry W1=x --entry W2=y"
+    ok = instance(cli.parse_grant(_words(f"{line} --run pre_gate --run gate")), cli.GrantArgs)
+    That(ok.runs).equals(("pre_gate", "gate"))
+    That([e.card for e in ok.entries]).equals(["W1", "W2"])
+    That(ok.card).equals("W9")
+    That(ok.policy).equals("")
 
 
 def test_a_start_names_every_missing_flag() -> None:

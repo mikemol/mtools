@@ -5,9 +5,10 @@
 from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
+from typing import cast
 
 import pytest
-from mikemol.expect import Having, That, instance
+from mikemol.expect import Having, That, holds, instance
 from mikemol.procrun.proc import Completed, capture
 
 from mikemol.marks import records, writer
@@ -127,6 +128,50 @@ def _bytes_under(where: Path) -> dict[str, bytes]:
         for path in sorted(where.rglob("*"))
         if path.is_file()
     }
+
+
+def _unreadable() -> list[tuple[str, records.Record]]:
+    # One record of every kind that the reader would refuse, each naming the field that breaks it.
+    word = _word()
+    broken = tuple(records.Guard(name, "one\ntwo") for name in records.GUARDS)
+    return [
+        ("ruling", _ruling(text="one\ntwo")),
+        ("review", replace(_review(), findings=(records.Finding(1, "one\ntwo"),))),
+        ("word entry", replace(word, entries=(records.Entry("W2965", "abc"),))),
+        ("word guard", replace(word, guards=broken)),
+        ("run mark", records.RunMark("mtools", _SHA, "one\ntwo", (_SHA,), "started")),
+    ]
+
+
+def test_a_record_the_reader_would_refuse_is_not_written_whatever_its_kind(
+    tmp_path: Path,
+) -> None:
+    """W4571: a newline in a free-text field or a guard reading, or a short sha, is not written."""
+    where = _repo(tmp_path, "mtools")
+    before = _refs(where)
+    for kind, record in _unreadable():
+        refused = instance(writer.write(tmp_path, record), writer.NotWritten)
+        holds("would not read back" in refused.why, f"{kind}: {refused.why}")
+    That(_refs(where)).equals(before)
+    That(_git(where, "for-each-ref", "refs/host")).equals("")
+
+
+def test_a_refusal_names_the_field_the_reader_names(tmp_path: Path) -> None:
+    """W4571: the word's guard reading is named by its place, as the parser words it."""
+    _repo(tmp_path, "mtools")
+    broken = tuple(records.Guard(name, "one\ntwo") for name in records.GUARDS)
+    refused = instance(writer.write(tmp_path, replace(_word(), guards=broken)), writer.NotWritten)
+    Having(refused.why).contains("guard")
+
+
+def test_a_record_that_would_read_back_as_another_is_not_written(tmp_path: Path) -> None:
+    """W4571: a submit given as a list renders as a tuple's text and reads back unequal."""
+    where = _repo(tmp_path, "mtools")
+    listed = cast("tuple[str, ...]", [_SHA])
+    record = records.RunMark("mtools", _SHA, "pre_gate", listed, "started")
+    refused = instance(writer.write(tmp_path, record), writer.NotWritten)
+    Having(refused.why).contains("another record")
+    That(_git(where, "for-each-ref", "refs/host")).equals("")
 
 
 def test_a_record_is_committed_as_one_file_whose_bytes_are_its_canonical_text(

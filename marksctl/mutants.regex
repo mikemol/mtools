@@ -11,15 +11,15 @@ src/mikemol/marksctl/cli.py|a-missing-entry-is-not-named|    unfilled = \[name f
 src/mikemol/marksctl/cli.py|a-missing-flag-is-not-named|    absent = \[name for name in required if name not in got\.single\]|    absent = []|def=_missing
 src/mikemol/marksctl/cli.py|an-entry-with-no-sha-is-kept|sep and card and sha|sep and card|def=_entry
 src/mikemol/marksctl/cli.py|an-entry-with-no-card-is-kept|sep and card and sha|sep and sha|def=_entry
-src/mikemol/marksctl/cli.py|a-bad-entry-is-dropped-quietly|        if isinstance\(entry, Malformed\):|        if False:|def=parse_start
-src/mikemol/marksctl/cli.py|a-bad-entry-is-not-named|\{entry\.text!r\}|{entry.text}|def=parse_start
+src/mikemol/marksctl/cli.py|a-bad-entry-is-dropped-quietly|        if isinstance\(entry, Malformed\):|        if False:|def=_entries
+src/mikemol/marksctl/cli.py|a-bad-entry-is-not-named|\{entry\.text!r\}|{entry.text}|def=_entries
 src/mikemol/marksctl/cli.py|a-missing-policy-file-is-read-as-empty|    if not path\.is_file\(\):|    if False:|def=tools_of
 src/mikemol/marksctl/cli.py|any-row-is-taken-for-the-kine-row|spec\.row\.name == KINE|True|def=tools_of
 src/mikemol/marksctl/cli.py|the-limit-is-typed-not-read|read, spec\.row\.above\)|read, 4.0)|def=tools_of
 src/mikemol/marksctl/cli.py|the-policy-flag-is-ignored|policy_path\(flag or None, environ\)|policy_path(None, environ)|def=tools_of
-src/mikemol/marksctl/cli.py|a-ref-with-no-tree-is-read|    if tree\.returncode != 0 or not tree\.stdout\.strip\(\):|    if False:|def=_read_submit
-src/mikemol/marksctl/cli.py|an-origin-with-no-main-is-read|    if origin\.returncode != 0 or not words:|    if False:|def=_read_submit
-src/mikemol/marksctl/cli.py|the-base-is-not-the-origin-sha|lease\.Submit\(args\.repo, words\[0\]|lease.Submit(args.repo, words[-1]|def=_read_submit
+src/mikemol/marksctl/cli.py|a-ref-with-no-tree-is-read|    if tree\.returncode != 0 or not tree\.stdout\.strip\(\):|    if False:|def=_read_tip
+src/mikemol/marksctl/cli.py|an-origin-with-no-main-is-read|    if origin\.returncode != 0 or not words:|    if False:|def=_read_tip
+src/mikemol/marksctl/cli.py|the-base-is-not-the-origin-sha|return Tip\(tree\.stdout\.strip\(\), words\[0\]\)|return Tip(tree.stdout.strip(), words[-1])|def=_read_tip
 src/mikemol/marksctl/cli.py|a-refused-policy-is-started-anyway|    if isinstance\(tools, lease\.Refused\):|    if False:|def=_start
 src/mikemol/marksctl/cli.py|a-refused-submit-is-started-anyway|    if isinstance\(asked, lease\.Refused\):|    if False:|def=_start
 src/mikemol/marksctl/cli.py|a-refused-start-is-reported-as-started|    if isinstance\(started, lease\.Refused\):|    if False:|def=_start
@@ -29,3 +29,9 @@ src/mikemol/marksctl/cli.py|a-refusal-exits-zero|    return EXIT_REFUSED|    ret
 src/mikemol/marksctl/cli.py|a-bad-command-line-exits-zero|    return EXIT_USAGE|    return EXIT_OK|def=main
 src/mikemol/marksctl/cli.py|the-start-verb-is-unknown|    if verb == "start":|    if False:|def=main
 src/mikemol/marksctl/cli.py|the-finish-verb-is-unknown|    if verb == "finish":|    if False:|def=main
+src/mikemol/marksctl/cli.py|the-grant-verb-is-unknown|    if verb == "grant":|    if False:|def=main
+src/mikemol/marksctl/cli.py|the-runs-are-read-from-the-entries|tuple\(got\.many\["--run"\]\)|tuple(got.many["--entry"])|def=parse_grant
+src/mikemol/marksctl/cli.py|the-holder-is-typed-not-read|tip\.tree, args\.repo, tip\.base|tip.tree, "host", tip.base|def=_grant
+src/mikemol/marksctl/cli.py|a-held-guard-is-reported-as-granted|    if isinstance\(granted, guards\.Held\):|    if False:|def=_grant
+src/mikemol/marksctl/cli.py|a-held-guard-is-not-named|f"guard \{granted\.name\}"|"guard"|def=_grant
+src/mikemol/marksctl/cli.py|an-unwritten-word-is-reported-as-granted|    if isinstance\(granted, NotWritten\):|    if False:|def=_grant

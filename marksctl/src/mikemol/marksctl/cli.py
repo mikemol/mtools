@@ -5,13 +5,19 @@
     mikemol-marksctl start  --root DIR --repo NAME --run NAME --ref REF --commit PATH
                             --entry CARD=SHA [--entry CARD=SHA ...] [--policy FILE]
     mikemol-marksctl finish --root DIR --repo NAME --run NAME --word SHA --status passed|failed
+    mikemol-marksctl grant  --root DIR --repo NAME --card CARD --ref REF --commit PATH
+                            --entry CARD=SHA [--entry CARD=SHA ...] --run NAME [--run NAME ...]
+                            [--policy FILE]
 
 ⚑⚑ THE SUBMIT'S OWN VALUES ARE READ, NOT TYPED (host ruling 2026-12-25). The caller names the repo,
 the ref and the entries it parsed from the stack file; `start` reads the tree of the ref from git
 and the base from `ls-remote origin refs/heads/main` itself, and takes the holder from the
 repository's directory name, so no caller can hand in a tree, a base or a holder git did not show.
 `finish` types no commits at all: it reads them from the run's own `started` mark (host review,
-2026-12-25).
+2026-12-25). `grant` reads the same two from git and takes the holder the same way, and it types no
+guard reading: `mikemol.marks.grant` takes the five guards itself, and a guard that is not clear
+writes no word and is answered as a refusal naming `guard <name>`; a word the reader would not read
+back is refused by the writer and answered as a refusal naming `word`.
 
 ⚑ THE ANSWER IS ONE JSON LINE AND AN EXIT CODE. `start` prints `{"started": {...}}` and exits 0, or
 `{"refused": {"field": ..., "why": ...}}` and exits 3; `finish` prints `{"written": COMMIT}` and
@@ -34,9 +40,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from mikemol.fence import guard_cli, policy, reading
-from mikemol.marks import guards, lease, submit
+from mikemol.marks import grant, guards, lease, submit
+from mikemol.marks.grant import Draft
 from mikemol.marks.records import Entry
-from mikemol.marks.writer import Run, default_run
+from mikemol.marks.writer import NotWritten, Run, default_run
 
 KINE = "kine-latency"
 EXIT_OK = 0
@@ -48,6 +55,9 @@ START_REQUIRED = ("--root", "--repo", "--run", "--ref", "--commit")
 START_FLAGS = (*START_REQUIRED, "--policy")
 START_REPEATED = ("--entry",)
 FINISH_FLAGS = ("--root", "--repo", "--run", "--word", "--status")
+GRANT_REQUIRED = ("--root", "--repo", "--card", "--ref", "--commit")
+GRANT_FLAGS = (*GRANT_REQUIRED, "--policy")
+GRANT_REPEATED = ("--entry", "--run")
 
 
 @dataclass(frozen=True)
@@ -92,6 +102,32 @@ class FinishArgs:
     run: str
     word: str
     status: str
+
+
+@dataclass(frozen=True)
+class GrantArgs:
+    """The command line of `grant`.
+
+    Attributes:
+        root: the directory holding the repositories.
+        repo: the repository the word is granted to, by directory name.
+        card: the card the stack lands.
+        ref: the ref the stack's tip is read from.
+        commit: the commit tool to ask for `--in-gate --json`.
+        entries: the stack's entries as card and full sha, oldest first.
+        runs: the runs the word admits, in order.
+        policy: the guard policy file, or the empty string for the host default.
+
+    """
+
+    root: Path
+    repo: str
+    card: str
+    ref: str
+    commit: str
+    entries: tuple[Entry, ...]
+    runs: tuple[str, ...]
+    policy: str
 
 
 @dataclass(frozen=True)
@@ -152,6 +188,15 @@ def _entry(text: str) -> Entry | Malformed:
     return Entry(card, sha) if sep and card and sha else Malformed(text)
 
 
+def _entries(texts: Sequence[str]) -> tuple[Entry, ...] | str:
+    # Every value is CARD=SHA, or the message names the first that is not.
+    parsed = [_entry(text) for text in texts]
+    for entry in parsed:
+        if isinstance(entry, Malformed):
+            return f"--entry is CARD=SHA, not {entry.text!r}"
+    return tuple(entry for entry in parsed if isinstance(entry, Entry))
+
+
 def parse_start(rest: Sequence[str]) -> StartArgs | str:
     """Read the command line of `start`.
 
@@ -165,11 +210,9 @@ def parse_start(rest: Sequence[str]) -> StartArgs | str:
     lacking = _missing(got, START_REQUIRED, START_REPEATED)
     if lacking:
         return f"start needs {lacking}"
-    entries = [_entry(text) for text in got.many["--entry"]]
-    for entry in entries:
-        if isinstance(entry, Malformed):
-            return f"--entry is CARD=SHA, not {entry.text!r}"
-    found = tuple(entry for entry in entries if isinstance(entry, Entry))
+    found = _entries(got.many["--entry"])
+    if isinstance(found, str):
+        return found
     seen = got.single
     return StartArgs(
         Path(seen["--root"]),
@@ -205,6 +248,35 @@ def parse_finish(rest: Sequence[str]) -> FinishArgs | str:
     )
 
 
+def parse_grant(rest: Sequence[str]) -> GrantArgs | str:
+    """Read the command line of `grant`.
+
+    Returns:
+        the arguments, or the message naming what is wrong.
+
+    """
+    got = options(rest, GRANT_FLAGS, GRANT_REPEATED)
+    if isinstance(got, str):
+        return got
+    lacking = _missing(got, GRANT_REQUIRED, GRANT_REPEATED)
+    if lacking:
+        return f"grant needs {lacking}"
+    found = _entries(got.many["--entry"])
+    if isinstance(found, str):
+        return found
+    seen = got.single
+    return GrantArgs(
+        Path(seen["--root"]),
+        seen["--repo"],
+        seen["--card"],
+        seen["--ref"],
+        seen["--commit"],
+        found,
+        tuple(got.many["--run"]),
+        seen.get("--policy", ""),
+    )
+
+
 def tools_of(
     commit: str, flag: str, environ: Mapping[str, str], fetcher: reading.Fetch
 ) -> guards.Tools | lease.Refused:
@@ -230,17 +302,38 @@ def tools_of(
     return guards.Tools(commit, read, spec.row.above)
 
 
-def _read_submit(args: StartArgs, run: Run) -> lease.Submit | lease.Refused:
+@dataclass(frozen=True)
+class Tip:
+    """What git shows of a ref and of origin main.
+
+    Attributes:
+        tree: the ref's tree, in full.
+        base: the commit origin main points at, in full.
+
+    """
+
+    tree: str
+    base: str
+
+
+def _read_tip(root: Path, repo: str, ref: str, run: Run) -> Tip | lease.Refused:
     # The tree and the base are read from git here, never taken from the caller.
-    git = ["git", "-C", str(args.root / args.repo)]
-    tree = run([*git, "rev-parse", "--verify", "--quiet", f"{args.ref}^{{tree}}"], "")
+    git = ["git", "-C", str(root / repo)]
+    tree = run([*git, "rev-parse", "--verify", "--quiet", f"{ref}^{{tree}}"], "")
     if tree.returncode != 0 or not tree.stdout.strip():
-        return lease.Refused("submit", f"{args.ref} has no tree to read")
+        return lease.Refused("submit", f"{ref} has no tree to read")
     origin = run([*git, "ls-remote", "origin", MAIN], "")
     words = origin.stdout.split()
     if origin.returncode != 0 or not words:
         return lease.Refused("submit", "origin main could not be read")
-    return lease.Submit(args.repo, words[0], args.ref, tree.stdout.strip(), args.entries)
+    return Tip(tree.stdout.strip(), words[0])
+
+
+def _read_submit(args: StartArgs, run: Run) -> lease.Submit | lease.Refused:
+    tip = _read_tip(args.root, args.repo, args.ref, run)
+    if isinstance(tip, lease.Refused):
+        return tip
+    return lease.Submit(args.repo, tip.base, args.ref, tip.tree, args.entries)
 
 
 def _say(body: Mapping[str, object]) -> None:
@@ -284,6 +377,25 @@ def _finish(args: FinishArgs, run: Run) -> int:
     return EXIT_OK
 
 
+def _grant(args: GrantArgs, environ: Mapping[str, str], fetcher: reading.Fetch, run: Run) -> int:
+    tools = tools_of(args.commit, args.policy, environ, fetcher)
+    if isinstance(tools, lease.Refused):
+        return _refuse(tools)
+    tip = _read_tip(args.root, args.repo, args.ref, run)
+    if isinstance(tip, lease.Refused):
+        return _refuse(tip)
+    draft = Draft(
+        args.repo, args.card, args.ref, tip.tree, args.repo, tip.base, args.entries, args.runs
+    )
+    granted = grant.grant(args.root, draft, tools, run)
+    if isinstance(granted, guards.Held):
+        return _refuse(lease.Refused(f"guard {granted.name}", granted.why))
+    if isinstance(granted, NotWritten):
+        return _refuse(lease.Refused("word", granted.why))
+    _say({"granted": granted.commit})
+    return EXIT_OK
+
+
 def main(
     argv: Sequence[str] | None = None,
     environ: Mapping[str, str] | None = None,
@@ -299,7 +411,7 @@ def main(
     args = list(sys.argv[1:] if argv is None else argv)
     env = os.environ if environ is None else environ
     verb, rest = (args[0], args[1:]) if args else ("", [])
-    problem = f"the verbs are start and finish, not {verb!r}"
+    problem = f"the verbs are start, finish and grant, not {verb!r}"
     if verb == "start":
         parsed = parse_start(rest)
         if not isinstance(parsed, str):
@@ -310,5 +422,10 @@ def main(
         if not isinstance(done, str):
             return _finish(done, run)
         problem = done
+    if verb == "grant":
+        asked = parse_grant(rest)
+        if not isinstance(asked, str):
+            return _grant(asked, env, fetcher, run)
+        problem = asked
     sys.stderr.write(f"mikemol-marksctl: {problem}\n")
     return EXIT_USAGE

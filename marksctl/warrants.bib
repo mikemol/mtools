@@ -83,3 +83,46 @@
   claim  = {W4573: the message lists each missing required flag and the missing entry together.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_start_names_every_missing_flag},
 }
+
+@misc{marksctl-cli-grant-writes-a-word-whose-tree-and-base-are-read-from-git,
+  section = {cli},
+  title  = {W4571: every guard clear writes the word, answered as granted, exit 0, with git's values},
+  claim  = {W4571: every guard clear writes the word, answered as granted, exit 0, with git's
+            values.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_grant_writes_a_word_whose_tree_and_base_are_read_from_git},
+}
+
+@misc{marksctl-cli-word-granted-by-the-verb-admits-a-start-of-the-same-submit,
+  section = {cli},
+  title  = {W4571: grant then start over the same ref and entries reads the word back and starts},
+  claim  = {W4571: grant then start over the same ref and entries reads the word back and starts.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_word_granted_by_the_verb_admits_a_start_of_the_same_submit},
+}
+
+@misc{marksctl-cli-guard-that-is-not-clear-refuses-the-grant-and-writes-no-word,
+  section = {cli},
+  title  = {W4571: a p99 at the policy limit refuses naming the guard; nothing is written},
+  claim  = {W4571: a p99 at the policy limit refuses naming the guard; nothing is written.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_guard_that_is_not_clear_refuses_the_grant_and_writes_no_word},
+}
+
+@misc{marksctl-cli-grant-that-cannot-read-git-or-the-policy-or-the-record-is-a-refusal,
+  section = {cli},
+  title  = {W4571: a ref with no tree, a missing policy and a bad run name refuse and write nothing},
+  claim  = {W4571: a ref with no tree, a missing policy and a bad run name refuse and write nothing.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_grant_that_cannot_read_git_or_the_policy_or_the_record_is_a_refusal},
+}
+
+@misc{marksctl-cli-word-the-writer-cannot-land-is-a-refusal-naming-the-step,
+  section = {cli},
+  title  = {W4571: when the ref cannot move the answer is a refusal naming word and the git step},
+  claim  = {W4571: when the ref cannot move the answer is a refusal naming word and the git step.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_word_the_writer_cannot_land_is_a_refusal_naming_the_step},
+}
+
+@misc{marksctl-cli-grant-names-every-missing-flag-and-keeps-runs-in-order,
+  section = {cli},
+  title  = {W4571: the message lists each missing flag; repeated runs and entries keep their order},
+  claim  = {W4571: the message lists each missing flag; repeated runs and entries keep their order.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_cli.py -k test_a_grant_names_every_missing_flag_and_keeps_runs_in_order},
+}

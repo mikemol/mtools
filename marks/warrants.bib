@@ -968,3 +968,25 @@
             ignored.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_the_latest_mark_of_a_run_is_its_newest_or_unmarked_and_another_word_does_not_count},
 }
+
+@misc{marks-writer-record-the-reader-would-refuse-is-not-written-whatever-its-kind,
+  section = {writer},
+  title  = {W4571: a newline in a free-text field or a guard reading, or a short sha, is not written},
+  claim  = {W4571: a newline in a free-text field or a guard reading, or a short sha, is not
+            written.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_record_the_reader_would_refuse_is_not_written_whatever_its_kind},
+}
+
+@misc{marks-writer-refusal-names-the-field-the-reader-names,
+  section = {writer},
+  title  = {W4571: the word's guard reading is named by its place, as the parser words it},
+  claim  = {W4571: the word's guard reading is named by its place, as the parser words it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_refusal_names_the_field_the_reader_names},
+}
+
+@misc{marks-writer-record-that-would-read-back-as-another-is-not-written,
+  section = {writer},
+  title  = {W4571: a submit given as a list renders as a tuple's text and reads back unequal},
+  claim  = {W4571: a submit given as a list renders as a tuple's text and reads back unequal.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_record_that_would_read_back_as_another_is_not_written},
+}
