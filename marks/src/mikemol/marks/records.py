@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Mike Mol
-"""One typed record for each host mark: a review, a slot word or a ruling (W4383, github:W454).
+"""One typed record for each host mark: a review, a slot word, a ruling or a run (W4383, W4563).
 
 ⚑⚑ A MARK IS A RECORD, NOT CHAT PROSE. A verdict, a ruling or a gate slot word that lives in a
 message is read by a model and judged by a classifier; the same fact as a record is read by a
@@ -8,11 +8,19 @@ program and checked by one. This module is the ONE PLACE the record's shape is s
 writer builds a `Record`, the reader and the watchdog parse one, and no other module spells a
 field name.
 
-⚑ THREE VARIANTS, EACH WITH ITS OWN FIELDS, NEVER A MAYBE. A `Review` carries the commit it
+⚑ FOUR VARIANTS, EACH WITH ITS OWN FIELDS, NEVER A MAYBE. A `Review` carries the commit it
 judged, a verdict and numbered findings; a `Word` is the slot word, the lease a submit is checked
 against: the stack's entries, the runs it admits in order, and the guard readings taken when it
-was granted; a `Ruling` carries the ruled text. No field is optional: a record that lacks one is
-not that record, and `parse` says which.
+was granted; a `Ruling` carries the ruled text; a `RunMark` states that one run of a word started,
+passed or failed. No field is optional: a record that lacks one is not that record, and `parse`
+says which.
+
+⚑ A RUN IS ONE KIND WITH A CLOSED STATUS, NOT A SPENT MARK AND A CLOSING MARK (host ruling
+2026-12-25, W4563). The submit writes `started` at the START of a run, before any bazel; the lander
+writes `passed` or `failed` when it ends, a newer mark of the same word and run. The newest mark
+per word and run is that run's state, so one lookup says whether a run may start (none exists) and
+whether the next run of the word is admitted (the previous run's newest mark is `passed`). A crash
+after `started` leaves `started`, which wastes the word: the safe side.
 
 ⚑ THE ANSWER OF `parse` IS A `Record` OR A `Refused`, and a `Refused` names the field. The text it
 reads is JSON read once into `Json`, and every check after is a narrowing, so no value is typed
@@ -47,7 +55,13 @@ REVIEW = "REVIEW"
 REVIEWED = "REVIEWED"
 WORD = "WORD"
 RULING = "RULING"
-KINDS = (REVIEW, REVIEWED, WORD, RULING)
+RUN = "RUN"
+KINDS = (REVIEW, REVIEWED, WORD, RULING, RUN)
+
+STARTED = "started"
+PASSED = "passed"
+FAILED = "failed"
+STATUSES = (STARTED, PASSED, FAILED)
 
 APPROVED = "PASS"
 REVISE = "REVISE"
@@ -236,7 +250,27 @@ class Ruling:
     text: str
 
 
-type Record = Review | Reviewed | Word | Ruling
+@dataclass(frozen=True)
+class RunMark:
+    """One run of one slot word, started, passed or failed.
+
+    Attributes:
+        repo: the repository the word was granted to, by directory name.
+        word: the commit of the WORD mark whose run this is, in full.
+        run: the run's name, one of the word's `runs`.
+        submit: the commits the submit had when the run began, oldest first; at least one.
+        status: `started`, `passed` or `failed`.
+
+    """
+
+    repo: str
+    word: str
+    run: str
+    submit: tuple[str, ...]
+    status: str
+
+
+type Record = Review | Reviewed | Word | Ruling | RunMark
 
 
 @dataclass(frozen=True)
@@ -464,6 +498,32 @@ def _ruling(doc: dict[str, Json]) -> Ruling:
     )
 
 
+def _submitted(doc: dict[str, Json]) -> tuple[str, ...]:
+    items = _listed(doc, "submit")
+    if not items:
+        _bad("submit is empty; a run began over at least one commit")
+    found: list[str] = []
+    for place, item in enumerate(items, start=1):
+        if not isinstance(item, str) or _HEX.fullmatch(item) is None:
+            _bad(f"submit {place} is {item!r}, not a full 40-digit lowercase hex id")
+        found.append(item)
+    return tuple(found)
+
+
+def _runmark(doc: dict[str, Json]) -> RunMark:
+    _closed(doc, ("repo", "word", "run", "submit", "status"))
+    status = _text(doc, "status")
+    if status not in STATUSES:
+        _bad(f"status is {status!r}, not one of {', '.join(STATUSES)}")
+    return RunMark(
+        repo=_shaped(doc, "repo", _REPO, "one directory name"),
+        word=_full(doc, "word"),
+        run=_text(doc, "run"),
+        submit=_submitted(doc),
+        status=status,
+    )
+
+
 def _object(text: str) -> dict[str, Json]:
     try:
         doc: Json = json.loads(text)
@@ -484,6 +544,8 @@ def _record(doc: dict[str, Json]) -> Record:
         return _word(doc)
     if kind == RULING:
         return _ruling(doc)
+    if kind == RUN:
+        return _runmark(doc)
     return _bad(f"kind is {kind!r}, not one of {', '.join(KINDS)}")
 
 
@@ -511,8 +573,8 @@ def parse(text: str) -> Record | Refused:
     """Read one record from its text.
 
     Returns:
-        the `Review`, `Word` or `Ruling` the text states, or a `Refused` naming the first field
-        that is missing, malformed, unknown or against a rule.
+        the `Review`, `Word`, `Ruling` or `RunMark` the text states, or a `Refused` naming the first
+        field that is missing, malformed, unknown or against a rule.
 
     """
     try:
@@ -566,6 +628,16 @@ def _fields(record: Record) -> dict[str, Json]:
             }
         case Ruling():
             return {"kind": RULING, "repo": record.repo, "card": record.card, "text": record.text}
+        case RunMark():
+            began: list[Json] = [*record.submit]
+            return {
+                "kind": RUN,
+                "repo": record.repo,
+                "word": record.word,
+                "run": record.run,
+                "submit": began,
+                "status": record.status,
+            }
 
 
 def render(record: Record) -> str:

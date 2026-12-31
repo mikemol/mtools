@@ -3,6 +3,7 @@
 """The marks writer: one record, one commit on the addressed repo's marks ref, nothing else."""
 
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -166,6 +167,19 @@ def test_a_reviewed_is_committed_under_its_own_kind_and_the_card_it_reviews(tmp_
     That(_git(mtools, "cat-file", "-p", f"{written.ref}:record.json")).equals(
         records.render(_reviewed())
     )
+
+
+def test_a_run_mark_is_committed_with_its_run_and_status_in_the_subject(tmp_path: Path) -> None:
+    """W4563: a run is a record like the others, and its commit names the run and its status."""
+    mtools = _repo(tmp_path, "mtools")
+    started = records.RunMark("mtools", _SHA, "gate", (_BASE, _SHA), "started")
+    passed = replace(started, status="passed")
+    instance(writer.write(tmp_path, started), writer.Written)
+    last = instance(writer.write(tmp_path, passed), writer.Written)
+    That(_git(mtools, "log", "--format=%s", last.ref).splitlines()).equals(
+        ["RUN mtools gate passed", "RUN mtools gate started"]
+    )
+    That(_git(mtools, "cat-file", "-p", f"{last.ref}:record.json")).equals(records.render(passed))
 
 
 def test_a_record_goes_into_the_repository_it_names_and_no_other(tmp_path: Path) -> None:

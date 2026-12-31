@@ -663,3 +663,39 @@
   claim  = {W4562: the check reads, so answering twice for one word is what the spent mark will end.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_checking_a_lease_changes_no_ref},
 }
+
+@misc{marks-records-run-mark-parses-into-its-fields-and-renders-back-to-the-same-record,
+  section = {records},
+  title  = {W4563: a run states its word, name, commits and status, and render then parse is identity},
+  claim  = {W4563: a run states its word, name, commits and status, and render then parse is
+            identity.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_run_mark_parses_into_its_fields_and_renders_back_to_the_same_record},
+}
+
+@misc{marks-records-run-status-is-one-of-three-and-nothing-else,
+  section = {records},
+  title  = {W4563: started, passed and failed are the states; a fourth word is a refusal naming it},
+  claim  = {W4563: started, passed and failed are the states; a fourth word is a refusal naming it.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_run_status_is_one_of_three_and_nothing_else},
+}
+
+@misc{marks-records-run-over-no-commit-or-a-short-one-is-refused,
+  section = {records},
+  title  = {W4563: the commits a run began over are full ids, and at least one},
+  claim  = {W4563: the commits a run began over are full ids, and at least one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_run_over_no_commit_or_a_short_one_is_refused},
+}
+
+@misc{marks-records-run-mark-with-an-unknown-field-or-a-missing-one-is-refused,
+  section = {records},
+  title  = {W4563: the run record is closed, so a stray field or a lacking one is named},
+  claim  = {W4563: the run record is closed, so a stray field or a lacking one is named.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_run_mark_with_an_unknown_field_or_a_missing_one_is_refused},
+}
+
+@misc{marks-writer-run-mark-is-committed-with-its-run-and-status-in-the-subject,
+  section = {writer},
+  title  = {W4563: a run is a record like the others, and its commit names the run and its status},
+  claim  = {W4563: a run is a record like the others, and its commit names the run and its status.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_run_mark_is_committed_with_its_run_and_status_in_the_subject},
+}

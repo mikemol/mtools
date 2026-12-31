@@ -69,8 +69,53 @@ def _ruling(**changed: object) -> dict[str, object]:
     return {**fields, **changed}
 
 
+def _run(**changed: object) -> dict[str, object]:
+    fields: dict[str, object] = {
+        "kind": "RUN",
+        "repo": "mtools",
+        "word": _SHA,
+        "run": "gate",
+        "submit": [_BASE, _SHA],
+        "status": "started",
+    }
+    return {**fields, **changed}
+
+
 def _refused(doc: dict[str, object]) -> str:
     return instance(records.parse(json.dumps(doc)), records.Refused).why
+
+
+def test_a_run_mark_parses_into_its_fields_and_renders_back_to_the_same_record() -> None:
+    """W4563: a run states its word, name, commits and status, and render then parse is identity."""
+    read = instance(records.parse(json.dumps(_run())), records.RunMark)
+    That(read.word).equals(_SHA)
+    That(read.run).equals("gate")
+    That(read.submit).equals((_BASE, _SHA))
+    That(read.status).equals("started")
+    That(records.parse(records.render(read))).equals(read)
+
+
+def test_a_run_status_is_one_of_three_and_nothing_else() -> None:
+    """W4563: started, passed and failed are the states; a fourth word is a refusal naming it."""
+    for status in ("started", "passed", "failed"):
+        instance(records.parse(json.dumps(_run(status=status))), records.RunMark)
+    Having(_refused(_run(status="running"))).contains("status is 'running'")
+    Having(_refused(_run(status=""))).contains("status is blank")
+
+
+def test_a_run_over_no_commit_or_a_short_one_is_refused() -> None:
+    """W4563: the commits a run began over are full ids, and at least one."""
+    Having(_refused(_run(submit=[]))).contains("submit is empty")
+    Having(_refused(_run(submit=["abc"]))).contains("submit 1 is 'abc'")
+    Having(_refused(_run(submit=[_SHA, 7]))).contains("submit 2 is 7")
+    Having(_refused(_run(word="abc"))).contains("word is 'abc'")
+
+
+def test_a_run_mark_with_an_unknown_field_or_a_missing_one_is_refused() -> None:
+    """W4563: the run record is closed, so a stray field or a lacking one is named."""
+    Having(_refused(_run(extra="x"))).contains("unknown fields: extra")
+    without = {key: value for key, value in _run().items() if key != "run"}
+    Having(_refused(without)).contains("run is missing")
 
 
 def test_a_review_parses_into_its_fields_and_renders_back_to_the_same_record() -> None:

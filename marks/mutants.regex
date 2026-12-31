@@ -57,6 +57,11 @@ src/mikemol/marks/records.py|reviewed-file-not-a-relative-json-name|file=_shaped
 src/mikemol/marks/records.py|reviewed-file-digest-not-shaped|file_sha256=_shaped\(doc, "file_sha256", _SHA256, "64 lowercase hex digits"\),|file_sha256=_text(doc, "file_sha256"),|def=_reviewed
 src/mikemol/marks/records.py|reviewed-fields-not-closed|    _closed\(doc, \(\*_REVIEW_FIELDS, "retro", "file", "file_sha256"\)\)|    pass|def=_reviewed
 src/mikemol/marks/writer.py|reviewed-subject-without-its-card|f"\{REVIEWED\} \{record\.review\.repo\} \{record\.review\.card\}"|f"{REVIEWED} {record.review.repo}"|def=_subject
+src/mikemol/marks/records.py|a-run-status-outside-the-three-is-accepted|    if status not in STATUSES:|    if False:|def=_runmark
+src/mikemol/marks/records.py|a-run-word-is-not-a-full-commit-id|word=_full\(doc, "word"\)|word=_text(doc, "word")|def=_runmark
+src/mikemol/marks/records.py|a-run-over-no-commit-is-accepted|    if not items:|    if False:|def=_submitted
+src/mikemol/marks/records.py|a-run-commit-that-is-no-full-id-is-accepted|or _HEX\.fullmatch\(item\) is None|or False|def=_submitted
+src/mikemol/marks/writer.py|run-subject-without-its-status|\{record\.run\} \{record\.status\}|{record.run}|def=_subject
 src/mikemol/marks/records.py|a-repo-name-is-only-a-prefix-match|return _REPO\.fullmatch\(text\) is not None|return _REPO.match(text) is not None|def=names_a_repo
 src/mikemol/marks/records.py|a-commit-id-is-only-a-prefix-match|return _HEX\.fullmatch\(text\) is not None|return _HEX.match(text) is not None|def=names_a_commit
 src/mikemol/marks/reader.py|an-absent-ref-reads-as-a-ref-to-walk|return _Open\(top\.git, REF\) if isinstance\(tip, Tip\) else NoMarks\(REF\)|return _Open(top.git, REF)|def=_open

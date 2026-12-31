@@ -48,11 +48,13 @@ from mikemol.marks.records import (
     REVIEW,
     REVIEWED,
     RULING,
+    RUN,
     WORD,
     Record,
     Review,
     Reviewed,
     Ruling,
+    RunMark,
     Word,
     render,
 )
@@ -142,6 +144,8 @@ def _subject(record: Record) -> str:
             return f"{WORD} {record.repo} {record.card}"
         case Ruling():
             return f"{RULING} {record.repo} {record.card}"
+        case RunMark():
+            return f"{RUN} {record.repo} {record.run} {record.status}"
 
 
 def refused(step: str, done: Completed) -> NotWritten:
