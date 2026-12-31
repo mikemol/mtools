@@ -769,3 +769,88 @@
   claim  = {W4565: admit reads; the submit's write of started is what claims the run.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_lease.py -k test_admission_changes_no_ref},
 }
+
+@misc{marks-guards-every-guard-clear-takes-five-readings-in-the-order-of-guards,
+  section = {guards},
+  title  = {W4385: the readings are one per guard, in GUARDS order, and say what was read},
+  claim  = {W4385: the readings are one per guard, in GUARDS order, and say what was read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_every_guard_clear_takes_five_readings_in_the_order_of_guards},
+}
+
+@misc{marks-guards-running-bazel-holds-and-an-unreadable-pgrep-holds-too,
+  section = {guards},
+  title  = {W4385: a bazel process holds the word; a pgrep that fails reads nothing, so it holds},
+  claim  = {W4385: a bazel process holds the word; a pgrep that fails reads nothing, so it holds.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_a_running_bazel_holds_and_an_unreadable_pgrep_holds_too},
+}
+
+@misc{marks-guards-anything-in-the-gate-holds-and-an-unreadable-answer-holds-too,
+  section = {guards},
+  title  = {W4385: a non-empty list holds; a failed tool, non-JSON or a non-list is never clear},
+  claim  = {W4385: a non-empty list holds; a failed tool, non-JSON or a non-list is never clear.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_anything_in_the_gate_holds_and_an_unreadable_answer_holds_too},
+}
+
+@misc{marks-guards-root-with-no-queue-repository-holds-the-gate-guard,
+  section = {guards},
+  title  = {W4385: nothing under the root to ask is not an empty gate; it is no reading},
+  claim  = {W4385: nothing under the root to ask is not an empty gate; it is no reading.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_a_root_with_no_queue_repository_holds_the_gate_guard},
+}
+
+@misc{marks-guards-origin-main-that-moved-holds-and-a-missing-origin-holds-too,
+  section = {guards},
+  title  = {W4385: origin main must equal the base; a remote that cannot be read is no reading},
+  claim  = {W4385: origin main must equal the base; a remote that cannot be read is no reading.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_an_origin_main_that_moved_holds_and_a_missing_origin_holds_too},
+}
+
+@misc{marks-guards-ref-that-is-not-the-tip-holds-and-a-missing-ref-holds-too,
+  section = {guards},
+  title  = {W4385: the stack's ref must be exactly its tip sha, and must exist},
+  claim  = {W4385: the stack's ref must be exactly its tip sha, and must exist.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_a_ref_that_is_not_the_tip_holds_and_a_missing_ref_holds_too},
+}
+
+@misc{marks-guards-first-guard-not-clear-is-the-answer-and-later-readers-never-run,
+  section = {guards},
+  title  = {W4385: bazel before kine in GUARDS order, and the kine reader is not asked},
+  claim  = {W4385: bazel before kine in GUARDS order, and the kine reader is not asked.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_the_first_guard_not_clear_is_the_answer_and_later_readers_never_run},
+}
+
+@misc{marks-guards-grant-writes-the-word-with-the-guards-it-took-itself,
+  section = {guards},
+  title  = {W4385: the committed word carries the readings take made, in GUARDS order},
+  claim  = {W4385: the committed word carries the readings take made, in GUARDS order.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_a_grant_writes_the_word_with_the_guards_it_took_itself},
+}
+
+@misc{marks-guards-grant-with-a-guard-held-writes-nothing-and-names-the-guard,
+  section = {guards},
+  title  = {W4385: a held guard leaves no marks ref, and an empty draft is refused before any read},
+  claim  = {W4385: a held guard leaves no marks ref, and an empty draft is refused before any read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_a_grant_with_a_guard_held_writes_nothing_and_names_the_guard},
+}
+
+@misc{marks-guards-draft-has-no-field-for-guard-text,
+  section = {guards},
+  title  = {W4385: the one path that builds a word takes no guard line from the requester},
+  claim  = {W4385: the one path that builds a word takes no guard line from the requester.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_a_draft_has_no_field_for_guard_text},
+}
+
+@misc{marks-guards-bazel-pattern-matches-a-bazel-program-and-no-process-that-only-says-so,
+  section = {guards},
+  title  = {W4385: pgrep reads command lines, so a tail, a shell or an agent naming bazel is no bazel},
+  claim  = {W4385: pgrep reads command lines, so a tail, a shell or an agent naming bazel is no
+            bazel.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_the_bazel_pattern_matches_a_bazel_program_and_no_process_that_only_says_so},
+}
+
+@misc{marks-guards-kine-p99-must-be-strictly-under-the-limit-and-a-missing-sample-holds,
+  section = {guards},
+  title  = {W4385: under the limit is clear, at it and above it hold, and no sample is no reading},
+  claim  = {W4385: under the limit is clear, at it and above it hold, and no sample is no reading.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guards.py -k test_the_kine_p99_must_be_strictly_under_the_limit_and_a_missing_sample_holds},
+}

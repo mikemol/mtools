@@ -105,3 +105,20 @@ src/mikemol/marks/lease.py|a-later-run-is-admitted-before-the-previous-passed|  
 src/mikemol/marks/lease.py|a-run-the-word-does-not-name-is-admitted|    if name not in names:|    if False:|def=admit
 src/mikemol/marks/lease.py|a-cut-window-is-read-as-complete|    if isinstance\(read, reader\.Truncated\):|    if False:|def=admit
 src/mikemol/marks/lease.py|an-unreadable-window-is-read-as-no-runs|    if isinstance\(read, reader\.Unreadable |    if isinstance(read, reader.Truncated |def=admit
+src/mikemol/marks/guards.py|a-pgrep-no-match-is-not-clear|    if done\.returncode == NOT_MATCHED:|    if done.returncode != NOT_MATCHED:|def=_bazel
+src/mikemol/marks/guards.py|a-pgrep-match-is-not-held|    if done\.returncode == 0:|    if done.returncode != 0:|def=_bazel
+src/mikemol/marks/guards.py|any-directory-is-a-queue-repository|\(path / QUEUE\)\.is_file\(\)|path.is_dir()|def=_queues
+src/mikemol/marks/guards.py|a-root-with-no-queue-is-an-empty-gate|    if not where:|    if False:|def=_in_gate
+src/mikemol/marks/guards.py|a-busy-gate-is-clear|        if flying:|        if False:|def=_in_gate
+src/mikemol/marks/guards.py|a-failed-in-gate-tool-is-read|    if done\.returncode != 0:|    if False:|def=_flying
+src/mikemol/marks/guards.py|a-non-list-in-gate-is-read-as-empty|    if not isinstance\(doc, list\):|    if False:|def=_flying
+src/mikemol/marks/guards.py|the-kine-limit-itself-is-clear|    if value >= tools\.limit:|    if value > tools.limit:|def=_kine
+src/mikemol/marks/guards.py|a-missing-kine-sample-is-clear|    if value is None:|    if False:|def=_kine
+src/mikemol/marks/guards.py|origin-main-is-not-compared-with-the-base|    if words\[0\] != want\.base:|    if False:|def=_origin
+src/mikemol/marks/guards.py|an-origin-with-no-main-is-read|done\.returncode != 0 or not words|done.returncode != 0|def=_origin
+src/mikemol/marks/guards.py|the-ref-is-not-compared-with-the-tip|    if found != want\.sha:|    if False:|def=_ref
+src/mikemol/marks/guards.py|guards-are-read-out-of-order|    for name in GUARDS:|    for name in reversed(GUARDS):|def=take
+src/mikemol/marks/guards.py|a-held-guard-is-read-past|    if isinstance\(answer, Held\):|    if False:|def=take
+src/mikemol/marks/grant.py|an-empty-draft-is-read-for-its-tip|    if not draft\.entries:|    if False:|def=grant
+src/mikemol/marks/grant.py|a-held-guard-still-writes-the-word|    if isinstance\(taken, guards\.Held\):|    if False:|def=grant
+src/mikemol/marks/grant.py|the-want-reads-the-first-entry-not-the-tip|draft\.entries\[-1\]\.sha|draft.entries[0].sha|def=grant
