@@ -167,18 +167,18 @@ def test_a_protocol_other_than_http_protobuf_is_refused_before_anything_is_sent(
     with _endpoint() as (url, bodies):
         argv = ["log", "--service", "s", "--namespace", "n", "--url", url]
         monkeypatch.setenv("OTEL_EXPORTER_OTLP_PROTOCOL", "grpc")
-        assert cli.main(argv, io.StringIO("x\n")) == cli.EXIT_USAGE
-        assert bodies == []
-        assert "OTEL_EXPORTER_OTLP_PROTOCOL=grpc" in capsys.readouterr().err
+        That(cli.main(argv, io.StringIO("x\n"))).equals(cli.EXIT_USAGE)
+        That(bodies).equals([])
+        Having(capsys.readouterr().err).contains("OTEL_EXPORTER_OTLP_PROTOCOL=grpc")
 
         monkeypatch.setenv("OTEL_EXPORTER_OTLP_LOGS_PROTOCOL", "http/protobuf")
-        assert cli.main(argv, io.StringIO("the signal's own wins\n")) == cli.EXIT_SENT
+        That(cli.main(argv, io.StringIO("the signal's own wins\n"))).equals(cli.EXIT_SENT)
 
         monkeypatch.setenv("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf")
         monkeypatch.setenv("OTEL_EXPORTER_OTLP_LOGS_PROTOCOL", "http/json")
-        assert cli.main(argv, io.StringIO("x\n")) == cli.EXIT_USAGE
-        assert "OTEL_EXPORTER_OTLP_LOGS_PROTOCOL=http/json" in capsys.readouterr().err
-    assert len(bodies) == 1
+        That(cli.main(argv, io.StringIO("x\n"))).equals(cli.EXIT_USAGE)
+        Having(capsys.readouterr().err).contains("OTEL_EXPORTER_OTLP_LOGS_PROTOCOL=http/json")
+    That(len(bodies)).equals(1)
 
 
 def test_every_exporting_verb_refuses_its_own_signals_protocol_setting(
@@ -201,9 +201,9 @@ def test_every_exporting_verb_refuses_its_own_signals_protocol_setting(
             monkeypatch.setattr("sys.stdin", io.StringIO('{"name": "m", "value": 1}\n'))
             with monkeypatch.context() as scoped:
                 scoped.setenv(name, "grpc")
-                assert cli.main(argv) == cli.EXIT_USAGE, verb
-            assert f"{name}=grpc" in capsys.readouterr().err, verb
-    assert bodies == []
+                That(cli.main(argv)).equals(cli.EXIT_USAGE, verb)
+            Having(capsys.readouterr().err).contains(f"{name}=grpc", verb)
+    That(bodies).equals([])
 
 
 def test_an_unreachable_endpoint_is_exit_one_naming_the_reason_and_the_count_sent(
