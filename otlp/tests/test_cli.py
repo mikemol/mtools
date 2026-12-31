@@ -185,10 +185,10 @@ def test_every_exporting_verb_refuses_its_own_signals_protocol_setting(
     capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """W1960: trace, metric and metrics each honour their own signal's variable."""
-    cases = (
-        ("trace", "TRACES", ["--name", "x"]),
-        ("metric", "METRICS", ["--name", "m", "--value", "1"]),
-        ("metrics", "METRICS", []),
+    cases: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+        ("trace", "TRACES", ("--name", "x")),
+        ("metric", "METRICS", ("--name", "m", "--value", "1")),
+        ("metrics", "METRICS", ()),
     )
     monkeypatch.delenv("OTEL_EXPORTER_OTLP_PROTOCOL", raising=False)
     for _, signal, _ in cases:
