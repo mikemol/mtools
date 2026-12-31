@@ -211,6 +211,23 @@ def test_a_repo_a_card_and_a_ref_must_have_the_shape_of_their_kind() -> None:
     holds(isinstance(records.parse(json.dumps(_review(card="mtools:W2965"))), records.Review))
 
 
+def test_a_repo_name_is_one_directory_name_and_nothing_a_ref_would_split() -> None:
+    """W4386: a path is built from the name, so a path, an empty text or a dot lead is no name."""
+    holds(records.names_a_repo("luthen-observability"))
+    holds(records.names_a_repo("repo.v2_x"))
+    for text in ("", "a/b", "../x", ".hidden", "a b"):
+        holds(not records.names_a_repo(text))
+
+
+def test_a_commit_id_is_forty_lowercase_hex_digits_and_nothing_git_would_resolve() -> None:
+    """W4386: a revision range is built from it, so a name, an option or a short id is no id."""
+    full = "63cf1ebcb695d6d8293d004740b1b292edd4c41d"
+    holds(records.names_a_commit(full))
+    shouted = full.upper()
+    for text in ("", "main", "--all", "63cf1eb", "HEAD~1", shouted, f"{full}0", f"{full} --all"):
+        holds(not records.names_a_commit(text))
+
+
 def test_findings_must_run_one_to_n_in_order_and_a_verdict_must_be_known() -> None:
     """W4383: a gap, a repeat and a boolean number are refused; so is a verdict outside the set."""
     gap = [{"number": 1, "text": "a"}, {"number": 3, "text": "b"}]

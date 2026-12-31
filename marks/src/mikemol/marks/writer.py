@@ -93,19 +93,32 @@ class NotWritten:
 
 
 @dataclass(frozen=True)
-class _Top:
-    # The argv prefix of a host that is a repository's own top, which every later step starts from.
+class Top:
+    """A directory that is a repository's own top.
+
+    Attributes:
+        git: the argv prefix every later git step starts from.
+
+    """
+
     git: tuple[str, ...]
 
 
 @dataclass(frozen=True)
-class _Tip:
+class Tip:
+    """A marks ref that exists.
+
+    Attributes:
+        sha: the commit the ref names, in full.
+
+    """
+
     sha: str
 
 
 @dataclass(frozen=True)
-class _Fresh:
-    pass
+class Fresh:
+    """A marks ref that does not exist yet."""
 
 
 def default_run(argv: Sequence[str], input_text: str) -> Completed:
@@ -131,7 +144,13 @@ def _subject(record: Record) -> str:
             return f"{RULING} {record.repo} {record.card}"
 
 
-def _refused(step: str, done: Completed) -> NotWritten:
+def refused(step: str, done: Completed) -> NotWritten:
+    """Name the step that failed and the last line git said.
+
+    Returns:
+        the refusal, its reason naming the step and git's own line.
+
+    """
     lines = [line for line in done.stderr.splitlines() if line.strip()]
     said = lines[-1] if lines else f"exit {done.returncode} with no output"
     return NotWritten(f"{step} failed: {said}")
@@ -139,30 +158,46 @@ def _refused(step: str, done: Completed) -> NotWritten:
 
 def _step(run: Run, argv: Sequence[str], step: str, input_text: str) -> str | NotWritten:
     done = run(argv, input_text)
-    return done.stdout.strip() if done.returncode == 0 else _refused(step, done)
+    return done.stdout.strip() if done.returncode == 0 else refused(step, done)
 
 
-def _top(run: Run, host: Path) -> _Top | NotWritten:
-    # The host must be a repository's own top: a directory below it would resolve upward and write
-    # to the repository above, and a directory that is no repository must create nothing.
-    git = ("git", "-C", str(host))
+def top_of(run: Run, where: Path) -> Top | NotWritten:
+    """Check a directory is a repository's own top.
+
+    A directory below it would resolve upward and be written to the repository above, and a
+    directory that is no repository must create nothing.
+
+    Returns:
+        the top, or a refusal naming the directory.
+
+    """
+    git = ("git", "-C", str(where))
     found = run([*git, "rev-parse", "--absolute-git-dir"], "")
     if found.returncode != 0:
-        return NotWritten(f"{host} is not a git repository")
+        return NotWritten(f"{where} is not a git repository")
     here = Path(found.stdout.strip()).resolve()
-    if here not in {(host / ".git").resolve(), host.resolve()}:
-        return NotWritten(f"{host} is not the top of its git repository")
-    return _Top(git)
+    if here not in {(where / ".git").resolve(), where.resolve()}:
+        return NotWritten(f"{where} is not the top of its git repository")
+    return Top(git)
 
 
-def _tip(run: Run, git: Sequence[str], ref: str) -> _Tip | _Fresh | NotWritten:
+def tip_of(run: Run, git: Sequence[str], ref: str) -> Tip | Fresh | NotWritten:
+    """Read the commit a marks ref names.
+
+    An error reading it is not an absent ref: `--quiet` makes a missing ref exit non-zero with
+    nothing on standard error, and anything said there is a failure.
+
+    Returns:
+        the tip, `Fresh` when the ref does not exist, or a refusal naming git's line.
+
+    """
     done = run([*git, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"], "")
     if done.returncode == 0:
-        return _Tip(done.stdout.strip())
-    return _Fresh() if not done.stderr.strip() else _refused("rev-parse", done)
+        return Tip(done.stdout.strip())
+    return Fresh() if not done.stderr.strip() else refused("rev-parse", done)
 
 
-def _commit(run: Run, git: Sequence[str], record: Record, tip: _Tip | _Fresh) -> str | NotWritten:
+def _commit(run: Run, git: Sequence[str], record: Record, tip: Tip | Fresh) -> str | NotWritten:
     # The record as a blob, a one-entry tree and a commit on the tip; objects only, no ref moves.
     blob = _step(run, [*git, "hash-object", "-w", "--stdin"], "hash-object", render(record))
     if isinstance(blob, NotWritten):
@@ -170,7 +205,7 @@ def _commit(run: Run, git: Sequence[str], record: Record, tip: _Tip | _Fresh) ->
     tree = _step(run, [*git, "mktree"], "mktree", f"{ENTRY_MODE} blob {blob}\t{FILE}\n")
     if isinstance(tree, NotWritten):
         return tree
-    parents = ["-p", tip.sha] if isinstance(tip, _Tip) else []
+    parents = ["-p", tip.sha] if isinstance(tip, Tip) else []
     argv = [*git, *IDENTITY, "commit-tree", tree, *parents, "-m", _subject(record)]
     return _step(run, argv, "commit-tree", "")
 
@@ -183,16 +218,16 @@ def write(root: Path, record: Record, run: Run = default_run) -> Written | NotWr
         it; the ref is unchanged then.
 
     """
-    top = _top(run, root / record.repo)
+    top = top_of(run, root / record.repo)
     if isinstance(top, NotWritten):
         return top
     git = top.git
-    tip = _tip(run, git, REF)
+    tip = tip_of(run, git, REF)
     if isinstance(tip, NotWritten):
         return tip
     commit = _commit(run, git, record, tip)
     if isinstance(commit, NotWritten):
         return commit
-    expected = tip.sha if isinstance(tip, _Tip) else "0" * len(commit)
+    expected = tip.sha if isinstance(tip, Tip) else "0" * len(commit)
     moved = _step(run, [*git, "update-ref", REF, commit, expected], f"update-ref {REF}", "")
     return moved if isinstance(moved, NotWritten) else Written(REF, commit)

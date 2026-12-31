@@ -367,3 +367,166 @@
   claim  = {W3283: the subject names the kind, repo and card; the bytes are the canonical text.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_writer.py -k test_a_reviewed_is_committed_under_its_own_kind_and_the_card_it_reviews},
 }
+
+@misc{marks-reader-newest-marks-come-first-each-with-its-record,
+  section = {reader},
+  title  = {W4386: the commits are listed newest first and each carries the record it states},
+  claim  = {W4386: the commits are listed newest first and each carries the record it states.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_the_newest_marks_come_first_each_with_its_record},
+}
+
+@misc{marks-reader-window-that-holds-exactly-the-limit-is-listed-not-truncated,
+  section = {reader},
+  title  = {W4386: a cut is told only when something older was left out, so equal is complete},
+  claim  = {W4386: a cut is told only when something older was left out, so equal is complete.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_window_that_holds_exactly_the_limit_is_listed_not_truncated},
+}
+
+@misc{marks-reader-more-marks-than-the-limit-is-truncated-to-the-newest-never-listed,
+  section = {reader},
+  title  = {W4386: a bound that cuts silently would let a word be skipped, so the cut is a type},
+  claim  = {W4386: a bound that cuts silently would let a word be skipped, so the cut is a type.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_more_marks_than_the_limit_is_truncated_to_the_newest_never_listed},
+}
+
+@misc{marks-reader-commit-after-the-last-seen-is-the-only-one-listed,
+  section = {reader},
+  title  = {W4386: a watchdog that has seen a mark reads what arrived since, not the whole history},
+  claim  = {W4386: a watchdog that has seen a mark reads what arrived since, not the whole history.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_commit_after_the_last_seen_is_the_only_one_listed},
+}
+
+@misc{marks-reader-nothing-after-the-tip-is-an-empty-list-because-the-ref-was-read,
+  section = {reader},
+  title  = {W4386: after the newest mark there is nothing new, an answer only a read ref can give},
+  claim  = {W4386: after the newest mark there is nothing new, an answer only a read ref can give.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_nothing_after_the_tip_is_an_empty_list_because_the_ref_was_read},
+}
+
+@misc{marks-reader-window-longer-than-the-limit-is-truncated-keeping-the-oldest-arrivals,
+  section = {reader},
+  title  = {W4386: after a last-seen commit the cut keeps the oldest, so a cursor never skips one},
+  claim  = {W4386: after a last-seen commit the cut keeps the oldest, so a cursor never skips one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_window_longer_than_the_limit_is_truncated_keeping_the_oldest_arrivals},
+}
+
+@misc{marks-reader-cursor-stepped-to-the-last-mark-read-drains-every-mark-exactly-once,
+  section = {reader},
+  title  = {W4386: a window of limit + 2 read twice by advancing the cursor yields each mark once},
+  claim  = {W4386: a window of limit + 2 read twice by advancing the cursor yields each mark once.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_cursor_stepped_to_the_last_mark_read_drains_every_mark_exactly_once},
+}
+
+@misc{marks-reader-last-seen-that-is-no-ancestor-is-unreadable-never-nothing-new,
+  section = {reader},
+  title  = {W4386: a rewritten ref would read as quiet if the missing ancestor were an empty window},
+  claim  = {W4386: a rewritten ref would read as quiet if the missing ancestor were an empty window.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_last_seen_that_is_no_ancestor_is_unreadable_never_nothing_new},
+}
+
+@misc{marks-reader-ref-gone-since-a-mark-was-seen-is-unreadable-not-no-marks,
+  section = {reader},
+  title  = {W4386: a caller that saw a mark and finds no ref has seen it removed, not nothing arrive},
+  claim  = {W4386: a caller that saw a mark and finds no ref has seen it removed, not nothing
+            arrive.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_ref_gone_since_a_mark_was_seen_is_unreadable_not_no_marks},
+}
+
+@misc{marks-reader-last-seen-that-is-no-commit-id-is-refused-before-git-is-asked,
+  section = {reader},
+  title  = {W4386: the commit becomes part of a revision range, so only a full id is accepted},
+  claim  = {W4386: the commit becomes part of a revision range, so only a full id is accepted.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_last_seen_that_is_no_commit_id_is_refused_before_git_is_asked},
+}
+
+@misc{marks-reader-failing-ancestor-check-is-unreadable-naming-the-step,
+  section = {reader},
+  title  = {W4386: an error other than not-an-ancestor is a failure to read, never an empty window},
+  claim  = {W4386: an error other than not-an-ancestor is a failure to read, never an empty window.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_failing_ancestor_check_is_unreadable_naming_the_step},
+}
+
+@misc{marks-reader-record-for-another-repo-is-never-listed-as-this-repos,
+  section = {reader},
+  title  = {W4386: marks are read from the asked repo's own store only, so another's never mix in},
+  claim  = {W4386: marks are read from the asked repo's own store only, so another's never mix in.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_record_for_another_repo_is_never_listed_as_this_repos},
+}
+
+@misc{marks-reader-commit-whose-record-names-another-repo-is-listed-unparsed-naming-both,
+  section = {reader},
+  title  = {W4386: a misaddressed record on this ref is not returned as a mark of this repo},
+  claim  = {W4386: a misaddressed record on this ref is not returned as a mark of this repo.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_commit_whose_record_names_another_repo_is_listed_unparsed_naming_both},
+}
+
+@misc{marks-reader-commit-that-is-not-a-record-is-listed-unparsed-never-dropped,
+  section = {reader},
+  title  = {W4386: text that does not parse, and a commit with no record file, stay in the list},
+  claim  = {W4386: text that does not parse, and a commit with no record file, stay in the list.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_commit_that_is_not_a_record_is_listed_unparsed_never_dropped},
+}
+
+@misc{marks-reader-repo-with-no-marks-ref-is-no-marks-not-an-empty-list,
+  section = {reader},
+  title  = {W4386: an absent ref answers NoMarks naming the ref, so it cannot be read as a read list},
+  claim  = {W4386: an absent ref answers NoMarks naming the ref, so it cannot be read as a read
+            list.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_repo_with_no_marks_ref_is_no_marks_not_an_empty_list},
+}
+
+@misc{marks-reader-ref-that-cannot-be-read-is-unreadable-not-no-marks,
+  section = {reader},
+  title  = {W4386: an error reading the tip is not an absent ref, or a failure would read as quiet},
+  claim  = {W4386: an error reading the tip is not an absent ref, or a failure would read as quiet.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_ref_that_cannot_be_read_is_unreadable_not_no_marks},
+}
+
+@misc{marks-reader-log-that-fails-is-unreadable-naming-the-step,
+  section = {reader},
+  title  = {W4386: a failing walk of the ref answers Unreadable, never a shorter list},
+  claim  = {W4386: a failing walk of the ref answers Unreadable, never a shorter list.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_log_that_fails_is_unreadable_naming_the_step},
+}
+
+@misc{marks-reader-repo-that-is-not-a-repository-top-is-unreadable,
+  section = {reader},
+  title  = {W4386: a directory below a top, or no repository at all, is not read as having no marks},
+  claim  = {W4386: a directory below a top, or no repository at all, is not read as having no marks.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_repo_that_is_not_a_repository_top_is_unreadable},
+}
+
+@misc{marks-reader-name-that-is-no-repository-directory-is-refused-before-git-runs,
+  section = {reader},
+  title  = {W4386: the repo becomes a path under the root, so a path-like name is refused untried},
+  claim  = {W4386: the repo becomes a path under the root, so a path-like name is refused untried.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_name_that_is_no_repository_directory_is_refused_before_git_runs},
+}
+
+@misc{marks-reader-limit-below-one-is-refused-not-read-as-nothing,
+  section = {reader},
+  title  = {W4386: reading no commit would answer an empty list for a ref that has marks},
+  claim  = {W4386: reading no commit would answer an empty list for a ref that has marks.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_a_limit_below_one_is_refused_not_read_as_nothing},
+}
+
+@misc{marks-reader-reading-changes-no-ref,
+  section = {reader},
+  title  = {W4386: the reader moves nothing, so the refs are identical after any read},
+  claim  = {W4386: the reader moves nothing, so the refs are identical after any read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_reader.py -k test_reading_changes_no_ref},
+}
+
+@misc{marks-records-repo-name-is-one-directory-name-and-nothing-a-ref-would-split,
+  section = {records},
+  title  = {W4386: a path is built from the name, so a path, an empty text or a dot lead is no name},
+  claim  = {W4386: a path is built from the name, so a path, an empty text or a dot lead is no name.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_repo_name_is_one_directory_name_and_nothing_a_ref_would_split},
+}
+
+@misc{marks-records-commit-id-is-forty-lowercase-hex-digits-and-nothing-git-would-resolve,
+  section = {records},
+  title  = {W4386: a revision range is built from it, so a name, an option or a short id is no id},
+  claim  = {W4386: a revision range is built from it, so a name, an option or a short id is no id.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_records.py -k test_a_commit_id_is_forty_lowercase_hex_digits_and_nothing_git_would_resolve},
+}

@@ -5,3 +5,4 @@ smoke	Smoke test
 records	Host mark records
 writer	Host mark writer
 cli	Host mark command
+reader	Host mark reader

@@ -487,6 +487,26 @@ def _record(doc: dict[str, Json]) -> Record:
     return _bad(f"kind is {kind!r}, not one of {', '.join(KINDS)}")
 
 
+def names_a_repo(text: str) -> bool:
+    """Say whether text is one directory name, the shape a record's `repo` field must have.
+
+    Returns:
+        True when the whole text is a repository directory name.
+
+    """
+    return _REPO.fullmatch(text) is not None
+
+
+def names_a_commit(text: str) -> bool:
+    """Say whether text is one full commit id, the shape a record's shas must have.
+
+    Returns:
+        True when the whole text is forty lowercase hex digits.
+
+    """
+    return _HEX.fullmatch(text) is not None
+
+
 def parse(text: str) -> Record | Refused:
     """Read one record from its text.
 

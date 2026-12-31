@@ -19,14 +19,14 @@ src/mikemol/marks/records.py|render-keys-unsorted|sort_keys=True|sort_keys=False
 src/mikemol/marks/records.py|empty-entries-accepted|    if not items:|    if False:|def=_entries
 src/mikemol/marks/records.py|empty-runs-accepted|    if not items:|    if False:|def=_runs
 src/mikemol/marks/records.py|run-that-is-not-text-accepted|        if not isinstance\(item, str\):|        if False:|def=_runs
-src/mikemol/marks/writer.py|repository-is-the-root-not-the-named-repo|top = _top\(run, root / record\.repo\)|top = _top(run, root)|def=write
+src/mikemol/marks/writer.py|repository-is-the-root-not-the-named-repo|top = top_of\(run, root / record\.repo\)|top = top_of(run, root)|def=write
 src/mikemol/marks/writer.py|git-environment-not-scrubbed|if not key\.startswith\("GIT_"\)|if True|def=default_run
-src/mikemol/marks/writer.py|failed-step-read-as-success|if done\.returncode == 0 else _refused\(step, done\)|if True else _refused(step, done)|def=_step
-src/mikemol/marks/writer.py|non-repository-accepted|    if found\.returncode != 0:|    if False:|def=_top
-src/mikemol/marks/writer.py|directory-below-the-top-accepted|    if here not in \{\(host / "\.git"\)\.resolve\(\), host\.resolve\(\)\}:|    if False:|def=_top
-src/mikemol/marks/writer.py|unreadable-tip-read-as-absent|return _Fresh\(\) if not done\.stderr\.strip\(\) else _refused\("rev-parse", done\)|return _Fresh()|def=_tip
+src/mikemol/marks/writer.py|failed-step-read-as-success|if done\.returncode == 0 else refused\(step, done\)|if True else refused(step, done)|def=_step
+src/mikemol/marks/writer.py|non-repository-accepted|    if found\.returncode != 0:|    if False:|def=top_of
+src/mikemol/marks/writer.py|directory-below-the-top-accepted|    if here not in \{\(where / "\.git"\)\.resolve\(\), where\.resolve\(\)\}:|    if False:|def=top_of
+src/mikemol/marks/writer.py|unreadable-tip-read-as-absent|return Fresh\(\) if not done\.stderr\.strip\(\) else refused\("rev-parse", done\)|return Fresh()|def=tip_of
 src/mikemol/marks/writer.py|record-bytes-not-committed|"hash-object", render\(record\)|"hash-object", ""|def=_commit
-src/mikemol/marks/writer.py|previous-tip-not-the-parent|parents = \["-p", tip\.sha\] if isinstance\(tip, _Tip\) else \[\]|parents = []|def=_commit
+src/mikemol/marks/writer.py|previous-tip-not-the-parent|parents = \["-p", tip\.sha\] if isinstance\(tip, Tip\) else \[\]|parents = []|def=_commit
 src/mikemol/marks/writer.py|committer-from-the-host-config|\*git, \*IDENTITY, "commit-tree"|*git, "commit-tree"|def=_commit
 src/mikemol/marks/writer.py|ref-moved-without-the-tip-compared|\[\*git, "update-ref", REF, commit, expected\]|[*git, "update-ref", REF, commit]|def=write
 src/mikemol/marks/writer.py|word-subject-without-its-card|f"\{WORD\} \{record\.repo\} \{record\.card\}"|f"{WORD} {record.repo}"|def=_subject
@@ -57,3 +57,21 @@ src/mikemol/marks/records.py|reviewed-file-not-a-relative-json-name|file=_shaped
 src/mikemol/marks/records.py|reviewed-file-digest-not-shaped|file_sha256=_shaped\(doc, "file_sha256", _SHA256, "64 lowercase hex digits"\),|file_sha256=_text(doc, "file_sha256"),|def=_reviewed
 src/mikemol/marks/records.py|reviewed-fields-not-closed|    _closed\(doc, \(\*_REVIEW_FIELDS, "retro", "file", "file_sha256"\)\)|    pass|def=_reviewed
 src/mikemol/marks/writer.py|reviewed-subject-without-its-card|f"\{REVIEWED\} \{record\.review\.repo\} \{record\.review\.card\}"|f"{REVIEWED} {record.review.repo}"|def=_subject
+src/mikemol/marks/records.py|a-repo-name-is-only-a-prefix-match|return _REPO\.fullmatch\(text\) is not None|return _REPO.match(text) is not None|def=names_a_repo
+src/mikemol/marks/records.py|a-commit-id-is-only-a-prefix-match|return _HEX\.fullmatch\(text\) is not None|return _HEX.match(text) is not None|def=names_a_commit
+src/mikemol/marks/reader.py|an-absent-ref-reads-as-a-ref-to-walk|return _Open\(top\.git, REF\) if isinstance\(tip, Tip\) else NoMarks\(REF\)|return _Open(top.git, REF)|def=_open
+src/mikemol/marks/reader.py|an-unreadable-tip-reads-as-no-marks|        return Unreadable\(tip\.why\)|        return NoMarks(REF)|def=_open
+src/mikemol/marks/reader.py|a-misaddressed-record-is-listed-as-a-mark|    if record\.repo != repo:|    if False:|def=_address
+src/mikemol/marks/reader.py|a-failed-blob-read-is-parsed-as-text|    if done\.returncode != 0:|    if False:|def=_mark
+src/mikemol/marks/reader.py|a-refused-record-is-read-as-a-record|    if isinstance\(record, Refused\):|    if False:|def=_mark
+src/mikemol/marks/reader.py|the-walk-reads-no-extra-commit-to-see-a-cut|\["-n", str\(limit \+ 1\)\]|["-n", str(limit)]|def=_walk
+src/mikemol/marks/reader.py|after-a-commit-keeps-the-newest-not-the-oldest|\["--reverse"\] if isinstance\(window, After\)|[] if isinstance(window, After)|def=_walk
+src/mikemol/marks/reader.py|a-cut-is-listed-as-complete|Truncated\(marks\) if len\(shas\) > limit else Listed\(marks\)|Listed(marks)|def=read
+src/mikemol/marks/reader.py|a-limit-below-one-is-read|    if limit < 1:|    if False:|def=read
+src/mikemol/marks/reader.py|a-path-like-repo-name-is-tried|    if not names_a_repo\(repo\):|    if False:|def=read
+src/mikemol/marks/reader.py|a-failed-walk-reads-as-no-marks|    if walked\.returncode != 0:|    if False:|def=_walk
+src/mikemol/marks/reader.py|the-window-after-a-commit-reads-the-whole-ref|return f"\{window\.commit\}\.\.\{opened\.ref\}"|return opened.ref|def=_span
+src/mikemol/marks/reader.py|a-rewritten-ref-reads-as-no-new-marks|    if inside\.returncode == 1:|    if False:|def=_span
+src/mikemol/marks/reader.py|a-failed-ancestor-check-reads-as-an-empty-window|    if inside\.returncode != 0:|    if False:|def=_span
+src/mikemol/marks/reader.py|a-last-seen-that-is-no-id-reaches-git|    if not names_a_commit\(window\.commit\):|    if False:|def=_span
+src/mikemol/marks/reader.py|a-ref-gone-since-a-mark-was-seen-reads-as-no-marks|isinstance\(stopped, NoMarks\) and isinstance\(window, After\)|False|def=_stop
