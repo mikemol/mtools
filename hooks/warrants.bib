@@ -23893,3 +23893,24 @@
   claim  = {The control: the same file with its source carried in the entry is clear.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_guardcheck.py -k test_a_build_file_whose_named_source_the_entry_carries_prints_no_refusal},
 }
+
+@misc{hooks-gatetargets-peak-rss-line-gives-megabytes-and-a-line-without-it-gives-nothing,
+  section = {gatetargets},
+  title  = {W3385: a py_test's peak is read; a mutants shard line, which has none, reads as empty},
+  claim  = {W3385: a py_test's peak is read; a mutants shard line, which has none, reads as empty.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_the_peak_rss_line_gives_megabytes_and_a_line_without_it_gives_nothing},
+}
+
+@misc{hooks-gatetargets-pytest-target-whose-line-states-a-peak-gets-a-peak-row-after-children,
+  section = {gatetargets},
+  title  = {W3385: the series a memory capacity is sized from, labelled like the CPU row},
+  claim  = {W3385: the series a memory capacity is sized from, labelled like the CPU row.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_pytest_target_whose_line_states_a_peak_gets_a_peak_row_after_children},
+}
+
+@misc{hooks-gatetargets-log-without-a-peak-gets-no-peak-row-and-the-old-rows-are-unchanged,
+  section = {gatetargets},
+  title  = {The negative control: the plain shard line gives no memory sample, never a zero},
+  claim  = {The negative control: the plain shard line gives no memory sample, never a zero.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_a_log_without_a_peak_gets_no_peak_row_and_the_old_rows_are_unchanged},
+}

@@ -1328,6 +1328,8 @@ src/mikemol/hooks/shardgate.py|a-module-is-named-by-its-whole-cell-id|        mo
 src/mikemol/hooks/shardgate.py|a-nested-build-file-is-skipped|        if path\.rpartition\("/"\)\[2\] != "BUILD\.bazel" or path not in blobs:|        if path.count("/") != 1 or path not in blobs:|def=_raises
 src/mikemol/hooks/gatetargets.py|every-kind-gets-cell-rows|    if kind == MUTANTS and text:|    if text:|def=_rows_of_result
 src/mikemol/hooks/gatetargets.py|a-cell-id-carries-the-run-time|            _row\(CELL_CPU, cpu, result\.finished_ns, \{\*\*fields, "cell": cell\}\)|            _row(CELL_CPU, cpu, result.finished_ns, {**fields, "cell": f"{cell}{result.finished_ns}"})|def=_rows_of_result
+src/mikemol/hooks/gatetargets.py|peak-lines-never-read|    return \[float\(found\.group\(1\)\) for found in _PEAK\.finditer\(text\)\]\[:1\]|    return []|def=peak_rss_lines
+src/mikemol/hooks/gatetargets.py|peak-row-loses-its-target-fields|            _row\(PEAK_RSS, peak, result\.finished_ns, fields\) for peak in peak_rss_lines\(text\)|            _row(PEAK_RSS, peak, result.finished_ns, {}) for peak in peak_rss_lines(text)|def=_rows_of_result
 src/mikemol/hooks/round_retro.py|the-cards-of-a-queue-are-unread|    return \[as_record\(card\) for card in raw\] if|    return [] if|def=_cards
 src/mikemol/hooks/round_retro.py|an-edge-list-is-read-as-empty|    return \[text_of\(item\) for item in raw\] if|    return [] if|def=_listed
 src/mikemol/hooks/round_retro.py|a-done-feeder-still-makes-an-umbrella|if other\.get\(.status.\) != .done.\n|if other is not None\n|def=cause

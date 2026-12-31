@@ -32,6 +32,8 @@ _WALL_MS = 12_500
 _FINISHED_NS = (_START_MS + _WALL_MS) * gatetargets.MILLIS
 _NOW_NS = 7
 _LOG = "x\nshard cpu=63.5s children=4 idle_wall=15.9s\ny\n"
+_PEAK_LOG = "x\nshard cpu=63.5s children=1 idle_wall=15.9s peak_rss_mb=812\ny\n"
+_PEAK_MB = 812.0
 _CPU_S = 63.5
 _CHILDREN = 4
 _WALL_S = 12.5
@@ -118,6 +120,30 @@ def test_the_shard_line_gives_cpu_seconds_and_children_or_nothing() -> None:
     """W1769's line is read from anywhere in a log; no line, no values."""
     That(gatetargets.shard_line(_LOG)).equals((_CPU_S, _CHILDREN))
     That(gatetargets.shard_line("no such line\n")).is_same(None)
+
+
+def test_the_peak_rss_line_gives_megabytes_and_a_line_without_it_gives_nothing() -> None:
+    """W3385: a py_test's peak is read; a mutants shard line, which has none, reads as empty."""
+    That(gatetargets.peak_rss_lines(_PEAK_LOG)).equals([_PEAK_MB])
+    That(gatetargets.peak_rss_lines(_LOG)).equals([])
+    That(gatetargets.peak_rss_lines("peak_rss_mb=9\n")).equals([])
+
+
+def test_a_pytest_target_whose_line_states_a_peak_gets_a_peak_row_after_children() -> None:
+    """W3385: the series a memory capacity is sized from, labelled like the CPU row."""
+    results = gatetargets.results_of([_event(_PYTEST)])
+    rows = gatetargets.rows_of(results, _reader({_PYTEST: _PEAK_LOG}), _NOW_NS)
+    That(_names(rows)[-3:]).equals([gatetargets.CPU, gatetargets.CHILDREN, gatetargets.PEAK_RSS])
+    That(rows[-1]["value"]).equals(_PEAK_MB)
+    That(rows[-1]["time_ns"]).equals(_FINISHED_NS)
+    That(rows[-1]["fields"]).equals({"target": _PYTEST, "kind": gatetargets.PYTEST})
+
+
+def test_a_log_without_a_peak_gets_no_peak_row_and_the_old_rows_are_unchanged() -> None:
+    """The negative control: the plain shard line gives no memory sample, never a zero."""
+    results = gatetargets.results_of([_event(_PYTEST)])
+    rows = gatetargets.rows_of(results, _reader({_PYTEST: _LOG}), _NOW_NS)
+    Having(_names(rows)).lacks(gatetargets.PEAK_RSS)
 
 
 def test_a_log_is_read_from_the_package_and_target_directory(tmp_path: Path) -> None:

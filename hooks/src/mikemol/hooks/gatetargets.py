@@ -6,8 +6,9 @@ W1783, W1735. The operator's ruling (2026-10-20, line 88070 of the host transcri
 metrics into victoria and trains the model on the history; the budgets and the SMT knee come back as
 series. This is mtools' side, the emit, to the contract luthen fixed on luthen-observability:W1463:
 
-    mikemol.gate.target.cpu.seconds | .wall.seconds | .children
+    mikemol.gate.target.cpu.seconds | .wall.seconds | .children | .peak.rss.mb
         {target, kind, repo}, kind in mutants|pytest|other, at the time the test finished
+        (`.peak.rss.mb` only when the shard line ends `peak_rss_mb=M`, W3385)
     mikemol.gate.cell.cpu.seconds {target, kind=mutants, cell, repo}   one per mutants cell (W2804)
     mikemol.gate.run.emitted{repo}   the number of targets emitted in this run, 0 when all cached
     mikemol.gate.target.failed {target, kind, repo}   1 when the final attempt did not pass, else 0
@@ -49,6 +50,7 @@ SERVICE = "mikemol-gate"
 CPU = "mikemol.gate.target.cpu.seconds"
 WALL = "mikemol.gate.target.wall.seconds"
 CHILDREN = "mikemol.gate.target.children"
+PEAK_RSS = "mikemol.gate.target.peak.rss.mb"
 FAILED = "mikemol.gate.target.failed"
 CELL_CPU = "mikemol.gate.cell.cpu.seconds"
 RUN_SECONDS = "mikemol.gate.run.seconds"
@@ -63,6 +65,7 @@ EXIT_USAGE = 2
 ARGUMENTS = 3
 _LABEL = re.compile(r"//[A-Za-z0-9_./-]*:[A-Za-z0-9_.+/-]+")
 _SHARD = re.compile(r"shard cpu=([0-9.]+)s children=(\d+) idle_wall=[0-9.]+s")
+_PEAK = re.compile(r"shard cpu=[0-9.]+s children=\d+ idle_wall=[0-9.]+s peak_rss_mb=(\d+)")
 _CELL = re.compile(r"^cell cpu=([0-9.]+)s (\S+)", re.MULTILINE)
 
 type Row = dict[str, object]
@@ -196,6 +199,20 @@ def shard_line(text: str) -> tuple[float, int] | None:
     return (float(found.group(1)), int(found.group(2))) if found else None
 
 
+def peak_rss_lines(text: str) -> list[float]:
+    """Read the peak resident set a py_test's shard line states (W3385).
+
+    ⚑ A LIST, ZERO OR ONE LONG, NOT A NONE: a mutants shard's line has no `peak_rss_mb=` field,
+    so the absence is a reading, and a series that never reads an absence as a zero is the one a
+    memory capacity can be sized from.
+
+    Returns:
+        the first line's peak in megabytes, or an empty list when no line carries one.
+
+    """
+    return [float(found.group(1)) for found in _PEAK.finditer(text)][:1]
+
+
 def cell_lines(text: str) -> list[tuple[str, float]]:
     """Read each cell's CPU line out of a mutants shard log (W2805, W2804).
 
@@ -238,6 +255,7 @@ def _rows_of_result(result: Result, read: Reader) -> list[Row]:
 
     Returns:
         the wall row, and the CPU and children rows when the target's log has the shard line,
+        and the peak-memory row when that line says `peak_rss_mb=` (W3385),
         whatever the target's kind (W3527: a peer's runner prints it for its own `other` targets).
 
     """
@@ -255,6 +273,10 @@ def _rows_of_result(result: Result, read: Reader) -> list[Row]:
                 _row(CPU, shard[0], result.finished_ns, fields),
                 _row(CHILDREN, shard[1], result.finished_ns, fields),
             ]
+        )
+    if text:
+        rows.extend(
+            _row(PEAK_RSS, peak, result.finished_ns, fields) for peak in peak_rss_lines(text)
         )
     if kind == MUTANTS and text:
         rows.extend(

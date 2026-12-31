@@ -142,6 +142,29 @@ mutant_site(
 )
 
 mutant_site(
+    name = "peak_rss_lines",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::peak_rss_lines",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+    ],
+)
+
+mutant_site(
     name = "cell_lines",
     dist = "hooks",
     site = "src/mikemol/hooks/gatetargets.py::cell_lines",
@@ -546,6 +569,56 @@ mutant_site(
     declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
 )
 
+mutant_site(
+    name = "declared_peak-lines-never-read",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::peak-lines-never-read",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
+)
+
+mutant_site(
+    name = "declared_peak-row-loses-its-target-fields",
+    dist = "hooks",
+    site = "src/mikemol/hooks/gatetargets.py::peak-row-loses-its-target-fields",
+    tests = "tests/test_gatetargets.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/commit_span.py",
+        "//hooks:src/mikemol/hooks/gatephase.py",
+        "//hooks:src/mikemol/hooks/gatetargets.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/verdictlog.py",
+        "//hooks:src/mikemol/hooks/vlogconfig.py",
+        "//hooks:src/mikemol/hooks/vlogdetach.py",
+        "//hooks:src/mikemol/hooks/vlogrecord.py",
+        "//hooks:src/mikemol/hooks/vlogship.py",
+        "//hooks:src/mikemol/hooks/vlogsink.py",
+        "//hooks:src/mikemol/hooks/vlogspool.py",
+        "//hooks:src/mikemol/hooks/vlogwatch.py",
+        "//hooks:tests/test_gatetargets.py",
+        ":mutants.regex",
+    ],
+    declared = "sites/src/mikemol/hooks/gatetargets/mutants.regex",
+)
+
 test_suite(
     name = "suite",
     tests = [
@@ -555,6 +628,7 @@ test_suite(
         ":run_seconds",
         ":kind_of",
         ":shard_line",
+        ":peak_rss_lines",
         ":cell_lines",
         ":log_reader",
         ":log_reader._locals_.read",
@@ -572,6 +646,8 @@ test_suite(
         ":declared_gate-wall-time-left-in-milliseconds",
         ":declared_every-kind-gets-cell-rows",
         ":declared_a-cell-id-carries-the-run-time",
+        ":declared_peak-lines-never-read",
+        ":declared_peak-row-loses-its-target-fields",
     ],
     tags = ["manual"],
     visibility = ["//hooks/sites:__pkg__"],

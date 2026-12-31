@@ -8,3 +8,5 @@ src/mikemol/hooks/gatetargets.py|finish-before-start-kept|    if start is None o
 src/mikemol/hooks/gatetargets.py|gate-wall-time-left-in-milliseconds|    return \(finish - start\) / 1000\.0|    return float(finish - start)|def=run_seconds
 src/mikemol/hooks/gatetargets.py|every-kind-gets-cell-rows|    if kind == MUTANTS and text:|    if text:|def=_rows_of_result
 src/mikemol/hooks/gatetargets.py|a-cell-id-carries-the-run-time|            _row\(CELL_CPU, cpu, result\.finished_ns, \{\*\*fields, "cell": cell\}\)|            _row(CELL_CPU, cpu, result.finished_ns, {**fields, "cell": f"{cell}{result.finished_ns}"})|def=_rows_of_result
+src/mikemol/hooks/gatetargets.py|peak-lines-never-read|    return \[float\(found\.group\(1\)\) for found in _PEAK\.finditer\(text\)\]\[:1\]|    return []|def=peak_rss_lines
+src/mikemol/hooks/gatetargets.py|peak-row-loses-its-target-fields|            _row\(PEAK_RSS, peak, result\.finished_ns, fields\) for peak in peak_rss_lines\(text\)|            _row(PEAK_RSS, peak, result.finished_ns, {}) for peak in peak_rss_lines(text)|def=_rows_of_result
