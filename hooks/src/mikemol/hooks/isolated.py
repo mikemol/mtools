@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from mikemol.hooks.bazel_admit import gate_env
 from mikemol.hooks.snapshot import Snapshot
 from mikemol.hooks.strayworktree import repair as _repair_worktree
 
@@ -317,7 +318,12 @@ def commit_planned(
         # checkout, not a build output the snapshot can regrow (the bazel `.venv` holds python3
         # only), so the hook is told where the real checkout is and reads its tools there; the
         # TREE it gates is still the index's.
-        work = {**scope, "GIT_WORK_TREE": str(snap.path), "MIKEMOL_REAL_ROOT": str(root)}
+        work = {
+            **scope,
+            "GIT_WORK_TREE": str(snap.path),
+            "MIKEMOL_REAL_ROOT": str(root),
+            **gate_env(),
+        }
         refreshed = run(["update-index", "-q", "--refresh"], work, snap.path)
         if _failed(refreshed):
             return refreshed

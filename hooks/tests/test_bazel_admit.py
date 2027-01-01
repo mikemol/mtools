@@ -435,7 +435,26 @@ def test_a_hold_carries_the_zram_ceiling_and_the_wait_bound_to_membudget(tmp_pat
     Having(argv[:3]).lacks("run")
     That(gated[bazel_admit.ZRAM_MAX_ENV]).equals(str(host_facts.REFUSE_FRACTION))
     Having(gated).lacks(bazel_admit.TIMEOUT_ENV)
-    That(note).is_same(None)
+    Having(present(note)).contains("not the pinned install's")
+
+
+def test_a_named_membudget_is_pinned_only_when_it_lives_in_the_pinned_install(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5074 host revision: MEMBUDGET_BIN naming a checkout's build is a fallback and says so."""
+    _nowhere(tmp_path, monkeypatch)
+    inside = _pinned(tmp_path)
+    outside = _budget(tmp_path)
+    That(bazel_admit.locate_budget({bazel_admit.MEMBUDGET_ENV: str(inside)})).equals(
+        bazel_admit.PinnedTool(inside)
+    )
+    That(bazel_admit.locate_budget({bazel_admit.MEMBUDGET_ENV: str(outside)})).equals(
+        bazel_admit.FallbackTool(outside)
+    )
+    _argv, _gated, note = bazel_admit.plan(
+        REAL, ["test", "//t"], BUILD_MB, {bazel_admit.MEMBUDGET_ENV: str(outside)}, _supports
+    )
+    Having(present(note)).contains(f"using {outside}")
 
 
 def test_the_bound_follows_the_callers_setting_and_what_the_caller_set_is_kept(
@@ -452,17 +471,192 @@ def test_the_bound_follows_the_callers_setting_and_what_the_caller_set_is_kept(
     That(gated[bazel_admit.ZRAM_MAX_ENV]).equals("0.5")
 
 
-def test_without_membudget_bazel_runs_untouched_and_a_note_says_there_is_no_gate(
+def _nowhere(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Run from a directory with no venv, an empty PATH and an interpreter with nothing beside it.
+
+    Returns:
+        the directory the command runs in.
+
+    """
+    here = tmp_path / "here"
+    here.mkdir()
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    monkeypatch.setattr("sys.executable", str(tmp_path / "interp" / "bin" / "python"))
+    monkeypatch.chdir(here)
+    return here
+
+
+def _pinned(tmp_path: Path) -> Path:
+    """Make a stand-in membudget of the pinned install, beside nothing else.
+
+    Returns:
+        its path.
+
+    """
+    tool = tmp_path / "luthen-tools" / "live" / "nemik" / "bin" / bazel_admit.MEMBUDGET
+    tool.parent.mkdir(parents=True)
+    tool.write_text("#!/bin/sh\n", encoding="utf-8")
+    return tool
+
+
+def _built_in_a_checkout(root: Path) -> Path:
+    """Make a stand-in membudget in a checkout's bazel-bin, where the fence's venv puts it.
+
+    Returns:
+        its path.
+
+    """
+    tool = root / "bazel-bin" / "fence" / ".venv" / "bin" / bazel_admit.MEMBUDGET
+    tool.parent.mkdir(parents=True)
+    tool.write_text("#!/bin/sh\n", encoding="utf-8")
+    return tool
+
+
+def test_the_build_that_makes_membudget_runs_named_and_no_other_command_does(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """What cannot be found blocks nothing: the command is as given, with no gate variables."""
-    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
-    monkeypatch.chdir(tmp_path)
-    argv, gated, note = bazel_admit.plan(REAL, ["test"], BUILD_MB, {}, _supports)
-    That(argv).equals([REAL, "test"])
+    """Host ruling: bootstrap is a fact read from the command, with no environment switch."""
+    _nowhere(tmp_path, monkeypatch)
+    argv, gated, note = bazel_admit.plan(REAL, ["build", "//fence:.venv"], BUILD_MB, {}, _supports)
+    That(argv).equals([REAL, "build", "//fence:.venv"])
     Having(gated).lacks(bazel_admit.ZRAM_MAX_ENV)
     note = present(note)
+    Having(note).contains(f"bootstrap (no {bazel_admit.MEMBUDGET} at the pinned install)")
     Having(note).contains("without admission or a zram gate")
+    named = {bazel_admit.MEMBUDGET_ENV: "/named/pin/mikemol-membudget"}
+    _argv, _gated, said = bazel_admit.plan(REAL, ["build", "//fence:.venv"], BUILD_MB, named)
+    Having(present(said)).contains("no mikemol-membudget at /named/pin/mikemol-membudget")
+    for other in (
+        ["build", "//fence:.venv", "//hooks:suite"],
+        ["test", "//fence:.venv"],
+        ["build", "//fence:fence"],
+        ["build"],
+        ["--output_base", "/x", "build", "//fence:.venv"],
+    ):
+        with pytest.raises(bazel_admit.UnadmittedError):
+            bazel_admit.plan(REAL, other, BUILD_MB, {}, _supports)
+
+
+def test_no_environment_variable_turns_the_refusal_off(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A switch would be one more bypass line: none of the names that were ever one works."""
+    _nowhere(tmp_path, monkeypatch)
+    for name in ("BAZEL_ADMIT", "BAZEL_ADMIT_BOOTSTRAP", bypass_census.OPT_OUT_ENV):
+        with pytest.raises(bazel_admit.UnadmittedError):
+            bazel_admit.plan(REAL, ["test", "//t"], BUILD_MB, {name: "1"}, _supports)
+
+
+def test_a_heavy_verb_with_no_membudget_anywhere_is_refused_and_says_where_it_looked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5074: no admission tool is not a pass; the refusal names the lookup and the one way out."""
+    _nowhere(tmp_path, monkeypatch)
+    with pytest.raises(bazel_admit.UnadmittedError) as refused:
+        bazel_admit.plan(REAL, ["test", "//t"], BUILD_MB, {}, _supports)
+    text = str(refused.value)
+    Having(text).contains(f"{bazel_admit.MEMBUDGET} not found")
+    Having(text).contains(bazel_admit.MEMBUDGET_ENV)
+    Having(text).contains(bazel_admit.REAL_ROOT_ENV)
+    Having(text).contains("build //fence:.venv")
+    Having(text).contains(f"(exit {bazel_admit.EXIT_UNADMITTED})")
+
+
+def test_the_pinned_membudget_named_by_the_gate_beats_a_checkouts_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5074, host ruling: the gate's cwd finds the PINNED tool, and says nothing about a copy."""
+    _nowhere(tmp_path, monkeypatch)
+    pinned = _pinned(tmp_path)
+    _built_in_a_checkout(tmp_path / "real")
+    real = str(tmp_path / "real")
+    env = {bazel_admit.MEMBUDGET_ENV: str(pinned), bazel_admit.REAL_ROOT_ENV: real}
+    argv, _gated, note = bazel_admit.plan(REAL, ["test", "//t"], BUILD_MB, env, _supports)
+    That(argv[0]).equals(str(pinned))
+    That(note).is_same(None)
+
+
+def test_the_membudget_beside_the_interpreter_is_the_pinned_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A program run from the pinned install finds its sibling there and not in a checkout."""
+    _nowhere(tmp_path, monkeypatch)
+    pinned = _pinned(tmp_path)
+    monkeypatch.setattr("sys.executable", str(pinned.parent / "python"))
+    _built_in_a_checkout(tmp_path / "real")
+    env = {bazel_admit.REAL_ROOT_ENV: str(tmp_path / "real")}
+    argv, _gated, note = bazel_admit.plan(REAL, ["test", "//t"], BUILD_MB, env, _supports)
+    That(argv[0]).equals(str(pinned))
+    That(note).is_same(None)
+
+
+def test_a_checkouts_build_is_a_named_fallback_and_never_silent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5074: the real checkout's tool is used only after the pinned ones, and the note says so."""
+    _nowhere(tmp_path, monkeypatch)
+    tool = _built_in_a_checkout(tmp_path / "real")
+    env = {bazel_admit.REAL_ROOT_ENV: str(tmp_path / "real")}
+    argv, gated, note = bazel_admit.plan(REAL, ["test", "//t"], BUILD_MB, env, _supports)
+    That(argv).equals([str(tool), "hold", str(BUILD_MB), "bazel", "--", REAL, "test", "//t"])
+    That(gated[bazel_admit.ZRAM_MAX_ENV]).equals(str(host_facts.REFUSE_FRACTION))
+    Having(present(note)).contains(f"using {tool}")
+    Having(present(note)).contains("not the pinned install's")
+    with pytest.raises(bazel_admit.UnadmittedError):
+        bazel_admit.plan(REAL, ["test", "//t"], BUILD_MB, {}, _supports)
+
+
+def test_the_directorys_own_membudget_is_tried_before_the_real_checkouts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Among fallbacks the directory the command runs in answers first."""
+    here = _nowhere(tmp_path, monkeypatch)
+    own = _built_in_a_checkout(here)
+    _built_in_a_checkout(tmp_path / "real")
+    env = {bazel_admit.REAL_ROOT_ENV: str(tmp_path / "real")}
+    argv, _gated, _note = bazel_admit.plan(REAL, ["test", "//t"], BUILD_MB, env, _supports)
+    That(argv[0]).equals(str(own))
+
+
+def test_a_membudget_beside_an_interpreter_outside_the_pinned_install_is_a_named_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5074 host condition: a checkout venv's own sibling is no pinned tool and is not exported."""
+    _nowhere(tmp_path, monkeypatch)
+    venv = tmp_path / "checkout" / ".venv" / "bin"
+    tool = venv / bazel_admit.MEMBUDGET
+    tool.parent.mkdir(parents=True)
+    tool.write_text("#!/bin/sh\n", encoding="utf-8")
+    monkeypatch.setattr("sys.executable", str(venv / "python"))
+    argv, _gated, note = bazel_admit.plan(REAL, ["test", "//t"], BUILD_MB, {}, _supports)
+    That(argv[0]).equals(str(tool))
+    Having(present(note)).contains("not the pinned install's")
+    That(bazel_admit.gate_env()).equals({})
+    That(bazel_admit.locate_budget({})).equals(bazel_admit.FallbackTool(tool))
+
+
+def test_the_by_sha_install_is_pinned_as_the_live_one_is(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The lander runs from `by-sha/<sha>/nemik/bin`, and that is the pinned install too."""
+    _nowhere(tmp_path, monkeypatch)
+    tool = tmp_path / "luthen-tools" / "by-sha" / "abc" / "nemik" / "bin" / bazel_admit.MEMBUDGET
+    tool.parent.mkdir(parents=True)
+    tool.write_text("#!/bin/sh\n", encoding="utf-8")
+    monkeypatch.setattr("sys.executable", str(tool.parent / "python"))
+    That(bazel_admit.locate_budget({})).equals(bazel_admit.PinnedTool(tool))
+    That(bazel_admit.gate_env()).equals({bazel_admit.MEMBUDGET_ENV: str(tool)})
+
+
+def test_the_gate_env_names_the_membudget_beside_the_interpreter_and_nothing_else(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5074: the lander exports the pinned tool, and exports nothing when it has none."""
+    _nowhere(tmp_path, monkeypatch)
+    That(bazel_admit.gate_env()).equals({})
+    pinned = _pinned(tmp_path)
+    monkeypatch.setattr("sys.executable", str(pinned.parent / "python"))
+    That(bazel_admit.gate_env()).equals({bazel_admit.MEMBUDGET_ENV: str(pinned)})
 
 
 def test_a_membudget_without_the_zram_gate_is_treated_as_absent_and_said(tmp_path: Path) -> None:
@@ -600,17 +794,21 @@ def test_the_old_opt_out_no_longer_changes_the_verdict(
     Having(off_err.getvalue()).lacks("without admission")
 
 
-def test_a_heavy_verb_without_a_usable_membudget_still_runs_and_says_so(
+def test_a_heavy_verb_without_a_membudget_is_refused_and_nothing_is_started(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The gate guards a known failure; a missing guard must not also stop all work."""
-    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
-    monkeypatch.chdir(tmp_path)
+    """W5074: the missing guard is said with the unadmitted code; the bootstrap build runs."""
+    _nowhere(tmp_path, monkeypatch)
     run, err = _Exec(), io.StringIO()
     code = bazel_admit.admit([REAL, "build"], {}, run, err, _supports)
-    That(code).equals(0)
-    That(run.runs[0][0]).equals([REAL, "build"])
+    That(code).equals(bazel_admit.EXIT_UNADMITTED)
+    That(run.runs).equals([])
     Having(err.getvalue()).contains("not found")
+    again, quiet = _Exec(), io.StringIO()
+    boot = [REAL, "build", "//fence:.venv"]
+    That(bazel_admit.admit(boot, {}, again, quiet, _supports)).equals(0)
+    That(again.runs[0][0]).equals(boot)
+    Having(quiet.getvalue()).contains("bootstrap (no mikemol-membudget")
 
 
 def test_install_writes_an_executable_wrapper_that_fails_open(tmp_path: Path) -> None:
@@ -799,11 +997,16 @@ def test_admit_runs_a_heavy_verb_with_the_services_off_when_the_endpoint_refuses
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     monkeypatch.setattr(bazel_admit, "can_connect", _down)
     run, err = _Exec(), io.StringIO()
-    That(bazel_admit.admit([REAL, "test", "//t"], {}, run, err, _supports)).equals(0)
-    That(run.runs[0][0]).equals([REAL, "test", *bazel_admit.OFF_FLAGS, "//t"])
+    tool = _budget(tmp_path)
+    env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
+    That(bazel_admit.admit([REAL, "test", "//t"], env, run, err, _supports)).equals(0)
+    held = [str(tool), "hold", str(BUILD_MB), "bazel", "--", REAL, "test"]
+    That(run.runs[0][0]).equals([*held, *bazel_admit.OFF_FLAGS, "//t"])
     Having(err.getvalue()).contains("refuses connections")
     monkeypatch.setattr(bazel_admit, "can_connect", _up)
     again, quiet = _Exec(), io.StringIO()
-    That(bazel_admit.admit([REAL, "test", "//t"], {}, again, quiet, _supports)).equals(0)
-    That(again.runs[0][0]).equals([REAL, "test", "//t"])
+    That(bazel_admit.admit([REAL, "test", "//t"], env, again, quiet, _supports)).equals(0)
+    That(again.runs[0][0]).equals(
+        [str(tool), "hold", str(BUILD_MB), "bazel", "--", REAL, "test", "//t"]
+    )
     Having(quiet.getvalue()).lacks("refuses connections")

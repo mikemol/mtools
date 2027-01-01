@@ -615,6 +615,7 @@ GRAPH = {
     },
     "src/mikemol/hooks/isolated.py": {
       "imports": [
+        "src/mikemol/hooks/bazel_admit.py",
         "src/mikemol/hooks/snapshot.py",
         "src/mikemol/hooks/strayworktree.py"
       ],
@@ -1348,6 +1349,7 @@ GRAPH = {
     },
     "src/mikemol/hooks/stackgate.py": {
       "imports": [
+        "src/mikemol/hooks/bazel_admit.py",
         "src/mikemol/hooks/isolated.py",
         "src/mikemol/hooks/snapshot.py",
         "src/mikemol/hooks/strayworktree.py"

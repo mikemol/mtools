@@ -24,6 +24,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from mikemol.hooks.bazel_admit import gate_env
 from mikemol.hooks.isolated import Done, EnvRunner
 from mikemol.hooks.snapshot import Snapshot
 from mikemol.hooks.strayworktree import repair as _repair_worktree
@@ -57,7 +58,12 @@ def gate_tip(root: Path, tree: str, run: EnvRunner, namespace: Path) -> Done:
             return read
         with Snapshot(root.name, namespace) as snap:
             snap.materialize(root, tree)
-            work = {**scope, "GIT_WORK_TREE": str(snap.path), "MIKEMOL_REAL_ROOT": str(root)}
+            work = {
+                **scope,
+                "GIT_WORK_TREE": str(snap.path),
+                "MIKEMOL_REAL_ROOT": str(root),
+                **gate_env(),
+            }
             refreshed = run(["update-index", "-q", "--refresh"], work, snap.path)
             if _stopped(refreshed):
                 return refreshed

@@ -122,6 +122,29 @@ def test_one_hook_run_sees_the_whole_tip_in_a_worktree_equal_to_the_index(
     That((root / "runs").read_text(encoding="utf-8")).equals("run\n")
 
 
+_SEES_BUDGET = '#!/bin/sh\necho "${MEMBUDGET_BIN:-none}" > "$MIKEMOL_REAL_ROOT/seen"\n'
+
+
+def test_the_gate_hands_the_hook_the_pinned_membudget_beside_the_landers_interpreter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5074: MEMBUDGET_BIN names the file beside `sys.executable`, and is unset with none."""
+    root = _repo(tmp_path, monkeypatch, _SEES_BUDGET)
+    tool = tmp_path / "luthen-tools" / "live" / "nemik" / "bin" / "mikemol-membudget"
+    tool.parent.mkdir(parents=True)
+    tool.write_text("#!/bin/sh\n", encoding="utf-8")
+    monkeypatch.setattr("sys.executable", str(tool.parent / "python"))
+    monkeypatch.delenv("MEMBUDGET_BIN", raising=False)
+    tip = _tip(root)
+    done = stackgate.gate_tip(root, tip, ck.run_git_in, tmp_path / "gate")
+    That(done.returncode).equals(0, done.stderr)
+    That((root / "seen").read_text(encoding="utf-8").strip()).equals(str(tool))
+    tool.unlink()
+    again = stackgate.gate_tip(root, tip, ck.run_git_in, tmp_path / "gate")
+    That(again.returncode).equals(0, again.stderr)
+    That((root / "seen").read_text(encoding="utf-8").strip()).equals("none")
+
+
 def test_a_refusing_hook_is_returned_as_the_gate_verdict(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

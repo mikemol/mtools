@@ -153,6 +153,51 @@ def test_the_same_hook_refuses_a_normal_commit_which_is_the_control(
     That(_git(root, "rev-parse", "HEAD")).equals(before)
 
 
+_NEEDS_PINNED_BUDGET = '#!/bin/sh\n[ -x "${MEMBUDGET_BIN:?not set}" ] || exit 1\n'
+
+
+def _pinned_budget_beside_the_interpreter(root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Put a membudget beside a stand-in interpreter and a hook that needs `MEMBUDGET_BIN`.
+
+    Returns:
+        the membudget file the lander should export.
+
+    """
+    tool = root.parent / "luthen-tools" / "live" / "nemik" / "bin" / "mikemol-membudget"
+    tool.parent.mkdir(parents=True)
+    tool.write_text("#!/bin/sh\n", encoding="utf-8")
+    tool.chmod(_EXECUTABLE)
+    monkeypatch.setattr("sys.executable", str(tool.parent / "python"))
+    monkeypatch.delenv("MEMBUDGET_BIN", raising=False)
+    hook = root / ".git" / "hooks" / "pre-commit"
+    hook.write_text(_NEEDS_PINNED_BUDGET, encoding="utf-8")
+    hook.chmod(_EXECUTABLE)
+    return tool
+
+
+def test_an_isolated_commit_hands_the_gate_the_pinned_membudget(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5074: the hook's environment names the membudget beside the lander's own interpreter."""
+    root = _decoy(tmp_path, monkeypatch)
+    _pinned_budget_beside_the_interpreter(root, monkeypatch)
+    (root / "a.txt").write_text(_EDITED, encoding="utf-8")
+    code, shown = _isolated(root)
+    That(code).equals(0, shown)
+
+
+def test_an_isolated_commit_names_no_membudget_when_the_lander_has_none_beside_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The control: with none beside the interpreter the hook reads the variable as unset."""
+    root = _decoy(tmp_path, monkeypatch)
+    tool = _pinned_budget_beside_the_interpreter(root, monkeypatch)
+    tool.unlink()
+    (root / "a.txt").write_text(_EDITED, encoding="utf-8")
+    code, _shown = _isolated(root)
+    That(code).not_equals(0)
+
+
 def _hook_text(root: Path, text: str) -> None:
     """Write the repository's pre-commit with the given text."""
     hook = root / ".githooks" / "pre-commit"

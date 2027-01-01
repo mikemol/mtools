@@ -360,6 +360,11 @@ ZRAM_MAX_ENV = "MEMBUDGET_ZRAM_MAX"
 TIMEOUT_ENV = "MEMBUDGET_TIMEOUT"
 MAX_WAIT_ENV = "BAZEL_ADMIT_MAX_WAIT_S"
 TRACE_ENV = "BAZEL_ADMIT_TRACE"
+REAL_ROOT_ENV = "MIKEMOL_REAL_ROOT"
+BUILD_VERB = "build"
+# ⚑ THE BUILD THAT MAKES MEMBUDGET (W5074): `fence`'s venv holds its console script, so a `build`
+# of that one target is the only heavy command that may run when no membudget exists anywhere.
+BOOTSTRAP_TARGETS = frozenset({"//fence:.venv"})
 EXIT_DEFERRED = 3
 EXIT_UNADMITTED = 75
 EXIT_USAGE = 2
@@ -579,6 +584,126 @@ def run_probe(argv: Sequence[str]) -> Probed:
     return Failed(f"exited {done.returncode}")
 
 
+@dataclass(frozen=True)
+class PinnedTool:
+    """A membudget from the pinned install: the one the gate and the fleet mean."""
+
+    path: Path
+
+
+@dataclass(frozen=True)
+class FallbackTool:
+    """A membudget from a checkout's build or a PATH entry: used only when said."""
+
+    path: Path
+
+
+@dataclass(frozen=True)
+class NoTool:
+    """No membudget anywhere the lookup reaches."""
+
+
+Located = PinnedTool | FallbackTool | NoTool
+
+
+def locate_budget(env: Mapping[str, str]) -> Located:
+    """Find membudget: the pinned install first, a checkout's build only as a named fallback.
+
+    ⚑ PINNED, NOT THE CHECKOUT (W5074, host ruling 2027-01-01): the tool every session relies on
+    is the one in the pinned install, which follows no working tree. It is `MEMBUDGET_BIN` (the
+    gate's entry exports the pinned one into the gate's environment) or the file beside the
+    interpreter this program runs under. A copy built in a checkout (this directory's venvs, then
+    `MIKEMOL_REAL_ROOT`'s) or found on PATH answers only after both, and the caller says which.
+
+    Returns:
+        PinnedTool for the named file when its path is in the pinned install, and for the one
+        beside an interpreter of the pinned install; FallbackTool for any other (a named file
+        elsewhere, and a checkout venv's own sibling last); NoTool when none is found.
+
+    """
+    named = env.get(MEMBUDGET_ENV)
+    if named and Path(named).is_file():
+        path = Path(named)
+        return PinnedTool(path) if tool_path.in_pinned_install(path) else FallbackTool(path)
+    pinned = tool_path.pinned_beside(MEMBUDGET)
+    if pinned is not None:
+        return PinnedTool(pinned)
+    root = env.get(REAL_ROOT_ENV)
+    roots = [Path.cwd(), Path(root)] if root else [Path.cwd()]
+    found = tool_path.find_under(MEMBUDGET, MEMBUDGET_ENV, roots, env)
+    found = found if found is not None else tool_path.beside_interpreter(MEMBUDGET)
+    return FallbackTool(found) if found is not None else NoTool()
+
+
+def gate_env() -> dict[str, str]:
+    """Name the pinned membudget for the gate's environment, when the lander runs from the pin.
+
+    ⚑ THE GATE'S ENTRY EXPORTS IT (W5074): a gate's staged tree holds no venv and its wrapper runs
+    under the system interpreter, so neither can find the pinned tool by looking; the lander, which
+    runs from the pinned install, names it.
+
+    Returns:
+        `MEMBUDGET_BIN` naming the file beside this interpreter when it lives in the pinned
+        install, or nothing: a checkout venv's python has a copy beside it that is not pinned.
+
+    """
+    beside = tool_path.pinned_beside(MEMBUDGET)
+    return {MEMBUDGET_ENV: str(beside)} if beside is not None else {}
+
+
+def is_bootstrap(args: Sequence[str]) -> bool:
+    """Say whether the command is the build that makes membudget, and nothing else.
+
+    ⚑ A FACT READ FROM THE COMMAND, NOT A SWITCH (host ruling 2027-01-01): an environment variable
+    that turned the refusal off would be one more bypass line. The command names its targets, so
+    it is the bootstrap only when it is `build` of the targets in BOOTSTRAP_TARGETS. A value that
+    a startup flag takes as a separate word reads as a word that is not a target, which refuses:
+    the safe side.
+
+    Returns:
+        True for `build` of nothing but BOOTSTRAP_TARGETS.
+
+    """
+    words = [word for word in args if not word.startswith("-")]
+    return len(words) > 1 and words[0] == BUILD_VERB and set(words[1:]) <= BOOTSTRAP_TARGETS
+
+
+def _unbuilt(
+    real: str, args: Sequence[str], env: Mapping[str, str]
+) -> tuple[list[str], dict[str, str], str | None]:
+    """Decide what a heavy verb does when no membudget can be found: refuse, or the bootstrap.
+
+    ⚑ NO ADMISSION TOOL IS NOT A PASS (W5074, host ruling 2027-01-01). Until now a heavy verb with
+    none ran untouched and said so on stderr, and a gate's staged tree (which holds no venv) found
+    none, so every gate's own bazel ran unadmitted behind a line nobody read. The one honest state
+    with no tool is the build that makes it, and it is named as a state on record.
+
+    Returns:
+        the command untouched, its environment and the note naming the bootstrap.
+
+    Raises:
+        UnadmittedError: when the command is not the bootstrap build.
+
+    """
+    if is_bootstrap(args):
+        where = env.get(MEMBUDGET_ENV) or "the pinned install"
+        note = (
+            f"bazel-admit: bootstrap (no {MEMBUDGET} at {where}); "
+            "running without admission or a zram gate"
+        )
+        return [real, *args], dict(env), note
+    shown = " ".join(args)
+    msg = (
+        f"bazel-admit: {MEMBUDGET} not found (searched ${MEMBUDGET_ENV}, the directory beside this "
+        f"interpreter, this directory's venvs, ${REAL_ROOT_ENV}'s venvs when set, then PATH); "
+        f"not starting `{shown}` without admission. To fix it, name the pinned one in "
+        f"${MEMBUDGET_ENV}; the only command that runs without one is the build that makes it "
+        f"(`{BUILD_VERB} {' '.join(sorted(BOOTSTRAP_TARGETS))}`); nothing was started "
+        f"(exit {EXIT_UNADMITTED})"
+    )
+    raise UnadmittedError(msg)
+
+
 def plan(
     real: str, args: Sequence[str], mb: int, env: Mapping[str, str], probe: Probe = run_probe
 ) -> tuple[list[str], dict[str, str], str | None]:
@@ -587,18 +712,19 @@ def plan(
     Returns:
         the argv (under a membudget hold when a membudget with the zram gate is found), the
         environment to run it in (the zram ceiling added unless the caller set it, and a wait
-        bound only when the caller names one), and a note to say when no usable membudget was
-        found.
+        bound only when the caller names one), and a note: that a checkout's copy was used and not
+        the pinned one, or that the bootstrap build runs without one.
 
     Raises:
-        UnadmittedError: when a membudget was found but its capability probe gave no answer, so
-            the gate's state is unknown and the command must not start ungated.
+        UnadmittedError: when no membudget was found and the command is not the bootstrap build, or
+            one was found but its capability probe gave no answer, so the gate's state is unknown
+            and the command must not start ungated.
 
     """
-    budget = tool_path.find(MEMBUDGET, MEMBUDGET_ENV, Path.cwd(), env)
-    if budget is None:
-        note = f"bazel-admit: {MEMBUDGET} not found; running without admission or a zram gate"
-        return [real, *args], dict(env), note
+    located = locate_budget(env)
+    if isinstance(located, NoTool):
+        return _unbuilt(real, args, env)
+    budget = located.path
     answer = probe([str(budget), "capabilities"])
     if isinstance(answer, Failed):
         shown = " ".join(args)
@@ -618,7 +744,12 @@ def plan(
     gated = {ZRAM_MAX_ENV: str(host_facts.REFUSE_FRACTION), **env}
     if env.get(MAX_WAIT_ENV):
         gated.setdefault(TIMEOUT_ENV, f"{float(env[MAX_WAIT_ENV]):.0f}")
-    return [str(budget), "hold", str(mb), LABEL, SEPARATOR, real, *args], gated, None
+    said = (
+        f"bazel-admit: using {budget}, a copy built in a checkout and not the pinned install's"
+        if isinstance(located, FallbackTool)
+        else None
+    )
+    return [str(budget), "hold", str(mb), LABEL, SEPARATOR, real, *args], gated, said
 
 
 def admit(

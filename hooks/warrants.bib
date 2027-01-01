@@ -6485,13 +6485,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_bound_follows_the_callers_setting_and_what_the_caller_set_is_kept},
 }
 
-@misc{hooks-bazel-admit-without-membudget-bazel-runs-untouched-and-a-note-says-there-is-no-gate,
-  section = {bazel-admit},
-  title  = {What cannot be found blocks nothing: the command is as given, with no gate variables},
-  claim  = {What cannot be found blocks nothing: the command is as given, with no gate variables.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_without_membudget_bazel_runs_untouched_and_a_note_says_there_is_no_gate},
-}
-
 @misc{hooks-bazel-admit-light-verb-is-executed-as-given,
   section = {bazel-admit},
   title  = {`bazel info` goes straight through, with the environment it came with},
@@ -6541,13 +6534,6 @@
   title  = {An older one ignores the ceiling and runs ungated, silently, so it is not relied on},
   claim  = {An older one ignores the ceiling and runs ungated, silently, so it is not relied on.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_membudget_without_the_zram_gate_is_treated_as_absent_and_said},
-}
-
-@misc{hooks-bazel-admit-heavy-verb-without-a-usable-membudget-still-runs-and-says-so,
-  section = {bazel-admit},
-  title  = {The gate guards a known failure; a missing guard must not also stop all work},
-  claim  = {The gate guards a known failure; a missing guard must not also stop all work.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_heavy_verb_without_a_usable_membudget_still_runs_and_says_so},
 }
 
 @misc{hooks-gen-warrants-write-prune-keeps-a-warrant-for-a-test-defined-as-a-class-method,
@@ -24170,4 +24156,134 @@
   title  = {A second session's commit during the gate: each group is told RACED and none lands},
   claim  = {A second session's commit during the gate: each group is told RACED and none lands.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_traindrive.py -k test_a_head_that_moved_while_the_train_was_gated_is_raced_for_every_group},
+}
+
+@misc{hooks-bazel-admit-heavy-verb-without-a-membudget-is-refused-and-nothing-is-started,
+  section = {bazel_admit},
+  title  = {W5074: the missing guard is said with the unadmitted code; the declared bootstrap runs},
+  claim  = {W5074: the missing guard is said with the unadmitted code; the declared bootstrap runs.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_heavy_verb_without_a_membudget_is_refused_and_nothing_is_started},
+}
+
+@misc{hooks-tool-path-roots-are-searched-in-the-order-given-before-any-path-entry,
+  section = {tool_path},
+  title  = {⚑ W5074: a staged tree first, the real checkout after it, and PATH after both},
+  claim  = { W5074: a staged tree first, the real checkout after it, and PATH after both.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_tool_path.py -k test_the_roots_are_searched_in_the_order_given_before_any_path_entry},
+}
+
+@misc{hooks-bazel-admit-build-that-makes-membudget-runs-named-and-no-other-command-does,
+  section = {bazel_admit},
+  title  = {Host ruling: bootstrap is a fact read from the command, with no environment switch},
+  claim  = {Host ruling: bootstrap is a fact read from the command, with no environment switch.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_build_that_makes_membudget_runs_named_and_no_other_command_does},
+}
+
+@misc{hooks-bazel-admit-no-environment-variable-turns-the-refusal-off,
+  section = {bazel_admit},
+  title  = {A switch would be one more bypass line: none of the names that were ever one works},
+  claim  = {A switch would be one more bypass line: none of the names that were ever one works.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_no_environment_variable_turns_the_refusal_off},
+}
+
+@misc{hooks-bazel-admit-heavy-verb-with-no-membudget-anywhere-is-refused-and-says-where-it-looked,
+  section = {bazel_admit},
+  title  = {W5074: no admission tool is not a pass; the refusal names the lookup and the one way out},
+  claim  = {W5074: no admission tool is not a pass; the refusal names the lookup and the one way
+            out.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_heavy_verb_with_no_membudget_anywhere_is_refused_and_says_where_it_looked},
+}
+
+@misc{hooks-bazel-admit-pinned-membudget-named-by-the-gate-beats-a-checkouts-build,
+  section = {bazel_admit},
+  title  = {W5074, host ruling: the gate's cwd finds the PINNED tool, and says nothing about a copy},
+  claim  = {W5074, host ruling: the gate's cwd finds the PINNED tool, and says nothing about a copy.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_pinned_membudget_named_by_the_gate_beats_a_checkouts_build},
+}
+
+@misc{hooks-bazel-admit-membudget-beside-the-interpreter-is-the-pinned-one,
+  section = {bazel_admit},
+  title  = {A program run from the pinned install finds its sibling there and not in a checkout},
+  claim  = {A program run from the pinned install finds its sibling there and not in a checkout.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_membudget_beside_the_interpreter_is_the_pinned_one},
+}
+
+@misc{hooks-bazel-admit-checkouts-build-is-a-named-fallback-and-never-silent,
+  section = {bazel_admit},
+  title  = {W5074: the real checkout's tool is used only after the pinned ones, and the note says so},
+  claim  = {W5074: the real checkout's tool is used only after the pinned ones, and the note says
+            so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_checkouts_build_is_a_named_fallback_and_never_silent},
+}
+
+@misc{hooks-bazel-admit-directorys-own-membudget-is-tried-before-the-real-checkouts,
+  section = {bazel_admit},
+  title  = {Among fallbacks the directory the command runs in answers first},
+  claim  = {Among fallbacks the directory the command runs in answers first.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_directorys_own_membudget_is_tried_before_the_real_checkouts},
+}
+
+@misc{hooks-bazel-admit-gate-env-names-the-membudget-beside-the-interpreter-and-nothing-else,
+  section = {bazel_admit},
+  title  = {W5074: the lander exports the pinned tool, and exports nothing when it has none},
+  claim  = {W5074: the lander exports the pinned tool, and exports nothing when it has none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_gate_env_names_the_membudget_beside_the_interpreter_and_nothing_else},
+}
+
+@misc{hooks-tool-path-tool-beside-the-running-interpreter-is-found-and-no-other,
+  section = {tool_path},
+  title  = {⚑ W5074: the pinned install answers for itself; a PATH entry and a venv are not consulted},
+  claim  = { W5074: the pinned install answers for itself; a PATH entry and a venv are not
+            consulted.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_tool_path.py -k test_the_tool_beside_the_running_interpreter_is_found_and_no_other},
+}
+
+@misc{hooks-stackgate-gate-hands-the-hook-the-pinned-membudget-beside-the-landers-interpreter,
+  section = {stackland},
+  title  = {W5074: MEMBUDGET_BIN names the file beside `sys.executable`, and is unset with none},
+  claim  = {W5074: MEMBUDGET_BIN names the file beside `sys.executable`, and is unset with none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_stackgate.py -k test_the_gate_hands_the_hook_the_pinned_membudget_beside_the_landers_interpreter},
+}
+
+@misc{hooks-commit-isolated-hooks-isolated-commit-hands-the-gate-the-pinned-membudget,
+  section = {commit_isolated_hooks},
+  title  = {W5074: the hook's environment names the membudget beside the lander's own interpreter},
+  claim  = {W5074: the hook's environment names the membudget beside the lander's own interpreter.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_isolated_hooks.py -k test_an_isolated_commit_hands_the_gate_the_pinned_membudget},
+}
+
+@misc{hooks-commit-isolated-hooks-isolated-commit-names-no-membudget-when-the-lander-has-none-beside-it,
+  section = {commit_isolated_hooks},
+  title  = {The control: with none beside the interpreter the hook reads the variable as unset},
+  claim  = {The control: with none beside the interpreter the hook reads the variable as unset.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_commit_isolated_hooks.py -k test_an_isolated_commit_names_no_membudget_when_the_lander_has_none_beside_it},
+}
+
+@misc{hooks-bazel-admit-membudget-beside-an-interpreter-outside-the-pinned-install-is-a-named-fallback,
+  section = {bazel_admit},
+  title  = {W5074 host condition: a checkout venv's own sibling is no pinned tool and is not exported},
+  claim  = {W5074 host condition: a checkout venv's own sibling is no pinned tool and is not
+            exported.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_membudget_beside_an_interpreter_outside_the_pinned_install_is_a_named_fallback},
+}
+
+@misc{hooks-bazel-admit-by-sha-install-is-pinned-as-the-live-one-is,
+  section = {bazel_admit},
+  title  = {The lander runs from `by-sha/<sha>/nemik/bin`, and that is the pinned install too},
+  claim  = {The lander runs from `by-sha/<sha>/nemik/bin`, and that is the pinned install too.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_by_sha_install_is_pinned_as_the_live_one_is},
+}
+
+@misc{hooks-tool-path-interpreter-is-pinned-by-where-it-lives-and-only-then-is-its-neighbour-read,
+  section = {tool_path},
+  title  = {⚑ W5074 host condition: `luthen-tools/live` or `/by-sha` pins; a venv's neighbour no},
+  claim  = { W5074 host condition: `luthen-tools/live` or `/by-sha` pins; a venv's neighbour no.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_tool_path.py -k test_an_interpreter_is_pinned_by_where_it_lives_and_only_then_is_its_neighbour_read},
+}
+
+@misc{hooks-bazel-admit-named-membudget-is-pinned-only-when-it-lives-in-the-pinned-install,
+  section = {bazel_admit},
+  title  = {W5074 host revision: MEMBUDGET_BIN naming a checkout's build is a fallback and says so},
+  claim  = {W5074 host revision: MEMBUDGET_BIN naming a checkout's build is a fallback and says so.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_named_membudget_is_pinned_only_when_it_lives_in_the_pinned_install},
 }

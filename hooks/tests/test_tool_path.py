@@ -14,6 +14,8 @@ from mikemol.hooks import tool_path
 if TYPE_CHECKING:
     from pathlib import Path
 
+    import pytest
+
 NAME = "mikemol-fake-tool"
 VAR = "MIKEMOL_FAKE_TOOL"
 MODE = stat.S_IRWXU
@@ -56,6 +58,61 @@ def test_a_distributions_bazel_built_venv_answers_after_the_projects_own(tmp_pat
     That(tool_path.find(NAME, VAR, tmp_path / "root", {"PATH": ""})).equals(built)
     mine = _script(tmp_path / "root" / ".venv" / "bin")
     That(tool_path.find(NAME, VAR, tmp_path / "root", {"PATH": ""})).equals(mine)
+
+
+def test_the_roots_are_searched_in_the_order_given_before_any_path_entry(tmp_path: Path) -> None:
+    """⚑ W5074: a staged tree first, the real checkout after it, and PATH after both."""
+    staged, real = tmp_path / "staged", tmp_path / "real"
+    staged.mkdir()
+    on_path = _script(tmp_path / "bin")
+    env = {"PATH": str(tmp_path / "bin")}
+    far = _script(real / "bazel-bin" / "fence" / ".venv" / "bin")
+    That(tool_path.find_under(NAME, VAR, [staged, real], env)).equals(far)
+    near = _script(staged / ".venv" / "bin")
+    That(tool_path.find_under(NAME, VAR, [staged, real], env)).equals(near)
+    That(tool_path.find_under(NAME, VAR, [real, staged], env)).equals(far)
+    That(tool_path.find_under(NAME, VAR, [], env)).equals(on_path)
+
+
+def test_the_tool_beside_the_running_interpreter_is_found_and_no_other(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """⚑ W5074: the pinned install answers for itself; a PATH entry and a venv are not consulted."""
+    here = tmp_path / "pin" / "bin"
+    monkeypatch.setattr("sys.executable", str(here / "python"))
+    _script(tmp_path / "bin")
+    monkeypatch.setenv("PATH", str(tmp_path / "bin"))
+    That(tool_path.beside_interpreter(NAME)).is_same(None)
+    beside = _script(here)
+    That(tool_path.beside_interpreter(NAME)).equals(beside)
+
+
+def test_an_interpreter_is_pinned_by_where_it_lives_and_only_then_is_its_neighbour_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """⚑ W5074 host condition: `luthen-tools/live` or `/by-sha` pins; a venv's neighbour no."""
+    pinned = [tmp_path / "luthen-tools" / root / "n" / "python" for root in ("live", "by-sha")]
+    That([tool_path.in_pinned_install(path) for path in pinned]).equals([True, True])
+    unpinned = [
+        tmp_path.joinpath(*parts, "python")
+        for parts in (
+            ("checkout", ".venv", "bin"),
+            ("luthen-tools", "other", "bin"),
+            ("live", "bin"),
+            ("by-sha", "luthen-tools", "bin"),
+        )
+    ]
+    That([tool_path.in_pinned_install(path) for path in unpinned]).equals([False] * 4)
+    venv = tmp_path / "checkout" / ".venv" / "bin"
+    _script(venv)
+    monkeypatch.setattr("sys.executable", str(venv / "python"))
+    That(tool_path.pinned_beside(NAME)).is_same(None)
+    That(tool_path.beside_interpreter(NAME)).equals(venv / NAME)
+    home = tmp_path / "luthen-tools" / "live" / "nemik" / "bin"
+    monkeypatch.setattr("sys.executable", str(home / "python"))
+    That(tool_path.pinned_beside(NAME)).is_same(None)
+    beside = _script(home)
+    That(tool_path.pinned_beside(NAME)).equals(beside)
 
 
 def test_a_missing_tool_is_none_never_a_guess(tmp_path: Path) -> None:
