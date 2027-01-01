@@ -366,13 +366,9 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 fixture-parentheses = true
 
 [tool.ruff.lint.per-file-ignores]
-# ⚑ `assert` IS THE TEST IDIOM AND `-O` NEVER RUNS THESE. The rule bans `assert` because it
-# vanishes under `-O`; a test run is never invoked that way. Scoped to the test path rather than
-# granted as a blanket, because it would NOT be safe for library code.
-# ⚑⚑ THE CODE IS DESCRIBED, NOT SPELLED, since the selector beside it now names the rule. An arm
-# reads this block as the selector's explanation and cannot tell a historical citation from a live
-# one — nor should it, since a reader greps the code either way and finds nothing.
-"tests/*" = ["assert"]
+# ⚑⚑ NO `tests/*` ENTRY FOR `assert` (W4281): every test file states its checks through
+# `mikemol.expect` (W4279, W4280), so the rule that bans `assert` runs over the tests too and a
+# new test that spells one is a finding, not an inheritance.
 
 # ⚑ RUNNING A CHECKER IS ONE MODULE'S ONE RESPONSIBILITY, and this file's is stubtest. The
 # exemption is scoped to the file rather than to `tests/*`, so a future test that shells out
