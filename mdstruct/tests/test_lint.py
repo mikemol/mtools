@@ -19,6 +19,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.mdstruct import lint
 
@@ -76,7 +77,7 @@ def test_code_spans_are_masked_before_the_html_scan(document: Path) -> None:
     nearly edited correct prose to satisfy it.
     """
     html = [f for f in lint.shape(document) if f.rule == "MD033"]
-    assert not any("code" in f.detail for f in html)
+    holds(not any("code" in f.detail for f in html))
 
 
 def test_a_real_tag_is_still_reported(document: Path) -> None:
@@ -86,7 +87,7 @@ def test_a_real_tag_is_still_reported(document: Path) -> None:
     predicate discriminates rather than suppresses.
     """
     html = [f for f in lint.shape(document) if f.rule == "MD033"]
-    assert any("span" in f.detail for f in html)
+    needed(any("span" in f.detail for f in html))
 
 
 def test_fenced_lines_are_not_measured_for_width(document: Path) -> None:
@@ -96,12 +97,12 @@ def test_fenced_lines_are_not_measured_for_width(document: Path) -> None:
     syntax as a document defect.
     """
     narrow = lint.shape(document, width=40)
-    assert not any("fenced line" in f.detail for f in narrow)
+    holds(not any("fenced line" in f.detail for f in narrow))
 
 
 def test_a_long_prose_line_is_reported_at_a_narrow_width(document: Path) -> None:
     """Check the width rule fires when the document genuinely exceeds the width."""
-    assert any(f.rule == "MD013" for f in lint.shape(document, width=40))
+    needed(any(f.rule == "MD013" for f in lint.shape(document, width=40)))
 
 
 def test_no_width_findings_at_the_measured_narrowest(document: Path) -> None:
@@ -112,8 +113,8 @@ def test_no_width_findings_at_the_measured_narrowest(document: Path) -> None:
     a configuration.
     """
     width = lint.narrowest_width(document)
-    assert width is not None
-    assert not [f for f in lint.shape(document, width=width) if f.rule == "MD013"]
+    width = present(width)
+    holds(not [f for f in lint.shape(document, width=width) if f.rule == "MD013"])
 
 
 def test_frontmatter_is_excluded_and_lines_are_offset(document: Path) -> None:
@@ -123,13 +124,14 @@ def test_frontmatter_is_excluded_and_lines_are_offset(document: Path) -> None:
     into the file's own numbering rather than the body's.
     """
     findings = lint.shape(document, width=40)
-    assert findings
+    findings = needed(findings)
     text = document.read_text(encoding="utf-8").split("\n")
     for finding in findings:
-        assert 1 <= finding.line <= len(text)
+        holds(1 <= finding.line <= len(text))
     # No finding may name a frontmatter line.
-    assert all(f.line > _FRONTMATTER_LINES for f in findings), (
-        "a metadata line was reported as prose"
+    needed(
+        all(f.line > _FRONTMATTER_LINES for f in findings),
+        ("a metadata line was reported as prose"),
     )
 
 
@@ -139,7 +141,7 @@ def test_narrowest_is_none_when_nothing_in_range_fits(doc: Path) -> None:
     ⚑ NEVER A SILENT CEILING. Returning `hi` would claim a width the document does not satisfy.
     """
     doc.write_text("# H\n\n" + "x" * 500 + "\n", encoding="utf-8")
-    assert lint.narrowest_width(doc, lo=60, hi=100) is None
+    That(lint.narrowest_width(doc, lo=60, hi=100)).is_same(None)
 
 
 _RAGGED_FIXTURE = """# Tables
@@ -196,13 +198,19 @@ def test_a_row_whose_cell_count_differs_from_its_header_is_reported(doc: Path) -
     findings = lint.shape(doc)
     short = [f for f in findings if f.rule == "MD056" and "missing" in f.detail]
     long = [f for f in findings if f.rule == "MD056" and "added" in f.detail]
-    assert len(short) == _SHORT_ROWS, (
-        f"{_SHORT_ROWS} row carries fewer cells than its header; reported {len(short)}: "
-        f"{[f.detail for f in short]}"
+    That(len(short)).equals(
+        _SHORT_ROWS,
+        (
+            f"{_SHORT_ROWS} row carries fewer cells than its header; reported {len(short)}: "
+            f"{[f.detail for f in short]}"
+        ),
     )
-    assert len(long) == _LONG_ROWS, (
-        f"{_LONG_ROWS} rows carry more cells than their header; reported {len(long)}: "
-        f"{[f.detail for f in long]}"
+    That(len(long)).equals(
+        _LONG_ROWS,
+        (
+            f"{_LONG_ROWS} rows carry more cells than their header; reported {len(long)}: "
+            f"{[f.detail for f in long]}"
+        ),
     )
     # ⚑ POSITIVE CONTROL, AND IT IS THE HALF THAT EARNS THE RULE: the well-formed rows and the
     # fenced pipes must NOT be reported. A rule that flagged every line containing a pipe would
@@ -211,16 +219,22 @@ def test_a_row_whose_cell_count_differs_from_its_header_is_reported(doc: Path) -
     fenced_at = next(
         i for i, ln in enumerate(_RAGGED_FIXTURE.split("\n"), start=1) if "fenced | table" in ln
     )
-    assert fenced_at not in flagged, (
-        f"a pipe row inside a fenced block was reported at line {fenced_at} — every rule in this "
-        "linter skips fences, because a code block's syntax is not a document defect"
+    Having(flagged).lacks(
+        fenced_at,
+        (
+            f"a pipe row inside a fenced block was reported at line {fenced_at} — every rule in "
+            "this linter skips fences, because a code block's syntax is not a document defect"
+        ),
     )
     prose_at = next(
         i for i, ln in enumerate(_RAGGED_FIXTURE.split("\n"), start=1) if ln.startswith("Prose")
     )
-    assert prose_at not in flagged, (
-        f"prose mentioning a pipe was reported at line {prose_at} — a line is a table ROW only "
-        "inside a table, and a rule that cannot tell them apart reports the reader"
+    Having(flagged).lacks(
+        prose_at,
+        (
+            f"prose mentioning a pipe was reported at line {prose_at} — a line is a table ROW only "
+            "inside a table, and a rule that cannot tell them apart reports the reader"
+        ),
     )
 
 
@@ -254,7 +268,7 @@ def test_a_comment_header_before_a_heading_is_not_a_first_line_finding(doc: Path
     ⚑⚑⚑ EVERY README HERE WAS REPORTED FOR CARRYING ITS REQUIRED HEADER. A finding every
     conforming file must trigger is the rule mis-modelling the file.
     """
-    assert not _first_line_findings(doc, _SPDX_HEADER + _HEADING)
+    holds(not _first_line_findings(doc, _SPDX_HEADER + _HEADING))
 
 
 def test_a_comment_header_before_prose_is_still_a_first_line_finding(doc: Path) -> None:
@@ -265,12 +279,12 @@ def test_a_comment_header_before_prose_is_still_a_first_line_finding(doc: Path) 
     """
     found = _first_line_findings(doc, _SPDX_HEADER + _PROSE)
     prose_at = _SPDX_HEADER.count("\n") + 1
-    assert [f.line for f in found] == [prose_at]
+    That([f.line for f in found]).equals([prose_at])
 
 
 def test_a_heading_with_no_header_is_not_a_first_line_finding(doc: Path) -> None:
     """Check a body opening with a heading and no header gives no MD041, as before."""
-    assert not _first_line_findings(doc, _HEADING)
+    holds(not _first_line_findings(doc, _HEADING))
 
 
 def test_a_comment_after_prose_does_not_hide_the_prose(doc: Path) -> None:
@@ -280,4 +294,4 @@ def test_a_comment_after_prose_does_not_hide_the_prose(doc: Path) -> None:
     prose before it is the first line the rule judges.
     """
     found = _first_line_findings(doc, _PROSE + "\n" + _SPDX_HEADER + _HEADING)
-    assert [f.line for f in found] == [1]
+    That([f.line for f in found]).equals([1])

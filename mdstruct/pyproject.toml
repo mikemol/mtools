@@ -81,6 +81,9 @@ dev = [
     "mypy",
     "ruff==0.16.6",
     # ⚑ `mikemol-procrun` is a RUNTIME dependency now (W4282), so it is not repeated here.
+    # ⚑ `mikemol-expect` (W4102), DEV-ONLY: the tests' assertion vocabulary, written by the
+    # assert-expect verb; the shipped module keeps its runtime dependencies as they are.
+    "mikemol-expect",
     # ⚑⚑⚑ A GIT URL IS A DECLARED, RESOLVABLE INPUT — WHICH IS THE WHOLE POINT, not a workaround
     # for an unpublished package. As a bare name `paperkit` was unresolvable: `uv pip compile
     # --group dev` exited *requirements are unsatisfiable* and produced NO lock, so this
@@ -136,6 +139,7 @@ environments = ["sys_platform == 'linux'"]
 [tool.uv.sources]
 mikemol-pathwalk = { path = "../pathwalk" }
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 # ⚑⚑⚑ THE BAR IS ADOPTED, NOT INVENTED. This ruleset is substrate's, which took it from
 # linux-sources' measured config. Copying a bar that two repos already run beats writing a third

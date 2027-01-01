@@ -22,6 +22,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.mdstruct import spans
 
@@ -84,7 +85,7 @@ def test_a_parent_span_contains_its_child(document: Path) -> None:
     range.
     """
     parent = next(s for s in spans.spans(document) if s.text == "Parent")
-    assert (parent.start, parent.end) == (_PARENT_START, _PARENT_END)
+    That((parent.start, parent.end)).equals((_PARENT_START, _PARENT_END))
 
 
 def test_the_parent_span_would_be_shorter_under_the_naive_rule(document: Path) -> None:
@@ -98,7 +99,7 @@ def test_the_parent_span_would_be_shorter_under_the_naive_rule(document: Path) -
     found = spans.spans(document)
     parent = next(s for s in found if s.text == "Parent")
     child = next(s for s in found if s.text == "Child")
-    assert parent.start < child.start < parent.end
+    holds(parent.start < child.start < parent.end)
 
 
 def test_every_heading_is_anchored(document: Path) -> None:
@@ -107,7 +108,7 @@ def test_every_heading_is_anchored(document: Path) -> None:
     ⚑ THE FORWARD CURSOR MAKES ONE MISS CASCADE. A heading that fails to anchor does not merely
     go missing; the scan never advances past it, so every later section is lost too.
     """
-    assert [s.level for s in spans.spans(document)] == _LEVELS
+    That([s.level for s in spans.spans(document)]).equals(_LEVELS)
 
 
 def test_a_backticked_heading_resolves(document: Path) -> None:
@@ -116,12 +117,12 @@ def test_a_backticked_heading_resolves(document: Path) -> None:
     ⚑ NAMED EXPLICITLY, not merely counted. A level list can match while the wrong heading
     occupies a slot; asserting the text is what ties this case to the recorded defect.
     """
-    assert any("make -j" in s.text for s in spans.spans(document))
+    needed(any("make -j" in s.text for s in spans.spans(document)))
 
 
 def test_a_fenced_hash_opens_no_section(document: Path) -> None:
     """A `#` inside a fence does not become a span boundary."""
-    assert not any("not a heading" in s.text for s in spans.spans(document))
+    holds(not any("not a heading" in s.text for s in spans.spans(document)))
 
 
 def test_an_ambiguous_needle_refuses_and_names_both(document: Path) -> None:
@@ -133,8 +134,8 @@ def test_an_ambiguous_needle_refuses_and_names_both(document: Path) -> None:
     with pytest.raises(LookupError) as caught:
         spans.find_section(document, "i")
     message = str(caught.value)
-    assert "Parent" in message or "Sibling" in message
-    assert "REFUSING" in message
+    needed("Parent" in message or "Sibling" in message)
+    Having(message).contains("REFUSING")
 
 
 def test_a_missing_needle_refuses(document: Path) -> None:
@@ -149,7 +150,7 @@ def test_an_unambiguous_needle_resolves(document: Path) -> None:
     ⚑ WITHOUT THIS, A FINDER THAT REFUSED EVERYTHING would pass both refusal cases. This is the
     arm that proves the refusals are discriminating rather than total.
     """
-    assert spans.find_section(document, "Child").text == "Child"
+    That(spans.find_section(document, "Child").text).equals("Child")
 
 
 # ⚑⚑⚑ A CONTAINMENT CASE, WHICH THE FIXTURE ABOVE DOES NOT HAVE. `Parent`/`Child`/`Sibling` are
@@ -197,7 +198,7 @@ def test_a_contained_heading_is_unreachable_by_every_substring(contained: Path) 
     short = "Residue"
     subs = {short[i:j] for i in range(len(short)) for j in range(i + 1, len(short) + 1)}
     # ⚑ POSITIVE CONTROL: an empty substring set would make the loop below vacuous.
-    assert subs, "no substrings generated — this arm would pass having tried nothing"
+    subs = needed(subs, "no substrings generated — this arm would pass having tried nothing")
 
     reached: list[str] = []
     for needle in subs:
@@ -207,9 +208,12 @@ def test_a_contained_heading_is_unreachable_by_every_substring(contained: Path) 
             continue
         if hit.text == short:
             reached.append(needle)
-    assert not reached, (
-        f"{len(reached)} substring(s) reached the contained heading, so the substring finder can "
-        f"separate them after all and `exact=` is not needed: {sorted(reached)}"
+    holds(
+        not reached,
+        (
+            f"{len(reached)} substring(s) reached the contained heading, so the substring finder "
+            f"can separate them after all and `exact=` is not needed: {sorted(reached)}"
+        ),
     )
 
 
@@ -220,7 +224,7 @@ def test_exact_reaches_the_contained_heading_the_substring_finder_cannot(contain
     own full text — the one thing no substring can do. Operator ruling 2026-09-12: take substrate's
     spelling, so a migrating caller changes its import and nothing else.
     """
-    assert spans.find_section(contained, "Residue", exact=True).text == "Residue"
+    That(spans.find_section(contained, "Residue", exact=True).text).equals("Residue")
 
 
 def test_exact_still_refuses_a_needle_that_is_no_headings_full_text(contained: Path) -> None:
@@ -241,7 +245,7 @@ def test_exact_is_case_folded_like_the_substring_finder(contained: Path) -> None
     having `exact` be case-SENSITIVE while the default is not would make the flag change two
     properties at once. This repository has measured that shape as its own defect class.
     """
-    assert spans.find_section(contained, "residue", exact=True).text == "Residue"
+    That(spans.find_section(contained, "residue", exact=True).text).equals("Residue")
 
 
 def test_enclosing_is_a_chain_outermost_first(document: Path) -> None:
@@ -251,7 +255,7 @@ def test_enclosing_is_a_chain_outermost_first(document: Path) -> None:
     caller must not have to guess which one the function meant.
     """
     chain = spans.enclosing(spans.spans(document), 10)
-    assert [s.text for s in chain] == ["Top", "Parent", "Child"]
+    That([s.text for s in chain]).equals(["Top", "Parent", "Child"])
 
 
 # ⚑⚑ PUNCTUATION AS TYPED. With pandoc's `smart` extension on in the AST reader, `'` became
@@ -276,7 +280,7 @@ def test_a_typed_apostrophe_finds_its_heading(doc: Path) -> None:
     find is discriminating rather than a finder that now accepts anything.
     """
     doc.write_text(_TYPED, encoding="utf-8")
-    assert spans.find_section(doc, "rule's").text == "The rule's scope"
+    That(spans.find_section(doc, "rule's").text).equals("The rule's scope")
     with pytest.raises(LookupError):
         spans.find_section(doc, "rule's absent")
 
@@ -284,7 +288,7 @@ def test_a_typed_apostrophe_finds_its_heading(doc: Path) -> None:
 def test_a_typed_dash_and_ellipsis_find_their_heading(doc: Path) -> None:
     """`--` and `...` survive into heading text rather than becoming an en dash and an ellipsis."""
     doc.write_text(_TYPED, encoding="utf-8")
-    assert spans.find_section(doc, "A -- B ... C", exact=True).text == "A -- B ... C"
+    That(spans.find_section(doc, "A -- B ... C", exact=True).text).equals("A -- B ... C")
 
 
 # ⚑⚑ S1: A FENCED `#` LINE WITH THE SAME TEXT AS A REAL HEADING. Each candidate line used to be
@@ -324,10 +328,10 @@ def test_a_fenced_twin_does_not_anchor_the_real_heading(doc: Path, tmp_path: Pat
     line — so the arm measures the fence, not a finder that anchors nothing.
     """
     doc.write_text(_FENCED_TWIN, encoding="utf-8")
-    assert spans.find_section(doc, "Setup", exact=True).start == _FENCED_SETUP_LINE
+    That(spans.find_section(doc, "Setup", exact=True).start).equals(_FENCED_SETUP_LINE)
     control = tmp_path / "unfenced.md"
     control.write_text(_UNFENCED_TWIN, encoding="utf-8")
-    assert spans.find_section(control, "Setup", exact=True).start == _UNFENCED_SETUP_LINE
+    That(spans.find_section(control, "Setup", exact=True).start).equals(_UNFENCED_SETUP_LINE)
 
 
 def test_a_fenced_twin_is_contained_by_the_section_before_it_only(doc: Path) -> None:
@@ -338,4 +342,4 @@ def test_a_fenced_twin_is_contained_by_the_section_before_it_only(doc: Path) -> 
     """
     doc.write_text(_FENCED_TWIN, encoding="utf-8")
     chain = spans.enclosing(spans.spans(doc), _FENCED_TWIN_LINE)
-    assert [s.text for s in chain] == ["Top"]
+    That([s.text for s in chain]).equals(["Top"])

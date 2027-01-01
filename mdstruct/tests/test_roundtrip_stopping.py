@@ -17,6 +17,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.mdstruct import roundtrip
 
@@ -53,7 +54,7 @@ def test_a_plateau_is_not_treated_as_a_stall() -> None:
     stopping on the first repeat, so this asserts room for the measured worst plateau with
     margin.
     """
-    assert roundtrip.FLAT_BUDGET >= _MIN_BUDGET_FOR_MEASURED_PLATEAU
+    holds(roundtrip.FLAT_BUDGET >= _MIN_BUDGET_FOR_MEASURED_PLATEAU)
 
 
 def test_a_round_cap_is_not_the_default(doc: Path) -> None:
@@ -72,5 +73,5 @@ def test_a_round_cap_is_not_the_default(doc: Path) -> None:
     """
     doc.write_text(_MULTI_ROUND, encoding="utf-8")
     result = roundtrip.fixpoint(doc)
-    assert result.converged, f"did not converge without a round argument: {result.deltas}"
-    assert result.deltas[-1] == 0
+    needed(result.converged, f"did not converge without a round argument: {result.deltas}")
+    That(result.deltas[-1]).equals(0)

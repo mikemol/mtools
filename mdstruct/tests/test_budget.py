@@ -20,6 +20,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.mdstruct import budget, cli, spans
 
@@ -50,18 +51,19 @@ def test_bytes_and_lines_are_reported_separately_and_disagree(doc: Path) -> None
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     rows = budget.budget(doc)
-    assert [r.span.text for r in rows] == ["A", "B"]
+    That([r.span.text for r in rows]).equals(["A", "B"])
     a, b = rows
     # ⚑ BYTES ARE THE SLICE'S UTF-8 LENGTH, so A's count includes B's lines (B is inside A).
-    assert a.size == _slice_bytes(_FIXTURE, a.span.start, a.span.end)
-    assert b.size == _slice_bytes(_FIXTURE, b.span.start, b.span.end)
-    assert a.size > _LONG_LINE, f"A carries the {_LONG_LINE}-byte line; measured {a.size}"
-    assert b.size < _SHORT_BODY, f"B is four short lines; measured {b.size}"
+    That(a.size).equals(_slice_bytes(_FIXTURE, a.span.start, a.span.end))
+    That(b.size).equals(_slice_bytes(_FIXTURE, b.span.start, b.span.end))
+    holds(a.size > _LONG_LINE, f"A carries the {_LONG_LINE}-byte line; measured {a.size}")
+    holds(b.size < _SHORT_BODY, f"B is four short lines; measured {b.size}")
     # ⚑ AND LINES POINT THE OTHER WAY: A's own body is shorter in lines than B's.
-    assert b.lines == b.span.end - b.span.start
-    assert a.lines == a.span.end - a.span.start
-    assert (a.lines - b.lines) < b.lines, (
-        f"A's own body ({a.lines - b.lines} lines) should be shorter than B's ({b.lines})"
+    That(b.lines).equals(b.span.end - b.span.start)
+    That(a.lines).equals(a.span.end - a.span.start)
+    holds(
+        (a.lines - b.lines) < b.lines,
+        (f"A's own body ({a.lines - b.lines} lines) should be shorter than B's ({b.lines})"),
     )
 
 
@@ -73,8 +75,8 @@ def test_headings_below_and_depth_count_only_what_the_span_encloses(doc: Path) -
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     a, b = budget.budget(doc)
-    assert (a.below, a.depth) == (1, 1)
-    assert (b.below, b.depth) == (0, 0)
+    That((a.below, a.depth)).equals((1, 1))
+    That((b.below, b.depth)).equals((0, 0))
 
 
 def test_the_population_is_the_span_list_not_a_second_walk(doc: Path) -> None:
@@ -88,8 +90,8 @@ def test_the_population_is_the_span_list_not_a_second_walk(doc: Path) -> None:
     doc.write_text(text, encoding="utf-8")
     seen = spans.spans(doc)
     rows = budget.budget(doc)
-    assert [r.span for r in rows] == seen, "budget must report exactly spans' sections"
-    assert [s.text for s in seen] == ["A", "B"], f"control: spans saw {[s.text for s in seen]}"
+    That([r.span for r in rows]).equals(seen, "budget must report exactly spans' sections")
+    That([s.text for s in seen]).equals(["A", "B"], f"control: spans saw {[s.text for s in seen]}")
 
 
 def test_the_cli_prints_one_row_per_section_and_the_file_as_denominator(
@@ -102,14 +104,14 @@ def test_the_cli_prints_one_row_per_section_and_the_file_as_denominator(
     preamble. `len(read_bytes())` is what a reader loads.
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
-    assert cli.main(["mdstruct", "budget", str(doc)]) == 0
+    That(cli.main(["mdstruct", "budget", str(doc)])).equals(0)
     body = capsys.readouterr().out.splitlines()
-    assert len(body) == _ROWS_PLUS_DENOMINATOR, f"two rows and one denominator; got {body!r}"
-    assert body[0].endswith("# A")
-    assert body[1].endswith("## B")
-    assert "1 below" in body[0]
-    assert "0 below" in body[1]
-    assert body[2].strip() == f"2 section(s), {len(doc.read_bytes())} bytes in {doc}"
+    That(len(body)).equals(_ROWS_PLUS_DENOMINATOR, f"two rows and one denominator; got {body!r}")
+    needed(body[0].endswith("# A"))
+    needed(body[1].endswith("## B"))
+    Having(body[0]).contains("1 below")
+    Having(body[1]).contains("0 below")
+    That(body[2].strip()).equals(f"2 section(s), {len(doc.read_bytes())} bytes in {doc}")
 
 
 def test_a_headerless_document_says_so_rather_than_printing_nothing(
@@ -121,7 +123,7 @@ def test_a_headerless_document_says_so_rather_than_printing_nothing(
     Silence is indistinguishable from a reader that did not run.
     """
     doc.write_text("just prose\n", encoding="utf-8")
-    assert cli.main(["mdstruct", "budget", str(doc)]) == 0
+    That(cli.main(["mdstruct", "budget", str(doc)])).equals(0)
     out = capsys.readouterr().out
-    assert "declares no headers" in out
-    assert str(doc) in out
+    Having(out).contains("declares no headers")
+    Having(out).contains(str(doc))

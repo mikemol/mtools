@@ -17,6 +17,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import holds, needed
 
 from mikemol.mdstruct import roundtrip
 
@@ -35,7 +36,7 @@ def test_a_normalized_document_round_trips_identically(doc: Path) -> None:
     doc.write_text("# Heading\n\nA plain paragraph.\n", encoding="utf-8")
     normalized = roundtrip.fixpoint(doc)
     doc.write_text(normalized.text, encoding="utf-8")
-    assert roundtrip.roundtrip(doc).identical
+    needed(roundtrip.roundtrip(doc).identical)
 
 
 def test_drift_carries_its_sample_not_just_a_count(doc: Path) -> None:
@@ -47,5 +48,5 @@ def test_drift_carries_its_sample_not_just_a_count(doc: Path) -> None:
     doc.write_text("Heading\n=======\n\n*  loose  bullet\n", encoding="utf-8")
     drift = roundtrip.roundtrip(doc)
     if not drift.identical:
-        assert drift.changed > 0
-        assert drift.sample, "a drift reported a count with no sample"
+        holds(drift.changed > 0)
+        needed(drift.sample, "a drift reported a count with no sample")

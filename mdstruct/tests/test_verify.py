@@ -15,6 +15,7 @@ from contextlib import redirect_stdout
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.mdstruct import ast, cli, verify
 
@@ -32,7 +33,7 @@ def _doc(tmp_path: Path, heading: str) -> Path:
 
 def test_a_plain_heading_reaches_the_section_list(tmp_path: Path) -> None:
     """The P-arm. Without it, a contract reporting EVERYTHING missing would also pass."""
-    assert verify.missing_headings(_doc(tmp_path, "B leg")) == []
+    That(verify.missing_headings(_doc(tmp_path, "B leg"))).equals([])
 
 
 def test_an_apostrophe_heading_reaches_the_section_list(tmp_path: Path) -> None:
@@ -41,12 +42,12 @@ def test_an_apostrophe_heading_reaches_the_section_list(tmp_path: Path) -> None:
     ⚑ The defect four repos hit while writing possessive prose: pandoc smart-quotes `'` to
     U+2019, which the old hand-maintained markup model did not know, so the keys never matched.
     """
-    assert verify.missing_headings(_doc(tmp_path, "B's leg")) == []
+    That(verify.missing_headings(_doc(tmp_path, "B's leg"))).equals([])
 
 
 def test_a_link_heading_reaches_the_section_list(tmp_path: Path) -> None:
     """⚑ Found by ENUMERATING heading shapes rather than by being bitten — unknown until then."""
-    assert verify.missing_headings(_doc(tmp_path, "B [x](y) leg")) == []
+    That(verify.missing_headings(_doc(tmp_path, "B [x](y) leg"))).equals([])
 
 
 def test_a_hash_line_that_is_not_a_heading_does_not_shift_the_pairing(tmp_path: Path) -> None:
@@ -58,25 +59,25 @@ def test_a_hash_line_that_is_not_a_heading_does_not_shift_the_pairing(tmp_path: 
     """
     path = tmp_path / "shift.md"
     path.write_text("# A\n\n#not a heading\n\n## B leg\n\nx\n", encoding="utf-8")
-    assert verify.missing_headings(path) == []
+    That(verify.missing_headings(path)).equals([])
 
 
 def test_a_heading_inside_a_fence_is_not_a_heading(tmp_path: Path) -> None:
     """⚑ The independent witness borrows exactly one fact from the parser, and this is it."""
     path = tmp_path / "fenced.md"
     path.write_text("# A\n\n```\n# not a heading\n```\n\nx\n", encoding="utf-8")
-    assert verify.missing_headings(path) == []
+    That(verify.missing_headings(path)).equals([])
 
 
 def test_the_source_scan_does_not_use_this_tools_parser() -> None:
     """⚑ A checker sharing the defect it checks for cannot detect it. Raw text in, headings out."""
     found = verify.source_headings("# A\n\n## B's leg\n\nx\n")
-    assert found == [(1, 1, "A"), (3, 2, "B's leg")]
+    That(found).equals([(1, 1, "A"), (3, 2, "B's leg")])
 
 
 def test_the_selftest_holds_both_arms_over_the_shape_space() -> None:
     """The contract, run as shipped."""
-    assert verify.selftest() == []
+    That(verify.selftest()).equals([])
 
 
 def test_the_selftest_fires_when_a_shape_row_claims_the_opposite(
@@ -92,8 +93,8 @@ def test_the_selftest_fires_when_a_shape_row_claims_the_opposite(
     """
     monkeypatch.setattr(verify, "_SHAPES", (("plain", "B leg", False),))
     failures = verify.selftest()
-    assert len(failures) == 1
-    assert failures[0].startswith("F-arm")
+    That(len(failures)).equals(1)
+    needed(failures[0].startswith("F-arm"))
 
     monkeypatch.setattr(verify, "_SHAPES", (("stubbed", "B leg", True),))
 
@@ -102,8 +103,8 @@ def test_the_selftest_fires_when_a_shape_row_claims_the_opposite(
 
     monkeypatch.setattr(verify, "missing_headings", _always_missing)
     failures = verify.selftest()
-    assert len(failures) == 1
-    assert failures[0].startswith("P-arm")
+    That(len(failures)).equals(1)
+    needed(failures[0].startswith("P-arm"))
 
 
 def test_a_source_line_renders_to_exactly_what_its_document_header_renders_to() -> None:
@@ -118,7 +119,7 @@ def test_a_source_line_renders_to_exactly_what_its_document_header_renders_to() 
     ruling, "show as typed"); its apostrophe was U+2019 while every AST read smart-quoted.
     """
     raw = ["## B's leg", "## C [l](u) leg", "## D ![i](u) leg", "## E `c` leg", "## F *em* leg"]
-    assert ast.render_headings(raw) == ["B's leg", "C l leg", "D i leg", "E c leg", "F em leg"]
+    That(ast.render_headings(raw)).equals(["B's leg", "C l leg", "D i leg", "E c leg", "F em leg"])
 
 
 def test_render_headings_returns_one_entry_per_input() -> None:
@@ -127,7 +128,7 @@ def test_render_headings_returns_one_entry_per_input() -> None:
     ⚑ The positional contract `strict=True` in spans.py depends on. A non-heading holds its slot
     with an empty string rather than dropping out and shifting every later pairing.
     """
-    assert ast.render_headings(["# A", "#not a heading", "## B leg"]) == ["A", "", "B leg"]
+    That(ast.render_headings(["# A", "#not a heading", "## B leg"])).equals(["A", "", "B leg"])
 
 
 _RC_USAGE = 2
@@ -163,8 +164,8 @@ def test_verify_takes_many_paths_without_repeating_the_first(tmp_path: Path) -> 
     out = io.StringIO()
     with redirect_stdout(out):
         rc = _run_cli(str(good))
-    assert rc == 0
-    assert out.getvalue().count(str(good)) == 1, "a single path must be verified exactly once"
+    That(rc).equals(0)
+    That(out.getvalue().count(str(good))).equals(1, "a single path must be verified exactly once")
 
 
 def test_verify_reports_a_failure_that_a_later_success_would_mask(tmp_path: Path) -> None:
@@ -186,10 +187,14 @@ def test_verify_reports_a_failure_that_a_later_success_would_mask(tmp_path: Path
 
     out = io.StringIO()
     with redirect_stdout(out):
-        assert _run_cli(str(bad), str(good)) == 1, "a failure first must survive a later success"
-        assert _run_cli(str(good), str(bad)) == 1, "a failure LAST must not be masked by the first"
-        assert _run_cli(str(good), str(tmp_path / "absent.md")) == _RC_USAGE, (
-            "a missing path escalates"
+        That(_run_cli(str(bad), str(good))).equals(
+            1, "a failure first must survive a later success"
+        )
+        That(_run_cli(str(good), str(bad))).equals(
+            1, "a failure LAST must not be masked by the first"
+        )
+        That(_run_cli(str(good), str(tmp_path / "absent.md"))).equals(
+            _RC_USAGE, ("a missing path escalates")
         )
 
 
@@ -223,7 +228,7 @@ def test_main_takes_its_arguments_rather_than_reading_the_global(tmp_path: Path)
     finally:
         sys.argv = saved
 
-    assert rc == 0, f"verify of a clean document returned {rc} — main did not receive its argv"
+    That(rc).equals(0, f"verify of a clean document returned {rc} — main did not receive its argv")
 
 
 def test_main_still_defaults_to_the_global_for_the_console_script(tmp_path: Path) -> None:
@@ -243,7 +248,7 @@ def test_main_still_defaults_to_the_global_for_the_console_script(tmp_path: Path
     finally:
         sys.argv = saved
 
-    assert rc == 0, f"main() with no argument returned {rc} — the global default was lost"
+    That(rc).equals(0, f"main() with no argument returned {rc} — the global default was lost")
 
 
 def test_a_fenced_twin_of_a_real_heading_leaves_the_contract_clean(tmp_path: Path) -> None:
@@ -254,5 +259,5 @@ def test_a_fenced_twin_of_a_real_heading_leaves_the_contract_clean(tmp_path: Pat
     """
     path = tmp_path / "twin.md"
     path.write_text("# A\n\n```\n# B leg\n```\n\n## B leg\n\nx\n", encoding="utf-8")
-    assert (2, "B leg") in ast.headers(path)
-    assert verify.missing_headings(path) == []
+    Having(ast.headers(path)).contains((2, "B leg"))
+    That(verify.missing_headings(path)).equals([])

@@ -24,6 +24,7 @@ import warnings
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 from mikemol.procrun.proc import capture
 
 # ⚑ IMPORTED FOR ITS SIDE EFFECT, AND THAT SIDE EFFECT IS A CASE'S SUBJECT. Importing the package
@@ -54,8 +55,8 @@ def test_a_fresh_import_emits_nothing_on_stderr(doc: Path) -> None:
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     result = capture([sys.executable, "-m", "mikemol.mdstruct.cli", "spans", str(doc)])
-    assert result.returncode == 0
-    assert not result.stderr, f"stderr carried: {result.stderr!r}"
+    That(result.returncode).equals(0)
+    holds(not result.stderr, f"stderr carried: {result.stderr!r}")
 
 
 def test_stdout_is_only_the_answer(doc: Path) -> None:
@@ -63,7 +64,7 @@ def test_stdout_is_only_the_answer(doc: Path) -> None:
     doc.write_text(_FIXTURE, encoding="utf-8")
     result = capture([sys.executable, "-m", "mikemol.mdstruct.cli", "spans", str(doc)])
     for line in result.stdout.splitlines():
-        assert "Warning" not in line, f"a warning reached stdout: {line!r}"
+        Having(line).lacks("Warning", f"a warning reached stdout: {line!r}")
 
 
 def test_the_suppression_does_not_silence_this_packages_own_warnings() -> None:
@@ -73,9 +74,9 @@ def test_the_suppression_does_not_silence_this_packages_own_warnings() -> None:
     warning exists to deliver. The suppression is scoped to one category AND one module; this
     asserts that a `SyntaxWarning` raised from anywhere else survives.
     """
-    assert _PACKAGE, "the package whose filter is under test was not imported"
+    needed(_PACKAGE, "the package whose filter is under test was not imported")
 
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         warnings.warn("a warning from the package's own code", SyntaxWarning, stacklevel=1)
-    assert caught, "the package's suppression swallowed a warning it did not own"
+    needed(caught, "the package's suppression swallowed a warning it did not own")

@@ -21,6 +21,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.mdstruct import grep
 
@@ -71,7 +72,7 @@ def document(doc: Path) -> Path:
 
 def test_every_occurrence_is_found(document: Path) -> None:
     """The sweep reports each match — what a staleness scan needs."""
-    assert len(grep.search(document, "NEEDLE")) == _HITS
+    That(len(grep.search(document, "NEEDLE"))).equals(_HITS)
 
 
 def test_the_span_is_the_sections_not_the_matching_line(document: Path) -> None:
@@ -81,17 +82,17 @@ def test_the_span_is_the_sections_not_the_matching_line(document: Path) -> None:
     and it would pass any test that only counted hits.
     """
     hit = grep.search(document, "child body")[0]
-    assert (hit.start, hit.end) == (_CHILD_START, _CHILD_END)
-    assert hit.start < hit.line_no <= hit.end
-    assert hit.start != hit.end, "the span collapsed onto one line"
+    That((hit.start, hit.end)).equals((_CHILD_START, _CHILD_END))
+    holds(hit.start < hit.line_no <= hit.end)
+    That(hit.start).not_equals(hit.end, "the span collapsed onto one line")
 
 
 def test_the_container_is_the_innermost_with_the_whole_chain(document: Path) -> None:
     """The container names the full path and ends at the deepest section."""
     container = grep.search(document, "child body")[0].container
-    assert "Child" in container
-    assert "Parent" in container
-    assert container.rindex("Child") > container.rindex("Parent"), "chain is not outermost-first"
+    Having(container).contains("Child")
+    Having(container).contains("Parent")
+    holds(container.rindex("Child") > container.rindex("Parent"), "chain is not outermost-first")
 
 
 def test_a_preamble_match_is_named(document: Path) -> None:
@@ -99,7 +100,7 @@ def test_a_preamble_match_is_named(document: Path) -> None:
 
     ⚑ AN EMPTY CONTAINER READS AS A MISSING MEASUREMENT, where "this is preamble" is a fact.
     """
-    assert grep.search(document, "preamble mentions")[0].container == grep.PREAMBLE
+    That(grep.search(document, "preamble mentions")[0].container).equals(grep.PREAMBLE)
 
 
 def test_a_literal_pattern_is_not_a_regex(document: Path) -> None:
@@ -108,18 +109,18 @@ def test_a_literal_pattern_is_not_a_regex(document: Path) -> None:
     ⚑ PROSE CONTAINS `.`, `(`, `[` AND `*`. A regex default would make a search for a phrase
     either error or match something else — silently, toward a false negative.
     """
-    assert grep.search(document, "NEEDLE.") == []
+    That(grep.search(document, "NEEDLE.")).equals([])
 
 
 def test_regex_is_opt_in(document: Path) -> None:
     """A POSITIVE CONTROL for the literal default: `-E` genuinely enables matching."""
-    assert grep.search(document, "NEEDLE.", regex=True)
+    needed(grep.search(document, "NEEDLE.", regex=True))
 
 
 def test_case_folding_is_opt_in(document: Path) -> None:
     """`-i` widens the search and the default does not."""
-    assert grep.search(document, "needle") == []
-    assert len(grep.search(document, "needle", ignore_case=True)) == _HITS
+    That(grep.search(document, "needle")).equals([])
+    That(len(grep.search(document, "needle", ignore_case=True))).equals(_HITS)
 
 
 # --- the routed zero: a literal-mode misfire must not look like a true absence ----------------
@@ -132,17 +133,17 @@ def test_case_folding_is_opt_in(document: Path) -> None:
 
 def test_an_escaped_dot_is_a_regex_tell() -> None:
     r"""`\\.` in a literal pattern is reported: it is what a version or path search looks like."""
-    assert grep.regex_tell(r"7\.0\.0-") == "\\."
+    That(grep.regex_tell(r"7\.0\.0-")).equals("\\.")
 
 
 def test_a_char_class_is_a_regex_tell() -> None:
     """`[` in a literal pattern is reported."""
-    assert grep.regex_tell("ver[0-9]") == "["
+    That(grep.regex_tell("ver[0-9]")).equals("[")
 
 
 def test_a_star_quantifier_is_a_regex_tell() -> None:
     """`.*` in a literal pattern is reported."""
-    assert grep.regex_tell("foo.*bar") == ".*"
+    That(grep.regex_tell("foo.*bar")).equals(".*")
 
 
 def test_ordinary_prose_is_not_a_regex_tell() -> None:
@@ -152,12 +153,12 @@ def test_ordinary_prose_is_not_a_regex_tell() -> None:
     ends in `.`, and a tell that fired on every sentence would train its reader to ignore it —
     which is the same disabling pressure a false-positive gate creates.
     """
-    assert not grep.regex_tell("the pin is stale.")
+    holds(not grep.regex_tell("the pin is stale."))
 
 
 def test_a_bare_dot_is_not_a_regex_tell() -> None:
     """A single `.` is not reported: in literal mode it matches a dot, which is what was meant."""
-    assert not grep.regex_tell("7.0.0-29.29")
+    holds(not grep.regex_tell("7.0.0-29.29"))
 
 
 def test_the_escaped_pattern_still_finds_nothing_in_literal_mode(tmp_path: Path) -> None:
@@ -169,7 +170,7 @@ def test_the_escaped_pattern_still_finds_nothing_in_literal_mode(tmp_path: Path)
     """
     doc = tmp_path / "tell.md"
     doc.write_text("# H\n\nkernel 7.0.0-29.29 here\n", encoding="utf-8")
-    assert grep.search(doc, r"7\.0\.0-") == []
+    That(grep.search(doc, r"7\.0\.0-")).equals([])
 
 
 def test_the_same_escaped_pattern_matches_under_dash_e(tmp_path: Path) -> None:
@@ -180,4 +181,4 @@ def test_the_same_escaped_pattern_matches_under_dash_e(tmp_path: Path) -> None:
     """
     doc = tmp_path / "tell.md"
     doc.write_text("# H\n\nkernel 7.0.0-29.29 here\n", encoding="utf-8")
-    assert grep.search(doc, r"7\.0\.0-", regex=True)
+    needed(grep.search(doc, r"7\.0\.0-", regex=True))

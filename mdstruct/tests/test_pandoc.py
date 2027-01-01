@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from mikemol.expect import Having, holds, needed
 
 from mikemol.mdstruct import pandoc
 
@@ -42,9 +43,9 @@ def test_a_markdown_writer_keeps_the_frontmatter_byte_for_byte(writer: str) -> N
     would be a missing head rather than an error. Three dialects is what makes that testable.
     """
     got = pandoc.convert(_HEAD + _BODY, writer)
-    assert got.startswith(_HEAD), "the frontmatter was altered, not merely preserved"
+    needed(got.startswith(_HEAD), "the frontmatter was altered, not merely preserved")
     for field in ("name: probe", "type: user", "originSessionId: abc123"):
-        assert field in got, f"{field!r} was dropped"
+        Having(got).contains(field, f"{field!r} was dropped")
 
 
 def test_json_does_not_get_the_frontmatter() -> None:
@@ -55,5 +56,5 @@ def test_json_does_not_get_the_frontmatter() -> None:
     output PARSES as the format asked for, not merely that it lacks a fence.
     """
     got = pandoc.convert(_HEAD + _BODY, "json")
-    assert not got.lstrip().startswith("---")
+    holds(not got.lstrip().startswith("---"))
     json.loads(got)  # raises if the head leaked in — the actual failure mode

@@ -13,6 +13,7 @@ import os
 import sys
 from pathlib import Path
 
+from mikemol.expect import That
 from mikemol.procrun.proc import capture
 
 # ⚑ `.parent`, NOT `.resolve().parent` — bazel stages runfiles as SYMLINKS into the source tree,
@@ -56,7 +57,7 @@ def test_the_stub_matches_the_library_it_describes(tmp_path: Path) -> None:
         # dropped `PYTHONPATH`, so under bazel the child could not see the staged `mypy` at all.
         env={**os.environ, "MYPYPATH": str(_DIST / "stubs")},
     )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
+    That(proc.returncode).equals(0, proc.stdout + proc.stderr)
 
 
 def test_every_allowlist_entry_is_a_constructor() -> None:
@@ -74,7 +75,7 @@ def test_every_allowlist_entry_is_a_constructor() -> None:
         if line.strip() and not line.startswith("#")
     ]
     offenders = _offenders(entries)
-    assert offenders == [], f"non-constructor entries hide real divergence: {offenders}"
+    That(offenders).equals([], f"non-constructor entries hide real divergence: {offenders}")
 
 
 def _offenders(entries: list[str]) -> list[str]:
@@ -91,5 +92,5 @@ def test_the_constructor_check_names_a_called_function_and_passes_a_constructor(
     function is named and a constructor passes, which is the difference between a gate that sees
     and one that is silent over nothing.
     """
-    assert _offenders(["panflute.load"]) == ["panflute.load"]
-    assert _offenders(["panflute.Doc.__init__", "panflute.Element.walk"]) == []
+    That(_offenders(["panflute.load"])).equals(["panflute.load"])
+    That(_offenders(["panflute.Doc.__init__", "panflute.Element.walk"])).equals([])

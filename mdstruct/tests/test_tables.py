@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.mdstruct import tables
 
@@ -72,7 +73,7 @@ def test_a_nested_table_is_found(document: Path) -> None:
     ⚑ THE FALSE-ZERO CASE. A top-level scan reports fewer tables than the document renders, and
     a smaller count reads as a cleaner document rather than a blinder reader.
     """
-    assert len(tables.tables(document)) == _TABLE_COUNT
+    That(len(tables.tables(document))).equals(_TABLE_COUNT)
 
 
 def test_the_nested_table_is_the_one_a_top_level_scan_would_miss(document: Path) -> None:
@@ -82,19 +83,19 @@ def test_the_nested_table_is_the_one_a_top_level_scan_would_miss(document: Path)
     names the nested table's header so the case ties to the specific blind spot.
     """
     headers = [t.header for t in tables.tables(document)]
-    assert ("inner", "cell") in headers
+    Having(headers).contains(("inner", "cell"))
 
 
 def test_a_header_is_read(document: Path) -> None:
     """Check the header cells come back as text."""
-    assert tables.tables(document)[0].header == ("name", "home")
+    That(tables.tables(document)[0].header).equals(("name", "home"))
 
 
 def test_rows_are_readable(document: Path) -> None:
     """Check a table's data rows come back as cells — the capability that was missing."""
     rows = tables.table_rows(document, position=0)
-    assert len(rows) == _FIRST_ROWS
-    assert rows[0].cells == ("Alpha", "one.agda")
+    That(len(rows)).equals(_FIRST_ROWS)
+    That(rows[0].cells).equals(("Alpha", "one.agda"))
 
 
 def test_a_filtered_row_carries_its_table(document: Path) -> None:
@@ -103,13 +104,13 @@ def test_a_filtered_row_carries_its_table(document: Path) -> None:
     ⚑ A ROW WITHOUT ITS ORIGIN needs a second query before a reader can act on it.
     """
     rows = tables.table_rows(document, where="Beta")
-    assert len(rows) == 1
-    assert rows[0].table == 0
+    That(len(rows)).equals(1)
+    That(rows[0].table).equals(0)
 
 
 def test_the_filter_is_case_folded(document: Path) -> None:
     """Check a lookup by name does not depend on the reader's casing."""
-    assert tables.table_rows(document, where="beta")
+    needed(tables.table_rows(document, where="beta"))
 
 
 def test_a_position_filter_narrows_and_returns_something(document: Path) -> None:
@@ -118,8 +119,8 @@ def test_a_position_filter_narrows_and_returns_something(document: Path) -> None
     ⚑ BOTH HALVES. A filter returning nothing would satisfy "no other table's rows" vacuously.
     """
     rows = tables.table_rows(document, position=1)
-    assert rows
-    assert all(row.table == 1 for row in rows)
+    rows = needed(rows)
+    needed(all(row.table == 1 for row in rows))
 
 
 def test_row_index_is_still_tuples_method() -> None:
@@ -141,7 +142,7 @@ def test_row_index_is_still_tuples_method() -> None:
     real method's real semantics rather than merely that something callable is there.
     """
     row = tables.Row(table=0, cells=("a", "b"))
-    assert row.index(("a", "b")) == 1
+    That(row.index(("a", "b"))).equals(1)
 
 
 # ⚑ BOTH ROWS, and the name says which two: the one DECLARING the event and the one DISCUSSING
@@ -181,7 +182,7 @@ def test_a_row_wide_filter_cannot_separate_declaring_from_mentioning(anchored: P
     mechanism matched a poll for the freeze itself, and would have released an embargo nobody
     had lifted.
     """
-    assert len(tables.table_rows(anchored, where="FREEZE CALLED")) == _ROWS_MENTIONING
+    That(len(tables.table_rows(anchored, where="FREEZE CALLED"))).equals(_ROWS_MENTIONING)
 
 
 def test_an_anchored_filter_matches_only_the_declaring_row(anchored: Path) -> None:
@@ -191,8 +192,8 @@ def test_an_anchored_filter_matches_only_the_declaring_row(anchored: Path) -> No
     talking about one.
     """
     rows = tables.table_rows(anchored, col=1, starts="FREEZE CALLED")
-    assert len(rows) == 1
-    assert rows[0].cells[0] == "1"
+    That(len(rows)).equals(1)
+    That(rows[0].cells[0]).equals("1")
 
 
 def test_the_anchor_skips_leading_decoration(anchored: Path) -> None:
@@ -202,7 +203,7 @@ def test_the_anchor_skips_leading_decoration(anchored: Path) -> None:
     `startswith` anchors to the marker, matches nothing, and reads as a clean negative — a
     reader would conclude the event had not occurred.
     """
-    assert tables.table_rows(anchored, col=1, starts="a repair")
+    needed(tables.table_rows(anchored, col=1, starts="a repair"))
 
 
 def test_an_out_of_range_column_drops_the_row_rather_than_raising(document: Path) -> None:
@@ -211,7 +212,7 @@ def test_an_out_of_range_column_drops_the_row_rather_than_raising(document: Path
     A predicate scoped to a column and asked across a whole file must not abort on the first
     narrower table it meets, or a question about one table becomes an error about another.
     """
-    assert tables.table_rows(document, col=99, starts="anything") == []
+    That(tables.table_rows(document, col=99, starts="anything")).equals([])
 
 
 # ⚑⚑⚑ THE FIXTURE REPRODUCES BOTH MEASURED HAZARDS, because either alone passes a wrong reader.
@@ -266,7 +267,7 @@ def test_the_vocabulary_is_read_from_the_document(vocabulary_doc: Path) -> None:
     nobody was asked* — so an arm blind to it reports the absence of a survey as the absence of a
     finding.
     """
-    assert len(tables.vocabulary(vocabulary_doc)) == _DECLARED_STATES
+    That(len(tables.vocabulary(vocabulary_doc))).equals(_DECLARED_STATES)
 
 
 def test_the_vocabulary_is_ordered_longest_first(vocabulary_doc: Path) -> None:
@@ -277,7 +278,7 @@ def test_the_vocabulary_is_ordered_longest_first(vocabulary_doc: Path) -> None:
     separable at all**, and the order is therefore part of the contract rather than a convenience.
     """
     states = tables.vocabulary(vocabulary_doc)
-    assert list(states) == sorted(states, key=len, reverse=True)
+    That(list(states)).equals(sorted(states, key=len, reverse=True))
 
 
 def test_a_state_declared_as_a_schema_still_classifies(vocabulary_doc: Path) -> None:
@@ -292,7 +293,7 @@ def test_a_state_declared_as_a_schema_still_classifies(vocabulary_doc: Path) -> 
     groups = tables.classify(
         vocabulary_doc, tables.vocabulary(vocabulary_doc), position=_STATUS_TABLE
     )
-    assert len(groups["filed (rev n)"]) == _FILED_ROWS
+    That(len(groups["filed (rev n)"])).equals(_FILED_ROWS)
 
 
 def test_an_undeclared_state_lands_in_the_residue_not_in_its_prefix(vocabulary_doc: Path) -> None:
@@ -310,8 +311,8 @@ def test_an_undeclared_state_lands_in_the_residue_not_in_its_prefix(vocabulary_d
     groups = tables.classify(
         vocabulary_doc, tables.vocabulary(vocabulary_doc), position=_STATUS_TABLE
     )
-    assert len(groups[""]) == 1
-    assert "elsewhere" in groups[""][0].cells[1]
+    That(len(groups[""])).equals(1)
+    Having(groups[""][0].cells[1]).contains("elsewhere")
 
 
 def test_the_residue_is_returned_rather_than_dropped(vocabulary_doc: Path) -> None:
@@ -326,7 +327,7 @@ def test_the_residue_is_returned_rather_than_dropped(vocabulary_doc: Path) -> No
         vocabulary_doc, tables.vocabulary(vocabulary_doc), position=_STATUS_TABLE
     )
     seen = sum(len(rows) for rows in groups.values())
-    assert seen == len(tables.table_rows(vocabulary_doc, position=_STATUS_TABLE))
+    That(seen).equals(len(tables.table_rows(vocabulary_doc, position=_STATUS_TABLE)))
 
 
 def test_a_document_declaring_no_vocabulary_yields_none(document: Path) -> None:
@@ -336,7 +337,7 @@ def test_a_document_declaring_no_vocabulary_yields_none(document: Path) -> None:
     vocabulary lets a caller say so; inventing a default would make every such document classify
     against states its author never chose.
     """
-    assert tables.vocabulary(document) == ()
+    That(tables.vocabulary(document)).equals(())
 
 
 _RAGGED_FIXTURE = """# Doc
@@ -378,22 +379,28 @@ def test_a_short_row_is_padded_by_the_parser_so_this_reader_cannot_see_it(doc: P
     """
     doc.write_text(_RAGGED_FIXTURE, encoding="utf-8")
     found = tables.tables(doc)
-    assert len(found) == 1, f"fixture must parse as one table, read {len(found)}"
+    That(len(found)).equals(1, f"fixture must parse as one table, read {len(found)}")
     table = found[0]
-    assert table.cols == _HEADER_COLS, (
-        f"the header declares {_HEADER_COLS} columns; the reader says {table.cols}"
+    That(table.cols).equals(
+        _HEADER_COLS, (f"the header declares {_HEADER_COLS} columns; the reader says {table.cols}")
     )
     short_row = next(r for r in tables.table_rows(doc) if "mtools" in r.cells[0])
     # ⚑ THE PAD IS THE POSITIVE EVIDENCE. Asserting only that the reader misses raggedness would
     # pass on a reader that dropped the row entirely — a different defect with the same silence.
-    assert len(short_row.cells) == _HEADER_COLS, (
-        f"the source row carries 2 cells and the parser must present {_HEADER_COLS}; "
-        f"read {len(short_row.cells)} — if this fails, pandoc stopped padding and the syntax-half "
-        "limit recorded in this arm should be re-measured rather than trusted"
+    That(len(short_row.cells)).equals(
+        _HEADER_COLS,
+        (
+            f"the source row carries 2 cells and the parser must present {_HEADER_COLS}; "
+            f"read {len(short_row.cells)} — if this fails, pandoc stopped padding and the "
+            "syntax-half limit recorded in this arm should be re-measured rather than trusted"
+        ),
     )
-    assert short_row.cells[-1] == _PAD, (
-        f"the padded column must be empty, read {short_row.cells[-1]!r} — an absent cell is being "
-        "presented as a present blank one, which is why it reads as a value"
+    That(short_row.cells[-1]).equals(
+        _PAD,
+        (
+            f"the padded column must be empty, read {short_row.cells[-1]!r} — an absent cell is "
+            "being presented as a present blank one, which is why it reads as a value"
+        ),
     )
 
 
@@ -457,19 +464,26 @@ def test_a_state_headed_table_that_is_not_a_vocabulary_is_not_read_as_one(doc: P
     # ⚑ POSITIVE CONTROL: the real vocabulary must still be found, or this arm passes because the
     # finder went blind rather than because it stopped taking the decoy.
     states = tables.vocabulary(doc)
-    assert len(states) == _DECOY_DECLARED, (
-        f"the `state | means` table declares {_DECOY_DECLARED} states and the finder returned "
-        f"{len(states)}: {states} — a decoy admitted, or the real table missed"
+    That(len(states)).equals(
+        _DECOY_DECLARED,
+        (
+            f"the `state | means` table declares {_DECOY_DECLARED} states and the finder returned "
+            f"{len(states)}: {states} — a decoy admitted, or the real table missed"
+        ),
     )
     # ⚑ THE DECOY'S ROWS MUST NOT APPEAR. Naming them is what distinguishes this from a count.
-    assert not any("waiting" in s or "reviewable" in s for s in states), (
-        f"a row from the §L decoy table reached the vocabulary: {states}"
+    holds(
+        not any("waiting" in s or "reviewable" in s for s in states),
+        (f"a row from the §L decoy table reached the vocabulary: {states}"),
     )
     # ⚑ AND THE CONSEQUENCE IS ASSERTED, NOT ONLY THE CAUSE: §S must classify cleanly.
     grouped = tables.classify(doc, states, position=_DECOY_STATUS_TABLE)
-    assert not grouped.get(""), (
-        f"§S rows landed in the residue against a correct vocabulary: {grouped.get('')} — "
-        "the rows say `filed` and `filed (rev 30)`, both declared"
+    holds(
+        not grouped.get(""),
+        (
+            f"§S rows landed in the residue against a correct vocabulary: {grouped.get('')} — "
+            "the rows say `filed` and `filed (rev 30)`, both declared"
+        ),
     )
 
 
@@ -489,11 +503,11 @@ def test_a_typed_apostrophe_finds_its_row(doc: Path) -> None:
     """`where="don't"` returns exactly the row typed with it, cells shown as typed."""
     doc.write_text(_TYPED_FIXTURE, encoding="utf-8")
     found = [row.cells for row in tables.table_rows(doc, where="don't")]
-    assert found == [("don't", "x -- y")]
+    That(found).equals([("don't", "x -- y")])
 
 
 def test_a_typed_apostrophe_anchors_a_column_prefix(doc: Path) -> None:
     """`col=0, starts="don't"` anchors on the cell whose prefix carries a straight `'`."""
     doc.write_text(_TYPED_FIXTURE, encoding="utf-8")
     rows = tables.table_rows(doc, col=0, starts="don't")
-    assert [row.cells[0] for row in rows] == ["don't"]
+    That([row.cells[0] for row in rows]).equals(["don't"])

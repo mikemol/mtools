@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 from mikemol.procrun.proc import capture
 
 from mikemol.mdstruct import sections
@@ -72,8 +73,8 @@ def test_a_replace_keeps_the_heading(document: Path) -> None:
     the references silently, and the breakage would appear somewhere else entirely.
     """
     got, _span = sections.replace_section(document, "Second", "REPLACED\n")
-    assert "## Second" in got
-    assert "REPLACED" in got
+    Having(got).contains("## Second")
+    Having(got).contains("REPLACED")
 
 
 def test_a_replace_leaves_neighbours_byte_identical(document: Path) -> None:
@@ -82,9 +83,9 @@ def test_a_replace_leaves_neighbours_byte_identical(document: Path) -> None:
     ⚑ THE ARGUMENT FOR A SPLICE OVER A RENDER, as a case rather than a comment.
     """
     got, _span = sections.replace_section(document, "Second", "REPLACED\n")
-    assert "first body line" in got
-    assert "third body line" in got
-    assert "second body line" not in got
+    Having(got).contains("first body line")
+    Having(got).contains("third body line")
+    Having(got).lacks("second body line")
 
 
 def test_an_append_lands_inside_the_named_section(document: Path) -> None:
@@ -95,7 +96,7 @@ def test_an_append_lands_inside_the_named_section(document: Path) -> None:
     """
     got, _span = sections.append_to_section(document, "First", "ADDED\n")
     lines = got.split("\n")
-    assert lines.index("ADDED") < lines.index("## Second")
+    holds(lines.index("ADDED") < lines.index("## Second"))
 
 
 def test_the_fixture_orders_the_target_before_the_last_section() -> None:
@@ -111,7 +112,7 @@ def test_the_fixture_orders_the_target_before_the_last_section() -> None:
     subject; the name now says what it actually checks.
     """
     lines = _FIXTURE.split("\n")
-    assert lines.index("## First") < lines.index("## Third")
+    holds(lines.index("## First") < lines.index("## Third"))
 
 
 def test_an_append_keeps_the_blank_line(document: Path) -> None:
@@ -123,7 +124,7 @@ def test_an_append_keeps_the_blank_line(document: Path) -> None:
     """
     got, _span = sections.append_to_section(document, "First", "ADDED\n")
     lines = got.split("\n")
-    assert not lines[lines.index("## Second") - 1].strip()
+    holds(not lines[lines.index("## Second") - 1].strip())
 
 
 def test_a_replace_keeps_the_blank_lines_on_both_sides(document: Path) -> None:
@@ -140,11 +141,14 @@ def test_a_replace_keeps_the_blank_lines_on_both_sides(document: Path) -> None:
     got, _span = sections.replace_section(document, "Second", "REPLACED\n")
     lines = got.split("\n")
     heading = lines.index("## Second")
-    assert not lines[heading + 1].strip(), "the blank line after the heading was swallowed"
-    assert not lines[lines.index("## Third") - 1].strip(), (
-        "the blank line before the next heading was swallowed"
+    holds(not lines[heading + 1].strip(), "the blank line after the heading was swallowed")
+    holds(
+        not lines[lines.index("## Third") - 1].strip(),
+        ("the blank line before the next heading was swallowed"),
     )
-    assert "REPLACED" in lines[heading + 2 : lines.index("## Third")], "the body did not land"
+    Having(lines[heading + 2 : lines.index("## Third")]).contains(
+        "REPLACED", "the body did not land"
+    )
 
 
 def test_a_write_returns_the_span_it_hit(document: Path) -> None:
@@ -153,7 +157,7 @@ def test_a_write_returns_the_span_it_hit(document: Path) -> None:
     ⚑ A WRITE THAT SAYS ONLY "done" leaves a reader to re-derive what moved.
     """
     _got, span = sections.replace_section(document, "Second", "X\n")
-    assert span.text == "Second"
+    That(span.text).equals("Second")
 
 
 def test_an_ambiguous_target_refuses_before_writing(document: Path) -> None:
@@ -212,14 +216,14 @@ def test_replace_forwards_exact_to_the_finder(contained: Path) -> None:
     signature check and still refuse this write. The arm reads the RESULT, not the call.
     """
     got, span = sections.replace_section(contained, "Residue", "X\n", exact=True)
-    assert span.text == "Residue"
+    That(span.text).equals("Residue")
     # ⚑⚑ THE BODY IS GONE AND THE NEIGHBOUR IS NOT, which is what "hit the right section" means.
     # A first cut asserted `"\nX\n" in got` and FAILED on a correct write: the target is the LAST
     # section, so its replaced body carries no trailing newline. I wrote the expectation from habit
     # rather than from the contract, and the arm measured my assumption instead of the edit.
-    assert "short-heading body" not in got
-    assert "long-heading body" in got
-    assert got.rstrip("\n").endswith("X")
+    Having(got).lacks("short-heading body")
+    Having(got).contains("long-heading body")
+    needed(got.rstrip("\n").endswith("X"))
 
 
 def test_append_forwards_exact_to_the_finder(contained: Path) -> None:
@@ -229,9 +233,9 @@ def test_append_forwards_exact_to_the_finder(contained: Path) -> None:
     through one and not the other is the shape this repository has measured repeatedly.
     """
     got, span = sections.append_to_section(contained, "Residue", "X\n", exact=True)
-    assert span.text == "Residue"
-    assert "short-heading body" in got
-    assert "X" in got
+    That(span.text).equals("Residue")
+    Having(got).contains("short-heading body")
+    Having(got).contains("X")
 
 
 # ⚑⚑⚑ THE WRITE CLI, WHICH DID NOT EXIST UNTIL NOW. The library functions above predate it by a
@@ -278,13 +282,16 @@ def test_a_dry_run_is_the_default_and_writes_nothing(contained: Path, tmp_path: 
     result = _write_cli(
         "replace-section", "Residue", str(contained), "--body-file", str(body), "--exact"
     )
-    assert result.returncode == 0, f"the dry run refused: {result.stderr!r}"
-    assert "NEW BODY" in result.stdout, (
-        f"the dry run did not print the rewritten document, so a caller cannot review what "
-        f"`--apply` would do; stdout was {result.stdout!r}"
+    That(result.returncode).equals(0, f"the dry run refused: {result.stderr!r}")
+    Having(result.stdout).contains(
+        "NEW BODY",
+        (
+            f"the dry run did not print the rewritten document, so a caller cannot review what "
+            f"`--apply` would do; stdout was {result.stdout!r}"
+        ),
     )
-    assert contained.read_text(encoding="utf-8") == before, (
-        "the DRY RUN WROTE THE FILE — the default mode of a write command must not mutate"
+    That(contained.read_text(encoding="utf-8")).equals(
+        before, ("the DRY RUN WROTE THE FILE — the default mode of a write command must not mutate")
     )
 
 
@@ -301,12 +308,16 @@ def test_apply_writes_the_target_and_leaves_its_neighbour(contained: Path, tmp_p
     result = _write_cli(
         "replace-section", "Residue", str(contained), "--body-file", str(body), "--exact", "--apply"
     )
-    assert result.returncode == 0, f"the write refused: {result.stderr!r}"
+    That(result.returncode).equals(0, f"the write refused: {result.stderr!r}")
     got = contained.read_text(encoding="utf-8")
-    assert "NEW BODY" in got
-    assert "short-heading body" not in got, "the target's old body survived the replacement"
-    assert "long-heading body" in got, "the NEIGHBOUR's body was destroyed by a bounded write"
-    assert "## Residue" in got, "the heading was rewritten; it is the anchor every reader resolves"
+    Having(got).contains("NEW BODY")
+    Having(got).lacks("short-heading body", "the target's old body survived the replacement")
+    Having(got).contains(
+        "long-heading body", "the NEIGHBOUR's body was destroyed by a bounded write"
+    )
+    Having(got).contains(
+        "## Residue", "the heading was rewritten; it is the anchor every reader resolves"
+    )
 
 
 def test_an_ambiguous_heading_refuses_at_the_write_path(contained: Path, tmp_path: Path) -> None:
@@ -321,14 +332,20 @@ def test_an_ambiguous_heading_refuses_at_the_write_path(contained: Path, tmp_pat
     body.write_text("NEW BODY\n", encoding="utf-8")
     before = contained.read_text(encoding="utf-8")
     result = _write_cli("replace-section", "Residue", str(contained), "--body-file", str(body))
-    assert result.returncode == _WRITE_REFUSED, (
-        f"an ambiguous heading did not refuse at the write path; rc={result.returncode}"
+    That(result.returncode).equals(
+        _WRITE_REFUSED,
+        (f"an ambiguous heading did not refuse at the write path; rc={result.returncode}"),
     )
-    assert "REFUSING" in result.stderr, (
-        f"the refusal must say it is refusing rather than reporting an absence; stderr was "
-        f"{result.stderr!r}"
+    Having(result.stderr).contains(
+        "REFUSING",
+        (
+            f"the refusal must say it is refusing rather than reporting an absence; stderr was "
+            f"{result.stderr!r}"
+        ),
     )
-    assert contained.read_text(encoding="utf-8") == before, "a refused write mutated the document"
+    That(contained.read_text(encoding="utf-8")).equals(
+        before, "a refused write mutated the document"
+    )
 
 
 def test_a_dropped_heading_is_an_arity_refusal_now(contained: Path) -> None:
@@ -342,13 +359,19 @@ def test_a_dropped_heading_is_an_arity_refusal_now(contained: Path) -> None:
     and the arity check refuses it as a usage error, before any file is opened.
     """
     result = _write_cli("replace-section", str(contained), "--body-file", str(contained))
-    assert result.returncode == _WRITE_REFUSED, (
-        f"a heading was omitted and the write was allowed; rc={result.returncode}, "
-        f"stdout={result.stdout!r}"
+    That(result.returncode).equals(
+        _WRITE_REFUSED,
+        (
+            f"a heading was omitted and the write was allowed; rc={result.returncode}, "
+            f"stdout={result.stdout!r}"
+        ),
     )
-    assert "usage:" in result.stderr, (
-        f"the dropped heading must be refused as ARITY — the parser no longer manufactures a "
-        f"second positional out of the body file; stderr was {result.stderr!r}"
+    Having(result.stderr).contains(
+        "usage:",
+        (
+            f"the dropped heading must be refused as ARITY — the parser no longer manufactures a "
+            f"second positional out of the body file; stderr was {result.stderr!r}"
+        ),
     )
 
 
@@ -362,13 +385,19 @@ def test_the_target_and_the_body_file_may_not_be_the_same_document(contained: Pa
     whatever either file contains.
     """
     result = _write_cli("replace-section", "Residue", str(contained), "--body-file", str(contained))
-    assert result.returncode == _WRITE_REFUSED, (
-        f"the target and the body file were the same document and the write was allowed; "
-        f"rc={result.returncode}, stdout={result.stdout!r}"
+    That(result.returncode).equals(
+        _WRITE_REFUSED,
+        (
+            f"the target and the body file were the same document and the write was allowed; "
+            f"rc={result.returncode}, stdout={result.stdout!r}"
+        ),
     )
-    assert "same document" in result.stderr, (
-        f"the refusal must name the CAUSE — the same document on both sides — rather than "
-        f"reporting a heading miss on the wrong file; stderr was {result.stderr!r}"
+    Having(result.stderr).contains(
+        "same document",
+        (
+            f"the refusal must name the CAUSE — the same document on both sides — rather than "
+            f"reporting a heading miss on the wrong file; stderr was {result.stderr!r}"
+        ),
     )
 
 
@@ -392,10 +421,13 @@ def test_stating_both_intents_refuses_rather_than_choosing(contained: Path, tmp_
         "--apply",
         "--dry-run",
     )
-    assert result.returncode == _WRITE_REFUSED, (
-        f"both intents together were resolved rather than refused; rc={result.returncode}"
+    That(result.returncode).equals(
+        _WRITE_REFUSED,
+        (f"both intents together were resolved rather than refused; rc={result.returncode}"),
     )
-    assert contained.read_text(encoding="utf-8") == before, "a refused write mutated the document"
+    That(contained.read_text(encoding="utf-8")).equals(
+        before, "a refused write mutated the document"
+    )
 
 
 def test_a_missing_body_file_refuses_with_a_message_and_no_traceback(
@@ -410,16 +442,19 @@ def test_a_missing_body_file_refuses_with_a_message_and_no_traceback(
     before = contained.read_text(encoding="utf-8")
     for mode in ("append-section", "replace-section"):
         result = _write_cli(mode, "Residue", str(contained), "--body-file", str(missing), "--exact")
-        assert result.returncode == _WRITE_REFUSED, (
-            f"{mode}: a missing body file was not refused; rc={result.returncode}"
+        That(result.returncode).equals(
+            _WRITE_REFUSED, (f"{mode}: a missing body file was not refused; rc={result.returncode}")
         )
-        assert str(missing) in result.stderr, (
-            f"{mode}: the refusal must name the missing file; stderr was {result.stderr!r}"
+        Having(result.stderr).contains(
+            str(missing),
+            (f"{mode}: the refusal must name the missing file; stderr was {result.stderr!r}"),
         )
-        assert "Traceback" not in result.stderr, (
-            f"{mode}: the refusal is a traceback; stderr was {result.stderr!r}"
+        Having(result.stderr).lacks(
+            "Traceback", (f"{mode}: the refusal is a traceback; stderr was {result.stderr!r}")
         )
-        assert contained.read_text(encoding="utf-8") == before, f"{mode}: a refused write mutated"
+        That(contained.read_text(encoding="utf-8")).equals(
+            before, f"{mode}: a refused write mutated"
+        )
 
 
 def test_a_body_on_the_command_line_is_refused(contained: Path) -> None:
@@ -431,10 +466,14 @@ def test_a_body_on_the_command_line_is_refused(contained: Path) -> None:
     contents, which is the worst available reading of a missing argument.
     """
     result = _write_cli("replace-section", "Residue", str(contained), "--exact")
-    assert result.returncode == _WRITE_REFUSED, (
-        f"a write with no body was accepted; an empty body silently deletes the section. "
-        f"rc={result.returncode}"
+    That(result.returncode).equals(
+        _WRITE_REFUSED,
+        (
+            f"a write with no body was accepted; an empty body silently deletes the section. "
+            f"rc={result.returncode}"
+        ),
     )
-    assert "--body-file" in result.stderr, (
-        f"the refusal must name the route, not merely block; stderr was {result.stderr!r}"
+    Having(result.stderr).contains(
+        "--body-file",
+        (f"the refusal must name the route, not merely block; stderr was {result.stderr!r}"),
     )
