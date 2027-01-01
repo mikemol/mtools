@@ -120,6 +120,57 @@ def test_the_table_ships_empty_so_nothing_is_admitted_until_a_row_is_added() -> 
     That(admission.admitting(admission.ROWS, "nemik", ["W1660"], _EXACT)).is_same(None)
 
 
+_TWO = admission.Row(
+    repo="luthen",
+    card="W10",
+    cards=("W11",),
+    blobs={"a.py": _A, "b.py": _B},
+    review="r",
+)
+_TWO_EXACT = _stack(("a.py", _A), ("b.py", _B))
+
+
+def test_a_two_card_row_admits_exactly_its_cards_and_names_the_first() -> None:
+    """The control: both cards, each once or repeated, at the pinned blobs, admit under card one."""
+    That(admission.refusal(_TWO, ["W10", "W11"], _TWO_EXACT)).is_same(None)
+    That(admission.refusal(_TWO, ["W11", "W10", "W11"], _TWO_EXACT)).is_same(None)
+    That(needed(admission.admitting([_TWO], "luthen", ["W10", "W11"], _TWO_EXACT)).ident()).equals(
+        "luthen/W10"
+    )
+
+
+def test_a_two_card_stack_missing_either_card_is_refused() -> None:
+    """Dropping one card reads as another set, whichever card it is."""
+    for only in (["W10"], ["W11"], ["W10", "W10"]):
+        Having(str(admission.refusal(_TWO, only, _TWO_EXACT))).contains("are not exactly")
+
+
+def test_a_two_card_stack_with_an_extra_card_is_refused() -> None:
+    """A third card is not the change the row pins."""
+    Having(str(admission.refusal(_TWO, ["W10", "W11", "W9999"], _TWO_EXACT))).contains(
+        "not exactly ['W10', 'W11']"
+    )
+
+
+def test_a_two_card_row_refuses_a_changed_byte_in_either_entry_and_an_extra_path() -> None:
+    """Each pinned path is its own control, and a path beyond the pins is refused by name."""
+    for path in ("a.py", "b.py"):
+        frozen = [Frozen(f.path, f.mode, _C if f.path == path else f.blob) for f in _TWO_EXACT]
+        That(admission.refusal(_TWO, ["W10", "W11"], frozen)).equals(
+            f"{path} is not the pinned blob (the stack holds {_C})"
+        )
+    extra = [*_TWO_EXACT, *_stack(("c.py", _C))]
+    That(admission.refusal(_TWO, ["W10", "W11"], extra)).equals(
+        "the stack carries a path the row does not pin: c.py"
+    )
+
+
+def test_a_two_card_row_refuses_a_pinned_path_an_earlier_entry_carried_at_other_bytes() -> None:
+    """The landing keeps the last file, so the earlier entry's other bytes must still refuse."""
+    hidden = _stack(("a.py", _C), ("a.py", _A), ("b.py", _B))
+    Having(str(admission.refusal(_TWO, ["W10", "W11"], hidden))).contains("does not pin")
+
+
 _RECORD = "bde02714-1533-475a-b934-d2ce58024a15:104181"
 _BIRTH = admission.Row(
     repo="nemik",

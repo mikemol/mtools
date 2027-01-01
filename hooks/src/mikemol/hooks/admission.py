@@ -11,7 +11,8 @@ a spent row is inert (`stackland` refuses a second `Admission:` trailer for it).
 
 ⚑ A ROW IS A LITERAL IN THIS FILE, REVIEWED AS THE CHANGE THAT ADDS IT. There is no generic class
 of ROWS and no repository-side declaration: a repository cannot admit itself, because the table
-is part of the pinned guard it runs. `ROWS` is empty until a reviewed change adds one.
+is part of the pinned guard it runs. `ROWS` holds only rows a reviewed change added, each citing its
+review, and is empty until one is.
 THE ONE SHAPE RULE OUTSIDE THE TABLE is clause R (`repin_admission`): a software update that
 brings exactly one new vendored sha and changes nothing else, named by the design
 (.claude/design/W2301-pace-input-admission.md, the route by which a row reaches nemik), which
@@ -44,6 +45,10 @@ class Row:
 
     A birth row also names the ratchet file it creates, the rise it declares (`old` to `new`)
     and the operator record (`<uuid>:<line>`) the stack's rebaselines entry must cite.
+
+    A stack of several cards names the first in `card`, which is the id its `Admission:` trailer
+    carries, and the others in `cards`: the stack's waypoints must be exactly those cards,
+    so a missing card and an extra card are each refused.
     """
 
     repo: str
@@ -55,6 +60,7 @@ class Row:
     old: int = 0
     new: int = 0
     record: str = ""
+    cards: tuple[str, ...] = ()
 
     def ident(self) -> str:
         """Name the row as the `Admission:` trailer carries it.
@@ -66,7 +72,8 @@ class Row:
         return f"{self.repo}/{self.card}"
 
 
-# Empty: a row is added by a reviewed change to this file, each citing its own review.
+# Empty until the reviewed rows are added LAST in their own entry: a row is added by a reviewed
+# change to this file, each citing its own review and the operator's record.
 ROWS: tuple[Row, ...] = ()
 
 
@@ -129,6 +136,22 @@ def _carried_problem(row: Row, held_files: Sequence[Frozen]) -> str | None:
     return None
 
 
+def _cards_problem(row: Row, named: set[str]) -> str | None:
+    """Say why the stack's waypoints are not exactly the row's cards.
+
+    Returns:
+        the reason; None when they are the same set. A one-card row says `not only <card>`, and a
+        row with further cards names the whole set it wants.
+
+    """
+    wanted = {row.card, *row.cards}
+    if named == wanted:
+        return None
+    if not row.cards:
+        return f"the stack's waypoints {sorted(named)} are not only {row.card}"
+    return f"the stack's waypoints {sorted(named)} are not exactly {sorted(wanted)}"
+
+
 def refusal(row: Row, waypoints: Iterable[str], frozen: Iterable[Frozen]) -> str | None:
     """Say why a stack is not the change a row pins, if it is not.
 
@@ -146,9 +169,7 @@ def refusal(row: Row, waypoints: Iterable[str], frozen: Iterable[Frozen]) -> str
     changed = [path for path in sorted(row.blobs) if path in held and held[path] != row.blobs[path]]
     reasons = [
         _row_problem(row),
-        None
-        if named == {row.card}
-        else f"the stack's waypoints {sorted(named)} are not only {row.card}",
+        _cards_problem(row, named),
         _carried_problem(row, held_files),
         f"the stack carries a path the row does not pin: {extra[0]}" if extra else None,
         f"the row pins a path the stack does not carry: {missing[0]}" if missing else None,

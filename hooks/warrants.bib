@@ -24322,3 +24322,39 @@
   claim  = {W3420: a readable block decides LC_CTYPE; an unreadable one changes nothing.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_read_caller_environ_reads_the_block_and_keeps_pythons_when_it_is_unreadable},
 }
+
+@misc{hooks-admission-two-card-row-admits-exactly-its-cards-and-names-the-first,
+  section = {admission},
+  title  = {The control: both cards, each once or repeated, at the pinned blobs, admit under card one},
+  claim  = {The control: both cards, each once or repeated, at the pinned blobs, admit under card
+            one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_admission.py -k test_a_two_card_row_admits_exactly_its_cards_and_names_the_first},
+}
+
+@misc{hooks-admission-two-card-stack-missing-either-card-is-refused,
+  section = {admission},
+  title  = {Dropping one card reads as another set, whichever card it is},
+  claim  = {Dropping one card reads as another set, whichever card it is.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_admission.py -k test_a_two_card_stack_missing_either_card_is_refused},
+}
+
+@misc{hooks-admission-two-card-stack-with-an-extra-card-is-refused,
+  section = {admission},
+  title  = {A third card is not the change the row pins},
+  claim  = {A third card is not the change the row pins.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_admission.py -k test_a_two_card_stack_with_an_extra_card_is_refused},
+}
+
+@misc{hooks-admission-two-card-row-refuses-a-changed-byte-in-either-entry-and-an-extra-path,
+  section = {admission},
+  title  = {Each pinned path is its own control, and a path beyond the pins is refused by name},
+  claim  = {Each pinned path is its own control, and a path beyond the pins is refused by name.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_admission.py -k test_a_two_card_row_refuses_a_changed_byte_in_either_entry_and_an_extra_path},
+}
+
+@misc{hooks-admission-two-card-row-refuses-a-pinned-path-an-earlier-entry-carried-at-other-bytes,
+  section = {admission},
+  title  = {The landing keeps the last file, so the earlier entry's other bytes must still refuse},
+  claim  = {The landing keeps the last file, so the earlier entry's other bytes must still refuse.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_admission.py -k test_a_two_card_row_refuses_a_pinned_path_an_earlier_entry_carried_at_other_bytes},
+}

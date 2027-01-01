@@ -2,7 +2,8 @@
 # module's rows only, as the master has them.
 # REGENERATE: python3 check_mutants/mutants_gen.py --dist hooks --write
 src/mikemol/hooks/admission.py|a-row-with-no-path-admits-a-queue-stack|    if not row\.blobs:|    if False:|def=_row_problem
-src/mikemol/hooks/admission.py|another-card-is-admitted|        if named == \{row\.card\}|        if bool(named)|def=refusal
+src/mikemol/hooks/admission.py|another-card-is-admitted|    if named == wanted:|    if bool(named):|def=_cards_problem
+src/mikemol/hooks/admission.py|a-further-card-is-not-required|    wanted = \{row\.card, \*row\.cards\}|    wanted = {row.card}|def=_cards_problem
 src/mikemol/hooks/admission.py|an-unpinned-path-is-admitted|\{extra\[0\]\}" if extra else None,|{extra[0]}" if False else None,|def=refusal
 src/mikemol/hooks/admission.py|half-the-change-is-admitted|\{missing\[0\]\}" if missing else None,|{missing[0]}" if False else None,|def=refusal
 src/mikemol/hooks/admission.py|a-changed-byte-is-admitted|        if changed|        if False|def=refusal
