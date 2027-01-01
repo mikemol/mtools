@@ -256,3 +256,73 @@ def test_the_armed_entry_point_still_passes_a_fast_module(
     """The control: arming the budget changes nothing for a test that finishes."""
     That(_armed_status(tmp_path, _FAST)).equals(_PASSED)
     Having(capfd.readouterr().err).lacks("CPU budget of")
+
+
+_SEVEN_CASES = 7
+_SEVEN = "".join(f"def test_case_{n}():\n    assert True\n\n\n" for n in range(_SEVEN_CASES))
+_SHARDS = 3
+_BALANCED = [3, 2, 2]
+_ONCE = 1
+_NO_TESTS = 5
+_UNSHARDED = (0, 1)
+_SECOND_OF_FOUR = (1, 4)
+
+
+def _assign(monkeypatch: pytest.MonkeyPatch, index: int, total: int) -> None:
+    """Say, as bazel does for one copy of a sharded target, which shard of how many this is."""
+    monkeypatch.setenv(pytest_main.SHARD_INDEX_ENV, str(index))
+    monkeypatch.setenv(pytest_main.SHARD_TOTAL_ENV, str(total))
+
+
+def test_bazels_shard_assignment_is_read_and_a_garbled_one_runs_the_whole_module() -> None:
+    """(index, total) when the total is above one and the index is inside it; else (0, 1)."""
+    index, total = pytest_main.SHARD_INDEX_ENV, pytest_main.SHARD_TOTAL_ENV
+    That(pytest_main.shard_from({index: "1", total: "4"})).equals(_SECOND_OF_FOUR)
+    That(pytest_main.shard_from({})).equals(_UNSHARDED)
+    for garbled in [("0", "1"), ("4", "4"), ("x", "4"), ("1", "y"), ("", ""), ("0", "0")]:
+        That(pytest_main.shard_from({index: garbled[0], total: garbled[1]})).equals(_UNSHARDED)
+
+
+def test_every_test_runs_in_exactly_one_shard_and_the_shards_are_level(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The partition is complete and disjoint: each of seven cases runs once over three shards."""
+    module = _module(tmp_path, _SEVEN)
+    texts: list[str] = []
+    for index in range(_SHARDS):
+        out = tmp_path / f"shard{index}.xml"
+        monkeypatch.setenv(pytest_main.XML_ENV, str(out))
+        _assign(monkeypatch, index, _SHARDS)
+        That(pytest_main.main([*_ARGS, module], _CEILING)).equals(_PASSED)
+        texts.append(out.read_text(encoding="utf-8"))
+    for case in range(_SEVEN_CASES):
+        named = f'name="test_case_{case}"'
+        That(sum(named in text for text in texts)).equals(_ONCE)
+    That([text.count('name="test_case_') for text in texts]).equals(_BALANCED)
+
+
+def test_a_shard_holding_no_test_passes_over_a_module_that_has_some_and_not_an_empty_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One test over three shards leaves the last shard empty, which is not a failure."""
+    _assign(monkeypatch, _SHARDS - _ONCE, _SHARDS)
+    That(pytest_main.main([*_ARGS, _module(tmp_path, _FAST)], _CEILING)).equals(_PASSED)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    That(pytest_main.main([*_ARGS, _module(empty, "x = 1\n")], _CEILING)).equals(_NO_TESTS)
+
+
+def test_the_status_file_bazel_names_is_created_when_sharded_and_not_otherwise(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A runner that does not touch it is taken by bazel to ignore sharding."""
+    status = tmp_path / "status"
+    module = _module(tmp_path, _FAST)
+    monkeypatch.setenv(pytest_main.SHARD_STATUS_ENV, str(status))
+    monkeypatch.delenv(pytest_main.SHARD_TOTAL_ENV, raising=False)
+    monkeypatch.delenv(pytest_main.SHARD_INDEX_ENV, raising=False)
+    That(pytest_main.main([*_ARGS, module], _CEILING)).equals(_PASSED)
+    holds(not status.exists())
+    _assign(monkeypatch, 0, _SHARDS)
+    That(pytest_main.main([*_ARGS, module], _CEILING)).equals(_PASSED)
+    holds(status.exists())

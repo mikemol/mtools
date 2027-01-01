@@ -474,3 +474,31 @@
   claim  = {Exit 2 and the gate unrun, when a named import is not among the declared inputs.},
   check  = {cmd:hooks/.venv/bin/python3 -m pytest test_engine_env.py -k test_an_import_that_is_not_a_directory_is_a_refusal_and_nothing_runs},
 }
+
+@misc{root-pytest-main-bazels-shard-assignment-is-read-and-a-garbled-one-runs-the-whole-module,
+  section = {pytest_main},
+  title  = {(index, total) when the total is above one and the index is inside it; else (0, 1)},
+  claim  = {(index, total) when the total is above one and the index is inside it; else (0, 1).},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_pytest_main.py -k test_bazels_shard_assignment_is_read_and_a_garbled_one_runs_the_whole_module},
+}
+
+@misc{root-pytest-main-every-test-runs-in-exactly-one-shard-and-the-shards-are-level,
+  section = {pytest_main},
+  title  = {The partition is complete and disjoint: each of seven cases runs once over three shards},
+  claim  = {The partition is complete and disjoint: each of seven cases runs once over three shards.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_pytest_main.py -k test_every_test_runs_in_exactly_one_shard_and_the_shards_are_level},
+}
+
+@misc{root-pytest-main-shard-holding-no-test-passes-over-a-module-that-has-some-and-not-an-empty-one,
+  section = {pytest_main},
+  title  = {One test over three shards leaves the last shard empty, which is not a failure},
+  claim  = {One test over three shards leaves the last shard empty, which is not a failure.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_pytest_main.py -k test_a_shard_holding_no_test_passes_over_a_module_that_has_some_and_not_an_empty_one},
+}
+
+@misc{root-pytest-main-status-file-bazel-names-is-created-when-sharded-and-not-otherwise,
+  section = {pytest_main},
+  title  = {A runner that does not touch it is taken by bazel to ignore sharding},
+  claim  = {A runner that does not touch it is taken by bazel to ignore sharding.},
+  check  = {cmd:hooks/.venv/bin/python3 -m pytest test_pytest_main.py -k test_the_status_file_bazel_names_is_created_when_sharded_and_not_otherwise},
+}

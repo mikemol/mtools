@@ -36,6 +36,13 @@ the test that was running, and exits 1; the hard limit's SIGKILL backs it for a 
 cannot reach (a loop inside C). The factor is wide because CPU seconds are not perfectly
 load-free here (SMT siblings and the frequency drop under full load inflated one shard's 41 s to
 70 s), so the budget is the margin and not the measure.
+
+⚑⚑ A TARGET THAT LOAD TIMES OUT IS SHARDED, NEVER GIVEN A LONGER TIMEOUT (W5087; operator
+2026-10-10). Bazel runs `shard_count` copies and names each in `TEST_SHARD_INDEX` and
+`TEST_TOTAL_SHARDS`; this entry point keeps the tests whose place in collection order is the shard's
+modulo the count, and creates `TEST_SHARD_STATUS_FILE` to say it does (without that bazel takes the
+runner to ignore sharding and every copy runs everything). A shard left with no test over a module
+that has some exits 0; a module with none still exits 5.
 """
 
 from __future__ import annotations
@@ -61,7 +68,60 @@ GRACE_S = 10
 TIMEOUT_ENV = "TEST_TIMEOUT"
 CPU_ENV = "MIKEMOL_TEST_CPU_S"
 XML_ENV = "XML_OUTPUT_FILE"
+SHARD_INDEX_ENV = "TEST_SHARD_INDEX"
+SHARD_TOTAL_ENV = "TEST_TOTAL_SHARDS"
+SHARD_STATUS_ENV = "TEST_SHARD_STATUS_FILE"
 _FAILED = 1
+_NO_TESTS = int(pytest.ExitCode.NO_TESTS_COLLECTED)
+_UNSHARDED = (0, 1)
+
+
+def shard_from(environ: Mapping[str, str]) -> tuple[int, int]:
+    """Read the shard bazel assigned this run: `shard_count` of the target, and which one this is.
+
+    Returns:
+        (index, total) when the total is above one and the index is inside it; (0, 1), the whole
+        module, otherwise. A garbled assignment runs everything, twice over at worst: a duplicate
+        is a cost, a skipped test is a lie.
+
+    """
+    index, total = environ.get(SHARD_INDEX_ENV, ""), environ.get(SHARD_TOTAL_ENV, "")
+    if not (index.isdecimal() and total.isdecimal()):
+        return _UNSHARDED
+    place, count = int(index), int(total)
+    return (place, count) if count > 1 and place < count else _UNSHARDED
+
+
+class Shard:
+    """A pytest plugin that keeps the tests whose place in collection order is this shard's.
+
+    ⚑ THE PARTITION IS THE PLACE MODULO THE COUNT, SO IT IS COMPLETE AND DISJOINT BY CONSTRUCTION
+    (W5087): every collected test lands in exactly one shard, a test added tomorrow lands in one
+    too with no list to edit, and neighbours in a file, which cost alike, spread across shards.
+    """
+
+    def __init__(self, index: int, total: int) -> None:
+        """Hold the shard's place and the shard count, and how many tests collection found."""
+        self.index = index
+        self.total = total
+        self.collected = 0
+
+    def pytest_collection_modifyitems(self, items: list[pytest.Item]) -> None:
+        """Keep the tests at this shard's places, in collection order."""
+        self.collected = len(items)
+        items[:] = [item for place, item in enumerate(items) if place % self.total == self.index]
+
+
+def claim_sharding(environ: Mapping[str, str]) -> None:
+    """Tell bazel this entry point shards, by creating the file it names.
+
+    ⚑ BAZEL RUNS `shard_count` COPIES OF THE TEST AND LEAVES THE SPLITTING TO THE RUNNER: a runner
+    that does not touch `TEST_SHARD_STATUS_FILE` is taken to ignore sharding, and every copy runs
+    the whole module.
+    """
+    path = environ.get(SHARD_STATUS_ENV, "")
+    if path:
+        os.close(os.open(path, os.O_CREAT | os.O_WRONLY))
 
 
 def cpu_seconds() -> float:
@@ -241,9 +301,17 @@ def main(argv: list[str], ceiling: float | None = None, budget: int | None = Non
     """
     limit = ceiling_from(os.environ) if ceiling is None else ceiling
     plugin = Ceiling(limit)
+    index, total = shard_from(os.environ)
+    shard = Shard(index, total)
+    sharded = total > 1
+    if sharded:
+        claim_sharding(os.environ)
     if budget is not None:
         arm(budget, plugin)
-    code = int(pytest.main([*argv, *xml_args(os.environ)], plugins=[plugin]))
+    plugins = [plugin, shard] if sharded else [plugin]
+    code = int(pytest.main([*argv, *xml_args(os.environ)], plugins=plugins))
+    if sharded and code == _NO_TESTS and shard.collected:
+        code = 0
     if budget is not None:
         sys.stdout.write(cpu_line(time.monotonic() - STARTED) + "\n")
     if plugin.slow and code == 0:

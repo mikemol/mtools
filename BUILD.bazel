@@ -191,6 +191,14 @@ py_test(
         "no:cacheprovider",
     ],
     size = "small",
+    # ⚑⚑ FOUR SHARDS, BECAUSE ONE COPY TIMED OUT AT SIZE SMALL'S 60 s WALL UNDER GATE LOAD (W5087,
+    # stack a76, invocation 0e524a68): the file's 204 cases cost 19 s quiet and a loaded gate
+    # stretched that past the bound, which is load and not work. `pytest_main` keeps the cases
+    # whose place in collection order is the shard's, modulo the count, so the four copies are
+    # complete and disjoint by construction and a case added tomorrow needs no list edited. The
+    # bound is not raised (operator 2026-10-10: a load-timed-out target is sharded, never given a
+    # longer timeout); W5088 moves the root's py_tests to a CPU bound.
+    shard_count = 4,
     # ⚑ THE FENCE SIBLING EDGE (mtools:W619): the runner imports `mikemol.fence.git_env`, and
     # (W629) `mikemol.mutation.declarations` the same way.
     deps = [
