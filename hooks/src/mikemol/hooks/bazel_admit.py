@@ -107,37 +107,6 @@ def can_connect(host: str, port: int) -> bool:
         return False
 
 
-def degrade(
-    args: Sequence[str], directory: Path, reachable: Reach | None = None
-) -> tuple[list[str], str | None]:
-    """Switch the remote cache and the BEP upload off for one command when their endpoint is down.
-
-    ⚑ AN OUTAGE OF TELEMETRY AND A CACHE MUST NOT FAIL A BUILD THAT PASSES (host retro, 2026-10-29:
-    BuildBuddy's endpoint refused connections after a reboot, bazel failed every test action on its
-    remote-cache capability query and exited 34 on a passing build for the failed BEP upload).
-    ⚑ WHEN THE ENDPOINT IS UP NOTHING CHANGES: the cache and the BES stream stay on, so cache hits
-    and the results link are as before. The flags go right after the verb, so a flag the caller put
-    later on the command line still wins, and `.bazelrc` is read as it always was.
-
-    Returns:
-        the arguments (the off-flags inserted after the verb when the endpoint refuses), and a
-        note saying so; unchanged arguments and None for a light verb, a workspace that names no
-        endpoint, or an endpoint that accepts.
-
-    """
-    found = verb_at(args)
-    verb = args[found.index] if isinstance(found, At) else None
-    address = service_address(directory) if verb in SERVICE_VERBS else None
-    if not isinstance(found, At) or address is None or (reachable or can_connect)(*address):
-        return list(args), None
-    at = found.index + 1
-    note = (
-        f"bazel-admit: {address[0]}:{address[1]} refuses connections; this `{verb}` runs with the "
-        "remote cache and the BEP upload off"
-    )
-    return [*args[:at], *OFF_FLAGS, *args[at:]], note
-
-
 UNARY_STARTUP_OPTIONS = frozenset(
     {
         "--bazelrc",
@@ -185,7 +154,202 @@ BOOLEAN_STARTUP_OPTIONS = frozenset(
         "--write_command_log",
     }
 )
-CLIENT_VERSION = "8.7.0"
+UNARY_STARTUP_OPTIONS_9 = frozenset(
+    {
+        "--bazelrc",
+        "--connect_timeout_secs",
+        "--digest_function",
+        "--experimental_cgroup_parent",
+        "--extra_classpath",
+        "--failure_detail_out",
+        "--host_jvm_args",
+        "--io_nice_level",
+        "--local_startup_timeout_secs",
+        "--macos_qos_class",
+        "--max_idle_secs",
+        "--output_base",
+        "--output_user_root",
+        "--server_javabase",
+        "--server_jvm_out",
+    }
+)
+BOOLEAN_STARTUP_OPTIONS_9 = frozenset(
+    {
+        "--autodetect_server_javabase",
+        "--batch",
+        "--batch_cpu_scheduling",
+        "--block_for_lock",
+        "--client_debug",
+        "--experimental_remote_repo_contents_cache",
+        "--experimental_run_in_user_cgroup",
+        "--home_rc",
+        "--host_jvm_debug",
+        "--idle_server_tasks",
+        "--ignore_all_rc_files",
+        "--preemptible",
+        "--quiet",
+        "--shutdown_on_low_sys_mem",
+        "--system_rc",
+        "--unlimit_coredumps",
+        "--windows_enable_symlinks",
+        "--workspace_rc",
+    }
+)
+VERSION_ENV = "USE_BAZEL_VERSION"
+VERSION_FILE = ".bazelversion"
+RC_FILE = ".bazeliskrc"
+WORKSPACE_MARKERS = ("MODULE.bazel", "REPO.bazel", "WORKSPACE.bazel", "WORKSPACE")
+
+
+@dataclass(frozen=True)
+class StartupSets:
+    """The startup flags one client version registers: those that take a value, and the booleans."""
+
+    unary: frozenset[str]
+    boolean: frozenset[str]
+
+
+@dataclass(frozen=True)
+class Pinned:
+    """The bazel version the workspace asks for, from USE_BAZEL_VERSION or `.bazelversion`."""
+
+    version: str
+
+
+@dataclass(frozen=True)
+class Unpinned:
+    """The workspace names no bazel version: `why` says where it was looked for."""
+
+    why: str
+
+
+# ⚑ THE SETS ARE READ FROM EACH CLIENT, NEVER CARRIED ACROSS VERSIONS (W5059, host ruling
+# 2026-12-31):
+# 8.7.0 is the source-read set above (it includes hidden flags); 9.3.0 and 9.3.3 are what each
+# client's own `bazel --batch help startup_options` printed (the two outputs are identical), so
+# they hold the VISIBLE flags only. 9.x dropped `--watchfs` and added `--extra_classpath` and
+# `--experimental_remote_repo_contents_cache`. A version not listed here has NO set, and every
+# flag then reads as unknown: an unlisted client is never mapped to its nearest neighbour.
+READ_8 = StartupSets(UNARY_STARTUP_OPTIONS, BOOLEAN_STARTUP_OPTIONS)
+READ_9 = StartupSets(UNARY_STARTUP_OPTIONS_9, BOOLEAN_STARTUP_OPTIONS_9)
+UNREAD = StartupSets(frozenset(), frozenset())
+STARTUP_BY_VERSION = {"8.7.0": READ_8, "9.3.0": READ_9, "9.3.3": READ_9}
+
+
+def _workspace_root(directory: Path) -> list[Path]:
+    """Find the bazel workspace root above `directory`, as bazelisk 1.29.0 does.
+
+    Returns:
+        the nearest directory, `directory` itself first, that holds a `MODULE.bazel`, `REPO.bazel`,
+        `WORKSPACE.bazel` or `WORKSPACE` file, or nothing when none does.
+
+    """
+    for each in (directory, *directory.parents):
+        if any((each / marker).is_file() for marker in WORKSPACE_MARKERS):
+            return [each]
+    return []
+
+
+def _rc_version(rc: Path) -> list[str]:
+    """Read `USE_BAZEL_VERSION` from a `.bazeliskrc` the way bazelisk parses one.
+
+    Returns:
+        its value when the file sets a non-empty one (the last assignment wins, a line starting
+        `#` is a comment, a key and a value are trimmed), else nothing.
+
+    """
+    try:
+        lines = rc.read_text(encoding="utf-8").split("\n")
+    except OSError:
+        return []
+    values: dict[str, str] = {}
+    for line in lines:
+        key, equals, value = line.partition("=")
+        if equals and not line.startswith("#"):
+            values[key.strip()] = value.strip()
+    return [values[VERSION_ENV]] if values.get(VERSION_ENV) else []
+
+
+def _file_version(path: Path) -> list[str]:
+    """Read the first line of a `.bazelversion`.
+
+    Returns:
+        that line (bazelisk's scanner drops a trailing carriage return), or nothing when the
+        file cannot be read or its first line is empty.
+
+    """
+    try:
+        first = path.read_text(encoding="utf-8").split("\n")[0].removesuffix("\r")
+    except OSError:
+        return []
+    return [first] if first else []
+
+
+def pinned_version(directory: Path, env: Mapping[str, str]) -> Pinned | Unpinned:
+    """Read the bazel version bazelisk would run from `directory`, in bazelisk's own order.
+
+    ⚑ THE ORDER AND THE PLACE ARE THE INSTALLED BAZELISK'S, v1.29.0 (`bazelisk` on PATH embeds
+    BazeliskVersion=1.29.0; core/core.go `GetBazelVersion`, config/config.go and ws/ws.go read at
+    that tag, 2026-12-31): `USE_BAZEL_VERSION` in the environment, then in the `.bazeliskrc` AT THE
+    WORKSPACE ROOT, then in `~/.bazeliskrc`, then the FIRST LINE of the `.bazelversion` AT THE
+    WORKSPACE ROOT, where the root is the nearest directory at or above the working directory that
+    holds a `MODULE.bazel`, `REPO.bazel`, `WORKSPACE.bazel` or `WORKSPACE`. A command run from a
+    subdirectory reads the root's pin; outside any workspace there is no root, so the files are
+    not read. The fallback version names no fixed client, so it is `Unpinned`.
+    ⚑ bazelisk's MASTER differs (it walks up from the working directory for the nearest
+    `.bazeliskrc` and `.bazelversion`, wherever the workspace root is): this follows the binary
+    the fleet runs, so a bazelisk upgrade must reread those three files.
+
+    Returns:
+        the version, or `Unpinned` naming where it was looked for.
+
+    """
+    named = [env[VERSION_ENV]] if env.get(VERSION_ENV) else []
+    root = _workspace_root(directory)
+    user = [Path(env["HOME"])] if env.get("HOME") else []
+    for rc in (*(each / RC_FILE for each in root), *(each / RC_FILE for each in user)):
+        named.extend(_rc_version(rc))
+    for each in root:
+        named.extend(_file_version(each / VERSION_FILE))
+    if named:
+        return Pinned(named[0])
+    return Unpinned(
+        f"${VERSION_ENV} is not set in the environment or a {RC_FILE}, and {directory} is not in a "
+        f"workspace with a {VERSION_FILE} (a directory with {', '.join(WORKSPACE_MARKERS)})"
+    )
+
+
+def startup_sets(pin: Pinned | Unpinned) -> StartupSets:
+    """Pick the startup flags of the pinned client.
+
+    Returns:
+        the sets read from that version, or the empty sets for a version not read (or no pin).
+
+    """
+    if isinstance(pin, Pinned):
+        return STARTUP_BY_VERSION.get(pin.version, UNREAD)
+    return UNREAD
+
+
+def unknown_flag_note(flag: str, pin: Pinned | Unpinned, mb: int) -> str:
+    """Say why a command is admitted as the heaviest verb.
+
+    Returns:
+        the note: the flag is not one the pinned client's list holds, or the client is not read.
+
+    """
+    if isinstance(pin, Pinned) and pin.version in STARTUP_BY_VERSION:
+        why = f"{flag} is not a startup flag of bazel {pin.version}"
+    elif isinstance(pin, Pinned):
+        why = f"{flag} cannot be checked: bazel {pin.version}'s startup flags have not been read"
+    else:
+        why = f"{flag} cannot be checked: {pin.why}"
+    return (
+        f"bazel-admit: {why}, so which word is the command cannot be told; "
+        f"admitting it as a heavy one ({mb} MB nominal)\n"
+    )
+
+
 HEAVY_MB = {"build": 4096, "test": 4096, "coverage": 4096, "run": 2048, "fetch": 1024}
 MEMBUDGET = "mikemol-membudget"
 MEMBUDGET_ENV = "MEMBUDGET_BIN"
@@ -286,19 +450,53 @@ class Ambiguous:
 Found = At | NoVerb | Ambiguous
 
 
-def is_boolean_startup(word: str) -> bool:
-    """Say whether `word` is a boolean startup flag of the 8.7.0 client, or its `--no` negation.
+def degrade(
+    args: Sequence[str],
+    directory: Path,
+    sets: StartupSets,
+    reachable: Reach | None = None,
+) -> tuple[list[str], str | None]:
+    """Switch the remote cache and the BEP upload off for one command when their endpoint is down.
+
+    ⚑ AN OUTAGE OF TELEMETRY AND A CACHE MUST NOT FAIL A BUILD THAT PASSES (host retro, 2026-10-29:
+    BuildBuddy's endpoint refused connections after a reboot, bazel failed every test action on its
+    remote-cache capability query and exited 34 on a passing build for the failed BEP upload).
+    ⚑ WHEN THE ENDPOINT IS UP NOTHING CHANGES: the cache and the BES stream stay on, so cache hits
+    and the results link are as before. The flags go right after the verb, so a flag the caller put
+    later on the command line still wins, and `.bazelrc` is read as it always was.
 
     Returns:
-        True for `--batch` and `--nobatch`, and for the rest of BOOLEAN_STARTUP_OPTIONS.
+        the arguments (the off-flags inserted after the verb when the endpoint refuses), and a
+        note saying so; unchanged arguments and None for a light verb, a workspace that names no
+        endpoint, or an endpoint that accepts.
 
     """
-    return word in BOOLEAN_STARTUP_OPTIONS or (
-        word.startswith("--no") and f"--{word.removeprefix('--no')}" in BOOLEAN_STARTUP_OPTIONS
+    found = verb_at(args, sets)
+    verb = args[found.index] if isinstance(found, At) else None
+    address = service_address(directory) if verb in SERVICE_VERBS else None
+    if not isinstance(found, At) or address is None or (reachable or can_connect)(*address):
+        return list(args), None
+    at = found.index + 1
+    note = (
+        f"bazel-admit: {address[0]}:{address[1]} refuses connections; this `{verb}` runs with the "
+        "remote cache and the BEP upload off"
+    )
+    return [*args[:at], *OFF_FLAGS, *args[at:]], note
+
+
+def is_boolean_startup(word: str, booleans: frozenset[str]) -> bool:
+    """Say whether `word` is a boolean startup flag in `booleans`, or its `--no` negation.
+
+    Returns:
+        True for `--batch` and `--nobatch`, and for the rest of the set.
+
+    """
+    return word in booleans or (
+        word.startswith("--no") and f"--{word.removeprefix('--no')}" in booleans
     )
 
 
-def verb_at(args: Sequence[str]) -> Found:
+def verb_at(args: Sequence[str], sets: StartupSets) -> Found:
     """Find the bazel command in `args`: the first word that is not a startup option or its value.
 
     ⚑ A STARTUP OPTION WITH A SEPARATE VALUE TAKES THE NEXT WORD (W3039): the client accepts
@@ -306,10 +504,11 @@ def verb_at(args: Sequence[str]) -> Found:
     option as its value whatever it looks like. This once named the value (`/x`) as the verb, so
     `estimate_mb` answered None and a heavy command ran ungated with no note.
     ⚑ A FLAG THIS MODULE DOES NOT KNOW MAKES THE VERB AMBIGUOUS, AND AMBIGUOUS IS HEAVY (host
-    ruling): the sets are read from the 8.7.0 client (`CLIENT_VERSION`, the pin in `.bazelversion`),
-    from the flags it registers as unary and as boolean; a flag a later client adds, or one the
-    sources register some other way, is neither, and whether the word after it is its value is
-    unknowable here. Reading it as a value-less flag is how a heavy command ran ungated, so the
+    ruling): the sets are read from the pinned client (`STARTUP_BY_VERSION`, keyed by the version
+    bazelisk's lookup finds, `pinned_version`), from the flags it registers as unary and as
+    boolean; a flag a later client adds, one the sources register some other way, or any flag of a
+    version not read, is neither, and whether the word after it is its value is unknowable here.
+    Reading it as a value-less flag is how a heavy command ran ungated, so the
     answer is `Ambiguous` and the caller gates it as the heaviest verb, naming the flag. Gating a
     light command costs a wait; an ungated heavy one costs the zram.
 
@@ -322,24 +521,24 @@ def verb_at(args: Sequence[str]) -> Found:
     for index, word in enumerate(args):
         if skip:
             skip = False
-        elif word in UNARY_STARTUP_OPTIONS:
+        elif word in sets.unary:
             skip = True
         elif not word.startswith("-"):
             return At(index)
-        elif "=" not in word and not is_boolean_startup(word):
+        elif "=" not in word and not is_boolean_startup(word, sets.boolean):
             later = args[index + 1 :]
             return Ambiguous(word) if any(not rest.startswith("-") for rest in later) else NoVerb()
     return NoVerb()
 
 
-def verb_of(args: Sequence[str]) -> str | None:
+def verb_of(args: Sequence[str], sets: StartupSets) -> str | None:
     """Name the bazel command in `args`.
 
     Returns:
         the verb, or None when there is none or it cannot be told (an `Ambiguous` reading).
 
     """
-    found = verb_at(args)
+    found = verb_at(args, sets)
     return args[found.index] if isinstance(found, At) else None
 
 
@@ -402,9 +601,10 @@ def plan(
         return [real, *args], dict(env), note
     answer = probe([str(budget), "capabilities"])
     if isinstance(answer, Failed):
+        shown = " ".join(args)
         msg = (
             f"bazel-admit: {budget} capabilities {answer.cause}, so whether the zram gate is "
-            f"there is unknown; not starting `{verb_of(args) or ' '.join(args)}` ungated. "
+            f"there is unknown; not starting `{shown}` ungated. "
             f"To fix it, run `{budget} capabilities` by hand until it exits 0 and "
             f"lists {CAPABILITY} (the binary comes from ${MEMBUDGET_ENV} when set, else the "
             f"pinned install), then run the command again; nothing was started "
@@ -435,19 +635,18 @@ def admit(
 
     """
     real, args = argv[0], list(argv[1:])
-    found = verb_at(args)
+    pin = pinned_version(Path.cwd(), env)
+    sets = startup_sets(pin)
+    found = verb_at(args, sets)
     verb = args[found.index] if isinstance(found, At) else None
     mb = max(HEAVY_MB.values()) if isinstance(found, Ambiguous) else estimate_mb(verb)
     if isinstance(found, Ambiguous):
-        err.write(
-            f"bazel-admit: {found.flag} is not a startup flag of bazel {CLIENT_VERSION}, so which "
-            f"word is the command cannot be told; admitting it as a heavy one ({mb} MB nominal)\n"
-        )
+        err.write(unknown_flag_note(found.flag, pin, max(HEAVY_MB.values())))
     if mb is None:
         if env.get(TRACE_ENV):
             err.write(f"bazel-admit: `{verb}` is light; running untouched\n")
         return execute([real, *args], env)
-    args, down = degrade(args, Path.cwd())
+    args, down = degrade(args, Path.cwd(), sets)
     if down:
         err.write(f"{down}\n")
     try:

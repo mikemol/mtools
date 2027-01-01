@@ -40,6 +40,114 @@ mutant_site(
 )
 
 mutant_site(
+    name = "_workspace_root",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::_workspace_root",
+    tests = "tests/test_bazel_admit.py tests/test_bypass_census.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/bypass_census.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:tests/test_bypass_census.py",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "_rc_version",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::_rc_version",
+    tests = "tests/test_bazel_admit.py tests/test_bypass_census.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/bypass_census.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:tests/test_bypass_census.py",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "_file_version",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::_file_version",
+    tests = "tests/test_bazel_admit.py tests/test_bypass_census.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/bypass_census.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:tests/test_bypass_census.py",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "pinned_version",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::pinned_version",
+    tests = "tests/test_bazel_admit.py tests/test_bypass_census.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/bypass_census.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:tests/test_bypass_census.py",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "startup_sets",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::startup_sets",
+    tests = "tests/test_bazel_admit.py tests/test_bypass_census.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/bypass_census.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:tests/test_bypass_census.py",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
+    name = "unknown_flag_note",
+    dist = "hooks",
+    site = "src/mikemol/hooks/bazel_admit.py::unknown_flag_note",
+    tests = "tests/test_bazel_admit.py tests/test_bypass_census.py",
+    data = [
+        "//hooks:src/mikemol/hooks/__init__.py",
+        "//hooks:src/mikemol/hooks/bazel_admit.py",
+        "//hooks:src/mikemol/hooks/bypass_census.py",
+        "//hooks:src/mikemol/hooks/host_facts.py",
+        "//hooks:src/mikemol/hooks/runproc.py",
+        "//hooks:src/mikemol/hooks/tool_path.py",
+        "//hooks:tests/test_bazel_admit.py",
+        "//hooks:tests/test_bypass_census.py",
+        "//:.bazelversion",
+    ],
+)
+
+mutant_site(
     name = "degrade",
     dist = "hooks",
     site = "src/mikemol/hooks/bazel_admit.py::degrade",
@@ -662,6 +770,12 @@ test_suite(
     tests = [
         ":service_address",
         ":can_connect",
+        ":_workspace_root",
+        ":_rc_version",
+        ":_file_version",
+        ":pinned_version",
+        ":startup_sets",
+        ":unknown_flag_note",
         ":degrade",
         ":is_boolean_startup",
         ":verb_at",

@@ -24071,3 +24071,75 @@
   claim  = {W2807: the line says `workers=`, so a log that still says `children=` reads as no line.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_the_retired_children_token_is_no_shard_line},
 }
+
+@misc{hooks-bazel-admit-each-listed-version-has-its-own-set-and-an-unlisted-one-has-none,
+  section = {bazel-admit},
+  title  = {8.7.0 and the 9.3 clients are read apart; an unlisted version is never a neighbour's},
+  claim  = {8.7.0 and the 9.3 clients are read apart; an unlisted version is never a neighbour's.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_each_listed_version_has_its_own_set_and_an_unlisted_one_has_none},
+}
+
+@misc{hooks-bazel-admit-flag-one-client-registers-and-the-other-does-not-reads-per-version,
+  section = {bazel-admit},
+  title  = {9.x added `--extra_classpath` (unary) and dropped `--watchfs`; each reads by its own set},
+  claim  = {9.x added `--extra_classpath` (unary) and dropped `--watchfs`; each reads by its own
+            set.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_flag_one_client_registers_and_the_other_does_not_reads_per_version},
+}
+
+@misc{hooks-bazel-admit-every-flag-of-the-9-3-sets-reads-as-its-kind,
+  section = {bazel-admit},
+  title  = {A unary flag takes the next word as its value; a boolean and its `--no` form take none},
+  claim  = {A unary flag takes the next word as its value; a boolean and its `--no` form take none.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_every_flag_of_the_9_3_sets_reads_as_its_kind},
+}
+
+@misc{hooks-bazel-admit-unlisted-version-reads-every-flag-as-unknown,
+  section = {bazel-admit},
+  title  = {With no set, a flag followed by a word is ambiguous, even one every client has},
+  claim  = {With no set, a flag followed by a word is ambiguous, even one every client has.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_an_unlisted_version_reads_every_flag_as_unknown},
+}
+
+@misc{hooks-bazel-admit-9-3-flag-is-light-under-9-3-and-heavy-under-8-7-and-under-an-unlisted-version,
+  section = {bazel-admit},
+  title  = {The same command line gates by the pinned client: `info` is light only where it is read},
+  claim  = {The same command line gates by the pinned client: `info` is light only where it is read.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_9_3_flag_is_light_under_9_3_and_heavy_under_8_7_and_under_an_unlisted_version},
+}
+
+@misc{hooks-bazel-admit-pin-is-the-env-then-the-rc-files-then-the-first-line-of-the-version-file,
+  section = {bazel-admit},
+  title  = {Bazelisk's order: the environment, the nearest .bazeliskrc, ~/.bazeliskrc, .bazelversion},
+  claim  = {Bazelisk's order: the environment, the nearest .bazeliskrc, ~/.bazeliskrc,
+            .bazelversion.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_pin_is_the_env_then_the_rc_files_then_the_first_line_of_the_version_file},
+}
+
+@misc{hooks-bazel-admit-pin-comes-from-a-home-bazeliskrc-after-the-workspace-one,
+  section = {bazel-admit},
+  title  = {A workspace .bazeliskrc beats the home one, and the home one beats .bazelversion},
+  claim  = {A workspace .bazeliskrc beats the home one, and the home one beats .bazelversion.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_pin_comes_from_a_home_bazeliskrc_after_the_workspace_one},
+}
+
+@misc{hooks-bazel-admit-command-run-from-a-subdirectory-is-read-with-the-pinned-clients-flags,
+  section = {bazel-admit},
+  title  = {Admitting from `root/sub` reads root's `.bazelversion`: a 9.3 flag is light, not heavy},
+  claim  = {Admitting from `root/sub` reads root's `.bazelversion`: a 9.3 flag is light, not heavy.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_command_run_from_a_subdirectory_is_read_with_the_pinned_clients_flags},
+}
+
+@misc{hooks-bazel-admit-pin-is-read-at-the-workspace-root-from-a-subdirectory,
+  section = {bazel-admit},
+  title  = {A command run from `root/a/b` reads the root's `.bazelversion`, not a nearer one},
+  claim  = {A command run from `root/a/b` reads the root's `.bazelversion`, not a nearer one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_pin_is_read_at_the_workspace_root_from_a_subdirectory},
+}
+
+@misc{hooks-bazel-admit-each-workspace-marker-makes-a-root-and-a-file-below-the-root-is-not-read,
+  section = {bazel-admit},
+  title  = {MODULE.bazel, REPO.bazel, WORKSPACE.bazel and WORKSPACE each mark the root's pin},
+  claim  = {MODULE.bazel, REPO.bazel, WORKSPACE.bazel and WORKSPACE each mark the root's pin.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_each_workspace_marker_makes_a_root_and_a_file_below_the_root_is_not_read},
+}

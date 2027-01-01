@@ -21,6 +21,28 @@ pytestmark = pytest.mark.stages("//:.bazelversion")
 
 REAL = "/real/bazel"
 BUILD_MB = bazel_admit.HEAVY_MB["build"]
+
+
+def _at_8(args: list[str]) -> bazel_admit.Found:
+    """Find the verb in `args` as the 8.7.0 client's flags read it.
+
+    Returns:
+        what `verb_at` answers.
+
+    """
+    return bazel_admit.verb_at(args, bazel_admit.READ_8)
+
+
+def _of_8(args: list[str]) -> str | None:
+    """Name the verb in `args` as the 8.7.0 client's flags read it.
+
+    Returns:
+        what `verb_of` answers.
+
+    """
+    return bazel_admit.verb_of(args, bazel_admit.READ_8)
+
+
 BAZEL_FAILED = 7
 EX_TEMPFAIL = 75
 
@@ -124,66 +146,54 @@ def _script(path: Path, body: str) -> Path:
 
 def test_the_verb_is_the_first_word_that_is_not_a_startup_option() -> None:
     """Startup options come first and are skipped; no verb at all is None."""
-    That(bazel_admit.verb_of(["--output_base=/x", "test", "//..."])).equals("test")
-    That(bazel_admit.verb_of(["build", "--config=x"])).equals("build")
-    That(bazel_admit.verb_of([])).is_same(None)
-    That(bazel_admit.verb_of(["--version"])).is_same(None)
+    That(_of_8(["--output_base=/x", "test", "//..."])).equals("test")
+    That(_of_8(["build", "--config=x"])).equals("build")
+    That(_of_8([])).is_same(None)
+    That(_of_8(["--version"])).is_same(None)
 
 
 def test_a_startup_option_with_a_separate_value_does_not_name_its_value_as_the_verb() -> None:
     """W3039: `--output_base /x test` is the verb `test`, not `/x`, so it is gated as heavy."""
-    That(bazel_admit.verb_of(["--output_base", "/x", "test", "//..."])).equals("test")
-    That(bazel_admit.estimate_mb(bazel_admit.verb_of(["--output_base", "/x", "build"]))).equals(
+    That(_of_8(["--output_base", "/x", "test", "//..."])).equals("test")
+    That(bazel_admit.estimate_mb(_of_8(["--output_base", "/x", "build"]))).equals(
         bazel_admit.HEAVY_MB["build"]
     )
-    That(bazel_admit.verb_of(["--output_base=/x", "--max_idle_secs", "5", "run", "//t"])).equals(
-        "run"
-    )
-    That(bazel_admit.verb_of(["--batch", "--output_user_root", "/r", "test"])).equals("test")
+    That(_of_8(["--output_base=/x", "--max_idle_secs", "5", "run", "//t"])).equals("run")
+    That(_of_8(["--batch", "--output_user_root", "/r", "test"])).equals("test")
 
 
 def test_a_value_that_reads_as_a_flag_or_as_a_verb_is_still_the_options_value() -> None:
     """The client takes the next word whatever it looks like, so neither can be the verb."""
-    That(bazel_admit.verb_of(["--output_base", "--batch", "test"])).equals("test")
-    That(bazel_admit.verb_of(["--output_base", "build", "info"])).equals("info")
-    That(bazel_admit.verb_of(["--output_base", "/x"])).is_same(None)
+    That(_of_8(["--output_base", "--batch", "test"])).equals("test")
+    That(_of_8(["--output_base", "build", "info"])).equals("info")
+    That(_of_8(["--output_base", "/x"])).is_same(None)
 
 
 def test_every_unary_startup_flag_the_client_registers_takes_its_value() -> None:
     """The set is the 8.7.0 client's unary flags; a nullary one takes no value."""
     for flag in sorted(bazel_admit.UNARY_STARTUP_OPTIONS):
-        That(bazel_admit.verb_of([flag, "/v", "test"])).equals("test", flag)
+        That(_of_8([flag, "/v", "test"])).equals("test", flag)
     for flag in ("--batch", "--quiet", "--watchfs", "--nowatchfs", "--ignore_all_rc_files"):
-        That(bazel_admit.verb_of([flag, "test"])).equals("test", flag)
+        That(_of_8([flag, "test"])).equals("test", flag)
 
 
 def test_a_flag_the_sets_do_not_know_makes_the_verb_ambiguous_not_a_value_less_flag() -> None:
     """W3039, host ruling: `--newflag /x test` cannot be told, so it is named and never ungated."""
-    That(bazel_admit.verb_at(["--newflag", "/x", "test"])).equals(
-        bazel_admit.Ambiguous("--newflag")
-    )
-    That(bazel_admit.verb_at(["--batch", "--newflag", "build"])).equals(
-        bazel_admit.Ambiguous("--newflag")
-    )
-    That(bazel_admit.verb_at(["-x", "--output_base", "/o", "--y", "test"])).equals(
-        bazel_admit.Ambiguous("-x")
-    )
-    That(bazel_admit.verb_of(["--newflag", "/x", "test"])).is_same(None)
+    That(_at_8(["--newflag", "/x", "test"])).equals(bazel_admit.Ambiguous("--newflag"))
+    That(_at_8(["--batch", "--newflag", "build"])).equals(bazel_admit.Ambiguous("--newflag"))
+    That(_at_8(["-x", "--output_base", "/o", "--y", "test"])).equals(bazel_admit.Ambiguous("-x"))
+    That(_of_8(["--newflag", "/x", "test"])).is_same(None)
 
 
 def test_a_known_flag_or_a_flag_with_its_value_attached_is_not_ambiguous() -> None:
     """Boolean flags and their `--no` forms, unary flags and `--flag=value` leave the verb plain."""
-    That(bazel_admit.verb_at(["--newflag=1", "test"])).equals(bazel_admit.At(1))
-    That(bazel_admit.verb_at(["--batch", "--nowatchfs", "--quiet", "run"])).equals(
-        bazel_admit.At(3)
-    )
-    That(bazel_admit.verb_at(["--output_base", "/x", "build"])).equals(bazel_admit.At(2))
-    That(bazel_admit.verb_at(["build"])).equals(bazel_admit.At(0))
-    That(bazel_admit.verb_at([])).equals(bazel_admit.NoVerb())
-    That(bazel_admit.verb_at(["--version"])).equals(bazel_admit.NoVerb())
-    That(bazel_admit.verb_at(["--noquiet_nothing", "build"])).equals(
-        bazel_admit.Ambiguous("--noquiet_nothing")
-    )
+    That(_at_8(["--newflag=1", "test"])).equals(bazel_admit.At(1))
+    That(_at_8(["--batch", "--nowatchfs", "--quiet", "run"])).equals(bazel_admit.At(3))
+    That(_at_8(["--output_base", "/x", "build"])).equals(bazel_admit.At(2))
+    That(_at_8(["build"])).equals(bazel_admit.At(0))
+    That(_at_8([])).equals(bazel_admit.NoVerb())
+    That(_at_8(["--version"])).equals(bazel_admit.NoVerb())
+    That(_at_8(["--noquiet_nothing", "build"])).equals(bazel_admit.Ambiguous("--noquiet_nothing"))
 
 
 def test_an_ambiguous_command_is_admitted_as_the_heaviest_verb_and_names_the_flag(
@@ -194,12 +204,13 @@ def test_an_ambiguous_command_is_admitted_as_the_heaviest_verb_and_names_the_fla
     tool = _budget(tmp_path)
     env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
     run, err = _Exec(), io.StringIO()
+    _pinned_workspace(tmp_path)
+    (tmp_path / ".bazelversion").write_text("8.7.0\n", encoding="utf-8")
     args = [REAL, "--newflag", "/x", "info"]
     That(bazel_admit.admit(args, env, run, err, _supports)).equals(0)
     heaviest = str(max(bazel_admit.HEAVY_MB.values()))
     That(run.runs[0][0]).equals([str(tool), "hold", heaviest, "bazel", "--", *args])
-    Having(err.getvalue()).contains("--newflag is not a startup flag of bazel")
-    Having(err.getvalue()).contains(bazel_admit.CLIENT_VERSION)
+    Having(err.getvalue()).contains("--newflag is not a startup flag of bazel 8.7.0")
 
 
 def test_an_ambiguous_command_is_refused_like_a_heavy_one_when_the_gate_cannot_be_read(
@@ -221,17 +232,190 @@ def test_an_ambiguous_command_is_refused_like_a_heavy_one_when_the_gate_cannot_b
 
 
 def test_the_flag_sets_are_read_from_the_pinned_client_and_a_repin_must_reread_them() -> None:
-    """The list names the 8.7.0 client; a different `.bazelversion` fails until it is reread."""
+    """The repository's `.bazelversion` is a version whose startup flags were read."""
     pinned = (Path(__file__).absolute().parents[2] / ".bazelversion").read_text(encoding="utf-8")
-    That(pinned.strip()).equals(
-        bazel_admit.CLIENT_VERSION,
+    Having(bazel_admit.STARTUP_BY_VERSION).contains(
+        pinned.strip(),
         (
-            f".bazelversion pins {pinned.strip()} but UNARY_STARTUP_OPTIONS and "
-            f"BOOLEAN_STARTUP_OPTIONS were read from {bazel_admit.CLIENT_VERSION}: "
-            "reread the client's startup_options.cc and bazel_startup_options.cc, "
-            "then set CLIENT_VERSION"
+            f".bazelversion pins {pinned.strip()} but STARTUP_BY_VERSION holds only "
+            f"{sorted(bazel_admit.STARTUP_BY_VERSION)}: run that client's "
+            "`bazel --batch help startup_options` and add its sets"
         ),
     )
+
+
+def test_each_listed_version_has_its_own_set_and_an_unlisted_one_has_none() -> None:
+    """8.7.0 and the 9.3 clients are read apart; an unlisted version is never a neighbour's."""
+    pick = bazel_admit.startup_sets
+    That(pick(bazel_admit.Pinned("8.7.0"))).is_same(bazel_admit.READ_8)
+    That(pick(bazel_admit.Pinned("9.3.0"))).is_same(bazel_admit.READ_9)
+    That(pick(bazel_admit.Pinned("9.3.3"))).is_same(bazel_admit.READ_9)
+    That(pick(bazel_admit.Pinned("9.9.9"))).is_same(bazel_admit.UNREAD)
+    That(pick(bazel_admit.Pinned("8.7"))).is_same(bazel_admit.UNREAD)
+    That(pick(bazel_admit.Unpinned("nothing"))).is_same(bazel_admit.UNREAD)
+
+
+def test_a_flag_one_client_registers_and_the_other_does_not_reads_per_version() -> None:
+    """9.x added `--extra_classpath` (unary) and dropped `--watchfs`; each reads by its own set."""
+    extra = ["--extra_classpath", "/x", "test"]
+    That(bazel_admit.verb_at(extra, bazel_admit.READ_9)).equals(bazel_admit.At(2))
+    That(bazel_admit.verb_at(extra, bazel_admit.READ_8)).equals(
+        bazel_admit.Ambiguous("--extra_classpath")
+    )
+    watch = ["--watchfs", "test"]
+    That(bazel_admit.verb_at(watch, bazel_admit.READ_8)).equals(bazel_admit.At(1))
+    That(bazel_admit.verb_at(watch, bazel_admit.READ_9)).equals(bazel_admit.Ambiguous("--watchfs"))
+    flag = "--experimental_remote_repo_contents_cache"
+    cache = [flag, f"--no{flag.removeprefix('--')}", "test"]
+    That(bazel_admit.verb_at(cache, bazel_admit.READ_9)).equals(bazel_admit.At(2))
+
+
+def test_every_flag_of_the_9_3_sets_reads_as_its_kind() -> None:
+    """A unary flag takes the next word as its value; a boolean and its `--no` form take none."""
+    for flag in sorted(bazel_admit.UNARY_STARTUP_OPTIONS_9):
+        That(bazel_admit.verb_of([flag, "/v", "test"], bazel_admit.READ_9)).equals("test", flag)
+    for flag in sorted(bazel_admit.BOOLEAN_STARTUP_OPTIONS_9):
+        That(bazel_admit.verb_of([flag, "test"], bazel_admit.READ_9)).equals("test", flag)
+        negated = f"--no{flag.removeprefix('--')}"
+        That(bazel_admit.verb_of([negated, "test"], bazel_admit.READ_9)).equals("test", negated)
+
+
+def test_an_unlisted_version_reads_every_flag_as_unknown() -> None:
+    """With no set, a flag followed by a word is ambiguous, even one every client has."""
+    That(bazel_admit.verb_at(["--batch", "test"], bazel_admit.UNREAD)).equals(
+        bazel_admit.Ambiguous("--batch")
+    )
+    That(bazel_admit.verb_at(["--batch=1", "test"], bazel_admit.UNREAD)).equals(bazel_admit.At(1))
+    That(bazel_admit.verb_at(["test"], bazel_admit.UNREAD)).equals(bazel_admit.At(0))
+
+
+def _pinned_workspace(root: Path) -> Path:
+    """Make `root` a bazel workspace: it holds a `MODULE.bazel`.
+
+    Returns:
+        `root`.
+
+    """
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "MODULE.bazel").write_text("", encoding="utf-8")
+    return root
+
+
+def test_the_pin_is_the_env_then_the_rc_files_then_the_first_line_of_the_version_file(
+    tmp_path: Path,
+) -> None:
+    """Bazelisk 1.29.0's order: the environment, the root's .bazeliskrc, ~/.bazeliskrc, the file."""
+    pin = bazel_admit.pinned_version
+    root = _pinned_workspace(tmp_path / "ws")
+    instance(pin(root, {}), bazel_admit.Unpinned)
+    version_file = root / ".bazelversion"
+    version_file.write_text("9.3.3\nsecond line\n", encoding="utf-8")
+    That(pin(root, {})).equals(bazel_admit.Pinned("9.3.3"))
+    version_file.write_text("9.3.3 # the client\n", encoding="utf-8")
+    That(pin(root, {})).equals(bazel_admit.Pinned("9.3.3 # the client"))
+    version_file.write_text("9.3.0\r\n", encoding="utf-8")
+    That(pin(root, {})).equals(bazel_admit.Pinned("9.3.0"))
+    rc = root / ".bazeliskrc"
+    rc.write_text(
+        "# USE_BAZEL_VERSION=1.0.0\nOTHER=x\nUSE_BAZEL_VERSION = 8.7.0\n", encoding="utf-8"
+    )
+    That(pin(root, {})).equals(bazel_admit.Pinned("8.7.0"))
+    env = {bazel_admit.VERSION_ENV: "9.3.3"}
+    That(pin(root, env)).equals(bazel_admit.Pinned("9.3.3"))
+    version_file.write_text("\n", encoding="utf-8")
+    rc.unlink()
+    instance(pin(root, {}), bazel_admit.Unpinned)
+
+
+def test_the_pin_comes_from_a_home_bazeliskrc_after_the_workspace_one(tmp_path: Path) -> None:
+    """The root's .bazeliskrc beats the home one, and the home one beats .bazelversion."""
+    home = tmp_path / "home"
+    home.mkdir()
+    work = _pinned_workspace(tmp_path / "work")
+    (home / ".bazeliskrc").write_text("USE_BAZEL_VERSION=9.3.0\n", encoding="utf-8")
+    (work / ".bazelversion").write_text("8.7.0\n", encoding="utf-8")
+    env = {"HOME": str(home)}
+    That(bazel_admit.pinned_version(work, env)).equals(bazel_admit.Pinned("9.3.0"))
+    (work / ".bazeliskrc").write_text("USE_BAZEL_VERSION=9.3.3\n", encoding="utf-8")
+    That(bazel_admit.pinned_version(work, env)).equals(bazel_admit.Pinned("9.3.3"))
+
+
+def test_the_pin_is_read_at_the_workspace_root_from_a_subdirectory(tmp_path: Path) -> None:
+    """A command run from `root/a/b` reads the root's `.bazelversion`, not a nearer one."""
+    root = _pinned_workspace(tmp_path / "ws")
+    deep = root / "a" / "b"
+    deep.mkdir(parents=True)
+    (root / ".bazelversion").write_text("8.7.0\n", encoding="utf-8")
+    That(bazel_admit.pinned_version(deep, {})).equals(bazel_admit.Pinned("8.7.0"))
+    (root / "a" / ".bazelversion").write_text("9.3.3\n", encoding="utf-8")
+    That(bazel_admit.pinned_version(deep, {})).equals(bazel_admit.Pinned("8.7.0"))
+
+
+def test_each_workspace_marker_makes_a_root_and_a_file_below_the_root_is_not_read(
+    tmp_path: Path,
+) -> None:
+    """MODULE.bazel, REPO.bazel, WORKSPACE.bazel and WORKSPACE each mark the root's pin."""
+    for marker in bazel_admit.WORKSPACE_MARKERS:
+        root = tmp_path / marker
+        root.mkdir()
+        (root / marker).write_text("", encoding="utf-8")
+        (root / ".bazelversion").write_text("9.3.0\n", encoding="utf-8")
+        That(bazel_admit.pinned_version(root, {})).equals(bazel_admit.Pinned("9.3.0"))
+    bare = _pinned_workspace(tmp_path / "bare")
+    (bare / "sub").mkdir()
+    (bare / "sub" / ".bazelversion").write_text("9.3.0\n", encoding="utf-8")
+    instance(bazel_admit.pinned_version(bare / "sub", {}), bazel_admit.Unpinned)
+
+
+def test_a_command_run_from_a_subdirectory_is_read_with_the_pinned_clients_flags(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Admitting from `root/sub` reads root's `.bazelversion`: a 9.3 flag is light, not heavy."""
+    root = _pinned_workspace(tmp_path / "ws")
+    (root / ".bazelversion").write_text("9.3.3\n", encoding="utf-8")
+    sub = root / "sub"
+    sub.mkdir()
+    monkeypatch.chdir(sub)
+    tool = _budget(tmp_path)
+    run, err = _Exec(), io.StringIO()
+    args = [REAL, "--extra_classpath", "/x", "info"]
+    env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
+    That(bazel_admit.admit(args, env, run, err, _supports)).equals(0)
+    That(run.runs[0][0]).equals(args)
+    That(err.getvalue()).equals("")
+
+
+def _admit_under(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str) -> tuple[bool, str]:
+    """Admit `--extra_classpath /x info` in a workspace that pins `version`.
+
+    Returns:
+        what the command was run as (`hold` when gated) and what was said on stderr.
+
+    """
+    monkeypatch.chdir(tmp_path)
+    _pinned_workspace(tmp_path)
+    (tmp_path / ".bazelversion").write_text(f"{version}\n", encoding="utf-8")
+    tool = _budget(tmp_path)
+    env = {bazel_admit.MEMBUDGET_ENV: str(tool)}
+    run, err = _Exec(), io.StringIO()
+    args = [REAL, "--extra_classpath", "/x", "info"]
+    That(bazel_admit.admit(args, env, run, err, _supports)).equals(0)
+    return run.runs[0][0][1:2] == ["hold"], err.getvalue()
+
+
+def test_a_9_3_flag_is_light_under_9_3_and_heavy_under_8_7_and_under_an_unlisted_version(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The same command line gates by the pinned client: `info` is light only where it is read."""
+    gated, said = _admit_under(tmp_path, monkeypatch, "9.3.3")
+    holds(not gated)
+    That(said).equals("")
+    gated, said = _admit_under(tmp_path, monkeypatch, "8.7.0")
+    holds(gated)
+    Having(said).contains("--extra_classpath is not a startup flag of bazel 8.7.0")
+    gated, said = _admit_under(tmp_path, monkeypatch, "9.9.9")
+    holds(gated)
+    Having(said).contains("bazel 9.9.9's startup flags have not been read")
 
 
 def test_only_heavy_verbs_have_a_memory_estimate() -> None:
@@ -501,7 +685,9 @@ def test_a_refused_endpoint_turns_the_cache_and_the_upload_off_right_after_the_v
 ) -> None:
     """The flags go after the verb, so a later caller flag wins; the note names the endpoint."""
     inner = _workspace(tmp_path)
-    args, note = bazel_admit.degrade(["test", "//hooks:t", "--jobs=2"], inner, _down)
+    args, note = bazel_admit.degrade(
+        ["test", "//hooks:t", "--jobs=2"], inner, bazel_admit.READ_8, _down
+    )
     That(args).equals(["test", *bazel_admit.OFF_FLAGS, "//hooks:t", "--jobs=2"])
     note = present(note)
     Having(note).contains(f"svc.example:{PORT} refuses connections")
@@ -512,7 +698,9 @@ def test_the_off_flags_go_after_the_verb_when_a_startup_value_repeats_its_name(
 ) -> None:
     """W3039: an option's value equal to the verb's name must not move the insertion point."""
     inner = _workspace(tmp_path)
-    args, note = bazel_admit.degrade(["--output_base", "test", "test", "//t"], inner, _down)
+    args, note = bazel_admit.degrade(
+        ["--output_base", "test", "test", "//t"], inner, bazel_admit.READ_8, _down
+    )
     That(args).equals(["--output_base", "test", "test", *bazel_admit.OFF_FLAGS, "//t"])
     present(note)
 
@@ -520,7 +708,7 @@ def test_the_off_flags_go_after_the_verb_when_a_startup_value_repeats_its_name(
 def test_an_endpoint_that_accepts_changes_nothing(tmp_path: Path) -> None:
     """The control: with the service up the cache and the stream stay on, no flag is added."""
     inner = _workspace(tmp_path)
-    That(bazel_admit.degrade(["test", "//hooks:t"], inner, _up)).equals(
+    That(bazel_admit.degrade(["test", "//hooks:t"], inner, bazel_admit.READ_8, _up)).equals(
         (["test", "//hooks:t"], None)
     )
 
@@ -528,11 +716,15 @@ def test_an_endpoint_that_accepts_changes_nothing(tmp_path: Path) -> None:
 def test_a_light_verb_or_a_workspace_without_an_endpoint_is_never_probed(tmp_path: Path) -> None:
     """`info` does not use the services, and no named endpoint means nothing to probe."""
     inner = _workspace(tmp_path)
-    That(bazel_admit.degrade(["info"], inner, _never_asked)).equals((["info"], None))
+    That(bazel_admit.degrade(["info"], inner, bazel_admit.READ_8, _never_asked)).equals(
+        (["info"], None)
+    )
     plain = tmp_path / "plain"
     plain.mkdir()
     (plain / ".bazelrc").write_text("build --jobs=2\n", encoding="utf-8")
-    That(bazel_admit.degrade(["build"], plain, _never_asked)).equals((["build"], None))
+    That(bazel_admit.degrade(["build"], plain, bazel_admit.READ_8, _never_asked)).equals(
+        (["build"], None)
+    )
 
 
 def test_can_connect_is_true_for_an_accepted_connection_and_false_for_a_socket_error(
