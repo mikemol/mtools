@@ -16,6 +16,7 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, holds, needed, present
 from mikemol.procrun.proc import capture
 
 from mikemol.mdstruct import cli, operands
@@ -52,7 +53,7 @@ def _git(root: Path, *args: str) -> None:
     done = capture(
         ["git", "-c", "user.name=decoy", "-c", "user.email=decoy@invalid", *args], cwd=root
     )
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
 
 
 def _isolate(monkeypatch: pytest.MonkeyPatch, ceiling: Path) -> None:
@@ -99,12 +100,12 @@ def test_a_directory_skips_a_registered_worktree_and_says_so_on_stderr(
 ) -> None:
     """Default: the document outside the worktree is read, the one inside is not."""
     code, out, err = _run(capsys, "spans", str(repo))
-    assert code == 0
-    assert _MAIN in out
-    assert _WT_ONLY not in out
-    assert _SKIP_ONE in err
-    assert "skipped 1 virtualenvs" in err
-    assert "refused 0 symlinks (not followed)" in err
+    That(code).equals(0)
+    Having(out).contains(_MAIN)
+    Having(out).lacks(_WT_ONLY)
+    Having(err).contains(_SKIP_ONE)
+    Having(err).contains("skipped 1 virtualenvs")
+    Having(err).contains("refused 0 symlinks (not followed)")
 
 
 def test_nothing_but_the_answer_reaches_stdout(
@@ -112,8 +113,8 @@ def test_nothing_but_the_answer_reaches_stdout(
 ) -> None:
     """The three count lines are stderr only, however many files were read."""
     _, out, _ = _run(capsys, "spans", str(repo))
-    assert "skipped" not in out
-    assert "refused" not in out
+    Having(out).lacks("skipped")
+    Having(out).lacks("refused")
 
 
 def test_include_worktrees_reads_the_worktree_and_reports_zero_skipped(
@@ -121,10 +122,10 @@ def test_include_worktrees_reads_the_worktree_and_reports_zero_skipped(
 ) -> None:
     """The switch reads the worktree's documents and the skip count is zero."""
     code, out, err = _run(capsys, "spans", str(repo), "--include-worktrees")
-    assert code == 0
-    assert _MAIN in out
-    assert _WT_ONLY in out
-    assert _SKIP_ZERO in err
+    That(code).equals(0)
+    Having(out).contains(_MAIN)
+    Having(out).contains(_WT_ONLY)
+    Having(err).contains(_SKIP_ZERO)
 
 
 def test_a_virtualenv_is_pruned_even_with_the_worktree_switch(
@@ -132,8 +133,8 @@ def test_a_virtualenv_is_pruned_even_with_the_worktree_switch(
 ) -> None:
     """A venv is not a worktree: its documents stay unread and it is counted."""
     _, out, err = _run(capsys, "spans", str(repo), "--include-worktrees")
-    assert _VENV_ONLY not in out
-    assert "skipped 2 virtualenvs" in err
+    Having(out).lacks(_VENV_ONLY)
+    Having(err).contains("skipped 2 virtualenvs")
 
 
 def test_a_file_operand_prints_no_count_lines(
@@ -141,9 +142,9 @@ def test_a_file_operand_prints_no_count_lines(
 ) -> None:
     """Existing single-file output is unchanged: nothing on stderr."""
     code, out, err = _run(capsys, "spans", str(repo / _MAIN))
-    assert code == 0
-    assert _MAIN in out
-    assert not err
+    That(code).equals(0)
+    Having(out).contains(_MAIN)
+    holds(not err)
 
 
 @pytest.mark.parametrize("mode", _READ_MODES)
@@ -152,8 +153,8 @@ def test_every_read_mode_accepts_a_directory(
 ) -> None:
     """Each read mode expands the directory instead of failing in pandoc."""
     _, _, err = _run(capsys, mode, str(repo))
-    assert _SKIP_ONE in err
-    assert "no such file" not in err
+    Having(err).contains(_SKIP_ONE)
+    Having(err).lacks("no such file")
 
 
 def test_grep_accepts_a_directory_and_keeps_its_pattern_slot(
@@ -161,9 +162,9 @@ def test_grep_accepts_a_directory_and_keeps_its_pattern_slot(
 ) -> None:
     """The first operand stays the pattern; the directory after it is expanded."""
     code, out, err = _run(capsys, "grep", "prose", str(repo))
-    assert code == 0
-    assert "Some prose." in out
-    assert _SKIP_ONE in err
+    That(code).equals(0)
+    Having(out).contains("Some prose.")
+    Having(err).contains(_SKIP_ONE)
 
 
 def test_grep_over_a_directory_is_zero_when_any_file_matched(
@@ -172,7 +173,7 @@ def test_grep_over_a_directory_is_zero_when_any_file_matched(
     """A file that lacks the term does not make the corpus verdict nonzero."""
     (repo / "other.md").write_text("# Other\n\nNothing here.\n", encoding="utf-8")
     code, _, _ = _run(capsys, "grep", "prose", str(repo))
-    assert code == 0
+    That(code).equals(0)
 
 
 def test_grep_over_a_directory_is_one_when_no_file_matched(
@@ -180,7 +181,7 @@ def test_grep_over_a_directory_is_one_when_no_file_matched(
 ) -> None:
     """No match anywhere keeps grep's own nonzero code."""
     code, _, _ = _run(capsys, "grep", "absent-term-xyz", str(repo))
-    assert code == 1
+    That(code).equals(1)
 
 
 def test_lint_over_a_directory_returns_the_worst_code(
@@ -189,9 +190,9 @@ def test_lint_over_a_directory_returns_the_worst_code(
     """One failing document makes the fold nonzero while the clean one still prints."""
     (repo / "wide.md").write_text(f"# Wide\n\n{'word ' * 60}\n", encoding="utf-8")
     code, out, _ = _run(capsys, "lint", str(repo), "--width", "40")
-    assert code == 1
-    assert "wide.md" in out
-    assert _MAIN in out
+    That(code).equals(1)
+    Having(out).contains("wide.md")
+    Having(out).contains(_MAIN)
 
 
 def test_a_missing_file_beside_a_directory_is_exit_two(
@@ -199,8 +200,8 @@ def test_a_missing_file_beside_a_directory_is_exit_two(
 ) -> None:
     """A file operand that does not exist is named, and the fold carries the 2."""
     code, _, err = _run(capsys, "spans", str(repo), str(repo / "gone.md"))
-    assert code == _REFUSED
-    assert "no such file" in err
+    That(code).equals(_REFUSED)
+    Having(err).contains("no such file")
 
 
 def test_an_empty_directory_reads_nothing_and_reports_zero_skipped(
@@ -212,9 +213,9 @@ def test_an_empty_directory_reads_nothing_and_reports_zero_skipped(
     empty.mkdir()
     _git(empty, "init", "-q")
     code, out, err = _run(capsys, "spans", str(empty))
-    assert code == 0
-    assert not out
-    assert _SKIP_ZERO in err
+    That(code).equals(0)
+    holds(not out)
+    Having(err).contains(_SKIP_ZERO)
 
 
 def test_git_unable_to_list_worktrees_refuses_with_exit_two(
@@ -226,9 +227,9 @@ def test_git_unable_to_list_worktrees_refuses_with_exit_two(
     plain.mkdir()
     (plain / _MAIN).write_text(_BODY, encoding="utf-8")
     code, out, err = _run(capsys, "spans", str(plain))
-    assert code == _REFUSED
-    assert not out
-    assert err.startswith("mdstruct: refused: git worktree list failed")
+    That(code).equals(_REFUSED)
+    holds(not out)
+    needed(err.startswith("mdstruct: refused: git worktree list failed"))
 
 
 @pytest.mark.parametrize("mode", ["replace-section", "append-section"])
@@ -237,9 +238,9 @@ def test_a_write_mode_refuses_a_directory(
 ) -> None:
     """A bounded write against many files is ambiguous: exit 2 with the exact text."""
     code, out, err = _run(capsys, mode, "Heading", str(repo), "--body-file", "-")
-    assert code == _REFUSED
-    assert not out
-    assert err == (
+    That(code).equals(_REFUSED)
+    holds(not out)
+    That(err).equals(
         f"mdstruct: {mode} writes one document; {repo} is a directory. "
         "A bounded write against many files is ambiguous. Name the file.\n"
     )
@@ -251,16 +252,16 @@ def test_a_write_mode_does_not_take_the_worktree_switch(
 ) -> None:
     """The flag is owned by the directory-capable modes; a writer refuses it as unknown."""
     code, _, err = _run(capsys, mode, "Heading", str(repo), "--include-worktrees")
-    assert code == _REFUSED
-    assert f"mdstruct: {mode} does not take --include-worktrees" in err
+    That(code).equals(_REFUSED)
+    Having(err).contains(f"mdstruct: {mode} does not take --include-worktrees")
 
 
 def test_resolve_reports_the_counts_only_for_a_directory(repo: Path) -> None:
     """The resolution carries the files and the three lines, and no refusal."""
     got = operands.resolve([str(repo)], include_worktrees=False)
-    assert got.refusal is None
-    assert str(repo / _MAIN) in got.files
-    assert got.notes == (
+    That(got.refusal).is_same(None)
+    Having(got.files).contains(str(repo / _MAIN))
+    That(got.notes).equals(
         "skipped 1 registered worktrees\nskipped 1 virtualenvs\n"
         "skipped 0 excluded directories\nrefused 0 symlinks (not followed)\n"
     )
@@ -270,8 +271,8 @@ def test_resolve_passes_a_file_through_with_no_notes(repo: Path) -> None:
     """A file operand is untouched and says nothing."""
     named = str(repo / _MAIN)
     got = operands.resolve([named], include_worktrees=False)
-    assert got.files == [named]
-    assert not got.notes
+    That(got.files).equals([named])
+    holds(not got.notes)
 
 
 def test_resolve_turns_the_siblings_refusal_into_a_message(
@@ -282,15 +283,15 @@ def test_resolve_turns_the_siblings_refusal_into_a_message(
     plain = tmp_path / "plain"
     plain.mkdir()
     got = operands.resolve([str(plain)], include_worktrees=False)
-    assert got.files == []
-    assert got.refusal is not None
-    assert got.refusal.startswith("mdstruct: refused: ")
+    That(got.files).equals([])
+    holds(got.refusal is not None)
+    needed((got.refusal or "").startswith("mdstruct: refused: "))
 
 
 def test_has_directory_tells_a_directory_from_a_file(repo: Path) -> None:
     """True for a directory operand, false for a file or a missing name."""
-    assert operands.has_directory([str(repo / _MAIN), str(repo)])
-    assert not operands.has_directory([str(repo / _MAIN), str(repo / "gone.md")])
+    needed(operands.has_directory([str(repo / _MAIN), str(repo)]))
+    holds(not operands.has_directory([str(repo / _MAIN), str(repo / "gone.md")]))
 
 
 _GEN = "generated_doc.md"
@@ -311,11 +312,11 @@ def test_exclude_prunes_a_named_directory_and_counts_it(
     """Red on HEAD by a missing name: `--exclude` is refused as a flag no mode takes."""
     _generated(repo, "build", "builder")
     code, out, err = _run(capsys, "spans", str(repo), "--exclude", "build")
-    assert code == 0
-    assert _MAIN in out
-    assert str(repo / "build" / _GEN) not in out
-    assert str(repo / "builder" / _GEN) in out
-    assert _EXCLUDED_ONE in err
+    That(code).equals(0)
+    Having(out).contains(_MAIN)
+    Having(out).lacks(str(repo / "build" / _GEN))
+    Having(out).contains(str(repo / "builder" / _GEN))
+    Having(err).contains(_EXCLUDED_ONE)
 
 
 def test_without_exclude_nothing_is_pruned_and_the_count_is_zero(
@@ -324,8 +325,8 @@ def test_without_exclude_nothing_is_pruned_and_the_count_is_zero(
     """No default list: a `build` directory is read, and the zero is printed."""
     _generated(repo, "build")
     _, out, err = _run(capsys, "spans", str(repo))
-    assert str(repo / "build" / _GEN) in out
-    assert _EXCLUDED_ZERO in err
+    Having(out).contains(str(repo / "build" / _GEN))
+    Having(err).contains(_EXCLUDED_ZERO)
 
 
 def test_exclude_is_repeatable_takes_a_glob_and_binds_both_spellings(
@@ -334,11 +335,11 @@ def test_exclude_is_repeatable_takes_a_glob_and_binds_both_spellings(
     """Two entries, one spaced and one with `=`, prune `build` and `bazel-bin` (by glob)."""
     _generated(repo, "build", "bazel-bin", "src")
     code, out, err = _run(capsys, "spans", str(repo), "--exclude", "build", "--exclude=bazel-*")
-    assert code == 0
-    assert str(repo / "build" / _GEN) not in out
-    assert str(repo / "bazel-bin" / _GEN) not in out
-    assert str(repo / "src" / _GEN) in out
-    assert _EXCLUDED_TWO in err
+    That(code).equals(0)
+    Having(out).lacks(str(repo / "build" / _GEN))
+    Having(out).lacks(str(repo / "bazel-bin" / _GEN))
+    Having(out).contains(str(repo / "src" / _GEN))
+    Having(err).contains(_EXCLUDED_TWO)
 
 
 def test_exclude_counts_apply_to_every_read_mode_and_grep(
@@ -347,9 +348,9 @@ def test_exclude_counts_apply_to_every_read_mode_and_grep(
     """`grep` keeps its pattern slot and honours the flag the same way."""
     _generated(repo, "build")
     code, out, err = _run(capsys, "grep", "prose", str(repo), "--exclude", "build")
-    assert code == 0
-    assert str(repo / "build" / _GEN) not in out
-    assert _EXCLUDED_ONE in err
+    That(code).equals(0)
+    Having(out).lacks(str(repo / "build" / _GEN))
+    Having(err).contains(_EXCLUDED_ONE)
 
 
 @pytest.mark.parametrize("entry", ["", "a/b"])
@@ -358,16 +359,16 @@ def test_a_bad_exclude_entry_is_refused_by_name(
 ) -> None:
     """An empty or path-shaped entry is exit 2 and the refusal quotes the entry."""
     code, out, err = _run(capsys, "spans", str(repo), "--exclude", entry)
-    assert code == _REFUSED
-    assert not out
-    assert err.startswith(f"mdstruct: refused: exclude {entry!r} must be a non-empty")
+    That(code).equals(_REFUSED)
+    holds(not out)
+    needed(err.startswith(f"mdstruct: refused: exclude {entry!r} must be a non-empty"))
 
 
 def test_a_write_mode_does_not_take_exclude(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """The flag belongs to the directory-capable modes; a writer refuses it as unknown."""
     code, _, err = _run(capsys, "replace-section", "Heading", str(repo), "--exclude", "build")
-    assert code == _REFUSED
-    assert "mdstruct: replace-section does not take --exclude" in err
+    That(code).equals(_REFUSED)
+    Having(err).contains("mdstruct: replace-section does not take --exclude")
 
 
 def test_exclude_with_a_file_operand_prints_no_count_lines(
@@ -375,17 +376,17 @@ def test_exclude_with_a_file_operand_prints_no_count_lines(
 ) -> None:
     """Only a directory operand reports counts, whether or not the flag was given."""
     code, _, err = _run(capsys, "spans", str(repo / _MAIN), "--exclude", "build")
-    assert code == 0
-    assert not err
+    That(code).equals(0)
+    holds(not err)
 
 
 def test_resolve_counts_the_excluded_directories_and_drops_their_files(repo: Path) -> None:
     """`exclude=` reaches the sibling walk and its count lands on the notes."""
     _generated(repo, "build")
     got = operands.resolve([str(repo)], include_worktrees=False, exclude=["build"])
-    assert str(repo / "build" / _GEN) not in got.files
-    assert str(repo / _MAIN) in got.files
-    assert _EXCLUDED_ONE in got.notes
+    Having(got.files).lacks(str(repo / "build" / _GEN))
+    Having(got.files).contains(str(repo / _MAIN))
+    Having(got.notes).contains(_EXCLUDED_ONE)
 
 
 def test_resolve_with_an_empty_exclude_changes_nothing(repo: Path) -> None:
@@ -393,20 +394,20 @@ def test_resolve_with_an_empty_exclude_changes_nothing(repo: Path) -> None:
     _generated(repo, "build")
     plain = operands.resolve([str(repo)], include_worktrees=False)
     empty = operands.resolve([str(repo)], include_worktrees=False, exclude=[])
-    assert empty == plain
-    assert str(repo / "build" / _GEN) in empty.files
-    assert _EXCLUDED_ZERO in empty.notes
+    That(empty).equals(plain)
+    Having(empty.files).contains(str(repo / "build" / _GEN))
+    Having(empty.notes).contains(_EXCLUDED_ZERO)
 
 
 def test_resolve_refuses_a_bad_exclude_entry_by_name(repo: Path) -> None:
     """A path-shaped entry yields the refusal text naming it, and no files."""
     got = operands.resolve([str(repo)], include_worktrees=False, exclude=["x/y"])
-    assert got.files == []
-    assert got.refusal is not None
-    assert "'x/y'" in got.refusal
+    That(got.files).equals([])
+    holds(got.refusal is not None)
+    Having(got.refusal or "").contains("'x/y'")
 
 
 def test_write_refusal_is_none_for_a_file(repo: Path) -> None:
     """Only a directory is refused."""
-    assert operands.write_refusal("replace-section", repo / _MAIN) is None
-    assert operands.write_refusal("replace-section", repo) is not None
+    That(operands.write_refusal("replace-section", repo / _MAIN)).is_same(None)
+    present(operands.write_refusal("replace-section", repo))

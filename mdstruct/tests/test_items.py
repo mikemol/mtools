@@ -17,6 +17,7 @@ import re
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import Having, That, needed
 
 from mikemol.mdstruct import cli, items
 
@@ -60,9 +61,9 @@ def test_items_are_structural_and_a_fenced_marker_is_not_one(doc: Path) -> None:
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     found = items.items(doc)
-    assert len(found) == _EXPECTED_ITEMS
-    assert all("not an item" not in row.text for row in found)
-    assert found[-1].text == "after the fence"
+    That(len(found)).equals(_EXPECTED_ITEMS)
+    needed(all("not an item" not in row.text for row in found))
+    That(found[-1].text).equals("after the fence")
 
 
 def test_lines_are_recovered_by_a_forward_cursor(doc: Path) -> None:
@@ -73,7 +74,8 @@ def test_lines_are_recovered_by_a_forward_cursor(doc: Path) -> None:
     first line's rendering is a PREFIX of the whole; equality would leave it `?`.
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
-    assert [row.line for row in items.items(doc)] == _EXPECTED_LINES
+    lines: list[int | None] = [row.line for row in items.items(doc)]
+    That(lines).equals(list(_EXPECTED_LINES))
 
 
 def test_depth_is_the_trees_not_the_indentation(doc: Path) -> None:
@@ -84,7 +86,7 @@ def test_depth_is_the_trees_not_the_indentation(doc: Path) -> None:
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     depths = [row.depth for row in items.items(doc)]
-    assert depths == [0, 0, 1, 1, 0, 0, 0, 0, 0]
+    That(depths).equals([0, 0, 1, 1, 0, 0, 0, 0, 0])
 
 
 def test_link_targets_are_structural_and_wiki_targets_are_lexical(doc: Path) -> None:
@@ -95,11 +97,11 @@ def test_link_targets_are_structural_and_wiki_targets_are_lexical(doc: Path) -> 
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     by_line = {row.line: row.targets for row in items.items(doc)}
-    assert by_line[3] == ("links/604917",)
-    assert by_line[5] == ("wiki-page", "other")
-    assert by_line[6] == ("x.md", "y.md")
-    assert by_line[12] == ("z.md",)
-    assert by_line[4] == ()
+    That(by_line[3]).equals(("links/604917",))
+    That(by_line[5]).equals(("wiki-page", "other"))
+    That(by_line[6]).equals(("x.md", "y.md"))
+    That(by_line[12]).equals(("z.md",))
+    That(by_line[4]).equals(())
 
 
 def test_the_wiki_regex_is_live(monkeypatch: pytest.MonkeyPatch, doc: Path) -> None:
@@ -111,10 +113,10 @@ def test_the_wiki_regex_is_live(monkeypatch: pytest.MonkeyPatch, doc: Path) -> N
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     live = {row.line: row.targets for row in items.items(doc)}[5]
-    assert live == ("wiki-page", "other"), "control: the regex must fire before it is planted"
+    That(live).equals(("wiki-page", "other"), "control: the regex must fire before it is planted")
     monkeypatch.setattr(items, "_WIKI_RE", re.compile(r"(?!x)x"))
     planted = {row.line: row.targets for row in items.items(doc)}[5]
-    assert planted == (), "the planted regex still found targets — the arm reads something else"
+    That(planted).equals((), "the planted regex still found targets — the arm reads something else")
 
 
 def test_the_cli_prints_rows_and_the_three_count_denominator(
@@ -127,11 +129,11 @@ def test_the_cli_prints_rows_and_the_three_count_denominator(
     `wiki-page`, `other` = 6.
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
-    assert cli.main(["mdstruct", "items", str(doc)]) == 0
+    That(cli.main(["mdstruct", "items", str(doc)])).equals(0)
     out = capsys.readouterr().out.splitlines()
-    assert len(out) == _EXPECTED_ITEMS + _DENOMINATOR_LINES
-    assert out[0].startswith("  L   3  depth 0  'reuse search [19]'  → links/604917")
-    assert out[-1].strip() == (
+    That(len(out)).equals(_EXPECTED_ITEMS + _DENOMINATOR_LINES)
+    needed(out[0].startswith("  L   3  depth 0  'reuse search [19]'  → links/604917"))
+    That(out[-1].strip()).equals(
         f"{_EXPECTED_ITEMS} item(s), {_EXPECTED_LINKED} with link(s), "
         f"{_EXPECTED_DISTINCT} distinct target(s) in {doc}"
     )
@@ -140,10 +142,10 @@ def test_the_cli_prints_rows_and_the_three_count_denominator(
 def test_a_listless_document_says_so(doc: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """⚑ THE EMPTY CASE NAMES ITSELF, matching `spans` and `budget`."""
     doc.write_text("# Only prose\n\nno lists here\n", encoding="utf-8")
-    assert cli.main(["mdstruct", "items", str(doc)]) == 0
+    That(cli.main(["mdstruct", "items", str(doc)])).equals(0)
     out = capsys.readouterr().out
-    assert "carries no list items" in out
-    assert str(doc) in out
+    Having(out).contains("carries no list items")
+    Having(out).contains(str(doc))
 
 
 # ⚑ ITEM TEXT AS TYPED. The item renderer and the document reader must agree on punctuation, or
@@ -161,4 +163,4 @@ def test_an_items_text_is_shown_as_typed_and_its_line_recovered(doc: Path) -> No
     """The item's text keeps `'`, `--` and `...`, and its line is still recovered."""
     doc.write_text(_TYPED_FIXTURE, encoding="utf-8")
     found = [(item.line, item.text) for item in items.items(doc)]
-    assert found == [(_TYPED_LINE, "the item's text -- as typed...")]
+    That(found).equals([(_TYPED_LINE, "the item's text -- as typed...")])

@@ -17,6 +17,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from mikemol.expect import That, holds, needed
 
 from mikemol.mdstruct import roundtrip
 
@@ -30,9 +31,9 @@ def test_convergence_reports_the_whole_sequence(doc: Path) -> None:
     """Check the per-round deltas are returned, not only the verdict."""
     doc.write_text("# H\n\nsome text\n", encoding="utf-8")
     result = roundtrip.fixpoint(doc)
-    assert result.deltas, "no per-round deltas were reported"
-    assert result.converged
-    assert result.deltas[-1] == 0, "converged without a zero delta"
+    holds(bool(result.deltas), "no per-round deltas were reported")
+    needed(result.converged)
+    That(result.deltas[-1]).equals(0, "converged without a zero delta")
 
 
 def test_the_converged_text_is_returned(doc: Path) -> None:
@@ -44,4 +45,4 @@ def test_the_converged_text_is_returned(doc: Path) -> None:
     # empty one is the only falsey value it can hold. `compare-to-empty-string` found it by
     # objecting to the second spelling, and the finding is real: a duplicated assertion looks like
     # two properties and measures one, so a reader trusts a coverage this arm does not have.
-    assert result.text, "the converged text was discarded"
+    needed(result.text, "the converged text was discarded")

@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from mikemol.expect import Having, That, holds, instance, needed
 from mikemol.procrun.proc import capture
 
 from mikemol.mdstruct import cli as _cli_module
@@ -127,15 +128,16 @@ def test_rows_scoped_to_one_table_returns_only_that_tables_rows(doc: Path) -> No
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     result = _run(doc, "--table", "1")
-    assert result.returncode == 0, f"a valid table index was refused: {result.stderr!r}"
+    That(result.returncode).equals(0, f"a valid table index was refused: {result.stderr!r}")
     body = [ln for ln in result.stdout.splitlines() if ln.startswith("  table ")]
-    assert len(body) == _TABLE_ONE_ROWS, (
-        f"--table 1 returned {len(body)} row(s), expected {_TABLE_ONE_ROWS}: {body}"
+    That(len(body)).equals(
+        _TABLE_ONE_ROWS,
+        (f"--table 1 returned {len(body)} row(s), expected {_TABLE_ONE_ROWS}: {body}"),
     )
     # ⚑ NAMED, NOT COUNTED. Two populations of two can differ entirely, and the failure this arm
     # exists for returns THREE rows spanning both tables — a count alone would catch that, but a
     # future off-by-one selecting table 0 twice would not.
-    assert all("table 1" in ln for ln in body), f"a row from another table appeared: {body}"
+    needed(all("table 1" in ln for ln in body), f"a row from another table appeared: {body}")
 
 
 def test_an_impossible_table_index_refuses_rather_than_returning_everything(doc: Path) -> None:
@@ -151,12 +153,15 @@ def test_an_impossible_table_index_refuses_rather_than_returning_everything(doc:
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     result = _run(doc, "--table", _IMPOSSIBLE)
-    assert result.returncode == _REFUSED, (
-        f"an impossible table index returned rc={result.returncode} with "
-        f"{len(result.stdout.splitlines())} line(s) of output — it must refuse"
+    That(result.returncode).equals(
+        _REFUSED,
+        (
+            f"an impossible table index returned rc={result.returncode} with "
+            f"{len(result.stdout.splitlines())} line(s) of output — it must refuse"
+        ),
     )
-    assert _IMPOSSIBLE in result.stderr, (
-        f"the refusal must name the index it rejected; stderr was {result.stderr!r}"
+    Having(result.stderr).contains(
+        _IMPOSSIBLE, (f"the refusal must name the index it rejected; stderr was {result.stderr!r}")
     )
 
 
@@ -169,8 +174,8 @@ def test_an_unparseable_table_index_refuses(doc: Path) -> None:
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     result = _run(doc, "--table", "two")
-    assert result.returncode == _REFUSED, (
-        f"an unparseable table index returned rc={result.returncode}; it must refuse"
+    That(result.returncode).equals(
+        _REFUSED, (f"an unparseable table index returned rc={result.returncode}; it must refuse")
     )
 
 
@@ -237,9 +242,12 @@ def test_the_usage_text_names_every_registered_mode() -> None:
     refusal = capture([sys.executable, "-m", "mikemol.mdstruct.cli", "nosuchmode", "x.md"])
     declared = refusal.stderr.split("known modes are", 1)[-1].strip().rstrip(".")
     dispatchable = {m.strip() for m in declared.split(",") if m.strip()}
-    assert dispatchable, (
-        f"the refusal named no modes — this arm cannot measure drift without its denominator; "
-        f"stderr was {refusal.stderr!r}"
+    dispatchable = needed(
+        dispatchable,
+        (
+            f"the refusal named no modes — this arm cannot measure drift without its denominator; "
+            f"stderr was {refusal.stderr!r}"
+        ),
     )
     # ⚑ NARROWED AT THE BOUNDARY, NOT SUPPRESSED. `re.findall` is typed `list[Any]`, so every set
     # operation below would leak an `Any` through this repository's `disallow_any_expr` — and an
@@ -255,15 +263,21 @@ def test_the_usage_text_names_every_registered_mode() -> None:
     documented = {
         m.group(1) for m in re.finditer(r"^    mdstruct ([\w-]+) ", banner.stderr, re.MULTILINE)
     }
-    assert documented, (
-        f"the usage banner named no modes — with an empty set this arm's containment check is "
-        f"vacuously true in one direction; stderr was {banner.stderr!r}"
+    documented = needed(
+        documented,
+        (
+            f"the usage banner named no modes — with an empty set this arm's containment check is "
+            f"vacuously true in one direction; stderr was {banner.stderr!r}"
+        ),
     )
-    assert dispatchable == documented, (
-        f"the two surfaces disagree. dispatchable but undocumented: "
-        f"{sorted(dispatchable - documented)} — a reader concludes these do not exist. "
-        f"documented but not dispatchable: {sorted(documented - dispatchable)} — a reader runs "
-        f"these and is refused by the tool that advertised them."
+    That(dispatchable).equals(
+        documented,
+        (
+            f"the two surfaces disagree. dispatchable but undocumented: "
+            f"{sorted(dispatchable - documented)} — a reader concludes these do not exist. "
+            f"documented but not dispatchable: {sorted(documented - dispatchable)} — a reader runs "
+            f"these and is refused by the tool that advertised them."
+        ),
     )
 
 
@@ -288,13 +302,19 @@ def test_an_operand_after_the_terminator_reaches_the_mode(doc: Path) -> None:
     """
     doc.write_text("# Top\n\n-caveat appears here\n", encoding="utf-8")
     result = _run(doc, "-caveat", mode="grep", terminator=True)
-    assert result.returncode == 0, (
-        f"a dash-leading needle after `--` did not reach the searcher; rc={result.returncode}, "
-        f"stderr={result.stderr!r}"
+    That(result.returncode).equals(
+        0,
+        (
+            f"a dash-leading needle after `--` did not reach the searcher; rc={result.returncode}, "
+            f"stderr={result.stderr!r}"
+        ),
     )
-    assert "-caveat" in result.stdout, (
-        f"the match was not reported, so the needle reached the searcher as something else; "
-        f"stdout was {result.stdout!r}"
+    Having(result.stdout).contains(
+        "-caveat",
+        (
+            f"the match was not reported, so the needle reached the searcher as something else; "
+            f"stdout was {result.stdout!r}"
+        ),
     )
 
 
@@ -313,12 +333,16 @@ def test_a_flag_the_mode_does_not_own_is_refused(doc: Path) -> None:
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     result = _run(doc, mode="spans", extra=["--width", "80"])
-    assert result.returncode == _REFUSED, (
-        f"`spans --width` returned rc={result.returncode} — a mode that does not read a flag must "
-        f"refuse it, not ignore it"
+    That(result.returncode).equals(
+        _REFUSED,
+        (
+            f"`spans --width` returned rc={result.returncode} — a mode that does not read a flag "
+            "must "
+            f"refuse it, not ignore it"
+        ),
     )
-    assert "--width" in result.stderr, (
-        f"the refusal must name the flag it rejected; stderr was {result.stderr!r}"
+    Having(result.stderr).contains(
+        "--width", (f"the refusal must name the flag it rejected; stderr was {result.stderr!r}")
     )
 
 
@@ -334,12 +358,20 @@ def test_the_owning_mode_still_accepts_its_own_flag(doc: Path) -> None:
     doc.write_text(_FIXTURE, encoding="utf-8")
     spaced = _run(doc, mode="lint", extra=["--width", "200"])
     equals = _run(doc, mode="lint", extra=["--width=200"])
-    assert spaced.returncode != _REFUSED, (
-        f"`lint --width 200` was refused by the mode that owns the flag; stderr={spaced.stderr!r}"
+    That(spaced.returncode).not_equals(
+        _REFUSED,
+        (
+            "`lint --width 200` was refused by the mode that owns the flag; "
+            f"stderr={spaced.stderr!r}"
+        ),
     )
-    assert equals.returncode != _REFUSED, (
-        f"`lint --width=200` was refused — the `=` spelling binds in `_flag`, so refusing it here "
-        f"rejects a form the tool accepts; stderr={equals.stderr!r}"
+    That(equals.returncode).not_equals(
+        _REFUSED,
+        (
+            "`lint --width=200` was refused — the `=` spelling binds in `_flag`, so refusing it "
+            "here "
+            f"rejects a form the tool accepts; stderr={equals.stderr!r}"
+        ),
     )
 
 
@@ -469,9 +501,13 @@ def test_every_mode_declares_exactly_the_flags_its_code_reads() -> None:
     registry = _dict_literal(tree, "_MODES", consts)
     funcs = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
 
-    assert registry, (
-        "no mode registry parsed — every comparison below would be vacuously true over an empty "
-        "population, which is the shape this gate exists to catch one level down"
+    registry = needed(
+        registry,
+        (
+            "no mode registry parsed — every comparison below would be vacuously true over an "
+            "empty "
+            "population, which is the shape this gate exists to catch one level down"
+        ),
     )
     universal: set[str] = set()
     for node in tree.body:
@@ -479,9 +515,12 @@ def test_every_mode_declares_exactly_the_flags_its_code_reads() -> None:
             isinstance(t, ast.Name) and t.id == "_GLOBAL_OPTS" for t in node.targets
         ):
             universal = _string_literals(node.value)
-    assert universal, (
-        "the universal option set parsed empty — a future global option would then read as "
-        "per-mode drift in every mode at once, which is a false report, not a missed one"
+    universal = needed(
+        universal,
+        (
+            "the universal option set parsed empty — a future global option would then read as "
+            "per-mode drift in every mode at once, which is a false report, not a missed one"
+        ),
     )
 
     declared = {mode: _string_literals(node) for mode, node in declared_nodes.items()}
@@ -494,11 +533,16 @@ def test_every_mode_declares_exactly_the_flags_its_code_reads() -> None:
         if owns != reads:
             drift[mode] = (sorted(owns - reads), sorted(reads - owns))
 
-    assert not drift, (
-        f"declaration and implementation disagree. per mode, (declared-but-unread, "
-        f"read-but-undeclared): {drift} — a declared flag the code never reads is a promise the "
-        f"refusal still honours, so a caller passes it and NOTHING HAPPENS; a read flag that is "
-        f"undeclared is REFUSED by the very check that should admit it."
+    holds(
+        not drift,
+        (
+            f"declaration and implementation disagree. per mode, (declared-but-unread, "
+            f"read-but-undeclared): {drift} — a declared flag the code never reads is a promise "
+            "the "
+            "refusal still honours, so a caller passes it and NOTHING HAPPENS; a read flag that "
+            "is "
+            f"undeclared is REFUSED by the very check that should admit it."
+        ),
     )
 
 
@@ -539,16 +583,23 @@ def test_an_unscoped_classify_discloses_that_it_read_every_table(doc: Path) -> N
     """
     doc.write_text(_MULTI_TABLE, encoding="utf-8")
     result = _run(doc, mode="classify")
-    assert result.returncode == 0, (
-        f"classify refused a document that declares states: {result.stderr!r}"
+    That(result.returncode).equals(
+        0, (f"classify refused a document that declares states: {result.stderr!r}")
     )
-    assert "ALL 3 table(s)" in result.stdout, (
-        f"the unscoped read did not disclose how many tables it pooled, so its unclassified "
-        f"count reads as a fact about the document; stdout was {result.stdout!r}"
+    Having(result.stdout).contains(
+        "ALL 3 table(s)",
+        (
+            f"the unscoped read did not disclose how many tables it pooled, so its unclassified "
+            f"count reads as a fact about the document; stdout was {result.stdout!r}"
+        ),
     )
-    assert "--table" in result.stdout, (
-        f"the disclosure does not name the route to scoping — a reader told the reading is wide "
-        f"and not how to narrow it is told half of something; stdout was {result.stdout!r}"
+    Having(result.stdout).contains(
+        "--table",
+        (
+            "the disclosure does not name the route to scoping — a reader told the reading is "
+            "wide "
+            f"and not how to narrow it is told half of something; stdout was {result.stdout!r}"
+        ),
     )
 
 
@@ -561,13 +612,21 @@ def test_a_scoped_classify_names_the_table_it_read(doc: Path) -> None:
     """
     doc.write_text(_MULTI_TABLE, encoding="utf-8")
     result = _run(doc, mode="classify", extra=["--table", "2"])
-    assert result.returncode == 0, f"a valid table index was refused: {result.stderr!r}"
-    assert "table 2" in result.stdout, (
-        f"the scoped read did not name the table it was confined to; stdout was {result.stdout!r}"
+    That(result.returncode).equals(0, f"a valid table index was refused: {result.stderr!r}")
+    Having(result.stdout).contains(
+        "table 2",
+        (
+            "the scoped read did not name the table it was confined to; stdout was "
+            f"{result.stdout!r}"
+        ),
     )
-    assert "ALL " not in result.stdout, (
-        f"the scoped read still announced a whole-document walk, so the disclosure does not track "
-        f"what was actually read; stdout was {result.stdout!r}"
+    Having(result.stdout).lacks(
+        "ALL ",
+        (
+            "the scoped read still announced a whole-document walk, so the disclosure does not "
+            "track "
+            f"what was actually read; stdout was {result.stdout!r}"
+        ),
     )
 
 
@@ -603,16 +662,27 @@ def test_a_registered_mode_answers_when_run_as_a_program(doc: Path, mode: str) -
     """
     doc.write_text(_FIXTURE, encoding="utf-8")
     result = _run(doc, mode=mode)
-    assert result.returncode == 0, (
-        f"`{mode}` refused a well-formed document: rc={result.returncode}, stderr={result.stderr!r}"
+    That(result.returncode).equals(
+        0,
+        (
+            f"`{mode}` refused a well-formed document: rc={result.returncode}, "
+            f"stderr={result.stderr!r}"
+        ),
     )
-    assert result.stdout.strip(), (
-        f"`{mode}` exited 0 and printed NOTHING — a mode that answers silently is "
-        f"indistinguishable from one that did not run"
+    needed(
+        result.stdout.strip(),
+        (
+            f"`{mode}` exited 0 and printed NOTHING — a mode that answers silently is "
+            f"indistinguishable from one that did not run"
+        ),
     )
-    assert str(doc) in result.stdout, (
-        f"`{mode}` printed no denominator naming the document it read; this tool's rule is that "
-        f"every mode prints one. stdout was {result.stdout!r}"
+    Having(result.stdout).contains(
+        str(doc),
+        (
+            f"`{mode}` printed no denominator naming the document it read; this tool's rule is "
+            "that "
+            f"every mode prints one. stdout was {result.stdout!r}"
+        ),
     )
 
 
@@ -638,29 +708,32 @@ def test_lint_reads_every_path_it_is_given_and_attributes_findings_to_each(
     second = doc.parent / "second.md"
     second.write_text("# B\n\n<div>\n", encoding="utf-8")
     alone = _run(first, mode="lint")
-    assert "MD013" in alone.stdout, f"control: first file alone reports no MD013: {alone.stdout!r}"
+    Having(alone.stdout).contains(
+        "MD013", f"control: first file alone reports no MD013: {alone.stdout!r}"
+    )
     result = _run(first, mode="lint", extra=[str(second)])
-    assert result.returncode == 1, f"rc={result.returncode}, stderr={result.stderr!r}"
+    That(result.returncode).equals(1, f"rc={result.returncode}, stderr={result.stderr!r}")
     lines = result.stdout.splitlines()
 
     def _at(needle: str) -> int:
         hits = [i for i, ln in enumerate(lines) if needle in ln]
-        assert hits, f"{needle!r} never appears in lint's output: {result.stdout!r}"
+        hits = needed(hits, f"{needle!r} never appears in lint's output: {result.stdout!r}")
         return hits[0]
 
     first_denominator = _at(str(first))
     second_denominator = _at(str(second))
-    assert first_denominator < second_denominator, "files reported out of the order given"
+    holds(first_denominator < second_denominator, "files reported out of the order given")
     # ⚑ ATTRIBUTION: MD013 (the wide line) precedes the first file's denominator; MD033 (the
     # inline HTML) sits between the two denominators — under the second file, not the first.
     md013_at = _at("MD013")
     md033_at = _at("MD033")
-    assert md013_at < first_denominator, "the first file's finding is not under the first file"
-    assert first_denominator < md033_at < second_denominator, (
-        "the second file's finding is not under the second file"
+    holds(md013_at < first_denominator, "the first file's finding is not under the first file")
+    holds(
+        first_denominator < md033_at < second_denominator,
+        ("the second file's finding is not under the second file"),
     )
-    assert "MD013" not in "\n".join(lines[first_denominator + 1 :]), (
-        "the first file's finding was repeated under the second"
+    Having("\n".join(lines[first_denominator + 1 :])).lacks(
+        "MD013", ("the first file's finding was repeated under the second")
     )
 
 
@@ -729,9 +802,9 @@ def _arity_from_call_sites(tree: ast.Module) -> dict[str, str]:
     # ⚑ POSITIVE CONTROL IN THE SAME FUNCTION AS THE NEGATIVE: the hooks vacuity floor refused
     # this helper for asserting `not both` with nothing truthy beside it — a walk that matched
     # no read at all would have passed. It was right.
-    assert found, "the walk found no flag read in cli.py — nothing below is measured"
+    found = needed(found, "the walk found no flag read in cli.py — nothing below is measured")
     both = sorted(k for k, v in found.items() if len(v) > 1)
-    assert not both, f"read BOTH as value and as switch in cli.py: {both}"
+    holds(not both, f"read BOTH as value and as switch in cli.py: {both}")
     return {k: next(iter(v)) for k, v in found.items()}
 
 
@@ -743,9 +816,9 @@ def _stated_arity(tree: ast.Module, consts: dict[str, str]) -> dict[str, str]:
 
     """
     out: dict[str, str] = {}
-    for flag, node in _dict_literal(tree, "_OPT_ARITY", consts).items():
-        assert isinstance(node, ast.Constant), f"_OPT_ARITY[{flag!r}] is not a literal"
-        assert isinstance(node.value, bool), f"_OPT_ARITY[{flag!r}] is not a bool"
+    for flag, raw in _dict_literal(tree, "_OPT_ARITY", consts).items():
+        node = instance(raw, ast.Constant, f"_OPT_ARITY[{flag!r}] is not a literal")
+        holds(isinstance(node.value, bool), f"_OPT_ARITY[{flag!r}] is not a bool")
         out[flag] = _VALUE if node.value else _SWITCH
     return out
 
@@ -766,25 +839,29 @@ def test_every_flag_has_a_stated_arity_that_matches_how_it_is_read() -> None:
     declared: set[str] = set()
     for node in _dict_literal(tree, "_MODE_OPTS", consts).values():
         declared |= {lit for lit in _string_literals(node) if lit.startswith("-")}
-    assert declared, "no _MODE_OPTS flags read from source — the reader failed, not the module"
+    declared = needed(
+        declared, "no _MODE_OPTS flags read from source — the reader failed, not the module"
+    )
     globals_ = {"-h", "--help"}
     stated = _stated_arity(tree, consts)
-    assert stated, "no _OPT_ARITY read from source — the reader failed, not the module"
-    assert (declared | globals_) - set(stated) == set(), (
-        f"declared but arity unstated: {sorted((declared | globals_) - set(stated))}"
+    stated = needed(stated, "no _OPT_ARITY read from source — the reader failed, not the module")
+    That((declared | globals_) - set(stated)).equals(
+        set(), (f"declared but arity unstated: {sorted((declared | globals_) - set(stated))}")
     )
-    assert set(stated) - (declared | globals_) == set(), (
-        f"arity stated for undeclared: {sorted(set(stated) - (declared | globals_))}"
+    That(set(stated) - (declared | globals_)).equals(
+        set(), (f"arity stated for undeclared: {sorted(set(stated) - (declared | globals_))}")
     )
     derived = _arity_from_call_sites(tree)
-    assert _VALUE in derived.values(), "walker found no `_flag(argv, …)` read — control failed"
-    assert _SWITCH in derived.values(), "walker found no `X in argv` read — control failed"
+    Having(derived.values()).contains(
+        _VALUE, "walker found no `_flag(argv, …)` read — control failed"
+    )
+    Having(derived.values()).contains(_SWITCH, "walker found no `X in argv` read — control failed")
     disagreements = {
         f: (stated[f], r) for f, r in derived.items() if f in stated and stated[f] != r
     }
-    assert not disagreements, f"_OPT_ARITY (stated, read): {disagreements}"
+    holds(not disagreements, f"_OPT_ARITY (stated, read): {disagreements}")
     unread = sorted(set(stated) - set(derived) - globals_)
-    assert not unread, f"stated in _OPT_ARITY but never read by cli.py: {unread}"
+    holds(not unread, f"stated in _OPT_ARITY but never read by cli.py: {unread}")
 
 
 def _old_parser(mode: str, rest: list[str]) -> tuple[bool, str | None]:
@@ -823,7 +900,7 @@ def _new_parser(mode: str, rest: list[str]) -> tuple[bool, str | None]:
     # ⚑ NARROWED AT THE EDGE: `Namespace` attributes are `Any`, and this suite's mypy refuses an
     # `Any` expression; asserting the shape here is the one place the untyped value is met.
     raw: object = getattr(ns, "operands", None)
-    assert isinstance(raw, list), f"argparse operands are {type(raw).__name__}, not a list"
+    raw = instance(raw, list, f"argparse operands are {type(raw).__name__}, not a list")
     ops: list[str] = [str(o) for o in raw]
     slot = 1 if mode in {"grep", "replace-section", "append-section"} else 0
     if len(ops) <= slot:
@@ -864,7 +941,10 @@ def test_both_parsers_agree_on_every_shape(mode: str, rest: list[str], note: str
     """
     old_ok, old_path = _old_parser(mode, rest)
     new_ok, new_path = _new_parser(mode, rest)
-    assert old_ok == new_ok, (
-        f"{note}: old={'accept' if old_ok else 'refuse'} new={'accept' if new_ok else 'refuse'}"
+    That(old_ok).equals(
+        new_ok,
+        (f"{note}: old={'accept' if old_ok else 'refuse'} new={'accept' if new_ok else 'refuse'}"),
     )
-    assert old_path == new_path, f"{note}: file slot differs — old={old_path!r} new={new_path!r}"
+    That(old_path).equals(
+        new_path, f"{note}: file slot differs — old={old_path!r} new={new_path!r}"
+    )
