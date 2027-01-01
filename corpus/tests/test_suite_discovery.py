@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
 from mikemol.procrun.proc import capture
 
 from mikemol.corpus import suite_discovery
@@ -39,9 +40,9 @@ def test_both_live_dispatch_idioms_are_admitted() -> None:
 
     ⚑ Requiring the flag alone or the body alone erases one of the other two: both measured live.
     """
-    assert suite_discovery.is_suite(_BODY + _MAIN_GUARD)
-    assert suite_discovery.is_suite(_BODY + _ARGV_GUARD)
-    assert suite_discovery.is_suite(_FLAG_IN_GUARD)
+    needed(suite_discovery.is_suite(_BODY + _MAIN_GUARD))
+    needed(suite_discovery.is_suite(_BODY + _ARGV_GUARD))
+    needed(suite_discovery.is_suite(_FLAG_IN_GUARD))
 
 
 def test_neither_half_alone_is_a_suite() -> None:
@@ -50,8 +51,8 @@ def test_neither_half_alone_is_a_suite() -> None:
     ⚑ The entry point alone admits every CLI in the tree; the body alone admits implementation
     halves that report SILENT while their cases pass under a parent.
     """
-    assert not suite_discovery.is_suite(_BODY)
-    assert not suite_discovery.is_suite(_PLAIN_CLI)
+    holds(not suite_discovery.is_suite(_BODY))
+    holds(not suite_discovery.is_suite(_PLAIN_CLI))
 
 
 def test_vendored_and_snapshot_subtrees_are_walked_past(tmp_path: Path) -> None:
@@ -59,7 +60,7 @@ def test_vendored_and_snapshot_subtrees_are_walked_past(tmp_path: Path) -> None:
     _write(tmp_path / "tools" / "real.py", _BODY + _MAIN_GUARD)
     for skipped in (".venv", ".edit-snapshots", "__pycache__"):
         _write(tmp_path / "tools" / skipped / "copy.py", _BODY + _MAIN_GUARD)
-    assert {label for label, _p in suite_discovery.discover(tmp_path)} == {"tools/real.py"}
+    That({label for label, _p in suite_discovery.discover(tmp_path)}).equals({"tools/real.py"})
 
 
 def test_roots_are_discovered_not_frozen(tmp_path: Path) -> None:
@@ -71,9 +72,9 @@ def test_roots_are_discovered_not_frozen(tmp_path: Path) -> None:
     for name in ("brand_new", "agda", ".hidden"):
         (tmp_path / name).mkdir()
     got = suite_discovery.roots(tmp_path)
-    assert "brand_new" in got
-    assert "agda" in got
-    assert ".hidden" not in got
+    Having(got).contains("brand_new")
+    Having(got).contains("agda")
+    Having(got).lacks(".hidden")
 
 
 def test_the_walk_finds_the_suites_a_tree_holds(tmp_path: Path) -> None:
@@ -86,7 +87,7 @@ def test_the_walk_finds_the_suites_a_tree_holds(tmp_path: Path) -> None:
     _write(tmp_path / "pkg" / "b.py", _FLAG_IN_GUARD)
     _write(tmp_path / "pkg" / "cli.py", _PLAIN_CLI)
     found = {label for label, _p in suite_discovery.discover(tmp_path)}
-    assert found == {"pkg/a_selftest.py", "pkg/b.py"}
+    That(found).equals({"pkg/a_selftest.py", "pkg/b.py"})
 
 
 def test_a_git_ignored_tree_is_not_walked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -98,11 +99,11 @@ def test_a_git_ignored_tree_is_not_walked(tmp_path: Path, monkeypatch: pytest.Mo
     for name in [name for name in os.environ if name.startswith("GIT_")]:
         monkeypatch.delenv(name)
     done = capture(["git", "init", "--quiet", str(tmp_path)])
-    assert done.returncode == 0, done.stderr
+    That(done.returncode).equals(0, done.stderr)
     _write(tmp_path / ".gitignore", "build/\n")
     _write(tmp_path / "build" / "lib" / "copy_selftest.py", _BODY + _MAIN_GUARD)
     _write(tmp_path / "src" / "real_selftest.py", _BODY + _MAIN_GUARD)
-    assert suite_discovery.roots(tmp_path) == ("src",)
-    assert {label for label, _p in suite_discovery.discover(tmp_path)} == {
-        "src/real_selftest.py",
-    }
+    That(suite_discovery.roots(tmp_path)).equals(("src",))
+    That({label for label, _p in suite_discovery.discover(tmp_path)}).equals(
+        {"src/real_selftest.py"}
+    )

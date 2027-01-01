@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from mikemol.expect import Having, That, holds, needed
 
 from mikemol.corpus import corpus
 
@@ -61,7 +62,7 @@ def test_the_root_has_no_default_anywhere() -> None:
     the venv's lib directory once installed, so its 173 importers would have censused
     site-packages with no error. Here, a walker called without a root refuses at the call.
     """
-    assert not hasattr(corpus, "ROOT")
+    holds(not hasattr(corpus, "ROOT"))
     for walker in (corpus.roots, corpus.py_files):
         with pytest.raises(TypeError, match="root"):
             cast("Callable[[], object]", walker)()
@@ -84,8 +85,8 @@ def test_an_unresolvable_root_raises_naming_the_request(
 
 def test_exclusion_matches_whole_components_never_substrings() -> None:
     """`rebuild/` and `buildtools/` stay in; `build/`, caches, venvs and bazel links are out."""
-    assert [keep for keep in _KEEP if corpus.excluded(Path(keep))] == []
-    assert [drop for drop in _DROP if not corpus.excluded(Path(drop))] == []
+    That([keep for keep in _KEEP if corpus.excluded(Path(keep))]).equals([])
+    That([drop for drop in _DROP if not corpus.excluded(Path(drop))]).equals([])
 
 
 def test_root_discovery_uses_the_walk_vocabulary_and_the_caller_skip(tmp_path: Path) -> None:
@@ -95,8 +96,8 @@ def test_root_discovery_uses_the_walk_vocabulary_and_the_caller_skip(tmp_path: P
     below it never sees its name. And `agda` is substrate's policy, passed as `skip`.
     """
     root = _tree(tmp_path)
-    assert corpus.roots(root=root, skip=("agda",)) == ("src", "tests")
-    assert "agda" in corpus.roots(root=root)
+    That(corpus.roots(root=root, skip=("agda",))).equals(("src", "tests"))
+    Having(corpus.roots(root=root)).contains("agda")
 
 
 def test_the_walk_of_a_real_tree_is_not_empty(
@@ -108,14 +109,14 @@ def test_the_walk_of_a_real_tree_is_not_empty(
     clean tree. The empty list passes sortedness vacuously, so this arm keeps the next two honest.
     """
     monkeypatch.chdir(tmp_path)
-    assert corpus.py_files(root=_tree(tmp_path), skip=("agda",))
+    needed(corpus.py_files(root=_tree(tmp_path), skip=("agda",)))
 
 
 def test_the_population_is_returned_sorted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """`py_files` hands its population back in sorted order, so a caller can cite it."""
     monkeypatch.chdir(tmp_path)
     got = corpus.py_files(root=_tree(tmp_path), skip=("agda",))
-    assert got == sorted(got)
+    That(got).equals(sorted(got))
 
 
 def test_the_walk_finds_real_sources_and_omits_generated_copies(
@@ -131,4 +132,4 @@ def test_the_walk_finds_real_sources_and_omits_generated_copies(
         Path(p).relative_to(tmp_path).as_posix()
         for p in corpus.py_files(root=_tree(tmp_path), skip=("agda",))
     }
-    assert got == {"src/pkg/mod.py", "src/pkg/other.py", "tests/test_x.py"}
+    That(got).equals({"src/pkg/mod.py", "src/pkg/other.py", "tests/test_x.py"})

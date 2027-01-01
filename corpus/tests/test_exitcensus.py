@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+from mikemol.expect import Having, That
+
 from mikemol.corpus import exitcensus
 
 if TYPE_CHECKING:
@@ -39,26 +41,26 @@ def test_constants_reads_plain_and_annotated_integer_assignments_only() -> None:
     """EXIT_ integers at module level are read; other names, strings and expressions are not."""
     source = "EXIT_A = 1\nEXIT_B: int = 2\nOTHER = 3\nEXIT_C = 'x'\nEXIT_D = 1 + 1\n"
     found = exitcensus.constants(source, "m.py")
-    assert [(c.name, c.value, c.line) for c in found] == [("EXIT_A", 1, 1), ("EXIT_B", 2, 2)]
+    That([(c.name, c.value, c.line) for c in found]).equals([("EXIT_A", 1, 1), ("EXIT_B", 2, 2)])
 
 
 def test_a_class_level_or_unparseable_source_yields_nothing() -> None:
     """Only module-level assignments count, and a file that does not parse is skipped."""
-    assert exitcensus.constants("class K:\n    EXIT_A = 1\n", "m.py") == []
-    assert exitcensus.constants("def (:\n", "m.py") == []
+    That(exitcensus.constants("class K:\n    EXIT_A = 1\n", "m.py")).equals([])
+    That(exitcensus.constants("def (:\n", "m.py")).equals([])
 
 
 def test_a_name_at_its_verdicts_value_is_ok_and_at_another_is_a_violation() -> None:
     """REFUSED at 3 is OK; REFUSED at 2 is a VIOLATION naming the right value."""
     ok = exitcensus.judge(exitcensus.Constant("m.py", 1, "EXIT_REFUSED", 3), _table())
     bad = exitcensus.judge(exitcensus.Constant("m.py", 1, "EXIT_REFUSED", 2), _table())
-    assert (ok.status, bad.status, bad.detail) == ("OK", "VIOLATION", "REFUSE is 3")
+    That((ok.status, bad.status, bad.detail)).equals(("OK", "VIOLATION", "REFUSE is 3"))
 
 
 def test_a_name_the_table_does_not_list_is_unknown_not_a_violation() -> None:
     """The control: a gap in the table is reported apart from a defect in the tool."""
     row = exitcensus.judge(exitcensus.Constant("m.py", 1, "EXIT_MYSTERY", 9), _table())
-    assert row.status == "UNKNOWN"
+    That(row.status).equals("UNKNOWN")
 
 
 def test_census_walks_src_trees_and_skips_venvs_and_tests(tmp_path: Path) -> None:
@@ -70,7 +72,7 @@ def test_census_walks_src_trees_and_skips_venvs_and_tests(tmp_path: Path) -> Non
     (tmp_path / "d" / "tests" / "t.py").write_text("EXIT_REFUSED = 2\n", encoding="utf-8")
     (tmp_path / "d" / ".venv" / "src" / "v.py").write_text("EXIT_REFUSED = 2\n", encoding="utf-8")
     rows = exitcensus.census([tmp_path], _table())
-    assert [r.status for r in rows] == ["VIOLATION"]
+    That([r.status for r in rows]).equals(["VIOLATION"])
 
 
 def test_main_exits_one_on_a_violation_and_zero_without(
@@ -82,24 +84,24 @@ def test_main_exits_one_on_a_violation_and_zero_without(
     table.write_text(json.dumps(_TABLE_DOC), encoding="utf-8")
     source = tmp_path / "src" / "a.py"
     source.write_text("EXIT_REFUSED = 2\n", encoding="utf-8")
-    assert exitcensus.main([str(table), str(tmp_path)]) == 1
-    assert "VIOLATION" in capsys.readouterr().out
+    That(exitcensus.main([str(table), str(tmp_path)])).equals(1)
+    Having(capsys.readouterr().out).contains("VIOLATION")
     source.write_text("EXIT_REFUSED = 3\n", encoding="utf-8")
-    assert exitcensus.main([str(table), str(tmp_path)]) == 0
+    That(exitcensus.main([str(table), str(tmp_path)])).equals(0)
 
 
 def test_main_refuses_a_missing_table(capsys: pytest.CaptureFixture[str]) -> None:
     """Usage: no table file is exit 2 with the usage line on stderr."""
-    assert exitcensus.main(["/usr/nonexistent/x.json", "."]) == exitcensus.EXIT_USAGE
-    assert "usage:" in capsys.readouterr().err
+    That(exitcensus.main(["/usr/nonexistent/x.json", "."])).equals(exitcensus.EXIT_USAGE)
+    Having(capsys.readouterr().err).contains("usage:")
 
 
 def test_the_key_leaves_out_the_root_so_a_baseline_holds_in_another_checkout() -> None:
     """The key starts at the dist directory above `src`, not where the tree was checked out."""
     here = exitcensus.Constant("/a/b/mtools/fence/src/m/x.py", 4, "EXIT_REFUSED", 2)
     there = exitcensus.Constant("/c/mtools/fence/src/m/x.py", 4, "EXIT_REFUSED", 2)
-    assert exitcensus.key_of(here) == exitcensus.key_of(there)
-    assert exitcensus.key_of(here) == "fence/src/m/x.py EXIT_REFUSED 2"
+    That(exitcensus.key_of(here)).equals(exitcensus.key_of(there))
+    That(exitcensus.key_of(here)).equals("fence/src/m/x.py EXIT_REFUSED 2")
 
 
 def test_diff_reports_a_new_violation_and_a_fixed_one_still_listed() -> None:
@@ -108,7 +110,7 @@ def test_diff_reports_a_new_violation_and_a_fixed_one_still_listed() -> None:
     good = exitcensus.judge(exitcensus.Constant("d/src/b.py", 1, "EXIT_REFUSED", 3), _table())
     listed = ["d/src/b.py EXIT_REFUSED 2", ""]
     new, fixed = exitcensus.diff([bad, good], listed)
-    assert (new, fixed) == (["d/src/a.py EXIT_REFUSED 2"], ["d/src/b.py EXIT_REFUSED 2"])
+    That((new, fixed)).equals((["d/src/a.py EXIT_REFUSED 2"], ["d/src/b.py EXIT_REFUSED 2"]))
 
 
 def test_a_baseline_run_fails_on_new_and_on_fixed_and_passes_on_equal(tmp_path: Path) -> None:
@@ -120,13 +122,13 @@ def test_a_baseline_run_fails_on_new_and_on_fixed_and_passes_on_equal(tmp_path: 
     source.write_text("EXIT_REFUSED = 2\n", encoding="utf-8")
     base = tmp_path / "base.txt"
     root = str(tmp_path / "d")
-    assert exitcensus.main(["--write-baseline", str(base), str(table), root]) == 0
-    assert exitcensus.main(["--baseline", str(base), str(table), root]) == 0
+    That(exitcensus.main(["--write-baseline", str(base), str(table), root])).equals(0)
+    That(exitcensus.main(["--baseline", str(base), str(table), root])).equals(0)
     source.write_text("EXIT_REFUSED = 3\n", encoding="utf-8")
-    assert exitcensus.main(["--baseline", str(base), str(table), root]) == 1
+    That(exitcensus.main(["--baseline", str(base), str(table), root])).equals(1)
     source.write_text("EXIT_REFUSED = 4\n", encoding="utf-8")
     base.write_text("", encoding="utf-8")
-    assert exitcensus.main(["--baseline", str(base), str(table), root]) == 1
+    That(exitcensus.main(["--baseline", str(base), str(table), root])).equals(1)
 
 
 def test_everything_reads_a_root_with_no_src_and_names_files_from_the_root(tmp_path: Path) -> None:
@@ -135,9 +137,9 @@ def test_everything_reads_a_root_with_no_src_and_names_files_from_the_root(tmp_p
     (tmp_path / "checks" / "a.py").write_text("EXIT_REFUSED = 2\n", encoding="utf-8")
     (tmp_path / "checks" / "tests" / "t.py").write_text("EXIT_REFUSED = 2\n", encoding="utf-8")
     root = tmp_path / "checks"
-    assert exitcensus.census([root], _table()) == []
+    That(exitcensus.census([root], _table())).equals([])
     rows = exitcensus.census([root], _table(), everything=True)
-    assert [(r.constant.path, r.status) for r in rows] == [("checks/a.py", "VIOLATION")]
+    That([(r.constant.path, r.status) for r in rows]).equals([("checks/a.py", "VIOLATION")])
 
 
 def test_the_all_flag_reaches_the_census_and_a_baseline_holds_across_checkouts(
@@ -150,9 +152,9 @@ def test_the_all_flag_reaches_the_census_and_a_baseline_holds_across_checkouts(
     table.write_text(json.dumps(_TABLE_DOC), encoding="utf-8")
     base = tmp_path / "base.txt"
     root = str(tmp_path / "checks")
-    assert exitcensus.main(["--all", "--write-baseline", str(base), str(table), root]) == 0
-    assert base.read_text(encoding="utf-8") == "checks/a.py EXIT_REFUSED 2\n"
-    assert exitcensus.main(["--all", "--baseline", str(base), str(table), root]) == 0
+    That(exitcensus.main(["--all", "--write-baseline", str(base), str(table), root])).equals(0)
+    That(base.read_text(encoding="utf-8")).equals("checks/a.py EXIT_REFUSED 2\n")
+    That(exitcensus.main(["--all", "--baseline", str(base), str(table), root])).equals(0)
 
 
 def test_a_scoped_verdict_is_allowed_only_in_its_listed_modules() -> None:
@@ -164,8 +166,8 @@ def test_a_scoped_verdict_is_allowed_only_in_its_listed_modules() -> None:
     table = exitcensus.table_of(doc)
     inside = exitcensus.judge(exitcensus.Constant("/r/h/src/hook.py", 1, "EXIT_BLOCK", 2), table)
     outside = exitcensus.judge(exitcensus.Constant("/r/h/src/cli.py", 1, "EXIT_BLOCK", 2), table)
-    assert (inside.status, outside.status) == ("OK", "VIOLATION")
-    assert "only for h/src/hook.py" in outside.detail
+    That((inside.status, outside.status)).equals(("OK", "VIOLATION"))
+    Having(outside.detail).contains("only for h/src/hook.py")
 
 
 def test_the_tracked_table_gives_each_value_one_verdict_and_each_name_one_value() -> None:
@@ -173,5 +175,5 @@ def test_the_tracked_table_gives_each_value_one_verdict_and_each_name_one_value(
     doc = _real()
     values = [cast("int", e["value"]) for e in doc.values() if "modules" not in e]
     names = [name for entry in doc.values() for name in cast("list[str]", entry["names"])]
-    assert len(values) == len(set(values))
-    assert len(names) == len(set(names))
+    That(len(values)).equals(len(set(values)))
+    That(len(names)).equals(len(set(names)))

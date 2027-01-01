@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That, holds, needed
+
 from mikemol.corpus import depmap
 
 if TYPE_CHECKING:
@@ -68,10 +70,10 @@ def _rows(edges: list[depmap.Edge]) -> set[tuple[str, str, str, bool]]:
 
 def test_owner_names_the_distribution_and_leaves_other_names_whole() -> None:
     """The shared namespace collapses to `mikemol.<dist>`; anything else to its top-level name."""
-    assert depmap.owner("mikemol.pathsforward.cli") == "mikemol.pathsforward"
-    assert depmap.owner("mikemol.pathsforward") == "mikemol.pathsforward"
-    assert depmap.owner("mikemol") == "mikemol"
-    assert depmap.owner("rdflib.graph") == "rdflib"
+    That(depmap.owner("mikemol.pathsforward.cli")).equals("mikemol.pathsforward")
+    That(depmap.owner("mikemol.pathsforward")).equals("mikemol.pathsforward")
+    That(depmap.owner("mikemol")).equals("mikemol")
+    That(depmap.owner("rdflib.graph")).equals("rdflib")
 
 
 def test_imports_are_split_into_module_level_and_deferred_and_drop_the_standard_library(
@@ -80,19 +82,19 @@ def test_imports_are_split_into_module_level_and_deferred_and_drop_the_standard_
     """`os` is dropped; `dateutil` is inside a function, so deferred; the rest are eager."""
     got = _rows(depmap.derive([_repo(tmp_path)]))
     src = "fleet/pkg"
-    assert ("import", src, "mikemol.pathsforward", False) in got
-    assert ("import", src, "rdflib", False) in got
-    assert ("import", src, "dateutil", True) in got
-    assert not any(row[2] == "os" for row in got)
-    assert ("import", f"{src}:tests", "pytest", False) in got
+    Having(got).contains(("import", src, "mikemol.pathsforward", False))
+    Having(got).contains(("import", src, "rdflib", False))
+    Having(got).contains(("import", src, "dateutil", True))
+    holds(not any(row[2] == "os" for row in got))
+    Having(got).contains(("import", f"{src}:tests", "pytest", False))
 
 
 def test_a_file_directly_under_the_repo_is_labelled_by_the_repo_alone(tmp_path: Path) -> None:
     """`loose.py` is in no dist, so its source is `fleet`, and a tests directory adds `:tests`."""
     sources = {e.source for e in depmap.derive([_repo(tmp_path)], "nemik")}
-    assert "fleet" in sources
-    assert "fleet/pkg" in sources
-    assert "fleet/pkg:tests" in sources
+    Having(sources).contains("fleet")
+    Having(sources).contains("fleet/pkg")
+    Having(sources).contains("fleet/pkg:tests")
 
 
 def test_a_literal_argv_names_its_executable_and_a_variable_argv_names_nothing(
@@ -100,13 +102,13 @@ def test_a_literal_argv_names_its_executable_and_a_variable_argv_names_nothing(
 ) -> None:
     """`git` comes from the literal list by basename and `opa` from `which`; `argv` is blind."""
     got = {(e.kind, e.target) for e in depmap.derive([_repo(tmp_path)]) if e.kind == "subprocess"}
-    assert got == {("subprocess", "git"), ("subprocess", "opa")}
+    That(got).equals({("subprocess", "git"), ("subprocess", "opa")})
 
 
 def test_a_path_constant_is_an_edge_and_a_docstring_or_prose_is_not(tmp_path: Path) -> None:
     """`paths-forward.json` is named by a constant; the docstring's guide.md and prose are not."""
     paths = {e.target for e in depmap.derive([_repo(tmp_path)]) if e.kind == "path"}
-    assert paths == {"x/paths-forward.json"}
+    That(paths).equals({"x/paths-forward.json"})
 
 
 def test_a_tool_constant_is_an_edge_and_the_same_name_in_a_docstring_is_not(
@@ -114,27 +116,29 @@ def test_a_tool_constant_is_an_edge_and_the_same_name_in_a_docstring_is_not(
 ) -> None:
     """`mikemol-fence` is a string constant in b.py; `mikemol-skipped` is its docstring."""
     tools = {e.target for e in depmap.derive([_repo(tmp_path)]) if e.kind == "tool"}
-    assert tools == {"mikemol-fence"}
+    That(tools).equals({"mikemol-fence"})
 
 
 def test_a_hook_command_is_read_with_its_event_and_matcher(tmp_path: Path) -> None:
     """Both names in the Bash command belong to `PreToolUse[Bash]`; the other has no matcher."""
     got = {(e.source, e.target) for e in depmap.derive([_repo(tmp_path)]) if e.kind == "hook"}
-    assert got == {
-        ("fleet:PreToolUse[Bash]", "mikemol-hook-x"),
-        ("fleet:PreToolUse[Bash]", "nemik-check"),
-        ("fleet:SessionStart", "mikemol-hook-s"),
-    }
+    That(got).equals(
+        {
+            ("fleet:PreToolUse[Bash]", "mikemol-hook-x"),
+            ("fleet:PreToolUse[Bash]", "nemik-check"),
+            ("fleet:SessionStart", "mikemol-hook-s"),
+        }
+    )
 
 
 def test_settings_that_are_absent_or_not_json_name_no_hook(tmp_path: Path) -> None:
     """The control for the hook reader: no file, and a file that is not JSON, give no edge."""
     bare = tmp_path / "bare"
     bare.mkdir()
-    assert depmap.hook_edges(bare) == []
+    That(depmap.hook_edges(bare)).equals([])
     (bare / ".claude").mkdir()
     (bare / ".claude" / "settings.json").write_text("{not json", encoding="utf-8")
-    assert depmap.hook_edges(bare) == []
+    That(depmap.hook_edges(bare)).equals([])
 
 
 def test_a_shell_wrapper_names_what_it_runs_and_not_a_comment_or_itself(tmp_path: Path) -> None:
@@ -144,7 +148,7 @@ def test_a_shell_wrapper_names_what_it_runs_and_not_a_comment_or_itself(tmp_path
         for e in depmap.derive([_repo(tmp_path)])
         if e.kind == "shell"
     }
-    assert got == {("fleet/pkg", "pkg/bin/mikemol-hook-w", 3, "nemik-check")}
+    That(got).equals({("fleet/pkg", "pkg/bin/mikemol-hook-w", 3, "nemik-check")})
 
 
 def test_a_mention_is_a_comment_or_string_token_and_not_a_name_in_code(tmp_path: Path) -> None:
@@ -152,9 +156,9 @@ def test_a_mention_is_a_comment_or_string_token_and_not_a_name_in_code(tmp_path:
     root = _repo(tmp_path)
     edges = depmap.derive([root], "NEMIK")
     hits = {(e.source, e.file, e.line) for e in edges if e.kind == "mention"}
-    assert hits == {("fleet/pkg", "pkg/src/a.py", 1), ("fleet", "loose.py", 1)}
-    assert {e.target for e in edges if e.kind == "mention"} == {"nemik"}
-    assert not any(e.kind == "mention" for e in depmap.derive([root]))
+    That(hits).equals({("fleet/pkg", "pkg/src/a.py", 1), ("fleet", "loose.py", 1)})
+    That({e.target for e in edges if e.kind == "mention"}).equals({"nemik"})
+    holds(not any(e.kind == "mention" for e in depmap.derive([root])))
 
 
 def test_aggregate_counts_each_edge_and_marks_a_purely_deferred_import() -> None:
@@ -166,11 +170,9 @@ def test_aggregate_counts_each_edge_and_marks_a_purely_deferred_import() -> None
         depmap.Edge("import", "r", "a.py", 0, "both", deferred=True),
         depmap.Edge("import", "r", "b.py", 0, "both"),
     ]
-    assert depmap.aggregate(edges) == [
-        "2\timport\tr\tboth",
-        "1\timport\tr\tlazy\tdeferred",
-        "2\tpath\tr\tq.json",
-    ]
+    That(depmap.aggregate(edges)).equals(
+        ["2\timport\tr\tboth", "1\timport\tr\tlazy\tdeferred", "2\tpath\tr\tq.json"]
+    )
 
 
 def test_occurrences_carry_file_line_and_the_deferred_mark() -> None:
@@ -179,10 +181,9 @@ def test_occurrences_carry_file_line_and_the_deferred_mark() -> None:
         depmap.Edge("subprocess", "r", "a.py", 7, "git"),
         depmap.Edge("import", "r", "a.py", 0, "lazy", deferred=True),
     ]
-    assert depmap.occurrences(edges) == [
-        "subprocess\tr\ta.py:7\tgit",
-        "import\tr\ta.py:0\tlazy\tdeferred",
-    ]
+    That(depmap.occurrences(edges)).equals(
+        ["subprocess\tr\ta.py:7\tgit", "import\tr\ta.py:0\tlazy\tdeferred"]
+    )
 
 
 def test_main_prints_the_blind_spot_first_and_the_aggregate_by_default(
@@ -190,15 +191,15 @@ def test_main_prints_the_blind_spot_first_and_the_aggregate_by_default(
 ) -> None:
     """The first lines say what the reader cannot see; `--rows` switches to per-occurrence rows."""
     root = str(_repo(tmp_path))
-    assert depmap.main([root]) == 0
+    That(depmap.main([root])).equals(0)
     aggregated = capsys.readouterr().out
-    assert aggregated.startswith("# cannot see:")
-    assert "1\tsubprocess\tfleet/pkg\tgit\n" in aggregated
-    assert depmap.main(["--rows", root]) == 0
+    needed(aggregated.startswith("# cannot see:"))
+    Having(aggregated).contains("1\tsubprocess\tfleet/pkg\tgit\n")
+    That(depmap.main(["--rows", root])).equals(0)
     rows = capsys.readouterr().out
-    assert "subprocess\tfleet/pkg\tpkg/src/a.py:11\tgit\n" in rows
-    assert depmap.main(["--mention", "nemik", root]) == 0
-    assert "mention\tfleet" in capsys.readouterr().out
+    Having(rows).contains("subprocess\tfleet/pkg\tpkg/src/a.py:11\tgit\n")
+    That(depmap.main(["--mention", "nemik", root])).equals(0)
+    Having(capsys.readouterr().out).contains("mention\tfleet")
 
 
 def test_main_refuses_a_missing_root_a_dangling_mention_and_a_non_directory(
@@ -206,9 +207,9 @@ def test_main_refuses_a_missing_root_a_dangling_mention_and_a_non_directory(
 ) -> None:
     """Each usage error exits 2 and prints the usage line, and prints no map."""
     nothing = str(tmp_path / "absent")
-    assert depmap.main([]) == depmap.EXIT_USAGE
-    assert depmap.main(["--mention"]) == depmap.EXIT_USAGE
-    assert depmap.main([nothing]) == depmap.EXIT_USAGE
+    That(depmap.main([])).equals(depmap.EXIT_USAGE)
+    That(depmap.main(["--mention"])).equals(depmap.EXIT_USAGE)
+    That(depmap.main([nothing])).equals(depmap.EXIT_USAGE)
     captured = capsys.readouterr()
-    assert captured.err.count("usage:") == _REFUSALS
-    assert not captured.out
+    That(captured.err.count("usage:")).equals(_REFUSALS)
+    holds(not captured.out)

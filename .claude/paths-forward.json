@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 5071,
+  "counter": 5072,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -64798,15 +64798,13 @@
     {
       "symbol": "W2807",
       "title": "mutation runner shard line: rename children= to workers= (it is the pool width, not a count of children)",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [
         "check_mutants"
       ],
-      "blocked_on": [
-        "W5069"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Rename children= to workers= in ONE hooks stack carrying hooks/BUILD.bazel (shard guard): check_mutants/mutate_runner.py:1886 cpu_line, check_mutants/test_mutate_runner.py:1278-1279, rules_py/pytest_main.py:192 and its test:145-146, hooks gatetargets.py:25,63 and hooks/tests/test_gatetargets.py:32 (the _SHARD regex reads children=(\\d+)); plant first: a line reading workers=N parses and children= no longer does",
       "evidence": "2026-11-20T10:58:18Z: 2026-11-20: ASKED BY github-00 (no hurry): the shard line 'shard cpu=<s>s children=<n> idle_wall=<s>s' prints the worker POOL WIDTH (pool_size: cells run at once) under the name children=, and both github-00 and I read it as a count of suites (24 against 40 cells). Rename it workers=. HELD ON W2805, A REAL DEPENDENCY: it edits the same cpu_line in check_mutants/mutate_runner.py and the same test file, and its readers (hooks gatetargets.py, rules_py/pytest_main.py, which parse the shard line; read by grep only, not opened) may need the same change in the same stack. ESTIMATE as_of 2026-11-20, basis guess: own cost ~1 attempt and ~600 CPU-s (a runner edit, readers, their tests); effect on CPU-s per landing: 0 (a label); effect on escapes: removes a misreading two readers made; if a hooks reader parses the token the stack touches hooks and meets the shard guard. | 2026-11-20T14:23:41Z: 2026-11-20: W2805 landed; held behind W2809 by order (gate repair first, velocity-first rule), not by code. | 2026-11-23T07:04:54Z: 2026-11-23 CENSUS DONE (grep over py, bzl, bazel): the token children= is EMITTED at mutate_runner.py:1886 and rules_py/pytest_main.py:192, READ by hooks/src/mikemol/hooks/gatetargets.py:63 (_SHARD regex, a hooks reader: the rename touches hooks, so it meets the shard guard and rides a hooks stack with that reader changed together), asserted by check_mutants/test_mutate_runner.py:1278-1279, rules_py/test_pytest_main.py:145-146 and hooks/tests/test_gatetargets.py:32; docstrings at mutate_runner.py:963, gatetargets.py:25, pytest_main.py:180. No other reader in py, bzl or bazel files. Held behind W2839 (one stack at a time). | 2026-11-24T02:21:09Z: 2026-11-24 PARKED (github-82 relaying the operator's park order): nothing new starts. Held behind W2872 (b116 in the gate); on landing it stays held until the operator unparks. | 2026-11-29T20:00:14Z: 2026-11-29 The park of 2026-11-24 is lifted (the operator's pause ended 2026-11-28). BLOCKED ON W3284, a real dependency in code: this rename changes the shard line's token, and its one reader in hooks is gatetargets (the _SHARD regex and shard_line); W3284 rewrites that same reader today (a sharded target's logs sit one directory lower, per shard, so the reader must read and sum several shard lines). Two changes to the same parse in two stacks would conflict and need two hooks grids; the rename rides W3284's stack or follows it. The census of 2026-11-23 stands (emitted at mutate_runner.py 1886 and rules_py/pytest_main.py 192, read at gatetargets.py 63, asserted in three test files). | 2026-12-31T20:14:03Z: 2026-12-31 UNBLOCKED: W3284 landed (067ca578a, stack G f05ea5969), so gatetargets' shard reader is settled and the rename can ride a hooks stack after it. Building in an extract on f05ea5969. | 2026-12-31T20:54:04Z: 2026-12-31 BUILT in extract yR (base f05ea5969, to be replanted on the head at cut): the token children= is workers= at both emitters (check_mutants/mutate_runner.py cpu_line, rules_py/pytest_main.py cpu_line), the one reader (hooks gatetargets _SHARD and _PEAK regexes) and their tests and docstrings, with a new hooks test that a log still saying children= reads as no shard line and no peak row; warrant appended, mutants sites 423 files and graph regenerated, MUTATE_LINT silent. RAN: hooks suite 3505 passed 11 skipped 1 failed (test_the_checker_that_runs_is_the_one_the_lock_pins: the extract has no venv ruff, PATH ruff 0.16.10 vs pin 0.16.6, the known env failure of every extract, passes on live), W5047's file deselected; check_mutants test_mutate_runner 204 passed; rules_py test_pytest_main 16 passed; ruff and format clean over gatetargets and its test. ONLY AT THE GATE: the hooks and check_mutants mutation grids and bazel targets. Rides with W5055 (corpus paydown) as its stack.",
       "issued_at": "2026-11-20T10:58:12Z",
@@ -77886,13 +77884,11 @@
     {
       "symbol": "W3416",
       "title": "bazel_admit R928 R2: SIGTERM to the wrapper leaves bazel running, and a group SIGINT frees the lease before bazel ends",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [],
-      "blocked_on": [
-        "W5068"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Read: bazel_admit.py line 486 execves the command, so the wrapper process becomes mikemol-membudget hold and no mtools code sits between a signal and bazel. Read fence's membudget hold for how it forwards SIGTERM and SIGINT to its child and when it frees the lease. Red test in fence with a decoy child that outlives the signal. Card the fix in fence, not here.",
       "evidence": "2026-12-31T22:27:35Z: 2026-12-31 READ AND MEASURED. fence/src/mikemol/fence/membudget_cli.py:634-679: cmd_hold runs the command through spawn(), os.posix_spawnp then os.waitpid, inside admit.admit()'s with block (admit.py:1092-1102, release in a finally); no signal handler, no process group, no forwarding anywhere in fence (grep SIGTERM, SIGINT, signal.signal, killpg in fence/src: only freeze.py, policy.py, autosize.py prose and core.py:189 execvpe). So bazel_admit's execve of the hold leaves no mtools code between a signal and bazel, as the card says, and the hold forwards nothing. PROBE (scratch y_w3416_probe.py, private ledger in a temp dir, decoy child sleep 60 under hold 10, signal sent to the HOLD ALONE, decoy killed afterwards): SIGTERM: hold rc -15, decoy STILL ALIVE, lease line still in the ledger (the dead holder's lease stays until a gc reaps it, then the budget is freed while the decoy runs); SIGINT: hold rc -2, decoy STILL ALIVE, lease line GONE at once (KeyboardInterrupt unwinds the with block and releases). Both orphan the child and free its budget while it still runs, which is the accounting hole; where a terminal signals the whole foreground group the child also gets it, which is why interactive use hides it. Fix carded in fence as W5068; this card waits on it. | 2026-12-31T23:42:50Z: 2026-12-31 W5068's fix is built and cut (refs/wip/q2-w5068 2f307be3a, on the W5069 entry): SIGTERM to the hold is passed to the command and the lease line is still in the ledger when the command sees it; SIGINT and SIGHUP are taken without dying and not passed on (design decision and its cost on W5068). W3416's own residual: this card read bazel_admit.py line 486 execve'ing the command, so the hold IS the process every signal reaches; once W5068 lands, the W3416 reading stands answered and the card closes with a probe re-run on the landed install (y_w3416_probe.py SIGTERM and SIGINT shape) rather than by claim.",
       "issued_at": "2026-12-04T13:13:13Z",
@@ -77905,34 +77901,38 @@
     {
       "symbol": "W3417",
       "title": "bazel_admit R928 R3: an admission refusal can exit 3, which luthen's gate reads as a failed test",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read bazel_admit's refusal exit code and luthen's gate reading of exit 3, write a test that an admission refusal exits a code the gate does not read as a failed test, then change the constant and its exit-table row together.",
-      "evidence": "",
+      "next_bounded_step": null,
+      "evidence": "2027-01-01T01:39:51Z: 2026-12-31 ALREADY LANDED, read before building: f1723fd06 W4602 (the admitter's refusal exits EXIT_UNADMITTED = 75, EX_TEMPFAIL, not membudget's 3) and 6f8026014 W3037. hooks/tests/test_bazel_admit.py lines 536-537 assert that BAZEL_EXIT_CODES lacks EXIT_UNADMITTED and that it equals EX_TEMPFAIL; line 527 pins the refusal text naming the exit. Leftover: bazel_admit.EXIT_DEFERRED = 3 is now a defined, unused constant (work_claims_hook keeps its own); dropping it rides the next bazel_admit edit (W3415 is the one in flight).",
       "issued_at": "2026-12-04T13:13:15Z",
       "minted_during": "interrupt",
       "caused_by": "github:W207",
-      "last_worked": "2026-12-22T10:16:17Z",
-      "ticks_blocked": 0
+      "last_worked": "2027-01-01T01:39:51Z",
+      "ticks_blocked": 0,
+      "completed": "20270101T013951Z"
     },
     {
       "symbol": "W3418",
       "title": "bazel_admit R928 R4: an unreadable zram stat or a worktree with no venv runs bazel unadmitted and silently",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W5059"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Read hooks bazel_admit.py WRAPPER (main 90562e593: loop at lines 215-222, python fallback at 227, final exec of the real client at line 229): with no admit binary and no hooks source in the tree the shell reaches line 229 with no note, so an unadmitted heavy run is silent. Red test: a decoy tree with no venv and a heavy verb must print a bazel-admit note to stderr. Then make the fallthrough print one line naming the missing tool. The unreadable-zram-stat half is a separate read of host_facts.",
-      "evidence": "",
+      "evidence": "2027-01-01T01:59:18Z: 2026-12-31 READ: the WRAPPER constant in hooks/src/mikemol/hooks/bazel_admit.py ends in a bare exec of BAZEL_REAL after the venv loop and the snapshot-source branch, so with neither an unadmitted heavy run is silent, as this card says. Plan: the fall-through prints one stderr line naming the missing tool and the paths tried, then execs (the bootstrap build must still run); red test first runs the generated wrapper in a decoy tree with no venv and no source and a fake BAZEL_REAL, asserting the note and that the real client still ran. It edits bazel_admit.py, which W5059 (cut b34a675c4, host PASS) and W3415 also edit, so it goes after W5059 lands, on the landed file.",
       "issued_at": "2026-12-04T13:13:17Z",
       "minted_during": "interrupt",
       "caused_by": "github:W207",
-      "last_worked": "2026-12-26T08:05:19Z",
-      "ticks_blocked": 0
+      "last_worked": "2027-01-01T01:59:18Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3419",
@@ -77957,50 +77957,57 @@
     {
       "symbol": "W3420",
       "title": "bazel_admit R928 R7: bazel inherits SIGPIPE and SIGXFSZ ignored, and gains LC_CTYPE under a C locale",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W5059"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Read bazel_admit's spawn of the bazel child for its signal dispositions and environment, write a test that a child started under ignored SIGPIPE and SIGXFSZ and a C locale sees default signals and no added LC_CTYPE, then reset them at spawn.",
-      "evidence": "",
+      "evidence": "2027-01-01T02:19:11Z: 2026-12-31 READ: bazel_admit._exec (hooks/src/mikemol/hooks/bazel_admit.py) hands the child to runproc.exec_replace(program, argv, env) with the env it was given and touches no signal: python starts with SIGPIPE and SIGXFSZ ignored and an exec keeps an ignored disposition, so bazel inherits both, and python's C-locale coercion can add LC_CTYPE to os.environ, which env then carries. Plan, tests first: a test that runs the admitter over a fake BAZEL_REAL that prints its own SigIgn line from /proc/self/status and its LC_CTYPE, with the parent started under a C locale, and asserts SIGPIPE and SIGXFSZ are not ignored and LC_CTYPE is absent unless the caller set it; then signal.signal(..., SIG_DFL) for both before exec_replace and the env passed through without the coerced key. It edits bazel_admit.py beside W5059 (host PASS b34a675c4) and W3415, so it follows W5059's landing, as W3418 does. fence's guard_cli got the same signal reset in W5069 (setsigdef), which is the precedent.",
       "issued_at": "2026-12-04T13:13:21Z",
       "minted_during": "interrupt",
       "caused_by": "github:W207",
-      "last_worked": "2026-12-22T10:16:15Z",
-      "ticks_blocked": 0
+      "last_worked": "2027-01-01T02:19:11Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3421",
       "title": "bazel_admit R928 R8: the admission wait is invisible when a gate captures output",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W5059"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "Read how bazel_admit prints its wait line and where a captured gate sends it, write a test that a captured run still shows the admission wait in its own output, then route the line to the stream the gate keeps.",
-      "evidence": "",
+      "evidence": "2027-01-01T02:38:45Z: 2026-12-31 READ: bazel_admit.admit writes its own notes (degrade, plan's note, the trace line) to the err stream and then execs the admitted command under mikemol-membudget hold; the WAIT line itself is membudget's stderr, printed by the child after exec, so a gate that captures the tools/bazel wrapper's stderr loses it unless it reads that stream. The card's first step (where a captured gate sends it) needs the gate's capture path read in stackrun/gate code, not only this file. It edits bazel_admit.py beside W5059 (host PASS b34a675c4), W3415, W3418 and W3420, so it follows W5059's landing, and the four bazel_admit cards should ride one stack in that order to share a single regenerated sites package.",
       "issued_at": "2026-12-04T13:13:22Z",
       "minted_during": "interrupt",
       "caused_by": "github:W207",
-      "last_worked": "2026-12-22T10:16:19Z",
-      "ticks_blocked": 0
+      "last_worked": "2027-01-01T02:38:45Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3422",
       "title": "Gate check refuses .match or .search validation with a pattern ending $ where fullmatch is meant, ratcheted (github:W407)",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Grep the repo's validation code for .match( and .search( with a pattern ending in a dollar sign (a trailing newline passes), list the hits, then write the gate check with a planted case and a ratchet baseline of the hits found.",
-      "evidence": "",
+      "next_bounded_step": "Step 3: read stackseam.real_seam and how oneseam's baseline is consumed by the lander's cheap phase, wire endanchor.findings over the tip tree the same way with the new baseline, add the ratchet birth and a paydown card touching .claude/end-anchor-baseline.txt, tests first.",
+      "evidence": "2027-01-01T02:58:52Z: 2026-12-31 CENSUS (git grep at main 3821dcee5, patterns in two files of the session scratch): literal .match( or .search( with a raw literal ending in a bare dollar: 1 hit (hooks/tests/test_bar_fires.py:5937). Literal re.compile, re.match or re.search with a pattern ending in a bare dollar: 61 matching lines in 38 files (most in hooks: output_bases 6, verdictlog 4, shardgate 2, writeguard 2; ratchet kinds 4; the rest 1 or 2 each). Not every one is a defect: the hazard is a trailing newline passing a match on a subject that can carry one, so the check must resolve the compiled pattern to its call (re.compile then .match or .search) and know whether the subject is a stripped line. A grep baseline would count both kinds alike, so the check is an AST pass (pattern literal ending in a bare dollar, reaching match or search, and not fullmatch or an explicit end anchor), with a planted case per shape and a ratchet baseline of the hits it finds, the way the repo's other counted checks are built. This is a new checker plus its baseline and its gate target, so it is atomized: (1) the AST finder and tests, (2) the baseline and ratchet key, (3) the gate target. | 2027-01-01T03:13:05Z: 2026-12-31 STEP 1 BUILT: hooks/src/mikemol/hooks/endanchor.py (sites(source): a re.match or re.search with a string literal ending in a bare dollar, a name bound by re.compile of one and later matched or searched, and a compile chained into its match; fullmatch, an escaped dollar, a name or call or bytes pattern, docstrings and unparsable source are not sites) and hooks/tests/test_endanchor.py (11 tests). Cut refs/wip/u-w3422-a d7b311be0 (tree b2e894ac9, parent main 3821dcee5; 8 hooks files: module, tests, warrants.bib, rubric.tsv, graph.json, dag.bzl, two sites BUILDs). RAN: 11 passed, ruff check and format, strict mypy clean; gen_warrants --prune (11 appended, 1 rubric row); mutants_gen --write and graph --write; checkdist on the cut: mutants_gen --check rc 0, graph fresh, pairing 3227/0. 12 hand mutants on a copy each fail a test (3 survived the first 9 tests and are the last 2 tests). NOT A STACK YET: it owes a hooks paydown entry and host review, and rides behind Q, K and W5059. NEXT: step 2, the baseline file and its ratchet key over the sites this finder names at main, and step 3, the gate target. | 2027-01-01T03:55:03Z: 2026-12-31 STEP 2 BUILT: endanchor.entries, baseline_entries, findings (new and stale, repeats counted) and python_files, plus .claude/end-anchor-baseline.txt (49 sites over the 1855 tracked python files of main 3821dcee5). Cut refs/wip/u2-w3422-b 38d89e73c (tree 3c2b1efdf, parent u-w3422-a d7b311be0); 16 tests pass, ruff and strict mypy clean, gen_warrants (5 appended), mutants_gen and graph fresh, checkdist rc 0 0 0 (pairing 3232/0). 12 hand mutants of the new functions each fail a test after one more path (bin/copy) was added. NOT DONE: step 3, the lander cheap-phase wiring and the gate target, and the ratchet birth for the new counted baseline (W1667's model: a baseline file, a birth rebaselines entry and a paydown card touching the file). Stack is still unreviewed and owes a hooks paydown entry.",
       "issued_at": "2026-12-04T14:32:08Z",
       "minted_during": "interrupt",
       "caused_by": "github:W407",
-      "last_worked": "2026-12-22T10:37:37Z",
-      "ticks_blocked": 0
+      "last_worked": "2027-01-01T03:55:03Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3423",
@@ -78010,12 +78017,12 @@
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read the tick Stop hook's selection code for how it picks the card it names, run nemik-rank for mtools beside it, and write a test that the named card is the rank's top ready card with the reason printed.",
-      "evidence": "",
+      "next_bounded_step": "Write the test first: idle_reason over a queue and a round file returns text carrying the chosen card and its reason (round position N of M, or no usable round and the queue order), for a round that disagrees with the queue order and for no round; then add the reason to idle_stop.REASON. The rank-vs-round difference goes to luthen as a question about whether the round should be the rank top.",
+      "evidence": "2027-01-01T03:34:11Z: 2026-12-31 READ: the Stop rung's card is chosen by hooks/src/mikemol/hooks/idle_progress.idle_card, not by nemik-rank: the first symbol of the PUBLISHED ROUND (round_order.order reads the round file's rows for this repo, best rank first, and yields nothing when the file is absent, unstamped or older than round_wire.STALE) that is ready and has no witness; with no usable round it is the first ready card in the queue's own order (W1950, github-8f 2026-10-25). Observed this session: the rung named W3417, W3418, W3420, W3421, W3422, W3423 in turn (each named again after the last was closed or blocked), while nemik-rank for mtools listed W4678 first, so the named card is the round's top and is NOT the rank's top. Second finding: idle_stop.REASON prints the card and the remedy and no reason for choosing it. So the card splits: (a) is the round-first-ready behaviour the intent (it is documented in idle_card's docstring), and the rank-vs-round difference stated where a session can read it; (b) the printed reason (round position, or no round and queue order) is not built. Both edit idle_stop.py or idle_progress.py, which are LIVE hooks files (deps first, live file last), so the change rides a hooks stack and its test is a new case in the idle tests naming the round and the fallback.",
       "issued_at": "2026-12-04T15:28:21Z",
       "minted_during": "interrupt",
       "caused_by": "github:W408",
-      "last_worked": "2026-12-22T10:16:07Z",
+      "last_worked": "2027-01-01T03:34:11Z",
       "ticks_blocked": 0
     },
     {
@@ -109506,24 +109513,22 @@
     {
       "symbol": "W5043",
       "title": "fence guard_cli starts the guarded command through a seam fence may own, since procrun stays dev-only and the two subprocess rules are owed",
-      "status": "blocked",
+      "status": "done",
       "enables": [],
       "touches": [
         "fence",
         "file:fence/pyproject.toml"
       ],
-      "blocked_on": [
-        "W5069"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Design question, not a build: fence keeps mikemol-procrun in the dev group only (pyproject line 59: its tests use it, the shipped guard launcher must not gain a runtime sibling edge). guard_cli.run starts child = subprocess.Popen(list(command)) at line 126 and needs only pid and wait. Options: a small child-starting seam module fence owns (as importdag's childproc does for 4 modules), or procrun as a vendored runtime edge after a vendoring grep of ~/github. Quote the dev-only reason and ask the host to rule; the pace guard owes fence 1.",
-      "evidence": "2027-01-01T01:11:18Z: 2026-12-31 ANSWERED BY W5069's guard_cli entry: fence/src/mikemol/fence/guard_cli.py starts the command with os.posix_spawnp (as membudget_cli.spawn does; no subprocess, no runtime procrun), closes inherited descriptors from the /proc/self/fd listing (os.POSIX_SPAWN_CLOSEFROM is absent at the uv 3.13.13 interpreters: a build property), resets SIGPIPE and SIGXFSZ, waits with os.waitpid; the fence/pyproject.toml per-file-ignores entry for guard_cli.py goes, 2 counted to 0. Cut refs/wip/s-w5069 11b247306 (host PASS). Closes with the landing sha.",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2027-01-01T01:11:18Z: 2026-12-31 ANSWERED BY W5069's guard_cli entry: fence/src/mikemol/fence/guard_cli.py starts the command with os.posix_spawnp (as membudget_cli.spawn does; no subprocess, no runtime procrun), closes inherited descriptors from the /proc/self/fd listing (os.POSIX_SPAWN_CLOSEFROM is absent at the uv 3.13.13 interpreters: a build property), resets SIGPIPE and SIGXFSZ, waits with os.waitpid; the fence/pyproject.toml per-file-ignores entry for guard_cli.py goes, 2 counted to 0. Cut refs/wip/s-w5069 11b247306 (host PASS). Closes with the landing sha. | 2027-01-01T03:41:28Z: 2026-12-31 LANDED 22359c078 (W5069): guard_cli starts the guarded command through os.posix_spawnp, as membudget_cli does, so fence needs no runtime procrun edge and its two subprocess exemptions are gone.",
       "issued_at": "2026-12-31T15:10:12Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": "2027-01-01T01:11:18Z",
+      "last_worked": "2027-01-01T03:41:28Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20270101T034128Z"
     },
     {
       "symbol": "W5044",
@@ -109734,15 +109739,13 @@
     {
       "symbol": "W5055",
       "title": "corpus: its tests state their checks through mikemol.expect and its tests/* assert exemption goes, 1 counted to 0",
-      "status": "blocked",
+      "status": "ready",
       "enables": [],
       "touches": [
         "corpus"
       ],
-      "blocked_on": [
-        "W5069"
-      ],
-      "blocked_kind": "agent",
+      "blocked_on": [],
+      "blocked_kind": null,
       "next_bounded_step": "Run mikemol-pycodemod assert-expect over corpus/tests (9 files) in an extract, settle judge-rejected files by hand, add mikemol-expect as a dev dependency with uv source and BUILD deps as W5046 did, remove the exemption, lock offline",
       "evidence": "2026-12-31T20:43:01Z: 2026-12-31 BUILT in extract yC (3821dcee5): assert-expect wrote 8 of 9 corpus test files (findings 25, 8, 36, 3, 27, 13, 8, 17 to 0); test_import_edges (16 asserts) refused by the judge on set vs frozenset and hand-settled via a Having/That script with frozenset fixtures. pyproject: dev group gains mikemol-expect, uv source, isort third-party, the tests/* assert exemption removed (1 to 0); BUILD: //expect:expect in the per-file test deps, test_exit_gate deps, mypy runner deps and .venv srcs. RAN: ruff check and format clean over corpus; strict mypy leaves ONE error, suite_discovery.py:64 input_text (live corpus venv holds an older procrun; identical on live main, pre-existing, not this change); pytest 81 passed on the extract and 81 passed on live main (gate-form PYTHONPATH). NOT YET: uv.lock offline, rung rehearsal (live corpus venv has no mikemol-expect), the cut.",
       "issued_at": "2026-12-31T20:35:02Z",
@@ -109959,39 +109962,40 @@
     {
       "symbol": "W5068",
       "title": "membudget hold passes SIGTERM to its child, takes SIGINT and SIGHUP without dying, and frees the lease only after the child exits",
-      "status": "working",
+      "status": "done",
       "enables": [],
       "touches": [
         "fence"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Red test in fence from scratch y_w3416_probe.py's shape: hold over a sleep decoy, signal the hold alone, assert the decoy gets the signal and the lease line stays until it exits. Fix cmd_hold/spawn (membudget_cli.py:634-679): install handlers, forward, wait, then release",
-      "evidence": "2026-12-31T23:42:24Z: 2026-12-31 BUILT, cut as refs/wip/q2-w5068 2f307be3a6962081ac58d8bcd72585f114adef9b (tree e8ab6aab5), parented on the W5069 entry 84dd8a6be (so it reuses that stack's fence/pyproject.toml paydown, or takes its own if the host wants it standalone). DESIGN DECISION that differs from this card's first title: only SIGTERM is passed on. A terminal sends SIGINT and SIGHUP to the whole foreground group, so the command already has them, and passing them again hands it each twice; a client that counts interrupts (I could not read bazel's client source here, so the count is NOT measured) would read the second as an order to stop at once. The hold must still not die of them, so it takes both with a handler that does nothing (a handler, not SIG_IGN, because an ignored signal stays ignored across exec and the command would inherit it). Cost of the choice: a SIGINT or SIGHUP sent to the hold ALONE, with nothing sent to the command, is swallowed until the command ends; the card's reading of the probe (SIGINT to the hold alone: hold rc -2, command alive, lease freed) is the case this trades away, for the group case that Ctrl-C actually is. If the host prefers forward-all, the change is one handler. CODE (fence/src/mikemol/fence/membudget_cli.py): class _Relay takes the three handlers BEFORE posix_spawnp (a signal in between is kept in _early and passed on by started()); spawn awaits the exit with os.waitid(P_PID, WEXITED|WNOWAIT), calls finished() (stops passing, the zombie still holds the pid), then reaps with waitpid, and restore() puts the old handlers back in a finally (so an in-process caller, pytest, gets its SIGINT handler back). TESTS (fence/tests/test_membudget_hold_signals.py, new, 2 tests, hold run as a process over a command that says one word per signal, bounds by silence via procrun first_line): RED against the unfixed module, both fail with TimeoutExpired after 10 s of silence (the command is never told); GREEN against the fix, both pass; tests/test_membudget_cli.py unchanged, 75 passed with them. checkdist on the tip: mutants_gen the dist commits no sites, graph --check fresh (graph.json and dag.bzl regenerated for the new test), pairing fence 368 test functions 0 findings; ruff check, ruff format --check and strict mypy clean on membudget_cli.py (extract at base); gen_warrants appended 2. NOT RUN: bazel (ONLY AT THE GATE), a measured double-SIGINT against a real bazel client (needs a slot word), the whole-fence pytest. SIDE FINDING for W5070: fence/src/mikemol/fence/core.py:259 os.fork() in the tests' multi-threaded process also draws the DeprecationWarning (tests/test_membudget_cli.py test_run_kills_a_payload_over_its_lease and test_run_under_its_lease_completes). | 2026-12-31T23:46:22Z: 2026-12-31 HOST REVIEW of 2f307be3a: relay design PASSES; two fixes made, entry recut as refs/wip/q2-w5068 e5beee0a3e0c54daa85bf105b0b83044e8db4529 (tree 090ab652c). FIX 1: _pass_on and _let_pass type the frame as types.FrameType | None (signal's own handler signature), not object. FIX 2: the _Relay docstring now says a SIGTERM can also arrive twice (a cgroup-wide stop such as systemd's KillMode=control-group signals the command and the hold alike), that the expected cost is nil for an ordinary command, and that this is an argument and NOT a measurement (how the bazel client counts repeated signals is unread here); and says in the docstring and here that a SIGINT or SIGHUP sent to the hold ALONE is swallowed until the command ends. The double-signal measurement against the real client stays on this card for a slot. RAN after the fixes: ruff check clean, ruff format no change, strict mypy clean on membudget_cli.py and the new test file, pytest test_membudget_hold_signals.py + test_membudget_cli.py 75 passed. Diff over the reviewed entry is those two edits only. No submit; the gate is lent to luthen for W4972's 9.3.3 runs and the host holds its review of the W5069 entry.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-31T23:42:24Z: 2026-12-31 BUILT, cut as refs/wip/q2-w5068 2f307be3a6962081ac58d8bcd72585f114adef9b (tree e8ab6aab5), parented on the W5069 entry 84dd8a6be (so it reuses that stack's fence/pyproject.toml paydown, or takes its own if the host wants it standalone). DESIGN DECISION that differs from this card's first title: only SIGTERM is passed on. A terminal sends SIGINT and SIGHUP to the whole foreground group, so the command already has them, and passing them again hands it each twice; a client that counts interrupts (I could not read bazel's client source here, so the count is NOT measured) would read the second as an order to stop at once. The hold must still not die of them, so it takes both with a handler that does nothing (a handler, not SIG_IGN, because an ignored signal stays ignored across exec and the command would inherit it). Cost of the choice: a SIGINT or SIGHUP sent to the hold ALONE, with nothing sent to the command, is swallowed until the command ends; the card's reading of the probe (SIGINT to the hold alone: hold rc -2, command alive, lease freed) is the case this trades away, for the group case that Ctrl-C actually is. If the host prefers forward-all, the change is one handler. CODE (fence/src/mikemol/fence/membudget_cli.py): class _Relay takes the three handlers BEFORE posix_spawnp (a signal in between is kept in _early and passed on by started()); spawn awaits the exit with os.waitid(P_PID, WEXITED|WNOWAIT), calls finished() (stops passing, the zombie still holds the pid), then reaps with waitpid, and restore() puts the old handlers back in a finally (so an in-process caller, pytest, gets its SIGINT handler back). TESTS (fence/tests/test_membudget_hold_signals.py, new, 2 tests, hold run as a process over a command that says one word per signal, bounds by silence via procrun first_line): RED against the unfixed module, both fail with TimeoutExpired after 10 s of silence (the command is never told); GREEN against the fix, both pass; tests/test_membudget_cli.py unchanged, 75 passed with them. checkdist on the tip: mutants_gen the dist commits no sites, graph --check fresh (graph.json and dag.bzl regenerated for the new test), pairing fence 368 test functions 0 findings; ruff check, ruff format --check and strict mypy clean on membudget_cli.py (extract at base); gen_warrants appended 2. NOT RUN: bazel (ONLY AT THE GATE), a measured double-SIGINT against a real bazel client (needs a slot word), the whole-fence pytest. SIDE FINDING for W5070: fence/src/mikemol/fence/core.py:259 os.fork() in the tests' multi-threaded process also draws the DeprecationWarning (tests/test_membudget_cli.py test_run_kills_a_payload_over_its_lease and test_run_under_its_lease_completes). | 2026-12-31T23:46:22Z: 2026-12-31 HOST REVIEW of 2f307be3a: relay design PASSES; two fixes made, entry recut as refs/wip/q2-w5068 e5beee0a3e0c54daa85bf105b0b83044e8db4529 (tree 090ab652c). FIX 1: _pass_on and _let_pass type the frame as types.FrameType | None (signal's own handler signature), not object. FIX 2: the _Relay docstring now says a SIGTERM can also arrive twice (a cgroup-wide stop such as systemd's KillMode=control-group signals the command and the hold alike), that the expected cost is nil for an ordinary command, and that this is an argument and NOT a measurement (how the bazel client counts repeated signals is unread here); and says in the docstring and here that a SIGINT or SIGHUP sent to the hold ALONE is swallowed until the command ends. The double-signal measurement against the real client stays on this card for a slot. RAN after the fixes: ruff check clean, ruff format no change, strict mypy clean on membudget_cli.py and the new test file, pytest test_membudget_hold_signals.py + test_membudget_cli.py 75 passed. Diff over the reviewed entry is those two edits only. No submit; the gate is lent to luthen for W4972's 9.3.3 runs and the host holds its review of the W5069 entry. | 2027-01-01T03:41:17Z: 2026-12-31 LANDED 95c33a35f: membudget hold passes a SIGTERM to its command through a _Relay in membudget_cli.py and keeps the lease until the command ends, and takes SIGINT and SIGHUP without dying. The landed entry differs from the reviewed tip 2cfa94b1d by the queue files only. Host verified the landing. W3416's real-client probe re-run on the landed install is the remaining witness for W3416.",
       "issued_at": "2026-12-31T22:27:07Z",
       "minted_during": "interrupt",
       "caused_by": "W3416",
-      "last_worked": "2026-12-31T23:46:22Z",
+      "last_worked": "2027-01-01T03:41:17Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20270101T034117Z"
     },
     {
       "symbol": "W5069",
       "title": "fence test_watch_freeze's real-child test hung to timeout in gate invocation 7bd9bd60 at stack K tip adc8d20c7 with no fence file touched: prove the race",
-      "status": "ready",
+      "status": "done",
       "enables": [],
       "touches": [
         "fence"
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Name the actors (command, child, Guard thread, the test's two queue ends), mark the assumed orderings, draw the happens-before graph, find where asked.get() or answers.get() waits on a dead or silent actor, make it impossible, witness it with a forced interleaving, and say whether the test gets a typed failure for the other side gone",
-      "evidence": "2026-12-31T22:55:39Z: 2026-12-31 INSTANCE: gate invocation 7bd9bd60-64fa-4b43-8c15-3ffa5dd0266b, stack K tip adc8d20c7 (base 3821dcee5; K touches check_mutants, rules_py, hooks gatetargets and corpus, no fence file): //fence:test_watch_freeze printed four dots then 'Test timed out at 2026-12-31 22:49:48 UTC' (size small): the fifth test, test_a_real_child_reads_stopped_while_frozen_and_not_after_the_clear_run (fence/tests/test_watch_freeze.py:126) hung. A hang is an actor that stopped answering, not a slow run. READING taken (not a finding): 12 sequential pytest runs of that one test from the LIVE fence dir all passed (host asked for the census from an extract and not the live tree; I stop there). K is parked behind this card, no resubmit to see if it passes (host 2026-12-31). | 2026-12-31T22:59:32Z: 2026-12-31 PROOF, read from fence/src/mikemol/fence/watcher.py:222-275 and fence/tests/test_watch_freeze.py:126. ACTORS: T (the test thread), G (Guard's daemon thread running watch_freeze), C (forked command, parked in signal.pause), K (C's forked child, parked); T and G share two queues, asked and answers; G's reader is read() = asked.put(None) then answers.get(). G's loop: read, record sample, advance, then wait(0.0) = done.wait(0.0), which is False until T's __exit__ calls done.set(); the done check comes AFTER a sample, never while G waits for one. ORDERINGS THE TEST ASSUMES: (1) the test's LAST answers.put(_UNDER) is consumed by G only AFTER T has run done.set() in Guard.__exit__ (so wait(0.0) is True and G leaves); (2) K's state letter T is visible in /proc/<K>/stat once G's ask #3 arrives (a different hazard, an assertion not a hang: SIGSTOP of a parked process takes effect when it is next scheduled). HAPPENS-BEFORE: put(last) happens-before G's get returns; done.set() is program-ordered after the with body in T; there is NO edge between G's wait(0.0) and T's done.set(). THE BAD INTERLEAVING: T is descheduled for more than the 5 ms GIL switch interval between its last put() and done.set() (a loaded gate: 1364 actions), G takes the GIL, consumes the sample, finds wait(0.0) False, calls read() again, asked.put, answers.get() with no answer ever coming; T resumes, done.set(), then join() waits on a G parked for ever: a hang to the small-size timeout, which is what invocation 7bd9bd60 printed (four dots, then 'Test timed out'). WITNESS, forced (scratch y_w5069_force.py against the extract's fence, no real processes, parked-at-exit order forced by T waiting for G's last ask first): old protocol: exit returned=False (hangs, probe bound 5 s); closing protocol: exit returned=True. FIX, in the extract (fence/tests/test_watch_freeze.py, not cut): a _Handoff class holds the two queues plus a closing event; read() returns an under-limit sample when closed instead of waiting, and close() sets closing then puts one answer, so a reader already parked is released and one yet to ask returns at once; the real-child test ends with hand.close(); NEW TEST test_a_guard_parked_in_its_reader_stops_once_the_handoff_is_closed drives the forced order deterministically and passes. RAN: tests/test_watch_freeze.py 6 passed with PYTHONPATH to the extract. TYPED FAILURE: yes, the fix should give the test a named failure for the other side gone; the unbounded get() is why a dead or parked actor reads as a timeout. Install a threading.excepthook in the test that puts a GONE sentinel on asked (Guard._run lets a body exception propagate to it), and make the hand-off helpers raise a typed error on the sentinel; not done here, needs its own test. SECOND HAZARD SEEN: pytest warns 'This process is multi-threaded, use of fork() may lead to deadlocks in the child' at os.fork() in _forked_pair; the forked command and child only write a pipe, pause and _exit, which take no locks, so no deadlock path is claimed, but the warning exists. OWED before a cut: ruff/mypy on the file, gen_warrants for the new test (fence/warrants.bib), a paydown entry (fence/pyproject.toml is owed, value 2), host review. | 2026-12-31T23:01:21Z: 2026-12-31 HOST ITEM 1, TEST HARNESS ONLY, with the production read() cited. Production reader: fence/src/mikemol/fence/guard_cli.py:130-131 builds read = reader(spec.endpoint, spec.query, environ) and enters Guard(spec.row, child.pid, read); fence/src/mikemol/fence/reading.py:152-156 read() is endpoint_url then fetcher(query_url(...), TIMEOUT_S) with TIMEOUT_S = 10.0 (line 38), and fetch (lines 111-136) opens an HTTPConnection with timeout=timeout and swallows OSError/ValueError/HTTPException to None; so the production read() ALWAYS RETURNS on its own, within the socket timeout per operation (a connect, a send, a recv each bounded; a trickling body could take longer in total, unread). It never waits on a peer that the Guard's owner must answer, which is what parked the test's reader. The shape 'done is checked only after a sample' is still there: at exit (guard_cli.py:132, child.wait() returns, the ExitStack runs Guard.__exit__ = done.set() then join()) a Guard that is inside a read waits for that read to return, up to the HTTP timeout, then wait(interval) returns True at once because done is set; with a real interval_s the wait itself is done.wait(interval), which returns the moment done is set. So production cost is at most one read of latency at exit, never a park. The fix therefore belongs in the test (the _Handoff), not watcher.py; no watcher.py change claimed. Item 2: the fork() warning is carded separately as W5070. Item 3: the typed GONE failure is the next step on this card, not in the stack. | 2026-12-31T23:17:16Z: 2026-12-31 CUT: refs/wip/q-w5069 5a2a70515 (tree 85a3260f6) on main 3821dcee5, 5 files, all under fence: tests/test_watch_freeze.py (_Handoff + the forced-order test), src/mikemol/fence/guard_cli.py (_spawn over os.posix_spawnp with POSIX_SPAWN_CLOSE for every open descriptor from 3 up, wait by os.waitpid and waitstatus_to_exitcode), tests/test_guard_cli.py (descriptor witness), pyproject.toml (the guard_cli.py per-file-ignores entry, 2 rules, removed: fence/pyproject.toml 2 counted to 0), warrants.bib (2 warrants appended: watch_freeze and guard_cli). RAN in the extract: pytest tests/test_guard_cli.py tests/test_watch_freeze.py 20 passed before the descriptor test, tests/test_guard_cli.py 15 passed with it; ruff check and format --check clean on the three touched py files; strict mypy no issues on all three; pairing_all fence 365 test functions 0 findings; graph --check fresh; y_w5069_force.py old protocol exit returned=False, closing protocol exit returned=True; MUTANT: guard_cli copy with the closing condition replaced by fd < 0 makes test_a_descriptor_the_launcher_holds_open_does_not_reach_the_command FAIL (actual 1, expected 0), so the witness sees the closing. NOT RUN: the whole-fence pytest, the bazel targets (ONLY AT THE GATE), mutants_gen (the dist commits no sites at main). One honest difference from Popen, not tested: Popen resets the signal dispositions and the signal mask in the child, posix_spawnp without attributes leaves them; the command inherits what guard_cli.run was started with. | 2026-12-31T23:22:48Z: 2026-12-31 RECUT, correcting the CUT line above: I had listed a signal difference between Popen and posix_spawnp as 'not tested'; it is a real behaviour change, so it is fixed and witnessed instead. Python ignores SIGPIPE in its own process; Popen's restore_signals puts SIGPIPE and SIGXFSZ back to the default in the child; posix_spawnp without setsigdef would hand the guarded command an ignored SIGPIPE (a bazel client or a pipeline under it would then see EPIPE errors where it used to die quietly). guard_cli._spawn now passes setsigdef of SIGPIPE and SIGXFSZ. NEW TEST test_the_command_does_not_inherit_this_processs_ignored_sigpipe sets SIGPIPE ignored in the test process, runs sh reading its own SigIgn mask from /proc/self/status and exits with bit 12; MUTANT (copy of the source without setsigdef) FAILS it, actual 1 expected 0; the real source passes. Both mutants (closing removed, setsigdef removed) fail their witness. RAN again: tests/test_guard_cli.py plus tests/test_watch_freeze.py 22 passed; ruff check, ruff format --check and strict mypy clean on guard_cli.py and test_guard_cli.py; graph --check fresh; gen_warrants appended 3 warrants in all (watch_freeze, guard_cli twice). Not run: the whole-fence pytest, bazel (ONLY AT THE GATE). Final entry refs/wip/q-w5069 84dd8a6be tree d57eabca2 on main 3821dcee5; queue files not yet recut.",
+      "next_bounded_step": null,
+      "evidence": "2026-12-31T22:55:39Z: 2026-12-31 INSTANCE: gate invocation 7bd9bd60-64fa-4b43-8c15-3ffa5dd0266b, stack K tip adc8d20c7 (base 3821dcee5; K touches check_mutants, rules_py, hooks gatetargets and corpus, no fence file): //fence:test_watch_freeze printed four dots then 'Test timed out at 2026-12-31 22:49:48 UTC' (size small): the fifth test, test_a_real_child_reads_stopped_while_frozen_and_not_after_the_clear_run (fence/tests/test_watch_freeze.py:126) hung. A hang is an actor that stopped answering, not a slow run. READING taken (not a finding): 12 sequential pytest runs of that one test from the LIVE fence dir all passed (host asked for the census from an extract and not the live tree; I stop there). K is parked behind this card, no resubmit to see if it passes (host 2026-12-31). | 2026-12-31T22:59:32Z: 2026-12-31 PROOF, read from fence/src/mikemol/fence/watcher.py:222-275 and fence/tests/test_watch_freeze.py:126. ACTORS: T (the test thread), G (Guard's daemon thread running watch_freeze), C (forked command, parked in signal.pause), K (C's forked child, parked); T and G share two queues, asked and answers; G's reader is read() = asked.put(None) then answers.get(). G's loop: read, record sample, advance, then wait(0.0) = done.wait(0.0), which is False until T's __exit__ calls done.set(); the done check comes AFTER a sample, never while G waits for one. ORDERINGS THE TEST ASSUMES: (1) the test's LAST answers.put(_UNDER) is consumed by G only AFTER T has run done.set() in Guard.__exit__ (so wait(0.0) is True and G leaves); (2) K's state letter T is visible in /proc/<K>/stat once G's ask #3 arrives (a different hazard, an assertion not a hang: SIGSTOP of a parked process takes effect when it is next scheduled). HAPPENS-BEFORE: put(last) happens-before G's get returns; done.set() is program-ordered after the with body in T; there is NO edge between G's wait(0.0) and T's done.set(). THE BAD INTERLEAVING: T is descheduled for more than the 5 ms GIL switch interval between its last put() and done.set() (a loaded gate: 1364 actions), G takes the GIL, consumes the sample, finds wait(0.0) False, calls read() again, asked.put, answers.get() with no answer ever coming; T resumes, done.set(), then join() waits on a G parked for ever: a hang to the small-size timeout, which is what invocation 7bd9bd60 printed (four dots, then 'Test timed out'). WITNESS, forced (scratch y_w5069_force.py against the extract's fence, no real processes, parked-at-exit order forced by T waiting for G's last ask first): old protocol: exit returned=False (hangs, probe bound 5 s); closing protocol: exit returned=True. FIX, in the extract (fence/tests/test_watch_freeze.py, not cut): a _Handoff class holds the two queues plus a closing event; read() returns an under-limit sample when closed instead of waiting, and close() sets closing then puts one answer, so a reader already parked is released and one yet to ask returns at once; the real-child test ends with hand.close(); NEW TEST test_a_guard_parked_in_its_reader_stops_once_the_handoff_is_closed drives the forced order deterministically and passes. RAN: tests/test_watch_freeze.py 6 passed with PYTHONPATH to the extract. TYPED FAILURE: yes, the fix should give the test a named failure for the other side gone; the unbounded get() is why a dead or parked actor reads as a timeout. Install a threading.excepthook in the test that puts a GONE sentinel on asked (Guard._run lets a body exception propagate to it), and make the hand-off helpers raise a typed error on the sentinel; not done here, needs its own test. SECOND HAZARD SEEN: pytest warns 'This process is multi-threaded, use of fork() may lead to deadlocks in the child' at os.fork() in _forked_pair; the forked command and child only write a pipe, pause and _exit, which take no locks, so no deadlock path is claimed, but the warning exists. OWED before a cut: ruff/mypy on the file, gen_warrants for the new test (fence/warrants.bib), a paydown entry (fence/pyproject.toml is owed, value 2), host review. | 2026-12-31T23:01:21Z: 2026-12-31 HOST ITEM 1, TEST HARNESS ONLY, with the production read() cited. Production reader: fence/src/mikemol/fence/guard_cli.py:130-131 builds read = reader(spec.endpoint, spec.query, environ) and enters Guard(spec.row, child.pid, read); fence/src/mikemol/fence/reading.py:152-156 read() is endpoint_url then fetcher(query_url(...), TIMEOUT_S) with TIMEOUT_S = 10.0 (line 38), and fetch (lines 111-136) opens an HTTPConnection with timeout=timeout and swallows OSError/ValueError/HTTPException to None; so the production read() ALWAYS RETURNS on its own, within the socket timeout per operation (a connect, a send, a recv each bounded; a trickling body could take longer in total, unread). It never waits on a peer that the Guard's owner must answer, which is what parked the test's reader. The shape 'done is checked only after a sample' is still there: at exit (guard_cli.py:132, child.wait() returns, the ExitStack runs Guard.__exit__ = done.set() then join()) a Guard that is inside a read waits for that read to return, up to the HTTP timeout, then wait(interval) returns True at once because done is set; with a real interval_s the wait itself is done.wait(interval), which returns the moment done is set. So production cost is at most one read of latency at exit, never a park. The fix therefore belongs in the test (the _Handoff), not watcher.py; no watcher.py change claimed. Item 2: the fork() warning is carded separately as W5070. Item 3: the typed GONE failure is the next step on this card, not in the stack. | 2026-12-31T23:17:16Z: 2026-12-31 CUT: refs/wip/q-w5069 5a2a70515 (tree 85a3260f6) on main 3821dcee5, 5 files, all under fence: tests/test_watch_freeze.py (_Handoff + the forced-order test), src/mikemol/fence/guard_cli.py (_spawn over os.posix_spawnp with POSIX_SPAWN_CLOSE for every open descriptor from 3 up, wait by os.waitpid and waitstatus_to_exitcode), tests/test_guard_cli.py (descriptor witness), pyproject.toml (the guard_cli.py per-file-ignores entry, 2 rules, removed: fence/pyproject.toml 2 counted to 0), warrants.bib (2 warrants appended: watch_freeze and guard_cli). RAN in the extract: pytest tests/test_guard_cli.py tests/test_watch_freeze.py 20 passed before the descriptor test, tests/test_guard_cli.py 15 passed with it; ruff check and format --check clean on the three touched py files; strict mypy no issues on all three; pairing_all fence 365 test functions 0 findings; graph --check fresh; y_w5069_force.py old protocol exit returned=False, closing protocol exit returned=True; MUTANT: guard_cli copy with the closing condition replaced by fd < 0 makes test_a_descriptor_the_launcher_holds_open_does_not_reach_the_command FAIL (actual 1, expected 0), so the witness sees the closing. NOT RUN: the whole-fence pytest, the bazel targets (ONLY AT THE GATE), mutants_gen (the dist commits no sites at main). One honest difference from Popen, not tested: Popen resets the signal dispositions and the signal mask in the child, posix_spawnp without attributes leaves them; the command inherits what guard_cli.run was started with. | 2026-12-31T23:22:48Z: 2026-12-31 RECUT, correcting the CUT line above: I had listed a signal difference between Popen and posix_spawnp as 'not tested'; it is a real behaviour change, so it is fixed and witnessed instead. Python ignores SIGPIPE in its own process; Popen's restore_signals puts SIGPIPE and SIGXFSZ back to the default in the child; posix_spawnp without setsigdef would hand the guarded command an ignored SIGPIPE (a bazel client or a pipeline under it would then see EPIPE errors where it used to die quietly). guard_cli._spawn now passes setsigdef of SIGPIPE and SIGXFSZ. NEW TEST test_the_command_does_not_inherit_this_processs_ignored_sigpipe sets SIGPIPE ignored in the test process, runs sh reading its own SigIgn mask from /proc/self/status and exits with bit 12; MUTANT (copy of the source without setsigdef) FAILS it, actual 1 expected 0; the real source passes. Both mutants (closing removed, setsigdef removed) fail their witness. RAN again: tests/test_guard_cli.py plus tests/test_watch_freeze.py 22 passed; ruff check, ruff format --check and strict mypy clean on guard_cli.py and test_guard_cli.py; graph --check fresh; gen_warrants appended 3 warrants in all (watch_freeze, guard_cli twice). Not run: the whole-fence pytest, bazel (ONLY AT THE GATE). Final entry refs/wip/q-w5069 84dd8a6be tree d57eabca2 on main 3821dcee5; queue files not yet recut. | 2027-01-01T03:41:05Z: 2026-12-31 LANDED 22359c078 (origin main 95c33a35f with W5068): fence's freeze test hands its reader a closing signal so the guard cannot park at exit, and guard_cli starts its command through posix_spawnp with the descriptor list and the SIGPIPE and SIGXFSZ reset; fence's subprocess per-file exemption fell 2 to 0. Landed tree equals the reviewed entry (diff of 11b247306 against 22359c078 empty). Gate BuildBuddy invocation 1d501695-3e90-480a-9f8f-0f6c1700f39c. Host verified the landing.",
       "issued_at": "2026-12-31T22:54:55Z",
       "minted_during": "interrupt",
       "caused_by": "W2807",
-      "last_worked": "2026-12-31T23:22:48Z",
-      "ticks_blocked": 0
+      "last_worked": "2027-01-01T03:41:05Z",
+      "ticks_blocked": 0,
+      "completed": "20270101T034105Z"
     },
     {
       "symbol": "W5070",
@@ -110014,16 +110018,33 @@
     {
       "symbol": "W5071",
       "title": "Retro: off-round stack W5069 left the published round",
+      "status": "done",
+      "enables": [],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2027-01-01T03:47:24Z: 2026-12-31 ROOT: the stack (W5069 then W5068) left the round because the host ordered it: the host's slot word named s-w5069 then s2-w5068 on 2026-12-31 after its review PASS, and both cards were minted after the published round (W5069 2026-12-30, the round published before it held them), so the published round could not hold them; the reason for leaving the rank is a host-directed order, not a graph defect in the cards (W5069 carried no blocked_on or enables that hid it). LANDED: 22359c078 and 95c33a35f on main. The stack landed, so the retro card's note that it may not have landed is answered.",
+      "issued_at": "2027-01-01T01:18:46Z",
+      "minted_during": "interrupt",
+      "caused_by": "W5069",
+      "last_worked": "2027-01-01T03:47:24Z",
+      "ticks_blocked": 0,
+      "completed": "20270101T034724Z"
+    },
+    {
+      "symbol": "W5072",
+      "title": "Retro: off-round stack W2807, W5055 left the published round",
       "status": "ready",
       "enables": [],
       "touches": [],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Answer with a retro root: the graph defect that kept the card out of the round, or the reason for leaving the rank. off-round stack admitted. Outside the round: W5069: the queue does not say why: ranked below the round's width, a fruit-class member behind its stand-in, or taken after the round was published. Round cards passed over: W4926, W2141, W4174, W2531, W3165, W3332, W4927, W2433, W1415, W3118, W4857, W4858, W1388, W1657, W2474, W3244, W1334, W1336, W1328, W1443, W1454, W1457, W1466, W1674, W1678, W2432, W2462, W2485, W4871, W3245, W3405, W3082, W3084, W3087, W3371, W4427, W2984, W3376, W4443, W3341, W3009, W3144, W3386, W3203, W3409, W3388, W3373, W2772, W3343, W2965, W3325, W3326, W3029, W5032, W3134, W3268, W3336, W2974, W5059, W3101, W3330, W4540, W4541, W4542, W4543, W3295, W3104, W4831, W2973, W3287, W4523, W2986, W3019, W3020, W3052, W3168, W3305, W3339, W3345, W3346, W3347, W3363, W3561, W3265, W4782, W3328, W4546, W4547, W3511, W3031, W1960, W3059, W3288, W4408, W4884, W4885, W3699, W3038, W4784, W4785, W4786, W4466, W2979, W3410, W4410, W4887, W4905, W4525, W4744, W4790, W4791, W2957, W3145, W3387, W3413, W4279, W4417, W4514, W4703, W4213, W3321, W3317, W3318, W4516, W4532, W4534, W4535, W4462, W4739, W3189, W3190, W3191, W3192, W3193, W3194, W3195, W4520, W4529, W5035, W4241, W3043, W4441, W4479, W2766, W2948, W2969, W2970, W2975, W2976, W2977, W2978, W2987, W2990, W2997, W2999, W3000, W3001, W3017, W3023, W3024, W3025, W3030, W3035, W3045, W3047, W3048, W3074, W3076, W3077, W3091, W3095, W3096, W3146, W3150, W3177, W3197, W3200, W3294, W3297, W3334, W3335, W3355, W3382, W3385, W3394, W3398, W3400, W3415, W3652, W4380, W4474, W4528, W4653, W4731, W4746, W4747, W4748, W4749, W4755, W4832, W4979, W2623. Round file: round.json. Filed at submit, before the gate: the stack may not have landed.",
+      "next_bounded_step": "Answer with a retro root: the graph defect that kept the card out of the round, or the reason for leaving the rank. off-round stack admitted. Outside the round: W2807: the queue does not say why: ranked below the round's width, a fruit-class member behind its stand-in, or taken after the round was published; W5055: the queue does not say why: ranked below the round's width, a fruit-class member behind its stand-in, or taken after the round was published. Round cards passed over: W4926, W2141, W4174, W2531, W3165, W3332, W4927, W2433, W1415, W3118, W4857, W4858, W1388, W1657, W2474, W3244, W1334, W1336, W1328, W1443, W1454, W1457, W1466, W1674, W1678, W2432, W2462, W2485, W4871, W3245, W3405, W3082, W3084, W3087, W3371, W4427, W2984, W3376, W4443, W3341, W3009, W3144, W3386, W3203, W3409, W3388, W3373, W2772, W3343, W2965, W3325, W3326, W3029, W5032, W5059, W3134, W3268, W3336, W2974, W3101, W3330, W4540, W4541, W4542, W4543, W3295, W3104, W4831, W2973, W3287, W4523, W2986, W3019, W3020, W3052, W3168, W3305, W3339, W3345, W3346, W3347, W3363, W3422, W3561, W3265, W4782, W3328, W4546, W4547, W3511, W3031, W1960, W3059, W3288, W4408, W4884, W4885, W3699, W3038, W4784, W4785, W4786, W4466, W2979, W3410, W4410, W4887, W4905, W4525, W4744, W4790, W4791, W2957, W3145, W3387, W3413, W4279, W4417, W4514, W4703, W4213, W3321, W3317, W3318, W4516, W4532, W4534, W4535, W4462, W4739, W3189, W3190, W3191, W3192, W3193, W3194, W3195, W4520, W4529, W5035, W4241, W3043, W4441, W4479, W2766, W2948, W2969, W2970, W2975, W2976, W2977, W2978, W2987, W2990, W2997, W2999, W3000, W3001, W3017, W3023, W3024, W3025, W3030, W3035, W3045, W3047, W3048, W3074, W3076, W3077, W3091, W3095, W3096, W3146, W3150, W3177, W3197, W3200, W3294, W3297, W3334, W3335, W3355, W3382, W3385, W3394, W3398, W3400, W3415, W3652, W4380, W4474, W4528, W4653, W4731, W4746, W4747, W4748, W4749, W4755, W4832, W4979, W2623. Round file: round.json. Filed at submit, before the gate: the stack may not have landed.",
       "evidence": "",
-      "issued_at": "2027-01-01T01:18:46Z",
+      "issued_at": "2027-01-01T04:11:37Z",
       "minted_during": "interrupt",
-      "caused_by": "W5069",
+      "caused_by": "W2807",
       "last_worked": null,
       "ticks_blocked": 0
     }

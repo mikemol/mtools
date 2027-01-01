@@ -37,7 +37,9 @@ Homepage = "https://github.com/mikemol/mtools"
 # ⚑ THE SAME THREE AS THE SIBLINGS, for the same reasons (see ratchet/pyproject.toml).
 # ⚑ `mikemol-procrun` IS A RUNTIME DEPENDENCY NOW (W4820), so the dev group no longer lists it:
 # the witness that builds a decoy repository reaches git through the same seam.
-dev = ["pytest", "mypy", "ruff==0.16.6"]
+# ⚑ AND `mikemol-expect` (W4102), the tests' assertion vocabulary, dev-only: the module itself
+# reaches no assertion library.
+dev = ["pytest", "mypy", "ruff==0.16.6", "mikemol-expect"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -52,9 +54,10 @@ environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
 mikemol-procrun = { path = "../procrun" }
+mikemol-expect = { path = "../expect" }
 
 [tool.ruff.lint.isort]
-known-third-party = ["mikemol.procrun"]
+known-third-party = ["mikemol.procrun", "mikemol.expect"]
 
 [tool.pytest.ini_options]
 empty_parameter_set_mark = "fail_at_collect"  # a parametrize that collects zero cases FAILS; it never reads as a skip (W88, arms in W90)
@@ -103,6 +106,7 @@ fixture-parentheses = true
 [tool.ruff.lint.flake8-copyright]
 notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \(c\) \d{4} Mike Mol'
 
-# ⚑⚑ PER FILE, NEVER A GLOB: each line is one module that needs it.
+# ⚑⚑ PER FILE, NEVER A GLOB: each line is one module that needs it. THE TESTS STATE THEIR CHECKS
+# THROUGH `mikemol.expect` (W4102), which raises `AssertionError` itself, so no test module
+# needs the `assert` exemption (W4075).
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["assert"]

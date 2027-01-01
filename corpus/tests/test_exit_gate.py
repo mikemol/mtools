@@ -13,6 +13,8 @@ import json
 from pathlib import Path
 from typing import cast
 
+from mikemol.expect import That, holds
+
 from mikemol.corpus import exitcensus
 
 _ROOT = Path(__file__).parents[2]
@@ -30,7 +32,7 @@ def test_the_runfiles_hold_enough_constants_to_make_a_pass_mean_something() -> N
     """The positive control: the census sees dozens of constants, so a pass is not empty."""
     doc = cast("object", json.loads(_TABLE.read_text(encoding="utf-8")))
     rows = exitcensus.census([_ROOT / dist for dist in _DISTS], exitcensus.table_of(doc))
-    assert len(rows) >= _MINIMUM
+    holds(len(rows) >= _MINIMUM)
 
 
 def test_the_census_reads_mutantcells_exit_constants() -> None:
@@ -38,9 +40,9 @@ def test_the_census_reads_mutantcells_exit_constants() -> None:
     doc = cast("object", json.loads(_TABLE.read_text(encoding="utf-8")))
     rows = exitcensus.census([_ROOT / dist for dist in _DISTS], exitcensus.table_of(doc))
     names = {row.constant.name for row in rows if "/mutantcell/" in row.constant.path}
-    assert {"EXIT_NO_CAP", "EXIT_CANNOT_RUN"} <= names
+    holds({"EXIT_NO_CAP", "EXIT_CANNOT_RUN"} <= names)
 
 
 def test_no_new_disagreement_with_the_exit_table_and_no_fixed_one_left_listed() -> None:
     """The gate: the baseline equals today's violations, so it can only shrink."""
-    assert exitcensus.main(["--baseline", str(_BASELINE), *_args()]) == 0
+    That(exitcensus.main(["--baseline", str(_BASELINE), *_args()])).equals(0)

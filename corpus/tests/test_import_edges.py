@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import Having, That
+
 from mikemol.corpus import import_edges
 
 if TYPE_CHECKING:
@@ -51,22 +53,25 @@ from . import relative
 """
 
 # Names that execute when the module is imported.
-_EAGER = {
-    "plain",
-    "pkg",
-    "dotted",
-    "in_if",
-    "in_try",
-    "in_handler",
-    "in_finally",
-    "in_for",
-    "in_with",
-    # ⚑ A CLASS BODY RUNS AT DEFINITION (W861), so an import directly in it fires on import.
-    "in_class",
-}
+_EAGER = frozenset(
+    {
+        "plain",
+        "pkg",
+        "dotted",
+        "in_if",
+        "in_try",
+        "in_handler",
+        "in_finally",
+        "in_for",
+        "in_with",
+        # ⚑ A CLASS BODY RUNS AT DEFINITION (W861), so an import directly in it fires on import.
+        "in_class",
+    }
+)
 
 # Names that fire only when something is called; a method's import is deferred, a class body's not.
-_LAZY = {"in_function", "deferred", "in_method"}
+_LAZY = frozenset({"in_function", "deferred", "in_method"})
+_NONE: frozenset[str] = frozenset()
 
 
 def _fixture(tmp_path: Path) -> str:
@@ -88,7 +93,7 @@ def test_every_module_scope_import_shape_is_an_eager_edge(tmp_path: Path) -> Non
     direction: a suite certified as not reaching a store that aborts when run.
     """
     got = import_edges.module_level(_fixture(tmp_path))
-    assert _EAGER - got == set()
+    That(_EAGER - got).equals(_NONE)
 
 
 def test_imports_inside_definitions_never_leak_into_module_level(tmp_path: Path) -> None:
@@ -97,19 +102,19 @@ def test_imports_inside_definitions_never_leak_into_module_level(tmp_path: Path)
     ⚑⚑⚑ The arm that would have caught substrate's measured 54-of-99 false positive: a lazy import
     read as eager made a lexer and a text gate both "reach" a store.
     """
-    assert import_edges.module_level(_fixture(tmp_path)) & _LAZY == set()
+    That(import_edges.module_level(_fixture(tmp_path)) & _LAZY).equals(_NONE)
 
 
 def test_deferred_imports_are_reported_separately(tmp_path: Path) -> None:
     """Imports inside definitions are returned by `deferred`, not merged into module level."""
-    assert _LAZY - import_edges.deferred(_fixture(tmp_path)) == set()
+    That(_LAZY - import_edges.deferred(_fixture(tmp_path))).equals(_NONE)
 
 
 def test_a_relative_import_is_not_an_edge(tmp_path: Path) -> None:
     """`from . import x` contributes no name: it names nothing an index can resolve."""
     got = import_edges.module_level(_fixture(tmp_path))
-    assert "" not in got
-    assert "relative" not in got
+    Having(got).lacks("")
+    Having(got).lacks("relative")
 
 
 def test_an_unparseable_or_missing_file_yields_no_edges(tmp_path: Path) -> None:
@@ -119,8 +124,8 @@ def test_an_unparseable_or_missing_file_yields_no_edges(tmp_path: Path) -> None:
     """
     broken = tmp_path / "broken.py"
     broken.write_text("def (:\n", encoding="utf-8")
-    assert import_edges.module_level(str(broken)) == frozenset()
-    assert import_edges.deferred(str(tmp_path / "absent.py")) == frozenset()
+    That(import_edges.module_level(str(broken))).equals(_NONE)
+    That(import_edges.deferred(str(tmp_path / "absent.py"))).equals(_NONE)
 
 
 def test_a_known_local_import_is_seen(tmp_path: Path) -> None:
@@ -131,7 +136,7 @@ def test_a_known_local_import_is_seen(tmp_path: Path) -> None:
     """
     path = tmp_path / "user.py"
     path.write_text("from mypkg import helper\n", encoding="utf-8")
-    assert "mypkg" in import_edges.module_level(str(path))
+    Having(import_edges.module_level(str(path))).contains("mypkg")
 
 
 _BRANCHES = """
@@ -159,9 +164,10 @@ def test_else_and_match_bodies_are_eager_and_a_def_inside_an_if_is_deferred(
     path = tmp_path / "branches.py"
     path.write_text(_BRANCHES, encoding="utf-8")
     eager = import_edges.module_level(str(path))
-    assert {"in_else", "in_case"} <= eager
-    assert "deferred_in_if" not in eager
-    assert import_edges.deferred(str(path)) == {"deferred_in_if"}
+    Having(eager).contains("in_else")
+    Having(eager).contains("in_case")
+    Having(eager).lacks("deferred_in_if")
+    That(import_edges.deferred(str(path))).equals(frozenset({"deferred_in_if"}))
 
 
 def test_a_relative_import_with_a_module_name_is_no_edge_in_either_spelling(
@@ -172,8 +178,8 @@ def test_a_relative_import_with_a_module_name_is_no_edge_in_either_spelling(
     path.write_text(_BRANCHES, encoding="utf-8")
     flat = import_edges.module_level(str(path))
     dotted = import_edges.module_level_dotted(str(path))
-    assert "sibling" not in flat
-    assert not any(name.startswith("sibling") for name in dotted)
+    Having(flat).lacks("sibling")
+    That([name for name in dotted if name.startswith("sibling")]).equals([])
 
 
 def test_the_dotted_reading_names_submodule_candidates(tmp_path: Path) -> None:
@@ -184,6 +190,8 @@ def test_the_dotted_reading_names_submodule_candidates(tmp_path: Path) -> None:
     """
     path = tmp_path / "pkgfile.py"
     path.write_text("from mypkg.sub import helper\n", encoding="utf-8")
-    assert import_edges.module_level_dotted(str(path)) == {"mypkg.sub", "mypkg.sub.helper"}
-    assert import_edges.module_level(str(path)) == {"mypkg"}
-    assert import_edges.deferred_dotted(str(path)) == frozenset()
+    That(import_edges.module_level_dotted(str(path))).equals(
+        frozenset({"mypkg.sub", "mypkg.sub.helper"})
+    )
+    That(import_edges.module_level(str(path))).equals(frozenset({"mypkg"}))
+    That(import_edges.deferred_dotted(str(path))).equals(_NONE)

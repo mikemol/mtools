@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from mikemol.expect import That
+
 from mikemol.corpus import suite_pragmas
 
 if TYPE_CHECKING:
@@ -44,19 +46,19 @@ def test_the_dependency_pragma_is_read_wherever_it_sits(tmp_path: Path) -> None:
         ("x = 1\n# selftest-requires: panflute\n", ("panflute",)),
     )
     for src, want in cases:
-        assert suite_pragmas.requires(_write(tmp_path, src)) == want
+        That(suite_pragmas.requires(_write(tmp_path, src))).equals(want)
 
 
 def test_no_dependency_pragma_is_empty_not_an_error(tmp_path: Path) -> None:
     """A suite that declares no dependency yields an empty tuple."""
-    assert suite_pragmas.requires(_write(tmp_path, "print('hi')\n")) == ()
+    That(suite_pragmas.requires(_write(tmp_path, "print('hi')\n"))).equals(())
 
 
 def test_an_admitted_tenant_becomes_its_flag(tmp_path: Path) -> None:
     """`sandbox` and `live`, admitted, declare `--sandbox` and `--live`."""
     for name in _SUBSTRATE_TENANTS:
         path = _write(tmp_path, f"# selftest-tenant: {name}\n")
-        assert suite_pragmas.tenant(path, admitted=_SUBSTRATE_TENANTS) == f"--{name}"
+        That(suite_pragmas.tenant(path, admitted=_SUBSTRATE_TENANTS)).equals(f"--{name}")
 
 
 def test_a_typo_or_unadmitted_tenant_declares_nothing(tmp_path: Path) -> None:
@@ -71,7 +73,7 @@ def test_a_typo_or_unadmitted_tenant_declares_nothing(tmp_path: Path) -> None:
         "print('hi')\n",
         "import os\nos.environ['SUBSTRATE_STORE'] = 'sandbox'\n",
     ):
-        assert suite_pragmas.tenant(_write(tmp_path, src), admitted=_SUBSTRATE_TENANTS) is None
+        That(suite_pragmas.tenant(_write(tmp_path, src), admitted=_SUBSTRATE_TENANTS)).is_same(None)
 
 
 def test_the_admitted_tenants_are_the_callers(tmp_path: Path) -> None:
@@ -81,9 +83,9 @@ def test_the_admitted_tenants_are_the_callers(tmp_path: Path) -> None:
     refuse every other repo's tenants and accept substrate's everywhere.
     """
     path = _write(tmp_path, "# selftest-tenant: staging\n")
-    assert suite_pragmas.tenant(path, admitted=("staging",)) == "--staging"
+    That(suite_pragmas.tenant(path, admitted=("staging",))).equals("--staging")
     live = _write(tmp_path, "# selftest-tenant: live\n")
-    assert suite_pragmas.tenant(live, admitted=("staging",)) is None
+    That(suite_pragmas.tenant(live, admitted=("staging",))).is_same(None)
 
 
 def test_an_unreadable_file_declares_nothing(tmp_path: Path) -> None:
@@ -92,5 +94,5 @@ def test_an_unreadable_file_declares_nothing(tmp_path: Path) -> None:
     ⚑ The runner asks every discovered file; the failure surfaces when the suite is RUN.
     """
     missing = str(tmp_path / "gone.py")
-    assert suite_pragmas.requires(missing) == ()
-    assert suite_pragmas.tenant(missing, admitted=_SUBSTRATE_TENANTS) is None
+    That(suite_pragmas.requires(missing)).equals(())
+    That(suite_pragmas.tenant(missing, admitted=_SUBSTRATE_TENANTS)).is_same(None)
