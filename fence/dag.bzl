@@ -232,7 +232,8 @@ GRAPH = {
       ],
       "reads": [],
       "siblings": [
-        "mikemol.expect"
+        "mikemol.expect",
+        "mikemol.procrun"
       ],
       "typing_only": []
     },

@@ -14612,3 +14612,39 @@
 2027-01-01T10:37:07Z  status W3418 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2027-01-01T10:38:28Z  interrupt W5078 minted    -         "A fleet codemod adds the explicit rules loads that bazel 9 needs to every BUILD file, so 9.3.3 loads, and mtools is its first consumer"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5060
 2027-01-01T10:39:01Z  status W5060 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T11:20:52Z  status W1679 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T11:37:07Z  status W3420 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T11:40:11Z  interrupt W5079 minted    -         "A reader tool derives a warrant's bazel reproduction, and the pairing step refuses a warrant whose test file no declared target runs"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3432
+2027-01-01T11:40:27Z  interrupt W5080 minted    -         "A warrant's check key gets a path-free spelling, since the current one reads as an instruction to run a checkout's venv"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3432
+2027-01-01T11:40:47Z  status W3432 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:02:20Z  status W1679 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:03:24Z  status W1679 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:04:15Z  status W1679 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:07:17Z  status W5074 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:07:17Z  status W5076 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:08:41Z  status W4640 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:08:55Z  interrupt W5081 minted    -         "Inventory every tool the gate reaches through MIKEMOL_REAL_ROOT's venvs or bazel-bin, and move each to the pinned lookup or card it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4640
+2027-01-01T12:10:02Z  status W1679 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:23:22Z  interrupt W5082 minted    -         "A check names every BUILD or bzl call that is neither loaded, defined in the file nor in a declared native set, so a removed native fails before the gate"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5078
+2027-01-01T12:23:38Z  interrupt W5083 minted    -         "A codemod inserts the load line for each unloaded BUILD call from a name to label table, refuses a name with no row and is idempotent"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5078
+2027-01-01T12:23:48Z  interrupt W5084 minted    -         "mtools takes bazel_dep rules_shell, its BUILD and bzl files load sh_test and py_binary, the lock is regenerated and a window loads every package at 9.3.3"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5078
+2027-01-01T12:24:03Z  status W5083 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:24:15Z  status W5084 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:24:40Z  status W5078 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:41:34Z  status W5083 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T12:54:31Z  interrupt W5085 minted    -         "Fence's claims test starts its dead child through procrun.proc.spawn, so .claude/one-seam-baseline.txt falls from 22 lines to 21"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4820
+2027-01-01T13:06:26Z  interrupt W5086 minted    -         "Retro: off-round stack W1679, W5085 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1679
+2027-01-01T13:34:30Z  interrupt W5087 minted    -         "Shard check_mutants test_mutate_runner into shorter py_tests: it timed out at size small (60 s wall) under gate load in stack a76 though it takes 19 s quiet"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2764
+2027-01-01T13:35:29Z  status W5087 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T13:35:49Z  interrupt W5088 minted    -         "Root py_tests bound by size small wall clock: take luthen's shape, size small with timeout eternal and an RLIMIT_CPU bound per module, so load never decides a verdict"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5087
+2027-01-01T13:58:37Z  status W5077 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T14:09:56Z  status W1679 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T14:26:10Z  status W3421 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T14:45:09Z  status W4640 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T14:55:12Z  status W3437 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T15:44:23Z  interrupt W5089 minted    -         "A pre-slot command plants the declared mutants of every module a stack changes against that dist's tests and fails on any survivor"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3436
+2027-01-01T15:45:05Z  status W1665 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T16:16:14Z  status W1665 done>ready writer    "done -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T16:27:58Z  interrupt W5090 minted    -         "check_mutants test_mutate_runner is generated as one target per test with exactly its inputs, and shard_count goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5087
+2027-01-01T16:29:02Z  status W1665 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T16:35:03Z  interrupt W5091 minted    -         "Retro: off-round stack W5085 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5085

@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from mikemol.expect import Having, That
+from mikemol.procrun import proc
 
 from mikemol.fence import admit, claims, membudget_cli
 
@@ -70,9 +71,9 @@ def _dead_pid() -> int:
         a pid no process holds.
 
     """
-    pid = os.posix_spawnp("true", ["true"], dict(os.environ))
-    os.waitpid(pid, 0)
-    return pid
+    child = proc.spawn(["true"])
+    child.wait()
+    return child.pid
 
 
 def test_a_claim_is_held_and_listed_with_its_owner(
