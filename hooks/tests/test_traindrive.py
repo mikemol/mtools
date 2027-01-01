@@ -46,6 +46,12 @@ _BREAKS_GIT_DIR = (
     'mv "$MIKEMOL_REAL_ROOT/.git" "$MIKEMOL_REAL_ROOT/../kept.git"\n'
     'echo "not a pointer" > "$MIKEMOL_REAL_ROOT/.git"\n'
 )
+# A gate that passes and moves HEAD of the real repository while it runs, as a second session would.
+_MOVES_HEAD = (
+    '#!/bin/sh\necho run >> "$MIKEMOL_REAL_ROOT/runs"\n'
+    'git -C "$MIKEMOL_REAL_ROOT" -c core.hooksPath=/dev/null '
+    "commit --quiet --allow-empty -m moved\n"
+)
 _WITHDRAW_CODE = 75
 _NAMES = ("a.txt", "b.txt", "c.txt")
 _THREE = 3
@@ -283,6 +289,21 @@ def test_a_landing_refused_for_want_of_a_git_directory_is_not_committed_for_ever
         That(commit_verdict.kind_of(verdict.text, verdict.code)).equals("NOT_COMMITTED")
     That(_subjects(tmp_path / "kept.git")).equals(["first"])
     That([r.verdict for r in rounds]).equals([trainround.UNLANDABLE])
+
+
+def test_a_head_that_moved_while_the_train_was_gated_is_raced_for_every_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A second session's commit during the gate: each group is told RACED and none lands."""
+    root = _repo(tmp_path, monkeypatch, gate=_MOVES_HEAD)
+    got = _drive(root, tmp_path)
+    That(sorted(got)).equals(["1", "2", "3"])
+    for verdict in got.values():
+        That(verdict.code).equals(stackrun.EXIT_RACED)
+        That(verdict.text).equals(
+            "RACED repo: HEAD moved while the train was gated; none of it landed\n"
+        )
+    That(_subjects(root)).equals(["moved", "first"])
 
 
 def test_a_red_tip_that_is_not_a_withdraw_is_still_bisected(

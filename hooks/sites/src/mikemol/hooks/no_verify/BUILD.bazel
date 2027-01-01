@@ -85,11 +85,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -174,11 +172,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -263,11 +259,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -352,11 +346,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -441,11 +433,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -530,11 +520,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -619,11 +607,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -708,11 +694,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -797,11 +781,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -886,11 +868,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -975,11 +955,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1064,11 +1042,9 @@ mutant_site(
         "//hooks:tests/test_tick_gate.py",
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 mutant_site(
@@ -1154,12 +1130,10 @@ mutant_site(
         "//hooks:tests/test_tick_release.py",
         "//hooks:tests/test_tick_stop.py",
         ":mutants.regex",
-        ":mutants-baseline.txt",
         "//:.claude/settings.json",
         "//hooks:src/mikemol/hooks/policy/standing.rego",
     ],
     declared = "sites/src/mikemol/hooks/no_verify/mutants.regex",
-    baseline = "sites/src/mikemol/hooks/no_verify/mutants-baseline.txt",
 )
 
 test_suite(

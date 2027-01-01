@@ -24143,3 +24143,31 @@
   claim  = {MODULE.bazel, REPO.bazel, WORKSPACE.bazel and WORKSPACE each mark the root's pin.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_each_workspace_marker_makes_a_root_and_a_file_below_the_root_is_not_read},
 }
+
+@misc{hooks-no-verify-armed-hook-denies-a-bypass-read-from-its-payload-in-process,
+  section = {no_verify},
+  title  = {The decision is made from the payload's `tool_input.command`, printed as one deny},
+  claim  = {The decision is made from the payload's `tool_input.command`, printed as one deny.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_no_verify.py -k test_an_armed_hook_denies_a_bypass_read_from_its_payload_in_process},
+}
+
+@misc{hooks-no-verify-armed-hook-reading-an-ordinary-command-prints-nothing,
+  section = {no_verify},
+  title  = {The control for the deny arm: the same shape with a command that is no bypass is silent},
+  claim  = {The control for the deny arm: the same shape with a command that is no bypass is silent.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_no_verify.py -k test_an_armed_hook_reading_an_ordinary_command_prints_nothing},
+}
+
+@misc{hooks-no-verify-payload-with-no-command-to-judge-is-silent-and-never-a-bypass,
+  section = {no_verify},
+  title  = {A malformed or commandless payload is one fact, nothing to judge: no output, exit 0},
+  claim  = {A malformed or commandless payload is one fact, nothing to judge: no output, exit 0.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_no_verify.py -k test_a_payload_with_no_command_to_judge_is_silent_and_never_a_bypass},
+}
+
+@misc{hooks-traindrive-head-that-moved-while-the-train-was-gated-is-raced-for-every-group,
+  section = {traindrive},
+  title  = {A second session's commit during the gate: each group is told RACED and none lands},
+  claim  = {A second session's commit during the gate: each group is told RACED and none lands.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_traindrive.py -k test_a_head_that_moved_while_the_train_was_gated_is_raced_for_every_group},
+}

@@ -14,13 +14,15 @@ message announcing the policy. That is not a hypothetical: this module's own com
 
 from __future__ import annotations
 
+import io
 import json
+import sys
 from pathlib import Path
 
 import pytest
 from mikemol.expect import Having, That, holds, instance, needed
 
-from mikemol.hooks import runproc
+from mikemol.hooks import no_verify, runproc
 from mikemol.hooks.no_verify import findings
 
 pytestmark = pytest.mark.stages("//:.claude/settings.json")
@@ -264,6 +266,61 @@ def test_the_installed_console_script_is_silent_when_unarmed() -> None:
         not result.stdout.strip(),
         ("an unarmed hook must emit nothing; an advisory here would be invisible to the harness"),
     )
+
+
+def _decide(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], stdin: str) -> str:
+    """Run `main` armed in this process with `stdin` as the harness payload.
+
+    Returns:
+        what it printed on stdout.
+
+    """
+    monkeypatch.setenv("NOVERIFY_HOOK_BLOCK", "1")
+    monkeypatch.setattr(sys, "stdin", io.StringIO(stdin))
+    That(no_verify.main()).equals(0)
+    return capsys.readouterr().out
+
+
+def test_an_armed_hook_denies_a_bypass_read_from_its_payload_in_process(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The decision is made from the payload's `tool_input.command`, printed as one deny."""
+    printed = _decide(monkeypatch, capsys, json.dumps(_PAYLOAD))
+    decision: object = json.loads(printed)
+    out = instance(instance(decision, dict)["hookSpecificOutput"], dict)
+    That(str(out["permissionDecision"])).equals("deny")
+    Having(str(out["permissionDecisionReason"])).contains("--no-verify")
+
+
+def test_an_armed_hook_reading_an_ordinary_command_prints_nothing(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The control for the deny arm: the same shape with a command that is no bypass is silent."""
+    payload = '{"tool_input": {"command": "git commit -m x"}}'
+    That(_decide(monkeypatch, capsys, payload)).equals("")
+
+
+_NO_COMMAND_TO_JUDGE = [
+    "not json at all",
+    "",
+    "[1, 2, 3]",
+    '"a string"',
+    '{"no_tool_input": {}}',
+    '{"tool_input": "git commit -n"}',
+    '{"tool_input": {"no_command": "git commit -n"}}',
+    '{"tool_input": {"command": ["git", "commit", "-n"]}}',
+    '{"tool_input": {"command": 7}}',
+    '{"tool_input": {"command": ["git commit -n"]}}',
+    '{"tool_input": {"command": {"run": "git commit -n"}}}',
+]
+
+
+@pytest.mark.parametrize("stdin", _NO_COMMAND_TO_JUDGE)
+def test_a_payload_with_no_command_to_judge_is_silent_and_never_a_bypass(
+    stdin: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A malformed or commandless payload is one fact, nothing to judge: no output, exit 0."""
+    That(_decide(monkeypatch, capsys, stdin)).equals("")
 
 
 def test_the_hook_is_wired_into_settings() -> None:
