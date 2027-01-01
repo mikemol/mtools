@@ -988,6 +988,24 @@ def test_the_wrapper_finds_the_tool_in_the_real_checkouts_venv_and_not_without_i
     instance(bazel_admit.run_probe(["/bin/sh", str(wrapper), "test", "//t"]), bazel_admit.Failed)
 
 
+def test_the_wrapper_names_the_missing_tool_and_still_runs_bazel_when_it_finds_none(
+    tmp_path: Path,
+) -> None:
+    """W3418: a tree with no admit tool and no source runs bazel, and says it ran it ungated."""
+    repo = tmp_path / "repo"
+    wrapper = bazel_admit.install(repo)
+    real = tmp_path / "real-bazel"
+    real.write_text('#!/bin/sh\necho "real bazel $*"\n', encoding="utf-8")
+    real.chmod(stat.S_IRWXU)
+    env = {"BAZEL_REAL": str(real), "PATH": "/usr/bin:/bin"}
+    done = runproc.run(["/bin/sh", str(wrapper), "build", "//t"], env=env)
+    That(done.returncode).equals(0)
+    That(done.stdout).equals("real bazel build //t\n")
+    Having(done.stderr).contains("bazel-admit: no mikemol-bazel-admit found")
+    Having(done.stderr).contains(str(repo / ".venv" / "bin" / "mikemol-bazel-admit"))
+    Having(done.stderr).contains("without admission")
+
+
 def test_admit_runs_a_heavy_verb_with_the_services_off_when_the_endpoint_refuses(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

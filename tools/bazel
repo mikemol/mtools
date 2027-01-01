@@ -4,8 +4,8 @@
 # wait for host resources first; the rest run untouched. The tool is looked for in this repo's venv,
 # then in mtools' built venv, then in the REAL checkout's venv (MIKEMOL_REAL_ROOT, which a gate
 # exports into its frozen snapshot, W2145), then on PATH, and when it is not built (the bootstrap
-# build needs
-# this wrapper) bazel runs untouched.
+# build needs this wrapper) bazel still runs, and says on stderr that it ran without admission
+# (W3418: that fall-through was silent, so an unadmitted heavy run looked like an admitted one).
 here="$(cd "$(dirname "$0")/.." && pwd -P)"
 for admit in \
     "$here/.venv/bin/mikemol-bazel-admit" \
@@ -21,4 +21,7 @@ if [ -f "$here/hooks/src/mikemol/hooks/bazel_admit.py" ] && command -v python3 >
     PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$here/hooks/src" \
         exec python3 -m mikemol.hooks.bazel_admit -- "$BAZEL_REAL" "$@"
 fi
+echo "bazel-admit: no mikemol-bazel-admit found at $here/.venv/bin/mikemol-bazel-admit," \
+    "in bazel-bin/hooks/.venv, under MIKEMOL_REAL_ROOT (${MIKEMOL_REAL_ROOT:-unset}) or as" \
+    "source in this tree; running bazel without admission" >&2
 exec "$BAZEL_REAL" "$@"

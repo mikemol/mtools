@@ -24287,3 +24287,10 @@
   claim  = {W5074 host revision: MEMBUDGET_BIN naming a checkout's build is a fallback and says so.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_a_named_membudget_is_pinned_only_when_it_lives_in_the_pinned_install},
 }
+
+@misc{hooks-bazel-admit-wrapper-names-the-missing-tool-and-still-runs-bazel-when-it-finds-none,
+  section = {bazel_admit},
+  title  = {W3418: a tree with no admit tool and no source runs bazel, and says it ran it ungated},
+  claim  = {W3418: a tree with no admit tool and no source runs bazel, and says it ran it ungated.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_bazel_admit.py -k test_the_wrapper_names_the_missing_tool_and_still_runs_bazel_when_it_finds_none},
+}
