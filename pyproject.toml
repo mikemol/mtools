@@ -138,10 +138,9 @@ notice-rgx = '(?i)SPDX-License-Identifier: Apache-2\.0[ \t]*\n#[ \t]*Copyright \
 ]
 # ⚑ A TEST MODULE ASSERTS; that is what pytest reads. And its GIT_* witness builds a real decoy
 # repository, because the hazard under test is git following an exported GIT_DIR — `git` is
-# resolved from PATH as `ratchet/tests/test_remap.py` resolves it, for the same reason.
+# resolved once, at import, by `shutil.which`, so no call names a bare program (W5095).
 "test_mutate_runner.py" = [
     "assert",
     "subprocess-without-shell-equals-true",
     "suspicious-subprocess-import",
-    "start-process-with-partial-path",
 ]

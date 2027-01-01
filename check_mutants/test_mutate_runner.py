@@ -19,6 +19,7 @@ import contextlib
 import json
 import os
 import pathlib
+import shutil
 import signal
 import subprocess
 import sys
@@ -35,6 +36,9 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
 _MUTANT = "raise AssertionError('mutant')"
+# ⚑ GIT IS RESOLVED ONCE, AT IMPORT, SO A TEST THAT EDITS `PATH` LATER CANNOT MOVE IT: the decoy
+# repository's commands start the binary this names, never a bare word a later `PATH` decides.
+_GIT = shutil.which("git")
 
 
 def _started_groups() -> list[int]:
@@ -201,8 +205,9 @@ def _git(*args: str, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
         the completed process.
 
     """
+    assert _GIT is not None, "git is not on PATH"
     proc = subprocess.run(
-        ["git", *_GIT_ID, *args], capture_output=True, text=True, check=False, env=env
+        [_GIT, *_GIT_ID, *args], capture_output=True, text=True, check=False, env=env
     )
     assert proc.returncode == 0, f"git {' '.join(args)} failed: {proc.stderr.strip()}"
     return proc
