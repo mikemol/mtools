@@ -14523,3 +14523,40 @@
 2026-12-31T19:22:49Z  status W4571 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2026-12-31T19:31:36Z  interrupt W5053 minted    -         "Name each dist's venv_from_hub source files instead of globbing src/mikemol/<dist>/**, as the inputs-named rule asks"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5046
 2026-12-31T19:36:38Z  interrupt W5054 minted    -         "Retro: off-round stack W4385, W4568 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4385
+2026-12-31T20:14:03Z  status W2807 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T20:20:58Z  status W4385 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T20:21:14Z  status W4568 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T20:21:29Z  status W4572 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T20:21:44Z  status W4573 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T20:21:59Z  status W4571 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T20:22:15Z  status W5046 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T20:30:30Z  status W4574 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T20:35:02Z  interrupt W5055 minted    -         "corpus: its tests state their checks through mikemol.expect and its tests/* assert exemption goes, 1 counted to 0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5046
+2026-12-31T20:43:01Z  status W5055 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T20:48:35Z  interrupt W5056 minted    -         "Every gate invocation preserves its compact execution log as a gate output bound to the tree, so a cache miss in any past gate can be diffed"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1984
+2026-12-31T21:08:15Z  status W1984 blocked>working writer    "blocked -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T21:11:36Z  status W1984 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T21:19:59Z  interrupt W5057 minted    -         "pip wheels are instantiated once per hub, so identical wheel bytes sit under per-hub repo names and get distinct action keys: collapse the hubs"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1984
+2026-12-31T21:31:15Z  interrupt W5058 minted    -         "bazel_admit.degrade reads the cache endpoint from --remote_cache, not from the --bes_backend line, and refuses when they differ"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4967
+2026-12-31T21:31:27Z  interrupt W5059 minted    -         "bazel_admit derives CLIENT_VERSION from the calling workspace's .bazelversion, not the constant 8.7.0"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W4967
+2026-12-31T21:50:46Z  interrupt W5060 minted    -         "Move mtools to bazel 9.3.3 and re-read every comment that cites 8.7.0 source (strict_action_env, hermetic sandbox, ExecutionOptions) in the same cut"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W570
+2026-12-31T21:51:01Z  interrupt W5061 minted    -         "Remove build:remote --remote_instance_name=mtools-gate so every repo shares one remote cache without a partition label"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W571
+2026-12-31T21:51:16Z  interrupt W5062 minted    -         "Design read: one workspace and one bazel output base per gate, the pre-commit staged copy replaced by the mikemol-commit snapshot at its fixed path"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W573
+2026-12-31T21:51:27Z  interrupt W5063 minted    -         "Decide the disk cache for mtools (kept, or none with the remote cache always on) by a cold-output-base pair, not by the 5.8 s figure in the rc"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W573
+2026-12-31T21:51:39Z  interrupt W5064 minted    -         "Gate runs actions on the executors: what stands in the way of passing --config=remote fail-closed, measured (capacity, CPU budget, membudget)"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W572
+2026-12-31T21:53:25Z  interrupt W5065 minted    -         "Collapse the shipping <dist>_deps pip hubs onto one shared hub, the same defect as the dev hubs, ranked by the same distinct-action-key metric"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5057
+2026-12-31T21:54:36Z  interrupt W5066 minted    -         "Collapse the shipping <dist>_deps pip hubs onto one shared hub, the same defect as the dev hubs, ranked by the same distinct-action-key metric"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5057
+2026-12-31T22:12:45Z  interrupt W5067 minted    -         "Design a fleet bazel rc fragment (version floor, remote cache and BES, executor, hermetic flags, no fallback) plus a rego conformance check that refuses a repo rc contradicting it"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W575
+2026-12-31T22:14:13Z  status W3415 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T22:23:07Z  status W3416 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T22:27:07Z  interrupt W5068 minted    -         "membudget hold forwards SIGTERM, SIGINT and SIGHUP to its child and frees the lease only after the child exits"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3416
+2026-12-31T22:27:53Z  status W3416 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T22:54:55Z  interrupt W5069 minted    -         "fence test_watch_freeze's real-child test hung to timeout in gate invocation 7bd9bd60 at stack K tip adc8d20c7 with no fence file touched: prove the race"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W2807
+2026-12-31T22:55:12Z  status W2807 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T22:55:25Z  status W5055 working>blocked writer    "working -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2026-12-31T23:01:02Z  interrupt W5070 minted    -         "fence test_watch_freeze _forked_pair forks inside a multi-threaded pytest process (DeprecationWarning), no deadlock path proved yet"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5069
+2026-12-31T23:42:24Z  status W5068 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T00:09:02Z  status W5059 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T01:11:18Z  status W5043 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T01:13:31Z  status W4402 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T01:18:46Z  interrupt W5071 minted    -         "Retro: off-round stack W5069 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5069

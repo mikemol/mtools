@@ -362,6 +362,17 @@ GRAPH = {
       ],
       "typing_only": []
     },
+    "tests/test_membudget_hold_signals.py": {
+      "imports": [
+        "src/mikemol/fence/membudget_cli.py"
+      ],
+      "reads": [],
+      "siblings": [
+        "mikemol.expect",
+        "mikemol.procrun"
+      ],
+      "typing_only": []
+    },
     "tests/test_peaks.py": {
       "imports": [
         "src/mikemol/fence/ledger.py",

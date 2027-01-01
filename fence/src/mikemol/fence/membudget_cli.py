@@ -51,10 +51,12 @@ fences whatever follows its flags, so it cannot take a subcommand.
 
 import math
 import os
+import signal
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from types import FrameType
 
 from mikemol.fence import admit, autosize, claims, core, label_lease, ledger, peaks
 from mikemol.fence.cgroup import FenceUnavailableError
@@ -631,18 +633,91 @@ def own_parent(store: admit.Store, env: Mapping[str, str]) -> str:
     return parent if parent in ids else admit.NO_PARENT
 
 
+class _Relay:
+    """Pass a SIGTERM this process gets to the command it runs, and keep the lease until it ends.
+
+    ⚑ THE LEASE OUTLIVES THE SIGNAL (W5068, W3416): `hold` is the process `bazel_admit` execs the
+    bazel client under, so a SIGTERM to it used to end the hold at once (default action), leaving
+    the command running and its lease in the ledger until the next reap. The handlers are taken
+    BEFORE the command starts, so a signal in between is kept and passed on, not lost.
+
+    ⚑ ONLY SIGTERM IS PASSED ON. A terminal sends SIGINT and SIGHUP to the whole foreground group,
+    so the command already has them; passing them again would hand it each twice, and a client
+    that counts interrupts reads the second as an order to stop at once. The hold still must not
+    die of them, so it takes them with a handler that does nothing and waits for the command. A
+    handler and not SIG_IGN: an ignored signal stays ignored across `exec`, and the command would
+    inherit it.
+
+    ⚑ A SIGTERM CAN ARRIVE TWICE TOO: a cgroup-wide stop (systemd's KillMode=control-group, a
+    session stopping its scope) signals the command and the hold alike, and the hold then passes
+    it on. The expected cost is nil: a second SIGTERM to a process already terminating on the
+    first changes nothing for an ordinary command. That is an argument, not a measurement: how
+    the bazel client counts repeated signals is unread here, and W5068 keeps the double-signal
+    measurement against the real client for a slot.
+
+    ⚑ A SIGINT OR SIGHUP SENT TO THE HOLD ALONE IS SWALLOWED until the command ends: nothing
+    passes it on and the hold does not die of it. That is the price of the group case above.
+    """
+
+    def __init__(self) -> None:
+        """Take the three signals' handlers, remembering what they were."""
+        self._child: list[int] = []
+        self._early: list[int] = []
+        self._saved = {
+            signal.SIGTERM: signal.signal(signal.SIGTERM, self._pass_on),
+            signal.SIGINT: signal.signal(signal.SIGINT, self._let_pass),
+            signal.SIGHUP: signal.signal(signal.SIGHUP, self._let_pass),
+        }
+
+    def _pass_on(self, signum: int, _frame: FrameType | None) -> None:
+        """Send `signum` to the command, or keep it until the command exists."""
+        if self._child:
+            os.kill(self._child[0], signum)
+        else:
+            self._early.append(signum)
+
+    def _let_pass(self, _signum: int, _frame: FrameType | None) -> None:
+        """Take a signal the command gets from the terminal as well, and do nothing."""
+
+    def started(self, pid: int) -> None:
+        """Name the command and send it the signals that came before it existed."""
+        self._child.append(pid)
+        for signum in self._early:
+            os.kill(pid, signum)
+
+    def finished(self) -> None:
+        """Stop passing signals on: the command has ended and its pid is about to be freed."""
+        self._child.clear()
+
+    def restore(self) -> None:
+        """Give the three signals back the handlers they had."""
+        for signum, handler in self._saved.items():
+            signal.signal(signum, handler)
+
+
 def spawn(command: Sequence[str], env: Mapping[str, str]) -> int:
     """Run `command` in `env` with NO fence, and wait for it.
+
+    ⚑ THE EXIT IS AWAITED WITHOUT REAPING FIRST: `WNOWAIT` leaves the command a zombie, so its pid
+    cannot be handed to another process while the relay may still hold it; the relay stops, then
+    the zombie is reaped.
 
     Returns:
         its exit code as a shell reports it — 128 + N for a signal, 127 when it does not exist.
 
     """
+    relay = _Relay()
     try:
-        pid = os.posix_spawnp(command[0], list(command), dict(env))
-    except FileNotFoundError:
-        return core.EXIT_NOT_FOUND
-    code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+        try:
+            pid = os.posix_spawnp(command[0], list(command), dict(env))
+        except FileNotFoundError:
+            return core.EXIT_NOT_FOUND
+        relay.started(pid)
+        os.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT)
+        relay.finished()
+        code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+    finally:
+        relay.restore()
     return _SIGNAL_BASE - code if code < 0 else code
 
 

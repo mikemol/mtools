@@ -2707,3 +2707,24 @@
             signal mask of a process it starts and tests bit 12.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_guard_cli.py -k test_the_command_does_not_inherit_this_processs_ignored_sigpipe},
 }
+
+@misc{fence-membudget-hold-signals-sigterm-to-the-hold-reaches-the-command-while-the-lease-is-held,
+  section = {membudget_cli},
+  title  = {The command gets the SIGTERM, the lease is still in the ledger then and gone after},
+  claim  = {The command gets the SIGTERM, the lease is still in the ledger then and gone after.
+            BEFORE THE FIX the hold died of the SIGTERM at once: the command was never
+            told, and its lease stayed in the ledger until the next reap, so the read of
+            the command's first word after the signal went quiet.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_membudget_hold_signals.py -k test_a_sigterm_to_the_hold_reaches_the_command_while_the_lease_is_held},
+}
+
+@misc{fence-membudget-hold-signals-sigint-and-a-sighup-to-the-hold-are-not-passed-on-and-do-not-end-it,
+  section = {membudget_cli},
+  title  = {The terminal sends both to the command itself, so the hold takes them and waits},
+  claim  = {The terminal sends both to the command itself, so the hold takes them and waits. The
+            three signals go in order, SIGHUP, SIGINT, SIGTERM. A hold that passed all
+            three on would have the command say `hung-up` first; one that died of the
+            first would never tell it of the SIGTERM. Only the SIGTERM is passed on, so
+            the command says `lease-held`.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_membudget_hold_signals.py -k test_a_sigint_and_a_sighup_to_the_hold_are_not_passed_on_and_do_not_end_it},
+}
