@@ -9,6 +9,7 @@ real signal, with the reading replaced by a constant so no store is needed.
 
 from __future__ import annotations
 
+import os
 import shutil
 import signal
 import threading
@@ -31,6 +32,8 @@ if TYPE_CHECKING:
 
 _SH = shutil.which("sh") or "sh"
 _EXIT_THREE = 3
+_INHERITABLE = True
+_SIGPIPE_BIT = int(signal.SIGPIPE) - 1
 _OVER = 9.0
 _WAIT_S = 10.0
 _TERMINATED = 128 + int(signal.SIGTERM)
@@ -60,6 +63,42 @@ def test_a_command_killed_by_a_signal_is_a_shell_style_status() -> None:
     """A child ended by SIGTERM reads as 128 plus the signal, as a shell reports it."""
     That(guard_cli.exit_status(-int(signal.SIGTERM))).equals(_TERMINATED)
     That(guard_cli.run([_SH, "-c", "kill -TERM $$"], [], {})).equals(_TERMINATED)
+
+
+def test_a_descriptor_the_launcher_holds_open_does_not_reach_the_command() -> None:
+    """W5069: the child starts with nothing above 2, as `Popen`'s close_fds had it.
+
+    ⚑ AN INHERITABLE DESCRIPTOR IS THE ARM: Python opens descriptors close-on-exec, so the leak this
+    guards against needs one made inheritable on purpose, as a lock a caller passes down would be.
+    The shell tests `/proc/self/fd/N` itself, so a zero status means the descriptor was closed; the
+    control asks for descriptor 1, which the child does hold, so the probe can see an open one.
+    """
+    read_end, write_end = os.pipe()
+    try:
+        os.set_inheritable(read_end, _INHERITABLE)
+        probe = f"test ! -e /proc/self/fd/{read_end}"
+        That(guard_cli.run([_SH, "-c", probe], [], {})).equals(0)
+        control = "test -e /proc/self/fd/1"
+        That(guard_cli.run([_SH, "-c", control], [], {})).equals(0)
+    finally:
+        os.close(read_end)
+        os.close(write_end)
+
+
+def test_the_command_does_not_inherit_this_processs_ignored_sigpipe() -> None:
+    """W5069: SIGPIPE is back to its default in the child, as `Popen`'s restore_signals had it.
+
+    ⚑ THE PARENT IGNORES IT FIRST: Python ignores SIGPIPE at start, but a test runner may not have
+    left it so, so the test sets it ignored itself, which also makes the child's reading mean
+    something. The shell reads the ignored-signal mask of a process it starts and tests bit 12.
+    """
+    before = signal.signal(signal.SIGPIPE, signal.SIG_IGN)
+    try:
+        mask = "$(sed -n 's/^SigIgn:[[:space:]]*//p' /proc/self/status)"
+        probe = f"exit $(( (0x{mask} >> {_SIGPIPE_BIT}) & 1 ))"
+        That(guard_cli.run([_SH, "-c", probe], [], {})).equals(0)
+    finally:
+        signal.signal(signal.SIGPIPE, before)
 
 
 def test_the_policy_path_is_the_flag_then_the_environment_then_the_host_default() -> None:

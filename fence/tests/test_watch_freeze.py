@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import queue
 import signal
+import threading
 from pathlib import Path
 
 from mikemol.expect import That, needed
@@ -123,30 +124,72 @@ def _forked_pair() -> tuple[int, int]:
     return command, child_pid
 
 
+class _Handoff:
+    """The two queue ends of a Guard's reader, and the way to stop it while parked (W5069).
+
+    ⚑ THE GUARD CHECKS `done` AFTER A SAMPLE, NOT WHILE IT WAITS FOR ONE. A reader parked on
+    `answers.get()` with nobody left to answer therefore holds `__exit__`'s `join()` for ever, and
+    that is where the guard stands whenever the test's last answer was consumed before its
+    `done.set()`: the scheduler's order when the test thread is descheduled between the two, which
+    is how //fence:test_watch_freeze hung in a loaded gate (invocation 7bd9bd60). `close` makes a
+    reader that has yet to ask return without waiting, and releases one already parked, so either
+    order ends the guard.
+    """
+
+    def __init__(self) -> None:
+        self.asked: queue.Queue[None] = queue.Queue()
+        self.answers: queue.Queue[float] = queue.Queue()
+        self.closing = threading.Event()
+
+    def read(self) -> float:
+        """Announce a read, then take the test's answer unless the hand-off is closed.
+
+        Returns:
+            the answer, or an under-limit sample once closed.
+
+        """
+        self.asked.put(None)
+        if self.closing.is_set():
+            return _UNDER
+        return self.answers.get()
+
+    def close(self) -> None:
+        """Let the guard's reader return, whether it is parked or has yet to ask."""
+        self.closing.set()
+        self.answers.put(_UNDER)
+
+
 def test_a_real_child_reads_stopped_while_frozen_and_not_after_the_clear_run() -> None:
     """Under a Guard the command's child reads `T` while frozen and not `T` once resumed."""
-    asked: queue.Queue[None] = queue.Queue()
-    answers: queue.Queue[float] = queue.Queue()
-
-    def read() -> float:
-        asked.put(None)
-        return answers.get()
-
+    hand = _Handoff()
     command, child = _forked_pair()
     try:
-        with watcher.Guard(_ROW, command, read) as guard:
-            asked.get()
+        with watcher.Guard(_ROW, command, hand.read) as guard:
+            hand.asked.get()
             for sample in (_OVER, _OVER):
-                answers.put(sample)
-                asked.get()
+                hand.answers.put(sample)
+                hand.asked.get()
             That(_state(child)).equals("T")
             for sample in (_UNDER, _UNDER):
-                answers.put(sample)
-                asked.get()
+                hand.answers.put(sample)
+                hand.asked.get()
             That(_state(child)).not_equals("T")
-            answers.put(_UNDER)
+            hand.close()
     finally:
         for pid in (child, command):
             os.kill(pid, signal.SIGKILL)
             os.waitpid(pid, 0) if pid == command else None
     That([event.kind for event in guard.outcome.events]).equals(["freeze", "resume:cleared"])
+
+
+def test_a_guard_parked_in_its_reader_stops_once_the_handoff_is_closed() -> None:
+    """The forced order: the guard is parked in `read` when the `with` ends, and still exits."""
+    hand = _Handoff()
+    row = watcher.Row("kine", 4.0, 2, 0.0, _INT, "bazel")
+    with watcher.Guard(row, os.getpid(), hand.read) as guard:
+        hand.asked.get()
+        hand.answers.put(_UNDER)
+        hand.asked.get()
+        hand.close()
+    That(guard.failed).equals("")
+    That(guard.outcome.samples[0]).equals(_UNDER)

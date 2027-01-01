@@ -2676,3 +2676,34 @@
   claim  = {A stop sent after a delay is seen: waitpid waits for the kernel, in either order.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_frozen.py -k test_a_stop_that_lands_late_is_still_seen_by_the_kernels_report},
 }
+
+@misc{fence-watch-freeze-guard-parked-in-its-reader-stops-once-the-handoff-is-closed,
+  section = {watcher},
+  title  = {The forced order: the guard is parked in `read` when the `with` ends, and still exits},
+  claim  = {The forced order: the guard is parked in `read` when the `with` ends, and still exits.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_watch_freeze.py -k test_a_guard_parked_in_its_reader_stops_once_the_handoff_is_closed},
+}
+
+@misc{fence-guard-cli-descriptor-the-launcher-holds-open-does-not-reach-the-command,
+  section = {guard_cli},
+  title  = {W5069: the child starts with nothing above 2, as `Popen`'s close_fds had it},
+  claim  = {W5069: the child starts with nothing above 2, as `Popen`'s close_fds had it. AN
+            INHERITABLE DESCRIPTOR IS THE ARM: Python opens descriptors close-on-exec,
+            so the leak this guards against needs one made inheritable on purpose, as a
+            lock a caller passes down would be. The shell tests `/proc/self/fd/N`
+            itself, so a zero status means the descriptor was closed; the control asks
+            for descriptor 1, which the child does hold, so the probe can see an open
+            one.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guard_cli.py -k test_a_descriptor_the_launcher_holds_open_does_not_reach_the_command},
+}
+
+@misc{fence-guard-cli-command-does-not-inherit-this-processs-ignored-sigpipe,
+  section = {guard_cli},
+  title  = {W5069: SIGPIPE is back to its default in the child, as `Popen`'s restore_signals had it},
+  claim  = {W5069: SIGPIPE is back to its default in the child, as `Popen`'s restore_signals had it.
+            THE PARENT IGNORES IT FIRST: Python ignores SIGPIPE at start, but a test
+            runner may not have left it so, so the test sets it ignored itself, which
+            also makes the child's reading mean something. The shell reads the ignored-
+            signal mask of a process it starts and tests bit 12.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guard_cli.py -k test_the_command_does_not_inherit_this_processs_ignored_sigpipe},
+}

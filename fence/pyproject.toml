@@ -184,10 +184,6 @@ known-third-party = ["mikemol.procrun", "mikemol.expect"]
 # `main` with an argv, reading the exit code, the two streams and what `core` is handed, so no
 # private name of `cli` is imported and none is promoted to public to satisfy a linter.
 
-# ⚑⚑ RUNNING THE COMMAND IT GUARDS IS THE GUARD LAUNCHER'S WHOLE JOB (W921): `guard_cli` starts the
-# argv it was handed as a child, watches beside it and passes its exit status on. An argv list, no
-# shell, never built from the policy. ⚑ SCOPED TO THE ONE FILE.
-"src/mikemol/fence/guard_cli.py" = [
-    "suspicious-subprocess-import",
-    "subprocess-without-shell-equals-true",
-]
+# ⚑ NO `subprocess` ENTRY (W5069): `guard_cli` starts the guarded command through `os.posix_spawnp`
+# with its descriptors closed from 3 up, as `membudget_cli.spawn` does, so no file here imports
+# `subprocess` and none is exempted from the two rules that name it.

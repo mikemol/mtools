@@ -23,7 +23,7 @@ CONSUMED BY: `mikemol-commit` (`commit_kata.claim_of`).
 """
 
 import os
-import subprocess
+import signal
 import sys
 from collections.abc import Mapping, Sequence
 from contextlib import ExitStack
@@ -41,6 +41,9 @@ EXIT_USAGE = 2
 _USAGE = "usage: guard_cli [--policy FILE] -- CMD [ARG...]\n"
 _SIGNAL_BASE = 128
 _POLICY_ARGS = 2
+_FIRST_CLOSED_FD = 3
+_FD_DIR = "/proc/self/fd"
+_RESTORED = (signal.SIGPIPE, signal.SIGXFSZ)
 
 
 def policy_path(flag: str | None, environ: Mapping[str, str]) -> tuple[Path, bool]:
@@ -64,6 +67,39 @@ def exit_status(code: int) -> int:
 
     """
     return _SIGNAL_BASE - code if code < 0 else code
+
+
+def _spawn(command: Sequence[str]) -> int:
+    """Start `command` beside this process, without a shell and without its descriptors.
+
+    ⚑ NO `subprocess` HERE (W5069, the fence/pyproject.toml paydown): the launcher needs the child's
+    pid before it waits, which `posix_spawnp` gives, as `membudget_cli.spawn` does. Popen's
+    `close_fds` default is kept by closing, in the child, every descriptor from 3 up that is open
+    here, so a lock descriptor the commit holds does not leak into the guarded command.
+    ⚑ WHY A LISTING AND NOT `os.POSIX_SPAWN_CLOSEFROM`: CPython 3.13.13 defines that constant only
+    when configure finds `posix_spawn_file_actions_addclosefrom_np` (Modules/posixmodule.c, under
+    `HAVE_POSIX_SPAWN_FILE_ACTIONS_ADDCLOSEFROM_NP`), and the interpreters fence's venv and
+    hooks' venv run (uv's cpython-3.13.13-linux-x86_64-gnu) print `hasattr(os, ...)` False, so
+    the constant is not there to use; the listing works on any build. The names are read first
+    and each is checked once more, so the descriptor the listing itself held is not asked to
+    close. SIGPIPE and SIGXFSZ go back to their defaults in the child, as Popen's
+    `restore_signals` had it, because this interpreter ignores SIGPIPE and the command must not
+    inherit that.
+
+    Returns:
+        the child's pid.
+
+    """
+    fd_dir = Path(_FD_DIR)
+    held = sorted(int(entry.name) for entry in fd_dir.iterdir() if entry.name.isdigit())
+    closing = [
+        (os.POSIX_SPAWN_CLOSE, fd)
+        for fd in held
+        if fd >= _FIRST_CLOSED_FD and (fd_dir / str(fd)).exists()
+    ]
+    return os.posix_spawnp(
+        command[0], list(command), os.environ, file_actions=closing, setsigdef=_RESTORED
+    )
 
 
 def _entries(spec: Spec, guard: Guard, command: Sequence[str], at: str) -> list[triprecord.Entry]:
@@ -123,13 +159,13 @@ def run(command: Sequence[str], specs: Sequence[Spec], environ: Mapping[str, str
         the command's exit status.
 
     """
-    child = subprocess.Popen(list(command))
+    child = _spawn(command)
     guards: list[Guard] = []
     with ExitStack() as stack:
         for spec in specs:
             read = reader(spec.endpoint, spec.query, environ)
-            guards.append(stack.enter_context(Guard(spec.row, child.pid, read)))
-        code = child.wait()
+            guards.append(stack.enter_context(Guard(spec.row, child, read)))
+        code = os.waitstatus_to_exitcode(os.waitpid(child, 0)[1])
     at = datetime.now(UTC).isoformat(timespec="seconds")
     for spec, guard in zip(specs, guards, strict=True):
         _keep(_entries(spec, guard, command, at), environ)
