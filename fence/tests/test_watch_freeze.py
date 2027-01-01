@@ -49,6 +49,54 @@ def test_a_freeze_row_stops_on_the_streak_and_resumes_on_the_clear_run() -> None
     That(sent).equals([(10, int(signal.SIGSTOP)), (10, int(signal.SIGCONT))])
 
 
+def _run(steps: list[tuple[float, float]]) -> list[freeze.Stamp]:
+    """Drive a freeze row through `(time, sample)` steps and return every stamp the sink heard.
+
+    The clock is the time of the sample just read, so no timer decides anything (W3436).
+
+    Returns:
+        the stamps, in the order the sink received them.
+
+    """
+    stamps: list[freeze.Stamp] = []
+    feed = iter(steps)
+    now = [0.0]
+
+    def read() -> float:
+        now[0], sample = next(feed)
+        return sample
+
+    done = iter([False] * (len(steps) - 1) + [True])
+    hands = freeze.Hands(lambda: [10], lambda _pid, _number: None, lambda: now[0], stamps.append)
+    watcher.watch_freeze(_ROW, read, lambda _s: next(done), hands)
+    return stamps
+
+
+def test_each_event_is_stamped_when_it_happens_and_a_resume_carries_the_freeze_duration() -> None:
+    """The freeze at 11.0 and its resume at 41.0 read as two times and 30.0 s frozen."""
+    stamps = _run([(10.0, _OVER), (11.0, _OVER), (40.0, _UNDER), (41.0, _UNDER)])
+    named = [
+        (item.event.kind, item.at, item.frozen_s) for item in stamps if item.event.kind != "frozen"
+    ]
+    That(named).equals([("freeze", 11.0, 0.0), ("resume:cleared", 41.0, 30.0)])
+
+
+def test_a_tree_that_stands_stopped_is_sampled_while_frozen() -> None:
+    """A sample that found the tree still stopped says so, with the seconds frozen so far."""
+    stamps = _run([(10.0, _OVER), (11.0, _OVER), (40.0, _UNDER), (41.0, _UNDER)])
+    ticks = [
+        (item.at, item.frozen_s, item.event.pids) for item in stamps if item.event.kind == "frozen"
+    ]
+    That(ticks).equals([(40.0, 29.0, (10,))])
+
+
+def test_an_exit_while_frozen_is_stamped_with_the_time_frozen_so_far() -> None:
+    """The guard ends at 25.0 with the tree stopped since 11.0: the exit resume reads 14.0 s."""
+    stamps = _run([(10.0, _OVER), (11.0, _OVER), (25.0, _OVER)])
+    kinds = [(item.event.kind, item.at, item.frozen_s) for item in stamps]
+    That(kinds).equals([("freeze", 11.0, 0.0), ("frozen", 25.0, 14.0), ("resume:exit", 25.0, 14.0)])
+
+
 def test_a_command_that_exits_while_frozen_leaves_nothing_stopped() -> None:
     """The watch ends frozen: `finish` resumes the set, and the event says it was the exit."""
     sent: list[tuple[int, int]] = []

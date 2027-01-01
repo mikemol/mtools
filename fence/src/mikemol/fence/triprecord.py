@@ -44,6 +44,7 @@ class Entry:
     owner: int
     limit: float
     peak: float | None
+    frozen_s: float = 0.0
 
 
 def record_path(environ: Mapping[str, str]) -> Path:
@@ -83,6 +84,7 @@ def line(entry: Entry) -> str:
         "owner": entry.owner,
         "limit": entry.limit,
         "peak": entry.peak,
+        "frozen_s": entry.frozen_s,
     }
     return json.dumps(body, sort_keys=True) + "\n"
 

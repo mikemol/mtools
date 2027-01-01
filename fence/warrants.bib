@@ -2728,3 +2728,31 @@
             the command says `lease-held`.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_membudget_hold_signals.py -k test_a_sigint_and_a_sighup_to_the_hold_are_not_passed_on_and_do_not_end_it},
 }
+
+@misc{fence-guard-cli-each-freeze-event-is-in-the-record-while-the-command-still-runs,
+  section = {guard_cli},
+  title  = {W3436: the command copies the record before it exits, and the copy has the events},
+  claim  = {W3436: the command copies the record before it exits, and the copy has the events.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_guard_cli.py -k test_each_freeze_event_is_in_the_record_while_the_command_still_runs},
+}
+
+@misc{fence-watch-freeze-each-event-is-stamped-when-it-happens-and-a-resume-carries-the-freeze-duration,
+  section = {watcher},
+  title  = {The freeze at 11.0 and its resume at 41.0 read as two times and 30.0 s frozen},
+  claim  = {The freeze at 11.0 and its resume at 41.0 read as two times and 30.0 s frozen.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_watch_freeze.py -k test_each_event_is_stamped_when_it_happens_and_a_resume_carries_the_freeze_duration},
+}
+
+@misc{fence-watch-freeze-tree-that-stands-stopped-is-sampled-while-frozen,
+  section = {watcher},
+  title  = {A sample that found the tree still stopped says so, with the seconds frozen so far},
+  claim  = {A sample that found the tree still stopped says so, with the seconds frozen so far.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_watch_freeze.py -k test_a_tree_that_stands_stopped_is_sampled_while_frozen},
+}
+
+@misc{fence-watch-freeze-exit-while-frozen-is-stamped-with-the-time-frozen-so-far,
+  section = {watcher},
+  title  = {The guard ends at 25.0 with the tree stopped since 11.0: the exit resume reads 14.0 s},
+  claim  = {The guard ends at 25.0 with the tree stopped since 11.0: the exit resume reads 14.0 s.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_watch_freeze.py -k test_an_exit_while_frozen_is_stamped_with_the_time_frozen_so_far},
+}

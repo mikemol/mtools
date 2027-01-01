@@ -30,6 +30,7 @@ CONSUMED BY: `watcher.watch_freeze` (W2358).
 
 import math
 import signal
+import time
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack
 from dataclasses import dataclass, field
@@ -39,6 +40,9 @@ _STOP = int(signal.SIGSTOP)
 _CONT = int(signal.SIGCONT)
 
 Kill = Callable[[int, int], None]
+Clock = Callable[[], float]
+WALL: Clock = time.time
+SAMPLE = "frozen"
 
 
 @dataclass
@@ -48,6 +52,7 @@ class State:
     frozen: list[int] = field(default_factory=list)
     clear: int = 0
     held: int = 0
+    since: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -62,19 +67,42 @@ class Plan:
 
 
 @dataclass(frozen=True)
-class Hands:
-    """The effects a freeze needs: the running descendants and a way to signal one."""
-
-    tree: Callable[[], list[int]]
-    kill: Kill
-
-
-@dataclass(frozen=True)
 class Event:
     """One thing the freeze did: `freeze`, `resume:cleared`, `cap:resume` or `cap:kill`."""
 
     kind: str
     pids: tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class Stamp:
+    """One event with the wall time it happened and how long the tree had stood stopped (W3436).
+
+    `frozen_s` is 0.0 for a `freeze`. A `resume:*` or `cap:*` carries the whole freeze duration, and
+    a `frozen` sample (the event kind of a tick that found the tree still stopped) the time so far.
+    """
+
+    event: Event
+    at: float
+    frozen_s: float
+
+
+def quiet(_stamp: Stamp) -> None:
+    """Discard a stamp: the sink a freeze has when nobody listens."""
+
+
+@dataclass(frozen=True)
+class Hands:
+    """The effects a freeze needs: the running descendants, a way to signal one, and a record.
+
+    `clock` says when an event happened and `emit` receives each stamped event the moment it does,
+    so what a freeze did is known while the command still runs and not only after it exits.
+    """
+
+    tree: Callable[[], list[int]]
+    kill: Kill
+    clock: Clock = WALL
+    emit: Callable[[Stamp], None] = quiet
 
 
 def _send_one(pid: int, number: int, kill: Kill) -> bool:
@@ -163,6 +191,29 @@ def _release(state: State, kind: str, kill: Kill) -> Event:
         state.frozen = []
         state.clear = state.held = 0
     return Event(kind, tuple(resumed))
+
+
+def stamp(state: State, event: Event, now: float) -> Stamp:
+    """Stamp an event at `now`: a `freeze` starts the clock, any later event reads it.
+
+    Returns:
+        the event with its own time and the seconds the tree has stood stopped (0.0 at the freeze).
+
+    """
+    if event.kind == "freeze":
+        state.since = now
+        return Stamp(event, now, 0.0)
+    return Stamp(event, now, now - state.since)
+
+
+def frozen_tick(state: State, now: float) -> Stamp:
+    """Stamp one sample that found the tree still stopped, so a frozen gate is not a silent one.
+
+    Returns:
+        a `frozen` event naming the stopped pids, with the seconds frozen so far.
+
+    """
+    return Stamp(Event(SAMPLE, tuple(state.frozen)), now, now - state.since)
 
 
 def finish(state: State, kill: Kill) -> list[Event]:

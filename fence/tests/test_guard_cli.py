@@ -233,6 +233,34 @@ def test_a_freeze_is_recorded_with_its_resume(
     Having(kinds).lacks("trip")
 
 
+def test_each_freeze_event_is_in_the_record_while_the_command_still_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3436: the command copies the record before it exits, and the copy has the events."""
+    monkeypatch.setattr(guard_cli, "reader", _over)
+    row = Row(
+        "t",
+        above=1.0,
+        hold=1,
+        interval_s=0.01,
+        signal=int(signal.SIGTERM),
+        target="sleep",
+        action="freeze",
+        resume_hold=2,
+        max_frozen=3,
+        on_cap="resume",
+    )
+    record, copy = tmp_path / "events.jsonl", tmp_path / "copy.jsonl"
+    environ = {triprecord.ENV: str(record)}
+    script = f"sleep 1 & wait; cat {record} > {copy}"
+    That(guard_cli.run([_SH, "-c", script], [Spec(row, "ep", "q")], environ)).equals(0)
+    text = copy.read_text(encoding="utf-8")
+    Having(text).contains('"event": "freeze", "frozen_s": 0.0,')
+    Having(text).contains('"event": "cap:resume"')
+    Having(text).lacks('"event": "cap:resume", "frozen_s": 0.0,')
+    Having(text).lacks('"event": "frozen"')
+
+
 def test_a_record_that_cannot_be_written_is_said_and_the_status_is_unchanged(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -249,9 +277,15 @@ def test_a_record_that_cannot_be_written_is_said_and_the_status_is_unchanged(
 
 
 def test_a_freeze_that_happened_before_the_thread_raised_is_still_recorded(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """b65 (F): the events gathered before a reading raised are in the record beside the error."""
+    """b65 (F): the events gathered before a reading raised are in the record beside the error.
+
+    ⚑ THE OUTCOME IS READ AS WELL AS THE RECORD (W3436): the sink writes each event as it happens,
+    so the record alone holds the freeze whether or not the outcome the thread was handed survives
+    the raise, and a watch that dropped it passed. The lines the command's end says come from that
+    outcome, so the freeze is named there too.
+    """
     calls: list[int] = []
     patience = 5
 
@@ -284,6 +318,7 @@ def test_a_freeze_that_happened_before_the_thread_raised_is_still_recorded(
     That(guard_cli.run([_SH, "-c", "sleep 1 & wait"], [Spec(row, "ep", "q")], environ)).equals(0)
     kinds = {event for _, event in triprecord.counts(record)}
     holds({"freeze", "error"} <= kinds)
+    Having(capsys.readouterr().err).contains("guard t: freeze [")
 
 
 def test_a_guard_thread_that_raises_is_said_and_recorded_not_read_as_quiet(

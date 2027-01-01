@@ -142,6 +142,20 @@ def _signal_all(pids: list[int], number: int, kill: Callable[[int, int], None]) 
     return sent
 
 
+def _record(state: freeze.State, hands: freeze.Hands, events: list[freeze.Event]) -> None:
+    """Hand the sink each event of this sample stamped now, or one `frozen` sample when none came.
+
+    ⚑ THE SINK HEARS IT WHEN IT HAPPENS (W3436): the events used to be read only after the command
+    exited, all at one time, so a guard lost with its command lost the record and a long freeze was
+    invisible until it ended. A tree that stands stopped and did nothing this sample still speaks.
+    """
+    now = hands.clock()
+    for event in events:
+        hands.emit(freeze.stamp(state, event, now))
+    if state.frozen and not events:
+        hands.emit(freeze.frozen_tick(state, now))
+
+
 def watch_freeze(
     row: Row,
     read: Callable[[], Sample],
@@ -169,7 +183,9 @@ def watch_freeze(
             sample = read()
             outcome.samples.append(sample)
             streak = streak_after(streak, sample, row.above)
-            for event in freeze.advance(state, plan, hands, sample, tripped=streak >= row.hold):
+            events = freeze.advance(state, plan, hands, sample, tripped=streak >= row.hold)
+            _record(state, hands, events)
+            for event in events:
                 outcome.events.append(event)
                 if event.kind == "freeze":
                     outcome.tripped = True
@@ -178,7 +194,9 @@ def watch_freeze(
             if wait(row.interval_s):
                 return outcome
     finally:
-        outcome.events += freeze.finish(state, hands.kill)
+        closing = freeze.finish(state, hands.kill)
+        outcome.events += closing
+        _record(state, hands, closing)
 
 
 def watch(
@@ -236,7 +254,8 @@ class Guard:
         self._done = threading.Event()
         self._args = (row, read, self._done.wait)
         self._find: Callable[[str], list[int]] = lambda name: descendants_named(pid, name, proc)
-        self._hands = freeze.Hands(lambda: descendants_all(pid, proc), kill)
+        self._tree: Callable[[], list[int]] = lambda: descendants_all(pid, proc)
+        self.emit: Callable[[freeze.Stamp], None] = freeze.quiet
         self._kill = kill
         self._thread = threading.Thread(target=self._run, daemon=True)
 
@@ -246,7 +265,8 @@ class Guard:
         # exception, so a guard that died is said and recorded, never read as quiet.
         try:
             if self._args[0].action == "freeze":
-                self.outcome = watch_freeze(*self._args, self._hands, self.outcome)
+                hands = freeze.Hands(self._tree, self._kill, emit=self.emit)
+                self.outcome = watch_freeze(*self._args, hands, self.outcome)
             else:
                 self.outcome = watch(*self._args, self._find, self._kill)
         finally:

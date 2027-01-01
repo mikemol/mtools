@@ -17,7 +17,7 @@ LIMIT = 4.0
 PEAK = 9.5
 OWNER = 4242
 TWICE = 2
-FIELDS = ["at", "command", "event", "guard", "limit", "owner", "peak", "pids", "repo"]
+FIELDS = ["at", "command", "event", "frozen_s", "guard", "limit", "owner", "peak", "pids", "repo"]
 FREEZE = ("kine-latency", "freeze")
 
 
@@ -40,7 +40,7 @@ def _body(text: str) -> dict[str, object]:
 
 
 def test_a_line_carries_every_field_as_sorted_json() -> None:
-    """The grammar luthen reads: all nine fields, one line, newline-terminated."""
+    """The grammar luthen reads: all ten fields, one line, newline-terminated (W3436)."""
     text = triprecord.line(_entry("freeze"))
     needed(text.endswith("\n"))
     That(text.count("\n")).equals(1)
@@ -48,6 +48,9 @@ def test_a_line_carries_every_field_as_sorted_json() -> None:
     That(sorted(body)).equals(FIELDS)
     That(body["pids"]).equals([7, 8])
     That(body["peak"]).equals(PEAK)
+    That(body["frozen_s"]).equals(0.0)
+    resumed = Entry("t", "g", "resume:cleared", (1,), "r", "c", OWNER, LIMIT, PEAK, frozen_s=30.0)
+    That(_body(triprecord.line(resumed))["frozen_s"]).equals(30.0)
 
 
 def test_append_adds_lines_and_never_rewrites_an_earlier_one(tmp_path: Path) -> None:

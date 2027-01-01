@@ -82,6 +82,7 @@ GRAPH = {
     },
     "src/mikemol/fence/guard_cli.py": {
       "imports": [
+        "src/mikemol/fence/freeze.py",
         "src/mikemol/fence/policy.py",
         "src/mikemol/fence/reading.py",
         "src/mikemol/fence/triprecord.py",

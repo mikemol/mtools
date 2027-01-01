@@ -25,16 +25,17 @@ CONSUMED BY: `mikemol-commit` (`commit_kata.claim_of`).
 import os
 import signal
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import ExitStack
 from datetime import UTC, datetime
 from pathlib import Path
 
-from mikemol.fence import triprecord
+from mikemol.fence import freeze, triprecord
 from mikemol.fence.policy import PolicyError, Spec, load
 from mikemol.fence.reading import reader
 from mikemol.fence.watcher import Guard
 
+Sink = Callable[[freeze.Stamp], None]
 ENV = "MIKEMOL_GUARDS"
 DEFAULT_POLICY = Path("~/.config/mikemol/guards.toml")
 EXIT_USAGE = 2
@@ -113,27 +114,59 @@ def _entries(spec: Spec, guard: Guard, command: Sequence[str], at: str) -> list[
 
     """
     outcome = guard.outcome
-    seen = [value for value in outcome.samples if value is not None]
-    peak = max(seen) if seen else None
-    named = [(event.kind, event.pids) for event in outcome.events]
+    named: list[tuple[str, tuple[int, ...]]] = []
     if outcome.tripped and not outcome.events:
         named = [("trip", tuple(outcome.signalled))]
     if guard.failed:
         named.append(("error", ()))
-    return [
-        triprecord.Entry(
-            at=at,
-            guard=spec.row.name,
-            event=kind,
-            pids=tuple(pids),
-            repo=Path.cwd().name,
-            command=" ".join(command),
-            owner=os.getpid(),
-            limit=spec.row.above,
-            peak=peak,
-        )
-        for kind, pids in named
-    ]
+    return [_entry(spec, guard, command, (at, kind, pids, 0.0)) for kind, pids in named]
+
+
+def _entry(
+    spec: Spec, guard: Guard, command: Sequence[str], when: tuple[str, str, tuple[int, ...], float]
+) -> triprecord.Entry:
+    """Build one record entry from the guard's readings so far and one event's time, kind and pids.
+
+    Returns:
+        the entry, its peak the highest reading the guard has taken yet.
+
+    """
+    at, kind, pids, frozen_s = when
+    seen = [value for value in guard.outcome.samples if value is not None]
+    return triprecord.Entry(
+        at=at,
+        guard=spec.row.name,
+        event=kind,
+        pids=tuple(pids),
+        repo=Path.cwd().name,
+        command=" ".join(command),
+        owner=os.getpid(),
+        limit=spec.row.above,
+        peak=max(seen) if seen else None,
+        frozen_s=frozen_s,
+    )
+
+
+def _live(spec: Spec, guard: Guard, command: Sequence[str], environ: Mapping[str, str]) -> Sink:
+    """Make the sink that writes each event of a guard the moment the watcher stamps it.
+
+    ⚑ THE RECORD IS WRITTEN WHILE THE COMMAND RUNS (W3436): a freeze that lasts an hour is in the
+    file at its own time with how long it had been frozen, not as one line at the command's exit.
+    A `frozen` tick is a reading, not an event, and stays out of the record.
+
+    Returns:
+        the function the guard calls with each stamp.
+
+    """
+
+    def sink(stamp: freeze.Stamp) -> None:
+        if stamp.event.kind == freeze.SAMPLE:
+            return
+        at = datetime.fromtimestamp(stamp.at, UTC).isoformat(timespec="seconds")
+        kind, pids = stamp.event.kind, stamp.event.pids
+        _keep([_entry(spec, guard, command, (at, kind, pids, stamp.frozen_s))], environ)
+
+    return sink
 
 
 def _keep(entries: Sequence[triprecord.Entry], environ: Mapping[str, str]) -> None:
@@ -164,7 +197,9 @@ def run(command: Sequence[str], specs: Sequence[Spec], environ: Mapping[str, str
     with ExitStack() as stack:
         for spec in specs:
             read = reader(spec.endpoint, spec.query, environ)
-            guards.append(stack.enter_context(Guard(spec.row, child, read)))
+            guard = Guard(spec.row, child, read)
+            guard.emit = _live(spec, guard, command, environ)
+            guards.append(stack.enter_context(guard))
         code = os.waitstatus_to_exitcode(os.waitpid(child, 0)[1])
     at = datetime.now(UTC).isoformat(timespec="seconds")
     for spec, guard in zip(specs, guards, strict=True):
