@@ -5,7 +5,10 @@
 from __future__ import annotations
 
 import io
+import os
+import signal
 import stat
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -21,6 +24,32 @@ pytestmark = pytest.mark.stages("//:.bazelversion")
 
 REAL = "/real/bazel"
 BUILD_MB = bazel_admit.HEAVY_MB["build"]
+SIGNAL_MASK = (1 << (signal.SIGPIPE - 1)) | (1 << (signal.SIGXFSZ - 1))
+REPORTING_CLIENT = (
+    '#!/bin/sh\ngrep "^SigIgn" /proc/self/status\necho "LC_CTYPE=${LC_CTYPE-unset}"\n'
+)
+ADMIT_ENTRY = (
+    "import sys\nfrom mikemol.hooks import bazel_admit\n"
+    "sys.exit(bazel_admit.main(['--', *sys.argv[1:]]))\n"
+)
+
+
+def _through_admit(tmp_path: Path, extra: Mapping[str, str]) -> tuple[int, str]:
+    """Run `main` in a fresh python with no locale set, in front of a client that reports itself.
+
+    Returns:
+        the mask of signals the client found ignored, and the LC_CTYPE line it printed.
+
+    """
+    client = tmp_path / "client"
+    client.write_text(REPORTING_CLIENT, encoding="utf-8")
+    client.chmod(stat.S_IRWXU)
+    paths = os.pathsep.join(entry for entry in sys.path if entry)
+    env = {"PATH": "/usr/bin:/bin", "PYTHONPATH": paths, **extra}
+    done = runproc.run([sys.executable, "-c", ADMIT_ENTRY, str(client), "info"], tmp_path, env)
+    That(done.returncode).equals(0)
+    ignored, locale = done.stdout.splitlines()
+    return int(ignored.split()[1], 16), locale
 
 
 def _at_8(args: list[str]) -> bazel_admit.Found:
@@ -953,12 +982,18 @@ def test_main_execs_the_real_bazel_and_answers_127_when_it_cannot_be_started(
 ) -> None:
     """Through `main`, a light verb is handed to execve unchanged; a failed exec is said."""
     seen: list[tuple[str, list[str]]] = []
+    dispositions: list[int] = []
 
     def record(program: str, argv: list[str], _env: dict[str, str]) -> None:
         seen.append((program, argv))
 
+    def keep(number: int, _handler: int) -> None:
+        dispositions.append(number)
+
+    monkeypatch.setattr("signal.signal", keep)
     monkeypatch.setattr("os.execve", record)
     bazel_admit.main(["--", REAL, "info"])
+    That(dispositions).equals([int(number) for number in bazel_admit.RESET_SIGNALS])
     That(seen).equals([(REAL, [REAL, "info"])])
 
     def refuse(_program: str, _argv: list[str], _env: dict[str, str]) -> None:
@@ -986,6 +1021,50 @@ def test_the_wrapper_finds_the_tool_in_the_real_checkouts_venv_and_not_without_i
     )
     monkeypatch.delenv("MIKEMOL_REAL_ROOT")
     instance(bazel_admit.run_probe(["/bin/sh", str(wrapper), "test", "//t"]), bazel_admit.Failed)
+
+
+def test_the_client_is_handed_default_signals_and_the_callers_own_locale(tmp_path: Path) -> None:
+    """W3420: python's ignored SIGPIPE and SIGXFSZ and its coerced LC_CTYPE do not reach bazel."""
+    ignored, locale = _through_admit(tmp_path, {})
+    That(ignored & SIGNAL_MASK).equals(0)
+    That(locale).equals("LC_CTYPE=unset")
+    _, kept = _through_admit(tmp_path, {"LC_CTYPE": "C"})
+    That(kept).equals("LC_CTYPE=C")
+
+
+def test_reset_signals_gives_each_of_the_two_signals_its_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """W3420: SIGPIPE and SIGXFSZ go back to SIG_DFL, and no other signal is touched."""
+    seen: list[tuple[int, int]] = []
+
+    def record(number: int, handler: int) -> None:
+        seen.append((number, handler))
+
+    monkeypatch.setattr("signal.signal", record)
+    bazel_admit.reset_signals()
+    default = int(signal.SIG_DFL)
+    That(seen).equals([(int(signal.SIGPIPE), default), (int(signal.SIGXFSZ), default)])
+
+
+def test_caller_environ_takes_the_locale_from_the_block_python_was_given() -> None:
+    """W3420: the coerced LC_CTYPE goes, the caller's own stays, the first in a block wins."""
+    coerced = {"LC_CTYPE": "C.UTF-8", "PATH": "/p"}
+    That(bazel_admit.caller_environ(coerced, b"PATH=/p\0")).equals({"PATH": "/p"})
+    named = b"LC_CTYPEX=1\0LC_CTYPE=C\0PATH=/p\0LC_CTYPE=x\0"
+    That(bazel_admit.caller_environ(coerced, named)).equals({"PATH": "/p", "LC_CTYPE": "C"})
+    That(bazel_admit.caller_environ({"PATH": "/p"}, b"PATH=/p\0")).equals({"PATH": "/p"})
+
+
+def test_read_caller_environ_reads_the_block_and_keeps_pythons_when_it_is_unreadable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W3420: a readable block decides LC_CTYPE; an unreadable one changes nothing."""
+    block = tmp_path / "environ"
+    block.write_bytes(b"LC_CTYPE=en_US.UTF-8\0")
+    monkeypatch.setenv("LC_CTYPE", "C.UTF-8")
+    That(bazel_admit.read_caller_environ(block)).equals({**os.environ, "LC_CTYPE": "en_US.UTF-8"})
+    That(bazel_admit.read_caller_environ(tmp_path / "absent")).equals(dict(os.environ))
 
 
 def test_the_wrapper_names_the_missing_tool_and_still_runs_bazel_when_it_finds_none(

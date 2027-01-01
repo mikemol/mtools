@@ -54,6 +54,7 @@ CONSUMED BY: the `mikemol-bazel-admit` console script.
 import os
 import re
 import shutil
+import signal
 import socket
 import sys
 from collections.abc import Callable, Mapping, Sequence
@@ -809,6 +810,63 @@ def install(repo: Path) -> Path:
     return target
 
 
+LOCALE_KEY = "LC_CTYPE"
+STARTUP_ENVIRON = Path("/proc/self/environ")
+RESET_SIGNALS = (signal.SIGPIPE, signal.SIGXFSZ)
+
+
+def caller_environ(current: Mapping[str, str], initial: bytes) -> dict[str, str]:
+    """Give `current` with the locale key as the caller's environment had it at exec.
+
+    ⚑ PYTHON WRITES `LC_CTYPE` INTO ITS OWN ENVIRONMENT WHEN IT STARTS IN THE C LOCALE (PEP 538,
+    measured W3420: a process started with an empty environment held `LC_CTYPE=C.UTF-8` that was
+    in no caller's block), and an exec carries it, so bazel was handed a locale nobody set. The
+    block the kernel gave this process at exec is the caller's word on it: a value, or none.
+
+    Returns:
+        a copy of `current` whose `LC_CTYPE` is the first one in `initial` (a NUL-separated
+        environment block), and has none when `initial` has none.
+
+    """
+    env = {key: value for key, value in current.items() if key != LOCALE_KEY}
+    prefix = f"{LOCALE_KEY}=".encode()
+    for item in initial.split(b"\0"):
+        if item.startswith(prefix):
+            env[LOCALE_KEY] = os.fsdecode(item.removeprefix(prefix))
+            break
+    return env
+
+
+def read_caller_environ(source: Path = STARTUP_ENVIRON) -> dict[str, str]:
+    """Read this process's environment as its caller gave it, not as python left it.
+
+    Returns:
+        `caller_environ` over `os.environ` and the block in `source`; `os.environ` as it stands
+        when the block cannot be read, because dropping a key on a guess is worse than carrying
+        python's.
+
+    """
+    try:
+        initial = source.read_bytes()
+    except OSError:
+        return dict(os.environ)
+    return caller_environ(os.environ, initial)
+
+
+def reset_signals() -> None:
+    """Give SIGPIPE and SIGXFSZ their default disposition again, as bazel expects to find them.
+
+    ⚑ AN EXEC KEEPS AN IGNORED SIGNAL IGNORED (W3420): python starts with both ignored, so the
+    client and the server it forks ran with a write to a closed pipe returning EPIPE and an
+    oversized file write returning EFBIG where they would have been stopped by the signal. The
+    caller's own disposition is not recoverable from here, so the default is the one given, as
+    fence's guard does (W5069).
+
+    """
+    for number in RESET_SIGNALS:
+        signal.signal(number, signal.SIG_DFL)
+
+
 def _exec(argv: Sequence[str], env: Mapping[str, str]) -> int:
     """Replace this process with `argv`; it does not return unless the program is missing.
 
@@ -817,6 +875,7 @@ def _exec(argv: Sequence[str], env: Mapping[str, str]) -> int:
 
     """
     program = shutil.which(argv[0]) or argv[0]
+    reset_signals()
     try:
         runproc.exec_replace(program, argv, env)
     except OSError as problem:
@@ -836,7 +895,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write(f"{install(Path(args[1]))}\n")
         return 0
     if len(args) >= ARGC_WITH_VALUE and args[0] == SEPARATOR:
-        return admit(args[1:], dict(os.environ), _exec, sys.stderr)
+        return admit(args[1:], read_caller_environ(), _exec, sys.stderr)
     sys.stderr.write("usage: mikemol-bazel-admit -- <bazel> [args...] | --install DIR\n")
     return EXIT_USAGE
 
