@@ -17804,13 +17804,6 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_admission.py -k test_the_first_matching_row_of_several_is_found},
 }
 
-@misc{hooks-admission-table-ships-empty-so-nothing-is-admitted-until-a-row-is-added,
-  section = {admission},
-  title  = {A row is a reviewed literal: with none added, the exact change above is not admitted},
-  claim  = {A row is a reviewed literal: with none added, the exact change above is not admitted.},
-  check  = {cmd:.venv/bin/python3 -m pytest tests/test_admission.py -k test_the_table_ships_empty_so_nothing_is_admitted_until_a_row_is_added},
-}
-
 @misc{hooks-privacy-audit-run-command-answers-status-and-both-streams-and-127-for-a-missing-program,
   section = {privacy_audit},
   title  = {The status and each stream come back apart; a program that is not there is 127 and a note},
@@ -24357,4 +24350,20 @@
   title  = {The landing keeps the last file, so the earlier entry's other bytes must still refuse},
   claim  = {The landing keeps the last file, so the earlier entry's other bytes must still refuse.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_admission.py -k test_a_two_card_row_refuses_a_pinned_path_an_earlier_entry_carried_at_other_bytes},
+}
+
+@misc{hooks-admission-every-row-cites-an-operator-record-and-admits-nothing-of-another-repository,
+  section = {admission},
+  title  = {Replace the empty-table test the first rows falsify: each row cites its review},
+  claim  = {Replace the empty-table test the first rows falsify: each row cites its review. A row's
+            review names the operator and a card, it pins a path, and the synthetic
+            change above is admitted by none of them.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_admission.py -k test_every_row_cites_an_operator_record_and_admits_nothing_of_another_repository},
+}
+
+@misc{hooks-admission-every-row-admits-its-exact-blobs-and-refuses-one-changed-byte,
+  section = {admission},
+  title  = {The grid over the table: a row is admitted by its own pins and by nothing one byte off},
+  claim  = {The grid over the table: a row is admitted by its own pins and by nothing one byte off.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_admission.py -k test_every_row_admits_its_exact_blobs_and_refuses_one_changed_byte},
 }

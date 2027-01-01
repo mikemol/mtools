@@ -114,10 +114,33 @@ def test_a_row_that_pins_no_path_admits_nothing() -> None:
     That(admission.admitting([empty], "nemik", ["W1660"], [])).is_same(None)
 
 
-def test_the_table_ships_empty_so_nothing_is_admitted_until_a_row_is_added() -> None:
-    """A row is a reviewed literal: with none added, the exact change above is not admitted."""
-    That(admission.ROWS).equals(())
+def test_every_row_cites_an_operator_record_and_admits_nothing_of_another_repository() -> None:
+    """Replace the empty-table test the first rows falsify: each row cites its review.
+
+    A row's review names the operator and a card, it pins a path, and the synthetic change above
+    is admitted by none of them.
+    """
     That(admission.admitting(admission.ROWS, "nemik", ["W1660"], _EXACT)).is_same(None)
+    present(admission.ROWS)
+    for row in admission.ROWS:
+        Having(row.review).contains("operator")
+        Having(row.review).contains("github:W")
+        present(row.blobs)
+
+
+def test_every_row_admits_its_exact_blobs_and_refuses_one_changed_byte() -> None:
+    """The grid over the table: a row is admitted by its own pins and by nothing one byte off."""
+    for row in admission.ROWS:
+        cards = [row.card, *row.cards]
+        pins = list(row.blobs.items())
+        That(admission.refusal(row, cards, _stack(*pins))).is_same(None)
+        for index, (path, _blob) in enumerate(pins):
+            moved = [*pins[:index], (path, _C), *pins[index + 1 :]]
+            Having(str(admission.refusal(row, cards, _stack(*moved)))).contains(path)
+        present(admission.refusal(row, cards, _stack(*pins, ("stray.py", _C))))
+        for index in range(len(cards)):
+            present(admission.refusal(row, cards[:index] + cards[index + 1 :], _stack(*pins)))
+        present(admission.refusal(row, [*cards, "W9999"], _stack(*pins)))
 
 
 _TWO = admission.Row(

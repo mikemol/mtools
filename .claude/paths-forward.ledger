@@ -14648,3 +14648,21 @@
 2027-01-01T16:27:58Z  interrupt W5090 minted    -         "check_mutants test_mutate_runner is generated as one target per test with exactly its inputs, and shard_count goes"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5087
 2027-01-01T16:29:02Z  status W1665 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2027-01-01T16:35:03Z  interrupt W5091 minted    -         "Retro: off-round stack W5085 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5085
+2027-01-01T17:53:06Z  status W3418 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T17:53:19Z  status W3420 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T17:53:19Z  status W3421 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T17:53:30Z  status W3436 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T17:53:42Z  status W5087 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T17:53:54Z  status W5085 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T17:54:41Z  interrupt W5092 minted    -         "Admission rows for luthen's portage stacks: Row.cards for a multi-card stack, the two reviewed rows and their tests, each row byte-pinned and one-use"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W577
+2027-01-01T17:54:52Z  interrupt W5093 minted    -         "Break the gate's 3634 s elapsed against a 516 s critical path into admission queueing, local execution by mnemonic, cache round trips and hook phases"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W566
+2027-01-01T17:55:03Z  interrupt W5094 minted    -         "Clause R learns the sha-pinned rows of user/tools.json: one dist moved to one sha and only its pin fields changed, no build yet"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W577
+2027-01-01T17:55:23Z  status W5092 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T17:56:01Z  status W3438 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T18:08:18Z  interrupt W5095 minted    -         "check_mutants test_mutate_runner resolves git once so its root per-file entry start-process-with-partial-path goes, root pyproject 18 to 17"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5092
+2027-01-01T18:11:27Z  status W5095 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T18:26:29Z  status W2783 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T18:26:41Z  status W2819 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-01T18:28:08Z  interrupt W5096 minted    -         "test_worktreereap_remove: an exit-wait test failed once under load with a child left, holds(not left) at line 1480"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5092
+2027-01-01T18:33:11Z  interrupt W5097 minted    -         "W566 step 0c: an input-write witness per hermetic repo that writes through a hardlinked and a symlinked input and passes only if both are refused"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W566
+2027-01-01T18:33:23Z  interrupt W5098 minted    -         "W566 step 0d: the compact execution log pair at two workspace path strings, proving the gate's action keys do not carry the path"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=github:W566

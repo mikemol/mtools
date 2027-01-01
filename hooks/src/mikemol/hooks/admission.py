@@ -12,7 +12,7 @@ a spent row is inert (`stackland` refuses a second `Admission:` trailer for it).
 ⚑ A ROW IS A LITERAL IN THIS FILE, REVIEWED AS THE CHANGE THAT ADDS IT. There is no generic class
 of ROWS and no repository-side declaration: a repository cannot admit itself, because the table
 is part of the pinned guard it runs. `ROWS` holds only rows a reviewed change added, each citing its
-review, and is empty until one is.
+review and the operator's record.
 THE ONE SHAPE RULE OUTSIDE THE TABLE is clause R (`repin_admission`): a software update that
 brings exactly one new vendored sha and changes nothing else, named by the design
 (.claude/design/W2301-pace-input-admission.md, the route by which a row reaches nemik), which
@@ -72,9 +72,45 @@ class Row:
         return f"{self.repo}/{self.card}"
 
 
-# Empty until the reviewed rows are added LAST in their own entry: a row is added by a reviewed
-# change to this file, each citing its own review and the operator's record.
-ROWS: tuple[Row, ...] = ()
+# A row is added by a reviewed change to this file, each citing its own review and the operator's
+# record. ⚑ Both rows below are luthen-observability's last owed ratchet (portage_inert), approved
+# one-use and byte-pinned by the operator in the host session of 2027-01-01 (github:W577): "Yes."
+# to the two rows, and "Yes. Tell luthen to rebuild stack 1 with the two extra allow entries and
+# cut stack 2 as the one-line fix." Stack 1 is its held portage row and its allowed entries as one
+# stack of two cards; stack 2 is the one-line tmpdir fix, which lands only after stack 1 is main.
+_REVIEW = (
+    "github:W577, the operator's approvals of 2027-01-01 in the host session: Yes. to two "
+    "byte-pinned one-use admission rows, and Yes. to rebuilding stack 1 with the two extra "
+    "allow entries and cutting stack 2 as the one-line fix"
+)
+_TMPDIR_CONF = "host/portage/make.conf.d/luthen-tmpdir.conf"
+ROWS: tuple[Row, ...] = (
+    Row(
+        repo="luthen-observability",
+        card="W4819",
+        cards=("W4990",),
+        review=_REVIEW,
+        blobs={
+            "host/files.json": "034d58ec67d7c98d626ca272b417a70300d4f557",
+            "host/portage/make.conf": "ac4f6dd327a109da6c6fc8fd84e184e170be08c3",
+            "policy/host_targets/data.json": "d51f630e232b13d20004f1668bf3d432b2c4c036",
+            "BUILD.bazel": "234147c362b6c078b2652050fb46b37292307c6f",
+            "checks/unit_tests.bzl": "f094477c19d146b3bf9c60554005435252121ed7",
+            "checks/portage_make_conf_test.py": "ff42a2a6b23f581eb6b7c1f68c07c15b4c1ccfed",
+            "checks/apply_sets/host.json": "523667671d0019180a0c49033f09dfc4d7615f07",
+            "checks/md0_trace_ship.py": "48c8ccfbd79c5d073fa16720a462f531d673c036",
+            "checks/md0_trace_ship_test.py": "03cbf84d43dfb0d8273ad0b263fdda6643406096",
+            "host/otlp_producers.json": "b311bb6a44144547a6264b6d6c596f491e48129b",
+            "docs/w4990-mutants.json": "8654f620073affc077adadce9f77dea7ab08fbeb",
+        },
+    ),
+    Row(
+        repo="luthen-observability",
+        card="W4998",
+        review=_REVIEW,
+        blobs={_TMPDIR_CONF: "5521f574cc51fac409a7331cb5eb681a2e5a9655"},
+    ),
+)
 
 
 def _frozen_blobs(frozen: Iterable[Frozen]) -> dict[str, str]:
