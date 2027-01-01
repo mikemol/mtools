@@ -1518,8 +1518,8 @@ def test_the_declared_job_count_is_a_ceiling_the_free_cores_can_lower() -> None:
 def test_the_cpu_line_states_the_idle_host_wall_time_from_cpu_and_children() -> None:
     """W1769: 120 CPU seconds over 4 children is a 30 s shard on an idle host, whatever the load."""
     line = mutate_runner.cpu_line(120.0, 4)
-    assert line == "shard cpu=120.0s children=4 idle_wall=30.0s\n"
-    assert "children=1 idle_wall=5.0s" in mutate_runner.cpu_line(5.0, 0)
+    assert line == "shard cpu=120.0s workers=4 idle_wall=30.0s\n"
+    assert "workers=1 idle_wall=5.0s" in mutate_runner.cpu_line(5.0, 0)
 
 
 def test_a_shard_over_its_declared_cpu_budget_is_refused_and_one_under_it_is_not() -> None:

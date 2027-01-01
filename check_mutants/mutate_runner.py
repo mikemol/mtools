@@ -1039,7 +1039,7 @@ def report_phase(label: str, since: float) -> None:
 
     ⚑ A MEASUREMENT BEFORE A DESIGN: the hooks shards use 1.5x to 2.5x the CPU they did, and a
     per-module prepare target is only worth building if the cost is per shard. With one worker per
-    shard (`children=1`) the delta since `cpu_mark` is the phase's own cost. Unset, it prints
+    shard (`workers=1`) the delta since `cpu_mark` is the phase's own cost. Unset, it prints
     nothing.
     """
     if os.environ.get("MUTATE_PHASES"):
@@ -2113,7 +2113,7 @@ def cpu_line(cpu_s: float, workers: int) -> str:
 
     """
     width = max(1, workers)
-    return f"shard cpu={cpu_s:.1f}s children={width} idle_wall={cpu_s / width:.1f}s\n"
+    return f"shard cpu={cpu_s:.1f}s workers={width} idle_wall={cpu_s / width:.1f}s\n"
 
 
 def budget_verdict(cpu_s: float, budget: str) -> str | None:

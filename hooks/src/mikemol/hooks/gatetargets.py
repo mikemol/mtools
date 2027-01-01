@@ -41,7 +41,7 @@ target's wall time is its longest shard's, its status is the first shard that di
 failed shard before a later passing one is still a failure), and it ran fresh when any shard did.
 
 ⚑ THE BUILD EVENTS GIVE THE LABEL, STATUS, WALL TIME AND WHEN; THE LOG GIVES THE CPU. The BEP's log
-URIs are remote `bytestream://` blobs, not local files, so the shard line (`shard cpu=S children=K
+URIs are remote `bytestream://` blobs, not local files, so the shard line (`shard cpu=S workers=K
 idle_wall=W`, W1769) is read from the local testlogs directory, which `bazel info bazel-testlogs`
 prints as a real path. Retired instructions and cycles are not emitted yet: nothing records them
 per target (W1779).
@@ -85,8 +85,8 @@ MILLIS = 1_000_000
 EXIT_USAGE = 2
 ARGUMENTS = 3
 _LABEL = re.compile(r"//[A-Za-z0-9_./-]*:[A-Za-z0-9_.+/-]+")
-_SHARD = re.compile(r"shard cpu=([0-9.]+)s children=(\d+) idle_wall=[0-9.]+s")
-_PEAK = re.compile(r"shard cpu=[0-9.]+s children=\d+ idle_wall=[0-9.]+s peak_rss_mb=(\d+)")
+_SHARD = re.compile(r"shard cpu=([0-9.]+)s workers=(\d+) idle_wall=[0-9.]+s")
+_PEAK = re.compile(r"shard cpu=[0-9.]+s workers=\d+ idle_wall=[0-9.]+s peak_rss_mb=(\d+)")
 _CELL = re.compile(r"^cell cpu=([0-9.]+)s (\S+)", re.MULTILINE)
 _SHARD_DIR = re.compile(r"^shard_([0-9]+)_of_([0-9]+)$")
 

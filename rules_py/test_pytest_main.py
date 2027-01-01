@@ -165,8 +165,8 @@ def test_a_budget_the_target_declares_wins_over_the_timeout_derived_one() -> Non
 
 
 def test_the_cpu_line_has_the_shape_the_gates_per_target_emit_reads() -> None:
-    """`shard cpu=S children=1 idle_wall=W`, so a py_test gets a CPU series of its own."""
-    head, _, tail = pytest_main.cpu_line(2.34).partition(" children=")
+    """`shard cpu=S workers=1 idle_wall=W`, so a py_test gets a CPU series of its own."""
+    head, _, tail = pytest_main.cpu_line(2.34).partition(" workers=")
     needed(head.startswith("shard cpu="))
     needed(head.endswith("s"))
     idle, _, peak = tail.partition(" peak_rss_mb=")

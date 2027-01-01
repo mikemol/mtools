@@ -32,8 +32,8 @@ _START_MS = 1_792_000_000_000
 _WALL_MS = 12_500
 _FINISHED_NS = (_START_MS + _WALL_MS) * gatetargets.MILLIS
 _NOW_NS = 7
-_LOG = "x\nshard cpu=63.5s children=4 idle_wall=15.9s\ny\n"
-_PEAK_LOG = "x\nshard cpu=63.5s children=1 idle_wall=15.9s peak_rss_mb=812\ny\n"
+_LOG = "x\nshard cpu=63.5s workers=4 idle_wall=15.9s\ny\n"
+_PEAK_LOG = "x\nshard cpu=63.5s workers=1 idle_wall=15.9s peak_rss_mb=812\ny\n"
 _PEAK_MB = 812.0
 _CPU_S = 63.5
 _CHILDREN = 4
@@ -125,6 +125,13 @@ def test_the_shard_line_gives_cpu_seconds_and_children_or_nothing() -> None:
     That(gatetargets.shard_line("no such line\n")).is_same(None)
 
 
+def test_the_retired_children_token_is_no_shard_line() -> None:
+    """W2807: the line says `workers=`, so a log that still says `children=` reads as no line."""
+    old = _LOG.replace("workers=", "children=")
+    That(gatetargets.shard_line(old)).is_same(None)
+    That(gatetargets.peak_rss_lines(_PEAK_LOG.replace("workers=", "children="))).equals([])
+
+
 def test_the_peak_rss_line_gives_megabytes_and_a_line_without_it_gives_nothing() -> None:
     """W3385: a py_test's peak is read; a mutants shard line, which has none, reads as empty."""
     That(gatetargets.peak_rss_lines(_PEAK_LOG)).equals([_PEAK_MB])
@@ -165,8 +172,8 @@ def _shard_log(tmp_path: Path, name: str, text: str) -> None:
     (folder / "test.log").write_text(text, encoding="utf-8")
 
 
-def _line(cpu: str, children: int) -> str:
-    return f"shard cpu={cpu}s children={children} idle_wall=1.0s\n"
+def _line(cpu: str, workers: int) -> str:
+    return f"shard cpu={cpu}s workers={workers} idle_wall=1.0s\n"
 
 
 def test_the_shard_line_of_a_sharded_text_is_the_sum_over_its_lines() -> None:

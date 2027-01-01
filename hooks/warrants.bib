@@ -24064,3 +24064,10 @@
             it.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_main_with_no_started_event_refuses_an_old_log_and_says_the_start_is_unknown},
 }
+
+@misc{hooks-gatetargets-retired-children-token-is-no-shard-line,
+  section = {gatetargets},
+  title  = {W2807: the line says `workers=`, so a log that still says `children=` reads as no line},
+  claim  = {W2807: the line says `workers=`, so a log that still says `children=` reads as no line.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_gatetargets.py -k test_the_retired_children_token_is_no_shard_line},
+}

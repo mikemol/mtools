@@ -210,7 +210,7 @@ _KB_PER_MB = 1024
 def cpu_line(wall_s: float) -> str:
     """Say how much CPU this run used, in the line the gate's per-target emit already reads.
 
-    ⚑ THE MUTANTS RUNNER PRINTS THIS SHAPE (`shard cpu=S children=K idle_wall=W`, W1769) AND
+    ⚑ THE MUTANTS RUNNER PRINTS THIS SHAPE (`shard cpu=S workers=K idle_wall=W`, W1769) AND
     `mikemol-gate-targets` PARSES IT, so a py_test that prints it too gets a CPU series of its own
     (W1798): the per-target figure a CPU budget is derived from. Wall seconds are a measurement
     here, not a bound. The trailing `peak_rss_mb=` is the larger of this process's and its
@@ -226,7 +226,7 @@ def cpu_line(wall_s: float) -> str:
     kids = resource.getrusage(resource.RUSAGE_CHILDREN)
     cpu = own.ru_utime + own.ru_stime + kids.ru_utime + kids.ru_stime
     peak_mb = max(own.ru_maxrss, kids.ru_maxrss) // _KB_PER_MB
-    return f"shard cpu={cpu:.1f}s children=1 idle_wall={wall_s:.1f}s peak_rss_mb={peak_mb}"
+    return f"shard cpu={cpu:.1f}s workers=1 idle_wall={wall_s:.1f}s peak_rss_mb={peak_mb}"
 
 
 def main(argv: list[str], ceiling: float | None = None, budget: int | None = None) -> int:
