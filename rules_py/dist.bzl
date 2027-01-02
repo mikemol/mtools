@@ -21,8 +21,9 @@ def dist_checks(venv_data = [], venv_tags = []):
         venv_data: files the suite needs beyond tests/**/*.py when venv_check collects it (icsstruct
             stages its .ics fixtures and stubs). Declared here, so a difference stays visible in
             the caller's BUILD and is never normalised away (W376).
-        venv_tags: tags for the `:venv` check. audiostruct passes ["exclusive"]: its venv holds
-            the multi-GB GPU set, and concurrent sandbox copies overran /dev/shm's quota (W518).
+        venv_tags: tags for the `:venv` check. No distribution passes any now: audiostruct passed
+            ["exclusive"] for its multi-GB GPU set (W518), but the hermetic sandbox LINKS staged
+            inputs (HardlinkedSandboxedSpawn, bazel 8.7.0) on the md127 base, not /dev/shm (W5103).
     """
     dist = native.package_name()
 
