@@ -104,7 +104,7 @@ py_library(
 # never a skip.
 py_test(
     name = "test_stub_authority",
-    srcs = ["tests/test_stub_authority.py", "@mikemol_rules_py//:pytest_main.py"],
+    srcs = ["tests/test_stub_authority.py", "tests/conftest.py", "@mikemol_rules_py//:pytest_main.py"],  # W5103: exit probe
     main = "@mikemol_rules_py//:pytest_main.py",
     args = [
         "$(location tests/test_stub_authority.py)",
@@ -136,7 +136,7 @@ py_test(
 # ⚑ The entry point's witness (W286) imports main, which imports whisperx_site: the gpu hub too.
 py_test(
     name = "test_main",
-    srcs = ["tests/test_main.py", "@mikemol_rules_py//:pytest_main.py"],
+    srcs = ["tests/test_main.py", "tests/conftest.py", "@mikemol_rules_py//:pytest_main.py"],  # W5103: exit probe
     main = "@mikemol_rules_py//:pytest_main.py",
     args = [
         "$(location tests/test_main.py)",
@@ -164,7 +164,7 @@ py_test(
 # ⚑ The one import site's witness (W284) imports whisperx and torch, so it too takes the gpu hub.
 py_test(
     name = "test_whisperx_site",
-    srcs = ["tests/test_whisperx_site.py", "@mikemol_rules_py//:pytest_main.py"],
+    srcs = ["tests/test_whisperx_site.py", "tests/conftest.py", "@mikemol_rules_py//:pytest_main.py"],  # W5103: exit probe
     main = "@mikemol_rules_py//:pytest_main.py",
     args = [
         "$(location tests/test_whisperx_site.py)",
