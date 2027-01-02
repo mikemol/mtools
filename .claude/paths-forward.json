@@ -2,7 +2,7 @@
   "version": 1,
   "project_root": "/home/mikemol/github/mtools",
   "state_path": "/home/mikemol/github/mtools/.claude/paths-forward.json",
-  "counter": 5113,
+  "counter": 5119,
   "armed_at": "2026-09-19T00:00:00Z",
   "heartbeat": "2026-10-29T04:12:08Z",
   "job_id": "c82cd746",
@@ -34007,23 +34007,21 @@
     {
       "symbol": "W1576",
       "title": "A per-phase gate time table reports the median and spread of each stage over the last ten gates per repo, from the commit spans",
-      "status": "blocked",
+      "status": "done",
       "enables": [],
       "touches": [
         "buildtel"
       ],
-      "blocked_on": [
-        "W1667"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Query the trace store's Jaeger search for a repo's recent mikemol-commit traces, read each commit.gating.<phase> child span's duration, and print per phase the median, the spread and the number of gates; say how many gates carried no phase spans.",
-      "evidence": "",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2027-01-02T04:13:17Z: 2027-01-02: already shipped as mikemol-gate-trend (W1718), landed in 9cd7e1b20fa0f6abbb132810ba36cfe4076fae8d: gatetrend_cli reads the mikemol-commit spans through the trace store's Jaeger search and prints per gate phase n, median, spread and slope over the last N gates, with tests in test_gatetrend.py. Read in the tree, not recollected. Its W1667 baseline row leaves .claude/unmanifested-baseline.txt with this close.",
       "issued_at": "2026-10-18T16:55:36Z",
       "minted_during": "interrupt",
       "caused_by": "github-8f",
-      "last_worked": "2026-10-19T06:00:06Z",
-      "ticks_blocked": 256,
-      "completed": null,
+      "last_worked": "2027-01-02T04:13:17Z",
+      "ticks_blocked": 0,
+      "completed": "20270102T041317Z",
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:K/W:N",
       "vector_source": "signal"
     },
@@ -34450,15 +34448,15 @@
       "enables": [],
       "touches": [],
       "blocked_on": [
-        "W1594"
+        "W5096"
       ],
       "blocked_kind": "agent",
       "next_bounded_step": "Waits on W1594, W1595; when it lands, do: Measure whether two repos' commit gates run concurrently: start both, read the host membudget ledger's total and holders, and report what bounds them (github-8f for the operator, 2026-10-18)",
-      "evidence": "",
+      "evidence": "2027-01-02T05:25:54Z: 2027-01-02: both prerequisites are done (W1594 closed as already shipped, W1595 done). The step starts two repos' commit gates at once and reads the membudget ledger, so it needs a free gate lane and a second repo's gate: my W5096 stack and luthen's wave hold the lane until they land. Take it once W5096 lands and the host names a window.",
       "issued_at": "2026-10-18T18:42:37Z",
       "minted_during": "interrupt",
       "caused_by": "W1557",
-      "last_worked": "2026-11-17T22:09:23Z",
+      "last_worked": "2027-01-02T05:25:54Z",
       "ticks_blocked": 0,
       "completed": null,
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:U/W:N",
@@ -34467,25 +34465,28 @@
     {
       "symbol": "W1594",
       "title": "The commit span records the membudget admission wait, from asking for a hold to getting it (github-8f, 2026-10-18; pairs with W1576)",
-      "status": "blocked",
+      "status": "done",
       "enables": [
         "W1593"
       ],
       "touches": [],
-      "blocked_on": [
-        "W1667"
-      ],
-      "blocked_kind": "agent",
-      "next_bounded_step": "Parked behind W1667, whose step is to give each released card a manifest (the files it touches) in rank order and return it to ready; the work is then: The commit span records the membudget admission wait, from asking for a hold to getting it (github-8f, 2026-10-18; pairs with W1576)",
-      "evidence": "",
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": null,
+      "evidence": "2027-01-02T04:13:32Z: 2027-01-02: released from W1667 with a manifest. Read first: commit_span.py already returns an admission-wait sample (ADMISSION_NAME, mikemol.gate.admission_wait_seconds, beside RUN_NAME), so the step is to check whether the span itself carries the wait from asking for a hold to getting it, and add only what is missing. | 2027-01-02T05:05:33Z: 2027-01-02: already shipped, read in the tree and not recollected. commit_span.pieces emits a child span named root.queued from the submit moment to the lease moment (added in 99ef0a3819354394ee31f61a4da7f54d73ac12f0), and gate_series with emit_series sends it as the metric mikemol.gate.admission_wait_seconds, beside mikemol.gate.run_seconds, for both a single commit and a stack (W2053, f2acc425d914a8aa10c013d89822d899a866202a). The lease is taken through mikemol-membudget (commit_kata fence_of), so submit to lease is the wait from asking for a hold to getting it. Limit stated: the span starts at the submit, not at the instant of the membudget call, so queue ordering before the call is inside the figure.",
       "issued_at": "2026-10-18T18:43:43Z",
       "minted_during": "interrupt",
       "caused_by": "W1593",
-      "last_worked": "2026-11-17T22:09:24Z",
-      "ticks_blocked": 256,
-      "completed": null,
+      "last_worked": "2027-01-02T05:05:33Z",
+      "ticks_blocked": 0,
+      "completed": "20270102T050533Z",
       "vector": "WV:1/R:H/E:N/C:N/I:N/A:N/X:N/S:U/F:U/W:N",
-      "vector_source": "signal"
+      "vector_source": "signal",
+      "manifest": [
+        "hooks/src/mikemol/hooks/commit_span.py",
+        "hooks/tests/test_commit_span.py"
+      ],
+      "size_class": "small"
     },
     {
       "symbol": "W1595",
@@ -56937,11 +56938,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Regenerate hooks/graph.json and dag.bzl with importdag graph when the stack is assembled (b71 touches the same files, so after it); next cells: stacksnap env_for, commit_kata _witness head/since and common_dir, shardgate failed-store-query-refuses.",
-      "evidence": "2026-11-16T10:06:50Z: FIRST CELL PAID, MEASURED (not landed): the survivor src/mikemol/hooks/round_wire.py::ready-card-in-the-gate-still-demanded (hooks/mutants.regex line 868, the refusals line that stops excluding cited ready cards) is KILLED by the test I built for W2468 (test_naming_the_ready_card_alone_exempts_it_and_leaves_the_outside_mark_standing, in scratch/W2464); run alone with MUTATE_SITE on that tree: the declared defect reads killed and the runner reports the baseline cell STALE (40 recorded, 0 rises, 1 stale). So 39 of the 40 remain. The baseline file must fall by that line in the SAME stack that lands the test, via mutate_runner.py --write-baseline hooks from the bazel test logs, never by hand. Other survivors with a card of mine that may fall the same way: none checked yet (commit_kata _witness head/since/common_dir, stackrun no_flaked, stacksnap env_for, shardgate failed-store-query-refuses were not touched by my tests). | 2026-11-16T10:30:57Z: CELL 2 OF 40 PAID, MEASURED (scratch/W2485, not landed): stackrun.py::no_flaked (a do-nothing default of stackrun.Seams that no test called). New tests/test_stackrun_defaults.py (2 tests: the Seams defaults flaked, admission, landing_refusal, needs_admission say nothing; the three stubs return False, None, False); 2 passed. CAVEAT THAT APPLIES TO EVERY NEW TEST FILE: run with the runner's own selection the site still SURVIVED, because hooks/graph.json (importdag, W1503) does not list a new test file, so selected_tests never runs it; with MUTATE_TESTS=tests/test_stackrun_defaults.py the site is KILLED and the baseline reports the cell STALE (40 recorded, 0 rises, 1 stale). So a test in a NEW file needs hooks/graph.json and dag.bzl regenerated in the same stack (//hooks:graph_fresh checks them), and a test added to an existing file needs nothing. Cells paid so far: 2 (round_wire ready-card-in-the-gate, stackrun no_flaked); 38 remain. | 2026-11-17T20:05:26Z: 2026-11-17 BLOCKER STATED TRUE (groom): this card's next step says co-land in the hooks batch after b71. b71 (the per-site hooks targets, mtools-stacks b71.json with b71-manifest.txt) was staged and NEVER LANDED: git log has no b71 landing, and the shard guard refuses any stack that touches the hooks dist (b88 refusal 2026-11-17: hooks mutants_124 at 247 CPU s, set shards = 443) until W2573 part 2 retires the hooks grid. So the real blocker is W2573, which was a stale working mark here with nothing building it. Preserved work for these cards is on the save/mtools-W<n> branches where a scratch tree held it (see W2623). | 2026-12-29T00:03:01Z: 2026-12-28 hooks baseline now 31 cells (header lines excluded 28 recorded per the shard). Tests cut and held for the baseline-fall stack: w4185 idle_stop failed-git-names-cards, w4272 common_dir, w4896 pid_alive kill_group read_stat (five cells); they land together with the mutate_runner --regen-baseline output, never apart. | 2026-12-29T00:03:15Z: 2026-12-28 correction: hooks/mutants-baseline.txt holds 28 cells (31 lines, three of them the header comment), the shard's own count; five of the 28 fall with the held tests. | 2026-12-29T04:50:20Z: 2026-12-28 block on W2573 lifted on the host's reading: the stated cause (the shard guard refused any stack touching the hooks dist until W2573 retired the hooks grid) does not hold for this stack, since the shard guard reads no refusal over stack_B3.json (read this minute, host and mine). W2573 stays open on its own. Rests on the operator's 2026-11-24 and 2026-11-28 rulings. | 2026-12-29T05:51:21Z: 2026-12-29 stack B landed (556db8854 tests, cbb775398 baseline and seven site files): hooks/mutants-baseline.txt 28 to 23 cells, 23 remain on this card. Grid invocation 3c53bf1e-bc6e-41c0-b764-ea95e8dd8f96: 597 of 597 shards, 592 pass, the five failing shards each failed only on its own stale cell; regen from one complete set printed exactly five OFF lines, no NEW cell. Two lessons: a baseline regen changes the generated site files, so the entry carries mutants_gen --check on its own tip (the first submit was refused before the suite for seven stale site files, my omission, W4908 names the lander side), and the stack was admitted off-round because the round lagged the working mark (W4907). | 2027-01-02T01:45:03Z: 2027-01-01 two more survivors of hooks/mutants-baseline.txt killed, by the same four conditions as W2819: privacy_audit.py::main and privacy_shipped.py::main (each a one-line sys.exit(run(sys.argv[1:])) that the tests never called: they called run). One new case in each of tests test_privacy_audit and test_privacy_shipped sets sys.argv, calls main, expects SystemExit with usage status 2 and the usage line. Control (landed tree, MUTATE_SITE): SURVIVED (1) each. With the cases: killed by the new test, control passed on the unmutated module, KILLED (1), baseline 1 stale each. --write-baseline over both logs: 14 cells from 2 reports (16 to 14). Flat shards mutants_117 and mutants_493, not gated-sites, not manual. 14 survivors remain: codon_probe.download, commit_kata._witness head and since, gatetrend_cli.fetch_json, githook_pre_push._stdin_bytes, presubmit._find and _run, pycheck_ratchet_run.mypy_json and ruff_json, pycheck_ratchet_write one-missing-baseline-lowers-the-other, requeue.world_of, round_wire ready-card-in-the-gate-still-demanded, vlogcli._follow pause, privacy_shipped shipped-decodes-a-binary. Rides the W5103 t1 stack as its paired fall.",
+      "evidence": "2026-11-16T10:06:50Z: FIRST CELL PAID, MEASURED (not landed): the survivor src/mikemol/hooks/round_wire.py::ready-card-in-the-gate-still-demanded (hooks/mutants.regex line 868, the refusals line that stops excluding cited ready cards) is KILLED by the test I built for W2468 (test_naming_the_ready_card_alone_exempts_it_and_leaves_the_outside_mark_standing, in scratch/W2464); run alone with MUTATE_SITE on that tree: the declared defect reads killed and the runner reports the baseline cell STALE (40 recorded, 0 rises, 1 stale). So 39 of the 40 remain. The baseline file must fall by that line in the SAME stack that lands the test, via mutate_runner.py --write-baseline hooks from the bazel test logs, never by hand. Other survivors with a card of mine that may fall the same way: none checked yet (commit_kata _witness head/since/common_dir, stackrun no_flaked, stacksnap env_for, shardgate failed-store-query-refuses were not touched by my tests). | 2026-11-16T10:30:57Z: CELL 2 OF 40 PAID, MEASURED (scratch/W2485, not landed): stackrun.py::no_flaked (a do-nothing default of stackrun.Seams that no test called). New tests/test_stackrun_defaults.py (2 tests: the Seams defaults flaked, admission, landing_refusal, needs_admission say nothing; the three stubs return False, None, False); 2 passed. CAVEAT THAT APPLIES TO EVERY NEW TEST FILE: run with the runner's own selection the site still SURVIVED, because hooks/graph.json (importdag, W1503) does not list a new test file, so selected_tests never runs it; with MUTATE_TESTS=tests/test_stackrun_defaults.py the site is KILLED and the baseline reports the cell STALE (40 recorded, 0 rises, 1 stale). So a test in a NEW file needs hooks/graph.json and dag.bzl regenerated in the same stack (//hooks:graph_fresh checks them), and a test added to an existing file needs nothing. Cells paid so far: 2 (round_wire ready-card-in-the-gate, stackrun no_flaked); 38 remain. | 2026-11-17T20:05:26Z: 2026-11-17 BLOCKER STATED TRUE (groom): this card's next step says co-land in the hooks batch after b71. b71 (the per-site hooks targets, mtools-stacks b71.json with b71-manifest.txt) was staged and NEVER LANDED: git log has no b71 landing, and the shard guard refuses any stack that touches the hooks dist (b88 refusal 2026-11-17: hooks mutants_124 at 247 CPU s, set shards = 443) until W2573 part 2 retires the hooks grid. So the real blocker is W2573, which was a stale working mark here with nothing building it. Preserved work for these cards is on the save/mtools-W<n> branches where a scratch tree held it (see W2623). | 2026-12-29T00:03:01Z: 2026-12-28 hooks baseline now 31 cells (header lines excluded 28 recorded per the shard). Tests cut and held for the baseline-fall stack: w4185 idle_stop failed-git-names-cards, w4272 common_dir, w4896 pid_alive kill_group read_stat (five cells); they land together with the mutate_runner --regen-baseline output, never apart. | 2026-12-29T00:03:15Z: 2026-12-28 correction: hooks/mutants-baseline.txt holds 28 cells (31 lines, three of them the header comment), the shard's own count; five of the 28 fall with the held tests. | 2026-12-29T04:50:20Z: 2026-12-28 block on W2573 lifted on the host's reading: the stated cause (the shard guard refused any stack touching the hooks dist until W2573 retired the hooks grid) does not hold for this stack, since the shard guard reads no refusal over stack_B3.json (read this minute, host and mine). W2573 stays open on its own. Rests on the operator's 2026-11-24 and 2026-11-28 rulings. | 2026-12-29T05:51:21Z: 2026-12-29 stack B landed (556db8854 tests, cbb775398 baseline and seven site files): hooks/mutants-baseline.txt 28 to 23 cells, 23 remain on this card. Grid invocation 3c53bf1e-bc6e-41c0-b764-ea95e8dd8f96: 597 of 597 shards, 592 pass, the five failing shards each failed only on its own stale cell; regen from one complete set printed exactly five OFF lines, no NEW cell. Two lessons: a baseline regen changes the generated site files, so the entry carries mutants_gen --check on its own tip (the first submit was refused before the suite for seven stale site files, my omission, W4908 names the lander side), and the stack was admitted off-round because the round lagged the working mark (W4907). | 2027-01-02T01:45:03Z: 2027-01-01 two more survivors of hooks/mutants-baseline.txt killed, by the same four conditions as W2819: privacy_audit.py::main and privacy_shipped.py::main (each a one-line sys.exit(run(sys.argv[1:])) that the tests never called: they called run). One new case in each of tests test_privacy_audit and test_privacy_shipped sets sys.argv, calls main, expects SystemExit with usage status 2 and the usage line. Control (landed tree, MUTATE_SITE): SURVIVED (1) each. With the cases: killed by the new test, control passed on the unmutated module, KILLED (1), baseline 1 stale each. --write-baseline over both logs: 14 cells from 2 reports (16 to 14). Flat shards mutants_117 and mutants_493, not gated-sites, not manual. 14 survivors remain: codon_probe.download, commit_kata._witness head and since, gatetrend_cli.fetch_json, githook_pre_push._stdin_bytes, presubmit._find and _run, pycheck_ratchet_run.mypy_json and ruff_json, pycheck_ratchet_write one-missing-baseline-lowers-the-other, requeue.world_of, round_wire ready-card-in-the-gate-still-demanded, vlogcli._follow pause, privacy_shipped shipped-decodes-a-binary. Rides the W5103 t1 stack as its paired fall. | 2027-01-02T03:12:54Z: 2027-01-02 LANDED a945b82e0045996077007cecd53fb187b3ab2a87: the privacy_audit main and privacy_shipped main cells leave the hooks mutation baseline, 16 to 14, each killed by a test that calls the console entry (runner logs from execution, baseline by the runner own --write-baseline, gate BuildBuddy invocation 2a2547b3-f4c8-4da1-aba9-40761fc32b4d, 2322 tests pass). The baseline on main is now 14 survivors. NEXT FALL, prepared and evidenced (not yet landed): the declared regex cell privacy_shipped shipped-decodes-a-binary, killed by a test that calls entry_of on a blob with a NUL in its head (control on the landed tree: survived, 0 rises, 0 stale. New: killed by the new test, control passed on the unmutated module, 1 stale). It is not in the gated-sites list so the gate runs it flat in a shard. It rides the W5096 stack as that stack's real fall, so the baseline falls to 13 there.",
       "issued_at": "2026-11-14T13:16:31Z",
       "minted_during": "interrupt",
       "caused_by": "W2340",
-      "last_worked": "2027-01-02T01:45:03Z",
+      "last_worked": "2027-01-02T03:12:54Z",
       "ticks_blocked": 0,
       "completed": null,
       "weight": 1,
@@ -65068,7 +65069,7 @@
     {
       "symbol": "W2820",
       "title": "hooks tests that read bazel-bin or a .venv outside their declared bazel inputs: a census check",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "hooks"
@@ -65076,11 +65077,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "Read how the hooks test targets declare data (hooks/BUILD.bazel and dag.bzl: GRAPH reads) and write the census as a check: every hooks test that names bazel-bin or a .venv path in its source must have that path among its target's declared data, else it is listed; run it first over the 20-odd files grep finds (test_bin_launchers_argv, test_adopt_launcher, test_probe, test_commit_launcher, test_commit_launcher_fence, test_inbound_launcher_root, test_precommit_build_failure, test_post_commit_census, test_githook_post_commit, test_hook_import_check, test_tool_path, test_presubmit, test_launcher, test_commit_claim, test_work_claims_hook, test_venv_artifact); decide structurally (an AST read of the Path constructions and strings, not a grep), plants first; send github-00 the list",
-      "evidence": "2026-11-20T16:46:02Z: 2026-11-20: FROM github-00 (3), the CLASS: tests whose outcome depends on whether /var/tmp/mtools-staged happens to hold a built bazel-bin/hooks/.venv are a run reading LIVE STATE, not a git state (operator L195318, uuid f1c63e58: 'a git state should be the input to a run'); each must DECLARE the venv as a bazel input (always present, deterministic) or never read it, never 'whatever the last gate left'. This card is the CENSUS: a check listing every hooks test that reads bazel-bin or a .venv path outside its declared inputs; each is a nondeterminism source of this kind. FIRST READ (by grep, not structure): about 20 hooks test files name bazel-bin (test_bin_launchers_argv, test_adopt_launcher, test_probe, test_commit_launcher, test_commit_launcher_fence, test_inbound_launcher_root, test_precommit_build_failure, test_post_commit_census, test_githook_post_commit, test_hook_import_check, test_tool_path, test_presubmit, test_launcher, test_commit_claim, test_work_claims_hook, test_venv_artifact, test_bar_fires) but MANY build a FAKE bazel-bin under tmp_path (hermetic, not live state): only test_venv_artifact (Path.cwd()/bazel-bin, skips when absent) is shown reading the real one in what I read; the rest are NOT read. HELD ON W2819 (it is the work that finds the first member). ESTIMATE as_of 2026-11-20, basis a guess: own cost ~3 attempts and ~2500 CPU-s (an AST check over about 300 hooks test files, plants, a first census); effect: one flip in about 5 gate runs of one cell this stretch; the census shows how many cells share the class. Not read: the structural form. | 2026-11-28T18:09:20Z: 2026-11-28 W3148 (github-82's test, third wave): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f), and this card's own evidence names no refused stack. Edges unchanged: a card that truly waits on this one already holds the edge. Kept by the same test, as working cards with a recorded failure or recurrence: W2636 (cold-start death measured 2026-11-27), W2632, W2640, W2724. | 2026-12-28T17:37:59Z: 2026-12-28 related to luthen-observability:W4734 (claimed by W3260).",
+      "evidence": "2026-11-20T16:46:02Z: 2026-11-20: FROM github-00 (3), the CLASS: tests whose outcome depends on whether /var/tmp/mtools-staged happens to hold a built bazel-bin/hooks/.venv are a run reading LIVE STATE, not a git state (operator L195318, uuid f1c63e58: 'a git state should be the input to a run'); each must DECLARE the venv as a bazel input (always present, deterministic) or never read it, never 'whatever the last gate left'. This card is the CENSUS: a check listing every hooks test that reads bazel-bin or a .venv path outside its declared inputs; each is a nondeterminism source of this kind. FIRST READ (by grep, not structure): about 20 hooks test files name bazel-bin (test_bin_launchers_argv, test_adopt_launcher, test_probe, test_commit_launcher, test_commit_launcher_fence, test_inbound_launcher_root, test_precommit_build_failure, test_post_commit_census, test_githook_post_commit, test_hook_import_check, test_tool_path, test_presubmit, test_launcher, test_commit_claim, test_work_claims_hook, test_venv_artifact, test_bar_fires) but MANY build a FAKE bazel-bin under tmp_path (hermetic, not live state): only test_venv_artifact (Path.cwd()/bazel-bin, skips when absent) is shown reading the real one in what I read; the rest are NOT read. HELD ON W2819 (it is the work that finds the first member). ESTIMATE as_of 2026-11-20, basis a guess: own cost ~3 attempts and ~2500 CPU-s (an AST check over about 300 hooks test files, plants, a first census); effect: one flip in about 5 gate runs of one cell this stretch; the census shows how many cells share the class. Not read: the structural form. | 2026-11-28T18:09:20Z: 2026-11-28 W3148 (github-82's test, third wave): the gate-repair tag is dropped. Test: landing this card repairs a gate that is red or blocked NOW, with a witness. None: no open gate-red card, stacks land (last 4048d08f), and this card's own evidence names no refused stack. Edges unchanged: a card that truly waits on this one already holds the edge. Kept by the same test, as working cards with a recorded failure or recurrence: W2636 (cold-start death measured 2026-11-27), W2632, W2640, W2724. | 2026-12-28T17:37:59Z: 2026-12-28 related to luthen-observability:W4734 (claimed by W3260). | 2027-01-02T03:14:53Z: 2027-01-02 CENSUS READ, bazel-bin dimension (scratch AST listing over string constants, then each hit read): of the 19 hooks test files whose text names bazel-bin, 14 build the path under tmp_path or a root made from it (fake trees), 3 only assert text or hold docstrings (test_bar_fires, test_presubmit, test_bazel_admit line 851), and ONE reads live state: test_venv_artifact, Path.cwd() joined to bazel-bin/hooks/.venv/bin/python3, skipping when absent. Not followed to their definitions, so UNREAD: the root of test_adopt_launcher and test_bin_launchers_argv, the repo of test_post_commit_census, and the loop in test_repin_cli. The .venv dimension (51 files name it) is a separate census, not read. So the population the check must police is one file so far, whose declared data is the first thing to read in hooks/BUILD.bazel and dag.bzl.",
       "issued_at": "2026-11-20T16:45:49Z",
       "minted_during": "interrupt",
       "caused_by": "W2819",
-      "last_worked": "2026-12-28T17:37:59Z",
+      "last_worked": "2027-01-02T03:14:53Z",
       "ticks_blocked": 0,
       "completed": null
     },
@@ -78429,66 +78430,78 @@
     {
       "symbol": "W3442",
       "title": "The precheck hook also covers git commit in a loop repo",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W2907"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "After W2907's --stack cut: refuse git commit without a precheck verdict, or show that no-verify and the standing rules already refuse the form",
-      "evidence": "",
+      "evidence": "2027-01-02T03:50:45Z: 2027-01-02: its own next step says it follows W2907's --stack cut, and W2907 (the mikemol-precheck command and its hook) is still open with nothing built, so the commit form has no precheck verdict to require yet.",
       "issued_at": "2026-12-05T14:00:35Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2027-01-02T03:50:45Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3443",
       "title": "The precheck hook also covers the cutter that makes a review or stack ref",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W2907"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "After W2907's --stack cut: name the cut entry points and require the verdict, or record why a cut is not an advance",
-      "evidence": "",
+      "evidence": "2027-01-02T03:59:49Z: 2027-01-02: its next step follows W2907's --stack cut, and W2907 (the mikemol-precheck command and its hook) is still open with nothing built, so there is no verdict for the cutter's entry points to require yet.",
       "issued_at": "2026-12-05T14:00:36Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2027-01-02T03:59:49Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3444",
       "title": "The precheck hook also covers the lander",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W2907"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "After W2907's --stack cut: require the verdict for mikemol-commit's land form",
-      "evidence": "",
+      "evidence": "2027-01-02T05:34:18Z: 2027-01-02: its step follows W2907's --stack cut, the same wording as W3442 and W3443; W2907 is itself blocked on W3908 W3909 W3910 W3911, read from the queue. Nothing to build before that cut lands.",
       "issued_at": "2026-12-05T14:00:37Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2027-01-02T05:34:18Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3445",
       "title": "The precheck hook also covers git push",
-      "status": "ready",
+      "status": "blocked",
       "enables": [],
       "touches": [],
-      "blocked_on": [],
-      "blocked_kind": null,
+      "blocked_on": [
+        "W2907"
+      ],
+      "blocked_kind": "agent",
       "next_bounded_step": "After W2907's --stack cut: require the verdict for a push from a loop repo",
-      "evidence": "",
+      "evidence": "2027-01-02T05:59:39Z: 2027-01-02: its step follows W2907's --stack cut, the same wording as W3442, W3443 and W3444; W2907 is itself blocked on W3908 W3909 W3910 W3911, read from the queue. Nothing to build before that cut lands.",
       "issued_at": "2026-12-05T14:00:39Z",
       "minted_during": "interrupt",
       "caused_by": null,
-      "last_worked": null,
-      "ticks_blocked": 0
+      "last_worked": "2027-01-02T05:59:39Z",
+      "ticks_blocked": 0,
+      "completed": null
     },
     {
       "symbol": "W3446",
@@ -110515,7 +110528,7 @@
     {
       "symbol": "W5096",
       "title": "test_worktreereap_remove: an exit-wait test failed once under load with a child left, holds(not left) at line 1480",
-      "status": "ready",
+      "status": "working",
       "enables": [],
       "touches": [
         "hooks",
@@ -110523,17 +110536,21 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Read the forced-copy harness in hooks/tests/test_worktreereap_remove.py, name the actors (the copy, its observers, the held daemon) and prove by ordering why a child can outlive the forced copy under load, then make that ordering impossible and witness it with a forced interleaving",
-      "evidence": "2027-01-01T18:28:27Z: 2027-01-01 READING: on the r-stack's tip (whole-hooks pytest on a full archive), run 1 ran beside my own scratch checks (planted-mutants run, predgate, graph and sites checks, all CPU) and failed ONE test: tests/test_worktreereap_remove.py::test_an_exit_wait_that_polls_wait_in_a_loop_is_never_seen_blocked, AssertionError holds failed: holds(not left) at line 1480 (the forced copy left something behind). Same file alone on a quiet host: 39 passed in 37 s. Whole hooks run 2 on a quiet host: 3596 passed, 11 skipped in 185 s. Whole hooks on the a78 tip: 3590 to 3591 passed, 5 of 5 green. So the test is load-sensitive, a FLAKE per the flakes-and-races practice, not a fix this stack can claim: carded, not rerun-until-green. | 2027-01-01T21:06:50Z: 2027-01-01 SECOND FAILURE, OPEN BLOCKER IN EVERY PACKET (a later whole-dist pass does not decide it): hooks/tests/test_worktreereap_remove.py, test test_a_child_the_test_already_had_is_not_the_devices_and_is_left_alone, left was 3 where 1 was expected, in a whole-hooks run under host load (extract of main with the W2783 rung 1 change, whole dist with -x: 3444 passed, 11 skipped, then this one); the file alone passed 39 tests in 94 s against 37 s when quiet. ACTORS: (a) the test's own children, processes the test starts before the reaper runs; (b) the reaper's device reading, which decides from a reading of which processes belong to the device whether a child is the device's. HAPPENS-BEFORE: the test starts the child, then calls the reaper, then counts what is left; nothing orders the child's own exit or its membership in the device reading before the reaper's reading, so under load a child the test already had can be read as the device's or a sibling started later can still be present when the count runs (left 3 is two more than the one the test keeps). The needed edge is a proof that the set the reaper reads equals the set the test created, not a longer wait; witness it with a forced interleaving, and do not rerun until green. The count 3 versus 1 is not yet attributed to (a) or (b): name which two extra processes were counted. | 2027-01-02T02:05:45Z: 2027-01-01 THIRD AND FOURTH READINGS, both in packets of the stack family that changes no worktreereap file (host ruling: not a defect of the tip, landing does not widen or hide it, it does not hold a stack, and it is a blocker in its own right). (3) a whole-dist run on a dist-only extract of a tip: 79 failed, of which 73 were test_bar_fires and the others in test_precommit_cheap_only, test_preflight_lint, test_standing_stop_launcher and test_worktreereap_remove (test_an_observer_that_runs_out_of_samples_is_reported_and_the_control_is_red); the extract lacked the root BUILD and bazelrc files, so most of those were extract artifacts, but the worktreereap one is in this file and is counted here. The same tip on a FULL archive passed 3596, 11 skipped. (4) whole hooks on a FULL archive of the next stack's tip: 1 failed, 3597 passed, 11 skipped in 197.33 s: test_a_hold_wait_that_polls_with_no_timeout_in_a_loop_is_never_seen_blocked[True], holds failed: holds(not left), raised at line 1480 of the forced-copy harness after _Watching.run returned with started true; the plant polls its ready fd with poll(0) and sleep(0) while the observer counts its calls. So the failing case varies across runs inside this one file, which is the signature of an unordered interleaving, not of one bad test. ACTORS named from this test: the forced-copy daemon, the plant polling its ready fd, the observer thread. The happens-before graph and the forced-interleaving witness are the next work, authored while the t1 stack is in its gate (host ruling 2027-01-01); a worktreereap refusal at the gate would be the third hit and puts this card ahead of everything but the slot.",
+      "next_bounded_step": "Land the four-entry stack, read one whole-hooks run on main, then close W5096 and W5117 with the shas",
+      "evidence": "2027-01-01T18:28:27Z: 2027-01-01 READING: on the r-stack's tip (whole-hooks pytest on a full archive), run 1 ran beside my own scratch checks (planted-mutants run, predgate, graph and sites checks, all CPU) and failed ONE test: tests/test_worktreereap_remove.py::test_an_exit_wait_that_polls_wait_in_a_loop_is_never_seen_blocked, AssertionError holds failed: holds(not left) at line 1480 (the forced copy left something behind). Same file alone on a quiet host: 39 passed in 37 s. Whole hooks run 2 on a quiet host: 3596 passed, 11 skipped in 185 s. Whole hooks on the a78 tip: 3590 to 3591 passed, 5 of 5 green. So the test is load-sensitive, a FLAKE per the flakes-and-races practice, not a fix this stack can claim: carded, not rerun-until-green. | 2027-01-01T21:06:50Z: 2027-01-01 SECOND FAILURE, OPEN BLOCKER IN EVERY PACKET (a later whole-dist pass does not decide it): hooks/tests/test_worktreereap_remove.py, test test_a_child_the_test_already_had_is_not_the_devices_and_is_left_alone, left was 3 where 1 was expected, in a whole-hooks run under host load (extract of main with the W2783 rung 1 change, whole dist with -x: 3444 passed, 11 skipped, then this one); the file alone passed 39 tests in 94 s against 37 s when quiet. ACTORS: (a) the test's own children, processes the test starts before the reaper runs; (b) the reaper's device reading, which decides from a reading of which processes belong to the device whether a child is the device's. HAPPENS-BEFORE: the test starts the child, then calls the reaper, then counts what is left; nothing orders the child's own exit or its membership in the device reading before the reaper's reading, so under load a child the test already had can be read as the device's or a sibling started later can still be present when the count runs (left 3 is two more than the one the test keeps). The needed edge is a proof that the set the reaper reads equals the set the test created, not a longer wait; witness it with a forced interleaving, and do not rerun until green. The count 3 versus 1 is not yet attributed to (a) or (b): name which two extra processes were counted. | 2027-01-02T02:05:45Z: 2027-01-01 THIRD AND FOURTH READINGS, both in packets of the stack family that changes no worktreereap file (host ruling: not a defect of the tip, landing does not widen or hide it, it does not hold a stack, and it is a blocker in its own right). (3) a whole-dist run on a dist-only extract of a tip: 79 failed, of which 73 were test_bar_fires and the others in test_precommit_cheap_only, test_preflight_lint, test_standing_stop_launcher and test_worktreereap_remove (test_an_observer_that_runs_out_of_samples_is_reported_and_the_control_is_red); the extract lacked the root BUILD and bazelrc files, so most of those were extract artifacts, but the worktreereap one is in this file and is counted here. The same tip on a FULL archive passed 3596, 11 skipped. (4) whole hooks on a FULL archive of the next stack's tip: 1 failed, 3597 passed, 11 skipped in 197.33 s: test_a_hold_wait_that_polls_with_no_timeout_in_a_loop_is_never_seen_blocked[True], holds failed: holds(not left), raised at line 1480 of the forced-copy harness after _Watching.run returned with started true; the plant polls its ready fd with poll(0) and sleep(0) while the observer counts its calls. So the failing case varies across runs inside this one file, which is the signature of an unordered interleaving, not of one bad test. ACTORS named from this test: the forced-copy daemon, the plant polling its ready fd, the observer thread. The happens-before graph and the forced-interleaving witness are the next work, authored while the t1 stack is in its gate (host ruling 2027-01-01); a worktreereap refusal at the gate would be the third hit and puts this card ahead of everything but the slot. | 2027-01-02T03:13:15Z: 2027-01-02 MECHANISM FOUND AND WITNESSED (host accepted O1 as the mechanism and O3 as a pin, ruling 2027-01-02). READING: left is what _Device.close swept, every child of the test not in the bystander snapshot, and only pids were kept. ORDERING TABLE (test_worktreereap_remove.py, _Device and _forced_copy): O4 hook release to daemon exit is ENFORCED by fifos and pipes. O1 no process but the device starts after the snapshot is NOT enforced: the snapshot preceded the setup git calls of _barrier, which run with the subreaper flag on, so anything they leave running is adopted and swept. FORCED INTERLEAVING, RED ON THE OLD CODE: a setup git alias whose subshell double-forks a sleep 3001 that is adopted before git returns made left equal [pid] (actual [1715020]), and the new observability named it as sleep with the test as parent. THE FIX: the snapshot is taken after _barrier, and stays before the commit that starts the daemon (that commit is the device own first process). O3 (everything the daemon started is gone when waitpid of the daemon returns) cannot be an event wait: a process that will exit and a straggler cannot be told apart without a clock and the straggler tests plant sleep 3001 that must be swept. It holds by construction, each parent waits its child. Witnessed as a PIN, green on the old code by design: the daemon subtree is listed while the hook holds it, the hook is freed by a fifo after the listing, and after the daemon is reaped none of the listed pids runs. OBSERVABILITY kept: the sweep reads comm, state, ppid and argv of each child before the kill and writes them to stderr. The file alone: 42 passed. W5096 CLOSES when the stack lands, with O1 as the recorded mechanism. If a worktreereap failure recurs after that, the observability names it and it is a new card. O2 (the held-daemon scan reads /proc once after the commit returns) and O5 (_daemons also matches the foreground git maintenance process) are separate orderings, each its own card, not folded in. Whole-hooks runs so far: 1 failure in 3598 on a full archive (line 1480 of the harness, a different test than the earlier reading), no worktreereap refusal in the gate 2a2547b3. | 2027-01-02T03:46:15Z: Cheap phase on the cut tip: the observability named a SECOND class on its first whole-hooks run. test_an_observer_that_runs_out_of_samples failed holds(not left) and the sweep named two zombie mikemol-otlp children (state Z, ppid the pytest pid) that the subreaper flag adopted. O1 stays proven (red on old, green on new), but W5096 does NOT close when this stack lands. Host ruling: stack lands as cut, W5096 stays open citing W5117 (the device runs in a dedicated forked child so only its own descendants can be adopted or swept). | 2027-01-02T04:51:53Z: 2027-01-02: the second class is fixed on the same stack as W5117 (each device test forked, the runner never holds the subreaper flag), so this stack carries the observability, O1, the O3 pin and the structural fix. W5096 closes when it lands AND one whole-hooks run on main shows no worktreereap failure.",
       "issued_at": "2027-01-01T18:28:08Z",
       "minted_during": "interrupt",
       "caused_by": "W5092",
-      "last_worked": "2027-01-02T02:05:45Z",
+      "last_worked": "2027-01-02T04:51:53Z",
       "ticks_blocked": 0,
       "manifest": [
-        "hooks/tests/test_worktreereap_remove.py"
+        "hooks/tests/test_worktreereap_remove.py",
+        "hooks/tests/test_privacy_shipped.py",
+        "hooks/warrants.bib",
+        "hooks/mutants-baseline.txt"
       ],
-      "size_class": "small"
+      "size_class": "medium",
+      "completed": null
     },
     {
       "symbol": "W5097",
@@ -110651,7 +110668,7 @@
     {
       "symbol": "W5103",
       "title": "Audiostruct mutants shards take a blocking lease on the staged GPU wheel set instead of the exclusive tag, in two turns",
-      "status": "working",
+      "status": "done",
       "enables": [
         "W1665"
       ],
@@ -110661,14 +110678,14 @@
       ],
       "blocked_on": [],
       "blocked_kind": null,
-      "next_bounded_step": "Land the stack of refs/wip/x3-fall (W2485: the privacy_audit and privacy_shipped main cells leave the hooks mutation baseline) then refs/wip/x4-t1 (this card: drop the five exclusive tags, dist_checks() without venv_tags) with the exit probe already on main; read test_main's probe lines from that gate's BES whether it holds or exits; if it holds, the probe names the holder and the fix is that holder's card, if it exits the tags are gone for good and W5111 closes",
-      "evidence": "2027-01-01T20:38:23Z: 2027-01-01 READS for the host order (no bazel run): (1) /dev/shm is tmpfs 63G with 20K used and the sandbox base is now /var/lib/luthen/ephemeral/bazel/sandbox on md127 (4.0T, 28 percent used; home bazelrc line 38), so the W518 reason (sandbox copies overrunning the /dev/shm quota, 2026-10-03, when bazel's default sandbox base was /dev/shm) names a base the gate no longer uses: the quota premise is stale. (2) Of the 7 audiostruct source modules only whisperx_site.py imports torch and whisperx at module load (lines 73-74, inside a warnings block at module scope); main.py imports it, so the tests that load the GPU set are test_whisperx_site, test_main (via main) and test_stub_authority (its stubtest child); test_gpu_set reads the staged torch extras; test_cli, test_stages, test_records, test_render, test_gpu do not import it. (3) venv_from_hub builds .venv with ctx.actions.symlink per file (rules_py/venv.bzl lines 125 and 142), so bazel stages the 8G hub as symlinks, and check_mutants mutate_runner leaves .venv out of every copy (_NOT_SOURCE_PATTERNS line 310, sibling mirror line 1697): nothing in the mutants path copies the hub, so concurrent shards add no staged bytes beyond links. NOT YET READ: whether bazel's linux sandbox links or copies the symlinked hub files (measure one action's sandbox inode/byte use under a host slot word), and the mutants shards' own runtime TMPDIR use. Reading so far says the lease may shrink to nothing: drop exclusive from mutants shards, test_stub_authority is the one that runs a child loading torch. | 2027-01-01T20:42:42Z: 2027-01-01 SOURCE READ (bazel 8.7.0, raw files at tag 8.7.0, no bazel run): LinuxSandboxedSpawnRunner lines 358-375 pick HardlinkedSandboxedSpawn when sandboxOptions.useHermetic and SymlinkedSandboxedSpawn otherwise; the repo .bazelrc line 98 sets build --experimental_use_hermetic_linux_sandbox unconditionally, so every action stages its inputs through HardlinkedSandboxedSpawn.hardLinkRecursive: a symlinked input is resolved, each file is createHardLink'd, and ONLY when the hardlink throws IOException is it copied (FileSystemUtils.copyFile), logged only under sandboxDebug. No flag in the repo or home rc selects copying (reuse_sandbox_directories is off, sandbox_base is md127). The hub files and the sandbox base are one device (stat dev 2431 for the bazel root and its sandbox dir) and one project id (lsattr -p reads 0 for both, no project-inherit flag), so the link does not cross a quota project or a disk: the staged 8G hub is LINKED, not copied, unless a single hub file hits the ext4 link-count limit, which 24 concurrent sandboxes cannot approach. So the serial tag guards nothing real: the /dev/shm quota is not the sandbox base, no bytes are copied, and no test opens a device. W5103 is the removal of the exclusive tag from the five audiostruct targets (test_stub_authority, test_main, the whisperx probe target, test_gpu_set, mutants) and from dist_checks venv_tags; the per-test mutants sharding stays W1665's. NOT MEASURED: the inode and directory cost of hardlinking the torch tree per shard (W372 class), which the next gate profile (W5104) reads. | 2027-01-01T21:07:36Z: 2027-01-01 BUILT in extract xW5103a (main 609dfc0b2): audiostruct/BUILD.bazel loses the five exclusive tags (test_stub_authority, test_main, the whisperx probe target, test_gpu_set, mutants) and dist_checks() takes no venv_tags; rules_py/dist.bzl docstring says why. The per-test mutants sharding stays W1665's. | 2027-01-01T22:28:23Z: 2027-01-01 REFUSED at its first gate (stack refs/wip/t1..t4, tip 17a041e0c on 609dfc0b2, BES c4015fc6-69be-4f51-8008-c31bf9f599fe, culprit entry 1/4): //audiostruct:test_main, exit 1, Test failed aborting. Its log blob reads 9 passed in 144.73s, shard cpu=26.5s workers=1 idle_wall=145.5s peak_rss_mb=1155, then Test timed out at 2027-01-01 22:19:48 UTC: the target is size medium with no timeout attribute (default 300 s), so pytest finished about 155 s before the kill. Not a test failure and not W5096. CONSEQUENCE: the exclusive tags guarded WALL TIME of the torch-loading targets under concurrent load (5.5 s of wall per second of CPU with the tag gone), not staged bytes; the hard-link reading (HardlinkedSandboxedSpawn) stays true and is not the reason. No resubmit: a deterministic result of removing the serialisation. Options sent to the host: r2 keeps exclusive on the four torch-loading py_tests and drops it from the mutants shards and venv_tags; or the W5103 turn-2 lease; plus a card to attribute the after-summary hang. | 2027-01-01T22:29:20Z: 2027-01-01 HOST RULING on the refusal: NOT option (a) (restoring exclusive on the torch-loading tests serialises the symptom and leaves the defect: the process sat about 155 s after the pytest summary, almost all without CPU, so it is STUCK not slow; something keeps the interpreter alive: a non-daemon thread, an atexit handler, a child it waits on, or a lock in torch or whisperx teardown). Attribute deterministically by instrumentation, not by a quiet run. The mdstruct chain (W4279, W4280, W4281) recuts ALONE on 609dfc0b2 and goes first. | 2027-01-01T23:21:28Z: 2027-01-01 STEP 1 BUILT (scratch, recut on the landed head before the slot): audiostruct tests conftest.py, a terminal-summary hook that prints every Python thread with its stack and daemon flag (faulthandler dump), the native tasks by name and state from /proc, the child processes, and registers one atexit callable that prints only if the atexit phase is reached; BUILD stages it in test_main, test_whisperx_site and test_stub_authority. It passes the pycheck edit hook, checkdist (no sites, no graph, pairing 0 findings over 51 test functions), predgate, lander_lint and t_buildfiles. QUIET RUN of test_main through pytest_main in an extract: 9 passed in 8.89 s, no child process, 49 native tasks, the atexit marker printed, and ONE LEAD: a daemon thread named OtelBatchSpanRecordProcessor, started by pyannote.audio.telemetry.metrics at import (a BatchSpanProcessor over an OTLP HTTP exporter to a third-party endpoint, metrics_enabled true in its shipped config, TracerProvider shutdown_on_exit false). Not shown to be the holder: the quiet run exits, so the hold is load-dependent; the next run under load names it. pytest_main prints its shard cpu line AFTER pytest.main returns, so the 155 s hold is in sys.exit: thread join, an atexit callable or finalization. | 2027-01-01T23:38:23Z: 2027-01-01 FALL SURVEY for the slot packets (read from main 0530e6abe, host accepted it): every pace row but one waits on a prerequisite. Rows and blockers: audiostruct 1 = stages.py blind-except, a declared responsibility (D4), cards W4176 W4956 W4983 W4984 are a blocked GPU-declaration chain; buildtel 2 = proc.py subprocess pair, W4177, needs the runtime procrun edge; cvdcore 1 = public name worst_view_dE and the numpy stub class, W4179 W4812 W4835; hooks/pyproject 4 = runproc.py exec seam and snapshot.py temp path (operator ruling), W4186 W4811; importdag 2 = childproc.py adapter, W3462, waits on paperkit repin W3495; otlp 1 = stubs mirror protobuf names, W4192 W4812 W4834; pathsforward 4 of 10 = five modules x two subprocess rules (its assert paydown W4859 landed as e74b774b3), W3465 needs W4025 the fleet repin plan plus the per-consumer vendoring check; procrun 1 = proc.py one responsibility, W4661; pycodemod 1 = funcnames private registry read, W3463 W4830; the debt-ledger row is a file that is NOT tracked at main, so it cannot carry a fall. The one row with a reachable fall is hooks/mutants-baseline (2 owed, no card named): W2819's killer test, taken as the second entry of the w1 stack on the host's 2027-01-01 ruling. | 2027-01-02T01:26:44Z: 2027-01-01 STEP 1 LANDED as 838e637bea4b4c09319b45ebc538c63302c3b8c8 (gate BES 8198f4e4-45df-47ff-af4f-c290e22bed26). CONTROL READING of //audiostruct:test_main in that gate, serialized because the exclusive tags are still on, read from the target's test.log via the BES GetTarget RPC and the bytestream download: PASSED 21.227 s wall, 9 passed in 18.17s, shard cpu=21.1s workers=1 idle_wall=18.9s peak_rss_mb=1158. Probe: python threads MainThread (not daemon) and OtelBatchSpanRecordProcessor (daemon) idle in Condition.wait at opentelemetry sdk _shared_internal line 159; native tasks 49 (1 R, 48 S); no child process; the atexit marker was printed after the shard cpu line. The pre-commit phase's audiostruct pytest printed the same (74 passed in 35.02s). So the case that exits shows only the idle daemon thread. NEXT: a stack that drops the five exclusive tags (refs/wip/t1-w5103, 3f016d817cbb) with the probe already on main, so that if the hold returns under load the same gate log names the holder; it needs its own real fall (host ruling: look first at the 16 remaining hooks mutants survivors for a table entry or an extra case that kills one, by the four conditions of W2819) and W5112 may ride as a third entry. | 2027-01-02T01:46:50Z: 2027-01-01 host ruling: one stack (fall then t1), a hold refuses both and costs the fall its re-gate; W5112 follows as its own stack after the audiostruct venv sync (done, see W5112). | 2027-01-02T02:05:32Z: 2027-01-01 WHY W518'S REASON NO LONGER HOLDS (host asked; the t1 stack drops the comment that gave it): the five tags read serial to fit /dev/shm quota, a reason about the /dev/shm quota overrunning when several sandboxes each copied the multi-GB GPU hub. The sandbox left /dev/shm (W566 R1.5) and the hermetic sandbox links staged inputs instead of copying (HardlinkedSandboxedSpawn, bazel 8.7.0) on the md127 base, so no action any longer draws on that quota. What the tag still bought was wall contention only, one GPU-set target at a time. If a gate shows /dev/shm pressure again, that is the signal the reason has returned, and the evidence to read is the failing action's sandbox base.",
+      "next_bounded_step": null,
+      "evidence": "2027-01-01T20:38:23Z: 2027-01-01 READS for the host order (no bazel run): (1) /dev/shm is tmpfs 63G with 20K used and the sandbox base is now /var/lib/luthen/ephemeral/bazel/sandbox on md127 (4.0T, 28 percent used; home bazelrc line 38), so the W518 reason (sandbox copies overrunning the /dev/shm quota, 2026-10-03, when bazel's default sandbox base was /dev/shm) names a base the gate no longer uses: the quota premise is stale. (2) Of the 7 audiostruct source modules only whisperx_site.py imports torch and whisperx at module load (lines 73-74, inside a warnings block at module scope); main.py imports it, so the tests that load the GPU set are test_whisperx_site, test_main (via main) and test_stub_authority (its stubtest child); test_gpu_set reads the staged torch extras; test_cli, test_stages, test_records, test_render, test_gpu do not import it. (3) venv_from_hub builds .venv with ctx.actions.symlink per file (rules_py/venv.bzl lines 125 and 142), so bazel stages the 8G hub as symlinks, and check_mutants mutate_runner leaves .venv out of every copy (_NOT_SOURCE_PATTERNS line 310, sibling mirror line 1697): nothing in the mutants path copies the hub, so concurrent shards add no staged bytes beyond links. NOT YET READ: whether bazel's linux sandbox links or copies the symlinked hub files (measure one action's sandbox inode/byte use under a host slot word), and the mutants shards' own runtime TMPDIR use. Reading so far says the lease may shrink to nothing: drop exclusive from mutants shards, test_stub_authority is the one that runs a child loading torch. | 2027-01-01T20:42:42Z: 2027-01-01 SOURCE READ (bazel 8.7.0, raw files at tag 8.7.0, no bazel run): LinuxSandboxedSpawnRunner lines 358-375 pick HardlinkedSandboxedSpawn when sandboxOptions.useHermetic and SymlinkedSandboxedSpawn otherwise; the repo .bazelrc line 98 sets build --experimental_use_hermetic_linux_sandbox unconditionally, so every action stages its inputs through HardlinkedSandboxedSpawn.hardLinkRecursive: a symlinked input is resolved, each file is createHardLink'd, and ONLY when the hardlink throws IOException is it copied (FileSystemUtils.copyFile), logged only under sandboxDebug. No flag in the repo or home rc selects copying (reuse_sandbox_directories is off, sandbox_base is md127). The hub files and the sandbox base are one device (stat dev 2431 for the bazel root and its sandbox dir) and one project id (lsattr -p reads 0 for both, no project-inherit flag), so the link does not cross a quota project or a disk: the staged 8G hub is LINKED, not copied, unless a single hub file hits the ext4 link-count limit, which 24 concurrent sandboxes cannot approach. So the serial tag guards nothing real: the /dev/shm quota is not the sandbox base, no bytes are copied, and no test opens a device. W5103 is the removal of the exclusive tag from the five audiostruct targets (test_stub_authority, test_main, the whisperx probe target, test_gpu_set, mutants) and from dist_checks venv_tags; the per-test mutants sharding stays W1665's. NOT MEASURED: the inode and directory cost of hardlinking the torch tree per shard (W372 class), which the next gate profile (W5104) reads. | 2027-01-01T21:07:36Z: 2027-01-01 BUILT in extract xW5103a (main 609dfc0b2): audiostruct/BUILD.bazel loses the five exclusive tags (test_stub_authority, test_main, the whisperx probe target, test_gpu_set, mutants) and dist_checks() takes no venv_tags; rules_py/dist.bzl docstring says why. The per-test mutants sharding stays W1665's. | 2027-01-01T22:28:23Z: 2027-01-01 REFUSED at its first gate (stack refs/wip/t1..t4, tip 17a041e0c on 609dfc0b2, BES c4015fc6-69be-4f51-8008-c31bf9f599fe, culprit entry 1/4): //audiostruct:test_main, exit 1, Test failed aborting. Its log blob reads 9 passed in 144.73s, shard cpu=26.5s workers=1 idle_wall=145.5s peak_rss_mb=1155, then Test timed out at 2027-01-01 22:19:48 UTC: the target is size medium with no timeout attribute (default 300 s), so pytest finished about 155 s before the kill. Not a test failure and not W5096. CONSEQUENCE: the exclusive tags guarded WALL TIME of the torch-loading targets under concurrent load (5.5 s of wall per second of CPU with the tag gone), not staged bytes; the hard-link reading (HardlinkedSandboxedSpawn) stays true and is not the reason. No resubmit: a deterministic result of removing the serialisation. Options sent to the host: r2 keeps exclusive on the four torch-loading py_tests and drops it from the mutants shards and venv_tags; or the W5103 turn-2 lease; plus a card to attribute the after-summary hang. | 2027-01-01T22:29:20Z: 2027-01-01 HOST RULING on the refusal: NOT option (a) (restoring exclusive on the torch-loading tests serialises the symptom and leaves the defect: the process sat about 155 s after the pytest summary, almost all without CPU, so it is STUCK not slow; something keeps the interpreter alive: a non-daemon thread, an atexit handler, a child it waits on, or a lock in torch or whisperx teardown). Attribute deterministically by instrumentation, not by a quiet run. The mdstruct chain (W4279, W4280, W4281) recuts ALONE on 609dfc0b2 and goes first. | 2027-01-01T23:21:28Z: 2027-01-01 STEP 1 BUILT (scratch, recut on the landed head before the slot): audiostruct tests conftest.py, a terminal-summary hook that prints every Python thread with its stack and daemon flag (faulthandler dump), the native tasks by name and state from /proc, the child processes, and registers one atexit callable that prints only if the atexit phase is reached; BUILD stages it in test_main, test_whisperx_site and test_stub_authority. It passes the pycheck edit hook, checkdist (no sites, no graph, pairing 0 findings over 51 test functions), predgate, lander_lint and t_buildfiles. QUIET RUN of test_main through pytest_main in an extract: 9 passed in 8.89 s, no child process, 49 native tasks, the atexit marker printed, and ONE LEAD: a daemon thread named OtelBatchSpanRecordProcessor, started by pyannote.audio.telemetry.metrics at import (a BatchSpanProcessor over an OTLP HTTP exporter to a third-party endpoint, metrics_enabled true in its shipped config, TracerProvider shutdown_on_exit false). Not shown to be the holder: the quiet run exits, so the hold is load-dependent; the next run under load names it. pytest_main prints its shard cpu line AFTER pytest.main returns, so the 155 s hold is in sys.exit: thread join, an atexit callable or finalization. | 2027-01-01T23:38:23Z: 2027-01-01 FALL SURVEY for the slot packets (read from main 0530e6abe, host accepted it): every pace row but one waits on a prerequisite. Rows and blockers: audiostruct 1 = stages.py blind-except, a declared responsibility (D4), cards W4176 W4956 W4983 W4984 are a blocked GPU-declaration chain; buildtel 2 = proc.py subprocess pair, W4177, needs the runtime procrun edge; cvdcore 1 = public name worst_view_dE and the numpy stub class, W4179 W4812 W4835; hooks/pyproject 4 = runproc.py exec seam and snapshot.py temp path (operator ruling), W4186 W4811; importdag 2 = childproc.py adapter, W3462, waits on paperkit repin W3495; otlp 1 = stubs mirror protobuf names, W4192 W4812 W4834; pathsforward 4 of 10 = five modules x two subprocess rules (its assert paydown W4859 landed as e74b774b3), W3465 needs W4025 the fleet repin plan plus the per-consumer vendoring check; procrun 1 = proc.py one responsibility, W4661; pycodemod 1 = funcnames private registry read, W3463 W4830; the debt-ledger row is a file that is NOT tracked at main, so it cannot carry a fall. The one row with a reachable fall is hooks/mutants-baseline (2 owed, no card named): W2819's killer test, taken as the second entry of the w1 stack on the host's 2027-01-01 ruling. | 2027-01-02T01:26:44Z: 2027-01-01 STEP 1 LANDED as 838e637bea4b4c09319b45ebc538c63302c3b8c8 (gate BES 8198f4e4-45df-47ff-af4f-c290e22bed26). CONTROL READING of //audiostruct:test_main in that gate, serialized because the exclusive tags are still on, read from the target's test.log via the BES GetTarget RPC and the bytestream download: PASSED 21.227 s wall, 9 passed in 18.17s, shard cpu=21.1s workers=1 idle_wall=18.9s peak_rss_mb=1158. Probe: python threads MainThread (not daemon) and OtelBatchSpanRecordProcessor (daemon) idle in Condition.wait at opentelemetry sdk _shared_internal line 159; native tasks 49 (1 R, 48 S); no child process; the atexit marker was printed after the shard cpu line. The pre-commit phase's audiostruct pytest printed the same (74 passed in 35.02s). So the case that exits shows only the idle daemon thread. NEXT: a stack that drops the five exclusive tags (refs/wip/t1-w5103, 3f016d817cbb) with the probe already on main, so that if the hold returns under load the same gate log names the holder; it needs its own real fall (host ruling: look first at the 16 remaining hooks mutants survivors for a table entry or an extra case that kills one, by the four conditions of W2819) and W5112 may ride as a third entry. | 2027-01-02T01:46:50Z: 2027-01-01 host ruling: one stack (fall then t1), a hold refuses both and costs the fall its re-gate; W5112 follows as its own stack after the audiostruct venv sync (done, see W5112). | 2027-01-02T02:05:32Z: 2027-01-01 WHY W518'S REASON NO LONGER HOLDS (host asked; the t1 stack drops the comment that gave it): the five tags read serial to fit /dev/shm quota, a reason about the /dev/shm quota overrunning when several sandboxes each copied the multi-GB GPU hub. The sandbox left /dev/shm (W566 R1.5) and the hermetic sandbox links staged inputs instead of copying (HardlinkedSandboxedSpawn, bazel 8.7.0) on the md127 base, so no action any longer draws on that quota. What the tag still bought was wall contention only, one GPU-set target at a time. If a gate shows /dev/shm pressure again, that is the signal the reason has returned, and the evidence to read is the failing action's sandbox base. | 2027-01-02T03:12:30Z: 2027-01-02 LANDED: the stack refs/wip/x3-fall then refs/wip/x4-t1 as a945b82e0045996077007cecd53fb187b3ab2a87 (W2485) and 2cf2cc935f18e94b26eac4236cb79f87f3a3460c (this card) on main. Gate BuildBuddy invocation 2a2547b3-f4c8-4da1-aba9-40761fc32b4d: Executed 985 out of 2322 tests: 2322 tests pass, no worktreereap refusal. Both landed trees equal the reviewed ones (git diff --stat empty against the reviewed entry and against the submitted tip). THE EXIT PROBE, read from this gate, the first test_main run WITHOUT the exclusive tag, against the 8198f4e4 control: this gate 9 passed in 38.80s, shard cpu 29.2s, idle_wall 39.7s, peak_rss 1165 MB, target wall 43.6s; control 9 passed in 18.17s, shard cpu 21.1s, idle_wall 18.9s, peak_rss 1158 MB, wall 21.2s. Threads identical: MainThread plus the idle daemon OtelBatchSpanRecordProcessor in Condition.wait; native tasks 49 (python3:R 1, python3:S 48); no child process; the atexit phase was reached. So the process exits cleanly with the tag gone and the probe names no holder: only wall time and CPU rose, as a 985-target gate contending for the host predicts, which is the contention the tag used to serialize and the operator's ruling says to shard not to tag (2026-10-10). The W518 reason (serial to fit the dev shm quota) is recorded above as no longer holding. If a later gate shows dev shm pressure in a sandbox base, that is the signal to reopen. | 2027-01-02T03:18:27Z: 2027-01-02 CPU AGAINST ITS BOUND (host asked after the probe reading): test_main is size medium with no MIKEMOL_TEST_CPU_S declared, so bazel TEST_TIMEOUT is 300 s and rules_py pytest_main arms RLIMIT_CPU at BUDGET_FACTOR 2 times that, a soft limit of 600 CPU-s (hard limit 10 s later), and the per-test ceiling is the timeout over four, 75 CPU-s. The gate shard cpu of 29.2 s is 4.9 percent of the 600 s bound (the control 21.1 s was 3.5 percent), and the whole 9 tests took 38.80 s of wall inside it, so no single test comes near 75 s either. The rise from 21.1 to 29.2 s (+38 percent) is the contention effect the pytest_main docstring itself records (SMT siblings and the frequency drop under full load inflated a shard 41 to 70 s), so it is recorded and nothing moves: well under half the bound, no per-test split carded. The bound is read from the BUILD and pytest_main source, not from the run, where TEST_TIMEOUT was not printed.",
       "issued_at": "2027-01-01T19:39:16Z",
       "minted_during": "interrupt",
       "caused_by": "W1665",
-      "last_worked": "2027-01-02T02:05:32Z",
+      "last_worked": "2027-01-02T03:18:27Z",
       "ticks_blocked": 0,
-      "completed": null
+      "completed": "20270102T031230Z"
     },
     {
       "symbol": "W5104",
@@ -110833,11 +110850,11 @@
       "blocked_on": [],
       "blocked_kind": null,
       "next_bounded_step": "In audiostruct whisperx_site.py set PYANNOTE_METRICS_ENABLED to false in os.environ (setdefault would keep a user's true, so decide: force false) before the line-74 import, and state it in tests/test_whisperx_site.py through mikemol.expect: after importing the module the variable reads false; rides as a paired entry of the W5103 t1 stack (host ruling 2027-01-01)",
-      "evidence": "2027-01-02T01:27:02Z: 2027-01-01 READ the source (pyannote audio telemetry metrics in the audiostruct venv). The exporter (OTLPSpanExporter to the endpoint in its shipped config.yaml), the TracerProvider with shutdown_on_exit false and the BatchSpanProcessor are built at MODULE IMPORT (lines 44 to 46) whatever the environment says. PYANNOTE_METRICS_ENABLED is read at CALL time by is_metrics_enabled and is only defaulted from the shipped config when absent (line 139), so setting it to false before the import makes every track_* call a no-op: no span is recorded, so no egress. It CANNOT remove the import-time daemon thread. Measured in the W5103 control (gate BES 8198f4e4): that thread is present and idle in Condition.wait while the process exits cleanly. So this card is the egress fix and not the thread fix, and it lowers no ratchet key. The import to precede is at whisperx_site.py line 74 (from whisperx import alignment, asr, audio, diarize). | 2027-01-02T01:44:36Z: 2027-01-01 THE AUDIOSTRUCT VENV SYNC (host authorization, once, in audiostruct only, documented path in pyproject lines 41 to 46). WHY: the hook-checked edit of any audiostruct test file was refused because the live venv held mikemol-procrun and NO mikemol-expect, so mypy read import-untyped on mikemol.expect. STEP 1 CONTROL uv sync --frozen --offline --check (exit 1, nothing changed): Would use project environment at .venv, Would download 1 package, Would uninstall 135 packages, Would install 3 packages: the 135 were the out-of-band GPU set (torch 2.14.1, torchaudio, torchvision, torchcodec, triton, the nvidia and cuda packages, whisperx 3.8.6, ctranslate2, faster-whisper, pyannote-audio and its four siblings, transformers, tokenizers, huggingface-hub, onnxruntime, numpy, scipy, pandas, scikit-learn, lightning, the opentelemetry stack, matplotlib and their dependencies) plus a reinstall of mikemol-audiostruct and mikemol-procrun; the 3 installs were mikemol-audiostruct, mikemol-expect 0.1.0 (new) and procrun. I stopped and told the host, who ruled the documented two-command path. CACHE CHECK: uv pip install --no-deps -r requirements-gpu.txt --offline --dry-run against the live venv said Checked 123 packages, Would make no changes (it proves nothing, the GPU set was present), so the real check ran against an empty scratch venv: Resolved 123 packages, Would install 123 packages, no Would download line, so every wheel came from the cache (warning only: av 18.1.0 is yanked upstream for a double free, the lock pins it). STEP 2 uv sync --frozen --offline: Built mikemol-audiostruct, Prepared 1 package in 650ms, Uninstalled 135 packages in 2.74s, Installed 3 packages in 2ms (mikemol-expect 0.1.0 new, audiostruct and procrun reinstalled). STEP 3 uv pip install --no-deps -r requirements-gpu.txt --offline: Resolved 123 packages, Installed 120 packages in 2.77s. The 13 nvidia cu12 packages the old venv held beyond the file (cupti, nvrtc, runtime, cudnn, cufft, cufile, curand, cusolver, cusparse, cusparselt, nccl, nvjitlink, nvtx, all cu12) are not in requirements-gpu.txt, so they are gone; cublas 12 stays and the site preloads it. VERIFY uv sync --frozen --offline --check: exit 1, Would uninstall 120 packages (exactly the GPU set, extraneous as the documented state implies), nothing else to change. That is the class W5110 describes (the pre-commit phase builds from the tip lock), this sync is its one-off and not its fix. | 2027-01-02T02:05:20Z: 2027-01-01 OWED ON THE SYNC, read (host asked whether the 13 cu12 nvidia packages the sync dropped, cudnn-cu12 among them, broke ctranslate2 on the GPU). No repo test loads a model on CUDA (test_gpu_set asserts installed wheels only, the whisperx site tests say they need no GPU, test_gpu uses fakes), so the 8 passed of the sync record prove nothing about it. Cached models existed (faster-whisper tiny, small and large-v3 in the user cache), nvidia-smi showed 1963 of 8192 MiB used at 14 percent. The product path (mikemol-audio) needs a ledger, workdir, output and a diarize token, so I ran the library directly and say so: a scratch script imports the audiostruct whisperx site first (so the cuBLAS 12 preload ran as in production), then WhisperModel tiny on device cuda with compute_type float16 offline with a 2 second tone. Result, in the synced venv: cuda devices 1; supported compute types bfloat16 float16 float32 int8 int8_bfloat16 int8_float16 int8_float32; the model loaded and decoded, segments 0 language en (a tone says nothing), exit 0. Libraries mapped into the process: libcublas.so.13 and libcublasLt.so.13 (nvidia cu13 lib), libcublas.so.12 and libcublasLt.so.12 (nvidia cublas lib), and libcudnn.so.9 from the nvidia cudnn lib directory, i.e. the cu13 cudnn package that requirements-gpu.txt declares. So ctranslate2 4.8.2 runs on the GPU without the dropped cu12 packages. CAVEAT: only the main libcudnn.so.9 was mapped, no cudnn sub-library, so this run does not prove the encoder's convolutions went through cuDNN; a run on real speech with the product (mikemol-audio, a ledger and a token) is the fuller check and is not done.",
+      "evidence": "2027-01-02T01:27:02Z: 2027-01-01 READ the source (pyannote audio telemetry metrics in the audiostruct venv). The exporter (OTLPSpanExporter to the endpoint in its shipped config.yaml), the TracerProvider with shutdown_on_exit false and the BatchSpanProcessor are built at MODULE IMPORT (lines 44 to 46) whatever the environment says. PYANNOTE_METRICS_ENABLED is read at CALL time by is_metrics_enabled and is only defaulted from the shipped config when absent (line 139), so setting it to false before the import makes every track_* call a no-op: no span is recorded, so no egress. It CANNOT remove the import-time daemon thread. Measured in the W5103 control (gate BES 8198f4e4): that thread is present and idle in Condition.wait while the process exits cleanly. So this card is the egress fix and not the thread fix, and it lowers no ratchet key. The import to precede is at whisperx_site.py line 74 (from whisperx import alignment, asr, audio, diarize). | 2027-01-02T01:44:36Z: 2027-01-01 THE AUDIOSTRUCT VENV SYNC (host authorization, once, in audiostruct only, documented path in pyproject lines 41 to 46). WHY: the hook-checked edit of any audiostruct test file was refused because the live venv held mikemol-procrun and NO mikemol-expect, so mypy read import-untyped on mikemol.expect. STEP 1 CONTROL uv sync --frozen --offline --check (exit 1, nothing changed): Would use project environment at .venv, Would download 1 package, Would uninstall 135 packages, Would install 3 packages: the 135 were the out-of-band GPU set (torch 2.14.1, torchaudio, torchvision, torchcodec, triton, the nvidia and cuda packages, whisperx 3.8.6, ctranslate2, faster-whisper, pyannote-audio and its four siblings, transformers, tokenizers, huggingface-hub, onnxruntime, numpy, scipy, pandas, scikit-learn, lightning, the opentelemetry stack, matplotlib and their dependencies) plus a reinstall of mikemol-audiostruct and mikemol-procrun; the 3 installs were mikemol-audiostruct, mikemol-expect 0.1.0 (new) and procrun. I stopped and told the host, who ruled the documented two-command path. CACHE CHECK: uv pip install --no-deps -r requirements-gpu.txt --offline --dry-run against the live venv said Checked 123 packages, Would make no changes (it proves nothing, the GPU set was present), so the real check ran against an empty scratch venv: Resolved 123 packages, Would install 123 packages, no Would download line, so every wheel came from the cache (warning only: av 18.1.0 is yanked upstream for a double free, the lock pins it). STEP 2 uv sync --frozen --offline: Built mikemol-audiostruct, Prepared 1 package in 650ms, Uninstalled 135 packages in 2.74s, Installed 3 packages in 2ms (mikemol-expect 0.1.0 new, audiostruct and procrun reinstalled). STEP 3 uv pip install --no-deps -r requirements-gpu.txt --offline: Resolved 123 packages, Installed 120 packages in 2.77s. The 13 nvidia cu12 packages the old venv held beyond the file (cupti, nvrtc, runtime, cudnn, cufft, cufile, curand, cusolver, cusparse, cusparselt, nccl, nvjitlink, nvtx, all cu12) are not in requirements-gpu.txt, so they are gone; cublas 12 stays and the site preloads it. VERIFY uv sync --frozen --offline --check: exit 1, Would uninstall 120 packages (exactly the GPU set, extraneous as the documented state implies), nothing else to change. That is the class W5110 describes (the pre-commit phase builds from the tip lock), this sync is its one-off and not its fix. | 2027-01-02T02:05:20Z: 2027-01-01 OWED ON THE SYNC, read (host asked whether the 13 cu12 nvidia packages the sync dropped, cudnn-cu12 among them, broke ctranslate2 on the GPU). No repo test loads a model on CUDA (test_gpu_set asserts installed wheels only, the whisperx site tests say they need no GPU, test_gpu uses fakes), so the 8 passed of the sync record prove nothing about it. Cached models existed (faster-whisper tiny, small and large-v3 in the user cache), nvidia-smi showed 1963 of 8192 MiB used at 14 percent. The product path (mikemol-audio) needs a ledger, workdir, output and a diarize token, so I ran the library directly and say so: a scratch script imports the audiostruct whisperx site first (so the cuBLAS 12 preload ran as in production), then WhisperModel tiny on device cuda with compute_type float16 offline with a 2 second tone. Result, in the synced venv: cuda devices 1; supported compute types bfloat16 float16 float32 int8 int8_bfloat16 int8_float16 int8_float32; the model loaded and decoded, segments 0 language en (a tone says nothing), exit 0. Libraries mapped into the process: libcublas.so.13 and libcublasLt.so.13 (nvidia cu13 lib), libcublas.so.12 and libcublasLt.so.12 (nvidia cublas lib), and libcudnn.so.9 from the nvidia cudnn lib directory, i.e. the cu13 cudnn package that requirements-gpu.txt declares. So ctranslate2 4.8.2 runs on the GPU without the dropped cu12 packages. CAVEAT: only the main libcudnn.so.9 was mapped, no cudnn sub-library, so this run does not prove the encoder's convolutions went through cuDNN; a run on real speech with the product (mikemol-audio, a ledger and a token) is the fuller check and is not done. | 2027-01-02T03:14:37Z: 2027-01-02 OWED, host ruling: the real-speech check stays owed on this card. The tone run recorded above proves that ctranslate2 loads, the model loads on CUDA and decodes without the 13 dropped cu12 packages, and that libcudnn.so.9 from the cu13 package is mapped. It does NOT prove the encoder convolutions used cuDNN, because only the main cudnn library was mapped and the input was a tone that decodes to no segment. The fuller check is the product (mikemol-audio, a ledger, a work directory, an output and a diarize token) on a short clip of real speech with a cached model, recording the device and every cudnn library mapped. Not done, no model will be downloaded for it. If it fails, the declaration in requirements-gpu.in is incomplete and the fix is a card and a declared change there, never a hand reinstall.",
       "issued_at": "2027-01-01T23:21:42Z",
       "minted_during": "interrupt",
       "caused_by": "W5103",
-      "last_worked": "2027-01-02T02:05:20Z",
+      "last_worked": "2027-01-02T03:14:37Z",
       "ticks_blocked": 0
     },
     {
@@ -110857,6 +110874,122 @@
       "issued_at": "2027-01-02T01:27:57Z",
       "minted_during": "interrupt",
       "caused_by": "luthen-observability:W5014",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5114",
+      "title": "W5096 O2: the forced-copy device scans for the held daemon once after the commit returns, so it can miss a daemon still double-forking",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "worktreereap"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "In hooks/tests/test_worktreereap_remove.py make _held wait for the daemon by an event, not by one /proc scan after git commit returns: prove the order, plant a double fork that is still in flight when commit returns, witness it red on the old code with a forced interleaving. The failing line is needed(started) in _Watching.run, a different line than the O1 failure. Cite the W5096 ordering table, O2 row",
+      "evidence": "",
+      "issued_at": "2027-01-02T03:13:49Z",
+      "minted_during": "interrupt",
+      "caused_by": "W5096",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5115",
+      "title": "W5096 O5: _daemons in the forced-copy device matches any process with maintenance in its argv and the root as cwd, not the detached daemon alone",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "worktreereap"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "In hooks/tests/test_worktreereap_remove.py make _daemons name the detached daemon alone: the foreground git maintenance process shares its argv and cwd while it lives, so _let_go can take it and fail That(parent) equals the test pid. Witness red on the old code with a forced interleaving that holds the foreground process alive at the scan. Cite the W5096 ordering table, O5 row",
+      "evidence": "",
+      "issued_at": "2027-01-02T03:14:05Z",
+      "minted_during": "interrupt",
+      "caused_by": "W5096",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5116",
+      "title": "Answer luthen-observability:W5015: ratchet_pace credits a fall in any ratchet an open paydown card names, with the counting rule stated",
+      "status": "ready",
+      "enables": [
+        "luthen-observability:W5015"
+      ],
+      "touches": [
+        "ratchet_pace"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Write .claude/design/W5015-pace-credit-any-ratchet.md before any code: read hooks/src/mikemol/hooks/ratchet_pace.py falls and refusal, state the counting rule (a whole row leaving versus a lowered count), the case luthen-observability none_union_baseline under luthen-observability:W5011, and what stays refused. It takes warm and cold review before code, no waiver meanwhile. Source fix is luthen-observability:W576 per the host. Ranks after W5096 and the slot work",
+      "evidence": "",
+      "issued_at": "2027-01-02T03:14:21Z",
+      "minted_during": "interrupt",
+      "caused_by": "luthen-observability:W5015",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5117",
+      "title": "W5096 O6: a forced-copy device shares the pytest process subreaper flag, so an otlp emitter spawned in that process lands in its sweep",
+      "status": "working",
+      "enables": [],
+      "touches": [
+        "worktreereap"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "After the stack lands, read one whole-hooks run on main with no worktreereap failure, then close this card and W5096 with the shas. Census which test started the real detached emitter only if a failure recurs",
+      "evidence": "2027-01-02T04:51:34Z: 2027-01-02 mechanism corrected by reading the sweep: the two zombie mikemol-otlp processes were DIRECT children of the runner born after the device snapshot, not adopted orphans. The sweep ends every child of its process the snapshot lacks, and the runner is one process for the whole suite, so any child another module or thread starts while a device is live is swept and reported as the device's. Two of three complete whole-hooks runs hit it (different device test each time). Fix on the stack: _own_process forks each of the 20 device tests, the child alone sets the subreaper flag. Witness test_a_child_the_runner_starts_while_the_device_is_live_is_not_the_devices: RED with _OWN_PROCESS False (left [3709886], stderr names sleep 3001 ppid the runner), GREEN with the fork. Plant row W5117 in shard 3, five shards all 24 rows as expected. Spawner of the real otlp children not found and not needed for the fix. | 2027-01-02T05:16:10Z: 2027-01-02 host review of the fork: fork copies only the forking thread, so a lock another thread held stays locked in the child with no CPU spent. Fix in the same entry: _strangers names every live thread but the forking one that is not in _SAFE_THREADS and the decorated call fails naming it before it forks, each listed thread with its proof in the comment above the list (the witness starter, blocked in os.read holding no lock, and the CPython threading and logging fork handlers). Measured, the whole hooks suite with a probe at every fork: the only Python thread was MainThread, plus the witness starter, and no OpenTelemetry processor thread. A test starts an unlisted thread and shows the refusal with the body never run. Device blob now c4c7739c34462d4540dc8c3f92e66e2536ee5ee9.",
+      "issued_at": "2027-01-02T03:45:43Z",
+      "minted_during": "interrupt",
+      "caused_by": "W5096",
+      "last_worked": "2027-01-02T05:16:10Z",
+      "ticks_blocked": 0,
+      "completed": null,
+      "manifest": [
+        "hooks/tests/test_worktreereap_remove.py",
+        "hooks/tests/test_worktreereap_remove_run.py",
+        "hooks/tests/instruments/worktreereap_remove_plants.py",
+        "hooks/warrants.bib"
+      ],
+      "size_class": "medium"
+    },
+    {
+      "symbol": "W5118",
+      "title": "mutants_gen takes --dist from the cwd, so a run from a live checkout writes into it: make --dist explicit or refuse a live worktree cwd",
+      "status": "ready",
+      "enables": [],
+      "touches": [
+        "mutants_gen"
+      ],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "In check_mutants/mutants_gen.py resolve the dist root from an explicit argument and refuse a cwd that is a live worktree, with a test. Host ruling 2027-01-02: the nothing-reads-a-working-tree rule, so the fix goes in the tool. My one live run wrote 419 files byte-identical to committed, no harm",
+      "evidence": "",
+      "issued_at": "2027-01-02T03:46:33Z",
+      "minted_during": "interrupt",
+      "caused_by": "W5096",
+      "last_worked": null,
+      "ticks_blocked": 0
+    },
+    {
+      "symbol": "W5119",
+      "title": "Retro: off-round stack W1594 left the published round",
+      "status": "ready",
+      "enables": [],
+      "touches": [],
+      "blocked_on": [],
+      "blocked_kind": null,
+      "next_bounded_step": "Answer with a retro root: the graph defect that kept the card out of the round, or the reason for leaving the rank. off-round stack admitted. Outside the round: W1594: stored done, and only ready and working cards are ranked. Round cards passed over: W4926, W2141, W4174, W2531, W3165, W3332, W4927, W2433, W1415, W3118, W4857, W4858, W1388, W1657, W2474, W3244, W1334, W1336, W622, W1328, W1443, W1454, W1457, W1466, W1665, W1674, W1678, W2432, W2462, W4871, W3245, W3405, W3082, W3084, W3087, W3371, W4427, W2984, W3376, W4443, W3341, W3009, W3144, W3386, W3203, W3409, W3388, W3437, W3373, W3438, W2772, W3343, W2965, W3325, W3326, W3029, W5032, W3134, W3268, W3336, W2974, W3101, W3330, W4540, W4541, W4542, W4543, W3295, W3104, W4831, W2973, W3287, W4523, W2986, W3019, W3020, W3052, W3168, W3305, W3339, W3345, W3346, W3347, W3363, W3422, W3423, W3561, W3265, W4782, W3328, W4546, W4547, W3511, W3031, W1960, W3059, W3288, W4408, W4884, W4885, W3699, W3038, W4784, W4785, W4786, W4466, W2979, W3410, W3430, W4410, W4887, W4905, W4525, W4744, W4790, W4791, W2783, W2957, W3145, W3387, W3413, W4417, W4514, W4703, W4213, W3321, W3317, W3318, W4516, W4532, W4534, W4535, W4462, W4739, W3189, W3190, W3191, W3192, W3193, W3194, W3195, W4520, W4529, W5035, W4241, W3043, W4441, W4479, W806, W2766, W2820, W2948, W2969, W2970, W2975, W2976, W2977, W2978, W2987, W2990, W2997, W2999, W3000, W3001, W3017, W3023, W3024, W3025, W3030, W3035, W3045, W3047, W3048, W3074, W3076, W3077, W3091, W3095, W3096, W3146, W3150, W3177, W3197, W3200, W3294, W3297, W3334, W3335, W3355, W3382, W3385, W3394, W3398, W3400, W3415, W3421, W3425, W3428, W3435, W3652, W4380, W4474, W4528, W4653, W4731, W4746, W4747, W4748, W4749, W4755, W4832, W4979, W5047, W5077, W1679, W2623. Round file: round.json. Filed at submit, before the gate: the stack may not have landed.",
+      "evidence": "",
+      "issued_at": "2027-01-02T06:10:53Z",
+      "minted_during": "interrupt",
+      "caused_by": "W1594",
       "last_worked": null,
       "ticks_blocked": 0
     }

@@ -14699,3 +14699,22 @@
 2027-01-02T01:24:54Z  status W2820 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2027-01-02T01:27:21Z  status W3441 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2027-01-02T01:27:57Z  interrupt W5113 minted    -         "Answer luthen-observability:W5014: a pycodemod noneparam verb makes a None-defaulted optional parameter required and rewrites its resolved callers"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W5014
+2027-01-02T03:12:30Z  status W5103 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T03:13:32Z  status W5096 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T03:13:49Z  interrupt W5114 minted    -         "W5096 O2: the forced-copy device scans for the held daemon once after the commit returns, so it can miss a daemon still double-forking"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5096
+2027-01-02T03:14:05Z  interrupt W5115 minted    -         "W5096 O5: _daemons in the forced-copy device matches any process with maintenance in its argv and the root as cwd, not the detached daemon alone"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5096
+2027-01-02T03:14:21Z  interrupt W5116 minted    -         "Answer luthen-observability:W5015: ratchet_pace credits a fall in any ratchet an open paydown card names, with the counting rule stated"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=luthen-observability:W5015
+2027-01-02T03:14:53Z  status W2820 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T03:45:43Z  interrupt W5117 minted    -         "W5096 O6: a forced-copy device shares the pytest process subreaper flag, so an otlp emitter spawned in that process lands in its sweep"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5096
+2027-01-02T03:46:33Z  interrupt W5118 minted    -         "mutants_gen takes --dist from the cwd, so a run from a live checkout writes into it: make --dist explicit or refuse a live worktree cwd"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W5096
+2027-01-02T03:50:45Z  status W3442 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T03:59:49Z  status W3443 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T04:13:17Z  status W1576 blocked>done writer    "blocked -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T04:13:32Z  status W1594 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T04:51:34Z  status W5117 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T05:05:33Z  status W1593 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T05:05:33Z  status W1594 ready>done writer    "ready -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T05:25:54Z  status W1593 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T05:34:18Z  status W3444 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T05:59:39Z  status W3445 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T06:10:53Z  interrupt W5119 minted    -         "Retro: off-round stack W1594 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1594
