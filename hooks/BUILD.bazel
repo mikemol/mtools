@@ -159,6 +159,9 @@ _TEST_DATA = {
     "tests/test_worktreereap_remove_identity.py": ["tests/instruments/worktreereap_remove_run.py"],
     # W3039: the pin the startup-flag sets of bazel_admit were read from, compared by a test.
     "tests/test_bazel_admit.py": ["//:.bazelversion"],
+    # W5102: the child process that enters the namespaces is a file beside the tests, which the
+    # probe test runs; it is not a module of the distribution, so the test names it.
+    "tests/test_slot_namespace.py": ["tests/instruments/slot_namespace_child.py"],
 }
 
 _TEST_ENV = {

@@ -256,3 +256,4 @@ oneseam	The one-seam finder names every execution site outside the two seams and
 stackseam	One-seam lint at submit
 oneseam_tree	One-seam test in the gate
 idlewakes	Idle wakes with ready work, counted
+slot_namespace	The Slot Namespace: An Unprivileged User Binds a Slot Over the Gate Paths, and What the Id Map Decides

@@ -24463,3 +24463,67 @@
   claim  = {A NUL among the first bytes makes a member binary: no lines, flagged; text is decoded.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_privacy_shipped.py -k test_a_member_with_a_nul_in_its_head_is_skipped_as_binary_and_text_keeps_its_lines},
 }
+
+@misc{hooks-slot-namespace-unprivileged-user-binds-a-slot-over-its-gate-path-and-keeps-its-own-ids,
+  section = {slot_namespace},
+  title  = {W5102: the bind is accepted as this user, the gate path shows the slot's device, ids stay},
+  claim  = {W5102: the bind is accepted as this user, the gate path shows the slot's device, ids
+            stay. THE DEVICE IS THE WITNESS (R7.3): the gate path's device id inside the
+            namespace is the slot's and not the host storage's that it showed before the
+            bind, which is what the lander's children will read. The ids stay this
+            user's, so git's ownership check and bazel see no change.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_slot_namespace.py -k test_an_unprivileged_user_binds_a_slot_over_its_gate_path_and_keeps_its_own_ids},
+}
+
+@misc{hooks-slot-namespace-what-the-namespace-writes-through-the-gate-path-never-reaches-the-host-storage,
+  section = {slot_namespace},
+  title  = {W5102: a file written under the bound gate path leaves nothing under it on the host},
+  claim  = {W5102: a file written under the bound gate path leaves nothing under it on the host.
+            THIS IS THE LANDER'S TEST OF ITS BIND LIST (R10.1): a run that writes
+            nothing under those paths on the host's storage while bound. The child
+            writes one file through the gate path; once it has exited the host's gate
+            and slot directories are exactly as they were made, empty.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_slot_namespace.py -k test_what_the_namespace_writes_through_the_gate_path_never_reaches_the_host_storage},
+}
+
+@misc{hooks-slot-namespace-bind-holds-for-a-program-the-namespace-starts-though-its-capabilities-are-gone,
+  section = {slot_namespace},
+  title  = {W5102: an identity map drops every capability at the exec, and the bind still holds},
+  claim  = {W5102: an identity map drops every capability at the exec, and the bind still holds.
+            R8.8'S READING, MEASURED: with a single-id map that is not root the process
+            holds every capability until it execs and none after, so the bind has to be
+            made before the exec and must outlive the capabilities. It does: the started
+            program sees the slot's device and the file the first process wrote, with an
+            empty capability set. THE EXEC RULE DEPENDS ON THE UID, SO THE EXPECTATION
+            NAMES IT: a process whose uid inside is 0 keeps its capabilities across an
+            exec (measured by running this file inside an outer root-mapped namespace,
+            as a sandbox that fakes root would), so the identity map gives an empty set
+            only to a caller that is not root. The bind is asserted the same in both
+            cases.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_slot_namespace.py -k test_the_bind_holds_for_a_program_the_namespace_starts_though_its_capabilities_are_gone},
+}
+
+@misc{hooks-slot-namespace-root-map-shows-every-owner-as-root-and-keeps-its-capabilities-across-the-exec,
+  section = {slot_namespace},
+  title  = {W5102: the other uid map, and what R8.8 feared of it, read at the program it starts},
+  claim  = {W5102: the other uid map, and what R8.8 feared of it, read at the program it starts. WHY
+            THE LANDER DOES NOT TAKE IT: under a root map the started program is root of
+            the namespace with every capability, and every file this user owns reads as
+            owned by root, which is what git's ownership check, ssh and a user-scope
+            systemd-run notice. The bind works either way; the identity map is chosen
+            for what it leaves unchanged, not for what it allows.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_slot_namespace.py -k test_a_root_map_shows_every_owner_as_root_and_keeps_its_capabilities_across_the_exec},
+}
+
+@misc{hooks-slot-namespace-command-run-under-the-bind-returns-its-own-exit-and-sees-the-users-own-ids,
+  section = {slot_namespace},
+  title  = {W5102: the run mode hands back the command's exit, and the command sees this user's uid},
+  claim  = {W5102: the run mode hands back the command's exit, and the command sees this user's uid.
+            THE LANDER'S CHILDREN ARE PROGRAMS, NOT READERS: the host's owed reading
+            (git, ssh and systemd-run run inside the identity-mapped namespace, each
+            exit recorded) needs a mode that runs a command of the caller's choosing and
+            returns its status unchanged. The command here exits 7 when it sees this
+            user's uid and 1 otherwise, so the code is the witness; the three programs
+            themselves were read by hand and are on the card.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_slot_namespace.py -k test_a_command_run_under_the_bind_returns_its_own_exit_and_sees_the_users_own_ids},
+}

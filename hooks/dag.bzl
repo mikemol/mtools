@@ -4540,6 +4540,16 @@ GRAPH = {
       ],
       "typing_only": []
     },
+    "tests/test_slot_namespace.py": {
+      "imports": [
+        "src/mikemol/hooks/runproc.py"
+      ],
+      "reads": [],
+      "siblings": [
+        "mikemol.expect"
+      ],
+      "typing_only": []
+    },
     "tests/test_snaplinks.py": {
       "imports": [
         "src/mikemol/hooks/runproc.py",
