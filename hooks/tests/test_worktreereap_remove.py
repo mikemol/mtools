@@ -709,8 +709,12 @@ def _children() -> list[int]:
     # every process whose parent is this one, a zombie included, and NEVER reaping one: a zombie
     # child of the test may be a bystander's, whose owner still has to wait for it (R510).
     # With the subreaper flag set, every descendant of the device that outlived its parent is here.
-    found: list[int] = []
-    me = os.getpid()
+    return _family().get(os.getpid(), [])
+
+
+def _family() -> dict[int, list[int]]:
+    # the children of every process, from one scan of the stat files (`_children`, `_below`).
+    found: dict[int, list[int]] = {}
     for entry in Path("/proc").iterdir():
         if not entry.name.isdigit():
             continue
@@ -719,9 +723,43 @@ def _children() -> list[int]:
         except OSError:
             continue
         fields = text[text.rindex(")") + _AFTER_COMM :].split()
-        if int(fields[_PARENT]) == me:
-            found.append(int(entry.name))
+        found.setdefault(int(fields[_PARENT]), []).append(int(entry.name))
     return found
+
+
+def _below(pid: int) -> list[int]:
+    # every process below one process, by descent from one scan of the stat files (W5096, O3).
+    family = _family()
+    found: list[int] = []
+    pending = [pid]
+    while pending:
+        for child in family.get(pending.pop(), []):
+            found.append(child)
+            pending.append(child)
+    return found
+
+
+def _described(pid: int) -> str:
+    # what /proc says of one process, read BEFORE it is killed (W5096): its command, state, parent
+    # and command line, so a sweep that finds a child names it. A file that cannot be read is named,
+    # not skipped, because a process that is gone by now is itself a reading.
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+        raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError as caught:
+        return f"{pid}: unreadable ({caught.strerror})"
+    comm = stat[stat.index("(") + 1 : stat.rindex(")")]
+    fields = stat[stat.rindex(")") + _AFTER_COMM :].split()
+    argv = raw.replace(b"\0", b" ").decode("utf-8", "replace").strip()
+    return f"{pid} comm={comm} state={fields[0]} ppid={fields[_PARENT]} argv={argv!r}"
+
+
+def _report(named: list[str]) -> None:
+    # ⚑ THE SWEEP NAMES WHAT IT ENDED (W5096): `left` is pids, and a failure that prints a pid says
+    # nothing; pytest shows this stderr for a failing test, so the next one is attributed.
+    if named:
+        sys.stderr.write("W5096 the sweep ended these children of the test:\n")
+        sys.stderr.write("".join(f"  {line}\n" for line in named))
 
 
 def _parent_of(pid: int) -> int:
@@ -888,11 +926,15 @@ class _Device:
     def __init__(self, root: Path, tmp_path: Path, extra: str, after: str = "") -> None:
         _set_subreaper(1)
         self.root = root
-        # ⚑ THE DEVICE'S OWN CHILDREN ARE THE ONES BORN AFTER THIS LINE (R493 V10, P5): a child the
-        # test already had is a bystander and is never ended by `close`.
-        self.bystanders = frozenset(_children())
         self.gate_path = tmp_path / "gate.fifo"
         self.gate, self.ready = _barrier(root, tmp_path, extra, after)
+        # ⚑ THE DEVICE'S OWN CHILDREN ARE THE ONES BORN AFTER THIS LINE (R493 V10, P5): a child the
+        # test already had is a bystander and is never ended by `close`. THE LINE FOLLOWS THE SETUP
+        # (W5096, O1): the setup git calls of `_barrier` run with the subreaper flag on, and what
+        # they leave running is adopted by the test before they return, so taking the snapshot
+        # before them made the sweep end, and `left` report, a process the device never started.
+        # The first process the device starts is the commit's daemon, which is born after this.
+        self.bystanders = frozenset(_children())
         self.pending = False
         self.opened = False  # the hook has been seen to open the gate (the hold returned True)
 
@@ -957,6 +999,7 @@ class _Device:
         """
         self._let_go()
         left: list[int] = []
+        named: list[str] = []
         # ⚑ A FIXPOINT, SCOPED TO THE DEVICE (R493 V10, V11, P4c, P5): ending a straggler hands its
         # own children to the test (the subreaper flag), so one pass misses them; the sweep scans
         # again until a pass finds no child the test did not already have before the device began.
@@ -965,6 +1008,7 @@ class _Device:
             if not fresh:
                 break
             for pid in fresh:
+                named.append(_described(pid))
                 with contextlib.suppress(ProcessLookupError):
                     os.kill(pid, signal.SIGKILL)
                 with contextlib.suppress(ChildProcessError):
@@ -972,6 +1016,7 @@ class _Device:
                 left.append(pid)
         os.close(self.ready)
         _set_subreaper(0)
+        _report(named)
         return left
 
 
@@ -1075,6 +1120,98 @@ def test_the_fixtures_flags_leave_no_lock_to_vanish_in_the_same_device(tmp_path:
     holds(not left)
     holds(not started)
     holds(not error)
+
+
+def test_the_sweep_names_the_straggler_it_ends_on_stderr(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """W5096: a child the sweep ends is named with its command, state and parent before it dies.
+
+    ⚑ THE PLANT IS THE STRAGGLER OF `_STRAGGLER`, A DOUBLE-FORKED `sleep 3001`: the sweep must end
+    it (`left` has its pid, as in the test below) and must also say what it was, because a
+    failure that prints a pid cannot be attributed (W5096, four failures of `holds(not left)`).
+    """
+    started, _error, left = _forced_copy(tmp_path, _plain, release_first=True, hook_line=_STRAGGLER)
+    needed(started)
+    That(len(left)).equals(1)
+    seen = capsys.readouterr().err
+    Having(seen).contains(f"{left[0]} comm=sleep")
+    Having(seen).contains("'sleep 3001'")
+
+
+def test_what_git_starts_below_the_daemon_is_gone_when_the_daemon_is_reaped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5096 (O3): the chain under the daemon exits before the daemon does, so no wait is owed.
+
+    ⚑ THE ASSUMPTION, OBSERVED (NO CLOCK): at the release seam the daemon is held inside its hook,
+    so the processes below it are the chain git started (the gc and the hook's shell). They are
+    listed there, and only then is the hook freed, through a fifo this test writes. After the
+    daemon is reaped none of them may be running: each parent waits for its child, so nothing of
+    the chain is adopted by the test. The control is that the chain was seen at all. A process that
+    is planted to outlive the daemon is a straggler, which the sweep ends and reports by design,
+    and no event says it will exit by itself, so the sweep does not wait for it.
+
+    ⚑ GREEN ON THE OLD CODE, BY DESIGN: this is a PIN, not a red-on-old witness. The order it
+    observes is enforced by git's own parent waits, not by this module, so no edit here could have
+    made it red before. It goes red only if a git version lets a child of the chain outlive its
+    parent, and then the sweep's stderr names that process.
+    """
+    fifo = tmp_path / "chain.fifo"
+    os.mkfifo(fifo)
+    freed = os.open(fifo, os.O_RDWR)
+    below: list[int] = []
+
+    def seam(arm: str) -> None:
+        if arm == "release":
+            below.extend(_below(_daemons(tmp_path / "template")[0]))
+            os.write(freed, b"\n")
+
+    monkeypatch.setattr(sys.modules[__name__], "_SEAM", seam)
+    try:
+        started, _error, left = _forced_copy(
+            tmp_path, _plain, release_first=True, after_line=f'read z < "{fifo}"\n'
+        )
+    finally:
+        os.close(freed)
+    needed(started)
+    needed(below, "the chain under the daemon was not seen while the hook held it")
+    holds(not [pid for pid in below if _running(pid)])
+    That(left).equals([])
+
+
+def test_a_process_a_setup_git_call_orphans_is_a_bystander_and_is_not_swept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5096 (O1): what the device's own setup git leaves running is not the device's to sweep.
+
+    ⚑ THE FORCED INTERLEAVING, NO CLOCK: the first setup git call runs an alias whose subshell
+    double-forks a `sleep 3001` and exits before git returns, so the sleeper is the test's child
+    (the subreaper flag is on) by the time `_barrier` goes on. The snapshot was taken BEFORE that
+    call, so the sweep ended the sleeper and `left` was not empty: the failure of `holds(not left)`
+    that no pid explained. With the snapshot after the setup the sleeper is a bystander. The test
+    ends it itself, because a bystander is never ended by `close`.
+    """
+    pidfile = tmp_path / "setup.pid"
+    real = _setup_git
+    leak = f"alias.leak=!(sleep 3001 </dev/null >/dev/null 2>&1 & echo $! > {pidfile})"
+
+    def leaking(root: Path, *argv: str) -> None:
+        real(root, *argv)
+        if not pidfile.exists():
+            real(root, "-c", leak, "leak")
+
+    monkeypatch.setattr(sys.modules[__name__], "_setup_git", leaking)
+    started, _error, left = _forced_copy(tmp_path, _plain, release_first=True)
+    planted = int(pidfile.read_text(encoding="utf-8"))
+    try:
+        needed(started)
+        That(left).equals([])
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(planted, signal.SIGKILL)
+        with contextlib.suppress(ChildProcessError):
+            os.waitpid(planted, 0)
 
 
 def test_a_process_the_hook_double_forks_is_found_by_descent_and_ended(tmp_path: Path) -> None:
