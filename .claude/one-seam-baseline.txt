@@ -15,7 +15,6 @@ fence/src/mikemol/fence/core.py
 fence/src/mikemol/fence/guard_cli.py
 fence/src/mikemol/fence/membudget_cli.py
 fence/tests/test_membudget_cli.py
-hooks/tests/test_worktreereap_remove.py
 importdag/src/mikemol/importdag/childproc.py
 memres/src/mikemol/memres/cpuweight.py
 pathsforward/src/mikemol/pathsforward/landed.py

@@ -31,7 +31,7 @@ from mikemol.expect import Having, That, holds, needed, present
 
 from mikemol.hooks import worktreereap as reap
 from mikemol.hooks.commit_kata import run_git_in
-from mikemol.hooks.runproc import Result
+from mikemol.hooks.runproc import Handle, Result, start
 
 # ⚑ THE DEVICE RUNS IN ITS OWN PROCESS, NEVER IN THE TEST RUNNER'S (W5117): the device sets
 # PR_SET_CHILD_SUBREAPER to find what its git leaves behind, and that flag adopts the orphans of
@@ -1367,7 +1367,8 @@ def test_a_child_the_test_already_had_is_not_the_devices_and_is_left_alone(tmp_p
     test and killed it, so a fixture's own helper would have died with the straggler. Here the
     bystander is alive, and not in `left`, after a forced copy that ends a real straggler.
     """
-    bystander = os.posix_spawn("/usr/bin/sleep", ["sleep", "3003"], dict(os.environ))
+    handle = start(["/usr/bin/sleep", "3003"])
+    bystander = handle.pid
     try:
         started, error, left = _forced_copy(
             tmp_path, _plain, release_first=True, hook_line=_STRAGGLER
@@ -1378,8 +1379,8 @@ def test_a_child_the_test_already_had_is_not_the_devices_and_is_left_alone(tmp_p
         Having(left).lacks(bystander)
         needed(_running(bystander))
     finally:
-        os.kill(bystander, signal.SIGKILL)
-        os.waitpid(bystander, 0)
+        handle.kill()
+        handle.wait()
 
 
 @_own_process
@@ -1391,7 +1392,8 @@ def test_an_exited_child_the_test_already_had_is_still_its_owners_to_reap(tmp_pa
     sweep that reaps every zombie it sees makes that wait raise `ChildProcessError`. The exit is
     awaited with `WNOWAIT`, which leaves the zombie unreaped, and the wait is an event, no timer.
     """
-    bystander = os.posix_spawn("/usr/bin/true", ["true"], dict(os.environ))
+    handle = start(["/usr/bin/true"])
+    bystander = handle.pid
     os.waitid(os.P_PID, bystander, os.WEXITED | os.WNOWAIT)
     reaped: tuple[int, int] | None = None
     try:
@@ -1401,6 +1403,7 @@ def test_an_exited_child_the_test_already_had_is_still_its_owners_to_reap(tmp_pa
     finally:
         with contextlib.suppress(ChildProcessError):
             reaped = os.waitpid(bystander, 0)
+        handle.wait()
     holds(started)
     That(error).equals("")
     That(len(left)).equals(1)
@@ -2028,15 +2031,15 @@ def test_a_child_the_runner_starts_while_the_device_is_live_is_not_the_devices(
     device in a process of its own the child is the runner's and the device never sees it. RED
     when `_OWN_PROCESS` is false, which is the old structure.
     """
-    go, ack, pidfile = tmp_path / "go.fifo", tmp_path / "ack.fifo", tmp_path / "other.pid"
+    go, ack = tmp_path / "go.fifo", tmp_path / "ack.fifo"
     os.mkfifo(go)
     os.mkfifo(ack)
     go_fd, ack_fd = os.open(go, os.O_RDWR), os.open(ack, os.O_RDWR)
+    spawned: list[Handle] = []
 
     def starter() -> None:
         os.read(go_fd, 1)
-        pid = os.posix_spawn("/usr/bin/sleep", ["sleep", "3001"], dict(os.environ))
-        pidfile.write_text(str(pid), encoding="utf-8")
+        spawned.append(start(["/usr/bin/sleep", "3001"]))
         os.write(ack_fd, b"\n")
 
     def seam(arm: str) -> None:
@@ -2059,11 +2062,9 @@ def test_a_child_the_runner_starts_while_the_device_is_live_is_not_the_devices(
         # blocked on `go`, so the last write lets it run, and the child it starts is ended below.
         os.write(go_fd, b"\n")
         worker.join()
-        other = int(pidfile.read_text(encoding="utf-8"))
-        with contextlib.suppress(ProcessLookupError):
-            os.kill(other, signal.SIGKILL)
-        with contextlib.suppress(ChildProcessError):
-            os.waitpid(other, 0)
+        for other in spawned:
+            other.kill()
+            other.wait()
         os.close(go_fd)
         os.close(ack_fd)
 

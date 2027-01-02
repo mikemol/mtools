@@ -14718,3 +14718,19 @@
 2027-01-02T05:34:18Z  status W3444 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2027-01-02T05:59:39Z  status W3445 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
 2027-01-02T06:10:53Z  interrupt W5119 minted    -         "Retro: off-round stack W1594 left the published round"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W1594
+2027-01-02T07:10:30Z  status W5117 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T07:12:02Z  status W3478 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T07:13:40Z  status W5102 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T07:14:28Z  status W1593 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T07:14:28Z  status W5096 working>done writer    "working -> done"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T07:56:25Z  interrupt W5120 minted    -         "Pay hooks/tests/test_worktreereap_remove.py off the one-seam baseline: its three process starts go through runproc.start"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W4894
+2027-01-02T07:56:40Z  status W5120 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T07:58:11Z  status W1593 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T08:01:40Z  status W3446 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T08:03:18Z  status W3446 working>ready writer    "working -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T08:04:15Z  status W3446 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T08:04:40Z  status W3446 blocked>ready writer    "blocked -> ready"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T08:11:06Z  interrupt W5121 minted    -         "Bound the pycheck snapshot environments: the builder removes the previous key per dist, with a dry-run set and a rehearsal"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0  evidence=W3446
+2027-01-02T08:11:21Z  status W5121 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T08:28:14Z  status W3446 ready>working writer    "ready -> working"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
+2027-01-02T09:06:32Z  status W3448 ready>blocked writer    "ready -> blocked"  session=0709aae6-1dba-4fe5-bfbe-24d21edd31e0
