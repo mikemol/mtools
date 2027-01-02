@@ -4,7 +4,6 @@
 survived src/mikemol/hooks/codon_probe.py::download
 survived src/mikemol/hooks/commit_kata.py::_witness.<locals>.head
 survived src/mikemol/hooks/commit_kata.py::_witness.<locals>.since
-survived src/mikemol/hooks/entry.py::work_claims_main
 survived src/mikemol/hooks/gatetrend_cli.py::fetch_json
 survived src/mikemol/hooks/githook_pre_push.py::_stdin_bytes
 survived src/mikemol/hooks/presubmit.py::_find

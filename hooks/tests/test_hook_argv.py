@@ -29,6 +29,7 @@ _ENTRIES: dict[str, Callable[[], int]] = {
     "mikemol-hook-no-verify": entry.no_verify_main,
     "mikemol-hook-shellcheck": entry.shellcheck_main,
     "mikemol-hook-pycheck": entry.pycheck_main,
+    "mikemol-hook-work-claims": entry.work_claims_main,
 }
 
 
