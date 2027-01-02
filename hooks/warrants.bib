@@ -24367,3 +24367,17 @@
   claim  = {The grid over the table: a row is admitted by its own pins and by nothing one byte off.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_admission.py -k test_every_row_admits_its_exact_blobs_and_refuses_one_changed_byte},
 }
+
+@misc{hooks-privacy-audit-console-entry-exits-with-the-status-of-the-run,
+  section = {privacy_audit},
+  title  = {`main` hands `sys.argv[1:]` to `run` and exits with its status: a lone DIST is usage},
+  claim  = {`main` hands `sys.argv[1:]` to `run` and exits with its status: a lone DIST is usage.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_privacy_audit.py -k test_the_console_entry_exits_with_the_status_of_the_run},
+}
+
+@misc{hooks-privacy-shipped-console-entry-exits-with-the-status-of-the-run,
+  section = {privacy_shipped},
+  title  = {`main` hands `sys.argv[1:]` to `run` and exits with its status: no artifact is usage},
+  claim  = {`main` hands `sys.argv[1:]` to `run` and exits with its status: no artifact is usage.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_privacy_shipped.py -k test_the_console_entry_exits_with_the_status_of_the_run},
+}

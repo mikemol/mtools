@@ -179,3 +179,15 @@ def test_no_artifacts_or_no_judge_is_a_usage_error(
     monkeypatch.delenv("OPA_BIN", raising=False)
     That(privacy_shipped.run(["x.whl"])).equals(_USAGE)
     needed(capsys.readouterr().err.startswith("usage:"))
+
+
+def test_the_console_entry_exits_with_the_status_of_the_run(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`main` hands `sys.argv[1:]` to `run` and exits with its status: no artifact is usage."""
+    monkeypatch.setenv("OPA_BIN", "opa")
+    monkeypatch.setattr("sys.argv", ["mikemol-privacy-shipped"])
+    with pytest.raises(SystemExit) as raised:
+        privacy_shipped.main()
+    That(raised.value.code).equals(_USAGE)
+    needed(capsys.readouterr().err.startswith("usage:"))

@@ -216,3 +216,15 @@ def test_the_wrong_arguments_or_no_judge_is_a_usage_error(
     monkeypatch.setenv("OPA_BIN", "opa")
     That(privacy_audit.run(["repo"])).equals(_TWO)
     needed(capsys.readouterr().err.startswith("usage:"))
+
+
+def test_the_console_entry_exits_with_the_status_of_the_run(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`main` hands `sys.argv[1:]` to `run` and exits with its status: a lone DIST is usage."""
+    monkeypatch.setenv("OPA_BIN", "opa")
+    monkeypatch.setattr("sys.argv", ["mikemol-privacy-audit", "repo"])
+    with pytest.raises(SystemExit) as raised:
+        privacy_audit.main()
+    That(raised.value.code).equals(_TWO)
+    needed(capsys.readouterr().err.startswith("usage:"))

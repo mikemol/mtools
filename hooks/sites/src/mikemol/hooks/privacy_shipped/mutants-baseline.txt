@@ -1,2 +1,1 @@
-survived src/mikemol/hooks/privacy_shipped.py::main
 survived src/mikemol/hooks/privacy_shipped.py::shipped-decodes-a-binary
