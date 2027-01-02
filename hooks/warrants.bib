@@ -24456,3 +24456,10 @@
             leave a file, never ran.},
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_fork_refuses_a_runner_thread_no_proof_covers_and_the_body_never_runs},
 }
+
+@misc{hooks-privacy-shipped-member-with-a-nul-in-its-head-is-skipped-as-binary-and-text-keeps-its-lines,
+  section = {privacy_shipped},
+  title  = {A NUL among the first bytes makes a member binary: no lines, flagged; text is decoded},
+  claim  = {A NUL among the first bytes makes a member binary: no lines, flagged; text is decoded.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_privacy_shipped.py -k test_a_member_with_a_nul_in_its_head_is_skipped_as_binary_and_text_keeps_its_lines},
+}

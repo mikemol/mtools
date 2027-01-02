@@ -104,6 +104,16 @@ def test_a_clean_artifact_exits_zero_and_a_tar_link_is_skipped_not_followed(
     )
 
 
+def test_a_member_with_a_nul_in_its_head_is_skipped_as_binary_and_text_keeps_its_lines() -> None:
+    """A NUL among the first bytes makes a member binary: no lines, flagged; text is decoded."""
+    That(privacy_shipped.entry_of("a/b.bin", b"x\0y\n")).equals(
+        ({"path": "a/b.bin", "lines": []}, True)
+    )
+    That(privacy_shipped.entry_of("a/t.txt", b"one\ntwo\n")).equals(
+        ({"path": "a/t.txt", "lines": ["one", "two"]}, False)
+    )
+
+
 def test_an_accepted_withheld_line_passes_and_the_same_line_elsewhere_fails(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
